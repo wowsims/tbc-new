@@ -8,6 +8,13 @@ import { UI_ALIASES } from './vite.config.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
+// A root `include` would make the `tailwind-node` project run every test file, not only its own two files.
+const TESTS = ['ui/**/*.test.ts', 'ui/**/*.test.tsx'];
+// These two files import @tailwindcss/node (through ui/testing/tailwind/), and that import calls
+// module.registerHooks. They run separately in the forks pool because in the vm pools Vitest
+// replaces node:module with a stub that throws on that call.
+const TAILWIND_NODE_TESTS = ['ui/canonical_classes.test.ts', 'ui/no_class_hooks.test.ts'];
+
 export default defineConfig({
 	resolve: {
 		alias: {
@@ -22,7 +29,6 @@ export default defineConfig({
 	test: {
 		environment: 'happy-dom',
 		setupFiles: [path.resolve(here, 'vitest.setup.ts')],
-		include: ['ui/**/*.test.ts', 'ui/**/*.test.tsx'],
 		restoreMocks: true,
 		// Vitest 5 turns clearMocks on by default, but addon.ts calls fetch once, on import, and
 		// addon.test.ts checks that call. Clearing would wipe it after the import and before the
@@ -31,5 +37,11 @@ export default defineConfig({
 		// An externalised dependency imports chart.js natively, past `vi.mock('chart.js')`, and the
 		// real one cannot build its scales under happy-dom.
 		server: { deps: { inline: ['react-chartjs-2'] } },
+		// Most tests run in the vmThreads pool because it loads happy-dom once per worker. The forks pool
+		// loads it once per test file. Each test file still gets a new window.
+		projects: [
+			{ extends: true, test: { name: 'vm', pool: 'vmThreads', include: TESTS, exclude: TAILWIND_NODE_TESTS } },
+			{ extends: true, test: { name: 'tailwind-node', pool: 'forks', include: TAILWIND_NODE_TESTS } },
+		],
 	},
 });
