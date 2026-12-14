@@ -1,0 +1,498 @@
+{
+	"kind": "tier-exchange",
+	"generatedBy": "Built from AtlasLoot's tier token and Sunmote upgrade tables, checked against wowsims' item database; do not edit by hand.",
+	"tokens": [
+		{
+			"tokenId": 29753,
+			"tokenName": "Chestguard of the Fallen Defender",
+			"zone": "Magtheridon's Lair",
+			"boss": "Magtheridon",
+			"pieceIds": [29012, 29019, 29050, 29056, 29087, 29091, 29096]
+		},
+		{
+			"tokenId": 29754,
+			"tokenName": "Chestguard of the Fallen Champion",
+			"zone": "Magtheridon's Lair",
+			"boss": "Magtheridon",
+			"pieceIds": [29029, 29033, 29038, 29045, 29062, 29066, 29071]
+		},
+		{
+			"tokenId": 29755,
+			"tokenName": "Chestguard of the Fallen Hero",
+			"zone": "Magtheridon's Lair",
+			"boss": "Magtheridon",
+			"pieceIds": [28964, 29077, 29082]
+		},
+		{
+			"tokenId": 29756,
+			"tokenName": "Gloves of the Fallen Hero",
+			"zone": "Karazhan",
+			"boss": "The Curator",
+			"pieceIds": [28968, 29080, 29085]
+		},
+		{
+			"tokenId": 29757,
+			"tokenName": "Gloves of the Fallen Champion",
+			"zone": "Karazhan",
+			"boss": "The Curator",
+			"pieceIds": [29032, 29034, 29039, 29048, 29065, 29067, 29072]
+		},
+		{
+			"tokenId": 29758,
+			"tokenName": "Gloves of the Fallen Defender",
+			"zone": "Karazhan",
+			"boss": "The Curator",
+			"pieceIds": [29017, 29020, 29055, 29057, 29090, 29092, 29097]
+		},
+		{
+			"tokenId": 29759,
+			"tokenName": "Helm of the Fallen Hero",
+			"zone": "Karazhan",
+			"boss": "Prince Malchezaar",
+			"pieceIds": [28963, 29076, 29081]
+		},
+		{
+			"tokenId": 29760,
+			"tokenName": "Helm of the Fallen Champion",
+			"zone": "Karazhan",
+			"boss": "Prince Malchezaar",
+			"pieceIds": [29028, 29035, 29040, 29044, 29061, 29068, 29073]
+		},
+		{
+			"tokenId": 29761,
+			"tokenName": "Helm of the Fallen Defender",
+			"zone": "Karazhan",
+			"boss": "Prince Malchezaar",
+			"pieceIds": [29011, 29021, 29049, 29058, 29086, 29093, 29098]
+		},
+		{
+			"tokenId": 29762,
+			"tokenName": "Pauldrons of the Fallen Hero",
+			"zone": "Gruul's Lair",
+			"boss": "High King Maulgar",
+			"pieceIds": [28967, 29079, 29084]
+		},
+		{
+			"tokenId": 29763,
+			"tokenName": "Pauldrons of the Fallen Champion",
+			"zone": "Gruul's Lair",
+			"boss": "High King Maulgar",
+			"pieceIds": [29031, 29037, 29043, 29047, 29064, 29070, 29075]
+		},
+		{
+			"tokenId": 29764,
+			"tokenName": "Pauldrons of the Fallen Defender",
+			"zone": "Gruul's Lair",
+			"boss": "High King Maulgar",
+			"pieceIds": [29016, 29023, 29054, 29060, 29089, 29095, 29100]
+		},
+		{
+			"tokenId": 29765,
+			"tokenName": "Leggings of the Fallen Hero",
+			"zone": "Gruul's Lair",
+			"boss": "Gruul the Dragonkiller",
+			"pieceIds": [28966, 29078, 29083]
+		},
+		{
+			"tokenId": 29766,
+			"tokenName": "Leggings of the Fallen Champion",
+			"zone": "Gruul's Lair",
+			"boss": "Gruul the Dragonkiller",
+			"pieceIds": [29030, 29036, 29042, 29046, 29063, 29069, 29074]
+		},
+		{
+			"tokenId": 29767,
+			"tokenName": "Leggings of the Fallen Defender",
+			"zone": "Gruul's Lair",
+			"boss": "Gruul the Dragonkiller",
+			"pieceIds": [29015, 29022, 29053, 29059, 29088, 29094, 29099]
+		},
+		{
+			"tokenId": 30236,
+			"tokenName": "Chestguard of the Vanquished Champion",
+			"zone": "Tempest Keep",
+			"boss": "Kael'thas Sunstrider",
+			"pieceIds": [30123, 30129, 30134, 30144, 30164, 30169, 30185]
+		},
+		{
+			"tokenId": 30237,
+			"tokenName": "Chestguard of the Vanquished Defender",
+			"zone": "Tempest Keep",
+			"boss": "Kael'thas Sunstrider",
+			"pieceIds": [30113, 30118, 30150, 30159, 30216, 30222, 30231]
+		},
+		{
+			"tokenId": 30238,
+			"tokenName": "Chestguard of the Vanquished Hero",
+			"zone": "Tempest Keep",
+			"boss": "Kael'thas Sunstrider",
+			"pieceIds": [30139, 30196, 30214]
+		},
+		{
+			"tokenId": 30239,
+			"tokenName": "Gloves of the Vanquished Champion",
+			"zone": "Serpentshrine Cavern",
+			"boss": "Leotheras the Blind",
+			"pieceIds": [30124, 30130, 30135, 30145, 30165, 30170, 30189]
+		},
+		{
+			"tokenId": 30240,
+			"tokenName": "Gloves of the Vanquished Defender",
+			"zone": "Serpentshrine Cavern",
+			"boss": "Leotheras the Blind",
+			"pieceIds": [30114, 30119, 30151, 30160, 30217, 30223, 30232]
+		},
+		{
+			"tokenId": 30241,
+			"tokenName": "Gloves of the Vanquished Hero",
+			"zone": "Serpentshrine Cavern",
+			"boss": "Leotheras the Blind",
+			"pieceIds": [30140, 30205, 30211]
+		},
+		{
+			"tokenId": 30242,
+			"tokenName": "Helm of the Vanquished Champion",
+			"zone": "Serpentshrine Cavern",
+			"boss": "Lady Vashj",
+			"pieceIds": [30125, 30131, 30136, 30146, 30166, 30171, 30190]
+		},
+		{
+			"tokenId": 30243,
+			"tokenName": "Helm of the Vanquished Defender",
+			"zone": "Serpentshrine Cavern",
+			"boss": "Lady Vashj",
+			"pieceIds": [30115, 30120, 30152, 30161, 30219, 30228, 30233]
+		},
+		{
+			"tokenId": 30244,
+			"tokenName": "Helm of the Vanquished Hero",
+			"zone": "Serpentshrine Cavern",
+			"boss": "Lady Vashj",
+			"pieceIds": [30141, 30206, 30212]
+		},
+		{
+			"tokenId": 30245,
+			"tokenName": "Leggings of the Vanquished Champion",
+			"zone": "Serpentshrine Cavern",
+			"boss": "Fathom-Lord Karathress",
+			"pieceIds": [30126, 30132, 30137, 30148, 30167, 30172, 30192]
+		},
+		{
+			"tokenId": 30246,
+			"tokenName": "Leggings of the Vanquished Defender",
+			"zone": "Serpentshrine Cavern",
+			"boss": "Fathom-Lord Karathress",
+			"pieceIds": [30116, 30121, 30153, 30162, 30220, 30229, 30234]
+		},
+		{
+			"tokenId": 30247,
+			"tokenName": "Leggings of the Vanquished Hero",
+			"zone": "Serpentshrine Cavern",
+			"boss": "Fathom-Lord Karathress",
+			"pieceIds": [30142, 30207, 30213]
+		},
+		{
+			"tokenId": 30248,
+			"tokenName": "Pauldrons of the Vanquished Champion",
+			"zone": "Tempest Keep",
+			"boss": "Void Reaver",
+			"pieceIds": [30127, 30133, 30138, 30149, 30168, 30173, 30194]
+		},
+		{
+			"tokenId": 30249,
+			"tokenName": "Pauldrons of the Vanquished Defender",
+			"zone": "Tempest Keep",
+			"boss": "Void Reaver",
+			"pieceIds": [30117, 30122, 30154, 30163, 30221, 30230, 30235]
+		},
+		{
+			"tokenId": 30250,
+			"tokenName": "Pauldrons of the Vanquished Hero",
+			"zone": "Tempest Keep",
+			"boss": "Void Reaver",
+			"pieceIds": [30143, 30210, 30215]
+		},
+		{
+			"tokenId": 31089,
+			"tokenName": "Chestguard of the Forgotten Conqueror",
+			"zone": "Black Temple",
+			"boss": "Illidan Stormrage",
+			"pieceIds": [30990, 30991, 30992, 31052, 31065, 31066]
+		},
+		{
+			"tokenId": 31090,
+			"tokenName": "Chestguard of the Forgotten Vanquisher",
+			"zone": "Black Temple",
+			"boss": "Illidan Stormrage",
+			"pieceIds": [31028, 31041, 31042, 31043, 31057]
+		},
+		{
+			"tokenId": 31091,
+			"tokenName": "Chestguard of the Forgotten Protector",
+			"zone": "Black Temple",
+			"boss": "Illidan Stormrage",
+			"pieceIds": [30975, 30976, 31004, 31016, 31017, 31018]
+		},
+		{
+			"tokenId": 31092,
+			"tokenName": "Gloves of the Forgotten Conqueror",
+			"zone": "Hyjal Summit",
+			"boss": "Azgalor",
+			"pieceIds": [30982, 30983, 30985, 31050, 31060, 31061]
+		},
+		{
+			"tokenId": 31093,
+			"tokenName": "Gloves of the Forgotten Vanquisher",
+			"zone": "Hyjal Summit",
+			"boss": "Azgalor",
+			"pieceIds": [31026, 31032, 31034, 31035, 31055]
+		},
+		{
+			"tokenId": 31094,
+			"tokenName": "Gloves of the Forgotten Protector",
+			"zone": "Hyjal Summit",
+			"boss": "Azgalor",
+			"pieceIds": [30969, 30970, 31001, 31007, 31008, 31011]
+		},
+		{
+			"tokenId": 31095,
+			"tokenName": "Helm of the Forgotten Protector",
+			"zone": "Hyjal Summit",
+			"boss": "Archimonde",
+			"pieceIds": [30972, 30974, 31003, 31012, 31014, 31015]
+		},
+		{
+			"tokenId": 31096,
+			"tokenName": "Helm of the Forgotten Vanquisher",
+			"zone": "Hyjal Summit",
+			"boss": "Archimonde",
+			"pieceIds": [31027, 31037, 31039, 31040, 31056]
+		},
+		{
+			"tokenId": 31097,
+			"tokenName": "Helm of the Forgotten Conqueror",
+			"zone": "Hyjal Summit",
+			"boss": "Archimonde",
+			"pieceIds": [30987, 30988, 30989, 31051, 31063, 31064]
+		},
+		{
+			"tokenId": 31098,
+			"tokenName": "Leggings of the Forgotten Conqueror",
+			"zone": "Black Temple",
+			"boss": "The Illidari Council",
+			"pieceIds": [30993, 30994, 30995, 31053, 31067, 31068]
+		},
+		{
+			"tokenId": 31099,
+			"tokenName": "Leggings of the Forgotten Vanquisher",
+			"zone": "Black Temple",
+			"boss": "The Illidari Council",
+			"pieceIds": [31029, 31044, 31045, 31046, 31058]
+		},
+		{
+			"tokenId": 31100,
+			"tokenName": "Leggings of the Forgotten Protector",
+			"zone": "Black Temple",
+			"boss": "The Illidari Council",
+			"pieceIds": [30977, 30978, 31005, 31019, 31020, 31021]
+		},
+		{
+			"tokenId": 31101,
+			"tokenName": "Pauldrons of the Forgotten Conqueror",
+			"zone": "Black Temple",
+			"boss": "Mother Shahraz",
+			"pieceIds": [30996, 30997, 30998, 31054, 31069, 31070]
+		},
+		{
+			"tokenId": 31102,
+			"tokenName": "Pauldrons of the Forgotten Vanquisher",
+			"zone": "Black Temple",
+			"boss": "Mother Shahraz",
+			"pieceIds": [31030, 31047, 31048, 31049, 31059]
+		},
+		{
+			"tokenId": 31103,
+			"tokenName": "Pauldrons of the Forgotten Protector",
+			"zone": "Black Temple",
+			"boss": "Mother Shahraz",
+			"pieceIds": [30979, 30980, 31006, 31022, 31023, 31024]
+		},
+		{
+			"tokenId": 34848,
+			"tokenName": "Bracers of the Forgotten Conqueror",
+			"zone": "Sunwell Plateau",
+			"boss": "Kalecgos",
+			"pieceIds": [34431, 34432, 34433, 34434, 34435, 34436]
+		},
+		{
+			"tokenId": 34851,
+			"tokenName": "Bracers of the Forgotten Protector",
+			"zone": "Sunwell Plateau",
+			"boss": "Kalecgos",
+			"pieceIds": [34437, 34438, 34439, 34441, 34442, 34443]
+		},
+		{
+			"tokenId": 34852,
+			"tokenName": "Bracers of the Forgotten Vanquisher",
+			"zone": "Sunwell Plateau",
+			"boss": "Kalecgos",
+			"pieceIds": [34444, 34445, 34446, 34447, 34448]
+		},
+		{
+			"tokenId": 34853,
+			"tokenName": "Belt of the Forgotten Conqueror",
+			"zone": "Sunwell Plateau",
+			"boss": "Brutallus",
+			"pieceIds": [34485, 34487, 34488, 34527, 34528, 34541]
+		},
+		{
+			"tokenId": 34854,
+			"tokenName": "Belt of the Forgotten Protector",
+			"zone": "Sunwell Plateau",
+			"boss": "Brutallus",
+			"pieceIds": [34542, 34543, 34545, 34546, 34547, 34549]
+		},
+		{
+			"tokenId": 34855,
+			"tokenName": "Belt of the Forgotten Vanquisher",
+			"zone": "Sunwell Plateau",
+			"boss": "Brutallus",
+			"pieceIds": [34554, 34555, 34556, 34557, 34558]
+		},
+		{
+			"tokenId": 34856,
+			"tokenName": "Boots of the Forgotten Conqueror",
+			"zone": "Sunwell Plateau",
+			"boss": "Felmyst",
+			"pieceIds": [34559, 34560, 34561, 34562, 34563, 34564]
+		},
+		{
+			"tokenId": 34857,
+			"tokenName": "Boots of the Forgotten Protector",
+			"zone": "Sunwell Plateau",
+			"boss": "Felmyst",
+			"pieceIds": [34565, 34566, 34567, 34568, 34569, 34570]
+		},
+		{
+			"tokenId": 34858,
+			"tokenName": "Boots of the Forgotten Vanquisher",
+			"zone": "Sunwell Plateau",
+			"boss": "Felmyst",
+			"pieceIds": [34571, 34572, 34573, 34574, 34575]
+		}
+	],
+	"sunmote": [
+		{
+			"baseId": 34170,
+			"upgradeId": 34386
+		},
+		{
+			"baseId": 34169,
+			"upgradeId": 34384
+		},
+		{
+			"baseId": 34167,
+			"upgradeId": 34382
+		},
+		{
+			"baseId": 34180,
+			"upgradeId": 34381
+		},
+		{
+			"baseId": 34188,
+			"upgradeId": 34385
+		},
+		{
+			"baseId": 34186,
+			"upgradeId": 34383
+		},
+		{
+			"baseId": 34202,
+			"upgradeId": 34393
+		},
+		{
+			"baseId": 34209,
+			"upgradeId": 34391
+		},
+		{
+			"baseId": 34195,
+			"upgradeId": 34392
+		},
+		{
+			"baseId": 34208,
+			"upgradeId": 34390
+		},
+		{
+			"baseId": 34192,
+			"upgradeId": 34388
+		},
+		{
+			"baseId": 34193,
+			"upgradeId": 34389
+		},
+		{
+			"baseId": 34233,
+			"upgradeId": 34399
+		},
+		{
+			"baseId": 34212,
+			"upgradeId": 34398
+		},
+		{
+			"baseId": 34211,
+			"upgradeId": 34397
+		},
+		{
+			"baseId": 34234,
+			"upgradeId": 34408
+		},
+		{
+			"baseId": 34229,
+			"upgradeId": 34396
+		},
+		{
+			"baseId": 34215,
+			"upgradeId": 34394
+		},
+		{
+			"baseId": 34216,
+			"upgradeId": 34395
+		},
+		{
+			"baseId": 34339,
+			"upgradeId": 34405
+		},
+		{
+			"baseId": 34342,
+			"upgradeId": 34406
+		},
+		{
+			"baseId": 34244,
+			"upgradeId": 34404
+		},
+		{
+			"baseId": 34245,
+			"upgradeId": 34403
+		},
+		{
+			"baseId": 34332,
+			"upgradeId": 34402
+		},
+		{
+			"baseId": 34243,
+			"upgradeId": 34401
+		},
+		{
+			"baseId": 34345,
+			"upgradeId": 34400
+		},
+		{
+			"baseId": 34351,
+			"upgradeId": 34407
+		},
+		{
+			"baseId": 34350,
+			"upgradeId": 34409
+		}
+	]
+}
