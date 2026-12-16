@@ -166,6 +166,8 @@ describe('DtpsMetricsTable', () => {
 			'results_tab.details.attack_types.crushing_blow',
 		]);
 		expect(breakdown[0].cells[1].textContent?.endsWith('65')).toBe(true);
+		// 65 of the 112 attacks, not the 100 that landed.
+		expect(breakdown[0].cells[1].textContent?.startsWith('58.04%')).toBe(true);
 	});
 
 	it('carries no tooltip on Avg Hit or on the rate column, so a target reports no threat', () => {

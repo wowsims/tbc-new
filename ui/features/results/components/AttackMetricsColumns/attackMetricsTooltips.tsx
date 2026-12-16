@@ -40,14 +40,15 @@ const damageBreakdownGroup = (metric: ActionMetrics, { crush }: AttackBreakdownO
 const castsGroup = (metric: ActionMetrics, { crush }: AttackBreakdownOptions = {}): MetricsCombinedTooltipGroup => {
 	const landed = metric.landedHits || metric.casts;
 	const blocked = metric.blocks + metric.blockedCrits;
+	const hits = (metric.landedHits || metric.casts - metric.totalMisses) - blocked - (crush ? metric.crushes : 0);
 	return {
 		spellSchool: metric.spellSchool,
 		totalPercentage: 100,
 		data: [
 			{
 				name: i18n.t('results_tab.details.attack_types.hit'),
-				value: (metric.landedHits || metric.casts - metric.totalMisses) - blocked - (crush ? metric.crushes : 0),
-				percentage: (landed / (landed + metric.totalMisses)) * 100,
+				value: hits,
+				percentage: (hits / (landed + metric.totalMisses)) * 100,
 			},
 			{
 				name: i18n.t('results_tab.details.attack_types.blocked_hit'),
