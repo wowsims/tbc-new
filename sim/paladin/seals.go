@@ -830,7 +830,7 @@ func (paladin *Paladin) registerSealOfVengeance() {
 			TickLength:    time.Second * 3,
 			OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
 				attackTable := dot.Spell.Unit.AttackTables[target.UnitIndex]
-				dot.Snapshot(target, 30+dot.Spell.BonusDamage(attackTable)*0.034*float64(dot.GetStacks()))
+				dot.Snapshot(target, (30+dot.Spell.BonusDamage(attackTable)*0.034)*float64(dot.GetStacks()))
 			},
 			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
 				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
