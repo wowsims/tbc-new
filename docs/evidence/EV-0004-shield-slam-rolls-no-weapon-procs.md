@@ -1,46 +1,48 @@
 # EV-0004: Shield Slam rolls no weapon enchant procs
 
-- Claim: Shield Slam's hits never proc Mongoose or Crusader, while Devastate, Heroic Strike, Revenge, Execute,
-  Bloodthirst and white swings do.
-- Sources: the fights listed under Fights, each with one tank's or warrior's whole event stream (protection and fury
-  warriors and Guardian druids, from the Warcraft Logs rankings of Prince, Maulgar, Gruul, Morogrim, Void Reaver and
-  Vashj)
+- Claim: Shield Slam's hits never proc Mongoose or Crusader, while Devastate, Heroic Strike, Cleave, Revenge, Execute,
+  Bloodthirst, Mortal Strike and white swings do; Thunder Clap never does either.
+- Sources: whole-report casts, buffs and damage of every player in PFbpZ8N3L4dKkDYf, XkCNyp2zrMKTdnfG,
+  HBvA7kKVNqp62FGc, W7gDF6jcA28VhYmz, yJQ3CYrdvMHbFZKz, J9tw41MHvbqA8a3x, mhH8FajV1w7D9AbX, Lt2agJVTpNjnG4wB,
+  9zkKRXDWPA7r4J6a, 3cWq9bkxHaZwnPVC, tGq7pCLfYmjnVgN4, JQv9tHcYCTN741nR, VywcXGt8gZzkW3dJ, gy92Qw8XtfDzhcJp,
+  CTfz9Ap4MQcNnJYm, TNGJg7pHYntvwxqr, Lv4NW2kaTzmdBbQr, MVczL1QrxFp3dYJN, fbJzk8tXnP2g1LCp, b3nd6twqZMcgP4Dr, all fights
 - Game build: not recorded (TBC Anniversary, public Warcraft Logs reports; the client build and hotfix are not in the
   logs)
-- Date: 2026-02-25 to 2026-08-24
-- Pull request: #580
+- Date: 2026-08-29 to 2026-12-17
+- Pull request: #579
 
 Count a proc when Mongoose (28093) or Crusader (20007) is applied or refreshed on the warrior from 10 ms before to 30 ms
-after the ability's landed damage event or its own cast event. Call a hit isolated when the warrior lands no other hit
-within 60 ms. Count only warriors who show the proc.
+after the ability's landed damage event (hit types 1, 2, 4, 6), or its cast event where it deals no damage. Call a hit
+isolated when the warrior logs no other damage event within 60 ms. Count only warriors who show the proc. The expected
+count is each warrior's isolated hits of the ability times that warrior's own rate on isolated white swings (at least
+200 of them), summed.
 
-| Mongoose (35 wearers)                       | All landed hits | Isolated hits |
-| ------------------------------------------- | --------------- | ------------- |
-| Devastate                                   | 132 / 1551      | 98 / 1262     |
-| Heroic Strike                               | 94 / 1598       | 58 / 1107     |
-| White melee                                 | 107 / 2353      | 59 / 1685     |
-| Revenge                                     | 9 / 170         | 7 / 149       |
-| Execute                                     | 13 / 206        |               |
-| Bloodthirst                                 | 4 / 70          |               |
-| Shield Slam                                 | 0 / 149         | 0 / 133       |
-| Thunder Clap (control, not a weapon attack) | 0 / 81          |               |
-| Shield Bash                                 | 0 / 3           |               |
+| Mongoose                                    | Warriors | Isolated landed hits | Procs | Expected at own white rate |
+| ------------------------------------------- | -------: | -------------------: | ----: | -------------------------: |
+| White melee                                 |       53 |                58463 |  1716 |                            |
+| Heroic Strike                               |       47 |                14137 |   316 |                      410.6 |
+| Devastate                                   |       16 |                 6965 |   321 |                      181.3 |
+| Bloodthirst                                 |       28 |                 5467 |   148 |                      177.1 |
+| Cleave                                      |       37 |                 4190 |   214 |                      139.2 |
+| Execute                                     |       38 |                 2847 |   131 |                       87.9 |
+| Revenge                                     |       17 |                 1839 |    31 |                       46.1 |
+| Mortal Strike                               |       10 |                 1756 |    54 |                       58.6 |
+| Shield Slam                                 |       16 |                 2343 |     0 |                       56.8 |
+| Thunder Clap (control, not a weapon attack) |       25 |                 1314 |     0 |                       36.2 |
+| Shield Bash                                 |       14 |                   75 |     0 |                        1.8 |
 
-- Shield Slam, Mongoose: at each warrior's own Devastate, Heroic Strike and Revenge rate, 9.2 procs are expected, so
-  P(0) = e^−9.2 ≈ 1e-4. At the lowest rate (white melee, 3.5 % isolated) P(0) ≈ 0.009.
-- Shield Slam, Crusader (2 wearers): 0 of 20, with 1.75 expected, P(0) = 0.17. Weak, but it agrees.
-- Shield Bash: 0 of 3 landed here. A report-wide count over 20 of the reports below attributed procs to casts within 25 ms
-  and found Mongoose 0 of 42 and Crusader 0 of 2 (about 2 expected, p ≈ 0.1); that count was not repeated.
-- Other procs: only weapon enchant procs are counted. Trinket and other "on melee hit" equip procs from Shield Slam are
-  not tested.
+| Crusader      | Warriors | Isolated landed hits | Procs | Expected at own white rate |
+| ------------- | -------: | -------------------: | ----: | -------------------------: |
+| White melee   |        7 |                10543 |   215 |                            |
+| Devastate     |        2 |                 1895 |    51 |                       38.1 |
+| Heroic Strike |        6 |                 2460 |    42 |                       53.7 |
+| Shield Slam   |        2 |                  494 |     0 |                        6.1 |
+| Thunder Clap  |        3 |                  281 |     0 |                        3.7 |
 
-## Fights
-
-1ZM9W3yKQJYdqpwj:3, 2Hzhkr3GXgYw7ZdL:46, 3LwRvxZahtgbpCPB:4, 4WPdYbTKA81cNMZ6:2, 6FQ3dDV7ACKNzqka:60,
-6zXPbZh4txqgCLcp:67, 7BAfrKpzVgTNWXCn:53, 9mjWfb7NDZFCgAaQ:31, C6cm42h3rxTvzfKL:33, Chr9pP7GzwKDVQFN:46,
-D4BYbM1vZQ2Ct6gK:7, DwqH2BzLvCcZ6jVM:101, HJwtc7PjaFy6mZMQ:54, HnMqQmJryNLp1aDK:13, HzjbwLXtmJgKZT7P:14,
-L8MVGJXbH6kBzp2A:11, P3ZDFy8whHjXpzqQ:11, PA3Fwp7zryBRaL2G:8, PhDWwnzBNY6Z2Lgy:35, QBy83RTjWmabFgfr:26,
-QXZFmxrfKLyAqw2P:35, QzZWkKc1r9j2BxqT:30, R4N8hwzc6fV1PtbK:24, Wgq1GnNCfpFbKzm7:59, Wrj8TDmMbQ3wPLzG:45,
-YZJD17Tb3r6qmNdW:103, bNXq2MryLf1zgkGC:17, bfahg3HYcv8mJADz:61, bgwnMJLkTdBz1FDp:39, dj2czpb3DJ6RHTPB:31,
-h4MZnRNQGTV7xDLm:70, j8LqxA7HRtwW1Qkn:3, kKj7rcxZv2CnQRp4:3, mdX32Wqr6c17YHKh:11, tThzcDrNyYnqGpkj:37 (three
-warriors), v1d46mD2r83jHQYJ:121, wkm1BNJx6VgTy7PR:16, xRAP7DZXHrb2Kgvt:7, xavnym2tfN7ZrCHw:26, zdCtVp82TBfK4RJh:71
+- Shield Slam, Mongoose: 0 of 2343 against 56.8 expected, P(0) = e^−56.8.
+- Shield Slam, Crusader: 0 of 494 against 6.1, P(0) ≈ 0.002.
+- Thunder Clap and Shield Bash: 0 of 1314 and 0 of 75 for Mongoose.
+- Other procs on Shield Slam (not weapon enchants): Madness of the Betrayer 13 of 812 against 13.3 at the warriors'
+  white rate, Band of the Eternal Champion 3 of 601 against 4.3; Dragonspine Trophy 1 of 279 against 7.2 and Tsunami
+  Talisman 1 of 310 against 4.9 read low. Madness shows Shield Slam is not shut out of every proc; Dragonspine Trophy
+  and Tsunami Talisman are not settled here.

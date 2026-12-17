@@ -288,19 +288,17 @@ func rowFlags(s *Spell) core.SpellFlag {
 		flags |= core.SpellFlagChanneled
 	}
 	if s.actsItself() {
-		if s.SuppressesWeaponProcs() {
+		// A spell that needs a shield rolls no weapon procs, though it lacks the attribute: Shield Slam
+		// (EV-0004).
+		if s.SuppressesWeaponProcs() || s.NeedsAShield() {
 			flags |= core.SpellFlagSuppressWeaponProcs
 		}
 	}
 	if s.IsBinary() {
 		flags |= core.SpellFlagBinary
 	}
-	// Forever's core also has a flag for ticks that meet a tenth of the armor; TBC's has not, so those
-	// rows take no armor flag here.
-	if s.SpellSchool().Matches(core.SpellSchoolPhysical) && s.PeriodicDamageEffect().HitsAnEnemy() && !s.TicksIgnoreArmor() &&
-		!s.TicksMeetATenthOfArmor() {
-		flags |= core.SpellFlagApplyArmorReduction
-	}
+	// No armor flag on periodic physical damage: every bleed tick ignores armor (EV-0019), which is
+	// what core does with a physical tick that lacks SpellFlagApplyArmorReduction.
 	// Helpful decides who the APL casts the spell on, so it follows the first effect's target. An
 	// attack whose first effect is a self side-effect reads as helpful here and the caller clears it.
 	if slices.Contains(helpfulTargets, s.EffectN(1).Target[0]) {
@@ -314,7 +312,8 @@ func rowFlags(s *Spell) core.SpellFlag {
 func Cast(s *Spell) core.CastConfig {
 	// Haste shortens a cast and the GCD it uses, which is the school's business rather than the hit
 	// table's: the shouts, Taunt, Piercing Howl and Thunder Clap are physical spells the game files
-	// put under the magic defense type, and they ignore haste like every other ability.
+	// put under the magic defense type, and they ignore haste like every other ability. A holy spell's
+	// GCD shortens under haste and Crusader Strike's does not (EV-0027).
 	cast := core.CastConfig{
 		DefaultCast: core.Cast{CastTime: s.CastTime()},
 		IgnoreHaste: s.SpellSchool() == core.SpellSchoolPhysical,
@@ -378,6 +377,7 @@ func applyCost(config *core.SpellConfig, s *Spell) {
 	case dbcenums.POWER_RAGE:
 		config.RageCost = core.RageCostOptions{Cost: cost, Refund: s.MissRefund()}
 	case dbcenums.POWER_ENERGY:
+		// An avoided Sinister Strike refunds 80% of its energy, an avoided finisher none (EV-0028).
 		config.EnergyCost = core.EnergyCostOptions{Cost: cost, Refund: s.MissRefund()}
 	case dbcenums.POWER_FOCUS:
 		config.FocusCost = core.FocusCostOptions{Cost: cost, Refund: s.MissRefund()}

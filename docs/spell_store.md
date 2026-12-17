@@ -74,7 +74,9 @@ tooltip.
 
 A spell the sim registers by hand that nothing reaches (a server-side trigger, a hand-coded aura) is not in the
 store. `overrides.ExtraSpells` and `overrides.HandTriggers` in `tools/database/overrides/spelldata.go` add one,
-each with a reason; both start empty.
+each with a reason; both start empty. `overrides.RatesOwed` in the same file lists the procs whose column reads as
+no roll but that roll a chance on each hit in TBC's logs; the generator stores them as owing a procs-per-minute
+rate.
 
 ## Editors
 

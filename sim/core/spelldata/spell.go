@@ -127,11 +127,18 @@ var directDamageEffects = []dbcenums.SpellEffectType{dbcenums.E_SCHOOL_DAMAGE, d
 	dbcenums.E_WEAPON_PERCENT_DAMAGE, dbcenums.E_NORMALIZED_WEAPON_DMG,
 	dbcenums.E_WEAPON_DAMAGE_NOSCHOOL, dbcenums.E_HEALTH_LEECH}
 
-// Whether the spell resists all or nothing: a magic row on the magic hit table that deals damage and,
-// beside the damage, applies an aura other than a dummy to an enemy, interrupts, or carries a dummy,
-// script, energize or area trigger effect on any target. Its hit roll resists it in full at the
-// target's average resist, and a hit or tick that lands takes no partial resist (Forever evidence 0142).
+// Whether the spell resists all or nothing: a hit or tick that lands takes no partial resist (EV-0015).
+// That is a magic row on the magic hit table whose damage its own aura deals, as a damage shield or on
+// the aura's trigger (Holy Shield, Blessing of Sanctuary), or that deals damage and, beside the damage,
+// applies an aura other than a dummy to an enemy (itself or through a spell it triggers at the enemy, as
+// Shadowburn's soul shard aura), interrupts, or carries a dummy, script, energize or area trigger effect
+// on any target. A shield that triggers a damage spell instead, as Lightning Shield and Shadowguard do,
+// takes partial resists. Whether the hit roll also resists a binary spell in full at the target's
+// average resist is not settled (EV-0016).
 func (s *Spell) IsBinary() bool {
+	if slices.Contains(binaryByID, s.ID) {
+		return true
+	}
 	if s.School == 0 || s.School.Matches(core.SpellSchoolPhysical) || s.DefenseType != core.DefenseTypeMagic {
 		return false
 	}
@@ -139,16 +146,30 @@ func (s *Spell) IsBinary() bool {
 	for i := range s.Effects {
 		e := &s.Effects[i]
 		switch {
+		case AppliesAura(e.Type) && (e.Aura == dbcenums.A_DAMAGE_SHIELD || e.Aura == dbcenums.A_PROC_TRIGGER_DAMAGE):
+			return true
 		case dealsDamage(e):
 			damage = true
 		case e.Type == dbcenums.E_INTERRUPT_CAST, e.Type == dbcenums.E_DUMMY, e.Type == dbcenums.E_SCRIPT_EFFECT,
 			e.Type == dbcenums.E_ENERGIZE, e.Type == dbcenums.E_CREATE_AREATRIGGER:
 			beside = true
-		case AppliesAura(e.Type) && e.Aura != dbcenums.A_DUMMY && e.Aura != dbcenums.A_PERIODIC_DUMMY && e.HitsAnEnemy():
+		case appliesAnEnemyAura(e):
+			beside = true
+		case e.Type == dbcenums.E_TRIGGER_SPELL && e.HitsAnEnemy() &&
+			slices.ContainsFunc(e.Trigger().Effects, func(t Effect) bool { return appliesAnEnemyAura(&t) }):
 			beside = true
 		}
 	}
 	return damage && beside
+}
+
+// The binary spells no shape of their rows tells apart, so they are listed: Ignite's ticks (12654), a
+// fire periodic beside a dummy aura, and Avenger's Shield's ranks, on the ranged hit table (EV-0015).
+var binaryByID = []int32{12654, 31935, 32699, 32700}
+
+// Whether the effect applies an aura other than a dummy to an enemy.
+func appliesAnEnemyAura(e *Effect) bool {
+	return AppliesAura(e.Type) && e.Aura != dbcenums.A_DUMMY && e.Aura != dbcenums.A_PERIODIC_DUMMY && e.HitsAnEnemy()
 }
 
 // Whether the effect deals damage, directly or as a damage aura.
@@ -195,7 +216,7 @@ func (s *Spell) FiredSpell() *Spell {
 
 // A weapon strike's damage: its flat weapon-damage roll, the weapon damage and extra, all scaled by
 // the spell's weapon percent, or taken whole where it states none. In game the percent scales the
-// flat part too: Holy Strike rank 1's 12 ± 1.5 at 25% shows as 2 to 4 (Forever evidence 0101).
+// flat part too: Backstab rank 10's tooltip states 150% weapon damage plus 255, its flat 170 at 150%.
 func (s *Spell) WeaponStrike(sim *core.Simulation, spell *core.Spell, weaponDamage, extra float64) float64 {
 	flat := s.firstOfType(dbcenums.E_NORMALIZED_WEAPON_DMG, dbcenums.E_WEAPON_DAMAGE_NOSCHOOL,
 		dbcenums.E_WEAPON_DAMAGE)
@@ -432,7 +453,7 @@ func (s *Spell) Triggered() []*Spell {
 
 // A tick of a damage over time. The hit is rolled once, when the dot is applied, so the tick rolls
 // none: a crit only where the row states Periodic Can Crit, on the crit of the dot spell's defense
-// type, and the partial resist its school takes unless the spell is binary. TBC's core has no
+// type, and the partial resist its school takes unless the spell is binary (EV-0017). TBC's core has no
 // crit-only tick outcome (Forever's OutcomeTickMagicCrit and OutcomeTickPhysicalCrit), so a tick that
 // can crit takes the crit-only outcome of a direct hit, which counts it as a hit rather than a tick.
 func (s *Spell) TickOutcome(dot *core.Dot) core.OutcomeApplier {

@@ -1,8 +1,6 @@
 package spelldata
 
 import (
-	"slices"
-
 	"github.com/wowsims/tbc/sim/core/dbcenums"
 )
 
@@ -62,20 +60,9 @@ func (s *Spell) AppliesBleed() bool {
 	return s.IsBleed() || s.PeriodicDamageEffect().Mechanic == dbcenums.MECHANIC_BLEED
 }
 
-// Hameya's Slayer's Rend and Bloodmail, item bleeds whose ticks meet the tenth of armor their attributes name
-// (Forever evidence 0194).
-var itemBleedsMeetingATenth = []int32{16406, 1299739}
-
-// Whether the spell's periodic physical damage ignores armor, which wins over TicksMeetATenthOfArmor; with
-// neither, it meets the target's armor whole. A bleed in no class family with the bits of a tenth ignores
-// armor too, unless it is a listed item bleed (Forever evidence 0194).
-func (s *Spell) TicksIgnoreArmor() bool {
-	return s.HasAttr(dbcenums.ATTR_INDEX_EX_6, dbcenums.ATTR_EX_6_BIT_21) ||
-		s.ClassFlags.Family == 0 && s.TicksMeetATenthOfArmor() && s.AppliesBleed() && !slices.Contains(itemBleedsMeetingATenth, s.ID)
-}
-
-func (s *Spell) TicksMeetATenthOfArmor() bool {
-	return s.HasAttr(dbcenums.ATTR_INDEX_BASE, dbcenums.ATTR_DO_NOT_SHEATHE)
+// Whether the spell needs a shield equipped, as SpellEquippedItems states it.
+func (s *Spell) NeedsAShield() bool {
+	return s.EquipClass == dbcenums.ITEM_CLASS_ARMOR && s.EquipSubclass&dbcenums.ITEM_SUBCLASS_BIT_ARMOR_SHIELD != 0
 }
 
 func (s *Spell) RefundsOnMiss() bool {
@@ -109,18 +96,20 @@ func (s *Spell) ClassSpellsOnly() bool {
 	return s.HasAttr(dbcenums.ATTR_INDEX_EX_12, dbcenums.ATTR_EX_12_ONLY_PROC_FROM_CLASS_ABILITIES)
 }
 
-// Whether the game files bar the spell from critting, which picks the no-crit hit table.
+// Whether the game files bar the spell from critting, which picks the no-crit hit table. The miss roll
+// stays (EV-0018).
 func (s *Spell) CannotCrit() bool {
 	return s.HasAttr(dbcenums.ATTR_INDEX_EX_2, dbcenums.ATTR_EX_2_CANT_CRIT)
 }
 
-// Whether the game files flag the spell Always Hit, which picks an outcome with no miss roll.
+// Whether the game files flag the spell Always Hit, which picks an outcome with no miss roll. A magic
+// row still takes partial resists (EV-0018).
 func (s *Spell) AlwaysHits() bool {
 	return s.HasAttr(dbcenums.ATTR_INDEX_EX_3, dbcenums.ATTR_EX_3_ALWAYS_HIT)
 }
 
 // Whether the game files flag the spell No Active Defense, which keeps dodge, parry and block out of
-// its hit roll.
+// its hit roll (EV-0018).
 func (s *Spell) NoActiveDefense() bool {
 	return s.HasAttr(dbcenums.ATTR_INDEX_BASE, dbcenums.ATTR_NO_ACTIVE_DEFENSE)
 }
@@ -133,6 +122,7 @@ func (s *Spell) FixedTravelTime() bool {
 
 // Whether the spell's hits count as a proc, which is what a listener that cannot proc from procs
 // skips. The game files state the negative, so this answers it as the sim's SpellFlagProc reads.
+// What the bit changes is not settled: Vengeance hears seal crits with it and without it (EV-0026).
 func (s *Spell) IsAProc() bool {
 	return !s.HasAttr(dbcenums.ATTR_INDEX_EX_3, dbcenums.ATTR_EX_3_NOT_A_PROC)
 }
@@ -140,7 +130,8 @@ func (s *Spell) IsAProc() bool {
 // Whether the spell's periodic damage is the hits of a spell its aura casts each period, which reach a
 // listener as casts do, where a dot's own ticks are no cast: a Treat As Periodic row is such a hit
 // itself, and a row whose periodic effect is a periodic dummy or trigger, with no periodic damage of its
-// own, casts one, as Consecration, Ignite and Deep Wounds do (Forever evidence 0226).
+// own, casts one, as Blizzard and Rain of Fire do (Forever evidence 0226). TBC's Consecration, Ignite
+// and Deep Wound rows carry periodic damage of their own.
 func (s *Spell) TicksAreCasts() bool {
 	if s.HasAttr(dbcenums.ATTR_INDEX_EX_3, dbcenums.ATTR_EX_3_TREAT_AS_PERIODIC) {
 		return true
@@ -151,6 +142,8 @@ func (s *Spell) TicksAreCasts() bool {
 	return s.FirstAura(dbcenums.A_PERIODIC_DUMMY, dbcenums.A_PERIODIC_TRIGGER_SPELL) != NilEffect
 }
 
+// Whether weapon procs skip the spell's hits: Seal of Blood's and Seal of the Martyr's hits roll no
+// Mongoose, while Seal of Command's, which lacks the bit, do (EV-0025).
 func (s *Spell) SuppressesWeaponProcs() bool {
 	return s.HasAttr(dbcenums.ATTR_INDEX_EX_4, dbcenums.ATTR_EX_4_SUPPRESS_WEAPON_PROCS)
 }
