@@ -21,7 +21,7 @@ func (spell *Spell) ResistanceMultiplier(sim *Simulation, isPeriodic bool, attac
 	}
 
 	if spell.SpellSchool.Matches(SpellSchoolPhysical) {
-		// All physical dots (Bleeds) ignore armor.
+		// All physical dots (Bleeds) ignore armor (EV-0019).
 		if isPeriodic && !spell.Flags.Matches(SpellFlagApplyArmorReduction) {
 			return 1, OutcomeEmpty
 		}
