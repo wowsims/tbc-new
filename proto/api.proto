@@ -137,6 +137,13 @@ message SimOptions {
 	bool save_all_values = 7; // Only used internally.
 	bool interactive = 8; // Enables interactive mode.
 	bool use_labeled_rands = 9; // Use test level RNG.
+	// A health fight's duration estimate as its presim found it. Set, the sim runs no duration presim and takes it. Only
+	// resolving the presims sets it.
+	HealthFightEstimate health_fight_estimate = 11;
+}
+
+message HealthFightEstimate {
+	double avg_iteration_duration = 1; // The presim's, in seconds.
 }
 
 enum PrecisionMetric {
