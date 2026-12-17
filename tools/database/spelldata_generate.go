@@ -170,6 +170,9 @@ func renderStore(in *storeInputs) ([]byte, error) {
 		if err := applyEnchantChance(tables, &rows[i]); err != nil {
 			return nil, err
 		}
+		if err := applyRateOwed(&rows[i]); err != nil {
+			return nil, err
+		}
 	}
 	hand, err := storeHandTriggers(tables, inStore)
 	if err != nil {
