@@ -28116,10 +28116,10 @@ var generatedSpells = []Spell{
 			{ID: 853341, SpellID: 34769, Index: 2, Type: dbcenums.E_SCRIPT_EFFECT, BaseLevel: 30, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Powers: []Power{{Cost: 100}}},
-	{ID: 34774, Name: "Magtheridon Melee Trinket", School: 8, Attr: [17]uint32{0: 0xc0, 1: 0x10000000}, SpellLevel: 60, BaseLevel: 60, DurationMs: -1, DefenseType: 1, ProcChance: 100, ProcFlags: [2]uint32{0: 0x154}, ICDMs: 20000, RefIDs: []int32{34775}, ProcChanceSource: ProcChanceAlways,
+	{ID: 34774, Name: "Magtheridon Melee Trinket", School: 8, Attr: [17]uint32{0: 0xc0, 1: 0x10000000}, SpellLevel: 60, BaseLevel: 60, DurationMs: -1, DefenseType: 1, ProcChance: 100, ProcFlags: [2]uint32{0: 0x154}, ICDMs: 20000, RefIDs: []int32{34775}, ProcChanceSource: ProcChancePPM,
 		Effects: []Effect{
 			{ID: 853447, SpellID: 34774, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BaseLevel: 60, PvpMult: 1, TriggerID: 34775, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
-		}},
+		}}, // rate owed: ProcChanceSource ProcChancePPM -- EV-0021
 	{ID: 34775, Name: "Haste", School: 1, SpellLevel: 60, BaseLevel: 60, DurationMs: 10000, DefenseType: 1, ProcChance: 100, ProcFlags: [2]uint32{0: 0x15550}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 853448, SpellID: 34775, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 324, DieSides: 1, BaseLevel: 60, PvpMult: 1, Amplitude: 1, Misc: 393216, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -28378,10 +28378,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 853574, SpellID: 35079, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{57, 0}},
 		}},
-	{ID: 35080, Name: "Band of the Eternal Champion", School: 8, Attr: [17]uint32{0: 0xc0, 1: 0x10000000}, SpellLevel: 60, BaseLevel: 60, DurationMs: -1, DefenseType: 1, ProcChance: 100, ProcFlags: [2]uint32{0: 0x154}, ICDMs: 60000, ProcChanceSource: ProcChanceAlways,
+	{ID: 35080, Name: "Band of the Eternal Champion", School: 8, Attr: [17]uint32{0: 0xc0, 1: 0x10000000}, SpellLevel: 60, BaseLevel: 60, DurationMs: -1, DefenseType: 1, ProcChance: 100, ProcFlags: [2]uint32{0: 0x154}, ICDMs: 60000, ProcChanceSource: ProcChancePPM,
 		Effects: []Effect{
 			{ID: 853664, SpellID: 35080, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BaseLevel: 60, PvpMult: 1, TriggerID: 35081, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
-		}},
+		}}, // rate owed: ProcChanceSource ProcChancePPM -- EV-0021
 	{ID: 35081, Name: "Band of the Eternal Champion", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 10000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 853665, SpellID: 35081, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: 159, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -30660,10 +30660,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 861924, SpellID: 40472, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DAMAGE, BasePoints: 119, DieSides: 1, BaseLevel: 70, MaxLevel: 70, PvpMult: 1, PeriodMs: 2000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		}},
-	{ID: 40475, Name: "Black Temple Melee Trinket", School: 64, Attr: [17]uint32{0: 0xc0, 1: 0x10000000}, SpellLevel: 60, BaseLevel: 60, DurationMs: -1, DefenseType: 1, DispelType: 1, ProcChance: 101, ProcFlags: [2]uint32{0: 0x154}, ProcChanceSource: ProcChanceAlways,
+	{ID: 40475, Name: "Black Temple Melee Trinket", School: 64, Attr: [17]uint32{0: 0xc0, 1: 0x10000000}, SpellLevel: 60, BaseLevel: 60, DurationMs: -1, DefenseType: 1, DispelType: 1, ProcChance: 101, ProcFlags: [2]uint32{0: 0x154}, ProcChanceSource: ProcChancePPM,
 		Effects: []Effect{
 			{ID: 862022, SpellID: 40475, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BaseLevel: 60, PvpMult: 1, TriggerID: 40477, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
-		}},
+		}}, // rate owed: ProcChanceSource ProcChancePPM -- EV-0021
 	{ID: 40477, Name: "Forceful Strike", School: 1, Attr: [17]uint32{1: 0x88}, SpellLevel: 60, BaseLevel: 60, DurationMs: 10000, MaxRange: 30, DefenseType: 1, ProcChance: 101, InterruptFlags: 15, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 862024, SpellID: 40477, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_TARGET_RESISTANCE, BasePoints: -301, DieSides: 1, BaseLevel: 60, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -30861,10 +30861,10 @@ var generatedSpells = []Spell{
 			{ID: 862109, SpellID: 41433, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_MELEE_ATTACK_POWER_VERSUS, BasePoints: 199, DieSides: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 862110, SpellID: 41433, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RANGED_ATTACK_POWER_VERSUS, BasePoints: 199, DieSides: 1, SPCoef: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
-	{ID: 41434, Name: "The Twin Blades of Azzinoth", School: 8, Attr: [17]uint32{0: 0xc0, 1: 0x10000000}, SpellLevel: 60, BaseLevel: 60, DefenseType: 1, ProcChance: 100, ProcFlags: [2]uint32{0: 0x14}, ICDMs: 45000, RefIDs: []int32{41435}, ProcChanceSource: ProcChanceAlways,
+	{ID: 41434, Name: "The Twin Blades of Azzinoth", School: 8, Attr: [17]uint32{0: 0xc0, 1: 0x10000000}, SpellLevel: 60, BaseLevel: 60, DefenseType: 1, ProcChance: 100, ProcFlags: [2]uint32{0: 0x14}, ICDMs: 45000, RefIDs: []int32{41435}, ProcChanceSource: ProcChancePPM,
 		Effects: []Effect{
 			{ID: 862111, SpellID: 41434, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BaseLevel: 60, PvpMult: 1, TriggerID: 41435, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
-		}},
+		}}, // rate owed: ProcChanceSource ProcChancePPM -- EV-0021
 	{ID: 41435, Name: "The Twin Blades of Azzinoth", School: 1, SpellLevel: 60, BaseLevel: 60, DurationMs: 10000, DefenseType: 1, ProcChance: 100, ProcFlags: [2]uint32{0: 0x15550}, ICDMs: 45000, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 862204, SpellID: 41435, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 449, DieSides: 1, BaseLevel: 60, PvpMult: 1, Amplitude: 1, Misc: 131072, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
