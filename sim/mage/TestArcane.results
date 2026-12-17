@@ -67,13 +67,6 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestArcane-AllItems-AdamantiteScope-2722"
- value: {
-  dps: 1970.41564
-  tps: 944.64873
- }
-}
-dps_results: {
  key: "TestArcane-AllItems-AegisofPreservation-19345"
  value: {
   dps: 1896.64806
@@ -466,13 +459,6 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestArcane-AllItems-Enchant2HWeapon-GreaterImpact-963"
- value: {
-  dps: 1942.84099
-  tps: 933.38761
- }
-}
-dps_results: {
  key: "TestArcane-AllItems-EnchantBoots-Cat'sSwiftness-2939"
  value: {
   dps: 1970.41564
@@ -722,13 +708,6 @@ dps_results: {
  value: {
   dps: 1896.64806
   tps: 940.38888
- }
-}
-dps_results: {
- key: "TestArcane-AllItems-KhoriumScope-2723"
- value: {
-  dps: 1970.41564
-  tps: 944.64873
  }
 }
 dps_results: {

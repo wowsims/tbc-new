@@ -67,13 +67,6 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestBalance-AllItems-AdamantiteScope-2722"
- value: {
-  dps: 1487.88849
-  tps: 1003.90121
- }
-}
-dps_results: {
  key: "TestBalance-AllItems-AegisofPreservation-19345"
  value: {
   dps: 1443.22698
@@ -449,13 +442,6 @@ dps_results: {
  value: {
   dps: 1443.22698
   tps: 972.70449
- }
-}
-dps_results: {
- key: "TestBalance-AllItems-Enchant2HWeapon-GreaterImpact-963"
- value: {
-  dps: 1487.88849
-  tps: 1003.90121
  }
 }
 dps_results: {
@@ -841,13 +827,6 @@ dps_results: {
  value: {
   dps: 1443.22698
   tps: 972.70449
- }
-}
-dps_results: {
- key: "TestBalance-AllItems-KhoriumScope-2723"
- value: {
-  dps: 1487.88849
-  tps: 1003.90121
  }
 }
 dps_results: {

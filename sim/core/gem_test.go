@@ -1,6 +1,7 @@
 package core
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/wowsims/tbc/sim/core/proto"
@@ -46,12 +47,7 @@ var socketBonusMatches = map[proto.GemColor][]proto.GemColor{
 }
 
 func socketBonusExpected(socketColor, gemColor proto.GemColor) bool {
-	for _, c := range socketBonusMatches[socketColor] {
-		if c == gemColor {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(socketBonusMatches[socketColor], gemColor)
 }
 
 // One socket, one gem, a socket bonus on the item. Returns the total of the one stat everything

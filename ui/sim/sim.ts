@@ -64,12 +64,14 @@ import { SimResult } from './proto/sim_result';
 import { StatCap, Stats } from './proto/stats';
 import { Encounter } from './raid/encounter';
 import { Raid } from './raid/raid';
+import { itemsNamedIn } from './settings/stored_items';
 import { SimRuns } from './sim_runs';
 import { RequestTypes, SimSignalManager } from './sim_signal_manager';
 import { batch } from './state/batch';
 import type { Env } from './state/env';
 import { Emitter } from './state/events';
 import { cacheRelevantReforgeRequest, getReforgeGemOptions, makeReforgeConfigRequestFields } from './state/reforge_request';
+import { tryParseUrlLocation, type UrlParseData } from './state/sim_links';
 import { createSimStore, patchSlice, SimSettingsSlice, UISlice } from './state/sim_store';
 import { subscribeStatsInputs, subscribeUiField } from './state/subscriptions';
 import { distinct, getEnumValues } from './utils/collections';
@@ -138,6 +140,9 @@ export class Sim {
 	readonly encounter: Encounter;
 
 	private db_: Database | null = null;
+	// The settings the page's link carries, decoded before `waitForInit` resolves so that the settings load
+	// at its first callback stays synchronous: callbacks registered after it expect the settings applied.
+	linkedSettings: UrlParseData | null = null;
 
 	// The Zustand store backing this sim's state (see state/sim_store.ts).
 	// Declared before the facades that write it.
@@ -191,9 +196,14 @@ export class Sim {
 		this.signalManager = new SimSignalManager();
 		this.runs = new SimRuns(this.store, this.signalManager);
 
-		this._initPromise = Database.get().then(async db => {
+		const linkDecoded = tryParseUrlLocation(this.env.location).then(
+			linked => (this.linkedSettings = linked),
+			(e: unknown) => console.warn('Failed to parse link settings: ' + e),
+		);
+		this._initPromise = Promise.all([Database.get(), linkDecoded]).then(async ([db]) => {
 			this.db_ = db;
-			await Database.loadLeftoversIfNecessary(storedItems);
+			const linkedItems = itemsNamedIn(this.linkedSettings?.settings);
+			await Database.loadLeftoversIfNecessary(EquipmentSpec.create({ items: [...storedItems.items, ...linkedItems] }));
 			await this.resolveIsNative();
 		});
 

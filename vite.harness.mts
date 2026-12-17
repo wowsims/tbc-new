@@ -1,12 +1,11 @@
 // SSR build config for the state-snapshot harness (tools/state-snapshots).
 // Bundles ui/ code for execution in node; not part of the site build.
 import path from 'path';
-import { fileURLToPath } from 'url';
 import { defineConfig } from 'vite';
 
-import { UI_ALIASES } from './vite.config.mjs';
+import { UI_ALIASES } from './vite.config.mts';
 
-const here = path.dirname(fileURLToPath(import.meta.url));
+const here = import.meta.dirname;
 
 export default defineConfig({
 	root: '.',

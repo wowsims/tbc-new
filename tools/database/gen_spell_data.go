@@ -7,6 +7,7 @@ import (
 	"go/format"
 	"os"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -215,7 +216,7 @@ func exclusiveSkillLines(db *sql.DB, mask int) (map[int32]bool, error) {
 			return nil, err
 		}
 		union := 0
-		for _, part := range strings.Split(masks, ",") {
+		for part := range strings.SplitSeq(masks, ",") {
 			m, err := strconv.Atoi(part)
 			if err != nil {
 				continue
@@ -261,7 +262,7 @@ func resolveLadder(db *sql.DB, name string, byRank map[int32][]rankCandidate, ma
 	for rank := range byRank {
 		rankNums = append(rankNums, rank)
 	}
-	sort.Slice(rankNums, func(i, j int) bool { return rankNums[i] < rankNums[j] })
+	slices.Sort(rankNums)
 
 	var ambiguous []string
 	for _, rank := range rankNums {
@@ -563,7 +564,7 @@ func renderClassFile(db *sql.DB, pkg string, class dbc.DbcClass, namer *rankEnum
 		for rank := range l.Ranks {
 			ranks = append(ranks, rank)
 		}
-		sort.Slice(ranks, func(i, j int) bool { return ranks[i] < ranks[j] })
+		slices.Sort(ranks)
 
 		fmt.Fprintf(&b, "\t%s: shared.SpellDataTable{\n", l.Field)
 		for _, rank := range ranks {

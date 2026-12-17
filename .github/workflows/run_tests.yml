@@ -45,7 +45,7 @@ jobs:
             - name: Install Go
               uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
               with:
-                  go-version: 1.25.x
+                  go-version: 1.27.x
 
             # The makefile runs `go env` as it loads, so this runs after Install Go.
             - name: Evidence and ruling ids
@@ -60,7 +60,7 @@ jobs:
             - name: Install Node
               uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
               with:
-                  node-version: 22
+                  node-version: 26
                   cache: npm
 
             - name: Test Locales 💬
@@ -129,7 +129,7 @@ jobs:
             - name: Install Go
               uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
               with:
-                  go-version: 1.25.x
+                  go-version: 1.27.x
 
             - name: Install Protoc
               uses: ./.github/actions/setup-protoc
@@ -140,7 +140,7 @@ jobs:
             - name: Install Node
               uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
               with:
-                  node-version: 22
+                  node-version: 26
                   cache: npm
 
             # TestProtoVersioning in sim/core shells out to `npx buf`, which needs node_modules.

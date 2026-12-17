@@ -5,10 +5,10 @@
 // ONCE as an ordinary html input and this plugin copies the processed result to
 // `<class>/<spec>/index.html` for every spec. Nothing per-spec is written into the source
 // tree; in dev the same file is served through `transformIndexHtml` for the same URLs.
+import { globSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { glob } from 'glob';
 import type { Plugin } from 'vite';
 
 /** The one spec page, relative to vite's root (`ui/`). Also its build output path. */
@@ -20,8 +20,7 @@ export const SPEC_PAGE_TEMPLATE = 'index_template.html';
  */
 export function discoverSpecPages(uiRoot: string): string[] {
 	const specsRoot = path.join(uiRoot, 'specs');
-	return glob
-		.sync(path.join(specsRoot, '*/*/spec.{ts,tsx}').replace(/\\/g, '/'))
+	return globSync(path.join(specsRoot, '*/*/spec.{ts,tsx}').replace(/\\/g, '/'))
 		.map(specFile => path.relative(specsRoot, path.dirname(specFile)).split(path.sep).join('/'))
 		.sort();
 }
