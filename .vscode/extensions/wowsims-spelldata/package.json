@@ -1,0 +1,45 @@
+{
+	"name": "wowsims-spelldata",
+	"displayName": "WoWSims Spelldata",
+	"version": "0.2.0",
+	"publisher": "wowsims",
+	"engines": {
+		"vscode": "^1.91.0"
+	},
+	"main": "./out/extension.js",
+	"activationEvents": [
+		"onLanguage:go",
+		"onLanguage:json",
+		"onLanguage:typescript",
+		"onLanguage:typescriptreact",
+		"onLanguage:markdown"
+	],
+	"contributes": {
+		"configuration": {
+			"title": "WoWSims Spelldata",
+			"properties": {
+				"wowsims-spelldata.goBinary": {
+					"type": "string",
+					"default": "go",
+					"description": "The go binary that starts the hover server. `go` searches the PATH, then GOROOT and the usual install directories; set a full path if none of them has it. A full path that does not exist falls back to the same search."
+				},
+				"wowsims-spelldata.trace": {
+					"type": "string",
+					"enum": [
+						"on",
+						"off"
+					],
+					"default": "on",
+					"description": "Log how each hover was resolved to the WoWSims Spelldata output channel."
+				}
+			}
+		},
+		"commands": [
+			{
+				"command": "wowsims-spelldata.changeRank",
+				"title": "WoWSims: Change SpellData Rank"
+			}
+		]
+	},
+	"x-generated": "make vscode-spelldata"
+}
