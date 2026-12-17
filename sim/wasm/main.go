@@ -14,6 +14,7 @@ import (
 	proto "github.com/wowsims/tbc/sim/core/proto"
 	reforgeoptimizer "github.com/wowsims/tbc/sim/core/reforge_optimizer"
 	"github.com/wowsims/tbc/sim/core/simsignals"
+	"github.com/wowsims/tbc/sim/siml"
 	protojson "google.golang.org/protobuf/encoding/protojson"
 	googleProto "google.golang.org/protobuf/proto"
 )
@@ -42,6 +43,13 @@ func main() {
 	js.Global().Set("statWeightRequests", js.FuncOf(statWeightRequests))
 	js.Global().Set("statWeightCompute", js.FuncOf(statWeightCompute))
 	js.Global().Set("abortById", js.FuncOf(abortById))
+	js.Global().Set("simlNames", js.FuncOf(setSimlNames))
+	js.Global().Set("simlParse", js.FuncOf(func(_ js.Value, args []js.Value) any {
+		return simlCall(args, &proto.SimlParseRequest{}, siml.ParseRequest)
+	}))
+	js.Global().Set("simlPrint", js.FuncOf(func(_ js.Value, args []js.Value) any {
+		return simlCall(args, &proto.SimlPrintRequest{}, siml.PrintRequest)
+	}))
 	js.Global().Call("wasmready")
 	<-c
 }
@@ -478,6 +486,36 @@ func readRequestId(arg js.Value) string {
 		return ""
 	}
 	return arg.String()
+}
+
+// The name table SIML requests read and write names with: lib.wasm is built without the with_db tag,
+// so it holds none of its own.
+var simlNames *siml.Names
+
+// Reads args[0], the bytes of sim/siml/names.json, as the name table. Gives the error, or "" once it is read.
+func setSimlNames(this js.Value, args []js.Value) any {
+	names, err := siml.ParseNames(getArgsBinary(args[0]))
+	if err != nil {
+		return js.ValueOf(err.Error())
+	}
+	simlNames = names
+	return js.ValueOf("")
+}
+
+// Answers the SIML request in args[0] with handle, or nil when the request does not unmarshal.
+func simlCall[Req, Res googleProto.Message](args []js.Value, req Req, handle func(Req, *siml.Names) Res) any {
+	if err := googleProto.Unmarshal(getArgsBinary(args[0]), req); err != nil {
+		log.Printf("Failed to parse request: %s", err)
+		return nil
+	}
+	outbytes, err := googleProto.Marshal(handle(req, simlNames))
+	if err != nil {
+		log.Printf("[ERROR] Failed to marshal result: %s", err.Error())
+		return nil
+	}
+	outArray := js.Global().Get("Uint8Array").New(len(outbytes))
+	js.CopyBytesToJS(outArray, outbytes)
+	return outArray
 }
 
 func getArgsBinary(value js.Value) []byte {

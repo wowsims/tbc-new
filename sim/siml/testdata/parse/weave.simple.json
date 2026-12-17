@@ -1,0 +1,12 @@
+{
+	"player": {
+		"class": "ClassHunter",
+		"hunter": {},
+		"rotation": {
+			"type": "TypeSimple",
+			"simple": {
+				"specRotationJson": "{\"sting\":\"SerpentSting\",\"meleeWeave\":true,\"timeToWeave\":35,\"useMulti\":true}"
+			}
+		}
+	}
+}

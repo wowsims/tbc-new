@@ -1,0 +1,31 @@
+{
+	"raidBuffs": {
+		"arcaneBrilliance": true,
+		"powerWordFortitude": "TristateEffectImproved",
+		"giftOfTheWild": "TristateEffectRegular",
+		"thorns": "TristateEffectRegular"
+	},
+	"debuffs": {
+		"improvedSealOfTheCrusader": "TristateEffectRegular",
+		"exposeArmor": "TristateEffectRegular",
+		"faerieFire": "TristateEffectRegular",
+		"sunderArmor": true,
+		"curseOfRecklessness": true,
+		"huntersMark": "TristateEffectRegular"
+	},
+	"partyBuffs": {
+		"leaderOfThePack": "TristateEffectRegular",
+		"drums": "GreaterDrumsOfBattle",
+		"manaSpringTotem": "TristateEffectRegular",
+		"battleShout": "TristateEffectImproved"
+	},
+	"player": {
+		"class": "ClassWarrior",
+		"buffs": {
+			"blessingOfKings": true,
+			"blessingOfMight": "TristateEffectImproved"
+		},
+		"dpsWarrior": {}
+	},
+	"targetDummies": 3
+}

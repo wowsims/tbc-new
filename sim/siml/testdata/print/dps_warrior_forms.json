@@ -1,0 +1,121 @@
+{
+	"settings": {
+		"iterations": 1000,
+		"filters": {
+			"favoriteEnchants": ["a`b"]
+		}
+	},
+	"raidBuffs": {
+		"arcaneBrilliance": true,
+		"giftOfTheWild": "TristateEffectImproved"
+	},
+	"partyBuffs": {
+		"bloodPact": "TristateEffectRegular",
+		"devotionAura": "TristateEffectRegular",
+		"manaSpringTotem": "TristateEffectRegular",
+		"retributionAura": "TristateEffectRegular",
+		"concentrationAura": "TristateEffectRegular",
+		"battleShout": "TristateEffectImproved",
+		"leaderOfThePack": "TristateEffectRegular",
+		"moonkinAura": "TristateEffectRegular",
+		"trueshotAura": true,
+		"strengthOfEarthTotem": "TristateEffectRegular",
+		"graceOfAirTotem": "TristateEffectRegular",
+		"windfuryTotem": "TristateEffectRegular"
+	},
+	"debuffs": {
+		"huntersMark": "TristateEffectRegular",
+		"improvedSealOfTheCrusader": "TristateEffectRegular",
+		"judgementOfLight": true,
+		"judgementOfWisdom": true,
+		"curseOfElements": "TristateEffectRegular"
+	},
+	"player": {
+		"name": "Forms \"quoted\"",
+		"class": "ClassWarrior",
+		"equipment": {
+			"items": [
+				{
+					"id": 12640,
+					"enchant": 2586
+				},
+				{},
+				{},
+				{},
+				{},
+				{},
+				{},
+				{
+					"id": 10377,
+					"randomSuffix": 12727
+				},
+				{},
+				{},
+				{
+					"id": 21205,
+					"randomSuffix": 12736,
+					"enchant": 2586
+				},
+				{},
+				{},
+				{},
+				{
+					"enchant": 1900
+				},
+				{},
+				{
+					"id": -5
+				}
+			]
+		},
+		"bonusStats": {
+			"stats": [10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+			"pseudoStats": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+		},
+		"itemSwap": {
+			"prepullBonusStats": {
+				"stats": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7]
+			}
+		},
+		"consumables": {
+			"potions": [10646, 10310, 13452, 250341, 12662, 18588, 250943, 250072, 13444, 13510],
+			"battleElixirId": 13452
+		},
+		"dpsWarrior": {
+			"options": {
+				"classOptions": {
+					"defaultStance": "WarriorStanceBerserker",
+					"startingRage": 10,
+					"stanceSnapshot": true,
+					"hasBsT2": true,
+					"queueDelay": 150,
+					"defaultShout": "WarriorShoutBattle"
+				}
+			}
+		},
+		"rotation": {
+			"type": "TypeAPL",
+			"simple": {
+				"specRotationJson": "{\"spec\":\"DpsWarriorSpecArms\",\"useRecklessness\":true,\"sunderArmor\":\"WarriorSunderHelp\"}",
+				"cooldowns": {}
+			}
+		},
+		"cooldowns": {
+			"cooldowns": [
+				{
+					"id": {
+						"spellId": 12328
+					},
+					"timings": [30, 90]
+				},
+				{
+					"id": {
+						"itemId": 13444,
+						"tag": 1
+					}
+				}
+			]
+		},
+		"distanceFromTarget": "Infinity"
+	}
+}

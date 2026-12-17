@@ -1,0 +1,13 @@
+siml 1
+spec hunter
+
+// A body on its header line stays there when it fits, and moves to a line of its own when it does not; format does not
+// take a body up onto its header line.
+party_buffs:
+  trueshot_aura, fire_resistance_aura, frost_resistance_aura, shadow_resistance_aura
+  fire_resistance_totem, frost_resistance_totem // kept
+
+raid_buffs: arcane_brilliance // kept
+
+buffs:
+  blessing_of_kings

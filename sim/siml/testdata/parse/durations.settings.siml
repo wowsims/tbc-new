@@ -1,0 +1,6 @@
+siml 1
+spec hunter
+
+// A duration field drops its _ms and takes whole milliseconds.
+reaction_time 150ms
+channel_clip_delay 1.5s

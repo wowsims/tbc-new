@@ -1,0 +1,6 @@
+siml 1
+spec hunter
+
+// The full names take numbers with no unit.
+reaction_time_ms 150
+in_front_of_target, channel_clip_delay_ms=20

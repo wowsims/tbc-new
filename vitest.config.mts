@@ -3,6 +3,7 @@
 import path from 'path';
 import { defineConfig } from 'vitest/config';
 
+import { simlPlugin } from './tools/vite/siml.mts';
 import { UI_ALIASES } from './vite.config.mts';
 
 const here = import.meta.dirname;
@@ -21,6 +22,7 @@ export default defineConfig({
 			...UI_ALIASES,
 		},
 	},
+	plugins: [simlPlugin()],
 	// Same JSX contract as the app.
 	oxc: {
 		jsx: { runtime: 'automatic', importSource: 'react' },
