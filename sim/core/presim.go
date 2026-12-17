@@ -1,9 +1,11 @@
 package core
 
 import (
+	"slices"
 	"time"
 
 	"github.com/wowsims/tbc/sim/core/proto"
+	"github.com/wowsims/tbc/sim/core/simsignals"
 	googleProto "google.golang.org/protobuf/proto"
 )
 
@@ -29,9 +31,80 @@ type PresimOptions struct {
 	//
 	// Should return true if this Agent is done running presims, and false otherwise.
 	OnPresimResult func(presimResult *proto.UnitMetrics, iterations int32, duration time.Duration) bool
+
+	// Called once OnPresimResult reported this Agent done, when the presims are
+	// resolved once for a whole run.
+	//
+	// Writes the presim's outcome into the player config, so a later sim of that
+	// config needs no presim. Nil when the Agent has nothing to write.
+	ApplyToConfig func(player *proto.Player)
 }
 
-func (sim *Simulation) runPresims(request *proto.RaidSimRequest) *proto.RaidSimResult {
+// Runs the request's presims once, for the wasm worker call. The result's request is a clone with each presimmer's
+// outcome written into its player config, so sims of the clone run no presim. A request with nothing to presim comes
+// back unchanged, and no sim runs. An outcome of 0 healing is written too, marked presimmed, so no sim of the clone
+// presims again. A failed presim, or a panic, comes back as the result's error, as a sim's does. HasPresim tells
+// whether a presim ran.
+func ResolvePresims(request *proto.RaidSimRequest) (result *proto.PresimResolveResult) {
+	defer func() {
+		if err := recover(); err != nil {
+			result = &proto.PresimResolveResult{Error: RecoveredError(err)}
+		}
+	}()
+	ran := false
+	resolved, err := resolveRequestPresims(request, simsignals.CreateSignals(), func() { ran = true })
+	if err != nil {
+		return &proto.PresimResolveResult{Error: err}
+	}
+	return &proto.PresimResolveResult{Request: resolved, HasPresim: ran}
+}
+
+// Whether a player config of the request presims, read before any sim is built. Every presimmer is a Character, so
+// this is GetPresimOptions' own test.
+func requestNeedsPresim(request *proto.RaidSimRequest) bool {
+	for _, party := range request.Raid.GetParties() {
+		if slices.ContainsFunc(party.Players, healingModelNeedsPresim) {
+			return true
+		}
+	}
+	return false
+}
+
+// The presims read the request only before their rounds and change only their own copy, so the request is cloned the
+// first time an outcome is written.
+func resolveRequestPresims(request *proto.RaidSimRequest, signals simsignals.Signals, onStart func()) (resolved *proto.RaidSimRequest, err *proto.ErrorOutcome) {
+	if !requestNeedsPresim(request) {
+		return request, nil
+	}
+	// A runner resolves a lane where no sim's recover stands, on its own goroutine or a block's, so a panic of the
+	// environment or of a presim round is the lane's error, as a sim's is.
+	if !request.SimOptions.IsTest {
+		defer func() {
+			if recovered := recover(); recovered != nil {
+				resolved, err = request, RecoveredError(recovered)
+			}
+		}()
+	}
+	resolved = request
+	sim := NewSim(request, signals)
+	result := sim.runPresims(request, onStart, func(partyIdx, playerIdx int, options *PresimOptions) {
+		if options.ApplyToConfig == nil {
+			return
+		}
+		if resolved == request {
+			resolved = googleProto.Clone(request).(*proto.RaidSimRequest)
+		}
+		options.ApplyToConfig(resolved.Raid.Parties[partyIdx].Players[playerIdx])
+	})
+	if result != nil && result.Error != nil {
+		return request, result.Error
+	}
+	return resolved, nil
+}
+
+// onStart is called once before the first round when there is anything to presim, and onDone with each Agent's party
+// and player index and options once that Agent is done.
+func (sim *Simulation) runPresims(request *proto.RaidSimRequest, onStart func(), onDone func(partyIdx, playerIdx int, options *PresimOptions)) *proto.RaidSimResult {
 	const numPresimIterations = 100
 
 	// Run presims if requested.
@@ -67,6 +140,9 @@ func (sim *Simulation) runPresims(request *proto.RaidSimRequest) *proto.RaidSimR
 	if !doOne && remainingAgents == 0 {
 		return nil
 	}
+	if onStart != nil {
+		onStart()
+	}
 
 	// Base presim request.
 	// Define this outside the loop so that, as Agents iteratively update their
@@ -100,7 +176,7 @@ func (sim *Simulation) runPresims(request *proto.RaidSimRequest) *proto.RaidSimR
 		}
 
 		// Run the presim.
-		presimResult := runSim(presimRequest, nil, true, sim.Signals, nil)
+		presimResult := runIterations(presimRequest, nil, true, sim.Signals, nil, nil)
 		lastResult = presimResult
 
 		if presimResult.Error != nil {
@@ -116,6 +192,9 @@ func (sim *Simulation) runPresims(request *proto.RaidSimRequest) *proto.RaidSimR
 				if presimOptions != nil {
 					done := presimOptions.OnPresimResult(playerMetrics, numPresimIterations, duration)
 					if done {
+						if onDone != nil {
+							onDone(partyIdx, player.GetCharacter().PartyIndex, presimOptions)
+						}
 						raidPresimOptions[player.GetCharacter().Index] = nil
 						remainingAgents--
 					}
