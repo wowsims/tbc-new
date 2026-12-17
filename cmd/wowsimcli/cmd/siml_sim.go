@@ -19,6 +19,7 @@ import (
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/simsignals"
+	"github.com/wowsims/tbc/sim/core/spelldata"
 	"github.com/wowsims/tbc/sim/siml"
 )
 
@@ -296,10 +297,6 @@ func (r *recorder) executed(sim *core.Simulation, action *core.APLAction) {
 	r.timeline = append(r.timeline, event)
 }
 
-// A spell's game name for the sim's output. Forever reads it from its spell store (sim/core/spelldata.Find), which TBC
-// does not have yet, so no spell has one here and the output keeps the ids.
-func spellName(int32) (string, bool) { return "", false }
-
 var spellIDPattern = regexp.MustCompile(`\{SpellID: (\d+)[^}]*\}`)
 
 // The action of a row as the sim prints it, with spell ids replaced by their names: "Cast Spell(Multi-Shot)".
@@ -310,8 +307,8 @@ func label(action *core.APLAction) string {
 	}
 	return spellIDPattern.ReplaceAllStringFunc(text, func(m string) string {
 		id, _ := strconv.Atoi(spellIDPattern.FindStringSubmatch(m)[1])
-		if name, ok := spellName(int32(id)); ok && name != "" {
-			return name
+		if spell := spelldata.Find(int32(id)); spell != nil && spell.Name != "" {
+			return spell.Name
 		}
 		return m
 	})
@@ -396,8 +393,8 @@ func spells(res *proto.RaidSimResult) []spellStats {
 			if duration > 0 {
 				entry.DPS = damage / iterations / duration
 			}
-			if name, ok := spellName(action.Id.GetSpellId()); action.Id.GetSpellId() != 0 && ok {
-				entry.Name = name
+			if spell := spelldata.Find(action.Id.GetSpellId()); action.Id.GetSpellId() != 0 && spell != nil {
+				entry.Name = spell.Name
 			}
 			list = append(list, entry)
 		}

@@ -9,8 +9,8 @@ host reads and writes SIML through it. The site does so through `lib.wasm` or th
 have nothing to act on yet, and the package keeps them dormant until the protos grow the fields: the max of a duration
 (`<x>_max_ms`, §5.2), the talent kinds `talent_is_known` and `talent_rank` with `talentOnlyBy` (§7.4), the ICD-only
 lists `icdOnlyBy` and `icdOnlyItems` (TBC's `UnitMetadata` lists no ICD triggers), the unit `random_friendly_target`,
-`move v recheck` (`APLActionMove.recheck_while_moving`), and the class book ranks of the spell store (§7.4), which TBC
-does not have yet. `recheck` stays a keyword and reads as `unknown-field`. TBC's `ItemSpec` has `gems`, for which a
+`move v recheck` (`APLActionMove.recheck_while_moving`), and the class book ranks of the spell store (§7.4), which
+TBC's store has no list of. `recheck` stays a keyword and reads as `unknown-field`. TBC's `ItemSpec` has `gems`, for which a
 slot row has no form, so an item with gems prints as raw JSON (§5.3). TBC's random suffix ids are negative.
 
 "Must", "must not" and "may" are requirements. A _proto_ is a message of `proto/*.proto`. A _JSON_ value is
@@ -1098,8 +1098,8 @@ up-to-date check (below) is what catches a table not committed. The generator:
     - every item of its items (`db.json`, then the leftover database), its consumables and its item icons
     - every enchant row
     - every random suffix
-5. **Takes game names.** A spell's is the database's spell icon name, else none (Forever also asks its spell store,
-   `sim/core/spelldata`, which TBC does not have yet). An item's is the first name the database gives its id. Its item level is
+5. **Takes game names.** A spell's is the database's spell icon name, else the spell store's
+   (`sim/core/spelldata`), else none. An item's is the first name the database gives its id. Its item level is
    the item's (`scaling_options` 0) or the consumable's level, else 0. An enchant row's and a suffix's are their
    names.
 6. **Makes base names.** A thing's base name is `identifier(game name)` (§7.6), except:
@@ -1157,7 +1157,7 @@ up-to-date check (below) is what catches a table not committed. The generator:
     So a plain name means the trainer's top rank and a book rank takes a qualifier. This does not hold if being
     castable or tag 0 puts the book rank first or the builds register no trained rank of its base.
     Forever's `spelldata.IsBookRank` is the hand-kept list of class book ranks, since the game files state a book rank
-    like a trained one; TBC orders by rank alone until the spell store comes. Items: the highest item level, then the lowest id. Enchants: the
+    like a trained one; TBC's store keeps no such list, so TBC orders by rank alone. Items: the highest item level, then the lowest id. Enchants: the
     lowest effect id, then the slots in `ItemSlot` order. Suffixes: the lowest id. The classes are named before the
     shared entries, so what a class casts takes its game name before what gear adds.
 

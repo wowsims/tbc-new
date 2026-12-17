@@ -21,6 +21,7 @@ import (
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/itemfit"
 	"github.com/wowsims/tbc/sim/core/proto"
+	"github.com/wowsims/tbc/sim/core/spelldata"
 	"github.com/wowsims/tbc/sim/siml"
 )
 
@@ -156,6 +157,8 @@ func (c *Collection) addSpellNames(db *proto.UIDatabase, old *siml.Names) {
 		}
 		if n, ok := icons[id]; ok {
 			c.SpellNames[id] = n
+		} else if spell := spelldata.Find(id); spell != nil {
+			c.SpellNames[id] = spell.Name
 		} else {
 			c.SpellNames[id] = ""
 		}

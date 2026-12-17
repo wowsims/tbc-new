@@ -488,9 +488,9 @@ func (u *updater) spellCandidate(id Identity, rank int32) candidate {
 	}
 }
 
-// Preference among new spell-like entries for one name: castable first in the spell namespace, then tag 0, a rank
-// that is no class book rank, the highest rank and the lowest spell id. The lowest tag comes last, so the order is
-// total.
+// Preference among new spell-like entries for one name: castable first in the spell namespace, then tag 0, the
+// highest rank and the lowest spell id. The lowest tag comes last, so the order is total. Forever also puts a class
+// book rank after a trained one; TBC's ranks have no class book ranks, so its store has no list of them.
 func (u *updater) preferSpells(ns siml.Namespace, ids []Identity) {
 	reg := u.c.Registered[ns]
 	slices.SortFunc(ids, func(a, b Identity) int {

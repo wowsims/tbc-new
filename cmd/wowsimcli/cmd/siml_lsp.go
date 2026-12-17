@@ -10,6 +10,7 @@ import (
 	"os"
 
 	"github.com/wowsims/tbc/sim/siml/lsp"
+	"github.com/wowsims/tbc/tools/spelldata/printer"
 )
 
 // The SIML language server on stdin and stdout, which the VS Code extension starts:
@@ -29,9 +30,7 @@ func simlLSP(out, errOut io.Writer, args []string) error {
 	if out == os.Stdout {
 		os.Stdout = os.Stderr
 	}
-	// No Row: a spell's game files row comes from the spell store (tools/spelldata/printer in Forever), which TBC does
-	// not have yet.
-	shutdown, err := lsp.Serve(os.Stdin, out, lsp.Options{Sim: simlSimJSON})
+	shutdown, err := lsp.Serve(os.Stdin, out, lsp.Options{Sim: simlSimJSON, Row: printer.Row})
 	if err != nil {
 		return err
 	}
