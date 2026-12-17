@@ -6,7 +6,7 @@ import (
 	"go/format"
 	"go/parser"
 	"go/token"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -147,7 +147,7 @@ func (n *rankEnumNamer) render() ([]byte, error) {
 		for v := range n.used[t.dbcType] {
 			values = append(values, v)
 		}
-		sort.Slice(values, func(i, j int) bool { return values[i] < values[j] })
+		slices.Sort(values)
 		if len(values) == 0 {
 			continue
 		}

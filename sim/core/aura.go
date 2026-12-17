@@ -699,7 +699,7 @@ func (aura *Aura) Activate(sim *Simulation) {
 		if !ee.Activate(sim) {
 			// Go back and deactivate the effects.
 			if i > 0 {
-				for j := 0; j < i; j++ {
+				for j := range i {
 					aura.ExclusiveEffects[j].Deactivate(sim)
 				}
 			}

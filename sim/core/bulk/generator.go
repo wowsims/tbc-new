@@ -80,7 +80,7 @@ func (generator *bulkSimCandidateGenerator) buildCandidates() ([]*proto.BulkGear
 	// so a few extra selections take it past anything that can be allocated for. Append
 	// grows geometrically from here anyway.
 	candidates := make([]*proto.BulkGearCandidate, 0, min(rawCombinations, maxBulkCandidatePreallocation))
-	for comboIdx := 0; comboIdx < rawCombinations; comboIdx++ {
+	for comboIdx := range rawCombinations {
 		gear, err := generator.buildGearForCombo(comboIdx)
 		if err != nil {
 			return nil, err
@@ -120,7 +120,7 @@ func (generator *bulkSimCandidateGenerator) initFrozenSettings() {
 func (generator *bulkSimCandidateGenerator) initSelectedItems() error {
 	equippedItemsBySlot := make(map[proto.ItemSlot]*core.Item)
 	equippedCounts := make(map[itemSpecFingerprintKey]int)
-	for slot := proto.ItemSlot_ItemSlotHead; slot < core.NumItemSlots; slot++ {
+	for slot := range core.NumItemSlots {
 		equippedItem := generator.baseEquipment.GetItemBySlot(slot)
 		if equippedItem == nil || equippedItem.ID == 0 {
 			continue
@@ -179,7 +179,7 @@ func (generator *bulkSimCandidateGenerator) initSelectedItems() error {
 		}
 	}
 
-	for slot := proto.ItemSlot_ItemSlotHead; slot < core.NumItemSlots; slot++ {
+	for slot := range core.NumItemSlots {
 		equippedItem := equippedItemsBySlot[slot]
 		if equippedItem == nil {
 			continue
@@ -259,7 +259,7 @@ func (generator *bulkSimCandidateGenerator) initGroupedSlotPairs() {
 			}
 		} else {
 			pairs = make([][2]bulkSimCandidateOption, 0, len(options)*(len(options)-1)/2)
-			for i := 0; i < len(options); i++ {
+			for i := range options {
 				// Wearing two copies of the same item is a valid input, but only when two copies
 				// were actually selected.
 				if generator.hasTwoCopies(options[i], options[i].item) {

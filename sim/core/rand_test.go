@@ -14,7 +14,7 @@ func TestSplitMix64(t *testing.T) {
 	min, max := 1.0, 0.0
 	distribution := make([]int, 500)
 	n := 100_000_000
-	for i := 0; i < n; i++ {
+	for range n {
 		f := x.NextFloat64()
 		if f < min {
 			min = f

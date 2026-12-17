@@ -523,10 +523,7 @@ func NewItem(itemSpec ItemSpec) Item {
 
 	if len(itemSpec.Gems) > 0 {
 		// Need to do this to account for possible extra gem sockets.
-		numGems := len(item.GemSockets)
-		if len(itemSpec.Gems) > numGems {
-			numGems = len(itemSpec.Gems)
-		}
+		numGems := max(len(itemSpec.Gems), len(item.GemSockets))
 
 		item.Gems = make([]Gem, numGems)
 		for gemIdx, gemID := range itemSpec.Gems {

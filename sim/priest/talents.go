@@ -429,11 +429,7 @@ func (priest *Priest) applyMisery() {
 			dotDuration := spell.Dot(result.Target).RemainingDuration(sim)
 			currentRemaining := aura.RemainingDuration(sim)
 
-			if dotDuration > currentRemaining {
-				aura.Duration = dotDuration
-			} else {
-				aura.Duration = currentRemaining
-			}
+			aura.Duration = max(dotDuration, currentRemaining)
 
 			aura.Activate(sim)
 

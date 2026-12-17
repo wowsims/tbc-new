@@ -1,6 +1,7 @@
 package reforgeoptimizer
 
 import (
+	"maps"
 	"math"
 	"strconv"
 	"strings"
@@ -109,9 +110,7 @@ func (c *lpConstraints) clone() *lpConstraints {
 		order:  append([]string(nil), c.order...),
 		byName: make(map[string]lpConstraint, len(c.byName)),
 	}
-	for k, v := range c.byName {
-		out.byName[k] = v
-	}
+	maps.Copy(out.byName, c.byName)
 	return out
 }
 
@@ -263,7 +262,7 @@ func wrapLPExpression(expression string, maxLength int) []string {
 
 	var lines []string
 	currentLine := ""
-	for _, token := range strings.Split(expression, " ") {
+	for token := range strings.SplitSeq(expression, " ") {
 		if len(currentLine) == 0 {
 			currentLine = token
 		} else if len(currentLine)+1+len(token) <= maxLength {

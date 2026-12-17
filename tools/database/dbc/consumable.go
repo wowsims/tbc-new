@@ -24,8 +24,8 @@ type Consumable struct {
 	CategoryCooldownDuration int // In milliseconds
 }
 
-func (c *Consumable) ToMap() map[string]interface{} {
-	return map[string]interface{}{
+func (c *Consumable) ToMap() map[string]any {
+	return map[string]any{
 		"Id":                 c.Id,
 		"Name":               c.Name,
 		"ItemLevel":          c.ItemLevel,

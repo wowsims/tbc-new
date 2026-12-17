@@ -374,7 +374,7 @@ func TestStatConstraintRowsAreAddedInAFixedOrder(t *testing.T) {
 	if len(want) < 3 {
 		t.Fatalf("only %d constraint rows were added; the fixture's gems should move at least 3 of the stats", len(want))
 	}
-	for repeat := 0; repeat < 20; repeat++ {
+	for range 20 {
 		if got := rowOrder(request); !slices.Equal(got, want) {
 			t.Fatalf("the rows were added in a different order on a repeat build:\n got: %v\nwant: %v", got, want)
 		}
