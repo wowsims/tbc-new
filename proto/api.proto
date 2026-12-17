@@ -128,6 +128,7 @@ message Raid {
 }
 
 message SimOptions {
+	SimPrecision precision = 10; // Set, the run is Target ±; unset, it runs iterations.
 	int32 iterations = 1;
 	int64 random_seed = 2;
 	bool debug = 3; // Enables debug logging.
@@ -137,6 +138,107 @@ message SimOptions {
 	bool interactive = 8; // Enables interactive mode.
 	bool use_labeled_rands = 9; // Use test level RNG.
 }
+
+enum PrecisionMetric {
+	PrecisionMetricDps = 0;
+	PrecisionMetricHps = 1;
+	PrecisionMetricTps = 2;
+	PrecisionMetricDtps = 3;
+	PrecisionMetricTmi = 4;
+}
+
+// A Target ± run: it runs in blocks until the metric's 95% ± is at most target_error_pct of its mean, or to its cap.
+message SimPrecision {
+	double target_error_pct = 1; // In percent of the mean; a run with one of 0 or below, or one that is not a number, ends with an error.
+	PrecisionMetric metric = 2; // The single sim's stop. Batch ranks on raid DPS whatever it names.
+	int32 max_iteration_multiplier = 3; // Caps the run at this many thousand iterations; 0 leaves the cap to SimOptions.iterations, and that at 0 or below means no cap.
+}
+
+message MetricSums {
+	int32 n = 1;
+	double sum = 2;
+	double sum_sq = 3;
+}
+
+message RoundBlock {
+	int32 lane = 1;
+	// The first player's dps, hps, threat, dtps, tmi and chance_of_death; nothing else is read. The single sim's rule
+	// reads a metric's avg and aggregator_data, the stat weights rule each metric's all_values.
+	UnitMetrics player = 2;
+	ErrorOutcome error = 3;
+}
+
+// Exactly one of sim and weights is set. 4 is left free for the stat sweep's rule.
+message RoundRule {
+	int32 max_iterations = 1; // Per lane.
+	SimPrecision sim = 2;
+	StatWeightsRule weights = 3;
+}
+
+// What the stat weights rule is built from. Lane 0 is the baseline, then each stat in order adds its lane below the
+// baseline when its mod_low is not 0, then its lane above.
+message StatWeightsRule {
+	StatWeightsTarget target = 1; // Unset, every lane runs max_iterations; deciding a round refuses one with an ep_ci of 0 or below.
+	Stat ep_reference_stat = 2;
+	Stat hps_reference_stat = 3;
+	repeated StatWeightsStatData stats = 4;
+	int32 floor_iterations = 5; // Per lane: with a target, no lane leaves before it but at the cap.
+}
+
+// A rule's state after a round. Only Go writes and reads it.
+message RoundState {
+	int32 rounds = 1;
+	MetricSums metric_sums = 2;
+	// The stat weights rule's, by lane, lane 0 first.
+	repeated StatWeightsLaneState weight_lanes = 3;
+	repeated int32 done_stats = 4; // The stats whose lanes have left, ascending.
+	bool refs_done = 5;
+	int32 iterations = 6; // The baseline's.
+	int32 death_iterations = 7; // The iterations of the rounds whose deaths count.
+	// 8 is left free for the stat sweep rule's lanes.
+	repeated StatWeightsTargetMetric dropped_metrics = 9; // The stat weights rule's targeted metrics whose reference weight could not be told from 0, in the order they left the target.
+}
+
+message StatWeightsLaneState {
+	repeated MetricSums pairs = 1; // The paired differences to the baseline in DPS, HPS, TPS, DTPS and TMI; none for lane 0.
+	int32 deaths = 2;
+}
+
+// One round for the rule: block `round` of every lane in live, in the same order.
+message RoundDecideRequest {
+	RoundRule rule = 1;
+	RoundState state = 2; // Unset before round 0.
+	int32 round = 3;
+	repeated int32 live = 4;
+	repeated RoundBlock blocks = 5;
+}
+
+message RoundDecideResult {
+	RoundState state = 1;
+	repeated int32 leave = 2;
+	bool end = 3;
+	int64 projected_iterations = 4; // The progress bar's total, every lane together.
+	double precision_error = 5; // The ± the rule stops on after this round, in the rule's unit: the single sim's, or the widest among the stats or lanes the round decided.
+	ErrorOutcome error = 6;
+	StatWeightsCalcRequest weights_calc = 7; // The stat weights rule's, set in the round that ends the run.
+	// 8 is left free for the stat sweep rule's result.
+	repeated StatWeightsStatProgress weight_stats = 9; // The stat weights rule's, every stat after this round.
+}
+
+// A stat of a running stat weights run.
+message StatWeightsStatProgress {
+	int32 unit_stat = 1; // As StatWeightsStatData.unit_stat.
+	double progress = 2; // How far it is toward leaving, 0 to 1: the iterations per side it ran over those the rule expects it to reach, with the floor and the wait for the reference stats, or over the count of a run with no target; 0 before the first round, 1 once done.
+	bool done = 3; // Its lanes have left the run.
+}
+
+// The request with its presims run and their outcomes written into the player configs, or the presim's error.
+message PresimResolveResult {
+	RaidSimRequest request = 1;
+	ErrorOutcome error = 2;
+	bool has_presim = 3; // A presim ran.
+}
+
 
 // The aggregated results from all uses of a particular action.
 message ActionMetrics {
@@ -396,6 +498,8 @@ message RaidSimResult {
 	ErrorOutcome error = 5;
 
 	int32 iterations_done = 7;
+
+	double error_pct = 8; // The 95% ± a Target ± run reached, in percent of the mean.
 }
 
 message RaidSimRequestSplitRequest {
@@ -413,6 +517,27 @@ message RaidSimRequestSplitResult {
 message RaidSimResultCombinationRequest {
 	repeated RaidSimResult results = 1;
 	bool debug = 2;
+}
+
+// A single sim's blocks combined in the browser as their rounds are decided: one wasm worker holds the run's combiner
+// as a session, and every call of the run goes to it. Close answers with the combined RaidSimResult.
+message RaidSimResultCombinationOpenRequest {
+	bool debug = 1;
+	string session = 2; // The page chooses the id, which no open session of the worker holds.
+}
+message RaidSimResultCombinationOpenResult {
+	ErrorOutcome error = 1; // The session is not open.
+}
+message RaidSimResultCombinationAddRequest {
+	string session = 1;
+	RaidSimResult result = 2; // The next block, in block order.
+}
+message RaidSimResultCombinationAddResult {
+	ErrorOutcome error = 1; // Ends the run; the session is closed.
+}
+message RaidSimResultCombinationCloseRequest {
+	string session = 1;
+	bool drop = 2; // Ends the session without its result, for a run that ends early.
 }
 
 // RPC BulkSim
@@ -674,6 +799,26 @@ message StatWeightsRequest {
 	repeated Stat stats_to_weigh = 6;
 	repeated PseudoStat pseudo_stats_to_weigh = 10;
 	Stat ep_reference_stat = 7;
+
+	// The stat HPS EP divides by, simulated like ep_reference_stat. Callers without an HPS reference send ep_reference_stat.
+	Stat hps_reference_stat = 11;
+	// Unset runs the request's iteration count once. Set, every run starts with a fixed count the sim picks
+	// and the request's count plays no part.
+	StatWeightsTarget target = 12;
+	Raid raid = 13;
+}
+
+// The ± each targeted EP runs extra iterations to reach.
+message StatWeightsTarget {
+	double ep_ci = 1; // The 90% ± of each EP to reach; a percent pseudo stat's ± is per rating point. One of 0 or below, or not a number, ends the run with an error.
+	int32 max_iteration_multiplier = 2; // Caps each run at this multiple of the count it starts with; 0 means no cap.
+	repeated StatWeightsTargetMetric metrics = 3; // The metrics whose EP ± the target applies to; empty means DPS only.
+}
+
+enum StatWeightsTargetMetric {
+	StatWeightsTargetMetricDps = 0;
+	StatWeightsTargetMetricHps = 1;
+	StatWeightsTargetMetricTps = 2;
 }
 
 message StatWeightsStatData {
@@ -691,6 +836,33 @@ message StatWeightRequestsData {
 	RaidSimRequest base_request = 1;
 	Stat ep_reference_stat = 2;
 	repeated StatWeightsStatRequestData stat_sim_requests = 3;
+	Stat hps_reference_stat = 4;
+	RoundRule rule = 5; // The run's rule, the requests in its lane order.
+	ErrorOutcome error = 6; // A request that cannot run, with nothing else set.
+}
+
+// The differences of one metric between a stat run and the baseline at the same iterations, before
+// the stat's modifier scales them. Sums over consecutive iterations add up.
+message StatWeightsPairedSums {
+	int32 n = 1;
+	double sum = 2;
+	double sum_sq = 3;
+}
+
+// One side of a stat, paired with the baseline.
+message StatWeightsSidePairs {
+	StatWeightsPairedSums dps = 1;
+	StatWeightsPairedSums hps = 2;
+	StatWeightsPairedSums tps = 3;
+	StatWeightsPairedSums dtps = 4;
+	StatWeightsPairedSums tmi = 5;
+	double chance_of_death = 6; // Over the iterations every run shares with the baseline: all of them without a target, the starting count with one.
+}
+
+message StatWeightsStatPairs {
+	StatWeightsStatData stat_data = 1;
+	StatWeightsSidePairs low = 2; // Unset for a stat simulated above the baseline only.
+	StatWeightsSidePairs high = 3;
 }
 
 message StatWeightsStatResultData {
@@ -702,6 +874,12 @@ message StatWeightsCalcRequest {
 	RaidSimResult base_result = 1;
 	Stat ep_reference_stat = 2;
 	repeated StatWeightsStatResultData stat_sim_results = 3;
+	Stat hps_reference_stat = 4;
+	// 5 is left free: Forever's probe_iterations, which nothing reads.
+	int32 baseline_iterations = 6; // The baseline's iterations.
+	double base_chance_of_death = 7; // The baseline's, over the same iterations as each side's chance_of_death.
+	repeated StatWeightsStatPairs stat_pairs = 8;
+	repeated StatWeightsTargetMetric dropped_metrics = 9; // The targeted metrics whose reference weight could not be told from 0: their EPs and EP stdevs read 0.
 }
 
 message StatWeightsResult {
@@ -712,6 +890,10 @@ message StatWeightsResult {
 	StatWeightValues tmi = 5;
 	StatWeightValues p_death = 6;
 	ErrorOutcome error = 7;
+	UnitStats sample_counts = 8; // Paired samples behind each stat's weight.
+	UnitStats step_below = 9; // How far each stat's run below the baseline moved it, as a negative; 0 without such a run.
+	UnitStats step_above = 10; // How far each stat's run above the baseline moved it, in the stat's own unit; 0 for a stat without runs.
+	repeated StatWeightsTargetMetric dropped_metrics = 11; // As StatWeightsCalcRequest.dropped_metrics: their EPs read 0 whatever reference stat divides the weights.
 }
 message StatWeightValues {
 	UnitStats weights = 1;
@@ -743,6 +925,15 @@ message ProgressMetrics {
 	BulkSimResult final_bulk_sim_result = 10;
 	ReforgeOptimizeResult final_reforge_result = 11;
 	BulkSimStage bulk_stage = 12;
+	// 14 and 15 are left free for the stat sweep's results.
+	double precision_error = 16; // The ± the run's rule stops on, as its last decision left it, in the target's unit; 0 before its first decision.
+	double precision_target = 17; // The run's Target ±, in its unit; 0 for a run with no target.
+	int32 projected_iterations = 18; // Batch: the total its rule projects, before it is lowered to hold the bar's fraction, scaled as total_iterations is; what the time left reads. A single sim with a target before its first decision: the total its blocks' spread forecasts, 0 while they forecast none.
+	repeated StatWeightsStatProgress weight_stats = 19; // A running stat weights run's stats, in the rule's order.
+	double dps_sum_sq = 20; // A running sim's sum of squares of its raid DPS per iteration, which with the count and dps gives its spread so far.
+	double hps_sum_sq = 21; // The same of its raid HPS.
+	int32 settled_pairs = 22; // Batch, from the result floor once the shown rows and the baseline meet the Target ±: the adjacent pairs of shown rows that are settled, by order or as a tie; 0 otherwise.
+	int32 total_pairs = 23; // The same: the adjacent pairs of shown rows plus one for each candidate still live outside them.
 }
 
 message BulkSettings {
@@ -813,6 +1004,9 @@ message BulkGearResult {
 	double paired_error_to_next_result = 4;
 	// Same, vs the baseline (currently equipped) gear.
 	double paired_error_to_baseline = 5;
+	// Counted from 1 in rank order. A row whose order against the first row of the group above is not clear, at
+	// BulkRankingSettleZ paired standard errors, takes that group's number and shows as tied with that row.
+	int32 tie_group = 8;
 }
 
 message BulkSimStageMetrics {
@@ -860,5 +1054,46 @@ message BulkCandidatesResult {
 	int32 raw_combinations = 2;
 	int32 combinations = 3;
 	ErrorOutcome error = 4;
+}
+
+// A Batch ranking the browser schedules: one wasm worker holds the ranking's values for the run, and every round's values
+// go to it. Lane 0 is the baseline and lane i the request's i-th candidate.
+message BulkRankingOpenRequest {
+	string session = 1;
+	BulkSimRequest request = 2; // Its base request's seed is the run's, never 0; its precision or count sets the finish rule and the tie margin.
+	int32 workers = 3; // The workers the blocks run on, for the step metrics.
+}
+message BulkRankingOpenResult {
+	ErrorOutcome error = 1;
+	int32 lanes = 2;
+	int32 max_iterations = 3; // Per lane.
+	int64 projected_iterations = 4; // The progress bar's total until the first round is decided.
+	BulkSimStage step = 5; // Until the first round is decided.
+	double target_error_pct = 6; // The Target ± the shown rows and the baseline finish on; 0 with a count.
+}
+message BulkRankingBlock {
+	int32 lane = 1;
+	repeated double values = 2; // The raid's DPS by iteration.
+	ErrorOutcome error = 3;
+}
+message BulkRankingDecideRequest {
+	string session = 1;
+	int32 round = 2;
+	repeated BulkRankingBlock blocks = 3; // Block `round` of every live lane, ascending.
+}
+message BulkRankingDecideResult {
+	repeated int32 leave = 1;
+	bool end = 2;
+	int64 projected_iterations = 3;
+	BulkSimStage step = 4;
+	BulkSimResult result = 5; // Set when end is.
+	ErrorOutcome error = 6; // Ends the run; the session is closed.
+	double baseline_dps = 7; // The baseline's mean so far.
+	double error_pct = 8; // With a Target ±, the widest 95 % ± among the shown rows and the baseline; 0 with a count.
+	int32 settled_pairs = 9; // As ProgressMetrics.settled_pairs.
+	int32 total_pairs = 10; // As ProgressMetrics.total_pairs.
+}
+message BulkRankingCloseRequest {
+	string session = 1;
 }
 
