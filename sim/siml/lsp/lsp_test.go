@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/wowsims/tbc/sim/siml"
+	"github.com/wowsims/tbc/tools/spelldata/printer"
 )
 
 // The server driven over the protocol, the way any editor's client drives it.
@@ -20,8 +21,7 @@ import (
 var smokeURI = pathURI(filepath.Join(repository, "ui", "specs", "hunter", "dps", "apls", "smoke.apl.siml"))
 
 func started(t *testing.T) *client {
-	// TBC has no spell store yet, so no game files row joins a spell's hover (Options.Row stays nil).
-	c := connect(t, Options{})
+	c := connect(t, Options{Row: printer.Row})
 	c.initialize(repository, map[string]any{})
 	return c
 }
@@ -164,7 +164,8 @@ func TestHoverNamesASpellOfTheTable(t *testing.T) {
 	var hover Hover
 	c.request("textDocument/hover", map[string]any{"textDocument": textDocument(smokeURI), "position": pos(4, 9)}, &hover)
 	id := tableSpell(t, siml.NamespaceSpell, "steady_shot").GetSpellId()
-	if !strings.Contains(hover.Contents.Value, "Steady Shot") || !strings.Contains(hover.Contents.Value, fmt.Sprintf("spell %d", id)) {
+	if !strings.Contains(hover.Contents.Value, "Steady Shot") || !strings.Contains(hover.Contents.Value, fmt.Sprintf("spell %d", id)) ||
+		!strings.Contains(hover.Contents.Value, fmt.Sprintf("https://www.wowhead.com/tbc/spell=%d", id)) {
 		t.Errorf("hover = %q", hover.Contents.Value)
 	}
 }

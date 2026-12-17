@@ -17,8 +17,7 @@ func newCards(read func(spellID int32) (string, bool)) *cards {
 	return &cards{read: read, rows: map[int32]string{}}
 }
 
-// The row of a spell, or false for an id the store does not carry. With no reader (TBC has no spell store yet, so
-// wowsimcli passes none) no spell has a row.
+// The row of a spell, or false for an id the store does not carry. With no reader no spell has a row.
 func (c *cards) row(spellID int32) (string, bool) {
 	if c.read == nil {
 		return "", false
