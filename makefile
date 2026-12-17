@@ -58,6 +58,13 @@ ui/generated/proto/api.ts: proto/*.proto node_modules
 	npx protoc --ts_out ui/generated/proto --proto_path proto proto/test.proto
 	npx protoc --ts_out ui/generated/proto --proto_path proto proto/ui.proto
 
+# The SIML name table, generated from what the sim registers and the database. The build reads the committed table;
+# make siml-names regenerates it. The generator keeps every name the committed table holds and adds the new ones, so
+# commit the table with the change that adds them.
+.PHONY: siml-names
+siml-names: sim/core/proto/api.pb.go
+	go run --tags=with_db ./sim/siml/cmd/simlnames -w
+
 .PHONY: package.json
 
 package.json:

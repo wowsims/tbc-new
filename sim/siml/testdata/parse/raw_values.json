@@ -1,0 +1,49 @@
+{
+	"settings": {
+		"fixedRngSeed": "123456789012345664"
+	},
+	"player": {
+		"name": "b",
+		"class": "ClassDruid",
+		"balanceDruid": {
+			"options": {
+				"classOptions": {}
+			}
+		},
+		"cooldowns": {
+			"cooldowns": [
+				{
+					"id": {
+						"spellId": 5
+					}
+				}
+			]
+		},
+		"rotation": {
+			"type": "TypeAPL",
+			"priorityList": [
+				{
+					"action": {
+						"strictSequence": {}
+					}
+				},
+				{
+					"action": {
+						"wait": {
+							"duration": {
+								"const": {
+									"val": "2"
+								}
+							}
+						}
+					}
+				}
+			]
+		},
+		"reactionTimeMs": 1,
+		"distanceFromTarget": 1000
+	},
+	"encounter": {
+		"targets": [{}]
+	}
+}
