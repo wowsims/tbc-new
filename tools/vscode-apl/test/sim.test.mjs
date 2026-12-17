@@ -42,11 +42,7 @@ test('a compare sims HEAD and the text on one seed, and the panel shows the row 
 	assert.equal(sim.result.rows['prepullActions/0'].executions, 1);
 	assert.equal(sim.result.difference.delta, 0, 'the same text on the same seed');
 	assert.equal(sim.result.timeline[0].path, 'prepullActions/0');
-	// TBC has no spell store to name a spell by, so the spells come by id.
-	assert.ok(
-		sim.result.spells.some(spell => spell.id.spellId === 34120),
-		'Steady Shot',
-	);
+	assert.ok(sim.result.spells.some(spell => spell.name === 'Steady Shot'));
 	panel.dispose();
 });
 
