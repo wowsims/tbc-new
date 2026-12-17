@@ -84,7 +84,13 @@ declare global {
 	const bulkCombinationCount: SimRequestSync;
 	const bulkCandidates: SimRequestSync;
 	const raidSimRequestSplit: SimRequestSync;
+	const roundDecide: SimRequestSync;
+	const resolvePresims: SimRequestSync;
 	const abortById: SimRequestSync;
+
+	const raidSimResultCombinationOpen: SimRequestSync;
+	const raidSimResultCombinationAdd: SimRequestSync;
+	const raidSimResultCombinationClose: SimRequestSync;
 }
 
 // Wasm binary calls this function when its done loading.
@@ -115,7 +121,13 @@ function setupWorkerInterface() {
 		statWeightCompute: statWeightCompute,
 		raidSimRequestSplit: raidSimRequestSplit,
 		raidSimResultCombination: raidSimResultCombination,
+		roundDecide: roundDecide,
+		resolvePresims: resolvePresims,
 		abortById: abortById,
+
+		raidSimResultCombinationOpen: raidSimResultCombinationOpen,
+		raidSimResultCombinationAdd: raidSimResultCombinationAdd,
+		raidSimResultCombinationClose: raidSimResultCombinationClose,
 	}).ready(true);
 }
 

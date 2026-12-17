@@ -1,34 +1,42 @@
+import { SimPrecisionPopover } from '@features/results/components/SimPrecisionPopover';
 import i18n from '@i18n/config';
 import type { Sim } from '@sim/sim';
-import { subscribeSimField } from '@sim/state/subscriptions';
-import { NumberPicker } from '@ui-kit/NumberPicker';
-
-import { trackEvent } from '../tracking/utils';
+import { formatToNumber } from '@sim/utils/format';
+import { Icon } from '@ui-kit/Icon';
+import { Popover } from '@ui-kit/Popover';
+import { useStore } from 'zustand';
 
 export interface IterationsPickerProps {
 	sim: Sim;
 }
 
-export const IterationsPicker = ({ sim }: IterationsPickerProps) => (
-	<NumberPicker
-		modObject={sim}
-		testId="iterations-picker"
-		inputClassName="m-0 w-full"
-		config={{
-			id: 'simui-iterations',
-			label: i18n.t('sidebar.iterations'),
-			extraClassNames: ['w-full'],
-			storeSubscribe: (sim: Sim) => subscribeSimField(sim, 'iterations'),
-			getValue: (sim: Sim) => sim.getIterations(),
-			setValue: (sim: Sim, newValue: number) => {
-				trackEvent({
-					action: 'settings',
-					category: 'iterations',
-					label: 'update',
-					value: newValue,
-				});
-				sim.setIterations(newValue);
-			},
-		}}
-	/>
-);
+/** The run's precision as a line that opens its settings: Target ± and its target, or the iteration count. */
+export const IterationsPicker = ({ sim }: IterationsPickerProps) => {
+	const precisionMode = useStore(sim.store, s => s.sim.precisionMode);
+	const iterations = useStore(sim.store, s => s.sim.iterations);
+	const target = useStore(sim.store, s => s.sim.target);
+	const summary =
+		precisionMode === 'target'
+			? i18n.t('sidebar.precision.summary_target', { target: formatToNumber(target, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) })
+			: i18n.t('sidebar.precision.summary_iterations', { iterations: formatToNumber(iterations) });
+
+	return (
+		<div className="flex w-full items-center justify-between gap-2" data-testid="iterations-picker">
+			<span className="font-semibold">{i18n.t('common.precision.label')}</span>
+			<Popover
+				side="right"
+				align="start"
+				triggerClassName="ui-button ui-button-outline-primary ui-button-sm flex items-center gap-2"
+				triggerTestId="sim-precision-settings"
+				triggerProps={{ title: i18n.t('sidebar.precision.settings') }}
+				trigger={
+					<>
+						<span className="tabular-nums">{summary}</span>
+						<Icon name="cog" />
+					</>
+				}>
+				<SimPrecisionPopover sim={sim} />
+			</Popover>
+		</div>
+	);
+};

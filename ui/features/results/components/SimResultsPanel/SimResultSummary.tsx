@@ -9,6 +9,7 @@ import { useId } from 'react';
 
 import { referenceDiffs } from '../../model/reference_diffs';
 import type { SimResultsManager } from '../../model/results_manager';
+import { finishedPrecisionLine } from '../../model/target_precision';
 import { toplineResultMetrics } from '../../model/topline_metrics';
 import { ResultMetricList } from '../ResultMetricList';
 
@@ -24,6 +25,7 @@ export const SimResultSummary = ({ results }: SimResultSummaryProps) => {
 	const { current, reference } = useStoreSubscribe(results.subscribe, results.getData);
 
 	if (!current) return null;
+	const precision = finishedPrecisionLine(current.simResult);
 
 	return (
 		<div data-testid="results-sim" className="text-center">
@@ -32,6 +34,11 @@ export const SimResultSummary = ({ results }: SimResultSummaryProps) => {
 				layout="list"
 				referenceDiffs={reference ? referenceDiffs(current.simResult, reference.simResult) : undefined}
 			/>
+			{precision && (
+				<div className="text-xs text-muted tabular-nums" data-testid="results-sim-precision">
+					{precision}
+				</div>
+			)}
 			<div className="mt-2 font-normal" data-testid="results-sim-reference" data-has-reference={reference ? '' : undefined}>
 				<button
 					type="button"

@@ -149,7 +149,17 @@ function flattenKeys(keys: Array<Array<number> | null>): Array<unknown> {
 // Domain-level sim settings (mirrors the old Sim.settingsChangeEmitter): the
 // sim + ui slices minus the run-derived rng seed / metadata counters.
 export function simSettingsKey(s: SimState): Array<unknown> {
-	return [s.sim.iterations, s.sim.phase, s.sim.faction, s.sim.fixedRngSeed, s.sim.filters, s.ui];
+	return [
+		s.sim.iterations,
+		s.sim.precisionMode,
+		s.sim.target,
+		s.sim.maxIterationMultiplier,
+		s.sim.phase,
+		s.sim.faction,
+		s.sim.fixedRngSeed,
+		s.sim.filters,
+		s.ui,
+	];
 }
 
 export function partyTuple(s: SimState, index: number): Array<unknown> {
