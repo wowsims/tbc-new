@@ -41,7 +41,7 @@ export type SimSignals = {
 	readonly abort: TriggerSignal;
 };
 
-const newSignals = (): SimSignals => {
+export const newSignals = (): SimSignals => {
 	return {
 		abort: new TriggerSignal(),
 	};

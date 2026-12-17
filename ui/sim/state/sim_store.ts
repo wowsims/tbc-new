@@ -32,6 +32,7 @@ import { CURRENT_PHASE } from '../constants/other';
 import type { EquippedItem } from '../proto/equipped_item';
 import type { Gear, ItemSwapGear } from '../proto/gear';
 import type { StatCap, Stats } from '../proto/stats';
+import { ROUND_DEFAULT_TARGET_ERROR_PCT } from '../wasm/rounds_constants_auto_gen';
 
 // Presentation flags (owned by UISettings).
 export interface UISlice {
@@ -77,9 +78,15 @@ export interface RaidSlice {
 	composition: Array<Array<number | null>>;
 }
 
+// A fixed iteration count, or simulating the run until its ± reaches a target.
+export type PrecisionMode = 'iterations' | 'target';
+
 // Domain-level sim settings (owned by Sim).
 export interface SimSettingsSlice {
 	iterations: number;
+	precisionMode: PrecisionMode;
+	target: number; // The 95% ± of the run's metric to reach, in percent of its average.
+	maxIterationMultiplier: number; // Caps a Target ± run at this many thousand iterations; 0 means no cap.
 	phase: number;
 	faction: Faction;
 	fixedRngSeed: number;
@@ -254,6 +261,9 @@ const initialState = (): SimState => ({
 	runs: Object.fromEntries(SIM_RUN_KINDS.map(kind => [kind, { isRunning: false, isAborting: false }])) as Record<SimRunKind, RunSlice>,
 	sim: {
 		iterations: 12500,
+		precisionMode: 'target',
+		target: ROUND_DEFAULT_TARGET_ERROR_PCT,
+		maxIterationMultiplier: 100, // Sim.DEFAULT_MAX_ITERATION_MULTIPLIER
 		phase: CURRENT_PHASE,
 		faction: Faction.Alliance,
 		fixedRngSeed: 0,

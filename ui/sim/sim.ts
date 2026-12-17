@@ -12,6 +12,7 @@ import {
 	ErrorOutcome,
 	ErrorOutcomeType,
 	PlayerStats,
+	PrecisionMetric,
 	ProgressMetrics,
 	Raid as RaidProto,
 	RaidSimRequest,
@@ -20,6 +21,7 @@ import {
 	ReforgeOptimizeResult,
 	ReforgeSettings,
 	SimOptions,
+	SimPrecision,
 	SimType,
 	StatWeightsRequest,
 	StatWeightsResult,
@@ -39,7 +41,13 @@ import {
 	WeaponType,
 } from '@generated/proto/common';
 import { SimDatabase, SimGem } from '@generated/proto/db';
-import { DatabaseFilters, RaidFilterOption, SimSettings as SimSettingsProto, SourceFilterOption } from '@generated/proto/ui';
+import {
+	DatabaseFilters,
+	PrecisionMode as SavedPrecisionMode,
+	RaidFilterOption,
+	SimSettings as SimSettingsProto,
+	SourceFilterOption,
+} from '@generated/proto/ui';
 import { getLang } from '@i18n/locale_service';
 import { SimRequest } from '@worker/types';
 
@@ -63,19 +71,21 @@ import { SimResult } from './proto/sim_result';
 import { StatCap, Stats } from './proto/stats';
 import { Encounter } from './raid/encounter';
 import { Raid } from './raid/raid';
+import { isPrecisionRun, MAX_ITERATIONS, precisionModeFromProto, precisionModeToProto } from './settings/precision';
 import { SimRuns } from './sim_runs';
-import { RequestTypes, SimSignalManager } from './sim_signal_manager';
+import { RequestTypes, SimSignalManager, type SimSignals } from './sim_signal_manager';
 import { batch } from './state/batch';
 import type { Env } from './state/env';
 import { Emitter } from './state/events';
 import { cacheRelevantReforgeRequest, getReforgeGemOptions, makeReforgeConfigRequestFields } from './state/reforge_request';
 import { tryParseUrlLocation, type UrlParseData } from './state/sim_links';
-import { createSimStore, patchSlice, SimSettingsSlice, UISlice } from './state/sim_store';
+import { createSimStore, patchSlice, type PrecisionMode, SimSettingsSlice, UISlice } from './state/sim_store';
 import { subscribeStatsInputs, subscribeUiField } from './state/subscriptions';
 import { distinct, getEnumValues } from './utils/collections';
 import { environmentOf } from './utils/env';
 import { hashString, noop, sleep } from './utils/misc';
-import { runConcurrentBulkSim, runConcurrentSim, runConcurrentStatWeights } from './wasm';
+import { runConcurrentBulkSim, runConcurrentStatWeights, runFixedSim, runPrecisionTargetSim } from './wasm';
+import { ROUND_BLOCK_ITERATIONS, ROUND_DEFAULT_TARGET_ERROR_PCT } from './wasm/rounds_constants_auto_gen';
 import { generateRequestId, WorkerPool, WorkerProgressCallback } from './workers/worker_pool';
 
 export const WASM_CONCURRENCY_STORAGE_KEY = `${LOCAL_STORAGE_PREFIX}_wasmconcurrency`;
@@ -101,6 +111,7 @@ export type RunSimOptions = {
 	debug?: boolean;
 	singleIteration?: boolean; // If true, only run a single iteration (for testing purposes).
 	iterations?: number;
+	precision?: boolean; // In Target ± mode, runs until the setting's ± is reached, in place of singleIteration or iterations.
 	// Replaces the request player's equipment and database, rather than merging into them.
 	gear?: Gear;
 	onProgress?: WorkerProgressCallback;
@@ -181,6 +192,10 @@ export class Sim {
 			}
 		}
 		this.setWasmConcurrency(wasmConcurrencySetting);
+
+		// A native run goes on in the local server after its page is gone, so the page aborts it on the way out. A page
+		// put in the back/forward cache loses its runs too.
+		this.env.onPageHide(() => this.workerPool.abortOnServer());
 
 		this.signalManager = new SimSignalManager();
 		this.runs = new SimRuns(this.store, this.signalManager);
@@ -310,6 +325,10 @@ export class Sim {
 		const raid = this.getModifiedRaidProto();
 		const encounter = this.encounter.toProto();
 
+		const runPrecision = this.getRunPrecision();
+		const precise = options.precision && runPrecision.precisionMode === 'target';
+		const fixedIterations = options.singleIteration ? 1 : (options.iterations ?? runPrecision.iterations);
+
 		// TODO: remove any replenishment from sim request here? probably makes more sense to do it inside the sim to protect against accidents
 		return RaidSimRequest.create({
 			requestId: generateRequestId(SimRequest.raidSimAsync),
@@ -317,12 +336,26 @@ export class Sim {
 			raid: raid,
 			encounter: encounter,
 			simOptions: SimOptions.create({
-				iterations: options.singleIteration ? 1 : (options.iterations ?? this.getIterations()),
+				iterations: precise ? 0 : fixedIterations,
 				randomSeed: BigInt(this.nextRngSeed()),
 				debugFirstIteration: true,
 				debug: options.debug ?? false,
+				precision: precise
+					? SimPrecision.create({
+							targetErrorPct: runPrecision.target,
+							metric: this.precisionMetric(),
+							maxIterationMultiplier: Math.min(runPrecision.maxIterationMultiplier, MAX_ITERATIONS),
+						})
+					: undefined,
 			}),
 		});
+	}
+
+	private precisionMetric(): PrecisionMetric {
+		const spec = this.raid.getActivePlayers()[0]?.getPlayerSpec();
+		if (spec?.isTankSpec) return PrecisionMetric.PrecisionMetricTps;
+		if (spec?.isHealingSpec) return PrecisionMetric.PrecisionMetricHps;
+		return PrecisionMetric.PrecisionMetricDps;
 	}
 
 	private requireRunnableSetup() {
@@ -331,6 +364,17 @@ export class Sim {
 		} else if (this.encounter.getTargets().length < 1) {
 			throw new Error('Encounter has no targets! Try adding some targets first.');
 		}
+	}
+
+	// Worker concurrency only runs on wasm workers (the local sim has native threading). Without it, and for a count of one
+	// block or less, one worker's sim runs the request on its own engine (dispatchSim in sim/core/sim.go).
+	private async dispatchSim(request: RaidSimRequest, onProgress: WorkerProgressCallback, signals: SimSignals): Promise<RaidSimResult> {
+		if (isPrecisionRun(request.simOptions)) {
+			if (await this.shouldUseWasmConcurrency()) return runPrecisionTargetSim(request, this.workerPool, onProgress, signals);
+		} else if (request.simOptions!.iterations > ROUND_BLOCK_ITERATIONS && (await this.shouldUseWasmConcurrency())) {
+			return runFixedSim(request, this.workerPool, onProgress, signals);
+		}
+		return this.workerPool.raidSimAsync(request, onProgress, signals);
 	}
 
 	runSim(options: RunSimOptions & { raw: true }): Promise<[RaidSimRequest, RaidSimResult] | ErrorOutcome>;
@@ -353,12 +397,7 @@ export class Sim {
 			}
 
 			const onProgress = options.onProgress ?? noop;
-			// Only use worker based concurrency when running wasm (local sim has native threading),
-			// and never for a lone iteration, which has nothing to split.
-			const result =
-				request.simOptions!.iterations > 1 && (await this.shouldUseWasmConcurrency())
-					? await runConcurrentSim(request, this.workerPool, onProgress, signals)
-					: await this.workerPool.raidSimAsync(request, onProgress, signals);
+			const result = await this.dispatchSim(request, onProgress, signals);
 
 			if (result.error) {
 				if (result.error.type != ErrorOutcomeType.ErrorOutcomeError) return result.error;
@@ -1016,11 +1055,44 @@ export class Sim {
 		}
 	}
 
+	getPrecisionMode(): PrecisionMode {
+		return this.store.getState().sim.precisionMode;
+	}
+	setPrecisionMode(newPrecisionMode: PrecisionMode) {
+		if (newPrecisionMode != this.getPrecisionMode()) this.set({ precisionMode: newPrecisionMode });
+	}
+
+	getPrecisionTarget(): number {
+		return this.store.getState().sim.target;
+	}
+	setPrecisionTarget(newTarget: number) {
+		if (newTarget != this.getPrecisionTarget()) this.set({ target: newTarget });
+	}
+
+	getMaxIterationMultiplier(): number {
+		return this.store.getState().sim.maxIterationMultiplier;
+	}
+	setMaxIterationMultiplier(newMaxIterationMultiplier: number) {
+		if (newMaxIterationMultiplier != this.getMaxIterationMultiplier()) this.set({ maxIterationMultiplier: newMaxIterationMultiplier });
+	}
+
+	/** The precision a run takes. */
+	getRunPrecision(): Pick<SimSettingsSlice, 'precisionMode' | 'iterations' | 'target' | 'maxIterationMultiplier'> {
+		const { precisionMode, iterations, target, maxIterationMultiplier } = this.store.getState().sim;
+		return { precisionMode, iterations, target, maxIterationMultiplier };
+	}
+
 	static readonly ALL_ARMOR_TYPES = (getEnumValues(ArmorType) as Array<ArmorType>).filter(v => v != 0);
 	static readonly ALL_WEAPON_TYPES = (getEnumValues(WeaponType) as Array<WeaponType>).filter(v => v != 0);
 	static readonly ALL_RANGED_WEAPON_TYPES = (getEnumValues(RangedWeaponType) as Array<RangedWeaponType>).filter(v => v != 0);
 	static readonly ALL_SOURCES = (getEnumValues(SourceFilterOption) as Array<SourceFilterOption>).filter(v => v != 0);
 	static readonly ALL_RAIDS = (getEnumValues(RaidFilterOption) as Array<RaidFilterOption>).filter(v => v != 0);
+	static readonly DEFAULT_ITERATIONS = 12500;
+	// The fixed counts the precision popover offers as presets.
+	static readonly ITERATION_PRESETS = [Sim.DEFAULT_ITERATIONS, 2 * Sim.DEFAULT_ITERATIONS];
+	// In thousand iterations, as the Max field counts: a metric that is mostly 0 never reaches its target, so a run
+	// that nobody set a Max for stops here rather than at Stop.
+	static readonly DEFAULT_MAX_ITERATION_MULTIPLIER = 100;
 
 	toProto(): SimSettingsProto {
 		const filters = this.getFilters();
@@ -1042,6 +1114,9 @@ export class Sim {
 
 		return SimSettingsProto.create({
 			iterations: this.getIterations(),
+			precisionMode: precisionModeToProto(this.getPrecisionMode()),
+			targetErrorPct: this.getPrecisionTarget(),
+			maxIterationMultiplier: this.getMaxIterationMultiplier(),
 			phase: this.getPhase(),
 			fixedRngSeed: BigInt(this.getFixedRngSeed()),
 			showDamageMetrics: this.getShowDamageMetrics(),
@@ -1058,7 +1133,15 @@ export class Sim {
 
 	fromProto(proto: SimSettingsProto) {
 		batch(() => {
-			this.setIterations(proto.iterations || 12500);
+			this.setIterations(proto.iterations || Sim.DEFAULT_ITERATIONS);
+			// Settings saved with no mode run Target ± unless they hold an iteration count of their own: not 0 or a preset.
+			const savedMode = proto.precisionMode !== SavedPrecisionMode.PrecisionModeUnknown;
+			const ownCount = ![0, ...Sim.ITERATION_PRESETS].includes(proto.iterations);
+			this.setPrecisionMode(precisionModeFromProto(proto.precisionMode, ownCount ? 'iterations' : 'target'));
+			// Proto3 cannot tell an unset field from 0, so a target of 0 or less reads as the default, and so does the Max
+			// of settings saved with no mode; with a mode, a Max of 0 is no cap.
+			this.setPrecisionTarget(proto.targetErrorPct > 0 ? proto.targetErrorPct : ROUND_DEFAULT_TARGET_ERROR_PCT);
+			this.setMaxIterationMultiplier(savedMode ? proto.maxIterationMultiplier : Sim.DEFAULT_MAX_ITERATION_MULTIPLIER);
 			this.setPhase(proto.phase || CURRENT_PHASE);
 			this.setFixedRngSeed(Number(proto.fixedRngSeed));
 			this.setShowDamageMetrics(proto.showDamageMetrics);

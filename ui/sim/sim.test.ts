@@ -1,4 +1,4 @@
-import { BulkSettings, BulkStatConstraintOp, ErrorOutcome, ErrorOutcomeType, RaidSimRequest, RaidSimResult } from '@generated/proto/api';
+import { BulkSettings, BulkStatConstraintOp, ErrorOutcome, ErrorOutcomeType, RaidSimRequest, RaidSimResult, SimPrecision } from '@generated/proto/api';
 import { EquipmentSpec, Profession, Stat } from '@generated/proto/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -8,7 +8,8 @@ import type { Env } from './state/env';
 
 const mocks = vi.hoisted(() => ({
 	raidSimAsync: vi.fn(),
-	runConcurrentSim: vi.fn(),
+	runFixedSim: vi.fn(),
+	runPrecisionTargetSim: vi.fn(),
 	isWasm: vi.fn(() => Promise.resolve(false)),
 	getNumWorkers: vi.fn(() => 1),
 	computeStats: vi.fn(() => new Promise(() => {})),
@@ -27,8 +28,9 @@ vi.mock('./workers/worker_pool', () => ({
 
 vi.mock('./wasm', () => ({
 	runConcurrentBulkSim: vi.fn(),
-	runConcurrentSim: mocks.runConcurrentSim,
 	runConcurrentStatWeights: vi.fn(),
+	runFixedSim: mocks.runFixedSim,
+	runPrecisionTargetSim: mocks.runPrecisionTargetSim,
 }));
 
 vi.mock('./proto/database', () => ({
@@ -77,7 +79,8 @@ const makeSim = ({ iterations = 100, profession = Profession.ProfessionUnknown, 
 describe('Sim.runSim', () => {
 	beforeEach(() => {
 		mocks.raidSimAsync.mockReset().mockResolvedValue(RaidSimResult.create());
-		mocks.runConcurrentSim.mockReset().mockResolvedValue(RaidSimResult.create());
+		mocks.runFixedSim.mockReset().mockResolvedValue(RaidSimResult.create());
+		mocks.runPrecisionTargetSim.mockReset().mockResolvedValue(RaidSimResult.create());
 	});
 
 	it('rejects before registering anything when the raid is empty', async () => {
@@ -168,22 +171,42 @@ describe('Sim.runSim', () => {
 		expect(runningSignals(sim).size).toBe(0);
 	});
 
-	it('does not split a single iteration across workers even with wasm concurrency available', async () => {
-		const sim = makeSim({ iterations: 1, concurrent: true });
+	it('runs a count of one block or less on one worker even with wasm concurrency available', async () => {
+		for (const iterations of [1, 100]) {
+			mocks.raidSimAsync.mockClear();
+			const sim = makeSim({ iterations, concurrent: true });
 
-		await sim.runSim({ singleIteration: true, raw: true });
+			await sim.runSim({ raw: true });
 
-		expect(mocks.raidSimAsync).toHaveBeenCalledTimes(1);
-		expect(mocks.runConcurrentSim).not.toHaveBeenCalled();
+			expect(mocks.raidSimAsync).toHaveBeenCalledTimes(1);
+		}
+		expect(mocks.runFixedSim).not.toHaveBeenCalled();
 	});
 
-	it('splits a multi-iteration run when wasm concurrency is available', async () => {
-		const sim = makeSim({ iterations: 100, concurrent: true });
+	it('runs a count past one block in blocks across workers when wasm concurrency is available', async () => {
+		const sim = makeSim({ iterations: 101, concurrent: true });
 
 		await sim.runSim({ raw: true });
 
-		expect(mocks.runConcurrentSim).toHaveBeenCalledTimes(1);
+		expect(mocks.runFixedSim).toHaveBeenCalledTimes(1);
 		expect(mocks.raidSimAsync).not.toHaveBeenCalled();
+	});
+
+	it('runs Target ± across workers with wasm concurrency and on one worker without it', async () => {
+		const precise = () => {
+			const request = makeRequest(0);
+			request.simOptions!.precision = SimPrecision.create({ targetErrorPct: 0.1 });
+			return request;
+		};
+		const concurrent = makeSim({ concurrent: true });
+		vi.spyOn(concurrent, 'makeRaidSimRequest').mockImplementation(precise);
+		await concurrent.runSim({ precision: true, raw: true });
+		expect([mocks.runPrecisionTargetSim.mock.calls.length, mocks.raidSimAsync.mock.calls.length]).toEqual([1, 0]);
+
+		const single = makeSim();
+		vi.spyOn(single, 'makeRaidSimRequest').mockImplementation(precise);
+		await single.runSim({ precision: true, raw: true });
+		expect([mocks.runPrecisionTargetSim.mock.calls.length, mocks.raidSimAsync.mock.calls.length]).toEqual([1, 1]);
 	});
 
 	it('passes a no-op progress callback through when the option is omitted', async () => {
