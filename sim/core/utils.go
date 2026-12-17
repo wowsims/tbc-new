@@ -297,18 +297,21 @@ func (x *aggregator) add(v float64) {
 	x.sumSq += v * v
 }
 
+// float64(...) rounds each product before a later sum reads it, so no platform fuses the two.
 func (x *aggregator) scale(f float64) {
-	x.sum *= f
-	x.sumSq *= f * f
+	x.sum = float64(x.sum * f)
+	x.sumSq = float64(x.sumSq * float64(f*f))
 }
 
 func (x *aggregator) merge(y *aggregator) *aggregator {
 	return &aggregator{n: x.n + y.n, sum: x.sum + y.sum, sumSq: x.sumSq + y.sumSq}
 }
 
+// float64(...) rounds the square before the subtraction, so no platform fuses the two and the stdev has the same bits
+// on every platform.
 func (x *aggregator) meanAndStdDev() (float64, float64) {
 	mean := x.sum / float64(x.n)
-	stdDev := math.Sqrt(x.sumSq/float64(x.n) - mean*mean)
+	stdDev := math.Sqrt(x.sumSq/float64(x.n) - float64(mean*mean))
 	return mean, stdDev
 }
 

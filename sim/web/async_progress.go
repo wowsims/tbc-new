@@ -4,6 +4,7 @@ import (
 	"slices"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	uuid "github.com/google/uuid"
 	proto "github.com/wowsims/tbc/sim/core/proto"
@@ -12,6 +13,8 @@ import (
 type asyncProgress struct {
 	id             string
 	latestProgress atomic.Value
+	lastPoll       atomic.Pointer[time.Time] // The run's start or its last /asyncProgress read.
+	finalRead      chan struct{}             // Closed when a poll reads the final progress and drops the entry.
 	pendingMu      sync.Mutex
 	// Buffered partial bulk reforge candidates that have not yet been delivered
 	// to an asyncProgress poll response.
@@ -26,16 +29,23 @@ func (s *server) addNewSim() *asyncProgress {
 	newID := uuid.NewString()
 	simProgress := &asyncProgress{
 		id:                        newID,
+		finalRead:                 make(chan struct{}),
 		pendingCandidateIndices:   make(map[int32]struct{}),
 		deliveredCandidateIndices: make(map[int32]struct{}),
 	}
 	simProgress.latestProgress.Store(&proto.ProgressMetrics{})
+	simProgress.polled()
 
 	s.progMut.Lock()
 	s.asyncProgresses[newID] = simProgress
 	s.progMut.Unlock()
 
 	return simProgress
+}
+
+func (p *asyncProgress) polled() {
+	now := time.Now()
+	p.lastPoll.Store(&now)
 }
 
 func (p *asyncProgress) appendPendingOptimizedCandidates(candidates []*proto.BulkGearCandidate) {

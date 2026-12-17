@@ -164,6 +164,18 @@ describe('SimResultsPanel', () => {
 		expect(zone(view, '[data-testid="results-sim"]').lastElementChild!.textContent).toBe(`sidebar.results.progress.presim_running${ITERATIONS}`);
 	});
 
+	it('shows a Target ± run as calculating until its first ±, then the ± against the target, with no iterations label', async () => {
+		const { view } = await mount(panel, warnings);
+		act(() => panel.setPending());
+		const counter = () => zone(view, '[data-testid="results-sim"]').lastElementChild!.textContent;
+
+		act(() => panel.setProgress(ProgressMetrics.create({ completedIterations: 100, totalIterations: 100000, precisionTarget: 0.1 })));
+		expect(counter()).toBe('sidebar.results.progress.calculating');
+
+		act(() => panel.setProgress(ProgressMetrics.create({ completedIterations: 1000, totalIterations: 4000, precisionTarget: 0.1, precisionError: 0.2 })));
+		expect(counter()).toBe('sidebar.precision.running');
+	});
+
 	it('commits the stage before the caller returns, so a same-task read sees it', async () => {
 		const { view } = await mount(panel, warnings);
 		// The read happens inside the same batch as the write, like the run action's own click

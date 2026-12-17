@@ -28,6 +28,8 @@ export function zTest(
 	return { z, isDiff: z > Z_95 };
 }
 
+export const halfWidth = (z: number, sd: number, n: number) => (z * sd) / Math.sqrt(n);
+
 export function stDevToConf90(stDev: number, N: number) {
 	return (1.645 * stDev) / Math.sqrt(N);
 }

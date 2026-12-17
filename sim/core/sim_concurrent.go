@@ -56,15 +56,30 @@ func SplitSimRequestForConcurrency(request *proto.RaidSimRequest, splitCount int
 	return res
 }
 
+// Combines block results one at a time, in block order. A block's weight in the means (each Avg, an aura's uptime
+// and procs, seconds OOM, chance of death, the iteration duration) is its share of every block's iterations, known
+// only after the last block, so each block's weighted values wait in weightedValues until Result applies them.
 type raidSimResultCombiner struct {
-	Debug    bool
-	Combined *proto.RaidSimResult
+	debug    bool
+	first    *proto.RaidSimResult // Held whole until a second block arrives, as one block is the result itself.
+	combined *proto.RaidSimResult
 
 	// Per-unit lookup indexes for the combined result. Without these, matching an
 	// incoming action/resource against the combined unit is a linear scan that
 	// renders every proto.ActionID to text, which dominates the merge cost.
 	actionIndexByUnit   map[*proto.UnitMetrics]map[actionMetricsKey]*proto.ActionMetrics
 	resourceIndexByUnit map[*proto.UnitMetrics]map[resourceMetricsKey]*proto.ResourceMetrics
+
+	// The combined result's fields the weighted values add to, in the order a block's fold visits them. Every block
+	// visits the same fields in the same order: its units are built from the same request, and no aura registers
+	// after finalize.
+	weightedFields []*float64
+	weightedValues []float64 // Every block's values for weightedFields, in block order.
+	iterations     []int32   // Every block's IterationsDone, in block order.
+}
+
+func newRaidSimResultCombiner(debug bool) *raidSimResultCombiner {
+	return &raidSimResultCombiner{debug: debug}
 }
 
 // actionIDKey is a comparable stand-in for proto.ActionID.String(). kind
@@ -152,7 +167,7 @@ func (rsrc *raidSimResultCombiner) newPartyMetrics(baseParty *proto.PartyMetrics
 
 // CombineDistributionMetrics folds `add` into `base` with the given weight, recomputing the
 // stdev from the accumulated aggregator data on the last call. Exported so the bulk sim can
-// merge stage segments through the same maths the concurrent-sim combiner uses.
+// merge stage segments; the combiner itself weighs its blocks in Result.
 func CombineDistributionMetrics(base *proto.DistributionMetrics, add *proto.DistributionMetrics, isLast bool, weight float64) {
 	base.Avg += add.Avg * weight
 
@@ -181,8 +196,33 @@ func CombineDistributionMetrics(base *proto.DistributionMetrics, add *proto.Dist
 	}
 }
 
-func (rsrc *raidSimResultCombiner) combineDistMetrics(base *proto.DistributionMetrics, add *proto.DistributionMetrics, isLast bool, weight float64) {
-	CombineDistributionMetrics(base, add, isLast, weight)
+func (rsrc *raidSimResultCombiner) combineDistMetrics(base *proto.DistributionMetrics, add *proto.DistributionMetrics) {
+	rsrc.weigh(&base.Avg, add.Avg)
+
+	if add.Max > base.Max {
+		base.Max = add.Max
+		base.MaxSeed = add.MaxSeed
+	}
+
+	if add.Min == 0 || add.Min < base.Min {
+		base.Min = add.Min
+		base.MinSeed = add.MinSeed
+	} else if add.Min == base.Min {
+		base.MinSeed = add.MinSeed
+	}
+
+	for idx, val := range add.Hist {
+		base.Hist[idx] += val
+	}
+
+	base.AllValues = append(base.AllValues, add.AllValues...)
+
+	base.AggregatorData.N += add.AggregatorData.N
+	base.AggregatorData.SumSq += add.AggregatorData.SumSq
+}
+
+func finishDistMetrics(base *proto.DistributionMetrics) {
+	base.Stdev = math.Sqrt(base.AggregatorData.SumSq/float64(base.AggregatorData.N) - base.Avg*base.Avg)
 }
 
 func (rsrc *raidSimResultCombiner) addActionMetrics(unit *proto.UnitMetrics, add *proto.ActionMetrics) {
@@ -259,15 +299,16 @@ func (rsrc *raidSimResultCombiner) addActionMetrics(unit *proto.UnitMetrics, add
 	}
 }
 
-func (rsrc *raidSimResultCombiner) combineAuraMetrics(base *proto.AuraMetrics, add *proto.AuraMetrics, weight float64, isLast bool) {
-	base.UptimeSecondsAvg += add.UptimeSecondsAvg * weight
-	base.ProcsAvg += add.ProcsAvg * weight
+func (rsrc *raidSimResultCombiner) combineAuraMetrics(base *proto.AuraMetrics, add *proto.AuraMetrics) {
+	rsrc.weigh(&base.UptimeSecondsAvg, add.UptimeSecondsAvg)
+	rsrc.weigh(&base.ProcsAvg, add.ProcsAvg)
 
 	base.AggregatorData.N += add.AggregatorData.N
 	base.AggregatorData.SumSq += add.AggregatorData.SumSq
-	if isLast {
-		base.UptimeSecondsStdev = math.Sqrt(base.AggregatorData.SumSq/float64(base.AggregatorData.N) - base.UptimeSecondsAvg*base.UptimeSecondsAvg)
-	}
+}
+
+func finishAuraMetrics(base *proto.AuraMetrics) {
+	base.UptimeSecondsStdev = math.Sqrt(base.AggregatorData.SumSq/float64(base.AggregatorData.N) - base.UptimeSecondsAvg*base.UptimeSecondsAvg)
 }
 
 func (rsrc *raidSimResultCombiner) addResourceMetrics(unit *proto.UnitMetrics, add *proto.ResourceMetrics) {
@@ -304,28 +345,25 @@ func (rsrc *raidSimResultCombiner) addResourceMetrics(unit *proto.UnitMetrics, a
 	rm.ActualGain += add.ActualGain
 }
 
-func (rsrc *raidSimResultCombiner) combineUnitMetrics(base *proto.UnitMetrics, add *proto.UnitMetrics, isLast bool, weight float64) {
-	rsrc.combineDistMetrics(base.Dps, add.Dps, isLast, weight)
-	rsrc.combineDistMetrics(base.Threat, add.Threat, isLast, weight)
-	rsrc.combineDistMetrics(base.Dtps, add.Dtps, isLast, weight)
-	rsrc.combineDistMetrics(base.Tmi, add.Tmi, isLast, weight)
-	rsrc.combineDistMetrics(base.Hps, add.Hps, isLast, weight)
-	rsrc.combineDistMetrics(base.Tto, add.Tto, isLast, weight)
+func (rsrc *raidSimResultCombiner) combineUnitMetrics(base *proto.UnitMetrics, add *proto.UnitMetrics) {
+	rsrc.combineDistMetrics(base.Dps, add.Dps)
+	rsrc.combineDistMetrics(base.Threat, add.Threat)
+	rsrc.combineDistMetrics(base.Dtps, add.Dtps)
+	rsrc.combineDistMetrics(base.Tmi, add.Tmi)
+	rsrc.combineDistMetrics(base.Hps, add.Hps)
+	rsrc.combineDistMetrics(base.Tto, add.Tto)
 
-	base.SecondsOomAvg += add.SecondsOomAvg * weight
-	base.ChanceOfDeath += add.ChanceOfDeath * weight
+	rsrc.weigh(&base.SecondsOomAvg, add.SecondsOomAvg)
+	rsrc.weigh(&base.ChanceOfDeath, add.ChanceOfDeath)
 
-	if add.DeathSeeds != nil {
-		base.DeathSeeds = append(base.DeathSeeds, add.DeathSeeds...)
-		slices.Sort(base.DeathSeeds)
-	}
+	base.DeathSeeds = append(base.DeathSeeds, add.DeathSeeds...)
 
 	for _, addAction := range add.Actions {
 		rsrc.addActionMetrics(base, addAction)
 	}
 
 	for i, addAura := range add.Auras {
-		rsrc.combineAuraMetrics(base.Auras[i], addAura, weight, isLast)
+		rsrc.combineAuraMetrics(base.Auras[i], addAura)
 	}
 
 	for _, addResource := range add.Resources {
@@ -333,36 +371,65 @@ func (rsrc *raidSimResultCombiner) combineUnitMetrics(base *proto.UnitMetrics, a
 	}
 
 	for i, addPet := range add.Pets {
-		rsrc.combineUnitMetrics(base.Pets[i], addPet, isLast, weight)
+		rsrc.combineUnitMetrics(base.Pets[i], addPet)
 	}
 }
 
-func (rsrc *raidSimResultCombiner) AddResult(result *proto.RaidSimResult, isLast bool, weight float64) {
-	rsrc.combineDistMetrics(rsrc.Combined.RaidMetrics.Dps, result.RaidMetrics.Dps, isLast, weight)
-	rsrc.combineDistMetrics(rsrc.Combined.RaidMetrics.Hps, result.RaidMetrics.Hps, isLast, weight)
+func finishUnitMetrics(base *proto.UnitMetrics) {
+	finishDistMetrics(base.Dps)
+	finishDistMetrics(base.Threat)
+	finishDistMetrics(base.Dtps)
+	finishDistMetrics(base.Tmi)
+	finishDistMetrics(base.Hps)
+	finishDistMetrics(base.Tto)
+
+	slices.Sort(base.DeathSeeds)
+
+	for _, aura := range base.Auras {
+		finishAuraMetrics(aura)
+	}
+
+	for _, pet := range base.Pets {
+		finishUnitMetrics(pet)
+	}
+}
+
+func (rsrc *raidSimResultCombiner) combineResult(result *proto.RaidSimResult) {
+	rsrc.iterations = append(rsrc.iterations, result.IterationsDone)
+
+	rsrc.combineDistMetrics(rsrc.combined.RaidMetrics.Dps, result.RaidMetrics.Dps)
+	rsrc.combineDistMetrics(rsrc.combined.RaidMetrics.Hps, result.RaidMetrics.Hps)
 
 	for partyIdx, party := range result.RaidMetrics.Parties {
-		baseParty := rsrc.Combined.RaidMetrics.Parties[partyIdx]
-		rsrc.combineDistMetrics(baseParty.Dps, party.Dps, isLast, weight)
-		rsrc.combineDistMetrics(baseParty.Hps, party.Hps, isLast, weight)
+		baseParty := rsrc.combined.RaidMetrics.Parties[partyIdx]
+		rsrc.combineDistMetrics(baseParty.Dps, party.Dps)
+		rsrc.combineDistMetrics(baseParty.Hps, party.Hps)
 		for playerIdx, player := range party.Players {
-			rsrc.combineUnitMetrics(baseParty.Players[playerIdx], player, isLast, weight)
+			rsrc.combineUnitMetrics(baseParty.Players[playerIdx], player)
 		}
 	}
 
 	for i, tar := range result.EncounterMetrics.Targets {
-		rsrc.combineUnitMetrics(rsrc.Combined.EncounterMetrics.Targets[i], tar, isLast, weight)
+		rsrc.combineUnitMetrics(rsrc.combined.EncounterMetrics.Targets[i], tar)
 	}
 
-	rsrc.Combined.AvgIterationDuration += result.AvgIterationDuration * weight
-	rsrc.Combined.IterationsDone += result.IterationsDone
+	rsrc.weigh(&rsrc.combined.AvgIterationDuration, result.AvgIterationDuration)
+	rsrc.combined.IterationsDone += result.IterationsDone
 
-	if rsrc.Debug {
-		rsrc.Combined.Logs += "-SIMSTART-\n" + result.Logs
+	if rsrc.debug {
+		rsrc.combined.Logs += "-SIMSTART-\n" + result.Logs
 	}
 }
 
-func (rsrc *raidSimResultCombiner) SetBaseResult(baseRsr *proto.RaidSimResult) {
+// Keeps a value the block's weight multiplies. The first block also names the field it adds to.
+func (rsrc *raidSimResultCombiner) weigh(field *float64, value float64) {
+	if len(rsrc.iterations) == 1 {
+		rsrc.weightedFields = append(rsrc.weightedFields, field)
+	}
+	rsrc.weightedValues = append(rsrc.weightedValues, value)
+}
+
+func (rsrc *raidSimResultCombiner) setBaseResult(baseRsr *proto.RaidSimResult) {
 	newRsr := &proto.RaidSimResult{
 		RaidMetrics: &proto.RaidMetrics{
 			Dps:     rsrc.newDistMetrics(),
@@ -375,7 +442,7 @@ func (rsrc *raidSimResultCombiner) SetBaseResult(baseRsr *proto.RaidSimResult) {
 		FirstIterationDuration: baseRsr.FirstIterationDuration,
 	}
 
-	if !rsrc.Debug {
+	if !rsrc.debug {
 		newRsr.Logs = baseRsr.Logs
 	}
 
@@ -387,33 +454,72 @@ func (rsrc *raidSimResultCombiner) SetBaseResult(baseRsr *proto.RaidSimResult) {
 		newRsr.EncounterMetrics.Targets[i] = rsrc.newUnitMetrics(tar)
 	}
 
-	rsrc.Combined = newRsr
+	rsrc.combined = newRsr
 }
 
-func CombineConcurrentSimResults(results []*proto.RaidSimResult, isDebug bool) *proto.RaidSimResult {
-	numResults := len(results)
-
-	if numResults == 0 {
-		panic("Result set is empty!")
+// Folds in the next block's result. The combined result shares parts of the blocks, so the caller does not change a
+// block after adding it.
+func (rsrc *raidSimResultCombiner) Add(result *proto.RaidSimResult) {
+	switch {
+	case rsrc.combined != nil:
+		rsrc.combineResult(result)
+	case rsrc.first == nil:
+		rsrc.first = result
+	default:
+		rsrc.setBaseResult(rsrc.first)
+		rsrc.combineResult(rsrc.first)
+		rsrc.first = nil
+		rsrc.combineResult(result)
 	}
+}
 
-	if numResults == 1 {
-		return results[0]
+// The combined result of every block added: one block's own result, or the fold with its weighted means and stdevs.
+// It ends the combining, so it is called once, after the last Add.
+func (rsrc *raidSimResultCombiner) Result() *proto.RaidSimResult {
+	if rsrc.combined == nil {
+		if rsrc.first == nil {
+			panic("Result set is empty!")
+		}
+		return rsrc.first
 	}
 
 	var totalIterations int32 = 0
-	for _, req := range results {
-		totalIterations += req.IterationsDone
+	for _, iterations := range rsrc.iterations {
+		totalIterations += iterations
 	}
 
-	rsrc := raidSimResultCombiner{Debug: isDebug}
-	rsrc.SetBaseResult(results[0])
-	for i, result := range results {
-		resultWeight := float64(results[i].IterationsDone) / float64(totalIterations)
-		rsrc.AddResult(result, i == numResults-1, resultWeight)
+	// Each field adds its blocks' values in block order, the order that fixes the sum's rounding.
+	values := rsrc.weightedValues
+	for _, iterations := range rsrc.iterations {
+		weight := float64(iterations) / float64(totalIterations)
+		for i, field := range rsrc.weightedFields {
+			*field += values[i] * weight
+		}
+		values = values[len(rsrc.weightedFields):]
 	}
 
-	return rsrc.Combined
+	finishDistMetrics(rsrc.combined.RaidMetrics.Dps)
+	finishDistMetrics(rsrc.combined.RaidMetrics.Hps)
+	for _, party := range rsrc.combined.RaidMetrics.Parties {
+		finishDistMetrics(party.Dps)
+		finishDistMetrics(party.Hps)
+		for _, player := range party.Players {
+			finishUnitMetrics(player)
+		}
+	}
+	for _, target := range rsrc.combined.EncounterMetrics.Targets {
+		finishUnitMetrics(target)
+	}
+
+	return rsrc.combined
+}
+
+func CombineConcurrentSimResults(results []*proto.RaidSimResult, isDebug bool) *proto.RaidSimResult {
+	rsrc := newRaidSimResultCombiner(isDebug)
+	for _, result := range results {
+		rsrc.Add(result)
+	}
+	return rsrc.Result()
 }
 
 type concurrentSimData struct {

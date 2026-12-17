@@ -1,4 +1,13 @@
-import { TargetedActionMetrics as TargetedActionMetricsProto } from '@generated/proto/api';
+import {
+	EncounterMetrics,
+	Raid,
+	RaidMetrics,
+	RaidSimRequest,
+	RaidSimResult,
+	SimPrecision,
+	TargetedActionMetrics as TargetedActionMetricsProto,
+} from '@generated/proto/api';
+import { Encounter } from '@generated/proto/common';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@i18n/localization', () => ({
@@ -6,7 +15,7 @@ vi.mock('@i18n/localization', () => ({
 	translatePseudoStat: (pseudoStat: unknown) => String(pseudoStat),
 }));
 
-import { TargetedActionMetrics } from './sim_result';
+import { SimResult, TargetedActionMetrics } from './sim_result';
 
 // TBC calls a blocked critical hit `blockedCrit*` where MoP renamed the same three fields to
 // `critBlock*`. Both names exist in the two codebases and neither is a type error against the
@@ -40,5 +49,22 @@ describe('TargetedActionMetrics blocked-crit and crush getters', () => {
 		expect(m.crushDamage).toBe(4000);
 		expect(m.avgCrushDamage).toBe(2000);
 		expect(m.crushPercent).toBe(50);
+	});
+});
+
+describe('SimResult.iterations', () => {
+	const iterationsOf = async (requestId: string, requested: number, done: number) => {
+		const request = RaidSimRequest.create({ requestId, raid: Raid.create(), encounter: Encounter.create(), simOptions: { iterations: requested } });
+		request.simOptions!.precision = SimPrecision.create({ targetErrorPct: 0.2 });
+		const result = RaidSimResult.create({ iterationsDone: done, raidMetrics: RaidMetrics.create(), encounterMetrics: EncounterMetrics.create() });
+		return (await SimResult.makeNew(request, result)).iterations;
+	};
+
+	it('averages a Target ± run over the iterations it ran, not the cap its request carries', async () => {
+		expect(await iterationsOf('target-run', 2147483647, 50)).toBe(50);
+	});
+
+	it("reads the request's count for a result saved without one", async () => {
+		expect(await iterationsOf('saved-run', 3000, 0)).toBe(3000);
 	});
 });

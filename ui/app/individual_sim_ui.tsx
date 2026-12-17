@@ -218,7 +218,7 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 	async runIndividualSim(onProgress: WorkerProgressCallback, options: RunSimOptions = {}) {
 		this.resultsViewer.setPending();
 		try {
-			const result = await this.sim.runs.start(SimRunKind.IndividualSim, () => this.sim.runSim({ ...options, onProgress, raw: false }));
+			const result = await this.sim.runs.start(SimRunKind.IndividualSim, () => this.sim.runSim({ ...options, precision: true, onProgress, raw: false }));
 			this.notifyIfCancelled(result);
 			return result;
 		} catch (e) {

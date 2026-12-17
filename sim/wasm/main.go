@@ -42,6 +42,21 @@ func main() {
 	js.Global().Set("statWeightsAsync", js.FuncOf(statWeightsAsync))
 	js.Global().Set("statWeightRequests", js.FuncOf(statWeightRequests))
 	js.Global().Set("statWeightCompute", js.FuncOf(statWeightCompute))
+	js.Global().Set("roundDecide", js.FuncOf(func(_ js.Value, args []js.Value) any {
+		return protoCall(args, &proto.RoundDecideRequest{}, core.RoundDecide)
+	}))
+	js.Global().Set("resolvePresims", js.FuncOf(func(_ js.Value, args []js.Value) any {
+		return protoCall(args, &proto.RaidSimRequest{}, core.ResolvePresims)
+	}))
+	js.Global().Set("raidSimResultCombinationOpen", js.FuncOf(func(_ js.Value, args []js.Value) any {
+		return protoCall(args, &proto.RaidSimResultCombinationOpenRequest{}, core.RaidSimResultCombinationOpen)
+	}))
+	js.Global().Set("raidSimResultCombinationAdd", js.FuncOf(func(_ js.Value, args []js.Value) any {
+		return protoCall(args, &proto.RaidSimResultCombinationAddRequest{}, core.RaidSimResultCombinationAdd)
+	}))
+	js.Global().Set("raidSimResultCombinationClose", js.FuncOf(func(_ js.Value, args []js.Value) any {
+		return protoCall(args, &proto.RaidSimResultCombinationCloseRequest{}, core.RaidSimResultCombinationClose)
+	}))
 	js.Global().Set("abortById", js.FuncOf(abortById))
 	js.Global().Set("simlNames", js.FuncOf(setSimlNames))
 	js.Global().Set("simlParse", js.FuncOf(func(_ js.Value, args []js.Value) any {
@@ -504,11 +519,16 @@ func setSimlNames(this js.Value, args []js.Value) any {
 
 // Answers the SIML request in args[0] with handle, or nil when the request does not unmarshal.
 func simlCall[Req, Res googleProto.Message](args []js.Value, req Req, handle func(Req, *siml.Names) Res) any {
+	return protoCall(args, req, func(req Req) Res { return handle(req, simlNames) })
+}
+
+// Answers the request in args[0] with handle as a Uint8Array, or nil when the request does not unmarshal.
+func protoCall[Req, Res googleProto.Message](args []js.Value, req Req, handle func(Req) Res) any {
 	if err := googleProto.Unmarshal(getArgsBinary(args[0]), req); err != nil {
 		log.Printf("Failed to parse request: %s", err)
 		return nil
 	}
-	outbytes, err := googleProto.Marshal(handle(req, simlNames))
+	outbytes, err := googleProto.Marshal(handle(req))
 	if err != nil {
 		log.Printf("[ERROR] Failed to marshal result: %s", err.Error())
 		return nil

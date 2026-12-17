@@ -269,6 +269,13 @@
 			"buffs": "Buffs",
 			"debuffs": "Debuffs",
 			"reforge_settings": "Suggest Gem Settings"
+		},
+		"precision": {
+			"label": "Precision",
+			"mode_iterations": "Iterations",
+			"mode_target": "Target ±",
+			"iterations": "Iterations",
+			"max_multiplier": "Max ×"
 		}
 	},
 	"sim": {
@@ -2337,7 +2344,19 @@
 		}
 	},
 	"sidebar": {
-		"iterations": "Iterations",
+		"precision": {
+			"settings": "Precision settings",
+			"summary_target": "±{{target}}%",
+			"summary_iterations": "{{iterations}} iterations",
+			"target": "Target ± (%)",
+			"target_tooltip": "Keeps simulating until the 95% ± of the DPS is at most this percent of the average DPS. A tank's run follows TPS and a healer's HPS.",
+			"iterations_tooltip": "The iterations each run takes.",
+			"max_multiplier_tooltip": "The most iterations a run may take, in thousands. Empty sets no cap.",
+			"result": "±{{error}}% · {{iterations}} iterations",
+			"result_cap_reached": "±{{error}}% · cap reached · {{iterations}} iterations",
+			"running": "±{{error}}% → {{target}}%",
+			"running_target": "→ {{target}}%"
+		},
 		"warnings": {
 			"label": "Warnings",
 			"meta_gem_disabled": "Meta gem disabled ({{gemName}}): {{description}}",
@@ -2481,6 +2500,7 @@
 			"stopping": "Stopping...",
 			"progress": {
 				"presim_running": "presimulations running",
+				"calculating": "calculating",
 				"iterations_complete": "iterations complete"
 			},
 			"reference": {

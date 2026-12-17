@@ -17,11 +17,13 @@ export const SimulateAction = () => {
 	const waitAbort = useRef(false);
 
 	const simulate = async () => {
+		const { precisionMode, target: targetErrorPct, iterations } = host.sim.getRunPrecision();
+		const target = precisionMode === 'target';
 		trackEvent({
 			action: 'sim',
 			category: 'simulate',
-			label: 'simulate',
-			value: host.sim.getIterations(),
+			label: target ? 'simulate_target' : 'simulate',
+			value: target ? targetErrorPct : iterations,
 		});
 		if (runs.isRunning(SimRunKind.IndividualSim)) return;
 		setDisabled(true);

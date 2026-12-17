@@ -10,6 +10,8 @@ import (
 	"testing"
 
 	"github.com/wowsims/tbc/sim/core/proto"
+	"github.com/wowsims/tbc/sim/core/simsignals"
+	googleProto "google.golang.org/protobuf/proto"
 )
 
 func compareValue(t *testing.T, loc string, vst reflect.Value, vmt reflect.Value, absoluteFloatTolerance float64, relativeFloatTolerance float64) {
@@ -32,10 +34,6 @@ func compareValue(t *testing.T, loc string, vst reflect.Value, vmt reflect.Value
 			t.Fail()
 		}
 	case reflect.Float64:
-		if strings.Contains(loc, "CastTimeMs") {
-			absoluteFloatTolerance = 2.2 // Castime is rounded in results and may be off 1ms per thread. In test=true sims concurrency is set to 3, 2ms diff seems to never be broken then)
-		}
-
 		expectedV := vst.Float()
 		actualV := vmt.Float()
 
@@ -288,6 +286,25 @@ func newLogReader(log string, isSplitLog bool) *logReader {
 	}
 }
 
+// The request's count as three sims at consecutive seeds after one presim, combined. A suite's count fits one block,
+// so the sim it runs is one sim too, and only this side splits.
+func runIterationsInThree(rsr *proto.RaidSimRequest) *proto.RaidSimResult {
+	resolved, err := resolveRequestPresims(googleProto.Clone(rsr).(*proto.RaidSimRequest), simsignals.CreateSignals(), nil)
+	if err != nil {
+		return &proto.RaidSimResult{Error: err}
+	}
+	var parts []*proto.RaidSimResult
+	for start, count := int32(0), rsr.SimOptions.Iterations; start < count; {
+		part := googleProto.Clone(resolved).(*proto.RaidSimRequest)
+		part.SimOptions.Iterations = min((count+2)/3, count-start)
+		part.SimOptions.RandomSeed += int64(start)
+		part.SimOptions.DebugFirstIteration = start == 0 && rsr.SimOptions.DebugFirstIteration
+		parts = append(parts, runIterations(part, nil, false, simsignals.CreateSignals(), nil, nil))
+		start += part.SimOptions.Iterations
+	}
+	return CombineConcurrentSimResults(parts, rsr.SimOptions.Debug)
+}
+
 func DebugCompareLogs(rsr *proto.RaidSimRequest, showCount int) (bool, string) {
 	var outLog strings.Builder
 	showBefore := 5
@@ -296,7 +313,7 @@ func DebugCompareLogs(rsr *proto.RaidSimRequest, showCount int) (bool, string) {
 	oldDebug := rsr.SimOptions.Debug
 	rsr.SimOptions.Debug = true
 	st := RunRaidSim(rsr)
-	mt := RunRaidSimConcurrent(rsr)
+	mt := runIterationsInThree(rsr)
 	rsr.SimOptions.Debug = oldDebug
 
 	str := newLogReader(st.Logs, false)

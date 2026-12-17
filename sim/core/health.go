@@ -5,6 +5,7 @@ import (
 
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
+	googleProto "google.golang.org/protobuf/proto"
 )
 
 type healthBar struct {
@@ -173,7 +174,7 @@ func (character *Character) trackChanceOfDeath(healingModel *proto.HealingModel)
 
 	character.Unit.Metrics.tmiBin = healingModel.BurstWindow
 
-	if healingModel.Hps != 0 {
+	if healingModel.Hps != 0 || healingModel.Presimmed {
 		character.applyHealingModel(healingModel)
 	}
 }
@@ -275,23 +276,36 @@ func (character *Character) applyHealingModel(healingModel *proto.HealingModel) 
 	})
 }
 
+func healingModelNeedsPresim(playerConfig *proto.Player) bool {
+	healingModel := playerConfig.GetHealingModel()
+	// If Hps is not 0, or a presim already set it, then we don't need to run the presim.
+	// Tank sims should always have nonzero Cadence set, even if disabled
+	return healingModel != nil && !healingModel.Presimmed && healingModel.Hps == 0 && healingModel.CadenceSeconds != 0
+}
+
 func (character *Character) GetPresimOptions(playerConfig *proto.Player) *PresimOptions {
-	healingModel := playerConfig.HealingModel
-	if healingModel == nil || healingModel.Hps != 0 || healingModel.CadenceSeconds == 0 {
-		// If Hps is not 0, then we don't need to run the presim.
-		// Tank sims should always have nonzero Cadence set, even if disabled
+	if !healingModelNeedsPresim(playerConfig) {
 		return nil
 	}
+	healingModel := playerConfig.HealingModel
+	var presimmed *proto.HealingModel
 	return &PresimOptions{
 		SetPresimPlayerOptions: func(player *proto.Player) {
 			player.HealingModel = nil
 		},
 		OnPresimResult: func(presimResult *proto.UnitMetrics, iterations int32, duration time.Duration) bool {
-			character.applyHealingModel(&proto.HealingModel{
-				Hps:            presimResult.Dtps.Avg * 1.50,
-				CadenceSeconds: healingModel.CadenceSeconds,
-			})
+			// The presimmed model keeps the rest of the config's model (the burst window and the
+			// Inspiration uptime) and runs with no cadence variation and no absorb.
+			presimmed = googleProto.Clone(healingModel).(*proto.HealingModel)
+			presimmed.Hps = presimResult.Dtps.Avg * 1.50
+			presimmed.CadenceVariation = 0
+			presimmed.AbsorbFrac = 0
+			presimmed.Presimmed = true
+			character.applyHealingModel(presimmed)
 			return true
+		},
+		ApplyToConfig: func(player *proto.Player) {
+			player.HealingModel = presimmed
 		},
 	}
 }
