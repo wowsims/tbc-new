@@ -6,9 +6,10 @@ import { Dialog } from '@ui-kit/Dialog';
 import { TextArea } from '@ui-kit/FormControl';
 import { useCopyToClipboard } from '@ui-kit/hooks/useCopyToClipboard';
 import { Icon } from '@ui-kit/Icon';
+import { toastManager } from '@ui-kit/Toast';
 import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
 import { downloadString } from '@ui-kit/utils/dom';
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 import { trackPageView } from '../../../../tracking/utils';
 import { defaultExportCategories, type ExporterDefinition } from '../../exporters';
@@ -35,8 +36,29 @@ export const Exporter = ({
 	const [categoryRevision, setCategoryRevision] = useState(0);
 	const onCategoryChange = useCallback(() => setCategoryRevision(revision => revision + 1), []);
 
-	const data = useMemo(
-		() => (open ? getData(host, categories.current) : ''),
+	const [data, setData] = useState('');
+	useEffect(
+		() => {
+			const result = open ? getData(host, categories.current) : '';
+			if (typeof result === 'string') {
+				setData(result);
+				return;
+			}
+			let live = true;
+			setData('');
+			result.then(
+				text => {
+					if (live) setData(text);
+				},
+				(error: unknown) => {
+					if (!live) return;
+					toastManager.add({ variant: 'error', body: `Export error: ${error instanceof Error ? error.message : String(error)}` });
+				},
+			);
+			return () => {
+				live = false;
+			};
+		},
 		// `categories` is a ref, so the revision counter is what says its contents moved.
 		// oxlint-disable-next-line react-hooks/exhaustive-deps
 		[open, categoryRevision, host, getData],

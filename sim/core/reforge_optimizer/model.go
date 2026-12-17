@@ -75,9 +75,7 @@ func (o *reforgeOptimizer) updateReforgeScores(variables *lpVariables, weights c
 	updated := newLPVariables()
 	variables.each(func(name string, coeffs map[string]float64) {
 		out := make(map[string]float64, len(coeffs)+1)
-		for key, value := range coeffs {
-			out[key] = value
-		}
+		maps.Copy(out, coeffs)
 		objCoeffs := variables.getObj(name)
 		out[scoreCoeffKey] = computeCoeffScore(objCoeffs, weights)
 		updated.set(name, out)
@@ -93,9 +91,7 @@ func (o *reforgeOptimizer) updateReforgeScores(variables *lpVariables, weights c
 // single-entry variable map through updateReforgeScores.
 func scoreCoeffMap(coeffs map[string]float64, weights core.UnitStats) map[string]float64 {
 	scored := make(map[string]float64, len(coeffs)+1)
-	for key, value := range coeffs {
-		scored[key] = value
-	}
+	maps.Copy(scored, coeffs)
 	scored[scoreCoeffKey] = computeCoeffScore(coeffs, weights)
 	return scored
 }
@@ -503,9 +499,7 @@ func (o *reforgeOptimizer) buildYalpsVariables(equipment core.Equipment, preCapE
 				for _, candidate := range gemsToInclude[gemColorKey] {
 					variableKey := fmt.Sprintf("%s_%d", constraintKey, candidate.gem.GetId())
 					objCoeffs := make(map[string]float64, len(candidate.coeffs)+2)
-					for key, value := range candidate.coeffs {
-						objCoeffs[key] = value
-					}
+					maps.Copy(objCoeffs, candidate.coeffs)
 
 					rawStats := candidate.rawStats
 					socketBonusAdded := false

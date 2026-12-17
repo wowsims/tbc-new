@@ -85,7 +85,7 @@ func filterBulkSimCandidatesByConstraints(request *proto.BulkSimRequest, candida
 	)
 	next.Store(-1)
 	workers := max(1, min(runtime.NumCPU(), len(candidates)))
-	for w := 0; w < workers; w++ {
+	for range workers {
 		wg.Go(func() {
 			for {
 				i := int(next.Add(1))

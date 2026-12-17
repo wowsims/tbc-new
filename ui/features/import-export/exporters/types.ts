@@ -9,5 +9,5 @@ export interface ExporterDefinition {
 	downloadFileName?: string;
 	downloadMimeType?: string;
 	selectCategories?: boolean;
-	getData: (host: IndividualSimHost<any>, categories: ExportCategories) => string;
+	getData: (host: IndividualSimHost<any>, categories: ExportCategories) => string | Promise<string>;
 }

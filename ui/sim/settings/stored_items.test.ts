@@ -1,7 +1,6 @@
 import { Player } from '@generated/proto/api';
 import { EquipmentSpec, ItemSwap, Spec } from '@generated/proto/common';
 import { IndividualSimSettings, SavedGearSet, SavedSettings } from '@generated/proto/ui';
-import pako from 'pako';
 import { describe, expect, it } from 'vitest';
 
 import { PlayerSpecs } from '../player/specs';
@@ -19,8 +18,7 @@ const swap = (...ids: number[]) => ItemSwap.create({ items: ids.map(id => ({ id 
 const settingsWith = (gear: number[], swapped: number[]) =>
 	IndividualSimSettings.create({ player: Player.create({ equipment: items(...gear), itemSwap: swap(...swapped) }) });
 
-const envWith = (stored: Record<string, string>, hash = ''): Env =>
-	({ storage: { getItem: (key: string) => stored[key] ?? null }, location: { hash, search: '' } }) as unknown as Env;
+const envWith = (stored: Record<string, string>): Env => ({ storage: { getItem: (key: string) => stored[key] ?? null } }) as unknown as Env;
 
 const idsOf = (env: Env) => storedItems(env, warrior).items.map(item => item.id);
 
@@ -46,23 +44,17 @@ describe('storedItems', () => {
 		expect(idsOf(env)).toEqual([1, 2, 3, 4]);
 	});
 
-	it('names the items of the link', () => {
-		const bytes = pako.deflate(IndividualSimSettings.toBinary(settingsWith([1], [2])));
-
-		expect(idsOf(envWith({}, '#' + btoa(String.fromCharCode(...bytes))))).toEqual([1, 2]);
-	});
-
 	it('leaves out what another spec stored', () => {
 		const autosave = IndividualSimSettings.toJsonString(settingsWith([1], []));
 
 		expect(idsOf(envWith({ [specStorageKey(mage, SETTINGS_STORAGE_SUFFIX)]: autosave }))).toEqual([]);
 	});
 
-	it('skips a key and a link it cannot read', () => {
-		const env = envWith(
-			{ [specStorageKey(warrior, SETTINGS_STORAGE_SUFFIX)]: '{"player":', [specStorageKey(warrior, BULK_SETTINGS_STORAGE_KEY)]: '{"items":[{"id":4}]}' },
-			'#not a link',
-		);
+	it('skips a key it cannot read', () => {
+		const env = envWith({
+			[specStorageKey(warrior, SETTINGS_STORAGE_SUFFIX)]: '{"player":',
+			[specStorageKey(warrior, BULK_SETTINGS_STORAGE_KEY)]: '{"items":[{"id":4}]}',
+		});
 
 		expect(idsOf(env)).toEqual([4]);
 	});

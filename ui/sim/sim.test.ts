@@ -10,11 +10,13 @@ import {
 } from '@generated/proto/api';
 import { EquipmentSpec, Profession, Stat } from '@generated/proto/common';
 import { SimDatabase } from '@generated/proto/db';
+import { IndividualSimSettings } from '@generated/proto/ui';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Gear } from './proto/gear';
 import { type ReforgeOptimizeConfig, Sim, SimError } from './sim';
 import type { Env } from './state/env';
+import { encodeLinkHash } from './state/sim_links';
 
 const mocks = vi.hoisted(() => ({
 	raidSimAsync: vi.fn(),
@@ -58,9 +60,9 @@ vi.mock('./state/reforge_request', async importActual => ({
 	makeReforgeConfigRequestFields: () => ({}),
 }));
 
-const makeEnv = (): Env => ({
+const makeEnv = (hash = ''): Env => ({
 	storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
-	location: { hash: '', search: '', href: 'http://localhost/', hostname: 'localhost', setHash: () => {} },
+	location: { hash, search: '', href: 'http://localhost/', hostname: 'localhost', setHash: () => {} },
 	hardwareConcurrency: 1,
 	onPageHide: () => () => {},
 });
@@ -99,20 +101,32 @@ const makeSim = ({ iterations = 100, profession = Profession.ProfessionUnknown, 
 
 // The settings load is the first callback of `waitForInit`, and it saves what it finds.
 describe('Sim.waitForInit', () => {
-	it('settles once the database holds the stored items', async () => {
+	it('settles once the database holds the stored items and those of the link', async () => {
 		let settle!: () => void;
 		mocks.loadLeftoversIfNecessary.mockReset().mockReturnValue(new Promise<void>(resolve => (settle = resolve)));
-		const storedItems = EquipmentSpec.create({ items: [{ id: 5 }] });
+		const link = IndividualSimSettings.create({ player: { equipment: { items: [{ id: 6 }] }, itemSwap: { items: [{ id: 7 }] } } });
+		const hash = '#' + (await encodeLinkHash(IndividualSimSettings.toBinary(link)));
 		const ready = vi.fn();
 
-		const init = new Sim({ env: makeEnv(), storedItems }).waitForInit().then(ready);
+		const init = new Sim({ env: makeEnv(hash), storedItems: EquipmentSpec.create({ items: [{ id: 5 }] }) }).waitForInit().then(ready);
+		await vi.waitFor(() => expect(mocks.loadLeftoversIfNecessary).toHaveBeenCalled());
+		expect(mocks.loadLeftoversIfNecessary.mock.calls[0][0].items.map((item: { id: number }) => item.id)).toEqual([5, 6, 7]);
 		await new Promise(resolve => setTimeout(resolve));
-		expect(mocks.loadLeftoversIfNecessary).toHaveBeenCalledWith(storedItems);
 		expect(ready).not.toHaveBeenCalled();
 
 		settle();
 		await init;
 		expect(ready).toHaveBeenCalled();
+	});
+
+	it('loads the stored items under a link that does not decode', async () => {
+		vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const storedItems = EquipmentSpec.create({ items: [{ id: 5 }] });
+		mocks.loadLeftoversIfNecessary.mockReset().mockResolvedValue(undefined);
+
+		await new Sim({ env: makeEnv('#not a link'), storedItems }).waitForInit();
+
+		expect(mocks.loadLeftoversIfNecessary).toHaveBeenCalledWith(storedItems);
 	});
 });
 

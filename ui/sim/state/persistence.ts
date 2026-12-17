@@ -13,7 +13,6 @@ import type { Player } from '../player/player';
 import type { StatWeightActionSettings } from '../settings/stat_weight_settings';
 import { batch } from './batch';
 import { parseLegacySettingsJson } from './legacy_settings';
-import { tryParseUrlLocation } from './sim_links';
 import type { StoreSubscribe } from './subscriptions';
 
 export const SETTINGS_STORAGE_SUFFIX = '__currentSettings__';
@@ -71,12 +70,12 @@ export function loadIndividualSettings(
 			// Loading from link needs to happen after loading saved settings, so that partial link imports
 			// (e.g. rotation only) include the previous settings for other categories.
 			try {
-				const urlParseResults = tryParseUrlLocation(env.location);
+				const urlParseResults = opts.player.sim.linkedSettings;
 				if (urlParseResults) {
 					host.fromProto(urlParseResults.settings, urlParseResults.categories);
 				}
 			} catch (e) {
-				console.warn('Failed to parse link settings: ' + e);
+				console.warn('Failed to apply link settings: ' + e);
 			}
 			env.location.setHash('');
 

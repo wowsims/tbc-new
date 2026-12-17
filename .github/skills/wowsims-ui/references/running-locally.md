@@ -25,7 +25,7 @@ middleware that serves `/tbc/**` out of `dist/tbc/`. With no bundle there the pr
 looks structurally fine and is empty of settings. Build them first:
 
 ```
-npx tsx vite.build-workers.mts     # → dist/tbc/{local,net,sim}_worker.js (+ highs.wasm)
+node vite.build-workers.mts     # → dist/tbc/{local,net,sim}_worker.js (+ highs.wasm)
 ```
 
 A fresh worktree also needs the gitignored generated files before anything type-checks or builds —
@@ -46,7 +46,7 @@ Simulate, reference swap and timeline tooltips all work.
 ```
 make binary_dist/dist.go          # stub package so ./sim/web compiles — no built checkout needed
 make wasm                         # dist/tbc/lib.wasm.gz (needs Go)
-npx tsx vite.build-workers.mts    # dist/tbc/*_worker.js
+node vite.build-workers.mts    # dist/tbc/*_worker.js
 npx vite build                    # dist/tbc bundle + the 17 per-spec index.html
 cp -r assets dist/tbc/assets      # `make` does this; a plain `vite build` does not
 make devserver                    # go build -o wowsimtbc ./sim/web

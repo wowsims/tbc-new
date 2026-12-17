@@ -65,7 +65,7 @@ func (o *reforgeOptimizer) minimizeRegems(newGear *core.Equipment) {
 // swapGemsBack goes over every socket once and reports whether it swapped any gems.
 func (o *reforgeOptimizer) swapGemsBack(newGear *core.Equipment) bool {
 	swapped := false
-	for slotIdx := 0; slotIdx < int(core.NumItemSlots); slotIdx++ {
+	for slotIdx := range int(core.NumItemSlots) {
 		slot := proto.ItemSlot(slotIdx)
 		newItem := newGear.GetItemBySlot(slot)
 		originalItem := o.originalEquipment.GetItemBySlot(slot)
@@ -120,7 +120,7 @@ func (o *reforgeOptimizer) swapGemsBack(newGear *core.Equipment) bool {
 // they hold their rightful gem and must not be disturbed.
 func (o *reforgeOptimizer) findGem(equipment *core.Equipment, gemID int32) []gemLocation {
 	var locations []gemLocation
-	for slotIdx := 0; slotIdx < int(core.NumItemSlots); slotIdx++ {
+	for slotIdx := range int(core.NumItemSlots) {
 		slot := proto.ItemSlot(slotIdx)
 		item := equipment.GetItemBySlot(slot)
 		if item.ID == 0 {

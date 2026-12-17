@@ -4,10 +4,10 @@
 	"private": true,
 	"type": "module",
 	"engines": {
-		"node": ">=22"
+		"node": ">=26"
 	},
 	"volta": {
-		"node": "22.23.2"
+		"node": "26.13.0"
 	},
 	"scripts": {
 		"start": "cross-env WATCH=1 make devmode",
@@ -30,7 +30,6 @@
 		"@tanstack/react-table": "9.2.4",
 		"@tanstack/react-virtual": "3.14.10",
 		"@types/golang-wasm-exec": "^1.15.2",
-		"@types/pako": "^2.0.0",
 		"ajv": "^8.17.1",
 		"async": "^3.2.6",
 		"chart.js": "^4.5.0",
@@ -40,7 +39,6 @@
 		"i18next-browser-languagedetector": "^8.2.0",
 		"i18next-http-backend": "^3.0.2",
 		"idb": "^8.0.3",
-		"pako": "^2.0.4",
 		"react": "^19.2.8",
 		"react-chartjs-2": "5.3.1",
 		"react-dom": "^19.2.8",
@@ -49,7 +47,6 @@
 		"react-use": "17.6.1",
 		"shallow-equal": "^3.1.0",
 		"tailwindcss": "^4.3.3",
-		"uuid": "^11.1.0",
 		"zustand": "^5.0.15"
 	},
 	"devDependencies": {
@@ -64,11 +61,9 @@
 		"@testing-library/react": "^16.3.3",
 		"@types/async": "^3.2.25",
 		"@types/gtag.js": "^0.0.20",
-		"@types/minimist": "^1.2.5",
-		"@types/node": "^22.0.0",
+		"@types/node": "^26.6.6",
 		"@types/react": "^19.2.18",
 		"@types/react-dom": "^19.2.7",
-		"@types/uuid": "^10.0.0",
 		"@vitejs/plugin-react": "6.1.1",
 		"cross-env": "^7.0.3",
 		"eslint-plugin-simple-import-sort": "^14.0.0",
