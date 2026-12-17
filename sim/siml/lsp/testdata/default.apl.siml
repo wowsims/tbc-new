@@ -24,7 +24,7 @@ priority:
   autocast_other_cooldowns if current_time >= 5s
   cast arcane_shot if not target.aura(hunters_mark).is_active
   group "Weave" if $melee_weave
-  cast raptor_strike
+  cast multi_shot
   cast kill_command
   cast serpent_sting if not dot(serpent_sting).is_active
   reset_sequence("HHA") if ($use_summon_hawk and $use_arcane_shot) and sequence("HHA").is_complete
