@@ -34,6 +34,8 @@
 		"ui/sim/talents/trees/*.json",
 		"sim/siml/names.json",
 		"assets/**",
-		"**/test-fixtures/*.json"
+		"**/test-fixtures/*.json",
+		".vscode/extensions/*/out/**",
+		"tools/tree-sitter-siml/src/**"
 	]
 }
