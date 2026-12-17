@@ -10,7 +10,7 @@ import (
 func (war *Warrior) registerBloodrage() {
 	actionID := core.ActionID{SpellID: 2687}
 	rageMetrics := war.NewRageMetrics(actionID)
-	// Costs 16% of base health, counting the 180 Health the first 20 Stamina would give: 711 at level 70.
+	// Costs 16% of base health, counting the 180 Health the first 20 Stamina would give: 711 at level 70 (EV-0007).
 	healthCost := (war.GetBaseStats()[stats.Health] + 180) * 0.16
 	instantRage := 10.0 + 3*float64(war.Talents.ImprovedBloodrage)
 

@@ -161,7 +161,7 @@ func (war *Warrior) registerDeepWounds() {
 		SpellSchool:    core.SpellSchoolPhysical,
 		ProcMask:       core.ProcMaskEmpty,
 		ClassSpellMask: SpellMaskDeepWounds,
-		Flags:          core.SpellFlagNoOnCastComplete | core.SpellFlagIgnoreResists | core.SpellFlagProc | core.SpellFlagIncludeTargetBonusDamage, // 12867 lacks Not a Proc.
+		Flags:          core.SpellFlagNoOnCastComplete | core.SpellFlagIgnoreResists | core.SpellFlagProc | core.SpellFlagIncludeTargetBonusDamage, // 12867 lacks Not a Proc. Its ticks take flat damage taken, read at each tick (R-0001).
 
 		// Deep Wounds (12867) has no SpellCategories row in the client DB. It's a bleed that
 		// snapshots on proc; the application uses OutcomeAlwaysHitNoHitCounter and the DoT ticks

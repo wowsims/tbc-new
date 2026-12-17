@@ -101,7 +101,7 @@ func (unit *Unit) EnableRageBar(options RageBarOptions) {
 			if unit.GetCurrentPowerBar() != RageBar {
 				return
 			}
-			// Rage from damage taken converts at the attacker's level.
+			// Rage from damage taken converts at the attacker's level (EV-0006).
 			generatedRage := result.Damage * 2.5 / rageConversion(spell.Unit.Level)
 			unit.AddRage(sim, generatedRage, rageFromDamageTakenMetrics)
 		},

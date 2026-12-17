@@ -57,6 +57,8 @@ func (warlock *Warlock) registerSiphonLifeSpell() {
 			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
 				result := dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
 
+				// TODO: Heal the tick's damage, scaled by the warlock's healing-taken modifiers, as the game
+				// does (EV-0012). BonusHealingTaken is flat bonus healing, 0 by default, so this heals 0.
 				healthToRegain := result.Damage * (1 * warlock.PseudoStats.BonusHealingTaken)
 				warlock.GainHealth(sim, healthToRegain, healthMetrics)
 				dot.Spell.ApplyAOEThreat(healthToRegain * 0.5)

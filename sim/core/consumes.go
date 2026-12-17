@@ -599,7 +599,9 @@ func registerExplosivesCD(agent Agent, consumes *proto.ConsumesSpec, sharedTimer
 	}
 }
 
-// Creates a spell object for the common explosive case.
+// Creates a spell object for the common explosive case. Bombs and grenades damage bosses but never
+// stun them, and no explosive resets the swing timer (EV-0009).
+// TODO: A melee swing due inside a grenade's 1 s cast is delayed or lost in game; here it lands (EV-0009).
 func (character *Character) newBasicExplosiveSpellConfig(sharedTimer *Timer, actionID ActionID, school SpellSchool, minDamage float64, maxDamage float64, speed float64, castTime time.Duration, cooldown Cooldown) SpellConfig {
 	dealSelfDamage := actionID.SameAction(SuperSapperActionID) || actionID.SameAction(GoblinSapperActionID)
 

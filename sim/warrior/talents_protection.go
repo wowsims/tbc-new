@@ -343,6 +343,7 @@ func (war *Warrior) registerShieldSlam() {
 		return
 	}
 
+	// Shield Slam rolls no weapon procs (EV-0004).
 	war.RegisterSpell(core.SpellConfig{
 		ActionID:       core.ActionID{SpellID: shieldSlamRank.SpellID},
 		ClassSpellMask: SpellMaskShieldSlam,

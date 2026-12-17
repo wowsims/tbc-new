@@ -15,6 +15,9 @@ func (mage *Mage) registerBlizzardSpell() {
 	// https://wago.tools/db2/SpellEffect?build=2.5.5.65295&filter%5BSpellID%5D=42208
 	blizzardCoefficient := 0.11900000274
 
+	// TODO: In game the cast rolls Arcane Concentration and the ticks roll no on-hit procs (R-0002).
+	// Here the cast deals no hit, so it rolls nothing, and this tick spell's direct damage rolls
+	// Arcane Concentration on every tick.
 	blizzardTickSpell := mage.RegisterSpell(core.SpellConfig{
 		ActionID:       blizzardActionId,
 		SpellSchool:    core.SpellSchoolFrost,

@@ -65,6 +65,8 @@ func getWeaponMinRange(item *Item) float64 {
 	case proto.RangedWeaponType_RangedWeaponTypeWand:
 		return 0.
 	default:
+		// TODO: Hunters swing and shoot from one spot, 5.8 yards center to center, with no 8 yard dead
+		// zone; here melee range (up to 5) and this minimum (over 5) never overlap (EV-0011).
 		return 5
 	}
 
@@ -404,7 +406,7 @@ type AutoAttacks struct {
 
 	mh     WeaponAttack
 	oh     WeaponAttack
-	ranged WeaponAttack
+	ranged WeaponAttack // Runs its own timer: melee swings neither reset nor delay it (EV-0011).
 
 	// Wakes a melee-weaver's rotation when an out-of-range MH swing comes ready.
 	meleeWeaveWakeup *PendingAction

@@ -509,6 +509,7 @@ func (priest *Priest) applyVampiricEmbrace() {
 			ClassSpellMask:     PriestShadowSpells,
 			RequireDamageDealt: true,
 			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+				// TODO: Scale the heal by the priest's healing-taken modifiers, as the game does (EV-0012).
 				priest.GainHealth(sim, result.Damage*healPct, healthMetrics)
 			},
 		})

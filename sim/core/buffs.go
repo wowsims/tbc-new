@@ -1113,6 +1113,7 @@ func WindfuryTotemAura(char *Character, isImpoved bool) *Aura {
 	})
 
 	var windfurySpell *Spell
+	// White main-hand swings, Heroic Strike and Cleave roll it; shield specials, Revenge and Devastate never do (EV-0005).
 	wfProcTrigger := char.MakeProcTriggerAura(ProcTrigger{
 		Name:               "Windfury Totem Trigger",
 		MetricsActionID:    ActionID{SpellID: 25580, Tag: -1},
@@ -1545,7 +1546,7 @@ func BlessingOfSanctuaryAura(char *Character) *Aura {
 		},
 	})
 
-	// Reduces damage taken from each hit, physical and spell, by a flat 80.
+	// Reduces damage taken from each hit, physical and spell, by a flat 80 (R-0001).
 	return char.MakeProcTriggerAura(ProcTrigger{
 		Name:     "Blessing of Sanctuary",
 		ActionID: actionID,
