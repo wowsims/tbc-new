@@ -263,12 +263,15 @@ CLIENTDATA_SETTINGS := $(shell realpath ./tools/database/generator-settings.json
 CLIENTDATAPTR_SETTINGS := $(shell realpath ./tools/database/ptr-generator-settings.json)
 CLIENTDATA_OUTPUT   := $(shell realpath ./tools/database/wowsims.db)
 
+# The spell store comes after gen_db: its gear roots are the items assets/database/db.json ships.
 .PHONY: db
 db:
 	@echo "Extracting client data"
 	go run ./tools/db2tool -s $(CLIENTDATA_SETTINGS) --output $(CLIENTDATA_OUTPUT)
 	@echo "Running DBC generation tool"
 	go run tools/database/gen_db/*.go -outDir=./assets -gen=db
+	@echo "Regenerating the spell store"
+	go run ./tools/database/gen_spelldata -classFiles=false
 
 .PHONY: ptrdb
 ptrdb:
@@ -276,6 +279,14 @@ ptrdb:
 	go run ./tools/db2tool -s $(CLIENTDATAPTR_SETTINGS) --output $(CLIENTDATA_OUTPUT)
 	@echo "Running DBC generation tool"
 	go run tools/database/gen_db/*.go -outDir=./assets -gen=db
+	@echo "Regenerating the spell store"
+	go run ./tools/database/gen_spelldata -classFiles=false
+
+# The spell store (sim/core/spelldata/spells_auto_gen.go, sim/core/dbcenums/forms_auto_gen.go and
+# assets/db_inputs/spell_store_inputs.json) from tools/database/wowsims.db, without the class tables.
+.PHONY: spellstore
+spellstore:
+	go run ./tools/database/gen_spelldata -classFiles=false
 
 sim/core/items/all_items.go: $(call rwildcard,tools/database,*.go) $(call rwildcard,sim/core/proto,*.go)
 	@test -f tools/database/wowsims.db || { \
