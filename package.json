@@ -4,10 +4,10 @@
 	"private": true,
 	"type": "module",
 	"engines": {
-		"node": ">=22"
+		"node": ">=26"
 	},
 	"volta": {
-		"node": "22.23.2"
+		"node": "26.13.0"
 	},
 	"scripts": {
 		"start": "cross-env WATCH=1 make devmode",
@@ -65,7 +65,7 @@
 		"@types/async": "^3.2.25",
 		"@types/gtag.js": "^0.0.20",
 		"@types/minimist": "^1.2.5",
-		"@types/node": "^22.0.0",
+		"@types/node": "^26.6.6",
 		"@types/react": "^19.2.18",
 		"@types/react-dom": "^19.2.7",
 		"@types/uuid": "^10.0.0",

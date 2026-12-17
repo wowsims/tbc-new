@@ -35,7 +35,7 @@ jobs:
             - name: Install Go
               uses: actions/setup-go@v6
               with:
-                  go-version: 1.25.x
+                  go-version: 1.27.x
 
             # The makefile runs `go env` as it loads, so this runs after Install Go.
             - name: Evidence and ruling ids
@@ -53,7 +53,7 @@ jobs:
             - name: Install Node
               uses: actions/setup-node@v5
               with:
-                  node-version: 22
+                  node-version: 26
                   cache: npm
 
             - name: Test Locales 💬
@@ -99,7 +99,7 @@ jobs:
             - name: Install Go
               uses: actions/setup-go@v6
               with:
-                  go-version: 1.25.x
+                  go-version: 1.27.x
 
             - name: Install Protoc
               uses: arduino/setup-protoc@v3
@@ -113,7 +113,7 @@ jobs:
             - name: Install Node
               uses: actions/setup-node@v5
               with:
-                  node-version: 22
+                  node-version: 26
                   cache: npm
 
             # TestProtoVersioning in sim/core shells out to `npx buf`, which needs node_modules.
