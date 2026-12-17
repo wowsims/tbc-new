@@ -1,0 +1,19 @@
+{
+	"player": {
+		"class": "ClassHunter",
+		"consumables": {
+			"potId": 250943,
+			"flaskId": 13510,
+			"battleElixirId": 13452,
+			"guardianElixirId": 250341,
+			"foodId": 250072,
+			"conjuredId": 12662,
+			"explosiveId": 30217,
+			"goblinSapper": true,
+			"mhImbueId": 29453,
+			"scrollStr": true,
+			"potions": [250943, 13444]
+		},
+		"hunter": {}
+	}
+}

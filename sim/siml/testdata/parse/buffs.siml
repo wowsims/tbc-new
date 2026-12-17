@@ -1,0 +1,19 @@
+siml 1
+spec dps_warrior
+
+buffs: blessing_of_kings, blessing_of_might=improved
+
+party_buffs:
+  mana_spring_totem
+  drums greater_drums_of_battle
+  battle_shout=improved, leader_of_the_pack
+  strength_of_earth_totem=missing
+
+raid_buffs:
+  arcane_brilliance, gift_of_the_wild
+  power_word_fortitude=improved, thorns
+  target_dummies 3
+
+debuffs:
+  hunters_mark, improved_seal_of_the_crusader, curse_of_recklessness, faerie_fire, expose_armor, sunder_armor
+  misery false

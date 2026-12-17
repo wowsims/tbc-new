@@ -54,6 +54,9 @@ func (set ItemSet) Items() []Item {
 
 var sets []*ItemSet
 
+// The registered sets.
+func ItemSets() []*ItemSet { return sets }
+
 // Registers a new ItemSet with item IDs populated.
 func NewItemSet(set ItemSet) *ItemSet {
 	foundID := set.ID == 0
