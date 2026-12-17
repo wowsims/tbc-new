@@ -345,3 +345,25 @@ endif
 # `--watch` goes only when WATCH is set: util.parseArgs rejects `--watch=false` on a boolean option.
 webworkers:
 	node vite.build-workers.mts $(if $(WATCH),--watch,)
+
+# The SIML extension: its panel bundles the site's APL model with the generated protos and tables and the root
+# packages, and wowsimcli writes its grammar. The language server it starts, `wowsimcli siml lsp`, reads the name
+# table at run time.
+tools/vscode-apl/node_modules: tools/vscode-apl/package-lock.json
+	cd tools/vscode-apl && npm ci --no-audit --no-fund
+	touch $@
+
+.PHONY: vscode-apl
+vscode-apl: ui/generated/proto/api.ts $(AUTO_GEN_FILES_TS) sim/siml/names.json node_modules tools/vscode-apl/node_modules
+	cd tools/vscode-apl && npm run build
+	go run ./cmd/wowsimcli siml grammar -o .vscode/extensions/wowsims-apl/syntaxes/siml.tmLanguage.json
+
+# The tree-sitter grammar of SIML, which the Zed extension (tools/zed-siml) colours with: regenerates the parser from
+# grammar.js. `cd tools/tree-sitter-siml && npm run check` is its check.
+tools/tree-sitter-siml/node_modules: tools/tree-sitter-siml/package-lock.json
+	cd tools/tree-sitter-siml && npm ci --no-audit --no-fund
+	touch $@
+
+.PHONY: tree-sitter-siml
+tree-sitter-siml: tools/tree-sitter-siml/node_modules
+	cd tools/tree-sitter-siml && npm run generate

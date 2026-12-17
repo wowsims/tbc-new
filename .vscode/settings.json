@@ -48,6 +48,11 @@
 		"editor.formatOnSave": false,
 		"editor.defaultFormatter": "oxc.oxc-vscode"
 	},
+	"[siml]": {
+		"editor.defaultFormatter": "wowsims.wowsims-apl",
+		"editor.insertSpaces": true,
+		"editor.tabSize": 2
+	},
 	"json.schemas": [
 		{
 			"fileMatch": ["*.apl.json"],
