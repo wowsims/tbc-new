@@ -8,7 +8,7 @@ import (
 
 const ThreatPerRageGained = 5
 const BaseRageHitFactor = 3.5
-const RageFactor = 274.7
+const RageFactor = 274.7 // rageConversion(70), kept as the literal so damage-dealt rage stays bit-identical.
 
 // The rage conversion value for damage from a unit of the given level: 274.7 at 70, 288.3 at 73.
 func rageConversion(level int32) float64 {

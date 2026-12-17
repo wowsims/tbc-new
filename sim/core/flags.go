@@ -175,7 +175,7 @@ const (
 	SpellFlagIgnoreAttackerModifiers                        // skip attacker damage modifiers
 	SpellFlagApplyArmorReduction                            // Forces damage reduction from armor to apply, even if it otherwise wouldn't.
 	SpellFlagCannotBeDodged                                 // Ignores dodge in physical hit rolls
-	SpellFlagIncludeTargetBonusDamage                       // Spell's periodic damage still gets flat damage taken (Gift of Arthas, Hemorrhage), as Deep Wounds does. Direct damage always gets it.
+	SpellFlagIncludeTargetBonusDamage                       // Periodic ticks also get flat damage taken (Gift of Arthas, Hemorrhage), as Deep Wounds does. Direct damage gets it regardless.
 	SpellFlagBinary                                         // Does not do partial resists and could need a different hit roll.
 	SpellFlagChanneled                                      // Spell is channeled
 	SpellFlagDisease                                        // Spell is categorized as disease
@@ -199,7 +199,7 @@ const (
 	SpellFlagNoSpellMods                                    // Indicates that no spell mods should be applied to this spell
 	SpellFlagCanCastWhileMoving                             // Allows the cast to be casted while moving
 	SpellFlagPassiveSpell                                   // Indicates this spell is applied/cast as a result of another spell
-	SpellFlagSuppressWeaponProcs                            // The Suppress Weapon Procs attribute (Attributes[4] 0x800000): weapon procs, and auras marked "aura is weapon proc", ignore this spell's hits. In TBC that is Seal of Blood, Righteousness and Martyr damage plus a few CC spells.
+	SpellFlagSuppressWeaponProcs                            // Weapon procs, and auras marked "aura is weapon proc", ignore this spell's hits. Set from the Suppress Weapon Procs attribute (Attributes[4] 0x800000: Seal of Blood, Righteousness and Martyr damage plus a few CC spells), and on Shield Slam, which lacks the bit but shows no weapon procs in TBC Anniversary logs.
 	SpellFlagProc                                           // Not a DBC attribute. The spell is cast by an aura or item effect and lacks Not a Proc (Attributes[3] 0x200), so aura procs only hear its hits when they can proc from procs. Weapon procs do not care.
 	SpellFlagSupressDoTApply                                // If present this spell will not apply dots (Used for DTR dot supression)
 	SpellFlagSwapped                                        // Indicates that this spell is not useable because it is from a currently swapped item

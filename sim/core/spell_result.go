@@ -800,7 +800,7 @@ func (result *SpellResult) applyFlatDamageTaken(spell *Spell, attackTable *Attac
 
 	if spell.SpellSchool.Matches(SpellSchoolPhysical) {
 		result.Damage += attackTable.Defender.PseudoStats.BonusPhysicalDamageTaken
-	} else if !spell.SpellSchool.Matches(SpellSchoolNone) {
+	} else {
 		result.Damage += attackTable.Defender.PseudoStats.BonusSpellDamageTaken
 	}
 	result.Damage = max(0, result.Damage)
