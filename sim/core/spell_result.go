@@ -792,7 +792,10 @@ func (result *SpellResult) applyTargetModifiers(sim *Simulation, spell *Spell, a
 	}
 
 	if spell.SpellSchool.Matches(SpellSchoolPhysical) {
-		result.Damage += attackTable.Defender.PseudoStats.BonusPhysicalDamageTaken
+		// Periodic damage gets no flat physical damage taken unless the spell opts in (Deep Wounds).
+		if !isPeriodic || spell.Flags.Matches(SpellFlagIncludeTargetBonusDamage) {
+			result.Damage += attackTable.Defender.PseudoStats.BonusPhysicalDamageTaken
+		}
 	} else if !spell.SpellSchool.Matches(SpellSchoolPhysical) && !spell.SpellSchool.Matches(SpellSchoolNone) {
 		result.Damage += attackTable.Defender.PseudoStats.BonusSpellDamageTaken
 	}
