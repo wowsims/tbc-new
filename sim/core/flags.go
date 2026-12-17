@@ -175,7 +175,7 @@ const (
 	SpellFlagIgnoreAttackerModifiers                        // skip attacker damage modifiers
 	SpellFlagApplyArmorReduction                            // Forces damage reduction from armor to apply, even if it otherwise wouldn't.
 	SpellFlagCannotBeDodged                                 // Ignores dodge in physical hit rolls
-	SpellFlagIncludeTargetBonusDamage                       // Spell's periodic damage still gets flat physical damage taken (Gift of Arthas, Hemorrhage), as Deep Wounds does. Direct damage always gets it.
+	SpellFlagIncludeTargetBonusDamage                       // Spell's periodic damage still gets flat damage taken (Gift of Arthas, Hemorrhage), as Deep Wounds does. Direct damage always gets it.
 	SpellFlagBinary                                         // Does not do partial resists and could need a different hit roll.
 	SpellFlagChanneled                                      // Spell is channeled
 	SpellFlagDisease                                        // Spell is categorized as disease

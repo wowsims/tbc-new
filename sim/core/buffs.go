@@ -1545,6 +1545,7 @@ func BlessingOfSanctuaryAura(char *Character) *Aura {
 		},
 	})
 
+	// Reduces damage taken from each hit, physical and spell, by a flat 80.
 	return char.MakeProcTriggerAura(ProcTrigger{
 		Name:     "Blessing of Sanctuary",
 		ActionID: actionID,
@@ -1554,7 +1555,8 @@ func BlessingOfSanctuaryAura(char *Character) *Aura {
 		Handler: func(sim *Simulation, spell *Spell, result *SpellResult) {
 			procSpell.Cast(sim, spell.Unit)
 		},
-	}).AttachMultiplicativePseudoStatBuff(&char.PseudoStats.BonusPhysicalDamageTaken, -80)
+	}).AttachAdditivePseudoStatBuff(&char.PseudoStats.BonusPhysicalDamageTaken, -80).
+		AttachAdditivePseudoStatBuff(&char.PseudoStats.BonusSpellDamageTaken, -80)
 }
 
 func BlessingOfWisdomAura(char *Character, improved bool) *Aura {

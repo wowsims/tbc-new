@@ -341,6 +341,7 @@ func (spell *Spell) calcDamageInternal(sim *Simulation, target *Unit, baseDamage
 
 	if sim.Log == nil {
 		result.Damage *= attackerMultiplier
+		result.applyFlatDamageTaken(spell, attackTable, isPeriodic)
 		result.applyResistances(sim, spell, isPeriodic, attackTable)
 		result.applyTargetModifiers(sim, spell, attackTable, isPeriodic)
 
@@ -361,6 +362,7 @@ func (spell *Spell) calcDamageInternal(sim *Simulation, target *Unit, baseDamage
 	} else {
 		result.Damage *= attackerMultiplier
 		afterAttackMods := result.Damage
+		result.applyFlatDamageTaken(spell, attackTable, isPeriodic)
 		result.applyResistances(sim, spell, isPeriodic, attackTable)
 		afterResistances := result.Damage
 		result.applyTargetModifiers(sim, spell, attackTable, isPeriodic)
@@ -786,18 +788,27 @@ func (spell *Spell) attackerDamageMultiplierInternal(attackTable *AttackTable) f
 		attackTable.DamageDealtMultiplier
 }
 
-func (result *SpellResult) applyTargetModifiers(sim *Simulation, spell *Spell, attackTable *AttackTable, isPeriodic bool) {
+// Flat damage taken applies before armor and resistances, and not to periodic damage unless the
+// spell opts in (Deep Wounds). Damage does not drop below 0.
+func (result *SpellResult) applyFlatDamageTaken(spell *Spell, attackTable *AttackTable, isPeriodic bool) {
 	if spell.Flags.Matches(SpellFlagIgnoreTargetModifiers) {
+		return
+	}
+	if isPeriodic && !spell.Flags.Matches(SpellFlagIncludeTargetBonusDamage) {
 		return
 	}
 
 	if spell.SpellSchool.Matches(SpellSchoolPhysical) {
-		// Periodic damage gets no flat physical damage taken unless the spell opts in (Deep Wounds).
-		if !isPeriodic || spell.Flags.Matches(SpellFlagIncludeTargetBonusDamage) {
-			result.Damage += attackTable.Defender.PseudoStats.BonusPhysicalDamageTaken
-		}
-	} else if !spell.SpellSchool.Matches(SpellSchoolPhysical) && !spell.SpellSchool.Matches(SpellSchoolNone) {
+		result.Damage += attackTable.Defender.PseudoStats.BonusPhysicalDamageTaken
+	} else if !spell.SpellSchool.Matches(SpellSchoolNone) {
 		result.Damage += attackTable.Defender.PseudoStats.BonusSpellDamageTaken
+	}
+	result.Damage = max(0, result.Damage)
+}
+
+func (result *SpellResult) applyTargetModifiers(sim *Simulation, spell *Spell, attackTable *AttackTable, isPeriodic bool) {
+	if spell.Flags.Matches(SpellFlagIgnoreTargetModifiers) {
+		return
 	}
 
 	result.Damage *= spell.TargetDamageMultiplier(sim, attackTable, isPeriodic)
