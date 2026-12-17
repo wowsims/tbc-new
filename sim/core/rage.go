@@ -10,6 +10,12 @@ const ThreatPerRageGained = 5
 const BaseRageHitFactor = 3.5
 const RageFactor = 274.7
 
+// The rage conversion value for damage from a unit of the given level: 274.7 at 70, 288.3 at 73.
+func rageConversion(level int32) float64 {
+	l := float64(level)
+	return 0.0091107836*l*l + 3.225598133*l + 4.2652911
+}
+
 type rageBar struct {
 	unit *Unit
 
@@ -95,7 +101,8 @@ func (unit *Unit) EnableRageBar(options RageBarOptions) {
 			if unit.GetCurrentPowerBar() != RageBar {
 				return
 			}
-			generatedRage := result.Damage * 2.5 / RageFactor
+			// Rage from damage taken converts at the attacker's level.
+			generatedRage := result.Damage * 2.5 / rageConversion(spell.Unit.Level)
 			unit.AddRage(sim, generatedRage, rageFromDamageTakenMetrics)
 		},
 	})
