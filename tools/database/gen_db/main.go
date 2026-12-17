@@ -52,6 +52,9 @@ func main() {
 		if err := database.GenerateBulkSimTuningConstantsTSFile(); err != nil {
 			log.Fatalf("failed to generate bulk sim tuning constants TS file: %v", err)
 		}
+		if err := database.GenerateRoundsConstantsTSFile(); err != nil {
+			log.Fatalf("failed to generate rounds constants TS file: %v", err)
+		}
 		if err := database.GenerateMechanicsConstantsTSFile(); err != nil {
 			log.Fatalf("failed to generate mechanics constants TS file: %v", err)
 		}
