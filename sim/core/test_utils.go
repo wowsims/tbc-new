@@ -418,7 +418,7 @@ func GetTestBuildFromJSON(class proto.Class, dir string, file string, itemFilter
 	return config
 }
 
-func getPlayerSpecOptions(player *proto.Player) interface{} {
+func getPlayerSpecOptions(player *proto.Player) any {
 	if playerSpec, ok := player.Spec.(*proto.Player_BalanceDruid); ok {
 		return playerSpec
 	}
