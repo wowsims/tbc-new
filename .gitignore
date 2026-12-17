@@ -3,6 +3,9 @@ node_modules
 
 ui/**/*_auto_gen.ts
 .dirstamp
+# What a simlnames run killed before it renames its output into place leaves behind.
+sim/siml/names-*.json
+sim/siml/gen/repinned-*.txt
 
 # IDE folders
 .idea
@@ -10,6 +13,7 @@ ui/**/*_auto_gen.ts
 
 # binaries
 dist
+/bin/wowsimcli*
 binary_dist
 sim/web/__debug_bin
 /wowsimcli*

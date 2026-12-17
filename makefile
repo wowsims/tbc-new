@@ -40,6 +40,7 @@ clean:
 	rm -rf ui/generated/proto/*.ts \
 	  sim/core/proto/*.pb.go \
 	  wowsimtbc$(BIN_EXT) \
+	  bin/wowsimcli$(BIN_EXT) \
 	  wowsimtbc-windows.exe \
 	  wowsimtbc-amd64-darwin \
 	  wowsimtbc-arm64-darwin \
@@ -62,6 +63,16 @@ ui/generated/proto/api.ts: proto/*.proto node_modules
 .PHONY: siml-names
 siml-names: sim/core/proto/api.pb.go
 	go run --tags=with_db ./sim/siml/cmd/simlnames -w
+
+# wowsimcli with the database and the name table, which every siml command runs on.
+bin/wowsimcli$(BIN_EXT): sim/core/proto/api.pb.go sim/siml/forms.json sim/siml/llm_head.txt sim/siml/names.json assets/database/db.bin assets/database/leftover_db.bin $(filter-out %_test.go,$(call rwildcard,sim,*.go) $(call rwildcard,cmd/wowsimcli,*.go))
+	go build --tags=with_db -o $@ ./cmd/wowsimcli
+
+# Run before committing, and after a change to proto/apl.proto: refresh the SIML name table, then check that the
+# .siml files under ui/specs read and are canonical. TBC's presets are JSON, so with none there is nothing to check.
+.PHONY: siml
+siml: siml-names
+	if find ui/specs -name '*.siml' | grep -q .; then go run --tags=with_db ./cmd/wowsimcli siml fmt -check ui/specs; fi
 
 .PHONY: package.json
 
