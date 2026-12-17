@@ -187,3 +187,35 @@ func TestOffHandAutoAttackRageGeneration(t *testing.T) {
 		t.Fatalf("Dodged OH swing generated %0.3f Rage, expected the same as a hit (%0.3f)", dodgeRage, hitRage)
 	}
 }
+
+func TestRageFromDamageTakenUsesAttackerLevel(t *testing.T) {
+	// 1000 damage taken gives 2.5*1000/c(L) Rage, with c(70) = 274.70 and c(73) = 288.29.
+	const damage = 1000.0
+
+	tests := []struct {
+		name          string
+		attackerLevel int32
+		wantRage      float64
+	}{
+		{"level 70 attacker", 70, 9.101},
+		{"level 73 attacker", 73, 8.672},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			sim := SetupFakeRageSim()
+			fw := sim.Raid.Parties[0].Players[0].(*FakeRageWarrior)
+			attacker := sim.Encounter.ActiveTargetUnits[0]
+			attacker.Level = test.attackerLevel
+
+			result := &SpellResult{Target: &fw.Unit, Outcome: OutcomeHit, Damage: damage}
+			rageBefore := fw.CurrentRage()
+			fw.Unit.OnSpellHitTaken(sim, &Spell{Unit: attacker}, result)
+			gained := fw.CurrentRage() - rageBefore
+
+			if !WithinToleranceFloat64(test.wantRage, gained, 0.001) {
+				t.Fatalf("Rage from %0.0f damage taken: Expected: %0.3f, Actual: %0.3f", damage, test.wantRage, gained)
+			}
+		})
+	}
+}

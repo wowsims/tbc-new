@@ -405,12 +405,11 @@ func (warlock *Warlock) applyMasterDemonologist() {
 			}
 		}
 	case proto.WarlockOptions_Voidwalker:
-		warlock.PseudoStats.BonusPhysicalDamageTaken *= 1.0 - 0.02*points
 		warlock.MasterDemonologistAura = warlock.NewTemporaryStatsAura("Master Demonologist", core.ActionID{SpellID: (23840 + int32(points))}, stats.Stats{}, core.NeverExpires).Aura
-		warlock.MasterDemonologistAura.AttachMultiplicativePseudoStatBuff(&warlock.PseudoStats.BonusPhysicalDamageTaken, 1.0-0.02*points)
+		warlock.MasterDemonologistAura.AttachMultiplicativePseudoStatBuff(&warlock.PseudoStats.SchoolDamageTakenMultiplier[stats.SchoolIndexPhysical], 1.0-0.02*points)
 		for _, pet := range warlock.Pets {
 			if pet == &warlock.Voidwalker.Pet {
-				pet.PseudoStats.BonusPhysicalDamageTaken *= 1.0 - 0.02*points
+				pet.PseudoStats.SchoolDamageTakenMultiplier[stats.SchoolIndexPhysical] *= 1.0 - 0.02*points
 			}
 		}
 	case proto.WarlockOptions_Felhunter:

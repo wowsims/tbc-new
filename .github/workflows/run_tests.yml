@@ -37,6 +37,10 @@ jobs:
               with:
                   go-version: 1.25.x
 
+            # The makefile runs `go env` as it loads, so this runs after Install Go.
+            - name: Evidence and ruling ids
+              run: make skills-check
+
             - name: Install Protoc
               uses: arduino/setup-protoc@v3
               with:

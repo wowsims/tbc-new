@@ -22,6 +22,20 @@ type Hardcast struct {
 	CanMove     bool
 	IsChanneled bool
 	CastTime    time.Duration
+
+	pushbacks int // Pushbacks taken by this cast so far.
+}
+
+// Pushes a hardcast back by 1.0, 0.8, 0.6, 0.4, then 0.2 s per pushback, each capped at the
+// cast's progress (time cast minus pushback already taken) (EV-0001). Returns the delay applied.
+func (hc *Hardcast) pushback(now time.Duration) time.Duration {
+	step := max(time.Second-time.Duration(hc.pushbacks)*200*time.Millisecond, 200*time.Millisecond)
+	progress := hc.CastTime - (hc.Expires - now)
+	delay := min(step, progress)
+
+	hc.Expires += delay
+	hc.pushbacks++
+	return delay
 }
 
 // Input for constructing the CastSpell function for a spell.

@@ -307,6 +307,8 @@ func (spell *Spell) ApplyPostOutcomeDamageModifiers(sim *Simulation, result *Spe
 	result.PostOutcomeDamage = result.Damage
 
 	// TBC ANNI: Look into this
+	// TODO: In game an area spell's total per cast or tick is capped at a fixed amount per spell,
+	// before crits, not scaled by 20/N (EV-0014).
 	// if spell.Flags.Matches(SpellFlagAoE) {
 	// 	result.Damage *= sim.Encounter.AOECapMultiplier()
 	// }
@@ -341,6 +343,7 @@ func (spell *Spell) calcDamageInternal(sim *Simulation, target *Unit, baseDamage
 
 	if sim.Log == nil {
 		result.Damage *= attackerMultiplier
+		result.applyFlatDamageTaken(spell, attackTable, isPeriodic)
 		result.applyResistances(sim, spell, isPeriodic, attackTable)
 		result.applyTargetModifiers(sim, spell, attackTable, isPeriodic)
 
@@ -361,6 +364,7 @@ func (spell *Spell) calcDamageInternal(sim *Simulation, target *Unit, baseDamage
 	} else {
 		result.Damage *= attackerMultiplier
 		afterAttackMods := result.Damage
+		result.applyFlatDamageTaken(spell, attackTable, isPeriodic)
 		result.applyResistances(sim, spell, isPeriodic, attackTable)
 		afterResistances := result.Damage
 		result.applyTargetModifiers(sim, spell, attackTable, isPeriodic)
@@ -489,6 +493,7 @@ func (spell *Spell) dealDamageInternal(sim *Simulation, isPeriodic bool, result 
 	}
 
 	if !spell.Flags.Matches(SpellFlagNoOnDamageDealt) {
+		// Ticks reach only periodic listeners, so they roll no on-hit procs (R-0002).
 		if isPeriodic {
 			spell.Unit.OnPeriodicDamageDealt(sim, spell, result)
 			result.Target.OnPeriodicDamageTaken(sim, spell, result)
@@ -786,15 +791,27 @@ func (spell *Spell) attackerDamageMultiplierInternal(attackTable *AttackTable) f
 		attackTable.DamageDealtMultiplier
 }
 
-func (result *SpellResult) applyTargetModifiers(sim *Simulation, spell *Spell, attackTable *AttackTable, isPeriodic bool) {
+// Flat damage taken applies before armor and resistances, and not to periodic damage unless the
+// spell opts in (Deep Wounds). Damage does not drop below 0 (R-0001).
+func (result *SpellResult) applyFlatDamageTaken(spell *Spell, attackTable *AttackTable, isPeriodic bool) {
 	if spell.Flags.Matches(SpellFlagIgnoreTargetModifiers) {
+		return
+	}
+	if isPeriodic && !spell.Flags.Matches(SpellFlagIncludeTargetBonusDamage) {
 		return
 	}
 
 	if spell.SpellSchool.Matches(SpellSchoolPhysical) {
 		result.Damage += attackTable.Defender.PseudoStats.BonusPhysicalDamageTaken
-	} else if !spell.SpellSchool.Matches(SpellSchoolPhysical) && !spell.SpellSchool.Matches(SpellSchoolNone) {
+	} else {
 		result.Damage += attackTable.Defender.PseudoStats.BonusSpellDamageTaken
+	}
+	result.Damage = max(0, result.Damage)
+}
+
+func (result *SpellResult) applyTargetModifiers(sim *Simulation, spell *Spell, attackTable *AttackTable, isPeriodic bool) {
+	if spell.Flags.Matches(SpellFlagIgnoreTargetModifiers) {
+		return
 	}
 
 	result.Damage *= spell.TargetDamageMultiplier(sim, attackTable, isPeriodic)

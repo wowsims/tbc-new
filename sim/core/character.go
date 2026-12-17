@@ -430,7 +430,7 @@ func (character *Character) Finalize() {
 
 			ExtraCondition: func(sim *Simulation, spell *Spell, result *SpellResult) bool {
 				return character.Hardcast.Expires > sim.CurrentTime &&
-					// Dots will not trigger pushback
+					// Periodic damage pushes nothing back (EV-0001).
 					!(spell.dots != nil || spell.aoeDot != nil || (spell.RelatedDotSpell != nil && (spell.RelatedDotSpell.dots != nil || spell.RelatedDotSpell.aoeDot != nil)))
 			},
 
@@ -440,7 +440,8 @@ func (character *Character) Finalize() {
 				}
 
 				if character.Hardcast.IsChanneled {
-					// Channeled spells will lose 25% of their total duration
+					// TODO: Unreachable: channels run as a ChanneledDot and never set a Hardcast. In game each
+					// hit cuts a third of the full channel, not a quarter (EV-0002).
 					pushback := character.Hardcast.CastTime / 4
 					character.Hardcast.Expires = max(sim.CurrentTime, character.Hardcast.Expires-pushback)
 
@@ -448,11 +449,10 @@ func (character *Character) Finalize() {
 						character.Log(sim, "%s pushed back %s while channeling", character.Hardcast.ActionID, pushback)
 					}
 				} else {
-					// Non-channeled spells will be pushed back by 0.5s
-					character.Hardcast.Expires += SpellPushbackDuration
+					pushback := character.Hardcast.pushback(sim.CurrentTime)
 
 					if sim.Log != nil {
-						character.Log(sim, "%s pushed back %s while casting", character.Hardcast.ActionID, SpellPushbackDuration)
+						character.Log(sim, "%s pushed back %s while casting", character.Hardcast.ActionID, pushback)
 					}
 				}
 

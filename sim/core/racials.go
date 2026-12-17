@@ -281,7 +281,7 @@ func applyRaceEffects(agent Agent) {
 			}
 		})
 
-		// Beast Slaying (+5% damage to beasts)
+		// Beast Slaying: +5% damage to beasts, and the crit multiplier scales by 1.05 before talents (EV-0010).
 		character.Env.RegisterPostFinalizeEffect(func() {
 			for _, at := range character.AttackTables {
 				if at.Defender.MobType == proto.MobType_MobTypeBeast {
