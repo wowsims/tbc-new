@@ -349,7 +349,7 @@ func (war *Warrior) registerShieldSlam() {
 		SpellSchool:    shieldSlamRank.SpellSchool,
 		DefenseType:    shieldSlamRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,
-		Flags:          core.SpellFlagMeleeMetrics | core.SpellFlagAPL,
+		Flags:          core.SpellFlagMeleeMetrics | core.SpellFlagAPL | core.SpellFlagSuppressWeaponProcs, // Shield Slam does not trigger weapon procs.
 		MaxRange:       core.MaxMeleeRange,
 
 		RageCost: core.RageCostOptions{
