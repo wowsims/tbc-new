@@ -28,5 +28,15 @@
 		}
 	},
 	"include": ["."],
-	"exclude": ["node_modules", "dist", "binary_dist", ".history", "ui/generated/proto/*"]
+	"exclude": [
+		"node_modules",
+		"dist",
+		"binary_dist",
+		".history",
+		"ui/generated/proto/*",
+		".vscode/extensions/wowsims-apl",
+		"tools/vscode-apl",
+		"tools/tree-sitter-siml",
+		"tools/zed-siml"
+	]
 }

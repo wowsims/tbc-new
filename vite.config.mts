@@ -10,6 +10,7 @@ import { watchAndRun } from 'vite-plugin-watch-and-run';
 import { checker } from 'vite-plugin-checker';
 import i18nextLoader from 'vite-plugin-i18next-loader';
 
+import { simlPlugin } from './tools/vite/siml.mts';
 import { SPEC_PAGE_TEMPLATE, specPages } from './tools/vite/spec_pages.mts';
 
 const __dirname = import.meta.dirname;
@@ -38,6 +39,7 @@ function serveExternalAssets() {
 		'/tbc/net_worker.js': '/tbc/net_worker.js',
 		'/tbc/lib.wasm.gz': '/tbc/lib.wasm.gz',
 		'/tbc/highs.wasm': '/tbc/highs.wasm',
+		'/tbc/siml_names.json': '/tbc/siml_names.json',
 	};
 
 	return {
@@ -156,6 +158,7 @@ export default defineConfig(({ command, mode }) => {
 			]),
 			serveExternalAssets(),
 			specPages(BASE_PATH),
+			simlPlugin(),
 			checker({
 				root: BASE_PATH,
 				typescript: { root: __dirname, tsconfigPath: 'tsconfig.json' },
