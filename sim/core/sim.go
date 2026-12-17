@@ -208,10 +208,15 @@ func runIterations(rsr *proto.RaidSimRequest, progress chan *proto.ProgressMetri
 			}
 			runtime.Gosched() // allow time for message to make it back out.
 		}
-		// Use pre-sim as estimate for length of fight (when using health fight)
-		if sim.Encounter.EndFightAtHealth > 0 && presimResult != nil {
-			sim.BaseDuration = time.Duration(presimResult.AvgIterationDuration) * time.Second
-			sim.Duration = time.Duration(presimResult.AvgIterationDuration) * time.Second
+		// Use pre-sim as estimate for length of fight (when using health fight), or the estimate the request carries
+		// from resolving its presims, which ran none here.
+		if estimate := rsr.SimOptions.GetHealthFightEstimate(); sim.Encounter.EndFightAtHealth > 0 && (estimate != nil || presimResult != nil) {
+			avgIterationDuration := estimate.GetAvgIterationDuration()
+			if estimate == nil {
+				avgIterationDuration = presimResult.AvgIterationDuration
+			}
+			sim.BaseDuration = time.Duration(avgIterationDuration) * time.Second
+			sim.Duration = time.Duration(avgIterationDuration) * time.Second
 			sim.Encounter.DurationIsEstimate = false // we now have a pretty good value for duration
 		}
 	}
@@ -552,7 +557,7 @@ func (sim *Simulation) run() *proto.RaidSimResult {
 				})
 			}
 			if IsRunningInWasm() {
-				time.Sleep(time.Microsecond) // Need to sleep to escape the go scheduler in wasm to give the JS event loop a chance to process requests to the worker.
+				time.Sleep(time.Millisecond) // Go on wasm yields to the JS event loop only when no timer is due, so a sub-millisecond sleep never lets the worker see an abort.
 			} else {
 				runtime.Gosched() // ensure that reporting threads are given time to report, mostly only important in wasm (only 1 thread)
 			}
