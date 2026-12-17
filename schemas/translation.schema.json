@@ -960,6 +960,28 @@
 						"debuffs",
 						"reforge_settings"
 					]
+				},
+				"precision": {
+					"type": "object",
+					"properties": {
+						"label": {
+							"type": "string"
+						},
+						"mode_iterations": {
+							"type": "string"
+						},
+						"mode_target": {
+							"type": "string"
+						},
+						"iterations": {
+							"type": "string"
+						},
+						"max_multiplier": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["label", "mode_iterations", "mode_target", "iterations", "max_multiplier"]
 				}
 			},
 			"additionalProperties": false,
@@ -989,7 +1011,8 @@
 				"currency",
 				"copy_button",
 				"list_picker",
-				"preset"
+				"preset",
+				"precision"
 			]
 		},
 		"sim": {
@@ -8218,8 +8241,57 @@
 		"sidebar": {
 			"type": "object",
 			"properties": {
-				"iterations": {
-					"type": "string"
+				"precision": {
+					"type": "object",
+					"properties": {
+						"settings": {
+							"type": "string"
+						},
+						"summary_target": {
+							"type": "string"
+						},
+						"summary_iterations": {
+							"type": "string"
+						},
+						"target": {
+							"type": "string"
+						},
+						"target_tooltip": {
+							"type": "string"
+						},
+						"iterations_tooltip": {
+							"type": "string"
+						},
+						"max_multiplier_tooltip": {
+							"type": "string"
+						},
+						"result": {
+							"type": "string"
+						},
+						"result_cap_reached": {
+							"type": "string"
+						},
+						"running": {
+							"type": "string"
+						},
+						"running_target": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": [
+						"settings",
+						"summary_target",
+						"summary_iterations",
+						"target",
+						"target_tooltip",
+						"iterations_tooltip",
+						"max_multiplier_tooltip",
+						"result",
+						"result_cap_reached",
+						"running",
+						"running_target"
+					]
 				},
 				"warnings": {
 					"type": "object",
@@ -8730,12 +8802,15 @@
 								"presim_running": {
 									"type": "string"
 								},
+								"calculating": {
+									"type": "string"
+								},
 								"iterations_complete": {
 									"type": "string"
 								}
 							},
 							"additionalProperties": false,
-							"required": ["presim_running", "iterations_complete"]
+							"required": ["presim_running", "calculating", "iterations_complete"]
 						},
 						"reference": {
 							"type": "object",
@@ -9131,7 +9206,7 @@
 				}
 			},
 			"additionalProperties": false,
-			"required": ["iterations", "warnings", "buttons", "header", "results", "character_stats"]
+			"required": ["precision", "warnings", "buttons", "header", "results", "character_stats"]
 		}
 	},
 	"additionalProperties": false,
