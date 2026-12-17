@@ -864,6 +864,8 @@ message HealingModel {
 	int32 burst_window = 3;
 	// % Inspiration buff uptime
 	double inspiration_uptime = 6;
+	// Hps is the presim's outcome, 0 included: a sim applies the model as it stands and runs no presim.
+	bool presimmed = 7;
 }
 
 message CustomRotation {

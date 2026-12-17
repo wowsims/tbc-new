@@ -314,6 +314,9 @@ message SimSettings {
 	string language = 9;
 	Faction faction = 6;
 	DatabaseFilters filters = 10;
+	PrecisionMode precision_mode = 15;
+	double target_error_pct = 16;
+	int32 max_iteration_multiplier = 17;
 }
 
 // Contains all information that is imported/exported from an individual sim.
@@ -341,6 +344,12 @@ message IndividualSimSettings {
 message SavedGearSet {
 	EquipmentSpec gear = 1;
 	UnitStats bonus_stats_stats = 3;
+}
+
+enum PrecisionMode {
+	PrecisionModeUnknown = 0;
+	PrecisionModeIterations = 1;
+	PrecisionModeTarget = 2; // Simulates until the ± reaches a target: the sim's metric, or each stat or step.
 }
 
 message SavedStatWeightSettings {

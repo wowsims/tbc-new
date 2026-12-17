@@ -22,6 +22,7 @@ const result = (overrides: Partial<StatWeightsResult> = {}): StatWeightsResult =
 	dtps: values({}),
 	tmi: values({}),
 	pDeath: values({}),
+	droppedMetrics: [],
 	...overrides,
 });
 
@@ -145,7 +146,7 @@ describe('combineScaledEpValues', () => {
 			epValuesStdev: new Stats().toProto(),
 		});
 		const [dps, hps, tps, dtps, tmi, pDeath] = perBlock.map(block);
-		return { dps, hps, tps, dtps, tmi, pDeath };
+		return { dps, hps, tps, dtps, tmi, pDeath, droppedMetrics: [] };
 	};
 
 	it('applies the ratios in dps, hps, tps, dtps, tmi, pDeath order', () => {
@@ -183,6 +184,7 @@ describe('combineScaledWeights', () => {
 			dtps: block(0, 99),
 			tmi: block(0, 99),
 			pDeath: block(0, 99),
+			droppedMetrics: [],
 		};
 
 		expect(combineScaledWeights(results, [2, 1, 1, 1, 1, 1]).getStat(Stat.StatAgility)).toBe(6);
