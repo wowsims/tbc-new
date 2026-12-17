@@ -31,7 +31,7 @@ $(OUT_DIR)/bundle/.dirstamp: \
   tsconfig.json \
   ui/generated/proto/api.ts
 	node_modules/typescript/bin/tsc --noEmit
-	npx tsx vite.build-workers.mts
+	node vite.build-workers.mts
 	npx vite build
 	touch $@
 
@@ -159,7 +159,7 @@ endif
 
 rundevserver: air devserver $(AUTO_GEN_FILES_TS)
 ifeq ($(WATCH), 1)
-	npx tsx vite.build-workers.mts & npx vite build -m development --watch &
+	node vite.build-workers.mts & npx vite build -m development --watch &
 	ulimit -n 10240 && air -tmp_dir "/tmp" -build.include_ext "go,proto" -build.args_bin "--usefs=true --launch=false" -build.bin "./wowsimtbc$(BIN_EXT)" -build.cmd "make devserver" -build.exclude_dir "assets,dist,node_modules,ui,tools"
 else
 	./wowsimtbc$(BIN_EXT) --usefs=true --launch=false --host=":3333"
@@ -307,11 +307,12 @@ endif
 
 devmode: air devserver $(AUTO_GEN_FILES_TS)
 ifeq ($(WATCH), 1)
-	npx tsx vite.build-workers.mts & npx vite serve --host &
+	node vite.build-workers.mts & npx vite serve --host &
 	air -tmp_dir "/tmp" -build.include_ext "go,proto" -build.args_bin "--usefs=true --launch=false --wasm=false" -build.bin "./wowsimtbc$(BIN_EXT)" -build.cmd "make devserver" -build.exclude_dir "assets,dist,node_modules,ui,tools"
 else
 	./wowsimtbc$(BIN_EXT) --usefs=true --launch=false --host=":3333"
 endif
 
+# `--watch` goes only when WATCH is set: util.parseArgs rejects `--watch=false` on a boolean option.
 webworkers:
-	npx tsx vite.build-workers.mts --watch=$(if $(WATCH),true,false)
+	node vite.build-workers.mts $(if $(WATCH),--watch,)

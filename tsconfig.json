@@ -8,6 +8,8 @@
 		"outDir": "dist/tbc",
 		"pretty": false,
 		"allowJs": true,
+		"allowImportingTsExtensions": true,
+		"noEmit": true,
 		"resolveJsonModule": true,
 		"types": ["node", "gtag.js", "golang-wasm-exec", "vite/client"],
 		"esModuleInterop": true,

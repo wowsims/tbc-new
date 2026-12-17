@@ -1,20 +1,18 @@
 /** @type {import('vite').UserConfig} */
 
 import fs from 'fs';
-import { IncomingMessage, ServerResponse } from 'http';
+import type { IncomingMessage, ServerResponse } from 'http';
 import path from 'path';
-import { fileURLToPath } from 'url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { ConfigEnv, defineConfig, PluginOption, UserConfigExport } from 'vite';
+import { type ConfigEnv, defineConfig, type PluginOption, type UserConfigExport } from 'vite';
 import { watchAndRun } from 'vite-plugin-watch-and-run';
 import { checker } from 'vite-plugin-checker';
 import i18nextLoader from 'vite-plugin-i18next-loader';
 
-import { SPEC_PAGE_TEMPLATE, specPages } from './tools/vite/spec_pages.mjs';
+import { SPEC_PAGE_TEMPLATE, specPages } from './tools/vite/spec_pages.mts';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const __dirname = import.meta.dirname;
 
 export const BASE_PATH = path.resolve(__dirname, 'ui');
 export const OUT_DIR = path.join(__dirname, 'dist', 'tbc');
