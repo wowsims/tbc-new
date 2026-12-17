@@ -448,11 +448,10 @@ func (character *Character) Finalize() {
 						character.Log(sim, "%s pushed back %s while channeling", character.Hardcast.ActionID, pushback)
 					}
 				} else {
-					// Non-channeled spells will be pushed back by 0.5s
-					character.Hardcast.Expires += SpellPushbackDuration
+					pushback := character.Hardcast.pushback(sim.CurrentTime)
 
 					if sim.Log != nil {
-						character.Log(sim, "%s pushed back %s while casting", character.Hardcast.ActionID, SpellPushbackDuration)
+						character.Log(sim, "%s pushed back %s while casting", character.Hardcast.ActionID, pushback)
 					}
 				}
 
