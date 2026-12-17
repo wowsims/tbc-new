@@ -52,6 +52,9 @@ func main() {
 		if err := database.GenerateBulkSimTuningConstantsTSFile(); err != nil {
 			log.Fatalf("failed to generate bulk sim tuning constants TS file: %v", err)
 		}
+		if err := database.GenerateRoundsConstantsTSFile(); err != nil {
+			log.Fatalf("failed to generate rounds constants TS file: %v", err)
+		}
 		return
 	} else if *genAsset == "atlasloot" {
 		helper, err := database.NewDBHelper()
