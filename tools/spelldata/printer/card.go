@@ -12,7 +12,7 @@ import (
 type card struct {
 	ID   int32  `json:"id"`
 	Name string `json:"name"`
-	// The store's rank column, or `rank n of N` on a talent's rank.
+	// The store's rank column.
 	Rank string `json:"rank"`
 	// The ladder calls a class file reaches this id through.
 	Ladder  []string `json:"ladder"`
