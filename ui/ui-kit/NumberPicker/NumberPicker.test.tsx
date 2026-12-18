@@ -264,12 +264,39 @@ describe('NumberPicker', () => {
 		expect(settings.value).toBe(12.5);
 	});
 
-	it('re-syncs the field on any notification, even one that does not change the value', () => {
+	it('re-syncs an unfocused field on any notification, even one that does not change the value', () => {
 		const settings = new Settings(7);
 		render(<NumberPicker modObject={settings} config={configFor()} />);
 		fireEvent.input(input(), { target: { value: '12abc' } });
 
 		act(() => settings.set(7));
+		expect(input().value).toBe('7');
+	});
+
+	// A notification from a sibling field, or a write that leaves this value where it was, must not wipe
+	// what the user is still typing. A change to the value does replace it.
+	it('keeps a focused draft through a notification that leaves the value alone, and drops it for a new value', () => {
+		const settings = new Settings(7);
+		render(<NumberPicker modObject={settings} config={configFor()} />);
+		act(() => input().focus());
+		fireEvent.input(input(), { target: { value: '12' } });
+
+		act(() => settings.set(7));
+		expect(input().value).toBe('12');
+
+		act(() => settings.set(9));
+		expect(input().value).toBe('9');
+	});
+
+	it('re-syncs a focused field once its edit is committed', () => {
+		const settings = new Settings(7);
+		const config = configFor({ setValue: target => target.set(target.value) });
+		render(<NumberPicker modObject={settings} config={config} />);
+		act(() => input().focus());
+		fireEvent.input(input(), { target: { value: '12' } });
+		fireEvent.change(input());
+
+		expect(settings.value).toBe(7);
 		expect(input().value).toBe('7');
 	});
 
