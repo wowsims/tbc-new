@@ -62,12 +62,38 @@ describe('AdaptiveStringPicker', () => {
 		expect(settings.value).toBe('abc');
 	});
 
-	it('re-syncs the field on any notification, even one that does not change the value', () => {
+	it('re-syncs an unfocused field on any notification, even one that does not change the value', () => {
 		const settings = new Settings('abc');
 		render(<AdaptiveStringPicker modObject={settings} config={configFor()} />);
 		fireEvent.input(input(), { target: { value: 'typed-but-uncommitted' } });
 
 		act(() => settings.set('abc'));
+		expect(input().value).toBe('abc');
+	});
+
+	it('keeps a focused draft through a notification that leaves the value alone, and drops it for a new value', () => {
+		const settings = new Settings('abc');
+		render(<AdaptiveStringPicker modObject={settings} config={configFor()} />);
+		act(() => input().focus());
+		fireEvent.input(input(), { target: { value: 'typed-but-uncommitted' } });
+
+		act(() => settings.set('abc'));
+		expect(input().value).toBe('typed-but-uncommitted');
+
+		act(() => settings.set('def'));
+		expect(input().value).toBe('def');
+	});
+
+	// Enter commits and keeps the focus, so a source that refuses the edit still has to snap the field back.
+	it('re-syncs a focused field once its edit is committed', () => {
+		const settings = new Settings('abc');
+		const config = configFor({ setValue: target => target.set(target.value) });
+		render(<AdaptiveStringPicker modObject={settings} config={config} />);
+		act(() => input().focus());
+		fireEvent.input(input(), { target: { value: 'refused' } });
+		fireEvent.change(input());
+
+		expect(settings.value).toBe('abc');
 		expect(input().value).toBe('abc');
 	});
 

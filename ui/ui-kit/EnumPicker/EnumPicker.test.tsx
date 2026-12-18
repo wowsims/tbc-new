@@ -78,13 +78,20 @@ describe('EnumPicker', () => {
 		expect(select().value).toBe('2');
 	});
 
-	// Assigning select.value with no matching option deselects everything. A React-controlled select
-	// would keep the first option.
-	it('selects nothing when the model value is not in the list, as the vanilla picker does', () => {
+	// Assigning select.value with no matching option deselects everything, which draws a blank select.
+	// It shows the first option instead, as a React-controlled select does, and writes nothing.
+	it('shows the first option when the model value is not in the list, and leaves the model alone', () => {
 		const settings = new Settings(99);
 		render(<EnumPicker modObject={settings} config={configFor()} />);
-		expect(select().selectedIndex).toBe(-1);
-		expect(select().value).toBe('');
+		expect(select().selectedIndex).toBe(0);
+		expect(select().value).toBe('0');
+		expect(settings.mode).toBe(99);
+
+		act(() => settings.set(2));
+		expect(select().value).toBe('2');
+		act(() => settings.set(-1));
+		expect(select().value).toBe('0');
+		expect(settings.mode).toBe(-1);
 	});
 
 	it('links the label to the select, and carries inline and extra classes', () => {

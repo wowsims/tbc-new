@@ -325,15 +325,27 @@ describe('IconEnumPicker', () => {
 		expect(screen.queryByTestId('icon-enum-picker-menu')).toBeNull();
 	});
 
-	it('writes disabled on the anchor as well as the class on the root', () => {
+	it('writes disabled on the anchor as well as the class on the root, and keeps its menu closed', () => {
 		const options = new Options();
+		options.armor = 1;
 		mount(options, configFor({ enableWhen: () => false }));
 
 		expect(root().hasAttribute('data-disabled')).toBe(true);
 		expect(button().hasAttribute('disabled')).toBe(true);
-		// `disabled` lands on the root, not the button — so a disabled icon-enum picker still opened
-		// its menu, and this one still can.
-		expect(button().getAttribute('aria-disabled')).toBe(null);
+		expect(button().getAttribute('aria-disabled')).toBe('true');
+
+		const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+		act(() => {
+			button().dispatchEvent(event);
+		});
+		// The click is still cancelled, so a disabled swatch with a wowhead href does not navigate either.
+		expect(event.defaultPrevented).toBe(true);
+		expect(button().getAttribute('aria-expanded')).not.toBe('true');
+		expect(menu()).toBeNull();
+
+		open();
+		expect(menu()).toBeNull();
+		expect(options.armor).toBe(1);
 	});
 
 	it('never marks the button active while it is disabled', () => {
