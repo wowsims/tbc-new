@@ -63,12 +63,11 @@ export const ItemList = ({ tab, slot, equippedItem }: ItemListProps) => {
 
 	const itemsToDisplay = useMemo(() => {
 		let idxs = itemData.map((_, index) => index);
-		const currentEquippedItem = player.getEquippedItem(slot);
 
 		if (label === SelectorModalTabs.Items) {
 			idxs = player.filterItemData(idxs, index => itemData[index].item as unknown as Item, slot);
 		} else if (label === SelectorModalTabs.Enchants) {
-			idxs = player.filterEnchantData(idxs, index => itemData[index].item as unknown as Enchant, slot, currentEquippedItem);
+			idxs = player.filterEnchantData(idxs, index => itemData[index].item as unknown as Enchant, slot, equippedItem);
 		} else if (label === SelectorModalTabs.Gem1 || label === SelectorModalTabs.Gem2 || label === SelectorModalTabs.Gem3) {
 			idxs = player.filterGemData(idxs, index => itemData[index].item as unknown as Gem, slot, socketColor);
 		}
@@ -80,7 +79,7 @@ export const ItemList = ({ tab, slot, equippedItem }: ItemListProps) => {
 		// rebuild this. The lint calls it unnecessary; deleting it leaves correctness resting on
 		// `isFavourited` happening to close over `filters` too.
 		// oxlint-disable-next-line react-hooks/exhaustive-deps
-	}, [itemData, player, sim, slot, label, socketColor, phase, search, sortBy, sortDirection, computeEP, isFavourited, filters]);
+	}, [itemData, player, sim, slot, equippedItem, label, socketColor, phase, search, sortBy, sortDirection, computeEP, isFavourited, filters]);
 
 	const equipped = equippedToItem(equippedItem);
 	const equippedId = getItemIdByItemType(label, equipped);
