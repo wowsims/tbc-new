@@ -70,7 +70,7 @@ import { ItemSwapSettings } from '../settings/item_swap_settings';
 import { Sim } from '../sim';
 import { batch } from '../state/batch';
 import { deleteKeyed, patchKeyed, PLAYER_FIELDS, PlayerField, PlayerSlice, seedKeyed, zeroVersions } from '../state/sim_store';
-import { playerTalentStringToProto } from '../talents/factory';
+import { classTalentsConfig, normalizeTalentString, playerTalentStringToProto } from '../talents/factory';
 import { omitDeep, stringComparator } from '../utils/collections';
 import { sum } from '../utils/math';
 import { WorkerProgressCallback } from '../workers/worker_pool';
@@ -1008,7 +1008,8 @@ export class Player<SpecType extends Spec> {
 		return this.slice().talentsString;
 	}
 
-	setTalentsString(newTalentsString: string) {
+	setTalentsString(talentsString: string) {
+		const newTalentsString = normalizeTalentString(talentsString, classTalentsConfig[this.playerSpec.classID]);
 		if (newTalentsString == this.getTalentsString()) return;
 
 		// Invalidate the parsed-talents cache before the emit fires.

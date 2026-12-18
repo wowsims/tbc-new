@@ -1,3 +1,5 @@
+import { MageTalents } from '@generated/proto/mage';
+import { talentStringToProto } from '@sim/talents/factory';
 import { mageTalentsConfig } from '@sim/talents/mage';
 import { describe, expect, it } from 'vitest';
 
@@ -72,5 +74,23 @@ describe('talents string codec', () => {
 
 	it('counts 61 points in a full default build', () => {
 		expect(totalPointsSpent(parseTalentsString(mageTalentsConfig, MAGE_DEFAULT))).toBe(61);
+	});
+
+	// A saved or edited build can be longer than the tree it is read into. Walking the string and
+	// indexing the config read past the end and threw on undefined.fieldName during page load.
+	it('reads a build longer than the tree, or with a tree too many, without throwing', () => {
+		const [arcane, fire, frost] = MAGE_DEFAULT.split('-');
+		// Pad to the tree's exact width before overflowing: extra digits inside the tree are read legitimately.
+		const overlongTree = [arcane.padEnd(mageTalentsConfig[0].talents.length, '0') + '555', fire, frost].join('-');
+		const extraTree = `${MAGE_DEFAULT}-555`;
+		const expected = talentStringToProto(MageTalents.create(), MAGE_DEFAULT, mageTalentsConfig);
+
+		expect(talentStringToProto(MageTalents.create(), overlongTree, mageTalentsConfig)).toEqual(expected);
+		expect(talentStringToProto(MageTalents.create(), extraTree, mageTalentsConfig)).toEqual(expected);
+	});
+
+	it('reads a build shorter than the tree, and an empty one', () => {
+		expect(() => talentStringToProto(MageTalents.create(), '25', mageTalentsConfig)).not.toThrow();
+		expect(talentStringToProto(MageTalents.create(), '', mageTalentsConfig)).toEqual(MageTalents.create());
 	});
 });
