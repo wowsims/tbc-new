@@ -44,3 +44,17 @@ func maxIterationsOf(multiplier int32, unit int64) int32 {
 	}
 	return int32(min(int64(multiplier)*unit, math.MaxInt32))
 }
+
+// Whether stat weights run Target ±: the request has a target.
+func isStatWeightsPrecisionRun(request *proto.StatWeightsRequest) bool {
+	return request.GetTarget() != nil
+}
+
+// Why a stat weights target cannot run: an ep_ci of 0 or below, or one that is not a number. Nil for no target or one
+// that can.
+func validateStatWeightsTarget(target *proto.StatWeightsTarget) *proto.ErrorOutcome {
+	if target == nil {
+		return nil
+	}
+	return validateTarget(target.EpCi, "stat weights run", "StatWeightsTarget.ep_ci")
+}

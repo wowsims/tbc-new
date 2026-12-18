@@ -50,9 +50,10 @@ describe('the storage keys SimHostObject builds', () => {
 });
 
 describe('the settings envelope version', () => {
-	// `updateProtoVersion` migrates anything below this; the golden capture recorded 14, and 15 only
-	// renamed the shadow priest oneof (handled before parsing), so the capture still loads.
-	it('is one past the version the golden capture was taken at', () => {
-		expect(CURRENT_API_VERSION).toBe(15);
+	// `updateProtoVersion` migrates anything below this; the golden capture recorded 14, 15 only
+	// renamed the shadow priest oneof (handled before parsing), and 16 only removed the old stat weights
+	// calc fields, which no saved settings carry, so the capture still loads.
+	it('is two past the version the golden capture was taken at', () => {
+		expect(CURRENT_API_VERSION).toBe(16);
 	});
 });

@@ -16,6 +16,8 @@ import { toneTextClass } from '@ui-kit/utils/css';
 import clsx from 'clsx';
 import { useId } from 'react';
 
+import { rowIterations } from '../../model/tie_chains';
+
 export interface BulkResultRowProps {
 	result: TopGearResult;
 	baseResult: TopGearResult;
@@ -39,10 +41,17 @@ export const BulkResultRow = ({ result, baseResult, iterations }: BulkResultRowP
 	// Displayed per-row uncertainty (95% CI of the mean). Deliberately the UNPAIRED error:
 	// it describes this row's own mean; tie grouping uses the much tighter paired error of
 	// the difference between rows — both are correct, they answer different questions.
-	const plusMinusDps = stDevToConf95(result.dpsMetrics.stdev, iterations);
+	const plusMinusDps = stDevToConf95(result.dpsMetrics.stdev, rowIterations(result, iterations));
 	const isBaseResult = result.gear.equals(baseResult.gear);
 
-	const test = zTest(iterations, result.dpsMetrics.avg, result.dpsMetrics.stdev, iterations, baseResult.dpsMetrics.avg, baseResult.dpsMetrics.stdev);
+	const test = zTest(
+		rowIterations(result, iterations),
+		result.dpsMetrics.avg,
+		result.dpsMetrics.stdev,
+		rowIterations(baseResult, iterations),
+		baseResult.dpsMetrics.avg,
+		baseResult.dpsMetrics.stdev,
+	);
 	const delta = formatDeltaText(baseResult.dpsMetrics.avg, result.dpsMetrics.avg, 2, undefined, !test.isDiff, true);
 
 	const canDualWield = getBulkPlayerCanDualWield(host.player);

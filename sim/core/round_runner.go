@@ -2,7 +2,9 @@ package core
 
 import (
 	"fmt"
+	"math"
 	"runtime"
+	"slices"
 	"sync"
 	"time"
 
@@ -141,6 +143,44 @@ func SimWorkers(options *proto.SimOptions) int {
 	return TernaryInt(options.IsTest, 3, runtime.NumCPU())
 }
 
+// The iteration counts a progress message of a run of many lanes carries as int32. Before its first round is decided a
+// Target ± run's total is its cap, the int32 range without a Max, so it reports its count with no total. Past the int32
+// range both counts scale by one factor, which a run of up to MaxInt32 iterations per lane reaches over two lanes.
+func progressCounts(p rounds.Progress, beforeFirstDecision bool) (int32, int32) {
+	if beforeFirstDecision {
+		return int32(min(p.Completed, math.MaxInt32)), 0
+	}
+	if p.Total <= math.MaxInt32 {
+		return int32(p.Completed), int32(p.Total)
+	}
+	return int32(float64(p.Completed) * math.MaxInt32 / float64(p.Total)), math.MaxInt32
+}
+
+// Runs the requests as lanes of one run on the rule, each lane's request a clone. A progress message carries the
+// counts, a precision run's before its first decision with no total, and what describe adds.
+func runRequestsAsLanes[B any](lanes []*proto.RaidSimRequest, maxIterations int32, options *proto.SimOptions, rule rounds.Rule[B], isPrecisionRun bool,
+	progress chan *proto.ProgressMetrics, describe func(*proto.ProgressMetrics), signals simsignals.Signals) *proto.ErrorOutcome {
+	var onProgress func(rounds.Progress)
+	if progress != nil {
+		onProgress = func(p rounds.Progress) {
+			completed, total := progressCounts(p, isPrecisionRun && p.DecidedRounds == 0)
+			message := &proto.ProgressMetrics{TotalIterations: total, CompletedIterations: completed, CompletedSims: p.LanesDone, TotalSims: p.Lanes}
+			describe(message)
+			progress <- message
+		}
+	}
+	return RunLanes(RunLanesOptions[B]{
+		LaneCount:     int32(len(lanes)),
+		LaneRequest:   func(lane int32) *proto.RaidSimRequest { return googleProto.Clone(lanes[lane]).(*proto.RaidSimRequest) },
+		MaxIterations: maxIterations,
+		Workers:       SimWorkers(options),
+		Rule:          rule,
+		OnProgress:    onProgress,
+		InitialTotal:  int64(len(lanes)) * int64(maxIterations), // Every lane at the cap, the most the run can reach.
+		Signals:       signals,
+	})
+}
+
 func roundDecideError(format string, args ...any) *proto.RoundDecideResult {
 	return &proto.RoundDecideResult{Error: &proto.ErrorOutcome{Message: fmt.Sprintf(format, args...)}}
 }
@@ -149,9 +189,10 @@ func roundBlockResult(block *proto.RoundBlock) *proto.RaidSimResult {
 	return &proto.RaidSimResult{RaidMetrics: &proto.RaidMetrics{Parties: []*proto.PartyMetrics{{Players: []*proto.UnitMetrics{block.Player}}}}}
 }
 
-// Decides one round of a run the browser schedules, by the single sim's rule. The rule is rebuilt from the request and
-// its state loaded on every call, so it decides each round as the rule the Go runner holds does. As in the Ledger, the
-// first block of the round that holds an error, in live order, ends the run.
+// Decides one round of a run the browser schedules, by the single sim's rule or the stat weights rule, whichever the
+// request names. The rule is rebuilt from the request and its state loaded on every call, so it decides each round as
+// the rule the Go runner holds does. As in the Ledger, the first block of the round that holds an error, in live order,
+// ends the run.
 func RoundDecide(request *proto.RoundDecideRequest) (result *proto.RoundDecideResult) {
 	defer func() {
 		if err := recover(); err != nil {
@@ -159,8 +200,8 @@ func RoundDecide(request *proto.RoundDecideRequest) (result *proto.RoundDecideRe
 		}
 	}()
 	rule := request.GetRule()
-	if rule.GetSim() == nil || rule.GetWeights() != nil {
-		return roundDecideError("A round decision needs exactly one rule: the single sim's.")
+	if (rule.GetSim() != nil) == (rule.GetWeights() != nil) {
+		return roundDecideError("A round decision needs exactly one rule: single sim or stat weights.")
 	}
 	if rule.MaxIterations <= 0 {
 		return roundDecideError(noIterations)
@@ -185,7 +226,10 @@ func RoundDecide(request *proto.RoundDecideRequest) (result *proto.RoundDecideRe
 			return roundDecideError("Round %d's block of lane %d has no player.", request.Round, block.Lane)
 		}
 	}
-	return decidePrecisionTarget(request)
+	if rule.Sim != nil {
+		return decidePrecisionTarget(request)
+	}
+	return decideStatWeights(request)
 }
 
 func roundDecideResult(request *proto.RoundDecideRequest, state *proto.RoundState, decision rounds.Decision, precisionError float64) *proto.RoundDecideResult {
@@ -210,4 +254,83 @@ func decidePrecisionTarget(request *proto.RoundDecideRequest) *proto.RoundDecide
 	precisionTarget.Load(request.State)
 	decision := precisionTarget.Decide(request.Round, request.Live, []rounds.PrecisionTargetBlock{precisionTarget.Extract(block.Lane, roundBlockResult(block))})
 	return roundDecideResult(request, precisionTarget.Save(), decision, precisionTarget.ErrorPct)
+}
+
+func validateRoundLanes(request *proto.RoundDecideRequest, live []int32) *proto.RoundDecideResult {
+	if !slices.Equal(request.Live, live) {
+		return roundDecideError("Round %d decides lanes %v, where lanes %v are live.", request.Round, request.Live, live)
+	}
+	return nil
+}
+
+// The round's blocks as the rule extracts them, each with all five metrics and `iterations` values in every one. A
+// count that differs fails with countError, formatted with the round, the lane, the count and `iterations`.
+func extractRoundBlocks[B any](request *proto.RoundDecideRequest, extract func(int32, *proto.RaidSimResult) B, valuesOf func(B) rounds.MetricValues, iterations int64, countError string) ([]B, *proto.RoundDecideResult) {
+	blocks := make([]B, len(request.Blocks))
+	for i, block := range request.Blocks {
+		if metrics := rounds.Metrics(block.Player); slices.Contains(metrics[:], nil) {
+			return nil, roundDecideError("Round %d's block of lane %d lacks one of the five metrics.", request.Round, block.Lane)
+		}
+		blocks[i] = extract(block.Lane, roundBlockResult(block))
+		for _, values := range valuesOf(blocks[i]) {
+			if int64(len(values)) != iterations {
+				return nil, roundDecideError(countError, request.Round, block.Lane, len(values), iterations)
+			}
+		}
+	}
+	return blocks, nil
+}
+
+// A round's live lanes are lane 0 and the lanes of every stat not done, ascending, as both runners send them, and
+// every block of a round holds as many iterations as the baseline's in each of the five metrics. The round that ends
+// the run also carries the weights' inputs.
+func decideStatWeights(request *proto.RoundDecideRequest) *proto.RoundDecideResult {
+	if slices.Contains(request.Rule.Weights.Stats, nil) {
+		return roundDecideError("The stat weights rule names a stat with no data.")
+	}
+	if err := validateStatWeightsTarget(request.Rule.Weights.Target); err != nil {
+		return &proto.RoundDecideResult{Error: err}
+	}
+	rule := newStatWeightRule(request.Rule)
+	if request.Round > 0 && len(request.State.WeightLanes) != len(rule.lanes) {
+		return roundDecideError("The state holds %d lanes, where the rule has %d.", len(request.State.WeightLanes), len(rule.lanes))
+	}
+	for _, stat := range request.GetState().GetDoneStats() {
+		if stat < 0 || int(stat) >= len(rule.done) {
+			return roundDecideError("The state names stat %d as done, where the rule has %d stats.", stat, len(rule.done))
+		}
+	}
+	for _, metric := range request.GetState().GetDroppedMetrics() {
+		if !slices.Contains(rule.metrics, metric) {
+			return roundDecideError("The state names metric %v as dropped, where the target has %v.", metric, rule.metrics)
+		}
+	}
+	rule.Load(request.State)
+	live := []int32{0}
+	for stat, lanes := range rule.statLanes {
+		if !rule.done[stat] {
+			live = append(live, lanes...)
+		}
+	}
+	if err := validateRoundLanes(request, live); err != nil {
+		return err
+	}
+
+	iterations := len(request.Blocks[0].Player.GetDps().GetAllValues())
+	if iterations == 0 {
+		return roundDecideError("Round %d's block of the baseline has no iterations.", request.Round)
+	}
+	blocks, err := extractRoundBlocks(request, rule.Extract, func(block statWeightBlock) rounds.MetricValues { return block.values }, int64(iterations),
+		"Round %d's block of lane %d holds %d values in a metric, where the baseline's holds %d.")
+	if err != nil {
+		return err
+	}
+
+	decision := rule.Decide(request.Round, request.Live, blocks)
+	result := roundDecideResult(request, rule.Save(), decision, rule.errorCi)
+	result.WeightStats = rule.statProgress
+	if decision.End {
+		result.WeightsCalc = rule.calc()
+	}
+	return result
 }
