@@ -34,8 +34,6 @@ func main() {
 	js.Global().Set("raidSim", js.FuncOf(raidSim))
 	js.Global().Set("raidSimJson", js.FuncOf(raidSimJson))
 	js.Global().Set("raidSimAsync", js.FuncOf(raidSimAsync))
-	js.Global().Set("raidSimRequestSplit", js.FuncOf(raidSimRequestSplit))
-	js.Global().Set("raidSimResultCombination", js.FuncOf(raidSimResultCombination))
 	js.Global().Set("bulkCombinationCount", js.FuncOf(bulkCombinationCount))
 	js.Global().Set("bulkCandidates", js.FuncOf(bulkCandidates))
 	js.Global().Set("statWeights", js.FuncOf(statWeights))
@@ -47,6 +45,18 @@ func main() {
 	}))
 	js.Global().Set("resolvePresims", js.FuncOf(func(_ js.Value, args []js.Value) any {
 		return protoCall(args, &proto.RaidSimRequest{}, core.ResolvePresims)
+	}))
+	js.Global().Set("bulkRankingOpen", js.FuncOf(func(_ js.Value, args []js.Value) any {
+		return protoCall(args, &proto.BulkRankingOpenRequest{}, bulk.BulkRankingOpen)
+	}))
+	js.Global().Set("bulkRankingDecide", js.FuncOf(func(_ js.Value, args []js.Value) any {
+		return protoCall(args, &proto.BulkRankingDecideRequest{}, bulk.BulkRankingDecide)
+	}))
+	js.Global().Set("bulkRankingClose", js.FuncOf(func(_ js.Value, args []js.Value) any {
+		return protoCall(args, &proto.BulkRankingCloseRequest{}, func(request *proto.BulkRankingCloseRequest) *proto.BulkRankingCloseRequest {
+			bulk.BulkRankingClose(request)
+			return request
+		})
 	}))
 	js.Global().Set("raidSimResultCombinationOpen", js.FuncOf(func(_ js.Value, args []js.Value) any {
 		return protoCall(args, &proto.RaidSimResultCombinationOpenRequest{}, core.RaidSimResultCombinationOpen)
@@ -370,61 +380,6 @@ func statWeightCompute(this js.Value, args []js.Value) any {
 	outbytes, err := googleProto.Marshal(res)
 	if err != nil {
 		log.Printf("[ERROR] Failed to marshal result: %s", err.Error())
-		return nil
-	}
-	outArray := js.Global().Get("Uint8Array").New(len(outbytes))
-	js.CopyBytesToJS(outArray, outbytes)
-
-	return outArray
-}
-
-func raidSimRequestSplit(this js.Value, args []js.Value) any {
-	splitRequest := &proto.RaidSimRequestSplitRequest{}
-	if err := googleProto.Unmarshal(getArgsBinary(args[0]), splitRequest); err != nil {
-		log.Printf("Failed to parse RaidSimRequestSplitRequest: %s", err)
-		return nil
-	}
-
-	splitRes := core.SplitSimRequestForConcurrency(splitRequest.Request, splitRequest.SplitCount)
-
-	outbytes, err := googleProto.Marshal(splitRes)
-	if err != nil {
-		log.Printf("[ERROR] Failed to marshal RaidSimRequestSplitResult: %s", err.Error())
-		return nil
-	}
-	outArray := js.Global().Get("Uint8Array").New(len(outbytes))
-	js.CopyBytesToJS(outArray, outbytes)
-
-	return outArray
-}
-
-func raidSimResultCombination(this js.Value, args []js.Value) any {
-	combRequest := &proto.RaidSimResultCombinationRequest{}
-	if err := googleProto.Unmarshal(getArgsBinary(args[0]), combRequest); err != nil {
-		log.Printf("Failed to parse RaidSimResultCombinationRequest: %s", err)
-		return nil
-	}
-
-	combineRes := func() (res *proto.RaidSimResult) {
-		defer func() {
-			if err := recover(); err != nil {
-				errStr := ""
-				switch errt := err.(type) {
-				case string:
-					errStr = errt
-				case error:
-					errStr = errt.Error()
-				}
-				errStr += "\nStack Trace:\n" + string(debug.Stack())
-				res = &proto.RaidSimResult{Error: &proto.ErrorOutcome{Message: errStr}}
-			}
-		}()
-		return core.CombineConcurrentSimResults(combRequest.Results, combRequest.Debug)
-	}()
-
-	outbytes, err := googleProto.Marshal(combineRes)
-	if err != nil {
-		log.Printf("[ERROR] Failed to marshal RaidSimResult: %s", err.Error())
 		return nil
 	}
 	outArray := js.Global().Get("Uint8Array").New(len(outbytes))

@@ -216,6 +216,17 @@ export function getGearIdentityKey(spec: EquipmentSpec): string {
 }
 
 /**
+ * getGearIdentityKey with every gem in: the fingerprint the gem optimizer's gear sets differ by, which can be the
+ * equipped items with other gems. Every slot is keyed as frozen, which keys its full set of gems.
+ */
+export function getGearKeyWithGems(spec: EquipmentSpec): string {
+	return buildGearKey(
+		spec,
+		spec.items.map((_, slot) => slot),
+	);
+}
+
+/**
  * Cache key for a gem-optimizer result: everything the optimizer's output depends on. It
  * clears every non-meta gem in a non-frozen slot before solving (see clearGems), so the
  * equipped gems that survive — a frozen slot's full set, and the head meta — are exactly

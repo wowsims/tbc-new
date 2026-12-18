@@ -210,7 +210,6 @@ export interface BulkSlice {
 	// A removed item leaves a null, so the picker entries' indexes never shift.
 	items: ReadonlyArray<ItemSpec | null>;
 	pickerGroups: ReadonlyMap<BulkSimItemSlot, readonly BulkPickerEntry[]>;
-	useLegacyBulkSim: boolean;
 	// Only combinations whose final stats satisfy every constraint are simmed.
 	statConstraints: ReadonlyArray<BulkStatConstraint>;
 	frozenItems: ReadonlyMap<BulkSimItemSlot, EquippedItem | null>;

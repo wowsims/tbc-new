@@ -3285,19 +3285,6 @@
 						"iterations": {
 							"type": "string"
 						},
-						"use_legacy_bulk_sim": {
-							"type": "object",
-							"properties": {
-								"label": {
-									"type": "string"
-								},
-								"tooltip": {
-									"type": "string"
-								}
-							},
-							"additionalProperties": false,
-							"required": ["label", "tooltip"]
-						},
 						"freeze_ring": {
 							"type": "object",
 							"properties": {
@@ -3388,7 +3375,6 @@
 						"combination_singular",
 						"groups",
 						"iterations",
-						"use_legacy_bulk_sim",
 						"freeze_ring",
 						"freeze_trinket",
 						"freeze_weapon",
@@ -3420,16 +3406,10 @@
 						"refining_rounds": {
 							"type": "string"
 						},
-						"low_iteration_rounds": {
+						"narrow_step": {
 							"type": "string"
 						},
-						"medium_iteration_rounds": {
-							"type": "string"
-						},
-						"high_iteration_rounds": {
-							"type": "string"
-						},
-						"finalist_iteration_rounds": {
+						"sort_step": {
 							"type": "string"
 						},
 						"iterations_complete": {
@@ -3451,10 +3431,8 @@
 						"reforging_iteration_rounds",
 						"baseline_round",
 						"refining_rounds",
-						"low_iteration_rounds",
-						"medium_iteration_rounds",
-						"high_iteration_rounds",
-						"finalist_iteration_rounds",
+						"narrow_step",
+						"sort_step",
 						"iterations_complete",
 						"seconds_remaining",
 						"time_remaining"
@@ -8234,6 +8212,9 @@
 						},
 						"running_target": {
 							"type": "string"
+						},
+						"running_order": {
+							"type": "string"
 						}
 					},
 					"additionalProperties": false,
@@ -8248,7 +8229,8 @@
 						"result",
 						"result_cap_reached",
 						"running",
-						"running_target"
+						"running_target",
+						"running_order"
 					]
 				},
 				"warnings": {

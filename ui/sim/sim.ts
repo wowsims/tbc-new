@@ -462,7 +462,8 @@ export class Sim {
 			await this.waitForInit();
 
 			const requestId = generateRequestId(SimRequest.bulkSimAsync);
-			const baseRequest = this.makeRaidSimRequest();
+			// The ranking finishes the shown rows at the precision Simulate runs at, so the request carries it as Simulate's does.
+			const baseRequest = this.makeRaidSimRequest({ precision: true });
 			baseRequest.requestId = requestId;
 			baseRequest.simOptions!.debugFirstIteration = false;
 			baseRequest.simOptions!.debug = false;
@@ -601,9 +602,6 @@ export class Sim {
 				candidates: requestCandidates,
 				optimizedCandidates: bulkReforgeCacheData?.optimizedCandidates ?? [],
 				topResults: 5,
-				// `||`, not `??`: `iterationsPerCombo` is a proto3 scalar, so an unset one arrives as 0
-				// rather than undefined and `??` would run the high stage with zero iterations.
-				highStageIterations: bulkSettings?.iterationsPerCombo || this.getIterations(),
 				reforgeRequest: bulkReforgeRequest,
 				bulkSettings,
 			});
@@ -676,7 +674,7 @@ export class Sim {
 	}
 
 	private makeBulkBaseRequest(bulkSettings: BulkSettings): RaidSimRequest {
-		const baseRequest = this.makeRaidSimRequest();
+		const baseRequest = this.makeRaidSimRequest({ precision: true });
 		const player = baseRequest.raid!.parties[0].players[0];
 		const isEnchanter = [player.profession1, player.profession2].includes(Profession.Enchanting);
 		const baselineGear = Sim.prepareGear(this.raid.getActivePlayers()[0].getGear(), isEnchanter);

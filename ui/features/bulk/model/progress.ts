@@ -1,6 +1,7 @@
-import { BulkSimStage, ProgressMetrics } from '@generated/proto/api';
+import { runningPrecisionLine } from '@features/results/model/target_precision';
+import { BulkRankingStep, ProgressMetrics } from '@generated/proto/api';
 import i18n from '@i18n/config';
-import type { BulkSimProgressConfig } from '@sim/bulk/types';
+import { formatToNumber } from '@sim/utils/format';
 
 export interface BulkProgress {
 	stage: string;
@@ -10,6 +11,8 @@ export interface BulkProgress {
 	secondsRemaining?: number;
 	/** Only the sim stages carry these; the candidate stages report a time estimate alone. */
 	iterations?: { completed: number; total: number };
+	/** With a Target ±, the ranking's ± and its target, then its settled pairs once the rows meet the target. */
+	precision?: string;
 }
 
 export interface CandidateGearProgressInput {
@@ -42,38 +45,33 @@ export const constraintsProgress = (checked: number, total: number): BulkProgres
 	total,
 });
 
-/** Null where there is no update to report: an unusable estimate leaves the last frame up. */
-export const simProgress = (progress: ProgressMetrics, config: BulkSimProgressConfig, simStart: number, now: number): BulkProgress | null => {
-	const stageCurrentRound = config.stageCurrentRound ?? config.currentRound;
-	const stageRounds = config.stageRounds ?? config.totalRounds;
-	const isBaselineRound = stageCurrentRound === 1;
-	const stage = progress.bulkStage == BulkSimStage.BulkSimStageReforge ? 'reforging' : 'sim';
-	const totalElapsedSeconds = (now - (config.aggregateStartedAt ?? simStart)) / 1000;
-	const completedIterations = config.aggregateCompletedIterations ?? progress.completedIterations;
-	const totalIterations = config.aggregateTotalIterations ?? progress.totalIterations;
-	const completedRoundsFromIterations = Math.max(
-		0,
-		config.aggregateTotalIterations && config.aggregateTotalIterations > 0
-			? (completedIterations / config.aggregateTotalIterations) * stageRounds
-			: stageCurrentRound - 1 + (progress.totalIterations > 0 ? progress.completedIterations / progress.totalIterations : 0),
-	);
-	const completedSimsFromIterations =
-		config.useSimCountProgress && progress.totalSims > 0 && progress.totalIterations > 0
-			? (progress.completedIterations / progress.totalIterations) * progress.totalSims
-			: 0;
-	const completedRounds =
-		config.useSimCountProgress && progress.totalSims > 0 ? Math.max(progress.completedSims, completedSimsFromIterations) : completedRoundsFromIterations;
-	const totalRounds = config.useSimCountProgress && progress.totalSims > 0 ? progress.totalSims : stageRounds;
-	const secondsRemaining = completedRounds > 0 ? (totalElapsedSeconds / completedRounds) * Math.max(0, totalRounds - completedRounds) : 0;
+/**
+ * Null where there is no update to report: an unusable estimate leaves the last frame up. The bar reads the run's
+ * completed iterations over its total. The ranking's runner lowers that total to hold the fraction shown while its rule's
+ * projection rises, so the time left reads the projection itself.
+ */
+export const simProgress = (progress: ProgressMetrics, title: string, startedAt: number, now: number): BulkProgress | null => {
+	const { completedIterations, totalIterations, projectedIterations } = progress;
+	const expected = projectedIterations > completedIterations ? projectedIterations : totalIterations;
+	const elapsedSeconds = (now - startedAt) / 1000;
+	const secondsRemaining = completedIterations > 0 ? (elapsedSeconds / completedIterations) * Math.max(0, expected - completedIterations) : 0;
 
-	if (isNaN(Number(secondsRemaining))) return null;
+	if (isNaN(secondsRemaining)) return null;
 
 	return {
-		stage,
-		title: config.title ?? (isBaselineRound ? i18n.t('bulk_tab.progress.baseline_round') : i18n.t('bulk_tab.progress.refining_rounds')),
-		current: completedRounds,
-		total: totalRounds,
+		stage: progress.rankingStep == BulkRankingStep.BulkRankingStepReforge ? 'reforging' : 'sim',
+		title,
+		current: completedIterations,
+		total: totalIterations,
 		secondsRemaining,
 		iterations: { completed: completedIterations, total: totalIterations },
+		precision: rankingPrecisionLine(progress),
 	};
 };
+
+// Once the rows meet the Target ± the ranking runs on until their order is clear, and the Go rule sends the order's
+// counts only from then.
+const rankingPrecisionLine = (progress: ProgressMetrics) =>
+	progress.totalPairs > 0
+		? i18n.t('sidebar.precision.running_order', { settled: formatToNumber(progress.settledPairs), total: formatToNumber(progress.totalPairs) })
+		: runningPrecisionLine(progress);
