@@ -103,10 +103,8 @@ func TestBulkSimStatConstraints(t *testing.T) {
 			{Index: 0, Gear: robeGear},
 			{Index: 1, Gear: shoulderlessGear},
 		},
-		TopResults:          5,
-		HighStageIterations: 50,
+		TopResults: 5,
 		BulkSettings: &proto.BulkSettings{
-			UseLegacyBulkSim: true,
 			StatConstraints: []*proto.BulkStatConstraint{{
 				UnitStat: &proto.BulkStatConstraint_Stat{Stat: proto.Stat_StatFireResistance},
 				Op:       proto.BulkStatConstraintOp_BulkStatConstraintOpGreaterThan,
@@ -182,11 +180,10 @@ func TestBulkSimStatConstraintsSeeDebuffs(t *testing.T) {
 
 	run := func(constraint *proto.BulkStatConstraint) *proto.BulkSimResult {
 		request := &proto.BulkSimRequest{
-			BaseRequest:         base,
-			Candidates:          []*proto.BulkGearCandidate{{Index: 0, Gear: candidateGear}},
-			TopResults:          5,
-			HighStageIterations: 50,
-			BulkSettings:        &proto.BulkSettings{UseLegacyBulkSim: true, StatConstraints: []*proto.BulkStatConstraint{constraint}},
+			BaseRequest:  base,
+			Candidates:   []*proto.BulkGearCandidate{{Index: 0, Gear: candidateGear}},
+			TopResults:   5,
+			BulkSettings: &proto.BulkSettings{StatConstraints: []*proto.BulkStatConstraint{constraint}},
 		}
 		result := BulkSim(request)
 		if result.Error != nil {
@@ -276,12 +273,10 @@ func TestBulkSimStatConstraintsCreditOwnExposeWeakness(t *testing.T) {
 
 	run := func(minAttackPower float64) *proto.BulkSimResult {
 		result := BulkSim(&proto.BulkSimRequest{
-			BaseRequest:         base,
-			Candidates:          []*proto.BulkGearCandidate{{Index: 0, Gear: candidateGear}},
-			TopResults:          5,
-			HighStageIterations: 50,
+			BaseRequest: base,
+			Candidates:  []*proto.BulkGearCandidate{{Index: 0, Gear: candidateGear}},
+			TopResults:  5,
 			BulkSettings: &proto.BulkSettings{
-				UseLegacyBulkSim: true,
 				StatConstraints: []*proto.BulkStatConstraint{{
 					UnitStat: &proto.BulkStatConstraint_Stat{Stat: proto.Stat_StatAttackPower},
 					Op:       proto.BulkStatConstraintOp_BulkStatConstraintOpGreaterThanOrEqual,
@@ -309,5 +304,136 @@ func TestBulkSimStatConstraintsCreditOwnExposeWeakness(t *testing.T) {
 				t.Fatalf("simmed = %v, want %v (skipped %d, results %d)", simmed, tc.simmed, result.SkippedByConstraints, len(result.TopResults))
 			}
 		})
+	}
+}
+
+// The arcane mage of TestBulkSimStatConstraints, with a robe candidate that clears a fire resistance floor and a
+// shoulderless one that does not, and its equipped gear.
+func mageRobeConstraintRequest() (*proto.BulkSimRequest, *proto.EquipmentSpec) {
+	const infernoweaveRobe = 30762 // +60 fire resistance
+	player := core.WithSpec(&proto.Player{
+		Class:          proto.Class_ClassMage,
+		Race:           proto.Race_RaceTroll,
+		Equipment:      core.GetGearSet("../../../ui/specs/mage/dps/gear_sets", "p1Arcane").GearSet,
+		Consumables:    &proto.ConsumesSpec{},
+		Buffs:          core.FullIndividualBuffs,
+		TalentsString:  "2500052300030150330125--053500031003001",
+		Profession1:    proto.Profession_Engineering,
+		Rotation:       core.GetAplRotation("../../../ui/specs/mage/dps/apls", "arcane").Rotation,
+		ReactionTimeMs: 100,
+	}, &proto.Player_Mage{Mage: &proto.Mage{Options: &proto.Mage_Options{ClassOptions: &proto.MageOptions{DefaultMageArmor: proto.MageArmor_MageArmorMageArmor}}}})
+	base := &proto.RaidSimRequest{
+		Raid:       core.SinglePlayerRaidProto(player, core.FullPartyBuffs, core.FullRaidBuffs, core.FullDebuffs),
+		Encounter:  core.MakeDefaultEncounterCombos()[0].Encounter,
+		SimOptions: &proto.SimOptions{Iterations: 50, RandomSeed: 1},
+	}
+	baseline := player.Equipment
+	robeGear := googleProto.Clone(baseline).(*proto.EquipmentSpec)
+	robeGear.Items[proto.ItemSlot_ItemSlotChest] = &proto.ItemSpec{Id: infernoweaveRobe}
+	shoulderlessGear := googleProto.Clone(baseline).(*proto.EquipmentSpec)
+	shoulderlessGear.Items[proto.ItemSlot_ItemSlotShoulder] = &proto.ItemSpec{}
+
+	stats := core.ComputeStats(&proto.ComputeStatsRequest{Raid: base.Raid, Encounter: base.Encounter})
+	baseFireRes := stats.RaidStats.Parties[0].Players[0].FinalStats.Stats[proto.Stat_StatFireResistance]
+	return &proto.BulkSimRequest{
+		BaseRequest: base,
+		Candidates:  []*proto.BulkGearCandidate{{Index: 0, Gear: robeGear}, {Index: 1, Gear: shoulderlessGear}},
+		TopResults:  5,
+		BulkSettings: &proto.BulkSettings{
+			StatConstraints: []*proto.BulkStatConstraint{{
+				UnitStat: &proto.BulkStatConstraint_Stat{Stat: proto.Stat_StatFireResistance},
+				Op:       proto.BulkStatConstraintOp_BulkStatConstraintOpGreaterThan,
+				Value:    baseFireRes + 55,
+			}},
+		},
+	}, baseline
+}
+
+// A ranking stopped after the constraint check still carries the pre-pass's optimized candidates, which the browser
+// writes to its reforge cache whatever the outcome, and the check's counts.
+func TestBulkSimAbortedRankingKeepsTheOptimizedCandidatesAndTheConstraintCounts(t *testing.T) {
+	sim.RegisterAll()
+	request, _ := mageRobeConstraintRequest()
+	request.OptimizedCandidates = []*proto.BulkGearCandidate{googleProto.Clone(request.Candidates[0]).(*proto.BulkGearCandidate)}
+	// A Target ± no run reaches, so the ranking is still running when its first frame stops it.
+	request.BaseRequest.SimOptions = &proto.SimOptions{RandomSeed: 1, Precision: &proto.SimPrecision{TargetErrorPct: 1e-6}}
+
+	signals := simsignals.CreateSignals()
+	progress := make(chan *proto.ProgressMetrics)
+	consumed := make(chan struct{})
+	go func() {
+		defer close(consumed)
+		for frame := range progress {
+			if frame.RankingStep == proto.BulkRankingStep_BulkRankingStepNarrow || frame.RankingStep == proto.BulkRankingStep_BulkRankingStepSort {
+				signals.Abort.Trigger()
+			}
+		}
+	}()
+	result := runBulkSim(request, progress, signals)
+	close(progress)
+	<-consumed
+
+	if result.Error.GetType() != proto.ErrorOutcomeType_ErrorOutcomeAborted {
+		t.Fatalf("the run ended with %v, want it aborted in the ranking", result.Error)
+	}
+	if result.SkippedByConstraints != 1 || result.CheckedByConstraints != 2 {
+		t.Errorf("skipped %d of %d gear sets checked, want 1 of 2", result.SkippedByConstraints, result.CheckedByConstraints)
+	}
+	if len(result.OptimizedCandidates) != 1 || !googleProto.Equal(result.OptimizedCandidates[0], request.OptimizedCandidates[0]) {
+		t.Errorf("the aborted run carries optimized candidates %v, want the request's %v", result.OptimizedCandidates, request.OptimizedCandidates)
+	}
+}
+
+// The gem pre-pass keeps the equipped combination when it can regem it, and drops it as the baseline when the
+// constraints leave it no gems, so the constraint counts leave out a gear set in the equipped items either way: a Fury
+// warrior with three other heads read "1 of 4" at one hit floor and "2 of 3" at the next. Regemmed, the equipped items
+// are still checked, and leave when they fail, but they are not counted as skipped.
+func TestBulkSimConstraintCountsLeaveOutTheEquippedItems(t *testing.T) {
+	sim.RegisterAll()
+	const solidStarOfElune = 24033 // Stamina, which no gem of the preset gear is
+	request, baseline := mageRobeConstraintRequest()
+	regemmed := googleProto.Clone(baseline).(*proto.EquipmentSpec)
+	swapped := false
+	for slot, item := range regemmed.Items {
+		if slot != int(proto.ItemSlot_ItemSlotHead) && len(item.GetGems()) > 0 && item.Gems[0] != 0 && item.Gems[0] != solidStarOfElune {
+			item.Gems[0], swapped = solidStarOfElune, true
+			break
+		}
+	}
+	if !swapped {
+		t.Fatal("the gear set has no gem outside the head to swap; the case is unsuitable")
+	}
+
+	withoutEquipped := runBulkSim(request, nil, simsignals.CreateSignals())
+	request.Candidates = append(request.Candidates, &proto.BulkGearCandidate{Index: 2, Gear: regemmed})
+	withEquipped := runBulkSim(request, nil, simsignals.CreateSignals())
+	for name, result := range map[string]*proto.BulkSimResult{"without the equipped items": withoutEquipped, "with them regemmed": withEquipped} {
+		if result.Error != nil {
+			t.Fatalf("%s: the run failed: %s", name, result.Error.Message)
+		}
+		if result.SkippedByConstraints != 1 || result.CheckedByConstraints != 2 {
+			t.Errorf("%s: skipped %d of %d gear sets checked, want 1 of 2: the shoulderless one of the robe and it", name, result.SkippedByConstraints, result.CheckedByConstraints)
+		}
+		if len(result.TopResults) != 1 || result.TopResults[0].CandidateIndex != 0 {
+			t.Errorf("%s: %d rows, want the robe alone: the regemmed equipped items fail the floor too", name, len(result.TopResults))
+		}
+	}
+}
+
+func TestBulkSimGearIdentityKeyIgnoresGemsButTheMetaAndTheRingOrder(t *testing.T) {
+	gear := func(headGems, chestGems []int32, ring1, ring2 int32) *proto.EquipmentSpec {
+		items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotFinger2+1)
+		items[proto.ItemSlot_ItemSlotHead] = &proto.ItemSpec{Id: 1, Gems: headGems}
+		items[proto.ItemSlot_ItemSlotChest] = &proto.ItemSpec{Id: 2, Gems: chestGems}
+		items[proto.ItemSlot_ItemSlotFinger1] = &proto.ItemSpec{Id: ring1}
+		items[proto.ItemSlot_ItemSlotFinger2] = &proto.ItemSpec{Id: ring2}
+		return &proto.EquipmentSpec{Items: items}
+	}
+	base := bulkSimGearIdentityKey(gear([]int32{10, 11}, []int32{12}, 3, 4))
+	if got := bulkSimGearIdentityKey(gear([]int32{10, 21}, []int32{22}, 4, 3)); got != base {
+		t.Errorf("other non-meta gems and swapped rings give %q, want the same key %q", got, base)
+	}
+	if got := bulkSimGearIdentityKey(gear([]int32{20, 11}, []int32{12}, 3, 4)); got == base {
+		t.Errorf("another meta gem gives the same key %q", got)
 	}
 }

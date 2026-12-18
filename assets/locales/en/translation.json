@@ -941,10 +941,6 @@
 				"reforge_description": "These are the same settings the Suggest Gems button uses. The batch sim applies them to every gear set it simulates."
 			},
 			"iterations": "Iterations",
-			"use_legacy_bulk_sim": {
-				"label": "Use legacy single-stage sim",
-				"tooltip": "By default, Bulk Sim runs large batches in multiple stages: a low-iteration pass to find likely contenders, a medium-iteration refinement pass, and a final high-iteration pass for the best remaining gear sets. Enable this only to force the legacy high-stage-only behavior."
-			},
 			"freeze_ring": {
 				"label": "Freeze ring slot",
 				"tooltip": "Freeze one equipped ring to reduce combination counts"
@@ -980,13 +976,11 @@
 			"checking_constraints": "Checking stat constraints",
 			"baseline_round": "Running baseline round",
 			"refining_rounds": "Running refining rounds",
-			"low_iteration_rounds": "Running low iteration rounds",
-			"medium_iteration_rounds": "Running medium iteration rounds",
-			"high_iteration_rounds": "Running high iteration rounds",
+			"narrow_step": "Ranking gear sets: {{left}} → {{goal}}",
+			"sort_step": "Sorting top {{count}}",
 			"iterations_complete": "{{completed}} / {{total}}<br />iterations complete",
 			"seconds_remaining": "{{seconds}} seconds remaining",
-			"time_remaining": "{{time}} remaining",
-			"finalist_iteration_rounds": "Running finalist tie-breaker rounds"
+			"time_remaining": "{{time}} remaining"
 		},
 		"notifications": {
 			"bulk_sim_cancelled": "Bulk sim cancelled.",
@@ -2355,7 +2349,8 @@
 			"result": "±{{error}}% · {{iterations}} iterations",
 			"result_cap_reached": "±{{error}}% · cap reached · {{iterations}} iterations",
 			"running": "±{{error}}% → {{target}}%",
-			"running_target": "→ {{target}}%"
+			"running_target": "→ {{target}}%",
+			"running_order": "Order: {{settled}} of {{total}} pairs settled"
 		},
 		"warnings": {
 			"label": "Warnings",

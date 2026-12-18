@@ -5,6 +5,11 @@ import {
 	BulkCandidatesResult,
 	BulkCombinationCountRequest,
 	BulkCombinationCountResult,
+	BulkRankingCloseRequest,
+	BulkRankingDecideRequest,
+	BulkRankingDecideResult,
+	BulkRankingOpenRequest,
+	BulkRankingOpenResult,
 	BulkSimRequest,
 	BulkSimResult,
 	ComputeStatsRequest,
@@ -12,15 +17,12 @@ import {
 	PresimResolveResult,
 	ProgressMetrics,
 	RaidSimRequest,
-	RaidSimRequestSplitRequest,
-	RaidSimRequestSplitResult,
 	RaidSimResult,
 	RaidSimResultCombinationAddRequest,
 	RaidSimResultCombinationAddResult,
 	RaidSimResultCombinationCloseRequest,
 	RaidSimResultCombinationOpenRequest,
 	RaidSimResultCombinationOpenResult,
-	RaidSimResultCombinationRequest,
 	ReforgeOptimizeMode,
 	ReforgeOptimizeRequest,
 	ReforgeOptimizeResult,
@@ -223,7 +225,7 @@ export class WorkerPool {
 		worker.log(`Bulk sim request: candidates=${request.candidates.length} optimizedCandidates=${request.optimizedCandidates.length}`);
 		const id = request.requestId;
 
-		const iterations = request.baseRequest?.simOptions?.iterations ?? 3000;
+		const iterations = workAmountOf(request.baseRequest?.simOptions);
 		const result = await this.doAsyncRequest(SimRequest.bulkSimAsync, BulkSimRequest.toBinary(request), id, worker, onProgress, iterations, signals);
 
 		const bulkSimResult = result.finalBulkSimResult!;
@@ -245,14 +247,19 @@ export class WorkerPool {
 		return BulkCandidatesResult.fromBinary(result);
 	}
 
-	async raidSimRequestSplit(request: RaidSimRequestSplitRequest): Promise<RaidSimRequestSplitResult> {
-		const result = await this.makeApiCall(SimRequest.raidSimRequestSplit, RaidSimRequestSplitRequest.toBinary(request));
-		return RaidSimRequestSplitResult.fromBinary(result);
+	/** A Batch session lives in the worker at workerIndex, and every call of the run goes to that worker. */
+	async bulkRankingOpen(request: BulkRankingOpenRequest, workerIndex: number): Promise<BulkRankingOpenResult> {
+		return BulkRankingOpenResult.fromBinary(await this.makeApiCall(SimRequest.bulkRankingOpen, BulkRankingOpenRequest.toBinary(request), workerIndex));
 	}
 
-	async raidSimResultCombination(request: RaidSimResultCombinationRequest): Promise<RaidSimResult> {
-		const result = await this.makeApiCall(SimRequest.raidSimResultCombination, RaidSimResultCombinationRequest.toBinary(request));
-		return RaidSimResult.fromBinary(result);
+	async bulkRankingDecide(request: BulkRankingDecideRequest, workerIndex: number): Promise<BulkRankingDecideResult> {
+		return BulkRankingDecideResult.fromBinary(
+			await this.makeApiCall(SimRequest.bulkRankingDecide, BulkRankingDecideRequest.toBinary(request), workerIndex),
+		);
+	}
+
+	async bulkRankingClose(request: BulkRankingCloseRequest, workerIndex: number): Promise<void> {
+		await this.makeApiCall(SimRequest.bulkRankingClose, BulkRankingCloseRequest.toBinary(request), workerIndex);
 	}
 
 	/** A combination session lives in the worker at workerIndex, and every call of the run goes to that worker. */
