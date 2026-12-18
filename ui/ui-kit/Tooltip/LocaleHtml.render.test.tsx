@@ -1,7 +1,6 @@
-import '@i18n/config';
-
+import i18n from '@i18n/config';
 import { render } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { LocaleHtml } from './LocaleHtml';
 
@@ -30,5 +29,18 @@ describe('LocaleHtml', () => {
 
 	it('leaves a separator-bearing sentence intact', () => {
 		expect(html('Stats: haste. Then <span className="bold">more</span>')).toBe('Stats: haste. Then <span class="bold">more</span>');
+	});
+
+	it('logs no missing key for markup that is already translated', () => {
+		const { logger } = (i18n as unknown as { translator: { logger: { debug: boolean } } }).translator;
+		const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+		logger.debug = true;
+		try {
+			html('<span className="bold">Batch</span> plain');
+			expect(log.mock.calls.flat().join(' ')).not.toContain('missingKey');
+		} finally {
+			logger.debug = false;
+			log.mockRestore();
+		}
 	});
 });
