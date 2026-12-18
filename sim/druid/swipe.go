@@ -8,7 +8,7 @@ var swipeRank = spellData.Swipe.BySpellID(26997)
 
 func (druid *Druid) registerSwipeBearSpell() {
 	druid.Swipe = druid.RegisterSpell(Bear, core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: swipeRank.SpellID},
+		SpellID:        swipeRank.SpellID,
 		SpellSchool:    swipeRank.SpellSchool,
 		DefenseType:    swipeRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,

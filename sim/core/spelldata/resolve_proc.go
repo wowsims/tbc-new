@@ -21,9 +21,9 @@ type ProcOpt func(*core.Character, *core.ProcTrigger)
 // caller that needs them narrows the trigger itself.
 //
 // The trigger's ICD is the proc category's recovery alone. On a proc trigger spell,
-// RecoveryTime is a cooldown on casting the aura, which an item or enchant never casts. Proc
-// cooldowns in Forever evidence 0047, 0148. A damage shield is no proc trigger and keeps its RecoveryTime as the
-// wait between two reflections (DamageShieldLockout).
+// RecoveryTime is a cooldown on casting the aura, which an item or enchant never casts: Felsteel
+// Shield Spike's 5 s spaces none of its hits. Proc cooldowns in EV-0022. A damage shield is no proc
+// trigger and keeps its RecoveryTime as the wait between two reflections (DamageShieldLockout).
 //
 // ProcCharges is not a property of the trigger: it is how many times the buff acts before it drops,
 // which AuraConfig reads as the aura's MaxStacks.
@@ -31,7 +31,7 @@ type ProcOpt func(*core.Character, *core.ProcTrigger)
 // The character is needed for the procs-per-minute managers, which are bound to the weapon carrying
 // them.
 func ProcTrigger(character *core.Character, s *Spell, handler core.ProcHandler, opts ...ProcOpt) core.ProcTrigger {
-	decoded := DecodeProcTypeMask(s.ProcFlags, s.ProcHint)
+	decoded := s.DecodeProcs()
 
 	trigger := core.ProcTrigger{
 		Name:               s.Name,
@@ -82,9 +82,11 @@ func ChanceFrom(e *Effect) ProcOpt {
 // A weapon proc's listener, which the game files do not state: the game casts a "Chance on hit" effect and a
 // combat enchant off every eligible weapon hit, so the trigger hears them all and the weapon it
 // sits on decides which ones count. A hit that lands is enough, so a special that deals no damage,
-// such as Sunder Armor, rolls it too. The outcome stays what the spell's tooltip hint read, and the
-// aura-side proc-ness attribute goes: a weapon proc ignores proc-ness by its own rule. A rate option
-// that reads the mask has to come after this one.
+// such as Sunder Armor, rolls it too (EV-0024). The outcome stays what the spell's tooltip hint read,
+// and the aura-side proc-ness attribute goes: a weapon proc ignores proc-ness by its own rule. Core
+// skips the hits of a spell flagged SpellFlagSuppressWeaponProcs, which SpellConfig sets from the
+// row's attribute and on a spell that needs a shield, as Shield Slam (EV-0004). A rate option that
+// reads the mask has to come after this one.
 func WeaponProc() ProcOpt {
 	return func(_ *core.Character, trigger *core.ProcTrigger) {
 		trigger.Callback = core.CallbackOnSpellHitDealt

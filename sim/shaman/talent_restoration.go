@@ -56,7 +56,7 @@ func (shaman *Shaman) applyNaturesSwiftness() {
 	})
 
 	nsSpell = shaman.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 16188},
+		SpellID:     16188,
 		SpellSchool: core.SpellSchoolPhysical,
 		DefenseType: core.DefenseTypeMagic,
 		Flags:       core.SpellFlagAPL | core.SpellFlagNoOnCastComplete | SpellFlagInstant,

@@ -10,7 +10,7 @@ var multiShotRank = spellData.MultiShot.BySpellID(27021)
 
 func (hunter *Hunter) registerMultiShotSpell() {
 	hunter.MultiShot = hunter.RegisterRangedSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: multiShotRank.SpellID},
+		SpellID:        multiShotRank.SpellID,
 		SpellSchool:    multiShotRank.SpellSchool,
 		DefenseType:    multiShotRank.DefenseType,
 		ProcMask:       core.ProcMaskRangedSpecial,

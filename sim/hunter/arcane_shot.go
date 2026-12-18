@@ -8,7 +8,7 @@ var arcaneShotRank = spellData.ArcaneShot.BySpellID(27019)
 
 func (hunter *Hunter) registerArcaneShotSpell() {
 	hunter.ArcaneShot = hunter.RegisterRangedSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: arcaneShotRank.SpellID},
+		SpellID:        arcaneShotRank.SpellID,
 		SpellSchool:    arcaneShotRank.SpellSchool,
 		DefenseType:    arcaneShotRank.DefenseType,
 		ClassSpellMask: HunterSpellArcaneShot,

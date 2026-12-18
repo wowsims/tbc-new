@@ -13,7 +13,7 @@ var uaCoeff = uaTick.Coef
 
 func (warlock *Warlock) registerUnstableAffliction() {
 	warlock.UnstableAffliction = warlock.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: uaRank.SpellID},
+		SpellID:        uaRank.SpellID,
 		SpellSchool:    uaRank.SpellSchool,
 		DefenseType:    uaRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,

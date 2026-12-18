@@ -17,7 +17,7 @@ func (druid *Druid) registerThornsSpell() {
 	}
 
 	druid.RegisterSpell(Humanoid, core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: thornsRank.SpellID},
+		SpellID:        thornsRank.SpellID,
 		SpellSchool:    thornsRank.SpellSchool,
 		DefenseType:    thornsRank.DefenseType,
 		Flags:          core.SpellFlagAPL | core.SpellFlagHelpful,

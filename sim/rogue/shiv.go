@@ -16,7 +16,7 @@ func (rogue *Rogue) registerShivSpell() {
 	shivCostMod.Activate()
 
 	rogue.Shiv = rogue.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: shivRank.SpellID},
+		SpellID:        shivRank.SpellID,
 		SpellSchool:    shivRank.SpellSchool,
 		DefenseType:    shivRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeOHSpecial,

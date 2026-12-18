@@ -7,6 +7,7 @@ import (
 
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/dbcenums"
+	"github.com/wowsims/tbc/tools/database/overrides"
 )
 
 // What the tooltip says about a proc that its columns cannot, baked onto the row at generation.
@@ -57,6 +58,25 @@ func applyEnchantGrantHints(grant string, s *storeSpell) {
 	if s.ProcChanceSource == procChanceAlways && storeTooltipStatesAnUnknownRate(grant) {
 		s.ProcChanceSource = procChancePPM
 	}
+}
+
+// A proc the logs show rolling a rate where its column reads as none: the hand-kept list in
+// overrides.RatesOwed.
+func applyRateOwed(s *storeSpell) error {
+	for _, owed := range overrides.RatesOwed {
+		if owed.SpellID != s.ID {
+			continue
+		}
+		if owed.Reason == "" {
+			return fmt.Errorf("the rate owed by spell %d states no reason", s.ID)
+		}
+		if s.ProcChanceSource != procChanceAlways {
+			return fmt.Errorf("spell %d is listed as owing a rate, and the generator reads it as %v", s.ID, s.ProcChanceSource)
+		}
+		s.ProcChanceSource = procChancePPM
+		s.overrideNotes = append(s.overrideNotes, fmt.Sprintf("rate owed: ProcChanceSource %v -- %s", procChancePPM, owed.Source))
+	}
+	return nil
 }
 
 // A combat spell's roll as its enchantments state it, which is the one the game casts it at: the

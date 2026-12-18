@@ -22,7 +22,7 @@ func (rogue *Rogue) registerDeadlyPoisonSpell() {
 		return
 	}
 	rogue.DeadlyPoison = rogue.GetOrRegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 27187},
+		SpellID:        27187,
 		SpellSchool:    core.SpellSchoolNature,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellDamageProc,
@@ -71,7 +71,7 @@ func (rogue *Rogue) registerDeadlyPoisonSpell() {
 	})
 
 	rogue.ShivDeadlyPoison = rogue.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 27187, Tag: 1},
+		SpellID: 27187, Tag: 1,
 		SpellSchool:    core.SpellSchoolNature,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellDamageProc,
@@ -122,7 +122,7 @@ func (rogue *Rogue) registerWoundPoisonSpell() {
 	wpBaseDamage := 65.0
 
 	wpConfig := core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 27189},
+		SpellID:        27189,
 		SpellSchool:    core.SpellSchoolNature,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellDamageProc,
@@ -157,7 +157,7 @@ func (rogue *Rogue) registerInstantPoisonSpell() {
 	ipRange := 48
 
 	ipConfig := core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 26890},
+		SpellID:        26890,
 		SpellSchool:    core.SpellSchoolNature,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellDamageProc,

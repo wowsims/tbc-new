@@ -15,7 +15,7 @@ func TestFlatDamageTaken(t *testing.T) {
 
 	newSpell := func(id int32, school SpellSchool, flags SpellFlag) *Spell {
 		return fa.RegisterSpell(SpellConfig{
-			ActionID:         ActionID{SpellID: id},
+			SpellID:          id,
 			SpellSchool:      school,
 			ProcMask:         ProcMaskMeleeMHSpecial,
 			Flags:            SpellFlagBinary | flags,

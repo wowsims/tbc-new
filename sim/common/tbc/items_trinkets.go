@@ -165,7 +165,7 @@ func init() {
 		actionId := core.ActionID{ItemID: 27529}
 
 		healSpell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{SpellID: 33090},
+			SpellID:     33090,
 			ProcMask:    core.ProcMaskEmpty,
 			SpellSchool: core.SpellSchoolHoly,
 			DefenseType: core.DefenseTypeMagic,
@@ -243,7 +243,7 @@ func init() {
 		})
 
 		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{ItemID: 27770},
+			ItemID:      27770,
 			SpellSchool: core.SpellSchoolHoly,
 			ProcMask:    core.ProcMaskEmpty,
 
@@ -277,7 +277,7 @@ func init() {
 		character := agent.GetCharacter()
 
 		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{SpellID: 34587},
+			SpellID:     34587,
 			SpellSchool: core.SpellSchoolNature,
 			DefenseType: core.DefenseTypeMagic,
 
@@ -313,7 +313,7 @@ func init() {
 		character := agent.GetCharacter()
 
 		lightningBolt := character.RegisterSpell(core.SpellConfig{
-			ActionID:     core.ActionID{SpellID: 37661},
+			SpellID:      37661,
 			SpellSchool:  core.SpellSchoolNature,
 			DefenseType:  core.DefenseTypeMagic,
 			ProcMask:     core.ProcMaskEmpty,
@@ -407,7 +407,7 @@ func init() {
 		character := agent.GetCharacter()
 
 		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{ItemID: 30620},
+			ItemID:      30620,
 			SpellSchool: core.SpellSchoolNature,
 			DefenseType: core.DefenseTypeMagic, // Regeneration (38325)
 
@@ -591,7 +591,7 @@ func init() {
 		character := agent.GetCharacter()
 
 		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{SpellID: 39445},
+			SpellID:     39445,
 			SpellSchool: core.SpellSchoolHoly,
 			// Vengeance has no SpellCategories row. Kept as Melee so it keeps rolling its melee-crit-only outcome.
 			DefenseType: core.DefenseTypeMelee,
@@ -667,7 +667,7 @@ func init() {
 		)
 
 		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{ItemID: 35693},
+			ItemID:      35693,
 			SpellSchool: core.SpellSchoolNature,
 			ProcMask:    core.ProcMaskEmpty,
 
@@ -730,7 +730,7 @@ func init() {
 		})
 
 		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{ItemID: 28727},
+			ItemID:      28727,
 			SpellSchool: core.SpellSchoolPhysical,
 			ProcMask:    core.ProcMaskEmpty,
 
@@ -765,7 +765,7 @@ func init() {
 		aura := character.NewTemporaryStatsAura("Power Circle", core.ActionID{SpellID: 45042}, stats.Stats{stats.SpellDamage: 320, stats.HealingPower: 320}, duration)
 
 		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{ItemID: 34429},
+			ItemID:      34429,
 			SpellSchool: core.SpellSchoolPhysical,
 			ProcMask:    core.ProcMaskEmpty,
 

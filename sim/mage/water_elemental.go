@@ -13,7 +13,7 @@ func (mage *Mage) registerSummonWaterElementalSpell() {
 	}
 
 	mage.SummonWaterElemental = mage.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 31687},
+		SpellID:     31687,
 		DefenseType: core.DefenseTypeMagic,
 		Flags:       core.SpellFlagNoOnCastComplete | core.SpellFlagAPL,
 
@@ -102,7 +102,7 @@ func (we *WaterElemental) registerWaterboltSpell() {
 	waterboltCoefficient := 0.83300000429 // Per https://wago.tools/db2/SpellEffect?build=2.5.5.65295&filter%5BSpellID%5D=31707 Field: "BonusCoefficient"
 
 	we.Waterbolt = we.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 31707},
+		SpellID:        31707,
 		SpellSchool:    core.SpellSchoolFrost,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellDamage,

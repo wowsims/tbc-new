@@ -21,7 +21,7 @@ var AvengersShieldRankMap = spellData.AvengersShield
 // then jumping to additional nearby enemies. Affects 3 total targets.
 func (paladin *Paladin) registerAvengersShield(rankConfig shared.SpellData) {
 	paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: rankConfig.SpellID},
+		SpellID:        rankConfig.SpellID,
 		SpellSchool:    core.SpellSchoolHoly,
 		DefenseType:    core.DefenseTypeRanged,
 		ProcMask:       core.ProcMaskRangedSpecial,

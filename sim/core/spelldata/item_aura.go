@@ -99,7 +99,7 @@ func DamageShieldHits(s *Spell) core.ProcMask {
 	if s.ProcFlags == [2]uint32{} {
 		return core.ProcMaskUnknown
 	}
-	return DecodeProcTypeMask(s.ProcFlags, s.ProcHint).ProcMask
+	return s.DecodeProcs().ProcMask
 }
 
 // The time a spell's damage shield waits between two reflections: its ICD, or the cooldown

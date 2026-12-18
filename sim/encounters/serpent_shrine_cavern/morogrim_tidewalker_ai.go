@@ -119,7 +119,7 @@ func (ai *MorogrimAI) registerTidalWave(disableSlow bool) {
 	}
 
 	ai.TidalWave = ai.BossUnit.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 37730},
+		SpellID:     37730,
 		SpellSchool: core.SpellSchoolFrost,
 		DefenseType: core.DefenseTypeMagic,
 		ProcMask:    core.ProcMaskEmpty,
@@ -163,7 +163,7 @@ func (ai *MorogrimAI) registerEarthquake() {
 	}
 
 	ai.Earthquake = ai.BossUnit.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 37764},
+		SpellID:     37764,
 		SpellSchool: core.SpellSchoolPhysical,
 		DefenseType: core.DefenseTypeRanged,
 		ProcMask:    core.ProcMaskSpellDamage,

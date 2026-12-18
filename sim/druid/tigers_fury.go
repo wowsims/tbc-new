@@ -28,7 +28,7 @@ func (druid *Druid) registerTigersFurySpell() {
 	})
 
 	druid.TigersFury = druid.RegisterSpell(Cat, core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: tigersFuryRank.SpellID},
+		SpellID:        tigersFuryRank.SpellID,
 		ClassSpellMask: DruidSpellTigersFury,
 		Flags:          core.SpellFlagAPL,
 

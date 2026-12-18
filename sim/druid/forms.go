@@ -186,7 +186,7 @@ func (druid *Druid) RegisterCatFormAura() {
 
 func (druid *Druid) registerCatFormSpell() {
 	druid.CatForm = druid.RegisterSpell(Any, core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 768},
+		SpellID:        768,
 		ClassSpellMask: DruidSpellCatForm,
 		Flags:          core.SpellFlagNoOnCastComplete | core.SpellFlagAPL,
 
@@ -393,7 +393,7 @@ func (druid *Druid) RegisterMoonkinFormSpell() {
 	}
 
 	druid.MoonkinForm = druid.RegisterSpell(Any, core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 24858},
+		SpellID:        24858,
 		ClassSpellMask: DruidSpellMoonkinForm,
 		Flags:          core.SpellFlagNoOnCastComplete | core.SpellFlagAPL,
 

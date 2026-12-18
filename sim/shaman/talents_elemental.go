@@ -187,7 +187,7 @@ func (shaman *Shaman) applyElementalMastery() {
 	})
 
 	emSpell = shaman.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 16166},
+		SpellID:     16166,
 		SpellSchool: core.SpellSchoolNature,
 		DefenseType: core.DefenseTypeMagic,
 		Flags:       core.SpellFlagAPL | core.SpellFlagNoOnCastComplete | SpellFlagInstant,

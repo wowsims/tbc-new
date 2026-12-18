@@ -24,7 +24,7 @@ func (war *Warrior) registerExecute() {
 	})
 
 	spell := war.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: executeRank.SpellID},
+		SpellID:        executeRank.SpellID,
 		SpellSchool:    executeRank.SpellSchool,
 		DefenseType:    executeRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,

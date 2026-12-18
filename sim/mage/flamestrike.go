@@ -16,7 +16,7 @@ func (mage *Mage) registerFlamestrike(rankConfig shared.SpellData) {
 	flameStrikeDotCoefficient := 0.02999999933
 
 	spell := mage.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: rankConfig.SpellID},
+		SpellID:        rankConfig.SpellID,
 		SpellSchool:    core.SpellSchoolFire,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellDamage,

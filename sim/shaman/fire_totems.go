@@ -13,7 +13,7 @@ func searingTickCount(offset float64) int32 {
 
 func (shaman *Shaman) registerSearingTotemSpell() {
 	shaman.SearingTotem = shaman.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 25530},
+		SpellID:        25530,
 		SpellSchool:    core.SpellSchoolFire,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskEmpty,
@@ -77,7 +77,7 @@ func (shaman *Shaman) registerSearingTotemSpell() {
 
 func (shaman *Shaman) registerMagmaTotemSpell() {
 	shaman.MagmaTotem = shaman.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 25550},
+		SpellID:        25550,
 		SpellSchool:    core.SpellSchoolFire,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskEmpty,
@@ -125,7 +125,7 @@ func (shaman *Shaman) registerFireNovaTotemSpell() {
 	duration := time.Duration(4-shaman.Talents.ImprovedFireTotems) * time.Second
 
 	shaman.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 25537},
+		SpellID:        25537,
 		SpellSchool:    core.SpellSchoolFire,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskEmpty,

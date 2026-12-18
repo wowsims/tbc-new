@@ -17,7 +17,7 @@ func (warlock *Warlock) registerCurseOfDoom() {
 	}
 
 	warlock.CurseOfDoom = warlock.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: doomRank.SpellID},
+		SpellID:        doomRank.SpellID,
 		SpellSchool:    doomRank.SpellSchool,
 		DefenseType:    doomRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,

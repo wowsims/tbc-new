@@ -97,7 +97,7 @@ func (ai *MagtheridonAI) registerBlastNova() {
 		AttachMultiplicativePseudoStatBuff(&ai.BossUnit.PseudoStats.DamageTakenMultiplier, 2)
 
 	ai.BlastNova = ai.BossUnit.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 30616},
+		SpellID:     30616,
 		SpellSchool: core.SpellSchoolFire,
 
 		Cast: core.CastConfig{
@@ -138,7 +138,7 @@ func (ai *MagtheridonAI) registerBlastNova() {
 
 func (ai *MagtheridonAI) registerQuake() {
 	ai.Quake = ai.BossUnit.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 30576},
+		SpellID:     30576,
 		SpellSchool: core.SpellSchoolPhysical,
 
 		Cast: core.CastConfig{
@@ -177,7 +177,7 @@ func (ai *MagtheridonAI) registerQuake() {
 
 func (ai *MagtheridonAI) registerCleave() {
 	ai.Cleave = ai.BossUnit.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: 30619},
+		SpellID:          30619,
 		SpellSchool:      core.SpellSchoolPhysical,
 		DefenseType:      core.DefenseTypeMelee,
 		ProcMask:         core.ProcMaskMeleeMHSpecial,

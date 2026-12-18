@@ -52,6 +52,66 @@ func TestDecodeProcTypeMask(t *testing.T) {
 	if !slices.Equal(kill.Unsupported, []string{"KILL", "TARGET_DIES"}) {
 		t.Errorf("kill mask unsupported = %v, want [KILL TARGET_DIES]", kill.Unsupported)
 	}
+
+	// A landed hit is enough (EV-0024).
+	if melee.RequireDamageDealt {
+		t.Error("melee mask requires damage dealt")
+	}
+}
+
+// Quagmirran's Eye procs on the cast, Band of the Eternal Sage, with the same mask, on the hit (EV-0023).
+func TestDecodeProcsOfACastMask(t *testing.T) {
+	withRows(t, generatedSpells)
+	if got := Find(33297).DecodeProcs().Callback; got != core.CallbackOnCastComplete {
+		t.Errorf("Quagmirran's Eye decoded to callback %v, want the cast", got)
+	}
+	if sage := Find(35083).DecodeProcs(); sage.Callback != core.CallbackOnSpellHitDealt || sage.RequireDamageDealt {
+		t.Errorf("Band of the Eternal Sage decoded to callback %v, damage required %v, want a landed hit", sage.Callback, sage.RequireDamageDealt)
+	}
+}
+
+// The spells EV-0015 and EV-0017 count: a landed hit or tick of the first takes no partial resist, one of
+// the second takes them at its school's rate.
+func TestIsBinaryMatchesTheLogs(t *testing.T) {
+	withRows(t, generatedSpells)
+	binary := []int32{25387, 27072, 27013, 25454, 27157, 27087, 27088, 27189, 21992, 27223, 27217, 30546, 17877,
+		27179, 27150, 27169, 27168, 26992, 32700, 12654}
+	partial := []int32{31898, 20467, 27171, 26372, 28385, 25368, 34917, 27218, 27215, 27216, 26988, 25457, 27173}
+	for _, id := range binary {
+		if !Find(id).IsBinary() {
+			t.Errorf("%d %s is not binary", id, Find(id).Name)
+		}
+	}
+	for _, id := range partial {
+		if Find(id).IsBinary() {
+			t.Errorf("%d %s is binary", id, Find(id).Name)
+		}
+	}
+}
+
+// Bleed ticks ignore armor (EV-0019), and a spell that needs a shield rolls no weapon procs (EV-0004).
+func TestRowFlagsFollowTheLogs(t *testing.T) {
+	withRows(t, generatedSpells)
+	for _, id := range []int32{12721, 33745, 27008, 26867, 25208} {
+		if rowFlags(Find(id)).Matches(core.SpellFlagApplyArmorReduction) {
+			t.Errorf("%d %s meets armor", id, Find(id).Name)
+		}
+	}
+	if !rowFlags(Find(30356)).Matches(core.SpellFlagSuppressWeaponProcs) {
+		t.Error("Shield Slam rolls weapon procs")
+	}
+	if rowFlags(Find(25231)).Matches(core.SpellFlagSuppressWeaponProcs) {
+		t.Error("Cleave rolls no weapon procs")
+	}
+}
+
+// A dot takes its spell power when it is applied (EV-0020).
+func TestDotConfigSnapshots(t *testing.T) {
+	withRows(t, generatedSpells)
+	row := Find(27216)
+	if config := DotConfig(row, row.FirstAura(dbcenums.A_PERIODIC_DAMAGE)); config.OnSnapshot == nil {
+		t.Error("Corruption's dot takes no snapshot")
+	}
 }
 
 // What the parser attaches on TBC's stats, and what it leaves out: a modifier that names its spells by

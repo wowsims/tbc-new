@@ -10,7 +10,7 @@ var hurricaneRank = spellData.Hurricane.BySpellID(27012)
 
 func (druid *Druid) registerHurricaneSpell() {
 	druid.Hurricane = druid.RegisterSpell(Humanoid|Moonkin, core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: hurricaneRank.SpellID},
+		SpellID:        hurricaneRank.SpellID,
 		SpellSchool:    hurricaneRank.SpellSchool,
 		DefenseType:    hurricaneRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,
@@ -49,7 +49,7 @@ func (druid *Druid) registerHurricaneSpell() {
 	})
 
 	druid.Hurricane.RelatedDotSpell = druid.Unit.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 42230},
+		SpellID:        42230,
 		SpellSchool:    core.SpellSchoolNature,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellDamage,

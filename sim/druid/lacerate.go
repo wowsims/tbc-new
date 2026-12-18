@@ -14,7 +14,7 @@ func (druid *Druid) registerLacerateSpell() {
 	tickDamageBase := lacerateTick.Tick
 
 	druid.Lacerate = druid.RegisterSpell(Bear, core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: lacerateRank.SpellID},
+		SpellID:        lacerateRank.SpellID,
 		SpellSchool:    lacerateRank.SpellSchool,
 		DefenseType:    lacerateRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,

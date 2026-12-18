@@ -13,7 +13,7 @@ func (rogue *Rogue) registerExposeArmorSpell() {
 	})
 
 	rogue.ExposeArmor = rogue.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: exposeArmorRank.SpellID},
+		SpellID:        exposeArmorRank.SpellID,
 		SpellSchool:    exposeArmorRank.SpellSchool,
 		DefenseType:    exposeArmorRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,

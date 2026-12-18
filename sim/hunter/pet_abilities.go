@@ -44,7 +44,7 @@ func (hp *HunterPet) NewPetAbility(abilityType PetAbilityType) *core.Spell {
 
 func (hp *HunterPet) registerKillCommandSpell() {
 	hp.KillCommand = hp.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 34027},
+		SpellID:        34027,
 		SpellSchool:    core.SpellSchoolPhysical,
 		DefenseType:    core.DefenseTypeMelee,
 		ProcMask:       core.ProcMaskEmpty,
@@ -73,7 +73,7 @@ func (hp *HunterPet) registerKillCommandSpell() {
 
 func (hp *HunterPet) newBite() *core.Spell {
 	return hp.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 27050},
+		SpellID:     27050,
 		SpellSchool: core.SpellSchoolPhysical,
 		DefenseType: core.DefenseTypeMelee,
 		ProcMask:    core.ProcMaskMeleeMHSpecial,
@@ -110,7 +110,7 @@ func (hp *HunterPet) newBite() *core.Spell {
 
 func (hp *HunterPet) newClaw() *core.Spell {
 	return hp.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 27049},
+		SpellID:     27049,
 		SpellSchool: core.SpellSchoolPhysical,
 		DefenseType: core.DefenseTypeMelee,
 		ProcMask:    core.ProcMaskMeleeMHSpecial,
@@ -143,7 +143,7 @@ func (hp *HunterPet) newClaw() *core.Spell {
 
 func (hp *HunterPet) newGore() *core.Spell {
 	return hp.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 35298},
+		SpellID:     35298,
 		SpellSchool: core.SpellSchoolPhysical,
 		DefenseType: core.DefenseTypeMelee,
 		ProcMask:    core.ProcMaskMeleeMHSpecial,
@@ -179,7 +179,7 @@ func (hp *HunterPet) newGore() *core.Spell {
 
 func (hp *HunterPet) newLightningBreath() *core.Spell {
 	return hp.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 25012},
+		SpellID:     25012,
 		SpellSchool: core.SpellSchoolNature,
 		DefenseType: core.DefenseTypeMagic,
 		ProcMask:    core.ProcMaskSpellDamage,
@@ -214,7 +214,7 @@ func (hp *HunterPet) newFireBreath() *core.Spell {
 	baseDmg := 43.5 // 37 + 0.65 * (pet level - spell level)
 
 	return hp.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 35323},
+		SpellID:     35323,
 		SpellSchool: core.SpellSchoolFire,
 		DefenseType: core.DefenseTypeMagic,
 		ProcMask:    core.ProcMaskSpellDamage,
@@ -271,7 +271,7 @@ func (hp *HunterPet) newFireBreath() *core.Spell {
 func (hp *HunterPet) newScreech() *core.Spell {
 	auraArray := hp.NewEnemyAuraArray(core.ScreechAura)
 	return hp.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 27051},
+		SpellID:     27051,
 		SpellSchool: core.SpellSchoolPhysical,
 		DefenseType: core.DefenseTypeMelee,
 		ProcMask:    core.ProcMaskMeleeMHSpecial,

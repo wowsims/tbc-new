@@ -75,8 +75,8 @@ func seconds(values ...float64) []time.Duration {
 // A spell that records when it lands.
 func recordedSpellConfig(id int32, landedAt *[]time.Duration) SpellConfig {
 	return SpellConfig{
-		ActionID: ActionID{SpellID: id},
-		Flags:    SpellFlagAPL,
+		SpellID: id,
+		Flags:   SpellFlagAPL,
 		ApplyEffects: func(sim *Simulation, _ *Unit, _ *Spell) {
 			*landedAt = append(*landedAt, sim.CurrentTime)
 		},

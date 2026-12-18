@@ -3,7 +3,7 @@
 - Claim: A level 70 player gains 2.5 × the landed damage / c in rage from damage taken, where c follows the attacker's
   level, not the player's: about 274.7 for a level 70 attacker, 279 for level 71 and 288.7 for level 73. No kind of
   damage doubles it.
-- Sources: 35 players' event streams in 33 of the fights EV-0004 lists, three of them warriors in
+- Sources: 35 players' event streams in 33 of the fights EV-0005 lists, three of them warriors in
   tThzcDrNyYnqGpkj:37: 24 protection warriors (Prince, Maulgar, Gruul, Morogrim, Void Reaver, Vashj), 6 fury warriors
   and 5 Guardian druids (Void Reaver). The fights: 1ZM9W3yKQJYdqpwj:3, 2Hzhkr3GXgYw7ZdL:46, 3LwRvxZahtgbpCPB:4,
   4WPdYbTKA81cNMZ6:2, 6FQ3dDV7ACKNzqka:60, 6zXPbZh4txqgCLcp:67, 7BAfrKpzVgTNWXCn:53, 9mjWfb7NDZFCgAaQ:31,

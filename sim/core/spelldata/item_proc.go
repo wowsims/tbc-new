@@ -43,7 +43,7 @@ func itemProcUnsupported(trigger *Spell, isWeaponProc bool, isEnchant bool, item
 		return []string{"no row in the store"}
 	}
 
-	decoded := DecodeProcTypeMask(trigger.ProcFlags, trigger.ProcHint)
+	decoded := trigger.DecodeProcs()
 
 	// No ProcTypeMask can state either: a trigger restricted to one named ability, and one
 	// restricted to an outcome the mask has no bit for.

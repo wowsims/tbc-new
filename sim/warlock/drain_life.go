@@ -24,7 +24,7 @@ func (warlock *Warlock) registerDrainLife() {
 	soulSiphonPerAffliction := spellData.SoulSiphon.Effect(shared.A_DUMMY, 0).FractionAt(warlock.Talents.SoulSiphon)
 
 	warlock.DrainLife = warlock.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: drainLifeRank.SpellID},
+		SpellID:        drainLifeRank.SpellID,
 		SpellSchool:    drainLifeRank.SpellSchool,
 		DefenseType:    drainLifeRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,

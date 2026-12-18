@@ -9,7 +9,7 @@ var shredRank = spellData.Shred.BySpellID(27002)
 
 func (druid *Druid) registerShredSpell() {
 	druid.Shred = druid.RegisterSpell(Cat, core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: shredRank.SpellID},
+		SpellID:        shredRank.SpellID,
 		SpellSchool:    shredRank.SpellSchool,
 		DefenseType:    shredRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,

@@ -14,7 +14,7 @@ func (mage *Mage) registerDragonsBreathSpell() {
 	}
 
 	mage.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: dragonsBreathRank.SpellID},
+		SpellID:        dragonsBreathRank.SpellID,
 		SpellSchool:    dragonsBreathRank.SpellSchool,
 		DefenseType:    dragonsBreathRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,

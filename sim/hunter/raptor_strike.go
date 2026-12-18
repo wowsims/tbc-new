@@ -10,7 +10,7 @@ var raptorStrikeRank = spellData.RaptorStrike.BySpellID(27014)
 
 func (hunter *Hunter) registerRaptorStrikeSpell() {
 	hunter.RaptorStrike = hunter.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: raptorStrikeRank.SpellID},
+		SpellID:        raptorStrikeRank.SpellID,
 		SpellSchool:    raptorStrikeRank.SpellSchool,
 		DefenseType:    raptorStrikeRank.DefenseType,
 		ClassSpellMask: HunterSpellRaptorStrike,

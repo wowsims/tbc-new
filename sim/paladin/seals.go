@@ -237,7 +237,7 @@ func (paladin *Paladin) registerSealOfRighteousness(seal seal) {
 	 */
 
 	judgeSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: seal.judge.spellID},
+		SpellID:        seal.judge.spellID,
 		SpellSchool:    core.SpellSchoolHoly,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellDamage,
@@ -273,7 +273,7 @@ func (paladin *Paladin) registerSealOfRighteousness(seal seal) {
 	//   2H: damage = (1.20 * SoRcoef * Speed) - (QualityModifier * Speed * 0.03) + (0.03 * AvgWeaponDmg) + (0.108 * Speed * SP)
 	sorCoef := seal.proc.value * 1.2 * 1.03 / 100
 	procSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: seal.proc.spellID},
+		SpellID:     seal.proc.spellID,
 		SpellSchool: core.SpellSchoolHoly,
 		DefenseType: core.DefenseTypeMelee,
 		ProcMask:    core.ProcMaskMeleeMHSpecial,
@@ -329,7 +329,7 @@ func (paladin *Paladin) registerSealOfRighteousness(seal seal) {
 	aura.Tag = TwistTag
 
 	paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: seal.spellID},
+		SpellID:        seal.spellID,
 		ClassSpellMask: SpellMaskSealOfRighteousness,
 		SpellSchool:    core.SpellSchoolHoly,
 		DefenseType:    core.DefenseTypeMagic,
@@ -369,7 +369,7 @@ func (paladin *Paladin) registerSealOfLight(seal seal) {
 	paladin.JudgementAuras = append(paladin.JudgementAuras, judgementOfLightAuras)
 
 	judgeSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: seal.judge.spellID},
+		SpellID:          seal.judge.spellID,
 		SpellSchool:      core.SpellSchoolHoly,
 		DefenseType:      core.DefenseTypeMagic,
 		ProcMask:         core.ProcMaskEmpty,
@@ -384,7 +384,7 @@ func (paladin *Paladin) registerSealOfLight(seal seal) {
 	})
 
 	procSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: seal.proc.spellID},
+		SpellID:          seal.proc.spellID,
 		ClassSpellMask:   SpellMaskSealOfLight,
 		SpellSchool:      core.SpellSchoolHoly,
 		ProcMask:         core.ProcMaskSpellHealing,
@@ -410,7 +410,7 @@ func (paladin *Paladin) registerSealOfLight(seal seal) {
 	})
 
 	paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: seal.spellID},
+		SpellID:        seal.spellID,
 		ClassSpellMask: SpellMaskSealOfLight,
 		SpellSchool:    core.SpellSchoolHoly,
 		DefenseType:    core.DefenseTypeMagic,
@@ -445,7 +445,7 @@ func (paladin *Paladin) registerSealOfWisdom(seal seal) {
 	paladin.JudgementAuras = append(paladin.JudgementAuras, judgementOfWisdomAuras)
 
 	judgeSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: seal.judge.spellID},
+		SpellID:          seal.judge.spellID,
 		SpellSchool:      core.SpellSchoolHoly,
 		DefenseType:      core.DefenseTypeMagic,
 		ProcMask:         core.ProcMaskEmpty,
@@ -460,7 +460,7 @@ func (paladin *Paladin) registerSealOfWisdom(seal seal) {
 	})
 	sealManaMetrics := paladin.Unit.NewManaMetrics(core.ActionID{SpellID: seal.proc.spellID})
 	procSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: seal.proc.spellID},
+		SpellID:          seal.proc.spellID,
 		ClassSpellMask:   SpellMaskSealOfWisdom,
 		SpellSchool:      core.SpellSchoolHoly,
 		ProcMask:         core.ProcMaskEmpty,
@@ -486,7 +486,7 @@ func (paladin *Paladin) registerSealOfWisdom(seal seal) {
 		},
 	})
 	paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: seal.spellID},
+		SpellID:        seal.spellID,
 		ClassSpellMask: SpellMaskSealOfWisdom,
 		SpellSchool:    core.SpellSchoolHoly,
 		DefenseType:    core.DefenseTypeMagic,
@@ -530,7 +530,7 @@ func (paladin *Paladin) registerSealOfJustice(seal seal) {
 	paladin.JudgementAuras = append(paladin.JudgementAuras, judgementOfJusticeAuras)
 
 	judgeSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: seal.judge.spellID},
+		SpellID:          seal.judge.spellID,
 		SpellSchool:      core.SpellSchoolHoly,
 		DefenseType:      core.DefenseTypeMagic,
 		ProcMask:         core.ProcMaskEmpty,
@@ -544,7 +544,7 @@ func (paladin *Paladin) registerSealOfJustice(seal seal) {
 		},
 	})
 	procSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: seal.proc.spellID},
+		SpellID:          seal.proc.spellID,
 		ClassSpellMask:   SpellMaskSealOfJustice,
 		SpellSchool:      core.SpellSchoolHoly,
 		DefenseType:      core.DefenseTypeMagic,
@@ -566,7 +566,7 @@ func (paladin *Paladin) registerSealOfJustice(seal seal) {
 		},
 	})
 	paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: seal.spellID},
+		SpellID:        seal.spellID,
 		ClassSpellMask: SpellMaskSealOfJustice,
 		SpellSchool:    core.SpellSchoolHoly,
 		DefenseType:    core.DefenseTypeMagic,
@@ -616,7 +616,7 @@ func (paladin *Paladin) registerSealOfTheCrusader(seal seal) {
 	paladin.JudgementAuras = append(paladin.JudgementAuras, judgementOfTheCrusaderAuras)
 
 	judgeSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: seal.judge.spellID},
+		SpellID:          seal.judge.spellID,
 		SpellSchool:      core.SpellSchoolHoly,
 		DefenseType:      core.DefenseTypeMagic,
 		ProcMask:         core.ProcMaskEmpty,
@@ -679,7 +679,7 @@ func (paladin *Paladin) registerSealOfTheCrusader(seal seal) {
 // Unleashing this Seal's energy will judge an enemy, instantly causing 295 to 325 Holy damage at the cost of health equal to 33% of the damage caused.
 func (paladin *Paladin) registerSealOfBlood() {
 	judgeSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: 31898},
+		SpellID:          31898,
 		SpellSchool:      core.SpellSchoolHoly,
 		DefenseType:      core.DefenseTypeMelee,
 		ProcMask:         core.ProcMaskMeleeMHSpecial,
@@ -706,7 +706,7 @@ func (paladin *Paladin) registerSealOfBlood() {
 		},
 	})
 	procSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 31893},
+		SpellID:        31893,
 		ClassSpellMask: SpellMaskSealOfBlood,
 		SpellSchool:    core.SpellSchoolHoly,
 		DefenseType:    core.DefenseTypeMelee,
@@ -744,7 +744,7 @@ func (paladin *Paladin) registerSealOfBlood() {
 		},
 	})
 	paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 31892},
+		SpellID:        31892,
 		ClassSpellMask: SpellMaskSealOfBlood,
 		SpellSchool:    core.SpellSchoolHoly,
 		DefenseType:    core.DefenseTypeMagic,
@@ -778,7 +778,7 @@ func (paladin *Paladin) registerSealOfBlood() {
 func (paladin *Paladin) registerSealOfVengeance() {
 	holyVengeanceTag := "Holy Vengeance"
 	judgeSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: 31804},
+		SpellID:          31804,
 		SpellSchool:      core.SpellSchoolHoly,
 		DefenseType:      core.DefenseTypeMagic,
 		ProcMask:         core.ProcMaskEmpty,
@@ -802,7 +802,7 @@ func (paladin *Paladin) registerSealOfVengeance() {
 		},
 	})
 	procSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: 42463},
+		SpellID:          42463,
 		ClassSpellMask:   SpellMaskSealOfVengeance,
 		SpellSchool:      core.SpellSchoolHoly,
 		DefenseType:      core.DefenseTypeMagic,
@@ -817,7 +817,7 @@ func (paladin *Paladin) registerSealOfVengeance() {
 		},
 	})
 	holyVengeanceDot := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: 31803},
+		SpellID:          31803,
 		ClassSpellMask:   SpellMaskSealOfVengeance,
 		SpellSchool:      core.SpellSchoolHoly,
 		DefenseType:      core.DefenseTypeMagic,
@@ -883,7 +883,7 @@ func (paladin *Paladin) registerSealOfVengeance() {
 		},
 	})
 	paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 31801},
+		SpellID:        31801,
 		ClassSpellMask: SpellMaskSealOfVengeance,
 		SpellSchool:    core.SpellSchoolHoly,
 		DefenseType:    core.DefenseTypeMagic,
@@ -920,7 +920,7 @@ func (paladin *Paladin) registerSealOfCommandRank(seal seal) {
 	minDamage := seal.judge.minDamage
 	maxDamage := seal.judge.maxDamage
 	judgeSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: seal.judge.spellID},
+		SpellID:     seal.judge.spellID,
 		SpellSchool: core.SpellSchoolHoly,
 		// The judgement spell itself (20425 .. 27172) is a dummy that triggers the damage spell
 		// (20467, 20963 .. 20966, 27171), and that one is Melee in SpellCategories.
@@ -951,7 +951,7 @@ func (paladin *Paladin) registerSealOfCommandRank(seal seal) {
 	})
 
 	procSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: seal.proc.spellID},
+		SpellID:        seal.proc.spellID,
 		ClassSpellMask: SpellMaskSealOfCommand,
 		SpellSchool:    core.SpellSchoolHoly,
 		DefenseType:    core.DefenseTypeMelee,

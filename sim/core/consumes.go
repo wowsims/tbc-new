@@ -60,7 +60,7 @@ func applyConsumeEffects(agent Agent, partyBuffs *proto.PartyBuffs) {
 				return GiftOfArthasAura(target)
 			})
 			procSpell := character.RegisterSpell(SpellConfig{
-				ActionID:    ActionID{SpellID: 11374},
+				SpellID:     11374,
 				SpellSchool: SpellSchoolNature,
 				ProcMask:    ProcMaskEmpty,
 

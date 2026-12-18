@@ -530,7 +530,7 @@ func (druid *Druid) applyImprovedLeaderOfThePack() {
 	// Improved LotP: crits heal the druid for 2/4% max health, 6s ICD.
 	healthShare := 0.02 * float64(druid.Talents.ImprovedLeaderOfThePack)
 	healingSpell := druid.RegisterSpell(Cat|Bear, core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: 34299},
+		SpellID:          34299,
 		SpellSchool:      core.SpellSchoolPhysical,
 		ProcMask:         core.ProcMaskEmpty,
 		Flags:            core.SpellFlagHelpful | core.SpellFlagNoOnCastComplete | core.SpellFlagPassiveSpell | core.SpellFlagIgnoreModifiers,

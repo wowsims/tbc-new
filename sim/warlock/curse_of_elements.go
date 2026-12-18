@@ -11,7 +11,7 @@ func (warlock *Warlock) registerCurseOfElements() {
 		return core.CurseOfElementsAura(target, 1, warlock.Talents.Malediction)
 	})
 	warlock.CurseOfElements = warlock.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: curseOfElementsRank.SpellID},
+		SpellID:        curseOfElementsRank.SpellID,
 		SpellSchool:    curseOfElementsRank.SpellSchool,
 		DefenseType:    curseOfElementsRank.DefenseType,
 		ProcMask:       core.ProcMaskEmpty,

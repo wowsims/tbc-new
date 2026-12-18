@@ -73,10 +73,10 @@ func TestChannelClipHoldsWhenTheNextActionRecastsIt(t *testing.T) {
 			var spell *Spell
 			sim, fw, _ := setupFakeRageRotationWith(func(char *Character) {
 				spell = char.RegisterSpell(SpellConfig{
-					ActionID: ActionID{SpellID: channelID},
-					Flags:    SpellFlagAPL | SpellFlagChanneled,
-					Cast:     CastConfig{DefaultCast: Cast{GCD: GCDDefault}, IgnoreHaste: true},
-					Dot:      DotConfig{Aura: Aura{Label: "Test Channel"}, NumberOfTicks: 5, TickLength: time.Second},
+					SpellID: channelID,
+					Flags:   SpellFlagAPL | SpellFlagChanneled,
+					Cast:    CastConfig{DefaultCast: Cast{GCD: GCDDefault}, IgnoreHaste: true},
+					Dot:     DotConfig{Aura: Aura{Label: "Test Channel"}, NumberOfTicks: 5, TickLength: time.Second},
 					ApplyEffects: func(sim *Simulation, target *Unit, spell *Spell) {
 						castAt = append(castAt, sim.CurrentTime)
 						spell.Dot(target).Apply(sim)
@@ -117,8 +117,8 @@ func newChannelCutTest(id int32, tick time.Duration) *channelCutTest {
 	ct.schedTest = newSchedTest(func(_ *schedTest, char *Character) {
 		ct.filler = char.RegisterSpell(instantConfig(910112, &ct.fillerAt))
 		ct.channel = char.RegisterSpell(SpellConfig{
-			ActionID: ActionID{SpellID: id},
-			Flags:    SpellFlagAPL | SpellFlagChanneled,
+			SpellID: id,
+			Flags:   SpellFlagAPL | SpellFlagChanneled,
 			Cast: CastConfig{
 				DefaultCast: Cast{GCD: GCDDefault},
 				IgnoreHaste: true,

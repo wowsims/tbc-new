@@ -2,6 +2,7 @@ package spelldata
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/dbcenums"
@@ -48,10 +49,16 @@ type ProcTypeInfo struct {
 // outcome core.ProcHintOutcomeTaken names is the caller's too, for the same reason. All the decode
 // takes from that hint is that the trigger is an outcome carrying no damage.
 func DecodeProcTypeMask(mask [2]uint32, hint core.ProcHint) ProcTypeInfo {
+	return decodeProcTypeMask(mask, hint, false)
+}
+
+func decodeProcTypeMask(mask [2]uint32, hint core.ProcHint, castMaskOnHit bool) ProcTypeInfo {
 	info := ProcTypeInfo{RequireDamageDealt: true}
 	word := mask[0]
 
-	// Counted swings in Forever evidence 0136.
+	// White swings, which TBC's core also hears from Heroic Strike and Cleave, registered on the
+	// main-hand mask with its auto bit: Windfury Totem's mask procs from those and no other special
+	// (EV-0005).
 	if word&dbcenums.PROC_FLAG_DEAL_MELEE_SWING != 0 {
 		info.ProcMask |= core.ProcMaskMeleeWhiteHit
 		info.HearsCountedSwings = true
@@ -118,9 +125,10 @@ func DecodeProcTypeMask(mask [2]uint32, hint core.ProcHint) ProcTypeInfo {
 		castWord&^(dbcenums.PROC_FLAG_DEAL_HARMFUL_SPELL|dbcenums.PROC_FLAG_DEAL_HELPFUL_SPELL) == 0
 
 	// Whether the cast itself is the trigger. A mask of only the harmful-spell bit does not care
-	// whether the spell landed. Any other spell-bit mask is a cast on the tooltip's word alone. Cast
-	// triggers in Forever evidence 0094.
-	castOnly := spellCastMask && (castWord == dbcenums.PROC_FLAG_DEAL_HARMFUL_SPELL || hint.Matches(core.ProcHintCastTrigger))
+	// whether the spell landed: Quagmirran's Eye procs on the cast, a resisted one too (EV-0023).
+	// Band of the Eternal Sage states the same mask and procs on the hit, which no column tells apart,
+	// so DecodeProcs lists it. Any other spell-bit mask is a cast on the tooltip's word alone.
+	castOnly := !castMaskOnHit && spellCastMask && (castWord == dbcenums.PROC_FLAG_DEAL_HARMFUL_SPELL || hint.Matches(core.ProcHintCastTrigger))
 
 	// A tooltip naming an outcome is the exception to all of it: a crit is only known once the
 	// hit resolves, so those stay on hit-dealt.
@@ -130,10 +138,9 @@ func DecodeProcTypeMask(mask [2]uint32, hint core.ProcHint) ProcTypeInfo {
 	} else if word&procFlagAnyDirectDealt != 0 {
 		info.Callback |= core.CallbackOnSpellHitDealt
 
-		// Damage requirement in Forever evidence 0021, 0226.
-		if word&dbcenums.PROC_FLAG_DEAL_HARMFUL_SPELL != 0 && word&procFlagAnyAttackDealt == 0 {
-			info.RequireDamageDealt = false
-		}
+		// A landed hit is enough, damage or none: a landed Sunder Armor procs Dragonspine Trophy,
+		// Madness of the Betrayer and Band of the Eternal Champion (EV-0024).
+		info.RequireDamageDealt = false
 	}
 
 	if word&dbcenums.PROC_FLAG_DEAL_HARMFUL_PERIODIC != 0 {
@@ -243,6 +250,16 @@ func DecodeProcTypeMask(mask [2]uint32, hint core.ProcHint) ProcTypeInfo {
 	info.Unsupported = unsupportedProcFlags(mask)
 
 	return info
+}
+
+// The procs whose mask reads as a cast trigger and that fire on the hit instead: Band of the Eternal
+// Sage's 35083 (EV-0023).
+var hitTriggersOfACastMask = []int32{35083}
+
+// The listener the spell's own ProcTypeMask and tooltip hint describe, with the listed hit triggers
+// moved off the cast.
+func (s *Spell) DecodeProcs() ProcTypeInfo {
+	return decodeProcTypeMask(s.ProcFlags, s.ProcHint, slices.Contains(hitTriggersOfACastMask, s.ID))
 }
 
 // TBC's core has no kill or target-dies callback, so the kill bit and the target-dies bit are named here, where

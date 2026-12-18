@@ -11,7 +11,7 @@ func (mage *Mage) registerFireballSpell() {
 	fireballTick := fireballRank.Periodic.(shared.SpellDataPeriodic)
 
 	mage.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: fireballRank.SpellID},
+		SpellID:        fireballRank.SpellID,
 		SpellSchool:    fireballRank.SpellSchool,
 		DefenseType:    fireballRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,

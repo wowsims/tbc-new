@@ -9,7 +9,7 @@ var frostNovaRank = spellData.FrostNova.BySpellID(27088)
 func (mage *Mage) registerFrostNovaSpell() {
 
 	mage.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: frostNovaRank.SpellID},
+		SpellID:        frostNovaRank.SpellID,
 		SpellSchool:    frostNovaRank.SpellSchool,
 		DefenseType:    frostNovaRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,

@@ -116,7 +116,7 @@ func (ai *ArchimondeAI) registerFear(fearDurationSeconds float64) {
 	}
 
 	ai.Fear = ai.BossUnit.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: archimondeFearSpellID},
+		SpellID:     archimondeFearSpellID,
 		SpellSchool: core.SpellSchoolShadow,
 		ProcMask:    core.ProcMaskEmpty,
 		Flags:       core.SpellFlagAPL,

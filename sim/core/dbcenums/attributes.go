@@ -50,11 +50,6 @@ const (
 	// A periodic effect whose ticks roll a critical strike.
 	ATTR_EX_8_PERIODIC_CAN_CRIT uint32 = 0x200
 
-	// Two bits that decide how much armor a spell's periodic physical damage meets, most item bleeds
-	// aside, though neither name says so (Forever evidence 0194).
-	ATTR_DO_NOT_SHEATHE uint32 = 0x40000
-	ATTR_EX_6_BIT_21    uint32 = 0x200000
-
 	ATTR_EX_11_SCALES_WITH_ITEM_LEVEL uint32 = 0x4
 
 	ATTR_EX_12_ONLY_PROC_FROM_CLASS_ABILITIES uint32 = 0x80000000

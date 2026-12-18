@@ -8,7 +8,7 @@ func (mage *Mage) registerSlowSpell() {
 	}
 
 	mage.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 31589},
+		SpellID:        31589,
 		ClassSpellMask: MageSpellSlow,
 		SpellSchool:    core.SpellSchoolArcane,
 		DefenseType:    core.DefenseTypeMagic,

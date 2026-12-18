@@ -15,7 +15,7 @@ func (druid *Druid) registerRavageSpell() {
 	const highHpCritPercentBonus = 50.0
 
 	druid.Ravage = druid.RegisterSpell(Cat, core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: ravageRank.SpellID},
+		SpellID:          ravageRank.SpellID,
 		SpellSchool:      ravageRank.SpellSchool,
 		DefenseType:      ravageRank.DefenseType,
 		ProcMask:         core.ProcMaskMeleeMHSpecial,

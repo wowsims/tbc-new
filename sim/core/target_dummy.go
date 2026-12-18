@@ -14,24 +14,20 @@ type TargetDummy struct {
 func NewTargetDummy(dummyIndex int, party *Party, partyIndex int) *TargetDummy {
 	name := fmt.Sprintf("Target Dummy %d", dummyIndex+1)
 	td := &TargetDummy{
-		Character: Character{
-			Unit: Unit{
-				Type:        PlayerUnit,
-				Index:       int32(party.Index*5 + partyIndex),
-				Level:       CharacterLevel,
-				PseudoStats: stats.NewPseudoStats(),
-				auraTracker: newAuraTracker(),
-				Metrics:     NewUnitMetrics(),
+		Type:        PlayerUnit,
+		Index:       int32(party.Index*5 + partyIndex),
+		Level:       CharacterLevel,
+		PseudoStats: stats.NewPseudoStats(),
+		auraTracker: newAuraTracker(),
+		Metrics:     NewUnitMetrics(),
 
-				StatDependencyManager: stats.NewStatDependencyManager(),
-				ReactionTime:          NeverExpires,
-			},
-			Name:       name,
-			Party:      party,
-			PartyIndex: partyIndex,
-			baseStats: stats.Stats{
-				stats.Health: 10000,
-			},
+		StatDependencyManager: stats.NewStatDependencyManager(),
+		ReactionTime:          NeverExpires,
+		Name:                  name,
+		Party:                 party,
+		PartyIndex:            partyIndex,
+		baseStats: stats.Stats{
+			stats.Health: 10000,
 		},
 	}
 
