@@ -7,7 +7,7 @@ import { useDisplayMetrics } from '@sim/hooks/useDisplayMetrics';
 import { usePlayerStore } from '@sim/hooks/usePlayerStore';
 import { useStatWeights } from '@sim/hooks/useStatWeights';
 import { useStoreSubscribe } from '@sim/hooks/useStoreSubscribe';
-import { Stats } from '@sim/proto/stats';
+import { Stats, UnitStat } from '@sim/proto/stats';
 import type { StatWeightActionSettings } from '@sim/settings/stat_weight_settings';
 import { subscribePlayerField } from '@sim/state/subscriptions';
 import { Button } from '@ui-kit/Button';
@@ -24,6 +24,7 @@ import { visibleEpUnitStats } from '../../model/ep_unit_stats';
 import { statsTableColumns } from '../../model/stats_table';
 import { SavedEpWeights } from '../SavedEpWeights';
 import { EpReferenceOptions } from './EpReferenceOptions';
+import { type EpStatProgressHandle, HandleEpStatProgress } from './EpStatProgress';
 import { EpWeightsOptions } from './EpWeightsOptions';
 import { EpWeightsTable } from './EpWeightsTable';
 import { StatsType } from './types';
@@ -53,18 +54,21 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 	const [simResult, setSimResult] = useState<StatWeightsResult | null>(null);
 	const [progress, setProgress] = useState<ProgressTrackerState>({ stage: 'initializing' });
 	const progressRef = useRef<ProgressTrackerHandle>(null);
+	const statProgressRef = useRef<EpStatProgressHandle>(null);
 	const {
 		isRunning,
 		isAborting,
 		abort,
 		start: startStatWeights,
 	} = useStatWeights({
-		onProgress: metrics =>
-			progressRef.current?.setProgress({
-				title: `${metrics.completedSims} / ${metrics.totalSims} ${i18n.t('sidebar.buttons.stat_weights.modal.progress.simulations_complete')}`,
-				current: metrics.completedIterations,
-				total: metrics.totalIterations,
-			}),
+		onProgress: metrics => {
+			// The result's message carries no counts, so the bar and the stats keep the last report until the dialog closes.
+			if (metrics.finalWeightResult) return;
+			// Every stat's lanes run in the same rounds and leave together at the count, so the lanes done would read 0 until
+			// the end: the bar counts the iterations and each stat shows its own progress below it.
+			progressRef.current?.setProgress({ current: metrics.completedIterations, total: metrics.totalIterations });
+			statProgressRef.current?.setStats(metrics.weightStats);
+		},
 	});
 
 	const simDisplayMetrics = useDisplayMetrics(sim);
@@ -224,6 +228,7 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 					title={i18n.t('sidebar.buttons.stat_weights.modal.title')}
 					state={progress}
 					hasProgressBar
+					belowBar={<HandleEpStatProgress ref={statProgressRef} nameOf={unitStat => UnitStat.fromIndex(unitStat).getFullName(player.getClass())} />}
 					onCancel={onCancel}
 				/>
 			)}

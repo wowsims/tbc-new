@@ -121,7 +121,7 @@ func TestAbort(t *testing.T) {
 				proto.Stat_StatExpertiseRating,
 			},
 			EpReferenceStat:  proto.Stat_StatAttackPower,
-			HpsReferenceStat: proto.Stat_StatAttackPower,
+			HpsReferenceStat: proto.Stat_StatAttackPower.Enum(),
 		}
 
 		reqId := "asdfstats"

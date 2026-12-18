@@ -8555,7 +8555,7 @@
 										"progress": {
 											"type": "object",
 											"properties": {
-												"simulations_complete": {
+												"stat_progress": {
 													"type": "string"
 												},
 												"iterations_complete": {
@@ -8563,7 +8563,7 @@
 												}
 											},
 											"additionalProperties": false,
-											"required": ["simulations_complete", "iterations_complete"]
+											"required": ["stat_progress", "iterations_complete"]
 										}
 									},
 									"additionalProperties": false,

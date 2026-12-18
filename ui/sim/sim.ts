@@ -856,6 +856,7 @@ export class Sim {
 				debuffs: this.raid.getDebuffs(),
 				encounter: this.encounter.toProto(),
 				simOptions: SimOptions.create({
+					// The sidebar's fixed count, which Target ± mode keeps too: stat weights run no target yet, so they run it.
 					iterations: this.getIterations(),
 					randomSeed: BigInt(this.nextRngSeed()),
 					debug: false,
@@ -865,6 +866,9 @@ export class Sim {
 				statsToWeigh: epStats,
 				pseudoStatsToWeigh: epPseudoStats,
 				epReferenceStat: epReferenceStat,
+				// Go simulates the HPS reference stat as a lane of its own, and proto3 sends an unset one as Strength. The EP
+				// reference adds no lane; the dialog normalises HPS EP to the healer reference itself (calculateEp).
+				hpsReferenceStat: epReferenceStat,
 			});
 
 			const signals = this.signalManager.registerRunning(RequestTypes.StatWeights);

@@ -2441,7 +2441,7 @@
 						"compute_weighted_ep": "Compute Weighted EP"
 					},
 					"progress": {
-						"simulations_complete": "simulations complete",
+						"stat_progress": "{{stat}} progress",
 						"iterations_complete": "iterations complete"
 					}
 				},

@@ -807,8 +807,8 @@ message StatWeightsRequest {
 	repeated PseudoStat pseudo_stats_to_weigh = 10;
 	Stat ep_reference_stat = 7;
 
-	// The stat HPS EP divides by, simulated like ep_reference_stat. Callers without an HPS reference send ep_reference_stat.
-	Stat hps_reference_stat = 11;
+	// The stat HPS EP divides by, simulated like ep_reference_stat. Absent, it is ep_reference_stat.
+	optional Stat hps_reference_stat = 11;
 	// Unset runs the request's iteration count once. Set, every run starts with a fixed count the sim picks
 	// and the request's count plays no part.
 	StatWeightsTarget target = 12;
@@ -872,15 +872,11 @@ message StatWeightsStatPairs {
 	StatWeightsSidePairs high = 3;
 }
 
-message StatWeightsStatResultData {
-	StatWeightsStatData stat_data = 1;
-	RaidSimResult result_low = 2;
-	RaidSimResult result_high = 3;
-}
 message StatWeightsCalcRequest {
-	RaidSimResult base_result = 1;
+	// 1 and 3 were the old engine's base_result and stat_sim_results, a whole result per run; the paired sums replace them.
+	reserved 1, 3;
+	reserved "base_result", "stat_sim_results";
 	Stat ep_reference_stat = 2;
-	repeated StatWeightsStatResultData stat_sim_results = 3;
 	Stat hps_reference_stat = 4;
 	// 5 is left free: Forever's probe_iterations, which nothing reads.
 	int32 baseline_iterations = 6; // The baseline's iterations.
