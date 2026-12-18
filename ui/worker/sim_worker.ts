@@ -102,37 +102,43 @@ globalThis.wasmready = function () {
 	setupWorkerInterface();
 };
 
+let workerInterface: WorkerInterface | null = null;
+
 function setupWorkerInterface() {
-	new WorkerInterface({
-		computeStats: computeStats,
-		computeStatsJson: computeStatsJson,
-		reforgeOptimizeAsync: async (inputData, progress, id) => {
-			await initHiGHS();
-			reforgeOptimizeAsync(inputData, progress, id);
-			return new Uint8Array();
+	workerInterface = new WorkerInterface(
+		{
+			computeStats: computeStats,
+			computeStatsJson: computeStatsJson,
+			reforgeOptimizeAsync: async (inputData, progress, id) => {
+				await initHiGHS();
+				reforgeOptimizeAsync(inputData, progress, id);
+				return new Uint8Array();
+			},
+			raidSim: raidSim,
+			raidSimJson: raidSimJson,
+			raidSimAsync: raidSimAsync,
+			bulkSimAsync: unsupportedBulkSimAsync,
+			bulkCombinationCount: bulkCombinationCount,
+			bulkCandidates: bulkCandidates,
+			statWeights: statWeights,
+			statWeightsAsync: statWeightsAsync,
+			statWeightRequests: statWeightRequests,
+			statWeightCompute: statWeightCompute,
+			roundDecide: roundDecide,
+			resolvePresims: resolvePresims,
+			abortById: abortById,
+
+			bulkRankingOpen: bulkRankingOpen,
+			bulkRankingDecide: bulkRankingDecide,
+			bulkRankingClose: bulkRankingClose,
+
+			raidSimResultCombinationOpen: raidSimResultCombinationOpen,
+			raidSimResultCombinationAdd: raidSimResultCombinationAdd,
+			raidSimResultCombinationClose: raidSimResultCombinationClose,
 		},
-		raidSim: raidSim,
-		raidSimJson: raidSimJson,
-		raidSimAsync: raidSimAsync,
-		bulkSimAsync: unsupportedBulkSimAsync,
-		bulkCombinationCount: bulkCombinationCount,
-		bulkCandidates: bulkCandidates,
-		statWeights: statWeights,
-		statWeightsAsync: statWeightsAsync,
-		statWeightRequests: statWeightRequests,
-		statWeightCompute: statWeightCompute,
-		roundDecide: roundDecide,
-		resolvePresims: resolvePresims,
-		abortById: abortById,
-
-		bulkRankingOpen: bulkRankingOpen,
-		bulkRankingDecide: bulkRankingDecide,
-		bulkRankingClose: bulkRankingClose,
-
-		raidSimResultCombinationOpen: raidSimResultCombinationOpen,
-		raidSimResultCombinationAdd: raidSimResultCombinationAdd,
-		raidSimResultCombinationClose: raidSimResultCombinationClose,
-	}).ready(true);
+		() => go.exited,
+	);
+	workerInterface.ready(true);
 }
 
 const go = new Go();
@@ -158,6 +164,9 @@ requestWasmModule()
 	.then(async instance => {
 		inst = instance;
 		await go.run(inst);
+		// The runtime has stopped. A goroutine that panicked after its call returned leaves no call to report it, and a
+		// run waiting on this worker would stay pending until the next call reached it.
+		workerInterface?.reportStopped();
 	})
 	.catch(error => console.error('Sim wasm worker failed to start:', error));
 

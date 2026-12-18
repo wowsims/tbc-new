@@ -152,6 +152,25 @@ describe('ItemList', () => {
 		});
 	});
 
+	// The modal also edits the item swap set, whose item can differ from the main gear's in the same slot.
+	it('filters the enchants by the item the open gear set holds, not the one the main gear holds, and again when it changes', () => {
+		const mainSet = { item: item(1, 'Main', 500) } as unknown as EquippedItem;
+		const swapSet = { item: item(2, 'Swap', 500) } as unknown as EquippedItem;
+		const otherSwap = { item: item(3, 'Other', 500) } as unknown as EquippedItem;
+		const filterEnchantData = vi.fn((idxs: number[]) => idxs);
+		Object.assign(host.player, { getEquippedItem: () => mainSet, filterEnchantData });
+
+		const { rerender } = setup({ label: SelectorModalTabs.Enchants, slot: ItemSlot.ItemSlotMainHand, equipped: swapSet });
+		expect(filterEnchantData).toHaveBeenLastCalledWith(expect.anything(), expect.any(Function), ItemSlot.ItemSlotMainHand, swapSet);
+
+		rerender(
+			<SimHostProvider host={host}>
+				<ItemList tab={tab(SelectorModalTabs.Enchants)} slot={ItemSlot.ItemSlotMainHand} equippedItem={otherSwap} />
+			</SimHostProvider>,
+		);
+		expect(filterEnchantData).toHaveBeenLastCalledWith(expect.anything(), expect.any(Function), ItemSlot.ItemSlotMainHand, otherSwap);
+	});
+
 	it('offers the filters button and its dialog only on the items tab', () => {
 		const { container, unmount } = setup();
 		expect(container.querySelector('[data-testid="selector-modal-filters-button"]')).not.toBeNull();

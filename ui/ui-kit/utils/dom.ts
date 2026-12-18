@@ -31,6 +31,21 @@ export const getEnvironment = (): Environments => environmentOf(hostname);
 export const isNative = () => getEnvironment() === 'local';
 export const isExternal = () => getEnvironment() === 'external';
 
+/**
+ * Whether a click on a link to `href` opens it elsewhere rather than acting. A ctrl or cmd click opens it in a new tab
+ * here: Linux Chromium takes cmd (meta) as no modifier and would follow the link in this tab. A shift click is left to
+ * the browser, which opens a new window.
+ */
+export const opensLinkElsewhere = (event: Pick<MouseEvent, 'ctrlKey' | 'metaKey' | 'shiftKey' | 'preventDefault'>, href: string | undefined): boolean => {
+	if (!href) return false;
+	if (event.ctrlKey || event.metaKey) {
+		event.preventDefault();
+		window.open(href, '_blank', 'noopener,noreferrer');
+		return true;
+	}
+	return event.shiftKey;
+};
+
 /** Puts an existing DOM node inside a React-rendered element. */
 export const adoptNode = (node: Node) => (host: HTMLElement | null) => {
 	host?.replaceChildren(node);

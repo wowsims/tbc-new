@@ -211,12 +211,39 @@ describe('NumberListPicker', () => {
 		expect(input().value).toBe('1,3');
 	});
 
-	it('re-syncs the field on any notification, even one that does not change the value', () => {
+	it('re-syncs an unfocused field on any notification, even one that does not change the value', () => {
 		const settings = new Settings([7]);
 		render(<NumberListPicker modObject={settings} config={configFor()} />);
 		fireEvent.input(input(), { target: { value: '12,x' } });
 
 		act(() => settings.set([7]));
+		expect(input().value).toBe('7');
+	});
+
+	it('keeps a focused draft through a notification that leaves the value alone, and drops it for a new value', () => {
+		const settings = new Settings([7]);
+		render(<NumberListPicker modObject={settings} config={configFor()} />);
+		act(() => input().focus());
+		fireEvent.input(input(), { target: { value: '7,8,' } });
+
+		act(() => settings.set([7]));
+		expect(input().value).toBe('7,8,');
+		act(() => settings.notify());
+		expect(input().value).toBe('7,8,');
+
+		act(() => settings.set([9]));
+		expect(input().value).toBe('9');
+	});
+
+	it('re-syncs a focused field once its edit is committed', () => {
+		const settings = new Settings([7]);
+		const config = configFor({ setValue: target => target.set([...target.value]) });
+		render(<NumberListPicker modObject={settings} config={config} />);
+		act(() => input().focus());
+		fireEvent.input(input(), { target: { value: '7,8' } });
+		fireEvent.change(input());
+
+		expect(settings.value).toEqual([7]);
 		expect(input().value).toBe('7');
 	});
 });

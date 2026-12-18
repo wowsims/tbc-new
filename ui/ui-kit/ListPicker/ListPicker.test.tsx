@@ -10,6 +10,7 @@ import type { ListItemPickerConfig, ListPickerConfig } from './types';
 
 interface Row {
 	name: string;
+	children?: Array<Row>;
 }
 
 /** Stands in for a domain facade: a value plus the `(onChange) => unsubscribe` contract. */
@@ -218,6 +219,47 @@ describe('ListPicker', () => {
 			expect(rows.writes).toBe(0);
 		});
 
+		// Every write hands setValue a fresh list: a caller that keeps the list it was given, or compares the old list
+		// with the new one, sees its own list unchanged.
+		it('never mutates the list it was handed', () => {
+			const rows = rowsOf('a', 'b', 'c');
+			// Frozen, so a splice or an index write into it throws.
+			const handed = Object.freeze(rows.value.slice()) as Array<Row>;
+			rows.value = handed;
+			render(
+				<ListPicker<Rows, Row>
+					modObject={rows}
+					config={configFor()}
+					renderItem={(index, itemConfig) => (
+						<button data-testid="leaf" onClick={() => itemConfig.setValue(rows, { name: `${itemConfig.getValue(rows).name}!` })}>
+							{itemConfig.getValue(rows).name}
+						</button>
+					)}
+				/>,
+			);
+			const freezeWhatWasKept = () => Object.freeze(rows.value);
+
+			fireEvent.click(newButton()!);
+			expect(rows.value.map(row => row.name)).toEqual(['a', 'b', 'c', 'new']);
+			freezeWhatWasKept();
+			const takeAction = (index: number, action: string) => {
+				openMenu(index);
+				fireEvent.click(within(document.getElementById(actionsButton(index).getAttribute('aria-controls')!)!).getByTestId(action));
+			};
+			takeAction(3, 'list-picker-item-delete');
+			freezeWhatWasKept();
+			takeAction(0, 'list-picker-item-copy');
+			freezeWhatWasKept();
+			startDrag(3);
+			dropOn(0);
+			freezeWhatWasKept();
+			fireEvent.click(root().querySelectorAll('[data-testid="leaf"]')[0]);
+
+			expect(rows.value.map(row => row.name)).toEqual(['c!', 'a', 'a', 'b']);
+			expect(handed.map(row => row.name)).toEqual(['a', 'b', 'c']);
+			expect(rows.writes).toBe(5);
+		});
+
 		it('omits the delete button for the first minimumItems rows only', () => {
 			mount(rowsOf('a', 'b'), { minimumItems: 1 });
 
@@ -411,6 +453,60 @@ describe('ListPicker', () => {
 
 			expect(left.value.map(row => row.name)).toEqual(['b']);
 			expect(right.value.map(row => row.name)).toEqual(['a', 'x']);
+		});
+
+		it('leaves both lists it was handed as they were', () => {
+			const left = rowsOf('a', 'b');
+			const right = rowsOf('x');
+			const handed = [Object.freeze(left.value.slice()), Object.freeze(right.value.slice())] as Array<Array<Row>>;
+			[left.value, right.value] = handed;
+			mountPair(left, right);
+
+			const source = boxes('left')[0];
+			fireEvent.mouseDown(source);
+			act(() => void fireEvent.dragStart(source, { dataTransfer: dataTransfer(), clientY: 0 }));
+			act(() => void fireEvent.drop(boxes('right')[0], { dataTransfer: dataTransfer(), clientY: 0 }));
+
+			expect(left.value.map(row => row.name)).toEqual(['b']);
+			expect(right.value.map(row => row.name)).toEqual(['a', 'x']);
+			expect(handed.map(list => list.map(row => row.name))).toEqual([['a', 'b'], ['x']]);
+		});
+
+		// A sequence's action list sits inside a row of another action list with the same label, so a row can be dragged
+		// out of the inner list into the outer one. Taking it out rewrites the outer row, so the outer list is read after.
+		it('moves a row out of a list nested in a row of the destination, once', () => {
+			const rows = new Rows([{ name: 'p', children: [{ name: 'c1' }, { name: 'c2' }] }, { name: 'q' }]);
+			render(
+				<div id="outer">
+					<ListPicker<Rows, Row>
+						modObject={rows}
+						config={configFor()}
+						renderItem={(_index, itemConfig) => (
+							<div id={`inner-${itemConfig.getValue(rows).name}`}>
+								<ListPicker<Rows, Row>
+									modObject={rows}
+									config={configFor({
+										getValue: () => itemConfig.getValue(rows).children ?? [],
+										setValue: (_rows: Rows, children: Array<Row>) => itemConfig.setValue(rows, { ...itemConfig.getValue(rows), children }),
+									})}
+									renderItem={() => null}
+								/>
+							</div>
+						)}
+					/>
+				</div>,
+			);
+
+			const innerBoxes = within(document.getElementById('inner-p')!).queryAllByTestId('list-picker-item-container');
+			const outerQ = within(document.getElementById('outer')!)
+				.queryAllByTestId('list-picker-item-container')
+				.find(box => box.contains(document.getElementById('inner-q')));
+			fireEvent.mouseDown(innerBoxes[0]);
+			act(() => void fireEvent.dragStart(innerBoxes[0], { dataTransfer: dataTransfer(), clientY: 0 }));
+			act(() => void fireEvent.drop(outerQ!, { dataTransfer: dataTransfer(), clientY: 0 }));
+
+			expect(rows.value.map(row => row.name)).toEqual(['p', 'c1', 'q']);
+			expect(rows.value[0].children!.map(row => row.name)).toEqual(['c2']);
 		});
 
 		it('refuses a drop from a list with a different itemLabel', () => {

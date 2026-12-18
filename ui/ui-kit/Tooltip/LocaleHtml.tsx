@@ -10,15 +10,16 @@ const OPENING_TAG = /<([a-zA-Z][a-zA-Z0-9-]*)/g;
 
 const componentsIn = (html: string): Record<string, ReactElement> => {
 	const components: Record<string, ReactElement> = {};
-	for (const [, name] of html.matchAll(OPENING_TAG)) components[name] ??= createElement(name);
+	for (const [, name] of html.matchAll(OPENING_TAG)) components[name] ??= createElement(name, name === 'ul' ? { className: 'list-disc pl-4' } : undefined);
 	return components;
 };
 
 /**
  * Markup that came out of a locale file: pass `i18n.t(...)` output or a frozen spec config string, never
  * anything else. Each tag becomes a React element carrying the locale's own attributes; a tag that cannot
- * be resolved renders as text, so an interpolated value can never become markup.
+ * be resolved renders as text, so an interpolated value can never become markup. The markup is already
+ * translated, so `cimode` hands it back as it is instead of looking it up as a key that is never there.
  */
 export const LocaleHtml = ({ html }: LocaleHtmlProps) => (
-	<Trans i18n={i18n} defaults={html} components={componentsIn(html)} tOptions={{ nsSeparator: false, keySeparator: false }} />
+	<Trans i18n={i18n} defaults={html} components={componentsIn(html)} tOptions={{ lng: 'cimode', nsSeparator: false, keySeparator: false }} />
 );
