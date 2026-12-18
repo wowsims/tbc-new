@@ -22,7 +22,7 @@
 	.ui-boolean-picker-input {
 		@apply float-left -ml-8 size-8 shrink-0 appearance-none rounded-none border border-surface-border bg-surface align-top;
 
-		&:focus {
+		&:focus-visible {
 			@apply border-input-focus-border shadow-focus-checkbox outline-none;
 		}
 

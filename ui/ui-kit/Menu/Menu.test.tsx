@@ -28,6 +28,25 @@ describe('Menu', () => {
 		expect(popup.className).toContain('ui-menu-plain');
 	});
 
+	// Base UI's pointer highlight is a script focus, which Chrome paints as a keyboard focus ring until the page has had a
+	// mouse focus. The pointer highlight is `:hover` in Menu.css instead; the keys still highlight.
+	it('highlights an item from the keys, not from the pointer, and draws no outline on the popup', () => {
+		const { getByTestId, getByText } = render(
+			<Menu trigger="Open" surface="menu" triggerProps={{ 'data-testid': 'trigger' }} popupProps={{ 'data-testid': 'popup' }} open>
+				<MenuItem layout="row">First</MenuItem>
+				<MenuItem layout="row">Second</MenuItem>
+			</Menu>,
+		);
+		const second = getByText('Second');
+		// A move with no movement reads as a stationary WebKit pointer, which Base UI ignores.
+		act(() => void fireEvent.mouseMove(second, { movementX: 4, movementY: 4 }));
+		expect(second.hasAttribute('data-highlighted')).toBe(false);
+		expect(getByTestId('popup').className.split(' ')).toContain('outline-none');
+
+		act(() => void fireEvent.keyDown(getByTestId('popup'), { key: 'ArrowDown' }));
+		expect(getByText('First').hasAttribute('data-highlighted') || second.hasAttribute('data-highlighted')).toBe(true);
+	});
+
 	it('forwards a testid onto the positioner', () => {
 		const { getByTestId } = render(
 			<Menu trigger="Open" surface="menu" triggerProps={{ 'data-testid': 'trigger' }} positionerProps={{ 'data-testid': 'positioner' }} open>
@@ -95,5 +114,20 @@ describe('Menu submenu', () => {
 		act(() => void fireEvent.click(getByTestId('submenu-trigger')));
 
 		expect(within(getByTestId('submenu-popup')).getByText('Nested item')).toBeTruthy();
+	});
+
+	// With no pointer highlight in the parent menu, a hover still opens the submenu, and its open trigger row carries
+	// `data-popup-open`, which Menu.css highlights.
+	it('opens the submenu on hover and marks its trigger open', async () => {
+		const { getByTestId, findByTestId } = mountSubmenu();
+		const trigger = getByTestId('submenu-trigger');
+
+		act(() => {
+			fireEvent.mouseEnter(trigger);
+			fireEvent.mouseMove(trigger, { movementX: 4, movementY: 4 });
+		});
+
+		expect(within(await findByTestId('submenu-popup')).getByText('Nested item')).toBeTruthy();
+		expect(trigger.hasAttribute('data-popup-open')).toBe(true);
 	});
 });
