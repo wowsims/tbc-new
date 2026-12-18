@@ -1,46 +1,14 @@
 package bulk
 
-import (
-	"github.com/wowsims/tbc/sim/core/proto"
-)
-
-func shouldUseLegacyBulkSim(settings *proto.BulkSettings, highStageIterations int32, candidateCount int) bool {
-	if settings != nil && settings.GetUseLegacyBulkSim() {
-		return true
-	}
-	if candidateCount < BulkSimMinCombinations {
-		return true
-	}
-
-	fullRunIterations := int64(highStageIterations) * int64(candidateCount)
-	estimatedMultistageIterationsUpperBound := getBulkSimOptimisationIterationsUpperBound(highStageIterations, candidateCount)
-	return estimatedMultistageIterationsUpperBound >= fullRunIterations
-}
-
-func getBulkSimOptimisationIterationsUpperBound(highStageIterations int32, candidateCount int) int64 {
-	remainingCandidates := candidateCount
+// The iterations a ranking of `candidates` candidates showing `shown` rows is expected to run, every lane together: the
+// first result floor's worth with only the ceiling dropping, then the shown rows and the baseline to
+// BulkRankingTopResultIterations. The run card gates on it and the progress bar starts from it. The browser reads it
+// from BulkCombinationCount.
+func estimateBulkSimIterations(candidateCount int, topResults int) int64 {
+	c := int64(candidateCount)
 	var iterations int64
-
-	for _, stageConfig := range BulkSimStageConfigs {
-		if stageConfig.Stage == proto.BulkSimStage_BulkSimStageHigh {
-			break
-		}
-		if !shouldRunBulkSimStage(stageConfig, remainingCandidates) {
-			continue
-		}
-
-		stageIterations := getBulkSimStageMinIterations(highStageIterations, stageConfig)
-		iterations += int64(stageIterations) * int64(remainingCandidates+1)
-		remainingCandidates = min(remainingCandidates, getBulkSimStageMaxSurvivors(stageConfig, remainingCandidates))
+	for n := int64(0); n < BulkRankingResultFloorIterations; n += BulkRankingBlockIterations {
+		iterations += (min(c, bulkRankingCeiling(c, topResults, n)) + 1) * BulkRankingBlockIterations
 	}
-
-	return iterations + int64(highStageIterations)*int64(remainingCandidates+1)
-}
-
-func estimateBulkSimIterations(settings *proto.BulkSettings, highStageIterations int32, candidateCount int) (int64, bool) {
-	if shouldUseLegacyBulkSim(settings, highStageIterations, candidateCount) {
-		return int64(highStageIterations) * int64(candidateCount), true
-	}
-
-	return getBulkSimOptimisationIterationsUpperBound(highStageIterations, candidateCount), false
+	return iterations + int64(topResults+1)*(BulkRankingTopResultIterations-BulkRankingResultFloorIterations)
 }

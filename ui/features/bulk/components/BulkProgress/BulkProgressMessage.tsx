@@ -23,6 +23,7 @@ export const BulkProgressMessage = () => {
 					values={{ completed: progress.iterations.completed, total: progress.iterations.total }}
 				/>
 			</div>
+			{progress.precision && <div data-testid="bulk-progress-precision">{progress.precision}</div>}
 			{remaining}
 		</div>
 	);

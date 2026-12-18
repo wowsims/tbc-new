@@ -353,12 +353,12 @@ func (s *server) drainAsync(simProgress *asyncProgress, reporter chan *proto.Pro
 			}
 			silenceGrace = false
 			silence.Reset(asyncProgressSilenceTimeout)
-			if progMetric.BulkStage == proto.BulkSimStage_BulkSimStageReforge && len(progMetric.OptimizedCandidates) > 0 {
+			if progMetric.RankingStep == proto.BulkRankingStep_BulkRankingStepReforge && len(progMetric.OptimizedCandidates) > 0 {
 				simProgress.appendPendingOptimizedCandidates(progMetric.OptimizedCandidates)
 				// Build the candidate-free copy directly: cloning the message first would
 				// deep-copy the whole candidate batch just to drop it again.
 				simProgress.latestProgress.Store(&proto.ProgressMetrics{
-					BulkStage:           progMetric.BulkStage,
+					RankingStep:         progMetric.RankingStep,
 					CompletedSims:       progMetric.CompletedSims,
 					TotalSims:           progMetric.TotalSims,
 					CompletedIterations: progMetric.CompletedIterations,

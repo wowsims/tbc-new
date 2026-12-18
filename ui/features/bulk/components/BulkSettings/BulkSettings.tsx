@@ -5,20 +5,18 @@ import { BulkSimItemSlot, getBulkPlayerCanDualWield } from '@sim/bulk/utils';
 import { usePlayer, useSimHost } from '@sim/context/SimHostContext';
 import { usePlayerStore } from '@sim/hooks/usePlayerStore';
 import { Accordion, AccordionItem } from '@ui-kit/Accordion';
-import { BooleanPicker } from '@ui-kit/BooleanPicker';
 import { Button } from '@ui-kit/Button';
 import { EnumPicker } from '@ui-kit/EnumPicker';
 import { TabPanelColumns } from '@ui-kit/TabPanelColumns';
 import { useEffect } from 'react';
 
-import { trackEvent } from '../../../../tracking/utils';
 import { BULK_SETTINGS_GROUP, useBulkSettingsGroups } from '../../hooks/useBulkSettingsGroups';
 import { useBulkState } from '../../hooks/useBulkState';
 import { bulkCombinationsLimit } from '../../model/limits';
 import { frozenItemSlot } from '../../model/picker_groups';
 import { runBulkBatch } from '../../model/run';
 import { canRunBatch } from '../../model/selectors';
-import { setBulkFrozenItem, setBulkFrozenWeaponSlot, setBulkUseLegacyBulkSim } from '../../model/settings';
+import { setBulkFrozenItem, setBulkFrozenWeaponSlot } from '../../model/settings';
 import { BulkStatConstraints } from '../BulkStatConstraints';
 import { CombinationsCount } from './CombinationsCount';
 import { FreezeWeaponTypes } from './FreezeWeaponTypes';
@@ -53,7 +51,6 @@ export const BulkSettings = () => {
 	const player = usePlayer();
 	const frozenItems = useBulkState(slice => slice.frozenItems);
 	const frozenWeaponSlot = useBulkState(slice => slice.frozenWeaponSlot);
-	const useLegacyBulkSim = useBulkState(slice => slice.useLegacyBulkSim);
 	const canRun = useBulkState(slice => canRunBatch(slice, bulkCombinationsLimit(player.sim.isNative)));
 	const gear = usePlayerStore('gear');
 	const [openGroups, setOpenGroups] = useBulkSettingsGroups();
@@ -94,22 +91,6 @@ export const BulkSettings = () => {
 							title={i18n.t('bulk_tab.settings.groups.options')}
 							panelClassName="grid gap-6"
 							testId="bulk-settings-group-options">
-							<div>
-								<BooleanPicker
-									modObject={player}
-									config={{
-										id: 'use-legacy-bulk-sim',
-										label: i18n.t('bulk_tab.settings.use_legacy_bulk_sim.label'),
-										labelTooltip: i18n.t('bulk_tab.settings.use_legacy_bulk_sim.tooltip'),
-										layout: 'inline',
-										value: useLegacyBulkSim,
-										onChange: (newValue: boolean) => {
-											setBulkUseLegacyBulkSim(player, newValue);
-											trackEvent({ action: 'settings', category: 'batch_sim', label: 'use_legacy_bulk_sim', value: newValue });
-										},
-									}}
-								/>
-							</div>
 							<BulkStatConstraints />
 						</AccordionItem>
 						{host.reforger && (

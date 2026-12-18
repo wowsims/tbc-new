@@ -62,8 +62,8 @@ func BulkSimAsync(request *proto.BulkSimRequest, progress chan *proto.ProgressMe
 }
 
 // Terminal outcome: publishes the result and closes the progress channel.
-func finishBulkSim(progress chan *proto.ProgressMetrics, stage proto.BulkSimStage, result *proto.BulkSimResult) {
-	progress <- &proto.ProgressMetrics{BulkStage: stage, FinalBulkSimResult: result}
+func finishBulkSim(progress chan *proto.ProgressMetrics, step proto.BulkRankingStep, result *proto.BulkSimResult) {
+	progress <- &proto.ProgressMetrics{RankingStep: step, FinalBulkSimResult: result}
 	close(progress)
 }
 
@@ -72,7 +72,7 @@ func runBulkSimAsync(request *proto.BulkSimRequest, progress chan *proto.Progres
 		if err := recover(); err != nil {
 			errStr := fmt.Sprint(err) + "\nStack Trace:\n" + string(debug.Stack())
 			log.Printf("[ERROR] Bulk sim panicked: %s", errStr)
-			finishBulkSim(progress, proto.BulkSimStage_BulkSimStageError, &proto.BulkSimResult{
+			finishBulkSim(progress, proto.BulkRankingStep_BulkRankingStepError, &proto.BulkSimResult{
 				Error: &proto.ErrorOutcome{Message: errStr},
 			})
 		}
@@ -84,7 +84,7 @@ func runBulkSimAsync(request *proto.BulkSimRequest, progress chan *proto.Progres
 	// handed back before delegating to it.
 	signals, err := simsignals.RegisterWithId(requestId)
 	if err != nil {
-		finishBulkSim(progress, proto.BulkSimStage_BulkSimStageError, &proto.BulkSimResult{
+		finishBulkSim(progress, proto.BulkRankingStep_BulkRankingStepError, &proto.BulkSimResult{
 			Error: &proto.ErrorOutcome{Message: "Couldn't register for signal API: " + err.Error()},
 		})
 		return
@@ -113,7 +113,7 @@ func runBulkSimAsync(request *proto.BulkSimRequest, progress chan *proto.Progres
 			log.Printf("[Bulk Sim] Candidate generation started")
 		}
 		if err := bulk.EnsureBulkSimCandidatesGenerated(request); err != nil {
-			finishBulkSim(progress, proto.BulkSimStage_BulkSimStageError, &proto.BulkSimResult{
+			finishBulkSim(progress, proto.BulkRankingStep_BulkRankingStepError, &proto.BulkSimResult{
 				Error: &proto.ErrorOutcome{Message: err.Error()},
 			})
 			return
@@ -126,7 +126,7 @@ func runBulkSimAsync(request *proto.BulkSimRequest, progress chan *proto.Progres
 	}
 	if signals.Abort.IsTriggered() {
 		log.Printf("[Bulk Sim] Cancelled during candidate generation")
-		finishBulkSim(progress, proto.BulkSimStage_BulkSimStageError, &proto.BulkSimResult{
+		finishBulkSim(progress, proto.BulkRankingStep_BulkRankingStepError, &proto.BulkSimResult{
 			Error: &proto.ErrorOutcome{Type: proto.ErrorOutcomeType_ErrorOutcomeAborted},
 		})
 		return
@@ -143,7 +143,7 @@ func runBulkSimAsync(request *proto.BulkSimRequest, progress chan *proto.Progres
 	if signals.Abort.IsTriggered() {
 		unregister()
 		log.Printf("[Bulk Sim] Cancelled during reforge optimization")
-		finishBulkSim(progress, proto.BulkSimStage_BulkSimStageReforge, &proto.BulkSimResult{
+		finishBulkSim(progress, proto.BulkRankingStep_BulkRankingStepReforge, &proto.BulkSimResult{
 			OptimizedCandidates: request.GetOptimizedCandidates(),
 			Error:               &proto.ErrorOutcome{Type: proto.ErrorOutcomeType_ErrorOutcomeAborted},
 		})
@@ -166,7 +166,7 @@ func optimizeBulkSimReforgeCandidates(request *proto.BulkSimRequest, progress ch
 		request.OptimizedCandidates = nil
 		return
 	}
-	concurrency := bulk.GetBulkSimStageConcurrency(request, bulk.BulkSimStageConfig{Stage: proto.BulkSimStage_BulkSimStageReforge})
+	concurrency := core.SimWorkers(request.GetBaseRequest().GetSimOptions())
 	concurrency = max(1, min(concurrency, int(totalCandidates)))
 	stageStartedAt := time.Now()
 	log.Printf("[Bulk Sim] Reforge optimization started candidates=%d concurrency=%d", totalCandidates, concurrency)
@@ -449,7 +449,7 @@ func emitBulkSimReforgeProgress(progress chan *proto.ProgressMetrics, completed 
 	}
 
 	progress <- &proto.ProgressMetrics{
-		BulkStage:           proto.BulkSimStage_BulkSimStageReforge,
+		RankingStep:         proto.BulkRankingStep_BulkRankingStepReforge,
 		CompletedSims:       completed,
 		TotalSims:           total,
 		CompletedIterations: completed,

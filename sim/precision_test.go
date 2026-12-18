@@ -733,6 +733,16 @@ func TestPrecisionSetupErrorEndsRun(t *testing.T) {
 	}
 }
 
+// The tank with an item the database lacks in its gear, outside a test: building its environment panics, in its presim
+// first.
+func brokenPresimTank() *proto.RaidSimRequest {
+	request := presimTankRequest()
+	request.SimOptions.IsTest = false
+	request.Encounter.Duration = 20
+	request.Raid.Parties[0].Players[0].Equipment.Items[0] = &proto.ItemSpec{Id: 999999999}
+	return request
+}
+
 // Stat weights of the raid's first player in a test sim at seed 101, strength the reference.
 func statWeightsRequestFor(raid *proto.RaidSimRequest, iterations int32, statsToWeigh []proto.Stat, target *proto.StatWeightsTarget) *proto.StatWeightsRequest {
 	return &proto.StatWeightsRequest{
@@ -745,7 +755,7 @@ func statWeightsRequestFor(raid *proto.RaidSimRequest, iterations int32, statsTo
 		SimOptions:       &proto.SimOptions{Iterations: iterations, RandomSeed: 101, IsTest: true},
 		StatsToWeigh:     statsToWeigh,
 		EpReferenceStat:  proto.Stat_StatStrength,
-		HpsReferenceStat: proto.Stat_StatStrength,
+		HpsReferenceStat: proto.Stat_StatStrength.Enum(),
 		Target:           target,
 	}
 }
@@ -773,6 +783,15 @@ func finalMessage(t *testing.T, progress chan *proto.ProgressMetrics, final func
 		case <-timeout:
 			t.Fatal("the run did not end")
 		}
+	}
+}
+
+// A presim whose setup panics ends stat weights with the panic as its error, as a sim's panic does: lane 0's presim on
+// the run's goroutine.
+func TestPresimPanicEndsTheRun(t *testing.T) {
+	weights := core.StatWeights(tankWeightsRequest(brokenPresimTank()))
+	if !strings.Contains(weights.GetError().GetMessage(), "No item with id") {
+		t.Errorf("stat weights: error %v, want the presim's panic", weights.GetError())
 	}
 }
 
@@ -916,5 +935,222 @@ func TestPrecisionTankPresimMatchesFixed(t *testing.T) {
 	gotPlayer, wantPlayer := got.RaidMetrics.Parties[0].Players[0], want.RaidMetrics.Parties[0].Players[0]
 	if math.Abs(gotPlayer.Dps.Avg-wantPlayer.Dps.Avg) > 1e-9 || math.Abs(gotPlayer.Dtps.Avg-wantPlayer.Dtps.Avg) > 1e-9 {
 		t.Fatalf("DPS %v and DTPS %v, want the fixed run's %v and %v", gotPlayer.Dps.Avg, gotPlayer.Dtps.Avg, wantPlayer.Dps.Avg, wantPlayer.Dtps.Avg)
+	}
+}
+
+// Stat weights on a tank with a healing model presim every lane from its own stats, once, and give the weights of one
+// unsplit run per lane that presims itself, paired whole, bit for bit. The tank's rage gain threat is a per-iteration
+// sum, so a block that starts at iteration 100 makes the threat the unsplit run makes for its iterations.
+func TestStatWeightsTankPresimsEachLane(t *testing.T) {
+	request := statWeightsRequestFor(presimTankRequest(), 2*150, []proto.Stat{proto.Stat_StatStrength, proto.Stat_StatArmor}, nil)
+	requests := core.StatWeightRequests(googleProto.Clone(request).(*proto.StatWeightsRequest))
+	armor := requests.StatSimRequests[slices.IndexFunc(requests.StatSimRequests, func(r *proto.StatWeightsStatRequestData) bool {
+		return r.StatData.UnitStat == int32(proto.Stat_StatArmor)
+	})]
+	presimHps := func(request *proto.RaidSimRequest) float64 {
+		return core.ResolvePresims(request).Request.Raid.Parties[0].Players[0].HealingModel.Hps
+	}
+	if presimHps(requests.BaseRequest) == presimHps(armor.RequestHigh) {
+		t.Fatal("the baseline and the armor lane presim to the same healing, so a shared presim cannot be told apart")
+	}
+
+	runValues := func(run *proto.RaidSimResult) []*proto.DistributionMetrics {
+		player := run.RaidMetrics.Parties[0].Players[0]
+		return []*proto.DistributionMetrics{player.Dps, player.Hps, player.Threat, player.Dtps, player.Tmi}
+	}
+	baseline := core.RunRaidSim(requests.BaseRequest)
+	pair := func(simRequest *proto.RaidSimRequest) *proto.StatWeightsSidePairs {
+		run := core.RunRaidSim(simRequest)
+		sums := make([]*proto.StatWeightsPairedSums, 5)
+		for metric, values := range runValues(run) {
+			sums[metric] = &proto.StatWeightsPairedSums{}
+			for i, value := range values.AllValues {
+				diff := value - runValues(baseline)[metric].AllValues[i]
+				sums[metric].N++
+				sums[metric].Sum += diff
+				sums[metric].SumSq += float64(diff * diff)
+			}
+		}
+		return &proto.StatWeightsSidePairs{Dps: sums[0], Hps: sums[1], Tps: sums[2], Dtps: sums[3], Tmi: sums[4], ChanceOfDeath: run.RaidMetrics.Parties[0].Players[0].ChanceOfDeath}
+	}
+	calc := &proto.StatWeightsCalcRequest{
+		EpReferenceStat:    requests.EpReferenceStat,
+		HpsReferenceStat:   requests.HpsReferenceStat,
+		BaselineIterations: requests.BaseRequest.SimOptions.Iterations,
+		BaseChanceOfDeath:  baseline.RaidMetrics.Parties[0].Players[0].ChanceOfDeath,
+	}
+	for _, statRequest := range requests.StatSimRequests {
+		pairs := &proto.StatWeightsStatPairs{StatData: statRequest.StatData, High: pair(statRequest.RequestHigh)}
+		if statRequest.RequestLow != nil {
+			pairs.Low = pair(statRequest.RequestLow)
+		}
+		calc.StatPairs = append(calc.StatPairs, pairs)
+	}
+
+	got, want := core.StatWeights(request), core.StatWeightCompute(calc)
+	if got.Error != nil || want.Error != nil {
+		t.Fatalf("errors %v and %v", got.Error, want.Error)
+	}
+	for name, pair := range map[string][2]*proto.StatWeightValues{"DPS": {got.Dps, want.Dps}, "HPS": {got.Hps, want.Hps}, "TPS": {got.Tps, want.Tps}, "DTPS": {got.Dtps, want.Dtps}, "TMI": {got.Tmi, want.Tmi}, "chance of death": {got.PDeath, want.PDeath}} {
+		for field, values := range map[string][2]*proto.UnitStats{"weights": {pair[0].Weights, pair[1].Weights}, "stdevs": {pair[0].WeightsStdev, pair[1].WeightsStdev}, "EPs": {pair[0].EpValues, pair[1].EpValues}} {
+			g, w := append(slices.Clone(values[0].Stats), values[0].PseudoStats...), append(slices.Clone(values[1].Stats), values[1].PseudoStats...)
+			for i := range w {
+				if g[i] != w[i] {
+					t.Errorf("%s %s [%d] = %v, want %v", name, field, i, g[i], w[i])
+				}
+			}
+		}
+	}
+	if !googleProto.Equal(got.SampleCounts, want.SampleCounts) {
+		t.Errorf("samples %v, want %v", got.SampleCounts, want.SampleCounts)
+	}
+}
+
+// Decides each round through RoundDecide alone, as the browser's runner does: the state round-tripped as bytes between
+// rounds and each block cut to the values and the chance of death the browser sends.
+type roundDecideStatWeights struct {
+	t     *testing.T
+	rule  *proto.RoundRule
+	state *proto.RoundState
+	calc  *proto.StatWeightsCalcRequest
+	error float64                          // The last round's.
+	stats []*proto.StatWeightsStatProgress // The last round's.
+}
+
+func (r *roundDecideStatWeights) Extract(lane int32, result *proto.RaidSimResult) *proto.RoundBlock {
+	return browserBlock(lane, result)
+}
+
+func (r *roundDecideStatWeights) Decide(round int32, live []int32, blocks []*proto.RoundBlock) rounds.Decision {
+	got := core.RoundDecide(&proto.RoundDecideRequest{Rule: r.rule, State: r.state, Round: round, Live: live, Blocks: blocks})
+	if got.Error != nil {
+		r.t.Fatalf("round %d: %v", round, got.Error)
+	}
+	r.state = overTheWire(r.t, got.State)
+	if got.End {
+		r.calc = got.WeightsCalc
+	}
+	r.error = got.PrecisionError
+	r.stats = got.WeightStats
+	return rounds.Decision{Leave: got.Leave, End: got.End, ProjectedIterations: got.ProjectedIterations}
+}
+
+// The request's lanes run natively and decided by RoundDecide alone give, byte for byte, the weights of the native run,
+// which stops every stat at the same count, and its last round's ± and stats are the native run's last report's. The
+// native run names every stat from its first report on. Returns the decided run's weights inputs.
+func checkStatWeightsThroughRoundDecide(t *testing.T, request *proto.StatWeightsRequest) *proto.StatWeightsCalcRequest {
+	t.Helper()
+	progress := make(chan *proto.ProgressMetrics, 10000)
+	core.StatWeightsAsync(googleProto.Clone(request).(*proto.StatWeightsRequest), progress, "stat weights through RoundDecide "+t.Name())
+	var want *proto.StatWeightsResult
+	var last *proto.ProgressMetrics
+	statCount := len(core.StatWeightRequests(googleProto.Clone(request).(*proto.StatWeightsRequest)).StatSimRequests)
+	for message := range progress {
+		if message.FinalWeightResult != nil {
+			want = message.FinalWeightResult
+			break
+		}
+		if len(message.WeightStats) != statCount {
+			t.Fatalf("a report names %d stats, want %d", len(message.WeightStats), statCount)
+		}
+		last = message
+	}
+	requests := core.StatWeightRequests(googleProto.Clone(request).(*proto.StatWeightsRequest))
+	lanes := []*proto.RaidSimRequest{requests.BaseRequest}
+	for _, statRequest := range requests.StatSimRequests {
+		if statRequest.RequestLow != nil {
+			lanes = append(lanes, statRequest.RequestLow)
+		}
+		lanes = append(lanes, statRequest.RequestHigh)
+	}
+	rule := &roundDecideStatWeights{t: t, rule: requests.Rule}
+	if err := core.RunLanes(core.RunLanesOptions[*proto.RoundBlock]{
+		LaneCount:     int32(len(lanes)),
+		LaneRequest:   laneClones(lanes),
+		MaxIterations: requests.Rule.MaxIterations,
+		Workers:       3,
+		Rule:          rule,
+		Signals:       simsignals.CreateSignals(),
+	}); err != nil {
+		t.Fatal(err.Message)
+	}
+	got := core.StatWeightCompute(rule.calc)
+	gotBytes, _ := googleProto.MarshalOptions{Deterministic: true}.Marshal(got)
+	wantBytes, _ := googleProto.MarshalOptions{Deterministic: true}.Marshal(want)
+	if want.Error != nil || !slices.Equal(gotBytes, wantBytes) {
+		t.Fatalf("weights through RoundDecide %v, want the native run's %v", got, want)
+	}
+	if last == nil || last.PrecisionError != rule.error || last.PrecisionTarget != request.GetTarget().GetEpCi() {
+		t.Fatalf("the native run's last report %v, want ± %v against %v", last, rule.error, request.GetTarget().GetEpCi())
+	}
+	if !slices.EqualFunc(last.WeightStats, rule.stats, func(a, b *proto.StatWeightsStatProgress) bool { return googleProto.Equal(a, b) }) {
+		t.Fatalf("the native run's last report names the stats %v, and the last round through RoundDecide %v", last.WeightStats, rule.stats)
+	}
+	return rule.calc
+}
+
+func furyStatWeightsRequest(iterations int32, target *proto.StatWeightsTarget) *proto.StatWeightsRequest {
+	fury := precisionWarriorRequest()
+	fury.Encounter.Duration, fury.Encounter.DurationVariation = 60, 0
+	return statWeightsRequestFor(fury, iterations, []proto.Stat{proto.Stat_StatStrength, proto.Stat_StatAgility, proto.Stat_StatMeleeHitRating, proto.Stat_StatMeleeCritRating}, target)
+}
+
+func TestStatWeightsThroughRoundDecideMatchNativeAtAFixedCount(t *testing.T) {
+	calc := checkStatWeightsThroughRoundDecide(t, furyStatWeightsRequest(2*450, nil))
+	if calc.BaselineIterations != 450 {
+		t.Errorf("the baseline ran %d iterations, want 450", calc.BaselineIterations)
+	}
+}
+
+// With a target the stats stop in different rounds, one of them past the floor and before the cap, each where the
+// native run stops it.
+func TestStatWeightsThroughRoundDecideMatchNativeWithATarget(t *testing.T) {
+	const floor, multiplier = core.StatWeightTargetProbeIterations / 2, 4
+	calc := checkStatWeightsThroughRoundDecide(t, furyStatWeightsRequest(0, &proto.StatWeightsTarget{EpCi: 0.3, MaxIterationMultiplier: multiplier}))
+	stops := map[int32]bool{}
+	between := false
+	for _, pairs := range calc.StatPairs {
+		n := pairs.High.Dps.N
+		stops[n] = true
+		between = between || (n > floor && n < multiplier*floor)
+	}
+	if len(stops) < 2 || !between {
+		t.Errorf("the stats stop at %v iterations per side, want two counts or more, one past %d and under %d", stops, floor, multiplier*floor)
+	}
+}
+
+// A tank whose healing model presims and who dies in some iterations, not all, weighs its chance of death the same
+// through RoundDecide.
+func TestStatWeightsThroughRoundDecideMatchNativeForADyingTank(t *testing.T) {
+	tank := presimTankRequest()
+	tank.Encounter.Targets[0].MinBaseDamage = 15000
+	calc := checkStatWeightsThroughRoundDecide(t, statWeightsRequestFor(tank, 2*250, []proto.Stat{proto.Stat_StatStrength, proto.Stat_StatStamina, proto.Stat_StatArmor}, nil))
+	if !(calc.BaseChanceOfDeath > 0 && calc.BaseChanceOfDeath < 1) {
+		t.Errorf("the baseline dies in %v of its iterations, want some and not all", calc.BaseChanceOfDeath)
+	}
+}
+
+// The last report counts every lane done at the iterations the run reached, with a target and without, and a run with
+// no target reports no ±.
+func TestStatWeightsProgressEndsWithEveryLaneDone(t *testing.T) {
+	for _, target := range []*proto.StatWeightsTarget{nil, {EpCi: 1e-9, MaxIterationMultiplier: 1}} {
+		progress := make(chan *proto.ProgressMetrics, 10000)
+		core.StatWeightsAsync(furyStatWeightsRequest(2*250, target), progress, "stat weights progress "+t.Name())
+		var last *proto.ProgressMetrics
+		for message := range progress {
+			if message.FinalWeightResult != nil {
+				if message.FinalWeightResult.Error != nil {
+					t.Fatal(message.FinalWeightResult.Error.Message)
+				}
+				break
+			}
+			if target == nil && (message.PrecisionError != 0 || message.PrecisionTarget != 0) {
+				t.Fatalf("a run with no target reports ± %v against %v", message.PrecisionError, message.PrecisionTarget)
+			}
+			last = message
+		}
+		if last == nil || last.CompletedSims != last.TotalSims || last.CompletedIterations != last.TotalIterations {
+			t.Errorf("target %v: last progress %v, want every lane and iteration done", target, last)
+		}
 	}
 }

@@ -9,13 +9,12 @@ import (
 	"github.com/wowsims/tbc/sim"
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
-	"github.com/wowsims/tbc/sim/core/simsignals"
 	googleProto "google.golang.org/protobuf/proto"
 )
 
 // A batch candidate whose gems miss its meta gem's requirement ranks without the meta gem, as
 // Equip -> Simulate runs it (the UI flags the meta off), and a meta flag already on a candidate
-// is re-decided from its gems.
+// is re-decided from its gems. Its ranking lane sims as the equipped gear does.
 func TestBulkSimCandidateWithUnmetMetaGem(t *testing.T) {
 	sim.RegisterAll()
 	const runedLivingRuby = 24030
@@ -96,13 +95,13 @@ func TestBulkSimCandidateWithUnmetMetaGem(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			candidate := BulkSimCandidate{Index: tc.index, Gear: tc.candidate}
-			bulkResult := runSingleBulkSim(request, candidate, base.SimOptions.Iterations, simsignals.CreateSignals())
-			if bulkResult.Error != nil {
-				t.Fatalf("batch sim failed: %s", bulkResult.Error.Message)
+			laneResult := core.RunRaidSim(bulkSimLaneRequest(request, candidate.Gear, base.SimOptions.RandomSeed))
+			if laneResult.Error != nil {
+				t.Fatalf("batch lane sim failed: %s", laneResult.Error.Message)
 			}
 			equipDps := simDps(tc.uiSpec)
-			if bulkResult.DpsMetrics.Avg != equipDps {
-				t.Fatalf("batch dps %.4f, Equip -> Simulate dps %.4f", bulkResult.DpsMetrics.Avg, equipDps)
+			if laneResult.RaidMetrics.Dps.Avg != equipDps {
+				t.Fatalf("batch lane dps %.4f, Equip -> Simulate dps %.4f", laneResult.RaidMetrics.Dps.Avg, equipDps)
 			}
 			if otherDps := simDps(tc.otherSpec); otherDps == equipDps {
 				t.Fatalf("the meta flag does not move dps (%.4f); the case proves nothing", otherDps)

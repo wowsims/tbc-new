@@ -1,4 +1,5 @@
 import {
+	DistributionMetrics,
 	ErrorOutcome,
 	ErrorOutcomeType,
 	HealthFightEstimate,
@@ -11,10 +12,12 @@ import {
 	RoundDecideResult,
 	RoundRule,
 	RoundState,
+	UnitMetrics,
 } from '@generated/proto/api';
 import { HealingModel } from '@generated/proto/common';
 import { SimRequest } from '@worker/types';
 
+import { MAX_ITERATIONS } from '../settings/precision';
 import { newSignals, SimSignals } from '../sim_signal_manager';
 import { noop } from '../utils/misc';
 import { ceilDiv, mergeSums, NO_SUMS, type Sums, sumsOfMetric } from '../utils/sums';
@@ -179,6 +182,30 @@ export const roundDecider = (workerPool: WorkerPool, rule: RoundRule, onResult: 
 		}
 		return decisionOf(result);
 	};
+};
+
+/**
+ * The iteration counts a progress message of a run of many lanes carries, as progressCounts in
+ * sim/core/round_runner.go gives them: no total before a Target ± run's first decision, and both counts scaled by one factor
+ * past the int32 range.
+ */
+export const progressCounts = (completed: number, total: number, beforeFirstDecision: boolean) => {
+	if (beforeFirstDecision) return { completedIterations: Math.min(completed, MAX_ITERATIONS), totalIterations: 0 };
+	if (total <= MAX_ITERATIONS) return { completedIterations: completed, totalIterations: total };
+	return { completedIterations: Math.trunc((completed * MAX_ITERATIONS) / total), totalIterations: MAX_ITERATIONS };
+};
+
+/**
+ * What the stat weights rule reads of a block: the first player's per-iteration values in the five metrics and the
+ * chance of death.
+ */
+export const valuesBlockOf = (lane: number, result: RaidSimResult): RoundBlock => {
+	const { dps, hps, threat, dtps, tmi, chanceOfDeath } = result.raidMetrics!.parties[0].players[0];
+	const values = (metric?: DistributionMetrics) => DistributionMetrics.create({ allValues: metric?.allValues });
+	return RoundBlock.create({
+		lane,
+		player: UnitMetrics.create({ dps: values(dps), hps: values(hps), threat: values(threat), dtps: values(dtps), tmi: values(tmi), chanceOfDeath }),
+	});
 };
 
 // Whether a player of the request presims its healing model, or the request is a health fight with no duration

@@ -121,11 +121,6 @@ func RunRaidSimConcurrent(request *proto.RaidSimRequest) *proto.RaidSimResult {
 	return dispatchSim(request, nil, simsignals.CreateSignals(), SimWorkers(request.SimOptions))
 }
 
-// Threading does not work in WASM!
-func RunRaidSimConcurrentWithSignals(request *proto.RaidSimRequest, progress chan *proto.ProgressMetrics, signals simsignals.Signals) *proto.RaidSimResult {
-	return runSimConcurrent(request, progress, signals)
-}
-
 // The sim on SimWorkers goroutines, one in wasm.
 func RunRaidSimConcurrentAsync(request *proto.RaidSimRequest, progress chan *proto.ProgressMetrics, requestId string) {
 	runWithRequestId(requestId, progress, raidSimUnregistered, func(signals simsignals.Signals) {

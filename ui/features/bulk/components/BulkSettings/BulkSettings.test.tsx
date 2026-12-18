@@ -41,7 +41,7 @@ const mount = (reforger: unknown = null) => {
 	);
 	const select = (id: string) => container.querySelector<HTMLSelectElement>(`#${id}`)!;
 	const openGroup = (group: string) => fireEvent.click(container.querySelector(`[data-testid="bulk-settings-group-${group}-trigger"]`)!);
-	return { player, container, select, openGroup, checkbox: (id: string) => container.querySelector<HTMLInputElement>(`#${id}`)! };
+	return { player, container, select, openGroup };
 };
 
 beforeEach(() => {
@@ -50,16 +50,6 @@ beforeEach(() => {
 });
 
 describe('BulkSettings', () => {
-	it('shows the legacy bulk sim toggle as ticked after one click', () => {
-		const { player, checkbox } = mount();
-		const input = checkbox('use-legacy-bulk-sim');
-
-		fireEvent.click(input);
-
-		expect(bulkState(player).useLegacyBulkSim).toBe(true);
-		expect(input.checked).toBe(true);
-	});
-
 	it('keeps the picked slot in the freeze ring select', () => {
 		const { player, select, openGroup } = mount();
 		openGroup('freezes');
@@ -91,7 +81,7 @@ describe('BulkSettings', () => {
 	it('opens only the batch options group before anything is stored', () => {
 		const { container } = mount();
 
-		expect(container.querySelector('#use-legacy-bulk-sim')).not.toBeNull();
+		expect(container.querySelector('[data-testid="bulk-stat-constraints"]')).not.toBeNull();
 		expect(container.querySelector('#freeze-ring')).toBeNull();
 	});
 
@@ -108,7 +98,7 @@ describe('BulkSettings', () => {
 
 		openGroup('freezes');
 
-		expect(container.querySelector('#use-legacy-bulk-sim')).not.toBeNull();
+		expect(container.querySelector('[data-testid="bulk-stat-constraints"]')).not.toBeNull();
 		expect(container.querySelector('#freeze-ring')).not.toBeNull();
 	});
 

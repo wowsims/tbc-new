@@ -1,11 +1,10 @@
 import { BulkSettings, ProgressMetrics } from '@generated/proto/api';
 import i18n from '@i18n/config';
 import type { BulkSimReforgeCacheProgress } from '@sim/bulk/reforge_cache';
-import { BulkResults, BulkSimProgressConfig, TopGearResult } from '@sim/bulk/types';
-import { dedupeGearSets } from '@sim/bulk/utils';
+import { BulkResults, TopGearResult } from '@sim/bulk/types';
+import { dedupeGearSets, rowsBesideBaseline } from '@sim/bulk/utils';
 import type { Player } from '@sim/player/player';
 import { Gear } from '@sim/proto/gear';
-import { getGearIdentityKey } from '@sim/proto/items';
 import { bulkState, patchBulkState } from '@sim/settings/bulk_settings';
 import type { ReforgeOptimizeConfig } from '@sim/sim';
 import type { IndividualSimHost } from '@sim/sim_host';
@@ -24,7 +23,6 @@ import { buildTieChains } from './tie_chains';
  * so a tick renders the one leaf that shows it instead of every reader of the slice.
  */
 interface BulkRun {
-	simStart: number;
 	isCancelling: boolean;
 	abortController: AbortController | null;
 	abortPromise: Promise<void> | null;
@@ -41,7 +39,6 @@ const runOf = (player: Player<any>): BulkRun => {
 	let run = runs.get(player);
 	if (!run) {
 		run = {
-			simStart: 0,
 			isCancelling: false,
 			abortController: null,
 			abortPromise: null,
@@ -80,8 +77,8 @@ const setCandidateGearProgress = (
 	emitProgress(player, candidateGearProgress({ ...input, now: new Date().getTime() }));
 };
 
-const setSimProgress = (player: Player<any>, metrics: ProgressMetrics, config: BulkSimProgressConfig) => {
-	emitProgress(player, simProgress(metrics, config, runOf(player).simStart, new Date().getTime()));
+const setSimProgress = (player: Player<any>, metrics: ProgressMetrics, title: string, startedAt: number) => {
+	emitProgress(player, simProgress(metrics, title, startedAt, new Date().getTime()));
 };
 
 const calculateBulkCombinations = async (host: IndividualSimHost<any>) => {
@@ -165,7 +162,7 @@ const runCoreBulkSim = async (
 			simUI: host,
 			throwIfBulkAborted: abortSignal => throwIfBulkAborted(player, abortSignal),
 			runWithBulkAbort: (promise, abortSignal) => runWithBulkAbort(player, promise, abortSignal),
-			setSimProgress: (metrics, config) => setSimProgress(player, metrics, config),
+			setSimProgress: (metrics, title, startedAt) => setSimProgress(player, metrics, title, startedAt),
 			setCacheRestoreProgress: cacheProgress => setCacheRestoreProgress(player, cacheProgress),
 			setConstraintsProgress: (checked, total) => emitProgress(player, constraintsProgress(checked, total)),
 			debugOptimisationRound: (message, data) => console.debug(`[bulk-core] ${message}`, data ?? ''),
@@ -253,7 +250,6 @@ export const runBulkBatch = async (host: IndividualSimHost<any>) => {
 		// Bulk owns its own request type now, so this has to name both: a batch still replaces an
 		// in-flight single sim, and it still replaces a previous batch, which naming one would drop.
 		await sim.signalManager.abortType(RequestTypes.IndividualSim | RequestTypes.BulkSim);
-		run.simStart = new Date().getTime();
 		const baseGear = player.getGear();
 		patchBulkState(player, { runGear: baseGear, results: null });
 
@@ -276,12 +272,10 @@ export const runBulkBatch = async (host: IndividualSimHost<any>) => {
 		// otherwise identical gear); without it duplicates are culled up front.
 		const gearSets = reforgeConfig ? candidateGearSets : dedupeGearSets(candidateGearSets, [baseGear]);
 
-		run.simStart = new Date().getTime();
 		const bulkSimResult = await runCoreBulkSim(host, gearSets, abortSignal, reforgeConfig, requestBulkSettings);
-		const { referenceDpsMetrics, topGearResults, skippedByConstraints, checkedByConstraints } = bulkSimResult;
+		const { referenceDpsMetrics, topGearResults, skippedByConstraints, checkedByConstraints, iterations } = bulkSimResult;
 
-		const originalGearKey = getGearIdentityKey(baseGear.asSpec());
-		const rankedResults = topGearResults.filter(result => getGearIdentityKey(result.gear.asSpec()) !== originalGearKey);
+		const rankedResults = rowsBesideBaseline(topGearResults, baseGear, !!reforgeConfig);
 		const originalGearResults: TopGearResult = {
 			gear: baseGear,
 			dpsMetrics: referenceDpsMetrics,
@@ -290,7 +284,8 @@ export const runBulkBatch = async (host: IndividualSimHost<any>) => {
 		rankedResults.push(originalGearResults);
 		rankedResults.sort((a, b) => b.dpsMetrics.avg - a.dpsMetrics.avg);
 
-		const resultIterations = Math.max(1, sim.getIterations());
+		// The ranking's own count: each row carries its own too, which the tie brackets and margins read first.
+		const resultIterations = Math.max(1, iterations || referenceDpsMetrics.aggregatorData?.n || 0);
 		results = {
 			chains: buildTieChains(rankedResults, originalGearResults, resultIterations),
 			originalGearResults,

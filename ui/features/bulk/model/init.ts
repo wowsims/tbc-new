@@ -14,7 +14,6 @@ import {
 	setBulkFrozenItem,
 	setBulkFrozenWeaponSlot,
 	setBulkStatConstraints,
-	setBulkUseLegacyBulkSim,
 	setBulkWeaponTypeFilter,
 } from './settings';
 
@@ -40,7 +39,6 @@ const loadSettings = (player: Player<any>) => {
 		setBulkFrozenWeaponSlot(player, settings.freezeWeaponSlot);
 		setBulkWeaponTypeFilter(player, ItemSlot.ItemSlotMainHand, settings.freezeMainhandWeaponSlots);
 		setBulkWeaponTypeFilter(player, ItemSlot.ItemSlotOffHand, settings.freezeOffhandWeaponSlots);
-		setBulkUseLegacyBulkSim(player, settings.useLegacyBulkSim);
 		setBulkStatConstraints(player, settings.statConstraints);
 	}
 };

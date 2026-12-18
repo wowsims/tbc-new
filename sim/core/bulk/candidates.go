@@ -31,16 +31,11 @@ func BulkCombinationCount(request *proto.BulkCombinationCountRequest) *proto.Bul
 	matchingCombinations := rawCombinations
 
 	return &proto.BulkCombinationCountResult{
-		RawCombinations:  int32(rawCombinations),
-		Combinations:     int32(matchingCombinations),
-		Iterations:       estimateIterationsForCountRequest(request.GetBulkSettings(), matchingCombinations),
-		UseLegacyBulkSim: shouldUseLegacyBulkSim(request.GetBulkSettings(), request.GetBulkSettings().GetIterationsPerCombo(), matchingCombinations),
+		RawCombinations: int32(rawCombinations),
+		Combinations:    int32(matchingCombinations),
+		// Batch shows the default top results, so the estimate counts those.
+		Iterations: float64(estimateBulkSimIterations(matchingCombinations, min(BulkSimDefaultTopResults, matchingCombinations))),
 	}
-}
-
-func estimateIterationsForCountRequest(settings *proto.BulkSettings, candidateCount int) float64 {
-	iterations, _ := estimateBulkSimIterations(settings, settings.GetIterationsPerCombo(), candidateCount)
-	return float64(iterations)
 }
 
 func BulkCandidates(request *proto.BulkCandidatesRequest) *proto.BulkCandidatesResult {
@@ -101,6 +96,10 @@ func EnsureBulkSimCandidatesGenerated(request *proto.BulkSimRequest) error {
 	}
 	if request.GetBaseRequest() == nil || request.GetBaseRequest().GetRaid() == nil {
 		return fmt.Errorf("bulk sim request is missing base raid")
+	}
+	// Generation can take minutes, so a setting that cannot finish the ranking is refused before it.
+	if err := validateBulkSimFinish(request.GetBaseRequest().GetSimOptions()); err != "" {
+		return fmt.Errorf("%s", err)
 	}
 	generator, buildErr := newGeneratorFromRequest(request)
 	if buildErr != nil {

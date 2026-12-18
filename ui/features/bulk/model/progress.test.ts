@@ -1,13 +1,22 @@
-import { BulkSimStage, type ProgressMetrics } from '@generated/proto/api';
-import type { BulkSimProgressConfig } from '@sim/bulk/types';
+import { BulkRankingStep, type ProgressMetrics } from '@generated/proto/api';
 import { describe, expect, it } from 'vitest';
 
 import { candidateGearProgress, simProgress } from './progress';
 
 const metrics = (fields: Partial<ProgressMetrics>) =>
-	({ completedIterations: 0, totalIterations: 0, completedSims: 0, totalSims: 0, bulkStage: BulkSimStage.BulkSimStageUnknown, ...fields }) as ProgressMetrics;
-
-const config = (fields: Partial<BulkSimProgressConfig> = {}): BulkSimProgressConfig => ({ currentRound: 1, totalRounds: 2, ...fields });
+	({
+		completedIterations: 0,
+		totalIterations: 0,
+		projectedIterations: 0,
+		completedSims: 0,
+		totalSims: 0,
+		precisionError: 0,
+		precisionTarget: 0,
+		settledPairs: 0,
+		totalPairs: 0,
+		rankingStep: BulkRankingStep.BulkRankingStepUnknown,
+		...fields,
+	}) as ProgressMetrics;
 
 describe('candidateGearProgress', () => {
 	it('reports the stage and title alone until it can be measured', () => {
@@ -27,36 +36,47 @@ describe('candidateGearProgress', () => {
 });
 
 describe('simProgress', () => {
-	it('names the reforge stage off the proto rather than off the round', () => {
-		const progress = simProgress(metrics({ bulkStage: BulkSimStage.BulkSimStageReforge, totalIterations: 10, completedIterations: 5 }), config(), 0, 1000);
-		expect(progress?.stage).toBe('reforging');
-	});
-
-	it('reports the aggregate iteration counts when the caller supplies them', () => {
+	it('names the reforge step off the proto', () => {
 		const progress = simProgress(
-			metrics({ totalIterations: 10, completedIterations: 5 }),
-			config({ aggregateCompletedIterations: 400, aggregateTotalIterations: 1000, aggregateStartedAt: 0 }),
-			0,
-			10_000,
-		);
-		expect(progress?.iterations).toEqual({ completed: 400, total: 1000 });
-		expect(progress?.total).toBe(2);
-		expect(progress?.current).toBeCloseTo(0.8);
-	});
-
-	it('switches to sim counts when the caller asks for them', () => {
-		const progress = simProgress(
-			metrics({ totalIterations: 100, completedIterations: 50, totalSims: 8, completedSims: 3 }),
-			config({ useSimCountProgress: true }),
+			metrics({ rankingStep: BulkRankingStep.BulkRankingStepReforge, totalIterations: 10, completedIterations: 5 }),
+			'title',
 			0,
 			1000,
 		);
-		expect(progress?.total).toBe(8);
-		expect(progress?.current).toBe(4);
+		expect(progress?.stage).toBe('reforging');
+	});
+
+	it('fills the bar with the run’s iterations and reads the time left off the projection', () => {
+		const progress = simProgress(
+			metrics({ rankingStep: BulkRankingStep.BulkRankingStepNarrow, totalIterations: 1000, completedIterations: 400, projectedIterations: 2000 }),
+			'title',
+			0,
+			10_000,
+		);
+		expect(progress).toMatchObject({ stage: 'sim', title: 'title', current: 400, total: 1000, iterations: { completed: 400, total: 1000 } });
+		// 10s for 400 iterations, so 40s for the 1,600 the projection still expects.
+		expect(progress?.secondsRemaining).toBe(40);
+	});
+
+	it('reads the time left off the total when the projection is behind it', () => {
+		const progress = simProgress(metrics({ totalIterations: 1000, completedIterations: 500, projectedIterations: 0 }), 'title', 0, 10_000);
+		expect(progress?.secondsRemaining).toBe(10);
+	});
+
+	it('carries the ±, then the settled pairs once the ranking counts them', () => {
+		const running = simProgress(metrics({ totalIterations: 100, completedIterations: 50, precisionError: 0.3, precisionTarget: 0.2 }), 'title', 0, 1000);
+		expect(running?.precision).toEqual(expect.any(String));
+		const ordering = simProgress(
+			metrics({ totalIterations: 100, completedIterations: 50, precisionError: 0.1, precisionTarget: 0.2, settledPairs: 1, totalPairs: 3 }),
+			'title',
+			0,
+			1000,
+		);
+		expect(ordering?.precision).not.toBe(running?.precision);
+		expect(simProgress(metrics({ totalIterations: 100, completedIterations: 50 }), 'title', 0, 1000)?.precision).toBeUndefined();
 	});
 
 	it('returns null on an unusable estimate, so the last frame stays up', () => {
-		const unusable = config({ aggregateCompletedIterations: 50, aggregateTotalIterations: 100, aggregateStartedAt: NaN });
-		expect(simProgress(metrics({ totalIterations: 100, completedIterations: 50 }), unusable, 0, 1000)).toBeNull();
+		expect(simProgress(metrics({ totalIterations: 100, completedIterations: 50 }), 'title', NaN, 1000)).toBeNull();
 	});
 });

@@ -513,23 +513,6 @@ message RaidSimResult {
 	double error_pct = 8; // The 95% ± a Target ± run reached, in percent of the mean.
 }
 
-message RaidSimRequestSplitRequest {
-	int32 split_count = 1;
-	RaidSimRequest request = 2;
-}
-
-message RaidSimRequestSplitResult {
-	// The actual split amount made
-	int32 splits_done = 1;
-	repeated RaidSimRequest requests = 2;
-	string error_result = 3;
-}
-
-message RaidSimResultCombinationRequest {
-	repeated RaidSimResult results = 1;
-	bool debug = 2;
-}
-
 // A single sim's blocks combined in the browser as their rounds are decided: one wasm worker holds the run's combiner
 // as a session, and every call of the run goes to it. Close answers with the combined RaidSimResult.
 message RaidSimResultCombinationOpenRequest {
@@ -552,17 +535,20 @@ message RaidSimResultCombinationCloseRequest {
 }
 
 // RPC BulkSim
-enum BulkSimStage {
-	BulkSimStageUnknown = 0;
-	BulkSimStageError = 1;
-	BulkSimStageReforge = 2;
-	BulkSimStageLow = 3;
-	BulkSimStageMedium = 4;
-	BulkSimStageHigh = 5;
-	BulkSimStageFinalist = 6;
-	BulkSimStageComplete = 7;
-	// Stat constraint check, between gem optimization and the low stage.
-	BulkSimStageConstraints = 8;
+// Numbered apart from Forever's: TBC keeps Reforge = 2 and Constraints = 8, which run before the ranking, so Narrow is 9
+// where Forever's is 8.
+enum BulkRankingStep {
+	BulkRankingStepUnknown = 0;
+	BulkRankingStepError = 1;
+	BulkRankingStepReforge = 2;
+	reserved 3, 4, 5;
+	reserved "BulkSimStageLow", "BulkSimStageMedium", "BulkSimStageHigh";
+	// Batch sends Reforge and Constraints, then Narrow, then Sort.
+	BulkRankingStepSort = 6;
+	BulkRankingStepComplete = 7;
+	// Stat constraint check, between gem optimization and the ranking.
+	BulkRankingStepConstraints = 8;
+	BulkRankingStepNarrow = 9; // Candidates outside the shown rows still run.
 }
 
 message BulkSimRequest {
@@ -570,10 +556,14 @@ message BulkSimRequest {
 	RaidSimRequest base_request = 2;
 	repeated BulkGearCandidate candidates = 3;
 	repeated BulkGearCandidate optimized_candidates = 4;
+	// 0 ranks the sim's default top results.
 	int32 top_results = 5;
-	int32 high_stage_iterations = 6;
+	reserved 6;
+	reserved "high_stage_iterations";
 	ReforgeOptimizeRequest reforge_request = 7;
 	BulkSettings bulk_settings = 8;
+	// Ranks and returns every candidate, generated ones too; top_results is not read then.
+	bool all_results = 9;
 }
 
 // RPC ReforgeOptimize
@@ -811,8 +801,8 @@ message StatWeightsRequest {
 	repeated PseudoStat pseudo_stats_to_weigh = 10;
 	Stat ep_reference_stat = 7;
 
-	// The stat HPS EP divides by, simulated like ep_reference_stat. Callers without an HPS reference send ep_reference_stat.
-	Stat hps_reference_stat = 11;
+	// The stat HPS EP divides by, simulated like ep_reference_stat. Absent, it is ep_reference_stat.
+	optional Stat hps_reference_stat = 11;
 	// Unset runs the request's iteration count once. Set, every run starts with a fixed count the sim picks
 	// and the request's count plays no part.
 	StatWeightsTarget target = 12;
@@ -876,15 +866,11 @@ message StatWeightsStatPairs {
 	StatWeightsSidePairs high = 3;
 }
 
-message StatWeightsStatResultData {
-	StatWeightsStatData stat_data = 1;
-	RaidSimResult result_low = 2;
-	RaidSimResult result_high = 3;
-}
 message StatWeightsCalcRequest {
-	RaidSimResult base_result = 1;
+	// 1 and 3 were the old engine's base_result and stat_sim_results, a whole result per run; the paired sums replace them.
+	reserved 1, 3;
+	reserved "base_result", "stat_sim_results";
 	Stat ep_reference_stat = 2;
-	repeated StatWeightsStatResultData stat_sim_results = 3;
 	Stat hps_reference_stat = 4;
 	// 5 is left free: Forever's probe_iterations, which nothing reads.
 	int32 baseline_iterations = 6; // The baseline's iterations.
@@ -935,7 +921,7 @@ message ProgressMetrics {
 	StatWeightsResult final_weight_result = 7;
 	BulkSimResult final_bulk_sim_result = 10;
 	ReforgeOptimizeResult final_reforge_result = 11;
-	BulkSimStage bulk_stage = 12;
+	BulkRankingStep ranking_step = 12;
 	// 14 and 15 are left free for the stat sweep's results.
 	double precision_error = 16; // The ± the run's rule stops on, as its last decision left it, in the target's unit; 0 before its first decision.
 	double precision_target = 17; // The run's Target ±, in its unit; 0 for a run with no target.
@@ -949,10 +935,12 @@ message ProgressMetrics {
 
 message BulkSettings {
 	repeated ItemSpec items = 1;
-	int32 iterations_per_combo = 2;
+	// Unread since Batch runs on the ranking, which finishes at the run's own precision. Kept, as saved settings carry it.
+	int32 iterations_per_combo = 2 [deprecated = true];
 	reserved 3 to 7;
 
-	bool use_legacy_bulk_sim = 13;
+	// Unread since Batch runs on the ranking, which has no staged or legacy mode. Kept, as saved settings carry it.
+	bool use_legacy_bulk_sim = 13 [deprecated = true];
 
 	int32 freeze_ring_slot = 8;
 	int32 freeze_trinket_slot = 9;
@@ -994,7 +982,7 @@ message BulkSimResult {
 	BulkGearResult baseline = 1;
 	repeated BulkGearResult top_results = 2;
 	repeated BulkGearCandidate optimized_candidates = 3;
-	repeated BulkSimStageMetrics stage_metrics = 4;
+	repeated BulkRankingStepMetrics step_metrics = 4;
 	BulkSimTimings timings = 5;
 	ErrorOutcome error = 6;
 	// Candidates dropped before simming for failing a BulkSettings.stat_constraints entry.
@@ -1009,19 +997,19 @@ message BulkGearResult {
 	int32 candidate_index = 1;
 	EquipmentSpec gear = 2;
 	DistributionMetrics dps_metrics = 3;
-	// Standard error of the mean per-iteration DPS difference vs the next-ranked top result
-	// (candidates share seed sequences, so ranking questions use this paired error, which is
-	// far tighter than the per-result stdev). 0 when the runs could not be paired.
-	double paired_error_to_next_result = 4;
-	// Same, vs the baseline (currently equipped) gear.
+	reserved 4;
+	reserved "paired_error_to_next_result";
+	// Standard error of the mean per-iteration DPS difference vs the baseline (currently equipped) gear. Candidates
+	// share seed sequences, so this paired error is far tighter than the per-result stdev. 0 when the difference has no
+	// spread.
 	double paired_error_to_baseline = 5;
 	// Counted from 1 in rank order. A row whose order against the first row of the group above is not clear, at
 	// BulkRankingSettleZ paired standard errors, takes that group's number and shows as tied with that row.
 	int32 tie_group = 8;
 }
 
-message BulkSimStageMetrics {
-	BulkSimStage stage = 1;
+message BulkRankingStepMetrics {
+	BulkRankingStep step = 1;
 	int32 input_gear_sets = 2;
 	int32 survivors = 3;
 	int32 iterations = 4;
@@ -1036,10 +1024,9 @@ message BulkSimStageMetrics {
 message BulkSimTimings {
 	double total_seconds = 1;
 	double simming_seconds = 2;
-	double low_stage_seconds = 3;
-	double medium_stage_seconds = 4;
-	double high_stage_seconds = 5;
-	double finalist_stage_seconds = 6;
+	reserved 3, 4, 5;
+	reserved "low_stage_seconds", "medium_stage_seconds", "high_stage_seconds";
+	double sort_step_seconds = 6;
 }
 
 message BulkCombinationCountRequest {
@@ -1050,8 +1037,9 @@ message BulkCombinationCountRequest {
 message BulkCombinationCountResult {
 	int32 raw_combinations = 1;
 	int32 combinations = 2;
-	double iterations = 3;
-	bool use_legacy_bulk_sim = 4;
+	double iterations = 3; // What a ranking of the combinations is expected to run, every lane together.
+	reserved 4;
+	reserved "use_legacy_bulk_sim";
 	ErrorOutcome error = 5;
 }
 
@@ -1079,7 +1067,7 @@ message BulkRankingOpenResult {
 	int32 lanes = 2;
 	int32 max_iterations = 3; // Per lane.
 	int64 projected_iterations = 4; // The progress bar's total until the first round is decided.
-	BulkSimStage step = 5; // Until the first round is decided.
+	BulkRankingStep step = 5; // Until the first round is decided.
 	double target_error_pct = 6; // The Target ± the shown rows and the baseline finish on; 0 with a count.
 }
 message BulkRankingBlock {
@@ -1096,7 +1084,7 @@ message BulkRankingDecideResult {
 	repeated int32 leave = 1;
 	bool end = 2;
 	int64 projected_iterations = 3;
-	BulkSimStage step = 4;
+	BulkRankingStep step = 4;
 	BulkSimResult result = 5; // Set when end is.
 	ErrorOutcome error = 6; // Ends the run; the session is closed.
 	double baseline_dps = 7; // The baseline's mean so far.

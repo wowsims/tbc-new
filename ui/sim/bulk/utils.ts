@@ -1,17 +1,17 @@
-import { BulkSimResult, BulkSimStage, DistributionMetrics } from '@generated/proto/api';
+import { BulkRankingStep, BulkSimResult, DistributionMetrics } from '@generated/proto/api';
 import { ItemSlot, WeaponType } from '@generated/proto/common';
 
 import { getClassWeaponTypes, isSpecDualWieldCapable } from '../player/classes/capabilities';
 import type { Player } from '../player/player';
 import { Gear } from '../proto/gear';
-import { getGearIdentityKey } from '../proto/items';
+import { getGearIdentityKey, getGearKeyWithGems } from '../proto/items';
 import {
 	BULK_SIM_ITEM_SLOT_TO_ITEM_SLOT_PAIRS,
 	BULK_SIM_ITEM_SLOT_TO_SINGLE_ITEM_SLOT,
 	BulkSimItemSlot,
 	ITEM_SLOT_TO_BULK_SIM_ITEM_SLOT,
 } from './constants_auto_gen';
-import { OptimisationStage } from './types';
+import type { BulkRankingStepName } from './types';
 
 export { BulkSimItemSlot, ITEM_SLOT_TO_BULK_SIM_ITEM_SLOT, BULK_SIM_ITEM_SLOT_TO_SINGLE_ITEM_SLOT, BULK_SIM_ITEM_SLOT_TO_ITEM_SLOT_PAIRS };
 
@@ -72,18 +72,22 @@ export const dedupeGearSets = (gearSets: Gear[], existingGearSets: Gear[] = []):
 	return deduped;
 };
 
-export const bulkSimStageToOptimisationStage = (stage: BulkSimStage): OptimisationStage | 'reforging' | 'finalist' | null => {
-	switch (stage) {
-		case BulkSimStage.BulkSimStageReforge:
-			return 'reforging';
-		case BulkSimStage.BulkSimStageLow:
-			return 'low';
-		case BulkSimStage.BulkSimStageMedium:
-			return 'medium';
-		case BulkSimStage.BulkSimStageHigh:
-			return 'high';
-		case BulkSimStage.BulkSimStageFinalist:
-			return 'finalist';
+/**
+ * The ranked rows but those in the baseline's gear, which the baseline row shows. Without the gem optimizer a row in the
+ * equipped items is the baseline whatever its gems; with it, the equipped items with other gems are a gear set of their own.
+ */
+export const rowsBesideBaseline = <T extends { gear: Gear }>(rows: T[], baseGear: Gear, withGems: boolean): T[] => {
+	const gearKey = withGems ? getGearKeyWithGems : getGearIdentityKey;
+	const baseKey = gearKey(baseGear.asSpec());
+	return rows.filter(row => gearKey(row.gear.asSpec()) !== baseKey);
+};
+
+export const bulkRankingStepName = (step: BulkRankingStep): BulkRankingStepName | null => {
+	switch (step) {
+		case BulkRankingStep.BulkRankingStepNarrow:
+			return 'narrow';
+		case BulkRankingStep.BulkRankingStepSort:
+			return 'sort';
 		default:
 			return null;
 	}
@@ -91,18 +95,18 @@ export const bulkSimStageToOptimisationStage = (stage: BulkSimStage): Optimisati
 
 export const getCoreBulkSimTrackingMetrics = (result: BulkSimResult): Record<string, string | number> => {
 	const metrics: Record<string, string | number> = {
-		total_sim_rounds: result.stageMetrics.reduce((total, stage) => total + stage.inputGearSets + 1, 0),
+		total_sim_rounds: result.stepMetrics.reduce((total, step) => total + step.inputGearSets + 1, 0),
 	};
 
-	for (const stage of result.stageMetrics) {
-		const stageName = bulkSimStageToOptimisationStage(stage.stage);
-		if (!stageName) continue;
-		metrics[`${stageName}_input_gear_sets`] = stage.inputGearSets;
-		metrics[`${stageName}_survivors`] = stage.survivors;
-		metrics[`${stageName}_iterations`] = stage.iterations;
-		metrics[`${stageName}_target_error_pct`] = stage.targetErrorPct;
-		metrics[`${stageName}_concurrency`] = stage.concurrency;
-		metrics[`${stageName}_duration_seconds`] = Math.round(stage.durationSeconds);
+	for (const step of result.stepMetrics) {
+		const stepName = bulkRankingStepName(step.step);
+		if (!stepName) continue;
+		metrics[`${stepName}_input_gear_sets`] = step.inputGearSets;
+		metrics[`${stepName}_survivors`] = step.survivors;
+		metrics[`${stepName}_iterations`] = step.iterations;
+		if (step.targetErrorPct > 0) metrics[`${stepName}_target_error_pct`] = step.targetErrorPct;
+		metrics[`${stepName}_concurrency`] = step.concurrency;
+		metrics[`${stepName}_duration_seconds`] = Math.round(step.durationSeconds);
 	}
 
 	if (result.timings) {

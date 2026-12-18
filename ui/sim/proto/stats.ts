@@ -312,6 +312,8 @@ export class UnitStat {
 		return new UnitStat(null, pseudoStat, UnitStat.getRootStat(pseudoStat));
 	}
 
+	private static allByIndex?: Array<UnitStat>;
+
 	static getAllStats(): Array<UnitStat> {
 		const allStats = getEnumValues(Stat) as Array<Stat>;
 		return allStats.map(stat => UnitStat.fromStat(stat));
@@ -322,6 +324,12 @@ export class UnitStat {
 	}
 	static getAll(): Array<UnitStat> {
 		return [UnitStat.getAllStats(), UnitStat.getAllPseudoStats()].flat();
+	}
+
+	/** The unit stat at Go's index, stats.UnitStatFromIdx: the stats, then the pseudo stats. */
+	static fromIndex(index: number): UnitStat {
+		UnitStat.allByIndex ??= UnitStat.getAll();
+		return UnitStat.allByIndex[index];
 	}
 
 	// Returns the "parent" Stat (such as HitRating) associated with a

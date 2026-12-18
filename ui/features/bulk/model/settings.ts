@@ -19,9 +19,7 @@ export const createBulkSettingsProto = (player: Player<any>): BulkSettings => {
 	const current = bulkState(player);
 	return BulkSettings.create({
 		items: current.items.flatMap(spec => (spec ? [ItemSpec.clone(spec)] : [])),
-		useLegacyBulkSim: current.useLegacyBulkSim,
 		statConstraints: current.statConstraints.map(constraint => BulkStatConstraint.clone(constraint)),
-		iterationsPerCombo: player.sim.getIterations(),
 		freezeRingSlot: bulkFrozenItemSlot(player, BulkSimItemSlot.ItemSlotFinger),
 		freezeTrinketSlot: bulkFrozenItemSlot(player, BulkSimItemSlot.ItemSlotTrinket),
 		freezeWeaponSlot: current.frozenWeaponSlot,
@@ -29,8 +27,6 @@ export const createBulkSettingsProto = (player: Player<any>): BulkSettings => {
 		freezeOffhandWeaponSlots: current.weaponTypeFilters.get(ItemSlot.ItemSlotOffHand)?.slice(),
 	});
 };
-
-export const setBulkUseLegacyBulkSim = (player: Player<any>, newValue: boolean) => patchBulkState(player, { useLegacyBulkSim: newValue }, ['settings']);
 
 // A change that alters nothing must not emit: every settings emit refreshes the combination
 // count, which disables Simulate while it loads, so a no-op emit on blur would swallow a click.

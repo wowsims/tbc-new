@@ -9,14 +9,14 @@ export const NATIVE_ITERATIONS_LIMIT = 10_000_000;
 export const WEB_COMBINATIONS_LIMIT = 5_000;
 export const NATIVE_COMBINATIONS_LIMIT = 100_000;
 
-export type OptimisationStage = 'low' | 'medium' | 'high';
+/** The narrow step while candidates outside the shown rows run, then the sort step. */
+export type BulkRankingStepName = 'narrow' | 'sort';
 
 export interface TopGearResult {
 	gear: Gear;
 	dpsMetrics: DistributionMetrics;
-	backendRank?: number;
-	pairedErrorToNextResult?: number;
 	pairedErrorToBaseline?: number;
+	tieGroup?: number;
 }
 
 export interface BulkPickerEntry {
@@ -28,24 +28,9 @@ export interface BulkPickerEntry {
 export interface BulkResults {
 	chains: TopGearResult[][];
 	originalGearResults: TopGearResult;
-	/** Frozen at run end: the tie brackets were built with it, so the per-row margins have to agree. */
+	/** Frozen at run end, the count the ranking's last step ran to: the tie brackets fall back to it for a row without its own count. */
 	iterations: number;
 	/** Gear sets dropped for failing a stat constraint, out of the `checkedByConstraints` the check examined. */
 	skippedByConstraints: number;
 	checkedByConstraints: number;
-}
-
-export interface BulkSimRoundConfig {
-	currentRound: number;
-	totalRounds: number;
-	title?: string;
-	stageCurrentRound?: number;
-	stageRounds?: number;
-}
-
-export interface BulkSimProgressConfig extends BulkSimRoundConfig {
-	aggregateCompletedIterations?: number;
-	aggregateTotalIterations?: number;
-	aggregateStartedAt?: number;
-	useSimCountProgress?: boolean;
 }

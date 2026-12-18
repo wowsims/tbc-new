@@ -1,4 +1,4 @@
-import type { SimOptions } from '@generated/proto/api';
+import type { SimOptions, StatWeightsRequest } from '@generated/proto/api';
 import { PrecisionMode as SavedPrecisionMode } from '@generated/proto/ui';
 
 import type { PrecisionMode, SimSettingsSlice } from '../state/sim_store';
@@ -21,6 +21,8 @@ export const simMaxIterations = ({ iterations, precision }: SimOptions) => {
 	if (multiplier > 0) return Math.min(multiplier * ROUND_FLOOR_ITERATIONS, MAX_ITERATIONS);
 	return iterations > 0 ? iterations : MAX_ITERATIONS;
 };
+
+export const isStatWeightsPrecisionRun = (request: StatWeightsRequest) => !!request.target;
 
 /** `unset` stands in for settings saved with no mode. */
 export const precisionModeFromProto = (saved: SavedPrecisionMode, unset: PrecisionMode): PrecisionMode => {

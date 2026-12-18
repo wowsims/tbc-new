@@ -15,11 +15,14 @@ export enum SimRequest {
 	statWeightsAsync = 'statWeightsAsync',
 	statWeightRequests = 'statWeightRequests',
 	statWeightCompute = 'statWeightCompute',
-	raidSimRequestSplit = 'raidSimRequestSplit',
-	raidSimResultCombination = 'raidSimResultCombination',
 	roundDecide = 'roundDecide',
 	resolvePresims = 'resolvePresims',
 	abortById = 'abortById',
+
+	// A Batch ranking's session, held in one wasm worker.
+	bulkRankingOpen = 'bulkRankingOpen',
+	bulkRankingDecide = 'bulkRankingDecide',
+	bulkRankingClose = 'bulkRankingClose',
 
 	// A single sim's combination session, held in one wasm worker.
 	raidSimResultCombinationOpen = 'raidSimResultCombinationOpen',
