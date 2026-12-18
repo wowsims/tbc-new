@@ -335,13 +335,10 @@ export class WorkerPool {
 		try {
 			this.runningRequests.set(id, worker);
 			worker.addSimTaskRunning(id, totalIterations);
-			const finalProgress: Promise<ProgressMetrics> = new Promise(resolve => {
-				// Add handler for the progress events
-				worker.addPromiseFunc(
-					this.getProgressName(id),
-					this.newProgressHandler(id, worker, onProgress, pm => resolve(pm)),
-					noop,
-				);
+			const finalProgress: Promise<ProgressMetrics> = new Promise((resolve, reject) => {
+				// Add handler for the progress events. Its reject is the request's, so a worker restart fails a
+				// request that waits on its final progress instead of leaving it pending.
+				worker.addPromiseFunc(this.getProgressName(id), this.newProgressHandler(id, worker, onProgress, resolve, reject), reject);
 			});
 			const apiCallResult = worker.doApiCall(requestName, request, id).then(outputData => {
 				// WASM async handlers deliver their final result via the progress channel and may return no payload
@@ -378,6 +375,7 @@ export class WorkerPool {
 		worker: SimWorker,
 		onProgress: WorkerProgressCallback,
 		onFinal: (pm: ProgressMetrics) => void,
+		onError: (error: Error) => void,
 	): (progressData: Uint8Array) => void {
 		return (progressData: any) => {
 			const progress = ProgressMetrics.fromBinary(progressData);
@@ -389,7 +387,7 @@ export class WorkerPool {
 				return;
 			}
 
-			worker.addPromiseFunc(this.getProgressName(id), this.newProgressHandler(id, worker, onProgress, onFinal), noop);
+			worker.addPromiseFunc(this.getProgressName(id), this.newProgressHandler(id, worker, onProgress, onFinal, onError), onError);
 		};
 	}
 }
@@ -429,10 +427,13 @@ class SimWorker {
 			this.resolveReady = _resolve;
 		});
 
-		this.worker = new Worker(SIM_WORKER_URL);
+		const worker = new Worker(SIM_WORKER_URL);
+		this.worker = worker;
 
-		this.worker.addEventListener('message', ({ data }: MessageEvent<WorkerSendMessage>) => {
-			const { id, msg, outputData, error } = data;
+		worker.addEventListener('message', ({ data }: MessageEvent<WorkerSendMessage>) => {
+			// A worker already replaced: a stopped runtime reports itself both on the call it failed and on its own.
+			if (this.worker !== worker) return;
+			const { id, msg, outputData, error, stopped } = data;
 			switch (msg) {
 				case 'ready':
 					this.wasmWorker = !!outputData && !!outputData[0];
@@ -443,6 +444,9 @@ class SimWorker {
 					this.log(`Ready, isWasm: ${this.wasmWorker}`);
 					break;
 				case 'idConfirm':
+					break;
+				case 'stopped':
+					this.restart(error ?? 'The sim runtime stopped.');
 					break;
 				case 'wasmModuleRequest': {
 					// Reply to the worker that asked, not whichever worker the pool slot holds
@@ -472,11 +476,26 @@ class SimWorker {
 					delete this.taskIdsToPromiseFuncs[id];
 					if (error) {
 						promiseFuncs[1](new Error(error));
+						if (stopped) this.restart(error);
 						return;
 					}
 					promiseFuncs[0](outputData);
 			}
 		});
+	}
+
+	// Terminates the worker and starts a fresh one in its slot, failing every request still waiting on it: a sim
+	// runtime that has stopped answers none of them.
+	private restart(reason: string) {
+		const waiting = Object.entries(this.taskIdsToPromiseFuncs);
+		this.taskIdsToPromiseFuncs = {};
+		for (const id of Object.keys(this.simTasksRunning)) delete this.simTasksRunning[id];
+		this.terminateWorker();
+		this.log(`Restarted: ${reason}`);
+		if (!this.shouldDestroy) this.setupWorker();
+		for (const [id, [, reject]] of waiting) {
+			reject(new Error(`Worker ${this.workerId} stopped before answering ${id}: ${reason}`));
+		}
 	}
 
 	/** Add sim work amount (iterations) used for load balancing. */
@@ -570,11 +589,15 @@ class SimWorker {
 	disable(force = false) {
 		this.shouldDestroy = true;
 		if (!this.worker || (!force && this.getSimTaskWorkAmount())) return;
-		this.worker.terminate();
+		this.terminateWorker();
+		this.log('Disabled.');
+	}
+
+	private terminateWorker() {
+		this.worker?.terminate();
 		delete this.worker;
 		delete this.onReady;
 		delete this.resolveReady;
-		this.log('Disabled.');
 	}
 
 	enable() {
