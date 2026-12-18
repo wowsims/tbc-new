@@ -1,6 +1,6 @@
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import type { ReactElement } from 'react';
+import { type ReactElement, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { AplNameDialog, type AplNameDialogProps } from './AplNameDialog';
@@ -27,6 +27,28 @@ const input = () => screen.getByRole('textbox') as HTMLInputElement;
 const confirmButton = () => screen.getByRole('button', { name: 'rotation_tab.apl.nameModal.create' }) as HTMLButtonElement;
 
 describe('AplNameDialog', () => {
+	// Base UI focuses the first tabbable element, the close button, a frame after the dialog opens, so a
+	// focus() from an effect is overridden and Enter in the name field never reaches the submit.
+	it('focuses the name field once it opens from a click, so Enter submits', async () => {
+		const Harness = () => {
+			const [open, setOpen] = useState(false);
+			return (
+				<SimHostProvider host={host}>
+					<button type="button" onClick={() => setOpen(true)}>
+						open
+					</button>
+					<AplNameDialog open={open} title="New Group" inputLabel="Name" existingNames={[]} onSubmit={() => {}} onClose={() => setOpen(false)} />
+				</SimHostProvider>
+			);
+		};
+		render(<Harness />);
+		fireEvent.click(screen.getByRole('button', { name: 'open' }));
+		// Past the frame Base UI queues its own initial focus in.
+		await act(() => new Promise(resolve => setTimeout(resolve, 50)));
+
+		expect(document.activeElement).toBe(input());
+	});
+
 	it('disables confirm for an empty or whitespace-only name', () => {
 		mount({ defaultValue: '' });
 
