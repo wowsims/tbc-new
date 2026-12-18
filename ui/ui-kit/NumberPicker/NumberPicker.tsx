@@ -4,7 +4,7 @@ import { useCommitChange } from '@ui-kit/hooks/useCommitChange';
 import { useInput } from '@ui-kit/hooks/useInput';
 import { PickerShell } from '@ui-kit/PickerShell';
 import clsx from 'clsx';
-import { useCallback, useLayoutEffect, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 import type { NumberPickerConfig } from './types';
 
@@ -48,8 +48,16 @@ export const NumberPicker = <ModObject,>({ modObject, config, inputClassName, te
 
 	const display = formatSourceValue(value, float, showZeroes, maxDecimalDigits);
 
+	// The user has typed since the field was last written or committed.
+	const edited = useRef(false);
+	const shown = useRef<string | null>(null);
 	useLayoutEffect(() => {
 		if (!input) return;
+		// A notification that leaves the value alone (a sibling field, a write that moves nothing) does not wipe what the user
+		// is still typing into the focused field; a new value, or a commit, does.
+		if (edited.current && shown.current === display && input.ownerDocument.activeElement === input) return;
+		edited.current = false;
+		shown.current = display;
 		input.value = display;
 	}, [display, revision, input]);
 
@@ -58,6 +66,7 @@ export const NumberPicker = <ModObject,>({ modObject, config, inputClassName, te
 	}, [input]);
 
 	useCommitChange(input, committed => {
+		edited.current = false;
 		if (positive) committed.value = applyPositive(committed.value, float, maxDecimalDigits);
 		const parsed = parseValue(committed.value, float);
 		// A source that has nothing new to report never rings, and the effect above is all that
@@ -75,7 +84,10 @@ export const NumberPicker = <ModObject,>({ modObject, config, inputClassName, te
 				className={clsx('ui-number-picker-input', config.inputClassName, inputClassName)}
 				data-testid="number-picker-input"
 				disabled={disabled}
-				onInput={() => updateSize(input)}
+				onInput={() => {
+					edited.current = true;
+					updateSize(input);
+				}}
 			/>
 		</PickerShell>
 	);

@@ -223,6 +223,8 @@ export interface BulkSlice {
 	weaponTypeFilters: ReadonlyMap<ItemSlot.ItemSlotMainHand | ItemSlot.ItemSlotOffHand, WeaponType[]>;
 	combinations: number;
 	iterations: number;
+	// Why the selection gives no combination (the engine's reason), or null when it gives some.
+	combinationsError: string | null;
 	combinationsPending: boolean;
 	isRunning: boolean;
 	started: boolean;

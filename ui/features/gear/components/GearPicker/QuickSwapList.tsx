@@ -3,6 +3,7 @@ import { ActionId } from '@sim/proto/action_id';
 import { Button } from '@ui-kit/Button';
 import { useActionId } from '@ui-kit/hooks/useActionId';
 import { cssVars, itemQualityClassName } from '@ui-kit/utils/css';
+import { opensLinkElsewhere } from '@ui-kit/utils/dom';
 import clsx from 'clsx';
 
 export type QuickSwapItem = Gem | Enchant;
@@ -32,6 +33,7 @@ const QuickSwapRow = <T extends QuickSwapItem>({ entry, onItemClick }: { entry: 
 				data-testid="tooltip-quick-swap__anchor"
 				data-active={entry.active ? '' : undefined}
 				onClick={event => {
+					if (opensLinkElsewhere(event, href)) return;
 					event.preventDefault();
 					onItemClick(entry.item);
 				}}>

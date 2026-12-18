@@ -66,13 +66,15 @@ export type WorkerReceiveMessage = WorkerReceiveMessageSetId | WorkerReceiveMess
 /**
  * What the Worker sends to the UI
  */
-export type WorkerSendMessageType = 'ready' | 'idConfirm' | 'progress' | 'wasmModuleRequest' | keyof typeof SimRequest;
+export type WorkerSendMessageType = 'ready' | 'idConfirm' | 'progress' | 'wasmModuleRequest' | 'stopped' | keyof typeof SimRequest;
 
 export interface WorkerSendMessageBodyBase {
 	id?: string;
 	msg: WorkerSendMessageType;
 	outputData?: Uint8Array;
 	error?: string;
+	// The worker's sim runtime has stopped and answers no further request, so the pool replaces the worker.
+	stopped?: boolean;
 }
 
 export interface WorkerSendMessageIdConfirm extends WorkerSendMessageBodyBase {
@@ -99,9 +101,16 @@ export interface WorkerSendMessageWasmModuleRequest extends WorkerSendMessageBod
 	msg: 'wasmModuleRequest';
 }
 
+// The worker's sim runtime stopped between calls, so no answer to one reports it.
+export interface WorkerSendMessageStopped extends WorkerSendMessageBodyBase {
+	msg: 'stopped';
+	error: string;
+}
+
 export type WorkerSendMessage =
 	| WorkerSendMessageReady
 	| WorkerSendMessageIdConfirm
 	| WorkerSendMessageProgress
 	| WorkerSendMessageSimRequest
-	| WorkerSendMessageWasmModuleRequest;
+	| WorkerSendMessageWasmModuleRequest
+	| WorkerSendMessageStopped;

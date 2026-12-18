@@ -35,7 +35,9 @@ export const browserEnv: Env = {
 			return window.location.hostname;
 		},
 		setHash(hash: string) {
-			window.location.hash = hash;
+			// An empty `location.hash` still leaves a bare `#` in the address.
+			if (hash === '') window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+			else window.location.hash = hash;
 		},
 	},
 	get hardwareConcurrency() {

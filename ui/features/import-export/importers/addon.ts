@@ -61,11 +61,12 @@ export const ADDON_IMPORTER: ImporterDefinition = {
 			throw new Error('Could not parse Race!');
 		}
 
-		const professions = (importJson['professions'] as Array<{ name: string; level: number }>).map(profData => nameToProfession(profData.name));
-		professions.forEach((prof, i) => {
-			if (prof == Profession.ProfessionUnknown) {
-				throw new Error(`Could not parse profession '${importJson['professions'][i]}'`);
+		const professions = (importJson['professions'] as Array<{ name: string; level: number }>).map(({ name }) => {
+			const profession = nameToProfession(name);
+			if (profession == Profession.ProfessionUnknown) {
+				throw new Error(`Could not parse profession '${name}'`);
 			}
+			return profession;
 		});
 
 		const talentsStr = (importJson['talents'] as string) || '';

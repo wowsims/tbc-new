@@ -51,6 +51,8 @@ export const ItemListRow = ({
 	const showIlvl = label === SelectorModalTabs.Items;
 	const showEp = ![ItemSlot.ItemSlotTrinket1, ItemSlot.ItemSlotTrinket2].includes(slot);
 	const isItemsTab = label === SelectorModalTabs.Items;
+	// Notices are keyed by item id; the enchant and random suffix tabs list enchant and suffix ids. Gems are items.
+	const listsItemIds = label !== SelectorModalTabs.Enchants && label !== SelectorModalTabs.RandomSuffixes;
 
 	const batchPlayer = isIndividualSimHost(host) ? host.player : null;
 	const batchSpec = useMemo(() => ItemSpec.create({ id: itemData.id }), [itemData.id]);
@@ -82,7 +84,7 @@ export const ItemListRow = ({
 						{!!itemData.nameDescription && <NameDescriptionLabel nameDescription={itemData.nameDescription} />}
 					</span>
 				</ItemCellAnchor>
-				<ItemNoticeIcon itemId={itemData.id} />
+				{listsItemIds && <ItemNoticeIcon itemId={itemData.id} />}
 			</div>
 			{isItemsTab && (
 				<div className="w-64" data-testid="selector-modal-list-item-source-container">

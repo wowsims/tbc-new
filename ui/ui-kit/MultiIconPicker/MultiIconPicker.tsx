@@ -1,3 +1,4 @@
+import i18n from '@i18n/config';
 import { useStoreSubscribe } from '@sim/hooks/useStoreSubscribe';
 import type { Player } from '@sim/player/player';
 import type { ActionId } from '@sim/proto/action_id';
@@ -75,7 +76,12 @@ export const MultiIconPicker = <ModObject,>({ modObject, config, subscribe, onCl
 					// `role="group"`, not the `menu` Base UI would give it. A menu's children must be menuitems, and these are icon toggles — `Menu.Item` would close the popup on every click, and toggling several buffs in one visit is the whole point of this control.
 					popupProps={{ role: 'group', 'data-testid': 'multi-icon-picker-menu' }}>
 					<li>
-						<a className="ui-icon-picker-swatch p-0 filter-[opacity(0.7)] hover:filter-none" data-testid="icon-dropdown-option" onClick={onClear} />
+						<a
+							className="ui-icon-picker-swatch p-0 filter-[opacity(0.7)] hover:filter-none"
+							data-testid="icon-dropdown-option"
+							aria-label={i18n.t('common.clear')}
+							onClick={onClear}
+						/>
 					</li>
 					{config.inputs.map((input, index) => (
 						<li key={index} className="opacity-70 hover:opacity-100">

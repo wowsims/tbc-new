@@ -338,6 +338,11 @@ message IndividualSimSettings {
 	UnitStats stat_caps = 16 [deprecated=true];
 	UnitStats breakpoint_limits = 17 [deprecated=true];
 	ReforgeSettings reforge_settings = 18;
+	// Set when the ref stat holds a choice. Strength is the Stat enum's zero, so without these a chosen Strength
+	// reads as no ref stat.
+	bool has_dps_ref_stat = 19;
+	bool has_heal_ref_stat = 20;
+	bool has_tank_ref_stat = 21;
 }
 
 // Local storage data for gear settings.

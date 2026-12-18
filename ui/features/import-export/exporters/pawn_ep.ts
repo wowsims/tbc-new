@@ -4,6 +4,8 @@ import { UnitStat } from '@sim/proto/stats';
 
 import type { ExporterDefinition } from './types';
 
+// Pawn's scale keys. An empty name is a stat Pawn has no key for: Pawn reads armor only as Armor and drops Health and Mana
+// on import. TBC Pawn keeps melee and spell ratings apart and reads a plain "hit rating" item line as melee, as the sim does.
 const STAT_NAMES: Record<Stat, string> = {
 	[Stat.StatStrength]: 'Strength',
 	[Stat.StatAgility]: 'Agility',
@@ -13,40 +15,40 @@ const STAT_NAMES: Record<Stat, string> = {
 	[Stat.StatMP5]: 'Mp5',
 	[Stat.StatAttackPower]: 'Ap',
 	[Stat.StatExpertiseRating]: 'ExpertiseRating',
-	[Stat.StatMana]: 'Mana',
+	[Stat.StatMana]: '',
 	[Stat.StatArmor]: 'Armor',
-	[Stat.StatRangedAttackPower]: 'Ap',
+	[Stat.StatRangedAttackPower]: 'Rap',
 	[Stat.StatDodgeRating]: 'DodgeRating',
 	[Stat.StatParryRating]: 'ParryRating',
-	[Stat.StatHealth]: 'Health',
-	[Stat.StatBonusArmor]: 'Armor2',
-	[Stat.StatHealingPower]: '',
+	[Stat.StatHealth]: '',
+	[Stat.StatBonusArmor]: '',
+	[Stat.StatHealingPower]: 'Healing',
 	[Stat.StatSpellDamage]: 'SpellDamage',
-	[Stat.StatArcaneDamage]: '',
-	[Stat.StatFireDamage]: '',
-	[Stat.StatFrostDamage]: '',
-	[Stat.StatHolyDamage]: '',
-	[Stat.StatNatureDamage]: '',
-	[Stat.StatShadowDamage]: '',
+	[Stat.StatArcaneDamage]: 'ArcaneSpellDamage',
+	[Stat.StatFireDamage]: 'FireSpellDamage',
+	[Stat.StatFrostDamage]: 'FrostSpellDamage',
+	[Stat.StatHolyDamage]: 'HolySpellDamage',
+	[Stat.StatNatureDamage]: 'NatureSpellDamage',
+	[Stat.StatShadowDamage]: 'ShadowSpellDamage',
 	[Stat.StatPhysicalDamage]: '',
-	[Stat.StatSpellHitRating]: '',
-	[Stat.StatSpellCritRating]: '',
-	[Stat.StatSpellHasteRating]: '',
-	[Stat.StatSpellPenetration]: '',
-	[Stat.StatFeralAttackPower]: '',
-	[Stat.StatMeleeHitRating]: '',
-	[Stat.StatMeleeCritRating]: '',
-	[Stat.StatMeleeHasteRating]: '',
-	[Stat.StatArmorPenetration]: '',
-	[Stat.StatDefenseRating]: '',
-	[Stat.StatBlockRating]: '',
-	[Stat.StatBlockValue]: '',
-	[Stat.StatResilienceRating]: '',
-	[Stat.StatArcaneResistance]: '',
-	[Stat.StatFireResistance]: '',
-	[Stat.StatFrostResistance]: '',
-	[Stat.StatNatureResistance]: '',
-	[Stat.StatShadowResistance]: '',
+	[Stat.StatSpellHitRating]: 'SpellHitRating',
+	[Stat.StatSpellCritRating]: 'SpellCritRating',
+	[Stat.StatSpellHasteRating]: 'SpellHasteRating',
+	[Stat.StatSpellPenetration]: 'SpellPenetration',
+	[Stat.StatFeralAttackPower]: 'FeralAp',
+	[Stat.StatMeleeHitRating]: 'HitRating',
+	[Stat.StatMeleeCritRating]: 'CritRating',
+	[Stat.StatMeleeHasteRating]: 'HasteRating',
+	[Stat.StatArmorPenetration]: 'ArmorPenetration',
+	[Stat.StatDefenseRating]: 'DefenseRating',
+	[Stat.StatBlockRating]: 'BlockRating',
+	[Stat.StatBlockValue]: 'BlockValue',
+	[Stat.StatResilienceRating]: 'ResilienceRating',
+	[Stat.StatArcaneResistance]: 'ArcaneResist',
+	[Stat.StatFireResistance]: 'FireResist',
+	[Stat.StatFrostResistance]: 'FrostResist',
+	[Stat.StatNatureResistance]: 'NatureResist',
+	[Stat.StatShadowResistance]: 'ShadowResist',
 };
 
 const PSEUDO_STAT_NAMES: Partial<Record<PseudoStat, string>> = {
@@ -71,13 +73,17 @@ export const PAWN_EP_EXPORTER: ExporterDefinition = {
 			if (weight == 0 || statName == '') {
 				return;
 			}
-
-			if (namesToWeights[statName]) {
-				namesToWeights[statName] += weight;
-			} else {
-				namesToWeights[statName] = weight;
-			}
+			namesToWeights[statName] = weight;
 		});
+		// Pawn scores an item's "+X Attack Power" line as Ap alone, and that item grants as much ranged attack power, so the ranged weight goes into Ap as well as Rap.
+		if (namesToWeights.Rap) {
+			namesToWeights.Ap = (namesToWeights.Ap ?? 0) + namesToWeights.Rap;
+		}
+		// Pawn scores every melee weapon at MeleeDps and an off-hand weapon at OffHandDps on top, so OffHandDps holds what the off-hand weight differs by.
+		const offHandDps = epValues.getPseudoStat(PseudoStat.PseudoStatOffHandDps);
+		if (offHandDps != 0) {
+			namesToWeights.OffHandDps = offHandDps - (namesToWeights.MeleeDps ?? 0);
+		}
 
 		return (
 			`( Pawn: v1: "${player.getPlayerSpec().friendlyName} WoWSims Weights": Class=${player.getPlayerClass().friendlyName},` +

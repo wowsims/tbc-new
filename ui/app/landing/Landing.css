@@ -1,6 +1,6 @@
 @layer components {
 	.ui-landing-nav-link {
-		@apply text-white hover:text-brand focus:text-brand;
+		@apply text-white hover:text-brand focus-visible:text-brand;
 	}
 
 	.ui-landing-sim-link-dropdown {

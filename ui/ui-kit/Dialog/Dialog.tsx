@@ -3,7 +3,7 @@ import { Button } from '@ui-kit/Button';
 import { usePortalContainer } from '@ui-kit/hooks/usePortalContainer';
 import { Icon } from '@ui-kit/Icon';
 import clsx from 'clsx';
-import type { KeyboardEventHandler, ReactNode } from 'react';
+import type { KeyboardEventHandler, ReactNode, RefObject } from 'react';
 
 export type DialogSize = 'sm' | 'md' | 'lg' | 'xl';
 
@@ -11,6 +11,8 @@ export interface DialogProps {
 	open: boolean;
 	/** Not called for a close the user is not allowed to make — see `preventClose`. */
 	onOpenChange: (open: boolean) => void;
+	/** The element focused on open. Without it Base UI focuses the first tabbable element, the close button, a frame after opening, over any focus() an effect made. */
+	initialFocus?: RefObject<HTMLElement | null>;
 	className?: string;
 	/** Base UI's default is `<body>`, and that is outside `.sim-ui` — which is where the spec theme lives. Measured on `warrior/arms`: inside `.sim-ui`, `--color-primary` is `rgb(199, 156, 110)` and a `.btn-primary` is brown on black; on `<body>` the same markup is Bootstrap's `rgb(13, 110, 253)` on white. */
 	container?: HTMLElement | null;
@@ -44,6 +46,7 @@ export interface DialogProps {
 export const Dialog = ({
 	open,
 	onOpenChange,
+	initialFocus,
 	className,
 	container,
 	size = 'lg',
@@ -90,6 +93,7 @@ export const Dialog = ({
 							verticalAlign === 'center' ? 'ui-dialog-centered' : 'ui-dialog-top',
 							className,
 						)}
+						initialFocus={initialFocus}
 						data-testid={testId ?? 'sim-dialog-popup'}
 						data-size={size}
 						onKeyDown={onKeyDown}>

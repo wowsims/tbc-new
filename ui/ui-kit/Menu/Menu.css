@@ -2,7 +2,9 @@
 	.ui-menu-item {
 		@apply block w-full cursor-pointer border-0 bg-transparent px-2 py-1 text-left font-normal whitespace-nowrap text-white transition-colors duration-200 ease-in-out;
 
-		&[data-highlighted] {
+		&[data-highlighted],
+		&[data-popup-open],
+		&:hover:not([data-disabled]) {
 			@apply bg-surface-hover;
 		}
 

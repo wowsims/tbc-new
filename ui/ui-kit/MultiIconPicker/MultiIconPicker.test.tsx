@@ -1,3 +1,4 @@
+import i18n from '@i18n/config';
 import { ActionId } from '@sim/proto/action_id';
 import type { StoreSubscribe } from '@sim/state/subscriptions';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
@@ -193,6 +194,12 @@ describe('MultiIconPicker', () => {
 		open();
 		fireEvent.click(blankOption());
 		expect(onClear).toHaveBeenCalledTimes(2);
+	});
+
+	it('names the clear option, which is an empty swatch', () => {
+		mount(new Buffs());
+		open();
+		expect(screen.getByLabelText(i18n.t('common.clear'))).toBe(blankOption());
 	});
 
 	it('prevents the context menu on the button', () => {

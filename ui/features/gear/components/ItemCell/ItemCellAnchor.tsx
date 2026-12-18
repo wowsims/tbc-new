@@ -1,4 +1,5 @@
 import { externalRel } from '@sim/utils/links';
+import { opensLinkElsewhere } from '@ui-kit/utils/dom';
 import type { ComponentPropsWithRef, KeyboardEvent, MouseEvent, ReactNode } from 'react';
 
 export interface ItemCellAnchorProps extends Omit<ComponentPropsWithRef<'a'>, 'onClick' | 'href'> {
@@ -17,6 +18,7 @@ export const ItemCellAnchor = ({ href, onActivate, children, ...rest }: ItemCell
 		onClick={
 			onActivate &&
 			((event: MouseEvent<HTMLAnchorElement>) => {
+				if (opensLinkElsewhere(event, href)) return;
 				event.preventDefault();
 				onActivate();
 			})

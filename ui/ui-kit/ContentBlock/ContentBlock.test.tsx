@@ -1,3 +1,4 @@
+import i18n from '@i18n/config';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
@@ -34,6 +35,13 @@ describe('ContentBlock', () => {
 		render(<ContentBlock className="mt-2" config={{ header: { title: 'Raid Buffs', tooltip: 'Buffs by <strong>other</strong> members' } }} />);
 		fireEvent.mouseEnter(screen.getByRole('button'));
 		expect(screen.getByText('other').tagName).toBe('STRONG');
+	});
+
+	it('names the tooltip button Help, not after the title it sits in', () => {
+		render(<ContentBlock config={{ header: { title: 'My Title', tooltip: 'explains it' } }} />);
+		const title = screen.getByTestId('content-block-title');
+		expect(within(title).getByRole('button', { name: i18n.t('common.help') })).toBeTruthy();
+		expect(within(title).queryByRole('button', { name: 'My Title' })).toBeNull();
 	});
 
 	it('renders headerChildren after the title, inside the header', () => {

@@ -222,26 +222,31 @@ describe('TalentTreePicker mouse', () => {
 	});
 });
 
+// The listeners read only the coordinates.
+const touch = (clientX: number, clientY: number) => ({ clientX, clientY });
+
 describe('TalentTreePicker touch', () => {
-	// The touch handlers are native listeners rather than React props precisely so this holds: React
-	// attaches touchstart passively, where preventDefault is a no-op.
-	it('prevents the default on touchstart, which a passive React listener could not', () => {
-		tree('');
-		const start = createEvent.touchStart(talents()[0]);
+	it('leaves touchstart uncancelled so a swipe scrolls, and cancels the release so no mousedown follows the tap', () => {
+		const { written } = tree('');
+		const start = createEvent.touchStart(talents()[0], { touches: [touch(0, 0)] });
 		fireEvent(talents()[0], start);
-		expect(start.defaultPrevented).toBe(true);
+		const end = createEvent.touchEnd(talents()[0]);
+		fireEvent(talents()[0], end);
+		expect(start.defaultPrevented).toBe(false);
+		expect(end.defaultPrevented).toBe(true);
+		expect(written()).toBe('1');
 	});
 
 	it('spends a point on a short tap', () => {
 		const { written } = tree('');
-		fireEvent.touchStart(talents()[0]);
+		fireEvent.touchStart(talents()[0], { touches: [touch(0, 0)] });
 		fireEvent.touchEnd(talents()[0]);
 		expect(written()).toBe('1');
 	});
 
 	it('wraps a tap on a full talent back to nothing, where a click would have stuck', () => {
 		const { written } = tree('5');
-		fireEvent.touchStart(talents()[0]);
+		fireEvent.touchStart(talents()[0], { touches: [touch(0, 0)] });
 		fireEvent.touchEnd(talents()[0]);
 		expect(written()).toBe('');
 	});
@@ -249,7 +254,7 @@ describe('TalentTreePicker touch', () => {
 	it('clears the talent on a long press, and the release that follows changes nothing', () => {
 		vi.useFakeTimers();
 		const { onChange, written } = tree('3');
-		fireEvent.touchStart(talents()[0]);
+		fireEvent.touchStart(talents()[0], { touches: [touch(0, 0)] });
 		vi.advanceTimersByTime(750);
 		expect(written()).toBe('');
 
@@ -258,13 +263,47 @@ describe('TalentTreePicker touch', () => {
 		expect(onChange).not.toHaveBeenCalled();
 	});
 
-	it('cancels the long press when the finger moves', () => {
+	it('still taps when the finger wobbles within the slop', () => {
+		const { written } = tree('');
+		fireEvent.touchStart(talents()[0], { touches: [touch(0, 0)] });
+		fireEvent.touchMove(talents()[0], { touches: [touch(4, 6)] });
+		fireEvent.touchEnd(talents()[0]);
+		expect(written()).toBe('1');
+	});
+
+	it('does nothing once the finger moves past the slop, neither the long press nor the release', () => {
 		vi.useFakeTimers();
 		const { onChange } = tree('3');
-		fireEvent.touchStart(talents()[0]);
-		fireEvent.touchMove(talents()[0]);
+		fireEvent.touchStart(talents()[0], { touches: [touch(0, 0)] });
+		fireEvent.touchMove(talents()[0], { touches: [touch(0, 30)] });
 		vi.advanceTimersByTime(750);
+		fireEvent.touchEnd(talents()[0]);
 		expect(onChange).not.toHaveBeenCalled();
+	});
+
+	it('does nothing after a touchcancel', () => {
+		vi.useFakeTimers();
+		const { onChange } = tree('3');
+		fireEvent.touchStart(talents()[0], { touches: [touch(0, 0)] });
+		fireEvent.touchCancel(talents()[0]);
+		vi.advanceTimersByTime(750);
+		fireEvent.touchEnd(talents()[0]);
+		expect(onChange).not.toHaveBeenCalled();
+	});
+
+	it('ignores the touch once a second finger lands anywhere', () => {
+		vi.useFakeTimers();
+		const { onChange } = tree('3');
+		fireEvent.touchStart(talents()[0], { touches: [touch(0, 0)] });
+		fireEvent.touchStart(talents()[1], { touches: [touch(0, 0), touch(50, 50)] });
+		vi.advanceTimersByTime(750);
+		fireEvent.touchEnd(talents()[0]);
+		expect(onChange).not.toHaveBeenCalled();
+	});
+
+	it('cannot be dragged, so a long press does not pick up the wowhead link', () => {
+		tree('');
+		expect(talents()[0].getAttribute('draggable')).toBe('false');
 	});
 });
 

@@ -5,12 +5,13 @@ import type { TalentsConfig } from '@sim/talents/config';
 import { Button } from '@ui-kit/Button';
 import { useCopyToClipboard } from '@ui-kit/hooks/useCopyToClipboard';
 import { useInput } from '@ui-kit/hooks/useInput';
+import { useWowheadTooltipRefresh } from '@ui-kit/hooks/useWowheadTooltipRefresh';
 import { Icon } from '@ui-kit/Icon';
 import type { InputConfig } from '@ui-kit/input';
 import { PickerShell } from '@ui-kit/PickerShell';
 import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
 import type { CSSProperties } from 'react';
-import { useCallback, useId, useMemo, useState } from 'react';
+import { useCallback, useId, useMemo, useRef, useState } from 'react';
 
 import { MAX_POINTS_PLAYER } from '../../model/can_set_points';
 import type { TalentPoints } from '../../model/talents_string';
@@ -46,6 +47,9 @@ export const TalentsPicker = <TalentsProto,>({ config }: TalentsPickerProps<Tale
 
 	const onChange = useCallback((next: TalentPoints) => setValue(serializeTalentsString(next)), [setValue]);
 
+	const treesRef = useRef<HTMLDivElement>(null);
+	useWowheadTooltipRefresh(value, treesRef);
+
 	return (
 		<PickerShell
 			config={{ ...config, id: config.id ?? fallbackId }}
@@ -74,6 +78,7 @@ export const TalentsPicker = <TalentsProto,>({ config }: TalentsPickerProps<Tale
 				</div>
 				<div className="relative flex-1 max-lg:-mx-page max-lg:flex max-lg:justify-center max-lg:overflow-x-hidden">
 					<div
+						ref={treesRef}
 						className="ui-talents-picker-trees"
 						data-testid="talents-picker-trees"
 						style={{ '--talents-carousel-offset': `${(33.3 * (INITIAL_TREE_IDX - activeTreeIdx)).toFixed(1)}%` } as CSSProperties}>

@@ -21,7 +21,7 @@ export const useInput = <ModObject, T, V = T>(modObject: ModObject, config: AnyI
 	configRef.current = config;
 
 	// `defaultValue` seeds the input without writing to the source, and the source takes over at the first notification.
-	const [seed, setSeed] = useState(() => (config.defaultValue ? config.defaultValue : undefined));
+	const [seed, setSeed] = useState(() => config.defaultValue);
 	const revision = useRef(0);
 	// Controlled mode has no notification to count, and the pickers that re-assert their DOM value
 	// off `revision` still have to do it when a pick leaves the parent's value where it was.

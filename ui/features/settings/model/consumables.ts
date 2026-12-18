@@ -351,17 +351,16 @@ export function makeConsumableInput(
 	options: ConsumableInputOptions,
 	tooltip?: string,
 ): InputHelpers.TypedIconEnumPickerConfig<Player<any>, number> {
-	const valueOptions = items.map(item => ({
+	const valueOptions = items.map((item): IconEnumValueConfig<Player<any>, number> => ({
 		value: item.id,
 		iconUrl: item.icon,
 		actionId: ActionId.fromItemId(item.id),
-		tooltip: item.name,
 	}));
 	return {
 		type: 'iconEnum',
 		tooltip: tooltip,
 		numColumns: items.length > 10 ? 3 : items.length > 5 ? 2 : 1,
-		values: [{ value: 0, iconUrl: '', tooltip: i18n.t('common.none') }].concat(valueOptions),
+		values: [{ value: 0, iconUrl: '', tooltip: i18n.t('common.none') }, ...valueOptions],
 		equals: (a: number, b: number) => a === b,
 		zeroValue: 0,
 		storeField: 'consumables',

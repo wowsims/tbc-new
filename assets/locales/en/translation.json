@@ -28,6 +28,8 @@
 		"cancel": "Cancel",
 		"confirm": "Confirm",
 		"delete": "Delete",
+		"clear": "Clear",
+		"help": "Help",
 		"saved_data": {
 			"delete_title": "Delete saved {{label}}",
 			"delete_confirm": "Delete saved {{label}} '{{name}}'?",
@@ -2205,7 +2207,8 @@
 			"instructions": "To import, upload the file or paste the text below, then click, 'Import'.",
 			"upload_button": "Upload File",
 			"import_button": "Import",
-			"error_invalid_json": "Please use a valid JSON object."
+			"error_invalid_json": "Please use a valid JSON object.",
+			"error_nothing_to_import": "Nothing to import: this JSON carries no settings."
 		},
 		"wowhead": {
 			"title": "Wowhead Import",

@@ -22,7 +22,6 @@ const metric = (name: string, overrides: Record<string, unknown> = {}) => {
 		spellSchool: null,
 		damage: 100,
 		avgDamage: 100,
-		totalDamageTakenPercent: 50,
 		casts: 10,
 		isPassiveAction: false,
 		avgCastHit: 10,
@@ -81,8 +80,9 @@ const targetResult = (...targets: Array<Array<ActionMetrics>>) =>
 	({
 		filter: {},
 		result: {
-			getRaidIndexedPlayers: () => [{ unitIndex: 0, getDamageActions: () => [] }],
+			getRaidIndexedPlayers: () => [{ unitIndex: 0, totalDamageTaken: 400 }],
 			getTargets: () => targets.map(actions => ({ getDamageActions: () => actions })),
+			getOwnSideDamageOn: () => [],
 		},
 	}) as unknown as SimResultData;
 
@@ -118,6 +118,15 @@ describe('DtpsMetricsTable', () => {
 		expect(rows(container).map(row => [row.cells[0].textContent, row.hasAttribute('data-parent'), row.hasAttribute('data-child'), row.className])).toEqual([
 			['Melee', false, false, 'ui-metrics-row'],
 		]);
+	});
+
+	// The share was taken against the first target's damage dealt, and a self-hit row looked up the target
+	// at the player's own index.
+	it("gives each row its share of the player's damage taken", () => {
+		result = targetResult([metric('Melee', { avgDamage: 100 })]);
+		const { container } = render(<DtpsMetricsTable />);
+
+		expect(rows(container)[0].cells[1].textContent).toContain('25%');
 	});
 
 	it('merges the same ability across targets into one parent with a child per target', () => {

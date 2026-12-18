@@ -16,6 +16,7 @@ export const CombinationsCount = () => {
 	const pending = useBulkState(slice => slice.combinationsPending);
 	const combinations = useBulkState(slice => slice.combinations);
 	const iterations = useBulkState(slice => slice.iterations);
+	const error = useBulkState(slice => slice.combinationsError);
 
 	if (pending) {
 		return (
@@ -38,6 +39,14 @@ export const CombinationsCount = () => {
 				<small className="text-base">
 					{formatToNumber(iterations)} {i18n.t('bulk_tab.settings.iterations')}
 				</small>
+				{error && (
+					<>
+						<br />
+						<small className="text-base font-normal text-danger" role="alert" data-testid="bulk-combinations-error">
+							{error}
+						</small>
+					</>
+				)}
 			</span>
 			{showWarning && (
 				<>

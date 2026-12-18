@@ -43,6 +43,10 @@
 		background-position: center;
 		background-repeat: no-repeat;
 		cursor: pointer;
+		/* A long press clears the talent, so it must not select text or open the link callout; two quick taps must not zoom. */
+		touch-action: manipulation;
+		user-select: none;
+		-webkit-touch-callout: none;
 
 		&[data-points='0']:not([data-can-add='true']) {
 			filter: grayscale(100%);

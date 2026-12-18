@@ -42,11 +42,11 @@ const { addBulkItems, loadEquippedBulkItems, seedBulkPickerGroups } = await impo
 
 const STORE_KEY = 7;
 
-const fakeItem = (id: number, name: string): EquippedItem => {
+const fakeItem = (id: number, name: string, unique = false): EquippedItem => {
 	const item = {
 		id,
-		item: { id, name, unique: false },
-		_item: { id, name, unique: false },
+		item: { id, name, unique },
+		_item: { id, name, unique, limitCategory: 0 },
 		asSpec: () => ItemSpec.create({ id }),
 		equals: (other: EquippedItem | null) => !!other && other.id === id,
 		withDynamicStats: () => item as unknown as EquippedItem,
@@ -55,14 +55,15 @@ const fakeItem = (id: number, name: string): EquippedItem => {
 };
 
 const BATCHED = fakeItem(1, 'Batched Ring');
-const WORN = fakeItem(2, 'Worn Ring');
+const WORN = fakeItem(2, 'Worn Ring', true);
+const WORN_NON_UNIQUE = fakeItem(3, 'Band of Devastation');
 
 const mount = () => {
 	const store = createSimStore();
 	const gear = { getEquippedItem: () => null };
 	seedKeyed(store, 'players', STORE_KEY, { gear, v: zeroVersions(PLAYER_FIELDS) } as never);
 
-	const db = { lookupItemSpec: (spec: ItemSpec) => (spec.id === WORN.id ? WORN : spec.id === BATCHED.id ? BATCHED : null) };
+	const db = { lookupItemSpec: (spec: ItemSpec) => [WORN, WORN_NON_UNIQUE, BATCHED].find(known => known.id === spec.id) ?? null };
 	const player = {
 		sim: { store, db, isNative: false },
 		storeKey: STORE_KEY,
@@ -162,21 +163,38 @@ describe('BulkItemPicker when the batch entry is swapped for an item the player 
 		expect(h.cell()).toBe(before);
 	});
 
-	it('marks the cell as equipped and non-removable in the commit that brings the worn item', () => {
+	// A batch copy of the worn unique ring would render as one more locked equipped entry with no remove button.
+	it('refuses a swap to the unique ring the group shows as worn, and the batch cell stays removable', () => {
 		const h = mount();
+		const worn = { index: -1, item: WORN };
+		act(() =>
+			patchBulkState(h.player, {
+				pickerGroups: new Map(bulkState(h.player).pickerGroups).set(BulkSimItemSlot.ItemSlotFinger, [worn, { index: 0, item: BATCHED }]),
+			}),
+		);
 
 		act(() => createBulkGearData(h.player, BulkSimItemSlot.ItemSlotFinger, 0).equipItem(WORN));
 
-		expect(h.view()).toEqual({ equipped: true, border: 'brand', removable: false });
+		expect(bulkState(h.player).pickerGroups.get(BulkSimItemSlot.ItemSlotFinger)).toEqual([worn, { index: 0, item: BATCHED }]);
+		expect(document.querySelectorAll('[data-testid="item-picker-actions-btn"]')).toHaveLength(1);
 	});
 
-	it('catches up on the next unrelated bulk notification, showing the value is one behind rather than lost', () => {
+	// Both finger slots can hold a non-unique ring, so its batch copy is how the batch tries it in both.
+	it('swaps to a non-unique ring the group shows as worn, and the copy stays removable', () => {
 		const h = mount();
+		const worn = { index: -1, item: WORN_NON_UNIQUE };
+		act(() =>
+			patchBulkState(h.player, {
+				pickerGroups: new Map(bulkState(h.player).pickerGroups).set(BulkSimItemSlot.ItemSlotFinger, [worn, { index: 0, item: BATCHED }]),
+			}),
+		);
 
-		act(() => createBulkGearData(h.player, BulkSimItemSlot.ItemSlotFinger, 0).equipItem(WORN));
-		act(() => patchBulkState(h.player, {}, ['items']));
+		act(() => createBulkGearData(h.player, BulkSimItemSlot.ItemSlotFinger, 0).equipItem(WORN_NON_UNIQUE));
 
-		expect(h.view()).toEqual({ equipped: true, border: 'brand', removable: false });
+		expect(bulkState(h.player).pickerGroups.get(BulkSimItemSlot.ItemSlotFinger)).toEqual([worn, { index: 0, item: WORN_NON_UNIQUE }]);
+		const copy = document.querySelectorAll<HTMLElement>('[data-testid="bulk-item-picker"]')[1];
+		expect(copy.hasAttribute('data-equipped')).toBe(false);
+		expect(copy.querySelector('[data-testid="item-picker-actions-btn"]')).not.toBeNull();
 	});
 });
 

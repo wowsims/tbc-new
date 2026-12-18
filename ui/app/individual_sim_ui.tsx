@@ -212,7 +212,9 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 			variant: 'info',
 			body: i18n.t('sim.notifications.sim_cancelled'),
 		});
-		this.resultsViewer.hideAll();
+		// A stopped run leaves the last result and its reference in place, so the panel shows them again.
+		if (this.raidSimResultsManager.getData().current) this.resultsViewer.showResult();
+		else this.resultsViewer.hideAll();
 	}
 
 	async runIndividualSim(onProgress: WorkerProgressCallback, options: RunSimOptions = {}) {

@@ -16,6 +16,17 @@ describe('TooltipButton', () => {
 		expect(button.querySelector('i')!.className).toContain('far fa-circle-question');
 	});
 
+	it('takes its accessible name from a string tooltip, or from the label a rich tooltip comes with', () => {
+		render(
+			<>
+				<TooltipButton tooltip="What this does" />
+				<TooltipButton tooltip={<b>Rich</b>} label="Help" />
+			</>,
+		);
+		expect(screen.getByRole('button', { name: 'What this does' })).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Help' })).toBeTruthy();
+	});
+
 	it('takes another glyph, which the vanilla component hardcodes', () => {
 		render(<TooltipButton tooltip="Warning" icon="triangle-exclamation" iconStyle="solid" />);
 		expect(screen.getByRole('button').querySelector('i')!.className).toContain('fas fa-triangle-exclamation');

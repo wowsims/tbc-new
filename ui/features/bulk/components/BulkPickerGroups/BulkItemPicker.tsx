@@ -16,7 +16,7 @@ import { useId } from 'react';
 import { useBulkState } from '../../hooks/useBulkState';
 import { createBulkGearData } from '../../model/gear_data';
 import { removeBulkItemByIndex } from '../../model/items';
-import { frozenItemSlot } from '../../model/picker_groups';
+import { frozenItemSlot, isBatchCopyOfWorn } from '../../model/picker_groups';
 
 export interface BulkItemPickerProps {
 	bulkSlot: BulkSimItemSlot;
@@ -41,11 +41,11 @@ export const BulkItemPicker = ({ bulkSlot, index, item }: BulkItemPickerProps) =
 	const gear = usePlayerStore('gear');
 	const frozenItems = useBulkState(slice => slice.frozenItems);
 	const frozenWeaponSlot = useBulkState(slice => slice.frozenWeaponSlot);
+	const entries = useBulkState(slice => slice.pickerGroups.get(bulkSlot));
 
 	const ownSlot = equippedSlotOf(bulkSlot, index);
 	const frozenBulkSlot = frozenItemSlot(gear, BULK_SIM_ITEM_SLOT_TO_ITEM_SLOT_PAIRS.get(bulkSlot), frozenItems.get(bulkSlot));
-	const isCurrentlyEquipped = bulkSlot !== BulkSimItemSlot.ItemSlotHandWeapon && player.getEquippedItems().some(equipped => equipped?.id === item.id);
-	const isEditable = index >= 0 && !isCurrentlyEquipped;
+	const isEditable = index >= 0 && !isBatchCopyOfWorn(bulkSlot, entries ?? [], item);
 	const isFrozen = !ownSlot ? false : ownSlot === frozenWeaponSlot ? (gear.getEquippedItem(ownSlot)?.equals(item) ?? false) : ownSlot === frozenBulkSlot;
 
 	const slot = getEligibleItemSlots(item.item)[0];

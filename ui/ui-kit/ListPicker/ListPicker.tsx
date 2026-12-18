@@ -50,8 +50,8 @@ export const ListPicker = <ModObject, ItemType>({ modObject, config, renderItem,
 	}, []);
 	reconcileIds(value);
 
-	// Read through the config, not through the snapshot: every write below is a splice against the
-	// live array, and the store notification is what re-renders.
+	// Read through the config, not through the snapshot: a handler or a drag's `take()` outlives the
+	// render that made it. Every write below hands setValue a fresh array and leaves the caller's alone.
 	const source = useCallback(() => reconcileIds(configRef.current.getValue(modObject)), [modObject, reconcileIds]);
 	const commit = useCallback((next: Array<ItemType>) => configRef.current.setValue(modObject, next), [modObject]);
 
@@ -67,7 +67,7 @@ export const ListPicker = <ModObject, ItemType>({ modObject, config, renderItem,
 	};
 
 	const onDelete = (index: number) => {
-		const next = source();
+		const next = source().slice();
 		next.splice(index, 1);
 		commit(next);
 	};
@@ -92,7 +92,7 @@ export const ListPicker = <ModObject, ItemType>({ modObject, config, renderItem,
 			index,
 			elem,
 			take: () => {
-				const list = source();
+				const list = source().slice();
 				const [item] = list.splice(index, 1);
 				commit(list);
 				return item;
@@ -103,17 +103,17 @@ export const ListPicker = <ModObject, ItemType>({ modObject, config, renderItem,
 
 	const onDrop = useCallback(
 		(drag: ListDrag, dstIndex: number) => {
-			// Read before the source removal — this matters: `take()` calls the other list's setValue
-			// and that may notify.
-			const next = source();
 			if (drag.listId !== listId) {
+				// Read after the source removal: the source list may sit inside one of this list's rows, and taking the item
+				// out rewrites that row.
 				const item = drag.take() as ItemType;
+				const next = source().slice();
 				next.splice(dstIndex, 0, item);
 				commit(next);
 				return;
 			}
 			if (dstIndex === drag.index || dstIndex === drag.index + 1) return;
-			commit(moveItem(next, drag.index, dstIndex));
+			commit(moveItem(source(), drag.index, dstIndex));
 		},
 		[listId, source, commit],
 	);
@@ -127,7 +127,7 @@ export const ListPicker = <ModObject, ItemType>({ modObject, config, renderItem,
 				return list[indexOf(list)];
 			},
 			setValue: (_: ModObject, newValue: ItemType) => {
-				const next = source();
+				const next = source().slice();
 				const idx = indexOf(next);
 				if (idx === -1) return;
 				carryId(next[idx], newValue);

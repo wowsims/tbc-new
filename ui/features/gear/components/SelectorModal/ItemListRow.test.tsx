@@ -42,7 +42,9 @@ vi.mock('@features/bulk/model/items', () => ({
 }));
 vi.mock('../../../../tracking/utils', () => ({ trackEvent: vi.fn() }));
 vi.mock('./ItemSource', () => ({ ItemSource: () => <div data-testid="item-source-marker" /> }));
-vi.mock('../GearPicker/ItemNoticeIcon', () => ({ ItemNoticeIcon: () => <div data-testid="item-notice-marker" /> }));
+vi.mock('../GearPicker/ItemNoticeIcon', () => ({
+	ItemNoticeIcon: ({ itemId }: { itemId: number }) => <div data-testid="item-notice-marker" data-item-id={itemId} />,
+}));
 
 const { ItemListRow } = await import('./ItemListRow');
 type ItemListRowProps = Parameters<typeof ItemListRow>[0];
@@ -136,6 +138,20 @@ describe('ItemListRow', () => {
 
 		const enchants = renderRow({ label: SelectorModalTabs.Enchants });
 		expect(enchants.container.querySelector('[data-testid="selector-modal-list-item-source-container"]')).toBeNull();
+	});
+
+	// Item notices are keyed by item id. The enchant and random suffix tabs list other ids, so a suffix
+	// or enchant whose id matched an item with a notice showed that item's warning. Gems are items.
+	it('looks the notice up by item id on the items and gem tabs only', () => {
+		const noticeOn = (label: SelectorModalTabs) =>
+			renderRow({ label, itemData: makeItemData({ id: 13057 }) })
+				.container.querySelector('[data-testid="item-notice-marker"]')
+				?.getAttribute('data-item-id');
+
+		expect(noticeOn(SelectorModalTabs.Items)).toBe('13057');
+		expect(noticeOn(SelectorModalTabs.Gem1)).toBe('13057');
+		expect(noticeOn(SelectorModalTabs.Enchants)).toBeUndefined();
+		expect(noticeOn(SelectorModalTabs.RandomSuffixes)).toBeUndefined();
 	});
 
 	it('hides the ep cell for trinket slots', () => {

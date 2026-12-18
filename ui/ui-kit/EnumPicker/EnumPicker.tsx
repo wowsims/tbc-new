@@ -24,6 +24,9 @@ export const EnumPicker = <ModObject,>({ modObject, config, ariaLabel, selectCla
 	useLayoutEffect(() => {
 		if (!select) return;
 		select.value = String(value);
+		// A value outside the options deselects everything and draws a blank select; show the first option instead, as a
+		// React-controlled select does. Display only: the model keeps its value until the user picks.
+		if (select.selectedIndex === -1 && select.options.length > 0) select.selectedIndex = 0;
 	}, [value, revision, select]);
 
 	return (

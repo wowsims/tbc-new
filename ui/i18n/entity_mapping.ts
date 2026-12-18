@@ -77,7 +77,7 @@ export const protoStatNameI18nKeys: Record<string, string> = {
 	['MeleeHitRating']: 'melee_hit_rating',
 	['MeleeCritRating']: 'melee_crit_rating',
 	['MeleeHasteRating']: 'melee_haste_rating',
-	['ExpertiseRating']: 'expertise_rating',
+	['ExpertiseRating']: 'expertise',
 	['HitRating']: 'hit_rating',
 	['CritRating']: 'crit_rating',
 	['HasteRating']: 'haste_rating',
@@ -102,11 +102,11 @@ export const protoStatNameI18nKeys: Record<string, string> = {
 	['Health']: 'health',
 	['Mana']: 'mana',
 	['MP5']: 'mp5',
-	['PhysicalHitPercent']: 'physical_hit_percent',
-	['SpellHitPercent']: 'spell_hit_percent',
-	['PhysicalCritPercent']: 'physical_crit_percent',
-	['SpellCritPercent']: 'spell_crit_percent',
-	['BlockPercent']: 'block_percent',
+	['PhysicalHitPercent']: 'melee_hit',
+	['SpellHitPercent']: 'spell_hit',
+	['PhysicalCritPercent']: 'melee_crit',
+	['SpellCritPercent']: 'spell_crit',
+	['BlockPercent']: 'block',
 	['DefenseRating']: 'defense_rating',
 	['BlockRating']: 'block_rating',
 	['BlockValue']: 'block_value',
@@ -115,6 +115,7 @@ export const protoStatNameI18nKeys: Record<string, string> = {
 	['FrostResistance']: 'frost_resistance',
 	['NatureResistance']: 'nature_resistance',
 	['ShadowResistance']: 'shadow_resistance',
+	['PhysicalDamage']: 'physical_damage',
 };
 
 export const pseudoStatI18nKeys: Record<PseudoStat, string> = {
