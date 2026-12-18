@@ -10,7 +10,7 @@ func (rogue *Rogue) registerSinisterStrikeSpell() {
 	baseDamage, _ := sinisterStrikeRank.Direct.Range()
 
 	rogue.SinisterStrike = rogue.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: sinisterStrikeRank.SpellID},
+		SpellID:        sinisterStrikeRank.SpellID,
 		SpellSchool:    sinisterStrikeRank.SpellSchool,
 		DefenseType:    sinisterStrikeRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,

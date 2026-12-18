@@ -83,7 +83,7 @@ func (e *Effect) HitsAroundTheCaster() bool {
 // needs the spell's cap reads s.MaxTargets itself.
 func SpellConfig(unit *core.Unit, s *Spell, opts ...SpellOpt) core.SpellConfig {
 	config := core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: s.ID},
+		SpellID:     s.ID,
 		Rank:        rankOf(s),
 		SpellSchool: s.SpellSchool(),
 		DefenseType: s.DefenseTypeCore(),

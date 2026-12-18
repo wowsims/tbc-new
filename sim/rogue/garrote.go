@@ -11,7 +11,7 @@ func (rogue *Rogue) registerGarrote() {
 	tick := garroteRank.Periodic.(shared.SpellDataPeriodic)
 
 	rogue.Garrote = rogue.GetOrRegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: garroteRank.SpellID},
+		SpellID:        garroteRank.SpellID,
 		SpellSchool:    garroteRank.SpellSchool,
 		DefenseType:    garroteRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,

@@ -14,7 +14,7 @@ func (mage *Mage) registerBlastWaveSpell() {
 	}
 
 	mage.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: blastWaveRank.SpellID},
+		SpellID:        blastWaveRank.SpellID,
 		Flags:          core.SpellFlagAPL,
 		SpellSchool:    blastWaveRank.SpellSchool,
 		DefenseType:    blastWaveRank.DefenseType,

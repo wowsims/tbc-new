@@ -13,7 +13,7 @@ func (priest *Priest) registerShadowWordPainSpell(rank shared.SpellData) {
 	tick := rank.Periodic.(shared.SpellDataPeriodic)
 
 	priest.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: rank.SpellID},
+		SpellID:        rank.SpellID,
 		SpellSchool:    core.SpellSchoolShadow,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellDamage,

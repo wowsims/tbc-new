@@ -240,7 +240,7 @@ func init() {
 		})
 
 		spell := warlock.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{ItemID: 19337},
+			ItemID:      19337,
 			DefenseType: core.DefenseTypeMagic, // Blessing of the Black Book (23720)
 			Flags:       core.SpellFlagNoOnCastComplete,
 

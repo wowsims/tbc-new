@@ -10,7 +10,7 @@ func (mage *Mage) registerArcaneExplosionSpell() {
 	arcaneExplosionCoefficient := 0.21400000155
 
 	mage.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: arcaneExplosionRank.SpellID},
+		SpellID:        arcaneExplosionRank.SpellID,
 		SpellSchool:    arcaneExplosionRank.SpellSchool,
 		DefenseType:    arcaneExplosionRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,

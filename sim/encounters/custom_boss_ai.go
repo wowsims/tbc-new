@@ -242,7 +242,7 @@ func (ai *DefaultTankAI) registerThrash() {
 
 func (ai *DefaultTankAI) registerCleave() {
 	ai.Cleave = ai.BossUnit.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: 30619},
+		SpellID:          30619,
 		SpellSchool:      core.SpellSchoolPhysical,
 		DefenseType:      core.DefenseTypeMelee,
 		ProcMask:         core.ProcMaskMeleeMHSpecial,

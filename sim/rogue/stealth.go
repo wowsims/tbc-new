@@ -32,7 +32,7 @@ func (rogue *Rogue) registerStealthAura() {
 	})
 
 	rogue.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: stealthRank.SpellID},
+		SpellID:        stealthRank.SpellID,
 		SpellSchool:    stealthRank.SpellSchool,
 		Flags:          core.SpellFlagAPL,
 		ClassSpellMask: RogueSpellStealth,

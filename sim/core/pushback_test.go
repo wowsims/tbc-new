@@ -83,7 +83,7 @@ func newChannelPushbackTest(t *testing.T, flags SpellFlag) *channelPushbackTest 
 	cp.sim, cp.fw, _ = setupFakeRageRotationFrom(request, func(char *Character) {
 		before := len(char.Spellbook)
 		cp.channel = char.RegisterSpell(SpellConfig{
-			ActionID:    ActionID{SpellID: 910460},
+			SpellID:     910460,
 			SpellSchool: SpellSchoolShadow,
 			ProcMask:    ProcMaskSpellDamage,
 			Flags:       SpellFlagAPL | SpellFlagChanneled | flags,
@@ -108,7 +108,7 @@ func newChannelPushbackTest(t *testing.T, flags SpellFlag) *channelPushbackTest 
 		spell.finalize()
 	}
 	cp.hit = cp.sim.Encounter.AllTargetUnits[0].RegisterSpell(SpellConfig{
-		ActionID:         ActionID{SpellID: 910461},
+		SpellID:          910461,
 		SpellSchool:      SpellSchoolFire,
 		DefenseType:      DefenseTypeMagic,
 		ProcMask:         ProcMaskSpellDamage,
