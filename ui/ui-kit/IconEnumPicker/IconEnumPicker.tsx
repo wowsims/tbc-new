@@ -78,6 +78,8 @@ export const IconEnumPicker = <ModObject, T>({ modObject, config }: IconEnumPick
 						nativeButton: false,
 						openOnHover: true,
 						delay: 0,
+						// A swatch with a wowhead href is still a link: the click is cancelled so a tap, which never hovers, toggles the menu instead of following it.
+						onClick: (event: MouseEvent) => event.preventDefault(),
 						className: 'ui-icon-picker-swatch transition-none',
 						'data-testid': 'icon-enum-picker-button',
 						'data-active': active ? '' : undefined,

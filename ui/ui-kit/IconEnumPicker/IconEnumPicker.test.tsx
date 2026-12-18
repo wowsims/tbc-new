@@ -215,6 +215,19 @@ describe('IconEnumPicker', () => {
 		expect(event.defaultPrevented).toBe(true);
 	});
 
+	it('cancels the trigger’s navigation on a click, so a tap opens the menu instead of the link', () => {
+		const options = new Options();
+		options.armor = 1;
+		mount(options);
+		expect(button().getAttribute('href')).toBe(ActionId.makeSpellUrl(7302));
+		const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+		act(() => {
+			button().dispatchEvent(event);
+		});
+		expect(event.defaultPrevented).toBe(true);
+		expect(menu()).not.toBeNull();
+	});
+
 	it('gives each option its own icon and wowhead link, and none of them the active class', () => {
 		const options = new Options();
 		options.armor = 1;

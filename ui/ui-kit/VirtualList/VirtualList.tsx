@@ -1,5 +1,5 @@
 import { useVirtualizer } from '@tanstack/react-virtual';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useReducer } from 'react';
 
 import { WINDOW_SCROLLER } from './window_scroller';
 
@@ -70,6 +70,14 @@ export const VirtualList = ({
 		initialRect,
 		...(scrollsWithWindow ? WINDOW_SCROLLER : {}),
 	});
+
+	// The virtualiser first looks for its scroller in a layout effect, which runs before a parent's ref
+	// is attached; when it found none at mount but one is there now, one more render lets it subscribe.
+	const [, rerender] = useReducer((renders: number) => renders + 1, 0);
+	const subscribedTo = virtualizer.scrollElement;
+	useEffect(() => {
+		if (subscribedTo === null && getScrollElement() !== null) rerender();
+	}, [subscribedTo, getScrollElement]);
 
 	return (
 		<div className={className} data-testid={testId} style={{ position: 'relative', height: virtualizer.getTotalSize() }}>
