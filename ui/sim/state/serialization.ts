@@ -20,6 +20,12 @@ export interface IndividualSimSerializationContext {
 	defaultEpWeights: Stats;
 }
 
+const REF_STAT_FLAGS = [
+	['dpsRefStat', 'hasDpsRefStat'],
+	['healRefStat', 'hasHealRefStat'],
+	['tankRefStat', 'hasTankRefStat'],
+] as const;
+
 export function updateIndividualSimProtoVersion(settingsProto: IndividualSimSettings) {
 	if (!(settingsProto.apiVersion < CURRENT_API_VERSION)) {
 		return;
@@ -77,6 +83,9 @@ export function individualSimSettingsToProto(ctx: IndividualSimSerializationCont
 			dpsRefStat: ctx.player.getRefStat('dpsRefStat'),
 			healRefStat: ctx.player.getRefStat('healRefStat'),
 			tankRefStat: ctx.player.getRefStat('tankRefStat'),
+			hasDpsRefStat: ctx.player.getRefStat('dpsRefStat') !== undefined,
+			hasHealRefStat: ctx.player.getRefStat('healRefStat') !== undefined,
+			hasTankRefStat: ctx.player.getRefStat('tankRefStat') !== undefined,
 			reforgeSettings: ctx.reforgeSettings?.toProto(),
 		});
 	}
@@ -154,8 +163,10 @@ export function applyIndividualSimSettings(
 				ctx.reforgeSettings.fromProto(settings.reforgeSettings);
 			}
 
-			for (const kind of ['dpsRefStat', 'healRefStat', 'tankRefStat'] as const) {
-				if (settings[kind]) ctx.player.setRefStat(kind, settings[kind]);
+			// Strength is the Stat enum's zero, so a ref stat is taken as written when its flag is set. An envelope saved
+			// without the flags reads a zero as none, which leaves the player's own.
+			for (const [kind, has] of REF_STAT_FLAGS) {
+				if (settings[has] || settings[kind]) ctx.player.setRefStat(kind, settings[kind]);
 			}
 
 			if (settings.settings) {
