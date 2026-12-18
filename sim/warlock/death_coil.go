@@ -9,7 +9,7 @@ var deathCoilRank = spellData.DeathCoil.BySpellID(27223)
 func (warlock *Warlock) registerDeathCoil() {
 
 	warlock.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: deathCoilRank.SpellID},
+		SpellID:        deathCoilRank.SpellID,
 		SpellSchool:    deathCoilRank.SpellSchool,
 		DefenseType:    deathCoilRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,

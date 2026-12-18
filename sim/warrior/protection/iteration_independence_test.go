@@ -34,7 +34,7 @@ func iterationIndependenceRequest(seed int64, iterations int32) *proto.RaidSimRe
 func TestThreatPerIterationIndependentOfEarlierIterations(t *testing.T) {
 	const seed, n = 101, 150
 	unsplit := core.RunRaidSim(iterationIndependenceRequest(seed, n)).RaidMetrics.Parties[0].Players[0].Threat.AllValues
-	for i := 0; i < n; i++ {
+	for i := range n {
 		fresh := core.RunRaidSim(iterationIndependenceRequest(seed+int64(i), 1)).RaidMetrics.Parties[0].Players[0].Threat.AllValues[0]
 		if unsplit[i] != fresh {
 			t.Errorf("iteration %d threat = %v in a run of %d, %v in a run started at it", i, unsplit[i], n, fresh)

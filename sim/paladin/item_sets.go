@@ -45,7 +45,7 @@ var ItemSetCrystalforgeBattlegear = core.NewItemSet(core.ItemSet{
 			paladin := agent.(PaladinAgent).GetPaladin()
 
 			divineLightHeal := paladin.RegisterSpell(core.SpellConfig{
-				ActionID:    core.ActionID{SpellID: 37196},
+				SpellID:     37196,
 				SpellSchool: core.SpellSchoolHoly,
 				DefenseType: core.DefenseTypeMagic,
 				ProcMask:    core.ProcMaskSpellHealing,

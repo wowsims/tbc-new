@@ -94,21 +94,19 @@ func NewCharacter(party *Party, partyIndex int, player *proto.Player) Character 
 	}
 
 	character := Character{
-		Unit: Unit{
-			Type:        PlayerUnit,
-			Index:       int32(party.Index*5 + partyIndex),
-			Level:       CharacterLevel,
-			auraTracker: newAuraTracker(),
-			PseudoStats: stats.NewPseudoStats(),
-			Metrics:     NewUnitMetrics(),
+		Type:        PlayerUnit,
+		Index:       int32(party.Index*5 + partyIndex),
+		Level:       CharacterLevel,
+		auraTracker: newAuraTracker(),
+		PseudoStats: stats.NewPseudoStats(),
+		Metrics:     NewUnitMetrics(),
 
-			StatDependencyManager: stats.NewStatDependencyManager(),
+		StatDependencyManager: stats.NewStatDependencyManager(),
 
-			ReactionTime:            time.Duration(max(player.ReactionTimeMs, 10)) * time.Millisecond,
-			ChannelClipDelay:        max(0, time.Duration(player.ChannelClipDelayMs)*time.Millisecond),
-			StartDistanceFromTarget: player.DistanceFromTarget,
-			DistanceFromTarget:      player.DistanceFromTarget,
-		},
+		ReactionTime:            time.Duration(max(player.ReactionTimeMs, 10)) * time.Millisecond,
+		ChannelClipDelay:        max(0, time.Duration(player.ChannelClipDelayMs)*time.Millisecond),
+		StartDistanceFromTarget: player.DistanceFromTarget,
+		DistanceFromTarget:      player.DistanceFromTarget,
 
 		Name:  player.Name,
 		Race:  player.Race,

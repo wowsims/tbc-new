@@ -87,7 +87,7 @@ func (rogue *Rogue) registerGhostlyStrike() {
 
 	pointMetric := rogue.NewComboPointMetrics(core.ActionID{SpellID: 14278})
 	rogue.GhostlyStrike = rogue.GetOrRegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 14278},
+		SpellID:        14278,
 		ClassSpellMask: RogueSpellGhostlyStrike,
 		SpellSchool:    core.SpellSchoolPhysical,
 		DefenseType:    core.DefenseTypeMelee,
@@ -172,7 +172,7 @@ func (rogue *Rogue) registerPreparation() {
 	}
 
 	rogue.Preparation = rogue.GetOrRegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 14185},
+		SpellID:        14185,
 		ClassSpellMask: RogueSpellPreparation,
 
 		Cast: core.CastConfig{
@@ -248,7 +248,7 @@ func (rogue *Rogue) registerHemorrhage() {
 
 	pointMetric := rogue.NewComboPointMetrics(core.ActionID{SpellID: hemorrhageRank.SpellID})
 	rogue.Hemorrhage = rogue.GetOrRegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: hemorrhageRank.SpellID},
+		SpellID:        hemorrhageRank.SpellID,
 		ClassSpellMask: RogueSpellHemorrhage,
 		SpellSchool:    hemorrhageRank.SpellSchool,
 		DefenseType:    hemorrhageRank.DefenseType,
@@ -341,7 +341,7 @@ func (rogue *Rogue) registerPremeditation() {
 	})
 
 	rogue.Premeditation = rogue.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 14183},
+		SpellID:        14183,
 		Flags:          core.SpellFlagAPL | core.SpellFlagNoOnCastComplete,
 		ClassSpellMask: RogueSpellPremeditation,
 

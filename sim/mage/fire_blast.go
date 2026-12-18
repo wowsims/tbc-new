@@ -9,7 +9,7 @@ var fireBlastRank = spellData.FireBlast.BySpellID(27079)
 func (mage *Mage) registerFireBlastSpell() {
 
 	mage.FireBlast = mage.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: fireBlastRank.SpellID},
+		SpellID:        fireBlastRank.SpellID,
 		SpellSchool:    fireBlastRank.SpellSchool,
 		DefenseType:    fireBlastRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,

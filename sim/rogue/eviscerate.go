@@ -13,7 +13,7 @@ func (rogue *Rogue) registerEviscerate() {
 	damageVariance := flatDamageMax - flatDamage
 
 	rogue.Eviscerate = rogue.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: eviscerateRank.SpellID},
+		SpellID:        eviscerateRank.SpellID,
 		SpellSchool:    eviscerateRank.SpellSchool,
 		DefenseType:    eviscerateRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,

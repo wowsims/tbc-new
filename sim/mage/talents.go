@@ -284,7 +284,7 @@ func (mage *Mage) registerIgnite() {
 	igniteDamageMultiplier := float64(mage.Talents.Ignite) * .08
 
 	igniteSpell := mage.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: 12846},
+		SpellID:          12846,
 		SpellSchool:      core.SpellSchoolFire,
 		ProcMask:         core.ProcMaskSpellDamage,
 		ClassSpellMask:   MageSpellIgnite,

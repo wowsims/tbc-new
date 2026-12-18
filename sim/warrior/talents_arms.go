@@ -157,7 +157,7 @@ func (war *Warrior) registerDeepWounds() {
 	}
 
 	war.DeepWounds = war.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 12867},
+		SpellID:        12867,
 		SpellSchool:    core.SpellSchoolPhysical,
 		ProcMask:       core.ProcMaskEmpty,
 		ClassSpellMask: SpellMaskDeepWounds,
@@ -369,7 +369,7 @@ func (war *Warrior) registerMaceSpecialization() {
 	rageMetrics := war.NewRageMetrics(actionID)
 
 	spell := war.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 5530},
+		SpellID:     5530,
 		DefenseType: core.DefenseTypeMagic,
 
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
@@ -523,7 +523,7 @@ func (war *Warrior) registerMortalStrike() {
 	}
 
 	war.MortalStrike = war.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: mortalStrikeRank.SpellID},
+		SpellID:        mortalStrikeRank.SpellID,
 		SpellSchool:    mortalStrikeRank.SpellSchool,
 		DefenseType:    mortalStrikeRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,

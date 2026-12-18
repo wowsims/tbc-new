@@ -11,7 +11,7 @@ func (rogue *Rogue) registerAmbushSpell() {
 	weaponDamage := 2.75
 
 	rogue.Ambush = rogue.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: ambushRank.SpellID},
+		SpellID:        ambushRank.SpellID,
 		SpellSchool:    ambushRank.SpellSchool,
 		DefenseType:    ambushRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,

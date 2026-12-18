@@ -13,7 +13,7 @@ func (war *Warrior) registerDemoralizingShout() {
 	})
 
 	war.DemoralizingShout = war.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: demoralizingShoutRank.SpellID},
+		SpellID:        demoralizingShoutRank.SpellID,
 		SpellSchool:    demoralizingShoutRank.SpellSchool,
 		DefenseType:    demoralizingShoutRank.DefenseType,
 		ClassSpellMask: SpellMaskDemoralizingShout,

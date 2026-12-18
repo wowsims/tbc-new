@@ -53,7 +53,7 @@ func NewFakeElementalShaman(char *Character, _ *proto.Player, _ *proto.Raid) Age
 
 	fa.Init = func() {
 		fa.Spell = fa.RegisterSpell(SpellConfig{
-			ActionID:    ActionID{SpellID: 42},
+			SpellID:     42,
 			SpellSchool: SpellSchoolShadow,
 			ProcMask:    ProcMaskSpellDamage,
 			Flags:       SpellFlagIgnoreResists,

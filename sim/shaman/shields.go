@@ -87,7 +87,7 @@ func (shaman *Shaman) registerLightningShieldSpell() {
 	actionID := core.ActionID{SpellID: lightningShieldRank.SpellID}
 
 	lsDamage := shaman.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: lightningShieldRank.SpellID},
+		SpellID:          lightningShieldRank.SpellID,
 		SpellSchool:      lightningShieldRank.SpellSchool,
 		DefenseType:      lightningShieldRank.DefenseType,
 		ProcMask:         core.ProcMaskEmpty,

@@ -12,7 +12,7 @@ func (rogue *Rogue) registerEnvenom() {
 	apScalingPerComboPoint := 0.03
 
 	rogue.Envenom = rogue.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 32645},
+		SpellID:        32645,
 		SpellSchool:    core.SpellSchoolNature,
 		DefenseType:    core.DefenseTypeMelee,
 		ProcMask:       core.ProcMaskMeleeMHSpecial, // not core.ProcMaskSpellDamage

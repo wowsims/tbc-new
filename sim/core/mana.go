@@ -56,7 +56,7 @@ func (character *Character) EnableManaBarWithModifier() {
 
 	// Not a real spell, just holds metrics from mana gain threat.
 	character.RegisterSpell(SpellConfig{
-		ActionID: ActionID{OtherID: proto.OtherAction_OtherActionManaGain},
+		OtherID: proto.OtherAction_OtherActionManaGain,
 	})
 
 	character.BaseMana = character.GetBaseStats()[stats.Mana]
