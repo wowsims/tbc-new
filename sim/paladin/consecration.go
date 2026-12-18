@@ -27,7 +27,7 @@ func (paladin *Paladin) registerConsecration(rankConfig shared.SpellData) {
 	coefficient := tick.Coef
 
 	paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: spellID},
+		SpellID:        spellID,
 		SpellSchool:    core.SpellSchoolHoly,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellDamage,

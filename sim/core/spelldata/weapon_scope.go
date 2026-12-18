@@ -65,7 +65,7 @@ func WeaponScope(s *Spell, e *Effect) (WeaponRule, Scope) {
 	case scoped:
 		return WeaponRulePerWeapon, scope
 	case e.Aura == dbcenums.A_MOD_RATING && RangedBitsOnly(e.Misc):
-		return WeaponRuleRangedRatings, Scope{SpellModConfig: core.SpellModConfig{ProcMask: core.ProcMaskRanged, DefenseType: core.DefenseTypeRanged}}
+		return WeaponRuleRangedRatings, Scope{ProcMask: core.ProcMaskRanged, DefenseType: core.DefenseTypeRanged}
 	}
 	return WeaponRuleNone, Scope{}
 }

@@ -9,7 +9,7 @@ var pummelBaseDamage, _ = pummelRank.Direct.Range()
 
 func (war *Warrior) registerPummel() {
 	war.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: pummelRank.SpellID},
+		SpellID:        pummelRank.SpellID,
 		Flags:          core.SpellFlagMeleeMetrics | core.SpellFlagAPL,
 		ClassSpellMask: SpellMaskPummel,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,

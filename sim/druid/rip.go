@@ -14,7 +14,7 @@ func (druid *Druid) registerRipSpell() {
 	}
 
 	druid.Rip = druid.RegisterSpell(Cat, core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: ripRank.SpellID},
+		SpellID:        ripRank.SpellID,
 		SpellSchool:    ripRank.SpellSchool,
 		DefenseType:    ripRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,

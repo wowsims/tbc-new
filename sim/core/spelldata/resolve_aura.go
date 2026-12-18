@@ -60,9 +60,11 @@ func Permanent() AuraOpt {
 }
 
 // What the game files state about a periodic effect of a spell, as the dot core registers. The
-// ticks are the spell's duration over the effect's period. The default OnTick deals one roll of the
-// effect at the caster's level (its Average where it states no spread), on the stats and multipliers
-// in force at the tick. OnSnapshot is nil.
+// ticks are the spell's duration over the effect's period. OnSnapshot rolls the effect once when the
+// dot is applied (its Average where it states no spread) and takes the caster's spell power then: a
+// tick keeps the spell power of its application, and a buff gained or lost after it reaches the next
+// application (EV-0020). The multipliers are taken then too, as core's Dot.Snapshot does. OnTick deals
+// that snapshot.
 //
 // The tick rolls no hit (TickOutcome): a dot's hit is rolled once, by the cast or proc that applies it.
 //
@@ -85,20 +87,23 @@ func DotConfig(s *Spell, e *Effect, opts ...AuraOpt) core.DotConfig {
 		TickLength:       e.Period(),
 		NumberOfTicks:    int32(s.Duration() / e.Period()),
 		BonusCoefficient: e.Coeff(),
-		OnTick:           PeriodicDamageTick(e, s.TickOutcome),
+		OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
+			dot.Snapshot(target, e.Roll(sim))
+		},
+		OnTick: PeriodicDamageTick(s.TickOutcome),
 	}
 	return config
 }
 
-// Deals the effect's rolled damage on each tick. The last dot's outcome is kept for its next tick, so the
+// Deals the dot's snapshot on each tick. The last dot's outcome is kept for its next tick, so the
 // outcome may depend only on the dot and what its spell fixes at registration.
-func PeriodicDamageTick(e *Effect, outcome func(*core.Dot) core.OutcomeApplier) core.OnTick {
+func PeriodicDamageTick(outcome func(*core.Dot) core.OutcomeApplier) core.OnTick {
 	var lastDot *core.Dot
 	var applier core.OutcomeApplier
 	return func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
 		if dot != lastDot {
 			lastDot, applier = dot, outcome(dot)
 		}
-		dot.Spell.CalcAndDealPeriodicDamage(sim, target, e.Roll(sim), applier)
+		dot.CalcAndDealPeriodicSnapshotDamage(sim, target, applier)
 	}
 }

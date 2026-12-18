@@ -67,9 +67,9 @@ func TestChannelClipDelayIsDrawnOncePerChannel(t *testing.T) {
 		var channel *Spell
 		st := newSchedTest(func(st *schedTest, char *Character) {
 			channel = char.RegisterSpell(SpellConfig{
-				ActionID: ActionID{SpellID: 910460},
-				Flags:    SpellFlagAPL | SpellFlagChanneled,
-				Cast:     CastConfig{DefaultCast: Cast{GCD: GCDDefault}, IgnoreHaste: true},
+				SpellID: 910460,
+				Flags:   SpellFlagAPL | SpellFlagChanneled,
+				Cast:    CastConfig{DefaultCast: Cast{GCD: GCDDefault}, IgnoreHaste: true},
 				Dot: DotConfig{
 					Aura:          Aura{Label: "Test Channel"},
 					NumberOfTicks: 3,

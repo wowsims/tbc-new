@@ -14,7 +14,7 @@ var frostShockRank = spellData.FrostShock.BySpellID(25464)
 // Shared logic for all shocks.
 func (shaman *Shaman) newShockSpellConfig(rank shared.SpellData, spellSchool core.SpellSchool, shockTimer *core.Timer) core.SpellConfig {
 	return core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: rank.SpellID},
+		SpellID:     rank.SpellID,
 		SpellSchool: spellSchool,
 		DefenseType: core.DefenseTypeMagic,
 		ProcMask:    core.ProcMaskSpellDamage,
@@ -68,7 +68,7 @@ func (shaman *Shaman) registerFlameShockSpell(shockTimer *core.Timer) {
 	shaman.FlameShock = shaman.RegisterSpell(config)
 
 	shaman.FlameShock.RelatedDotSpell = shaman.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: flameShockRank.SpellID, Tag: 1},
+		SpellID: flameShockRank.SpellID, Tag: 1,
 		SpellSchool:      flameShockRank.SpellSchool,
 		DefenseType:      flameShockRank.DefenseType,
 		ProcMask:         core.ProcMaskSpellDamage,

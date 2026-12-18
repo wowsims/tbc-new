@@ -14,7 +14,7 @@ func (druid *Druid) registerFaerieFireSpell() {
 
 	druid.FaerieFire = druid.RegisterSpell(Humanoid|Moonkin, core.SpellConfig{
 		ClassSpellMask: DruidSpellFaerieFire,
-		ActionID:       core.ActionID{SpellID: faerieFireRank.SpellID},
+		SpellID:        faerieFireRank.SpellID,
 		SpellSchool:    faerieFireRank.SpellSchool,
 		DefenseType:    faerieFireRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,
@@ -56,7 +56,7 @@ func (druid *Druid) registerFaerieFireFeralSpell() {
 
 	druid.FaerieFireFeral = druid.RegisterSpell(Cat|Bear, core.SpellConfig{
 		ClassSpellMask: DruidSpellFaerieFireFeral,
-		ActionID:       core.ActionID{SpellID: faerieFireFeralRank.SpellID},
+		SpellID:        faerieFireFeralRank.SpellID,
 		SpellSchool:    faerieFireFeralRank.SpellSchool,
 		DefenseType:    faerieFireFeralRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,

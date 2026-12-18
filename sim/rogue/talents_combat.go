@@ -188,7 +188,7 @@ func (rogue *Rogue) registerBladeFlurry() {
 
 	var curDmg float64
 	bfHit := rogue.GetOrRegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 22482},
+		SpellID:     22482,
 		SpellSchool: core.SpellSchoolPhysical,
 		ProcMask:    core.ProcMaskEmpty, // No proc mask, so it won't proc itself.
 		Flags:       core.SpellFlagIgnoreResists | core.SpellFlagIgnoreModifiers | core.SpellFlagMeleeMetrics | core.SpellFlagPassiveSpell | core.SpellFlagNoOnCastComplete,
@@ -222,7 +222,7 @@ func (rogue *Rogue) registerBladeFlurry() {
 	}).AttachMultiplyAttackSpeed(1.2)
 
 	rogue.BladeFlurry = rogue.GetOrRegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 13877},
+		SpellID:        13877,
 		ClassSpellMask: RogueSpellBladeFlurry,
 
 		Cast: core.CastConfig{
@@ -371,7 +371,7 @@ func (rogue *Rogue) registerAdrenalineRush() {
 	})
 
 	rogue.AdrenalineRush = rogue.GetOrRegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 13750},
+		SpellID:        13750,
 		Flags:          core.SpellFlagAPL,
 		ClassSpellMask: RogueSpellAdrenalineRush,
 

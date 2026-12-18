@@ -28,7 +28,7 @@ func makePvPTrinketEffect(itemID int32) core.ApplyEffect {
 		character := agent.GetCharacter()
 
 		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{ItemID: itemID},
+			ItemID:      itemID,
 			SpellSchool: core.SpellSchoolPhysical,
 			ProcMask:    core.ProcMaskEmpty,
 			Flags:       core.SpellFlagCastWhileIncapacitated,

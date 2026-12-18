@@ -17,7 +17,7 @@ func init() {
 		PPM:    1,
 		Spell: func(character *core.Character) *core.Spell {
 			return character.GetOrRegisterSpell(core.SpellConfig{
-				ActionID:    core.ActionID{SpellID: 34580},
+				SpellID:     34580,
 				ProcMask:    core.ProcMaskEmpty,
 				SpellSchool: core.SpellSchoolPhysical,
 				DefenseType: core.DefenseTypeMelee,
@@ -257,7 +257,7 @@ func init() {
 		PPM:    1,
 		Aura: func(character *core.Character) *core.Aura {
 			spell := character.GetOrRegisterSpell(core.SpellConfig{
-				ActionID:    core.ActionID{SpellID: 40293},
+				SpellID:     40293,
 				SpellSchool: core.SpellSchoolShadow,
 				ProcMask:    core.ProcMaskEmpty,
 				Flags:       core.SpellFlagPassiveSpell | core.SpellFlagProc, // 40293 lacks Not a Proc.

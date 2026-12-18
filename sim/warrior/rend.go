@@ -11,7 +11,7 @@ func (war *Warrior) registerRend() {
 	tick := rendRank.Periodic.(shared.SpellDataPeriodic)
 
 	war.Rend = war.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: rendRank.SpellID},
+		SpellID:        rendRank.SpellID,
 		SpellSchool:    rendRank.SpellSchool,
 		DefenseType:    rendRank.DefenseType,
 		ClassSpellMask: SpellMaskRend,

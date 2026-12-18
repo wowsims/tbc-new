@@ -11,7 +11,7 @@ func (warlock *Warlock) registerCurseOfRecklessness() {
 		return core.CurseOfRecklessnessAura(target, 1)
 	})
 	warlock.CurseOfRecklessness = warlock.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: curseOfRecklessnessRank.SpellID},
+		SpellID:        curseOfRecklessnessRank.SpellID,
 		SpellSchool:    curseOfRecklessnessRank.SpellSchool,
 		DefenseType:    curseOfRecklessnessRank.DefenseType,
 		ProcMask:       core.ProcMaskEmpty,

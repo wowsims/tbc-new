@@ -76,7 +76,7 @@ func (shaman *Shaman) newWindfuryImbueSpell(isMH bool) *core.Spell {
 	}
 
 	spellConfig := core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 25505, Tag: int32(tag)},
+		SpellID: 25505, Tag: int32(tag),
 		SpellSchool:    core.SpellSchoolPhysical,
 		DefenseType:    core.DefenseTypeMelee, // Windfury Attack (25504)
 		ProcMask:       procMask,
@@ -163,7 +163,7 @@ func (shaman *Shaman) RegisterWindfuryImbue(procMask core.ProcMask) {
 
 func (shaman *Shaman) newFlametongueImbueSpell(weapon *core.Item) *core.Spell {
 	return shaman.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 25489},
+		SpellID:     25489,
 		SpellSchool: core.SpellSchoolFire,
 		// The damage logs as Flametongue Attack (10444), Magic in SpellCategories; it crits for 1.5x
 		// (2.0x with Elemental Fury, see talents_elemental.go).
@@ -238,7 +238,7 @@ func (shaman *Shaman) RegisterFlametongueImbue(procMask core.ProcMask) {
 
 func (shaman *Shaman) newFrostbrandImbueSpell() *core.Spell {
 	return shaman.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 8033},
+		SpellID:        8033,
 		SpellSchool:    core.SpellSchoolFrost,
 		DefenseType:    core.DefenseTypeMagic, // Frostbrand Attack (25501 / 38617) is Magic in SpellCategories
 		ClassSpellMask: SpellMaskFrostbrandWeapon,
