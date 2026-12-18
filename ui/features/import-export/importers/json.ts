@@ -2,6 +2,7 @@ import { IndividualSimSettings } from '@generated/proto/ui';
 import i18n from '@i18n/config';
 import { Database } from '@sim/proto/database';
 import { parseLegacySettingsJson } from '@sim/state/legacy_settings';
+import { individualSimSettingsCategories } from '@sim/state/serialization';
 
 import type { ImporterDefinition } from './types';
 
@@ -18,6 +19,9 @@ export const JSON_IMPORTER: ImporterDefinition = {
 		if (proto.player?.equipment) {
 			await Database.loadLeftoversIfNecessary(proto.player.equipment);
 		}
-		host.fromProto(proto);
+		// An empty list reads as every category, so an export that carries none is refused rather than applied.
+		const categories = individualSimSettingsCategories(proto);
+		if (!categories.length) throw new Error(i18n.t('import.json.error_nothing_to_import'));
+		host.fromProto(proto, categories);
 	},
 };
