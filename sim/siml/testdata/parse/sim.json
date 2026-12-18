@@ -34,5 +34,8 @@
 		"useSoftCapBreakpoints": true,
 		"frozenItemSlots": ["ItemSlotRanged", "ItemSlotTrinket2"],
 		"epStats": ["StatAgility", "StatAttackPower"]
-	}
+	},
+	"hasDpsRefStat": true,
+	"hasHealRefStat": true,
+	"hasTankRefStat": true
 }
