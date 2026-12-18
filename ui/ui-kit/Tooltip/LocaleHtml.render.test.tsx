@@ -24,7 +24,8 @@ describe('LocaleHtml', () => {
 	});
 
 	it('renders nested block markup', () => {
-		expect(html('<p>one</p><ul><li>two</li></ul>')).toBe('<p>one</p><ul><li>two</li></ul>');
+		// Tailwind's preflight strips list styles, so a translated list carries its own bullets.
+		expect(html('<p>one</p><ul><li>two</li></ul>')).toBe('<p>one</p><ul class="list-disc pl-4"><li>two</li></ul>');
 	});
 
 	it('leaves a separator-bearing sentence intact', () => {
