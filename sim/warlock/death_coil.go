@@ -13,7 +13,7 @@ func (warlock *Warlock) registerDeathCoil() {
 		SpellSchool:    deathCoilRank.SpellSchool,
 		DefenseType:    deathCoilRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,
-		Flags:          core.SpellFlagAPL,
+		Flags:          core.SpellFlagAPL | core.SpellFlagBinary, // Takes no partial resists (EV-0015).
 		ClassSpellMask: WarlockSpellDeathCoil,
 		MissileSpeed:   deathCoilRank.MissileSpeed,
 		MaxRange:       deathCoilRank.MaxRange,

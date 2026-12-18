@@ -127,7 +127,7 @@ func (rogue *Rogue) registerWoundPoisonSpell() {
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellDamageProc,
 		ClassSpellMask: RogueSpellWoundPoison,
-		Flags:          core.SpellFlagPoison | core.SpellFlagPassiveSpell | core.SpellFlagProc,
+		Flags:          core.SpellFlagPoison | core.SpellFlagPassiveSpell | core.SpellFlagProc | core.SpellFlagBinary, // Takes no partial resists (EV-0015).
 
 		DamageMultiplier:         1,
 		DamageMultiplierAdditive: 1,

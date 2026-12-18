@@ -34,7 +34,7 @@ func init() {
 				SpellSchool: core.SpellSchoolNature,
 				DefenseType: core.DefenseTypeMagic,
 				ProcMask:    core.ProcMaskSpellDamage,
-				Flags:       core.SpellFlagProc,
+				Flags:       core.SpellFlagProc | core.SpellFlagBinary, // Takes no partial resists (EV-0015).
 
 				DamageMultiplier: 1,
 				ThreatMultiplier: 0.5,

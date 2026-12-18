@@ -74,7 +74,7 @@ func (dot *Dot) TakeSnapshot(sim *Simulation) {
 	}
 }
 
-// Snapshots and activates the Dot
+// Snapshots and activates the Dot. Its ticks keep the spell power of the application (EV-0020).
 func (dot *Dot) Apply(sim *Simulation) {
 	if dot.Spell.Flags&SpellFlagSupressDoTApply > 0 {
 		return
