@@ -285,8 +285,10 @@ type ResourceMetrics struct {
 	Gain       float64
 	ActualGain float64
 
-	EventsFromPreviousIterations     int32
-	ActualGainFromPreviousIterations float64
+	EventsFromPreviousIterations int32
+	// Summed from zero each iteration, not cut from the run's running total, whose low bits depend on how many
+	// iterations ran before: a block of iterations then makes the threat one unsplit run makes for them.
+	actualGainThisIteration float64
 }
 
 func (resourceMetrics *ResourceMetrics) ToProto() *proto.ResourceMetrics {
@@ -302,19 +304,20 @@ func (resourceMetrics *ResourceMetrics) ToProto() *proto.ResourceMetrics {
 
 func (resourceMetrics *ResourceMetrics) reset() {
 	resourceMetrics.EventsFromPreviousIterations = resourceMetrics.Events
-	resourceMetrics.ActualGainFromPreviousIterations = resourceMetrics.ActualGain
+	resourceMetrics.actualGainThisIteration = 0
 }
 func (resourceMetrics *ResourceMetrics) EventsForCurrentIteration() int32 {
 	return resourceMetrics.Events - resourceMetrics.EventsFromPreviousIterations
 }
 func (resourceMetrics *ResourceMetrics) ActualGainForCurrentIteration() float64 {
-	return resourceMetrics.ActualGain - resourceMetrics.ActualGainFromPreviousIterations
+	return resourceMetrics.actualGainThisIteration
 }
 
 func (resourceMetrics *ResourceMetrics) AddEvent(gain float64, actualGain float64) {
 	resourceMetrics.Events++
 	resourceMetrics.Gain += gain
 	resourceMetrics.ActualGain += actualGain
+	resourceMetrics.actualGainThisIteration += actualGain
 }
 
 func (unitMetrics *UnitMetrics) NewResourceMetrics(actionID ActionID, resourceType proto.ResourceType) *ResourceMetrics {
