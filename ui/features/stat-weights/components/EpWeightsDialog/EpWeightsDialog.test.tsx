@@ -557,9 +557,21 @@ describe('EpWeightsDialog', () => {
 			// sibling would leave it at 0 and make the inner backdrop an outside press on the outer.
 			expect((popup() as HTMLElement).style.getPropertyValue('--nested-dialogs')).toBe('1');
 
-			act(() => report!({ completedSims: 2, totalSims: 8, completedIterations: 250, totalIterations: 1000 }));
+			act(() =>
+				report!({
+					completedSims: 0,
+					totalSims: 8,
+					completedIterations: 250,
+					totalIterations: 1000,
+					weightStats: [{ unitStat: Stat.StatStrength, progress: 0.25, done: false }],
+				}),
+			);
 			expect(progress.querySelector('[data-testid="progress-tracker-modal-progress-text"]')!.textContent).toBe('250/1000');
-			expect(progress.querySelector('[data-testid="progress-tracker-modal-progress-title"]')!.textContent).toContain('2 / 8');
+			// Every lane leaves at the count, so the lanes done are not shown; each stat shows its own progress.
+			expect(progress.querySelector('[data-testid="progress-tracker-modal-progress-title"]')).toBeNull();
+			const statRow = progress.querySelector('[data-testid="ep-stat-progress-row"]')!;
+			expect(statRow.textContent).toContain('Strength');
+			expect(statRow.querySelector('[data-testid="ep-stat-progress-line"]')!.getAttribute('aria-valuenow')).toBe('0.25');
 
 			await act(async () =>
 				finish!(

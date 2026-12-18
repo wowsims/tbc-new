@@ -59,7 +59,7 @@ clean:
 
 ui/generated/proto/api.ts: proto/*.proto node_modules
 	mkdir -p ui/generated/proto
-	npx protoc --ts_opt generate_dependencies --ts_out ui/generated/proto --proto_path proto proto/api.proto
+	npx protoc --experimental_allow_proto3_optional --ts_opt generate_dependencies --ts_out ui/generated/proto --proto_path proto proto/api.proto
 	npx protoc --ts_out ui/generated/proto --proto_path proto proto/test.proto
 	npx protoc --ts_out ui/generated/proto --proto_path proto proto/ui.proto
 
@@ -230,7 +230,7 @@ sim/core/proto/api.pb.go: proto/*.proto
 # descriptor.proto whose go_package still points at the deprecated
 # github.com/golang/protobuf path, which is no longer a dependency. Pin the
 # mapping so common.proto's MessageOptions extension resolves to descriptorpb.
-	protoc -I=./proto \
+	protoc -I=./proto --experimental_allow_proto3_optional \
 		--go_opt=Mgoogle/protobuf/descriptor.proto=google.golang.org/protobuf/types/descriptorpb \
 		--go_out=./sim/core ./proto/*.proto
 
