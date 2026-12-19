@@ -47,8 +47,7 @@ func bulkSimCandidateFinalStats(request *proto.BulkSimRequest, candidate BulkSim
 	if err != "" {
 		return nil, &proto.ErrorOutcome{Message: err}
 	}
-	player.Equipment = googleProto.Clone(candidate.Gear).(*proto.EquipmentSpec)
-	adjustCandidateImbues(player)
+	equipBulkSimCandidate(player, candidate.Gear)
 	// Read before computing: building the character rewrites the raid's debuffs (a hunter with
 	// Expose Weakness clears the raid's copy of it), and the panel shows the configured ones.
 	debuffs := googleProto.Clone(raid.GetDebuffs()).(*proto.Debuffs)

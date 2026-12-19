@@ -172,7 +172,10 @@ func TestBulkSimStatConstraintsSeeDebuffs(t *testing.T) {
 	candidateGear := googleProto.Clone(player.Equipment).(*proto.EquipmentSpec)
 	candidateGear.Items[proto.ItemSlot_ItemSlotChest] = &proto.ItemSpec{Id: 30762}
 	raid := googleProto.Clone(base.Raid).(*proto.Raid)
-	raid.Parties[0].Players[0].Equipment = candidateGear
+	raid.Parties[0].Players[0].Equipment = googleProto.Clone(candidateGear).(*proto.EquipmentSpec)
+	// The robe takes the chest's green gem, leaving the Chaotic Skyfire Diamond one blue gem short,
+	// so the panel shows this gear without it.
+	raid.Parties[0].Players[0].Equipment.Items[proto.ItemSlot_ItemSlotHead].MetaGemDisabled = true
 	raw := core.ComputeStats(&proto.ComputeStatsRequest{Raid: raid, Encounter: base.Encounter}).RaidStats.Parties[0].Players[0].FinalStats
 	rawSpellCrit := raw.PseudoStats[proto.PseudoStat_PseudoStatSpellCritPercent]
 	rawAttackPower := raw.Stats[proto.Stat_StatAttackPower]

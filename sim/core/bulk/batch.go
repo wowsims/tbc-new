@@ -109,8 +109,7 @@ func runSingleBulkSimCandidate(request *proto.BulkSimRequest, candidate BulkSimC
 	if err != "" {
 		return &BulkSimCandidateResult{Candidate: candidate, Error: &proto.ErrorOutcome{Message: err}}
 	}
-	player.Equipment = googleProto.Clone(candidate.Gear).(*proto.EquipmentSpec)
-	adjustCandidateImbues(player)
+	equipBulkSimCandidate(player, candidate.Gear)
 
 	var simProgress chan *proto.ProgressMetrics
 	var progressWg sync.WaitGroup

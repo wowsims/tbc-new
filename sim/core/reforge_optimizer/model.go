@@ -403,8 +403,8 @@ func (o *reforgeOptimizer) buildYalpsVariables(equipment core.Equipment, preCapE
 	compareGreater := proto.GemColor_GemColorUnknown
 	compareLesser := proto.GemColor_GemColorUnknown
 	if metaConstraint, ok := equippedMetaGemConstraint(equipment); ok {
-		compareGreater = metaConstraint.compareColorGreater
-		compareLesser = metaConstraint.compareColorLesser
+		compareGreater = metaConstraint.CompareColorGreater
+		compareLesser = metaConstraint.CompareColorLesser
 	}
 
 	for slotIdx, item := range equipment {
@@ -600,11 +600,11 @@ func (o *reforgeOptimizer) buildYalpsConstraints(equipment core.Equipment) *lpCo
 	if metaConstraint, ok := equippedMetaGemConstraint(equipment); ok {
 		fixedCounts := metaGemColorCounts(equipment)
 
-		if metaConstraint.compareColorGreater != proto.GemColor_GemColorUnknown && metaConstraint.compareColorLesser != proto.GemColor_GemColorUnknown {
-			fixedGreater := metaGemCountForColor(fixedCounts, metaConstraint.compareColorGreater)
-			fixedLesser := metaGemCountForColor(fixedCounts, metaConstraint.compareColorLesser)
+		if metaConstraint.CompareColorGreater != proto.GemColor_GemColorUnknown && metaConstraint.CompareColorLesser != proto.GemColor_GemColorUnknown {
+			fixedGreater := metaGemCountForColor(fixedCounts, metaConstraint.CompareColorGreater)
+			fixedLesser := metaGemCountForColor(fixedCounts, metaConstraint.CompareColorLesser)
 			if remainingCompare := 1 - (fixedGreater - fixedLesser); remainingCompare > 0 {
-				constraints.set(gemColorCompareKey(metaConstraint.compareColorGreater, metaConstraint.compareColorLesser), greaterEq(float64(remainingCompare)))
+				constraints.set(gemColorCompareKey(metaConstraint.CompareColorGreater, metaConstraint.CompareColorLesser), greaterEq(float64(remainingCompare)))
 			}
 		}
 
@@ -612,9 +612,9 @@ func (o *reforgeOptimizer) buildYalpsConstraints(equipment core.Equipment) *lpCo
 			color proto.GemColor
 			min   int
 		}{
-			{proto.GemColor_GemColorBlue, metaConstraint.minBlue},
-			{proto.GemColor_GemColorRed, metaConstraint.minRed},
-			{proto.GemColor_GemColorYellow, metaConstraint.minYellow},
+			{proto.GemColor_GemColorBlue, metaConstraint.MinBlue},
+			{proto.GemColor_GemColorRed, metaConstraint.MinRed},
+			{proto.GemColor_GemColorYellow, metaConstraint.MinYellow},
 		} {
 			if remaining := colorMin.min - metaGemCountForColor(fixedCounts, colorMin.color); remaining > 0 {
 				constraints.set(gemColorKey(colorMin.color), greaterEq(float64(remaining)))

@@ -10,7 +10,7 @@ import {
 	Raid,
 	RaidSimRequest,
 } from '@generated/proto/api';
-import { Class, ConsumesSpec, Debuffs, EquipmentSpec, ItemSlot, PseudoStat, Stat, TristateEffect, UnitStats } from '@generated/proto/common';
+import { Class, ConsumesSpec, Debuffs, EquipmentSpec, ItemSlot, ItemSpec, PseudoStat, Stat, TristateEffect, UnitStats } from '@generated/proto/common';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ADAMANTITE_SHARPENING_STONE_ID, adjustWeaponImbueId } from '../../proto/utils';
@@ -19,12 +19,15 @@ import type { WorkerPool } from '../../workers/worker_pool';
 import { filterBulkSimCandidatesByConstraints } from './constraints';
 
 // Weapon types without an item database: an off-hand item id of SWORD is a sharp weapon, anything
-// else (a shield) takes no stone. The imbue rule itself is the real one.
+// else (a shield) takes no stone. The imbue rule itself is the real one. Likewise a head gem of
+// UNMET_META stands for a meta gem whose requirement the gear misses.
 const SWORD = 100;
+const UNMET_META = 300;
 vi.mock('../../proto/database', () => ({
 	Database: {
 		getSync: () => ({
 			lookupEquipmentSpec: (gear: EquipmentSpec) => ({
+				hasInactiveMetaGem: () => gear.items[ItemSlot.ItemSlotHead]?.gems.includes(UNMET_META) ?? false,
 				adjustImbues: (consumes: ConsumesSpec) => {
 					const ohImbueId = adjustWeaponImbueId(consumes.ohImbueId, gear.items[ItemSlot.ItemSlotOffHand]?.id === SWORD, false);
 					return ohImbueId === consumes.ohImbueId ? consumes : ConsumesSpec.clone({ ...consumes, ohImbueId });
@@ -152,5 +155,38 @@ describe('filterBulkSimCandidatesByConstraints', () => {
 		);
 
 		expect(offHands).toEqual([0, ADAMANTITE_SHARPENING_STONE_ID]);
+	});
+
+	// Constraints see the stats the panel shows once the gear is equipped, which leave out a meta gem
+	// whose requirement the candidate's gems miss.
+	it('flags a meta gem off by the gems the candidate is checked with', async () => {
+		const metaGemDisabled: boolean[] = [];
+		const pool = {
+			getNumWorkers: () => 1,
+			computeStats: vi.fn(async (request: ComputeStatsRequest) => {
+				metaGemDisabled.push(request.raid!.parties[0].players[0].equipment!.items[ItemSlot.ItemSlotHead].metaGemDisabled);
+				return ComputeStatsResult.create({ raidStats: { parties: [{ players: [{ finalStats: finalStats() }] }] } });
+			}),
+		} as unknown as WorkerPool;
+		const unmetMeta = EquipmentSpec.create({ items: [ItemSpec.create({ id: 1, gems: [UNMET_META] })] });
+		const metMetaWithStaleFlag = EquipmentSpec.create({ items: [ItemSpec.create({ id: 1, gems: [301], metaGemDisabled: true })] });
+
+		await filterBulkSimCandidatesByConstraints(
+			BulkSimRequest.create({
+				baseRequest: RaidSimRequest.create({ raid: Raid.create({ parties: [{ players: [Player.create()] }] }) }),
+				bulkSettings: { statConstraints: [BulkStatConstraint.create({ unitStat: { oneofKind: 'stat', stat: Stat.StatAttackPower }, value: 0 })] },
+			}),
+			[
+				{ index: 0, gear: unmetMeta },
+				{ index: 1, gear: metMetaWithStaleFlag },
+			],
+			pool,
+			vi.fn(),
+			signals,
+		);
+
+		expect(metaGemDisabled).toEqual([true, false]);
+		expect(unmetMeta.items[ItemSlot.ItemSlotHead].metaGemDisabled).toBe(false);
+		expect(metMetaWithStaleFlag.items[ItemSlot.ItemSlotHead].metaGemDisabled).toBe(true);
 	});
 });

@@ -9,7 +9,7 @@ import { Stats } from '../../proto/stats';
 import { SimSignals } from '../../sim_signal_manager';
 import { WorkerPool, WorkerProgressCallback } from '../../workers/worker_pool';
 import { makeBulkSimStageProgressEmitter } from './progress';
-import { ConcurrentBulkSimCandidate } from './types';
+import { bulkSimCandidateEquipment, ConcurrentBulkSimCandidate } from './types';
 
 // Stat constraints (BulkSettings.stat_constraints) drop candidates whose final stats fail
 // any constraint, after gem optimization and before the staged sims. Final stats are the
@@ -31,13 +31,14 @@ const makeComputeStatsRequestForCandidate = (
 	baseConsumables: ConsumesSpec | undefined,
 ): ComputeStatsRequest => {
 	const player = scratch.raid!.parties[0].players[0];
-	player.equipment = candidate.gear;
+	const gear = Database.getSync().lookupEquipmentSpec(candidate.gear);
+	player.equipment = bulkSimCandidateEquipment(candidate.gear, gear);
 	// Keep weapon stone imbues in sync with this candidate's weapon types, as the sims do. Adjusted
 	// from the base character's: the rule drops a stone for a hand without a sharp or blunt weapon
 	// and has nothing to restore it from, so adjusting the previous candidate's would carry a
 	// dropped stone over to every candidate after it.
-	if (baseConsumables && candidate.gear) {
-		player.consumables = Database.getSync().lookupEquipmentSpec(candidate.gear).adjustImbues(baseConsumables);
+	if (baseConsumables) {
+		player.consumables = gear.adjustImbues(baseConsumables);
 	}
 	return scratch;
 };
