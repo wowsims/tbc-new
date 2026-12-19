@@ -5218,6 +5218,19 @@
 									"additionalProperties": false,
 									"required": ["label", "tooltip"]
 								},
+								"remaining_cast_time": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip"]
+								},
 								"is_channeling": {
 									"type": "object",
 									"properties": {
@@ -5983,6 +5996,7 @@
 								"cast_time",
 								"travel_time",
 								"cpm",
+								"remaining_cast_time",
 								"is_channeling",
 								"channeled_ticks",
 								"number_of_charges",

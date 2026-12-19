@@ -197,3 +197,39 @@ func TestValueTargetIsBleedImmune(t *testing.T) {
 		t.Errorf("Target Is Bleed Immune of a bleed-immune target: got false, want true")
 	}
 }
+
+// Remaining Cast Time counts down the unit's hardcast, and reads 0 with nothing cast, after the cast and through
+// a channel.
+func TestValueRemainingCastTime(t *testing.T) {
+	sim := SetupFakeRageSim()
+	fw := sim.Raid.Parties[0].Players[0].(*FakeRageWarrior)
+	rot := &APLRotation{unit: &fw.Unit}
+	remaining := rot.newValueRemainingCastTime(&proto.APLValueRemainingCastTime{}, nil)
+
+	if got := remaining.GetDuration(sim); got != 0 {
+		t.Errorf("before any cast: got %v, want 0", got)
+	}
+	fw.Hardcast = Hardcast{ActionID: ActionID{SpellID: 1}, Expires: 2 * time.Second}
+	sim.CurrentTime = 1500 * time.Millisecond
+	if got := remaining.GetDuration(sim); got != 500*time.Millisecond {
+		t.Errorf("late in a 2s cast: got %v, want 500ms", got)
+	}
+	sim.CurrentTime = 3 * time.Second
+	if got := remaining.GetDuration(sim); got != 0 {
+		t.Errorf("after the cast: got %v, want 0", got)
+	}
+	fw.Hardcast = Hardcast{ActionID: ActionID{SpellID: 2}, Expires: 5 * time.Second, IsChanneled: true}
+	if got := remaining.GetDuration(sim); got != 0 {
+		t.Errorf("through a channel: got %v, want 0", got)
+	}
+}
+
+func TestValueBossSpellIsCastingMissingTarget(t *testing.T) {
+	sim := SetupFakeRageSim()
+	fw := sim.Raid.Parties[0].Players[0].(*FakeRageWarrior)
+	rot := &APLRotation{unit: &fw.Unit}
+	missingTarget := &proto.UnitReference{Type: proto.UnitReference_Target, Index: 5}
+	if value := rot.newValueBossSpellIsCasting(&proto.APLValueBossSpellIsCasting{TargetUnit: missingTarget, SpellId: ActionID{SpellID: 1}.ToProto()}, nil); value != nil {
+		t.Fatalf("Boss Spell Is Casting on a target the encounter lacks resolved, want nil")
+	}
+}
