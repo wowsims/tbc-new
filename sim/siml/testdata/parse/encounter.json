@@ -8,7 +8,6 @@
 		"durationVariation": 5,
 		"executeProportion20": 0.2,
 		"executeProportion35": 0.35,
-		"executeProportion90": 0.1,
 		"useHealth": true,
 		"targets": [
 			{

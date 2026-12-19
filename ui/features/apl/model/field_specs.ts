@@ -45,6 +45,11 @@ interface FieldBase {
 	labelTooltip?: string;
 	/** What to write into the field when it is unset. */
 	newValue: () => any;
+	/**
+	 * Set when an unset field is a state the user must see rather than a gap to fill: the field is
+	 * filled at creation (`newKindImpl`) and never on read, so a loaded value keeps it.
+	 */
+	fillAtCreation?: true;
 }
 
 /**
@@ -154,14 +159,14 @@ const MATH_OPERATORS: EnumTable = {
 	],
 };
 
+// Unknown is what a saved rotation's removed 25%, 45% or 90% band loads as (it is read with
+// ignoreUnknownFields); the sim warns on it and reads false, so the picker names it instead of
+// quietly turning it into 20%.
 const EXECUTE_PHASE_THRESHOLDS: EnumTable = {
-	defaultLabel: none(),
+	defaultLabel: i18n.t('rotation_tab.apl.execute_phases.removed'),
 	options: [
 		{ value: ExecutePhaseThreshold.E20, label: i18n.t('rotation_tab.apl.execute_phases.e20') },
-		{ value: ExecutePhaseThreshold.E25, label: i18n.t('rotation_tab.apl.execute_phases.e25') },
 		{ value: ExecutePhaseThreshold.E35, label: i18n.t('rotation_tab.apl.execute_phases.e35') },
-		{ value: ExecutePhaseThreshold.E45, label: i18n.t('rotation_tab.apl.execute_phases.e45') },
-		{ value: ExecutePhaseThreshold.E90, label: i18n.t('rotation_tab.apl.execute_phases.e90') },
 	],
 };
 
@@ -242,7 +247,7 @@ export const resolveField = (descriptor: APLFieldDescriptor): AplFieldSpec => {
 		case 'mathOperator':
 			return asEnum(descriptor.field, MATH_OPERATORS, () => MathOperator.OpAdd);
 		case 'executePhaseThreshold':
-			return asEnum(descriptor.field, EXECUTE_PHASE_THRESHOLDS, () => ExecutePhaseThreshold.E20);
+			return { ...asEnum(descriptor.field, EXECUTE_PHASE_THRESHOLDS, () => ExecutePhaseThreshold.E20), fillAtCreation: true };
 		case 'totemType':
 			return asEnum(descriptor.field, TOTEM_TYPES, () => TotemType.Water);
 		case 'minIcd':
@@ -286,12 +291,14 @@ export const resolveField = (descriptor: APLFieldDescriptor): AplFieldSpec => {
 
 /**
  * A fresh impl for a newly picked kind, with its action-id fields set: the sim is asked for stats
- * before the pickers render and fill their defaults.
+ * before the pickers render and fill their defaults. A `fillAtCreation` field is set here too, as
+ * its picker never fills it.
  */
 export const newKindImpl = (kind: { newValue: () => unknown; fields: Array<APLFieldDescriptor> }) => (): unknown => {
 	const impl = kind.newValue() as Record<string, unknown>;
 	for (const descriptor of kind.fields) {
-		if (descriptor.type === 'actionId' && !impl[descriptor.field]) impl[descriptor.field] = ActionID.create();
+		const spec = resolveField(descriptor);
+		if ((spec.kind === 'actionId' || spec.fillAtCreation) && !impl[spec.field]) impl[spec.field] = spec.newValue();
 	}
 	return impl;
 };

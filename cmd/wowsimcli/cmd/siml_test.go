@@ -150,6 +150,15 @@ func TestPrintNamesTheRawRefsItWrites(t *testing.T) {
 	}
 }
 
+// A rotation saved with an Is Execute Phase band the protos no longer list (90%) reads without it.
+func TestPrintReadsARotationWithARemovedExecuteBand(t *testing.T) {
+	dir := writeFiles(t, map[string]string{"old.apl.json": `{"type": "TypeAPL", "priorityList": [{"action": {"condition": {"isExecutePhase": {"threshold": "E90"}}, "castSpell": {"spellId": {"spellId": 1}}}}]}`})
+	text, notes, err := runSiml(simlPrint, "-kind", "apl", "-spec", "hunter", filepath.Join(dir, "old.apl.json"))
+	if err != nil || !strings.Contains(text, "is_execute_phase") {
+		t.Errorf("print: error %v\n%s\nstandard error: %s", err, text, notes)
+	}
+}
+
 func TestVerifyNamesWhereTheFilesDiffer(t *testing.T) {
 	original := filepath.Join(corpus, "parse/hunter_default.apl.json")
 	text, _, err := runSiml(simlPrint, "-kind", "apl", "-spec", "hunter", original)

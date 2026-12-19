@@ -233,3 +233,34 @@ func TestValueBossSpellIsCastingMissingTarget(t *testing.T) {
 		t.Fatalf("Boss Spell Is Casting on a target the encounter lacks resolved, want nil")
 	}
 }
+
+// Is Execute Phase reads 20% and 35%; a threshold from a dropped band (25%, 45%, 90%) reads false.
+func TestValueIsExecutePhase(t *testing.T) {
+	sim := SetupFakeRageSim()
+	fw := sim.Raid.Parties[0].Players[0].(*FakeRageWarrior)
+	rot := &APLRotation{unit: &fw.Unit}
+
+	thresholds := []struct {
+		threshold proto.APLValueIsExecutePhase_ExecutePhaseThreshold
+		phase     int32
+		want      bool
+	}{
+		{proto.APLValueIsExecutePhase_E20, 20, true},
+		{proto.APLValueIsExecutePhase_E20, 35, false},
+		{proto.APLValueIsExecutePhase_E35, 20, true},
+		{proto.APLValueIsExecutePhase_E35, 35, true},
+		{proto.APLValueIsExecutePhase_E35, 100, false},
+	}
+	for _, tt := range thresholds {
+		value := rot.newValueIsExecutePhase(&proto.APLValueIsExecutePhase{Threshold: tt.threshold}, nil)
+		sim.executePhase = tt.phase
+		if got := value.GetBool(sim); got != tt.want {
+			t.Errorf("Is Execute Phase %v in the %d phase = %t, want %t", tt.threshold, tt.phase, got, tt.want)
+		}
+	}
+	for _, threshold := range []proto.APLValueIsExecutePhase_ExecutePhaseThreshold{0, 2, 4, 5} {
+		if value := rot.newValueIsExecutePhase(&proto.APLValueIsExecutePhase{Threshold: threshold}, nil); value == nil || value.Type() != proto.APLValueType_ValueTypeBool || value.GetBool(sim) {
+			t.Errorf("Is Execute Phase with threshold %d: got %v, want a constant false", threshold, value)
+		}
+	}
+}

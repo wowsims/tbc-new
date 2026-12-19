@@ -54,10 +54,7 @@ export interface EncounterSlice {
 	duration: number;
 	durationVariation: number;
 	executeProportion20: number;
-	executeProportion25: number;
 	executeProportion35: number;
-	executeProportion45: number;
-	executeProportion90: number;
 	useHealth: boolean;
 	targets: Array<TargetProto>;
 }
