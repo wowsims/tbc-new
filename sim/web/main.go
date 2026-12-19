@@ -183,6 +183,11 @@ var asyncAPIHandlers = map[string]asyncAPIHandler{
 	}, errorProgress: func(errorOutcome *proto.ErrorOutcome) *proto.ProgressMetrics {
 		return &proto.ProgressMetrics{FinalWeightResult: &proto.StatWeightsResult{Error: errorOutcome}}
 	}},
+	"/statSweepAsync": {msg: func() googleProto.Message { return &proto.StatSweepRequest{} }, handle: func(msg googleProto.Message, reporter chan *proto.ProgressMetrics, requestId string) {
+		core.StatSweepAsync(msg.(*proto.StatSweepRequest), reporter, requestId)
+	}, errorProgress: func(errorOutcome *proto.ErrorOutcome) *proto.ProgressMetrics {
+		return &proto.ProgressMetrics{FinalSweepResult: &proto.StatSweepResult{Error: errorOutcome}}
+	}},
 	"/bulkSimAsync": {msg: func() googleProto.Message { return &proto.BulkSimRequest{} }, handle: func(msg googleProto.Message, reporter chan *proto.ProgressMetrics, requestId string) {
 		BulkSimAsync(msg.(*proto.BulkSimRequest), reporter, requestId)
 	}, errorProgress: func(errorOutcome *proto.ErrorOutcome) *proto.ProgressMetrics {
@@ -386,7 +391,8 @@ func (s *server) drainAsync(simProgress *asyncProgress, reporter chan *proto.Pro
 // isFinalProgress reports whether progress carries any endpoint's final result, i.e. the async
 // run is finished. Keep in sync with the wasm copy in sim/wasm/main.go.
 func isFinalProgress(progress *proto.ProgressMetrics) bool {
-	return progress.FinalRaidResult != nil || progress.FinalWeightResult != nil || progress.FinalBulkSimResult != nil || progress.FinalReforgeResult != nil
+	return progress.FinalRaidResult != nil || progress.FinalWeightResult != nil || progress.FinalBulkSimResult != nil || progress.FinalReforgeResult != nil ||
+		progress.FinalSweepResult != nil
 }
 
 func (s *server) writeAsyncAPIResult(w http.ResponseWriter, progressId string) {

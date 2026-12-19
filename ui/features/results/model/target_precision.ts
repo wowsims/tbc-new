@@ -24,13 +24,14 @@ export const finishedPrecisionLine = ({ request, result }: SimResult): string | 
 };
 
 /**
- * A Target ± run's ± against its target, in percent: the target alone before the first ±, and undefined with no target.
- * A running ± takes one decimal more than its target, so it reads as still above a target it rounds to.
+ * A Target ± run's ± against its target, in percent or in `unit`: the target alone before the first ±, and undefined
+ * with no target. A running ± takes one decimal more than its target, so it reads as still above a target it rounds to.
  */
-export const runningPrecisionLine = ({ precisionError, precisionTarget }: Pick<ProgressMetrics, 'precisionError' | 'precisionTarget'>) => {
+export const runningPrecisionLine = ({ precisionError, precisionTarget }: Pick<ProgressMetrics, 'precisionError' | 'precisionTarget'>, unit?: string) => {
 	if (!(precisionTarget > 0)) return undefined;
 	const digits = targetDigits(precisionTarget);
 	const target = formatPrecision(precisionTarget, digits);
-	if (!(precisionError > 0)) return i18n.t('sidebar.precision.running_target', { target });
-	return i18n.t('sidebar.precision.running', { error: formatPrecision(precisionError, digits + 1), target });
+	const key = unit === undefined ? 'sidebar.precision.running' : 'sidebar.precision.running_unit';
+	if (!(precisionError > 0)) return i18n.t(`${key}_target`, { target, unit });
+	return i18n.t(key, { error: formatPrecision(precisionError, digits + 1), target, unit });
 };

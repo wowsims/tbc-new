@@ -16,6 +16,8 @@ const WASM_EXPORTS = [
 	'statWeightsAsync',
 	'statWeightRequests',
 	'statWeightCompute',
+	'statSweepAsync',
+	'statSweepRequests',
 	'roundDecide',
 	'resolvePresims',
 	'abortById',

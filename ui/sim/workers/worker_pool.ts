@@ -29,6 +29,9 @@ import {
 	RoundDecideRequest,
 	RoundDecideResult,
 	type SimOptions,
+	StatSweepRequest,
+	StatSweepRequestsData,
+	StatSweepResult,
 	StatWeightRequestsData,
 	StatWeightsCalcRequest,
 	StatWeightsRequest,
@@ -177,6 +180,18 @@ export class WorkerPool {
 
 		worker.log(() => 'Stat weights result: ' + StatWeightsResult.toJsonString(result.finalWeightResult!));
 		return result.finalWeightResult!;
+	}
+
+	async statSweepAsync(request: StatSweepRequest, onProgress: WorkerProgressCallback, signals: SimSignals): Promise<StatSweepResult> {
+		const worker = this.getLeastBusyWorker();
+		const id = request.baseRequest?.requestId || generateRequestId(SimRequest.statSweepAsync);
+		const iterations = (request.baseRequest?.simOptions?.iterations ?? 1000) * request.bonusStats.length;
+		const result = await this.doAsyncRequest(SimRequest.statSweepAsync, StatSweepRequest.toBinary(request), id, worker, onProgress, iterations, signals);
+		return result.finalSweepResult!;
+	}
+
+	async statSweepRequests(request: StatSweepRequest): Promise<StatSweepRequestsData> {
+		return StatSweepRequestsData.fromBinary(await this.makeApiCall(SimRequest.statSweepRequests, StatSweepRequest.toBinary(request)));
 	}
 
 	async statWeightRequests(request: StatWeightsRequest): Promise<StatWeightRequestsData> {
@@ -366,7 +381,11 @@ export class WorkerPool {
 
 	private isFinalProgress(progress: ProgressMetrics): boolean {
 		return (
-			progress.finalRaidResult != null || progress.finalWeightResult != null || progress.finalBulkSimResult != null || progress.finalReforgeResult != null
+			progress.finalRaidResult != null ||
+			progress.finalWeightResult != null ||
+			progress.finalBulkSimResult != null ||
+			progress.finalReforgeResult != null ||
+			progress.finalSweepResult != null
 		);
 	}
 

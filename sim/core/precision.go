@@ -25,8 +25,8 @@ func validateTarget(target float64, run, field string) *proto.ErrorOutcome {
 	return nil
 }
 
-// A Target ± run's cap: Max thousand iterations. Without a Max, the request's iterations, where a request without the
-// field carries its cap. With neither, the int32 range.
+// A Target ± run's cap: Max thousand iterations, the unit the stat sweep's Max counts too. Without a Max, the
+// request's iterations, where a request without the field carries its cap. With neither, the int32 range.
 func simMaxIterations(options *proto.SimOptions) int32 {
 	if multiplier := options.GetPrecision().GetMaxIterationMultiplier(); multiplier > 0 {
 		return maxIterationsOf(multiplier, rounds.FloorIterations)
@@ -57,4 +57,17 @@ func validateStatWeightsTarget(target *proto.StatWeightsTarget) *proto.ErrorOutc
 		return nil
 	}
 	return validateTarget(target.EpCi, "stat weights run", "StatWeightsTarget.ep_ci")
+}
+
+// Whether a stat sweep runs Target ±: the request has a target.
+func isStatSweepPrecisionRun(request *proto.StatSweepRequest) bool {
+	return request.GetTarget() != nil
+}
+
+// Why a stat sweep target cannot run: a ci of 0 or below, or one that is not a number. Nil for no target or one that can.
+func validateStatSweepTarget(target *proto.StatSweepTarget) *proto.ErrorOutcome {
+	if target == nil {
+		return nil
+	}
+	return validateTarget(target.Ci, "stat sweep", "StatSweepTarget.ci")
 }

@@ -1,5 +1,5 @@
-import type { SimOptions, StatWeightsRequest } from '@generated/proto/api';
-import { PrecisionMode as SavedPrecisionMode } from '@generated/proto/ui';
+import type { SimOptions, StatSweepRequest, StatWeightsRequest } from '@generated/proto/api';
+import { PrecisionMode as SavedPrecisionMode, type SavedStatWeightSettings } from '@generated/proto/ui';
 
 import type { PrecisionMode, SimSettingsSlice } from '../state/sim_store';
 import { ROUND_FLOOR_ITERATIONS } from '../wasm/rounds_constants_auto_gen';
@@ -24,6 +24,11 @@ export const simMaxIterations = ({ iterations, precision }: SimOptions) => {
 
 export const isStatWeightsPrecisionRun = (request: StatWeightsRequest) => !!request.target;
 
+export const isStatSweepPrecisionRun = (request: StatSweepRequest) => !!request.target;
+
+/** Whether a run can start at `precision`: Target ± needs a target above 0. */
+export const precisionRunnable = ({ precisionMode, target }: PrecisionSettings) => precisionMode !== 'target' || target > 0;
+
 /** `unset` stands in for settings saved with no mode. */
 export const precisionModeFromProto = (saved: SavedPrecisionMode, unset: PrecisionMode): PrecisionMode => {
 	if (saved === SavedPrecisionMode.PrecisionModeUnknown) return unset;
@@ -32,3 +37,25 @@ export const precisionModeFromProto = (saved: SavedPrecisionMode, unset: Precisi
 
 export const precisionModeToProto = (mode: PrecisionMode): SavedPrecisionMode =>
 	mode === 'target' ? SavedPrecisionMode.PrecisionModeTarget : SavedPrecisionMode.PrecisionModeIterations;
+
+// The fields the saved stat weights and stat sweep settings share.
+type SavedPrecision = Pick<SavedStatWeightSettings, 'precisionMode' | 'iterations' | 'targetCi' | 'maxIterationMultiplier'>;
+
+// Proto3 cannot tell an unset field from 0. Saved precision always carries its mode, so settings without one were saved
+// before the precision fields and read as the defaults. A zero target reads as the default too.
+export const precisionFromProto = (saved: SavedPrecision, defaults: PrecisionSettings): PrecisionSettings =>
+	saved.precisionMode === SavedPrecisionMode.PrecisionModeUnknown
+		? { ...defaults }
+		: {
+				precisionMode: precisionModeFromProto(saved.precisionMode, defaults.precisionMode),
+				iterations: saved.iterations,
+				target: saved.targetCi || defaults.target,
+				maxIterationMultiplier: saved.maxIterationMultiplier,
+			};
+
+export const precisionToProto = ({ precisionMode, iterations, target, maxIterationMultiplier }: PrecisionSettings): SavedPrecision => ({
+	precisionMode: precisionModeToProto(precisionMode),
+	iterations,
+	targetCi: target,
+	maxIterationMultiplier,
+});

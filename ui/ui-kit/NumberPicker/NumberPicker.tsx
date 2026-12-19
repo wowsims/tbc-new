@@ -83,6 +83,7 @@ export const NumberPicker = <ModObject,>({ modObject, config, inputClassName, te
 				id={config.id}
 				className={clsx('ui-number-picker-input', config.inputClassName, inputClassName)}
 				data-testid="number-picker-input"
+				placeholder={config.placeholder}
 				disabled={disabled}
 				onInput={() => {
 					edited.current = true;

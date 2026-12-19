@@ -196,8 +196,8 @@ export const progressCounts = (completed: number, total: number, beforeFirstDeci
 };
 
 /**
- * What the stat weights rule reads of a block: the first player's per-iteration values in the five metrics and the
- * chance of death.
+ * What the stat weights and the stat sweep rules read of a block: the first player's per-iteration values in the five
+ * metrics and the chance of death, which the sweep's rule does not read.
  */
 export const valuesBlockOf = (lane: number, result: RaidSimResult): RoundBlock => {
 	const { dps, hps, threat, dtps, tmi, chanceOfDeath } = result.raidMetrics!.parties[0].players[0];

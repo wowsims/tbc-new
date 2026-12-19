@@ -786,12 +786,22 @@ func finalMessage(t *testing.T, progress chan *proto.ProgressMetrics, final func
 	}
 }
 
-// A presim whose setup panics ends stat weights with the panic as its error, as a sim's panic does: lane 0's presim on
-// the run's goroutine.
+// A presim whose setup panics ends stat weights and the stat sweep with the panic as their error, as a sim's panic
+// does: lane 0's presim on the run's goroutine.
 func TestPresimPanicEndsTheRun(t *testing.T) {
 	weights := core.StatWeights(tankWeightsRequest(brokenPresimTank()))
 	if !strings.Contains(weights.GetError().GetMessage(), "No item with id") {
 		t.Errorf("stat weights: error %v, want the presim's panic", weights.GetError())
+	}
+
+	sweep := &proto.StatSweepRequest{BaseRequest: brokenPresimTank(), Metric: proto.PrecisionMetric_PrecisionMetricDps, UpwardLanes: 2}
+	for range 2 {
+		sweep.BonusStats = append(sweep.BonusStats, &proto.UnitStats{Stats: make([]float64, stats.ProtoStatsLen), PseudoStats: make([]float64, stats.PseudoStatsLen)})
+	}
+	progress := make(chan *proto.ProgressMetrics, 100)
+	core.StatSweepAsync(sweep, progress, "presim panic sweep")
+	if result := finalMessage(t, progress, func(m *proto.ProgressMetrics) bool { return m.FinalSweepResult != nil }).FinalSweepResult; !strings.Contains(result.GetError().GetMessage(), "No item with id") {
+		t.Errorf("stat sweep: error %v, want the presim's panic", result.GetError())
 	}
 }
 
@@ -804,6 +814,16 @@ func TestAsyncRunPanicIsTheError(t *testing.T) {
 	core.StatWeightsAsync(weights, progress, "panic stat weights")
 	if result := finalMessage(t, progress, func(m *proto.ProgressMetrics) bool { return m.FinalWeightResult != nil }).FinalWeightResult; result.GetError().GetMessage() == "" {
 		t.Errorf("stat weights: error %v, want the panic", result.GetError())
+	}
+
+	sweep := &proto.StatSweepRequest{BaseRequest: fixedAt(precisionWarriorRequest(), 100), Metric: proto.PrecisionMetric_PrecisionMetricDps, UpwardLanes: 1}
+	sweep.BaseRequest.SimOptions.IsTest = false
+	sweep.BaseRequest.Raid.Parties[0].Players[0] = nil
+	sweep.BonusStats = []*proto.UnitStats{{Stats: make([]float64, stats.ProtoStatsLen)}}
+	progress = make(chan *proto.ProgressMetrics, 100)
+	core.StatSweepAsync(sweep, progress, "panic stat sweep")
+	if result := finalMessage(t, progress, func(m *proto.ProgressMetrics) bool { return m.FinalSweepResult != nil }).FinalSweepResult; result.GetError().GetMessage() == "" {
+		t.Errorf("stat sweep: error %v, want the panic", result.GetError())
 	}
 }
 

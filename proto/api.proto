@@ -174,16 +174,26 @@ message MetricSums {
 message RoundBlock {
 	int32 lane = 1;
 	// The first player's dps, hps, threat, dtps, tmi and chance_of_death; nothing else is read. The single sim's rule
-	// reads a metric's avg and aggregator_data, the stat weights rule each metric's all_values.
+	// reads a metric's avg and aggregator_data, the stat weights and stat sweep rules each metric's all_values.
 	UnitMetrics player = 2;
 	ErrorOutcome error = 3;
 }
 
-// Exactly one of sim and weights is set. 4 is left free for the stat sweep's rule.
+// Exactly one of sim, weights and sweep is set.
 message RoundRule {
 	int32 max_iterations = 1; // Per lane.
 	SimPrecision sim = 2;
 	StatWeightsRule weights = 3;
+	StatSweepRule sweep = 4;
+}
+
+// What the stat sweep rule is built from: one stat's steps as lanes, lane 0 the step of change 0, then the steps above
+// it going up, then the steps below it going down.
+message StatSweepRule {
+	PrecisionMetric metric = 1; // The metric whose 90% ± a lane stops on.
+	double target_ci = 2; // Above 0, a lane leaves once it has 1,000 iterations and its metric's 90% ± is at most this, in the metric's unit; otherwise every lane runs max_iterations.
+	int32 lanes = 3;
+	int32 upward_lanes = 4; // Lane 0 and the steps above it, the lanes the capped step is looked for in.
 }
 
 // What the stat weights rule is built from. Lane 0 is the baseline, then each stat in order adds its lane below the
@@ -206,13 +216,20 @@ message RoundState {
 	bool refs_done = 5;
 	int32 iterations = 6; // The baseline's.
 	int32 death_iterations = 7; // The iterations of the rounds whose deaths count.
-	// 8 is left free for the stat sweep rule's lanes.
+	repeated StatSweepLaneState sweep_lanes = 8; // The stat sweep rule's, by lane, lane 0 first.
 	repeated StatWeightsTargetMetric dropped_metrics = 9; // The stat weights rule's targeted metrics whose reference weight could not be told from 0, in the order they left the target.
 }
 
 message StatWeightsLaneState {
 	repeated MetricSums pairs = 1; // The paired differences to the baseline in DPS, HPS, TPS, DTPS and TMI; none for lane 0.
 	int32 deaths = 2;
+}
+
+message StatSweepLaneState {
+	repeated MetricSums metrics = 1; // DPS, HPS, TPS, DTPS and TMI over every iteration the lane ran, one value at a time.
+	bool left = 2;
+	bool dropped = 3; // Left above the capped step, with no result.
+	bool capped = 4; // The capped step.
 }
 
 // One round for the rule: block `round` of every lane in live, in the same order.
@@ -232,7 +249,7 @@ message RoundDecideResult {
 	double precision_error = 5; // The ± the rule stops on after this round, in the rule's unit: the single sim's, or the widest among the stats or lanes the round decided.
 	ErrorOutcome error = 6;
 	StatWeightsCalcRequest weights_calc = 7; // The stat weights rule's, set in the round that ends the run.
-	// 8 is left free for the stat sweep rule's result.
+	StatSweepResult sweep = 8; // The stat sweep rule's, every lane that has left by this round.
 	repeated StatWeightsStatProgress weight_stats = 9; // The stat weights rule's, every stat after this round.
 }
 
@@ -892,6 +909,51 @@ message StatWeightsResult {
 	UnitStats step_above = 10; // How far each stat's run above the baseline moved it, in the stat's own unit; 0 for a stat without runs.
 	repeated StatWeightsTargetMetric dropped_metrics = 11; // As StatWeightsCalcRequest.dropped_metrics: their EPs read 0 whatever reference stat divides the weights.
 }
+// RPC StatSweep: one stat's steps as lanes of one run, every lane at the base request's seed.
+message StatSweepRequest {
+	RaidSimRequest base_request = 1; // Its iterations are each step's count without a target.
+	// Each lane's first player's bonus stats, lane 0 first: change 0, then the steps above it going up, then the steps below it going down.
+	// A step must change the stat's effective value: expertise needs at least 3.94 rating, defense 2.37 and attributes 1,
+	// because the sim floors them and three equal steps in a row read as a cap.
+	repeated UnitStats bonus_stats = 2;
+	int32 upward_lanes = 3; // Lane 0 and the steps above it.
+	PrecisionMetric metric = 4;
+	StatSweepTarget target = 5; // Unset runs every lane the base request's iterations.
+}
+
+message StatSweepTarget {
+	double ci = 1; // The 90% ± of each step's metric to reach, in the metric's unit; one of 0 or below, or not a number, ends the run with an error.
+	int32 max_iteration_multiplier = 2; // Caps each step at this many times 1,000 iterations; 0 means no cap.
+}
+
+message StatSweepRequestsData {
+	repeated RaidSimRequest lanes = 1;
+	RoundRule rule = 2;
+	ErrorOutcome error = 3;
+}
+
+message StatSweepSample {
+	double avg = 1;
+	double stdev = 2;
+	int32 n = 3;
+}
+
+// A lane that has not left holds no metrics and is not dropped.
+message StatSweepLane {
+	StatSweepSample dps = 1;
+	StatSweepSample hps = 2;
+	StatSweepSample tps = 3;
+	StatSweepSample dtps = 4;
+	StatSweepSample tmi = 5;
+	bool dropped = 6; // Left above the capped step, with no result.
+	bool capped = 7; // The highest step that changed a metric: the two steps above it repeat the step below each.
+}
+
+message StatSweepResult {
+	repeated StatSweepLane lanes = 1; // In lane order.
+	ErrorOutcome error = 2; // An aborted run keeps the lanes that left before it.
+}
+
 message StatWeightValues {
 	UnitStats weights = 1;
 	UnitStats weights_stdev = 2;
@@ -922,7 +984,8 @@ message ProgressMetrics {
 	BulkSimResult final_bulk_sim_result = 10;
 	ReforgeOptimizeResult final_reforge_result = 11;
 	BulkRankingStep ranking_step = 12;
-	// 14 and 15 are left free for the stat sweep's results.
+	StatSweepResult final_sweep_result = 14;
+	StatSweepResult sweep_lanes = 15; // A running stat sweep's lanes, every one that has left so far.
 	double precision_error = 16; // The ± the run's rule stops on, as its last decision left it, in the target's unit; 0 before its first decision.
 	double precision_target = 17; // The run's Target ±, in its unit; 0 for a run with no target.
 	int32 projected_iterations = 18; // Batch: the total its rule projects, before it is lowered to hold the bar's fraction, scaled as total_iterations is; what the time left reads. A single sim with a target before its first decision: the total its blocks' spread forecasts, 0 while they forecast none.

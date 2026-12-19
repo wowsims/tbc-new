@@ -9,6 +9,7 @@ import {
 	BulkSimResult,
 	BulkStatConstraint,
 	ComputeStatsRequest,
+	ComputeStatsResult,
 	ErrorOutcome,
 	ErrorOutcomeType,
 	Player as PlayerProto,
@@ -24,8 +25,12 @@ import {
 	SimOptions,
 	SimPrecision,
 	SimType,
+	StatSweepRequest,
+	StatSweepResult,
 	StatWeightsRequest,
 	StatWeightsResult,
+	StatWeightsTarget,
+	StatWeightsTargetMetric,
 } from '@generated/proto/api';
 import {
 	ArmorType,
@@ -86,7 +91,7 @@ import { subscribeStatsInputs, subscribeUiField } from './state/subscriptions';
 import { distinct, getEnumValues } from './utils/collections';
 import { environmentOf } from './utils/env';
 import { hashString, noop, sleep } from './utils/misc';
-import { runConcurrentBulkSim, runConcurrentStatWeights, runFixedSim, runPrecisionTargetSim } from './wasm';
+import { runConcurrentBulkSim, runConcurrentStatSweep, runConcurrentStatWeights, runFixedSim, runPrecisionTargetSim } from './wasm';
 import { ROUND_BLOCK_ITERATIONS, ROUND_DEFAULT_TARGET_ERROR_PCT } from './wasm/rounds_constants_auto_gen';
 import { generateRequestId, WorkerPool, WorkerProgressCallback } from './workers/worker_pool';
 
@@ -120,6 +125,14 @@ export type RunSimOptions = {
 	gear?: Gear;
 	onProgress?: WorkerProgressCallback;
 	raw?: boolean;
+};
+
+export type StatWeightsOptions = {
+	iterations?: number; // Unset uses the sim's iteration setting; a target ignores it and starts every stat at 1,000.
+	targetEpCi?: number; // The 90% ± of each targeted EP to reach by adding iterations; unset runs the iterations once.
+	maxIterationMultiplier?: number;
+	targetMetrics?: StatWeightsTargetMetric[]; // The metrics the target applies to; unset means DPS only.
+	hpsReferenceStat?: Stat; // The stat HPS EP divides by; unset means the EP reference stat.
 };
 
 // Core Sim module which deals only with api types, no UI-related stuff.
@@ -745,6 +758,18 @@ export class Sim {
 		return result.raidStats!.parties[0].players[0];
 	}
 
+	// The stats of `raidProto`, a raid from getModifiedRaidProto() the caller has edited, without touching the players' own
+	// current stats or metadata. An error comes back in `errorResult` for the caller to raise.
+	async computeRaidStats(raidProto: RaidProto): Promise<ComputeStatsResult> {
+		await this.waitForInit();
+		return this.workerPool.computeStats(
+			ComputeStatsRequest.create({
+				raid: raidProto,
+				encounter: this.encounter.toProto(),
+			}),
+		);
+	}
+
 	// This should be invoked internally whenever stats might have changed.
 	private characterStatsVersion = 0;
 
@@ -836,6 +861,7 @@ export class Sim {
 		epPseudoStats: Array<PseudoStat>,
 		epReferenceStat: Stat,
 		onProgress: WorkerProgressCallback,
+		options: StatWeightsOptions = {},
 	): Promise<StatWeightsResult> {
 		this.requireRunnableSetup();
 
@@ -865,8 +891,9 @@ export class Sim {
 				debuffs: this.raid.getDebuffs(),
 				encounter: this.encounter.toProto(),
 				simOptions: SimOptions.create({
-					// The sidebar's fixed count, which Target ± mode keeps too: stat weights run no target yet, so they run it.
-					iterations: this.getIterations(),
+					// Unset, the sim's fixed count, which Target ± mode keeps too. The EP dialog shows it as its own count's
+					// placeholder. A target ignores it.
+					iterations: options.iterations ?? this.getIterations(),
 					randomSeed: BigInt(this.nextRngSeed()),
 					debug: false,
 				}),
@@ -875,9 +902,17 @@ export class Sim {
 				statsToWeigh: epStats,
 				pseudoStatsToWeigh: epPseudoStats,
 				epReferenceStat: epReferenceStat,
-				// Go simulates the HPS reference stat as a lane of its own, and proto3 sends an unset one as Strength. The EP
-				// reference adds no lane; the dialog normalises HPS EP to the healer reference itself (calculateEp).
-				hpsReferenceStat: epReferenceStat,
+				// hps_reference_stat is optional, and Go reads an unset one as the EP reference. Sending the EP reference is the
+				// same: it adds no lane of its own.
+				hpsReferenceStat: options.hpsReferenceStat ?? epReferenceStat,
+				target:
+					options.targetEpCi === undefined
+						? undefined
+						: StatWeightsTarget.create({
+								epCi: options.targetEpCi,
+								maxIterationMultiplier: options.maxIterationMultiplier,
+								metrics: options.targetMetrics,
+							}),
 			});
 
 			const signals = this.signalManager.registerRunning(RequestTypes.StatWeights);
@@ -901,6 +936,26 @@ export class Sim {
 			} finally {
 				this.signalManager.unregisterRunning(signals);
 			}
+		}
+	}
+
+	// One stat's sweep, as a stat sweep run. A run that fails or is aborted comes back with its error set and the lanes
+	// that left before it.
+	async statSweep(request: StatSweepRequest, onProgress: WorkerProgressCallback): Promise<StatSweepResult> {
+		this.requireRunnableSetup();
+		await this.waitForInit();
+
+		const signals = this.signalManager.registerRunning(RequestTypes.StatSweep);
+		try {
+			return (await this.shouldUseWasmConcurrency())
+				? await runConcurrentStatSweep(request, this.workerPool, onProgress, signals)
+				: await this.workerPool.statSweepAsync(request, onProgress, signals);
+		} catch (error) {
+			if (error instanceof SimError) throw error;
+			console.error(error);
+			throw new Error('Something went wrong running the stat sweep. Reload the page and try again.');
+		} finally {
+			this.signalManager.unregisterRunning(signals);
 		}
 	}
 

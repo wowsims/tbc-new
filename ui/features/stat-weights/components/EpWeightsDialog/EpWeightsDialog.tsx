@@ -1,15 +1,19 @@
+import { PrecisionOptions, type PrecisionText } from '@features/components/PrecisionOptions';
 import { showsEpRatios } from '@features/results/model/sim_results';
+import { runningPrecisionLine } from '@features/results/model/target_precision';
 import { ErrorOutcomeType, type StatWeightsResult } from '@generated/proto/api';
 import { Stat } from '@generated/proto/common';
 import i18n from '@i18n/config';
 import { useSimHost, useSpecConfig } from '@sim/context/SimHostContext';
 import { useDisplayMetrics } from '@sim/hooks/useDisplayMetrics';
 import { usePlayerStore } from '@sim/hooks/usePlayerStore';
+import { useSimStore } from '@sim/hooks/useSimStore';
 import { useStatWeights } from '@sim/hooks/useStatWeights';
 import { useStoreSubscribe } from '@sim/hooks/useStoreSubscribe';
 import { Stats, UnitStat } from '@sim/proto/stats';
+import { precisionRunnable } from '@sim/settings/precision';
 import type { StatWeightActionSettings } from '@sim/settings/stat_weight_settings';
-import { subscribePlayerField } from '@sim/state/subscriptions';
+import { subscribePlayerField, subscribeStatWeightsChange } from '@sim/state/subscriptions';
 import { Button } from '@ui-kit/Button';
 import { Dialog } from '@ui-kit/Dialog';
 import { Icon } from '@ui-kit/Icon';
@@ -19,7 +23,15 @@ import { Tooltip } from '@ui-kit/Tooltip';
 import { useCallback, useMemo, useRef, useState } from 'react';
 
 import { trackEvent } from '../../../../tracking/utils';
-import { calculateEp, combineScaledEpValues, combineScaledWeights, emptyStatWeightsResult, epWeightsWithoutExcluded } from '../../model/ep_math';
+import {
+	calculateEp,
+	combineScaledEpValues,
+	combineScaledWeights,
+	emptyStatWeightsResult,
+	epWeightsWithoutExcluded,
+	precisionRunOptions,
+	runReferenceStat,
+} from '../../model/ep_math';
 import { visibleEpUnitStats } from '../../model/ep_unit_stats';
 import { statsTableColumns } from '../../model/stats_table';
 import { SavedEpWeights } from '../SavedEpWeights';
@@ -29,6 +41,8 @@ import { EpWeightsOptions } from './EpWeightsOptions';
 import { EpWeightsTable } from './EpWeightsTable';
 import { StatsType } from './types';
 import { buildEpColumns, EP_TOOLTIP_ID } from './utils';
+
+const precisionText: PrecisionText = key => i18n.t(`sidebar.buttons.stat_weights.precision.${key}`);
 
 export interface EpWeightsDialogProps {
 	open: boolean;
@@ -50,7 +64,6 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 	const [showAllStats, setShowAllStats] = useState(false);
 	// The options live in the dialog body, which unmounts on close, so their read-back source is held here.
 	const options = useRef({ statsType: 0, showAllStats: false });
-	const [iterations, setIterations] = useState(0);
 	const [simResult, setSimResult] = useState<StatWeightsResult | null>(null);
 	const [progress, setProgress] = useState<ProgressTrackerState>({ stage: 'initializing' });
 	const progressRef = useRef<ProgressTrackerHandle>(null);
@@ -65,8 +78,13 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 			// The result's message carries no counts, so the bar and the stats keep the last report until the dialog closes.
 			if (metrics.finalWeightResult) return;
 			// Every stat's lanes run in the same rounds and leave together at the count, so the lanes done would read 0 until
-			// the end: the bar counts the iterations and each stat shows its own progress below it.
-			progressRef.current?.setProgress({ current: metrics.completedIterations, total: metrics.totalIterations });
+			// the end: the bar counts the iterations and each stat shows its own progress below it. A Target ± run's title
+			// reads its widest EP ± against the target.
+			progressRef.current?.setProgress({
+				title: runningPrecisionLine(metrics, i18n.t('sidebar.buttons.stat_weights.modal.ep')),
+				current: metrics.completedIterations,
+				total: metrics.totalIterations,
+			});
 			statProgressRef.current?.setStats(metrics.weightStats);
 		},
 	});
@@ -83,6 +101,20 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 		heal: player.getRefStat('healRefStat'),
 		tank: player.getRefStat('tankRefStat'),
 	}));
+	const dpsReferenceStat = refStats.dps ?? epReferenceStat;
+	const hpsReferenceStat = refStats.heal ?? epReferenceStat;
+	// Only a healer's run targets HPS EP: the healing reference of any other spec weighs about 0.
+	const targetMetrics = useMemo(() => ({ ...displayMetrics, healing: displayMetrics.healing && player.playerSpec.isHealingSpec }), [displayMetrics, player]);
+	// The stats a run is sent as references, which it weighs whatever the saved exclusions say: the spec's, the picked DPS
+	// one, and the picked healing one while healing shows. Their include toggles are locked on.
+	const referenceStats = useMemo(
+		() => [...new Set([epReferenceStat, dpsReferenceStat, ...(displayMetrics.healing ? [hpsReferenceStat] : [])])],
+		[epReferenceStat, dpsReferenceStat, hpsReferenceStat, displayMetrics.healing],
+	);
+	const isReferenceStat = useCallback((stat: UnitStat) => stat.isStat() && referenceStats.includes(stat.getStat()), [referenceStats]);
+	const precision = useStoreSubscribe(subscribeStatWeightsChange(settings), () => settings.precision);
+	// What an empty Iterations field runs, shown as its placeholder.
+	const defaultIterations = useSimStore('iterations');
 	const epRatios = useStoreSubscribe(subscribePlayerField(player, 'epRatios'), () => player.getEpRatios());
 	const epWeights = usePlayerStore('epWeights');
 
@@ -92,8 +124,14 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 	const stats = useMemo(() => visibleEpUnitStats(epStatSet, showAllStats), [epStatSet, showAllStats]);
 
 	const applyWeights = useCallback(
-		(newWeights: Stats) => player.setEpWeights(epWeightsWithoutExcluded(newWeights, player.getEpWeights(), settings)),
-		[player, settings],
+		(newWeights: Stats) =>
+			player.setEpWeights(
+				epWeightsWithoutExcluded(newWeights, player.getEpWeights(), {
+					excludedStats: settings.excludedStats.filter(stat => !referenceStats.includes(stat)),
+					excludedPseudoStats: settings.excludedPseudoStats,
+				}),
+			),
+		[player, settings, referenceStats],
 	);
 
 	const columns = useMemo(
@@ -102,13 +140,13 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 				statsTableColumns({
 					getPrevSimResult: () => prevSimResult,
 					getDefaultEpWeights: () => individualConfig.defaults.epWeights.toProto(),
-					getDpsEpRefStat: () => refStats.dps ?? epReferenceStat,
-					getHealEpRefStat: () => refStats.heal ?? epReferenceStat,
+					getDpsEpRefStat: () => dpsReferenceStat,
+					getHealEpRefStat: () => hpsReferenceStat,
 					getTankEpRefStat: () => refStats.tank ?? Stat.StatArmor,
 				}),
 				weights => applyWeights(Stats.fromProto(weights)),
 			),
-		[prevSimResult, individualConfig, refStats, epReferenceStat, applyWeights],
+		[prevSimResult, individualConfig, dpsReferenceStat, hpsReferenceStat, refStats, applyWeights],
 	);
 	const visibleColumns = useMemo(() => columns.filter(column => !column.metric || displayMetrics[column.metric]), [columns, displayMetrics]);
 
@@ -139,14 +177,20 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 		setProgress({ stage: 'initializing' });
 
 		let result: StatWeightsResult | null = null;
-		let runIterations = 0;
+		const weighedPseudoStats = epPseudoStats.filter(pseudoStat => !settings.isPseudoStatExcludedFromCalc(pseudoStat));
 		try {
-			runIterations = sim.getIterations();
 			setProgress({ stage: 'running' });
 			result = await startStatWeights({
-				epStats: epStats.filter(stat => !settings.isStatExcludedFromCalc(stat)),
-				epPseudoStats: epPseudoStats.filter(pseudoStat => !settings.isPseudoStatExcludedFromCalc(pseudoStat)),
-				epReferenceStat,
+				epStats: epStats.filter(stat => referenceStats.includes(stat) || !settings.isStatExcludedFromCalc(stat)),
+				epPseudoStats: weighedPseudoStats,
+				// A target is measured against these stats' weights, so they have to be the ones the shown ± divides by.
+				epReferenceStat: runReferenceStat(dpsReferenceStat, epReferenceStat, weighedPseudoStats),
+				// Without healing shown the HPS reference is left unset, and Go divides HPS by the DPS reference: a non-healer's
+				// stored healing reference adds no lane.
+				options: {
+					...precisionRunOptions(precision, targetMetrics),
+					...(displayMetrics.healing ? { hpsReferenceStat: runReferenceStat(hpsReferenceStat, epReferenceStat, weighedPseudoStats) } : {}),
+				},
 			});
 			if (result.error) {
 				if (result.error.type === ErrorOutcomeType.ErrorOutcomeAborted) toastManager.add({ variant: 'info', body: 'Statweight sim cancelled.' });
@@ -162,9 +206,21 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 		}
 
 		if (!result) return;
-		setIterations(runIterations);
 		setSimResult(result);
-	}, [sim, settings, epStats, epPseudoStats, epReferenceStat, isRunning, startStatWeights]);
+	}, [
+		settings,
+		precision,
+		targetMetrics,
+		displayMetrics.healing,
+		referenceStats,
+		dpsReferenceStat,
+		hpsReferenceStat,
+		epReferenceStat,
+		epStats,
+		epPseudoStats,
+		isRunning,
+		startStatWeights,
+	]);
 
 	return (
 		<Dialog
@@ -177,7 +233,7 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 			footer={
 				// A gear planner keeps the editor and drops the calculation: there is no sim to run it on.
 				host.simDisabled ? undefined : (
-					<Button data-testid="calc-weights" disabled={isRunning} onClick={() => void onCalculate()}>
+					<Button data-testid="calc-weights" disabled={isRunning || !precisionRunnable(precision)} onClick={() => void onCalculate()}>
 						<Icon name="calculator" className="mr-1" />
 						{i18n.t('sidebar.buttons.stat_weights.modal.calculate')}
 					</Button>
@@ -186,7 +242,21 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 			<div className="flex flex-col gap-4 lg:flex-row lg:items-start">
 				<div className="order-1 w-full lg:order-0">
 					<EpWeightsOptions options={options.current} onStatsTypeChange={setStatsType} onShowAllStatsChange={setShowAllStats} />
-					{!editOnly && <EpReferenceOptions epStats={epStats} epReferenceStat={epReferenceStat} displayMetrics={displayMetrics} />}
+					{!editOnly && (
+						<>
+							<EpReferenceOptions epStats={epStats} epReferenceStat={epReferenceStat} displayMetrics={displayMetrics} />
+							<PrecisionOptions
+								model={settings}
+								storeSubscribe={subscribeStatWeightsChange}
+								precisionMode={precision.precisionMode}
+								defaultIterations={defaultIterations}
+								idPrefix="ep-precision"
+								text={precisionText}
+								maxDecimalDigits={4}
+								disabled={isRunning}
+							/>
+						</>
+					)}
 					<p>
 						{i18n.t('sidebar.buttons.stat_weights.modal.current_ep_description')}
 						{!editOnly && (
@@ -201,13 +271,12 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 						stats={stats}
 						statsType={statsType}
 						result={result}
-						iterations={iterations || 1}
 						epRatios={epRatios}
 						epWeights={epWeights}
 						settings={settings}
 						player={player}
 						epStatSet={epStatSet}
-						epReferenceStat={epReferenceStat}
+						isReferenceStat={isReferenceStat}
 						onComputeEp={onComputeEp}
 						showThreatMetrics={showThreatMetrics}
 						showEpRatios={showEpRatios}

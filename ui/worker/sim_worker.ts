@@ -79,6 +79,8 @@ declare global {
 	const statWeightsAsync: SimRequestAsync;
 	const statWeightRequests: SimRequestSync;
 	const statWeightCompute: SimRequestSync;
+	const statSweepAsync: SimRequestAsync;
+	const statSweepRequests: SimRequestSync;
 	var __wowsimsSolveHiGHSLP: (lp: string, timeoutSeconds: number, mipRelGap: number) => string;
 	const bulkCombinationCount: SimRequestSync;
 	const bulkCandidates: SimRequestSync;
@@ -124,6 +126,8 @@ function setupWorkerInterface() {
 			statWeightsAsync: statWeightsAsync,
 			statWeightRequests: statWeightRequests,
 			statWeightCompute: statWeightCompute,
+			statSweepAsync: statSweepAsync,
+			statSweepRequests: statSweepRequests,
 			roundDecide: roundDecide,
 			resolvePresims: resolvePresims,
 			abortById: abortById,
