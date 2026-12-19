@@ -1,5 +1,5 @@
-import { ArmorType, ItemSlot, RangedWeaponType, WeaponType } from '@generated/proto/common';
-import { DatabaseFilters, SourceFilterOption, UIItem_FactionRestriction } from '@generated/proto/ui';
+import { ArmorType, ItemSlot, MobType, RangedWeaponType, WeaponType } from '@generated/proto/common';
+import { DatabaseFilters, SourceFilterOption, UIItem, UIItem_FactionRestriction } from '@generated/proto/ui';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import { fakeHost } from '@sim/testing';
 import { act, fireEvent, render } from '@testing-library/react';
@@ -36,6 +36,7 @@ describe('FiltersMenu', () => {
 	const setup = (
 		{ armorTypes = [ArmorType.ArmorTypeMail, ArmorType.ArmorTypePlate], weaponTypes = [], rangedWeaponTypes = [], canDualWield = false }: ClassStub = {},
 		{ slot = ItemSlot.ItemSlotHead, open = true, onOpenChange = vi.fn() } = {},
+		items: Array<UIItem> = [],
 	) => {
 		// A fresh root per mount: two mounts in one test compare two class shapes, and React must be
 		// left to unmount its own portal rather than have the container emptied under it.
@@ -48,6 +49,7 @@ describe('FiltersMenu', () => {
 				sim: {
 					getFilters: () => DatabaseFilters.clone(filters),
 					setFilters,
+					db: { getAllItems: () => items },
 				},
 				getPlayerClass: () => ({ armorTypes, weaponTypes: weaponTypes.map(weaponType => ({ weaponType })), rangedWeaponTypes }),
 				getPlayerSpec: () => ({ canDualWield }),
@@ -186,5 +188,41 @@ describe('FiltersMenu', () => {
 
 		fireEvent.click(rootElem.querySelector<HTMLButtonElement>('[data-testid="filters-menu"] [data-testid="sim-dialog-close"]')!);
 		expect(onOpenChange).toHaveBeenCalledWith(false);
+	});
+
+	describe('the mob type section', () => {
+		const items = [UIItem.create({ mobTypes: [MobType.MobTypeUndead, MobType.MobTypeDemon] }), UIItem.create({ mobTypes: [MobType.MobTypeUndead] })];
+
+		it('offers each mob type some item has a bonus against, once and in enum order', () => {
+			setup({}, {}, items);
+
+			expect(sections()).toContain('gear_tab.gear_picker.filters.mob_types');
+			expect(pickerIds().filter(id => id.startsWith('filters-mob-type-'))).toEqual([
+				`filters-mob-type-${MobType.MobTypeDemon}`,
+				`filters-mob-type-${MobType.MobTypeUndead}`,
+			]);
+		});
+
+		it('is absent when no item names a mob type', () => {
+			setup({}, {}, [UIItem.create({})]);
+			expect(sections()).not.toContain('gear_tab.gear_picker.filters.mob_types');
+		});
+
+		it('keeps a stored pick no item carries on offer, so it can be cleared', () => {
+			filters = DatabaseFilters.create({ mobTypes: [MobType.MobTypeBeast] });
+			setup({}, {}, items);
+
+			const beast = rootElem.querySelector<HTMLInputElement>(`#filters-mob-type-${MobType.MobTypeBeast}`)!;
+			expect(beast.checked).toBe(true);
+			fireEvent.click(beast);
+			expect(setFilters.mock.lastCall![0].mobTypes).toEqual([]);
+		});
+
+		it('writes a checked mob type into the filters', () => {
+			setup({}, {}, items);
+
+			fireEvent.click(rootElem.querySelector<HTMLInputElement>(`#filters-mob-type-${MobType.MobTypeUndead}`)!);
+			expect(setFilters.mock.lastCall![0].mobTypes).toEqual([MobType.MobTypeUndead]);
+		});
 	});
 });

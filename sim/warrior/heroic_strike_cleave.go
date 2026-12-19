@@ -2,6 +2,7 @@ package warrior
 
 import (
 	"github.com/wowsims/tbc/sim/core"
+	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
@@ -171,4 +172,13 @@ func (war *Warrior) TryHSOrCleave(sim *core.Simulation, mhSwingSpell *core.Spell
 	}
 
 	return war.curQueuedAutoSpell
+}
+
+// A dual-wield warrior's melee crit cap assumes Heroic Strike or Cleave is queued, as the TBC sheet always has:
+// the queue takes the dual-wield miss off the main-hand auto, so the cap counts the one-hand miss only.
+func (war *Warrior) ModifyMeleeCritCap(info *proto.MeleeCritCapInfo) {
+	if war.AutoAttacks.IsDualWielding {
+		info.RemainingHit = max(info.RemainingHit-19, 0)
+		info.HeroicStrikeQueued = true
+	}
 }

@@ -1280,10 +1280,13 @@
 									},
 									"additionalProperties": false,
 									"required": ["none", "alliance_only", "horde_only"]
+								},
+								"mob_types": {
+									"type": "string"
 								}
 							},
 							"additionalProperties": false,
-							"required": ["title", "general", "min_ilvl", "max_ilvl", "faction_restrictions", "source", "raids", "faction_labels"]
+							"required": ["title", "general", "min_ilvl", "max_ilvl", "faction_restrictions", "source", "raids", "faction_labels", "mob_types"]
 						},
 						"quick_popovers": {
 							"type": "object",
@@ -1466,10 +1469,58 @@
 					},
 					"additionalProperties": false,
 					"required": ["title", "upgrade_all_items", "reset_upgrades"]
+				},
+				"versus": {
+					"type": "object",
+					"properties": {
+						"partial": {
+							"type": "string"
+						},
+						"target": {
+							"type": "string"
+						},
+						"active_target": {
+							"type": "string"
+						},
+						"active_targets": {
+							"type": "string"
+						},
+						"active_some": {
+							"type": "string"
+						},
+						"inactive_target": {
+							"type": "string"
+						},
+						"inactive_targets": {
+							"type": "string"
+						},
+						"no_targets": {
+							"type": "string"
+						},
+						"click_set_targets": {
+							"type": "string"
+						},
+						"click_clear": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": [
+						"partial",
+						"target",
+						"active_target",
+						"active_targets",
+						"active_some",
+						"inactive_target",
+						"inactive_targets",
+						"no_targets",
+						"click_set_targets",
+						"click_clear"
+					]
 				}
 			},
 			"additionalProperties": false,
-			"required": ["title", "gem_summary", "reforge_success", "gear_sets", "gear_picker", "preset_configurations", "upgrade_summary"]
+			"required": ["title", "gem_summary", "reforge_success", "gear_sets", "gear_picker", "preset_configurations", "upgrade_summary", "versus"]
 		},
 		"settings_tab": {
 			"type": "object",
@@ -7475,10 +7526,51 @@
 									},
 									"additionalProperties": false,
 									"required": ["allShown", "hidden", "showAll", "toggle"]
+								},
+								"show_versus": {
+									"type": "string"
+								},
+								"versus": {
+									"type": "object",
+									"properties": {
+										"header": {
+											"type": "string"
+										},
+										"damage": {
+											"type": "string"
+										},
+										"crit": {
+											"type": "string"
+										},
+										"base": {
+											"type": "string"
+										},
+										"proc_chance": {
+											"type": "string"
+										},
+										"proc_only": {
+											"type": "string"
+										},
+										"stat": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["header", "damage", "crit", "base", "proc_chance", "proc_only", "stat"]
 								}
 							},
 							"additionalProperties": false,
-							"required": ["disclaimer", "note", "chart_types", "show_gcd", "chart_options", "tooltips", "floatingActionBar"]
+							"required": [
+								"disclaimer",
+								"note",
+								"chart_types",
+								"show_gcd",
+								"chart_options",
+								"tooltips",
+								"floatingActionBar",
+								"show_versus",
+								"versus"
+							]
 						},
 						"logs": {
 							"type": "object",
@@ -7902,6 +7994,9 @@
 								},
 								"threat": {
 									"type": "string"
+								},
+								"shield": {
+									"type": "string"
 								}
 							},
 							"additionalProperties": false,
@@ -7921,7 +8016,8 @@
 								"miss",
 								"parry",
 								"dodge",
-								"threat"
+								"threat",
+								"shield"
 							]
 						},
 						"tooltip_table": {
@@ -7936,6 +8032,12 @@
 								"average": {
 									"type": "string"
 								},
+								"min": {
+									"type": "string"
+								},
+								"max": {
+									"type": "string"
+								},
 								"amount": {
 									"type": "string"
 								},
@@ -7947,7 +8049,16 @@
 								}
 							},
 							"additionalProperties": false,
-							"required": ["type", "count", "average", "amount", "per_cast", "per_hit"]
+							"required": ["type", "count", "average", "min", "max", "amount", "per_cast", "per_hit"]
+						},
+						"custom_metrics_group": {
+							"type": "string"
+						},
+						"custom_metrics": {
+							"type": "object",
+							"additionalProperties": {
+								"type": "string"
+							}
 						}
 					},
 					"additionalProperties": false,
@@ -7965,7 +8076,8 @@
 						"columns",
 						"tooltips",
 						"attack_types",
-						"tooltip_table"
+						"tooltip_table",
+						"custom_metrics_group"
 					]
 				}
 			},
@@ -9484,6 +9596,9 @@
 								"to_exp_cap": {
 									"type": "string"
 								},
+								"block": {
+									"type": "string"
+								},
 								"spec_offsets": {
 									"type": "string"
 								},
@@ -9492,10 +9607,23 @@
 								},
 								"can_raise_by": {
 									"type": "string"
+								},
+								"heroic_strike_queued": {
+									"type": "string"
 								}
 							},
 							"additionalProperties": false,
-							"required": ["glancing", "suppression", "to_hit_cap", "to_exp_cap", "spec_offsets", "final_crit_cap", "can_raise_by"]
+							"required": [
+								"glancing",
+								"suppression",
+								"to_hit_cap",
+								"to_exp_cap",
+								"block",
+								"spec_offsets",
+								"final_crit_cap",
+								"can_raise_by",
+								"heroic_strike_queued"
+							]
 						},
 						"crit_cap": {
 							"type": "object",
@@ -9577,6 +9705,86 @@
 						},
 						"percent_suffix": {
 							"type": "string"
+						},
+						"versus": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"against": {
+									"type": "string"
+								},
+								"stat": {
+									"type": "string"
+								},
+								"effect_damage": {
+									"type": "string"
+								},
+								"effect_crit_damage": {
+									"type": "string"
+								},
+								"effect_restore": {
+									"type": "string"
+								},
+								"effect_proc_chance": {
+									"type": "string"
+								},
+								"effect_crit_chance": {
+									"type": "string"
+								},
+								"effect_proc_only": {
+									"type": "string"
+								},
+								"effect_duration": {
+									"type": "string"
+								},
+								"effect_amount": {
+									"type": "string"
+								},
+								"effect_flat_heal": {
+									"type": "string"
+								},
+								"effect_hits_needed": {
+									"type": "string"
+								},
+								"effect_stats": {
+									"type": "string"
+								},
+								"state_on": {
+									"type": "string"
+								},
+								"state_partial": {
+									"type": "string"
+								},
+								"state_off": {
+									"type": "string"
+								},
+								"inactive": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": [
+								"title",
+								"against",
+								"stat",
+								"effect_damage",
+								"effect_crit_damage",
+								"effect_restore",
+								"effect_proc_chance",
+								"effect_crit_chance",
+								"effect_proc_only",
+								"effect_duration",
+								"effect_amount",
+								"effect_flat_heal",
+								"effect_hits_needed",
+								"effect_stats",
+								"state_on",
+								"state_partial",
+								"state_off",
+								"inactive"
+							]
 						}
 					},
 					"additionalProperties": false,
@@ -9589,7 +9797,8 @@
 						"tank_caps",
 						"bonus_prefix",
 						"points_suffix",
-						"percent_suffix"
+						"percent_suffix",
+						"versus"
 					]
 				}
 			},

@@ -98,6 +98,9 @@ message UIItem {
 	FactionRestriction faction_restriction = 25;
 	map<int32, ScalingItemProperties> scaling_options = 29; // keys are the other ilvl variants that this item could potentially have
 	repeated ItemEffect item_effects = 30;
+	// The mob types the item's effects name: a stat bonus, proc or on-use that only counts against them,
+	// or is stronger against them. The gear picker filters by them.
+	repeated MobType mob_types = 38;
 }
 
 enum Expansion {
@@ -297,6 +300,10 @@ message DatabaseFilters {
 	repeated int32 favorite_reforges = 23;
 	// Uniquely-identifying strings for favorited enchants.
 	repeated string favorite_enchants = 13;
+
+	// With any set, the item list shows only the items with an effect that names one of them
+	// (UIItem.mob_types). Empty hides none.
+	repeated MobType mob_types = 30;
 }
 
 message SimSettings {

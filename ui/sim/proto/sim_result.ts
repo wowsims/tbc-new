@@ -3,6 +3,7 @@ import {
 	AuraMetrics as AuraMetricsProto,
 	DistributionMetrics as DistributionMetricsProto,
 	EncounterMetrics as EncounterMetricsProto,
+	HitKind,
 	Party as PartyProto,
 	PartyMetrics as PartyMetricsProto,
 	Player as PlayerProto,
@@ -1272,6 +1273,46 @@ export class ActionMetrics {
 		return this.combinedMetrics.healingCritPercent;
 	}
 
+	range(kind: HitKind) {
+		return this.combinedMetrics.range(kind);
+	}
+
+	private perIteration(range: DistributionMetricsProto) {
+		return (range.avg * rangeCount(range)) / this.iterations;
+	}
+
+	// Each value against the action's own amount: its damage, or its healing when it deals none. An action with neither
+	// gives no percentage.
+	get customMetrics() {
+		const actionTotal = this.avgDamage || this.avgHealing;
+		return this.combinedMetrics.customMetrics.flatMap(({ key, range }) => {
+			if (!range) return [];
+			const value = this.perIteration(range);
+			const percentage = actionTotal ? (value / actionTotal) * 100 : undefined;
+			return [{ key, value, percentage, average: range.avg, min: range.min, max: range.max }];
+		});
+	}
+
+	private bounds(kind: HitKind) {
+		const range = this.range(kind);
+		return range ? { min: range.min, max: range.max } : {};
+	}
+
+	get healingDone() {
+		const entry = (kind: HitKind) => {
+			const range = this.range(kind);
+			const value = range ? this.perIteration(range) : 0;
+			return { value, percentage: (value / this.avgHealing) * 100, average: range?.avg ?? 0, ...this.bounds(kind) };
+		};
+		return {
+			heal: entry(HitKind.HitKindHeal),
+			critHeal: entry(HitKind.HitKindCritHeal),
+			tick: entry(HitKind.HitKindHealTick),
+			critTick: entry(HitKind.HitKindCritHealTick),
+			shield: entry(HitKind.HitKindShield),
+		};
+	}
+
 	get damageDone() {
 		const normalHitAvgDamage = Number(
 			(
@@ -1306,61 +1347,73 @@ export class ActionMetrics {
 				value: normalHitAvgDamage,
 				percentage: (normalHitAvgDamage / this.avgDamage) * 100,
 				average: normalHitAvgDamage / (this.hits - this.resistedHits),
+				...this.bounds(HitKind.HitKindHit),
 			},
 			resistedHit: {
 				value: normalResistedHitAvgDamage,
 				percentage: (normalResistedHitAvgDamage / this.avgDamage) * 100,
 				average: normalResistedHitAvgDamage / this.resistedHits,
+				...this.bounds(HitKind.HitKindResistedHit),
 			},
 			critHit: {
 				value: critHitAvgDamage,
 				percentage: (critHitAvgDamage / this.avgDamage) * 100,
 				average: critHitAvgDamage / (this.crits - this.resistedCrits),
+				...this.bounds(HitKind.HitKindCrit),
 			},
 			resistedCritHit: {
 				value: resistedCritHitAvgDamage,
 				percentage: (resistedCritHitAvgDamage / this.avgDamage) * 100,
 				average: resistedCritHitAvgDamage / this.resistedCrits,
+				...this.bounds(HitKind.HitKindResistedCrit),
 			},
 			tick: {
 				value: normalTickAvgDamage,
 				percentage: (normalTickAvgDamage / this.avgDamage) * 100,
 				average: normalTickAvgDamage / (this.ticks - this.resistedTicks),
+				...this.bounds(HitKind.HitKindTick),
 			},
 			resistedTick: {
 				value: normalResistedTickAvgDamage,
 				percentage: (normalResistedTickAvgDamage / this.avgDamage) * 100,
 				average: normalResistedTickAvgDamage / this.resistedTicks,
+				...this.bounds(HitKind.HitKindResistedTick),
 			},
 			critTick: {
 				value: normalCritTickAvgDamage,
 				percentage: (normalCritTickAvgDamage / this.avgDamage) * 100,
 				average: normalCritTickAvgDamage / (this.critTicks - this.resistedCritTicks),
+				...this.bounds(HitKind.HitKindCritTick),
 			},
 			resistedCritTick: {
 				value: this.avgResistedCritTickDamage,
 				percentage: (this.avgResistedCritTickDamage / this.avgDamage) * 100,
 				average: this.avgResistedCritTickDamage / this.resistedCritTicks,
+				...this.bounds(HitKind.HitKindResistedCritTick),
 			},
 			glance: {
 				value: this.avgGlanceDamage,
 				percentage: (this.avgGlanceDamage / this.avgDamage) * 100,
 				average: this.avgGlanceDamage / this.glances,
+				...this.bounds(HitKind.HitKindGlance),
 			},
 			block: {
 				value: this.avgBlockDamage,
 				percentage: (this.avgBlockDamage / this.avgDamage) * 100,
 				average: this.avgBlockDamage / this.blocks,
+				...this.bounds(HitKind.HitKindBlock),
 			},
 			blockedCrit: {
 				value: this.avgBlockedCritDamage,
 				percentage: (this.avgBlockedCritDamage / this.avgDamage) * 100,
 				average: this.avgBlockedCritDamage / this.blockedCrits,
+				...this.bounds(HitKind.HitKindBlockedCrit),
 			},
 			crush: {
 				value: this.avgCrushDamage,
 				percentage: (this.avgCrushDamage / this.avgDamage) * 100,
 				average: this.avgCrushDamage / this.crushes,
+				...this.bounds(HitKind.HitKindCrush),
 			},
 		};
 	}
@@ -1447,6 +1500,53 @@ type TargetedActionMetricsOptions = {
 	duration: number;
 };
 
+const rangeCount = (range: DistributionMetricsProto | undefined) => range?.aggregatorData?.n ?? 0;
+
+// Joins per-value ranges into one with Chan's pairwise update of the count, mean and sum of squared
+// deviations. A range carries only its count, so the bounds skip a side that landed no values.
+const mergeRanges = (ranges: Array<DistributionMetricsProto | undefined>): DistributionMetricsProto | undefined => {
+	const filled = ranges.filter((range): range is DistributionMetricsProto => rangeCount(range) > 0);
+	if (!filled.length) return undefined;
+
+	let n = 0;
+	let avg = 0;
+	let m2 = 0;
+	for (const range of filled) {
+		const rn = rangeCount(range);
+		const delta = range.avg - avg;
+		const total = n + rn;
+		m2 += range.stdev * range.stdev * rn + (delta * delta * n * rn) / total;
+		avg += (delta * rn) / total;
+		n = total;
+	}
+	return DistributionMetricsProto.create({
+		avg,
+		stdev: Math.sqrt(m2 / n),
+		min: Math.min(...filled.map(range => range.min)),
+		max: Math.max(...filled.map(range => range.max)),
+		aggregatorData: { n, sumSq: 0 },
+	});
+};
+
+const mergeRangeMaps = (maps: Array<TargetedActionMetricsProto['ranges']>): TargetedActionMetricsProto['ranges'] => {
+	if (maps.length === 1) return maps[0];
+	const merged: TargetedActionMetricsProto['ranges'] = {};
+	for (const kind of new Set(maps.flatMap(map => Object.keys(map).map(Number)))) {
+		const range = mergeRanges(maps.map(map => map[kind]));
+		if (range) merged[kind] = range;
+	}
+	return merged;
+};
+
+const mergeCustomMetrics = (lists: Array<TargetedActionMetricsProto['customMetrics']>): TargetedActionMetricsProto['customMetrics'] => {
+	if (lists.length === 1) return lists[0];
+	const keys = [...new Set(lists.flatMap(list => list.map(metric => metric.key)))];
+	return keys.flatMap(key => {
+		const range = mergeRanges(lists.map(list => list.find(metric => metric.key == key)?.range));
+		return range ? [{ key, range }] : [];
+	});
+};
+
 // Manages the metrics for a single action applied to a specific target.
 export class TargetedActionMetrics {
 	private readonly iterations: number;
@@ -1462,7 +1562,12 @@ export class TargetedActionMetrics {
 	constructor(data: TargetedActionMetricsProto, { iterations, duration }: TargetedActionMetricsOptions) {
 		this.iterations = iterations;
 		this.duration = duration;
-		this.data = data;
+		// A range or custom metric that holds no values is dropped here, so no read has to check for one.
+		this.data = {
+			...data,
+			ranges: Object.fromEntries(Object.entries(data.ranges).filter(([, range]) => rangeCount(range) > 0)),
+			customMetrics: data.customMetrics.filter(metric => rangeCount(metric.range) > 0),
+		};
 
 		this.landedHitsRaw = this.data.hits + this.data.crits + this.data.blocks + this.data.blockedCrits + this.data.glances + this.data.crushes;
 		this.landedTicksRaw = this.data.ticks + this.data.critTicks;
@@ -1709,6 +1814,15 @@ export class TargetedActionMetrics {
 		return (this.data.healing + this.data.shielding) / this.iterations / this.landedHits;
 	}
 
+	// The per-value range of an outcome, absent when the action landed none.
+	range(kind: HitKind): DistributionMetricsProto | undefined {
+		return this.data.ranges[kind];
+	}
+
+	get customMetrics() {
+		return this.data.customMetrics;
+	}
+
 	get avgHitThreat() {
 		const lhr = this.landedHitsRaw;
 		return lhr == 0 ? 0 : this.data.threat / lhr;
@@ -1886,6 +2000,8 @@ export class TargetedActionMetrics {
 				critHealing: sum(actions.map(a => a.data.critHealing)),
 				shielding: sum(actions.map(a => a.data.shielding)),
 				castTimeMs: sum(actions.map(a => a.data.castTimeMs)),
+				ranges: mergeRangeMaps(actions.map(a => a.data.ranges)),
+				customMetrics: mergeCustomMetrics(actions.map(a => a.data.customMetrics)),
 			}),
 			{
 				iterations,

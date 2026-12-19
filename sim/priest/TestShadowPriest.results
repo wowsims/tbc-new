@@ -487,6 +487,34 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestShadowPriest-AllItems-EnchantWeapon-Demonslaying-912"
+ value: {
+  dps: 1709.62064
+  tps: 882.62001
+ }
+}
+dps_results: {
+ key: "TestShadowPriest-AllItems-EnchantWeapon-LesserBeastslayer-853"
+ value: {
+  dps: 1709.62064
+  tps: 882.62001
+ }
+}
+dps_results: {
+ key: "TestShadowPriest-AllItems-EnchantWeapon-LesserElementalSlayer-854"
+ value: {
+  dps: 1709.62064
+  tps: 882.62001
+ }
+}
+dps_results: {
+ key: "TestShadowPriest-AllItems-EnchantWeapon-MinorBeastslayer-249"
+ value: {
+  dps: 1709.62064
+  tps: 882.62001
+ }
+}
+dps_results: {
  key: "TestShadowPriest-AllItems-EssenceoftheMartyr-29376"
  value: {
   dps: 1726.03786
@@ -743,20 +771,6 @@ dps_results: {
  value: {
   dps: 1547.32177
   tps: 802.06965
- }
-}
-dps_results: {
- key: "TestShadowPriest-AllItems-MarkoftheChampion-23206"
- value: {
-  dps: 1690.08787
-  tps: 872.78785
- }
-}
-dps_results: {
- key: "TestShadowPriest-AllItems-MarkoftheChampion-23207"
- value: {
-  dps: 1690.08787
-  tps: 872.78785
  }
 }
 dps_results: {

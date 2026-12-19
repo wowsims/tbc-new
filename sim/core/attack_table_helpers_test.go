@@ -664,3 +664,28 @@ func TestDamageWithoutALogBuildsNoTag(t *testing.T) {
 		t.Errorf("a hit with no log allocates %v times under versus bonuses, %v without", with, without)
 	}
 }
+
+// A cleave that reads attack power gives each target its own versus share with no allocation of its own:
+// the per-target step holds the share read on the first target, and it stays off the heap only while
+// the compiler inlines it into the iteration.
+func TestCleaveReadingAStatAllocatesNoMoreThanAPlainCleave(t *testing.T) {
+	request := fakeRageSimRequest()
+	request.Encounter.Targets = append(request.Encounter.Targets, &proto.Target{Name: "second target", Level: 73, MobType: proto.MobType_MobTypeBeast, SwingSpeed: 2})
+	sim := setupFakeRageSimFrom(request)
+	sim.Log = nil
+	unit := &sim.Raid.Parties[0].Players[0].(*FakeRageWarrior).Character
+	first := sim.Encounter.ActiveTargetUnits[0]
+	unit.AddMobTypeBonusStats(ActionID{SpellID: 22}, stats.Stats{stats.AttackPower: 81}, first.MobType)
+	spell := versusTestSpell(unit, 101, SpellSchoolPhysical, nil)
+	read := StatRead{Stat: stats.AttackPower, PerPoint: 1.0 / 14}
+
+	plain := testing.AllocsPerRun(100, func() {
+		spell.CalcCleaveDamage(sim, first, 2, attackPowerDamage(spell, first), spell.OutcomeAlwaysHitNoHitCounter)
+	})
+	reading := testing.AllocsPerRun(100, func() {
+		spell.CalcCleaveDamageReading(sim, first, 2, attackPowerDamage(spell, first), read, spell.OutcomeAlwaysHitNoHitCounter)
+	})
+	if reading != plain {
+		t.Errorf("a cleave reading attack power allocates %v times a hit, a plain cleave %v", reading, plain)
+	}
+}

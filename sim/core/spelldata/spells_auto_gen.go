@@ -3683,6 +3683,10 @@ var generatedSpells = []Spell{
 			{ID: 686398, SpellID: 7755, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Reagents: []Reagent{{Item: 6308, Count: 1}}},
+	{ID: 7784, Name: "Beastslayer", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1,
+		Effects: []Effect{
+			{ID: 686629, SpellID: 7784, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE_CREATURE, BasePoints: 1, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 7799, Name: "Firebolt", Rank: "Rank 2", School: 4, Speed: 16, Attr: [17]uint32{0: 0x10000}, SpellLevel: 8, BaseLevel: 8, MaxLevel: 13, CastTimeMs: 2000, MaxRange: 30, GCDMs: 1000, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 4096}}, InterruptFlags: 15,
 		Effects: []Effect{
 			{ID: 685570, SpellID: 7799, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 11, PPL: 0.4000000059604645, DieSides: 3, BaseLevel: 8, MaxLevel: 13, SPCoef: 0.3140000104904175, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -8624,6 +8628,14 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 690772, SpellID: 13567, Type: dbcenums.E_DUMMY, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
 		}},
+	{ID: 13650, Name: "Lesser Beast Slayer", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1,
+		Effects: []Effect{
+			{ID: 690292, SpellID: 13650, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE_CREATURE, BasePoints: 5, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 13651, Name: "Lesser Elemental Slayer", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1,
+		Effects: []Effect{
+			{ID: 690293, SpellID: 13651, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE_CREATURE, BasePoints: 5, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 8, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 13652, Name: "Resistance - Fire", School: 4, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1,
 		Effects: []Effect{
 			{ID: 691294, SpellID: 13652, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 6, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -8915,6 +8927,11 @@ var generatedSpells = []Spell{
 			{ID: 690308, SpellID: 13896, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BasePoints: -1, DieSides: 1, BaseLevel: 20, PvpMult: 1, TriggerID: 6347, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Powers: []Power{{Cost: 140}}},
+	{ID: 13907, Name: "Smite Demon", School: 2, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 5000, MaxRange: 100, DefenseType: 1, DispelType: 1, TargetCreatureType: 4,
+		Effects: []Effect{
+			{ID: 691448, SpellID: 13907, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 74, DieSides: 51, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+			{ID: 691449, SpellID: 13907, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Mechanic: 12, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		}},
 	{ID: 13908, Name: "Desperate Prayer", Rank: "Rank 1", School: 2, Attr: [17]uint32{0: 0x10000}, SpellLevel: 10, BaseLevel: 10, MaxLevel: 16, CategoryCooldownMs: 600000, GCDMs: 1500, Category: 671, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 6, Mask: [4]uint32{0: 16777216}}, InterruptFlags: 8, StanceExclude: 0x8000000, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 691280, SpellID: 13908, Type: dbcenums.E_HEAL, BasePoints: 133, PPL: 2.4000000953674316, DieSides: 37, BaseLevel: 10, MaxLevel: 16, SPCoef: 0.2680000066757202, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},

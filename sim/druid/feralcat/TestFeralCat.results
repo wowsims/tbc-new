@@ -656,10 +656,46 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestFeralCat-AllItems-EnchantWeapon-Demonslaying-912"
+ value: {
+  dps: 2401.73527
+  tps: 1223.65927
+  dtps: 7.334
+  hps: 69.0536
+ }
+}
+dps_results: {
  key: "TestFeralCat-AllItems-EnchantWeapon-Executioner-3225"
  value: {
   dps: 2445.76591
   tps: 1245.5425
+  dtps: 7.334
+  hps: 69.0536
+ }
+}
+dps_results: {
+ key: "TestFeralCat-AllItems-EnchantWeapon-LesserBeastslayer-853"
+ value: {
+  dps: 2401.73527
+  tps: 1223.65927
+  dtps: 7.334
+  hps: 69.0536
+ }
+}
+dps_results: {
+ key: "TestFeralCat-AllItems-EnchantWeapon-LesserElementalSlayer-854"
+ value: {
+  dps: 2401.73527
+  tps: 1223.65927
+  dtps: 7.334
+  hps: 69.0536
+ }
+}
+dps_results: {
+ key: "TestFeralCat-AllItems-EnchantWeapon-MinorBeastslayer-249"
+ value: {
+  dps: 2401.73527
+  tps: 1223.65927
   dtps: 7.334
   hps: 69.0536
  }
@@ -1166,24 +1202,6 @@ dps_results: {
   tps: 859.40699
   dtps: 8.02216
   hps: 66.18889
- }
-}
-dps_results: {
- key: "TestFeralCat-AllItems-MarkoftheChampion-23206"
- value: {
-  dps: 2393.16033
-  tps: 1219.39109
-  dtps: 7.334
-  hps: 69.31369
- }
-}
-dps_results: {
- key: "TestFeralCat-AllItems-MarkoftheChampion-23207"
- value: {
-  dps: 2393.16033
-  tps: 1219.39109
-  dtps: 7.334
-  hps: 69.31369
  }
 }
 dps_results: {

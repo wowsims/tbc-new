@@ -10,6 +10,7 @@ import { useOpenSelectorModal } from '../../hooks/useSelectorModal';
 import { createGearData } from '../../model/gear_data';
 import { SelectorModalTabs } from '../../types';
 import { ItemDetailCell } from '../ItemCell';
+import { VersusChips } from '../VersusChips';
 import { QuickEnchantList } from './QuickEnchantList';
 import { QuickGemList } from './QuickGemList';
 
@@ -75,7 +76,16 @@ export const ItemPickerCell = ({ slot, ready }: ItemPickerCellProps) => {
 			onOpen={open}
 			enchantTooltipId={`${tooltipId}-enchant`}
 			socketTooltipId={gemIdx => `${tooltipId}-gem-${gemIdx}`}
-			extraLabels={quickSwapTooltips}
+			extraLabels={
+				<>
+					{quickSwapTooltips}
+					{item && (
+						<div className="mt-1 empty:hidden">
+							<VersusChips item={item.item} />
+						</div>
+					)}
+				</>
+			}
 		/>
 	);
 };

@@ -32,15 +32,28 @@ describe('RowItemView', () => {
 
 	it('counts the casts a stack hides under its icon, and leaves a lone cast unmarked', () => {
 		const stacked = (count: number) =>
-			mount(cast({ start: 2, end: 2, stack: Array(count).fill({}) })).querySelector('[data-testid="rotation-item-stack-count"]');
+			mount(cast({ start: 2, end: 2, stack: Array(count).fill({ damageDealtLogs: [] }) })).querySelector('[data-testid="rotation-item-stack-count"]');
 		expect(stacked(3)!.textContent).toBe('3');
 		expect(stacked(1)).toBeNull();
 	});
 
 	it('draws a tick as a mark at its own time, with no span', () => {
-		const element = mount({ kind: 'tick', start: 7, end: 7 } as TickItem);
+		const element = mount({ kind: 'tick', start: 7, end: 7, log: {} } as TickItem);
 		expect(element.dataset.testid).toBe('rotation-item-tick');
 		expect(vars(element)).toEqual({ t: '7', dur: '' });
+	});
+
+	// The marks are drawn always; the timeline's "Show versus bonuses" toggle hides them with CSS.
+	it('marks a cast with a hit that took a versus bonus with a corner, and such a tick with a cap', () => {
+		const versus = { mobType: 8, sources: [] };
+		const corner = (damageDealtLogs: Array<object>) =>
+			mount(cast({ start: 2, end: 3, stack: [{ damageDealtLogs }] as unknown as CastItem['stack'] })).querySelector('.ui-timeline-versus-corner');
+		expect(corner([{}, { versus }])).not.toBeNull();
+		expect(corner([{}])).toBeNull();
+
+		const cap = (log: object) => mount({ kind: 'tick', start: 7, end: 7, log } as TickItem).querySelector('.ui-timeline-versus-cap');
+		expect(cap({ versus })).not.toBeNull();
+		expect(cap({})).toBeNull();
 	});
 
 	it('draws an aura as a span, with one block per stack segment', () => {

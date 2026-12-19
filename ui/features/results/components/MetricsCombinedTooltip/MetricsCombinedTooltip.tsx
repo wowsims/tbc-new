@@ -9,8 +9,11 @@ import { MetricsTotalBar } from '../MetricsTotalBar';
 export interface MetricsCombinedTooltipEntry {
 	name: string;
 	value: number;
-	percentage: number;
+	/** Undefined shows no percentage. */
+	percentage?: number;
 	average?: number;
+	min?: number;
+	max?: number;
 }
 
 export interface MetricsCombinedTooltipGroup {
@@ -23,17 +26,22 @@ export interface MetricsCombinedTooltipGroup {
 
 export interface MetricsCombinedTooltipProps {
 	groups: Array<MetricsCombinedTooltipGroup>;
-	/** Overrides for the Type / Count / Average headers, by position. */
+	/** Overrides for the Type and Count headers, by position. The Min, Average and Max headers are fixed. */
 	headerValues?: Array<string | undefined>;
 	hasMetricBars?: boolean;
 }
+
+type ValueField = 'min' | 'average' | 'max';
+
+const VALUE_FIELDS: Array<ValueField> = ['min', 'average', 'max'];
 
 /** The tooltip *body* only — a nested breakdown table. It parameterises the rows and the bars; the anchor, the open/close and the veto belong to the column's one `<Tooltip>`, which is what keeps a 19-row table at seven tooltip instances instead of 133. */
 export const MetricsCombinedTooltip = ({ groups, headerValues, hasMetricBars = true }: MetricsCombinedTooltipProps) => {
 	const displayGroups = groups
 		.filter(group => group.data.some(entry => entry.value))
 		.map(group => ({ ...group, data: group.data.filter(entry => entry.value) }));
-	const hasAverageColumn = displayGroups.some(group => group.data.some(entry => typeof entry.average === 'number'));
+	const valueColumns = VALUE_FIELDS.filter(field => displayGroups.some(group => group.data.some(entry => typeof entry[field] === 'number')));
+	const columnCount = 2 + valueColumns.length;
 
 	return (
 		<table data-testid="metrics-table" className="ui-metrics-table">
@@ -45,36 +53,35 @@ export const MetricsCombinedTooltip = ({ groups, headerValues, hasMetricBars = t
 					<th data-testid="metrics-table-header-cell" className="ui-metrics-header-cell">
 						{headerValues?.[1] || i18n.t('results_tab.details.tooltip_table.count')}
 					</th>
-					{hasAverageColumn && (
-						<th data-testid="metrics-table-header-cell" className="ui-metrics-header-cell">
-							{headerValues?.[2] || i18n.t('results_tab.details.tooltip_table.average')}
+					{valueColumns.map(field => (
+						<th key={field} data-testid="metrics-table-header-cell" className="ui-metrics-header-cell">
+							{i18n.t(`results_tab.details.tooltip_table.${field}`)}
 						</th>
-					)}
+					))}
 				</tr>
 			</thead>
 			<tbody data-testid="metrics-table-body">
 				{displayGroups.map(({ name: groupName, className, data, spellSchool, totalPercentage }, groupIndex) => {
 					const maxValue = Math.max(...data.map(entry => entry.value));
-					const columnCount = data.some(entry => typeof entry.average === 'number') ? 3 : 2;
 					return (
 						<Fragment key={groupName ?? groupIndex}>
 							{groupName && displayGroups.length > 1 && (
 								<tr data-testid="metrics-table-group-header" className={clsx('ui-metrics-row', className)}>
-									<th className="text-left font-normal" colSpan={columnCount}>
+									<th className="border-b border-border-muted px-2 pt-2 pb-1 text-left font-medium text-muted" colSpan={columnCount}>
 										{groupName}
 									</th>
 								</tr>
 							)}
 							{[...data]
 								.sort((a, b) => b.value - a.value)
-								.map(({ name, value, percentage, average }) => (
+								.map(({ name, value, percentage, ...fields }) => (
 									<tr className={clsx('ui-metrics-row', className)} key={name}>
-										<td className="ui-metrics-cell">{name}</td>
+										<td className="ui-metrics-cell whitespace-nowrap">{name}</td>
 										<td className="ui-metrics-cell">
 											{hasMetricBars ? (
 												<MetricsTotalBar
 													spellSchool={spellSchool}
-													percentage={(percentage / totalPercentage) * 100}
+													percentage={percentage === undefined ? null : (percentage / totalPercentage) * 100}
 													max={maxValue}
 													total={value}
 													value={value}
@@ -83,7 +90,14 @@ export const MetricsCombinedTooltip = ({ groups, headerValues, hasMetricBars = t
 												formatToCompactNumber(value)
 											)}
 										</td>
-										{typeof average === 'number' && <td className="ui-metrics-cell">{formatToCompactNumber(average)}</td>}
+										{valueColumns.map(field => {
+											const fieldValue = fields[field];
+											return (
+												<td key={field} className="ui-metrics-cell">
+													{typeof fieldValue === 'number' ? formatToCompactNumber(fieldValue) : ''}
+												</td>
+											);
+										})}
 									</tr>
 								))}
 						</Fragment>

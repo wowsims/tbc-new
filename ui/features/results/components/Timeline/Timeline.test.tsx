@@ -140,6 +140,20 @@ describe('Timeline', () => {
 		expect(state.charted).toBe(1);
 	});
 
+	it('shows the versus marks by default, and hides them without building the rotation again', () => {
+		const view = mount(true);
+		emit(resultFor('a', 'p1'), view.again);
+		const plot = () => view.container.querySelector('[data-testid="rotation-plot"]');
+		expect(plot()?.getAttribute('data-versus')).toBe('shown');
+		const built = state.built;
+
+		act(() => {
+			fireEvent.click(view.container.querySelector('#timeline-show-versus')!);
+		});
+		expect(plot()?.getAttribute('data-versus')).toBe('hidden');
+		expect(state.built).toBe(built);
+	});
+
 	it('mounts only the pane that is showing', () => {
 		const view = mount(true);
 		expect(view.container.querySelector('[data-testid="dps-resources-plot"]')).toBeNull();

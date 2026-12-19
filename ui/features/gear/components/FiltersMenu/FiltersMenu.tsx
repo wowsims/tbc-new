@@ -2,7 +2,14 @@ import { ItemSlot } from '@generated/proto/common';
 import { DatabaseFilters, SourceFilterOption, UIItem_FactionRestriction } from '@generated/proto/ui';
 import i18n from '@i18n/config';
 import { sourceFilterI18nKeys } from '@i18n/entity_mapping';
-import { translateArmorType, translateRaidFilter, translateRangedWeaponType, translateSourceFilter, translateWeaponType } from '@i18n/localization';
+import {
+	translateArmorType,
+	translateMobType,
+	translateRaidFilter,
+	translateRangedWeaponType,
+	translateSourceFilter,
+	translateWeaponType,
+} from '@i18n/localization';
 import { useSimHost } from '@sim/context/SimHostContext';
 import { Player } from '@sim/player/player';
 import { Sim } from '@sim/sim';
@@ -13,7 +20,7 @@ import { Dialog } from '@ui-kit/Dialog';
 import { EnumPicker } from '@ui-kit/EnumPicker';
 import { NumberPicker } from '@ui-kit/NumberPicker';
 import clsx, { type ClassValue } from 'clsx';
-import type { ReactNode } from 'react';
+import { type ReactNode, useMemo } from 'react';
 
 const factionRestrictionsToLabels: Record<UIItem_FactionRestriction, string> = {
 	[UIItem_FactionRestriction.UNSPECIFIED]: i18n.t('gear_tab.gear_picker.filters.faction_labels.none'),
@@ -93,6 +100,29 @@ const SourceSection = ({ sim }: { sim: Sim }) => (
 		})}
 	</MenuSection>
 );
+
+/**
+ * The mob types some item has a bonus against, as one checkbox each; a checked one narrows the list to
+ * the items against it, and none checked filters nothing. A stored pick no item carries stays on offer,
+ * so it can be unchecked.
+ */
+const MobTypeSection = ({ sim }: { sim: Sim }) => {
+	const itemMobTypes = useMemo(() => new Set(sim.db.getAllItems().flatMap(item => item.mobTypes)), [sim.db]);
+	const offered = [...new Set([...itemMobTypes, ...sim.getFilters().mobTypes])].sort((a, b) => a - b);
+	if (!offered.length) return null;
+
+	return (
+		<MenuSection name={i18n.t('gear_tab.gear_picker.filters.mob_types')} className="ui-filters-menu-section-bool-list">
+			{offered.map(mobType => (
+				<BooleanPicker<Sim>
+					key={mobType}
+					modObject={sim}
+					config={listFilterConfig('mobTypes', mobType, `filters-mob-type-${mobType}`, translateMobType(mobType))}
+				/>
+			))}
+		</MenuSection>
+	);
+};
 
 const ArmorTypeSection = ({ player }: { player: Player<any> }) => {
 	const armorTypes = player.getPlayerClass().armorTypes;
@@ -260,6 +290,7 @@ export const FiltersMenu = ({ slot, open, onOpenChange }: FiltersMenuProps) => {
 					/>
 				))}
 			</MenuSection>
+			<MobTypeSection sim={sim} />
 			{Player.ARMOR_SLOTS.includes(slot) ? (
 				<ArmorTypeSection player={player} />
 			) : Player.WEAPON_SLOTS.includes(slot) ? (

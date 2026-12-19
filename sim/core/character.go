@@ -492,7 +492,7 @@ func (character *Character) Finalize() {
 	character.majorCooldownManager.finalize()
 }
 
-func (character *Character) FillPlayerStats(playerStats *proto.PlayerStats) {
+func (character *Character) FillPlayerStats(playerStats *proto.PlayerStats, debuffs *proto.Debuffs) {
 	if playerStats == nil {
 		return
 	}
@@ -505,6 +505,7 @@ func (character *Character) FillPlayerStats(playerStats *proto.PlayerStats) {
 	}
 	playerStats.MobTypeBonuses = character.mobTypeBonusesProto()
 	playerStats.VersusEffects = character.versusEffectsProto()
+	playerStats.MeleeCritCap = character.meleeCritCapProto(debuffs)
 
 	character.clearBuildPhaseAuras(CharacterBuildPhaseAll)
 	playerStats.Sets = character.GetActiveSetBonusNames()

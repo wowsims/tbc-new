@@ -4,6 +4,8 @@ import { useDisplayMetrics } from '@sim/hooks/useDisplayMetrics';
 import type { CastLog } from '@sim/proto/combat_log';
 
 import { DamageResult } from '../../DamageResult';
+import { VersusSources } from '../../VersusSources';
+import { VersusTag } from '../../VersusTag';
 
 export interface CastTooltipProps {
 	log: CastLog;
@@ -47,6 +49,12 @@ export const CastTooltip = ({ log, stack = [log] }: CastTooltipProps) => {
 						<li key={index}>
 							<span>
 								{ddl.timestamp.toFixed(2)}s - <DamageResult log={ddl} />
+								{ddl.versus && (
+									<>
+										{' '}
+										<VersusTag versus={ddl.versus} />
+									</>
+								)}
 							</span>
 							{showThreatMetrics && !ddl.source?.isTarget && (
 								<span>
@@ -58,6 +66,7 @@ export const CastTooltip = ({ log, stack = [log] }: CastTooltipProps) => {
 					))}
 				</ul>
 			)}
+			<VersusSources logs={damageDealtLogs} />
 		</div>
 	);
 };
