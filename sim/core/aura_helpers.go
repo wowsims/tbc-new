@@ -25,6 +25,8 @@ const (
 	CallbackOnCastComplete
 	CallbackOnApplyEffects
 	CallbackOnPeriodicDamageTaken
+	CallbackOnTargetDies // Any enemy's death. The handler and ExtraCondition get a nil spell and a result whose Target is the dying target; a deferred handler runs after the target is disabled.
+	CallbackOnKill       // A death that is the kill of this unit's player (its own or its pet's). The handler and ExtraCondition get a nil spell and a result whose Target is the dying target; a deferred handler runs after the target is disabled.
 
 	CallbackLast
 )
@@ -297,6 +299,36 @@ func (procAura *Aura) AttachProcTriggerCallback(unit *Unit, config ProcTrigger) 
 	}
 	if config.Callback.Matches(CallbackOnPeriodicDamageTaken) {
 		procAura.OnPeriodicDamageTaken = taken
+	}
+
+	// A death has no spell and deals no damage, so only the ICD, the condition and the chance gate it.
+	// The handler gets a nil spell and a result whose Target is the dead unit. The trigger reuses that one
+	// result for every death; a deferred handler gets a copy of it.
+	if config.Callback.Matches(CallbackOnTargetDies | CallbackOnKill) {
+		deathResult := &SpellResult{}
+		onDeath := func(aura *Aura, sim *Simulation, target *Unit) {
+			if icd.Duration != 0 && !icd.IsReady(sim) {
+				return
+			}
+			*deathResult = SpellResult{Target: target}
+			if config.ExtraCondition != nil && !config.ExtraCondition(sim, nil, deathResult) {
+				return
+			}
+			if config.ProcChance != 1 && sim.RandomFloat(config.Name) > config.ProcChance {
+				return
+			}
+
+			if icd.Duration != 0 {
+				icd.Use(sim)
+			}
+			applyHandler(sim, nil, deathResult)
+		}
+		if config.Callback.Matches(CallbackOnTargetDies) {
+			procAura.OnTargetDies = onDeath
+		}
+		if config.Callback.Matches(CallbackOnKill) {
+			procAura.OnKill = onDeath
+		}
 	}
 }
 
