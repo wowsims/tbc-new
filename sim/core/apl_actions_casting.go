@@ -45,6 +45,27 @@ func (action *APLActionCastSpell) String() string {
 	return fmt.Sprintf("Cast Spell(%s)", action.spell.ActionID)
 }
 
+// Runs the action's own post-finalize step, then warns for each spell the action and its inner
+// actions cast from out of reach. The actions a group reference expands to are skipped: the
+// group's own actions warn.
+func (rot *APLRotation) postFinalize(action *APLAction) {
+	action.impl.PostFinalize(rot)
+	all := action.GetAllActions()
+	inGroup := make(map[*APLAction]bool)
+	for _, inner := range all {
+		if ref, ok := inner.impl.(*APLActionGroupReference); ok {
+			for _, grouped := range ref.GetInnerActions() {
+				inGroup[grouped] = true
+			}
+		}
+	}
+	for _, inner := range all {
+		if spell := castSpellOf(inner.impl); spell != nil && !inGroup[inner] {
+			rot.warnIfNeverInRange(spell)
+		}
+	}
+}
+
 // The spell a cast action casts or queues, nil for any other action.
 func castSpellOf(impl APLActionImpl) *Spell {
 	switch impl := impl.(type) {
@@ -62,6 +83,46 @@ func castSpellOf(impl APLActionImpl) *Spell {
 		return impl.spell
 	}
 	return nil
+}
+
+// The range check refuses a cast from farther than the spell's MaxRange, so a spell that does not
+// reach the distance the character starts at is never cast unless the rotation moves it closer.
+func (rot *APLRotation) warnIfNeverInRange(spell *Spell) {
+	reach := spell.MaxRange
+	start := rot.unit.StartDistanceFromTarget
+	if reach == 0 || start <= reach || rot.canMoveCloser() {
+		return
+	}
+	rot.ValidationMessage(proto.LogLevel_Warning, "%s reaches %.0f yd and the character starts %.0f yd from the target; nothing in the rotation moves it closer, so it is never cast.", spell.ActionID, reach, start)
+}
+
+// Whether a move, a custom rotation or a cast that carries the caster to its target sits anywhere in
+// the rotation or the pre-pull. A Move Duration moves on the spot and does not count, and a cast that
+// carries the caster to its target counts only when it can fire from the start distance.
+func (rot *APLRotation) canMoveCloser() bool {
+	if !rot.canMoveCloserKnown {
+		rot.canMoveCloserKnown = true
+		rot.canMoveCloserValue = anyMovesCloser(rot.allAPLActions()) || anyMovesCloser(rot.allPrepullActions())
+	}
+	return rot.canMoveCloserValue
+}
+
+func anyMovesCloser(actions []*APLAction) bool {
+	for _, action := range actions {
+		switch impl := action.impl.(type) {
+		case *APLActionMove, *APLActionCustomRotation:
+			return true
+		case *APLActionCastSpell:
+			spell := impl.spell
+			if spell.Flags.Matches(SpellFlagMovesToTarget) {
+				start := spell.Unit.StartDistanceFromTarget
+				if spell.MinRange <= start && start <= spell.MaxRange {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
 
 type APLActionCastFriendlySpell struct {
