@@ -1,6 +1,7 @@
 package core
 
 import (
+	"cmp"
 	"fmt"
 	"slices"
 	"time"
@@ -74,6 +75,7 @@ type APLRotation struct {
 
 	// Maps indices in filtered sim lists to indices in configs.
 	prepullIdxMap      []int
+	prepullDoAt        []time.Duration // When each of prepullActions runs.
 	priorityListIdxMap []int
 	groupListIdxMap    [][]int
 }
@@ -198,6 +200,7 @@ func (unit *Unit) newAPLRotation(config *proto.APLRotation) *APLRotation {
 						if action != nil {
 							rotation.prepullActions = append(rotation.prepullActions, action)
 							rotation.prepullIdxMap = append(rotation.prepullIdxMap, prepullIdx)
+							rotation.prepullDoAt = append(rotation.prepullDoAt, doAt)
 							unit.RegisterPrepullAction(doAt, func(sim *Simulation) {
 								// A pre-pull action at a cast's last instant runs before the cast's own
 								// completion; the cast completes first.
@@ -331,22 +334,7 @@ func (unit *Unit) newAPLRotation(config *proto.APLRotation) *APLRotation {
 			removeFromMajorCooldowns(impl, character)
 		}
 
-		// If user has Item Swapping enabled and hasn't swapped back to the main set do it here.
-		if character != nil && character.ItemSwap.IsEnabled() {
-			skipItemSwapCheck := true
-			hasMainSwap := false
-			for _, prepullAction := range rotation.allPrepullActions() {
-				if action, ok := prepullAction.impl.(*APLActionItemSwap); ok {
-					hasMainSwap = action.swapSet == proto.APLActionItemSwap_Main
-					skipItemSwapCheck = false
-				}
-			}
-			if !skipItemSwapCheck && !hasMainSwap {
-				unit.RegisterPrepullAction(-1, func(sim *Simulation) {
-					character.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Main, false)
-				})
-			}
-		}
+		rotation.warnOnPrepullSwapWithoutMain()
 	}
 
 	return rotation
@@ -431,6 +419,97 @@ func (rot *APLRotation) allAPLActions() []*APLAction {
 	}
 
 	return actions
+}
+
+// A set swapped in before the pull stays on into the fight until an Item Swap: Main runs. When the prepull leaves a
+// swapped set on at the pull and no Item Swap: Main sits in the rotation, the prepull swaps that left it on warn.
+func (rot *APLRotation) warnOnPrepullSwapWithoutMain() {
+	isSwapToMain := func(swap *APLActionItemSwap) bool { return swap.swapSet == proto.APLActionItemSwap_Main }
+	itemSwaps := func(action *APLAction) []*APLActionItemSwap {
+		var swaps []*APLActionItemSwap
+		for _, inner := range getAllActionsSafe(action) {
+			if swap, ok := inner.impl.(*APLActionItemSwap); ok {
+				swaps = append(swaps, swap)
+			}
+		}
+		return swaps
+	}
+
+	// Prepull actions run in time order, and in list order at the same time. Follow the set they leave on.
+	order := make([]int, len(rot.prepullActions))
+	for i := range order {
+		order[i] = i
+	}
+	slices.SortStableFunc(order, func(i, j int) int { return cmp.Compare(rot.prepullDoAt[i], rot.prepullDoAt[j]) })
+	set := proto.APLActionItemSwap_Main
+	var swapsAway []int // Since the main set was last put on.
+	for _, i := range order {
+		swap := prepullItemSwap(rot.prepullActions[i], set)
+		if swap == nil {
+			continue
+		}
+		set = swap.swapSet
+		if isSwapToMain(swap) {
+			swapsAway = swapsAway[:0]
+		} else {
+			swapsAway = append(swapsAway, i)
+		}
+	}
+	// Walked from the priority list, so a group only counts where a shown line references it.
+	if len(swapsAway) == 0 || slices.ContainsFunc(rot.priorityList, func(action *APLAction) bool {
+		return slices.ContainsFunc(itemSwaps(action), isSwapToMain)
+	}) {
+		return
+	}
+
+	for _, i := range swapsAway {
+		rot.doAndRecordWarnings(&rot.prepullValidations[rot.prepullIdxMap[i]], true, func() {
+			rot.ValidationMessage(proto.LogLevel_Warning, "Nothing swaps back to the main set, so the swapped set stays on for the whole fight. Add an Item Swap: Main to the rotation.")
+		})
+	}
+}
+
+// The Item Swap a prepull action runs with set on, or nil. A prepull action runs without its condition. A Sequence
+// runs its first step, a Schedule its action, and a group its first ready line; a Strict Sequence only takes control,
+// so its steps run in the fight.
+func prepullItemSwap(action *APLAction, set proto.APLActionItemSwap_SwapSet) *APLActionItemSwap {
+	switch impl := action.impl.(type) {
+	case *APLActionItemSwap:
+		return impl
+	case *APLActionSequence:
+		return prepullItemSwap(impl.subactions[0], set)
+	case *APLActionSchedule:
+		return prepullItemSwap(impl.innerAction, set)
+	case *APLActionGroupReference:
+		if impl.group != nil {
+			for _, line := range impl.group.actions {
+				if prepullSwapReady(line, set) {
+					return prepullItemSwap(line, set)
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// Whether a group line is ready before the pull with set on. Only an Item Swap's readiness can be read then: it is
+// ready unless its set is already on. A Sequence or Strict Sequence is ready by its first step, a group by any of its
+// lines. A line with a condition or any other action counts as not ready.
+func prepullSwapReady(line *APLAction, set proto.APLActionItemSwap_SwapSet) bool {
+	if line.condition != nil {
+		return false
+	}
+	switch impl := line.impl.(type) {
+	case *APLActionItemSwap:
+		return impl.swapSet != set
+	case *APLActionSequence:
+		return prepullSwapReady(impl.subactions[0], set)
+	case *APLActionStrictSequence:
+		return prepullSwapReady(impl.subactions[0], set)
+	case *APLActionGroupReference:
+		return impl.group != nil && slices.ContainsFunc(impl.group.actions, func(line *APLAction) bool { return prepullSwapReady(line, set) })
+	}
+	return false
 }
 
 // Whether the priority list can reach a Move, through group references and sequences, past no line whose
