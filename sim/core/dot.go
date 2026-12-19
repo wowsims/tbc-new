@@ -77,7 +77,7 @@ func (dot *Dot) TakeSnapshot(sim *Simulation) {
 
 // Snapshots and activates the Dot. Its ticks keep the spell power of the application (EV-0020).
 func (dot *Dot) Apply(sim *Simulation) {
-	if dot.Spell.Flags&SpellFlagSupressDoTApply > 0 {
+	if dot.Spell.Flags&SpellFlagSupressDoTApply > 0 || dot.isImmuneBleed() {
 		return
 	}
 
@@ -182,9 +182,16 @@ func (dot *Dot) AddTick() {
 	dot.UpdateExpires(dot.expires + dot.TickPeriod())
 }
 
+func (dot *Dot) isImmuneBleed() bool {
+	return dot.Unit.BleedImmune && dot.Spell.Flags.Matches(SpellFlagBleed|SpellFlagBleedDot)
+}
+
 // Copy's the original DoT's period and duration to the current DoT.
 // This is only currently used for Mage's Impact DoT spreading and Enhancement's ImprovedLava Lash.
 func (dot *Dot) CopyDotAndApply(sim *Simulation, originaldot *Dot) {
+	if dot.isImmuneBleed() {
+		return
+	}
 	dot.TakeSnapshot(sim)
 	dot.SnapshotBaseDamage = originaldot.SnapshotBaseDamage
 

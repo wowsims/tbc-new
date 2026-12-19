@@ -115,6 +115,13 @@ func SpellConfig(unit *core.Unit, s *Spell, opts ...SpellOpt) core.SpellConfig {
 		config.DamageMultiplier = 1
 		config.ThreatMultiplier = 1
 	}
+	// A bleed on the spell misses a bleed-immune target in full. One on the periodic effect alone, as
+	// Rake's and Lacerate's, keeps only the Dot off it: the direct hit lands.
+	if s.IsBleed() {
+		config.Flags |= core.SpellFlagBleed
+	} else if s.AppliesBleed() {
+		config.Flags |= core.SpellFlagBleedDot
+	}
 
 	// The spell first, the caller's options on top, so an option sees what the spell filled. The reach is
 	// settled after the options.

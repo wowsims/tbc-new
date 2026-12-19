@@ -182,3 +182,18 @@ func TestValueMultipleCdUsagesSharedCooldown(t *testing.T) {
 		}
 	}
 }
+
+func TestValueTargetIsBleedImmune(t *testing.T) {
+	sim := SetupFakeRageSim()
+	fw := sim.Raid.Parties[0].Players[0].(*FakeRageWarrior)
+	rot := &APLRotation{unit: &fw.Unit}
+	value := rot.newValueTargetIsBleedImmune(&proto.APLValueTargetIsBleedImmune{}, nil)
+
+	if value.GetBool(sim) {
+		t.Errorf("Target Is Bleed Immune of a target that takes bleeds: got true, want false")
+	}
+	fw.CurrentTarget.BleedImmune = true
+	if !value.GetBool(sim) {
+		t.Errorf("Target Is Bleed Immune of a bleed-immune target: got false, want true")
+	}
+}

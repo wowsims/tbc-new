@@ -843,6 +843,10 @@
 				"label": "Parry Haste",
 				"tooltip": "Whether this enemy will gain parry haste when parrying attacks."
 			},
+			"bleed_immune": {
+				"label": "Immune to Bleeds",
+				"tooltip": "Whether this enemy is immune to bleeds, as many elementals and mechanical units are. The sim does not set this from the enemy's type."
+			},
 			"can_crush": {
 				"label": "Can Crush",
 				"tooltip": "Whether this enemy can land Crushing Blows (150% damage) against players below its level. Enabled by default for level 73 targets."
@@ -1346,6 +1350,10 @@
 				"boss_current_target": {
 					"label": "Is Tanking",
 					"tooltip": "True if the player is currently tanking"
+				},
+				"target_is_bleed_immune": {
+					"label": "Target Is Bleed Immune",
+					"tooltip": "True if Immune to Bleeds is on for the target in the encounter settings"
 				},
 				"unit_is_moving": {
 					"label": "Unit Is Moving",

@@ -17,7 +17,7 @@ func (druid *Druid) registerRakeSpell() {
 		DefenseType:    rakeRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,
 		ClassSpellMask: DruidSpellRake,
-		Flags:          core.SpellFlagMeleeMetrics | core.SpellFlagAPL,
+		Flags:          core.SpellFlagMeleeMetrics | core.SpellFlagAPL | core.SpellFlagBleedDot,
 
 		EnergyCost: core.EnergyCostOptions{
 			Cost:   rakeRank.Cost,
