@@ -732,11 +732,18 @@ func registerStaticImbue(agent Agent, imbueId int32) {
 			character.AddStat(stats.RangedCritPercent, -(14 / PhysicalCritRatingPerCritPercent))
 		}
 	case 28891: // Consecrated Sharpening Stone, item 23122, named by its spell
+		// 100 as its tooltip, its enchantment 2684 "+100 Attack Power vs Undead" and the equip spell's
+		// name "Undead Slayer 100" state it. That spell, 28893, carries BasePoints 107 (108 in game
+		// terms), which nothing else backs.
 		character.Env.RegisterPostFinalizeEffect(func() {
 			character.AddMobTypeBonusStats(ActionID{SpellID: 28891}, stats.Stats{
 				stats.AttackPower:       100,
 				stats.RangedAttackPower: 100,
 			}, proto.MobType_MobTypeUndead)
+		})
+	case 28898: // Blessed Wizard Oil, item 23123, named by its spell: enchantment 2685, equip spell 28890 (aura 180, BasePoints 59)
+		character.Env.RegisterPostFinalizeEffect(func() {
+			character.AddMobTypeBonusStats(ActionID{SpellID: 28898}, stats.Stats{stats.SpellDamage: 60}, proto.MobType_MobTypeUndead)
 		})
 	}
 }

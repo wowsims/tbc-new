@@ -155,6 +155,10 @@ export const SupWizardOil = {
 	actionId: ActionId.fromItemId(22522),
 	value: 28017,
 };
+export const BlessedWizardOil = {
+	actionId: ActionId.fromItemId(23123),
+	value: 28898,
+};
 // Stones
 export const AdamantiteSharpeningStoneMH = {
 	actionId: ActionId.fromItemId(23529),
@@ -209,6 +213,7 @@ export const IMBUE_CONFIG_MH = [
 	{ config: ManaOil, stats: [Stat.StatHealingPower] },
 	{ config: BrilWizardOil, stats: [Stat.StatSpellDamage] },
 	{ config: SupWizardOil, stats: [Stat.StatSpellDamage] },
+	{ config: BlessedWizardOil, stats: [Stat.StatSpellDamage] },
 	{ config: AdamantiteSharpeningStoneMH, stats: [Stat.StatAttackPower] },
 	{ config: AdamantiteWeightstoneMH, stats: [Stat.StatAttackPower] },
 	{ config: ConsecratedSharpeningStoneMH, stats: [Stat.StatAttackPower] },
@@ -221,6 +226,7 @@ export const IMBUE_CONFIG_OH = [
 	{ config: ManaOil, stats: [Stat.StatHealingPower] },
 	{ config: BrilWizardOil, stats: [Stat.StatSpellDamage] },
 	{ config: SupWizardOil, stats: [Stat.StatSpellDamage] },
+	{ config: BlessedWizardOil, stats: [Stat.StatSpellDamage] },
 	{ config: AdamantiteSharpeningStoneOH, stats: [Stat.StatAttackPower] },
 	{ config: AdamantiteWeightstoneOH, stats: [Stat.StatAttackPower] },
 	{ config: ConsecratedSharpeningStoneOH, stats: [Stat.StatAttackPower] },

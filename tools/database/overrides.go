@@ -682,6 +682,11 @@ var EnchantAllowList = []int32{
 	2588, // Presence of Sight
 	2647, // Enchant Bracer - Brawn
 	2659, // Enchant Chest - Exceptional Health
+	// Weapon enchants against creature types (versus sources); their formulas teach them below item 20000.
+	249, // Enchant Weapon - Minor Beastslayer
+	853, // Enchant Weapon - Lesser Beastslayer
+	854, // Enchant Weapon - Lesser Elemental Slayer
+	912, // Enchant Weapon - Demonslaying
 }
 
 // Note: EffectId is required for all enchants, because they are
