@@ -28,8 +28,7 @@ func (impl *APLActionBearOptimalRotationAction) PostFinalize(*core.APLRotation) 
 func (impl *APLActionBearOptimalRotationAction) GetNextAction(*core.Simulation) *core.APLAction {
 	return nil
 }
-func (impl *APLActionBearOptimalRotationAction) ReResolveVariableRefs(*core.APLRotation, map[string]*proto.APLValue) {
-}
+func (impl *APLActionBearOptimalRotationAction) ReplaceAPLValues(func(core.APLValue) core.APLValue) {}
 
 func (bear *GuardianDruid) newActionBearOptimalRotationAction(_ *core.APLRotation, config *proto.APLActionBearOptimalRotationAction) core.APLActionImpl {
 	rotationOptions := &proto.FeralBearDruid_Rotation{
