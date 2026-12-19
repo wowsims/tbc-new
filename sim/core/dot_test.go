@@ -180,3 +180,46 @@ func TestDotSnapshotSpellMultiplier(t *testing.T) {
 	fa.Dot.Apply(sim)
 	expectDotTickDamage(t, sim, fa.Dot, 300) // (100) * 1.5 * 2
 }
+
+// Runs the sim's queue up to and including the given time.
+func runFakeSimUntil(sim *Simulation, until time.Duration) {
+	for len(sim.pendingActions) > 0 && sim.pendingActions[len(sim.pendingActions)-1].NextActionAt <= until {
+		sim.Step()
+	}
+}
+
+func TestDotTickCountKeepsTheTicksDoneOnExtend(t *testing.T) {
+	sim := SetupFakeSim()
+	fa := sim.Raid.Parties[0].Players[0].(*FakeAgent)
+
+	fa.Dot.Apply(sim)
+	runFakeSimUntil(sim, 9*time.Second)
+	if got := fa.Dot.TickCount(); got != 3 {
+		t.Fatalf("tick count after 3 ticks = %d, want 3", got)
+	}
+	// 9 s left plus 2 s fits a fourth remaining tick.
+	fa.Dot.DurationExtend(sim, 2*time.Second)
+	if got := fa.Dot.TickCount(); got != 3 {
+		t.Fatalf("tick count after 3 ticks and an extension = %d, want 3", got)
+	}
+	runFakeSimUntil(sim, 12*time.Second)
+	if got := fa.Dot.TickCount(); got != 4 {
+		t.Fatalf("tick count after the next tick = %d, want 4", got)
+	}
+}
+
+func TestChanneledTicksReadOnlyTheSpellBeingChanneled(t *testing.T) {
+	sim := SetupFakeSim()
+	fa := sim.Raid.Parties[0].Players[0].(*FakeAgent)
+	rot := &APLRotation{unit: &fa.Unit}
+	ticks := rot.newValueSpellChanneledTicks(&proto.APLValueSpellChanneledTicks{SpellId: fa.Spell.ActionID.ToProto()}, nil)
+
+	fa.ChanneledDot = &Dot{Spell: fa.Spell, ticksDone: 2}
+	if got := ticks.GetInt(sim); got != 2 {
+		t.Errorf("two ticks into the channel: Channeled Ticks = %d, want 2", got)
+	}
+	fa.ChanneledDot = &Dot{Spell: &Spell{}, ticksDone: 2}
+	if got := ticks.GetInt(sim); got != 0 {
+		t.Errorf("while channeling another spell: Channeled Ticks = %d, want 0", got)
+	}
+}
