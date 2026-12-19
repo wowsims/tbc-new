@@ -7,6 +7,7 @@ import (
 	_ "github.com/wowsims/tbc/sim/common"
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
+	"github.com/wowsims/tbc/sim/core/simsignals"
 )
 
 func init() {
@@ -47,4 +48,46 @@ func TestArcane(t *testing.T) {
 			},
 		},
 	}))
+}
+
+// Critical Mass adds 2% crit per point to Fire spells only.
+func TestCriticalMassBonusCrit(t *testing.T) {
+	spellCrit := func(talents string) (scorch, fireball, frostbolt float64) {
+		sim := core.NewSim(&proto.RaidSimRequest{
+			Raid: core.SinglePlayerRaidProto(
+				&proto.Player{
+					Class:         proto.Class_ClassMage,
+					Race:          proto.Race_RaceTroll,
+					TalentsString: talents,
+					Equipment:     core.GetGearSet("../../ui/specs/mage/dps/gear_sets", "p1Arcane").GearSet,
+					Spec: &proto.Player_Mage{Mage: &proto.Mage{Options: &proto.Mage_Options{
+						ClassOptions: &proto.MageOptions{DefaultMageArmor: proto.MageArmor_MageArmorMageArmor},
+					}}},
+				},
+				nil, nil, nil,
+			),
+			Encounter:  &proto.Encounter{Duration: 180, Targets: []*proto.Target{core.NewDefaultTarget()}},
+			SimOptions: &proto.SimOptions{RandomSeed: 100},
+		}, simsignals.CreateSignals())
+		sim.Reset()
+		mage := sim.Raid.Parties[0].Players[0].GetCharacter()
+		bonus := func(id int32) float64 {
+			return mage.GetSpell(core.ActionID{SpellID: id}).BonusCritPercent
+		}
+		return bonus(scorchRank.SpellID), bonus(fireballRank.SpellID), bonus(frostboltRank.SpellID)
+	}
+
+	// Critical Mass is the 14th Fire talent.
+	baseScorch, baseFireball, baseFrostbolt := spellCrit("")
+	scorch, fireball, frostbolt := spellCrit("-0000000000000" + "3-")
+
+	if got := scorch - baseScorch; got != 6 {
+		t.Errorf("Scorch gains %v crit from Critical Mass 3/3, want 6", got)
+	}
+	if got := fireball - baseFireball; got != 6 {
+		t.Errorf("Fireball gains %v crit from Critical Mass 3/3, want 6", got)
+	}
+	if got := frostbolt - baseFrostbolt; got != 0 {
+		t.Errorf("Frostbolt gains %v crit from Critical Mass 3/3, want 0", got)
+	}
 }
