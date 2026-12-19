@@ -1,2 +1,2 @@
-export { Pill } from './Pill';
-export type { PillProps, PillSize, PillTone } from './Pill';
+export { Pill, PillButton } from './Pill';
+export type { PillButtonProps, PillProps, PillSize, PillTone } from './Pill';

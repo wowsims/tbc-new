@@ -419,7 +419,9 @@
 			"active_some": "Active on {{matched}} of {{total}} targets",
 			"inactive_target": "Inactive: target is {{target}}",
 			"inactive_targets": "Inactive: targets are {{targets}}",
-			"no_targets": "Inactive: the encounter has no targets"
+			"no_targets": "Inactive: the encounter has no targets",
+			"click_set_targets": "Click to set every target to {{name}}",
+			"click_clear": "Click to clear {{name}}"
 		}
 	},
 	"settings_tab": {

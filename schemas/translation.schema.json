@@ -1496,10 +1496,27 @@
 						},
 						"no_targets": {
 							"type": "string"
+						},
+						"click_set_targets": {
+							"type": "string"
+						},
+						"click_clear": {
+							"type": "string"
 						}
 					},
 					"additionalProperties": false,
-					"required": ["partial", "target", "active_target", "active_targets", "active_some", "inactive_target", "inactive_targets", "no_targets"]
+					"required": [
+						"partial",
+						"target",
+						"active_target",
+						"active_targets",
+						"active_some",
+						"inactive_target",
+						"inactive_targets",
+						"no_targets",
+						"click_set_targets",
+						"click_clear"
+					]
 				}
 			},
 			"additionalProperties": false,

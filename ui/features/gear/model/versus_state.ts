@@ -2,7 +2,7 @@ import { type VersusEffect, VersusEffectKind } from '@generated/proto/api';
 import { MobType, type Stat, type Target } from '@generated/proto/common';
 import type { UIItem } from '@generated/proto/ui';
 import i18n from '@i18n/config';
-import { translateStat } from '@i18n/localization';
+import { translateMobType, translateStat } from '@i18n/localization';
 import { signedStatAmount } from '@sim/proto/stats';
 import type { PillTone } from '@ui-kit/Pill';
 
@@ -10,6 +10,9 @@ import type { PillTone } from '@ui-kit/Pill';
 export type VersusState = 'on' | 'partial' | 'off';
 
 export const VERSUS_TONES: Record<VersusState, PillTone> = { on: 'positive', partial: 'warning', off: 'neutral' };
+
+/** `aria-pressed` of a chip that toggles its mob type. */
+export const VERSUS_PRESSED: Record<VersusState, boolean | 'mixed'> = { on: true, partial: 'mixed', off: false };
 
 export interface VersusMatch {
 	state: VersusState;
@@ -20,6 +23,10 @@ export interface VersusMatch {
 export interface VersusChip extends VersusMatch {
 	mobType: MobType;
 }
+
+/** What a click on the chip does: a partial match is completed, a full one is cleared. */
+export const toggleHint = (mobType: MobType, state: VersusState): string =>
+	i18n.t(`gear_tab.versus.${state === 'on' ? 'click_clear' : 'click_set_targets'}`, { name: translateMobType(mobType) });
 
 // Zero matched is `off` whatever the total, so an encounter with no targets reads as `off`.
 const countMatch = (matched: number, total: number): VersusMatch => ({

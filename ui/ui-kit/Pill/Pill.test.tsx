@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { Pill } from './Pill';
+import { Pill, PillButton } from './Pill';
 
 const attributes = (testId = 'pill') => {
 	const pill = screen.getByTestId(testId);
@@ -32,5 +32,18 @@ describe('Pill', () => {
 
 		expect(screen.getByTestId('delta').getAttribute('data-tooltip-id')).toBe('tip');
 		expect(screen.getByLabelText('Delta')).toBe(screen.getByTestId('delta'));
+	});
+
+	it('renders PillButton as a button with the same look, for a pill that toggles', () => {
+		render(
+			<PillButton tone="positive" size="xs" aria-pressed="mixed">
+				Undead
+			</PillButton>,
+		);
+
+		expect(attributes()).toEqual({ tone: 'positive', rounded: 'full', size: 'xs' });
+		const button = screen.getByRole('button', { name: 'Undead' });
+		expect(button).toBe(screen.getByTestId('pill'));
+		expect(button.getAttribute('aria-pressed')).toBe('mixed');
 	});
 });

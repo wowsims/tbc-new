@@ -1,3 +1,4 @@
+import { Button } from '@ui-kit/Button';
 import clsx from 'clsx';
 import type { ComponentPropsWithoutRef } from 'react';
 
@@ -5,7 +6,7 @@ export type PillTone = 'neutral' | 'positive' | 'negative' | 'warning' | 'primar
 export type PillRounded = 'full' | 'xs';
 export type PillSize = 'xs' | 'sm' | 'md';
 
-export interface PillProps extends ComponentPropsWithoutRef<'span'> {
+interface PillLook {
 	/** The text colour; the background is a tint of it. */
 	tone?: PillTone;
 	size?: PillSize;
@@ -13,8 +14,25 @@ export interface PillProps extends ComponentPropsWithoutRef<'span'> {
 	testId?: string;
 }
 
+export type PillProps = PillLook & ComponentPropsWithoutRef<'span'>;
+export type PillButtonProps = PillLook & ComponentPropsWithoutRef<'button'>;
+
 export const Pill = ({ tone = 'neutral', size = 'sm', rounded = 'full', className, testId = 'pill', children, ...props }: PillProps) => (
 	<span className={clsx('ui-pill', className)} data-tone={tone} data-rounded={rounded} data-size={size} data-testid={testId} {...props}>
 		{children}
 	</span>
+);
+
+/** A pill that is pressed, such as a toggle with `aria-pressed`. */
+export const PillButton = ({ tone = 'neutral', size = 'sm', rounded = 'full', className, testId = 'pill', children, ...props }: PillButtonProps) => (
+	<Button
+		{...props}
+		variant="unstyled"
+		className={clsx('ui-pill cursor-pointer hover:bg-current/30 focus-visible:focus-ring', className)}
+		data-tone={tone}
+		data-rounded={rounded}
+		data-size={size}
+		data-testid={testId}>
+		{children}
+	</Button>
 );
