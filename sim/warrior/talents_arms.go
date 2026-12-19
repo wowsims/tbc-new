@@ -502,8 +502,13 @@ func (war *Warrior) registerBloodFrenzy() {
 		ClassSpellMask:   SpellMaskRend | SpellMaskDeepWounds,
 		Callback:         core.CallbackOnSpellHitDealt,
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+			// A missed Rend with no Rend up leaves no Dot to time the debuff by.
+			dot := spell.Dot(result.Target)
+			if !result.Landed() || !dot.IsActive() {
+				return
+			}
 			aura := bfAuras.Get(result.Target)
-			aura.Duration = spell.Dot(result.Target).RemainingDuration(sim)
+			aura.Duration = dot.RemainingDuration(sim)
 			aura.Activate(sim)
 		},
 	})
