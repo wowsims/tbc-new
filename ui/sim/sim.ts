@@ -47,13 +47,7 @@ import {
 	WeaponType,
 } from '@generated/proto/common';
 import { SimDatabase, SimGem } from '@generated/proto/db';
-import {
-	DatabaseFilters,
-	PrecisionMode as SavedPrecisionMode,
-	RaidFilterOption,
-	SimSettings as SimSettingsProto,
-	SourceFilterOption,
-} from '@generated/proto/ui';
+import { DatabaseFilters, RaidFilterOption, SimSettings as SimSettingsProto, SourceFilterOption } from '@generated/proto/ui';
 import { getLang } from '@i18n/locale_service';
 import { SimRequest } from '@worker/types';
 
@@ -1159,7 +1153,8 @@ export class Sim {
 
 	/**
 	 * The precision a run takes. Its controls show only with power tools on. Without them a run takes the defaults, and
-	 * the saved precision waits for power tools to come back.
+	 * the saved precision waits for power tools to come back. Those defaults hold a Max: a metric that is mostly 0 never
+	 * reaches its target, and with no control in sight only Stop would end the run.
 	 */
 	getRunPrecision(): Pick<SimSettingsSlice, 'precisionMode' | 'iterations' | 'target' | 'maxIterationMultiplier'> {
 		if (!this.getShowPowerTools()) {
@@ -1167,7 +1162,7 @@ export class Sim {
 				precisionMode: 'target',
 				iterations: Sim.DEFAULT_ITERATIONS,
 				target: ROUND_DEFAULT_TARGET_ERROR_PCT,
-				maxIterationMultiplier: Sim.DEFAULT_MAX_ITERATION_MULTIPLIER,
+				maxIterationMultiplier: Sim.DEFAULT_MAX_WITHOUT_POWER_TOOLS,
 			};
 		}
 		const { precisionMode, iterations, target, maxIterationMultiplier } = this.store.getState().sim;
@@ -1182,9 +1177,8 @@ export class Sim {
 	static readonly DEFAULT_ITERATIONS = 12500;
 	// The fixed counts the precision popover offers as presets.
 	static readonly ITERATION_PRESETS = [Sim.DEFAULT_ITERATIONS, 2 * Sim.DEFAULT_ITERATIONS];
-	// In thousand iterations, as the Max field counts: a metric that is mostly 0 never reaches its target, so a run
-	// that nobody set a Max for stops here rather than at Stop.
-	static readonly DEFAULT_MAX_ITERATION_MULTIPLIER = 100;
+	// In thousand iterations, as the Max field counts.
+	static readonly DEFAULT_MAX_WITHOUT_POWER_TOOLS = 100;
 
 	toProto(): SimSettingsProto {
 		const filters = this.getFilters();
@@ -1227,13 +1221,11 @@ export class Sim {
 		batch(() => {
 			this.setIterations(proto.iterations || Sim.DEFAULT_ITERATIONS);
 			// Settings saved with no mode run Target ± unless they hold an iteration count of their own: not 0 or a preset.
-			const savedMode = proto.precisionMode !== SavedPrecisionMode.PrecisionModeUnknown;
 			const ownCount = ![0, ...Sim.ITERATION_PRESETS].includes(proto.iterations);
 			this.setPrecisionMode(precisionModeFromProto(proto.precisionMode, ownCount ? 'iterations' : 'target'));
-			// Proto3 cannot tell an unset field from 0, so a target of 0 or less reads as the default, and so does the Max
-			// of settings saved with no mode; with a mode, a Max of 0 is no cap.
+			// Proto3 cannot tell an unset field from 0, so a target of 0 or less reads as the default. A Max of 0 is no cap.
 			this.setPrecisionTarget(proto.targetErrorPct > 0 ? proto.targetErrorPct : ROUND_DEFAULT_TARGET_ERROR_PCT);
-			this.setMaxIterationMultiplier(savedMode ? proto.maxIterationMultiplier : Sim.DEFAULT_MAX_ITERATION_MULTIPLIER);
+			this.setMaxIterationMultiplier(proto.maxIterationMultiplier);
 			this.setPhase(proto.phase || CURRENT_PHASE);
 			this.setFixedRngSeed(Number(proto.fixedRngSeed));
 			this.setShowDamageMetrics(proto.showDamageMetrics);

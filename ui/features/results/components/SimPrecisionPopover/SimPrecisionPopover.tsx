@@ -71,6 +71,7 @@ export const SimPrecisionPopover = ({ sim }: SimPrecisionPopoverProps) => {
 							labelTooltip: i18n.t('sidebar.precision.max_multiplier_tooltip'),
 							positive: true,
 							showZeroes: false,
+							placeholder: i18n.t('common.precision.max_multiplier_none'),
 							storeSubscribe: sim => subscribeSimField(sim, 'maxIterationMultiplier'),
 							getValue: sim => sim.getMaxIterationMultiplier(),
 							setValue: (sim, maxIterationMultiplier) => sim.setMaxIterationMultiplier(maxIterationMultiplier),

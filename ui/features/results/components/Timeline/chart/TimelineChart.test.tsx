@@ -50,6 +50,8 @@ vi.mock('chart.js', () => ({
 		}
 	},
 }));
+// The chart draws on first render, without waiting on the lazy load the page does.
+vi.mock('../../../../../shared/lazy_charts', () => import('react-chartjs-2'));
 
 const dataset = (seriesId: string, label: string): TimelineDataset =>
 	({

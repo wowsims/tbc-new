@@ -119,31 +119,36 @@ describe('sweepStatRun', () => {
 });
 
 describe('advanceSweepProgress', () => {
-	it("counts the stats done plus the running stat's share of its run", () => {
-		const progress = advanceSweepProgress(startSweepProgress(4), 1, 2500, 5000);
+	it("counts the stats done plus the running stat's share of its run, and estimates the rest at the rate so far", () => {
+		const progress = advanceSweepProgress(startSweepProgress(4), 1, 2500, 5000, 30);
 
 		expect(progress).toEqual({
 			statCount: 4,
 			running: 1,
 			completed: 1.5,
 			iterationsPerStat: 5000,
+			secondsRemaining: 50,
 			precisionError: 0,
 			precisionTarget: 0,
 		});
 	});
 
 	it('never falls back when a run projects more iterations than it did', () => {
-		const before = advanceSweepProgress(startSweepProgress(2), 0, 900, 1000);
-		const grown = advanceSweepProgress(before, 0, 1000, 5000);
+		const before = advanceSweepProgress(startSweepProgress(2), 0, 900, 1000, 30);
+		const grown = advanceSweepProgress(before, 0, 1000, 5000, 31);
 
 		expect(grown.completed).toBe(before.completed);
 		expect(grown.iterationsPerStat).toBe(5000);
 	});
 
 	it('counts no share and keeps the last size while a run has no total yet', () => {
-		const before = advanceSweepProgress(startSweepProgress(3), 0, 5000, 5000);
+		const before = advanceSweepProgress(startSweepProgress(3), 0, 5000, 5000, 20);
 
-		expect(advanceSweepProgress(before, 1, 800, 0)).toMatchObject({ running: 1, completed: 1, iterationsPerStat: 5000 });
+		expect(advanceSweepProgress(before, 1, 800, 0, 21)).toMatchObject({ running: 1, completed: 1, iterationsPerStat: 5000 });
+	});
+
+	it('has no estimate before anything completes', () => {
+		expect(advanceSweepProgress(startSweepProgress(4), 0, 0, 1000, 5).secondsRemaining).toBeUndefined();
 	});
 });
 

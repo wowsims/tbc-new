@@ -4,7 +4,7 @@ import { Stats, UnitStat } from '@sim/proto/stats';
 import type { PrecisionSettings } from '@sim/settings/precision';
 import type { StatWeightsOptions } from '@sim/sim';
 
-import { EP_UNIT_STATS } from './ep_unit_stats';
+import { EP_UNIT_STATS, type EpStatSet } from './ep_unit_stats';
 
 export type EpRefStats = {
 	dps: Stat | undefined;
@@ -123,3 +123,10 @@ export const epWeightsWithoutExcluded = (newWeights: Stats, oldWeights: Stats, {
 	}
 	return merged;
 };
+
+/** The old weights, with the new weight of each stat the run weighed. */
+export const withWeighedStats = (newWeights: Stats, oldWeights: Stats, { epStats, epPseudoStats }: EpStatSet): Stats =>
+	[...epStats.map(UnitStat.fromStat), ...epPseudoStats.map(UnitStat.fromPseudoStat)].reduce(
+		(merged, stat) => merged.withUnitStat(stat, newWeights.getUnitStat(stat)),
+		oldWeights,
+	);

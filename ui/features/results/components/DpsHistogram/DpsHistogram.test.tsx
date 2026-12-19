@@ -35,6 +35,8 @@ vi.mock('chart.js', () => ({
 	RadarController: class {},
 	ScatterController: class {},
 }));
+// The chart draws on first render, without waiting on the lazy load the page does.
+vi.mock('../../../../shared/lazy_charts', () => import('react-chartjs-2'));
 
 const resultWith = (hist: Record<number, number>, avg: number, stdev: number) =>
 	({ result: { getDamageMetrics: () => ({ avg, stdev, hist }) }, filter: {} }) as never;

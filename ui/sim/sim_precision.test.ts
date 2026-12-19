@@ -44,14 +44,10 @@ const loaded = (saved: Partial<SimSettings>) => {
 };
 
 describe('Sim precision settings', () => {
-	it('starts at the default Target ± with the default Max', () => {
+	it('starts at the default Target ± with no Max', () => {
 		const sim = makeSim();
 
-		expect([sim.getPrecisionMode(), sim.getPrecisionTarget(), sim.getMaxIterationMultiplier()]).toEqual([
-			'target',
-			ROUND_DEFAULT_TARGET_ERROR_PCT,
-			Sim.DEFAULT_MAX_ITERATION_MULTIPLIER,
-		]);
+		expect([sim.getPrecisionMode(), sim.getPrecisionTarget(), sim.getMaxIterationMultiplier()]).toEqual(['target', ROUND_DEFAULT_TARGET_ERROR_PCT, 0]);
 	});
 
 	it('keeps the mode, the target and Max through toProto and fromProto, a Max of 0 included', () => {
@@ -68,12 +64,12 @@ describe('Sim precision settings', () => {
 		}
 	});
 
-	it('loads settings saved without a mode at no count, the default count or 25,000 as the default Target ± and Max', () => {
+	it('loads settings saved without a mode at no count, the default count or 25,000 as the default Target ± with no Max', () => {
 		for (const iterations of [0, Sim.DEFAULT_ITERATIONS, 25000]) {
 			expect(loaded({ precisionMode: PrecisionMode.PrecisionModeUnknown, iterations })).toMatchObject({
 				mode: 'target',
 				target: ROUND_DEFAULT_TARGET_ERROR_PCT,
-				max: Sim.DEFAULT_MAX_ITERATION_MULTIPLIER,
+				max: 0,
 			});
 		}
 	});

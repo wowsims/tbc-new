@@ -200,8 +200,8 @@ let settings: FakeSettings;
 let host: any;
 let abortType: ReturnType<typeof vi.fn>;
 
-// The server returns `epValues` already normalised by `epReferenceStat`; `calculateEp` only
-// re-normalises when the user has picked a different reference stat.
+// The server returns `epValues` already normalised by `epReferenceStat`; `calculateEp` divides them again by the
+// references the dialog shows.
 const weightsResult = (values: Array<[UnitStat, number]>): StatWeightsResult => {
 	const result = emptyStatWeightsResult();
 	const reference = values.find(([stat]) => stat.equalsStat(Stat.StatStrength))?.[1] ?? 1;
@@ -867,6 +867,156 @@ describe('EpWeightsDialog', () => {
 			expect(options.hpsReferenceStat).toBe(Stat.StatStrength);
 		});
 
+		it('leaves a hidden metric’s saved EP ratio out of Update EP and the EP colouring, and keeps it saved', async () => {
+			const result = weightsResult([
+				[STRENGTH, 2],
+				[AGILITY, 1],
+			]);
+			STRENGTH.setProtoValue(result.tps!.weights!, 1);
+			AGILITY.setProtoValue(result.tps!.weights!, 5);
+			player.computeStatWeights.mockResolvedValue(result);
+			player.epRatios = [1, 0, 1, 0, 0, 0];
+			renderDialog();
+			await act(async () => {
+				fireEvent.click(calculate());
+			});
+
+			act(() => player.setEpWeights(new Stats().withStat(Stat.StatAgility, 0.5)));
+			expect(rowFor('Agility').querySelector('[data-column-type="ep"] [data-testid="results-avg"]')!.getAttribute('data-sign')).toBeNull();
+
+			const updateEp = () => fireEvent.click(table().querySelector('[data-testid="ep-ratios"] [data-testid="compute-ep"]')!);
+			act(updateEp);
+			expect([player.epWeights.getStat(Stat.StatStrength), player.epWeights.getStat(Stat.StatAgility)]).toEqual([1, 0.5]);
+			const select = popup().querySelector<HTMLSelectElement>('#ep-type-select')!;
+			act(() => {
+				select.value = '1';
+				fireEvent.change(select);
+			});
+			act(updateEp);
+			expect([player.epWeights.getStat(Stat.StatStrength), player.epWeights.getStat(Stat.StatAgility)]).toEqual([2, 1]);
+			expect(player.epRatios).toEqual([1, 0, 1, 0, 0, 0]);
+		});
+
+		it('keeps the saved EP of a stat the run did not weigh when it becomes the DPS reference afterwards, and shows it no result', async () => {
+			player.computeStatWeights.mockResolvedValue(
+				weightsResult([
+					[STRENGTH, 2],
+					[AGILITY, 1],
+				]),
+			);
+			settings.excludedStats = [Stat.StatMeleeCritRating];
+			player.epWeights = new Stats().withStat(Stat.StatMeleeCritRating, 4).withStat(Stat.StatStrength, 1).withStat(Stat.StatAgility, 0.8);
+			renderDialog();
+			await act(async () => {
+				fireEvent.click(calculate());
+			});
+			const saved = () => [Stat.StatMeleeCritRating, Stat.StatStrength, Stat.StatAgility].map(stat => player.epWeights.getStat(stat));
+
+			// Crit Rating weighs 0 in the run, so every DPS EP divided by it reads 0, and Update EP and the EP copy wait.
+			act(() => player.setRefStat('dpsRefStat', Stat.StatMeleeCritRating));
+			expect(rowFor('Crit Rating').querySelector('[data-column-type="ep"] [data-notapplicable]')).not.toBeNull();
+			act(() => {
+				fireEvent.click(table().querySelector('[data-testid="ep-ratios"] [data-testid="compute-ep"]')!);
+			});
+			expect(saved()).toEqual([4, 1, 0.8]);
+
+			act(() => {
+				fireEvent.click(table().querySelector('thead th[data-column-type="ep"] [data-testid="col-action"]')!);
+			});
+			expect(saved()).toEqual([4, 1, 0.8]);
+
+			act(() => {
+				fireEvent.click(table().querySelector('thead th[data-column-type="weight"] [data-testid="col-action"]')!);
+			});
+			expect(saved()).toEqual([4, 2, 1]);
+		});
+
+		it('updates the EPs when the only EP column whose reference the run did not weigh carries no ratio', async () => {
+			player.computeStatWeights.mockResolvedValue(
+				weightsResult([
+					[STRENGTH, 2],
+					[AGILITY, 1],
+				]),
+			);
+			host.sim.showThreatMetrics = true;
+			renderDialog();
+			await act(async () => {
+				fireEvent.click(calculate());
+			});
+
+			// The mitigation EPs divide by Armor, which the run did not weigh; their ratios are 0.
+			act(() => {
+				fireEvent.click(table().querySelector('[data-testid="ep-ratios"] [data-testid="compute-ep"]')!);
+			});
+			expect([player.epWeights.getStat(Stat.StatStrength), player.epWeights.getStat(Stat.StatAgility)]).toEqual([1, 0.5]);
+		});
+
+		it('runs against the DPS reference stat with no metric shown', async () => {
+			player.computeStatWeights.mockResolvedValue(weightsResult([[STRENGTH, 2]]));
+			host.sim.getShowDamageMetrics = () => false;
+			host.sim.showHealingMetrics = false;
+			player.refStats.dpsRefStat = Stat.StatAgility;
+			renderDialog();
+
+			await act(async () => {
+				fireEvent.click(calculate());
+			});
+			expect(player.computeStatWeights.mock.calls[0][2]).toBe(Stat.StatAgility);
+		});
+
+		it('shows the DPS/TPS reference picker while threat shows without damage', () => {
+			host.sim.getShowDamageMetrics = () => false;
+			host.sim.showHealingMetrics = false;
+			host.sim.showThreatMetrics = true;
+			renderDialog();
+
+			expect(popup().querySelector('#ep-ref-stat-damage')).not.toBeNull();
+			expect(popup().querySelector('#ep-ref-stat-healing')).toBeNull();
+			expect(popup().querySelector('#ep-ref-stat-threat')).not.toBeNull();
+		});
+
+		it('counts the mitigation reference stat excluded before as included while threat shows, and the run weighs it', async () => {
+			player.computeStatWeights.mockResolvedValue(weightsResult([[STRENGTH, 2]]));
+			player.refStats.tankRefStat = Stat.StatAgility;
+			settings.excludedStats = [Stat.StatAgility];
+			renderDialog();
+			const toggle = () => rowFor('Agility').querySelector<HTMLInputElement>('[data-testid="swcalc-include-toggle"] input')!;
+			expect([toggle().checked, toggle().disabled]).toEqual([false, false]);
+
+			act(() => {
+				host.sim.showThreatMetrics = true;
+				source.notify('ui:showThreatMetrics');
+			});
+			expect([toggle().checked, toggle().disabled]).toEqual([true, true]);
+			await act(async () => {
+				fireEvent.click(calculate());
+			});
+			expect(player.computeStatWeights.mock.calls[0][0]).toContain(Stat.StatAgility);
+		});
+
+		it('divides the mitigation EPs by Armor with no mitigation pick, keeping their sign', async () => {
+			const result = weightsResult([[STRENGTH, 2]]);
+			UnitStat.fromStat(Stat.StatArmor).setProtoValue(result.dtps!.weights!, 0.5);
+			AGILITY.setProtoValue(result.dtps!.weights!, -1);
+			// The sim's own EPs are absolute.
+			AGILITY.setProtoValue(result.dtps!.epValues!, 2);
+			player.computeStatWeights.mockResolvedValue(result);
+			host.individualConfig.epStats = [Stat.StatStrength, Stat.StatAgility, Stat.StatArmor];
+			host.sim.showThreatMetrics = true;
+			renderDialog();
+			await act(async () => {
+				fireEvent.click(calculate());
+			});
+
+			// DPS, HPS, TPS and DTPS EP.
+			const dtpsEp = rowFor('Agility').querySelectorAll('[data-column-type="ep"] [data-testid="results-avg"]')[3];
+			expect(dtpsEp.textContent).toBe('-2.00');
+			act(() => {
+				fireEvent.click(table().querySelectorAll('thead th[data-column-type="ep"] [data-testid="col-action"]')[3]);
+			});
+			expect(player.epWeights.getStat(Stat.StatAgility)).toBe(-2);
+		});
+
 		it('titles a Target ± run with its EP ± against the target', async () => {
 			let report: ((metrics: any) => void) | null = null;
 			player.computeStatWeights.mockImplementation((_stats, _pseudo, _ref, onProgress) => {
@@ -928,7 +1078,8 @@ describe('EpWeightsDialog', () => {
 				[AGILITY, 1],
 				[UnitStat.fromStat(Stat.StatMeleeCritRating), 1],
 			]);
-			result.dps!.epValuesStdev = Stats.fromMap({ [Stat.StatStrength]: 10, [Stat.StatAgility]: 3, [Stat.StatMeleeCritRating]: 2 }).toProto();
+			// The EP stdevs are the weights' over Strength's weight of 2: 10, 3 and 2.
+			result.dps!.weightsStdev = Stats.fromMap({ [Stat.StatStrength]: 20, [Stat.StatAgility]: 6, [Stat.StatMeleeCritRating]: 4 }).toProto();
 			result.sampleCounts = Stats.fromMap({ [Stat.StatStrength]: 400 }, { [PseudoStat.PseudoStatMeleeCritPercent]: 100 }).toProto();
 			const percentStep = 10 / 22.076923;
 			result.stepBelow = Stats.fromMap({ [Stat.StatStrength]: -10 }, { [PseudoStat.PseudoStatMeleeCritPercent]: -percentStep }).toProto();

@@ -1,4 +1,4 @@
-import { Chart, Plugin } from 'chart.js';
+import type { Chart, Plugin } from 'chart.js';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 
 type CanvasPointerEvent = ReactPointerEvent<HTMLCanvasElement>;

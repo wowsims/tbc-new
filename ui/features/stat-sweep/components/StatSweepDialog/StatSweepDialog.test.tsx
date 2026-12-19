@@ -10,6 +10,7 @@ import type { StatSweepSettings } from '@sim/settings/stat_sweep_settings';
 import type { IndividualSimHost } from '@sim/sim_host';
 import { RequestTypes } from '@sim/sim_signal_manager';
 import { patchSlice, type SimStore } from '@sim/state/sim_store';
+import { formatDurationSeconds } from '@sim/utils/format';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { PortalContainerContext } from '@ui-kit/hooks/usePortalContainer';
 import { toastManager } from '@ui-kit/Toast';
@@ -29,6 +30,8 @@ const history = vi.hoisted(() => ({
 }));
 vi.mock('@sim/cache/stat_sweep_history', () => history);
 vi.mock('chart.js', async () => (await import('../../../../testing/chart_js_mock')).chartJsMock);
+// The chart draws on first render, without waiting on the lazy load the page does.
+vi.mock('../../../../shared/lazy_charts', () => import('react-chartjs-2'));
 const download = vi.hoisted(() => vi.fn());
 vi.mock('@ui-kit/utils/dom', async importOriginal => ({ ...(await importOriginal<typeof import('@ui-kit/utils/dom')>()), downloadString: download }));
 vi.mock('../../../../tracking/utils', () => ({ trackPageView: vi.fn() }));
@@ -846,6 +849,83 @@ describe('StatSweepDialog', () => {
 				});
 				await act(async () => settleThird({ type: ErrorOutcomeType.ErrorOutcomeAborted, message: '' }));
 			} finally {
+				i18n.removeResourceBundle('en', 'translation');
+			}
+		});
+
+		it('lists the stats under the bar, the done ones ticked and the running one spinning', async () => {
+			let settleFirst!: (result: object) => void;
+			let settleSecond!: (result: object) => void;
+			// Each stat runs two steps.
+			simulateLane
+				.mockImplementationOnce(() => new Promise(resolve => (settleFirst = resolve)))
+				.mockResolvedValueOnce(makeSweepLane(1000))
+				.mockImplementationOnce(() => new Promise(resolve => (settleSecond = resolve)));
+			settings.set({ stats: [AGILITY, STRENGTH], range: 10, step: 10 });
+			await openDialog();
+			await run();
+			const steps = () =>
+				[...tracker()!.querySelectorAll('[data-testid="progress-step"]')].map(step => [
+					step.textContent,
+					step.getAttribute('data-state'),
+					!!step.querySelector('[data-testid="progress-step-spinner"]'),
+				]);
+
+			expect(steps()).toEqual([
+				[STRENGTH_NAME, 'running', true],
+				[AGILITY_NAME, 'pending', false],
+			]);
+			await act(async () => settleFirst(makeSweepLane(1000)));
+			expect(steps()).toEqual([
+				[STRENGTH_NAME, 'done', false],
+				[AGILITY_NAME, 'running', true],
+			]);
+
+			await act(async () => {
+				fireEvent.click(tracker()!.querySelector('[data-testid="progress-tracker-modal-cancel-btn"]')!);
+			});
+			await act(async () => settleSecond({ type: ErrorOutcomeType.ErrorOutcomeAborted, message: '' }));
+		});
+
+		it('shows the time left beside the elapsed time once an iteration is done, and counts it down each second', async () => {
+			let report!: (progress: { completedIterations: number }) => void;
+			let settleFirst!: (result: object) => void;
+			simulateLane.mockImplementationOnce(options => {
+				report = options.onProgress;
+				return new Promise(resolve => (settleFirst = resolve));
+			});
+			settings.set({ range: 10, step: 10 });
+			i18n.addResourceBundle('en', 'translation', english, true, true);
+			try {
+				await openDialog();
+				vi.useFakeTimers();
+				await run();
+				const elapsedLine = () => tracker()!.querySelector('[data-testid="time-elapsed"]')!.parentElement!.textContent;
+				const shown = (elapsed: number, left?: number) =>
+					`${i18n.t('common.elapsed_time')}: ${formatDurationSeconds(elapsed)}${left === undefined ? '' : ` · ${i18n.t('common.time_left', { time: formatDurationSeconds(left) })}`}`;
+
+				act(() => vi.advanceTimersByTime(1000));
+				expect(elapsedLine()).toBe(shown(1));
+				act(() => report({ completedIterations: 0 }));
+				act(() => vi.advanceTimersByTime(1000));
+				expect(elapsedLine()).toBe(shown(2));
+
+				// 2 s for 250 of the stat's 2,000 iterations: 14 s for the other 1,750.
+				act(() => report({ completedIterations: 250 }));
+				act(() => vi.advanceTimersByTime(1000));
+				expect(elapsedLine()).toBe(shown(3, 14));
+				act(() => vi.advanceTimersByTime(2000));
+				expect(elapsedLine()).toBe(shown(5, 12));
+
+				await act(async () => {
+					fireEvent.click(tracker()!.querySelector('[data-testid="progress-tracker-modal-cancel-btn"]')!);
+				});
+				await act(async () => {
+					settleFirst({ type: ErrorOutcomeType.ErrorOutcomeAborted, message: '' });
+				});
+				expect(tracker()).toBeNull();
+			} finally {
+				vi.useRealTimers();
 				i18n.removeResourceBundle('en', 'translation');
 			}
 		});

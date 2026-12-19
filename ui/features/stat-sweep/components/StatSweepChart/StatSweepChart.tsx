@@ -11,9 +11,9 @@ import { BooleanPicker } from '@ui-kit/BooleanPicker';
 import { Button } from '@ui-kit/Button';
 import { ButtonGroup } from '@ui-kit/ButtonGroup';
 import type { ChartData, ChartDataset, ChartOptions, Plugin } from 'chart.js';
-import { useMemo } from 'react';
-import { Line } from 'react-chartjs-2';
+import { Suspense, useMemo } from 'react';
 
+import { Line } from '../../../../shared/lazy_charts';
 import { sweepHasTotal } from '../../model/stat_sweep';
 
 export interface StatSweepSeries {
@@ -289,7 +289,9 @@ export const StatSweepChart = ({ series, metric, metrics, onMetricChange, showSp
 			</div>
 			<div className="relative flex min-h-112 w-full min-w-0 flex-1 items-center justify-center">
 				{hasPoints ? (
-					<Line datasetIdKey="id" data={data} options={chartOptions} plugins={PLUGINS} />
+					<Suspense>
+						<Line datasetIdKey="id" data={data} options={chartOptions} plugins={PLUGINS} />
+					</Suspense>
 				) : (
 					<p className="mb-0 text-muted">{t('empty', { metric: label })}</p>
 				)}

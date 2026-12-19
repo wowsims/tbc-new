@@ -16,7 +16,7 @@ export interface EpReferenceOptionsProps {
 
 type Reference = {
 	id: string;
-	metric: keyof DisplayMetrics;
+	shown: boolean;
 	label: string;
 	getValue: (player: Player<any>) => Stat;
 	setValue: (player: Player<any>, value: Stat) => void;
@@ -29,27 +29,27 @@ export const EpReferenceOptions = ({ epStats, epReferenceStat, displayMetrics }:
 		const all: Reference[] = [
 			{
 				id: 'ep-ref-stat-damage',
-				metric: 'damage',
+				shown: displayMetrics.damage || displayMetrics.threat,
 				label: i18n.t('sidebar.buttons.stat_weights.modal.dps_tps_reference'),
 				getValue: subject => subject.getRefStat('dpsRefStat') ?? epReferenceStat,
 				setValue: (subject, value) => subject.setRefStat('dpsRefStat', value),
 			},
 			{
 				id: 'ep-ref-stat-healing',
-				metric: 'healing',
+				shown: displayMetrics.healing,
 				label: i18n.t('sidebar.buttons.stat_weights.modal.healing_reference'),
 				getValue: subject => subject.getRefStat('healRefStat') ?? epReferenceStat,
 				setValue: (subject, value) => subject.setRefStat('healRefStat', value),
 			},
 			{
 				id: 'ep-ref-stat-threat',
-				metric: 'threat',
+				shown: displayMetrics.threat,
 				label: i18n.t('sidebar.buttons.stat_weights.modal.mitigation_reference'),
 				getValue: subject => subject.getRefStat('tankRefStat') ?? Stat.StatArmor,
 				setValue: (subject, value) => subject.setRefStat('tankRefStat', value),
 			},
 		];
-		return all.filter(reference => displayMetrics[reference.metric]);
+		return all.filter(reference => reference.shown);
 	}, [epReferenceStat, displayMetrics]);
 
 	const values = useMemo(() => epStats.map(stat => ({ name: statName(stat), value: stat })), [epStats]);

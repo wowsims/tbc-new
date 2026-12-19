@@ -1,8 +1,3 @@
-import { Chart, registerables } from 'chart.js';
-
-Chart.register(...registerables);
-Chart.defaults.color = 'white';
-
 if (history.scrollRestoration) {
 	history.scrollRestoration = 'manual';
 } else {

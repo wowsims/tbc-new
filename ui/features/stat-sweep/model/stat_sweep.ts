@@ -6,6 +6,7 @@ import type { UnitStat } from '@sim/proto/stats';
 import type { StatSweepMetric } from '@sim/state/sim_store';
 import { distinct } from '@sim/utils/collections';
 import { toCsv } from '@sim/utils/csv';
+import { timeRemainingAtRate } from '@sim/utils/math';
 
 // Rounds away float noise like 3 × 0.1 = 0.30000000000000004.
 const roundFloat = (value: number) => Math.round(value * 1e6) / 1e6;
@@ -135,6 +136,8 @@ export interface StatSweepProgress {
 	completed: number;
 	/** The running stat's expected iterations, every step together, or 0 until one is known. */
 	iterationsPerStat: number;
+	/** The time left at the rate so far, or undefined until a share of the sweep is done. */
+	secondsRemaining?: number;
 	/** The running stat's ± and its target as its run reports them, in the metric's unit. Both are 0 without a target. */
 	precisionError: number;
 	precisionTarget: number;
@@ -149,14 +152,19 @@ export const startSweepProgress = (statCount: number): StatSweepProgress => ({
 	precisionTarget: 0,
 });
 
-/** `progress` with stat `index` (0-based) `done` iterations into the `total` its run reports. A total of 0 is not known yet. */
-export function advanceSweepProgress(progress: StatSweepProgress, index: number, done: number, total: number): StatSweepProgress {
+/**
+ * `progress` with stat `index` (0-based) `done` iterations into the `total` its run reports, `elapsedSeconds` into the
+ * sweep. A total of 0 is not known yet.
+ */
+export function advanceSweepProgress(progress: StatSweepProgress, index: number, done: number, total: number, elapsedSeconds: number): StatSweepProgress {
 	const share = total > 0 ? Math.min(1, done / total) : 0;
+	const completed = Math.max(progress.completed, index + share);
 	return {
 		...progress,
 		running: index,
-		completed: Math.max(progress.completed, index + share),
+		completed,
 		iterationsPerStat: total || progress.iterationsPerStat,
+		secondsRemaining: timeRemainingAtRate(elapsedSeconds, completed, progress.statCount) ?? progress.secondsRemaining,
 	};
 }
 

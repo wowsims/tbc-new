@@ -99,6 +99,7 @@ export function runStatSweep({ sim, specId }: StatSweepDeps, args: StatSweepArgs
 					: undefined;
 			const bonusAt = (unitStat: UnitStat, bonus: number) => ownBonus.add(new Stats().withUnitStat(unitStat, bonus));
 			const batchId = randomUUID();
+			const startedAt = Date.now();
 			// A Target ± sweep shows its target from the start. Each stat starts with no ± of its own, as the progress title
 			// names the stat beside it.
 			let progress: StatSweepProgress = {
@@ -161,7 +162,7 @@ export function runStatSweep({ sim, specId }: StatSweepDeps, args: StatSweepArgs
 						}),
 						({ completedIterations, totalIterations, sweepLanes, precisionError, precisionTarget, finalSweepResult }) => {
 							if (sweepLanes) show(sweepLanes.lanes);
-							progress = advanceSweepProgress(progress, statIndex, completedIterations, totalIterations);
+							progress = advanceSweepProgress(progress, statIndex, completedIterations, totalIterations, (Date.now() - startedAt) / 1000);
 							if (!finalSweepResult) progress = { ...progress, precisionError, precisionTarget };
 							onProgress(progress);
 						},
