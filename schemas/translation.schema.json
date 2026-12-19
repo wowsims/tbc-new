@@ -8383,12 +8383,18 @@
 								"show_experimental": {
 									"type": "string"
 								},
+								"show_power_tools": {
+									"type": "string"
+								},
+								"show_power_tools_tooltip": {
+									"type": "string"
+								},
 								"show_quick_swap": {
 									"type": "string"
 								}
 							},
 							"additionalProperties": false,
-							"required": ["show_threat_metrics", "show_experimental", "show_quick_swap"]
+							"required": ["show_threat_metrics", "show_experimental", "show_power_tools", "show_power_tools_tooltip", "show_quick_swap"]
 						},
 						"use_multiple_cpu_cores": {
 							"type": "object",

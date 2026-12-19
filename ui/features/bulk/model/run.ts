@@ -77,8 +77,8 @@ const setCandidateGearProgress = (
 	emitProgress(player, candidateGearProgress({ ...input, now: new Date().getTime() }));
 };
 
-const setSimProgress = (player: Player<any>, metrics: ProgressMetrics, title: string, startedAt: number) => {
-	emitProgress(player, simProgress(metrics, title, startedAt, new Date().getTime()));
+const setSimProgress = (player: Player<any>, metrics: ProgressMetrics, title: string, startedAt: number, powerTools: boolean) => {
+	emitProgress(player, simProgress(metrics, title, startedAt, new Date().getTime(), powerTools));
 };
 
 const calculateBulkCombinations = async (host: IndividualSimHost<any>) => {
@@ -174,7 +174,7 @@ const runCoreBulkSim = async (
 			simUI: host,
 			throwIfBulkAborted: abortSignal => throwIfBulkAborted(player, abortSignal),
 			runWithBulkAbort: (promise, abortSignal) => runWithBulkAbort(player, promise, abortSignal),
-			setSimProgress: (metrics, title, startedAt) => setSimProgress(player, metrics, title, startedAt),
+			setSimProgress: (metrics, title, startedAt) => setSimProgress(player, metrics, title, startedAt, host.sim.getShowPowerTools()),
 			setCacheRestoreProgress: cacheProgress => setCacheRestoreProgress(player, cacheProgress),
 			setConstraintsProgress: (checked, total) => emitProgress(player, constraintsProgress(checked, total)),
 			debugOptimisationRound: (message, data) => console.debug(`[bulk-core] ${message}`, data ?? ''),

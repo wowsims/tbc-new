@@ -60,6 +60,12 @@ class FakeSim {
 	setShowExperimental(value: boolean) {
 		this.store.setState(state => ({ ui: { ...state.ui, showExperimental: value } }));
 	}
+	getShowPowerTools() {
+		return this.store.getState().ui.showPowerTools;
+	}
+	setShowPowerTools(value: boolean) {
+		this.store.setState(state => ({ ui: { ...state.ui, showPowerTools: value } }));
+	}
 	getShowQuickSwap() {
 		return this.store.getState().ui.showQuickSwap;
 	}
@@ -91,6 +97,7 @@ describe('SettingsDialog', () => {
 			'simui-language-picker',
 			'simui-show-threat-metrics',
 			'simui-show-experimental',
+			'simui-show-power-tools',
 			'simui-show-quick-swap',
 			'simui-concurrent-workers-picker',
 		]) {
@@ -124,6 +131,20 @@ describe('SettingsDialog', () => {
 			fireEvent.click(document.getElementById('simui-show-threat-metrics')!);
 		});
 		expect(sim.getShowThreatMetrics()).toBe(true);
+	});
+
+	it('turns power tools on from their toggle, off by default, and reports it', () => {
+		trackEvent.mockClear();
+		const sim = new FakeSim();
+		mount(sim);
+		expect(sim.getShowPowerTools()).toBe(false);
+
+		act(() => {
+			fireEvent.click(document.getElementById('simui-show-power-tools')!);
+		});
+
+		expect(sim.getShowPowerTools()).toBe(true);
+		expect(trackEvent).toHaveBeenCalledWith({ action: 'settings', category: 'show-power-tools', label: 'update', value: true });
 	});
 
 	it('follows the last used rng seed', async () => {

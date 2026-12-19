@@ -54,6 +54,7 @@ vi.mock('./SimImportExport', () => ({ SimImportExport: () => <div className="imp
 // Both reach through the host for the run facade; SidebarActions.test.tsx asserts the sidebar's gate.
 vi.mock('@features/results/components/SimulateAction', () => ({ SimulateAction: () => <button className="dps-action" /> }));
 vi.mock('@features/stat-weights/components/StatWeightsAction', () => ({ StatWeightsAction: () => <button className="ep-weights-action" /> }));
+vi.mock('@features/stat-sweep/components/StatSweepAction', () => ({ StatSweepAction: () => <button className="stat-sweep-action" /> }));
 
 // The real one needs a Player with a live store; what is under test here is the portal, not it.
 vi.mock('@features/character-stats', () => ({ CharacterStats: () => <div className="character-stats-root" /> }));

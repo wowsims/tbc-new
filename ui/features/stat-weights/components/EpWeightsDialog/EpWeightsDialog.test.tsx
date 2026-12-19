@@ -7,7 +7,7 @@ import { Stats, UnitStat } from '@sim/proto/stats';
 import type { PrecisionSettings } from '@sim/settings/precision';
 import { STAT_WEIGHTS_PRECISION_DEFAULTS } from '@sim/settings/stat_weight_settings';
 import { SimRuns } from '@sim/sim_runs';
-import { createSimStore, patchKeyed, PLAYER_FIELDS, seedKeyed, type SimStore, zeroVersions } from '@sim/state/sim_store';
+import { createSimStore, patchKeyed, patchSlice, PLAYER_FIELDS, seedKeyed, type SimStore, zeroVersions } from '@sim/state/sim_store';
 import { act, fireEvent, render } from '@testing-library/react';
 import { PortalContainerContext } from '@ui-kit/hooks/usePortalContainer';
 import { useState } from 'react';
@@ -216,6 +216,7 @@ const setup = () => {
 	source.listeners.clear();
 	toasts.length = 0;
 	const store = createSimStore();
+	patchSlice(store, 'ui', { showPowerTools: true });
 	player = new FakePlayer(store);
 	settings = new FakeSettings();
 	abortType = vi.fn().mockResolvedValue(undefined);
@@ -880,6 +881,43 @@ describe('EpWeightsDialog', () => {
 			act(() => report!({ completedIterations: 250, totalIterations: 1000, precisionError: 0.3, precisionTarget: 0.1, weightStats: [] }));
 			const progress = rootElem.querySelector('[data-testid="progress-tracker-dialog"]')!;
 			expect(progress.querySelector('[data-testid="progress-tracker-modal-progress-title"]')!.textContent).toBe('sidebar.precision.running_unit');
+		});
+
+		it('titles a Target ± run with how far it is without power tools, and calculating before it has a total', async () => {
+			let report: ((metrics: any) => void) | null = null;
+			player.computeStatWeights.mockImplementation((_stats, _pseudo, _ref, onProgress) => {
+				report = onProgress;
+				return new Promise(() => {});
+			});
+			patchSlice(host.sim.store, 'ui', { showPowerTools: false });
+			renderDialog();
+			await act(async () => {
+				fireEvent.click(calculate());
+			});
+			const title = () =>
+				rootElem.querySelector('[data-testid="progress-tracker-dialog"] [data-testid="progress-tracker-modal-progress-title"]')!.textContent;
+
+			act(() => report!({ completedIterations: 300, totalIterations: 0, precisionError: 0, precisionTarget: 0.1, weightStats: [] }));
+			expect(title()).toBe('sidebar.results.progress.calculating');
+
+			act(() => report!({ completedIterations: 250, totalIterations: 1000, precisionError: 0.3, precisionTarget: 0.1, weightStats: [] }));
+			expect(title()).toBe('25%');
+		});
+
+		it('hides the precision block without power tools and runs to the default target, whatever is saved', async () => {
+			player.computeStatWeights.mockResolvedValue(weightsResult([[STRENGTH, 2]]));
+			patchSlice(host.sim.store, 'ui', { showPowerTools: false });
+			settings.precision = { precisionMode: 'iterations', iterations: 4000, target: 0.02, maxIterationMultiplier: 4 };
+			renderDialog();
+
+			expect(popup().querySelector('[data-testid="ep-precision-options"], #ep-precision-iterations, #ep-precision-target')).toBeNull();
+			await act(async () => {
+				fireEvent.click(calculate());
+			});
+
+			expect(player.computeStatWeights.mock.calls[0][4]).toMatchObject({ targetEpCi: STAT_WEIGHTS_PRECISION_DEFAULTS.target, maxIterationMultiplier: 0 });
+			expect(player.computeStatWeights.mock.calls[0][4]).not.toHaveProperty('iterations');
+			expect(settings.precision.iterations).toBe(4000);
 		});
 
 		// Go fills Crit Rating's weights in from Melee Crit %'s, which it weighed in place of the rating, and leaves the
