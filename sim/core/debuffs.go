@@ -9,6 +9,16 @@ import (
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
+// The physical hit Improved Faerie Fire takes off the target's chance to be missed.
+func improvedFaerieFireHitPercent(debuffs *proto.Debuffs) float64 {
+	return TernaryFloat64(IsImproved(debuffs.GetFaerieFire()), 3, 0)
+}
+
+// The crit taken Improved Seal of the Crusader adds to the target, 0 for the seal without the talent.
+func sealOfTheCrusaderCritPoints(debuffs *proto.Debuffs) int32 {
+	return GetTristateValueInt32(debuffs.GetImprovedSealOfTheCrusader(), 0, 3)
+}
+
 // applyRaidDebuffEffects applies all raid-level debuffs based on the provided Debuffs proto.
 func applyDebuffEffects(target *Unit, targetIdx int, debuffs *proto.Debuffs, raid *proto.Raid) {
 
@@ -41,7 +51,7 @@ func applyDebuffEffects(target *Unit, targetIdx int, debuffs *proto.Debuffs, rai
 	}
 
 	if debuffs.FaerieFire != proto.TristateEffect_TristateEffectMissing {
-		MakePermanent(FaerieFireAura(target, TernaryFloat64(IsImproved(debuffs.FaerieFire), 3, 0)))
+		MakePermanent(FaerieFireAura(target, improvedFaerieFireHitPercent(debuffs)))
 	}
 
 	if debuffs.HemorrhageUptime > 0.0 {
@@ -88,7 +98,7 @@ func applyDebuffEffects(target *Unit, targetIdx int, debuffs *proto.Debuffs, rai
 	}
 
 	if debuffs.ImprovedSealOfTheCrusader != proto.TristateEffect_TristateEffectMissing {
-		MakePermanent(ImprovedSealOfTheCrusaderAura(target, -1, GetTristateValueInt32(debuffs.ImprovedSealOfTheCrusader, 0, 3), 0.0, Ternary(debuffs.JocRetribution_2Pt4, 1.15, 1.0)))
+		MakePermanent(ImprovedSealOfTheCrusaderAura(target, -1, sealOfTheCrusaderCritPoints(debuffs), 0.0, Ternary(debuffs.JocRetribution_2Pt4, 1.15, 1.0)))
 	}
 
 	if debuffs.InsectSwarm {

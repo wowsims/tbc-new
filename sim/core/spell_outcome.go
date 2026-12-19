@@ -233,6 +233,25 @@ func (spell *Spell) outcomeMeleeWhite(sim *Simulation, result *SpellResult, atta
 	}
 }
 
+// The chances outcomeMeleeWhite's roll gives before crit, as fractions, with extraHitPercent more hit on
+// the spell: parry and block only from the front.
+type whiteHitTable struct {
+	miss, dodge, parry, glance, block float64
+}
+
+func (spell *Spell) whiteHitTable(attackTable *AttackTable, extraHitPercent float64) whiteHitTable {
+	target := attackTable.Defender
+	white := whiteHitTable{miss: spell.physicalMissChance(attackTable, extraHitPercent), glance: attackTable.BaseGlanceChance}
+	if !spell.Flags.Matches(SpellFlagCannotBeDodged) {
+		white.dodge = target.GetTotalDodgeChanceAsDefender(spell, attackTable)
+	}
+	if spell.Unit.PseudoStats.InFrontOfTarget {
+		white.parry = target.GetTotalParryChanceAsDefender(spell, attackTable)
+		white.block = target.GetTotalBlockChanceAsDefender(spell, attackTable)
+	}
+	return white
+}
+
 func (spell *Spell) OutcomeMeleeWhiteNoGlance(sim *Simulation, result *SpellResult, attackTable *AttackTable) {
 	unit := spell.Unit
 	roll := sim.RandomFloat("White Hit Table")
@@ -526,7 +545,12 @@ func (spell *Spell) outcomeEnemyMeleeWhite(sim *Simulation, result *SpellResult,
 }
 
 func (spell *Spell) GetPhysicalMissChance(attackTable *AttackTable) float64 {
-	missChance := attackTable.BaseMissChance - spell.PhysicalHitChance(attackTable)
+	return spell.physicalMissChance(attackTable, 0)
+}
+
+// The miss chance with extraHitPercent more hit on the spell.
+func (spell *Spell) physicalMissChance(attackTable *AttackTable, extraHitPercent float64) float64 {
+	missChance := attackTable.BaseMissChance - spell.physicalHitChance(attackTable, extraHitPercent)
 
 	if spell.Unit.AutoAttacks.IsDualWielding && !spell.Unit.PseudoStats.DisableDWMissPenalty {
 		missChance += 0.19

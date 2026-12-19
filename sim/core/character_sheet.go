@@ -81,6 +81,50 @@ func WithCharacterSheetDebuffs(finalStats *proto.UnitStats, debuffs *proto.Debuf
 	return result
 }
 
+// The attack table against the current target, nil before the attack tables exist.
+func (character *Character) sheetAttackTable() *AttackTable {
+	if character.CurrentTarget == nil || int(character.CurrentTarget.UnitIndex) >= len(character.AttackTables) {
+		return nil
+	}
+	return character.AttackTables[character.CurrentTarget.UnitIndex]
+}
+
+// An agent that moves the melee crit cap the character sheet shows. Suppression and the cap are worked out
+// after the hook, the cap from the info fields, so a change to any of them reaches it.
+type MeleeCritCapModifier interface {
+	ModifyMeleeCritCap(info *proto.MeleeCritCapInfo)
+}
+
+// The melee crit cap of the main-hand auto against the current target, nil before the attack tables exist and
+// without a main-hand auto. The raid's debuffs are not up while the sheet is worked out, so the hit Improved
+// Faerie Fire and the crit Improved Seal of the Crusader give in the fight are added here, as the sheet adds
+// them to the hit and crit it shows. The auto's own crit mods, such as Thundering Strikes, are not on the
+// sheet and count as the spec's offset.
+func (character *Character) meleeCritCapProto(debuffs *proto.Debuffs) *proto.MeleeCritCapInfo {
+	table, auto := character.sheetAttackTable(), character.AutoAttacks.MHAuto()
+	if table == nil || auto == nil {
+		return nil
+	}
+	debuffCrit := float64(sealOfTheCrusaderCritPoints(debuffs))
+	white := auto.whiteHitTable(table, improvedFaerieFireHitPercent(debuffs))
+	info := &proto.MeleeCritCapInfo{
+		Glancing:           white.glance * 100,
+		RemainingHit:       white.miss * 100,
+		RemainingExpertise: (white.dodge + white.parry) * 100,
+		Block:              white.block * 100,
+		SpecOffset:         auto.BonusCritPercent,
+	}
+	if modifier, ok := character.Env.GetAgentFromUnit(&character.Unit).(MeleeCritCapModifier); ok {
+		modifier.ModifyMeleeCritCap(info)
+	}
+	sheetCritPercent := character.GetStat(stats.PhysicalCritPercent) + debuffCrit
+	hookedOffset := info.SpecOffset - auto.BonusCritPercent
+	info.Suppression = sheetCritPercent + info.SpecOffset - auto.physicalCritChanceUnclamped(table, debuffCrit+hookedOffset)*100
+	info.CritCap = 100 - info.Glancing - info.RemainingHit - info.RemainingExpertise - info.Block - info.SpecOffset + info.Suppression
+	info.Delta = sheetCritPercent - info.CritCap
+	return info
+}
+
 func (character *Character) GetPseudoStatsProto() []float64 {
 	return []float64{
 		proto.PseudoStat_PseudoStatMainHandDps: character.AutoAttacks.MH().DPS(),

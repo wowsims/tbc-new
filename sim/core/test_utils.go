@@ -489,3 +489,28 @@ func getPlayerSpecOptions(player *proto.Player) any {
 
 	panic("Unsupported spec provided to getPlayerSpecOptions. Please add a case for the spec.")
 }
+
+// CheckMeleeCritCap fails the test for each field of the sheet's melee crit cap that is not want's.
+func CheckMeleeCritCap(t *testing.T, got, want *proto.MeleeCritCapInfo) {
+	t.Helper()
+	if got == nil {
+		t.Fatal("the sheet has no melee crit cap")
+	}
+	for _, field := range []struct {
+		name      string
+		got, want float64
+	}{
+		{"glancing", got.Glancing, want.Glancing},
+		{"suppression", got.Suppression, want.Suppression},
+		{"remaining hit", got.RemainingHit, want.RemainingHit},
+		{"remaining expertise", got.RemainingExpertise, want.RemainingExpertise},
+		{"block", got.Block, want.Block},
+		{"spec offset", got.SpecOffset, want.SpecOffset},
+		{"crit cap", got.CritCap, want.CritCap},
+		{"delta", got.Delta, want.Delta},
+	} {
+		if !WithinToleranceFloat64(field.want, field.got, 1e-9) {
+			t.Errorf("%s %v, want %v", field.name, field.got, field.want)
+		}
+	}
+}

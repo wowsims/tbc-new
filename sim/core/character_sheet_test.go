@@ -91,3 +91,80 @@ func TestCharacterSheetExposeWeaknessAgility(t *testing.T) {
 		})
 	}
 }
+
+// The melee crit cap the sheet shows is the room the main-hand auto's white-hit roll leaves for crit in the
+// reset sim, where the raid's debuffs are up: the delta is the crit the auto rolls less that room. Parry and
+// block count only from the front, and the dual wielder's miss keeps its penalty.
+func TestSheetMeleeCritCapIsWhatTheWhiteHitRollLeaves(t *testing.T) {
+	improved := proto.TristateEffect_TristateEffectImproved
+	for _, tc := range []struct {
+		name    string
+		inFront bool
+		debuffs *proto.Debuffs
+	}{
+		{"behind", false, &proto.Debuffs{}},
+		{"in front", true, &proto.Debuffs{}},
+		{"behind with Improved Faerie Fire and Improved Seal of the Crusader", false, &proto.Debuffs{FaerieFire: improved, ImprovedSealOfTheCrusader: improved}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			request := fakeRageSimRequest()
+			player := request.Raid.Parties[0].Players[0]
+			player.InFrontOfTarget = tc.inFront
+			player.BonusStats = &proto.UnitStats{Stats: stats.Stats{stats.MeleeCritRating: 10 * PhysicalCritRatingPerCritPercent}.ToProtoArray()}
+			request.Raid.Debuffs = tc.debuffs
+			info := ComputeStats(&proto.ComputeStatsRequest{Raid: request.Raid, Encounter: request.Encounter}).RaidStats.Parties[0].Players[0].MeleeCritCap
+			if info == nil {
+				t.Fatal("the sheet has no melee crit cap")
+			}
+
+			sim := setupFakeRageSimFrom(request)
+			character := sim.Raid.Parties[0].Players[0].GetCharacter()
+			if !character.AutoAttacks.IsDualWielding {
+				t.Fatal("the warrior does not dual wield")
+			}
+			auto := character.AutoAttacks.MHAuto()
+			table := character.AttackTables[character.CurrentTarget.UnitIndex]
+			miss := auto.GetPhysicalMissChance(table)
+			dodge := table.Defender.GetTotalDodgeChanceAsDefender(auto, table)
+			var parry, block float64
+			if tc.inFront {
+				parry = table.Defender.GetTotalParryChanceAsDefender(auto, table)
+				block = table.Defender.GetTotalBlockChanceAsDefender(auto, table)
+			}
+			crit := auto.PhysicalCritChance(table)
+			if crit <= 0 {
+				t.Fatalf("the auto rolls %v crit, want above 0 so the floor does not hide the suppression", crit)
+			}
+
+			for _, row := range []struct {
+				name      string
+				got, want float64
+			}{
+				{"remaining hit", info.RemainingHit, 100 * miss},
+				{"remaining expertise", info.RemainingExpertise, 100 * (dodge + parry)},
+				{"block", info.Block, 100 * block},
+				{"glancing", info.Glancing, 100 * table.BaseGlanceChance},
+				{"suppression", info.Suppression, 100 * table.MeleeCritSuppression},
+				{"delta", info.Delta, 100*crit - 100*(1-miss-dodge-parry-table.BaseGlanceChance-block)},
+			} {
+				if !WithinToleranceFloat64(row.want, row.got, 1e-9) {
+					t.Errorf("%s %v, want %v", row.name, row.got, row.want)
+				}
+			}
+		})
+	}
+}
+
+// A character with no main-hand auto gets no melee crit cap.
+func TestSheetHasNoMeleeCritCapWithoutMainHandAuto(t *testing.T) {
+	request := fakeRageSimRequest()
+	env, _, _ := NewEnvironment(request.Raid, request.Encounter, false, true)
+	character := env.Raid.Parties[0].Players[0].GetCharacter()
+	if character.meleeCritCapProto(nil) == nil {
+		t.Fatal("the character with a main-hand auto has no melee crit cap")
+	}
+	character.AutoAttacks.SetMHSpell(nil)
+	if info := character.meleeCritCapProto(nil); info != nil {
+		t.Errorf("melee crit cap %v, want none without a main-hand auto", info)
+	}
+}

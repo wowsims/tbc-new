@@ -212,7 +212,7 @@ func (env *Environment) finalize(raidProto *proto.Raid, _ *proto.Encounter, raid
 	for partyIdx, party := range env.Raid.Parties {
 		for _, player := range party.Players {
 			character := player.GetCharacter()
-			character.FillPlayerStats(raidStats.Parties[partyIdx].Players[character.PartyIndex])
+			character.FillPlayerStats(raidStats.Parties[partyIdx].Players[character.PartyIndex], raidProto.Debuffs)
 		}
 	}
 
