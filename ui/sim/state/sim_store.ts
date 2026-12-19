@@ -290,7 +290,7 @@ const initialState = (): SimState => ({
 		iterations: 12500,
 		precisionMode: 'target',
 		target: ROUND_DEFAULT_TARGET_ERROR_PCT,
-		maxIterationMultiplier: 100, // Sim.DEFAULT_MAX_ITERATION_MULTIPLIER
+		maxIterationMultiplier: 0,
 		phase: CURRENT_PHASE,
 		faction: Faction.Alliance,
 		fixedRngSeed: 0,
