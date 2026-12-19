@@ -13,7 +13,14 @@ import { SimRunKind, type StatSweepMetric } from '@sim/state/sim_store';
 import { subscribeStatSweepChange } from '@sim/state/subscriptions';
 import { Button } from '@ui-kit/Button';
 import { Dialog } from '@ui-kit/Dialog';
-import { ProgressTrackerDialog, type ProgressTrackerHandle, type ProgressTrackerProgress } from '@ui-kit/ProgressTrackerDialog';
+import {
+	HandleProgressStepList,
+	type ProgressStepListHandle,
+	ProgressTrackerDialog,
+	type ProgressTrackerHandle,
+	type ProgressTrackerProgress,
+	TimeLeft,
+} from '@ui-kit/ProgressTrackerDialog';
 import { downloadString } from '@ui-kit/utils/dom';
 import { type Ref, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 
@@ -100,6 +107,8 @@ const StatSweepBody = ({ settings, ref, onRunStateChange }: StatSweepBodyProps) 
 	const { player, unitStats, statOptions, metrics, metric, range, step, showSpread, precision, selectedStats, selectedKeys, labelOf, stepNotes, runnable } =
 		useSweepSetup(settings);
 	const progressRef = useRef<ProgressTrackerHandle>(null);
+	const statListRef = useRef<ProgressStepListHandle>(null);
+	const secondsRemaining = useRef<number>(undefined);
 	const sweep = useStatSweep();
 	const defaultIterations = useSimStore('iterations');
 
@@ -111,6 +120,7 @@ const StatSweepBody = ({ settings, ref, onRunStateChange }: StatSweepBodyProps) 
 			const finalStats = player.getCurrentStats()?.finalStats;
 			const totals = finalStats ? Stats.fromProto(finalStats) : null;
 			const labels = selectedKeys.map(labelOf);
+			secondsRemaining.current = undefined;
 			sweep
 				.run(
 					{
@@ -125,7 +135,11 @@ const StatSweepBody = ({ settings, ref, onRunStateChange }: StatSweepBodyProps) 
 						precision,
 						batchLabel: t('batch_label', { stats: labels.join(', '), range }),
 					},
-					progress => progressRef.current?.setProgress(trackerProgress(progress, metric, labels[progress.running] ?? '')),
+					progress => {
+						secondsRemaining.current = progress.secondsRemaining;
+						progressRef.current?.setProgress(trackerProgress(progress, metric, labels[progress.running] ?? ''));
+						statListRef.current?.setRunning(progress.running);
+					},
 				)
 				.catch(console.error);
 		},
@@ -176,6 +190,8 @@ const StatSweepBody = ({ settings, ref, onRunStateChange }: StatSweepBodyProps) 
 					title={t('title')}
 					state={{ stage: 'running' }}
 					hasProgressBar
+					belowBar={<HandleProgressStepList ref={statListRef} labels={selectedKeys.map(labelOf)} />}
+					afterElapsed={<TimeLeft secondsRemaining={() => secondsRemaining.current} />}
 					onCancel={sweep.cancel}
 				/>
 			)}

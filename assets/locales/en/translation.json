@@ -24,6 +24,7 @@
 		"search": "Search",
 		"filter": "Filter",
 		"elapsed_time": "Elapsed Time",
+		"time_left": "About {{time}} left",
 		"ok": "OK",
 		"cancel": "Cancel",
 		"confirm": "Confirm",
