@@ -7994,6 +7994,9 @@
 								},
 								"threat": {
 									"type": "string"
+								},
+								"shield": {
+									"type": "string"
 								}
 							},
 							"additionalProperties": false,
@@ -8013,7 +8016,8 @@
 								"miss",
 								"parry",
 								"dodge",
-								"threat"
+								"threat",
+								"shield"
 							]
 						},
 						"tooltip_table": {
@@ -8028,6 +8032,12 @@
 								"average": {
 									"type": "string"
 								},
+								"min": {
+									"type": "string"
+								},
+								"max": {
+									"type": "string"
+								},
 								"amount": {
 									"type": "string"
 								},
@@ -8039,7 +8049,16 @@
 								}
 							},
 							"additionalProperties": false,
-							"required": ["type", "count", "average", "amount", "per_cast", "per_hit"]
+							"required": ["type", "count", "average", "min", "max", "amount", "per_cast", "per_hit"]
+						},
+						"custom_metrics_group": {
+							"type": "string"
+						},
+						"custom_metrics": {
+							"type": "object",
+							"additionalProperties": {
+								"type": "string"
+							}
 						}
 					},
 					"additionalProperties": false,
@@ -8057,7 +8076,8 @@
 						"columns",
 						"tooltips",
 						"attack_types",
-						"tooltip_table"
+						"tooltip_table",
+						"custom_metrics_group"
 					]
 				}
 			},

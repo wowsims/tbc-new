@@ -2269,16 +2269,20 @@
 				"miss": "Miss",
 				"parry": "Parry",
 				"dodge": "Dodge",
-				"threat": "Threat"
+				"threat": "Threat",
+				"shield": "Shield"
 			},
 			"tooltip_table": {
 				"type": "Type",
 				"count": "Count",
 				"average": "Average",
+				"min": "Min",
+				"max": "Max",
 				"amount": "Amount",
 				"per_cast": "Per Cast",
 				"per_hit": "Per Hit"
-			}
+			},
+			"custom_metrics_group": "Spec metrics"
 		}
 	},
 	"import": {
