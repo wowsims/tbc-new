@@ -11,6 +11,7 @@ import {
 	epWeightsWithoutExcluded,
 	precisionRunOptions,
 	runReferenceStat,
+	withWeighedStats,
 } from './ep_math';
 
 const AGILITY = UnitStat.fromStat(Stat.StatAgility);
@@ -292,5 +293,19 @@ describe('epWeightsWithoutExcluded', () => {
 
 		expect(merged.getPseudoStat(PseudoStat.PseudoStatMainHandDps)).toBe(3);
 		expect(merged.getStat(Stat.StatStrength)).toBe(10);
+	});
+});
+
+describe('withWeighedStats', () => {
+	const mhDps = PseudoStat.PseudoStatMainHandDps;
+	const ohDps = PseudoStat.PseudoStatOffHandDps;
+	const newWeights = Stats.fromMap({ [Stat.StatStrength]: 10, [Stat.StatAgility]: 0 }, { [mhDps]: 5, [ohDps]: 0 });
+	const oldWeights = Stats.fromMap({ [Stat.StatStrength]: 1, [Stat.StatAgility]: 7 }, { [mhDps]: 2, [ohDps]: 9 });
+
+	it('takes the new weight of each stat and pseudo-stat the run weighed, and keeps the old one of the rest', () => {
+		const merged = withWeighedStats(newWeights, oldWeights, { epStats: [Stat.StatStrength], epPseudoStats: [mhDps] });
+
+		expect([merged.getStat(Stat.StatStrength), merged.getStat(Stat.StatAgility)]).toEqual([10, 7]);
+		expect([merged.getPseudoStat(mhDps), merged.getPseudoStat(ohDps)]).toEqual([5, 9]);
 	});
 });
