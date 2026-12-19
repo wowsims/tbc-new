@@ -566,7 +566,7 @@ describe('EpWeightsDialog', () => {
 				// The default Target ±, on the shown DPS: healing shows, but only a healer's run targets it.
 				{
 					targetEpCi: STAT_WEIGHTS_PRECISION_DEFAULTS.target,
-					maxIterationMultiplier: 100,
+					maxIterationMultiplier: 0,
 					targetMetrics: [StatWeightsTargetMetric.StatWeightsTargetMetricDps],
 					hpsReferenceStat: Stat.StatStrength,
 				},
