@@ -173,6 +173,7 @@ func NewTarget(options *proto.Target, targetIndex int32) *Target {
 		Label:       "Target " + strconv.Itoa(int(targetIndex)+1),
 		Level:       options.Level,
 		MobType:     options.MobType,
+		BleedImmune: options.BleedImmune,
 		auraTracker: newAuraTracker(),
 		stats:       unitStats,
 		PseudoStats: stats.NewPseudoStats(),

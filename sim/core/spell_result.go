@@ -342,9 +342,36 @@ func (spell *Spell) CalcOutcome(sim *Simulation, target *Unit, outcomeApplier Ou
 	attackTable := spell.Unit.AttackTables[target.UnitIndex]
 	result := spell.NewResult(target)
 
-	outcomeApplier(sim, result, attackTable)
+	if spell.missesBleedImmune(target) {
+		spell.missInFull(result)
+	} else {
+		outcomeApplier(sim, result, attackTable)
+	}
 	result.Threat = spell.ThreatFromDamage(sim, result.Outcome, result.Damage, attackTable)
 	return result
+}
+
+func (spell *Spell) missesBleedImmune(target *Unit) bool {
+	return target.BleedImmune && spell.Flags.Matches(SpellFlagBleed)
+}
+
+// A miss with no hit or crit roll, as a bleed on a bleed-immune target is.
+func (spell *Spell) missInFull(result *SpellResult) {
+	result.Outcome = OutcomeMiss
+	result.Damage = 0
+	if !spell.expecting {
+		spell.SpellMetrics[result.Target.UnitIndex].Misses++
+	}
+}
+
+// The outcome of a hit, or a miss in full for a bleed's hit on a bleed-immune target. A bleed's ticks never
+// reach an immune target, since its Dot does not land there.
+func (spell *Spell) applyOutcomeOrMissBleedImmune(sim *Simulation, result *SpellResult, attackTable *AttackTable, isPeriodic bool, outcomeApplier OutcomeApplier) {
+	if !isPeriodic && spell.missesBleedImmune(result.Target) {
+		spell.missInFull(result)
+		return
+	}
+	outcomeApplier(sim, result, attackTable)
 }
 
 func (spell *Spell) calcDamageInternal(sim *Simulation, target *Unit, baseDamage float64, attackerMultiplier float64, isPeriodic bool, outcomeApplier OutcomeApplier) *SpellResult {
@@ -364,7 +391,7 @@ func (spell *Spell) calcDamageInternal(sim *Simulation, target *Unit, baseDamage
 			partialOutcome = result.Outcome & OutcomePartial
 		}
 
-		outcomeApplier(sim, result, attackTable)
+		spell.applyOutcomeOrMissBleedImmune(sim, result, attackTable, isPeriodic, outcomeApplier)
 
 		// Restore partial outcome
 		if partialOutcome != OutcomeEmpty {
@@ -387,7 +414,7 @@ func (spell *Spell) calcDamageInternal(sim *Simulation, target *Unit, baseDamage
 			partialOutcome = result.Outcome & OutcomePartial
 		}
 
-		outcomeApplier(sim, result, attackTable)
+		spell.applyOutcomeOrMissBleedImmune(sim, result, attackTable, isPeriodic, outcomeApplier)
 		afterOutcome := result.Damage
 
 		// Restore partial outcome

@@ -15,7 +15,7 @@ func (rogue *Rogue) registerGarrote() {
 		SpellSchool:    garroteRank.SpellSchool,
 		DefenseType:    garroteRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,
-		Flags:          core.SpellFlagMeleeMetrics | SpellFlagBuilder | core.SpellFlagAPL,
+		Flags:          core.SpellFlagMeleeMetrics | SpellFlagBuilder | core.SpellFlagAPL | core.SpellFlagBleed,
 		ClassSpellMask: RogueSpellGarrote,
 
 		EnergyCost: core.EnergyCostOptions{

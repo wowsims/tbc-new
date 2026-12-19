@@ -128,6 +128,7 @@ message APLValue {
         APLValueBossSpellTimeToReady boss_spell_time_to_ready = 64;
         APLValueBossSpellIsCasting boss_spell_is_casting = 65;
         APLValueBossCurrentTarget boss_current_target = 120;
+        APLValueTargetIsBleedImmune target_is_bleed_immune = 143;
 
         // Resource values
         APLValueCurrentHealth current_health = 26;
@@ -503,6 +504,9 @@ message APLValueBossSpellIsCasting {
     ActionID spell_id = 2;
 }
 message APLValueBossCurrentTarget {
+    UnitReference target_unit = 1;
+}
+message APLValueTargetIsBleedImmune {
     UnitReference target_unit = 1;
 }
 message APLValueUnitIsMoving {

@@ -19,7 +19,7 @@ func (druid *Druid) registerRipSpell() {
 		DefenseType:    ripRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,
 		ClassSpellMask: DruidSpellRip,
-		Flags:          core.SpellFlagMeleeMetrics | core.SpellFlagAPL,
+		Flags:          core.SpellFlagMeleeMetrics | core.SpellFlagAPL | core.SpellFlagBleed,
 
 		EnergyCost: core.EnergyCostOptions{
 			Cost: ripRank.Cost,
