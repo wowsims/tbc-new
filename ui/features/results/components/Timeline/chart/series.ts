@@ -3,7 +3,7 @@ import { DpsLog, ResourceGroupLog, ThreatLogGroup } from '@sim/proto/combat_log'
 import { resourceColors, resourceNames } from '@sim/proto/names';
 import { UnitMetrics } from '@sim/proto/sim_result';
 import { orderedResourceTypes } from '@sim/proto/utils';
-import { ScaleOptions } from 'chart.js';
+import type { ScaleOptions } from 'chart.js';
 
 import { TimelineDataset } from '../../../model/timeline/chart/types';
 import { THREAT_SERIES_NAME } from '../../../model/timeline/constants';
