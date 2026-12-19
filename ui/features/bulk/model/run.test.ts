@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { refreshBulkCombinations } from './run';
 
-const REASON = 'no equippable pair of items available for grouped bulk slot 11';
+const REASON = 'selected bulk item 12345 is missing from the database';
 
 const hostWith = (getBulkCombinationCount: ReturnType<typeof vi.fn>) => {
 	const store = createSimStore();

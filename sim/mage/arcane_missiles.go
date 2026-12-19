@@ -71,7 +71,6 @@ func (mage *Mage) registerArcaneMissilesSpell() {
 			arcaneMissilesTickSpell.SpellMetrics[target.UnitIndex].Casts++
 			if result.Landed() {
 				spell.Dot(target).Apply(sim)
-				arcaneMissilesTickSpell.SpellMetrics[target.UnitIndex].Hits++
 			}
 		},
 	})

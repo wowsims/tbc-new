@@ -103,6 +103,17 @@ func TestRowFlagsFollowTheLogs(t *testing.T) {
 	if rowFlags(Find(25231)).Matches(core.SpellFlagSuppressWeaponProcs) {
 		t.Error("Cleave rolls no weapon procs")
 	}
+	for _, id := range []int32{11269, 26884, 11585, 34580} {
+		if !Find(id).NoActiveDefense() {
+			t.Errorf("%d %s can be dodged, parried or blocked", id, Find(id).Name)
+		}
+		if rowFlags(Find(id)).Matches(core.SpellFlagNoActiveDefense) {
+			t.Errorf("%d %s takes No Active Defense from the row before it is checked per spell", id, Find(id).Name)
+		}
+	}
+	if Find(26862).NoActiveDefense() {
+		t.Error("Sinister Strike cannot be dodged, parried or blocked")
+	}
 }
 
 // A dot takes its spell power when it is applied (EV-0020).
@@ -139,5 +150,75 @@ func TestDryRunOnTBCStats(t *testing.T) {
 	}
 	if len(parsed.Skipped) != 1 || parsed.Skipped[0].Position != 4 || parsed.Skipped[0].Reason == "" {
 		t.Errorf("Skipped = %+v, want the class-flagged modifier at position 4 with a reason", parsed.Skipped)
+	}
+}
+
+// A row with Suppress Caster Procs or Suppress Target Procs resolves to the matching flag when one of its
+// effects acts itself. A row of dummies and casts of other spells keeps neither, since the sim spell
+// built from it deals the damage of the spell it triggers, as Execute's dummy does.
+func TestRowFlagsSuppressProcs(t *testing.T) {
+	enemy := [2]dbcenums.ImplicitTarget{dbcenums.TARGET_UNIT_TARGET_ENEMY, 0}
+	damage := Effect{Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 100, Target: enemy}
+	slow := Effect{Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DECREASE_SPEED, Target: enemy}
+	dummyAura := Effect{Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, Target: enemy}
+	beside := func(e dbcenums.SpellEffectType) Effect { return Effect{Type: e, Target: enemy} }
+	caster := dbcenums.ATTR_EX_3_SUPPRESS_CASTER_PROCS
+	target := dbcenums.ATTR_EX_3_SUPPRESS_TARGET_PROCS
+
+	for _, tc := range []struct {
+		name       string
+		attr       uint32
+		effects    []Effect
+		wantCaster bool
+		wantTarget bool
+	}{
+		{"damage suppressing both sides", caster | target, []Effect{damage}, true, true},
+		{"damage suppressing the caster's procs", caster, []Effect{damage}, true, false},
+		{"an aura suppressing the target's procs", target, []Effect{slow}, false, true},
+		{"a dummy beside a slow", caster | target, []Effect{beside(dbcenums.E_DUMMY), slow}, true, true},
+		{"only dummies, scripts and casts of other spells", caster | target, []Effect{beside(dbcenums.E_DUMMY),
+			beside(dbcenums.E_SCRIPT_EFFECT), dummyAura, beside(dbcenums.E_NONE), beside(dbcenums.E_TRIGGER_SPELL),
+			beside(dbcenums.E_TRIGGER_MISSILE), beside(dbcenums.E_FORCE_CAST)}, false, false},
+		{"damage without either attribute", 0, []Effect{damage}, false, false},
+	} {
+		flags := rowFlags(&Spell{ID: 1, Name: "Row", School: 16, DefenseType: 2,
+			Attr: [17]uint32{dbcenums.ATTR_INDEX_EX_3: tc.attr}, Effects: tc.effects})
+		if got := flags.Matches(core.SpellFlagSuppressCasterProcs); got != tc.wantCaster {
+			t.Errorf("a row with %s resolved SpellFlagSuppressCasterProcs %v, want %v", tc.name, got, tc.wantCaster)
+		}
+		if got := flags.Matches(core.SpellFlagSuppressTargetProcs); got != tc.wantTarget {
+			t.Errorf("a row with %s resolved SpellFlagSuppressTargetProcs %v, want %v", tc.name, got, tc.wantTarget)
+		}
+	}
+}
+
+// The form a spell is cast in comes from its row: Wrath in no form or Moonkin, never in Tree of Life; Charge
+// in Battle Stance. SpellConfig leaves it out until a class writes the form.
+func TestCastRequirementFromTheRow(t *testing.T) {
+	withRows(t, generatedSpells)
+	wrath := core.InForms(core.ShapeshiftForm(dbcenums.FORM_MOONKIN_FORM)).Excluding(core.ShapeshiftForm(dbcenums.FORM_TREE_OF_LIFE_FORM)).OrCasterForm()
+	wrath.NotShapeshifted = true
+	if got := Find(26985).CastRequirement(); got != wrath {
+		t.Errorf("Wrath's requirement = %+v, want %+v", got, wrath)
+	}
+	charge := core.InForms(core.ShapeshiftForm(dbcenums.FORM_BATTLE_STANCE))
+	charge.NotShapeshifted = true
+	if got := Find(11578).CastRequirement(); got != charge {
+		t.Errorf("Charge's requirement = %+v, want %+v", got, charge)
+	}
+	for _, id := range []int32{26985, 11578, 25208, 33745} {
+		if got := SpellConfig(&core.Unit{}, Find(id)).CastRequirement; got != (core.CastRequirement{}) {
+			t.Errorf("%d %s: SpellConfig has the requirement %+v, want none until a class writes the form", id, Find(id).Name, got)
+		}
+	}
+}
+
+// Core keeps its own form type and stance set apart from dbcenums; both read every form the same.
+func TestCoreShapeshiftFormMatchesDbcenums(t *testing.T) {
+	for form := range 64 {
+		ours, theirs := core.ShapeshiftForm(form), dbcenums.ShapeshiftForm(form)
+		if ours.Mask() != theirs.Mask() || ours.IsStance() != theirs.IsStance() {
+			t.Errorf("form %d: core mask %#x stance %t, dbcenums mask %#x stance %t", form, ours.Mask(), ours.IsStance(), theirs.Mask(), theirs.IsStance())
+		}
 	}
 }

@@ -4,7 +4,7 @@ import type { SimResult } from '@sim/proto/sim_result';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import english from '../../../../assets/locales/en/translation.json';
-import { finishedPrecisionLine, hasKnownTotal, runningPrecisionLine } from './target_precision';
+import { finishedPrecisionLine, hasKnownTotal, runningPrecisionLine, runningReadout } from './target_precision';
 
 const run = (errorPct: number, targetErrorPct?: number) =>
 	({
@@ -42,6 +42,34 @@ describe('runningPrecisionLine', () => {
 	it('reads the target alone before a ±, and nothing without a target', () => {
 		expect(line(0, 0.2)).toBe('→ 0.20%');
 		expect(line(0.3, 0)).toBeUndefined();
+	});
+});
+
+describe('runningReadout', () => {
+	beforeAll(() => i18n.addResourceBundle('en', 'translation', english, true, true));
+	afterAll(() => i18n.removeResourceBundle('en', 'translation'));
+	const at = (completedIterations: number, totalIterations: number, precisionError = 0.3125, precisionTarget = 0.2) => ({
+		precisionError,
+		precisionTarget,
+		completedIterations,
+		totalIterations,
+	});
+
+	it('reads the ± against the target with power tools', () => {
+		expect(runningReadout(at(500, 1000), true)).toBe('±0.313% → 0.20%');
+		expect(runningReadout(at(500, 1000, 0.1234, 0.05), true, 'EP')).toBe('±0.123 → 0.05 EP');
+	});
+
+	it('reads how far the run is in whole percent without power tools, rounded down, and calculating before it has a total', () => {
+		expect(runningReadout(at(500, 1000), false)).toBe('50%');
+		expect(runningReadout(at(999, 1000), false)).toBe('99%');
+		expect(runningReadout(at(1000, 1000), false, 'EP')).toBe('100%');
+		expect(runningReadout(at(0, 0), false)).toBe('calculating');
+	});
+
+	it('reads nothing for a run with no target, with power tools or without', () => {
+		expect(runningReadout(at(500, 1000, 0, 0), true)).toBeUndefined();
+		expect(runningReadout(at(500, 1000, 0, 0), false)).toBeUndefined();
 	});
 });
 

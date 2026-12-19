@@ -22,7 +22,7 @@ type WarriorInputs struct {
 }
 
 const (
-	SpellFlagBleed = core.SpellFlagAgentReserved1
+	SpellFlagBleed = core.SpellFlagBleed
 )
 
 const (

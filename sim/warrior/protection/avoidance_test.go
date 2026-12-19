@@ -29,7 +29,7 @@ func TestABossMeetsTheAvoidanceOfTheSheet(t *testing.T) {
 	for name, chance := range map[string][2]float64{
 		"dodge": {warrior.GetTotalDodgeChanceAsDefender(swing, table), sheet[proto.PseudoStat_PseudoStatDodgePercent]},
 		"parry": {warrior.GetTotalParryChanceAsDefender(swing, table), sheet[proto.PseudoStat_PseudoStatParryPercent]},
-		"block": {warrior.GetTotalBlockChanceAsDefender(table), sheet[proto.PseudoStat_PseudoStatBlockPercent]},
+		"block": {warrior.GetTotalBlockChanceAsDefender(swing, table), sheet[proto.PseudoStat_PseudoStatBlockPercent]},
 	} {
 		if got, want := chance[0]*100, chance[1]-0.6; math.Abs(got-want) > 1e-6 {
 			t.Errorf("%s is %.2f%% against a boss, want %.2f%%", name, got, want)

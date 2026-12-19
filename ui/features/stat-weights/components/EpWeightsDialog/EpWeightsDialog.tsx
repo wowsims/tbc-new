@@ -1,6 +1,6 @@
 import { PrecisionOptions, type PrecisionText } from '@features/components/PrecisionOptions';
 import { showsEpRatios } from '@features/results/model/sim_results';
-import { runningPrecisionLine } from '@features/results/model/target_precision';
+import { runningReadout } from '@features/results/model/target_precision';
 import { ErrorOutcomeType, type StatWeightsResult } from '@generated/proto/api';
 import { Stat } from '@generated/proto/common';
 import i18n from '@i18n/config';
@@ -10,9 +10,10 @@ import { usePlayerStore } from '@sim/hooks/usePlayerStore';
 import { useSimStore } from '@sim/hooks/useSimStore';
 import { useStatWeights } from '@sim/hooks/useStatWeights';
 import { useStoreSubscribe } from '@sim/hooks/useStoreSubscribe';
+import { useUiStore } from '@sim/hooks/useUiStore';
 import { Stats, UnitStat } from '@sim/proto/stats';
 import { precisionRunnable } from '@sim/settings/precision';
-import type { StatWeightActionSettings } from '@sim/settings/stat_weight_settings';
+import { STAT_WEIGHTS_PRECISION_DEFAULTS, type StatWeightActionSettings } from '@sim/settings/stat_weight_settings';
 import { subscribePlayerField, subscribeStatWeightsChange } from '@sim/state/subscriptions';
 import { Button } from '@ui-kit/Button';
 import { Dialog } from '@ui-kit/Dialog';
@@ -68,6 +69,7 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 	const [progress, setProgress] = useState<ProgressTrackerState>({ stage: 'initializing' });
 	const progressRef = useRef<ProgressTrackerHandle>(null);
 	const statProgressRef = useRef<EpStatProgressHandle>(null);
+	const powerTools = useUiStore('showPowerTools');
 	const {
 		isRunning,
 		isAborting,
@@ -79,9 +81,9 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 			if (metrics.finalWeightResult) return;
 			// Every stat's lanes run in the same rounds and leave together at the count, so the lanes done would read 0 until
 			// the end: the bar counts the iterations and each stat shows its own progress below it. A Target ± run's title
-			// reads its widest EP ± against the target.
+			// reads its widest EP ± against the target with power tools, and how far the run is without them.
 			progressRef.current?.setProgress({
-				title: runningPrecisionLine(metrics, i18n.t('sidebar.buttons.stat_weights.modal.ep')),
+				title: runningReadout(metrics, powerTools, i18n.t('sidebar.buttons.stat_weights.modal.ep')),
 				current: metrics.completedIterations,
 				total: metrics.totalIterations,
 			});
@@ -112,7 +114,10 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 		[epReferenceStat, dpsReferenceStat, hpsReferenceStat, displayMetrics.healing],
 	);
 	const isReferenceStat = useCallback((stat: UnitStat) => stat.isStat() && referenceStats.includes(stat.getStat()), [referenceStats]);
-	const precision = useStoreSubscribe(subscribeStatWeightsChange(settings), () => settings.precision);
+	const savedPrecision = useStoreSubscribe(subscribeStatWeightsChange(settings), () => settings.precision);
+	// The precision block is a power tool. Without it a calculation takes the defaults and leaves the saved precision
+	// alone.
+	const precision = powerTools ? savedPrecision : STAT_WEIGHTS_PRECISION_DEFAULTS;
 	// What an empty Iterations field runs, shown as its placeholder.
 	const defaultIterations = useSimStore('iterations');
 	const epRatios = useStoreSubscribe(subscribePlayerField(player, 'epRatios'), () => player.getEpRatios());
@@ -245,16 +250,18 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 					{!editOnly && (
 						<>
 							<EpReferenceOptions epStats={epStats} epReferenceStat={epReferenceStat} displayMetrics={displayMetrics} />
-							<PrecisionOptions
-								model={settings}
-								storeSubscribe={subscribeStatWeightsChange}
-								precisionMode={precision.precisionMode}
-								defaultIterations={defaultIterations}
-								idPrefix="ep-precision"
-								text={precisionText}
-								maxDecimalDigits={4}
-								disabled={isRunning}
-							/>
+							{powerTools && (
+								<PrecisionOptions
+									model={settings}
+									storeSubscribe={subscribeStatWeightsChange}
+									precisionMode={precision.precisionMode}
+									defaultIterations={defaultIterations}
+									idPrefix="ep-precision"
+									text={precisionText}
+									maxDecimalDigits={4}
+									disabled={isRunning}
+								/>
+							)}
 						</>
 					)}
 					<p>

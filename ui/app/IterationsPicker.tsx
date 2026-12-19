@@ -10,8 +10,12 @@ export interface IterationsPickerProps {
 	sim: Sim;
 }
 
-/** The run's precision as a line that opens its settings: Target ± and its target, or the iteration count. */
+/**
+ * The run's precision as a line that opens its settings: Target ± and its target, or the iteration count. A power tool;
+ * without it a run takes the defaults (`Sim.getRunPrecision`).
+ */
 export const IterationsPicker = ({ sim }: IterationsPickerProps) => {
+	const shown = useStore(sim.store, s => s.ui.showPowerTools);
 	const precisionMode = useStore(sim.store, s => s.sim.precisionMode);
 	const iterations = useStore(sim.store, s => s.sim.iterations);
 	const target = useStore(sim.store, s => s.sim.target);
@@ -19,6 +23,8 @@ export const IterationsPicker = ({ sim }: IterationsPickerProps) => {
 		precisionMode === 'target'
 			? i18n.t('sidebar.precision.summary_target', { target: formatToNumber(target, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) })
 			: i18n.t('sidebar.precision.summary_iterations', { iterations: formatToNumber(iterations) });
+
+	if (!shown) return null;
 
 	return (
 		<div className="flex w-full items-center justify-between gap-2" data-testid="iterations-picker">

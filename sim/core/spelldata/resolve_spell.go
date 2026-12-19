@@ -93,6 +93,8 @@ func SpellConfig(unit *core.Unit, s *Spell, opts ...SpellOpt) core.SpellConfig {
 		Cast:        castConfig(unit, s),
 
 		MissileSpeed: float64(s.Speed),
+		// No CastRequirement from the row (s.CastRequirement()) until a class writes Unit.ShapeshiftForm
+		// and registers the caster auras it names: until then a spell with a form or aura would never cast.
 	}
 	applyCost(&config, s)
 	// A spell with Fixed Travel Time flies for its Speed in seconds at any distance. TBC's core has no
@@ -114,6 +116,13 @@ func SpellConfig(unit *core.Unit, s *Spell, opts ...SpellOpt) core.SpellConfig {
 	if s.IsBleed() {
 		config.DamageMultiplier = 1
 		config.ThreatMultiplier = 1
+	}
+	// A bleed on the spell misses a bleed-immune target in full. One on the periodic effect alone, as
+	// Rake's and Lacerate's, keeps only the Dot off it: the direct hit lands.
+	if s.IsBleed() {
+		config.Flags |= core.SpellFlagBleed
+	} else if s.AppliesBleed() {
+		config.Flags |= core.SpellFlagBleedDot
 	}
 
 	// The spell first, the caller's options on top, so an option sees what the spell filled. The reach is
@@ -190,7 +199,7 @@ func threatMultiplier(s *Spell) float64 {
 }
 
 // A spell another spell or an aura casts: it is out of the rotation Melee and Magic put it in, it
-// does not feed on-cast effects, and it has no cast, cost, cooldown or flat threat
+// does not feed on-cast effects, and it has no cast, cost, cooldown, flat threat or form requirement
 // of its own even when it shares the row of the ability that casts it. Its damage and healing are
 // still measured, its casts are not: the metrics aggregator counts no cast for a passive spell.
 func Proc() SpellOpt {
@@ -198,6 +207,7 @@ func Proc() SpellOpt {
 		config.Flags |= core.SpellFlagPassiveSpell | core.SpellFlagNoOnCastComplete
 		config.Flags &^= core.SpellFlagAPL
 		config.Cast = core.CastConfig{}
+		config.CastRequirement = core.CastRequirement{}
 		config.ManaCost = core.ManaCostOptions{}
 		config.RageCost = core.RageCostOptions{}
 		config.EnergyCost = core.EnergyCostOptions{}
@@ -227,6 +237,18 @@ func Flags(flags core.SpellFlag) SpellOpt {
 func RemoveFlags(flags core.SpellFlag) SpellOpt {
 	return func(config *core.SpellConfig, _ *Spell) {
 		config.Flags &^= flags
+	}
+}
+
+// What the game files require of the caster's form and auras.
+func (s *Spell) CastRequirement() core.CastRequirement {
+	return core.CastRequirement{
+		Forms:             s.StanceMask,
+		ExcludedForms:     s.StanceExclude,
+		CasterForm:        s.CastableInCasterForm(),
+		NotShapeshifted:   s.NotShapeshifted(),
+		CasterAura:        s.CasterAura,
+		ExcludeCasterAura: s.ExcludeCasterAura,
 	}
 }
 
@@ -293,10 +315,20 @@ func rowFlags(s *Spell) core.SpellFlag {
 		if s.SuppressesWeaponProcs() || s.NeedsAShield() {
 			flags |= core.SpellFlagSuppressWeaponProcs
 		}
+		// A row of only dummies and casts of other spells hands its hit on, as Execute's dummy does, so its
+		// sim spell takes no Suppress Procs flag.
+		if s.SuppressesCasterProcs() {
+			flags |= core.SpellFlagSuppressCasterProcs
+		}
+		if s.SuppressesTargetProcs() {
+			flags |= core.SpellFlagSuppressTargetProcs
+		}
 	}
 	if s.IsBinary() {
 		flags |= core.SpellFlagBinary
 	}
+	// No SpellFlagNoActiveDefense from the row until each flagged spell is checked: the rows also flag
+	// Pounce, Ravage, Shiv, Cheap Shot and Sap, which would lose dodge, parry and block.
 	// No armor flag on periodic physical damage: every bleed tick ignores armor (EV-0019), which is
 	// what core does with a physical tick that lacks SpellFlagApplyArmorReduction.
 	// Helpful decides who the APL casts the spell on, so it follows the first effect's target. An

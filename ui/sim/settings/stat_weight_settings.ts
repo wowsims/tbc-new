@@ -9,8 +9,8 @@ import { patchKeyed, seedKeyed, SimStore, StatWeightsSlice } from '../state/sim_
 import { subscribeStatWeightsChange } from '../state/subscriptions';
 import { precisionFromProto, type PrecisionSettings, precisionToProto } from './precision';
 
-// The Max matches the Simulate sidebar's default.
-export const STAT_WEIGHTS_PRECISION_DEFAULTS: PrecisionSettings = { precisionMode: 'target', iterations: 0, target: 0.1, maxIterationMultiplier: 100 };
+// No Max: a run goes on until every stat reaches its target, as in Forever.
+export const STAT_WEIGHTS_PRECISION_DEFAULTS: PrecisionSettings = { precisionMode: 'target', iterations: 0, target: 0.1, maxIterationMultiplier: 0 };
 
 // Stat-weight modal settings. Values live in the sim store
 // (`statWeights[player.storeKey]`) with a version counter; persists itself to

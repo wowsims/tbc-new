@@ -50,10 +50,11 @@ let host: IndividualSimHost<any>;
 let simulateLane: Mock<(options: SweepLaneRun) => Promise<object>>;
 let abortType: Mock<(typeMask: number) => Promise<void>>;
 
-const setup = (simDisabled = false) => {
+// The sweep is a power tool, so most cases turn them on.
+const setup = (simDisabled = false, showPowerTools = true) => {
 	abortType = vi.fn(async () => {});
 	simulateLane = vi.fn(async (options: SweepLaneRun) => makeSweepLane(options.iterations, sweepStepDps(options)));
-	({ host, store, settings } = makeStatSweepHost({ simulateLane: simulateLane as never, abortType, simDisabled }));
+	({ host, store, settings } = makeStatSweepHost({ simulateLane: simulateLane as never, abortType, simDisabled, showPowerTools }));
 	// Most cases run a fixed count. The Target ± cases pick their mode themselves.
 	settings.set({ precisionMode: 'iterations' });
 };
@@ -168,6 +169,15 @@ describe('StatSweepDialog', () => {
 			await renderAction();
 
 			expect(action()).toBeNull();
+		});
+
+		it('stays hidden without power tools, and shows once they are turned on', async () => {
+			setup(false, false);
+			await renderAction();
+			expect(action()).toBeNull();
+
+			await act(async () => patchSlice(store, 'ui', { showPowerTools: true }));
+			expect(action()).not.toBeNull();
 		});
 	});
 
@@ -866,5 +876,30 @@ describe('StatSweepDialog', () => {
 		});
 
 		expect(abortType).toHaveBeenCalledWith(RequestTypes.StatSweep);
+	});
+
+	it('cancels a run when Show power tools is turned off, which takes the dialog away', async () => {
+		simulateLane.mockImplementation(() => new Promise(() => {}));
+		await openDialog();
+		await run();
+		abortType.mockClear();
+
+		await act(async () => patchSlice(store, 'ui', { showPowerTools: false }));
+
+		expect(action()).toBeNull();
+		expect(dialog()).toBeNull();
+		expect(abortType).toHaveBeenCalledWith(RequestTypes.StatSweep);
+	});
+
+	it('does not reopen the dialog when power tools are turned back on', async () => {
+		await openDialog();
+		expect(dialog()).not.toBeNull();
+
+		await act(async () => patchSlice(store, 'ui', { showPowerTools: false }));
+		expect(dialog()).toBeNull();
+		await act(async () => patchSlice(store, 'ui', { showPowerTools: true }));
+
+		expect(action()).not.toBeNull();
+		expect(dialog()).toBeNull();
 	});
 });

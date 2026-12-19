@@ -37,6 +37,7 @@ const metric = (name: string, overrides: Record<string, unknown> = {}) => {
 		avgCastThreat: 5,
 		landedHits: 10,
 		landedTicks: 0,
+		landedRolls: 10,
 		avgHitHealing: 10,
 		avgHitThreat: 5,
 		hpm: 3,

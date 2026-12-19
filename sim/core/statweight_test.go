@@ -181,13 +181,18 @@ var (
 	fireHitUnitStat   = stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatSchoolHitPercentFire)
 )
 
-// TBC weighs melee hit, spell hit and expertise rating above the baseline only: a run below would measure points the
-// player already has toward a cap. Every other stat runs on both sides, the hit and crit percents included.
-func TestStatWeightsWeighHitAndExpertiseRatingAboveTheBaselineOnly(t *testing.T) {
+// TBC weighs melee hit, spell hit and expertise rating and every hit percent above the baseline only: a run below
+// would measure points the player already has toward a cap. Every other stat runs on both sides, the crit percents
+// included.
+func TestStatWeightsWeighHitAndExpertiseAboveTheBaselineOnly(t *testing.T) {
 	aboveOnly := []stats.UnitStat{
 		hitRatingUnitStat,
 		stats.UnitStatFromStat(stats.SpellHitRating),
 		stats.UnitStatFromStat(stats.ExpertiseRating),
+		meleeHitUnitStat,
+		rangedHitUnitStat,
+		stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatSpellHitPercent),
+		fireHitUnitStat,
 	}
 	for _, c := range []struct {
 		name         string
@@ -286,7 +291,7 @@ func TestStatWeightsDropTheRatingBehindAWeighedPercent(t *testing.T) {
 	}
 }
 
-// A school's hit percent steps by 10 spell hit rating's worth of percent and is weighed per spell hit rating point.
+// A school's hit percent steps up by 10 spell hit rating's worth of percent and is weighed per spell hit rating point.
 // Deciding a run calculates the weights every round from the same stat data, so the conversion must not pile up.
 func TestStatWeightsWeighSchoolHitPerSpellHitRating(t *testing.T) {
 	const perPercent = 23.2
@@ -295,8 +300,8 @@ func TestStatWeightsWeighSchoolHitPerSpellHitRating(t *testing.T) {
 			return statWeightResult(syntheticBaselineDps + map[stats.UnitStat]float64{agilityUnitStat: 1, fireHitUnitStat: perPercent}[stat]*mod)
 		})
 	fire := requests.StatSimRequests[slices.IndexFunc(requests.StatSimRequests, func(r *proto.StatWeightsStatRequestData) bool { return r.StatData.UnitStat == int32(fireHitUnitStat) })]
-	if want := 10 / SpellHitRatingPerHitPercent; math.Abs(fire.StatData.ModHigh-want) > 1e-12 || math.Abs(fire.StatData.ModLow+want) > 1e-12 {
-		t.Fatalf("fire hit steps %v and %v, want ±%v percent", fire.StatData.ModLow, fire.StatData.ModHigh, want)
+	if want := 10 / SpellHitRatingPerHitPercent; math.Abs(fire.StatData.ModHigh-want) > 1e-12 || fire.StatData.ModLow != 0 {
+		t.Fatalf("fire hit steps %v and %v, want +%v percent", fire.StatData.ModLow, fire.StatData.ModHigh, want)
 	}
 	stepAbove := fire.StatData.ModHigh
 

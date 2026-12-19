@@ -1116,6 +1116,10 @@ export class ActionMetrics {
 		return this.combinedMetrics.landedTicks;
 	}
 
+	get landedRolls() {
+		return this.combinedMetrics.landedRolls;
+	}
+
 	get hitAttempts() {
 		return this.combinedMetrics.hitAttempts;
 	}
@@ -1452,6 +1456,8 @@ export class TargetedActionMetrics {
 	readonly landedHitsRaw: number;
 	readonly landedTicksRaw: number;
 	readonly hitAttempts: number;
+	readonly landedRollsRaw: number;
+	private readonly rollAttempts: number;
 
 	constructor(data: TargetedActionMetricsProto, { iterations, duration }: TargetedActionMetricsOptions) {
 		this.iterations = iterations;
@@ -1476,6 +1482,12 @@ export class TargetedActionMetrics {
 		} else if (this.data.hits == 0 && this.data.ticks > 0) {
 			this.hitAttempts += this.data.casts;
 		}
+
+		// Ticks that roll their own hit are attempts of their own, and a tick miss is the only sign that they
+		// roll: a hit-capped row of them reads 0% over its casts as it would over its ticks.
+		const ticksRoll = this.data.tickMisses > 0;
+		this.landedRollsRaw = this.landedHitsRaw + (ticksRoll ? this.landedTicksRaw : 0);
+		this.rollAttempts = ticksRoll ? this.landedRollsRaw + this.data.misses + this.data.tickMisses + this.data.dodges + this.data.parries : this.hitAttempts;
 	}
 
 	get damage() {
@@ -1679,6 +1691,10 @@ export class TargetedActionMetrics {
 		return this.landedTicksRaw / this.iterations;
 	}
 
+	get landedRolls() {
+		return this.landedRollsRaw / this.iterations;
+	}
+
 	get avgHit() {
 		const lhr = this.landedHitsRaw;
 		return lhr == 0 ? 0 : (this.data.damage - this.data.tickDamage) / lhr;
@@ -1707,11 +1723,11 @@ export class TargetedActionMetrics {
 	}
 
 	get misses() {
-		return this.data.misses / this.iterations;
+		return (this.data.misses + this.data.tickMisses) / this.iterations;
 	}
 
 	get missPercent() {
-		return (this.data.misses / this.hitAttempts) * 100;
+		return ((this.data.misses + this.data.tickMisses) / this.rollAttempts) * 100;
 	}
 
 	get dodges() {
@@ -1719,7 +1735,7 @@ export class TargetedActionMetrics {
 	}
 
 	get dodgePercent() {
-		return (this.data.dodges / this.hitAttempts) * 100;
+		return (this.data.dodges / this.rollAttempts) * 100;
 	}
 
 	get parries() {
@@ -1727,7 +1743,7 @@ export class TargetedActionMetrics {
 	}
 
 	get parryPercent() {
-		return (this.data.parries / this.hitAttempts) * 100;
+		return (this.data.parries / this.rollAttempts) * 100;
 	}
 
 	get hits() {
@@ -1846,6 +1862,7 @@ export class TargetedActionMetrics {
 				critTicks: sum(actions.map(a => a.data.critTicks)),
 				resistedCritTicks: sum(actions.map(a => a.data.resistedCritTicks)),
 				misses: sum(actions.map(a => a.data.misses)),
+				tickMisses: sum(actions.map(a => a.data.tickMisses)),
 				dodges: sum(actions.map(a => a.data.dodges)),
 				parries: sum(actions.map(a => a.data.parries)),
 				blocks: sum(actions.map(a => a.data.blocks)),

@@ -15,7 +15,7 @@ func (rogue *Rogue) registerAmbushSpell() {
 		SpellSchool:    ambushRank.SpellSchool,
 		DefenseType:    ambushRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,
-		Flags:          core.SpellFlagMeleeMetrics | SpellFlagBuilder | core.SpellFlagAPL,
+		Flags:          core.SpellFlagMeleeMetrics | SpellFlagBuilder | core.SpellFlagAPL | core.SpellFlagNoActiveDefense,
 		ClassSpellMask: RogueSpellAmbush,
 		MaxRange:       core.MaxMeleeRange,
 
@@ -44,7 +44,7 @@ func (rogue *Rogue) registerAmbushSpell() {
 			baseDamage := baseDamage +
 				spell.Unit.MHNormalizedWeaponDamage(sim, spell.MeleeAttackPower(target))
 
-			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialNoBlockDodgeParry)
+			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
 
 			if result.Landed() {
 				rogue.AddComboPoints(sim, 1, spell.ComboPointMetrics())

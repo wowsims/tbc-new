@@ -2,7 +2,7 @@ import type { ProgressMetrics } from '@generated/proto/api';
 import i18n from '@i18n/config';
 import type { SimResult } from '@sim/proto/sim_result';
 import { isPrecisionRun } from '@sim/settings/precision';
-import { formatToNumber } from '@sim/utils/format';
+import { formatToNumber, formatToPercent } from '@sim/utils/format';
 
 const formatPrecision = (value: number, digits = 2) => formatToNumber(value, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 // A target keeps the decimals it was entered with, two to four.
@@ -34,4 +34,22 @@ export const runningPrecisionLine = ({ precisionError, precisionTarget }: Pick<P
 	const key = unit === undefined ? 'sidebar.precision.running' : 'sidebar.precision.running_unit';
 	if (!(precisionError > 0)) return i18n.t(`${key}_target`, { target, unit });
 	return i18n.t(key, { error: formatPrecision(precisionError, digits + 1), target, unit });
+};
+
+/** Rounded down, so it reads 100% only at the end. */
+const percentDone = (fraction: number) => formatToPercent(Math.floor(fraction * 100), { maximumFractionDigits: 0 });
+
+/**
+ * A Target ± run's readout while it goes: with power tools its ± against the target. Without them the target is not the
+ * user's to set, so it reads how far the run is, its completed iterations over its total, or "calculating" before it
+ * has a total. Undefined with no target.
+ */
+export const runningReadout = (
+	progress: Pick<ProgressMetrics, 'precisionError' | 'precisionTarget' | 'completedIterations' | 'totalIterations'>,
+	powerTools: boolean,
+	unit?: string,
+) => {
+	if (powerTools || !(progress.precisionTarget > 0)) return runningPrecisionLine(progress, unit);
+	if (!(progress.totalIterations > 0)) return i18n.t('sidebar.results.progress.calculating');
+	return percentDone(progress.completedIterations / progress.totalIterations);
 };

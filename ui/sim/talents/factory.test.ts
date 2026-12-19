@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { Class } from '@generated/proto/common';
 import { describe, expect, it } from 'vitest';
 
-import { classTalentsConfig, normalizeTalentString } from './factory';
+import { classTalentsConfig, normalizeTalentString, talentStringToProto } from './factory';
 import { mageTalentsConfig } from './mage';
 
 const MAGE_DEFAULT = '2500052300030150330125--053500031003001';
@@ -52,5 +52,22 @@ describe('normalizeTalentString', () => {
 			const config = classTalentsConfig[Class[`Class${className[0].toUpperCase()}${className.slice(1)}` as keyof typeof Class]];
 			expect(normalizeTalentString(build, config), `${className} ${build}`).toBe(build);
 		});
+	});
+});
+
+describe('talentStringToProto', () => {
+	// The engine takes a one-point talent for any digit above 0, so a digit of 2 on one must not read as unspent.
+	it('takes a one-point talent for any digit above zero', () => {
+		const config = [
+			{
+				talents: [
+					{ fieldName: 'single', maxPoints: 1 },
+					{ fieldName: 'ranked', maxPoints: 3 },
+					{ fieldName: 'unspent', maxPoints: 1 },
+				],
+			},
+		];
+		const proto = talentStringToProto({ single: false, ranked: 0, unspent: true }, '230', config as never);
+		expect(proto).toEqual({ single: true, ranked: 3, unspent: false });
 	});
 });

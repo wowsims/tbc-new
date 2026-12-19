@@ -127,6 +127,27 @@ export const SettingsDialog = ({ open, onOpenChange, host }: SettingsDialogProps
 		[],
 	);
 
+	const showPowerToolsConfig = useMemo(
+		(): BooleanPickerConfig<Sim> => ({
+			id: 'simui-show-power-tools',
+			label: i18n.t('info.options.feature_toggles.show_power_tools'),
+			labelTooltip: i18n.t('info.options.feature_toggles.show_power_tools_tooltip'),
+			layout: 'inline',
+			storeSubscribe: (subject: Sim) => subscribeUiField(subject, 'showPowerTools'),
+			getValue: (subject: Sim) => subject.getShowPowerTools(),
+			setValue: (subject: Sim, newValue: boolean) => {
+				trackEvent({
+					action: 'settings',
+					category: 'show-power-tools',
+					label: 'update',
+					value: newValue,
+				});
+				subject.setShowPowerTools(newValue);
+			},
+		}),
+		[],
+	);
+
 	const showQuickSwapConfig = useMemo(
 		(): BooleanPickerConfig<Sim> => ({
 			id: 'simui-show-quick-swap',
@@ -212,6 +233,9 @@ export const SettingsDialog = ({ open, onOpenChange, host }: SettingsDialogProps
 				</div>
 				<div className="w-1/2 pr-2" data-testid="show-experimental-picker">
 					<BooleanPicker modObject={sim} config={showExperimentalConfig} />
+				</div>
+				<div className="w-1/2 pr-2" data-testid="show-power-tools-picker">
+					<BooleanPicker modObject={sim} config={showPowerToolsConfig} />
 				</div>
 				<div className="w-1/2 pr-2" data-testid="show-quick-swap-picker">
 					<BooleanPicker modObject={sim} config={showQuickSwapConfig} />

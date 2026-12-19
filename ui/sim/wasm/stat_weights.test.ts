@@ -156,7 +156,7 @@ describe('runConcurrentStatWeights', () => {
 		expect(pool.statWeightCompute.mock.calls[0][0]).toBe(states[4].weightsCalc);
 	});
 
-	// TBC weighs melee hit, spell hit and expertise rating above the baseline only, and Go sends their requestLow unset.
+	// TBC weighs melee hit, spell hit and expertise rating and the hit percents above the baseline only, and Go sends their requestLow unset.
 	it('runs a stat whose requestLow is unset as its one lane above the baseline, and never a block of a missing request', async () => {
 		const requests = statWeightRequests(200);
 		expect(requests.statSimRequests[1].requestLow).toBeUndefined();

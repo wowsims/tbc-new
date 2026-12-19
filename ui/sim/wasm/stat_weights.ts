@@ -29,7 +29,7 @@ export const runConcurrentStatWeights = async (
 	if (signals.abort.isTriggered()) return failure(abortedOutcome());
 	const rule = requests.rule!;
 	// The rule's lane order: the baseline, then each stat's run below the baseline where it has one and its run above. TBC
-	// weighs melee hit, spell hit and expertise rating above the baseline only, so their requestLow is unset.
+	// weighs melee hit, spell hit and expertise rating and the hit percents above the baseline only, so their requestLow is unset.
 	const lanes = [
 		requests.baseRequest!,
 		...requests.statSimRequests.flatMap(({ requestLow, requestHigh }) => (requestLow ? [requestLow, requestHigh!] : [requestHigh!])),

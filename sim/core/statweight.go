@@ -188,6 +188,8 @@ func buildStatWeightRequests(swr *proto.StatWeightsRequest) *proto.StatWeightReq
 	}
 
 	// Do half the iterations with a positive, and half with a negative value for better accuracy.
+	// Hit and expertise keep only the positive half: they stop counting at a cap, so a run below the
+	// baseline near one measures points the player already has and overstates the next ones.
 	const defaultStatMod = 10.0 // match to the impact of a single gem for secondaries
 	statModsLow := make([]float64, stats.UnitStatsLen)
 	statModsHigh := make([]float64, stats.UnitStatsLen)
@@ -244,6 +246,9 @@ func buildStatWeightRequests(swr *proto.StatWeightsRequest) *proto.StatWeightReq
 
 		statModsHigh[stat] = statMod
 		statModsLow[stat] = -statMod
+		if strings.Contains(statName, "HitPercent") {
+			statModsLow[stat] = 0
+		}
 
 		// If a school-specific Hit/Crit percentage stat is being
 		// weighed, then remove the base Rating stat from the request to

@@ -95,14 +95,6 @@ func (spell *Spell) CanQueue(sim *Simulation, target *Unit) bool {
 		return false
 	}
 
-	if !spell.CanCompleteCast(sim, target, false) {
-		return false
-	}
-
-	if spell.Flags.Matches(SpellFlagSwapped) {
-		return false
-	}
-
 	// Apply SQW leniency to any pending hardcasts
 	if spell.Flags.Matches(SpellFlagChanneled) && spell.Unit.Hardcast.Expires > sim.CurrentTime+MaxSpellQueueWindow {
 		return false
@@ -119,6 +111,11 @@ func (spell *Spell) CanQueue(sim *Simulation, target *Unit) bool {
 	}
 
 	if spell.waitsForCastEnd(sim) {
+		return false
+	}
+
+	// These change no state, so the cheap timer checks may run first.
+	if !spell.CanCompleteCast(sim, target, false) || spell.Flags.Matches(SpellFlagSwapped) {
 		return false
 	}
 

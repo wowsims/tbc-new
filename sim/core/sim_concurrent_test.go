@@ -66,21 +66,10 @@ func combinerBlocks(t *testing.T, debug bool) []*proto.RaidSimResult {
 	var blocks []*proto.RaidSimResult
 	seed := int64(100)
 	for _, iterations := range []int32{7, 13, 5} {
-		target := &proto.Target{Name: "target", Level: 73, MinBaseDamage: 300, SwingSpeed: 2, Stats: stats.Stats{stats.Health: 1e6}.ToProtoArray()}
 		block := core.RunRaidSim(&proto.RaidSimRequest{
 			SimOptions: &proto.SimOptions{RandomSeed: seed, Iterations: iterations, Debug: debug, SaveAllValues: true},
-			Raid: &proto.Raid{
-				Parties: []*proto.Party{{Players: []*proto.Player{{
-					Name:       "Tank",
-					Race:       proto.Race_RaceHuman,
-					Class:      proto.Class_ClassHunter,
-					Spec:       &proto.Player_Hunter{},
-					Equipment:  &proto.EquipmentSpec{},
-					BonusStats: &proto.UnitStats{Stats: stats.Stats{stats.Health: 20000}.ToProtoArray()},
-				}}}},
-				Tanks: []*proto.UnitReference{{Type: proto.UnitReference_Player, Index: 0}},
-			},
-			Encounter: &proto.Encounter{Duration: 60, Targets: []*proto.Target{target, googleProto.Clone(target).(*proto.Target), googleProto.Clone(target).(*proto.Target)}},
+			Raid:       combinerBlocksRaid(),
+			Encounter:  combinerBlocksEncounter(),
 		})
 		if block.Error != nil {
 			t.Fatal(block.Error.Message)
@@ -89,6 +78,25 @@ func combinerBlocks(t *testing.T, debug bool) []*proto.RaidSimResult {
 		seed += int64(iterations)
 	}
 	return blocks
+}
+
+func combinerBlocksRaid() *proto.Raid {
+	return &proto.Raid{
+		Parties: []*proto.Party{{Players: []*proto.Player{{
+			Name:       "Tank",
+			Race:       proto.Race_RaceHuman,
+			Class:      proto.Class_ClassHunter,
+			Spec:       &proto.Player_Hunter{},
+			Equipment:  &proto.EquipmentSpec{},
+			BonusStats: &proto.UnitStats{Stats: stats.Stats{stats.Health: 20000}.ToProtoArray()},
+		}}}},
+		Tanks: []*proto.UnitReference{{Type: proto.UnitReference_Player, Index: 0}},
+	}
+}
+
+func combinerBlocksEncounter() *proto.Encounter {
+	target := &proto.Target{Name: "target", Level: 73, MinBaseDamage: 300, SwingSpeed: 2, Stats: stats.Stats{stats.Health: 1e6}.ToProtoArray()}
+	return &proto.Encounter{Duration: 60, Targets: []*proto.Target{target, googleProto.Clone(target).(*proto.Target), googleProto.Clone(target).(*proto.Target)}}
 }
 
 func marshalled(t *testing.T, result *proto.RaidSimResult) []byte {
@@ -139,5 +147,48 @@ func TestCombinerWeighsByTheFinalTotal(t *testing.T) {
 	player := got.RaidMetrics.Parties[0].Players[0]
 	if len(seeds) == 0 || !slices.Equal(player.DeathSeeds, seeds) || player.ChanceOfDeath == 0 {
 		t.Errorf("death seeds %v at a chance of death of %v, want every block's %v sorted", player.DeathSeeds, player.ChanceOfDeath, seeds)
+	}
+}
+
+// Blocks at consecutive seeds roll the same iterations one run does, so their combined hit ranges count the same
+// hits with the same lowest and highest values.
+func TestCombinedHitRangesMatchOneRun(t *testing.T) {
+	blocks := combinerBlocks(t, false)
+	var total int32
+	for _, block := range blocks {
+		total += block.IterationsDone
+	}
+	whole := core.RunRaidSim(&proto.RaidSimRequest{
+		SimOptions: &proto.SimOptions{RandomSeed: 100, Iterations: total, SaveAllValues: true},
+		Raid:       combinerBlocksRaid(),
+		Encounter:  combinerBlocksEncounter(),
+	})
+	if whole.Error != nil {
+		t.Fatal(whole.Error.Message)
+	}
+	got := core.CombineConcurrentSimResults(blocks, false)
+
+	checked := 0
+	wantActions := whole.RaidMetrics.Parties[0].Players[0].Actions
+	gotActions := got.RaidMetrics.Parties[0].Players[0].Actions
+	for _, wantAction := range wantActions {
+		i := slices.IndexFunc(gotActions, func(a *proto.ActionMetrics) bool { return googleProto.Equal(a.Id, wantAction.Id) })
+		if i < 0 {
+			t.Fatalf("the combined result lacks action %v", wantAction.Id)
+		}
+		for j, wantTarget := range wantAction.Targets {
+			gotTarget := gotActions[i].Targets[j]
+			for kind, want := range wantTarget.Ranges {
+				gotRange := gotTarget.Ranges[kind]
+				if gotRange.GetAggregatorData().GetN() != want.AggregatorData.N || gotRange.GetMin() != want.Min || gotRange.GetMax() != want.Max ||
+					math.Abs(gotRange.GetAvg()-want.Avg) > 1e-9*want.Avg {
+					t.Errorf("action %v target %d kind %d: combined %+v, one run %+v", wantAction.Id, j, kind, gotRange, want)
+				}
+				checked++
+			}
+		}
+	}
+	if checked == 0 {
+		t.Fatal("the run recorded no hit ranges")
 	}
 }

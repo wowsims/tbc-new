@@ -38,9 +38,9 @@ const damageBreakdownGroup = (metric: ActionMetrics, { crush }: AttackBreakdownO
 };
 
 const castsGroup = (metric: ActionMetrics, { crush }: AttackBreakdownOptions = {}): MetricsCombinedTooltipGroup => {
-	const landed = metric.landedHits || metric.casts;
+	const landed = metric.landedRolls || metric.casts;
 	const blocked = metric.blocks + metric.blockedCrits;
-	const hits = (metric.landedHits || metric.casts - metric.totalMisses) - blocked - (crush ? metric.crushes : 0);
+	const hits = (metric.landedRolls || metric.casts - metric.totalMisses) - blocked - (crush ? metric.crushes : 0);
 	return {
 		spellSchool: metric.spellSchool,
 		totalPercentage: 100,
@@ -146,7 +146,7 @@ export const damageBreakdownTooltip = (metric: ActionMetrics, options?: AttackBr
 );
 
 export const castsTooltip = (metric: ActionMetrics, options?: AttackBreakdownOptions) =>
-	(!metric.landedHits && !metric.totalMisses) || metric.isPassiveAction ? null : <MetricsCombinedTooltip groups={[castsGroup(metric, options)]} />;
+	(!metric.landedRolls && !metric.totalMisses) || metric.isPassiveAction ? null : <MetricsCombinedTooltip groups={[castsGroup(metric, options)]} />;
 
 export const hitsTooltip = (metric: ActionMetrics, options?: AttackBreakdownOptions) =>
 	!metric.landedHits && !metric.landedTicks ? null : <MetricsCombinedTooltip groups={hitGroups(metric, options)} />;

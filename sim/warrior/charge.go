@@ -35,7 +35,7 @@ func (war *Warrior) registerCharge() {
 	war.RegisterSpell(core.SpellConfig{
 		ActionID:       actionID,
 		SpellSchool:    core.SpellSchoolPhysical,
-		Flags:          core.SpellFlagAPL,
+		Flags:          core.SpellFlagAPL | core.SpellFlagMovesToTarget,
 		ClassSpellMask: SpellMaskCharge,
 		MinRange:       chargeMinRange,
 		MaxRange:       chargeRank.MaxRange,

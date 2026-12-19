@@ -158,7 +158,8 @@ func (encounter *Encounter) GetMetricsProto() *proto.EncounterMetrics {
 type Target struct {
 	Unit
 
-	AI TargetAI
+	AI       TargetAI
+	Schedule TargetSchedule // Set by the AI that spawns and despawns the target, nil for none.
 }
 
 func NewTarget(options *proto.Target, targetIndex int32) *Target {
@@ -173,6 +174,7 @@ func NewTarget(options *proto.Target, targetIndex int32) *Target {
 		Label:       "Target " + strconv.Itoa(int(targetIndex)+1),
 		Level:       options.Level,
 		MobType:     options.MobType,
+		BleedImmune: options.BleedImmune,
 		auraTracker: newAuraTracker(),
 		stats:       unitStats,
 		PseudoStats: stats.NewPseudoStats(),

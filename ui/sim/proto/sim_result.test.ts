@@ -215,6 +215,37 @@ describe('TargetedActionMetrics blocked-crit and crush getters', () => {
 	});
 });
 
+describe('miss percent of ticks that roll their own hit', () => {
+	const metrics = (over: Partial<TargetedActionMetricsProto>) =>
+		new TargetedActionMetrics(TargetedActionMetricsProto.create(over), { iterations: 2, duration: 100 });
+
+	it('takes the tick rolls of a spell that lands only ticks as its miss attempts, not its casts', () => {
+		const m = metrics({ casts: 10, ticks: 80, critTicks: 10, tickMisses: 10 });
+		expect(m.missPercent).toBe(10);
+		expect(m.totalMissesPercent).toBe(10);
+		expect(m.misses).toBe(5);
+		expect(m.landedRolls).toBe(45);
+	});
+
+	it('joins direct and tick rolls in the miss percent and keeps the crit percent over the direct rolls', () => {
+		const blast = metrics({ casts: 10, hits: 7, crits: 2, misses: 1 });
+		const ticks = metrics({ ticks: 27, critTicks: 3, tickMisses: 10 });
+		const merged = TargetedActionMetrics.merge([blast, ticks]);
+		expect(ticks.missPercent).toBe(25);
+		expect(merged.missPercent).toBeCloseTo(22);
+		expect(merged.misses).toBe(5.5);
+		expect(merged.landedRolls).toBe(19.5);
+		expect(merged.critPercent).toBe(20);
+	});
+
+	it('keeps the hit attempts of a DoT whose ticks roll no hit', () => {
+		// TBC's hit attempts of a DoT are its casts and its misses.
+		const m = metrics({ casts: 10, misses: 1, ticks: 50, critTicks: 5 });
+		expect(m.missPercent).toBeCloseTo(100 / 11);
+		expect(m.landedRolls).toBe(0);
+	});
+});
+
 describe('SimResult.iterations', () => {
 	const iterationsOf = async (requestId: string, requested: number, done: number) => {
 		const request = RaidSimRequest.create({ requestId, raid: Raid.create(), encounter: Encounter.create(), simOptions: { iterations: requested } });

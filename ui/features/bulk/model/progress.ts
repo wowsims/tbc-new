@@ -9,7 +9,7 @@ export interface BulkProgress {
 	current?: number;
 	total?: number;
 	secondsRemaining?: number;
-	/** Only the sim stages carry these; the candidate stages report a time estimate alone. */
+	/** Only the sim stages carry these, and only with power tools; the candidate stages report a time estimate alone. */
 	iterations?: { completed: number; total: number };
 	/** With a Target ±, the ranking's ± and its target, then its settled pairs once the rows meet the target. */
 	precision?: string;
@@ -48,9 +48,9 @@ export const constraintsProgress = (checked: number, total: number): BulkProgres
 /**
  * Null where there is no update to report: an unusable estimate leaves the last frame up. The bar reads the run's
  * completed iterations over its total. The ranking's runner lowers that total to hold the fraction shown while its rule's
- * projection rises, so the time left reads the projection itself.
+ * projection rises, so the time left reads the projection itself. The iterations and the ranking's ± are power tools.
  */
-export const simProgress = (progress: ProgressMetrics, title: string, startedAt: number, now: number): BulkProgress | null => {
+export const simProgress = (progress: ProgressMetrics, title: string, startedAt: number, now: number, powerTools: boolean): BulkProgress | null => {
 	const { completedIterations, totalIterations, projectedIterations } = progress;
 	const expected = projectedIterations > completedIterations ? projectedIterations : totalIterations;
 	const elapsedSeconds = (now - startedAt) / 1000;
@@ -64,8 +64,8 @@ export const simProgress = (progress: ProgressMetrics, title: string, startedAt:
 		current: completedIterations,
 		total: totalIterations,
 		secondsRemaining,
-		iterations: { completed: completedIterations, total: totalIterations },
-		precision: rankingPrecisionLine(progress),
+		iterations: powerTools ? { completed: completedIterations, total: totalIterations } : undefined,
+		precision: powerTools ? rankingPrecisionLine(progress) : undefined,
 	};
 };
 

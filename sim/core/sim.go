@@ -28,7 +28,7 @@ type Simulation struct {
 
 	Options *proto.SimOptions
 
-	rand        Rand
+	rand        *SplitMix64
 	rseed       int64
 	currentSeed int64
 
@@ -437,6 +437,9 @@ func newSimWithEnv(env *Environment, simOptions *proto.SimOptions, signals simsi
 // testing we use a separate rand object for each RandomFloat callsite,
 // distinguished by the label string.
 func (sim *Simulation) RandomFloat(label string) float64 {
+	if !sim.isTest {
+		return sim.rand.NextFloat64()
+	}
 	return sim.labelRand(label).NextFloat64()
 }
 
@@ -864,21 +867,18 @@ func (sim *Simulation) AddPendingAction(pa *PendingAction) {
 	pa.cancelled = false
 	// The queue is sorted with the next action at the end, and most new actions
 	// are near-term, so scan from the end to find the insertion point.
-	pas := sim.pendingActions
-	k := len(pas)
+	pas := append(sim.pendingActions, pa)
+	k := len(pas) - 1
 	for k > 1 {
 		v := pas[k-1]
 		if v.NextActionAt < pa.NextActionAt || (v.NextActionAt == pa.NextActionAt && v.Priority >= pa.Priority) {
+			pas[k] = v
 			k--
 			continue
 		}
 		break
 	}
-	pas = append(pas, pa)
-	if k < len(pas)-1 {
-		copy(pas[k+1:], pas[k:])
-		pas[k] = pa
-	}
+	pas[k] = pa
 	sim.pendingActions = pas
 }
 
