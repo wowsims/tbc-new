@@ -312,6 +312,8 @@ func rowFlags(s *Spell) core.SpellFlag {
 	if s.IsBinary() {
 		flags |= core.SpellFlagBinary
 	}
+	// No SpellFlagNoActiveDefense from the row until each flagged spell is checked: the rows also flag
+	// Pounce, Ravage, Shiv, Cheap Shot and Sap, which would lose dodge, parry and block.
 	// No armor flag on periodic physical damage: every bleed tick ignores armor (EV-0019), which is
 	// what core does with a physical tick that lacks SpellFlagApplyArmorReduction.
 	// Helpful decides who the APL casts the spell on, so it follows the first effect's target. An

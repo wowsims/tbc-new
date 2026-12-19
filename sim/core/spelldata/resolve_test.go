@@ -103,6 +103,17 @@ func TestRowFlagsFollowTheLogs(t *testing.T) {
 	if rowFlags(Find(25231)).Matches(core.SpellFlagSuppressWeaponProcs) {
 		t.Error("Cleave rolls no weapon procs")
 	}
+	for _, id := range []int32{11269, 26884, 11585, 34580} {
+		if !Find(id).NoActiveDefense() {
+			t.Errorf("%d %s can be dodged, parried or blocked", id, Find(id).Name)
+		}
+		if rowFlags(Find(id)).Matches(core.SpellFlagNoActiveDefense) {
+			t.Errorf("%d %s takes No Active Defense from the row before it is checked per spell", id, Find(id).Name)
+		}
+	}
+	if Find(26862).NoActiveDefense() {
+		t.Error("Sinister Strike cannot be dodged, parried or blocked")
+	}
 }
 
 // A dot takes its spell power when it is applied (EV-0020).
