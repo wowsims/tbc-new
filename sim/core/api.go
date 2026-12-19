@@ -99,6 +99,28 @@ func StatWeightCompute(request *proto.StatWeightsCalcRequest) *proto.StatWeights
 	return computeStatWeights(request)
 }
 
+func StatSweepAsync(request *proto.StatSweepRequest, progress chan *proto.ProgressMetrics, requestId string) {
+	runWithRequestId(requestId, progress, func(err *proto.ErrorOutcome) *proto.ProgressMetrics {
+		return &proto.ProgressMetrics{FinalSweepResult: &proto.StatSweepResult{Error: err}}
+	}, func(signals simsignals.Signals) {
+		// A panic outside every sim's recover, in the setup or in the rule's decision, ends the run with its error.
+		result := func() (result *proto.StatSweepResult) {
+			defer RecoverUnlessTest(request.GetBaseRequest().GetSimOptions().GetIsTest(), func(err *proto.ErrorOutcome) { result = &proto.StatSweepResult{Error: err} })
+			return runStatSweep(request, progress, signals)
+		}()
+		progress <- &proto.ProgressMetrics{FinalSweepResult: result}
+	})
+}
+
+// The lanes and rule of one stat's sweep, for a run the browser schedules.
+func StatSweepRequests(request *proto.StatSweepRequest) *proto.StatSweepRequestsData {
+	data, err := buildStatSweepRequests(request)
+	if err != nil {
+		return &proto.StatSweepRequestsData{Error: err}
+	}
+	return data
+}
+
 /**
  * Runs multiple iterations of the sim with a full raid.
  */

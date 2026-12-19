@@ -351,6 +351,7 @@ message SavedGearSet {
 	UnitStats bonus_stats_stats = 3;
 }
 
+// How the EP calculation and the stat sweep size their runs.
 enum PrecisionMode {
 	PrecisionModeUnknown = 0;
 	PrecisionModeIterations = 1;
@@ -366,6 +367,29 @@ message SavedStatWeightSettings {
 	int32 iterations = 5; // The iterations mode's count; 0 runs the global sim iteration count.
 	double target_ci = 6; // The 90% ± of each EP to reach.
 	int32 max_iteration_multiplier = 7; // Caps a stat's iterations, both sides together, at this many thousand; 0 means no cap.
+}
+
+enum StatSweepMetric {
+	StatSweepMetricUnknown = 0; // Reads as DPS.
+	StatSweepMetricDps = 1;
+	StatSweepMetricHps = 2;
+	StatSweepMetricTps = 3;
+	StatSweepMetricDtps = 4;
+	StatSweepMetricTmi = 5;
+}
+
+// The stat sweep's last setup; an unset range, step or target reads as the default.
+message SavedStatSweepSettings {
+	int32 api_version = 1;
+	repeated UIStat stats = 2;
+	double range = 3;
+	double step = 4;
+	PrecisionMode precision_mode = 5;
+	int32 iterations = 6; // The iterations mode's count; 0 runs the global sim iteration count.
+	double target_ci = 7; // In the units of the metric picked when the run starts.
+	int32 max_iteration_multiplier = 8; // Caps a step's iterations at this many thousand; 0 means no cap.
+	StatSweepMetric metric = 9; // The plotted metric; a run's Target ± follows the one picked when it starts.
+	bool hide_spread = 10; // Leaves the ± 1 standard deviation band off the chart; unset shows it.
 }
 
 // Local storage data for other settings.

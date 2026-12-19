@@ -340,6 +340,163 @@ func TestRoundDecideRejectsARoundItCannotDecide(t *testing.T) {
 	}
 }
 
+// A made-up sweep lane: every iteration's five values, uniform around the metric's mean with the lane's spread. Lanes
+// with the same key repeat each other's values, and a spread of +Inf makes values whose stdev is not a number.
+type madeUpSweepLane struct {
+	key    int32
+	spread float64
+}
+
+func (lane madeUpSweepLane) player(round, maxIterations int32) *proto.UnitMetrics {
+	start := int(round) * rounds.BlockIterations
+	n := min(rounds.BlockIterations, int(maxIterations)-start)
+	metric := func(index int) *proto.DistributionMetrics {
+		values := make([]float64, n)
+		for i := range values {
+			x := uint64(lane.key+1)*0x9E3779B97F4A7C15 ^ uint64(start+i+1)*0xBF58476D1CE4E5B9 ^ uint64(index+1)*0x94D049BB133111EB
+			x ^= x >> 31
+			x *= 0xBF58476D1CE4E5B9
+			x ^= x >> 27
+			values[i] = 1000*float64(index+1) + 10*float64(lane.key) + lane.spread*(float64(x>>11)/(1<<53)-0.5)
+		}
+		return &proto.DistributionMetrics{AllValues: values}
+	}
+	return &proto.UnitMetrics{Dps: metric(0), Hps: metric(1), Threat: metric(2), Dtps: metric(3), Tmi: metric(4)}
+}
+
+// A spread whose 90 % ± comes down to 1 at about this many iterations.
+func sweepSpreadFor(iterations float64) float64 {
+	return math.Sqrt(12) * math.Sqrt(iterations) / rounds.Z90
+}
+
+// Runs the sweep rule held in memory and, beside it, RoundDecide with the state round-tripped as bytes, until the run
+// ends, and fails on the first round where the two decide apart or report other lanes. Returns the rounds decided and
+// the last round's lanes.
+func checkRoundDecideMatchesTheSweepRule(t *testing.T, name string, rule *proto.RoundRule, lanes []madeUpSweepLane) (int32, *proto.StatSweepResult) {
+	t.Helper()
+	held := rounds.NewSweep(rule)
+	var state *proto.RoundState
+	for round := range int32(10000) {
+		live := held.Live()
+		request := &proto.RoundDecideRequest{Rule: rule, State: state, Round: round, Live: live}
+		blocks := make([]rounds.MetricValues, len(live))
+		for i, lane := range live {
+			player := lanes[lane].player(round, rule.MaxIterations)
+			request.Blocks = append(request.Blocks, &proto.RoundBlock{Lane: lane, Player: player})
+			blocks[i] = held.Extract(lane, onePlayerResult(player))
+		}
+		got := RoundDecide(request)
+		want := held.Decide(round, live, blocks)
+		if got.Error != nil {
+			t.Fatalf("%s, round %d: RoundDecide failed %v", name, round, got.Error)
+		}
+		if got.End != want.End || got.ProjectedIterations != want.ProjectedIterations || !slices.Equal(got.Leave, want.Leave) ||
+			math.Float64bits(got.PrecisionError) != math.Float64bits(held.ErrorCi) {
+			t.Fatalf("%s, round %d: RoundDecide ends %v, projects %d, leaves %v at ± %v; the rule ends %v, projects %d, leaves %v at ± %v",
+				name, round, got.End, got.ProjectedIterations, got.Leave, got.PrecisionError, want.End, want.ProjectedIterations, want.Leave, held.ErrorCi)
+		}
+		if (got.PrecisionError > 0) != (rule.Sweep.TargetCi > 0) {
+			t.Fatalf("%s, round %d: RoundDecide carries ± %v at a target of %v", name, round, got.PrecisionError, rule.Sweep.TargetCi)
+		}
+		gotBytes, _ := googleProto.MarshalOptions{Deterministic: true}.Marshal(got.Sweep)
+		wantBytes, _ := googleProto.MarshalOptions{Deterministic: true}.Marshal(held.Result())
+		if !slices.Equal(gotBytes, wantBytes) {
+			t.Fatalf("%s, round %d: RoundDecide reports %v, the rule %v", name, round, got.Sweep, held.Result())
+		}
+		if want.End {
+			return round + 1, got.Sweep
+		}
+		state = roundTrip(t, got.State)
+	}
+	t.Fatalf("%s: the run never ended", name)
+	return 0, nil
+}
+
+// Every round's decision and lanes of the stateless decision equal the rule's held in memory: with a target, where lanes
+// leave in different rounds, at the cap, at a count with a short last block, for a capped stat and for a lane whose
+// stdev is not a number.
+func TestRoundDecideMatchesTheSweepRule(t *testing.T) {
+	sweepRule := func(lanes []madeUpSweepLane, upward int32, target float64, maxIterations int32, metric proto.PrecisionMetric) *proto.RoundRule {
+		return &proto.RoundRule{MaxIterations: maxIterations, Sweep: &proto.StatSweepRule{
+			Metric: metric, TargetCi: target, Lanes: int32(len(lanes)), UpwardLanes: upward,
+		}}
+	}
+	apart := []madeUpSweepLane{{0, sweepSpreadFor(1500)}, {1, sweepSpreadFor(3000)}, {2, sweepSpreadFor(500)}, {3, sweepSpreadFor(6000)}, {4, sweepSpreadFor(2200)}}
+	capped := []madeUpSweepLane{{0, sweepSpreadFor(2500)}, {1, sweepSpreadFor(2500)}, {2, sweepSpreadFor(1200)}, {2, sweepSpreadFor(1200)}, {2, sweepSpreadFor(1200)}, {2, sweepSpreadFor(1200)}, {6, sweepSpreadFor(4000)}}
+	notANumber := []madeUpSweepLane{{0, math.Inf(1)}, {1, sweepSpreadFor(2000)}, {2, sweepSpreadFor(3000)}}
+	tps := proto.PrecisionMetric_PrecisionMetricTps
+	for _, c := range []struct {
+		name       string
+		rule       *proto.RoundRule
+		lanes      []madeUpSweepLane
+		minRounds  int32
+		cappedLane int
+	}{
+		{"Target ±", sweepRule(apart, 3, 1, math.MaxInt32, tps), apart, 50, -1},
+		{"Target ± at the cap", sweepRule(apart, 3, 1, 2250, tps), apart, 23, -1},
+		{"fixed with a short last block", sweepRule(apart, 3, 0, 1250, tps), apart, 13, -1},
+		{"a capped stat, Target ±", sweepRule(capped, 6, 1, math.MaxInt32, proto.PrecisionMetric_PrecisionMetricDps), capped, 30, 2},
+		{"a capped stat, fixed", sweepRule(capped, 6, 0, 1250, proto.PrecisionMetric_PrecisionMetricDps), capped, 13, 2},
+		{"a stdev that is not a number", sweepRule(notANumber, 3, 1, math.MaxInt32, proto.PrecisionMetric_PrecisionMetricTmi), notANumber, 20, -1},
+	} {
+		decided, result := checkRoundDecideMatchesTheSweepRule(t, c.name, c.rule, c.lanes)
+		if decided < c.minRounds {
+			t.Errorf("%s: the run ended after %d rounds, want at least %d to compare", c.name, decided, c.minRounds)
+		}
+		if c.cappedLane >= 0 && (!result.Lanes[c.cappedLane].Capped || !result.Lanes[c.cappedLane+3].Dropped) {
+			t.Errorf("%s: %v, want lane %d capped and lane %d dropped", c.name, result.Lanes, c.cappedLane, c.cappedLane+3)
+		}
+	}
+}
+
+// A stat sweep round whose lanes are not the lanes the state has not seen leave, whose state is another run's, whose
+// rule's lanes do not add up, or whose block lacks a metric or holds another count than the round's fails with a message.
+func TestRoundDecideRejectsASweepRoundItCannotDecide(t *testing.T) {
+	lanes := []madeUpSweepLane{{0, 40}, {1, 40}, {2, 40}, {3, 40}}
+	rule := &proto.RoundRule{MaxIterations: 1000, Sweep: &proto.StatSweepRule{Lanes: 3, UpwardLanes: 2}}
+	request := func(state *proto.RoundState, round int32, live ...int32) *proto.RoundDecideRequest {
+		request := &proto.RoundDecideRequest{Rule: rule, State: state, Round: round, Live: live}
+		for _, lane := range live {
+			request.Blocks = append(request.Blocks, &proto.RoundBlock{Lane: lane, Player: lanes[lane].player(round, rule.MaxIterations)})
+		}
+		return request
+	}
+	first := RoundDecide(request(nil, 0, 0, 1, 2))
+	if first.Error != nil {
+		t.Fatalf("a whole round fails with %v", first.Error)
+	}
+	laneOneLeft := roundTrip(t, first.State)
+	laneOneLeft.SweepLanes[1].Left = true
+	if got := RoundDecide(request(laneOneLeft, 1, 0, 2)); got.Error != nil {
+		t.Fatalf("the round after lane 1 left fails with %v", got.Error)
+	}
+	noUpwardLane := request(nil, 0, 0, 1, 2)
+	noUpwardLane.Rule = &proto.RoundRule{MaxIterations: 1000, Sweep: &proto.StatSweepRule{Lanes: 3}}
+	noTmi := request(nil, 0, 0, 1, 2)
+	noTmi.Blocks[1].Player.Tmi = nil
+	short := request(nil, 0, 0, 1, 2)
+	short.Blocks[2].Player.Dtps.AllValues = short.Blocks[2].Player.Dtps.AllValues[1:]
+	sixMetrics := roundTrip(t, first.State)
+	sixMetrics.SweepLanes[1].Metrics = append(sixMetrics.SweepLanes[1].Metrics, &proto.MetricSums{})
+	noMetrics := roundTrip(t, first.State)
+	noMetrics.SweepLanes[2].Metrics = nil
+	for name, request := range map[string]*proto.RoundDecideRequest{
+		"a missing lane":          request(nil, 0, 0, 2),
+		"a lane that left":        request(laneOneLeft, 1, 0, 1, 2),
+		"another run's state":     request(&proto.RoundState{Rounds: 1, SweepLanes: make([]*proto.StatSweepLaneState, 2)}, 1, 0, 1, 2),
+		"a lane with six metrics": request(sixMetrics, 1, 0, 1, 2),
+		"a lane with no metrics":  request(noMetrics, 1, 0, 1, 2),
+		"no upward lane":          noUpwardLane,
+		"a block with no TMI":     noTmi,
+		"a short block":           short,
+		"a lane past the rule":    request(nil, 0, 0, 1, 2, 3),
+	} {
+		if got := RoundDecide(request); got.Error.GetMessage() == "" || strings.Contains(got.Error.GetMessage(), "Stack Trace") || got.State != nil {
+			t.Errorf("%s: got %v, want an error message", name, got)
+		}
+	}
+}
+
 // The progress counts stay in the int32 range and keep their ratio past it, and carry no total before a Target ± run's
 // first decision.
 func TestLaneProgressCountsFitInt32(t *testing.T) {
