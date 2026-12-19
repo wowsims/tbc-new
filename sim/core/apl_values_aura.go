@@ -49,6 +49,97 @@ func (value *APLValueAuraIsActive) String() string {
 	return fmt.Sprintf("Aura Active(%s)", value.aura.String())
 }
 
+// The aura with one id on each target, read on the targets that are up, each copy as Aura Is Active reads it.
+// A target that is up without such an aura counts as one without it active.
+type targetAuras struct {
+	auraID              ActionID
+	auras               AuraArray
+	reactionTime        time.Duration
+	includeReactionTime bool
+}
+
+func (rot *APLRotation) newTargetAuras(auraId *proto.ActionID, includeReactionTime bool) *targetAuras {
+	if auraId == nil {
+		return nil
+	}
+	actionID := ProtoToActionID(auraId)
+	auras := make(AuraArray, len(rot.unit.Env.AllUnits))
+	for _, target := range rot.unit.Env.Encounter.AllTargetUnits {
+		auras[target.UnitIndex] = target.GetAuraByID(actionID)
+	}
+	if auras.IsEmpty() {
+		rot.ValidationMessage(proto.LogLevel_Warning, "Could not find an aura for %s on Target(s)", actionID)
+		return nil
+	}
+	return &targetAuras{
+		auraID:              actionID,
+		auras:               auras,
+		reactionTime:        rot.unit.ReactionTime,
+		includeReactionTime: includeReactionTime,
+	}
+}
+func (value *targetAuras) isActiveOn(sim *Simulation, target *Unit) bool {
+	aura := value.auras.Get(target)
+	if aura == nil || !aura.IsActive() {
+		return false
+	}
+	return !value.includeReactionTime || aura.TimeActive(sim) >= value.reactionTime
+}
+
+type APLValueAuraIsActiveOnAllTargets struct {
+	DefaultAPLValueImpl
+	*targetAuras
+}
+
+func (rot *APLRotation) newValueAuraIsActiveOnAllTargets(config *proto.APLValueAuraIsActiveOnAllTargets, _ *proto.UUID) APLValue {
+	targets := rot.newTargetAuras(config.AuraId, config.IncludeReactionTime)
+	if targets == nil {
+		return nil
+	}
+	return &APLValueAuraIsActiveOnAllTargets{targetAuras: targets}
+}
+func (value *APLValueAuraIsActiveOnAllTargets) Type() proto.APLValueType {
+	return proto.APLValueType_ValueTypeBool
+}
+func (value *APLValueAuraIsActiveOnAllTargets) GetBool(sim *Simulation) bool {
+	for _, target := range sim.Encounter.ActiveTargetUnits {
+		if !value.isActiveOn(sim, target) {
+			return false
+		}
+	}
+	return true
+}
+func (value *APLValueAuraIsActiveOnAllTargets) String() string {
+	return fmt.Sprintf("Aura Active On All Targets(%s)", value.auraID)
+}
+
+type APLValueAuraIsActiveOnAnyTarget struct {
+	DefaultAPLValueImpl
+	*targetAuras
+}
+
+func (rot *APLRotation) newValueAuraIsActiveOnAnyTarget(config *proto.APLValueAuraIsActiveOnAnyTarget, _ *proto.UUID) APLValue {
+	targets := rot.newTargetAuras(config.AuraId, config.IncludeReactionTime)
+	if targets == nil {
+		return nil
+	}
+	return &APLValueAuraIsActiveOnAnyTarget{targetAuras: targets}
+}
+func (value *APLValueAuraIsActiveOnAnyTarget) Type() proto.APLValueType {
+	return proto.APLValueType_ValueTypeBool
+}
+func (value *APLValueAuraIsActiveOnAnyTarget) GetBool(sim *Simulation) bool {
+	for _, target := range sim.Encounter.ActiveTargetUnits {
+		if value.isActiveOn(sim, target) {
+			return true
+		}
+	}
+	return false
+}
+func (value *APLValueAuraIsActiveOnAnyTarget) String() string {
+	return fmt.Sprintf("Aura Active On Any Target(%s)", value.auraID)
+}
+
 type APLValueAuraIsInactive struct {
 	DefaultAPLValueImpl
 	aura                AuraReference

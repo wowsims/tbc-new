@@ -124,3 +124,90 @@ func TestValueTimeUntilTargetDiesInAHealthFight(t *testing.T) {
 		t.Errorf("Time Until Target Dies(0) = %s, want Remaining Time's %s", got, remaining)
 	}
 }
+
+func TestValueActiveOnAllAndAnyTarget(t *testing.T) {
+	request := fakeRageSimRequest()
+	request.Encounter.Targets = append(request.Encounter.Targets,
+		&proto.Target{Name: "second target", Level: 73, MobType: proto.MobType_MobTypeHumanoid, SwingSpeed: 2},
+		&proto.Target{Name: "down target", Level: 73, MobType: proto.MobType_MobTypeHumanoid, SwingSpeed: 2, DisabledAtStart: true},
+	)
+	debuffID, firstOnlyID := ActionID{SpellID: 910401}, ActionID{SpellID: 910402}
+	var debuffs []*Aura
+	var firstOnly *Aura
+	sim, fw, rot := setupFakeRageRotationFrom(request, func(char *Character) {
+		registerTestDotSpell(char)
+		for _, target := range char.Env.Encounter.AllTargetUnits {
+			debuffs = append(debuffs, target.RegisterAura(Aura{Label: "Debuff", ActionID: debuffID, Duration: 30 * time.Second}))
+		}
+		firstOnly = char.Env.Encounter.AllTargetUnits[0].RegisterAura(Aura{Label: "First Target Debuff", ActionID: firstOnlyID, Duration: 30 * time.Second})
+	})
+	fw.ReactionTime = 100 * time.Millisecond
+	targets := sim.Encounter.AllTargetUnits
+	dotSpell := fw.GetSpell(testDotSpellActionID)
+	dotSpell.finalize()
+
+	auraID, dotID := debuffID.ToProto(), testDotSpellActionID.ToProto()
+	auraOnAll := rot.newValueAuraIsActiveOnAllTargets(&proto.APLValueAuraIsActiveOnAllTargets{AuraId: auraID}, nil)
+	auraOnAny := rot.newValueAuraIsActiveOnAnyTarget(&proto.APLValueAuraIsActiveOnAnyTarget{AuraId: auraID}, nil)
+	reactedOnAll := rot.newValueAuraIsActiveOnAllTargets(&proto.APLValueAuraIsActiveOnAllTargets{AuraId: auraID, IncludeReactionTime: true}, nil)
+	reactedOnAny := rot.newValueAuraIsActiveOnAnyTarget(&proto.APLValueAuraIsActiveOnAnyTarget{AuraId: auraID, IncludeReactionTime: true}, nil)
+	dotOnAll := rot.newValueDotIsActiveOnAllTargets(&proto.APLValueDotIsActiveOnAllTargets{SpellId: dotID}, nil)
+	dotOnAny := rot.newValueDotIsActiveOnAnyTarget(&proto.APLValueDotIsActiveOnAnyTarget{SpellId: dotID}, nil)
+
+	check := func(label string, wantAll, wantAny bool) {
+		t.Helper()
+		if auraOnAll.GetBool(sim) != wantAll || auraOnAny.GetBool(sim) != wantAny {
+			t.Errorf("%s: aura on all = %t, on any = %t, want %t, %t", label, auraOnAll.GetBool(sim), auraOnAny.GetBool(sim), wantAll, wantAny)
+		}
+		if dotOnAll.GetBool(sim) != wantAll || dotOnAny.GetBool(sim) != wantAny {
+			t.Errorf("%s: dot on all = %t, on any = %t, want %t, %t", label, dotOnAll.GetBool(sim), dotOnAny.GetBool(sim), wantAll, wantAny)
+		}
+	}
+
+	check("nothing up", false, false)
+
+	sim.CurrentTime = time.Second
+	debuffs[0].Activate(sim)
+	dotSpell.Dot(targets[0]).Apply(sim)
+	check("up on the first target alone", false, true)
+	if reactedOnAny.GetBool(sim) {
+		t.Errorf("Aura Is Active On Any Target with reaction time, just applied = true, want false")
+	}
+	sim.CurrentTime = time.Second + 200*time.Millisecond
+	if !reactedOnAny.GetBool(sim) {
+		t.Errorf("Aura Is Active On Any Target with reaction time, past the reaction time = false, want true")
+	}
+
+	debuffs[1].Activate(sim)
+	dotSpell.Dot(targets[1]).Apply(sim)
+	check("up on both targets that are up, the third down", true, true)
+	if reactedOnAll.GetBool(sim) {
+		t.Errorf("Aura Is Active On All Targets with reaction time, second just applied = true, want false")
+	}
+	sim.CurrentTime = time.Second + 400*time.Millisecond
+	if !reactedOnAll.GetBool(sim) {
+		t.Errorf("Aura Is Active On All Targets with reaction time, past the reaction time = false, want true")
+	}
+
+	debuffs[0].Deactivate(sim)
+	debuffs[1].Deactivate(sim)
+	debuffs[2].Activate(sim)
+	dotSpell.Dot(targets[0]).Deactivate(sim)
+	dotSpell.Dot(targets[1]).Deactivate(sim)
+	dotSpell.Dot(targets[2]).Apply(sim)
+	check("up on the down target alone", false, false)
+
+	firstOnlyOnAll := rot.newValueAuraIsActiveOnAllTargets(&proto.APLValueAuraIsActiveOnAllTargets{AuraId: firstOnlyID.ToProto()}, nil)
+	firstOnlyOnAny := rot.newValueAuraIsActiveOnAnyTarget(&proto.APLValueAuraIsActiveOnAnyTarget{AuraId: firstOnlyID.ToProto()}, nil)
+	firstOnly.Activate(sim)
+	if firstOnlyOnAll.GetBool(sim) || !firstOnlyOnAny.GetBool(sim) {
+		t.Errorf("aura only the first target has, up there: on all = %t, on any = %t, want false, true", firstOnlyOnAll.GetBool(sim), firstOnlyOnAny.GetBool(sim))
+	}
+
+	missing := ActionID{SpellID: 910499}.ToProto()
+	if rot.newValueAuraIsActiveOnAllTargets(&proto.APLValueAuraIsActiveOnAllTargets{AuraId: missing}, nil) != nil ||
+		rot.newValueAuraIsActiveOnAnyTarget(&proto.APLValueAuraIsActiveOnAnyTarget{}, nil) != nil ||
+		rot.newValueDotIsActiveOnAnyTarget(&proto.APLValueDotIsActiveOnAnyTarget{SpellId: missing}, nil) != nil {
+		t.Errorf("an aura no target has, no aura id or an unknown DoT spell resolved, want no value")
+	}
+}
