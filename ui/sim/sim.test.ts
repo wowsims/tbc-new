@@ -4,10 +4,13 @@ import {
 	type ComputeStatsRequest,
 	ErrorOutcome,
 	ErrorOutcomeType,
+	Player as PlayerProto,
 	Raid,
 	RaidSimRequest,
 	RaidSimResult,
 	SimPrecision,
+	StatWeightsResult,
+	StatWeightsTargetMetric,
 } from '@generated/proto/api';
 import { EquipmentSpec, Profession, Stat } from '@generated/proto/common';
 import { SimDatabase } from '@generated/proto/db';
@@ -26,6 +29,7 @@ const mocks = vi.hoisted(() => ({
 	isWasm: vi.fn(() => Promise.resolve(false)),
 	getNumWorkers: vi.fn(() => 1),
 	computeStats: vi.fn(() => new Promise(() => {})),
+	statWeightsAsync: vi.fn(),
 	reforgeOptimizeAsync: vi.fn(),
 	loadLeftoversIfNecessary: vi.fn(),
 }));
@@ -38,6 +42,7 @@ vi.mock('./workers/worker_pool', () => ({
 		isWasm = mocks.isWasm;
 		raidSimAsync = mocks.raidSimAsync;
 		computeStats = mocks.computeStats;
+		statWeightsAsync = mocks.statWeightsAsync;
 		reforgeOptimizeAsync = mocks.reforgeOptimizeAsync;
 	},
 }));
@@ -101,6 +106,45 @@ const makeSim = ({ iterations = 100, profession = Profession.ProfessionUnknown, 
 	vi.spyOn(sim, 'makeRaidSimRequest').mockImplementation(() => makeRequest(iterations, profession));
 	return sim;
 };
+
+describe('Sim.statWeights', () => {
+	const player = {
+		getParty: () => ({ getBuffs: () => undefined }),
+		getRaidIndex: () => 0,
+		toProto: () => PlayerProto.create(),
+	} as never;
+
+	const requestFor = async (options?: Parameters<Sim['statWeights']>[5]) => {
+		const sim = makeSim();
+		sim.setIterations(4321);
+		mocks.statWeightsAsync.mockReset().mockResolvedValue(StatWeightsResult.create());
+		await sim.statWeights(player, [Stat.StatAgility], [], Stat.StatStrength, vi.fn(), options);
+		return mocks.statWeightsAsync.mock.calls[0][0];
+	};
+
+	// The count the EP dialog shows as its empty Iterations field's placeholder.
+	it("runs the sim's own count with no options, with no target, and divides HPS by the EP reference", async () => {
+		const request = await requestFor();
+		expect(request.simOptions.iterations).toBe(4321);
+		expect(request.target).toBeUndefined();
+		expect(request.hpsReferenceStat).toBe(Stat.StatStrength);
+	});
+
+	it('runs a given count', async () => {
+		expect((await requestFor({ iterations: 4000 })).simOptions.iterations).toBe(4000);
+	});
+
+	it('sends a target with its cap and metrics, and a given HPS reference', async () => {
+		const request = await requestFor({
+			targetEpCi: 0.05,
+			maxIterationMultiplier: 8,
+			targetMetrics: [StatWeightsTargetMetric.StatWeightsTargetMetricDps],
+			hpsReferenceStat: Stat.StatHealingPower,
+		});
+		expect(request.target).toEqual({ epCi: 0.05, maxIterationMultiplier: 8, metrics: [StatWeightsTargetMetric.StatWeightsTargetMetricDps] });
+		expect(request.hpsReferenceStat).toBe(Stat.StatHealingPower);
+	});
+});
 
 // The settings load is the first callback of `waitForInit`, and it saves what it finds.
 describe('Sim.waitForInit', () => {

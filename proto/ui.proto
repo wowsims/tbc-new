@@ -362,6 +362,10 @@ message SavedStatWeightSettings {
     repeated PseudoStat excluded_pseudo_stats = 2;
     int32 api_version = 3; // Needed in case the Stat or PseudoStat enum orderings ever change
 
+	PrecisionMode precision_mode = 4;
+	int32 iterations = 5; // The iterations mode's count; 0 runs the global sim iteration count.
+	double target_ci = 6; // The 90% ± of each EP to reach.
+	int32 max_iteration_multiplier = 7; // Caps a stat's iterations, both sides together, at this many thousand; 0 means no cap.
 }
 
 // Local storage data for other settings.

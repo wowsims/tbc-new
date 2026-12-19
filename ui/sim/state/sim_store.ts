@@ -206,6 +206,10 @@ export interface ReforgeSlice {
 export interface StatWeightsSlice {
 	excludedStats: Array<number>;
 	excludedPseudoStats: Array<number>;
+	precisionMode: PrecisionMode;
+	iterations: number; // 0 runs the global sim iteration count.
+	target: number; // The 90% ± of each EP to reach.
+	maxIterationMultiplier: number; // Caps a stat's iterations, both sides together, at this many thousand. A 0 means no cap.
 	v: { settings: number };
 }
 

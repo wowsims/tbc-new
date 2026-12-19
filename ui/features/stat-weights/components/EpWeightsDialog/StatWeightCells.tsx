@@ -9,7 +9,7 @@ import { StatWeightValue } from './StatWeightValue';
 export interface StatWeightCellsProps {
 	stat: UnitStat;
 	statWeights?: StatWeightValues;
-	iterations: number;
+	samples: number;
 	epRatio: number;
 	epDelta: number;
 	cellClassName: string;
@@ -21,7 +21,7 @@ const NotApplicable = () => (
 	</span>
 );
 
-export const StatWeightCells = ({ stat, statWeights, iterations, epRatio, epDelta, cellClassName }: StatWeightCellsProps) => {
+export const StatWeightCells = ({ stat, statWeights, samples, epRatio, epDelta, cellClassName }: StatWeightCellsProps) => {
 	const unused = !!statWeights && epRatio === 0;
 	const rounded = epDelta.toFixed(2);
 	const delta = !statWeights || unused || rounded === '0.00' ? undefined : epDelta > 0 ? 'positive' : 'negative';
@@ -34,11 +34,7 @@ export const StatWeightCells = ({ stat, statWeights, iterations, epRatio, epDelt
 				className={clsx('text-right in-data-[stats-type=ep]:hidden', cellClassName, unused && 'text-white/70')}
 				data-unused={unused ? '' : undefined}>
 				{statWeights ? (
-					<StatWeightValue
-						value={stat.getProtoValue(statWeights.weights!)}
-						stdev={stat.getProtoValue(statWeights.weightsStdev!)}
-						iterations={iterations}
-					/>
+					<StatWeightValue value={stat.getProtoValue(statWeights.weights!)} stdev={stat.getProtoValue(statWeights.weightsStdev!)} samples={samples} />
 				) : (
 					<NotApplicable />
 				)}
@@ -52,7 +48,7 @@ export const StatWeightCells = ({ stat, statWeights, iterations, epRatio, epDelt
 					<StatWeightValue
 						value={stat.getProtoValue(statWeights.epValues!)}
 						stdev={stat.getProtoValue(statWeights.epValuesStdev!)}
-						iterations={iterations}
+						samples={samples}
 						className={toneTextClass(delta)}
 						sign={delta}
 					/>

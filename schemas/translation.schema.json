@@ -984,10 +984,13 @@
 						},
 						"max_multiplier": {
 							"type": "string"
+						},
+						"max_multiplier_none": {
+							"type": "string"
 						}
 					},
 					"additionalProperties": false,
-					"required": ["label", "mode_iterations", "mode_target", "iterations", "max_multiplier"]
+					"required": ["label", "mode_iterations", "mode_target", "iterations", "max_multiplier", "max_multiplier_none"]
 				}
 			},
 			"additionalProperties": false,
@@ -8264,6 +8267,12 @@
 						"running_target": {
 							"type": "string"
 						},
+						"running_unit": {
+							"type": "string"
+						},
+						"running_unit_target": {
+							"type": "string"
+						},
 						"running_order": {
 							"type": "string"
 						}
@@ -8281,6 +8290,8 @@
 						"result_cap_reached",
 						"running",
 						"running_target",
+						"running_unit",
+						"running_unit_target",
 						"running_order"
 					]
 				},
@@ -8547,6 +8558,9 @@
 										"not_applicable": {
 											"type": "string"
 										},
+										"simulated_step": {
+											"type": "string"
+										},
 										"column_headers": {
 											"type": "object",
 											"properties": {
@@ -8632,10 +8646,30 @@
 										"death_ep",
 										"current_ep",
 										"not_applicable",
+										"simulated_step",
 										"column_headers",
 										"tooltips",
 										"progress"
 									]
+								},
+								"precision": {
+									"type": "object",
+									"properties": {
+										"target": {
+											"type": "string"
+										},
+										"target_tooltip": {
+											"type": "string"
+										},
+										"iterations_tooltip": {
+											"type": "string"
+										},
+										"max_multiplier_tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["target", "target_tooltip", "iterations_tooltip", "max_multiplier_tooltip"]
 								},
 								"saved_ep_weights": {
 									"type": "object",
@@ -8649,7 +8683,7 @@
 								}
 							},
 							"additionalProperties": false,
-							"required": ["title", "modal", "saved_ep_weights"]
+							"required": ["title", "modal", "precision", "saved_ep_weights"]
 						},
 						"suggest_reforges": {
 							"type": "object",
