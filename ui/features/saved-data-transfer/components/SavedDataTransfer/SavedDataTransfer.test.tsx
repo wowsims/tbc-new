@@ -6,7 +6,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useSavedData } from '@ui-kit/hooks/useSavedData';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { decodeSavedData, encodeSavedData, type SavedDataExport, type SavedDataType } from '../../model/transfer_text';
+import { decodeSavedData, encodeSavedData, MAX_TEXT_LENGTH, type SavedDataExport, type SavedDataType } from '../../model/transfer_text';
 import { SavedDataTransfer } from './SavedDataTransfer';
 
 const trackEvent = vi.hoisted(() => vi.fn());
@@ -71,18 +71,22 @@ describe('SavedDataTransfer', () => {
 		store(KEY, { Council: encounterJson(300), Illidan: encounterJson(600) });
 		await mount();
 		await open('export');
-		await act(async () => {});
 
-		const text = () => screen.getByTestId<HTMLTextAreaElement>('exporter-textarea').value;
-		expect(Object.keys((await decodeSavedData(text())).entries)).toEqual(['Council', 'Illidan']);
+		// The text is deflated through a stream, so it lands a few turns after each change.
+		const exported = async (names: string[]) => {
+			let decoded: SavedDataExport | undefined;
+			await waitFor(async () => {
+				decoded = await decodeSavedData(screen.getByTestId<HTMLTextAreaElement>('exporter-textarea').value);
+				expect(Object.keys(decoded.entries)).toEqual(names);
+			});
+			return decoded!;
+		};
+		await exported(['Council', 'Illidan']);
 
 		await act(async () => {
 			fireEvent.click(tickBox('Council'));
 		});
-		await act(async () => {});
-		const exported = await decodeSavedData(text());
-		expect(exported).toMatchObject({ type: 'encounter', spec: 'SpecDpsWarrior' });
-		expect(Object.keys(exported.entries)).toEqual(['Illidan']);
+		expect(await exported(['Illidan'])).toMatchObject({ type: 'encounter', spec: 'SpecDpsWarrior' });
 	});
 
 	it('saves a name in use under the next free number, leaves identical contents unticked, and steps around preset names', async () => {
@@ -144,5 +148,21 @@ describe('SavedDataTransfer', () => {
 			await encodeSavedData({ type: 'talents', spec: 'SpecMage', entries: { Fire: SavedTalents.toJson(SavedTalents.create({ talentsString: '' })) } }),
 		);
 		expect(screen.getByTestId('importer-problems').textContent).toBe('saved_data_transfer.refused.other_spec');
+	});
+
+	it('refuses a file past the size cap without reading it, after text was pasted', async () => {
+		await mount();
+		await open('import');
+		await paste(await exportOf({ One: encounterJson(100) }));
+		const text = vi.fn(async () => '');
+
+		await act(async () => {
+			fireEvent.change(screen.getByTestId('importer-upload-input'), { target: { files: [{ size: MAX_TEXT_LENGTH + 1, text }] } });
+		});
+		await act(async () => {});
+
+		expect(text).not.toHaveBeenCalled();
+		expect(screen.getByTestId('importer-problems').textContent).toBe('import.file_too_large');
+		expect(screen.queryByTestId('saved-data-tick-list')).toBeNull();
 	});
 });

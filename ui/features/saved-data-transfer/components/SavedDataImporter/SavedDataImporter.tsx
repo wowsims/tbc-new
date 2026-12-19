@@ -43,6 +43,8 @@ export const SavedDataImporter = <T,>({
 	const [text, setText] = useState('');
 	const [plan, setPlan] = useState<ImportPlan<T>>();
 	const [problem, setProblem] = useState<string>();
+	// Apart from `problem`, which the read clears as the text changes: a refused file empties the text too.
+	const [refusedFile, setRefusedFile] = useState<string>();
 	// What the player ticked in the text on show, since a write to the slot from another tab plans that text again.
 	const ticks = useRef(new Map<string, boolean>());
 	// How often the dialog has closed, so a file read that ends after a close leaves the next opening alone.
@@ -52,6 +54,7 @@ export const SavedDataImporter = <T,>({
 		if (!next) {
 			closes.current++;
 			setText('');
+			setRefusedFile(undefined);
 			ticks.current = new Map();
 		}
 		onOpenChange(next);
@@ -59,6 +62,7 @@ export const SavedDataImporter = <T,>({
 
 	const editText = (next: string) => {
 		ticks.current = new Map();
+		setRefusedFile(undefined);
 		setText(next);
 	};
 
@@ -118,7 +122,7 @@ export const SavedDataImporter = <T,>({
 							if (!file) return;
 							if (file.size > MAX_TEXT_LENGTH) {
 								editText('');
-								setProblem(i18n.t('import.file_too_large'));
+								setRefusedFile(i18n.t('import.file_too_large'));
 								return;
 							}
 							const opening = closes.current;
@@ -158,9 +162,9 @@ export const SavedDataImporter = <T,>({
 						)}
 					</>
 				)}
-				{problem && (
+				{(refusedFile ?? problem) && (
 					<p className="mt-2 mb-0 text-danger" role="alert" data-testid="importer-problems">
-						{problem}
+						{refusedFile ?? problem}
 					</p>
 				)}
 			</div>
