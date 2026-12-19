@@ -4,8 +4,10 @@ import (
 	"log"
 	"time"
 
+	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/simsignals"
+	googleProto "google.golang.org/protobuf/proto"
 )
 
 const (
@@ -71,6 +73,10 @@ func runBulkSim(request *proto.BulkSimRequest, progress chan *proto.ProgressMetr
 
 	if err := validateBulkSimRequest(request); err != "" {
 		return &proto.BulkSimResult{Error: &proto.ErrorOutcome{Message: err}}
+	}
+	// equipBulkSimCandidate reads gem colours before a sim would load the request's database.
+	if player, _ := getBulkSimPlayer(request.BaseRequest.Raid); player.GetDatabase() != nil {
+		core.AddToDatabase(player.GetDatabase())
 	}
 
 	candidates := make([]BulkSimCandidate, 0, len(request.Candidates))
@@ -275,4 +281,14 @@ func GetBulkSimBaselineGear(request *proto.BulkSimRequest) *proto.EquipmentSpec 
 		return nil
 	}
 	return player.GetEquipment()
+}
+
+// Dresses the bulk player in a candidate's gear the way the UI dresses the player for a sim:
+// weapon stones follow the weapons, and a meta gem the candidate's final gems (after the gem
+// pass) do not activate is flagged off. The candidate's own spec is left untouched.
+// Mirrors bulkSimCandidateEquipment in ui/sim/wasm/bulk_sim/types.ts.
+func equipBulkSimCandidate(player *proto.Player, gear *proto.EquipmentSpec) {
+	player.Equipment = googleProto.Clone(gear).(*proto.EquipmentSpec)
+	adjustCandidateImbues(player)
+	core.SetMetaGemDisabledFromGems(player.Equipment)
 }

@@ -8,7 +8,7 @@ import { WorkerPool } from '../../workers/worker_pool';
 import { runConcurrentSim } from '../sim';
 import { cleanBulkSimDpsMetrics, mergeBulkSimCandidateResults } from './merge';
 import { BulkSimStageProgressEmitter } from './progress';
-import { ConcurrentBulkSimCandidate, ConcurrentBulkSimCandidateResult, ConcurrentBulkSimCandidateTask } from './types';
+import { bulkSimCandidateEquipment, ConcurrentBulkSimCandidate, ConcurrentBulkSimCandidateResult, ConcurrentBulkSimCandidateTask } from './types';
 
 export type ConcurrentBulkSimCandidateBatchConfig = {
 	completedSimsBase: number;
@@ -38,15 +38,16 @@ const makeBulkSimRequestForCandidate = (
 	// lets culling compare paired differences instead of marginal errors.
 	simRequest.simOptions!.saveAllValues = true;
 	const player = simRequest.raid!.parties[0].players[0];
-	player.equipment = candidate.gear;
+	const gear = Database.getSync().lookupEquipmentSpec(candidate.gear);
+	player.equipment = bulkSimCandidateEquipment(candidate.gear, gear);
 	// Keep weapon stone imbues in sync with this candidate's weapon types, mirroring the
 	// frontend auto-switch so bulk combos use the correct stone (or none). Adjusted from the
 	// base character's: the rule drops a stone for a hand without a sharp or blunt weapon and
 	// has nothing to restore it from, so adjusting a reused request's would carry a dropped
 	// stone over to every candidate after it.
 	const baseConsumables = request.baseRequest!.raid!.parties[0].players[0].consumables;
-	if (baseConsumables && candidate.gear) {
-		player.consumables = Database.getSync().lookupEquipmentSpec(candidate.gear).adjustImbues(baseConsumables);
+	if (baseConsumables) {
+		player.consumables = gear.adjustImbues(baseConsumables);
 	}
 	return simRequest;
 };
