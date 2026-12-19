@@ -42,7 +42,17 @@ message ScalingItemProperties {
     double weapon_damage_min = 2;
     double weapon_damage_max = 3;
     map<int32, double> stats = 4; // for compactness
+
+	// Stats that only apply against a target of the mob type, one entry per mob type.
+	repeated MobTypeStats mob_type_stats = 5;
+
 	int32 ilvl = 6;
+}
+
+// Stats that only apply against a target of one of these mob types.
+message MobTypeStats {
+	repeated MobType mob_types = 1;
+	map<int32, double> stats = 2; // keys are the numeric values of Stat
 }
 
 enum Spec {

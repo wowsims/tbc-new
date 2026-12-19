@@ -826,6 +826,53 @@ message PlayerStats {
 	APLStats rotation_stats = 12;
 
 	repeated PetStats pets = 11;
+
+	// One entry for each mob type the player has a bonus against, whatever mob types the encounter's targets are.
+	repeated MobTypeBonus mob_type_bonuses = 5;
+	// The factors the player's sources deal or restore against the mob types they name, and the stats their
+	// buffs give against them while up, one entry for each source and kind.
+	repeated VersusEffect versus_effects = 16;
+}
+// What the player has against a target of one mob type alone.
+message MobTypeBonus {
+	MobType mob_type = 1;
+	map<int32, double> stats = 2; // keys are the numeric values of Stat
+	double damage_multiplier = 3;
+	double crit_damage_multiplier = 4; // On top of damage_multiplier, for a critical strike alone.
+	// What each source adds to the fields above, one entry per source in the order the sim added them,
+	// leaving out a source whose share nets to nothing.
+	repeated MobTypeBonusSource sources = 5;
+}
+// One source's share of a MobTypeBonus.
+message MobTypeBonusSource {
+	ActionID action_id = 1; // The item, or the spell of an enchant, set bonus, consumable, talent or racial.
+	map<int32, double> stats = 2; // keys are the numeric values of Stat
+	double damage_multiplier = 3;
+	double crit_damage_multiplier = 4;
+}
+// The factor one source's spell deals, restores or adds against a target of any of the mob types, once
+// however many of them the target is, or the stats its buff gives against them while it is up.
+message VersusEffect {
+	int32 item_id = 1; // The worn item, for an item source; 0 for a spell source.
+	string item_name = 2;
+	repeated MobType mob_types = 3;
+	double multiplier = 5;
+	VersusEffectKind kind = 6;
+	ActionID source = 7; // The item, or the spell of a set bonus, an enchant or a consumable.
+	double amount = 9; // The flat amount of a FlatHeal, which states no multiplier.
+	map<int32, double> stats = 10; // The stats of a Stats effect, which states no multiplier.
+}
+enum VersusEffectKind {
+	VersusEffectKindDamage = 0;
+	VersusEffectKindRestore = 1; // The mana, rage or energy the spell restores.
+	VersusEffectKindProcChance = 2; // How likely the source's proc is.
+	VersusEffectKindCritChance = 3; // The crit chance the source adds against the target, as a multiple of its stated amount.
+	VersusEffectKindProcOnly = 4; // The source's proc fires against these targets only.
+	VersusEffectKindDuration = 5; // How long the source's effect lasts on the target.
+	VersusEffectKindEffect = 6; // How strong the source's effect is: the stats, regeneration or heal it states.
+	VersusEffectKindFlatHeal = 7; // The source's heal is the flat amount, whatever it rolls elsewhere.
+	VersusEffectKindHitsNeeded = 8; // The source's proc needs the hits it states divided by the multiplier.
+	VersusEffectKindStats = 9; // The stats the source's proc or on-use buff gives while it is up.
 }
 message PartyStats {
 	repeated PlayerStats players = 1;

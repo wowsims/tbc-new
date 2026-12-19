@@ -1,7 +1,6 @@
 package hunter
 
 import (
-	"slices"
 	"time"
 
 	"github.com/wowsims/tbc/sim/common/shared"
@@ -463,14 +462,16 @@ func (hunter *Hunter) registerSlaying() {
 	var beastMultiplier float64 = spellData.MonsterSlaying.Effect(shared.A_MOD_DAMAGE_DONE_VERSUS, 19).MultiplierAt(hunter.Talents.MonsterSlaying)
 	var humanoidMultiplier float64 = spellData.HumanoidSlaying.Effect(shared.A_MOD_DAMAGE_DONE_VERSUS, 64).MultiplierAt(hunter.Talents.HumanoidSlaying)
 	hunter.Env.RegisterPostFinalizeEffect(func() {
-		for _, at := range hunter.AttackTables {
-			if at.Defender.MobType == proto.MobType_MobTypeHumanoid {
-				at.DamageDealtMultiplier *= humanoidMultiplier
-				at.CritMultiplier *= humanoidMultiplier
-			} else if slices.Contains([]proto.MobType{proto.MobType_MobTypeBeast, proto.MobType_MobTypeGiant, proto.MobType_MobTypeDragonkin}, at.Defender.MobType) {
-				at.DamageDealtMultiplier *= beastMultiplier
-				at.CritMultiplier *= beastMultiplier
-			}
+		if hunter.Talents.HumanoidSlaying > 0 {
+			source := core.ActionID{SpellID: spellData.HumanoidSlaying.ByRank(hunter.Talents.HumanoidSlaying).SpellID}
+			hunter.MultiplyDamageVersus(source, humanoidMultiplier, proto.MobType_MobTypeHumanoid)
+			hunter.MultiplyCritDamageVersus(source, humanoidMultiplier, proto.MobType_MobTypeHumanoid)
+		}
+		if hunter.Talents.MonsterSlaying > 0 {
+			source := core.ActionID{SpellID: spellData.MonsterSlaying.ByRank(hunter.Talents.MonsterSlaying).SpellID}
+			monsters := []proto.MobType{proto.MobType_MobTypeBeast, proto.MobType_MobTypeGiant, proto.MobType_MobTypeDragonkin}
+			hunter.MultiplyDamageVersus(source, beastMultiplier, monsters...)
+			hunter.MultiplyCritDamageVersus(source, beastMultiplier, monsters...)
 		}
 	})
 }

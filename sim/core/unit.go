@@ -155,6 +155,9 @@ type Unit struct {
 	cdTimers []*Timer
 
 	AttackTables                 []*AttackTable
+	mobTypeBonuses               map[proto.MobType]*mobTypeBonus
+	versusSources                []*versusSource
+	versusEffects                []*proto.VersusEffect // The versus effects of the unit's sources, for the stats sheet.
 	DynamicDamageTakenModifiers  []DynamicDamageTakenModifier
 	DynamicHealingTakenModifiers []DynamicHealingTakenModifier
 	Blockhandler                 func(sim *Simulation, spell *Spell, result *SpellResult)
@@ -229,7 +232,7 @@ func (unit *Unit) getSpellDamageValueImpl(spell *Spell, _ *Unit) float64 {
 }
 
 func (unit *Unit) getAttackPowerValueImpl(spell *Spell, target *Unit) float64 {
-	return unit.GetStat(stats.AttackPower) + target.PseudoStats.BonusAttackPower + spell.Unit.AttackTables[target.UnitIndex].MobTypeBonusStats[target.MobType][stats.RangedAttackPower]
+	return unit.GetStat(stats.AttackPower) + target.PseudoStats.BonusAttackPower + spell.VersusStat(target, stats.AttackPower)
 }
 
 // Units can be disabled for several reasons:

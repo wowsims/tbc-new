@@ -36,15 +36,13 @@ func applyConsumeEffects(agent Agent, partyBuffs *proto.PartyBuffs) {
 	}
 
 	if consumables.BattleElixirId != 0 {
-		// Elixir of Demonslaying
+		// Elixir of Demonslaying, named by its spell 11406
 		if consumables.BattleElixirId == 9224 {
 			character.Env.RegisterPostFinalizeEffect(func() {
-				for _, at := range character.AttackTables {
-					at.MobTypeBonusStats[proto.MobType_MobTypeDemon] = at.MobTypeBonusStats[proto.MobType_MobTypeDemon].Add(stats.Stats{
-						stats.AttackPower:       265,
-						stats.RangedAttackPower: 265,
-					})
-				}
+				character.AddMobTypeBonusStats(ActionID{SpellID: 11406}, stats.Stats{
+					stats.AttackPower:       265,
+					stats.RangedAttackPower: 265,
+				}, proto.MobType_MobTypeDemon)
 			})
 		} else {
 			elixir := GetConsumableByID(consumables.BattleElixirId)
@@ -733,14 +731,12 @@ func registerStaticImbue(agent Agent, imbueId int32) {
 		if imbueId == 29453 {
 			character.AddStat(stats.RangedCritPercent, -(14 / PhysicalCritRatingPerCritPercent))
 		}
-	case 28891: // Consecrated Sharpening Stone
+	case 28891: // Consecrated Sharpening Stone, item 23122, named by its spell
 		character.Env.RegisterPostFinalizeEffect(func() {
-			for _, at := range character.AttackTables {
-				at.MobTypeBonusStats[proto.MobType_MobTypeUndead] = at.MobTypeBonusStats[proto.MobType_MobTypeUndead].Add(stats.Stats{
-					stats.AttackPower:       100,
-					stats.RangedAttackPower: 100,
-				})
-			}
+			character.AddMobTypeBonusStats(ActionID{SpellID: 28891}, stats.Stats{
+				stats.AttackPower:       100,
+				stats.RangedAttackPower: 100,
+			}, proto.MobType_MobTypeUndead)
 		})
 	}
 }

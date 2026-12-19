@@ -749,18 +749,7 @@ func init() {
 			Label:    "Mark of the Champion (Physical)",
 			ActionID: core.ActionID{ItemID: 23206},
 		})).
-			ApplyOnGain(func(_ *core.Aura, _ *core.Simulation) {
-				for _, at := range character.AttackTables {
-					at.MobTypeBonusStats[proto.MobType_MobTypeUndead] = at.MobTypeBonusStats[proto.MobType_MobTypeUndead].Add(bonus)
-					at.MobTypeBonusStats[proto.MobType_MobTypeDemon] = at.MobTypeBonusStats[proto.MobType_MobTypeDemon].Add(bonus)
-				}
-			}).
-			ApplyOnExpire(func(_ *core.Aura, _ *core.Simulation) {
-				for _, at := range character.AttackTables {
-					at.MobTypeBonusStats[proto.MobType_MobTypeUndead] = at.MobTypeBonusStats[proto.MobType_MobTypeUndead].Subtract(bonus)
-					at.MobTypeBonusStats[proto.MobType_MobTypeDemon] = at.MobTypeBonusStats[proto.MobType_MobTypeDemon].Subtract(bonus)
-				}
-			})
+			AttachMobTypeBonusStats(core.ActionID{ItemID: 23206}, bonus, proto.MobType_MobTypeUndead, proto.MobType_MobTypeDemon)
 		character.ItemSwap.RegisterProc(23206, aura)
 	})
 
@@ -772,18 +761,7 @@ func init() {
 			Label:    "Mark of the Champion (Spell)",
 			ActionID: core.ActionID{ItemID: 23207},
 		})).
-			ApplyOnGain(func(_ *core.Aura, _ *core.Simulation) {
-				for _, at := range character.AttackTables {
-					at.MobTypeBonusStats[proto.MobType_MobTypeUndead] = at.MobTypeBonusStats[proto.MobType_MobTypeUndead].Add(bonus)
-					at.MobTypeBonusStats[proto.MobType_MobTypeDemon] = at.MobTypeBonusStats[proto.MobType_MobTypeDemon].Add(bonus)
-				}
-			}).
-			ApplyOnExpire(func(_ *core.Aura, _ *core.Simulation) {
-				for _, at := range character.AttackTables {
-					at.MobTypeBonusStats[proto.MobType_MobTypeUndead] = at.MobTypeBonusStats[proto.MobType_MobTypeUndead].Subtract(bonus)
-					at.MobTypeBonusStats[proto.MobType_MobTypeDemon] = at.MobTypeBonusStats[proto.MobType_MobTypeDemon].Subtract(bonus)
-				}
-			})
+			AttachMobTypeBonusStats(core.ActionID{ItemID: 23207}, bonus, proto.MobType_MobTypeUndead, proto.MobType_MobTypeDemon)
 		character.ItemSwap.RegisterProc(23207, aura)
 	})
 }

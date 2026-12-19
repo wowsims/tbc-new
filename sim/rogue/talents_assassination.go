@@ -1,7 +1,6 @@
 package rogue
 
 import (
-	"slices"
 	"time"
 
 	"github.com/wowsims/tbc/sim/common/shared"
@@ -77,13 +76,11 @@ func (rogue *Rogue) registerMurder() {
 	}
 
 	var multiplier float64 = spellData.Murder.MultiplierAt(rogue.Talents.Murder)
+	source := core.ActionID{SpellID: spellData.Murder.ByRank(rogue.Talents.Murder).SpellID}
+	mobTypes := []proto.MobType{proto.MobType_MobTypeHumanoid, proto.MobType_MobTypeGiant, proto.MobType_MobTypeBeast, proto.MobType_MobTypeDragonkin}
 	rogue.Env.RegisterPostFinalizeEffect(func() {
-		for _, at := range rogue.AttackTables {
-			if slices.Contains([]proto.MobType{proto.MobType_MobTypeHumanoid, proto.MobType_MobTypeGiant, proto.MobType_MobTypeBeast, proto.MobType_MobTypeDragonkin}, at.Defender.MobType) {
-				at.DamageDealtMultiplier *= multiplier
-				at.CritMultiplier *= multiplier
-			}
-		}
+		rogue.MultiplyDamageVersus(source, multiplier, mobTypes...)
+		rogue.MultiplyCritDamageVersus(source, multiplier, mobTypes...)
 	})
 }
 

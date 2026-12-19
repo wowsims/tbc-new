@@ -22,7 +22,8 @@ type SpellResult struct {
 	PostArmorAndResistanceMultiplier float64 // Damage done by this cast after Armor is applied
 	PostOutcomeDamage                float64 // Damage done by this cast after Outcome is applied
 
-	inUse bool
+	inUse      bool
+	versusRead uint64 // The versus stats the damage read, taken off the spell as it was computed; the combat log's versus tag names them.
 }
 
 type SpellResultSlice []*SpellResult
@@ -83,6 +84,7 @@ func (spell *Spell) NewResult(target *Unit) *SpellResult {
 	result.inUse = true
 	result.PostArmorAndResistanceMultiplier = 0
 	result.PostOutcomeDamage = 0
+	result.versusRead = 0
 
 	return result
 }
@@ -99,6 +101,7 @@ func (spell *Spell) CloneResult(result *SpellResult) *SpellResult {
 	newResult.Outcome = result.Outcome
 	newResult.PostArmorAndResistanceMultiplier = result.PostArmorAndResistanceMultiplier
 	newResult.PostOutcomeDamage = result.PostOutcomeDamage
+	newResult.versusRead = result.versusRead
 
 	return newResult
 }
@@ -176,7 +179,22 @@ func (spell *Spell) MeleeAttackPower(target *Unit) float64 {
 }
 
 func (spell *Spell) RangedAttackPower(target *Unit) float64 {
-	return spell.Unit.stats[stats.RangedAttackPower] + target.PseudoStats.BonusRangedAttackPower + spell.Unit.AttackTables[target.UnitIndex].MobTypeBonusStats[target.MobType][stats.RangedAttackPower]
+	return spell.Unit.stats[stats.RangedAttackPower] + target.PseudoStats.BonusRangedAttackPower + spell.VersusStat(target, stats.RangedAttackPower)
+}
+
+// The caster's stat against the target's mob type. A damage spell that adds one by hand reads it here,
+// so the combat log's versus tag names the mob type's share on the hit.
+func (spell *Spell) VersusStat(target *Unit, stat stats.Stat) float64 {
+	return spell.versusStat(spell.Unit.AttackTables[target.UnitIndex], stat)
+}
+
+// The stat the table's attacker has against its defender's mob type, marked on the spell when it is not 0.
+func (spell *Spell) versusStat(attackTable *AttackTable, stat stats.Stat) float64 {
+	value := attackTable.VersusStats[stat]
+	if value != 0 {
+		spell.versusRead |= 1 << stat
+	}
+	return value
 }
 
 func (spell *Spell) DodgeParrySuppression() float64 {
@@ -215,9 +233,9 @@ func (spell *Spell) BonusDamage(attackTable *AttackTable) float64 {
 	bonusDamage := spell.BonusBaseDamage
 
 	if spell.SpellSchool.Matches(SpellSchoolPhysical) {
-		bonusDamage += spell.Unit.stats[stats.PhysicalDamage]
+		bonusDamage += spell.Unit.stats[stats.PhysicalDamage] + spell.versusStat(attackTable, stats.PhysicalDamage)
 	} else {
-		bonusDamage += spell.SpellDamage(attackTable.Defender) + attackTable.MobTypeBonusStats[attackTable.Defender.MobType][stats.SpellDamage] + attackTable.Defender.PseudoStats.SchoolBonusSpellDamage[spell.SchoolIndex]
+		bonusDamage += spell.SpellDamage(attackTable.Defender) + spell.versusStat(attackTable, stats.SpellDamage) + attackTable.Defender.PseudoStats.SchoolBonusSpellDamage[spell.SchoolIndex]
 	}
 
 	return bonusDamage
@@ -434,6 +452,9 @@ func (spell *Spell) calcDamageInternal(sim *Simulation, target *Unit, baseDamage
 			target.LogLabel(), spell.ActionID, spell.Unit.GetStat(stats.AttackPower), spell.Unit.GetStat(stats.RangedAttackPower), spell.SpellDamage(target), baseDamage, afterAttackMods, afterResistances, afterTargetMods, afterOutcome, afterPostOutcome)
 	}
 
+	// The hit takes the versus stats read since the spell's last hit, so the next hit names only its own.
+	result.versusRead = spell.versusRead
+	spell.versusRead = 0
 	result.Threat = spell.ThreatFromDamage(sim, result.Outcome, result.Damage, attackTable)
 
 	return result
@@ -441,6 +462,7 @@ func (spell *Spell) calcDamageInternal(sim *Simulation, target *Unit, baseDamage
 func (spell *Spell) CalcDamage(sim *Simulation, target *Unit, baseDamage float64, outcomeApplier OutcomeApplier) *SpellResult {
 	attackTable := spell.Unit.AttackTables[target.UnitIndex]
 	attackerMultiplier := spell.AttackerDamageMultiplier(spell.Unit.AttackTables[target.UnitIndex], false)
+	baseDamage *= spell.VersusBonus.Against(target)
 	if spell.BonusCoefficient > 0 {
 		baseDamage += spell.BonusCoefficient * spell.BonusDamage(attackTable)
 	} else if spell.SpellSchool.Matches(SpellSchoolPhysical) {
@@ -451,6 +473,7 @@ func (spell *Spell) CalcDamage(sim *Simulation, target *Unit, baseDamage float64
 func (spell *Spell) CalcPeriodicDamage(sim *Simulation, target *Unit, baseDamage float64, outcomeApplier OutcomeApplier) *SpellResult {
 	attackTable := spell.Unit.AttackTables[target.UnitIndex]
 	attackerMultiplier := spell.AttackerDamageMultiplier(attackTable, true)
+	baseDamage *= spell.VersusBonus.Against(target)
 
 	var dot *Dot
 	if spell.aoeDot != nil {
@@ -562,9 +585,9 @@ func (spell *Spell) dealDamageInternal(sim *Simulation, isPeriodic bool, result 
 
 	if sim.Log != nil && !spell.Flags.Matches(SpellFlagNoLogs) {
 		if isPeriodic {
-			spell.Unit.Log(sim, "%s %s tick %s (SpellSchool: %d). (Threat: %0.3f)", result.Target.LogLabel(), spell.ActionID, result.DamageString(), spell.SpellSchool, result.Threat)
+			spell.Unit.Log(sim, "%s %s tick %s (SpellSchool: %d). (Threat: %0.3f)%s", result.Target.LogLabel(), spell.ActionID, result.DamageString(), spell.SpellSchool, result.Threat, spell.versusLogTag(result))
 		} else {
-			spell.Unit.Log(sim, "%s %s %s (SpellSchool: %d). (Threat: %0.3f)", result.Target.LogLabel(), spell.ActionID, result.DamageString(), spell.SpellSchool, result.Threat)
+			spell.Unit.Log(sim, "%s %s %s (SpellSchool: %d). (Threat: %0.3f)%s", result.Target.LogLabel(), spell.ActionID, result.DamageString(), spell.SpellSchool, result.Threat, spell.versusLogTag(result))
 		}
 	}
 
@@ -603,10 +626,14 @@ func fixedBaseDamageFactory(baseDamage float64) BaseDamageCalculator {
 	}
 }
 
+// Every target's hit takes the versus stats read before the iteration, which the base damage they
+// share read once.
 func (spell *Spell) aoeIteration(sim *Simulation, outcomeApplier OutcomeApplier, baseDamageCalculator BaseDamageCalculator, singleResultCalculator SpellResultIteration) SpellResultSlice {
 	spell.resultSlice = spell.resultSlice[:0]
+	versusRead := spell.versusRead
 
 	for _, aoeTarget := range sim.Encounter.ActiveTargetUnits {
+		spell.versusRead = versusRead
 		baseDamage := baseDamageCalculator(sim, spell)
 		spell.resultSlice = append(spell.resultSlice, singleResultCalculator(sim, aoeTarget, baseDamage, outcomeApplier))
 	}
@@ -626,12 +653,15 @@ func (spell *Spell) CalcAndDealPeriodicAoeDamage(sim *Simulation, baseDamage flo
 	return spell.aoeIteration(sim, outcomeApplier, fixedBaseDamageFactory(baseDamage), spell.CalcAndDealPeriodicDamage)
 }
 
+// Every target's hit takes the versus stats read before the iteration, as in aoeIteration.
 func (spell *Spell) cleaveIteration(sim *Simulation, firstTarget *Unit, maxTargets int32, outcomeApplier OutcomeApplier, baseDamageCalculator BaseDamageCalculator, singleResultCalculator SpellResultIteration) SpellResultSlice {
 	spell.resultSlice = spell.resultSlice[:0]
 	numTargets := min(maxTargets, sim.Environment.ActiveTargetCount())
 	curTarget := firstTarget
+	versusRead := spell.versusRead
 
 	for range numTargets {
+		spell.versusRead = versusRead
 		baseDamage := baseDamageCalculator(sim, spell)
 		spell.resultSlice = append(spell.resultSlice, singleResultCalculator(sim, curTarget, baseDamage, outcomeApplier))
 		curTarget = sim.Environment.NextActiveTargetUnit(curTarget)
@@ -691,8 +721,10 @@ func (dot *Dot) CalcAndDealPeriodicSnapshotDamage(sim *Simulation, target *Unit,
 	return result
 }
 
+// The tick's base damage and attacker multiplier against the target, as CalcPeriodicDamage reads them:
+// the spell's VersusBonus scales the base before the bonus coefficient's power joins it.
 func (dot *Dot) Snapshot(target *Unit, baseDamage float64) {
-	dot.SnapshotBaseDamage = baseDamage
+	dot.SnapshotBaseDamage = baseDamage * dot.Spell.VersusBonus.Against(target)
 	attackTable := dot.Spell.Unit.AttackTables[target.UnitIndex]
 	if dot.BonusCoefficient > 0 {
 		dot.SnapshotBaseDamage += dot.BonusCoefficient * dot.Spell.BonusDamage(attackTable)
@@ -702,7 +734,7 @@ func (dot *Dot) Snapshot(target *Unit, baseDamage float64) {
 }
 
 func (dot *Dot) SnapshotPhysical(target *Unit, baseDamage float64) {
-	dot.SnapshotBaseDamage = baseDamage
+	dot.SnapshotBaseDamage = baseDamage * dot.Spell.VersusBonus.Against(target)
 	// At this time, not aware of any physical-scaling DoTs that need BonusCoefficient
 	attackTable := dot.Spell.Unit.AttackTables[target.UnitIndex]
 	dot.SnapshotAttackerMultiplier = dot.Spell.AttackerDamageMultiplier(attackTable, true) *
@@ -872,9 +904,12 @@ func (spell *Spell) attackerDamageMultiplierInternal(attackTable *AttackTable) f
 		return 1
 	}
 
-	return spell.Unit.PseudoStats.DamageDealtMultiplier *
-		spell.Unit.PseudoStats.SchoolDamageDealtMultiplier[spell.SchoolIndex] *
-		attackTable.DamageDealtMultiplier
+	multiplier := spell.Unit.PseudoStats.DamageDealtMultiplier *
+		spell.Unit.PseudoStats.SchoolDamageDealtMultiplier[spell.SchoolIndex]
+	if !spell.Flags.Matches(SpellFlagNoDamageVersus) {
+		multiplier *= attackTable.DamageDealtMultiplier
+	}
+	return multiplier
 }
 
 // Flat damage taken applies before armor and resistances, and not to periodic damage unless the

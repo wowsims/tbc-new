@@ -322,22 +322,11 @@ func init() {
 							aura.Activate(sim)
 						},
 					}).
-					ApplyOnGain(func(aura *core.Aura, sim *core.Simulation) {
-						for _, at := range character.AttackTables {
-							at.MobTypeBonusStats[proto.MobType_MobTypeDemon] = at.MobTypeBonusStats[proto.MobType_MobTypeDemon].Add(stats.Stats{
-								stats.AttackPower:       200,
-								stats.RangedAttackPower: 200,
-							})
-						}
-					}).
-					ApplyOnExpire(func(aura *core.Aura, sim *core.Simulation) {
-						for _, at := range character.AttackTables {
-							at.MobTypeBonusStats[proto.MobType_MobTypeDemon] = at.MobTypeBonusStats[proto.MobType_MobTypeDemon].Subtract(stats.Stats{
-								stats.AttackPower:       200,
-								stats.RangedAttackPower: 200,
-							})
-						}
-					}).
+					// Demon Slaying 200, the set bonus's spell, states the attack power against Demons.
+					AttachMobTypeBonusStats(core.ActionID{SpellID: 41433}, stats.Stats{
+						stats.AttackPower:       200,
+						stats.RangedAttackPower: 200,
+					}, proto.MobType_MobTypeDemon).
 					ExposeToAPL(41434)
 
 				character.RegisterItemSwapCallback(core.AllMeleeWeaponSlots(), func(sim *core.Simulation, slot proto.ItemSlot) {

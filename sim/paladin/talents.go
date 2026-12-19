@@ -1,7 +1,6 @@
 package paladin
 
 import (
-	"slices"
 	"time"
 
 	"github.com/wowsims/tbc/sim/common/shared"
@@ -626,15 +625,13 @@ func (paladin *Paladin) applyImprovedRetributionAura() {
 
 // Crusade - Increases all damage caused by 1/2/3% against Humanoids, Demons, Undead and Elementals
 func (paladin *Paladin) applyCrusade() {
+	source := core.ActionID{SpellID: spellData.Crusade.ByRank(paladin.Talents.Crusade).SpellID}
 	paladin.Env.RegisterPostFinalizeEffect(func() {
 		multiplier := spellData.Crusade.MultiplierAt(paladin.Talents.Crusade)
-		for _, at := range paladin.AttackTables {
-			if slices.Contains([]proto.MobType{proto.MobType_MobTypeDemon, proto.MobType_MobTypeHumanoid, proto.MobType_MobTypeUndead, proto.MobType_MobTypeElemental}, at.Defender.MobType) {
-				at.DamageDealtMultiplier *= multiplier
-				// The factor also scales the base crit multiplier, before additive crit talents (EV-0038).
-				at.CritMultiplier *= multiplier
-			}
-		}
+		mobTypes := []proto.MobType{proto.MobType_MobTypeDemon, proto.MobType_MobTypeHumanoid, proto.MobType_MobTypeUndead, proto.MobType_MobTypeElemental}
+		paladin.MultiplyDamageVersus(source, multiplier, mobTypes...)
+		// The factor also scales the base crit multiplier, before additive crit talents (EV-0038).
+		paladin.MultiplyCritDamageVersus(source, multiplier, mobTypes...)
 	})
 }
 
