@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/wowsims/tbc/sim/core/proto"
+	"github.com/wowsims/tbc/sim/core/stats"
 )
 
 var testDotSpellActionID = ActionID{SpellID: 910201}
@@ -133,5 +134,136 @@ func TestValueSpellExpectedDpet(t *testing.T) {
 	spell.DefaultCast.GCD = 0
 	if got := dpet.GetFloat(sim); got != 0 {
 		t.Errorf("a spell with neither a cast time nor a GCD = %f, want 0", got)
+	}
+}
+
+var (
+	testMeleeSpecialActionID = ActionID{SpellID: 910101}
+	testFireSpellActionID    = ActionID{SpellID: 910102}
+	testWandShotActionID     = ActionID{SpellID: 910103}
+	testNoDefenseActionID    = ActionID{SpellID: 910104}
+)
+
+func registerCapTestSpells(char *Character) {
+	char.RegisterSpell(SpellConfig{
+		ActionID:    testMeleeSpecialActionID,
+		SpellSchool: SpellSchoolPhysical,
+		DefenseType: DefenseTypeMelee,
+		ProcMask:    ProcMaskMeleeMHSpecial,
+		Flags:       SpellFlagAPL,
+	})
+	char.RegisterSpell(SpellConfig{
+		ActionID:    testNoDefenseActionID,
+		SpellSchool: SpellSchoolPhysical,
+		ProcMask:    ProcMaskMeleeMHSpecial,
+		Flags:       SpellFlagAPL,
+	})
+	char.RegisterSpell(SpellConfig{
+		ActionID:       testFireSpellActionID,
+		SpellSchool:    SpellSchoolFire,
+		DefenseType:    DefenseTypeMagic,
+		ProcMask:       ProcMaskSpellDamage,
+		Flags:          SpellFlagAPL,
+		ClassSpellMask: 1,
+	})
+	char.RegisterSpell(SpellConfig{
+		ActionID:    testWandShotActionID,
+		SpellSchool: SpellSchoolFire,
+		DefenseType: DefenseTypeMagic,
+		ProcMask:    ProcMaskRangedAuto,
+		Flags:       SpellFlagAPL,
+	})
+}
+
+// Against the level 73 target a level 70 attacker misses a special 9% of the time (8% and 1% of hit suppression)
+// and a spell 17%, of which 1% is never taken off.
+func TestValueSpellIsHitCapped(t *testing.T) {
+	sim, fw, rot := setupFakeRageRotationWith(registerCapTestSpells)
+	hitCapped := func(id ActionID) APLValue {
+		return rot.newValueSpellIsHitCapped(&proto.APLValueSpellIsHitCapped{SpellId: id.ToProto()}, nil)
+	}
+	special := hitCapped(testMeleeSpecialActionID)
+	noDefense := hitCapped(testNoDefenseActionID)
+	fire := hitCapped(testFireSpellActionID)
+	wand := hitCapped(testWandShotActionID)
+
+	if !fw.AutoAttacks.IsDualWielding {
+		t.Fatal("the fake warrior should dual wield")
+	}
+
+	fw.AddStatDynamic(sim, stats.PhysicalHitPercent, 8)
+	if special.GetBool(sim) {
+		t.Errorf("Hit Capped(melee special) with 8%% hit: got true, want false")
+	}
+	fw.AddStatDynamic(sim, stats.PhysicalHitPercent, 1)
+	if !special.GetBool(sim) {
+		t.Errorf("Hit Capped(melee special) with 9%% hit while dual wielding: got false, want true")
+	}
+	if !noDefense.GetBool(sim) {
+		t.Errorf("Hit Capped(melee special without a DefenseType) with 9%% hit: got false, want true")
+	}
+	if !wand.GetBool(sim) {
+		t.Errorf("Hit Capped(wand shot) with 9%% physical hit: got false, want true")
+	}
+	if fire.GetBool(sim) {
+		t.Errorf("Hit Capped(Fire spell) with 9%% physical hit: got true, want false")
+	}
+	fw.AddStatDynamic(sim, stats.PhysicalHitPercent, -9)
+
+	fw.AddStatDynamic(sim, stats.SpellHitPercent, 10)
+	if fire.GetBool(sim) {
+		t.Errorf("Hit Capped(Fire spell) with 10%% spell hit: got true, want false")
+	}
+	fw.PseudoStats.SchoolBonusHitChance[stats.SchoolIndexFire] = 5
+	if fire.GetBool(sim) {
+		t.Errorf("Hit Capped(Fire spell) with 10%% spell hit and 5%% Fire hit: got true, want false")
+	}
+	fw.PseudoStats.SchoolBonusHitChance[stats.SchoolIndexFire] = 6
+	if !fire.GetBool(sim) {
+		t.Errorf("Hit Capped(Fire spell) with 10%% spell hit and 6%% Fire hit, at the 1%% floor: got false, want true")
+	}
+	fw.AddStatDynamic(sim, stats.SpellHitPercent, 7)
+	if !fire.GetBool(sim) {
+		t.Errorf("Hit Capped(Fire spell) with 17%% spell hit and 6%% Fire hit, past the 1%% floor: got false, want true")
+	}
+	if wand.GetBool(sim) {
+		t.Errorf("Hit Capped(wand shot) with 17%% spell hit and no physical hit: got true, want false")
+	}
+}
+
+// Against the level 73 target a level 70 attacker is dodged 6.5% of the time and parried 14%, and every 4 points
+// of expertise take off 1%.
+func TestValueSpellIsExpertiseCapped(t *testing.T) {
+	sim, fw, rot := setupFakeRageRotationWith(registerCapTestSpells)
+	expertiseCapped := func(id ActionID) APLValue {
+		return rot.newValueSpellIsExpertiseCapped(&proto.APLValueSpellIsExpertiseCapped{SpellId: id.ToProto()}, nil)
+	}
+	special := expertiseCapped(testMeleeSpecialActionID)
+	addExpertise := func(points float64) {
+		fw.AddStatDynamic(sim, stats.ExpertiseRating, points*ExpertisePerQuarterPercentReduction)
+	}
+	fw.AddStatDynamic(sim, stats.ExpertiseRating, 0.001)
+
+	if !expertiseCapped(testFireSpellActionID).GetBool(sim) || !expertiseCapped(testWandShotActionID).GetBool(sim) {
+		t.Errorf("Expertise Capped of a Fire spell and a wand shot without expertise: got false, want true")
+	}
+
+	fw.PseudoStats.InFrontOfTarget = false
+	addExpertise(25)
+	if special.GetBool(sim) {
+		t.Errorf("Expertise Capped behind the target with 25 expertise: got true, want false")
+	}
+	addExpertise(1)
+	if !special.GetBool(sim) {
+		t.Errorf("Expertise Capped behind the target with 26 expertise: got false, want true")
+	}
+
+	fw.PseudoStats.InFrontOfTarget = true
+	if special.GetBool(sim) {
+		t.Errorf("Expertise Capped in front of the target with 26 expertise: got true, want false")
+	}
+	addExpertise(30)
+	if !special.GetBool(sim) {
+		t.Errorf("Expertise Capped in front of the target with 56 expertise: got false, want true")
 	}
 }

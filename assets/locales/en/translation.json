@@ -1472,6 +1472,16 @@
 					"tooltip": "<b>True</b> if all requirements for casting the spell are currently met, otherwise <b>False</b>.",
 					"full_description": "<p>The <b>Cast Spell</b> action does not need to be conditioned on this, because it applies this check automatically.</p>"
 				},
+				"is_hit_capped": {
+					"label": "Is Hit Capped",
+					"tooltip": "<b>True</b> if the spell cannot miss the current target, otherwise <b>False</b>.",
+					"full_description": "<p>Melee and ranged attacks use the special-attack (soft) hit cap, without the dual-wield penalty of auto attacks. Wand shots count physical and ranged hit. Other spells count spell hit and school hit, and a binary spell also counts the target's resistance. A spell always keeps a 1% chance to miss, so it is capped once only that 1% is left.</p><p>The check reads only the spell's defense type. It does not know that a spell always hits, or that one rolls its miss through another spell.</p>"
+				},
+				"is_expertise_capped": {
+					"label": "Is Expertise Capped",
+					"tooltip": "<b>True</b> if the current target can neither dodge nor parry the spell, otherwise <b>False</b>.",
+					"full_description": "<p>Parry counts only when you are in front of the target. Spells and ranged attacks cannot be dodged or parried and always return <b>True</b>.</p><p>The check reads only the spell's defense type, so it still counts dodge and parry for specials that never roll them, such as Ambush, Garrote and Overpower.</p>"
+				},
 				"is_ready": {
 					"label": "Is Ready",
 					"tooltip": "<b>True</b> if the spell is not on cooldown, otherwise <b>False</b>."
