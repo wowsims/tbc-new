@@ -293,6 +293,14 @@ func rowFlags(s *Spell) core.SpellFlag {
 		if s.SuppressesWeaponProcs() || s.NeedsAShield() {
 			flags |= core.SpellFlagSuppressWeaponProcs
 		}
+		// A row of only dummies and casts of other spells hands its hit on, as Execute's dummy does, so its
+		// sim spell takes no Suppress Procs flag.
+		if s.SuppressesCasterProcs() {
+			flags |= core.SpellFlagSuppressCasterProcs
+		}
+		if s.SuppressesTargetProcs() {
+			flags |= core.SpellFlagSuppressTargetProcs
+		}
 	}
 	if s.IsBinary() {
 		flags |= core.SpellFlagBinary
