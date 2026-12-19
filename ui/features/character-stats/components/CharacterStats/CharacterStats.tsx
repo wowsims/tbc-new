@@ -20,6 +20,7 @@ import {
 	shouldShowMeleeCritCap,
 	statDisplayString,
 } from './utils/stat_display';
+import { VersusBonuses } from './VersusBonuses';
 
 export const CharacterStats = () => {
 	const host = useSimHost();
@@ -130,6 +131,7 @@ export const CharacterStats = () => {
 						})}
 					</tbody>
 				))}
+				<VersusBonuses />
 			</table>
 		</div>
 	);

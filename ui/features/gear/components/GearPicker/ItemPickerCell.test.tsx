@@ -18,7 +18,7 @@ const { ItemPickerCell } = await import('./ItemPickerCell');
 
 const equippedItem = (id: number) =>
 	({
-		item: { id, name: `Item ${id}`, quality: ItemQuality.ItemQualityEpic, nameDescription: '' },
+		item: { id, name: `Item ${id}`, quality: ItemQuality.ItemQualityEpic, nameDescription: '', mobTypes: [] },
 		ilvl: 120,
 		gems: [],
 		numPossibleSockets: 0,

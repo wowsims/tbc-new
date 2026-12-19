@@ -358,7 +358,8 @@
 					"none": "None",
 					"alliance_only": "Alliance only",
 					"horde_only": "Horde only"
-				}
+				},
+				"mob_types": "Bonus against"
 			},
 			"quick_popovers": {
 				"favorite_gems": {
@@ -409,6 +410,16 @@
 			"title": "Remaining Upgrade Costs",
 			"upgrade_all_items": "Upgrade all items",
 			"reset_upgrades": "Reset Upgrades"
+		},
+		"versus": {
+			"partial": "{{name}} {{matched}}/{{total}}",
+			"target": "{{name}} (Target {{number}})",
+			"active_target": "Active: target is {{target}}",
+			"active_targets": "Active on all targets ({{count}})",
+			"active_some": "Active on {{matched}} of {{total}} targets",
+			"inactive_target": "Inactive: target is {{target}}",
+			"inactive_targets": "Inactive: targets are {{targets}}",
+			"no_targets": "Inactive: the encounter has no targets"
 		}
 	},
 	"settings_tab": {
@@ -2131,6 +2142,16 @@
 					"hidden": "{{count}} hidden",
 					"showAll": "Show all",
 					"toggle": "Toggle hidden rows"
+				},
+				"show_versus": "Show versus bonuses",
+				"versus": {
+					"header": "Versus {{target}}",
+					"damage": "×{{multiplier}} damage",
+					"crit": "×{{multiplier}} crit damage",
+					"base": "×{{multiplier}} base damage",
+					"proc_chance": "×{{multiplier}} proc chance",
+					"proc_only": "Procs only against these",
+					"stat": "{{amount}} {{stat}}"
 				}
 			},
 			"logs": {
@@ -2719,7 +2740,27 @@
 			},
 			"bonus_prefix": "Bonus",
 			"points_suffix": "Points",
-			"percent_suffix": "%"
+			"percent_suffix": "%",
+			"versus": {
+				"title": "Versus bonuses",
+				"against": "Against {{target}}",
+				"stat": "{{amount}} {{stat}}",
+				"effect_damage": "×{{factor}} damage",
+				"effect_crit_damage": "×{{factor}} crit damage",
+				"effect_restore": "×{{factor}} restored",
+				"effect_proc_chance": "×{{factor}} proc chance",
+				"effect_crit_chance": "×{{factor}} crit chance",
+				"effect_proc_only": "Procs only against these",
+				"effect_duration": "×{{factor}} duration",
+				"effect_amount": "×{{factor}} effect",
+				"effect_flat_heal": "heals {{amount}} (flat)",
+				"effect_hits_needed": "Procs after half the hits",
+				"effect_stats": "{{stats}} while active",
+				"state_on": "All targets",
+				"state_partial": "{{matched}}/{{total}} targets",
+				"state_off": "No target",
+				"inactive": "Inactive bonuses ({{count}})"
+			}
 		}
 	}
 }

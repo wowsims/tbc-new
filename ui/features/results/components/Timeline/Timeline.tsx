@@ -24,6 +24,8 @@ export const Timeline = ({ active }: TimelineProps) => {
 	// GCD spans are model rows and model items, not a CSS overlay: a row hidden with display still
 	// owns its height in the windower's prefix sums. So the toggle rebuilds the model.
 	const [showGcd, setShowGcd] = useState(false);
+	// The versus marks are only hidden, so the toggle leaves the model alone.
+	const [showVersus, setShowVersus] = useState(true);
 
 	// Two emits carrying the same run under the same filter draw the same timeline, so the result the
 	// view holds only changes when its key does — which is what keeps a re-emit from rebuilding the model.
@@ -81,6 +83,17 @@ export const Timeline = ({ active }: TimelineProps) => {
 							onChange: setShowGcd,
 						}}
 					/>
+					<BooleanPicker
+						modObject={null}
+						config={{
+							id: 'timeline-show-versus',
+							label: i18n.t('results_tab.details.timeline.show_versus'),
+							layout: 'inline',
+							extraClassNames: ['w-auto', 'whitespace-nowrap'],
+							value: showVersus,
+							onChange: setShowVersus,
+						}}
+					/>
 					<ChartViewPicker value={view} onChange={setView} className="w-auto shrink-0" />
 				</div>
 			</div>
@@ -90,7 +103,7 @@ export const Timeline = ({ active }: TimelineProps) => {
 						<TimelineChart spec={spec} />
 					</div>
 				) : (
-					<div data-testid="rotation-plot">
+					<div data-testid="rotation-plot" data-versus={showVersus ? 'shown' : 'hidden'}>
 						<div className="m-auto">
 							<RotationView model={model} active={active} />
 						</div>

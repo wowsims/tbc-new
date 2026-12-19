@@ -28,6 +28,7 @@
 @import '../ui-kit/Toast/Toast.css';
 @import '../ui-kit/ProgressTrackerDialog/ProgressTrackerBar.css';
 @import '../ui-kit/Chip/Chip.css';
+@import '../ui-kit/Pill/Pill.css';
 @import '../ui-kit/TabNav/TabNav.css';
 @import '../ui-kit/TabPanelColumns/TabPanelColumns.css';
 @import '../ui-kit/Spinner/Spinner.css';
@@ -47,6 +48,7 @@
 @import '../features/gear/components/GearChangeIcon/GearChangeIcon.css';
 @import '../features/gear/components/SelectorModal/SlotRail.css';
 @import '../features/gear/components/SelectorModal/SelectorModal.css';
+@import '../features/gear/components/VersusChips/VersusChips.css';
 @import '../features/gear/components/SummaryTable/SummaryTable.css';
 @import '../features/apl/apl.css';
 @import '../features/results/components/DetailedResults/DetailedResultsPane.css';

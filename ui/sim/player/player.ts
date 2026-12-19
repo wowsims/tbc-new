@@ -1312,6 +1312,11 @@ export class Player<SpecType extends Spec> {
 			itemData = filterItems(itemData, item => (item.scalingOptions?.[0].ilvl || item.ilvl) <= filters.maxIlvl);
 		}
 
+		// A picked mob type narrows the list to the items with a bonus against a picked one.
+		if (filters.mobTypes.length) {
+			itemData = filterItems(itemData, item => item.mobTypes.some(mobType => filters.mobTypes.includes(mobType)));
+		}
+
 		if (filters.factionRestriction != UIItem_FactionRestriction.UNSPECIFIED) {
 			itemData = filterItems(
 				itemData,

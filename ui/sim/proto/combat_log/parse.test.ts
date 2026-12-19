@@ -1,4 +1,5 @@
 import { RaidSimResult } from '@generated/proto/api';
+import { MobType, Stat } from '@generated/proto/common';
 import { describe, expect, it, vi } from 'vitest';
 
 // Resolving an ActionId goes to the item/spell database; every assertion here is about the text
@@ -93,5 +94,63 @@ describe('parseAll on TBC log lines', () => {
 		expect(log.kind).toBe('cast-pushback');
 		expect(log.pushback).toBe(0.5);
 		expect(log.isChanneling).toBe(false);
+	});
+});
+
+// attack_table_helpers.go's versusLogTag: the tag follows "(Threat: X)" at the end of a damage line. The
+// lines are what TBC's sim printed for a Humanoid target (versusLogTest), behind sim.go's timestamp.
+describe('the versus tag', () => {
+	const hit = '[1.00] [Warrior (#1)] [Target 1] {SpellID: 100} Hit for 111.075 damage (SpellSchool: 1). (Threat: 111.075)';
+	const sourceIds = (log: DamageLog) => log.versus?.sources.map(source => String(source.actionId));
+	const effects = (log: DamageLog) => log.versus?.sources.map(source => source.effect);
+
+	it('reads the mob type and every source of a direct hit', async () => {
+		const log = (await parseLine(`${hit} [Versus Humanoid: {ItemID: 11} x1.05; {SpellID: 22} +81 AttackPower]`)) as DamageLog;
+		expect(log.amount).toBe(111.075);
+		expect(log.threat).toBe(111.075);
+		expect(log.versus?.mobType).toBe(MobType.MobTypeHumanoid);
+		expect(sourceIds(log)).toEqual(['{ItemID: 11}', '{SpellID: 22}']);
+		expect(effects(log)).toEqual([
+			{ kind: 'damage', multiplier: 1.05 },
+			{ kind: 'stat', stat: Stat.StatAttackPower, amount: 81 },
+		]);
+	});
+
+	it('reads the crit, base, proc chance and proc only entries', async () => {
+		const log = (await parseLine(
+			`${hit.replace('Hit', 'Crit')} [Versus Humanoid: {SpellID: 33} x1.1 crit; {SpellID: 100} x2 base; {ItemID: 11815} x3 proc chance; {ItemID: 11816} proc only]`,
+		)) as DamageLog;
+		expect(log.outcome).toBe('crit');
+		expect(effects(log)).toEqual([
+			{ kind: 'crit', multiplier: 1.1 },
+			{ kind: 'base', multiplier: 2 },
+			{ kind: 'proc_chance', multiplier: 3 },
+			{ kind: 'proc_only' },
+		]);
+	});
+
+	it('reads the tag of a tick and a stat it lowers', async () => {
+		const log = (await parseLine(
+			'[2.00] [Warrior (#1)] [Target 1] {SpellID: 100} tick Hit for 80.000 damage (SpellSchool: 1). (Threat: 80.000) [Versus Undead: {ItemID: 12345} -3 RangedAttackPower; {ItemID: 12345} +40 SpellDamage]',
+		)) as DamageLog;
+		expect(log.tick).toBe(true);
+		expect(log.versus?.mobType).toBe(MobType.MobTypeUndead);
+		expect(effects(log)).toEqual([
+			{ kind: 'stat', stat: Stat.StatRangedAttackPower, amount: -3 },
+			{ kind: 'stat', stat: Stat.StatSpellDamage, amount: 40 },
+		]);
+	});
+
+	it('leaves a line without the tag with no versus', async () => {
+		expect(((await parseLine(hit)) as DamageLog).versus).toBeUndefined();
+	});
+
+	it('skips an entry it cannot read and keeps the rest', async () => {
+		const log = (await parseLine(`${hit} [Versus Beast: {SpellID: 1} +5 NotAStat; {SpellID: 2} x1.1; garbage]`)) as DamageLog;
+		expect(sourceIds(log)).toEqual(['{SpellID: 2}']);
+	});
+
+	it('drops a tag whose mob type it does not know', async () => {
+		expect(((await parseLine(`${hit} [Versus Nonsense: {SpellID: 2} x1.1]`)) as DamageLog).versus).toBeUndefined();
 	});
 });
