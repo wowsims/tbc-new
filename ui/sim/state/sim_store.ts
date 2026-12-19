@@ -239,8 +239,9 @@ export interface BulkSlice {
 	frozenItems: ReadonlyMap<BulkSimItemSlot, EquippedItem | null>;
 	frozenWeaponSlot: ItemSlot.ItemSlotMainHand | ItemSlot.ItemSlotOffHand | undefined;
 	weaponTypeFilters: ReadonlyMap<ItemSlot.ItemSlotMainHand | ItemSlot.ItemSlotOffHand, WeaponType[]>;
+	// How many results the batch ranks while power tools are on. A 0 is All. Without power tools it ranks 5.
+	gearTopResults: number;
 	combinations: number;
-	iterations: number;
 	// Why the selection gives no combination (the engine's reason), or null when it gives some.
 	combinationsError: string | null;
 	combinationsPending: boolean;

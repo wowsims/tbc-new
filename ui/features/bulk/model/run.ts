@@ -1,7 +1,7 @@
 import { BulkSettings, ProgressMetrics } from '@generated/proto/api';
 import i18n from '@i18n/config';
 import type { BulkSimReforgeCacheProgress } from '@sim/bulk/reforge_cache';
-import { BulkResults, TopGearResult } from '@sim/bulk/types';
+import { BulkResults, BulkSimOverrides, TopGearResult } from '@sim/bulk/types';
 import { dedupeGearSets, rowsBesideBaseline } from '@sim/bulk/utils';
 import type { Player } from '@sim/player/player';
 import { Gear } from '@sim/proto/gear';
@@ -16,6 +16,7 @@ import { runCoreBulkSim as runCoreBulkSimImpl } from './core_sim';
 import { BulkProgress, candidateGearProgress, constraintsProgress, simProgress } from './progress';
 import { createBulkSettingsProto } from './settings';
 import { buildTieChains } from './tie_chains';
+import { bulkTopResults } from './top_results';
 
 /**
  * A batch in flight, per player. None of it belongs in the store: an abort controller and a
@@ -92,7 +93,6 @@ const calculateBulkCombinations = async (host: IndividualSimHost<any>) => {
 		if (combinationCountResult.error) {
 			patchBulkState(player, {
 				combinations: 0,
-				iterations: 0,
 				combinationsError: combinationCountResult.error.message || 'Failed to calculate bulk combinations',
 			});
 			return;
@@ -100,7 +100,6 @@ const calculateBulkCombinations = async (host: IndividualSimHost<any>) => {
 
 		patchBulkState(player, {
 			combinations: combinationCountResult.combinations,
-			iterations: combinationCountResult.iterations,
 			combinationsError: null,
 		});
 	} catch (e) {
@@ -167,6 +166,7 @@ const runCoreBulkSim = async (
 	signal: AbortSignal,
 	reforgeConfig?: ReforgeOptimizeConfig,
 	bulkSettings?: BulkSettings,
+	overrides: BulkSimOverrides = {},
 ): ReturnType<typeof runCoreBulkSimImpl> => {
 	const { player } = host;
 	return runCoreBulkSimImpl(
@@ -183,6 +183,7 @@ const runCoreBulkSim = async (
 		signal,
 		reforgeConfig,
 		bulkSettings,
+		overrides,
 	);
 };
 
@@ -247,6 +248,7 @@ export const runBulkBatch = async (host: IndividualSimHost<any>) => {
 	run.abortPromise = null;
 	const abortSignal = run.abortController.signal;
 
+	const topResults = bulkTopResults(sim.getShowPowerTools(), bulkState(player));
 	await sim.waitForInit();
 	const useNativeBulkSim = sim.isNative ?? false;
 	const bulkSettings = createBulkSettingsProto(player);
@@ -284,7 +286,7 @@ export const runBulkBatch = async (host: IndividualSimHost<any>) => {
 		// otherwise identical gear); without it duplicates are culled up front.
 		const gearSets = reforgeConfig ? candidateGearSets : dedupeGearSets(candidateGearSets, [baseGear]);
 
-		const bulkSimResult = await runCoreBulkSim(host, gearSets, abortSignal, reforgeConfig, requestBulkSettings);
+		const bulkSimResult = await runCoreBulkSim(host, gearSets, abortSignal, reforgeConfig, requestBulkSettings, { topResults });
 		const { referenceDpsMetrics, topGearResults, skippedByConstraints, checkedByConstraints, iterations } = bulkSimResult;
 
 		const rankedResults = rowsBesideBaseline(topGearResults, baseGear, !!reforgeConfig);

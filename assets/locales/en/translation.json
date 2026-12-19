@@ -991,6 +991,11 @@
 				"remove": "Remove constraint",
 				"crit_reduction_hint": "Defense, resilience and talents combined; 5.6% or more is crit immune against a level 73 boss",
 				"defense_hint": "Defense rating, the first number in the Stats panel, not the defense skill in parentheses. For crit immunity, constrain Reduced Crit Taken instead."
+			},
+			"top_results": {
+				"label": "Top results",
+				"tooltip": "How many results each encounter ranks. The batch drops a result early once it cannot reach them. With All, nothing is dropped and every result runs until its order is settled.",
+				"all": "All"
 			}
 		},
 		"progress": {
@@ -1012,7 +1017,8 @@
 			"failed_to_remove_item": "Failed to remove item, please report this issue."
 		},
 		"warning": {
-			"iterations_limit": "Simming over {{limit}} iterations in the sim will take a long time or may not run at all. For larger batch sims we recommend downloading the executable and running on your machine."
+			"iterations_limit": "Simming over {{limit}} iterations in the sim will take a long time or may not run at all. For larger batch sims we recommend downloading the executable and running on your machine.",
+			"lower_top_results": "Lower Top results to sim fewer iterations."
 		},
 		"picker": {
 			"no_items": "No items selected.",

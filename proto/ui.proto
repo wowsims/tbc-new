@@ -444,6 +444,12 @@ message BlessingsAssignments {
 	repeated BlessingsAssignment paladins = 1;
 }
 
+// Local storage data for how many results a batch ranks per encounter, per mode, while power tools are on. 0 is All.
+message BulkTopResults {
+	int32 gear = 1;
+	int32 builds = 2;
+}
+
 // Local storage data for a saved encounter.
 message SavedEncounter {
 	Encounter encounter = 1;

@@ -60,6 +60,7 @@ import {
 	getBulkSimReforgeCacheData,
 	writeBulkSimReforgeCacheResults,
 } from './bulk/reforge_cache';
+import type { BulkSimOverrides } from './bulk/types';
 import { throwIfAborted } from './bulk/utils';
 import { CURRENT_PHASE, LOCAL_STORAGE_PREFIX } from './constants/other';
 import { Player, UnitMetadata } from './player/player';
@@ -475,6 +476,7 @@ export class Sim {
 		bulkSettings?: BulkSettings,
 		onCacheRestoreProgress?: (progress: BulkSimReforgeCacheProgress) => void,
 		abortSignal?: AbortSignal,
+		overrides: BulkSimOverrides = {},
 	): Promise<BulkSimResult | ErrorOutcome> {
 		this.requireRunnableSetup();
 
@@ -622,7 +624,8 @@ export class Sim {
 				baseRequest,
 				candidates: requestCandidates,
 				optimizedCandidates: bulkReforgeCacheData?.optimizedCandidates ?? [],
-				topResults: 5,
+				topResults: overrides.topResults ?? 0,
+				allResults: overrides.topResults === 0,
 				reforgeRequest: bulkReforgeRequest,
 				bulkSettings,
 			});

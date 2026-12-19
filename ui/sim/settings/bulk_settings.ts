@@ -3,14 +3,18 @@
 // is `bulk[player.storeKey]` and the key is the player's spec prefix.
 import { BulkSettings as BulkSettingsProto } from '@generated/proto/api';
 import { ItemSlot } from '@generated/proto/common';
+import { BulkTopResults } from '@generated/proto/ui';
+import type { IMessageType } from '@protobuf-ts/runtime';
 
 import { BulkSimItemSlot } from '../bulk/constants_auto_gen';
 import type { Player } from '../player/player';
 import { BulkSlice, patchKeyed, seedKeyed } from '../state/sim_store';
 import { specStorageKey } from '../state/storage_keys';
+import { BULK_SIM_DEFAULT_TOP_RESULTS } from '../wasm/bulk_sim/constants_auto_gen';
 
 export const BULK_SETTINGS_STORAGE_KEY = 'bulk-settings.v2';
 const LEGACY_BULK_SETTINGS_STORAGE_KEY = 'bulk-settings.v1';
+const BULK_TOP_RESULTS_STORAGE_KEY = 'bulk-top-results.v1';
 
 const initialBulkSlice = (): BulkSlice => ({
 	items: [],
@@ -25,8 +29,8 @@ const initialBulkSlice = (): BulkSlice => ({
 		[ItemSlot.ItemSlotMainHand, []],
 		[ItemSlot.ItemSlotOffHand, []],
 	]),
+	gearTopResults: BULK_SIM_DEFAULT_TOP_RESULTS,
 	combinations: 0,
-	iterations: 0,
 	combinationsError: null,
 	combinationsPending: false,
 	isRunning: false,
@@ -73,3 +77,25 @@ export const storeBulkSettings = (player: Player<any>, settings: BulkSettingsPro
 		}
 	}
 };
+
+// Over the quota the previously stored value stays, rather than the key being dropped with it.
+const storeProto = <T extends object>(player: Player<any>, key: string, type: IMessageType<T>, value: T) => {
+	try {
+		player.sim.env.storage.setItem(specStorageKey(player.getPlayerSpec(), key), type.toJsonString(value, { enumAsInteger: true }));
+	} catch {}
+};
+
+// Null when nothing is stored and when the blob does not parse: an empty message would read as All for both modes. A
+// negative value loads as its mode's default.
+export const loadStoredBulkTopResults = (player: Player<any>): BulkTopResults | null => {
+	const stored = player.sim.env.storage.getItem(specStorageKey(player.getPlayerSpec(), BULK_TOP_RESULTS_STORAGE_KEY));
+	if (stored == null) return null;
+	try {
+		const { gear, builds } = BulkTopResults.fromJsonString(stored, { ignoreUnknownFields: true });
+		return BulkTopResults.create({ gear: gear < 0 ? BULK_SIM_DEFAULT_TOP_RESULTS : gear, builds: builds < 0 ? 0 : builds });
+	} catch {
+		return null;
+	}
+};
+
+export const storeBulkTopResults = (player: Player<any>, value: BulkTopResults) => storeProto(player, BULK_TOP_RESULTS_STORAGE_KEY, BulkTopResults, value);

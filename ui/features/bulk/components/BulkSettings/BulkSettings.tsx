@@ -10,14 +10,17 @@ import { EnumPicker } from '@ui-kit/EnumPicker';
 import { TabPanelColumns } from '@ui-kit/TabPanelColumns';
 import { useEffect } from 'react';
 
+import { useBulkMode } from '../../hooks/useBulkMode';
 import { BULK_SETTINGS_GROUP, useBulkSettingsGroups } from '../../hooks/useBulkSettingsGroups';
 import { useBulkState } from '../../hooks/useBulkState';
-import { bulkCombinationsLimit } from '../../model/limits';
+import { bulkCombinationsLimit, bulkIterationsLimit } from '../../model/limits';
 import { frozenItemSlot } from '../../model/picker_groups';
 import { runBulkBatch } from '../../model/run';
 import { canRunBatch } from '../../model/selectors';
 import { setBulkFrozenItem, setBulkFrozenWeaponSlot } from '../../model/settings';
+import { bulkTopResults } from '../../model/top_results';
 import { BulkStatConstraints } from '../BulkStatConstraints';
+import { BulkTopResultsField } from './BulkTopResultsField';
 import { CombinationsCount } from './CombinationsCount';
 import { FreezeWeaponTypes } from './FreezeWeaponTypes';
 
@@ -51,7 +54,11 @@ export const BulkSettings = () => {
 	const player = usePlayer();
 	const frozenItems = useBulkState(slice => slice.frozenItems);
 	const frozenWeaponSlot = useBulkState(slice => slice.frozenWeaponSlot);
-	const canRun = useBulkState(slice => canRunBatch(slice, bulkCombinationsLimit(player.sim.isNative)));
+	const { powerTools } = useBulkMode();
+	// The iterations gate needs power tools, which hold the Top results control that lowers it. Without them the batch
+	// gates on the combinations limit alone, and past the iterations limit the count only warns.
+	const iterationsLimit = powerTools ? bulkIterationsLimit(player.sim.isNative) : Number.POSITIVE_INFINITY;
+	const canRun = useBulkState(slice => canRunBatch(slice, bulkCombinationsLimit(player.sim.isNative), iterationsLimit, bulkTopResults(powerTools, slice)));
 	const gear = usePlayerStore('gear');
 	const [openGroups, setOpenGroups] = useBulkSettingsGroups();
 
@@ -82,6 +89,7 @@ export const BulkSettings = () => {
 			<div className="sticky top-sim-header pt-6 lg:max-h-bulk-settings-max-h lg:overflow-y-auto">
 				<div className="grid gap-6 border border-border bg-background p-4" data-testid="bulk-settings-container">
 					<CombinationsCount />
+					{powerTools && <BulkTopResultsField />}
 					<Button data-testid="bulk-settings-btn" disabled={!canRun} onClick={() => void runBulkBatch(host)}>
 						{i18n.t('bulk_tab.actions.simulate_batch')}
 					</Button>

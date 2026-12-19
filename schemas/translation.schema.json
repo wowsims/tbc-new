@@ -3487,6 +3487,22 @@
 							},
 							"additionalProperties": false,
 							"required": ["label", "tooltip", "empty", "add", "remove", "crit_reduction_hint", "defense_hint"]
+						},
+						"top_results": {
+							"type": "object",
+							"properties": {
+								"label": {
+									"type": "string"
+								},
+								"tooltip": {
+									"type": "string"
+								},
+								"all": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["label", "tooltip", "all"]
 						}
 					},
 					"additionalProperties": false,
@@ -3499,7 +3515,8 @@
 						"freeze_trinket",
 						"freeze_weapon",
 						"freeze_weapon_types",
-						"stat_constraints"
+						"stat_constraints",
+						"top_results"
 					]
 				},
 				"progress": {
@@ -3576,10 +3593,13 @@
 					"properties": {
 						"iterations_limit": {
 							"type": "string"
+						},
+						"lower_top_results": {
+							"type": "string"
 						}
 					},
 					"additionalProperties": false,
-					"required": ["iterations_limit"]
+					"required": ["iterations_limit", "lower_top_results"]
 				},
 				"picker": {
 					"type": "object",

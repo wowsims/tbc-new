@@ -275,6 +275,11 @@ export function subscribeBulkField(owner: BulkOwner, field: 'settings' | 'items'
 	const storeKey = owner.storeKey;
 	return cached(owner, `bulk:${field}`, () => fromSelector(owner.sim.store, s => s.bulk[storeKey]?.v[field]));
 }
+// The batch's top results, which neither the autosave nor the combination count reads.
+export function subscribeBulkTopResults(owner: BulkOwner): StoreSubscribe {
+	const storeKey = owner.storeKey;
+	return cached(owner, 'bulk:topResults', () => fromSelector(owner.sim.store, s => s.bulk[storeKey]?.gearTopResults));
+}
 export function subscribeBulkChange(owner: BulkOwner): StoreSubscribe {
 	return subscribeAll([subscribeBulkField(owner, 'settings'), subscribeBulkField(owner, 'items')]);
 }

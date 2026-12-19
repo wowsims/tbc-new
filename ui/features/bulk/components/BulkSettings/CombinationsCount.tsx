@@ -7,15 +7,19 @@ import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
 import clsx from 'clsx';
 import { useId } from 'react';
 
+import { useBulkMode } from '../../hooks/useBulkMode';
 import { useBulkState } from '../../hooks/useBulkState';
 import { bulkIterationsLimit } from '../../model/limits';
+import { bulkGearIterations } from '../../model/selectors';
+import { bulkTopResults } from '../../model/top_results';
 
 export const CombinationsCount = () => {
 	const sim = useSim();
 	const tooltipId = useId();
 	const pending = useBulkState(slice => slice.combinationsPending);
 	const combinations = useBulkState(slice => slice.combinations);
-	const iterations = useBulkState(slice => slice.iterations);
+	const { powerTools } = useBulkMode();
+	const iterations = useBulkState(slice => bulkGearIterations(slice, bulkTopResults(powerTools, slice)));
 	const error = useBulkState(slice => slice.combinationsError);
 
 	if (pending) {
@@ -28,7 +32,9 @@ export const CombinationsCount = () => {
 
 	const iterationsLimit = bulkIterationsLimit(sim.isNative);
 	const showWarning = iterations > iterationsLimit;
-	const warningText = i18n.t('bulk_tab.warning.iterations_limit', { limit: formatToNumber(iterationsLimit) });
+	const limitText = i18n.t('bulk_tab.warning.iterations_limit', { limit: formatToNumber(iterationsLimit) });
+	// With power tools the Top results control shows, and lowering it is the way under the limit.
+	const warningText = powerTools ? `${limitText} ${i18n.t('bulk_tab.warning.lower_top_results')}` : limitText;
 	return (
 		<div className="mb-0 flex items-center gap-2 text-fluid-xl leading-heading font-bold xl:max-xxl:flex-wrap" data-testid="bulk-combinations-count">
 			<span className={clsx(showWarning && 'text-danger')}>

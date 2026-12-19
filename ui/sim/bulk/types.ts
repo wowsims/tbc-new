@@ -19,6 +19,14 @@ export interface TopGearResult {
 	tieGroup?: number;
 }
 
+export interface BulkSimOverrides {
+	/**
+	 * How many results the sim ranks and returns. It is 5 when absent, and 0 ranks every candidate.
+	 * A cap that covers every candidate skips culling.
+	 */
+	topResults?: number;
+}
+
 export interface BulkPickerEntry {
 	/** Index into the batch's item array, or -1/-2 for the two equipped slots this group covers. */
 	index: number;
