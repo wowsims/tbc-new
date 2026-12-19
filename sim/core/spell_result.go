@@ -626,6 +626,26 @@ func fixedBaseDamageFactory(baseDamage float64) BaseDamageCalculator {
 	}
 }
 
+// The stat an area or cleave hit's shared base damage read against one target, and the damage each
+// point of it adds.
+type StatRead struct {
+	Stat     stats.Stat
+	PerPoint float64
+}
+
+// The step that hits a target with its own versus share of the stat in place of the one the base damage
+// read against readTarget, so the hit names the stat only when its own share is not 0.
+func (spell *Spell) ownVersusShare(readTarget *Unit, read StatRead) SpellResultIteration {
+	readShare := spell.VersusStat(readTarget, read.Stat)
+	return func(sim *Simulation, target *Unit, baseDamage float64, outcomeApplier OutcomeApplier) *SpellResult {
+		spell.versusRead &^= 1 << read.Stat
+		if own := spell.versusStat(spell.Unit.AttackTables[target.UnitIndex], read.Stat); own != readShare {
+			baseDamage += read.PerPoint * (own - readShare)
+		}
+		return spell.CalcDamage(sim, target, baseDamage, outcomeApplier)
+	}
+}
+
 // Every target's hit takes the versus stats read before the iteration, which the base damage they
 // share read once.
 func (spell *Spell) aoeIteration(sim *Simulation, outcomeApplier OutcomeApplier, baseDamageCalculator BaseDamageCalculator, singleResultCalculator SpellResultIteration) SpellResultSlice {
@@ -692,6 +712,15 @@ func (spell *Spell) CalcCleaveDamage(sim *Simulation, firstTarget *Unit, maxTarg
 }
 func (spell *Spell) CalcCleaveDamageWithVariance(sim *Simulation, firstTarget *Unit, maxTargets int32, outcomeApplier OutcomeApplier, baseDamageCalculator BaseDamageCalculator) SpellResultSlice {
 	return spell.cleaveIteration(sim, firstTarget, maxTargets, outcomeApplier, baseDamageCalculator, spell.CalcDamage)
+}
+
+// CalcAoeDamage and CalcCleaveDamage for a base damage that read the stat against readTarget (the cleave's
+// first target): each target's hit takes its own versus share of the stat in place of the one read.
+func (spell *Spell) CalcAoeDamageReading(sim *Simulation, readTarget *Unit, baseDamage float64, read StatRead, outcomeApplier OutcomeApplier) SpellResultSlice {
+	return spell.aoeIteration(sim, outcomeApplier, fixedBaseDamageFactory(baseDamage), spell.ownVersusShare(readTarget, read))
+}
+func (spell *Spell) CalcCleaveDamageReading(sim *Simulation, firstTarget *Unit, maxTargets int32, baseDamage float64, read StatRead, outcomeApplier OutcomeApplier) SpellResultSlice {
+	return spell.cleaveIteration(sim, firstTarget, maxTargets, outcomeApplier, fixedBaseDamageFactory(baseDamage), spell.ownVersusShare(firstTarget, read))
 }
 
 func (spell *Spell) DealBatchedAoeDamage(sim *Simulation) {
