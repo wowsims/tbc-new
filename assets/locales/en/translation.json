@@ -1319,6 +1319,22 @@
 					"label": "Number of Targets",
 					"tooltip": "Number of targets in the encounter"
 				},
+				"target_is_active": {
+					"label": "Target Is Active",
+					"tooltip": "True while the target is in the fight: not disabled"
+				},
+				"num_active_adds": {
+					"label": "Active Adds",
+					"tooltip": "The number of targets other than the boss that are in the fight"
+				},
+				"time_until_target_active": {
+					"label": "Time Until Target Active",
+					"tooltip": "Time until the target is next in the fight, 0 while it is. Never when that is unknown"
+				},
+				"time_until_target_dies": {
+					"label": "Time Until Target Dies",
+					"tooltip": "Time until the target leaves the fight or the fight ends, whichever is first. For a target that is down, the end of its next time in the fight. Never when that is unknown"
+				},
 				"spell_is_casting": {
 					"label": "Spell Is Casting",
 					"tooltip": "True if the spell is currently being cast"
