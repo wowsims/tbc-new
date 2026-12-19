@@ -42,6 +42,13 @@ describe('CritCapRow', () => {
 		expect(labels).not.toContain(label('block'));
 		expect(rows).toContainEqual([label('final_crit_cap'), '61.10%']);
 		expect(rows.at(-1)).toEqual([label('can_raise_by'), '3.70%']);
+		expect(screen.queryByTestId('crit-cap-heroic-strike-queued')).toBeNull();
+	});
+
+	it('notes when the hit left assumes a queued Heroic Strike, as for a dual-wield warrior', async () => {
+		const { container } = renderRow({ ...CRIT_CAP_INFO, heroicStrikeQueued: true });
+		await openRows(container);
+		expect(screen.getByTestId('crit-cap-heroic-strike-queued').textContent).toBe(label('heroic_strike_queued'));
 	});
 
 	it('adds the spec offset row when there is one', async () => {

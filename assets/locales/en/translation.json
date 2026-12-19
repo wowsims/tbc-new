@@ -2724,7 +2724,8 @@
 				"block": "Block:",
 				"spec_offsets": "Spec Offsets:",
 				"final_crit_cap": "Final Crit Cap:",
-				"can_raise_by": "Can Raise By:"
+				"can_raise_by": "Can Raise By:",
+				"heroic_strike_queued": "Assumes Heroic Strike queued: no dual-wield miss"
 			},
 			"crit_cap": {
 				"exact": "Exact",

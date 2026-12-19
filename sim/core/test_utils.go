@@ -513,4 +513,7 @@ func CheckMeleeCritCap(t *testing.T, got, want *proto.MeleeCritCapInfo) {
 			t.Errorf("%s %v, want %v", field.name, field.got, field.want)
 		}
 	}
+	if got.HeroicStrikeQueued != want.HeroicStrikeQueued {
+		t.Errorf("heroic strike queued %v, want %v", got.HeroicStrikeQueued, want.HeroicStrikeQueued)
+	}
 }

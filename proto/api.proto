@@ -810,12 +810,13 @@ message PetStats {
 message MeleeCritCapInfo {
 	double glancing = 1;
 	double suppression = 2; // The crit the target takes off the sheet's crit, spec_offset counted.
-	double remaining_hit = 3; // The miss left after hit, the dual-wield penalty included.
+	double remaining_hit = 3; // The miss left after hit, the dual-wield penalty included unless heroic_strike_queued.
 	double remaining_expertise = 4; // The dodge and parry left after expertise; parry only from the front.
 	double block = 5; // Only from the front.
 	double spec_offset = 6; // Crit a spec counts as taken that the sheet does not show.
 	double crit_cap = 7;
 	double delta = 8; // The sheet's melee crit, the raid's debuffs included, less crit_cap.
+	bool heroic_strike_queued = 9; // A dual-wield warrior's cap assumes a queued Heroic Strike, which takes the dual-wield miss off.
 }
 message PlayerStats {
 	// Stats

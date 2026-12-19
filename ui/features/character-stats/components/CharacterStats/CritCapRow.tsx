@@ -37,6 +37,11 @@ export const CritCapRow = ({ info, text, pending }: CritCapRowProps) => {
 									<TooltipRow label={i18n.t('sidebar.character_stats.attack_table.glancing')} value={`${info.glancing.toFixed(2)}%`} />
 									<TooltipRow label={i18n.t('sidebar.character_stats.attack_table.suppression')} value={`${info.suppression.toFixed(2)}%`} />
 									<TooltipRow label={i18n.t('sidebar.character_stats.attack_table.to_hit_cap')} value={`${info.remainingHit.toFixed(2)}%`} />
+									{info.heroicStrikeQueued && (
+										<div data-testid="crit-cap-heroic-strike-queued" className="text-sm text-muted">
+											{i18n.t('sidebar.character_stats.attack_table.heroic_strike_queued')}
+										</div>
+									)}
 									<TooltipRow
 										label={i18n.t('sidebar.character_stats.attack_table.to_exp_cap')}
 										value={`${info.remainingExpertise.toFixed(2)}%`}
