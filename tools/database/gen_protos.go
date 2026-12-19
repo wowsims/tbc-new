@@ -56,7 +56,7 @@ message {{$class}}Talents {
     {{- if eq $talent.MaxPoints 1 }}
     bool {{ final $talent.FancyName $class }} = {{ $talent.ProtoFieldNumber }};
     {{- else }}
-    int32 {{ final $talent.FancyName $class }} = {{ $talent.ProtoFieldNumber }};
+    int32 {{ final $talent.FancyName $class }} = {{ $talent.ProtoFieldNumber }} [(talent_max_rank) = {{ $talent.MaxPoints }}];
     {{- end }}
 {{- end }}
 {{- end }}

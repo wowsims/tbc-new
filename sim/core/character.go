@@ -10,6 +10,7 @@ import (
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
 	"google.golang.org/protobuf/encoding/protowire"
+	googleProto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )
 
@@ -747,6 +748,9 @@ func (character *Character) GetMatchingItemProcAuras(statTypesToMatch []stats.St
 
 // Uses proto reflection to set fields in a talents proto (e.g. MageTalents,
 // WarriorTalents) based on a talentsStr.
+//
+// A digit above the talent's talent_max_rank is capped there, and any digit above 0 takes a
+// one-point talent.
 func FillTalentsProto(data protoreflect.Message, talentsStr string, treeSizes [3]int) {
 	treeStrs := strings.Split(talentsStr, "-")
 	fieldDescriptors := data.Descriptor().Fields()
@@ -761,9 +765,13 @@ func FillTalentsProto(data protoreflect.Message, talentsStr string, treeSizes [3
 				panic(fmt.Sprintf("Couldn't find proto field for talent #%d, full string: %s", talentOffset, talentsStr))
 			}
 			if fd.Kind() == protoreflect.BoolKind {
-				data.Set(fd, protoreflect.ValueOfBool(talentVal == 1))
+				data.Set(fd, protoreflect.ValueOfBool(talentVal >= 1))
 			} else { // Int32Kind
-				data.Set(fd, protoreflect.ValueOfInt32(int32(talentVal)))
+				rank := int32(talentVal)
+				if maxRank := googleProto.GetExtension(fd.Options(), proto.E_TalentMaxRank).(int32); maxRank > 0 {
+					rank = min(rank, maxRank)
+				}
+				data.Set(fd, protoreflect.ValueOfInt32(rank))
 			}
 		}
 		offset += treeSizes[treeIdx]

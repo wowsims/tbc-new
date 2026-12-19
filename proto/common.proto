@@ -15,6 +15,12 @@ extend google.protobuf.MessageOptions {
 	int32 current_version_number = 50000;
 }
 
+extend google.protobuf.FieldOptions {
+	// The most points the talent takes. A talents string can carry more, and the sim caps the
+	// field at this many.
+	int32 talent_max_rank = 50002;
+}
+
 message ProtoVersion {
 	// This should be incremented by 1 whenever proto files are changed in a
 	// way that will break any saved browser data or old sim links. If you
