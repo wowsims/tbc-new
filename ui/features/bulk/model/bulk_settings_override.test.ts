@@ -2,6 +2,7 @@ import { applySavedSettings } from '@features/settings/model/saved_settings';
 import { BulkSimRequest, RaidSimRequest } from '@generated/proto/api';
 import { APLRotation, APLRotation_Type as APLRotationType } from '@generated/proto/apl';
 import {
+	ActionID,
 	ConsumesSpec,
 	Debuffs,
 	Encounter as EncounterProto,
@@ -47,9 +48,32 @@ const HELM = UIItem.create({ id: 101, name: 'Helm', type: ItemType.ItemTypeHead,
 const RING = UIItem.create({ id: 102, name: 'Ring', type: ItemType.ItemTypeFinger, ilvl: 100, scalingOptions: { 0: { ilvl: 100 } } });
 const SWAP_HELM = UIItem.create({ id: 103, name: 'Swap helm', type: ItemType.ItemTypeHead, ilvl: 100, scalingOptions: { 0: { ilvl: 100 } } });
 
+// A generator that reads the talents and the gear it resolves for, as the specs' own do.
+const generated = (player: Player<any>) =>
+	APLRotation.create({
+		type: APLRotationType.TypeAPL,
+		priorityList: [
+			{
+				action: {
+					action: {
+						oneofKind: 'castSpell',
+						castSpell: {
+							spellId: ActionID.create({
+								rawId: {
+									oneofKind: 'spellId',
+									spellId: player.getTalentsString().length * 1000 + player.getGear().asArray().filter(Boolean).length,
+								},
+							}),
+						},
+					},
+				},
+			},
+		],
+	});
+
 beforeAll(() => {
 	vi.stubGlobal('fetch', () => Promise.resolve({ json: () => Promise.resolve(UIDatabase.toJson(UIDatabase.create({ items: [HELM, RING, SWAP_HELM] }))) }));
-	registerSpecConfig(Spec.SpecDpsWarrior, { autoRotation: () => APLRotation.create(), epStats: [], presets: { epWeights: [] } } as never);
+	registerSpecConfig(Spec.SpecDpsWarrior, { autoRotation: generated, epStats: [], presets: { epWeights: [] } } as never);
 });
 
 const env = (): Env => ({
@@ -106,9 +130,14 @@ const BONUS = new Stats().withStat(Stat.StatAttackPower, 50);
 const GEAR = EquipmentSpec.create({ items: [ItemSpec.create({ id: HELM.id })] });
 const ENCOUNTER = EncounterProto.create({ duration: 300, durationVariation: 10, targets: [Target.create({ level: 73 }), Target.create({ level: 72 })] });
 
+const AUTO = APLRotation.create({ type: APLRotationType.TypeAuto, simple: { cooldowns: { hpPercentForDefensives: 0.35 } } });
+
 describe('Sim.runBulkSim overrides', () => {
 	// The oracle: a bundle's request is the request the live player sends once the same parts are loaded by hand.
-	it('send what loading the bundle by hand sends', async () => {
+	it.each([
+		['an APL rotation', ROTATION],
+		['an Auto rotation whose generator reads the talents and gear, with a defensive cooldown', AUTO],
+	])('send what loading the bundle by hand sends, with %s', async (_, rotation) => {
 		const bundle = await makeHost();
 		const gear = bundle.sim.db.lookupEquipmentSpec(GEAR);
 		const withOverrides = await sentBase(bundle.sim, {
@@ -116,8 +145,9 @@ describe('Sim.runBulkSim overrides', () => {
 			settings: ENTRY,
 			build: {
 				talentsString: TALENTS,
-				rotation: bundle.player.getResolvedAplRotationForBuild({ talentsString: TALENTS, gear, rotation: ROTATION }),
+				rotation: bundle.player.getResolvedAplRotationForBuild({ talentsString: TALENTS, gear, rotation }),
 				bonusStats: BONUS.toProto(),
+				hpPercentForDefensives: rotation.simple?.cooldowns?.hpPercentForDefensives ?? 0,
 			},
 			baselineGear: gear,
 		});
@@ -125,7 +155,7 @@ describe('Sim.runBulkSim overrides', () => {
 		const loaded = await makeHost();
 		applySavedSettings(loaded.host, ENTRY);
 		loaded.player.setTalentsString(TALENTS);
-		loaded.player.setAplRotation(ROTATION);
+		loaded.player.setAplRotation(rotation);
 		loaded.player.setBonusStats(BONUS);
 		loaded.player.setGear(loaded.sim.db.lookupEquipmentSpec(GEAR));
 		loaded.sim.encounter.fromProto(ENCOUNTER);
@@ -136,7 +166,16 @@ describe('Sim.runBulkSim overrides', () => {
 	it('leave the live player alone', async () => {
 		const { sim, player } = await makeHost();
 		const before = player.toProto();
-		await sentBase(sim, { settings: ENTRY, build: { talentsString: TALENTS, rotation: ROTATION, bonusStats: BONUS.toProto() }, encounter: ENCOUNTER });
+		const gear = sim.db.lookupEquipmentSpec(GEAR);
+		const resolved = player.getResolvedAplRotationForBuild({ talentsString: TALENTS, gear, rotation: AUTO });
+		await sentBase(sim, {
+			settings: ENTRY,
+			build: { talentsString: TALENTS, rotation: resolved, bonusStats: BONUS.toProto(), hpPercentForDefensives: 0.35 },
+			encounter: ENCOUNTER,
+			baselineGear: gear,
+		});
+		// Resolved on a view: the live player's empty talents and gear would generate spell 0.
+		expect(resolved.priorityList[0].action?.action).toMatchObject({ castSpell: { spellId: { rawId: { spellId: TALENTS.length * 1000 + 1 } } } });
 		expect(player.toProto()).toEqual(before);
 		expect(sim.encounter.toProto().duration).toBe(180);
 	});

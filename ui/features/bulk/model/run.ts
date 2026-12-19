@@ -319,8 +319,8 @@ const buildsModePlan = (host: IndividualSimHost<any>, topResults: number): BulkE
 };
 
 // Starts a batch's run state, runs `body`, and ends it: the abort controller, the gear restored, the cancel toast and
-// the mode's results. `body` returns the results, or null for none.
-const runBatch = async (host: IndividualSimHost<any>, builds: boolean, body: (signal: AbortSignal) => Promise<BulkEncounterResults[] | null>) => {
+// the mode's results. `body` pushes each encounter it finishes onto `entries`, so a cancel or an error keeps those.
+const runBatch = async (host: IndividualSimHost<any>, builds: boolean, body: (signal: AbortSignal, entries: BulkEncounterResults[]) => Promise<void>) => {
 	const { sim, player } = host;
 	const run = runOf(player);
 	const resultsPatch = (results: BulkEncounterResults[] | null) => (builds ? { buildsResults: results } : { gearResults: results });
@@ -335,7 +335,7 @@ const runBatch = async (host: IndividualSimHost<any>, builds: boolean, body: (si
 	const abortSignal = run.abortController.signal;
 
 	await sim.waitForInit();
-	let results: BulkEncounterResults[] | null = null;
+	const entries: BulkEncounterResults[] = [];
 	let runError: unknown = null;
 
 	try {
@@ -343,7 +343,7 @@ const runBatch = async (host: IndividualSimHost<any>, builds: boolean, body: (si
 		// in-flight single sim, and it still replaces a previous batch, which naming one would drop.
 		await sim.signalManager.abortType(RequestTypes.IndividualSim | RequestTypes.BulkSim);
 		patchBulkState(player, { runGear: player.getGear(), ...resultsPatch(null) });
-		results = await body(abortSignal);
+		await body(abortSignal, entries);
 	} catch (error) {
 		runError = error;
 		console.error(error);
@@ -368,7 +368,7 @@ const runBatch = async (host: IndividualSimHost<any>, builds: boolean, body: (si
 		}
 		run.isCancelling = false;
 		run.steps = NO_STEPS;
-		patchBulkState(player, results?.length ? { isRunning: false, ...resultsPatch(results) } : { isRunning: false });
+		patchBulkState(player, entries.length ? { isRunning: false, ...resultsPatch(entries) } : { isRunning: false });
 	}
 };
 
@@ -390,7 +390,7 @@ const runGearBatch = (host: IndividualSimHost<any>, topResults: number) => {
 		value: bulkState(player).combinations,
 	});
 
-	return runBatch(host, false, async abortSignal => {
+	return runBatch(host, false, async (abortSignal, entries) => {
 		const useNativeBulkSim = sim.isNative ?? false;
 		const bulkSettings = createBulkSettingsProto(player);
 		// A native server builds the candidates from the settings. The wasm path is handed gear sets
@@ -431,40 +431,46 @@ const runGearBatch = (host: IndividualSimHost<any>, topResults: number) => {
 		// The ranking's own count: each row carries its own too, which the tie brackets and margins read first.
 		const resultIterations = Math.max(1, iterations || referenceDpsMetrics.aggregatorData?.n || 0);
 		const encounter = sim.encounter.toProto();
-		return [
-			{
-				name: '',
-				isCurrent: true,
-				duration: encounter.duration,
-				durationVariation: encounter.durationVariation,
-				results: {
-					chains: buildTieChains(rankedResults, originalGearResults, resultIterations),
-					originalGearResults,
-					referenceIsCurrent: true,
-					currentGear: baseGear,
-					iterations: resultIterations,
-					skippedByConstraints,
-					checkedByConstraints,
-				},
+		entries.push({
+			name: '',
+			isCurrent: true,
+			duration: encounter.duration,
+			durationVariation: encounter.durationVariation,
+			results: {
+				chains: buildTieChains(rankedResults, originalGearResults, resultIterations),
+				originalGearResults,
+				referenceIsCurrent: true,
+				currentGear: baseGear,
+				iterations: resultIterations,
+				skippedByConstraints,
+				checkedByConstraints,
 			},
-		];
+		});
 	});
 };
 
 const runBuildsBatch = (host: IndividualSimHost<any>, topResults: number) => {
 	const { player } = host;
 	const run = runOf(player);
-	// Read before `waitForInit`: Simulate is enabled only once the sim is ready, so the database is loaded.
-	const plan = buildsModePlan(host, topResults);
+	// Read before `waitForInit`: Simulate is enabled only once the sim is ready, so the database is loaded. Planned before
+	// the batch starts, so an empty plan runs nothing and the progress dialog gets its steps when it mounts; a plan that
+	// throws shows its error the way a failed batch does, and nothing starts.
+	let plan: BulkEncounterPlan[];
+	try {
+		plan = buildsModePlan(host, topResults);
+	} catch (error) {
+		console.error(error);
+		toastManager.add({ variant: 'error', body: error instanceof Error ? error.message : String(error) });
+		return;
+	}
 	if (!plan.length) return;
 	const steps = plan.flatMap(encounterPlan => encounterPlan.steps);
 	trackEvent({ action: 'sim', category: 'simulate', label: 'batch-builds', value: steps.flatMap(step => step.requests).length });
 	// The progress dialog takes the steps when it mounts on `isRunning`.
 	run.steps = { rows: steps.map(step => step.row), running: 0 };
 
-	return runBatch(host, true, async abortSignal => {
+	return runBatch(host, true, async (abortSignal, entries) => {
 		const currentGear = player.getGear();
-		const entries: BulkEncounterResults[] = [];
 		let stepIndex = 0;
 		for (const encounterPlan of plan) {
 			const finished: BulkFinishedRequest[] = [];
@@ -476,7 +482,7 @@ const runBuildsBatch = (host: IndividualSimHost<any>, topResults: number) => {
 				}
 				stepIndex++;
 			}
-			// Pushed only once every request finished, so a cancel or error mid-encounter drops the encounter.
+			// Pushed only once every request finished, so a cancel or error mid-encounter drops that encounter alone.
 			entries.push({
 				name: encounterPlan.encounter.name,
 				isCurrent: encounterPlan.encounter.isCurrent,
@@ -485,7 +491,6 @@ const runBuildsBatch = (host: IndividualSimHost<any>, topResults: number) => {
 				results: rankEncounterResults(finished, currentGear, topResults),
 			});
 		}
-		return entries;
 	});
 };
 

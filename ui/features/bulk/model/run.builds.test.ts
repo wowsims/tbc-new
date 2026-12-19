@@ -8,6 +8,7 @@ import { bulkState, patchBulkState, seedBulkSettings } from '@sim/settings/bulk_
 import { Sim } from '@sim/sim';
 import type { IndividualSimHost } from '@sim/sim_host';
 import { runConcurrentBulkSim } from '@sim/wasm';
+import { toastManager } from '@ui-kit/Toast';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { memoryEnv } from '../../../testing/sim/memory_env';
@@ -117,5 +118,38 @@ describe('a Builds batch', () => {
 		expect(sent().map(request => request.baseRequest!.encounter!.duration)).toEqual([180]);
 		expect(bulkState(player).gearResults).toHaveLength(1);
 		expect(bulkState(player).buildsResults).toBeNull();
+	});
+
+	it('shows the error of a plan that throws and starts nothing', async () => {
+		const { player, host } = await makeHost();
+		patchBulkState(player, { mode: 'builds', bundles: [BulkBuildBundle.create({ talents: BulkTalentRef.create({ name: 'Arms' }), checked: true })] });
+		vi.spyOn(player, 'getResolvedAplRotationForBuild').mockImplementation(() => {
+			throw new Error('No slots left');
+		});
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		const toast = vi.spyOn(toastManager, 'add');
+		const sent = answerEach();
+
+		await expect(runBulkBatch(host)).resolves.toBeUndefined();
+
+		expect(toast).toHaveBeenCalledWith({ variant: 'error', body: 'No slots left' });
+		expect(sent()).toEqual([]);
+		expect(bulkState(player)).toMatchObject({ isRunning: false, buildsStarted: false, buildsResults: null });
+	});
+
+	it('keeps the encounters that finished when a later one fails', async () => {
+		const { player, host } = await makeHost();
+		patchBulkState(player, { mode: 'builds', encounters: [BulkEncounterRef.create(), BulkEncounterRef.create({ name: 'Council', preset: true })] });
+		answerEach();
+		vi.mocked(runConcurrentBulkSim).mockImplementation(async request => {
+			if (request.baseRequest!.encounter!.duration === 90) throw new Error('lost');
+			return BulkSimResult.create({ baseline: { dpsMetrics: DistributionMetrics.create({ avg: 1800, stdev: 1 }) }, stepMetrics: [{ iterations: 1000 }] });
+		});
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+
+		await runBulkBatch(host);
+
+		expect(bulkState(player).buildsResults!.map(entry => entry.duration)).toEqual([180]);
+		expect(bulkState(player).isRunning).toBe(false);
 	});
 });

@@ -515,7 +515,7 @@ export class Sim {
 				player.talentsString = normalizeTalentString(overrides.build.talentsString, classTalentsConfig[player.class]);
 				player.rotation = APLRotation.clone(overrides.build.rotation);
 				player.bonusStats = UnitStats.clone(overrides.build.bonusStats);
-				player.cooldowns = Cooldowns.create({ hpPercentForDefensives: overrides.build.rotation.simple?.cooldowns?.hpPercentForDefensives ?? 0 });
+				player.cooldowns = Cooldowns.create({ hpPercentForDefensives: overrides.build.hpPercentForDefensives });
 			}
 			const isEnchanter = [player.profession1, player.profession2].includes(Profession.Enchanting);
 			const prepareGear = (gear: Gear) => Sim.prepareGear(gear, isEnchanter);

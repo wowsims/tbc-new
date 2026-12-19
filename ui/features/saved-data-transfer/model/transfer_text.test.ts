@@ -75,7 +75,8 @@ describe('saved data text', () => {
 		expect(await problemOf(`wowsims-saved:v1:${'A'.repeat(MAX_TEXT_LENGTH)}`)).toBe('too_large');
 	});
 
-	it('stops inflating at the size cap', async () => {
+	// Deflating 25 MB takes seconds while the rest of the suite runs beside it.
+	it('stops inflating at the size cap', { timeout: 30_000 }, async () => {
 		const bomb = await deflate(`{"pad":"${'0'.repeat(25 * 1024 * 1024)}"}`);
 
 		expect(bomb.length).toBeLessThan(MAX_TEXT_LENGTH);

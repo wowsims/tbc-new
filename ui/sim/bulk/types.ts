@@ -66,8 +66,11 @@ export interface BulkPlayerSettingsSetup {
 
 export interface BulkBuildOverride {
 	talentsString: string;
+	/** Resolved for the build's talents and gear. */
 	rotation: APLRotation;
 	bonusStats: UnitStats;
+	/** The picked rotation's Simple defensive cooldown, which the live player sends whatever its rotation's type. */
+	hpPercentForDefensives: number;
 }
 
 export interface BulkSimOverrides {

@@ -240,10 +240,13 @@ const buildSplits = (setups: readonly BulkGearSetup[], { talents, rotation }: Bu
 	return splits;
 };
 
-const buildOverride = ({ talents }: BulkBundleRun, split: BuildSplit): BulkBuildOverride => ({
+// The defensive cooldown comes off the rotation as picked, as the live player sends its own, since a generated one
+// carries no Simple settings.
+const buildOverride = ({ talents, rotation }: BulkBundleRun, split: BuildSplit): BulkBuildOverride => ({
 	talentsString: talents.talentsString,
 	rotation: split.resolved,
 	bonusStats: split.bonusStats.toProto(),
+	hpPercentForDefensives: rotation.rotation.simple?.cooldowns?.hpPercentForDefensives ?? 0,
 });
 
 // The split's first setup is the baseline the request sims, the rest its candidates.

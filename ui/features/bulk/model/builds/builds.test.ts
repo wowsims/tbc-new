@@ -197,7 +197,7 @@ describe('bulkBuildPlan', () => {
 				candidates: [currentSetups[1]],
 				baselineSetup: currentSetups[0],
 				baselineGear: null,
-				override: { talentsString: '111', rotation: DUAL_WIELD_RESOLVED, bonusStats: NO_BONUS.toProto() },
+				override: { talentsString: '111', rotation: DUAL_WIELD_RESOLVED, bonusStats: NO_BONUS.toProto(), hpPercentForDefensives: 0 },
 			},
 		]);
 	});
@@ -212,7 +212,12 @@ describe('bulkBuildPlan', () => {
 		expect(armsRun.requests[0].baselineSetup).toBe(armsSetups[0]);
 		expect(armsRun.requests[0].baselineGear).toBe(armsSetups[0].gear);
 		expect(armsRun.requests[0].candidates).toEqual(armsSetups.slice(1));
-		expect(armsRun.requests[0].override).toEqual({ talentsString: '222', rotation: CUSTOM_ROTATION.rotation, bonusStats: NO_BONUS.toProto() });
+		expect(armsRun.requests[0].override).toEqual({
+			talentsString: '222',
+			rotation: CUSTOM_ROTATION.rotation,
+			bonusStats: NO_BONUS.toProto(),
+			hpPercentForDefensives: 0,
+		});
 	});
 
 	it('never sims a gear setup with another group’s talents, rotation or settings', () => {
@@ -451,7 +456,7 @@ describe('bulkBuildPlan', () => {
 				candidates: [],
 				baselineSetup: liveSetup,
 				baselineGear: CURRENT_GEAR,
-				override: { talentsString: '222', rotation: CUSTOM_ROTATION.rotation, bonusStats: NO_BONUS.toProto() },
+				override: { talentsString: '222', rotation: CUSTOM_ROTATION.rotation, bonusStats: NO_BONUS.toProto(), hpPercentForDefensives: 0 },
 			},
 		]);
 	});
@@ -480,7 +485,7 @@ describe('bulkBuildPlan', () => {
 					candidates: [twoHandSetups[1]],
 					baselineSetup: twoHandSetups[0],
 					baselineGear: TWO_HAND_GEAR,
-					override: { talentsString: '111', rotation: TWO_HAND_RESOLVED, bonusStats: NO_BONUS.toProto() },
+					override: { talentsString: '111', rotation: TWO_HAND_RESOLVED, bonusStats: NO_BONUS.toProto(), hpPercentForDefensives: 0 },
 				},
 			],
 			[
@@ -488,7 +493,7 @@ describe('bulkBuildPlan', () => {
 					candidates: [armsSetups[1]],
 					baselineSetup: armsSetups[0],
 					baselineGear: armsSetups[0].gear,
-					override: { talentsString: '222', rotation: CUSTOM_ROTATION.rotation, bonusStats: NO_BONUS.toProto() },
+					override: { talentsString: '222', rotation: CUSTOM_ROTATION.rotation, bonusStats: NO_BONUS.toProto(), hpPercentForDefensives: 0 },
 				},
 			],
 		]);
@@ -533,6 +538,26 @@ describe('bulkBuildPlan', () => {
 				bonusStats: STRENGTH_BONUS.toProto(),
 			},
 		]);
+	});
+
+	// The live player sends its rotation's Simple defensive cooldown whatever the rotation's type, and a generated list
+	// carries none.
+	it('sends the picked rotation’s defensive cooldown, not the generated list’s', () => {
+		const auto: BulkRotationSetup = {
+			name: 'Auto',
+			isCurrent: false,
+			rotation: APLRotation.create({ type: APLRotationType.TypeAuto, simple: SimpleRotation.create({ cooldowns: { hpPercentForDefensives: 0.3 } }) }),
+		};
+		const generatedOnly: ResolveBuildRotation = build => ({ ...resolve(build), simple: undefined });
+
+		const [, autoRun] = bulkBuildRuns(
+			[currentPlan([setupOf('', CURRENT_GEAR)]), planOf(bundleOf(0, { rotation: auto }), [setupOf('Two-hand', TWO_HAND_GEAR)])],
+			referenceOf(),
+			[CURRENT_ENCOUNTER],
+			generatedOnly,
+		);
+
+		expect(autoRun.requests.map(request => request.override.hpPercentForDefensives)).toEqual([0.3]);
 	});
 
 	it('sends a group whose settings lack Enchanting its setups without ring enchants', () => {
