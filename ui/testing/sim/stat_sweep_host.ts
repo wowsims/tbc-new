@@ -17,7 +17,7 @@ import { Stats, UnitStat } from '@sim/proto/stats';
 import { StatSweepSettings } from '@sim/settings/stat_sweep_settings';
 import type { IndividualSimHost } from '@sim/sim_host';
 import { SimRuns } from '@sim/sim_runs';
-import { createSimStore, PLAYER_FIELDS, seedKeyed, type SimStore, type StatSweepMetric, zeroVersions } from '@sim/state/sim_store';
+import { createSimStore, patchSlice, PLAYER_FIELDS, seedKeyed, type SimStore, type StatSweepMetric, zeroVersions } from '@sim/state/sim_store';
 
 import { buildSweepOffsets, sweepBonus, sweepSteps } from '../../features/stat-sweep/model/stat_sweep';
 
@@ -91,6 +91,7 @@ export interface StatSweepHostParts {
 	simulateLane?: (lane: SweepLaneRun) => Promise<StatSweepLane | ErrorOutcome>;
 	abortType?: (typeMask: number) => Promise<void>;
 	simDisabled?: boolean;
+	showPowerTools?: boolean;
 }
 
 export interface StatSweepHostFixture {
@@ -144,8 +145,9 @@ const runStat = async (request: StatSweepRequest, onProgress: (progress: Progres
 };
 
 /** A host for the stat sweep: a warrior weighing Strength and Agility with no stats of its own, so a step's totals are its bonus. */
-export const makeStatSweepHost = ({ simulateLane, abortType, simDisabled = false }: StatSweepHostParts = {}): StatSweepHostFixture => {
+export const makeStatSweepHost = ({ simulateLane, abortType, simDisabled = false, showPowerTools = false }: StatSweepHostParts = {}): StatSweepHostFixture => {
 	const store = createSimStore();
+	patchSlice(store, 'ui', { showPowerTools });
 	const storage = new Map<string, string>();
 	const env = { storage: { getItem: (key: string) => storage.get(key) ?? null, setItem: (key: string, value: string) => storage.set(key, value) } };
 	seedKeyed(store, 'players', 0, { v: zeroVersions(PLAYER_FIELDS) } as never);

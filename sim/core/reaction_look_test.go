@@ -103,7 +103,7 @@ func runReactionLooks(t *testing.T, check reactionCheck, setup reactionLookSetup
 		filler = char.RegisterSpell(instantConfig(910492, &fillerAt))
 	})
 	fw := st.fw
-	stream = func() uint64 { return st.sim.rand.(*SplitMix64).state }
+	stream = func() uint64 { return st.sim.rand.state }
 	st.sim.Duration, st.sim.endOfCombatDuration = reactionLookFight, reactionLookFight
 	fw.reactionTimeMin, fw.reactionTimeMax = low, high
 	fw.ReactionTime = TernaryDuration(high > low, (low+high)/2, low)

@@ -69,8 +69,9 @@ func (paladin *Paladin) registerConsecration(rankConfig shared.SpellData) {
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			// Consecration does one hit check on cast but the ground effect will still be applied
-			// meaning it's only needed to proc things like Eye of Magtheridon (procs on resist)
-			spell.CalcAndDealOutcome(sim, target, spell.OutcomeMagicHit)
+			// meaning it's only needed to proc things like Eye of Magtheridon (procs on resist).
+			// The roll counts no hit, so the spell's Miss % is the ticks' own.
+			spell.CalcAndDealOutcome(sim, target, spell.OutcomeTickMagicHitNoHitCounter)
 
 			dot := spell.AOEDot()
 			dot.Apply(sim)

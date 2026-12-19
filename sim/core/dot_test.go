@@ -180,3 +180,171 @@ func TestDotSnapshotSpellMultiplier(t *testing.T) {
 	fa.Dot.Apply(sim)
 	expectDotTickDamage(t, sim, fa.Dot, 300) // (100) * 1.5 * 2
 }
+
+// Runs the sim's queue up to and including the given time.
+func runFakeSimUntil(sim *Simulation, until time.Duration) {
+	for len(sim.pendingActions) > 0 && sim.pendingActions[len(sim.pendingActions)-1].NextActionAt <= until {
+		sim.Step()
+	}
+}
+
+func TestDotTickCountKeepsTheTicksDoneOnExtend(t *testing.T) {
+	sim := SetupFakeSim()
+	fa := sim.Raid.Parties[0].Players[0].(*FakeAgent)
+
+	fa.Dot.Apply(sim)
+	runFakeSimUntil(sim, 9*time.Second)
+	if got := fa.Dot.TickCount(); got != 3 {
+		t.Fatalf("tick count after 3 ticks = %d, want 3", got)
+	}
+	// 9 s left plus 2 s fits a fourth remaining tick.
+	fa.Dot.DurationExtend(sim, 2*time.Second)
+	if got := fa.Dot.TickCount(); got != 3 {
+		t.Fatalf("tick count after 3 ticks and an extension = %d, want 3", got)
+	}
+	runFakeSimUntil(sim, 12*time.Second)
+	if got := fa.Dot.TickCount(); got != 4 {
+		t.Fatalf("tick count after the next tick = %d, want 4", got)
+	}
+}
+
+func TestChanneledTicksReadOnlyTheSpellBeingChanneled(t *testing.T) {
+	sim := SetupFakeSim()
+	fa := sim.Raid.Parties[0].Players[0].(*FakeAgent)
+	rot := &APLRotation{unit: &fa.Unit}
+	ticks := rot.newValueSpellChanneledTicks(&proto.APLValueSpellChanneledTicks{SpellId: fa.Spell.ActionID.ToProto()}, nil)
+
+	fa.ChanneledDot = &Dot{Spell: fa.Spell, ticksDone: 2}
+	if got := ticks.GetInt(sim); got != 2 {
+		t.Errorf("two ticks into the channel: Channeled Ticks = %d, want 2", got)
+	}
+	fa.ChanneledDot = &Dot{Spell: &Spell{}, ticksDone: 2}
+	if got := ticks.GetInt(sim); got != 0 {
+		t.Errorf("while channeling another spell: Channeled Ticks = %d, want 0", got)
+	}
+}
+
+// Starting a channel while another runs ends the running one at once, with no last tick, and leaves only
+// the new one as the unit's channel.
+func TestStartingAChannelEndsTheRunningOne(t *testing.T) {
+	var firstTicks, secondTicks int
+	channel := func(id int32, ticks *int) func(char *Character) *Spell {
+		return func(char *Character) *Spell {
+			return char.RegisterSpell(SpellConfig{
+				SpellID:     id,
+				SpellSchool: SpellSchoolShadow,
+				ProcMask:    ProcMaskSpellDamage,
+				Flags:       SpellFlagChanneled | SpellFlagAPL,
+				Dot: DotConfig{
+					Aura:          Aura{Label: "Channel " + ActionID{SpellID: id}.String()},
+					NumberOfTicks: 5,
+					TickLength:    time.Second,
+					OnTick:        func(_ *Simulation, _ *Unit, _ *Dot) { *ticks++ },
+				},
+			})
+		}
+	}
+	var first, second *Spell
+	sim, fw, _ := setupFakeRageRotationWith(func(char *Character) {
+		first = channel(910301, &firstTicks)(char)
+		second = channel(910302, &secondTicks)(char)
+	})
+	first.finalize()
+	second.finalize()
+	target := fw.CurrentTarget
+
+	first.Dot(target).Apply(sim)
+	if fw.ChanneledDot != first.Dot(target) {
+		t.Fatalf("the first channel should be the unit's channel")
+	}
+	second.Dot(target).Apply(sim)
+	if fw.ChanneledDot != second.Dot(target) || first.Dot(target).IsActive() {
+		t.Fatalf("the second channel should end the first and be the only channel")
+	}
+	for !sim.Step() && sim.CurrentTime < 6*time.Second {
+	}
+	if firstTicks != 0 || secondTicks != 5 {
+		t.Errorf("first channel ticks = %d, second = %d, want 0 and 5", firstTicks, secondTicks)
+	}
+}
+
+func TestBleedDoesNotLandOnAnImmuneTarget(t *testing.T) {
+	sim := SetupFakeSim()
+	fa := sim.Raid.Parties[0].Players[0].(*FakeAgent)
+	fa.Dot.Unit.BleedImmune = true
+
+	fa.Dot.Apply(sim)
+	if !fa.Dot.IsActive() {
+		t.Fatal("a Dot that is not a bleed did not land on a bleed-immune target")
+	}
+	fa.Dot.Deactivate(sim)
+
+	fa.Spell.Flags |= SpellFlagBleed
+	fa.Dot.Apply(sim)
+	if fa.Dot.IsActive() {
+		t.Fatal("a bleed landed on a bleed-immune target")
+	}
+
+	fa.Dot.Unit.BleedImmune = false
+	fa.Dot.Apply(sim)
+	if !fa.Dot.IsActive() {
+		t.Fatal("a bleed did not land on a target that takes bleeds")
+	}
+}
+
+func TestBleedHitMissesAnImmuneTarget(t *testing.T) {
+	sim := SetupFakeSim()
+	fa := sim.Raid.Parties[0].Players[0].(*FakeAgent)
+	target := sim.Encounter.AllTargetUnits[0]
+	target.BleedImmune = true
+	always := func(_ *Simulation, result *SpellResult, _ *AttackTable) { result.Outcome = OutcomeHit }
+
+	if result := fa.Spell.CalcDamage(sim, target, 100, always); !result.Landed() {
+		t.Fatal("a spell with no bleed hit missed a bleed-immune target")
+	}
+	fa.Spell.Flags |= SpellFlagBleed
+	if result := fa.Spell.CalcDamage(sim, target, 100, always); result.Landed() || result.Damage != 0 {
+		t.Fatalf("a bleed hit landed for %v on a bleed-immune target", result.Damage)
+	}
+	if result := fa.Spell.CalcOutcome(sim, target, always); result.Landed() {
+		t.Fatal("a bleed outcome landed on a bleed-immune target")
+	}
+	sim.Log = func(string, ...any) {}
+	if result := fa.Spell.CalcDamage(sim, target, 100, always); result.Landed() {
+		t.Fatal("a bleed hit landed on a bleed-immune target with logging on")
+	}
+	sim.Log = nil
+	target.BleedImmune = false
+	if result := fa.Spell.CalcDamage(sim, target, 100, always); !result.Landed() {
+		t.Fatal("a bleed hit missed a target that takes bleeds")
+	}
+}
+
+func TestTargetReadsBleedImmunity(t *testing.T) {
+	if !NewTarget(&proto.Target{BleedImmune: true}, 0).BleedImmune {
+		t.Fatal("the target setting did not reach the unit")
+	}
+	if NewTarget(&proto.Target{}, 0).BleedImmune {
+		t.Fatal("a target is bleed-immune by default")
+	}
+}
+
+func TestBleedDotLandsItsHitButNotItsDot(t *testing.T) {
+	sim := SetupFakeSim()
+	fa := sim.Raid.Parties[0].Players[0].(*FakeAgent)
+	target := sim.Encounter.AllTargetUnits[0]
+	target.BleedImmune = true
+	fa.Spell.Flags |= SpellFlagBleedDot
+	always := func(_ *Simulation, result *SpellResult, _ *AttackTable) { result.Outcome = OutcomeHit }
+
+	if result := fa.Spell.CalcDamage(sim, target, 100, always); !result.Landed() || result.Damage == 0 {
+		t.Fatal("the direct hit of a spell whose Dot alone is a bleed missed a bleed-immune target")
+	}
+	if result := fa.Spell.CalcOutcome(sim, target, always); !result.Landed() {
+		t.Fatal("the outcome of a spell whose Dot alone is a bleed missed a bleed-immune target")
+	}
+	fa.Dot.Apply(sim)
+	if fa.Dot.IsActive() {
+		t.Fatal("a bleed Dot landed on a bleed-immune target")
+	}
+}

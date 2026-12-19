@@ -17,7 +17,7 @@ func (rogue *Rogue) registerRupture() {
 		SpellSchool:    core.SpellSchoolPhysical,
 		DefenseType:    core.DefenseTypeMelee,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,
-		Flags:          core.SpellFlagMeleeMetrics | SpellFlagFinisher | core.SpellFlagAPL,
+		Flags:          core.SpellFlagMeleeMetrics | SpellFlagFinisher | core.SpellFlagAPL | core.SpellFlagBleed,
 		MetricSplits:   6,
 		ClassSpellMask: RogueSpellRupture,
 

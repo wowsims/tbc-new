@@ -28,6 +28,7 @@ const metric = (name: string, overrides: Record<string, unknown> = {}) => {
 		avgCastTick: 0,
 		landedHits: 10,
 		landedTicks: 0,
+		landedRolls: 10,
 		avgHit: 10,
 		avgTick: 0,
 		critPercent: 20,
@@ -162,7 +163,9 @@ describe('DtpsMetricsTable', () => {
 	});
 
 	it('counts blocked hits and crushing blows out of the hit row of the casts breakdown', async () => {
-		result = targetResult([metric('Melee', { landedHits: 100, casts: 112, totalMisses: 12, misses: 12, blocks: 20, blockedCrits: 5, crushes: 10 })]);
+		result = targetResult([
+			metric('Melee', { landedHits: 100, landedRolls: 100, casts: 112, totalMisses: 12, misses: 12, blocks: 20, blockedCrits: 5, crushes: 10 }),
+		]);
 		const { container } = render(<DtpsMetricsTable />);
 
 		fireEvent.mouseEnter(rows(container)[0].cells[2]);

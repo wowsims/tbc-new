@@ -76,7 +76,7 @@ export function talentStringToProto<TalentsProto>(proto: TalentsProto, talentStr
 			const points = parseInt(treeString.charAt(i));
 			if (!isNaN(points) && talentConfig.fieldName) {
 				if (talentConfig.maxPoints == 1) {
-					(proto[talentConfig.fieldName as keyof TalentsProto] as unknown as boolean) = points == 1;
+					(proto[talentConfig.fieldName as keyof TalentsProto] as unknown as boolean) = points >= 1;
 				} else {
 					(proto[talentConfig.fieldName as keyof TalentsProto] as unknown as number) = points;
 				}

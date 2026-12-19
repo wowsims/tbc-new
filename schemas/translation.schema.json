@@ -2946,6 +2946,19 @@
 							"additionalProperties": false,
 							"required": ["label", "tooltip"]
 						},
+						"bleed_immune": {
+							"type": "object",
+							"properties": {
+								"label": {
+									"type": "string"
+								},
+								"tooltip": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["label", "tooltip"]
+						},
 						"can_crush": {
 							"type": "object",
 							"properties": {
@@ -3020,6 +3033,7 @@
 						"dual_wield",
 						"dual_wield_penalty",
 						"parry_haste",
+						"bleed_immune",
 						"can_crush",
 						"spell_school",
 						"damage_spread",
@@ -4612,6 +4626,58 @@
 									"additionalProperties": false,
 									"required": ["label", "tooltip"]
 								},
+								"target_is_active": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip"]
+								},
+								"num_active_adds": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip"]
+								},
+								"time_until_target_active": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip"]
+								},
+								"time_until_target_dies": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip"]
+								},
 								"spell_is_casting": {
 									"type": "object",
 									"properties": {
@@ -4678,6 +4744,19 @@
 									"required": ["label", "tooltip"]
 								},
 								"boss_current_target": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip"]
+								},
+								"target_is_bleed_immune": {
 									"type": "object",
 									"properties": {
 										"label": {
@@ -5122,6 +5201,38 @@
 									"additionalProperties": false,
 									"required": ["label", "tooltip", "full_description"]
 								},
+								"is_hit_capped": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										},
+										"full_description": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip", "full_description"]
+								},
+								"is_expertise_capped": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										},
+										"full_description": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip", "full_description"]
+								},
 								"is_ready": {
 									"type": "object",
 									"properties": {
@@ -5175,6 +5286,19 @@
 									"required": ["label", "tooltip"]
 								},
 								"cpm": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip"]
+								},
+								"remaining_cast_time": {
 									"type": "object",
 									"properties": {
 										"label": {
@@ -5317,6 +5441,19 @@
 									"additionalProperties": false,
 									"required": ["label", "tooltip"]
 								},
+								"spell_expected_dpet": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip"]
+								},
 								"aura_known": {
 									"type": "object",
 									"properties": {
@@ -5344,6 +5481,32 @@
 									"required": ["label", "tooltip"]
 								},
 								"aura_active_with_reaction_time": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip"]
+								},
+								"aura_active_on_all_targets": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip"]
+								},
+								"aura_active_on_any_target": {
 									"type": "object",
 									"properties": {
 										"label": {
@@ -5586,6 +5749,19 @@
 									"required": ["label", "tooltip"]
 								},
 								"dot_is_active_on_all_targets": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip"]
+								},
+								"dot_is_active_on_any_target": {
 									"type": "object",
 									"properties": {
 										"label": {
@@ -5905,12 +6081,17 @@
 								"remaining_time_percent",
 								"is_execute_phase",
 								"num_targets",
+								"target_is_active",
+								"num_active_adds",
+								"time_until_target_active",
+								"time_until_target_dies",
 								"spell_is_casting",
 								"spell_time_to_ready",
 								"in_front_of_target",
 								"boss_cast",
 								"boss_cast_time_to_ready",
 								"boss_current_target",
+								"target_is_bleed_immune",
 								"unit_is_moving",
 								"distance_to_unit",
 								"current_health",
@@ -5944,11 +6125,14 @@
 								"spell_known",
 								"current_cost",
 								"can_cast",
+								"is_hit_capped",
+								"is_expertise_capped",
 								"is_ready",
 								"time_to_ready",
 								"cast_time",
 								"travel_time",
 								"cpm",
+								"remaining_cast_time",
 								"is_casting",
 								"is_channeling",
 								"channeled_ticks",
@@ -5959,9 +6143,12 @@
 								"channel_clip_delay",
 								"input_delay",
 								"spell_in_flight",
+								"spell_expected_dpet",
 								"aura_known",
 								"aura_active",
 								"aura_active_with_reaction_time",
+								"aura_active_on_all_targets",
+								"aura_active_on_any_target",
 								"aura_inactive",
 								"aura_inactive_with_reaction_time",
 								"aura_remaining_time",
@@ -5979,6 +6166,7 @@
 								"any_stat_buff_cooldowns_min_duration",
 								"dot_is_active",
 								"dot_is_active_on_all_targets",
+								"dot_is_active_on_any_target",
 								"dot_remaining_time",
 								"dot_lowest_remaining_time",
 								"dot_tick_frequency",
@@ -6207,6 +6395,9 @@
 								},
 								"placeholders": {
 									"type": "string"
+								},
+								"stances": {
+									"type": "string"
 								}
 							},
 							"additionalProperties": false,
@@ -6242,7 +6433,8 @@
 								"cooldowns",
 								"potions",
 								"conjured_items",
-								"placeholders"
+								"placeholders",
+								"stances"
 							]
 						},
 						"item_swap_sets": {
@@ -6303,6 +6495,9 @@
 										"expected_dot_spells": {
 											"type": "string"
 										},
+										"expected_damage_spells": {
+											"type": "string"
+										},
 										"spells_with_travelTime": {
 											"type": "string"
 										}
@@ -6322,6 +6517,7 @@
 										"non_instant_spells",
 										"friendly_spells",
 										"expected_dot_spells",
+										"expected_damage_spells",
 										"spells_with_travelTime"
 									]
 								},
@@ -8187,12 +8383,18 @@
 								"show_experimental": {
 									"type": "string"
 								},
+								"show_power_tools": {
+									"type": "string"
+								},
+								"show_power_tools_tooltip": {
+									"type": "string"
+								},
 								"show_quick_swap": {
 									"type": "string"
 								}
 							},
 							"additionalProperties": false,
-							"required": ["show_threat_metrics", "show_experimental", "show_quick_swap"]
+							"required": ["show_threat_metrics", "show_experimental", "show_power_tools", "show_power_tools_tooltip", "show_quick_swap"]
 						},
 						"use_multiple_cpu_cores": {
 							"type": "object",

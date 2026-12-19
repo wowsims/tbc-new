@@ -15,6 +15,12 @@ extend google.protobuf.MessageOptions {
 	int32 current_version_number = 50000;
 }
 
+extend google.protobuf.FieldOptions {
+	// The most points the talent takes. A talents string can carry more, and the sim caps the
+	// field at this many.
+	int32 talent_max_rank = 50002;
+}
+
 message ProtoVersion {
 	// This should be incremented by 1 whenever proto files are changed in a
 	// way that will break any saved browser data or old sim links. If you
@@ -657,6 +663,7 @@ message Target {
         bool parry_haste = 12;
         bool suppress_dodge = 16; // Sunwell Radiance
         bool can_crush = 17; // Whether this enemy can land Crushing Blows. Defaults on for level 73 targets.
+        bool bleed_immune = 21; // Whether bleeds fail to land on this enemy.
         SpellSchool spell_school = 13; // Allows elemental attacks.
 
         // Index in Raid.tanks indicating the player tanking this mob at the

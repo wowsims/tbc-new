@@ -299,10 +299,21 @@ type APLActionMove struct {
 }
 
 func (rot *APLRotation) newActionMove(config *proto.APLActionMove) APLActionImpl {
+	moveRange := rot.coerceTo(rot.newAPLValue(config.RangeFromTarget), proto.APLValueType_ValueTypeFloat)
+	if moveRange == nil {
+		rot.ValidationMessage(proto.LogLevel_Warning, "Move needs a range from the target, ignoring this action")
+		return nil
+	}
 	return &APLActionMove{
 		unit:      rot.unit,
-		moveRange: rot.newAPLValue(config.RangeFromTarget),
+		moveRange: moveRange,
 	}
+}
+func (action *APLActionMove) GetAPLValues() []APLValue {
+	return []APLValue{action.moveRange}
+}
+func (action *APLActionMove) ReplaceAPLValues(replace func(APLValue) APLValue) {
+	action.moveRange = replace(action.moveRange)
 }
 func (action *APLActionMove) IsReady(sim *Simulation) bool {
 	isPrepull := sim.CurrentTime < 0
@@ -361,10 +372,21 @@ type APLActionMoveDuration struct {
 }
 
 func (rot *APLRotation) newActionMoveDuration(config *proto.APLActionMoveDuration) APLActionImpl {
+	moveDuration := rot.coerceTo(rot.newAPLValue(config.Duration), proto.APLValueType_ValueTypeDuration)
+	if moveDuration == nil {
+		rot.ValidationMessage(proto.LogLevel_Warning, "Move Duration needs a duration, ignoring this action")
+		return nil
+	}
 	return &APLActionMoveDuration{
 		unit:         rot.unit,
-		moveDuration: rot.newAPLValue(config.Duration),
+		moveDuration: moveDuration,
 	}
+}
+func (action *APLActionMoveDuration) GetAPLValues() []APLValue {
+	return []APLValue{action.moveDuration}
+}
+func (action *APLActionMoveDuration) ReplaceAPLValues(replace func(APLValue) APLValue) {
+	action.moveDuration = replace(action.moveDuration)
 }
 
 func (action *APLActionMoveDuration) Execute(sim *Simulation) {

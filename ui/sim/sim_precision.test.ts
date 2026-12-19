@@ -4,7 +4,7 @@ import { PrecisionMode, SimSettings } from '@generated/proto/ui';
 import { describe, expect, it, vi } from 'vitest';
 
 import { simMaxIterations } from './settings/precision';
-import { Sim } from './sim';
+import { SHOW_POWER_TOOLS_STORAGE_KEY, Sim } from './sim';
 import type { Env } from './state/env';
 import { ROUND_DEFAULT_TARGET_ERROR_PCT } from './wasm/rounds_constants_auto_gen';
 
@@ -98,9 +98,15 @@ describe('Sim precision settings', () => {
 	});
 });
 
+const simWithPowerTools = (flags?: Parameters<typeof makeSim>[0]) => {
+	const sim = makeSim(flags);
+	sim.setShowPowerTools(true);
+	return sim;
+};
+
 describe('Sim.makeRaidSimRequest precision', () => {
 	it('sends no precision unless asked, even in Target ± mode', () => {
-		const sim = makeSim();
+		const sim = simWithPowerTools();
 		sim.setPrecisionMode('target');
 
 		const { simOptions } = sim.makeRaidSimRequest();
@@ -110,7 +116,7 @@ describe('Sim.makeRaidSimRequest precision', () => {
 	});
 
 	it('runs Target ± with its Max in the precision and no count, up to the largest count with no Max and up to Max thousand with one', () => {
-		const sim = makeSim();
+		const sim = simWithPowerTools();
 		sim.setPrecisionMode('target');
 		sim.setPrecisionTarget(0.3);
 		sim.setMaxIterationMultiplier(0);
@@ -128,7 +134,7 @@ describe('Sim.makeRaidSimRequest precision', () => {
 	});
 
 	it('holds a Max past the largest count at the largest count', () => {
-		const sim = makeSim();
+		const sim = simWithPowerTools();
 		sim.setMaxIterationMultiplier(3_000_000_000);
 
 		const request = sim.makeRaidSimRequest({ precision: true });
@@ -139,19 +145,70 @@ describe('Sim.makeRaidSimRequest precision', () => {
 
 	it('targets TPS for a tank spec and HPS for a healing spec', () => {
 		const metricOf = (flags: { isTankSpec?: boolean; isHealingSpec?: boolean }) =>
-			makeSim(flags).makeRaidSimRequest({ precision: true }).simOptions!.precision!.metric;
+			simWithPowerTools(flags).makeRaidSimRequest({ precision: true }).simOptions!.precision!.metric;
 
 		expect(metricOf({ isTankSpec: true })).toBe(PrecisionMetric.PrecisionMetricTps);
 		expect(metricOf({ isHealingSpec: true })).toBe(PrecisionMetric.PrecisionMetricHps);
 	});
 
 	it('keeps a fixed count in Iterations mode', () => {
-		const sim = makeSim();
+		const sim = simWithPowerTools();
 		sim.setPrecisionMode('iterations');
 		sim.setIterations(3000);
 
 		const { precision, iterations } = sim.makeRaidSimRequest({ precision: true }).simOptions!;
 
 		expect([precision, iterations]).toEqual([undefined, 3000]);
+	});
+
+	it('takes the defaults without power tools, up to 100,000 iterations, whatever is saved, and the saved precision again with them', () => {
+		const sim = simWithPowerTools();
+		sim.setPrecisionMode('iterations');
+		sim.setIterations(3000);
+		sim.setPrecisionTarget(0.05);
+		sim.setMaxIterationMultiplier(5);
+		// The ± and the most iterations a Simulate run takes, then a fixed-count caller's count.
+		const sent = () => {
+			const options = sim.makeRaidSimRequest({ precision: true }).simOptions!;
+			return [options.precision?.targetErrorPct, simMaxIterations(options), sim.makeRaidSimRequest().simOptions!.iterations];
+		};
+
+		sim.setShowPowerTools(false);
+		expect(sent()).toEqual([ROUND_DEFAULT_TARGET_ERROR_PCT, 100_000, Sim.DEFAULT_ITERATIONS]);
+		expect([sim.getPrecisionMode(), sim.getIterations(), sim.getPrecisionTarget(), sim.getMaxIterationMultiplier()]).toEqual(['iterations', 3000, 0.05, 5]);
+
+		sim.setShowPowerTools(true);
+		expect(sent()).toEqual([undefined, 3000, 3000]);
+	});
+});
+
+describe('Show power tools', () => {
+	const storedEnv = (storage: Map<string, string>): Env => ({
+		...makeEnv(),
+		storage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) },
+	});
+
+	it("is off by default, and one stored setting for every spec page, outside a page's saved settings, which its defaults keep", () => {
+		const storage = new Map<string, string>();
+		const first = new Sim({ env: storedEnv(storage), storedItems: EquipmentSpec.create() });
+		expect(first.getShowPowerTools()).toBe(false);
+
+		first.setShowPowerTools(true);
+		const next = new Sim({ env: storedEnv(storage), storedItems: EquipmentSpec.create() });
+
+		expect(SHOW_POWER_TOOLS_STORAGE_KEY).toBe('__tbc_new_showpowertools');
+		expect(next.getShowPowerTools()).toBe(true);
+		expect(SimSettings.toJsonString(next.toProto())).not.toContain('owerTools');
+
+		next.applyDefaults(false, false);
+		expect(next.getShowPowerTools()).toBe(true);
+	});
+
+	it('stays off on the next page once turned off', () => {
+		const storage = new Map<string, string>();
+		new Sim({ env: storedEnv(storage), storedItems: EquipmentSpec.create() }).setShowPowerTools(true);
+		new Sim({ env: storedEnv(storage), storedItems: EquipmentSpec.create() }).setShowPowerTools(false);
+
+		expect(new Sim({ env: storedEnv(storage), storedItems: EquipmentSpec.create() }).getShowPowerTools()).toBe(false);
 	});
 });

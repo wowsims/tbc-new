@@ -96,6 +96,8 @@ import { ROUND_BLOCK_ITERATIONS, ROUND_DEFAULT_TARGET_ERROR_PCT } from './wasm/r
 import { generateRequestId, WorkerPool, WorkerProgressCallback } from './workers/worker_pool';
 
 export const WASM_CONCURRENCY_STORAGE_KEY = `${LOCAL_STORAGE_PREFIX}_wasmconcurrency`;
+// Without the spec prefix, so every spec page shares the one setting.
+export const SHOW_POWER_TOOLS_STORAGE_KEY = `${LOCAL_STORAGE_PREFIX}_showpowertools`;
 export type ReforgeOptimizeConfig = {
 	gear: Gear;
 	preCapEPWeights: Stats;
@@ -216,6 +218,7 @@ export class Sim {
 			}
 		}
 		this.setWasmConcurrency(wasmConcurrencySetting);
+		this.setShowPowerTools(this.env.storage.getItem(SHOW_POWER_TOOLS_STORAGE_KEY) === 'true');
 
 		// A native run goes on in the local server after its page is gone, so the page aborts it on the way out. A page
 		// put in the back/forward cache loses its runs too.
@@ -893,7 +896,7 @@ export class Sim {
 				simOptions: SimOptions.create({
 					// Unset, the sim's fixed count, which Target ± mode keeps too. The EP dialog shows it as its own count's
 					// placeholder. A target ignores it.
-					iterations: options.iterations ?? this.getIterations(),
+					iterations: options.iterations ?? this.getRunPrecision().iterations,
 					randomSeed: BigInt(this.nextRngSeed()),
 					debug: false,
 				}),
@@ -1082,6 +1085,16 @@ export class Sim {
 		if (newShowExperimental != this.ui.showExperimental) this.setUi({ showExperimental: newShowExperimental });
 	}
 
+	getShowPowerTools(): boolean {
+		return this.ui.showPowerTools;
+	}
+	setShowPowerTools(newShowPowerTools: boolean) {
+		if (newShowPowerTools != this.ui.showPowerTools) {
+			this.env.storage.setItem(SHOW_POWER_TOOLS_STORAGE_KEY, newShowPowerTools.toString());
+			this.setUi({ showPowerTools: newShowPowerTools });
+		}
+	}
+
 	getWasmConcurrency(): number {
 		return this.ui.wasmConcurrency;
 	}
@@ -1144,8 +1157,19 @@ export class Sim {
 		if (newMaxIterationMultiplier != this.getMaxIterationMultiplier()) this.set({ maxIterationMultiplier: newMaxIterationMultiplier });
 	}
 
-	/** The precision a run takes. */
+	/**
+	 * The precision a run takes. Its controls show only with power tools on. Without them a run takes the defaults, and
+	 * the saved precision waits for power tools to come back.
+	 */
 	getRunPrecision(): Pick<SimSettingsSlice, 'precisionMode' | 'iterations' | 'target' | 'maxIterationMultiplier'> {
+		if (!this.getShowPowerTools()) {
+			return {
+				precisionMode: 'target',
+				iterations: Sim.DEFAULT_ITERATIONS,
+				target: ROUND_DEFAULT_TARGET_ERROR_PCT,
+				maxIterationMultiplier: Sim.DEFAULT_MAX_ITERATION_MULTIPLIER,
+			};
+		}
 		const { precisionMode, iterations, target, maxIterationMultiplier } = this.store.getState().sim;
 		return { precisionMode, iterations, target, maxIterationMultiplier };
 	}
