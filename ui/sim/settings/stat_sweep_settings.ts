@@ -11,8 +11,8 @@ import { precisionFromProto, type PrecisionSettings, precisionToProto } from './
 
 export type StatSweepValues = Omit<StatSweepSlice, 'v'>;
 
-// The Max is the Simulate sidebar's and the EP dialog's default.
-const PRECISION_DEFAULTS: PrecisionSettings = { precisionMode: 'target', iterations: 0, target: 1, maxIterationMultiplier: 100 };
+// No Max, as the EP dialog and Forever.
+const PRECISION_DEFAULTS: PrecisionSettings = { precisionMode: 'target', iterations: 0, target: 1, maxIterationMultiplier: 0 };
 
 const DEFAULTS: StatSweepValues = {
 	stats: null,

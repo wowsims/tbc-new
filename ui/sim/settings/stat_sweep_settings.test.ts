@@ -19,7 +19,7 @@ const DEFAULTS = {
 	precisionMode: 'target',
 	iterations: 0,
 	target: 1,
-	maxIterationMultiplier: 100,
+	maxIterationMultiplier: 0,
 };
 
 const settingsOn = (storage: Map<string, string>) => {
