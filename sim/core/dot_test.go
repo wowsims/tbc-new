@@ -222,3 +222,47 @@ func TestChanneledTicksReadOnlyTheSpellBeingChanneled(t *testing.T) {
 		t.Errorf("while channeling another spell: Channeled Ticks = %d, want 0", got)
 	}
 }
+
+// Starting a channel while another runs ends the running one at once, with no last tick, and leaves only
+// the new one as the unit's channel.
+func TestStartingAChannelEndsTheRunningOne(t *testing.T) {
+	var firstTicks, secondTicks int
+	channel := func(id int32, ticks *int) func(char *Character) *Spell {
+		return func(char *Character) *Spell {
+			return char.RegisterSpell(SpellConfig{
+				SpellID:     id,
+				SpellSchool: SpellSchoolShadow,
+				ProcMask:    ProcMaskSpellDamage,
+				Flags:       SpellFlagChanneled | SpellFlagAPL,
+				Dot: DotConfig{
+					Aura:          Aura{Label: "Channel " + ActionID{SpellID: id}.String()},
+					NumberOfTicks: 5,
+					TickLength:    time.Second,
+					OnTick:        func(_ *Simulation, _ *Unit, _ *Dot) { *ticks++ },
+				},
+			})
+		}
+	}
+	var first, second *Spell
+	sim, fw, _ := setupFakeRageRotationWith(func(char *Character) {
+		first = channel(910301, &firstTicks)(char)
+		second = channel(910302, &secondTicks)(char)
+	})
+	first.finalize()
+	second.finalize()
+	target := fw.CurrentTarget
+
+	first.Dot(target).Apply(sim)
+	if fw.ChanneledDot != first.Dot(target) {
+		t.Fatalf("the first channel should be the unit's channel")
+	}
+	second.Dot(target).Apply(sim)
+	if fw.ChanneledDot != second.Dot(target) || first.Dot(target).IsActive() {
+		t.Fatalf("the second channel should end the first and be the only channel")
+	}
+	for !sim.Step() && sim.CurrentTime < 6*time.Second {
+	}
+	if firstTicks != 0 || secondTicks != 5 {
+		t.Errorf("first channel ticks = %d, second = %d, want 0 and 5", firstTicks, secondTicks)
+	}
+}
