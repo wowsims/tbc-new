@@ -2,6 +2,7 @@ package dps
 
 import (
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/wowsims/tbc/sim/core"
@@ -85,6 +86,60 @@ func TestCleavesTakeEachTargetsOwnVersusAttackPower(t *testing.T) {
 					t.Errorf("%s on %v dealt the Humanoid %.4f with attack power against Humanoids, want above its %.4f without", c.name, mobTypes, with[i], without[i])
 				}
 			}
+		}
+	}
+}
+
+// Mark of the Champion's bonus against Undead and Demons comes from its database entry, both marks worn:
+// 23206 gives 150 melee and ranged attack power (29112), 23207 85 spell damage (29113). The sheet lists
+// each mark's share against both mob types under the item, and the attack table against an Undead
+// target holds their sum.
+func TestMarkOfTheChampionIsAVersusSourceFromItsData(t *testing.T) {
+	items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotTrinket2+1)
+	for i := range items {
+		items[i] = &proto.ItemSpec{}
+	}
+	items[proto.ItemSlot_ItemSlotTrinket1] = &proto.ItemSpec{Id: 23206}
+	items[proto.ItemSlot_ItemSlotTrinket2] = &proto.ItemSpec{Id: 23207}
+	player := &proto.Player{Name: "Champion", Race: proto.Race_RaceHuman, Class: proto.Class_ClassWarrior,
+		Equipment: &proto.EquipmentSpec{Items: items}, Spec: DefaultOptions, Rotation: &proto.APLRotation{}}
+	raid := core.SinglePlayerRaidProto(player, &proto.PartyBuffs{}, nil, nil)
+	encounter := func(mobType proto.MobType) *proto.Encounter {
+		return &proto.Encounter{Targets: []*proto.Target{{Name: "target", Level: 73, MobType: mobType}}, Duration: 180}
+	}
+	sheet := core.ComputeStats(&proto.ComputeStatsRequest{Raid: raid, Encounter: encounter(proto.MobType_MobTypeMechanical)})
+	if sheet.ErrorResult != "" {
+		t.Fatal(sheet.ErrorResult)
+	}
+
+	physical := stats.Stats{stats.AttackPower: 150, stats.RangedAttackPower: 150}
+	spell := stats.Stats{stats.SpellDamage: 85}
+	want := physical.Add(spell)
+	var got []proto.MobType
+	for _, bonus := range sheet.RaidStats.Parties[0].Players[0].MobTypeBonuses {
+		got = append(got, bonus.MobType)
+		if stats.FromProtoMap(bonus.Stats) != want || len(bonus.Sources) != 2 ||
+			core.ProtoToActionID(bonus.Sources[0].ActionId) != (core.ActionID{ItemID: 23206}) || stats.FromProtoMap(bonus.Sources[0].Stats) != physical ||
+			core.ProtoToActionID(bonus.Sources[1].ActionId) != (core.ActionID{ItemID: 23207}) || stats.FromProtoMap(bonus.Sources[1].Stats) != spell {
+			t.Errorf("against %v the sheet lists %v, want %v from 23206 and %v from 23207", bonus.MobType, bonus, physical, spell)
+		}
+	}
+	if wantTypes := []proto.MobType{proto.MobType_MobTypeDemon, proto.MobType_MobTypeUndead}; !slices.Equal(got, wantTypes) {
+		t.Errorf("the sheet lists bonuses against %v, want %v", got, wantTypes)
+	}
+
+	for _, c := range []struct {
+		mobType proto.MobType
+		want    stats.Stats
+	}{
+		{proto.MobType_MobTypeUndead, want},
+		{proto.MobType_MobTypeHumanoid, stats.Stats{}},
+	} {
+		sim := core.NewSim(&proto.RaidSimRequest{Raid: raid, Encounter: encounter(c.mobType), SimOptions: &proto.SimOptions{RandomSeed: 1}}, simsignals.CreateSignals())
+		sim.Reset()
+		character := sim.Raid.Parties[0].Players[0].GetCharacter()
+		if got := character.AttackTables[character.CurrentTarget.UnitIndex].VersusStats; got != c.want {
+			t.Errorf("against a %v target the attack table holds %v, want %v", c.mobType, got, c.want)
 		}
 	}
 }
