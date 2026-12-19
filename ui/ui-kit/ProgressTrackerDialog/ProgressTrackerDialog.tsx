@@ -17,6 +17,8 @@ export interface ProgressTrackerDialogProps {
 	hasProgressBar?: boolean;
 	/** Under the progress bar, as a run's own breakdown of its progress. */
 	belowBar?: ReactNode;
+	/** After the elapsed time, on its line. */
+	afterElapsed?: ReactNode;
 	onCancel?: () => void;
 	ref?: Ref<ProgressTrackerHandle>;
 	testId?: string;
@@ -30,6 +32,7 @@ export const ProgressTrackerDialog = ({
 	warning,
 	hasProgressBar,
 	belowBar,
+	afterElapsed,
 	onCancel,
 	ref,
 	testId,
@@ -55,6 +58,7 @@ export const ProgressTrackerDialog = ({
 			{belowBar}
 			<div data-testid="progress-tracker-modal-time-display">
 				<strong>{i18n.t('common.elapsed_time')}:</strong> <ElapsedTime running={open} />
+				{afterElapsed}
 			</div>
 			<div
 				className={!state.message ? 'hidden' : undefined}
