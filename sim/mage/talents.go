@@ -435,7 +435,7 @@ func (mage *Mage) registerCriticalMass() {
 	}
 
 	mage.AddStaticMod(core.SpellModConfig{
-		SpellFlag:  core.SpellFlag(core.SpellSchoolFire),
+		School:     core.SpellSchoolFire,
 		FloatValue: spellData.CriticalMass.ValueAt(mage.Talents.CriticalMass),
 		Kind:       core.SpellMod_BonusCrit_Percent,
 	})
