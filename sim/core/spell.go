@@ -32,6 +32,7 @@ type SpellConfig struct {
 
 	Cast               CastConfig
 	ExtraCastCondition CanCastCondition
+	MenuGroup          string // A manual APL menu group, a rotation_tab.apl.submenus key.
 
 	// Optional range constraints. If supplied, these are used to modify the ExtraCastCondition above to additionally check for DistanceFromTarget.
 	MinRange     float64
@@ -112,6 +113,7 @@ type Spell struct {
 	SharedCD           Cooldown
 	IgnoreHaste        bool
 	ExtraCastCondition CanCastCondition
+	MenuGroup          string // A manual APL menu group, a rotation_tab.apl.submenus key.
 
 	// Optional range constraints. If supplied, these are used to modify the ExtraCastCondition above to additionally check for DistanceFromTarget.
 	MinRange     float64
@@ -240,6 +242,7 @@ func (unit *Unit) RegisterSpell(config SpellConfig) *Spell {
 		SharedCD:           config.Cast.SharedCD,
 		IgnoreHaste:        config.Cast.IgnoreHaste,
 		ExtraCastCondition: config.ExtraCastCondition,
+		MenuGroup:          config.MenuGroup,
 
 		castTimeFn: config.Cast.CastTime,
 

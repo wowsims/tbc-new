@@ -31,6 +31,18 @@ const spellHasRanks = (actionId: ActionId, spells: Array<AuraStats | SpellStats>
 const createSpellSubmenu = (actionId: ActionId, spells: Array<AuraStats | SpellStats>, baseMenuEntry: Array<string> = []): Array<string> =>
 	spellHasRanks(actionId, spells) ? [...baseMenuEntry, actionId.nameWithoutRank] : baseMenuEntry;
 
+/**
+ * The aura options of `auras`, the ones the sim files in a menu group first, under the group, then the
+ * rest. `allAuras`, the unfiltered list, decides whether an aura has ranks.
+ */
+const auraOptions = (allAuras: Array<AuraStats>, auras: Array<AuraStats> = allAuras): Array<ActionIdOption> => {
+	const toOption = (aura: AuraStats, base: Array<string>) => ({ value: aura.id, submenu: createSpellSubmenu(aura.id, allAuras, base) });
+	return [
+		...auras.filter(aura => aura.data.menuGroup).map(aura => toOption(aura, [aura.data.menuGroup])),
+		...auras.filter(aura => !aura.data.menuGroup).map(aura => toOption(aura, [])),
+	];
+};
+
 /** The one list a spell may be cast from, for the spells the sim only accepts in one of them. */
 export type LIST_SCOPE = 'prepull' | 'priority';
 
@@ -55,56 +67,36 @@ export const actionIdSets: Record<
 > = {
 	auras: {
 		defaultLabel: i18n.t('rotation_tab.apl.helpers.action_id_sets.auras'),
-		getActionIDs: async metadata => {
-			const auras = metadata.getAuras();
-			return auras.map(actionId => {
-				return {
-					value: actionId.id,
-					submenu: createSpellSubmenu(actionId.id, auras),
-				};
-			});
-		},
+		getActionIDs: async metadata => auraOptions(metadata.getAuras()),
 	},
 	stackable_auras: {
 		defaultLabel: i18n.t('rotation_tab.apl.helpers.action_id_sets.stackable_auras'),
 		getActionIDs: async metadata => {
 			const auras = metadata.getAuras();
-			return auras
-				.filter(aura => aura.data.maxStacks > 0)
-				.map(actionId => {
-					return {
-						value: actionId.id,
-						submenu: createSpellSubmenu(actionId.id, auras),
-					};
-				});
+			return auraOptions(
+				auras,
+				auras.filter(aura => aura.data.maxStacks > 0),
+			);
 		},
 	},
 	icd_auras: {
 		defaultLabel: i18n.t('rotation_tab.apl.helpers.action_id_sets.icd_auras'),
 		getActionIDs: async metadata => {
 			const auras = metadata.getAuras();
-			return auras
-				.filter(aura => aura.data.hasIcd)
-				.map(actionId => {
-					return {
-						value: actionId.id,
-						submenu: createSpellSubmenu(actionId.id, auras),
-					};
-				});
+			return auraOptions(
+				auras,
+				auras.filter(aura => aura.data.hasIcd),
+			);
 		},
 	},
 	exclusive_effect_auras: {
 		defaultLabel: i18n.t('rotation_tab.apl.helpers.action_id_sets.exclusive_effect_auras'),
 		getActionIDs: async metadata => {
 			const auras = metadata.getAuras();
-			return auras
-				.filter(aura => aura.data.hasExclusiveEffect)
-				.map(actionId => {
-					return {
-						value: actionId.id,
-						submenu: createSpellSubmenu(actionId.id, auras),
-					};
-				});
+			return auraOptions(
+				auras,
+				auras.filter(aura => aura.data.hasExclusiveEffect),
+			);
 		},
 	},
 	// Used for non categorized lists
@@ -125,14 +117,30 @@ export const actionIdSets: Record<
 		getActionIDs: async metadata => {
 			const castableSpells = metadata.getSpells().filter(spell => spell.data.isCastable);
 
-			// Split up non-cooldowns, cooldowns, potions and conjured items into separate sections for easier browsing.
-			const { spells, cooldowns, potions, conjuredItems } = bucket(castableSpells, spell =>
-				spell.data.isPotion ? 'potions' : spell.data.isConjured ? 'conjuredItems' : spell.data.isMajorCooldown ? 'cooldowns' : 'spells',
+			// A spell the sim files in a menu group goes under the group, listed first, whatever else it is. Split up
+			// the rest into non-cooldowns, cooldowns, potions and conjured items for easier browsing.
+			const { grouped, spells, cooldowns, potions, conjuredItems } = bucket(castableSpells, spell =>
+				spell.data.menuGroup
+					? 'grouped'
+					: spell.data.isPotion
+						? 'potions'
+						: spell.data.isConjured
+							? 'conjuredItems'
+							: spell.data.isMajorCooldown
+								? 'cooldowns'
+								: 'spells',
 			);
 
 			const placeholders: Array<ActionId> = [ActionId.fromOtherId(OtherAction.OtherActionPotion)];
 
 			return [
+				(grouped || []).map(actionId => {
+					return {
+						value: actionId.id,
+						submenu: createSpellSubmenu(actionId.id, castableSpells, [actionId.data.menuGroup]),
+						listScope: listScopeOf(actionId),
+					};
+				}),
 				[
 					{
 						value: ActionId.fromEmpty(),

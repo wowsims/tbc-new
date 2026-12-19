@@ -870,6 +870,7 @@ func (unit *Unit) GetMetadata() *proto.UnitMetadata {
 			HasExpectedInitial: spell.expectedInitialDamageInternal != nil,
 			HasMissileSpeed:    spell.MissileSpeed > 0.0,
 			HasRanks:           spell.Rank > 0,
+			MenuGroup:          spell.MenuGroup,
 		}
 	})
 
@@ -882,6 +883,7 @@ func (unit *Unit) GetMetadata() *proto.UnitMetadata {
 			MaxStacks:          aura.MaxStacks,
 			HasIcd:             aura.Icd != nil,
 			HasExclusiveEffect: len(aura.ExclusiveEffects) > 0,
+			MenuGroup:          aura.MenuGroup,
 		}
 	})
 
