@@ -157,3 +157,74 @@ func TestTickMissesCountApartFromMisses(t *testing.T) {
 		}
 	}
 }
+
+// A spell with SpellFlagNoActiveDefense skips the dodge, parry and block rolls while the target would
+// otherwise avoid every attack that way.
+func TestNoActiveDefenseSkipsDodgeParryAndBlock(t *testing.T) {
+	attacker := &Unit{Type: PlayerUnit, Level: 70, PseudoStats: stats.NewPseudoStats()}
+	attacker.PseudoStats.InFrontOfTarget = true
+	defender := &Unit{Type: EnemyUnit, Level: 73, PseudoStats: stats.NewPseudoStats()}
+
+	for _, tc := range []struct {
+		name    string
+		table   AttackTable
+		avoided func(SpellMetrics) int32
+		outcome HitOutcome
+	}{
+		{"dodge", AttackTable{BaseDodgeChance: 1}, func(m SpellMetrics) int32 { return m.Dodges }, OutcomeDodge},
+		{"parry", AttackTable{BaseParryChance: 1}, func(m SpellMetrics) int32 { return m.Parries }, OutcomeParry},
+		{"block", AttackTable{BaseBlockChance: 1}, func(m SpellMetrics) int32 { return m.Blocks }, OutcomeBlock},
+	} {
+		table := tc.table
+		table.Attacker, table.Defender, table.CritMultiplier = attacker, defender, 1
+
+		for _, flags := range []SpellFlag{SpellFlagNone, SpellFlagNoActiveDefense} {
+			sim := &Simulation{rand: NewSplitMix(42)}
+			spell := &Spell{Unit: attacker, ProcMask: ProcMaskMeleeMHSpecial, DefenseType: DefenseTypeMelee, Flags: flags, CritMultiplierPct: 1, SpellMetrics: make([]SpellMetrics, 1)}
+			result := &SpellResult{Target: defender, Damage: 100}
+			spell.OutcomeMeleeWeaponSpecialHitAndCrit(sim, result, &table)
+
+			avoided := tc.avoided(spell.SpellMetrics[0])
+			if flags == SpellFlagNone {
+				if !result.Outcome.Matches(tc.outcome) || avoided != 1 {
+					t.Errorf("%s without the flag: outcome %v with %d counted, want the %s", tc.name, result.Outcome, avoided, tc.name)
+				}
+			} else if !result.Outcome.Matches(OutcomeHit|OutcomeCrit) || avoided != 0 {
+				t.Errorf("%s with the flag: outcome %v with %d counted, want a hit", tc.name, result.Outcome, avoided)
+			}
+		}
+	}
+}
+
+// An enemy's flagged attack meets no dodge, parry or block from a player, through the same chances its rolls read.
+func TestNoActiveDefenseZeroesAPlayersAvoidance(t *testing.T) {
+	attacker := &Unit{Type: EnemyUnit, Level: 73, PseudoStats: stats.NewPseudoStats()}
+	defender := &Unit{Type: PlayerUnit, Level: 70, PseudoStats: stats.NewPseudoStats()}
+	defender.PseudoStats.BaseDodgeChance = 0.1
+	defender.PseudoStats.BaseParryChance = 0.1
+	defender.PseudoStats.BaseBlockChance = 0.1
+	table := NewAttackTable(attacker, defender)
+
+	// A level 73 enemy adds -0.6% dodge, 4.4% parry and 4.4% block to the player's 10% each.
+	for _, tc := range []struct {
+		flags               SpellFlag
+		dodge, parry, block float64
+	}{
+		{SpellFlagNone, 0.094, 0.144, 0.144},
+		{SpellFlagNoActiveDefense, 0, 0, 0},
+	} {
+		spell := &Spell{Unit: attacker, ProcMask: ProcMaskMeleeMHAuto, DefenseType: DefenseTypeMelee, Flags: tc.flags}
+		for _, got := range []struct {
+			name      string
+			got, want float64
+		}{
+			{"dodge", defender.GetTotalDodgeChanceAsDefender(spell, table), tc.dodge},
+			{"parry", defender.GetTotalParryChanceAsDefender(spell, table), tc.parry},
+			{"block", defender.GetTotalBlockChanceAsDefender(spell, table), tc.block},
+		} {
+			if math.Abs(got.got-got.want) > 1e-9 {
+				t.Errorf("flags %d: %s = %v, want %v", tc.flags, got.name, got.got, got.want)
+			}
+		}
+	}
+}

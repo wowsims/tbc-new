@@ -208,6 +208,7 @@ const (
 	SpellFlagSuppressTargetProcs                            // The Suppress Target Procs attribute (Attributes[3] 0x20000): no ProcTrigger on the target hears the spell's hits or ticks, which still land in full.
 	SpellFlagBleed                                          // A bleed: the whole cast misses a bleed-immune target, and its Dot does not land there.
 	SpellFlagBleedDot                                       // Only the Dot is a bleed (Rake, Lacerate): a bleed-immune target takes the direct hit, and the Dot does not land there.
+	SpellFlagNoActiveDefense                                // No Active Defense (Attributes[0] 0x200000): the target cannot dodge, parry or block the physical hit, which only misses or lands. Set by hand on TBC's spells.
 
 	// Used to let agents categorize their spells.
 	SpellFlagAgentReserved1

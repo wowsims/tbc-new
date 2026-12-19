@@ -266,4 +266,10 @@ func TestValueSpellIsExpertiseCapped(t *testing.T) {
 	if !special.GetBool(sim) {
 		t.Errorf("Expertise Capped in front of the target with 56 expertise: got false, want true")
 	}
+
+	addExpertise(-56)
+	fw.GetSpell(testMeleeSpecialActionID).Flags |= SpellFlagNoActiveDefense
+	if !special.GetBool(sim) {
+		t.Errorf("Expertise Capped in front of the target without expertise, flagged No Active Defense: got false, want true")
+	}
 }
