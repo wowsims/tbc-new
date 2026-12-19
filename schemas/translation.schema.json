@@ -6255,6 +6255,9 @@
 								},
 								"placeholders": {
 									"type": "string"
+								},
+								"stances": {
+									"type": "string"
 								}
 							},
 							"additionalProperties": false,
@@ -6290,7 +6293,8 @@
 								"cooldowns",
 								"potions",
 								"conjured_items",
-								"placeholders"
+								"placeholders",
+								"stances"
 							]
 						},
 						"item_swap_sets": {

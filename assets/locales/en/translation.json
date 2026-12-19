@@ -1791,7 +1791,8 @@
 				"cooldowns": "Cooldowns",
 				"potions": "Potions",
 				"conjured_items": "Conjured Items",
-				"placeholders": "Placeholders"
+				"placeholders": "Placeholders",
+				"stances": "Stances"
 			},
 			"item_swap_sets": {
 				"main": "Main",
