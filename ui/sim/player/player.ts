@@ -1,5 +1,6 @@
 import {
 	AuraStats as AuraStatsProto,
+	type MeleeCritCapInfo,
 	Player as PlayerProto,
 	PlayerStats,
 	SpellStats as SpellStatsProto,
@@ -174,23 +175,6 @@ export class UnitMetadataList {
 	asList(): Array<UnitMetadata> {
 		return this.metadatas.slice();
 	}
-}
-
-export interface MeleeCritCapInfo {
-	meleeCrit: number;
-	meleeHit: number;
-	expertise: number;
-	suppression: number;
-	glancing: number;
-	debuffCrit: number;
-	hasOffhandWeapon: boolean;
-	meleeHitCap: number;
-	expertiseCap: number;
-	remainingMeleeHitCap: number;
-	remainingExpertiseCap: number;
-	baseCritCap: number;
-	specSpecificOffset: number;
-	playerCritCapDelta: number;
 }
 
 export type AutoRotationGenerator<SpecType extends Spec> = (player: Player<SpecType>) => APLRotation;
@@ -859,66 +843,8 @@ export class Player<SpecType extends Spec> {
 		};
 	}
 
-	getMeleeCritCapInfo(): MeleeCritCapInfo {
-		const currentStats = this.slice().currentStats;
-		const debuffStats = this.getDebuffStats();
-		const debuffHit = debuffStats.getPseudoStat(PseudoStat.PseudoStatMeleeHitPercent) || 0;
-		const debuffCrit = debuffStats.getPseudoStat(PseudoStat.PseudoStatMeleeCritPercent) || 0;
-
-		const meleeCrit = (currentStats.finalStats?.pseudoStats[PseudoStat.PseudoStatMeleeCritPercent] || 0) + debuffCrit;
-		const meleeHit = (currentStats.finalStats?.pseudoStats[PseudoStat.PseudoStatMeleeHitPercent] || 0) + debuffHit;
-		const expertise = (currentStats.finalStats?.stats[Stat.StatExpertiseRating] || 0) / Mechanics.EXPERTISE_PER_QUARTER_PERCENT_REDUCTION / 4;
-		const targetLevel = this.sim.encounter.primaryTarget.level;
-		const critSuppression = { 68: 0, 70: 0, 71: 1, 72: 2, 73: 4.8 }[targetLevel] ?? 0;
-		const hitSuppression = { 68: 0, 70: 0, 71: 0, 72: 0, 73: 1 }[targetLevel] ?? 0;
-		const glancing = { 68: 0, 70: 6, 71: 12, 72: 18, 73: 24 }[targetLevel] ?? 0;
-
-		const oneHandHitCap = ({ 68: 4, 70: 5, 71: 6, 72: 7, 73: 8 }[targetLevel] ?? 4) + hitSuppression;
-		// DW Penalty is a fixed 19%
-		const dualWieldHitCap = oneHandHitCap + 19;
-		const hasOffhandWeapon = this.getGear().getEquippedItem(ItemSlot.ItemSlotOffHand)?.item.weaponSpeed !== undefined;
-		// Due to warrior HS bug, hit cap for crit cap calculation should be 8% instead of 27%
-		const meleeHitCap = hasOffhandWeapon && this.getClass() != Class.ClassWarrior ? dualWieldHitCap : oneHandHitCap;
-		const dodgeCap = { 68: 4, 70: 5, 71: 5.5, 72: 6, 73: 6.5 }[targetLevel] ?? 4;
-		const parryCap = this.getInFrontOfTarget() ? ({ 68: 4, 70: 5, 71: 5.5, 72: 6, 73: 14 }[targetLevel] ?? 4) : 0;
-		const expertiseCap = dodgeCap + parryCap;
-
-		const remainingMeleeHitCap = Math.max(meleeHitCap - meleeHit, 0.0);
-		const remainingDodgeCap = Math.max(dodgeCap - expertise, 0.0);
-		const remainingParryCap = Math.max(parryCap - expertise, 0.0);
-		const remainingExpertiseCap = remainingDodgeCap + remainingParryCap;
-
-		let specSpecificOffset = 0.0;
-		if (this.getSpec() === Spec.SpecEnhancementShaman) {
-			const player = this as unknown as Player<Spec.SpecEnhancementShaman>;
-			// Elemental Devastation uptime is near 100%
-			const ranks = player.getTalents().elementalDevastation;
-			specSpecificOffset = 3.0 * ranks;
-		}
-
-		const baseCritCap = 100.0 - glancing + critSuppression - remainingMeleeHitCap - remainingExpertiseCap - specSpecificOffset;
-		const playerCritCapDelta = meleeCrit - baseCritCap;
-
-		return {
-			meleeCrit,
-			meleeHit,
-			expertise,
-			suppression: critSuppression,
-			glancing,
-			debuffCrit,
-			hasOffhandWeapon,
-			meleeHitCap,
-			expertiseCap,
-			remainingMeleeHitCap,
-			remainingExpertiseCap,
-			baseCritCap,
-			specSpecificOffset,
-			playerCritCapDelta,
-		};
-	}
-
-	getMeleeCritCap() {
-		return this.getMeleeCritCapInfo().playerCritCapDelta;
+	getMeleeCritCapInfo(): MeleeCritCapInfo | undefined {
+		return this.slice().currentStats.meleeCritCap;
 	}
 
 	// In-place rotation mutation with a single change event — the write path for
