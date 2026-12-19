@@ -1,5 +1,5 @@
 import { Progress } from '@base-ui/react/progress';
-import { type Ref, useEffect, useImperativeHandle, useState } from 'react';
+import { type Ref, useImperativeHandle, useState } from 'react';
 
 import type { ProgressTrackerHandle, ProgressTrackerProgress } from './types';
 
@@ -14,12 +14,14 @@ const UNMEASURED: ProgressTrackerProgress = {};
 /** `setProgress` is called from a worker progress callback, so it stays out of the store: a tick renders this leaf, never the dialog. */
 export const ProgressTrackerBar = ({ running, ref }: ProgressTrackerBarProps) => {
 	const [{ title, current, total }, setProgress] = useState<ProgressTrackerProgress>(UNMEASURED);
+	// Cleared while rendering, not in an effect: an effect runs after the ref attaches, so it would wipe a push made as the handle attaches.
+	const [wasRunning, setWasRunning] = useState(running);
+	if (running !== wasRunning) {
+		setWasRunning(running);
+		if (running) setProgress(UNMEASURED);
+	}
 
 	useImperativeHandle(ref, () => ({ setProgress }), [setProgress]);
-
-	useEffect(() => {
-		if (running) setProgress(UNMEASURED);
-	}, [running, setProgress]);
 
 	const measured = current !== undefined && total !== undefined;
 	const rounded = measured ? Math.ceil(current) : null;

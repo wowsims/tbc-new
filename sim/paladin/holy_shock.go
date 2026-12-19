@@ -28,7 +28,7 @@ func (paladin *Paladin) registerHolyShock(rankConfig shared.SpellData) {
 	healingCoeff := 1.267
 
 	paladin.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: spellID},
+		SpellID:     spellID,
 		SpellSchool: core.SpellSchoolHoly,
 		// The cast (20473 .. 33072) is a dummy; the damage (25912 .. 33073) and heal (25914 .. 33074)
 		// spells it triggers are Magic in SpellCategories.

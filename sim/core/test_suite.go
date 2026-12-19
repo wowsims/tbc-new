@@ -186,7 +186,7 @@ func RunTestSuite(t *testing.T, suiteName string, generators []TestGenerator) {
 	Each(generators, func(generator TestGenerator) {
 		stopTest := false
 		numTests := generator.NumTests()
-		for i := 0; i < numTests; i++ {
+		for i := range numTests {
 			if stopTest {
 				break
 			}
@@ -274,14 +274,14 @@ func RunTestSuite(t *testing.T, suiteName string, generators []TestGenerator) {
 						t.Fail()
 					}
 
-					// The purpose of this test is not only to confirm concurrency result combination to work,
-					// but also to check if the sim resets everything properly between iterations.
-					// If there are differences in results it hints towards state leaking into following iterations.
+					// The run against its count as three sims at consecutive seeds, combined: this checks that results
+					// combine and that the sim resets everything between iterations, which a leak would break in the
+					// one sim alone. If there are differences in results it hints towards state leaking into following
+					// iterations.
 					if rsr != nil {
 
 						t.Run(testName+"/CompareResults", func(t *testing.T) {
-							mtResult := RunRaidSimConcurrent(rsr)
-							CompareConcurrentSimResultsTest(t, currentTestName, simResult, mtResult, 1e-8, 1e-9)
+							CompareConcurrentSimResultsTest(t, currentTestName, simResult, runIterationsInThree(rsr), 1e-8, 1e-9)
 							if t.Failed() {
 								t.Log("You can debug the first failed comparison further by starting tests with DEBUG_FIRST_COMPARE=1")
 								debugFirstFail, err := strconv.ParseBool(os.Getenv("DEBUG_FIRST_COMPARE"))

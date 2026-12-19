@@ -28,6 +28,9 @@ func (action *APLAction) IsReady(sim *Simulation) bool {
 }
 
 func (action *APLAction) Execute(sim *Simulation) {
+	if sim.aplActionExecuted != nil {
+		sim.aplActionExecuted(sim, action)
+	}
 	action.impl.Execute(sim)
 }
 
@@ -117,8 +120,8 @@ type APLActionImpl interface {
 	// Called only while this action is controlling the rotation.
 	GetNextAction(sim *Simulation) *APLAction
 
-	// Re-resolve variable references with updated group variables.
-	ReResolveVariableRefs(*APLRotation, map[string]*proto.APLValue)
+	// Swaps each value this action holds in its own fields for what replace gives for it.
+	ReplaceAPLValues(replace func(APLValue) APLValue)
 
 	// Pretty-print string for debugging.
 	String() string
@@ -128,13 +131,13 @@ type APLActionImpl interface {
 type defaultAPLActionImpl struct {
 }
 
-func (impl defaultAPLActionImpl) GetInnerActions() []*APLAction                                  { return nil }
-func (impl defaultAPLActionImpl) GetAPLValues() []APLValue                                       { return nil }
-func (impl defaultAPLActionImpl) Finalize(*APLRotation)                                          {}
-func (impl defaultAPLActionImpl) PostFinalize(*APLRotation)                                      {}
-func (impl defaultAPLActionImpl) Reset(*Simulation)                                              {}
-func (impl defaultAPLActionImpl) GetNextAction(*Simulation) *APLAction                           { return nil }
-func (impl defaultAPLActionImpl) ReResolveVariableRefs(*APLRotation, map[string]*proto.APLValue) {}
+func (impl defaultAPLActionImpl) GetInnerActions() []*APLAction            { return nil }
+func (impl defaultAPLActionImpl) GetAPLValues() []APLValue                 { return nil }
+func (impl defaultAPLActionImpl) Finalize(*APLRotation)                    {}
+func (impl defaultAPLActionImpl) PostFinalize(*APLRotation)                {}
+func (impl defaultAPLActionImpl) Reset(*Simulation)                        {}
+func (impl defaultAPLActionImpl) GetNextAction(*Simulation) *APLAction     { return nil }
+func (impl defaultAPLActionImpl) ReplaceAPLValues(func(APLValue) APLValue) {}
 
 func (rot *APLRotation) newAPLAction(config *proto.APLAction) *APLAction {
 	if config == nil {
@@ -148,6 +151,9 @@ func (rot *APLRotation) newAPLAction(config *proto.APLAction) *APLAction {
 	}
 
 	condition := rot.coerceTo(rot.newAPLValue(config.Condition), proto.APLValueType_ValueTypeBool)
+	if config.Condition != nil && config.Condition.Value != nil && condition == nil {
+		rot.ValidationMessage(proto.LogLevel_Warning, "Condition could not be resolved and will be treated as always true. Add an 'Aura Known' check if this action should be skipped when the aura is absent.")
+	}
 
 	// If condition is const false, this action can never fire — prune it.
 	// Track the impl so its spells are still removed from MCD auto-casting.

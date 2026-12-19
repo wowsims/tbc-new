@@ -1,4 +1,5 @@
 import { SimulateAction } from '@features/results/components/SimulateAction';
+import { StatSweepAction } from '@features/stat-sweep/components/StatSweepAction';
 import { StatWeightsAction } from '@features/stat-weights/components/StatWeightsAction';
 import { SidebarDisabledContext } from '@ui-kit/SidebarActionButton';
 
@@ -17,6 +18,7 @@ export const SimSidebarActions = ({ host }: SimSidebarActionsProps) => (
 		{!host.simDisabled && <SimulateAction />}
 		<SidebarActions registry={host.sidebar} />
 		<StatWeightsAction />
+		<StatSweepAction settings={host.statSweepSettings} />
 		<NoticeNativeSim container={host.simActionsContainer} />
 	</SidebarDisabledContext>
 );

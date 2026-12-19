@@ -31,7 +31,8 @@ import { ENCOUNTER_DEFAULTS } from '../constants/encounter';
 import { CURRENT_PHASE } from '../constants/other';
 import type { EquippedItem } from '../proto/equipped_item';
 import type { Gear, ItemSwapGear } from '../proto/gear';
-import type { StatCap, Stats } from '../proto/stats';
+import type { StatCap, Stats, UnitStat } from '../proto/stats';
+import { ROUND_DEFAULT_TARGET_ERROR_PCT } from '../wasm/rounds_constants_auto_gen';
 
 // Presentation flags (owned by UISettings).
 export interface UISlice {
@@ -39,6 +40,7 @@ export interface UISlice {
 	showThreatMetrics: boolean;
 	showHealingMetrics: boolean;
 	showExperimental: boolean;
+	showPowerTools: boolean;
 	wasmConcurrency: number;
 	showQuickSwap: boolean;
 	showEPValues: boolean;
@@ -77,9 +79,15 @@ export interface RaidSlice {
 	composition: Array<Array<number | null>>;
 }
 
+// A fixed iteration count, or simulating the run until its ± reaches a target.
+export type PrecisionMode = 'iterations' | 'target';
+
 // Domain-level sim settings (owned by Sim).
 export interface SimSettingsSlice {
 	iterations: number;
+	precisionMode: PrecisionMode;
+	target: number; // The 95% ± of the run's metric to reach, in percent of its average.
+	maxIterationMultiplier: number; // Caps a Target ± run at this many thousand iterations; 0 means no cap.
 	phase: number;
 	faction: Faction;
 	fixedRngSeed: number;
@@ -193,6 +201,27 @@ export interface ReforgeSlice {
 export interface StatWeightsSlice {
 	excludedStats: Array<number>;
 	excludedPseudoStats: Array<number>;
+	precisionMode: PrecisionMode;
+	iterations: number; // 0 runs the global sim iteration count.
+	target: number; // The 90% ± of each EP to reach.
+	maxIterationMultiplier: number; // Caps a stat's iterations, both sides together, at this many thousand. A 0 means no cap.
+	v: { settings: number };
+}
+
+// The metrics a stat sweep records at every step.
+export type StatSweepMetric = 'dps' | 'hps' | 'tps' | 'dtps' | 'tmi';
+
+// Stat sweep settings, one slice per player (keyed by storeKey).
+export interface StatSweepSlice {
+	stats: UnitStat[] | null; // null, or only ones the spec does not offer, means the first one offered, and [] means none.
+	range: number; // In points.
+	step: number; // In points.
+	metric: StatSweepMetric; // Plotted when offered, else DPS. A run's Target ± follows the one plotted when it starts.
+	showSpread: boolean; // Shades ± 1 standard deviation around each line.
+	precisionMode: PrecisionMode;
+	iterations: number; // 0 runs the global sim iteration count.
+	target: number; // In the units of the run's metric.
+	maxIterationMultiplier: number; // Caps a step's iterations at this many thousand. A 0 means no cap.
 	v: { settings: number };
 }
 
@@ -203,7 +232,6 @@ export interface BulkSlice {
 	// A removed item leaves a null, so the picker entries' indexes never shift.
 	items: ReadonlyArray<ItemSpec | null>;
 	pickerGroups: ReadonlyMap<BulkSimItemSlot, readonly BulkPickerEntry[]>;
-	useLegacyBulkSim: boolean;
 	// Only combinations whose final stats satisfy every constraint are simmed.
 	statConstraints: ReadonlyArray<BulkStatConstraint>;
 	frozenItems: ReadonlyMap<BulkSimItemSlot, EquippedItem | null>;
@@ -211,6 +239,8 @@ export interface BulkSlice {
 	weaponTypeFilters: ReadonlyMap<ItemSlot.ItemSlotMainHand | ItemSlot.ItemSlotOffHand, WeaponType[]>;
 	combinations: number;
 	iterations: number;
+	// Why the selection gives no combination (the engine's reason), or null when it gives some.
+	combinationsError: string | null;
 	combinationsPending: boolean;
 	isRunning: boolean;
 	started: boolean;
@@ -228,6 +258,7 @@ export enum SimRunKind {
 	IndividualSim = 'individual-sim',
 	BulkSim = 'bulk-sim',
 	StatWeights = 'stat-weights',
+	StatSweep = 'stat-sweep',
 	ReforgeOptimize = 'reforge-optimize',
 }
 
@@ -242,6 +273,7 @@ export interface SimState {
 	runs: Record<SimRunKind, RunSlice>;
 	reforge: { [storeKey: number]: ReforgeSlice };
 	statWeights: { [storeKey: number]: StatWeightsSlice };
+	statSweep: { [storeKey: number]: StatSweepSlice };
 	bulk: { [storeKey: number]: BulkSlice };
 	sim: SimSettingsSlice;
 	ui: UISlice;
@@ -254,6 +286,9 @@ const initialState = (): SimState => ({
 	runs: Object.fromEntries(SIM_RUN_KINDS.map(kind => [kind, { isRunning: false, isAborting: false }])) as Record<SimRunKind, RunSlice>,
 	sim: {
 		iterations: 12500,
+		precisionMode: 'target',
+		target: ROUND_DEFAULT_TARGET_ERROR_PCT,
+		maxIterationMultiplier: 100, // Sim.DEFAULT_MAX_ITERATION_MULTIPLIER
 		phase: CURRENT_PHASE,
 		faction: Faction.Alliance,
 		fixedRngSeed: 0,
@@ -267,6 +302,7 @@ const initialState = (): SimState => ({
 		showThreatMetrics: false,
 		showHealingMetrics: false,
 		showExperimental: false,
+		showPowerTools: false,
 		wasmConcurrency: 0,
 		showQuickSwap: true,
 		showEPValues: false,
@@ -292,6 +328,7 @@ const initialState = (): SimState => ({
 	players: {},
 	reforge: {},
 	statWeights: {},
+	statSweep: {},
 	bulk: {},
 });
 
@@ -324,7 +361,7 @@ export function patchSlice<N extends UnkeyedSlice>(store: SimStore, slice: N, pa
 // The slices keyed by a player's storeKey. Single source of truth: `KeyedSlice`
 // is derived from it, and deleteKeyed iterates it, so adding a keyed slice
 // cannot leave the disposal path behind.
-export const KEYED_SLICES = ['players', 'reforge', 'statWeights', 'bulk'] as const;
+export const KEYED_SLICES = ['players', 'reforge', 'statWeights', 'statSweep', 'bulk'] as const;
 type KeyedSlice = (typeof KEYED_SLICES)[number];
 type KeyedEntry<N extends KeyedSlice> = SimState[N][number];
 type Versions<N extends KeyedSlice> = KeyedEntry<N>['v'];

@@ -215,6 +215,19 @@ describe('IconEnumPicker', () => {
 		expect(event.defaultPrevented).toBe(true);
 	});
 
+	it('cancels the trigger’s navigation on a click, so a tap opens the menu instead of the link', () => {
+		const options = new Options();
+		options.armor = 1;
+		mount(options);
+		expect(button().getAttribute('href')).toBe(ActionId.makeSpellUrl(7302));
+		const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+		act(() => {
+			button().dispatchEvent(event);
+		});
+		expect(event.defaultPrevented).toBe(true);
+		expect(menu()).not.toBeNull();
+	});
+
 	it('gives each option its own icon and wowhead link, and none of them the active class', () => {
 		const options = new Options();
 		options.armor = 1;
@@ -312,15 +325,27 @@ describe('IconEnumPicker', () => {
 		expect(screen.queryByTestId('icon-enum-picker-menu')).toBeNull();
 	});
 
-	it('writes disabled on the anchor as well as the class on the root', () => {
+	it('writes disabled on the anchor as well as the class on the root, and keeps its menu closed', () => {
 		const options = new Options();
+		options.armor = 1;
 		mount(options, configFor({ enableWhen: () => false }));
 
 		expect(root().hasAttribute('data-disabled')).toBe(true);
 		expect(button().hasAttribute('disabled')).toBe(true);
-		// `disabled` lands on the root, not the button — so a disabled icon-enum picker still opened
-		// its menu, and this one still can.
-		expect(button().getAttribute('aria-disabled')).toBe(null);
+		expect(button().getAttribute('aria-disabled')).toBe('true');
+
+		const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+		act(() => {
+			button().dispatchEvent(event);
+		});
+		// The click is still cancelled, so a disabled swatch with a wowhead href does not navigate either.
+		expect(event.defaultPrevented).toBe(true);
+		expect(button().getAttribute('aria-expanded')).not.toBe('true');
+		expect(menu()).toBeNull();
+
+		open();
+		expect(menu()).toBeNull();
+		expect(options.armor).toBe(1);
 	});
 
 	it('never marks the button active while it is disabled', () => {

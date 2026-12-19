@@ -58,7 +58,7 @@ func RegisterMage() {
 		func(character *core.Character, options *proto.Player, _ *proto.Raid) core.Agent {
 			return NewMage(character, options)
 		},
-		func(player *proto.Player, spec interface{}) {
+		func(player *proto.Player, spec any) {
 			playerSpec, ok := spec.(*proto.Player_Mage)
 			if !ok {
 				panic("Invalid spec value for Survival Hunter!")

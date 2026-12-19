@@ -204,7 +204,7 @@ func (raid *Raid) GetFirstEmptyRaidIndex() (*Party, int) {
 			continue
 		}
 
-		for partyIndex := 0; partyIndex < 5; partyIndex++ {
+		for partyIndex := range 5 {
 			slotTaken := false
 			for _, player := range party.Players {
 				if player.GetCharacter().PartyIndex == partyIndex {
@@ -441,6 +441,17 @@ func SinglePlayerRaidProto(player *proto.Player, partyBuffs *proto.PartyBuffs, r
 		Buffs:   raidBuffs,
 		Debuffs: debuffs,
 	}
+}
+
+// The request's raid with the weighted player in its first slot, or a single-player raid when none is supplied.
+func statWeightsRaidProto(swr *proto.StatWeightsRequest) *proto.Raid {
+	raid := SinglePlayerRaidProto(swr.Player, swr.PartyBuffs, swr.RaidBuffs, swr.Debuffs)
+	if len(swr.GetRaid().GetParties()) > 0 && len(swr.Raid.Parties[0].GetPlayers()) > 0 {
+		raid = googleProto.Clone(swr.Raid).(*proto.Raid)
+		raid.Parties[0].Players[0] = swr.Player
+	}
+	raid.Tanks = swr.Tanks
+	return raid
 }
 
 func RaidPlayersWithClass(raid *proto.Raid, class proto.Class) []*proto.Player {

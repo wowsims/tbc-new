@@ -1,9 +1,17 @@
-import { StatWeightsResult, StatWeightValues } from '@generated/proto/api';
+import { StatWeightsResult, StatWeightsTargetMetric, StatWeightValues } from '@generated/proto/api';
 import { PseudoStat, Stat } from '@generated/proto/common';
 import { Stats, UnitStat } from '@sim/proto/stats';
 import { describe, expect, it } from 'vitest';
 
-import { calculateEp, combineScaledEpValues, combineScaledWeights, emptyStatWeightsResult, epWeightsWithoutExcluded } from './ep_math';
+import {
+	calculateEp,
+	combineScaledEpValues,
+	combineScaledWeights,
+	emptyStatWeightsResult,
+	epWeightsWithoutExcluded,
+	precisionRunOptions,
+	runReferenceStat,
+} from './ep_math';
 
 const AGILITY = UnitStat.fromStat(Stat.StatAgility);
 const MAIN_HAND_DPS = UnitStat.fromPseudoStat(PseudoStat.PseudoStatMainHandDps);
@@ -22,6 +30,7 @@ const result = (overrides: Partial<StatWeightsResult> = {}): StatWeightsResult =
 	dtps: values({}),
 	tmi: values({}),
 	pDeath: values({}),
+	droppedMetrics: [],
 	...overrides,
 });
 
@@ -70,22 +79,32 @@ describe('calculateEp', () => {
 		expect(epOf(calculated.dps, AGILITY)).toBe(0);
 	});
 
-	it('writes zero rather than dividing when the ref stdev is zero', () => {
+	it('writes a zero stdev rather than dividing when the ref weight is zero', () => {
 		const calculated = calculateEp(
-			result({ dps: values({ [Stat.StatStrength]: 4, [Stat.StatAgility]: 2 }, { [Stat.StatStrength]: 0, [Stat.StatAgility]: 3 }) }),
+			result({ dps: values({ [Stat.StatStrength]: 0, [Stat.StatAgility]: 2 }, { [Stat.StatStrength]: 2, [Stat.StatAgility]: 3 }) }),
 			{ ...noRefs, dps: Stat.StatStrength },
 		);
 
 		expect(epStdevOf(calculated.dps, AGILITY)).toBe(0);
 	});
 
-	it('normalises the stdev against the stdev ref, not the weight ref', () => {
+	it('divides the stdev by the size of the ref weight, not by the ref stdev', () => {
 		const calculated = calculateEp(
 			result({ dps: values({ [Stat.StatStrength]: 4, [Stat.StatAgility]: 2 }, { [Stat.StatStrength]: 2, [Stat.StatAgility]: 3 }) }),
 			{ ...noRefs, dps: Stat.StatStrength },
 		);
+		const negativeRef = calculateEp(
+			result({ dps: values({ [Stat.StatStrength]: -4, [Stat.StatAgility]: 2 }, { [Stat.StatStrength]: 2, [Stat.StatAgility]: 3 }) }),
+			{ ...noRefs, dps: Stat.StatStrength },
+		);
+		const noRefStdev = calculateEp(
+			result({ dps: values({ [Stat.StatStrength]: 4, [Stat.StatAgility]: 2 }, { [Stat.StatStrength]: 0, [Stat.StatAgility]: 3 }) }),
+			{ ...noRefs, dps: Stat.StatStrength },
+		);
 
-		expect(epStdevOf(calculated.dps, AGILITY)).toBe(1.5);
+		expect(epStdevOf(calculated.dps, AGILITY)).toBe(0.75);
+		expect(epStdevOf(negativeRef.dps, AGILITY)).toBe(0.75);
+		expect(epStdevOf(noRefStdev.dps, AGILITY)).toBe(0.75);
 	});
 
 	it('normalises the listed pseudo-stats too', () => {
@@ -109,6 +128,22 @@ describe('calculateEp', () => {
 		calculateEp(input, { ...noRefs, dps: Stat.StatStrength });
 
 		expect(epOf(input.dps, AGILITY)).toBe(0);
+	});
+
+	it('leaves the zero eps of each metric the run dropped and normalises the rest', () => {
+		const block = () => values({ [Stat.StatStrength]: 4, [Stat.StatAgility]: 2 }, { [Stat.StatAgility]: 3 });
+		const calculated = calculateEp(
+			result({
+				dps: block(),
+				hps: block(),
+				tps: block(),
+				droppedMetrics: [StatWeightsTargetMetric.StatWeightsTargetMetricHps, StatWeightsTargetMetric.StatWeightsTargetMetricTps],
+			}),
+			{ ...noRefs, dps: Stat.StatStrength, heal: Stat.StatStrength },
+		);
+
+		expect(epOf(calculated.dps, AGILITY)).toBe(0.5);
+		for (const dropped of [calculated.hps, calculated.tps]) expect([epOf(dropped, AGILITY), epStdevOf(dropped, AGILITY)]).toEqual([0, 0]);
 	});
 
 	it('writes no ep value at all when every ref stat is undefined', () => {
@@ -145,7 +180,7 @@ describe('combineScaledEpValues', () => {
 			epValuesStdev: new Stats().toProto(),
 		});
 		const [dps, hps, tps, dtps, tmi, pDeath] = perBlock.map(block);
-		return { dps, hps, tps, dtps, tmi, pDeath };
+		return { dps, hps, tps, dtps, tmi, pDeath, droppedMetrics: [] };
 	};
 
 	it('applies the ratios in dps, hps, tps, dtps, tmi, pDeath order', () => {
@@ -183,9 +218,54 @@ describe('combineScaledWeights', () => {
 			dtps: block(0, 99),
 			tmi: block(0, 99),
 			pDeath: block(0, 99),
+			droppedMetrics: [],
 		};
 
 		expect(combineScaledWeights(results, [2, 1, 1, 1, 1, 1]).getStat(Stat.StatAgility)).toBe(6);
+	});
+});
+
+describe('precisionRunOptions', () => {
+	const precision = { iterations: 4000, target: 0.02, maxIterationMultiplier: 4 };
+	const shown = { damage: true, healing: true, threat: true };
+	const none = { damage: false, healing: false, threat: false };
+
+	it('sends only the iteration count in iterations mode, and none when it is 0', () => {
+		expect(precisionRunOptions({ ...precision, precisionMode: 'iterations' }, shown)).toEqual({ iterations: 4000 });
+		expect(precisionRunOptions({ ...precision, precisionMode: 'iterations', iterations: 0 }, shown).iterations).toBeUndefined();
+	});
+
+	it('sends the target and the cap in target mode, with no iteration count and no metrics when none is given', () => {
+		expect(precisionRunOptions({ ...precision, precisionMode: 'target' }, none)).toStrictEqual({
+			targetEpCi: 0.02,
+			maxIterationMultiplier: 4,
+			targetMetrics: [],
+		});
+	});
+
+	it('targets the given metrics', () => {
+		expect(precisionRunOptions({ ...precision, precisionMode: 'target' }, shown).targetMetrics).toEqual([
+			StatWeightsTargetMetric.StatWeightsTargetMetricDps,
+			StatWeightsTargetMetric.StatWeightsTargetMetricHps,
+			StatWeightsTargetMetric.StatWeightsTargetMetricTps,
+		]);
+		expect(precisionRunOptions({ ...precision, precisionMode: 'target' }, { damage: false, healing: true, threat: false }).targetMetrics).toEqual([
+			StatWeightsTargetMetric.StatWeightsTargetMetricHps,
+		]);
+	});
+});
+
+describe('runReferenceStat', () => {
+	it('keeps a picked reference the run simulates', () => {
+		expect(runReferenceStat(Stat.StatAttackPower, Stat.StatAgility, [PseudoStat.PseudoStatRangedHitPercent])).toBe(Stat.StatAttackPower);
+		expect(runReferenceStat(Stat.StatMeleeHitRating, Stat.StatAgility, [])).toBe(Stat.StatMeleeHitRating);
+	});
+
+	it("falls back for a rating a weighed percent drops, as Go's request builder drops it", () => {
+		expect(runReferenceStat(Stat.StatMeleeHitRating, Stat.StatAgility, [PseudoStat.PseudoStatRangedHitPercent])).toBe(Stat.StatAgility);
+		expect(runReferenceStat(Stat.StatSpellCritRating, Stat.StatAgility, [PseudoStat.PseudoStatRangedCritPercent])).toBe(Stat.StatAgility);
+		expect(runReferenceStat(Stat.StatMeleeCritRating, Stat.StatAgility, [PseudoStat.PseudoStatRangedCritPercent])).toBe(Stat.StatMeleeCritRating);
+		expect(runReferenceStat(Stat.StatSpellHitRating, Stat.StatSpellDamage, [PseudoStat.PseudoStatSchoolHitPercentFire])).toBe(Stat.StatSpellHitRating);
 	});
 });
 

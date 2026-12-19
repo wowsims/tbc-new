@@ -17,7 +17,7 @@ func (paladin *Paladin) registerJudgement() {
 	// Individual seals have their own effects that this spell triggers,
 	// that are handled in the implementations of the seal auras.
 	paladin.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 20271},
+		SpellID:     20271,
 		SpellSchool: core.SpellSchoolHoly,
 		ProcMask:    core.ProcMaskEmpty,
 		Flags:       core.SpellFlagMeleeMetrics | core.SpellFlagAPL | core.SpellFlagPassiveSpell | core.SpellFlagNoOnCastComplete,

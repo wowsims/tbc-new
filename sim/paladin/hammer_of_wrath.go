@@ -25,7 +25,7 @@ func (paladin *Paladin) registerHammerOfWrath(rankConfig shared.SpellData) {
 	coefficient := rankConfig.Direct.BonusCoefficient()
 
 	paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: spellID},
+		SpellID:        spellID,
 		SpellSchool:    core.SpellSchoolHoly,
 		DefenseType:    core.DefenseTypeRanged,
 		ProcMask:       core.ProcMaskRangedSpecial,

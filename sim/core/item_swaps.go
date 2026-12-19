@@ -214,7 +214,12 @@ func (swap *ItemSwap) RegisterActive(itemID int32) {
 			return
 		}
 
+		// The spell's ActionID is the item. An aura keyed by its own spell misses that lookup, so the
+		// spell's related self buff stands in.
 		aura := character.GetAuraByID(spell.ActionID)
+		if aura == nil {
+			aura = spell.RelatedSelfBuff
+		}
 		if aura.IsActive() {
 			aura.Deactivate(sim)
 		}
@@ -311,7 +316,7 @@ func (swap *ItemSwap) EligibleSlotsForItem(itemID int32) []proto.ItemSlot {
 func (swap *ItemSwap) EligibleSlotsForEffect(effectID int32) []proto.ItemSlot {
 	var eligibleSlots []proto.ItemSlot
 
-	for itemSlot := proto.ItemSlot(0); itemSlot < NumItemSlots; itemSlot++ {
+	for itemSlot := range NumItemSlots {
 		if !swap.IsEnabled() {
 			if swap.character.Equipment.containsEnchantInSlot(effectID, itemSlot) {
 				eligibleSlots = append(eligibleSlots, itemSlot)
@@ -329,7 +334,7 @@ func (swap *ItemSwap) EligibleSlotsForEffect(effectID int32) []proto.ItemSlot {
 func (swap *ItemSwap) EligibleSlotsForGem(effectID int32) []proto.ItemSlot {
 	var eligibleSlots []proto.ItemSlot
 
-	for itemSlot := proto.ItemSlot(0); itemSlot < NumItemSlots; itemSlot++ {
+	for itemSlot := range NumItemSlots {
 		if !swap.IsEnabled() {
 			if swap.character.Equipment.containsGemInSlot(effectID, itemSlot) {
 				eligibleSlots = append(eligibleSlots, itemSlot)

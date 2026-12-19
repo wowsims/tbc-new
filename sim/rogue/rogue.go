@@ -157,10 +157,6 @@ func (rogue *Rogue) ApplyAdditiveEnergyRegenBonus(sim *core.Simulation, incremen
 }
 
 func (rogue *Rogue) Reset(sim *core.Simulation) {
-	for _, mcd := range rogue.GetMajorCooldowns() {
-		mcd.Disable()
-	}
-
 	rogue.MultiplyEnergyRegenSpeed(sim, 1.0+rogue.AdditiveEnergyRegenBonus)
 }
 
@@ -251,7 +247,7 @@ func RegisterRogue() {
 		func(character *core.Character, options *proto.Player, _ *proto.Raid) core.Agent {
 			return NewRogue(character, options, options.TalentsString)
 		},
-		func(player *proto.Player, spec interface{}) {
+		func(player *proto.Player, spec any) {
 			playerSpec, ok := spec.(*proto.Player_Rogue)
 			if !ok {
 				panic("Invalid spec value for Combat Rogue!")

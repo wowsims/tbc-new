@@ -7,7 +7,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@ui-kit/hooks/useActionId', () => ({
-	useActionId: () => ({ iconUrl: '', name: '', href: '', ready: true }),
+	// The href echoes the spell id, so a test can see which rank the link points at.
+	useActionId: (actionId: { spellId?: number }) => ({ iconUrl: '', name: '', href: `https://example.test/spell=${actionId.spellId}`, ready: true }),
 }));
 
 const { TalentsPicker } = await import('./TalentsPicker');
@@ -23,7 +24,7 @@ const tree = (name: string) => ({
 		fieldName: `talent${index}`,
 		fancyName: `Talent ${index}`,
 		location: { rowIdx: Math.floor(index / COLS), colIdx: index % COLS },
-		spellIds: [100 * index + 1],
+		spellIds: [100 * index + 1, 100 * index + 2],
 		maxPoints: 5,
 	})),
 });
@@ -188,5 +189,32 @@ describe('TalentsPicker carousel', () => {
 		expect(screen.getAllByTestId('talent-tree').map(el => el.getAttribute('data-active'))).toEqual(['false', 'false', 'true']);
 		expect(screen.getByTestId('talents-picker-trees').style.getPropertyValue('--talents-carousel-offset')).toBe('-33.3%');
 		expect(screen.getByTestId('talents-carousel-next').hasAttribute('disabled')).toBe(true);
+	});
+});
+
+describe('TalentsPicker wowhead tooltip', () => {
+	afterEach(() => {
+		delete (window as unknown as { WH?: unknown }).WH;
+		vi.restoreAllMocks();
+	});
+
+	// A talent's href moves to the next rank's spell, but the tooltip already showing under the pointer would not.
+	it('re-opens the hovered talent tooltip after a click changes its rank', () => {
+		const triggerTooltip = vi.fn();
+		(window as unknown as { WH: unknown }).WH = { Tooltips: { triggerTooltip } };
+		mount();
+		vi.spyOn(document, 'elementFromPoint').mockReturnValue(talents()[0]);
+		document.dispatchEvent(new MouseEvent('mousemove', { clientX: 5, clientY: 5 }));
+		triggerTooltip.mockClear();
+
+		const hrefAtTrigger: Array<string | null> = [];
+		triggerTooltip.mockImplementation((link: Element) => hrefAtTrigger.push(link.getAttribute('href')));
+
+		fireEvent.mouseDown(talents()[0], { button: 0 });
+		fireEvent.mouseDown(talents()[0], { button: 0 });
+
+		expect(triggerTooltip).toHaveBeenCalledWith(talents()[0]);
+		// By the time it re-opens, the link already points at the rank just reached.
+		expect(hrefAtTrigger).toEqual(['https://example.test/spell=1', 'https://example.test/spell=2']);
 	});
 });

@@ -22,13 +22,13 @@ const metric = (name: string, overrides: Record<string, unknown> = {}) => {
 		spellSchool: null,
 		damage: 100,
 		avgDamage: 100,
-		totalDamageTakenPercent: 50,
 		casts: 10,
 		isPassiveAction: false,
 		avgCastHit: 10,
 		avgCastTick: 0,
 		landedHits: 10,
 		landedTicks: 0,
+		landedRolls: 10,
 		avgHit: 10,
 		avgTick: 0,
 		critPercent: 20,
@@ -81,8 +81,9 @@ const targetResult = (...targets: Array<Array<ActionMetrics>>) =>
 	({
 		filter: {},
 		result: {
-			getRaidIndexedPlayers: () => [{ unitIndex: 0, getDamageActions: () => [] }],
+			getRaidIndexedPlayers: () => [{ unitIndex: 0, totalDamageTaken: 400 }],
 			getTargets: () => targets.map(actions => ({ getDamageActions: () => actions })),
+			getOwnSideDamageOn: () => [],
 		},
 	}) as unknown as SimResultData;
 
@@ -120,6 +121,15 @@ describe('DtpsMetricsTable', () => {
 		]);
 	});
 
+	// The share was taken against the first target's damage dealt, and a self-hit row looked up the target
+	// at the player's own index.
+	it("gives each row its share of the player's damage taken", () => {
+		result = targetResult([metric('Melee', { avgDamage: 100 })]);
+		const { container } = render(<DtpsMetricsTable />);
+
+		expect(rows(container)[0].cells[1].textContent).toContain('25%');
+	});
+
 	it('merges the same ability across targets into one parent with a child per target', () => {
 		result = targetResult([metric('Melee', { dps: 30 })], [metric('Melee', { dps: 10 })]);
 		const { container } = render(<DtpsMetricsTable />);
@@ -153,7 +163,9 @@ describe('DtpsMetricsTable', () => {
 	});
 
 	it('counts blocked hits and crushing blows out of the hit row of the casts breakdown', async () => {
-		result = targetResult([metric('Melee', { landedHits: 100, casts: 112, totalMisses: 12, misses: 12, blocks: 20, blockedCrits: 5, crushes: 10 })]);
+		result = targetResult([
+			metric('Melee', { landedHits: 100, landedRolls: 100, casts: 112, totalMisses: 12, misses: 12, blocks: 20, blockedCrits: 5, crushes: 10 }),
+		]);
 		const { container } = render(<DtpsMetricsTable />);
 
 		fireEvent.mouseEnter(rows(container)[0].cells[2]);

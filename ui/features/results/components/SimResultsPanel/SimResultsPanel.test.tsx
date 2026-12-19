@@ -6,6 +6,7 @@
 import { ProgressMetrics } from '@generated/proto/api';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import type { SimWarning } from '@sim/sim_host';
+import { createSimStore, patchSlice } from '@sim/state/sim_store';
 import { fakeHost, mockSubscriptions } from '@sim/testing';
 import { act, render } from '@testing-library/react';
 import { Profiler } from 'react';
@@ -22,18 +23,22 @@ vi.mock('@sim/state/subscriptions', async () => mockSubscriptions());
 // under test here is that the content zone renders it and nothing else.
 vi.mock('./SimResultSummary', () => ({ SimResultSummary: () => <div data-testid="sim-result-summary-root" /> }));
 
-const host = (disabled = false, simDisabled = disabled) =>
-	fakeHost({
+const host = (disabled = false, simDisabled = disabled, powerTools = true) => {
+	const store = createSimStore();
+	patchSlice(store, 'ui', { showPowerTools: powerTools });
+	return fakeHost({
 		disabled,
 		simDisabled,
 		// The warnings only read the registry once the sim reports ready; every case here is a loaded sim.
 		sim: {
+			store,
 			waitForInit: () => Promise.resolve(),
 			getShowDamageMetrics: () => true,
 			getShowThreatMetrics: () => true,
 			getShowHealingMetrics: () => true,
 		},
 	});
+};
 
 const progress = (dps: number, hps: number, completed: number, total: number, presimRunning = false) =>
 	ProgressMetrics.create({ dps, hps, completedIterations: completed, totalIterations: total, presimRunning });
@@ -46,10 +51,11 @@ const mount = async (
 	disabled = false,
 	results: SimResultsManager | null = null,
 	simDisabled = disabled,
+	powerTools = true,
 ) => {
 	const commits = vi.fn();
 	const view = render(
-		<SimHostProvider host={host(disabled, simDisabled)}>
+		<SimHostProvider host={host(disabled, simDisabled, powerTools)}>
 			<Profiler id="panel" onRender={commits}>
 				<SimResultsPanel panel={panel} warnings={warnings} results={results} />
 			</Profiler>
@@ -162,6 +168,32 @@ describe('SimResultsPanel', () => {
 		act(() => panel.setProgress(progress(0, 0, 0, 0, true)));
 
 		expect(zone(view, '[data-testid="results-sim"]').lastElementChild!.textContent).toBe(`sidebar.results.progress.presim_running${ITERATIONS}`);
+	});
+
+	it('shows a Target ± run as calculating until its first ±, then the ± against the target, with no iterations label', async () => {
+		const { view } = await mount(panel, warnings);
+		act(() => panel.setPending());
+		const counter = () => zone(view, '[data-testid="results-sim"]').lastElementChild!.textContent;
+
+		act(() => panel.setProgress(ProgressMetrics.create({ completedIterations: 100, totalIterations: 100000, precisionTarget: 0.1 })));
+		expect(counter()).toBe('sidebar.results.progress.calculating');
+
+		act(() => panel.setProgress(ProgressMetrics.create({ completedIterations: 1000, totalIterations: 4000, precisionTarget: 0.1, precisionError: 0.2 })));
+		expect(counter()).toBe('sidebar.precision.running');
+	});
+
+	it('shows a Target ± run as how far it is without power tools, calculating only until its total is forecast', async () => {
+		const { view } = await mount(panel, warnings, false, null, false, false);
+		act(() => panel.setPending());
+		const counter = () => zone(view, '[data-testid="results-sim"]').lastElementChild!.textContent;
+
+		act(() => panel.setProgress(ProgressMetrics.create({ completedIterations: 100, totalIterations: 100000, precisionTarget: 0.1 })));
+		expect(counter()).toBe('sidebar.results.progress.calculating');
+
+		act(() =>
+			panel.setProgress(ProgressMetrics.create({ completedIterations: 1000, totalIterations: 4000, precisionTarget: 0.1, projectedIterations: 4000 })),
+		);
+		expect(counter()).toBe('25%');
 	});
 
 	it('commits the stage before the caller returns, so a same-task read sees it', async () => {

@@ -36,8 +36,8 @@ func (unit *Unit) initMovement() {
 	})
 
 	unit.moveSpell = unit.GetOrRegisterSpell(SpellConfig{
-		ActionID: ActionID{OtherID: proto.OtherAction_OtherActionMove},
-		Flags:    SpellFlagMeleeMetrics,
+		OtherID: proto.OtherAction_OtherActionMove,
+		Flags:   SpellFlagMeleeMetrics,
 
 		ApplyEffects: func(sim *Simulation, target *Unit, spell *Spell) {
 			unit.moveAura.Activate(sim)
@@ -131,12 +131,11 @@ func registerMovementAction(unit *Unit, sim *Simulation, speed float64, endTime 
 		speed:        speed,
 		srcPosition:  unit.DistanceFromTarget,
 		moveDistance: moveDistance,
-	}
 
-	movementAction.NextActionAt = endTime
-	movementAction.OnAction = func(sim *Simulation) {
-		unit.FinalizeMovement(sim)
-	}
+		NextActionAt: endTime,
+		OnAction: func(sim *Simulation) {
+			unit.FinalizeMovement(sim)
+		}}
 
 	unit.OnMovement(sim, unit.DistanceFromTarget, MovementStart)
 	unit.movementAction = &movementAction

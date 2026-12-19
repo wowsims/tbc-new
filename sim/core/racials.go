@@ -72,7 +72,7 @@ func applyRaceEffects(agent Agent) {
 		}
 
 		character.RegisterSpell(SpellConfig{
-			ActionID:    ActionID{SpellID: 28880},
+			SpellID:     28880,
 			Flags:       SpellFlagAPL | SpellFlagHelpful | SpellFlagIgnoreModifiers,
 			ProcMask:    ProcMaskSpellHealing,
 			SpellSchool: SpellSchoolHoly,

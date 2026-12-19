@@ -10,7 +10,9 @@ export interface ActionIdState {
 	ready: boolean;
 }
 
-const keyOf = (actionId: ActionId | undefined) => (actionId ? actionId.equalityKey() : '');
+// An id carrying no item, spell or other id is a placeholder whose identity is its name and icon - a
+// pet family's, say - and every such id has the same equalityKey.
+const keyOf = (actionId: ActionId | undefined) => (actionId ? actionId.equalityKey() + (actionId.anyId() ? '' : `|${actionId.name}|${actionId.iconUrl}`) : '');
 
 const hrefOf = (actionId: ActionId) => {
 	if (actionId.itemId) return ActionId.makeItemUrl(actionId.itemId, actionId.randomSuffixId);

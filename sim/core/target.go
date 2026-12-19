@@ -158,7 +158,8 @@ func (encounter *Encounter) GetMetricsProto() *proto.EncounterMetrics {
 type Target struct {
 	Unit
 
-	AI TargetAI
+	AI       TargetAI
+	Schedule TargetSchedule // Set by the AI that spawns and despawns the target, nil for none.
 }
 
 func NewTarget(options *proto.Target, targetIndex int32) *Target {
@@ -168,21 +169,20 @@ func NewTarget(options *proto.Target, targetIndex int32) *Target {
 	}
 
 	target := &Target{
-		Unit: Unit{
-			Type:        EnemyUnit,
-			Index:       targetIndex,
-			Label:       "Target " + strconv.Itoa(int(targetIndex)+1),
-			Level:       options.Level,
-			MobType:     options.MobType,
-			auraTracker: newAuraTracker(),
-			stats:       unitStats,
-			PseudoStats: stats.NewPseudoStats(),
-			Metrics:     NewUnitMetrics(),
+		Type:        EnemyUnit,
+		Index:       targetIndex,
+		Label:       "Target " + strconv.Itoa(int(targetIndex)+1),
+		Level:       options.Level,
+		MobType:     options.MobType,
+		BleedImmune: options.BleedImmune,
+		auraTracker: newAuraTracker(),
+		stats:       unitStats,
+		PseudoStats: stats.NewPseudoStats(),
+		Metrics:     NewUnitMetrics(),
 
-			StatDependencyManager: stats.NewStatDependencyManager(),
-			ReactionTime:          BossGCD,
-			enabled:               !options.DisabledAtStart,
-		},
+		StatDependencyManager: stats.NewStatDependencyManager(),
+		ReactionTime:          BossGCD,
+		enabled:               !options.DisabledAtStart,
 	}
 	defaultRaidBossLevel := int32(CharacterLevel + 3)
 	target.GCD = target.NewTimer()

@@ -320,7 +320,7 @@ var aimedShotRank = spellData.AimedShot.BySpellID(27065)
 
 func (hunter *Hunter) registerAimedShot() {
 	hunter.AimedShot = hunter.RegisterRangedSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: aimedShotRank.SpellID},
+		SpellID:        aimedShotRank.SpellID,
 		SpellSchool:    aimedShotRank.SpellSchool,
 		DefenseType:    aimedShotRank.DefenseType,
 		ClassSpellMask: HunterSpellAimedShot,
@@ -647,7 +647,7 @@ func (hunter *Hunter) registerReadiness() {
 	}
 
 	hunter.Readiness = hunter.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 23989},
+		SpellID:        23989,
 		SpellSchool:    core.SpellSchoolPhysical,
 		ClassSpellMask: HunterSpellReadiness,
 

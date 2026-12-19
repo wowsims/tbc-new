@@ -100,6 +100,14 @@ func (rot *APLRotation) newAPLValueWithContext(config *proto.APLValue, groupVari
 		value = rot.newValueIsExecutePhase(config.GetIsExecutePhase(), config.Uuid)
 	case *proto.APLValue_NumberTargets:
 		value = rot.newValueNumberTargets(config.GetNumberTargets(), config.Uuid)
+	case *proto.APLValue_TargetIsActive:
+		value = rot.newValueTargetIsActive(config.GetTargetIsActive(), config.Uuid)
+	case *proto.APLValue_NumActiveAdds:
+		value = rot.newValueNumActiveAdds(config.GetNumActiveAdds(), config.Uuid)
+	case *proto.APLValue_TimeUntilTargetActive:
+		value = rot.newValueTimeUntilTargetActive(config.GetTimeUntilTargetActive(), config.Uuid)
+	case *proto.APLValue_TimeUntilTargetDies:
+		value = rot.newValueTimeUntilTargetDies(config.GetTimeUntilTargetDies(), config.Uuid)
 
 	// Boss
 	case *proto.APLValue_BossSpellIsCasting:
@@ -108,6 +116,8 @@ func (rot *APLRotation) newAPLValueWithContext(config *proto.APLValue, groupVari
 		value = rot.newValueBossSpellTimeToReady(config.GetBossSpellTimeToReady(), config.Uuid)
 	case *proto.APLValue_BossCurrentTarget:
 		value = rot.newValueBossCurrentTarget(config.GetBossCurrentTarget(), config.Uuid)
+	case *proto.APLValue_TargetIsBleedImmune:
+		value = rot.newValueTargetIsBleedImmune(config.GetTargetIsBleedImmune(), config.Uuid)
 
 	// Resources
 	case *proto.APLValue_CurrentHealth:
@@ -176,6 +186,8 @@ func (rot *APLRotation) newAPLValueWithContext(config *proto.APLValue, groupVari
 		value = rot.newValueSpellTravelTime(config.GetSpellTravelTime(), config.Uuid)
 	case *proto.APLValue_SpellCpm:
 		value = rot.newValueSpellCPM(config.GetSpellCpm(), config.Uuid)
+	case *proto.APLValue_RemainingCastTime:
+		value = rot.newValueRemainingCastTime(config.GetRemainingCastTime(), config.Uuid)
 	case *proto.APLValue_SpellIsChanneling:
 		value = rot.newValueSpellIsChanneling(config.GetSpellIsChanneling(), config.Uuid)
 	case *proto.APLValue_SpellChanneledTicks:
@@ -192,6 +204,12 @@ func (rot *APLRotation) newAPLValueWithContext(config *proto.APLValue, groupVari
 		value = rot.newValueSpellFullCooldown(config.GetSpellFullCooldown(), config.Uuid)
 	case *proto.APLValue_SpellInFlight:
 		value = rot.newValueSpellInFlight(config.GetSpellInFlight(), config.Uuid)
+	case *proto.APLValue_SpellExpectedDpet:
+		value = rot.newValueSpellExpectedDpet(config.GetSpellExpectedDpet(), config.Uuid)
+	case *proto.APLValue_SpellIsHitCapped:
+		value = rot.newValueSpellIsHitCapped(config.GetSpellIsHitCapped(), config.Uuid)
+	case *proto.APLValue_SpellIsExpertiseCapped:
+		value = rot.newValueSpellIsExpertiseCapped(config.GetSpellIsExpertiseCapped(), config.Uuid)
 
 	// Auras
 	case *proto.APLValue_AuraIsKnown:
@@ -200,6 +218,10 @@ func (rot *APLRotation) newAPLValueWithContext(config *proto.APLValue, groupVari
 		value = rot.newValueAuraIsActive(config.GetAuraIsActive(), config.Uuid)
 	case *proto.APLValue_AuraIsInactive:
 		value = rot.newValueAuraIsInactive(config.GetAuraIsInactive(), config.Uuid)
+	case *proto.APLValue_AuraIsActiveOnAllTargets:
+		value = rot.newValueAuraIsActiveOnAllTargets(config.GetAuraIsActiveOnAllTargets(), config.Uuid)
+	case *proto.APLValue_AuraIsActiveOnAnyTarget:
+		value = rot.newValueAuraIsActiveOnAnyTarget(config.GetAuraIsActiveOnAnyTarget(), config.Uuid)
 	case *proto.APLValue_AuraRemainingTime:
 		value = rot.newValueAuraRemainingTime(config.GetAuraRemainingTime(), config.Uuid)
 	case *proto.APLValue_AuraNumStacks:
@@ -238,6 +260,8 @@ func (rot *APLRotation) newAPLValueWithContext(config *proto.APLValue, groupVari
 		value = rot.newValueDotIsActive(config.GetDotIsActive(), config.Uuid)
 	case *proto.APLValue_DotIsActiveOnAllTargets:
 		value = rot.newValueDotIsActiveOnAllTargets(config.GetDotIsActiveOnAllTargets(), config.Uuid)
+	case *proto.APLValue_DotIsActiveOnAnyTarget:
+		value = rot.newValueDotIsActiveOnAnyTarget(config.GetDotIsActiveOnAnyTarget(), config.Uuid)
 	case *proto.APLValue_DotRemainingTime:
 		value = rot.newValueDotRemainingTime(config.GetDotRemainingTime(), config.Uuid)
 	case *proto.APLValue_DotLowestRemainingTime:

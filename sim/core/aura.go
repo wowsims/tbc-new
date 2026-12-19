@@ -48,6 +48,8 @@ type Aura struct {
 	ActionID        ActionID // If set, metrics will be tracked for this aura.
 	ActionIDForProc ActionID // If set, indicates that this aura is a trigger aura for the specified proc.
 
+	MenuGroup string // A manual APL menu group, a rotation_tab.apl.submenus key.
+
 	Icd *Cooldown           // The internal cooldown if any
 	Dpm *DynamicProcManager // Dynamic Proc manager for proc trigger auras if any
 
@@ -699,7 +701,7 @@ func (aura *Aura) Activate(sim *Simulation) {
 		if !ee.Activate(sim) {
 			// Go back and deactivate the effects.
 			if i > 0 {
-				for j := 0; j < i; j++ {
+				for j := range i {
 					aura.ExclusiveEffects[j].Deactivate(sim)
 				}
 			}

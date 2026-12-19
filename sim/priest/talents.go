@@ -34,7 +34,7 @@ func (priest *Priest) applyPowerInfusion() {
 	piAura := core.PowerInfusionAura(priest.GetCharacter(), 0)
 
 	piSpell := priest.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 10060},
+		SpellID:     10060,
 		SpellSchool: core.SpellSchoolHoly,
 		Flags:       core.SpellFlagHelpful,
 		ManaCost: core.ManaCostOptions{
@@ -272,7 +272,7 @@ func (priest *Priest) applyInnerFocus() {
 	})
 
 	innerFocusSpell = priest.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 14751},
+		SpellID:        14751,
 		DefenseType:    core.DefenseTypeMagic,
 		Flags:          core.SpellFlagNoOnCastComplete | core.SpellFlagAPL,
 		ClassSpellMask: PriestSpellFlagNone,
@@ -429,11 +429,7 @@ func (priest *Priest) applyMisery() {
 			dotDuration := spell.Dot(result.Target).RemainingDuration(sim)
 			currentRemaining := aura.RemainingDuration(sim)
 
-			if dotDuration > currentRemaining {
-				aura.Duration = dotDuration
-			} else {
-				aura.Duration = currentRemaining
-			}
+			aura.Duration = max(dotDuration, currentRemaining)
 
 			aura.Activate(sim)
 
@@ -470,7 +466,7 @@ func (priest *Priest) applyShadowform() {
 	)
 
 	priest.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 15473},
+		SpellID:        15473,
 		SpellSchool:    core.SpellSchoolShadow,
 		ProcMask:       core.ProcMaskEmpty,
 		Flags:          core.SpellFlagAPL,
@@ -517,7 +513,7 @@ func (priest *Priest) applyVampiricEmbrace() {
 	})
 
 	priest.VampiricEmbrace = priest.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 15286},
+		SpellID:        15286,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskEmpty,
 		Flags:          core.SpellFlagAPL,

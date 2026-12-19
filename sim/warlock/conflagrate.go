@@ -14,7 +14,7 @@ func (warlock *Warlock) registerConflagrate() {
 	}
 
 	warlock.Conflagrate = warlock.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: conflagrateRank.SpellID},
+		SpellID:        conflagrateRank.SpellID,
 		SpellSchool:    conflagrateRank.SpellSchool,
 		ProcMask:       core.ProcMaskSpellDamage,
 		Flags:          core.SpellFlagAPL,

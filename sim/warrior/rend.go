@@ -11,12 +11,12 @@ func (war *Warrior) registerRend() {
 	tick := rendRank.Periodic.(shared.SpellDataPeriodic)
 
 	war.Rend = war.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: rendRank.SpellID},
+		SpellID:        rendRank.SpellID,
 		SpellSchool:    rendRank.SpellSchool,
 		DefenseType:    rendRank.DefenseType,
 		ClassSpellMask: SpellMaskRend,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,
-		Flags:          core.SpellFlagNoOnCastComplete | core.SpellFlagAPL,
+		Flags:          core.SpellFlagNoOnCastComplete | core.SpellFlagAPL | core.SpellFlagBleed,
 
 		RageCost: core.RageCostOptions{
 			Cost:   rendRank.Cost,

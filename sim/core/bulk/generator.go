@@ -55,23 +55,8 @@ func newBulkSimCandidateGenerator(request *proto.BulkSimRequest, player *proto.P
 		return nil, err
 	}
 	generator.initGroupedSlotPairs()
-	if err := generator.validateGroupedSlots(); err != nil {
-		return nil, err
-	}
 
 	return generator, nil
-}
-
-func (generator *bulkSimCandidateGenerator) validateGroupedSlots() error {
-	for _, bulkSlot := range []BulkSimItemSlot{BulkSimItemSlotFinger, BulkSimItemSlotTrinket} {
-		if len(generator.selectedByBulkSlot[bulkSlot]) == 0 {
-			continue
-		}
-		if len(generator.groupedPairsBySlot[bulkSlot]) == 0 {
-			return fmt.Errorf("no equippable pair of items available for grouped bulk slot %d", bulkSlot)
-		}
-	}
-	return nil
 }
 
 func (generator *bulkSimCandidateGenerator) buildCandidates() ([]*proto.BulkGearCandidate, error) {
@@ -80,7 +65,7 @@ func (generator *bulkSimCandidateGenerator) buildCandidates() ([]*proto.BulkGear
 	// so a few extra selections take it past anything that can be allocated for. Append
 	// grows geometrically from here anyway.
 	candidates := make([]*proto.BulkGearCandidate, 0, min(rawCombinations, maxBulkCandidatePreallocation))
-	for comboIdx := 0; comboIdx < rawCombinations; comboIdx++ {
+	for comboIdx := range rawCombinations {
 		gear, err := generator.buildGearForCombo(comboIdx)
 		if err != nil {
 			return nil, err
@@ -120,7 +105,7 @@ func (generator *bulkSimCandidateGenerator) initFrozenSettings() {
 func (generator *bulkSimCandidateGenerator) initSelectedItems() error {
 	equippedItemsBySlot := make(map[proto.ItemSlot]*core.Item)
 	equippedCounts := make(map[itemSpecFingerprintKey]int)
-	for slot := proto.ItemSlot_ItemSlotHead; slot < core.NumItemSlots; slot++ {
+	for slot := range core.NumItemSlots {
 		equippedItem := generator.baseEquipment.GetItemBySlot(slot)
 		if equippedItem == nil || equippedItem.ID == 0 {
 			continue
@@ -179,7 +164,7 @@ func (generator *bulkSimCandidateGenerator) initSelectedItems() error {
 		}
 	}
 
-	for slot := proto.ItemSlot_ItemSlotHead; slot < core.NumItemSlots; slot++ {
+	for slot := range core.NumItemSlots {
 		equippedItem := equippedItemsBySlot[slot]
 		if equippedItem == nil {
 			continue
@@ -259,7 +244,7 @@ func (generator *bulkSimCandidateGenerator) initGroupedSlotPairs() {
 			}
 		} else {
 			pairs = make([][2]bulkSimCandidateOption, 0, len(options)*(len(options)-1)/2)
-			for i := 0; i < len(options); i++ {
+			for i := range options {
 				// Wearing two copies of the same item is a valid input, but only when two copies
 				// were actually selected.
 				if generator.hasTwoCopies(options[i], options[i].item) {
@@ -277,8 +262,43 @@ func (generator *bulkSimCandidateGenerator) initGroupedSlotPairs() {
 				}
 			}
 		}
+		if len(pairs) == 0 {
+			pairs = generator.singleItemPairs(bulkSlot, options)
+		}
 		generator.groupedPairsBySlot[bulkSlot] = pairs
 	}
+}
+
+// When no two items can be worn together, each item is a candidate alone and the other slot stays
+// empty. A worn item stays in the slot it is worn in, and any other item goes in the first slot. A
+// frozen item is the only candidate, in its own slot.
+func (generator *bulkSimCandidateGenerator) singleItemPairs(bulkSlot BulkSimItemSlot, options []bulkSimCandidateOption) [][2]bulkSimCandidateOption {
+	slots := BulkSimItemSlotToItemSlotPairs[bulkSlot]
+	if frozenItem := generator.frozenItems[bulkSlot]; frozenItem != nil {
+		frozenOption := bulkSimCandidateOption{spec: frozenItem.ToItemSpecProto(), item: *frozenItem}
+		if generator.frozenSlot(bulkSlot) == slots[1] {
+			return [][2]bulkSimCandidateOption{{{}, frozenOption}}
+		}
+		return [][2]bulkSimCandidateOption{{frozenOption, {}}}
+	}
+	secondSlotItem := generator.baseEquipment[slots[1]]
+	pairs := make([][2]bulkSimCandidateOption, 0, len(options))
+	for _, option := range options {
+		if secondSlotItem.ID != 0 && candidateOptionEqualsItem(option, secondSlotItem) {
+			pairs = append(pairs, [2]bulkSimCandidateOption{{}, option})
+		} else {
+			pairs = append(pairs, [2]bulkSimCandidateOption{option, {}})
+		}
+	}
+	return pairs
+}
+
+// The slot the settings freeze a ring or trinket in.
+func (generator *bulkSimCandidateGenerator) frozenSlot(bulkSlot BulkSimItemSlot) proto.ItemSlot {
+	if bulkSlot == BulkSimItemSlotFinger {
+		return proto.ItemSlot(generator.settings.GetFreezeRingSlot())
+	}
+	return proto.ItemSlot(generator.settings.GetFreezeTrinketSlot())
 }
 
 // The raw combination space is a plain product over the bulk slots and nothing bounds it.
@@ -324,6 +344,10 @@ func (generator *bulkSimCandidateGenerator) buildGearForCombo(comboIdx int) (*pr
 	}
 
 	for slot, option := range slotItems {
+		if option.spec == nil { // The empty half of a single-item pair leaves its slot empty.
+			gear[slot] = core.Item{}
+			continue
+		}
 		existingItem := gear.GetItemBySlot(slot)
 		if existingItem != nil && existingItem.ID != 0 {
 			gear[slot] = replaceItem(*existingItem, option)

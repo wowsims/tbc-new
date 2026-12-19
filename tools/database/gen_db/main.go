@@ -52,6 +52,9 @@ func main() {
 		if err := database.GenerateBulkSimTuningConstantsTSFile(); err != nil {
 			log.Fatalf("failed to generate bulk sim tuning constants TS file: %v", err)
 		}
+		if err := database.GenerateRoundsConstantsTSFile(); err != nil {
+			log.Fatalf("failed to generate rounds constants TS file: %v", err)
+		}
 		return
 	} else if *genAsset == "atlasloot" {
 		helper, err := database.NewDBHelper()
@@ -525,6 +528,11 @@ func ApplyNonSimmableFilters(db *database.WowDatabase) {
 	db.Enchants = core.FilterMap(db.Enchants, func(id database.EnchantDBKey, enchant *proto.UIEnchant) bool {
 		return !simmableEnchantFilter(id, enchant)
 	})
+	// db.json ships every consumable and its icon.
+	for id := range db.Consumables {
+		delete(db.ItemIcons, id)
+	}
+	db.Consumables = map[int32]*proto.Consumable{}
 }
 func simmableItemFilter(_ int32, item *proto.UIItem) bool {
 	if _, ok := database.ItemAllowList[item.Id]; ok {

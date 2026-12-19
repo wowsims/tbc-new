@@ -11,7 +11,7 @@ func (hunter *Hunter) registerSerpentStingSpell() {
 	serpentStingTick := serpentStingRank.Periodic.(shared.SpellDataPeriodic)
 
 	hunter.SerpentSting = hunter.RegisterRangedSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: serpentStingRank.SpellID},
+		SpellID:     serpentStingRank.SpellID,
 		SpellSchool: serpentStingRank.SpellSchool,
 		DefenseType: serpentStingRank.DefenseType,
 		// A cast, not a proc, but one that must not read as a ranged hit to on-hit listeners; what

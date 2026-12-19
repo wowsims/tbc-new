@@ -15,7 +15,6 @@ const LEGACY_BULK_SETTINGS_STORAGE_KEY = 'bulk-settings.v1';
 const initialBulkSlice = (): BulkSlice => ({
 	items: [],
 	pickerGroups: new Map(),
-	useLegacyBulkSim: false,
 	statConstraints: [],
 	frozenItems: new Map([
 		[BulkSimItemSlot.ItemSlotFinger, null],
@@ -28,6 +27,7 @@ const initialBulkSlice = (): BulkSlice => ({
 	]),
 	combinations: 0,
 	iterations: 0,
+	combinationsError: null,
 	combinationsPending: false,
 	isRunning: false,
 	started: false,

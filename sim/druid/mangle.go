@@ -23,7 +23,7 @@ func (druid *Druid) registerMangleCatSpell() {
 	druid.registerMangleAuras()
 
 	druid.MangleCat = druid.RegisterSpell(Cat, core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: mangleCatRank.SpellID},
+		SpellID:        mangleCatRank.SpellID,
 		SpellSchool:    mangleCatRank.SpellSchool,
 		DefenseType:    mangleCatRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,
@@ -75,7 +75,7 @@ func (druid *Druid) registerMangleBearSpell() {
 	druid.registerMangleAuras()
 
 	druid.MangleBear = druid.RegisterSpell(Bear, core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: mangleBearRank.SpellID},
+		SpellID:        mangleBearRank.SpellID,
 		SpellSchool:    mangleBearRank.SpellSchool,
 		DefenseType:    mangleBearRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,

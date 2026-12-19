@@ -55,7 +55,8 @@ type Unit struct {
 
 	Level int32 // Level of Unit, e.g. Bosses are 83.
 
-	MobType proto.MobType
+	MobType     proto.MobType
+	BleedImmune bool // A bleed misses this unit (SpellFlagBleed), and no bleed Dot lands (SpellFlagBleed, SpellFlagBleedDot).
 
 	// Amount of time it takes for the human agent to react to in-game events.
 	// Used by certain APL values and actions.
@@ -111,6 +112,11 @@ type Unit struct {
 	stats.StatDependencyManager
 
 	PseudoStats stats.PseudoStats
+
+	// The client form the unit is in; the class writes it.
+	ShapeshiftForm ShapeshiftForm
+	// Leaves the current form, for a cast the form refuses but no form allows. Nil: none.
+	AutoUnshift func(sim *Simulation)
 
 	currentPowerBar PowerBarType
 	healthBar
@@ -246,7 +252,7 @@ func (unit *Unit) LogLabel() string {
 	return "[" + unit.Label + "]"
 }
 
-func (unit *Unit) Log(sim *Simulation, message string, vals ...interface{}) {
+func (unit *Unit) Log(sim *Simulation, message string, vals ...any) {
 	sim.Log(unit.LogLabel()+" "+message, vals...)
 }
 
@@ -855,20 +861,22 @@ func (unit *Unit) GetMetadata() *proto.UnitMetadata {
 		return &proto.SpellStats{
 			Id: spell.ActionID.ToProto(),
 
-			IsCastable:      spell.Flags.Matches(SpellFlagAPL),
-			IsChanneled:     spell.Flags.Matches(SpellFlagChanneled),
-			IsMajorCooldown: spell.Flags.Matches(SpellFlagMCD),
-			HasDot:          spell.dots != nil || spell.aoeDot != nil || (spell.RelatedDotSpell != nil && (spell.RelatedDotSpell.dots != nil || spell.RelatedDotSpell.aoeDot != nil)),
-			HasShield:       spell.shields != nil || spell.selfShield != nil,
-			PrepullOnly:     spell.Flags.Matches(SpellFlagPrepullOnly),
-			EncounterOnly:   spell.Flags.Matches(SpellFlagEncounterOnly),
-			HasCastTime:     spell.DefaultCast.CastTime > 0,
-			IsFriendly:      spell.Flags.Matches(SpellFlagHelpful),
-			IsPotion:        spell.Flags.Matches(SpellFlagPotion),
-			IsConjured:      spell.Flags.Matches(SpellFlagConjured),
-			HasExpectedTick: spell.expectedTickDamageInternal != nil,
-			HasMissileSpeed: spell.MissileSpeed > 0.0,
-			HasRanks:        spell.Rank > 0,
+			IsCastable:         spell.Flags.Matches(SpellFlagAPL),
+			IsChanneled:        spell.Flags.Matches(SpellFlagChanneled),
+			IsMajorCooldown:    spell.Flags.Matches(SpellFlagMCD),
+			HasDot:             spell.dots != nil || spell.aoeDot != nil || (spell.RelatedDotSpell != nil && (spell.RelatedDotSpell.dots != nil || spell.RelatedDotSpell.aoeDot != nil)),
+			HasShield:          spell.shields != nil || spell.selfShield != nil,
+			PrepullOnly:        spell.Flags.Matches(SpellFlagPrepullOnly),
+			EncounterOnly:      spell.Flags.Matches(SpellFlagEncounterOnly),
+			HasCastTime:        spell.DefaultCast.CastTime > 0,
+			IsFriendly:         spell.Flags.Matches(SpellFlagHelpful),
+			IsPotion:           spell.Flags.Matches(SpellFlagPotion),
+			IsConjured:         spell.Flags.Matches(SpellFlagConjured),
+			HasExpectedTick:    spell.expectedTickDamageInternal != nil,
+			HasExpectedInitial: spell.expectedInitialDamageInternal != nil,
+			HasMissileSpeed:    spell.MissileSpeed > 0.0,
+			HasRanks:           spell.Rank > 0,
+			MenuGroup:          spell.MenuGroup,
 		}
 	})
 
@@ -881,6 +889,7 @@ func (unit *Unit) GetMetadata() *proto.UnitMetadata {
 			MaxStacks:          aura.MaxStacks,
 			HasIcd:             aura.Icd != nil,
 			HasExclusiveEffect: len(aura.ExclusiveEffects) > 0,
+			MenuGroup:          aura.MenuGroup,
 		}
 	})
 
@@ -901,7 +910,11 @@ func (unit *Unit) GetBlockFromRating() float64 {
 	return unit.stats[stats.BlockPercent] + unit.stats[stats.BlockRating]/BlockRatingPerBlockPercent/100
 }
 
+// The defender's chances to dodge, parry and block the spell. A spell flagged No Active Defense meets none.
 func (unit *Unit) GetTotalDodgeChanceAsDefender(spell *Spell, atkTable *AttackTable) float64 {
+	if spell.Flags.Matches(SpellFlagNoActiveDefense) {
+		return 0
+	}
 	chance := unit.PseudoStats.BaseDodgeChance +
 		atkTable.BaseDodgeChance +
 		unit.GetDodgeFromRating() -
@@ -912,6 +925,9 @@ func (unit *Unit) GetTotalDodgeChanceAsDefender(spell *Spell, atkTable *AttackTa
 }
 
 func (unit *Unit) GetTotalParryChanceAsDefender(spell *Spell, atkTable *AttackTable) float64 {
+	if spell.Flags.Matches(SpellFlagNoActiveDefense) {
+		return 0
+	}
 	chance := unit.PseudoStats.BaseParryChance +
 		atkTable.BaseParryChance +
 		unit.GetParryFromRating() -
@@ -927,7 +943,10 @@ func (unit *Unit) GetTotalChanceToBeMissedAsDefender(atkTable *AttackTable) floa
 	return math.Max(chance, 0.0)
 }
 
-func (unit *Unit) GetTotalBlockChanceAsDefender(atkTable *AttackTable) float64 {
+func (unit *Unit) GetTotalBlockChanceAsDefender(spell *Spell, atkTable *AttackTable) float64 {
+	if spell.Flags.Matches(SpellFlagNoActiveDefense) {
+		return 0
+	}
 	chance := unit.PseudoStats.BaseBlockChance +
 		atkTable.BaseBlockChance +
 		unit.GetBlockFromRating() +
@@ -952,6 +971,6 @@ func (unit *Unit) GetTotalAvoidanceChance(spell *Spell, atkTable *AttackTable) f
 	miss := unit.GetTotalChanceToBeMissedAsDefender(atkTable)
 	dodge := unit.GetTotalDodgeChanceAsDefender(spell, atkTable)
 	parry := unit.GetTotalParryChanceAsDefender(spell, atkTable)
-	block := unit.GetTotalBlockChanceAsDefender(atkTable)
+	block := unit.GetTotalBlockChanceAsDefender(spell, atkTable)
 	return miss + dodge + parry + block
 }

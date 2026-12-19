@@ -10,7 +10,7 @@ var cleaveRank = spellData.Cleave.BySpellID(25231)
 
 func (war *Warrior) registerHeroicStrike() {
 	spell := war.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: heroicStrikeRank.SpellID},
+		SpellID:        heroicStrikeRank.SpellID,
 		SpellSchool:    heroicStrikeRank.SpellSchool,
 		DefenseType:    heroicStrikeRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMH,
@@ -53,7 +53,7 @@ func (war *Warrior) registerCleave() {
 	flatDamage := cleaveVal * spellData.ImprovedCleave.MultiplierAt(war.Talents.ImprovedCleave)
 
 	spell := war.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: cleaveRank.SpellID},
+		SpellID:        cleaveRank.SpellID,
 		SpellSchool:    cleaveRank.SpellSchool,
 		DefenseType:    cleaveRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMH,

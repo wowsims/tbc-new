@@ -1,4 +1,4 @@
-import { BulkGearCandidate, BulkSimRequest, BulkSimStage, ReforgeOptimizeMode, ReforgeOptimizeRequest } from '@generated/proto/api';
+import { BulkGearCandidate, BulkRankingStep, BulkSimRequest, ReforgeOptimizeMode, ReforgeOptimizeRequest } from '@generated/proto/api';
 import { EquipmentSpec } from '@generated/proto/common';
 import { queue } from 'async';
 
@@ -6,8 +6,12 @@ import { SimSignals } from '../../sim_signal_manager';
 import { formatDurationSeconds } from '../../utils/format';
 import { WorkerPool, WorkerProgressCallback } from '../../workers/worker_pool';
 import { optimizeReforgeGear, reforgeGearKey, ReforgeGearSolve } from '../reforge_optimizer';
-import { makeBulkSimStageProgressEmitter } from './progress';
-import { BulkSimReforgeCandidateTask } from './types';
+import { makeBulkSimStepProgressEmitter } from './step_progress';
+
+type BulkSimReforgeCandidateTask = {
+	candidate: BulkGearCandidate;
+	position: number;
+};
 
 export const optimizeReforgeCandidates = async (
 	request: BulkSimRequest,
@@ -38,8 +42,8 @@ export const optimizeReforgeCandidates = async (
 	const startedAt = new Date().getTime();
 	const concurrency = Math.max(1, Math.min(workerPool.getNumWorkers(), candidates.length));
 	console.log(`[Bulk Sim] Reforge optimization started candidates=${candidates.length} concurrency=${concurrency} wasm=true`);
-	const emitter = makeBulkSimStageProgressEmitter(onProgress, BulkSimStage.BulkSimStageReforge, candidates.length, candidates.length);
-	emitter.report(0, 0, 0);
+	const emitter = makeBulkSimStepProgressEmitter(onProgress, BulkRankingStep.BulkRankingStepReforge, candidates.length, candidates.length);
+	emitter.report(0, 0);
 
 	const gearCache = makeBulkSimReforgeGearCache(request, reforgeRequest, workerPool, signals);
 	const collector = makeBulkSimReforgeCollector(request.baseRequest.raid.parties[0]?.players[0]?.equipment, candidates.length);
@@ -75,7 +79,7 @@ export const optimizeReforgeCandidates = async (
 		if (optimizedSuccessfully) {
 			await onReforgeCandidateOptimized?.(candidate, optimizedGear);
 		}
-		emitter.report(completedCandidates, completedCandidates, 0);
+		emitter.report(completedCandidates, completedCandidates);
 	}, concurrency);
 
 	const queueErrorPromise = reforgeQueue.error();

@@ -11,7 +11,7 @@ var soulfireCoeff = soulfireRank.Direct.BonusCoefficient()
 
 func (warlock *Warlock) registerSoulfire() {
 	warlock.Soulfire = warlock.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: soulfireRank.SpellID},
+		SpellID:        soulfireRank.SpellID,
 		SpellSchool:    soulfireRank.SpellSchool,
 		ProcMask:       core.ProcMaskSpellDamage,
 		Flags:          core.SpellFlagAPL,

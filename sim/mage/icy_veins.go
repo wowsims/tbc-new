@@ -18,7 +18,7 @@ func (mage *Mage) registerIcyVeinsSpell() {
 	}).AttachMultiplyCastSpeed(1.2)
 
 	mage.IcyVeins = mage.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 12472},
+		SpellID:        12472,
 		DefenseType:    core.DefenseTypeMagic,
 		Flags:          core.SpellFlagNoOnCastComplete,
 		ClassSpellMask: MageSpellIcyVeins,

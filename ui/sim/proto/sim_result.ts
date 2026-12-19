@@ -103,6 +103,9 @@ const simResultsCache = new CacheHandler<SimResult>({
 	keysToKeep: 2,
 });
 
+// The iterations the run did, which a Target ± request's iterations only cap. A result saved without a count reads its request's.
+const iterationsOf = (request: RaidSimRequest, result: RaidSimResult) => result.iterationsDone || request.simOptions?.iterations || 1;
+
 export interface SimResultFilter {
 	// Raid index of the player to display, or null for all players.
 	player?: number | null;
@@ -121,7 +124,7 @@ class SimResultData {
 	}
 
 	get iterations() {
-		return this.request.simOptions?.iterations || 1;
+		return iterationsOf(this.request, this.result);
 	}
 
 	get duration() {
@@ -160,7 +163,7 @@ export class SimResult {
 	}
 
 	get iterations() {
-		return this.request.simOptions?.iterations || 1;
+		return iterationsOf(this.request, this.result);
 	}
 
 	get duration() {
@@ -223,6 +226,13 @@ export class SimResult {
 		}
 
 		return this.raidMetrics.dps;
+	}
+
+	// The damage a unit's own side deals it, such as a sapper's hit on its thrower or a hit on a pet: every
+	// action of that side, pets included, cut down to its damage on the unit. It counts as damage taken.
+	getOwnSideDamageOn(unit: UnitMetrics): Array<ActionMetrics> {
+		const side = unit.isTarget ? this.encounterMetrics.targets : this.players.flatMap(player => [player, ...player.pets]);
+		return side.flatMap(source => source.getDamageActionsOn(unit.unitIndex));
 	}
 
 	getRaidIndexedActionMetrics(filter?: SimResultFilter): Array<ActionMetrics> {
@@ -363,7 +373,7 @@ export class UnitMetrics {
 	private memoMajorCooldownAuraUptimeLogs?: Array<AuraUptimeLog>;
 
 	get damageDealtLogs(): Array<DamageLog> {
-		return (this.memoDamageDealtLogs ??= this.logs.filter(isDamage));
+		return (this.memoDamageDealtLogs ??= this.logs.filter(isDamage).filter(log => log.target?.isTarget !== this.isTarget));
 	}
 
 	get dpsLogs(): Array<DpsLog> {
@@ -379,7 +389,7 @@ export class UnitMetrics {
 	}
 
 	get threatLogs(): Array<ThreatLogGroup> {
-		return (this.memoThreatLogs ??= buildThreatGroups(this.logs));
+		return (this.memoThreatLogs ??= buildThreatGroups(this.logs.filter(log => !isDamage(log) || log.target?.isTarget !== this.isTarget)));
 	}
 
 	get auraUptimeLogs(): Array<AuraUptimeLog> {
@@ -547,11 +557,24 @@ export class UnitMetrics {
 	}
 
 	getDamageActions(): Array<ActionMetrics> {
-		return this.getActionsForDisplay().filter(e => e.dps !== 0 && e.hps === 0);
+		return this.getActionsForDisplay()
+			.filter(e => e.hps === 0)
+			.map(e => e.againstOpponents())
+			.filter(e => e.dps !== 0);
+	}
+
+	getDamageActionsOn(unitIndex: number): Array<ActionMetrics> {
+		return this.getActionsForDisplay()
+			.filter(e => e.hps === 0 && e.targets.some(target => target.data.unitIndex === unitIndex))
+			.map(e => e.forUnit(unitIndex))
+			.filter(e => e.damage > 0);
 	}
 
 	getThreatActions(): Array<ActionMetrics> {
-		return this.getActionsForDisplay().filter(e => e.tps !== 0 && e.hps === 0);
+		return this.getActionsForDisplay()
+			.filter(e => e.hps === 0)
+			.map(e => e.againstOpponents())
+			.filter(e => e.tps !== 0);
 	}
 
 	getHealingActions(): Array<ActionMetrics> {
@@ -853,16 +876,6 @@ export class ActionMetrics {
 		return this.data.isPassive;
 	}
 
-	get totalDamageTakenPercent() {
-		// Self-damage rows carry the player as their unit, whose unitIndex is not
-		// an index into the encounter's targets, so this lookup can come back
-		// undefined rather than merely lacking a dps field.
-		const totalAvgDtps = this.resultData.result.encounterMetrics?.targets?.[this.unit?.unitIndex || 0]?.dps?.avg;
-		if (!totalAvgDtps) return undefined;
-
-		return (this.avgDamage / (totalAvgDtps * this.duration)) * 100;
-	}
-
 	get totalDamagePercent() {
 		const totalAvgDps = this.resultData.result.raidMetrics?.dps?.avg;
 		if (!totalAvgDps) return undefined;
@@ -1101,6 +1114,10 @@ export class ActionMetrics {
 
 	get landedTicks() {
 		return this.combinedMetrics.landedTicks;
+	}
+
+	get landedRolls() {
+		return this.combinedMetrics.landedRolls;
 	}
 
 	get hitAttempts() {
@@ -1348,20 +1365,34 @@ export class ActionMetrics {
 		};
 	}
 
+	// The action without the units on its own side when it damages or threatens any of them. Damage and
+	// threat it puts on its own side, such as a sapper's hit on its thrower, are taken, not done.
+	againstOpponents(): ActionMetrics {
+		const enemyIndices = new Set(this.resultData.result.encounterMetrics!.targets.map(target => target.unitIndex));
+		const onEnemySide = this.unit?.isTarget ?? false;
+		const isOpponent = (target: TargetedActionMetricsProto) => enemyIndices.has(target.unitIndex) !== onEnemySide;
+		if (this.data.targets.every(target => isOpponent(target) || (target.damage === 0 && target.threat === 0))) {
+			return this;
+		}
+
+		return this.withTargets(this.data.targets.filter(isOpponent));
+	}
+
 	forTarget(filter?: SimResultFilter): ActionMetrics {
 		const unitIndex = this.unit!.getTargetIndex(filter);
-		if (unitIndex == null) {
-			return this;
-		} else {
-			const target = this.targets.find(target => target.data.unitIndex == unitIndex);
-			if (target) {
-				const targetData = ActionMetricsProto.clone(this.data);
-				targetData.targets = [target.data];
-				return new ActionMetrics(this.unit, this.actionId, targetData, this.resultData);
-			} else {
-				throw new Error('Could not find target with unitIndex ' + unitIndex);
-			}
+		return unitIndex == null ? this : this.forUnit(unitIndex);
+	}
+
+	forUnit(unitIndex: number): ActionMetrics {
+		const target = this.data.targets.find(target => target.unitIndex == unitIndex);
+		if (!target) {
+			throw new Error('Could not find target with unitIndex ' + unitIndex);
 		}
+		return this.withTargets([target]);
+	}
+
+	private withTargets(targets: Array<TargetedActionMetricsProto>): ActionMetrics {
+		return new ActionMetrics(this.unit, this.actionId, ActionMetricsProto.create({ ...this.data, targets }), this.resultData);
 	}
 
 	static async makeNew(unit: UnitMetrics | null, resultData: SimResultData, actionMetrics: ActionMetricsProto, playerIndex?: number): Promise<ActionMetrics> {
@@ -1425,6 +1456,8 @@ export class TargetedActionMetrics {
 	readonly landedHitsRaw: number;
 	readonly landedTicksRaw: number;
 	readonly hitAttempts: number;
+	readonly landedRollsRaw: number;
+	private readonly rollAttempts: number;
 
 	constructor(data: TargetedActionMetricsProto, { iterations, duration }: TargetedActionMetricsOptions) {
 		this.iterations = iterations;
@@ -1449,6 +1482,12 @@ export class TargetedActionMetrics {
 		} else if (this.data.hits == 0 && this.data.ticks > 0) {
 			this.hitAttempts += this.data.casts;
 		}
+
+		// Ticks that roll their own hit are attempts of their own, and a tick miss is the only sign that they
+		// roll: a hit-capped row of them reads 0% over its casts as it would over its ticks.
+		const ticksRoll = this.data.tickMisses > 0;
+		this.landedRollsRaw = this.landedHitsRaw + (ticksRoll ? this.landedTicksRaw : 0);
+		this.rollAttempts = ticksRoll ? this.landedRollsRaw + this.data.misses + this.data.tickMisses + this.data.dodges + this.data.parries : this.hitAttempts;
 	}
 
 	get damage() {
@@ -1652,6 +1691,10 @@ export class TargetedActionMetrics {
 		return this.landedTicksRaw / this.iterations;
 	}
 
+	get landedRolls() {
+		return this.landedRollsRaw / this.iterations;
+	}
+
 	get avgHit() {
 		const lhr = this.landedHitsRaw;
 		return lhr == 0 ? 0 : (this.data.damage - this.data.tickDamage) / lhr;
@@ -1680,11 +1723,11 @@ export class TargetedActionMetrics {
 	}
 
 	get misses() {
-		return this.data.misses / this.iterations;
+		return (this.data.misses + this.data.tickMisses) / this.iterations;
 	}
 
 	get missPercent() {
-		return (this.data.misses / this.hitAttempts) * 100;
+		return ((this.data.misses + this.data.tickMisses) / this.rollAttempts) * 100;
 	}
 
 	get dodges() {
@@ -1692,7 +1735,7 @@ export class TargetedActionMetrics {
 	}
 
 	get dodgePercent() {
-		return (this.data.dodges / this.hitAttempts) * 100;
+		return (this.data.dodges / this.rollAttempts) * 100;
 	}
 
 	get parries() {
@@ -1700,7 +1743,7 @@ export class TargetedActionMetrics {
 	}
 
 	get parryPercent() {
-		return (this.data.parries / this.hitAttempts) * 100;
+		return (this.data.parries / this.rollAttempts) * 100;
 	}
 
 	get hits() {
@@ -1819,6 +1862,7 @@ export class TargetedActionMetrics {
 				critTicks: sum(actions.map(a => a.data.critTicks)),
 				resistedCritTicks: sum(actions.map(a => a.data.resistedCritTicks)),
 				misses: sum(actions.map(a => a.data.misses)),
+				tickMisses: sum(actions.map(a => a.data.tickMisses)),
 				dodges: sum(actions.map(a => a.data.dodges)),
 				parries: sum(actions.map(a => a.data.parries)),
 				blocks: sum(actions.map(a => a.data.blocks)),

@@ -66,15 +66,17 @@ export function playerTalentStringToProto<SpecType extends Spec>(playerSpec: Pla
 	return talentStringToProto(proto, talentString, talentsConfig);
 }
 
+// Walks the config, not the string: a saved build longer than the tree would index past its end and
+// throw during page load. Extra characters are ignored, as in parseTalentsString.
 export function talentStringToProto<TalentsProto>(proto: TalentsProto, talentString: string, talentsConfig: TalentsConfig<TalentsProto>): TalentsProto {
-	talentString.split('-').forEach((treeString, treeIdx) => {
-		const treeConfig = talentsConfig[treeIdx];
-		[...treeString].forEach((talentString, i) => {
-			const talentConfig = treeConfig.talents[i];
-			const points = parseInt(talentString);
-			if (talentConfig.fieldName) {
+	const treeStrings = talentString.split('-');
+	talentsConfig.forEach((treeConfig, treeIdx) => {
+		const treeString = treeStrings[treeIdx] ?? '';
+		treeConfig.talents.forEach((talentConfig, i) => {
+			const points = parseInt(treeString.charAt(i));
+			if (!isNaN(points) && talentConfig.fieldName) {
 				if (talentConfig.maxPoints == 1) {
-					(proto[talentConfig.fieldName as keyof TalentsProto] as unknown as boolean) = points == 1;
+					(proto[talentConfig.fieldName as keyof TalentsProto] as unknown as boolean) = points >= 1;
 				} else {
 					(proto[talentConfig.fieldName as keyof TalentsProto] as unknown as number) = points;
 				}
@@ -83,6 +85,25 @@ export function talentStringToProto<TalentsProto>(proto: TalentsProto, talentStr
 	});
 
 	return proto;
+}
+
+// The build as the talent trees read it: digits past a tree's end and trees past the last are dropped, a digit is
+// capped at its talent's maximum and anything else reads as unspent, then the trailing zeroes and dashes are trimmed as
+// the picker writes them. The engine panics on a digit past a tree's end, so a saved or imported build is stored this way.
+export function normalizeTalentString<TalentsProto>(talentString: string, talentsConfig: TalentsConfig<TalentsProto>): string {
+	const treeStrings = talentString.split('-');
+	return talentsConfig
+		.map((treeConfig, treeIdx) =>
+			treeConfig.talents
+				.map((talentConfig, i) => {
+					const points = parseInt((treeStrings[treeIdx] ?? '').charAt(i));
+					return isNaN(points) ? 0 : Math.min(points, talentConfig.maxPoints);
+				})
+				.join('')
+				.replace(/0+$/g, ''),
+		)
+		.join('-')
+		.replace(/-+$/g, '');
 }
 
 // Note that this function will fail if any of the talent names are not defined. TODO: Remove that condition

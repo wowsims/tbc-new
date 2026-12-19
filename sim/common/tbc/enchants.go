@@ -137,7 +137,7 @@ func init() {
 		})
 
 		dfSpell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{SpellID: 46579},
+			SpellID:     46579,
 			SpellSchool: core.SpellSchoolFrost,
 			DefenseType: core.DefenseTypeMagic,
 			Flags:       core.SpellFlagNoOnCastComplete | core.SpellFlagPassiveSpell | core.SpellFlagProc,

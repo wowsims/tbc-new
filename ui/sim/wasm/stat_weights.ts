@@ -1,130 +1,81 @@
-import {
-	ErrorOutcome,
-	ErrorOutcomeType,
-	ProgressMetrics,
-	RaidSimResult,
-	StatWeightsCalcRequest,
-	StatWeightsRequest,
-	StatWeightsResult,
-	StatWeightsStatResultData,
-} from '@generated/proto/api';
-import { SimRequest } from '@worker/types';
+import { ErrorOutcome, ProgressMetrics, StatWeightsCalcRequest, StatWeightsRequest, StatWeightsResult, StatWeightsStatProgress } from '@generated/proto/api';
 
+import { isStatWeightsPrecisionRun } from '../settings/precision';
 import { SimSignals } from '../sim_signal_manager';
-import { isDevMode } from '../utils/env';
-import { generateRequestId, WorkerPool, WorkerProgressCallback } from '../workers/worker_pool';
-import { runConcurrentSim } from './sim';
+import { WorkerPool, WorkerProgressCallback } from '../workers/worker_pool';
+import { abortedOutcome, messageOf, progressCounts, roundDecider, runLanes, sendErrorResult, valuesBlockOf } from './round_runner';
 
-const makeAndSendWeightsError = (err: string | ErrorOutcome, onProgress: WorkerProgressCallback): StatWeightsResult => {
-	const errRes = StatWeightsResult.create();
-	if (typeof err === 'string') {
-		console.error(err);
-		errRes.error = ErrorOutcome.create({ message: err });
-	} else {
-		if (err.message) console.error(err.message);
-		errRes.error = err;
-	}
-	onProgress(ProgressMetrics.create({ finalWeightResult: errRes }));
-	return errRes;
-};
-
+/**
+ * Stat weights on two or more workers, as runStatWeights in sim/core/statweight.go runs them natively: the baseline and
+ * every stat's runs as lanes of one run on runLanes, each round decided by the stat weights rule through roundDecide, and
+ * the weights computed from the inputs the round that ends the run carries.
+ */
 export const runConcurrentStatWeights = async (
 	request: StatWeightsRequest,
 	workerPool: WorkerPool,
 	onProgress: WorkerProgressCallback,
 	signals: SimSignals,
 ): Promise<StatWeightsResult> => {
-	if (isDevMode()) {
-		console.log('Getting stat weight sim requests.');
-	}
-
-	const newRaidSimRequestId = () => generateRequestId(SimRequest.raidSimAsync);
-
-	const manualResponse = await workerPool.statWeightRequests(request);
-	manualResponse.baseRequest!.requestId = newRaidSimRequestId();
-
-	if (signals.abort.isTriggered()) {
-		return makeAndSendWeightsError(ErrorOutcome.create({ type: ErrorOutcomeType.ErrorOutcomeAborted }), onProgress);
-	}
-
-	let iterationsTotal = manualResponse.baseRequest!.simOptions!.iterations;
-	let iterationsDone = 0;
-	let simsTotal = 1;
-	let simsDone = 0;
-
-	// TBC's backend leaves RequestLow unset for the school-split hit/crit stats, whose low-side
-	// modifier is always zero (sim/core/statweight.go). Skip the low sim when it is absent rather
-	// than counting iterations for a request that does not exist.
-	for (const statReqData of manualResponse.statSimRequests) {
-		if (statReqData.requestLow) {
-			iterationsTotal += statReqData.requestLow.simOptions!.iterations;
-			simsTotal += 1;
-		}
-		iterationsTotal += statReqData.requestHigh!.simOptions!.iterations;
-		simsTotal += 1;
-	}
-
-	if (isDevMode()) {
-		console.log(`Need to run a total of ${simsTotal} sims and ${iterationsTotal} iterations.`);
-	}
-
-	let lastIterations = 0;
-	const progressHandler = (pm: ProgressMetrics) => {
-		iterationsDone += pm.completedIterations - lastIterations;
-		lastIterations = pm.completedIterations;
-
-		onProgress(
-			ProgressMetrics.create({
-				totalIterations: iterationsTotal,
-				completedIterations: iterationsDone,
-				totalSims: simsTotal,
-				completedSims: simsDone,
-			}),
+	const failure = (error: string | ErrorOutcome): StatWeightsResult =>
+		sendErrorResult(
+			error,
+			onProgress,
+			error => StatWeightsResult.create({ error }),
+			finalWeightResult => ProgressMetrics.create({ finalWeightResult }),
 		);
 
-		if (pm.finalRaidResult) simsDone++;
-	};
+	const requests = await workerPool.statWeightRequests(request);
+	if (requests.error) return failure(requests.error);
+	if (signals.abort.isTriggered()) return failure(abortedOutcome());
+	const rule = requests.rule!;
+	// The rule's lane order: the baseline, then each stat's run below the baseline where it has one and its run above. TBC
+	// weighs melee hit, spell hit and expertise rating and the hit percents above the baseline only, so their requestLow is unset.
+	const lanes = [
+		requests.baseRequest!,
+		...requests.statSimRequests.flatMap(({ requestLow, requestHigh }) => (requestLow ? [requestLow, requestHigh!] : [requestHigh!])),
+	];
+	let calc: StatWeightsCalcRequest | undefined;
+	let precisionError = 0;
+	// Every stat as the last decision left it, as the native run's progress names them: at no progress before the first.
+	let weightStats = rule.weights!.stats.map(({ unitStat }) => StatWeightsStatProgress.create({ unitStat }));
 
-	const baseLine = await runConcurrentSim(manualResponse.baseRequest!, workerPool, progressHandler, signals);
-	if (baseLine.error) return makeAndSendWeightsError(baseLine.error, onProgress);
-
-	const calcRequest = StatWeightsCalcRequest.create({
-		baseResult: baseLine,
-		epReferenceStat: manualResponse.epReferenceStat,
-		statSimResults: [],
-	});
-
-	for (const statReqData of manualResponse.statSimRequests) {
-		if (signals.abort.isTriggered()) return makeAndSendWeightsError(ErrorOutcome.create({ type: ErrorOutcomeType.ErrorOutcomeAborted }), onProgress);
-
-		lastIterations = 0;
-		let lowRes: RaidSimResult | undefined;
-		if (statReqData.requestLow) {
-			statReqData.requestLow.requestId = newRaidSimRequestId();
-			lowRes = await runConcurrentSim(statReqData.requestLow, workerPool, progressHandler, signals);
-			if (lowRes.error) return makeAndSendWeightsError(lowRes.error, onProgress);
-		}
-
-		lastIterations = 0;
-		statReqData.requestHigh!.requestId = newRaidSimRequestId();
-		const highRes = await runConcurrentSim(statReqData.requestHigh!, workerPool, progressHandler, signals);
-		if (highRes.error) return makeAndSendWeightsError(highRes.error, onProgress);
-
-		calcRequest.statSimResults.push(
-			StatWeightsStatResultData.create({
-				statData: statReqData.statData,
-				resultLow: lowRes,
-				resultHigh: highRes,
+	const error = await runLanes(
+		{
+			laneCount: lanes.length,
+			laneRequest: lane => lanes[lane],
+			maxIterations: rule.maxIterations,
+			// Every lane at the cap, the most the run can reach.
+			initialTotal: lanes.length * rule.maxIterations,
+			extract: valuesBlockOf,
+			decide: roundDecider(workerPool, rule, result => {
+				calc = result.weightsCalc;
+				precisionError = result.precisionError;
+				weightStats = result.weightStats;
 			}),
-		);
-	}
+			onProgress: ({ completed, total, lanesDone, lanes, decidedRounds }) =>
+				onProgress(
+					ProgressMetrics.create({
+						...progressCounts(completed, total, isStatWeightsPrecisionRun(request) && decidedRounds === 0),
+						completedSims: lanesDone,
+						totalSims: lanes,
+						precisionError,
+						precisionTarget: rule.weights?.target?.epCi ?? 0,
+						weightStats,
+					}),
+				),
+		},
+		workerPool,
+		signals,
+	);
+	if (error) return failure(error);
+	if (!calc) return failure('The run ended with no weights to compute.');
 
-	if (isDevMode()) {
-		console.log(`All ${simsTotal} sims finished successfully. Computing weights.`);
+	try {
+		const result = await workerPool.statWeightCompute(calc);
+		if (result.error) return failure(result.error);
+		onProgress(ProgressMetrics.create({ finalWeightResult: result }));
+		return result;
+	} catch (error) {
+		return failure(messageOf(error));
 	}
-
-	const weightResult = await workerPool.statWeightCompute(calcRequest);
-	if (weightResult.error) return makeAndSendWeightsError(weightResult.error, onProgress);
-	onProgress(ProgressMetrics.create({ finalWeightResult: weightResult }));
-	return weightResult;
 };

@@ -17,17 +17,17 @@ func init() {
 		PPM:    1,
 		Spell: func(character *core.Character) *core.Spell {
 			return character.GetOrRegisterSpell(core.SpellConfig{
-				ActionID:    core.ActionID{SpellID: 34580},
+				SpellID:     34580,
 				ProcMask:    core.ProcMaskEmpty,
 				SpellSchool: core.SpellSchoolPhysical,
 				DefenseType: core.DefenseTypeMelee,
-				Flags:       core.SpellFlagPassiveSpell | core.SpellFlagIgnoreResists,
+				Flags:       core.SpellFlagPassiveSpell | core.SpellFlagIgnoreResists | core.SpellFlagNoActiveDefense,
 
 				DamageMultiplier: 1,
 				ThreatMultiplier: 1,
 
 				ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-					spell.CalcAndDealDamage(sim, target, 600, spell.OutcomeMeleeSpecialNoBlockDodgeParry)
+					spell.CalcAndDealDamage(sim, target, 600, spell.OutcomeMeleeSpecialHitAndCrit)
 				},
 			})
 		},
@@ -230,7 +230,7 @@ func init() {
 		PPM:    1,
 		Aura: func(character *core.Character) *core.Aura {
 			spell := character.GetOrRegisterSpell(core.SpellConfig{
-				ActionID:    core.ActionID{SpellID: 40293},
+				SpellID:     40293,
 				SpellSchool: core.SpellSchoolShadow,
 				ProcMask:    core.ProcMaskEmpty,
 				Flags:       core.SpellFlagPassiveSpell | core.SpellFlagProc, // 40293 lacks Not a Proc.

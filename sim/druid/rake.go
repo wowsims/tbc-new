@@ -12,12 +12,12 @@ var rakeTick = rakeRank.Periodic.(shared.SpellDataPeriodic)
 
 func (druid *Druid) registerRakeSpell() {
 	druid.Rake = druid.RegisterSpell(Cat, core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: rakeRank.SpellID},
+		SpellID:        rakeRank.SpellID,
 		SpellSchool:    rakeRank.SpellSchool,
 		DefenseType:    rakeRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,
 		ClassSpellMask: DruidSpellRake,
-		Flags:          core.SpellFlagMeleeMetrics | core.SpellFlagAPL,
+		Flags:          core.SpellFlagMeleeMetrics | core.SpellFlagAPL | core.SpellFlagBleedDot,
 
 		EnergyCost: core.EnergyCostOptions{
 			Cost:   rakeRank.Cost,

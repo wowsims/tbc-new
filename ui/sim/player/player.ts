@@ -51,7 +51,7 @@ import { Gear, ItemSwapGear } from '../proto/gear';
 import { gemMatchesSocket, isUnrestrictedGem } from '../proto/gems';
 import { canEquipEnchant, canEquipItem, enchantAppliesToItem, getMetaGemEffectEP, isPVPItem } from '../proto/items';
 import { migrateOldProto, ProtoConversionMap } from '../proto/proto_migration';
-import { specTypeFunctions, withSpec } from '../proto/spec_functions';
+import { simpleSpecRotationFromJson, specTypeFunctions, withSpec } from '../proto/spec_functions';
 import type { ClassOptions, ClassSpecs, SpecClasses, SpecOptions, SpecRotation, SpecTalents, SpecTypeFunctions } from '../proto/spec_types';
 import { Stats, UnitStat } from '../proto/stats';
 import {
@@ -67,10 +67,10 @@ import { MAX_PARTY_SIZE, Party } from '../raid/party';
 import { Raid } from '../raid/raid';
 import { CONJURED_CONFIG, relevantConsumableOptions } from '../settings/conjured';
 import { ItemSwapSettings } from '../settings/item_swap_settings';
-import { Sim } from '../sim';
+import { Sim, type StatWeightsOptions } from '../sim';
 import { batch } from '../state/batch';
 import { deleteKeyed, patchKeyed, PLAYER_FIELDS, PlayerField, PlayerSlice, seedKeyed, zeroVersions } from '../state/sim_store';
-import { playerTalentStringToProto } from '../talents/factory';
+import { classTalentsConfig, normalizeTalentString, playerTalentStringToProto } from '../talents/factory';
 import { omitDeep, stringComparator } from '../utils/collections';
 import { sum } from '../utils/math';
 import { WorkerProgressCallback } from '../workers/worker_pool';
@@ -582,8 +582,9 @@ export class Player<SpecType extends Spec> {
 		epPseudoStats: Array<PseudoStat>,
 		epReferenceStat: Stat,
 		onProgress: WorkerProgressCallback,
+		options?: StatWeightsOptions,
 	): Promise<StatWeightsResult> {
-		return await this.sim.statWeights(this, epStats, epPseudoStats, epReferenceStat, onProgress);
+		return await this.sim.statWeights(this, epStats, epPseudoStats, epReferenceStat, onProgress, options);
 	}
 
 	getCurrentStats(): PlayerStats {
@@ -719,10 +720,12 @@ export class Player<SpecType extends Spec> {
 	}
 
 	setConsumes(newConsumes: ConsumesSpec) {
-		if (ConsumesSpec.equals(this.slice().consumables, newConsumes)) return;
+		// A preset's stones were picked for its own weapons, and the gear loads first: match them to the weapons worn.
+		const adjustedConsumes = this.getGear().adjustImbues(newConsumes);
+		if (ConsumesSpec.equals(this.slice().consumables, adjustedConsumes)) return;
 
 		// Make a defensive copy
-		this.patch('consumables', ConsumesSpec.clone(newConsumes));
+		this.patch('consumables', ConsumesSpec.clone(adjustedConsumes));
 	}
 
 	equipItem(slot: ItemSlot, newItem: EquippedItem | null) {
@@ -933,18 +936,7 @@ export class Player<SpecType extends Spec> {
 	}
 
 	getSimpleRotation(): SpecRotation<SpecType> {
-		const jsonStr = this.aplRotation_.simple?.specRotationJson || '';
-		if (!jsonStr) {
-			return this.specTypeFunctions.rotationCreate();
-		}
-
-		try {
-			const json = JSON.parse(jsonStr);
-			return this.specTypeFunctions.rotationFromJson(json);
-		} catch (e) {
-			console.warn(`Error parsing rotation spec options: ${e}\n\nSpec options: '${jsonStr}'`);
-			return this.specTypeFunctions.rotationCreate();
-		}
+		return simpleSpecRotationFromJson(this.specTypeFunctions, this.aplRotation_.simple?.specRotationJson || '');
 	}
 
 	setSimpleRotation(newRotation: SpecRotation<SpecType>) {
@@ -1017,7 +1009,8 @@ export class Player<SpecType extends Spec> {
 		return this.slice().talentsString;
 	}
 
-	setTalentsString(newTalentsString: string) {
+	setTalentsString(talentsString: string) {
+		const newTalentsString = normalizeTalentString(talentsString, classTalentsConfig[this.playerSpec.classID]);
 		if (newTalentsString == this.getTalentsString()) return;
 
 		// Invalidate the parsed-talents cache before the emit fires.
@@ -1050,6 +1043,9 @@ export class Player<SpecType extends Spec> {
 	}
 
 	setSpecOptions(newSpecOptions: SpecOptions<SpecType>) {
+		// Spec options with no class options (`"options": {}` in saved, shared or imported settings) keep the player's: the class
+		// inputs read their fields, and the sim's spec constructors dereference them. The caller's object is left as it is.
+		if (!newSpecOptions.classOptions) newSpecOptions = { ...newSpecOptions, classOptions: this.getClassOptions() };
 		if (this.specTypeFunctions.optionsEquals(newSpecOptions, this.slice().specOptions as SpecOptions<SpecType>)) return;
 
 		this.patch('specOptions', this.specTypeFunctions.optionsCopy(newSpecOptions));

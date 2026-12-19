@@ -38,6 +38,10 @@ func (hc *Hardcast) pushback(now time.Duration) time.Duration {
 	return delay
 }
 
+func (hc *Hardcast) timeLeft(currentTime time.Duration) time.Duration {
+	return max(0, hc.Expires-currentTime)
+}
+
 // Input for constructing the CastSpell function for a spell.
 type CastConfig struct {
 	// Default cast values with all static effects applied.
@@ -86,6 +90,11 @@ func (cast *Cast) GCDTime() time.Duration {
 	return gcd
 }
 
+// The GCD a cast of the spell starts: gcd after haste, rounded to the millisecond.
+func (spell *Spell) hastedGCD(gcd time.Duration) time.Duration {
+	return max(0, spell.Unit.ApplyCastSpeed(gcd)).Round(time.Millisecond)
+}
+
 func (cast *Cast) EffectiveTime() time.Duration {
 	return max(cast.GCDTime(), cast.CastTime)
 }
@@ -106,6 +115,45 @@ func (spell *Spell) castFailureHelper(sim *Simulation, message string, vals ...a
 }
 
 func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
+	// One closure for every hardcast of the spell, so a cast allocates none.
+	completeHardcast := func(sim *Simulation, target *Unit) {
+		if sim.Log != nil && !spell.Flags.Matches(SpellFlagNoLogs) {
+			spell.Unit.Log(sim, "Completed cast %s", spell.ActionID)
+		}
+
+		spell.Unit.HardcastAvoidanceAura.Deactivate(sim)
+
+		if !spell.CanCompleteCast(sim, target, true) {
+			return
+		}
+
+		if spell.Cost != nil {
+			spell.Cost.SpendCost(sim, spell)
+		}
+
+		if spell.MaxCharges > 0 {
+			spell.ConsumeCharge(sim)
+		}
+
+		if config.CD.Timer != nil || spell.rechargeTimer != nil {
+			spell.triggerCooldown(sim)
+		}
+
+		if config.SharedCD.Timer != nil {
+			spell.SharedCD.Set(sim.CurrentTime + time.Duration(float64(spell.SharedCD.Duration)*spell.CdMultiplier))
+		}
+
+		spell.applyEffects(sim, target)
+
+		if !spell.Flags.Matches(SpellFlagNoOnCastComplete) {
+			spell.Unit.OnCastComplete(sim, spell)
+		}
+
+		// A hardcast shorter than the GCD leaves a weaver free to move
+		// before the GCD frees; wake the rotation to land a pending swing.
+		spell.Unit.AutoAttacks.weaveWakeupAfterCast(sim)
+	}
+
 	return func(sim *Simulation, target *Unit) bool {
 		spell.CurCast = spell.DefaultCast
 
@@ -131,6 +179,14 @@ func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
 			return spell.castFailureHelper(sim, "spell attached to an un-equipped item")
 		}
 
+		unshift := false
+		if spell.hasCastRequirement {
+			var reason string
+			if reason, unshift = spell.castRequirementFailure(); reason != "" {
+				return spell.castFailureHelper(sim, reason)
+			}
+		}
+
 		if spell.ExtraCastCondition != nil {
 			if !spell.ExtraCastCondition(sim, target) {
 				return spell.castFailureHelper(sim, "extra spell condition")
@@ -148,7 +204,7 @@ func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
 		}
 
 		if !config.IgnoreHaste {
-			spell.CurCast.GCD = max(0, spell.Unit.ApplyCastSpeed(spell.CurCast.GCD)).Round(time.Millisecond)
+			spell.CurCast.GCD = spell.hastedGCD(spell.CurCast.GCD)
 			spell.CurCast.CastTime = spell.Unit.ApplyCastSpeedForSpell(spell.CurCast.CastTime, spell).Round(time.Millisecond)
 		}
 
@@ -179,6 +235,10 @@ func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
 			return spell.castFailureHelper(sim, "casting/channeling while moving not allowed!")
 		}
 
+		if unshift {
+			spell.Unit.AutoUnshift(sim)
+		}
+
 		isChanneled := spell.Flags.Matches(SpellFlagChanneled)
 		if effectiveTime := spell.CurCast.EffectiveTime(); effectiveTime != 0 {
 			// do not add channeled time here as they have variable cast length
@@ -198,45 +258,9 @@ func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
 			}
 
 			spell.Unit.Hardcast = Hardcast{
-				Expires:  sim.CurrentTime + spell.CurCast.CastTime,
-				ActionID: spell.ActionID,
-				OnComplete: func(sim *Simulation, target *Unit) {
-					if sim.Log != nil && !spell.Flags.Matches(SpellFlagNoLogs) {
-						spell.Unit.Log(sim, "Completed cast %s", spell.ActionID)
-					}
-
-					spell.Unit.HardcastAvoidanceAura.Deactivate(sim)
-
-					if !spell.CanCompleteCast(sim, target, true) {
-						return
-					}
-
-					if spell.Cost != nil {
-						spell.Cost.SpendCost(sim, spell)
-					}
-
-					if spell.MaxCharges > 0 {
-						spell.ConsumeCharge(sim)
-					}
-
-					if config.CD.Timer != nil || spell.rechargeTimer != nil {
-						spell.triggerCooldown(sim)
-					}
-
-					if config.SharedCD.Timer != nil {
-						spell.SharedCD.Set(sim.CurrentTime + time.Duration(float64(spell.SharedCD.Duration)*spell.CdMultiplier))
-					}
-
-					spell.applyEffects(sim, target)
-
-					if !spell.Flags.Matches(SpellFlagNoOnCastComplete) {
-						spell.Unit.OnCastComplete(sim, spell)
-					}
-
-					// A hardcast shorter than the GCD leaves a weaver free to move
-					// before the GCD frees; wake the rotation to land a pending swing.
-					spell.Unit.AutoAttacks.weaveWakeupAfterCast(sim)
-				},
+				Expires:     sim.CurrentTime + spell.CurCast.CastTime,
+				ActionID:    spell.ActionID,
+				OnComplete:  completeHardcast,
 				Target:      target,
 				CanMove:     spell.Flags&SpellFlagCanCastWhileMoving > 0,
 				IsChanneled: isChanneled,
@@ -307,6 +331,14 @@ func (spell *Spell) makeCastFuncSimple() CastSuccessFunc {
 			return spell.castFailureHelper(sim, "spell attached to an un-equipped item")
 		}
 
+		unshift := false
+		if spell.hasCastRequirement {
+			var reason string
+			if reason, unshift = spell.castRequirementFailure(); reason != "" {
+				return spell.castFailureHelper(sim, reason)
+			}
+		}
+
 		if spell.ExtraCastCondition != nil {
 			if !spell.ExtraCastCondition(sim, target) {
 				return spell.castFailureHelper(sim, "extra spell condition")
@@ -329,6 +361,10 @@ func (spell *Spell) makeCastFuncSimple() CastSuccessFunc {
 
 		if spell.MaxCharges > 0 && spell.charges == 0 {
 			return spell.castFailureHelper(sim, "not enough charges")
+		}
+
+		if unshift {
+			spell.Unit.AutoUnshift(sim)
 		}
 
 		if sim.Log != nil && !spell.Flags.Matches(SpellFlagNoLogs) {

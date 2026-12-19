@@ -37,7 +37,7 @@ func (war *Warrior) registerIntercept() {
 	spell = war.RegisterSpell(core.SpellConfig{
 		ActionID:       actionID,
 		SpellSchool:    core.SpellSchoolPhysical,
-		Flags:          core.SpellFlagAPL,
+		Flags:          core.SpellFlagAPL | core.SpellFlagMovesToTarget,
 		ClassSpellMask: SpellMaskIntercept,
 		MinRange:       chargeMinRange,
 		MaxRange:       interceptRank.MaxRange,

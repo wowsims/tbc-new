@@ -1,7 +1,6 @@
-import '@i18n/config';
-
+import i18n from '@i18n/config';
 import { render } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { LocaleHtml } from './LocaleHtml';
 
@@ -25,10 +24,24 @@ describe('LocaleHtml', () => {
 	});
 
 	it('renders nested block markup', () => {
-		expect(html('<p>one</p><ul><li>two</li></ul>')).toBe('<p>one</p><ul><li>two</li></ul>');
+		// Tailwind's preflight strips list styles, so a translated list carries its own bullets.
+		expect(html('<p>one</p><ul><li>two</li></ul>')).toBe('<p>one</p><ul class="list-disc pl-4"><li>two</li></ul>');
 	});
 
 	it('leaves a separator-bearing sentence intact', () => {
 		expect(html('Stats: haste. Then <span className="bold">more</span>')).toBe('Stats: haste. Then <span class="bold">more</span>');
+	});
+
+	it('logs no missing key for markup that is already translated', () => {
+		const { logger } = (i18n as unknown as { translator: { logger: { debug: boolean } } }).translator;
+		const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+		logger.debug = true;
+		try {
+			html('<span className="bold">Batch</span> plain');
+			expect(log.mock.calls.flat().join(' ')).not.toContain('missingKey');
+		} finally {
+			logger.debug = false;
+			log.mockRestore();
+		}
 	});
 });

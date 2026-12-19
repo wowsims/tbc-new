@@ -124,7 +124,7 @@ func NewProcStatBonusEffectWithDamageProc(config ProcStatBonusEffect, damage Dam
 
 		defenseType := damageDefenseType(damage.DefenseType, damage.School, damage.IsMelee)
 		procSpell := character.RegisterSpell(core.SpellConfig{
-			ActionID:                 core.ActionID{SpellID: damage.SpellID},
+			SpellID:                  damage.SpellID,
 			SpellSchool:              damage.School,
 			DefenseType:              defenseType,
 			ProcMask:                 procMask,
@@ -389,7 +389,7 @@ func NewSimpleStatActive(itemID int32) {
 
 		for _, itemEffect := range onUseEffects {
 			spellConfig := core.SpellConfig{
-				ActionID: core.ActionID{ItemID: itemID},
+				ItemID: itemID,
 			}
 			spellConfig.Cast.CD = core.Cooldown{
 				Timer:    character.NewTimer(),
@@ -543,8 +543,8 @@ func NewStackingStatBonusCD(config StackingStatBonusCD) {
 			attachStackingCDTrigger(character, config, itemEffect, statAura, procAura)
 
 			spell := character.RegisterSpell(core.SpellConfig{
-				ActionID: core.ActionID{ItemID: config.ID},
-				Flags:    core.SpellFlagNoOnCastComplete,
+				ItemID: config.ID,
+				Flags:  core.SpellFlagNoOnCastComplete,
 
 				Cast: core.CastConfig{
 					CD: core.Cooldown{
@@ -670,8 +670,6 @@ const (
 	OutcomeDefault                  = 0
 	OutcomeMeleeCanCrit OutcomeType = iota
 	OutcomeMeleeNoCrit
-	OutcomeMeleeNoBlockDodgeParry
-	OutcomeMeleeNoBlockDodgeParryCrit
 	OutcomeSpellCanCrit
 	OutcomeSpellNoCrit
 	OutcomeSpellNoMissCanCrit
@@ -706,10 +704,6 @@ func GetOutcome(spell *core.Spell, outcome OutcomeType) core.OutcomeApplier {
 		return spell.OutcomeMeleeSpecialHitAndCrit
 	case OutcomeMeleeNoCrit:
 		return spell.OutcomeMeleeSpecialHit
-	case OutcomeMeleeNoBlockDodgeParry:
-		return spell.OutcomeMeleeSpecialNoBlockDodgeParry
-	case OutcomeMeleeNoBlockDodgeParryCrit:
-		return spell.OutcomeMeleeSpecialNoBlockDodgeParryNoCrit
 	case OutcomeSpellCanCrit:
 		return spell.OutcomeMagicHitAndCrit
 	case OutcomeSpellNoMissCanCrit:
@@ -765,7 +759,7 @@ func NewProcDamageEffect(config ProcDamageEffect) {
 		}
 
 		damageSpell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{SpellID: config.SpellID},
+			SpellID:     config.SpellID,
 			SpellSchool: config.School,
 			DefenseType: defenseType,
 			ProcMask:    core.ProcMaskEmpty,

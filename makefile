@@ -10,12 +10,13 @@ ASSETS := $(patsubst assets/%,$(OUT_DIR)/assets/%,$(ASSETS_INPUT))
 # Recursive wildcard function. Needs to be '=' instead of ':=' because of recursion.
 rwildcard = $(foreach d,$(wildcard $(1:=/*)),$(call rwildcard,$d,$2) $(filter $(subst *,%,$2),$d))
 GOROOT := $(shell go env GOROOT)
-UI_SRC := $(shell find ui -name '*.ts' -o -name '*.tsx' -o -name '*.css' -o -name '*.html')
-AUTO_GEN_FILES_TS := ui/sim/player/classes/capabilities_auto_gen.ts ui/sim/bulk/constants_auto_gen.ts ui/sim/wasm/bulk_sim/constants_auto_gen.ts
-AUTO_GEN_FILES_TS_DEPS := sim/core/base_stats.go sim/core/bulk/candidates.go tools/database/gen_character_constants_ts.go tools/database/gen_bulksim_constants.ts.go sim/core/proto/api.pb.go
+UI_SRC := $(shell find ui -name '*.ts' -o -name '*.tsx' -o -name '*.css' -o -name '*.html' -o -name '*.siml')
+AUTO_GEN_FILES_TS := ui/sim/player/classes/capabilities_auto_gen.ts ui/sim/bulk/constants_auto_gen.ts ui/sim/wasm/bulk_sim/constants_auto_gen.ts ui/sim/wasm/rounds_constants_auto_gen.ts
+AUTO_GEN_FILES_TS_DEPS := sim/core/base_stats.go sim/core/bulk/candidates.go sim/core/rounds/rule.go tools/database/gen_character_constants_ts.go tools/database/gen_bulksim_constants.ts.go tools/database/gen_rounds_constants_ts.go sim/core/proto/api.pb.go
 
 $(OUT_DIR)/.dirstamp: \
   $(OUT_DIR)/lib.wasm.gz \
+  $(OUT_DIR)/siml_names.json \
   ui/generated/proto/api.ts \
   $(ASSETS) \
   $(OUT_DIR)/bundle/.dirstamp
@@ -27,11 +28,14 @@ $(OUT_DIR)/bundle/.dirstamp: \
   vite.config.mts \
   vite.build-workers.mts \
   tools/vite/spec_pages.mts \
+  tools/vite/siml.mts \
   node_modules \
   tsconfig.json \
-  ui/generated/proto/api.ts
+  ui/generated/proto/api.ts \
+  sim/siml/names.json \
+  sim/siml/forms.json
 	node_modules/typescript/bin/tsc --noEmit
-	npx tsx vite.build-workers.mts
+	node vite.build-workers.mts
 	npx vite build
 	touch $@
 
@@ -40,6 +44,7 @@ clean:
 	rm -rf ui/generated/proto/*.ts \
 	  sim/core/proto/*.pb.go \
 	  wowsimtbc$(BIN_EXT) \
+	  bin/wowsimcli$(BIN_EXT) \
 	  wowsimtbc-windows.exe \
 	  wowsimtbc-amd64-darwin \
 	  wowsimtbc-arm64-darwin \
@@ -52,9 +57,26 @@ clean:
 
 ui/generated/proto/api.ts: proto/*.proto node_modules
 	mkdir -p ui/generated/proto
-	npx protoc --ts_opt generate_dependencies --ts_out ui/generated/proto --proto_path proto proto/api.proto
+	npx protoc --experimental_allow_proto3_optional --ts_opt generate_dependencies --ts_out ui/generated/proto --proto_path proto proto/api.proto
 	npx protoc --ts_out ui/generated/proto --proto_path proto proto/test.proto
 	npx protoc --ts_out ui/generated/proto --proto_path proto proto/ui.proto
+
+# The SIML name table, generated from what the sim registers and the database. The build reads the committed table;
+# make siml-names regenerates it. The generator keeps every name the committed table holds and adds the new ones, so
+# commit the table with the change that adds them.
+.PHONY: siml-names
+siml-names: sim/core/proto/api.pb.go
+	go run --tags=with_db ./sim/siml/cmd/simlnames -w
+
+# wowsimcli with the database and the name table, which every siml command runs on.
+bin/wowsimcli$(BIN_EXT): sim/core/proto/api.pb.go sim/siml/forms.json sim/siml/llm_head.txt sim/siml/names.json assets/database/db.bin assets/database/leftover_db.bin $(filter-out %_test.go,$(call rwildcard,sim,*.go) $(call rwildcard,cmd/wowsimcli,*.go) $(call rwildcard,tools/spelldata,*.go))
+	go build --tags=with_db -o $@ ./cmd/wowsimcli
+
+# Run before committing, and after a change to proto/apl.proto: refresh the SIML name table, then check that the
+# .siml files under ui/specs read and are canonical. TBC's presets are JSON, so with none there is nothing to check.
+.PHONY: siml
+siml: siml-names
+	if find ui/specs -name '*.siml' | grep -q .; then go run --tags=with_db ./cmd/wowsimcli siml fmt -check ui/specs; fi
 
 .PHONY: package.json
 
@@ -94,9 +116,9 @@ wasm: $(OUT_DIR)/lib.wasm.gz
 # The main thread decompresses and compiles it once (see getSharedWasmModule in
 # ui/sim/workers/worker_pool.ts) and shares the compiled module with every worker.
 WASM_FEATURES := --enable-sign-ext --enable-nontrapping-float-to-int --enable-mutable-globals --enable-bulk-memory
-$(OUT_DIR)/lib.wasm.gz: sim/wasm/* sim/core/proto/api.pb.go $(filter-out sim/core/items/all_items.go, $(call rwildcard,sim,*.go))
+$(OUT_DIR)/lib.wasm.gz: sim/wasm/* sim/core/proto/api.pb.go sim/siml/forms.json $(filter-out sim/core/items/all_items.go, $(call rwildcard,sim,*.go))
 	@echo "Starting webassembly compile now..."
-	@if GOWASM=satconv,signext GOOS=js GOARCH=wasm go build -ldflags "-w -s" -o ./$(OUT_DIR)/lib.wasm ./sim/wasm/; then \
+	@if GOOS=js GOARCH=wasm go build -ldflags "-w -s" -o ./$(OUT_DIR)/lib.wasm ./sim/wasm/; then \
 		printf "\033[1;32mWASM compile successful.\033[0m\n"; \
 	else \
 		printf "\033[1;31mWASM COMPILE FAILED\033[0m\n"; \
@@ -109,6 +131,11 @@ $(OUT_DIR)/lib.wasm.gz: sim/wasm/* sim/core/proto/api.pb.go $(filter-out sim/cor
 		printf "\033[1;33mwasm-opt not found -- skipping optimization (install binaryen to enable).\033[0m\n"; \
 	fi
 	gzip -9 -f -n $(OUT_DIR)/lib.wasm
+
+# The SIML name table, which the web server reads SIML with: it is built without the with_db tag, so it holds none.
+$(OUT_DIR)/siml_names.json: sim/siml/names.json
+	mkdir -p $(@D)
+	cp $< $@
 
 $(OUT_DIR)/assets/%: assets/%
 	mkdir -p $(@D)
@@ -139,7 +166,7 @@ proto: sim/core/proto/api.pb.go ui/generated/proto/api.ts
 wowsimtbc: binary_dist devserver
 
 .PHONY: devserver
-devserver: sim/core/proto/api.pb.go sim/web/*.go binary_dist/dist.go
+devserver: sim/core/proto/api.pb.go sim/web/*.go binary_dist/dist.go $(OUT_DIR)/siml_names.json
 	@echo "Starting server compile now..."
 	@if go build -o wowsimtbc$(BIN_EXT) ./sim/web ; then \
 		printf "\033[1;32mBuild Completed Successfully\033[0m\n"; \
@@ -159,7 +186,7 @@ endif
 
 rundevserver: air devserver $(AUTO_GEN_FILES_TS)
 ifeq ($(WATCH), 1)
-	npx tsx vite.build-workers.mts & npx vite build -m development --watch &
+	node vite.build-workers.mts & npx vite build -m development --watch &
 	ulimit -n 10240 && air -tmp_dir "/tmp" -build.include_ext "go,proto" -build.args_bin "--usefs=true --launch=false" -build.bin "./wowsimtbc$(BIN_EXT)" -build.cmd "make devserver" -build.exclude_dir "assets,dist,node_modules,ui,tools"
 else
 	./wowsimtbc$(BIN_EXT) --usefs=true --launch=false --host=":3333"
@@ -201,7 +228,7 @@ sim/core/proto/api.pb.go: proto/*.proto
 # descriptor.proto whose go_package still points at the deprecated
 # github.com/golang/protobuf path, which is no longer a dependency. Pin the
 # mapping so common.proto's MessageOptions extension resolves to descriptorpb.
-	protoc -I=./proto \
+	protoc -I=./proto --experimental_allow_proto3_optional \
 		--go_opt=Mgoogle/protobuf/descriptor.proto=google.golang.org/protobuf/types/descriptorpb \
 		--go_out=./sim/core ./proto/*.proto
 
@@ -234,12 +261,15 @@ CLIENTDATA_SETTINGS := $(shell realpath ./tools/database/generator-settings.json
 CLIENTDATAPTR_SETTINGS := $(shell realpath ./tools/database/ptr-generator-settings.json)
 CLIENTDATA_OUTPUT   := $(shell realpath ./tools/database/wowsims.db)
 
+# The spell store comes after gen_db: its gear roots are the items assets/database/db.json ships.
 .PHONY: db
 db:
 	@echo "Extracting client data"
 	go run ./tools/db2tool -s $(CLIENTDATA_SETTINGS) --output $(CLIENTDATA_OUTPUT)
 	@echo "Running DBC generation tool"
 	go run tools/database/gen_db/*.go -outDir=./assets -gen=db
+	@echo "Regenerating the spell store"
+	go run ./tools/database/gen_spelldata -classFiles=false
 
 .PHONY: ptrdb
 ptrdb:
@@ -247,6 +277,26 @@ ptrdb:
 	go run ./tools/db2tool -s $(CLIENTDATAPTR_SETTINGS) --output $(CLIENTDATA_OUTPUT)
 	@echo "Running DBC generation tool"
 	go run tools/database/gen_db/*.go -outDir=./assets -gen=db
+	@echo "Regenerating the spell store"
+	go run ./tools/database/gen_spelldata -classFiles=false
+
+# The spell store (sim/core/spelldata/spells_auto_gen.go, sim/core/dbcenums/forms_auto_gen.go and
+# assets/db_inputs/spell_store_inputs.json) from tools/database/wowsims.db, without the class tables.
+.PHONY: spellstore
+spellstore:
+	go run ./tools/database/gen_spelldata -classFiles=false
+
+# Names the spell store files that are not what tools/database/gen_spelldata writes from
+# tools/database/wowsims.db today, and writes nothing. Exits 1 with the paths when they have drifted.
+.PHONY: spelldata-check
+spelldata-check:
+	go run ./tools/database/gen_spelldata -check
+
+# The spell store's hover extension for VS Code, built from tools/vscode-spelldata into
+# .vscode/extensions/wowsims-spelldata.
+.PHONY: vscode-spelldata
+vscode-spelldata:
+	cd tools/vscode-spelldata && npm ci --no-audit --no-fund && npm run build
 
 sim/core/items/all_items.go: $(call rwildcard,tools/database,*.go) $(call rwildcard,sim/core/proto,*.go)
 	@test -f tools/database/wowsims.db || { \
@@ -307,11 +357,34 @@ endif
 
 devmode: air devserver $(AUTO_GEN_FILES_TS)
 ifeq ($(WATCH), 1)
-	npx tsx vite.build-workers.mts & npx vite serve --host &
+	node vite.build-workers.mts & npx vite serve --host &
 	air -tmp_dir "/tmp" -build.include_ext "go,proto" -build.args_bin "--usefs=true --launch=false --wasm=false" -build.bin "./wowsimtbc$(BIN_EXT)" -build.cmd "make devserver" -build.exclude_dir "assets,dist,node_modules,ui,tools"
 else
 	./wowsimtbc$(BIN_EXT) --usefs=true --launch=false --host=":3333"
 endif
 
+# `--watch` goes only when WATCH is set: util.parseArgs rejects `--watch=false` on a boolean option.
 webworkers:
-	npx tsx vite.build-workers.mts --watch=$(if $(WATCH),true,false)
+	node vite.build-workers.mts $(if $(WATCH),--watch,)
+
+# The SIML extension: its panel bundles the site's APL model with the generated protos and tables and the root
+# packages, and wowsimcli writes its grammar. The language server it starts, `wowsimcli siml lsp`, reads the name
+# table at run time.
+tools/vscode-apl/node_modules: tools/vscode-apl/package-lock.json
+	cd tools/vscode-apl && npm ci --no-audit --no-fund
+	touch $@
+
+.PHONY: vscode-apl
+vscode-apl: ui/generated/proto/api.ts $(AUTO_GEN_FILES_TS) sim/siml/names.json node_modules tools/vscode-apl/node_modules
+	cd tools/vscode-apl && npm run build
+	go run ./cmd/wowsimcli siml grammar -o .vscode/extensions/wowsims-apl/syntaxes/siml.tmLanguage.json
+
+# The tree-sitter grammar of SIML, which the Zed extension (tools/zed-siml) colours with: regenerates the parser from
+# grammar.js. `cd tools/tree-sitter-siml && npm run check` is its check.
+tools/tree-sitter-siml/node_modules: tools/tree-sitter-siml/package-lock.json
+	cd tools/tree-sitter-siml && npm ci --no-audit --no-fund
+	touch $@
+
+.PHONY: tree-sitter-siml
+tree-sitter-siml: tools/tree-sitter-siml/node_modules
+	cd tools/tree-sitter-siml && npm run generate

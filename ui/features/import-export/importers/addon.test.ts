@@ -22,4 +22,17 @@ describe('ADDON_IMPORTER', () => {
 	it('rejects a payload that is not an addon export', async () => {
 		await expect(ADDON_IMPORTER.onImport({} as never, 'not json')).rejects.toThrow('Please use a valid Addon export.');
 	});
+
+	// The importer reads English names; an export from a game in another language carries the names it shows.
+	it('names the profession it cannot read', async () => {
+		const json = {
+			class: 'warrior',
+			race: 'human',
+			professions: [
+				{ name: 'Mining', level: 375 },
+				{ name: 'Engenharia', level: 375 },
+			],
+		};
+		await expect(ADDON_IMPORTER.onImport({} as never, JSON.stringify(json))).rejects.toThrow("Could not parse profession 'Engenharia'");
+	});
 });

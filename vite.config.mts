@@ -1,20 +1,19 @@
 /** @type {import('vite').UserConfig} */
 
 import fs from 'fs';
-import { IncomingMessage, ServerResponse } from 'http';
+import type { IncomingMessage, ServerResponse } from 'http';
 import path from 'path';
-import { fileURLToPath } from 'url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { ConfigEnv, defineConfig, PluginOption, UserConfigExport } from 'vite';
+import { type ConfigEnv, defineConfig, type PluginOption, type UserConfigExport } from 'vite';
 import { watchAndRun } from 'vite-plugin-watch-and-run';
 import { checker } from 'vite-plugin-checker';
 import i18nextLoader from 'vite-plugin-i18next-loader';
 
-import { SPEC_PAGE_TEMPLATE, specPages } from './tools/vite/spec_pages.mjs';
+import { simlPlugin } from './tools/vite/siml.mts';
+import { SPEC_PAGE_TEMPLATE, specPages } from './tools/vite/spec_pages.mts';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const __dirname = import.meta.dirname;
 
 export const BASE_PATH = path.resolve(__dirname, 'ui');
 export const OUT_DIR = path.join(__dirname, 'dist', 'tbc');
@@ -40,6 +39,7 @@ function serveExternalAssets() {
 		'/tbc/net_worker.js': '/tbc/net_worker.js',
 		'/tbc/lib.wasm.gz': '/tbc/lib.wasm.gz',
 		'/tbc/highs.wasm': '/tbc/highs.wasm',
+		'/tbc/siml_names.json': '/tbc/siml_names.json',
 	};
 
 	return {
@@ -123,7 +123,6 @@ export const getBaseConfig = ({ command, mode }: ConfigEnv) =>
 			outDir: OUT_DIR,
 			minify: mode === 'development' ? false : 'oxc',
 			sourcemap: command === 'serve' ? 'inline' : false,
-			target: ['es2020'],
 		},
 	}) satisfies Partial<UserConfigExport>;
 
@@ -132,8 +131,10 @@ export default defineConfig(({ command, mode }) => {
 	const watchedBackendFiles = [
 		path.resolve(__dirname, 'sim/core/character_constants.go'),
 		path.resolve(__dirname, 'sim/core/bulk/candidates.go'),
+		path.resolve(__dirname, 'sim/core/rounds/rule.go'),
 		path.resolve(__dirname, 'tools/database/gen_character_constants_ts.go'),
 		path.resolve(__dirname, 'tools/database/gen_bulksim_constants.ts.go'),
+		path.resolve(__dirname, 'tools/database/gen_rounds_constants_ts.go'),
 	];
 
 	return {
@@ -157,6 +158,7 @@ export default defineConfig(({ command, mode }) => {
 			]),
 			serveExternalAssets(),
 			specPages(BASE_PATH),
+			simlPlugin(),
 			checker({
 				root: BASE_PATH,
 				typescript: { root: __dirname, tsconfigPath: 'tsconfig.json' },

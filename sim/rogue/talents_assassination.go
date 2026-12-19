@@ -164,7 +164,7 @@ func (rogue *Rogue) registerColdBlood() {
 	})
 
 	rogue.ColdBlood = rogue.GetOrRegisterSpell(core.SpellConfig{
-		ActionID: core.ActionID{SpellID: 14177},
+		SpellID: 14177,
 
 		Cast: core.CastConfig{
 			CD: core.Cooldown{
@@ -270,7 +270,7 @@ func (rogue *Rogue) registerMutilate() {
 	rogue.MutilateOH = rogue.newMutilateHitSpell(false)
 
 	rogue.Mutilate = rogue.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: MutilateSpellID, Tag: 0},
+		SpellID: MutilateSpellID, Tag: 0,
 		SpellSchool:    core.SpellSchoolPhysical,
 		DefenseType:    core.DefenseTypeMelee,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,

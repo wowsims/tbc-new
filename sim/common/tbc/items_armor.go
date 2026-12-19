@@ -76,7 +76,7 @@ func registerPendantAbsorb(itemID int32, label string, buffSpellID int32, school
 		var absorbAura *core.DamageAbsorptionAura
 
 		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{ItemID: itemID},
+			ItemID:      itemID,
 			SpellSchool: core.SpellSchoolPhysical,
 			ProcMask:    core.ProcMaskEmpty,
 
@@ -106,7 +106,7 @@ func registerPendantAbsorb(itemID int32, label string, buffSpellID int32, school
 				return spell.SpellSchool.Matches(school)
 			},
 			OnDamageAbsorbed: func(_ *core.Simulation, _ *core.DamageAbsorptionAura, _ *core.SpellResult, absorbedDamage float64) {
-				spell.SpellMetrics[character.UnitIndex].TotalShielding += absorbedDamage
+				spell.RecordShielding(&character.Unit, absorbedDamage)
 				spell.SpellMetrics[character.UnitIndex].Hits++
 			},
 		})

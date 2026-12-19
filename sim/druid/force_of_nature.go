@@ -25,7 +25,7 @@ func (druid *Druid) registerForceOfNatureCD() {
 		Duration: time.Second * 30,
 	})
 	druid.ForceOfNature = druid.RegisterSpell(Humanoid|Moonkin, core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 33831},
+		SpellID:        33831,
 		ClassSpellMask: DruidSpellForceOfNature,
 		Flags:          core.SpellFlagAPL,
 		ManaCost: core.ManaCostOptions{

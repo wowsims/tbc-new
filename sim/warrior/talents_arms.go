@@ -157,11 +157,11 @@ func (war *Warrior) registerDeepWounds() {
 	}
 
 	war.DeepWounds = war.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 12867},
+		SpellID:        12867,
 		SpellSchool:    core.SpellSchoolPhysical,
 		ProcMask:       core.ProcMaskEmpty,
 		ClassSpellMask: SpellMaskDeepWounds,
-		Flags:          core.SpellFlagNoOnCastComplete | core.SpellFlagIgnoreResists | core.SpellFlagProc | core.SpellFlagIncludeTargetBonusDamage, // 12867 lacks Not a Proc. Its ticks take flat damage taken, read at each tick (R-0001).
+		Flags:          core.SpellFlagNoOnCastComplete | core.SpellFlagIgnoreResists | core.SpellFlagProc | core.SpellFlagIncludeTargetBonusDamage | core.SpellFlagBleed, // 12867 lacks Not a Proc. Its ticks take flat damage taken, read at each tick (R-0001).
 
 		// Deep Wounds (12867) has no SpellCategories row in the client DB. It's a bleed that
 		// snapshots on proc; the application uses OutcomeAlwaysHitNoHitCounter and the DoT ticks
@@ -369,7 +369,7 @@ func (war *Warrior) registerMaceSpecialization() {
 	rageMetrics := war.NewRageMetrics(actionID)
 
 	spell := war.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 5530},
+		SpellID:     5530,
 		DefenseType: core.DefenseTypeMagic,
 
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
@@ -502,7 +502,7 @@ func (war *Warrior) registerBloodFrenzy() {
 		ClassSpellMask:   SpellMaskRend | SpellMaskDeepWounds,
 		Callback:         core.CallbackOnSpellHitDealt,
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			// A missed Rend with no Rend up leaves no Dot to time the debuff by.
+			// A missed Rend, or a bleed on a bleed-immune target, leaves no Dot to time the debuff by.
 			dot := spell.Dot(result.Target)
 			if !result.Landed() || !dot.IsActive() {
 				return
@@ -523,7 +523,7 @@ func (war *Warrior) registerMortalStrike() {
 	}
 
 	war.MortalStrike = war.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: mortalStrikeRank.SpellID},
+		SpellID:        mortalStrikeRank.SpellID,
 		SpellSchool:    mortalStrikeRank.SpellSchool,
 		DefenseType:    mortalStrikeRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,

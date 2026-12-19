@@ -5,6 +5,7 @@ import (
 	"math"
 	"time"
 
+	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
@@ -64,6 +65,13 @@ func (resultCache SpellResultCache) Get(target *Unit) *SpellResult {
 	}
 
 	return result
+}
+
+// Frees the results an iteration left in use.
+func (resultCache SpellResultCache) reset() {
+	for _, result := range resultCache {
+		result.inUse = false
+	}
 }
 
 func (spell *Spell) NewResult(target *Unit) *SpellResult {
@@ -258,8 +266,12 @@ func (spell *Spell) SpellChanceToMiss(attackTable *AttackTable) float64 {
 		baseHitChance *= attackTable.GetBinaryHitChance(spell)
 	}
 	hitChance := baseHitChance + spell.SpellHitChance(attackTable.Defender)
-	return math.Max(0.01, 1-hitChance)
+	return math.Max(SpellMissFloor, 1-hitChance)
 }
+
+// A spell misses at least 1% of the time whatever its hit.
+const SpellMissFloor = 0.01
+
 func (spell *Spell) MagicHitCheck(sim *Simulation, attackTable *AttackTable) bool {
 	return sim.Proc(1.0-spell.SpellChanceToMiss(attackTable), "Magical Hit Roll")
 }
@@ -331,9 +343,36 @@ func (spell *Spell) CalcOutcome(sim *Simulation, target *Unit, outcomeApplier Ou
 	attackTable := spell.Unit.AttackTables[target.UnitIndex]
 	result := spell.NewResult(target)
 
-	outcomeApplier(sim, result, attackTable)
+	if spell.missesBleedImmune(target) {
+		spell.missInFull(result)
+	} else {
+		outcomeApplier(sim, result, attackTable)
+	}
 	result.Threat = spell.ThreatFromDamage(sim, result.Outcome, result.Damage, attackTable)
 	return result
+}
+
+func (spell *Spell) missesBleedImmune(target *Unit) bool {
+	return target.BleedImmune && spell.Flags.Matches(SpellFlagBleed)
+}
+
+// A miss with no hit or crit roll, as a bleed on a bleed-immune target is.
+func (spell *Spell) missInFull(result *SpellResult) {
+	result.Outcome = OutcomeMiss
+	result.Damage = 0
+	if !spell.expecting {
+		spell.SpellMetrics[result.Target.UnitIndex].Misses++
+	}
+}
+
+// The outcome of a hit, or a miss in full for a bleed's hit on a bleed-immune target. A bleed's ticks never
+// reach an immune target, since its Dot does not land there.
+func (spell *Spell) applyOutcomeOrMissBleedImmune(sim *Simulation, result *SpellResult, attackTable *AttackTable, isPeriodic bool, outcomeApplier OutcomeApplier) {
+	if !isPeriodic && spell.missesBleedImmune(result.Target) {
+		spell.missInFull(result)
+		return
+	}
+	outcomeApplier(sim, result, attackTable)
 }
 
 func (spell *Spell) calcDamageInternal(sim *Simulation, target *Unit, baseDamage float64, attackerMultiplier float64, isPeriodic bool, outcomeApplier OutcomeApplier) *SpellResult {
@@ -353,7 +392,7 @@ func (spell *Spell) calcDamageInternal(sim *Simulation, target *Unit, baseDamage
 			partialOutcome = result.Outcome & OutcomePartial
 		}
 
-		outcomeApplier(sim, result, attackTable)
+		spell.applyOutcomeOrMissBleedImmune(sim, result, attackTable, isPeriodic, outcomeApplier)
 
 		// Restore partial outcome
 		if partialOutcome != OutcomeEmpty {
@@ -376,7 +415,7 @@ func (spell *Spell) calcDamageInternal(sim *Simulation, target *Unit, baseDamage
 			partialOutcome = result.Outcome & OutcomePartial
 		}
 
-		outcomeApplier(sim, result, attackTable)
+		spell.applyOutcomeOrMissBleedImmune(sim, result, attackTable, isPeriodic, outcomeApplier)
 		afterOutcome := result.Damage
 
 		// Restore partial outcome
@@ -437,6 +476,37 @@ func (spell *Spell) CalcAndDealOutcome(sim *Simulation, target *Unit, outcomeApp
 	return result
 }
 
+func hitKind(result *SpellResult, isPeriodic bool) proto.HitKind {
+	resisted := result.DidResist()
+	switch {
+	case result.DidBlockCrit():
+		return proto.HitKind_HitKindBlockedCrit
+	case result.DidCrit():
+		switch {
+		case isPeriodic && resisted:
+			return proto.HitKind_HitKindResistedCritTick
+		case isPeriodic:
+			return proto.HitKind_HitKindCritTick
+		case resisted:
+			return proto.HitKind_HitKindResistedCrit
+		}
+		return proto.HitKind_HitKindCrit
+	case result.DidGlance():
+		return proto.HitKind_HitKindGlance
+	case result.DidBlock():
+		return proto.HitKind_HitKindBlock
+	case result.DidCrush():
+		return proto.HitKind_HitKindCrush
+	case isPeriodic && resisted:
+		return proto.HitKind_HitKindResistedTick
+	case isPeriodic:
+		return proto.HitKind_HitKindTick
+	case resisted:
+		return proto.HitKind_HitKindResistedHit
+	}
+	return proto.HitKind_HitKindHit
+}
+
 // Applies the fully computed spell result to the sim.
 func (spell *Spell) dealDamageInternal(sim *Simulation, isPeriodic bool, result *SpellResult) {
 	isPartialResist := result.DidResist()
@@ -476,6 +546,10 @@ func (spell *Spell) dealDamageInternal(sim *Simulation, isPeriodic bool, result 
 			spell.SpellMetrics[result.Target.UnitIndex].TotalCrushDamage += result.Damage
 		}
 		spell.SpellMetrics[result.Target.UnitIndex].TotalThreat += result.Threat
+
+		if result.Landed() {
+			spell.recordHit(result.Target, hitKind(result, isPeriodic), result.Damage)
+		}
 	}
 
 	// Mark total damage done in raid so far for health based fights.
@@ -696,6 +770,16 @@ func (spell *Spell) dealHealingInternal(sim *Simulation, isPeriodic bool, result
 	}
 	spell.SpellMetrics[result.Target.UnitIndex].TotalHealing += result.Damage
 	spell.SpellMetrics[result.Target.UnitIndex].TotalThreat += result.Threat
+	kind := proto.HitKind_HitKindHeal
+	switch {
+	case isPeriodic && result.DidCrit():
+		kind = proto.HitKind_HitKindCritHealTick
+	case isPeriodic:
+		kind = proto.HitKind_HitKindHealTick
+	case result.DidCrit():
+		kind = proto.HitKind_HitKindCritHeal
+	}
+	spell.recordHit(result.Target, kind, result.Damage)
 	if result.Target.HasHealthBar() {
 		result.Target.GainHealth(sim, result.Damage, spell.HealthMetrics(result.Target))
 	}

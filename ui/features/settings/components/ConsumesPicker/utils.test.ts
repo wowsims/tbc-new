@@ -106,4 +106,17 @@ describe('consumeConfigs', () => {
 		expect(offered(configs.ohImbue.values)).toEqual([29453]);
 		expect(offered(configs.drums.values)).toEqual([29529]);
 	});
+
+	// Each option is a wowhead link, whose tooltip already names it; a kit tooltip on top overlapped it.
+	it('gives the consumable options their wowhead link and no name tooltip of their own, and keeps the None label', () => {
+		const configs = build(playerOf(Class.ClassWarrior, Spec.SpecDpsWarrior));
+		for (const config of [configs.potion, configs.flask, configs.battleElixir, configs.guardianElixir, configs.food, configs.petFood]) {
+			const [none, ...options] = config.values;
+			expect(none.tooltip).toBeTruthy();
+			for (const option of options) {
+				expect(option.actionId).toBeDefined();
+				expect(option.tooltip).toBeUndefined();
+			}
+		}
+	});
 });

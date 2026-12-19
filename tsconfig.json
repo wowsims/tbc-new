@@ -4,10 +4,12 @@
 		"module": "esnext",
 		"moduleResolution": "bundler",
 		"strict": true,
-		"lib": ["DOM", "es2021", "DOM.Iterable"],
+		"lib": ["DOM", "es2022", "DOM.Iterable"],
 		"outDir": "dist/tbc",
 		"pretty": false,
 		"allowJs": true,
+		"allowImportingTsExtensions": true,
+		"noEmit": true,
 		"resolveJsonModule": true,
 		"types": ["node", "gtag.js", "golang-wasm-exec", "vite/client"],
 		"esModuleInterop": true,
@@ -26,5 +28,15 @@
 		}
 	},
 	"include": ["."],
-	"exclude": ["node_modules", "dist", "binary_dist", ".history", "ui/generated/proto/*"]
+	"exclude": [
+		"node_modules",
+		"dist",
+		"binary_dist",
+		".history",
+		"ui/generated/proto/*",
+		".vscode/extensions/wowsims-apl",
+		"tools/vscode-apl",
+		"tools/tree-sitter-siml",
+		"tools/zed-siml"
+	]
 }

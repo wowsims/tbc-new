@@ -313,6 +313,9 @@ message SimSettings {
 	string language = 9;
 	Faction faction = 6;
 	DatabaseFilters filters = 10;
+	PrecisionMode precision_mode = 15;
+	double target_error_pct = 16;
+	int32 max_iteration_multiplier = 17;
 }
 
 // Contains all information that is imported/exported from an individual sim.
@@ -334,6 +337,11 @@ message IndividualSimSettings {
 	UnitStats stat_caps = 16 [deprecated=true];
 	UnitStats breakpoint_limits = 17 [deprecated=true];
 	ReforgeSettings reforge_settings = 18;
+	// Set when the ref stat holds a choice. Strength is the Stat enum's zero, so without these a chosen Strength
+	// reads as no ref stat.
+	bool has_dps_ref_stat = 19;
+	bool has_heal_ref_stat = 20;
+	bool has_tank_ref_stat = 21;
 }
 
 // Local storage data for gear settings.
@@ -342,11 +350,45 @@ message SavedGearSet {
 	UnitStats bonus_stats_stats = 3;
 }
 
+// How the EP calculation and the stat sweep size their runs.
+enum PrecisionMode {
+	PrecisionModeUnknown = 0;
+	PrecisionModeIterations = 1;
+	PrecisionModeTarget = 2; // Simulates until the ± reaches a target: the sim's metric, or each stat or step.
+}
+
 message SavedStatWeightSettings {
 	repeated Stat excluded_stats = 1;
     repeated PseudoStat excluded_pseudo_stats = 2;
     int32 api_version = 3; // Needed in case the Stat or PseudoStat enum orderings ever change
 
+	PrecisionMode precision_mode = 4;
+	int32 iterations = 5; // The iterations mode's count; 0 runs the global sim iteration count.
+	double target_ci = 6; // The 90% ± of each EP to reach.
+	int32 max_iteration_multiplier = 7; // Caps a stat's iterations, both sides together, at this many thousand; 0 means no cap.
+}
+
+enum StatSweepMetric {
+	StatSweepMetricUnknown = 0; // Reads as DPS.
+	StatSweepMetricDps = 1;
+	StatSweepMetricHps = 2;
+	StatSweepMetricTps = 3;
+	StatSweepMetricDtps = 4;
+	StatSweepMetricTmi = 5;
+}
+
+// The stat sweep's last setup; an unset range, step or target reads as the default.
+message SavedStatSweepSettings {
+	int32 api_version = 1;
+	repeated UIStat stats = 2;
+	double range = 3;
+	double step = 4;
+	PrecisionMode precision_mode = 5;
+	int32 iterations = 6; // The iterations mode's count; 0 runs the global sim iteration count.
+	double target_ci = 7; // In the units of the metric picked when the run starts.
+	int32 max_iteration_multiplier = 8; // Caps a step's iterations at this many thousand; 0 means no cap.
+	StatSweepMetric metric = 9; // The plotted metric; a run's Target ± follows the one picked when it starts.
+	bool hide_spread = 10; // Leaves the ± 1 standard deviation band off the chart; unset shows it.
 }
 
 // Local storage data for other settings.
@@ -436,4 +478,46 @@ message DetailedResultsUpdate {
 		// Update sim settings.
 		SimSettings settings = 2;
 	}
+}
+
+// SIML (sim/siml/SPEC.md), read and written by the sim for the site.
+
+// A problem in a SIML text, at lines and columns counted from 1; columns count UTF-16 code units.
+message SimlDiagnostic {
+	int32 start_line = 1;
+	int32 start_col = 2;
+	int32 end_line = 3;
+	int32 end_col = 4;
+	bool warning = 5; // An error otherwise.
+	string code = 6; // A code of SPEC.md §13, such as unknown-name.
+	string message = 7;
+}
+
+// Reads text as the file at path, whose double extension gives its kind. A use line is refused.
+message SimlParseRequest {
+	string path = 1;
+	string text = 2;
+}
+
+message SimlParseResult {
+	IndividualSimSettings settings = 1; // Unset when the text has an error.
+	Spec spec = 2; // The spec line's spec; SpecUnknown when the text writes none.
+	repeated string categories = 3; // The site's category letters of the sections the text holds.
+	repeated SimlDiagnostic diagnostics = 4; // The errors and warnings.
+	string error = 5; // Set when the text could not be read at all.
+}
+
+// Prints settings as a file of section (apl, gear, ..., or "" for a full setup) for spec. A full setup writes the
+// sections of categories, or with none every section that holds something.
+message SimlPrintRequest {
+	string section = 1;
+	Spec spec = 2;
+	IndividualSimSettings settings = 3;
+	repeated string categories = 4;
+}
+
+message SimlPrintResult {
+	string text = 1; // Empty when the print does not read back.
+	repeated SimlDiagnostic diagnostics = 2; // Why the print does not read back.
+	string error = 3;
 }

@@ -53,7 +53,7 @@ func (druid *Druid) registerMoonfireDoTSpell() {
 
 func (druid *Druid) registerMoonfireImpactSpell() {
 	druid.Moonfire = druid.RegisterSpell(Humanoid|Moonkin, core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: moonfireRank.SpellID},
+		SpellID:        moonfireRank.SpellID,
 		SpellSchool:    moonfireRank.SpellSchool,
 		DefenseType:    moonfireRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,

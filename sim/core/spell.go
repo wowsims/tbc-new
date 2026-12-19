@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
@@ -32,6 +33,8 @@ type SpellConfig struct {
 
 	Cast               CastConfig
 	ExtraCastCondition CanCastCondition
+	CastRequirement    CastRequirement
+	MenuGroup          string // A manual APL menu group, a rotation_tab.apl.submenus key.
 
 	// Optional range constraints. If supplied, these are used to modify the ExtraCastCondition above to additionally check for DistanceFromTarget.
 	MinRange     float64
@@ -112,6 +115,12 @@ type Spell struct {
 	SharedCD           Cooldown
 	IgnoreHaste        bool
 	ExtraCastCondition CanCastCondition
+	MenuGroup          string // A manual APL menu group, a rotation_tab.apl.submenus key.
+
+	CastRequirement    CastRequirement
+	hasCastRequirement bool
+	casterAuras        []*Aura
+	excludeCasterAuras []*Aura
 
 	// Optional range constraints. If supplied, these are used to modify the ExtraCastCondition above to additionally check for DistanceFromTarget.
 	MinRange     float64
@@ -129,7 +138,11 @@ type Spell struct {
 
 	SpellMetrics      []SpellMetrics
 	splitSpellMetrics [][]SpellMetrics // Used to split metrics by some condition.
-	casts             int              // Sum of casts on all targets, for efficient CPM calculation
+
+	hitRanges          []*hitRanges
+	splitHitRanges     [][]*hitRanges
+	splitActionMetrics []*ActionMetrics // Each split's entry in the unit's metrics, found on first use.
+	casts              int              // Sum of casts on all targets, for efficient CPM calculation
 
 	// Performs the actions of this spell.
 	ApplyEffects ApplySpellResults
@@ -137,6 +150,7 @@ type Spell struct {
 	// Optional field. Calculates expected average damage.
 	expectedInitialDamageInternal ExpectedDamageCalculator
 	expectedTickDamageInternal    ExpectedDamageCalculator
+	expecting                     bool // While an expected-damage call runs: a partial resist takes its mean instead of rolling.
 
 	// The current or most recent cast data.
 	CurCast Cast
@@ -238,6 +252,9 @@ func (unit *Unit) RegisterSpell(config SpellConfig) *Spell {
 		SharedCD:           config.Cast.SharedCD,
 		IgnoreHaste:        config.Cast.IgnoreHaste,
 		ExtraCastCondition: config.ExtraCastCondition,
+		MenuGroup:          config.MenuGroup,
+		CastRequirement:    config.CastRequirement,
+		hasCastRequirement: config.CastRequirement != CastRequirement{},
 
 		castTimeFn: config.Cast.CastTime,
 
@@ -264,6 +281,7 @@ func (unit *Unit) RegisterSpell(config SpellConfig) *Spell {
 		FlatThreatBonus:  config.FlatThreatBonus,
 
 		splitSpellMetrics: make([][]SpellMetrics, max(1, config.MetricSplits)),
+		splitHitRanges:    make([][]*hitRanges, max(1, config.MetricSplits)),
 
 		RelatedAuraArrays: config.RelatedAuraArrays,
 		RelatedDotSpell:   config.RelatedDotSpell,
@@ -328,7 +346,7 @@ func (unit *Unit) RegisterSpell(config SpellConfig) *Spell {
 	}
 
 	if spell.DefaultCast == emptyCast {
-		if config.ExtraCastCondition == nil && config.Cast.CD.Timer == nil && config.Cast.SharedCD.Timer == nil {
+		if config.ExtraCastCondition == nil && config.Cast.CD.Timer == nil && config.Cast.SharedCD.Timer == nil && !spell.hasCastRequirement {
 			spell.castFn = spell.makeCastFuncAutosOrProcs()
 		} else {
 			spell.castFn = spell.makeCastFuncSimple()
@@ -415,6 +433,9 @@ func (spell *Spell) CurDot() *Dot {
 func (spell *Spell) AOEDot() *Dot {
 	return spell.aoeDot
 }
+func (spell *Spell) hasDot(target *Unit) bool {
+	return spell.Dot(target) != nil || spell.aoeDot != nil
+}
 func (spell *Spell) Hot(target *Unit) *Dot {
 	if spell.dots == nil {
 		return nil
@@ -498,6 +519,14 @@ func (spell *Spell) finalize() {
 		spell.splitSpellMetrics[i] = make([]SpellMetrics, len(spell.Unit.Env.AllUnits))
 	}
 	spell.SpellMetrics = spell.splitSpellMetrics[0]
+	for i := range spell.splitHitRanges {
+		spell.splitHitRanges[i] = make([]*hitRanges, len(spell.Unit.Env.AllUnits))
+	}
+	spell.hitRanges = spell.splitHitRanges[0]
+
+	if spell.hasCastRequirement {
+		spell.resolveCasterAuras()
+	}
 
 	// Set the "static" "default" cost here
 	if spell.Cost != nil {
@@ -506,11 +535,10 @@ func (spell *Spell) finalize() {
 }
 
 func (spell *Spell) reset(sim *Simulation) {
-	for i := range spell.splitSpellMetrics {
-		for j := range spell.SpellMetrics {
-			spell.splitSpellMetrics[i][j] = SpellMetrics{}
-		}
+	for _, splitMetrics := range spell.splitSpellMetrics {
+		clear(splitMetrics)
 	}
+	spell.resultCache.reset()
 	spell.casts = 0
 	if spell.rechargeTimer != nil {
 		spell.rechargeTimer.Cancel(sim)
@@ -521,6 +549,7 @@ func (spell *Spell) reset(sim *Simulation) {
 
 func (spell *Spell) SetMetricsSplit(splitIdx int32) {
 	spell.SpellMetrics = spell.splitSpellMetrics[splitIdx]
+	spell.hitRanges = spell.splitHitRanges[splitIdx]
 	spell.ActionID.Tag = splitIdx
 
 	// Also set the tag on any dots to have them line up in the timeline
@@ -546,11 +575,58 @@ func (spell *Spell) doneIteration() {
 	}
 
 	if len(spell.splitSpellMetrics) == 1 {
-		spell.Unit.Metrics.addSpellMetrics(spell, spell.ActionID, spell.SpellMetrics)
+		spell.addSplitMetrics(0, spell.ActionID, spell.SpellMetrics, spell.hitRanges)
 	} else {
 		for i, spellMetrics := range spell.splitSpellMetrics {
-			spell.Unit.Metrics.addSpellMetrics(spell, spell.ActionID.WithTag(int32(i)), spellMetrics)
+			spell.addSplitMetrics(i, spell.ActionID.WithTag(int32(i)), spellMetrics, spell.splitHitRanges[i])
 		}
+	}
+}
+
+func (spell *Spell) addSplitMetrics(split int, actionID ActionID, spellMetrics []SpellMetrics, ranges []*hitRanges) {
+	if spell.splitActionMetrics == nil {
+		spell.splitActionMetrics = make([]*ActionMetrics, len(spell.splitSpellMetrics))
+	}
+	am := spell.splitActionMetrics[split]
+	if am == nil {
+		if am = spell.Unit.Metrics.spellActionMetrics(spell, actionID, spellMetrics, ranges); am == nil {
+			return
+		}
+		spell.splitActionMetrics[split] = am
+	}
+	spell.Unit.Metrics.addSpellMetrics(spell, am, spellMetrics)
+}
+
+func (spell *Spell) rangesToRecord(target *Unit, value float64) *hitRanges {
+	if value <= 0 || spell.Flags.Matches(SpellFlagNoMetrics) {
+		return nil
+	}
+	hr := spell.hitRanges[target.UnitIndex]
+	if hr == nil {
+		hr = &hitRanges{}
+		spell.hitRanges[target.UnitIndex] = hr
+	}
+	return hr
+}
+
+// Called with the total each hit feeds, so a range follows its total: damage records in combat only,
+// heals and shields always.
+func (spell *Spell) recordHit(target *Unit, kind proto.HitKind, value float64) {
+	if hr := spell.rangesToRecord(target, value); hr != nil {
+		hr.kinds[kind].add(value)
+	}
+}
+
+// Credits an absorbed or applied amount to the spell's shielding total and its shield range.
+func (spell *Spell) RecordShielding(target *Unit, amount float64) {
+	spell.SpellMetrics[target.UnitIndex].TotalShielding += amount
+	spell.recordHit(target, proto.HitKind_HitKindShield, amount)
+}
+
+// Feeds the named range in this spell's details, for values the hit kinds do not cover.
+func (spell *Spell) RecordCustomMetric(target *Unit, key string, value float64) {
+	if hr := spell.rangesToRecord(target, value); hr != nil {
+		hr.customRange(key).add(value)
 	}
 }
 
@@ -566,6 +642,11 @@ func (spell *Spell) HealthMetrics(target *Unit) *ResourceMetrics {
 
 func (spell *Spell) ReadyAt() time.Duration {
 	return BothTimersReadyAt(spell.CD.Timer, spell.SharedCD.Timer)
+}
+
+// The longer of the spell's own cooldown and its shared category cooldown.
+func (spell *Spell) FullCooldown() time.Duration {
+	return max(spell.CD.Duration, spell.SharedCD.Duration)
 }
 
 func (spell *Spell) IsReady(sim *Simulation) bool {
@@ -667,6 +748,15 @@ func (spell *Spell) CanCompleteCast(sim *Simulation, target *Unit, logCastFailur
 		return false
 	}
 
+	if spell.hasCastRequirement {
+		if reason, _ := spell.castRequirementFailure(); reason != "" {
+			if logCastFailure {
+				return spell.castFailureHelper(sim, reason)
+			}
+			return false
+		}
+	}
+
 	if spell.ExtraCastCondition != nil && !spell.ExtraCastCondition(sim, target) {
 		//if sim.Log != nil {
 		//	sim.Log("Cant cast because of extra condition")
@@ -746,20 +836,21 @@ func (spell *Spell) ApplyAOEThreat(threatAmount float64) {
 func (spell *Spell) finalizeExpectedDamage(result *SpellResult) {
 	result.inUse = false
 }
-func (spell *Spell) ExpectedInitialDamage(sim *Simulation, target *Unit) float64 {
-	result := spell.expectedInitialDamageInternal(sim, target, spell, false)
+func (spell *Spell) expectedDamage(sim *Simulation, target *Unit, calculator ExpectedDamageCalculator, useSnapshot bool) float64 {
+	spell.expecting = true
+	result := calculator(sim, target, spell, useSnapshot)
+	spell.expecting = false
 	spell.finalizeExpectedDamage(result)
 	return result.Damage
+}
+func (spell *Spell) ExpectedInitialDamage(sim *Simulation, target *Unit) float64 {
+	return spell.expectedDamage(sim, target, spell.expectedInitialDamageInternal, false)
 }
 func (spell *Spell) ExpectedTickDamage(sim *Simulation, target *Unit) float64 {
-	result := spell.expectedTickDamageInternal(sim, target, spell, false)
-	spell.finalizeExpectedDamage(result)
-	return result.Damage
+	return spell.expectedDamage(sim, target, spell.expectedTickDamageInternal, false)
 }
 func (spell *Spell) ExpectedTickDamageFromCurrentSnapshot(sim *Simulation, target *Unit) float64 {
-	result := spell.expectedTickDamageInternal(sim, target, spell, true)
-	spell.finalizeExpectedDamage(result)
-	return result.Damage
+	return spell.expectedDamage(sim, target, spell.expectedTickDamageInternal, true)
 }
 
 // The damage multiplier of a critical strike. The base comes from the DefenseType: spells crit
@@ -778,6 +869,22 @@ func (spell *Spell) CritDamageMultiplier(at *AttackTable) float64 {
 		base = 2.0
 	}
 	return (base*spell.CritMultiplierPct*spell.Unit.PseudoStats.CritDamageMultiplier*at.CritMultiplier-1)*(spell.CritMultiplierAdditive+1) + 1
+}
+
+// The table the spell's outcome rolls, as a DefenseType. Auto shots roll the ranged weapon table whatever their
+// DefenseType, which for a wand's shots is Magic, and a spell without a DefenseType goes by its proc mask.
+func (spell *Spell) rolledDefenseType() DefenseType {
+	switch {
+	case spell.ProcMask.Matches(ProcMaskRangedAuto):
+		return DefenseTypeRanged
+	case spell.DefenseType != DefenseTypeNone:
+		return spell.DefenseType
+	case spell.ProcMask.Matches(ProcMaskRanged):
+		return DefenseTypeRanged
+	case spell.ProcMask.Matches(ProcMaskMelee):
+		return DefenseTypeMelee
+	}
+	return DefenseTypeMagic
 }
 
 // Time until either the cast is finished or GCD is ready again, whichever is longer

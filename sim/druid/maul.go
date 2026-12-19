@@ -12,7 +12,7 @@ var maulRank = shared.WithSpellDataFlatThreat(spellData.Maul, 344).BySpellID(269
 func (druid *Druid) registerMaulSpell() {
 	// The actual Maul spell that fires on the next auto-attack swing.
 	maulSpell := druid.RegisterSpell(Bear, core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: maulRank.SpellID},
+		SpellID:        maulRank.SpellID,
 		SpellSchool:    maulRank.SpellSchool,
 		DefenseType:    maulRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,

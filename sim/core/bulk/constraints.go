@@ -16,7 +16,7 @@ import (
 )
 
 // Stat constraints (BulkSettings.stat_constraints) drop candidates whose final
-// stats fail any constraint, after gem optimization and before the staged sims.
+// stats fail any constraint, after gem optimization and before the ranking.
 // Final stats are the ones the character sheet shows, so a surviving candidate
 // displays matching numbers once equipped. Mirrors ui/core/wasm/bulk_sim/constraints.ts.
 
@@ -62,7 +62,7 @@ func bulkSimCandidateFinalStats(request *proto.BulkSimRequest, candidate BulkSim
 
 // Keeps the candidates whose final stats satisfy every constraint, in order.
 // With no constraints every candidate survives without any stats being computed.
-// Progress is reported as the constraints stage; an abort or the first stats
+// Progress is reported as the constraints step; an abort or the first stats
 // error ends the check.
 func filterBulkSimCandidatesByConstraints(request *proto.BulkSimRequest, candidates []BulkSimCandidate, progress chan *proto.ProgressMetrics, signals simsignals.Signals) (survivors []BulkSimCandidate, skipped int, errOutcome *proto.ErrorOutcome) {
 	constraints := request.GetBulkSettings().GetStatConstraints()
@@ -72,7 +72,7 @@ func filterBulkSimCandidatesByConstraints(request *proto.BulkSimRequest, candida
 
 	startedAt := time.Now()
 	log.Printf("[Bulk Sim] Stat constraint check started candidates=%d constraints=%d", len(candidates), len(constraints))
-	emitBulkSimStageProgress(progress, proto.BulkSimStage_BulkSimStageConstraints, 0, len(candidates), 0, 0, 0)
+	emitBulkSimStepProgress(progress, proto.BulkRankingStep_BulkRankingStepConstraints, 0, len(candidates))
 
 	passes := make([]bool, len(candidates))
 	var (
@@ -86,7 +86,7 @@ func filterBulkSimCandidatesByConstraints(request *proto.BulkSimRequest, candida
 	)
 	next.Store(-1)
 	workers := max(1, min(runtime.NumCPU(), len(candidates)))
-	for w := 0; w < workers; w++ {
+	for range workers {
 		wg.Go(func() {
 			for {
 				i := int(next.Add(1))
@@ -114,7 +114,7 @@ func filterBulkSimCandidatesByConstraints(request *proto.BulkSimRequest, candida
 				}
 				mu.Unlock()
 				if emit {
-					emitBulkSimStageProgress(progress, proto.BulkSimStage_BulkSimStageConstraints, done, len(candidates), 0, 0, 0)
+					emitBulkSimStepProgress(progress, proto.BulkRankingStep_BulkRankingStepConstraints, done, len(candidates))
 				}
 			}
 		})
@@ -129,7 +129,7 @@ func filterBulkSimCandidatesByConstraints(request *proto.BulkSimRequest, candida
 	}
 	// The final frame is sent here, once every worker's send has returned: a worker's throttled
 	// frame is sent outside the lock, so sent from a worker it could be overtaken and arrive last.
-	emitBulkSimStageProgress(progress, proto.BulkSimStage_BulkSimStageConstraints, len(candidates), len(candidates), 0, 0, 0)
+	emitBulkSimStepProgress(progress, proto.BulkRankingStep_BulkRankingStepConstraints, len(candidates), len(candidates))
 	survivors = make([]BulkSimCandidate, 0, len(candidates))
 	for i, candidate := range candidates {
 		if passes[i] {

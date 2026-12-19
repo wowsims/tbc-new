@@ -88,7 +88,7 @@ type TalentsCombo struct {
 }
 type SpecOptionsCombo struct {
 	Label       string
-	SpecOptions interface{}
+	SpecOptions any
 }
 type RotationCombo struct {
 	Label    string
@@ -701,6 +701,7 @@ func FullCharacterTestSuiteGenerator(configs []CharacterSuiteConfig) []TestGener
 						StatsToWeigh:       config.StatsToWeigh,
 						PseudoStatsToWeigh: config.PseudoStatsToWeigh,
 						EpReferenceStat:    config.EPReferenceStat,
+						HpsReferenceStat:   config.EPReferenceStat.Enum(),
 					},
 				},
 			})

@@ -60,7 +60,7 @@ because `ui/generated/proto/**` and `ui/sim/wasm/bulk_sim/constants_auto_gen.ts`
 absent from a fresh checkout; the other three `*_auto_gen.ts` are tracked.
 
 `make dist/tbc/.dirstamp` is not a thin wrapper: through `dist/tbc/bundle/.dirstamp` it runs
-`tsc --noEmit`, `npx tsx vite.build-workers.mts` and `npx vite build`, and it also builds
+`tsc --noEmit`, `node vite.build-workers.mts` and `npx vite build`, and it also builds
 `dist/tbc/lib.wasm.gz`, `ui/generated/proto/api.ts` and the asset copies — so the build type-checks
 a second time, through make, never by calling `vite build` directly.
 

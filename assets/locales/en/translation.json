@@ -28,6 +28,8 @@
 		"cancel": "Cancel",
 		"confirm": "Confirm",
 		"delete": "Delete",
+		"clear": "Clear",
+		"help": "Help",
 		"saved_data": {
 			"delete_title": "Delete saved {{label}}",
 			"delete_confirm": "Delete saved {{label}} '{{name}}'?",
@@ -269,6 +271,14 @@
 			"buffs": "Buffs",
 			"debuffs": "Debuffs",
 			"reforge_settings": "Suggest Gem Settings"
+		},
+		"precision": {
+			"label": "Precision",
+			"mode_iterations": "Iterations",
+			"mode_target": "Target ±",
+			"iterations": "Iterations",
+			"max_multiplier": "Max ×",
+			"max_multiplier_none": "None"
 		}
 	},
 	"sim": {
@@ -825,6 +835,10 @@
 				"label": "Parry Haste",
 				"tooltip": "Whether this enemy will gain parry haste when parrying attacks."
 			},
+			"bleed_immune": {
+				"label": "Immune to Bleeds",
+				"tooltip": "Whether this enemy is immune to bleeds, as many elementals and mechanical units are. The sim does not set this from the enemy's type."
+			},
 			"can_crush": {
 				"label": "Can Crush",
 				"tooltip": "Whether this enemy can land Crushing Blows (150% damage) against players below its level. Enabled by default for level 73 targets."
@@ -926,10 +940,6 @@
 				"reforge_description": "These are the same settings the Suggest Gems button uses. The batch sim applies them to every gear set it simulates."
 			},
 			"iterations": "Iterations",
-			"use_legacy_bulk_sim": {
-				"label": "Use legacy single-stage sim",
-				"tooltip": "By default, Bulk Sim runs large batches in multiple stages: a low-iteration pass to find likely contenders, a medium-iteration refinement pass, and a final high-iteration pass for the best remaining gear sets. Enable this only to force the legacy high-stage-only behavior."
-			},
 			"freeze_ring": {
 				"label": "Freeze ring slot",
 				"tooltip": "Freeze one equipped ring to reduce combination counts"
@@ -965,13 +975,11 @@
 			"checking_constraints": "Checking stat constraints",
 			"baseline_round": "Running baseline round",
 			"refining_rounds": "Running refining rounds",
-			"low_iteration_rounds": "Running low iteration rounds",
-			"medium_iteration_rounds": "Running medium iteration rounds",
-			"high_iteration_rounds": "Running high iteration rounds",
+			"narrow_step": "Ranking gear sets: {{left}} → {{goal}}",
+			"sort_step": "Sorting top {{count}}",
 			"iterations_complete": "{{completed}} / {{total}}<br />iterations complete",
 			"seconds_remaining": "{{seconds}} seconds remaining",
-			"time_remaining": "{{time}} remaining",
-			"finalist_iteration_rounds": "Running finalist tie-breaker rounds"
+			"time_remaining": "{{time}} remaining"
 		},
 		"notifications": {
 			"bulk_sim_cancelled": "Bulk sim cancelled.",
@@ -1311,6 +1319,22 @@
 					"label": "Number of Targets",
 					"tooltip": "Number of targets in the encounter"
 				},
+				"target_is_active": {
+					"label": "Target Is Active",
+					"tooltip": "True while the target is in the fight: not disabled"
+				},
+				"num_active_adds": {
+					"label": "Active Adds",
+					"tooltip": "The number of targets other than the boss that are in the fight"
+				},
+				"time_until_target_active": {
+					"label": "Time Until Target Active",
+					"tooltip": "Time until the target is next in the fight, 0 while it is. Never when that is unknown"
+				},
+				"time_until_target_dies": {
+					"label": "Time Until Target Dies",
+					"tooltip": "Time until the target leaves the fight or the fight ends, whichever is first. For a target that is down, the end of its next time in the fight. Never when that is unknown"
+				},
 				"spell_is_casting": {
 					"label": "Spell Is Casting",
 					"tooltip": "True if the spell is currently being cast"
@@ -1334,6 +1358,10 @@
 				"boss_current_target": {
 					"label": "Is Tanking",
 					"tooltip": "True if the player is currently tanking"
+				},
+				"target_is_bleed_immune": {
+					"label": "Target Is Bleed Immune",
+					"tooltip": "True if Immune to Bleeds is on for the target in the encounter settings"
 				},
 				"unit_is_moving": {
 					"label": "Unit Is Moving",
@@ -1468,6 +1496,16 @@
 					"tooltip": "<b>True</b> if all requirements for casting the spell are currently met, otherwise <b>False</b>.",
 					"full_description": "<p>The <b>Cast Spell</b> action does not need to be conditioned on this, because it applies this check automatically.</p>"
 				},
+				"is_hit_capped": {
+					"label": "Is Hit Capped",
+					"tooltip": "<b>True</b> if the spell cannot miss the current target, otherwise <b>False</b>.",
+					"full_description": "<p>Melee and ranged attacks use the special-attack (soft) hit cap, without the dual-wield penalty of auto attacks. Wand shots count physical and ranged hit. Other spells count spell hit and school hit, and a binary spell also counts the target's resistance. A spell always keeps a 1% chance to miss, so it is capped once only that 1% is left.</p><p>The check reads only the spell's defense type. It does not know that a spell always hits, or that one rolls its miss through another spell.</p>"
+				},
+				"is_expertise_capped": {
+					"label": "Is Expertise Capped",
+					"tooltip": "<b>True</b> if the current target can neither dodge nor parry the spell, otherwise <b>False</b>.",
+					"full_description": "<p>Parry counts only when you are in front of the target. Spells and ranged attacks cannot be dodged or parried and always return <b>True</b>.</p><p>Specials that cannot be dodged, parried or blocked, such as Ambush, Garrote and Overpower, also return <b>True</b>, and a special that cannot be dodged counts only parry.</p>"
+				},
 				"is_ready": {
 					"label": "Is Ready",
 					"tooltip": "<b>True</b> if the spell is not on cooldown, otherwise <b>False</b>."
@@ -1487,6 +1525,10 @@
 				"cpm": {
 					"label": "CPM",
 					"tooltip": "Casts Per Minute for the spell so far in the current iteration."
+				},
+				"remaining_cast_time": {
+					"label": "Remaining Cast Time",
+					"tooltip": "Time left on your running hardcast, or 0 when nothing is being cast. A channel reads 0."
 				},
 				"is_channeling": {
 					"label": "Is Channeling",
@@ -1524,6 +1566,10 @@
 					"label": "Spell in Flight",
 					"tooltip": "<b>True</b> if this spell is currently in flight, otherwise <b>False</b>."
 				},
+				"spell_expected_dpet": {
+					"label": "Spell Expected DPET",
+					"tooltip": "The expected damage of a spell if you cast it now, assuming it lands. Includes cast time, GCD time, and averaged crit. Only damage that lands before the fight ends counts."
+				},
 				"aura_known": {
 					"label": "Aura Known",
 					"tooltip": "<b>True</b> if the aura is currently known, otherwise <b>False</b>."
@@ -1535,6 +1581,14 @@
 				"aura_active_with_reaction_time": {
 					"label": "[DEPRECATED] Aura Active (with Reaction Time)",
 					"tooltip": "All Aura checks now contain Reaction Time logic, so this is no longer needed. Use <b Aura Active</b> instead."
+				},
+				"aura_active_on_all_targets": {
+					"label": "Aura Active On All Targets",
+					"tooltip": "<b>True</b> if the aura is active on every target that is up, each for at least as long as the player reaction time (configured in Settings) when <b>Include Reaction Time</b> is checked, otherwise <b>False</b>."
+				},
+				"aura_active_on_any_target": {
+					"label": "Aura Active On Any Target",
+					"tooltip": "<b>True</b> if the aura is active on at least one target that is up, for at least as long as the player reaction time (configured in Settings) when <b>Include Reaction Time</b> is checked, otherwise <b>False</b>."
 				},
 				"aura_inactive": {
 					"label": "Aura Inactive",
@@ -1610,6 +1664,10 @@
 				"dot_is_active_on_all_targets": {
 					"label": "Dot Is Active On All Targets",
 					"tooltip": "<b>True</b> if the specified dot is currently ticking on all targets, otherwise <b>False</b>."
+				},
+				"dot_is_active_on_any_target": {
+					"label": "Dot Is Active On Any Target",
+					"tooltip": "<b>True</b> if the specified dot is currently ticking on at least one target that is up, otherwise <b>False</b>."
 				},
 				"dot_remaining_time": {
 					"label": "Dot Remaining Time",
@@ -1761,7 +1819,8 @@
 				"cooldowns": "Cooldowns",
 				"potions": "Potions",
 				"conjured_items": "Conjured Items",
-				"placeholders": "Placeholders"
+				"placeholders": "Placeholders",
+				"stances": "Stances"
 			},
 			"item_swap_sets": {
 				"main": "Main",
@@ -1782,6 +1841,7 @@
 					"non_instant_spells": "Non-instant Spell",
 					"friendly_spells": "Friendly Spell",
 					"expected_dot_spells": "DoT Spell",
+					"expected_damage_spells": "Damage Spell",
 					"spells_with_travelTime": "Spell"
 				},
 				"field_configs": {
@@ -2192,7 +2252,8 @@
 			"instructions": "To import, upload the file or paste the text below, then click, 'Import'.",
 			"upload_button": "Upload File",
 			"import_button": "Import",
-			"error_invalid_json": "Please use a valid JSON object."
+			"error_invalid_json": "Please use a valid JSON object.",
+			"error_nothing_to_import": "Nothing to import: this JSON carries no settings."
 		},
 		"wowhead": {
 			"title": "Wowhead Import",
@@ -2312,6 +2373,8 @@
 			"feature_toggles": {
 				"show_threat_metrics": "Show Threat/Tank Options",
 				"show_experimental": "Show Experimental",
+				"show_power_tools": "Show power tools",
+				"show_power_tools_tooltip": "Shows more tools for theorycrafting.",
 				"show_quick_swap": "Show quick swap interface"
 			},
 			"use_multiple_cpu_cores": {
@@ -2325,7 +2388,22 @@
 		}
 	},
 	"sidebar": {
-		"iterations": "Iterations",
+		"precision": {
+			"settings": "Precision settings",
+			"summary_target": "±{{target}}%",
+			"summary_iterations": "{{iterations}} iterations",
+			"target": "Target ± (%)",
+			"target_tooltip": "Keeps simulating until the 95% ± of the DPS is at most this percent of the average DPS. A tank's run follows TPS and a healer's HPS.",
+			"iterations_tooltip": "The iterations each run takes.",
+			"max_multiplier_tooltip": "The most iterations a run may take, in thousands. Empty sets no cap.",
+			"result": "±{{error}}% · {{iterations}} iterations",
+			"result_cap_reached": "±{{error}}% · cap reached · {{iterations}} iterations",
+			"running": "±{{error}}% → {{target}}%",
+			"running_target": "→ {{target}}%",
+			"running_unit": "±{{error}} → {{target}} {{unit}}",
+			"running_unit_target": "→ {{target}} {{unit}}",
+			"running_order": "Order: {{settled}} of {{total}} pairs settled"
+		},
 		"warnings": {
 			"label": "Warnings",
 			"meta_gem_disabled": "Meta gem disabled ({{gemName}}): {{description}}",
@@ -2409,6 +2487,7 @@
 						"tooltip": "Current EP Weights. Used to sort the gear selector menus."
 					},
 					"not_applicable": "N/A",
+					"simulated_step": "Simulated step: {{step}}",
 					"column_headers": {
 						"stat": "Stat",
 						"update": "Update",
@@ -2422,12 +2501,63 @@
 						"compute_weighted_ep": "Compute Weighted EP"
 					},
 					"progress": {
-						"simulations_complete": "simulations complete",
+						"stat_progress": "{{stat}} progress",
 						"iterations_complete": "iterations complete"
 					}
 				},
+				"precision": {
+					"target": "Target ±",
+					"target_tooltip": "Keeps simulating each stat until the 90% ± of its EP is at most this value per point of the stat. A melee, ranged or spell hit or crit percent is held to it per rating point, so its row, shown per 1%, can stop at this value times the rating in 1%. School hit is weighed and shown per spell hit rating point.",
+					"iterations_tooltip": "The iterations each stat takes, half below and half above the baseline. A stat weighed above the baseline only takes half. Empty uses the sim's iteration count, shown in the field.",
+					"max_multiplier_tooltip": "The most iterations a stat may run, in thousands, both sides together. A stat run above the baseline only stops at half. Empty sets no cap."
+				},
 				"saved_ep_weights": {
 					"title": "Saved EP weights"
+				}
+			},
+			"stat_sweep": {
+				"title": "Stat Sweep",
+				"settings": "Settings",
+				"stats": {
+					"label": "Stats"
+				},
+				"range": "Range ± (points)",
+				"step": "Step (points)",
+				"min_step_note": "{{stat}} runs at a step of {{step}}, the least that changes it: TBC counts it in whole points.",
+				"run": "Run stat sweep",
+				"progress": "{{stat}} ({{current}} / {{total}})",
+				"run_label": "{{stat}} ±{{range}}",
+				"batch_label": "{{stats}} ±{{range}}",
+				"capped_label": "{{label}} (capped at {{added}})",
+				"metric": "Plotted metric",
+				"show_spread": "Show spread",
+				"show_spread_tooltip": "Shades ± 1 standard deviation of a fight's value around each line.",
+				"current_value": "Current value",
+				"added_axis": "Points added",
+				"tooltip_total": "{{stat}} {{total}} ({{added}})",
+				"tooltip_added": "{{stat}} {{added}}",
+				"tooltip_value": "{{value}} ± {{stdev}}",
+				"tooltip_value_capped": "{{value}} ± {{stdev}} (capped)",
+				"band_key": "Shaded: ± 1 standard deviation of a fight's {{metric}}",
+				"empty": "Run a stat sweep to plot {{metric}} across each stat's range.",
+				"export_csv": "Export CSV",
+				"stopped": "Stat sweep stopped by another run. Its finished steps are kept.",
+				"history": {
+					"title": "History",
+					"delete": "Delete {{label}}",
+					"delete_batch": "Delete every run of {{label}}",
+					"show": "Show {{label}}",
+					"hide": "Hide {{label}}",
+					"show_hidden": "Show {{label}}, some runs are hidden",
+					"more_stats": "{{stats}} +{{count}}",
+					"metric": "The metric plotted when this run started, which Target ± followed",
+					"empty": "No saved stat sweeps yet."
+				},
+				"precision": {
+					"iterations_tooltip": "Iterations per step. Empty uses the sim's iteration setting.",
+					"target": "Target ± ({{metric}})",
+					"target_tooltip": "Keeps simulating each step until the 90% ± of its {{metric}} is at most this value. A run follows the metric plotted when it starts.",
+					"max_multiplier_tooltip": "The most iterations a step may run, in thousands. Empty sets no cap."
 				}
 			},
 			"suggest_reforges": {
@@ -2469,6 +2599,7 @@
 			"stopping": "Stopping...",
 			"progress": {
 				"presim_running": "presimulations running",
+				"calculating": "calculating",
 				"iterations_complete": "iterations complete"
 			},
 			"reference": {
