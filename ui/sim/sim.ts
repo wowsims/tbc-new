@@ -25,6 +25,8 @@ import {
 	SimType,
 	StatWeightsRequest,
 	StatWeightsResult,
+	StatWeightsTarget,
+	StatWeightsTargetMetric,
 } from '@generated/proto/api';
 import {
 	ArmorType,
@@ -116,6 +118,14 @@ export type RunSimOptions = {
 	gear?: Gear;
 	onProgress?: WorkerProgressCallback;
 	raw?: boolean;
+};
+
+export type StatWeightsOptions = {
+	iterations?: number; // Unset uses the sim's iteration setting; a target ignores it and starts every stat at 1,000.
+	targetEpCi?: number; // The 90% ± of each targeted EP to reach by adding iterations; unset runs the iterations once.
+	maxIterationMultiplier?: number;
+	targetMetrics?: StatWeightsTargetMetric[]; // The metrics the target applies to; unset means DPS only.
+	hpsReferenceStat?: Stat; // The stat HPS EP divides by; unset means the EP reference stat.
 };
 
 // Core Sim module which deals only with api types, no UI-related stuff.
@@ -825,6 +835,7 @@ export class Sim {
 		epPseudoStats: Array<PseudoStat>,
 		epReferenceStat: Stat,
 		onProgress: WorkerProgressCallback,
+		options: StatWeightsOptions = {},
 	): Promise<StatWeightsResult> {
 		this.requireRunnableSetup();
 
@@ -854,8 +865,9 @@ export class Sim {
 				debuffs: this.raid.getDebuffs(),
 				encounter: this.encounter.toProto(),
 				simOptions: SimOptions.create({
-					// The sidebar's fixed count, which Target ± mode keeps too: stat weights run no target yet, so they run it.
-					iterations: this.getIterations(),
+					// Unset, the sim's fixed count, which Target ± mode keeps too. The EP dialog shows it as its own count's
+					// placeholder. A target ignores it.
+					iterations: options.iterations ?? this.getIterations(),
 					randomSeed: BigInt(this.nextRngSeed()),
 					debug: false,
 				}),
@@ -864,9 +876,17 @@ export class Sim {
 				statsToWeigh: epStats,
 				pseudoStatsToWeigh: epPseudoStats,
 				epReferenceStat: epReferenceStat,
-				// Go simulates the HPS reference stat as a lane of its own, and proto3 sends an unset one as Strength. The EP
-				// reference adds no lane; the dialog normalises HPS EP to the healer reference itself (calculateEp).
-				hpsReferenceStat: epReferenceStat,
+				// hps_reference_stat is optional, and Go reads an unset one as the EP reference. Sending the EP reference is the
+				// same: it adds no lane of its own.
+				hpsReferenceStat: options.hpsReferenceStat ?? epReferenceStat,
+				target:
+					options.targetEpCi === undefined
+						? undefined
+						: StatWeightsTarget.create({
+								epCi: options.targetEpCi,
+								maxIterationMultiplier: options.maxIterationMultiplier,
+								metrics: options.targetMetrics,
+							}),
 			});
 
 			const signals = this.signalManager.registerRunning(RequestTypes.StatWeights);

@@ -277,7 +277,8 @@
 			"mode_iterations": "Iterations",
 			"mode_target": "Target ±",
 			"iterations": "Iterations",
-			"max_multiplier": "Max ×"
+			"max_multiplier": "Max ×",
+			"max_multiplier_none": "None"
 		}
 	},
 	"sim": {
@@ -2341,6 +2342,8 @@
 			"result_cap_reached": "±{{error}}% · cap reached · {{iterations}} iterations",
 			"running": "±{{error}}% → {{target}}%",
 			"running_target": "→ {{target}}%",
+			"running_unit": "±{{error}} → {{target}} {{unit}}",
+			"running_unit_target": "→ {{target}} {{unit}}",
 			"running_order": "Order: {{settled}} of {{total}} pairs settled"
 		},
 		"warnings": {
@@ -2426,6 +2429,7 @@
 						"tooltip": "Current EP Weights. Used to sort the gear selector menus."
 					},
 					"not_applicable": "N/A",
+					"simulated_step": "Simulated step: {{step}}",
 					"column_headers": {
 						"stat": "Stat",
 						"update": "Update",
@@ -2442,6 +2446,12 @@
 						"stat_progress": "{{stat}} progress",
 						"iterations_complete": "iterations complete"
 					}
+				},
+				"precision": {
+					"target": "Target ±",
+					"target_tooltip": "Keeps simulating each stat until the 90% ± of its EP is at most this value per point of the stat. A melee, ranged or spell hit or crit percent is held to it per rating point, so its row, shown per 1%, can stop at this value times the rating in 1%. School hit is weighed and shown per spell hit rating point.",
+					"iterations_tooltip": "The iterations each stat takes, half below and half above the baseline. A stat weighed above the baseline only takes half. Empty uses the sim's iteration count, shown in the field.",
+					"max_multiplier_tooltip": "The most iterations a stat may run, in thousands, both sides together. A stat run above the baseline only stops at half. Empty sets no cap."
 				},
 				"saved_ep_weights": {
 					"title": "Saved EP weights"
