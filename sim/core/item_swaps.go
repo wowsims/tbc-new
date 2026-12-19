@@ -214,7 +214,12 @@ func (swap *ItemSwap) RegisterActive(itemID int32) {
 			return
 		}
 
+		// The spell's ActionID is the item. An aura keyed by its own spell misses that lookup, so the
+		// spell's related self buff stands in.
 		aura := character.GetAuraByID(spell.ActionID)
+		if aura == nil {
+			aura = spell.RelatedSelfBuff
+		}
 		if aura.IsActive() {
 			aura.Deactivate(sim)
 		}
