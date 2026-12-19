@@ -714,8 +714,8 @@ message Encounter {
 	reserved 7, 8, 10;
 	reserved "execute_proportion_25", "execute_proportion_45", "execute_proportion_90";
 
-	// If set, will use the targets health value instead of a duration for fight length.
-	bool use_health = 5;
+	reserved 5;
+	reserved "use_health";
 
 	// If type != Simple or Custom, then this may be empty.
 	repeated Target targets = 6;

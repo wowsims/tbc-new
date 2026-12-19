@@ -20,4 +20,3 @@ encounter:
       target_inputs(label="Enraged", bool_value),
       target_inputs(input_type=enum, label="Phase", enum_value=1, enum_options=["One", "Two"]))
   targets(id=12435, name="Razorgore the Untamed", level=63, mob_type=dragonkin, disabled_at_start)
-  use_health

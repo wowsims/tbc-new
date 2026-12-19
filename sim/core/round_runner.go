@@ -64,16 +64,15 @@ func RunLanes[B any](options RunLanesOptions[B]) *proto.ErrorOutcome {
 		options.OnPresim(false)
 	}
 
-	// The lanes differ by gear or bonus stats alone, and the presims read only the healing model and the encounter, so
-	// without a presim in lane 0 no lane has one. With one, each other lane resolves once, on the goroutine that takes
-	// its first block, and its later blocks wait for that. A presim writes only the healing model (ApplyToConfig in
-	// health.go) and a health fight's duration estimate, so the lane keeps the models and the estimate it resolved to and
-	// builds its request for each block. A failed presim fails each of the lane's blocks.
+	// The lanes differ by gear or bonus stats alone, and the presims read only the healing model, so without a presim
+	// in lane 0 no lane has one. With one, each other lane resolves once, on the goroutine that takes its first block,
+	// and its later blocks wait for that. A presim writes only the healing model (ApplyToConfig in health.go), so the
+	// lane keeps the models it resolved to and builds its request for each block. A failed presim fails each of the
+	// lane's blocks.
 	type lanePresim struct {
-		once     sync.Once
-		err      *proto.ErrorOutcome
-		models   [][]*proto.HealingModel // By party and player.
-		estimate *proto.HealthFightEstimate
+		once   sync.Once
+		err    *proto.ErrorOutcome
+		models [][]*proto.HealingModel // By party and player.
 	}
 	lanePresims := make([]lanePresim, options.LaneCount)
 	block := func(lane, round int32, abort simsignals.Signals, report func(done int32, dps, hps rounds.Sums)) *proto.RaidSimResult {
@@ -88,7 +87,6 @@ func RunLanes[B any](options RunLanesOptions[B]) *proto.ErrorOutcome {
 					if presim.err = err; err != nil {
 						return
 					}
-					presim.estimate = resolved.SimOptions.GetHealthFightEstimate()
 					for _, party := range resolved.Raid.Parties {
 						models := make([]*proto.HealingModel, len(party.Players))
 						for i, player := range party.Players {
@@ -108,9 +106,6 @@ func RunLanes[B any](options RunLanesOptions[B]) *proto.ErrorOutcome {
 						request.Raid.Parties[partyIndex].Players[playerIndex].HealingModel = googleProto.Clone(model).(*proto.HealingModel)
 					}
 				}
-			}
-			if presim.estimate != nil {
-				request.SimOptions.HealthFightEstimate = googleProto.Clone(presim.estimate).(*proto.HealthFightEstimate)
 			}
 		}
 		start := round * blockIterations

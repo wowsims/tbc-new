@@ -2642,10 +2642,6 @@
 						"note": "DTPS alone is not a good measure of tankiness because it is not affected by health and ignores damage spikes. Chance of Death attempts to capture overall tankiness."
 					}
 				},
-				"dur": {
-					"label": "DUR",
-					"tooltip": "Average Fight Duration"
-				},
 				"tto": {
 					"label": "TTO",
 					"tooltip": "Time To OOM"

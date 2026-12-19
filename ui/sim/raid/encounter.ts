@@ -108,13 +108,6 @@ export class Encounter {
 		if (newExecuteProportion35 == this.enc.executeProportion35) return;
 		this.set({ executeProportion35: newExecuteProportion35 });
 	}
-	getUseHealth(): boolean {
-		return this.enc.useHealth;
-	}
-	setUseHealth(newUseHealth: boolean) {
-		if (newUseHealth == this.enc.useHealth) return;
-		this.set({ useHealth: newUseHealth });
-	}
 
 	matchesPreset(preset: PresetEncounter): boolean {
 		const targets = this.enc.targets;
@@ -140,7 +133,6 @@ export class Encounter {
 			durationVariation: enc.durationVariation,
 			executeProportion20: enc.executeProportion20,
 			executeProportion35: enc.executeProportion35,
-			useHealth: enc.useHealth,
 			targets: enc.targets,
 			apiVersion: CURRENT_API_VERSION,
 		});
@@ -155,7 +147,6 @@ export class Encounter {
 			this.setDurationVariation(proto.durationVariation);
 			this.setExecuteProportion20(proto.executeProportion20);
 			this.setExecuteProportion35(proto.executeProportion35);
-			this.setUseHealth(proto.useHealth);
 			// Clone so edits in the Advanced Encounter picker cannot mutate the
 			// saved entry's (or the config default's) own target protos.
 			this.setTargets(proto.targets.map(t => TargetProto.clone(t)));

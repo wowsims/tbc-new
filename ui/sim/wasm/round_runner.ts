@@ -2,7 +2,6 @@ import {
 	DistributionMetrics,
 	ErrorOutcome,
 	ErrorOutcomeType,
-	HealthFightEstimate,
 	PresimResolveResult,
 	ProgressMetrics,
 	RaidSimRequest,
@@ -114,19 +113,16 @@ type HealingModels = ReadonlyArray<ReadonlyArray<HealingModel | undefined>>;
 interface LanePresim {
 	error?: ErrorOutcome;
 	models?: HealingModels;
-	estimate?: HealthFightEstimate;
 }
 
-// The request with each player's healing model where the models hold one, and the health fight's estimate where there
-// is one. It shares every other nested message.
-const withPresim = (request: RaidSimRequest, { models = [], estimate }: LanePresim = {}): RaidSimRequest => {
-	const withEstimate = estimate ? { ...request, simOptions: { ...request.simOptions!, healthFightEstimate: estimate } } : request;
-	if (!withEstimate.raid || !models.length) return withEstimate;
-	const parties = withEstimate.raid.parties.map((party, p) => ({
+// The request with each player's healing model where the models hold one. It shares every other nested message.
+const withPresim = (request: RaidSimRequest, { models = [] }: LanePresim = {}): RaidSimRequest => {
+	if (!request.raid || !models.length) return request;
+	const parties = request.raid.parties.map((party, p) => ({
 		...party,
 		players: party.players.map((player, i) => ({ ...player, healingModel: models[p]?.[i] ?? player.healingModel })),
 	}));
-	return { ...withEstimate, raid: { ...withEstimate.raid, parties } };
+	return { ...request, raid: { ...request.raid, parties } };
 };
 
 export const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
@@ -208,15 +204,12 @@ export const valuesBlockOf = (lane: number, result: RaidSimResult): RoundBlock =
 	});
 };
 
-// Whether a player of the request presims its healing model, or the request is a health fight with no duration
-// estimate, which only Go resolves: requestNeedsPresim, healthFightNeedsPresim and healingModelNeedsPresim in sim/core,
-// read here only so the presim is announced before the worker answers.
+// Whether a player of the request presims its healing model, which only Go resolves: requestNeedsPresim and
+// healingModelNeedsPresim in sim/core, read here only so the presim is announced before the worker answers.
 const requestNeedsPresim = (request: RaidSimRequest) =>
-	(!!request.encounter?.useHealth && !request.simOptions?.healthFightEstimate) ||
-	(request.raid?.parties.some(party =>
+	request.raid?.parties.some(party =>
 		party.players.some(({ healingModel }) => !!healingModel && !healingModel.presimmed && healingModel.hps === 0 && healingModel.cadenceSeconds !== 0),
-	) ??
-		false);
+	) ?? false;
 const errorOutcome = (message: string) => ErrorOutcome.create({ message });
 const resolvedRequest = ({ error, request }: PresimResolveResult): { request: RaidSimRequest; error?: undefined } | { error: ErrorOutcome } => {
 	if (error) return { error };
@@ -268,12 +261,11 @@ export const runLanes = async <B>(run: RunLanesOptions<B>, workerPool: WorkerPoo
 	if (announcesPresim) run.onPresim!(false);
 	if (signals.abort.isTriggered()) return abortedOutcome();
 
-	// The lanes differ by gear or bonus stats alone, and the presims read only the healing model and the encounter, so
-	// without a presim in lane 0 no lane has one. With one, each other lane resolves once, on the worker that takes its
-	// first block, and its later blocks wait for that. A presim writes only the healing model (ApplyToConfig in
-	// sim/core/health.go) and a health fight's duration estimate, so the lane keeps the models it resolved to, by party
-	// and player, and the estimate, and builds its request for each block. A failed presim fails each of the lane's
-	// blocks.
+	// The lanes differ by gear or bonus stats alone, and the presims read only the healing model, so without a presim in
+	// lane 0 no lane has one. With one, each other lane resolves once, on the worker that takes its first block, and its
+	// later blocks wait for that. A presim writes only the healing model (ApplyToConfig in sim/core/health.go), so the
+	// lane keeps the models it resolved to, by party and player, and builds its request for each block. A failed presim
+	// fails each of the lane's blocks.
 	const lanePresims = new Map<number, Promise<LanePresim>>();
 	const presimOf = (lane: number, workerIndex: number) => {
 		let presim = lanePresims.get(lane);
@@ -283,10 +275,7 @@ export const runLanes = async <B>(run: RunLanesOptions<B>, workerPool: WorkerPoo
 				.then((result): LanePresim => {
 					const resolved = resolvedRequest(result);
 					if (resolved.error) return { error: resolved.error };
-					return {
-						models: resolved.request.raid?.parties.map(party => party.players.map(player => player.healingModel)) ?? [],
-						estimate: resolved.request.simOptions?.healthFightEstimate,
-					};
+					return { models: resolved.request.raid?.parties.map(party => party.players.map(player => player.healingModel)) ?? [] };
 				})
 				.catch((error): LanePresim => ({ error: errorOutcome(messageOf(error)) }));
 			lanePresims.set(lane, presim);

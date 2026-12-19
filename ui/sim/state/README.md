@@ -22,7 +22,7 @@ with no store changes. There is no separate event system any more.
 | ----------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `ui`                    | `Sim`                              | show* flags, language, wasmConcurrency (presentation; `Sim` keeps the derived getters)                      |
 | `sim`                   | `Sim`                              | iterations, phase, faction, fixedRngSeed, filters, lastUsedRngSeed(+version), metadataVersion               |
-| `encounter`             | `Encounter`                        | duration, execute proportions, useHealth, targets (replace-on-write)                                        |
+| `encounter`             | `Encounter`                        | duration, execute proportions, targets (replace-on-write)                                                   |
 | `raid`                  | `Raid` / `Party`                   | buffs, debuffs, tanks, targetDummies, numActiveParties, partyBuffs[5], composition[5][5] (player storeKeys) |
 | `players[storeKey]`     | `Player` / `ItemSwapSettings`      | 23 settings fields + per-field version counters (`v`)                                                       |
 | `reforge[storeKey]`     | `ReforgeSettings`                  | 12 reforge-optimizer settings + counters                                                                    |
