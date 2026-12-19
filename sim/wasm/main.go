@@ -40,6 +40,10 @@ func main() {
 	js.Global().Set("statWeightsAsync", js.FuncOf(statWeightsAsync))
 	js.Global().Set("statWeightRequests", js.FuncOf(statWeightRequests))
 	js.Global().Set("statWeightCompute", js.FuncOf(statWeightCompute))
+	js.Global().Set("statSweepAsync", js.FuncOf(statSweepAsync))
+	js.Global().Set("statSweepRequests", js.FuncOf(func(_ js.Value, args []js.Value) any {
+		return protoCall(args, &proto.StatSweepRequest{}, core.StatSweepRequests)
+	}))
 	js.Global().Set("roundDecide", js.FuncOf(func(_ js.Value, args []js.Value) any {
 		return protoCall(args, &proto.RoundDecideRequest{}, core.RoundDecide)
 	}))
@@ -348,6 +352,21 @@ func statWeightsAsync(this js.Value, args []js.Value) any {
 	return js.Undefined()
 }
 
+func statSweepAsync(this js.Value, args []js.Value) any {
+	request := &proto.StatSweepRequest{}
+	if err := googleProto.Unmarshal(getArgsBinary(args[0]), request); err != nil {
+		log.Printf("Failed to parse request: %s", err)
+		return nil
+	}
+
+	requestId := readRequestId(args[2])
+
+	reporter := make(chan *proto.ProgressMetrics, 100)
+	go core.StatSweepAsync(request, reporter, requestId)
+	go processAsyncProgress(args[1], reporter)
+	return js.Undefined()
+}
+
 func statWeightRequests(this js.Value, args []js.Value) any {
 	req := &proto.StatWeightsRequest{}
 	if err := googleProto.Unmarshal(getArgsBinary(args[0]), req); err != nil {
@@ -516,7 +535,8 @@ func processAsyncProgress(progFunc js.Value, reporter chan *proto.ProgressMetric
 		js.CopyBytesToJS(outArray, outbytes)
 		progFunc.Invoke(outArray)
 
-		if progMetric.FinalWeightResult != nil || progMetric.FinalRaidResult != nil || progMetric.FinalBulkSimResult != nil || progMetric.FinalReforgeResult != nil {
+		if progMetric.FinalWeightResult != nil || progMetric.FinalRaidResult != nil || progMetric.FinalBulkSimResult != nil || progMetric.FinalReforgeResult != nil ||
+			progMetric.FinalSweepResult != nil {
 			return
 		}
 	}
