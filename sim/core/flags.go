@@ -209,6 +209,7 @@ const (
 	SpellFlagBleed                                          // A bleed: the whole cast misses a bleed-immune target, and its Dot does not land there.
 	SpellFlagBleedDot                                       // Only the Dot is a bleed (Rake, Lacerate): a bleed-immune target takes the direct hit, and the Dot does not land there.
 	SpellFlagNoActiveDefense                                // No Active Defense (Attributes[0] 0x200000): the target cannot dodge, parry or block the physical hit, which only misses or lands. Set by hand on TBC's spells.
+	SpellFlagMovesToTarget                                  // The cast moves the caster to its target, e.g. Charge. Not enforced, just a signal for the APL validation.
 
 	// Used to let agents categorize their spells.
 	SpellFlagAgentReserved1
