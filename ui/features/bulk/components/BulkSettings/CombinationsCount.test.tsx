@@ -24,7 +24,7 @@ const mount = () => {
 describe('CombinationsCount', () => {
 	it('says why the selection gives no combination once the count is in, and hides it while the count is pending', () => {
 		const player = mount();
-		act(() => patchBulkState(player, { combinations: 0, iterations: 0, combinationsError: REASON }));
+		act(() => patchBulkState(player, { combinations: 0, combinationsError: REASON }));
 		expect(screen.getByTestId('bulk-combinations-error').textContent).toBe(REASON);
 
 		act(() => patchBulkState(player, { combinationsPending: true }));
@@ -33,7 +33,7 @@ describe('CombinationsCount', () => {
 
 	it('shows no reason for a selection that gives combinations', () => {
 		const player = mount();
-		act(() => patchBulkState(player, { combinations: 4, iterations: 2000, combinationsError: null }));
+		act(() => patchBulkState(player, { combinations: 4, combinationsError: null }));
 		expect(screen.queryByTestId('bulk-combinations-error')).toBeNull();
 	});
 });

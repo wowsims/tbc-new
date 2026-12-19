@@ -13,7 +13,7 @@ GOROOT := $(shell go env GOROOT)
 UI_SRC := $(shell find ui -name '*.ts' -o -name '*.tsx' -o -name '*.css' -o -name '*.html' -o -name '*.siml')
 AUTO_GEN_FILES_TS := ui/sim/player/classes/capabilities_auto_gen.ts ui/sim/bulk/constants_auto_gen.ts ui/sim/wasm/bulk_sim/constants_auto_gen.ts ui/sim/wasm/rounds_constants_auto_gen.ts
 AUTO_GEN_FILES_TS += ui/sim/constants/mechanics_auto_gen.ts
-AUTO_GEN_FILES_TS_DEPS := sim/core/base_stats.go sim/core/bulk/candidates.go sim/core/rounds/rule.go tools/database/gen_character_constants_ts.go tools/database/gen_bulksim_constants.ts.go tools/database/gen_rounds_constants_ts.go sim/core/proto/api.pb.go
+AUTO_GEN_FILES_TS_DEPS := sim/core/base_stats.go sim/core/bulk/candidates.go sim/core/bulk/ranking.go sim/core/rounds/rule.go tools/database/gen_character_constants_ts.go tools/database/gen_bulksim_constants.ts.go tools/database/gen_rounds_constants_ts.go sim/core/proto/api.pb.go
 AUTO_GEN_FILES_TS_DEPS += sim/core/constants.go sim/core/base_stats_auto_gen.go tools/database/gen_mechanics_constants_ts.go
 
 $(OUT_DIR)/.dirstamp: \

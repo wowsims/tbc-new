@@ -25,11 +25,11 @@ describe('refreshBulkCombinations', () => {
 
 		await refreshBulkCombinations(host);
 		expect(handleCrash).not.toHaveBeenCalled();
-		expect(bulkState(player)).toMatchObject({ combinations: 0, iterations: 0, combinationsError: REASON, combinationsPending: false });
+		expect(bulkState(player)).toMatchObject({ combinations: 0, combinationsError: REASON, combinationsPending: false });
 
 		getBulkCombinationCount.mockResolvedValue({ combinations: 4, iterations: 2000, error: undefined } as never);
 		await refreshBulkCombinations(host);
-		expect(bulkState(player)).toMatchObject({ combinations: 4, iterations: 2000, combinationsError: null });
+		expect(bulkState(player)).toMatchObject({ combinations: 4, combinationsError: null });
 	});
 
 	it('still hands any other failure of the count to handleCrash, and drops the reason an earlier count left', async () => {

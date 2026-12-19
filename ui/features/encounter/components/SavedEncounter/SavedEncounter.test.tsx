@@ -1,6 +1,7 @@
 import { Encounter as EncounterProto } from '@generated/proto/common';
 import { SavedEncounter as SavedEncounterProto } from '@generated/proto/ui';
 import { SimHostProvider } from '@sim/context/SimHostContext';
+import { createSimStore } from '@sim/state/sim_store';
 import { act, fireEvent, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -64,7 +65,7 @@ const setup = () => {
 	presets = [];
 	waitForInit = () => Promise.resolve();
 	host = {
-		sim: { waitForInit: () => waitForInit(), encounter },
+		sim: { store: createSimStore(), waitForInit: () => waitForInit(), encounter },
 		get individualConfig() {
 			return { presets: { encounters: presets } };
 		},

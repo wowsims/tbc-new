@@ -444,6 +444,71 @@ message BlessingsAssignments {
 	repeated BlessingsAssignment paladins = 1;
 }
 
+// A spec preset encounter or a user-saved one, by name. An empty name is the current encounter.
+message BulkEncounterRef {
+	string name = 1;
+	bool preset = 2;
+}
+
+// A spec preset talent setup or a user-saved one, by name. An empty name is the current talents.
+message BulkTalentRef {
+	string name = 1;
+	bool preset = 2;
+}
+
+// A spec preset gear set or a user-saved one, by name. An empty name is the current gear.
+message BulkGearSetRef {
+	string name = 1;
+	bool preset = 2;
+	string group = 3; // The preset's group in the Gear tab, empty for an ungrouped preset or a saved set; two presets may share a name across groups.
+	// The preset's content phase, 0 for a saved set, a preset without one, or a ref stored before refs carried it. Two
+	// presets may share a name and group across phases.
+	int32 phase = 4;
+}
+
+// A spec preset rotation or a user-saved one, by name. An empty name is the current rotation.
+message BulkRotationRef {
+	string name = 1;
+	bool preset = 2;
+}
+
+// A spec preset Settings entry or a user-saved one, by name. An empty name is the current settings.
+message BulkSettingsRef {
+	string name = 1;
+	bool preset = 2;
+}
+
+// A gear set the bulk sim runs in Builds mode with the talents, rotation and Settings entry it is bundled with. An absent
+// ref, or one with an empty name, is the current part.
+message BulkBuildBundle {
+	BulkGearSetRef gear_set = 1;
+	BulkTalentRef talents = 2;
+	BulkRotationRef rotation = 3;
+	BulkSettingsRef settings = 4;
+	bool checked = 5;
+	// The name the user gave the bundle, trimmed; empty labels it by its four parts.
+	string name = 6;
+}
+
+// Local storage data for the bundles the bulk sim runs in Builds mode, in list order. The Current bundle is not stored
+// here; it is ticked unless current_unchecked is set.
+message BulkBuildBundles {
+	repeated BulkBuildBundle bundles = 1;
+	bool current_unchecked = 2;
+}
+
+// Local storage data for the encounters the bulk sim runs in Builds mode: the checked refs in list order, the current
+// encounter by its empty ref.
+message BulkEncounterSelection {
+	repeated BulkEncounterRef encounters = 1;
+}
+
+// Local storage data for how many results a batch ranks per encounter, per mode, while power tools are on. 0 is All.
+message BulkTopResults {
+	int32 gear = 1;
+	int32 builds = 2;
+}
+
 // Local storage data for a saved encounter.
 message SavedEncounter {
 	Encounter encounter = 1;

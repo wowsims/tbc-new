@@ -1,6 +1,7 @@
 import { ItemSwap, Race } from '@generated/proto/common';
 import { SavedSettings as SavedSettingsProto } from '@generated/proto/ui';
 import { SimHostProvider } from '@sim/context/SimHostContext';
+import { createSimStore } from '@sim/state/sim_store';
 import { act, fireEvent, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -69,7 +70,7 @@ const setup = () => {
 	let config: { presets: { settings: Array<any>; itemSwaps: Array<any> } } | undefined;
 	host = {
 		player: { getParty: () => ({}) },
-		sim: { waitForInit: () => waitForInit(), raid: {} },
+		sim: { store: createSimStore(), waitForInit: () => waitForInit(), raid: {} },
 		get individualConfig() {
 			config ??= { presets: { settings: presets, itemSwaps: itemSwapPresets } };
 			return config;

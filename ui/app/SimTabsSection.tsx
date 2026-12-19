@@ -1,7 +1,8 @@
+import { BulkModeMenu } from '@features/bulk/components/BulkModeMenu';
 import { DetailedResults } from '@features/results/components/DetailedResults';
 import i18n from '@i18n/config';
 import { SimTabPane } from '@ui-kit/SimTabPane';
-import { memo } from 'react';
+import { memo, type ReactElement } from 'react';
 
 import type { SimHostObject } from './individual_sim_ui';
 import { SimTabDef } from './SimTabDef';
@@ -15,6 +16,8 @@ import { TalentsTabBody } from './tabs/TalentsTabBody';
 export interface SimTabsSectionProps {
 	host: SimHostObject<any>;
 }
+
+const renderBulkTab = (tab: ReactElement) => <BulkModeMenu tab={tab} />;
 
 // `memo`, because the panes are elements again on every render of this component and three of them
 // are heavy: without it, opening the settings dialog re-renders all six.
@@ -51,7 +54,7 @@ export const SimTabsSection = memo(({ host }: SimTabsSectionProps) => (
 						</div>
 					</div>
 				</SimTabDef>
-				<SimTabDef id="bulk-tab" title={i18n.t('bulk_tab.title')} badge={i18n.t('bulk_tab.title_badge')}>
+				<SimTabDef id="bulk-tab" title={i18n.t('bulk_tab.title')} badge={i18n.t('bulk_tab.title_badge')} renderTab={renderBulkTab}>
 					<SimTabPane id="bulk-tab" className="p-0">
 						<BulkTabBody />
 					</SimTabPane>

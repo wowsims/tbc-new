@@ -1,4 +1,5 @@
 import { useSavedPanel } from '@features/hooks/useSavedPanel';
+import { SavedDataTransfer } from '@features/saved-data-transfer/components/SavedDataTransfer';
 import { EquipmentSpec, UnitStats } from '@generated/proto/common';
 import { SavedGearSet } from '@generated/proto/ui';
 import i18n from '@i18n/config';
@@ -47,9 +48,10 @@ export const SavedGear = () => {
 
 	const current = useStoreSubscribe(subscribePlayerChange(player), () => gearSetData(player));
 
+	const storage = useSavedGear();
 	const panel = useSavedPanel({
 		label,
-		storage: useSavedGear(),
+		storage,
 		current,
 		serialize: serializeGearSet,
 		load: entry =>
@@ -65,6 +67,7 @@ export const SavedGear = () => {
 			nameLabel={i18n.t('gear_tab.gear_sets.gear_set_name')}
 			saveButtonText={i18n.t('gear_tab.gear_sets.save_gear_set')}
 			presets={presets}
+			headerChildren={<SavedDataTransfer type="gear" label={label} storage={storage} presets={presets} />}
 			{...panel}
 		/>
 	);

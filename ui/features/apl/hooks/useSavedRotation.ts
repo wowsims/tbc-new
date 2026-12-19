@@ -5,9 +5,9 @@ import { useSavedData } from '@ui-kit/hooks/useSavedData';
 
 // The live rotation is uuid-stripped, so a stored entry carrying uuids never compares equal to it. Lenient so a
 // rotation saved with an enum name the protos no longer list (Is Execute Phase at 25%, 45% or 90%) still loads.
-const CODEC = {
+export const savedRotationCodec = {
 	toJson: SavedRotation.toJson.bind(SavedRotation),
 	fromJson: (json: any) => omitDeep(SavedRotation.fromJson(json, { ignoreUnknownFields: true }), ['uuid']),
 };
 
-export const useSavedRotation = () => useSavedData(useSimHost().getSavedRotationStorageKey(), CODEC);
+export const useSavedRotation = () => useSavedData(useSimHost().getSavedRotationStorageKey(), savedRotationCodec);

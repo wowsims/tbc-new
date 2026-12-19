@@ -1,7 +1,7 @@
 import { BulkRankingStep, BulkSettings, DistributionMetrics, ProgressMetrics } from '@generated/proto/api';
 import i18n from '@i18n/config';
 import { BulkSimReforgeCacheProgress } from '@sim/bulk/reforge_cache';
-import { TopGearResult } from '@sim/bulk/types';
+import { BulkSimOverrides, TopGearResult } from '@sim/bulk/types';
 import { bulkRankingStepName, cleanBulkDpsMetrics, getCoreBulkSimTrackingMetrics } from '@sim/bulk/utils';
 import { Gear } from '@sim/proto/gear';
 import { ReforgeOptimizeConfig } from '@sim/sim';
@@ -51,6 +51,7 @@ export async function runCoreBulkSim(
 	signal: AbortSignal,
 	reforgeConfig?: ReforgeOptimizeConfig,
 	bulkSettings?: BulkSettings,
+	overrides: BulkSimOverrides = {},
 ): Promise<{
 	referenceDpsMetrics: DistributionMetrics;
 	topGearResults: TopGearResult[];
@@ -83,12 +84,20 @@ export async function runCoreBulkSim(
 			phaseStartedAt = new Date().getTime();
 		}
 
-		const title = isReforge ? i18n.t('bulk_tab.progress.reforging_iteration_rounds') : bulkRankingStepTitle(progress, sorting);
+		const title = isReforge ? i18n.t('bulk_tab.progress.reforging_iteration_rounds') : bulkRankingStepTitle(progress, sorting, overrides.topResults);
 		context.setSimProgress(progress, title, phaseStartedAt);
 	};
 
 	const result = await context.runWithBulkAbort(
-		context.simUI.sim.runBulkSim(gearSets, updateProgress, reforgeConfig, bulkSettings, progress => context.setCacheRestoreProgress?.(progress), signal),
+		context.simUI.sim.runBulkSim(
+			gearSets,
+			updateProgress,
+			reforgeConfig,
+			bulkSettings,
+			progress => context.setCacheRestoreProgress?.(progress),
+			signal,
+			overrides,
+		),
 		signal,
 	);
 	if (!result || (result && 'type' in result)) {

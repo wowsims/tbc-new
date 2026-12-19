@@ -1,4 +1,5 @@
 import { useSavedPanel } from '@features/hooks/useSavedPanel';
+import { SavedDataTransfer } from '@features/saved-data-transfer/components/SavedDataTransfer';
 import { SavedEncounter as SavedEncounterProto } from '@generated/proto/ui';
 import i18n from '@i18n/config';
 import { useSimHost, useSpecPresets } from '@sim/context/SimHostContext';
@@ -39,9 +40,10 @@ export const SavedEncounter = () => {
 
 	const current = useStoreSubscribe(subscribeEncounterChange(encounter), () => encounterData(encounter));
 
+	const storage = useSavedEncounter();
 	const panel = useSavedPanel({
 		label,
-		storage: useSavedEncounter(),
+		storage,
 		current,
 		serialize: serializeEncounter,
 		load: entry => encounter.fromProto(entry.data.encounter!),
@@ -53,6 +55,7 @@ export const SavedEncounter = () => {
 			nameLabel={i18n.t('settings_tab.saved_encounters.encounter_name')}
 			saveButtonText={i18n.t('settings_tab.saved_encounters.save_encounter')}
 			presets={presets}
+			headerChildren={<SavedDataTransfer type="encounter" label={label} storage={storage} presets={presets} />}
 			{...panel}
 		/>
 	);

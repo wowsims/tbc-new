@@ -150,6 +150,16 @@ func TestBulkRankingSessionMatchesTheRuleInMemory(t *testing.T) {
 	}
 }
 
+// A Batch Builds request with no candidate opens one lane, the baseline's, and ends with its result and no rows.
+func TestBulkRankingSessionRunsABaselineWithoutCandidates(t *testing.T) {
+	request := bulkSimTestRequest(100, 0)
+	request.AllResults = true
+	answers, got := runSession(t, "no candidates", request, sessionTestValues())
+	if len(answers) == 0 || got == nil || got.Baseline == nil || len(got.TopResults) != 0 {
+		t.Fatalf("the session should end with the baseline alone, got %v after %d rounds", got, len(answers))
+	}
+}
+
 // A session that is not open, a round out of order, a block missing or a block's error ends the run with a plain error
 // and closes the session.
 func TestBulkRankingSessionEndsTheRunOnARoundItCannotDecide(t *testing.T) {

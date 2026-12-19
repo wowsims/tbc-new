@@ -29,7 +29,11 @@ export const SimTabs = ({ panes, children }: SimTabsProps) => {
 	return (
 		<TabActivationContext value={activate}>
 			<Tabs.Root className="contents" value={value} onValueChange={next => activate(String(next))}>
-				<TabNav variant="sim" testId="sim-tabs" tabs={tabs.map(tab => ({ id: tab.id, label: tab.title, badge: tab.badge }))} />
+				<TabNav
+					variant="sim"
+					testId="sim-tabs"
+					tabs={tabs.map(tab => ({ id: tab.id, label: tab.title, badge: tab.badge, renderTab: tab.renderTab }))}
+				/>
 				{/* The one portal the shell keeps: `Tabs.Root` has to be a React ancestor of both the strip and the panes, and their nearest common DOM ancestor is `.sim-content`. */}
 				{createPortal(
 					<>
