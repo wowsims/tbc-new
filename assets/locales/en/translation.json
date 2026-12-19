@@ -2373,6 +2373,8 @@
 			"feature_toggles": {
 				"show_threat_metrics": "Show Threat/Tank Options",
 				"show_experimental": "Show Experimental",
+				"show_power_tools": "Show power tools",
+				"show_power_tools_tooltip": "Shows more tools for theorycrafting.",
 				"show_quick_swap": "Show quick swap interface"
 			},
 			"use_multiple_cpu_cores": {

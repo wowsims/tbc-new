@@ -98,6 +98,8 @@ describe('Sim.statWeights', () => {
 
 	const requestFor = async (options?: Parameters<Sim['statWeights']>[5]) => {
 		const sim = makeSim();
+		// The count is the saved one with power tools on, which show it in the EP dialog.
+		sim.setShowPowerTools(true);
 		sim.setIterations(4321);
 		mocks.statWeightsAsync.mockReset().mockResolvedValue(StatWeightsResult.create());
 		await sim.statWeights(player, [Stat.StatAgility], [], Stat.StatStrength, vi.fn(), options);
@@ -110,6 +112,15 @@ describe('Sim.statWeights', () => {
 		expect(request.simOptions.iterations).toBe(4321);
 		expect(request.target).toBeUndefined();
 		expect(request.hpsReferenceStat).toBe(Stat.StatStrength);
+	});
+
+	it('runs the default count with power tools off, whatever count is saved', async () => {
+		const sim = makeSim();
+		sim.setShowPowerTools(false);
+		sim.setIterations(4321);
+		mocks.statWeightsAsync.mockReset().mockResolvedValue(StatWeightsResult.create());
+		await sim.statWeights(player, [Stat.StatAgility], [], Stat.StatStrength, vi.fn());
+		expect(mocks.statWeightsAsync.mock.calls[0][0].simOptions.iterations).toBe(12500);
 	});
 
 	it('runs a given count', async () => {
