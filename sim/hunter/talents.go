@@ -357,6 +357,11 @@ func (hunter *Hunter) registerAimedShot() {
 	})
 }
 
+// Rapid Fire's cooldown cut is passive. After killing an opponent that yields experience or honor, the next Aimed
+// Shot, Arcane Shot or Auto Shot deals 10/20% more damage (35098/35099: 20 s, one charge, the damage mod on those
+// three shots). The talent rows' proc flag is the kill, which the sim gives with each death that is the hunter's
+// kill (Target.Die). TBC Anniversary logs: the buff comes on trash, add and pet kills, never on the kill that ends
+// an encounter, which ends the sim anyway.
 func (hunter *Hunter) registerRapidKilling() {
 	if hunter.Talents.RapidKilling == 0 {
 		return
@@ -366,6 +371,36 @@ func (hunter *Hunter) registerRapidKilling() {
 		Kind:      core.SpellMod_Cooldown_Flat,
 		ClassMask: HunterSpellRapidFire,
 		TimeValue: -core.DurationFromSeconds(60 * float64(hunter.Talents.RapidKilling)),
+	})
+
+	bonus := 0.1 * float64(hunter.Talents.RapidKilling)
+	buff := hunter.RegisterAura(core.Aura{
+		Label:    "Rapid Killing",
+		ActionID: core.ActionID{SpellID: []int32{35098, 35099}[hunter.Talents.RapidKilling-1]},
+		Duration: time.Second * 20,
+		// The charge goes with the next of the three shots, whose damage the cast has already read.
+		OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
+			if spell.Matches(HunterSpellAimedShot|HunterSpellArcaneShot) || spell == hunter.AutoAttacks.RangedAuto() {
+				aura.Deactivate(sim)
+			}
+		},
+	}).AttachSpellMod(core.SpellModConfig{
+		Kind:       core.SpellMod_DamageDone_Flat,
+		ClassMask:  HunterSpellAimedShot | HunterSpellArcaneShot,
+		FloatValue: bonus,
+	}).AttachSpellMod(core.SpellModConfig{
+		Kind:       core.SpellMod_DamageDone_Flat,
+		ProcMask:   core.ProcMaskRangedAuto,
+		FloatValue: bonus,
+	})
+
+	hunter.MakeProcTriggerAura(core.ProcTrigger{
+		Name:               "Rapid Killing - Trigger",
+		Callback:           core.CallbackOnKill,
+		TriggerImmediately: true,
+		Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
+			buff.Activate(sim)
+		},
 	})
 }
 

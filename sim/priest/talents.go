@@ -306,6 +306,40 @@ func (priest *Priest) applyMeditation() {
 	priest.UpdateManaRegenRates()
 }
 
+// After killing a target that yields experience or honor, a 20/40/60/80/100% chance (the talent rank's) at 15271
+// for 15 s: +100% Spirit, and 50% of the mana regeneration goes on while casting. The talent rows' proc flag is
+// the kill, which the sim gives with each death that is the priest's kill (Target.Die). TBC Anniversary logs: the
+// buff comes on trash and add kills, never on the kill that ends an encounter, which ends the sim anyway.
+func (priest *Priest) applySpiritTap() {
+	if priest.Talents.SpiritTap == 0 {
+		return
+	}
+
+	buff := priest.RegisterAura(core.Aura{
+		Label:    "Spirit Tap",
+		ActionID: core.ActionID{SpellID: 15271},
+		Duration: time.Second * 15,
+		OnGain: func(_ *core.Aura, _ *core.Simulation) {
+			priest.PseudoStats.SpiritRegenRateCasting += 0.5
+			priest.UpdateManaRegenRates()
+		},
+		OnExpire: func(_ *core.Aura, _ *core.Simulation) {
+			priest.PseudoStats.SpiritRegenRateCasting -= 0.5
+			priest.UpdateManaRegenRates()
+		},
+	}).AttachStatDependency(priest.NewDynamicMultiplyStat(stats.Spirit, 2))
+
+	priest.MakeProcTriggerAura(core.ProcTrigger{
+		Name:               "Spirit Tap - Trigger",
+		Callback:           core.CallbackOnKill,
+		ProcChance:         float64(spellData.SpiritTap.ByRank(priest.Talents.SpiritTap).ProcChance) / 100,
+		TriggerImmediately: true,
+		Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
+			buff.Activate(sim)
+		},
+	})
+}
+
 func (priest *Priest) applyMentalAgility() {
 	if priest.Talents.MentalAgility == 0 {
 		return

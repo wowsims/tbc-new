@@ -12,7 +12,7 @@ import (
 func (rogue *Rogue) registerAssassinationTalents() {
 	// Tier 1
 	rogue.registerImprovedEviscerate()
-	// Remorseless Attacks not implemented
+	rogue.registerRemorselessAttacks()
 	rogue.registerMalice()
 
 	// Tier 2
@@ -59,6 +59,42 @@ func (rogue *Rogue) registerImprovedEviscerate() {
 		ClassMask:  RogueSpellEviscerate,
 		Kind:       core.SpellMod_DamageDone_Flat,
 		FloatValue: spellData.ImprovedEviscerate.FractionAt(rogue.Talents.ImprovedEviscerate),
+	})
+}
+
+// After killing an opponent that yields experience or honor, the next Sinister Strike, Hemorrhage, Backstab,
+// Mutilate, Ambush or Ghostly Strike has 20/40% more crit chance (14143/14149: 20 s, one charge). The talent rows'
+// proc flag is the kill, which the sim gives with each death that is the rogue's kill (Target.Die). Unverified in
+// TBC Anniversary logs, where no logged rogue is shown to have the talent; Rapid Killing and Spirit Tap, with the
+// same flag and tooltip clause, come on trash and add kills.
+func (rogue *Rogue) registerRemorselessAttacks() {
+	if rogue.Talents.RemorselessAttacks == 0 {
+		return
+	}
+
+	buff := rogue.RegisterAura(core.Aura{
+		Label:    "Remorseless",
+		ActionID: core.ActionID{SpellID: []int32{14143, 14149}[rogue.Talents.RemorselessAttacks-1]},
+		Duration: time.Second * 20,
+		// A missed, dodged or parried strike spends the charge as a landed one does. Mutilate's two hits both read it.
+		OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
+			if spell.Matches(RogueSpellSinisterStrike | RogueSpellHemorrhage | RogueSpellBackstab | RogueSpellMutilate | RogueSpellAmbush | RogueSpellGhostlyStrike) {
+				aura.Deactivate(sim)
+			}
+		},
+	}).AttachSpellMod(core.SpellModConfig{
+		Kind:       core.SpellMod_BonusCrit_Percent,
+		ClassMask:  RogueSpellSinisterStrike | RogueSpellHemorrhage | RogueSpellBackstab | RogueSpellMutilateHit | RogueSpellAmbush | RogueSpellGhostlyStrike,
+		FloatValue: 20 * float64(rogue.Talents.RemorselessAttacks),
+	})
+
+	rogue.MakeProcTriggerAura(core.ProcTrigger{
+		Name:               "Remorseless Attacks - Trigger",
+		Callback:           core.CallbackOnKill,
+		TriggerImmediately: true,
+		Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
+			buff.Activate(sim)
+		},
 	})
 }
 
