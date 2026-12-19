@@ -22,7 +22,8 @@ func TestCharacterSheetDebuffStats(t *testing.T) {
 			pseudo(proto.PseudoStat_PseudoStatMeleeHitPercent): 3, pseudo(proto.PseudoStat_PseudoStatRangedHitPercent): 3,
 		}},
 		{"regular faerie fire adds nothing", &proto.Debuffs{FaerieFire: proto.TristateEffect_TristateEffectRegular}, map[stats.UnitStat]float64{}},
-		{"improved seal of the crusader", &proto.Debuffs{ImprovedSealOfTheCrusader: proto.TristateEffect_TristateEffectRegular}, map[stats.UnitStat]float64{
+		{"seal of the crusader adds nothing", &proto.Debuffs{ImprovedSealOfTheCrusader: proto.TristateEffect_TristateEffectRegular}, map[stats.UnitStat]float64{}},
+		{"improved seal of the crusader", &proto.Debuffs{ImprovedSealOfTheCrusader: proto.TristateEffect_TristateEffectImproved}, map[stats.UnitStat]float64{
 			pseudo(proto.PseudoStat_PseudoStatMeleeCritPercent): 3, pseudo(proto.PseudoStat_PseudoStatRangedCritPercent): 3, pseudo(proto.PseudoStat_PseudoStatSpellCritPercent): 3,
 		}},
 		{"expose weakness", &proto.Debuffs{ExposeWeaknessUptime: 0.9, ExposeWeaknessHunterAgility: 800}, map[stats.UnitStat]float64{
