@@ -191,3 +191,34 @@ func TestRowFlagsSuppressProcs(t *testing.T) {
 		}
 	}
 }
+
+// The form a spell is cast in comes from its row: Wrath in no form or Moonkin, never in Tree of Life; Charge
+// in Battle Stance. SpellConfig leaves it out until a class writes the form.
+func TestCastRequirementFromTheRow(t *testing.T) {
+	withRows(t, generatedSpells)
+	wrath := core.InForms(core.ShapeshiftForm(dbcenums.FORM_MOONKIN_FORM)).Excluding(core.ShapeshiftForm(dbcenums.FORM_TREE_OF_LIFE_FORM)).OrCasterForm()
+	wrath.NotShapeshifted = true
+	if got := Find(26985).CastRequirement(); got != wrath {
+		t.Errorf("Wrath's requirement = %+v, want %+v", got, wrath)
+	}
+	charge := core.InForms(core.ShapeshiftForm(dbcenums.FORM_BATTLE_STANCE))
+	charge.NotShapeshifted = true
+	if got := Find(11578).CastRequirement(); got != charge {
+		t.Errorf("Charge's requirement = %+v, want %+v", got, charge)
+	}
+	for _, id := range []int32{26985, 11578, 25208, 33745} {
+		if got := SpellConfig(&core.Unit{}, Find(id)).CastRequirement; got != (core.CastRequirement{}) {
+			t.Errorf("%d %s: SpellConfig has the requirement %+v, want none until a class writes the form", id, Find(id).Name, got)
+		}
+	}
+}
+
+// Core keeps its own form type and stance set apart from dbcenums; both read every form the same.
+func TestCoreShapeshiftFormMatchesDbcenums(t *testing.T) {
+	for form := range 64 {
+		ours, theirs := core.ShapeshiftForm(form), dbcenums.ShapeshiftForm(form)
+		if ours.Mask() != theirs.Mask() || ours.IsStance() != theirs.IsStance() {
+			t.Errorf("form %d: core mask %#x stance %t, dbcenums mask %#x stance %t", form, ours.Mask(), ours.IsStance(), theirs.Mask(), theirs.IsStance())
+		}
+	}
+}

@@ -32,6 +32,7 @@ type SpellConfig struct {
 
 	Cast               CastConfig
 	ExtraCastCondition CanCastCondition
+	CastRequirement    CastRequirement
 	MenuGroup          string // A manual APL menu group, a rotation_tab.apl.submenus key.
 
 	// Optional range constraints. If supplied, these are used to modify the ExtraCastCondition above to additionally check for DistanceFromTarget.
@@ -114,6 +115,11 @@ type Spell struct {
 	IgnoreHaste        bool
 	ExtraCastCondition CanCastCondition
 	MenuGroup          string // A manual APL menu group, a rotation_tab.apl.submenus key.
+
+	CastRequirement    CastRequirement
+	hasCastRequirement bool
+	casterAuras        []*Aura
+	excludeCasterAuras []*Aura
 
 	// Optional range constraints. If supplied, these are used to modify the ExtraCastCondition above to additionally check for DistanceFromTarget.
 	MinRange     float64
@@ -243,6 +249,8 @@ func (unit *Unit) RegisterSpell(config SpellConfig) *Spell {
 		IgnoreHaste:        config.Cast.IgnoreHaste,
 		ExtraCastCondition: config.ExtraCastCondition,
 		MenuGroup:          config.MenuGroup,
+		CastRequirement:    config.CastRequirement,
+		hasCastRequirement: config.CastRequirement != CastRequirement{},
 
 		castTimeFn: config.Cast.CastTime,
 
@@ -333,7 +341,7 @@ func (unit *Unit) RegisterSpell(config SpellConfig) *Spell {
 	}
 
 	if spell.DefaultCast == emptyCast {
-		if config.ExtraCastCondition == nil && config.Cast.CD.Timer == nil && config.Cast.SharedCD.Timer == nil {
+		if config.ExtraCastCondition == nil && config.Cast.CD.Timer == nil && config.Cast.SharedCD.Timer == nil && !spell.hasCastRequirement {
 			spell.castFn = spell.makeCastFuncAutosOrProcs()
 		} else {
 			spell.castFn = spell.makeCastFuncSimple()
@@ -506,6 +514,10 @@ func (spell *Spell) finalize() {
 		spell.splitSpellMetrics[i] = make([]SpellMetrics, len(spell.Unit.Env.AllUnits))
 	}
 	spell.SpellMetrics = spell.splitSpellMetrics[0]
+
+	if spell.hasCastRequirement {
+		spell.resolveCasterAuras()
+	}
 
 	// Set the "static" "default" cost here
 	if spell.Cost != nil {
@@ -691,6 +703,15 @@ func (spell *Spell) CanCompleteCast(sim *Simulation, target *Unit, logCastFailur
 			return spell.castFailureHelper(sim, "target is disabled")
 		}
 		return false
+	}
+
+	if spell.hasCastRequirement {
+		if reason, _ := spell.castRequirementFailure(); reason != "" {
+			if logCastFailure {
+				return spell.castFailureHelper(sim, reason)
+			}
+			return false
+		}
 	}
 
 	if spell.ExtraCastCondition != nil && !spell.ExtraCastCondition(sim, target) {

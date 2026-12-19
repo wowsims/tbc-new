@@ -93,6 +93,8 @@ func SpellConfig(unit *core.Unit, s *Spell, opts ...SpellOpt) core.SpellConfig {
 		Cast:        castConfig(unit, s),
 
 		MissileSpeed: float64(s.Speed),
+		// No CastRequirement from the row (s.CastRequirement()) until a class writes Unit.ShapeshiftForm
+		// and registers the caster auras it names: until then a spell with a form or aura would never cast.
 	}
 	applyCost(&config, s)
 	// A spell with Fixed Travel Time flies for its Speed in seconds at any distance. TBC's core has no
@@ -197,7 +199,7 @@ func threatMultiplier(s *Spell) float64 {
 }
 
 // A spell another spell or an aura casts: it is out of the rotation Melee and Magic put it in, it
-// does not feed on-cast effects, and it has no cast, cost, cooldown or flat threat
+// does not feed on-cast effects, and it has no cast, cost, cooldown, flat threat or form requirement
 // of its own even when it shares the row of the ability that casts it. Its damage and healing are
 // still measured, its casts are not: the metrics aggregator counts no cast for a passive spell.
 func Proc() SpellOpt {
@@ -205,6 +207,7 @@ func Proc() SpellOpt {
 		config.Flags |= core.SpellFlagPassiveSpell | core.SpellFlagNoOnCastComplete
 		config.Flags &^= core.SpellFlagAPL
 		config.Cast = core.CastConfig{}
+		config.CastRequirement = core.CastRequirement{}
 		config.ManaCost = core.ManaCostOptions{}
 		config.RageCost = core.RageCostOptions{}
 		config.EnergyCost = core.EnergyCostOptions{}
@@ -234,6 +237,18 @@ func Flags(flags core.SpellFlag) SpellOpt {
 func RemoveFlags(flags core.SpellFlag) SpellOpt {
 	return func(config *core.SpellConfig, _ *Spell) {
 		config.Flags &^= flags
+	}
+}
+
+// What the game files require of the caster's form and auras.
+func (s *Spell) CastRequirement() core.CastRequirement {
+	return core.CastRequirement{
+		Forms:             s.StanceMask,
+		ExcludedForms:     s.StanceExclude,
+		CasterForm:        s.CastableInCasterForm(),
+		NotShapeshifted:   s.NotShapeshifted(),
+		CasterAura:        s.CasterAura,
+		ExcludeCasterAura: s.ExcludeCasterAura,
 	}
 }
 
