@@ -1,4 +1,7 @@
 import { DistributionMetrics } from '@generated/proto/api';
+import type { APLRotation } from '@generated/proto/apl';
+import type { Encounter, UnitStats } from '@generated/proto/common';
+import type { SavedSettings } from '@generated/proto/ui';
 
 import type { EquippedItem } from '../proto/equipped_item';
 import { Gear } from '../proto/gear';
@@ -19,7 +22,19 @@ export interface TopGearResult {
 	tieGroup?: number;
 }
 
+export interface BulkBuildOverride {
+	talentsString: string;
+	rotation: APLRotation;
+	bonusStats: UnitStats;
+}
+
 export interface BulkSimOverrides {
+	encounter?: Encounter;
+	/** The Settings tab's saved settings the request runs under. It is absent for the current settings. */
+	settings?: SavedSettings;
+	build?: BulkBuildOverride;
+	/** The gear the request sims as its baseline in place of the live gear. It is absent in Gear mode and on a Builds batch's reference request. */
+	baselineGear?: Gear;
 	/**
 	 * How many results the sim ranks and returns. It is 5 when absent, and 0 ranks every candidate.
 	 * A cap that covers every candidate skips culling.

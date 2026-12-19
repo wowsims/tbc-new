@@ -32,22 +32,33 @@ import {
 	StatWeightsTarget,
 	StatWeightsTargetMetric,
 } from '@generated/proto/api';
+import { APLRotation } from '@generated/proto/apl';
 import {
 	ArmorType,
+	ConsumesSpec,
+	Cooldowns,
+	Debuffs,
 	EquipmentSpec,
 	Faction,
 	GemColor,
+	HealingModel,
+	IndividualBuffs,
 	ItemSlot,
+	ItemSpec,
+	ItemSwap,
+	PartyBuffs,
 	Profession,
 	PseudoStat,
+	RaidBuffs,
 	RangedWeaponType,
 	Stat,
 	UnitReference,
 	UnitReference_Type as UnitType,
+	UnitStats,
 	WeaponType,
 } from '@generated/proto/common';
 import { SimDatabase, SimGem } from '@generated/proto/db';
-import { DatabaseFilters, RaidFilterOption, SimSettings as SimSettingsProto, SourceFilterOption } from '@generated/proto/ui';
+import { DatabaseFilters, RaidFilterOption, SavedSettings, SimSettings as SimSettingsProto, SourceFilterOption } from '@generated/proto/ui';
 import { getLang } from '@i18n/locale_service';
 import { SimRequest } from '@worker/types';
 
@@ -83,6 +94,7 @@ import { cacheRelevantReforgeRequest, getReforgeGemOptions, makeReforgeConfigReq
 import { tryParseUrlLocation, type UrlParseData } from './state/sim_links';
 import { createSimStore, patchSlice, type PrecisionMode, SimSettingsSlice, UISlice } from './state/sim_store';
 import { subscribeStatsInputs, subscribeUiField } from './state/subscriptions';
+import { classTalentsConfig, normalizeTalentString } from './talents/factory';
 import { distinct, getEnumValues } from './utils/collections';
 import { environmentOf } from './utils/env';
 import { hashString, noop, sleep } from './utils/misc';
@@ -487,15 +499,28 @@ export class Sim {
 			const requestId = generateRequestId(SimRequest.bulkSimAsync);
 			// The ranking finishes the shown rows at the precision Simulate runs at, so the request carries it as Simulate's does.
 			const baseRequest = this.makeRaidSimRequest({ precision: true });
+			if (overrides.encounter) {
+				baseRequest.encounter = Encounter.asLoaded(overrides.encounter);
+			}
 			baseRequest.requestId = requestId;
 			baseRequest.simOptions!.debugFirstIteration = false;
 			baseRequest.simOptions!.debug = false;
 
+			if (overrides.settings) {
+				this.applyBulkSettings(baseRequest, overrides.settings);
+			}
 			const player = baseRequest.raid!.parties[0].players[0];
+			if (overrides.build) {
+				// Capped to the class's trees, as the live player's own string is when it is set.
+				player.talentsString = normalizeTalentString(overrides.build.talentsString, classTalentsConfig[player.class]);
+				player.rotation = APLRotation.clone(overrides.build.rotation);
+				player.bonusStats = UnitStats.clone(overrides.build.bonusStats);
+				player.cooldowns = Cooldowns.create({ hpPercentForDefensives: overrides.build.rotation.simple?.cooldowns?.hpPercentForDefensives ?? 0 });
+			}
 			const isEnchanter = [player.profession1, player.profession2].includes(Profession.Enchanting);
 			const prepareGear = (gear: Gear) => Sim.prepareGear(gear, isEnchanter);
 
-			const baselineGear = prepareGear(this.raid.getActivePlayers()[0].getGear());
+			const baselineGear = prepareGear(overrides.baselineGear ?? this.raid.getActivePlayers()[0].getGear());
 			const bulkReforgeRequest = reforgeConfig ? this.makeBulkSimReforgeRequest(reforgeConfig) : undefined;
 			if (bulkReforgeRequest && bulkSettings) {
 				// The stat constraints are rows of the gem optimizer's model, so they belong to
@@ -695,6 +720,44 @@ export class Sim {
 		} finally {
 			this.signalManager.unregisterRunning(signals);
 		}
+	}
+
+	// Writes the fields applySavedSettings (features/settings) loads from `settings` onto the request, as the live
+	// player's toProto would send them once loaded. ui/sim cannot import it, so a field it gains is added here too.
+	private applyBulkSettings(request: RaidSimRequest, settings: SavedSettings): void {
+		const raid = request.raid!;
+		const party = raid.parties[0];
+		const player = party.players[0];
+		const itemSwapGear = this.db.lookupItemSwap(settings.itemSwap ?? ItemSwap.create());
+
+		// Cloned, so a request never shares a message with the stored entry, which later requests and the UI read.
+		raid.buffs = RaidBuffs.clone(settings.raidBuffs ?? RaidBuffs.create());
+		raid.debuffs = Debuffs.clone(settings.debuffs ?? Debuffs.create());
+		party.buffs = PartyBuffs.clone(settings.partyBuffs ?? PartyBuffs.create());
+		player.buffs = IndividualBuffs.clone(settings.playerBuffs ?? IndividualBuffs.create());
+		player.race = settings.race;
+		player.profession1 = settings.professions[0] || Profession.ProfessionUnknown;
+		player.profession2 = settings.professions[1] || Profession.ProfessionUnknown;
+		// The potions and conjured items a sim may pick from follow the class and spec alone, so they stay as sent.
+		player.consumables = ConsumesSpec.create({
+			...(settings.consumables ?? ConsumesSpec.create()),
+			potions: player.consumables?.potions ?? [],
+			conjuredItems: player.consumables?.conjuredItems ?? [],
+		});
+		player.enableItemSwap = settings.enableItemSwap;
+		player.itemSwap = ItemSwap.create({
+			prepullBonusStats: Stats.fromProto(settings.itemSwap?.prepullBonusStats).toProto(),
+			items: itemSwapGear.asArray().map(item => (item ? item.asSpec() : ItemSpec.create())),
+		});
+		player.reactionTimeMs = settings.reactionTimeMs;
+		player.channelClipDelayMs = settings.channelClipDelayMs;
+		player.inFrontOfTarget = settings.inFrontOfTarget;
+		player.distanceFromTarget = settings.distanceFromTarget;
+		player.healingModel = HealingModel.clone(settings.healingModel ?? HealingModel.create());
+
+		const swapDatabase = itemSwapGear.toDatabase(this.db);
+		player.database = player.database ? Database.mergeSimDatabases(player.database, swapDatabase) : swapDatabase;
+		extendPlayerProtoWithMissingEffects(player, this.db);
 	}
 
 	private makeBulkBaseRequest(bulkSettings: BulkSettings): RaidSimRequest {

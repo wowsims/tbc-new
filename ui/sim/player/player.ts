@@ -924,6 +924,17 @@ export class Player<SpecType extends Spec> {
 		}
 	}
 
+	// The rotation for simming `rotation` with `talentsString` and `gear` in place of the player's own. The
+	// generators run on a view, so the player itself is never written.
+	getResolvedAplRotationForBuild({ talentsString, gear, rotation }: { talentsString: string; gear: Gear; rotation: APLRotation }): APLRotation {
+		const view: Player<SpecType> = Object.create(this, {
+			slice: { value: () => ({ ...this.slice(), talentsString, gear }) },
+			aplRotation_: { value: rotation },
+			talents: { value: null, writable: true },
+		});
+		return view.getResolvedAplRotation(true);
+	}
+
 	getTalents(): SpecTalents<SpecType> {
 		if (this.talents == null) {
 			this.talents = playerTalentStringToProto(this.playerSpec, this.getTalentsString()) as SpecTalents<SpecType>;

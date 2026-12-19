@@ -136,6 +136,16 @@ const threeRounds = (decideRequest: BulkRankingDecideRequest): Partial<BulkRanki
 	][decideRequest.round];
 
 describe('runConcurrentBulkSim', () => {
+	// A Batch Builds bundle with one gear setup sends its gear as the baseline and nothing else.
+	it('runs a request with no candidates as the baseline lane alone', async () => {
+		const { workerPool, decideCalls, opened } = makePool(2, () => ({ end: true, result: finalResult() }));
+		const result = await runConcurrentBulkSim(bulkRequest(0), workerPool, () => {}, newSignals());
+
+		expect(result.error).toBeUndefined();
+		expect(opened[0].request.request!.candidates).toEqual([]);
+		expect(decideCalls[0].request.blocks.map(block => block.lane)).toEqual([0]);
+	});
+
 	it('runs every lane in blocks and decides each round in the session on worker 0 with the blocks’ values alone', async () => {
 		const { workerPool, blocks, decideCalls, opened, closed } = makePool(3, threeRounds);
 		const progress: ProgressMetrics[] = [];
