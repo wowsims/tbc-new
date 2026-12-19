@@ -19,6 +19,8 @@ export interface TooltipProps {
 	clickable?: boolean;
 	/** A popover: opens on click instead of hover, and closes on a click outside itself or Escape. */
 	openOnClick?: boolean;
+	/** Keeps a hover tooltip open when its anchor is clicked, for a toggle whose tooltip tells its state. */
+	staysOnClick?: boolean;
 	/** Unmounts the tooltip. Use it to suppress one while a popover on the same control is open. */
 	hidden?: boolean;
 	/** Fires after the open and close transitions, not at the request — see `BonusStatsLink`. */
@@ -35,11 +37,28 @@ export interface TooltipProps {
 const GLOBAL_CLOSE = { clickOutsideAnchor: true, escape: true };
 // `openEvents` is deliberately never passed.
 const HOVER_CLOSE = { mouseleave: true, blur: true, click: true };
+const TOGGLE_CLOSE = { mouseleave: true, blur: true };
 
 /** Content is `children`, which react-tooltip does not render until the tooltip first opens — so a picker built inside one costs nothing until it is shown. */
 export const Tooltip = forwardRef<TooltipRefProps, TooltipProps>(
 	(
-		{ id, content, render, place = 'top', clickable, openOnClick, hidden, onOpenChange, width, maxWidth = 'default', align, padded, className, testId },
+		{
+			id,
+			content,
+			render,
+			place = 'top',
+			clickable,
+			openOnClick,
+			staysOnClick,
+			hidden,
+			onOpenChange,
+			width,
+			maxWidth = 'default',
+			align,
+			padded,
+			className,
+			testId,
+		},
 		ref,
 	) => {
 		const maxWidthClassName = maxWidth === 'default' ? DEFAULT_MAX_WIDTH : maxWidth === 'none' ? 'max-w-none' : maxWidth;
@@ -52,7 +71,7 @@ export const Tooltip = forwardRef<TooltipRefProps, TooltipProps>(
 				place={place}
 				clickable={clickable}
 				openOnClick={openOnClick}
-				closeEvents={openOnClick ? undefined : HOVER_CLOSE}
+				closeEvents={openOnClick ? undefined : staysOnClick ? TOGGLE_CLOSE : HOVER_CLOSE}
 				globalCloseEvents={GLOBAL_CLOSE}
 				hidden={hidden}
 				afterShow={onOpenChange && (() => onOpenChange(true))}

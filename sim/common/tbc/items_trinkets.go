@@ -5,7 +5,6 @@ import (
 
 	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
-	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
@@ -739,29 +738,5 @@ func init() {
 			Type:     core.CooldownTypeDPS,
 			BuffAura: aura,
 		})
-	})
-
-	// Mark of the Champion (physical): +150 AP vs Undead and Demons.
-	core.NewItemEffect(23206, func(agent core.Agent) {
-		character := agent.GetCharacter()
-		bonus := stats.Stats{stats.AttackPower: 150, stats.RangedAttackPower: 150}
-		aura := core.MakePermanent(character.RegisterAura(core.Aura{
-			Label:    "Mark of the Champion (Physical)",
-			ActionID: core.ActionID{ItemID: 23206},
-		})).
-			AttachMobTypeBonusStats(core.ActionID{ItemID: 23206}, bonus, proto.MobType_MobTypeUndead, proto.MobType_MobTypeDemon)
-		character.ItemSwap.RegisterProc(23206, aura)
-	})
-
-	// Mark of the Champion (spell): +85 spell damage vs Undead and Demons.
-	core.NewItemEffect(23207, func(agent core.Agent) {
-		character := agent.GetCharacter()
-		bonus := stats.Stats{stats.SpellDamage: 85}
-		aura := core.MakePermanent(character.RegisterAura(core.Aura{
-			Label:    "Mark of the Champion (Spell)",
-			ActionID: core.ActionID{ItemID: 23207},
-		})).
-			AttachMobTypeBonusStats(core.ActionID{ItemID: 23207}, bonus, proto.MobType_MobTypeUndead, proto.MobType_MobTypeDemon)
-		character.ItemSwap.RegisterProc(23207, aura)
 	})
 }

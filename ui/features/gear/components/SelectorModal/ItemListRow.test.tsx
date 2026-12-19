@@ -42,6 +42,9 @@ vi.mock('@features/bulk/model/items', () => ({
 }));
 vi.mock('../../../../tracking/utils', () => ({ trackEvent: vi.fn() }));
 vi.mock('./ItemSource', () => ({ ItemSource: () => <div data-testid="item-source-marker" /> }));
+vi.mock('../VersusChips', () => ({
+	VersusChips: ({ item }: { item: Item }) => <div data-testid="versus-chips-marker" data-item-id={item.id} />,
+}));
 vi.mock('../GearPicker/ItemNoticeIcon', () => ({
 	ItemNoticeIcon: ({ itemId }: { itemId: number }) => <div data-testid="item-notice-marker" data-item-id={itemId} />,
 }));
@@ -152,6 +155,17 @@ describe('ItemListRow', () => {
 		expect(noticeOn(SelectorModalTabs.Gem1)).toBe('13057');
 		expect(noticeOn(SelectorModalTabs.Enchants)).toBeUndefined();
 		expect(noticeOn(SelectorModalTabs.RandomSuffixes)).toBeUndefined();
+	});
+
+	it('puts the versus chips of the listed item in the label cell, on the items tab only', () => {
+		const chipsOn = (label: SelectorModalTabs) =>
+			renderRow({ label, itemData: makeItemData({ id: 23206, item: { id: 23206, ilvl: 0 } as Item }) })
+				.container.querySelector('[data-testid="selector-modal-list-label-cell"] [data-testid="versus-chips-marker"]')
+				?.getAttribute('data-item-id');
+
+		expect(chipsOn(SelectorModalTabs.Items)).toBe('23206');
+		expect(chipsOn(SelectorModalTabs.Gem1)).toBeUndefined();
+		expect(chipsOn(SelectorModalTabs.Enchants)).toBeUndefined();
 	});
 
 	it('hides the ep cell for trinket slots', () => {

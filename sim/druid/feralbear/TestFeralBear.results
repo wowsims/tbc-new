@@ -647,10 +647,46 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestFeralBear-AllItems-EnchantWeapon-Demonslaying-912"
+ value: {
+  dps: 390.69233
+  tps: 603.88722
+  dtps: 1139.77682
+  hps: 72.22756
+ }
+}
+dps_results: {
  key: "TestFeralBear-AllItems-EnchantWeapon-Executioner-3225"
  value: {
   dps: 395.03169
   tps: 610.50431
+  dtps: 1139.77682
+  hps: 72.22756
+ }
+}
+dps_results: {
+ key: "TestFeralBear-AllItems-EnchantWeapon-LesserBeastslayer-853"
+ value: {
+  dps: 390.69233
+  tps: 603.88722
+  dtps: 1139.77682
+  hps: 72.22756
+ }
+}
+dps_results: {
+ key: "TestFeralBear-AllItems-EnchantWeapon-LesserElementalSlayer-854"
+ value: {
+  dps: 390.69233
+  tps: 603.88722
+  dtps: 1139.77682
+  hps: 72.22756
+ }
+}
+dps_results: {
+ key: "TestFeralBear-AllItems-EnchantWeapon-MinorBeastslayer-249"
+ value: {
+  dps: 390.69233
+  tps: 603.88722
   dtps: 1139.77682
   hps: 72.22756
  }
@@ -1157,24 +1193,6 @@ dps_results: {
   tps: 494.99009
   dtps: 2030.62354
   hps: 58.29316
- }
-}
-dps_results: {
- key: "TestFeralBear-AllItems-MarkoftheChampion-23206"
- value: {
-  dps: 396.06339
-  tps: 611.70341
-  dtps: 1087.45059
-  hps: 71.22702
- }
-}
-dps_results: {
- key: "TestFeralBear-AllItems-MarkoftheChampion-23207"
- value: {
-  dps: 396.06339
-  tps: 611.70341
-  dtps: 1087.45059
-  hps: 71.22702
  }
 }
 dps_results: {

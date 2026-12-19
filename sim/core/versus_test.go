@@ -213,3 +213,25 @@ func TestSheetListsOnlyTheWornItemsVersusEffects(t *testing.T) {
 		t.Errorf("the sheet lists %v, want the worn mace's x2 alone", effects)
 	}
 }
+
+// Blessed Wizard Oil on the main hand gives 60 spell damage against Undead, named by its spell 28898.
+func TestBlessedWizardOilGivesSpellDamageAgainstUndead(t *testing.T) {
+	raid := versusTestRaid()
+	raid.Parties[0].Players[0].Consumables = &proto.ConsumesSpec{MhImbueId: 28898}
+	playerStats := ComputeStats(&proto.ComputeStatsRequest{Raid: raid, Encounter: versusTestEncounter(proto.MobType_MobTypeMechanical)}).RaidStats.Parties[0].Players[0]
+
+	for _, bonus := range playerStats.MobTypeBonuses {
+		if bonus.MobType != proto.MobType_MobTypeUndead {
+			continue
+		}
+		for _, source := range bonus.Sources {
+			if ProtoToActionID(source.ActionId) == (ActionID{SpellID: 28898}) {
+				if got := stats.FromProtoMap(source.Stats); got != (stats.Stats{stats.SpellDamage: 60}) {
+					t.Errorf("the oil's share against Undead is %v, want 60 spell damage", got)
+				}
+				return
+			}
+		}
+	}
+	t.Errorf("the sheet lists %v, want the oil's share against Undead", playerStats.MobTypeBonuses)
+}

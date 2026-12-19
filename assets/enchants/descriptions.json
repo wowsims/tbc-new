@@ -14,6 +14,7 @@
   "2322": "+35 Healing Spells and +12 Damage Spells",
   "2343": "+81 Healing Spells and +27 Damage Spells",
   "2463": "+7 Fire Resistance",
+  "249": "+2 Beastslaying",
   "2523": "+30 Hit Rating",
   "2564": "+15 Agility",
   "2583": "+10 Defense Rating/+10 Stamina/+15 Block Value",
@@ -137,5 +138,8 @@
   "369": "+12 Intellect",
   "684": "+15 Strength",
   "804": "+10 Shadow Resistance",
+  "853": "+6 Beastslaying",
+  "854": "+6 Elemental Slayer",
+  "912": "Demonslaying",
   "963": "+7 Weapon Damage"
 }

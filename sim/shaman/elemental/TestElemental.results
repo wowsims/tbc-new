@@ -536,7 +536,35 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestElemental-AllItems-EnchantWeapon-Demonslaying-912"
+ value: {
+  dps: 1729.50817
+  tps: 949.6927
+ }
+}
+dps_results: {
  key: "TestElemental-AllItems-EnchantWeapon-Executioner-3225"
+ value: {
+  dps: 1729.50817
+  tps: 949.6927
+ }
+}
+dps_results: {
+ key: "TestElemental-AllItems-EnchantWeapon-LesserBeastslayer-853"
+ value: {
+  dps: 1729.50817
+  tps: 949.6927
+ }
+}
+dps_results: {
+ key: "TestElemental-AllItems-EnchantWeapon-LesserElementalSlayer-854"
+ value: {
+  dps: 1729.50817
+  tps: 949.6927
+ }
+}
+dps_results: {
+ key: "TestElemental-AllItems-EnchantWeapon-MinorBeastslayer-249"
  value: {
   dps: 1729.50817
   tps: 949.6927
@@ -834,20 +862,6 @@ dps_results: {
  value: {
   dps: 1461.90902
   tps: 802.06355
- }
-}
-dps_results: {
- key: "TestElemental-AllItems-MarkoftheChampion-23206"
- value: {
-  dps: 1677.7586
-  tps: 964.53151
- }
-}
-dps_results: {
- key: "TestElemental-AllItems-MarkoftheChampion-23207"
- value: {
-  dps: 1677.7586
-  tps: 964.53151
  }
 }
 dps_results: {

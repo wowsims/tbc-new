@@ -1,6 +1,7 @@
 // The loading state of the sheet. TBC's crit-cap row trails the table in a tbody of its own, so it
 // is the last row either way; what is pinned here is that it skeletons with its siblings instead of
 // reading as settled while the stats are still in flight.
+import { MeleeCritCapInfo } from '@generated/proto/api';
 import { Class, PseudoStat, Race, Stat } from '@generated/proto/common';
 import i18n from '@i18n/config';
 import { SimHostProvider } from '@sim/context/SimHostContext';
@@ -19,22 +20,12 @@ const DISPLAY_STATS = [
 	UnitStat.fromPseudoStat(PseudoStat.PseudoStatMeleeCritPercent),
 ];
 
-const CRIT_CAP_DELTA = -13;
+const CRIT_CAP_INFO = MeleeCritCapInfo.create({ glancing: 24, suppression: 4.8, critCap: 43, delta: -13 });
 
-const CRIT_CAP_INFO = {
-	glancing: 24,
-	suppression: 4.8,
-	remainingMeleeHitCap: 0,
-	remainingExpertiseCap: 0,
-	debuffCrit: 0,
-	specSpecificOffset: 0,
-	baseCritCap: 43,
-	playerCritCapDelta: CRIT_CAP_DELTA,
-};
-
-const renderStats = (settled: boolean) => {
+// The sim sends the crit cap with the stats, so it is missing while they load.
+const renderStats = (settled: boolean, meleeCritCap: MeleeCritCapInfo | null = CRIT_CAP_INFO) => {
 	const store = createSimStore();
-	const currentStats = settled ? { finalStats: new Stats().toProto() } : {};
+	const currentStats = settled ? { finalStats: new Stats().toProto(), meleeCritCap: meleeCritCap ?? undefined } : {};
 	seedKeyed(store, 'players', KEY, {
 		name: 'P',
 		race: Race.RaceOrc,
@@ -57,8 +48,7 @@ const renderStats = (settled: boolean) => {
 		getCurrentStats: () => currentStats,
 		getDebuffStats: () => new Stats(),
 		getEquippedItem: () => null,
-		getMeleeCritCap: () => CRIT_CAP_DELTA,
-		getMeleeCritCapInfo: () => CRIT_CAP_INFO,
+		getMeleeCritCapInfo: () => currentStats.meleeCritCap,
 	};
 
 	const host = { player, sim: { store }, individualConfig: { displayStats: DISPLAY_STATS } } as never;
@@ -150,6 +140,14 @@ describe('CharacterStats loading state', () => {
 		expect(view.container.querySelectorAll('.ui-skeleton').length).toBe(0);
 		expect(view.container.querySelectorAll('[data-testid="stat-value-link"]').length).toBe(rows.length);
 		expect(critCapRow(rows).querySelector('[data-testid="stat-value-link"]')!.textContent).toContain('13.00%');
+	});
+
+	it('leaves the crit cap row out while the sim sends no melee crit cap', () => {
+		const { rows } = renderStats(true, null);
+
+		expect(rows.length).toBe(DISPLAY_STATS.length);
+		const labels = rows.map(row => row.querySelector('.ui-character-stats-label')!.textContent);
+		expect(labels).not.toContain(i18n.t('sidebar.character_stats.melee_crit_cap'));
 	});
 });
 

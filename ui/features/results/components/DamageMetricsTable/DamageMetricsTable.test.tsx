@@ -82,6 +82,7 @@ const metric = (name: string, overrides: Record<string, unknown> = {}) => {
 			blockedCrit: NONE,
 			crush: NONE,
 		},
+		customMetrics: [],
 		...overrides,
 	};
 	base.forTarget = () => base;

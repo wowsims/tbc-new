@@ -81,11 +81,32 @@ func (unit *Unit) AddMobTypeBonusStats(source ActionID, bonus stats.Stats, mobTy
 		func(versus *mobTypeBonus) { versus.stats = versus.stats.Add(bonus) })
 }
 
-// An item's stats against mob types, every copy worn counting. A sign of -1 takes them off.
+// An item's stats against mob types, its enchant's included, every copy worn counting. A sign of -1
+// takes them off.
 func (character *Character) addItemMobTypeStats(item *Item, sign float64) {
 	for _, versus := range item.ScalingOptions[0].GetMobTypeStats() {
 		character.AddMobTypeBonusStats(ActionID{ItemID: item.ID}, stats.FromProtoMap(versus.Stats).Multiply(sign), versus.MobTypes...)
 	}
+	if versus, ok := enchantMobTypeStats[item.Enchant.EffectID]; ok {
+		character.AddMobTypeBonusStats(versus.source, versus.bonus.Multiply(sign), versus.mobTypes...)
+	}
+}
+
+// The stats an enchant grants against mob types, by its effect ID.
+type enchantVersusStats struct {
+	source   ActionID
+	bonus    stats.Stats
+	mobTypes []proto.MobType
+}
+
+var enchantMobTypeStats = map[int32]enchantVersusStats{}
+
+// Registers an enchant whose effect is stats against the mob types: each item carrying it adds them on
+// equip and takes them off on swap, as the item's own mob type stats do, and the stats sheet lists them
+// under the source, the enchant's equip spell.
+func NewEnchantMobTypeStats(effectID int32, source ActionID, bonus stats.Stats, mobTypes ...proto.MobType) {
+	NewEnchantEffect(effectID, func(Agent) {})
+	enchantMobTypeStats[effectID] = enchantVersusStats{source: source, bonus: bonus, mobTypes: mobTypes}
 }
 
 // Multiplies the damage the unit deals to every defender of the mob types; 1/mult takes the

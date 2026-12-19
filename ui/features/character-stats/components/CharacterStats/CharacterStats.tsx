@@ -20,6 +20,7 @@ import {
 	shouldShowMeleeCritCap,
 	statDisplayString,
 } from './utils/stat_display';
+import { VersusBonuses } from './VersusBonuses';
 
 export const CharacterStats = () => {
 	const host = useSimHost();
@@ -33,13 +34,10 @@ export const CharacterStats = () => {
 	const race = usePlayerStore('race');
 	const consumables = usePlayerStore('consumables');
 	const talentsString = usePlayerStore('talentsString');
-	const inFrontOfTarget = usePlayerStore('inFrontOfTarget');
 	// Not player state, but read by the facade getters below: getDebuffStats and getMissChanceInfo
-	// go through raid.debuffs, getRangedImbueStatOffsets through the party's windfury totem, and
-	// getMeleeCritCapInfo through the primary target's level.
+	// go through raid.debuffs, and getRangedImbueStatOffsets through the party's windfury totem.
 	const debuffs = useStore(host.sim.store, s => s.raid.debuffs);
 	const partyBuffs = useStore(host.sim.store, s => s.raid.partyBuffs);
-	const targets = useStore(host.sim.store, s => s.encounter.targets);
 
 	const snapshot = useMemo(() => {
 		const racial = readRacialBonuses(player);
@@ -51,32 +49,19 @@ export const CharacterStats = () => {
 			overwriteDisplayStats ? overwriteDisplayStats(player) : undefined,
 		);
 		const isTank = shouldShowCritImmunity(player);
+		const critCapInfo = shouldShowMeleeCritCap(player) ? player.getMeleeCritCapInfo() : undefined;
 		return {
 			pending: !currentStats.finalStats,
 			racial,
 			attribution,
 			rangedWeapon: player.getEquippedItem(ItemSlot.ItemSlotRanged),
-			critCap: shouldShowMeleeCritCap(player) ? { info: player.getMeleeCritCapInfo(), text: meleeCritCapDisplayString(player) } : null,
+			critCap: critCapInfo ? { info: critCapInfo, text: meleeCritCapDisplayString(critCapInfo.delta) } : null,
 			miss: isTank ? player.getMissChanceInfo() : null,
 			avoidance: isTank ? player.getAvoidanceInfo() : null,
 			critImmunity: isTank ? { info: player.getCritImmunityInfo(), text: critImmunityCapDisplayString(player) } : null,
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps -- every store value below reaches the body through the player/sim facades rather than by name; they are the invalidation keys, and dropping one stales the snapshot.
-	}, [
-		player,
-		currentStats,
-		bonusStats,
-		gear,
-		race,
-		consumables,
-		talentsString,
-		inFrontOfTarget,
-		debuffs,
-		partyBuffs,
-		targets,
-		modifyDisplayStats,
-		overwriteDisplayStats,
-	]);
+	}, [player, currentStats, bonusStats, gear, race, consumables, talentsString, debuffs, partyBuffs, modifyDisplayStats, overwriteDisplayStats]);
 
 	const { pending, racial, attribution, rangedWeapon, critCap, miss, avoidance, critImmunity } = snapshot;
 	const show = (deltaStats: Stats, unitStat: UnitStat, includeBase?: boolean, includeGear?: boolean, includeConsumes?: boolean) =>
@@ -125,11 +110,15 @@ export const CharacterStats = () => {
 								case 'crit-immunity':
 									return critImmunity && <CritImmunityRow key={row.id} info={critImmunity.info} text={critImmunity.text} pending={pending} />;
 								case 'melee-crit-cap':
-									return critCap && <CritCapRow key={row.id} info={critCap.info} text={critCap.text} pending={pending} />;
+									// Before the stats arrive the sim has sent no crit cap yet, and the row skeletons with the others.
+									return (
+										(critCap || pending) && <CritCapRow key={row.id} info={critCap?.info} text={critCap?.text ?? ''} pending={pending} />
+									);
 							}
 						})}
 					</tbody>
 				))}
+				<VersusBonuses />
 			</table>
 		</div>
 	);

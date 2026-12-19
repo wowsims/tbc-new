@@ -17,6 +17,7 @@ import type { ItemData, ItemListType } from '../../types';
 import { SelectorModalTabs } from '../../types';
 import { ItemNoticeIcon } from '../GearPicker/ItemNoticeIcon';
 import { ItemCellAnchor, NameDescriptionLabel } from '../ItemCell';
+import { VersusChips } from '../VersusChips';
 import { ItemSource } from './ItemSource';
 
 export interface ItemListRowProps {
@@ -85,6 +86,7 @@ export const ItemListRow = ({
 					</span>
 				</ItemCellAnchor>
 				{listsItemIds && <ItemNoticeIcon itemId={itemData.id} />}
+				{isItemsTab && <VersusChips item={itemData.item as unknown as Item} />}
 			</div>
 			{isItemsTab && (
 				<div className="w-64" data-testid="selector-modal-list-item-source-container">
