@@ -31,7 +31,7 @@ import { ENCOUNTER_DEFAULTS } from '../constants/encounter';
 import { CURRENT_PHASE } from '../constants/other';
 import type { EquippedItem } from '../proto/equipped_item';
 import type { Gear, ItemSwapGear } from '../proto/gear';
-import type { StatCap, Stats } from '../proto/stats';
+import type { StatCap, Stats, UnitStat } from '../proto/stats';
 import { ROUND_DEFAULT_TARGET_ERROR_PCT } from '../wasm/rounds_constants_auto_gen';
 
 // Presentation flags (owned by UISettings).
@@ -213,6 +213,23 @@ export interface StatWeightsSlice {
 	v: { settings: number };
 }
 
+// The metrics a stat sweep records at every step.
+export type StatSweepMetric = 'dps' | 'hps' | 'tps' | 'dtps' | 'tmi';
+
+// Stat sweep settings, one slice per player (keyed by storeKey).
+export interface StatSweepSlice {
+	stats: UnitStat[] | null; // null, or only ones the spec does not offer, means the first one offered, and [] means none.
+	range: number; // In points.
+	step: number; // In points.
+	metric: StatSweepMetric; // Plotted when offered, else DPS. A run's Target ± follows the one plotted when it starts.
+	showSpread: boolean; // Shades ± 1 standard deviation around each line.
+	precisionMode: PrecisionMode;
+	iterations: number; // 0 runs the global sim iteration count.
+	target: number; // In the units of the run's metric.
+	maxIterationMultiplier: number; // Caps a step's iterations at this many thousand. A 0 means no cap.
+	v: { settings: number };
+}
+
 // Bulk (batch) sim tab, one slice per player. The autosave and the combination
 // count react to the `v` counters, never to the entry: the run fields are
 // written without a bump because the combination count writes them itself.
@@ -246,6 +263,7 @@ export enum SimRunKind {
 	IndividualSim = 'individual-sim',
 	BulkSim = 'bulk-sim',
 	StatWeights = 'stat-weights',
+	StatSweep = 'stat-sweep',
 	ReforgeOptimize = 'reforge-optimize',
 }
 
@@ -260,6 +278,7 @@ export interface SimState {
 	runs: Record<SimRunKind, RunSlice>;
 	reforge: { [storeKey: number]: ReforgeSlice };
 	statWeights: { [storeKey: number]: StatWeightsSlice };
+	statSweep: { [storeKey: number]: StatSweepSlice };
 	bulk: { [storeKey: number]: BulkSlice };
 	sim: SimSettingsSlice;
 	ui: UISlice;
@@ -313,6 +332,7 @@ const initialState = (): SimState => ({
 	players: {},
 	reforge: {},
 	statWeights: {},
+	statSweep: {},
 	bulk: {},
 });
 
@@ -345,7 +365,7 @@ export function patchSlice<N extends UnkeyedSlice>(store: SimStore, slice: N, pa
 // The slices keyed by a player's storeKey. Single source of truth: `KeyedSlice`
 // is derived from it, and deleteKeyed iterates it, so adding a keyed slice
 // cannot leave the disposal path behind.
-export const KEYED_SLICES = ['players', 'reforge', 'statWeights', 'bulk'] as const;
+export const KEYED_SLICES = ['players', 'reforge', 'statWeights', 'statSweep', 'bulk'] as const;
 type KeyedSlice = (typeof KEYED_SLICES)[number];
 type KeyedEntry<N extends KeyedSlice> = SimState[N][number];
 type Versions<N extends KeyedSlice> = KeyedEntry<N>['v'];

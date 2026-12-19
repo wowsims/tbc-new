@@ -9,6 +9,7 @@ import {
 	BulkSimResult,
 	BulkStatConstraint,
 	ComputeStatsRequest,
+	ComputeStatsResult,
 	ErrorOutcome,
 	ErrorOutcomeType,
 	Player as PlayerProto,
@@ -24,6 +25,8 @@ import {
 	SimOptions,
 	SimPrecision,
 	SimType,
+	StatSweepRequest,
+	StatSweepResult,
 	StatWeightsRequest,
 	StatWeightsResult,
 	StatWeightsTarget,
@@ -88,7 +91,7 @@ import { subscribeStatsInputs, subscribeUiField } from './state/subscriptions';
 import { distinct, getEnumValues } from './utils/collections';
 import { environmentOf } from './utils/env';
 import { hashString, noop, sleep } from './utils/misc';
-import { runConcurrentBulkSim, runConcurrentStatWeights, runFixedSim, runPrecisionTargetSim } from './wasm';
+import { runConcurrentBulkSim, runConcurrentStatSweep, runConcurrentStatWeights, runFixedSim, runPrecisionTargetSim } from './wasm';
 import { ROUND_BLOCK_ITERATIONS, ROUND_DEFAULT_TARGET_ERROR_PCT } from './wasm/rounds_constants_auto_gen';
 import { generateRequestId, WorkerPool, WorkerProgressCallback } from './workers/worker_pool';
 
@@ -755,6 +758,18 @@ export class Sim {
 		return result.raidStats!.parties[0].players[0];
 	}
 
+	// The stats of `raidProto`, a raid from getModifiedRaidProto() the caller has edited, without touching the players' own
+	// current stats or metadata. An error comes back in `errorResult` for the caller to raise.
+	async computeRaidStats(raidProto: RaidProto): Promise<ComputeStatsResult> {
+		await this.waitForInit();
+		return this.workerPool.computeStats(
+			ComputeStatsRequest.create({
+				raid: raidProto,
+				encounter: this.encounter.toProto(),
+			}),
+		);
+	}
+
 	// This should be invoked internally whenever stats might have changed.
 	private characterStatsVersion = 0;
 
@@ -921,6 +936,26 @@ export class Sim {
 			} finally {
 				this.signalManager.unregisterRunning(signals);
 			}
+		}
+	}
+
+	// One stat's sweep, as a stat sweep run. A run that fails or is aborted comes back with its error set and the lanes
+	// that left before it.
+	async statSweep(request: StatSweepRequest, onProgress: WorkerProgressCallback): Promise<StatSweepResult> {
+		this.requireRunnableSetup();
+		await this.waitForInit();
+
+		const signals = this.signalManager.registerRunning(RequestTypes.StatSweep);
+		try {
+			return (await this.shouldUseWasmConcurrency())
+				? await runConcurrentStatSweep(request, this.workerPool, onProgress, signals)
+				: await this.workerPool.statSweepAsync(request, onProgress, signals);
+		} catch (error) {
+			if (error instanceof SimError) throw error;
+			console.error(error);
+			throw new Error('Something went wrong running the stat sweep. Reload the page and try again.');
+		} finally {
+			this.signalManager.unregisterRunning(signals);
 		}
 	}
 
