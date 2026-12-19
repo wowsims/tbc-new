@@ -2457,6 +2457,51 @@
 					"title": "Saved EP weights"
 				}
 			},
+			"stat_sweep": {
+				"title": "Stat Sweep",
+				"settings": "Settings",
+				"stats": {
+					"label": "Stats"
+				},
+				"range": "Range ± (points)",
+				"step": "Step (points)",
+				"min_step_note": "{{stat}} runs at a step of {{step}}, the least that changes it: TBC counts it in whole points.",
+				"run": "Run stat sweep",
+				"progress": "{{stat}} ({{current}} / {{total}})",
+				"run_label": "{{stat}} ±{{range}}",
+				"batch_label": "{{stats}} ±{{range}}",
+				"capped_label": "{{label}} (capped at {{added}})",
+				"metric": "Plotted metric",
+				"show_spread": "Show spread",
+				"show_spread_tooltip": "Shades ± 1 standard deviation of a fight's value around each line.",
+				"current_value": "Current value",
+				"added_axis": "Points added",
+				"tooltip_total": "{{stat}} {{total}} ({{added}})",
+				"tooltip_added": "{{stat}} {{added}}",
+				"tooltip_value": "{{value}} ± {{stdev}}",
+				"tooltip_value_capped": "{{value}} ± {{stdev}} (capped)",
+				"band_key": "Shaded: ± 1 standard deviation of a fight's {{metric}}",
+				"empty": "Run a stat sweep to plot {{metric}} across each stat's range.",
+				"export_csv": "Export CSV",
+				"stopped": "Stat sweep stopped by another run. Its finished steps are kept.",
+				"history": {
+					"title": "History",
+					"delete": "Delete {{label}}",
+					"delete_batch": "Delete every run of {{label}}",
+					"show": "Show {{label}}",
+					"hide": "Hide {{label}}",
+					"show_hidden": "Show {{label}}, some runs are hidden",
+					"more_stats": "{{stats}} +{{count}}",
+					"metric": "The metric plotted when this run started, which Target ± followed",
+					"empty": "No saved stat sweeps yet."
+				},
+				"precision": {
+					"iterations_tooltip": "Iterations per step. Empty uses the sim's iteration setting.",
+					"target": "Target ± ({{metric}})",
+					"target_tooltip": "Keeps simulating each step until the 90% ± of its {{metric}} is at most this value. A run follows the metric plotted when it starts.",
+					"max_multiplier_tooltip": "The most iterations a step may run, in thousands. Empty sets no cap."
+				}
+			},
 			"suggest_reforges": {
 				"title": "Suggest Gems",
 				"tooltip": "Change Gem Optimizer settings",

@@ -5,11 +5,12 @@
 // Load order is a contract; do not reorder:
 //   defaults → saved localStorage settings → URL-hash link import (partial
 //   imports keep the rest) → clear hash → default player name → subscribe
-//   autosave LAST (so initialization doesn't re-store) → stat-weight settings.
+//   autosave LAST (so initialization doesn't re-store) → stat-weight and stat sweep settings.
 import { IndividualSimSettings } from '@generated/proto/ui';
 
 import type { SimSettingCategories } from '../constants/sim_settings';
 import type { Player } from '../player/player';
+import type { StatSweepSettings } from '../settings/stat_sweep_settings';
 import type { StatWeightActionSettings } from '../settings/stat_weight_settings';
 import { batch } from './batch';
 import { parseLegacySettingsJson } from './legacy_settings';
@@ -37,6 +38,7 @@ export function loadIndividualSettings(
 		// Store subscription whose fires trigger an autosave of the full envelope.
 		autosaveSubscribe: StoreSubscribe;
 		statWeightSettings: StatWeightActionSettings;
+		statSweepSettings: StatSweepSettings;
 	},
 ) {
 	const env = opts.player.sim.env;
@@ -76,6 +78,7 @@ export function loadIndividualSettings(
 			opts.autosaveSubscribe(schedulePersist);
 
 			opts.statWeightSettings.load();
+			opts.statSweepSettings.load();
 		}),
 	);
 

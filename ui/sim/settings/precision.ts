@@ -1,4 +1,4 @@
-import type { SimOptions, StatWeightsRequest } from '@generated/proto/api';
+import type { SimOptions, StatSweepRequest, StatWeightsRequest } from '@generated/proto/api';
 import { PrecisionMode as SavedPrecisionMode, type SavedStatWeightSettings } from '@generated/proto/ui';
 
 import type { PrecisionMode, SimSettingsSlice } from '../state/sim_store';
@@ -24,6 +24,8 @@ export const simMaxIterations = ({ iterations, precision }: SimOptions) => {
 
 export const isStatWeightsPrecisionRun = (request: StatWeightsRequest) => !!request.target;
 
+export const isStatSweepPrecisionRun = (request: StatSweepRequest) => !!request.target;
+
 /** Whether a run can start at `precision`: Target ± needs a target above 0. */
 export const precisionRunnable = ({ precisionMode, target }: PrecisionSettings) => precisionMode !== 'target' || target > 0;
 
@@ -36,7 +38,7 @@ export const precisionModeFromProto = (saved: SavedPrecisionMode, unset: Precisi
 export const precisionModeToProto = (mode: PrecisionMode): SavedPrecisionMode =>
 	mode === 'target' ? SavedPrecisionMode.PrecisionModeTarget : SavedPrecisionMode.PrecisionModeIterations;
 
-// The fields the saved stat weights settings hold.
+// The fields the saved stat weights and stat sweep settings share.
 type SavedPrecision = Pick<SavedStatWeightSettings, 'precisionMode' | 'iterations' | 'targetCi' | 'maxIterationMultiplier'>;
 
 // Proto3 cannot tell an unset field from 0. Saved precision always carries its mode, so settings without one were saved

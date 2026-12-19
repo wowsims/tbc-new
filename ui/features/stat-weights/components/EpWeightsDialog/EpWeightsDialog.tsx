@@ -1,3 +1,4 @@
+import { PrecisionOptions, type PrecisionText } from '@features/components/PrecisionOptions';
 import { showsEpRatios } from '@features/results/model/sim_results';
 import { runningPrecisionLine } from '@features/results/model/target_precision';
 import { ErrorOutcomeType, type StatWeightsResult } from '@generated/proto/api';
@@ -38,9 +39,10 @@ import { EpReferenceOptions } from './EpReferenceOptions';
 import { type EpStatProgressHandle, HandleEpStatProgress } from './EpStatProgress';
 import { EpWeightsOptions } from './EpWeightsOptions';
 import { EpWeightsTable } from './EpWeightsTable';
-import { PrecisionOptions } from './PrecisionOptions';
 import { StatsType } from './types';
 import { buildEpColumns, EP_TOOLTIP_ID } from './utils';
+
+const precisionText: PrecisionText = key => i18n.t(`sidebar.buttons.stat_weights.precision.${key}`);
 
 export interface EpWeightsDialogProps {
 	open: boolean;
@@ -244,9 +246,13 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 						<>
 							<EpReferenceOptions epStats={epStats} epReferenceStat={epReferenceStat} displayMetrics={displayMetrics} />
 							<PrecisionOptions
-								settings={settings}
+								model={settings}
+								storeSubscribe={subscribeStatWeightsChange}
 								precisionMode={precision.precisionMode}
 								defaultIterations={defaultIterations}
+								idPrefix="ep-precision"
+								text={precisionText}
+								maxDecimalDigits={4}
 								disabled={isRunning}
 							/>
 						</>

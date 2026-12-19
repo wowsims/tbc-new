@@ -8643,6 +8643,172 @@
 							"additionalProperties": false,
 							"required": ["title", "modal", "precision", "saved_ep_weights"]
 						},
+						"stat_sweep": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"settings": {
+									"type": "string"
+								},
+								"stats": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label"]
+								},
+								"range": {
+									"type": "string"
+								},
+								"step": {
+									"type": "string"
+								},
+								"min_step_note": {
+									"type": "string"
+								},
+								"run": {
+									"type": "string"
+								},
+								"progress": {
+									"type": "string"
+								},
+								"run_label": {
+									"type": "string"
+								},
+								"batch_label": {
+									"type": "string"
+								},
+								"capped_label": {
+									"type": "string"
+								},
+								"metric": {
+									"type": "string"
+								},
+								"show_spread": {
+									"type": "string"
+								},
+								"show_spread_tooltip": {
+									"type": "string"
+								},
+								"current_value": {
+									"type": "string"
+								},
+								"added_axis": {
+									"type": "string"
+								},
+								"tooltip_total": {
+									"type": "string"
+								},
+								"tooltip_added": {
+									"type": "string"
+								},
+								"tooltip_value": {
+									"type": "string"
+								},
+								"tooltip_value_capped": {
+									"type": "string"
+								},
+								"band_key": {
+									"type": "string"
+								},
+								"empty": {
+									"type": "string"
+								},
+								"export_csv": {
+									"type": "string"
+								},
+								"stopped": {
+									"type": "string"
+								},
+								"history": {
+									"type": "object",
+									"properties": {
+										"title": {
+											"type": "string"
+										},
+										"delete": {
+											"type": "string"
+										},
+										"delete_batch": {
+											"type": "string"
+										},
+										"show": {
+											"type": "string"
+										},
+										"hide": {
+											"type": "string"
+										},
+										"show_hidden": {
+											"type": "string"
+										},
+										"more_stats": {
+											"type": "string"
+										},
+										"metric": {
+											"type": "string"
+										},
+										"empty": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["title", "delete", "delete_batch", "show", "hide", "show_hidden", "more_stats", "metric", "empty"]
+								},
+								"precision": {
+									"type": "object",
+									"properties": {
+										"iterations_tooltip": {
+											"type": "string"
+										},
+										"target": {
+											"type": "string"
+										},
+										"target_tooltip": {
+											"type": "string"
+										},
+										"max_multiplier_tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["iterations_tooltip", "target", "target_tooltip", "max_multiplier_tooltip"]
+								}
+							},
+							"additionalProperties": false,
+							"required": [
+								"title",
+								"settings",
+								"stats",
+								"range",
+								"step",
+								"min_step_note",
+								"run",
+								"progress",
+								"run_label",
+								"batch_label",
+								"capped_label",
+								"metric",
+								"show_spread",
+								"show_spread_tooltip",
+								"current_value",
+								"added_axis",
+								"tooltip_total",
+								"tooltip_added",
+								"tooltip_value",
+								"tooltip_value_capped",
+								"band_key",
+								"empty",
+								"export_csv",
+								"stopped",
+								"history",
+								"precision"
+							]
+						},
 						"suggest_reforges": {
 							"type": "object",
 							"properties": {
@@ -8761,7 +8927,7 @@
 						}
 					},
 					"additionalProperties": false,
-					"required": ["simulate", "stat_weights", "suggest_reforges"]
+					"required": ["simulate", "stat_weights", "stat_sweep", "suggest_reforges"]
 				},
 				"header": {
 					"type": "object",
