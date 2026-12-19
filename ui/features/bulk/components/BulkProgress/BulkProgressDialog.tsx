@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { cancelBulkBatch, subscribeBulkProgress } from '../../model/run';
 import { BulkProgressMessage } from './BulkProgressMessage';
+import { BulkProgressSteps } from './BulkProgressSteps';
 
 /** One element, so the dialog's own state changes only when the stage does. */
 const MESSAGE = <BulkProgressMessage />;
@@ -35,6 +36,7 @@ export const BulkProgressDialog = () => {
 			title="Bulk Sim"
 			state={{ stage: state.stage, message: state.hasMessage ? MESSAGE : undefined }}
 			hasProgressBar
+			belowBar={<BulkProgressSteps />}
 			onCancel={() => void cancelBulkBatch(host)}
 			ref={barRef}
 		/>

@@ -19,7 +19,7 @@ const migrateLegacyDebuffs = (json: any): any => {
 	};
 };
 
-const savedSettingsCodec: SavedDataCodec<SavedSettings> = {
+export const savedSettingsCodec: SavedDataCodec<SavedSettings> = {
 	toJson: settings => SavedSettings.toJson(settings),
 	fromJson: (json, options) => SavedSettings.fromJson(migrateLegacyDebuffs(json), options),
 };

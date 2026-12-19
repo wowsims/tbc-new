@@ -7,15 +7,24 @@ import { BULK_SIM_DEFAULT_TOP_RESULTS } from '@sim/wasm/bulk_sim/constants_auto_
 import { BooleanPicker } from '@ui-kit/BooleanPicker';
 import { NumberPicker } from '@ui-kit/NumberPicker';
 
+import { useBulkMode } from '../../hooks/useBulkMode';
 import { useBulkState } from '../../hooks/useBulkState';
 import { bulkCombinationsLimit } from '../../model/limits';
+import { bulkRunsBuilds } from '../../model/mode';
 import { setBulkTopResults } from '../../model/top_results';
 
-// The number field holds 1 up to the combinations limit, which also keeps it inside the request's int32. Unticking All
-// starts again from 5.
+const modeTopResults = (player: Player<any>): number => {
+	const slice = bulkState(player);
+	return bulkRunsBuilds(player.sim.store.getState().ui.showPowerTools, slice.mode) ? slice.buildsTopResults : slice.gearTopResults;
+};
+
+// The running mode's own cap. The number field holds 1 up to the combinations limit, which also keeps it inside the
+// request's int32. Unticking All starts again from 5.
 export const BulkTopResultsField = () => {
 	const player = usePlayer();
-	const all = useBulkState(slice => slice.gearTopResults === 0);
+	const { builds } = useBulkMode();
+	const mode = builds ? 'builds' : 'gear';
+	const all = useBulkState(slice => (builds ? slice.buildsTopResults : slice.gearTopResults) === 0);
 	const max = bulkCombinationsLimit(player.sim.isNative);
 	return (
 		<div className="flex items-end gap-4" data-testid="bulk-top-results">
@@ -29,9 +38,9 @@ export const BulkTopResultsField = () => {
 					positive: true,
 					showZeroes: false,
 					storeSubscribe: subscribeBulkTopResults,
-					getValue: subject => bulkState(subject).gearTopResults,
-					setValue: (subject, entered) => setBulkTopResults(subject, Math.min(max, Math.max(1, entered))),
-					enableWhen: subject => bulkState(subject).gearTopResults !== 0,
+					getValue: modeTopResults,
+					setValue: (subject, entered) => setBulkTopResults(subject, mode, Math.min(max, Math.max(1, entered))),
+					enableWhen: subject => modeTopResults(subject) !== 0,
 				}}
 			/>
 			<BooleanPicker<Player<any>>
@@ -41,7 +50,7 @@ export const BulkTopResultsField = () => {
 					label: i18n.t('bulk_tab.settings.top_results.all'),
 					layout: 'inline',
 					value: all,
-					onChange: checked => setBulkTopResults(player, checked ? 0 : BULK_SIM_DEFAULT_TOP_RESULTS),
+					onChange: checked => setBulkTopResults(player, mode, checked ? 0 : BULK_SIM_DEFAULT_TOP_RESULTS),
 				}}
 			/>
 		</div>

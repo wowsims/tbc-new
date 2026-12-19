@@ -39,6 +39,21 @@ export const readSavedDataEntry = <T>(name: string, json: JsonValue, codec: Save
 	return { name, data, json: JSON.stringify(codec.toJson(data)) };
 };
 
+// The entries of a parsed slot, for a reader outside React. Anything but a record holds none.
+export const savedDataEntries = <T>(value: unknown, codec: SavedDataCodec<T>): Array<SavedDataEntry<T>> => {
+	const stored = parseStoredRecord(value);
+	const parsed: Array<SavedDataEntry<T>> = [];
+	for (const name in stored) {
+		try {
+			parsed.push(readSavedDataEntry(name, stored[name], codec));
+		} catch (error) {
+			// One unreadable entry must not cost the user the rest of the slot.
+			console.warn('Failed parsing saved data: ', stored[name], error);
+		}
+	}
+	return parsed;
+};
+
 // One saved-data slot: `Record<name, toJson(data)>` under one key, which is the shape every
 // `SavedDataManager` has always written. Only the key and the codec vary between slots.
 export const useSavedData = <T>(key: string, codec: SavedDataCodec<T>): UseSavedDataResult<T> => {
@@ -49,18 +64,7 @@ export const useSavedData = <T>(key: string, codec: SavedDataCodec<T>): UseSaved
 	const storedRef = useRef(stored);
 	storedRef.current = stored;
 
-	const entries = useMemo(() => {
-		const parsed: Array<SavedDataEntry<T>> = [];
-		for (const name in stored) {
-			try {
-				parsed.push(readSavedDataEntry(name, stored[name], codecRef.current));
-			} catch (error) {
-				// One unreadable entry must not cost the user the rest of the slot.
-				console.warn('Failed parsing saved data: ', stored[name], error);
-			}
-		}
-		return parsed;
-	}, [stored]);
+	const entries = useMemo(() => savedDataEntries(stored, codecRef.current), [stored]);
 	const storedNames = useMemo(() => Object.keys(stored ?? {}), [stored]);
 
 	// Every write patches the stored record rather than rebuilding it from `entries`, which would

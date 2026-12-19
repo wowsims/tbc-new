@@ -996,7 +996,34 @@
 				"label": "Top results",
 				"tooltip": "How many results each encounter ranks. The batch drops a result early once it cannot reach them. With All, nothing is dropped and every result runs until its order is settled.",
 				"all": "All"
-			}
+			},
+			"encounters": {
+				"current": "Current encounter",
+				"presets": "Presets",
+				"saved": "Saved",
+				"empty": "No preset or saved encounters yet. Save one in Encounter to run it too.",
+				"duplicate": "Same as {{encounter}}",
+				"targets": "{{count}} targets",
+				"targets_one": "{{count}} target",
+				"targets_other": "{{count}} targets"
+			},
+			"runs": {
+				"builds": "{{bundles}} × {{encounters}}",
+				"bundles": "{{count}} bundles",
+				"bundles_one": "{{count}} bundle",
+				"bundles_other": "{{count}} bundles",
+				"encounters": "{{count}} encounters",
+				"encounters_one": "{{count}} encounter",
+				"encounters_other": "{{count}} encounters",
+				"total": "{{runs}} runs",
+				"total_one": "{{runs}} run",
+				"total_other": "{{runs}} runs",
+				"tick": "Tick at least one row under {{column}} to run.",
+				"second_build": "Tick a second build to compare."
+			},
+			"gear_setups_count": "{{amount}} Gear setups",
+			"gear_setups_count_one": "{{amount}} Gear setup",
+			"gear_setups_count_other": "{{amount}} Gear setups"
 		},
 		"progress": {
 			"total_combinations": "{{count}} total combinations.",
@@ -1010,7 +1037,9 @@
 			"sort_step": "Sorting top {{count}}",
 			"iterations_complete": "{{completed}} / {{total}}<br />iterations complete",
 			"seconds_remaining": "{{seconds}} seconds remaining",
-			"time_remaining": "{{time}} remaining"
+			"time_remaining": "{{time}} remaining",
+			"status": "Status",
+			"done": "Done"
 		},
 		"notifications": {
 			"bulk_sim_cancelled": "Bulk sim cancelled.",
@@ -1033,12 +1062,81 @@
 			"current_gear": "Current Gear",
 			"margin_of_error": "95% confidence interval of the mean DPS. Rankings closer than this can change between runs.",
 			"tied_group": "Statistically tied — the order within this group can change between runs",
-			"skipped_by_constraints": "{{skipped}} of {{total}} gear sets skipped for failing a stat constraint."
+			"skipped_by_constraints": "{{skipped}} of {{total}} gear sets skipped for failing a stat constraint.",
+			"build_equipped": "Batch build equipped!",
+			"gear_unchanged": "No gear changes",
+			"encounters": "Encounters",
+			"encounters_caption": "The best set's DPS and its gain over your current gear, per encounter. Pick one to see its ranking.",
+			"encounters_caption_best": "The best set's DPS per encounter. Pick one to see its ranking.",
+			"current": "Current",
+			"gear": "Gear:",
+			"grouped_gear_set": "{{name}} ({{group}})",
+			"phased_gear_set": "{{name}} ({{phase}})",
+			"grouped_phased_gear_set": "{{name}} ({{group}}, {{phase}})",
+			"current_talents": "Current talents",
+			"current_rotation": "Current rotation",
+			"current_settings": "Current settings",
+			"talents": "Talents:",
+			"rotation": "Rotation:",
+			"settings": "Settings:"
 		},
 		"import_modal": {
 			"title": "Bag Item Import",
 			"description_line1": "Import bag items from a JSON file, which can be created by the WowSimsExporter in-game AddOn.",
 			"description_line2": "To import, upload the file or paste the text below, then click, 'Import'."
+		},
+		"modes": {
+			"gear": {
+				"label": "Gear",
+				"description": "Best gear for your current talents and encounter"
+			},
+			"builds": {
+				"label": "Builds",
+				"description": "Best gear and talents across encounters"
+			}
+		},
+		"builds": {
+			"columns": {
+				"builds": {
+					"title": "Builds",
+					"hint": "Each bundle runs its gear set as saved, gems included, with its own talents, rotation and settings."
+				},
+				"encounters": {
+					"title": "Encounters",
+					"hint": "Every ticked bundle runs on each encounter, and each encounter gets its own ranking."
+				}
+			},
+			"bundles": {
+				"current": "Current bundle",
+				"new": "New bundle",
+				"dialog_new": "New bundle",
+				"dialog_edit": "Edit bundle",
+				"save": "Save",
+				"edit": "Edit {{bundle}}",
+				"delete": "Delete {{bundle}}",
+				"delete_confirm": "Delete {{bundle}}?",
+				"duplicate": "Same as {{bundle}}",
+				"name": "Name",
+				"name_taken": "Name already used",
+				"missing": "Missing: {{parts}}",
+				"unavailable": "Not available right now: {{parts}}",
+				"missing_part": "{{part}} \"{{name}}\"",
+				"missing_pick": "{{name}} (missing)",
+				"unavailable_pick": "{{name}} (not available)",
+				"missing_pick_help": "Pick a replacement.",
+				"replace_others_one": "Also use it in {{count}} other bundle missing \"{{name}}\"",
+				"replace_others_other": "Also use it in {{count}} other bundles missing \"{{name}}\"",
+				"fix": "Fix",
+				"fix_label": "Fix {{bundle}}",
+				"replace_others": "Also use it in {{count}} other bundles missing \"{{name}}\""
+			},
+			"parts": {
+				"encounter": "Encounter",
+				"gear_set": "Gear set",
+				"talents": "Talents",
+				"rotation": "Rotation",
+				"settings": "Settings"
+			}
 		}
 	},
 	"rotation_tab": {

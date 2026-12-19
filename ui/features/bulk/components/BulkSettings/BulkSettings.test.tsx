@@ -35,7 +35,7 @@ const mount = (reforger: unknown = null, { powerTools = false, combinations = 0 
 	const gear = { getEquippedItem: (slot: ItemSlot) => (slot === ItemSlot.ItemSlotFinger1 ? RING : null) };
 	seedKeyed(store, 'players', STORE_KEY, { gear, v: zeroVersions(PLAYER_FIELDS) } as never);
 	const player = {
-		sim: { store, isNative: false, env: { storage: localStorage } },
+		sim: { store, isNative: false, env: { storage: localStorage }, waitForInit: () => Promise.resolve() },
 		storeKey: STORE_KEY,
 		getGear: () => gear,
 		getClass: () => Class.ClassWarrior,

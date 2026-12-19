@@ -4,19 +4,21 @@ import i18n from '@i18n/config';
 import { BulkSimItemSlot, getBulkPlayerCanDualWield } from '@sim/bulk/utils';
 import { usePlayer, useSimHost } from '@sim/context/SimHostContext';
 import { usePlayerStore } from '@sim/hooks/usePlayerStore';
+import { useSimReady } from '@sim/hooks/useSimReady';
 import { Accordion, AccordionItem } from '@ui-kit/Accordion';
 import { Button } from '@ui-kit/Button';
 import { EnumPicker } from '@ui-kit/EnumPicker';
 import { TabPanelColumns } from '@ui-kit/TabPanelColumns';
 import { useEffect } from 'react';
 
+import { useBulkBuildsPlan } from '../../context/BulkBuildsContext';
 import { useBulkMode } from '../../hooks/useBulkMode';
 import { BULK_SETTINGS_GROUP, useBulkSettingsGroups } from '../../hooks/useBulkSettingsGroups';
 import { useBulkState } from '../../hooks/useBulkState';
 import { bulkCombinationsLimit, bulkIterationsLimit } from '../../model/limits';
 import { frozenItemSlot } from '../../model/picker_groups';
 import { runBulkBatch } from '../../model/run';
-import { canRunBatch } from '../../model/selectors';
+import { canRunBatch, canRunBuildsBatch } from '../../model/selectors';
 import { setBulkFrozenItem, setBulkFrozenWeaponSlot } from '../../model/settings';
 import { bulkTopResults } from '../../model/top_results';
 import { BulkStatConstraints } from '../BulkStatConstraints';
@@ -55,10 +57,17 @@ export const BulkSettings = () => {
 	const frozenItems = useBulkState(slice => slice.frozenItems);
 	const frozenWeaponSlot = useBulkState(slice => slice.frozenWeaponSlot);
 	const { powerTools } = useBulkMode();
+	// In Builds mode the count comes off the plan a `BulkBuildsProvider` above builds.
+	const builds = useBulkBuildsPlan()?.count ?? null;
+	const ready = useSimReady();
+	const isRunning = useBulkState(slice => slice.isRunning);
 	// The iterations gate needs power tools, which hold the Top results control that lowers it. Without them the batch
 	// gates on the combinations limit alone, and past the iterations limit the count only warns.
 	const iterationsLimit = powerTools ? bulkIterationsLimit(player.sim.isNative) : Number.POSITIVE_INFINITY;
-	const canRun = useBulkState(slice => canRunBatch(slice, bulkCombinationsLimit(player.sim.isNative), iterationsLimit, bulkTopResults(powerTools, slice)));
+	const canRunGear = useBulkState(slice =>
+		canRunBatch(slice, bulkCombinationsLimit(player.sim.isNative), iterationsLimit, bulkTopResults(powerTools, slice)),
+	);
+	const canRun = builds ? ready && canRunBuildsBatch(isRunning, builds, bulkCombinationsLimit(player.sim.isNative), iterationsLimit) : canRunGear;
 	const gear = usePlayerStore('gear');
 	const [openGroups, setOpenGroups] = useBulkSettingsGroups();
 
@@ -88,63 +97,66 @@ export const BulkSettings = () => {
 		<TabPanelColumns.Right>
 			<div className="sticky top-sim-header pt-6 lg:max-h-bulk-settings-max-h lg:overflow-y-auto">
 				<div className="grid gap-6 border border-border bg-background p-4" data-testid="bulk-settings-container">
-					<CombinationsCount />
+					<CombinationsCount builds={builds} ready={ready} />
 					{powerTools && <BulkTopResultsField />}
 					<Button data-testid="bulk-settings-btn" disabled={!canRun} onClick={() => void runBulkBatch(host)}>
 						{i18n.t('bulk_tab.actions.simulate_batch')}
 					</Button>
-					<Accordion value={openGroups} onValueChange={setOpenGroups}>
-						<AccordionItem
-							value={BULK_SETTINGS_GROUP.options}
-							title={i18n.t('bulk_tab.settings.groups.options')}
-							panelClassName="grid gap-6"
-							testId="bulk-settings-group-options">
-							<BulkStatConstraints />
-						</AccordionItem>
-						{host.reforger && (
+					{/* The groups set up Gear mode's candidates and their gem pre-pass, which a Builds batch does not run. */}
+					{!builds && (
+						<Accordion value={openGroups} onValueChange={setOpenGroups}>
 							<AccordionItem
-								value={BULK_SETTINGS_GROUP.reforge}
-								title={i18n.t('bulk_tab.settings.groups.reforge')}
-								testId="bulk-settings-group-reforge">
-								<p className="mb-4 text-sm">{i18n.t('bulk_tab.settings.groups.reforge_description')}</p>
-								<ReforgeSettingsPanel model={host.reforger} options={host.reforgeOptions ?? undefined} idPrefix="bulk-reforge-optimizer" />
+								value={BULK_SETTINGS_GROUP.options}
+								title={i18n.t('bulk_tab.settings.groups.options')}
+								panelClassName="grid gap-6"
+								testId="bulk-settings-group-options">
+								<BulkStatConstraints />
 							</AccordionItem>
-						)}
-						<AccordionItem
-							value={BULK_SETTINGS_GROUP.freezes}
-							title={i18n.t('bulk_tab.settings.groups.frozen_slots')}
-							panelClassName="grid gap-6"
-							testId="bulk-settings-group-freezes">
-							{FROZEN_PAIRS.map(pair => (
-								<div key={pair.id}>
-									<EnumPicker modObject={player} config={freezeItemConfig(pair)} />
-								</div>
-							))}
-							{getBulkPlayerCanDualWield(player) && (
-								<>
-									<div>
-										<EnumPicker
-											modObject={player}
-											config={{
-												id: 'freeze-weapon',
-												label: i18n.t('bulk_tab.settings.freeze_weapon.label'),
-												labelTooltip: i18n.t('bulk_tab.settings.freeze_weapon.tooltip'),
-												values: [
-													{ name: i18n.t('common.none'), value: -1 },
-													{ name: i18n.t('slots.main_hand', { ns: 'character' }), value: ItemSlot.ItemSlotMainHand },
-													{ name: i18n.t('slots.off_hand', { ns: 'character' }), value: ItemSlot.ItemSlotOffHand },
-												],
-												value: frozenWeaponSlot ?? -1,
-												onChange: (newValue: number) => setBulkFrozenWeaponSlot(player, newValue === -1 ? null : newValue),
-											}}
-										/>
-									</div>
-									<FreezeWeaponTypes slot={ItemSlot.ItemSlotMainHand} />
-									<FreezeWeaponTypes slot={ItemSlot.ItemSlotOffHand} />
-								</>
+							{host.reforger && (
+								<AccordionItem
+									value={BULK_SETTINGS_GROUP.reforge}
+									title={i18n.t('bulk_tab.settings.groups.reforge')}
+									testId="bulk-settings-group-reforge">
+									<p className="mb-4 text-sm">{i18n.t('bulk_tab.settings.groups.reforge_description')}</p>
+									<ReforgeSettingsPanel model={host.reforger} options={host.reforgeOptions ?? undefined} idPrefix="bulk-reforge-optimizer" />
+								</AccordionItem>
 							)}
-						</AccordionItem>
-					</Accordion>
+							<AccordionItem
+								value={BULK_SETTINGS_GROUP.freezes}
+								title={i18n.t('bulk_tab.settings.groups.frozen_slots')}
+								panelClassName="grid gap-6"
+								testId="bulk-settings-group-freezes">
+								{FROZEN_PAIRS.map(pair => (
+									<div key={pair.id}>
+										<EnumPicker modObject={player} config={freezeItemConfig(pair)} />
+									</div>
+								))}
+								{getBulkPlayerCanDualWield(player) && (
+									<>
+										<div>
+											<EnumPicker
+												modObject={player}
+												config={{
+													id: 'freeze-weapon',
+													label: i18n.t('bulk_tab.settings.freeze_weapon.label'),
+													labelTooltip: i18n.t('bulk_tab.settings.freeze_weapon.tooltip'),
+													values: [
+														{ name: i18n.t('common.none'), value: -1 },
+														{ name: i18n.t('slots.main_hand', { ns: 'character' }), value: ItemSlot.ItemSlotMainHand },
+														{ name: i18n.t('slots.off_hand', { ns: 'character' }), value: ItemSlot.ItemSlotOffHand },
+													],
+													value: frozenWeaponSlot ?? -1,
+													onChange: (newValue: number) => setBulkFrozenWeaponSlot(player, newValue === -1 ? null : newValue),
+												}}
+											/>
+										</div>
+										<FreezeWeaponTypes slot={ItemSlot.ItemSlotMainHand} />
+										<FreezeWeaponTypes slot={ItemSlot.ItemSlotOffHand} />
+									</>
+								)}
+							</AccordionItem>
+						</Accordion>
+					)}
 				</div>
 			</div>
 		</TabPanelColumns.Right>

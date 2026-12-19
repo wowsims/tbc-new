@@ -1,5 +1,5 @@
 import i18n from '@i18n/config';
-import type { TopGearResult } from '@sim/bulk/types';
+import type { BulkRankedResult } from '@sim/bulk/types';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import type { Player } from '@sim/player/player';
 import { patchBulkState, seedBulkSettings } from '@sim/settings/bulk_settings';
@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import englishTranslations from '../../../../../assets/locales/en/translation.json';
 
 vi.mock('./BulkResultRow', () => ({
-	BulkResultRow: ({ iterations }: { iterations: number }) => <div data-testid="row" data-iterations={iterations} />,
+	BulkResultRow: ({ results }: { results: { iterations: number } }) => <div data-testid="row" data-iterations={results.iterations} />,
 }));
 
 const { BulkResults } = await import('./BulkResults');
@@ -18,7 +18,7 @@ const { BulkResults } = await import('./BulkResults');
 const STORE_KEY = 9;
 const RUN_ITERATIONS = 30000;
 
-const result = (avg: number) => ({ gear: {}, dpsMetrics: { avg, stdev: 1 } }) as unknown as TopGearResult;
+const result = (avg: number) => ({ gear: {}, dpsMetrics: { avg, stdev: 1 } }) as unknown as BulkRankedResult;
 
 const mount = (skippedByConstraints = 0, checkedByConstraints = 0) => {
 	const store = createSimStore();
@@ -26,14 +26,24 @@ const mount = (skippedByConstraints = 0, checkedByConstraints = 0) => {
 	seedBulkSettings(player);
 	const baseline = result(1000);
 	patchBulkState(player, {
-		started: true,
-		results: {
-			chains: [[result(1100)], [baseline]],
-			originalGearResults: baseline,
-			iterations: RUN_ITERATIONS,
-			skippedByConstraints,
-			checkedByConstraints,
-		},
+		gearStarted: true,
+		gearResults: [
+			{
+				name: '',
+				isCurrent: true,
+				duration: 180,
+				durationVariation: 5,
+				results: {
+					chains: [[result(1100)], [baseline]],
+					originalGearResults: baseline,
+					referenceIsCurrent: true,
+					currentGear: baseline.gear,
+					iterations: RUN_ITERATIONS,
+					skippedByConstraints,
+					checkedByConstraints,
+				},
+			},
+		],
 	});
 	const host = { player, sim: player.sim } as never;
 	return render(

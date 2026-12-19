@@ -1,18 +1,15 @@
 import { useSavedPanel } from '@features/hooks/useSavedPanel';
 import { SavedDataTransfer } from '@features/saved-data-transfer/components/SavedDataTransfer';
-import { applySavedSettings, readSavedSettings } from '@features/settings/model/saved_settings';
-import { SavedSettings as SavedSettingsProto } from '@generated/proto/ui';
+import { applySavedSettings } from '@features/settings/model/saved_settings';
 import i18n from '@i18n/config';
 import { useSimHost, useSpecPresets } from '@sim/context/SimHostContext';
-import { useReadyStoreSubscribe } from '@sim/hooks/useReadyStoreSubscribe';
 import { useSimReady } from '@sim/hooks/useSimReady';
-import { subscribeAll, subscribePartyBuffs, subscribePlayerField, subscribeRaidField } from '@sim/state/subscriptions';
-import type { SavedDataPanelEntry } from '@ui-kit/SavedDataPanel';
 import { SavedDataPanel } from '@ui-kit/SavedDataPanel';
 import { useMemo } from 'react';
 
+import { useCurrentSettings } from '../../hooks/useCurrentSettings';
 import { useSavedSettings } from '../../hooks/useSavedSettings';
-import { serializeSettings } from './utils';
+import { serializeSettings, settingsPresets } from './utils';
 
 export const SavedSettings = () => {
 	const host = useSimHost();
@@ -21,60 +18,9 @@ export const SavedSettings = () => {
 
 	const label = i18n.t('settings_tab.saved_settings.settings');
 
-	const savedDataPresets = useMemo<Array<SavedDataPanelEntry<SavedSettingsProto>>>(() => {
-		if (!ready) return [];
-		const settingsPresets = (presets.settings ?? []).map(settings => {
-			const data = SavedSettingsProto.create({
-				race: settings.race,
-				raidBuffs: settings.raidBuffs,
-				partyBuffs: settings.partyBuffs,
-				playerBuffs: settings.buffs,
-				debuffs: settings.debuffs,
-				consumables: settings.consumables,
-				professions:
-					settings.playerOptions?.profession1 && settings.playerOptions?.profession2
-						? [settings.playerOptions.profession1, settings.playerOptions.profession2]
-						: undefined,
-				distanceFromTarget: settings.playerOptions?.distanceFromTarget,
-				reactionTimeMs: settings.playerOptions?.reactionTimeMs,
-				reactionTimeMaxMs: settings.playerOptions?.reactionTimeMaxMs,
-				channelClipDelayMs: settings.playerOptions?.channelClipDelayMs,
-				channelClipDelayMaxMs: settings.playerOptions?.channelClipDelayMaxMs,
-				inFrontOfTarget: settings.playerOptions?.inFrontOfTarget,
-				enableItemSwap: settings.playerOptions?.enableItemSwap,
-			});
-			return { name: settings.name, data, json: serializeSettings(data), tooltip: settings.tooltip, isPreset: true };
-		});
-		const itemSwapPresets = (presets.itemSwaps ?? []).map(presetItemSwap => {
-			const data = SavedSettingsProto.create({ ...readSavedSettings(host), enableItemSwap: true, itemSwap: presetItemSwap.itemSwap });
-			return { name: presetItemSwap.name, data, json: serializeSettings(data), tooltip: presetItemSwap.tooltip, isPreset: true };
-		});
-		return [...settingsPresets, ...itemSwapPresets];
-	}, [ready, host, presets]);
+	const savedDataPresets = useMemo(() => (ready ? settingsPresets(presets, host) : []), [ready, host, presets]);
 
-	const settings = useReadyStoreSubscribe(
-		subscribeAll([
-			subscribeRaidField(host.sim.raid, 'buffs'),
-			subscribeRaidField(host.sim.raid, 'debuffs'),
-			subscribePartyBuffs(host.player.getParty()!),
-			subscribePlayerField(host.player, 'buffs'),
-			subscribePlayerField(host.player, 'consumables'),
-			subscribePlayerField(host.player, 'race'),
-			subscribePlayerField(host.player, 'profession1'),
-			subscribePlayerField(host.player, 'profession2'),
-			subscribePlayerField(host.player, 'itemSwap'),
-			subscribePlayerField(host.player, 'reactionTime'),
-			subscribePlayerField(host.player, 'reactionTimeMax'),
-			subscribePlayerField(host.player, 'channelClipDelay'),
-			subscribePlayerField(host.player, 'channelClipDelayMax'),
-			subscribePlayerField(host.player, 'inFrontOfTarget'),
-			subscribePlayerField(host.player, 'distanceFromTarget'),
-			subscribePlayerField(host.player, 'healingModel'),
-		]),
-		// Reaches `player.getConsumes()`, so it dereferences a null `sim.db` before the sim is ready.
-		() => readSavedSettings(host),
-		ready,
-	);
+	const settings = useCurrentSettings();
 
 	const storage = useSavedSettings();
 	const panel = useSavedPanel({
