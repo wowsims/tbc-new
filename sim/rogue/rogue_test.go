@@ -1,12 +1,14 @@
 package rogue
 
 import (
+	"math"
 	"testing"
 
 	"github.com/wowsims/tbc/sim/common"
 	_ "github.com/wowsims/tbc/sim/common" // imported to get item effects included.
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
+	"github.com/wowsims/tbc/sim/core/simsignals"
 )
 
 func init() {
@@ -65,4 +67,40 @@ var DefaultConsumables = &proto.ConsumesSpec{
 	PotId:      22838,
 	ConjuredId: 7676,
 	OhImbueId:  27186,
+}
+
+// Dirty Deeds follows the target of each rogue spell: it counts once a spell is cast at a target below 35% health.
+func TestDirtyDeedsFollowsTheStrikesTarget(t *testing.T) {
+	encounter := core.MakeSingleTargetEncounter(0)
+	sim := core.NewSim(&proto.RaidSimRequest{
+		Raid: core.SinglePlayerRaidProto(&proto.Player{
+			Name:          "Rogue",
+			Race:          proto.Race_RaceHuman,
+			Class:         proto.Class_ClassRogue,
+			Equipment:     &proto.EquipmentSpec{},
+			TalentsString: "--0000000000000" + "2",
+			Spec:          DefaultOptions,
+		}, &proto.PartyBuffs{}, &proto.RaidBuffs{}, &proto.Debuffs{}),
+		Encounter:  encounter,
+		SimOptions: &proto.SimOptions{RandomSeed: 1},
+	}, simsignals.CreateSignals())
+	sim.Reset()
+	rogue := sim.Raid.Parties[0].Players[0].(RogueAgent).GetRogue()
+	if rogue.Talents.DirtyDeeds != 2 {
+		t.Fatalf("the talent string gives Dirty Deeds %d, want 2", rogue.Talents.DirtyDeeds)
+	}
+	target := sim.Encounter.AllTargetUnits[0]
+	strike := rogue.SinisterStrike
+	base := strike.DamageMultiplierAdditive
+
+	strike.SkipCastAndApplyEffects(sim, target)
+	if got := strike.DamageMultiplierAdditive - base; math.Abs(got) > 1e-9 {
+		t.Errorf("Sinister Strike at a target above 35%% adds %v to its damage, want 0", got)
+	}
+	for !target.IsExecutePhase35() && !sim.Step() {
+	}
+	strike.SkipCastAndApplyEffects(sim, target)
+	if got := strike.DamageMultiplierAdditive - base; math.Abs(got-0.2) > 1e-9 {
+		t.Errorf("Sinister Strike at a target below 35%% adds %v to its damage, want 0.2", got)
+	}
 }

@@ -484,14 +484,24 @@ func (mage *Mage) registerMoltenFury() {
 		ClassMask:  MageSpellsAll,
 	})
 
-	mage.RegisterResetEffect(func(sim *core.Simulation) {
+	mage.RegisterResetEffect(func(_ *core.Simulation) {
 		moltenFury.Deactivate()
-		sim.RegisterExecutePhaseCallback(func(sim *core.Simulation, isExecute int32) {
-			if isExecute == 20 {
-				moltenFury.Activate()
-			}
-		})
 	})
+
+	// The threshold is the target's health, so the bonus follows the target of each mage spell.
+	core.MakePermanent(mage.RegisterAura(core.Aura{
+		Label: "Molten Fury",
+		OnApplyEffects: func(_ *core.Aura, _ *core.Simulation, target *core.Unit, spell *core.Spell) {
+			if !spell.Matches(MageSpellsAll) {
+				return
+			}
+			if target.IsExecutePhase20() {
+				moltenFury.Activate()
+			} else {
+				moltenFury.Deactivate()
+			}
+		},
+	}))
 }
 
 func (mage *Mage) registerEmpoweredFireball() {
