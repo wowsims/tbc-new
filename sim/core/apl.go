@@ -396,7 +396,8 @@ func (rot *APLRotation) reset(sim *Simulation) {
 	rot.allowChannelRecastOnInterrupt = false
 	rot.evalGeneration++ // Invalidate any variable caches from previous iteration or initialization
 	if rot.resetActions == nil {
-		rot.resetActions = rot.allAPLActions()
+		// Prepull actions can hold state too (e.g. a Sequence), so reset them as well.
+		rot.resetActions = append(rot.allAPLActions(), rot.allPrepullActions()...)
 	}
 	for _, action := range rot.resetActions {
 		action.impl.Reset(sim)
