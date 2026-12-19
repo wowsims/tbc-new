@@ -2683,6 +2683,58 @@
 									"additionalProperties": false,
 									"required": ["label", "tooltip"]
 								},
+								"kill_share": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip"]
+								},
+								"apply_debuffs_to_adds": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip"]
+								},
+								"debuff_delay": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip"]
+								},
+								"debuff_jitter": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip"]
+								},
 								"fear_duration": {
 									"type": "object",
 									"properties": {
@@ -2710,6 +2762,10 @@
 								"adds_respawn_time",
 								"adds_lifetime",
 								"adds_spawn_delay",
+								"kill_share",
+								"apply_debuffs_to_adds",
+								"debuff_delay",
+								"debuff_jitter",
 								"fear_duration"
 							]
 						},
@@ -2752,46 +2808,7 @@
 							"additionalProperties": false,
 							"required": ["label", "tooltip"]
 						},
-						"execute_duration_25": {
-							"type": "object",
-							"properties": {
-								"label": {
-									"type": "string"
-								},
-								"tooltip": {
-									"type": "string"
-								}
-							},
-							"additionalProperties": false,
-							"required": ["label", "tooltip"]
-						},
 						"execute_duration_35": {
-							"type": "object",
-							"properties": {
-								"label": {
-									"type": "string"
-								},
-								"tooltip": {
-									"type": "string"
-								}
-							},
-							"additionalProperties": false,
-							"required": ["label", "tooltip"]
-						},
-						"execute_duration_45": {
-							"type": "object",
-							"properties": {
-								"label": {
-									"type": "string"
-								},
-								"tooltip": {
-									"type": "string"
-								}
-							},
-							"additionalProperties": false,
-							"required": ["label", "tooltip"]
-						},
-						"duration_below_high_hp": {
 							"type": "object",
 							"properties": {
 								"label": {
@@ -3015,10 +3032,7 @@
 						"duration",
 						"duration_variation",
 						"execute_duration_20",
-						"execute_duration_25",
 						"execute_duration_35",
-						"execute_duration_45",
-						"duration_below_high_hp",
 						"encounter_preset",
 						"advanced",
 						"target",
@@ -6243,21 +6257,15 @@
 								"e20": {
 									"type": "string"
 								},
-								"e25": {
-									"type": "string"
-								},
 								"e35": {
 									"type": "string"
 								},
-								"e45": {
-									"type": "string"
-								},
-								"e90": {
+								"removed": {
 									"type": "string"
 								}
 							},
 							"additionalProperties": false,
-							"required": ["e20", "e25", "e35", "e45", "e90"]
+							"required": ["e20", "e35", "removed"]
 						},
 						"totem_types": {
 							"type": "object",
@@ -9340,19 +9348,6 @@
 									"additionalProperties": false,
 									"required": ["label", "tooltip"]
 								},
-								"dur": {
-									"type": "object",
-									"properties": {
-										"label": {
-											"type": "string"
-										},
-										"tooltip": {
-											"type": "string"
-										}
-									},
-									"additionalProperties": false,
-									"required": ["label", "tooltip"]
-								},
 								"tto": {
 									"type": "object",
 									"properties": {
@@ -9381,7 +9376,7 @@
 								}
 							},
 							"additionalProperties": false,
-							"required": ["dps", "hps", "tps", "dtps", "tmi", "cod", "dur", "tto", "oom"]
+							"required": ["dps", "hps", "tps", "dtps", "tmi", "cod", "tto", "oom"]
 						},
 						"stop": {
 							"type": "string"

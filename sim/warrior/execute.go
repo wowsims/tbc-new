@@ -46,8 +46,8 @@ func (war *Warrior) registerExecute() {
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1.25,
 
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return war.StanceMatches(BerserkerStance|BattleStance) && sim.IsExecutePhase20()
+		ExtraCastCondition: func(_ *core.Simulation, target *core.Unit) bool {
+			return war.StanceMatches(BerserkerStance|BattleStance) && target.IsExecutePhase20()
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {

@@ -422,6 +422,8 @@ func (swap *ItemSwap) swapItem(sim *Simulation, slot proto.ItemSlot, isPrepull b
 	swap.unEquippedItems[slot] = oldItem
 
 	character := swap.character
+	character.addItemMobTypeStats(&oldItem, -1)
+	character.addItemMobTypeStats(&character.Equipment[slot], 1)
 
 	switch slot {
 	case proto.ItemSlot_ItemSlotRanged:

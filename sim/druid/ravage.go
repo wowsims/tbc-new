@@ -12,7 +12,6 @@ func (druid *Druid) registerRavageSpell() {
 	// the same shape as Shred's 224 / 2.25. The flat addend is the rank's own value, scaled by that
 	// multiplier the way the tooltip shows it.
 	const weaponMultiplier = 3.85
-	const highHpCritPercentBonus = 50.0
 
 	druid.Ravage = druid.RegisterSpell(Cat, core.SpellConfig{
 		SpellID:          ravageRank.SpellID,
@@ -44,10 +43,6 @@ func (druid *Druid) registerRavageSpell() {
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			if sim.IsExecutePhase90() {
-				spell.BonusCritPercent += highHpCritPercentBonus
-			}
-
 			baseDamage := ravageRank.Direct.Damage(sim) + spell.Unit.MHWeaponDamage(sim, spell.MeleeAttackPower(target))
 			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
 
@@ -56,25 +51,11 @@ func (druid *Druid) registerRavageSpell() {
 			} else {
 				spell.IssueRefund(sim)
 			}
-
-			if sim.IsExecutePhase90() {
-				spell.BonusCritPercent -= highHpCritPercentBonus
-			}
 		},
 
 		ExpectedInitialDamage: func(sim *core.Simulation, target *core.Unit, spell *core.Spell, _ bool) *core.SpellResult {
-			if sim.IsExecutePhase90() {
-				spell.BonusCritPercent += highHpCritPercentBonus
-			}
-
 			baseDamage := shared.SpellDataMin(ravageRank.Direct) + spell.Unit.AutoAttacks.MH().CalculateAverageWeaponDamage(spell.MeleeAttackPower(target))
-			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeExpectedMeleeWeaponSpecialHitAndCrit)
-
-			if sim.IsExecutePhase90() {
-				spell.BonusCritPercent -= highHpCritPercentBonus
-			}
-
-			return result
+			return spell.CalcDamage(sim, target, baseDamage, spell.OutcomeExpectedMeleeWeaponSpecialHitAndCrit)
 		},
 	})
 }

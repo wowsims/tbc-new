@@ -2,6 +2,7 @@ package warrior
 
 import (
 	"github.com/wowsims/tbc/sim/core"
+	"github.com/wowsims/tbc/sim/core/stats"
 )
 
 var heroicStrikeRank = spellData.HeroicStrike.BySpellID(29707)
@@ -77,7 +78,8 @@ func (war *Warrior) registerCleave() {
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := flatDamage + war.MHWeaponDamage(sim, spell.MeleeAttackPower(target))
-			spell.CalcCleaveDamage(sim, target, maxTargets, baseDamage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
+			read := core.StatRead{Stat: stats.AttackPower, PerPoint: war.MHWeaponDamagePerAttackPower()}
+			spell.CalcCleaveDamageReading(sim, target, maxTargets, baseDamage, read, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
 			war.consumeQueue(sim)
 			spell.DealBatchedAoeDamage(sim)
 		},

@@ -54,11 +54,7 @@ export interface EncounterSlice {
 	duration: number;
 	durationVariation: number;
 	executeProportion20: number;
-	executeProportion25: number;
 	executeProportion35: number;
-	executeProportion45: number;
-	executeProportion90: number;
-	useHealth: boolean;
 	targets: Array<TargetProto>;
 }
 
@@ -328,7 +324,6 @@ const initialState = (): SimState => ({
 	// Encounter constructor writes the default target on construction.
 	encounter: {
 		...ENCOUNTER_DEFAULTS,
-		useHealth: false,
 		targets: [],
 	},
 	players: {},

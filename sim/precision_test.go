@@ -95,45 +95,6 @@ func TestResolvedPresimMatchesPresim(t *testing.T) {
 	}
 }
 
-// The presim tank in a health fight: its presims are the healing model's and the fight's duration estimate.
-func healthFightTankRequest() *proto.RaidSimRequest {
-	request := presimTankRequest()
-	request.Encounter.UseHealth = true
-	request.Encounter.Targets[0].Stats[stats.Health] = 120000
-	request.SimOptions.Iterations = 300
-	return request
-}
-
-// Resolving a health fight's presims carries the duration estimate, so a sim of the resolved request runs no presim,
-// and a run in blocks gives the sim that presims itself.
-func TestHealthFightBlocksTakeTheResolvedEstimate(t *testing.T) {
-	request := healthFightTankRequest()
-	result := core.ResolvePresims(googleProto.Clone(request).(*proto.RaidSimRequest))
-	if result.Error != nil || !result.HasPresim {
-		t.Fatalf("presim ran %v, failed %v; want it run", result.HasPresim, result.Error)
-	}
-	if estimate := result.Request.SimOptions.HealthFightEstimate; estimate.GetAvgIterationDuration() <= 0 {
-		t.Fatalf("resolved estimate %v, want a duration above 0", estimate)
-	}
-	if again := core.ResolvePresims(googleProto.Clone(result.Request).(*proto.RaidSimRequest)); again.Error != nil || again.HasPresim {
-		t.Fatalf("resolving the resolved request presimmed %v, failed %v; want nothing left to presim", again.HasPresim, again.Error)
-	}
-
-	// A health fight with no healing model presims its duration alone.
-	unmodelled := healthFightTankRequest()
-	unmodelled.Raid.Parties[0].Players[0].HealingModel = nil
-	if plain := core.ResolvePresims(unmodelled); !plain.HasPresim || plain.Request.SimOptions.HealthFightEstimate == nil {
-		t.Fatalf("a health fight with no healing model presimmed %v, estimate %v; want both", plain.HasPresim, plain.Request.SimOptions.GetHealthFightEstimate())
-	}
-
-	one := core.RunRaidSim(googleProto.Clone(request).(*proto.RaidSimRequest))
-	three := core.RunRaidSimConcurrent(googleProto.Clone(request).(*proto.RaidSimRequest))
-	if one.Error != nil || three.Error != nil {
-		t.Fatalf("sim errors: %v, %v", one.Error, three.Error)
-	}
-	core.CompareConcurrentSimResultsTest(t, "1 worker against 3 blocks", one, three, 1e-8, 1e-9)
-}
-
 // A request with nothing to presim comes back unchanged.
 func TestResolvePresimsNothingToPresim(t *testing.T) {
 	request := presimTankRequest()

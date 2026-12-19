@@ -81,7 +81,6 @@ export interface OtherDefaults {
 	channelClipDelayMax?: number;
 	reactionTime?: number;
 	reactionTimeMax?: number;
-	highHpThreshold?: number;
 	iterationCount?: number;
 	race?: Race;
 	// TBC-only: applied by applyIndividualDefaults after the encounter defaults.

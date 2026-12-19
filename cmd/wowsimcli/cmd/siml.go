@@ -82,14 +82,17 @@ func parseFlags(flags *flag.FlagSet, args []string, n int) error {
 	return nil
 }
 
-// The JSON file at path, read as m.
+// The JSON file at path, read as m. A file with fields or enum names the protos no longer list (an Is Execute Phase
+// at 90%) reads without them, as the other CLI paths read; one with none of m's fields is not an m.
 func readJSON(path string, m googleProto.Message) error {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return err
 	}
 	if err := protojson.Unmarshal(data, m); err != nil {
-		return fmt.Errorf("%s does not read as %s: %w", path, googleProto.MessageName(m).Name(), err)
+		if lenientErr := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(data, m); lenientErr != nil || googleProto.Size(m) == 0 {
+			return fmt.Errorf("%s does not read as %s: %w", path, googleProto.MessageName(m).Name(), err)
+		}
 	}
 	return nil
 }

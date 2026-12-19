@@ -41,10 +41,10 @@ type PresimOptions struct {
 }
 
 // Runs the request's presims once, for the wasm worker call. The result's request is a clone with each presimmer's
-// outcome written into its player config, and a health fight's duration estimate into its SimOptions, so sims of the
-// clone run no presim. A request with nothing to presim comes back unchanged, and no sim runs. An outcome of 0 healing
-// is written too, marked presimmed, so no sim of the clone presims again. A failed presim, or a panic, comes back as
-// the result's error, as a sim's does. HasPresim tells whether a presim ran.
+// outcome written into its player config, so sims of the clone run no presim. A request with nothing to presim comes
+// back unchanged, and no sim runs. An outcome of 0 healing is written too, marked presimmed, so no sim of the clone
+// presims again. A failed presim, or a panic, comes back as the result's error, as a sim's does. HasPresim tells
+// whether a presim ran.
 func ResolvePresims(request *proto.RaidSimRequest) (result *proto.PresimResolveResult) {
 	defer func() {
 		if err := recover(); err != nil {
@@ -59,24 +59,15 @@ func ResolvePresims(request *proto.RaidSimRequest) (result *proto.PresimResolveR
 	return &proto.PresimResolveResult{Request: resolved, HasPresim: ran}
 }
 
-// Whether a player config of the request presims, or the request is a health fight with no duration estimate, read
-// before any sim is built. Every presimmer is a Character, so this is GetPresimOptions' own test.
+// Whether a player config of the request presims, read before any sim is built. Every presimmer is a Character, so
+// this is GetPresimOptions' own test.
 func requestNeedsPresim(request *proto.RaidSimRequest) bool {
-	if healthFightNeedsPresim(request) {
-		return true
-	}
 	for _, party := range request.Raid.GetParties() {
 		if slices.ContainsFunc(party.Players, healingModelNeedsPresim) {
 			return true
 		}
 	}
 	return false
-}
-
-// A health fight (NewEncounter's EndFightAtHealth above 0) estimates its duration with a presim, unless the request
-// carries the estimate.
-func healthFightNeedsPresim(request *proto.RaidSimRequest) bool {
-	return request.Encounter.GetUseHealth() && request.SimOptions.GetHealthFightEstimate() == nil
 }
 
 // The presims read the request only before their rounds and change only their own copy, so the request is cloned the
@@ -95,24 +86,18 @@ func resolveRequestPresims(request *proto.RaidSimRequest, signals simsignals.Sig
 		}()
 	}
 	resolved = request
-	writable := func() *proto.RaidSimRequest {
+	sim := NewSim(request, signals)
+	result := sim.runPresims(request, onStart, func(partyIdx, playerIdx int, options *PresimOptions) {
+		if options.ApplyToConfig == nil {
+			return
+		}
 		if resolved == request {
 			resolved = googleProto.Clone(request).(*proto.RaidSimRequest)
 		}
-		return resolved
-	}
-	sim := NewSim(request, signals)
-	result := sim.runPresims(request, onStart, func(partyIdx, playerIdx int, options *PresimOptions) {
-		if options.ApplyToConfig != nil {
-			options.ApplyToConfig(writable().Raid.Parties[partyIdx].Players[playerIdx])
-		}
+		options.ApplyToConfig(resolved.Raid.Parties[partyIdx].Players[playerIdx])
 	})
 	if result != nil && result.Error != nil {
 		return request, result.Error
-	}
-	// The estimate is the last presim round's, as runIterations takes it.
-	if healthFightNeedsPresim(request) && result != nil {
-		writable().SimOptions.HealthFightEstimate = &proto.HealthFightEstimate{AvgIterationDuration: result.AvgIterationDuration}
 	}
 	return resolved, nil
 }
@@ -151,8 +136,7 @@ func (sim *Simulation) runPresims(request *proto.RaidSimRequest, onStart func(),
 
 	// Nothing to presim: skip before cloning the request, which is otherwise paid
 	// by every sim (including every bulk sim candidate) for no reason.
-	doOne := sim.Encounter.EndFightAtHealth > 0 && request.SimOptions.GetHealthFightEstimate() == nil
-	if !doOne && remainingAgents == 0 {
+	if remainingAgents == 0 {
 		return nil
 	}
 	if onStart != nil {
@@ -172,7 +156,7 @@ func (sim *Simulation) runPresims(request *proto.RaidSimRequest, onStart func(),
 
 	var lastResult *proto.RaidSimResult
 
-	for doOne || remainingAgents > 0 {
+	for remainingAgents > 0 {
 		// ** Run a presim round. **
 
 		// Let each Agent modify their own settings.
@@ -216,7 +200,6 @@ func (sim *Simulation) runPresims(request *proto.RaidSimRequest, onStart func(),
 				}
 			}
 		}
-		doOne = false
 	}
 	return lastResult
 }

@@ -231,3 +231,37 @@ func TestUnresolvedConditionWarns(t *testing.T) {
 		t.Errorf("an And a constant false decides: validations = %v, want no dropped branch warning", rot.priorityListValidations[2])
 	}
 }
+
+// A rotation saved with a removed Is Execute Phase band (25%, 45%, 90%) loads it as Unknown or as the band's old
+// number. The check reads false with a warning: a row gated on it, alone or inside an 'And', is left out, so an
+// opener gated on the 90% band never runs instead of running all fight. 'Not' of it reads true: the band no longer
+// exists, and above 90% health was the opener, so 'not above 90%' held for nearly the whole fight anyway.
+func TestIsExecutePhaseRemovedBandReadsFalse(t *testing.T) {
+	removed := func(threshold proto.APLValueIsExecutePhase_ExecutePhaseThreshold) *proto.APLValue {
+		return &proto.APLValue{Value: &proto.APLValue_IsExecutePhase{IsExecutePhase: &proto.APLValueIsExecutePhase{Threshold: threshold}}}
+	}
+	row := func(condition *proto.APLValue) *proto.APLListItem {
+		return &proto.APLListItem{Action: &proto.APLAction{Condition: condition, Action: &proto.APLAction_ChangeTarget{ChangeTarget: &proto.APLActionChangeTarget{
+			NewTarget: &proto.UnitReference{Type: proto.UnitReference_Target, Index: 0},
+		}}}}
+	}
+	conditions := []*proto.APLValue{
+		removed(5),
+		removed(proto.APLValueIsExecutePhase_Unknown),
+		{Value: &proto.APLValue_And{And: &proto.APLValueAnd{Vals: []*proto.APLValue{removed(proto.APLValueIsExecutePhase_Unknown), yesNoValue()}}}},
+		{Value: &proto.APLValue_Not{Not: &proto.APLValueNot{Val: removed(4)}}},
+	}
+	config := &proto.APLRotation{Type: proto.APLRotation_TypeAPL}
+	for _, condition := range conditions {
+		config.PriorityList = append(config.PriorityList, row(condition))
+	}
+	sim := SetupFakeSim()
+	rot := sim.Raid.Parties[0].Players[0].(*FakeAgent).newAPLRotation(config)
+
+	for i := range conditions {
+		wantWarnings(t, fmt.Sprintf("row %d", i), rot.priorityListValidations[i], "the 25%, 45% and 90% bands were removed")
+	}
+	if len(rot.priorityList) != 1 || rot.priorityListIdxMap[0] != 3 || rot.priorityList[0].condition != nil {
+		t.Errorf("the rotation runs rows %v, want only the 'Not' row and with no condition", rot.priorityListIdxMap)
+	}
+}
