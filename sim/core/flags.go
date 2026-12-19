@@ -204,6 +204,8 @@ const (
 	SpellFlagSupressDoTApply                                // If present this spell will not apply dots (Used for DTR dot supression)
 	SpellFlagSwapped                                        // Indicates that this spell is not useable because it is from a currently swapped item
 	SpellFlagCastWhileIncapacitated                         // Allows the cast while the unit is incapacitated, e.g. Berserker Rage breaking a Fear.
+	SpellFlagSuppressCasterProcs                            // The Suppress Caster Procs attribute (Attributes[3] 0x10000): no ProcTrigger on the caster hears the spell's cast completing, hits, ticks or heals, which still land in full. Hand-written TBC spells set it by hand; none does yet.
+	SpellFlagSuppressTargetProcs                            // The Suppress Target Procs attribute (Attributes[3] 0x20000): no ProcTrigger on the target hears the spell's hits or ticks, which still land in full.
 	SpellFlagChannelPushback                                // Damage taken while channeling cuts the channel short (EV-0002): SpellInterrupts.ChannelInterruptFlags 0x4000, set by hand on TBC's channels.
 	SpellFlagHitCountsAsDamage                              // Not a DBC attribute. A landed hit of this spell reaches listeners that require damage dealt, though it deals none: Execute's cast attack, which rolls the equip procs as its damage does (EV-0036).
 	SpellFlagTenthResistanceTicks                           // Its ticks roll their partial resist at a tenth of the target's resistance, the level part whole (EV-0041).

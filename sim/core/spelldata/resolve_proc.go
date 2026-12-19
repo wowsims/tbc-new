@@ -16,9 +16,8 @@ type ProcOpt func(*core.Character, *core.ProcTrigger)
 // ICD and the attribute-driven gates.
 //
 // TBC's ProcTrigger has no class flags (its spells carry the sim's own ClassSpellMask, not the game
-// files' family masks), no counted-swing listener and no damage-component gate, so the decoder's
-// HearsCountedSwings and RequireDamageComponent and the row's class masks are not carried onto it. A
-// caller that needs them narrows the trigger itself.
+// files' family masks) and no counted-swing listener, so the decoder's HearsCountedSwings and the row's
+// class masks are not carried onto it. A caller that needs them narrows the trigger itself.
 //
 // The trigger's ICD is the proc category's recovery alone. On a proc trigger spell,
 // RecoveryTime is a cooldown on casting the aura, which an item or enchant never casts: Felsteel
@@ -34,16 +33,17 @@ func ProcTrigger(character *core.Character, s *Spell, handler core.ProcHandler, 
 	decoded := s.DecodeProcs()
 
 	trigger := core.ProcTrigger{
-		Name:               s.Name,
-		ActionID:           core.ActionID{SpellID: s.ID},
-		Callback:           decoded.Callback,
-		ProcMask:           decoded.ProcMask,
-		Outcome:            decoded.Outcome,
-		RequireDamageDealt: decoded.RequireDamageDealt,
-		ICD:                s.ICD(),
-		CanProcFromProcs:   s.CanProcFromProcs(),
-		ClassSpellsOnly:    s.ClassSpellsOnly(),
-		Handler:            handler,
+		Name:                   s.Name,
+		ActionID:               core.ActionID{SpellID: s.ID},
+		Callback:               decoded.Callback,
+		ProcMask:               decoded.ProcMask,
+		Outcome:                decoded.Outcome,
+		RequireDamageDealt:     decoded.RequireDamageDealt,
+		ICD:                    s.ICD(),
+		RequireDamageComponent: decoded.RequireDamageComponent,
+		CanProcFromProcs:       s.CanProcFromProcs(),
+		ClassSpellsOnly:        s.ClassSpellsOnly(),
+		Handler:                handler,
 	}
 
 	if s.IsWeaponProcAura() {
