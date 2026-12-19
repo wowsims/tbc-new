@@ -8217,10 +8217,13 @@
 					},
 					"additionalProperties": false,
 					"required": ["title", "description", "addon_link", "feature_description", "instructions", "upload_button", "import_button"]
+				},
+				"file_too_large": {
+					"type": "string"
 				}
 			},
 			"additionalProperties": false,
-			"required": ["title", "json", "wowhead", "addon"]
+			"required": ["title", "json", "wowhead", "addon", "file_too_large"]
 		},
 		"export": {
 			"type": "object",
@@ -9828,6 +9831,128 @@
 			},
 			"additionalProperties": false,
 			"required": ["precision", "warnings", "buttons", "header", "results", "character_stats"]
+		},
+		"saved_data_transfer": {
+			"type": "object",
+			"properties": {
+				"menu_label": {
+					"type": "string"
+				},
+				"export": {
+					"type": "string"
+				},
+				"import": {
+					"type": "string"
+				},
+				"export_title": {
+					"type": "string"
+				},
+				"import_title": {
+					"type": "string"
+				},
+				"export_empty": {
+					"type": "string"
+				},
+				"import_instructions": {
+					"type": "string"
+				},
+				"import_button": {
+					"type": "string"
+				},
+				"saves_as": {
+					"type": "string"
+				},
+				"already_saved": {
+					"type": "string"
+				},
+				"already_saved_as": {
+					"type": "string"
+				},
+				"unreadable": {
+					"type": "string"
+				},
+				"unreadable_one": {
+					"type": "string"
+				},
+				"unreadable_other": {
+					"type": "string"
+				},
+				"types": {
+					"type": "object",
+					"properties": {
+						"gear": {
+							"type": "string"
+						},
+						"talents": {
+							"type": "string"
+						},
+						"rotation": {
+							"type": "string"
+						},
+						"settings": {
+							"type": "string"
+						},
+						"encounter": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["gear", "talents", "rotation", "settings", "encounter"]
+				},
+				"refused": {
+					"type": "object",
+					"properties": {
+						"unreadable": {
+							"type": "string"
+						},
+						"version": {
+							"type": "string"
+						},
+						"too_large": {
+							"type": "string"
+						},
+						"wrong_type": {
+							"type": "string"
+						},
+						"other_spec": {
+							"type": "string"
+						},
+						"unknown_spec": {
+							"type": "string"
+						},
+						"empty": {
+							"type": "string"
+						},
+						"none_readable": {
+							"type": "string"
+						},
+						"storage_full": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["unreadable", "version", "too_large", "wrong_type", "other_spec", "unknown_spec", "empty", "none_readable", "storage_full"]
+				}
+			},
+			"additionalProperties": false,
+			"required": [
+				"menu_label",
+				"export",
+				"import",
+				"export_title",
+				"import_title",
+				"export_empty",
+				"import_instructions",
+				"import_button",
+				"saves_as",
+				"already_saved",
+				"already_saved_as",
+				"unreadable",
+				"unreadable_one",
+				"unreadable_other",
+				"types",
+				"refused"
+			]
 		}
 	},
 	"additionalProperties": false,
@@ -9844,7 +9969,8 @@
 		"import",
 		"export",
 		"info",
-		"sidebar"
+		"sidebar",
+		"saved_data_transfer"
 	],
 	"$schema": "http://json-schema.org/draft-07/schema#",
 	"title": "Generated Schema",

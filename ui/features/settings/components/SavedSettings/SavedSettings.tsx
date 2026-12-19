@@ -1,4 +1,5 @@
 import { useSavedPanel } from '@features/hooks/useSavedPanel';
+import { SavedDataTransfer } from '@features/saved-data-transfer/components/SavedDataTransfer';
 import { applySavedSettings, readSavedSettings } from '@features/settings/model/saved_settings';
 import { SavedSettings as SavedSettingsProto } from '@generated/proto/ui';
 import i18n from '@i18n/config';
@@ -75,9 +76,10 @@ export const SavedSettings = () => {
 		ready,
 	);
 
+	const storage = useSavedSettings();
 	const panel = useSavedPanel({
 		label,
-		storage: useSavedSettings(),
+		storage,
 		current: settings,
 		serialize: serializeSettings,
 		load: entry => applySavedSettings(host, entry.data),
@@ -89,6 +91,7 @@ export const SavedSettings = () => {
 			nameLabel={i18n.t('settings_tab.saved_settings.settings_name')}
 			saveButtonText={i18n.t('settings_tab.saved_settings.save_settings')}
 			presets={savedDataPresets}
+			headerChildren={<SavedDataTransfer type="settings" label={label} storage={storage} presets={savedDataPresets} />}
 			{...panel}
 		/>
 	);

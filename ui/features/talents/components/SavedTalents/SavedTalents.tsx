@@ -1,4 +1,5 @@
 import { useSavedPanel } from '@features/hooks/useSavedPanel';
+import { SavedDataTransfer } from '@features/saved-data-transfer/components/SavedDataTransfer';
 import type { SavedTalents as SavedTalentsProto } from '@generated/proto/ui';
 import i18n from '@i18n/config';
 import { useSimHost, useSpecPresets } from '@sim/context/SimHostContext';
@@ -33,9 +34,10 @@ export const SavedTalents = () => {
 		[ready, individualConfig, player],
 	);
 
+	const storage = useSavedTalents();
 	const panel = useSavedPanel({
 		label,
-		storage: useSavedTalents(),
+		storage,
 		current: useTalents(),
 		serialize: serializeTalents,
 		load: entry => player.setTalentsString(entry.data.talentsString),
@@ -51,6 +53,7 @@ export const SavedTalents = () => {
 			chooseNameAlert={i18n.t('talents_tab.saved_talents.alerts.choose_name')}
 			nameExistsAlert={i18n.t('talents_tab.saved_talents.alerts.name_exists')}
 			presets={presets}
+			headerChildren={<SavedDataTransfer type="talents" label={label} storage={storage} presets={presets} />}
 			{...panel}
 		/>
 	);
