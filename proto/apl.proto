@@ -178,6 +178,7 @@ message APLValue {
         APLValueSpellGCDHastedDuration spell_gcd_hasted_duration = 115;
         APLValueSpellFullCooldown spell_full_cooldown = 116;
         APLValueSpellInFlight spell_in_flight = 118;
+        APLValueSpellExpectedDpet spell_expected_dpet = 119;
 
         // Aura values
         APLValueAuraIsKnown aura_is_known = 73;
@@ -631,6 +632,10 @@ message APLValueSpellFullCooldown{
 }
 message APLValueSpellInFlight{
 	ActionID spell_id = 1;
+}
+message APLValueSpellExpectedDpet {
+	ActionID spell_id = 1;
+	UnitReference target_unit = 2;
 }
 
 message APLValueAuraIsKnown {
