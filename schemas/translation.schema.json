@@ -2696,6 +2696,45 @@
 									"additionalProperties": false,
 									"required": ["label", "tooltip"]
 								},
+								"apply_debuffs_to_adds": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip"]
+								},
+								"debuff_delay": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip"]
+								},
+								"debuff_jitter": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip"]
+								},
 								"fear_duration": {
 									"type": "object",
 									"properties": {
@@ -2724,6 +2763,9 @@
 								"adds_lifetime",
 								"adds_spawn_delay",
 								"kill_share",
+								"apply_debuffs_to_adds",
+								"debuff_delay",
+								"debuff_jitter",
 								"fear_duration"
 							]
 						},

@@ -96,7 +96,9 @@ func (env *Environment) construct(raidProto *proto.Raid, encounterProto *proto.E
 	// Apply extra debuffs from raid.
 	if raidProto.Debuffs != nil && len(env.Encounter.AllTargetUnits) > 0 {
 		for targetIdx, targetUnit := range env.Encounter.AllTargetUnits {
-			applyDebuffEffects(targetUnit, targetIdx, raidProto.Debuffs, raidProto)
+			env.Encounter.AllTargets[targetIdx].registerRaidDebuffs(func() {
+				applyDebuffEffects(targetUnit, targetIdx, raidProto.Debuffs, raidProto)
+			})
 		}
 	}
 
@@ -302,6 +304,12 @@ func (env *Environment) reset(sim *Simulation) {
 	// Targets need to be reset before the raid, so that players can check for
 	// the presence of permanent target auras in their Reset handlers.
 	env.Encounter.strandedSwings = env.Encounter.strandedSwings[:0]
+	// Cleared before any landing of the raid's debuffs reads them: a landing before the target's own reset only releases
+	// the hold, and a target AI that resets first holds another target's debuffs before that target's own reset.
+	for _, target := range env.Encounter.AllTargets {
+		target.aurasReset = false
+		target.raidDebuffsHeld = false
+	}
 	for _, target := range env.Encounter.AllTargets {
 		target.Reset(sim)
 	}

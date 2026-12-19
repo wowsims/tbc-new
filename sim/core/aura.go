@@ -53,6 +53,8 @@ type Aura struct {
 
 	MenuGroup string // A manual APL menu group, a rotation_tab.apl.submenus key.
 
+	isRaidDebuff bool // Registered by the Debuffs panel on a target (Target.registerRaidDebuffs).
+
 	Icd *Cooldown           // The internal cooldown if any
 	Dpm *DynamicProcManager // Dynamic Proc manager for proc trigger auras if any
 
@@ -143,7 +145,7 @@ func (aura *Aura) reset(sim *Simulation) {
 	aura.metrics.reset()
 	aura.fadeTime = -NeverExpires
 
-	if aura.OnReset != nil {
+	if aura.OnReset != nil && !aura.isHeldRaidDebuff() {
 		aura.OnReset(aura, sim)
 	}
 

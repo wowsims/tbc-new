@@ -182,10 +182,22 @@ func applyDebuffEffects(target *Unit, targetIdx int, debuffs *proto.Debuffs, rai
 	}
 }
 
+// A landing of the raid's debuffs (Target.ApplyRaidDebuffsAt) runs the OnReset again, and the schedule it starts
+// replaces the one still running. A tick on a target with the raid's debuffs disabled does nothing.
 func ScheduledAura(aura *Aura, options PeriodicActionOptions, raid *proto.Raid) {
+	var schedule *PendingAction
+	onAction := options.OnAction
+	options.OnAction = func(sim *Simulation) {
+		if !aura.Unit.RaidDebuffsDisabled() {
+			onAction(sim)
+		}
+	}
 	aura.OnReset = func(aura *Aura, sim *Simulation) {
 		aura.Duration = NeverExpires
-		StartPeriodicAction(sim, options)
+		if schedule != nil {
+			schedule.Cancel(sim)
+		}
+		schedule = StartPeriodicAction(sim, options)
 	}
 }
 

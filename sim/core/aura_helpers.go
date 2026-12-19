@@ -928,10 +928,20 @@ func ApplyFixedUptimeAura(aura *Aura, uptime float64, tickLength time.Duration, 
 	ticksPerAura := float64(auraDuration) / float64(tickLength)
 	chancePerTick := TernaryFloat64(uptime == 1, 1, 1.0-math.Pow(1-uptime, 1/ticksPerAura))
 
+	// A landing of the raid's debuffs (Target.ApplyRaidDebuffsAt) runs the reset effect again, and the schedules it
+	// starts replace the ones still running. A tick on a target with the raid's debuffs disabled does nothing.
+	var ticks, first *PendingAction
 	aura.Unit.RegisterResetEffect(func(sim *Simulation) {
-		StartPeriodicAction(sim, PeriodicActionOptions{
+		if ticks != nil {
+			ticks.Cancel(sim)
+			first.Cancel(sim)
+		}
+		ticks = StartPeriodicAction(sim, PeriodicActionOptions{
 			Period: tickLength,
 			OnAction: func(sim *Simulation) {
+				if aura.Unit.RaidDebuffsDisabled() {
+					return
+				}
 				if sim.RandomFloat("FixedAura") < chancePerTick {
 					aura.Activate(sim)
 					if aura.MaxStacks > 0 {
@@ -942,10 +952,13 @@ func ApplyFixedUptimeAura(aura *Aura, uptime float64, tickLength time.Duration, 
 		})
 
 		// Also try once at the start.
-		StartPeriodicAction(sim, PeriodicActionOptions{
+		first = StartPeriodicAction(sim, PeriodicActionOptions{
 			Period:   startTime,
 			NumTicks: 1,
 			OnAction: func(sim *Simulation) {
+				if aura.Unit.RaidDebuffsDisabled() {
+					return
+				}
 				if sim.RandomFloat("FixedAura") < uptime {
 					// Use random duration to compensate for increased chance collapsed into single tick.
 					randomDur := tickLength + time.Duration(float64(auraDuration-tickLength)*sim.RandomFloat("FixedAuraDur"))
