@@ -35,9 +35,16 @@ func (spell *Spell) ResistanceMultiplier(sim *Simulation, isPeriodic bool, attac
 		return 1, OutcomeEmpty
 	}
 
-	resistanceRoll := sim.RandomFloat("Partial Resist")
-
 	threshold00, threshold25, threshold50 := attackTable.GetPartialResistThresholds(spell)
+
+	// An expected-damage call takes the roll's mean instead of drawing it. The roll lands in the bucket of the
+	// first threshold it is above, so each bucket's chance is the gap between its thresholds, and a threshold
+	// past 1 is never rolled above.
+	if spell.expecting {
+		return 1 - 0.25*(min(threshold00, 1)+min(threshold25, 1)+min(threshold50, 1)), OutcomeEmpty
+	}
+
+	resistanceRoll := sim.RandomFloat("Partial Resist")
 	//if sim.Log != nil {
 	//	sim.Log("Resist thresholds: %0.04f, %0.04f, %0.04f", threshold00, threshold25, threshold50)
 	//}
