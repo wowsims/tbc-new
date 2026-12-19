@@ -991,7 +991,39 @@
 				"remove": "Remove constraint",
 				"crit_reduction_hint": "Defense, resilience and talents combined; 5.6% or more is crit immune against a level 73 boss",
 				"defense_hint": "Defense rating, the first number in the Stats panel, not the defense skill in parentheses. For crit immunity, constrain Reduced Crit Taken instead."
-			}
+			},
+			"top_results": {
+				"label": "Top results",
+				"tooltip": "How many results each encounter ranks. The batch drops a result early once it cannot reach them. With All, nothing is dropped and every result runs until its order is settled.",
+				"all": "All"
+			},
+			"encounters": {
+				"current": "Current encounter",
+				"presets": "Presets",
+				"saved": "Saved",
+				"empty": "No preset or saved encounters yet. Save one in Encounter to run it too.",
+				"duplicate": "Same as {{encounter}}",
+				"targets": "{{count}} targets",
+				"targets_one": "{{count}} target",
+				"targets_other": "{{count}} targets"
+			},
+			"runs": {
+				"builds": "{{bundles}} × {{encounters}}",
+				"bundles": "{{count}} bundles",
+				"bundles_one": "{{count}} bundle",
+				"bundles_other": "{{count}} bundles",
+				"encounters": "{{count}} encounters",
+				"encounters_one": "{{count}} encounter",
+				"encounters_other": "{{count}} encounters",
+				"total": "{{runs}} runs",
+				"total_one": "{{runs}} run",
+				"total_other": "{{runs}} runs",
+				"tick": "Tick at least one row under {{column}} to run.",
+				"second_build": "Tick a second build to compare."
+			},
+			"gear_setups_count": "{{amount}} Gear setups",
+			"gear_setups_count_one": "{{amount}} Gear setup",
+			"gear_setups_count_other": "{{amount}} Gear setups"
 		},
 		"progress": {
 			"total_combinations": "{{count}} total combinations.",
@@ -1005,14 +1037,17 @@
 			"sort_step": "Sorting top {{count}}",
 			"iterations_complete": "{{completed}} / {{total}}<br />iterations complete",
 			"seconds_remaining": "{{seconds}} seconds remaining",
-			"time_remaining": "{{time}} remaining"
+			"time_remaining": "{{time}} remaining",
+			"status": "Status",
+			"done": "Done"
 		},
 		"notifications": {
 			"bulk_sim_cancelled": "Bulk sim cancelled.",
 			"failed_to_remove_item": "Failed to remove item, please report this issue."
 		},
 		"warning": {
-			"iterations_limit": "Simming over {{limit}} iterations in the sim will take a long time or may not run at all. For larger batch sims we recommend downloading the executable and running on your machine."
+			"iterations_limit": "Simming over {{limit}} iterations in the sim will take a long time or may not run at all. For larger batch sims we recommend downloading the executable and running on your machine.",
+			"lower_top_results": "Lower Top results to sim fewer iterations."
 		},
 		"picker": {
 			"no_items": "No items selected.",
@@ -1027,12 +1062,99 @@
 			"current_gear": "Current Gear",
 			"margin_of_error": "95% confidence interval of the mean DPS. Rankings closer than this can change between runs.",
 			"tied_group": "Statistically tied — the order within this group can change between runs",
-			"skipped_by_constraints": "{{skipped}} of {{total}} gear sets skipped for failing a stat constraint."
+			"skipped_by_constraints": "{{skipped}} of {{total}} gear sets skipped for failing a stat constraint.",
+			"build_equipped": "Batch build equipped!",
+			"gear_unchanged": "No gear changes",
+			"encounters": "Encounters",
+			"encounters_caption": "The best set's DPS and its gain over your current gear, per encounter. Pick one to see its ranking.",
+			"encounters_caption_best": "The best set's DPS per encounter. Pick one to see its ranking.",
+			"current": "Current",
+			"gear": "Gear:",
+			"grouped_gear_set": "{{name}} ({{group}})",
+			"phased_gear_set": "{{name}} ({{phase}})",
+			"grouped_phased_gear_set": "{{name}} ({{group}}, {{phase}})",
+			"current_talents": "Current talents",
+			"current_rotation": "Current rotation",
+			"current_settings": "Current settings",
+			"talents": "Talents:",
+			"rotation": "Rotation:",
+			"settings": "Settings:"
 		},
 		"import_modal": {
 			"title": "Bag Item Import",
 			"description_line1": "Import bag items from a JSON file, which can be created by the WowSimsExporter in-game AddOn.",
 			"description_line2": "To import, upload the file or paste the text below, then click, 'Import'."
+		},
+		"modes": {
+			"gear": {
+				"label": "Gear",
+				"description": "Best gear for your current talents and encounter"
+			},
+			"builds": {
+				"label": "Builds",
+				"description": "Best gear and talents across encounters"
+			}
+		},
+		"builds": {
+			"columns": {
+				"builds": {
+					"title": "Builds",
+					"hint": "Each bundle runs its gear set as saved, gems included, with its own talents, rotation and settings."
+				},
+				"encounters": {
+					"title": "Encounters",
+					"hint": "Every ticked bundle runs on each encounter, and each encounter gets its own ranking."
+				}
+			},
+			"bundles": {
+				"current": "Current bundle",
+				"new": "New bundle",
+				"dialog_new": "New bundle",
+				"dialog_edit": "Edit bundle",
+				"save": "Save",
+				"edit": "Edit {{bundle}}",
+				"delete": "Delete {{bundle}}",
+				"delete_confirm": "Delete {{bundle}}?",
+				"duplicate": "Same as {{bundle}}",
+				"name": "Name",
+				"name_taken": "Name already used",
+				"missing": "Missing: {{parts}}",
+				"unavailable": "Not available right now: {{parts}}",
+				"missing_part": "{{part}} \"{{name}}\"",
+				"missing_pick": "{{name}} (missing)",
+				"unavailable_pick": "{{name}} (not available)",
+				"missing_pick_help": "Pick a replacement.",
+				"replace_others_one": "Also use it in {{count}} other bundle missing \"{{name}}\"",
+				"replace_others_other": "Also use it in {{count}} other bundles missing \"{{name}}\"",
+				"fix": "Fix",
+				"fix_label": "Fix {{bundle}}",
+				"replace_others": "Also use it in {{count}} other bundles missing \"{{name}}\""
+			},
+			"parts": {
+				"encounter": "Encounter",
+				"gear_set": "Gear set",
+				"talents": "Talents",
+				"rotation": "Rotation",
+				"settings": "Settings"
+			}
+		},
+		"compare": {
+			"button": "Compare encounters",
+			"title": "Compare encounters",
+			"short_set": "S{{number}}",
+			"readout_rank": "#{{rank}} · {{dps}} DPS",
+			"readout_current": "{{dps}} DPS",
+			"readout_spread": "±{{spread}} per fight",
+			"not_ranked": "Not ranked",
+			"table_caption": "Each set's gain over your current gear in every encounter, its DPS underneath. A dashed cell is an encounter that did not rank the set; point at a cell for its rank and spread.",
+			"table_caption_best": "Each set's loss against the encounter's best set, its DPS underneath. A dashed cell is an encounter that did not rank the set; point at a cell for its rank and spread.",
+			"table_set": "Gear set",
+			"table_build": "Build",
+			"table_legend_loss": "Loss",
+			"table_legend_none": "No change",
+			"table_legend_gain": "Largest gain in the encounter",
+			"table_legend_best": "Best in the encounter",
+			"table_legend_gap": "Not ranked in that encounter"
 		}
 	},
 	"rotation_tab": {
@@ -2317,7 +2439,8 @@
 			"instructions": "To import, paste the output from the addon below and click, 'Import'.",
 			"upload_button": "Upload File",
 			"import_button": "Import"
-		}
+		},
+		"file_too_large": "This file is too large to import."
 	},
 	"export": {
 		"title": "Export",
@@ -2770,6 +2893,40 @@
 				"state_off": "No target",
 				"inactive": "Inactive bonuses ({{count}})"
 			}
+		}
+	},
+	"saved_data_transfer": {
+		"menu_label": "Import or export",
+		"export": "Export {{type}}",
+		"import": "Import {{type}}",
+		"export_title": "Export saved {{type}}",
+		"import_title": "Import saved {{type}}",
+		"export_empty": "No saved {{type}} to export",
+		"import_instructions": "Paste the text of an export or upload its file, then tick what to save.",
+		"import_button": "Import {{count}}",
+		"saves_as": "Saves as \"{{name}}\"",
+		"already_saved": "Already saved",
+		"already_saved_as": "Already saved as \"{{name}}\"",
+		"unreadable": "{{count}} entries could not be read and are left out.",
+		"unreadable_one": "{{count}} entry could not be read and is left out.",
+		"unreadable_other": "{{count}} entries could not be read and are left out.",
+		"types": {
+			"gear": "gear sets",
+			"talents": "talents",
+			"rotation": "rotations",
+			"settings": "settings",
+			"encounter": "encounters"
+		},
+		"refused": {
+			"unreadable": "This text is not a saved data export, or part of it is missing. Nothing was saved.",
+			"version": "This export uses a format this site does not know. Nothing was saved.",
+			"too_large": "This export is too large to import. Nothing was saved.",
+			"wrong_type": "This export holds {{found}}, not {{wanted}}.",
+			"other_spec": "This export is for {{spec}}.",
+			"unknown_spec": "This export is for a spec this site does not know.",
+			"empty": "This export holds no entries.",
+			"none_readable": "None of the entries in this export could be read. Nothing was saved.",
+			"storage_full": "The browser refused to store the entries, so nothing was saved. Its storage may be full."
 		}
 	}
 }

@@ -9,6 +9,8 @@ import { Icon } from '@ui-kit/Icon';
 import { toastManager } from '@ui-kit/Toast';
 import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
 import { downloadString } from '@ui-kit/utils/dom';
+import clsx from 'clsx';
+import type { ReactNode } from 'react';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 import { trackPageView } from '../../../../tracking/utils';
@@ -18,6 +20,8 @@ import { ExporterCategoryPickers } from './ExporterCategoryPickers';
 export interface ExporterProps extends ExporterDefinition {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
+	/** A picker above the text. A `getData` of a new identity prints the text again, so the pick reaches it through a new callback. */
+	children?: ReactNode;
 }
 
 export const Exporter = ({
@@ -29,6 +33,7 @@ export const Exporter = ({
 	downloadMimeType,
 	selectCategories = false,
 	getData,
+	children,
 }: ExporterProps) => {
 	const host = useSimHost();
 	const textRef = useRef<HTMLTextAreaElement>(null);
@@ -100,8 +105,15 @@ export const Exporter = ({
 				</>
 			}>
 			{selectCategories && <ExporterCategoryPickers categories={categories.current} onChange={onCategoryChange} />}
+			{children}
 			{/* `defaultValue` for the mount, the effect above for a change while open: the popup mounts a commit after the effect first runs, so a ref write alone leaves the box empty. */}
-			<TextArea spellCheck={false} className="h-[60vh] w-full resize-none" data-testid="exporter-textarea" ref={textRef} defaultValue={data} />
+			<TextArea
+				spellCheck={false}
+				className={clsx(children ? 'h-[30vh]' : 'h-[60vh]', 'w-full resize-none')}
+				data-testid="exporter-textarea"
+				ref={textRef}
+				defaultValue={data}
+			/>
 		</Dialog>
 	);
 };

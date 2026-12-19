@@ -21,12 +21,12 @@ import {
 	UnitReference,
 	type WeaponType,
 } from '@generated/proto/common';
-import { DatabaseFilters } from '@generated/proto/ui';
+import { type BulkBuildBundle, type BulkEncounterRef, DatabaseFilters } from '@generated/proto/ui';
 import { subscribeWithSelector } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
 
 import type { BulkSimItemSlot } from '../bulk/constants_auto_gen';
-import type { BulkPickerEntry, BulkResults } from '../bulk/types';
+import type { BulkEncounterResults, BulkPickerEntry } from '../bulk/types';
 import { ENCOUNTER_DEFAULTS } from '../constants/encounter';
 import { CURRENT_PHASE } from '../constants/other';
 import type { EquippedItem } from '../proto/equipped_item';
@@ -227,6 +227,8 @@ export interface StatSweepSlice {
 	v: { settings: number };
 }
 
+export type BulkMode = 'gear' | 'builds';
+
 // Bulk (batch) sim tab, one slice per player. The autosave and the combination
 // count react to the `v` counters, never to the entry: the run fields are
 // written without a bump because the combination count writes them itself.
@@ -239,14 +241,29 @@ export interface BulkSlice {
 	frozenItems: ReadonlyMap<BulkSimItemSlot, EquippedItem | null>;
 	frozenWeaponSlot: ItemSlot.ItemSlotMainHand | ItemSlot.ItemSlotOffHand | undefined;
 	weaponTypeFilters: ReadonlyMap<ItemSlot.ItemSlotMainHand | ItemSlot.ItemSlotOffHand, WeaponType[]>;
+	// The bundles Builds mode lists below the Current bundle, in list order.
+	bundles: readonly BulkBuildBundle[];
+	// Whether the Current bundle runs. Unticked, each encounter's best row stands as the reference.
+	currentBundleChecked: boolean;
+	// The checked encounters Builds mode runs, in list order. The current one, read live, is checked by its empty-name
+	// ref.
+	encounters: readonly BulkEncounterRef[];
+	// Picked in the top navigation. Builds counts only with power tools on.
+	mode: BulkMode;
+	// How many results each mode ranks per encounter while power tools are on. A 0 is All. Without power tools Gear ranks 5.
+	gearTopResults: number;
+	buildsTopResults: number;
 	combinations: number;
-	iterations: number;
 	// Why the selection gives no combination (the engine's reason), or null when it gives some.
 	combinationsError: string | null;
 	combinationsPending: boolean;
 	isRunning: boolean;
-	started: boolean;
-	results: BulkResults | null;
+	// Whether each mode has started a run. Each mode keeps its own, and the Results pane shows those of the mode the batch runs in.
+	gearStarted: boolean;
+	buildsStarted: boolean;
+	// One per finished encounter of each mode's last run, the current one first.
+	gearResults: readonly BulkEncounterResults[] | null;
+	buildsResults: readonly BulkEncounterResults[] | null;
 	// The gear the last batch started from. The set-bonus feasibility check judges against it, not
 	// against the candidate gear a run swaps in and out of the player.
 	runGear: Gear | null;

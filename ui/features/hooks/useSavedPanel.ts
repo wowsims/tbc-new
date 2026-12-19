@@ -1,4 +1,4 @@
-import { useSavedData } from '@ui-kit/hooks/useSavedData';
+import type { UseSavedDataResult } from '@ui-kit/hooks/useSavedData';
 import type { SavedDataPanelEntry, SavedDataPanelProps } from '@ui-kit/SavedDataPanel';
 import { useCallback, useMemo, useRef } from 'react';
 
@@ -6,7 +6,7 @@ import { trackEvent } from '../../tracking/utils';
 
 export interface SavedPanelOptions<T> {
 	label: string;
-	storage: ReturnType<typeof useSavedData<T>>;
+	storage: Pick<UseSavedDataResult<T>, 'entries' | 'save' | 'remove'>;
 	current: T | null;
 	serialize: (data: T) => string;
 	load: (entry: SavedDataPanelEntry<T>) => void;

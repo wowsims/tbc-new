@@ -1,5 +1,6 @@
 import {
 	BulkSettings,
+	BulkSimRequest,
 	BulkStatConstraintOp,
 	type ComputeStatsRequest,
 	ErrorOutcome,
@@ -21,6 +22,7 @@ import type { Gear } from './proto/gear';
 import { type ReforgeOptimizeConfig, Sim, SimError } from './sim';
 import type { Env } from './state/env';
 import { encodeLinkHash } from './state/sim_links';
+import { runConcurrentBulkSim } from './wasm';
 
 const mocks = vi.hoisted(() => ({
 	raidSimAsync: vi.fn(),
@@ -509,5 +511,36 @@ describe('Sim.runBulkSim content seed', () => {
 		const stricter = BulkSettings.clone(constraintsOnly);
 		stricter.statConstraints[0].value = 175;
 		expect(await seedFor(3, constraintsOnly)).not.toBe(await seedFor(3, stricter));
+	});
+});
+
+describe('Sim.runBulkSim top results', () => {
+	const makeBulkGear = () =>
+		({
+			withoutEnchanting: () => makeBulkGear(),
+			asSpec: () => EquipmentSpec.create(),
+			asArray: () => [],
+		}) as unknown as Gear;
+
+	const requestFor = async (overrides?: { topResults?: number }) => {
+		const sim = makeSim();
+		mocks.isWasm.mockResolvedValue(true);
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		vi.spyOn(sim.raid, 'getActivePlayers').mockReturnValue([{ getGear: makeBulkGear }] as any);
+
+		const run = vi.mocked(runConcurrentBulkSim);
+		run.mockClear();
+		await sim.runBulkSim([makeBulkGear(), makeBulkGear()], () => {}, undefined, undefined, undefined, undefined, overrides).catch(() => {});
+		return run.mock.calls[0]?.[0] as BulkSimRequest | undefined;
+	};
+
+	it.each([
+		[undefined, 0, false],
+		[12, 12, false],
+		[0, 0, true],
+	])('sends top results %s as %s, all results %s', async (topResults, sent, all) => {
+		const request = await requestFor(topResults === undefined ? undefined : { topResults });
+		expect(request?.topResults).toBe(sent);
+		expect(request?.allResults).toBe(all);
 	});
 });

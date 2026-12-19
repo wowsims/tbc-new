@@ -3,6 +3,7 @@ import { SavedGearSet } from '@generated/proto/ui';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import { Stats } from '@sim/proto/stats';
 import { subscribeGated } from '@sim/state/batch';
+import { createSimStore } from '@sim/state/sim_store';
 import { act, fireEvent, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -90,6 +91,7 @@ const setup = () => {
 	host = {
 		player,
 		sim: {
+			store: createSimStore(),
 			waitForInit: () => waitForInit(),
 			db: { lookupEquipmentSpec: (spec: EquipmentSpec) => new FakeGear(spec) },
 		},

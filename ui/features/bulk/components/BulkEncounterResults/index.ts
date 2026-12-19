@@ -1,0 +1,1 @@
+export { BulkEncounterResults } from './BulkEncounterResults';

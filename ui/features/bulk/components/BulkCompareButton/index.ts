@@ -1,0 +1,1 @@
+export { BulkCompareButton } from './BulkCompareButton';

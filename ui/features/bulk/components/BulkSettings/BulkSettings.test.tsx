@@ -1,11 +1,13 @@
 import { Class, ItemSlot } from '@generated/proto/common';
+import { BulkTopResults } from '@generated/proto/ui';
 import { BulkSimItemSlot } from '@sim/bulk/constants_auto_gen';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import type { Player } from '@sim/player/player';
+import { PlayerSpecs } from '@sim/player/specs/index';
 import type { EquippedItem } from '@sim/proto/equipped_item';
-import { bulkState, seedBulkSettings } from '@sim/settings/bulk_settings';
-import { createSimStore, PLAYER_FIELDS, seedKeyed, zeroVersions } from '@sim/state/sim_store';
-import { fireEvent, render } from '@testing-library/react';
+import { bulkState, loadStoredBulkTopResults, patchBulkState, seedBulkSettings } from '@sim/settings/bulk_settings';
+import { createSimStore, patchSlice, PLAYER_FIELDS, seedKeyed, zeroVersions } from '@sim/state/sim_store';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@sim/bulk/utils', async () => {
@@ -27,12 +29,20 @@ const { BulkSettings } = await import('./BulkSettings');
 const STORE_KEY = 5;
 const RING = { id: 1, equals: () => false } as unknown as EquippedItem;
 
-const mount = (reforger: unknown = null) => {
+const mount = (reforger: unknown = null, { powerTools = false, combinations = 0 } = {}) => {
 	const store = createSimStore();
+	patchSlice(store, 'ui', { showPowerTools: powerTools });
 	const gear = { getEquippedItem: (slot: ItemSlot) => (slot === ItemSlot.ItemSlotFinger1 ? RING : null) };
 	seedKeyed(store, 'players', STORE_KEY, { gear, v: zeroVersions(PLAYER_FIELDS) } as never);
-	const player = { sim: { store, isNative: false }, storeKey: STORE_KEY, getGear: () => gear, getClass: () => Class.ClassWarrior } as unknown as Player<any>;
+	const player = {
+		sim: { store, isNative: false, env: { storage: localStorage }, waitForInit: () => Promise.resolve() },
+		storeKey: STORE_KEY,
+		getGear: () => gear,
+		getClass: () => Class.ClassWarrior,
+		getPlayerSpec: () => PlayerSpecs.DpsWarrior,
+	} as unknown as Player<any>;
 	seedBulkSettings(player);
+	patchBulkState(player, { combinations });
 	const host = { player, sim: player.sim, reforger, reforgeOptions: null, getStorageKey: (key: string) => `test-${key}` } as never;
 	const { container } = render(
 		<SimHostProvider host={host}>
@@ -117,4 +127,57 @@ describe('BulkSettings', () => {
 		expect(container.querySelector('[data-testid="reforge-settings-body"]')).not.toBeNull();
 		expect(reforgePanelProps).toHaveBeenCalledWith(expect.objectContaining({ model: reforger, idPrefix: 'bulk-reforge-optimizer' }));
 	});
+
+	it('offers the top results only with power tools on, at 5', () => {
+		mount(null, { powerTools: false });
+		expect(screen.queryByTestId('bulk-top-results')).toBeNull();
+		cleanup();
+
+		mount(null, { powerTools: true });
+		expect(topResultsInput().value).toBe('5');
+		expect(allCheckbox().getAttribute('aria-checked')).toBe('false');
+	});
+
+	it('estimates the iterations with the top results picked, warns past the limit, and stores the pick', () => {
+		const { player } = mount(null, { powerTools: true, combinations: 100 });
+
+		// The ranking's first 1,000 iterations with the ceiling dropping, then the five shown rows and the baseline to 10,000.
+		expect(screen.getByTestId('bulk-combinations-count').textContent).toContain('93,600');
+		expect(screen.queryByTestId('warning')).toBeNull();
+		expect(simulate().disabled).toBe(false);
+
+		fireEvent.click(allCheckbox());
+
+		// Every combination and the baseline to 10,000, past the web limit of 1,000,000.
+		expect(screen.getByTestId('bulk-combinations-count').textContent).toContain('1,010,000');
+		expect(screen.getByTestId('warning').getAttribute('aria-label')).toContain('lower_top_results');
+		expect(simulate().disabled).toBe(true);
+		expect(topResultsInput().disabled).toBe(true);
+		expect(loadStoredBulkTopResults(player)).toEqual(BulkTopResults.create({ gear: 0 }));
+
+		fireEvent.click(allCheckbox());
+		expect(topResultsInput().value).toBe('5');
+		expect(simulate().disabled).toBe(false);
+		fireEvent.change(topResultsInput(), { target: { value: '3' } });
+		fireEvent.blur(topResultsInput());
+
+		expect(bulkState(player).gearTopResults).toBe(3);
+		expect(loadStoredBulkTopResults(player)).toEqual(BulkTopResults.create({ gear: 3 }));
+	});
+
+	it('ranks 5 with power tools off whatever is stored, and only warns past the iterations limit', () => {
+		const { player } = mount(null, { powerTools: false, combinations: 100 });
+		act(() => patchBulkState(player, { gearTopResults: 0 }));
+
+		expect(screen.getByTestId('bulk-combinations-count').textContent).toContain('93,600');
+		act(() => patchBulkState(player, { combinations: 4_000 }));
+
+		const warning = screen.getByTestId('warning').getAttribute('aria-label')!;
+		expect(warning.includes('lower_top_results')).toBe(false);
+		expect(simulate().disabled).toBe(false);
+	});
 });
+
+const topResultsInput = () => within(screen.getByTestId('bulk-top-results')).getByRole('textbox') as HTMLInputElement;
+const allCheckbox = () => within(screen.getByTestId('bulk-top-results')).getByRole('checkbox');
+const simulate = () => screen.getByTestId('bulk-settings-btn') as HTMLButtonElement;

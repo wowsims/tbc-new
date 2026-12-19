@@ -2,7 +2,16 @@ import { ItemSlot } from '@generated/proto/common';
 import { BULK_SIM_ITEM_SLOT_TO_ITEM_SLOT_PAIRS, BulkSimItemSlot } from '@sim/bulk/utils';
 import type { Player } from '@sim/player/player';
 import type { EquippedItem } from '@sim/proto/equipped_item';
-import { loadStoredBulkSettings, seedBulkSettings, storeBulkSettings } from '@sim/settings/bulk_settings';
+import {
+	loadStoredBulkBundles,
+	loadStoredBulkEncounters,
+	loadStoredBulkMode,
+	loadStoredBulkSettings,
+	loadStoredBulkTopResults,
+	patchBulkState,
+	seedBulkSettings,
+	storeBulkSettings,
+} from '@sim/settings/bulk_settings';
 import type { IndividualSimHost } from '@sim/sim_host';
 import { subscribeBulkChange, subscribePlayerField, subscribeSimField } from '@sim/state/subscriptions';
 
@@ -40,6 +49,25 @@ const loadSettings = (player: Player<any>) => {
 		setBulkWeaponTypeFilter(player, ItemSlot.ItemSlotMainHand, settings.freezeMainhandWeaponSlots);
 		setBulkWeaponTypeFilter(player, ItemSlot.ItemSlotOffHand, settings.freezeOffhandWeaponSlots);
 		setBulkStatConstraints(player, settings.statConstraints);
+	}
+	const bundles = loadStoredBulkBundles(player);
+	if (bundles != null) {
+		patchBulkState(player, { bundles: bundles.bundles, currentBundleChecked: !bundles.currentUnchecked });
+	}
+
+	const encounters = loadStoredBulkEncounters(player);
+	if (encounters != null) {
+		patchBulkState(player, { encounters: encounters.encounters });
+	}
+
+	const mode = loadStoredBulkMode(player);
+	if (mode != null) {
+		patchBulkState(player, { mode });
+	}
+
+	const topResults = loadStoredBulkTopResults(player);
+	if (topResults != null) {
+		patchBulkState(player, { gearTopResults: topResults.gear, buildsTopResults: topResults.builds });
 	}
 };
 

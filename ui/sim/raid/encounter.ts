@@ -138,6 +138,20 @@ export class Encounter {
 		});
 	}
 
+	// What toProto gives once `proto` is loaded, without loading it.
+	static asLoaded(proto: EncounterProto): EncounterProto {
+		const copy = EncounterProto.clone(proto);
+		Encounter.updateProtoVersion(copy);
+		return EncounterProto.create({
+			duration: copy.duration,
+			durationVariation: copy.durationVariation,
+			executeProportion20: copy.executeProportion20,
+			executeProportion35: copy.executeProportion35,
+			targets: copy.targets,
+			apiVersion: CURRENT_API_VERSION,
+		});
+	}
+
 	fromProto(proto: EncounterProto) {
 		// Fix out-of-date protos before importing
 		Encounter.updateProtoVersion(proto);

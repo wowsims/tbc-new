@@ -1,4 +1,5 @@
 import { useSavedPanel } from '@features/hooks/useSavedPanel';
+import { SavedDataTransfer } from '@features/saved-data-transfer/components/SavedDataTransfer';
 import { APLRotation } from '@generated/proto/apl';
 import { SavedRotation as SavedRotationProto } from '@generated/proto/ui';
 import i18n from '@i18n/config';
@@ -54,9 +55,10 @@ export const SavedRotation = () => {
 		[player, current],
 	);
 
+	const storage = useSavedRotation();
 	const panel = useSavedPanel({
 		label,
-		storage: useSavedRotation(),
+		storage,
 		current,
 		serialize: serializeRotation,
 		load: entry => batch(() => player.setAplRotation(entry.data.rotation || APLRotation.create())),
@@ -73,6 +75,7 @@ export const SavedRotation = () => {
 			nameExistsAlert={i18n.t('rotation_tab.saved_rotations.alerts.name_exists')}
 			presets={presets}
 			isActive={isActive}
+			headerChildren={<SavedDataTransfer type="rotation" label={label} storage={storage} presets={presets} />}
 			{...panel}
 		/>
 	);
