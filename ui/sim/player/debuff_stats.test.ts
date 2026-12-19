@@ -15,9 +15,10 @@ const cases: Array<[string, Partial<Debuffs>, Expected]> = [
 		{ pseudoStats: { [PseudoStat.PseudoStatMeleeHitPercent]: 3, [PseudoStat.PseudoStatRangedHitPercent]: 3 } },
 	],
 	['regular faerie fire adds nothing', { faerieFire: TristateEffect.TristateEffectRegular }, {}],
+	['seal of the crusader adds nothing', { improvedSealOfTheCrusader: TristateEffect.TristateEffectRegular }, {}],
 	[
 		'improved seal of the crusader',
-		{ improvedSealOfTheCrusader: TristateEffect.TristateEffectRegular },
+		{ improvedSealOfTheCrusader: TristateEffect.TristateEffectImproved },
 		{
 			pseudoStats: {
 				[PseudoStat.PseudoStatMeleeCritPercent]: 3,

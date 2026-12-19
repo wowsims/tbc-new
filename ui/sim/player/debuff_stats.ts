@@ -42,7 +42,7 @@ export const characterSheetDebuffStats = (debuffs: Debuffs, exposeWeaknessAgilit
 		debuffStats = debuffStats.addPseudoStat(PseudoStat.PseudoStatRangedHitPercent, 3);
 	}
 
-	if (debuffs.improvedSealOfTheCrusader) {
+	if (debuffs.improvedSealOfTheCrusader == TristateEffect.TristateEffectImproved) {
 		debuffStats = debuffStats.addPseudoStat(PseudoStat.PseudoStatMeleeCritPercent, 3);
 		debuffStats = debuffStats.addPseudoStat(PseudoStat.PseudoStatRangedCritPercent, 3);
 		debuffStats = debuffStats.addPseudoStat(PseudoStat.PseudoStatSpellCritPercent, 3);

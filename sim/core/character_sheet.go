@@ -39,7 +39,7 @@ func CharacterSheetDebuffStats(debuffs *proto.Debuffs, exposeWeaknessAgility flo
 		result.AddStat(stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatMeleeHitPercent), 3)
 		result.AddStat(stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatRangedHitPercent), 3)
 	}
-	if debuffs.GetImprovedSealOfTheCrusader() != proto.TristateEffect_TristateEffectMissing {
+	if debuffs.GetImprovedSealOfTheCrusader() == proto.TristateEffect_TristateEffectImproved {
 		result.AddStat(stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatMeleeCritPercent), 3)
 		result.AddStat(stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatRangedCritPercent), 3)
 		result.AddStat(stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatSpellCritPercent), 3)
