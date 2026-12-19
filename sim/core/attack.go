@@ -698,10 +698,6 @@ func (aa *AutoAttacks) startPull(sim *Simulation) {
 				aa.oh.enabled = true
 				aa.oh.addWeaponAttack(sim, aa.oh.unit.TotalMeleeHasteMultiplier())
 			}
-			if aa.oh.swingAt == NeverExpires {
-				aa.oh.swingAt = DurationFromSeconds(aa.oh.curSwingSpeed / 2)
-				aa.oh.naturalReadyAt = aa.oh.swingAt
-			}
 		}
 
 		if aa.mh.IsInRange() {

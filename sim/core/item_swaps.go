@@ -373,7 +373,7 @@ func (swap *ItemSwap) SwapItems(sim *Simulation, swapSet proto.APLActionItemSwap
 		if slot == proto.ItemSlot_ItemSlotMainHand || slot == proto.ItemSlot_ItemSlotOffHand || slot == proto.ItemSlot_ItemSlotRanged {
 			weaponSlotSwapped = true
 		} else if !isReset && !isPrepull {
-			continue
+			continue // Armor swaps only before the pull, so a set swapped in then keeps its armor on for the fight.
 		}
 
 		swap.swapItem(sim, slot, isPrepull, isReset)
@@ -445,15 +445,13 @@ func (swap *ItemSwap) swapItem(sim *Simulation, slot proto.ItemSlot, isPrepull b
 			weapon := character.WeaponFromOffHand()
 			character.AutoAttacks.SetOH(weapon)
 			character.AutoAttacks.IsDualWielding = weapon.SwingSpeed != 0
-			if isPrepull {
-				// The pull starts the swings. An off hand weapon opens as one held from the start does.
-				if character.AutoAttacks.IsDualWielding {
-					character.AutoAttacks.resetOffHandSwing()
-				} else {
-					character.AutoAttacks.SetOffhandSwingAt(NeverExpires)
-				}
-			} else if !isReset {
+			if !isReset && !isPrepull {
 				character.AutoAttacks.EnableMeleeSwing(sim)
+			}
+			if !character.AutoAttacks.IsDualWielding {
+				character.AutoAttacks.SetOffhandSwingAt(NeverExpires) // No swing is due, so the next attack is the main hand's.
+			} else if isPrepull {
+				character.AutoAttacks.resetOffHandSwing() // Opens as an off hand held from the start does.
 			}
 			character.PseudoStats.CanBlock = character.OffHand().WeaponType == proto.WeaponType_WeaponTypeShield
 		}
