@@ -1,5 +1,6 @@
 import { Tabs } from '@base-ui/react/tabs';
 import { BulkBuildsColumns } from '@features/bulk/components/BulkBuildsColumns';
+import { BulkCompareButton } from '@features/bulk/components/BulkCompareButton';
 import { BulkEncounterResults } from '@features/bulk/components/BulkEncounterResults';
 import { BulkItemSearch } from '@features/bulk/components/BulkItemSearch';
 import { BulkPickerGroups } from '@features/bulk/components/BulkPickerGroups';
@@ -106,7 +107,7 @@ export const BulkTabBody = () => {
 								)}
 							</TabPanel>
 							<TabPanel value="bulkResultsTab">
-								<BulkEncounterResults selected={selectedEncounter} onSelect={selectEncounter} />
+								<BulkEncounterResults selected={selectedEncounter} onSelect={selectEncounter} footer={<BulkCompareButton />} />
 								<BulkResults selected={selectedEncounter} />
 							</TabPanel>
 						</TabPanels>

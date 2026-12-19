@@ -4035,6 +4035,78 @@
 					},
 					"additionalProperties": false,
 					"required": ["columns", "bundles", "parts"]
+				},
+				"compare": {
+					"type": "object",
+					"properties": {
+						"button": {
+							"type": "string"
+						},
+						"title": {
+							"type": "string"
+						},
+						"short_set": {
+							"type": "string"
+						},
+						"readout_rank": {
+							"type": "string"
+						},
+						"readout_current": {
+							"type": "string"
+						},
+						"readout_spread": {
+							"type": "string"
+						},
+						"not_ranked": {
+							"type": "string"
+						},
+						"table_caption": {
+							"type": "string"
+						},
+						"table_caption_best": {
+							"type": "string"
+						},
+						"table_set": {
+							"type": "string"
+						},
+						"table_build": {
+							"type": "string"
+						},
+						"table_legend_loss": {
+							"type": "string"
+						},
+						"table_legend_none": {
+							"type": "string"
+						},
+						"table_legend_gain": {
+							"type": "string"
+						},
+						"table_legend_best": {
+							"type": "string"
+						},
+						"table_legend_gap": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": [
+						"button",
+						"title",
+						"short_set",
+						"readout_rank",
+						"readout_current",
+						"readout_spread",
+						"not_ranked",
+						"table_caption",
+						"table_caption_best",
+						"table_set",
+						"table_build",
+						"table_legend_loss",
+						"table_legend_none",
+						"table_legend_gain",
+						"table_legend_best",
+						"table_legend_gap"
+					]
 				}
 			},
 			"additionalProperties": false,
@@ -4053,7 +4125,8 @@
 				"results",
 				"import_modal",
 				"modes",
-				"builds"
+				"builds",
+				"compare"
 			]
 		},
 		"rotation_tab": {
