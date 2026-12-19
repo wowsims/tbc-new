@@ -97,14 +97,25 @@ func (value *APLValueNumberTargets) String() string {
 
 type APLValueIsExecutePhase struct {
 	DefaultAPLValueImpl
+	target    UnitReference
 	threshold proto.APLValueIsExecutePhase_ExecutePhaseThreshold
 }
 
-func (rot *APLRotation) newValueIsExecutePhase(config *proto.APLValueIsExecutePhase, _ *proto.UUID) APLValue {
-	if config.Threshold == proto.APLValueIsExecutePhase_Unknown {
+func (rot *APLRotation) newValueIsExecutePhase(config *proto.APLValueIsExecutePhase, uuid *proto.UUID) APLValue {
+	switch config.Threshold {
+	case proto.APLValueIsExecutePhase_E20, proto.APLValueIsExecutePhase_E35:
+	default:
+		// A rotation saved with a removed band reads as Unknown (the UI drops enum names the protos no longer list) or
+		// as the band's old number. It reads false, so an action gated on it stays off; no value would drop the gate.
+		rot.ValidationMessage(proto.LogLevel_Warning, "Is Execute Phase has no 20%% or 35%% threshold (the 25%%, 45%% and 90%% bands were removed), so it reads false")
+		return rot.newValueConst(&proto.APLValueConst{Val: "false"}, uuid)
+	}
+	target := rot.GetTargetUnit(config.TargetUnit)
+	if target.Get() == nil {
 		return nil
 	}
 	return &APLValueIsExecutePhase{
+		target:    target,
 		threshold: config.Threshold,
 	}
 }
@@ -113,18 +124,9 @@ func (value *APLValueIsExecutePhase) Type() proto.APLValueType {
 }
 func (value *APLValueIsExecutePhase) GetBool(sim *Simulation) bool {
 	if value.threshold == proto.APLValueIsExecutePhase_E20 {
-		return sim.IsExecutePhase20()
-	} else if value.threshold == proto.APLValueIsExecutePhase_E25 {
-		return sim.IsExecutePhase25()
-	} else if value.threshold == proto.APLValueIsExecutePhase_E35 {
-		return sim.IsExecutePhase35()
-	} else if value.threshold == proto.APLValueIsExecutePhase_E45 {
-		return sim.IsExecutePhase45()
-	} else if value.threshold == proto.APLValueIsExecutePhase_E90 {
-		return sim.IsExecutePhase90()
-	} else {
-		panic("Should never reach here")
+		return value.target.Get().IsExecutePhase20()
 	}
+	return value.target.Get().IsExecutePhase35()
 }
 func (value *APLValueIsExecutePhase) String() string {
 	return "Is Execute Phase"

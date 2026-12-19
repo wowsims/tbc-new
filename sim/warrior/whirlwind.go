@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/wowsims/tbc/sim/core"
+	"github.com/wowsims/tbc/sim/core/stats"
 )
 
 func (war *Warrior) registerWhirlwind() {
@@ -22,7 +23,8 @@ func (war *Warrior) registerWhirlwind() {
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := war.OHNormalizedWeaponDamage(sim, spell.MeleeAttackPower(target))
-			spell.CalcCleaveDamage(sim, target, 4, baseDamage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
+			read := core.StatRead{Stat: stats.AttackPower, PerPoint: war.OHNormalizedWeaponDamagePerAttackPower()}
+			spell.CalcCleaveDamageReading(sim, target, 4, baseDamage, read, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
 			spell.DealBatchedAoeDamage(sim)
 		},
 	})
@@ -58,7 +60,8 @@ func (war *Warrior) registerWhirlwind() {
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := war.MHNormalizedWeaponDamage(sim, spell.MeleeAttackPower(target))
-			results := spell.CalcCleaveDamage(sim, target, 4, baseDamage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
+			read := core.StatRead{Stat: stats.AttackPower, PerPoint: war.MHNormalizedWeaponDamagePerAttackPower()}
+			results := spell.CalcCleaveDamageReading(sim, target, 4, baseDamage, read, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
 			war.CastNormalizedSweepingStrikesAttack(results, sim)
 			spell.DealBatchedAoeDamage(sim)
 

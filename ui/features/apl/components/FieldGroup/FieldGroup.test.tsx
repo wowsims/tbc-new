@@ -1,6 +1,12 @@
-import { booleanFieldConfig, numberFieldConfig, stringFieldConfig, valueListFieldConfig } from '@features/apl/model/field_descriptors';
+import {
+	booleanFieldConfig,
+	executePhaseThresholdFieldConfig,
+	numberFieldConfig,
+	stringFieldConfig,
+	valueListFieldConfig,
+} from '@features/apl/model/field_descriptors';
 import { makePlayer } from '@features/apl/testing';
-import { APLRotation } from '@generated/proto/apl';
+import { APLRotation, APLValueIsExecutePhase_ExecutePhaseThreshold as ExecutePhaseThreshold } from '@generated/proto/apl';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import { act, fireEvent, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -67,6 +73,16 @@ describe('FieldGroup', () => {
 		mount([numberFieldConfig('count', false)]);
 
 		expect(impl.count).toBe(0);
+	});
+
+	// A saved 25%, 45% or 90% band loads as Unknown. Filling it with 20% would change the gate and drop
+	// the sim's removed-band warning, so it stays Unknown and the picker says so.
+	it('leaves a loaded Unknown execute threshold unset and names it a removed band', () => {
+		setup({ threshold: ExecutePhaseThreshold.Unknown });
+		mount([executePhaseThresholdFieldConfig('threshold')]);
+
+		expect(impl.threshold).toBe(ExecutePhaseThreshold.Unknown);
+		expect(root().querySelector('[data-testid="dropdown-picker-button"]')?.textContent).toBe('rotation_tab.apl.execute_phases.removed');
 	});
 
 	it('writes the field and touches the rotation on a change', () => {

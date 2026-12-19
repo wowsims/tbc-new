@@ -1,6 +1,7 @@
 package mage
 
 import (
+	"math"
 	"testing"
 
 	"github.com/wowsims/tbc/sim/common"
@@ -89,5 +90,43 @@ func TestCriticalMassBonusCrit(t *testing.T) {
 	}
 	if got := frostbolt - baseFrostbolt; got != 0 {
 		t.Errorf("Frostbolt gains %v crit from Critical Mass 3/3, want 0", got)
+	}
+}
+
+// Molten Fury follows the target of each mage spell: it counts once a spell is cast at a target below 20% health.
+func TestMoltenFuryFollowsTheSpellsTarget(t *testing.T) {
+	encounter := core.MakeSingleTargetEncounter(0)
+	sim := core.NewSim(&proto.RaidSimRequest{
+		Raid: core.SinglePlayerRaidProto(
+			&proto.Player{
+				Class:         proto.Class_ClassMage,
+				Race:          proto.Race_RaceTroll,
+				TalentsString: "-0000000000000000000" + "2",
+				Equipment:     &proto.EquipmentSpec{},
+				Spec:          &proto.Player_Mage{Mage: &proto.Mage{Options: &proto.Mage_Options{ClassOptions: &proto.MageOptions{}}}},
+			},
+			nil, nil, nil,
+		),
+		Encounter:  encounter,
+		SimOptions: &proto.SimOptions{RandomSeed: 100},
+	}, simsignals.CreateSignals())
+	sim.Reset()
+	mage := sim.Raid.Parties[0].Players[0].(MageAgent).GetMage()
+	if mage.Talents.MoltenFury != 2 {
+		t.Fatalf("the talent string gives Molten Fury %d, want 2", mage.Talents.MoltenFury)
+	}
+	target := sim.Encounter.AllTargetUnits[0]
+	fireBlast := mage.FireBlast
+	base := fireBlast.DamageMultiplier
+
+	fireBlast.SkipCastAndApplyEffects(sim, target)
+	if got := fireBlast.DamageMultiplier / base; math.Abs(got-1) > 1e-9 {
+		t.Errorf("Fire Blast at a target above 20%% deals x%v, want x1", got)
+	}
+	for !target.IsExecutePhase20() && !sim.Step() {
+	}
+	fireBlast.SkipCastAndApplyEffects(sim, target)
+	if got := fireBlast.DamageMultiplier / base; math.Abs(got-1.2) > 1e-9 {
+		t.Errorf("Fire Blast at a target below 20%% deals x%v, want x1.2", got)
 	}
 }

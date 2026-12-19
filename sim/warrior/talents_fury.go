@@ -212,7 +212,7 @@ func (war *Warrior) registerSweepingStrikes() {
 			}
 
 			nextTarget := war.Env.NextActiveTargetUnit(result.Target)
-			if spell.Matches(SpellMaskExecute) && sim.IsExecutePhase20() {
+			if spell.Matches(SpellMaskExecute) && result.Target.IsExecutePhase20() {
 				war.SweepingStrikesNormalizedAttack.Cast(sim, nextTarget)
 			} else {
 				copyDamage = result.Damage / result.ArmorAndResistanceMultiplier

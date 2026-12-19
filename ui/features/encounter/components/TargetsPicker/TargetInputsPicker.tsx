@@ -7,6 +7,7 @@ import { ListPicker } from '@ui-kit/ListPicker';
 import { useMemo } from 'react';
 
 import { trackEvent } from '../../../../tracking/utils';
+import { isTargetInputShown } from '../../model/target_inputs';
 import { TargetInputPicker } from './TargetInputPicker';
 
 export interface TargetInputsPickerProps {
@@ -14,6 +15,7 @@ export interface TargetInputsPickerProps {
 	targetIndex: number;
 }
 
+// An input with `shownBy` shows only while the Bool input of that label is on.
 export const TargetInputsPicker = ({ encounter, targetIndex }: TargetInputsPickerProps) => {
 	const config = useMemo(
 		(): ListPickerConfig<Encounter, TargetInput> => ({
@@ -39,9 +41,11 @@ export const TargetInputsPicker = ({ encounter, targetIndex }: TargetInputsPicke
 		<ListPicker<Encounter, TargetInput>
 			modObject={encounter}
 			config={config}
-			renderItem={(inputIndex, itemConfig) => (
-				<TargetInputPicker encounter={encounter} targetIndex={targetIndex} inputIndex={inputIndex} input={itemConfig.getValue(encounter)} />
-			)}
+			renderItem={(inputIndex, itemConfig) => {
+				const input = itemConfig.getValue(encounter);
+				if (!isTargetInputShown(encounter.getTargets()[targetIndex].targetInputs, input)) return null;
+				return <TargetInputPicker encounter={encounter} targetIndex={targetIndex} inputIndex={inputIndex} input={input} />;
+			}}
 		/>
 	);
 };

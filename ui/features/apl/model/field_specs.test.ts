@@ -5,6 +5,7 @@ import {
 	APLValueAutoSwingTime_SwingType as AutoSwingType,
 	APLValueCompare_ComparisonOperator as ComparisonOperator,
 	APLValueEclipsePhase,
+	APLValueIsExecutePhase,
 	APLValueIsExecutePhase_ExecutePhaseThreshold as ExecutePhaseThreshold,
 	APLValueMath_MathOperator as MathOperator,
 } from '@generated/proto/apl';
@@ -44,6 +45,7 @@ import {
 	variableNameFieldConfig,
 } from './field_descriptors';
 import { newKindImpl, resolveField } from './field_specs';
+import { valueKinds } from './value_kinds';
 
 vi.mock('@i18n/config', () => ({ default: { t: (key: string) => key } }));
 
@@ -198,5 +200,12 @@ describe('newKindImpl', () => {
 		const spellId = ActionID.create({ rawId: { oneofKind: 'spellId', spellId: 1 } });
 		const impl = newKindImpl({ newValue: () => ({ spellId }), fields: [actionIdFieldConfig('spellId', 'castable_spells')] })();
 		expect(impl).toEqual({ spellId });
+	});
+
+	// The threshold picker never fills an unset threshold (a loaded one is a removed band), so a new
+	// Is Execute Phase gets its 20% here, before the first sim request.
+	it('creates Is Execute Phase at 20%', () => {
+		const impl = newKindImpl(valueKinds.isExecutePhase)() as APLValueIsExecutePhase;
+		expect(impl.threshold).toBe(ExecutePhaseThreshold.E20);
 	});
 });

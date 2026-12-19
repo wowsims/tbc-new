@@ -20,6 +20,8 @@ const fieldClasses = (spec: AplFieldSpec): Array<string> | undefined => {
  * which is what makes a freshly-picked kind show its sub-pickers at all. It is a mutation on a read
  * path and it stays one, because the whole tree is built on reading the live proto rather than a
  * copy of it — the same reason the notification is a single `touchRotation` from `setValue`.
+ * A `fillAtCreation` field is the exception: it was set when its kind was picked, so an unset one
+ * was loaded that way and stays unset.
  */
 export const fieldInputConfig = (
 	spec: AplFieldSpec,
@@ -35,7 +37,7 @@ export const fieldInputConfig = (
 	storeSubscribe: changeSource,
 	getValue: () => {
 		const source = getParentValue();
-		if (!source[spec.field]) source[spec.field] = spec.newValue();
+		if (!source[spec.field] && !spec.fillAtCreation) source[spec.field] = spec.newValue();
 		return source[spec.field];
 	},
 	setValue: (player: Player<any>, newValue: any) => {

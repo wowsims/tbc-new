@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/wowsims/tbc/sim/core"
+	"github.com/wowsims/tbc/sim/core/stats"
 )
 
 var multiShotRank = spellData.MultiShot.BySpellID(27021)
@@ -41,7 +42,8 @@ func (hunter *Hunter) registerMultiShotSpell() {
 				hunter.talonOfAlarBonus() +
 				multiShotRank.Direct.Damage(sim)
 
-			spell.CalcAoeDamage(sim, baseDamage, spell.OutcomeRangedHitAndCrit)
+			read := core.StatRead{Stat: stats.RangedAttackPower, PerPoint: 0.2}
+			spell.CalcAoeDamageReading(sim, target, baseDamage, read, spell.OutcomeRangedHitAndCrit)
 
 			spell.WaitTravelTime(sim, func(sim *core.Simulation) {
 				spell.DealBatchedAoeDamage(sim)

@@ -90,6 +90,7 @@ func (priest *Priest) ApplyTalents() {
 	priest.applySpiritOfRedemption()
 
 	// Shadow
+	priest.applySpiritTap()
 	priest.applyMindFlay()
 	priest.applyDarkness()
 	priest.applyShadowFocus()

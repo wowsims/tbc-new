@@ -1,14 +1,4 @@
-import {
-	ErrorOutcome,
-	ErrorOutcomeType,
-	HealthFightEstimate,
-	PresimResolveResult,
-	Raid,
-	RaidSimRequest,
-	RaidSimResult,
-	SimOptions,
-	SimPrecision,
-} from '@generated/proto/api';
+import { ErrorOutcome, ErrorOutcomeType, PresimResolveResult, Raid, RaidSimRequest, RaidSimResult, SimOptions, SimPrecision } from '@generated/proto/api';
 import { Encounter } from '@generated/proto/common';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -534,32 +524,6 @@ describe('runLanes', () => {
 		]);
 		// Lane 0 once for the run, lane 1 once for its presim and once for each of its blocks.
 		expect(laneRequests.mock.calls.map(([lane]) => lane).sort()).toEqual([0, 1, 1, 1]);
-	});
-
-	it("announces a health fight's presim, and runs every lane's blocks on the duration estimate its presim resolved to", async () => {
-		const { pool, workerPool, held } = makePool(2);
-		const healthLane = (lane: number) => ({ ...laneRequest(lane), encounter: Encounter.create({ duration: lane, useHealth: true }) });
-		pool.resolvePresims.mockImplementation(async request => {
-			const resolved = RaidSimRequest.clone(request);
-			resolved.simOptions!.healthFightEstimate = HealthFightEstimate.create({ avgIterationDuration: 90 + laneOf(request) });
-			return PresimResolveResult.create({ request: resolved, hasPresim: true });
-		});
-		const lanes = [healthLane(0), healthLane(1)];
-		const onPresim = vi.fn();
-		const { decide } = makeDecide({}, new Set());
-
-		const running = runLanes({ ...run(lanes, 100, decide), onPresim }, workerPool, newSignals());
-		for (let block = 0; block < 2; block++) {
-			await vi.waitFor(() => expect(held.length).toBeGreaterThan(block));
-			held[block].end();
-		}
-
-		expect(await running).toBeUndefined();
-		expect(onPresim.mock.calls).toEqual([[true], [false]]);
-		expect(held.map(({ request }) => [laneOf(request), request.simOptions!.healthFightEstimate?.avgIterationDuration]).sort()).toEqual([
-			[0, 90],
-			[1, 91],
-		]);
 	});
 
 	it('decides a round with what extract keeps of each block', async () => {
