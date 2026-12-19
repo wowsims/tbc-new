@@ -268,3 +268,50 @@ func TestPrepullSwapStaysOnIntoTheFight(t *testing.T) {
 		}
 	}
 }
+
+// A set a prepull swap equips and nothing swaps back comes off at the iteration's end, so every iteration starts from
+// the main set and swaps the same way.
+func TestPrepullSwapComesOffAtTheIterationEnd(t *testing.T) {
+	raid := weaponTestRaid(proto.Race_RaceHuman, WeaponTestSlots(WeaponTestSwordID, 0, 0), WeaponTestSlots(WeaponTestDaggerID, WeaponTestDaggerID, 0))
+	raid.Parties[0].Players[0].Rotation = &proto.APLRotation{Type: proto.APLRotation_TypeAPL, PrepullActions: []*proto.APLPrepullAction{{
+		DoAtValue: constValue("-5s"),
+		Action:    &proto.APLAction{Action: &proto.APLAction_ItemSwap{ItemSwap: &proto.APLActionItemSwap{SwapSet: proto.APLActionItemSwap_Swap1}}},
+	}}}
+	sim := NewSim(&proto.RaidSimRequest{SimOptions: &proto.SimOptions{RandomSeed: 1}, Raid: raid, Encounter: weaponTestEncounter()}, simsignals.CreateSignals())
+	character := sim.Raid.Parties[0].Players[0].GetCharacter()
+	aa := &character.AutoAttacks
+
+	type state struct {
+		swapped, dualWielding bool
+		mainHandSpeed         float64
+		offHandLastSwing      time.Duration
+		stats                 string
+	}
+	stateNow := func() state {
+		return state{character.ItemSwap.IsSwapped(), aa.IsDualWielding, aa.MH().SwingSpeed, aa.OffhandPreviousSwing(), character.GetStats().String()}
+	}
+
+	var atReset, atPull []state
+	for range 2 {
+		sim.Reset()
+		atReset = append(atReset, stateNow())
+		sim.PrePull()
+		stepSwingSim(t, sim, 0)
+		atPull = append(atPull, stateNow())
+		stepSwingSim(t, sim, 10*time.Second)
+		sim.Cleanup()
+	}
+
+	if atReset[0].swapped || atReset[0].dualWielding || atReset[0].mainHandSpeed != 2.6 {
+		t.Errorf("first reset = %+v, want the main set: not swapped, the sword alone", atReset[0])
+	}
+	if !atPull[0].swapped || !atPull[0].dualWielding || atPull[0].mainHandSpeed != 1.8 {
+		t.Errorf("first pull = %+v, want the swapped set: two daggers", atPull[0])
+	}
+	if atReset[1] != atReset[0] {
+		t.Errorf("second reset = %+v, want the first one's %+v", atReset[1], atReset[0])
+	}
+	if atPull[1] != atPull[0] {
+		t.Errorf("second pull = %+v, want the first one's %+v", atPull[1], atPull[0])
+	}
+}
