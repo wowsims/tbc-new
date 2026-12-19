@@ -5122,6 +5122,38 @@
 									"additionalProperties": false,
 									"required": ["label", "tooltip", "full_description"]
 								},
+								"is_hit_capped": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										},
+										"full_description": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip", "full_description"]
+								},
+								"is_expertise_capped": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										},
+										"full_description": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip", "full_description"]
+								},
 								"is_ready": {
 									"type": "object",
 									"properties": {
@@ -5957,6 +5989,8 @@
 								"spell_known",
 								"current_cost",
 								"can_cast",
+								"is_hit_capped",
+								"is_expertise_capped",
 								"is_ready",
 								"time_to_ready",
 								"cast_time",

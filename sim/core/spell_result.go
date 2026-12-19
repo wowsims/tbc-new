@@ -267,8 +267,12 @@ func (spell *Spell) SpellChanceToMiss(attackTable *AttackTable) float64 {
 		baseHitChance *= attackTable.GetBinaryHitChance(spell)
 	}
 	hitChance := baseHitChance + spell.SpellHitChance(attackTable.Defender)
-	return math.Max(0.01, 1-hitChance)
+	return math.Max(SpellMissFloor, 1-hitChance)
 }
+
+// A spell misses at least 1% of the time whatever its hit.
+const SpellMissFloor = 0.01
+
 func (spell *Spell) MagicHitCheck(sim *Simulation, attackTable *AttackTable) bool {
 	return sim.Proc(1.0-spell.SpellChanceToMiss(attackTable), "Magical Hit Roll")
 }
