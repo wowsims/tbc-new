@@ -353,13 +353,13 @@ func (unit *Unit) NewGenericMetric(actionID ActionID) *ResourceMetrics {
 	return unit.Metrics.NewResourceMetrics(actionID, proto.ResourceType_ResourceTypeGenericResource)
 }
 
-// Adds the results of a spell to the character metrics.
-func (unitMetrics *UnitMetrics) addSpellMetrics(spell *Spell, actionID ActionID, spellMetrics []SpellMetrics) {
+// The entry a spell split's results add into, created on first use. Nil when the unit has no targets.
+func (unitMetrics *UnitMetrics) spellActionMetrics(spell *Spell, actionID ActionID, spellMetrics []SpellMetrics) *ActionMetrics {
 	actionMetrics, ok := unitMetrics.actions[actionID]
 
 	// no targets, nothing to add here
 	if len(spell.Unit.AttackTables) == 0 {
-		return
+		return nil
 	}
 
 	if !ok {
@@ -378,8 +378,17 @@ func (unitMetrics *UnitMetrics) addSpellMetrics(spell *Spell, actionID ActionID,
 			tam.UnitIndex = spell.Unit.AttackTables[i].Defender.UnitIndex
 		}
 	}
+	return actionMetrics
+}
 
-	for i, spellTargetMetrics := range spellMetrics {
+// Adds the results of a spell to the character metrics.
+func (unitMetrics *UnitMetrics) addSpellMetrics(spell *Spell, actionMetrics *ActionMetrics, spellMetrics []SpellMetrics) {
+	for i := range spellMetrics {
+		spellTargetMetrics := &spellMetrics[i]
+		// Adding an all-zero entry changes no total, as every total starts at +0.
+		if *spellTargetMetrics == (SpellMetrics{}) {
+			continue
+		}
 		tam := &actionMetrics.Targets[i]
 		if !spell.Flags.Matches(SpellFlagPassiveSpell) {
 			tam.Casts += spellTargetMetrics.Casts

@@ -106,6 +106,45 @@ func (spell *Spell) castFailureHelper(sim *Simulation, message string, vals ...a
 }
 
 func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
+	// One closure for every hardcast of the spell, so a cast allocates none.
+	completeHardcast := func(sim *Simulation, target *Unit) {
+		if sim.Log != nil && !spell.Flags.Matches(SpellFlagNoLogs) {
+			spell.Unit.Log(sim, "Completed cast %s", spell.ActionID)
+		}
+
+		spell.Unit.HardcastAvoidanceAura.Deactivate(sim)
+
+		if !spell.CanCompleteCast(sim, target, true) {
+			return
+		}
+
+		if spell.Cost != nil {
+			spell.Cost.SpendCost(sim, spell)
+		}
+
+		if spell.MaxCharges > 0 {
+			spell.ConsumeCharge(sim)
+		}
+
+		if config.CD.Timer != nil || spell.rechargeTimer != nil {
+			spell.triggerCooldown(sim)
+		}
+
+		if config.SharedCD.Timer != nil {
+			spell.SharedCD.Set(sim.CurrentTime + time.Duration(float64(spell.SharedCD.Duration)*spell.CdMultiplier))
+		}
+
+		spell.applyEffects(sim, target)
+
+		if !spell.Flags.Matches(SpellFlagNoOnCastComplete) {
+			spell.Unit.OnCastComplete(sim, spell)
+		}
+
+		// A hardcast shorter than the GCD leaves a weaver free to move
+		// before the GCD frees; wake the rotation to land a pending swing.
+		spell.Unit.AutoAttacks.weaveWakeupAfterCast(sim)
+	}
+
 	return func(sim *Simulation, target *Unit) bool {
 		spell.CurCast = spell.DefaultCast
 
@@ -198,45 +237,9 @@ func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
 			}
 
 			spell.Unit.Hardcast = Hardcast{
-				Expires:  sim.CurrentTime + spell.CurCast.CastTime,
-				ActionID: spell.ActionID,
-				OnComplete: func(sim *Simulation, target *Unit) {
-					if sim.Log != nil && !spell.Flags.Matches(SpellFlagNoLogs) {
-						spell.Unit.Log(sim, "Completed cast %s", spell.ActionID)
-					}
-
-					spell.Unit.HardcastAvoidanceAura.Deactivate(sim)
-
-					if !spell.CanCompleteCast(sim, target, true) {
-						return
-					}
-
-					if spell.Cost != nil {
-						spell.Cost.SpendCost(sim, spell)
-					}
-
-					if spell.MaxCharges > 0 {
-						spell.ConsumeCharge(sim)
-					}
-
-					if config.CD.Timer != nil || spell.rechargeTimer != nil {
-						spell.triggerCooldown(sim)
-					}
-
-					if config.SharedCD.Timer != nil {
-						spell.SharedCD.Set(sim.CurrentTime + time.Duration(float64(spell.SharedCD.Duration)*spell.CdMultiplier))
-					}
-
-					spell.applyEffects(sim, target)
-
-					if !spell.Flags.Matches(SpellFlagNoOnCastComplete) {
-						spell.Unit.OnCastComplete(sim, spell)
-					}
-
-					// A hardcast shorter than the GCD leaves a weaver free to move
-					// before the GCD frees; wake the rotation to land a pending swing.
-					spell.Unit.AutoAttacks.weaveWakeupAfterCast(sim)
-				},
+				Expires:     sim.CurrentTime + spell.CurCast.CastTime,
+				ActionID:    spell.ActionID,
+				OnComplete:  completeHardcast,
 				Target:      target,
 				CanMove:     spell.Flags&SpellFlagCanCastWhileMoving > 0,
 				IsChanneled: isChanneled,
