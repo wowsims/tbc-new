@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 import { CombinationsCount } from './CombinationsCount';
 
-const REASON = 'no equippable pair of items available for grouped bulk slot 11';
+const REASON = 'selected bulk item 12345 is missing from the database';
 
 const mount = () => {
 	const store = createSimStore();
