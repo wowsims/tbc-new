@@ -2,6 +2,7 @@ import { IndividualSimSettings } from '@generated/proto/ui';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { Player } from '../player/player';
+import type { StatSweepSettings } from '../settings/stat_sweep_settings';
 import type { StatWeightActionSettings } from '../settings/stat_weight_settings';
 import { loadIndividualSettings, UNREADABLE_SETTINGS_SUFFIX } from './persistence';
 
@@ -29,6 +30,7 @@ const load = (saved: string | null, { full = false, loadStatWeights = () => {} }
 			player: { sim: { env, applyLoadedSettings: (apply: () => void) => apply() }, setName: () => {} } as unknown as Player<any>,
 			autosaveSubscribe: () => () => {},
 			statWeightSettings: { load: loadStatWeights } as unknown as StatWeightActionSettings,
+			statSweepSettings: { load: () => {} } as unknown as StatSweepSettings,
 		},
 	);
 	return stored;

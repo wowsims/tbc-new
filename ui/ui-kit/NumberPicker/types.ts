@@ -12,5 +12,7 @@ export interface NumberPickerConfig<ModObject> extends InputConfig<ModObject, nu
 	positive?: boolean;
 	// Whether to show values of zero within the input. Default `true`
 	showZeroes?: boolean;
+	// Shown while the field is empty, such as the value an empty field stands for.
+	placeholder?: string;
 	inputClassName?: string;
 }

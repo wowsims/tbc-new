@@ -15,6 +15,8 @@ export enum SimRequest {
 	statWeightsAsync = 'statWeightsAsync',
 	statWeightRequests = 'statWeightRequests',
 	statWeightCompute = 'statWeightCompute',
+	statSweepAsync = 'statSweepAsync',
+	statSweepRequests = 'statSweepRequests',
 	roundDecide = 'roundDecide',
 	resolvePresims = 'resolvePresims',
 	abortById = 'abortById',
@@ -32,7 +34,13 @@ export enum SimRequest {
 
 // The endpoints that run asynchronously (progress-id handshake + progress polling). Single
 // source for the async/sync split; the HTTP worker derives its routing from this list.
-export const ASYNC_SIM_REQUESTS = [SimRequest.raidSimAsync, SimRequest.statWeightsAsync, SimRequest.bulkSimAsync, SimRequest.reforgeOptimizeAsync] as const;
+export const ASYNC_SIM_REQUESTS = [
+	SimRequest.raidSimAsync,
+	SimRequest.statWeightsAsync,
+	SimRequest.statSweepAsync,
+	SimRequest.bulkSimAsync,
+	SimRequest.reforgeOptimizeAsync,
+] as const;
 export type AsyncSimRequest = (typeof ASYNC_SIM_REQUESTS)[number];
 
 /**

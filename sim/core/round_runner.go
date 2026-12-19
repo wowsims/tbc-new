@@ -189,10 +189,10 @@ func roundBlockResult(block *proto.RoundBlock) *proto.RaidSimResult {
 	return &proto.RaidSimResult{RaidMetrics: &proto.RaidMetrics{Parties: []*proto.PartyMetrics{{Players: []*proto.UnitMetrics{block.Player}}}}}
 }
 
-// Decides one round of a run the browser schedules, by the single sim's rule or the stat weights rule, whichever the
-// request names. The rule is rebuilt from the request and its state loaded on every call, so it decides each round as
-// the rule the Go runner holds does. As in the Ledger, the first block of the round that holds an error, in live order,
-// ends the run.
+// Decides one round of a run the browser schedules, by the single sim's rule, the stat weights rule or the stat sweep
+// rule, whichever the request names. The rule is rebuilt from the request and its state loaded on every call, so it
+// decides each round as the rule the Go runner holds does. As in the Ledger, the first block of the round that holds an
+// error, in live order, ends the run.
 func RoundDecide(request *proto.RoundDecideRequest) (result *proto.RoundDecideResult) {
 	defer func() {
 		if err := recover(); err != nil {
@@ -200,8 +200,14 @@ func RoundDecide(request *proto.RoundDecideRequest) (result *proto.RoundDecideRe
 		}
 	}()
 	rule := request.GetRule()
-	if (rule.GetSim() != nil) == (rule.GetWeights() != nil) {
-		return roundDecideError("A round decision needs exactly one rule: single sim or stat weights.")
+	named := 0
+	for _, set := range []bool{rule.GetSim() != nil, rule.GetWeights() != nil, rule.GetSweep() != nil} {
+		if set {
+			named++
+		}
+	}
+	if named != 1 {
+		return roundDecideError("A round decision needs exactly one rule: single sim, stat weights or stat sweep.")
 	}
 	if rule.MaxIterations <= 0 {
 		return roundDecideError(noIterations)
@@ -229,12 +235,53 @@ func RoundDecide(request *proto.RoundDecideRequest) (result *proto.RoundDecideRe
 	if rule.Sim != nil {
 		return decidePrecisionTarget(request)
 	}
+	if rule.Sweep != nil {
+		return decideSweep(request)
+	}
 	return decideStatWeights(request)
 }
 
 func roundDecideResult(request *proto.RoundDecideRequest, state *proto.RoundState, decision rounds.Decision, precisionError float64) *proto.RoundDecideResult {
 	state.Rounds = request.Round + 1
 	return &proto.RoundDecideResult{State: state, Leave: decision.Leave, End: decision.End, ProjectedIterations: decision.ProjectedIterations, PrecisionError: precisionError}
+}
+
+// A round's live lanes are the lanes the state has not seen leave, ascending, and every block holds the round's
+// iterations in each of the five metrics.
+func decideSweep(request *proto.RoundDecideRequest) *proto.RoundDecideResult {
+	precision := request.Rule.Sweep
+	if precision.Lanes <= 0 || precision.UpwardLanes <= 0 || precision.UpwardLanes > precision.Lanes {
+		return roundDecideError("The stat sweep rule has %d upward lanes of %d.", precision.UpwardLanes, precision.Lanes)
+	}
+	// 0 is the rule without a target, which buildStatSweepRequests writes for a request without one.
+	if !(precision.TargetCi >= 0) {
+		return roundDecideError("The stat sweep rule's StatSweepRule.target_ci is %v, where a target is above 0.", precision.TargetCi)
+	}
+	rule := rounds.NewSweep(request.Rule)
+	if saved := int32(len(request.GetState().GetSweepLanes())); (request.Round > 0 || saved > 0) && saved != precision.Lanes {
+		return roundDecideError("The state holds %d lanes, where the rule has %d.", saved, precision.Lanes)
+	}
+	for lane, saved := range request.GetState().GetSweepLanes() {
+		if len(saved.GetMetrics()) != 5 {
+			return roundDecideError("The state's lane %d holds %d metrics, where the rule folds 5.", lane, len(saved.GetMetrics()))
+		}
+	}
+	rule.Load(request.State)
+	if err := validateRoundLanes(request, rule.Live()); err != nil {
+		return err
+	}
+
+	iterations := min(int64(rounds.BlockIterations), int64(request.Rule.MaxIterations)-int64(request.Round)*rounds.BlockIterations)
+	blocks, err := extractRoundBlocks(request, rule.Extract, func(values rounds.MetricValues) rounds.MetricValues { return values }, iterations,
+		"Round %d's block of lane %d holds %d values in a metric, where the round runs %d.")
+	if err != nil {
+		return err
+	}
+
+	decision := rule.Decide(request.Round, request.Live, blocks)
+	result := roundDecideResult(request, rule.Save(), decision, rule.ErrorCi)
+	result.Sweep = rule.Result()
+	return result
 }
 
 func decidePrecisionTarget(request *proto.RoundDecideRequest) *proto.RoundDecideResult {
