@@ -127,9 +127,10 @@ type Spell struct {
 	// Performs a cast of this spell.
 	castFn CastSuccessFunc
 
-	SpellMetrics      []SpellMetrics
-	splitSpellMetrics [][]SpellMetrics // Used to split metrics by some condition.
-	casts             int              // Sum of casts on all targets, for efficient CPM calculation
+	SpellMetrics       []SpellMetrics
+	splitSpellMetrics  [][]SpellMetrics // Used to split metrics by some condition.
+	splitActionMetrics []*ActionMetrics // Each split's entry in the unit's metrics, found on first use.
+	casts              int              // Sum of casts on all targets, for efficient CPM calculation
 
 	// Performs the actions of this spell.
 	ApplyEffects ApplySpellResults
@@ -506,11 +507,10 @@ func (spell *Spell) finalize() {
 }
 
 func (spell *Spell) reset(sim *Simulation) {
-	for i := range spell.splitSpellMetrics {
-		for j := range spell.SpellMetrics {
-			spell.splitSpellMetrics[i][j] = SpellMetrics{}
-		}
+	for _, splitMetrics := range spell.splitSpellMetrics {
+		clear(splitMetrics)
 	}
+	spell.resultCache.reset()
 	spell.casts = 0
 	if spell.rechargeTimer != nil {
 		spell.rechargeTimer.Cancel(sim)
@@ -546,12 +546,26 @@ func (spell *Spell) doneIteration() {
 	}
 
 	if len(spell.splitSpellMetrics) == 1 {
-		spell.Unit.Metrics.addSpellMetrics(spell, spell.ActionID, spell.SpellMetrics)
+		spell.addSplitMetrics(0, spell.ActionID, spell.SpellMetrics)
 	} else {
 		for i, spellMetrics := range spell.splitSpellMetrics {
-			spell.Unit.Metrics.addSpellMetrics(spell, spell.ActionID.WithTag(int32(i)), spellMetrics)
+			spell.addSplitMetrics(i, spell.ActionID.WithTag(int32(i)), spellMetrics)
 		}
 	}
+}
+
+func (spell *Spell) addSplitMetrics(split int, actionID ActionID, spellMetrics []SpellMetrics) {
+	if spell.splitActionMetrics == nil {
+		spell.splitActionMetrics = make([]*ActionMetrics, len(spell.splitSpellMetrics))
+	}
+	am := spell.splitActionMetrics[split]
+	if am == nil {
+		if am = spell.Unit.Metrics.spellActionMetrics(spell, actionID, spellMetrics); am == nil {
+			return
+		}
+		spell.splitActionMetrics[split] = am
+	}
+	spell.Unit.Metrics.addSpellMetrics(spell, am, spellMetrics)
 }
 
 func (spell *Spell) HealthMetrics(target *Unit) *ResourceMetrics {

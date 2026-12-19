@@ -284,9 +284,10 @@ func getConstAPLFloatValue(value APLValue) float64 {
 
 type APLValueCompare struct {
 	DefaultAPLValueImpl
-	op  proto.APLValueCompare_ComparisonOperator
-	lhs APLValue
-	rhs APLValue
+	op      proto.APLValueCompare_ComparisonOperator
+	lhs     APLValue
+	rhs     APLValue
+	lhsType proto.APLValueType
 }
 
 func (value *APLValueCompare) GetInnerValues() []APLValue {
@@ -295,8 +296,17 @@ func (value *APLValueCompare) GetInnerValues() []APLValue {
 func (value *APLValueCompare) Type() proto.APLValueType {
 	return proto.APLValueType_ValueTypeBool
 }
+func (value *APLValueCompare) Finalize(*APLRotation) {
+	if value.lhs != nil {
+		value.lhsType = value.lhs.Type()
+	}
+}
 func (value *APLValueCompare) GetBool(sim *Simulation) bool {
-	switch value.lhs.Type() {
+	lhsType := value.lhsType
+	if lhsType == proto.APLValueType_ValueTypeUnknown {
+		lhsType = value.lhs.Type()
+	}
+	switch lhsType {
 	case proto.APLValueType_ValueTypeBool:
 		switch value.op {
 		case proto.APLValueCompare_OpEq:
