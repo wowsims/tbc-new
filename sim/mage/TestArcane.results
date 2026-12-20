@@ -181,8 +181,8 @@ dps_results: {
 dps_results: {
  key: "TestArcane-AllItems-BandoftheEternalSage-29305"
  value: {
-  dps: 2008.4515
-  tps: 960.13601
+  dps: 2008.40048
+  tps: 960.12705
  }
 }
 dps_results: {

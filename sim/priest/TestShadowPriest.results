@@ -188,8 +188,8 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-AllItems-BandoftheEternalSage-29305"
  value: {
-  dps: 1792.98321
-  tps: 926.63588
+  dps: 1792.86975
+  tps: 926.56706
  }
 }
 dps_results: {

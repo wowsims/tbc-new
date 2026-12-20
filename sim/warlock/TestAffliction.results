@@ -174,8 +174,8 @@ dps_results: {
 dps_results: {
  key: "TestAffliction-AllItems-BandoftheEternalSage-29305"
  value: {
-  dps: 1981.69009
-  tps: 882.21481
+  dps: 1981.95913
+  tps: 882.25088
  }
 }
 dps_results: {

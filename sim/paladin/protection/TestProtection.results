@@ -199,8 +199,8 @@ dps_results: {
 dps_results: {
  key: "TestProtection-AllItems-BandoftheEternalSage-29305"
  value: {
-  dps: 939.53545
-  tps: 1696.27477
+  dps: 939.28418
+  tps: 1695.78851
   dtps: 1301.01731
  }
 }
