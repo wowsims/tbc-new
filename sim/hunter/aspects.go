@@ -111,9 +111,6 @@ func (hunter *Hunter) applySharedAspectConfig(aura *core.Aura) *core.Aura {
 func (hunter *Hunter) aspectOfTheViperLump(sim *core.Simulation) {
 	// https://wowpedia.fandom.com/wiki/Aspect_of_the_Viper?oldid=1458832
 	currentMana := hunter.CurrentManaPercent()
-	if currentMana >= 100 {
-		return
-	}
 
 	percentMana := math.Max(0.2, math.Min(0.9, currentMana))
 	scaling := 22.0/35.0*(0.9-percentMana) + 0.11
