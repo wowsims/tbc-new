@@ -1112,8 +1112,8 @@ dps_results: {
 dps_results: {
  key: "TestRogue-AllItems-SpyglassoftheHiddenFleet-30620"
  value: {
-  dps: 1769.7944
-  tps: 879.58782
+  dps: 1768.51282
+  tps: 878.95087
   hps: 14.44444
  }
 }
