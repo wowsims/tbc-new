@@ -1720,7 +1720,8 @@ func registerInnervateCD(char *Character, numInnervates int32) {
 		numInnervates)
 }
 
-// Innervate's regen above the unit's own goes to its own row, tagged manaRegenBoostTag.
+// Innervate multiplies the Spirit-based regen by 5 and pays it at the full rate even while casting; MP5 stays as it
+// is (EV-0034). Its regen above the unit's own goes to its own row, tagged manaRegenBoostTag.
 func InnervateAura(character *Character, actionTag int32) *Aura {
 	actionID := ActionID{SpellID: 29166, Tag: actionTag}
 	aura := character.GetOrRegisterAura(Aura{

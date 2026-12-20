@@ -85,3 +85,33 @@ func TestInnervateRegenToItsOwnRow(t *testing.T) {
 		t.Errorf("gained %v mana, the rows hold %v + %v", gained, boost.ActualGain, own.ActualGain)
 	}
 }
+
+// Innervate multiplies the Spirit-based regen by 5 and pays it at the full rate while casting; MP5 stays as it is.
+// A unit with 30 % of its Spirit regen while casting (Meditation) gains MP5 + 5 x Spirit regen a tick under
+// Innervate, in or out of the five-second rule (EV-0034).
+func TestInnervateMultipliesSpiritRegenAtTheFullRate(t *testing.T) {
+	for _, casting := range []bool{true, false} {
+		var aura *Aura
+		st := newRegenRowsTest(func(char *Character) {
+			aura = InnervateAura(char, -1)
+		}, func(unit *Unit) {
+			unit.stats[stats.Spirit] = 300
+			unit.stats[stats.Intellect] = 400
+			unit.stats[stats.MP5] = 100
+			unit.PseudoStats.SpiritRegenRateCasting = 0.3
+		})
+		unit := &st.fw.Unit
+		if casting {
+			unit.PseudoStats.FiveSecondRuleRefreshTime = time.Minute
+		}
+		aura.Activate(st.sim)
+		st.runUntil(time.Second) // No tick yet.
+		before := unit.CurrentMana()
+		st.runUntil(11 * time.Second) // The ticks at 2.0, 4.0, 6.1, 8.1 and 10.1 s.
+
+		want := 5 * (100.0/5 + 5*unit.SpiritManaRegenPerSecond()) * manaTickDuration.Seconds()
+		if got := unit.CurrentMana() - before; !near(got, want) {
+			t.Errorf("casting %t: 5 ticks under Innervate gave %v mana, want MP5 + 5 x Spirit regen: %v", casting, got, want)
+		}
+	}
+}

@@ -4,8 +4,8 @@
   differs between fights and players; each tick is paid at one rate, chosen at its own instant: the full rate if it
   lands 5.0 s or more after the last costed cast completes and after the end of a channel, the casting rate otherwise.
 - Sources: 300 player-report event sets in 65 TBC Anniversary reports of zones 1047, 1048, 1056, 1060 and 1062
-  (fresh.warcraftlogs.com), among them yWfX1Q6Z87YqmjMC (pilot) and gPvHaGtKcbrp2WMX; for rate changes, 383 Innervate
-  windows in 80 reports of the same zones
+  (fresh.warcraftlogs.com), among them yWfX1Q6Z87YqmjMC (pilot) and gPvHaGtKcbrp2WMX; for rate changes, the Innervate
+  windows of EV-0034
 - Game build: not recorded (TBC Anniversary, public Warcraft Logs reports; the client build and hotfix are not in the
   logs)
 - Date: reports up to 2026-12-19; the first report date is not recorded
