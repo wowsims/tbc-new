@@ -14,6 +14,7 @@ func newRegenRowsTest(register func(char *Character), set func(unit *Unit)) *sch
 	set(&st.fw.Unit)
 	st.fw.statsWithoutDeps = st.fw.stats
 	st.fw.UpdateManaRegenRates(nil)
+	st.pinManaTicks()
 	st.start()
 	st.fw.SpendMana(st.sim, 5000, st.fw.NewManaMetrics(ActionID{SpellID: 910500}))
 	return st
@@ -21,6 +22,13 @@ func newRegenRowsTest(register func(char *Character), set func(unit *Unit)) *sch
 
 func near(a, b float64) bool {
 	return math.Abs(a-b) < 1e-6
+}
+
+// Puts the fake warrior's mana ticks on the grid from the start of the prepull, a tick apart from the first a tick
+// after it, in place of the phase the iteration drew.
+func (st *schedTest) pinManaTicks() {
+	st.fw.manaTickOrigin = st.sim.Environment.PrepullStartTime()
+	st.fw.manaTicksCreditedTo = st.fw.manaTickOrigin
 }
 
 // Mana Spring's MP5 is an energize buff's: its ticks go to its own row, and the regen row keeps the rest.
@@ -32,22 +40,22 @@ func TestManaSpringTicksToItsOwnRow(t *testing.T) {
 	unit := &st.fw.Unit
 	before := unit.CurrentMana()
 	aura.Activate(st.sim)
-	st.runUntil(11 * time.Second) // The ticks at 2, 4, 6, 8 and 10 s.
+	st.runUntil(11 * time.Second) // The ticks at 2.0, 4.0, 6.1, 8.1 and 10.1 s.
 	gained := unit.CurrentMana() - before
 
 	energize := unit.regenBuffMetrics(ActionID{SpellID: 25570})
 	own := unit.manaNotCastingMetrics
-	perTick := (50.0/5 + unit.SpiritManaRegenPerSecond()) * 2
-	if !near(energize.Gain, 5*20) || energize.Events != 5 {
-		t.Errorf("Mana Spring's row has %v mana in %d events, want 100 in 5", energize.Gain, energize.Events)
+	perTick := (50.0/5 + unit.SpiritManaRegenPerSecond()) * manaTickDuration.Seconds()
+	if want := 5 * 50.0 / 5 * manaTickDuration.Seconds(); !near(energize.Gain, want) || energize.Events != 5 {
+		t.Errorf("Mana Spring's row has %v mana in %d events, want %v in 5", energize.Gain, energize.Events, want)
 	}
 	if !near(gained, 5*perTick) || !near(energize.ActualGain+own.ActualGain, gained) {
 		t.Errorf("gained %v mana, the rows hold %v + %v, want %v", gained, energize.ActualGain, own.ActualGain, 5*perTick)
 	}
 }
 
-// Innervate's regen above the unit's own goes to its own row. Its expiry at 20 s comes before the tick then,
-// which is the unit's own again.
+// Innervate's regen above the unit's own goes to its own row. Its expiry at 20 s comes before the tenth tick, at
+// 20.2 s, which is the unit's own again.
 func TestInnervateRegenToItsOwnRow(t *testing.T) {
 	var aura *Aura
 	st := newRegenRowsTest(func(char *Character) {
@@ -66,12 +74,12 @@ func TestInnervateRegenToItsOwnRow(t *testing.T) {
 
 	boost := unit.regenBuffMetrics(aura.ActionID)
 	own := unit.manaCastingMetrics
-	spiritTick := unit.SpiritManaRegenPerSecond() * 5 * 2
+	spiritTick := unit.SpiritManaRegenPerSecond() * 5 * manaTickDuration.Seconds()
 	if !near(boost.Gain, 9*spiritTick) || boost.Events != 9 {
 		t.Errorf("Innervate's row has %v mana in %d events, want %v in 9", boost.Gain, boost.Events, 9*spiritTick)
 	}
-	if !near(own.Gain, 10*10.0/5*2) || own.Events != 10 {
-		t.Errorf("the regen row has %v mana in %d events, want 40 in 10", own.Gain, own.Events)
+	if want := 10 * 10.0 / 5 * manaTickDuration.Seconds(); !near(own.Gain, want) || own.Events != 10 {
+		t.Errorf("the regen row has %v mana in %d events, want %v in 10", own.Gain, own.Events, want)
 	}
 	if !near(boost.ActualGain+own.ActualGain, gained) {
 		t.Errorf("gained %v mana, the rows hold %v + %v", gained, boost.ActualGain, own.ActualGain)

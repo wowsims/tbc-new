@@ -12,10 +12,11 @@ import (
 
 const ThreatPerManaGained = 0.5
 
-// Mana regenerates in whole 2 s ticks on a grid from the start of the prepull. The ticks are not events:
-// a read or a change of the mana credits the ticks due up to it first, each at the rate and the
-// five-second rule state of its own instant.
-const manaTickDuration = time.Second * 2
+// Mana regenerates in whole ticks 2.0235 s apart, each paid at the rate of its own instant, on a grid whose
+// phase is the bar's own and fixed for the iteration (EV-0032). The ticks are not events: a read or a change
+// of the mana credits the ticks due up to it first, each at the rate and the five-second rule state of its
+// own instant.
+const manaTickDuration = time.Microsecond * 2023500
 
 // The tail of a regen gain's log line, which the timeline reads (ui/sim/proto/combat_log/parse.ts).
 const regenStretchFormat = "regenerating from %0.6fs to %0.6fs in %d ticks from %0.6fs"
@@ -45,6 +46,7 @@ type manaBar struct {
 	ReplenishmentAura *Aura
 
 	sim                 *Simulation   // The sim whose ticks the regen follows; nil while the bar does not regenerate.
+	manaTickOrigin      time.Duration // A point of the bar's tick grid, at most a tick before the prepull.
 	manaTicksCreditedTo time.Duration // The last tick the regen is credited for.
 
 	// OOM while the rotation skips a spell it wants for its mana cost, whatever it casts instead. A pass
@@ -144,7 +146,7 @@ func (mb *manaBar) doneIteration(sim *Simulation) {
 		return
 	}
 
-	mb.creditManaTicksTo(sim.manaTicks.last(min(sim.CurrentTime, sim.endOfCombatDuration)))
+	mb.creditManaTicksTo(mb.lastManaTick(min(sim.CurrentTime, sim.endOfCombatDuration)))
 	mb.EndOOMEvent(sim)
 
 	manaGainSpell := mb.unit.GetSpell(ActionID{OtherID: proto.OtherAction_OtherActionManaGain})
@@ -225,8 +227,8 @@ func (unit *Unit) UpdateManaRegenRates(sim *Simulation) {
 	if sim != nil {
 		unit.creditManaTicks()
 	}
-	unit.manaTickWhileCasting = unit.ManaRegenPerSecondWhileCasting() * 2
-	unit.manaTickWhileNotCasting = unit.ManaRegenPerSecondWhileNotCasting() * 2
+	unit.manaTickWhileCasting = unit.ManaRegenPerSecondWhileCasting() * manaTickDuration.Seconds()
+	unit.manaTickWhileNotCasting = unit.ManaRegenPerSecondWhileNotCasting() * manaTickDuration.Seconds()
 	unit.updateUnboostedManaRegen()
 	for _, energize := range unit.manaEnergizes {
 		energize.ticking = energize.mp5
@@ -355,8 +357,8 @@ func (unit *Unit) updateUnboostedManaRegen() {
 
 		spiritMult /= boost.SpiritMult
 		forceFull := slices.ContainsFunc(unit.activeManaRegenBoosts[:i], func(b *ManaRegenBoost) bool { return b.ForcesFullSpiritRegen })
-		withoutCasting := unit.manaRegenPerSecondWhileCasting(spiritMult, forceFull) * 2
-		withoutNotCasting := unit.manaRegenPerSecondWhileNotCasting(spiritMult) * 2
+		withoutCasting := unit.manaRegenPerSecondWhileCasting(spiritMult, forceFull) * manaTickDuration.Seconds()
+		withoutNotCasting := unit.manaRegenPerSecondWhileNotCasting(spiritMult) * manaTickDuration.Seconds()
 		addedCasting, addedNotCasting := casting-withoutCasting+lostCasting, notCasting-withoutNotCasting+lostNotCasting
 		boost.addedTickWhileCasting, boost.addedTickWhileNotCasting = max(addedCasting, 0), max(addedNotCasting, 0)
 		lostCasting, lostNotCasting = min(addedCasting, 0), min(addedNotCasting, 0)
@@ -378,7 +380,7 @@ func (mb *manaBar) creditManaTicks() {
 	if mb.sim == nil || mb.sim.isResetting {
 		return
 	}
-	mb.creditManaTicksTo(mb.sim.manaTicks.lastDue(mb.sim))
+	mb.creditManaTicksTo(mb.lastDueManaTick())
 }
 
 // Credits the regen for the ticks after the last one credited, up to the tick at to. A tick before the
@@ -393,7 +395,7 @@ func (mb *manaBar) creditManaTicksTo(to time.Duration) {
 		return
 	}
 
-	castingTo := max(from, min(mb.sim.manaTicks.last(mb.unit.PseudoStats.FiveSecondRuleRefreshTime-1), to))
+	castingTo := max(from, min(mb.lastManaTick(mb.unit.PseudoStats.FiveSecondRuleRefreshTime-1), to))
 	if castingTo > from {
 		mb.addRegenTicks(from, castingTo, true)
 	}
@@ -481,7 +483,7 @@ func (mb *manaBar) splitRegenTick(perTick, gained, own, perMP5 float64, boosted,
 // its own.
 func (mb *manaBar) restartRegen() {
 	if mb.sim != nil {
-		mb.manaTicksCreditedTo = max(mb.manaTicksCreditedTo, mb.sim.manaTicks.lastDue(mb.sim))
+		mb.manaTicksCreditedTo = max(mb.manaTicksCreditedTo, mb.lastDueManaTick())
 	}
 }
 
@@ -513,39 +515,38 @@ func (unit *Unit) TimeUntilManaRegen(desiredMana float64) time.Duration {
 	return regenTime
 }
 
-// The grid the mana bars regenerate on, a tick every manaTickDuration from the start of the prepull.
+// When the mana bars' ticks land against the other events at their time.
 type manaTicks struct {
-	first time.Duration // The start of the prepull, where the grid starts. The first tick comes a tick later.
-
 	// The time a pending action below ActionPriorityRegen last ran at. A tick lands at its time after the
 	// swings, the tasks and the pending actions of ActionPriorityRegen and above, so a read at that time
 	// sees it only from the first action below that on.
 	belowRegenAt time.Duration
 }
 
-func (mt *manaTicks) reset(sim *Simulation) {
-	mt.first = sim.Environment.PrepullStartTime()
+func (mt *manaTicks) reset() {
 	mt.belowRegenAt = NeverExpires
 }
 
-// The last tick at or before t.
-func (mt *manaTicks) last(t time.Duration) time.Duration {
-	return mt.first + (t-mt.first)/manaTickDuration*manaTickDuration
+// The last tick of the bar's grid at or before t.
+func (mb *manaBar) lastManaTick(t time.Duration) time.Duration {
+	return mb.manaTickOrigin + (t-mb.manaTickOrigin)/manaTickDuration*manaTickDuration
 }
 
 // The last tick a read now sees.
-func (mt *manaTicks) lastDue(sim *Simulation) time.Duration {
-	if mt.belowRegenAt == sim.CurrentTime {
-		return mt.last(sim.CurrentTime)
+func (mb *manaBar) lastDueManaTick() time.Duration {
+	if mb.sim.manaTicks.belowRegenAt == mb.sim.CurrentTime {
+		return mb.lastManaTick(mb.sim.CurrentTime)
 	}
-	return mt.last(sim.CurrentTime - 1)
+	return mb.lastManaTick(mb.sim.CurrentTime - 1)
 }
 
-// Starts the regen of every player's and pet's mana bar, counting from the start of the prepull.
+// Starts the regen of every player's and pet's mana bar. Each bar ticks on its own grid, whose phase the
+// iteration draws: the first tick comes within a tick of the start of the prepull.
 func (sim *Simulation) enableManaTicks() {
 	enable := func(mb *manaBar) {
 		mb.sim = sim
-		mb.manaTicksCreditedTo = sim.manaTicks.first
+		mb.manaTickOrigin = sim.Environment.PrepullStartTime() - time.Duration(sim.manaTickRand.NextFloat64()*float64(manaTickDuration))
+		mb.manaTicksCreditedTo = mb.manaTickOrigin
 	}
 	for _, party := range sim.Raid.Parties {
 		for _, player := range party.Players {
@@ -641,6 +642,7 @@ func (mc *ManaCost) CostFailureReason(sim *Simulation, spell *Spell) string {
 func (mc *ManaCost) SpendCost(sim *Simulation, spell *Spell) {
 	if spell.CurCast.Cost > 0 {
 		spell.Unit.SpendMana(sim, spell.CurCast.Cost, mc.ResourceMetrics)
+		// A tick 5 s or more after the cast completes, and after the end of a channel, comes at the full rate (EV-0032).
 		spell.Unit.PseudoStats.FiveSecondRuleRefreshTime = max(sim.CurrentTime+time.Second*5, spell.Unit.Hardcast.Expires)
 	}
 }

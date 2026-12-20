@@ -31,8 +31,10 @@ type Simulation struct {
 	deathRand *SplitMix64 // The kill rolls of target deaths, apart from the combat rolls, so gear does not move them.
 	// The rolls of the add debuff jitter, apart from the combat rolls, so gear does not move them.
 	addDebuffRand *SplitMix64
-	rseed         int64
-	currentSeed   int64
+	// The phase of each mana bar's regen ticks, apart from the combat rolls, so gear does not move it.
+	manaTickRand *SplitMix64
+	rseed        int64
+	currentSeed  int64
 
 	aplActionExecuted APLActionHook // Set by RunSimWithAPLHook.
 
@@ -66,7 +68,7 @@ type Simulation struct {
 	minTaskTime time.Duration
 	tasks       []Task
 
-	manaTicks           manaTicks     // The grid the mana bars regenerate on.
+	manaTicks           manaTicks     // When the mana bars' ticks land against the other events at their time.
 	pendingActionsRanAt time.Duration // The time a pending action last ran at, after the swings and tasks of that time.
 
 	isInPrepull bool
@@ -403,6 +405,7 @@ func newSimWithEnv(env *Environment, simOptions *proto.SimOptions, signals simsi
 		rand:          NewSplitMix(uint64(rseed)),
 		deathRand:     NewSplitMix(uint64(deathRandSeed(rseed))),
 		addDebuffRand: NewSplitMix(uint64(addDebuffRandSeed(rseed))),
+		manaTickRand:  NewSplitMix(uint64(manaTickRandSeed(rseed))),
 		rseed:         rseed,
 		currentSeed:   rseed,
 
@@ -454,6 +457,7 @@ func (sim *Simulation) reseedRands(i int64) {
 	sim.rand.Seed(rseed)
 	sim.deathRand.Seed(deathRandSeed(rseed))
 	sim.addDebuffRand.Seed(addDebuffRandSeed(rseed))
+	sim.manaTickRand.Seed(manaTickRandSeed(rseed))
 
 	if sim.isTest {
 		for label, rng := range sim.testRands {
@@ -472,6 +476,10 @@ func deathRandSeed(rseed int64) int64 {
 
 func addDebuffRandSeed(rseed int64) int64 {
 	return makeTestRandSeed(rseed, "Add Debuff Jitter")
+}
+
+func manaTickRandSeed(rseed int64) int64 {
+	return makeTestRandSeed(rseed, "Mana Tick Phase")
 }
 
 func (sim *Simulation) RandomExpFloat(label string) float64 {
@@ -641,7 +649,7 @@ func (sim *Simulation) reset() {
 
 	sim.tasks = sim.tasks[:0]
 	sim.minTaskTime = NeverExpires
-	sim.manaTicks.reset(sim)
+	sim.manaTicks.reset()
 	sim.pendingActionsRanAt = NeverExpires
 
 	sim.Environment.reset(sim)

@@ -800,6 +800,7 @@ func TestRotationReadsManaAfterTheRunningCast(t *testing.T) {
 		nukeConfig.ManaCost = ManaCostOptions{FlatCost: 100}
 		nuke = char.RegisterSpell(nukeConfig)
 	})
+	st.pinManaTicks() // No tick before 1.9 s.
 	st.start()
 	st.fw.currentMana = 150
 	slow.Cast(st.sim, st.fw.CurrentTarget)
