@@ -525,7 +525,7 @@ func (priest *Priest) applyVampiricEmbrace() {
 	}
 
 	healPct := 0.15 + spellData.ImprovedVampiricEmbrace.FractionAt(priest.Talents.ImprovedVampiricEmbrace)
-	healthMetrics := priest.NewHealthMetrics(core.ActionID{SpellID: 15286})
+	heal := priest.RegisterLeechHeal(core.SpellConfig{SpellID: 15286, SpellSchool: core.SpellSchoolShadow})
 
 	veDebuffAuras := priest.NewEnemyAuraArray(func(target *core.Unit) *core.Aura {
 		aura := target.RegisterAura(core.Aura{
@@ -539,8 +539,7 @@ func (priest *Priest) applyVampiricEmbrace() {
 			ClassSpellMask:     PriestShadowSpells,
 			RequireDamageDealt: true,
 			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				// TODO: Scale the heal by the priest's healing-taken modifiers, as the game does (EV-0012).
-				priest.GainHealth(sim, result.Damage*healPct, healthMetrics)
+				heal(sim, result.Damage*healPct)
 			},
 		})
 		return aura

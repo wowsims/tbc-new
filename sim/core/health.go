@@ -46,6 +46,33 @@ func (hb *healthBar) CurrentHealthPercent() float64 {
 	return hb.currentHealth / hb.unit.stats[stats.Health]
 }
 
+// The tag on a leech's heal, which the UI names "(Heal)" (LEECH_HEAL_TAG in ui/sim/proto/action_id/index.ts).
+const leechHealTag = 99996
+
+// The heal a leech makes on its caster for the damage it dealt (EV-0012: a -100% healing taken effect stops it),
+// under the leech's id with its own tag: an action with healing drops out of the damage and threat tabs. Only the
+// caster's healing taken scales it. It never crits, reads no healing power and takes no healing done bonus. Its
+// threat is on the caster, so it adds no TPS. Its proc mask is empty, so only an on-heal listener that names no proc
+// mask hears it.
+func (unit *Unit) RegisterLeechHeal(leech SpellConfig) func(sim *Simulation, dealt float64) {
+	heal := unit.RegisterSpell(SpellConfig{
+		ActionID:    leech.ActionID.WithTag(leechHealTag),
+		SpellSchool: leech.SpellSchool,
+		ProcMask:    ProcMaskEmpty,
+		Flags: SpellFlagHelpful | SpellFlagPassiveSpell | SpellFlagNoOnCastComplete |
+			SpellFlagIgnoreAttackerModifiers | SpellFlagNoSpellMods,
+		Rank: leech.Rank,
+
+		DamageMultiplier: 1,
+		ThreatMultiplier: 1,
+	})
+	return func(sim *Simulation, dealt float64) {
+		if dealt > 0 {
+			heal.CalcAndDealHealing(sim, unit, dealt, heal.OutcomeHealing)
+		}
+	}
+}
+
 func (hb *healthBar) GainHealth(sim *Simulation, amount float64, metrics *ResourceMetrics) {
 	if amount < 0 {
 		panic("Trying to gain negative health!")

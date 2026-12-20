@@ -678,14 +678,14 @@ func (warlock *Warlock) applySoulLeech() {
 	if warlock.Talents.SoulLeech == 0 {
 		return
 	}
-	healthMetric := warlock.NewHealthMetrics(core.ActionID{SpellID: 30296})
+	heal := warlock.RegisterLeechHeal(core.SpellConfig{SpellID: 30296, SpellSchool: core.SpellSchoolShadow})
 	warlock.MakeProcTriggerAura(core.ProcTrigger{
 		Name:           "Soul Leech",
 		ClassSpellMask: WarlockSoulLeechSpells,
 		Callback:       core.CallbackOnSpellHitDealt,
 		ProcChance:     spellData.SoulLeech.ProcChanceAt(warlock.Talents.SoulLeech),
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			warlock.GainHealth(sim, result.Damage*0.2*warlock.PseudoStats.SelfHealingMultiplier, healthMetric)
+			heal(sim, result.Damage*0.2*warlock.PseudoStats.SelfHealingMultiplier)
 		},
 	})
 }

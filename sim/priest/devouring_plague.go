@@ -15,7 +15,7 @@ var DevouringPlagueRankMap = spellData.DevouringPlague
 func (priest *Priest) registerDevouringPlagueSpell(rank shared.SpellData, cdTimer *core.Timer) {
 	tick := rank.Periodic.(shared.SpellDataPeriodic)
 
-	healthMetrics := priest.NewHealthMetrics(core.ActionID{SpellID: rank.SpellID}.WithTag(1))
+	heal := priest.RegisterLeechHeal(core.SpellConfig{SpellID: rank.SpellID, SpellSchool: core.SpellSchoolShadow, Rank: rank.Rank})
 
 	priest.RegisterSpell(core.SpellConfig{
 		SpellID:        rank.SpellID,
@@ -55,7 +55,7 @@ func (priest *Priest) registerDevouringPlagueSpell(rank shared.SpellData, cdTime
 						ClassSpellMask:     PriestSpellDevouringPlague,
 						RequireDamageDealt: true,
 						Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-							priest.GainHealth(sim, result.Damage, healthMetrics)
+							heal(sim, result.Damage)
 						},
 					})
 				},
