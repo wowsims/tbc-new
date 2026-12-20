@@ -123,6 +123,7 @@ func TestMoltenFuryFollowsTheSpellsTarget(t *testing.T) {
 	if got := fireBlast.DamageMultiplier / base; math.Abs(got-1) > 1e-9 {
 		t.Errorf("Fire Blast at a target above 20%% deals x%v, want x1", got)
 	}
+	sim.AddPendingAction(&core.PendingAction{NextActionAt: sim.Duration, OnAction: func(*core.Simulation) {}})
 	for !target.IsExecutePhase20() && !sim.Step() {
 	}
 	fireBlast.SkipCastAndApplyEffects(sim, target)

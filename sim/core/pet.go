@@ -261,6 +261,7 @@ func (pet *Pet) Enable(sim *Simulation, petAgent PetAgent) {
 	}
 	//reset current mana after applying stats
 	pet.manaBar.reset()
+	pet.manaBar.restartRegen()
 
 	//reset current health after applying stats
 	pet.healthBar.reset(sim)
@@ -419,6 +420,7 @@ func (pet *Pet) Disable(sim *Simulation) {
 		return
 	}
 
+	pet.manaBar.creditManaTicks()
 	if pet.isDynamic {
 		pet.resetDynamicStats(sim)
 	} else {

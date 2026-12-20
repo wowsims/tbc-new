@@ -303,7 +303,7 @@ func (priest *Priest) applyMeditation() {
 	}
 
 	priest.PseudoStats.SpiritRegenRateCasting += spellData.Meditation.FractionAt(priest.Talents.Meditation)
-	priest.UpdateManaRegenRates()
+	priest.UpdateManaRegenRates(nil)
 }
 
 // After killing a target that yields experience or honor, a 20/40/60/80/100% chance (the talent rank's) at 15271
@@ -319,13 +319,13 @@ func (priest *Priest) applySpiritTap() {
 		Label:    "Spirit Tap",
 		ActionID: core.ActionID{SpellID: 15271},
 		Duration: time.Second * 15,
-		OnGain: func(_ *core.Aura, _ *core.Simulation) {
+		OnGain: func(_ *core.Aura, sim *core.Simulation) {
 			priest.PseudoStats.SpiritRegenRateCasting += 0.5
-			priest.UpdateManaRegenRates()
+			priest.UpdateManaRegenRates(sim)
 		},
-		OnExpire: func(_ *core.Aura, _ *core.Simulation) {
+		OnExpire: func(_ *core.Aura, sim *core.Simulation) {
 			priest.PseudoStats.SpiritRegenRateCasting -= 0.5
-			priest.UpdateManaRegenRates()
+			priest.UpdateManaRegenRates(sim)
 		},
 	}).AttachStatDependency(priest.NewDynamicMultiplyStat(stats.Spirit, 2))
 

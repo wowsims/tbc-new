@@ -85,6 +85,7 @@ func (hunter *Hunter) registerAspectOfTheViper() {
 func (hunter *Hunter) registerAspects() {
 	hunter.registerAspectOfTheHawkSpell()
 	hunter.registerAspectOfTheViper()
+	hunter.RegisterManaTickEffect(hunter.aspectOfTheViperTick)
 }
 
 func (hunter *Hunter) applySharedAspectConfig(aura *core.Aura) *core.Aura {
@@ -93,7 +94,8 @@ func (hunter *Hunter) applySharedAspectConfig(aura *core.Aura) *core.Aura {
 	return aura
 }
 
-func (hunter *Hunter) OnManaTick(sim *core.Simulation) {
+// Aspect of the Viper restores mana with each regen tick, more the lower the mana the tick leaves.
+func (hunter *Hunter) aspectOfTheViperTick(sim *core.Simulation) {
 	// https://wowpedia.fandom.com/wiki/Aspect_of_the_Viper?oldid=1458832
 	if hunter.AspectOfTheViperAura.IsActive() {
 		currentMana := hunter.CurrentManaPercent()

@@ -1741,7 +1741,7 @@ func InnervateAura(character *Character, expectedBonusManaReduction float64, act
 		OnGain: func(aura *Aura, sim *Simulation) {
 			character.PseudoStats.ForceFullSpiritRegen = true
 			character.PseudoStats.SpiritRegenMultiplier *= 5.0
-			character.UpdateManaRegenRates()
+			character.UpdateManaRegenRates(sim)
 
 			expectedBonusManaPerTick := expectedBonusManaReduction / 10
 			StartPeriodicAction(sim, PeriodicActionOptions{
@@ -1755,7 +1755,7 @@ func InnervateAura(character *Character, expectedBonusManaReduction float64, act
 		OnExpire: func(aura *Aura, sim *Simulation) {
 			character.PseudoStats.ForceFullSpiritRegen = false
 			character.PseudoStats.SpiritRegenMultiplier /= 5.0
-			character.UpdateManaRegenRates()
+			character.UpdateManaRegenRates(sim)
 		},
 	})
 }
