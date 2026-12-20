@@ -57,8 +57,9 @@ Channels, ticks 5.2 s or more after the channel's own cast:
 - Period: 2.0235 s (2.0231 to 2.0239 s, bootstrap over segments); per-segment median 2023.5 ms, interquartile 2020 to
   2026.5 ms. Log timestamps jitter by about 50 ms, so the period is quoted to 0.5 ms only by pooling. The energy ticks
   give 2.0245 s on their own (EV-0033).
-- Tick amount: the ticks are the rate times the period with a fractional carry; a hunter's ticks alternate 16 and 17,
-  or 10 and 11.
+- Tick amount: a hunter's ticks alternate 16 and 17, or 10 and 11, which is what a rate times the period with a
+  fractional carry would give. That reading is an inference: for mana only the alternation was seen; the carry is
+  measured for energy (EV-0033).
 - Phase within a fight: 123 segments split in half shift by a median 24 ms, 93 % under 100 ms; casting, Innervate and
   buffs do not move the grid.
 - Phase between fights: one grid per player for a whole report fails (9 players in yWfX1Q6Z87YqmjMC, 12 to 21 %
@@ -81,6 +82,7 @@ Channels, ticks 5.2 s or more after the channel's own cast:
 - Rate changes between ticks: a tick is paid at the rate of its own instant (weak, about 25 ticks at Innervate edges).
   A tick 184 ms after an Innervate starts is at the old rate; nine ticks 405 ms to 2.2 s after the start are at the
   full Innervate amount (0.59 to 1.77 of the premium); 7 ticks 176 to 525 ms after the fade and 6 at 1.97 to 2.2 s are
-  at the old rate (-0.15 to 0.21 of the premium). Proration would give 0.2 at 405 ms and 0.9 just after a fade.
+  at the old rate (-0.15 to 0.21 of the premium). Two ticks at 567 and 848 ms after the fade read 0.87 and 0.89 (still
+  innervated), contrary to the rest, likely a late logged fade. Proration would give 0.2 at 405 ms and 0.9 just after a fade.
 - Not tested: Evocation (its regeneration is its own periodic energize). Casts with a cost the log does not show would
   read as late casting-rate ticks (the 2 % at 6 s and more).

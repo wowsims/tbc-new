@@ -7,7 +7,7 @@
   JQv9tHcYCTN741nR, 12 in Lt2agJVTpNjnG4wB and 40 in PFbpZ8N3L4dKkDYf
 - Game build: not recorded (TBC Anniversary, public Warcraft Logs reports; the client build and hotfix are not in the
   logs)
-- Date: not recorded
+- Date: 2026-08-29 to 2026-12-17 (the same rogues as EV-0028)
 - Pull request: #579
 
 A cast event's resources give the rogue's energy before the cost (`classResources`, power type 3). The residual of two
@@ -23,8 +23,9 @@ pairs that hold exactly one grid tick, 80 ms or more from both snapshots.
 | 2020 ms   |                                                           4.3 % |
 | 2024.5 ms |                                                           2.5 % |
 
-- Ticks: for gaps of 0.3 to 0.6 s, 60 % of 40,212 residuals are 0, 20 % are 20 or 21 and 15 % are +5 (an ability whose
-  logged cost is 5 too high); no other value reaches 2 %. Energy comes in ticks, not continuously.
+- Ticks: the six rogues give 40,212 consecutive-cast residuals in all. Of those with a gap of 0.3 to 0.6 s (the count of
+  that subset is not recorded), 60 % are 0, 20 % are 20 or 21 and 15 % are +5 (an ability whose logged cost is 5 too
+  high); no other value reaches 2 %. Energy comes in ticks, not continuously.
 - Period: the fewest mismatches are at 2024.5 ms; the range within 10 % of the minimum is 2023 to 2026 ms.
 - Amount: of 5,044 pairs with exactly one tick, 3,834 gain 20 and 1,210 gain 21; the share of 21 is 24.0 % (Wilson
   22.8 to 25.2 %) and the mean tick 20.240 (20.228 to 20.252), 10 a second times 2.024 s. A pay of 20.2 every 2.02 s

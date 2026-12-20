@@ -33,9 +33,11 @@ the formula at the mana fraction of the snapshot before it.
 | 0.8 to 1.0    |          74 |                                             1.22 |
 
 - Cadence: 17 gaps between consecutive lumps in one window are all multiples of 5 s (10 s: 9, 15 s: 3, 20 s: 4, 30 s:
-  1); no 2.5, 3 or 7.5 s gap.
+  1); no 2.5, 3 or 7.5 s gap, and no 5 s gap either (0 of 17). Lumps are found only in short pairs (2 to 5 % of pairs
+  against about 9 % expected), so a missed lump turns a 5 s gap into a 10 s one and 0 of 17 does not rule 5 s out.
 - Phase: folded on the application at 5.0 s, 436 lumps of 100 to 340 mana in 75 windows of 29 hunters give a Rayleigh R
-  of 0.38 (0.04 for random times) at an offset of -106 ms; periods of 2, 3, 4 and 6 s give 0.04 to 0.06.
+  of 0.38 (0.04 for random times) at an offset of -106 ms; this was computed before the energize filter, and a 2.5 s
+  fold gives R = 0.33 only as the harmonic of 5 s. Periods of 2, 3, 4 and 6 s give 0.04 to 0.06.
 - Regeneration ticks: the median regeneration tick is the same inside and outside Viper windows for 13 of 14 hunters,
   so Viper adds nothing to the ticks.
 - Net gain: a median 15 mana per second more inside Viper than outside (56 hunters with 60 s or more of each).
