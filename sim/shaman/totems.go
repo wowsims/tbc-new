@@ -242,15 +242,7 @@ func (shaman *Shaman) registerManaSpringTotemSpell() {
 		ActionID: config.ActionID,
 		Duration: duration,
 	})
-	buffAura.NewExclusiveEffect(core.ManaSpringTotemCategory+stats.MP5.StatName()+"Add", false, core.ExclusiveEffect{
-		Priority: value,
-		OnGain: func(ee *core.ExclusiveEffect, sim *core.Simulation) {
-			ee.Aura.Unit.AddStatDynamic(sim, stats.MP5, value)
-		},
-		OnExpire: func(ee *core.ExclusiveEffect, sim *core.Simulation) {
-			ee.Aura.Unit.AddStatDynamic(sim, stats.MP5, -value)
-		},
-	})
+	core.NewManaEnergizeExclusiveEffect(buffAura, core.ManaSpringTotemCategory, value)
 	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		if shaman.WaterTotemAura != nil {
 			shaman.WaterTotemAura.Deactivate(sim)
