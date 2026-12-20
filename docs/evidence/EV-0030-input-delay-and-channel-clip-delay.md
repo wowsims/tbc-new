@@ -10,7 +10,7 @@
 - Game build: 1.60.1.71139 by report date, after the 2026-12-01 21:40 UTC hotfix (push 114504); the relog of each
   player is not recorded
 - Date: 2026-12-01 to 2026-12-03
-- Pull request: wowsims/forever#1364 (measured there as Forever EV-0255); carried to TBC in #579
+- Pull request: wowsims/forever#1364 (measured there as Forever's evidence file 0255); carried to TBC in #579
 
 These logs are WoW Classic Forever end-game dungeons, not TBC. The delays are a person's pace at the keyboard after
 the GCD and after a channel, not a rule of either game, so TBC takes the same ranges. No TBC count has been made yet.
