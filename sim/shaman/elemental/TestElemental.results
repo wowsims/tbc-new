@@ -188,8 +188,8 @@ dps_results: {
 dps_results: {
  key: "TestElemental-AllItems-BandoftheEternalSage-29305"
  value: {
-  dps: 1794.11213
-  tps: 985.62747
+  dps: 1794.17422
+  tps: 985.67924
  }
 }
 dps_results: {
@@ -1589,43 +1589,43 @@ dps_results: {
 dps_results: {
  key: "TestElemental-Settings-Draenei-p3-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2770.74287
-  tps: 1932.37586
+  dps: 2771.63499
+  tps: 1932.69716
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Draenei-p3-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2276.56963
-  tps: 1252.12729
+  dps: 2276.44194
+  tps: 1252.04471
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Draenei-p3-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2649.97097
-  tps: 1464.20974
+  dps: 2649.84621
+  tps: 1464.13271
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Draenei-p3-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1170.34131
-  tps: 899.92368
+  dps: 1170.31751
+  tps: 899.89986
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Draenei-p3-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1077.42601
-  tps: 831.36868
+  dps: 1077.49175
+  tps: 831.42758
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Draenei-p3-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1888.88959
-  tps: 1452.12761
+  dps: 1888.90151
+  tps: 1452.14087
  }
 }
 dps_results: {
@@ -1799,43 +1799,43 @@ dps_results: {
 dps_results: {
  key: "TestElemental-Settings-Orc-p3-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2796.11801
-  tps: 1944.67281
+  dps: 2797.01013
+  tps: 1944.99412
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Orc-p3-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2303.43737
-  tps: 1267.3384
+  dps: 2303.26982
+  tps: 1267.23121
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Orc-p3-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2696.58845
-  tps: 1489.40841
+  dps: 2696.46369
+  tps: 1489.33138
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Orc-p3-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1179.79839
-  tps: 906.7721
+  dps: 1179.78163
+  tps: 906.7621
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Orc-p3-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1086.04882
-  tps: 836.82704
+  dps: 1086.11871
+  tps: 836.8896
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Orc-p3-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1926.42116
-  tps: 1482.0238
+  dps: 1926.50845
+  tps: 1482.10353
  }
 }
 dps_results: {
@@ -2009,43 +2009,43 @@ dps_results: {
 dps_results: {
  key: "TestElemental-Settings-Troll-p3-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2788.42501
-  tps: 1947.4537
+  dps: 2789.20359
+  tps: 1947.83887
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Troll-p3-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2303.3754
-  tps: 1269.05129
+  dps: 2303.22158
+  tps: 1268.99323
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Troll-p3-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2721.33133
-  tps: 1504.02113
+  dps: 2721.29668
+  tps: 1503.99974
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Troll-p3-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1142.17808
-  tps: 882.8489
+  dps: 1142.18318
+  tps: 882.83816
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Troll-p3-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1059.90966
-  tps: 815.22962
+  dps: 1059.92428
+  tps: 815.23235
  }
 }
 dps_results: {
  key: "TestElemental-Settings-Troll-p3-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1931.5256
-  tps: 1486.24481
+  dps: 1931.59159
+  tps: 1486.27252
  }
 }
 dps_results: {

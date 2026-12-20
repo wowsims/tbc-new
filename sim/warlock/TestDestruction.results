@@ -174,8 +174,8 @@ dps_results: {
 dps_results: {
  key: "TestDestruction-AllItems-BandoftheEternalSage-29305"
  value: {
-  dps: 1905.70435
-  tps: 1184.94984
+  dps: 1906.81481
+  tps: 1185.91657
  }
 }
 dps_results: {

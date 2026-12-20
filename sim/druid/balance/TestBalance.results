@@ -174,8 +174,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-BandoftheEternalSage-29305"
  value: {
-  dps: 1536.96519
-  tps: 1038.25717
+  dps: 1536.85951
+  tps: 1038.18319
  }
 }
 dps_results: {
@@ -1596,43 +1596,43 @@ dps_results: {
 dps_results: {
  key: "TestBalance-Settings-NightElf-p3-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3352.19429
-  tps: 2587.04828
+  dps: 3351.94384
+  tps: 2586.87297
  }
 }
 dps_results: {
  key: "TestBalance-Settings-NightElf-p3-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2020.12736
-  tps: 1376.56754
+  dps: 2020.1871
+  tps: 1376.60936
  }
 }
 dps_results: {
  key: "TestBalance-Settings-NightElf-p3-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2415.78136
-  tps: 1560.81463
+  dps: 2415.86289
+  tps: 1560.8717
  }
 }
 dps_results: {
  key: "TestBalance-Settings-NightElf-p3-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1269.92962
-  tps: 1224.72882
+  dps: 1268.49669
+  tps: 1223.29589
  }
 }
 dps_results: {
  key: "TestBalance-Settings-NightElf-p3-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 708.92214
-  tps: 663.79468
+  dps: 708.91557
+  tps: 663.78811
  }
 }
 dps_results: {
  key: "TestBalance-Settings-NightElf-p3-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1185.98523
-  tps: 1043.56283
+  dps: 1186.43144
+  tps: 1044.00904
  }
 }
 dps_results: {
@@ -1806,43 +1806,43 @@ dps_results: {
 dps_results: {
  key: "TestBalance-Settings-Tauren-p3-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3317.63905
-  tps: 2559.80664
+  dps: 3317.2447
+  tps: 2559.53059
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p3-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1997.12691
-  tps: 1360.20397
+  dps: 1997.24041
+  tps: 1360.28342
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p3-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2401.35544
-  tps: 1550.42005
+  dps: 2401.30671
+  tps: 1550.38594
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p3-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1113.15286
-  tps: 1068.06538
+  dps: 1111.97335
+  tps: 1066.88586
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p3-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 701.83098
-  tps: 656.74349
+  dps: 701.9128
+  tps: 656.82532
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p3-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1185.25336
-  tps: 1042.8409
+  dps: 1185.69958
+  tps: 1043.28712
  }
 }
 dps_results: {
