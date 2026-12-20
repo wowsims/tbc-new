@@ -31,8 +31,10 @@ type Simulation struct {
 	deathRand *SplitMix64 // The kill rolls of target deaths, apart from the combat rolls, so gear does not move them.
 	// The rolls of the add debuff jitter, apart from the combat rolls, so gear does not move them.
 	addDebuffRand *SplitMix64
-	rseed         int64
-	currentSeed   int64
+	// The phase of each mana bar's regen ticks, apart from the combat rolls, so gear does not move it.
+	manaTickRand *SplitMix64
+	rseed        int64
+	currentSeed  int64
 
 	aplActionExecuted APLActionHook // Set by RunSimWithAPLHook.
 
@@ -65,6 +67,9 @@ type Simulation struct {
 
 	minTaskTime time.Duration
 	tasks       []Task
+
+	manaTicks           manaTicks     // When the mana bars' ticks land against the other events at their time.
+	pendingActionsRanAt time.Duration // The time a pending action last ran at, after the swings and tasks of that time.
 
 	isInPrepull bool
 	isResetting bool // A target disabled now starts the iteration disabled, with the raid moved off it at the pull.
@@ -400,6 +405,7 @@ func newSimWithEnv(env *Environment, simOptions *proto.SimOptions, signals simsi
 		rand:          NewSplitMix(uint64(rseed)),
 		deathRand:     NewSplitMix(uint64(deathRandSeed(rseed))),
 		addDebuffRand: NewSplitMix(uint64(addDebuffRandSeed(rseed))),
+		manaTickRand:  NewSplitMix(uint64(manaTickRandSeed(rseed))),
 		rseed:         rseed,
 		currentSeed:   rseed,
 
@@ -451,6 +457,7 @@ func (sim *Simulation) reseedRands(i int64) {
 	sim.rand.Seed(rseed)
 	sim.deathRand.Seed(deathRandSeed(rseed))
 	sim.addDebuffRand.Seed(addDebuffRandSeed(rseed))
+	sim.manaTickRand.Seed(manaTickRandSeed(rseed))
 
 	if sim.isTest {
 		for label, rng := range sim.testRands {
@@ -469,6 +476,10 @@ func deathRandSeed(rseed int64) int64 {
 
 func addDebuffRandSeed(rseed int64) int64 {
 	return makeTestRandSeed(rseed, "Add Debuff Jitter")
+}
+
+func manaTickRandSeed(rseed int64) int64 {
+	return makeTestRandSeed(rseed, "Mana Tick Phase")
 }
 
 func (sim *Simulation) RandomExpFloat(label string) float64 {
@@ -638,10 +649,12 @@ func (sim *Simulation) reset() {
 
 	sim.tasks = sim.tasks[:0]
 	sim.minTaskTime = NeverExpires
+	sim.manaTicks.reset()
+	sim.pendingActionsRanAt = NeverExpires
 
 	sim.Environment.reset(sim)
 
-	sim.initManaTickAction()
+	sim.enableManaTicks()
 }
 
 func (sim *Simulation) PrePull() {
@@ -715,6 +728,14 @@ func (sim *Simulation) Step() bool {
 	last := len(sim.pendingActions) - 1
 	pa := sim.pendingActions[last]
 
+	// An aura expires at its own time, so what its expiry changes counts from then even when no other
+	// event comes at it.
+	if expires := sim.minTrackerTime; expires > sim.CurrentTime && expires < pa.NextActionAt && expires < sim.minWeaponAttackTime &&
+		expires < sim.minTaskTime && expires <= sim.endOfCombatDuration {
+		sim.advance(expires)
+		return false
+	}
+
 	if pa.NextActionAt >= sim.minWeaponAttackTime && sim.minWeaponAttackTime <= sim.minTaskTime {
 		if sim.minWeaponAttackTime > sim.endOfCombatDuration {
 			return true
@@ -753,6 +774,10 @@ func (sim *Simulation) Step() bool {
 		return false
 	}
 
+	sim.pendingActionsRanAt = sim.CurrentTime
+	if pa.Priority < ActionPriorityRegen {
+		sim.manaTicks.belowRegenAt = sim.CurrentTime
+	}
 	pa.OnAction(sim)
 	pa.dispose(sim)
 	return false

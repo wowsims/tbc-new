@@ -140,7 +140,7 @@ var ItemSetRiftStalkerArmor = core.NewItemSet(core.ItemSet{
 				return
 			}
 
-			metrics := hunter.NewHealthMetrics(core.ActionID{SpellID: 37382})
+			heal := hunter.Pet.RegisterLeechHeal(core.SpellConfig{SpellID: 37382, SpellSchool: core.SpellSchoolPhysical})
 
 			setBonusAura.AttachProcTrigger(core.ProcTrigger{
 				Name:               "Pet Healing",
@@ -149,7 +149,7 @@ var ItemSetRiftStalkerArmor = core.NewItemSet(core.ItemSet{
 				RequireDamageDealt: true,
 
 				Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-					hunter.Pet.GainHealth(sim, result.Damage*0.15, metrics)
+					heal(sim, result.Damage*0.15)
 				},
 			}).ExposeToAPL(37381)
 		},

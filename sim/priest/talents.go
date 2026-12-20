@@ -303,7 +303,7 @@ func (priest *Priest) applyMeditation() {
 	}
 
 	priest.PseudoStats.SpiritRegenRateCasting += spellData.Meditation.FractionAt(priest.Talents.Meditation)
-	priest.UpdateManaRegenRates()
+	priest.UpdateManaRegenRates(nil)
 }
 
 // After killing a target that yields experience or honor, a 20/40/60/80/100% chance (the talent rank's) at 15271
@@ -319,13 +319,13 @@ func (priest *Priest) applySpiritTap() {
 		Label:    "Spirit Tap",
 		ActionID: core.ActionID{SpellID: 15271},
 		Duration: time.Second * 15,
-		OnGain: func(_ *core.Aura, _ *core.Simulation) {
+		OnGain: func(_ *core.Aura, sim *core.Simulation) {
 			priest.PseudoStats.SpiritRegenRateCasting += 0.5
-			priest.UpdateManaRegenRates()
+			priest.UpdateManaRegenRates(sim)
 		},
-		OnExpire: func(_ *core.Aura, _ *core.Simulation) {
+		OnExpire: func(_ *core.Aura, sim *core.Simulation) {
 			priest.PseudoStats.SpiritRegenRateCasting -= 0.5
-			priest.UpdateManaRegenRates()
+			priest.UpdateManaRegenRates(sim)
 		},
 	}).AttachStatDependency(priest.NewDynamicMultiplyStat(stats.Spirit, 2))
 
@@ -525,7 +525,7 @@ func (priest *Priest) applyVampiricEmbrace() {
 	}
 
 	healPct := 0.15 + spellData.ImprovedVampiricEmbrace.FractionAt(priest.Talents.ImprovedVampiricEmbrace)
-	healthMetrics := priest.NewHealthMetrics(core.ActionID{SpellID: 15286})
+	heal := priest.RegisterLeechHeal(core.SpellConfig{SpellID: 15286, SpellSchool: core.SpellSchoolShadow})
 
 	veDebuffAuras := priest.NewEnemyAuraArray(func(target *core.Unit) *core.Aura {
 		aura := target.RegisterAura(core.Aura{
@@ -539,8 +539,7 @@ func (priest *Priest) applyVampiricEmbrace() {
 			ClassSpellMask:     PriestShadowSpells,
 			RequireDamageDealt: true,
 			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				// TODO: Scale the heal by the priest's healing-taken modifiers, as the game does (EV-0012).
-				priest.GainHealth(sim, result.Damage*healPct, healthMetrics)
+				heal(sim, result.Damage*healPct)
 			},
 		})
 		return aura

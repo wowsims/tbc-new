@@ -302,7 +302,7 @@ func (druid *Druid) applyIntensity() {
 
 	// Allows 10% per rank of mana regeneration to continue while casting
 	druid.PseudoStats.SpiritRegenRateCasting += spellData.Intensity.Effect(shared.A_MOD_MANA_REGEN_INTERRUPT, 0).FractionAt(druid.Talents.Intensity)
-	druid.UpdateManaRegenRates()
+	druid.UpdateManaRegenRates(nil)
 
 	// Enrage instantly generates additional rage per rank (4/7/10)
 	druid.IntensityEnrageRageBonus = []float64{0, 4, 7, 10}[druid.Talents.Intensity]

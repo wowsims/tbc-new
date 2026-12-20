@@ -197,10 +197,10 @@ func (value *APLValueCurrentManaRegen) Type() proto.APLValueType {
 	return proto.APLValueType_ValueTypeFloat
 }
 func (value *APLValueCurrentManaRegen) GetFloat(sim *Simulation) float64 {
-	return value.unit.manaTickWhileCasting
+	return value.unit.manaTickWhileCasting / manaTickDuration.Seconds()
 }
 func (value *APLValueCurrentManaRegen) String() string {
-	return "Mana Regen while casting"
+	return "Mana Regen per second while casting"
 }
 
 type APLValueCurrentRage struct {
