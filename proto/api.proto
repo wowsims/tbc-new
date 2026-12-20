@@ -614,6 +614,11 @@ message BulkSimRequest {
 	BulkSettings bulk_settings = 8;
 	// Ranks and returns every candidate, generated ones too; top_results is not read then.
 	bool all_results = 9;
+	// Batch Builds: the baseline is the lowest-index candidate the gem pre-pass and the stat constraints keep, and
+	// the base request's gear only stands in for it until then. Nothing is generated from the bulk settings and no
+	// candidate is dropped as the base request's gear. The result's baseline carries the kept candidate's index; with
+	// none kept, the result has no baseline and no ranking.
+	bool baseline_from_candidates = 10;
 }
 
 // RPC ReforgeOptimize

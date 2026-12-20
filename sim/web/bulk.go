@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"crypto/sha256"
 	"fmt"
 	"log"
@@ -133,7 +134,7 @@ func runBulkSimAsync(request *proto.BulkSimRequest, progress chan *proto.Progres
 	}
 	if request.GetReforgeRequest() == nil {
 		// As after the gem pre-pass: no duplicates, and the equipped gear is simmed as the baseline.
-		request.Candidates = dedupeBulkSimReforgeCandidates(bulk.GetBulkSimBaselineGear(request), request.GetCandidates())
+		request.Candidates = dedupeBulkSimCandidates(request, request.GetCandidates())
 		unregister()
 		bulk.BulkSimAsync(request, progress, requestId)
 		return
@@ -162,7 +163,7 @@ func optimizeBulkSimReforgeCandidates(request *proto.BulkSimRequest, progress ch
 
 	totalCandidates := countBulkSimReforgeCandidates(request.GetCandidates())
 	if totalCandidates == 0 {
-		request.Candidates = dedupeBulkSimReforgeCandidates(bulk.GetBulkSimBaselineGear(request), request.GetOptimizedCandidates())
+		request.Candidates = dedupeBulkSimCandidates(request, request.GetOptimizedCandidates())
 		request.OptimizedCandidates = nil
 		return
 	}
@@ -212,7 +213,6 @@ func optimizeBulkSimReforgeCandidates(request *proto.BulkSimRequest, progress ch
 	completedCandidates, minCandidateDuration, avgCandidateDuration, maxCandidateDuration := accumulator.timings()
 	log.Printf("[Bulk Sim] Reforge optimization completed candidates=%d total=%s minCandidate=%s avgCandidate=%s maxCandidate=%s", completedCandidates, time.Since(stageStartedAt), minCandidateDuration, avgCandidateDuration, maxCandidateDuration)
 
-	baselineGear := bulk.GetBulkSimBaselineGear(request)
 	restoredCandidates := request.GetOptimizedCandidates()
 	// Only the solves that succeeded are reported as optimized, because that list is what
 	// the frontend writes into its reforge cache.
@@ -227,7 +227,7 @@ func optimizeBulkSimReforgeCandidates(request *proto.BulkSimRequest, progress ch
 	// the same reforged gear twice and exclude gear identical to the baseline (it is
 	// already simmed separately).
 	simCandidates := slices.Concat(restoredCandidates, compactBulkGearCandidates(accumulator.completedByPosition()))
-	request.Candidates = dedupeBulkSimReforgeCandidates(baselineGear, simCandidates)
+	request.Candidates = dedupeBulkSimCandidates(request, simCandidates)
 	// Include ALL optimized candidates (before dedup) so the frontend can write a cache entry
 	// for every input gear set, including those whose optimal reforge matched another candidate
 	// or the baseline. Without this, filtered runs would always miss the cache because the
@@ -558,6 +558,18 @@ func cloneEquipmentSpecOrNil(gear *proto.EquipmentSpec) *proto.EquipmentSpec {
 		return nil
 	}
 	return googleProto.Clone(gear).(*proto.EquipmentSpec)
+}
+
+// Drops each candidate whose gear the baseline or an earlier candidate wears. A Builds request's baseline is one of its
+// candidates, so none is dropped as its copy, and of two bundles' gear sets the gem pre-pass regems alike the lowest
+// index stays, whatever order the gem cache and the solves left them in.
+func dedupeBulkSimCandidates(request *proto.BulkSimRequest, candidates []*proto.BulkGearCandidate) []*proto.BulkGearCandidate {
+	if !request.GetBaselineFromCandidates() {
+		return dedupeBulkSimReforgeCandidates(bulk.GetBulkSimBaselineGear(request), candidates)
+	}
+	byIndex := slices.Clone(candidates)
+	slices.SortStableFunc(byIndex, func(a, b *proto.BulkGearCandidate) int { return cmp.Compare(a.GetIndex(), b.GetIndex()) })
+	return dedupeBulkSimReforgeCandidates(nil, byIndex)
 }
 
 func dedupeBulkSimReforgeCandidates(baselineGear *proto.EquipmentSpec, candidates []*proto.BulkGearCandidate) []*proto.BulkGearCandidate {

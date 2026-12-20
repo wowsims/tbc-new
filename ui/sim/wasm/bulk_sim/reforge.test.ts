@@ -38,6 +38,43 @@ describe('optimizeReforgeCandidates', () => {
 		expect(next.optimizedCandidates).toEqual([]);
 	});
 
+	// A Builds request's baseline is one of its candidates, so a candidate gemmed into the stand-in baseline's gear stays.
+	it('keeps a candidate in the base request’s gear on a Builds request, and drops it on any other', async () => {
+		optimizeReforgeGear.mockReset().mockResolvedValue({ gear: gear(24030), infeasibleStatConstraints: false });
+		const request = (baselineFromCandidates: boolean) =>
+			BulkSimRequest.create({
+				baseRequest: RaidSimRequest.create({ raid: Raid.create({ parties: [{ players: [{ equipment: gear(24030) }] }] }) }),
+				candidates: [BulkGearCandidate.create({ index: 0, gear: gear(24033) })],
+				reforgeRequest: ReforgeOptimizeRequest.create({ gemOptions: [{ id: 24030 }] }),
+				baselineFromCandidates,
+			});
+
+		const builds = await optimizeReforgeCandidates(request(true), workerPool, vi.fn(), signals);
+		const gearMode = await optimizeReforgeCandidates(request(false), workerPool, vi.fn(), signals);
+
+		expect(builds.request.candidates).toEqual([BulkGearCandidate.create({ index: 0, gear: gear(24030) })]);
+		expect(gearMode.request.candidates).toEqual([]);
+	});
+
+	// Two bundles' gear sets with the same items and other gems are two setups, which the pre-pass can regem alike.
+	it('keeps the lowest index of a Builds request’s candidates regemmed alike, whichever solve ends first', async () => {
+		optimizeReforgeGear.mockReset().mockImplementation(async (_raid, _request, candidateGear: EquipmentSpec) => {
+			// The first candidate's solve ends last.
+			if (candidateGear.items[0].gems[0] === 24033) await new Promise(resolve => setTimeout(resolve, 5));
+			return { gear: gear(24030), infeasibleStatConstraints: false };
+		});
+		const request = BulkSimRequest.create({
+			baseRequest: RaidSimRequest.create({ raid: Raid.create({ parties: [{ players: [{ equipment: gear(24033) }] }] }) }),
+			candidates: [BulkGearCandidate.create({ index: 0, gear: gear(24033) }), BulkGearCandidate.create({ index: 1, gear: gear(24035) })],
+			reforgeRequest: ReforgeOptimizeRequest.create({ gemOptions: [{ id: 24030 }] }),
+			baselineFromCandidates: true,
+		});
+
+		const { request: next } = await optimizeReforgeCandidates(request, workerPool, vi.fn(), signals);
+
+		expect(next.candidates).toEqual([BulkGearCandidate.create({ index: 0, gear: gear(24030) })]);
+	});
+
 	// The solver reads the constraints from the gem optimizer's own request, the copy the gem cache
 	// key is made from, so the two cannot drift apart. The batch settings' copy is a fallback for a
 	// request that set none there.
