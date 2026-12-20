@@ -848,6 +848,7 @@ func (unit *Unit) doneIteration(sim *Simulation) {
 	unit.Hardcast = Hardcast{}
 
 	unit.manaBar.doneIteration(sim)
+	unit.energyBar.doneIteration(sim)
 	unit.rageBar.doneIteration()
 
 	unit.auraTracker.doneIteration(sim)

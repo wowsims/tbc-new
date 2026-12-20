@@ -15,7 +15,8 @@ type energyBar struct {
 	currentEnergy  float64
 	maxComboPoints int32
 	comboPoints    int32
-	nextEnergyTick time.Duration
+	nextEnergyTick time.Duration // The first tick not yet credited.
+	sim            *Simulation   // The sim whose clock the ticks follow; nil while the bar does not regenerate.
 
 	// Time between Energy ticks.
 	EnergyTickDuration time.Duration
@@ -62,6 +63,7 @@ func (unit *Unit) HasEnergyBar() bool {
 }
 
 func (eb *energyBar) CurrentEnergy() float64 {
+	eb.creditEnergyTicks()
 	return eb.currentEnergy
 }
 
@@ -70,6 +72,7 @@ func (eb *energyBar) MaximumEnergy() float64 {
 }
 
 func (eb *energyBar) NextEnergyTickAt() time.Duration {
+	eb.creditEnergyTicks()
 	return eb.nextEnergyTick
 }
 
@@ -79,10 +82,12 @@ func (eb *energyBar) MultiplyEnergyRegenSpeed(sim *Simulation, multiplier float6
 }
 
 func (eb *energyBar) TimeToNextEnergyTick(sim *Simulation) time.Duration {
+	eb.creditEnergyTicks()
 	return max(eb.nextEnergyTick-sim.CurrentTime, 0)
 }
 
 func (eb *energyBar) TimeToTargetEnergy(sim *Simulation, targetEnergy float64) time.Duration {
+	eb.creditEnergyTicks()
 	if eb.currentEnergy >= targetEnergy {
 		return time.Duration(0)
 	}
@@ -106,6 +111,7 @@ func (eb *energyBar) AddEnergy(sim *Simulation, amount float64, metrics *Resourc
 	if amount < 0 {
 		panic("Trying to add negative energy!")
 	}
+	eb.creditEnergyTicks()
 
 	newEnergy := min(eb.currentEnergy+amount, eb.maxEnergy)
 	metrics.AddEvent(amount, newEnergy-eb.currentEnergy)
@@ -121,6 +127,7 @@ func (eb *energyBar) SpendEnergy(sim *Simulation, amount float64, metrics *Resou
 	if amount < 0 {
 		panic("Trying to spend negative energy!")
 	}
+	eb.creditEnergyTicks()
 
 	newEnergy := eb.currentEnergy - amount
 	metrics.AddEvent(-amount, -amount)
@@ -148,6 +155,7 @@ func (eb *energyBar) MaxComboPoints() int32 {
 }
 
 func (eb *energyBar) IsReset(sim *Simulation) bool {
+	eb.creditEnergyTicks()
 	return (eb.nextEnergyTick != 0) && (eb.nextEnergyTick-sim.CurrentTime <= eb.EnergyTickDuration)
 }
 
@@ -165,7 +173,6 @@ func (eb *energyBar) ResetEnergyTick(sim *Simulation) {
 	partialTickAmount := eb.EnergyPerTick * eb.energyRegenMultiplier * (float64(timeSinceLastTick) / float64(eb.EnergyTickDuration))
 	eb.AddEnergy(sim, partialTickAmount, eb.regenMetrics)
 	eb.nextEnergyTick = sim.CurrentTime + eb.EnergyTickDuration
-	sim.RescheduleTask(eb.nextEnergyTick)
 }
 
 // Used for dynamic updates to maximum Energy, such as from the Druid Primal Madness talent
@@ -220,14 +227,51 @@ func (eb *energyBar) spendComboPointsInternal(sim *Simulation, pointsToSpend int
 	eb.comboPoints = newComboPoints
 }
 
-func (eb *energyBar) RunTask(sim *Simulation) time.Duration {
-	if sim.CurrentTime < eb.nextEnergyTick {
-		return eb.nextEnergyTick
+// A tick is a point in time, not an event: a read or a change of the energy credits the ticks due first.
+// A tick lands at its time after the swings and before the pending actions, so a read at that time sees it
+// from the first pending action on. During the sim's reset the clock still reads 0 while the ticks start
+// at the prepull, so none are due yet.
+func (eb *energyBar) creditEnergyTicks() {
+	if eb.sim == nil || eb.sim.isResetting {
+		return
 	}
+	if eb.sim.pendingActionsRanAt == eb.sim.CurrentTime {
+		eb.creditEnergyTicksTo(eb.sim.CurrentTime)
+	} else {
+		eb.creditEnergyTicksTo(eb.sim.CurrentTime - 1)
+	}
+}
 
-	eb.AddEnergy(sim, eb.EnergyPerTick*eb.energyRegenMultiplier, eb.regenMetrics)
-	eb.nextEnergyTick = sim.CurrentTime + eb.EnergyTickDuration
-	return eb.nextEnergyTick
+// Credits the ticks up to until, one tick at a time with the cap at each, and each an event of the regen
+// metrics. The log line names the ticks, so the timeline can show the energy at each of them.
+func (eb *energyBar) creditEnergyTicksTo(until time.Duration) {
+	if eb.nextEnergyTick > until {
+		return
+	}
+	sim := eb.sim
+	first := eb.nextEnergyTick
+	oldEnergy := eb.currentEnergy
+	perTick := eb.EnergyPerTick * eb.energyRegenMultiplier
+	ticks := 0
+	for ; eb.nextEnergyTick <= until; eb.nextEnergyTick += eb.EnergyTickDuration {
+		newEnergy := min(eb.currentEnergy+perTick, eb.maxEnergy)
+		eb.regenMetrics.AddEvent(perTick, newEnergy-eb.currentEnergy)
+		eb.currentEnergy = newEnergy
+		ticks++
+	}
+	if sim.Log != nil {
+		last := eb.nextEnergyTick - eb.EnergyTickDuration
+		eb.unit.Log(sim, "Gained %0.3f energy from %s (%0.3f --> %0.3f) of %0.0f total, regenerating from %0.6fs to %0.6fs in %d ticks from %0.6fs.",
+			perTick*float64(ticks), eb.regenMetrics.ActionID, oldEnergy, eb.currentEnergy, eb.maxEnergy,
+			(first - eb.EnergyTickDuration).Seconds(), last.Seconds(), ticks, first.Seconds())
+	}
+}
+
+// Credits the ticks the fight held; a fight cut short by its targets dying ends before the sim's duration.
+func (eb *energyBar) doneIteration(sim *Simulation) {
+	if eb.sim != nil {
+		eb.creditEnergyTicksTo(min(sim.CurrentTime, sim.endOfCombatDuration))
+	}
 }
 
 func (eb *energyBar) ResetComboPoints(sim *Simulation, comboPointsToKeep int32) {
@@ -257,14 +301,13 @@ func (eb *energyBar) enable(sim *Simulation, startAt time.Duration) {
 		return
 	}
 
-	sim.AddTask(eb)
+	eb.sim = sim
 	eb.nextEnergyTick = startAt + time.Duration(sim.RandomFloat("Energy Tick")*float64(eb.EnergyTickDuration))
-	sim.RescheduleTask(eb.nextEnergyTick)
 }
 
 func (eb *energyBar) disable(sim *Simulation) {
+	eb.creditEnergyTicks()
 	eb.nextEnergyTick = NeverExpires
-	sim.RemoveTask(eb)
 }
 
 type EnergyCostOptions struct {

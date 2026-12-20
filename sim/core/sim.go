@@ -66,7 +66,8 @@ type Simulation struct {
 	minTaskTime time.Duration
 	tasks       []Task
 
-	manaTicks manaTicks // The grid the mana bars regenerate on.
+	manaTicks           manaTicks     // The grid the mana bars regenerate on.
+	pendingActionsRanAt time.Duration // The time a pending action last ran at, after the swings and tasks of that time.
 
 	isInPrepull bool
 	isResetting bool // A target disabled now starts the iteration disabled, with the raid moved off it at the pull.
@@ -641,6 +642,7 @@ func (sim *Simulation) reset() {
 	sim.tasks = sim.tasks[:0]
 	sim.minTaskTime = NeverExpires
 	sim.manaTicks.reset(sim)
+	sim.pendingActionsRanAt = NeverExpires
 
 	sim.Environment.reset(sim)
 
@@ -764,6 +766,7 @@ func (sim *Simulation) Step() bool {
 		return false
 	}
 
+	sim.pendingActionsRanAt = sim.CurrentTime
 	if pa.Priority < ActionPriorityRegen {
 		sim.manaTicks.belowRegenAt = sim.CurrentTime
 	}
