@@ -18,15 +18,15 @@ Re-derive a claim before repeating it:
   `grep -n -A6 'func suiteReactionTimes\|func suiteChannelClipDelays' sim/core/test_generators.go`
 - the execute bands: `grep -n -A10 'message APLValueIsExecutePhase' proto/apl.proto`
 
-| You changed…                                                           | Update                                                                 |
-| ---------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| the value or action switch, a constructor's nil path, `valueKinds`     | "Values and actions"                                                   |
-| a lookup's warning, condition resolution, a warning in `apl.go`        | "What fails silently"                                                  |
-| the preset loader, the preset layout                                   | "Presets"                                                              |
-| `pickAtCastEnd`, `readLanding`, `Spell Is Casting`                     | "Timing"                                                               |
-| `majorCooldownWaits`, `DoNextAction`, `looksThroughGCD`, the reactions | "Timing"                                                               |
-| `shouldInterruptChannel`, `firstActionRecasts`, `withChannelEnded`     | "Timing"                                                               |
-| `proto/apl.proto` or the `.vscode/settings.json` schema mapping        | `tools/APL.md`, then `make siml` and `siml llm` ("Values and actions") |
+| You changed…                                                           | Update                                                  |
+| ---------------------------------------------------------------------- | ------------------------------------------------------- |
+| the value or action switch, a constructor's nil path, `valueKinds`     | "Values and actions"                                    |
+| a lookup's warning, condition resolution, a warning in `apl.go`        | "What fails silently"                                   |
+| the preset loader, the preset layout                                   | "Presets"                                               |
+| `pickAtCastEnd`, `readLanding`, `Spell Is Casting`                     | "Timing"                                                |
+| `majorCooldownWaits`, `DoNextAction`, `looksThroughGCD`, the reactions | "Timing"                                                |
+| `shouldInterruptChannel`, `firstActionRecasts`, `withChannelEnded`     | "Timing"                                                |
+| `proto/apl.proto` or the `.vscode/settings.json` schema mapping        | `tools/APL.md`, then `make siml` ("Values and actions") |
 
 Then run the shared path check, `sh .github/skills/check_paths.sh .github/skills/wowsims-apl`.
 

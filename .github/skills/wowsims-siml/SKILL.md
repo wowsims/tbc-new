@@ -1,6 +1,6 @@
 ---
 name: wowsims-siml
-description: 'Use for any WoWSims TBC work on SIML, the text format of rotations (APLs), gear sets and sim setups (`*.siml`, `*.apl.siml`, `*.gear.siml`): reading or writing a rotation, gear set or setup in SIML, printing a JSON preset as SIML, the wowsimcli siml commands (parse, fmt, print, verify, sim), the language server and the VS Code extension, and a change to proto/apl.proto, which SIML derives its kinds from. Lists every action, value and accessor the protos give. The full language is sim/siml/SPEC.md.'
+description: 'Use for any WoWSims TBC work on SIML, the text format of rotations (APLs), gear sets and sim setups (`*.siml`, `*.apl.siml`, `*.gear.siml`): reading or writing a rotation, gear set or setup in SIML, printing a JSON preset as SIML, the wowsimcli siml commands (parse, fmt, print, verify, sim, serve, grammar, llm), the language server and the VS Code extension, and a change to proto/apl.proto, which SIML derives its kinds from. Lists every action, value and accessor the protos give. The full language is sim/siml/SPEC.md.'
 argument-hint: 'Describe the rotation, gear set, setup, CLI or language server task.'
 ---
 
@@ -40,11 +40,16 @@ from the protos. So a change to `proto/apl.proto` shows up here once `make siml`
 - `siml print -kind apl|gear|siml [-spec hunter] x.json`: JSON as SIML.
 - `siml verify x.json x.siml`: does `x.siml` read back as `x.json`.
 - `siml sim < request.json`: sims an `.apl.siml` text (the editor's sim).
+- `siml serve [-names sim/siml/names.json]`: reads `.siml` texts for the Vite plugin (`tools/vite/siml.mts`), one
+  JSON request a line on stdin and one JSON response a line on stdout.
 - `siml lsp`: the language server on stdin and stdout (LSP 3.17, JSON-RPC with Content-Length).
+- `siml grammar -o <file>`: the TextMate grammar, built from the schema. `make vscode-apl` writes it to
+  `.vscode/extensions/wowsims-apl/syntaxes/siml.tmLanguage.json`.
+- `siml llm [-o <file>]`: this skill. `make siml` writes it to `.github/skills/wowsims-siml/SKILL.md`.
 - `sim --infile x.siml`: sims a full setup. It builds the request as the site builds it, without the potions and
   conjured items the site adds for its APL.
-- `make siml`: writes `names.json` again, then runs `siml fmt -check ui/specs`. Run it before committing and after any
-  change to `proto/apl.proto`.
+- `make siml`: writes `names.json` and this skill again, then runs `siml fmt -check ui/specs`. Run it before
+  committing and after any change to `proto/apl.proto`.
 
 ## Language server
 

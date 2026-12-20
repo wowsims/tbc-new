@@ -27,16 +27,13 @@ Protection warrior (`enum Spec` in `proto/common.proto`).
 
 Rotations, gear sets and sim setups are JSON under `ui/specs`. The Go suites and the site also read SIML files
 (`*.siml`), and no spec has one yet. `sim/siml/SPEC.md` is the language, and the `wowsims-siml` skill is a short guide
-to it. A change to a proto, `proto/apl.proto` most of all, reaches SIML on its own. After one, run `make siml`: it
-refreshes the SIML name table (`sim/siml/names.json`) and checks any `.siml` file under `ui/specs`. Then write the
-skill again with `go run ./cmd/wowsimcli siml llm -o .github/skills/wowsims-siml/SKILL.md`, which
-`TestLLMTextIsCurrent` checks.
+to it. A change to a proto, `proto/apl.proto` most of all, reaches SIML on its own. After one, run `make siml`. It
+refreshes the SIML name table (`sim/siml/names.json`) and the `wowsims-siml` skill, which `TestLLMTextIsCurrent`
+checks. Then it checks any `.siml` file under `ui/specs`.
 
 A proto change that `TestProtoVersioning` calls breaking raises `current_version_number` in `proto/common.proto` and
-adds a UI migration, so settings and sim links saved under the older number still load. The old field stays, so an
-old payload still decodes. The migration copies it into its replacement when the payload's `apiVersion` is below the
-new number. It goes into the conversion map in `updateIndividualSimProtoVersion` (`ui/sim/state/serialization.ts`),
-or into `ui/app/proto_version.ts` when it shows the user a notice.
+adds a UI migration in `updateIndividualSimProtoVersion` (`ui/sim/state/serialization.ts`), or in
+`ui/app/proto_version.ts` when it shows the user a notice. The old field stays so an old payload still decodes.
 
 ## Toolchain
 
@@ -47,8 +44,6 @@ or into `ui/app/proto_version.ts` when it shows the user a notice.
   `npm ci` for Node.
 - **Never run `make update-tests`.** It deletes every `.results` file before it copies each `.results.tmp` over it, so a
   suite that did not run loses its file. Copy the files that moved on purpose one by one (below).
-- **`TestProtoVersioning` needs `npm ci` and network.** It runs `npx buf breaking` against master on GitHub, or against
-  the commit `PROTO_BASELINE_REF` names. A new worktree has no `node_modules`, so run `npm ci` there first.
 
 ## Gates
 
@@ -90,27 +85,27 @@ verifies every path and skill name the skills mention, and every evidence and ru
 edits a skill reruns it and commits the refreshed `skills-lock.json` with the change. The agents read the installed
 copy, and the lockfile records each skill's hash.
 
-| Skill                         | Use it for                                                                                      |
-| ----------------------------- | ----------------------------------------------------------------------------------------------- |
-| `wowsims-conventions`         | How comments, docs, commits and PR text are written; "game files", not "client"; banned terms   |
-| `wowsims-comments`            | How much of a comment stays: what one may hold, sizes, EV- and R- citation shapes, the proof    |
-| `wowsims-spells`              | The map: which spell data skill to read, where things live, when sim and game files disagree    |
-| `wowsims-spell-store`         | Reading the spell store: rows, ranks, effects and the tools that print them                     |
-| `wowsims-abilities-auras`     | Building abilities, auras, dots, talents and buffs                                              |
-| `wowsims-procs`               | Proc triggers: chances, PPM, ICDs, charges, item, enchant and set procs                         |
-| `wowsims-consumables-items`   | Items, enchants and consumables in the database, and the effects registered for them            |
-| `wowsims-db-pipeline`         | Regenerating the database and the spell store from the game files                               |
-| `wowsims-core-mechanics`      | What `sim/core` does around a spell: cast order, costs, scaling, targets, hooks, auras, state   |
-| `wowsims-apl`                 | Rotations (APL): preset lines, timing, values, why a cast never fires                           |
-| `wowsims-testing`             | Proving Go work: the CI gates, `.results` files, what a test asserts, runtime proofs            |
-| `wowsims-spec-implementation` | Working on a class or spec: its files, presets and suite                                        |
-| `wowsims-review`              | Reviewing a change, your own before committing or a pull request, against the game files        |
-| `wowsims-evidence`            | Recording a log count, an in-game check or an owner ruling: EV- and R- files, what to ask first |
-| `wowsims-ui`                  | The frontend under `ui/`                                                                        |
-| `wowsims-siml`                | SIML rotations, gear sets and setups: syntax, every action and value, CLI, language server      |
-| `wowsims-bulk-sim`            | Bulk sim, locally, on the server and in the browser                                             |
-| `wowsims-reforge-optimizer`   | The gear optimizer: gems and socket bonuses (EP, stat caps, HiGHS)                              |
-| `wowsims-dependencies`        | Upgrading Node, Go, npm and Go modules: order, proof, and the packages held back                |
+| Skill                         | Use it for                                                                                           |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `wowsims-conventions`         | How comments, docs, commits and PR text are written; the words for game data, banned terms           |
+| `wowsims-comments`            | How much of a comment stays: what one may hold, sizes, EV- and R- citation shapes, the proof         |
+| `wowsims-spells`              | The map of the spell skills, and the class spell tables (`spell_data_auto_gen.go`) every class reads |
+| `wowsims-spell-store`         | The spell store in `sim/core/spelldata` and `tools/spelldata` (class code does not read it)          |
+| `wowsims-abilities-auras`     | Building abilities, auras, dots, talents and buffs from a class table rank                           |
+| `wowsims-procs`               | Proc triggers: chances, PPM, ICDs, item, enchant and set procs                                       |
+| `wowsims-consumables-items`   | Items, enchants and consumables in the database, and the effects registered for them                 |
+| `wowsims-db-pipeline`         | Regenerating the database, spell tables and store with their generators; leftover_db, overrides      |
+| `wowsims-core-mechanics`      | What `sim/core` does around a spell: attack table, cast order, costs, targets, hooks, auras          |
+| `wowsims-apl`                 | Rotations (APL): preset lines, values, actions, why a cast never fires                               |
+| `wowsims-testing`             | Proving Go work: the CI gates, `.results` files, what a test asserts, runtime proofs                 |
+| `wowsims-spec-implementation` | Building or porting a whole class or spec: code, protos, presets, tests, done criteria               |
+| `wowsims-review`              | Reviewing a change, your own before a commit or a pull request, or someone else's                    |
+| `wowsims-evidence`            | Recording a log count, an in-game check or an owner ruling: EV- and R- files                         |
+| `wowsims-ui`                  | The frontend under `ui/`: sim facades, store, ui-kit, verifying a UI change                          |
+| `wowsims-siml`                | SIML rotations, gear sets and setups: syntax, actions and values, CLI, language server               |
+| `wowsims-bulk-sim`            | The Batch tab: bulk sim candidates, gem pre-pass, ranking, Gear and Builds modes                     |
+| `wowsims-reforge-optimizer`   | The gear optimizer (gems and socket bonuses, caps, HiGHS); TBC has no reforging                      |
+| `wowsims-dependencies`        | Upgrading Node, Go, npm packages and Go modules                                                      |
 
 ## Pull requests
 

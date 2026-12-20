@@ -49,10 +49,15 @@ They are Forever's, cut to what TBC's core can do. Nothing is stubbed in core fo
 - `core.SpellConfig`, `ProcTrigger` and `SpellModConfig` carry no game files class flags here (TBC names spells
   by its own `ClassSpellMask`), so the parse skips, with a reason in `Parsed.Skipped`, every modifier that names
   its spells by class flags.
-- There is no equip gate, cast requirement, minimum missile flight time, AP-scaled threat, bonus variance, crit
-  chance by caster, kill callback or category timer on a unit, and none of Forever's bleed, pushback,
-  tenth-resistance, suppress-proc, ticks-are-casts or keeps-swing-timer spell flags. A row bound to a weapon is
-  skipped, and `ProcTrigger` leaves the decoded counted-swing and damage-component gates off.
+- Core has no equip gate, minimum missile flight time, AP-scaled threat, bonus variance, crit chance by caster or
+  category timer on a unit. It has none of Forever's cast pushback, tenth-resistance, ticks-are-casts or
+  keeps-swing-timer spell flags. A row bound to a weapon is skipped, and `ProcTrigger` leaves the decoded
+  counted-swing gate off.
+- Core has `CastRequirement` and `SpellFlagNoActiveDefense`, but `SpellConfig` fills neither from the row, each
+  with its reason at the code. It does fill the bleed, binary, channel pushback and Suppress Weapon, Caster and
+  Target Procs flags, and `ProcTrigger` carries the damage-component gate.
+- Core has kill and target-dies callbacks, but the proc decoder still names those bits unsupported and sets no
+  callback for them.
 - The parse table has no row for mob type stats, health regen, weapon or Feral Combat skill, armor ignore,
   mechanic duration or the rage and energy maximum. Dodge and parry percent and expertise become the ratings that
   buy them, and resistance piercing is `ArmorPenetration` or `SpellPenetration`.

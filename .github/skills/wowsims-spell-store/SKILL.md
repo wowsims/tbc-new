@@ -121,9 +121,6 @@ go test ./tools/database/ -run TestSpellStoreRegeneratesFromItsInputs -count=1
   of the aura types that act against the creature types a misc value masks. `gen_db` reads it to fold an item's equip
   spell into the item's mob type stats (`wowsims-db-pipeline`), so a new versus aura type is one entry there.
   `spelldata.MobTypes(misc)` reads the mask.
-- **`docs/spell_store.md` §What the resolvers and the parser leave out predates core's port of several Forever flags.**
-  Core now has `SpellFlagSuppressCasterProcs`, `SpellFlagChannelPushback` and `CastRequirement`, and `rowFlags` sets the
-  first two. Trust the code over that list.
 
 The traps in the rows themselves are in `references/row-traps.md`.
 

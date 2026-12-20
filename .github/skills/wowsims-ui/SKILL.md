@@ -19,7 +19,7 @@ TBC talents rather than MoP's row-gated trees.
 The view layer is **React 19**, and it is now the only dialect. The `tsx-vanilla` runtime that half
 of `ui/` used to be written in has been retired: the package is uninstalled, no file carries a
 `@jsxImportSource` pragma, and the shim they pointed at is deleted — along with the vanilla
-`Component`/`Input` stack and every picker built on it, tippy, and the `ui/index.ts` entry that
+`Component`/`Input` stack and every picker built on it, tippy, and the ui/index.ts entry that
 booted the old landing page. Bootstrap and SCSS are gone too, JavaScript and stylesheet both: there
 is no `.scss` file anywhere in `ui/`, both HTML entries link a single `ui/styles/style.css`, and
 `form-control`/`d-none`/`btn` are retired class names, not classes to reach for. Styling is Tailwind
@@ -144,7 +144,7 @@ runs, and which gate catches which class of mistake.
 
 ## Working on this tree
 
-The port is finished: `ui/core`, `ui/scss` and the eleven per-class spec directories are gone, the
+The port is finished: ui/core, ui/scss and the eleven per-class spec directories are gone, the
 whole repo type-checks, and every gate in `references/verification.md` runs against the layout above.
 Two habits survive from the migration because they are about this machine, not about the port:
 
@@ -188,7 +188,7 @@ change, the way you would a stale comment.
 Then run the path check, which fails on any file this skill names that no longer exists:
 
 ```
-.github/skills/wowsims-ui/check_paths.sh
+sh .github/skills/check_paths.sh .github/skills/wowsims-ui
 ```
 
 There is no change log here any more. It was 73% of this file, it was a worse copy of

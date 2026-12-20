@@ -37,7 +37,7 @@ never to wrap or line-break a fixed list.
 `.oxfmtrc.json` deliberately ignores the preset JSON (`ui/**/apls/*.apl.json`,
 `ui/**/builds/*.build.json`, `ui/**/gear_sets/*.gear.json` — check the current list with the command
 above, since a new preset JSON category needs its own entry). Reformatting one of those is a diff
-nobody can review. Its ignore list also still names `ui/worker/highs.js`, which no longer exists —
+nobody can review. Its ignore list also still names ui/worker/highs.js, which no longer exists —
 the solver comes from the npm `highs` package now.
 
 Stylesheets: Tailwind utilities, no SCSS or Bootstrap anywhere in `ui/`. A component that needs
@@ -56,7 +56,7 @@ A `.tsx` file with no JSX in it should be `.ts`.
 
 ## Fixtures and generated files
 
-- **Never** regenerate `tools/state-snapshots/golden.json`, a `.results` file or a `.test.json`
+- **Never** regenerate the snapshot harness's golden.json (tools/state-snapshots, developer-local), a `.results` file or a `.test.json`
   reforge fixture to make a gate pass, and never commit one without asking. Diff first, then ask.
 - **Never** hand-edit anything under `ui/generated/` or any `*_auto_gen.ts` — regenerate through the
   makefile.

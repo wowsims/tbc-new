@@ -46,9 +46,8 @@ A value or action reaches the rotation and the kind picker in five places, all i
    above the input and breaks the row. So a value's enum field goes unlabelled and lets its options name it.
 5. The label and tooltip keys in `assets/locales/en/translation.json`, which `ui/i18n/locale_keys.test.ts` checks.
 
-Then run `make siml`, since SIML derives its kinds from `proto/apl.proto` (`wowsims-siml`). TBC's `make siml` does not
-write the SIML skill, so also run `go run ./cmd/wowsimcli siml llm -o .github/skills/wowsims-siml/SKILL.md`.
-`TestLLMTextIsCurrent` fails until the skill matches the protos.
+Then run `make siml`, since SIML derives its kinds from `proto/apl.proto` (`wowsims-siml`). It writes the SIML skill
+again, which `TestLLMTextIsCurrent` checks against the protos.
 
 - **Nothing forces step 2.** The switch's `default` returns nil with no warning, so a oneof without a case is dropped
   like an unresolved value.

@@ -74,10 +74,13 @@ siml-names: sim/core/proto/api.pb.go
 bin/wowsimcli$(BIN_EXT): sim/core/proto/api.pb.go sim/siml/forms.json sim/siml/llm_head.txt sim/siml/names.json assets/database/db.bin assets/database/leftover_db.bin $(filter-out %_test.go,$(call rwildcard,sim,*.go) $(call rwildcard,cmd/wowsimcli,*.go) $(call rwildcard,tools/spelldata,*.go))
 	go build --tags=with_db -o $@ ./cmd/wowsimcli
 
-# Run before committing, and after a change to proto/apl.proto: refresh the SIML name table, then check that the
-# .siml files under ui/specs read and are canonical. TBC's presets are JSON, so with none there is nothing to check.
+# Run before committing, and after a change to proto/apl.proto: refresh the SIML name table and the wowsims-siml
+# skill, then check that the .siml files under ui/specs read and are canonical. TBC's presets are JSON, so with none
+# there is nothing to check. When the skill changes, npm run skills:install records its hash in skills-lock.json,
+# which is committed with it.
 .PHONY: siml
 siml: siml-names
+	go run ./cmd/wowsimcli siml llm -o .github/skills/wowsims-siml/SKILL.md
 	if find ui/specs -name '*.siml' | grep -q .; then go run --tags=with_db ./cmd/wowsimcli siml fmt -check ui/specs; fi
 
 .PHONY: package.json

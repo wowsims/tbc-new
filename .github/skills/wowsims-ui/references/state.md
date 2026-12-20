@@ -11,7 +11,7 @@ sed -n '/^export interface SimState {/,/^}/p' ui/sim/state/sim_store.ts
 
 There is exactly one store per page: `Sim.store`, built by `createSimStore()` and wrapped in
 `subscribeWithSelector`. It is UI-free _and_ browser-free (see the `no-restricted-globals` ban in
-`layers.md`), which is what lets `tools/state-snapshots` construct the whole model in node.
+`layers.md`), which is what lets the developer-local tools/state-snapshots harness construct the whole model in node.
 
 ## Slices and who owns them
 
