@@ -1,10 +1,10 @@
 # EV-0031: Aspect of the Viper restores one lump of mana every 5 s from its application
 
 - Claim: Aspect of the Viper restores its mana in one lump every 5.0 s, counted from the aura's application and apart
-  from the 2 s regeneration ticks; the lump follows `Int x (22/35 x (0.9 - clamp(mana%, 0.2, 0.9)) + 0.11) + 24.5` in
+  from the regeneration ticks; the lump follows `Int x (22/35 x (0.9 - clamp(mana%, 0.2, 0.9)) + 0.11) + 24.5` in
   shape, read at the lump's own instant.
-- Sources: Viper applications (34074) of 160 hunter-reports in 80 TBC Anniversary reports of zones 1047, 1048, 1056, 1060
-  and 1062 (fresh.warcraftlogs.com); Intellect from the combatant info of rLfbQGJjAtcFdwTX, gPvHaGtKcbrp2WMX and
+- Sources: Viper applications (34074) of 160 hunter-reports in 80 TBC Anniversary reports of zones 1047, 1048, 1056,
+  1060 and 1062 (fresh.warcraftlogs.com); Intellect from the combatant info of rLfbQGJjAtcFdwTX, gPvHaGtKcbrp2WMX and
   ZD4FNtj3Y1VMAdQX
 - Game build: not recorded (TBC Anniversary, public Warcraft Logs reports; the client build and hotfix are not in the
   logs)
@@ -36,8 +36,8 @@ the formula at the mana fraction of the snapshot before it.
   1); no 2.5, 3 or 7.5 s gap.
 - Phase: folded on the application at 5.0 s, 436 lumps of 100 to 340 mana in 75 windows of 29 hunters give a Rayleigh R
   of 0.38 (0.04 for random times) at an offset of -106 ms; periods of 2, 3, 4 and 6 s give 0.04 to 0.06.
-- Regeneration ticks: the median regeneration tick is the same inside and outside Viper windows for 13 of 14 hunters, so Viper
-  adds nothing to the ticks.
+- Regeneration ticks: the median regeneration tick is the same inside and outside Viper windows for 13 of 14 hunters,
+  so Viper adds nothing to the ticks.
 - Net gain: a median 15 mana per second more inside Viper than outside (56 hunters with 60 s or more of each).
 - Amount: the lumps follow the formula's shape and sit 7 to 22 % above it, more at high mana. 63 lumps are too few to
   set the scale, and the combatant-info Intellect is the value at the fight's start, not in the fight. The scale stays
