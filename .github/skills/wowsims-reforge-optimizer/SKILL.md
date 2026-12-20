@@ -65,7 +65,8 @@ Files (all under `sim/core/reforge_optimizer/`):
 - Cache keys represent input identity; cached values are optimized output gear (plain `equipmentSpec:` proto JSON).
 - Bulk runs derive their RNG seed from content including the cache-relevant optimizer config — see the wowsims-bulk-sim skill for the pre-pass, the constraint check and the ranking.
 - Stat constraints reach the solver as ReforgeOptimizeRequest.stat_constraints; an infeasible model blamed on them sets ReforgeOptimizeResult.infeasible_stat_constraints, and the batch keeps the candidate's own gear.
-- A Builds-mode batch request runs no gem pre-pass: its bundles run their gear sets as saved.
+- A Builds-mode batch request runs the gem pre-pass under its own talents, bonus stats and settings, and keys its cache
+  entries by them (getReforgeConfigHash's build); a build the live character holds keys as the live character.
 
 ## Performance Guardrails
 

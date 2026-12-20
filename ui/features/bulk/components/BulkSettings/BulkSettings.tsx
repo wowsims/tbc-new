@@ -102,25 +102,25 @@ export const BulkSettings = () => {
 					<Button data-testid="bulk-settings-btn" disabled={!canRun} onClick={() => void runBulkBatch(host)}>
 						{i18n.t('bulk_tab.actions.simulate_batch')}
 					</Button>
-					{/* The groups set up Gear mode's candidates and their gem pre-pass, which a Builds batch does not run. */}
-					{!builds && (
-						<Accordion value={openGroups} onValueChange={setOpenGroups}>
+					<Accordion value={openGroups} onValueChange={setOpenGroups}>
+						<AccordionItem
+							value={BULK_SETTINGS_GROUP.options}
+							title={i18n.t('bulk_tab.settings.groups.options')}
+							panelClassName="grid gap-6"
+							testId="bulk-settings-group-options">
+							<BulkStatConstraints />
+						</AccordionItem>
+						{host.reforger && (
 							<AccordionItem
-								value={BULK_SETTINGS_GROUP.options}
-								title={i18n.t('bulk_tab.settings.groups.options')}
-								panelClassName="grid gap-6"
-								testId="bulk-settings-group-options">
-								<BulkStatConstraints />
+								value={BULK_SETTINGS_GROUP.reforge}
+								title={i18n.t('bulk_tab.settings.groups.reforge')}
+								testId="bulk-settings-group-reforge">
+								<p className="mb-4 text-sm">{i18n.t('bulk_tab.settings.groups.reforge_description')}</p>
+								<ReforgeSettingsPanel model={host.reforger} options={host.reforgeOptions ?? undefined} idPrefix="bulk-reforge-optimizer" />
 							</AccordionItem>
-							{host.reforger && (
-								<AccordionItem
-									value={BULK_SETTINGS_GROUP.reforge}
-									title={i18n.t('bulk_tab.settings.groups.reforge')}
-									testId="bulk-settings-group-reforge">
-									<p className="mb-4 text-sm">{i18n.t('bulk_tab.settings.groups.reforge_description')}</p>
-									<ReforgeSettingsPanel model={host.reforger} options={host.reforgeOptions ?? undefined} idPrefix="bulk-reforge-optimizer" />
-								</AccordionItem>
-							)}
+						)}
+						{/* The frozen slots set up Gear mode's candidates, which a Builds batch does not generate. */}
+						{!builds && (
 							<AccordionItem
 								value={BULK_SETTINGS_GROUP.freezes}
 								title={i18n.t('bulk_tab.settings.groups.frozen_slots')}
@@ -155,8 +155,8 @@ export const BulkSettings = () => {
 									</>
 								)}
 							</AccordionItem>
-						</Accordion>
-					)}
+						)}
+					</Accordion>
 				</div>
 			</div>
 		</TabPanelColumns.Right>

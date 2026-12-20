@@ -15,10 +15,9 @@ import { RequestTypes } from '@sim/sim_signal_manager';
 import { toastManager } from '@ui-kit/Toast';
 
 import { trackEvent } from '../../../tracking/utils';
-import { bulkBuildPlan, type BulkBuildStep, bulkBuildStep, bulkBundlePlans, bulkGearSetSetups, bulkPlanRuns } from './builds/builds';
+import { bulkBuildPlan, type BulkBuildStep, bulkBuildStep, bulkBundlePlans, bulkGearSetSetups, bulkPlanRuns, bulkRequestCandidates } from './builds/builds';
 import { bulkBundleRuns, pickableBulkBundleParts } from './builds/bundles';
 import { bulkEncounterRuns, pickableBulkEncounters } from './builds/encounters';
-import { builtGearKey } from './builds/gear_setups';
 import { runCoreBulkSim as runCoreBulkSimImpl } from './core_sim';
 import { bulkRunsBuilds } from './mode';
 import { BulkProgress, candidateGearProgress, constraintsProgress, simProgress } from './progress';
@@ -254,6 +253,8 @@ interface BulkRequestPlan {
 	request: Omit<BulkFinishedRequest, 'result'>;
 	overrides: BulkSimOverrides;
 	candidates: Gear[];
+	/** Sent only with candidates: one without any would have the sim generate them from the settings. */
+	bulkSettings?: BulkSettings;
 }
 
 interface BulkEncounterPlan {
@@ -261,13 +262,15 @@ interface BulkEncounterPlan {
 	steps: Array<{ row: BulkBuildStep; requests: BulkRequestPlan[] }>;
 }
 
-// A request's setups are keyed by the gear as sent, which is the gear the sim's rows carry. A request sends its
-// candidates and no bulk settings, so the sim generates none, runs no gem pre-pass and checks no stat constraint: those
-// are Gear-mode settings, and a bundle runs its gear set as saved. Every request asks for the batch's top results, every
-// candidate with All, so a cap that covers a request's candidates shows them all and culls none.
-const buildsModePlan = (host: IndividualSimHost<any>, topResults: number): BulkEncounterPlan[] => {
+// A request's rows name their setups by candidate index (bulkRequestCandidates), since the gem pre-pass may regem them.
+// Each request sends its gear sets as candidates, never generated, and as Gear mode runs them: the gem pre-pass with
+// the batch's gem settings, solved under the request's own talents, settings and buffs, then the stat constraints, on
+// each bundle's own final stats, then the ranking. Every request asks for the batch's top results, every candidate with
+// All, so a cap that covers a request's candidates shows them all and culls none.
+const buildsModePlan = (host: IndividualSimHost<any>, topResults: number, gems: boolean): BulkEncounterPlan[] => {
 	const { sim, player } = host;
 	const slice = bulkState(player);
+	const { statConstraints } = createBulkSettingsProto(player);
 	const current = {
 		gear: player.getGear(),
 		bonusStats: player.getBonusStats(),
@@ -293,26 +296,23 @@ const buildsModePlan = (host: IndividualSimHost<any>, topResults: number): BulkE
 			.filter(run => run.encounter === encounter)
 			.map(run => ({
 				row: bulkBuildStep(run),
-				requests: run.requests.map((request): BulkRequestPlan => ({
-					request: {
-						reference: request.baselineGear === null,
-						talents: run.bundle.talents,
-						rotation: run.bundle.rotation,
-						settings: run.bundle.settings,
-						setups: {
-							byGearKey: new Map(request.candidates.map(setup => [builtGearKey(setup.gear), setup])),
-							baseline: request.baselineSetup,
+				requests: run.requests.map((request): BulkRequestPlan => {
+					const reference = request.baselineGear === null;
+					const setups = bulkRequestCandidates(request, gems);
+					return {
+						request: { reference, talents: run.bundle.talents, rotation: run.bundle.rotation, settings: run.bundle.settings, setups },
+						overrides: {
+							encounter: encounter.encounter,
+							settings: run.bundle.settings.settings ?? undefined,
+							build: request.override,
+							baselineGear: request.baselineGear ?? undefined,
+							baselineFromCandidates: !reference,
+							topResults,
 						},
-					},
-					overrides: {
-						encounter: encounter.encounter,
-						settings: run.bundle.settings.settings ?? undefined,
-						build: request.override,
-						baselineGear: request.baselineGear ?? undefined,
-						topResults,
-					},
-					candidates: request.candidates.map(setup => setup.gear),
-				})),
+						candidates: setups.map(setup => setup?.gear ?? current.gear),
+						bulkSettings: statConstraints.length && setups.length ? BulkSettings.create({ statConstraints }) : undefined,
+					};
+				}),
 			}));
 		return steps.length ? [{ encounter, steps }] : [];
 	});
@@ -452,12 +452,14 @@ const runGearBatch = (host: IndividualSimHost<any>, topResults: number) => {
 const runBuildsBatch = (host: IndividualSimHost<any>, topResults: number) => {
 	const { player } = host;
 	const run = runOf(player);
+	// The batch's gem settings, as Gear mode's: the Suggest Gems settings, whose weights and caps are the spec's.
+	const reforgeConfig = host.reforger ? host.reforger.getReforgeOptimizeConfig(player.getGear()) : undefined;
 	// Read before `waitForInit`: Simulate is enabled only once the sim is ready, so the database is loaded. Planned before
 	// the batch starts, so an empty plan runs nothing and the progress dialog gets its steps when it mounts; a plan that
 	// throws shows its error the way a failed batch does, and nothing starts.
 	let plan: BulkEncounterPlan[];
 	try {
-		plan = buildsModePlan(host, topResults);
+		plan = buildsModePlan(host, topResults, !!reforgeConfig);
 	} catch (error) {
 		console.error(error);
 		toastManager.add({ variant: 'error', body: error instanceof Error ? error.message : String(error) });
@@ -476,11 +478,19 @@ const runBuildsBatch = (host: IndividualSimHost<any>, topResults: number) => {
 			const finished: BulkFinishedRequest[] = [];
 			for (const { requests } of encounterPlan.steps) {
 				run.steps = { ...run.steps, running: stepIndex };
-				for (const { request, overrides, candidates } of requests) {
+				for (const { request, overrides, candidates, bulkSettings } of requests) {
 					throwIfBulkAborted(player, abortSignal);
-					finished.push({ ...request, result: await runCoreBulkSim(host, candidates, abortSignal, undefined, undefined, overrides) });
+					const sendsGems = reforgeConfig && candidates.length ? reforgeConfig : undefined;
+					finished.push({ ...request, result: await runCoreBulkSim(host, candidates, abortSignal, sendsGems, bulkSettings, overrides) });
 				}
 				stepIndex++;
+			}
+			// Without the Current bundle, an encounter whose every bundle failed a stat constraint ranks nothing.
+			if (!finished[0].reference && finished.every(({ result }) => !result.baseline)) {
+				const { isCurrent, name } = encounterPlan.encounter;
+				const encounter = isCurrent ? i18n.t('bulk_tab.settings.encounters.current') : name;
+				toastManager.add({ variant: 'warning', body: i18n.t('bulk_tab.notifications.no_bundle_met_constraints', { encounter }) });
+				continue;
 			}
 			// Pushed only once every request finished, so a cancel or error mid-encounter drops that encounter alone.
 			entries.push({

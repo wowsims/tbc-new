@@ -18,6 +18,7 @@ import {
 	bulkBundlePlans,
 	bulkGearSetSetups,
 	bulkPlanRuns,
+	bulkRequestCandidates,
 	bulkRunningPlans,
 	type ResolveBuildRotation,
 } from './builds';
@@ -711,6 +712,19 @@ describe('bulkBuildsCount', () => {
 		});
 	});
 
+	it('counts the live gear the reference request sends again for the gem pre-pass to regem', () => {
+		const plans = [
+			currentPlan([setupOf('', CURRENT_GEAR), setupOf('Raid set', OTHER_DUAL_WIELD_GEAR)]),
+			planOf(bundleOf(0, { gearSet: gearSetOf('Two-hand', TWO_HAND_GEAR), talents: ARMS_TALENTS, rotation: CUSTOM_ROTATION }), [
+				setupOf('Two-hand', TWO_HAND_GEAR),
+			]),
+		];
+		const runs = bulkBuildRuns(plans, referenceOf(), [CURRENT_ENCOUNTER], resolve);
+
+		expect(bulkBuildsCount(plans, runs, 1, ALL)).toMatchObject({ builds: 3, largestRequestCandidates: 1 });
+		expect(bulkBuildsCount(plans, runs, 1, ALL, true)).toMatchObject({ builds: 4, largestRequestCandidates: 2 });
+	});
+
 	it('counts a request of 28 candidates with every row shown with All, and through the ranking with a top 5', () => {
 		const sets = Array.from({ length: 28 }, (_, index) => setupOf(`Set ${index}`, gearOf(100 + index, 200 + index)));
 		const plans = [currentPlan([setupOf('', CURRENT_GEAR), ...sets])];
@@ -723,6 +737,19 @@ describe('bulkBuildsCount', () => {
 		// Ten blocks of 100 for the candidates the ceiling keeps live (28, 28, 14, then 10) and the baseline, then the five
 		// shown rows and the baseline to the shown iterations.
 		expect(bulkBuildsCount(plans, runs, 1, 5).largestRequestIterations).toBe(15_000 + 6 * 9_000);
+	});
+});
+
+describe('bulkRequestCandidates', () => {
+	it('sends a bundle’s own gear setup first, and the live gear again on the reference request with the gem optimizer', () => {
+		const currentSetups = [setupOf('', CURRENT_GEAR), setupOf('Raid set', OTHER_DUAL_WIELD_GEAR)];
+		const armsSetups = [setupOf('Two-hand', TWO_HAND_GEAR), setupOf('Raid set', gearOf(4, 2, RING_AGILITY))];
+		const arms = bundleOf(0, { gearSet: gearSetOf('Two-hand', TWO_HAND_GEAR), talents: ARMS_TALENTS, rotation: CUSTOM_ROTATION });
+		const [current, armsRun] = bulkBuildRuns([currentPlan(currentSetups), planOf(arms, armsSetups)], referenceOf(), [CURRENT_ENCOUNTER], resolve);
+
+		expect(bulkRequestCandidates(current.requests[0], false)).toEqual([currentSetups[1]]);
+		expect(bulkRequestCandidates(current.requests[0], true)).toEqual([currentSetups[1], null]);
+		for (const gems of [false, true]) expect(bulkRequestCandidates(armsRun.requests[0], gems)).toEqual(armsSetups);
 	});
 });
 

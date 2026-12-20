@@ -549,7 +549,8 @@ export class Sim {
 				this.setLastUsedRngSeed(contentSeed);
 			}
 			const useWasmBulkSim = await this.isWasm();
-			const backendBuildCandidates = !useWasmBulkSim && !!bulkSettings;
+			// A Builds request (overrides.build) sends its gear sets, and its bulk settings hold the stat constraints alone.
+			const backendBuildCandidates = !useWasmBulkSim && !!bulkSettings && !overrides.build;
 			const preparedGearSets = gearSets.map(prepareGear);
 			let preparedCandidates: Array<{ index: number; spec: EquipmentSpec; gearKey: string }> | undefined = undefined;
 			if (backendBuildCandidates && bulkSettings) {
@@ -614,6 +615,10 @@ export class Sim {
 			const bulkReforgeCacheData = bulkReforgeRequest
 				? await getBulkSimReforgeCacheData({
 						player: this.raid.getActivePlayers()[0],
+						// A Builds request's solves run under its own talents, bonus stats and settings, so they key its cache entries.
+						build: overrides.build
+							? { talentsString: player.talentsString, bonusStats: player.bonusStats ?? UnitStats.create(), settings: overrides.settings }
+							: undefined,
 						gearSets: backendBuildCandidates ? undefined : preparedGearSets,
 						candidateSpecs: preparedCandidates?.map(candidate => candidate.spec),
 						candidateGearKeys: preparedCandidates?.map(candidate => candidate.gearKey),
@@ -653,6 +658,7 @@ export class Sim {
 				allResults: overrides.topResults === 0,
 				reforgeRequest: bulkReforgeRequest,
 				bulkSettings,
+				baselineFromCandidates: overrides.baselineFromCandidates ?? false,
 			});
 			let result: BulkSimResult;
 			// Incremental cache writes for reforge results as candidates complete; keys written

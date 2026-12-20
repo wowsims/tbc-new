@@ -5,7 +5,6 @@ import { SavedSettings, UIEnchant, UIItem } from '@generated/proto/ui';
 import type { BulkEncounterResults, BulkGearSetup, BulkPlayerSettingsSetup, BulkRankedResult, BulkRotationSetup } from '@sim/bulk/types';
 import { EquippedItem } from '@sim/proto/equipped_item';
 import { Gear } from '@sim/proto/gear';
-import { getGearKeyWithGems } from '@sim/proto/items';
 import { Stats } from '@sim/proto/stats';
 import { describe, expect, it } from 'vitest';
 
@@ -70,10 +69,19 @@ const finishedOf = (reference: boolean, baseline: [BulkGearSetup, number] | null
 	talents: CURRENT_TALENT_SETUP,
 	rotation: CURRENT_ROTATION_SETUP,
 	settings: CURRENT_SETTINGS_SETUP,
-	setups: { byGearKey: new Map(candidates.map(([setup]) => [getGearKeyWithGems(setup.gear.asSpec()), setup])), baseline: baseline?.[0] ?? null },
+	setups: [...(baseline ? [baseline[0]] : []), ...candidates.map(([setup]) => setup)],
 	result: {
 		referenceDpsMetrics: DistributionMetrics.create({ avg: baseline?.[1] ?? 1000, stdev: 1 }),
-		topGearResults: candidates.map(([setup, avg]) => ({ gear: setup.gear, dpsMetrics: DistributionMetrics.create({ avg, stdev: 1 }) })),
+		baseline: {
+			candidateIndex: baseline ? 0 : -1,
+			gear: baseline?.[0].gear ?? CURRENT,
+			dpsMetrics: DistributionMetrics.create({ avg: baseline?.[1] ?? 1000, stdev: 1 }),
+		},
+		topGearResults: candidates.map(([setup, avg], index) => ({
+			candidateIndex: index + (baseline ? 1 : 0),
+			gear: setup.gear,
+			dpsMetrics: DistributionMetrics.create({ avg, stdev: 1 }),
+		})),
 		iterations: 100,
 		skippedByConstraints: 0,
 		checkedByConstraints: 0,

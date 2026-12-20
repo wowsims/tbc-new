@@ -1,16 +1,18 @@
 import { applySavedSettings } from '@features/settings/model/saved_settings';
 import { DistributionMetrics } from '@generated/proto/api';
 import { APLRotation, APLRotation_Type as APLRotationType } from '@generated/proto/apl';
-import { Race, Stat } from '@generated/proto/common';
-import { SavedSettings } from '@generated/proto/ui';
+import { GemColor, ItemSlot, ItemType, Race, Stat } from '@generated/proto/common';
+import { SavedSettings, UIEnchant, UIGem, UIItem } from '@generated/proto/ui';
 import type { BulkGearSetup, BulkPlayerSettingsSetup, BulkRankedResult, BulkRotationSetup, BulkTalentSetup, TopGearResult } from '@sim/bulk/types';
-import type { Gear } from '@sim/proto/gear';
+import { EquippedItem } from '@sim/proto/equipped_item';
+import { Gear } from '@sim/proto/gear';
 import { getGearKeyWithGems } from '@sim/proto/items';
 import { Stats } from '@sim/proto/stats';
 import type { IndividualSimHost } from '@sim/sim_host';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { compareGearSet, CURRENT_ROTATION_SETUP, CURRENT_SETTINGS_SETUP, CURRENT_TALENT_SETUP } from '../../../testing/sim/bulk_compare';
+import { rowGearLabel } from './builds/gear_setups';
 import { type BulkFinishedRequest, bulkResultKey, equipBulkResult, rankEncounterResults } from './results';
 
 vi.mock('@features/settings/model/saved_settings', () => ({ applySavedSettings: vi.fn() }));
@@ -46,37 +48,64 @@ const metrics = (avg: number) => DistributionMetrics.create({ avg, stdev: 10 });
 
 const ALL = 0;
 
-const byGearKey = (...setups: BulkGearSetup[]) => new Map(setups.map(gearSetup => [getGearKeyWithGems(gearSetup.gear.asSpec()), gearSetup]));
+interface Sent {
+	/** The setup a request that is not the reference sends first, as its baseline, or null when no candidate was kept. */
+	baseline: BulkGearSetup | null;
+	candidates: BulkGearSetup[];
+}
+
+// What a Builds request sent.
+const sent = (baseline: BulkGearSetup | null, ...candidates: BulkGearSetup[]): Sent => ({ baseline, candidates });
+
+const gearKey = (gear: Gear) => getGearKeyWithGems(gear.asSpec());
 
 // One finished request: its baseline at `reference` DPS and the backend's top results, each with the extra fields given.
-const request = (
+// A row ranks the sent candidate whose setup wears its gear, and none when no setup does. The reference request's
+// baseline is the live gear; any other request's is its sent baseline, and with none it ranked nothing.
+const finished = (
+	reference: boolean,
 	talents: BulkTalentSetup,
-	reference: number,
+	referenceDps: number,
 	rows: Array<[Gear, number, Partial<TopGearResult>?]>,
 	{
 		iterations = 100,
 		rotation = CURRENT_ROTATION_SETUP,
 		settings = null,
 		setups = null,
-	}: { iterations?: number; rotation?: BulkRotationSetup; settings?: BulkPlayerSettingsSetup | null; setups?: BulkFinishedRequest['setups'] } = {},
-): BulkFinishedRequest => ({
-	reference: false,
-	talents,
-	rotation,
-	settings,
-	setups,
-	result: {
-		referenceDpsMetrics: metrics(reference),
-		topGearResults: rows.map(([gear, avg, extra]) => ({ gear, dpsMetrics: metrics(avg), ...extra })),
-		iterations,
-		skippedByConstraints: 0,
-		checkedByConstraints: 0,
-		metrics: {},
-	},
-});
+	}: { iterations?: number; rotation?: BulkRotationSetup; settings?: BulkPlayerSettingsSetup | null; setups?: Sent | null } = {},
+): BulkFinishedRequest => {
+	const sentSetups = setups && (reference || !setups.baseline ? setups.candidates : [setups.baseline, ...setups.candidates]);
+	const indexOf = (gear: Gear) => {
+		const index = sentSetups?.findIndex(setup => gearKey(setup.gear) === gearKey(gear)) ?? -1;
+		return index < 0 ? undefined : index;
+	};
+	const baseline = reference
+		? { candidateIndex: -1, gear: current, dpsMetrics: metrics(referenceDps) }
+		: setups?.baseline
+			? { candidateIndex: 0, gear: setups.baseline.gear, dpsMetrics: metrics(referenceDps) }
+			: null;
+	return {
+		reference,
+		talents,
+		rotation,
+		settings,
+		setups: sentSetups,
+		result: {
+			referenceDpsMetrics: metrics(referenceDps),
+			baseline,
+			topGearResults: rows.map(([gear, avg, extra]) => ({ candidateIndex: indexOf(gear), gear, dpsMetrics: metrics(avg), ...extra })),
+			iterations,
+			skippedByConstraints: 0,
+			checkedByConstraints: 0,
+			metrics: {},
+		},
+	};
+};
+
+const request = (...args: Parameters<typeof finished> extends [boolean, ...infer Rest] ? Rest : never) => finished(false, ...args);
 
 // A request that sims the live gear as its baseline, the first of a batch that sims the current setup.
-const referenceRequest = (...args: Parameters<typeof request>): BulkFinishedRequest => ({ ...request(...args), reference: true });
+const referenceRequest = (...args: Parameters<typeof request>): BulkFinishedRequest => finished(true, ...args);
 
 const row = (gear: Gear, overrides: Partial<BulkRankedResult> = {}): BulkRankedResult => ({
 	gear,
@@ -110,9 +139,9 @@ describe('rankEncounterResults', () => {
 	it('with no reference request ranks the best row as the reference, every other row below it, all unpaired', () => {
 		const requests = [
 			request(CURRENT_TALENT_SETUP, 1050, [[set3, 1020, { pairedErrorToBaseline: 0.01, tieGroup: 1 }]], {
-				setups: { byGearKey: byGearKey(RAID_3), baseline: RAID_2 },
+				setups: sent(RAID_2, RAID_3),
 			}),
-			request(ARMS_SETUP, 1100, [[set4, 1080]], { setups: { byGearKey: byGearKey(RAID_4), baseline: ARMS_GEAR } }),
+			request(ARMS_SETUP, 1100, [[set4, 1080]], { setups: sent(ARMS_GEAR, RAID_4) }),
 		];
 
 		const { chains, originalGearResults, referenceIsCurrent, currentGear } = rankEncounterResults(requests, current, ALL);
@@ -158,7 +187,7 @@ describe('rankEncounterResults', () => {
 	});
 
 	it('pools every Builds request and keeps every row besides the reference', () => {
-		const candidates = byGearKey(RAID_2, RAID_3, RAID_4, RAID_5);
+		const candidates = [RAID_2, RAID_3, RAID_4, RAID_5];
 		const rows = rankEncounterResults(
 			[
 				referenceRequest(
@@ -170,7 +199,7 @@ describe('rankEncounterResults', () => {
 						[set4, 1040],
 						[set5, 1020],
 					],
-					{ setups: { byGearKey: candidates, baseline: null } },
+					{ setups: sent(null, ...candidates) },
 				),
 				request(
 					ARMS_SETUP,
@@ -181,7 +210,7 @@ describe('rankEncounterResults', () => {
 						[set4, 1030],
 						[set5, 1010],
 					],
-					{ setups: { byGearKey: candidates, baseline: RAID_CURRENT } },
+					{ setups: sent(RAID_CURRENT, ...candidates) },
 				),
 			],
 			current,
@@ -203,10 +232,7 @@ describe('rankEncounterResults', () => {
 
 	it('keeps the current gear under another bundle’s talents as a row of its own', () => {
 		const rows = rankEncounterResults(
-			[
-				referenceRequest(CURRENT_TALENT_SETUP, 1000, [], { setups: { byGearKey: new Map(), baseline: null } }),
-				request(ARMS_SETUP, 1080, [], { setups: { byGearKey: new Map(), baseline: RAID_CURRENT } }),
-			],
+			[referenceRequest(CURRENT_TALENT_SETUP, 1000, [], { setups: sent(null) }), request(ARMS_SETUP, 1080, [], { setups: sent(RAID_CURRENT) })],
 			current,
 			ALL,
 		).chains.flat();
@@ -220,9 +246,9 @@ describe('rankEncounterResults', () => {
 	it('drops the paired errors and tie group of rows from another request, so their ties use the unpaired test', () => {
 		const rows = rankEncounterResults(
 			[
-				referenceRequest(CURRENT_TALENT_SETUP, 1000, [], { setups: { byGearKey: new Map(), baseline: null } }),
+				referenceRequest(CURRENT_TALENT_SETUP, 1000, [], { setups: sent(null) }),
 				request(ARMS_SETUP, 900, [[set2, 1001, { pairedErrorToBaseline: 0.01, tieGroup: 1 }]], {
-					setups: { byGearKey: byGearKey(RAID_2), baseline: RAID_CURRENT },
+					setups: sent(RAID_CURRENT, RAID_2),
 				}),
 			],
 			current,
@@ -245,7 +271,7 @@ describe('rankEncounterResults', () => {
 			[
 				referenceRequest(CURRENT_TALENT_SETUP, 1000, [[set2, 1100]], {
 					settings: CURRENT_SETTINGS_SETUP,
-					setups: { byGearKey: byGearKey(RAID_2), baseline: RAID_CURRENT },
+					setups: sent(RAID_CURRENT, RAID_2),
 				}),
 			],
 			current,
@@ -271,8 +297,8 @@ describe('rankEncounterResults', () => {
 	it('ranks a reference request with no candidates by its baseline alone', () => {
 		const rows = rankEncounterResults(
 			[
-				referenceRequest(CURRENT_TALENT_SETUP, 1000, [], { setups: { byGearKey: new Map(), baseline: null } }),
-				request(CURRENT_TALENT_SETUP, 1200, [[set2, 1080]], { setups: { byGearKey: byGearKey(RAID_2), baseline: null } }),
+				referenceRequest(CURRENT_TALENT_SETUP, 1000, [], { setups: sent(null) }),
+				request(CURRENT_TALENT_SETUP, 1200, [[set2, 1080]], { setups: sent(null, RAID_2) }),
 			],
 			current,
 			ALL,
@@ -295,9 +321,9 @@ describe('rankEncounterResults', () => {
 						[set4, 1090],
 						[set3, 1080],
 					],
-					{ setups: { byGearKey: byGearKey(RAID_2, RAID_3), baseline: null } },
+					{ setups: sent(null, RAID_2, RAID_3) },
 				),
-				request(ARMS_SETUP, 900, [[set4, 1070]], { setups: { byGearKey: byGearKey(RAID_2), baseline: null } }),
+				request(ARMS_SETUP, 900, [[set4, 1070]], { setups: sent(null, RAID_2) }),
 			],
 			current,
 			ALL,
@@ -314,8 +340,8 @@ describe('rankEncounterResults', () => {
 		const rows = rankEncounterResults(
 			[
 				referenceRequest(CURRENT_TALENT_SETUP, 1000, []),
-				request(CURRENT_TALENT_SETUP, 1090, [], { setups: { byGearKey: byGearKey(RAID_CURRENT), baseline: RAID_CURRENT } }),
-				request(ARMS_SETUP, 1200, [], { setups: { byGearKey: new Map(), baseline: null } }),
+				request(CURRENT_TALENT_SETUP, 1090, [], { setups: sent(RAID_CURRENT, RAID_CURRENT) }),
+				request(ARMS_SETUP, 1200, [], { setups: sent(null) }),
 			],
 			current,
 			ALL,
@@ -331,9 +357,9 @@ describe('rankEncounterResults', () => {
 		const sentWithoutRings: BulkGearSetup = { ...setup('Fury', set3), ownGear: set5 };
 		const rows = rankEncounterResults(
 			[
-				referenceRequest(CURRENT_TALENT_SETUP, 1000, [], { setups: { byGearKey: new Map(), baseline: null } }),
-				request(ARMS_SETUP, 1050, [], { setups: { byGearKey: new Map(), baseline: ARMS_GEAR } }),
-				request(ARMS_SETUP, 1020, [], { setups: { byGearKey: new Map(), baseline: sentWithoutRings } }),
+				referenceRequest(CURRENT_TALENT_SETUP, 1000, [], { setups: sent(null) }),
+				request(ARMS_SETUP, 1050, [], { setups: sent(ARMS_GEAR) }),
+				request(ARMS_SETUP, 1020, [], { setups: sent(sentWithoutRings) }),
 			],
 			current,
 			ALL,
@@ -349,8 +375,8 @@ describe('rankEncounterResults', () => {
 	it('keeps a later Builds request’s candidate that wears the live gear', () => {
 		const rows = rankEncounterResults(
 			[
-				referenceRequest(CURRENT_TALENT_SETUP, 1000, [], { setups: { byGearKey: new Map(), baseline: null } }),
-				request(ARMS_SETUP, 1040, [[current, 1080]], { setups: { byGearKey: byGearKey(RAID_CURRENT), baseline: ARMS_GEAR } }),
+				referenceRequest(CURRENT_TALENT_SETUP, 1000, [], { setups: sent(null) }),
+				request(ARMS_SETUP, 1040, [[current, 1080]], { setups: sent(ARMS_GEAR, RAID_CURRENT) }),
 			],
 			current,
 			ALL,
@@ -368,9 +394,9 @@ describe('rankEncounterResults', () => {
 			[
 				referenceRequest(CURRENT_TALENT_SETUP, 1000, [[set2, 1100]], {
 					settings: CURRENT_SETTINGS_SETUP,
-					setups: { byGearKey: byGearKey(RAID_2), baseline: null },
+					setups: sent(null, RAID_2),
 				}),
-				request(ARMS_SETUP, 1020, [[set3, 1050]], { settings: HEALER, setups: { byGearKey: byGearKey(RAID_3), baseline: ARMS_GEAR } }),
+				request(ARMS_SETUP, 1020, [[set3, 1050]], { settings: HEALER, setups: sent(ARMS_GEAR, RAID_3) }),
 			],
 			current,
 			ALL,
@@ -383,6 +409,96 @@ describe('rankEncounterResults', () => {
 			[1020, HEALER],
 			[1000, CURRENT_SETTINGS_SETUP],
 		]);
+	});
+
+	describe('with the gem pre-pass and the stat constraints', () => {
+		const socketedHelm = (gem: number) =>
+			new EquippedItem({
+				item: UIItem.create({
+					id: 40,
+					name: 'Socketed Helm',
+					type: ItemType.ItemTypeHead,
+					gemSockets: [GemColor.GemColorRed],
+					scalingOptions: { 0: { ilvl: 60 } },
+				}),
+				gems: [UIGem.create({ id: gem, color: GemColor.GemColorRed })],
+			});
+		const ring = (enchant: number | null) =>
+			new EquippedItem({
+				item: UIItem.create({ id: 41, name: 'Ring', type: ItemType.ItemTypeFinger, scalingOptions: { 0: { ilvl: 60 } } }),
+				enchant: enchant === null ? null : UIEnchant.create({ effectId: enchant, name: `Enchant ${enchant}`, type: ItemType.ItemTypeFinger }),
+			});
+		const gearOf = (gem: number, enchant: number | null) =>
+			new Gear({ [ItemSlot.ItemSlotHead]: socketedHelm(gem), [ItemSlot.ItemSlotFinger1]: ring(enchant) });
+		const ENCHANTED = 7;
+		const OWN_GEM = 1;
+		const NEW_GEM = 2;
+
+		it('names a regemmed row by the candidate it ranks, in its new gems and its setup’s ring enchants', () => {
+			// Sent without Enchanting: the setup holds its ring enchant, the sim never saw it.
+			const fury: BulkGearSetup = { ...setup('Fury', gearOf(OWN_GEM, null)), ownGear: gearOf(OWN_GEM, ENCHANTED) };
+			const rows = rankEncounterResults(
+				[
+					referenceRequest(CURRENT_TALENT_SETUP, 1000, []),
+					request(ARMS_SETUP, 1010, [[gearOf(NEW_GEM, null), 1080, { candidateIndex: 1 }]], { setups: sent(ARMS_GEAR, fury) }),
+				],
+				current,
+				ALL,
+			).chains.flat();
+
+			const regemmed = rows.find(r => r.gearSetup === fury)!;
+			expect(regemmed.dpsMetrics.avg).toBe(1080);
+			expect(getGearKeyWithGems(regemmed.gear.asSpec())).toBe(getGearKeyWithGems(gearOf(NEW_GEM, ENCHANTED).asSpec()));
+		});
+
+		it('takes a request’s baseline from the candidate the sim kept, regemmed, and names it by that candidate', () => {
+			const raid = setup('Raid', gearOf(OWN_GEM, ENCHANTED));
+			const base = request(ARMS_SETUP, 1050, [], { setups: sent(ARMS_GEAR, raid) });
+			// The Arms gear set failed a constraint: the Raid gear set, regemmed, is the baseline.
+			const keptRaid = {
+				...base,
+				result: { ...base.result, baseline: { candidateIndex: 1, gear: gearOf(NEW_GEM, ENCHANTED), dpsMetrics: metrics(1050) } },
+			};
+			const rows = rankEncounterResults([referenceRequest(CURRENT_TALENT_SETUP, 1000, []), keptRaid], current, ALL).chains.flat();
+
+			expect(rows.map(r => [r.dpsMetrics.avg, r.gearSetup])).toEqual([
+				[1050, raid],
+				[1000, null],
+			]);
+			expect(rows[0].gear.getEquippedItem(ItemSlot.ItemSlotHead)!.gems[0]!.id).toBe(NEW_GEM);
+		});
+
+		it('adds no row for a request whose every gear set failed a constraint, and sums the constraint counts', () => {
+			const skipped = request(ARMS_SETUP, 0, [], { setups: sent(null, ARMS_GEAR, RAID_2) });
+			const counted = (request: BulkFinishedRequest, checked: number, skippedCount: number): BulkFinishedRequest => ({
+				...request,
+				result: { ...request.result, checkedByConstraints: checked, skippedByConstraints: skippedCount },
+			});
+			const results = rankEncounterResults(
+				[counted(referenceRequest(CURRENT_TALENT_SETUP, 1000, [[set3, 1020]], { setups: sent(null, RAID_3, RAID_4) }), 2, 1), counted(skipped, 2, 2)],
+				current,
+				ALL,
+			);
+
+			expect(results.chains.flat().map(r => [r.dpsMetrics.avg, r.gearSetup])).toEqual([
+				[1020, RAID_3],
+				[1000, null],
+			]);
+			expect([results.skippedByConstraints, results.checkedByConstraints]).toEqual([3, 4]);
+		});
+
+		it('names the live gear the reference request sent to be regemmed by no setup, with the live ring enchants', () => {
+			const live = gearOf(OWN_GEM, ENCHANTED);
+			const reference = referenceRequest(CURRENT_TALENT_SETUP, 1000, [[gearOf(NEW_GEM, null), 1030, { candidateIndex: 0 }]]);
+			const rows = rankEncounterResults([{ ...reference, setups: [null] }], live, ALL).chains.flat();
+
+			expect(rows.map(r => [r.dpsMetrics.avg, r.gearSetup, getGearKeyWithGems(r.gear.asSpec())])).toEqual([
+				[1030, null, getGearKeyWithGems(gearOf(NEW_GEM, ENCHANTED).asSpec())],
+				[1000, null, getGearKeyWithGems(live.asSpec())],
+			]);
+			// Both stand for no setup: the gear label tells the regemmed copy from the reference row.
+			expect(rows.map(r => rowGearLabel(r, live))).toEqual(['bulk_tab.results.current_gear_regemmed', 'bulk_tab.results.current_gear']);
+		});
 	});
 
 	it('keys a row by gear, bonus stats, talents, rotation and settings', () => {

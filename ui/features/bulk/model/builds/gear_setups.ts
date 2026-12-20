@@ -1,6 +1,6 @@
 import { UnitStats } from '@generated/proto/common';
 import i18n from '@i18n/config';
-import type { BulkGearSetup } from '@sim/bulk/types';
+import type { BulkGearSetup, BulkRankedResult } from '@sim/bulk/types';
 import type { Gear } from '@sim/proto/gear';
 import { getGearKeyWithGems } from '@sim/proto/items';
 import type { Stats } from '@sim/proto/stats';
@@ -37,3 +37,8 @@ export const sentGearSetupKey = (setup: BulkGearSetup, isEnchanter: boolean): st
 	gearSetupKey(isEnchanter ? setup : { gear: setup.gear.withoutEnchanting(), bonusStats: setup.bonusStats });
 
 export const gearSetupLabel = (setup: BulkGearSetup): string => setup.gearSet || i18n.t('bulk_tab.results.current_gear');
+
+// A Builds row's gear. A row with no setup holds the live gear: as worn on the reference row, and as the gem pre-pass
+// regemmed it on the copy the reference request sends for that.
+export const rowGearLabel = ({ gearSetup, gear }: Pick<BulkRankedResult, 'gearSetup' | 'gear'>, currentGear: Gear): string =>
+	gearSetup ? gearSetupLabel(gearSetup) : i18n.t(gear.equals(currentGear) ? 'bulk_tab.results.current_gear' : 'bulk_tab.results.current_gear_regemmed');

@@ -6,6 +6,7 @@ import type { BulkRankedResult, BulkResults } from '@sim/bulk/types';
 import { BULK_SIM_ITEM_SLOT_TO_ITEM_SLOT_PAIRS, getBulkItemSlotFromSlot, getBulkPlayerCanDualWield } from '@sim/bulk/utils';
 import { useSimHost } from '@sim/context/SimHostContext';
 import { useDisplayMetrics } from '@sim/hooks/useDisplayMetrics';
+import type { Gear } from '@sim/proto/gear';
 import { formatDeltaText, formatSignificance, formatToNumber } from '@sim/utils/format';
 import { stDevToConf95, zTest } from '@sim/utils/math';
 import { Button } from '@ui-kit/Button';
@@ -17,7 +18,7 @@ import { toneTextClass } from '@ui-kit/utils/css';
 import clsx from 'clsx';
 import { useId } from 'react';
 
-import { gearSetupLabel } from '../../model/builds/gear_setups';
+import { rowGearLabel } from '../../model/builds/gear_setups';
 import { rotationLabel } from '../../model/builds/rotations';
 import { settingsLabel } from '../../model/builds/settings_entries';
 import { talentsLabel } from '../../model/builds/talents';
@@ -35,9 +36,9 @@ const equippedToast = (equipped: BulkEquipped): string =>
 
 // A Builds row names all four parts of its build, shared with every other row or not. A named bundle's row shows its name
 // in place of the four, which its tooltip lists. Gear-mode rows carry no settings and name none.
-const BuildLabels = ({ result, bundleTooltipId }: { result: BulkRankedResult; bundleTooltipId: string }) => {
+const BuildLabels = ({ result, currentGear, bundleTooltipId }: { result: BulkRankedResult; currentGear: Gear; bundleTooltipId: string }) => {
 	const parts: BulkSetupLabels = {
-		gear: result.gearSetup ? gearSetupLabel(result.gearSetup) : i18n.t('bulk_tab.results.current_gear'),
+		gear: rowGearLabel(result, currentGear),
 		talents: talentsLabel(result.talents),
 		rotation: rotationLabel(result.rotation),
 		settings: result.settings ? settingsLabel(result.settings) : null,
@@ -143,7 +144,7 @@ export const BulkResultRow = ({ result, results }: BulkResultRowProps) => {
 				)}
 			</div>
 			<div className="flex flex-5 flex-wrap gap-1" data-testid="bulk-gear-combo">
-				{builds && <BuildLabels result={result} bundleTooltipId={bundleTooltipId} />}
+				{builds && <BuildLabels result={result} currentGear={currentGear} bundleTooltipId={bundleTooltipId} />}
 				{gearUnchanged && (
 					<span className="text-sm text-muted" data-testid="bulk-result-gear-unchanged">
 						{i18n.t('bulk_tab.results.gear_unchanged')}

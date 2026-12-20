@@ -1039,7 +1039,8 @@
 		},
 		"notifications": {
 			"bulk_sim_cancelled": "Bulk sim cancelled.",
-			"failed_to_remove_item": "Failed to remove item, please report this issue."
+			"failed_to_remove_item": "Failed to remove item, please report this issue.",
+			"no_bundle_met_constraints": "No bundle met the stat constraints in {{encounter}}, so it has no ranking."
 		},
 		"warning": {
 			"iterations_limit": "Simming over {{limit}} iterations in the sim will take a long time or may not run at all. For larger batch sims we recommend downloading the executable and running on your machine.",
@@ -1056,9 +1057,11 @@
 			"equip_button": "Equip",
 			"gear_equipped": "Batch gear equipped!",
 			"current_gear": "Current Gear",
+			"current_gear_regemmed": "Current Gear, regemmed",
 			"margin_of_error": "95% confidence interval of the mean DPS. Rankings closer than this can change between runs.",
 			"tied_group": "Statistically tied — the order within this group can change between runs",
 			"skipped_by_constraints": "{{skipped}} of {{total}} gear sets skipped for failing a stat constraint.",
+			"skipped_bundles_by_constraints": "{{skipped}} of {{total}} gear setups skipped for failing a stat constraint, summed over the bundles.",
 			"build_equipped": "Batch build equipped!",
 			"gear_unchanged": "No gear changes",
 			"encounters": "Encounters",
