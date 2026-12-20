@@ -8,10 +8,16 @@ import (
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
+// felArmorHealingMultiplier is the SelfHealingMultiplier Fel Armor grants. Demonic Aegis
+// scales the +20% healing bonus (to +26% at 3/3), not the whole multiplier.
+func felArmorHealingMultiplier(demonicAegisMultiplier float64) float64 {
+	return 1 + 0.2*demonicAegisMultiplier
+}
+
 func (warlock *Warlock) registerArmors() {
 
 	felArmorBonus := 100.0
-	felArmorHealingBonus := 1.2
+	felArmorHealingBonus := felArmorHealingMultiplier(1)
 
 	demonArmorBonus := 660.0
 	demonArmorSRBonus := 18.0
@@ -20,7 +26,7 @@ func (warlock *Warlock) registerArmors() {
 		bonusMultiplier := spellData.DemonicAegis.MultiplierAt(warlock.Talents.DemonicAegis)
 
 		felArmorBonus *= bonusMultiplier
-		felArmorHealingBonus *= bonusMultiplier
+		felArmorHealingBonus = felArmorHealingMultiplier(bonusMultiplier)
 
 		demonArmorBonus *= bonusMultiplier
 		demonArmorSRBonus *= bonusMultiplier
