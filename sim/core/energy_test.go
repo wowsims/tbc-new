@@ -106,3 +106,27 @@ func TestTimeToTargetEnergyCountsTheCarry(t *testing.T) {
 		}
 	}
 }
+
+// A regen-rate change during the reset, such as Rogue.Reset's, keeps the phase the iteration drew for the ticks:
+// with no prepull the timer would otherwise restart at 0 on every iteration.
+func TestEnergyRegenChangeDuringTheResetKeepsThePhase(t *testing.T) {
+	st := newEnergyTest()
+	eb := &st.fw.energyBar
+	phases := map[time.Duration]bool{}
+	for i := range int64(4) {
+		st.sim.Cleanup()
+		st.sim.Reseed(i)
+		st.sim.Reset()
+		drawn := eb.nextEnergyTick
+		st.sim.isResetting = true
+		st.fw.MultiplyEnergyRegenSpeed(st.sim, 1)
+		st.sim.isResetting = false
+		if eb.nextEnergyTick != drawn {
+			t.Errorf("iteration %d: the change moved the first tick from %v to %v", i, drawn, eb.nextEnergyTick)
+		}
+		phases[drawn] = true
+	}
+	if len(phases) != 4 {
+		t.Errorf("4 iterations drew %d phases, want 4", len(phases))
+	}
+}
