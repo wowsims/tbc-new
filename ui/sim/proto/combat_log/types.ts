@@ -173,7 +173,7 @@ export interface ResourceLog extends BaseLog {
 }
 
 // The sim credits mana and energy regen for a stretch of whole ticks at once and logs it with the ticks
-// that show it (2 s apart for mana, 2.02 s for energy), so the timeline can draw a step per tick. Times are
+// that show it (2.0235 s apart for mana, 2.0245 s for energy), so the timeline can draw a step per tick. Times are
 // in seconds; from is the tick before the first.
 export interface RegenStretch {
 	readonly from: number;

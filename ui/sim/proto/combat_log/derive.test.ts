@@ -137,30 +137,30 @@ const stepsOf = async (lines: Array<string>, resourceType: ResourceType) =>
 	]);
 
 describe('buildResourceGroups', () => {
-	// A read at 11.25 credits the mana ticks up to 10: 2 mana a tick up to the end of the five-second rule,
-	// then 40 a tick, which max mana stops at 1000.
-	it('gives a mana regen stretch a step per 2 s tick, split at the five-second rule and capped at max mana', async () => {
+	// Mana ticks every 2.0235 s on the bar's own phase. A read at 11.25 credits the mana ticks up to 10.4175: 2 mana
+	// a tick up to the end of the five-second rule, then 40 a tick, which max mana stops at 1000.
+	it('gives a mana regen stretch a step per 2.0235 s tick, split at the five-second rule and capped at max mana', async () => {
 		const lines = [
-			regen(11.25, 'mana', 6, 950, 956, 0, 6, 3, 2, '{OtherID: 2, Tag: 1}'),
-			regen(11.25, 'mana', 80, 956, 1000, 6, 10, 2, 8),
+			regen(11.25, 'mana', 6, 950, 956, 0.3, 6.3705, 3, 2.3235, '{OtherID: 2, Tag: 1}'),
+			regen(11.25, 'mana', 80, 956, 1000, 6.3705, 10.4175, 2, 8.394),
 			spend(11.25, 100, 1000),
 		];
 
 		expect(await stepsOf(lines, ResourceType.ResourceTypeMana)).toEqual([
-			[2, 952],
-			[4, 954],
-			[6, 956],
-			[8, 996],
-			[10, 1000],
+			[2.32, 952],
+			[4.35, 954],
+			[6.37, 956],
+			[8.39, 996],
+			[10.42, 1000],
 			[11.25, 900],
 		]);
 	});
 
-	// Energy ticks every 2.02 s on its own phase.
-	it('gives an energy regen stretch a step per 2.02 s tick', async () => {
-		expect(await stepsOf([regen(5, 'energy', 40.4, 50, 90.4, 0.3, 4.34, 2, 2.32, '{OtherID: 5}')], ResourceType.ResourceTypeEnergy)).toEqual([
-			[2.32, 70.2],
-			[4.34, 90.4],
+	// Energy ticks every 2.0245 s on its own phase, 20 or 21 a tick; the steps share the stretch's gain evenly.
+	it('gives an energy regen stretch a step per 2.0245 s tick', async () => {
+		expect(await stepsOf([regen(5, 'energy', 41, 50, 91, 0.31, 4.359, 2, 2.3345, '{OtherID: 5}')], ResourceType.ResourceTypeEnergy)).toEqual([
+			[2.33, 70.5],
+			[4.36, 91],
 		]);
 	});
 });
