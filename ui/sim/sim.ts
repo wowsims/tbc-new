@@ -500,7 +500,7 @@ export class Sim {
 			// The ranking finishes the shown rows at the precision Simulate runs at, so the request carries it as Simulate's does.
 			const baseRequest = this.makeRaidSimRequest({ precision: true });
 			if (overrides.encounter) {
-				baseRequest.encounter = Encounter.asLoaded(overrides.encounter);
+				baseRequest.encounter = Encounter.asLoaded(overrides.encounter, this.db);
 			}
 			baseRequest.requestId = requestId;
 			baseRequest.simOptions!.debugFirstIteration = false;

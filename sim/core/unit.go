@@ -195,6 +195,10 @@ type Unit struct {
 	rangedAttackSpeed   float64
 	meleeAndRangedHaste float64
 
+	// On an enemy target, the raid unit whose damage last landed on it in its current life, and when (target_death.go).
+	lastDamagedBy *Unit
+	lastDamagedAt time.Duration
+
 	CurrentTarget   *Unit
 	defaultTarget   *Unit
 	SecondaryTarget *Unit // Only used for NPCs in tank swap AIs currently.
@@ -789,6 +793,7 @@ func (unit *Unit) reset(sim *Simulation, _ Agent) {
 		unit.reactionDrawnAt = NeverExpires
 		unit.eventLookAt = NeverExpires
 	}
+	unit.lastDamagedBy = nil
 	unit.Metrics.reset()
 	unit.ResetStatDeps()
 	unit.statsWithoutDeps = unit.initialStatsWithoutDeps

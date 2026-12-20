@@ -106,8 +106,8 @@ func TestFixedRaid(t *testing.T) {
 }
 */
 
-// The Dynamic Adds preset's targets. A killSharePercent other than nil sets the boss's Kill share % input.
-func dynamicAddsTargets(t *testing.T, killSharePercent *float64) []*proto.Target {
+// The Dynamic Adds preset's targets.
+func dynamicAddsTargets(t *testing.T) []*proto.Target {
 	t.Helper()
 	var preset *proto.PresetEncounter
 	for _, encounter := range core.PresetEncounters {
@@ -118,14 +118,10 @@ func dynamicAddsTargets(t *testing.T, killSharePercent *float64) []*proto.Target
 	if preset == nil || len(preset.Targets) != 2 {
 		t.Fatal("the Dynamic Adds preset encounter with its boss and add is not registered")
 	}
-	boss := googleProto.Clone(preset.Targets[0].Target).(*proto.Target)
-	if killSharePercent != nil {
-		boss.TargetInputs[3].NumberValue = *killSharePercent
-	}
-	return []*proto.Target{boss, preset.Targets[1].Target}
+	return []*proto.Target{googleProto.Clone(preset.Targets[0].Target).(*proto.Target), preset.Targets[1].Target}
 }
 
-// One caster with no gear and an empty rotation, so a kill has a player to go to and the fight runs fast.
+// One caster with no gear and an empty rotation, so the fight runs fast and nothing damages the add.
 var dynamicAddsRaid = core.SinglePlayerRaidProto(&proto.Player{
 	Name:      "Mage",
 	Class:     proto.Class_ClassMage,
@@ -135,11 +131,27 @@ var dynamicAddsRaid = core.SinglePlayerRaidProto(&proto.Player{
 	Rotation:  &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
 }, &proto.PartyBuffs{}, &proto.RaidBuffs{}, &proto.Debuffs{})
 
-func runDynamicAdds(t *testing.T, duration float64, killSharePercent *float64) string {
+// A warrior with no gear whose rotation turns to the add whenever it is up, so its auto attacks hit the add.
+var dynamicAddsAddHittingRaid = core.SinglePlayerRaidProto(&proto.Player{
+	Name:  "Warrior",
+	Class: proto.Class_ClassWarrior,
+	Race:  proto.Race_RaceOrc,
+	Spec: &proto.Player_DpsWarrior{DpsWarrior: &proto.DpsWarrior{Options: &proto.DpsWarrior_Options{
+		ClassOptions: &proto.WarriorOptions{DefaultStance: proto.WarriorStance_WarriorStanceBerserker},
+	}}},
+	Equipment: &proto.EquipmentSpec{},
+	Rotation: &proto.APLRotation{Type: proto.APLRotation_TypeAPL, PriorityList: []*proto.APLListItem{{Action: &proto.APLAction{
+		Action: &proto.APLAction_ChangeTarget{ChangeTarget: &proto.APLActionChangeTarget{
+			NewTarget: &proto.UnitReference{Type: proto.UnitReference_Target, Index: 1},
+		}},
+	}}}},
+}, &proto.PartyBuffs{}, &proto.RaidBuffs{}, &proto.Debuffs{})
+
+func runDynamicAdds(t *testing.T, duration float64, raid *proto.Raid) string {
 	t.Helper()
 	result := core.RunRaidSim(&proto.RaidSimRequest{
-		Raid:       dynamicAddsRaid,
-		Encounter:  &proto.Encounter{Duration: duration, Targets: dynamicAddsTargets(t, killSharePercent)},
+		Raid:       raid,
+		Encounter:  &proto.Encounter{Duration: duration, Targets: dynamicAddsTargets(t)},
 		SimOptions: &proto.SimOptions{Iterations: 1, IsTest: true, Debug: true},
 	})
 	if result.Error != nil {
@@ -151,7 +163,7 @@ func runDynamicAdds(t *testing.T, duration float64, killSharePercent *float64) s
 // The Dynamic Adds boss spawns its add 10 s in and every 30 s after, and the add dies 20 s after each spawn: a 180 s
 // fight spawns at 10 s, 40 s, ... and the add dies at 30 s, 60 s, ... and at the fight's end.
 func TestDynamicAddsPresetEncounter(t *testing.T) {
-	logs := runDynamicAdds(t, 180, nil)
+	logs := runDynamicAdds(t, 180, dynamicAddsRaid)
 	spawns := logTimes(logs, "Spawned 1 adds")
 	deaths := logTimes(logs, "Died (kill credited")
 	wantSpawns := []float64{10, 40, 70, 100, 130, 160}
@@ -164,25 +176,18 @@ func TestDynamicAddsPresetEncounter(t *testing.T) {
 	}
 }
 
-// The boss's Kill share % input is the chance the player gets each despawning add's kill: 0 never credits it, 100
-// always does, and 20 credits some and not others.
-func TestDynamicAddsKillShare(t *testing.T) {
-	for _, tc := range []struct {
-		percent       float64
-		credited, not bool
-	}{
-		{0, false, true},
-		{100, true, false},
-		{20, true, true},
-	} {
-		logs := runDynamicAdds(t, 3000, &tc.percent)
-		credited, not := len(logTimes(logs, "kill credited: true")), len(logTimes(logs, "kill credited: false"))
-		if credited+not < 90 {
-			t.Fatalf("kill share %v%%: %d deaths in a 3000 s fight, want about 100", tc.percent, credited+not)
-		}
-		if (credited > 0) != tc.credited || (not > 0) != tc.not {
-			t.Errorf("kill share %v%%: %d deaths credited and %d not", tc.percent, credited, not)
-		}
+// A despawning add is the kill of the raid unit that last damaged it, within 3 s of the despawn: no one's while
+// nothing hits it, and the warrior's while its auto attacks do.
+func TestDynamicAddsKillCredit(t *testing.T) {
+	logs := runDynamicAdds(t, 600, dynamicAddsRaid)
+	if credited, not := len(logTimes(logs, "kill credited: true")), len(logTimes(logs, "kill credited: false")); credited != 0 || not < 15 {
+		t.Errorf("with nothing hitting the add, %d deaths are credited and %d not, want none and about 20", credited, not)
+	}
+
+	logs = runDynamicAdds(t, 600, dynamicAddsAddHittingRaid)
+	credited, toWarrior := len(logTimes(logs, "kill credited: true")), len(logTimes(logs, "kill credited: true, to Warrior"))
+	if credited < 15 || toWarrior != credited {
+		t.Errorf("with the warrior hitting the add, %d deaths are credited, %d to the warrior, want about 20, all the warrior's", credited, toWarrior)
 	}
 }
 

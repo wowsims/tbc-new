@@ -29,7 +29,7 @@ reading the call order alone. Text here follows `wowsims-conventions`.
 | `sim/core/dot.go`                 | `Dot.Apply`, ticks, snapshots, the channel pushback cut                      |
 | `sim/core/exclusive_effect.go`    | exclusive categories and effects                                             |
 | `sim/core/target_health.go`       | the execute phases per target                                                |
-| `sim/core/target_death.go`        | `Target.Die`: the kill share, death and kill callbacks                       |
+| `sim/core/target_death.go`        | `Target.Die`: the killing blow, death and kill callbacks                     |
 | `sim/core/target_raid_debuffs.go` | the raid's debuffs on an add: hold, schedule, land                           |
 | `sim/core/versus.go`              | versus bonuses by mob type; `attack_table_helpers.go` the stat helpers       |
 
@@ -171,10 +171,11 @@ entry measures them.
 - **Execute phases are 35% and 20% only, per target** (`target_health.go`). Each target reaches them at the encounter's
   `execute_proportion_35` and `execute_proportion_20` of the fight. An execute check reads the hit's target, never the
   encounter's first target. The 25%, 45% and 90% phases are gone, their proto fields reserved.
-- **A death runs in one order** (`Target.Die`, `target_death.go`). The kill share is rolled once on `sim.deathRand`, a
-  stream apart from the combat rolls. `OnTargetDies` runs for every raid unit, `OnKill` after it on the killer and its
-  pets, and the target is disabled last. In a normal sim only the Dynamic Adds add dies
-  (`sim/encounters/dynamic_adds_ai.go`).
+- **A death runs in one order** (`Target.Die`, `target_death.go`). The kill goes to the killing blow: the raid unit,
+  of any role, whose hit or tick last dealt damage to the target, if that landed within `killingBlowWindow` (3 s)
+  before the death. A pet's kill is its owner's, and with no recent damage the kill is no one's. No roll is drawn.
+  `OnTargetDies` runs for every raid unit, `OnKill` after it on the killer and its pets, and the target is disabled
+  last. In a normal sim only the Dynamic Adds add dies (`sim/encounters/dynamic_adds_ai.go`).
 - **Zero active targets is a legal state** (`Target.Disable` in `target.go`).
     - Units on a disabled target move to the active target with the lowest index and look at their rotation again.
       With none left they keep the disabled target, their auto attacks stop, and `Target.Enable` resumes them

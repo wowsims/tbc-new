@@ -1,14 +1,30 @@
 package core
 
-// Kills the target. The kill is one raid player's at most: each player gets it at killShare, capped at an even
-// split of the raid, and one roll on the death rand picks which (a player's share holds its pets' kills). A single
-// player with a share of 0 or 1, or any raid with a share of 0, settles it without a draw. A disabled target does
-// not die again.
-func (target *Target) Die(sim *Simulation, killShare float64) {
+import "time"
+
+// How long before a target's death a raid unit's last damage on it still counts as the killing blow. Targets die
+// on a scripted timeline (the Dynamic Adds add at its despawn), not when damage takes their health to zero, so no
+// hit lands at the instant of death. The last damaging hit or tick before it stands in for the killing blow when
+// it landed within this window: 3 s covers a DoT's tick period and a slow weapon's swing, so a unit still attacking
+// the target has damaged it this recently, while one that has turned to another target has not, and in game its
+// kill would have gone to someone else.
+const killingBlowWindow = 3 * time.Second
+
+// Kills the target. The kill is the killing blow's: it goes to the raid unit whose hit or tick, of any role, last
+// dealt damage to the target, if that was within killingBlowWindow; with no such damage it is no raid player's.
+// A disabled target does not die again.
+func (target *Target) Die(sim *Simulation) {
 	if !target.IsEnabled() {
 		return
 	}
-	target.DieBy(sim, sim.Raid.rollKiller(sim, killShare))
+	target.DieBy(sim, target.killingBlowBy(sim))
+}
+
+func (target *Target) killingBlowBy(sim *Simulation) *Unit {
+	if target.lastDamagedBy == nil || sim.CurrentTime-target.lastDamagedAt > killingBlowWindow {
+		return nil
+	}
+	return target.lastDamagedBy
 }
 
 // Kills the target with killer's killing blow, or with no raid player's when killer is nil; a pet's kill is its
@@ -41,29 +57,6 @@ func (target *Target) DieBy(sim *Simulation, killer *Unit) {
 	}
 
 	target.Disable(sim, true)
-}
-
-// The player a death is the kill of, or nil when it is no raid player's. Each player's chance is killShare, capped
-// at an even split of the raid when the shares would add up to more than the whole kill.
-func (raid *Raid) rollKiller(sim *Simulation, killShare float64) *Unit {
-	players := raid.AllPlayerUnits
-	n := len(players)
-	if killShare <= 0 || n == 0 {
-		return nil
-	}
-	if killShare*float64(n) >= 1 {
-		if n == 1 {
-			return players[0]
-		}
-		return players[min(int(sim.deathRand.NextFloat64()*float64(n)), n-1)]
-	}
-	roll := sim.deathRand.NextFloat64()
-	for i, player := range players {
-		if roll < float64(i+1)*killShare {
-			return player
-		}
-	}
-	return nil
 }
 
 // The player a raid unit belongs to: the unit itself, or a pet's owner.

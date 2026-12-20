@@ -90,7 +90,7 @@ func newSpiritTapSim(t *testing.T, talents string, seed int64) (*core.Simulation
 	return sim, sim.Raid.Parties[0].Players[0].(PriestAgent).GetPriest()
 }
 
-// Spirit Tap 5/5 comes with every death the raid gets the kill for: twice the Spirit, and 50% more of the mana
+// Spirit Tap 5/5 comes with every death that is the priest's kill: twice the Spirit, and 50% more of the mana
 // regeneration goes on while casting. A death with no kill credit grants nothing.
 func TestSpiritTapComesWithACreditedKill(t *testing.T) {
 	sim, priest := newSpiritTapSim(t, "--5", 1)
@@ -101,13 +101,13 @@ func TestSpiritTapComesWithACreditedKill(t *testing.T) {
 	buff := priest.GetAura("Spirit Tap")
 	spirit, casting := priest.GetStat(stats.Spirit), priest.PseudoStats.SpiritRegenRateCasting
 
-	dying.Die(sim, 0)
+	dying.Die(sim)
 	if buff.IsActive() {
 		t.Error("a death with no kill credit put up Spirit Tap")
 	}
 
 	dying.Enable(sim)
-	dying.Die(sim, 1)
+	dying.DieBy(sim, &priest.Unit)
 	if !buff.IsActive() {
 		t.Fatal("a credited kill did not put up Spirit Tap 5/5")
 	}
@@ -127,7 +127,7 @@ func TestSpiritTapRollsItsRanksChance(t *testing.T) {
 	const kills = 2000
 	procs := 0
 	for range kills {
-		dying.Die(sim, 1)
+		dying.DieBy(sim, &priest.Unit)
 		if buff.IsActive() {
 			procs++
 			buff.Deactivate(sim)

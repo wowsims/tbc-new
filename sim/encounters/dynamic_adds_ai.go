@@ -13,9 +13,6 @@ const (
 	dynamicAddID  int32 = 99998
 )
 
-// A despawning add dies, and each player gets the kill at this chance unless the boss's Kill share % input sets another.
-const dynamicAddKillSharePercent = 20
-
 func addDynamicAddsAI() {
 	createDynamicAddsAIPreset()
 }
@@ -103,12 +100,6 @@ func dynamicAddsTargetInputs() []*proto.TargetInput {
 			NumberValue: 10,
 		},
 		{
-			Label:       "Kill share %",
-			Tooltip:     "Chance that a despawning add counts as your kill (on-kill effects).",
-			InputType:   proto.InputType_Number,
-			NumberValue: dynamicAddKillSharePercent,
-		},
-		{
 			Label:     "Apply debuffs to adds",
 			Tooltip:   "Whether the add(s) get the debuffs from the Debuffs panel. Your own debuffs land as you cast them.",
 			InputType: proto.InputType_Bool,
@@ -148,7 +139,6 @@ type DynamicAddsAI struct {
 	respawnTime time.Duration
 	addLifetime time.Duration
 	spawnDelay  time.Duration
-	killShare   float64 // 0..1, each player's chance of the kill of each despawning add.
 
 	applyDebuffs bool // Whether the adds get the raid's debuffs, debuffDelay ± debuffJitter after each spawn; on for a boss saved without the input.
 	debuffDelay  time.Duration
@@ -175,18 +165,25 @@ func (ai *DynamicAddsAI) Initialize(target *core.Target, config *proto.Target) {
 		ai.respawnTime = core.DurationFromSeconds(config.TargetInputs[0].NumberValue)
 		ai.spawnDelay = core.DurationFromSeconds(config.TargetInputs[2].NumberValue)
 	}
-	killSharePercent := float64(dynamicAddKillSharePercent)
-	if ai.isBoss && len(config.TargetInputs) >= 4 {
-		killSharePercent = config.TargetInputs[3].NumberValue
-	}
-	ai.killShare = core.Clamp(killSharePercent/100, 0, 1)
 
 	ai.applyDebuffs = true
-	if ai.isBoss && len(config.TargetInputs) >= 7 {
-		ai.applyDebuffs = config.TargetInputs[4].BoolValue
-		ai.debuffDelay = core.DurationFromSeconds(max(config.TargetInputs[5].NumberValue, 0))
-		ai.debuffJitter = core.DurationFromSeconds(max(config.TargetInputs[6].NumberValue, 0))
+	if debuffInputs := dynamicAddsDebuffInputs(config.TargetInputs); ai.isBoss && debuffInputs != nil {
+		ai.applyDebuffs = debuffInputs[0].BoolValue
+		ai.debuffDelay = core.DurationFromSeconds(max(debuffInputs[1].NumberValue, 0))
+		ai.debuffJitter = core.DurationFromSeconds(max(debuffInputs[2].NumberValue, 0))
 	}
+}
+
+// The boss's Apply debuffs to adds, Debuff delay and Debuff jitter inputs, or nil for a boss saved without them. They
+// sit at 3-5, or at 4-6 behind the Kill share % number input of an encounter saved before it went. They are read by
+// position, so the Bool input says which.
+func dynamicAddsDebuffInputs(inputs []*proto.TargetInput) []*proto.TargetInput {
+	for _, first := range []int{3, 4} {
+		if len(inputs) >= first+3 && inputs[first].InputType == proto.InputType_Bool {
+			return inputs[first : first+3]
+		}
+	}
+	return nil
 }
 
 func (ai *DynamicAddsAI) NextActiveAt(_ *core.Simulation) time.Duration {
@@ -248,7 +245,7 @@ func (ai *DynamicAddsAI) spawnAdds(sim *core.Simulation) {
 func (ai *DynamicAddsAI) despawnAdds(sim *core.Simulation) {
 	for _, addUnit := range ai.AddUnits {
 		addTarget := sim.Encounter.AllTargets[addUnit.Index]
-		addTarget.Die(sim, ai.killShare)
+		addTarget.Die(sim)
 		addTarget.DisableRaidDebuffs(sim)
 	}
 
