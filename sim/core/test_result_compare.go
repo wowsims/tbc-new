@@ -286,7 +286,7 @@ func newLogReader(log string, isSplitLog bool) *logReader {
 	}
 }
 
-// The request's count as three sims at consecutive seeds after one presim, combined. A suite's count fits one block,
+// The request's count as three sims after one presim, combined. They start at seed, seed+⌈n/3⌉ and seed+2⌈n/3⌉. A suite's count fits one block,
 // so the sim it runs is one sim too, and only this side splits.
 func runIterationsInThree(rsr *proto.RaidSimRequest) *proto.RaidSimResult {
 	resolved, err := resolveRequestPresims(googleProto.Clone(rsr).(*proto.RaidSimRequest), simsignals.CreateSignals(), nil)

@@ -144,8 +144,8 @@ node -e "const j=require('./schemas/translation.schema.json'); const s=new Set()
 
 ## The snapshot harness
 
-**`tools/state-snapshots/` is developer-local and not tracked** (a line in `.git/info/exclude`
-here, ahead of the harness itself landing — it is absent from this checkout). `test:snapshots` /
+**tools/state-snapshots/ is developer-local and not tracked** (a line in this clone's git exclude file,
+`git rev-parse --git-path info/exclude`, ahead of the harness itself landing — it is absent from this checkout). `test:snapshots` /
 `test:snapshots:update` are not yet `package.json` scripts on this tree — check
 `node -e "console.log(require('./package.json').scripts)"` before quoting either. Once they exist,
 expect the same shape as the source port: they do nothing in a fresh clone, and the 17/17 figure a PR
@@ -188,7 +188,7 @@ module-evaluation-order cycle (see `layers.md`) — that failure looks like a cr
 ## What no gate covers
 
 Rendering, layout and interaction. None of the five commands above constructs the shell —
-`tools/state-snapshots/snapshot.ts` imports `IndividualSimUIConfig` as a _type_ and mirrors
+the harness's snapshot.ts imports `IndividualSimUIConfig` as a _type_ and mirrors
 `applyDefaults` by hand, so the goldens prove no state write leaked into a component and say nothing
 about whether anything rendered.
 
@@ -198,9 +198,9 @@ rendering, layout or interaction, drive the built page yourself — build it, se
 against a build of the parent commit rather than against a remembered element count. Say in the PR
 what you ran or what you clicked.
 
-`tools/browser-perf/` (perf timings) is **untracked**: it exists wherever its owner made it and
-nowhere else — not in a fresh clone and not in CI. It is not in this clone's `.git/info/exclude`
-today (only `tools/state-snapshots/` is), and that file is never committed anyway: it lives in the
+tools/browser-perf/ (perf timings) is **untracked**: it exists wherever its owner made it and
+nowhere else — not in a fresh clone and not in CI. It is not in this clone's git exclude file
+today (only tools/state-snapshots/ is), and that file is never committed anyway: it lives in the
 shared common git dir, so a rule in it applies to every worktree of this clone and travels with none
 of them. Check before relying on it (`/usr/bin/ls tools/browser-perf/`) and do not tell anyone else a
 path is there.

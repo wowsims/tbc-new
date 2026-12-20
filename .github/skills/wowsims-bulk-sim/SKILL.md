@@ -1,6 +1,6 @@
 ---
 name: wowsims-bulk-sim
-description: 'Use when working on WoWSims TBC Bulk Sim: local/server bulk sim, browser WASM concurrent bulk sim, BulkSimRequest/BulkSimResult protos, candidate generation, the gem pre-pass and stat constraints, the ranking of the candidates (its rule in Go, the session one wasm worker holds, culling, settling the shown rows), deterministic seeds, IndexedDB gem-optimizer caching, tie-group result display, progress, or abort behavior.'
+description: 'Use when working on WoWSims TBC Bulk Sim (the "Batch" tab): local/server bulk sim, browser WASM concurrent bulk sim, BulkSimRequest/BulkSimResult protos, candidate generation, the gem pre-pass and stat constraints, the ranking of the candidates (its rule in Go, the session one wasm worker holds, culling, settling the shown rows), Top results, Gear and Builds modes (bundles of gear set, talents, rotation and settings, run over ticked encounters), the meta gem a candidate''s final gems decide, deterministic seeds, IndexedDB gem-optimizer caching, tie-group result display, Compare encounters, progress, or abort behavior.'
 argument-hint: 'Describe the TBC Bulk Sim candidate flow, ranking behavior, cache behavior, or validation task.'
 ---
 
@@ -15,15 +15,18 @@ argument-hint: 'Describe the TBC Bulk Sim candidate flow, ranking behavior, cach
 
 ## Architecture
 
-- Shared messages: proto/api.proto (BulkSimRequest, BulkSimResult, BulkGearResult, BulkRankingStepMetrics, ReforgeOptimizeRequest; the session's BulkRankingOpenRequest, BulkRankingDecideRequest, BulkRankingBlock, BulkRankingCloseRequest). BulkRankingStep sends Reforge, then Constraints, then Narrow, then Sort, then Complete; Error ends a failed run. TBC's numbering differs from Forever's (Narrow is 9, Constraints 8, 3 to 5 reserved), so never copy Forever's field numbers.
-- Core runner: sim/core/bulk/bulk_sim.go (runBulkSim: the constraint check, then runBulkRanking on core.RunLanes; a lane's request; the result); the rule: sim/core/bulk/ranking.go (its BulkRanking* constants); the session a wasm worker holds: sim/core/bulk/ranking_session.go; a row's metrics from its values: sim/core/bulk/statistics.go; progress and the estimate: progress.go, estimate.go.
-- Local/server optimizer pre-pass wrapper: sim/web/bulk.go; endpoint wiring: sim/web/main.go.
-- Frontend orchestration, content seed, cache partitioning: ui/sim/sim.ts (runBulkSim); the batch: ui/features/bulk/model/run.ts (runBulkBatch) and core_sim.ts.
-- Bulk utilities: ui/sim/bulk/utils.ts (dedupeGearSets, rowsBesideBaseline, bulkRankingStepName).
-- Results display (tie boxes, ±CI, change icons): ui/features/bulk/components/BulkResults + ui/features/bulk/model/tie_chains.ts + ui/features/gear/components/GearChangeIcon (gem markers + Wowhead cover link; no reforge glyph in TBC).
-- Generic cache storage: ui/sim/bulk/reforge_cache.ts (sync hashString from ui/sim/utils/misc.ts; values are plain `equipmentSpec:`-prefixed proto JSON; age-index-ranged prune).
-- Browser WASM path: ui/sim/wasm/bulk_sim/ — index.ts (runConcurrentBulkSim: the pre-passes, then the ranking on runLanes with the session on worker 0), reforge.ts (gem pre-pass), constraints.ts (constraint check), step_progress.ts. Go makes every ranking decision on both paths; TypeScript adds no floats.
-- Generated constants (never hand-edit; `make go-to-ts`): ui/sim/bulk/constants_auto_gen.ts (slot maps) and ui/sim/wasm/bulk_sim/constants_auto_gen.ts (the default top results), emitted by tools/database/gen_bulksim_constants.ts.go from the exported consts in sim/core/bulk. The block size and the z values come from ui/sim/wasm/rounds_constants_auto_gen.ts.
+- Shared messages: `proto/api.proto` (BulkSimRequest, BulkSimResult, BulkGearResult, BulkRankingStepMetrics, ReforgeOptimizeRequest; the session's BulkRankingOpenRequest, BulkRankingDecideRequest, BulkRankingBlock, BulkRankingCloseRequest). BulkRankingStep sends Reforge, then Constraints, then Narrow, then Sort, then Complete; Error ends a failed run. TBC's numbering differs from Forever's (Narrow is 9, Constraints 8, 3 to 5 reserved), so never copy Forever's field numbers.
+- Core runner: `sim/core/bulk/bulk_sim.go` (runBulkSim: the constraint check, then runBulkRanking on core.RunLanes; a lane's request; the result); the rule: `sim/core/bulk/ranking.go` (its BulkRanking* constants); the session a wasm worker holds: `sim/core/bulk/ranking_session.go`; a row's metrics from its values: `sim/core/bulk/statistics.go`; progress and the estimate: progress.go, estimate.go.
+- Local/server optimizer pre-pass wrapper: `sim/web/bulk.go`; endpoint wiring: `sim/web/main.go`.
+- Frontend orchestration, content seed, cache partitioning: `ui/sim/sim.ts` (runBulkSim); the batch: `ui/features/bulk/model/run.ts` (runBulkBatch) and core_sim.ts.
+- Bulk utilities: `ui/sim/bulk/utils.ts` (dedupeGearSets, rowsBesideBaseline, bulkRankingStepName).
+- Results display (tie boxes, ±CI, change icons): `ui/features/bulk/components/BulkResults` + `ui/features/bulk/model/tie_chains.ts` + `ui/features/gear/components/GearChangeIcon` (gem markers + Wowhead cover link; no reforge glyph in TBC).
+- Modes and Top results: `ui/features/bulk/model/mode.ts` (bulkRunsBuilds, the one gate), `ui/features/bulk/model/top_results.ts` (bulkTopResults), `ui/features/bulk/components/BulkModeMenu` and BulkSettings/BulkTopResultsField.tsx; stored by `ui/sim/settings/bulk_settings.ts`.
+- Builds mode: `ui/features/bulk/model/builds/` (builds.ts: bulkBundlePlans, bulkBuildPlan, bulkPlanRuns, bulkBuildsCount; bundles.ts; encounters.ts; gear_sets.ts, gear_setups.ts, talents.ts, rotations.ts, settings_entries.ts, saved_refs.ts), the per-encounter merge in `ui/features/bulk/model/results.ts` (rankEncounterResults, equipBulkResult) and Compare encounters in `ui/features/bulk/model/compare.ts` (compareMatrix). Components: BuildBundles, BulkBundleDialog, BulkBuildsColumns, EncounterList, BulkEncounterResults, BulkCompareDialog.
+- Request overrides: BulkSimOverrides in `ui/sim/bulk/types.ts` (encounter, settings, build, baselineGear, topResults), read by Sim.runBulkSim.
+- Cache: the IndexedDB storage is `ui/sim/cache/reforge_cache.ts` (ReforgeGearCache; values are plain `equipmentSpec:`-prefixed proto JSON; age-index-ranged prune), and the batch reads and fills it through `ui/sim/bulk/reforge_cache.ts`. Keys hash synchronously with hashString from `ui/sim/utils/misc.ts`.
+- Browser WASM path: `ui/sim/wasm/bulk_sim/` — index.ts (runConcurrentBulkSim: the pre-passes, then the ranking on runLanes with the session on worker 0), reforge.ts (gem pre-pass), constraints.ts (constraint check), step_progress.ts. Go makes every ranking decision on both paths; TypeScript adds no floats.
+- Generated constants (never hand-edit; `make go-to-ts`): `ui/sim/bulk/constants_auto_gen.ts` (slot maps) and `ui/sim/wasm/bulk_sim/constants_auto_gen.ts` (the default top results), emitted by `tools/database/gen_bulksim_constants.ts.go` from the exported consts in `sim/core/bulk`. The block size and the z values come from `ui/sim/wasm/rounds_constants_auto_gen.ts`.
 
 ## TBC-Specific Differences From MoP
 
@@ -33,6 +36,65 @@ argument-hint: 'Describe the TBC Bulk Sim candidate flow, ranking behavior, cach
 - No required-set-bonus combination matcher (matchingCombinations == rawCombinations).
 - Single locale (en); no fr translation file.
 
+## Differences From Forever's Batch
+
+The ranking, Builds mode, Top results and Compare encounters are Forever's. What TBC keeps apart:
+
+- Gems exist, so Gear mode runs the gem pre-pass and the stat constraint check before the ranking; Forever has neither.
+- There are no enchant presets: Gear mode crosses the items picked, and a Builds bundle runs its gear set as saved.
+- Builds requests send their candidates and no BulkSettings, so the sim generates none, runs no gem pre-pass and checks
+  no stat constraint for them (buildsModePlan in run.ts).
+- Gear mode ranks under the current encounter alone. Only Builds runs over the ticked encounters.
+
+## Modes and Top Results
+
+- Gear crosses the picked items under the current encounter, settings, talents and rotation. Builds runs every ticked
+  bundle on every ticked encounter.
+- Picking a mode is a power tool. bulkRunsBuilds (power tools on and mode Builds) is the one gate: runBulkBatch reads
+  it, and with power tools off the batch runs Gear whatever mode is stored. The mode is stored per spec under
+  `bulk-mode.v1`.
+- Top results is a power tool too: with it on, the run card holds a Top results field and an All box, one value per
+  mode, stored per spec under `bulk-top-results.v1` (BulkTopResults, 0 for All). Gear defaults to
+  BulkSimDefaultTopResults (5) and Builds to All. With power tools off Gear ranks 5 whatever is stored.
+- The request carries it through BulkSimOverrides.topResults: N goes out as `top_results` N, and 0 sets
+  `all_results`. A cap at or above a request's candidates culls nothing; every row and the baseline run until every
+  adjacent pair is settled or the cap.
+- Each mode keeps its own last results and started flag (gearResults/buildsResults on the slice, bulkModeResults).
+
+## Builds Mode and Encounters
+
+- A bundle is one gear set, one talents, one rotation and one Settings tab entry, each Current, a preset or a saved
+  entry. The Current bundle (the live setup) heads the list, ticked by default. Bundles are stored per spec under
+  `bulk-build-bundles.v1`, the ticked encounters under `bulk-encounters.v1`.
+- The Encounters column lists the current encounter, the spec's preset encounters and the saved ones. A bundle or an
+  encounter with the content of an earlier ticked one is disabled as "Same as …" and does not run.
+- bulkBuildPlan groups the bundles with the same talents, rotation and settings. A group splits into one request per
+  bonus stats and resolved rotation its setups give (BulkSimOverrides.build). The order is encounter outer, group inner,
+  and each encounter's group is one step of the progress dialog.
+- A ticked Current bundle's first request is the reference request: it goes out without baselineGear, so its baseline is
+  the live gear, the row every bundle ranks against. Every other request sims its first setup as its baseline
+  (baselineGear) and the rest as candidates.
+- rankEncounterResults merges an encounter's requests into one list with the batch's top results. Only rows from the
+  reference request keep the backend's paired errors and tie groups; the others fall back to the unpaired test. An
+  encounter's results are kept only when all its requests finished.
+- With two or more finished encounters and power tools on, the encounter list offers Compare encounters (compareMatrix):
+  each set's gain over the current gear per encounter.
+- Equip (equipBulkResult) applies a Builds row's gear, talents, rotation, bonus stats and settings in one batch, and a
+  Gear-mode row's gear alone.
+
+## Inactive Meta Gems
+
+- The sim cannot tell an inactive meta gem from an active one; the UI flags it (ItemSpec.meta_gem_disabled) before a
+  normal sim. A batch decides the flag where a candidate's gear becomes the simmed player's equipment, from its final
+  gems after the gem pre-pass, and overwrites any flag already on the spec.
+- Natively that is equipBulkSimCandidate in `sim/core/bulk/bulk_sim.go`, used by the per-candidate sim and the constraint
+  stats, through core.SetMetaGemDisabledFromGems and the one condition table core.MetaGemConditions
+  (`sim/core/meta_gems.go`), which the gem optimizer reads too. In the browser it is bulkSimCandidateEquipment
+  (`ui/sim/wasm/bulk_sim/candidate_equipment.ts`), through Gear.hasInactiveMetaGem. The two mirror each other; change
+  both.
+- The candidate's own spec (cache keys, results, Equip) keeps its gems and flag untouched. So a gear set whose gems
+  miss its meta's requirement ranks without the meta's stats, as Equip → Simulate would sim it.
+
 ## Determinism and Statistics
 
 - Content-derived seed: runBulkSim hashes baseline gear + BulkSettings + cache-relevant optimizer config into simOptions.randomSeed (utils hashString; per-part digests combined). Same setup → bit-identical results; any change → fresh sample. An explicit fixed RNG seed takes precedence; lastUsedRngSeed is updated to the seed actually used.
@@ -40,8 +102,8 @@ argument-hint: 'Describe the TBC Bulk Sim candidate flow, ranking behavior, cach
 - Narrow step: while candidates outside the shown rows (`top_results`, BulkSimDefaultTopResults without one, every candidate with `all_results`) run, each round culls those that cannot reach the cutoff (the last shown row): a threshold drop from BulkRankingMinCompareIterations, duplicate and tie drops from BulkRankingResultFloorIterations, and a ceiling on the field.
 - Sort step: the shown rows and the baseline run on together until every adjacent pair is settled (past BulkRankingSettleZ paired standard errors, or measured to the tie margin) and each meets the request's precision rule (its Target ±, or at least its fixed count), or the cap (BulkRankingMaxIterations, 40,000, lowered with many rows to stay within BulkRankingMaxValues). A fixed count is therefore a minimum per row. validateBulkSimFinish refuses a target of 0 or below, NaN, or neither a precision nor a count, natively before candidate generation and in the browser before the gem pre-pass.
 - Shipped per top result: paired_error_to_baseline (0 where the pair has no spread) and tie_group, counted from 1: a row joins the current group while its paired difference to the group's first row is not past BulkRankingSettleZ (pastSettleZ). The values stay in Go; a row's metrics are built from them.
-- FE display: buildTieChains (ui/features/bulk/model/tie_chains.ts) boxes rows by tie group, each against the box's first row (unpaired zTest fallback for rows without one); each row shows a ±95% CI (stDevToConf95, the unpaired per-row error, a different quantity from the grouping test). The results UI reads each row's own aggregatorData.n.
-- rounds.Z95 (sim/core/rounds/rule.go) is the single significance threshold. The tie boxes' paired test reads the generated ROUND_Z95 (ui/sim/wasm/rounds_constants_auto_gen.ts); zTest and stDevToConf95 in ui/sim/utils/math.ts use their own Z_95, which must stay equal to it.
+- FE display: buildTieChains (`ui/features/bulk/model/tie_chains.ts`) boxes rows by tie group, each against the box's first row (unpaired zTest fallback for rows without one); each row shows a ±95% CI (stDevToConf95, the unpaired per-row error, a different quantity from the grouping test). The results UI reads each row's own aggregatorData.n.
+- rounds.Z95 (`sim/core/rounds/rule.go`) is the single significance threshold. The tie boxes' paired test reads the generated ROUND_Z95 (`ui/sim/wasm/rounds_constants_auto_gen.ts`); zTest and stDevToConf95 in `ui/sim/utils/math.ts` use their own Z_95, which must stay equal to it.
 - The estimate (estimateBulkSimIterations in estimate.go) gates Simulate, is the progress bar's first total and the iteration-limit warning's count. Progress shows iterations and the ± (ProgressMetrics.precision_error, settled_pairs/total_pairs) instead of gear-set counts.
 
 ## Core Invariants
@@ -60,9 +122,9 @@ argument-hint: 'Describe the TBC Bulk Sim candidate flow, ranking behavior, cach
 
 ## Stat Constraints
 
-- BulkSettings.stat_constraints (Stat or PseudoStat, op, value) restrict which candidates are simmed; the picker is ui/features/bulk/components/BulkStatConstraints and pure evaluation lives in ui/sim/bulk/stat_constraints.ts.
-- They are rows of the gem optimizer's model: ReforgeOptimizeRequest.stat_constraints (set by sim.ts, so the solver and the reforge cache key read the same copy; sim/web/bulk.go and ui/sim/wasm/bulk_sim/reforge.ts fall back to BulkSettings only for a request that set none. The cache key covers every one of them, including those that cannot become rows: such a constraint still decides whether a solve is infeasible, and so whether a candidate keeps its own gems; see cacheRelevantReforgeRequest) become gap-to-base bounds in sim/core/reforge_optimizer/stat_constraints.go. A stat no variable moves is decided on the base stats. An infeasible model (blamed on the constraints only when the model without their rows is feasible) sets ReforgeOptimizeResult.infeasible_stat_constraints; the pre-pass then keeps the candidate's own gear, as for any failed solve, without logging it, and the browser skips its retry without gems.
-- The gate stays the final stats: sim/core/bulk/constraints.go and ui/sim/wasm/bulk_sim/constraints.ts run ComputeStats on every remaining candidate after the pre-pass (progress step BulkRankingStepConstraints) and drop failures, so optimizer-off runs and cache-restored gear are covered; the ranking then ranks the survivors alone. BulkSimResult.skipped_by_constraints counts the candidates it drops, out of checked_by_constraints it examined, both leaving out every gear set in the baseline's items whatever its gems (bulkSimConstraintCounts; getGearIdentityKey in the browser). The gem pre-pass keeps the equipped combination only when it can regem it within the constraints and otherwise drops it as the baseline, so counting it would move the total with the constraint's value. Duplicates are removed before the check, so this is not the combination count; the tab shows both above the results. Every result, an aborted or failed one too, carries both counts once the check ran, and the optimized candidates.
+- BulkSettings.stat_constraints (Stat or PseudoStat, op, value) restrict which candidates are simmed; the picker is `ui/features/bulk/components/BulkStatConstraints` and pure evaluation lives in `ui/sim/bulk/stat_constraints.ts`.
+- They are rows of the gem optimizer's model: ReforgeOptimizeRequest.stat_constraints (set by sim.ts, so the solver and the reforge cache key read the same copy; `sim/web/bulk.go` and `ui/sim/wasm/bulk_sim/reforge.ts` fall back to BulkSettings only for a request that set none. The cache key covers every one of them, including those that cannot become rows: such a constraint still decides whether a solve is infeasible, and so whether a candidate keeps its own gems; see cacheRelevantReforgeRequest) become gap-to-base bounds in `sim/core/reforge_optimizer/stat_constraints.go`. A stat no variable moves is decided on the base stats. An infeasible model (blamed on the constraints only when the model without their rows is feasible) sets ReforgeOptimizeResult.infeasible_stat_constraints; the pre-pass then keeps the candidate's own gear, as for any failed solve, without logging it, and the browser skips its retry without gems.
+- The gate stays the final stats: `sim/core/bulk/constraints.go` and `ui/sim/wasm/bulk_sim/constraints.ts` run ComputeStats on every remaining candidate after the pre-pass (progress step BulkRankingStepConstraints) and drop failures, so optimizer-off runs and cache-restored gear are covered; the ranking then ranks the survivors alone. BulkSimResult.skipped_by_constraints counts the candidates it drops, out of checked_by_constraints it examined, both leaving out every gear set in the baseline's items whatever its gems (bulkSimConstraintCounts; getGearIdentityKey in the browser). The gem pre-pass keeps the equipped combination only when it can regem it within the constraints and otherwise drops it as the baseline, so counting it would move the total with the constraint's value. Duplicates are removed before the check, so this is not the combination count; the tab shows both above the results. Every result, an aborted or failed one too, carries both counts once the check ran, and the optimized candidates.
 - Constraint rows have their own keys (`StatConstraint_<stat>`, with the stat's coefficients copied under them), so a cap on the same stat still adds its refinement row and zeroes the stat's value past the cap, and a soft cap does not overwrite the constraint.
 
 ## Settings Boundaries
@@ -113,7 +175,7 @@ make proto      # after a proto change
 make go-to-ts   # after changing an exported constant or slot map in sim/core/bulk
 npm run type-check
 go test -tags with_db -count=1 ./sim/core/bulk ./sim/web
-npx vitest run ui/features/bulk ui/sim/bulk ui/sim/wasm/bulk_sim
+npx vitest run ui/features/bulk ui/sim/bulk ui/sim/wasm/bulk_sim ui/sim/sim.test.ts
 ```
 
 For optimizer-integration changes:

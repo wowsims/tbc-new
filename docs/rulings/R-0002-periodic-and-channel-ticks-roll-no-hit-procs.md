@@ -17,6 +17,7 @@ starts a channel rolls them as any cast does.
   that spell's hits reach `OnSpellHitDealt` listeners, so keep on-hit procs off it.
 - Hurricane's tick spell carries `SpellFlagProc`, which hides it from proc triggers that do not proc from procs; an
   aura that listens on `OnSpellHitDealt` directly still hears it.
-- Blizzard's cast deals no hit, so nothing rolls on it, and its tick spell rolls Arcane Concentration on every tick. A
-  TODO marks it.
-- Arcane Missiles' ticks are direct damage too and are not measured.
+- Blizzard's cast deals no hit, so nothing rolls on it. Its tick spell carries `SpellFlagProc` too, but Arcane
+  Concentration listens on `OnSpellHitDealt` directly and still rolls on every tick. A TODO marks it.
+- Arcane Missiles' missiles are direct damage too. The start of the channel rolls Arcane Concentration and the missiles do
+  not, as their class mask is left out of the talent's (`MageSpellsAllDamaging`).

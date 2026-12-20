@@ -262,8 +262,8 @@ func (s *Spell) DecodeProcs() ProcTypeInfo {
 	return decodeProcTypeMask(s.ProcFlags, s.ProcHint, slices.Contains(hitTriggersOfACastMask, s.ID))
 }
 
-// TBC's core has no kill or target-dies callback, so the kill bit and the target-dies bit are named here, where
-// Forever decodes them into CallbackOnKill and CallbackOnTargetDies.
+// The store's decoder does not map the kill bit or the target-dies bit yet, so they are named here. Core has
+// CallbackOnKill and CallbackOnTargetDies for them.
 var unsupportedProcFlagNames = map[uint32]string{
 	dbcenums.PROC_FLAG_KILL:               "KILL",
 	dbcenums.PROC_FLAG_HEARTBEAT:          "HEARTBEAT",

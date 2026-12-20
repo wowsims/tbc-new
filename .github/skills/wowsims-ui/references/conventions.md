@@ -37,8 +37,7 @@ never to wrap or line-break a fixed list.
 `.oxfmtrc.json` deliberately ignores the preset JSON (`ui/**/apls/*.apl.json`,
 `ui/**/builds/*.build.json`, `ui/**/gear_sets/*.gear.json` — check the current list with the command
 above, since a new preset JSON category needs its own entry). Reformatting one of those is a diff
-nobody can review. Its ignore list also still names `ui/worker/highs.js`, which no longer exists —
-the solver comes from the npm `highs` package now.
+nobody can review.
 
 Stylesheets: Tailwind utilities, no SCSS or Bootstrap anywhere in `ui/`. A component that needs
 reusable multi-utility classes or state/descendant selectors gets a co-located
@@ -56,7 +55,7 @@ A `.tsx` file with no JSX in it should be `.ts`.
 
 ## Fixtures and generated files
 
-- **Never** regenerate `tools/state-snapshots/golden.json`, a `.results` file or a `.test.json`
+- **Never** regenerate the snapshot harness's golden.json (tools/state-snapshots, developer-local), a `.results` file or a `.test.json`
   reforge fixture to make a gate pass, and never commit one without asking. Diff first, then ask.
 - **Never** hand-edit anything under `ui/generated/` or any `*_auto_gen.ts` — regenerate through the
   makefile.
@@ -112,11 +111,9 @@ Two traps:
   `ui/specs/shaman/shared/inputs.ts` is the worked example.
 
 Rules shared by several specs of one class live in `ui/specs/<class>/shared/`
-(`{inputs,presets,derived}.ts`). Constants used by more than one class — the melee-hit/expertise and
-spell-hit `statCaps` builders, and the shared encounter protos (single-target and whichever raid
-encounters more than one class's presets reference) — live in
-`ui/sim/presets/{stat_caps,encounters}.ts` and export raw protos/`Stats` for a class's
-`shared/presets.ts` to wrap, because `ui/sim` cannot import `@app`.
+(`{inputs,presets,derived}.ts`). There is no cross-class preset module: each spec builds its stat caps
+inline (`StatCap.fromPseudoStat(PseudoStat.PseudoStatMeleeHitPercent, ...)` in its `spec.ts`), since TBC splits hit per school and
+per attack type.
 
 Proto-serialisable preset data lives as JSON, never a TS literal: gear, APLs, builds, EP weights and
 talents under `ui/specs/<class>/<spec>/`. EP JSON stores enum fields **by name** (`"StatCritRating"`)
@@ -141,6 +138,9 @@ whole change.
   `blood_pact`, `moonkin_aura`, `leader_of_the_pack`, …) — unlike the source port's tree, where the
   same message is empty and the party-buff code paths are vestigial. Do not carry that assumption
   over: TBC's party-buff slice, subscription and picker are live code.
+
+- Popover `container` has no production caller; only `ui/ui-kit/Popover/Popover.test.tsx` passes it. It is the one
+  settled exception to the rule that tests add no production code. Do not remove it as dead.
 
 ## Decisions already made — do not re-litigate without new evidence
 

@@ -51,8 +51,17 @@ tbc.sln
 # agents
 graphify-out
 .claude
-CLAUDE.md
+CLAUDE.local.md
 tools/db2tool/listfile.csv
 tools/db2tool/DBDCache/
 tools/db2tool/dbfilesclient/
 tools/db2tool/caches/
+
+# Specs and plans agents write while working; they stay local to each checkout.
+docs/superpowers/
+
+# Where `npm run skills:install` puts the skills for the agents on this machine; the sources are
+# .github/skills/ and skills-lock.json.
+.agents/
+.*/skills/
+!.github/skills/

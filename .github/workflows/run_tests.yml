@@ -48,7 +48,7 @@ jobs:
                   go-version: 1.27.x
 
             # The makefile runs `go env` as it loads, so this runs after Install Go.
-            - name: Evidence and ruling ids
+            - name: Skills check
               run: make skills-check
 
             - name: Install Protoc
