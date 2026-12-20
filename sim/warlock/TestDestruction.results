@@ -799,6 +799,7 @@ dps_results: {
  value: {
   dps: 1998.01013
   tps: 1237.37404
+  hps: 31.69833
  }
 }
 dps_results: {
@@ -1337,22 +1338,22 @@ dps_results: {
 dps_results: {
  key: "TestDestruction-Settings-Gnome-preraid-Destruction-destruction-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 964.54441
-  tps: 2068.72493
+  dps: 964.48467
+  tps: 2068.66639
  }
 }
 dps_results: {
  key: "TestDestruction-Settings-Gnome-preraid-Destruction-destruction-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 964.54441
-  tps: 863.86104
+  dps: 964.48467
+  tps: 863.8025
  }
 }
 dps_results: {
  key: "TestDestruction-Settings-Gnome-preraid-Destruction-destruction-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1049.58699
-  tps: 916.27319
+  dps: 1049.5407
+  tps: 916.22783
  }
 }
 dps_results: {
@@ -1379,22 +1380,22 @@ dps_results: {
 dps_results: {
  key: "TestDestruction-Settings-Orc-preraid-Destruction-destruction-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 975.00993
-  tps: 2093.12442
+  dps: 974.97915
+  tps: 2093.09425
  }
 }
 dps_results: {
  key: "TestDestruction-Settings-Orc-preraid-Destruction-destruction-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 975.00993
-  tps: 871.53314
+  dps: 974.97915
+  tps: 871.50298
  }
 }
 dps_results: {
  key: "TestDestruction-Settings-Orc-preraid-Destruction-destruction-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1069.21469
-  tps: 932.3142
+  dps: 1069.16566
+  tps: 932.26615
  }
 }
 dps_results: {

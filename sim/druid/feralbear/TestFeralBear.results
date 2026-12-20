@@ -559,9 +559,9 @@ dps_results: {
 dps_results: {
  key: "TestFeralBear-AllItems-DragonspineTrophy-28830"
  value: {
-  dps: 429.06063
-  tps: 662.21069
-  dtps: 1115.8668
+  dps: 429.03005
+  tps: 662.20219
+  dtps: 1118.57946
   hps: 73.61573
  }
 }
@@ -658,9 +658,9 @@ dps_results: {
 dps_results: {
  key: "TestFeralBear-AllItems-EnchantWeapon-Deathfrost-3273"
  value: {
-  dps: 413.02127
-  tps: 637.5547
-  dtps: 1070.69857
+  dps: 413.04782
+  tps: 637.59519
+  dtps: 1072.30727
   hps: 72.22756
  }
 }
@@ -1749,7 +1749,7 @@ dps_results: {
  value: {
   dps: 336.18357
   tps: 520.80646
-  dtps: 1159.24489
+  dtps: 1160.01444
   hps: 68.4456
  }
 }

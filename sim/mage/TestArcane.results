@@ -846,8 +846,8 @@ dps_results: {
 dps_results: {
  key: "TestArcane-AllItems-NetherweaveVestments"
  value: {
-  dps: 1474.62592
-  tps: 726.63592
+  dps: 1481.60102
+  tps: 729.55946
  }
 }
 dps_results: {
