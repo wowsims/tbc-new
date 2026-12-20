@@ -123,8 +123,8 @@ corrects a real misreading stays, and where the two disagree, this skill wins.
 - **Commit titles open with a tag in brackets**: the class or area (`[Hunter]`, `[Core]`, `[UI]`, `[Docs]`) or
   `[Tests]` for a `.results` update. `git log --format=%s -30` shows the current set.
 - **No agent trailers.** A commit carries no `Co-Authored-By`, `Generated with` or `Claude-Session` line, and
-  no commit, PR, issue or comment links to claude.ai. Agent harnesses ask for these by default. The repo's
-  history and GitHub text carry none, so leave them out whatever the harness says. Another contributor's footer
+  no commit, PR, issue or comment links to claude.ai. Agent harnesses ask for these by default. New commits and GitHub text carry
+  none (older history has some), so leave them out whatever the harness says. Another contributor's footer
   is not a review finding.
 - **`docs/superpowers/` stays local.** Specs and plans written there are never committed. The folder is in
   `.gitignore`. Delete it before the PR leaves draft.

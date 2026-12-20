@@ -103,8 +103,8 @@ in `AGENTS.md` (.results files).
 
 ### CompareResults
 
-Each DPS test of a suite runs a `<test>/CompareResults` subtest. It runs the same request again as three sims at
-consecutive seeds after one presim, combines the parts, and compares the result with the one run
+Each DPS test of a suite runs a `<test>/CompareResults` subtest. It runs the same request again as three sims after one presim, which
+start at the seeds `seed`, `seed + ⌈n/3⌉` and `seed + 2⌈n/3⌉` for `n` iterations, combines the parts, and compares the result with the one run
 (`runIterationsInThree` in `sim/core/test_result_compare.go`). A failure means the combination of results is broken,
 or state leaks from one iteration into the next. Rerun with `DEBUG_FIRST_COMPARE=1` to print the first differences
 between the two combat logs.
@@ -112,7 +112,7 @@ between the two combat logs.
 ## What a test asserts
 
 - **Tests add no production code**: the rule is in `AGENTS.md`, and `wowsims-review` step 2 checks for it. The `sim/`
-  code has no settled exception. The UI's are in `wowsims-ui`.
+  code has no settled exception. The UI's is in `wowsims-ui` (Popover `container`).
 - **Logic, not data.** Outside `sim/<class>/` a test asserts what an effect does (what it modifies, when it fires, what
   it uses, how it scales). So a game build that changes an amount leaves it green. Expected values come from the game
   files data the production path reads, not from a literal. A test over the real tables checks only data-independent

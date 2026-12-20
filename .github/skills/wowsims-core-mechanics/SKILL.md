@@ -78,8 +78,10 @@ entry measures them.
   gems and the slaying talents scale the base, and Beast Slaying does too (EV-0010). Ruin and Impale scale only the
   bonus.
 - **Partial resists take 0, 25, 50 or 75% off a magic hit** (`spell_resistances.go`). The thresholds follow a piecewise
-  fit of the resist coefficient: resistance less Spell Penetration over five times the attacker's level, plus 2% per
-  level the enemy stands above the attacker. A level 73 boss with no resistance still resists. Expected damage takes the
+  fit of the resist coefficient: resistance less Spell Penetration over five times the attacker's level, plus a level
+  part for an enemy above the attacker. With target resistance the level part is 0.08 against a level 73 boss (about
+  2.67% per level, `resistCoeff`). With resistance 0 it is a flat 0.06 (2% per level, `levelBasedResist`). Open
+  question: which of the two the game uses. A level 73 boss with no resistance still resists. Expected damage takes the
   mean resist instead of a roll.
 - **A binary spell takes no partial resist** (`SpellFlagBinary`, EV-0015). It misses more often instead: its base hit
   scales by `1 − 0.75 ×` the coefficient, and level-based resist does not apply. Whether the logs show such an excess is
@@ -95,7 +97,8 @@ entry measures them.
 
 ## Cast order
 
-- **`applyEffects` runs before `OnCastComplete`** (`cast.go`). `SpellFlagNoOnCastComplete` skips the second.
+- **`applyEffects` runs before `OnCastComplete`** (`cast.go`). `SpellFlagNoOnCastComplete` skips both `OnCastComplete`
+  (`cast.go`) and the unit's `OnApplyEffects` callbacks (`applyEffects` in `spell.go`).
 - **A proc handler runs inside `applyEffects` only with `TriggerImmediately`.** Without it, it is a pending action one
   `SpellBatchWindow` (10 ms) later (`aura_helpers.go`), after `OnCastComplete`. A stepped test needs `sim.Step()` to
   see it fire.

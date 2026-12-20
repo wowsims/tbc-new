@@ -9,7 +9,7 @@ Re-derive a claim before repeating it:
 - expertise: `grep -n -A3 'func (spell \*Spell) DodgeParrySuppression' sim/core/spell_result.go`
 - crit damage: `grep -n -A16 'func (spell \*Spell) CritDamageMultiplier' sim/core/spell.go`
 - resists: `grep -n -A16 'func (unit \*Unit) resistCoeff' sim/core/spell_resistances.go`
-- the cast order: `grep -n 'applyEffects\|OnCastComplete' sim/core/cast.go`, then
+- the cast order: `grep -n 'applyEffects\|OnCastComplete\|OnApplyEffects' sim/core/cast.go sim/core/spell.go`, then
   `grep -n SpellBatchWindow sim/core/aura_helpers.go sim/core/constants.go`
 - pushback: `grep -n -A10 'func (hc \*Hardcast) pushback' sim/core/cast.go`, `grep -n 'Pushback' sim/core/character.go`
 - regen: `grep -n 'manaTickDuration =\|FiveSecondRuleRefreshTime' sim/core/mana.go`,

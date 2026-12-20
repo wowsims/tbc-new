@@ -92,7 +92,8 @@ Then make three comparisons for each spell:
   Strike gets 80% of its energy back (EV-0028). Check that a one-charge buff goes with the cast it modifies.
 - **What scales.** Check a tick against stacks and combo points, and a flat weapon bonus against the weapon percent.
 - **How many targets.** Check that an area effect hits every enemy. Check that an "up to" count is the total. An area
-  spell's damage cap is a fixed total per spell (EV-0014).
+  spell's damage cap is a fixed total per spell (EV-0014), but core does not model it yet (a TODO in
+  `ApplyPostOutcomeDamageModifiers`, `spell_result.go`). Do not demand it from a spell.
 - **What the row forbids.** Check that `ExtraCastCondition` restates no form, stance, weapon, shield or combat
   requirement the row already states, and adds none the row lacks.
 - **Hooks.** Check that each hook is attached once, at registration, on every path that needs it.

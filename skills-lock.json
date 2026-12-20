@@ -20,7 +20,7 @@
     "wowsims-bulk-sim": {
       "source": "./.github/skills",
       "sourceType": "local",
-      "computedHash": "b8f62626b4b087564a84918b2d89d9fcc90a7668188d9c80847bd9e72ffd2bd3"
+      "computedHash": "6fd1a69e70d5e70b3fae7944e7b008dc99410342dda08da0f3bf8310c6bead0b"
     },
     "wowsims-comments": {
       "source": "./.github/skills",
@@ -35,12 +35,12 @@
     "wowsims-conventions": {
       "source": "./.github/skills",
       "sourceType": "local",
-      "computedHash": "3e2c0d62708f2583c98311e437db6859177956e5dd2990df5f8428375b7d7b3f"
+      "computedHash": "e9b7b2877890072b9f48019225e83e4092086e0b4d3c530ce101ee44c1e4a0c3"
     },
     "wowsims-core-mechanics": {
       "source": "./.github/skills",
       "sourceType": "local",
-      "computedHash": "d7bfa19be41eb6d8b8ba1068eaf2c461a0ecea2e768a97900275a82348385039"
+      "computedHash": "8e31a779fcd2b05d6f3090b3b17af37a5d0707a220d3f985ac909fe7e66bdd28"
     },
     "wowsims-db-pipeline": {
       "source": "./.github/skills",
@@ -60,17 +60,17 @@
     "wowsims-procs": {
       "source": "./.github/skills",
       "sourceType": "local",
-      "computedHash": "b1c373b1ad651be9492d0f052edabfdc9b78e71269cc0f3cea0f4cb9b4fe643d"
+      "computedHash": "4af17dac2e9f789271db82a344b4292654c207c45d10202807b438df1e0c6d89"
     },
     "wowsims-reforge-optimizer": {
       "source": "./.github/skills",
       "sourceType": "local",
-      "computedHash": "f1b5eebb200e22f8316c767a9ff814bb6553976173df8044314c55de92235548"
+      "computedHash": "954f80e021be84f955774d90f52f9c34192f9fdbd99c6bfd6280539bf46f2d0c"
     },
     "wowsims-review": {
       "source": "./.github/skills",
       "sourceType": "local",
-      "computedHash": "8bffde2602b72bf6a892230f421e650c937d86a10775b163ccabd3efb7a4e7f2"
+      "computedHash": "bae7197cb5d521359b9b766fecc52afc61c60b6f60210d17b52ac630750387c0"
     },
     "wowsims-siml": {
       "source": "./.github/skills",
@@ -90,17 +90,17 @@
     "wowsims-spells": {
       "source": "./.github/skills",
       "sourceType": "local",
-      "computedHash": "091f178e476b90c9e609d60afc806284556acac5961791ebff9333de13750194"
+      "computedHash": "03cb8bd308d424a5e24b2531cc7a35c71bdb269b83d89c04fc0652f82e749b00"
     },
     "wowsims-testing": {
       "source": "./.github/skills",
       "sourceType": "local",
-      "computedHash": "37ca84acf62aa36c0424e3bf3af06b4be0c80e8ebc80a25ebf6192f80a32140d"
+      "computedHash": "2c116ecfbe58d6eb774f9dab62618f2fd66789c64f815c245cbe299b38e9163a"
     },
     "wowsims-ui": {
       "source": "./.github/skills",
       "sourceType": "local",
-      "computedHash": "4b7e4cd578a1639b508dccb9c9f4f87f43e686ec423efd5f4ec666955d9cf877"
+      "computedHash": "bfe74eb31e8f58a785efd5fa2c9e644c242dad0f139eb4439ce5aa4e62131ee5"
     }
   }
 }

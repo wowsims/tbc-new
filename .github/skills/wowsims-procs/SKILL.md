@@ -85,8 +85,8 @@ follows are in `references/rulings.md`. Text here follows `wowsims-conventions`.
 - **Quagmirran's Eye procs on the cast, landed or not; Band of the Eternal Sage on the hit** (EV-0023). Both rows state
   the same mask. The generated registrations put both on `CallbackOnCastComplete`, so the Sage does not yet follow
   EV-0023.
-- **`SpellFlagSuppressCasterProcs` and `SpellFlagSuppressTargetProcs`** keep a spell from every `ProcTrigger` on that
-  side, cast included. No hand-written TBC spell sets them yet.
+- **`SpellFlagSuppressCasterProcs` and `SpellFlagSuppressTargetProcs`** keep a spell from the `ProcTrigger` callbacks on that
+  side that read them (`aura_helpers.go`). A trigger on `OnApplyEffects` never checks `SpellFlagSuppressCasterProcs`. No hand-written TBC spell sets them yet.
 
 ## Traps
 

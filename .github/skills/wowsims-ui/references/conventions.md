@@ -37,8 +37,7 @@ never to wrap or line-break a fixed list.
 `.oxfmtrc.json` deliberately ignores the preset JSON (`ui/**/apls/*.apl.json`,
 `ui/**/builds/*.build.json`, `ui/**/gear_sets/*.gear.json` — check the current list with the command
 above, since a new preset JSON category needs its own entry). Reformatting one of those is a diff
-nobody can review. Its ignore list also still names ui/worker/highs.js, which no longer exists —
-the solver comes from the npm `highs` package now.
+nobody can review.
 
 Stylesheets: Tailwind utilities, no SCSS or Bootstrap anywhere in `ui/`. A component that needs
 reusable multi-utility classes or state/descendant selectors gets a co-located
@@ -139,6 +138,9 @@ whole change.
   `blood_pact`, `moonkin_aura`, `leader_of_the_pack`, …) — unlike the source port's tree, where the
   same message is empty and the party-buff code paths are vestigial. Do not carry that assumption
   over: TBC's party-buff slice, subscription and picker are live code.
+
+- Popover `container` has no production caller; only `ui/ui-kit/Popover/Popover.test.tsx` passes it. It is the one
+  settled exception to the rule that tests add no production code. Do not remove it as dead.
 
 ## Decisions already made — do not re-litigate without new evidence
 

@@ -155,8 +155,6 @@ skips when the file is absent. `make spelldata-check` checks the spell store, no
 - **`make update-tests` deletes every `.results` file before promoting the `.tmp` files.** A test that cannot run
   locally (`TestProtoVersioning` needs npx and network) writes no `.tmp` and loses its file. Check
   `git status -- '*.results'` for a `D` afterwards, or promote one file with `cp`.
-- **CI runs `npm run fmt` from the merge with master.** Master's script is `npx oxfmt . --check`, so docs and tools are
-  checked even on a branch whose own script covers less.
 - **`rtk`-wrapped `go test` exits 0 with failing tests.** Read the summary line, not the exit code.
 
 ## When a sim number disagrees with the game files

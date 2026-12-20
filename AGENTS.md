@@ -51,10 +51,11 @@ Run the CI gate set (`.github/workflows/run_tests.yml`) locally before every com
 body. `wowsims-testing` `## The gates` says what each step catches.
 
 ```
+npm ci
 make sim/core/proto/api.pb.go binary_dist/dist.go
 GOARCH=amd64 go test --tags=with_db ./sim/...
 make skills-check
-npm ci && npm run test:locales && npm run fmt && npm run lint:js && npm run lint:css
+npm run test:locales && npm run fmt && npm run lint:js && npm run lint:css
 make ui/generated/proto/api.ts go-to-ts && npm run type-check && npm run test:unit
 make dist/tbc/.dirstamp
 ```
