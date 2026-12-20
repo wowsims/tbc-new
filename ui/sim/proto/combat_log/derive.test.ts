@@ -1,4 +1,5 @@
 import { RaidSimResult } from '@generated/proto/api';
+import { ResourceType } from '@generated/proto/spell';
 import { describe, expect, it, vi } from 'vitest';
 
 // Casts and hits are bucketed by the action's string, so the braced id in the log text stands in
@@ -28,7 +29,7 @@ vi.mock('../action_id', () => {
 	return { ActionId };
 });
 
-import { buildCastLogs } from './derive';
+import { buildCastLogs, buildResourceGroups } from './derive';
 import { parseAll } from './parse';
 
 const MISSILE = '{SpellID: 25346}';
@@ -107,5 +108,59 @@ describe('buildCastLogs', () => {
 
 		expect(castLogs.map(log => log.damageDealtLogs.map(ddl => ddl.amount))).toEqual([[100], [200]]);
 		expect(castLogs.map(log => log.travelTime.toFixed(2))).toEqual(['0.20', '0.20']);
+	});
+});
+
+// A regen line as mana.go and energy.go log it: the gain, then the ticks it credits, from the one before the
+// first to the last, and the first.
+const regen = (
+	time: number,
+	resource: string,
+	amount: number,
+	before: number,
+	after: number,
+	from: number,
+	to: number,
+	ticks: number,
+	firstTick: number,
+	id = '{OtherID: 2, Tag: 2}',
+) =>
+	`[${time.toFixed(2)}] [Player (#1)] Gained ${amount.toFixed(3)} ${resource} from ${id} (${before.toFixed(3)} --> ${after.toFixed(3)}) of 1000 total, ` +
+	`regenerating from ${from.toFixed(6)}s to ${to.toFixed(6)}s in ${ticks} ticks from ${firstTick.toFixed(6)}s.`;
+const spend = (time: number, amount: number, before: number) =>
+	`[${time.toFixed(2)}] [Player (#1)] Spent ${amount.toFixed(3)} mana from {SpellID: 25346} (${before.toFixed(3)} --> ${(before - amount).toFixed(3)}) of 1000 total.`;
+
+const stepsOf = async (lines: Array<string>, resourceType: ResourceType) =>
+	buildResourceGroups(await parseAll(RaidSimResult.create({ logs: lines.join('\n') })))[resourceType].map(group => [
+		group.timestamp,
+		Number(group.valueAfter.toFixed(3)),
+	]);
+
+describe('buildResourceGroups', () => {
+	// Mana ticks every 2.0235 s on the bar's own phase. A read at 11.25 credits the mana ticks up to 10.4175: 2 mana
+	// a tick up to the end of the five-second rule, then 40 a tick, which max mana stops at 1000.
+	it('gives a mana regen stretch a step per 2.0235 s tick, split at the five-second rule and capped at max mana', async () => {
+		const lines = [
+			regen(11.25, 'mana', 6, 950, 956, 0.3, 6.3705, 3, 2.3235, '{OtherID: 2, Tag: 1}'),
+			regen(11.25, 'mana', 80, 956, 1000, 6.3705, 10.4175, 2, 8.394),
+			spend(11.25, 100, 1000),
+		];
+
+		expect(await stepsOf(lines, ResourceType.ResourceTypeMana)).toEqual([
+			[2.32, 952],
+			[4.35, 954],
+			[6.37, 956],
+			[8.39, 996],
+			[10.42, 1000],
+			[11.25, 900],
+		]);
+	});
+
+	// Energy ticks every 2.0245 s on its own phase, 20 or 21 a tick; the steps share the stretch's gain evenly.
+	it('gives an energy regen stretch a step per 2.0245 s tick', async () => {
+		expect(await stepsOf([regen(5, 'energy', 41, 50, 91, 0.31, 4.359, 2, 2.3345, '{OtherID: 5}')], ResourceType.ResourceTypeEnergy)).toEqual([
+			[2.33, 70.5],
+			[4.36, 91],
+		]);
 	});
 });

@@ -305,11 +305,10 @@ func init() {
 			Name:   itemName,
 			PPM:    ppm,
 			Spell: func(character *core.Character) *core.Spell {
-				actionID := core.ActionID{SpellID: spellID}
-				healthMetrics := character.NewHealthMetrics(actionID)
+				heal := character.RegisterLeechHeal(core.SpellConfig{SpellID: spellID, SpellSchool: core.SpellSchoolShadow})
 
 				return character.GetOrRegisterSpell(core.SpellConfig{
-					ActionID:    actionID,
+					SpellID:     spellID,
 					SpellSchool: core.SpellSchoolShadow,
 					DefenseType: core.DefenseTypeMagic,
 					ProcMask:    core.ProcMaskEmpty,
@@ -320,7 +319,7 @@ func init() {
 
 					ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 						result := spell.CalcAndDealDamage(sim, target, sim.Roll(minDmg, maxDmg), spell.OutcomeMagicHit)
-						character.GainHealth(sim, result.Damage, healthMetrics)
+						heal(sim, result.Damage)
 					},
 				})
 			},
@@ -339,7 +338,7 @@ func init() {
 		character := agent.GetCharacter()
 
 		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:     core.ActionID{ItemID: 28767},
+			ItemID:       28767,
 			SpellSchool:  core.SpellSchoolPhysical,
 			ProcMask:     core.ProcMaskEmpty,
 			Flags:        core.SpellFlagNoOnCastComplete | core.SpellFlagIgnoreResists,

@@ -7,6 +7,7 @@ import (
 	"log"
 	"os"
 	"testing"
+	"time"
 
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
@@ -515,5 +516,25 @@ func CheckMeleeCritCap(t *testing.T, got, want *proto.MeleeCritCapInfo) {
 	}
 	if got.HeroicStrikeQueued != want.HeroicStrikeQueued {
 		t.Errorf("heroic strike queued %v, want %v", got.HeroicStrikeQueued, want.HeroicStrikeQueued)
+	}
+}
+
+// Steps the sim to the time and returns false if the encounter ends first. It queues a wake of its own there, since
+// nothing else may keep the clock moving.
+func StepTo(sim *Simulation, at time.Duration) bool {
+	sim.AddPendingAction(NewDelayedAction(DelayedActionOptions{DoAt: at, OnAction: func(*Simulation) {}}))
+	for sim.CurrentTime < at {
+		if sim.Step() {
+			return false
+		}
+	}
+	return true
+}
+
+// Steps the sim on by d, and fails the test if the encounter ends first.
+func StepFor(t testing.TB, sim *Simulation, d time.Duration) {
+	t.Helper()
+	if !StepTo(sim, sim.CurrentTime+d) {
+		t.Fatalf("the encounter ended within %s", d)
 	}
 }

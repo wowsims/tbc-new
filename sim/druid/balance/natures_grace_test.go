@@ -51,9 +51,7 @@ func TestWrathGivesNaturesGraceAtLaunch(t *testing.T) {
 		landed := func() bool { return wrath.SpellMetrics[druid.CurrentTarget.UnitIndex].TotalDamage > 0 }
 
 		wrath.Cast(sim, druid.CurrentTarget)
-		for sim.CurrentTime < wrath.DefaultCast.CastTime+100*time.Millisecond {
-			sim.Step()
-		}
+		core.StepFor(t, sim, wrath.DefaultCast.CastTime+100*time.Millisecond-sim.CurrentTime)
 		grace := druid.GetAura("Nature's Grace")
 		if got := grace.IsActive(); landed() || got != want {
 			t.Errorf("%v%% crit, 0.1 sec after the launch: landed %v, Nature's Grace %v, want %v in flight", critChance, landed(), got, want)

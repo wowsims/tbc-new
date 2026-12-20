@@ -53,9 +53,7 @@ func TestDevouringPlagueTicks(t *testing.T) {
 	if got := ticks(); got != 0 {
 		t.Errorf("%d ticks at the cast, want none", got)
 	}
-	for sim.CurrentTime < 25*time.Second {
-		sim.Step()
-	}
+	core.StepFor(t, sim, 25*time.Second-sim.CurrentTime)
 	if got := ticks(); got != 8 {
 		t.Errorf("%d ticks, want 8", got)
 	}

@@ -61,8 +61,8 @@ const cappedMeleeHitRating = 600
 // expertise rating in whole points, which TBC floors to quarter percents.
 func furySweeps() map[string]*proto.StatSweepRequest {
 	strength, hit := stats.UnitStatFromStat(stats.Strength), stats.UnitStatFromStat(stats.MeleeHitRating)
-	// A minute's Fury fight spreads about 190 DPS, so a ± of 7 stops the steps near 2,100 iterations, apart from each other.
-	target := &proto.StatSweepTarget{Ci: 7}
+	// A minute's Fury fight spreads about 190 DPS, so a ± of 7.8 stops the steps near 1,700 iterations, apart from each other.
+	target := &proto.StatSweepTarget{Ci: 7.8}
 	return map[string]*proto.StatSweepRequest{
 		"Strength, fixed":      furySweepRequest(strength, 0, strengthOffsets, 1050, nil),
 		"Strength, Target ±":   furySweepRequest(strength, 0, strengthOffsets, 1050, target),

@@ -37,9 +37,7 @@ func TestMiseryAfterInterruptedMindFlay(t *testing.T) {
 		if interrupted {
 			priest.Interrupt(sim)
 		}
-		for sim.CurrentTime < time.Second {
-			sim.Step()
-		}
+		core.StepFor(t, sim, time.Second-sim.CurrentTime)
 		if got := priest.CurrentTarget.HasActiveAura("Misery"); got == interrupted {
 			t.Errorf("interrupted %v: Misery active %v", interrupted, got)
 		}

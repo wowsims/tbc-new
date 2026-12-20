@@ -379,6 +379,8 @@ func (unit *Unit) addStatsDynamic(sim *Simulation, bonus *stats.Stats) {
 		panic("Not finalized, use AddStats instead!")
 	}
 
+	// The regen so far meets the max mana it had.
+	unit.creditManaTicks()
 	unit.statsWithoutDeps.AddInplace(bonus)
 
 	if !unit.Env.MeasuringStats || unit.Env.State == Finalized {
@@ -412,7 +414,7 @@ func (unit *Unit) AddStatDynamic(sim *Simulation, stat stats.Stat, amount float6
 
 func (unit *Unit) processDynamicBonus(sim *Simulation, bonus *stats.Stats) {
 	if bonus[stats.MP5] != 0 || bonus[stats.Intellect] != 0 || bonus[stats.Spirit] != 0 {
-		unit.UpdateManaRegenRates()
+		unit.UpdateManaRegenRates(sim)
 	}
 	// A higher maximum leaves current mana alone; a lower one clamps it (EV-0013).
 	if bonus[stats.Mana] != 0 && unit.HasManaBar() {
@@ -450,6 +452,7 @@ func (unit *Unit) processDynamicBonus(sim *Simulation, bonus *stats.Stats) {
 
 func (unit *Unit) EnableDynamicStatDep(sim *Simulation, dep *stats.StatDependency) {
 	if unit.StatDependencyManager.EnableDynamicStatDep(dep) {
+		unit.creditManaTicks()
 		oldStats := unit.stats
 		unit.stats = unit.ApplyStatDependencies(unit.statsWithoutDeps).FloorGameStats()
 		d := unit.stats.Subtract(oldStats)
@@ -462,6 +465,7 @@ func (unit *Unit) EnableDynamicStatDep(sim *Simulation, dep *stats.StatDependenc
 }
 func (unit *Unit) DisableDynamicStatDep(sim *Simulation, dep *stats.StatDependency) {
 	if unit.StatDependencyManager.DisableDynamicStatDep(dep) {
+		unit.creditManaTicks()
 		oldStats := unit.stats
 		unit.stats = unit.ApplyStatDependencies(unit.statsWithoutDeps).FloorGameStats()
 		d := unit.stats.Subtract(oldStats)
@@ -477,6 +481,7 @@ func (unit *Unit) UpdateDynamicStatDep(sim *Simulation, dep *stats.StatDependenc
 	dep.UpdateValue(newAmount)
 
 	if unit.Env.IsFinalized() {
+		unit.creditManaTicks()
 		oldStats := unit.stats
 		unit.stats = unit.ApplyStatDependencies(unit.statsWithoutDeps).FloorGameStats()
 		statsChange := unit.stats.Subtract(oldStats)
@@ -801,7 +806,7 @@ func (unit *Unit) reset(sim *Simulation, _ Agent) {
 	unit.manaBar.reset()
 	unit.focusBar.reset(sim)
 	unit.healthBar.reset(sim)
-	unit.UpdateManaRegenRates()
+	unit.UpdateManaRegenRates(sim)
 
 	unit.energyBar.reset(sim)
 	unit.rageBar.reset(sim)
@@ -846,6 +851,7 @@ func (unit *Unit) doneIteration(sim *Simulation) {
 	unit.Hardcast = Hardcast{}
 
 	unit.manaBar.doneIteration(sim)
+	unit.energyBar.doneIteration(sim)
 	unit.rageBar.doneIteration()
 
 	unit.auraTracker.doneIteration(sim)

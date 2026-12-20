@@ -58,9 +58,7 @@ func TestDirectDamageWithDotRollsProcsOnce(t *testing.T) {
 		if !spell.Cast(sim, character.CurrentTarget) {
 			t.Fatalf("%s was not cast", tc.name)
 		}
-		for sim.CurrentTime < 10*time.Second {
-			sim.Step()
-		}
+		core.StepFor(t, sim, 10*time.Second-sim.CurrentTime)
 		if heardHits != 1 || heardCasts != 1 {
 			t.Errorf("%s: %d hits and %d casts, want one of each", tc.name, heardHits, heardCasts)
 		}

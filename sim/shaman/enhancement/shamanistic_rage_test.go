@@ -53,9 +53,7 @@ func TestShamanisticRageProcs(t *testing.T) {
 		for range 50 {
 			shaman.OnSpellHitDealt(sim, tc.spell, &core.SpellResult{Target: shaman.CurrentTarget, Outcome: core.OutcomeHit, Damage: 100})
 		}
-		for end := sim.CurrentTime + 100*time.Millisecond; sim.CurrentTime < end; {
-			sim.Step()
-		}
+		core.StepFor(t, sim, 100*time.Millisecond)
 		if got := shaman.CurrentMana() > 0; got != tc.want {
 			t.Errorf("fifty hits (%s) give mana: %v, want %v", tc.hit, got, tc.want)
 		}

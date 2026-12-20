@@ -97,6 +97,7 @@ func TestDirtyDeedsFollowsTheStrikesTarget(t *testing.T) {
 	if got := strike.DamageMultiplierAdditive - base; math.Abs(got) > 1e-9 {
 		t.Errorf("Sinister Strike at a target above 35%% adds %v to its damage, want 0", got)
 	}
+	sim.AddPendingAction(&core.PendingAction{NextActionAt: sim.Duration, OnAction: func(*core.Simulation) {}})
 	for !target.IsExecutePhase35() && !sim.Step() {
 	}
 	strike.SkipCastAndApplyEffects(sim, target)

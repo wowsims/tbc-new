@@ -116,9 +116,7 @@ func TestDemonicFrenzyStacks(t *testing.T) {
 	pet := warlock.Felguard
 	frenzy := pet.GetAura("Demonic Frenzy")
 	stepTo := func(end time.Duration) {
-		for sim.CurrentTime < end {
-			sim.Step()
-		}
+		core.StepFor(t, sim, end-sim.CurrentTime)
 	}
 
 	sim.PrePull()

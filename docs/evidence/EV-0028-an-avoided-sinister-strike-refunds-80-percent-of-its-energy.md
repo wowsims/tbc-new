@@ -13,8 +13,8 @@
 A cast event's resources give the rogue's energy before the cost and the cost (`classResources`, power type 3). Take
 two consecutive casts of one rogue in one fight, at most 6 s apart, with no energize event between them, no Adrenaline
 Rush, and under 80 energy at the second. The gain between them is the second cast's energy less the first's energy
-after its cost. Natural regeneration adds whole multiples of 20, so compare the gain modulo 20 after an avoided cast
-(a miss, dodge or parry of it within 40 ms) with the same rogue's gains after landed casts of the same spell.
+after its cost. Natural regeneration adds 20 or 21 a tick (EV-0033), so compare the gain modulo 20 after an avoided
+cast (a miss, dodge or parry of it within 40 ms) with the same rogue's gains after landed casts of the same spell.
 
 | First cast (logged cost)      | Pairs | Gains (count)                                   | Gain modulo 20      |
 | ----------------------------- | ----: | ----------------------------------------------- | ------------------- |

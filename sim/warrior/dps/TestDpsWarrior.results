@@ -55,5128 +55,5128 @@ character_stats_results: {
 dps_results: {
  key: "TestDpsWarrior-AllItems-AbacusofViolentOdds-28288"
  value: {
-  dps: 2010.43397
-  tps: 1061.76321
+  dps: 2036.98756
+  tps: 1074.86679
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-AdamantineFigurine-27891"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-AegisofPreservation-19345"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-AncientAqirArtifact-33830"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-AncientCrystalTalisman-25620"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-AncientDraeneiArcaneRelic-31615"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-AncientDraeneiWarTalisman-31617"
  value: {
-  dps: 1999.20622
-  tps: 1056.64372
+  dps: 2000.43928
+  tps: 1055.1648
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Annihilator-12798"
  value: {
-  dps: 2056.99343
-  tps: 1085.75114
+  dps: 2040.51791
+  tps: 1076.24431
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Arcanist'sStone-28223"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-ArcanoweaveVestments"
  value: {
-  dps: 1808.91665
-  tps: 957.89631
+  dps: 1823.3516
+  tps: 965.15087
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-ArgussianCompass-27770"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-AshtongueTalismanofValor-32485"
  value: {
-  dps: 1981.35954
-  tps: 1046.30579
+  dps: 2010.04779
+  tps: 1061.04655
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-BadgeofTenacity-32658"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-BandoftheEternalChampion-29301"
  value: {
-  dps: 2021.55812
-  tps: 1065.91643
+  dps: 2054.8224
+  tps: 1082.94357
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-BandoftheEternalDefender-29297"
  value: {
-  dps: 1993.57069
-  tps: 1051.67443
+  dps: 1993.09312
+  tps: 1052.09801
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-BandoftheEternalRestorer-29309"
  value: {
-  dps: 1993.57069
-  tps: 1051.67443
+  dps: 1993.09312
+  tps: 1052.09801
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-BandoftheEternalSage-29305"
  value: {
-  dps: 1993.57069
-  tps: 1051.67443
+  dps: 1993.09312
+  tps: 1052.09801
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-BangleofEndlessBlessings-28370"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-BattlecastGarb"
  value: {
-  dps: 1730.88318
-  tps: 914.78151
+  dps: 1730.03928
+  tps: 913.52226
   dtps: 5.14735
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Battlemaster'sAlacrity-35327"
  value: {
-  dps: 1972.73036
-  tps: 1042.25477
+  dps: 1971.02215
+  tps: 1039.68871
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Battlemaster'sAudacity-34049"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Battlemaster'sCruelty-34163"
  value: {
-  dps: 1999.40179
-  tps: 1056.80317
+  dps: 2005.45295
+  tps: 1058.42691
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Battlemaster'sDepravity-34162"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Battlemaster'sDetermination-33832"
  value: {
-  dps: 1999.65545
-  tps: 1054.18803
+  dps: 2014.07887
+  tps: 1062.74961
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Battlemaster'sPerseverance-34050"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Berserker'sCall-33831"
  value: {
-  dps: 2032.44914
-  tps: 1071.54382
+  dps: 2040.66384
+  tps: 1076.15221
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Biznicks247x128Accurascope-2523"
  value: {
-  dps: 2056.99343
-  tps: 1085.75114
+  dps: 2040.51791
+  tps: 1076.24431
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-BlackenedNaaruSliver-34427"
  value: {
-  dps: 2098.20835
-  tps: 1106.47227
+  dps: 2079.72813
+  tps: 1096.78042
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-BlackoutTruncheon-27901"
  value: {
-  dps: 2056.99343
-  tps: 1085.75114
+  dps: 2040.51791
+  tps: 1076.24431
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Bladefist'sBreadth-28041"
  value: {
-  dps: 2014.42332
-  tps: 1062.96856
+  dps: 2009.5901
+  tps: 1059.78516
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-BladeofWizardry-31336"
  value: {
-  dps: 1806.0935
-  tps: 958.92343
+  dps: 1809.04143
+  tps: 960.71409
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-BlazefuryMedallion-17111"
  value: {
-  dps: 2035.79863
-  tps: 1075.56601
+  dps: 2017.39953
+  tps: 1065.61752
   dtps: 5.05386
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Blinkstrike-31332"
  value: {
-  dps: 2056.99343
-  tps: 1085.75114
+  dps: 2040.51791
+  tps: 1076.24431
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-BloodlustBrooch-29383"
  value: {
-  dps: 2016.32382
-  tps: 1064.09161
+  dps: 2033.76091
+  tps: 1072.61086
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Bonereaver'sEdge-17076"
  value: {
-  dps: 2056.99343
-  tps: 1085.75114
+  dps: 2040.51791
+  tps: 1076.24431
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-BraidedEterniumChain-24114"
  value: {
-  dps: 2055.38129
-  tps: 1087.46534
+  dps: 2036.00912
+  tps: 1075.74715
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-BroochoftheImmortalKing-32534"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-ChainoftheTwilightOwl-24121"
  value: {
-  dps: 2032.98573
-  tps: 1073.74743
+  dps: 2030.93596
+  tps: 1072.17884
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-CharmofAlacrity-25787"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-CircletofArcaneMight-24123"
  value: {
-  dps: 1880.87649
-  tps: 993.41281
+  dps: 1870.54703
+  tps: 988.63433
   dtps: 5.14735
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-CommendationofKael'thas-34473"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Coren'sLuckyCoin-281743"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-CoreofAr'kelos-29776"
  value: {
-  dps: 2005.5982
-  tps: 1057.471
+  dps: 2005.81329
+  tps: 1058.96279
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-CoronetofVerdantFlame-24122"
  value: {
-  dps: 1880.87649
-  tps: 993.41281
+  dps: 1870.54703
+  tps: 988.63433
   dtps: 5.14735
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-CrystalforgedTrinket-32654"
  value: {
-  dps: 1987.0718
-  tps: 1048.41434
+  dps: 1994.64976
+  tps: 1053.51144
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Dabiri'sEnigma-30300"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-DarkIronSmokingPipe-281735"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-DarkmoonCard:Crusade-31856"
  value: {
-  dps: 2021.82697
-  tps: 1066.12082
+  dps: 2046.1189
+  tps: 1079.11651
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-DarkmoonCard:Vengeance-31858"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-DarkmoonCard:Wrath-31857"
  value: {
-  dps: 2006.37711
-  tps: 1060.98363
+  dps: 1999.31295
+  tps: 1055.06129
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Despair-28573"
  value: {
-  dps: 2056.99343
-  tps: 1085.75114
+  dps: 2040.51791
+  tps: 1076.24431
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Devastation-30316"
  value: {
-  dps: 2056.99343
-  tps: 1085.75114
+  dps: 2040.51791
+  tps: 1076.24431
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-DirebrewHops-281748"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-DonSantos'FamousHuntingRifle-31323"
  value: {
-  dps: 2037.54357
-  tps: 1076.33342
+  dps: 2021.79358
+  tps: 1068.21023
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-DraconicInfusedEmblem-22268"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Dragonstrike-28439"
  value: {
-  dps: 2056.99343
-  tps: 1085.75114
+  dps: 2040.51791
+  tps: 1076.24431
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-DrakefistHammer-28437"
  value: {
-  dps: 2056.99343
-  tps: 1085.75114
+  dps: 2040.51791
+  tps: 1076.24431
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-EarringofSoulfulMeditation-30665"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Earthstrike-21180"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-EmblemofPerseverance-25996"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-EmptyMugofDirebrew-281739"
  value: {
-  dps: 2030.97858
-  tps: 1071.00659
+  dps: 2048.97408
+  tps: 1080.11056
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-EnchantBoots-Boar'sSpeed-2940"
  value: {
-  dps: 2054.67134
-  tps: 1084.73719
+  dps: 2038.93497
+  tps: 1076.02901
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-EnchantCloak-Subtlety-2621"
  value: {
-  dps: 2062.58735
-  tps: 1067.41134
+  dps: 2038.39486
+  tps: 1054.50061
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-EnchantGloves-Threat-2613"
  value: {
-  dps: 2044.96881
-  tps: 1102.07234
+  dps: 2037.68634
+  tps: 1097.53605
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-EnchantWeapon-Crusader-1900"
  value: {
-  dps: 2016.88462
-  tps: 1064.14366
+  dps: 2002.19648
+  tps: 1055.01171
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-EnchantWeapon-Deathfrost-3273"
  value: {
-  dps: 2038.12083
-  tps: 1075.02713
+  dps: 2017.87905
+  tps: 1064.15788
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-EnchantWeapon-Demonslaying-912"
  value: {
-  dps: 2013.85955
-  tps: 1063.0407
+  dps: 1993.52814
+  tps: 1052.11597
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-EnchantWeapon-Executioner-3225"
  value: {
-  dps: 2064.47616
-  tps: 1089.48833
+  dps: 2078.36801
+  tps: 1097.40869
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-EnchantWeapon-LesserBeastslayer-853"
  value: {
-  dps: 2013.85955
-  tps: 1063.0407
+  dps: 1993.52814
+  tps: 1052.11597
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-EnchantWeapon-LesserElementalSlayer-854"
  value: {
-  dps: 2013.85955
-  tps: 1063.0407
+  dps: 1993.52814
+  tps: 1052.11597
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-EnchantWeapon-MinorBeastslayer-249"
  value: {
-  dps: 2013.85955
-  tps: 1063.0407
+  dps: 1993.52814
+  tps: 1052.11597
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-EssenceoftheMartyr-29376"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-EyeofMagtheridon-28789"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-EyeofMoam-21473"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-EyeoftheDead-23047"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-EyeoftheNight-24116"
  value: {
-  dps: 2040.17358
-  tps: 1077.01319
+  dps: 2023.22077
+  tps: 1068.06797
   dtps: 5.40545
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-FelSkin"
  value: {
-  dps: 1970.81747
-  tps: 1042.95874
+  dps: 1946.69799
+  tps: 1029.43122
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-FelsteelShieldSpike-2714"
  value: {
-  dps: 2013.85955
-  tps: 1063.0407
+  dps: 1993.52814
+  tps: 1052.11597
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-FieryRetributer-19968"
  value: {
-  dps: 2056.99343
-  tps: 1085.75114
+  dps: 2040.51791
+  tps: 1076.24431
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Figurine-CrimsonSerpent-35700"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Figurine-DawnstoneCrab-24125"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Figurine-EmpyreanTortoise-35693"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Figurine-LivingRubySerpent-24126"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Figurine-NightseyePanther-24128"
  value: {
-  dps: 1998.7928
-  tps: 1055.06969
+  dps: 2016.35191
+  tps: 1063.278
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Figurine-ShadowsongPanther-35702"
  value: {
-  dps: 2029.60203
-  tps: 1070.90926
+  dps: 2024.91618
+  tps: 1069.87578
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-FigurineoftheColossus-27529"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-GlowingCrystalInsignia-25619"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-GlyphofDeflection-23040"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-GnomereganAuto-Blocker600-29387"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-GreatswordofForlornVisions-28367"
  value: {
-  dps: 2056.99343
-  tps: 1085.75114
+  dps: 2040.51791
+  tps: 1076.24431
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Gri'lek'sCharmofValor-19952"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-HandofJustice-11815"
  value: {
-  dps: 2015.02976
-  tps: 1064.17723
+  dps: 2020.99787
+  tps: 1066.90288
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Hazza'rah'sCharmofDestruction-19957"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Hazza'rah'sCharmofHealing-19958"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Hazza'rah'sCharmofMagic-19959"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-HeartoftheScale-13164"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-HeavenlyInspiration-30293"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-HexShrunkenHead-33829"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-HibernationCrystal-20636"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-HourglassoftheUnraveller-28034"
  value: {
-  dps: 2022.85332
-  tps: 1068.98038
+  dps: 2012.09347
+  tps: 1061.26701
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-IconofUnyieldingCourage-28121"
  value: {
-  dps: 2008.59689
-  tps: 1061.58921
+  dps: 2008.38222
+  tps: 1061.39335
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-IconoftheSilverCrescent-29370"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-ImbuedNetherweave"
  value: {
-  dps: 1735.62696
-  tps: 917.30995
+  dps: 1741.44136
+  tps: 920.43117
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-JomGabbar-23570"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-KhoriumChampion-23541"
  value: {
-  dps: 2056.99343
-  tps: 1085.75114
+  dps: 2040.51791
+  tps: 1076.24431
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-KissoftheSpider-22954"
  value: {
-  dps: 2024.03387
-  tps: 1068.89363
+  dps: 2014.49067
+  tps: 1063.89114
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-LionheartChampion-28429"
  value: {
-  dps: 2056.99343
-  tps: 1085.75114
+  dps: 2040.51791
+  tps: 1076.24431
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-LionheartExecutioner-28430"
  value: {
-  dps: 2056.99343
-  tps: 1085.75114
+  dps: 2040.51791
+  tps: 1076.24431
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Loatheb'sReflection-23042"
  value: {
-  dps: 1975.47834
-  tps: 1043.24978
+  dps: 1963.86463
+  tps: 1035.73996
   dtps: 5.05386
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-MadnessoftheBetrayer-32505"
  value: {
-  dps: 2056.41394
-  tps: 1086.93361
+  dps: 2048.94811
+  tps: 1081.61388
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Mana-EtchedRegalia"
  value: {
-  dps: 1446.1945
-  tps: 764.90815
+  dps: 1445.40038
+  tps: 764.51449
   dtps: 5.55811
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-MasqueradeGown-28578"
  value: {
-  dps: 1963.42902
-  tps: 1037.92345
+  dps: 1963.59175
+  tps: 1039.66656
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-MementoofTyrande-32496"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-MindQuickeningGem-19339"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Moroes'LuckyPocketWatch-28528"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-NatPagle'sBrokenReel-19947"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-NaturalAlignmentCrystal-19344"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-NetherweaveVestments"
  value: {
-  dps: 1525.51626
-  tps: 808.37791
+  dps: 1527.11019
+  tps: 808.42125
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-OgreMauler'sBadge-25628"
  value: {
-  dps: 2003.79071
-  tps: 1056.49548
+  dps: 2013.04684
+  tps: 1062.90188
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Oshu'gunRelic-25634"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-PendantofFrozenFlame-24092"
  value: {
-  dps: 2021.34738
-  tps: 1067.38954
+  dps: 2031.77617
+  tps: 1072.39701
   dtps: 4.87517
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-PendantofShadow'sEnd-24097"
  value: {
-  dps: 2032.98573
-  tps: 1073.74743
+  dps: 2030.93596
+  tps: 1072.17884
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-PendantofThawing-24093"
  value: {
-  dps: 2032.98573
-  tps: 1073.74743
+  dps: 2030.93596
+  tps: 1072.17884
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-PendantofWithering-24095"
  value: {
-  dps: 2032.98573
-  tps: 1073.74743
+  dps: 2030.93596
+  tps: 1072.17884
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-PendantoftheNullRune-24098"
  value: {
-  dps: 2032.98573
-  tps: 1073.74743
+  dps: 2030.93596
+  tps: 1072.17884
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-PendantoftheVioletEye-28727"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-PrimalIntent"
  value: {
-  dps: 1995.53665
-  tps: 1054.11077
+  dps: 1994.91634
+  tps: 1055.12269
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-PrimalMooncloth"
  value: {
-  dps: 1758.50994
-  tps: 930.59723
+  dps: 1755.83443
+  tps: 928.8392
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Prismcharm-15867"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-PrismofInnerCalm-30621"
  value: {
-  dps: 1976.63927
-  tps: 991.78986
+  dps: 1966.81644
+  tps: 985.38659
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Quagmirran'sEye-27683"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-RaggedJohn'sNeverendingCup-15873"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-RegalProtectorate-28042"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Revenger-28311"
  value: {
-  dps: 2056.99343
-  tps: 1085.75114
+  dps: 2040.51791
+  tps: 1076.24431
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-RobeoftheElderScribes-28602"
  value: {
-  dps: 1963.42902
-  tps: 1037.92345
+  dps: 1963.59175
+  tps: 1039.66656
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-RodoftheSunKing-29996"
  value: {
-  dps: 2056.99343
-  tps: 1085.75114
+  dps: 2040.51791
+  tps: 1076.24431
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Romulo'sPoisonVial-28579"
  value: {
-  dps: 2036.4545
-  tps: 1074.30813
+  dps: 2023.04353
+  tps: 1069.48631
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-RuneofForce-25994"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-ScarabofDisplacement-30629"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-ScaraboftheInfiniteCycle-28190"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-ScrollsofBlindingLight-19343"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Scryer'sBloodgem-29132"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-SextantofUnstableCurrents-30626"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Shadow'sEmbrace"
  value: {
-  dps: 1773.97669
-  tps: 937.82049
+  dps: 1765.88216
+  tps: 931.95799
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-ShadowmoonInsignia-32501"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-ShardofContempt-34472"
  value: {
-  dps: 2060.3474
-  tps: 1094.08411
+  dps: 2051.31689
+  tps: 1089.46353
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Shiffar'sNexus-Horn-28418"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-ShiftingNaaruSliver-34429"
  value: {
-  dps: 1972.27124
-  tps: 1042.02965
+  dps: 1969.1614
+  tps: 1038.73978
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Slayer'sCrest-23041"
  value: {
-  dps: 2014.07376
-  tps: 1063.16938
+  dps: 2029.25253
+  tps: 1069.78235
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Solarian'sSapphire-30446"
  value: {
-  dps: 2008.44425
-  tps: 1058.66833
+  dps: 2021.01746
+  tps: 1067.03066
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-SoulclothEmbrace"
  value: {
-  dps: 1740.33099
-  tps: 920.50767
+  dps: 1751.45257
+  tps: 925.68194
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-SpellstrikeInfusion"
  value: {
-  dps: 1730.88318
-  tps: 914.78151
+  dps: 1730.03928
+  tps: 913.52226
   dtps: 5.14735
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-SpyglassoftheHiddenFleet-30620"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-StabilitzedEterniumScope-2724"
  value: {
-  dps: 2056.99343
-  tps: 1085.75114
+  dps: 2040.51791
+  tps: 1076.24431
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Starkiller'sBauble-30340"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-StarofSha'naar-25995"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-SteelyNaaruSliver-34428"
  value: {
-  dps: 2048.58664
-  tps: 1089.62525
+  dps: 2050.22126
+  tps: 1090.68128
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-StrengthoftheClefthoof"
  value: {
-  dps: 1735.62696
-  tps: 917.30995
+  dps: 1741.44136
+  tps: 920.43117
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-SwiftWindfireDiamond"
  value: {
-  dps: 2024.96107
-  tps: 1069.1895
+  dps: 2008.97077
+  tps: 1059.4566
   dtps: 5.14735
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-SyphonoftheNathrezim-32262"
  value: {
-  dps: 2056.99343
-  tps: 1085.75114
+  dps: 2040.51791
+  tps: 1076.24431
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-TalismanofAscendance-22678"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-TalismanofEphemeralPower-18820"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-TerokkarTabletofPrecision-25937"
  value: {
-  dps: 1992.16958
-  tps: 1053.00149
+  dps: 1993.99399
+  tps: 1053.68894
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-TerokkarTabletofVim-25936"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-TheBladefist-29348"
  value: {
-  dps: 1954.13617
-  tps: 1032.17486
+  dps: 1955.60341
+  tps: 1034.49557
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-TheDecapitator-28767"
  value: {
-  dps: 2056.99343
-  tps: 1085.75114
+  dps: 2040.51791
+  tps: 1076.24431
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-TheLightningCapacitor-28785"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-TheLionHornofStormwind-14557"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-TheRestrainedEssenceofSapphiron-23046"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-TheSkullofGul'dan-32483"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-TheTwinBladesofAzzinoth"
  value: {
-  dps: 2165.19912
-  tps: 1142.36577
+  dps: 2137.03326
+  tps: 1127.65955
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-ThickDraenicArmor"
  value: {
-  dps: 1828.04675
-  tps: 967.1222
+  dps: 1831.09487
+  tps: 966.52656
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Thunderfury,BlessedBladeoftheWindseeker-19019"
  value: {
-  dps: 2056.99343
-  tps: 1085.75114
+  dps: 2040.51791
+  tps: 1076.24431
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Timbal'sFocusingCrystal-34470"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-TomeofDiabolicRemedy-33828"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-TsunamiTalisman-30627"
  value: {
-  dps: 2050.22531
-  tps: 1082.65995
+  dps: 2047.53438
+  tps: 1080.72036
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-UnitingCharm-25633"
  value: {
-  dps: 2003.79071
-  tps: 1056.49548
+  dps: 2013.04684
+  tps: 1062.90188
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-VengeanceoftheIllidari-28040"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Warp-ScarabBrooch-27828"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-WarpSlicer-30311"
  value: {
-  dps: 2056.99343
-  tps: 1085.75114
+  dps: 2040.51791
+  tps: 1076.24431
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-WastewalkerArmor"
  value: {
-  dps: 1745.72703
-  tps: 923.99145
+  dps: 1742.23425
+  tps: 922.64538
   dtps: 5.14735
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-WhitemendWisdom"
  value: {
-  dps: 1730.88318
-  tps: 914.78151
+  dps: 1730.03928
+  tps: 913.52226
   dtps: 5.14735
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-WindhawkArmor"
  value: {
-  dps: 1826.04157
-  tps: 965.71681
+  dps: 1826.28389
+  tps: 966.01049
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-WorldBreaker-30090"
  value: {
-  dps: 2056.99343
-  tps: 1085.75114
+  dps: 2040.51791
+  tps: 1076.24431
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-WrathofCenarius-21190"
  value: {
-  dps: 1993.57069
-  tps: 1051.67443
+  dps: 1993.09312
+  tps: 1052.09801
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-WrathofSpellfire"
  value: {
-  dps: 1780.17389
-  tps: 941.89801
+  dps: 1791.032
+  tps: 948.04009
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Wushoolay'sCharmofNature-19955"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-Xi'ri'sGift-29179"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-AllItems-ZandalarianHeroBadge-19948"
  value: {
-  dps: 1977.30376
-  tps: 1044.54902
+  dps: 1966.81644
+  tps: 1037.64742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Average-Default"
  value: {
-  dps: 2074.12837
-  tps: 1094.74782
+  dps: 2070.33683
+  tps: 1092.68146
   dtps: 5.2224
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_arms-Arms-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 3879.89957
-  tps: 2363.70051
+  dps: 3892.18619
+  tps: 2371.15429
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_arms-Arms-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1893.5665
-  tps: 1101.30131
+  dps: 1890.0797
+  tps: 1099.01612
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_arms-Arms-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2157.09089
-  tps: 1255.7141
+  dps: 2159.27974
+  tps: 1257.51574
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_arms-Arms-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 964.37181
-  tps: 897.57456
+  dps: 956.39219
+  tps: 890.99469
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_arms-Arms-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 608.51008
-  tps: 531.0306
+  dps: 600.12677
+  tps: 523.75777
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_arms-Arms-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 633.4645
-  tps: 558.6637
+  dps: 637.95917
+  tps: 562.08521
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_arms-Arms-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 3564.65889
-  tps: 2228.91792
+  dps: 3577.75651
+  tps: 2238.95865
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_arms-Arms-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1410.00697
-  tps: 873.31901
+  dps: 1407.95498
+  tps: 871.62651
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_arms-Arms-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1616.55665
-  tps: 996.32876
+  dps: 1607.28832
+  tps: 990.58483
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_arms-Arms-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 951.73337
-  tps: 917.18115
+  dps: 957.25477
+  tps: 921.60179
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_arms-Arms-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 520.09771
-  tps: 480.41897
+  dps: 516.36417
+  tps: 477.27478
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_arms-Arms-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
   dps: 547.37722
-  tps: 508.9398
+  tps: 508.9898
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 3579.09015
-  tps: 2048.90456
+  dps: 3566.48867
+  tps: 2039.49992
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1416.25553
-  tps: 781.21112
+  dps: 1406.09761
+  tps: 775.67884
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1702.24553
-  tps: 931.54494
+  dps: 1696.70103
+  tps: 928.39379
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 897.09781
-  tps: 819.65602
+  dps: 892.39326
+  tps: 815.20908
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 496.11274
-  tps: 411.37763
+  dps: 491.55228
+  tps: 407.73722
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 512.05216
-  tps: 428.14033
+  dps: 513.69975
+  tps: 429.63891
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 3782.54157
-  tps: 2111.64258
+  dps: 3827.66699
+  tps: 2134.3939
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1670.70755
-  tps: 878.83821
+  dps: 1692.61534
+  tps: 890.36005
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1955.64329
-  tps: 1027.43694
+  dps: 1952.0425
+  tps: 1024.99114
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 911.56943
-  tps: 804.32932
+  dps: 916.23876
+  tps: 807.61176
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 530.30586
-  tps: 417.54166
+  dps: 534.15398
+  tps: 419.75632
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 549.75345
-  tps: 439.2024
+  dps: 549.55515
+  tps: 439.04545
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_fury-Arms-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 3079.09279
-  tps: 1915.05387
+  dps: 3117.37002
+  tps: 1935.5314
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_fury-Arms-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1512.93818
-  tps: 883.66002
+  dps: 1515.84713
+  tps: 885.3811
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_fury-Arms-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1785.48907
-  tps: 1047.95301
+  dps: 1769.84249
+  tps: 1038.33858
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_fury-Arms-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 671.13521
-  tps: 656.63451
+  dps: 678.29177
+  tps: 659.5018
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_fury-Arms-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 435.58771
-  tps: 391.45031
+  dps: 434.72528
+  tps: 390.86931
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_fury-Arms-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 476.44661
-  tps: 433.92773
+  dps: 477.27276
+  tps: 434.66927
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_fury-Arms-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 3345.5792
-  tps: 2112.25034
+  dps: 3353.9835
+  tps: 2119.23636
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_fury-Arms-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1528.30482
-  tps: 946.69341
+  dps: 1522.47693
+  tps: 943.39434
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_fury-Arms-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1786.16782
-  tps: 1099.6427
+  dps: 1784.71358
+  tps: 1098.91321
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_fury-Arms-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 885.50151
-  tps: 863.71236
+  dps: 896.69589
+  tps: 871.08285
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_fury-Arms-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 537.2766
-  tps: 497.01053
+  dps: 537.0195
+  tps: 496.19917
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_fury-Arms-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 568.80433
-  tps: 529.44355
+  dps: 571.90736
+  tps: 531.5018
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4007.53136
-  tps: 2334.89214
+  dps: 4005.20813
+  tps: 2331.73604
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1827.26185
-  tps: 1006.5994
+  dps: 1817.14887
+  tps: 1001.07569
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2134.42443
-  tps: 1164.15104
+  dps: 2131.94869
+  tps: 1164.59497
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1037.70757
-  tps: 964.6115
+  dps: 1020.6556
+  tps: 951.99386
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 615.25135
-  tps: 509.09737
+  dps: 599.42911
+  tps: 497.15108
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 634.54264
-  tps: 527.68973
+  dps: 632.61444
+  tps: 526.49475
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4194.04856
-  tps: 2380.80403
+  dps: 4173.26638
+  tps: 2368.23588
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2081.53903
-  tps: 1102.3313
+  dps: 2076.05898
+  tps: 1100.13964
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2464.08443
-  tps: 1302.77125
+  dps: 2420.50621
+  tps: 1280.22098
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1043.12188
-  tps: 929.69631
+  dps: 1021.15976
+  tps: 911.08061
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 634.58943
-  tps: 498.65461
+  dps: 648.20097
+  tps: 508.92214
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p1_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 672.4504
-  tps: 534.13755
+  dps: 678.91374
+  tps: 539.10139
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_arms-Arms-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4031.30676
-  tps: 2451.42357
+  dps: 4045.92681
+  tps: 2461.08363
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_arms-Arms-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2013.80625
-  tps: 1168.58845
+  dps: 2021.194
+  tps: 1174.21584
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_arms-Arms-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2360.92692
-  tps: 1372.64619
+  dps: 2355.28942
+  tps: 1369.47633
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_arms-Arms-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1015.61568
-  tps: 936.8638
+  dps: 1000.86147
+  tps: 923.55268
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_arms-Arms-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 678.54943
-  tps: 587.42774
+  dps: 682.73419
+  tps: 590.42047
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_arms-Arms-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 705.73378
-  tps: 617.08667
+  dps: 712.36961
+  tps: 623.27021
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_arms-Arms-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 3750.20281
-  tps: 2349.68516
+  dps: 3747.84706
+  tps: 2348.22381
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_arms-Arms-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1477.14607
-  tps: 921.04219
+  dps: 1465.99934
+  tps: 913.63477
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_arms-Arms-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1720.77354
-  tps: 1069.96798
+  dps: 1721.65494
+  tps: 1070.86134
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_arms-Arms-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1012.39064
-  tps: 973.12782
+  dps: 1006.95143
+  tps: 967.48488
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_arms-Arms-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 570.10243
-  tps: 527.41764
+  dps: 569.98421
+  tps: 527.47139
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_arms-Arms-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 585.83564
-  tps: 547.02795
+  dps: 585.41285
+  tps: 546.86136
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 3703.2689
-  tps: 2116.44406
+  dps: 3739.90888
+  tps: 2137.25657
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1489.38156
-  tps: 824.52968
+  dps: 1470.47905
+  tps: 813.99758
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1754.59916
-  tps: 966.7462
+  dps: 1754.01923
+  tps: 967.27904
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 979.1616
-  tps: 881.80247
+  dps: 974.62394
+  tps: 879.01022
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 532.10895
-  tps: 440.96806
+  dps: 529.83168
+  tps: 439.25172
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 566.64386
-  tps: 471.81938
+  dps: 566.48231
+  tps: 471.70313
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 3927.88277
-  tps: 2192.00999
+  dps: 3924.66984
+  tps: 2190.97053
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1763.94563
-  tps: 929.34497
+  dps: 1755.23118
+  tps: 924.65975
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2061.84171
-  tps: 1084.86121
+  dps: 2063.97001
+  tps: 1085.53113
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 946.59203
-  tps: 832.30502
+  dps: 946.18044
+  tps: 831.61368
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 569.13682
-  tps: 446.73808
+  dps: 576.21795
+  tps: 451.56395
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 615.33861
-  tps: 487.97992
+  dps: 620.97572
+  tps: 491.70526
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_fury-Arms-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 3296.51698
-  tps: 2038.36455
+  dps: 3269.74951
+  tps: 2027.55543
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_fury-Arms-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1671.41323
-  tps: 977.33023
+  dps: 1645.57586
+  tps: 961.3346
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_fury-Arms-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1920.7926
-  tps: 1127.81424
+  dps: 1917.50515
+  tps: 1125.1101
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_fury-Arms-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 712.7187
-  tps: 678.64131
+  dps: 701.22464
+  tps: 669.80647
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_fury-Arms-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 491.88438
-  tps: 435.21427
+  dps: 493.02811
+  tps: 436.43202
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_fury-Arms-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 576.08428
-  tps: 513.25468
+  dps: 582.84296
+  tps: 518.63642
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_fury-Arms-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 3596.3274
-  tps: 2271.10839
+  dps: 3621.82081
+  tps: 2288.37543
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_fury-Arms-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1640.8743
-  tps: 1020.73086
+  dps: 1652.80104
+  tps: 1027.49681
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_fury-Arms-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1977.60679
-  tps: 1222.28976
+  dps: 1975.53544
+  tps: 1219.99172
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_fury-Arms-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 993.26601
-  tps: 962.06504
+  dps: 987.22276
+  tps: 957.75773
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_fury-Arms-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 600.56649
-  tps: 558.82256
+  dps: 595.05607
+  tps: 553.84944
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_fury-Arms-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 662.30503
-  tps: 617.96075
+  dps: 663.67131
+  tps: 619.33462
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4297.89368
-  tps: 2488.39553
+  dps: 4281.64505
+  tps: 2482.25593
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1983.6747
-  tps: 1092.73527
+  dps: 1982.00707
+  tps: 1093.7049
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2399.41291
-  tps: 1313.92051
+  dps: 2411.0562
+  tps: 1319.39212
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1156.69235
-  tps: 1066.67729
+  dps: 1144.48301
+  tps: 1053.10445
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 687.98495
-  tps: 571.02321
+  dps: 686.4686
+  tps: 569.53337
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 733.66333
-  tps: 610.66678
+  dps: 729.73857
+  tps: 605.77641
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4541.7347
-  tps: 2572.42491
+  dps: 4552.89231
+  tps: 2576.18789
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2271.86081
-  tps: 1207.57706
+  dps: 2277.72136
+  tps: 1209.90224
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2682.08631
-  tps: 1422.15011
+  dps: 2677.33794
+  tps: 1419.51457
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1178.47064
-  tps: 1038.48885
+  dps: 1164.23653
+  tps: 1028.78678
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 761.04737
-  tps: 594.67309
+  dps: 757.36436
+  tps: 592.52698
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p2_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 808.01427
-  tps: 636.0742
+  dps: 812.42762
+  tps: 638.76832
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_arms-Arms-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4605.36605
-  tps: 2793.83001
+  dps: 4616.95669
+  tps: 2799.96375
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_arms-Arms-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2307.74919
-  tps: 1340.72238
+  dps: 2287.54339
+  tps: 1329.4026
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_arms-Arms-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2543.70268
-  tps: 1480.98499
+  dps: 2541.08389
+  tps: 1479.5708
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_arms-Arms-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1156.86708
-  tps: 1054.1264
+  dps: 1168.40871
+  tps: 1064.83509
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_arms-Arms-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 774.66847
-  tps: 669.83544
+  dps: 783.33741
+  tps: 676.00631
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_arms-Arms-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 830.94222
-  tps: 721.54112
+  dps: 822.16445
+  tps: 714.77505
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_arms-Arms-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4214.18549
-  tps: 2623.72628
+  dps: 4201.85103
+  tps: 2617.3897
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_arms-Arms-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1723.77862
-  tps: 1064.90281
+  dps: 1712.62575
+  tps: 1057.93316
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_arms-Arms-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1931.53632
-  tps: 1187.68379
+  dps: 1923.13717
+  tps: 1182.52163
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_arms-Arms-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1135.28566
-  tps: 1081.77837
+  dps: 1133.51731
+  tps: 1079.60986
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_arms-Arms-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 655.70946
-  tps: 601.06351
+  dps: 654.94292
+  tps: 600.47833
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_arms-Arms-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 673.10019
-  tps: 622.43442
+  dps: 673.3121
+  tps: 622.60388
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4147.13557
-  tps: 2351.48878
+  dps: 4196.44705
+  tps: 2376.25195
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1716.21723
-  tps: 942.29088
+  dps: 1711.3975
+  tps: 939.68932
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1977.24235
-  tps: 1079.76465
+  dps: 1974.57174
+  tps: 1078.39536
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1125.77749
-  tps: 996.81113
+  dps: 1128.52169
+  tps: 999.56334
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 607.50781
-  tps: 498.19713
+  dps: 622.05525
+  tps: 509.7979
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 617.43571
-  tps: 509.85172
+  dps: 615.90513
+  tps: 508.50027
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4500.66279
-  tps: 2489.725
+  dps: 4471.53644
+  tps: 2475.63839
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2046.04832
-  tps: 1073.334
+  dps: 2040.54759
+  tps: 1072.79113
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2299.61351
-  tps: 1209.29967
+  dps: 2298.85029
+  tps: 1208.7487
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1107.36265
-  tps: 955.05189
+  dps: 1102.72637
+  tps: 951.2719
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 680.21595
-  tps: 529.85969
+  dps: 678.19658
+  tps: 528.58725
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 728.06638
-  tps: 572.02554
+  dps: 724.40791
+  tps: 569.98362
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_fury-Arms-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4357.86668
-  tps: 2667.72798
+  dps: 4372.22706
+  tps: 2675.82388
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_fury-Arms-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2267.37917
-  tps: 1326.65988
+  dps: 2269.48911
+  tps: 1328.88028
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_fury-Arms-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2546.75828
-  tps: 1493.82315
+  dps: 2542.79767
+  tps: 1490.18297
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_fury-Arms-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1155.7993
-  tps: 1064.74413
+  dps: 1144.64501
+  tps: 1054.14097
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_fury-Arms-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 812.45265
-  tps: 699.65383
+  dps: 822.62882
+  tps: 709.71057
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_fury-Arms-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 865.09272
-  tps: 754.01966
+  dps: 870.86025
+  tps: 758.65206
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_fury-Arms-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4427.14111
-  tps: 2764.91569
+  dps: 4443.16278
+  tps: 2774.16521
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_fury-Arms-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2122.38697
-  tps: 1309.78829
+  dps: 2125.64661
+  tps: 1311.18667
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_fury-Arms-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2513.03884
-  tps: 1541.3872
+  dps: 2519.94165
+  tps: 1545.48748
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_fury-Arms-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1245.79083
-  tps: 1182.96437
+  dps: 1250.45321
+  tps: 1187.87674
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_fury-Arms-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 810.03567
-  tps: 740.22734
+  dps: 823.81789
+  tps: 751.08524
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_fury-Arms-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 849.51437
-  tps: 780.65906
+  dps: 847.29969
+  tps: 778.7811
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4956.69685
-  tps: 2847.1689
+  dps: 4991.17172
+  tps: 2863.96875
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2324.15726
-  tps: 1272.0185
+  dps: 2328.18748
+  tps: 1274.32214
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2758.90968
-  tps: 1495.88528
+  dps: 2744.04352
+  tps: 1488.28614
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1343.26376
-  tps: 1216.37294
+  dps: 1338.73122
+  tps: 1212.97178
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 857.79414
-  tps: 702.84329
+  dps: 842.54584
+  tps: 691.22696
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 887.62557
-  tps: 729.81824
+  dps: 894.92841
+  tps: 736.6351
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 5251.8884
-  tps: 2952.31324
+  dps: 5198.8043
+  tps: 2924.82686
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2714.60372
-  tps: 1434.65978
+  dps: 2712.46945
+  tps: 1434.13719
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 3074.52119
-  tps: 1620.72283
+  dps: 3071.40771
+  tps: 1619.17715
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1386.66234
-  tps: 1201.46243
+  dps: 1386.01666
+  tps: 1199.17761
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 953.26958
-  tps: 736.38551
+  dps: 944.65504
+  tps: 730.52658
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p3_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 979.78901
-  tps: 762.94198
+  dps: 981.61086
+  tps: 765.23636
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_arms-Arms-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4661.1331
-  tps: 2825.83794
+  dps: 4658.96802
+  tps: 2824.40092
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_arms-Arms-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2345.51587
-  tps: 1365.19129
+  dps: 2333.99685
+  tps: 1358.93743
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_arms-Arms-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2587.41167
-  tps: 1508.35937
+  dps: 2595.22076
+  tps: 1512.77653
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_arms-Arms-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1167.31001
-  tps: 1069.28688
+  dps: 1177.50011
+  tps: 1077.43729
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_arms-Arms-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 768.27621
-  tps: 662.49085
+  dps: 774.66537
+  tps: 668.23237
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_arms-Arms-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 797.8479
-  tps: 695.7248
+  dps: 789.95121
+  tps: 688.4993
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_arms-Arms-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4247.77895
-  tps: 2643.90766
+  dps: 4258.70772
+  tps: 2649.1485
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_arms-Arms-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1721.82753
-  tps: 1063.25502
+  dps: 1719.89528
+  tps: 1063.45682
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_arms-Arms-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1915.83274
-  tps: 1176.01899
+  dps: 1915.14984
+  tps: 1176.11918
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_arms-Arms-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1129.63352
-  tps: 1073.98019
+  dps: 1149.25192
+  tps: 1091.57108
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_arms-Arms-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 647.71219
-  tps: 593.01175
+  dps: 647.9274
+  tps: 593.62279
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_arms-Arms-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 677.3231
-  tps: 624.89347
+  dps: 673.02073
+  tps: 621.37063
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4212.59697
-  tps: 2384.49219
+  dps: 4213.85749
+  tps: 2387.95108
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1739.07268
-  tps: 955.36917
+  dps: 1726.54096
+  tps: 948.14184
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1968.34648
-  tps: 1074.37781
+  dps: 1954.58531
+  tps: 1066.86904
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1072.53558
-  tps: 954.40505
+  dps: 1069.54498
+  tps: 951.56136
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 632.41013
-  tps: 515.95193
+  dps: 618.80904
+  tps: 505.67681
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 639.77412
-  tps: 527.76109
+  dps: 635.46
+  tps: 524.32545
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4478.93991
-  tps: 2480.15169
+  dps: 4457.93058
+  tps: 2470.33117
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2047.82239
-  tps: 1076.29598
+  dps: 2054.83987
+  tps: 1078.91799
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2360.74862
-  tps: 1240.00091
+  dps: 2361.00569
+  tps: 1239.37707
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1104.11445
-  tps: 952.82798
+  dps: 1095.46751
+  tps: 945.14204
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 664.4357
-  tps: 518.39683
+  dps: 651.91269
+  tps: 509.28429
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 712.53981
-  tps: 563.6468
+  dps: 714.02819
+  tps: 564.50052
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_fury-Arms-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4491.1471
-  tps: 2745.86907
+  dps: 4500.32058
+  tps: 2752.03635
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_fury-Arms-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2316.81607
-  tps: 1356.44998
+  dps: 2315.41192
+  tps: 1353.99617
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_fury-Arms-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2573.12786
-  tps: 1508.5295
+  dps: 2597.71141
+  tps: 1523.03078
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_fury-Arms-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1136.29515
-  tps: 1046.71925
+  dps: 1119.68475
+  tps: 1032.14491
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_fury-Arms-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 802.87783
-  tps: 692.35069
+  dps: 804.22652
+  tps: 693.50394
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_fury-Arms-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 890.85699
-  tps: 769.72644
+  dps: 882.59905
+  tps: 764.65131
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_fury-Arms-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4520.95971
-  tps: 2822.53318
+  dps: 4489.78916
+  tps: 2804.06461
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_fury-Arms-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2155.16685
-  tps: 1328.73426
+  dps: 2153.06431
+  tps: 1327.08497
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_fury-Arms-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2537.7722
-  tps: 1555.33413
+  dps: 2535.45109
+  tps: 1553.75062
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_fury-Arms-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1234.17711
-  tps: 1171.27134
+  dps: 1236.97481
+  tps: 1174.96962
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_fury-Arms-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 817.79888
-  tps: 747.40808
+  dps: 809.0261
+  tps: 738.99276
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_fury-Arms-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 872.16141
-  tps: 801.17258
+  dps: 854.68822
+  tps: 784.73616
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 5069.97385
-  tps: 2901.22386
+  dps: 5094.85779
+  tps: 2917.52202
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2396.20424
-  tps: 1309.18207
+  dps: 2384.66672
+  tps: 1304.31659
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2798.23898
-  tps: 1515.27693
+  dps: 2792.57206
+  tps: 1512.46498
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1328.2288
-  tps: 1203.03071
+  dps: 1331.80116
+  tps: 1204.28297
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 842.47313
-  tps: 689.45342
+  dps: 850.98653
+  tps: 696.13373
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 881.45095
-  tps: 724.33677
+  dps: 881.64585
+  tps: 724.93123
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 5337.54027
-  tps: 2993.11723
+  dps: 5359.83008
+  tps: 3004.53316
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2742.51779
-  tps: 1449.50803
+  dps: 2755.0659
+  tps: 1455.8591
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 3179.23042
-  tps: 1678.49527
+  dps: 3152.99445
+  tps: 1664.2467
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1342.79867
-  tps: 1165.76399
+  dps: 1358.48665
+  tps: 1177.68099
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 951.60087
-  tps: 734.45102
+  dps: 934.81594
+  tps: 722.39519
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p4_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 981.43247
-  tps: 765.19795
+  dps: 970.79223
+  tps: 757.50149
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_arms-Arms-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 5600.07775
-  tps: 3375.49167
+  dps: 5585.98282
+  tps: 3369.40584
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_arms-Arms-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2813.77753
-  tps: 1634.79956
+  dps: 2829.46281
+  tps: 1643.7991
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_arms-Arms-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 3101.2409
-  tps: 1804.49047
+  dps: 3076.25906
+  tps: 1788.09562
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_arms-Arms-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1570.10298
-  tps: 1408.25976
+  dps: 1574.02177
+  tps: 1412.50298
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_arms-Arms-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1115.55507
-  tps: 947.36546
+  dps: 1116.32877
+  tps: 948.31419
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_arms-Arms-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1144.9933
-  tps: 981.36694
+  dps: 1142.00541
+  tps: 979.06979
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_arms-Arms-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 5170.29626
-  tps: 3197.4475
+  dps: 5184.36915
+  tps: 3206.71672
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_arms-Arms-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2166.27379
-  tps: 1332.95193
+  dps: 2197.93631
+  tps: 1352.71507
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_arms-Arms-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2480.1461
-  tps: 1519.96818
+  dps: 2472.7337
+  tps: 1515.41039
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_arms-Arms-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1523.50351
-  tps: 1418.80913
+  dps: 1518.4733
+  tps: 1415.97444
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_arms-Arms-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 866.71577
-  tps: 787.52657
+  dps: 860.54121
+  tps: 781.78115
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_arms-Arms-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 905.82543
-  tps: 827.31127
+  dps: 911.98188
+  tps: 833.27117
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 5143.69887
-  tps: 2884.05832
+  dps: 5139.77013
+  tps: 2880.76682
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2175.68271
-  tps: 1186.564
+  dps: 2171.69023
+  tps: 1185.13702
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2518.16656
-  tps: 1363.86241
+  dps: 2503.46029
+  tps: 1354.86619
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1436.05608
-  tps: 1243.71165
+  dps: 1433.44012
+  tps: 1242.02674
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 821.98068
-  tps: 666.51684
+  dps: 820.79655
+  tps: 665.39079
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 856.50996
-  tps: 697.40877
+  dps: 856.54566
+  tps: 697.43999
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 5567.26311
-  tps: 3055.05765
+  dps: 5550.18692
+  tps: 3045.87663
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2553.94382
-  tps: 1341.07203
+  dps: 2554.68181
+  tps: 1342.5806
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2934.5676
-  tps: 1537.51225
+  dps: 2914.37122
+  tps: 1526.40206
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1475.47382
-  tps: 1238.02695
+  dps: 1478.69931
+  tps: 1239.9365
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 917.93997
-  tps: 708.97062
+  dps: 915.88015
+  tps: 707.85589
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 961.94574
-  tps: 748.39425
+  dps: 967.04302
+  tps: 752.82509
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_fury-Arms-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 5364.99453
-  tps: 3263.58001
+  dps: 5336.4348
+  tps: 3248.83055
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_fury-Arms-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2763.07008
-  tps: 1620.4784
+  dps: 2745.65117
+  tps: 1608.33422
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_fury-Arms-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 3175.66327
-  tps: 1856.12714
+  dps: 3165.80506
+  tps: 1850.07794
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_fury-Arms-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1411.50851
-  tps: 1286.14195
+  dps: 1395.93991
+  tps: 1271.61403
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_fury-Arms-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1029.26987
-  tps: 884.60993
+  dps: 1023.53212
+  tps: 876.62501
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_fury-Arms-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1056.64578
-  tps: 916.12497
+  dps: 1063.5998
+  tps: 919.15727
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_fury-Arms-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 5394.62177
-  tps: 3344.9521
+  dps: 5361.50502
+  tps: 3325.62102
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_fury-Arms-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2635.98769
-  tps: 1616.75234
+  dps: 2651.39308
+  tps: 1628.08267
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_fury-Arms-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 3021.01305
-  tps: 1844.55059
+  dps: 3015.86448
+  tps: 1839.3199
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_fury-Arms-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1503.56179
-  tps: 1412.85283
+  dps: 1502.01304
+  tps: 1409.13306
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_fury-Arms-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 984.09703
-  tps: 895.12609
+  dps: 973.97657
+  tps: 886.79563
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_fury-Arms-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 995.91175
-  tps: 910.55108
+  dps: 1012.98597
+  tps: 925.31327
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 6063.45931
-  tps: 3433.53094
+  dps: 6099.99479
+  tps: 3451.39118
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2922.05427
-  tps: 1587.86867
+  dps: 2920.94863
+  tps: 1589.10749
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 3459.79888
-  tps: 1866.61061
+  dps: 3423.87085
+  tps: 1845.87948
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1630.6327
-  tps: 1444.4621
+  dps: 1621.54961
+  tps: 1437.16603
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1043.92393
-  tps: 850.4089
+  dps: 1039.4914
+  tps: 845.85016
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1065.57317
-  tps: 871.00267
+  dps: 1061.54024
+  tps: 866.67706
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 6454.12804
-  tps: 3582.61549
+  dps: 6453.28377
+  tps: 3583.24594
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 3395.9483
-  tps: 1792.31756
+  dps: 3351.02395
+  tps: 1768.99037
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 3927.02785
-  tps: 2062.48423
+  dps: 3930.13678
+  tps: 2065.37053
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1669.46691
-  tps: 1420.26211
+  dps: 1677.80743
+  tps: 1427.42686
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1156.07377
-  tps: 891.44067
+  dps: 1135.9285
+  tps: 876.84926
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Human-p5_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1180.57039
-  tps: 919.14976
+  dps: 1181.60409
+  tps: 917.00598
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_arms-Arms-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 3876.27933
-  tps: 2359.68906
+  dps: 3869.77971
+  tps: 2362.03091
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_arms-Arms-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1880.11993
-  tps: 1093.09806
+  dps: 1888.23869
+  tps: 1097.23265
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_arms-Arms-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2182.32869
-  tps: 1269.87328
+  dps: 2179.17884
+  tps: 1267.64698
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_arms-Arms-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 967.88532
-  tps: 900.82297
+  dps: 956.82097
+  tps: 891.93144
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_arms-Arms-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 597.3343
-  tps: 522.15259
+  dps: 592.67932
+  tps: 517.87722
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_arms-Arms-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 628.4172
-  tps: 553.23768
+  dps: 636.29245
+  tps: 560.12081
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_arms-Arms-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 3577.16246
-  tps: 2233.97167
+  dps: 3577.67485
+  tps: 2232.80169
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_arms-Arms-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1403.11143
-  tps: 864.09143
+  dps: 1414.06086
+  tps: 871.0767
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_arms-Arms-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1618.22781
-  tps: 991.06175
+  dps: 1615.58975
+  tps: 989.20844
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_arms-Arms-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 944.25475
-  tps: 907.20779
+  dps: 945.30799
+  tps: 907.67327
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_arms-Arms-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 523.26717
-  tps: 481.33384
+  dps: 517.81045
+  tps: 476.26477
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_arms-Arms-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 542.83335
-  tps: 504.11853
+  dps: 542.12682
+  tps: 503.412
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 3578.28858
-  tps: 2045.73204
+  dps: 3551.43894
+  tps: 2030.76271
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1427.63432
-  tps: 785.08554
+  dps: 1428.06147
+  tps: 785.74185
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1685.32861
-  tps: 918.80219
+  dps: 1686.24116
+  tps: 919.04724
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 920.47178
-  tps: 838.14201
+  dps: 905.00211
+  tps: 825.51774
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 501.16933
-  tps: 413.33669
+  dps: 498.04232
+  tps: 410.96801
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 511.65027
-  tps: 426.61817
+  dps: 513.41139
+  tps: 428.21369
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 3831.16718
-  tps: 2131.13153
+  dps: 3801.31693
+  tps: 2117.69942
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1716.54226
-  tps: 901.20352
+  dps: 1700.23226
+  tps: 891.87075
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1964.72043
-  tps: 1027.88541
+  dps: 1974.58389
+  tps: 1033.81855
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 910.07768
-  tps: 803.19365
+  dps: 903.29756
+  tps: 798.1077
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 526.26933
-  tps: 413.3673
+  dps: 521.05911
+  tps: 409.54358
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 560.18233
-  tps: 445.91747
+  dps: 556.13652
+  tps: 442.92381
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_fury-Arms-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 3048.34403
-  tps: 1904.35383
+  dps: 3029.23832
+  tps: 1888.17968
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_fury-Arms-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1523.87172
-  tps: 890.42034
+  dps: 1523.29405
+  tps: 890.22053
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_fury-Arms-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1707.31215
-  tps: 1001.48349
+  dps: 1708.86583
+  tps: 1002.37741
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_fury-Arms-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 700.66501
-  tps: 678.02927
+  dps: 682.73312
+  tps: 664.89732
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_fury-Arms-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 439.88504
-  tps: 394.76832
+  dps: 434.74235
+  tps: 390.41476
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_fury-Arms-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 480.97952
-  tps: 437.33416
+  dps: 477.41847
+  tps: 434.37751
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_fury-Arms-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 3334.95052
-  tps: 2097.22789
+  dps: 3325.54467
+  tps: 2093.60685
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_fury-Arms-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1531.54123
-  tps: 942.44207
+  dps: 1515.76838
+  tps: 932.79788
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_fury-Arms-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1819.59277
-  tps: 1112.92015
+  dps: 1839.6982
+  tps: 1124.08903
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_fury-Arms-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 886.34864
-  tps: 862.69705
+  dps: 892.40623
+  tps: 868.78385
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_fury-Arms-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 535.44405
-  tps: 493.3894
+  dps: 532.59356
+  tps: 491.2755
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_fury-Arms-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 575.16121
-  tps: 530.04526
+  dps: 574.65258
+  tps: 530.00651
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 3988.13984
-  tps: 2317.06827
+  dps: 3989.50971
+  tps: 2318.71692
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1803.71956
-  tps: 988.36622
+  dps: 1811.1043
+  tps: 992.84951
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2133.60402
-  tps: 1160.15381
+  dps: 2148.38027
+  tps: 1167.99454
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1032.54034
-  tps: 957.96096
+  dps: 1025.32527
+  tps: 952.24901
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 612.912
-  tps: 506.17485
+  dps: 601.49087
+  tps: 497.41549
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 638.04363
-  tps: 529.58964
+  dps: 651.71426
+  tps: 540.89786
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4140.0192
-  tps: 2344.18033
+  dps: 4169.79338
+  tps: 2361.42954
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2056.99343
-  tps: 1085.75114
+  dps: 2040.51791
+  tps: 1076.24431
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2442.1736
-  tps: 1291.9845
+  dps: 2467.04082
+  tps: 1304.0788
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1041.45501
-  tps: 923.55206
+  dps: 1042.05606
+  tps: 928.15565
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 645.61438
-  tps: 506.01173
+  dps: 648.57416
+  tps: 508.83848
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p1_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 706.77216
-  tps: 557.25518
+  dps: 706.06097
+  tps: 556.72769
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_arms-Arms-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4111.46104
-  tps: 2498.79565
+  dps: 4102.22775
+  tps: 2493.79979
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_arms-Arms-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2054.95603
-  tps: 1193.22289
+  dps: 2047.84352
+  tps: 1189.40698
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_arms-Arms-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2368.33701
-  tps: 1377.46319
+  dps: 2357.26829
+  tps: 1370.58577
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_arms-Arms-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1066.67773
-  tps: 979.34144
+  dps: 1078.06815
+  tps: 988.57097
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_arms-Arms-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 682.28033
-  tps: 592.05354
+  dps: 681.61956
+  tps: 591.63458
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_arms-Arms-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 715.22886
-  tps: 624.68854
+  dps: 716.13147
+  tps: 626.44425
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_arms-Arms-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 3790.39972
-  tps: 2372.71561
+  dps: 3730.52204
+  tps: 2337.9884
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_arms-Arms-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1491.93288
-  tps: 929.9892
+  dps: 1489.02865
+  tps: 928.63052
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_arms-Arms-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1761.68998
-  tps: 1094.74388
+  dps: 1749.32285
+  tps: 1087.56422
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_arms-Arms-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1042.32318
-  tps: 1001.29217
+  dps: 1036.25819
+  tps: 995.80068
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_arms-Arms-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 574.48407
-  tps: 531.80782
+  dps: 570.56729
+  tps: 528.70113
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_arms-Arms-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 597.91666
-  tps: 557.30319
+  dps: 597.50381
+  tps: 557.15237
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 3753.70634
-  tps: 2141.78205
+  dps: 3758.16415
+  tps: 2143.23521
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1505.825
-  tps: 833.04019
+  dps: 1502.37227
+  tps: 831.74127
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1779.83712
-  tps: 979.82124
+  dps: 1773.3445
+  tps: 975.8484
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 988.12356
-  tps: 889.4565
+  dps: 975.15279
+  tps: 879.67191
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 537.85831
-  tps: 444.5552
+  dps: 540.17965
+  tps: 446.38628
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 582.9499
-  tps: 483.92271
+  dps: 582.78816
+  tps: 483.80633
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4037.66712
-  tps: 2247.65093
+  dps: 3990.96257
+  tps: 2222.64613
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1784.21331
-  tps: 939.0347
+  dps: 1773.40288
+  tps: 933.11687
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2109.41763
-  tps: 1110.16324
+  dps: 2096.0087
+  tps: 1102.47697
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 976.09467
-  tps: 854.36374
+  dps: 978.40963
+  tps: 855.43663
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 567.81965
-  tps: 446.76913
+  dps: 572.15919
+  tps: 449.8331
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 631.66669
-  tps: 499.47448
+  dps: 639.06857
+  tps: 504.66801
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_fury-Arms-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 3284.1205
-  tps: 2029.29547
+  dps: 3284.72905
+  tps: 2031.10899
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_fury-Arms-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1651.40988
-  tps: 965.63719
+  dps: 1653.02064
+  tps: 966.75902
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_fury-Arms-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1959.60936
-  tps: 1148.31837
+  dps: 1950.12811
+  tps: 1143.70384
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_fury-Arms-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 703.37921
-  tps: 670.23278
+  dps: 716.08589
+  tps: 679.9587
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_fury-Arms-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 503.65117
-  tps: 447.10765
+  dps: 500.12616
+  tps: 443.77761
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_fury-Arms-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 570.08355
-  tps: 508.30302
+  dps: 564.6774
+  tps: 503.85301
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_fury-Arms-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 3592.93215
-  tps: 2262.86928
+  dps: 3565.9647
+  tps: 2244.32058
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_fury-Arms-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1647.19258
-  tps: 1016.42712
+  dps: 1665.28455
+  tps: 1028.06559
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_fury-Arms-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1954.71291
-  tps: 1200.96427
+  dps: 1971.81235
+  tps: 1212.061
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_fury-Arms-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 993.18645
-  tps: 958.48961
+  dps: 995.61712
+  tps: 963.63132
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_fury-Arms-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 611.83015
-  tps: 564.5016
+  dps: 609.21164
+  tps: 562.042
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_fury-Arms-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 652.53077
-  tps: 602.65641
+  dps: 658.52614
+  tps: 607.91594
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4257.25095
-  tps: 2464.57126
+  dps: 4276.62695
+  tps: 2476.17839
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1967.66026
-  tps: 1080.73781
+  dps: 1960.55651
+  tps: 1075.97979
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2380.89003
-  tps: 1295.44383
+  dps: 2378.2293
+  tps: 1293.05931
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1158.28576
-  tps: 1062.21626
+  dps: 1152.9737
+  tps: 1059.27154
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 695.80847
-  tps: 575.13073
+  dps: 708.43855
+  tps: 584.04628
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 752.25266
-  tps: 622.28652
+  dps: 745.71438
+  tps: 616.77097
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4503.73698
-  tps: 2544.21274
+  dps: 4528.78339
+  tps: 2558.43587
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2277.1237
-  tps: 1206.36362
+  dps: 2253.05741
+  tps: 1193.04238
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2671.78006
-  tps: 1412.79015
+  dps: 2614.0814
+  tps: 1382.93227
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1168.22411
-  tps: 1027.45437
+  dps: 1163.9706
+  tps: 1024.21643
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 773.59487
-  tps: 603.03058
+  dps: 774.71454
+  tps: 604.2339
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p2_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 825.7417
-  tps: 650.24452
+  dps: 826.94853
+  tps: 651.47829
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_arms-Arms-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4669.0508
-  tps: 2829.90921
+  dps: 4674.03484
+  tps: 2833.09839
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_arms-Arms-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2312.92912
-  tps: 1346.09283
+  dps: 2300.03494
+  tps: 1338.20585
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_arms-Arms-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2553.58386
-  tps: 1491.41083
+  dps: 2551.72255
+  tps: 1490.206
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_arms-Arms-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1184.38123
-  tps: 1082.20661
+  dps: 1180.19177
+  tps: 1078.82926
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_arms-Arms-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 791.24564
-  tps: 682.61142
+  dps: 789.62706
+  tps: 682.30597
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_arms-Arms-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 814.85815
-  tps: 710.76768
+  dps: 808.01459
+  tps: 704.77701
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_arms-Arms-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4205.90595
-  tps: 2609.98285
+  dps: 4177.32757
+  tps: 2594.67009
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_arms-Arms-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1704.06074
-  tps: 1048.62267
+  dps: 1711.22481
+  tps: 1052.17742
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_arms-Arms-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1957.54674
-  tps: 1195.99039
+  dps: 1954.4231
+  tps: 1194.55287
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_arms-Arms-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1146.05662
-  tps: 1088.12245
+  dps: 1147.19793
+  tps: 1088.22736
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_arms-Arms-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 663.32584
-  tps: 605.36898
+  dps: 662.02466
+  tps: 603.69579
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_arms-Arms-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 696.33729
-  tps: 639.08249
+  dps: 694.40943
+  tps: 637.40983
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4178.27317
-  tps: 2365.44227
+  dps: 4165.97051
+  tps: 2357.90315
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1735.23629
-  tps: 948.76622
+  dps: 1729.45744
+  tps: 945.73718
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1986.98239
-  tps: 1079.30858
+  dps: 1985.2693
+  tps: 1078.537
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1098.07898
-  tps: 973.3972
+  dps: 1102.07239
+  tps: 977.69631
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 617.94379
-  tps: 503.7492
+  dps: 634.10864
+  tps: 516.68357
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 645.94765
-  tps: 530.38978
+  dps: 640.90046
+  tps: 526.75032
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4508.08953
-  tps: 2492.05062
+  dps: 4506.3541
+  tps: 2491.62303
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2051.11808
-  tps: 1074.63097
+  dps: 2040.90887
+  tps: 1068.51076
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2385.56841
-  tps: 1248.09259
+  dps: 2378.6063
+  tps: 1244.31834
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1126.3328
-  tps: 965.69065
+  dps: 1129.78697
+  tps: 968.10413
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 687.9414
-  tps: 536.83313
+  dps: 693.91647
+  tps: 539.45608
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 728.88268
-  tps: 574.94211
+  dps: 729.01793
+  tps: 575.23543
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_fury-Arms-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4380.34482
-  tps: 2677.61726
+  dps: 4382.20213
+  tps: 2682.87275
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_fury-Arms-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2268.12365
-  tps: 1326.70202
+  dps: 2252.94564
+  tps: 1318.04002
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_fury-Arms-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2572.13218
-  tps: 1506.97495
+  dps: 2553.95103
+  tps: 1494.05357
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_fury-Arms-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1147.17464
-  tps: 1054.27573
+  dps: 1158.3574
+  tps: 1067.44107
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_fury-Arms-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 822.36
-  tps: 708.18482
+  dps: 811.19635
+  tps: 700.08208
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_fury-Arms-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 850.15757
-  tps: 739.22577
+  dps: 858.97077
+  tps: 747.07867
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_fury-Arms-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4345.57261
-  tps: 2706.40995
+  dps: 4347.05254
+  tps: 2707.16227
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_fury-Arms-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2095.22745
-  tps: 1282.34179
+  dps: 2090.00655
+  tps: 1279.23413
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_fury-Arms-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2497.87631
-  tps: 1520.79995
+  dps: 2498.76877
+  tps: 1520.82843
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_fury-Arms-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1238.13841
-  tps: 1170.56037
+  dps: 1236.29898
+  tps: 1168.14284
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_fury-Arms-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 819.77497
-  tps: 743.05527
+  dps: 821.94299
+  tps: 743.74931
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_fury-Arms-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 850.63773
-  tps: 774.96489
+  dps: 862.36523
+  tps: 787.09226
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 5000.23977
-  tps: 2864.05614
+  dps: 4959.60938
+  tps: 2842.38463
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2304.65166
-  tps: 1256.39688
+  dps: 2316.38607
+  tps: 1262.79537
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2736.97347
-  tps: 1480.70186
+  dps: 2723.7634
+  tps: 1474.09941
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1355.7656
-  tps: 1221.73409
+  dps: 1353.41026
+  tps: 1221.33752
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 864.98695
-  tps: 703.41026
+  dps: 863.57984
+  tps: 703.10842
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 910.56204
-  tps: 741.76884
+  dps: 909.07041
+  tps: 741.49318
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 5167.12536
-  tps: 2897.36388
+  dps: 5182.47377
+  tps: 2908.16991
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2671.19234
-  tps: 1410.01195
+  dps: 2679.36619
+  tps: 1414.12323
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 3095.22712
-  tps: 1632.1413
+  dps: 3072.10175
+  tps: 1617.64243
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1377.10617
-  tps: 1191.1676
+  dps: 1369.01801
+  tps: 1184.5384
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 952.71988
-  tps: 734.60076
+  dps: 938.71259
+  tps: 725.27416
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p3_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 984.83272
-  tps: 767.02836
+  dps: 965.12874
+  tps: 753.46734
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_arms-Arms-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4644.2348
-  tps: 2815.65992
+  dps: 4676.53412
+  tps: 2833.21062
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_arms-Arms-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2350.31486
-  tps: 1369.65291
+  dps: 2345.8872
+  tps: 1366.15241
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_arms-Arms-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2552.82342
-  tps: 1491.42544
+  dps: 2539.00422
+  tps: 1482.74941
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_arms-Arms-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1171.14951
-  tps: 1073.04983
+  dps: 1174.3856
+  tps: 1074.57056
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_arms-Arms-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 793.51757
-  tps: 684.1784
+  dps: 786.97664
+  tps: 679.77288
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_arms-Arms-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 796.88161
-  tps: 695.78014
+  dps: 795.87556
+  tps: 694.58898
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_arms-Arms-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4276.37446
-  tps: 2656.47716
+  dps: 4255.37065
+  tps: 2640.79103
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_arms-Arms-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1715.11477
-  tps: 1055.82017
+  dps: 1722.37547
+  tps: 1059.44114
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_arms-Arms-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1952.83209
-  tps: 1193.22109
+  dps: 1947.12255
+  tps: 1189.80737
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_arms-Arms-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1126.56973
-  tps: 1068.67252
+  dps: 1128.78274
+  tps: 1069.9883
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_arms-Arms-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 662.39063
-  tps: 604.05982
+  dps: 659.65847
+  tps: 602.00845
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_arms-Arms-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 683.55364
-  tps: 627.58084
+  dps: 682.49483
+  tps: 626.74579
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4195.27216
-  tps: 2373.07494
+  dps: 4155.19227
+  tps: 2354.95973
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1755.68587
-  tps: 960.29498
+  dps: 1748.99815
+  tps: 956.60516
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2006.96437
-  tps: 1090.09408
+  dps: 1997.11852
+  tps: 1084.52894
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1095.05089
-  tps: 970.37667
+  dps: 1088.16594
+  tps: 966.3322
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 624.04563
-  tps: 507.69219
+  dps: 618.96473
+  tps: 503.95985
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 630.43254
-  tps: 518.49267
+  dps: 626.53408
+  tps: 515.10927
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4516.33366
-  tps: 2497.37016
+  dps: 4514.30864
+  tps: 2498.70882
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2098.7477
-  tps: 1099.36954
+  dps: 2081.90478
+  tps: 1090.92606
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2379.42953
-  tps: 1244.77906
+  dps: 2388.82805
+  tps: 1249.29903
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1082.09764
-  tps: 934.22388
+  dps: 1086.53414
+  tps: 937.26798
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 659.83401
-  tps: 513.65614
+  dps: 655.34735
+  tps: 510.38024
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 709.25828
-  tps: 559.72955
+  dps: 711.65334
+  tps: 561.33805
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_fury-Arms-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4472.36809
-  tps: 2735.16806
+  dps: 4462.24335
+  tps: 2727.12237
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_fury-Arms-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2273.20422
-  tps: 1331.35867
+  dps: 2275.56953
+  tps: 1330.98145
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_fury-Arms-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2624.20622
-  tps: 1536.93467
+  dps: 2640.77768
+  tps: 1546.95873
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_fury-Arms-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1142.99604
-  tps: 1050.80965
+  dps: 1135.35185
+  tps: 1045.36992
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_fury-Arms-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 808.10199
-  tps: 698.25076
+  dps: 804.4969
+  tps: 693.41814
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_fury-Arms-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 855.52208
-  tps: 743.25537
+  dps: 851.50208
+  tps: 738.43139
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_fury-Arms-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 4465.37434
-  tps: 2784.12934
+  dps: 4436.23022
+  tps: 2764.94997
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_fury-Arms-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2145.26963
-  tps: 1314.201
+  dps: 2148.35159
+  tps: 1316.09786
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_fury-Arms-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2526.20216
-  tps: 1537.15879
+  dps: 2554.34463
+  tps: 1554.17388
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_fury-Arms-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1228.25648
-  tps: 1160.94131
+  dps: 1232.62749
+  tps: 1165.08758
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_fury-Arms-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 820.42472
-  tps: 742.70605
+  dps: 818.70504
+  tps: 741.75816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_fury-Arms-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 851.03046
-  tps: 777.77512
+  dps: 858.34631
+  tps: 784.18186
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 5054.22792
-  tps: 2889.74846
+  dps: 5052.60041
+  tps: 2888.31099
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2377.29458
-  tps: 1296.40597
+  dps: 2370.63609
+  tps: 1292.77215
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2814.09107
-  tps: 1518.65355
+  dps: 2785.14205
+  tps: 1502.72644
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1338.61709
-  tps: 1208.57468
+  dps: 1316.65447
+  tps: 1191.83175
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 859.79421
-  tps: 698.84264
+  dps: 851.87986
+  tps: 692.64605
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 935.68343
-  tps: 762.60199
+  dps: 921.21913
+  tps: 751.39887
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 5322.09123
-  tps: 2979.17375
+  dps: 5305.18708
+  tps: 2966.61072
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2760.11855
-  tps: 1456.17896
+  dps: 2738.14009
+  tps: 1443.65074
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 3156.67263
-  tps: 1661.80916
+  dps: 3137.9647
+  tps: 1651.11207
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1363.81962
-  tps: 1178.20045
+  dps: 1352.87037
+  tps: 1171.09591
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 942.76579
-  tps: 726.78205
+  dps: 940.16122
+  tps: 724.03676
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p4_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1001.59857
-  tps: 778.71265
+  dps: 989.29829
+  tps: 769.05952
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_arms-Arms-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 5589.76884
-  tps: 3371.29577
+  dps: 5565.53875
+  tps: 3355.70708
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_arms-Arms-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2802.4953
-  tps: 1627.11093
+  dps: 2810.1125
+  tps: 1632.78529
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_arms-Arms-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 3062.75212
-  tps: 1781.8454
+  dps: 3052.26605
+  tps: 1775.59571
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_arms-Arms-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1595.63989
-  tps: 1430.77506
+  dps: 1582.62291
+  tps: 1420.03093
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_arms-Arms-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1104.86161
-  tps: 938.3409
+  dps: 1103.83559
+  tps: 937.90657
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_arms-Arms-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1141.69253
-  tps: 977.61274
+  dps: 1142.77223
+  tps: 979.02634
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_arms-Arms-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 5181.64477
-  tps: 3199.58766
+  dps: 5150.13697
+  tps: 3180.38165
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_arms-Arms-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2142.42505
-  tps: 1311.92909
+  dps: 2163.29277
+  tps: 1324.84507
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_arms-Arms-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2494.18477
-  tps: 1518.03392
+  dps: 2488.12013
+  tps: 1513.33967
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_arms-Arms-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1532.08018
-  tps: 1422.48594
+  dps: 1525.06475
+  tps: 1416.50272
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_arms-Arms-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 871.4664
-  tps: 788.60075
+  dps: 865.58903
+  tps: 783.04685
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_arms-Arms-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 902.06327
-  tps: 823.09288
+  dps: 901.84382
+  tps: 822.77942
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 5170.55735
-  tps: 2897.30459
+  dps: 5137.82467
+  tps: 2879.19472
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2179.59142
-  tps: 1185.01457
+  dps: 2175.83266
+  tps: 1184.25642
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_arms-DefaultTalents-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2501.83774
-  tps: 1348.56072
+  dps: 2481.64145
+  tps: 1338.13898
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1465.21924
-  tps: 1265.10691
+  dps: 1464.16892
+  tps: 1263.7204
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 836.87129
-  tps: 675.59798
+  dps: 829.88635
+  tps: 670.19383
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_arms-DefaultTalents-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 860.86511
-  tps: 698.2446
+  dps: 865.43125
+  tps: 701.94474
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 5533.81078
-  tps: 3033.14816
+  dps: 5541.09835
+  tps: 3038.82491
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2587.26867
-  tps: 1356.06449
+  dps: 2572.91104
+  tps: 1348.84372
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_arms-DefaultTalents-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 2964.95873
-  tps: 1548.09157
+  dps: 2956.05542
+  tps: 1545.53187
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1492.89439
-  tps: 1248.81983
+  dps: 1495.36209
+  tps: 1250.63026
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 905.84789
-  tps: 697.839
+  dps: 904.99956
+  tps: 697.31834
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_arms-DefaultTalents-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 969.72718
-  tps: 755.24698
+  dps: 967.39437
+  tps: 752.5887
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_fury-Arms-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 5352.62162
-  tps: 3256.16027
+  dps: 5371.73702
+  tps: 3267.51579
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_fury-Arms-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2742.22835
-  tps: 1604.79143
+  dps: 2729.65051
+  tps: 1597.71787
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_fury-Arms-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 3205.25592
-  tps: 1874.5741
+  dps: 3207.18342
+  tps: 1876.74773
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_fury-Arms-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1438.6542
-  tps: 1308.46154
+  dps: 1405.10873
+  tps: 1277.99184
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_fury-Arms-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1033.92963
-  tps: 885.12413
+  dps: 1040.68316
+  tps: 893.10252
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_fury-Arms-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1066.19328
-  tps: 919.83814
+  dps: 1074.73651
+  tps: 928.42629
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_fury-Arms-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 5294.13336
-  tps: 3273.67884
+  dps: 5304.90247
+  tps: 3281.46033
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_fury-Arms-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2639.35565
-  tps: 1610.26838
+  dps: 2626.70252
+  tps: 1601.92149
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_fury-Arms-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 3097.69709
-  tps: 1875.9951
+  dps: 3107.44543
+  tps: 1879.11081
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_fury-Arms-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1492.77346
-  tps: 1392.37913
+  dps: 1491.1547
+  tps: 1390.50457
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_fury-Arms-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 995.96017
-  tps: 897.73099
+  dps: 988.09392
+  tps: 891.78577
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_fury-Arms-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1036.64365
-  tps: 936.93555
+  dps: 1040.40793
+  tps: 940.71416
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 6030.93129
-  tps: 3410.63825
+  dps: 6084.35638
+  tps: 3441.09485
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 2911.56114
-  tps: 1574.93954
+  dps: 2896.8424
+  tps: 1569.26184
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_fury-DefaultTalents-Fury-arms-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 3480.27742
-  tps: 1865.83296
+  dps: 3492.1635
+  tps: 1872.17646
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1629.93718
-  tps: 1444.7689
+  dps: 1615.92383
+  tps: 1431.88702
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1034.25033
-  tps: 835.2867
+  dps: 1047.45633
+  tps: 845.35827
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_fury-DefaultTalents-Fury-arms-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1071.82043
-  tps: 866.91989
+  dps: 1069.25764
+  tps: 864.79637
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 6376.46596
-  tps: 3535.54786
+  dps: 6353.22193
+  tps: 3521.50913
   dtps: 4.65404
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 3345.6872
-  tps: 1760.1705
+  dps: 3333.504
+  tps: 1755.99693
   dtps: 5.1816
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_fury-DefaultTalents-Fury-fury-FullBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 3904.42992
-  tps: 2047.675
+  dps: 3918.17006
+  tps: 2056.31222
   dtps: 15.54481
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongMultiTarget"
  value: {
-  dps: 1675.98621
-  tps: 1422.20163
+  dps: 1656.93009
+  tps: 1406.46695
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-LongSingleTarget"
  value: {
-  dps: 1163.84449
-  tps: 895.38005
+  dps: 1154.90016
+  tps: 888.5823
  }
 }
 dps_results: {
  key: "TestDpsWarrior-Settings-Orc-p5_fury-DefaultTalents-Fury-fury-NoBuffs-25.0yards-ShortSingleTarget"
  value: {
-  dps: 1211.28294
-  tps: 938.53059
+  dps: 1210.662
+  tps: 936.85499
  }
 }
 dps_results: {
  key: "TestDpsWarrior-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 1682.23479
-  tps: 887.58314
+  dps: 1717.3345
+  tps: 906.38641
   dtps: 5.1816
  }
 }

@@ -228,7 +228,7 @@ func TestDeathfrostFollowsItsWeapon(t *testing.T) {
 			character.AutoAttacks.CancelAutoSwing(sim) // Only the hits below may proc.
 			want := 2 * character.AutoAttacks.MH().SwingSpeed / 60 * hits
 			check := func(when, hand string, swing *core.Spell, procs bool) {
-				got := float64(deathfrostProcs(sim, character, func() {
+				got := float64(deathfrostProcs(t, sim, character, func() {
 					for range hits {
 						character.OnSpellHitDealt(sim, swing, &core.SpellResult{Target: character.CurrentTarget, Outcome: core.OutcomeHit, Damage: 100})
 					}
@@ -279,8 +279,8 @@ func TestDeathfrostOnSpells(t *testing.T) {
 		{"hits of a proc", hit(magicProc), 26 * time.Second, 0},
 		{"Thunder Clap", hit(character.GetSpell(core.ActionID{SpellID: thunderClap})), 0, 0},
 	} {
-		stepFor(sim, tc.wait)
-		if got := deathfrostProcs(sim, character, func() {
+		core.StepFor(t, sim, tc.wait)
+		if got := deathfrostProcs(t, sim, character, func() {
 			for range 100 {
 				tc.roll()
 			}
@@ -288,14 +288,14 @@ func TestDeathfrostOnSpells(t *testing.T) {
 			t.Errorf("100 %s: %d procs, want %d", tc.name, got, tc.want)
 		}
 	}
-	if got := deathfrostProcs(sim, character, func() {
+	if got := deathfrostProcs(t, sim, character, func() {
 		for range 1000 {
 			hit(character.AutoAttacks.MHAuto())()
 		}
 	}); got < 2 {
 		t.Fatalf("1000 weapon hits: %d procs", got)
 	}
-	if got := deathfrostProcs(sim, character, func() {
+	if got := deathfrostProcs(t, sim, character, func() {
 		for range 100 {
 			hit(magic)()
 		}
@@ -311,7 +311,7 @@ func TestDeathfrostSpellChance(t *testing.T) {
 	for range fights {
 		sim, character := newGearFight(warriorPlayer(), slotItems{mainHandSlot: {Id: dragonmaw, Enchant: deathfrost}}, nil)
 		character.AutoAttacks.CancelAutoSwing(sim) // Only the hit below may proc.
-		procs += deathfrostProcs(sim, character, func() {
+		procs += deathfrostProcs(t, sim, character, func() {
 			character.OnSpellHitDealt(sim, &core.Spell{ProcMask: core.ProcMaskSpellDamage}, &core.SpellResult{Target: character.CurrentTarget, Outcome: core.OutcomeHit})
 		})
 	}
@@ -331,9 +331,9 @@ func TestDeathfrostIgnoresFireTotems(t *testing.T) {
 			}, slotItems{mainHandSlot: {Id: dragonmaw, Enchant: deathfrost}}, nil)
 			character.AutoAttacks.CancelAutoSwing(sim) // Only the totem may hit.
 			totem := character.GetSpell(core.ActionID{SpellID: spellID})
-			procs := deathfrostProcs(sim, character, func() {
+			procs := deathfrostProcs(t, sim, character, func() {
 				totem.Cast(sim, character.CurrentTarget)
-				stepFor(sim, 20*time.Second)
+				core.StepFor(t, sim, 20*time.Second)
 			})
 			if damage := totem.SpellMetrics[character.CurrentTarget.UnitIndex].TotalDamage; procs != 0 || damage == 0 {
 				t.Errorf("totem %d: %d procs and %.0f damage, want no proc and some damage", spellID, procs, damage)
@@ -369,18 +369,12 @@ func TestDeathfrostSlow(t *testing.T) {
 	check("Deathfrost gone", 1.1, 1)
 }
 
-func deathfrostProcs(sim *core.Simulation, character *core.Character, roll func()) int32 {
+func deathfrostProcs(t *testing.T, sim *core.Simulation, character *core.Character, roll func()) int32 {
 	metrics := &character.GetSpell(core.ActionID{SpellID: 46579}).SpellMetrics[character.CurrentTarget.UnitIndex]
 	before := metrics.Casts
 	roll()
-	stepFor(sim, time.Second/2)
+	core.StepFor(t, sim, time.Second/2)
 	return metrics.Casts - before
-}
-
-func stepFor(sim *core.Simulation, d time.Duration) {
-	for end := sim.CurrentTime + d; sim.CurrentTime < end; {
-		sim.Step()
-	}
 }
 
 // Four pieces of Wastewalker Armor or Doomplate Battlegear proc from melee hits that land, and from nothing else.
@@ -410,9 +404,7 @@ func TestHeroicResolutionProcs(t *testing.T) {
 			for range 1000 {
 				character.OnSpellHitDealt(sim, tc.spell, &core.SpellResult{Target: character.CurrentTarget, Outcome: tc.outcome, Damage: 100})
 			}
-			for end := sim.CurrentTime + time.Second; sim.CurrentTime < end; {
-				sim.Step()
-			}
+			core.StepFor(t, sim, time.Second)
 			if buff.IsActive() != tc.want {
 				t.Errorf("%s: after a thousand of a %s the buff is active: %v, want %v", name, tc.hit, buff.IsActive(), tc.want)
 			}

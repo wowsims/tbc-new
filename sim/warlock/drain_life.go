@@ -12,7 +12,7 @@ var drainLifeTick = drainLifeRank.Periodic.(shared.SpellDataPeriodic)
 var drainLifeCoeff = drainLifeTick.Coef
 
 func (warlock *Warlock) registerDrainLife() {
-	healthMetric := warlock.NewHealthMetrics(core.ActionID{SpellID: drainLifeRank.SpellID})
+	heal := warlock.RegisterLeechHeal(core.SpellConfig{SpellID: drainLifeRank.SpellID, SpellSchool: drainLifeRank.SpellSchool})
 	resultSlice := make(core.SpellResultSlice, 1)
 
 	cappedDmgBonus := 1.24
@@ -51,7 +51,7 @@ func (warlock *Warlock) registerDrainLife() {
 			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
 				dot.PeriodicDamageMultiplier = math.Max(1, math.Min(1+(soulSiphonPerAffliction*warlock.AfflictionCount(target)), cappedDmgBonus))
 				resultSlice[0] = dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
-				warlock.GainHealth(sim, resultSlice[0].Damage*warlock.PseudoStats.SelfHealingMultiplier, healthMetric)
+				heal(sim, resultSlice[0].Damage*warlock.PseudoStats.SelfHealingMultiplier)
 			},
 		},
 

@@ -83,10 +83,10 @@ func makeExclusiveFlatStatBuff(aura *Aura, stat stats.Stat, value float64, exclu
 	aura.NewExclusiveEffect(exclusiveCategory+stat.StatName()+"Add", false, ExclusiveEffect{
 		Priority: value,
 		OnGain: func(ee *ExclusiveEffect, sim *Simulation) {
-			ee.Aura.Unit.AddStatDynamic(sim, stat, value)
+			ee.Aura.Unit.AddStatDynamic(sim, stat, ee.Priority)
 		},
 		OnExpire: func(ee *ExclusiveEffect, sim *Simulation) {
-			ee.Aura.Unit.AddStatDynamic(sim, stat, -value)
+			ee.Aura.Unit.AddStatDynamic(sim, stat, -ee.Priority)
 		},
 	})
 }
@@ -1024,14 +1024,12 @@ func ManaSpringTotemAura(char *Character, improved bool) *Aura {
 		mp5Buff *= 1.25
 	}
 
-	return makeStatBuff(char, BuffConfig{
+	aura := makeStatBuff(char, BuffConfig{
 		Label:    "Mana Spring Totem",
 		ActionID: ActionID{SpellID: 25570},
-		Stats: []StatConfig{
-			{stats.MP5, mp5Buff, false},
-		},
-		ExclusiveCategory: ManaSpringTotemCategory,
 	})
+	NewManaEnergizeExclusiveEffect(aura, ManaSpringTotemCategory, mp5Buff)
+	return aura
 }
 
 const (
@@ -1561,13 +1559,13 @@ func BlessingOfWisdomAura(char *Character, improved bool) *Aura {
 		mp5Buff = math.Floor(mp5Buff * 1.20)
 	}
 
-	return makeStatBuff(char, BuffConfig{
+	return char.AttachManaEnergize(makeStatBuff(char, BuffConfig{
 		Label:    "Blessing of Wisdom",
 		ActionID: ActionID{SpellID: 25894},
 		Stats: []StatConfig{
 			{stats.MP5, mp5Buff, false},
 		},
-	})
+	}), mp5Buff)
 }
 
 ////////////////////////////
@@ -1712,40 +1710,35 @@ func registerInnervateCD(char *Character, numInnervates int32) {
 			},
 			AddAura: func(sim *Simulation, character *Character) {
 				innervateAura.Activate(sim)
-
-				// newRemainingUsages := int(sim.GetRemainingDuration() / InnervateCD)
-				// AddInnervateAura already accounts for 1 usage, which is why we subtract 1 less.
-				// character.ExpectedBonusMana -= expectedManaPerInnervate * MaxFloat(0, float64(remainingInnervateUsages-newRemainingUsages-1))
-				// remainingInnervateUsages = newRemainingUsages
-
 			},
 		},
 		numInnervates)
 }
 
-const innervateSpiritRegenMultiplier = 5.0
-
+// Innervate multiplies the Spirit-based regen by 5 and pays it at the full rate even while casting; MP5 stays as it
+// is (EV-0034). Its regen above the unit's own goes to its own row, tagged manaRegenBoostTag.
 func InnervateAura(character *Character, actionTag int32) *Aura {
 	actionID := ActionID{SpellID: 29166, Tag: actionTag}
-	manaMetrics := character.NewManaMetrics(actionID)
-	return character.GetOrRegisterAura(Aura{
+	aura := character.GetOrRegisterAura(Aura{
 		Label:    "Innervate-" + actionID.String(),
 		Tag:      InnervateAuraTag,
 		ActionID: actionID,
 		Duration: InnervateDuration,
 		OnGain: func(aura *Aura, sim *Simulation) {
 			character.PseudoStats.ForceFullSpiritRegen = true
-			character.PseudoStats.SpiritRegenMultiplier *= innervateSpiritRegenMultiplier
-			character.innervateManaMetrics = manaMetrics
-			character.UpdateManaRegenRates()
+			character.PseudoStats.SpiritRegenMultiplier *= 5.0
+			character.UpdateManaRegenRates(sim)
 		},
 		OnExpire: func(aura *Aura, sim *Simulation) {
 			character.PseudoStats.ForceFullSpiritRegen = false
-			character.PseudoStats.SpiritRegenMultiplier /= innervateSpiritRegenMultiplier
-			character.innervateManaMetrics = nil
-			character.UpdateManaRegenRates()
+			character.PseudoStats.SpiritRegenMultiplier /= 5.0
+			character.UpdateManaRegenRates(sim)
 		},
 	})
+	boost := character.ManaRegenBoost(aura)
+	boost.SpiritMult = 5
+	boost.ForcesFullSpiritRegen = true
+	return aura
 }
 
 func InspirationAura(unit *Unit, points int32) *Aura {

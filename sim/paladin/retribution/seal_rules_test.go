@@ -71,9 +71,7 @@ func TestSealOfLightAndWisdomProcPerMinute(t *testing.T) {
 		for range swings {
 			aura.OnSpellHitDealt(aura, sim, ret.AutoAttacks.MHAuto(), &core.SpellResult{Target: ret.CurrentTarget, Outcome: core.OutcomeHit, Damage: 1})
 		}
-		for end := sim.CurrentTime + core.SpellBatchWindow; sim.CurrentTime <= end; {
-			sim.Step()
-		}
+		core.StepFor(t, sim, 2*core.SpellBatchWindow)
 		casts := int32(0)
 		for _, metrics := range proc.SpellMetrics {
 			casts += metrics.Casts

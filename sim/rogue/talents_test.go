@@ -153,9 +153,7 @@ func TestWeaponSpecializationsAfterSwap(t *testing.T) {
 	} {
 		rogue.ItemSwap.SwapItems(sim, tc.set, false)
 		before := extraSwing.SpellMetrics[target.UnitIndex].Casts
-		for end := sim.CurrentTime + 15*time.Minute; sim.CurrentTime < end; {
-			sim.Step()
-		}
+		core.StepFor(t, sim, 15*time.Minute)
 		if procs := extraSwing.SpellMetrics[target.UnitIndex].Casts - before; (procs > 0) != tc.swordProcs {
 			t.Errorf("%s: %d extra swings", tc.weapon, procs)
 		}
@@ -193,9 +191,7 @@ func TestPremeditationPointsAreLostWhenUnused(t *testing.T) {
 				spell.SkipCastAndApplyEffects(sim, target)
 			}
 		}
-		for end := sim.CurrentTime + 11*time.Second; sim.CurrentTime < end; {
-			sim.Step()
-		}
+		core.StepFor(t, sim, 11*time.Second)
 		if got := rogue.ComboPoints(); got != tc.want {
 			t.Errorf("%s: %d combo points after 11 seconds, want %d", tc.name, got, tc.want)
 		}
@@ -209,9 +205,7 @@ func TestSealFateHearsGhostlyStrike(t *testing.T) {
 	target := sim.Encounter.ActiveTargetUnits[0]
 	rogue.AddStatsDynamic(sim, stats.Stats{stats.PhysicalHitPercent: 100, stats.PhysicalCritPercent: 200, stats.ExpertiseRating: 5000})
 	rogue.GetSpell(core.ActionID{SpellID: ghostlyStrike}).SkipCastAndApplyEffects(sim, target)
-	for end := sim.CurrentTime + time.Second; sim.CurrentTime < end; {
-		sim.Step()
-	}
+	core.StepFor(t, sim, time.Second)
 	if got := rogue.ComboPoints(); got != 2 {
 		t.Errorf("a critical Ghostly Strike gives %d combo points, want 2", got)
 	}
@@ -459,9 +453,7 @@ func TestPremeditationTakesBackWhatItAdded(t *testing.T) {
 		if got, want := rogue.ComboPoints(), min(points+2, 5); got != want {
 			t.Fatalf("%d combo points after Premeditation at %d, want %d", got, points, want)
 		}
-		for end := sim.CurrentTime + 11*time.Second; sim.CurrentTime < end; {
-			sim.Step()
-		}
+		core.StepFor(t, sim, 11*time.Second)
 		if got := rogue.ComboPoints(); got != points {
 			t.Errorf("%d combo points 11 seconds after Premeditation at %d, want %d", got, points, points)
 		}

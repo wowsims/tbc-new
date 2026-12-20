@@ -78,11 +78,7 @@ func TestAldorRegaliaShortensCooldowns(t *testing.T) {
 
 // Runs the fight on without the player's own swings.
 func passTime(sim *core.Simulation, duration time.Duration) {
-	for end := sim.CurrentTime + duration; sim.CurrentTime < end; {
-		if sim.Step() {
-			return
-		}
-	}
+	core.StepTo(sim, sim.CurrentTime+duration)
 }
 
 func spellWith(character *core.Character, matches func(*core.Spell) bool) *core.Spell {

@@ -52,7 +52,7 @@ func TestTwoPriestsWithVampiricTouch(t *testing.T) {
 		return mana / damage
 	}
 	for name, second := range map[string]string{"no spells": "", "Mind Flay": flay} {
-		if got := manaPerDamage(second); got == 0 || got > 0.05 {
+		if got := manaPerDamage(second); got == 0 || got > 0.05+1e-9 {
 			t.Errorf("the other priest casts %s: %.4f mana per point of damage, want some, and no more than 0.05", name, got)
 		}
 	}

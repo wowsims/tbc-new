@@ -8,6 +8,11 @@ import { CURRENT_PHASE, Phase } from '../../constants/other';
 import { Database } from '../database';
 import { buildWowheadTooltipDataset, wowheadEntityUrl, wowheadIconUrl, WowheadTooltipItemParams, WowheadTooltipSpellParams } from '../wowhead';
 
+// The tag on the mana a regen boost or an energize buff adds (manaRegenBoostTag in sim/core/mana.go). It names no source.
+const MANA_REGEN_BOOST_TAG = 99997;
+// The tag on a leech's heal on its caster (leechHealTag in sim/core/health.go).
+const LEECH_HEAL_TAG = 99996;
+
 type ActionIdOptions = {
 	itemId?: number;
 	spellId?: number;
@@ -240,6 +245,11 @@ export class ActionId {
 
 		let tag = this.tag;
 
+		if (tag === LEECH_HEAL_TAG) {
+			name += ' (Heal)';
+			tag = 0;
+		}
+
 		switch (baseName) {
 			case 'Minor Speed':
 				name = 'Minor Run Speed (8%)';
@@ -432,6 +442,7 @@ export class ActionId {
 			case 'Stormlash Totem':
 			case 'Unholy Frenzy':
 			case 'Power Infusion':
+				if (tag === MANA_REGEN_BOOST_TAG) break;
 				if (tag != -1) {
 					if (tag === playerIndex || playerIndex == undefined) {
 						name += ` (self)`;
@@ -606,7 +617,7 @@ export class ActionId {
 			default:
 				if (tag === -1) {
 					name += ' (External)';
-				} else if (tag) {
+				} else if (tag && tag !== MANA_REGEN_BOOST_TAG) {
 					name += ' (??)';
 				}
 				break;

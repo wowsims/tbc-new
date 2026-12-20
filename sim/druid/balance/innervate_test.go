@@ -25,9 +25,7 @@ func TestInnervateReportsItsMana(t *testing.T) {
 
 		druid := sim.Raid.Parties[0].Players[0].(*BalanceDruid)
 		stepTo := func(end time.Duration) {
-			for sim.CurrentTime < end {
-				sim.Step()
-			}
+			core.StepTo(sim, end)
 		}
 		stepTo(time.Second)
 		druid.PseudoStats.FiveSecondRuleRefreshTime = 11 * time.Second // Casting for the first half.

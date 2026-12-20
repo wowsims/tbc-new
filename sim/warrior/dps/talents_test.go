@@ -75,9 +75,7 @@ func TestWeaponSpecializationsAfterSwap(t *testing.T) {
 	} {
 		warrior.ItemSwap.SwapItems(sim, tc.set, false)
 		maceBefore, swordBefore := maceProc.SpellMetrics[target.UnitIndex].Casts, extraSwing.SpellMetrics[target.UnitIndex].Casts
-		for end := sim.CurrentTime + 15*time.Minute; sim.CurrentTime < end; {
-			sim.Step()
-		}
+		core.StepFor(t, sim, 15*time.Minute)
 		maceProcs, swordProcs := maceProc.SpellMetrics[target.UnitIndex].Casts-maceBefore, extraSwing.SpellMetrics[target.UnitIndex].Casts-swordBefore
 		if (maceProcs > 0) != tc.isMace || (swordProcs > 0) == tc.isMace {
 			t.Errorf("%s: %d Mace Specialization procs and %d extra swings", tc.weapon, maceProcs, swordProcs)
@@ -271,9 +269,7 @@ func TestEnrageCharges(t *testing.T) {
 	swing := war.AutoAttacks.MHAuto()
 	crit := func() {
 		war.OnSpellHitTaken(sim, target.AutoAttacks.MHAuto(), &core.SpellResult{Target: &war.Unit, Outcome: core.OutcomeCrit, Damage: 1})
-		for end := sim.CurrentTime + 100*time.Millisecond; sim.CurrentTime < end; {
-			sim.Step()
-		}
+		core.StepFor(t, sim, 100*time.Millisecond)
 	}
 	crit()
 	if stacks := war.EnrageAura.GetStacks(); stacks != 12 {
@@ -328,18 +324,14 @@ func TestEnrageTriggers(t *testing.T) {
 	} {
 		war.EnrageAura.Deactivate(sim)
 		war.OnSpellHitTaken(sim, tc.spell, &core.SpellResult{Target: &war.Unit, Outcome: tc.outcome, Damage: 1})
-		for end := sim.CurrentTime + 100*time.Millisecond; sim.CurrentTime < end; {
-			sim.Step()
-		}
+		core.StepFor(t, sim, 100*time.Millisecond)
 		if war.EnrageAura.IsActive() != tc.want {
 			t.Errorf("Enrage is active after a %s: %v, want %v", tc.name, war.EnrageAura.IsActive(), tc.want)
 		}
 	}
 	war.EnrageAura.Deactivate(sim)
 	war.OnPeriodicDamageTaken(sim, &core.Spell{Unit: target, ProcMask: core.ProcMaskSpellDamage}, &core.SpellResult{Target: &war.Unit, Outcome: core.OutcomeCrit, Damage: 1})
-	for end := sim.CurrentTime + 100*time.Millisecond; sim.CurrentTime < end; {
-		sim.Step()
-	}
+	core.StepFor(t, sim, 100*time.Millisecond)
 	if war.EnrageAura.IsActive() {
 		t.Error("Enrage is active after a tick that crits")
 	}
@@ -478,9 +470,7 @@ func TestRetaliationHitIsNoSwing(t *testing.T) {
 	for range 100 {
 		war.OnSpellHitDealt(sim, hit, &core.SpellResult{Target: target, Outcome: core.OutcomeHit, Damage: 1000})
 	}
-	for end := sim.CurrentTime + 2*core.SpellBatchWindow; sim.CurrentTime < end; { // The rage comes a batch window later.
-		sim.Step()
-	}
+	core.StepFor(t, sim, 2*core.SpellBatchWindow) // The rage comes a batch window later.
 	if got := war.CurrentRage(); got != rage {
 		t.Errorf("the hits gave %v rage, want none", got-rage)
 	}

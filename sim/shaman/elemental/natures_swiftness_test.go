@@ -33,9 +33,7 @@ func TestNaturesSwiftness(t *testing.T) {
 	if got := bolt.CastTime(); got != 0 || normal == 0 {
 		t.Fatalf("Lightning Bolt takes %v under Nature's Swiftness and %v without, want an instant only under it", got, normal)
 	}
-	for sim.CurrentTime < 10*time.Second {
-		sim.Step()
-	}
+	core.StepFor(t, sim, 10*time.Second-sim.CurrentTime)
 	bolt.Cast(sim, shaman.CurrentTarget)
 	if got := shaman.GetSpell(core.ActionID{SpellID: naturesSwiftness}).CD.TimeToReady(sim); got != 3*time.Minute {
 		t.Errorf("Nature's Swiftness is ready %v after the instant spell, want 3 minutes", got)
