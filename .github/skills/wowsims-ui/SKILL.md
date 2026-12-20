@@ -1,6 +1,6 @@
 ---
 name: wowsims-ui
-description: 'Work on the wowsims TBC frontend, ui/ (React 19 + TypeScript). Use when touching ui/sim (the Sim/Player/Raid/Encounter facades, the Zustand store in ui/sim/state, the store hooks in ui/sim/hooks, batching, persistence, the IndividualSimSettings envelope), ui/ui-kit, ui/features, ui/app, ui/i18n, ui/specs or ui/generated/proto; when an import trips the oxlint layer rules; or when a UI change needs verifying (type-check, lint, vitest, the golden snapshot harness, a dev-server or real-sim smoke). Start here, then open the one file under references/ that owns the subject — the routing table is in this file.'
+description: "Work on the wowsims TBC frontend, ui/ (React 19 + TypeScript). Use when touching ui/sim (the Sim/Player/Raid/Encounter facades, the Zustand store in ui/sim/state, the store hooks in ui/sim/hooks, batching, persistence, the IndividualSimSettings envelope), ui/ui-kit, ui/features, ui/app, ui/i18n, ui/specs or ui/generated/proto; when an import trips the oxlint layer rules; or when a UI change needs verifying (type-check, lint, vitest, the golden snapshot harness, a dev-server or real-sim smoke); also the power tools setting and what it gates (the run precision line, EP Target ±, the stat sweep, saved data transfer, the batch modes), the stat sweep and stat weights features, and the versus UI (mob type chips, the stats sheet's versus bonuses, the results' versus tags). Start here, then open the one file under references/ that owns the subject — the routing table is in this file. Batch work is wowsims-bulk-sim and the gem optimizer's model is wowsims-reforge-optimizer; their panels' layout and store wiring stay here."
 ---
 
 # wowsims-ui
@@ -19,7 +19,7 @@ TBC talents rather than MoP's row-gated trees.
 The view layer is **React 19**, and it is now the only dialect. The `tsx-vanilla` runtime that half
 of `ui/` used to be written in has been retired: the package is uninstalled, no file carries a
 `@jsxImportSource` pragma, and the shim they pointed at is deleted — along with the vanilla
-`Component`/`Input` stack and every picker built on it, tippy, and the `ui/index.ts` entry that
+`Component`/`Input` stack and every picker built on it, tippy, and the ui/index.ts entry that
 booted the old landing page. Bootstrap and SCSS are gone too, JavaScript and stylesheet both: there
 is no `.scss` file anywhere in `ui/`, both HTML entries link a single `ui/styles/style.css`, and
 `form-control`/`d-none`/`btn` are retired class names, not classes to reach for. Styling is Tailwind
@@ -32,6 +32,16 @@ Input, Button and Progress primitives the pickers are built on; **`react-tooltip
 tables, the log runner and `ui/ui-kit/VirtualList/`; **`react-i18next`** — `<Trans>` only where a
 locale string carries markup, `i18n.t` everywhere else; and **Zustand**, which is the whole subject
 of `references/state.md`.
+
+**Differences from WoWSims Forever's UI**, whose skill this one is kept in step with: TBC has no Storybook, so no
+stories, no Storybook config or design-system pages, and no Storybook build among the gates. There is no
+features-level inputs binding layer, and the talent picker has no broken-talent rules (`ui/sim/talents/` holds the trees
+and their configs). There are gems and a gem optimizer, and no enchant presets.
+
+**Use the kit component that already draws the markup.** Before writing a component, look in `ui/ui-kit/`: a block with
+a heading is `ContentBlock`, a tag is `Pill` or `Chip`, a dialog is `Dialog`, a menu is `Menu`. Pieces that look alike
+but work differently, a card that is a button and a tile that is a radio, keep their own markup rather than one
+component with an option for each.
 
 **This skill documents everything below the view layer.** There is no separate component-registry
 skill here — components and co-located CSS are covered by `ui/STYLING.md` and the layer map below.
@@ -67,6 +77,42 @@ The direction is **enforced, not conventional** — `.oxlintrc.json` fails the b
 Read the exact bans, and the three ways they surprise people, in `references/layers.md` before
 arguing with one.
 
+## Power tools and the run features
+
+**Power tools** is one setting, `ui.showPowerTools` in the store (`ui/sim/state/sim_store.ts`), off by default and
+kept in local storage under `SHOW_POWER_TOOLS_STORAGE_KEY` (`Sim.setShowPowerTools` in `ui/sim/sim.ts`). The
+Settings dialog toggles it (`ui/app/SettingsDialog/SettingsDialog.tsx`). A component reads it through
+`useUiStore('showPowerTools')`. What it gates:
+
+- the run precision line (`ui/app/IterationsPicker.tsx`): Target ± and its target, or a fixed count. Without power
+  tools a run takes the defaults (`Sim.getRunPrecision`), whatever is saved.
+- the stat weights' precision block (`ui/features/stat-weights/components/EpWeightsDialog/EpWeightsDialog.tsx`). EP runs
+  to a Target ± by default (`STAT_WEIGHTS_PRECISION_DEFAULTS` in `ui/sim/settings/stat_weight_settings.ts`); with power
+  tools the saved precision applies and the progress title reads the widest EP ± against the target.
+- the progress readout of a Target ± run (`ui/features/results/components/SimResultsPanel/SimProgress.tsx`): the widest ±
+  against the target in place of the iteration count.
+- the stat sweep (`ui/features/stat-sweep/`), never on a gear planner.
+- saved data export and import (`ui/features/saved-data-transfer/`).
+- the batch's mode menu, Top results and Compare encounters (`wowsims-bulk-sim`).
+
+A power tool's component returns nothing while the setting is off, and a run reads the defaults; turning the setting
+off never rewrites what is saved.
+
+**The stat sweep** sims a stat at steps either side of the current gear and charts each metric
+(`ui/features/stat-sweep/model/stat_sweep.ts` for the steps and the CSV, `ui/features/stat-sweep/model/run.ts` for the
+run, the history in `ui/sim/cache/stat_sweep_history.ts`). The backend runs one lane per step on the rounds engine
+(`StatSweepRule` in `proto/api.proto`, `sim/core/statsweep.go`).
+
+**The versus UI** shows stats and damage against creature types, which the sim reports per source:
+
+- the gear picker's chips (`ui/features/gear/components/VersusChips/`, state in `ui/features/gear/model/versus_state.ts`):
+  on, partial or off against the encounter's targets, and a click toggles the mob type
+  (`ui/features/encounter/hooks/useToggleMobType.ts`).
+- the stats sheet's versus bonuses
+  (`ui/features/character-stats/components/CharacterStats/VersusBonuses.tsx`).
+- the results' versus sources and the timeline's versus tag (`ui/features/results/components/VersusSources/`,
+  `ui/features/results/components/VersusTag/`), read off the combat log (`ui/sim/proto/combat_log/`).
+
 ## Which reference to open
 
 | You are…                                                                                                     | Open                            |
@@ -98,7 +144,7 @@ runs, and which gate catches which class of mistake.
 
 ## Working on this tree
 
-The port is finished: `ui/core`, `ui/scss` and the eleven per-class spec directories are gone, the
+The port is finished: ui/core, ui/scss and the eleven per-class spec directories are gone, the
 whole repo type-checks, and every gate in `references/verification.md` runs against the layout above.
 Two habits survive from the migration because they are about this machine, not about the port:
 
@@ -137,11 +183,12 @@ change, the way you would a stale comment.
 | `vite.config.mts`, `vite.build-workers.mts`, `tools/vite/spec_pages.mts`, the makefile's dist targets      | `references/running-locally.md`                |
 | `.oxfmtrc.json`, `ui/specs/**` authoring, or a decision recorded as settled                                | `references/conventions.md`                    |
 | `ui/styles/*.css`, a `ui-*` class, a class-hook gate, or how elements are located in tests/tools           | `ui/STYLING.md`                                |
+| what `showPowerTools` gates, the stat sweep or stat weights features, a versus component                   | "Power tools and the run features" above       |
 
 Then run the path check, which fails on any file this skill names that no longer exists:
 
 ```
-.github/skills/wowsims-ui/check_paths.sh
+sh .github/skills/check_paths.sh .github/skills/wowsims-ui
 ```
 
 There is no change log here any more. It was 73% of this file, it was a worse copy of
