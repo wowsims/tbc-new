@@ -86,25 +86,27 @@ func (value *APLValueAuraIsActive) Type() proto.APLValueType {
 	return proto.APLValueType_ValueTypeBool
 }
 func (value *APLValueAuraIsActive) GetBool(sim *Simulation) bool {
-	aura := value.aura.Get()
-	if reading := value.unit.readAura(sim, aura); reading.landing {
-		return reading.active
-	}
-	if value.includeReactionTime {
-		return aura.IsActive() && aura.TimeActive(sim) >= value.unit.ReactionTime
-	}
-	return aura.IsActive()
+	return value.unit.auraReadsActive(sim, value.aura.Get(), value.includeReactionTime)
 }
 func (value *APLValueAuraIsActive) String() string {
 	return fmt.Sprintf("Aura Active(%s)", value.aura.String())
 }
 
+// The aura as Aura Is Active reads it: as the unit's own cast leaves it, or up for the reaction time when asked.
+func (unit *Unit) auraReadsActive(sim *Simulation, aura *Aura, includeReactionTime bool) bool {
+	reading := unit.readAura(sim, aura)
+	if reading.landing || !includeReactionTime {
+		return reading.active
+	}
+	return reading.active && aura.TimeActive(sim) >= unit.ReactionTime
+}
+
 // The aura with one id on each target, read on the targets that are up, each copy as Aura Is Active reads it.
 // A target that is up without such an aura counts as one without it active.
 type targetAuras struct {
+	unit                *Unit
 	auraID              ActionID
 	auras               AuraArray
-	reactionTime        time.Duration
 	includeReactionTime bool
 }
 
@@ -122,18 +124,15 @@ func (rot *APLRotation) newTargetAuras(auraId *proto.ActionID, includeReactionTi
 		return nil
 	}
 	return &targetAuras{
+		unit:                rot.unit,
 		auraID:              actionID,
 		auras:               auras,
-		reactionTime:        rot.unit.ReactionTime,
 		includeReactionTime: includeReactionTime,
 	}
 }
 func (value *targetAuras) isActiveOn(sim *Simulation, target *Unit) bool {
 	aura := value.auras.Get(target)
-	if aura == nil || !aura.IsActive() {
-		return false
-	}
-	return !value.includeReactionTime || aura.TimeActive(sim) >= value.reactionTime
+	return aura != nil && value.unit.auraReadsActive(sim, aura, value.includeReactionTime)
 }
 
 type APLValueAuraIsActiveOnAllTargets struct {
