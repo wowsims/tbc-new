@@ -485,26 +485,6 @@ func (mb *manaBar) restartRegen() {
 	}
 }
 
-// Runs onTick at each mana tick, right after the tick's regen, so it reads the mana the tick leaves. For
-// a gain that comes with the regen, such as Aspect of the Viper's.
-func (unit *Unit) RegisterManaTickEffect(onTick func(sim *Simulation)) {
-	unit.RegisterResetEffect(func(sim *Simulation) {
-		pa := &PendingAction{
-			NextActionAt: sim.manaTicks.first + manaTickDuration,
-			Priority:     ActionPriorityRegen,
-		}
-		pa.OnAction = func(sim *Simulation) {
-			if unit.IsEnabled() {
-				unit.creditManaTicksTo(sim.CurrentTime)
-				onTick(sim)
-			}
-			pa.NextActionAt = sim.CurrentTime + manaTickDuration
-			sim.AddPendingAction(pa)
-		}
-		sim.AddPendingAction(pa)
-	})
-}
-
 // Returns the amount of time this Unit would need to wait in order to reach
 // the desired amount of mana, via mana regen.
 //
