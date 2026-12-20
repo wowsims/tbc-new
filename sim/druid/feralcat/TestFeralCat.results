@@ -55,8 +55,8 @@ character_stats_results: {
 stat_weights_results: {
  key: "TestFeralCat-StatWeights-Default"
  value: {
-  weights: 2.19998
-  weights: 3.29623
+  weights: 2.2
+  weights: 3.20943
   weights: 0
   weights: 0
   weights: 0
@@ -74,12 +74,12 @@ stat_weights_results: {
   weights: 0
   weights: 1
   weights: 0
-  weights: 0.99998
+  weights: 1
   weights: 0
-  weights: 2.24906
-  weights: 2.56896
-  weights: 0.45696
-  weights: 2.93405
+  weights: 2.1145
+  weights: 0.8508
+  weights: 0.45743
+  weights: 1.98113
   weights: 0
   weights: 0
   weights: 0
@@ -109,161 +109,161 @@ stat_weights_results: {
 dps_results: {
  key: "TestFeralCat-AllItems-AbacusofViolentOdds-28288"
  value: {
-  dps: 2453.78092
-  tps: 1249.9698
+  dps: 2447.35828
+  tps: 1246.64204
   dtps: 9.67974
-  hps: 69.83387
+  hps: 69.18364
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-AdamantineFigurine-27891"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-AdamantiteScope-2722"
  value: {
-  dps: 2461.53874
-  tps: 1253.34887
+  dps: 2456.40749
+  tps: 1250.82349
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-AegisofPreservation-19345"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-AncientAqirArtifact-33830"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-AncientCrystalTalisman-25620"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-AncientDraeneiArcaneRelic-31615"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-AncientDraeneiWarTalisman-31617"
  value: {
-  dps: 2422.39205
-  tps: 1233.88806
+  dps: 2412.83423
+  tps: 1229.13944
   dtps: 9.67974
-  hps: 70.09396
+  hps: 69.0536
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Arcanist'sStone-28223"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-ArcanoweaveVestments"
  value: {
-  dps: 2126.89839
-  tps: 1086.53003
+  dps: 2140.50238
+  tps: 1093.33634
   dtps: 9.67974
-  hps: 69.52413
+  hps: 68.9924
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-ArgussianCompass-27770"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 72.2802
+  hps: 71.2034
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-AshtongueTalismanofEquilibrium-32486"
  value: {
-  dps: 2416.31292
-  tps: 1230.87164
+  dps: 2412.33479
+  tps: 1228.91936
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-BadgeofTenacity-32658"
  value: {
-  dps: 2451.81581
-  tps: 1248.48574
+  dps: 2446.67931
+  tps: 1246.00425
   dtps: 9.67974
-  hps: 70.224
+  hps: 69.0536
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-BadgeoftheSwarmguard-21670"
  value: {
-  dps: 2438.36756
-  tps: 1241.83279
+  dps: 2433.26702
+  tps: 1239.32268
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-BandoftheEternalChampion-29301"
  value: {
-  dps: 2471.35543
-  tps: 1258.24436
+  dps: 2476.56574
+  tps: 1260.89289
   dtps: 9.67974
-  hps: 70.97191
+  hps: 71.10507
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-BandoftheEternalDefender-29297"
  value: {
-  dps: 2413.86921
-  tps: 1229.68399
+  dps: 2415.73089
+  tps: 1230.65797
   dtps: 9.67974
-  hps: 70.83876
+  hps: 70.57244
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-BandoftheEternalRestorer-29309"
  value: {
-  dps: 2419.94486
-  tps: 1232.64526
+  dps: 2415.73089
+  tps: 1230.61115
   dtps: 9.67974
-  hps: 69.83387
+  hps: 69.57133
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-BandoftheEternalSage-29305"
  value: {
-  dps: 2420.77373
-  tps: 1233.09395
+  dps: 2415.73089
+  tps: 1230.63976
   dtps: 9.94377
   hps: 69.57133
  }
@@ -271,98 +271,98 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-AllItems-BangleofEndlessBlessings-28370"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-BattlecastGarb"
  value: {
-  dps: 2034.36426
-  tps: 1039.49709
+  dps: 2020.76115
+  tps: 1032.62566
   dtps: 9.67974
-  hps: 72.00667
+  hps: 71.32089
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Battlemaster'sAlacrity-35327"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Battlemaster'sAudacity-34049"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Battlemaster'sCruelty-34163"
  value: {
-  dps: 2434.1926
-  tps: 1239.76321
+  dps: 2429.49014
+  tps: 1237.40676
   dtps: 9.67974
-  hps: 70.35404
+  hps: 69.31369
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Battlemaster'sDepravity-34162"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.94377
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Battlemaster'sDetermination-33832"
  value: {
-  dps: 2442.27001
-  tps: 1243.77231
+  dps: 2437.31662
+  tps: 1241.33533
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Battlemaster'sPerseverance-34050"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Berserker'sCall-33831"
  value: {
-  dps: 2474.2796
-  tps: 1259.68107
+  dps: 2469.07964
+  tps: 1257.12155
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Biznicks247x128Accurascope-2523"
  value: {
-  dps: 2461.53874
-  tps: 1253.34887
+  dps: 2456.40749
+  tps: 1250.82349
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-BlackenedNaaruSliver-34427"
  value: {
-  dps: 2499.08893
-  tps: 1272.74745
+  dps: 2481.53879
+  tps: 1263.80294
   dtps: 9.67974
   hps: 67.49307
  }
@@ -370,251 +370,251 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-AllItems-Bladefist'sBreadth-28041"
  value: {
-  dps: 2436.85226
-  tps: 1241.07478
+  dps: 2427.87008
+  tps: 1236.62254
   dtps: 9.67974
-  hps: 70.224
+  hps: 69.0536
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-BlazefuryMedallion-17111"
  value: {
-  dps: 2436.11372
-  tps: 1240.71263
-  dtps: 9.44935
-  hps: 70.52489
+  dps: 2431.86602
+  tps: 1238.65722
+  dtps: 9.33467
+  hps: 69.73396
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-BraidedEterniumChain-24114"
  value: {
-  dps: 2440.00252
-  tps: 1242.6762
+  dps: 2431.64476
+  tps: 1238.54725
   dtps: 9.67974
-  hps: 69.70382
+  hps: 68.66347
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-BroochoftheImmortalKing-32534"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-ChainoftheTwilightOwl-24121"
  value: {
-  dps: 2428.07523
-  tps: 1236.7599
+  dps: 2415.57636
+  tps: 1230.5439
   dtps: 9.67974
-  hps: 69.70382
+  hps: 68.66347
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-CharmofAlacrity-25787"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-CircletofArcaneMight-24123"
  value: {
-  dps: 2134.59322
-  tps: 1089.06422
+  dps: 2143.83594
+  tps: 1093.76461
   dtps: 9.67974
-  hps: 71.10987
+  hps: 71.51467
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-CommendationofKael'thas-34473"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 73.65253
+  hps: 72.55529
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Coren'sLuckyCoin-281743"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-CoreofAr'kelos-29776"
  value: {
-  dps: 2448.42178
-  tps: 1246.82974
+  dps: 2443.35817
+  tps: 1244.33798
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-CoronetofVerdantFlame-24122"
  value: {
-  dps: 2138.38171
-  tps: 1091.0396
+  dps: 2139.67964
+  tps: 1091.65975
   dtps: 9.67974
-  hps: 71.338
+  hps: 71.0688
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-CrystalforgedTrinket-32654"
  value: {
-  dps: 2447.73302
-  tps: 1246.48742
+  dps: 2442.85896
+  tps: 1244.08987
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Dabiri'sEnigma-30300"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-DarkIronSmokingPipe-281735"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-DarkmoonCard:Crusade-31856"
  value: {
-  dps: 2454.67716
-  tps: 1249.93866
+  dps: 2449.69276
+  tps: 1247.48627
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-DarkmoonCard:Vengeance-31858"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 73.29453
+  hps: 72.20262
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-DarkmoonCard:Wrath-31857"
  value: {
-  dps: 2421.44371
-  tps: 1233.42701
+  dps: 2418.27794
+  tps: 1231.85524
   dtps: 9.67974
-  hps: 70.35404
+  hps: 69.70382
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-DirebrewHops-281748"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-DraconicInfusedEmblem-22268"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Dragonmaw-28438"
  value: {
-  dps: 2461.53874
-  tps: 1253.34887
+  dps: 2456.40749
+  tps: 1250.82349
   dtps: 9.67974
-  hps: 70.43053
+  hps: 69.38129
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-DragonspineTrophy-28830"
  value: {
-  dps: 2459.37969
-  tps: 1253.07997
+  dps: 2463.68628
+  tps: 1255.14626
   dtps: 9.67974
-  hps: 68.40338
+  hps: 69.57378
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Dragonstrike-28439"
  value: {
-  dps: 2461.53874
-  tps: 1253.34887
+  dps: 2456.40749
+  tps: 1250.82349
   dtps: 9.67974
-  hps: 71.08687
+  hps: 70.02784
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-DrakefistHammer-28437"
  value: {
-  dps: 2461.53874
-  tps: 1253.34887
+  dps: 2456.40749
+  tps: 1250.82349
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-EarringofSoulfulMeditation-30665"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Earthstrike-21180"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-EmblemofPerseverance-25996"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 71.86253
+  hps: 70.79196
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-EmptyMugofDirebrew-281739"
  value: {
-  dps: 2478.32123
-  tps: 1261.68976
+  dps: 2473.10428
+  tps: 1259.1218
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Enchant2HWeapon-GreaterImpact-963"
  value: {
-  dps: 2425.31202
-  tps: 1235.35754
+  dps: 2428.1881
+  tps: 1236.8217
   dtps: 9.67974
   hps: 68.79351
  }
@@ -622,44 +622,44 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-AllItems-EnchantBoots-Boar'sSpeed-2940"
  value: {
-  dps: 2455.99063
-  tps: 1250.59146
+  dps: 2453.26533
+  tps: 1249.27212
   dtps: 9.67974
-  hps: 70.29938
+  hps: 69.38129
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-EnchantCloak-Subtlety-2621"
  value: {
-  dps: 2450.94735
-  tps: 1223.72253
+  dps: 2446.89679
+  tps: 1221.80535
   dtps: 9.67974
-  hps: 69.57378
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-EnchantGloves-Threat-2613"
  value: {
-  dps: 2451.21829
-  tps: 1272.59499
+  dps: 2444.32573
+  tps: 1269.14629
   dtps: 9.67974
-  hps: 69.70382
+  hps: 68.66347
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-EnchantWeapon-Crusader-1900"
  value: {
-  dps: 2439.05868
-  tps: 1242.18963
-  dtps: 9.76658
+  dps: 2441.99313
+  tps: 1243.6828
+  dtps: 9.75032
   hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-EnchantWeapon-Deathfrost-3273"
  value: {
-  dps: 2433.43917
-  tps: 1239.39674
+  dps: 2436.28723
+  tps: 1240.84697
   dtps: 9.81088
   hps: 68.79351
  }
@@ -667,8 +667,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-AllItems-EnchantWeapon-Demonslaying-912"
  value: {
-  dps: 2425.31202
-  tps: 1235.35754
+  dps: 2428.1881
+  tps: 1236.8217
   dtps: 9.67974
   hps: 68.79351
  }
@@ -676,8 +676,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-AllItems-EnchantWeapon-Executioner-3225"
  value: {
-  dps: 2470.05204
-  tps: 1257.59333
+  dps: 2473.26004
+  tps: 1259.22246
   dtps: 9.67974
   hps: 68.79351
  }
@@ -685,8 +685,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-AllItems-EnchantWeapon-LesserBeastslayer-853"
  value: {
-  dps: 2425.31202
-  tps: 1235.35754
+  dps: 2428.1881
+  tps: 1236.8217
   dtps: 9.67974
   hps: 68.79351
  }
@@ -694,8 +694,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-AllItems-EnchantWeapon-LesserElementalSlayer-854"
  value: {
-  dps: 2425.31202
-  tps: 1235.35754
+  dps: 2428.1881
+  tps: 1236.8217
   dtps: 9.67974
   hps: 68.79351
  }
@@ -703,8 +703,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-AllItems-EnchantWeapon-MinorBeastslayer-249"
  value: {
-  dps: 2425.31202
-  tps: 1235.35754
+  dps: 2428.1881
+  tps: 1236.8217
   dtps: 9.67974
   hps: 68.79351
  }
@@ -712,71 +712,71 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-AllItems-EnchantWeapon-Mongoose-2673"
  value: {
-  dps: 2476.28807
-  tps: 1260.88329
+  dps: 2452.51481
+  tps: 1248.9173
   dtps: 9.67974
-  hps: 68.53342
+  hps: 68.66347
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-EssenceoftheMartyr-29376"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-EyeofMagtheridon-28789"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-EyeofMoam-21473"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-EyeoftheDead-23047"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-EyeoftheNight-24116"
  value: {
-  dps: 2424.98372
-  tps: 1235.21186
+  dps: 2416.61081
+  tps: 1231.07538
   dtps: 10.25285
-  hps: 69.70382
+  hps: 68.66347
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-FelSkin"
  value: {
-  dps: 2293.84356
-  tps: 1170.10987
+  dps: 2287.38379
+  tps: 1166.79572
   dtps: 9.67974
-  hps: 62.60104
+  hps: 62.7212
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-FelsteelShieldSpike-2714"
  value: {
-  dps: 2425.31202
-  tps: 1235.35754
+  dps: 2428.1881
+  tps: 1236.8217
   dtps: 9.67974
   hps: 68.79351
  }
@@ -784,467 +784,467 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-AllItems-Figurine-CrimsonSerpent-35700"
  value: {
-  dps: 2421.65412
-  tps: 1233.54202
+  dps: 2411.33741
+  tps: 1228.43311
   dtps: 9.67974
-  hps: 73.25169
+  hps: 72.16244
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Figurine-DawnstoneCrab-24125"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Figurine-EmpyreanTortoise-35693"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Figurine-LivingRubySerpent-24126"
  value: {
-  dps: 2419.15298
-  tps: 1232.30306
+  dps: 2412.65651
+  tps: 1229.09145
   dtps: 9.67974
-  hps: 72.17569
+  hps: 71.10244
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Figurine-NightseyePanther-24128"
  value: {
-  dps: 2441.11659
-  tps: 1243.19906
+  dps: 2436.07583
+  tps: 1240.71866
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Figurine-ShadowsongPanther-35702"
  value: {
-  dps: 2460.80545
-  tps: 1252.98442
+  dps: 2455.85658
+  tps: 1250.54969
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-FigurineoftheColossus-27529"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-FrostscytheofLordAhune-278953"
  value: {
-  dps: 2468.00384
-  tps: 1256.51869
+  dps: 2459.34906
+  tps: 1252.24792
   dtps: 9.94377
-  hps: 72.83324
+  hps: 71.75022
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Gladiator'sRefuge"
  value: {
-  dps: 1750.32685
-  tps: 897.99132
+  dps: 1720.20395
+  tps: 882.91747
   dtps: 9.94377
-  hps: 77.27182
+  hps: 76.9664
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Gladiator'sSanctuary"
  value: {
-  dps: 2112.57098
-  tps: 1077.6875
+  dps: 2097.45355
+  tps: 1070.16386
   dtps: 9.94377
-  hps: 79.87689
+  hps: 80.17831
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Gladiator'sWildhide"
  value: {
-  dps: 1733.21548
-  tps: 889.36365
+  dps: 1714.57126
+  tps: 880.03581
   dtps: 10.10007
-  hps: 76.2548
+  hps: 76.1032
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-GlowingCrystalInsignia-25619"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-GlyphofDeflection-23040"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-GnomereganAuto-Blocker600-29387"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Gri'lek'sCharmofValor-19952"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-HandofJustice-11815"
  value: {
-  dps: 2421.47225
-  tps: 1233.43582
+  dps: 2416.56673
+  tps: 1231.02264
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Hazza'rah'sCharmofDestruction-19957"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Hazza'rah'sCharmofHealing-19958"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Hazza'rah'sCharmofMagic-19959"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-HeartoftheScale-13164"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Heartrazor-29962"
  value: {
-  dps: 2476.73043
-  tps: 1260.89423
+  dps: 2468.91906
+  tps: 1257.02388
   dtps: 9.67974
-  hps: 72.13018
+  hps: 71.19342
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-HeavenlyInspiration-30293"
  value: {
-  dps: 2418.92494
-  tps: 1232.15669
+  dps: 2410.5564
+  tps: 1228.01759
   dtps: 9.67974
-  hps: 69.96391
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-HexShrunkenHead-33829"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-HibernationCrystal-20636"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-IconofUnyieldingCourage-28121"
  value: {
-  dps: 2437.08053
-  tps: 1241.19314
+  dps: 2431.94384
+  tps: 1238.66506
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-IconoftheSilverCrescent-29370"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-IdolofBrutality-23198"
  value: {
-  dps: 2390.11424
-  tps: 1217.85089
+  dps: 2384.28656
+  tps: 1214.9794
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-IdolofFeralShadows-28372"
  value: {
-  dps: 2407.8446
-  tps: 1226.66288
+  dps: 2402.07769
+  tps: 1223.82158
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-IdolofTerror-33509"
  value: {
-  dps: 2392.96891
-  tps: 1219.29022
+  dps: 2389.79517
+  tps: 1217.7069
   dtps: 9.67974
-  hps: 69.96391
+  hps: 68.92356
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-IdolofUrsoc-27744"
  value: {
-  dps: 2390.11424
-  tps: 1217.85089
+  dps: 2384.28656
+  tps: 1214.9794
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-IdoloftheAvenger-31025"
  value: {
-  dps: 2390.11424
-  tps: 1217.85089
+  dps: 2384.28656
+  tps: 1214.9794
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-IdoloftheBeast-25667"
  value: {
-  dps: 2397.16622
-  tps: 1221.35572
+  dps: 2390.95486
+  tps: 1218.29354
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-IdoloftheMoon-23197"
  value: {
-  dps: 2390.11424
-  tps: 1217.85089
+  dps: 2384.28656
+  tps: 1214.9794
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-IdoloftheRavenGoddess-32387"
  value: {
-  dps: 2390.11424
-  tps: 1217.85089
+  dps: 2384.28656
+  tps: 1214.9794
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-IdoloftheWhiteStag-32257"
  value: {
-  dps: 2393.33134
-  tps: 1219.44979
+  dps: 2387.60474
+  tps: 1216.62853
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-IdoloftheWild-28064"
  value: {
-  dps: 2390.37342
-  tps: 1217.9797
+  dps: 2384.5059
+  tps: 1215.08841
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-ImbuedNetherweave"
  value: {
-  dps: 2074.44946
-  tps: 1060.634
+  dps: 2081.42403
+  tps: 1064.04284
   dtps: 9.94377
-  hps: 66.52587
+  hps: 67.17553
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-InfinityBlade-30312"
  value: {
-  dps: 2496.7163
-  tps: 1270.82721
+  dps: 2487.34891
+  tps: 1266.18351
   dtps: 9.67974
-  hps: 72.564
+  hps: 71.3546
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-IvoryIdoloftheMoongoddess-27518"
  value: {
-  dps: 2390.11424
-  tps: 1217.85089
+  dps: 2384.28656
+  tps: 1214.9794
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-JomGabbar-23570"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-KhoriumScope-2723"
  value: {
-  dps: 2461.53874
-  tps: 1253.34887
+  dps: 2456.40749
+  tps: 1250.82349
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-KissoftheSpider-22954"
  value: {
-  dps: 2437.70052
-  tps: 1241.91711
+  dps: 2425.7607
+  tps: 1235.897
   dtps: 9.67974
-  hps: 69.18364
+  hps: 69.31369
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-LivingRootoftheWildheart-30664"
  value: {
-  dps: 2447.617
-  tps: 1246.48593
+  dps: 2439.32178
+  tps: 1242.14044
   dtps: 9.67974
-  hps: 69.44373
+  hps: 69.83387
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Loatheb'sReflection-23042"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.38965
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-MadnessoftheBetrayer-32505"
  value: {
-  dps: 2455.66555
-  tps: 1250.42989
+  dps: 2450.79025
+  tps: 1248.03173
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-MalorneHarness"
  value: {
-  dps: 2071.40114
-  tps: 1057.75026
+  dps: 2080.31444
+  tps: 1062.32746
   dtps: 9.67974
-  hps: 70.28089
+  hps: 69.46996
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-MalorneRegalia"
  value: {
-  dps: 1737.79452
-  tps: 891.61888
+  dps: 1708.74283
+  tps: 877.07741
   dtps: 10.00681
-  hps: 66.15427
+  hps: 66.28631
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Mana-EtchedRegalia"
  value: {
-  dps: 1705.31851
-  tps: 875.22135
+  dps: 1686.49464
+  tps: 865.87617
   dtps: 10.59676
-  hps: 66.45364
+  hps: 66.7184
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-MasqueradeGown-28578"
  value: {
-  dps: 2261.63372
-  tps: 1153.56417
+  dps: 2269.01837
+  tps: 1157.23907
   dtps: 9.67974
-  hps: 68.13547
+  hps: 67.74833
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-MementoofTyrande-32496"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-MindQuickeningGem-19339"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-MoongladeRaiment"
  value: {
-  dps: 1913.38803
-  tps: 979.00492
+  dps: 1876.09451
+  tps: 960.36776
   dtps: 9.87933
   hps: 64.97649
  }
@@ -1252,224 +1252,224 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-AllItems-Moroes'LuckyPocketWatch-28528"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-NatPagle'sBrokenReel-19947"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-NaturalAlignmentCrystal-19344"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-NetherweaveVestments"
  value: {
-  dps: 1865.67092
-  tps: 956.80338
+  dps: 1889.1259
+  tps: 968.56328
   dtps: 9.67974
-  hps: 65.51253
+  hps: 64.84676
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-NordrassilHarness"
  value: {
-  dps: 2046.14828
-  tps: 1044.5932
+  dps: 2020.25682
+  tps: 1031.70458
   dtps: 9.67974
-  hps: 71.92573
+  hps: 72.90527
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-NordrassilRegalia"
  value: {
-  dps: 1736.6774
-  tps: 891.07395
+  dps: 1718.43503
+  tps: 881.97666
   dtps: 10.10007
-  hps: 68.09502
+  hps: 67.95964
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Oathbound'sDragonhideBattlegear"
  value: {
-  dps: 1848.43807
-  tps: 946.38261
+  dps: 1833.80169
+  tps: 939.08778
   dtps: 9.67974
-  hps: 67.3792
+  hps: 66.9844
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Oathbound'sKodohideBattlegear"
  value: {
-  dps: 1710.6922
-  tps: 878.00514
+  dps: 1691.11277
+  tps: 868.2536
   dtps: 9.87933
-  hps: 67.53613
+  hps: 66.8648
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Oathbound'sWyrmhideBattlegear"
  value: {
-  dps: 1711.33863
-  tps: 878.23391
+  dps: 1696.0181
+  tps: 870.66072
   dtps: 9.67974
-  hps: 66.57778
+  hps: 67.1104
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-OgreMauler'sBadge-25628"
  value: {
-  dps: 2431.17787
-  tps: 1238.25952
+  dps: 2426.25001
+  tps: 1235.83523
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Oshu'gunRelic-25634"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-PendantofFrozenFlame-24092"
  value: {
-  dps: 2424.98372
-  tps: 1235.21186
+  dps: 2416.61081
+  tps: 1231.07538
   dtps: 9.10979
-  hps: 70.89493
+  hps: 69.8368
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-PendantofShadow'sEnd-24097"
  value: {
-  dps: 2424.98372
-  tps: 1235.21186
+  dps: 2416.61081
+  tps: 1231.07538
   dtps: 9.67974
-  hps: 70.89493
+  hps: 69.8368
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-PendantofThawing-24093"
  value: {
-  dps: 2424.98372
-  tps: 1235.21186
+  dps: 2416.61081
+  tps: 1231.07538
   dtps: 9.67974
-  hps: 70.89493
+  hps: 69.8368
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-PendantofWithering-24095"
  value: {
-  dps: 2424.98372
-  tps: 1235.21186
+  dps: 2416.61081
+  tps: 1231.07538
   dtps: 9.67974
-  hps: 70.89493
+  hps: 69.8368
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-PendantoftheNullRune-24098"
  value: {
-  dps: 2424.98372
-  tps: 1235.21186
+  dps: 2416.61081
+  tps: 1231.07538
   dtps: 9.67974
-  hps: 70.89493
+  hps: 69.8368
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-PendantoftheVioletEye-28727"
  value: {
-  dps: 2420.72554
-  tps: 1233.07645
+  dps: 2412.14467
+  tps: 1228.83129
   dtps: 9.67974
-  hps: 69.96391
+  hps: 68.92356
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-PrimalIntent"
  value: {
-  dps: 2307.05103
-  tps: 1176.12249
+  dps: 2326.55379
+  tps: 1185.83964
   dtps: 9.67974
-  hps: 68.20573
+  hps: 68.33467
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-PrimalMooncloth"
  value: {
-  dps: 2120.71068
-  tps: 1083.48177
+  dps: 2120.3602
+  tps: 1083.34543
   dtps: 9.67974
-  hps: 60.6884
+  hps: 60.10373
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Prismcharm-15867"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-PrismofInnerCalm-30621"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Quagmirran'sEye-27683"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-RaggedJohn'sNeverendingCup-15873"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-RegalProtectorate-28042"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-RobeoftheElderScribes-28602"
  value: {
-  dps: 2262.88582
-  tps: 1154.17199
+  dps: 2270.11982
+  tps: 1157.79567
   dtps: 9.87933
   hps: 67.53798
  }
@@ -1477,413 +1477,413 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-AllItems-RodoftheSunKing-29996"
  value: {
-  dps: 2479.56347
-  tps: 1262.30716
+  dps: 2474.39073
+  tps: 1259.76117
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Romulo'sPoisonVial-28579"
  value: {
-  dps: 2421.66466
-  tps: 1233.53145
+  dps: 2416.77799
+  tps: 1231.12764
   dtps: 9.80896
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-RuneofForce-25994"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 71.86253
+  hps: 70.79196
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-ScarabofDisplacement-30629"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-ScaraboftheInfiniteCycle-28190"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-ScrollsofBlindingLight-19343"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Scryer'sBloodgem-29132"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-SextantofUnstableCurrents-30626"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.94377
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Shadow'sEmbrace"
  value: {
-  dps: 2091.10106
-  tps: 1068.7889
+  dps: 2098.50235
+  tps: 1072.48003
   dtps: 9.67974
-  hps: 65.46369
+  hps: 64.8318
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-ShadowmoonInsignia-32501"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-ShardofContempt-34472"
  value: {
-  dps: 2492.49575
-  tps: 1268.67723
+  dps: 2486.88325
+  tps: 1265.87623
   dtps: 9.67974
-  hps: 69.96391
+  hps: 69.18364
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Shiffar'sNexus-Horn-28418"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.87933
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-ShiftingNaaruSliver-34429"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Slayer'sCrest-23041"
  value: {
-  dps: 2457.33855
-  tps: 1251.26137
+  dps: 2452.2256
+  tps: 1248.7451
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-SoulclothEmbrace"
  value: {
-  dps: 2072.81032
-  tps: 1059.67602
+  dps: 2092.32157
+  tps: 1069.44231
   dtps: 9.67974
-  hps: 65.7146
+  hps: 66.229
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-SpellstrikeInfusion"
  value: {
-  dps: 2028.54182
-  tps: 1036.49795
+  dps: 2015.7656
+  tps: 1030.0293
   dtps: 9.94377
-  hps: 67.8832
+  hps: 68.27333
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-SpyglassoftheHiddenFleet-30620"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 72.51887
+  hps: 71.43851
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-StabilitzedEterniumScope-2724"
  value: {
-  dps: 2461.53874
-  tps: 1253.34887
+  dps: 2456.40749
+  tps: 1250.82349
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-StaffofNaturalFury-31334"
  value: {
-  dps: 2746.31645
-  tps: 1393.81868
+  dps: 2733.59971
+  tps: 1387.25304
   dtps: 9.67974
-  hps: 72.05613
+  hps: 70.98467
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-StaffoftheQirajiProphets-21128"
  value: {
-  dps: 2464.9159
-  tps: 1255.03786
+  dps: 2459.68865
+  tps: 1252.45964
   dtps: 9.45533
-  hps: 71.13316
+  hps: 70.20418
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Starkiller'sBauble-30340"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-StarofSha'naar-25995"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 71.86253
+  hps: 70.79196
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-SteelyNaaruSliver-34428"
  value: {
-  dps: 2466.10243
-  tps: 1255.57033
+  dps: 2453.73932
+  tps: 1249.32147
   dtps: 9.67974
-  hps: 69.44373
+  hps: 68.92356
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-StrengthoftheClefthoof"
  value: {
-  dps: 2051.26853
-  tps: 1049.07251
+  dps: 2065.00382
+  tps: 1055.89895
   dtps: 9.67974
-  hps: 67.60233
+  hps: 67.07727
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-SyphonoftheNathrezim-32262"
  value: {
-  dps: 2478.87021
-  tps: 1261.96261
+  dps: 2473.69907
+  tps: 1259.41741
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-TalismanofAscendance-22678"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-TalismanofEphemeralPower-18820"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-TerokkarTabletofPrecision-25937"
  value: {
-  dps: 2422.64892
-  tps: 1234.02062
+  dps: 2417.76133
+  tps: 1231.61635
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-TerokkarTabletofVim-25936"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-TheBladefist-29348"
  value: {
-  dps: 2130.73356
-  tps: 1089.38699
+  dps: 2117.12971
+  tps: 1082.44609
   dtps: 9.67974
-  hps: 65.4368
+  hps: 65.31287
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-TheLightningCapacitor-28785"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-TheLionHornofStormwind-14557"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-TheNightBlade-31331"
  value: {
-  dps: 2461.53874
-  tps: 1253.34887
+  dps: 2456.40749
+  tps: 1250.82349
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-TheRestrainedEssenceofSapphiron-23046"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-TheSkullofGul'dan-32483"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-ThickDraenicArmor"
  value: {
-  dps: 2115.93243
-  tps: 1081.04788
+  dps: 2138.36409
+  tps: 1092.38328
   dtps: 9.67974
-  hps: 67.47813
+  hps: 67.2176
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-ThunderheartHarness"
  value: {
-  dps: 2295.92146
-  tps: 1170.3099
+  dps: 2270.72335
+  tps: 1157.77617
   dtps: 9.94377
-  hps: 76.9892
+  hps: 76.54673
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-ThunderheartRegalia"
  value: {
-  dps: 1604.80035
-  tps: 825.74531
+  dps: 1590.27559
+  tps: 818.46641
   dtps: 10.22784
-  hps: 63.99438
+  hps: 63.86133
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Timbal'sFocusingCrystal-34470"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-TomeofDiabolicRemedy-33828"
  value: {
-  dps: 2418.94862
-  tps: 1232.15887
+  dps: 2412.65651
+  tps: 1229.04771
   dtps: 9.67974
-  hps: 69.70382
+  hps: 68.92356
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-TsunamiTalisman-30627"
  value: {
-  dps: 2453.99471
-  tps: 1249.60486
+  dps: 2445.45688
+  tps: 1245.33195
   dtps: 9.67974
-  hps: 70.35404
+  hps: 69.44373
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-UnitingCharm-25633"
  value: {
-  dps: 2431.17787
-  tps: 1238.25952
+  dps: 2426.25001
+  tps: 1235.83523
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-VengeanceoftheIllidari-28040"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.87933
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Warp-ScarabBrooch-27828"
  value: {
-  dps: 2419.20518
-  tps: 1232.2823
+  dps: 2410.04609
+  tps: 1227.75264
   dtps: 9.67974
-  hps: 69.96391
+  hps: 69.0536
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-WastewalkerArmor"
  value: {
-  dps: 1884.61462
-  tps: 964.18312
+  dps: 1863.60321
+  tps: 953.77129
   dtps: 9.67974
-  hps: 68.27062
+  hps: 68.66909
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-WhitemendWisdom"
  value: {
-  dps: 2038.01464
-  tps: 1041.25994
+  dps: 2029.30731
+  tps: 1036.88747
   dtps: 9.67974
   hps: 68.79833
  }
@@ -1891,96 +1891,96 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-AllItems-WindhawkArmor"
  value: {
-  dps: 2162.24316
-  tps: 1104.19067
+  dps: 2169.75709
+  tps: 1107.94567
   dtps: 9.94377
-  hps: 65.36978
+  hps: 64.99264
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-WorldBreaker-30090"
  value: {
-  dps: 2501.05449
-  tps: 1272.98819
+  dps: 2495.83229
+  tps: 1270.41762
   dtps: 9.67974
-  hps: 73.29453
+  hps: 72.20262
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-WrathofCenarius-21190"
  value: {
-  dps: 2413.86921
-  tps: 1229.68399
+  dps: 2415.73089
+  tps: 1230.65797
   dtps: 9.67974
-  hps: 67.94231
+  hps: 67.68689
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-WrathofSpellfire"
  value: {
-  dps: 2112.86033
-  tps: 1079.57854
+  dps: 2117.28519
+  tps: 1081.83165
   dtps: 9.94377
-  hps: 60.8614
+  hps: 60.1578
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Wushoolay'sCharmofNature-19955"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-Xi'ri'sGift-29179"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.94377
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-AllItems-ZandalarianHeroBadge-19948"
  value: {
-  dps: 2414.53966
-  tps: 1229.99033
+  dps: 2409.6501
+  tps: 1227.58507
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-Average-Default"
  value: {
-  dps: 2455.05558
-  tps: 1250.27513
+  dps: 2448.57279
+  tps: 1246.979
   dtps: 9.69523
-  hps: 69.71086
+  hps: 69.51613
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 702.29528
-  tps: 349.04075
+  dps: 702.38269
+  tps: 349.0842
   hps: 67.02213
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 702.29528
-  tps: 349.04075
+  dps: 702.38269
+  tps: 349.0842
   hps: 67.02213
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 789.71837
-  tps: 392.49003
+  dps: 789.98059
+  tps: 392.62036
   hps: 68.8692
  }
 }
@@ -2011,73 +2011,73 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2715.03745
-  tps: 1950.15214
+  dps: 2708.43107
+  tps: 1945.8865
   dtps: 8.63811
-  hps: 69.39693
+  hps: 69.52887
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2444.82567
-  tps: 1245.11729
+  dps: 2438.00641
+  tps: 1241.679
   dtps: 9.67974
-  hps: 69.39693
+  hps: 69.52887
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2570.27332
-  tps: 1306.98595
+  dps: 2547.145
+  tps: 1295.4055
   dtps: 19.67646
-  hps: 72.0356
+  hps: 71.244
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 804.94228
-  tps: 574.06028
-  hps: 39.6328
+  dps: 799.47486
+  tps: 570.15239
+  hps: 38.948
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 804.94228
-  tps: 574.06028
-  hps: 39.6328
+  dps: 799.47486
+  tps: 570.15239
+  hps: 38.948
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 947.99355
-  tps: 676.19942
+  dps: 945.02145
+  tps: 674.08923
   hps: 41.3448
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 702.29528
-  tps: 349.04075
+  dps: 702.38269
+  tps: 349.0842
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 702.29528
-  tps: 349.04075
+  dps: 702.38269
+  tps: 349.0842
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 789.71837
-  tps: 392.49003
+  dps: 789.98059
+  tps: 392.62036
  }
 }
 dps_results: {
@@ -2104,69 +2104,69 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_6p-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2748.01386
-  tps: 1966.54141
+  dps: 2740.00117
+  tps: 1961.57684
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_6p-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2477.80208
-  tps: 1261.50656
+  dps: 2469.5765
+  tps: 1257.36934
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_6p-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2604.6367
-  tps: 1324.06455
+  dps: 2578.56376
+  tps: 1311.02063
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_6p-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 810.36978
-  tps: 577.91381
+  dps: 805.32418
+  tps: 574.3054
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_6p-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 810.36978
-  tps: 577.91381
+  dps: 805.32418
+  tps: 574.3054
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_6p-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 958.44242
-  tps: 683.61812
+  dps: 955.85316
+  tps: 681.77974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 693.56256
-  tps: 344.70059
+  dps: 693.64905
+  tps: 344.74358
   hps: 67.32049
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 693.56256
-  tps: 344.70059
+  dps: 693.64905
+  tps: 344.74358
   hps: 67.32049
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 780.08906
-  tps: 387.70426
+  dps: 780.34853
+  tps: 387.83322
   hps: 69.4492
  }
 }
@@ -2197,73 +2197,73 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2684.30609
-  tps: 1935.0934
+  dps: 2684.09247
+  tps: 1933.38829
   dtps: 8.63811
-  hps: 69.71529
+  hps: 69.84833
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2414.09431
-  tps: 1229.85454
+  dps: 2413.66781
+  tps: 1229.56262
   dtps: 9.67974
-  hps: 69.71529
+  hps: 69.84833
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2543.38537
-  tps: 1293.62402
+  dps: 2527.44316
+  tps: 1285.6459
   dtps: 19.67646
-  hps: 72.24313
+  hps: 71.844
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 810.75448
-  tps: 578.18695
+  dps: 805.31167
+  tps: 574.29652
   hps: 39.836
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 810.75448
-  tps: 578.18695
+  dps: 805.31167
+  tps: 574.29652
   hps: 39.836
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 951.98697
-  tps: 679.03475
-  hps: 42.0876
+  dps: 958.74143
+  tps: 683.83041
+  hps: 41.3082
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 693.56256
-  tps: 344.70059
+  dps: 693.64905
+  tps: 344.74358
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 693.56256
-  tps: 344.70059
+  dps: 693.64905
+  tps: 344.74358
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 780.08906
-  tps: 387.70426
+  dps: 780.34853
+  tps: 387.83322
  }
 }
 dps_results: {
@@ -2290,69 +2290,69 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_9p-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2716.91985
-  tps: 1951.30243
+  dps: 2715.30475
+  tps: 1948.90079
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_9p-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2446.70807
-  tps: 1246.06358
+  dps: 2444.88009
+  tps: 1245.07512
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_9p-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2576.67986
-  tps: 1310.17138
+  dps: 2558.59188
+  tps: 1301.12682
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_9p-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 816.38555
-  tps: 582.18501
+  dps: 811.32881
+  tps: 578.56869
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_9p-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 816.38555
-  tps: 582.18501
+  dps: 811.32881
+  tps: 578.56869
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_alt_9p-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 962.51825
-  tps: 686.51196
+  dps: 968.27953
+  tps: 690.60246
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 704.50249
-  tps: 350.13774
+  dps: 704.73728
+  tps: 350.25443
   hps: 63.3842
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 704.50249
-  tps: 350.13774
+  dps: 704.73728
+  tps: 350.25443
   hps: 63.3842
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 788.8361
-  tps: 392.05154
+  dps: 789.54046
+  tps: 392.40161
   hps: 64.7328
  }
 }
@@ -2383,73 +2383,73 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2734.11268
-  tps: 1957.9307
+  dps: 2733.73279
+  tps: 1958.85576
   dtps: 8.63811
-  hps: 65.4684
+  hps: 64.6102
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2466.02382
-  tps: 1255.56768
+  dps: 2465.43105
+  tps: 1255.32876
   dtps: 9.67974
-  hps: 65.4684
+  hps: 64.6102
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2648.22517
-  tps: 1345.68858
+  dps: 2628.12635
+  tps: 1335.71238
   dtps: 19.67646
-  hps: 67.3074
+  hps: 66.5718
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 792.17327
-  tps: 564.99429
-  hps: 36.49458
+  dps: 789.93636
+  tps: 563.38005
+  hps: 35.80018
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 792.17327
-  tps: 564.99429
-  hps: 36.49458
+  dps: 789.93636
+  tps: 563.38005
+  hps: 35.80018
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 938.83223
-  tps: 669.69488
-  hps: 37.4976
+  dps: 936.92501
+  tps: 668.34076
+  hps: 37.03467
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 704.50249
-  tps: 350.13774
+  dps: 704.73728
+  tps: 350.25443
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 704.50249
-  tps: 350.13774
+  dps: 704.73728
+  tps: 350.25443
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 788.8361
-  tps: 392.05154
+  dps: 789.54046
+  tps: 392.40161
  }
 }
 dps_results: {
@@ -2476,69 +2476,69 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_6p-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2767.8656
-  tps: 1974.7059
+  dps: 2766.02931
+  tps: 1974.90714
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_6p-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2499.77675
-  tps: 1272.34288
+  dps: 2497.72758
+  tps: 1271.38013
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_6p-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2684.19869
-  tps: 1363.56742
+  dps: 2660.97382
+  tps: 1352.03758
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_6p-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 797.25641
-  tps: 568.60332
+  dps: 795.60643
+  tps: 567.4058
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_6p-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 797.25641
-  tps: 568.60332
+  dps: 795.60643
+  tps: 567.4058
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_6p-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 947.7845
-  tps: 676.05099
+  dps: 946.99297
+  tps: 675.48901
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 694.8251
-  tps: 345.32808
+  dps: 695.05767
+  tps: 345.44366
   hps: 63.9198
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 694.8251
-  tps: 345.32808
+  dps: 695.05767
+  tps: 345.44366
   hps: 63.9198
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 778.85986
-  tps: 387.09335
+  dps: 779.55757
+  tps: 387.44011
   hps: 65.415
  }
 }
@@ -2569,73 +2569,73 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2708.79196
-  tps: 1946.02453
+  dps: 2715.86449
+  tps: 1950.23455
   dtps: 8.63811
-  hps: 65.7888
+  hps: 65.9134
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2440.7031
-  tps: 1243.01719
+  dps: 2447.56276
+  tps: 1246.46118
   dtps: 9.67974
-  hps: 65.7888
+  hps: 65.9134
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2616.93454
-  tps: 1330.23887
+  dps: 2599.77434
+  tps: 1321.66033
   dtps: 19.67646
-  hps: 68.4054
+  hps: 67.284
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 795.67407
-  tps: 567.50589
-  hps: 36.704
+  dps: 796.193
+  tps: 567.82227
+  hps: 37.1776
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 795.67407
-  tps: 567.50589
-  hps: 36.704
+  dps: 796.193
+  tps: 567.82227
+  hps: 37.1776
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 948.15507
-  tps: 676.3141
-  hps: 38.5984
+  dps: 950.60593
+  tps: 678.05421
+  hps: 38.1248
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 694.8251
-  tps: 345.32808
+  dps: 695.05767
+  tps: 345.44366
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 694.8251
-  tps: 345.32808
+  dps: 695.05767
+  tps: 345.44366
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 778.85986
-  tps: 387.09335
+  dps: 779.55757
+  tps: 387.44011
  }
 }
 dps_results: {
@@ -2662,70 +2662,70 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_9p-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2741.69636
-  tps: 1962.37801
+  dps: 2747.84952
+  tps: 1966.13111
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_9p-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2473.60751
-  tps: 1259.37068
+  dps: 2479.54778
+  tps: 1262.35774
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_9p-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2651.39509
-  tps: 1347.36576
+  dps: 2632.38997
+  tps: 1337.8703
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_9p-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 801.22201
-  tps: 571.44493
+  dps: 801.63659
+  tps: 571.68721
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_9p-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 801.22201
-  tps: 571.44493
+  dps: 801.63659
+  tps: 571.68721
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_bis_9p-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 958.7976
-  tps: 683.8703
+  dps: 960.43031
+  tps: 685.02952
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 713.97045
-  tps: 354.84331
-  hps: 67.49307
+  dps: 714.50927
+  tps: 355.11111
+  hps: 67.75316
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 713.97045
-  tps: 354.84331
-  hps: 67.49307
+  dps: 714.50927
+  tps: 355.11111
+  hps: 67.75316
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 801.09487
-  tps: 398.14415
-  hps: 68.66347
+  dps: 802.76614
+  tps: 398.97477
+  hps: 69.0536
  }
 }
 dps_results: {
@@ -2755,73 +2755,73 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2729.6276
-  tps: 1955.90717
+  dps: 2724.70922
+  tps: 1953.95994
   dtps: 8.63811
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2461.53874
-  tps: 1253.34887
+  dps: 2456.40749
+  tps: 1250.82349
   dtps: 9.67974
-  hps: 69.83387
+  hps: 68.79351
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2608.6278
-  tps: 1326.00869
+  dps: 2570.32686
+  tps: 1306.98603
   dtps: 19.67646
-  hps: 72.5648
+  hps: 70.224
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 796.05131
-  tps: 567.7477
-  hps: 40.45587
+  dps: 793.05114
+  tps: 565.59155
+  hps: 39.95227
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 796.05131
-  tps: 567.7477
-  hps: 40.45587
+  dps: 793.05114
+  tps: 565.59155
+  hps: 39.95227
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 931.06879
-  tps: 664.18284
-  hps: 42.0506
+  dps: 930.35527
+  tps: 663.67624
+  hps: 41.2952
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 713.97045
-  tps: 354.84331
+  dps: 714.50927
+  tps: 355.11111
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 713.97045
-  tps: 354.84331
+  dps: 714.50927
+  tps: 355.11111
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 801.09487
-  tps: 398.14415
+  dps: 802.76614
+  tps: 398.97477
  }
 }
 dps_results: {
@@ -2848,70 +2848,70 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_6p-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2763.86922
-  tps: 1972.92526
+  dps: 2757.16166
+  tps: 1970.0888
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_6p-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2495.78037
-  tps: 1270.36696
+  dps: 2488.85992
+  tps: 1266.95235
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_6p-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2645.54281
-  tps: 1344.35545
+  dps: 2601.56849
+  tps: 1322.51312
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_6p-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 800.96083
-  tps: 571.23345
+  dps: 798.63028
+  tps: 569.55273
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_6p-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 800.96083
-  tps: 571.23345
+  dps: 798.63028
+  tps: 569.55273
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_6p-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 939.76039
-  tps: 670.35388
+  dps: 940.29591
+  tps: 670.73409
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 705.13047
-  tps: 350.44984
-  hps: 68.39902
+  dps: 705.66501
+  tps: 350.71551
+  hps: 68.66311
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 705.13047
-  tps: 350.44984
-  hps: 68.39902
+  dps: 705.66501
+  tps: 350.71551
+  hps: 68.66311
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 790.89847
-  tps: 393.07654
-  hps: 69.71947
+  dps: 792.5569
+  tps: 393.90078
+  hps: 70.1156
  }
 }
 dps_results: {
@@ -2941,73 +2941,73 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2708.6636
-  tps: 1945.48806
+  dps: 2704.84468
+  tps: 1944.70393
   dtps: 8.63811
-  hps: 70.64378
+  hps: 69.85151
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2440.57474
-  tps: 1242.92976
+  dps: 2436.54294
+  tps: 1240.98165
   dtps: 9.67974
-  hps: 70.64378
+  hps: 69.85151
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2581.96804
-  tps: 1312.75879
+  dps: 2557.32786
+  tps: 1300.52553
   dtps: 19.67646
-  hps: 73.28467
+  hps: 71.304
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 801.85978
-  tps: 571.89775
-  hps: 40.62707
+  dps: 799.85467
+  tps: 570.42205
+  hps: 41.22704
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 801.85978
-  tps: 571.89775
-  hps: 40.62707
+  dps: 799.85467
+  tps: 570.42205
+  hps: 41.22704
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 941.16369
-  tps: 671.35022
-  hps: 42.94127
+  dps: 943.99131
+  tps: 673.35783
+  hps: 42.427
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 705.13047
-  tps: 350.44984
+  dps: 705.66501
+  tps: 350.71551
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 705.13047
-  tps: 350.44984
+  dps: 705.66501
+  tps: 350.71551
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 790.89847
-  tps: 393.07654
+  dps: 792.5569
+  tps: 393.90078
  }
 }
 dps_results: {
@@ -3034,69 +3034,69 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_9p-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2742.77027
-  tps: 1962.43907
+  dps: 2736.80916
+  tps: 1960.59028
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_9p-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2474.68142
-  tps: 1259.88078
+  dps: 2468.50742
+  tps: 1256.868
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_9p-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2618.19831
-  tps: 1330.76523
+  dps: 2588.4263
+  tps: 1315.98145
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_9p-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 807.22319
-  tps: 575.70576
+  dps: 805.26018
+  tps: 574.25996
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_9p-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 807.22319
-  tps: 575.70576
+  dps: 805.26018
+  tps: 574.25996
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p1_realistic_9p-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 951.6997
-  tps: 678.83078
+  dps: 953.75148
+  tps: 680.28755
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 779.78229
-  tps: 387.5518
-  hps: 71.61613
+  dps: 780.37789
+  tps: 387.84781
+  hps: 71.75307
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 779.78229
-  tps: 387.5518
-  hps: 71.61613
+  dps: 780.37789
+  tps: 387.84781
+  hps: 71.75307
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 876.27065
-  tps: 435.50651
+  dps: 878.01904
+  tps: 436.37546
   hps: 73.1224
  }
 }
@@ -3127,73 +3127,73 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2826.16554
-  tps: 2002.95437
+  dps: 2801.58966
+  tps: 1989.54642
   dtps: 8.63811
-  hps: 73.80707
+  hps: 72.84853
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2558.48254
-  tps: 1301.48333
+  dps: 2533.69378
+  tps: 1289.10363
   dtps: 9.67974
-  hps: 73.80707
+  hps: 72.84853
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2701.80434
-  tps: 1372.39344
+  dps: 2688.57478
+  tps: 1365.79345
   dtps: 19.67646
-  hps: 75.5872
+  hps: 75.998
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 843.72583
-  tps: 601.62264
-  hps: 44.26638
+  dps: 834.29765
+  tps: 594.87656
+  hps: 44.08607
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 843.72583
-  tps: 601.62264
-  hps: 44.26638
+  dps: 834.29765
+  tps: 594.87656
+  hps: 44.08607
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 981.9959
-  tps: 700.34109
+  dps: 979.64902
+  tps: 698.67481
   hps: 45.16793
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 779.78229
-  tps: 387.5518
+  dps: 780.37789
+  tps: 387.84781
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 779.78229
-  tps: 387.5518
+  dps: 780.37789
+  tps: 387.84781
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 876.27065
-  tps: 435.50651
+  dps: 878.01904
+  tps: 436.37546
  }
 }
 dps_results: {
@@ -3220,69 +3220,69 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_6p-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2861.57406
-  tps: 2020.55241
+  dps: 2836.82693
+  tps: 2007.05934
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_6p-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2593.89106
-  tps: 1319.08136
+  dps: 2568.93105
+  tps: 1306.61655
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_6p-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2740.77573
-  tps: 1391.76222
+  dps: 2726.01174
+  tps: 1384.39962
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_6p-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 849.5663
-  tps: 605.76937
+  dps: 840.98725
+  tps: 599.62618
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_6p-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 849.5663
-  tps: 605.76937
+  dps: 840.98725
+  tps: 599.62618
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_6p-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 991.76203
-  tps: 707.27504
+  dps: 990.49941
+  tps: 706.37858
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 763.20365
-  tps: 379.31222
-  hps: 70.70549
+  dps: 763.79339
+  tps: 379.60531
+  hps: 70.8412
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 763.20365
-  tps: 379.31222
-  hps: 70.70549
+  dps: 763.79339
+  tps: 379.60531
+  hps: 70.8412
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 858.61986
-  tps: 426.73407
+  dps: 860.35066
+  tps: 427.59428
   hps: 72.46973
  }
 }
@@ -3313,26 +3313,26 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2785.22424
-  tps: 1982.55208
+  dps: 2762.98726
+  tps: 1970.56658
   dtps: 8.63811
-  hps: 73.01258
+  hps: 71.92689
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2517.54125
-  tps: 1281.13278
+  dps: 2495.09138
+  tps: 1269.92851
   dtps: 9.67974
-  hps: 73.01258
+  hps: 71.92689
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2665.77836
-  tps: 1354.48035
+  dps: 2651.11128
+  tps: 1347.17409
   dtps: 19.67646
   hps: 75.31967
  }
@@ -3340,46 +3340,46 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 847.86901
-  tps: 604.53827
-  hps: 43.45369
+  dps: 842.19214
+  tps: 600.50768
+  hps: 43.80987
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 847.86901
-  tps: 604.53827
-  hps: 43.45369
+  dps: 842.19214
+  tps: 600.50768
+  hps: 43.80987
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 983.71943
-  tps: 701.5648
-  hps: 45.14553
+  dps: 982.5075
+  tps: 700.70433
+  hps: 45.41267
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 763.20365
-  tps: 379.31222
+  dps: 763.79339
+  tps: 379.60531
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 763.20365
-  tps: 379.31222
+  dps: 763.79339
+  tps: 379.60531
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 858.61986
-  tps: 426.73407
+  dps: 860.35066
+  tps: 427.59428
  }
 }
 dps_results: {
@@ -3406,69 +3406,69 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_9p-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2820.03519
-  tps: 1999.85312
+  dps: 2797.70698
+  tps: 1987.82228
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_9p-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2552.35219
-  tps: 1298.43382
+  dps: 2529.8111
+  tps: 1287.18421
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_9p-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2704.16378
-  tps: 1373.55791
+  dps: 2687.96974
+  tps: 1365.49275
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_9p-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 853.76889
-  tps: 608.72718
+  dps: 848.70462
+  tps: 605.13155
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_9p-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 853.76889
-  tps: 608.72718
+  dps: 848.70462
+  tps: 605.13155
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_9p-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 995.36463
-  tps: 709.83289
+  dps: 994.45442
+  tps: 709.18664
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 770.54292
-  tps: 382.95983
+  dps: 770.80666
+  tps: 383.09091
   hps: 72.32638
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 770.54292
-  tps: 382.95983
+  dps: 770.80666
+  tps: 383.09091
   hps: 72.32638
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 864.75671
-  tps: 429.78408
+  dps: 865.54231
+  tps: 430.17453
   hps: 74.13107
  }
 }
@@ -3499,73 +3499,73 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2750.80731
-  tps: 1955.28606
+  dps: 2780.87601
+  tps: 1971.99372
   dtps: 8.63811
-  hps: 74.26989
+  hps: 73.99224
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2482.44441
-  tps: 1263.18161
+  dps: 2512.25004
+  tps: 1278.08319
   dtps: 9.67974
-  hps: 74.26989
+  hps: 73.99224
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2632.57944
-  tps: 1337.44304
+  dps: 2626.10584
+  tps: 1334.33602
   dtps: 19.67646
-  hps: 76.62987
+  hps: 75.79693
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 822.62383
-  tps: 586.64022
-  hps: 45.04733
+  dps: 819.47594
+  tps: 584.35315
+  hps: 44.49573
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 822.62383
-  tps: 586.64022
-  hps: 45.04733
+  dps: 819.47594
+  tps: 584.35315
+  hps: 44.49573
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 971.36579
-  tps: 692.79371
-  hps: 46.6102
+  dps: 960.23322
+  tps: 684.88959
+  hps: 44.6796
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 770.54292
-  tps: 382.95983
+  dps: 770.80666
+  tps: 383.09091
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 770.54292
-  tps: 382.95983
+  dps: 770.80666
+  tps: 383.09091
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 864.75671
-  tps: 429.78408
+  dps: 865.54231
+  tps: 430.17453
  }
 }
 dps_results: {
@@ -3592,70 +3592,70 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_6p-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2782.12865
-  tps: 1970.85277
+  dps: 2813.68461
+  tps: 1988.29959
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_6p-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2513.76575
-  tps: 1278.74832
+  dps: 2545.05863
+  tps: 1294.38906
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_6p-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2667.52966
-  tps: 1354.8133
+  dps: 2661.92353
+  tps: 1352.13741
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_6p-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 828.6497
-  tps: 590.91859
+  dps: 825.09587
+  tps: 588.3433
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_6p-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 828.6497
-  tps: 590.91859
+  dps: 825.09587
+  tps: 588.3433
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_6p-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 980.28502
-  tps: 699.12637
+  dps: 970.38832
+  tps: 692.0997
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 761.43934
-  tps: 378.43535
-  hps: 72.02502
+  dps: 762.03593
+  tps: 378.73186
+  hps: 72.30311
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 761.43934
-  tps: 378.43535
-  hps: 72.02502
+  dps: 762.03593
+  tps: 378.73186
+  hps: 72.30311
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 854.95144
-  tps: 424.91086
-  hps: 73.41547
+  dps: 856.70283
+  tps: 425.78131
+  hps: 73.8326
  }
 }
 dps_results: {
@@ -3685,73 +3685,73 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2726.39121
-  tps: 1944.55757
+  dps: 2750.23202
+  tps: 1957.58588
   dtps: 8.63811
-  hps: 74.52782
+  hps: 73.97164
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2458.02831
-  tps: 1251.11713
+  dps: 2481.60604
+  tps: 1262.89423
   dtps: 9.67974
-  hps: 74.52782
+  hps: 73.97164
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2607.44446
-  tps: 1325.03857
+  dps: 2591.38279
+  tps: 1317.04783
   dtps: 19.67646
-  hps: 77.5868
+  hps: 76.3354
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 832.20547
-  tps: 593.41715
+  dps: 827.00893
+  tps: 589.70157
   hps: 44.60329
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 832.20547
-  tps: 593.41715
+  dps: 827.00893
+  tps: 589.70157
   hps: 44.60329
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 971.6323
-  tps: 692.98293
-  hps: 45.89347
+  dps: 965.10631
+  tps: 688.34948
+  hps: 45.06407
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 761.43934
-  tps: 378.43535
+  dps: 762.03593
+  tps: 378.73186
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 761.43934
-  tps: 378.43535
+  dps: 762.03593
+  tps: 378.73186
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 854.95144
-  tps: 424.91086
+  dps: 856.70283
+  tps: 425.78131
  }
 }
 dps_results: {
@@ -3778,69 +3778,69 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_9p-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2757.92863
-  tps: 1960.23166
+  dps: 2781.52893
+  tps: 1973.14044
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_9p-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2489.56574
-  tps: 1266.79123
+  dps: 2512.90295
+  tps: 1278.44879
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_9p-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2641.42486
-  tps: 1341.92683
+  dps: 2625.79509
+  tps: 1334.15075
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_9p-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 837.91657
-  tps: 597.47203
+  dps: 832.25137
+  tps: 593.42371
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_9p-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 837.91657
-  tps: 597.47203
+  dps: 832.25137
+  tps: 593.42371
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p2_alt_9p-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 980.34029
-  tps: 699.16561
+  dps: 975.04378
+  tps: 695.40508
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 840.4502
-  tps: 417.70375
+  dps: 840.58022
+  tps: 417.76837
   hps: 76.8416
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 840.4502
-  tps: 417.70375
+  dps: 840.58022
+  tps: 417.76837
   hps: 76.8416
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 939.15121
-  tps: 466.75815
+  dps: 939.54125
+  tps: 466.952
   hps: 76.8416
  }
 }
@@ -3871,73 +3871,73 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3026.6414
-  tps: 2109.73962
+  dps: 3018.93501
+  tps: 2103.48715
   dtps: 8.63811
-  hps: 78.72284
+  hps: 78.28871
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2756.9371
-  tps: 1400.47268
+  dps: 2748.96764
+  tps: 1396.39074
   dtps: 9.67974
-  hps: 78.72284
+  hps: 78.28871
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2893.97078
-  tps: 1468.04747
+  dps: 2884.24289
+  tps: 1463.12685
   dtps: 19.67646
-  hps: 81.61707
+  hps: 80.7488
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 963.48847
-  tps: 686.60205
-  hps: 48.92513
+  dps: 956.40106
+  tps: 681.56999
+  hps: 48.7306
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 963.48847
-  tps: 686.60205
-  hps: 48.92513
+  dps: 956.40106
+  tps: 681.56999
+  hps: 48.7306
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1148.24758
-  tps: 818.37978
+  dps: 1143.11748
+  tps: 814.73741
   hps: 51.065
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 840.4502
-  tps: 417.70375
+  dps: 840.58022
+  tps: 417.76837
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 840.4502
-  tps: 417.70375
+  dps: 840.58022
+  tps: 417.76837
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 939.15121
-  tps: 466.75815
+  dps: 939.54125
+  tps: 466.952
  }
 }
 dps_results: {
@@ -3964,69 +3964,69 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_6p-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3064.51571
-  tps: 2128.56316
+  dps: 3055.74078
+  tps: 2121.77962
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_6p-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2794.81142
-  tps: 1419.29622
+  dps: 2785.77341
+  tps: 1414.68321
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_6p-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2933.23461
-  tps: 1487.56159
+  dps: 2922.64178
+  tps: 1482.2111
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_6p-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 969.29312
-  tps: 690.72335
+  dps: 962.94139
+  tps: 686.21362
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_6p-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 969.29312
-  tps: 690.72335
+  dps: 962.94139
+  tps: 686.21362
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_6p-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1161.05957
-  tps: 827.47629
+  dps: 1155.64313
+  tps: 823.63063
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 831.92317
-  tps: 413.46582
+  dps: 832.23259
+  tps: 413.6196
   hps: 76.32131
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 831.92317
-  tps: 413.46582
+  dps: 832.23259
+  tps: 413.6196
   hps: 76.32131
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 930.15301
-  tps: 462.28605
+  dps: 931.04252
+  tps: 462.72813
   hps: 76.9006
  }
 }
@@ -4057,73 +4057,73 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3007.32316
-  tps: 2099.9329
+  dps: 2999.03314
+  tps: 2093.80148
   dtps: 8.63811
-  hps: 78.34882
+  hps: 78.05918
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2737.61887
-  tps: 1390.86124
+  dps: 2729.06577
+  tps: 1386.50979
   dtps: 9.67974
-  hps: 78.34882
+  hps: 78.05918
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2880.64203
-  tps: 1461.42308
+  dps: 2864.06169
+  tps: 1453.09679
   dtps: 19.67646
-  hps: 81.67973
+  hps: 79.94187
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 968.98111
-  tps: 690.50182
-  hps: 48.88364
+  dps: 962.24784
+  tps: 685.7212
+  hps: 48.10462
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 968.98111
-  tps: 690.50182
-  hps: 48.88364
+  dps: 962.24784
+  tps: 685.7212
+  hps: 48.10462
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1148.81893
-  tps: 818.78544
-  hps: 51.12333
+  dps: 1150.91524
+  tps: 820.27382
+  hps: 50.24693
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 831.92317
-  tps: 413.46582
+  dps: 832.23259
+  tps: 413.6196
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 831.92317
-  tps: 413.46582
+  dps: 832.23259
+  tps: 413.6196
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 930.15301
-  tps: 462.28605
+  dps: 931.04252
+  tps: 462.72813
  }
 }
 dps_results: {
@@ -4150,69 +4150,69 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_9p-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3044.50125
-  tps: 2118.41041
+  dps: 3035.97396
+  tps: 2112.16107
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_9p-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2774.79696
-  tps: 1409.33875
+  dps: 2766.00659
+  tps: 1404.86937
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_9p-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2920.16827
-  tps: 1481.06762
+  dps: 2902.07423
+  tps: 1471.98903
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_9p-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 974.7064
-  tps: 694.56678
+  dps: 968.18608
+  tps: 689.93735
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_9p-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 974.7064
-  tps: 694.56678
+  dps: 968.18608
+  tps: 689.93735
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p3_9p-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1160.22459
-  tps: 826.88346
+  dps: 1163.07426
+  tps: 828.90673
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 851.06155
-  tps: 422.97759
+  dps: 851.19455
+  tps: 423.04369
   hps: 77.0186
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 851.06155
-  tps: 422.97759
+  dps: 851.19455
+  tps: 423.04369
   hps: 77.0186
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 950.73933
-  tps: 472.51745
+  dps: 951.13831
+  tps: 472.71574
   hps: 77.0186
  }
 }
@@ -4243,73 +4243,73 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3062.88435
-  tps: 2127.75237
+  dps: 3055.30035
+  tps: 2121.56073
   dtps: 8.63811
-  hps: 78.90418
+  hps: 78.46904
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2793.18006
-  tps: 1418.48543
+  dps: 2785.33298
+  tps: 1414.46431
   dtps: 9.67974
-  hps: 78.90418
+  hps: 78.46904
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2932.12323
-  tps: 1487.00924
+  dps: 2923.49758
+  tps: 1482.63643
   dtps: 19.67646
-  hps: 81.80507
+  hps: 80.9348
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 976.4196
-  tps: 695.78315
-  hps: 48.93942
+  dps: 966.07404
+  tps: 688.4378
+  hps: 48.64696
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 976.4196
-  tps: 695.78315
-  hps: 48.93942
+  dps: 966.07404
+  tps: 688.4378
+  hps: 48.64696
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1163.40123
-  tps: 829.13887
+  dps: 1157.85997
+  tps: 825.20458
   hps: 50.8892
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 851.06155
-  tps: 422.97759
+  dps: 851.19455
+  tps: 423.04369
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 851.06155
-  tps: 422.97759
+  dps: 851.19455
+  tps: 423.04369
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 950.73933
-  tps: 472.51745
+  dps: 951.13831
+  tps: 472.71574
  }
 }
 dps_results: {
@@ -4336,69 +4336,69 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_6p-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3101.20028
-  tps: 2146.79538
+  dps: 3092.55942
+  tps: 2140.07849
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_6p-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2831.49598
-  tps: 1437.52845
+  dps: 2822.59205
+  tps: 1432.98207
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_6p-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2971.68128
-  tps: 1506.66959
+  dps: 2962.24232
+  tps: 1501.89257
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_6p-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 982.09776
-  tps: 699.81464
+  dps: 972.43249
+  tps: 692.9523
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_6p-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 982.09776
-  tps: 699.81464
+  dps: 972.43249
+  tps: 692.9523
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_6p-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1175.74494
-  tps: 837.90291
+  dps: 1170.14056
+  tps: 833.9238
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 837.64783
-  tps: 416.31097
+  dps: 837.95396
+  tps: 416.46312
   hps: 75.35827
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 837.64783
-  tps: 416.31097
+  dps: 837.95396
+  tps: 416.46312
   hps: 75.35827
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 936.77899
-  tps: 465.57916
+  dps: 937.65825
+  tps: 466.01615
   hps: 76.0746
  }
 }
@@ -4429,8 +4429,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3034.03123
-  tps: 2113.41237
+  dps: 3022.79341
+  tps: 2105.61033
   dtps: 8.63811
   hps: 77.22073
  }
@@ -4438,8 +4438,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2764.32694
-  tps: 1404.14543
+  dps: 2752.82603
+  tps: 1398.31864
   dtps: 9.67974
   hps: 77.22073
  }
@@ -4447,55 +4447,55 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2908.23366
-  tps: 1475.13612
+  dps: 2891.3319
+  tps: 1466.65009
   dtps: 19.67646
-  hps: 80.8024
+  hps: 79.0832
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 975.34819
-  tps: 695.02245
-  hps: 48.15853
+  dps: 968.36635
+  tps: 690.06534
+  hps: 47.39107
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 975.34819
-  tps: 695.02245
-  hps: 48.15853
+  dps: 968.36635
+  tps: 690.06534
+  hps: 47.39107
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1157.93788
-  tps: 825.25989
-  hps: 50.365
+  dps: 1160.0598
+  tps: 826.76645
+  hps: 49.5016
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 837.64783
-  tps: 416.31097
+  dps: 837.95396
+  tps: 416.46312
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 837.64783
-  tps: 416.31097
+  dps: 837.95396
+  tps: 416.46312
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 936.77899
-  tps: 465.57916
+  dps: 937.65825
+  tps: 466.01615
  }
 }
 dps_results: {
@@ -4522,85 +4522,85 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_9p-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3071.98386
-  tps: 2132.27482
+  dps: 3060.30378
+  tps: 2124.25299
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_9p-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2802.27956
-  tps: 1423.00788
+  dps: 2790.33641
+  tps: 1416.9613
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_9p-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2948.32654
-  tps: 1495.06228
+  dps: 2929.86751
+  tps: 1485.80229
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_9p-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 981.14895
-  tps: 699.14099
+  dps: 974.37261
+  tps: 694.32979
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_9p-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 981.14895
-  tps: 699.14099
+  dps: 974.37261
+  tps: 694.32979
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p4_9p-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1169.50472
-  tps: 833.47235
+  dps: 1172.37805
+  tps: 835.51242
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p5-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1174.42876
-  tps: 583.69109
+  dps: 1175.29157
+  tps: 584.11991
   hps: 83.09547
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p5-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1174.42876
-  tps: 583.69109
+  dps: 1175.29157
+  tps: 584.11991
   hps: 83.09547
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p5-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1319.54889
-  tps: 655.8158
-  hps: 86.87253
+  dps: 1317.19447
+  tps: 654.64565
+  hps: 86.4004
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p5-DefaultTalents-Standard-Simple-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 402.35527
-  tps: 285.67224
+  dps: 402.21145
+  tps: 285.57013
   hps: 52.39876
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p5-DefaultTalents-Standard-Simple-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 402.35527
-  tps: 285.67224
+  dps: 402.21145
+  tps: 285.57013
   hps: 52.39876
  }
 }
@@ -4615,8 +4615,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p5-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3483.44453
-  tps: 2339.8611
+  dps: 3493.16778
+  tps: 2343.94107
   dtps: 8.68316
   hps: 86.4004
  }
@@ -4624,8 +4624,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p5-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 3211.2737
-  tps: 1626.43249
+  dps: 3220.33909
+  tps: 1630.90036
   dtps: 9.76296
   hps: 86.4004
  }
@@ -4633,69 +4633,69 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p5-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 3411.83011
-  tps: 1726.22628
+  dps: 3416.19783
+  tps: 1728.22249
   dtps: 19.85233
-  hps: 92.53813
+  hps: 90.6496
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p5-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1163.40424
-  tps: 828.54224
-  hps: 54.35556
+  dps: 1155.82746
+  tps: 823.16273
+  hps: 53.70329
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p5-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1163.40424
-  tps: 828.54224
-  hps: 54.35556
+  dps: 1155.82746
+  tps: 823.16273
+  hps: 53.70329
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p5-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1344.79695
-  tps: 957.92983
-  hps: 57.39947
+  dps: 1324.07381
+  tps: 943.21641
+  hps: 55.44267
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p5-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1174.42876
-  tps: 583.69109
+  dps: 1175.29157
+  tps: 584.11991
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p5-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1174.42876
-  tps: 583.69109
+  dps: 1175.29157
+  tps: 584.11991
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p5-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1319.54889
-  tps: 655.8158
+  dps: 1317.19447
+  tps: 654.64565
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p5-Monocat-Standard-Simple-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 402.35527
-  tps: 285.67224
+  dps: 402.21145
+  tps: 285.57013
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p5-Monocat-Standard-Simple-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 402.35527
-  tps: 285.67224
+  dps: 402.21145
+  tps: 285.57013
  }
 }
 dps_results: {
@@ -4708,69 +4708,69 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p5-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3529.71395
-  tps: 2362.857
+  dps: 3538.01223
+  tps: 2366.22876
   dtps: 8.68316
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p5-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 3257.54312
-  tps: 1649.42839
+  dps: 3265.18354
+  tps: 1653.18805
   dtps: 9.76296
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p5-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 3458.12252
-  tps: 1749.2336
+  dps: 3462.39225
+  tps: 1751.18112
   dtps: 19.85233
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p5-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1170.42898
-  tps: 833.52981
+  dps: 1162.51273
+  tps: 827.90927
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p5-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1170.42898
-  tps: 833.52981
+  dps: 1162.51273
+  tps: 827.90927
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-p5-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1360.40618
-  tps: 969.01239
+  dps: 1340.13858
+  tps: 954.62239
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-pre_raid-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 683.88255
-  tps: 339.88963
+  dps: 684.10952
+  tps: 340.00243
   hps: 62.90218
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-pre_raid-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 683.88255
-  tps: 339.88963
+  dps: 684.10952
+  tps: 340.00243
   hps: 62.90218
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-pre_raid-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 768.58177
-  tps: 381.98514
+  dps: 769.31748
+  tps: 382.35079
   hps: 64.24833
  }
 }
@@ -4801,8 +4801,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-pre_raid-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2550.95051
-  tps: 1858.3493
+  dps: 2557.32416
+  tps: 1861.80122
   dtps: 8.63811
   hps: 65.10498
  }
@@ -4810,8 +4810,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-pre_raid-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2282.6255
-  tps: 1163.99122
+  dps: 2288.7694
+  tps: 1167.05895
   dtps: 9.67974
   hps: 65.10498
  }
@@ -4819,55 +4819,55 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-pre_raid-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2441.27838
-  tps: 1242.66356
+  dps: 2415.9708
+  tps: 1230.09749
   dtps: 19.67646
-  hps: 67.55253
+  hps: 67.1854
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-pre_raid-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 729.29097
-  tps: 520.34785
-  hps: 36.38947
+  dps: 717.36838
+  tps: 511.85678
+  hps: 35.5432
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-pre_raid-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 729.29097
-  tps: 520.34785
-  hps: 36.38947
+  dps: 717.36838
+  tps: 511.85678
+  hps: 35.5432
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-pre_raid-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 830.42603
-  tps: 592.72648
-  hps: 37.8512
+  dps: 828.4624
+  tps: 591.33231
+  hps: 36.928
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-pre_raid-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 683.88255
-  tps: 339.88963
+  dps: 684.10952
+  tps: 340.00243
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-pre_raid-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 683.88255
-  tps: 339.88963
+  dps: 684.10952
+  tps: 340.00243
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-pre_raid-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 768.58177
-  tps: 381.98514
+  dps: 769.31748
+  tps: 382.35079
  }
 }
 dps_results: {
@@ -4894,69 +4894,69 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-pre_raid-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2579.37541
-  tps: 1872.47648
+  dps: 2584.78514
+  tps: 1875.44933
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-pre_raid-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2311.05119
-  tps: 1178.11879
+  dps: 2316.22299
+  tps: 1180.70338
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-pre_raid-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2473.5288
-  tps: 1258.69201
+  dps: 2447.24691
+  tps: 1245.64171
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-pre_raid-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 732.93777
-  tps: 522.93709
+  dps: 721.31343
+  tps: 514.65777
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-pre_raid-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 732.93777
-  tps: 522.93709
+  dps: 721.31343
+  tps: 514.65777
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-NightElf-pre_raid-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 837.82683
-  tps: 597.98105
+  dps: 835.43307
+  tps: 596.28148
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 700.16466
-  tps: 347.98184
+  dps: 700.25198
+  tps: 348.02523
   hps: 70.27328
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 700.16466
-  tps: 347.98184
+  dps: 700.25198
+  tps: 348.02523
   hps: 70.27328
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 787.78642
-  tps: 391.52985
+  dps: 788.04837
+  tps: 391.66004
   hps: 72.49536
  }
 }
@@ -4987,73 +4987,73 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2704.96116
-  tps: 1944.95549
+  dps: 2705.10185
+  tps: 1943.83815
   dtps: 8.63811
-  hps: 73.46752
+  hps: 73.05088
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2434.84215
-  tps: 1240.14604
+  dps: 2434.76995
+  tps: 1240.05079
   dtps: 9.67974
-  hps: 73.46752
+  hps: 73.05088
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2561.22536
-  tps: 1302.49164
+  dps: 2545.25402
+  tps: 1294.49913
   dtps: 19.67646
-  hps: 75.82848
+  hps: 74.9952
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 802.98099
-  tps: 572.64174
-  hps: 41.68626
+  dps: 801.62032
+  tps: 571.67566
+  hps: 41.5058
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 802.98099
-  tps: 572.64174
-  hps: 41.68626
+  dps: 801.62032
+  tps: 571.67566
+  hps: 41.5058
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 945.61226
-  tps: 674.5087
+  dps: 943.18348
+  tps: 672.78427
   hps: 43.3104
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 700.16466
-  tps: 347.98184
+  dps: 700.25198
+  tps: 348.02523
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 700.16466
-  tps: 347.98184
+  dps: 700.25198
+  tps: 348.02523
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 787.78642
-  tps: 391.52985
+  dps: 788.04837
+  tps: 391.66004
  }
 }
 dps_results: {
@@ -5080,69 +5080,69 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_6p-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2737.49009
-  tps: 1961.12237
+  dps: 2736.28924
+  tps: 1959.33828
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_6p-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2467.37108
-  tps: 1256.31292
+  dps: 2465.95734
+  tps: 1255.55093
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_6p-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2594.96279
-  tps: 1319.25914
+  dps: 2576.26331
+  tps: 1309.91074
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_6p-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 809.05651
-  tps: 576.95535
+  dps: 807.44553
+  tps: 575.81156
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_6p-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 809.05651
-  tps: 576.95535
+  dps: 807.44553
+  tps: 575.81156
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_6p-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 955.79216
-  tps: 681.73643
+  dps: 954.01682
+  tps: 680.47594
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 691.59207
-  tps: 343.72126
+  dps: 691.67868
+  tps: 343.7643
   hps: 70.86361
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 691.59207
-  tps: 343.72126
+  dps: 691.67868
+  tps: 343.7643
   hps: 70.86361
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 777.39749
-  tps: 386.36655
+  dps: 777.65731
+  tps: 386.49569
   hps: 73.10436
  }
 }
@@ -5173,26 +5173,26 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2681.44676
-  tps: 1934.28378
+  dps: 2680.76587
+  tps: 1931.18468
   dtps: 8.63811
-  hps: 73.5245
+  hps: 73.24441
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2411.0484
-  tps: 1228.37129
+  dps: 2410.43398
+  tps: 1227.92789
   dtps: 9.67974
-  hps: 73.5245
+  hps: 73.24441
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2540.44933
-  tps: 1292.07153
+  dps: 2520.26958
+  tps: 1281.93642
   dtps: 19.67646
   hps: 75.6252
  }
@@ -5200,46 +5200,46 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 806.57714
-  tps: 575.22104
-  hps: 42.26264
+  dps: 805.49312
+  tps: 574.42535
+  hps: 42.81032
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 806.57714
-  tps: 575.22104
-  hps: 42.26264
+  dps: 805.49312
+  tps: 574.42535
+  hps: 42.81032
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 947.92595
-  tps: 676.15142
-  hps: 44.36208
+  dps: 954.85497
+  tps: 681.07103
+  hps: 43.26672
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 691.59207
-  tps: 343.72126
+  dps: 691.67868
+  tps: 343.7643
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 691.59207
-  tps: 343.72126
+  dps: 691.67868
+  tps: 343.7643
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 777.39749
-  tps: 386.36655
+  dps: 777.65731
+  tps: 386.49569
  }
 }
 dps_results: {
@@ -5266,69 +5266,69 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_9p-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2713.71915
-  tps: 1950.32315
+  dps: 2710.9824
+  tps: 1946.20229
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_9p-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2443.32079
-  tps: 1244.41067
+  dps: 2440.6505
+  tps: 1242.9455
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_9p-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2573.6237
-  tps: 1308.55919
+  dps: 2549.8057
+  tps: 1296.61587
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_9p-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 812.42247
-  tps: 579.37122
+  dps: 811.6717
+  tps: 578.81214
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_9p-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 812.42247
-  tps: 579.37122
+  dps: 811.6717
+  tps: 578.81214
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_alt_9p-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 958.23666
-  tps: 683.47203
+  dps: 964.86374
+  tps: 688.17726
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 701.46213
-  tps: 348.62668
+  dps: 701.69702
+  tps: 348.74342
   hps: 66.21804
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 701.46213
-  tps: 348.62668
+  dps: 701.69702
+  tps: 348.74342
   hps: 66.21804
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 786.41725
-  tps: 390.84937
+  dps: 787.1219
+  tps: 391.19959
   hps: 67.767
  }
 }
@@ -5359,73 +5359,73 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2721.9188
-  tps: 1952.39553
+  dps: 2730.40732
+  tps: 1957.31156
   dtps: 8.63811
-  hps: 68.02516
+  hps: 68.28332
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2454.0805
-  tps: 1249.6581
+  dps: 2462.35614
+  tps: 1253.80596
   dtps: 9.67974
-  hps: 68.02516
+  hps: 68.28332
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2637.84969
-  tps: 1340.64158
+  dps: 2619.20726
+  tps: 1331.32671
   dtps: 19.67646
-  hps: 71.25216
+  hps: 69.7032
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 799.35752
-  tps: 570.06907
-  hps: 37.83395
+  dps: 780.26075
+  tps: 556.51037
+  hps: 37.99668
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 799.35752
-  tps: 570.06907
-  hps: 37.83395
+  dps: 780.26075
+  tps: 556.51037
+  hps: 37.99668
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 945.52149
-  tps: 674.44426
+  dps: 935.22763
+  tps: 667.05752
   hps: 39.29849
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 701.46213
-  tps: 348.62668
+  dps: 701.69702
+  tps: 348.74342
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 701.46213
-  tps: 348.62668
+  dps: 701.69702
+  tps: 348.74342
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 786.41725
-  tps: 390.84937
+  dps: 787.1219
+  tps: 391.19959
  }
 }
 dps_results: {
@@ -5452,69 +5452,69 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_6p-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2755.10459
-  tps: 1968.88887
+  dps: 2762.4067
+  tps: 1973.21525
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_6p-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2487.2663
-  tps: 1266.15144
+  dps: 2494.35552
+  tps: 1269.70965
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_6p-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2672.80382
-  tps: 1358.01378
+  dps: 2652.04081
+  tps: 1347.64499
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_6p-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 803.66181
-  tps: 573.12512
+  dps: 785.577
+  tps: 560.2849
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_6p-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 803.66181
-  tps: 573.12512
+  dps: 785.577
+  tps: 560.2849
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_6p-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 954.46969
-  tps: 680.79748
+  dps: 944.58129
+  tps: 673.69861
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 692.83596
-  tps: 344.33947
+  dps: 692.92173
+  tps: 344.3821
   hps: 67.16416
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 692.83596
-  tps: 344.33947
+  dps: 692.92173
+  tps: 344.3821
   hps: 67.16416
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 777.56896
-  tps: 386.45177
+  dps: 777.82627
+  tps: 386.57965
   hps: 68.47596
  }
 }
@@ -5545,73 +5545,73 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2698.30086
-  tps: 1940.86297
+  dps: 2700.75568
+  tps: 1942.36914
   dtps: 8.63811
-  hps: 69.00068
+  hps: 69.13186
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2430.46257
-  tps: 1237.93027
+  dps: 2432.7045
+  tps: 1239.05882
   dtps: 9.67974
-  hps: 69.00068
+  hps: 69.13186
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2605.22742
-  tps: 1324.42831
+  dps: 2593.91817
+  tps: 1318.7272
   dtps: 19.67646
-  hps: 72.01782
+  hps: 70.8372
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 797.54022
-  tps: 568.80482
-  hps: 38.70195
+  dps: 797.59815
+  tps: 568.81992
+  hps: 38.61872
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 797.54022
-  tps: 568.80482
-  hps: 38.70195
+  dps: 797.59815
+  tps: 568.81992
+  hps: 38.61872
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 950.57429
-  tps: 678.03175
-  hps: 40.69947
+  dps: 948.07857
+  tps: 676.25978
+  hps: 40.44978
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 692.83596
-  tps: 344.33947
+  dps: 692.92173
+  tps: 344.3821
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 692.83596
-  tps: 344.33947
+  dps: 692.92173
+  tps: 344.3821
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 777.56896
-  tps: 386.45177
+  dps: 777.82627
+  tps: 386.57965
  }
 }
 dps_results: {
@@ -5638,70 +5638,70 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_9p-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2730.63733
-  tps: 1956.9342
+  dps: 2732.39735
+  tps: 1958.09505
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_9p-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2462.79904
-  tps: 1254.00149
+  dps: 2464.34617
+  tps: 1254.78473
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_9p-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2638.85293
-  tps: 1341.14019
+  dps: 2626.14536
+  tps: 1334.74411
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_9p-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 803.15149
-  tps: 572.78883
+  dps: 802.56336
+  tps: 572.34522
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_9p-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 803.15149
-  tps: 572.78883
+  dps: 802.56336
+  tps: 572.34522
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_bis_9p-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 961.33902
-  tps: 685.6747
+  dps: 957.45826
+  tps: 682.91937
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 711.69799
-  tps: 353.7139
-  hps: 70.91247
+  dps: 712.23751
+  tps: 353.98204
+  hps: 71.18627
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 711.69799
-  tps: 353.7139
-  hps: 70.91247
+  dps: 712.23751
+  tps: 353.98204
+  hps: 71.18627
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 798.11772
-  tps: 396.66451
-  hps: 72.28144
+  dps: 799.79108
+  tps: 397.49617
+  hps: 72.69213
  }
 }
 dps_results: {
@@ -5731,73 +5731,73 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2725.71032
-  tps: 1954.01805
+  dps: 2721.05395
+  tps: 1952.40426
   dtps: 8.63811
-  hps: 73.37661
+  hps: 72.41834
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2457.87202
-  tps: 1251.5294
+  dps: 2453.00277
+  tps: 1249.1444
   dtps: 9.67974
-  hps: 73.37661
+  hps: 72.41834
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2607.13574
-  tps: 1325.2758
+  dps: 2570.03208
+  tps: 1306.84784
   dtps: 19.67646
-  hps: 75.97765
+  hps: 73.9242
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 804.6998
-  tps: 573.86209
+  dps: 788.09196
+  tps: 562.07053
   hps: 42.20496
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 804.6998
-  tps: 573.86209
+  dps: 788.09196
+  tps: 562.07053
   hps: 42.20496
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 939.06789
-  tps: 669.8622
-  hps: 44.32848
+  dps: 929.35244
+  tps: 662.88613
+  hps: 44.06304
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 711.69799
-  tps: 353.7139
+  dps: 712.23751
+  tps: 353.98204
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 711.69799
-  tps: 353.7139
+  dps: 712.23751
+  tps: 353.98204
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 798.11772
-  tps: 396.66451
+  dps: 799.79108
+  tps: 397.49617
  }
 }
 dps_results: {
@@ -5824,69 +5824,69 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_6p-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2759.6068
-  tps: 1970.8646
+  dps: 2753.18729
+  tps: 1968.37453
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_6p-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2491.7685
-  tps: 1268.37595
+  dps: 2485.13611
+  tps: 1265.11467
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_6p-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2644.06667
-  tps: 1343.63047
+  dps: 2601.28427
+  tps: 1322.38018
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_6p-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 809.05046
-  tps: 576.95106
+  dps: 793.56338
+  tps: 565.95523
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_6p-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 809.05046
-  tps: 576.95106
+  dps: 793.56338
+  tps: 565.95523
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_6p-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 947.92849
-  tps: 676.15322
+  dps: 938.64247
+  tps: 669.48205
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 702.72272
-  tps: 349.25319
-  hps: 71.86128
+  dps: 703.10643
+  tps: 349.4439
+  hps: 72.00027
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 702.72272
-  tps: 349.25319
-  hps: 71.86128
+  dps: 703.10643
+  tps: 349.4439
+  hps: 72.00027
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 787.34146
-  tps: 391.30871
+  dps: 788.54742
+  tps: 391.90807
   hps: 73.39024
  }
 }
@@ -5917,73 +5917,73 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2703.78514
-  tps: 1942.91568
+  dps: 2702.15194
+  tps: 1943.42107
   dtps: 8.63811
-  hps: 74.36322
+  hps: 73.39024
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2435.94684
-  tps: 1240.6223
+  dps: 2434.10076
+  tps: 1239.77065
   dtps: 9.67974
-  hps: 74.36322
+  hps: 73.39024
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2575.27208
-  tps: 1309.43956
+  dps: 2549.17145
+  tps: 1296.48011
   dtps: 19.67646
-  hps: 76.72616
+  hps: 75.0582
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 805.20921
-  tps: 574.24981
-  hps: 42.82432
+  dps: 803.89011
+  tps: 573.28721
+  hps: 42.73397
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 805.20921
-  tps: 574.24981
-  hps: 42.82432
+  dps: 803.89011
+  tps: 573.28721
+  hps: 42.73397
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 945.68055
-  tps: 674.55719
+  dps: 943.16791
+  tps: 672.77322
   hps: 44.7216
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 702.72272
-  tps: 349.25319
+  dps: 703.10643
+  tps: 349.4439
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 702.72272
-  tps: 349.25319
+  dps: 703.10643
+  tps: 349.4439
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 787.34146
-  tps: 391.30871
+  dps: 788.54742
+  tps: 391.90807
  }
 }
 dps_results: {
@@ -6010,69 +6010,69 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_9p-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2737.35273
-  tps: 1959.59877
+  dps: 2734.18568
+  tps: 1959.34185
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_9p-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2469.51444
-  tps: 1257.3054
+  dps: 2466.1345
+  tps: 1255.69143
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_9p-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2611.63374
-  tps: 1327.5113
+  dps: 2580.3875
+  tps: 1311.99449
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_9p-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 810.66713
-  tps: 578.12493
+  dps: 808.83681
+  tps: 576.79937
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_9p-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 810.66713
-  tps: 578.12493
+  dps: 808.83681
+  tps: 576.79937
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p1_realistic_9p-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 956.32835
-  tps: 682.11713
+  dps: 952.55897
+  tps: 679.44087
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 777.38715
-  tps: 386.36142
-  hps: 75.23586
+  dps: 777.98296
+  tps: 386.65753
+  hps: 75.37999
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 777.38715
-  tps: 386.36142
-  hps: 75.23586
+  dps: 777.98296
+  tps: 386.65753
+  hps: 75.37999
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 876.00176
-  tps: 435.37287
+  dps: 877.75077
+  tps: 436.24213
   hps: 76.96542
  }
 }
@@ -6103,73 +6103,73 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2818.79296
-  tps: 1999.75412
+  dps: 2799.92405
+  tps: 1988.7712
   dtps: 8.63811
-  hps: 77.68607
+  hps: 76.96542
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2551.36052
-  tps: 1297.96688
+  dps: 2532.27873
+  tps: 1288.40298
   dtps: 9.67974
-  hps: 77.68607
+  hps: 76.96542
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2700.41867
-  tps: 1371.71268
+  dps: 2686.44568
+  tps: 1364.74318
   dtps: 19.67646
-  hps: 79.55976
+  hps: 79.99215
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 844.58327
-  tps: 602.20539
-  hps: 46.27149
+  dps: 839.21362
+  tps: 598.36691
+  hps: 46.55653
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 844.58327
-  tps: 602.20539
-  hps: 46.27149
+  dps: 839.21362
+  tps: 598.36691
+  hps: 46.55653
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 983.7128
-  tps: 701.56009
+  dps: 981.37332
+  tps: 699.82095
   hps: 47.88672
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 777.38715
-  tps: 386.36142
+  dps: 777.98296
+  tps: 386.65753
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 777.38715
-  tps: 386.36142
+  dps: 777.98296
+  tps: 386.65753
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 876.00176
-  tps: 435.37287
+  dps: 877.75077
+  tps: 436.24213
  }
 }
 dps_results: {
@@ -6196,69 +6196,69 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_6p-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2854.06751
-  tps: 2017.28557
+  dps: 2835.18263
+  tps: 2006.29472
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_6p-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2586.63506
-  tps: 1315.49833
+  dps: 2567.53731
+  tps: 1305.92649
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_6p-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2739.31427
-  tps: 1391.04379
+  dps: 2723.64285
+  tps: 1383.23017
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_6p-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 850.40553
-  tps: 606.33919
+  dps: 845.10119
+  tps: 602.54708
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_6p-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 850.40553
-  tps: 606.33919
+  dps: 845.10119
+  tps: 602.54708
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_6p-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 994.04822
-  tps: 708.89823
+  dps: 991.30575
+  tps: 706.87298
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 760.67998
-  tps: 378.05795
-  hps: 74.28027
+  dps: 761.10018
+  tps: 378.26679
+  hps: 74.42311
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 760.67998
-  tps: 378.05795
-  hps: 74.28027
+  dps: 761.10018
+  tps: 378.26679
+  hps: 74.42311
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 855.39962
-  tps: 425.13361
+  dps: 856.65457
+  tps: 425.75732
   hps: 76.28012
  }
 }
@@ -6289,73 +6289,73 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2782.95278
-  tps: 1981.66089
+  dps: 2763.00523
+  tps: 1970.24444
   dtps: 8.63811
-  hps: 76.99435
+  hps: 75.85158
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2515.52033
-  tps: 1280.14027
+  dps: 2495.35991
+  tps: 1270.04542
   dtps: 9.67974
-  hps: 76.99435
+  hps: 75.85158
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2650.86253
-  tps: 1346.91785
+  dps: 2640.56618
+  tps: 1341.82185
   dtps: 19.67646
-  hps: 78.85136
+  hps: 78.42282
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 840.4054
-  tps: 599.21307
-  hps: 45.51563
+  dps: 837.65501
+  tps: 597.26029
+  hps: 44.95255
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 840.4054
-  tps: 599.21307
-  hps: 45.51563
+  dps: 837.65501
+  tps: 597.26029
+  hps: 44.95255
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 979.17087
-  tps: 698.33532
-  hps: 46.17256
+  dps: 979.83247
+  tps: 698.80505
+  hps: 46.73564
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 760.67998
-  tps: 378.05795
+  dps: 761.10018
+  tps: 378.26679
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 760.67998
-  tps: 378.05795
+  dps: 761.10018
+  tps: 378.26679
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 855.39962
-  tps: 425.13361
+  dps: 856.65457
+  tps: 425.75732
  }
 }
 dps_results: {
@@ -6382,69 +6382,69 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_9p-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2818.26322
-  tps: 1999.21018
+  dps: 2797.91841
+  tps: 1987.5963
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_9p-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2550.83078
-  tps: 1297.68957
+  dps: 2530.27309
+  tps: 1287.39727
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_9p-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2688.75254
-  tps: 1365.74918
+  dps: 2676.99108
+  tps: 1359.92503
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_9p-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 846.39127
-  tps: 603.46303
+  dps: 843.45596
+  tps: 601.37897
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_9p-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 846.39127
-  tps: 603.46303
+  dps: 843.45596
+  tps: 601.37897
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_9p-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 990.24203
-  tps: 706.19584
+  dps: 990.19852
+  tps: 706.16495
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 767.67119
-  tps: 381.53258
+  dps: 767.93526
+  tps: 381.66383
   hps: 75.39448
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 767.67119
-  tps: 381.53258
+  dps: 767.93526
+  tps: 381.66383
   hps: 75.39448
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 863.04076
-  tps: 428.93126
+  dps: 863.82733
+  tps: 429.32218
   hps: 77.58618
  }
 }
@@ -6475,73 +6475,73 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2749.15551
-  tps: 1954.26257
+  dps: 2770.9648
+  tps: 1966.45327
   dtps: 8.63811
-  hps: 78.02452
+  hps: 78.17063
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2480.79262
-  tps: 1262.35054
+  dps: 2502.33883
+  tps: 1273.12659
   dtps: 9.67974
-  hps: 78.02452
+  hps: 78.17063
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2630.7563
-  tps: 1336.53739
+  dps: 2624.22625
+  tps: 1333.40218
   dtps: 19.67646
-  hps: 80.65456
+  hps: 79.33954
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 830.00201
-  tps: 591.8527
-  hps: 47.08368
+  dps: 820.28776
+  tps: 584.92955
+  hps: 46.11488
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 830.00201
-  tps: 591.8527
-  hps: 47.08368
+  dps: 820.28776
+  tps: 584.92955
+  hps: 46.11488
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 965.07287
-  tps: 688.32574
-  hps: 48.24624
+  dps: 957.10119
+  tps: 682.66584
+  hps: 46.79304
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 767.67119
-  tps: 381.53258
+  dps: 767.93526
+  tps: 381.66383
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 767.67119
-  tps: 381.53258
+  dps: 767.93526
+  tps: 381.66383
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 863.04076
-  tps: 428.93126
+  dps: 863.82733
+  tps: 429.32218
  }
 }
 dps_results: {
@@ -6568,69 +6568,69 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_6p-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2780.86902
-  tps: 1970.02419
+  dps: 2803.5417
+  tps: 1982.64398
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_6p-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2512.50613
-  tps: 1278.11216
+  dps: 2534.91572
+  tps: 1289.3173
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_6p-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2665.73771
-  tps: 1353.92315
+  dps: 2660.07583
+  tps: 1351.21942
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_6p-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 834.84809
-  tps: 595.29341
+  dps: 825.76419
+  tps: 588.81781
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_6p-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 834.84809
-  tps: 595.29341
+  dps: 825.76419
+  tps: 588.81781
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_6p-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 973.9771
-  tps: 694.64774
+  dps: 966.51307
+  tps: 689.34828
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 759.71097
-  tps: 377.57635
-  hps: 75.72154
+  dps: 760.13635
+  tps: 377.78777
+  hps: 75.86801
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 759.71097
-  tps: 377.57635
-  hps: 75.72154
+  dps: 760.13635
+  tps: 377.78777
+  hps: 75.86801
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 852.4834
-  tps: 423.68425
+  dps: 853.7539
+  tps: 424.31569
   hps: 77.33264
  }
 }
@@ -6661,73 +6661,73 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2725.71952
-  tps: 1944.63971
+  dps: 2743.20319
+  tps: 1953.47797
   dtps: 8.63811
-  hps: 78.50435
+  hps: 78.21142
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2457.35663
-  tps: 1250.8041
+  dps: 2474.57722
+  tps: 1259.37018
   dtps: 9.67974
-  hps: 78.50435
+  hps: 78.21142
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2601.4981
-  tps: 1322.08396
+  dps: 2590.34859
+  tps: 1316.50331
   dtps: 19.67646
-  hps: 81.72654
+  hps: 80.40837
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 831.46429
-  tps: 592.86488
-  hps: 46.90574
+  dps: 824.86039
+  tps: 588.17611
+  hps: 46.6144
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 831.46429
-  tps: 592.86488
-  hps: 46.90574
+  dps: 824.86039
+  tps: 588.17611
+  hps: 46.6144
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 966.69017
-  tps: 689.47402
-  hps: 47.77976
+  dps: 963.7673
+  tps: 687.39878
+  hps: 47.48842
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 759.71097
-  tps: 377.57635
+  dps: 760.13635
+  tps: 377.78777
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 759.71097
-  tps: 377.57635
+  dps: 760.13635
+  tps: 377.78777
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 852.4834
-  tps: 423.68425
+  dps: 853.7539
+  tps: 424.31569
  }
 }
 dps_results: {
@@ -6754,69 +6754,69 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_9p-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2757.35546
-  tps: 1960.36277
+  dps: 2774.60398
+  tps: 1969.08416
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_9p-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2488.99256
-  tps: 1266.52716
+  dps: 2505.978
+  tps: 1274.97637
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_9p-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2635.1701
-  tps: 1338.81894
+  dps: 2624.36876
+  tps: 1333.41134
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_9p-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 836.84429
-  tps: 596.68468
+  dps: 829.99851
+  tps: 591.82417
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_9p-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 836.84429
-  tps: 596.68468
+  dps: 829.99851
+  tps: 591.82417
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p2_alt_9p-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 975.2914
-  tps: 695.58089
+  dps: 973.99019
+  tps: 694.65703
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 837.91042
-  tps: 416.44148
+  dps: 838.05339
+  tps: 416.51254
   hps: 80.93148
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 837.91042
-  tps: 416.44148
+  dps: 838.05339
+  tps: 416.51254
   hps: 80.93148
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 935.75303
-  tps: 465.06926
+  dps: 936.14354
+  tps: 465.26334
   hps: 80.93148
  }
 }
@@ -6847,73 +6847,73 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3017.90707
-  tps: 2105.19808
+  dps: 3011.68089
+  tps: 2100.09073
   dtps: 8.63811
-  hps: 82.91285
+  hps: 82.3032
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2748.20277
-  tps: 1396.12169
+  dps: 2741.71351
+  tps: 1392.79588
   dtps: 9.67974
-  hps: 82.91285
+  hps: 82.3032
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2886.18801
-  tps: 1464.18018
+  dps: 2871.03716
+  tps: 1456.5641
   dtps: 19.67646
-  hps: 85.96112
+  hps: 84.5894
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 951.50601
-  tps: 678.0945
-  hps: 51.54744
+  dps: 947.33614
+  tps: 675.13389
+  hps: 50.62512
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 951.50601
-  tps: 678.0945
-  hps: 51.54744
+  dps: 947.33614
+  tps: 675.13389
+  hps: 50.62512
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1137.20554
-  tps: 810.53993
-  hps: 53.18712
+  dps: 1134.669
+  tps: 808.73899
+  hps: 54.10944
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 837.91042
-  tps: 416.44148
+  dps: 838.05339
+  tps: 416.51254
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 837.91042
-  tps: 416.44148
+  dps: 838.05339
+  tps: 416.51254
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 935.75303
-  tps: 465.06926
+  dps: 936.14354
+  tps: 465.26334
  }
 }
 dps_results: {
@@ -6940,69 +6940,69 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_6p-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3055.55818
-  tps: 2123.91068
+  dps: 3048.461
+  tps: 2118.37044
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_6p-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2785.85389
-  tps: 1414.83429
+  dps: 2778.49362
+  tps: 1411.0756
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_6p-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2925.3165
-  tps: 1483.62704
+  dps: 2909.01051
+  tps: 1475.43686
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_6p-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 957.13902
-  tps: 682.09394
+  dps: 953.05602
+  tps: 679.19501
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_6p-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 957.13902
-  tps: 682.09394
+  dps: 953.05602
+  tps: 679.19501
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_6p-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1149.65724
-  tps: 819.38064
+  dps: 1146.8247
+  tps: 817.36954
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 830.0329
-  tps: 412.52635
+  dps: 830.50827
+  tps: 412.76261
   hps: 80.23078
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 830.0329
-  tps: 412.52635
+  dps: 830.50827
+  tps: 412.76261
   hps: 80.23078
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 926.73559
-  tps: 460.58759
+  dps: 928.12295
+  tps: 461.2771
   hps: 80.99343
  }
 }
@@ -7033,73 +7033,73 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3006.51063
-  tps: 2099.73961
+  dps: 2990.30414
+  tps: 2088.84982
   dtps: 8.63811
-  hps: 82.21367
+  hps: 82.06114
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2736.80634
-  tps: 1390.46794
+  dps: 2720.33677
+  tps: 1382.14081
   dtps: 9.67974
-  hps: 82.21367
+  hps: 82.06114
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2876.13456
-  tps: 1459.18362
+  dps: 2854.64846
+  tps: 1448.41892
   dtps: 19.67646
-  hps: 86.02692
+  hps: 84.19656
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 959.9147
-  tps: 684.06467
-  hps: 50.99054
+  dps: 950.77072
+  tps: 677.57244
+  hps: 51.09314
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 959.9147
-  tps: 684.06467
-  hps: 50.99054
+  dps: 950.77072
+  tps: 677.57244
+  hps: 51.09314
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1138.27811
-  tps: 811.30146
-  hps: 52.3243
+  dps: 1137.48705
+  tps: 810.7398
+  hps: 53.24767
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 830.0329
-  tps: 412.52635
+  dps: 830.50827
+  tps: 412.76261
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 830.0329
-  tps: 412.52635
+  dps: 830.50827
+  tps: 412.76261
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 926.73559
-  tps: 460.58759
+  dps: 928.12295
+  tps: 461.2771
  }
 }
 dps_results: {
@@ -7126,69 +7126,69 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_9p-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3044.13093
-  tps: 2118.4369
+  dps: 3026.69625
+  tps: 2106.9367
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_9p-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2774.42664
-  tps: 1409.16523
+  dps: 2756.72888
+  tps: 1400.22769
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_9p-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2915.694
-  tps: 1478.84466
+  dps: 2892.37312
+  tps: 1467.16807
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_9p-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 965.83787
-  tps: 688.27012
+  dps: 956.51848
+  tps: 681.65336
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_9p-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 965.83787
-  tps: 688.27012
+  dps: 956.51848
+  tps: 681.65336
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p3_9p-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1150.71607
-  tps: 820.13241
+  dps: 1149.42502
+  tps: 819.21576
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 848.3472
-  tps: 421.62856
+  dps: 848.4934
+  tps: 421.70122
   hps: 81.05538
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 848.3472
-  tps: 421.62856
+  dps: 848.4934
+  tps: 421.70122
   hps: 81.05538
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_6p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 948.12383
-  tps: 471.21754
+  dps: 948.52367
+  tps: 471.41627
   hps: 81.05538
  }
 }
@@ -7219,73 +7219,73 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3053.96414
-  tps: 2123.11844
+  dps: 3047.47452
+  tps: 2117.88016
   dtps: 8.63811
-  hps: 82.88714
+  hps: 82.4292
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2784.25984
-  tps: 1414.04206
+  dps: 2777.50715
+  tps: 1410.58532
   dtps: 9.67974
-  hps: 82.88714
+  hps: 82.4292
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_6p-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2929.81252
-  tps: 1485.86156
+  dps: 2914.40795
+  tps: 1478.11939
   dtps: 19.67646
-  hps: 86.09272
+  hps: 84.7189
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 962.20923
-  tps: 685.69379
-  hps: 51.56209
+  dps: 957.92316
+  tps: 682.65067
+  hps: 51.04853
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 962.20923
-  tps: 685.69379
-  hps: 51.56209
+  dps: 957.92316
+  tps: 682.65067
+  hps: 51.04853
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_6p-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1150.47905
-  tps: 819.96413
-  hps: 53.30822
+  dps: 1149.30108
+  tps: 819.12777
+  hps: 54.23264
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 848.3472
-  tps: 421.62856
+  dps: 848.4934
+  tps: 421.70122
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 848.3472
-  tps: 421.62856
+  dps: 848.4934
+  tps: 421.70122
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_6p-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 948.12383
-  tps: 471.21754
+  dps: 948.52367
+  tps: 471.41627
  }
 }
 dps_results: {
@@ -7312,69 +7312,69 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_6p-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3092.0606
-  tps: 2142.05239
+  dps: 3084.67764
+  tps: 2136.37011
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_6p-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2822.35631
-  tps: 1432.976
+  dps: 2814.71026
+  tps: 1429.07527
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_6p-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2969.57714
-  tps: 1505.62458
+  dps: 2952.99568
+  tps: 1497.29748
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_6p-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 967.84252
-  tps: 689.69342
+  dps: 963.79902
+  tps: 686.82254
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_6p-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 967.84252
-  tps: 689.69342
+  dps: 963.79902
+  tps: 686.82254
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_6p-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1162.9285
-  tps: 828.80323
+  dps: 1161.38412
+  tps: 827.70672
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 836.01623
-  tps: 415.50007
+  dps: 836.48619
+  tps: 415.73364
   hps: 79.1595
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 836.01623
-  tps: 415.50007
+  dps: 836.48619
+  tps: 415.73364
   hps: 79.1595
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_9p-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 933.70387
-  tps: 464.05082
+  dps: 935.07463
+  tps: 464.73209
   hps: 80.06418
  }
 }
@@ -7405,73 +7405,73 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3029.88684
-  tps: 2111.15203
+  dps: 3014.66394
+  tps: 2100.95664
   dtps: 8.63811
-  hps: 81.27042
+  hps: 81.11964
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2760.18255
-  tps: 1402.07564
+  dps: 2744.69657
+  tps: 1394.24763
   dtps: 9.67974
-  hps: 81.27042
+  hps: 81.11964
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_9p-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2906.73841
-  tps: 1474.39373
+  dps: 2884.78073
+  tps: 1463.39465
   dtps: 19.67646
-  hps: 85.03992
+  hps: 83.23056
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 966.39402
-  tps: 688.66499
-  hps: 50.23676
+  dps: 957.13101
+  tps: 682.08825
+  hps: 50.33784
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 966.39402
-  tps: 688.66499
-  hps: 50.23676
+  dps: 957.13101
+  tps: 682.08825
+  hps: 50.33784
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_9p-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1147.68398
-  tps: 817.97962
-  hps: 51.5508
+  dps: 1146.86576
+  tps: 817.39869
+  hps: 52.46052
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 836.01623
-  tps: 415.50007
+  dps: 836.48619
+  tps: 415.73364
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 836.01623
-  tps: 415.50007
+  dps: 836.48619
+  tps: 415.73364
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_9p-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 933.70387
-  tps: 464.05082
+  dps: 935.07463
+  tps: 464.73209
  }
 }
 dps_results: {
@@ -7498,85 +7498,85 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_9p-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3067.88751
-  tps: 2130.03836
+  dps: 3051.38058
+  tps: 2119.20481
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_9p-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2798.18322
-  tps: 1420.96197
+  dps: 2781.41321
+  tps: 1412.4958
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_9p-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2946.86564
-  tps: 1494.33696
+  dps: 2923.0206
+  tps: 1482.39987
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_9p-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 972.38735
-  tps: 692.92025
+  dps: 962.93928
+  tps: 686.21212
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_9p-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 972.38735
-  tps: 692.92025
+  dps: 962.93928
+  tps: 686.21212
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p4_9p-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1160.2928
-  tps: 826.93188
+  dps: 1158.96079
+  tps: 825.98616
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p5-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1172.40122
-  tps: 582.6834
+  dps: 1173.26114
+  tps: 583.11079
   hps: 87.26944
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p5-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1172.40122
-  tps: 582.6834
+  dps: 1173.26114
+  tps: 583.11079
   hps: 87.26944
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p5-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1317.22592
-  tps: 654.66128
-  hps: 90.91257
+  dps: 1314.85793
+  tps: 653.48439
+  hps: 90.41578
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p5-DefaultTalents-Standard-Simple-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 401.63327
-  tps: 285.15962
+  dps: 401.48927
+  tps: 285.05738
   hps: 55.0729
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p5-DefaultTalents-Standard-Simple-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 401.63327
-  tps: 285.15962
+  dps: 401.48927
+  tps: 285.05738
   hps: 55.0729
  }
 }
@@ -7591,87 +7591,87 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p5-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3466.19011
-  tps: 2330.46385
+  dps: 3490.44886
+  tps: 2343.00233
   dtps: 8.68316
-  hps: 90.74697
+  hps: 90.91257
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p5-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 3194.01929
-  tps: 1617.81595
+  dps: 3217.62017
+  tps: 1629.56969
   dtps: 9.76296
-  hps: 90.74697
+  hps: 90.91257
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p5-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 3412.32911
-  tps: 1726.47434
+  dps: 3410.55976
+  tps: 1725.38975
   dtps: 19.85233
-  hps: 97.37084
+  hps: 94.88689
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p5-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1164.35655
-  tps: 829.24442
+  dps: 1154.08022
+  tps: 821.92219
   hps: 57.13384
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p5-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1164.35655
-  tps: 829.24442
+  dps: 1154.08022
+  tps: 821.92219
   hps: 57.13384
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p5-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1330.81064
-  tps: 947.99956
-  hps: 60.45424
+  dps: 1320.32347
+  tps: 940.47556
+  hps: 58.3933
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p5-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1172.40122
-  tps: 582.6834
+  dps: 1173.26114
+  tps: 583.11079
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p5-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1172.40122
-  tps: 582.6834
+  dps: 1173.26114
+  tps: 583.11079
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p5-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1317.22592
-  tps: 654.66128
+  dps: 1314.85793
+  tps: 653.48439
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p5-Monocat-Standard-Simple-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 401.63327
-  tps: 285.15962
+  dps: 401.48927
+  tps: 285.05738
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p5-Monocat-Standard-Simple-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 401.63327
-  tps: 285.15962
+  dps: 401.48927
+  tps: 285.05738
  }
 }
 dps_results: {
@@ -7684,69 +7684,69 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p5-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3511.98403
-  tps: 2353.22342
+  dps: 3534.8543
+  tps: 2365.07183
   dtps: 8.68316
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p5-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 3239.8132
-  tps: 1640.57553
+  dps: 3262.0256
+  tps: 1651.63919
   dtps: 9.76296
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p5-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 3460.09523
-  tps: 1750.2141
+  dps: 3456.4021
+  tps: 1748.1734
   dtps: 19.85233
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p5-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1171.36077
-  tps: 834.21742
+  dps: 1162.03898
+  tps: 827.57291
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p5-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1171.36077
-  tps: 834.21742
+  dps: 1162.03898
+  tps: 827.57291
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-p5-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1344.88894
-  tps: 957.99515
+  dps: 1336.39414
+  tps: 951.88574
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-pre_raid-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 682.16607
-  tps: 339.03654
+  dps: 682.3917
+  tps: 339.14868
   hps: 65.96949
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-pre_raid-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 682.16607
-  tps: 339.03654
+  dps: 682.3917
+  tps: 339.14868
   hps: 65.96949
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-pre_raid-DefaultTalents-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 766.1484
-  tps: 380.77575
+  dps: 766.8253
+  tps: 381.11218
   hps: 67.6445
  }
 }
@@ -7777,73 +7777,73 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-pre_raid-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2537.17817
-  tps: 1851.77416
+  dps: 2554.23331
+  tps: 1860.73921
   dtps: 8.63811
-  hps: 68.15989
+  hps: 67.6445
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-pre_raid-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2268.87104
-  tps: 1157.16874
+  dps: 2285.60927
+  tps: 1165.51207
   dtps: 9.67974
-  hps: 68.15989
+  hps: 67.6445
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-pre_raid-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2428.45399
-  tps: 1236.29946
+  dps: 2408.801
+  tps: 1226.54355
   dtps: 19.67646
-  hps: 70.73682
+  hps: 70.35028
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-pre_raid-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 730.02646
-  tps: 520.87005
-  hps: 37.40093
+  dps: 720.24916
+  tps: 513.92817
+  hps: 37.48206
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-pre_raid-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 730.02646
-  tps: 520.87005
-  hps: 37.40093
+  dps: 720.24916
+  tps: 513.92817
+  hps: 37.48206
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-pre_raid-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 835.55202
-  tps: 596.36594
-  hps: 39.67257
+  dps: 828.65609
+  tps: 591.46982
+  hps: 38.69901
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-pre_raid-Monocat-Standard-Simple-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 682.16607
-  tps: 339.03654
+  dps: 682.3917
+  tps: 339.14868
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-pre_raid-Monocat-Standard-Simple-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 682.16607
-  tps: 339.03654
+  dps: 682.3917
+  tps: 339.14868
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-pre_raid-Monocat-Standard-Simple-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 766.1484
-  tps: 380.77575
+  dps: 766.8253
+  tps: 381.11218
  }
 }
 dps_results: {
@@ -7870,54 +7870,54 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-pre_raid-Monocat-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2565.02476
-  tps: 1865.61392
+  dps: 2582.48037
+  tps: 1874.778
   dtps: 8.63811
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-pre_raid-Monocat-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2296.70831
-  tps: 1171.00386
+  dps: 2313.85504
+  tps: 1179.55022
   dtps: 9.67974
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-pre_raid-Monocat-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2459.01243
-  tps: 1251.487
+  dps: 2440.45432
+  tps: 1242.27525
   dtps: 19.67646
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-pre_raid-Monocat-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 733.9426
-  tps: 523.65051
+  dps: 723.93865
+  tps: 516.54771
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-pre_raid-Monocat-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 733.9426
-  tps: 523.65051
+  dps: 723.93865
+  tps: 516.54771
  }
 }
 dps_results: {
  key: "TestFeralCat-Settings-Tauren-pre_raid-Monocat-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 842.99385
-  tps: 601.64964
+  dps: 834.85785
+  tps: 595.87307
  }
 }
 dps_results: {
  key: "TestFeralCat-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 1694.32307
-  tps: 870.69187
+  dps: 1664.81226
+  tps: 853.11392
   dtps: 9.67974
-  hps: 69.31369
+  hps: 69.0536
  }
 }
