@@ -1545,7 +1545,7 @@
 				},
 				"current_mana_regen": {
 					"label": "Current Mana Regen",
-					"tooltip": "Current mana regen per second while casting"
+					"tooltip": "Current mana regen per regen tick (every 2.0235 s) while casting"
 				},
 				"current_rage": {
 					"label": "Current Rage",
