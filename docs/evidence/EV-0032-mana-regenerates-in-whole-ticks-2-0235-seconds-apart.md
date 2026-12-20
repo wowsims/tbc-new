@@ -56,7 +56,7 @@ Channels, ticks 5.2 s or more after the channel's own cast:
   0.35 of a tick.
 - Period: 2.0235 s (2.0231 to 2.0239 s, bootstrap over segments); per-segment median 2023.5 ms, interquartile 2020 to
   2026.5 ms. Log timestamps jitter by about 50 ms, so the period is quoted to 0.5 ms only by pooling. The energy ticks
-  give 2.0245 s on their own.
+  give 2.0245 s on their own (EV-0033).
 - Tick amount: the ticks are the rate times the period with a fractional carry; a hunter's ticks alternate 16 and 17,
   or 10 and 11.
 - Phase within a fight: 123 segments split in half shift by a median 24 ms, 93 % under 100 ms; casting, Innervate and

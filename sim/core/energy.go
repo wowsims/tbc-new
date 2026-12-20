@@ -16,9 +16,11 @@ type energyBar struct {
 	maxComboPoints int32
 	comboPoints    int32
 	nextEnergyTick time.Duration // The first tick not yet credited.
+	energyCarry    float64       // The fraction of a whole energy the ticks so far have earned and not paid.
 	sim            *Simulation   // The sim whose clock the ticks follow; nil while the bar does not regenerate.
 
-	// Time between Energy ticks.
+	// Time between Energy ticks, and the energy a tick earns: 10 a second, paid in whole energy with the fraction
+	// carried to the next tick (EV-0033).
 	EnergyTickDuration time.Duration
 	EnergyPerTick      float64
 
@@ -46,8 +48,8 @@ func (unit *Unit) EnableEnergyBar(options EnergyBarOptions) {
 		unit:                  unit,
 		maxEnergy:             max(10, options.MaxEnergy),
 		maxComboPoints:        options.MaxComboPoints,
-		EnergyTickDuration:    time.Millisecond * 2020,
-		EnergyPerTick:         20.2,
+		EnergyTickDuration:    time.Microsecond * 2024500,
+		EnergyPerTick:         10 * 2.0245,
 		energyRegenMultiplier: 1,
 		regenMetrics:          unit.NewEnergyMetrics(ActionID{OtherID: proto.OtherAction_OtherActionEnergyRegen}),
 		EnergyRefundMetrics:   unit.NewEnergyMetrics(ActionID{OtherID: proto.OtherAction_OtherActionRefund}),
@@ -97,9 +99,9 @@ func (eb *energyBar) TimeToTargetEnergy(sim *Simulation, targetEnergy float64) t
 		return NeverExpires
 	}
 
-	// Energy only arrives in discrete ticks, so round up to the first tick that
+	// Energy only arrives in whole energy at the ticks, so round up to the first tick whose pay with the carry
 	// puts us at or above the target.
-	ticksNeeded := math.Ceil((targetEnergy - eb.currentEnergy) / energyPerTick)
+	ticksNeeded := math.Ceil((math.Ceil(targetEnergy-eb.currentEnergy) - eb.energyCarry) / energyPerTick)
 	return eb.TimeToNextEnergyTick(sim) + time.Duration(ticksNeeded-1)*eb.EnergyTickDuration
 }
 
@@ -163,15 +165,13 @@ func (eb *energyBar) IsTicking(sim *Simulation) bool {
 	return eb.IsReset(sim) && (sim.CurrentTime <= eb.nextEnergyTick) && !eb.hasNoRegen
 }
 
-// Gives an immediate partial energy tick and restarts the tick timer.
+// Restarts the tick timer: the next tick comes a whole tick from now, and the time since the last tick earns
+// nothing (EV-0033). During the reset the timer has just started on the iteration's phase, which stays.
 func (eb *energyBar) ResetEnergyTick(sim *Simulation) {
-	if !eb.IsTicking(sim) {
+	if sim.isResetting || !eb.IsTicking(sim) {
 		return
 	}
 
-	timeSinceLastTick := max(sim.CurrentTime-(eb.NextEnergyTickAt()-eb.EnergyTickDuration), 0)
-	partialTickAmount := eb.EnergyPerTick * eb.energyRegenMultiplier * (float64(timeSinceLastTick) / float64(eb.EnergyTickDuration))
-	eb.AddEnergy(sim, partialTickAmount, eb.regenMetrics)
 	eb.nextEnergyTick = sim.CurrentTime + eb.EnergyTickDuration
 }
 
@@ -243,7 +243,8 @@ func (eb *energyBar) creditEnergyTicks() {
 }
 
 // Credits the ticks up to until, one tick at a time with the cap at each, and each an event of the regen
-// metrics. The log line names the ticks, so the timeline can show the energy at each of them.
+// metrics. A tick pays the whole energy it and the carry make, and carries the fraction on. The log line names
+// the ticks, so the timeline can show the energy at each of them.
 func (eb *energyBar) creditEnergyTicksTo(until time.Duration) {
 	if eb.nextEnergyTick > until {
 		return
@@ -252,17 +253,22 @@ func (eb *energyBar) creditEnergyTicksTo(until time.Duration) {
 	first := eb.nextEnergyTick
 	oldEnergy := eb.currentEnergy
 	perTick := eb.EnergyPerTick * eb.energyRegenMultiplier
+	paid := 0.0
 	ticks := 0
 	for ; eb.nextEnergyTick <= until; eb.nextEnergyTick += eb.EnergyTickDuration {
-		newEnergy := min(eb.currentEnergy+perTick, eb.maxEnergy)
-		eb.regenMetrics.AddEvent(perTick, newEnergy-eb.currentEnergy)
+		eb.energyCarry += perTick
+		pay := math.Floor(eb.energyCarry)
+		eb.energyCarry -= pay
+		newEnergy := min(eb.currentEnergy+pay, eb.maxEnergy)
+		eb.regenMetrics.AddEvent(pay, newEnergy-eb.currentEnergy)
 		eb.currentEnergy = newEnergy
+		paid += pay
 		ticks++
 	}
 	if sim.Log != nil {
 		last := eb.nextEnergyTick - eb.EnergyTickDuration
 		eb.unit.Log(sim, "Gained %0.3f energy from %s (%0.3f --> %0.3f) of %0.0f total, regenerating from %0.6fs to %0.6fs in %d ticks from %0.6fs.",
-			perTick*float64(ticks), eb.regenMetrics.ActionID, oldEnergy, eb.currentEnergy, eb.maxEnergy,
+			paid, eb.regenMetrics.ActionID, oldEnergy, eb.currentEnergy, eb.maxEnergy,
 			(first - eb.EnergyTickDuration).Seconds(), last.Seconds(), ticks, first.Seconds())
 	}
 }
@@ -302,6 +308,7 @@ func (eb *energyBar) enable(sim *Simulation, startAt time.Duration) {
 	}
 
 	eb.sim = sim
+	eb.energyCarry = 0
 	eb.nextEnergyTick = startAt + time.Duration(sim.RandomFloat("Energy Tick")*float64(eb.EnergyTickDuration))
 }
 
