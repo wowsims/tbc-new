@@ -112,11 +112,9 @@ Two traps:
   `ui/specs/shaman/shared/inputs.ts` is the worked example.
 
 Rules shared by several specs of one class live in `ui/specs/<class>/shared/`
-(`{inputs,presets,derived}.ts`). Constants used by more than one class — the melee-hit/expertise and
-spell-hit `statCaps` builders, and the shared encounter protos (single-target and whichever raid
-encounters more than one class's presets reference) — live in
-`ui/sim/presets/{stat_caps,encounters}.ts` and export raw protos/`Stats` for a class's
-`shared/presets.ts` to wrap, because `ui/sim` cannot import `@app`.
+(`{inputs,presets,derived}.ts`). There is no cross-class preset module: each spec builds its stat caps
+inline (`StatCap.fromPseudoStat(PseudoStat.PseudoStatMeleeHitPercent, ...)` in its `spec.ts`), since TBC splits hit per school and
+per attack type.
 
 Proto-serialisable preset data lives as JSON, never a TS literal: gear, APLs, builds, EP weights and
 talents under `ui/specs/<class>/<spec>/`. EP JSON stores enum fields **by name** (`"StatCritRating"`)
