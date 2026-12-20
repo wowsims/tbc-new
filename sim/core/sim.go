@@ -715,6 +715,14 @@ func (sim *Simulation) Step() bool {
 	last := len(sim.pendingActions) - 1
 	pa := sim.pendingActions[last]
 
+	// An aura expires at its own time, so what its expiry changes counts from then even when no other
+	// event comes at it.
+	if expires := sim.minTrackerTime; expires > sim.CurrentTime && expires < pa.NextActionAt && expires < sim.minWeaponAttackTime &&
+		expires < sim.minTaskTime && expires <= sim.endOfCombatDuration {
+		sim.advance(expires)
+		return false
+	}
+
 	if pa.NextActionAt >= sim.minWeaponAttackTime && sim.minWeaponAttackTime <= sim.minTaskTime {
 		if sim.minWeaponAttackTime > sim.endOfCombatDuration {
 			return true
