@@ -309,4 +309,14 @@ describe('NumberPicker', () => {
 		expect(settings.value).toBe(12);
 		expect(input().value).toBe('12');
 	});
+
+	it('shows the value a clamping setValue kept when a quiet source has nothing to report', () => {
+		const settings = new Settings(150, true);
+		render(<NumberPicker modObject={settings} config={configFor({ setValue: (target, value) => target.set(Math.max(value, 150)) })} />);
+
+		fireEvent.change(input(), { target: { value: '40' } });
+
+		expect(settings.value).toBe(150);
+		expect(input().value).toBe('150');
+	});
 });
