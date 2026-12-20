@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "skills": {
+    "humanizer": {
+      "source": "blader/humanizer",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "d9935cb2a7f7611a6ba3e3b43b530a03aeceb0b35db35794013c02f3586e0b14"
+    },
+    "wowsims-bulk-sim": {
+      "source": "./.github/skills",
+      "sourceType": "local",
+      "computedHash": "470841900ebff4497c1e63fcf2b606717ad0ca8bdbb16a174d95fa4b0f096a11"
+    },
+    "wowsims-reforge-optimizer": {
+      "source": "./.github/skills",
+      "sourceType": "local",
+      "computedHash": "b9e652750d2635c9c1d3117471967289ad55b508bbbbb32d8a7ba4c2e9ef9b70"
+    },
+    "wowsims-spells": {
+      "source": "./.github/skills",
+      "sourceType": "local",
+      "computedHash": "82111a89030667bcd85f606785329ac05b5d3c7daae95156d84de97867437845"
+    },
+    "wowsims-ui": {
+      "source": "./.github/skills",
+      "sourceType": "local",
+      "computedHash": "f9a13f38667476630fbe8af4cb2184b235ee66775497e91df39d1b0690c8629b"
+    }
+  }
+}

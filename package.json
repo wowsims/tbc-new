@@ -24,7 +24,8 @@
 		"fmt:fix": "npx oxfmt .",
 		"type-check": "node_modules/typescript/bin/tsc --noEmit",
 		"test:unit": "vitest run",
-		"test:locales": "node ./test-locales.mjs"
+		"test:locales": "node ./test-locales.mjs",
+		"skills:install": "npx -y skills@1.7.4 add ./.github/skills -y && npx -y skills@1.7.4 add blader/humanizer -y"
 	},
 	"dependencies": {
 		"@base-ui/react": "^1.7.0",
