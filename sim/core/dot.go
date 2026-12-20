@@ -334,22 +334,12 @@ func (dot *Dot) pushBackChannel(sim *Simulation) time.Duration {
 	}
 	dot.remainingTicks = int32((end-next)/dot.tickPeriod) + 1
 	dot.UpdateExpires(end)
-	// An aura's end is checked at its unit's earliest one, which a shorter end has to move.
+	// An aura's end is checked at its unit's earliest one, which a shorter end has to move. The aura then
+	// expires at the new end, which can fall between the channel's ticks.
 	if end < dot.Aura.Unit.minExpires {
 		dot.Aura.Unit.minExpires = end
 		sim.rescheduleTracker(end)
 	}
-	// TBC expires an aura at the first event at or after its end, and the new end can fall between the
-	// channel's ticks, so an event at the end lets the channel end then.
-	pa := sim.GetConsumedPendingActionFromPool()
-	pa.NextActionAt = end
-	pa.Priority = ActionPriorityDOT
-	pa.OnAction = func(sim *Simulation) {
-		if dot.IsActive() && dot.ExpiresAt() <= sim.CurrentTime {
-			dot.Deactivate(sim)
-		}
-	}
-	sim.AddPendingAction(pa)
 	return cut
 }
 

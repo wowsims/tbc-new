@@ -60,10 +60,11 @@ func (st *schedTest) startEntries(actions ...*APLAction) {
 	st.fw.AutoAttacks.CancelAutoSwing(st.sim)
 }
 
-// Runs every pending action and task up to and including until, then moves the clock to until.
+// Runs every pending action, task and aura expiry up to and including until, then moves the clock to until.
 func (st *schedTest) runUntil(until time.Duration) {
 	sim := st.sim
-	for (sim.pendingActions[len(sim.pendingActions)-1].NextActionAt <= until || sim.minTaskTime <= until) && !sim.Step() {
+	for (sim.pendingActions[len(sim.pendingActions)-1].NextActionAt <= until || sim.minTaskTime <= until ||
+		sim.minTrackerTime > sim.CurrentTime && sim.minTrackerTime <= until) && !sim.Step() {
 	}
 	sim.advance(until)
 }
