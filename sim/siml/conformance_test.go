@@ -442,8 +442,8 @@ func TestErrorCasesCoverEveryCode(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Codes no TBC file can reach yet: TBC's protos have no <x>_max_ms fields and no talent kinds.
-	dormant := map[string]bool{"max-not-above-min": true, "not-a-talent": true, "talent-only": true}
+	// Codes no TBC file can reach yet: TBC's protos have no talent kinds.
+	dormant := map[string]bool{"not-a-talent": true, "talent-only": true}
 	emitted := 0
 	for c := range codes {
 		if strings.Contains(code.String(), `"`+c+`"`) {
