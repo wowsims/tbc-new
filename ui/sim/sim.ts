@@ -750,7 +750,9 @@ export class Sim {
 			items: itemSwapGear.asArray().map(item => (item ? item.asSpec() : ItemSpec.create())),
 		});
 		player.reactionTimeMs = settings.reactionTimeMs;
+		player.reactionTimeMaxMs = settings.reactionTimeMaxMs;
 		player.channelClipDelayMs = settings.channelClipDelayMs;
+		player.channelClipDelayMaxMs = settings.channelClipDelayMaxMs;
 		player.inFrontOfTarget = settings.inFrontOfTarget;
 		player.distanceFromTarget = settings.distanceFromTarget;
 		player.healingModel = HealingModel.clone(settings.healingModel ?? HealingModel.create());

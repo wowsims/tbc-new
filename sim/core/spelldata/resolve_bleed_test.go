@@ -24,3 +24,15 @@ func TestSpellConfigBleedFromTheRow(t *testing.T) {
 		t.Error("Sinister Strike is a bleed")
 	}
 }
+
+// The game files cut every channel the TBC classes register short on damage taken (ChannelInterruptFlags 0x4000),
+// which is where their hand-set SpellFlagChannelPushback comes from: Drain Life, Arcane Missiles, Mind Flay,
+// Blizzard, Evocation, Hurricane and Hellfire at the ranks the classes use.
+func TestSpellConfigChannelPushbackFromTheRow(t *testing.T) {
+	withRows(t, generatedSpells)
+	for _, id := range []int32{27220, 38699, 25387, 27085, 12051, 27012, 27213} {
+		if flags := SpellConfig(&core.Unit{}, Find(id)).Flags; !flags.Matches(core.SpellFlagChanneled | core.SpellFlagChannelPushback) {
+			t.Errorf("%d %s: Channeled %t, ChannelPushback %t, want both", id, Find(id).Name, flags.Matches(core.SpellFlagChanneled), flags.Matches(core.SpellFlagChannelPushback))
+		}
+	}
+}

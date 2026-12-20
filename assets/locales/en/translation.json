@@ -1676,7 +1676,7 @@
 				},
 				"remaining_cast_time": {
 					"label": "Remaining Cast Time",
-					"tooltip": "Time left on your running hardcast, or 0 when nothing is being cast. A channel reads 0."
+					"tooltip": "Time left on your running hardcast, or 0 when nothing is being cast. It reads 0 at the cast end, where the rotation picks its next spell, and through a channel."
 				},
 				"is_casting": {
 					"label": "Is Casting",

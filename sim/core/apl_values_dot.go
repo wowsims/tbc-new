@@ -108,7 +108,7 @@ func (value *APLValueDotIsActiveOnAnyTarget) Type() proto.APLValueType {
 }
 func (value *APLValueDotIsActiveOnAnyTarget) GetBool(sim *Simulation) bool {
 	for _, dot := range value.dots {
-		if dot.Unit.IsEnabled() && dot.IsActive() {
+		if dot.Unit.IsEnabled() && readDot(sim, dot).active {
 			return true
 		}
 	}

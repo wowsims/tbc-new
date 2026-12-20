@@ -60,10 +60,12 @@ func LoadBuild(s, b *proto.IndividualSimSettings) {
 	if bp.Profession2 != proto.Profession_ProfessionUnknown {
 		p.Profession2 = bp.Profession2
 	}
+	// A build that states its reaction or clip delay states its top with it, so a fixed one over a ranged default stays
+	// fixed.
 	if bp.ReactionTimeMs != 0 {
-		p.ReactionTimeMs = bp.ReactionTimeMs
+		p.ReactionTimeMs, p.ReactionTimeMaxMs = bp.ReactionTimeMs, bp.ReactionTimeMaxMs
 	}
-	if bp.ChannelClipDelayMs != 0 {
-		p.ChannelClipDelayMs = bp.ChannelClipDelayMs
+	if bp.ChannelClipDelayMs != 0 || bp.ChannelClipDelayMaxMs != 0 {
+		p.ChannelClipDelayMs, p.ChannelClipDelayMaxMs = bp.ChannelClipDelayMs, bp.ChannelClipDelayMaxMs
 	}
 }

@@ -702,6 +702,25 @@ func TestRotationReadsOwnCastAsLanded(t *testing.T) {
 		}
 	})
 
+	t.Run("its own dot reads up on any target and on all of them", func(t *testing.T) {
+		ht := newHardcastTest()
+		onAny := &readProbe[bool]{}
+		onAll := &readProbe[bool]{}
+		anyValue := ht.rot.newValueAuraIsActiveOnAnyTarget(&proto.APLValueAuraIsActiveOnAnyTarget{AuraId: ht.dotCast.ActionID.ToProto()}, nil)
+		allValue := ht.rot.newValueAuraIsActiveOnAllTargets(&proto.APLValueAuraIsActiveOnAllTargets{AuraId: ht.dotCast.ActionID.ToProto()}, nil)
+		onAny.read = anyValue.GetBool
+		onAll.read = allValue.GetBool
+		ht.start(ht.castAtPull(ht.dotCast), onAny, onAll)
+		ht.runUntil(castEnd)
+
+		if got, ok := onAny.firstAt(castEnd); !ok || !got {
+			t.Fatalf("at the pick the dot should read as up on any target")
+		}
+		if got, _ := onAll.firstAt(castEnd); !got {
+			t.Fatalf("at the pick the dot should read as up on all targets, the one target being the cast's")
+		}
+	})
+
 	t.Run("its own stacking buff reads one stack more, another aura as it is", func(t *testing.T) {
 		ht := newHardcastTest()
 		stacks := &readProbe[int32]{}

@@ -55,3 +55,45 @@ func TestRakeAndRipAgainstABleedImmuneTarget(t *testing.T) {
 		t.Errorf("Rip landed on a bleed-immune target: %v", rip)
 	}
 }
+
+// The default rotation casts no Rip at a bleed-immune target, where every Rip misses, and spends its combo points
+// elsewhere; at a target that takes bleeds it keeps Rip up.
+func TestDefaultRotationSkipsRipOnABleedImmuneTarget(t *testing.T) {
+	ripCasts := func(bleedImmune bool) int32 {
+		target := core.FreshDefaultTargetConfig()
+		target.BleedImmune = bleedImmune
+		result := core.RunRaidSim(&proto.RaidSimRequest{
+			Raid: core.SinglePlayerRaidProto(
+				&proto.Player{
+					Class:         proto.Class_ClassDruid,
+					Race:          proto.Race_RaceNightElf,
+					TalentsString: DefaultTalents,
+					Equipment:     core.GetGearSet("../../../ui/specs/druid/feralcat/gear_sets", "p1_realistic_6p").GearSet,
+					Spec:          DefaultSpecOptions,
+					Rotation:      core.GetAplRotation("../../../ui/specs/druid/feralcat/apls", "default").Rotation,
+				},
+				nil, nil, nil,
+			),
+			Encounter: &proto.Encounter{
+				Duration: 60,
+				Targets:  []*proto.Target{target},
+			},
+			SimOptions: &proto.SimOptions{Iterations: 10, RandomSeed: 101, IsTest: true},
+		})
+		if result.Error != nil {
+			t.Fatalf("the sim failed: %s", result.Error.Message)
+		}
+		for _, action := range result.RaidMetrics.Parties[0].Players[0].Actions {
+			if action.Id.GetSpellId() == 27008 {
+				return action.Targets[0].Casts
+			}
+		}
+		return 0
+	}
+	if casts := ripCasts(true); casts != 0 {
+		t.Errorf("the rotation cast Rip %d times at a bleed-immune target", casts)
+	}
+	if casts := ripCasts(false); casts == 0 {
+		t.Errorf("the rotation never cast Rip at a target that takes bleeds")
+	}
+}
