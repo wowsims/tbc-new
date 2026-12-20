@@ -6983,9 +6983,9 @@ func RegisterAllProcs() {
 	// Your offensive spells have a chance on hit to increase your spell damage by 95 for 10 secs.
 	// https://www.wowhead.com/tbc/spell=35084
 	shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
-		Callback:           core.CallbackOnCastComplete,
+		Callback:           core.CallbackOnSpellHitDealt,
 		ProcMask:           core.ProcMaskSpellDamage,
-		Outcome:            core.OutcomeEmpty,
+		Outcome:            core.OutcomeLanded,
 		RequireDamageDealt: false,
 	}, []shared.ItemVariant{
 		{ItemID: 29305, ItemName: "Band of the Eternal Sage"},

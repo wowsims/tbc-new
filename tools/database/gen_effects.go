@@ -763,6 +763,11 @@ var statedChanceMatcher = regexp.MustCompile(`(?i)chance (to|of|when)|has a chan
 // "each time you cast a spell", "chance on successful spellcast", "chance on spell cast".
 var castTriggerMatcher = regexp.MustCompile(`(?i)you cast|on spell ?cast|spellcast`)
 
+// Wording that names the hit as the trigger: "Your offensive spells have a chance on hit to ...". Band
+// of the Eternal Sage carries the same harmful-spell mask as Quagmirran's Eye, which procs on the cast,
+// but procs on the landed hit and not on a miss or a resist (EV-0023).
+var hitTriggerMatcher = regexp.MustCompile(`(?i)spells have a chance on hit`)
+
 // A trigger clause restricted to one named ability: "Your Shock spells", "Your Moonfire ability".
 // The capital is what carries the meaning - an unrestricted trigger reads "your spell critical
 // strikes" or "each time you cast a spell", with nothing capitalized to name.
@@ -959,7 +964,7 @@ func BuildSpellProcInfo(procSpell *dbc.Spell, tooltip string, itemType proto.Ite
 		// Tyrande procs off resists in logs, while Band of the Eternal Restorer does not proc on a
 		// miss or a full resist. What separates them is that the first names the cast as the
 		// trigger and the second does not, so for that pair the tooltip decides.
-		castOnly := spellCastMask &&
+		castOnly := spellCastMask && !hitTriggerMatcher.MatchString(tooltip) &&
 			(procSpell.ProcTypeMask[0] == dbc.PROC_FLAG_DEAL_HARMFUL_SPELL || castTriggerMatcher.MatchString(tooltip))
 
 		// A tooltip naming an outcome is the exception to all of it: a crit is only known once the
