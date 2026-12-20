@@ -799,7 +799,7 @@ dps_results: {
  value: {
   dps: 1996.39265
   tps: 1237.20811
-  hps: 31.395
+  hps: 25.3575
  }
 }
 dps_results: {
