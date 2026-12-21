@@ -186,6 +186,7 @@ type Unit struct {
 
 	// The currently-channeled DOT spell, otherwise nil.
 	ChanneledDot *Dot
+	endedChannel *Dot // The channel a lookahead reads the rotation without; its aura reads as down meanwhile.
 
 	// Data about the most recently queued spell, otherwise nil.
 	QueuedSpell *QueuedSpell

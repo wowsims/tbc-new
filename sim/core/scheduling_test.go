@@ -63,6 +63,10 @@ func (st *schedTest) runUntil(until time.Duration) {
 	sim.advance(until)
 }
 
+func seconds(values ...float64) []time.Duration {
+	return MapSlice(values, DurationFromSeconds)
+}
+
 // A spell that records when it lands.
 func recordedSpellConfig(id int32, landedAt *[]time.Duration) SpellConfig {
 	return SpellConfig{

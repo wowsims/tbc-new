@@ -191,6 +191,11 @@ func (action *APLActionStrictSequence) advanceSequence() {
 		action.relinquishControl()
 	}
 }
+
+// The step the sequence casts next.
+func (action *APLActionStrictSequence) current() *APLAction {
+	return action.subactions[action.curIdx]
+}
 func (action *APLActionStrictSequence) GetNextAction(sim *Simulation) *APLAction {
 	if action.subactions[action.curIdx].IsReady(sim) {
 		nextAction := action.subactions[action.curIdx]
