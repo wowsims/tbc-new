@@ -16,7 +16,7 @@ func (priest *Priest) registerMindFlaySpell(rank shared.SpellData) {
 		SpellSchool:    core.SpellSchoolShadow,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellDamage,
-		Flags:          core.SpellFlagChanneled | core.SpellFlagAPL | core.SpellFlagBinary, // Takes no partial resists (EV-0015).
+		Flags:          core.SpellFlagChanneled | core.SpellFlagChannelPushback | core.SpellFlagAPL | core.SpellFlagBinary, // Takes no partial resists (EV-0015).
 		ClassSpellMask: PriestSpellMindFlay,
 		Rank:           rank.Rank,
 		MaxRange:       rank.MaxRange,

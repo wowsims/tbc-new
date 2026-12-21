@@ -39,7 +39,7 @@ func (mage *Mage) registerBlizzardSpell() {
 		SpellSchool:    core.SpellSchoolFrost,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellDamage,
-		Flags:          core.SpellFlagChanneled | core.SpellFlagAPL,
+		Flags:          core.SpellFlagChanneled | core.SpellFlagChannelPushback | core.SpellFlagAPL,
 		ClassSpellMask: MageSpellBlizzard,
 		ManaCost: core.ManaCostOptions{
 			FlatCost: blizzardRank.Cost,

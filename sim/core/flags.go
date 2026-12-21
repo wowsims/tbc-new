@@ -204,6 +204,7 @@ const (
 	SpellFlagSupressDoTApply                                // If present this spell will not apply dots (Used for DTR dot supression)
 	SpellFlagSwapped                                        // Indicates that this spell is not useable because it is from a currently swapped item
 	SpellFlagCastWhileIncapacitated                         // Allows the cast while the unit is incapacitated, e.g. Berserker Rage breaking a Fear.
+	SpellFlagChannelPushback                                // Damage taken while channeling cuts the channel short (EV-0002): SpellInterrupts.ChannelInterruptFlags 0x4000, set by hand on TBC's channels.
 
 	// Used to let agents categorize their spells.
 	SpellFlagAgentReserved1

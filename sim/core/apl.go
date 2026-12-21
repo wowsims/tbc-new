@@ -477,9 +477,12 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 		}()
 		dot := apl.unit.ChanneledDot
 		// All ticks consumed but aura not yet expired (lazy expiry). Deactivate now so
-		// the caster doesn't idle between GCD-ready and the lazy aura expiry time.
+		// the caster doesn't idle between GCD-ready and the lazy aura expiry time. A channel
+		// pushback cut short runs on past its last tick to its new end (EV-0002).
 		if dot.remainingTicks == 0 {
-			dot.Deactivate(sim)
+			if dot.ExpiresAt() <= sim.CurrentTime {
+				dot.Deactivate(sim)
+			}
 			return
 		}
 		// Increment evalGeneration so variable refs re-evaluate with current game state,
