@@ -151,6 +151,89 @@ func TestPrepullCastAtPreviousCastEnd(t *testing.T) {
 	}
 }
 
+// Ready once from readyAt; records when it runs.
+type timedStubAction struct {
+	defaultAPLActionImpl
+	readyAt time.Duration
+	ranAt   []time.Duration
+}
+
+func (action *timedStubAction) IsReady(sim *Simulation) bool {
+	return sim.CurrentTime >= action.readyAt && len(action.ranAt) == 0
+}
+func (action *timedStubAction) Execute(sim *Simulation) {
+	action.ranAt = append(action.ranAt, sim.CurrentTime)
+}
+func (action *timedStubAction) String() string { return "timed test action" }
+
+func TestQueuedSpellRotationPass(t *testing.T) {
+	// The GCD ends at 1.5 s and the spell is queued for it at 1.2 s. The rotation's next look, a reaction
+	// time poll, falls at 1.55 s, past the GCD end; the action below the spell becomes ready at 1.5 s.
+	queueAt := func(config SpellConfig) (*schedTest, *Spell, *timedStubAction) {
+		var spell *Spell
+		st := newSchedTest(func(_ *schedTest, char *Character) {
+			spell = char.RegisterSpell(config)
+		})
+		after := &timedStubAction{readyAt: 1500 * time.Millisecond}
+		st.start(after)
+		st.runUntil(0)
+		st.fw.SetGCDTimer(st.sim, 1500*time.Millisecond)
+		st.runUntil(1200 * time.Millisecond)
+		spell.CastOrQueue(st.sim, st.fw.CurrentTarget)
+		if st.fw.QueuedSpell == nil || st.fw.QueuedSpell.spell != spell {
+			t.Fatalf("the spell should be queued for the GCD end at 1.5 s")
+		}
+		st.fw.SetRotationTimer(st.sim, 1550*time.Millisecond)
+		return st, spell, after
+	}
+
+	t.Run("an instant lets the rotation act at once", func(t *testing.T) {
+		var castAt []time.Duration
+		st, _, after := queueAt(instantConfig(910410, &castAt))
+
+		st.runUntil(1501 * time.Millisecond)
+		if len(castAt) != 1 || castAt[0] < 1500*time.Millisecond || castAt[0] > 1501*time.Millisecond {
+			t.Fatalf("the queued instant should go off as the GCD ends at 1.5 s, cast at %v", castAt)
+		}
+		if len(after.ranAt) != 1 || after.ranAt[0] != castAt[0] {
+			t.Fatalf("the action below the spell should run as the queued instant goes off at %v, ran at %v (the GCD it starts ends at 3 s)", castAt[0], after.ranAt)
+		}
+	})
+
+	t.Run("a cast that fails as it goes off leaves the rotation's look", func(t *testing.T) {
+		// The unit walks through the GCD's end, so the queued 1 s cast fails there; the rotation, which would
+		// queue it again, does not look at once.
+		var castAt []time.Duration
+		st, spell, _ := queueAt(hardcastConfig(910412, time.Second, &castAt))
+		st.rot.priorityList = []*APLAction{{impl: st.castOf(spell)}}
+		st.fw.MoveDuration(5*time.Second, st.sim)
+
+		steps := 0
+		for st.sim.pendingActions[len(st.sim.pendingActions)-1].NextActionAt <= 1501*time.Millisecond && !st.sim.Step() {
+			if steps++; steps > 1000 {
+				t.Fatalf("the failed queued cast should not requeue at once, still stepping at %v", st.sim.CurrentTime)
+			}
+		}
+		if len(castAt) != 0 {
+			t.Fatalf("the cast should fail while the unit moves, landed at %v", castAt)
+		}
+	})
+
+	t.Run("a hardcast keeps the rotation for the cast's end", func(t *testing.T) {
+		var castAt []time.Duration
+		st, _, after := queueAt(hardcastConfig(910411, time.Second, &castAt))
+
+		st.runUntil(2400 * time.Millisecond)
+		if len(after.ranAt) != 0 {
+			t.Fatalf("the rotation should wait out the 1 s cast that started at 1.5 s, the action ran at %v", after.ranAt)
+		}
+		st.runUntil(3001 * time.Millisecond)
+		if !slices.Equal(castAt, []time.Duration{2500*time.Millisecond + 1}) || len(after.ranAt) != 1 {
+			t.Fatalf("the cast should land at 2.5 s and the rotation act by its GCD end at 3 s, cast at %v, the action ran at %v", castAt, after.ranAt)
+		}
+	})
+}
+
 // Ready while ready says so and the action it wraps is.
 type gatedAction struct {
 	APLActionImpl
