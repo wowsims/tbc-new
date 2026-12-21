@@ -58,7 +58,7 @@ func (condition MetaGemCondition) isMet(red, yellow, blue int) bool {
 
 // Whether a gem of this colour counts towards a meta requirement for red, yellow and blue, as the
 // UI's gemMatchesSocket counts it: a hybrid counts for both its colours, a prismatic for all three.
-func metaGemRequirementColors(color proto.GemColor) (red, yellow, blue bool) {
+func MetaGemRequirementColors(color proto.GemColor) (red, yellow, blue bool) {
 	switch color {
 	case proto.GemColor_GemColorRed:
 		return true, false, false
@@ -101,7 +101,7 @@ func SetMetaGemDisabledFromGems(spec *proto.EquipmentSpec) {
 				}
 				continue
 			}
-			isRed, isYellow, isBlue := metaGemRequirementColors(gem.Color)
+			isRed, isYellow, isBlue := MetaGemRequirementColors(gem.Color)
 			if isRed {
 				red++
 			}

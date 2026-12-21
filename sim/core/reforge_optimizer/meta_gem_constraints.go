@@ -40,23 +40,19 @@ func metaGemColorCounts(equipment core.Equipment) map[proto.GemColor]int {
 	return counts
 }
 
+// Colour counting is shared with the sim and UI so the optimizer cannot disagree with them.
 func metaGemActivationColorContribution(gemColor proto.GemColor) (red int, yellow int, blue int) {
-	switch gemColor {
-	case proto.GemColor_GemColorRed:
-		return 1, 0, 0
-	case proto.GemColor_GemColorYellow:
-		return 0, 1, 0
-	case proto.GemColor_GemColorBlue:
-		return 0, 0, 1
-	case proto.GemColor_GemColorOrange:
-		return 1, 1, 0
-	case proto.GemColor_GemColorGreen:
-		return 0, 1, 1
-	case proto.GemColor_GemColorPurple:
-		return 1, 0, 1
-	default:
-		return 0, 0, 0
+	isRed, isYellow, isBlue := core.MetaGemRequirementColors(gemColor)
+	if isRed {
+		red = 1
 	}
+	if isYellow {
+		yellow = 1
+	}
+	if isBlue {
+		blue = 1
+	}
+	return
 }
 
 func metaGemCountForColor(counts map[proto.GemColor]int, color proto.GemColor) int {
