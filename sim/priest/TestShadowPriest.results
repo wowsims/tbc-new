@@ -55,1262 +55,1262 @@ character_stats_results: {
 dps_results: {
  key: "TestShadowPriest-AllItems-AbacusofViolentOdds-28288"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-AbsolutionRegalia"
  value: {
-  dps: 1680.92036
-  tps: 865.0441
+  dps: 1680.97216
+  tps: 865.06047
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-AdamantineFigurine-27891"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-AdamantiteScope-2722"
  value: {
-  dps: 1725.74673
-  tps: 891.28974
+  dps: 1725.59824
+  tps: 891.21335
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-AegisofPreservation-19345"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-AncientAqirArtifact-33830"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-AncientCrystalTalisman-25620"
  value: {
-  dps: 1705.71582
-  tps: 881.31281
+  dps: 1705.59109
+  tps: 881.24864
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-AncientDraeneiArcaneRelic-31615"
  value: {
-  dps: 1688.20602
-  tps: 872.50756
+  dps: 1688.12966
+  tps: 872.46827
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-AncientDraeneiWarTalisman-31617"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Arcanist'sStone-28223"
  value: {
-  dps: 1699.33053
-  tps: 878.18871
+  dps: 1699.17698
+  tps: 878.1097
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-ArcanoweaveVestments"
  value: {
-  dps: 1581.33773
-  tps: 819.51369
+  dps: 1581.19164
+  tps: 819.43853
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-ArgussianCompass-27770"
  value: {
-  dps: 1510.45892
-  tps: 783.75301
+  dps: 1510.39172
+  tps: 783.71843
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-AshtongueTalismanofAcumen-32490"
  value: {
-  dps: 1714.46866
-  tps: 885.45672
+  dps: 1714.48292
+  tps: 885.46405
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-AvatarRegalia"
  value: {
-  dps: 1611.36198
-  tps: 831.20682
+  dps: 1611.2779
+  tps: 831.16356
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-BadgeofTenacity-32658"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-BadgeoftheSwarmguard-21670"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-BandoftheEternalChampion-29301"
  value: {
-  dps: 1699.25366
-  tps: 878.1407
+  dps: 1699.10562
+  tps: 878.06453
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-BandoftheEternalDefender-29297"
  value: {
-  dps: 1699.25366
-  tps: 878.1407
+  dps: 1699.10562
+  tps: 878.06453
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-BandoftheEternalRestorer-29309"
  value: {
-  dps: 1719.01285
-  tps: 887.45229
+  dps: 1718.8612
+  tps: 887.37427
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-BandoftheEternalSage-29305"
  value: {
-  dps: 1734.69909
-  tps: 895.7261
+  dps: 1734.52385
+  tps: 895.63594
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-BangleofEndlessBlessings-28370"
  value: {
-  dps: 1673.06805
-  tps: 864.6356
+  dps: 1672.98508
+  tps: 864.59291
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-BattlecastGarb"
  value: {
-  dps: 1635.30089
-  tps: 846.52074
+  dps: 1634.83761
+  tps: 846.28608
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Battlemaster'sAlacrity-35327"
  value: {
-  dps: 1696.23508
-  tps: 878.07071
+  dps: 1696.46098
+  tps: 878.1739
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Battlemaster'sAudacity-34049"
  value: {
-  dps: 1701.73798
-  tps: 879.2645
+  dps: 1701.6611
+  tps: 879.22495
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Battlemaster'sCruelty-34163"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Battlemaster'sDepravity-34162"
  value: {
-  dps: 1676.18526
-  tps: 866.57935
+  dps: 1676.1089
+  tps: 866.54006
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Battlemaster'sDetermination-33832"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Battlemaster'sPerseverance-34050"
  value: {
-  dps: 1690.47843
-  tps: 873.66733
+  dps: 1690.40173
+  tps: 873.62787
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Berserker'sCall-33831"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Biznicks247x128Accurascope-2523"
  value: {
-  dps: 1725.74673
-  tps: 891.28974
+  dps: 1725.59824
+  tps: 891.21335
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-BlackenedNaaruSliver-34427"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Bladefist'sBreadth-28041"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-BlazefuryMedallion-17111"
  value: {
-  dps: 1702.28527
-  tps: 879.70079
+  dps: 1702.13717
+  tps: 879.62459
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-BloodlustBrooch-29383"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-BraidedEterniumChain-24114"
  value: {
-  dps: 1702.28527
-  tps: 879.70079
+  dps: 1702.13717
+  tps: 879.62459
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-BroochoftheImmortalKing-32534"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-ChainoftheTwilightOwl-24121"
  value: {
-  dps: 1716.47415
-  tps: 886.66383
+  dps: 1716.32583
+  tps: 886.58751
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-CharmofAlacrity-25787"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-CircletofArcaneMight-24123"
  value: {
-  dps: 1673.31726
-  tps: 864.76225
+  dps: 1673.17239
+  tps: 864.68771
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-CommendationofKael'thas-34473"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Coren'sLuckyCoin-281743"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-CoreofAr'kelos-29776"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-CoronetofVerdantFlame-24122"
  value: {
-  dps: 1659.50422
-  tps: 857.394
+  dps: 1659.35682
+  tps: 857.31817
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-CrystalforgedTrinket-32654"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Dabiri'sEnigma-30300"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-DarkIronSmokingPipe-281735"
  value: {
-  dps: 1745.63127
-  tps: 901.20889
+  dps: 1745.45765
+  tps: 901.11957
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-DarkmoonCard:Crusade-31856"
  value: {
-  dps: 1719.70822
-  tps: 888.17902
+  dps: 1719.63097
+  tps: 888.13928
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-DarkmoonCard:Vengeance-31858"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-DarkmoonCard:Wrath-31857"
  value: {
-  dps: 1681.29092
-  tps: 869.10502
+  dps: 1681.21456
+  tps: 869.06573
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-DirebrewHops-281748"
  value: {
-  dps: 1718.33302
-  tps: 887.59702
+  dps: 1718.19385
+  tps: 887.52542
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-DraconicInfusedEmblem-22268"
  value: {
-  dps: 1686.5262
-  tps: 871.77566
+  dps: 1686.48815
+  tps: 871.75609
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Dragonmaw-28438"
  value: {
-  dps: 1725.74673
-  tps: 891.28974
+  dps: 1725.59824
+  tps: 891.21335
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-DragonspineTrophy-28830"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Dragonstrike-28439"
  value: {
-  dps: 1725.74673
-  tps: 891.28974
+  dps: 1725.59824
+  tps: 891.21335
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-DrakefistHammer-28437"
  value: {
-  dps: 1725.74673
-  tps: 891.28974
+  dps: 1725.59824
+  tps: 891.21335
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-EarringofSoulfulMeditation-30665"
  value: {
-  dps: 1690.8554
-  tps: 873.04956
+  dps: 1690.76354
+  tps: 873.0023
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Earthstrike-21180"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-EmblemofPerseverance-25996"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-EmptyMugofDirebrew-281739"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Enchant2HWeapon-GreaterImpact-963"
  value: {
-  dps: 1689.98109
-  tps: 873.55254
+  dps: 1689.83321
+  tps: 873.47646
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-EnchantBoots-Cat'sSwiftness-2939"
  value: {
-  dps: 1725.74673
-  tps: 891.28974
+  dps: 1725.59824
+  tps: 891.21335
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-EnchantGloves-Threat-2613"
  value: {
-  dps: 1712.5002
-  tps: 901.91462
+  dps: 1712.35193
+  tps: 901.83681
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-EnchantWeapon-Crusader-1900"
  value: {
-  dps: 1689.98109
-  tps: 873.55254
+  dps: 1689.83321
+  tps: 873.47646
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-EnchantWeapon-Demonslaying-912"
  value: {
-  dps: 1689.98109
-  tps: 873.55254
+  dps: 1689.83321
+  tps: 873.47646
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-EnchantWeapon-LesserBeastslayer-853"
  value: {
-  dps: 1689.98109
-  tps: 873.55254
+  dps: 1689.83321
+  tps: 873.47646
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-EnchantWeapon-LesserElementalSlayer-854"
  value: {
-  dps: 1689.98109
-  tps: 873.55254
+  dps: 1689.83321
+  tps: 873.47646
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-EnchantWeapon-MinorBeastslayer-249"
  value: {
-  dps: 1689.98109
-  tps: 873.55254
+  dps: 1689.83321
+  tps: 873.47646
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-EssenceoftheMartyr-29376"
  value: {
-  dps: 1706.18053
-  tps: 881.54004
+  dps: 1706.0581
+  tps: 881.47705
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-EyeofMagtheridon-28789"
  value: {
-  dps: 1711.61421
-  tps: 884.17688
+  dps: 1711.53725
+  tps: 884.13728
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-EyeofMoam-21473"
  value: {
-  dps: 1677.21744
-  tps: 867.09339
+  dps: 1677.14107
+  tps: 867.0541
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-EyeoftheDead-23047"
  value: {
-  dps: 1724.06238
-  tps: 890.55739
+  dps: 1724.05799
+  tps: 890.55513
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-EyeoftheNight-24116"
  value: {
-  dps: 1705.85672
-  tps: 881.46144
+  dps: 1705.70863
+  tps: 881.38524
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-FelsteelShieldSpike-2714"
  value: {
-  dps: 1689.98109
-  tps: 873.55254
+  dps: 1689.83321
+  tps: 873.47646
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Figurine-CrimsonSerpent-35700"
  value: {
-  dps: 1697.45352
-  tps: 877.14856
+  dps: 1697.30782
+  tps: 877.0736
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Figurine-DawnstoneCrab-24125"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Figurine-EmpyreanTortoise-35693"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Figurine-LivingRubySerpent-24126"
  value: {
-  dps: 1685.22779
-  tps: 870.97817
+  dps: 1685.15143
+  tps: 870.93888
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Figurine-NightseyePanther-24128"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Figurine-ShadowsongPanther-35702"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-FigurineoftheColossus-27529"
  value: {
-  dps: 1506.98404
-  tps: 782.04946
+  dps: 1506.91684
+  tps: 782.01488
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-FrostscytheofLordAhune-278953"
  value: {
-  dps: 1725.74673
-  tps: 891.28974
+  dps: 1725.59824
+  tps: 891.21335
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-GlowingCrystalInsignia-25619"
  value: {
-  dps: 1705.71582
-  tps: 881.31281
+  dps: 1705.59109
+  tps: 881.24864
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-GlyphofDeflection-23040"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-GnomereganAuto-Blocker600-29387"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Gri'lek'sCharmofValor-19952"
  value: {
-  dps: 1671.72324
-  tps: 864.36959
+  dps: 1671.64687
+  tps: 864.3303
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-HandofJustice-11815"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Hazza'rah'sCharmofDestruction-19957"
  value: {
-  dps: 1672.0974
-  tps: 864.55274
+  dps: 1672.02103
+  tps: 864.51345
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Hazza'rah'sCharmofHealing-19958"
  value: {
-  dps: 1677.99396
-  tps: 867.51128
+  dps: 1677.35754
+  tps: 867.18384
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Hazza'rah'sCharmofMagic-19959"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-HeartoftheScale-13164"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Heartrazor-29962"
  value: {
-  dps: 1725.74673
-  tps: 891.28974
+  dps: 1725.59824
+  tps: 891.21335
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-HeavenlyInspiration-30293"
  value: {
-  dps: 1680.30475
-  tps: 868.02626
+  dps: 1680.22839
+  tps: 867.98697
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-HexShrunkenHead-33829"
  value: {
-  dps: 1742.00129
-  tps: 899.40454
+  dps: 1741.82681
+  tps: 899.31477
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-HibernationCrystal-20636"
  value: {
-  dps: 1684.96871
-  tps: 870.91121
+  dps: 1684.89234
+  tps: 870.87192
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-HourglassoftheUnraveller-28034"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-IconofUnyieldingCourage-28121"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-ImbuedNetherweave"
  value: {
-  dps: 1620.37057
-  tps: 837.46804
+  dps: 1620.22385
+  tps: 837.39256
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-IncarnateRegalia"
  value: {
-  dps: 1584.16117
-  tps: 815.37426
+  dps: 1584.31888
+  tps: 815.48139
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-InfinityBlade-30312"
  value: {
-  dps: 1725.74673
-  tps: 891.28974
+  dps: 1725.59824
+  tps: 891.21335
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-JomGabbar-23570"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-KhoriumScope-2723"
  value: {
-  dps: 1725.74673
-  tps: 891.28974
+  dps: 1725.59824
+  tps: 891.21335
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-KissoftheSpider-22954"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Loatheb'sReflection-23042"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-MadnessoftheBetrayer-32505"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Mana-EtchedRegalia"
  value: {
-  dps: 1529.6329
-  tps: 793.96496
+  dps: 1529.4444
+  tps: 793.86798
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-MasqueradeGown-28578"
  value: {
-  dps: 1691.31603
-  tps: 873.71506
+  dps: 1691.17023
+  tps: 873.64005
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-MementoofTyrande-32496"
  value: {
-  dps: 1695.11472
-  tps: 874.99598
+  dps: 1695.03794
+  tps: 874.95648
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-MindQuickeningGem-19339"
  value: {
-  dps: 1689.58181
-  tps: 874.09609
+  dps: 1689.42821
+  tps: 873.88179
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Moroes'LuckyPocketWatch-28528"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-NatPagle'sBrokenReel-19947"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-NaturalAlignmentCrystal-19344"
  value: {
-  dps: 1694.35274
-  tps: 875.57673
+  dps: 1694.27638
+  tps: 875.53744
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-NetherweaveVestments"
  value: {
-  dps: 1553.59654
-  tps: 806.44523
+  dps: 1553.45088
+  tps: 806.37029
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-OgreMauler'sBadge-25628"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Oshu'gunRelic-25634"
  value: {
-  dps: 1694.74162
-  tps: 875.84232
+  dps: 1694.63224
+  tps: 875.78604
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-PendantofFrozenFlame-24092"
  value: {
-  dps: 1702.28527
-  tps: 879.70079
+  dps: 1702.13717
+  tps: 879.62459
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-PendantofShadow'sEnd-24097"
  value: {
-  dps: 1702.28527
-  tps: 879.70079
+  dps: 1702.13717
+  tps: 879.62459
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-PendantofThawing-24093"
  value: {
-  dps: 1702.28527
-  tps: 879.70079
+  dps: 1702.13717
+  tps: 879.62459
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-PendantofWithering-24095"
  value: {
-  dps: 1702.28527
-  tps: 879.70079
+  dps: 1702.13717
+  tps: 879.62459
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-PendantoftheNullRune-24098"
  value: {
-  dps: 1702.28527
-  tps: 879.70079
+  dps: 1702.13717
+  tps: 879.62459
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-PendantoftheVioletEye-28727"
  value: {
-  dps: 1672.33518
-  tps: 863.49015
+  dps: 1672.25882
+  tps: 863.45086
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-PrimalMooncloth"
  value: {
-  dps: 1642.83544
-  tps: 847.57286
+  dps: 1642.68832
+  tps: 847.49717
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Prismcharm-15867"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-PrismofInnerCalm-30621"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-RaggedJohn'sNeverendingCup-15873"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-RegalProtectorate-28042"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-RobeoftheElderScribes-28602"
  value: {
-  dps: 1709.42867
-  tps: 882.83584
+  dps: 1709.27711
+  tps: 882.75786
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-RodoftheSunKing-29996"
  value: {
-  dps: 1725.74673
-  tps: 891.28974
+  dps: 1725.59824
+  tps: 891.21335
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Romulo'sPoisonVial-28579"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-RuneofForce-25994"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-ScarabofDisplacement-30629"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-ScaraboftheInfiniteCycle-28190"
  value: {
-  dps: 1686.50447
-  tps: 871.69878
+  dps: 1686.42784
+  tps: 871.65936
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-ScrollsofBlindingLight-19343"
  value: {
-  dps: 1689.58181
-  tps: 874.09609
+  dps: 1689.42821
+  tps: 873.88179
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Scryer'sBloodgem-29132"
  value: {
-  dps: 1689.01899
-  tps: 872.91604
+  dps: 1688.94262
+  tps: 872.87675
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-SextantofUnstableCurrents-30626"
  value: {
-  dps: 1691.74413
-  tps: 874.23106
+  dps: 1691.86508
+  tps: 874.29329
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Shadow'sEmbrace"
  value: {
-  dps: 1687.31663
-  tps: 872.44443
+  dps: 1687.16875
+  tps: 872.36835
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-ShadowmoonInsignia-32501"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-ShardofContempt-34472"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Shiffar'sNexus-Horn-28418"
  value: {
-  dps: 1687.05237
-  tps: 871.9451
+  dps: 1686.97601
+  tps: 871.90581
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-ShiftingNaaruSliver-34429"
  value: {
-  dps: 1742.54286
-  tps: 901.01346
+  dps: 1741.99369
+  tps: 900.69718
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Slayer'sCrest-23041"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-SoulclothEmbrace"
  value: {
-  dps: 1563.35994
-  tps: 810.28292
+  dps: 1563.21414
+  tps: 810.20791
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-SpellstrikeInfusion"
  value: {
-  dps: 1650.2415
-  tps: 853.84725
+  dps: 1650.09428
+  tps: 853.7715
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-SpyglassoftheHiddenFleet-30620"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
   hps: 14.44444
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-StabilitzedEterniumScope-2724"
  value: {
-  dps: 1725.74673
-  tps: 891.28974
+  dps: 1725.59824
+  tps: 891.21335
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-StaffoftheQirajiProphets-21128"
  value: {
-  dps: 1725.74673
-  tps: 891.28974
+  dps: 1725.59824
+  tps: 891.21335
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Starkiller'sBauble-30340"
  value: {
-  dps: 1685.95059
-  tps: 871.39689
+  dps: 1685.87423
+  tps: 871.3576
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-StarofSha'naar-25995"
  value: {
-  dps: 1679.28046
-  tps: 868.1559
+  dps: 1679.2041
+  tps: 868.11661
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-SteelyNaaruSliver-34428"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-SyphonoftheNathrezim-32262"
  value: {
-  dps: 1725.74673
-  tps: 891.28974
+  dps: 1725.59824
+  tps: 891.21335
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-TalismanofAscendance-22678"
  value: {
-  dps: 1704.88262
-  tps: 880.9037
+  dps: 1704.80625
+  tps: 880.86441
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-TalismanofEphemeralPower-18820"
  value: {
-  dps: 1692.08738
-  tps: 874.43807
+  dps: 1692.01101
+  tps: 874.39878
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-TerokkarTabletofPrecision-25937"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-TerokkarTabletofVim-25936"
  value: {
-  dps: 1680.91843
-  tps: 868.91226
+  dps: 1680.84207
+  tps: 868.87297
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-TheLightningCapacitor-28785"
  value: {
-  dps: 1687.29917
-  tps: 864.00037
+  dps: 1687.43197
+  tps: 864.08698
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-TheLionHornofStormwind-14557"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-TheNightBlade-31331"
  value: {
-  dps: 1725.74673
-  tps: 891.28974
+  dps: 1725.59824
+  tps: 891.21335
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-TheRestrainedEssenceofSapphiron-23046"
  value: {
-  dps: 1719.46006
-  tps: 888.153
+  dps: 1719.32317
+  tps: 888.08257
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-TheSkullofGul'dan-32483"
  value: {
-  dps: 1727.48971
-  tps: 893.3284
+  dps: 1728.02132
+  tps: 893.5122
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Timbal'sFocusingCrystal-34470"
  value: {
-  dps: 1734.4689
-  tps: 899.66762
+  dps: 1734.46996
+  tps: 899.71828
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-TomeofDiabolicRemedy-33828"
  value: {
-  dps: 1693.31097
-  tps: 874.18045
+  dps: 1693.1736
+  tps: 874.10977
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-TsunamiTalisman-30627"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-UnitingCharm-25633"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-VengeanceoftheIllidari-28040"
  value: {
-  dps: 1689.33666
-  tps: 873.06101
+  dps: 1689.2603
+  tps: 873.02172
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Warp-ScarabBrooch-27828"
  value: {
-  dps: 1686.77545
-  tps: 871.1523
+  dps: 1686.65564
+  tps: 871.09066
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-WhitemendWisdom"
  value: {
-  dps: 1607.63163
-  tps: 831.54334
+  dps: 1607.17509
+  tps: 831.31236
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-WorldBreaker-30090"
  value: {
-  dps: 1725.74673
-  tps: 891.28974
+  dps: 1725.59824
+  tps: 891.21335
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-WrathofCenarius-21190"
  value: {
-  dps: 1718.09971
-  tps: 887.51557
+  dps: 1717.96547
+  tps: 887.44651
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-WrathofSpellfire"
  value: {
-  dps: 1600.15298
-  tps: 829.07889
+  dps: 1600.00675
+  tps: 829.00366
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Wushoolay'sCharmofNature-19955"
  value: {
-  dps: 1677.99396
-  tps: 867.51128
+  dps: 1677.35754
+  tps: 867.18384
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-Xi'ri'sGift-29179"
  value: {
-  dps: 1693.90105
-  tps: 875.33173
+  dps: 1693.82468
+  tps: 875.29244
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-ZandalarianHeroBadge-19948"
  value: {
-  dps: 1670.60863
-  tps: 863.82399
+  dps: 1670.53227
+  tps: 863.7847
  }
 }
 dps_results: {
  key: "TestShadowPriest-Average-Default"
  value: {
-  dps: 1725.28812
-  tps: 891.05997
+  dps: 1725.41527
+  tps: 891.12285
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-p3-Shadow-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1996.92284
-  tps: 1388.68143
+  dps: 1997.25847
+  tps: 1388.85412
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-p3-Shadow-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1996.92284
-  tps: 1025.13424
+  dps: 1997.25847
+  tps: 1025.30692
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-p3-Shadow-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 2221.04123
-  tps: 1115.23003
+  tps: 1115.1992
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-p3-Shadow-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1080.75198
-  tps: 1041.01582
+  dps: 1079.54606
+  tps: 1040.12947
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-p3-Shadow-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1080.75198
-  tps: 799.58788
+  dps: 1079.54606
+  tps: 798.70153
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-p3-Shadow-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1168.81221
-  tps: 855.1502
+  dps: 1167.32994
+  tps: 854.06073
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-p3-Shadow-test-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1992.91271
-  tps: 1333.90505
+  dps: 1992.93333
+  tps: 1333.91566
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-p3-Shadow-test-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1992.91271
-  tps: 1016.32615
+  dps: 1992.93333
+  tps: 1016.33676
  }
 }
 dps_results: {
@@ -1344,43 +1344,43 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-pre_raid-Shadow-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1712.21719
-  tps: 1348.12936
+  dps: 1710.93673
+  tps: 1347.34647
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-pre_raid-Shadow-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1712.21719
-  tps: 883.81851
+  dps: 1710.93673
+  tps: 883.18178
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-pre_raid-Shadow-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1899.27533
-  tps: 948.81777
+  dps: 1901.5695
+  tps: 949.96784
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-pre_raid-Shadow-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 602.99034
-  tps: 683.61256
+  dps: 602.67054
+  tps: 683.0219
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-pre_raid-Shadow-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 602.99034
-  tps: 448.30046
+  dps: 602.67054
+  tps: 448.05786
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-pre_raid-Shadow-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 995.08832
-  tps: 728.92057
+  dps: 995.44274
+  tps: 729.18107
  }
 }
 dps_results: {
@@ -1428,57 +1428,57 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-Settings-Troll-p3-Shadow-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2007.82475
-  tps: 1395.37315
+  dps: 2008.27864
+  tps: 1395.81223
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Troll-p3-Shadow-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2007.82475
-  tps: 1030.61885
+  dps: 2008.27864
+  tps: 1030.86266
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Troll-p3-Shadow-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 2281.47594
-  tps: 1143.70848
+  tps: 1143.74923
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Troll-p3-Shadow-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1075.03493
-  tps: 1037.57174
+  dps: 1074.80532
+  tps: 1037.40298
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Troll-p3-Shadow-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1075.03493
-  tps: 795.40193
+  dps: 1074.80532
+  tps: 795.23317
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Troll-p3-Shadow-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1212.51924
-  tps: 885.35908
+  dps: 1211.55377
+  tps: 884.64946
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Troll-p3-Shadow-test-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2014.48609
-  tps: 1357.49582
+  dps: 2013.72451
+  tps: 1357.10398
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Troll-p3-Shadow-test-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2014.48609
-  tps: 1027.84988
+  dps: 2013.72451
+  tps: 1027.45805
  }
 }
 dps_results: {
@@ -1491,15 +1491,15 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-Settings-Troll-p3-Shadow-test-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 885.16716
-  tps: 750.83031
+  dps: 885.68595
+  tps: 751.21162
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Troll-p3-Shadow-test-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 885.16716
-  tps: 648.6759
+  dps: 885.68595
+  tps: 649.05722
  }
 }
 dps_results: {
@@ -1512,36 +1512,36 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-Settings-Troll-pre_raid-Shadow-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1725.74673
-  tps: 1358.26502
+  dps: 1725.59824
+  tps: 1358.18863
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Troll-pre_raid-Shadow-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1725.74673
-  tps: 891.28974
+  dps: 1725.59824
+  tps: 891.21335
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Troll-pre_raid-Shadow-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1959.29187
-  tps: 980.70109
+  dps: 1961.3022
+  tps: 981.57255
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Troll-pre_raid-Shadow-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 607.19966
-  tps: 689.9576
+  dps: 607.2397
+  tps: 689.98703
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Troll-pre_raid-Shadow-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 607.19966
-  tps: 451.46331
+  dps: 607.2397
+  tps: 451.49274
  }
 }
 dps_results: {
@@ -1575,15 +1575,15 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-Settings-Troll-pre_raid-Shadow-test-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 485.62201
-  tps: 483.94295
+  dps: 485.92279
+  tps: 484.16402
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Troll-pre_raid-Shadow-test-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 485.62201
-  tps: 356.25907
+  dps: 485.92279
+  tps: 356.48014
  }
 }
 dps_results: {
@@ -1596,63 +1596,63 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-p3-Shadow-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2033.08526
-  tps: 1403.12799
+  dps: 2033.70902
+  tps: 1403.65448
   hps: 27.29266
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-p3-Shadow-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2033.08526
-  tps: 1042.98455
+  dps: 2033.70902
+  tps: 1043.31575
   hps: 27.29266
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-p3-Shadow-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2334.18892
-  tps: 1168.76899
+  dps: 2336.84856
+  tps: 1170.29539
   hps: 82.56373
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-p3-Shadow-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1041.26789
-  tps: 1009.92124
+  dps: 1041.20852
+  tps: 1010.23349
   hps: 17.36835
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-p3-Shadow-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1041.26789
-  tps: 770.52306
+  dps: 1041.20852
+  tps: 770.48697
   hps: 17.36835
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-p3-Shadow-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1251.88602
-  tps: 919.99315
+  dps: 1250.49908
+  tps: 918.97375
   hps: 53.96425
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-p3-Shadow-test-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2001.59016
-  tps: 1334.00681
+  dps: 2001.60388
+  tps: 1333.80832
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-p3-Shadow-test-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2001.59016
-  tps: 1020.37093
+  dps: 2001.60388
+  tps: 1020.36771
  }
 }
 dps_results: {
@@ -1665,15 +1665,15 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-p3-Shadow-test-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 872.54977
-  tps: 726.54645
+  dps: 872.52111
+  tps: 726.52539
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-p3-Shadow-test-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 872.54977
-  tps: 638.65544
+  dps: 872.52111
+  tps: 638.63437
  }
 }
 dps_results: {
@@ -1686,48 +1686,48 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-pre_raid-Shadow-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1746.03308
-  tps: 1398.88003
+  dps: 1746.33401
+  tps: 1399.24042
   hps: 26.10013
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-pre_raid-Shadow-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1746.03308
-  tps: 902.64161
+  dps: 1746.33401
+  tps: 902.80672
   hps: 26.10013
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-pre_raid-Shadow-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2013.03134
-  tps: 1011.23753
+  dps: 2014.49489
+  tps: 1011.91838
   hps: 78.56493
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-pre_raid-Shadow-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 592.06179
-  tps: 678.84503
+  dps: 591.86736
+  tps: 679.04405
   hps: 16.96655
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-pre_raid-Shadow-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 592.06179
-  tps: 440.33727
+  dps: 591.86736
+  tps: 440.20162
   hps: 16.96655
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-pre_raid-Shadow-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1070.50969
-  tps: 789.48633
+  dps: 1071.01799
+  tps: 789.85994
   hps: 51.5811
  }
 }
@@ -1755,15 +1755,15 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-pre_raid-Shadow-test-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 482.77823
-  tps: 472.77025
+  dps: 482.82332
+  tps: 472.80339
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-pre_raid-Shadow-test-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 482.77823
-  tps: 353.68624
+  dps: 482.82332
+  tps: 353.71939
  }
 }
 dps_results: {
@@ -1776,7 +1776,7 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 1719.48131
-  tps: 890.9548
+  dps: 1719.33282
+  tps: 890.8784
  }
 }
