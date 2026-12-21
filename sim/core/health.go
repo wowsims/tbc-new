@@ -55,7 +55,33 @@ const leechHealTag = 99996
 // threat is on the caster, so it adds no TPS. Its proc mask is empty, so only an on-heal listener that names no proc
 // mask hears it.
 func (unit *Unit) RegisterLeechHeal(leech SpellConfig) func(sim *Simulation, dealt float64) {
-	heal := unit.RegisterSpell(SpellConfig{
+	heal := unit.registerLeechHealSpell(leech)
+	return func(sim *Simulation, dealt float64) {
+		if dealt > 0 {
+			heal.CalcAndDealHealing(sim, unit, dealt, heal.OutcomeHealing)
+		}
+	}
+}
+
+// The same heal on each member of the caster's party, the caster and pets included, for the damage it dealt. A
+// member's own healing taken scales its share, so Enfeeble on one member stops only that member's (EV-0012). Its
+// threat is on the healed allies, so it adds no TPS. A pet that is not out takes nothing.
+func (character *Character) RegisterPartyLeechHeal(leech SpellConfig) func(sim *Simulation, dealt float64) {
+	heal := character.registerLeechHealSpell(leech)
+	return func(sim *Simulation, dealt float64) {
+		if dealt <= 0 {
+			return
+		}
+		for _, agent := range character.Party.PlayersAndPets {
+			if member := &agent.GetCharacter().Unit; member.IsEnabled() {
+				heal.CalcAndDealHealing(sim, member, dealt, heal.OutcomeHealing)
+			}
+		}
+	}
+}
+
+func (unit *Unit) registerLeechHealSpell(leech SpellConfig) *Spell {
+	return unit.RegisterSpell(SpellConfig{
 		ActionID:    leech.ActionID.WithTag(leechHealTag),
 		SpellSchool: leech.SpellSchool,
 		ProcMask:    ProcMaskEmpty,
@@ -66,11 +92,6 @@ func (unit *Unit) RegisterLeechHeal(leech SpellConfig) func(sim *Simulation, dea
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
 	})
-	return func(sim *Simulation, dealt float64) {
-		if dealt > 0 {
-			heal.CalcAndDealHealing(sim, unit, dealt, heal.OutcomeHealing)
-		}
-	}
 }
 
 func (hb *healthBar) GainHealth(sim *Simulation, amount float64, metrics *ResourceMetrics) {

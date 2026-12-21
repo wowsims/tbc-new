@@ -138,3 +138,66 @@ func TestSpiritTapRollsItsRanksChance(t *testing.T) {
 		t.Errorf("Spirit Tap 1/5 came with %d of %d credited kills, want about 20%%", procs, kills)
 	}
 }
+
+// Vampiric Embrace heals every member of the priest's party, the priest included, for its share of the priest's
+// Shadow damage. Each member's own healing taken scales its share: an Enfeebled member takes nothing (EV-0012).
+func TestVampiricEmbraceHealsTheWholeParty(t *testing.T) {
+	player := func(name, talents string) *proto.Player {
+		return &proto.Player{Name: name, Class: proto.Class_ClassPriest, Race: proto.Race_RaceTroll,
+			Spec:      &proto.Player_DpsPriest{DpsPriest: &proto.DpsPriest{Options: &proto.DpsPriest_Options{ClassOptions: &proto.PriestOptions{}}}},
+			Equipment: &proto.EquipmentSpec{}, TalentsString: talents, Rotation: &proto.APLRotation{}}
+	}
+	sim := core.NewSim(&proto.RaidSimRequest{
+		Raid: &proto.Raid{Parties: []*proto.Party{{
+			Players: []*proto.Player{player("Priest", defaultTalents), player("Member", ""), player("Enfeebled", "")},
+			Buffs:   &proto.PartyBuffs{},
+		}}, Buffs: &proto.RaidBuffs{}, Debuffs: &proto.Debuffs{}},
+		Encounter:  core.MakeSingleTargetEncounter(0),
+		SimOptions: &proto.SimOptions{RandomSeed: 1},
+	}, simsignals.CreateSignals())
+	sim.Reset()
+	party := sim.Raid.Parties[0]
+	priest := party.Players[0].(PriestAgent).GetPriest()
+	member, enfeebled := &party.Players[1].GetCharacter().Unit, &party.Players[2].GetCharacter().Unit
+	if priest.VampiricEmbrace == nil {
+		t.Fatal("the default talents give no Vampiric Embrace")
+	}
+	healPct := 0.15 + spellData.ImprovedVampiricEmbrace.FractionAt(priest.Talents.ImprovedVampiricEmbrace)
+	heal := priest.GetSpell(core.ActionID{SpellID: 15286, Tag: 99996})
+	var mindBlast *core.Spell
+	for _, spell := range priest.Spellbook {
+		if spell.Matches(PriestSpellMindBlast) && (mindBlast == nil || spell.SpellID > mindBlast.SpellID) {
+			mindBlast = spell
+		}
+	}
+	if heal == nil || mindBlast == nil {
+		t.Fatalf("the priest has the heal %v and Mind Blast %v, want both", heal, mindBlast)
+	}
+
+	target := sim.Encounter.AllTargetUnits[0]
+	for _, auras := range priest.VampiricEmbrace.RelatedAuraArrays {
+		auras.Get(target).Activate(sim)
+	}
+	enfeebled.PseudoStats.HealingTakenMultiplier = 0
+	for range 10 {
+		mindBlast.SkipCastAndApplyEffects(sim, target)
+	}
+	// The heal follows each hit by the spell batch window.
+	for end := sim.CurrentTime + 1e9; sim.CurrentTime < end && !sim.Step(); {
+	}
+
+	damage := mindBlast.SpellMetrics[target.UnitIndex].TotalDamage
+	if damage <= 0 {
+		t.Fatal("Mind Blast dealt no damage")
+	}
+	want := damage * healPct
+	for _, c := range []struct {
+		name string
+		unit *core.Unit
+		want float64
+	}{{"the priest", &priest.Unit, want}, {"the party member", member, want}, {"the Enfeebled member", enfeebled, 0}} {
+		if got := heal.SpellMetrics[c.unit.UnitIndex].TotalHealing; math.Abs(got-c.want) > 1e-6*max(1, c.want) {
+			t.Errorf("%s was healed %v from %v Shadow damage, want %v", c.name, got, damage, c.want)
+		}
+	}
+}
