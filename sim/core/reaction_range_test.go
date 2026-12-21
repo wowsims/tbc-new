@@ -132,3 +132,114 @@ func TestChannelClipDelayIsDrawnOncePerChannel(t *testing.T) {
 		}
 	}
 }
+
+// The fake warrior with a DPS major cooldown off the GCD on a 10 s cooldown, an instant on the GCD and a spell off
+// the GCD on a 2 s cooldown, at a 200 ms reaction, which does not divide the GCD.
+type gcdEndLookTest struct {
+	*schedTest
+	cooldown, instant, offGCD    *Spell
+	cooldownAt, instantAt, offAt []time.Duration
+}
+
+func newGCDEndLookTest() *gcdEndLookTest {
+	lt := &gcdEndLookTest{}
+	lt.schedTest = newSchedTest(func(_ *schedTest, char *Character) {
+		cooldown := recordedSpellConfig(910470, &lt.cooldownAt)
+		cooldown.Flags |= SpellFlagMCD
+		cooldown.Cast = CastConfig{CD: Cooldown{Timer: char.NewTimer(), Duration: 10 * time.Second}}
+		lt.cooldown = char.RegisterSpell(cooldown)
+		char.AddMajorCooldown(MajorCooldown{Spell: lt.cooldown, Type: CooldownTypeDPS})
+		lt.instant = char.RegisterSpell(instantConfig(910471, &lt.instantAt))
+		offGCD := recordedSpellConfig(910472, &lt.offAt)
+		offGCD.Cast = CastConfig{CD: Cooldown{Timer: char.NewTimer(), Duration: 2 * time.Second}}
+		lt.offGCD = char.RegisterSpell(offGCD)
+	})
+	lt.fw.majorCooldownManager.finalize()
+	lt.fw.majorCooldownManager.reset(lt.sim)
+	lt.fw.UpdateMajorCooldowns()
+	lt.fw.ReactionTime = 200 * time.Millisecond
+	return lt
+}
+
+// A Move line whose condition never holds in the fight. The rotation still has one, so it looks every reaction time
+// through the GCD.
+func (lt *gcdEndLookTest) idleMove() *APLAction {
+	return &APLAction{
+		condition: lt.rot.newAPLValue(&proto.APLValue{Value: &proto.APLValue_Cmp{Cmp: &proto.APLValueCompare{
+			Op:  proto.APLValueCompare_OpLt,
+			Lhs: &proto.APLValue{Value: &proto.APLValue_CurrentTime{CurrentTime: &proto.APLValueCurrentTime{}}},
+			Rhs: constValue("0s"),
+		}}}),
+		impl: lt.rot.newActionMove(&proto.APLActionMove{RangeFromTarget: constValue("30")}),
+	}
+}
+
+// Wakes the rotation every period from first on, as swings or ticks do between GCDs.
+func (lt *gcdEndLookTest) reactEvery(period, first time.Duration) {
+	lt.sim.AddPendingAction(NewDelayedAction(DelayedActionOptions{DoAt: first, OnAction: func(sim *Simulation) {
+		StartPeriodicAction(sim, PeriodicActionOptions{Period: period, TickImmediately: true, OnAction: func(sim *Simulation) {
+			lt.fw.ReactToEvent(sim, false, false)
+		}})
+	}}))
+}
+
+const gcdEndLookDuration = 55 * time.Second
+
+// A look that would skip the GCD's end, as a Move line's looks every reaction time that does not divide the GCD
+// or an event's look a reaction time before the end do, looks at the end instead, and the DPS cooldown, cast or
+// autocast, goes off within a GCD of each time it is ready.
+func TestCooldownGoesAheadOfTheSpellQueuedForTheGCDEnd(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		autocast bool
+		hasMove  bool
+		period   time.Duration
+		first    time.Duration
+	}{
+		// An event between GCDs starts the looks every reaction time.
+		{"Move line", false, true, time.Second, time.Second},
+		// An event 100 ms before each GCD's end queues the instant.
+		{"event before the end", false, false, GCDDefault, 1400 * time.Millisecond},
+		{"event before the end, autocast", true, false, GCDDefault, 1400 * time.Millisecond},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			lt := newGCDEndLookTest()
+			cooldown := &APLAction{impl: lt.castOf(lt.cooldown)}
+			if tc.autocast {
+				cooldown = &APLAction{impl: lt.rot.newActionAutocastOtherCooldowns(&proto.APLActionAutocastOtherCooldowns{})}
+			}
+			actions := []*APLAction{cooldown, {impl: lt.castOf(lt.instant)}}
+			if tc.hasMove {
+				actions = append(actions, lt.idleMove())
+			}
+			lt.startEntries(actions...)
+			if lt.rot.hasMove() != tc.hasMove {
+				t.Fatalf("the rotation has a Move line: %v, want %v", lt.rot.hasMove(), tc.hasMove)
+			}
+			lt.reactEvery(tc.period, tc.first)
+			lt.runUntil(gcdEndLookDuration)
+
+			if got, want := len(lt.instantAt), int(gcdEndLookDuration/GCDDefault)+1; got != want {
+				t.Fatalf("the instant went off %d times, want %d: once each GCD", got, want)
+			}
+			if got, want := len(lt.cooldownAt), int(gcdEndLookDuration/(lt.cooldown.CD.Duration+GCDDefault))+1; got < want {
+				t.Errorf("the DPS cooldown went off %d times at %v, want at least %d: within a GCD of each time it is ready", got, lt.cooldownAt, want)
+			}
+		})
+	}
+}
+
+// A rotation with a Move line keeps looking every reaction time after an instant cast at the GCD's end, so a spell
+// off the GCD goes within a reaction time of each time it is ready, not at the next GCD's end.
+func TestMoveRotationKeepsLookingAfterAnInstant(t *testing.T) {
+	lt := newGCDEndLookTest()
+	lt.startEntries(&APLAction{impl: lt.castOf(lt.instant)}, &APLAction{impl: lt.castOf(lt.offGCD)}, lt.idleMove())
+	lt.runUntil(gcdEndLookDuration)
+
+	if got, want := len(lt.instantAt), int(gcdEndLookDuration/GCDDefault)+1; got != want {
+		t.Fatalf("the instant went off %d times, want %d: once each GCD", got, want)
+	}
+	if got, want := len(lt.offAt), int(gcdEndLookDuration/(lt.offGCD.CD.Duration+lt.fw.ReactionTime))+1; got < want {
+		t.Errorf("the spell off the GCD went off %d times, want at least %d: within a reaction time of each time it is ready", got, want)
+	}
+}
