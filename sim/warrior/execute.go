@@ -10,6 +10,19 @@ func (war *Warrior) registerExecute() {
 
 	var rageMetrics *core.ResourceMetrics
 
+	// The cast makes an attack of its own that always lands and deals no damage, then the damage rolls the table.
+	// Both roll the main hand's weapon procs and the equip procs: twice on a landed Execute, once on an avoided one (EV-0036).
+	castAttack := war.RegisterSpell(core.SpellConfig{
+		ActionID:    core.ActionID{SpellID: executeRank.SpellID, Tag: 1},
+		SpellSchool: core.SpellSchoolPhysical,
+		DefenseType: core.DefenseTypeMelee,
+		ProcMask:    core.ProcMaskMeleeMHSpecial,
+		Flags:       core.SpellFlagNoMetrics | core.SpellFlagPassiveSpell,
+
+		DamageMultiplier: 1,
+		ThreatMultiplier: 1,
+	})
+
 	spell := war.RegisterSpell(core.SpellConfig{
 		ActionID:       core.ActionID{SpellID: executeRank.SpellID},
 		SpellSchool:    executeRank.SpellSchool,
@@ -45,6 +58,8 @@ func (war *Warrior) registerExecute() {
 			}
 			war.SpendRage(sim, extraRage, rageMetrics)
 			rageMetrics.Events--
+
+			castAttack.CalcAndDealOutcome(sim, target, castAttack.OutcomeAlwaysHit)
 
 			baseDamage := 925 + 21*extraRage
 			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialHitAndCrit)
