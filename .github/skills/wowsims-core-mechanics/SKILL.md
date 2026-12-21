@@ -75,14 +75,14 @@ entry measures them.
   and 2.1% for spells (`SpellCritChance`).
 - **Crit damage** is `(base × CritMultiplierPct × CritDamageMultiplier × table − 1) × (CritMultiplierAdditive + 1) + 1`
   (`CritDamageMultiplier` in `spell.go`). The base is 1.5 for a magic spell and 2.0 for a physical one. The 3% meta
-  gems and the slaying talents scale the base, and Beast Slaying does too (EV-0010). Ruin and Impale scale only the
-  bonus.
+  gems and the slaying talents scale the base, Beast Slaying does too (EV-0010), and so do Murder and Crusade against
+  their creature types (EV-0038). Ruin and Impale scale only the bonus.
 - **Partial resists take 0, 25, 50 or 75% off a magic hit** (`spell_resistances.go`). The thresholds follow a piecewise
   fit of the resist coefficient: resistance less Spell Penetration over five times the attacker's level, plus a level
-  part for an enemy above the attacker. With target resistance the level part is 0.08 against a level 73 boss (about
-  2.67% per level, `resistCoeff`). With resistance 0 it is a flat 0.06 (2% per level, `levelBasedResist`). Open
-  question: which of the two the game uses. A level 73 boss with no resistance still resists. Expected damage takes the
-  mean resist instead of a roll.
+  part for an enemy above the attacker. The level part is 2% average mitigation per level (`levelBasedResist`), so 0.08
+  of the coefficient against a level 73 boss, added on top of any resistance and also at resistance 0 (`resistCoeff`,
+  EV-0039). A level 73 boss with no resistance still resists. Expected damage takes the mean resist instead of a
+  roll.
 - **A binary spell takes no partial resist** (`SpellFlagBinary`, EV-0015). It misses more often instead: its base hit
   scales by `1 − 0.75 ×` the coefficient, and level-based resist does not apply. Whether the logs show such an excess is
   not settled for every spell (EV-0016). A class sets the flag by hand.

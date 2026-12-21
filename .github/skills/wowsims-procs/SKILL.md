@@ -73,10 +73,12 @@ follows are in `references/rulings.md`. Text here follows `wowsims-conventions`.
   the line says which spell carries the bit (Vengeance hears Seal of Blood crits, `sim/paladin/talents.go`, EV-0026).
 - **A weapon proc (`IsWeaponProc`) ignores proc-ness** and skips only `SpellFlagSuppressWeaponProcs`. It is a
   chance-on-hit item effect or a combat enchant (Mongoose, Crusader, poisons, imbues, Windfury Totem).
-- **Shield Slam rolls no weapon procs** (EV-0004). It sets `SpellFlagSuppressWeaponProcs` though its game files row
-  lacks the bit. Thunder Clap and Avenger's Shield are ranged specials, so a melee weapon proc never hears them. Shield
-  Bash rolls them in the sim (`sim/warrior/shield_bash.go`, a main-hand special with no suppress flag); EV-0004 counts
-  0 of 75 Mongoose procs on it against 1.8 expected, too few to settle.
+- **Shield Slam and Shield Bash roll no weapon procs** (EV-0004). They set `SpellFlagSuppressWeaponProcs` though
+  their game files rows lack the bit; Shield Bash still rolls equip procs. Thunder Clap and Avenger's Shield are ranged
+  specials, so a melee weapon proc never hears them.
+- **A landed Execute rolls twice** (EV-0036). Its cast makes an always-hit attack that deals no damage, then the damage
+  rolls the table (`sim/warrior/execute.go`). Both roll the main hand's weapon procs and the equip procs, so an avoided
+  Execute rolls once.
 - **Seal of Blood's hit rolls no weapon procs; Seal of Command's does** (EV-0025). The Seal of Blood and Righteousness
   procs carry `SpellFlagSuppressWeaponProcs` (`sim/paladin/seals.go`).
 - **Windfury Totem hears white main-hand swings, Heroic Strike and Cleave only** (EV-0005). Its trigger listens on
