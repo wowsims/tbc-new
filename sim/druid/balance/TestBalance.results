@@ -69,8 +69,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-AdamantiteScope-2722"
  value: {
-  dps: 1489.46182
-  tps: 1004.99226
+  dps: 1489.50288
+  tps: 1005.021
  }
 }
 dps_results: {
@@ -90,36 +90,36 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-AncientCrystalTalisman-25620"
  value: {
-  dps: 1478.52067
-  tps: 997.34628
+  dps: 1478.82835
+  tps: 997.56166
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-AncientDraeneiArcaneRelic-31615"
  value: {
-  dps: 1468.01254
-  tps: 990.10578
+  dps: 1468.09294
+  tps: 990.16206
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-AncientDraeneiWarTalisman-31617"
  value: {
-  dps: 1442.94469
-  tps: 972.5069
+  dps: 1443.13285
+  tps: 972.63861
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-Arcanist'sStone-28223"
  value: {
-  dps: 1490.21922
-  tps: 1005.67101
+  dps: 1490.46292
+  tps: 1005.8416
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-ArcanoweaveVestments"
  value: {
-  dps: 1258.96294
-  tps: 842.89789
+  dps: 1258.92997
+  tps: 842.87481
  }
 }
 dps_results: {
@@ -153,29 +153,29 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-BandoftheEternalChampion-29301"
  value: {
-  dps: 1414.78918
-  tps: 952.19854
+  dps: 1414.83024
+  tps: 952.22728
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-BandoftheEternalDefender-29297"
  value: {
-  dps: 1414.78918
-  tps: 952.19854
+  dps: 1414.83024
+  tps: 952.22728
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-BandoftheEternalRestorer-29309"
  value: {
-  dps: 1507.62737
-  tps: 1017.96459
+  dps: 1507.66843
+  tps: 1017.99333
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-BandoftheEternalSage-29305"
  value: {
-  dps: 1520.08718
-  tps: 1026.48367
+  dps: 1520.06265
+  tps: 1026.4665
  }
 }
 dps_results: {
@@ -188,15 +188,15 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-BattlecastGarb"
  value: {
-  dps: 1353.36837
-  tps: 907.99505
+  dps: 1353.40347
+  tps: 908.01963
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-Battlemaster'sAlacrity-35327"
  value: {
-  dps: 1449.98211
-  tps: 977.39587
+  dps: 1450.02317
+  tps: 977.42461
  }
 }
 dps_results: {
@@ -244,8 +244,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-Biznicks247x128Accurascope-2523"
  value: {
-  dps: 1489.46182
-  tps: 1004.99226
+  dps: 1489.50288
+  tps: 1005.021
  }
 }
 dps_results: {
@@ -258,15 +258,15 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-Bladefist'sBreadth-28041"
  value: {
-  dps: 1442.94469
-  tps: 972.5069
+  dps: 1443.13285
+  tps: 972.63861
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-BlazefuryMedallion-17111"
  value: {
-  dps: 1419.8625
-  tps: 955.89344
+  dps: 1419.66308
+  tps: 955.75385
  }
 }
 dps_results: {
@@ -279,8 +279,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-BraidedEterniumChain-24114"
  value: {
-  dps: 1419.8625
-  tps: 955.89344
+  dps: 1419.66308
+  tps: 955.75385
  }
 }
 dps_results: {
@@ -293,8 +293,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-ChainoftheTwilightOwl-24121"
  value: {
-  dps: 1473.06043
-  tps: 993.50614
+  dps: 1473.10148
+  tps: 993.53488
  }
 }
 dps_results: {
@@ -307,8 +307,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-CircletofArcaneMight-24123"
  value: {
-  dps: 1389.80773
-  tps: 933.48456
+  dps: 1389.84878
+  tps: 933.5133
  }
 }
 dps_results: {
@@ -335,8 +335,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-CoronetofVerdantFlame-24122"
  value: {
-  dps: 1410.55266
-  tps: 948.43937
+  dps: 1410.59372
+  tps: 948.46812
  }
 }
 dps_results: {
@@ -356,8 +356,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-DarkIronSmokingPipe-281735"
  value: {
-  dps: 1519.10688
-  tps: 1025.67565
+  dps: 1519.72519
+  tps: 1026.10847
  }
 }
 dps_results: {
@@ -398,8 +398,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-Dragonmaw-28438"
  value: {
-  dps: 1489.46182
-  tps: 1004.99226
+  dps: 1489.50288
+  tps: 1005.021
  }
 }
 dps_results: {
@@ -412,15 +412,15 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-Dragonstrike-28439"
  value: {
-  dps: 1489.46182
-  tps: 1004.99226
+  dps: 1489.50288
+  tps: 1005.021
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-DrakefistHammer-28437"
  value: {
-  dps: 1489.46182
-  tps: 1004.99226
+  dps: 1489.50288
+  tps: 1005.021
  }
 }
 dps_results: {
@@ -454,64 +454,64 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-Enchant2HWeapon-GreaterImpact-963"
  value: {
-  dps: 1489.46182
-  tps: 1004.99226
+  dps: 1489.50288
+  tps: 1005.021
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-EnchantBoots-Boar'sSpeed-2940"
  value: {
-  dps: 1489.46182
-  tps: 1004.99226
+  dps: 1489.50288
+  tps: 1005.021
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-EnchantBoots-Cat'sSwiftness-2939"
  value: {
-  dps: 1489.46182
-  tps: 1004.99226
+  dps: 1489.50288
+  tps: 1005.021
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-EnchantCloak-Subtlety-2621"
  value: {
-  dps: 1489.46182
-  tps: 985.20814
+  dps: 1489.50288
+  tps: 985.23631
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-EnchantGloves-Threat-2613"
  value: {
-  dps: 1489.46182
-  tps: 1024.77638
+  dps: 1489.50288
+  tps: 1024.80569
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-EnchantWeapon-Crusader-1900"
  value: {
-  dps: 1489.46182
-  tps: 1004.99226
+  dps: 1489.50288
+  tps: 1005.021
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-EnchantWeapon-Deathfrost-3273"
  value: {
-  dps: 1489.72361
-  tps: 1005.29496
+  dps: 1489.73005
+  tps: 1005.29947
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-EnchantWeapon-Executioner-3225"
  value: {
-  dps: 1489.46182
-  tps: 1004.99226
+  dps: 1489.50288
+  tps: 1005.021
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-EnchantWeapon-Mongoose-2673"
  value: {
-  dps: 1489.46182
-  tps: 1004.99226
+  dps: 1489.50288
+  tps: 1005.021
  }
 }
 dps_results: {
@@ -524,8 +524,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-EverbloomIdol-29390"
  value: {
-  dps: 1452.36633
-  tps: 979.02542
+  dps: 1452.40738
+  tps: 979.05416
  }
 }
 dps_results: {
@@ -552,29 +552,29 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-EyeoftheNight-24116"
  value: {
-  dps: 1445.47656
-  tps: 973.84384
+  dps: 1445.44677
+  tps: 973.82299
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-FelSkin"
  value: {
-  dps: 1195.85392
-  tps: 798.53579
+  dps: 1195.3655
+  tps: 798.1939
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-FelsteelShieldSpike-2714"
  value: {
-  dps: 1489.46182
-  tps: 1004.99226
+  dps: 1489.50288
+  tps: 1005.021
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-Figurine-CrimsonSerpent-35700"
  value: {
-  dps: 1535.78523
-  tps: 1038.32784
+  dps: 1536.10294
+  tps: 1038.55023
  }
 }
 dps_results: {
@@ -608,8 +608,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-Figurine-ShadowsongPanther-35702"
  value: {
-  dps: 1442.94469
-  tps: 972.5069
+  dps: 1443.13285
+  tps: 972.63861
  }
 }
 dps_results: {
@@ -622,36 +622,36 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-FrostscytheofLordAhune-278953"
  value: {
-  dps: 1489.46182
-  tps: 1004.99226
+  dps: 1489.50288
+  tps: 1005.021
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-Gladiator'sRefuge"
  value: {
-  dps: 1350.99661
-  tps: 908.52783
+  dps: 1350.75638
+  tps: 908.34939
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-Gladiator'sSanctuary"
  value: {
-  dps: 1129.17271
-  tps: 751.96266
+  dps: 1128.54072
+  tps: 751.50999
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-Gladiator'sWildhide"
  value: {
-  dps: 1447.01766
-  tps: 974.86259
+  dps: 1446.87301
+  tps: 974.76134
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-GlowingCrystalInsignia-25619"
  value: {
-  dps: 1478.52067
-  tps: 997.34628
+  dps: 1478.82835
+  tps: 997.56166
  }
 }
 dps_results: {
@@ -713,29 +713,29 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-Heartrazor-29962"
  value: {
-  dps: 1489.46182
-  tps: 1004.99226
+  dps: 1489.50288
+  tps: 1005.021
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-HeavenlyInspiration-30293"
  value: {
-  dps: 1475.6298
-  tps: 995.58036
+  dps: 1475.85406
+  tps: 995.73734
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-HexShrunkenHead-33829"
  value: {
-  dps: 1515.0159
-  tps: 1022.82669
+  dps: 1515.64013
+  tps: 1023.26365
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-HibernationCrystal-20636"
  value: {
-  dps: 1458.4121
-  tps: 983.33408
+  dps: 1458.74424
+  tps: 983.56658
  }
 }
 dps_results: {
@@ -755,85 +755,85 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-IdolofBrutality-23198"
  value: {
-  dps: 1452.36633
-  tps: 979.02542
+  dps: 1452.40738
+  tps: 979.05416
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-IdolofFeralShadows-28372"
  value: {
-  dps: 1452.36633
-  tps: 979.02542
+  dps: 1452.40738
+  tps: 979.05416
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-IdolofTerror-33509"
  value: {
-  dps: 1452.36633
-  tps: 979.02542
+  dps: 1452.40738
+  tps: 979.05416
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-IdolofUrsoc-27744"
  value: {
-  dps: 1452.36633
-  tps: 979.02542
+  dps: 1452.40738
+  tps: 979.05416
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-IdoloftheAvenger-31025"
  value: {
-  dps: 1452.36633
-  tps: 979.02542
+  dps: 1452.40738
+  tps: 979.05416
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-IdoloftheBeast-25667"
  value: {
-  dps: 1452.36633
-  tps: 979.02542
+  dps: 1452.40738
+  tps: 979.05416
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-IdoloftheMoon-23197"
  value: {
-  dps: 1454.60403
-  tps: 980.59181
+  dps: 1454.64509
+  tps: 980.62055
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-IdoloftheRavenGoddess-32387"
  value: {
-  dps: 1461.61192
-  tps: 985.49733
+  dps: 1461.65298
+  tps: 985.52607
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-IdoloftheWhiteStag-32257"
  value: {
-  dps: 1452.36633
-  tps: 979.02542
+  dps: 1452.40738
+  tps: 979.05416
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-IdoloftheWild-28064"
  value: {
-  dps: 1452.36633
-  tps: 979.02542
+  dps: 1452.40738
+  tps: 979.05416
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-ImbuedNetherweave"
  value: {
-  dps: 1371.35976
-  tps: 922.50042
+  dps: 1371.7564
+  tps: 922.78835
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-InfinityBlade-30312"
  value: {
-  dps: 1489.46182
-  tps: 1004.99226
+  dps: 1489.50288
+  tps: 1005.021
  }
 }
 dps_results: {
@@ -846,8 +846,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-KhoriumScope-2723"
  value: {
-  dps: 1489.46182
-  tps: 1004.99226
+  dps: 1489.50288
+  tps: 1005.021
  }
 }
 dps_results: {
@@ -881,22 +881,22 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-MalorneHarness"
  value: {
-  dps: 1062.81356
-  tps: 704.43328
+  dps: 1062.86637
+  tps: 704.47025
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-MalorneRegalia"
  value: {
-  dps: 1411.4955
-  tps: 951.86464
+  dps: 1410.98273
+  tps: 951.49542
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-Mana-EtchedRegalia"
  value: {
-  dps: 1266.31043
-  tps: 847.35896
+  dps: 1266.35149
+  tps: 847.3877
  }
 }
 dps_results: {
@@ -916,8 +916,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-MasqueradeGown-28578"
  value: {
-  dps: 1459.16215
-  tps: 984.32179
+  dps: 1459.20321
+  tps: 984.35053
  }
 }
 dps_results: {
@@ -937,8 +937,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-MoongladeRaiment"
  value: {
-  dps: 1193.00573
-  tps: 796.22727
+  dps: 1193.04083
+  tps: 796.25184
  }
 }
 dps_results: {
@@ -972,36 +972,36 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-NordrassilHarness"
  value: {
-  dps: 1061.10042
-  tps: 703.26402
+  dps: 1061.15323
+  tps: 703.30099
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-NordrassilRegalia"
  value: {
-  dps: 1592.49459
-  tps: 1076.85442
+  dps: 1590.46796
+  tps: 1075.4255
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-Oathbound'sDragonhideBattlegear"
  value: {
-  dps: 1100.22529
-  tps: 730.5748
+  dps: 1100.2781
+  tps: 730.61176
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-Oathbound'sKodohideBattlegear"
  value: {
-  dps: 1173.83475
-  tps: 782.6675
+  dps: 1173.86985
+  tps: 782.69207
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-Oathbound'sWyrmhideBattlegear"
  value: {
-  dps: 1200.83149
-  tps: 801.13287
+  dps: 1200.86659
+  tps: 801.15744
  }
 }
 dps_results: {
@@ -1021,57 +1021,57 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-PendantofFrozenFlame-24092"
  value: {
-  dps: 1419.8625
-  tps: 955.89344
+  dps: 1419.66308
+  tps: 955.75385
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-PendantofShadow'sEnd-24097"
  value: {
-  dps: 1419.8625
-  tps: 955.89344
+  dps: 1419.66308
+  tps: 955.75385
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-PendantofThawing-24093"
  value: {
-  dps: 1419.8625
-  tps: 955.89344
+  dps: 1419.66308
+  tps: 955.75385
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-PendantofWithering-24095"
  value: {
-  dps: 1419.8625
-  tps: 955.89344
+  dps: 1419.66308
+  tps: 955.75385
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-PendantoftheNullRune-24098"
  value: {
-  dps: 1419.8625
-  tps: 955.89344
+  dps: 1419.66308
+  tps: 955.75385
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-PendantoftheVioletEye-28727"
  value: {
-  dps: 1534.87249
-  tps: 1038.21347
+  dps: 1534.47052
+  tps: 1037.92182
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-PrimalIntent"
  value: {
-  dps: 1220.90974
-  tps: 816.05585
+  dps: 1220.74166
+  tps: 815.9382
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-PrimalMooncloth"
  value: {
-  dps: 1385.54545
-  tps: 930.7007
+  dps: 1385.5865
+  tps: 930.72944
  }
 }
 dps_results: {
@@ -1105,15 +1105,15 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-RobeoftheElderScribes-28602"
  value: {
-  dps: 1468.96287
-  tps: 991.04007
+  dps: 1469.00393
+  tps: 991.06881
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-RodoftheSunKing-29996"
  value: {
-  dps: 1489.46182
-  tps: 1004.99226
+  dps: 1489.50288
+  tps: 1005.021
  }
 }
 dps_results: {
@@ -1154,8 +1154,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-Scryer'sBloodgem-29132"
  value: {
-  dps: 1482.54225
-  tps: 1000.29713
+  dps: 1482.90369
+  tps: 1000.55014
  }
 }
 dps_results: {
@@ -1168,8 +1168,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-Shadow'sEmbrace"
  value: {
-  dps: 1228.51289
-  tps: 820.34391
+  dps: 1228.55395
+  tps: 820.37265
  }
 }
 dps_results: {
@@ -1196,8 +1196,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-ShiftingNaaruSliver-34429"
  value: {
-  dps: 1491.32001
-  tps: 1006.32461
+  dps: 1491.36681
+  tps: 1006.35738
  }
 }
 dps_results: {
@@ -1210,15 +1210,15 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-SoulclothEmbrace"
  value: {
-  dps: 1276.11926
-  tps: 854.12414
+  dps: 1276.16032
+  tps: 854.15288
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-SpellstrikeInfusion"
  value: {
-  dps: 1374.3058
-  tps: 922.30401
+  dps: 1375.62971
+  tps: 923.22047
  }
 }
 dps_results: {
@@ -1232,36 +1232,36 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-StabilitzedEterniumScope-2724"
  value: {
-  dps: 1489.46182
-  tps: 1004.99226
+  dps: 1489.50288
+  tps: 1005.021
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-StaffofNaturalFury-31334"
  value: {
-  dps: 1489.46182
-  tps: 1004.99226
+  dps: 1489.50288
+  tps: 1005.021
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-StaffoftheQirajiProphets-21128"
  value: {
-  dps: 1489.46182
-  tps: 1004.99226
+  dps: 1489.50288
+  tps: 1005.021
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-Starkiller'sBauble-30340"
  value: {
-  dps: 1479.30836
-  tps: 998.03341
+  dps: 1479.66832
+  tps: 998.28538
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-StarofSha'naar-25995"
  value: {
-  dps: 1451.77831
-  tps: 978.69043
+  dps: 1451.88654
+  tps: 978.76619
  }
 }
 dps_results: {
@@ -1274,50 +1274,50 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-StrengthoftheClefthoof"
  value: {
-  dps: 1170.74857
-  tps: 780.80134
+  dps: 1170.80225
+  tps: 780.83891
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-SwiftWindfireDiamond"
  value: {
-  dps: 1457.62977
-  tps: 982.70983
+  dps: 1457.67083
+  tps: 982.73857
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-SyphonoftheNathrezim-32262"
  value: {
-  dps: 1489.46182
-  tps: 1004.99226
+  dps: 1489.50288
+  tps: 1005.021
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-TalismanofAscendance-22678"
  value: {
-  dps: 1472.39181
-  tps: 993.11988
+  dps: 1473.5168
+  tps: 993.90737
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-TalismanofEphemeralPower-18820"
  value: {
-  dps: 1465.57722
-  tps: 988.34966
+  dps: 1465.77574
+  tps: 988.48863
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-TerokkarTabletofPrecision-25937"
  value: {
-  dps: 1442.94469
-  tps: 972.5069
+  dps: 1443.13285
+  tps: 972.63861
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-TerokkarTabletofVim-25936"
  value: {
-  dps: 1474.00479
-  tps: 994.32091
+  dps: 1474.36232
+  tps: 994.57118
  }
 }
 dps_results: {
@@ -1337,15 +1337,15 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-TheNightBlade-31331"
  value: {
-  dps: 1489.46182
-  tps: 1004.99226
+  dps: 1489.50288
+  tps: 1005.021
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-TheRestrainedEssenceofSapphiron-23046"
  value: {
-  dps: 1492.84759
-  tps: 1007.34078
+  dps: 1493.23219
+  tps: 1007.60999
  }
 }
 dps_results: {
@@ -1358,22 +1358,22 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-ThickDraenicArmor"
  value: {
-  dps: 1098.45323
-  tps: 730.00283
+  dps: 1098.47214
+  tps: 730.01607
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-ThunderheartHarness"
  value: {
-  dps: 947.55747
-  tps: 623.75614
+  dps: 947.88236
+  tps: 623.98356
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-ThunderheartRegalia"
  value: {
-  dps: 1720.93649
-  tps: 1167.40037
+  dps: 1720.62512
+  tps: 1167.16185
  }
 }
 dps_results: {
@@ -1407,8 +1407,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-VengeanceoftheIllidari-28040"
  value: {
-  dps: 1472.54955
-  tps: 993.27141
+  dps: 1472.68637
+  tps: 993.36718
  }
 }
 dps_results: {
@@ -1428,43 +1428,43 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-WhitemendWisdom"
  value: {
-  dps: 1327.47077
-  tps: 889.8355
+  dps: 1327.50588
+  tps: 889.86007
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-WindhawkArmor"
  value: {
-  dps: 1478.17039
-  tps: 997.8682
+  dps: 1478.21145
+  tps: 997.89694
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-WolfsheadHelm-8345"
  value: {
-  dps: 1323.40484
-  tps: 886.51386
+  dps: 1322.65583
+  tps: 885.97927
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-WorldBreaker-30090"
  value: {
-  dps: 1489.46182
-  tps: 1004.99226
+  dps: 1489.50288
+  tps: 1005.021
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-WrathofCenarius-21190"
  value: {
-  dps: 1433.35828
-  tps: 965.19691
+  dps: 1433.39934
+  tps: 965.22565
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-WrathofSpellfire"
  value: {
-  dps: 1436.65915
-  tps: 967.90623
+  dps: 1436.74336
+  tps: 967.96518
  }
 }
 dps_results: {
@@ -1477,8 +1477,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-Xi'ri'sGift-29179"
  value: {
-  dps: 1478.17679
-  tps: 997.21048
+  dps: 1478.32537
+  tps: 997.31448
  }
 }
 dps_results: {
@@ -1491,29 +1491,29 @@ dps_results: {
 dps_results: {
  key: "TestBalance-Average-Default"
  value: {
-  dps: 1507.26293
-  tps: 1014.36761
+  dps: 1507.20655
+  tps: 1014.32679
  }
 }
 dps_results: {
  key: "TestBalance-Settings-NightElf-p1_a-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2184.24923
-  tps: 1761.0015
+  dps: 2184.56522
+  tps: 1761.63381
  }
 }
 dps_results: {
  key: "TestBalance-Settings-NightElf-p1_a-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1489.46182
-  tps: 1004.99226
+  dps: 1489.50288
+  tps: 1005.021
  }
 }
 dps_results: {
  key: "TestBalance-Settings-NightElf-p1_a-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1949.90741
-  tps: 1235.27798
+  dps: 1947.4192
+  tps: 1233.47457
  }
 }
 dps_results: {
@@ -1540,8 +1540,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-Settings-NightElf-p2_a-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2727.36365
-  tps: 2118.27857
+  dps: 2731.77871
+  tps: 2121.36911
  }
 }
 dps_results: {
@@ -1582,22 +1582,22 @@ dps_results: {
 dps_results: {
  key: "TestBalance-Settings-NightElf-p3-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3305.28971
-  tps: 2554.42064
+  dps: 3307.08199
+  tps: 2555.46968
  }
 }
 dps_results: {
  key: "TestBalance-Settings-NightElf-p3-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1987.89564
-  tps: 1354.01562
+  dps: 1987.56383
+  tps: 1353.79363
  }
 }
 dps_results: {
  key: "TestBalance-Settings-NightElf-p3-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2384.10707
-  tps: 1538.73513
+  dps: 2383.49227
+  tps: 1538.21227
  }
 }
 dps_results: {
@@ -1624,29 +1624,29 @@ dps_results: {
 dps_results: {
  key: "TestBalance-Settings-NightElf-p4-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3407.5332
-  tps: 2625.67107
+  dps: 3408.12529
+  tps: 2626.08553
  }
 }
 dps_results: {
  key: "TestBalance-Settings-NightElf-p4-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2013.65366
-  tps: 1372.05039
+  dps: 2013.78789
+  tps: 1372.14436
  }
 }
 dps_results: {
  key: "TestBalance-Settings-NightElf-p4-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2492.61743
-  tps: 1614.39653
+  dps: 2489.18303
+  tps: 1611.93078
  }
 }
 dps_results: {
  key: "TestBalance-Settings-NightElf-p4-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1201.66412
-  tps: 1156.58529
+  dps: 1201.58675
+  tps: 1156.50792
  }
 }
 dps_results: {
@@ -1659,36 +1659,36 @@ dps_results: {
 dps_results: {
  key: "TestBalance-Settings-NightElf-p4-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1205.15524
-  tps: 1062.54875
+  dps: 1202.18123
+  tps: 1059.57475
  }
 }
 dps_results: {
  key: "TestBalance-Settings-NightElf-p5-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3754.46696
-  tps: 2881.34828
+  dps: 3754.05027
+  tps: 2881.05659
  }
 }
 dps_results: {
  key: "TestBalance-Settings-NightElf-p5-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2267.20161
-  tps: 1549.90642
+  dps: 2267.71525
+  tps: 1550.26597
  }
 }
 dps_results: {
  key: "TestBalance-Settings-NightElf-p5-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2814.4973
-  tps: 1840.86066
+  dps: 2803.00033
+  tps: 1832.65862
  }
 }
 dps_results: {
  key: "TestBalance-Settings-NightElf-p5-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1313.90927
-  tps: 1268.36448
+  dps: 1313.42938
+  tps: 1267.88458
  }
 }
 dps_results: {
@@ -1701,29 +1701,29 @@ dps_results: {
 dps_results: {
  key: "TestBalance-Settings-NightElf-p5-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1376.40927
-  tps: 1232.73489
+  dps: 1370.39563
+  tps: 1226.72125
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p1_a-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2141.14764
-  tps: 1726.96239
+  dps: 2137.82613
+  tps: 1724.09844
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p1_a-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1457.55142
-  tps: 982.38087
+  dps: 1457.59247
+  tps: 982.40961
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p1_a-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1928.30983
-  tps: 1219.86901
+  dps: 1925.82397
+  tps: 1218.06724
  }
 }
 dps_results: {
@@ -1750,8 +1750,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-Settings-Tauren-p2_a-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2670.49935
-  tps: 2076.03725
+  dps: 2674.92487
+  tps: 2079.13511
  }
 }
 dps_results: {
@@ -1792,29 +1792,29 @@ dps_results: {
 dps_results: {
  key: "TestBalance-Settings-Tauren-p3-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3268.37699
-  tps: 2525.93987
+  dps: 3267.92481
+  tps: 2525.62334
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p3-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1964.64172
-  tps: 1337.45406
+  dps: 1964.31025
+  tps: 1337.23231
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p3-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2369.07304
-  tps: 1527.91487
+  dps: 2368.45837
+  tps: 1527.3921
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p3-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1134.75674
-  tps: 1089.74259
+  dps: 1134.76527
+  tps: 1089.75112
  }
 }
 dps_results: {
@@ -1834,29 +1834,29 @@ dps_results: {
 dps_results: {
  key: "TestBalance-Settings-Tauren-p4-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3380.20503
-  tps: 2605.13899
+  dps: 3380.13544
+  tps: 2605.09028
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p4-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2004.97372
-  tps: 1365.78401
+  dps: 2005.10796
+  tps: 1365.87798
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p4-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2491.18002
-  tps: 1613.21991
+  dps: 2487.74765
+  tps: 1610.75559
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p4-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1197.96951
-  tps: 1152.82066
+  dps: 1197.12703
+  tps: 1151.97818
  }
 }
 dps_results: {
@@ -1869,29 +1869,29 @@ dps_results: {
 dps_results: {
  key: "TestBalance-Settings-Tauren-p4-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1204.41666
-  tps: 1061.82012
+  dps: 1201.44525
+  tps: 1058.84871
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p5-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3714.13701
-  tps: 2850.88656
+  dps: 3713.31989
+  tps: 2850.31458
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p5-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2228.33982
-  tps: 1522.55297
+  dps: 2229.00424
+  tps: 1523.01806
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p5-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2802.38799
-  tps: 1832.24188
+  dps: 2792.52089
+  tps: 1825.2424
  }
 }
 dps_results: {
@@ -1911,14 +1911,14 @@ dps_results: {
 dps_results: {
  key: "TestBalance-Settings-Tauren-p5-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1372.17595
-  tps: 1228.51151
+  dps: 1367.10665
+  tps: 1223.44221
  }
 }
 dps_results: {
  key: "TestBalance-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 1489.46182
-  tps: 1004.99226
+  dps: 1489.50288
+  tps: 1005.021
  }
 }
