@@ -1659,6 +1659,7 @@
         "curse_of_recklessness": {"spellId": 27226, "registeredBy": ["warlock"]},
         "curse_of_the_elements": {"spellId": 27228, "registeredBy": ["warlock"]},
         "death_coil": {"spellId": 27223, "registeredBy": ["warlock"]},
+        "death_coil_tag99996": {"spellId": 27223, "tag": 99996, "registeredBy": ["warlock"], "uncastable": true},
         "drain_life": {"spellId": 27220, "registeredBy": ["warlock"]},
         "drain_life_tag99996": {"spellId": 27220, "tag": 99996, "registeredBy": ["warlock"], "uncastable": true},
         "greater_blessing_of_sanctuary": {"spellId": 27169, "registeredBy": ["warlock"], "uncastable": true},
