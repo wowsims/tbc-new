@@ -707,6 +707,32 @@ func TestAutocastSkipsACooldownThatCannotFireYet(t *testing.T) {
 	})
 }
 
+// An explosive whose cast fits in the shortest GCD waits while less of the GCD is left than its cast, so it
+// never delays the next spell; a longer one goes whenever the GCD runs.
+func TestExplosiveWaitsForAGCDThatCoversItsCast(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		castTime time.Duration
+		gcdLeft  time.Duration
+		goes     bool
+	}{
+		{"a 1 s explosive with 1.2 s of the GCD left goes", time.Second, 1200 * time.Millisecond, true},
+		{"a 1 s explosive with 0.5 s of the GCD left waits", time.Second, 500 * time.Millisecond, false},
+		{"a 3 s explosive with 0.5 s of the GCD left goes", 3 * time.Second, 500 * time.Millisecond, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ct := newCooldownTest(tc.castTime, 100, 0)
+			ct.dps.CD.Set(time.Minute)
+			ct.fw.UpdateMajorCooldowns()
+			ct.start()
+			ct.fw.GCD.Set(tc.gcdLeft)
+			if got := ct.fw.getFirstReadyMCD(ct.sim); (got != nil && got.Spell == ct.explosive) != tc.goes {
+				t.Fatalf("the explosive should go: %t, got %v", tc.goes, got)
+			}
+		})
+	}
+}
+
 // A rotation with a move keeps looking through the GCD once an event wakes it: after an event at 0.5 s under the
 // GCD of the instant cast at the pull (as an Auto Shot, a swing or a proc would), a walk whose condition turns true
 // at 0.9 s starts then rather than at the GCD's end.
