@@ -1846,6 +1846,7 @@
         "demoralizing_shout": {"spellId": 25203, "registeredBy": ["dps_warrior", "protection_warrior"]},
         "devastate": {"spellId": 30022, "registeredBy": ["dps_warrior", "protection_warrior"]},
         "execute": {"spellId": 25236, "registeredBy": ["dps_warrior", "protection_warrior"]},
+        "execute_tag1": {"spellId": 25236, "tag": 1, "registeredBy": ["dps_warrior", "protection_warrior"], "uncastable": true},
         "gift_of_the_naaru": {"spellId": 28880, "registeredBy": ["dps_warrior", "protection_warrior"]},
         "greater_blessing_of_sanctuary": {"spellId": 27169, "registeredBy": ["dps_warrior", "protection_warrior"], "uncastable": true},
         "hamstring": {"spellId": 25212, "registeredBy": ["dps_warrior", "protection_warrior"]},
