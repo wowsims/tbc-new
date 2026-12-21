@@ -41,8 +41,9 @@ func (action *APLActionCastSpell) String() string {
 	return fmt.Sprintf("Cast Spell(%s)", action.spell.ActionID)
 }
 
-func castSpellOf(action *APLAction) *Spell {
-	switch impl := action.impl.(type) {
+// The spell a cast action casts or queues, nil for any other action.
+func castSpellOf(impl APLActionImpl) *Spell {
+	switch impl := impl.(type) {
 	case *APLActionCastSpell:
 		return impl.spell
 	case *APLActionCastFriendlySpell:

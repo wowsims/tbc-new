@@ -115,14 +115,18 @@ func (spell *Spell) CanQueue(sim *Simulation, target *Unit) bool {
 		return false
 	}
 
-	// Under a hardcast that holds the rotation, a spell off the GCD and a major cooldown are not queued: they
-	// decide in the cast-end pass, once the cast has landed. A spell off the GCD goes there after the spell
-	// queued after the hardcast, a major cooldown ahead of it or, on the GCD, in its place.
-	if (spell.DefaultCast.EffectiveTime() == 0 || spell.Flags.Matches(SpellFlagMCD)) && spell.Unit.hardcastHoldsRotation(sim) {
+	if spell.waitsForCastEnd(sim) {
 		return false
 	}
 
 	return spell.meetsCost(sim, false)
+}
+
+// Under a hardcast that holds the rotation, a spell off the GCD and a major cooldown are not queued: they
+// decide in the cast-end pass, once the cast has landed. A spell off the GCD goes there after the spell
+// queued after the hardcast, a major cooldown ahead of it or, on the GCD, in its place.
+func (spell *Spell) waitsForCastEnd(sim *Simulation) bool {
+	return (spell.DefaultCast.EffectiveTime() == 0 || spell.Flags.Matches(SpellFlagMCD)) && spell.Unit.hardcastHoldsRotation(sim)
 }
 
 // Helper function for APL checks to prevent infinite loops

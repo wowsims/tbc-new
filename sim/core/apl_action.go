@@ -172,16 +172,14 @@ func (rot *APLRotation) newAPLAction(config *proto.APLAction) *APLAction {
 		condition: condition,
 		impl:      impl,
 	}
-	action.spell = castSpellOf(action)
+	action.spell = castSpellOf(action.impl)
 
 	return action
 }
 
 func removeFromMajorCooldowns(action APLActionImpl, character *Character) {
-	if castSpellAction, ok := action.(*APLActionCastSpell); ok {
-		character.removeInitialMajorCooldown(castSpellAction.spell.ActionID)
-	} else if castFriendlySpellAction, ok := action.(*APLActionCastFriendlySpell); ok {
-		character.removeInitialMajorCooldown(castFriendlySpellAction.spell.ActionID)
+	if spell := castSpellOf(action); spell != nil {
+		character.removeInitialMajorCooldown(spell.ActionID)
 	}
 }
 
