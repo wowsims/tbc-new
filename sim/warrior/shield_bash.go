@@ -10,13 +10,14 @@ var shieldBashRank = shared.WithSpellDataFlatThreat(spellData.ShieldBash, 192).B
 func (war *Warrior) registerShieldBash() {
 	actionID := core.ActionID{SpellID: shieldBashRank.SpellID}
 
+	// Shield Bash rolls no weapon procs (EV-0004).
 	war.RegisterSpell(core.SpellConfig{
 		ActionID:       actionID,
 		ClassSpellMask: SpellMaskShieldBash,
 		SpellSchool:    core.SpellSchoolPhysical,
 		DefenseType:    core.DefenseTypeMelee,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,
-		Flags:          core.SpellFlagMeleeMetrics | core.SpellFlagAPL,
+		Flags:          core.SpellFlagMeleeMetrics | core.SpellFlagAPL | core.SpellFlagSuppressWeaponProcs,
 		MaxRange:       core.MaxMeleeRange,
 
 		RageCost: core.RageCostOptions{
