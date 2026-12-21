@@ -266,7 +266,14 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 		config.otherInputs.inputs = [
 			...(hasAttackPowerScaling ? [OtherInputs.ExposeWeaknessHunterAgility, OtherInputs.ExposeWeaknessUptime] : []),
 			...(hasSpellDamageScaling ? [OtherInputs.ShadowPriestDPS] : []),
-			...config.otherInputs.inputs,
+			// Every page with an Input Delay or a Channel Clip Delay also takes its slowest one, which makes it a range.
+			...config.otherInputs.inputs.flatMap(input =>
+				input === OtherInputs.InputDelay
+					? [input, OtherInputs.InputDelayMax]
+					: input === OtherInputs.ChannelClipDelay
+						? [input, OtherInputs.ChannelClipDelayMax]
+						: [input],
+			),
 		];
 
 		return config;

@@ -239,12 +239,16 @@ const makePresetSettingsHelper = (name: string, spec: Spec, simSettings: Individ
 		// proto3 cannot tell an absent scalar from a zero one, so a JSON that never mentions these
 		// timings parses to 0 for both. Leaving the field out here is what lets `applyBuild` keep a
 		// `typeof === 'number'` guard and so still honour a hand-written preset that means 0.
+		// A build that states its reaction or clip delay states its top with it, so a fixed one over a ranged default
+		// stays fixed.
 		if (simSettings.player.reactionTimeMs) {
 			settings.playerOptions.reactionTimeMs = simSettings.player.reactionTimeMs;
+			settings.playerOptions.reactionTimeMaxMs = simSettings.player.reactionTimeMaxMs;
 		}
 
-		if (simSettings.player.channelClipDelayMs) {
+		if (simSettings.player.channelClipDelayMs || simSettings.player.channelClipDelayMaxMs) {
 			settings.playerOptions.channelClipDelayMs = simSettings.player.channelClipDelayMs;
+			settings.playerOptions.channelClipDelayMaxMs = simSettings.player.channelClipDelayMaxMs;
 		}
 
 		if (!!simSettings.player.profession1) {

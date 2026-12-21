@@ -459,11 +459,19 @@
 			"title": "Other",
 			"input_delay": {
 				"label": "Input Delay",
-				"tooltip": "Player input delay, in milliseconds. Specifies the maximum delay on actions that cannot be spell queued, such as spell casts that are waiting on resource gains or waiting for a cooldown to expire. Also used with certain APL values (such as 'Aura Is Active With Reaction Time'). Roughly models the sum of reaction time + server latency."
+				"tooltip": "Player input delay, in milliseconds. Specifies the maximum delay on actions that cannot be spell queued, such as spell casts that are waiting on resource gains or waiting for a cooldown to expire. Also used with certain APL values (such as 'Aura Is Active With Reaction Time'). Roughly models the sum of reaction time + server latency. This is the fast end of a range: each reaction is drawn between it and the Slowest Input Delay. A Slowest Input Delay of 0, or below this value, means a fixed delay."
+			},
+			"input_delay_max": {
+				"label": "Slowest Input Delay",
+				"tooltip": "The slowest the player reacts, in milliseconds. Above the Input Delay, each reaction is drawn evenly between the two, since a player is a little faster or slower every time. The slow end of the range; 0, or a value below the Input Delay, keeps every reaction at the Input Delay (a typed value below it is raised to it)."
 			},
 			"channel_clip_delay": {
 				"label": "Channel Clip Delay",
-				"tooltip": "Clip delay following channeled spells, in milliseconds. This delay occurs following any full or partial channel ending after the GCD becomes available, due to the player not being able to queue the next spell."
+				"tooltip": "Clip delay following channeled spells, in milliseconds. This delay occurs following any full or partial channel ending after the GCD becomes available, due to the player not being able to queue the next spell. This is the fast end of a range: each channel draws its delay between it and the Slowest Channel Clip Delay. A Slowest Channel Clip Delay of 0, or below this value, means a fixed delay."
+			},
+			"channel_clip_delay_max": {
+				"label": "Slowest Channel Clip Delay",
+				"tooltip": "The slowest clip delay following channeled spells, in milliseconds. Above the Channel Clip Delay, each channel draws its clip delay evenly between the two when it starts, since a player is a little faster or slower every time. The slow end of the range; 0, or a value below the Channel Clip Delay, keeps every clip delay at the Channel Clip Delay (a typed value below it is raised to it)."
 			},
 			"in_front_of_target": {
 				"label": "In Front of Target",
@@ -1514,7 +1522,7 @@
 				},
 				"channel_clip_delay": {
 					"label": "Channel Clip Delay",
-					"tooltip": "The amount of time specified by the <b>Channel Clip Delay</b> setting."
+					"tooltip": "During a channel, its clip delay, drawn between the <b>Channel Clip Delay</b> and the <b>Slowest Channel Clip Delay</b> settings; otherwise the middle of the two."
 				},
 				"input_delay": {
 					"label": "Input Delay",

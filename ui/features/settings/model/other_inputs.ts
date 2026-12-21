@@ -3,13 +3,18 @@ import i18n from '@i18n/config';
 import { Player } from '@sim/player/player';
 import { emptyUnitReference } from '@sim/proto/utils';
 
-const INPUT_DELAY_FIELDS = ['reactionTime', 'channelClipDelay'] as const;
+const INPUT_DELAY_FIELDS = ['reactionTime', 'reactionTimeMax', 'channelClipDelay', 'channelClipDelayMax'] as const;
 // The healing-model inputs below are enabled only while the player is one of the
 // raid's tanks, so they have to re-evaluate on a tank-assignment change as well as
 // on their own value (the old `raid.changeEmitter` source covered both).
 const HEALING_MODEL_FIELDS = ['healingModel', 'raid:tanks'] as const;
 
+// A top below its base means a fixed value, as the sim reads it, so a typed top between 0 and the base is lifted
+// to the base (an equal top draws the same value every time). 0 stays, it is the way to say fixed.
+export const clampRangeMax = (max: number, base: number) => (max > 0 && max < base ? base : max);
+
 export const InputDelay = {
+	positive: true,
 	id: 'input-delay',
 	type: 'number' as const,
 	label: i18n.t('settings_tab.other.input_delay.label'),
@@ -21,7 +26,21 @@ export const InputDelay = {
 	},
 };
 
+export const InputDelayMax = {
+	positive: true,
+	id: 'input-delay-max',
+	type: 'number' as const,
+	label: i18n.t('settings_tab.other.input_delay_max.label'),
+	labelTooltip: i18n.t('settings_tab.other.input_delay_max.tooltip'),
+	storeField: INPUT_DELAY_FIELDS,
+	getValue: (player: Player<any>) => player.getReactionTimeMax(),
+	setValue: (player: Player<any>, newValue: number) => {
+		player.setReactionTimeMax(clampRangeMax(newValue, player.getReactionTime()));
+	},
+};
+
 export const ChannelClipDelay = {
+	positive: true,
 	id: 'channel-clip-delay',
 	type: 'number' as const,
 	label: i18n.t('settings_tab.other.channel_clip_delay.label'),
@@ -30,6 +49,19 @@ export const ChannelClipDelay = {
 	getValue: (player: Player<any>) => player.getChannelClipDelay(),
 	setValue: (player: Player<any>, newValue: number) => {
 		player.setChannelClipDelay(newValue);
+	},
+};
+
+export const ChannelClipDelayMax = {
+	positive: true,
+	id: 'channel-clip-delay-max',
+	type: 'number' as const,
+	label: i18n.t('settings_tab.other.channel_clip_delay_max.label'),
+	labelTooltip: i18n.t('settings_tab.other.channel_clip_delay_max.tooltip'),
+	storeField: INPUT_DELAY_FIELDS,
+	getValue: (player: Player<any>) => player.getChannelClipDelayMax(),
+	setValue: (player: Player<any>, newValue: number) => {
+		player.setChannelClipDelayMax(clampRangeMax(newValue, player.getChannelClipDelay()));
 	},
 };
 

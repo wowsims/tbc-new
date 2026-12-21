@@ -11,7 +11,9 @@ const modifyAplRotation = vi.fn((modify: (rotation: APLRotation) => void) => mod
 const applyPresetSettings = vi.fn();
 const fromProto = vi.fn();
 const setReactionTime = vi.fn();
+const setReactionTimeMax = vi.fn();
 const setChannelClipDelay = vi.fn();
+const setChannelClipDelayMax = vi.fn();
 
 let live: APLRotation;
 
@@ -22,13 +24,17 @@ const host = () => {
 	applyPresetSettings.mockClear();
 	fromProto.mockClear();
 	setReactionTime.mockClear();
+	setReactionTimeMax.mockClear();
 	setChannelClipDelay.mockClear();
+	setChannelClipDelayMax.mockClear();
 	return {
 		player: {
 			setAplRotation,
 			modifyAplRotation,
 			setReactionTime,
+			setReactionTimeMax,
 			setChannelClipDelay,
+			setChannelClipDelayMax,
 			setRace: vi.fn(),
 			itemSwapSettings: { setEnableItemSwap: vi.fn() },
 		},
@@ -80,10 +86,14 @@ describe('applyBuild player timings', () => {
 	});
 
 	it('applies the ones it does state', () => {
-		applyBuild({ name: 'x', settings: { name: 'x', playerOptions: { reactionTimeMs: 250, channelClipDelayMs: 50 } } } as any, host());
+		applyBuild(
+			{ name: 'x', settings: { name: 'x', playerOptions: { reactionTimeMs: 250, channelClipDelayMs: 50, channelClipDelayMaxMs: 200 } } } as any,
+			host(),
+		);
 
 		expect(setReactionTime).toHaveBeenCalledWith(250);
 		expect(setChannelClipDelay).toHaveBeenCalledWith(50);
+		expect(setChannelClipDelayMax).toHaveBeenCalledWith(200);
 	});
 
 	// A preset that means zero can say so; only `makePresetSettingsHelper` decides what "stated" is.
@@ -91,6 +101,19 @@ describe('applyBuild player timings', () => {
 		applyBuild({ name: 'x', settings: { name: 'x', playerOptions: { reactionTimeMs: 0 } } } as any, host());
 
 		expect(setReactionTime).toHaveBeenCalledWith(0);
+	});
+
+	// A build states a reaction with no top; one left from an earlier build or the page would make it a range.
+	it('makes a reaction stated without a top a fixed one', () => {
+		applyBuild({ name: 'x', settings: { name: 'x', playerOptions: { reactionTimeMs: 100 } } } as any, host());
+
+		expect(setReactionTimeMax).toHaveBeenCalledWith(0);
+	});
+
+	it('makes a clip delay stated without a top a fixed one', () => {
+		applyBuild({ name: 'x', settings: { name: 'x', playerOptions: { channelClipDelayMs: 100 } } } as any, host());
+
+		expect(setChannelClipDelayMax).toHaveBeenCalledWith(0);
 	});
 });
 

@@ -15,6 +15,7 @@ describe('makePresetBuildFromJSON player timings', () => {
 
 		expect(build.settings?.playerOptions).not.toHaveProperty('reactionTimeMs');
 		expect(build.settings?.playerOptions).not.toHaveProperty('channelClipDelayMs');
+		expect(build.settings?.playerOptions).not.toHaveProperty('channelClipDelayMaxMs');
 	});
 
 	it('keeps the ones a build does state', () => {
@@ -22,5 +23,13 @@ describe('makePresetBuildFromJSON player timings', () => {
 
 		expect(build.settings?.playerOptions?.reactionTimeMs).toBe(100);
 		expect(build.settings?.playerOptions?.channelClipDelayMs).toBe(50);
+	});
+
+	// A clip delay may start at 0, so a range from 0 is stated by its top.
+	it('keeps a clip delay range that starts at 0', () => {
+		const build = buildFrom({ channelClipDelayMaxMs: 250 });
+
+		expect(build.settings?.playerOptions?.channelClipDelayMs).toBe(0);
+		expect(build.settings?.playerOptions?.channelClipDelayMaxMs).toBe(250);
 	});
 });

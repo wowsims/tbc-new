@@ -28,6 +28,7 @@ function cacheRelevantPlayerProto(player: Player<any>): PlayerProtoMessageType {
 	playerProto.equipment = undefined;
 	playerProto.database = undefined;
 	playerProto.channelClipDelayMs = 0;
+	playerProto.channelClipDelayMaxMs = 0;
 	playerProto.inFrontOfTarget = false;
 	playerProto.distanceFromTarget = 0;
 	playerProto.healingModel = undefined;

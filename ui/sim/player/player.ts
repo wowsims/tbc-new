@@ -340,7 +340,9 @@ export class Player<SpecType extends Spec> {
 			talentsString: '',
 			specOptions: this.specTypeFunctions.optionsCreate(),
 			reactionTime: 0,
+			reactionTimeMax: 0,
 			channelClipDelay: 0,
+			channelClipDelayMax: 0,
 			inFrontOfTarget: false,
 			distanceFromTarget: 0,
 			healingModel: HealingModel.create(),
@@ -1065,6 +1067,16 @@ export class Player<SpecType extends Spec> {
 		this.patch('reactionTime', newReactionTime);
 	}
 
+	getReactionTimeMax(): number {
+		return this.slice().reactionTimeMax;
+	}
+
+	setReactionTimeMax(newReactionTimeMax: number) {
+		if (newReactionTimeMax == this.getReactionTimeMax()) return;
+
+		this.patch('reactionTimeMax', newReactionTimeMax);
+	}
+
 	getChannelClipDelay(): number {
 		return this.slice().channelClipDelay;
 	}
@@ -1073,6 +1085,16 @@ export class Player<SpecType extends Spec> {
 		if (newChannelClipDelay == this.getChannelClipDelay()) return;
 
 		this.patch('channelClipDelay', newChannelClipDelay);
+	}
+
+	getChannelClipDelayMax(): number {
+		return this.slice().channelClipDelayMax;
+	}
+
+	setChannelClipDelayMax(newChannelClipDelayMax: number) {
+		if (newChannelClipDelayMax == this.getChannelClipDelayMax()) return;
+
+		this.patch('channelClipDelayMax', newChannelClipDelayMax);
 	}
 
 	getInFrontOfTarget(): boolean {
@@ -1504,7 +1526,9 @@ export class Player<SpecType extends Spec> {
 				profession1: this.getProfession1(),
 				profession2: this.getProfession2(),
 				reactionTimeMs: this.getReactionTime(),
+				reactionTimeMaxMs: this.getReactionTimeMax(),
 				channelClipDelayMs: this.getChannelClipDelay(),
+				channelClipDelayMaxMs: this.getChannelClipDelayMax(),
 				inFrontOfTarget: this.getInFrontOfTarget(),
 				distanceFromTarget: this.getDistanceFromTarget(),
 				healingModel: this.getHealingModel(),
@@ -1556,7 +1580,9 @@ export class Player<SpecType extends Spec> {
 				this.setProfession1(proto.profession1);
 				this.setProfession2(proto.profession2);
 				this.setReactionTime(proto.reactionTimeMs);
+				this.setReactionTimeMax(proto.reactionTimeMaxMs);
 				this.setChannelClipDelay(proto.channelClipDelayMs);
+				this.setChannelClipDelayMax(proto.channelClipDelayMaxMs);
 				this.setInFrontOfTarget(proto.inFrontOfTarget);
 				this.setDistanceFromTarget(proto.distanceFromTarget);
 				this.setHealingModel(proto.healingModel || HealingModel.create());
@@ -1575,7 +1601,9 @@ export class Player<SpecType extends Spec> {
 
 	applySharedDefaults() {
 		batch(() => {
-			this.setReactionTime(100);
+			// Every spec reacts between 150 and 350 ms (EV-0030).
+			this.setReactionTime(150);
+			this.setReactionTimeMax(350);
 			this.setInFrontOfTarget(this.playerSpec.isTankSpec);
 			this.setHealingModel(
 				HealingModel.create({

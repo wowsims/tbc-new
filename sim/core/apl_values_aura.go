@@ -16,8 +16,8 @@ func (rot *APLRotation) newValueAuraIsKnown(config *proto.APLValueAuraIsKnown, u
 
 type APLValueAuraIsActive struct {
 	DefaultAPLValueImpl
+	unit                *Unit
 	aura                AuraReference
-	reactionTime        time.Duration
 	includeReactionTime bool
 }
 
@@ -30,8 +30,8 @@ func (rot *APLRotation) newValueAuraIsActive(config *proto.APLValueAuraIsActive,
 		return nil
 	}
 	return &APLValueAuraIsActive{
+		unit:                rot.unit,
 		aura:                aura,
-		reactionTime:        rot.unit.ReactionTime,
 		includeReactionTime: config.IncludeReactionTime,
 	}
 }
@@ -41,7 +41,7 @@ func (value *APLValueAuraIsActive) Type() proto.APLValueType {
 func (value *APLValueAuraIsActive) GetBool(sim *Simulation) bool {
 	aura := value.aura.Get()
 	if value.includeReactionTime {
-		return aura.IsActive() && aura.TimeActive(sim) >= value.reactionTime
+		return aura.IsActive() && aura.TimeActive(sim) >= value.unit.ReactionTime
 	}
 	return aura.IsActive()
 }
@@ -51,8 +51,8 @@ func (value *APLValueAuraIsActive) String() string {
 
 type APLValueAuraIsInactive struct {
 	DefaultAPLValueImpl
+	unit                *Unit
 	aura                AuraReference
-	reactionTime        time.Duration
 	includeReactionTime bool
 }
 
@@ -66,8 +66,8 @@ func (rot *APLRotation) newValueAuraIsInactive(config *proto.APLValueAuraIsInact
 	}
 
 	return &APLValueAuraIsInactive{
+		unit:                rot.unit,
 		aura:                aura,
-		reactionTime:        rot.unit.ReactionTime,
 		includeReactionTime: config.IncludeReactionTime,
 	}
 }
@@ -77,7 +77,7 @@ func (value *APLValueAuraIsInactive) Type() proto.APLValueType {
 func (value *APLValueAuraIsInactive) GetBool(sim *Simulation) bool {
 	aura := value.aura.Get()
 	if value.includeReactionTime {
-		return !aura.IsActive() && aura.TimeInactive(sim) >= value.reactionTime
+		return !aura.IsActive() && aura.TimeInactive(sim) >= value.unit.ReactionTime
 	}
 	return !aura.IsActive()
 }
@@ -115,8 +115,8 @@ func (value *APLValueAuraRemainingTime) String() string {
 
 type APLValueAuraNumStacks struct {
 	DefaultAPLValueImpl
+	unit                *Unit
 	aura                AuraReference
-	reactionTime        time.Duration
 	includeReactionTime bool
 
 	stackHistories []auraStackHistory // Indexed by UnitIndex, one per unit the aura reference can resolve to.
@@ -143,8 +143,8 @@ func (rot *APLRotation) newValueAuraNumStacks(config *proto.APLValueAuraNumStack
 	}
 
 	value := &APLValueAuraNumStacks{
+		unit:                rot.unit,
 		aura:                aura,
-		reactionTime:        rot.unit.ReactionTime,
 		includeReactionTime: config.IncludeReactionTime,
 		stackHistories:      make([]auraStackHistory, len(rot.unit.Env.AllUnits)),
 	}
@@ -156,7 +156,7 @@ func (rot *APLRotation) newValueAuraNumStacks(config *proto.APLValueAuraNumStack
 	for _, unitAura := range auras {
 		unitAura.ApplyOnStacksChange(func(aura *Aura, sim *Simulation, oldStacks int32, newStacks int32) {
 			history := &value.stackHistories[aura.Unit.UnitIndex]
-			if sim.CurrentTime-history.stackUpdateTime >= value.reactionTime {
+			if sim.CurrentTime-history.stackUpdateTime >= value.unit.ReactionTime {
 				history.previousStacks = oldStacks
 			}
 			history.stackUpdateTime = sim.CurrentTime
@@ -181,7 +181,7 @@ func (value *APLValueAuraNumStacks) GetInt(sim *Simulation) int32 {
 	}
 	history := &value.stackHistories[aura.Unit.UnitIndex]
 	if value.includeReactionTime {
-		return TernaryInt32(sim.CurrentTime-history.stackUpdateTime >= value.reactionTime, history.stacks, history.previousStacks)
+		return TernaryInt32(sim.CurrentTime-history.stackUpdateTime >= value.unit.ReactionTime, history.stacks, history.previousStacks)
 	}
 	return history.stacks
 }
@@ -218,8 +218,8 @@ func (value *APLValueAuraInternalCooldown) String() string {
 
 type APLValueAuraICDIsReady struct {
 	DefaultAPLValueImpl
+	unit                *Unit
 	aura                AuraReference
-	reactionTime        time.Duration
 	includeReactionTime bool
 }
 
@@ -232,8 +232,8 @@ func (rot *APLRotation) newValueAuraICDIsReady(config *proto.APLValueAuraICDIsRe
 		return nil
 	}
 	return &APLValueAuraICDIsReady{
+		unit:                rot.unit,
 		aura:                aura,
-		reactionTime:        rot.unit.ReactionTime,
 		includeReactionTime: config.IncludeReactionTime,
 	}
 }
@@ -243,7 +243,7 @@ func (value *APLValueAuraICDIsReady) Type() proto.APLValueType {
 func (value *APLValueAuraICDIsReady) GetBool(sim *Simulation) bool {
 	aura := value.aura.Get()
 	if value.includeReactionTime {
-		return aura.Icd.IsReady(sim) || (aura.IsActive() && aura.TimeActive(sim) < value.reactionTime)
+		return aura.Icd.IsReady(sim) || (aura.IsActive() && aura.TimeActive(sim) < value.unit.ReactionTime)
 	}
 	return aura.Icd.IsReady(sim)
 }
