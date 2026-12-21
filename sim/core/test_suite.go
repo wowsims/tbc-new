@@ -12,6 +12,7 @@ import (
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
 	"google.golang.org/protobuf/encoding/prototext"
+	googleProto "google.golang.org/protobuf/proto"
 )
 
 // Precise enough to detect very small changes to test results, but truncated
@@ -192,6 +193,10 @@ func RunTestSuite(t *testing.T, suiteName string, generators []TestGenerator) {
 			}
 
 			testName, csr, swr, rsr := generator.GetTest(i)
+			// Building a sim rewrites parts of its request (a warlock casting Curse of the
+			// Elements clears the raid's copy), and generators share fixtures such as
+			// FullDebuffs between tests and suites, so each test gets its own copy.
+			csr, swr, rsr = googleProto.CloneOf(csr), googleProto.CloneOf(swr), googleProto.CloneOf(rsr)
 			if strings.Contains(testName, "Average") && testing.Short() {
 				continue
 			}
