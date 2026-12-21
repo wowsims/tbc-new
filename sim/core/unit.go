@@ -63,6 +63,8 @@ type Unit struct {
 	reactionTimeMax time.Duration // Above the reaction the settings give, ReactionTime is drawn evenly between the two.
 	reactionTimeMin time.Duration // The reaction the settings give.
 	reactionDrawnAt time.Duration // The instant ReactionTime was drawn at.
+	eventLookAt     time.Duration // The rotation's next look, when an event set it a reaction after the event.
+	eventReaction   time.Duration // The reaction that set it.
 
 	// Amount of time following a post-GCD channel tick, to when the next action can be performed.
 	ChannelClipDelay    time.Duration
@@ -767,6 +769,7 @@ func (unit *Unit) reset(sim *Simulation, _ Agent) {
 	if unit.reactionTimeMax > unit.reactionTimeMin {
 		unit.ReactionTime = (unit.reactionTimeMin + unit.reactionTimeMax) / 2
 		unit.reactionDrawnAt = NeverExpires
+		unit.eventLookAt = NeverExpires
 	}
 	unit.Metrics.reset()
 	unit.ResetStatDeps()

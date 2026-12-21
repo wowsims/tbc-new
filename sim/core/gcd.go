@@ -136,6 +136,7 @@ func (unit *Unit) SetRotationTimer(sim *Simulation, rotationReadyAt time.Duratio
 	}
 
 	unit.RotationTimer.Set(rotationReadyAt)
+	unit.eventLookAt = NeverExpires
 
 	if !unit.rotationAction.consumed {
 		unit.rotationAction.Cancel(sim)
@@ -149,12 +150,17 @@ func (unit *Unit) SetRotationTimer(sim *Simulation, rotationReadyAt time.Duratio
 // A person reacts a little faster or slower each time, so with a range set each instant the rotation looks at draws
 // its own reaction from it. Every reaction read until the next draw (input_delay, the next look, a swing's reaction)
 // is this one. The events of one instant share a draw, as an Auto Shot's damage and its swing do: with one each, the
-// fastest would set the next look.
+// fastest would set the next look. The look an event set a reaction after it reads that reaction and draws none, so
+// the event reads as seen there, a reaction after it.
 func (unit *Unit) drawReactionTime(sim *Simulation) {
 	if unit.reactionTimeMax <= unit.reactionTimeMin || sim.CurrentTime == unit.reactionDrawnAt {
 		return
 	}
 	unit.reactionDrawnAt = sim.CurrentTime
+	if sim.CurrentTime == unit.eventLookAt {
+		unit.ReactionTime = unit.eventReaction
+		return
+	}
 	unit.ReactionTime = time.Duration(sim.RollWithLabel(float64(unit.reactionTimeMin), float64(unit.reactionTimeMax), "Reaction Time"))
 }
 
@@ -181,6 +187,11 @@ func (unit *Unit) ReactToEvent(sim *Simulation, randomizeReactionTime bool, addR
 
 	if unit.NextRotationActionAt() > newEvaluationTime {
 		unit.SetRotationTimer(sim, newEvaluationTime)
+	}
+	// The look a reaction after the event reads that reaction, also when the pass the event ran at its instant set it
+	// there, as an idle rotation does after a pass at the swing that a Heroic Strike would replace.
+	if addReactionTime && !randomizeReactionTime && unit.NextRotationActionAt() == newEvaluationTime {
+		unit.eventLookAt, unit.eventReaction = newEvaluationTime, unit.ReactionTime
 	}
 }
 

@@ -55,1771 +55,1771 @@ character_stats_results: {
 dps_results: {
  key: "TestProtection-AllItems-AbacusofViolentOdds-28288"
  value: {
-  dps: 888.05078
-  tps: 1588.08522
-  dtps: 1284.63084
+  dps: 888.23442
+  tps: 1589.01389
+  dtps: 1288.87763
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-AdamantineFigurine-27891"
  value: {
-  dps: 875.40323
-  tps: 1571.30836
-  dtps: 1246.91868
+  dps: 871.81158
+  tps: 1564.83737
+  dtps: 1239.65268
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-AdamantiteScope-2722"
  value: {
-  dps: 920.14462
-  tps: 1657.07799
-  dtps: 1270.20514
+  dps: 920.58188
+  tps: 1657.52941
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-AegisofPreservation-19345"
  value: {
-  dps: 876.95105
-  tps: 1574.0676
-  dtps: 1267.47348
+  dps: 877.57363
+  tps: 1574.87755
+  dtps: 1263.12008
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-AncientAqirArtifact-33830"
  value: {
-  dps: 874.29835
-  tps: 1567.05379
-  dtps: 1194.86683
+  dps: 869.95843
+  tps: 1559.17184
+  dtps: 1189.85812
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-AncientCrystalTalisman-25620"
  value: {
-  dps: 895.79773
-  tps: 1610.29584
-  dtps: 1270.20514
+  dps: 896.41236
+  tps: 1611.09255
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-AncientDraeneiArcaneRelic-31615"
  value: {
-  dps: 884.38933
-  tps: 1588.36396
-  dtps: 1270.20514
+  dps: 885.0858
+  tps: 1589.31602
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-AncientDraeneiWarTalisman-31617"
  value: {
-  dps: 884.94049
-  tps: 1583.22887
-  dtps: 1270.20514
+  dps: 885.55716
+  tps: 1584.11033
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Annihilator-12798"
  value: {
-  dps: 920.14462
-  tps: 1657.07799
-  dtps: 1270.20514
+  dps: 920.58188
+  tps: 1657.52941
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Arcanist'sStone-28223"
  value: {
-  dps: 903.66135
-  tps: 1626.00358
-  dtps: 1270.20514
+  dps: 904.71006
+  tps: 1627.48073
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-ArcanoweaveVestments"
  value: {
-  dps: 908.04164
-  tps: 1640.11729
-  dtps: 1519.48049
+  dps: 908.19967
+  tps: 1639.71752
+  dtps: 1526.35998
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-ArgentDefender-13243"
  value: {
-  dps: 914.74678
-  tps: 1649.11361
-  dtps: 1455.16716
+  dps: 918.86356
+  tps: 1656.18894
+  dtps: 1463.79765
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-ArgussianCompass-27770"
  value: {
-  dps: 876.95105
-  tps: 1574.06248
-  dtps: 1267.29625
+  dps: 877.57363
+  tps: 1574.8696
+  dtps: 1262.98063
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-BadgeofTenacity-32658"
  value: {
-  dps: 880.43793
-  tps: 1575.32017
-  dtps: 1217.03041
+  dps: 878.37447
+  tps: 1571.55881
+  dtps: 1216.01083
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-BadgeoftheSwarmguard-21670"
  value: {
-  dps: 879.42275
-  tps: 1576.56575
-  dtps: 1270.20514
+  dps: 880.04533
+  tps: 1577.37571
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-BandoftheEternalChampion-29301"
  value: {
-  dps: 931.08461
-  tps: 1667.97921
-  dtps: 1277.49707
+  dps: 931.37696
+  tps: 1668.13662
+  dtps: 1276.36536
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-BandoftheEternalDefender-29297"
  value: {
-  dps: 916.27274
-  tps: 1650.75981
-  dtps: 1287.61783
+  dps: 913.83979
+  tps: 1645.3537
+  dtps: 1283.9
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-BandoftheEternalRestorer-29309"
  value: {
-  dps: 928.86725
-  tps: 1674.65041
-  dtps: 1320.05484
+  dps: 927.43754
+  tps: 1671.02413
+  dtps: 1317.14672
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-BandoftheEternalSage-29305"
  value: {
-  dps: 935.21797
-  tps: 1687.44
-  dtps: 1320.05484
+  dps: 933.86388
+  tps: 1683.9537
+  dtps: 1317.14672
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-BangleofEndlessBlessings-28370"
  value: {
-  dps: 878.41456
-  tps: 1576.67305
-  dtps: 1270.20514
+  dps: 879.02691
+  tps: 1577.46358
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-BattlecastGarb"
  value: {
-  dps: 935.53338
-  tps: 1693.46465
-  dtps: 1531.15868
+  dps: 935.43694
+  tps: 1692.94613
+  dtps: 1536.56265
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Battlemaster'sAlacrity-35327"
  value: {
-  dps: 882.92619
-  tps: 1583.88094
-  dtps: 1278.63637
+  dps: 885.10657
+  tps: 1588.23354
+  dtps: 1271.97761
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Battlemaster'sAudacity-34049"
  value: {
-  dps: 894.82752
-  tps: 1608.4514
-  dtps: 1270.20514
+  dps: 895.46011
+  tps: 1609.28104
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Battlemaster'sCruelty-34163"
  value: {
-  dps: 884.13344
-  tps: 1582.96112
-  dtps: 1270.20514
+  dps: 884.65679
+  tps: 1583.67185
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Battlemaster'sDepravity-34162"
  value: {
-  dps: 877.76034
-  tps: 1575.63171
-  dtps: 1270.20514
+  dps: 878.38292
+  tps: 1576.44166
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Battlemaster'sDetermination-33832"
  value: {
-  dps: 883.65188
-  tps: 1580.79488
-  dtps: 1270.20514
+  dps: 884.28138
+  tps: 1581.61175
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Battlemaster'sPerseverance-34050"
  value: {
-  dps: 888.36157
-  tps: 1596.02427
-  dtps: 1270.20514
+  dps: 888.99053
+  tps: 1596.8468
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Berserker'sCall-33831"
  value: {
-  dps: 890.78057
-  tps: 1587.92357
-  dtps: 1270.20514
+  dps: 891.36112
+  tps: 1588.69149
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Biznicks247x128Accurascope-2523"
  value: {
-  dps: 920.27851
-  tps: 1657.3276
-  dtps: 1270.20514
+  dps: 920.78724
+  tps: 1657.9124
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-BlackenedNaaruSliver-34427"
  value: {
-  dps: 898.57377
-  tps: 1603.93282
-  dtps: 1278.96222
+  dps: 895.73901
+  tps: 1598.81044
+  dtps: 1278.17248
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Bladefist'sBreadth-28041"
  value: {
-  dps: 886.21223
-  tps: 1585.11216
-  dtps: 1270.20514
+  dps: 886.8289
+  tps: 1585.99362
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-BladeofWizardry-31336"
  value: {
-  dps: 884.76631
-  tps: 1588.25077
-  dtps: 1262.00893
+  dps: 883.10785
+  tps: 1585.04037
+  dtps: 1262.75498
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-BlazefuryMedallion-17111"
  value: {
-  dps: 924.5265
-  tps: 1663.65601
-  dtps: 1321.94157
+  dps: 923.94051
+  tps: 1661.08975
+  dtps: 1315.11475
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Blinkstrike-31332"
  value: {
-  dps: 920.14462
-  tps: 1657.07799
-  dtps: 1270.20514
+  dps: 920.58188
+  tps: 1657.52941
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-BloodlustBrooch-29383"
  value: {
-  dps: 887.83991
-  tps: 1584.98291
-  dtps: 1270.20514
+  dps: 888.43025
+  tps: 1585.76063
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-BraidedEterniumChain-24114"
  value: {
-  dps: 940.91826
-  tps: 1692.27499
-  dtps: 1315.83993
+  dps: 941.39535
+  tps: 1692.915
+  dtps: 1322.50821
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-BroochoftheImmortalKing-32534"
  value: {
-  dps: 875.40323
-  tps: 1571.46231
-  dtps: 1260.16156
+  dps: 871.81158
+  tps: 1564.99549
+  dtps: 1253.05055
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-BrutalGladiator'sLibramofFortitude-35039"
  value: {
-  dps: 916.16156
-  tps: 1649.51018
-  dtps: 1270.20514
+  dps: 916.60278
+  tps: 1649.96912
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-BrutalGladiator'sLibramofVengeance-35041"
  value: {
-  dps: 916.16872
-  tps: 1649.52378
-  dtps: 1270.20514
+  dps: 916.60994
+  tps: 1649.98273
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-BulwarkofAzzinoth-32375"
  value: {
-  dps: 914.68903
-  tps: 1646.4727
-  dtps: 1203.74384
+  dps: 917.89799
+  tps: 1652.57573
+  dtps: 1202.97083
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-BulwarkofKings-28484"
  value: {
-  dps: 920.09572
-  tps: 1641.08531
-  dtps: 1279.9984
+  dps: 918.18181
+  tps: 1638.0606
+  dtps: 1280.51728
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-BulwarkoftheAncientKings-28485"
  value: {
-  dps: 921.49293
-  tps: 1641.1457
-  dtps: 1271.31666
+  dps: 920.01387
+  tps: 1638.81951
+  dtps: 1269.79343
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-BurningRage"
  value: {
-  dps: 914.68574
-  tps: 1611.08654
-  dtps: 1511.28368
+  dps: 915.51803
+  tps: 1613.08654
+  dtps: 1513.59622
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-ChainoftheTwilightOwl-24121"
  value: {
-  dps: 930.68963
-  tps: 1678.73476
-  dtps: 1320.05484
+  dps: 929.30172
+  tps: 1675.18583
+  dtps: 1317.14672
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-CharmofAlacrity-25787"
  value: {
-  dps: 880.22817
-  tps: 1580.50954
-  dtps: 1238.87075
+  dps: 879.1242
+  tps: 1577.58047
+  dtps: 1231.08013
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-CircletofArcaneMight-24123"
  value: {
-  dps: 919.12219
-  tps: 1658.2817
-  dtps: 1411.92974
+  dps: 918.43775
+  tps: 1656.28836
+  dtps: 1407.57688
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-CloudkeeperLegplates-14554"
  value: {
-  dps: 910.54528
-  tps: 1632.54785
-  dtps: 1333.33483
+  dps: 910.11356
+  tps: 1630.96046
+  dtps: 1333.70483
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-CommendationofKael'thas-34473"
  value: {
-  dps: 876.95105
-  tps: 1574.09405
-  dtps: 1270.20514
+  dps: 877.57363
+  tps: 1574.90401
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Coren'sLuckyCoin-281743"
  value: {
-  dps: 876.95105
-  tps: 1573.77711
-  dtps: 1244.31625
+  dps: 877.57363
+  tps: 1574.578
+  dtps: 1240.08285
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-CoreofAr'kelos-29776"
  value: {
-  dps: 884.80164
-  tps: 1581.94464
-  dtps: 1270.20514
+  dps: 885.40104
+  tps: 1582.73142
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-CoronetofVerdantFlame-24122"
  value: {
-  dps: 915.05129
-  tps: 1649.5047
-  dtps: 1411.92974
+  dps: 914.40167
+  tps: 1647.5933
+  dtps: 1407.57688
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-CrystalforgeArmor"
  value: {
-  dps: 895.25043
-  tps: 1611.66379
-  dtps: 1282.08292
+  dps: 895.29775
+  tps: 1611.41899
+  dtps: 1284.91142
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-CrystalforgeBattlegear"
  value: {
-  dps: 921.00296
-  tps: 1600.94606
-  dtps: 1383.11687
+  dps: 924.70702
+  tps: 1606.69831
+  dtps: 1377.31065
   hps: 1.53047
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-CrystalforgedTrinket-32654"
  value: {
-  dps: 884.37834
-  tps: 1581.52134
-  dtps: 1270.20514
+  dps: 885.0164
+  tps: 1582.34678
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Dabiri'sEnigma-30300"
  value: {
-  dps: 873.05574
-  tps: 1567.3767
-  dtps: 1259.95556
+  dps: 871.32412
+  tps: 1563.96331
+  dtps: 1255.01447
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-DarkIronSmokingPipe-281735"
  value: {
-  dps: 917.39298
-  tps: 1651.78003
-  dtps: 1270.20514
+  dps: 918.00104
+  tps: 1652.56619
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-DarkmoonCard:Crusade-31856"
  value: {
-  dps: 904.9095
-  tps: 1619.57137
-  dtps: 1270.20514
+  dps: 905.63733
+  tps: 1620.57458
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-DarkmoonCard:Vengeance-31858"
  value: {
-  dps: 878.31489
-  tps: 1576.68534
-  dtps: 1270.20514
+  dps: 878.55822
+  tps: 1576.77472
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-DarkmoonCard:Wrath-31857"
  value: {
-  dps: 888.4482
-  tps: 1589.48552
-  dtps: 1270.20514
+  dps: 888.88319
+  tps: 1589.78849
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-DirebrewHops-281748"
  value: {
-  dps: 904.84032
-  tps: 1627.69294
-  dtps: 1270.20514
+  dps: 905.37429
+  tps: 1628.33506
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-DoomplateBattlegear"
  value: {
-  dps: 906.84675
-  tps: 1596.42447
-  dtps: 1625.60895
+  dps: 905.31546
+  tps: 1593.47911
+  dtps: 1621.37787
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-DraconicInfusedEmblem-22268"
  value: {
-  dps: 884.61498
-  tps: 1588.81367
-  dtps: 1270.20514
+  dps: 885.29026
+  tps: 1589.72235
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Dragonmaw-28438"
  value: {
-  dps: 920.14462
-  tps: 1657.07799
-  dtps: 1270.20514
+  dps: 920.58188
+  tps: 1657.52941
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-DragonspineTrophy-28830"
  value: {
-  dps: 890.55349
-  tps: 1592.53822
-  dtps: 1276.21227
+  dps: 888.79542
+  tps: 1588.6277
+  dtps: 1274.48251
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Dragonstrike-28439"
  value: {
-  dps: 920.14462
-  tps: 1657.07799
-  dtps: 1270.20514
+  dps: 920.58188
+  tps: 1657.52941
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-DrakefistHammer-28437"
  value: {
-  dps: 920.14462
-  tps: 1657.07799
-  dtps: 1270.20514
+  dps: 920.58188
+  tps: 1657.52941
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-EarringofSoulfulMeditation-30665"
  value: {
-  dps: 888.69608
-  tps: 1596.14498
-  dtps: 1270.20514
+  dps: 889.29976
+  tps: 1596.91934
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Earthstrike-21180"
  value: {
-  dps: 881.84411
-  tps: 1578.98711
-  dtps: 1270.20514
+  dps: 882.42795
+  tps: 1579.75833
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-EmblemofPerseverance-25996"
  value: {
-  dps: 880.30328
-  tps: 1580.6203
-  dtps: 1283.62524
+  dps: 877.98531
+  tps: 1576.45229
+  dtps: 1277.10191
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-EmptyMugofDirebrew-281739"
  value: {
-  dps: 891.73025
-  tps: 1588.87325
-  dtps: 1270.20514
+  dps: 892.30928
+  tps: 1589.63966
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Enchant2HWeapon-GreaterImpact-963"
  value: {
-  dps: 909.24645
-  tps: 1632.30667
-  dtps: 1270.20514
+  dps: 909.67998
+  tps: 1632.74658
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-EnchantBoots-Cat'sSwiftness-2939"
  value: {
-  dps: 920.69164
-  tps: 1656.91794
-  dtps: 1278.9233
+  dps: 920.34498
+  tps: 1655.94609
+  dtps: 1274.07404
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-EnchantCloak-Subtlety-2621"
  value: {
-  dps: 920.39087
-  tps: 1627.06458
-  dtps: 1297.60078
+  dps: 917.91816
+  tps: 1621.87016
+  dtps: 1293.84627
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-EnchantGloves-Threat-2613"
  value: {
-  dps: 912.53761
-  tps: 1673.89338
-  dtps: 1270.20514
+  dps: 912.97061
+  tps: 1674.3484
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-EnchantWeapon-Crusader-1900"
  value: {
-  dps: 907.31382
-  tps: 1630.28327
-  dtps: 1270.20514
+  dps: 907.72136
+  tps: 1630.67457
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-EnchantWeapon-Deathfrost-3273"
  value: {
-  dps: 908.15204
-  tps: 1624.25416
-  dtps: 1219.08594
+  dps: 907.10573
+  tps: 1623.60333
+  dtps: 1218.02595
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-EnchantWeapon-Executioner-3225"
  value: {
-  dps: 907.76454
-  tps: 1630.67164
-  dtps: 1270.20514
+  dps: 908.20076
+  tps: 1631.11378
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-EnchantWeapon-Mongoose-2673"
  value: {
-  dps: 908.26158
-  tps: 1630.13585
-  dtps: 1234.92447
+  dps: 908.42574
+  tps: 1631.1916
+  dtps: 1239.5954
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-EssenceoftheMartyr-29376"
  value: {
-  dps: 897.73282
-  tps: 1614.03344
-  dtps: 1270.20514
+  dps: 898.2906
+  tps: 1614.72068
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-EyeofMoam-21473"
  value: {
-  dps: 879.97304
-  tps: 1579.90714
-  dtps: 1270.20514
+  dps: 880.59672
+  tps: 1580.71919
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-EyeoftheDead-23047"
  value: {
-  dps: 908.1649
-  tps: 1634.04899
-  dtps: 1270.20514
+  dps: 908.64762
+  tps: 1634.59143
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-EyeoftheNight-24116"
  value: {
-  dps: 931.42064
-  tps: 1680.53746
-  dtps: 1323.3698
+  dps: 931.0761
+  tps: 1679.47676
+  dtps: 1324.3871
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-FelSkin"
  value: {
-  dps: 923.9483
-  tps: 1649.98319
-  dtps: 1557.34354
+  dps: 926.72821
+  tps: 1654.50133
+  dtps: 1553.733
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-FelscaleArmor"
  value: {
-  dps: 892.55781
-  tps: 1579.81303
-  dtps: 1476.50245
+  dps: 893.20689
+  tps: 1580.29065
+  dtps: 1473.35798
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-FelsteelShieldSpike-2714"
  value: {
-  dps: 913.63747
-  tps: 1635.06551
-  dtps: 1288.95803
+  dps: 914.0792
+  tps: 1635.88975
+  dtps: 1280.99463
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-FieryRetributer-19968"
  value: {
-  dps: 920.14462
-  tps: 1657.07799
-  dtps: 1270.20514
+  dps: 920.58188
+  tps: 1657.52941
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Figurine-CrimsonSerpent-35700"
  value: {
-  dps: 890.2675
-  tps: 1599.64074
-  dtps: 1270.20514
+  dps: 890.87064
+  tps: 1600.41687
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Figurine-DawnstoneCrab-24125"
  value: {
-  dps: 871.36159
-  tps: 1565.05313
-  dtps: 1210.03449
+  dps: 870.98502
+  tps: 1564.21851
+  dtps: 1203.03067
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Figurine-EmpyreanTortoise-35693"
  value: {
-  dps: 872.95043
-  tps: 1568.20062
-  dtps: 1181.10904
+  dps: 871.848
+  tps: 1566.33818
+  dtps: 1181.92267
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Figurine-LivingRubySerpent-24126"
  value: {
-  dps: 883.42726
-  tps: 1586.52928
-  dtps: 1270.20514
+  dps: 884.07406
+  tps: 1587.38594
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Figurine-NightseyePanther-24128"
  value: {
-  dps: 883.75134
-  tps: 1580.89434
-  dtps: 1270.20514
+  dps: 884.37858
+  tps: 1581.70896
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Figurine-ShadowsongPanther-35702"
  value: {
-  dps: 888.51253
-  tps: 1585.7066
-  dtps: 1270.20514
+  dps: 889.2391
+  tps: 1586.69795
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-FigurineoftheColossus-27529"
  value: {
-  dps: 876.95105
-  tps: 1574.09405
-  dtps: 1270.20514
+  dps: 877.57363
+  tps: 1574.90401
+  dtps: 1265.85174
   hps: 4.86667
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-ForceReactiveDisk-18168"
  value: {
-  dps: 926.00926
-  tps: 1664.94608
-  dtps: 1404.77946
+  dps: 927.31355
+  tps: 1667.10689
+  dtps: 1413.14302
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Gladiator'sLibramofFortitude-33936"
  value: {
-  dps: 916.16156
-  tps: 1649.51018
-  dtps: 1270.20514
+  dps: 916.60278
+  tps: 1649.96912
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Gladiator'sLibramofVengeance-33948"
  value: {
-  dps: 916.16872
-  tps: 1649.52378
-  dtps: 1270.20514
+  dps: 916.60994
+  tps: 1649.98273
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-GlowingCrystalInsignia-25619"
  value: {
-  dps: 895.79773
-  tps: 1610.29584
-  dtps: 1270.20514
+  dps: 896.41236
+  tps: 1611.09255
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-GlyphofDeflection-23040"
  value: {
-  dps: 876.95105
-  tps: 1573.92345
-  dtps: 1256.22875
+  dps: 877.57363
+  tps: 1574.72886
+  dtps: 1251.95341
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-GnomereganAuto-Blocker600-29387"
  value: {
-  dps: 876.95105
-  tps: 1573.86594
-  dtps: 1251.13709
+  dps: 877.57363
+  tps: 1574.6693
+  dtps: 1246.87202
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-GrandMarshal'sAegis-18825"
  value: {
-  dps: 914.57978
-  tps: 1646.37116
-  dtps: 1376.77927
+  dps: 916.28278
+  tps: 1648.94327
+  dtps: 1385.00043
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Gri'lek'sCharmofValor-19952"
  value: {
-  dps: 877.30586
-  tps: 1574.76819
-  dtps: 1270.20514
+  dps: 877.92844
+  tps: 1575.57814
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-HandofJustice-11815"
  value: {
-  dps: 884.26984
-  tps: 1582.2357
-  dtps: 1265.89766
+  dps: 887.31261
+  tps: 1587.62891
+  dtps: 1272.0498
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Hazza'rah'sCharmofDestruction-19957"
  value: {
-  dps: 877.30586
-  tps: 1574.76819
-  dtps: 1270.20514
+  dps: 877.92844
+  tps: 1575.57814
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Hazza'rah'sCharmofHealing-19958"
  value: {
-  dps: 880.58218
-  tps: 1580.61749
-  dtps: 1258.43759
+  dps: 883.37064
+  tps: 1584.92581
+  dtps: 1260.10121
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Hazza'rah'sCharmofMagic-19959"
  value: {
-  dps: 876.95105
-  tps: 1574.09405
-  dtps: 1270.20514
+  dps: 877.57363
+  tps: 1574.90401
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-HeartoftheScale-13164"
  value: {
-  dps: 876.95105
-  tps: 1574.09405
-  dtps: 1270.20514
+  dps: 877.57363
+  tps: 1574.90401
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-HeavenlyInspiration-30293"
  value: {
-  dps: 883.09815
-  tps: 1585.31284
-  dtps: 1270.20514
+  dps: 883.71978
+  tps: 1586.1165
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-HexShrunkenHead-33829"
  value: {
-  dps: 915.28314
-  tps: 1647.72467
-  dtps: 1270.20514
+  dps: 915.88966
+  tps: 1648.50785
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-HibernationCrystal-20636"
  value: {
-  dps: 886.05499
-  tps: 1591.57542
-  dtps: 1270.20514
+  dps: 886.67615
+  tps: 1592.37938
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-HighWarlord'sShieldWall-18826"
  value: {
-  dps: 919.53025
-  tps: 1656.13178
-  dtps: 1376.77927
+  dps: 920.03673
+  tps: 1656.60235
+  dtps: 1385.00043
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-HourglassoftheUnraveller-28034"
  value: {
-  dps: 885.05162
-  tps: 1583.8793
-  dtps: 1270.20514
+  dps: 885.51842
+  tps: 1584.53348
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-IconofUnyieldingCourage-28121"
  value: {
-  dps: 895.11047
-  tps: 1602.8238
-  dtps: 1283.86992
+  dps: 895.57623
+  tps: 1602.68802
+  dtps: 1280.07577
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-ImbuedNetherweave"
  value: {
-  dps: 925.67811
-  tps: 1673.37578
-  dtps: 1569.54838
+  dps: 925.93682
+  tps: 1673.35447
+  dtps: 1576.62592
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-JomGabbar-23570"
  value: {
-  dps: 882.74178
-  tps: 1579.88478
-  dtps: 1270.20514
+  dps: 883.25757
+  tps: 1580.58795
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-JusticarArmor"
  value: {
-  dps: 908.20811
-  tps: 1636.02961
-  dtps: 1329.46022
+  dps: 905.26333
+  tps: 1629.68206
+  dtps: 1323.8049
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-JusticarBattlegear"
  value: {
-  dps: 915.16157
-  tps: 1600.62428
-  dtps: 1448.68316
+  dps: 914.32655
+  tps: 1599.57322
+  dtps: 1445.48067
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-KhoriumScope-2723"
  value: {
-  dps: 920.14462
-  tps: 1657.07799
-  dtps: 1270.20514
+  dps: 920.58188
+  tps: 1657.52941
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-KhoriumWard"
  value: {
-  dps: 953.0065
-  tps: 1726.81266
-  dtps: 1486.71537
+  dps: 953.77325
+  tps: 1729.05025
+  dtps: 1495.28733
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-KissoftheSpider-22954"
  value: {
-  dps: 894.23549
-  tps: 1601.73228
-  dtps: 1276.72964
+  dps: 893.25002
+  tps: 1600.3415
+  dtps: 1274.73108
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-LibramofAvengement-27484"
  value: {
-  dps: 921.37875
-  tps: 1656.07197
-  dtps: 1270.20514
+  dps: 921.90214
+  tps: 1656.61308
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-LibramofDivineJudgement-33503"
  value: {
-  dps: 916.16156
-  tps: 1649.51018
-  dtps: 1270.20514
+  dps: 916.60278
+  tps: 1649.96912
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-LibramofDivinePurpose-33504"
  value: {
-  dps: 938.68346
-  tps: 1692.30179
-  dtps: 1270.20514
+  dps: 939.13834
+  tps: 1692.78669
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-LibramofFervor-23203"
  value: {
-  dps: 916.16156
-  tps: 1649.51018
-  dtps: 1270.20514
+  dps: 916.60278
+  tps: 1649.96912
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-LibramofHope-22401"
  value: {
-  dps: 916.16156
-  tps: 1648.78414
-  dtps: 1270.20514
+  dps: 916.60278
+  tps: 1649.24446
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-LibramofRepentance-29388"
  value: {
-  dps: 916.16156
-  tps: 1649.51018
-  dtps: 1270.20514
+  dps: 916.60278
+  tps: 1649.96912
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-LibramofRighteousPower-31033"
  value: {
-  dps: 916.16156
-  tps: 1649.51018
-  dtps: 1270.20514
+  dps: 916.60278
+  tps: 1649.96912
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-LibramofWracking-28065"
  value: {
-  dps: 916.16156
-  tps: 1649.51018
-  dtps: 1270.20514
+  dps: 916.60278
+  tps: 1649.96912
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-LibramofZeal-27949"
  value: {
-  dps: 916.16156
-  tps: 1649.51018
-  dtps: 1270.20514
+  dps: 916.60278
+  tps: 1649.96912
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-LibramofZeal-27983"
  value: {
-  dps: 916.16156
-  tps: 1649.51018
-  dtps: 1270.20514
+  dps: 916.60278
+  tps: 1649.96912
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-LightbringerArmor"
  value: {
-  dps: 939.76464
-  tps: 1691.91674
-  dtps: 1051.21269
+  dps: 938.39697
+  tps: 1689.63455
+  dtps: 1057.0392
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-LightbringerBattlegear"
  value: {
-  dps: 1047.07278
-  tps: 1759.30594
-  dtps: 1693.38437
+  dps: 1043.77194
+  tps: 1754.65567
+  dtps: 1699.37349
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Loatheb'sReflection-23042"
  value: {
-  dps: 876.95105
-  tps: 1574.09405
-  dtps: 1270.20514
+  dps: 877.57363
+  tps: 1574.90401
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-MadnessoftheBetrayer-32505"
  value: {
-  dps: 895.56559
-  tps: 1599.88921
-  dtps: 1277.20877
+  dps: 893.93105
+  tps: 1597.17848
+  dtps: 1273.78348
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Mana-EtchedRegalia"
  value: {
-  dps: 915.34781
-  tps: 1658.78784
-  dtps: 1929.24113
+  dps: 915.90588
+  tps: 1660.35543
+  dtps: 1926.23697
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-MarkoftheChampion-23206"
  value: {
-  dps: 876.95105
-  tps: 1574.09405
-  dtps: 1270.20514
+  dps: 877.57363
+  tps: 1574.90401
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-MarkoftheChampion-23207"
  value: {
-  dps: 876.95105
-  tps: 1574.09405
-  dtps: 1270.20514
+  dps: 877.57363
+  tps: 1574.90401
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-MasqueradeGown-28578"
  value: {
-  dps: 904.80633
-  tps: 1629.1397
-  dtps: 1357.32958
+  dps: 904.43608
+  tps: 1627.59893
+  dtps: 1357.72452
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-MementoofTyrande-32496"
  value: {
-  dps: 891.02402
-  tps: 1600.37069
-  dtps: 1270.20514
+  dps: 891.65448
+  tps: 1601.22321
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-MercilessGladiator'sLibramofFortitude-33937"
  value: {
-  dps: 916.16156
-  tps: 1649.51018
-  dtps: 1270.20514
+  dps: 916.60278
+  tps: 1649.96912
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-MercilessGladiator'sLibramofVengeance-33949"
  value: {
-  dps: 916.16872
-  tps: 1649.52378
-  dtps: 1270.20514
+  dps: 916.60994
+  tps: 1649.98273
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-MindQuickeningGem-19339"
  value: {
-  dps: 878.40528
-  tps: 1575.88715
-  dtps: 1270.64693
+  dps: 878.97906
+  tps: 1577.4044
+  dtps: 1271.38101
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Moroes'LuckyPocketWatch-28528"
  value: {
-  dps: 864.99892
-  tps: 1549.88957
-  dtps: 1194.04308
+  dps: 863.7314
+  tps: 1547.91644
+  dtps: 1194.16584
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-NatPagle'sBrokenReel-19947"
  value: {
-  dps: 886.03658
-  tps: 1592.03624
-  dtps: 1270.20514
+  dps: 886.68319
+  tps: 1592.69519
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-NaturalAlignmentCrystal-19344"
  value: {
-  dps: 887.41321
-  tps: 1594.19809
-  dtps: 1270.20514
+  dps: 888.07615
+  tps: 1595.08475
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-NetherscaleArmor"
  value: {
-  dps: 942.32267
-  tps: 1679.9393
-  dtps: 1493.98436
+  dps: 943.53161
+  tps: 1682.37468
+  dtps: 1497.01574
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-NetherstrikeArmor"
  value: {
-  dps: 951.50785
-  tps: 1724.20213
-  dtps: 1507.32424
+  dps: 952.44977
+  tps: 1726.7048
+  dtps: 1516.02646
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-NetherweaveVestments"
  value: {
-  dps: 957.88158
-  tps: 1741.56263
-  dtps: 2048.9654
+  dps: 958.58276
+  tps: 1743.22986
+  dtps: 2057.14922
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-OgreMauler'sBadge-25628"
  value: {
-  dps: 883.51661
-  tps: 1580.65961
-  dtps: 1270.20514
+  dps: 884.14814
+  tps: 1581.47851
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Oshu'gunRelic-25634"
  value: {
-  dps: 891.06371
-  tps: 1601.21637
-  dtps: 1270.20514
+  dps: 891.63937
+  tps: 1601.93744
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-PendantofFrozenFlame-24092"
  value: {
-  dps: 925.50726
-  tps: 1668.92029
-  dtps: 1323.3698
+  dps: 925.09964
+  tps: 1667.7651
+  dtps: 1324.3871
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-PendantofShadow'sEnd-24097"
  value: {
-  dps: 925.50726
-  tps: 1668.92029
-  dtps: 1323.3698
+  dps: 925.09964
+  tps: 1667.7651
+  dtps: 1324.3871
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-PendantofThawing-24093"
  value: {
-  dps: 925.50726
-  tps: 1668.92029
-  dtps: 1323.3698
+  dps: 925.09964
+  tps: 1667.7651
+  dtps: 1324.3871
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-PendantofWithering-24095"
  value: {
-  dps: 925.50726
-  tps: 1668.92029
-  dtps: 1323.3698
+  dps: 925.09964
+  tps: 1667.7651
+  dtps: 1324.3871
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-PendantoftheNullRune-24098"
  value: {
-  dps: 925.50726
-  tps: 1668.92029
-  dtps: 1323.3698
+  dps: 925.09964
+  tps: 1667.7651
+  dtps: 1324.3871
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-PendantoftheVioletEye-28727"
  value: {
-  dps: 877.32862
-  tps: 1574.41813
-  dtps: 1270.20514
+  dps: 877.9512
+  tps: 1575.24212
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-PrimalIntent"
  value: {
-  dps: 936.84677
-  tps: 1660.30703
-  dtps: 1465.06714
+  dps: 940.26551
+  tps: 1665.81342
+  dtps: 1467.1345
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-PrimalMooncloth"
  value: {
-  dps: 937.0325
-  tps: 1695.48127
-  dtps: 1606.68079
+  dps: 937.11577
+  tps: 1696.45736
+  dtps: 1615.97902
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Prismcharm-15867"
  value: {
-  dps: 876.95105
-  tps: 1574.09405
-  dtps: 1270.20514
+  dps: 877.57363
+  tps: 1574.90401
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-PrismofInnerCalm-30621"
  value: {
-  dps: 876.95105
-  tps: 1574.09405
-  dtps: 1270.20514
+  dps: 877.57363
+  tps: 1574.90401
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Quagmirran'sEye-27683"
  value: {
-  dps: 891.5684
-  tps: 1602.14573
-  dtps: 1268.67758
+  dps: 891.07939
+  tps: 1600.76655
+  dtps: 1258.83897
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-RaggedJohn'sNeverendingCup-15873"
  value: {
-  dps: 877.22043
-  tps: 1575.42073
-  dtps: 1279.34604
+  dps: 876.72822
+  tps: 1574.14264
+  dtps: 1275.03711
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-RegalProtectorate-28042"
  value: {
-  dps: 874.744
-  tps: 1570.63591
-  dtps: 1257.50366
+  dps: 872.48044
+  tps: 1566.17863
+  dtps: 1252.71201
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-RobeoftheElderScribes-28602"
  value: {
-  dps: 913.60362
-  tps: 1645.99423
-  dtps: 1357.32958
+  dps: 913.17114
+  tps: 1644.3315
+  dtps: 1357.72452
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-RodoftheSunKing-29996"
  value: {
-  dps: 920.14462
-  tps: 1657.07799
-  dtps: 1270.20514
+  dps: 920.58188
+  tps: 1657.52941
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Romulo'sPoisonVial-28579"
  value: {
-  dps: 899.25082
-  tps: 1606.58032
-  dtps: 1286.18559
+  dps: 898.44612
+  tps: 1604.38595
+  dtps: 1280.34806
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-RuneofForce-25994"
  value: {
-  dps: 878.6019
-  tps: 1575.7449
-  dtps: 1270.20514
+  dps: 879.22759
+  tps: 1576.55797
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-ScarabofDisplacement-30629"
  value: {
-  dps: 873.73137
-  tps: 1570.95187
-  dtps: 1247.01822
+  dps: 868.70562
+  tps: 1561.4579
+  dtps: 1239.59156
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-ScaraboftheInfiniteCycle-28190"
  value: {
-  dps: 886.07946
-  tps: 1591.63823
-  dtps: 1270.20514
+  dps: 886.70715
+  tps: 1592.45824
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-ScrollsofBlindingLight-19343"
  value: {
-  dps: 887.19097
-  tps: 1592.29416
-  dtps: 1284.79367
+  dps: 888.45345
+  tps: 1594.75815
+  dtps: 1278.4829
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Scryer'sBloodgem-29132"
  value: {
-  dps: 899.77513
-  tps: 1618.4478
-  dtps: 1270.20514
+  dps: 900.93236
+  tps: 1620.13548
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-SextantofUnstableCurrents-30626"
  value: {
-  dps: 881.30107
-  tps: 1582.4503
-  dtps: 1270.20514
+  dps: 881.89059
+  tps: 1583.19745
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Shadow'sEmbrace"
  value: {
-  dps: 892.72594
-  tps: 1610.21824
-  dtps: 1536.59746
+  dps: 893.13097
+  tps: 1610.36045
+  dtps: 1543.56095
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-ShadowmoonInsignia-32501"
  value: {
-  dps: 872.54948
-  tps: 1564.41195
-  dtps: 1220.29788
+  dps: 873.95108
+  tps: 1566.53331
+  dtps: 1208.96533
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-ShardofContempt-34472"
  value: {
-  dps: 919.91927
-  tps: 1634.45689
-  dtps: 1270.97317
+  dps: 919.99153
+  tps: 1634.21529
+  dtps: 1266.46183
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Shiffar'sNexus-Horn-28418"
  value: {
-  dps: 879.86255
-  tps: 1579.65767
-  dtps: 1270.20514
+  dps: 880.66244
+  tps: 1580.81405
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-ShiftingNaaruSliver-34429"
  value: {
-  dps: 905.85946
-  tps: 1626.99927
-  dtps: 1256.33639
+  dps: 905.07008
+  tps: 1626.31661
+  dtps: 1260.49972
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-SkullflameShield-1168"
  value: {
-  dps: 925.32902
-  tps: 1658.45093
-  dtps: 1424.39586
+  dps: 928.75045
+  tps: 1663.75422
+  dtps: 1432.86652
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Slayer'sCrest-23041"
  value: {
-  dps: 886.85527
-  tps: 1583.99827
-  dtps: 1270.20514
+  dps: 887.44741
+  tps: 1584.77779
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-SoulclothEmbrace"
  value: {
-  dps: 880.32443
-  tps: 1586.39824
-  dtps: 1540.23479
+  dps: 880.51971
+  tps: 1586.07578
+  dtps: 1547.18057
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-SpellstrikeInfusion"
  value: {
-  dps: 946.06728
-  tps: 1714.39949
-  dtps: 1531.15868
+  dps: 946.10665
+  tps: 1714.15146
+  dtps: 1536.56265
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-SpyglassoftheHiddenFleet-30620"
  value: {
-  dps: 876.95105
-  tps: 1574.09405
-  dtps: 1270.20514
+  dps: 877.57363
+  tps: 1574.90401
+  dtps: 1265.85174
   hps: 15.16667
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-StabilitzedEterniumScope-2724"
  value: {
-  dps: 922.07538
-  tps: 1660.74644
-  dtps: 1270.20514
+  dps: 922.51264
+  tps: 1661.19786
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Starkiller'sBauble-30340"
  value: {
-  dps: 896.69505
-  tps: 1612.65875
-  dtps: 1270.20514
+  dps: 897.80922
+  tps: 1614.26008
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-StarofSha'naar-25995"
  value: {
-  dps: 881.49723
-  tps: 1582.81681
-  dtps: 1270.20514
+  dps: 882.12503
+  tps: 1583.63866
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-SteelyNaaruSliver-34428"
  value: {
-  dps: 919.0572
-  tps: 1636.94937
-  dtps: 1260.38598
+  dps: 917.57002
+  tps: 1633.64483
+  dtps: 1267.71592
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-StrengthoftheClefthoof"
  value: {
-  dps: 875.93919
-  tps: 1575.35054
-  dtps: 1449.9879
+  dps: 873.93254
+  tps: 1571.00301
+  dtps: 1448.00199
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-SwiftWindfireDiamond"
  value: {
-  dps: 921.81983
-  tps: 1658.7532
-  dtps: 1270.20514
+  dps: 922.25882
+  tps: 1659.20635
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-SyphonoftheNathrezim-32262"
  value: {
-  dps: 920.14462
-  tps: 1657.07799
-  dtps: 1270.20514
+  dps: 920.58188
+  tps: 1657.52941
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-TalismanofAscendance-22678"
  value: {
-  dps: 888.57133
-  tps: 1596.4358
-  dtps: 1270.20514
+  dps: 889.23757
+  tps: 1597.33267
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-TalismanofEphemeralPower-18820"
  value: {
-  dps: 887.21411
-  tps: 1593.80095
-  dtps: 1270.20514
+  dps: 887.90503
+  tps: 1594.74323
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-TerokkarTabletofPrecision-25937"
  value: {
-  dps: 891.36815
-  tps: 1597.82887
-  dtps: 1279.55802
+  dps: 889.61124
+  tps: 1594.59987
+  dtps: 1274.53069
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-TerokkarTabletofVim-25936"
  value: {
-  dps: 893.15477
-  tps: 1605.87057
-  dtps: 1270.20514
+  dps: 894.29637
+  tps: 1607.52402
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-TheLightningCapacitor-28785"
  value: {
-  dps: 880.77232
-  tps: 1575.82813
-  dtps: 1270.20514
+  dps: 881.90329
+  tps: 1578.37606
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-TheLionHornofStormwind-14557"
  value: {
-  dps: 876.95105
-  tps: 1574.09274
-  dtps: 1270.06564
+  dps: 877.57363
+  tps: 1574.90401
+  dtps: 1265.73429
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-TheRestrainedEssenceofSapphiron-23046"
  value: {
-  dps: 903.36202
-  tps: 1624.82885
-  dtps: 1270.20514
+  dps: 903.97627
+  tps: 1625.62538
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-TheSkullofGul'dan-32483"
  value: {
-  dps: 916.49688
-  tps: 1650.39698
-  dtps: 1270.94745
+  dps: 915.91751
+  tps: 1648.63471
+  dtps: 1277.96864
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-TheTwinBladesofAzzinoth"
  value: {
-  dps: 867.308
-  tps: 1437.63242
-  dtps: 1840.91857
+  dps: 868.11387
+  tps: 1437.72824
+  dtps: 1847.96957
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-ThickDraenicArmor"
  value: {
-  dps: 890.94894
-  tps: 1580.15157
-  dtps: 1543.35784
+  dps: 891.82354
+  tps: 1583.1811
+  dtps: 1546.31871
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Thunderfury,BlessedBladeoftheWindseeker-19019"
  value: {
-  dps: 920.14462
-  tps: 1657.07799
-  dtps: 1270.20514
+  dps: 920.58188
+  tps: 1657.52941
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Timbal'sFocusingCrystal-34470"
  value: {
-  dps: 917.21855
-  tps: 1631.37973
-  dtps: 1270.20514
+  dps: 919.7328
+  tps: 1635.2072
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-TomeofDiabolicRemedy-33828"
  value: {
-  dps: 890.46033
-  tps: 1599.00883
-  dtps: 1270.20514
+  dps: 890.98855
+  tps: 1599.63127
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-TomeofFieryRedemption-30447"
  value: {
-  dps: 906.15838
-  tps: 1630.2731
-  dtps: 1270.20514
+  dps: 906.99474
+  tps: 1631.48516
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-TsunamiTalisman-30627"
  value: {
-  dps: 891.10721
-  tps: 1592.15794
-  dtps: 1264.36455
+  dps: 889.93555
+  tps: 1590.23088
+  dtps: 1265.84279
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-UnitingCharm-25633"
  value: {
-  dps: 883.51661
-  tps: 1580.65961
-  dtps: 1270.20514
+  dps: 884.14814
+  tps: 1581.47851
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-VengeanceoftheIllidari-28040"
  value: {
-  dps: 884.38933
-  tps: 1588.36396
-  dtps: 1270.20514
+  dps: 885.0858
+  tps: 1589.31602
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-VengefulGladiator'sLibramofFortitude-33938"
  value: {
-  dps: 916.16156
-  tps: 1649.51018
-  dtps: 1270.20514
+  dps: 916.60278
+  tps: 1649.96912
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-VengefulGladiator'sLibramofVengeance-33950"
  value: {
-  dps: 916.16872
-  tps: 1649.52378
-  dtps: 1270.20514
+  dps: 916.60994
+  tps: 1649.98273
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Warp-ScarabBrooch-27828"
  value: {
-  dps: 886.57129
-  tps: 1591.8253
-  dtps: 1270.20514
+  dps: 887.12668
+  tps: 1592.4981
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-WarpSlicer-30311"
  value: {
-  dps: 920.14462
-  tps: 1657.07799
-  dtps: 1270.20514
+  dps: 920.58188
+  tps: 1657.52941
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-WastewalkerArmor"
  value: {
-  dps: 892.74633
-  tps: 1571.50719
-  dtps: 1666.61728
+  dps: 893.5942
+  tps: 1573.35051
+  dtps: 1657.70262
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-WhitemendWisdom"
  value: {
-  dps: 919.78624
-  tps: 1661.81818
-  dtps: 1531.15868
+  dps: 919.70221
+  tps: 1661.33396
+  dtps: 1536.56265
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-WindhawkArmor"
  value: {
-  dps: 952.92595
-  tps: 1728.03675
-  dtps: 1564.16774
+  dps: 953.8719
+  tps: 1730.55699
+  dtps: 1573.18805
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-WrathofCenarius-21190"
  value: {
-  dps: 922.63447
-  tps: 1663.26648
-  dtps: 1320.05484
+  dps: 921.19858
+  tps: 1659.62838
+  dtps: 1317.14672
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-WrathofSpellfire"
  value: {
-  dps: 897.12422
-  tps: 1620.5782
-  dtps: 1588.94419
+  dps: 896.26912
+  tps: 1618.85209
+  dtps: 1595.70917
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Wushoolay'sCharmofNature-19955"
  value: {
-  dps: 880.58218
-  tps: 1580.61749
-  dtps: 1258.43759
+  dps: 883.37064
+  tps: 1584.92581
+  dtps: 1260.10121
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Xi'ri'sGift-29179"
  value: {
-  dps: 886.58711
-  tps: 1592.57788
-  dtps: 1270.20514
+  dps: 887.28055
+  tps: 1593.5246
+  dtps: 1265.85174
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-ZandalarianHeroBadge-19948"
  value: {
-  dps: 874.52785
-  tps: 1569.67956
-  dtps: 1253.44525
+  dps: 873.18221
+  tps: 1566.88432
+  dtps: 1248.98831
  }
 }
 dps_results: {
  key: "TestProtection-Average-Default"
  value: {
-  dps: 922.23762
-  tps: 1658.40519
-  dtps: 1254.52806
+  dps: 922.1099
+  tps: 1658.23597
+  dtps: 1254.2377
  }
 }
 dps_results: {
  key: "TestProtection-Settings-BloodElf-p2-Protection-default-FullBuffs-5.0yards-LongMultiTarget"
  value: {
-  dps: 3214.96068
-  tps: 6480.6498
+  dps: 3215.23089
+  tps: 6481.1632
   dtps: 23606.0521
  }
 }
 dps_results: {
  key: "TestProtection-Settings-BloodElf-p2-Protection-default-FullBuffs-5.0yards-LongSingleTarget"
  value: {
-  dps: 979.91211
-  tps: 1732.66598
-  dtps: 1238.86384
+  dps: 981.7821
+  tps: 1736.00791
+  dtps: 1239.2954
  }
 }
 dps_results: {
  key: "TestProtection-Settings-BloodElf-p2-Protection-default-FullBuffs-5.0yards-ShortSingleTarget"
  value: {
-  dps: 1111.75868
-  tps: 1951.20613
+  dps: 1111.73066
+  tps: 1951.07519
   dtps: 1319.83092
  }
 }
@@ -1834,8 +1834,8 @@ dps_results: {
 dps_results: {
  key: "TestProtection-Settings-BloodElf-p2-Protection-default-NoBuffs-5.0yards-LongSingleTarget"
  value: {
-  dps: 424.22815
-  tps: 888.41425
+  dps: 424.19797
+  tps: 888.34475
   dtps: 2299.08826
  }
 }
@@ -1850,24 +1850,24 @@ dps_results: {
 dps_results: {
  key: "TestProtection-Settings-Human-p2-Protection-default-FullBuffs-5.0yards-LongMultiTarget"
  value: {
-  dps: 3273.66593
-  tps: 6571.84146
+  dps: 3273.48785
+  tps: 6571.5031
   dtps: 23629.79179
  }
 }
 dps_results: {
  key: "TestProtection-Settings-Human-p2-Protection-default-FullBuffs-5.0yards-LongSingleTarget"
  value: {
-  dps: 999.46532
-  tps: 1762.65406
-  dtps: 1239.05051
+  dps: 1002.39175
+  tps: 1768.17783
+  dtps: 1239.48214
  }
 }
 dps_results: {
  key: "TestProtection-Settings-Human-p2-Protection-default-FullBuffs-5.0yards-ShortSingleTarget"
  value: {
-  dps: 1137.28746
-  tps: 1987.23748
+  dps: 1137.53906
+  tps: 1987.6275
   dtps: 1320.02983
  }
 }
@@ -1882,8 +1882,8 @@ dps_results: {
 dps_results: {
  key: "TestProtection-Settings-Human-p2-Protection-default-NoBuffs-5.0yards-LongSingleTarget"
  value: {
-  dps: 426.47757
-  tps: 891.82204
+  dps: 426.23416
+  tps: 891.37328
   dtps: 2299.44544
  }
 }
@@ -1898,8 +1898,8 @@ dps_results: {
 dps_results: {
  key: "TestProtection-SwitchInFrontOfTarget-Default"
  value: {
-  dps: 979.91211
-  tps: 1732.66598
-  dtps: 1238.86384
+  dps: 981.7821
+  tps: 1736.00791
+  dtps: 1239.2954
  }
 }
