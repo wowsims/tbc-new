@@ -47,10 +47,11 @@ type ProcInfo struct {
 
 // A weapon proc ignores proc-ness and already skips hits that suppress weapon procs, so the two
 // aura-side fields would be dead or redundant next to it. Cleared so the generated file states
-// one rule per listener.
+// one rule per listener. It also rolls on a landed hit that deals no damage, such as Sunder Armor (EV-0042).
 func (info *ProcInfo) setIsWeaponProc(isWeaponProc bool) {
 	info.IsWeaponProc = isWeaponProc
 	if isWeaponProc {
+		info.RequireDamageDealt = false
 		info.CanProcFromProcs = false
 		info.HonoursWeaponProcSuppression = false
 	}

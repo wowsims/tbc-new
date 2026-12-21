@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/wowsims/tbc/sim/core"
+	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/tools/database/dbc"
 )
 
@@ -67,5 +68,41 @@ func TestSpellMaskProcCallbacks(t *testing.T) {
 				t.Errorf("cast completion: fired=%v, want %v", got, tc.onCast)
 			}
 		})
+	}
+}
+
+// A "Chance on hit" item effect rolls on a landed hit that deals no damage, such as the Sunder Armor of a Devastate
+// (EV-0042). An aura proc with the same shape still asks for damage.
+func TestWeaponProcNeedsNoDamage(t *testing.T) {
+	for _, isWeaponProc := range []bool{true, false} {
+		info, supported := BuildSpellProcInfo(&dbc.Spell{}, "Increases your haste rating by 212 for 10s.", proto.ItemType_ItemTypeWeapon)
+		if !supported {
+			t.Fatal("proc not supported")
+		}
+		info.setIsWeaponProc(isWeaponProc)
+
+		fired := 0
+		unit := &core.Unit{}
+		aura := &core.Aura{Unit: unit}
+		aura.AttachProcTriggerCallback(unit, core.ProcTrigger{
+			Callback:           info.Callback,
+			ProcMask:           info.ProcMask,
+			Outcome:            info.Outcome,
+			RequireDamageDealt: info.RequireDamageDealt,
+			IsWeaponProc:       info.IsWeaponProc,
+			TriggerImmediately: true,
+			Handler:            func(*core.Simulation, *core.Spell, *core.SpellResult) { fired++ },
+		})
+		sunder := &core.Spell{ProcMask: core.ProcMaskMeleeMHSpecial}
+
+		aura.OnSpellHitDealt(aura, nil, sunder, &core.SpellResult{Outcome: core.OutcomeHit})
+		if got := fired > 0; got != isWeaponProc {
+			t.Errorf("weapon proc %v, landed hit without damage: fired=%v, want %v", isWeaponProc, got, isWeaponProc)
+		}
+		fired = 0
+		aura.OnSpellHitDealt(aura, nil, sunder, &core.SpellResult{Outcome: core.OutcomeMiss})
+		if fired > 0 {
+			t.Errorf("weapon proc %v: fired on a miss", isWeaponProc)
+		}
 	}
 }

@@ -6652,7 +6652,7 @@ func RegisterAllProcs() {
 		Callback:           core.CallbackOnSpellHitDealt,
 		ProcMask:           core.ProcMaskUnknown,
 		Outcome:            core.OutcomeLanded,
-		RequireDamageDealt: true,
+		RequireDamageDealt: false,
 		IsWeaponProc:       true,
 	}, []shared.ItemVariant{
 		{ItemID: 12798, ItemName: "Annihilator"},
@@ -6868,7 +6868,7 @@ func RegisterAllProcs() {
 		Callback:           core.CallbackOnSpellHitDealt,
 		ProcMask:           core.ProcMaskUnknown,
 		Outcome:            core.OutcomeLanded,
-		RequireDamageDealt: true,
+		RequireDamageDealt: false,
 		IsWeaponProc:       true,
 	}, []shared.ItemVariant{
 		{ItemID: 28429, ItemName: "Lionheart Champion"},
@@ -6880,7 +6880,7 @@ func RegisterAllProcs() {
 		Callback:           core.CallbackOnSpellHitDealt,
 		ProcMask:           core.ProcMaskUnknown,
 		Outcome:            core.OutcomeLanded,
-		RequireDamageDealt: true,
+		RequireDamageDealt: false,
 		IsWeaponProc:       true,
 	}, []shared.ItemVariant{
 		{ItemID: 28430, ItemName: "Lionheart Executioner"},
@@ -6892,7 +6892,7 @@ func RegisterAllProcs() {
 		Callback:           core.CallbackOnSpellHitDealt,
 		ProcMask:           core.ProcMaskUnknown,
 		Outcome:            core.OutcomeLanded,
-		RequireDamageDealt: true,
+		RequireDamageDealt: false,
 		IsWeaponProc:       true,
 	}, []shared.ItemVariant{
 		{ItemID: 28437, ItemName: "Drakefist Hammer"},
@@ -6904,7 +6904,7 @@ func RegisterAllProcs() {
 		Callback:           core.CallbackOnSpellHitDealt,
 		ProcMask:           core.ProcMaskUnknown,
 		Outcome:            core.OutcomeLanded,
-		RequireDamageDealt: true,
+		RequireDamageDealt: false,
 		IsWeaponProc:       true,
 	}, []shared.ItemVariant{
 		{ItemID: 28438, ItemName: "Dragonmaw"},
@@ -6916,7 +6916,7 @@ func RegisterAllProcs() {
 		Callback:           core.CallbackOnSpellHitDealt,
 		ProcMask:           core.ProcMaskUnknown,
 		Outcome:            core.OutcomeLanded,
-		RequireDamageDealt: true,
+		RequireDamageDealt: false,
 		IsWeaponProc:       true,
 	}, []shared.ItemVariant{
 		{ItemID: 28439, ItemName: "Dragonstrike"},
@@ -7009,7 +7009,7 @@ func RegisterAllProcs() {
 		Callback:           core.CallbackOnSpellHitDealt,
 		ProcMask:           core.ProcMaskUnknown,
 		Outcome:            core.OutcomeLanded,
-		RequireDamageDealt: true,
+		RequireDamageDealt: false,
 		IsWeaponProc:       true,
 	}, []shared.ItemVariant{
 		{ItemID: 29348, ItemName: "The Bladefist"},
@@ -7021,7 +7021,7 @@ func RegisterAllProcs() {
 		Callback:           core.CallbackOnSpellHitDealt,
 		ProcMask:           core.ProcMaskUnknown,
 		Outcome:            core.OutcomeLanded,
-		RequireDamageDealt: true,
+		RequireDamageDealt: false,
 		IsWeaponProc:       true,
 	}, []shared.ItemVariant{
 		{ItemID: 29962, ItemName: "Heartrazor"},
@@ -7067,7 +7067,7 @@ func RegisterAllProcs() {
 		Callback:           core.CallbackOnSpellHitDealt,
 		ProcMask:           core.ProcMaskUnknown,
 		Outcome:            core.OutcomeLanded,
-		RequireDamageDealt: true,
+		RequireDamageDealt: false,
 		IsWeaponProc:       true,
 	}, []shared.ItemVariant{
 		{ItemID: 31331, ItemName: "The Night Blade"},
