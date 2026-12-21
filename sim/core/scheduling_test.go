@@ -398,10 +398,7 @@ func TestRotationPicksAtCastEndBeforeLanding(t *testing.T) {
 
 	t.Run("a Strict Sequence holds a major cooldown step after a hardcast for the cast-end pass", func(t *testing.T) {
 		ht := newHardcastTest()
-		castOf := func(spell *Spell) *proto.APLAction {
-			return &proto.APLAction{Action: &proto.APLAction_CastSpell{CastSpell: &proto.APLActionCastSpell{SpellId: spell.ActionID.ToProto()}}}
-		}
-		strictSequence := ht.rot.newActionStrictSequence(&proto.APLActionStrictSequence{Actions: []*proto.APLAction{castOf(ht.slow), castOf(ht.cooldown)}})
+		strictSequence := ht.rot.newActionStrictSequence(&proto.APLActionStrictSequence{Actions: []*proto.APLAction{aplCast(ht.slow), aplCast(ht.cooldown)}})
 		ht.start(&gatedAction{APLActionImpl: strictSequence, ready: func(sim *Simulation) bool { return sim.CurrentTime == 0 }}, ht.castOf(ht.nuke))
 
 		ht.runUntil(castEnd)
@@ -410,6 +407,73 @@ func TestRotationPicksAtCastEndBeforeLanding(t *testing.T) {
 		}
 		if len(ht.rot.controllingActions) != 0 {
 			t.Fatalf("the Strict Sequence should hand the rotation back once its last step went off")
+		}
+	})
+
+	t.Run("a Strict Sequence led by a major cooldown goes at the cast end and its next step takes the pick's place", func(t *testing.T) {
+		ht := newHardcastTest()
+		strictSequence := ht.rot.newActionStrictSequence(&proto.APLActionStrictSequence{Actions: []*proto.APLAction{aplCast(ht.cooldown), aplCast(ht.nuke)}})
+		ht.start(strictSequence, ht.castAtPull(ht.slow), ht.castOf(ht.short))
+
+		ht.runUntil(castEnd + GCDDefault + time.Second)
+		if !slices.Equal(ht.cooldownAt, []time.Duration{castEnd}) || !slices.Equal(ht.nukeAt, []time.Duration{castEnd}) ||
+			!slices.Equal(ht.order, []string{"slow", "cooldown", "nuke"}) {
+			t.Fatalf("the sequence's cooldown, ready from 1.5 s, and its instant should both go at the 2 s cast end, ahead of the 1 s cast picked there, the cooldown at %v, instant at %v, in the order %v", ht.cooldownAt, ht.nukeAt, ht.order)
+		}
+		if !slices.Equal(ht.shortAt, []time.Duration{castEnd + GCDDefault + time.Second}) {
+			t.Fatalf("the 1 s cast picked at the 2 s cast end should start when the instant's GCD ends at 3.5 s and land at 4.5 s, landed at %v", ht.shortAt)
+		}
+		if len(ht.rot.controllingActions) != 0 {
+			t.Fatalf("the Strict Sequence should hand the rotation back once its last step went off")
+		}
+	})
+
+	t.Run("a Strict Sequence below the line of the spell picked at the cast end waits for that spell", func(t *testing.T) {
+		for _, due := range []struct {
+			name    string
+			readyAt time.Duration
+		}{{"due at the cast end", castEnd}, {"due 100 ms after the cast end", castEnd + 100*time.Millisecond}} {
+			ht := newHardcastTest()
+			ht.blast.CD.Set(due.readyAt)
+			strictSequence := ht.rot.newActionStrictSequence(&proto.APLActionStrictSequence{Actions: []*proto.APLAction{aplCast(ht.cooldown), aplCast(ht.nuke)}})
+			ht.start(ht.castOf(ht.blast), strictSequence, ht.castAtPull(ht.slow))
+
+			blastLands := due.readyAt + castEnd
+			ht.runUntil(blastLands)
+			if !slices.Equal(ht.blastAt, []time.Duration{blastLands}) || !slices.Equal(ht.cooldownAt, []time.Duration{blastLands}) ||
+				!slices.Equal(ht.nukeAt, []time.Duration{blastLands}) {
+				t.Fatalf("with the blast %s, the sequence below it should wait for the blast to land at %v and go then, the blast landed at %v, the cooldown at %v, instant at %v", due.name, blastLands, ht.blastAt, ht.cooldownAt, ht.nukeAt)
+			}
+		}
+	})
+
+	t.Run("a Sequence's major cooldown step goes at the cast end, ahead of the pick", func(t *testing.T) {
+		ht := newHardcastTest()
+		sequence := ht.rot.newActionSequence(&proto.APLActionSequence{Actions: []*proto.APLAction{aplCast(ht.cooldown), aplCast(ht.nuke)}})
+		ht.start(sequence, ht.castAtPull(ht.slow), ht.castOf(ht.short))
+
+		ht.runUntil(castEnd + GCDDefault)
+		if !slices.Equal(ht.cooldownAt, []time.Duration{castEnd}) || !slices.Equal(ht.shortAt, []time.Duration{castEnd + time.Second}) {
+			t.Fatalf("the sequence's cooldown, ready from 1.5 s, should go at the 2 s cast end ahead of the 1 s cast picked there, which lands at 3 s, the cooldown at %v, the 1 s cast landed at %v", ht.cooldownAt, ht.shortAt)
+		}
+		if !slices.Equal(ht.nukeAt, []time.Duration{castEnd + GCDDefault}) {
+			t.Fatalf("the sequence's instant should go when the 1 s cast's GCD ends at 3.5 s, went at %v", ht.nukeAt)
+		}
+	})
+
+	t.Run("a Strict Sequence led by a major cooldown casts a step off the GCD before its step on the GCD takes the pick's place", func(t *testing.T) {
+		ht := newHardcastTest()
+		strictSequence := ht.rot.newActionStrictSequence(&proto.APLActionStrictSequence{Actions: []*proto.APLAction{
+			aplCast(ht.cooldown), aplCast(ht.offGCD), aplCast(ht.nuke),
+		}})
+		ht.start(strictSequence, ht.castAtPull(ht.slow), ht.castOf(ht.short))
+
+		ht.runUntil(castEnd + GCDDefault + time.Second)
+		if !slices.Equal(ht.order, []string{"slow", "cooldown", "off the GCD", "nuke"}) || !slices.Equal(ht.nukeAt, []time.Duration{castEnd}) {
+			t.Fatalf("the sequence's cooldown, spell off the GCD and instant should all go at the 2 s cast end, went in the order %v, the instant at %v", ht.order, ht.nukeAt)
+		}
+		if !slices.Equal(ht.shortAt, []time.Duration{castEnd + GCDDefault + time.Second}) {
+			t.Fatalf("the 1 s cast picked at the 2 s cast end should start when the instant's GCD ends at 3.5 s and land at 4.5 s, landed at %v", ht.shortAt)
 		}
 	})
 
