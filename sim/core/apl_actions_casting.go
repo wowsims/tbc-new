@@ -261,6 +261,8 @@ func (rot *APLRotation) newActionStrictMultidot(config *proto.APLActionStrictMul
 		maxDots = numTargets
 	}
 
+	// Each step names its spell, as a Strict Sequence's cast steps do, so that the sequence holds it for the
+	// cast-end pass.
 	actions := []*APLAction{}
 	for i := int32(0); i < maxDots; i++ {
 		if isHeal {
@@ -272,6 +274,7 @@ func (rot *APLRotation) newActionStrictMultidot(config *proto.APLActionStrictMul
 						Index: targets[i].Index,
 					},
 				}),
+				spell: spell,
 			})
 		} else {
 			actions = append(actions, &APLAction{
@@ -282,6 +285,7 @@ func (rot *APLRotation) newActionStrictMultidot(config *proto.APLActionStrictMul
 						Index: targets[i].Index,
 					},
 				}),
+				spell: spell,
 			})
 		}
 	}

@@ -2,6 +2,7 @@ package core
 
 import (
 	"fmt"
+	"slices"
 	"time"
 )
 
@@ -53,7 +54,9 @@ func (unit *Unit) hardcastRuns(sim *Simulation) bool {
 // At the end of a hardcast that holds the rotation, the rotation due now picks its next cast before the
 // cast lands, so without its outcome, and queues it for after the cast, dropping any cast queued after
 // the hardcast earlier. The pick goes off in the rotation's pass at the cast end, a major cooldown ahead
-// of it; what the rotation would do after it waits for that pass. An interactive sim asks for input instead.
+// of it; what the rotation would do after it waits for that pass. So does an action ahead of the cast that
+// does anything but cast, such as a Change Target or a Wait, which ends the pick with nothing queued, so it
+// runs once the cast has landed. An interactive sim asks for input instead.
 func (unit *Unit) pickAtCastEnd(sim *Simulation) {
 	rot := unit.Rotation
 	if rot == nil || rot.inLoop || unit.rotationAction == nil || sim.Options.Interactive ||
@@ -74,6 +77,15 @@ func (unit *Unit) pickAtCastEnd(sim *Simulation) {
 		for i := 0; !unit.spellQueuedAfterHardcast(); i++ {
 			action := rot.getNextAction(sim)
 			if action == nil {
+				break
+			}
+			if !action.onlyCasts(sim) {
+				// A Strict Sequence asked whether it is ready marks the rotation as in a sequence. One the pick
+				// stops at has not started, so the mark is put back to that of a Strict Sequence in control.
+				rot.inSequence = slices.ContainsFunc(rot.controllingActions, func(ca APLActionImpl) bool {
+					_, ok := ca.(*APLActionStrictSequence)
+					return ok
+				})
 				break
 			}
 			if i > 1000 {
