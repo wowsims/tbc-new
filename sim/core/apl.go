@@ -2,6 +2,7 @@ package core
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/wowsims/tbc/sim/core/proto"
 	"google.golang.org/protobuf/encoding/protojson"
@@ -14,6 +15,9 @@ type APLRotation struct {
 	groups         []*APLGroup
 	valueVariables []*APLValueVariable
 	resetActions   []*APLAction
+
+	hasMoveKnown bool // hasMove's answer is set once, as it depends only on the rotation.
+	hasMoveValue bool
 
 	// Shared variable caches: all APLValueVariableRef instances for the same
 	// variable name share the same cache (but each has its own expression tree).
@@ -384,6 +388,38 @@ func (rot *APLRotation) allAPLActions() []*APLAction {
 	return actions
 }
 
+// Whether the priority list can reach a Move, through group references and sequences, past no line whose
+// condition is constant false: a Turret preset turns its weave group off through a variable.
+func (rot *APLRotation) hasMove() bool {
+	if !rot.hasMoveKnown {
+		rot.hasMoveKnown = true
+		var reachesMove func(actions []*APLAction) bool
+		reachesMove = func(actions []*APLAction) bool {
+			return slices.ContainsFunc(actions, func(action *APLAction) bool {
+				if action == nil || action.impl == nil {
+					return false
+				}
+				if val, isConst := constBool(action.condition); isConst && !val {
+					return false
+				}
+				switch impl := action.impl.(type) {
+				case *APLActionMove:
+					return true
+				case *APLActionGroupReference:
+					return impl.group != nil && reachesMove(impl.group.actions)
+				case *APLActionSequence:
+					return reachesMove(impl.subactions)
+				case *APLActionStrictSequence:
+					return reachesMove(impl.subactions)
+				}
+				return reachesMove(action.impl.GetInnerActions())
+			})
+		}
+		rot.hasMoveValue = reachesMove(rot.priorityList)
+	}
+	return rot.hasMoveValue
+}
+
 // Returns all action objects from the prepull as an unstructured list. Used for easily finding specific actions.
 func (rot *APLRotation) allPrepullActions() []*APLAction {
 	return Flatten(MapSlice(rot.prepullActions, func(action *APLAction) []*APLAction { return action.GetAllActions() }))
@@ -464,7 +500,9 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 	if apl.unit.RotationTimer.IsReady(sim) {
 		nextEvaluation := sim.CurrentTime + apl.unit.ReactionTime
 
-		if !apl.unit.Moving {
+		// A rotation that moves keeps looking through the GCD, so a walk timed to a swing timer starts
+		// when its condition turns true, as a player watching the timer starts it.
+		if !apl.unit.Moving && !apl.hasMove() {
 			nextEvaluation = max(nextEvaluation, apl.unit.NextGCDAt())
 		}
 
@@ -677,4 +715,20 @@ func (rot *APLRotation) orphanValue(value APLValue) {
 	for _, inner := range value.GetInnerValues() {
 		rot.orphanValue(inner)
 	}
+}
+
+// A condition's value when it is a constant: a const, a variable holding one, or its negation.
+func constBool(value APLValue) (val, isConst bool) {
+	switch value := value.(type) {
+	case *APLValueConst:
+		return value.GetBool(nil), value.valType == proto.APLValueType_ValueTypeBool
+	case *APLValueVariableRef:
+		if value.resolved != nil {
+			return constBool(value.resolved)
+		}
+	case *APLValueNot:
+		val, isConst := constBool(value.val)
+		return !val, isConst
+	}
+	return false, false
 }
