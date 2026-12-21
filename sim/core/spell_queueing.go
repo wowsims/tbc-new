@@ -45,8 +45,10 @@ func (qs *QueuedSpell) InitiateQueue(sim *Simulation, spell *Spell, target *Unit
 				// The rotation goes on from a queued instant at once, as it does after one it casts itself, so
 				// an action off the GCD, such as a move, does not wait for the next GCD. A queued cast that fails,
 				// such as one with a cast time while the unit moves, which TBC's CanQueue lets through, leaves the
-				// rotation's look where it is; looking at once would queue it again a nanosecond later.
-				if unit := qs.spell.Unit; qs.spell.Cast(sim, qs.target) && unit.Hardcast.Expires <= sim.CurrentTime {
+				// rotation's look where it is; looking at once would queue it again a nanosecond later. A Wait the
+				// rotation is parked in keeps its own wake.
+				if unit := qs.spell.Unit; qs.spell.Cast(sim, qs.target) && unit.Hardcast.Expires <= sim.CurrentTime &&
+					!unit.Rotation.HasBlockingControllingAction() {
 					unit.SetRotationTimer(sim, sim.CurrentTime)
 				}
 			}

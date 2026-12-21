@@ -733,6 +733,31 @@ func TestExplosiveWaitsForAGCDThatCoversItsCast(t *testing.T) {
 	}
 }
 
+// A spell queued for the GCD's end that goes off during a Wait keeps the Wait's earlier wake: the rotation looks
+// again when the Wait ends, not when the GCD the spell starts ends.
+func TestQueuedSpellDuringAWaitKeepsItsWake(t *testing.T) {
+	var nukeAt []time.Duration
+	var nuke *Spell
+	st := newSchedTest(func(_ *schedTest, char *Character) {
+		nuke = char.RegisterSpell(instantConfig(910450, &nukeAt))
+	})
+	after := &timedStubAction{readyAt: 2 * time.Second}
+	st.start(after)
+	st.runUntil(0)
+	st.fw.SetGCDTimer(st.sim, 1600*time.Millisecond)
+	st.runUntil(1500 * time.Millisecond)
+	st.rot.newActionWait(&proto.APLActionWait{Duration: constValue("1s")}).Execute(st.sim)
+	nuke.CastOrQueue(st.sim, st.fw.CurrentTarget)
+	st.runUntil(2600 * time.Millisecond)
+
+	if len(nukeAt) != 1 || nukeAt[0] > 1600*time.Millisecond+1 {
+		t.Fatalf("the queued instant should go off at the GCD's end, 1.6 s, went at %v", nukeAt)
+	}
+	if !slices.Equal(after.ranAt, []time.Duration{2500 * time.Millisecond}) {
+		t.Fatalf("the rotation should look again when the Wait ends at 2.5 s, before the instant's GCD ends at 3.1 s, the action ran at %v", after.ranAt)
+	}
+}
+
 // A rotation with a move keeps looking through the GCD once an event wakes it: after an event at 0.5 s under the
 // GCD of the instant cast at the pull (as an Auto Shot, a swing or a proc would), a walk whose condition turns true
 // at 0.9 s starts then rather than at the GCD's end.
