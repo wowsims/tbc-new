@@ -4,7 +4,7 @@ import { act, render, screen } from '@testing-library/react';
 import { NumberPicker } from '@ui-kit/NumberPicker';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ChannelClipDelayMax, clampRangeMax, DistanceFromTarget, InputDelayMax } from './other_inputs';
+import { ChannelClipDelay, ChannelClipDelayMax, clampRangeMax, DistanceFromTarget, InputDelay, InputDelayMax } from './other_inputs';
 
 const source = vi.hoisted(() => {
 	const listeners = new Set<() => void>();
@@ -98,5 +98,39 @@ describe('range tops', () => {
 		config.setValue(player, 300);
 
 		expect(player[setMax].mock.calls).toEqual([[150], [0], [300]]);
+	});
+});
+
+describe('range bases', () => {
+	it.each([
+		['Input Delay', InputDelay, 'ReactionTime'],
+		['Channel Clip Delay', ChannelClipDelay, 'ChannelClipDelay'],
+	] as const)('the %s base raises the top when set above it', (_name, config, field) => {
+		const state = { min: 150, max: 350 };
+		const player = {
+			[`set${field}`]: (v: number) => (state.min = v),
+			[`get${field}Max`]: () => state.max,
+			[`set${field}Max`]: (v: number) => (state.max = v),
+		} as any;
+
+		config.setValue(player, 400);
+
+		expect(state).toEqual({ min: 400, max: 400 });
+	});
+
+	it.each([
+		['Input Delay', InputDelay, 'ReactionTime'],
+		['Channel Clip Delay', ChannelClipDelay, 'ChannelClipDelay'],
+	] as const)('the %s base leaves the top alone when set below it', (_name, config, field) => {
+		const state = { min: 150, max: 350 };
+		const player = {
+			[`set${field}`]: (v: number) => (state.min = v),
+			[`get${field}Max`]: () => state.max,
+			[`set${field}Max`]: (v: number) => (state.max = v),
+		} as any;
+
+		config.setValue(player, 200);
+
+		expect(state).toEqual({ min: 200, max: 350 });
 	});
 });
