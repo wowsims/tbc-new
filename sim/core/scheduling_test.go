@@ -18,9 +18,14 @@ type schedTest struct {
 // The fake warrior's sim with register run while the environment constructs; every spell it registers is
 // finalized.
 func newSchedTest(register func(st *schedTest, char *Character)) *schedTest {
+	return newSchedTestFrom(fakeRageSimRequest(), register)
+}
+
+// newSchedTest's sim, from request.
+func newSchedTestFrom(request *proto.RaidSimRequest, register func(st *schedTest, char *Character)) *schedTest {
 	st := &schedTest{}
 	var registered []*Spell
-	st.sim, st.fw, _ = setupFakeRageRotationWith(func(char *Character) {
+	st.sim, st.fw, _ = setupFakeRageRotationFrom(request, func(char *Character) {
 		before := len(char.Spellbook)
 		register(st, char)
 		registered = char.Spellbook[before:]
@@ -492,6 +497,43 @@ func TestRotationPicksAtCastEndBeforeLanding(t *testing.T) {
 			t.Fatalf("the next cast should go at the GCD's end, 1.5 s, went at %v", ht.nukeAt)
 		}
 	})
+}
+
+// The fake warrior's request with a second target.
+func twoTargetRequest() *proto.RaidSimRequest {
+	request := fakeRageSimRequest()
+	request.Encounter.Targets = append(request.Encounter.Targets, &proto.Target{Name: "second target", Level: 73, MobType: proto.MobType_MobTypeHumanoid})
+	return request
+}
+
+// A Strict Multidot of a major cooldown with a cast time holds its next target for the cast-end pass, as a
+// Strict Sequence's major cooldown step does, instead of giving it up at the pick.
+func TestStrictMultidotStepWaitsForTheCastEndPass(t *testing.T) {
+	const castEnd = 2 * time.Second
+	var dotAt []time.Duration
+	var dotTargets []int32
+	var dotCast, nuke *Spell
+	st := newSchedTestFrom(twoTargetRequest(), func(_ *schedTest, char *Character) {
+		config := hardcastConfig(910440, castEnd, &dotAt)
+		config.Flags |= SpellFlagMCD
+		config.ProcMask = ProcMaskSpellDamage
+		config.SpellSchool = SpellSchoolShadow
+		config.Dot = DotConfig{Aura: Aura{Label: "Major Cooldown Dot"}, NumberOfTicks: 10, TickLength: 3 * time.Second}
+		config.ApplyEffects = func(sim *Simulation, target *Unit, spell *Spell) {
+			dotAt = append(dotAt, sim.CurrentTime)
+			dotTargets = append(dotTargets, target.Index)
+			spell.Dot(target).Apply(sim)
+		}
+		dotCast = char.RegisterSpell(config)
+		nuke = char.RegisterSpell(instantConfig(910441, &[]time.Duration{}))
+	})
+	multidot := st.rot.newActionStrictMultidot(&proto.APLActionStrictMultidot{SpellId: dotCast.ActionID.ToProto(), MaxDots: 2})
+	st.start(multidot, st.castOf(nuke))
+	st.runUntil(2*castEnd + time.Millisecond)
+
+	if !slices.Equal(dotAt, []time.Duration{castEnd, 2 * castEnd}) || !slices.Equal(dotTargets, []int32{0, 1}) {
+		t.Fatalf("the dot should land on the first target at %v and, cast next, on the second at %v, landed at %v on targets %v", castEnd, 2*castEnd, dotAt, dotTargets)
+	}
 }
 
 func TestRotationReadsOwnCastAsLanded(t *testing.T) {
