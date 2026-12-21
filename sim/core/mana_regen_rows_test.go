@@ -2,9 +2,11 @@ package core
 
 import (
 	"math"
+	"slices"
 	"testing"
 	"time"
 
+	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
@@ -113,5 +115,42 @@ func TestInnervateMultipliesSpiritRegenAtTheFullRate(t *testing.T) {
 		if got := unit.CurrentMana() - before; !near(got, want) {
 			t.Errorf("casting %t: 5 ticks under Innervate gave %v mana, want MP5 + 5 x Spirit regen: %v", casting, got, want)
 		}
+	}
+}
+
+// Drums of Restoration restores 120 mana every 3 s for 15 s, 600 in all, to its own row on its own timer: the regen
+// multiplier does not scale it, and the ticks come at 3, 6, 9, 12 and 15 s, not on the regen's 2 s grid.
+func TestDrumsOfRestorationEnergizesEveryThreeSeconds(t *testing.T) {
+	var aura *Aura
+	st := newRegenRowsTest(func(char *Character) {
+		aura = drumsSpellConfig(char, proto.Drums_GreaterDrumsOfRestoration, true).RelatedSelfBuff
+	}, func(unit *Unit) {
+		unit.PseudoStats.SpiritRegenMultiplier = 0 // No regen of its own, so every gain is the drums'.
+		unit.manaRegenMultiplier = 2
+	})
+	unit := &st.fw.Unit
+	start := st.sim.CurrentTime
+	before := unit.CurrentMana()
+	aura.Activate(st.sim)
+
+	var gainedAt []time.Duration
+	last := before
+	for step := start + 500*time.Millisecond; step <= start+20*time.Second; step += 500 * time.Millisecond {
+		st.runUntil(step)
+		if mana := unit.CurrentMana(); mana != last {
+			if !near(mana-last, 120) {
+				t.Errorf("gained %v mana by %v, want 120", mana-last, step-start)
+			}
+			gainedAt = append(gainedAt, step-start)
+			last = mana
+		}
+	}
+
+	if want := seconds(3, 6, 9, 12, 15); !slices.Equal(gainedAt, want) {
+		t.Errorf("mana came at %v, want %v", gainedAt, want)
+	}
+	metrics := unit.regenBuffMetrics(aura.ActionID)
+	if !near(metrics.Gain, 600) || metrics.Events != 5 || !near(last-before, 600) {
+		t.Errorf("the row has %v mana in %d events and %v was gained, want 600 in 5", metrics.Gain, metrics.Events, last-before)
 	}
 }
