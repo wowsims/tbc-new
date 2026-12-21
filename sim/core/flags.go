@@ -199,7 +199,7 @@ const (
 	SpellFlagNoSpellMods                                    // Indicates that no spell mods should be applied to this spell
 	SpellFlagCanCastWhileMoving                             // Allows the cast to be casted while moving
 	SpellFlagPassiveSpell                                   // Indicates this spell is applied/cast as a result of another spell
-	SpellFlagSuppressWeaponProcs                            // Weapon procs, and auras marked "aura is weapon proc", ignore this spell's hits. Set from the Suppress Weapon Procs attribute (Attributes[4] 0x800000: Seal of Blood, Righteousness and Martyr damage plus a few CC spells), and on Shield Slam, which lacks the bit but rolls no weapon procs (EV-0004).
+	SpellFlagSuppressWeaponProcs                            // Weapon procs, and auras marked "aura is weapon proc", ignore this spell's hits. Set from the Suppress Weapon Procs attribute (Attributes[4] 0x800000: Seal of Blood, Righteousness and Martyr damage plus a few CC spells), and on Shield Slam and Shield Bash, which lack the bit but roll no weapon procs (EV-0004).
 	SpellFlagProc                                           // Not a DBC attribute. The spell is cast by an aura or item effect and lacks Not a Proc (Attributes[3] 0x200), so aura procs only hear its hits when they can proc from procs. Weapon procs do not care.
 	SpellFlagSupressDoTApply                                // If present this spell will not apply dots (Used for DTR dot supression)
 	SpellFlagSwapped                                        // Indicates that this spell is not useable because it is from a currently swapped item
