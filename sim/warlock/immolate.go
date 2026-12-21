@@ -55,7 +55,7 @@ func (warlock *Warlock) registerImmolate() {
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellDamage,
 		ClassSpellMask: WarlockSpellImmolateDot,
-		Flags:          core.SpellFlagPassiveSpell,
+		Flags:          core.SpellFlagPassiveSpell | core.SpellFlagTenthResistanceTicks,
 
 		DamageMultiplier: 1,
 

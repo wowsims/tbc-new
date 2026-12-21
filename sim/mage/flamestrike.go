@@ -20,7 +20,7 @@ func (mage *Mage) registerFlamestrike(rankConfig shared.SpellData) {
 		SpellSchool:    core.SpellSchoolFire,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellDamage,
-		Flags:          core.SpellFlagAPL,
+		Flags:          core.SpellFlagAPL | core.SpellFlagTenthResistanceTicks,
 		ClassSpellMask: MageSpellFlamestrike,
 		Rank:           rankConfig.Rank,
 

@@ -20,7 +20,7 @@ func (druid *Druid) registerMoonfireDoTSpell() {
 		DefenseType:    moonfireRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,
 		ClassSpellMask: DruidSpellMoonfireDoT,
-		Flags:          core.SpellFlagPassiveSpell,
+		Flags:          core.SpellFlagPassiveSpell | core.SpellFlagTenthResistanceTicks,
 
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
