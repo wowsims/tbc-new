@@ -2,6 +2,7 @@ package core
 
 import (
 	"fmt"
+	"slices"
 	"time"
 )
 
@@ -75,7 +76,16 @@ func (unit *Unit) pickAtCastEnd(sim *Simulation) {
 		unit.costBlocked = false
 		for i := 0; !unit.spellQueuedAfterHardcast(); i++ {
 			action := rot.getNextAction(sim)
-			if action == nil || !action.onlyCasts(sim) {
+			if action == nil {
+				break
+			}
+			if !action.onlyCasts(sim) {
+				// A Strict Sequence asked whether it is ready marks the rotation as in a sequence. One the pick
+				// stops at has not started, so the mark is put back to that of a Strict Sequence in control.
+				rot.inSequence = slices.ContainsFunc(rot.controllingActions, func(ca APLActionImpl) bool {
+					_, ok := ca.(*APLActionStrictSequence)
+					return ok
+				})
 				break
 			}
 			if i > 1000 {

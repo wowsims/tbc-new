@@ -607,6 +607,40 @@ func TestPickAtCastEndRunsOnlyCasts(t *testing.T) {
 			t.Fatalf("the Reset Sequence should have reset the sequence, which is at step %d", got)
 		}
 	})
+
+	t.Run("a Change Target to the current target goes at the pick and the cast below it is queued there", func(t *testing.T) {
+		ht := newHardcastTest()
+		change := ht.rot.newAPLAction(&proto.APLAction{Action: &proto.APLAction_ChangeTarget{ChangeTarget: &proto.APLActionChangeTarget{
+			NewTarget: &proto.UnitReference{Type: proto.UnitReference_Target, Index: 0},
+		}}})
+		// The instant reads the slow cast's aura as down only before the cast lands, so it goes only if picked.
+		nuke := ht.rot.newAPLAction(&proto.APLAction{Condition: &proto.APLValue{Value: &proto.APLValue_Not{Not: &proto.APLValueNot{Val: &proto.APLValue{
+			Value: &proto.APLValue_AuraIsActive{AuraIsActive: &proto.APLValueAuraIsActive{AuraId: ht.slowAura.ActionID.ToProto()}},
+		}}}}, Action: aplCast(ht.nuke).Action})
+		ht.startEntries(change, &APLAction{impl: ht.castAtPull(ht.slow)}, nuke)
+		ht.runUntil(castEnd + time.Millisecond)
+
+		if !slices.Equal(ht.order, []string{"slow", "nuke"}) || !slices.Equal(ht.nukeAt, []time.Duration{castEnd}) {
+			t.Fatalf("the instant should be picked before the cast lands and go at %v, order %v, instant at %v", castEnd, ht.order, ht.nukeAt)
+		}
+	})
+
+	t.Run("a Strict Sequence the pick stops at leaves the rotation out of a sequence", func(t *testing.T) {
+		ht := newHardcastTest()
+		ht.offGCD.CD.Set(time.Minute)
+		// Ready with any of its cooldowns ready, outside a sequence: the major cooldown, ready from 1.5 s, and
+		// not the spell off the GCD, on its cooldown.
+		statBuffCooldowns := &APLActionCastAllStatBuffCooldowns{character: &ht.fw.Character, allSubactions: []*APLActionCastSpell{
+			ht.castOf(ht.cooldown).(*APLActionCastSpell), ht.castOf(ht.offGCD).(*APLActionCastSpell),
+		}}
+		strictSequence := ht.rot.newActionStrictSequence(&proto.APLActionStrictSequence{Actions: []*proto.APLAction{activateBuff(ht, atCastEnd), aplCast(ht.nuke)}})
+		ht.start(statBuffCooldowns, strictSequence, ht.castAtPull(ht.slow))
+		ht.runUntil(castEnd + time.Millisecond)
+
+		if !slices.Equal(ht.cooldownAt, []time.Duration{castEnd}) {
+			t.Fatalf("Cast All Stat Buff Cooldowns should cast the ready cooldown in the cast-end pass at %v, cast it at %v", castEnd, ht.cooldownAt)
+		}
+	})
 }
 
 // A Strict Multidot of a major cooldown with a cast time holds its next target for the cast-end pass, as a
