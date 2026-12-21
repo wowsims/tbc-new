@@ -37,7 +37,7 @@ func (spell *Spell) ResistanceMultiplier(sim *Simulation, isPeriodic bool, attac
 
 	resistanceRoll := sim.RandomFloat("Partial Resist")
 
-	threshold00, threshold25, threshold50 := attackTable.GetPartialResistThresholds(spell)
+	threshold00, threshold25, threshold50 := attackTable.GetPartialResistThresholds(spell, isPeriodic)
 	//if sim.Log != nil {
 	//	sim.Log("Resist thresholds: %0.04f, %0.04f, %0.04f", threshold00, threshold25, threshold50)
 	//}
@@ -54,8 +54,8 @@ func (spell *Spell) ResistanceMultiplier(sim *Simulation, isPeriodic bool, attac
 	}
 }
 
-func (at *AttackTable) GetPartialResistThresholds(spell *Spell) (float64, float64, float64) {
-	return at.Defender.partialResistRollThresholds(spell, at.Attacker)
+func (at *AttackTable) GetPartialResistThresholds(spell *Spell, isPeriodic bool) (float64, float64, float64) {
+	return at.Defender.partialResistRollThresholds(spell, at.Attacker, isPeriodic)
 }
 
 func (at *AttackTable) GetBinaryHitChance(spell *Spell) float64 {
@@ -65,13 +65,18 @@ func (at *AttackTable) GetBinaryHitChance(spell *Spell) float64 {
 // All of the following calculations are based on this guide:
 // https://royalgiraffe.github.io/resist-guide
 
-func (unit *Unit) resistCoeff(spell *Spell, attacker *Unit, binary bool) float64 {
+func (unit *Unit) resistCoeff(spell *Spell, attacker *Unit, binary bool, isPeriodic bool) float64 {
 	if spell.SchoolIndex <= stats.SchoolIndexPhysical {
 		return 0
 	}
 
 	resistance := max(0, unit.GetStat(spell.SpellSchool.ResistanceStat())-attacker.stats[stats.SpellPenetration])
 	resistanceCoef := resistance / float64(attacker.Level*5)
+	// TODO: Spell penetration is assumed to come off before the tenth; the logs cannot measure it.
+	if isPeriodic && spell.Flags.Matches(SpellFlagTenthResistanceTicks) {
+		// These ticks meet a tenth of the target's resistance, the level part whole (EV-0041).
+		resistanceCoef /= 10
+	}
 
 	// Level-based resistance does not apply to binary spells.
 	if !binary {
@@ -93,13 +98,13 @@ func (unit *Unit) levelBasedResist(attacker *Unit) float64 {
 }
 
 func (unit *Unit) binaryHitChance(spell *Spell, attacker *Unit) float64 {
-	resistCoeff := unit.resistCoeff(spell, attacker, true)
+	resistCoeff := unit.resistCoeff(spell, attacker, true, false)
 	return 1 - 0.75*resistCoeff
 }
 
 // Roll threshold for each type of partial resist.
-func (unit *Unit) partialResistRollThresholds(spell *Spell, attacker *Unit) (float64, float64, float64) {
-	resistCoeff := unit.resistCoeff(spell, attacker, false)
+func (unit *Unit) partialResistRollThresholds(spell *Spell, attacker *Unit, isPeriodic bool) (float64, float64, float64) {
+	resistCoeff := unit.resistCoeff(spell, attacker, false, isPeriodic)
 
 	// Based on the piecewise linear regression estimates at https://royalgiraffe.github.io/partial-resist-table.
 	if val := resistCoeff * 3; val <= 1 {

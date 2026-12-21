@@ -27,7 +27,7 @@ func (rogue *Rogue) registerDeadlyPoisonSpell() {
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellDamageProc,
 		ClassSpellMask: RogueSpellDeadlyPoison,
-		Flags:          core.SpellFlagPoison | core.SpellFlagPassiveSpell | core.SpellFlagProc,
+		Flags:          core.SpellFlagPoison | core.SpellFlagPassiveSpell | core.SpellFlagProc | core.SpellFlagTenthResistanceTicks,
 
 		DamageMultiplier:         1,
 		DamageMultiplierAdditive: 1,

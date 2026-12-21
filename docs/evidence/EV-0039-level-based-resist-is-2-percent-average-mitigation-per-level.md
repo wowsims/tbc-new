@@ -121,14 +121,9 @@ penetration) / 350 + 0.08`. Model B drops the 0.08 whenever resistance is left.
 - Gathios with the aura down: direct nature 6.46%, shadow 6.45%, arcane 5.13%, fire 6.72%, as on other bosses.
 - Gathios, holy: Consecration ticks read 4.71% (191 ticks) and seals 6.39% (321 hits) with the aura up, so the aura
   adds no holy resistance.
-- Gathios, ticks: Shadow Word: Pain 38.62% (A 37.93%), Vampiric Touch 36.74% (38.16%), Corruption 36.43% (35.86%),
-  Curse of Agony 41.83% (43.94%) and Serpent Sting 58.59% (57.27%) meet the full resistance. Flame Shock reads 9.28%
-  [7.67, 11.02] (221 ticks, 11 casters), Immolate 8.39% [7.03, 9.41] (155, 7) and Moonfire 11.07% [7.45, 15.00]
-  (131, 3) where model A gives 41% to 44%; a tenth of the resistance with the full 0.08 gives 9.5% to 9.8%. Deadly
-  Poison VII reads 14.67% (92 ticks, 2 rogues), which fits neither. Fireball's ticks read 36.70% (109 ticks, 2 mages).
-  Too few casters and one resistance value: which ticks meet a reduced resistance, and by what factor, stays open.
+- Gathios, ticks: some DoT ticks meet only a tenth of the resistance, the rest the whole of it (EV-0041).
 - Supremus, fire: direct hits read 32.49% [29.44, 35.56] (187 hits, 27 casters) and pets 33.15% [31.23, 34.62]
-  (405). Model A gives that for about 210 and 225 fire resistance with Curse of the Elements up. His Flame Shock and
-  Immolate ticks read 8.95% [7.91, 9.87] (592), like Gathios's. His other schools read 6.2% to 6.4%.
+  (405). Model A gives that for about 210 and 225 fire resistance with Curse of the Elements up. His fire ticks of some
+  DoTs meet a tenth of it (EV-0041). His other schools read 6.2% to 6.4%.
 - Step shape at high resistance: Gathios's direct hits read 11.1/29.2/37.1/22.6% against 8.2/30.3/41.6/19.9% from
   the sim's table at each hit's model A resistCoeff (2,509 hits).
