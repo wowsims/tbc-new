@@ -9,7 +9,12 @@ const INPUT_DELAY_FIELDS = ['reactionTime', 'reactionTimeMax', 'channelClipDelay
 // on their own value (the old `raid.changeEmitter` source covered both).
 const HEALING_MODEL_FIELDS = ['healingModel', 'raid:tanks'] as const;
 
+// A top below its base means a fixed value, as the sim reads it, so a typed top between 0 and the base is lifted
+// to the base (an equal top draws the same value every time). 0 stays, it is the way to say fixed.
+export const clampRangeMax = (max: number, base: number) => (max > 0 && max < base ? base : max);
+
 export const InputDelay = {
+	positive: true,
 	id: 'input-delay',
 	type: 'number' as const,
 	label: i18n.t('settings_tab.other.input_delay.label'),
@@ -22,6 +27,7 @@ export const InputDelay = {
 };
 
 export const InputDelayMax = {
+	positive: true,
 	id: 'input-delay-max',
 	type: 'number' as const,
 	label: i18n.t('settings_tab.other.input_delay_max.label'),
@@ -29,11 +35,12 @@ export const InputDelayMax = {
 	storeField: INPUT_DELAY_FIELDS,
 	getValue: (player: Player<any>) => player.getReactionTimeMax(),
 	setValue: (player: Player<any>, newValue: number) => {
-		player.setReactionTimeMax(newValue);
+		player.setReactionTimeMax(clampRangeMax(newValue, player.getReactionTime()));
 	},
 };
 
 export const ChannelClipDelay = {
+	positive: true,
 	id: 'channel-clip-delay',
 	type: 'number' as const,
 	label: i18n.t('settings_tab.other.channel_clip_delay.label'),
@@ -46,6 +53,7 @@ export const ChannelClipDelay = {
 };
 
 export const ChannelClipDelayMax = {
+	positive: true,
 	id: 'channel-clip-delay-max',
 	type: 'number' as const,
 	label: i18n.t('settings_tab.other.channel_clip_delay_max.label'),
@@ -53,7 +61,7 @@ export const ChannelClipDelayMax = {
 	storeField: INPUT_DELAY_FIELDS,
 	getValue: (player: Player<any>) => player.getChannelClipDelayMax(),
 	setValue: (player: Player<any>, newValue: number) => {
-		player.setChannelClipDelayMax(newValue);
+		player.setChannelClipDelayMax(clampRangeMax(newValue, player.getChannelClipDelay()));
 	},
 };
 

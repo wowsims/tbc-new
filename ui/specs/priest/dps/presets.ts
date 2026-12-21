@@ -133,6 +133,7 @@ export const DefaultDebuffs = Debuffs.create({
 export const OtherDefaults = {
 	race: Race.RaceTroll,
 	channelClipDelay: 100,
+	channelClipDelayMax: 250,
 	distanceFromTarget: 20,
 	profession1: Profession.Enchanting,
 	profession2: Profession.Tailoring,

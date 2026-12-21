@@ -127,7 +127,8 @@ export const OtherDefaults: Partial<SimUIOtherDefaults> = {
 	profession2: Profession.Enchanting,
 	race: Race.RaceNightElf,
 	distanceFromTarget: 0,
-	reactionTime: 250,
+	reactionTime: 150,
+	reactionTimeMax: 350,
 	healingModel: HealingModel.create({
 		hps: 2200,
 		cadenceSeconds: 0.4,

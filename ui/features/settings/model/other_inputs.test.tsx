@@ -4,7 +4,7 @@ import { act, render, screen } from '@testing-library/react';
 import { NumberPicker } from '@ui-kit/NumberPicker';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { DistanceFromTarget } from './other_inputs';
+import { ChannelClipDelayMax, clampRangeMax, DistanceFromTarget, InputDelayMax } from './other_inputs';
 
 const source = vi.hoisted(() => {
 	const listeners = new Set<() => void>();
@@ -70,5 +70,33 @@ describe('DistanceFromTarget', () => {
 
 		commit('-5');
 		expect(distance).toBe(5);
+	});
+});
+
+describe('range tops', () => {
+	it('keeps 0, which means a fixed value', () => {
+		expect(clampRangeMax(0, 150)).toBe(0);
+	});
+
+	it('lifts a top below its base to the base', () => {
+		expect(clampRangeMax(100, 150)).toBe(150);
+	});
+
+	it('keeps a top at or above its base', () => {
+		expect(clampRangeMax(150, 150)).toBe(150);
+		expect(clampRangeMax(350, 150)).toBe(350);
+	});
+
+	it.each([
+		['Input Delay', InputDelayMax, 'getReactionTime', 'setReactionTimeMax'],
+		['Channel Clip Delay', ChannelClipDelayMax, 'getChannelClipDelay', 'setChannelClipDelayMax'],
+	] as const)('the %s top is lifted to the base on set', (_name, config, getBase, setMax) => {
+		const player = { [getBase]: () => 150, [setMax]: vi.fn() } as any;
+
+		config.setValue(player, 100);
+		config.setValue(player, 0);
+		config.setValue(player, 300);
+
+		expect(player[setMax].mock.calls).toEqual([[150], [0], [300]]);
 	});
 });

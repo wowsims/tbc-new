@@ -122,24 +122,24 @@ type SettingsCombos struct {
 	StartingDistances []float64
 	Cooldowns         *proto.Cooldowns
 
-	ReactionTimeMs        int32 // With ReactionTimeMaxMs, 100 when unset.
+	ReactionTimeMs        int32 // With ReactionTimeMaxMs, 150 to 350 when unset.
 	ReactionTimeMaxMs     int32
-	ChannelClipDelayMs    int32 // With ChannelClipDelayMaxMs, 50 when unset.
+	ChannelClipDelayMs    int32 // With ChannelClipDelayMaxMs, 100 to 250 when unset.
 	ChannelClipDelayMaxMs int32
 }
 
-// The suite's reaction: 100 ms when it sets none.
+// A reaction drawn between 150 and 350 ms when the suite sets none, as the site's defaults have it (EV-0030).
 func suiteReactionTimes(minMs, maxMs int32) (int32, int32) {
 	if minMs == 0 {
-		return 100, 0
+		return 150, 350
 	}
 	return minMs, maxMs
 }
 
-// The suite's channel clip delay: 50 ms when it sets none.
+// A clip delay drawn between 100 and 250 ms when the suite sets none, as the site's Shadow priest has it (EV-0030).
 func suiteChannelClipDelays(minMs, maxMs int32) (int32, int32) {
 	if minMs == 0 && maxMs == 0 {
-		return 50, 0
+		return 100, 250
 	}
 	return minMs, maxMs
 }
