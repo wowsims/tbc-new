@@ -22,8 +22,10 @@ type Hardcast struct {
 	CanMove     bool
 	IsChanneled bool
 	CastTime    time.Duration
+	Cost        float64 // The mana the cast pays when it completes.
 
-	pushbacks int // Pushbacks taken by this cast so far.
+	pushbacks int    // Pushbacks taken by this cast so far.
+	spell     *Spell // The spell being cast, whose cooldowns start when it lands.
 }
 
 // Pushes a hardcast back by 1.0, 0.8, 0.6, 0.4, then 0.2 s per pushback, each capped at the
@@ -137,12 +139,6 @@ func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
 			}
 		}
 
-		if spell.Cost != nil {
-			if !spell.Cost.MeetsRequirement(sim, spell) {
-				return spell.castFailureHelper(sim, spell.Cost.CostFailureReason(sim, spell))
-			}
-		}
-
 		if spell.MaxCharges > 0 && spell.charges == 0 {
 			return spell.castFailureHelper(sim, "not enough charges")
 		}
@@ -171,12 +167,24 @@ func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
 			return spell.castFailureHelper(sim, "GCD on cooldown for %s, curTime = %s", spell.Unit.GCD.TimeToReady(sim), sim.CurrentTime)
 		}
 
-		if hc := spell.Unit.Hardcast; hc.Expires > sim.CurrentTime {
+		if spell.Unit.hardcastRuns(sim) {
+			hc := &spell.Unit.Hardcast
 			return spell.castFailureHelper(sim, "casting/channeling %v for %s, curTime = %s", hc.ActionID, hc.Expires-sim.CurrentTime, sim.CurrentTime)
 		}
 
 		if (spell.Flags&SpellFlagCanCastWhileMoving == 0) && (spell.CurCast.CastTime > 0) && spell.Unit.Moving {
 			return spell.castFailureHelper(sim, "casting/channeling while moving not allowed!")
+		}
+
+		if !spell.meetsCost(sim, true) {
+			return false
+		}
+
+		var manaCost float64
+		if spell.Cost != nil {
+			if _, ok := spell.Cost.ResourceCostImpl.(*ManaCost); ok {
+				manaCost = spell.CurCast.Cost
+			}
 		}
 
 		isChanneled := spell.Flags.Matches(SpellFlagChanneled)
@@ -199,6 +207,8 @@ func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
 
 			spell.Unit.Hardcast = Hardcast{
 				Expires:  sim.CurrentTime + spell.CurCast.CastTime,
+				Cost:     manaCost,
+				spell:    spell,
 				ActionID: spell.ActionID,
 				OnComplete: func(sim *Simulation, target *Unit) {
 					if sim.Log != nil && !spell.Flags.Matches(SpellFlagNoLogs) {
@@ -207,7 +217,7 @@ func (spell *Spell) makeCastFunc(config CastConfig) CastSuccessFunc {
 
 					spell.Unit.HardcastAvoidanceAura.Deactivate(sim)
 
-					if !spell.CanCompleteCast(sim, target, true) {
+					if !spell.CanCompleteCast(sim, target, true) || !spell.meetsCost(sim, true) {
 						return
 					}
 

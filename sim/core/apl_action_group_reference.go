@@ -8,6 +8,7 @@ import (
 
 type APLActionGroupReference struct {
 	defaultAPLActionImpl
+	unit      *Unit
 	groupName string
 	variables map[string]*proto.APLValue
 	group     *APLGroup
@@ -31,6 +32,7 @@ func (rot *APLRotation) newActionGroupReference(config *proto.APLActionGroupRefe
 	}
 
 	return &APLActionGroupReference{
+		unit:      rot.unit,
 		groupName: config.GroupName,
 		variables: vars,
 	}
@@ -162,8 +164,9 @@ func (action *APLActionGroupReference) IsReady(sim *Simulation) bool {
 	}
 
 	// Check if any action in the group is ready
+	held := action.unit.queuedSpellHoldsCasts(sim)
 	for _, groupAction := range action.group.actions {
-		if groupAction.IsReady(sim) {
+		if !(held && groupAction.heldByQueuedSpell(sim)) && groupAction.IsReady(sim) {
 			return true
 		}
 	}

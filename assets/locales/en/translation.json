@@ -1496,6 +1496,10 @@
 					"label": "CPM",
 					"tooltip": "Casts Per Minute for the spell so far in the current iteration."
 				},
+				"is_casting": {
+					"label": "Is Casting",
+					"tooltip": "<b>True</b> if this spell is currently being cast, otherwise <b>False</b>. The rotation picks its next spell at the cast end, before this one lands, so this guards lines that read what the spell will do. A channel is <b>Is Channeling</b>."
+				},
 				"is_channeling": {
 					"label": "Is Channeling",
 					"tooltip": "<b>True</b> if this spell is currently being channeled, otherwise <b>False</b>."

@@ -141,6 +141,11 @@ func (dot *Dot) HastedTickCount() int32 {
 	return dot.calculateTickCount(dot.BaseDuration(), dot.tickPeriod)
 }
 
+// The duration an application now would give the dot.
+func (dot *Dot) freshDuration() time.Duration {
+	return dot.CalcTickPeriod() * time.Duration(dot.ExpectedTickCount())
+}
+
 func (dot *Dot) ExpectedTickCount() int32 {
 	tickCount := dot.BaseTickCount
 	if (dot.affectedByCastSpeed || dot.affectedByRealHaste) && !dot.hasteReducesDuration {

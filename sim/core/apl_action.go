@@ -9,6 +9,7 @@ import (
 type APLAction struct {
 	condition APLValue
 	impl      APLActionImpl
+	spell     *Spell // The spell a cast action casts or queues, whose queue check runs before the condition.
 }
 
 func (action *APLAction) Finalize(rot *APLRotation) {
@@ -25,6 +26,11 @@ func (action *APLAction) Finalize(rot *APLRotation) {
 
 func (action *APLAction) IsReady(sim *Simulation) bool {
 	return (action.condition == nil || action.condition.GetBool(sim)) && action.impl.IsReady(sim)
+}
+
+// Whether a queued spell holds back the action's cast, which is then not ready whatever its condition says.
+func (action *APLAction) heldByQueuedSpell(sim *Simulation) bool {
+	return action.spell != nil && action.spell.heldByQueuedSpell(sim)
 }
 
 func (action *APLAction) Execute(sim *Simulation) {
@@ -166,6 +172,7 @@ func (rot *APLRotation) newAPLAction(config *proto.APLAction) *APLAction {
 		condition: condition,
 		impl:      impl,
 	}
+	action.spell = castSpellOf(action)
 
 	return action
 }

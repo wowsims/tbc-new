@@ -234,6 +234,36 @@ func TestQueuedSpellRotationPass(t *testing.T) {
 	})
 }
 
+// Never ready. It records what read gives each time the rotation looks at it.
+type readProbe[T any] struct {
+	defaultAPLActionImpl
+	read  func(sim *Simulation) T
+	reads []timedRead[T]
+}
+
+type timedRead[T any] struct {
+	at    time.Duration
+	value T
+}
+
+func (probe *readProbe[T]) IsReady(sim *Simulation) bool {
+	probe.reads = append(probe.reads, timedRead[T]{at: sim.CurrentTime, value: probe.read(sim)})
+	return false
+}
+func (probe *readProbe[T]) Execute(*Simulation) {}
+func (probe *readProbe[T]) String() string      { return "read probe" }
+
+// The first value read at the time.
+func (probe *readProbe[T]) firstAt(at time.Duration) (T, bool) {
+	for _, read := range probe.reads {
+		if read.at == at {
+			return read.value, true
+		}
+	}
+	var zero T
+	return zero, false
+}
+
 // Ready while ready says so and the action it wraps is.
 type gatedAction struct {
 	APLActionImpl
@@ -327,6 +357,214 @@ func aplCast(spell *Spell) *proto.APLAction {
 // The spell's cast action, only as the rotation's first action at 0.
 func (ht *hardcastTest) castAtPull(spell *Spell) APLActionImpl {
 	return &gatedAction{APLActionImpl: ht.castOf(spell), ready: func(sim *Simulation) bool { return sim.CurrentTime == 0 }}
+}
+
+func TestRotationPicksAtCastEndBeforeLanding(t *testing.T) {
+	const castEnd = 2 * time.Second
+
+	t.Run("the pick reads the state before the cast lands and goes off as the cast ends", func(t *testing.T) {
+		ht := newHardcastTest()
+		landed := &readProbe[int]{read: func(*Simulation) int { return len(ht.slowAt) }}
+		ht.start(ht.castAtPull(ht.slow), landed, ht.castOf(ht.nuke))
+		ht.runUntil(castEnd + time.Millisecond)
+
+		if got, ok := landed.firstAt(castEnd); !ok || got != 0 {
+			t.Fatalf("the rotation's first look at the cast end should come before the cast lands, it saw %d landed (looked: %t)", got, ok)
+		}
+		if !slices.Equal(ht.slowAt, []time.Duration{castEnd}) || !slices.Equal(ht.nukeAt, []time.Duration{castEnd}) {
+			t.Fatalf("the cast should land and the pick go off at %v, cast landed at %v, pick at %v", castEnd, ht.slowAt, ht.nukeAt)
+		}
+		if !slices.Equal(ht.order, []string{"slow", "nuke"}) {
+			t.Fatalf("the cast should land before the pick goes off, order %v", ht.order)
+		}
+	})
+
+	t.Run("a major cooldown goes ahead of the pick in the cast-end pass", func(t *testing.T) {
+		ht := newHardcastTest()
+		ht.start(ht.autocastAction(), ht.castAtPull(ht.slow), ht.castOf(ht.nuke))
+		ht.runUntil(castEnd + time.Millisecond)
+
+		if !slices.Equal(ht.order, []string{"slow", "cooldown", "nuke"}) {
+			t.Fatalf("the cast should land, then the major cooldown go, then the pick, order %v", ht.order)
+		}
+		if !slices.Equal(ht.cooldownAt, []time.Duration{castEnd}) || !slices.Equal(ht.nukeAt, []time.Duration{castEnd}) {
+			t.Fatalf("the cooldown and the pick should go at %v, cooldown at %v, pick at %v", castEnd, ht.cooldownAt, ht.nukeAt)
+		}
+	})
+
+	t.Run("a cast the GCD outlasts keeps the look after it lands", func(t *testing.T) {
+		ht := newHardcastTest()
+		short := ht.slow
+		short.DefaultCast.CastTime = time.Second
+		landed := &readProbe[int]{read: func(*Simulation) int { return len(ht.slowAt) }}
+		ht.start(ht.castAtPull(short), landed, ht.castOf(ht.nuke))
+		ht.runUntil(1600 * time.Millisecond)
+
+		if _, ok := landed.firstAt(time.Second); ok {
+			t.Fatalf("the rotation should not look at the end of a 1 s cast under a 1.5 s GCD")
+		}
+		if !slices.Equal(ht.nukeAt, []time.Duration{1500 * time.Millisecond}) {
+			t.Fatalf("the next cast should go at the GCD's end, 1.5 s, went at %v", ht.nukeAt)
+		}
+	})
+}
+
+func TestRotationReadsOwnCastAsLanded(t *testing.T) {
+	const castEnd = 2 * time.Second
+
+	t.Run("its own dot reads up with a fresh duration from the cast end", func(t *testing.T) {
+		ht := newHardcastTest()
+		active := &readProbe[bool]{}
+		remaining := &readProbe[time.Duration]{}
+		dotActive := ht.rot.newValueDotIsActive(&proto.APLValueDotIsActive{SpellId: ht.dotCast.ActionID.ToProto()}, nil)
+		dotRemaining := ht.rot.newValueDotRemainingTime(&proto.APLValueDotRemainingTime{SpellId: ht.dotCast.ActionID.ToProto()}, nil)
+		active.read = dotActive.GetBool
+		remaining.read = dotRemaining.GetDuration
+		ht.start(ht.castAtPull(ht.dotCast), active, remaining)
+		ht.sim.AddPendingAction(NewDelayedAction(DelayedActionOptions{
+			DoAt:     time.Second,
+			OnAction: func(sim *Simulation) { ht.fw.ReactToEvent(sim, false, false) },
+		}))
+		ht.runUntil(castEnd)
+
+		if got, _ := active.firstAt(time.Second); !got {
+			t.Fatalf("during its cast the dot should read as up")
+		}
+		if got, _ := remaining.firstAt(time.Second); got != castEnd+5*time.Second-time.Second {
+			t.Fatalf("during its cast the dot should read 5 s from the cast end, got %v at 1 s", got)
+		}
+		if got, _ := remaining.firstAt(castEnd); got != 5*time.Second {
+			t.Fatalf("at the pick the dot should read its full 5 s, got %v", got)
+		}
+	})
+
+	t.Run("its own stacking buff reads one stack more, another aura as it is", func(t *testing.T) {
+		ht := newHardcastTest()
+		stacks := &readProbe[int32]{}
+		otherActive := &readProbe[bool]{}
+		stacksValue := ht.rot.newValueAuraNumStacks(&proto.APLValueAuraNumStacks{AuraId: ht.buff.ActionID.ToProto()}, nil)
+		slowAuraActive := ht.rot.newValueAuraIsActive(&proto.APLValueAuraIsActive{AuraId: ht.slowAura.ActionID.ToProto()}, nil)
+		stacks.read = stacksValue.GetInt
+		otherActive.read = slowAuraActive.GetBool
+		stacksValue.Finalize(ht.rot)
+		ht.start(stacks, otherActive)
+		ht.buffCast.Cast(ht.sim, &ht.fw.Unit)
+		ht.runUntil(castEnd)
+
+		if got, _ := stacks.firstAt(castEnd); got != 1 {
+			t.Fatalf("at the pick the buff should read the stack the cast adds, got %d", got)
+		}
+		ht.buff.Activate(ht.sim)
+		ht.buff.SetStacks(ht.sim, 3)
+		if got := stacksValue.GetInt(ht.sim); got != 3 {
+			t.Fatalf("a buff at its maximum stays there, got %d", got)
+		}
+		if got, _ := otherActive.firstAt(castEnd); got {
+			t.Fatalf("an aura of another id reads as it is")
+		}
+	})
+
+	t.Run("Spell Is Casting reads true through the pick", func(t *testing.T) {
+		ht := newHardcastTest()
+		casting := &readProbe[bool]{}
+		isCasting := ht.rot.newValueSpellIsCasting(&proto.APLValueSpellIsCasting{SpellId: ht.slow.ActionID.ToProto()}, nil)
+		casting.read = isCasting.GetBool
+		ht.start(ht.castAtPull(ht.slow), casting)
+		ht.runUntil(castEnd + time.Millisecond)
+
+		if got, ok := casting.firstAt(castEnd); !ok || !got {
+			t.Fatalf("Spell Is Casting should read true at the pick")
+		}
+		if isCasting.GetBool(ht.sim) {
+			t.Fatalf("Spell Is Casting should read false once the cast has landed")
+		}
+	})
+
+	t.Run("its own cooldown reads as started at the cast end", func(t *testing.T) {
+		ht := newHardcastTest()
+		ready := &readProbe[bool]{}
+		toReady := &readProbe[time.Duration]{}
+		isReady := ht.rot.newValueSpellIsReady(&proto.APLValueSpellIsReady{SpellId: ht.blast.ActionID.ToProto()}, nil)
+		timeToReady := ht.rot.newValueSpellTimeToReady(&proto.APLValueSpellTimeToReady{SpellId: ht.blast.ActionID.ToProto()}, nil)
+		ready.read = isReady.GetBool
+		toReady.read = timeToReady.GetDuration
+		ht.start(ht.castAtPull(ht.blast), ready, toReady, ht.castOf(ht.blast))
+		ht.runUntil(castEnd + time.Millisecond)
+
+		if got, _ := ready.firstAt(castEnd); got {
+			t.Fatalf("at the pick the cast's own cooldown should read as running")
+		}
+		if got, _ := toReady.firstAt(castEnd); got != 8*time.Second {
+			t.Fatalf("at the pick the cast's own cooldown should read 8 s, got %v", got)
+		}
+		if !slices.Equal(ht.blastAt, []time.Duration{castEnd}) {
+			t.Fatalf("the cast should land once and not be queued again at its own end, landed at %v", ht.blastAt)
+		}
+	})
+}
+
+// During a hardcast, the mana checks read the mana left once the cast pays its cost.
+func TestRotationReadsManaAfterTheRunningCast(t *testing.T) {
+	var slowAt, nukeAt []time.Duration
+	var slow, nuke *Spell
+	st := newSchedTest(func(_ *schedTest, char *Character) {
+		char.manaBar.unit = &char.Unit
+		slowConfig := hardcastConfig(910430, 2*time.Second, &slowAt)
+		slowConfig.ManaCost = ManaCostOptions{FlatCost: 100}
+		slow = char.RegisterSpell(slowConfig)
+		nukeConfig := instantConfig(910431, &nukeAt)
+		nukeConfig.ManaCost = ManaCostOptions{FlatCost: 100}
+		nuke = char.RegisterSpell(nukeConfig)
+	})
+	st.start()
+	st.fw.currentMana = 150
+	slow.Cast(st.sim, st.fw.CurrentTarget)
+	st.runUntil(1900 * time.Millisecond)
+
+	target := st.fw.CurrentTarget
+	if nuke.CanQueue(st.sim, target) {
+		t.Fatalf("with 150 mana and a running cast that pays 100, a 100 mana spell should not queue")
+	}
+	if got := st.fw.manaAfterHardcast(st.sim); got != 50 {
+		t.Fatalf("the mana after the running cast should read 50, got %v", got)
+	}
+	st.fw.currentMana = 250
+	if !nuke.CanQueue(st.sim, target) {
+		t.Fatalf("with 250 mana and a running cast that pays 100, a 100 mana spell should queue")
+	}
+}
+
+// Cast All Stat Buff Cooldowns casts only major cooldowns, so the cast-end pass lets it go ahead of the spell the
+// pick queued, as it does Autocast Other Cooldowns. Otherwise a hardcaster's on-use trinkets found no window
+// after their first use: the pick cannot cast them, and the queued cast starts before the pass reaches them.
+func TestCastAllStatBuffCooldownsIsAMajorCooldownAction(t *testing.T) {
+	ht := newHardcastTest()
+	action := &APLAction{impl: &APLActionCastAllStatBuffCooldowns{character: &ht.fw.Character}}
+	if !canBeMajorCooldown(action) || !ht.rot.isMajorCooldown(ht.sim, action) {
+		t.Fatalf("Cast All Stat Buff Cooldowns should count as a major cooldown action")
+	}
+}
+
+// The look for a major cooldown ahead of a Strict Sequence's step queued at the pick asks the priority list's
+// lines whether they are ready. A Strict Sequence there that is not ready marks the rotation as out of a
+// sequence; the look puts the mark of the sequence in control back.
+func TestCooldownAheadOfAStepKeepsTheSequenceMark(t *testing.T) {
+	ht := newHardcastTest()
+	ht.blast.CD.Set(time.Minute)
+	castOf := func(spell *Spell) *proto.APLAction {
+		return &proto.APLAction{Action: &proto.APLAction_CastSpell{CastSpell: &proto.APLActionCastSpell{SpellId: spell.ActionID.ToProto()}}}
+	}
+	held := ht.rot.newActionStrictSequence(&proto.APLActionStrictSequence{Actions: []*proto.APLAction{castOf(ht.blast), castOf(ht.nuke)}})
+	ht.start(held, ht.autocastAction())
+	ht.sim.advance(1500 * time.Millisecond)
+
+	ht.rot.inSequence = true
+	if got := held.(*APLActionStrictSequence).cooldownAheadOfStep(ht.sim); got != ht.rot.priorityList[1] {
+		t.Fatalf("the autocast line, its cooldown ready at 1.5 s, should go ahead of the step, got %v", got)
+	}
+	if !ht.rot.inSequence {
+		t.Fatalf("the rotation should still be marked as in the sequence in control")
+	}
 }
 
 // A rotation with a move keeps looking through the GCD once an event wakes it: after an event at 0.5 s under the

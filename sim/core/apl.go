@@ -19,6 +19,9 @@ type APLRotation struct {
 	hasMoveKnown bool // hasMove's answer is set once, as it depends only on the rotation.
 	hasMoveValue bool
 
+	majorCooldownActionsKnown bool         // majorCooldownActions is set once, as it depends only on the rotation.
+	majorCooldownActions      []*APLAction // The priority list's actions that can be a major cooldown going ahead of the spell queued after a hardcast.
+
 	// Shared variable caches: all APLValueVariableRef instances for the same
 	// variable name share the same cache (but each has its own expression tree).
 	variableCaches map[string]*variableCache
@@ -492,16 +495,44 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 	apl.inLoop = true
 
 	apl.unit.UpdatePosition(sim, false)
-	for nextAction := apl.getNextAction(sim); nextAction != nil; i, nextAction = i+1, apl.getNextAction(sim) {
+	free := apl.unit.GCD.IsReady(sim) && apl.unit.Hardcast.Expires <= sim.CurrentTime
+	// The pass that fires the pick made at a cast end looks at few spells, so it decides on the pick's mark.
+	if !(apl.unit.spellQueuedAfterHardcast() && apl.unit.Hardcast.Expires <= sim.CurrentTime) {
+		apl.unit.costBlocked = false
+	}
+	for nextAction := apl.firstAction(sim); ; i, nextAction = i+1, apl.getNextAction(sim) {
 		if i > 1000 {
 			panic(fmt.Sprintf("[USER_ERROR] Infinite loop detected, current action:\n%s", nextAction))
 		}
 
-		nextAction.Execute(sim)
+		// The spell queued after the hardcast that just ended goes off first in this pass, a major cooldown
+		// alone ahead of it; what the rotation puts after the GCD it starts, such as an explosive, still goes now.
+		if apl.unit.queuedSpellDue(sim) && (nextAction == nil || !apl.isMajorCooldown(sim, nextAction)) {
+			apl.unit.castDueQueuedSpell(sim)
+		} else if nextAction != nil {
+			nextAction.Execute(sim)
+		} else {
+			break
+		}
 	}
 	apl.inLoop = false
 
-	if sim.Log != nil && i == 0 {
+	// OOM from the first pass that skips a spell for its mana cost to the first that skips none, counting
+	// only passes the unit starts free to act. A pass during the GCD or a cast sees the costs of few spells.
+	if free {
+		if apl.unit.costBlocked {
+			apl.unit.StartOOMEvent(sim)
+		} else {
+			apl.unit.EndOOMEvent(sim)
+		}
+	}
+
+	// A look while a hardcast holds the rotation, at its end with the next spell queued after it, or as that
+	// spell goes off, waits on that spell, so it logs no idle pass and no pause.
+	hardcastHoldsRotation := apl.unit.hardcastHoldsRotation(sim)
+	waitsOnCast := hardcastHoldsRotation || apl.unit.spellQueuedAfterHardcast() || apl.unit.queuedSpellWentOff(sim)
+
+	if sim.Log != nil && i == 0 && !waitsOnCast {
 		apl.unit.Log(sim, "No available actions!")
 	}
 
@@ -516,7 +547,16 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 			nextEvaluation = gcdEnd
 		}
 
-		apl.unit.WaitUntil(sim, nextEvaluation)
+		// Under a hardcast that holds the rotation, the next look is at its end, where the pick is made.
+		if hardcastHoldsRotation {
+			nextEvaluation = apl.unit.Hardcast.Expires
+		}
+
+		if waitsOnCast {
+			apl.unit.SetRotationTimer(sim, nextEvaluation)
+		} else {
+			apl.unit.WaitUntil(sim, nextEvaluation)
+		}
 	}
 }
 
@@ -536,13 +576,80 @@ func (apl *APLRotation) getNextAction(sim *Simulation) *APLAction {
 		return apl.controllingActions[len(apl.controllingActions)-1].GetNextAction(sim)
 	}
 
+	held := apl.unit.queuedSpellHoldsCasts(sim)
 	for _, action := range apl.priorityList {
-		if action.IsReady(sim) {
+		if !(held && action.heldByQueuedSpell(sim)) && action.IsReady(sim) {
 			return action
 		}
 	}
 
 	return nil
+}
+
+// The pass's first action. With the spell queued after a hardcast due and no major cooldown ready to go
+// ahead of it, there is none, and the spell goes off without a look at the priority list.
+func (apl *APLRotation) firstAction(sim *Simulation) *APLAction {
+	if apl.unit.queuedSpellDue(sim) && len(apl.controllingActions) == 0 {
+		apl.evalGeneration++ // The variable refs in the major cooldowns' conditions read the state after the cast landed.
+		if !apl.majorCooldownMayGo(sim) {
+			return nil
+		}
+	}
+	return apl.getNextAction(sim)
+}
+
+// Whether an action of the priority list that can be a major cooldown is ready.
+func (apl *APLRotation) majorCooldownMayGo(sim *Simulation) bool {
+	if !apl.majorCooldownActionsKnown {
+		apl.majorCooldownActionsKnown = true
+		apl.majorCooldownActions = FilterSlice(apl.priorityList, canBeMajorCooldown)
+	}
+	for _, action := range apl.majorCooldownActions {
+		if action.IsReady(sim) {
+			return true
+		}
+	}
+	return false
+}
+
+// Whether isMajorCooldown can accept the action: an autocast, a cast of the stat buff cooldowns, a cast of a
+// major cooldown, or a group holding one of these. The two must agree, or a major cooldown misses its turn
+// ahead of the spell queued after a hardcast.
+func canBeMajorCooldown(action *APLAction) bool {
+	switch impl := action.impl.(type) {
+	case *APLActionAutocastOtherCooldowns, *APLActionCastAllStatBuffCooldowns:
+		return true
+	case *APLActionCastSpell:
+		return impl.spell.Flags.Matches(SpellFlagMCD)
+	case *APLActionCastFriendlySpell:
+		return impl.spell.Flags.Matches(SpellFlagMCD)
+	case *APLActionGroupReference:
+		return impl.group != nil && slices.ContainsFunc(impl.group.actions, canBeMajorCooldown)
+	}
+	return false
+}
+
+// A major cooldown, or a group whose first ready action is one. canBeMajorCooldown must accept every action
+// this accepts.
+func (apl *APLRotation) isMajorCooldown(sim *Simulation, action *APLAction) bool {
+	switch impl := action.impl.(type) {
+	case *APLActionAutocastOtherCooldowns, *APLActionCastAllStatBuffCooldowns:
+		return true
+	case *APLActionCastSpell:
+		return impl.spell.Flags.Matches(SpellFlagMCD)
+	case *APLActionCastFriendlySpell:
+		return impl.spell.Flags.Matches(SpellFlagMCD)
+	case *APLActionGroupReference:
+		if impl.group == nil {
+			return false
+		}
+		for _, groupAction := range impl.group.actions {
+			if groupAction.IsReady(sim) {
+				return apl.isMajorCooldown(sim, groupAction)
+			}
+		}
+	}
+	return false
 }
 
 // HasBlockingControllingAction reports whether the rotation is currently parked
@@ -674,6 +781,7 @@ func (rot *APLRotation) newAPLActionWithGroupVars(config *proto.APLAction, group
 	if action.impl == nil {
 		return nil
 	} else {
+		action.spell = castSpellOf(action)
 		return action
 	}
 }
