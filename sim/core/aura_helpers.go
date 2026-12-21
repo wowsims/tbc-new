@@ -187,7 +187,7 @@ func (procAura *Aura) AttachProcTriggerCallback(unit *Unit, config ProcTrigger) 
 				return
 			}
 		}
-		if config.RequireDamageDealt && result.Damage == 0 {
+		if config.RequireDamageDealt && result.Damage == 0 && !(spell.Flags.Matches(SpellFlagHitCountsAsDamage) && result.Landed()) {
 			return
 		}
 		if icd.Duration != 0 && !icd.IsReady(sim) {
