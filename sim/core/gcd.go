@@ -19,14 +19,7 @@ func (unit *Unit) newHardcastAction(sim *Simulation) {
 		pa := &PendingAction{
 			NextActionAt: unit.Hardcast.Expires,
 			Priority:     ActionPriorityGCD,
-			OnAction: func(sim *Simulation) {
-				if hc := &unit.Hardcast; hc.Expires != startingCDTime && hc.Expires <= sim.CurrentTime {
-					hc.Expires = startingCDTime
-					if hc.OnComplete != nil {
-						hc.OnComplete(sim, hc.Target)
-					}
-				}
-			},
+			OnAction:     unit.completeDueHardcast,
 		}
 		unit.hardcastAction = pa
 	} else {
@@ -35,6 +28,18 @@ func (unit *Unit) newHardcastAction(sim *Simulation) {
 	}
 
 	sim.AddPendingAction(unit.hardcastAction)
+}
+
+// Completes the unit's hardcast if it ends now or has ended. An event at a cast's last instant that wakes
+// the rotation, such as a rage tick, or a pre-pull action at that instant runs before the cast's own
+// completion; they complete it first.
+func (unit *Unit) completeDueHardcast(sim *Simulation) {
+	if hc := &unit.Hardcast; hc.Expires != startingCDTime && hc.Expires <= sim.CurrentTime {
+		hc.Expires = startingCDTime
+		if hc.OnComplete != nil {
+			hc.OnComplete(sim, hc.Target)
+		}
+	}
 }
 
 func (unit *Unit) NextGCDAt() time.Duration {

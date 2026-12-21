@@ -160,6 +160,10 @@ func (unit *Unit) newAPLRotation(config *proto.APLRotation) *APLRotation {
 							rotation.prepullActions = append(rotation.prepullActions, action)
 							rotation.prepullIdxMap = append(rotation.prepullIdxMap, prepullIdx)
 							unit.RegisterPrepullAction(doAt, func(sim *Simulation) {
+								// A pre-pull action at a cast's last instant runs before the cast's own
+								// completion; the cast completes first.
+								unit.completeDueHardcast(sim)
+
 								// Warnings for prepull cast failure are detected by running a fake prepull,
 								// so this action.Execute needs to record warnings.
 								rotation.doAndRecordWarnings(&rotation.prepullValidations[prepullIdx], true, func() {
@@ -452,6 +456,10 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 		return
 	}
 	apl.unit.drawReactionTime(sim)
+
+	// An event at a cast's last instant, such as a rage tick, wakes the rotation before the cast's own
+	// completion runs; the cast completes first.
+	apl.unit.completeDueHardcast(sim)
 
 	if apl.unit.IsChanneling() {
 		dot := apl.unit.ChanneledDot

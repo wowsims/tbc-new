@@ -1,6 +1,7 @@
 package core
 
 import (
+	"slices"
 	"testing"
 	"time"
 
@@ -83,6 +84,71 @@ func hardcastConfig(id int32, castTime time.Duration, landedAt *[]time.Duration)
 	config := recordedSpellConfig(id, landedAt)
 	config.Cast = CastConfig{DefaultCast: Cast{GCD: GCDDefault, CastTime: castTime}, IgnoreHaste: true}
 	return config
+}
+
+// An event at a cast's last instant that wakes the rotation, such as a rage tick, runs before the cast's own
+// completion. The rotation finds the cast complete, so the cast spends the rage it needs and lands, and an
+// instant that needs the same rage waits.
+func TestRotationWokenAtCastEndFindsTheCastComplete(t *testing.T) {
+	var slamAt, strikeAt []time.Duration
+	var slam, strike *Spell
+	st := newSchedTest(func(_ *schedTest, char *Character) {
+		slamConfig := hardcastConfig(910401, 1500*time.Millisecond, &slamAt)
+		slamConfig.RageCost = RageCostOptions{Cost: 20}
+		slam = char.RegisterSpell(slamConfig)
+		strikeConfig := instantConfig(910402, &strikeAt)
+		strikeConfig.RageCost = RageCostOptions{Cost: 20}
+		strike = char.RegisterSpell(strikeConfig)
+	})
+	st.start(st.castOf(strike))
+	st.fw.currentRage = 30
+	slam.Cast(st.sim, st.fw.CurrentTarget)
+	castEnd := st.fw.Hardcast.Expires
+
+	var casting bool
+	st.sim.AddPendingAction(&PendingAction{
+		NextActionAt: castEnd,
+		Priority:     ActionPriorityDOT,
+		OnAction: func(sim *Simulation) {
+			st.fw.ReactToEvent(sim, false, false)
+			casting = st.fw.Hardcast.Expires != startingCDTime
+		},
+	})
+	st.runUntil(castEnd + time.Millisecond)
+
+	if casting {
+		t.Fatalf("the cast should be complete when the rotation woke at its end (%v)", castEnd)
+	}
+	if !slices.Equal(slamAt, []time.Duration{castEnd}) || len(strikeAt) != 0 {
+		t.Fatalf("the cast should land at %v with its rage and the instant wait, cast landed at %v, instant at %v", castEnd, slamAt, strikeAt)
+	}
+}
+
+// Two pre-pull casts back to back, the second at the instant the first one ends. Both complete.
+func TestPrepullCastAtPreviousCastEnd(t *testing.T) {
+	var landedAt []time.Duration
+	var cast *Spell
+	st := newSchedTest(func(_ *schedTest, char *Character) {
+		cast = char.RegisterSpell(hardcastConfig(910403, 1500*time.Millisecond, &landedAt))
+	})
+	castAt := func(doAt string) *proto.APLPrepullAction {
+		return &proto.APLPrepullAction{
+			DoAtValue: constValue(doAt),
+			Action: &proto.APLAction{Action: &proto.APLAction_CastSpell{CastSpell: &proto.APLActionCastSpell{
+				SpellId: cast.ActionID.ToProto(),
+			}}},
+		}
+	}
+	st.sim.Environment.State = Constructed
+	st.fw.Rotation = st.fw.newAPLRotation(&proto.APLRotation{PrepullActions: []*proto.APLPrepullAction{castAt("-3s"), castAt("-1.5s")}})
+	st.sim.Environment.State = Finalized
+	st.rot = st.fw.Rotation
+	st.start()
+	st.runUntil(time.Millisecond)
+
+	if !slices.Equal(landedAt, []time.Duration{-1500 * time.Millisecond, 0}) {
+		t.Fatalf("both pre-pull casts should land, at -1.5 s and 0, landed at %v", landedAt)
+	}
 }
 
 // Ready while ready says so and the action it wraps is.
