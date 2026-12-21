@@ -10,7 +10,7 @@ const INPUT_DELAY_FIELDS = ['reactionTime', 'reactionTimeMax', 'channelClipDelay
 const HEALING_MODEL_FIELDS = ['healingModel', 'raid:tanks'] as const;
 
 // A top below its base means a fixed value, as the sim reads it, so a typed top between 0 and the base is lifted
-// to the base (an equal top draws the same value every time). 0 stays, it is the way to say fixed.
+// to the base, and a base raised past the top lifts the top the same way (an equal top draws the same value every time). 0 stays, it is the way to say fixed.
 export const clampRangeMax = (max: number, base: number) => (max > 0 && max < base ? base : max);
 
 export const InputDelay = {
@@ -23,6 +23,7 @@ export const InputDelay = {
 	getValue: (player: Player<any>) => player.getReactionTime(),
 	setValue: (player: Player<any>, newValue: number) => {
 		player.setReactionTime(newValue);
+		player.setReactionTimeMax(clampRangeMax(player.getReactionTimeMax(), newValue));
 	},
 };
 
@@ -49,6 +50,7 @@ export const ChannelClipDelay = {
 	getValue: (player: Player<any>) => player.getChannelClipDelay(),
 	setValue: (player: Player<any>, newValue: number) => {
 		player.setChannelClipDelay(newValue);
+		player.setChannelClipDelayMax(clampRangeMax(player.getChannelClipDelayMax(), newValue));
 	},
 };
 
