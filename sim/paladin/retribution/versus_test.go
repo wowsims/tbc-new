@@ -8,7 +8,7 @@ import (
 	"github.com/wowsims/tbc/sim/core/proto"
 )
 
-// Crusade raises damage alone against Humanoids, Demons, Undead and Elementals, named by the rank taken.
+// Crusade raises damage and crit damage against Humanoids, Demons, Undead and Elementals (EV-0038), named by the rank taken.
 func TestCrusadeIsAVersusBonus(t *testing.T) {
 	player := &proto.Player{Class: proto.Class_ClassPaladin, Race: proto.Race_RaceHuman, Equipment: &proto.EquipmentSpec{},
 		Spec: &proto.Player_RetributionPaladin{RetributionPaladin: &proto.RetributionPaladin{
@@ -24,9 +24,9 @@ func TestCrusadeIsAVersusBonus(t *testing.T) {
 	var got []proto.MobType
 	for _, bonus := range sheet.RaidStats.Parties[0].Players[0].MobTypeBonuses {
 		got = append(got, bonus.MobType)
-		if !core.WithinToleranceFloat64(1.03, bonus.DamageMultiplier, 1e-9) || bonus.CritDamageMultiplier != 1 ||
+		if !core.WithinToleranceFloat64(1.03, bonus.DamageMultiplier, 1e-9) || !core.WithinToleranceFloat64(1.03, bonus.CritDamageMultiplier, 1e-9) ||
 			len(bonus.Sources) != 1 || core.ProtoToActionID(bonus.Sources[0].ActionId) != (core.ActionID{SpellID: 31868}) {
-			t.Errorf("against %v the sheet lists %v, want x1.03 and no crit damage from Crusade 31868", bonus.MobType, bonus)
+			t.Errorf("against %v the sheet lists %v, want x1.03 damage and crit damage from Crusade 31868", bonus.MobType, bonus)
 		}
 	}
 	if want := []proto.MobType{proto.MobType_MobTypeDemon, proto.MobType_MobTypeElemental, proto.MobType_MobTypeHumanoid, proto.MobType_MobTypeUndead}; !slices.Equal(got, want) {
