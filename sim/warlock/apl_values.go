@@ -129,11 +129,11 @@ func (warlock *Warlock) newActionWarlockAssignedCurseAction(rot *core.APLRotatio
 }
 
 func (x *APLActionCastWarlockAssignedCurse) Execute(sim *core.Simulation) {
-	x.GetSpellFromAction(sim).Cast(sim, x.target.Get())
+	x.GetSpellFromAction(sim).CastOrQueue(sim, x.target.Get())
 }
 
 func (x *APLActionCastWarlockAssignedCurse) IsReady(sim *core.Simulation) bool {
-	return x.GetSpellFromAction(sim).CanCast(sim, x.warlock.CurrentTarget)
+	return x.GetSpellFromAction(sim).CanCastOrQueue(sim, x.warlock.CurrentTarget)
 }
 
 func (x *APLActionCastWarlockAssignedCurse) Reset(*core.Simulation) {

@@ -28,17 +28,40 @@ func (rot *APLRotation) newActionCastSpell(config *proto.APLActionCastSpell) APL
 	}
 }
 func (action *APLActionCastSpell) IsReady(sim *Simulation) bool {
-	return action.spell.CanCastOrQueue(sim, action.target.Get()) &&
-		(!action.spell.Flags.Matches(SpellFlagMCD) ||
-			action.spell.Flags.Matches(SpellFlagReactive) ||
-			action.spell.Unit.GCD.IsReady(sim) ||
-			action.spell.Unit.Rotation.inSequence)
+	return action.spell.CanCastOrQueue(sim, action.target.Get()) && !action.spell.majorCooldownWaits(sim)
+}
+
+// A major cooldown that is not reactive goes only at a GCD-ready look, unless a sequence runs it.
+func (spell *Spell) majorCooldownWaits(sim *Simulation) bool {
+	return spell.Flags.Matches(SpellFlagMCD) &&
+		!spell.Flags.Matches(SpellFlagReactive) &&
+		!spell.Unit.GCD.IsReady(sim) &&
+		!spell.Unit.Rotation.inSequence
 }
 func (action *APLActionCastSpell) Execute(sim *Simulation) {
 	action.spell.CastOrQueue(sim, action.target.Get())
 }
 func (action *APLActionCastSpell) String() string {
 	return fmt.Sprintf("Cast Spell(%s)", action.spell.ActionID)
+}
+
+// The spell a cast action casts or queues, nil for any other action.
+func castSpellOf(impl APLActionImpl) *Spell {
+	switch impl := impl.(type) {
+	case *APLActionCastSpell:
+		return impl.spell
+	case *APLActionCastFriendlySpell:
+		return impl.spell
+	case *APLActionChannelSpell:
+		return impl.spell
+	case *APLActionMultidot:
+		return impl.spell
+	case *APLActionStrictMultidot:
+		return impl.spell
+	case *APLActionMultishield:
+		return impl.spell
+	}
+	return nil
 }
 
 type APLActionCastFriendlySpell struct {
@@ -62,7 +85,7 @@ func (rot *APLRotation) newActionCastFriendlySpell(config *proto.APLActionCastFr
 	}
 }
 func (action *APLActionCastFriendlySpell) IsReady(sim *Simulation) bool {
-	return action.spell.CanCastOrQueue(sim, action.target.Get()) && (!action.spell.Flags.Matches(SpellFlagMCD) || action.spell.Flags.Matches(SpellFlagReactive) || action.spell.Unit.GCD.IsReady(sim) || action.spell.Unit.Rotation.inSequence)
+	return action.spell.CanCastOrQueue(sim, action.target.Get()) && !action.spell.majorCooldownWaits(sim)
 }
 func (action *APLActionCastFriendlySpell) Execute(sim *Simulation) {
 	action.spell.CastOrQueue(sim, action.target.Get())
@@ -173,8 +196,7 @@ func (action *APLActionMultidot) IsReady(sim *Simulation) bool {
 	if action.spell.Flags.Matches(SpellFlagHelpful) {
 		for i := int32(0); i < action.maxDots; i++ {
 			target := sim.Raid.AllPlayerUnits[i]
-			dot := action.spell.Dot(target)
-			if (!dot.IsActive() || dot.RemainingDuration(sim) < maxOverlap) && action.spell.CanCastOrQueue(sim, target) {
+			if dot := readDot(sim, action.spell.Dot(target)); (!dot.active || dot.remaining < maxOverlap) && action.spell.CanCastOrQueue(sim, target) {
 				action.nextTarget = target
 				return true
 			}
@@ -182,8 +204,7 @@ func (action *APLActionMultidot) IsReady(sim *Simulation) bool {
 	} else {
 		for i := int32(0); i < action.maxDots; i++ {
 			target := sim.Encounter.AllTargetUnits[i]
-			dot := action.spell.Dot(target)
-			if (!dot.IsActive() || dot.RemainingDuration(sim) < maxOverlap) && action.spell.CanCastOrQueue(sim, target) {
+			if dot := readDot(sim, action.spell.Dot(target)); (!dot.active || dot.remaining < maxOverlap) && action.spell.CanCastOrQueue(sim, target) {
 				action.nextTarget = target
 				return true
 			}
@@ -288,14 +309,14 @@ func (action *APLActionStrictMultidot) IsReady(sim *Simulation) bool {
 	var previousTarget *Unit
 	for i := int32(0); i < action.maxDots; i++ {
 		target := action.targets[i]
-		dot := action.spell.Dot(target)
-		if (!dot.IsActive() || dot.RemainingDuration(sim) < maxOverlap) && action.spell.CanCastOrQueue(sim, target) {
+		dot := readDot(sim, action.spell.Dot(target))
+		if (!dot.active || dot.remaining < maxOverlap) && action.spell.CanCastOrQueue(sim, target) {
 			action.readyActions = append(action.readyActions, action.actions[i])
 			previousTarget = target
 		} else if previousTarget != nil {
-			previousDot := action.spell.Dot(previousTarget)
+			previousDot := readDot(sim, action.spell.Dot(previousTarget))
 			// Take the previous Dot + Cast Time into account for the overlap check
-			if (!previousDot.IsActive() || dot.RemainingDuration(sim)-action.spell.EffectiveCastTime() <= previousDot.RemainingDuration(sim)) && action.spell.CanCastOrQueue(sim, target) {
+			if (!previousDot.active || dot.remaining-action.spell.EffectiveCastTime() <= previousDot.remaining) && action.spell.CanCastOrQueue(sim, target) {
 				action.readyActions = append(action.readyActions, action.actions[i])
 				previousTarget = target
 			}
@@ -483,13 +504,7 @@ func (action *APLActionAutocastOtherCooldowns) Reset(*Simulation) {
 }
 func (action *APLActionAutocastOtherCooldowns) IsReady(sim *Simulation) bool {
 	action.nextReadyMCD = action.character.getFirstReadyMCD(sim)
-
-	// Explicitly check for GCD because MCDs are usually desired to be cast immediately
-	// before the next spell, rather than immediately after the previous spell. This is
-	// true even for MCDs which do not require the GCD. The one exception to this rule
-	// is Engineering explosives, which should instead be cast right *after* incurring
-	// a GCD, since they are off-GCD but have small cast times.
-	return (action.nextReadyMCD != nil) && ((action.character.GCD.IsReady(sim) != action.nextReadyMCD.Type.Matches(CooldownTypeExplosive)) || action.nextReadyMCD.Spell.Flags.Matches(SpellFlagReactive))
+	return action.nextReadyMCD != nil
 }
 func (action *APLActionAutocastOtherCooldowns) Execute(sim *Simulation) {
 	action.nextReadyMCD.tryActivateHelper(sim, action.character)

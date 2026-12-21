@@ -141,6 +141,11 @@ func (dot *Dot) HastedTickCount() int32 {
 	return dot.calculateTickCount(dot.BaseDuration(), dot.tickPeriod)
 }
 
+// The duration an application now would give the dot.
+func (dot *Dot) freshDuration() time.Duration {
+	return dot.CalcTickPeriod() * time.Duration(dot.ExpectedTickCount())
+}
+
 func (dot *Dot) ExpectedTickCount() int32 {
 	tickCount := dot.BaseTickCount
 	if (dot.affectedByCastSpeed || dot.affectedByRealHaste) && !dot.hasteReducesDuration {
@@ -269,8 +274,11 @@ func (dot *Dot) periodicTick(sim *Simulation) {
 	if dot.isChanneled {
 		channelDelay := dot.getChannelClipDelay()
 		// Note: even if the clip delay is 0ms, need a WaitUntil so that APL is called after the channel aura fades.
+		// A channel pushback cut short runs on past its last tick to its new end, whose expiry wakes the rotation.
 		if dot.remainingTicks == 0 && dot.Spell.Unit.GCD.IsReady(sim) {
-			dot.Spell.Unit.WaitUntil(sim, sim.CurrentTime+channelDelay)
+			if dot.ExpiresAt() <= sim.CurrentTime {
+				dot.Spell.Unit.WaitUntil(sim, sim.CurrentTime+channelDelay)
+			}
 		} else {
 			// Increment evalGeneration so variable refs re-evaluate with current game state,
 			// not the cached values from the last DoNextAction loop iteration.
@@ -299,6 +307,45 @@ func (dot *Dot) periodicTick(sim *Simulation) {
 		dot.tickAction.NextActionAt = sim.CurrentTime + dot.tickPeriod
 		sim.AddPendingAction(dot.tickAction)
 	}
+}
+
+// Stops the dot ticking: the aura's expiry then applies no last tick.
+func (dot *Dot) stopTicking(sim *Simulation) {
+	dot.tickAction.Cancel(sim)
+	dot.tickAction.NextActionAt = NeverExpires
+}
+
+// Cuts a third of the channel's full (hasted) duration off its end, with the ticks past the new end, and ends
+// it at once when no tick is left before the new end (EV-0002). Each cut takes a third of the full duration,
+// not of what an earlier cut left. Returns how much it cut.
+func (dot *Dot) pushBackChannel(sim *Simulation) time.Duration {
+	cut := min(dot.Duration/3, dot.ExpiresAt()-sim.CurrentTime)
+	end := dot.ExpiresAt() - cut
+	next := dot.tickAction.NextActionAt
+	if dot.remainingTicks == 0 || next > end {
+		dot.stopTicking(sim)
+		dot.Deactivate(sim)
+		return cut
+	}
+	dot.remainingTicks = int32((end-next)/dot.tickPeriod) + 1
+	dot.UpdateExpires(end)
+	// An aura's end is checked at its unit's earliest one, which a shorter end has to move.
+	if end < dot.Aura.Unit.minExpires {
+		dot.Aura.Unit.minExpires = end
+		sim.rescheduleTracker(end)
+	}
+	// TBC expires an aura at the first event at or after its end, and the new end can fall between the
+	// channel's ticks, so an event at the end lets the channel end then.
+	pa := sim.GetConsumedPendingActionFromPool()
+	pa.NextActionAt = end
+	pa.Priority = ActionPriorityDOT
+	pa.OnAction = func(sim *Simulation) {
+		if dot.IsActive() && dot.ExpiresAt() <= sim.CurrentTime {
+			dot.Deactivate(sim)
+		}
+	}
+	sim.AddPendingAction(pa)
+	return cut
 }
 
 func (dot *Dot) getChannelClipDelay() time.Duration {
@@ -353,7 +400,8 @@ func newDot(config Dot) *Dot {
 	})
 	dot.ApplyOnExpire(func(aura *Aura, sim *Simulation) {
 		// the core scheduling fails to process ticks first so we need to apply the last tick
-		if dot.tickAction.NextActionAt == sim.CurrentTime {
+		// A channel whose last tick has run keeps its tick action at that time, as one cut short does.
+		if dot.tickAction.NextActionAt == sim.CurrentTime && !(dot.isChanneled && dot.remainingTicks == 0) {
 			dot.remainingTicks--
 			dot.TickOnce(sim)
 		}
@@ -361,7 +409,6 @@ func newDot(config Dot) *Dot {
 		dot.tickAction.Cancel(sim)
 		dot.tickAction = nil
 		if dot.isChanneled {
-			// Compute clip delay before clearing ChanneledDot (used by nextActionWouldRecastChannel).
 			channelDelay := dot.getChannelClipDelay()
 			dot.Spell.Unit.ChanneledDot = nil
 			dot.Spell.Unit.Rotation.interruptChannelIf = nil

@@ -9,6 +9,7 @@ import (
 type APLAction struct {
 	condition APLValue
 	impl      APLActionImpl
+	spell     *Spell // The spell a cast action casts or queues, whose queue check runs before the condition.
 }
 
 func (action *APLAction) Finalize(rot *APLRotation) {
@@ -25,6 +26,16 @@ func (action *APLAction) Finalize(rot *APLRotation) {
 
 func (action *APLAction) IsReady(sim *Simulation) bool {
 	return (action.condition == nil || action.condition.GetBool(sim)) && action.impl.IsReady(sim)
+}
+
+// Whether a queued spell holds back the action's cast, which is then not ready whatever its condition says.
+func (action *APLAction) heldByQueuedSpell(sim *Simulation) bool {
+	return action.spell != nil && action.spell.heldByQueuedSpell(sim)
+}
+
+// Whether the action casts spell, itself or one its class spell mask names.
+func (action *APLAction) casts(spell *Spell) bool {
+	return action.spell != nil && (action.spell == spell || action.spell.Matches(spell.ClassSpellMask))
 }
 
 func (action *APLAction) Execute(sim *Simulation) {
@@ -166,15 +177,14 @@ func (rot *APLRotation) newAPLAction(config *proto.APLAction) *APLAction {
 		condition: condition,
 		impl:      impl,
 	}
+	action.spell = castSpellOf(action.impl)
 
 	return action
 }
 
 func removeFromMajorCooldowns(action APLActionImpl, character *Character) {
-	if castSpellAction, ok := action.(*APLActionCastSpell); ok {
-		character.removeInitialMajorCooldown(castSpellAction.spell.ActionID)
-	} else if castFriendlySpellAction, ok := action.(*APLActionCastFriendlySpell); ok {
-		character.removeInitialMajorCooldown(castFriendlySpellAction.spell.ActionID)
+	if spell := castSpellOf(action); spell != nil {
+		character.removeInitialMajorCooldown(spell.ActionID)
 	}
 }
 

@@ -17,7 +17,7 @@ func (warlock *Warlock) registerHellfire() *core.Spell {
 		ActionID:         hellfireActionID,
 		SpellSchool:      core.SpellSchoolFire,
 		DefenseType:      core.DefenseTypeMagic,
-		Flags:            core.SpellFlagChanneled | core.SpellFlagAPL,
+		Flags:            core.SpellFlagChanneled | core.SpellFlagChannelPushback | core.SpellFlagAPL,
 		ProcMask:         core.ProcMaskSpellDamage,
 		ClassSpellMask:   WarlockSpellHellfire,
 		ThreatMultiplier: 1,

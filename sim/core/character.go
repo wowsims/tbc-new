@@ -376,12 +376,7 @@ func (character *Character) initialize(agent Agent) {
 	character.rotationAction = &PendingAction{
 		Priority: ActionPriorityGCD,
 		OnAction: func(sim *Simulation) {
-			if hc := &character.Hardcast; hc.Expires != startingCDTime && hc.Expires <= sim.CurrentTime {
-				hc.Expires = startingCDTime
-				if hc.OnComplete != nil {
-					hc.OnComplete(sim, hc.Target)
-				}
-			}
+			character.completeDueHardcast(sim)
 
 			if sim.CurrentTime < 0 {
 				return
@@ -424,6 +419,13 @@ func (character *Character) Finalize() {
 			},
 		})
 
+		// A hit that deals damage can push back the hardcast or cut short the channel of a tanking character.
+		pushedChannel := func() *Dot {
+			if dot := character.ChanneledDot; dot != nil && dot.Spell.Flags.Matches(SpellFlagChannelPushback) {
+				return dot
+			}
+			return nil
+		}
 		character.MakeProcTriggerAura(ProcTrigger{
 			Name:               "Pushback trigger",
 			Callback:           CallbackOnSpellHitTaken,
@@ -431,7 +433,7 @@ func (character *Character) Finalize() {
 			RequireDamageDealt: true,
 
 			ExtraCondition: func(sim *Simulation, spell *Spell, result *SpellResult) bool {
-				return character.Hardcast.Expires > sim.CurrentTime &&
+				return (character.Hardcast.Expires > sim.CurrentTime || pushedChannel() != nil) &&
 					// Periodic damage pushes nothing back (EV-0001).
 					!(spell.dots != nil || spell.aoeDot != nil || (spell.RelatedDotSpell != nil && (spell.RelatedDotSpell.dots != nil || spell.RelatedDotSpell.aoeDot != nil)))
 			},
@@ -441,21 +443,18 @@ func (character *Character) Finalize() {
 					return
 				}
 
-				if character.Hardcast.IsChanneled {
-					// TODO: Unreachable: channels run as a ChanneledDot and never set a Hardcast. In game each
-					// hit cuts a third of the full channel, not a quarter (EV-0002).
-					pushback := character.Hardcast.CastTime / 4
-					character.Hardcast.Expires = max(sim.CurrentTime, character.Hardcast.Expires-pushback)
-
+				// Channels run as a ChanneledDot: each hit cuts a third of the full channel (EV-0002).
+				if dot := pushedChannel(); dot != nil {
+					cut := dot.pushBackChannel(sim)
 					if sim.Log != nil {
-						character.Log(sim, "%s pushed back %s while channeling", character.Hardcast.ActionID, pushback)
+						character.Log(sim, "%s pushed back %s while channeling", dot.Spell.ActionID, cut)
 					}
-				} else {
-					pushback := character.Hardcast.pushback(sim.CurrentTime)
+					return
+				}
 
-					if sim.Log != nil {
-						character.Log(sim, "%s pushed back %s while casting", character.Hardcast.ActionID, pushback)
-					}
+				pushback := character.Hardcast.pushback(sim.CurrentTime)
+				if sim.Log != nil {
+					character.Log(sim, "%s pushed back %s while casting", character.Hardcast.ActionID, pushback)
 				}
 
 				// Re-schedule the cast at the new Expires time

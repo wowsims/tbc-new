@@ -98,20 +98,14 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) bool {
 		return false
 	}
 
-	// The APL opens an OOM event by attempting the shift and failing the mana
-	// check. This rotation bails out before casting, so drive the event pair
-	// explicitly to keep the measured OOM time accurate. It has to sit above the
-	// early returns below: an event opened here must be able to close on the
-	// same evaluation paths, or a reshift, a readyToShift tick or a Faerie Fire
-	// refresh leaves it open and inflates the measured OOM time.
+	// This rotation checks the shift cost against current mana itself instead
+	// of failing a cast, so it marks the pass as skipping the shift for mana.
+	// It has to sit above the early returns below, so that every evaluation
+	// path reports it.
 	shiftCost := cat.CatForm.Cost.GetCurrentCost()
 	oom := cat.CurrentMana() < shiftCost
 	if oom {
-		if !cat.IsOOM() {
-			cat.StartOOMEvent(sim, shiftCost, false)
-		}
-	} else if cat.IsOOM() {
-		cat.EndOOMEvent(sim, false)
+		cat.SkipForMana()
 	}
 
 	// If we're out of form always shift back in.

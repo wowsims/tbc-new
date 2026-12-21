@@ -19,6 +19,9 @@ type APLRotation struct {
 	hasMoveKnown bool // hasMove's answer is set once, as it depends only on the rotation.
 	hasMoveValue bool
 
+	majorCooldownLinesKnown bool  // majorCooldownLines is set once, as it depends only on the rotation.
+	majorCooldownLines      []int // The priority list's lines that can be a major cooldown going ahead of the spell queued after a hardcast.
+
 	// Shared variable caches: all APLValueVariableRef instances for the same
 	// variable name share the same cache (but each has its own expression tree).
 	variableCaches map[string]*variableCache
@@ -50,6 +53,9 @@ type APLRotation struct {
 
 	// Used to override MCD restrictions within sequences.
 	inSequence bool
+
+	// The priority list line a look is at, or -1 while a controlling action decides the look.
+	lookLine int
 
 	// Validation warnings that occur during proto parsing.
 	// We return these back to the user for display in the UI.
@@ -160,6 +166,10 @@ func (unit *Unit) newAPLRotation(config *proto.APLRotation) *APLRotation {
 							rotation.prepullActions = append(rotation.prepullActions, action)
 							rotation.prepullIdxMap = append(rotation.prepullIdxMap, prepullIdx)
 							unit.RegisterPrepullAction(doAt, func(sim *Simulation) {
+								// A pre-pull action at a cast's last instant runs before the cast's own
+								// completion; the cast completes first.
+								unit.completeDueHardcast(sim)
+
 								// Warnings for prepull cast failure are detected by running a fake prepull,
 								// so this action.Execute needs to record warnings.
 								rotation.doAndRecordWarnings(&rotation.prepullValidations[prepullIdx], true, func() {
@@ -453,19 +463,34 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 	}
 	apl.unit.drawReactionTime(sim)
 
+	// An event at a cast's last instant, such as a rage tick, wakes the rotation before the cast's own
+	// completion runs; the cast completes first.
+	apl.unit.completeDueHardcast(sim)
+
 	if apl.unit.IsChanneling() {
+		// The ticks and the channel's end look again only with the GCD ready, so a pass that leaves no look
+		// pending leaves one at the GCD's end.
+		defer func() {
+			if apl.unit.RotationTimer.IsReady(sim) && !apl.unit.GCD.IsReady(sim) {
+				apl.unit.SetRotationTimer(sim, apl.unit.GCD.ReadyAt())
+			}
+		}()
 		dot := apl.unit.ChanneledDot
 		// All ticks consumed but aura not yet expired (lazy expiry). Deactivate now so
-		// the caster doesn't idle between GCD-ready and the lazy aura expiry time.
+		// the caster doesn't idle between GCD-ready and the lazy aura expiry time. A channel
+		// pushback cut short runs on past its last tick to its new end (EV-0002).
 		if dot.remainingTicks == 0 {
-			dot.Deactivate(sim)
+			if dot.ExpiresAt() <= sim.CurrentTime {
+				dot.Deactivate(sim)
+			}
 			return
 		}
 		// Increment evalGeneration so variable refs re-evaluate with current game state,
 		// not the cached values from the previous getNextAction call.
 		apl.evalGeneration++
-		// Also evaluate interruptIf when the GCD fires, not only on each tick.
-		if apl.shouldInterruptChannel(sim) {
+		// Also evaluate interruptIf when the GCD fires, not only on each tick. A cut inside the queue window waits
+		// for the look at the GCD's end, as a tick's does.
+		if apl.shouldInterruptChannel(sim) && (apl.unit.GCD.IsReady(sim) || apl.unit.GCD.TimeToReady(sim) > MaxSpellQueueWindow) {
 			clipDelay := dot.getChannelClipDelay()
 			dot.tickAction.NextActionAt = NeverExpires
 			dot.Deactivate(sim)
@@ -484,16 +509,44 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 	apl.inLoop = true
 
 	apl.unit.UpdatePosition(sim, false)
-	for nextAction := apl.getNextAction(sim); nextAction != nil; i, nextAction = i+1, apl.getNextAction(sim) {
+	free := apl.unit.GCD.IsReady(sim) && apl.unit.Hardcast.Expires <= sim.CurrentTime
+	// The pass that fires the pick made at a cast end looks at few spells, so it decides on the pick's mark.
+	if !apl.unit.pickPending(sim) {
+		apl.unit.costBlocked = false
+	}
+	for nextAction := apl.firstAction(sim); ; i, nextAction = i+1, apl.getNextAction(sim) {
 		if i > 1000 {
 			panic(fmt.Sprintf("[USER_ERROR] Infinite loop detected, current action:\n%s", nextAction))
 		}
 
-		nextAction.Execute(sim)
+		// The spell queued after the hardcast that just ended goes off first in this pass, a major cooldown
+		// alone ahead of it; what the rotation puts after the GCD it starts, such as an explosive, still goes now.
+		if apl.unit.queuedSpellDue(sim) && (nextAction == nil || !apl.isMajorCooldown(sim, nextAction)) {
+			apl.unit.castDueQueuedSpell(sim)
+		} else if nextAction != nil {
+			nextAction.Execute(sim)
+		} else {
+			break
+		}
 	}
 	apl.inLoop = false
 
-	if sim.Log != nil && i == 0 {
+	// OOM from the first pass that skips a spell for its mana cost to the first that skips none, counting
+	// only passes the unit starts free to act. A pass during the GCD or a cast sees the costs of few spells.
+	if free {
+		if apl.unit.costBlocked {
+			apl.unit.StartOOMEvent(sim)
+		} else {
+			apl.unit.EndOOMEvent(sim)
+		}
+	}
+
+	// A look while a hardcast holds the rotation, at its end with the next spell queued after it, or as that
+	// spell goes off, waits on that spell, so it logs no idle pass and no pause.
+	hardcastHoldsRotation := apl.unit.hardcastHoldsRotation(sim)
+	waitsOnCast := hardcastHoldsRotation || apl.unit.spellQueuedAfterHardcast() || apl.unit.queuedSpellWentOff(sim)
+
+	if sim.Log != nil && i == 0 && !waitsOnCast {
 		apl.unit.Log(sim, "No available actions!")
 	}
 
@@ -508,7 +561,16 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 			nextEvaluation = gcdEnd
 		}
 
-		apl.unit.WaitUntil(sim, nextEvaluation)
+		// Under a hardcast that holds the rotation, the next look is at its end, where the pick is made.
+		if hardcastHoldsRotation {
+			nextEvaluation = apl.unit.Hardcast.Expires
+		}
+
+		if waitsOnCast {
+			apl.unit.SetRotationTimer(sim, nextEvaluation)
+		} else {
+			apl.unit.WaitUntil(sim, nextEvaluation)
+		}
 	}
 }
 
@@ -524,17 +586,107 @@ func (apl *APLRotation) looksThroughGCD(sim *Simulation) bool {
 func (apl *APLRotation) getNextAction(sim *Simulation) *APLAction {
 	apl.evalGeneration++
 
+	apl.lookLine = -1
 	if len(apl.controllingActions) != 0 {
 		return apl.controllingActions[len(apl.controllingActions)-1].GetNextAction(sim)
 	}
 
-	for _, action := range apl.priorityList {
-		if action.IsReady(sim) {
+	held := apl.unit.queuedSpellHoldsCasts(sim)
+	for i, action := range apl.priorityList {
+		apl.lookLine = i
+		if !(held && action.heldByQueuedSpell(sim)) && action.IsReady(sim) {
 			return action
 		}
 	}
 
+	apl.lookLine = -1
 	return nil
+}
+
+// The pass's first action. With the spell queued after a hardcast due and no major cooldown ready to go
+// ahead of it, there is none, and the spell goes off without a look at the priority list.
+func (apl *APLRotation) firstAction(sim *Simulation) *APLAction {
+	if apl.unit.queuedSpellDue(sim) && len(apl.controllingActions) == 0 {
+		apl.evalGeneration++ // The variable refs in the major cooldowns' conditions read the state after the cast landed.
+		if !apl.majorCooldownMayGo(sim) {
+			return nil
+		}
+	}
+	return apl.getNextAction(sim)
+}
+
+// Whether an action of the priority list that can be a major cooldown is ready.
+func (apl *APLRotation) majorCooldownMayGo(sim *Simulation) bool {
+	if !apl.majorCooldownLinesKnown {
+		apl.majorCooldownLinesKnown = true
+		for i, action := range apl.priorityList {
+			if canBeMajorCooldown(action) {
+				apl.majorCooldownLines = append(apl.majorCooldownLines, i)
+			}
+		}
+	}
+	// A Strict Sequence asked whether it is ready marks the rotation as in a sequence. Nothing asked here
+	// runs, so the mark and the look line are put back.
+	inSequence, lookLine := apl.inSequence, apl.lookLine
+	mayGo := slices.ContainsFunc(apl.majorCooldownLines, func(line int) bool {
+		apl.lookLine = line
+		return apl.priorityList[line].IsReady(sim)
+	})
+	apl.inSequence, apl.lookLine = inSequence, lookLine
+	return mayGo
+}
+
+// Whether isMajorCooldown can accept the action: an autocast, a cast of the stat buff cooldowns, a cast of a
+// major cooldown, a group or a Sequence holding one of these, or a Strict Sequence whose first step is one.
+// The two must agree, or a major cooldown misses its turn ahead of the spell queued after a hardcast.
+func canBeMajorCooldown(action *APLAction) bool {
+	switch impl := action.impl.(type) {
+	case *APLActionAutocastOtherCooldowns, *APLActionCastAllStatBuffCooldowns:
+		return true
+	case *APLActionCastSpell:
+		return impl.spell.Flags.Matches(SpellFlagMCD)
+	case *APLActionCastFriendlySpell:
+		return impl.spell.Flags.Matches(SpellFlagMCD)
+	case *APLActionChannelSpell:
+		return impl.spell.Flags.Matches(SpellFlagMCD)
+	case *APLActionGroupReference:
+		return impl.group != nil && slices.ContainsFunc(impl.group.actions, canBeMajorCooldown)
+	case *APLActionSequence:
+		return slices.ContainsFunc(impl.subactions, canBeMajorCooldown)
+	case *APLActionStrictSequence:
+		return canBeMajorCooldown(impl.subactions[0])
+	}
+	return false
+}
+
+// A major cooldown, a group whose first ready action is one, or a sequence whose next step is one; a Strict
+// Sequence asked here has not started, so its next step is its first. canBeMajorCooldown must accept every
+// action this accepts.
+func (apl *APLRotation) isMajorCooldown(sim *Simulation, action *APLAction) bool {
+	switch impl := action.impl.(type) {
+	case *APLActionAutocastOtherCooldowns, *APLActionCastAllStatBuffCooldowns:
+		return true
+	case *APLActionCastSpell:
+		return impl.spell.Flags.Matches(SpellFlagMCD)
+	case *APLActionCastFriendlySpell:
+		return impl.spell.Flags.Matches(SpellFlagMCD)
+	case *APLActionChannelSpell:
+		return impl.spell.Flags.Matches(SpellFlagMCD)
+	case *APLActionGroupReference:
+		if impl.group == nil {
+			return false
+		}
+		for _, groupAction := range impl.group.actions {
+			if groupAction.IsReady(sim) {
+				return apl.isMajorCooldown(sim, groupAction)
+			}
+		}
+	case *APLActionSequence:
+		return impl.curIdx < len(impl.subactions) && apl.isMajorCooldown(sim, impl.subactions[impl.curIdx])
+	case *APLActionStrictSequence:
+		return apl.isMajorCooldown(sim, impl.subactions[0])
+	}
+	return false
 }
 
 // HasBlockingControllingAction reports whether the rotation is currently parked
@@ -563,65 +715,85 @@ func (apl *APLRotation) popControllingAction(ca APLActionImpl) {
 	apl.controllingActions = apl.controllingActions[:len(apl.controllingActions)-1]
 }
 
-// nextActionWouldRecastChannel reports whether the same channeled spell would be
-// the first action cast if the channel ended right now. It evaluates the APL in
-// the post-channel state (ChanneledDot = nil) so channel-state-dependent
-// conditions don't produce stale results.
-//
-// Uses CanCast rather than CanCastOrQueue so that a proc-queued spell in the
-// same timestep does not incorrectly block a same-spell re-cast from being
-// detected.
-//
-// Caller must restore ChanneledDot after this call — this function does NOT
-// restore it.
-func (apl *APLRotation) nextActionWouldRecastChannel(sim *Simulation, channeledDot *Dot) bool {
-	channeledSpell := channeledDot.Spell
+// Whether the first action the rotation would run casts the channel's spell. Read inside withChannelEnded.
+func (apl *APLRotation) firstActionRecasts(sim *Simulation, channeled *Spell) bool {
+	if step, controlled := apl.controlledStep(); controlled {
+		return step != nil && step.IsReady(sim) && step.casts(channeled)
+	}
+	_, recasts := apl.firstActionIn(sim, apl.priorityList, channeled)
+	return recasts
+}
 
-	// Evaluate in post-channel state.
-	apl.unit.ChanneledDot = nil
+// The current step of the strict sequence that controls the rotation, read without moving the sequence
+// on; nil under any other controlling action, which runs on its own. controlled says one controls it.
+func (apl *APLRotation) controlledStep() (step *APLAction, controlled bool) {
+	n := len(apl.controllingActions)
+	if n == 0 {
+		return nil, false
+	}
+	if sequence, ok := apl.controllingActions[n-1].(*APLActionStrictSequence); ok {
+		return sequence.current(), true
+	}
+	return nil, true
+}
 
-	for _, action := range apl.priorityList {
+// Walks actions as the rotation would, a referenced group's actions in the reference's place and a
+// sequence's current step in the sequence's, to the first one that would run: found says there is one,
+// recasts that it casts the channel's spell. A cast or channel is read with CanCast rather than
+// CanCastOrQueue, so a spell queued for the GCD's end does not end the channel before then; it fires
+// after the channel's next tick. Autocast Other Cooldowns fires its cooldowns beside the rotation and is
+// passed over.
+func (apl *APLRotation) firstActionIn(sim *Simulation, actions []*APLAction, channeled *Spell) (found, recasts bool) {
+	for _, action := range actions {
 		if action.condition != nil && !action.condition.GetBool(sim) {
 			continue
 		}
 
-		if castAction, ok := action.impl.(*APLActionCastSpell); ok {
-			canCast := castAction.spell.CanCast(sim, castAction.target.Get())
-			if castAction.spell == channeledSpell || castAction.spell.Matches(channeledSpell.ClassSpellMask) {
-				return canCast
+		var inner []*APLAction
+		var canCast bool
+		switch impl := action.impl.(type) {
+		case *APLActionAutocastOtherCooldowns:
+			continue
+		case *APLActionGroupReference:
+			if impl.group == nil {
+				continue
 			}
-			// Use CanCast (not CanCastOrQueue) so SQW-queued spells don't
-			// prematurely interrupt — they'll fire after the channel's next tick.
-			if canCast {
-				return false
+			inner = impl.group.actions
+		case *APLActionSequence:
+			if impl.curIdx == len(impl.subactions) {
+				continue
+			}
+			inner = impl.subactions[impl.curIdx : impl.curIdx+1]
+		case *APLActionStrictSequence:
+			if !impl.IsReady(sim) {
+				continue
+			}
+			inner = impl.subactions[impl.curIdx : impl.curIdx+1]
+		case *APLActionCastSpell:
+			canCast = impl.spell.CanCast(sim, impl.target.Get()) && !impl.spell.majorCooldownWaits(sim)
+		case *APLActionCastFriendlySpell:
+			canCast = impl.spell.CanCast(sim, impl.target.Get()) && !impl.spell.majorCooldownWaits(sim)
+		case *APLActionChannelSpell:
+			canCast = impl.spell.CanCast(sim, impl.target.Get())
+		default:
+			canCast = action.impl.IsReady(sim)
+		}
+
+		if inner != nil {
+			if found, recasts := apl.firstActionIn(sim, inner, channeled); found {
+				return true, recasts
 			}
 			continue
 		}
-
-		if channelAction, ok := action.impl.(*APLActionChannelSpell); ok {
-			canCast := channelAction.spell.CanCast(sim, channelAction.target.Get())
-			if channelAction.spell == channeledSpell || channelAction.spell.Matches(channeledSpell.ClassSpellMask) {
-				return canCast
-			}
-			if canCast {
-				return false
-			}
-			continue
+		if action.casts(channeled) {
+			return true, canCast
 		}
-
-		// autocast_other_cooldowns fires off-GCD MCDs alongside the main rotation —
-		// never blocks same-spell detection.
-		if _, ok := action.impl.(*APLActionAutocastOtherCooldowns); ok {
-			continue
-		}
-
-		// A different non-spell action is fully ready — it would be cast first.
-		if action.impl.IsReady(sim) {
-			return false
+		if canCast {
+			return true, false
 		}
 	}
 
-	return false
+	return false, false
 }
 
 func (apl *APLRotation) shouldInterruptChannel(sim *Simulation) bool {
@@ -631,16 +803,31 @@ func (apl *APLRotation) shouldInterruptChannel(sim *Simulation) bool {
 		return false
 	}
 
-	// Check whether the same channel would be re-cast in post-channel state.
-	// nextActionWouldRecastChannel clears ChanneledDot — restore it afterwards.
-	wouldRecast := apl.nextActionWouldRecastChannel(sim, channeledDot)
-	apl.unit.ChanneledDot = channeledDot
+	var recasts bool
+	apl.withChannelEnded(func() {
+		recasts = apl.firstActionRecasts(sim, channeledDot.Spell)
+	})
 
-	if wouldRecast {
+	if recasts {
 		return apl.allowChannelRecastOnInterrupt
 	}
 
 	return true
+}
+
+// Runs evaluate as if the channel had ended, with no ChanneledDot and the channel's aura read as down,
+// which it restores after. A variable read while the channel was up reads again. A sequence asked
+// whether it is ready marks the rotation as in a sequence; nothing asked here runs, so the mark is put
+// back.
+func (apl *APLRotation) withChannelEnded(evaluate func()) {
+	dot, inSequence := apl.unit.ChanneledDot, apl.inSequence
+	apl.unit.ChanneledDot = nil
+	apl.unit.endedChannel = dot
+	apl.evalGeneration++
+	evaluate()
+	apl.unit.endedChannel = nil
+	apl.unit.ChanneledDot = dot
+	apl.inSequence = inSequence
 }
 
 func APLRotationFromJsonString(jsonString string) *proto.APLRotation {
@@ -666,6 +853,7 @@ func (rot *APLRotation) newAPLActionWithGroupVars(config *proto.APLAction, group
 	if action.impl == nil {
 		return nil
 	} else {
+		action.spell = castSpellOf(action.impl)
 		return action
 	}
 }

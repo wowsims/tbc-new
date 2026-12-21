@@ -38,7 +38,7 @@ func (mage *Mage) registerArcaneMissilesSpell() {
 		ActionID:         actionID, // Real SpellID: 5143
 		SpellSchool:      core.SpellSchoolArcane,
 		ProcMask:         core.ProcMaskSpellDamage,
-		Flags:            core.SpellFlagChanneled | core.SpellFlagAPL,
+		Flags:            core.SpellFlagChanneled | core.SpellFlagChannelPushback | core.SpellFlagAPL,
 		ClassSpellMask:   MageSpellArcaneMissilesCast,
 		DamageMultiplier: 0,
 

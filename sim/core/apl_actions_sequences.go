@@ -55,9 +55,13 @@ func (action *APLActionSequence) IsReady(sim *Simulation) bool {
 }
 func (action *APLActionSequence) Execute(sim *Simulation) {
 	action.unit.Rotation.inSequence = true
+	// A spell queued at this instant before the step, such as the pick after a hardcast that a major cooldown
+	// step goes ahead of, is not the step's.
+	queuedBefore, consumedBefore := action.queuedThisInstant(sim)
 	action.subactions[action.curIdx].Execute(sim)
 
-	if action.unit.CanQueueSpell(sim) {
+	if queuedAfter, consumedAfter := action.queuedThisInstant(sim); queuedAfter == nil ||
+		(queuedAfter == queuedBefore && consumedAfter == consumedBefore) {
 		// Only advance to the next step in the sequence if we actually cast a spell rather than simply queueing one up.
 		action.curIdx++
 	} else {
@@ -69,10 +73,22 @@ func (action *APLActionSequence) Execute(sim *Simulation) {
 			action.curIdx++
 			queueAction.OnAction = oldFunc
 		}
-		action.unit.SetRotationTimer(sim, queueAction.NextActionAt+time.Duration(1))
+		// After a hardcast the rotation still looks at its end, where major cooldowns can go.
+		if !action.unit.QueuedSpell.afterHardcast {
+			action.unit.SetRotationTimer(sim, queueAction.NextActionAt+time.Duration(1))
+		}
 	}
 
 	action.unit.Rotation.inSequence = false
+}
+
+// The action of the spell queued at this instant and whether it went off; nil when none was queued.
+func (action *APLActionSequence) queuedThisInstant(sim *Simulation) (*PendingAction, bool) {
+	if action.unit.CanQueueSpell(sim) {
+		return nil, false
+	}
+	queueAction := action.unit.QueuedSpell.queueAction
+	return queueAction, queueAction.IsConsumed()
 }
 func (action *APLActionSequence) String() string {
 	return "Sequence(" + strings.Join(MapSlice(action.subactions, func(subaction *APLAction) string { return fmt.Sprintf("(%s)", subaction) }), "+") + ")"
@@ -165,12 +181,24 @@ func (action *APLActionStrictSequence) IsReady(sim *Simulation) bool {
 		action.unit.Rotation.inSequence = false
 		return false
 	}
-	if !action.subactions[0].IsReady(sim) {
+	if !action.subactions[0].IsReady(sim) || action.belowQueuedPick(sim) {
 		action.unit.Rotation.inSequence = false
 		return false
 	}
 
 	return true
+}
+
+// Whether a spell the pick queued after a hardcast is still to go off from the sequence's line or one above it,
+// or from a controlling action's step. The sequence then waits for it, so its steps never cut in ahead of a line
+// the priority list ranks as high or higher.
+func (action *APLActionStrictSequence) belowQueuedPick(sim *Simulation) bool {
+	unit := action.unit
+	if !unit.pickPending(sim) {
+		return false
+	}
+	line := unit.Rotation.lookLine
+	return line < 0 || unit.QueuedSpell.line < 0 || line >= unit.QueuedSpell.line
 }
 func (action *APLActionStrictSequence) Execute(sim *Simulation) {
 	action.unit.Rotation.inSequence = true
@@ -188,10 +216,22 @@ func (action *APLActionStrictSequence) advanceSequence() {
 		action.relinquishControl()
 	}
 }
-func (action *APLActionStrictSequence) GetNextAction(sim *Simulation) *APLAction {
-	if action.subactions[action.curIdx].IsReady(sim) {
-		nextAction := action.subactions[action.curIdx]
 
+// The step the sequence casts next.
+func (action *APLActionStrictSequence) current() *APLAction {
+	return action.subactions[action.curIdx]
+}
+func (action *APLActionStrictSequence) GetNextAction(sim *Simulation) *APLAction {
+	nextAction := action.current()
+	// Started after a hardcast ahead of the spell the pick queued from a line below it (a spell queued while the
+	// sequence holds the rotation has no line), a major cooldown first, the sequence casts the step that spell
+	// holds back in its place. A step that is not a major cooldown drops that spell too while it is due, as the
+	// cast-end pass would cast it ahead of the step.
+	if unit := action.unit; unit.spellQueuedAfterHardcast() && unit.QueuedSpell.line >= 0 &&
+		(nextAction.heldByQueuedSpell(sim) || (unit.queuedSpellDue(sim) && !unit.Rotation.isMajorCooldown(sim, nextAction))) {
+		unit.CancelQueuedSpell(sim)
+	}
+	if nextAction.IsReady(sim) {
 		if action.unit.GCD.IsReady(sim) {
 			action.advanceSequence()
 		} else if _, ok := nextAction.impl.(*APLActionWait); ok {
@@ -208,8 +248,18 @@ func (action *APLActionStrictSequence) GetNextAction(sim *Simulation) *APLAction
 		// and return nil to wait for the GCD to become ready.
 		queueAction := action.unit.QueuedSpell.queueAction
 		action.hookQueueAction(queueAction)
-		action.unit.SetRotationTimer(sim, queueAction.NextActionAt+time.Duration(1))
+		if !action.unit.QueuedSpell.afterHardcast {
+			action.unit.SetRotationTimer(sim, queueAction.NextActionAt+time.Duration(1))
+		} else if !action.unit.hardcastRuns(sim) {
+			// The cast-end pass, after the pick at this instant queued the step and the hardcast landed.
+			return action.cooldownAheadOfStep(sim)
+		}
 
+		return nil
+	} else if action.hookedQueueAction != nil && action.unit.spellQueuedAfterHardcast() {
+		return action.cooldownAheadOfStep(sim)
+	} else if spell := nextAction.spell; spell != nil && spell.IsReady(sim) && spell.waitsForCastEnd(sim) {
+		// The step goes in the cast-end pass, once the hardcast has landed.
 		return nil
 	} else if action.unit.GCD.TimeToReady(sim) <= MaxSpellQueueWindow {
 		// If the GCD is ready when the next subaction isn't, it means the sequence is bad
@@ -220,6 +270,25 @@ func (action *APLActionStrictSequence) GetNextAction(sim *Simulation) *APLAction
 		// Return nil to wait for the GCD to become ready.
 		return nil
 	}
+}
+
+// A step queued at the pick, after the hardcast, goes off in the cast-end pass; a major cooldown, the
+// rotation's first ready action, goes ahead of it. A Strict Sequence asked whether it is ready marks the
+// rotation as in a sequence or out of one, so the mark of the sequence in control is put back, with the
+// look line.
+func (action *APLActionStrictSequence) cooldownAheadOfStep(sim *Simulation) *APLAction {
+	rot := action.unit.Rotation
+	if !rot.majorCooldownMayGo(sim) {
+		return nil
+	}
+	defer func(inSequence bool, lookLine int) { rot.inSequence, rot.lookLine = inSequence, lookLine }(rot.inSequence, rot.lookLine)
+	for i, priorityAction := range rot.priorityList {
+		rot.lookLine = i
+		if priorityAction.IsReady(sim) {
+			return Ternary(rot.isMajorCooldown(sim, priorityAction), priorityAction, nil)
+		}
+	}
+	return nil
 }
 
 // hookQueueAction makes the queued spell's action advance this sequence when it fires.

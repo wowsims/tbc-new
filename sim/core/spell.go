@@ -579,6 +579,38 @@ func (spell *Spell) TimeToReady(sim *Simulation) time.Duration {
 	return MaxTimeToReady(spell.CD.Timer, spell.SharedCD.Timer, sim)
 }
 
+// The time until the spell is ready as the unit's rotation reads it: during a hardcast that holds the
+// rotation, the cooldowns the casting spell starts when it lands read as running from the cast end.
+func (spell *Spell) rotationTimeToReady(sim *Simulation) time.Duration {
+	timeToReady := spell.TimeToReady(sim)
+	if spell.Unit.hardcastRuns(sim) {
+		timeToReady = max(timeToReady, spell.cooldownAfterLanding(sim))
+	}
+	return timeToReady
+}
+
+// How long the cooldown or shared cooldown the spell shares with the running cast keeps it from being ready
+// once that cast lands at the cast end; zero when it shares neither or the cast does not hold the rotation.
+// The cast scales them by its CdMultiplier when it lands, as here.
+func (spell *Spell) cooldownAfterLanding(sim *Simulation) time.Duration {
+	hc := &spell.Unit.Hardcast
+	cast := hc.spell
+	if cast == nil {
+		return 0
+	}
+	var cooldown time.Duration
+	if spell.CD.Timer != nil && spell.CD.Timer == cast.CD.Timer {
+		cooldown = time.Duration(float64(cast.CD.Duration) * cast.CdMultiplier)
+	}
+	if spell.SharedCD.Timer != nil && spell.SharedCD.Timer == cast.SharedCD.Timer {
+		cooldown = max(cooldown, time.Duration(float64(cast.SharedCD.Duration)*cast.CdMultiplier))
+	}
+	if cooldown <= 0 || !spell.Unit.hardcastHoldsRotation(sim) {
+		return 0
+	}
+	return hc.Expires + cooldown - sim.CurrentTime
+}
+
 // Returns whether a call to Cast() would be successful, without actually
 // doing a cast.
 func (spell *Spell) CanCast(sim *Simulation, target *Unit) bool {
@@ -606,7 +638,7 @@ func (spell *Spell) CanCast(sim *Simulation, target *Unit) bool {
 	}
 
 	// While casting or channeling, no other action is possible
-	if spell.Unit.Hardcast.Expires > sim.CurrentTime {
+	if spell.Unit.hardcastRuns(sim) {
 		//if sim.Log != nil {
 		//	sim.Log("Cant cast because already casting/channeling")
 		//}
@@ -632,12 +664,31 @@ func (spell *Spell) CanCast(sim *Simulation, target *Unit) bool {
 		return false
 	}
 
-	return true
+	return spell.meetsCost(sim, false)
 }
 
-// Returns whether the spell being cast can be completed.
-// Example: Metamorphosis drains 4 Demonic Fury every second.
-// This means at the end of the cast you could end up not meeting the casting requirements.
+// The cost check runs after the other checks of its caller. A mana cost failure on a spell castable now
+// marks the rotation pass as waiting on mana. A mana cost failure during the GCD, a cast or the spell's cooldown, of
+// an off-GCD spell or inside the spell queue window, does not; nor does one of a spell with a cast time while the
+// unit moves, which CanQueue lets through.
+func (spell *Spell) meetsCost(sim *Simulation, logCastFailure bool) bool {
+	if spell.Cost == nil || spell.Cost.MeetsRequirement(sim, spell) {
+		return true
+	}
+	unit := spell.Unit
+	if _, ok := spell.Cost.ResourceCostImpl.(*ManaCost); ok &&
+		unit.GCD.IsReady(sim) && unit.Hardcast.Expires <= sim.CurrentTime && spell.IsReady(sim) &&
+		!(spell.Flags&SpellFlagCanCastWhileMoving == 0 && spell.DefaultCast.CastTime > 0 && unit.Moving) {
+		unit.costBlocked = true
+	}
+	if logCastFailure {
+		return spell.castFailureHelper(sim, spell.Cost.CostFailureReason(sim, spell))
+	}
+	return false
+}
+
+// Returns whether the spell being cast can be completed, its cost aside: the unit and target may no longer
+// qualify by the end of the cast.
 func (spell *Spell) CanCompleteCast(sim *Simulation, target *Unit, logCastFailure bool) bool {
 	if !spell.Unit.IsEnabled() {
 		if logCastFailure {
@@ -675,18 +726,6 @@ func (spell *Spell) CanCompleteCast(sim *Simulation, target *Unit, logCastFailur
 			return spell.castFailureHelper(sim, "extra spell condition")
 		}
 		return false
-	}
-
-	if spell.Cost != nil {
-		if !spell.Cost.MeetsRequirement(sim, spell) {
-			//if sim.Log != nil {
-			//	sim.Log("Cant cast because of resource cost")
-			//}
-			if logCastFailure {
-				return spell.castFailureHelper(sim, spell.Cost.CostFailureReason(sim, spell))
-			}
-			return false
-		}
 	}
 
 	return true

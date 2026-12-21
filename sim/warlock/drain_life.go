@@ -28,7 +28,7 @@ func (warlock *Warlock) registerDrainLife() {
 		SpellSchool:    drainLifeRank.SpellSchool,
 		DefenseType:    drainLifeRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,
-		Flags:          core.SpellFlagChanneled | core.SpellFlagAPL,
+		Flags:          core.SpellFlagChanneled | core.SpellFlagChannelPushback | core.SpellFlagAPL,
 		ClassSpellMask: WarlockSpellDrainLife,
 
 		ManaCost: core.ManaCostOptions{FlatCost: drainLifeRank.Cost},

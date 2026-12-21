@@ -14,7 +14,7 @@ func (druid *Druid) registerHurricaneSpell() {
 		SpellSchool:    hurricaneRank.SpellSchool,
 		DefenseType:    hurricaneRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,
-		Flags:          core.SpellFlagChanneled | core.SpellFlagAPL,
+		Flags:          core.SpellFlagChanneled | core.SpellFlagChannelPushback | core.SpellFlagAPL,
 		ClassSpellMask: DruidSpellHurricane,
 		MaxRange:       hurricaneRank.MaxRange,
 

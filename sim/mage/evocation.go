@@ -13,7 +13,7 @@ func (mage *Mage) registerEvocation() {
 
 	evocation := mage.GetOrRegisterSpell(core.SpellConfig{
 		ActionID:       actionID,
-		Flags:          core.SpellFlagHelpful | core.SpellFlagChanneled | core.SpellFlagAPL,
+		Flags:          core.SpellFlagHelpful | core.SpellFlagChanneled | core.SpellFlagChannelPushback | core.SpellFlagAPL,
 		ClassSpellMask: MageSpellEvocation,
 
 		Cast: core.CastConfig{
