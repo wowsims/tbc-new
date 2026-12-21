@@ -38,6 +38,35 @@ func (action *APLAction) casts(spell *Spell) bool {
 	return action.spell != nil && (action.spell == spell || action.spell.Matches(spell.ClassSpellMask))
 }
 
+// Whether running the action now casts or queues a spell and does nothing else: a cast or a cooldown action,
+// a Reset Sequence, which touches only the rotation's own state, a sequence or schedule whose next step does,
+// or a group whose first ready action does. A class's own cast action, such as the warlock's assigned curse,
+// names its spell with GetSpellFromAction.
+func (action *APLAction) onlyCasts(sim *Simulation) bool {
+	switch impl := action.impl.(type) {
+	case *APLActionAutocastOtherCooldowns, *APLActionCastAllStatBuffCooldowns, *APLActionResetSequence, interface {
+		GetSpellFromAction(*Simulation) *Spell
+	}:
+		return true
+	case *APLActionSequence:
+		return impl.curIdx < len(impl.subactions) && impl.subactions[impl.curIdx].onlyCasts(sim)
+	case *APLActionStrictSequence:
+		return impl.current().onlyCasts(sim)
+	case *APLActionSchedule:
+		return impl.innerAction.onlyCasts(sim)
+	case *APLActionGroupReference:
+		if impl.group != nil {
+			for _, groupAction := range impl.group.actions {
+				if groupAction.IsReady(sim) {
+					return groupAction.onlyCasts(sim)
+				}
+			}
+		}
+		return false
+	}
+	return castSpellOf(action.impl) != nil
+}
+
 func (action *APLAction) Execute(sim *Simulation) {
 	action.impl.Execute(sim)
 }

@@ -297,6 +297,11 @@ type hardcastTest struct {
 }
 
 func newHardcastTest() *hardcastTest {
+	return newHardcastTestFrom(fakeRageSimRequest())
+}
+
+// newHardcastTest's sim, from request.
+func newHardcastTestFrom(request *proto.RaidSimRequest) *hardcastTest {
 	ht := &hardcastTest{}
 	ordered := func(name string, config SpellConfig) SpellConfig {
 		applyEffects := config.ApplyEffects
@@ -306,7 +311,7 @@ func newHardcastTest() *hardcastTest {
 		}
 		return config
 	}
-	ht.schedTest = newSchedTest(func(_ *schedTest, char *Character) {
+	ht.schedTest = newSchedTestFrom(request, func(_ *schedTest, char *Character) {
 		ht.slowAura = char.RegisterAura(Aura{Label: "Slow Cast Aura", ActionID: ActionID{SpellID: 910421}, Duration: time.Minute})
 		slow := hardcastConfig(910420, 2*time.Second, &ht.slowAt)
 		slow.ApplyEffects = func(sim *Simulation, _ *Unit, _ *Spell) {
@@ -504,6 +509,104 @@ func twoTargetRequest() *proto.RaidSimRequest {
 	request := fakeRageSimRequest()
 	request.Encounter.Targets = append(request.Encounter.Targets, &proto.Target{Name: "second target", Level: 73, MobType: proto.MobType_MobTypeHumanoid})
 	return request
+}
+
+// The pick at a hardcast's end casts or queues spells only. Any other action ends it, so that it, and what the
+// rotation does after it, goes in the cast-end pass once the cast has landed.
+func TestPickAtCastEndRunsOnlyCasts(t *testing.T) {
+	const castEnd = 2 * time.Second
+	atCastEnd := &proto.APLValue{Value: &proto.APLValue_Cmp{Cmp: &proto.APLValueCompare{
+		Op:  proto.APLValueCompare_OpEq,
+		Lhs: &proto.APLValue{Value: &proto.APLValue_CurrentTime{CurrentTime: &proto.APLValueCurrentTime{}}},
+		Rhs: constValue("2s"),
+	}}}
+	activateBuff := func(ht *hardcastTest, condition *proto.APLValue) *proto.APLAction {
+		return &proto.APLAction{Condition: condition, Action: &proto.APLAction_ActivateAura{ActivateAura: &proto.APLActionActivateAura{AuraId: ht.buff.ActionID.ToProto()}}}
+	}
+	// The buff notes its gain in the order the spells land in.
+	noteBuff := func(ht *hardcastTest) {
+		ht.buff.ApplyOnGain(func(*Aura, *Simulation) { ht.order = append(ht.order, "buff") })
+	}
+
+	t.Run("an Activate Aura ready at the cast end goes after the cast lands", func(t *testing.T) {
+		ht := newHardcastTest()
+		noteBuff(ht)
+		buffDown := &proto.APLValue{Value: &proto.APLValue_Not{Not: &proto.APLValueNot{Val: &proto.APLValue{Value: &proto.APLValue_AuraIsActive{AuraIsActive: &proto.APLValueAuraIsActive{
+			AuraId: ht.buff.ActionID.ToProto(),
+		}}}}}}
+		activate := ht.rot.newAPLAction(activateBuff(ht, &proto.APLValue{Value: &proto.APLValue_And{And: &proto.APLValueAnd{Vals: []*proto.APLValue{atCastEnd, buffDown}}}}))
+		ht.startEntries(&APLAction{impl: ht.castAtPull(ht.slow)}, activate, &APLAction{impl: ht.castOf(ht.nuke)})
+		ht.runUntil(castEnd + time.Millisecond)
+
+		if !slices.Equal(ht.order, []string{"slow", "buff", "nuke"}) || !slices.Equal(ht.nukeAt, []time.Duration{castEnd}) {
+			t.Fatalf("the buff should go up after the cast lands at %v and the instant go then, order %v, instant at %v", castEnd, ht.order, ht.nukeAt)
+		}
+	})
+
+	t.Run("a Change Target ready at the cast end goes after the cast lands", func(t *testing.T) {
+		ht := newHardcastTestFrom(twoTargetRequest())
+		second := ht.sim.Encounter.AllTargetUnits[1]
+		changed := &readProbe[[2]int]{read: func(*Simulation) [2]int {
+			return [2]int{len(ht.slowAt), Ternary(ht.fw.CurrentTarget == second, 1, 0)}
+		}}
+		change := ht.rot.newAPLAction(&proto.APLAction{Condition: atCastEnd, Action: &proto.APLAction_ChangeTarget{ChangeTarget: &proto.APLActionChangeTarget{
+			NewTarget: &proto.UnitReference{Type: proto.UnitReference_Target, Index: 1},
+		}}})
+		ht.startEntries(&APLAction{impl: ht.castAtPull(ht.slow)}, &APLAction{impl: changed}, change, &APLAction{impl: ht.castOf(ht.nuke)})
+		ht.runUntil(castEnd + time.Millisecond)
+
+		for _, read := range changed.reads {
+			if read.at == castEnd && read.value == [2]int{0, 1} {
+				t.Fatalf("the target should not change before the cast lands at %v", castEnd)
+			}
+		}
+		if got, _ := changed.firstAt(castEnd); got != [2]int{0, 0} || ht.fw.CurrentTarget != second || !slices.Equal(ht.nukeAt, []time.Duration{castEnd}) {
+			t.Fatalf("the target should change at the cast end and the instant go then, first read %v, on the second target: %t, instant at %v", got, ht.fw.CurrentTarget == second, ht.nukeAt)
+		}
+	})
+
+	t.Run("a Strict Sequence's Activate Aura step at the cast end goes after the cast lands", func(t *testing.T) {
+		ht := newHardcastTest()
+		noteBuff(ht)
+		strictSequence := ht.rot.newActionStrictSequence(&proto.APLActionStrictSequence{Actions: []*proto.APLAction{aplCast(ht.slow), activateBuff(ht, atCastEnd), aplCast(ht.nuke)}})
+		ht.start(&gatedAction{APLActionImpl: strictSequence, ready: func(sim *Simulation) bool { return sim.CurrentTime == 0 }})
+		ht.runUntil(castEnd + time.Millisecond)
+
+		if !slices.Equal(ht.order, []string{"slow", "buff", "nuke"}) || !slices.Equal(ht.nukeAt, []time.Duration{castEnd}) {
+			t.Fatalf("the sequence's buff step should go after the cast lands at %v and its instant then, order %v, instant at %v", castEnd, ht.order, ht.nukeAt)
+		}
+		if len(ht.rot.controllingActions) != 0 {
+			t.Fatalf("the Strict Sequence should hand the rotation back once its last step went off")
+		}
+	})
+
+	t.Run("a Reset Sequence ready at the cast end goes at the pick and the cast below it is queued there", func(t *testing.T) {
+		ht := newHardcastTest()
+		atPull := &proto.APLValue{Value: &proto.APLValue_Cmp{Cmp: &proto.APLValueCompare{
+			Op:  proto.APLValueCompare_OpEq,
+			Lhs: &proto.APLValue{Value: &proto.APLValue_CurrentTime{CurrentTime: &proto.APLValueCurrentTime{}}},
+			Rhs: constValue("0s"),
+		}}}
+		reset := ht.rot.newAPLAction(&proto.APLAction{Condition: atCastEnd, Action: &proto.APLAction_ResetSequence{ResetSequence: &proto.APLActionResetSequence{SequenceName: "opener"}}})
+		sequence := ht.rot.newAPLAction(&proto.APLAction{Condition: atPull, Action: &proto.APLAction_Sequence{Sequence: &proto.APLActionSequence{
+			Name: "opener", Actions: []*proto.APLAction{aplCast(ht.slow), aplCast(ht.short)},
+		}}})
+		// The instant reads the slow cast's aura as down only before the cast lands, so it goes only if picked.
+		slowAuraDown := &proto.APLValue{Value: &proto.APLValue_Not{Not: &proto.APLValueNot{Val: &proto.APLValue{Value: &proto.APLValue_AuraIsActive{AuraIsActive: &proto.APLValueAuraIsActive{
+			AuraId: ht.slowAura.ActionID.ToProto(),
+		}}}}}}
+		nuke := ht.rot.newAPLAction(&proto.APLAction{Condition: slowAuraDown, Action: aplCast(ht.nuke).Action})
+		ht.startEntries(reset, sequence, nuke)
+		reset.Finalize(ht.rot) // The sequence it names came after it in the list.
+		ht.runUntil(castEnd + time.Millisecond)
+
+		if !slices.Equal(ht.order, []string{"slow", "nuke"}) || !slices.Equal(ht.nukeAt, []time.Duration{castEnd}) {
+			t.Fatalf("the instant should be picked before the cast lands and go at %v, order %v, instant at %v", castEnd, ht.order, ht.nukeAt)
+		}
+		if got := sequence.impl.(*APLActionSequence).curIdx; got != 0 {
+			t.Fatalf("the Reset Sequence should have reset the sequence, which is at step %d", got)
+		}
+	})
 }
 
 // A Strict Multidot of a major cooldown with a cast time holds its next target for the cast-end pass, as a

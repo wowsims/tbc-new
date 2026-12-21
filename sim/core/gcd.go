@@ -53,7 +53,9 @@ func (unit *Unit) hardcastRuns(sim *Simulation) bool {
 // At the end of a hardcast that holds the rotation, the rotation due now picks its next cast before the
 // cast lands, so without its outcome, and queues it for after the cast, dropping any cast queued after
 // the hardcast earlier. The pick goes off in the rotation's pass at the cast end, a major cooldown ahead
-// of it; what the rotation would do after it waits for that pass. An interactive sim asks for input instead.
+// of it; what the rotation would do after it waits for that pass. So does an action ahead of the cast that
+// does anything but cast, such as a Change Target or a Wait, which ends the pick with nothing queued, so it
+// runs once the cast has landed. An interactive sim asks for input instead.
 func (unit *Unit) pickAtCastEnd(sim *Simulation) {
 	rot := unit.Rotation
 	if rot == nil || rot.inLoop || unit.rotationAction == nil || sim.Options.Interactive ||
@@ -73,7 +75,7 @@ func (unit *Unit) pickAtCastEnd(sim *Simulation) {
 		unit.costBlocked = false
 		for i := 0; !unit.spellQueuedAfterHardcast(); i++ {
 			action := rot.getNextAction(sim)
-			if action == nil {
+			if action == nil || !action.onlyCasts(sim) {
 				break
 			}
 			if i > 1000 {
