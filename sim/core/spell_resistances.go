@@ -71,29 +71,22 @@ func (unit *Unit) resistCoeff(spell *Spell, attacker *Unit, binary bool) float64
 	}
 
 	resistance := max(0, unit.GetStat(spell.SpellSchool.ResistanceStat())-attacker.stats[stats.SpellPenetration])
-	if resistance <= 0 {
-		// Level-based resistance does not apply to binary spells.
-		if binary {
-			return 0
-		}
-		return unit.levelBasedResist(attacker)
-	}
+	resistanceCoef := resistance / float64(attacker.Level*5)
 
-	resistanceCap := float64(attacker.Level * 5)
-	resistanceCoef := resistance / resistanceCap
-
-	if !binary && unit.Type == EnemyUnit && unit.Level > attacker.Level {
-		avgMitigationAdded := unit.levelBasedResist(attacker)
+	// Level-based resistance does not apply to binary spells.
+	if !binary {
+		// 2% average mitigation per level above the caster, on top of resistance (EV-0039).
 		// coef is scaled 0 to 1, not 0 to 0.75
-		resistanceCoef += avgMitigationAdded * 1 / 0.75
+		resistanceCoef += unit.levelBasedResist(attacker) / 0.75
 	}
 
 	return min(1, resistanceCoef)
 }
 
+// Average mitigation (0 to 0.75 scale) from the target being a higher level than the attacker.
 func (unit *Unit) levelBasedResist(attacker *Unit) float64 {
 	if unit.Type == EnemyUnit && unit.Level > attacker.Level {
-		// 2% average mitigation per level difference
+		// 2% average mitigation per level difference (EV-0039)
 		return 0.02 * float64(unit.Level-attacker.Level)
 	}
 	return 0
