@@ -73,3 +73,11 @@ both hands and are not used.
 - Execute, period: the December reports alone read Mongoose 1.86 [1.52, 2.25] times one roll (106 procs on 1,230), all
   weapon enchants 1.69 [1.47, 1.93] and the equip procs 2.18 [1.79, 2.64]; the 2026-08-29 report reads Mongoose 1.46
   [0.83, 2.37] (16 procs on 237, 2 warriors).
+- Execute, Enrage charges: Enrage (14204) logs one `removebuffstack` a charge spent. Counting removals from 2 ms before
+  to 30 ms after a lone hit while Enrage is up, 18 of 21 lone landed Executes spend two charges (1 spends one, 2 none),
+  and no other ability ever spends two: Bloodthirst 41 of 41 spend one, Mortal Strike 28 of 29, white swings 292 of
+  306, Heroic Strike 25 of 27, Slam 4 of 4. The one lone avoided Execute spends two; avoided white swings (79 of 84)
+  and Bloodthirsts (3 of 3) spend one.
+- Execute, Rampage stacks: Rampage (30032) logs each stack as `applybuffstack`. Below 4 stacks, both lone landed
+  Executes add two stacks, against one for each of 12 Bloodthirsts and 61 of 70 white swings (7 none, 2 two), so only
+  weak support; at 4 stacks the one Execute adds one, as 21 of 21 white swings do.
