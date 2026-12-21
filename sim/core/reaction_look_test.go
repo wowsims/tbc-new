@@ -57,13 +57,15 @@ type reactionLookResult struct {
 // event. Idle, the gated spell is on the GCD and the rotation, with nothing else to cast, looks every reaction time.
 // Busy, the rotation casts a filler on each GCD, the events come 100 ms into a GCD, and the gated spell is off the GCD,
 // so between GCDs the rotation looks only at an event's look. With second, another event 50 ms after each, such as an
-// off-hand rage gain, draws a reaction of its own and changes nothing the line reads.
+// off-hand rage gain, draws a reaction of its own and changes nothing the line reads. With forced, the rotation looks
+// at the event's instant before the event, as a main-hand swing with a Heroic Strike to replace it does, so the event's
+// own pass, not ReactToEvent, sets its look.
 type reactionLookSetup struct {
-	busy, second bool
+	busy, second, forced bool
 }
 
 func (setup reactionLookSetup) String() string {
-	return Ternary(setup.busy, "busy", "idle") + Ternary(setup.second, ", second event", "")
+	return Ternary(setup.busy, "busy", "idle") + Ternary(setup.second, ", second event", "") + Ternary(setup.forced, ", forced look", "")
 }
 
 const reactionLookFight = time.Hour
@@ -124,6 +126,9 @@ func runReactionLooks(t *testing.T, check reactionCheck, setup reactionLookSetup
 	}
 	everyPeriodFrom(period+100*time.Millisecond, func(sim *Simulation) {
 		gated.CD.Reset()
+		if setup.forced {
+			fw.ReactToEvent(sim, false, false)
+		}
 		if check.icd {
 			aura.Icd.Use(sim)
 		}
@@ -183,7 +188,7 @@ func runReactionLooks(t *testing.T, check reactionCheck, setup reactionLookSetup
 func TestEventLookReadsItsOwnReaction(t *testing.T) {
 	const low, high, fixed = 150 * time.Millisecond, 350 * time.Millisecond, 250 * time.Millisecond
 	for _, check := range reactionChecks {
-		for _, setup := range []reactionLookSetup{{busy: true}, {busy: true, second: true}, {}, {second: true}} {
+		for _, setup := range []reactionLookSetup{{busy: true}, {busy: true, second: true}, {busy: true, forced: true}, {}, {second: true}, {forced: true}} {
 			ranged := runReactionLooks(t, check, setup, low, high)
 			control := runReactionLooks(t, check, setup, fixed, 0)
 			t.Logf("%s, %v: 150-350 ms: %d of %d reacting looks pass, %d events, mean delay %v; fixed 250 ms: %d of %d pass, mean delay %v",

@@ -187,9 +187,11 @@ func (unit *Unit) ReactToEvent(sim *Simulation, randomizeReactionTime bool, addR
 
 	if unit.NextRotationActionAt() > newEvaluationTime {
 		unit.SetRotationTimer(sim, newEvaluationTime)
-		if addReactionTime && !randomizeReactionTime {
-			unit.eventLookAt, unit.eventReaction = newEvaluationTime, unit.ReactionTime
-		}
+	}
+	// The look a reaction after the event reads that reaction, also when the pass the event ran at its instant set it
+	// there, as an idle rotation does after a pass at the swing that a Heroic Strike would replace.
+	if addReactionTime && !randomizeReactionTime && unit.NextRotationActionAt() == newEvaluationTime {
+		unit.eventLookAt, unit.eventReaction = newEvaluationTime, unit.ReactionTime
 	}
 }
 
