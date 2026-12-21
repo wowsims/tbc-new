@@ -60,6 +60,7 @@ type Dot struct {
 	affectedByRealHaste  bool // tick length are shortened based on real haste
 	hasteReducesDuration bool // does not gain additional ticks after a haste threshold, HasteAffectsDuration in dbc
 	isChanneled          bool
+	clipDelay            time.Duration // The channel's clip delay, drawn when it starts.
 }
 
 // Takes a new snapshot of this Dot's effects.
@@ -301,7 +302,17 @@ func (dot *Dot) periodicTick(sim *Simulation) {
 }
 
 func (dot *Dot) getChannelClipDelay() time.Duration {
-	return dot.Spell.Unit.ChannelClipDelay
+	return dot.clipDelay
+}
+
+// A person moves on after a channel a little sooner or later each time, so with a range set each channel draws its
+// clip delay from it when it starts, and every clip check of that channel reads the draw.
+func (dot *Dot) drawChannelClipDelay(sim *Simulation) {
+	unit := dot.Spell.Unit
+	dot.clipDelay = unit.ChannelClipDelay
+	if unit.channelClipDelayMax > unit.ChannelClipDelay {
+		dot.clipDelay = time.Duration(sim.RollWithLabel(float64(unit.ChannelClipDelay), float64(unit.channelClipDelayMax), "Channel Clip Delay"))
+	}
 }
 func (dot *Dot) ChannelCanBeInterrupted(sim *Simulation) bool {
 	if !dot.isChanneled {
@@ -336,6 +347,7 @@ func newDot(config Dot) *Dot {
 		}
 		sim.AddPendingAction(dot.tickAction)
 		if dot.isChanneled {
+			dot.drawChannelClipDelay(sim)
 			dot.Spell.Unit.ChanneledDot = dot
 		}
 	})

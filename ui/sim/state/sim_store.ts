@@ -110,7 +110,11 @@ export interface PlayerSlice {
 	// Per-spec proto; the generic is only known on Player<SpecType>.
 	specOptions: unknown;
 	reactionTime: number;
+	// Above reactionTime, each reaction the sim draws lies between the two; 0 keeps every one at reactionTime.
+	reactionTimeMax: number;
 	channelClipDelay: number;
+	// Above channelClipDelay, each channel's clip delay is drawn between the two; 0 keeps every one at channelClipDelay.
+	channelClipDelayMax: number;
 	inFrontOfTarget: boolean;
 	distanceFromTarget: number;
 	healingModel: HealingModel;
@@ -140,7 +144,9 @@ export const PLAYER_FIELDS = [
 	'talentsString',
 	'specOptions',
 	'reactionTime',
+	'reactionTimeMax',
 	'channelClipDelay',
+	'channelClipDelayMax',
 	'inFrontOfTarget',
 	'distanceFromTarget',
 	'healingModel',

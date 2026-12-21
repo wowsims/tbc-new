@@ -451,6 +451,7 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 	if apl.inLoop {
 		return
 	}
+	apl.unit.drawReactionTime(sim)
 
 	if apl.unit.IsChanneling() {
 		dot := apl.unit.ChanneledDot

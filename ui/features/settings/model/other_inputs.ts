@@ -3,7 +3,7 @@ import i18n from '@i18n/config';
 import { Player } from '@sim/player/player';
 import { emptyUnitReference } from '@sim/proto/utils';
 
-const INPUT_DELAY_FIELDS = ['reactionTime', 'channelClipDelay'] as const;
+const INPUT_DELAY_FIELDS = ['reactionTime', 'reactionTimeMax', 'channelClipDelay', 'channelClipDelayMax'] as const;
 // The healing-model inputs below are enabled only while the player is one of the
 // raid's tanks, so they have to re-evaluate on a tank-assignment change as well as
 // on their own value (the old `raid.changeEmitter` source covered both).
@@ -21,6 +21,18 @@ export const InputDelay = {
 	},
 };
 
+export const InputDelayMax = {
+	id: 'input-delay-max',
+	type: 'number' as const,
+	label: i18n.t('settings_tab.other.input_delay_max.label'),
+	labelTooltip: i18n.t('settings_tab.other.input_delay_max.tooltip'),
+	storeField: INPUT_DELAY_FIELDS,
+	getValue: (player: Player<any>) => player.getReactionTimeMax(),
+	setValue: (player: Player<any>, newValue: number) => {
+		player.setReactionTimeMax(newValue);
+	},
+};
+
 export const ChannelClipDelay = {
 	id: 'channel-clip-delay',
 	type: 'number' as const,
@@ -30,6 +42,18 @@ export const ChannelClipDelay = {
 	getValue: (player: Player<any>) => player.getChannelClipDelay(),
 	setValue: (player: Player<any>, newValue: number) => {
 		player.setChannelClipDelay(newValue);
+	},
+};
+
+export const ChannelClipDelayMax = {
+	id: 'channel-clip-delay-max',
+	type: 'number' as const,
+	label: i18n.t('settings_tab.other.channel_clip_delay_max.label'),
+	labelTooltip: i18n.t('settings_tab.other.channel_clip_delay_max.tooltip'),
+	storeField: INPUT_DELAY_FIELDS,
+	getValue: (player: Player<any>) => player.getChannelClipDelayMax(),
+	setValue: (player: Player<any>, newValue: number) => {
+		player.setChannelClipDelayMax(newValue);
 	},
 };
 

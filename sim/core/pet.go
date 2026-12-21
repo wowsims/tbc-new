@@ -102,7 +102,10 @@ func NewPet(config PetConfig) Pet {
 
 				StatDependencyManager: stats.NewStatDependencyManager(),
 
-				ReactionTime: config.Owner.ReactionTime,
+				ReactionTime:        config.Owner.ReactionTime,
+				reactionTimeMax:     config.Owner.reactionTimeMax,
+				ChannelClipDelay:    config.Owner.ChannelClipDelay,
+				channelClipDelayMax: config.Owner.channelClipDelayMax,
 
 				StartDistanceFromTarget: distanceFromTarget,
 				DistanceFromTarget:      distanceFromTarget,

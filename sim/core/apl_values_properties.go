@@ -19,8 +19,17 @@ func (rot *APLRotation) newValueChannelClipDelay(config *proto.APLValueChannelCl
 func (value *APLValueChannelClipDelay) Type() proto.APLValueType {
 	return proto.APLValueType_ValueTypeDuration
 }
+
+// During a channel, the channel's draw; otherwise the middle of the range, what the next channel draws on average.
 func (value *APLValueChannelClipDelay) GetDuration(sim *Simulation) time.Duration {
-	return value.unit.ChannelClipDelay
+	unit := value.unit
+	if unit.ChanneledDot != nil {
+		return unit.ChanneledDot.clipDelay
+	}
+	if unit.channelClipDelayMax > unit.ChannelClipDelay {
+		return (unit.ChannelClipDelay + unit.channelClipDelayMax) / 2
+	}
+	return unit.ChannelClipDelay
 }
 func (value *APLValueChannelClipDelay) String() string {
 	return "Channel Clip Delay()"

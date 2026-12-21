@@ -90,7 +90,9 @@ export function applyIndividualDefaults<SpecType extends Spec>(host: DefaultsHos
 
 		player.setDistanceFromTarget(config.defaults.other?.distanceFromTarget || 0);
 		player.setChannelClipDelay(config.defaults.other?.channelClipDelay || 0);
+		player.setChannelClipDelayMax(config.defaults.other?.channelClipDelayMax || 0);
 		player.setReactionTime(config.defaults.other?.reactionTime || 100);
+		player.setReactionTimeMax(config.defaults.other?.reactionTimeMax || 0);
 
 		host.reforger?.applyDefaults();
 
