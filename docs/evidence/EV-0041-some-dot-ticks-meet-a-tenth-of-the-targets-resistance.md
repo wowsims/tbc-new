@@ -22,7 +22,7 @@
 - Game build: not recorded (TBC Anniversary, public Warcraft Logs reports; the client build and hotfix are not in the
   logs)
 - Date: 2026-09-08 to 2026-12-17
-- Pull request: not recorded
+- Pull request: #616
 
 Take every landed damage event (hit types 1, 2, 16 and 17) that a player, or a player's pet or totem, deals to a member
 of the Illidari Council, to Supremus or to a Fel Stalker. Keep a periodic tick apart from a direct hit of the same
@@ -103,7 +103,7 @@ intervals are the 2.5% and 97.5% points of 1000 bootstrap draws over (report, ca
   read 8.7 against 24.1, the Fel Stalkers' Moonfire 3.0 against 28.9.
 - Immolate, Flame Shock and Moonfire, a tenth against a fixed amount: the extra coefficient over the level part is
   0.0465 [0.0376, 0.0564] on the Council in fire and 0.0355 [0.0283, 0.0421] on Supremus, against 0.0428 and 0.0317 at
-  a tenth of each target's resistance part (0.46 and 0.32). Flame Shock and Immolate read +0.0110 [−0.0012, +0.0245]
+  a tenth of each target's resistance part (0.43 and 0.32). Flame Shock and Immolate read +0.0110 [−0.0012, +0.0245]
   more on the Council than on Supremus, where a tenth gives +0.0111 and a fixed amount 0; 4% of the bootstrap draws
   fall at 0 or below.
 - Immolate, Flame Shock and Moonfire, fitted hit by hit: a tenth (no free parameter) gives a log likelihood of
@@ -118,6 +118,8 @@ intervals are the 2.5% and 97.5% points of 1000 bootstrap draws over (report, ca
   36.11% (99 hits).
 - Explosive Trap: its ticks on the Fel Stalkers read 4.34% [3.95, 4.68] (823 ticks, 10 hunters) and its direct hits
   37.99% (77 hits), f 0.117 [0.109, 0.129] (8 hunters with both).
+- Flamestrike and Explosive Trap together on the Fel Stalkers read +0.0090 [+0.0030, +0.0156] over a tenth, and their
+  step shape fits a tenth poorly (chi-square 16.1), so a tenth is not exact for every spell in this group.
 - Deadly Poison VII: its ticks meet a tenth, though the spell has no direct part. On the Council they read 13.06%
   [10.57, 14.76] (13 rogues), against 11.36% at a tenth and 57.27% at the whole resistance; the same rogues' Instant
   Poison reads 57.38%. f is 0.13 [0.08, 0.17] (4 rogues), and 4.29% on the Fel Stalkers gives about 0.12.
