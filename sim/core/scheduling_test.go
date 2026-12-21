@@ -652,6 +652,61 @@ func TestCooldownAheadOfAStepKeepsTheSequenceMark(t *testing.T) {
 	}
 }
 
+// The fake warrior with an explosive (a major cooldown with a cast time, on a 20 s cooldown), a DPS major
+// cooldown off the GCD on a one-minute cooldown, both ready at the pull, and an instant on the GCD.
+type cooldownTest struct {
+	*schedTest
+	explosive, dps, nuke           *Spell
+	explosiveAt, dpsAt, nukeAt     []time.Duration
+	explosivePriority, dpsPriority int32
+}
+
+func newCooldownTest(explosiveCastTime time.Duration, explosivePriority, dpsPriority int32) *cooldownTest {
+	ct := &cooldownTest{}
+	ct.schedTest = newSchedTest(func(_ *schedTest, char *Character) {
+		explosive := recordedSpellConfig(910440, &ct.explosiveAt)
+		explosive.Cast = CastConfig{DefaultCast: Cast{CastTime: explosiveCastTime}, CD: Cooldown{Timer: char.NewTimer(), Duration: 20 * time.Second}}
+		ct.explosive = char.RegisterSpell(explosive)
+		char.AddMajorCooldown(MajorCooldown{Spell: ct.explosive, Type: CooldownTypeDPS | CooldownTypeExplosive, Priority: explosivePriority})
+		dps := recordedSpellConfig(910441, &ct.dpsAt)
+		dps.Cast = CastConfig{CD: Cooldown{Timer: char.NewTimer(), Duration: time.Minute}}
+		ct.dps = char.RegisterSpell(dps)
+		char.AddMajorCooldown(MajorCooldown{Spell: ct.dps, Type: CooldownTypeDPS, Priority: dpsPriority})
+		ct.nuke = char.RegisterSpell(instantConfig(910442, &ct.nukeAt))
+	})
+	ct.fw.majorCooldownManager.finalize()
+	ct.fw.majorCooldownManager.reset(ct.sim)
+	ct.fw.UpdateMajorCooldowns()
+	return ct
+}
+
+func (ct *cooldownTest) autocastAction() APLActionImpl {
+	return ct.rot.newActionAutocastOtherCooldowns(&proto.APLActionAutocastOtherCooldowns{})
+}
+
+// Autocast takes the first ready cooldown the GCD rule lets fire, not the first ready one: an explosive sorted
+// first no longer holds back a cooldown that goes on a ready GCD, and a cooldown sorted first that waits for a
+// ready GCD no longer holds back an explosive that goes while the GCD runs.
+func TestAutocastSkipsACooldownThatCannotFireYet(t *testing.T) {
+	t.Run("an explosive sorted first, with the GCD ready", func(t *testing.T) {
+		ct := newCooldownTest(time.Second, 100, 0)
+		ct.start(ct.autocastAction())
+		ct.runUntil(0)
+		if !slices.Equal(ct.dpsAt, []time.Duration{0}) || len(ct.explosiveAt) != 0 {
+			t.Fatalf("the DPS cooldown should go at 0 on the ready GCD and the explosive wait, DPS at %v, explosive at %v", ct.dpsAt, ct.explosiveAt)
+		}
+	})
+
+	t.Run("a cooldown sorted first, with the GCD running", func(t *testing.T) {
+		ct := newCooldownTest(time.Second, 0, 100)
+		ct.start(ct.castOf(ct.nuke), ct.autocastAction())
+		ct.runUntil(time.Second)
+		if !slices.Equal(ct.explosiveAt, []time.Duration{time.Second}) {
+			t.Fatalf("the explosive should start at 0 in the instant's GCD and land at 1 s, landed at %v", ct.explosiveAt)
+		}
+	})
+}
+
 // A rotation with a move keeps looking through the GCD once an event wakes it: after an event at 0.5 s under the
 // GCD of the instant cast at the pull (as an Auto Shot, a swing or a proc would), a walk whose condition turns true
 // at 0.9 s starts then rather than at the GCD's end.
