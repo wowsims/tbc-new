@@ -1,4 +1,4 @@
-import { ItemQuality, ItemRandomSuffix } from '@generated/proto/common';
+import { ItemQuality, ItemRandomSuffix, ItemSlot } from '@generated/proto/common';
 import { UIEnchant as Enchant, UIGem as Gem, UIItem as Item } from '@generated/proto/ui';
 import i18n from '@i18n/config';
 import { ActionId } from '@sim/proto/action_id';
@@ -31,6 +31,12 @@ export interface GearData {
 	getEquippedItem: () => EquippedItem | null;
 	// Fires when the equipped item for this slot changes.
 	subscribe: StoreSubscribe;
+	// Each pick adds an item rather than replacing one, so the picker offers items only, with nothing to remove.
+	addOnly?: boolean;
+	// The slots whose items the list merges, each item once at its first listing slot's EP. The opened slot alone when absent.
+	itemSlots?: readonly ItemSlot[];
+	// The list leaves out an item this answers false for. Every item of the listed slots when absent.
+	listsItem?: (item: Item) => boolean;
 }
 
 export enum SelectorModalTabs {

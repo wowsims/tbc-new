@@ -33,7 +33,7 @@ vi.mock('@sim/proto/items', async () => {
 
 vi.mock('@sim/bulk/utils', async () => {
 	const actual = await vi.importActual<typeof import('@sim/bulk/utils')>('@sim/bulk/utils');
-	return { ...actual, getBulkPlayerCanDualWield: () => true };
+	return { ...actual, getBulkPlayerCanDualWield: () => true, getBulkPlayerHands: () => ({ canDualWield: true, splitsOffHand: false }) };
 });
 
 const { BulkPickerGroups } = await import('./BulkPickerGroups');
