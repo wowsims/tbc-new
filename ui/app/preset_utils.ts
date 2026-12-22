@@ -64,7 +64,7 @@ const makePresetGearHelper = (name: string, gear: EquipmentSpec, options: Preset
 		gear,
 		enableWhen: !!conditions.length ? (player: Player<any>) => conditions.every(cond => cond(player)) : undefined,
 		onLoad: options?.onLoad,
-		// TBC-only: the gear tab groups its preset chips by phase and named group.
+		// The gear tab groups its preset chips by phase and named group.
 		phase: options.phase,
 		group: options.group,
 	};
@@ -101,8 +101,8 @@ const makePresetEpWeightHelper = (name: string, epWeights: Stats, options?: Pres
 	};
 };
 
-// JSON shape for presets/ep/*.ep.json. Enum keys are stored as names (e.g. "StatCritRating") so
-// they stay stable across proto regenerations, rather than as the numeric enum values.
+// JSON shape for an EP preset read from a file. Enum keys are stored as names so they stay stable across
+// proto regenerations.
 export type PresetEpWeightsJson = {
 	name: string;
 	stats?: Partial<Record<keyof typeof Stat, number>>;
@@ -212,6 +212,8 @@ export const makePresetItemSwapGearHelper = (name: string, itemSwap: ItemSwap): 
 	};
 };
 
+// The tank specs' encounter builds state no spec options and do set where the player stands, so every file with a
+// player sets the player's settings.
 const makePresetSettingsHelper = (name: string, spec: Spec, simSettings: IndividualSimSettings): PresetSettings => {
 	const settings: PresetSettings = { name };
 
@@ -237,8 +239,8 @@ const makePresetSettingsHelper = (name: string, spec: Spec, simSettings: Individ
 		};
 
 		// proto3 cannot tell an absent scalar from a zero one, so a JSON that never mentions these
-		// timings parses to 0 for both. Leaving the field out here is what lets `applyBuild` keep a
-		// `typeof === 'number'` guard and so still honour a hand-written preset that means 0.
+		// timings parses to 0 for both. Leaving the field out here lets `applyBuild` still honour a
+		// hand-written preset that means 0.
 		// A build that states its reaction or clip delay states its top with it, so a fixed one over a ranged default
 		// stays fixed.
 		if (simSettings.player.reactionTimeMs) {
@@ -290,7 +292,7 @@ export const makePresetBuildFromJSON = (
 	{ settings: customSimSettings, ...customBuildOptions }: PresetBuildOptions = {},
 	options?: PresetOptionsBase,
 ): PresetBuild => {
-	const simSettings = IndividualSimSettings.fromJson(json);
+	const simSettings = IndividualSimSettings.fromJson(json, { ignoreUnknownFields: true });
 	const buildConfig: PresetBuildOptions = {};
 
 	if (simSettings.player) {
@@ -302,7 +304,9 @@ export const makePresetBuildFromJSON = (
 			buildConfig.talents = makePresetTalents(name, SavedTalents.create({ talentsString: simSettings.player?.talentsString }), options);
 		}
 
-		if (simSettings.player?.rotation && simSettings.player?.rotation.type !== APLRotationType.TypeAuto) {
+		if (simSettings.player?.rotation?.type === APLRotationType.TypeAuto) {
+			buildConfig.rotationType = APLRotationType.TypeAuto;
+		} else if (simSettings.player?.rotation) {
 			buildConfig.rotation = makePresetRotationHelper(name, SavedRotation.create({ rotation: simSettings.player.rotation }), options);
 		}
 	}
