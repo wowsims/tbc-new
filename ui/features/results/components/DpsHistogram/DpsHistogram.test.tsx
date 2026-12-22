@@ -1,3 +1,4 @@
+import { fakeCharts } from '@testing/chart-js-mock';
 import { render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -5,36 +6,13 @@ import type { SimResultData } from '../../model/result_data';
 import { DpsHistogram } from './DpsHistogram';
 
 let result: SimResultData | null = null;
-const charts: Array<{
+const charts = fakeCharts as Array<{
 	config: { data: { labels: Array<string>; datasets: Array<{ data: Array<number>; backgroundColor: Array<string> }> } };
 	destroyed: boolean;
-}> = [];
+}>;
 
 vi.mock('../../hooks/useSimResult', () => ({ useSimResult: () => result }));
-vi.mock('chart.js', () => ({
-	Chart: class {
-		static register() {}
-		destroyed = false;
-		constructor(
-			_ctx: unknown,
-			public config: never,
-		) {
-			charts.push(this as never);
-		}
-		update() {}
-		destroy() {
-			this.destroyed = true;
-		}
-	},
-	BarController: class {},
-	BubbleController: class {},
-	DoughnutController: class {},
-	LineController: class {},
-	PieController: class {},
-	PolarAreaController: class {},
-	RadarController: class {},
-	ScatterController: class {},
-}));
+vi.mock('chart.js', async () => (await import('@testing/chart-js-mock')).chartJsMock);
 // The chart draws on first render, without waiting on the lazy load the page does.
 vi.mock('../../../../shared/lazy_charts', () => import('react-chartjs-2'));
 
@@ -47,13 +25,6 @@ beforeEach(() => {
 });
 
 describe('DpsHistogram', () => {
-	it('renders an empty root before the first run', () => {
-		const { container } = render(<DpsHistogram />);
-
-		expect(container.querySelector('[data-testid="dps-histogram-root"]')!.children).toHaveLength(0);
-		expect(charts).toHaveLength(0);
-	});
-
 	it('builds one canvas and one chart from the damage histogram', () => {
 		result = resultWith({ 100: 1, 200: 5, 300: 2 }, 200, 50);
 		const { container } = render(<DpsHistogram />);

@@ -1,18 +1,24 @@
 import { Tabs } from '@base-ui/react/tabs';
 import { SimRun, SimRunData } from '@generated/proto/ui';
 import i18n from '@i18n/config';
+import { LOCAL_STORAGE_PREFIX } from '@sim/constants/other';
 import { useSimHost } from '@sim/context/SimHostContext';
 import { useDisplayMetrics } from '@sim/hooks/useDisplayMetrics';
 import { SimResult } from '@sim/proto/sim_result';
 import { subscribeSimSettingsChange } from '@sim/state/subscriptions';
 import { isDevMode } from '@sim/utils/env';
+import { BooleanPicker } from '@ui-kit/BooleanPicker';
 import { Button } from '@ui-kit/Button';
+import { useLocalStorageState } from '@ui-kit/hooks/useLocalStorageState';
 import { useStickyToolbar } from '@ui-kit/hooks/useStickyToolbar';
+import { useWideLayout } from '@ui-kit/hooks/useWideLayout';
 import { TabPanels } from '@ui-kit/TabNav';
 import clsx from 'clsx';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { trackEvent } from '../../../../tracking/utils';
+import { GroupRanksContext } from '../../context/GroupRanksContext';
+import { NAMES_SHOWN, ShowNamesContext } from '../../context/ShowNamesContext';
 import { useSimResult } from '../../hooks/useSimResult';
 import type { SimResultsManager } from '../../model/results_manager';
 import { AuraMetricsTable } from '../AuraMetricsTable';
@@ -25,10 +31,104 @@ import { ResourceMetricsTable } from '../ResourceMetricsTable';
 import { ALL_UNITS, hasTarget, ResultsFilter, simResultFilter } from '../ResultsFilter';
 import { ThreatMetricsTable } from '../ThreatMetricsTable';
 import { Timeline } from '../Timeline';
+import { DrStickySlotContext } from './context/DrStickySlotContext';
 import { DetailedResultsPane } from './DetailedResultsPane';
 import { DetailedResultsTabs } from './DetailedResultsTabs';
-import { DrStickySlotContext } from './DrStickySlotContext';
-import { DEFAULT_DETAILED_RESULTS_TAB, DETAILED_RESULTS_TABS } from './utils';
+import { DEFAULT_DETAILED_RESULTS_TAB, DETAILED_RESULTS_TABS, type DetailedResultsTabConfig } from './utils';
+
+// The viewer's choice, shared by every spec page.
+const GROUP_RANKS_STORAGE_KEY = `${LOCAL_STORAGE_PREFIX}_results-group-ranks.v1`;
+// Below `lg` the metrics tables show only the icons until a Name header folds the names out, in every table at once.
+const SHOW_NAMES_STORAGE_KEY = `${LOCAL_STORAGE_PREFIX}_results-show-names.v1`;
+
+const parseFlag = (value: unknown): boolean | undefined => (typeof value === 'boolean' ? value : undefined);
+
+export interface DetailedResultsViewProps {
+	tabs: ReadonlyArray<DetailedResultsTabConfig>;
+	activeId: string;
+	onActiveIdChange: (id: string) => void;
+	hasResults: boolean;
+	iterationDisabled: boolean;
+	deathDisabled: boolean;
+	onSimulateIteration: () => void;
+	onSimulateDeath: () => void;
+	targetPicker: ReactNode;
+	/** Whether the tables of the tabs marked `groupsRanks` join the ranks of a spell under one row. */
+	groupRanks: boolean;
+	onGroupRanksChange: (groupRanks: boolean) => void;
+	/** One `DetailedResultsPane` per tab, its value the tab's id. */
+	children: ReactNode;
+}
+
+export const DetailedResultsView = ({
+	tabs,
+	activeId,
+	onActiveIdChange,
+	hasResults,
+	iterationDisabled,
+	deathDisabled,
+	onSimulateIteration,
+	onSimulateDeath,
+	targetPicker,
+	groupRanks,
+	onGroupRanksChange,
+	children,
+}: DetailedResultsViewProps) => {
+	const { ref: toolbarRef, stuck, className: stickyToolbarClassName } = useStickyToolbar<HTMLDivElement>();
+	const [stickySlot, setStickySlot] = useState<HTMLElement | null>(null);
+	const activeTab = tabs.find(tab => tab.id === activeId);
+
+	return (
+		<div data-testid="detailed-results-manager-root" className="flex flex-col *:min-h-0">
+			<div data-testid="detailed-results-controls-div" className="mb-2 flex">
+				<Button data-testid="detailed-results-1-iteration-button" disabled={iterationDisabled} onClick={onSimulateIteration}>
+					{i18n.t('results_tab.details.sim_1_iteration')}
+				</Button>
+				<Button className="ml-2" disabled={deathDisabled} onClick={onSimulateDeath}>
+					{i18n.t('results_tab.details.sim_1_death')}
+				</Button>
+			</div>
+			<DrStickySlotContext.Provider value={stickySlot}>
+				<Tabs.Root
+					className="group/dr flex scroll-mt-sim-header flex-col"
+					data-testid="dr-root"
+					data-no-results={!hasResults ? '' : undefined}
+					value={activeId}
+					onValueChange={next => onActiveIdChange(String(next))}>
+					<div ref={toolbarRef} data-testid="dr-toolbar" className={clsx(stickyToolbarClassName, 'flex-col')} data-stuck={stuck ? '' : undefined}>
+						<div data-testid="dr-toolbar-row" className="flex min-h-0 w-full items-center max-lg:flex-wrap">
+							<div data-testid="results-filter" className="flex min-h-0 items-center">
+								{targetPicker}
+								{activeTab?.groupsRanks && (
+									<BooleanPicker
+										id="results-group-ranks"
+										className="ml-4 group-data-no-results/dr:hidden"
+										label={i18n.t('results_tab.details.group_ranks')}
+										layout="inline"
+										value={groupRanks}
+										onChange={onGroupRanksChange}
+									/>
+								)}
+							</div>
+							<div className="min-h-0 grow" />
+							<DetailedResultsTabs tabs={tabs} />
+						</div>
+						<div ref={setStickySlot} data-testid="dr-sticky-slot" />
+					</div>
+					<TabPanels data-testid="dr-tab-content">
+						<div
+							id="noResultsTab"
+							data-active
+							className="col-start-1 row-start-1 flex items-center justify-center p-6 text-base opacity-100 transition-opacity duration-150 ease-linear group-not-data-no-results/dr:hidden">
+							{i18n.t('results_tab.details.no_results')}
+						</div>
+						<GroupRanksContext.Provider value={groupRanks}>{children}</GroupRanksContext.Provider>
+					</TabPanels>
+				</Tabs.Root>
+			</DrStickySlotContext.Provider>
+		</div>
+	);
+};
 
 export interface DetailedResultsProps {
 	resultsManager: SimResultsManager;
@@ -53,13 +153,14 @@ export const DetailedResults = ({ resultsManager }: DetailedResultsProps) => {
 		[showDamage, showThreat, showHealing],
 	);
 
-	const [activeId, setActiveId] = useState<string>(DEFAULT_DETAILED_RESULTS_TAB);
+	const [activeId, setActiveId] = useState<string>(() => (host.player.getPlayerSpec().isHealingSpec ? 'healingTab' : DEFAULT_DETAILED_RESULTS_TAB));
 	const [deathDisabled, setDeathDisabled] = useState(true);
 	const [target, setTarget] = useState(ALL_UNITS);
+	const [groupRanks, setGroupRanks] = useLocalStorageState(GROUP_RANKS_STORAGE_KEY, parseFlag, () => true);
+	const [showNames, setShowNames] = useLocalStorageState(SHOW_NAMES_STORAGE_KEY, parseFlag, () => false);
+	const wide = useWideLayout();
 	const hasResults = useSimResult() !== null;
 
-	const { ref: toolbarRef, stuck, className: stickyToolbarClassName } = useStickyToolbar<HTMLDivElement>();
-	const [stickySlot, setStickySlot] = useState<HTMLElement | null>(null);
 	// `updateResults` is bound to the emitter, not to the filter, so the selection it reads is a ref.
 	const targetRef = useRef(target);
 	// What the last emit already carried, so the reset below does not queue a second one.
@@ -100,10 +201,8 @@ export const DetailedResults = ({ resultsManager }: DetailedResultsProps) => {
 			if (currentSimResult.current == null) {
 				resultsEmitter.emit(null);
 			} else {
-				// A run with fewer targets than the last one drops the selection, and it happens here
-				// rather than in the filter: the emit below is what every metrics table reads, and a
-				// component-level effect would let one render through pointing at a target this
-				// result does not have.
+				// A run with fewer targets than the last one drops the selection here: a component-level
+				// effect would let one render through pointing at a target this result does not have.
 				if (!hasTarget(currentSimResult.current, targetRef.current)) {
 					targetRef.current = ALL_UNITS;
 					emittedTarget.current = ALL_UNITS;
@@ -137,8 +236,7 @@ export const DetailedResults = ({ resultsManager }: DetailedResultsProps) => {
 		[resultsManager, releaseEditedSeed, updateResults],
 	);
 
-	// The filter's `changeEmitter`, whose only subscriber this was: picking a target re-emits the
-	// last run under the new filter. Guarded on the value rather than on a mount flag, so a change
+	// Picking a target re-emits the last run under the new filter. Guarded on the value rather than on a mount flag, so a change
 	// of `updateResults` cannot fire it on its own.
 	useEffect(() => {
 		if (emittedTarget.current === target) return;
@@ -168,97 +266,69 @@ export const DetailedResults = ({ resultsManager }: DetailedResultsProps) => {
 	};
 
 	return (
-		<div data-testid="detailed-results-manager-root" className="flex flex-col *:min-h-0">
-			<div data-testid="detailed-results-controls-div" className="mb-3 flex">
-				<Button
-					data-testid="detailed-results-1-iteration-button"
-					disabled={host.disabled}
-					onClick={() => {
-						trackEvent({ action: 'sim', category: 'simulate', label: 'once' });
-						void host.runSingleIteration();
-					}}>
-					{i18n.t('results_tab.details.sim_1_iteration')}
-				</Button>
-				<Button className="ml-3" disabled={deathDisabled} onClick={onSimulateDeath}>
-					{i18n.t('results_tab.details.sim_1_death')}
-				</Button>
-			</div>
-			<DrStickySlotContext.Provider value={stickySlot}>
-				<Tabs.Root
-					className="group/dr flex scroll-mt-sim-header flex-col"
-					data-testid="dr-root"
-					data-no-results={!hasResults ? '' : undefined}
-					value={activeId}
-					onValueChange={next => setActiveId(String(next))}>
-					<div ref={toolbarRef} data-testid="dr-toolbar" className={clsx(stickyToolbarClassName, 'flex-col')} data-stuck={stuck ? '' : undefined}>
-						<div data-testid="dr-toolbar-row" className="flex min-h-0 w-full items-center">
-							<div data-testid="results-filter" className="flex min-h-0 items-center">
-								<ResultsFilter
-									target={target}
-									onTargetChange={next => {
-										targetRef.current = next;
-										setTarget(next);
-									}}
-								/>
-							</div>
-							<div className="min-h-0 grow" />
-							<DetailedResultsTabs tabs={visibleTabs} />
-						</div>
-						<div ref={setStickySlot} data-testid="dr-sticky-slot" />
-					</div>
-					<TabPanels data-testid="dr-tab-content">
-						<div
-							id="noResultsTab"
-							data-active
-							className="col-start-1 row-start-1 flex items-center justify-center p-6 text-base opacity-100 transition-opacity duration-150 ease-linear group-not-data-no-results/dr:hidden">
-							{i18n.t('results_tab.details.no_results')}
-						</div>
-						{showDamage && (
-							<DetailedResultsPane
-								id="damageTab"
-								className="[&_.ui-metrics-table]:text-xs"
-								contentTestId="damage-spell-metrics"
-								topline
-								histogram>
-								<DamageMetricsTable />
-							</DetailedResultsPane>
-						)}
-						{showThreat && (
-							<DetailedResultsPane id="threatTab" className="[&_.ui-metrics-table]:text-xs" contentTestId="threat-metrics" topline>
-								<ThreatMetricsTable />
-							</DetailedResultsPane>
-						)}
-						{showHealing && (
-							<DetailedResultsPane id="healingTab" className="[&_.ui-metrics-table]:text-xs" contentTestId="healing-spell-metrics" topline>
-								<HealingMetricsTable />
-							</DetailedResultsPane>
-						)}
-						{showThreat && (
-							<DetailedResultsPane id="damageTakenTab" contentTestId="dtps-metrics" topline>
-								<DtpsMetricsTable />
-							</DetailedResultsPane>
-						)}
-						<DetailedResultsPane id="buffsTab" contentTestId="buff-aura-metrics">
-							<AuraMetricsTable useDebuffs={false} />
-						</DetailedResultsPane>
-						<DetailedResultsPane id="debuffsTab" contentTestId="debuff-aura-metrics">
-							<AuraMetricsTable useDebuffs={true} />
-						</DetailedResultsPane>
-						<DetailedResultsPane id="castsTab" contentTestId="cast-metrics">
-							<CastMetricsTable />
-						</DetailedResultsPane>
-						<DetailedResultsPane id="resourcesTab" contentTestId="resource-metrics">
-							<ResourceMetricsTable />
-						</DetailedResultsPane>
-						<DetailedResultsPane id="timelineTab" contentTestId="timeline" filling>
-							<Timeline active={activeId === 'timelineTab'} />
-						</DetailedResultsPane>
-						<DetailedResultsPane id="logTab" contentTestId="log">
-							<LogRunner active={activeId === 'logTab'} />
-						</DetailedResultsPane>
-					</TabPanels>
-				</Tabs.Root>
-			</DrStickySlotContext.Provider>
-		</div>
+		<ShowNamesContext.Provider value={wide ? NAMES_SHOWN : { shown: showNames, toggle: () => setShowNames(!showNames) }}>
+			<DetailedResultsView
+				tabs={visibleTabs}
+				activeId={activeId}
+				onActiveIdChange={setActiveId}
+				hasResults={hasResults}
+				iterationDisabled={host.disabled}
+				deathDisabled={deathDisabled}
+				onSimulateIteration={() => {
+					trackEvent({ action: 'sim', category: 'simulate', label: 'once' });
+					void host.runSingleIteration();
+				}}
+				onSimulateDeath={onSimulateDeath}
+				targetPicker={
+					<ResultsFilter
+						target={target}
+						onTargetChange={next => {
+							targetRef.current = next;
+							setTarget(next);
+						}}
+					/>
+				}
+				groupRanks={groupRanks}
+				onGroupRanksChange={setGroupRanks}>
+				{showDamage && (
+					<DetailedResultsPane id="damageTab" className="[&_.ui-metrics-table]:text-xs" topline histogram>
+						<DamageMetricsTable />
+					</DetailedResultsPane>
+				)}
+				{showThreat && (
+					<DetailedResultsPane id="threatTab" className="[&_.ui-metrics-table]:text-xs" topline>
+						<ThreatMetricsTable />
+					</DetailedResultsPane>
+				)}
+				{showHealing && (
+					<DetailedResultsPane id="healingTab" className="[&_.ui-metrics-table]:text-xs" topline>
+						<HealingMetricsTable />
+					</DetailedResultsPane>
+				)}
+				{showThreat && (
+					<DetailedResultsPane id="damageTakenTab" topline>
+						<DtpsMetricsTable />
+					</DetailedResultsPane>
+				)}
+				<DetailedResultsPane id="buffsTab">
+					<AuraMetricsTable useDebuffs={false} />
+				</DetailedResultsPane>
+				<DetailedResultsPane id="debuffsTab">
+					<AuraMetricsTable useDebuffs={true} />
+				</DetailedResultsPane>
+				<DetailedResultsPane id="castsTab">
+					<CastMetricsTable />
+				</DetailedResultsPane>
+				<DetailedResultsPane id="resourcesTab">
+					<ResourceMetricsTable />
+				</DetailedResultsPane>
+				<DetailedResultsPane id="timelineTab" filling>
+					<Timeline active={activeId === 'timelineTab'} />
+				</DetailedResultsPane>
+				<DetailedResultsPane id="logTab">
+					<LogRunner active={activeId === 'logTab'} />
+				</DetailedResultsPane>
+			</DetailedResultsView>
+		</ShowNamesContext.Provider>
 	);
 };

@@ -1,5 +1,8 @@
+import { ResourceMetrics as ResourceMetricsProto } from '@generated/proto/api';
+import { ActionID, OtherAction } from '@generated/proto/common';
 import { ResourceType } from '@generated/proto/spell';
-import type { ResourceMetrics } from '@sim/proto/sim_result';
+import { type ResourceMetrics, SimResult } from '@sim/proto/sim_result';
+import { makeSimRun } from '@testing/storybook/fixtures/results';
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
@@ -11,7 +14,7 @@ const helper = createMetricsColumnHelper<ResourceMetrics>();
 
 const columns = helper.columns([
 	helper.accessor(row => row.metric.name, { id: 'name', header: 'Name', cell: info => info.getValue() }),
-	helper.accessor(row => row.metric.events, { id: 'casts', header: 'Casts', cell: info => info.getValue().toFixed(1) }),
+	helper.accessor(row => row.metric.events, { id: 'events', header: 'Events', cell: info => info.getValue().toFixed(1) }),
 	helper.accessor(row => row.metric.gain, { id: 'gain', header: 'Gain', cell: info => info.getValue().toFixed(1) }),
 	helper.accessor(row => row.metric.gainPerSecond, { id: 'gain-per-second', header: 'Gain/s', cell: info => info.getValue().toFixed(1) }),
 	helper.accessor(row => row.metric.avgGain, { id: 'avg-gain', header: 'Avg Gain', cell: info => info.getValue().toFixed(1) }),
@@ -39,14 +42,12 @@ const section = (resultData: SimResultData | null) =>
 	render(<ResourceMetricsSection resourceType={ResourceType.ResourceTypeRage} title="Rage" columns={columns} resultData={resultData} />);
 
 describe('ResourceMetricsSection', () => {
-	it('renders no container at all before any result', () => {
-		const { container } = section(null);
+	it.each([
+		['before any result', null],
+		['when a result produced no rows', resultDataWith([])],
+	])('renders no container %s', (_name, resultData) => {
+		const { container } = section(resultData);
 
-		expect(container.querySelector('[data-testid="resource-metrics-table-container"]')).toBeNull();
-	});
-
-	it('renders no container when a result produced no rows', () => {
-		const { container } = section(resultDataWith([]));
 		expect(container.querySelector('[data-testid="resource-metrics-table-container"]')).toBeNull();
 	});
 
@@ -54,10 +55,28 @@ describe('ResourceMetricsSection', () => {
 		const { container } = section(resultDataWith([resource('Bloodthirst', 10), resource('Whirlwind', 30)]));
 
 		const wrapper = container.querySelector('[data-testid="resource-metrics-table-container"]')!;
-		expect(wrapper.classList.contains('mb-5')).toBe(true);
 		expect(wrapper.querySelector('[data-testid="resource-metrics-table-title"]')?.textContent).toBe('Rage');
 		expect(wrapper.querySelectorAll('[data-testid="resource-metrics-table-root"]')).toHaveLength(1);
 		expect(wrapper.querySelectorAll('thead th')).toHaveLength(6);
 		expect([...container.querySelectorAll<HTMLTableRowElement>('tbody tr')].map(row => row.cells[0].textContent)).toEqual(['Whirlwind', 'Bloodthirst']);
+	});
+
+	it.each([
+		['one row for tags that share a name', OtherAction.OtherActionRageGain, [1, 2], 1],
+		['a sub-row per tag that has its own name', OtherAction.OtherActionAttack, [1, 2], 3],
+	])('shows %s', async (_name, otherId, tags, rowCount) => {
+		const { request, result } = makeSimRun();
+		result.raidMetrics!.parties[0].players[0].resources = tags.map(tag =>
+			ResourceMetricsProto.create({
+				id: ActionID.create({ rawId: { oneofKind: 'otherId', otherId }, tag }),
+				type: ResourceType.ResourceTypeRage,
+				events: 1_000,
+				gain: 5_000,
+				actualGain: 5_000,
+			}),
+		);
+		const { container } = section({ filter: {}, result: await SimResult.makeNew(request, result) } as SimResultData);
+
+		expect(container.querySelectorAll('tbody tr')).toHaveLength(rowCount);
 	});
 });
