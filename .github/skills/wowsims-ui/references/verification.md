@@ -38,7 +38,7 @@ What each one is actually for:
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | `type-check`      | broken specifiers, alias mismatches, spec-config shape drift                                                               | a legal import that violates the layer direction                                |
 | `lint:js`         | layer violations (`no-restricted-imports`), browser globals in `ui/sim` and feature models, hook-rule breaks, import order | anything not listed in `.oxlintrc.json` — `categories.correctness` is **off**   |
-| `test:unit`       | component and helper behaviour, the store hooks' gating, and the two tree-wide gates below                                 | anything without a `.test.ts(x)` beside it, and warnings — see the last section |
+| `test:unit`       | component and helper behaviour, the store hooks' gating, and the tree-wide gates below                                     | anything without a `.test.ts(x)` beside it, and warnings — see the last section |
 | `test:locales`    | a locale key with no matching property in its `additionalProperties: false` schema                                         | a key the schema allows and no locale file defines                              |
 | `test:snapshots`  | (no script here) the store notification contract, then serialization drift across every spec                               | rendering                                                                       |
 | `fmt`             | formatting across the repo, markdown included — `assets/**` and `**/test-fixtures/*.json` are the ignored trees            | anything `.gitignore` already hides, which is how generated output escapes it   |
@@ -66,12 +66,14 @@ absent from a fresh checkout; the other three `*_auto_gen.ts` are tracked.
 `dist/tbc/lib.wasm.gz`, `ui/generated/proto/api.ts` and the asset copies — so the build type-checks
 a second time, through make, never by calling `vite build` directly.
 
-Two of `test:unit`'s files are tree-wide gates rather than component tests, and they are the only
+Some of `test:unit`'s files are tree-wide gates rather than component tests, and they are the only
 thing enforcing what they check: `ui/canonical_classes.test.ts` (no non-canonical Tailwind tokens,
-no `var(...)` inside a class token) and `ui/no_class_hooks.test.ts` (no class hooks, no retired
-vanilla class names, no `[data-testid]` styling). Both run under `// @vitest-environment node` —
-they read the tree off disk and need no DOM — and both read data files beside them,
-`ui/retired_class_names.json` and `ui/class_hook_allowlist.json`.
+no `var(...)` inside a class token, no odd spacing step), `ui/no_class_hooks.test.ts` (no class hooks,
+no retired vanilla class names, no `[data-testid]` styling), `ui/no_raw_controls.test.ts` (no raw
+`<a>` or `<button>` in `ui/features`, `ui/app` or `ui/specs`) and
+`ui/no_testid_wrappers.test.ts` (no element that exists only to carry a test id). They run under
+`// @vitest-environment node`: they read the tree off disk and need no DOM. The class gates read the
+data files beside them, `ui/retired_class_names.json` and `ui/class_hook_allowlist.json`.
 
 **The one thing CI does not run is the snapshot harness**, which is developer-local and not on this
 tree at all. A golden diff still reaches master green.
