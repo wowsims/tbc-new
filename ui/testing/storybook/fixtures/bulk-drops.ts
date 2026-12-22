@@ -1,5 +1,8 @@
+import type { BulkResultRowViewProps } from '@features/bulk/components/BulkResults/BulkResultRow';
+import type { DropsItemLabelProps } from '@features/bulk/components/DropsItemLabel';
+import type { DropsSourceCardViewProps } from '@features/bulk/components/DropsSourceCard';
 import { dropsItemKey, type DropsItemList, dropsItemList, dropsUsableItems } from '@features/bulk/model/drops/items';
-import { dropsItemSourceKeys, type DropsNames, type DropsSourceNode, dropsSourceTree } from '@features/bulk/model/drops/sources';
+import { dropsItemSourceKeys, type DropsNames, type DropsQuickPick, type DropsSourceNode, dropsSourceTree } from '@features/bulk/model/drops/sources';
 import { rankEncounterResults } from '@features/bulk/model/results/results';
 import { DistributionMetrics, PrecisionMetric } from '@generated/proto/api';
 import {
@@ -204,6 +207,13 @@ export const dropsItemListFixture = (): DropsItemList => {
 /** The Sources tree with the dungeon bosses selected. */
 export const dropsSelectedKeysFixture = (): ReadonlySet<string> => new Set(DUNGEON_KEYS);
 
+export const dropsQuickPicksFixture = (): DropsQuickPick[] => [
+	{ id: `drop:${KARAZHAN}`, label: 'Karazhan', keys: [] },
+	{ id: 'heroic_dungeons', label: 'Heroic dungeons', keys: [] },
+	{ id: 'all_dungeons', label: 'All dungeons', keys: [] },
+	{ id: 'world_drops', label: 'World drops', keys: [] },
+];
+
 export const DROPS_CURRENT_DPS = 750;
 export const DROPS_ITERATIONS = 10_000;
 
@@ -281,4 +291,93 @@ export const dropsResultsFixture = (): { dropsResults: BulkEncounterResults[]; d
 		dropsResults: [{ name: '', isCurrent: true, duration: 180, durationVariation: 5, results }],
 		dropsRunSources: [...dropsSelectedKeysFixture()].sort(),
 	};
+};
+
+const PCT_DELTA = (text: string, tone: 'positive' | 'negative' | null) => ({ text, tone });
+
+/** The Sources view's cards: a top card, a card with a worn item, and one with no upgrade. */
+export const dropsCardsFixture = (): DropsSourceCardViewProps[] => {
+	const items = new Map(dropsItemsFixture().map(item => [item.id, item]));
+	// The database's item with its own icon, and its name.
+	const entry = (id: number, icon: string) => ({ itemId: id, item: { ...items.get(id)!, icon }, randomSuffix: null, name: items.get(id)!.name });
+	const base = { filtering: false, onFilter: () => {} };
+	return [
+		{
+			...base,
+			rank: 1,
+			label: { label: 'Warp Splinter', detail: 'The Botanica' },
+			strip: [
+				{ ...entry(FELSTRIKER, 'inv_sword_39'), gainPct: 4, upgrade: true },
+				{ ...entry(WORN_ITEM_ID, 'inv_weapon_halberd_04'), gainPct: null, upgrade: false },
+			],
+			best: { value: 780, pct: 4 },
+			upgrades: 1,
+			total: 2,
+		},
+		{
+			...base,
+			rank: 2,
+			label: { label: 'High Botanist Freywinn', detail: 'The Botanica' },
+			strip: [
+				{ ...entry(MARK, 'inv_jewelry_ring_36'), gainPct: 2, upgrade: true },
+				{ ...entry(REIVER, 'inv_gauntlets_29'), gainPct: 0.4, upgrade: true },
+			],
+			best: { value: 765, pct: 2 },
+			upgrades: 2,
+			total: 2,
+		},
+		{
+			...base,
+			rank: null,
+			label: { label: 'Commander Sarannis', detail: 'The Botanica' },
+			strip: [{ ...entry(BLACKBLADE, 'inv_sword_43'), gainPct: -0.27, upgrade: false }],
+			best: null,
+			upgrades: 0,
+			total: 1,
+		},
+	];
+};
+
+/** A Drops result row's view props, and the label of the item it adds, which is null on the current gear's row. */
+export type DropsRowFixture = Pick<BulkResultRowViewProps, 'avg' | 'plusMinus' | 'isBase' | 'delta' | 'significance'> & {
+	label: DropsItemLabelProps | null;
+};
+
+/** The Items view's rows: items upgrading in a slot, a small gain above the current gear's row, the current gear's row and a loss. A row paired with the current gear shows its DPS plus the paired gain, ± the paired error. */
+export const dropsRowsFixture = (): DropsRowFixture[] => {
+	const items = new Map(dropsItemsFixture().map(item => [item.id, item]));
+	const equipped = (id: number) => new EquippedItem({ item: items.get(id)! });
+	const base = { isBase: false, significance: 'Difference is significantly different (Z = 30.000).' };
+	return [
+		{
+			...base,
+			label: { item: equipped(FELSTRIKER), slot: 'Main Hand', sources: ['Warp Splinter', 'Gatewatcher Iron-Hand'] },
+			avg: 780,
+			plusMinus: 2,
+			delta: PCT_DELTA('+30.00 (4.00%)', 'positive'),
+		},
+		{
+			...base,
+			label: { item: equipped(MARK), slot: 'Finger 1', sources: ['High Botanist Freywinn'] },
+			avg: 765,
+			plusMinus: 2,
+			delta: PCT_DELTA('+15.00 (2.00%)', 'positive'),
+		},
+		{
+			...base,
+			label: { item: equipped(REIVER), slot: 'Hands', sources: ['High Botanist Freywinn'] },
+			avg: 753,
+			plusMinus: 2,
+			delta: PCT_DELTA('+3.00 (0.40%)', 'positive'),
+		},
+		{ ...base, isBase: true, label: null, avg: 750, plusMinus: 2, delta: PCT_DELTA('+0.00 (0.00%)', null), significance: '' },
+		{
+			...base,
+			label: { item: equipped(DRACORIAN), slot: 'Hands', sources: ['Gatewatcher Iron-Hand'] },
+			avg: 745,
+			plusMinus: 4,
+			delta: PCT_DELTA('-5.00 (0.67%)', 'negative'),
+			significance: 'Difference is significantly different (Z = 2.500).',
+		},
+	];
 };
