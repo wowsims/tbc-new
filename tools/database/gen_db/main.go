@@ -94,6 +94,7 @@ func main() {
 		atlaslootDB     *database.WowDatabase
 		iconsMap        map[int]string
 		icons           map[int]database.SpellIcon
+		tierTokenPieces map[int32][]int32
 	)
 	var g errgroup.Group
 	g.Go(func() error { _, err := database.LoadAndWriteRawRandomSuffixes(helper, inputsDir); return err })
@@ -121,6 +122,7 @@ func main() {
 	g.Go(func() (err error) { icons, err = database.LoadSpellIcons(helper); return })
 	g.Go(func() error { craftingSources = database.LoadCraftedItems(helper); return nil })
 	g.Go(func() (err error) { repSources, err = database.LoadRepItems(helper); return })
+	g.Go(func() (err error) { tierTokenPieces, err = database.LoadTierTokenPieces(helper); return })
 	g.Go(func() error {
 		//Todo: See if we cant get rid of these as well
 		atlaslootDB = database.ReadDatabaseFromJson(tools.ReadFile(fmt.Sprintf("%s/atlasloot_db.json", inputsDir)))
@@ -266,6 +268,11 @@ func main() {
 
 	}
 	addSpellIcons(db, craftedSpellIds, icons, iconsMap)
+
+	// After InferPhase, which reads an item's sources, so that these move no phase.
+	if err := database.AddTierTokenDrops(db, atlaslootDB, tierTokenPieces); err != nil {
+		log.Fatal(err)
+	}
 
 	database.LoadAndWriteEnchantDescriptions("assets/enchants/descriptions.json", db, instance)
 
