@@ -36,6 +36,7 @@ export const SimApp = <SpecType extends Spec>({ player, def }: SimAppProps<SpecT
 		setRootEl(domRef.current.root);
 	}, [player, def]);
 
+	// TODO(upgrades): package 12 wraps the shell and the dialogs in its `OnboardingProvider`.
 	return (
 		<PortalContainerContext value={rootEl}>
 			<SimHostProvider host={simUI}>

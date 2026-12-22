@@ -1,12 +1,13 @@
-import type { BulkBuildBundle, BulkEnchantPreset } from '@generated/proto/ui';
+import { EnchantPresetDialog } from '@features/enchant-presets/components/EnchantPresets/EnchantPresetDialog';
+import type { BulkBuildBundle } from '@generated/proto/ui';
 import i18n from '@i18n/config';
 import { usePlayer } from '@sim/context/SimHostContext';
 import { Button } from '@ui-kit/Button';
 import { Icon } from '@ui-kit/Icon';
-import { type ReactNode, type Ref, type RefObject, useMemo, useRef, useState } from 'react';
+import { type ReactNode, type Ref, useMemo, useRef, useState } from 'react';
 
 import { useBulkBuildsPlan } from '../../context/BulkBuildsContext';
-import { useBulkState } from '../../hooks/useBulkState';
+import { useBulkEnchantPicks } from '../../hooks/useBulkEnchantPicks';
 import {
 	addBulkBundle,
 	bulkBundleList,
@@ -22,7 +23,7 @@ import {
 	setBulkCurrentBundleChecked,
 	takenBundleLabels,
 } from '../../model/builds/bundles';
-import { bulkEnchantPickEntries, bulkEnchantPickList, formatEnchantPickSummary, setBulkEnchantPickChecked } from '../../model/builds/enchant_picks';
+import { bulkEnchantPickList, formatEnchantPickSummary, setBulkEnchantPickChecked } from '../../model/builds/enchant_picks';
 import { BulkBundleDialog } from '../BulkBundleDialog';
 import { BulkBundleList, type BulkBundleListProps } from '../BulkBundleList';
 import { BulkCheckList, type BulkCheckRow } from '../BulkCheckList';
@@ -66,7 +67,7 @@ export const BuildBundlesView = ({
 					}}
 				/>
 				<Button ref={newBundleRef} variant="outline-primary" size="sm" className="justify-self-start" onClick={onNew} data-testid="bulk-bundle-new">
-					<Icon name="plus" />
+					<Icon name="plus" className="mr-1" />
 					{i18n.t('bulk_tab.builds.bundles.new')}
 				</Button>
 				{dialog}
@@ -83,7 +84,7 @@ export const BuildBundlesView = ({
 				/>
 				{!enchantPicks.length && (
 					<Button variant="outline-primary" size="sm" className="justify-self-start" onClick={onNewEnchantPreset}>
-						<Icon name="plus" />
+						<Icon name="plus" className="mr-1" />
 						{i18n.t('bulk_tab.settings.enchant_presets.new')}
 					</Button>
 				)}
@@ -92,10 +93,6 @@ export const BuildBundlesView = ({
 		</>
 	);
 };
-
-// TODO(upgrades): package 7 provides EnchantPresetDialog; until then New preset opens nothing.
-const EnchantPresetDialog = (_props: { open: boolean; preset: BulkEnchantPreset | null; onClose(): void; finalFocus?: RefObject<HTMLDivElement | null> }) =>
-	null;
 
 interface DialogState {
 	open: boolean;
@@ -110,10 +107,7 @@ export const BuildBundles = () => {
 	const player = usePlayer();
 	const { sources, sameAs } = useBulkBuildsPlan()!;
 	const { ready, current, parts, bundles, currentChecked } = sources;
-	// TODO(upgrades): package 9 provides hooks/useBulkEnchantPicks, which reads these two.
-	const enchantPresets = useBulkState(slice => slice.enchantPresets);
-	const checkedEnchantPicks = useBulkState(slice => slice.buildEnchantPresets);
-	const enchantPickEntries = useMemo(() => bulkEnchantPickEntries(enchantPresets), [enchantPresets]);
+	const { entries: enchantPickEntries, checked: checkedEnchantPicks } = useBulkEnchantPicks();
 	const [dialog, setDialog] = useState<DialogState>({ open: false, bundle: null, key: 0 });
 	const [creatingEnchantPreset, setCreatingEnchantPreset] = useState(false);
 	const enchantPicksRef = useRef<HTMLDivElement>(null);

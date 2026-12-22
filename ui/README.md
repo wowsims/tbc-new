@@ -19,8 +19,8 @@ ui/
   ui-kit/            sim-agnostic React widgets, one folder per component (about 45 of them:
                      NumberPicker/, Dialog/, Tooltip/, VirtualList/, …), plus hooks/,
                      utils/ (css, dom, wowhead), and the flat helper modules the configs use:
-                     input.ts, input_helpers.ts, icon_inputs.ts, child_props.ts,
-                     sidebar_registry.ts. alias @ui-kit
+                     input.ts, input_helpers.ts, icon_inputs.ts, child_props.ts.
+                     alias @ui-kit
   features/<name>/   one folder per capability: model/ (DOM-free, lint-enforced) +
                      components/ (React, one folder per component) + hooks/ + utils/ (feature
                      helpers that are neither a component nor DOM-free). The twelve are

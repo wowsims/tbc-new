@@ -1,3 +1,4 @@
+import { SidebarRegistry } from '@app/sidebar_registry';
 import { initBulk } from '@features/bulk/model/init';
 import { watchTargetDummies } from '@features/encounter/model/target_dummies';
 import { registerSetBonusNotices } from '@features/gear/item_notices';
@@ -12,6 +13,7 @@ import type { ResultsPanelHandle } from '@features/results/model/results_panel_h
 import { WarningsRegistry } from '@features/results/model/warnings';
 import { applyEmptyAplRotation, applyIndividualDefaults } from '@features/settings/model/apply_defaults';
 import * as OtherInputs from '@features/settings/model/other_inputs';
+import { StatSweepAction } from '@features/stat-sweep/components/StatSweepAction';
 import { type ErrorOutcome, ErrorOutcomeType } from '@generated/proto/api';
 import { Spec, Stat } from '@generated/proto/common';
 import { IndividualSimSettings } from '@generated/proto/ui';
@@ -45,7 +47,6 @@ import { subscribeAll, subscribeReforgeChange, subscribeSimChange } from '@sim/s
 import { getEnumValues } from '@sim/utils/collections';
 import { isDevMode } from '@sim/utils/env';
 import { WorkerProgressCallback } from '@sim/workers/worker_pool';
-import { SidebarRegistry } from '@ui-kit/sidebar_registry';
 import { toastManager } from '@ui-kit/Toast';
 import { createElement } from 'react';
 
@@ -82,8 +83,6 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 	readonly resultsPanel = new ResultsPanelStore();
 	readonly warnings = new WarningsRegistry();
 
-	readonly simActionsContainer: HTMLElement;
-	readonly simTabContentsContainer: HTMLElement;
 	readonly sidebar = new SidebarRegistry();
 
 	readonly player: Player<SpecType>;
@@ -116,9 +115,6 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 		this.simDisabled = this.disabled || launchStatus === LaunchStatus.GearPlanner;
 
 		this.sim.crashEmitter.on((error: SimError) => this.handleCrash(error));
-
-		this.simActionsContainer = dom.sidebarActions;
-		this.simTabContentsContainer = dom.main;
 
 		this.player = player;
 		this.individualConfig = this.applyDefaultConfigOptions(config);
@@ -180,6 +176,7 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 				render: () => createElement(ReforgeSidebarGroup, { model: this.reforger!, options: this.reforgeOptions ?? undefined }),
 			});
 		}
+		this.sidebar.add({ id: 'stat-sweep', render: () => createElement(StatSweepAction, { settings: this.statSweepSettings }) });
 		for (const derived of config.derivedSettings || []) {
 			derived.apply(this.player, this.sim);
 			derived.subscribe(this.player, this.sim)(() => derived.apply(this.player, this.sim));

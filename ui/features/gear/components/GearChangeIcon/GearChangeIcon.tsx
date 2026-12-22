@@ -3,26 +3,31 @@ import { translateSlotName } from '@i18n/localization';
 import { useSimHost } from '@sim/context/SimHostContext';
 import type { EquippedItem } from '@sim/proto/equipped_item';
 import { getEmptyGemSocketIconUrl } from '@sim/proto/gems';
+import { GameAnchor } from '@ui-kit/GameAnchor';
 import { useActionId } from '@ui-kit/hooks/useActionId';
+import { useActionIdWowheadDataset } from '@ui-kit/hooks/useActionIdWowheadDataset';
 import { useEquippedItemWowheadDataset } from '@ui-kit/hooks/useEquippedItemWowheadDataset';
 import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
 import { useId, useMemo } from 'react';
 
 import { getEmptySlotIconUrl } from '../../model/empty_slot_icons';
-import { gearChangeSockets } from './utils';
+import { enchantActionId } from '../../model/item_data';
+import { enchantChanged, gearChangeSockets } from './utils';
 
 export interface GearChangeIconProps {
 	slot: ItemSlot;
 	/** The slot after the run. Undefined renders the empty frame, which is what an unfilled slot looks like. */
 	item?: EquippedItem;
 	previousItem?: EquippedItem;
+	/** Draws the item's enchant marker, bordered when the enchant changed. */
+	showEnchant?: boolean;
 }
 
 /**
  * Parameterises the slot and the before/after pair; fixes the frame and the per-socket change
  * markers.
  */
-export const GearChangeIcon = ({ slot, item, previousItem }: GearChangeIconProps) => {
+export const GearChangeIcon = ({ slot, item, previousItem, showEnchant = false }: GearChangeIconProps) => {
 	const host = useSimHost();
 	const player = host.player;
 	const slotName = translateSlotName(slot);
@@ -32,6 +37,12 @@ export const GearChangeIcon = ({ slot, item, previousItem }: GearChangeIconProps
 	const { iconUrl, href } = useActionId(actionId);
 
 	const wowheadProps = useEquippedItemWowheadDataset(player, item);
+
+	// An item hands out a new copy of its enchant on each read.
+	const enchant = useMemo(() => (showEnchant ? item?.enchant : undefined), [item, showEnchant]);
+	const enchantId = useMemo(() => (enchant ? enchantActionId(enchant) : undefined), [enchant]);
+	const { iconUrl: enchantIconUrl, href: enchantHref } = useActionId(enchantId);
+	const enchantWowheadProps = useActionIdWowheadDataset(enchantId);
 
 	const sockets = useMemo(() => gearChangeSockets(item, previousItem), [item, previousItem]);
 
@@ -50,6 +61,18 @@ export const GearChangeIcon = ({ slot, item, previousItem }: GearChangeIconProps
 					data-whtticon={item ? 'false' : undefined}
 					{...wowheadProps}
 				/>
+				{enchant && (
+					<GameAnchor
+						className="ui-gear-change-icon-enchant"
+						testId="gear-change-icon-enchant"
+						href={enchantHref || undefined}
+						aria-label={enchant.name}
+						data-changed={enchantChanged(item, previousItem) ? '' : undefined}
+						data-whtticon="false"
+						style={enchantIconUrl ? { backgroundImage: `url('${enchantIconUrl}')` } : undefined}
+						{...enchantWowheadProps}
+					/>
+				)}
 				<div className="ui-item-picker-sockets-container" data-testid="item-picker-sockets-container">
 					{sockets.map(({ socketColor, gemName, changed }, gemIdx) => (
 						<div

@@ -1,20 +1,44 @@
-import type { ProgressMetrics } from '@generated/proto/api';
+import { PrecisionCog } from '@features/components/PrecisionCog';
+import { ErrorOutcomeType, type ProgressMetrics } from '@generated/proto/api';
 import i18n from '@i18n/config';
 import { useSimHost } from '@sim/context/SimHostContext';
+import { useUiStore } from '@sim/hooks/useUiStore';
 import { SimRunKind } from '@sim/state/sim_store';
-import { SidebarActionButton } from '@ui-kit/SidebarActionButton';
-import { useRef, useState } from 'react';
+import { ButtonGroup } from '@ui-kit/ButtonGroup';
+import { Icon } from '@ui-kit/Icon';
+import { SidebarActionButton, SidebarDisabledContext } from '@ui-kit/SidebarActionButton';
+import { useContext, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 
-import { trackEvent } from '../../../tracking/utils';
+import { trackEvent, trackSimOutcome } from '../../../tracking/utils';
+import { SimPrecisionPopover } from './SimPrecisionPopover';
 
 export const SimulateAction = () => {
 	const host = useSimHost();
 	const runs = host.sim.runs;
-	const [disabled, setDisabled] = useState(false);
+	const [running, setRunning] = useState(false);
+	const [stopping, setStopping] = useState(false);
+	const sidebarDisabled = useContext(SidebarDisabledContext);
+	const powerTools = useUiStore('showPowerTools');
 	// Not `runs.isAborting`: that tracks the kind's run, which the facade clears as the run settles,
 	// while this tracks whether *this click's* abort is still in flight. Substituting one for the
-	// other leaves the button disabled and the Stop zone up after the next run completes.
+	// other leaves the button on Stop after the next run completes.
 	const waitAbort = useRef(false);
+
+	const abort = async () => {
+		if (waitAbort.current) return;
+		try {
+			waitAbort.current = true;
+			await runs.abort(SimRunKind.IndividualSim);
+		} catch (error) {
+			console.error('Error on sim abort!');
+			console.error(error);
+		} finally {
+			waitAbort.current = false;
+			setStopping(false);
+			if (!runs.isRunning(SimRunKind.IndividualSim)) setRunning(false);
+		}
+	};
 
 	const simulate = async () => {
 		const { precisionMode, target: targetErrorPct, iterations } = host.sim.getRunPrecision();
@@ -26,23 +50,12 @@ export const SimulateAction = () => {
 			value: target ? targetErrorPct : iterations,
 		});
 		if (runs.isRunning(SimRunKind.IndividualSim)) return;
-		setDisabled(true);
+		setRunning(true);
 
-		host.resultsViewer.addAbortButton(async () => {
-			if (waitAbort.current) return;
-			try {
-				waitAbort.current = true;
-				await runs.abort(SimRunKind.IndividualSim);
-			} catch (error) {
-				console.error('Error on sim abort!');
-				console.error(error);
-			} finally {
-				waitAbort.current = false;
-				if (!runs.isRunning(SimRunKind.IndividualSim)) setDisabled(false);
-			}
-		});
+		host.resultsViewer.addAbortButton(() => void abort());
 
-		await host.runIndividualSim((progress: ProgressMetrics) => {
+		const startedAt = Date.now();
+		const result = await host.runIndividualSim((progress: ProgressMetrics) => {
 			if (progress.finalRaidResult?.error) {
 				host.resultsViewer.hideAll();
 				return;
@@ -50,13 +63,40 @@ export const SimulateAction = () => {
 			host.resultsViewer.setProgress(progress);
 		});
 
+		// A crash is caught by the host and leaves no result.
+		const label = !result ? 'error' : 'type' in result ? (result.type === ErrorOutcomeType.ErrorOutcomeAborted ? 'cancel' : 'error') : 'complete';
+		trackSimOutcome('simulate', label, startedAt, label === 'error' ? (result && 'message' in result ? result.message : 'crash') : undefined);
+
 		host.resultsViewer.removeAbortButton();
-		if (!waitAbort.current) setDisabled(false);
+		if (!waitAbort.current) setRunning(false);
 	};
 
 	return (
-		<SidebarActionButton testId="dps-action" disabled={disabled} onClick={() => void simulate()}>
-			{i18n.t('sidebar.buttons.simulate')}
-		</SidebarActionButton>
+		<ButtonGroup joined className="flex w-full" testId="sim-simulate-group">
+			{running ? (
+				<SidebarActionButton
+					testId="sim-stop-action"
+					variant="cancel"
+					disabled={stopping}
+					onClick={() => {
+						// Synchronous: the run action reads the button back in the click's own task.
+						flushSync(() => setStopping(true));
+						void abort();
+					}}>
+					<Icon name="xmark" style="base" className="mr-1" />
+					{stopping ? i18n.t('sidebar.results.stopping') : i18n.t('sidebar.results.stop')}
+				</SidebarActionButton>
+			) : (
+				<SidebarActionButton testId="dps-action" onClick={() => void simulate()}>
+					{i18n.t('sidebar.buttons.simulate')}
+				</SidebarActionButton>
+			)}
+			{/* A power tool; without it a run takes the defaults (`Sim.getRunPrecision`). */}
+			{powerTools && (
+				<PrecisionCog testId="sim-precision-settings" disabled={running || sidebarDisabled}>
+					<SimPrecisionPopover sim={host.sim} />
+				</PrecisionCog>
+			)}
+		</ButtonGroup>
 	);
 };

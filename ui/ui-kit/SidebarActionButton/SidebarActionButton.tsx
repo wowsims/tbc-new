@@ -1,5 +1,5 @@
 import { Button, type ButtonVariant } from '@ui-kit/Button';
-import { Icon } from '@ui-kit/Icon';
+import { Spinner } from '@ui-kit/Spinner';
 import clsx from 'clsx';
 import { type MouseEvent, type ReactNode, useContext } from 'react';
 
@@ -21,7 +21,7 @@ export const SidebarActionButton = ({ children, className, onClick, disabled, lo
 	return (
 		<Button
 			variant={variant}
-			className={clsx('w-full', className)}
+			className={clsx('ui-sidebar-action w-full', className)}
 			data-testid={testId}
 			data-sidebar-action=""
 			data-loading={loading ? '' : undefined}
@@ -29,9 +29,7 @@ export const SidebarActionButton = ({ children, className, onClick, disabled, lo
 			disabled={disabled || sidebarDisabled}
 			aria-busy={loading || undefined}>
 			{children}
-			<span data-sidebar-action-loading-icon="">
-				<Icon name="spinner" spin />
-			</span>
+			{loading && <Spinner size="xs" className="ui-sidebar-action-spinner" />}
 		</Button>
 	);
 };

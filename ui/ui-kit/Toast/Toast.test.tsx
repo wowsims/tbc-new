@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { createContext, useContext } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { InlineToast } from './InlineToast';
 import { createToastManager, DEFAULT_TOAST_DELAY, toastManager } from './manager';
 import { ToastArea } from './ToastArea';
 
@@ -77,13 +78,13 @@ describe('Toast', () => {
 
 	it('gives a second area its own manager and keeps the two apart', () => {
 		const noticeManager = createToastManager();
-		const host = document.createElement('div');
-		document.body.appendChild(host);
 
 		render(
 			<>
 				<ToastArea manager={toastManager} />
-				<ToastArea manager={noticeManager} container={host} inline />
+				<div data-testid="notice-host">
+					<ToastArea manager={noticeManager} inline />
+				</div>
 			</>,
 		);
 		act(() => {
@@ -92,14 +93,33 @@ describe('Toast', () => {
 		});
 
 		const standard = standardViewport();
-		const notice = within(host).getByTestId('sim-toast-viewport');
+		const notice = within(screen.getByTestId('notice-host')).getByTestId('sim-toast-viewport');
 
 		expect(within(standard).getByText('standard body')).toBeTruthy();
 		expect(within(standard).queryByText('notice body')).toBeNull();
 		expect(within(notice).getByText('notice body')).toBeTruthy();
 		expect(within(notice).queryByText('standard body')).toBeNull();
+	});
 
-		host.remove();
+	it('renders an inline area in place, not through a portal, and shows and closes its toasts there', async () => {
+		const manager = createToastManager();
+		const { container } = render(
+			<div data-testid="toast-host">
+				<ToastArea manager={manager} inline testId="in-place-area" />
+			</div>,
+		);
+		const area = screen.getByTestId('in-place-area');
+		expect(within(screen.getByTestId('toast-host')).getByTestId('in-place-area')).toBe(area);
+		expect(container.querySelector('[data-testid="sim-toast-portal"]')).toBeNull();
+
+		let id = '';
+		act(() => {
+			id = manager.add({ variant: 'info', body: 'in place body', canClose: true });
+		});
+		expect(within(area).getByText('in place body')).toBeTruthy();
+
+		act(() => manager.close(id));
+		await waitFor(() => expect(within(area).queryByText('in place body')).toBeNull());
 	});
 
 	it('renders no close button when canClose is false, and closes on it when it is true', async () => {
@@ -161,10 +181,7 @@ describe('Toast', () => {
 	// to take the toasts with it, for any caller whose cleanup runs from a ref callback.
 	it('removes its toasts from the document when the area unmounts', () => {
 		const manager = createToastManager();
-		const host = document.createElement('div');
-		document.body.appendChild(host);
-
-		const { unmount } = render(<ToastArea manager={manager} container={host} inline />);
+		const { unmount } = render(<ToastArea manager={manager} />);
 		act(() => {
 			manager.add({ variant: 'warning', body: 'orphan', autohide: false });
 		});
@@ -174,8 +191,44 @@ describe('Toast', () => {
 
 		expect(screen.queryAllByTestId('sim-toast')).toHaveLength(0);
 		expect(screen.queryAllByTestId('sim-toast-viewport')).toHaveLength(0);
-		expect(host.childElementCount).toBe(0);
+	});
+});
 
-		host.remove();
+describe('InlineToast', () => {
+	it('shows its toast in flow, in place, and keeps the content it mounted with', () => {
+		const { rerender } = render(<InlineToast variant="warning" title="First" body="first body" canClose={false} testId="note" />);
+		const area = screen.getByTestId('note');
+		expect(area.getAttribute('data-inline')).toBe('true');
+		expect(within(area).getByTestId('sim-toast-title').textContent).toBe('First');
+		expect(within(area).queryByRole('button', { name: 'Close' })).toBeNull();
+
+		rerender(<InlineToast variant="warning" title="Second" body="second body" canClose={false} testId="note" />);
+		expect(
+			within(area)
+				.getAllByTestId('sim-toast-body')
+				.map(body => body.textContent),
+		).toEqual(['first body']);
+	});
+
+	it('stays until it is closed, and reports the close', async () => {
+		vi.useFakeTimers();
+		const onClose = vi.fn();
+		render(<InlineToast variant="info" body="notice" onClose={onClose} testId="note" />);
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(DEFAULT_TOAST_DELAY * 2);
+		});
+		expect(screen.getByText('notice')).toBeTruthy();
+		vi.useRealTimers();
+
+		fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+		await waitFor(() => expect(screen.queryByText('notice')).toBeNull());
+		expect(onClose).toHaveBeenCalledOnce();
+	});
+
+	it('reports no close when it unmounts', () => {
+		const onClose = vi.fn();
+		const { unmount } = render(<InlineToast variant="info" body="notice" onClose={onClose} testId="note" />);
+		unmount();
+		expect(onClose).not.toHaveBeenCalled();
 	});
 });

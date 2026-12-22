@@ -154,10 +154,10 @@ beforeEach(() => {
 
 describe('StatSweepDialog', () => {
 	describe('the sidebar action', () => {
-		it('shows as a sidebar button named for the tool, and opens the dialog', async () => {
+		it('shows as an icon button named for the tool, and opens the dialog', async () => {
 			await renderAction();
 
-			expect(action()!.textContent).toBe('sidebar.buttons.stat_sweep.title');
+			expect(action()!.getAttribute('aria-label')).toBe('sidebar.buttons.stat_sweep.title');
 			expect(dialog()).toBeNull();
 			expect(history.listRuns).not.toHaveBeenCalled();
 			await act(async () => {
