@@ -8,6 +8,8 @@ import { ReforgeOptimizeConfig } from '@sim/sim';
 import type { IndividualSimHost } from '@sim/sim_host';
 import { BULK_SIM_DEFAULT_TOP_RESULTS } from '@sim/wasm/bulk_sim/constants_auto_gen';
 
+import { isGemsTick } from './progress';
+
 export interface CoreBulkSimContext {
 	simUI: IndividualSimHost<any>;
 	throwIfBulkAborted: (signal: AbortSignal) => void;
@@ -42,16 +44,20 @@ export interface CoreBulkSimResult {
  * rows being sorted. It reads sorting once a report of the run carried order counts (`sorting`), while candidates
  * outside the shown rows still run: those count as open pairs. Go sends the counts only while the rows meet the target,
  * so the title keeps sorting when they fall back to 0. A narrow-step report with no more candidates left than the
- * shown rows, as at the cap, reads sorting too. Lane 0 is the baseline.
+ * shown rows, as at the cap, reads sorting too. A rank to the baseline names the selected items it compares with the
+ * current gear, which a ring or a one-hander makes two candidates of, and its candidates on a request with no items.
+ * Lane 0 is the baseline.
  */
 const bulkRankingStepTitle = (
 	{ rankingStep, totalSims, completedSims }: ProgressMetrics,
 	sorting: boolean,
-	topResults = BULK_SIM_DEFAULT_TOP_RESULTS,
+	bulkSettings: BulkSettings | undefined,
+	{ topResults = BULK_SIM_DEFAULT_TOP_RESULTS, rankToBaseline }: BulkSimOverrides,
 ): string => {
 	const candidates = Math.max(0, totalSims - 1);
 	const left = Math.max(0, totalSims - completedSims - 1);
 	if (!candidates) return i18n.t('bulk_tab.progress.baseline_round');
+	if (rankToBaseline) return i18n.t('bulk_tab.progress.drops_step', { count: bulkSettings?.items.length || candidates });
 	const goal = Math.min(topResults || candidates, candidates);
 	switch (bulkRankingStepName(rankingStep)) {
 		case 'narrow':
@@ -86,13 +92,13 @@ export async function runCoreBulkSim(
 		}
 		sorting ||= progress.totalPairs > 0;
 		if (progress.totalIterations <= 0) return;
-		const isReforge = progress.rankingStep === BulkRankingStep.BulkRankingStepReforge;
+		const isReforge = isGemsTick(progress);
 		if (isReforge !== reforging) {
 			reforging = isReforge;
 			phaseStartedAt = new Date().getTime();
 		}
 
-		const title = isReforge ? i18n.t('bulk_tab.progress.reforging_iteration_rounds') : bulkRankingStepTitle(progress, sorting, overrides.topResults);
+		const title = isReforge ? i18n.t('bulk_tab.progress.reforging_iteration_rounds') : bulkRankingStepTitle(progress, sorting, bulkSettings, overrides);
 		context.setSimProgress(progress, title, phaseStartedAt);
 	};
 
@@ -113,7 +119,7 @@ export async function runCoreBulkSim(
 	}
 	const ranked = !!result.baseline?.dpsMetrics;
 	if (!ranked && !overrides.baselineFromCandidates) {
-		throw new Error('Bulk sim did not return baseline results.');
+		throw new Error(i18n.t('bulk_tab.notifications.no_baseline_results'));
 	}
 
 	const topGearResults = result.topResults

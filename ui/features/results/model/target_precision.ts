@@ -37,7 +37,7 @@ export const runningPrecisionLine = ({ precisionError, precisionTarget }: Pick<P
 };
 
 /** Rounded down, so it reads 100% only at the end. */
-const percentDone = (fraction: number) => formatToPercent(Math.floor(fraction * 100), { maximumFractionDigits: 0 });
+export const percentDone = (fraction: number) => formatToPercent(Math.floor(fraction * 100), { maximumFractionDigits: 0 });
 
 /**
  * A Target ± run's readout while it goes: with power tools its ± against the target. Without them the target is not the
