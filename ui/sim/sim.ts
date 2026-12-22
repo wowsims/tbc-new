@@ -60,6 +60,7 @@ import {
 import { SimDatabase, SimGem } from '@generated/proto/db';
 import {
 	DatabaseFilters,
+	FactionFilter,
 	RaidFilterOption,
 	SavedSettings,
 	SimlParseRequest,
@@ -68,6 +69,7 @@ import {
 	SimlPrintResult,
 	SimSettings as SimSettingsProto,
 	SourceFilterOption,
+	UIItem_FactionRestriction,
 } from '@generated/proto/ui';
 import { getLang } from '@i18n/locale_service';
 import { SimRequest } from '@worker/types';
@@ -1445,6 +1447,13 @@ export class Sim {
 			// A list saved before hiddenRaidZoneIds names the ticked raids, so the raids it leaves out stay hidden.
 			if (filters.raids.length) filters.hiddenRaidZoneIds = hiddenRaidZoneIdsOf(filters.raids);
 			filters.raids = [];
+			// A side saved before factionFilter follows the race where it is the race's own. The other side's items stay listed.
+			if (filters.factionRestriction != UIItem_FactionRestriction.UNSPECIFIED) {
+				const saved = filters.factionRestriction == UIItem_FactionRestriction.HORDE_ONLY ? Faction.Horde : Faction.Alliance;
+				const ownSide = this.raid.getActivePlayers()[0]?.getFaction() == saved;
+				filters.factionFilter = ownSide ? FactionFilter.FactionFilterRace : FactionFilter.FactionFilterAny;
+				filters.factionRestriction = UIItem_FactionRestriction.UNSPECIFIED;
+			}
 			this.setFilters(filters);
 		});
 	}

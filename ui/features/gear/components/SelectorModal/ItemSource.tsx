@@ -7,11 +7,12 @@ import {
 	UIItem_FactionRestriction,
 	UIItemSource as ItemSourceEntry,
 } from '@generated/proto/ui';
+import i18n from '@i18n/config';
 import { translatePvpSource } from '@i18n/localization';
 import { ActionId } from '@sim/proto/action_id';
 import { difficultyNames, professionNames, REP_FACTION_NAMES, REP_FACTION_QUARTERMASTERS, REP_LEVEL_NAMES } from '@sim/proto/names';
 import type { Sim } from '@sim/sim';
-import { externalRel } from '@sim/utils/links';
+import { GameAnchor } from '@ui-kit/GameAnchor';
 import type { ReactNode } from 'react';
 
 import { MoreSourcesPopover } from '../MoreSourcesPopover';
@@ -34,9 +35,9 @@ const FactionIcon = ({ restriction }: { restriction: UIItem_FactionRestriction }
 };
 
 const SourceLink = ({ href, children }: { href: string; children: ReactNode }) => (
-	<a href={href} target="_blank" rel={externalRel(href, undefined)} data-whtticon="false" className="relative z-1">
+	<GameAnchor href={href} target="_blank" data-whtticon="false" className="relative z-1">
 		<small>{children}</small>
-	</a>
+	</GameAnchor>
 );
 
 // A world drop has a name and no zone.
@@ -51,25 +52,32 @@ const canShowSource = ({ source }: ItemSourceEntry, item: Item, sim: Sim): boole
 };
 
 // `reps` holds every reputation entry of the item, which read as one source.
-const renderSource = ({ source }: ItemSourceEntry, item: Item, sim: Sim, reps: ItemSourceEntry[]): ReactNode => {
+type SourceContext = Pick<ItemSourceProps, 'item' | 'sim'> & { reps: ItemSourceEntry[] };
+
+const renderSource = ({ source }: ItemSourceEntry, { item, sim, reps }: SourceContext): ReactNode => {
 	switch (source.oneofKind) {
 		case 'crafted': {
 			const src = source.crafted;
 			const href = src.spellId ? ActionId.makeSpellUrl(src.spellId) : ActionId.makeItemUrl(item.id);
-			return <SourceLink href={href}>{professionNames.get(src.profession) ?? 'Unknown'}</SourceLink>;
+			return <SourceLink href={href}>{professionNames.get(src.profession) ?? i18n.t('common.sources.unknown')}</SourceLink>;
 		}
 		case 'drop': {
 			const src = source.drop;
 			if (isWorldDrop(src)) return <SourceLink href={`${ActionId.makeItemUrl(item.id)}#dropped-by`}>{src.otherName}</SourceLink>;
 			const zone = sim.db.getZone(src.zoneId)!;
 			const npc = sim.db.getNpc(src.npcId);
+			const zoneText = (
+				<>
+					{zone.name}
+					{src.difficulty !== DungeonDifficulty.DifficultyUnknown && ` (${difficultyNames.get(src.difficulty) ?? i18n.t('common.sources.unknown')})`}
+				</>
+			);
 			const category = src.category ? ` - ${src.category}` : '';
 			if (npc) {
 				return (
 					<SourceLink href={ActionId.makeNpcUrl(npc.id)}>
 						<span>
-							{zone.name}
-							{src.difficulty !== DungeonDifficulty.DifficultyUnknown && ` (${difficultyNames.get(src.difficulty) ?? 'Unknown'})`}
+							{zoneText}
 							<br />
 							{npc.name + category}
 						</span>
@@ -80,7 +88,7 @@ const renderSource = ({ source }: ItemSourceEntry, item: Item, sim: Sim, reps: I
 				return (
 					<SourceLink href={ActionId.makeZoneUrl(zone.id)}>
 						<span>
-							{zone.name}
+							{zoneText}
 							<br />
 							{src.otherName}
 						</span>
@@ -94,7 +102,7 @@ const renderSource = ({ source }: ItemSourceEntry, item: Item, sim: Sim, reps: I
 			return (
 				<SourceLink href={ActionId.makeQuestUrl(src.id)}>
 					<span>
-						Quest
+						{i18n.t('common.sources.quest')}
 						<FactionIcon restriction={item.factionRestriction} />
 						<br />
 						{src.name}
@@ -130,7 +138,7 @@ const renderSource = ({ source }: ItemSourceEntry, item: Item, sim: Sim, reps: I
 						{isNamed && (
 							<>
 								<br />
-								PVP
+								{i18n.t('common.sources.pvp')}
 							</>
 						)}
 					</span>
@@ -142,7 +150,7 @@ const renderSource = ({ source }: ItemSourceEntry, item: Item, sim: Sim, reps: I
 			return (
 				<SourceLink href={ActionId.makeNpcUrl(src.npcId)}>
 					<span>
-						Sold by
+						{i18n.t('common.sources.sold_by')}
 						<br />
 						{src.npcName}
 					</span>
@@ -153,6 +161,22 @@ const renderSource = ({ source }: ItemSourceEntry, item: Item, sim: Sim, reps: I
 			return null;
 	}
 };
+
+const OtherSources = ({ entries, ...props }: SourceContext & { entries: ItemSourceEntry[] }) => (
+	<ul className="m-0 flex list-none flex-col gap-2 p-0">
+		{entries.map((entry, index) => (
+			<li key={index}>{renderSource(entry, props)}</li>
+		))}
+	</ul>
+);
+
+// The list is the popover's child, built only when shown. The button sits above the row's click layer, as the link
+// beside it does, so a press equips nothing.
+const MoreSources = ({ entries, ...props }: SourceContext & { entries: ItemSourceEntry[] }) => (
+	<MoreSourcesPopover count={entries.length} className="relative z-1" triggerTestId="item-source-more">
+		<OtherSources entries={entries} {...props} />
+	</MoreSourcesPopover>
+);
 
 const sourceFactionOf = ({ source }: ItemSourceEntry): Faction => {
 	switch (source.oneofKind) {
@@ -180,7 +204,8 @@ const preferring = (entries: ItemSourceEntry[], keep: (entry: ItemSourceEntry) =
 
 export const ItemSource = ({ item, sim, faction = Faction.Unknown }: ItemSourceProps): ReactNode => {
 	if (!item.sources?.length) {
-		if (item.randomSuffixOptions.length) return <SourceLink href={`${ActionId.makeItemUrl(item.id)}#dropped-by`}>World Drop</SourceLink>;
+		if (item.randomSuffixOptions.length)
+			return <SourceLink href={`${ActionId.makeItemUrl(item.id)}#dropped-by`}>{i18n.t('common.sources.world_drop')}</SourceLink>;
 		return null;
 	}
 
@@ -192,20 +217,13 @@ export const ItemSource = ({ item, sim, faction = Faction.Unknown }: ItemSourceP
 	const [first, ...others] = shown.filter(entry => entry.source.oneofKind !== 'rep' || entry === reps[0]);
 	if (!first) return null;
 
-	const render = (entry: ItemSourceEntry) => renderSource(entry, item, sim, reps);
-	if (!others.length) return render(first);
+	const context: SourceContext = { item, sim, reps };
+	if (!others.length) return renderSource(first, context);
 
 	return (
 		<div className="flex items-start gap-2">
-			{render(first)}
-			{/* Above the row's click layer, as the link beside it is, so a press equips nothing. */}
-			<MoreSourcesPopover count={others.length} className="relative z-1" triggerTestId="item-source-more">
-				<ul className="m-0 flex list-none flex-col gap-2 p-0">
-					{others.map((entry, index) => (
-						<li key={index}>{render(entry)}</li>
-					))}
-				</ul>
-			</MoreSourcesPopover>
+			{renderSource(first, context)}
+			<MoreSources entries={others} {...context} />
 		</div>
 	);
 };

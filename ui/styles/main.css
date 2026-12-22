@@ -26,7 +26,6 @@
 @import '../ui-kit/Tree/Tree.css';
 @import '../ui-kit/ChoiceField/ChoiceField.css';
 @import '../ui-kit/PickerShell/PickerShell.css';
-@import '../ui-kit/IconPicker/IconPicker.css';
 @import '../ui-kit/ListPicker/ListPicker.css';
 @import '../ui-kit/BooleanPicker/BooleanPicker.css';
 @import '../ui-kit/CheckTile/CheckTile.css';
@@ -75,7 +74,6 @@
 @import '../features/results/components/Timeline/Timeline.css';
 @import '../features/results/components/LogRunner/LogRunner.css';
 @import '../features/stat-weights/components/EpWeightsDialog/EpWeightsDialog.css';
-@import '../features/reforge/components/ReforgePanel/ReforgePanel.css';
 @import '../features/talents/components/TalentsPicker/TalentPicker.css';
 @import '../features/onboarding/components/OnboardingTour/OnboardingTour.css';
 

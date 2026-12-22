@@ -24,13 +24,11 @@ vi.mock('@sim/state/subscriptions', async () => {
 });
 
 // Both take a live player and are covered by their own suites.
-vi.mock('@ui-kit/IconPicker', () => ({
-	IconPicker: ({ config }: { config: { layout?: string } }) => (
-		<div className="icon-picker-root" data-testid="icon-picker-root" data-layout={config.layout} />
-	),
+vi.mock('@features/inputs/components/ConnectedIconInput', () => ({
+	ConnectedIconInput: ({ config }: { config: { type: string } }) => <div data-testid="icon-input-stub" data-type={config.type} />,
 }));
-vi.mock('../InputPicker', () => ({
-	InputPicker: ({ config }: { config: { id: string; layout?: string } }) => (
+vi.mock('@features/inputs/components/ConnectedInput', () => ({
+	ConnectedInput: ({ config }: { config: { id: string; layout?: string } }) => (
 		<div data-testid="input-picker-stub" data-id={config.id} data-layout={config.layout} />
 	),
 }));
@@ -84,15 +82,15 @@ describe('CustomSection', () => {
 		expect(header.classList.contains('flex-col')).toBe(false);
 	});
 
-	it('renders its icons and inputs into the block body, both forced inline', () => {
+	it('renders its icon inputs of either kind and its inputs into the block body, the inputs forced inline', () => {
 		const block = mount({
-			iconInputs: [{ type: 'icon' }] as never,
+			iconInputs: [{ type: 'icon' }, { type: 'iconEnum' }] as never,
 			inputs: [{ id: 'disable-immolate', type: 'boolean' }] as never,
 			iconGroupClassName: 'totem-dropdowns-container',
 		});
 		const body = block.querySelector('[data-testid="content-block-body"]')!;
-		expect(body.querySelector('[data-picker-group].totem-dropdowns-container.ui-picker-group-icons')).not.toBeNull();
-		expect(body.querySelector('[data-testid="icon-picker-root"]')!.getAttribute('data-layout')).toBe('inline');
+		const row = body.querySelector('.ui-icon-row.totem-dropdowns-container')!;
+		expect([...row.children].map(child => child.getAttribute('data-type'))).toEqual(['icon', 'iconEnum']);
 		expect(body.querySelector('[data-testid="input-picker-stub"]')!.getAttribute('data-layout')).toBe('inline');
 	});
 

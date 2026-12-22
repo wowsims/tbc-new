@@ -1,19 +1,22 @@
 import { ItemSlot } from '@generated/proto/common';
 import { UIItem as Item } from '@generated/proto/ui';
 import { SortDirection } from '@sim/constants/other';
+import { baseIlvl } from '@sim/proto/items';
 
-import { ItemDataFields, ItemListType } from '../types';
+import { ItemDataFields, ItemListType, SelectorModalTabs } from '../types';
 
 export enum ItemListSortBy {
 	EP,
 	ILVL,
 }
 
-// Trinket EP is weird, so those two slots sort by ilvl instead.
-export const defaultSortBy = (slot: ItemSlot): ItemListSortBy =>
-	[ItemSlot.ItemSlotTrinket1, ItemSlot.ItemSlotTrinket2].includes(slot) ? ItemListSortBy.ILVL : ItemListSortBy.EP;
+// Procs are most of what trinkets offer, so the trinket slots show no EP and sort by level. Enchants keep EP and sort by it,
+// so a proc enchant reads 0 and sinks.
+export const slotSortsByEP = (slot: ItemSlot): boolean => ![ItemSlot.ItemSlotTrinket1, ItemSlot.ItemSlotTrinket2].includes(slot);
 
-const baseIlvl = (item: Item): number => item.scalingOptions?.[0].ilvl || item.ilvl;
+export const isGemTab = (label: SelectorModalTabs): boolean => [SelectorModalTabs.Gem1, SelectorModalTabs.Gem2, SelectorModalTabs.Gem3].includes(label);
+
+export const defaultSortBy = (slot: ItemSlot): ItemListSortBy => (slotSortsByEP(slot) ? ItemListSortBy.EP : ItemListSortBy.ILVL);
 
 export type SortOptions<T extends ItemListType> = {
 	sortBy: ItemListSortBy;

@@ -200,10 +200,6 @@ export class Database {
 		return Array.from(this.items.values());
 	}
 
-	getAllItemIds(): Array<number> {
-		return Array.from(this.items.keys());
-	}
-
 	getItems(slot: ItemSlot): Array<Item> {
 		return this.getAllItems().filter(item => getEligibleItemSlots(item).includes(slot));
 	}
@@ -212,9 +208,6 @@ export class Database {
 		return this.items.get(id);
 	}
 
-	getItemIdsForSet(setId: number): Array<number> {
-		return this.getAllItemIds().filter(itemId => this.getItemById(itemId)!.setId === setId);
-	}
 	getSpellEffect(effectId: number): SpellEffect | undefined {
 		return this.spellEffects.get(effectId);
 	}

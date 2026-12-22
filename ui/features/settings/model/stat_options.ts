@@ -1,3 +1,4 @@
+import type { IconEnumPickerConfig, IconPickerConfig, MultiIconPickerConfig } from '@features/inputs/configs';
 import type { StatFilterScope } from '@features/stat-filters/model/stat_filters';
 import { Faction, Stat } from '@generated/proto/common';
 import { Player } from '@sim/player/player';
@@ -5,9 +6,6 @@ import { ActionId } from '@sim/proto/action_id';
 import { UnitStat } from '@sim/proto/stats';
 import type { IndividualSimHost } from '@sim/sim_host';
 import type { IndividualSimUIConfig } from '@sim/spec_config';
-import type { IconEnumPickerConfig } from '@ui-kit/IconEnumPicker/types';
-import type { IconPickerConfig } from '@ui-kit/IconPicker/types';
-import type { MultiIconPickerConfig } from '@ui-kit/MultiIconPicker/types';
 
 export interface ActionInputConfig<T> {
 	actionId: ActionId;

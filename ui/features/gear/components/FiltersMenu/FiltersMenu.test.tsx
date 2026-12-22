@@ -1,28 +1,21 @@
-import { ArmorType, ItemQuality, ItemRandomSuffix, ItemSlot, MobType, RangedWeaponType, Stat, WeaponType } from '@generated/proto/common';
-import { DatabaseFilters, SourceFilterOption, UIItem, UIItem_FactionRestriction, UIZone } from '@generated/proto/ui';
+import { ArmorType, Faction, ItemQuality, ItemRandomSuffix, ItemSlot, MobType, RangedWeaponType, Stat, WeaponType } from '@generated/proto/common';
+import { DatabaseFilters, FactionFilter, SourceFilterOption, StatFilters, StatSelection, UIItem, UIZone } from '@generated/proto/ui';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import { Sim } from '@sim/sim';
+import { storeSource as store } from '@testing/gear';
 import { renderWithHost } from '@testing/react';
 import { fakeHost } from '@testing/sim/fake_host';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { PortalContainerContext } from '@ui-kit/hooks/usePortalContainer';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { filtersMenuRows } from '../../model/active_filters';
 import type { FiltersMenuViewProps } from './FiltersMenu';
 
-const store = vi.hoisted(() => {
-	const listeners = new Set<() => void>();
-	return {
-		subscribe: (callback: () => void) => {
-			listeners.add(callback);
-			return () => listeners.delete(callback);
-		},
-		notify: () => listeners.forEach(listener => listener()),
-	};
-});
-
-vi.mock('@sim/state/subscriptions', async () => (await import('@testing/sim/subscriptions')).mockSubscriptions(store.subscribe));
+vi.mock('@sim/state/subscriptions', async () =>
+	(await import('@testing/sim/subscriptions')).mockSubscriptions((await import('@testing/gear')).storeSource.subscribe),
+);
 
 const { FiltersMenu, FiltersMenuView } = await import('./FiltersMenu');
 
@@ -33,18 +26,6 @@ interface ClassStub {
 
 const factionLabel = (label: string) => `gear_tab.gear_picker.filters.faction_labels.${label}`;
 const factionOptions = () => screen.getAllByRole('option');
-// Base UI opens and picks on the whole press, not on a bare click.
-const click = async (element: Element) => {
-	await act(async () => {
-		fireEvent.pointerDown(element, { button: 0, pointerType: 'mouse' });
-		fireEvent.mouseDown(element, { button: 0 });
-	});
-	await act(async () => {
-		fireEvent.pointerUp(element, { button: 0, pointerType: 'mouse' });
-		fireEvent.mouseUp(element, { button: 0 });
-		fireEvent.click(element);
-	});
-};
 const openBonus = (id: string) => {
 	fireEvent.click(within(screen.getByTestId(id)).getByTestId('multi-combo-box-trigger'));
 	return within(screen.getAllByTestId('multi-combo-box-list').at(-1)!).getAllByRole('option');
@@ -59,6 +40,7 @@ const pickBonus = (id: string, name: string) => fireEvent.click(openBonus(id).fi
 describe('FiltersMenu', () => {
 	let filters: DatabaseFilters;
 	let setFilters: ReturnType<typeof vi.fn>;
+	let raceFaction: Faction;
 	let items: UIItem[];
 	let suffixes: Record<number, ItemRandomSuffix>;
 	let rootElem: HTMLElement;
@@ -83,6 +65,7 @@ describe('FiltersMenu', () => {
 					rangedWeaponTypes: [],
 				}),
 				getPlayerSpec: () => ({ canDualWield }),
+				getFaction: () => raceFaction,
 			},
 		});
 
@@ -101,6 +84,7 @@ describe('FiltersMenu', () => {
 
 	beforeEach(() => {
 		filters = DatabaseFilters.create({});
+		raceFaction = Faction.Horde;
 		items = [];
 		suffixes = {};
 		setFilters = vi.fn((next: DatabaseFilters) => {
@@ -123,7 +107,6 @@ describe('FiltersMenu', () => {
 			UIItem.create({ id: 2, mobTypes: [MobType.MobTypeUndead] }),
 		];
 		setup();
-
 		expect(bonusOptions('filters-bonus-mob-type')).toEqual(['MobTypeDemon', 'MobTypeUndead']);
 
 		cleanup();
@@ -165,13 +148,33 @@ describe('FiltersMenu', () => {
 		fireEvent.click(rootElem.querySelector<HTMLInputElement>(`#filters-source-${source}`)!);
 		expect(setFilters.mock.calls[1][0].sources).not.toContain(source);
 
-		await click(rootElem.querySelector<HTMLElement>('#filters-faction-restriction')!);
-		expect(factionOptions().map(option => option.textContent)).toEqual(['none', 'alliance_only', 'horde_only'].map(factionLabel));
-		await click(factionOptions()[2]);
-		expect(setFilters.mock.lastCall![0].factionRestriction).toBe(UIItem_FactionRestriction.HORDE_ONLY);
+		await userEvent.click(rootElem.querySelector<HTMLElement>('#filters-faction-restriction')!);
+		expect(factionOptions().map(option => option.textContent)).toEqual([factionLabel('horde_only'), factionLabel('none')]);
+
+		await userEvent.click(factionOptions()[1]);
+		expect(setFilters.mock.lastCall![0].factionFilter).toBe(FactionFilter.FactionFilterAny);
 
 		fireEvent.click(rootElem.querySelector<HTMLButtonElement>('[data-testid="filters-menu"] [data-testid="sim-dialog-close"]')!);
 		expect(onOpenChange).toHaveBeenCalledWith(false);
+	});
+
+	it("names the race's faction by default, follows a race change, and goes back to it from any", async () => {
+		setup();
+		const trigger = () => rootElem.querySelector<HTMLElement>('#filters-faction-restriction')!;
+		expect(trigger().textContent).toContain(factionLabel('horde_only'));
+
+		raceFaction = Faction.Alliance;
+		act(() => store.notify());
+		expect(trigger().textContent).toContain(factionLabel('alliance_only'));
+
+		await userEvent.click(trigger());
+		await userEvent.click(factionOptions()[1]);
+		expect(setFilters.mock.lastCall![0].factionFilter).toBe(FactionFilter.FactionFilterAny);
+
+		act(() => store.notify());
+		await userEvent.click(trigger());
+		await userEvent.click(factionOptions()[0]);
+		expect(setFilters.mock.lastCall![0].factionFilter).toBe(FactionFilter.FactionFilterRace);
 	});
 });
 
@@ -191,6 +194,7 @@ const renderView = (props: Partial<FiltersMenuViewProps> = {}) => {
 			itemStats={[]}
 			itemQualities={[]}
 			canDualWield={false}
+			raceFaction={Faction.Horde}
 			raidZones={[]}
 			{...props}
 		/>,
@@ -347,15 +351,20 @@ describe('FiltersMenuView', () => {
 		const kept = {
 			favoriteItems: [19019],
 			favoriteEnchants: ['2564'],
+			favoriteRandomSuffixes: [1203],
+			favoriteReforges: [113],
+			statFilters: StatFilters.create({ ep: StatSelection.create() }),
+			matchingGemsOnly: true,
+			favoriteGems: [24027],
+			showAllEnchants: true,
 			oneHandedWeapons: false,
 			twoHandedWeapons: true,
-			matchingGemsOnly: true,
 		};
 		const customised = DatabaseFilters.create({
 			...kept,
 			minIlvl: 40,
 			maxIlvl: 80,
-			factionRestriction: UIItem_FactionRestriction.HORDE_ONLY,
+			factionFilter: FactionFilter.FactionFilterAny,
 			itemQualities: [ItemQuality.ItemQualityEpic],
 			itemStats: [Stat.StatStrength],
 			sources: [SourceFilterOption.SourceCrafting],
@@ -404,7 +413,7 @@ describe('FiltersMenuView', () => {
 
 		expect(renderWith({})).toBe(true);
 		expect(renderWith({ armorTypes: [ArmorType.ArmorTypeMail] })).toBe(false);
-		expect(renderWith({ factionRestriction: UIItem_FactionRestriction.HORDE_ONLY })).toBe(false);
+		expect(renderWith({ factionFilter: FactionFilter.FactionFilterAny })).toBe(false);
 		// The head slot shows no weapon row.
 		expect(renderWith({ maxMhWeaponSpeed: 2.6 })).toBe(true);
 		expect(renderWith({ maxMhWeaponSpeed: 2.6 }, filtersMenuRows(ItemSlot.ItemSlotMainHand))).toBe(false);

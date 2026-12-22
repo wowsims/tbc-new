@@ -1,12 +1,18 @@
-import { type MobType, Target as TargetProto } from '@generated/proto/common';
+import type { VersusCondition } from '@features/gear/model/versus_state';
+import { MobType, Target as TargetProto } from '@generated/proto/common';
 import type { Encounter } from '@sim/raid/encounter';
 
-/** Sets every target of the encounter to the mob type, in one change. */
-export const setTargetsMobType = (encounter: Encounter, mobType: MobType) =>
+export const modifyTargets = (encounter: Encounter, modify: (target: TargetProto) => void) =>
 	encounter.setTargets(
 		encounter.getTargets().map(target => {
 			const clone = TargetProto.clone(target);
-			clone.mobType = mobType;
+			modify(clone);
 			return clone;
 		}),
 	);
+
+/** Puts every target of the encounter in or out of the condition. */
+export const setCondition = (encounter: Encounter, { value }: VersusCondition, active: boolean) =>
+	modifyTargets(encounter, target => {
+		target.mobType = active ? value : MobType.MobTypeUnknown;
+	});

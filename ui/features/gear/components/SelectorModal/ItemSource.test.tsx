@@ -1,11 +1,14 @@
-import { Faction, Profession } from '@generated/proto/common';
+import { Faction, ItemQuality, Profession } from '@generated/proto/common';
 import { DungeonDifficulty, PvpSource, RepFaction, RepLevel, UIItem as Item, UIItem_FactionRestriction } from '@generated/proto/ui';
 import { ActionId } from '@sim/proto/action_id';
 import { difficultyNames, professionNames, REP_FACTION_NAMES, REP_FACTION_QUARTERMASTERS, REP_LEVEL_NAMES } from '@sim/proto/names';
 import type { Sim } from '@sim/sim';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Dialog } from '@ui-kit/Dialog';
 import { describe, expect, it, vi } from 'vitest';
 
+import { ItemListRowView } from './ItemListRow';
 import { ItemSource } from './ItemSource';
 
 // A TBC faction whose quartermaster is known. Named here rather than read out of the shared tables
@@ -38,13 +41,13 @@ describe('ItemSource', () => {
 		const { container, getByRole } = mount(item);
 
 		expect(getByRole('link').getAttribute('href')).toBe(`${ActionId.makeItemUrl(100)}#dropped-by`);
-		expect(container.textContent).toBe('World Drop');
+		expect(container.textContent).toBe('common.sources.world_drop');
 	});
 
 	it.each([
-		['the season of arena gear', { season: 2 }, 'common.sources.arena_seasonPVP'],
-		['a season’s honor gear', { season: 3, honorGear: true }, 'common.sources.season_honor_gearPVP'],
-		['honor gear of no season', { honorGear: true }, 'common.sources.honor_gearPVP'],
+		['the season of arena gear', { season: 2 }, 'common.sources.arena_seasoncommon.sources.pvp'],
+		['a season’s honor gear', { season: 3, honorGear: true }, 'common.sources.season_honor_gearcommon.sources.pvp'],
+		['honor gear of no season', { honorGear: true }, 'common.sources.honor_gearcommon.sources.pvp'],
 		['level 60 rank gear as PVP alone', {}, 'common.sources.pvp'],
 	])('names %s, linked to the item page', (_case, fields, text) => {
 		const { container, getByRole } = mount(Item.create({ id: 200, sources: [pvp(fields)] }));
@@ -56,7 +59,7 @@ describe('ItemSource', () => {
 	it('shows arena gear by its season with the vendors behind +N', () => {
 		const { container, getByTestId } = mount(Item.create({ id: 201, sources: [vendor(5, 'Aldraan'), pvp({ season: 4 })] }));
 
-		expect(container.textContent).toContain('common.sources.arena_seasonPVP');
+		expect(container.textContent).toContain('common.sources.arena_seasoncommon.sources.pvp');
 		expect(getByTestId('item-source-more').textContent).toBe('+1');
 	});
 
@@ -204,7 +207,7 @@ describe('ItemSource', () => {
 		const { container, queryByRole } = mount(item);
 
 		expect(queryByRole('img')).toBeNull();
-		expect(container.textContent).toBe('QuestNeutral Ground');
+		expect(container.textContent).toBe('common.sources.questNeutral Ground');
 	});
 
 	it('finds and renders a rep source even ahead of a vendor listed before it', () => {
@@ -230,7 +233,7 @@ describe('ItemSource', () => {
 		const { container, getByRole } = mount(item);
 
 		expect(getByRole('link').getAttribute('href')).toBe(ActionId.makeNpcUrl(5));
-		expect(container.textContent).toBe(`Sold by${"Sha'tari Quartermaster"}`);
+		expect(container.textContent).toBe(`common.sources.sold_by${"Sha'tari Quartermaster"}`);
 	});
 
 	it('opens external links in a new tab, with noopener and noreferrer', () => {
@@ -267,18 +270,18 @@ describe('ItemSource', () => {
 	it("leaves out the other side's quest, and keeps it when the item has no other source", () => {
 		const both = Item.create({ id: 1101, sources: [quest(1, 'For the Horde', Faction.Horde), quest(2, 'For the Alliance', Faction.Alliance)] });
 		const { container, queryByTestId, unmount } = render(<ItemSource item={both} sim={sim()} faction={Faction.Alliance} />);
-		expect(container.textContent).toBe('QuestFor the Alliance');
+		expect(container.textContent).toBe('common.sources.questFor the Alliance');
 		expect(queryByTestId('item-source-more')).toBeNull();
 		unmount();
 
 		const hordeOnly = Item.create({ id: 1102, sources: [quest(1, 'For the Horde', Faction.Horde)] });
-		expect(render(<ItemSource item={hordeOnly} sim={sim()} faction={Faction.Alliance} />).container.textContent).toBe('QuestFor the Horde');
+		expect(render(<ItemSource item={hordeOnly} sim={sim()} faction={Faction.Alliance} />).container.textContent).toBe('common.sources.questFor the Horde');
 	});
 
 	it("leaves out the other side's rank gear", () => {
 		const item = Item.create({ id: 1104, sources: [pvp({ faction: Faction.Horde }), pvp({ honorGear: true, faction: Faction.Alliance })] });
 		const { container, queryByTestId } = render(<ItemSource item={item} sim={sim()} faction={Faction.Alliance} />);
-		expect(container.textContent).toBe('common.sources.honor_gearPVP');
+		expect(container.textContent).toBe('common.sources.honor_gearcommon.sources.pvp');
 		expect(queryByTestId('item-source-more')).toBeNull();
 	});
 
@@ -288,5 +291,130 @@ describe('ItemSource', () => {
 
 		expect(getAllByRole('link')).toHaveLength(1);
 		expect(queryByTestId('item-source-more')).toBeNull();
+	});
+
+	describe('the other sources', () => {
+		const drop = (npcId: number) => ({ source: { oneofKind: 'drop', drop: { zoneId: 28, npcId, difficulty: 0, otherName: '', category: '' } } }) as const;
+		const quest = { source: { oneofKind: 'quest', quest: { id: 7, name: 'Bounty', faction: 0, zoneId: 0 } } } as const;
+		const db: DbStub = { zones: { 28: { id: 28, name: 'Hellfire Peninsula' } }, npcs: { 4494: { id: 4494, name: 'Bonechewer Hungerer' } } };
+		const threeSources = () => Item.create({ id: 900, sources: [vendor(5, 'Quartermaster'), quest, drop(4494)] });
+		const moreButton = () => screen.getByRole('button', { name: 'gear_tab.gear_picker.more_sources' });
+		const openList = () => {
+			fireEvent.click(moreButton());
+			return screen.findByTestId('sim-popover-popup');
+		};
+		const listGone = () => waitFor(() => expect(screen.queryByTestId('sim-popover-popup')).toBeNull());
+
+		it('builds the list of others only when it is shown', async () => {
+			const getNpc = vi.fn((id: number) => ({ id, name: `Npc ${id}` }));
+			const stub = { db: { getZone: () => ({ id: 28, name: 'Hellfire Peninsula' }), getNpc } } as unknown as Sim;
+			render(<ItemSource item={Item.create({ id: 904, sources: [drop(1), drop(2)] })} sim={stub} />);
+			expect(getNpc.mock.calls.map(([id]) => id)).not.toContain(2);
+
+			await openList();
+			expect(getNpc.mock.calls.map(([id]) => id)).toContain(2);
+		});
+
+		it('counts only the sources it can name', () => {
+			const unknownZone = { source: { oneofKind: 'drop', drop: { zoneId: 1, npcId: 1, difficulty: 0, otherName: '', category: '' } } } as const;
+			const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+			mount(Item.create({ id: 902, sources: [unknownZone, vendor(5, 'Quartermaster')] }));
+
+			expect(screen.getByRole('link').getAttribute('href')).toBe(ActionId.makeNpcUrl(5));
+			expect(screen.queryByRole('button')).toBeNull();
+			expect(errorSpy).toHaveBeenCalled();
+			errorSpy.mockRestore();
+		});
+
+		it('lists the others in the same kind order, each with its own link and the text the cell gives it', async () => {
+			mount(threeSources(), db);
+			const links = within(await openList()).getAllByRole('link');
+
+			expect(links.map(link => link.getAttribute('href'))).toEqual([ActionId.makeQuestUrl(7), ActionId.makeNpcUrl(5)]);
+			expect(links.map(link => link.textContent)).toEqual(['common.sources.questBounty', 'common.sources.sold_byQuartermaster']);
+		});
+
+		it('shows the list when Tab reaches the count, on a real button', async () => {
+			mount(threeSources(), db);
+			expect(moreButton().tagName).toBe('BUTTON');
+
+			await userEvent.tab();
+			expect(document.activeElement).toBe(screen.getByRole('link'));
+			expect(screen.queryByTestId('sim-popover-popup')).toBeNull();
+
+			await userEvent.tab();
+			expect(document.activeElement).toBe(moreButton());
+			expect(await screen.findByTestId('sim-popover-popup')).toBeTruthy();
+		});
+
+		it('opens the list on a press that focuses the count first, as a tap does, and closes it on a second press', async () => {
+			mount(threeSources(), db);
+
+			moreButton().focus();
+			await openList();
+
+			fireEvent.click(moreButton());
+			await listGone();
+		});
+
+		it('leaves an open list alone on a mouse click', async () => {
+			mount(threeSources(), db);
+			await openList();
+
+			fireEvent(moreButton(), new PointerEvent('click', { bubbles: true, cancelable: true, pointerType: 'mouse' }));
+
+			expect(screen.getByTestId('sim-popover-popup').hasAttribute('data-open')).toBe(true);
+		});
+
+		it.each([
+			['the count', () => moreButton()],
+			['elsewhere in the dialog', () => screen.getByRole('textbox')],
+		])('closes only the list on Escape, with focus on %s', async (_, focused) => {
+			const onOpenChange = vi.fn();
+			render(
+				<Dialog open onOpenChange={onOpenChange}>
+					<input aria-label="Search" />
+					<ItemSource item={threeSources()} sim={sim(db)} />
+				</Dialog>,
+			);
+			await openList();
+
+			fireEvent.keyDown(focused(), { key: 'Escape' });
+			await listGone();
+			expect(onOpenChange).not.toHaveBeenCalled();
+
+			fireEvent.keyDown(focused(), { key: 'Escape' });
+			expect(onOpenChange).toHaveBeenCalledOnce();
+		});
+
+		it('equips nothing on a press of the count or a link in the list, and opens no row link', async () => {
+			const onEquip = vi.fn();
+			render(
+				<div data-testid="row">
+					<ItemListRowView
+						name="Mongoose"
+						quality={ItemQuality.ItemQualityUncommon}
+						nameDescription=""
+						iconUrl="icon.jpg"
+						href="https://example.com/item"
+						active={false}
+						onEquip={onEquip}
+						source={<ItemSource item={threeSources()} sim={sim(db)} />}
+						favourited={false}
+						favouriteTooltipId="favourite"
+						onToggleFavourite={vi.fn()}
+					/>
+				</div>,
+			);
+
+			const list = await openList();
+			fireEvent.click(within(list).getAllByRole('link')[0]);
+			fireEvent.click(moreButton());
+
+			expect(onEquip).not.toHaveBeenCalled();
+
+			fireEvent.click(screen.getByTestId('selector-modal-list-item-row-link'));
+			expect(onEquip).toHaveBeenCalledOnce();
+		});
 	});
 });

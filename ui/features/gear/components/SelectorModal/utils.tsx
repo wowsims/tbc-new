@@ -19,6 +19,8 @@ export interface SelectorTab {
 	itemData: ItemData<ItemListType, ReactNode>[];
 	computeEP: (item: ItemListType) => number;
 	equippedToItem: (equippedItem: EquippedItem | null) => ItemListType | null | undefined;
+	/** Whether EP is the whole worth of an item. EP differences show only between two such items. When absent, every item counts. */
+	epComparable?: (item: ItemListType) => boolean;
 	/** Absent where nothing can be removed. */
 	onRemove?: () => void;
 }
@@ -37,6 +39,7 @@ interface TabSpec<T extends ItemListType> {
 	itemData: ItemData<T, ReactNode>[];
 	computeEP: (item: T) => number;
 	equippedToItem: (equippedItem: EquippedItem | null) => T | null | undefined;
+	epComparable?: (item: T) => boolean;
 	onRemove?: () => void;
 }
 
@@ -80,6 +83,8 @@ export const buildSelectorTabs = ({ player, slot, gearData, equippedItem }: Sele
 			itemData: enchantsTabData(gearData, player.getEnchants(slot)),
 			computeEP: enchant => player.computeEnchantEP(enchant),
 			equippedToItem: item => item?.enchant,
+			// A proc enchant has no stats, so its EP of 0 is not its worth.
+			epComparable: enchant => enchant.stats.some(value => value !== 0),
 			onRemove: () => {
 				const current = gearData.getEquippedItem();
 				if (current) gearData.equipItem(current.withEnchant(null));

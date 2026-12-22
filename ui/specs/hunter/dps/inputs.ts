@@ -1,10 +1,10 @@
+import * as InputHelpers from '@features/inputs/input_helpers';
 import { HandType, ItemSlot, Spec } from '@generated/proto/common';
 import { HunterOptions_Ammo, HunterOptions_PetType, HunterOptions_QuiverBonus } from '@generated/proto/hunter';
 import i18n from '@i18n/config';
 import { Player } from '@sim/player/player';
 import { ActionId } from '@sim/proto/action_id';
 import { HunterSpecs } from '@sim/proto/spec_types';
-import * as InputHelpers from '@ui-kit/input_helpers';
 
 export const AmmoInput = <SpecType extends HunterSpecs>() =>
 	InputHelpers.makeClassOptionsEnumIconInput<SpecType, HunterOptions_Ammo>({
