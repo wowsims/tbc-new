@@ -455,9 +455,9 @@ dps_results: {
 dps_results: {
  key: "TestProtectionWarrior-AllItems-Coren'sLuckyCoin-281743"
  value: {
-  dps: 781.35339
-  tps: 1435.61673
-  dtps: 1266.14184
+  dps: 779.3886
+  tps: 1432.39048
+  dtps: 1269.27896
  }
 }
 dps_results: {
