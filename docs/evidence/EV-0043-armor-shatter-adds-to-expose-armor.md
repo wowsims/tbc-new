@@ -1,7 +1,7 @@
 # EV-0043: Annihilator's Armor Shatter adds to Expose Armor
 
-- Claim: Each stack of Annihilator's Armor Shatter (16928) lowers the target's armor by its full amount while Improved
-  Expose Armor (26866), read from its effect, is up, so the two do not exclude each other.
+- Claim: The second stack of Annihilator's Armor Shatter (16928) lowers the target's armor by its full amount while
+  Improved Expose Armor (26866), read from its effect, is up, so the two do not exclude each other.
 - Sources: Wrj8TDmMbQ3wPLzG fight 45 (Void Reaver), every event of one Warrior with Annihilator (12798) in the main hand
   at the pull
 - Game build: not recorded (TBC Anniversary, public Warcraft Logs reports; the client build and hotfix are not in the
@@ -38,6 +38,7 @@ the third stack was on, and only the levels up to two stacks were read with one 
   took 194 ± 4, which would include any armor penetration on the weapon that came in with it.
 - Expose Armor: from five Sunder Armors to two Armor Shatter stacks the armor fell 859 ± 10. Improved Expose Armor 2/2
   at five combo points in place of Sunder Armor plus two full stacks gives 875, and without the stacks 475.
+  To the first stack it fell 644 ± 15, read from a single hit, where one full stack gives 675.
 - Sunder Armor: both debuffs stayed on the boss together for 0.64 s, so applying one does not remove the other. The only
   hit in that time was a glancing blow, so the armor with both up is not measured. That Armor Shatter adds to Sunder
   Armor is inferred from Expose Armor, which holds the same place as Sunder Armor.

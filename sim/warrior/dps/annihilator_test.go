@@ -31,8 +31,8 @@ func init() {
 	core.AddEffectsToTest = true
 }
 
-// Annihilator's Armor Shatter takes 200 armor per stack off the target and none off the wearer. It adds to Sunder Armor
-// and Expose Armor (EV-0043).
+// Annihilator's Armor Shatter takes 200 armor per stack off the target and none off the wearer. It adds to Expose Armor
+// (EV-0043), and so is taken to add to Sunder Armor as well.
 func TestAnnihilatorLowersTargetArmor(t *testing.T) {
 	for _, tc := range []struct {
 		name    string
