@@ -299,8 +299,8 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 		applyEmptyAplRotation(this.player);
 	}
 
-	static updateProtoVersion(settingsProto: IndividualSimSettings) {
-		updateIndividualProtoVersion(settingsProto);
+	static updateProtoVersion(settingsProto: IndividualSimSettings, quiet?: boolean) {
+		updateIndividualProtoVersion(settingsProto, quiet);
 	}
 
 	applyDefaults() {
@@ -315,10 +315,10 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 		return createLink(this);
 	}
 
-	fromProto(settings: IndividualSimSettings, includeCategories?: Array<SimSettingCategories>) {
+	fromProto(settings: IndividualSimSettings, includeCategories?: Array<SimSettingCategories>, quiet?: boolean) {
 		// Before `applyIndividualSimSettings`, which runs the shared migrations and then stamps the
 		// proto as current — after which the TBC-only converter would never see an old payload.
-		SimHostObject.updateProtoVersion(settings);
+		SimHostObject.updateProtoVersion(settings, quiet);
 		// A gear planner hides the encounter settings, so the default target applied by `applyDefaults`
 		// stays whatever the saved settings or the link carried: stats and the gem optimizer always
 		// have a full environment to build.
