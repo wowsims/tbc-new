@@ -4,9 +4,10 @@ import i18n from '@i18n/config';
 import { newStatConstraint } from '@sim/bulk/stat_constraints';
 import { usePlayer } from '@sim/context/SimHostContext';
 import { Button } from '@ui-kit/Button';
-import { Input, Select } from '@ui-kit/FormControl';
+import { ChoiceField } from '@ui-kit/ChoiceField';
+import { Input } from '@ui-kit/FormControl';
 import { Icon } from '@ui-kit/Icon';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 
 import { useBulkState } from '../../hooks/useBulkState';
 import { setBulkStatConstraints } from '../../model/gear/settings';
@@ -59,12 +60,18 @@ export const BulkStatConstraints = () => {
 	const player = usePlayer();
 	const constraints = useBulkState(slice => slice.statConstraints);
 	const playerClass = player.getClass();
+	const hintId = useId();
 
 	const replace = (idx: number, constraint: BulkStatConstraint) =>
 		setBulkStatConstraints(
 			player,
 			constraints.map((current, i) => (i === idx ? constraint : current)),
 		);
+	const statOptions = SELECTABLE_STATS.map(option => ({
+		value: unitStatOptionValue(option),
+		label: statConstraintLabel(option, playerClass),
+		tooltip: option.getFullName(playerClass),
+	}));
 
 	return (
 		<div data-testid="bulk-stat-constraints">
@@ -80,48 +87,31 @@ export const BulkStatConstraints = () => {
 						: unitStat.equalsStat(Stat.StatDefenseRating)
 							? i18n.t('bulk_tab.settings.stat_constraints.defense_hint')
 							: unitStat.getFullName(playerClass);
-					// The closed stat dropdown is as wide as the selected name; the list it opens is drawn by
-					// the browser and always fits its longest option. When the column is too narrow for all
+					// The closed stat dropdown is as wide as the selected name. When the column is too narrow for all
 					// four controls, the operator, value and remove button wrap together to a second line,
 					// indented: the row is padded and only the dropdown is pulled back to the edge.
 					return (
 						<div key={idx} className="flex flex-wrap items-center gap-1 pl-4" data-testid="bulk-stat-constraints-row">
-							{/* The invisible copy of the selected name, with the dropdown's padding and border, sets
-							    the size of the box the dropdown fills. The dropdown is positioned over it rather than
-							    sized by it: a dropdown's natural width is its widest option, whatever is selected. */}
-							<div className="relative -ml-4 max-w-[calc(100%+1rem)]">
-								<span aria-hidden className="invisible block overflow-hidden border px-3 py-1.5 pr-9 text-ui leading-normal whitespace-pre">
-									{statConstraintLabel(unitStat, playerClass)}
-								</span>
-								<Select
-									className="absolute inset-0 min-w-0"
-									aria-label={i18n.t('bulk_tab.settings.stat_constraints.label')}
-									title={hint}
+							<div className="-ml-4 max-w-[calc(100%+1rem)]" title={hint}>
+								<ChoiceField
+									className="w-auto min-w-0 contain-none"
+									ariaLabel={i18n.t('bulk_tab.settings.stat_constraints.label')}
+									aria-describedby={`${hintId}-${idx}`}
+									options={statOptions}
 									value={unitStatOptionValue(unitStat)}
-									onChange={event => replace(idx, withConstraintUnitStat(constraint, unitStatFromOptionValue(event.currentTarget.value)))}>
-									{SELECTABLE_STATS.map(option => (
-										<option key={unitStatOptionValue(option)} value={unitStatOptionValue(option)} title={option.getFullName(playerClass)}>
-											{statConstraintLabel(option, playerClass)}
-										</option>
-									))}
-								</Select>
+									onChange={value => replace(idx, withConstraintUnitStat(constraint, unitStatFromOptionValue(value)))}
+								/>
+								<span id={`${hintId}-${idx}`} className="sr-only">
+									{hint}
+								</span>
 							</div>
 							<div className="flex items-center gap-1">
-								<Select
-									className="w-auto"
-									value={String(constraint.op)}
-									onChange={event =>
-										replace(
-											idx,
-											BulkStatConstraint.create({ ...constraint, op: Number(event.currentTarget.value) as BulkStatConstraintOp }),
-										)
-									}>
-									{STAT_CONSTRAINT_OPS.map(op => (
-										<option key={op} value={String(op)}>
-											{statConstraintOpLabel(op)}
-										</option>
-									))}
-								</Select>
+								<ChoiceField
+									className="w-auto min-w-0 contain-none"
+									options={STAT_CONSTRAINT_OPS.map(op => ({ value: op, label: statConstraintOpLabel(op) }))}
+									value={constraint.op}
+									onChange={(op: BulkStatConstraintOp) => replace(idx, BulkStatConstraint.create({ ...constraint, op }))}
+								/>
 								<ConstraintValueInput
 									value={constraint.value}
 									onCommit={value => replace(idx, BulkStatConstraint.create({ ...constraint, value }))}
