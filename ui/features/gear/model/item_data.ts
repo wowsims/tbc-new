@@ -4,6 +4,7 @@ import { translateProtoStatName } from '@i18n/localization';
 import { Player } from '@sim/player/player';
 import { ActionId } from '@sim/proto/action_id';
 import { EquippedItem } from '@sim/proto/equipped_item';
+import { baseIlvl } from '@sim/proto/items';
 
 import { GearData, ItemData } from '../types';
 
@@ -14,7 +15,7 @@ export const itemsTabData = (player: Player<any>, gearData: GearData, items: Ite
 			item: item,
 			id: item.id,
 			actionId: equippedItem.asActionId(),
-			ilvl: item.scalingOptions?.[0].ilvl || item.ilvl,
+			ilvl: baseIlvl(item),
 			name: item.name,
 			searchText: item.name,
 			quality: item.quality,
@@ -22,13 +23,12 @@ export const itemsTabData = (player: Player<any>, gearData: GearData, items: Ite
 			phase: item.phase,
 			ignoreEPFilter: false,
 			onEquip: item => {
-				const equippedItem = gearData.getEquippedItem();
-				if (equippedItem) {
-					const { enchant } = equippedItem;
-					gearData.equipItem(equippedItem.withItem(item, enchant ? player.sim.db.getEnchantsByEffectId(enchant.effectId) : []));
-				} else {
-					gearData.equipItem(new EquippedItem({ item }));
-				}
+				const current = gearData.getEquippedItem();
+				const enchant = current?.enchant;
+				const equipped = current
+					? current.withItem(item, enchant ? player.sim.db.getEnchantsByEffectId(enchant.effectId) : [])
+					: new EquippedItem({ item });
+				gearData.equipItem(equipped.withRandomSuffix(player.getBestRandomSuffix(item)));
 			},
 		};
 	});
