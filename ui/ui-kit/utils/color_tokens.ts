@@ -4,6 +4,7 @@ const COLOR_TOKENS = [
 	'white',
 	'grey',
 	'gray-300',
+	'gray-400',
 	'gray-600',
 	'gray-700',
 	'gray-800',
