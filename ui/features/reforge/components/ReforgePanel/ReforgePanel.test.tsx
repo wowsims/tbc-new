@@ -41,12 +41,12 @@ describe('ReforgePanel', () => {
 		const [run, settings] = [...container.querySelectorAll('button')];
 
 		expect(run.getAttribute('aria-label')).toBe('sidebar.buttons.suggest_reforges.title');
-		expect(run.querySelector('.fa-screwdriver-wrench')).not.toBeNull();
+		expect(run.querySelector('svg[data-icon="screwdriver-wrench"]')).not.toBeNull();
 		expect(run.getAttribute('data-testid')).toBe('suggest-reforges-action-button');
 		expect(run.hasAttribute('data-sidebar-action')).toBe(true);
 		expect(settings.getAttribute('data-testid')).toBe('suggest-reforges-button-settings');
 		expect(settings.hasAttribute('data-sidebar-action')).toBe(true);
-		expect(settings.querySelector('.fa-gear')).not.toBeNull();
+		expect(settings.querySelector('svg[data-icon="gear"]')).not.toBeNull();
 	});
 
 	it('disables the run button while a gem optimization run is in flight', () => {

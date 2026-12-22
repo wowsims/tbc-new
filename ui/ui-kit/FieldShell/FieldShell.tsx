@@ -35,7 +35,7 @@ export const FieldShell = ({ label, id, grow, rootTestId, showClear, clearLabel,
 					data-testid={clearTestId}
 					aria-label={clearLabel}
 					onClick={onClear}>
-					<Icon name="times" />
+					<Icon name="xmark" />
 				</Button>
 			)}
 		</div>

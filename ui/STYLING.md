@@ -9,9 +9,9 @@ entry: `main.css` less what only tests and stories use), `ui/styles/theme/`
 `ui/testing/tailwind/canonical-classes.mjs` / `ui/testing/tailwind/class-hooks.mjs`.
 
 There is no SCSS and no Bootstrap left anywhere in `ui/` (`find ui -name '*.scss'` is empty; neither
-HTML entry links anything but `style.css` and the FontAwesome CDN sheet). Every class in `ui/`
+HTML entry links anything but `style.css`). Every class in `ui/`
 markup is a Tailwind utility, a `ui-*` composition class, one of a small fixed allowlist (`sim-ui`,
-`<spec>-sim-ui`, `group`/`peer` and their named forms, FontAwesome's `fa`/`fas`/`far`/`fab`/`fa-*`,
+`<spec>-sim-ui`, `group`/`peer` and their named forms,
 and the two react-tooltip class-as-theme names), or a `data-testid`/`data-*` used only by tests and
 tools. `npm run test:unit` checks that, see "The gates" below.
 
@@ -225,7 +225,7 @@ The tree-wide tests at the `ui/` root run in `npm run test:unit`, all under
   read `.ts`, `.tsx` and `.css`.
 - **The allowlist, `ui/class_hook_allowlist.json`,** is `sim-ui` and the `<spec>-sim-ui` pattern
   that `ui/styles/theme/specs.css` selects, `group`/`group/*`, `peer`/`peer/*`,
-  `sim-tooltip`/`sim-tooltip--unpadded`, FontAwesome's `fa`/`fas`/`far`/`fab`/`fa-*`, and the three
+  `sim-tooltip`/`sim-tooltip--unpadded`, and the three
   third-party-required names
   `tooltip-quick-swap`, `suggest-reforges-softcaps` and `bonus-stats-popover`. react-tooltip
   forwards a component's `className` as its own `data-theme` attribute and has no `data-testid`

@@ -149,12 +149,10 @@ describe('Toast', () => {
 			toastManager.add({ variant: 'error', body: 'boom' });
 		});
 
-		const icon = screen.getByRole('button', { name: 'Close' }).querySelector('i')!;
-		expect(Array.from(icon.classList)).toEqual(['fas', 'fa-times', 'fa-lg']);
+		const icon = screen.getByRole('button', { name: 'Close' }).querySelector('svg')!;
+		expect(icon.dataset).toMatchObject({ icon: 'xmark', prefix: 'fas', size: 'lg' });
 		const icon2xl = within(standardViewport()).getByTestId('sim-toast-icon');
-		expect(icon2xl.classList.contains('fas')).toBe(true);
-		expect(icon2xl.classList.contains('fa-circle-exclamation')).toBe(true);
-		expect(icon2xl.classList.contains('fa-2xl')).toBe(true);
+		expect(icon2xl.dataset).toMatchObject({ icon: 'circle-exclamation', prefix: 'fas', size: '2xl' });
 	});
 
 	// The negative half is the control: without it the positive half passes even if no timer ever runs.

@@ -52,16 +52,15 @@ describe('ListItemHeader', () => {
 	});
 
 	describe('hide picker', () => {
-		it('shows fa-eye when hide is false and fa-eye-slash when hide is true', () => {
+		it('shows the eye when hide is false and the struck eye when hide is true', () => {
 			const notHidden = mount({ hide: false }, () => []);
 			const hidden = mount({ hide: true }, () => []);
 
-			const notHiddenIcon = notHidden.container.querySelector('[data-testid="hide-picker-button"] i')!;
-			const hiddenIcon = hidden.container.querySelector('[data-testid="hide-picker-button"] i')!;
+			const notHiddenIcon = notHidden.container.querySelector('[data-testid="hide-picker-button"] svg')!;
+			const hiddenIcon = hidden.container.querySelector('[data-testid="hide-picker-button"] svg')!;
 
-			expect(notHiddenIcon.classList.contains('fa-eye')).toBe(true);
-			expect(notHiddenIcon.classList.contains('fa-eye-slash')).toBe(false);
-			expect(hiddenIcon.classList.contains('fa-eye-slash')).toBe(true);
+			expect(notHiddenIcon.getAttribute('data-icon')).toBe('eye');
+			expect(hiddenIcon.getAttribute('data-icon')).toBe('eye-slash');
 		});
 
 		it('writes hide and calls player.touchRotation() on click', () => {
@@ -103,7 +102,7 @@ describe('ListItemHeader', () => {
 			const button = container.querySelector('[data-testid="apl-validations"]') as HTMLElement;
 			expect(button.style.display).not.toBe('none');
 			expect(button.classList.contains('apl-validation-information')).toBe(true);
-			expect(button.querySelector('i')?.classList.contains('fa-info-circle')).toBe(true);
+			expect(button.querySelector('svg')?.dataset.icon).toBe('circle-info');
 		});
 
 		it('uses the highest level in a mixed set of validations', async () => {
@@ -119,7 +118,7 @@ describe('ListItemHeader', () => {
 			expect(button.classList.contains('apl-validation-error')).toBe(true);
 			expect(button.classList.contains('apl-validation-warning')).toBe(false);
 			expect(button.classList.contains('apl-validation-information')).toBe(false);
-			expect(button.querySelector('i')?.classList.contains('fa-exclamation-triangle')).toBe(true);
+			expect(button.querySelector('svg')?.dataset.icon).toBe('triangle-exclamation');
 		});
 
 		it('uses the warning class and icon when the highest level is a warning', async () => {
@@ -133,7 +132,7 @@ describe('ListItemHeader', () => {
 
 			const button = container.querySelector('[data-testid="apl-validations"]') as HTMLElement;
 			expect(button.classList.contains('apl-validation-warning')).toBe(true);
-			expect(button.querySelector('i')?.classList.contains('fa-exclamation-triangle')).toBe(true);
+			expect(button.querySelector('svg')?.dataset.icon).toBe('triangle-exclamation');
 		});
 
 		it('keeps its formatted list when a notification leaves the validations unchanged', async () => {

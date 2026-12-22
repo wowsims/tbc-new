@@ -38,7 +38,11 @@ describe('ItemNoticeIcon', () => {
 	it('shows the item notice behind the warning icon', async () => {
 		mount(NOTICED_ITEM);
 
-		expect(screen.getByRole('button').className).toContain('fa-exclamation-triangle');
+		const icon = screen.getByRole('button').querySelector('svg')!;
+		expect(icon.dataset.icon).toBe('triangle-exclamation');
+		expect(icon.dataset.size).toBe('xl');
+		// An SVG takes no text-shadow, so the glow is a filter.
+		expect(icon.classList.contains('drop-shadow-glow-danger')).toBe(true);
 		open();
 		expect(await screen.findByText('Item notice')).toBeTruthy();
 	});

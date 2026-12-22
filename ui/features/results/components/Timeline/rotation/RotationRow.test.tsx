@@ -37,6 +37,7 @@ describe('RotationRow', () => {
 		const { container, onHide } = mount();
 		const hide = container.querySelector<HTMLButtonElement>('[data-testid="rotation-row-hide"]')!;
 		expect(hide.getAttribute('aria-label')).toBe('Hide Fire Bolt');
+		expect(hide.querySelector('svg')!.dataset.icon).toBe('eye-slash');
 		fireEvent.click(hide);
 		expect(onHide).toHaveBeenCalledWith('cast:a');
 	});

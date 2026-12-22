@@ -6,6 +6,7 @@ import { useStoreSubscribe } from '@sim/hooks/useStoreSubscribe';
 import type { Player } from '@sim/player/player';
 import { ActionId } from '@sim/proto/action_id';
 import { subscribePlayerField } from '@sim/state/subscriptions';
+import type { IconName } from '@ui-kit/Icon';
 import { ListItemAction } from '@ui-kit/ListPicker';
 import { Tooltip } from '@ui-kit/Tooltip';
 import { Fragment, useEffect, useId, useRef, useState } from 'react';
@@ -15,18 +16,18 @@ export interface AplValidationsProps {
 	getValidations: (player: Player<any>) => Array<APLValidation>;
 }
 
-const DISPLAY = new Map<LogLevel, { icon: string; header: string }>([
-	[LogLevel.Information, { icon: 'fa-info-circle', header: i18n.t('common.list_picker.additional_information') }],
-	[LogLevel.Warning, { icon: 'fa-exclamation-triangle', header: i18n.t('common.list_picker.action_has_warnings') }],
-	[LogLevel.Error, { icon: 'fa-exclamation-triangle', header: i18n.t('common.list_picker.action_has_errors') }],
+const DISPLAY = new Map<LogLevel, { icon: IconName; header: string }>([
+	[LogLevel.Information, { icon: 'circle-info', header: i18n.t('common.list_picker.additional_information') }],
+	[LogLevel.Warning, { icon: 'triangle-exclamation', header: i18n.t('common.list_picker.action_has_warnings') }],
+	[LogLevel.Error, { icon: 'triangle-exclamation', header: i18n.t('common.list_picker.action_has_errors') }],
 ]);
 
 /** Written out rather than derived: `LogLevel` is a numeric enum, so iterating it yields the reverse mappings too. */
 const LEVEL_CLASS = new Map<LogLevel, string>([
 	[LogLevel.Undefined, 'apl-validation-undefined'],
-	[LogLevel.Information, 'apl-validation-information text-off-white text-shadow-glow-link'],
-	[LogLevel.Warning, 'apl-validation-warning text-link-warning text-shadow-glow-danger'],
-	[LogLevel.Error, 'apl-validation-error text-danger text-shadow-glow-offwhite'],
+	[LogLevel.Information, 'apl-validation-information text-off-white drop-shadow-glow-link'],
+	[LogLevel.Warning, 'apl-validation-warning text-link-warning drop-shadow-glow-danger'],
+	[LogLevel.Error, 'apl-validation-error text-danger drop-shadow-glow-danger'],
 ]);
 
 const sameValidations = (a: Array<APLValidation>, b: Array<APLValidation>) =>
@@ -92,12 +93,12 @@ export const AplValidations = ({ getValidations }: AplValidationsProps) => {
 		};
 	}, [validations]);
 
-	const icon = formatted ? DISPLAY.get(formatted.maxLogLevel)?.icon : 'fa-exclamation-triangle';
+	const icon = formatted ? DISPLAY.get(formatted.maxLogLevel)?.icon : 'triangle-exclamation';
 
 	return (
 		<>
 			<ListItemAction
-				icon={icon ?? ''}
+				icon={icon ?? 'triangle-exclamation'}
 				className={formatted ? LEVEL_CLASS.get(formatted.maxLogLevel) : undefined}
 				testId="apl-validations"
 				hidden={!formatted}

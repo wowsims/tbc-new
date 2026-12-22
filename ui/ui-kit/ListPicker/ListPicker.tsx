@@ -2,6 +2,7 @@ import i18n from '@i18n/config';
 import { translateItemLabel } from '@i18n/localization';
 import { Button } from '@ui-kit/Button';
 import { useInput } from '@ui-kit/hooks/useInput';
+import { Icon } from '@ui-kit/Icon';
 import { PickerShell } from '@ui-kit/PickerShell';
 import { Tooltip } from '@ui-kit/Tooltip';
 import { TooltipButton } from '@ui-kit/TooltipButton';
@@ -202,7 +203,7 @@ export const ListPicker = <ModObject, ItemType>({ modObject, config, renderItem,
 			{canCreate &&
 				(config.actions?.create?.useIcon ? (
 					<ListItemAction
-						icon="fa-plus"
+						icon="plus"
 						className={['text-success', 'ui-list-picker-new-button']}
 						testId="list-picker-new-button"
 						tooltip={newLabel}
@@ -211,7 +212,7 @@ export const ListPicker = <ModObject, ItemType>({ modObject, config, renderItem,
 					/>
 				) : (
 					<Button variant="primary" className="ui-list-picker-new-button" data-testid="list-picker-new-button" onClick={onCreate}>
-						<i className="fa fa-plus mr-2" />
+						<Icon name="plus" className="mr-2" />
 						{newLabel}
 					</Button>
 				))}

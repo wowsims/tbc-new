@@ -18,7 +18,7 @@ export interface TooltipButtonProps {
 export const TooltipButton = ({
 	tooltip,
 	label,
-	icon = 'question-circle',
+	icon = 'circle-question',
 	iconStyle = 'regular',
 	place,
 	className,

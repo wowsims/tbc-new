@@ -1,4 +1,5 @@
 import { Button } from '@ui-kit/Button';
+import { Icon } from '@ui-kit/Icon';
 import type { ClassValue } from 'clsx';
 import clsx from 'clsx';
 import type { ReactNode } from 'react';
@@ -31,9 +32,10 @@ export const RotationRowLabel = ({ text, icon, onHide, className, header, measur
 				aria-label={`Hide ${text}`}
 				title="Hide row"
 				data-testid="rotation-row-hide"
-				className="fas fa-eye-slash flex-none p-0 text-white hover:text-link-danger"
-				onClick={onHide}
-			/>
+				className="flex-none p-0 text-white hover:text-link-danger"
+				onClick={onHide}>
+				<Icon name="eye-slash" />
+			</Button>
 		)}
 		{icon}
 		<span data-testid="rotation-label-text" className="overflow-hidden text-ellipsis max-lg:hidden">

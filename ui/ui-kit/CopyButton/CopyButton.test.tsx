@@ -42,20 +42,20 @@ describe('CopyButton', () => {
 		const { container } = render(<CopyButton getContent={() => payload} text="Copy me" />);
 
 		expect(button(container).textContent).toContain('Copy me');
-		expect(container.querySelector('i')?.classList.contains('fa-copy')).toBe(true);
+		expect(container.querySelector('svg')?.dataset.icon).toBe('copy');
 
 		payload = 'after';
 		act(() => void fireEvent.click(button(container)));
 
 		expect(copied).toEqual(['after']);
-		expect(container.querySelector('i')?.classList.contains('fa-check')).toBe(true);
+		expect(container.querySelector('svg')?.dataset.icon).toBe('check');
 		expect(button(container).textContent).not.toContain('Copy me');
 
 		act(() => void fireEvent.click(button(container)));
 		expect(copied).toEqual(['after']);
 
 		act(() => void vi.advanceTimersByTime(1500));
-		expect(container.querySelector('i')?.classList.contains('fa-copy')).toBe(true);
+		expect(container.querySelector('svg')?.dataset.icon).toBe('copy');
 
 		act(() => void fireEvent.click(button(container)));
 		expect(copied).toEqual(['after', 'after']);
