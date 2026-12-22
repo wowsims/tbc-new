@@ -6646,18 +6646,6 @@ func RegisterAllProcs() {
 	//	{ItemID: 281923, ItemName: "The Horseman's Blade"},
 	// })
 
-	// Reduces an enemy's armor by 200. Stacks up to 3 times.
-	// https://www.wowhead.com/tbc/spell=16928
-	shared.NewStackingStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
-		Callback:           core.CallbackOnSpellHitDealt,
-		ProcMask:           core.ProcMaskUnknown,
-		Outcome:            core.OutcomeLanded,
-		RequireDamageDealt: false,
-		IsWeaponProc:       true,
-	}, []shared.ItemVariant{
-		{ItemID: 12798, ItemName: "Annihilator"},
-	})
-
 	// Has a 1% chance when struck in combat of increasing block rating by 250 for 10 sec.
 	// https://www.wowhead.com/tbc/spell=17351
 	shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
