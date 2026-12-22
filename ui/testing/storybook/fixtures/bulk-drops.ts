@@ -109,8 +109,8 @@ export const WEARABLE_ITEM_ID = ARMWRAPS;
 
 /**
  * The items are TBC's own, listed under a boss or source that gives them where the cases allow. Arranged for the cases:
- * Iron-Hand's rows, the dagger's second source, Lionheart Champion, the ring, the rep source of the greaves, and the
- * faction and class limits.
+ * Iron-Hand's rows, the dagger's second source, Lionheart Champion, Freywinn's ring, the rep source of the greaves,
+ * armor types, item levels, and the faction and class limits.
  *
  * What the database holds for the fixture: a two-source weapon, a worn weapon, a class item and a random-suffix item the
  * list leaves out (`dropsDbFixture` holds none of its suffixes), an Alliance-only item, a raid boss and a world drop.
