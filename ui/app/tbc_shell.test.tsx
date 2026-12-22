@@ -13,6 +13,8 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
+import translations from '../../assets/locales/en/translation.json';
+
 // The addon importer asks GitHub for its version as the module loads.
 vi.hoisted(() => {
 	(globalThis as unknown as { fetch: unknown }).fetch = () => Promise.reject(new Error('offline'));
@@ -172,13 +174,13 @@ describe('TBC-only parts of the shell', () => {
 	});
 
 	it('names the Sixty Upgrades entries for TBC', async () => {
+		expect([translations.import.menu.sixty_upgrades, translations.export.menu.sixty_upgrades_ep]).toEqual(['60U TBC', '60U TBC EP']);
 		const host = await buildHost('warrior/dps');
 		await mount(host, <SimImportExport />);
-		const [importMenu, exportMenu] = screen.getAllByRole('button');
 
-		await act(async () => void fireEvent.click(importMenu));
-		expect(await screen.findByText('60U TBC')).toBeTruthy();
-		await act(async () => void fireEvent.click(exportMenu));
-		expect(await screen.findByText('60U TBC EP')).toBeTruthy();
+		await act(async () => void fireEvent.click(screen.getByTestId('import-link')));
+		expect(await screen.findByText('import.menu.sixty_upgrades')).toBeTruthy();
+		await act(async () => void fireEvent.click(screen.getByTestId('export-link')));
+		expect(await screen.findByText('export.menu.sixty_upgrades_ep')).toBeTruthy();
 	});
 });

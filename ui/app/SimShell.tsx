@@ -13,6 +13,7 @@ import type { SimHostObject } from './individual_sim_ui';
 import { simUiAttributes, simUiClasses } from './shell_classes';
 import { SimDock } from './SimDock';
 import { SimImportExport } from './SimImportExport';
+import { useSimSide } from './SimSide';
 import { SimSidebar } from './SimSidebar';
 import { SimTabsPanels, SimTabsStrip } from './SimTabs';
 import { SimTabsSection } from './SimTabsSection';
@@ -30,6 +31,9 @@ export interface SimShellProps {
 	knownIssues: ReadonlyArray<ReactNode>;
 	onOpenSettings: () => void;
 }
+
+// Under the tab root, which knows the side.
+const SideImportExport = () => <SimImportExport upgrades={useSimSide() === 'upgrades'} />;
 
 export const SimShell = ({ domRef, host, sim, className, spec, noticeText, knownIssues, onOpenSettings }: SimShellProps) => {
 	const root = useRef<HTMLDivElement>(null);
@@ -90,7 +94,7 @@ export const SimShell = ({ domRef, host, sim, className, spec, noticeText, known
 											data-testid="sim-header-container">
 											{compact ? <SimTitleDropdown currentSpec={spec} compact /> : <SimTabsStrip />}
 											<div className="flex flex-nowrap items-end font-bold" data-testid="import-export">
-												{host && <SimImportExport />}
+												{host && <SideImportExport />}
 											</div>
 											<SimToolbar sim={sim} knownIssues={knownIssues} onOpenSettings={onOpenSettings} />
 										</div>
