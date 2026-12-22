@@ -14,7 +14,7 @@ interface BooleanInputConfig<T> {
 	value?: number;
 	label?: string;
 	// Faction comes off the player's race, so only the factories whose mod object is the player can
-	// honour it; the party- and raid-scoped ones omit it rather than accept it and drop it.
+	// honour it.
 	faction?: Faction;
 	showWhen?: (player: Player<any>) => boolean;
 	enableWhen?: (player: Player<any>) => boolean;
@@ -311,52 +311,6 @@ export const makeMultistatePartyBuffInput = <SpecType extends Spec>(
 		config.label,
 	);
 };
-
-export const makeMultistateMultiplierIndividualBuffInput = <SpecType extends Spec>(
-	actionId: ActionId,
-	numStates: number,
-	multiplier: number,
-	fieldName: keyof IndividualBuffs,
-): InputHelpers.TypedIconPickerConfig<Player<SpecType>, number> => {
-	return InputHelpers.makeMultistateIconInput<any, IndividualBuffs, Player<SpecType>>(
-		{
-			getModObject: (player: Player<SpecType>) => player,
-			getValue: (player: Player<SpecType>) => player.getBuffs(),
-			setValue: (player: Player<SpecType>, newVal: IndividualBuffs) => player.setBuffs(newVal),
-			storeField: 'buffs',
-		},
-		actionId,
-		numStates,
-		fieldName,
-		multiplier,
-	);
-};
-
-export const makeMultistateMultiplierDebuffInput = <SpecType extends Spec>(
-	actionId: ActionId,
-	numStates: number,
-	multiplier: number,
-	fieldName: keyof Debuffs,
-): InputHelpers.TypedIconPickerConfig<Player<any>, number> => {
-	return InputHelpers.makeMultistateIconInput<any, Debuffs, Raid>(
-		{
-			getModObject: (player: Player<SpecType>) => player.getRaid()!,
-			getValue: (raid: Raid) => raid.getDebuffs(),
-			setValue: (raid: Raid, newVal: Debuffs) => raid.setDebuffs(newVal),
-			storeField: 'raid:debuffs',
-		},
-		actionId,
-		numStates,
-		fieldName,
-		multiplier,
-	);
-};
-
-export const makeEnumValuePartyBuffInput = <SpecType extends Spec>(
-	actionId: ActionId,
-	fieldName: keyof PartyBuffs,
-	enumValue: number,
-): InputHelpers.TypedIconPickerConfig<Player<SpecType>, boolean> => InputHelpers.makePartyBuffEnumIconInput<SpecType>(actionId, fieldName, enumValue);
 
 // interface EnumInputConfig<ModObject, Message, T> {
 // 	fieldName: keyof Message

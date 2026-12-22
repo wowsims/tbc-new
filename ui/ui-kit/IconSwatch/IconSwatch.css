@@ -2,7 +2,8 @@
 	.ui-icon-picker-swatch {
 		@apply relative block size-10 min-w-10 border border-border bg-grey bg-cover [transition:border-color_0.15s_ease-in-out] data-active:border-success;
 
-		&:where([data-swatch])[data-disabled]:not(.ui-field[data-disabled] *) {
+		/* A disabled field already dims everything in it, its swatch included. */
+		&[data-disabled]:not(.ui-field[data-disabled] *) {
 			@apply opacity-50;
 		}
 	}
@@ -19,6 +20,8 @@
 		@apply opacity-50;
 	}
 
+	/* A swatch that triggers a menu opens it on hover, and the open menu sets every element outside its trigger and popup
+	   to pointer-events: none, the badge beside the trigger included, so the badge takes them back to keep its tooltip. */
 	.ui-icon-swatch-badge {
 		@apply pointer-events-auto absolute top-swatch-badge-inset size-4 cursor-pointer drop-shadow-icon-outline;
 	}

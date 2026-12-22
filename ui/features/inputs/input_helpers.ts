@@ -1,20 +1,15 @@
-import { PartyBuffs, Spec, TristateEffect } from '@generated/proto/common';
+import { Spec, TristateEffect } from '@generated/proto/common';
 import type { StoreField } from '@sim/hooks/useStoreField';
 import { Player } from '@sim/player/player';
 import { ActionId } from '@sim/proto/action_id';
 import type { ClassOptions, SpecOptions, SpecRotation } from '@sim/proto/spec_types';
-import { Party } from '@sim/raid/party';
 import type { StoreSubscribe } from '@sim/state/subscriptions';
 import { formatToNumber } from '@sim/utils/format';
 import { randomUUID } from '@sim/utils/misc';
+import type { EnumValueConfig } from '@ui-kit/MultiComboBox';
 
-import { BooleanPickerConfig } from './BooleanPicker/types';
-import { EnumPickerConfig, EnumValueConfig } from './EnumPicker/types';
-import { IconEnumPickerConfig, IconEnumValueConfig } from './IconEnumPicker/types';
-import { IconPickerConfig } from './IconPicker/types';
-import type { InputChrome, StoreBinding } from './input';
-import { MultiIconPickerConfig } from './MultiIconPicker/types';
-import { NumberPickerConfig } from './NumberPicker/types';
+import type { BooleanPickerConfig, ChoiceFieldConfig, IconEnumPickerConfig, IconEnumValueConfig, IconPickerConfig, NumberFieldConfig } from './configs';
+import type { InputFrame, StoreBinding } from './input';
 
 const storeBinding = <ModObject>(
 	storeSubscribe: ((obj: ModObject) => StoreSubscribe) | undefined,
@@ -25,19 +20,6 @@ const mapStoreBinding = <From, To>(binding: StoreBinding<From>, getModObject: (o
 	if (binding.storeSubscribe === undefined) return { storeField: binding.storeField };
 	const source = binding.storeSubscribe;
 	return { storeSubscribe: (obj: To) => source(getModObject(obj)) };
-};
-
-export const makeMultiIconInput = <ModObject>(
-	inputs: Array<IconPickerConfig<ModObject, any>>,
-	label: string,
-	categoryId?: ActionId,
-): MultiIconPickerConfig<ModObject> => {
-	return {
-		inputs: inputs,
-		label: label,
-		categoryId: categoryId,
-		showWhen: p => inputs.filter(i => !i.showWhen || i.showWhen(p as ModObject)).length > 0,
-	};
 };
 
 // Extend this to add player callbacks as optional config fields.
@@ -60,7 +42,7 @@ export interface TypedBooleanPickerConfig<ModObject> extends BooleanPickerConfig
 interface WrappedBooleanInputConfig<SpecType extends Spec, ModObject> extends BooleanPickerConfig<ModObject> {
 	getModObject: (player: Player<SpecType>) => ModObject;
 }
-export const makeWrappedBooleanInput = <SpecType extends Spec, ModObject>(
+const makeWrappedBooleanInput = <SpecType extends Spec, ModObject>(
 	config: WrappedBooleanInputConfig<SpecType, ModObject>,
 ): TypedBooleanPickerConfig<Player<SpecType>> => {
 	const getModObject = config.getModObject;
@@ -160,16 +142,16 @@ export const makeRotationBooleanInput = <SpecType extends Spec>(
 /////////////////////////////////////////////////////////////////////////////////
 //                                    NUMBER
 /////////////////////////////////////////////////////////////////////////////////
-export interface TypedNumberPickerConfig<ModObject> extends NumberPickerConfig<ModObject> {
+export interface TypedNumberFieldConfig<ModObject> extends NumberFieldConfig<ModObject> {
 	type: 'number';
 }
 
-interface WrappedNumberInputConfig<SpecType extends Spec, ModObject> extends NumberPickerConfig<ModObject> {
+interface WrappedNumberInputConfig<SpecType extends Spec, ModObject> extends NumberFieldConfig<ModObject> {
 	getModObject: (player: Player<SpecType>) => ModObject;
 }
 const makeWrappedNumberInput = <SpecType extends Spec, ModObject>(
 	config: WrappedNumberInputConfig<SpecType, ModObject>,
-): TypedNumberPickerConfig<Player<SpecType>> => {
+): TypedNumberFieldConfig<Player<SpecType>> => {
 	const getModObject = config.getModObject;
 	return {
 		id: config.id,
@@ -195,7 +177,7 @@ export interface PlayerNumberInputConfig<SpecType extends Spec, Message>
 	extends
 		BasePlayerConfig<SpecType, number>,
 		Pick<
-			NumberPickerConfig<Player<SpecType>>,
+			NumberFieldConfig<Player<SpecType>>,
 			'labelTooltip' | 'description' | 'showZeroes' | 'maxDecimalDigits' | 'float' | 'positive' | 'inputClassName'
 		> {
 	fieldName: keyof Message;
@@ -207,15 +189,15 @@ export interface PlayerNumberInputConfig<SpecType extends Spec, Message>
 	storeSubscribe?: (player: Player<SpecType>) => StoreSubscribe;
 }
 
-export const numberInputValueToPercentage = (value: number, config: PlayerNumberInputConfig<any, any>) =>
+const numberInputValueToPercentage = (value: number, config: PlayerNumberInputConfig<any, any>) =>
 	Number(formatToNumber(value / 100, { maximumFractionDigits: config.maxDecimalDigits, useGrouping: false }));
 
-export const numberInputPercentToValue = (value: number, config: PlayerNumberInputConfig<any, any>) =>
+const numberInputPercentToValue = (value: number, config: PlayerNumberInputConfig<any, any>) =>
 	Number(formatToNumber(value * 100, { maximumFractionDigits: config.maxDecimalDigits, useGrouping: false }));
 
 export const makeClassOptionsNumberInput = <SpecType extends Spec>(
 	config: PlayerNumberInputConfig<SpecType, ClassOptions<SpecType>>,
-): TypedNumberPickerConfig<Player<SpecType>> => {
+): TypedNumberFieldConfig<Player<SpecType>> => {
 	const internalConfig = {
 		id: `${String(config.fieldName) || randomUUID()}`,
 		label: config.label,
@@ -252,7 +234,7 @@ export const makeClassOptionsNumberInput = <SpecType extends Spec>(
 };
 export const makeSpecOptionsNumberInput = <SpecType extends Spec>(
 	config: PlayerNumberInputConfig<SpecType, SpecOptions<SpecType>>,
-): TypedNumberPickerConfig<Player<SpecType>> => {
+): TypedNumberFieldConfig<Player<SpecType>> => {
 	const internalConfig = {
 		id: `${String(config.fieldName) || randomUUID()}`,
 		label: config.label,
@@ -290,7 +272,7 @@ export const makeSpecOptionsNumberInput = <SpecType extends Spec>(
 };
 export const makeRotationNumberInput = <SpecType extends Spec>(
 	config: PlayerNumberInputConfig<SpecType, SpecRotation<SpecType>>,
-): TypedNumberPickerConfig<Player<SpecType>> => {
+): TypedNumberFieldConfig<Player<SpecType>> => {
 	const internalConfig = {
 		id: `${String(config.fieldName) || randomUUID()}`,
 		label: config.label,
@@ -329,16 +311,16 @@ export const makeRotationNumberInput = <SpecType extends Spec>(
 /////////////////////////////////////////////////////////////////////////////////
 //                                    ENUM
 /////////////////////////////////////////////////////////////////////////////////
-export interface TypedEnumPickerConfig<ModObject> extends EnumPickerConfig<ModObject> {
+export interface TypedChoiceFieldConfig<ModObject> extends ChoiceFieldConfig<ModObject> {
 	type: 'enum';
 }
 
-interface WrappedEnumInputConfig<SpecType extends Spec, ModObject> extends EnumPickerConfig<ModObject> {
+interface WrappedEnumInputConfig<SpecType extends Spec, ModObject> extends ChoiceFieldConfig<ModObject> {
 	getModObject: (player: Player<SpecType>) => ModObject;
 }
 const makeWrappedEnumInput = <SpecType extends Spec, ModObject>(
 	config: WrappedEnumInputConfig<SpecType, ModObject>,
-): TypedEnumPickerConfig<Player<SpecType>> => {
+): TypedChoiceFieldConfig<Player<SpecType>> => {
 	const getModObject = config.getModObject;
 	return {
 		id: config.id,
@@ -360,7 +342,7 @@ export interface PlayerEnumInputConfig<SpecType extends Spec, Message> {
 	fieldName: keyof Message;
 	label: string;
 	labelTooltip?: string;
-	description?: string | Element;
+	description?: string;
 	values: Array<EnumValueConfig>;
 	getValue?: (player: Player<SpecType>) => number;
 	setValue?: (player: Player<SpecType>, newValue: number) => void;
@@ -370,33 +352,9 @@ export interface PlayerEnumInputConfig<SpecType extends Spec, Message> {
 	storeField?: StoreField | ReadonlyArray<StoreField>;
 }
 // T is unused, but kept to have the same interface as the icon enum inputs.
-export const makeClassOptionsEnumInput = <SpecType extends Spec, _T>(
-	config: PlayerEnumInputConfig<SpecType, ClassOptions<SpecType>>,
-): TypedEnumPickerConfig<Player<SpecType>> => {
-	return makeWrappedEnumInput<SpecType, Player<SpecType>>({
-		id: `${String(config.fieldName) || randomUUID()}`,
-		label: config.label,
-		labelTooltip: config.labelTooltip,
-		description: config.description,
-		values: config.values,
-		getModObject: (player: Player<SpecType>) => player,
-		getValue: config.getValue || ((player: Player<SpecType>) => player.getClassOptions()[config.fieldName] as unknown as number),
-		setValue:
-			config.setValue ||
-			((player: Player<SpecType>, newVal: number) => {
-				const newMessage = player.getClassOptions();
-				(newMessage[config.fieldName] as unknown as number) = newVal;
-				player.setClassOptions(newMessage);
-			}),
-		...storeBinding(config.storeSubscribe, config.storeField ?? 'specOptions'),
-		enableWhen: config.enableWhen,
-		showWhen: config.showWhen,
-	});
-};
-// T is unused, but kept to have the same interface as the icon enum inputs.
 export const makeSpecOptionsEnumInput = <SpecType extends Spec, _T>(
 	config: PlayerEnumInputConfig<SpecType, SpecOptions<SpecType>>,
-): TypedEnumPickerConfig<Player<SpecType>> => {
+): TypedChoiceFieldConfig<Player<SpecType>> => {
 	return makeWrappedEnumInput<SpecType, Player<SpecType>>({
 		id: `${String(config.fieldName) || randomUUID()}`,
 		label: config.label,
@@ -420,7 +378,7 @@ export const makeSpecOptionsEnumInput = <SpecType extends Spec, _T>(
 // T is unused, but kept to have the same interface as the icon enum inputs.
 export const makeRotationEnumInput = <SpecType extends Spec, _T>(
 	config: PlayerEnumInputConfig<SpecType, SpecRotation<SpecType>>,
-): TypedEnumPickerConfig<Player<SpecType>> => {
+): TypedChoiceFieldConfig<Player<SpecType>> => {
 	return makeWrappedEnumInput<SpecType, Player<SpecType>>({
 		id: `${String(config.fieldName) || randomUUID()}`,
 		label: config.label,
@@ -471,7 +429,7 @@ const makeWrappedIconInput = <SpecType extends Spec, ModObject, T>(
 };
 
 type WrappedTypedInputConfig<Message, ModObject, T> = StoreBinding<ModObject> & {
-	// The picker's own id, which PickerShell keys the label and its tooltip on. Not the ActionId.
+	// The picker's own id, which Field keys the label and its tooltip on. Not the ActionId.
 	id?: string;
 	getModObject: (player: Player<any>) => ModObject;
 	getValue: (modObj: ModObject) => Message;
@@ -490,7 +448,7 @@ export const makeBooleanIconInput = <SpecType extends Spec, Message, ModObject>(
 	fieldName: keyof Message,
 	value?: number,
 	label?: string,
-	labelTooltip?: InputChrome<ModObject>['labelTooltip'],
+	labelTooltip?: InputFrame<ModObject>['labelTooltip'],
 ): TypedIconPickerConfig<Player<SpecType>, boolean> => {
 	return makeWrappedIconInput<SpecType, ModObject, boolean>({
 		id: config.id,
@@ -525,28 +483,8 @@ export const makeBooleanIconInput = <SpecType extends Spec, Message, ModObject>(
 	});
 };
 
-/** A party-buff icon whose "on" state is a specific enum value stored in a shared field, rather than a boolean flag. */
-export const makePartyBuffEnumIconInput = <SpecType extends Spec>(
-	actionId: ActionId,
-	fieldName: keyof PartyBuffs,
-	enumValue: number,
-): TypedIconPickerConfig<Player<SpecType>, boolean> => {
-	return makeWrappedIconInput<SpecType, Party, boolean>({
-		getModObject: (player: Player<SpecType>) => player.getParty()!,
-		actionId,
-		states: 2,
-		storeField: 'raid:partyBuffs',
-		getValue: (party: Party) => (party.getBuffs()[fieldName] as unknown as number) == enumValue,
-		setValue: (party: Party, newValue: boolean) => {
-			const newBuffs = party.getBuffs();
-			(newBuffs[fieldName] as unknown as number) = newValue ? enumValue : 0;
-			party.setBuffs(newBuffs);
-		},
-	});
-};
-
 export interface PlayerBooleanIconInputConfig<SpecType extends Spec, Message, T>
-	extends BasePlayerConfig<SpecType, T>, Pick<InputChrome<Player<SpecType>>, 'label' | 'labelTooltip'> {
+	extends BasePlayerConfig<SpecType, T>, Pick<InputFrame<Player<SpecType>>, 'label' | 'labelTooltip'> {
 	fieldName: keyof Message;
 	id: ActionId;
 	value?: number;
@@ -573,38 +511,15 @@ export const makeClassOptionsBooleanIconInput = <SpecType extends Spec>(
 		config.labelTooltip,
 	);
 };
-export const makeSpecOptionsBooleanIconInput = <SpecType extends Spec>(
-	config: PlayerBooleanIconInputConfig<SpecType, SpecOptions<SpecType>, boolean>,
-): TypedIconPickerConfig<Player<SpecType>, boolean> => {
-	return makeBooleanIconInput<SpecType, SpecOptions<SpecType>, Player<SpecType>>(
-		{
-			id: `${String(config.fieldName) || randomUUID()}`,
-			getModObject: (player: Player<SpecType>) => player,
-			getValue: (player: Player<SpecType>) => player.getSpecOptions(),
-			setValue: (player: Player<SpecType>, newVal: SpecOptions<SpecType>) => player.setSpecOptions(newVal),
-			...storeBinding(config.storeSubscribe, config.storeField ?? 'specOptions'),
-			extraClassNames: config.extraClassNames,
-			getFieldValue: config.getValue,
-			setFieldValue: config.setValue,
-			showWhen: config.showWhen,
-		},
-		config.id,
-		config.fieldName,
-		config.value,
-		config.label,
-		config.labelTooltip,
-	);
-};
-
 const makeNumberIconInput = <SpecType extends Spec, Message, ModObject>(
 	config: WrappedTypedInputConfig<Message, ModObject, number>,
 	actionId: ActionId,
 	fieldName: keyof Message,
-	fieldNameImp2?: keyof Message,
 	multiplier?: number,
 	label?: string,
-): TypedIconPickerConfig<Player<SpecType>, number> => {
-	const input = makeWrappedIconInput<SpecType, ModObject, number>({
+	fieldNameImp2?: keyof Message,
+): TypedIconPickerConfig<Player<SpecType>, number> =>
+	makeWrappedIconInput<SpecType, ModObject, number>({
 		getModObject: config.getModObject,
 		actionId,
 		label,
@@ -613,37 +528,28 @@ const makeNumberIconInput = <SpecType extends Spec, Message, ModObject>(
 		showWhen: config.showWhen,
 		enableWhen: config.enableWhen,
 		getValue: (modObj: ModObject) => {
-			const value = config.getValue(modObj);
-			const fieldValue = value[fieldName] as unknown as number;
+			const message = config.getValue(modObj);
+			const value = message[fieldName] as unknown as number;
 			// A quadstate input keeps its fourth state in a second, boolean field, so it reads as improved + 1.
-			if (fieldNameImp2 && fieldValue === TristateEffect.TristateEffectImproved) {
-				return fieldValue + Number(value[fieldNameImp2]);
-			}
-			return fieldValue;
+			return fieldNameImp2 && value === TristateEffect.TristateEffectImproved ? value + Number(message[fieldNameImp2]) : value;
 		},
 		setValue: (modObj: ModObject, newValue: number) => {
 			const newMessage = config.getValue(modObj);
-			if (fieldNameImp2 && input.states >= 4) {
-				if (newValue < 0) {
-					newValue = 0;
-				}
-				(newMessage[fieldName] as unknown as number) = Math.min(TristateEffect.TristateEffectImproved, newValue);
-				(newMessage[fieldNameImp2] as unknown as boolean) = newValue === 3;
-			} else {
-				if (multiplier) {
-					const sign = newValue - (newMessage[fieldName] as unknown as number);
-					newValue += (multiplier - 1) * sign;
-				}
-				if (newValue < 0) {
-					newValue = 0;
-				}
-				(newMessage[fieldName] as unknown as number) = newValue;
+			if (fieldNameImp2) {
+				(newMessage[fieldNameImp2] as unknown as boolean) = newValue > TristateEffect.TristateEffectImproved;
+				newValue = Math.min(TristateEffect.TristateEffectImproved, newValue);
 			}
+			if (multiplier) {
+				const sign = newValue - (newMessage[fieldName] as unknown as number);
+				newValue += (multiplier - 1) * sign;
+			}
+			if (newValue < 0) {
+				newValue = 0;
+			}
+			(newMessage[fieldName] as unknown as number) = newValue;
 			config.setValue(modObj, newMessage);
 		},
 	});
-	return input;
-};
 export const makeTristateIconInput = <SpecType extends Spec, Message, ModObject>(
 	config: WrappedTypedInputConfig<Message, ModObject, number>,
 	id: ActionId,
@@ -651,7 +557,7 @@ export const makeTristateIconInput = <SpecType extends Spec, Message, ModObject>
 	fieldName: keyof Message,
 	label?: string,
 ): TypedIconPickerConfig<Player<SpecType>, number> => {
-	const input = makeNumberIconInput<SpecType, Message, ModObject>(config, id, fieldName, undefined, undefined, label);
+	const input = makeNumberIconInput<SpecType, Message, ModObject>(config, id, fieldName, undefined, label);
 	input.states = 3;
 	input.improvedId = impId;
 	return input;
@@ -665,7 +571,7 @@ export const makeQuadstateIconInput = <SpecType extends Spec, Message, ModObject
 	fieldNameImp2: keyof Message,
 	label?: string,
 ): TypedIconPickerConfig<Player<SpecType>, number> => {
-	const input = makeNumberIconInput<SpecType, Message, ModObject>(config, id, fieldName, fieldNameImp2, undefined, label);
+	const input = makeNumberIconInput<SpecType, Message, ModObject>(config, id, fieldName, undefined, label, fieldNameImp2);
 	input.states = 4;
 	input.improvedId = impId;
 	input.improvedId2 = impId2;
@@ -679,7 +585,7 @@ export const makeMultistateIconInput = <SpecType extends Spec, Message, ModObjec
 	multiplier?: number,
 	label?: string,
 ): TypedIconPickerConfig<Player<SpecType>, number> => {
-	const input = makeNumberIconInput<SpecType, Message, ModObject>(config, id, fieldName, undefined, multiplier, label);
+	const input = makeNumberIconInput<SpecType, Message, ModObject>(config, id, fieldName, multiplier, label);
 	input.states = numStates;
 	return input;
 };
@@ -687,18 +593,20 @@ export const makeMultistateIconInput = <SpecType extends Spec, Message, ModObjec
 export type TypedIconEnumPickerConfig<ModObject, T> = IconEnumPickerConfig<ModObject, T> & { type: 'iconEnum' };
 
 type WrappedEnumIconInputConfig<SpecType extends Spec, ModObject, T> = IconEnumPickerConfig<ModObject, T> & {
+	values: Array<IconEnumValueConfig<ModObject, T>>;
 	getModObject: (player: Player<SpecType>) => ModObject;
 };
 const makeWrappedEnumIconInput = <SpecType extends Spec, ModObject, T>(
 	config: WrappedEnumIconInputConfig<SpecType, ModObject, T>,
 ): TypedIconEnumPickerConfig<Player<SpecType>, T> => {
 	const getModObject = config.getModObject;
+	const numColumns = config.numColumns;
 	return {
 		type: 'iconEnum',
 		id: config.id,
 		label: config.label,
 		labelTooltip: config.labelTooltip,
-		numColumns: config.numColumns,
+		numColumns: typeof numColumns === 'function' ? (player: Player<SpecType>) => numColumns(getModObject(player)) : numColumns,
 		values: config.values.map(value => {
 			if (value.showWhen) {
 				const showWhen = value.showWhen;
@@ -708,6 +616,7 @@ const makeWrappedEnumIconInput = <SpecType extends Spec, ModObject, T>(
 		}),
 		equals: config.equals,
 		showWhen: (player: Player<SpecType>): boolean => !config.showWhen || (config.showWhen(getModObject(player)) as any),
+		keepWhenHidden: config.keepWhenHidden,
 		zeroValue: config.zeroValue,
 		...mapStoreBinding(config, getModObject),
 		getValue: (player: Player<SpecType>) => config.getValue(getModObject(player)),
@@ -717,10 +626,11 @@ const makeWrappedEnumIconInput = <SpecType extends Spec, ModObject, T>(
 };
 
 export interface PlayerEnumIconInputConfig<SpecType extends Spec, Message, T>
-	extends BasePlayerConfig<SpecType, T>, Pick<InputChrome<Player<SpecType>>, 'label' | 'labelTooltip'> {
+	extends BasePlayerConfig<SpecType, T>, Pick<InputFrame<Player<SpecType>>, 'label' | 'labelTooltip'> {
 	fieldName: keyof Message;
 	values: Array<IconEnumValueConfig<Player<SpecType>, T>>;
 	numColumns?: number;
+	keepWhenHidden?: boolean;
 }
 export const makeClassOptionsEnumIconInput = <SpecType extends Spec, T>(
 	config: PlayerEnumIconInputConfig<SpecType, ClassOptions<SpecType>, T>,
@@ -733,6 +643,7 @@ export const makeClassOptionsEnumIconInput = <SpecType extends Spec, T>(
 		values: config.values,
 		equals: (a: T, b: T) => a == b,
 		showWhen: config.showWhen,
+		keepWhenHidden: config.keepWhenHidden,
 		zeroValue: 0 as unknown as T,
 		getModObject: (player: Player<SpecType>) => player,
 		getValue: config.getValue || ((player: Player<SpecType>) => player.getClassOptions()[config.fieldName] as unknown as T),
@@ -758,6 +669,7 @@ export const makeSpecOptionsEnumIconInput = <SpecType extends Spec, T>(
 		values: config.values,
 		equals: (a: T, b: T) => a == b,
 		showWhen: config.showWhen,
+		keepWhenHidden: config.keepWhenHidden,
 		zeroValue: 0 as unknown as T,
 		getModObject: (player: Player<SpecType>) => player,
 		getValue: config.getValue || ((player: Player<SpecType>) => player.getSpecOptions()[config.fieldName] as unknown as T),
@@ -783,6 +695,7 @@ export const makeRotationEnumIconInput = <SpecType extends Spec, T>(
 		values: config.values,
 		equals: (a: T, b: T) => a == b,
 		showWhen: config.showWhen,
+		keepWhenHidden: config.keepWhenHidden,
 		zeroValue: 0 as unknown as T,
 		getModObject: (player: Player<SpecType>) => player,
 		getValue: config.getValue || ((player: Player<SpecType>) => player.getSimpleRotation()[config.fieldName] as unknown as T),

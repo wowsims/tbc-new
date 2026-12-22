@@ -3,8 +3,21 @@ import type { ResolvedIcon } from '@ui-kit/Field/types';
 import { describe, expect, it, vi } from 'vitest';
 
 import { IconMenu } from './IconMenu';
+import { IconSwatch } from './IconSwatch';
 
 const kings: ResolvedIcon = { iconUrl: 'kings.jpg', name: 'Kings', href: 'https://www.wowhead.com/spell=20217' };
+
+describe('IconSwatch', () => {
+	it('carries the wowhead opt-outs, on its badges as well', () => {
+		render(<IconSwatch icon={kings} href={kings.href} badges={<IconSwatch icon={kings} href={kings.href} />} />);
+		const anchors = Array.from(document.querySelectorAll('a'));
+		expect(anchors).toHaveLength(2);
+		for (const anchor of anchors) {
+			expect(anchor.getAttribute('data-whtticon')).toBe('false');
+			expect(anchor.getAttribute('data-disable-wowhead-touch-tooltip')).toBe('true');
+		}
+	});
+});
 
 describe('IconMenu', () => {
 	const mount = (onOpenChange = vi.fn(), href?: string) => {

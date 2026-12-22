@@ -1,3 +1,6 @@
+import { IconEnumValueConfig } from '@features/inputs/configs';
+import { makeBooleanConsumeInput } from '@features/inputs/icon_inputs';
+import * as InputHelpers from '@features/inputs/input_helpers';
 import { Class, ConsumesSpec, Drums, ItemSlot, Profession, Race, Spec, Stat, TristateEffect } from '@generated/proto/common';
 import { Consumable } from '@generated/proto/db';
 import i18n from '@i18n/config';
@@ -5,9 +8,6 @@ import { Player } from '@sim/player/player';
 import { ActionId } from '@sim/proto/action_id';
 import type { ConsumableOption } from '@sim/settings/conjured';
 import { batch } from '@sim/state/batch';
-import { makeBooleanConsumeInput } from '@ui-kit/icon_inputs';
-import { IconEnumValueConfig } from '@ui-kit/IconEnumPicker/types';
-import * as InputHelpers from '@ui-kit/input_helpers';
 
 import { ActionInputConfig, ItemStatOption } from './stat_options';
 export interface ConsumableInputConfig<T> extends ActionInputConfig<T> {
