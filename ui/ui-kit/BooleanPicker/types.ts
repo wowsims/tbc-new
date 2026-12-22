@@ -1,5 +1,3 @@
-import type { FieldTooltip } from '@ui-kit/Field';
-import type { ControlledConfig, InputConfig } from '@ui-kit/input';
 import type { Ref } from 'react';
 
 export type BooleanPickerDensity = 'default' | 'compact';
@@ -30,16 +28,3 @@ export interface BooleanPickerOptions {
 	/** The checkbox, such as a dialog's first focus. */
 	ref?: Ref<HTMLElement>;
 }
-
-/** Data for a checkbox bound to a sim object. The pickers of the older features still use it. */
-export interface BooleanPickerConfig<ModObject> extends InputConfig<ModObject, boolean> {
-	id: string;
-	reverse?: boolean;
-	labelTooltip?: FieldTooltip;
-	description?: string;
-}
-
-export type ControlledBooleanPickerConfig<ModObject> = Omit<ControlledConfig<ModObject, boolean>, 'labelTooltip' | 'description'> &
-	Pick<BooleanPickerConfig<ModObject>, 'id' | 'reverse' | 'labelTooltip' | 'description'>;
-
-export type AnyBooleanPickerConfig<ModObject> = BooleanPickerConfig<ModObject> | ControlledBooleanPickerConfig<ModObject>;

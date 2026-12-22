@@ -65,7 +65,6 @@ export const Root = ({
 				data-size={size}
 				data-reverse={reverse ? '' : undefined}
 				data-testid={testId ?? 'input-root'}
-				data-field=""
 				className={dedupe(clsx(describedBy && 'flex-wrap', 'ui-field', className))}>
 				{children}
 			</BaseField.Root>
