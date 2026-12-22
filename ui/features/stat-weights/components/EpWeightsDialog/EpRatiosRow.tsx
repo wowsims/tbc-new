@@ -37,6 +37,7 @@ export const EpRatiosRow = ({ columns, epRatios, onEpRatioChange, onComputeEp, s
 						]}>
 						<NumberField
 							id={`ep-ratio-${column.type}-${column.ratioIndex}`}
+							aria-label={`${i18n.t('sidebar.buttons.stat_weights.modal.column_headers.ep_ratio')} ${column.label}`}
 							float
 							value={epRatios[column.ratioIndex!]}
 							onChange={value => onEpRatioChange(column.ratioIndex!, value)}

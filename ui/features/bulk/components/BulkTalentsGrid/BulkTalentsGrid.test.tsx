@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { BulkTalentsGrid, bulkTalentsText } from './BulkTalentsGrid';
 
-vi.mock('@ui-kit/hooks/useActionId', () => ({
+vi.mock('@sim/hooks/useActionId', () => ({
 	useActionId: (actionId: { spellId: number }) => ({ iconUrl: `icon-${actionId.spellId}` }),
 }));
 

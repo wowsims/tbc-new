@@ -25,7 +25,18 @@ export const RotationTypePickerView = ({ value, hasSimple, onChange, testId }: R
 		[hasSimple],
 	);
 
-	return <ChoiceField id="rotation-tab-rotation-type" value={value} onChange={onChange} options={options} variant="link" className="py-4" testId={testId} />;
+	return (
+		<ChoiceField
+			id="rotation-tab-rotation-type"
+			ariaLabel={i18n.t('rotation_tab.common.rotation_type.label')}
+			value={value}
+			onChange={onChange}
+			options={options}
+			variant="link"
+			className="py-4"
+			testId={testId}
+		/>
+	);
 };
 
 export const RotationTypePicker = ({ testId }: { testId?: string }) => {

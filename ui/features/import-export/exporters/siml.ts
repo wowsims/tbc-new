@@ -1,5 +1,6 @@
 import { Player } from '@generated/proto/api';
-import { APLRotation_Type as APLRotationType } from '@generated/proto/apl';
+import { APLRotation_Type as APLRotationType, SimpleRotation } from '@generated/proto/apl';
+import { Cooldowns } from '@generated/proto/common';
 import { IndividualSimSettings, type SimlPrintRequest } from '@generated/proto/ui';
 import i18n from '@i18n/config';
 import { SIM_CATEGORY_KEYS, type SimSettingCategories } from '@sim/constants/sim_settings';
@@ -30,6 +31,17 @@ const printReadable = async (host: IndividualSimHost<any>, request: Partial<Siml
 };
 
 /**
+ * `settings` with the cooldowns of a Simple rotation written even when none has a timing: a `simple:` section without
+ * them keeps the timings of the page that imports it.
+ */
+const withSimpleCooldowns = (settings: IndividualSimSettings): IndividualSimSettings => {
+	const rotation = settings.player?.rotation;
+	if (rotation?.type !== APLRotationType.TypeSimple || rotation.simple?.cooldowns) return settings;
+	const simple = { ...(rotation.simple ?? SimpleRotation.create()), cooldowns: Cooldowns.create() };
+	return { ...settings, player: { ...settings.player!, rotation: { ...rotation, simple } } };
+};
+
+/**
  * The setup as a full SIML file, holding the sections of `categories`. An import loads it over the page
  * (sim/siml/SPEC.md §8): an empty consumables: or encounter: section empties that message, but a setting at its zero
  * value, such as no talents or 0 target dummies, keeps the importer's. An empty `categories` means every category.
@@ -37,7 +49,7 @@ const printReadable = async (host: IndividualSimHost<any>, request: Partial<Siml
  */
 const printSimlSettings = (host: IndividualSimHost<any>, categories: Array<SimSettingCategories>): Promise<string> =>
 	printReadable(host, {
-		settings: exportedSettings(host, categories),
+		settings: withSimpleCooldowns(exportedSettings(host, categories)),
 		categories: categories.map(category => SIM_CATEGORY_KEYS.get(category)!),
 	});
 

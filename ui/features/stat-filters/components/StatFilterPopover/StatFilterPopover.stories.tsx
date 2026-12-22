@@ -3,9 +3,9 @@ import type { UnitStat } from '@sim/proto/stats';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { STAT_FILTER_UNIVERSE as UNIVERSE, WARRIOR_STAT_DEFAULTS as WARRIOR_DEFAULTS } from '@testing/storybook/fixtures/stat-filters';
 import { useState } from 'react';
-import { fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 
-import { STAT_GROUPS } from '../../model/stat_groups';
+import { filterGroupsOf, STAT_GROUPS } from '../../model/stat_groups';
 import { StatFilterPopover, type StatFilterPopoverProps } from './StatFilterPopover';
 
 const TWO_GROUPS = STAT_GROUPS.filter(group => group.key === 'attributes' || group.key === 'defense').flatMap(group => group.stats);
@@ -49,8 +49,13 @@ const meta = {
 		shown: { control: false },
 	},
 	render: args => <StatFilterPopoverStory {...args} />,
-	play: async ({ canvasElement }) => {
-		await userEvent.click(within(canvasElement).getByTestId('stat-filter-button'));
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(canvas.getByTestId('stat-filter-button'));
+		const popup = within(await canvas.findByTestId('stat-filter'));
+		await expect(popup.getAllByTestId(/^stat-filter-group-[a-z]+-trigger$/)).toHaveLength(filterGroupsOf(args.universe).length);
+		await expect(popup.getByTestId('stat-filter-reset').hasAttribute('disabled')).toBe(!args.customised);
+		await expect(popup.getByTestId('stat-filter-all')).toBeTruthy();
 	},
 } satisfies Meta<typeof StatFilterPopover>;
 

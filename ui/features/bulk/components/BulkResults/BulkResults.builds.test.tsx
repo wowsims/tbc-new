@@ -25,7 +25,7 @@ import { BulkEncounterResults as BulkEncounterList } from '../BulkEncounterResul
 import { BulkResults } from './BulkResults';
 
 vi.mock('@sim/workers/worker_pool', async () => (await import('@testing/sim/worker_pool')).idleWorkerPool());
-vi.mock('@ui-kit/hooks/useActionId', () => ({
+vi.mock('@sim/hooks/useActionId', () => ({
 	useActionId: () => ({ iconUrl: '', name: '', href: '', ready: true }),
 }));
 

@@ -1,5 +1,5 @@
 @layer components {
-	.ui-field:where([data-field]) {
+	.ui-field {
 		@apply flex flex-col items-start;
 
 		&[data-disabled] {
@@ -40,6 +40,7 @@
 			}
 		}
 
+		/* The icons take the width they need, wrapping only when the row is too narrow; the label fills the rest. */
 		&[data-layout='inline'],
 		&[data-layout='split'] {
 			&:has(> .ui-icon-row) {
@@ -64,7 +65,7 @@
 		}
 	}
 
-	.ui-player-icon-group .ui-field:where([data-field])[data-layout='icon']:has(.ui-field-label) {
+	.ui-player-icon-group .ui-field[data-layout='icon']:has(.ui-field-label) {
 		@apply w-full flex-row-reverse justify-between;
 	}
 
@@ -76,8 +77,8 @@
 		@apply order-3 mt-1 w-full bg-surface p-2 text-ui [&_*:last-child]:mb-0;
 	}
 
-	.ui-field:where([data-field])[data-size='xs'] {
-		.ui-field:where([data-field])[data-size='xs'] {
+	.ui-field[data-size='xs'] {
+		.ui-field[data-size='xs'] {
 			@apply m-0 w-auto gap-2 border-none;
 		}
 
@@ -91,13 +92,20 @@
 		}
 	}
 
-	.ui-field:where([data-field]):where(:not([data-layout])) {
+	.ui-field:where(:not([data-layout])) {
 		@variant @max-md {
 			@apply gap-2;
 		}
 	}
 
-	.ui-field:where([data-field])[data-size='xs']:not([data-layout='inline']):not([data-layout='icon']) {
+	/* A field with no layout also spaces its label from its control on a narrow screen, whatever its container's width. */
+	.ui-field:where(:not([data-layout])) {
+		@variant max-md {
+			@apply gap-2;
+		}
+	}
+
+	.ui-field[data-size='xs']:not([data-layout='inline']):not([data-layout='icon']) {
 		@variant @max-md {
 			@apply items-stretch;
 		}

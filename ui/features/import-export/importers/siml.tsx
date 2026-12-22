@@ -15,7 +15,7 @@ import { sections } from '../../../../sim/siml/forms.json';
 import { SIML_ROTATION_FILE, SIML_SETUP_FILE } from '../exporters/siml';
 import { IMPORT_EXPORT_ICONS } from '../icons';
 import { located, parseSiml, specField } from '../siml_client';
-import { loadBatchLeftovers, loadImportedSettings } from './load_imported_settings';
+import { loadBatchLeftovers, loadImportedSettings, nothingForPage } from './load_imported_settings';
 import { type ImporterDefinition, ImportProblems } from './types';
 
 // The messages whose every field is a setting of its own. Any other message is one setting.
@@ -39,6 +39,16 @@ const overPage = <T extends object>(type: IMessageType<T>, page: T, file: T): T 
 };
 
 /**
+ * The page's cooldowns with those of the file over them. A `simple:` section with a `cooldowns(...)` entry holds the
+ * whole list of timings, so it replaces the page's, and the `cooldowns:` section comes after it.
+ */
+const cooldownsOver = (page: Cooldowns, { rotation, cooldowns }: PlayerProto): Cooldowns => {
+	const simple = rotation?.simple?.cooldowns;
+	if (simple) page = { ...overPage(Cooldowns, page, simple), cooldowns: simple.cooldowns };
+	return cooldowns ? overPage(Cooldowns, page, cooldowns) : page;
+};
+
+/**
  * Reads `text` as the file `path` names and loads the categories it holds: what the text writes replaces the page's
  * value, and what it leaves out keeps it (`overPage`).
  */
@@ -56,14 +66,7 @@ const importSiml = async (host: IndividualSimHost<any>, text: string, path: stri
 		.map(key => SIM_CATEGORY_OF_KEY.get(key)!)
 		.filter(category => category !== SimSettingCategories.Rotation || player.rotation);
 	if (!categories.length && !player.cooldowns) throw new Error(i18n.t('import.siml.error_empty'));
-	// A gear planner loads no encounter and has no batch tab, so a file holding only those has nothing for the page.
-	if (
-		host.simDisabled &&
-		!player.cooldowns &&
-		categories.every(category => category === SimSettingCategories.Encounter || category === SimSettingCategories.Batch)
-	) {
-		throw new Error(i18n.t('import.siml.error_nothing_here'));
-	}
+	if (!player.cooldowns && nothingForPage(host, categories)) throw new Error(i18n.t('import.siml.error_nothing_here'));
 	// The player loads TypeUnknown as TypeAuto, and a file only writes it with an explicit `type unknown`.
 	if (player.rotation?.type === APLRotationType.TypeUnknown) throw new Error(i18n.t('import.siml.error_unknown_type'));
 
@@ -101,9 +104,7 @@ const importSiml = async (host: IndividualSimHost<any>, text: string, path: stri
 
 	// The player keeps the cooldowns in the rotation, which loading one replaces: read the page's before, and set them
 	// after it.
-	const cooldowns =
-		(player.cooldowns || categories.includes(SimSettingCategories.Rotation)) &&
-		overPage(Cooldowns, host.player.getSimpleCooldowns(), player.cooldowns ?? Cooldowns.create());
+	const cooldowns = (player.cooldowns || categories.includes(SimSettingCategories.Rotation)) && cooldownsOver(host.player.getSimpleCooldowns(), player);
 	batch(() => {
 		// `fromProto` reads no category as every category, which a file of cooldowns alone must not do.
 		if (categories.length) {

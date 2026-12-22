@@ -2,10 +2,10 @@ import { useEnchantDescription } from '@features/gear/hooks/useEnchantDescriptio
 import { enchantActionId } from '@features/gear/model/item_data';
 import type { ItemQuality, ItemSlot } from '@generated/proto/common';
 import type { UIEnchant as Enchant } from '@generated/proto/ui';
+import { useActionId } from '@sim/hooks/useActionId';
 import { BooleanPickerBox } from '@ui-kit/BooleanPicker';
 import { GameAnchor } from '@ui-kit/GameAnchor';
 import { GameIcon } from '@ui-kit/GameIcon';
-import { useActionId } from '@ui-kit/hooks/useActionId';
 import { itemQualityClassName } from '@ui-kit/utils/css';
 import clsx from 'clsx';
 import { memo, useCallback, useMemo } from 'react';

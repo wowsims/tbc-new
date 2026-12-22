@@ -134,6 +134,40 @@ func TestPageSettingsReadBackAsPrinted(t *testing.T) {
 	}
 }
 
+// The site's import takes the timings of a Simple rotation from its cooldowns, and an empty list clears the page's, so
+// the text keeps both for every spec.
+func TestSimpleCooldownsReadBackAsPrinted(t *testing.T) {
+	names := readNames(t, "names.json")
+	timed := func(spell int32, timings ...float64) *proto.Cooldown {
+		return &proto.Cooldown{Id: &proto.ActionID{RawId: &proto.ActionID_SpellId{SpellId: spell}}, Timings: timings}
+	}
+	for number, name := range proto.Spec_name {
+		spec := proto.Spec(number)
+		if spec == proto.Spec_SpecUnknown {
+			continue
+		}
+		for _, cooldowns := range []*proto.Cooldowns{
+			{HpPercentForDefensives: 0.35, Cooldowns: []*proto.Cooldown{timed(20572, 0, 125.5), timed(26297, 5)}},
+			{},
+		} {
+			rotation := &proto.APLRotation{
+				Type:   proto.APLRotation_TypeSimple,
+				Simple: &proto.SimpleRotation{SpecRotationJson: "{}", Cooldowns: cooldowns},
+			}
+			settings := &proto.IndividualSimSettings{Player: &proto.Player{Rotation: rotation}}
+			printed := PrintRequest(&proto.SimlPrintRequest{Spec: spec, Settings: settings, Categories: []string{"r"}}, names)
+			if printed.Error != "" || len(printed.Diagnostics) > 0 {
+				t.Errorf("%s: print gave error %q, diagnostics %v", name, printed.Error, printed.Diagnostics)
+				continue
+			}
+			read := ParseRequest(&proto.SimlParseRequest{Path: "wowsims.siml", Text: printed.Text}, names)
+			if got := read.Settings.GetPlayer().GetRotation(); !googleProto.Equal(got, rotation) {
+				t.Errorf("%s: read back\n%s\nwant\n%s\nfrom\n%s", name, protojson.Format(got), protojson.Format(rotation), printed.Text)
+			}
+		}
+	}
+}
+
 // With no spec line, a rotation does not read, so the print gives the problems instead of the text.
 func TestPrintRequestRefusesWhatDoesNotReadBack(t *testing.T) {
 	names := readNames(t, "names.json")

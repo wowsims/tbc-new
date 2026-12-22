@@ -1,3 +1,7 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import { act, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -102,4 +106,13 @@ describe('FloatingActionBar', () => {
 			expect(root().hasAttribute('data-stuck')).toBe(false);
 		});
 	});
+});
+
+// No layout runs here, so this reads the rule: below `lg` the page ends above the dock, the pinned bar stays whole in the
+// viewport, and `data-stuck` never comes to give it a background over the rows.
+it('has its background and border below lg without being marked stuck', () => {
+	const logRunnerCss = readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../LogRunner/LogRunner.css'), 'utf-8');
+	const root = /\.ui-floating-action-bar-root \{([^}]*)\}/.exec(logRunnerCss)![1];
+	expect(root).toContain('max-lg:bg-background');
+	expect(root).toContain('max-lg:border ');
 });

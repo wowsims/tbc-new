@@ -1,4 +1,5 @@
 import { fakeCharts } from '@testing/chart-js-mock';
+import { renderWithHost } from '@testing/react';
 import { act, fireEvent, render } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -105,8 +106,8 @@ describe('TimelineChart', () => {
 		expect(charts.filter(chart => !chart.destroyed)).toHaveLength(1);
 	});
 
-	it('renders the hovered point’s tooltip, and takes it away when the pointer leaves', () => {
-		const { container } = render(<TimelineChart spec={spec(dataset('dps', 'DPS'))} />);
+	it('renders the hovered point’s tooltip in the page’s portal, over the sidebar, and takes it away when the pointer leaves', () => {
+		const { getByTestId } = renderWithHost(<TimelineChart spec={spec(dataset('dps', 'DPS'))} />);
 		const chart = charts[0];
 		chart.canvas.getBoundingClientRect = () => ({ left: 0, top: 0 }) as DOMRect;
 		const hover = {
@@ -115,10 +116,10 @@ describe('TimelineChart', () => {
 		};
 
 		act(() => options(chart).plugins.tooltip.external(hover));
-		expect(container.querySelector('[data-testid="timeline-hover-tooltip"]')!.textContent).toContain('1.00s');
+		expect(getByTestId('test-portal').textContent).toContain('1.00s');
 
 		act(() => options(chart).plugins.tooltip.external({ ...hover, tooltip: { ...hover.tooltip, opacity: 0 } }));
-		expect(container.querySelector('[data-testid="timeline-hover-tooltip"]')).toBeNull();
+		expect(getByTestId('test-portal').childElementCount).toBe(0);
 	});
 
 	it('drives the zoom from its toolbar', () => {

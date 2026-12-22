@@ -21,13 +21,15 @@ export const useHideZeroRestore = <V>(
 		if (state.hidden) {
 			if (stored.current === undefined) {
 				stored.current = state.value;
-				current = zero;
-				state.setValue(current);
+				if (!isZero(state.value)) {
+					current = zero;
+					state.setValue(current);
+				}
 			}
 		} else if (stored.current !== undefined) {
 			const restored = stored.current;
 			stored.current = undefined;
-			if (isZero(state.value)) {
+			if (isZero(state.value) && !isZero(restored)) {
 				current = restored;
 				state.setValue(current);
 			}

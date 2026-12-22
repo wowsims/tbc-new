@@ -59,12 +59,16 @@ export interface TargetFieldContext {
 
 const onTargets = (encounter: Encounter) => () => subscribeEncounterField(encounter, 'targets');
 
+// A preset's path names its raid before the boss, and half the grid cuts the boss off.
+const PRESET_PATH_CLASSES = ['col-span-full'];
+
 export const npcConfig = ({ encounter, targetIndex, getTarget }: TargetFieldContext): ChoiceFieldConfig<null> => {
 	const presetTargets = encounter.sim.db.getAllPresetTargets();
 	return {
 		id: targetId(targetIndex, 'npc'),
 		label: i18n.t('settings_tab.encounter.npc.label'),
 		labelTooltip: i18n.t('settings_tab.encounter.npc.tooltip'),
+		extraClassNames: PRESET_PATH_CLASSES,
 		values: [{ name: i18n.t('common.custom'), value: -1 }].concat(presetTargets.map((preset, index) => ({ name: preset.path, value: index }))),
 		storeSubscribe: onTargets(encounter),
 		getValue: () => presetTargets.findIndex(preset => equalTargetsIgnoreInputs(getTarget(), preset.target)),
@@ -84,6 +88,7 @@ export const aiConfig = ({ encounter, targetIndex, getTarget }: TargetFieldConte
 		id: targetId(targetIndex, 'ai'),
 		label: i18n.t('settings_tab.encounter.ai.label'),
 		labelTooltip: i18n.t('settings_tab.encounter.ai.tooltip'),
+		extraClassNames: PRESET_PATH_CLASSES,
 		values: [{ name: i18n.t('common.none'), value: 0 }].concat(byNpcId.map(preset => ({ name: preset.path, value: preset.target!.id }))),
 		storeSubscribe: onTargets(encounter),
 		getValue: () => getTarget().id,

@@ -22,6 +22,8 @@ const SCHOOL_DAMAGE_STATS = [
 	Stat.StatShadowDamage,
 ];
 
+export const SPEED_MULTIPLIERS = [PseudoStat.PseudoStatMeleeSpeedMultiplier, PseudoStat.PseudoStatRangedSpeedMultiplier];
+
 /**
  * The per-player values the display maths needs that are not in the delta `Stats` themselves.
  * Read once per snapshot so a row never re-derives them.
@@ -129,6 +131,11 @@ export const statDisplayString = (
 			derivedPercentOrPointsValue = rootRatingValue;
 			rootRatingValue += deltaStats.getStat(Stat.StatSpellDamage);
 		}
+	} else if (unitStat.isPseudoStat() && SPEED_MULTIPLIERS.includes(unitStat.getPseudoStat())) {
+		// A speed multiplier reads as a signed percentage over 1. A stage delta without the base stage
+		// is already the change.
+		const change = (deltaStats.getPseudoStat(unitStat.getPseudoStat()) - (includeBase ? 1 : 0)) * 100;
+		return (change >= 0 ? '+' : '') + change.toFixed(2) + displaySuffix;
 	}
 
 	const hideRootRating =

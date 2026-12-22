@@ -1,4 +1,5 @@
 import { observeElementRect, useVirtualizer } from '@tanstack/react-virtual';
+import { usePortalContainer } from '@ui-kit/hooks/usePortalContainer';
 import { Tooltip } from '@ui-kit/Tooltip';
 import { cssVars } from '@ui-kit/utils/css';
 import { findScrollParent } from '@ui-kit/utils/dom';
@@ -78,6 +79,7 @@ export const RotationTrack = memo(({ model, active }: RotationTrackProps) => {
 	const [pps, setPps] = useState(DEFAULT_PPS);
 	const [measurable, setMeasurable] = useState(false);
 	const { ref: tooltipRef, content: hover, show: showTip, moveTo: moveTip, hide: hideTip } = useHoverTooltip<{ rowKey: string; index: number }>(scrollerRef);
+	const portalContainer = usePortalContainer();
 	const hideTooltipId = useId();
 
 	const rowFor = useCallback((key: string): Row => rowAt(model!, key), [model]);
@@ -399,6 +401,13 @@ export const RotationTrack = memo(({ model, active }: RotationTrackProps) => {
 		'--duration': String(model?.duration ?? 0),
 	});
 
+	// Portalled as the kit's tooltip is: the content column stacks below the sidebar, which would cover it.
+	const tooltip = hoveredItem && (
+		<div ref={tooltipRef} data-testid="timeline-hover-tooltip" className="ui-timeline-hover-tooltip">
+			<RowItemTooltip item={hoveredItem} />
+		</div>
+	);
+
 	return (
 		<div ref={rootRef} data-testid="rotation-pane" className="relative flex min-h-0 flex-col text-white [--rotation-item-h:24px]" style={paneVars}>
 			{active &&
@@ -474,11 +483,7 @@ export const RotationTrack = memo(({ model, active }: RotationTrackProps) => {
 					/>
 				</div>
 			)}
-			{hoveredItem && (
-				<div ref={tooltipRef} data-testid="timeline-hover-tooltip" className="ui-timeline-hover-tooltip">
-					<RowItemTooltip item={hoveredItem} />
-				</div>
-			)}
+			{portalContainer ? createPortal(tooltip, portalContainer) : tooltip}
 			<RotationRowsToolbar model={model} hidden={hidden} onToggle={onToggle} onShowAll={onShowAll} />
 			<Tooltip id={hideTooltipId} />
 		</div>

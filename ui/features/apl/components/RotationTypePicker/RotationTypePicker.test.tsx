@@ -51,7 +51,7 @@ const mount = (player: FakePlayer) => {
 	return render(<RotationTypePicker />);
 };
 
-const trigger = () => screen.getByRole('combobox');
+const trigger = () => screen.getByRole('combobox', { name: 'rotation_tab.common.rotation_type.label' });
 const items = () => screen.queryAllByRole('option');
 const open = () => userEvent.click(trigger());
 

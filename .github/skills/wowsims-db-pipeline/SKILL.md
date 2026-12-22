@@ -106,7 +106,7 @@ this order:
   TBC files under `db/TBC`, where an item's source is the entries around it: a header, an instance, a difficulty, an
   NPC, an object or a quest. It leaves out what is marked never implemented, removed or sold for real money
   (`attUnobtainable`), but keeps what TBC
-  Anniversary sold in an earlier phase (`attAnniversaryPatch`). The files name no NPC and no quest, so names, zones and sides come from QuestieDB. A vendor or
+  Anniversary sold in an earlier phase (`attLastPatchBefore`). The files name no NPC and no quest, so names, zones and sides come from QuestieDB. A vendor or
   mob with no zone there takes its map's (`attMapZones`), and one with none at all is left out. An item with more than
   five dropping mobs is a `Multiple NPCs` drop of their one zone, or else a `World Drop`.
 - **An item under AllTheThings' PvP takes no source from its other categories.** Its `PvpSource` has the season of the

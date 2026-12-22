@@ -290,7 +290,7 @@ export const professionI18nKeys: Record<Profession, string> = {
 	[Profession.Tailoring]: 'tailoring',
 };
 
-export const sourceFilterI18nKeys: Record<SourceFilterOption, string> = {
+export const sourceFilterI18nKeys: Partial<Record<SourceFilterOption, string>> = {
 	[SourceFilterOption.SourceUnknown]: 'unknown',
 	[SourceFilterOption.SourceCrafting]: 'crafting',
 	[SourceFilterOption.SourceQuest]: 'quest',
@@ -300,9 +300,6 @@ export const sourceFilterI18nKeys: Record<SourceFilterOption, string> = {
 	[SourceFilterOption.SourceDungeon]: 'dungeon',
 	[SourceFilterOption.SourceDungeonH]: 'dungeon_h',
 	[SourceFilterOption.SourceRaid]: 'raid',
-	[SourceFilterOption.SourceRaidH]: 'raid_h',
-	[SourceFilterOption.SourceRaidRF]: 'raid_rf',
-	[SourceFilterOption.SourceRaidFlex]: 'raid_flex',
 };
 
 export const raidFilterI18nKeys: Record<RaidFilterOption, string> = {

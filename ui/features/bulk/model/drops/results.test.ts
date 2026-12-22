@@ -49,7 +49,7 @@ const WORN_OFF_HAND = item(2, ItemType.ItemTypeWeapon, [], HandType.HandTypeOneH
 const WORN_GLOVES = item(3, ItemType.ItemTypeHands, [dropSource(BOTANICA, WARP_SPLINTER)]);
 const WORN_RING_1 = item(4, ItemType.ItemTypeFinger);
 const WORN_RING_2 = item(5, ItemType.ItemTypeFinger);
-const FELSTRIKER = item(101, ItemType.ItemTypeWeapon, [dropSource(BOTANICA, WARP_SPLINTER), dropSource(MECHANAR, IRON_HAND)], HandType.HandTypeOneHand);
+const THORN = item(101, ItemType.ItemTypeWeapon, [dropSource(BOTANICA, WARP_SPLINTER), dropSource(MECHANAR, IRON_HAND)], HandType.HandTypeOneHand);
 const GLOVES = item(102, ItemType.ItemTypeHands, [dropSource(BOTANICA, WARP_SPLINTER)]);
 const RING = item(103, ItemType.ItemTypeFinger, [dropSource(BOTANICA, WARP_SPLINTER)]);
 const TWO_HANDER = item(105, ItemType.ItemTypeWeapon, [dropSource(MECHANAR, IRON_HAND)], HandType.HandTypeTwoHand);
@@ -59,7 +59,7 @@ const BELT = item(108, ItemType.ItemTypeWaist, [dropSource(BOTANICA, FREYWINN)])
 const CLOAK = item(109, ItemType.ItemTypeBack, [dropSource(BOTANICA, FREYWINN)]);
 
 const ITEMS = new Map<number, UIItem>(
-	[WORN_MAIN_HAND, WORN_OFF_HAND, WORN_GLOVES, WORN_RING_1, WORN_RING_2, FELSTRIKER, GLOVES, RING, TWO_HANDER, CHEST, HELM, BELT, CLOAK].map(entry => [
+	[WORN_MAIN_HAND, WORN_OFF_HAND, WORN_GLOVES, WORN_RING_1, WORN_RING_2, THORN, GLOVES, RING, TWO_HANDER, CHEST, HELM, BELT, CLOAK].map(entry => [
 		entry.id,
 		entry,
 	]),
@@ -94,8 +94,8 @@ const withSuffix = (randomSuffix: ItemRandomSuffix) => new EquippedItem({ item: 
 const SUFFIX_GEAR = new Gear({ ...CURRENT_GEAR.asMap(), [ItemSlot.ItemSlotFinger1]: withSuffix(BEAR) });
 const SUFFIX_ROW_GEAR = new Gear({ ...SUFFIX_GEAR.asMap(), [ItemSlot.ItemSlotFinger2]: withSuffix(MONKEY) });
 
-// A dual wielder's single-change rows: Felstriker in the main hand moves the worn main hand to the off hand.
-const FELSTRIKER_GEAR = wearing({ [ItemSlot.ItemSlotMainHand]: FELSTRIKER, [ItemSlot.ItemSlotOffHand]: WORN_MAIN_HAND });
+// A dual wielder's single-change rows: Warp Splinter's Thorn in the main hand moves the worn main hand to the off hand.
+const THORN_GEAR = wearing({ [ItemSlot.ItemSlotMainHand]: THORN, [ItemSlot.ItemSlotOffHand]: WORN_MAIN_HAND });
 const TWO_HANDER_GEAR = wearing({ [ItemSlot.ItemSlotMainHand]: TWO_HANDER, [ItemSlot.ItemSlotOffHand]: null });
 
 // A row paired with the baseline at an error of `error`, its paired difference the gap to the current gear's DPS.
@@ -137,7 +137,7 @@ const rank = (rows: TopGearResult[], currentGear = CURRENT_GEAR) =>
 // the run started.
 const RESULTS = rank([
 	paired(wearing({ [ItemSlot.ItemSlotFinger1]: RING }), 767.5, { tieGroup: 1 }),
-	paired(FELSTRIKER_GEAR, 765, { tieGroup: 2 }),
+	paired(THORN_GEAR, 765, { tieGroup: 2 }),
 	paired(wearing({ [ItemSlot.ItemSlotFinger2]: RING }), 762.1, { tieGroup: 3 }),
 	paired(wearing({ [ItemSlot.ItemSlotChest]: CHEST }), 758, { tieGroup: 4 }, 10),
 	paired(wearing({ [ItemSlot.ItemSlotWaist]: BELT }), 756, { tieGroup: 5 }),
@@ -171,7 +171,7 @@ const itemChains = (results: BulkResults, source: string | null = null) => {
 
 describe('dropsNewItem', () => {
 	it('finds the new item of a row that moved the worn main hand to the off hand', () => {
-		expect(dropsNewItem(FELSTRIKER_GEAR, wornItemKeys(CURRENT_GEAR))?.id).toBe(FELSTRIKER.id);
+		expect(dropsNewItem(THORN_GEAR, wornItemKeys(CURRENT_GEAR))?.id).toBe(THORN.id);
 	});
 
 	it('finds a two-hander that replaced a dual wielder’s pair', () => {
@@ -194,7 +194,7 @@ describe('dropsRunGroups items', () => {
 		expect(items[0].upgradeRows.map(row => row.dpsMetrics.avg)).toEqual([767.5, 762.1]);
 		expect(items.find(entry => entry.itemId === GLOVES.id)!.upgradeRows.map(row => row.dpsMetrics.avg)).toEqual([760]);
 		expect(items[0].gain).toBeCloseTo(17.5);
-		expect(items.map(entry => entry.itemId)).toEqual([RING.id, FELSTRIKER.id, GLOVES.id, CHEST.id, BELT.id, HELM.id, TWO_HANDER.id]);
+		expect(items.map(entry => entry.itemId)).toEqual([RING.id, THORN.id, GLOVES.id, CHEST.id, BELT.id, HELM.id, TWO_HANDER.id]);
 		expect(items.at(-1)!.gain).toBeCloseTo(-10);
 		expect(items.filter(entry => entry.upgrade).every(entry => entry.gain > 0)).toBe(true);
 	});
@@ -282,8 +282,8 @@ describe('dropsRunGroups items', () => {
 
 describe('dropsRunGroups cards', () => {
 	it('puts an item with two selected sources on both cards', () => {
-		expect(card(WARP_SPLINTER_KEY).items.map(entry => entry.itemId)).toContain(FELSTRIKER.id);
-		expect(card(IRON_HAND_KEY).items.map(entry => entry.itemId)).toEqual([FELSTRIKER.id, TWO_HANDER.id]);
+		expect(card(WARP_SPLINTER_KEY).items.map(entry => entry.itemId)).toContain(THORN.id);
+		expect(card(IRON_HAND_KEY).items.map(entry => entry.itemId)).toEqual([THORN.id, TWO_HANDER.id]);
 		expect(card(IRON_HAND_KEY).label).toEqual({ label: 'Gatewatcher Iron-Hand', detail: 'The Mechanar' });
 	});
 
@@ -314,12 +314,12 @@ describe('dropsRunGroups cards', () => {
 
 	it('counts a worn item of a selected source in N of M without an upgrade, and shows it last in the strip', () => {
 		const warpSplinter = card(WARP_SPLINTER_KEY);
-		expect(warpSplinter.items.map(entry => entry.itemId)).toEqual([RING.id, FELSTRIKER.id, GLOVES.id]);
+		expect(warpSplinter.items.map(entry => entry.itemId)).toEqual([RING.id, THORN.id, GLOVES.id]);
 		expect(warpSplinter.wornIds).toEqual([WORN_GLOVES.id]);
 		expect([warpSplinter.upgrades, warpSplinter.total]).toEqual([3, 4]);
 		expect(warpSplinter.strip.map(entry => [entry.itemId, entry.upgrade, entry.gainPct === null, entry.best !== null])).toEqual([
 			[RING.id, true, false, true],
-			[FELSTRIKER.id, true, false, true],
+			[THORN.id, true, false, true],
 			[GLOVES.id, true, false, true],
 			[WORN_GLOVES.id, false, true, false],
 		]);
@@ -427,7 +427,7 @@ describe('dropsItemsView', () => {
 			const bow = item(112, ItemType.ItemTypeRanged, [dropSource(MECHANAR, IRON_HAND)]);
 			const db = dropsDb([...ITEMS.values(), shield, bow]);
 			const results = rank([
-				paired(FELSTRIKER_GEAR, 765),
+				paired(THORN_GEAR, 765),
 				paired(wearing({ [ItemSlot.ItemSlotOffHand]: shield }), 761),
 				paired(wearing({ [ItemSlot.ItemSlotRanged]: bow }), 759),
 			]);
@@ -454,7 +454,7 @@ describe('dropsItemsView', () => {
 		it('ties rows only within their section', () => {
 			const results = rank([
 				paired(wearing({ [ItemSlot.ItemSlotFinger1]: RING }), 767.5, { tieGroup: 1 }),
-				paired(FELSTRIKER_GEAR, 765, { tieGroup: 1 }),
+				paired(THORN_GEAR, 765, { tieGroup: 1 }),
 				paired(wearing({ [ItemSlot.ItemSlotFinger2]: RING }), 762.1, { tieGroup: 1 }),
 			]);
 			expect(itemChains(results).map(chain => chain.length)).toEqual([3, 1]);
@@ -581,9 +581,9 @@ describe('dropsRunGroups', () => {
 	});
 
 	it('names an item of a combined set the database does not hold by its id', () => {
-		const set: BulkDropsCombined = { itemIds: [FELSTRIKER.id, 999], leftOutIds: [RING.id], gain: 19, margin: 1.9, baselineAvg: 760 };
+		const set: BulkDropsCombined = { itemIds: [THORN.id, 999], leftOutIds: [RING.id], gain: 19, margin: 1.9, baselineAvg: 760 };
 		const { combined } = card(WARP_SPLINTER_KEY, runOf(RESULTS, { combined: new Map([[WARP_SPLINTER_KEY, set]]) }));
-		expect(combined).toMatchObject({ items: [FELSTRIKER.name, '#999'], leftOut: [RING.name] });
+		expect(combined).toMatchObject({ items: [THORN.name, '#999'], leftOut: [RING.name] });
 	});
 });
 
@@ -609,10 +609,10 @@ describe('dropsRunGroups with a random-suffix item worn with another suffix', ()
 describe('dropsRunGroups rowDetails', () => {
 	it('finds a row’s new item, the slot it sits in, and the run’s sources of it', () => {
 		const rowOf = (entry: UIItem) => RESULTS.chains.flat().find(row => dropsNewItem(row.gear, wornItemKeys(CURRENT_GEAR))?.id === entry.id)!;
-		const [felstriker, helm] = [rowOf(FELSTRIKER), rowOf(HELM)];
+		const [thorn, helm] = [rowOf(THORN), rowOf(HELM)];
 
-		expect(RUN.rowDetails.get(felstriker)).toEqual({
-			newItem: FELSTRIKER_GEAR.getEquippedItem(ItemSlot.ItemSlotMainHand),
+		expect(RUN.rowDetails.get(thorn)).toEqual({
+			newItem: THORN_GEAR.getEquippedItem(ItemSlot.ItemSlotMainHand),
 			slot: ItemSlot.ItemSlotMainHand,
 			sources: [names.npc(WARP_SPLINTER), names.npc(IRON_HAND)],
 		});
@@ -625,22 +625,22 @@ describe('dropsRunGroups combined', () => {
 	const combinedOf = (set: BulkDropsCombined) => card(WARP_SPLINTER_KEY, runOf(RESULTS, { combined: new Map([[WARP_SPLINTER_KEY, set]]) })).combined;
 
 	it('shows a set’s DPS on the current gear’s and its gain and margin in % of its own baseline, naming its items', () => {
-		const view = combinedOf({ itemIds: [FELSTRIKER.id, RING.id], leftOutIds: [GLOVES.id], gain: 19, margin: 1.9, baselineAvg: 760 });
+		const view = combinedOf({ itemIds: [THORN.id, RING.id], leftOutIds: [GLOVES.id], gain: 19, margin: 1.9, baselineAvg: 760 });
 
-		expect(view).toMatchObject({ value: DROPS_CURRENT_DPS + 19, proven: true, items: [FELSTRIKER.name, RING.name], leftOut: [GLOVES.name] });
+		expect(view).toMatchObject({ value: DROPS_CURRENT_DPS + 19, proven: true, items: [THORN.name, RING.name], leftOut: [GLOVES.name] });
 		expect(view?.pct).toBeCloseTo(2.5);
 		expect(view?.marginPct).toBeCloseTo(0.25);
 		expect(card(FREYWINN_KEY).combined).toBeNull();
 	});
 
 	it('reads a gain over a baseline of 0 DPS as 0%', () => {
-		expect(combinedOf({ itemIds: [FELSTRIKER.id], leftOutIds: [], gain: 19, margin: 1.9, baselineAvg: 0 })).toMatchObject({ pct: 0, marginPct: 0 });
+		expect(combinedOf({ itemIds: [THORN.id], leftOutIds: [], gain: 19, margin: 1.9, baselineAvg: 0 })).toMatchObject({ pct: 0, marginPct: 0 });
 	});
 
 	it('marks a set the stat constraints left out, which has no figure', () => {
-		const set = { itemIds: [FELSTRIKER.id, RING.id], leftOutIds: [], gain: 0, margin: 0, baselineAvg: 0 };
+		const set = { itemIds: [THORN.id, RING.id], leftOutIds: [], gain: 0, margin: 0, baselineAvg: 0 };
 		expect(combinedOf(set)?.failsConstraints).toBe(false);
-		expect(combinedOf({ ...set, failsConstraints: true })).toMatchObject({ failsConstraints: true, proven: false, items: [FELSTRIKER.name, RING.name] });
+		expect(combinedOf({ ...set, failsConstraints: true })).toMatchObject({ failsConstraints: true, proven: false, items: [THORN.name, RING.name] });
 	});
 });
 
@@ -795,7 +795,7 @@ describe('dropsOrderedGroups', () => {
 
 describe('dropsStale', () => {
 	const specs = (...ids: number[]) => ids.map(id => ItemSpec.create({ id }));
-	const SELECTED = specs(FELSTRIKER.id, GLOVES.id);
+	const SELECTED = specs(THORN.id, GLOVES.id);
 	const RUN = { selected: SELECTED, key: 'run' };
 	const now = (selected: readonly ItemSpec[], metric = PrecisionMetric.PrecisionMetricDps, key: string | null = 'run') => ({ selected, metric, key });
 
@@ -804,13 +804,13 @@ describe('dropsStale', () => {
 	});
 
 	it('reads as a gear change once the worn gear differs, whatever the selection, the metric and the key', () => {
-		expect(dropsStale(RESULTS, FELSTRIKER_GEAR, RUN, now(specs(GLOVES.id), PrecisionMetric.PrecisionMetricTps, 'other'))).toEqual({ kind: 'gear' });
+		expect(dropsStale(RESULTS, THORN_GEAR, RUN, now(specs(GLOVES.id), PrecisionMetric.PrecisionMetricTps, 'other'))).toEqual({ kind: 'gear' });
 		expect(dropsStale(RESULTS, wearing({ [ItemSlot.ItemSlotHands]: null }), RUN, now(SELECTED))).toEqual({ kind: 'gear' });
 	});
 
 	it('counts the selection of the run and of now once they differ under the run’s gear, whatever the metric and the key', () => {
 		expect(dropsStale(RESULTS, CURRENT_GEAR, RUN, now([...SELECTED, ...specs(RING.id)]))).toEqual({ kind: 'selection', from: 2, to: 3 });
-		expect(dropsStale(RESULTS, CURRENT_GEAR, RUN, now(specs(FELSTRIKER.id, RING.id), PrecisionMetric.PrecisionMetricTps, 'other'))).toEqual({
+		expect(dropsStale(RESULTS, CURRENT_GEAR, RUN, now(specs(THORN.id, RING.id), PrecisionMetric.PrecisionMetricTps, 'other'))).toEqual({
 			kind: 'selection',
 			from: 2,
 			to: 2,

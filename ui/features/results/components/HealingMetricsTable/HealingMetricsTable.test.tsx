@@ -1,3 +1,5 @@
+import { PlayerSpecs } from '@sim/player/specs/index';
+import type { ActionMetrics, SimResultFilter } from '@sim/proto/sim_result';
 import {
 	actionMetric as metric,
 	metricRows as rows,
@@ -38,6 +40,21 @@ describe('HealingMetricsTable', () => {
 		const { container } = render(<HealingMetricsTable />);
 
 		expect(rows(container).map(row => row.cells[0].textContent)).toEqual(['Rejuvenation', 'Healing Touch']);
+	});
+
+	// Only a healer's targets include the units it heals. Anyone else heals itself, whichever enemy is picked.
+	it.each([
+		{ spec: PlayerSpecs.HolyPaladin, names: ['Healing Touch'] },
+		{ spec: PlayerSpecs.DpsWarrior, names: ['Rejuvenation', 'Healing Touch'] },
+	])('filters by the selected target for a healer only ($spec.friendlyName)', ({ spec, names }) => {
+		const onTarget = (action: ActionMetrics, hps: number) =>
+			Object.assign(action, { forTarget: (filter?: SimResultFilter) => (filter ? { ...action, hps } : action) });
+		result = playerResult([onTarget(metric('Healing Touch', { hps: 4 }), 4), onTarget(metric('Rejuvenation', { hps: 12 }), 0)]);
+		const [player] = result.result.getRaidIndexedPlayers();
+		result.result.getRaidIndexedPlayers = () => [Object.assign(player, { spec })];
+		const { container } = render(<HealingMetricsTable />);
+
+		expect(rows(container).map(row => row.cells[0].textContent)).toEqual(names);
 	});
 
 	it('draws the shielding overlay as a second bar fill', () => {

@@ -93,7 +93,7 @@ export const ItemListToolbarView = ({
 				</>
 			)}
 			<div className="min-w-44" data-testid="selector-modal-phase-selector">
-				<ChoiceField options={phaseOptions()} value={phase} onChange={onPhaseChange} />
+				<ChoiceField ariaLabel={i18n.t('settings_tab.other.phase_selector.label')} options={phaseOptions()} value={phase} onChange={onPhaseChange} />
 			</div>
 			{toggles.map(toggle => (
 				<BooleanPicker

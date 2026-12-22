@@ -6,6 +6,7 @@ import (
 	"encoding/base64"
 	"encoding/binary"
 	"fmt"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -310,5 +311,16 @@ func TestCommittedSources(t *testing.T) {
 	}
 	if added != 91 {
 		t.Errorf("%d items of the nine reputations outside the Outland header, want 91: %v", added, reps)
+	}
+}
+
+func TestCheckItemCount(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "sources.json")
+	db := NewWowDatabase()
+	if err := checkItemCount(file, db); err != nil {
+		t.Errorf("with no file to compare with: %v", err)
+	}
+	if err := checkItemCount(filepath.Dir(file), db); err == nil {
+		t.Error("a file that cannot be read passes")
 	}
 }

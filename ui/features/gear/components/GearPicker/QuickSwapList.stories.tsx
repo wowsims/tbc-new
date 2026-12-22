@@ -43,10 +43,8 @@ export const FavouriteGems: Story = {
 		entries: makeGemmedHelm().gems.flatMap((gem, index) => (gem ? [{ item: gem, active: index === 1 }] : [])),
 		footerButton: { label: 'Open Gems', onClick: fn() },
 	},
-	parameters: { smoke: false, smokeReason: 'ActionId.fill() needs the item database' },
 };
 
 export const FavouriteEnchants: Story = {
 	args: { entries: [{ item: makeUIEnchant(), active: true }] },
-	parameters: { smoke: false, smokeReason: 'ActionId.fill() needs the item database' },
 };

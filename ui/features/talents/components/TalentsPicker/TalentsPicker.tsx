@@ -66,7 +66,16 @@ export const TalentsPicker = <TalentsProto,>({ config }: TalentsPickerProps<Tale
 	useEffect(() => {
 		const trees = treesRef.current;
 		if (!trees) return;
-		trees.children[INITIAL_TREE_IDX]?.scrollIntoView({ block: 'nearest', inline: 'center' });
+		// The tab mounts hidden, where nothing scrolls, so this waits until the trees first show.
+		const observer = new IntersectionObserver(entries => {
+			if (!entries.some(entry => entry.isIntersecting)) return;
+			observer.disconnect();
+			const tree = trees.children[INITIAL_TREE_IDX].getBoundingClientRect();
+			const view = trees.getBoundingClientRect();
+			trees.scrollLeft += tree.left + tree.width / 2 - (view.left + view.width / 2);
+		});
+		observer.observe(trees);
+		return () => observer.disconnect();
 	}, []);
 
 	if (hidden) return null;

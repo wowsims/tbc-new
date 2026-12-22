@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 
-import { FieldLabel, HelpText, Input, Select, TextArea } from './index';
+import { FieldLabel, HelpText, Input, TextArea } from './index';
 
 describe('FieldLabel', () => {
 	it('renders a label by default with htmlFor', () => {
@@ -66,19 +66,5 @@ describe('Input', () => {
 		const input = screen.getByTestId('input');
 		expect(input.tagName).toBe('INPUT');
 		expect(ref.current).toBe(input);
-	});
-});
-
-describe('Select', () => {
-	it('renders a native select and forwards ref and attributes', () => {
-		const ref = createRef<HTMLElement>();
-		render(
-			<Select ref={ref} data-testid="select">
-				<option value="1">one</option>
-			</Select>,
-		);
-		const select = screen.getByTestId('select');
-		expect(select.tagName).toBe('SELECT');
-		expect(ref.current).toBe(select);
 	});
 });

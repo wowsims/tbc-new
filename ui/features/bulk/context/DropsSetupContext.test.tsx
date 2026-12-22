@@ -15,7 +15,7 @@ import { DropsSetupProvider, useDropsSetup } from './DropsSetupContext';
 vi.mock('@sim/hooks/useSimReady', () => ({ useSimReady: () => true }));
 
 // The fixture's random-suffix cloak, a Mechanar drop of Gatewatcher Iron-Hand's.
-const CLOAK_OF_THE_EAGLE = 2009;
+const AMBUSHERS_CLOAK = 25041;
 
 // Each render's mode and the size of the source tree it was given, in order.
 const renders: Array<{ drops: boolean; sources: number }> = [];
@@ -69,7 +69,7 @@ describe('DropsSetupProvider', () => {
 				</DropsSetupProvider>
 			</SimHostProvider>,
 		);
-		const cloakSuffix = () => selected.find(spec => spec.id === CLOAK_OF_THE_EAGLE)?.randomSuffix;
+		const cloakSuffix = () => selected.find(spec => spec.id === AMBUSHERS_CLOAK)?.randomSuffix;
 
 		expect(cloakSuffix()).toBe(1);
 		best = suffixes[1];

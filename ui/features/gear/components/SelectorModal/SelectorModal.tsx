@@ -1,3 +1,4 @@
+import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { Tabs } from '@base-ui/react/tabs';
 import type { ItemSlot } from '@generated/proto/common';
 import i18n from '@i18n/config';
@@ -69,15 +70,22 @@ export const SelectorModalView = ({ id, open, onOpenChange, onKeyDown, rail, tit
 					<>
 						{rail}
 						<div className="flex flex-col">
-							<h6 ref={titleRef} tabIndex={-1} className="mb-0 outline-none" data-testid="selector-modal-title">
+							<BaseDialog.Title ref={titleRef} render={<h6 />} tabIndex={-1} className="mb-0 outline-none" data-testid="selector-modal-title">
 								{title}
-							</h6>
+							</BaseDialog.Title>
 							<TabNav
 								bordered={false}
 								testId="selector-modal-tabs"
 								tabs={tabs.map(tab => ({
 									id: tab.label,
-									label: tab.icon ?? getTranslatedTabLabel(tab.label),
+									label: tab.icon ? (
+										<>
+											{tab.icon}
+											<span className="sr-only">{getTranslatedTabLabel(tab.label)}</span>
+										</>
+									) : (
+										getTranslatedTabLabel(tab.label)
+									),
 									tabId: tabId(tab.label),
 									ariaControls: paneId(tab.label),
 									dataLabel: tab.label,

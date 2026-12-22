@@ -1,3 +1,4 @@
+import { moveItem } from '@features/inputs/list_ids';
 import type { APLRotation } from '@generated/proto/apl';
 import {
 	type BulkBuildBundle,
@@ -15,7 +16,6 @@ import type { Gear } from '@sim/proto/gear';
 import type { Stats } from '@sim/proto/stats';
 import { bulkState, patchBulkState, storeBulkBundles } from '@sim/settings/bulk_settings';
 import type { IndividualSimHost } from '@sim/sim_host';
-import { moveItem } from '@ui-kit/ListPicker/utils';
 
 import { type BulkGearSetEntry, bulkGearSetName, type BulkGearSetPick, pickableBulkGearSets } from './gear_sets';
 import { bonusStatsKey, builtGearKey } from './gear_setups';
