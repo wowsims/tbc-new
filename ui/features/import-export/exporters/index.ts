@@ -1,4 +1,4 @@
-export { BATCH_EXPORT_CATEGORY_OPTION, defaultExportCategories, EXPORT_CATEGORY_OPTIONS, selectedCategories } from './categories';
+export { defaultExportCategories, EXPORT_CATEGORY_OPTIONS, selectedCategories } from './categories';
 export { CLI_EXPORTER } from './cli';
 export { createSettingsJson, JSON_EXPORTER } from './json';
 export { createLink, LINK_EXPORTER } from './link';

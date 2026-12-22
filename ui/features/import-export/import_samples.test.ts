@@ -5,11 +5,12 @@ import { Profession, Race, Spec } from '@generated/proto/common';
 import { IndividualSimSettings } from '@generated/proto/ui';
 import type { JsonObject, JsonValue } from '@protobuf-ts/runtime';
 import type { SpecDefinition } from '@sim/spec_config';
+import { LinkImportPrompt } from '@sim/state/link_import_prompt';
 import { encodeLinkHash } from '@sim/state/sim_links';
 import { makeIndividualSim } from '@testing/sim/individual_sim';
 import { memoryEnv } from '@testing/sim/memory_env';
 import { loadRealDatabase } from '@testing/sim/real_database';
-import { loadSettings, STORAGE_KEY } from '@testing/sim/stat_filters';
+import { acceptAll, loadSettings, STORAGE_KEY } from '@testing/sim/stat_filters';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { SimHostObject } from '../../app/individual_sim_ui';
@@ -90,11 +91,13 @@ const imported = async (importer: ImporterDefinition, text: string) => {
 	return changes(before, jsonOf(host.toProto()));
 };
 
-// The load of a page whose link is `location`, over what the viewer had saved.
+// The load of a page whose link is `location`, over what the viewer had saved, with everything it offers imported.
 const linked = async (location: { hash: string; search: string }) => {
 	const saved = (await viewerPage()).host.toProto();
 	const built = await page(location, IndividualSimSettings.toJsonString(saved));
-	loadSettings(built);
+	const linkImport = new LinkImportPrompt();
+	loadSettings(built, linkImport);
+	acceptAll(linkImport);
 	return changes(jsonOf(saved), jsonOf(built.host.toProto()));
 };
 

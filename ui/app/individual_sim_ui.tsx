@@ -29,6 +29,7 @@ import type { IndividualSimHost, SimWarning } from '@sim/sim_host';
 import { RequestTypes } from '@sim/sim_signal_manager';
 import type { SpecDefinition } from '@sim/spec_config';
 import { IndividualSimUIConfig, itemSwapEnabledSpecs } from '@sim/spec_config';
+import { LinkImportPrompt } from '@sim/state/link_import_prompt';
 import { loadIndividualSettings, SETTINGS_STORAGE_SUFFIX, SHARED_SAVED_ENCOUNTER_STORAGE_KEY } from '@sim/state/persistence';
 import { applyIndividualSimSettings, IndividualSimSerializationContext, individualSimSettingsToProto } from '@sim/state/serialization';
 import { SimRunKind } from '@sim/state/sim_store';
@@ -91,6 +92,7 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 
 	readonly raidSimResultsManager: SimResultsManager;
 	readonly crashReport = new CrashReportOpener();
+	readonly linkImport = new LinkImportPrompt();
 	readonly resultChannel = new ResultChannel();
 
 	private serializationContext(): IndividualSimSerializationContext {
@@ -291,6 +293,7 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 			autosaveSubscribe,
 			statWeightSettings: this.statWeightActionSettings,
 			statSweepSettings: this.statSweepSettings,
+			linkImport: this.linkImport,
 		});
 	}
 
@@ -324,6 +327,9 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 		const categories = this.simDisabled
 			? (includeCategories?.length ? includeCategories : ALL_SETTING_CATEGORIES).filter(category => category !== SimSettingCategories.Encounter)
 			: includeCategories;
+		// A gear planner's import of the encounter alone loads nothing, where the empty list it leaves would read as every
+		// category.
+		if (includeCategories?.length && !categories?.length) return;
 		applyIndividualSimSettings(this.serializationContext(), settings, categories);
 	}
 

@@ -2909,6 +2909,12 @@
 			"error_invalid_export": "Please use a valid Sixty Upgrades export.",
 			"removed_random_suffixes": "Sixty Upgrades currently exports the wrong Random Suffixes. We have removed the random suffix on the following item(s):"
 		},
+		"link": {
+			"title": "Import from link",
+			"description": "This link changes the settings below. Tick what to import.",
+			"import_button": "Import",
+			"cancel_button": "Cancel"
+		},
 		"menu": {
 			"addon": "Addon",
 			"sixty_upgrades": "60U TBC"

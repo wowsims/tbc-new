@@ -10371,6 +10371,25 @@
 					"additionalProperties": false,
 					"required": ["title", "description", "feature_description", "instructions", "error_invalid_export", "removed_random_suffixes"]
 				},
+				"link": {
+					"type": "object",
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"import_button": {
+							"type": "string"
+						},
+						"cancel_button": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["title", "description", "import_button", "cancel_button"]
+				},
 				"menu": {
 					"type": "object",
 					"properties": {
@@ -10400,6 +10419,7 @@
 				"missing_ids",
 				"errors",
 				"sixty_upgrades",
+				"link",
 				"menu"
 			]
 		},
