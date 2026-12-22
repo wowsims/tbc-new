@@ -4,7 +4,7 @@ import type { BuildInfo } from '../../tools/vite/build_info.mjs';
 
 /**
  * A release as a build reads it: Feral Cat with every part, Mage, a one-spec class, with its presets,
- * and DPS Warrior with neither, as a shallow clone reads it. Vitest defines no VITE_BUILD_INFO, so
+ * and DPS Warrior with neither, as a shallow clone reads it. Vitest and Storybook define no VITE_BUILD_INFO, so
  * BUILD_INFO is empty there.
  */
 export const RELEASE: BuildInfo = {
@@ -22,7 +22,7 @@ export const RELEASE: BuildInfo = {
 	},
 };
 
-/** Puts `info` in BUILD_INFO, for a test, and returns the restore. */
+/** Puts `info` in BUILD_INFO, for a story's `beforeEach` or a test, and returns the restore. */
 export const withRelease = (info: BuildInfo): (() => void) => {
 	const saved = { ...BUILD_INFO };
 	Object.assign(BUILD_INFO, info);

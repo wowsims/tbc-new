@@ -92,7 +92,7 @@ export const ItemListToolbarView = ({
 					{filtersMenu}
 				</>
 			)}
-			<div className="min-w-28" data-testid="selector-modal-phase-selector">
+			<div className="min-w-44" data-testid="selector-modal-phase-selector">
 				<ChoiceField options={phaseOptions()} value={phase} onChange={onPhaseChange} />
 			</div>
 			{toggles.map(toggle => (

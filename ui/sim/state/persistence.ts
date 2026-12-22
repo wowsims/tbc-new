@@ -34,7 +34,8 @@ export const SHARED_SAVED_ENCOUNTER_STORAGE_KEY = 'sharedData__savedEncounter__'
 export interface IndividualSettingsHost {
 	applyDefaults(): void;
 	toProto(exportCategories?: Array<SimSettingCategories>): IndividualSimSettings;
-	fromProto(settings: IndividualSimSettings, includeCategories?: Array<SimSettingCategories>): void;
+	/** `quiet` loads without telling the user what an older version's settings were turned into. */
+	fromProto(settings: IndividualSimSettings, includeCategories?: Array<SimSettingCategories>, quiet?: boolean): void;
 }
 
 export function loadIndividualSettings(
@@ -91,7 +92,8 @@ export function loadIndividualSettings(
 				const before = new Map(categories.map(cat => [cat, host.toProto([cat])]));
 				let changed: SimSettingCategories[] = [];
 				try {
-					host.fromProto(settings, categories);
+					// On a copy, so an accepted link still has its old version to convert and tell of.
+					host.fromProto(IndividualSimSettings.clone(settings), categories, true);
 					changed = categories.filter(cat => !IndividualSimSettings.equals(before.get(cat)!, host.toProto([cat])));
 				} finally {
 					try {

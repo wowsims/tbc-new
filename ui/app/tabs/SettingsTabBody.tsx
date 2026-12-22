@@ -1,23 +1,28 @@
 import { EncounterPicker, SavedEncounter } from '@features/encounter';
 import { SelectorModal } from '@features/gear/components/SelectorModal';
 import { OpenSelectorModalContext, useSelectorModalState } from '@features/gear/hooks/useSelectorModal';
-import { ConsumesPicker, CustomSection, OtherSettings, PlayerSettings, RaidBuffs, SavedSettings } from '@features/settings';
+import { inputPicked } from '@features/inputs/components/ConnectedIconEnumPicker';
+import { BuffSection, ConsumesFilters, ConsumesPicker, CustomSection, OtherSettings, PlayerSettings, RaidBuffs, SavedSettings } from '@features/settings';
 import * as BuffDebuffInputs from '@features/settings/model/buffs_debuffs';
-import * as ConsumablesInputs from '@features/settings/model/consumables';
-import { relevantStatOptions } from '@features/settings/model/stat_options';
+import { type PickerStatOptions, relevantStatOptions, type RenderableStatOptions, statOptionScope } from '@features/settings/model/stat_options';
+import { StatFilterPopover, useStatFilter } from '@features/stat-filters';
+import type { Stat } from '@generated/proto/common';
 import i18n from '@i18n/config';
 import { PresetConfigurationCategory } from '@sim/constants/preset_categories';
-import { useSimHost, useSpecConfig } from '@sim/context/SimHostContext';
+import { usePlayer, useSimHost, useSpecConfig } from '@sim/context/SimHostContext';
 import { useSimReady } from '@sim/hooks/useSimReady';
-import { CONJURED_CONFIG, relevantConsumableOptions } from '@sim/settings/conjured';
+import type { Player } from '@sim/player/player';
+import { memoLast } from '@sim/utils/misc';
 import { ContentBlock } from '@ui-kit/ContentBlock';
 import { TabPanelColumns } from '@ui-kit/TabPanelColumns';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { useStore } from 'zustand';
 
 import { PresetConfigurationPicker } from '../PresetConfigurationPicker';
 
 const SETTINGS_PRESETS = [PresetConfigurationCategory.Encounter, PresetConfigurationCategory.Settings];
 const GEAR_PLANNER_PRESETS = [PresetConfigurationCategory.Settings];
+const BUFF_OPTIONS = [...BuffDebuffInputs.BUFFS_CONFIG, ...BuffDebuffInputs.PARTY_BUFFS_CONFIG];
 
 /** The tab's presets column, which the narrow screen's presets dialog also shows. A gear planner runs no encounter. */
 export const SettingsPresets = () => {
@@ -30,26 +35,82 @@ export const SettingsPresets = () => {
 		</>
 	);
 };
+const DEBUFF_OPTIONS = [...BuffDebuffInputs.DEBUFFS_CONFIG, ...BuffDebuffInputs.DEBUFFS_MISC_CONFIG];
+
+const anyOffered = (list: ReadonlyArray<RenderableStatOptions>, player: Player<any>) =>
+	list.some(option => !option.config.keptBy || inputPicked(option.config, player));
+
+// Whether any option is offered, worked out again only when the raid slice, the player's slice or the list changes. An
+// option's value is read from those two slices.
+const useAnyOffered = (list: ReadonlyArray<RenderableStatOptions>, player: Player<any>) => {
+	const [offered] = useState(() => memoLast<boolean>());
+	return useStore(player.sim.store, state => offered([state.raid, state.players[player.storeKey], list], () => anyOffered(list, player)));
+};
+
+// The buff, party buff and debuff sections, apart from the rest of the tab so a filter write re-renders only them.
+const BuffSections = ({ gearPlanner }: { gearPlanner: boolean }) => {
+	const config = useSpecConfig();
+	const player = usePlayer();
+
+	const buffScope = useMemo(() => statOptionScope(BUFF_OPTIONS, config), [config]);
+	const debuffScope = useMemo(() => statOptionScope(DEBUFF_OPTIONS, config), [config]);
+	const buffFilter = useStatFilter('buffs', buffScope);
+	const debuffFilter = useStatFilter('debuffs', debuffScope);
+
+	const options = useMemo(() => {
+		const buffStats = new Set(buffFilter.shown.map(stat => stat.getStat()));
+		const debuffStats = new Set(debuffFilter.shown.map(stat => stat.getStat()));
+		// A picked buff whose stats the spec never shows is listed only once the player sets the filter.
+		const offered = <Option extends PickerStatOptions>(list: Array<Option>, shown: ReadonlySet<Stat>, customised: boolean) => {
+			const relevant = relevantStatOptions(list, config, shown);
+			return customised ? relevant : relevant.filter(option => !option.config.keptBy);
+		};
+		return {
+			buffs: offered(BuffDebuffInputs.BUFFS_CONFIG, buffStats, buffFilter.customised),
+			partyBuffs: offered(BuffDebuffInputs.PARTY_BUFFS_CONFIG, buffStats, buffFilter.customised),
+			debuffs: offered(BuffDebuffInputs.DEBUFFS_CONFIG, debuffStats, debuffFilter.customised),
+			debuffsMisc: offered(BuffDebuffInputs.DEBUFFS_MISC_CONFIG, debuffStats, debuffFilter.customised),
+		};
+	}, [config, buffFilter.shown, buffFilter.customised, debuffFilter.shown, debuffFilter.customised]);
+
+	// A kept option counts as offered only while it is picked.
+	const offersBuffs = useAnyOffered(options.buffs, player);
+	const offersPartyBuffs = useAnyOffered(options.partyBuffs, player);
+	const offersDebuffs = useAnyOffered(options.debuffs, player);
+
+	// The pickers are keyed by their place in the list, which setting the filter changes: the key mounts them anew.
+	const buffRows = buffFilter.customised ? 'all' : 'spec';
+	const debuffRows = debuffFilter.customised ? 'all' : 'spec';
+
+	return (
+		<>
+			<BuffSection
+				section="raid_buffs"
+				empty={!offersBuffs}
+				filter={<StatFilterPopover {...buffFilter} ariaLabel={i18n.t('stat_filters.triggers.buffs')} testId="buffs-filter" />}>
+				<RaidBuffs key={buffRows} options={options.buffs} miscOptions={[]} />
+			</BuffSection>
+			{offersPartyBuffs && (
+				<BuffSection section="party_buffs" empty={false}>
+					<RaidBuffs key={buffRows} options={options.partyBuffs} miscOptions={[]} />
+				</BuffSection>
+			)}
+			{!gearPlanner && (
+				<BuffSection
+					section="debuffs"
+					empty={!offersDebuffs}
+					filter={<StatFilterPopover {...debuffFilter} ariaLabel={i18n.t('stat_filters.triggers.debuffs')} testId="debuffs-filter" />}>
+					<RaidBuffs key={debuffRows} options={options.debuffs} miscOptions={options.debuffsMisc} />
+				</BuffSection>
+			)}
+		</>
+	);
+};
 
 export const SettingsTabBody = () => {
 	const host = useSimHost();
 	const config = useSpecConfig();
 	const ready = useSimReady();
-
-	const options = useMemo(
-		() => ({
-			buffs: relevantStatOptions(BuffDebuffInputs.BUFFS_CONFIG, host),
-			partyBuffs: relevantStatOptions(BuffDebuffInputs.PARTY_BUFFS_CONFIG, host),
-			debuffs: relevantStatOptions(BuffDebuffInputs.DEBUFFS_CONFIG, host),
-			debuffsMisc: relevantStatOptions(BuffDebuffInputs.DEBUFFS_MISC_CONFIG, host),
-			conjured: ConsumablesInputs.conjuredStatOptionsFrom(relevantConsumableOptions(CONJURED_CONFIG, config)),
-			explosive: relevantStatOptions(ConsumablesInputs.EXPLOSIVE_CONFIG, host),
-			imbueMH: relevantStatOptions(ConsumablesInputs.IMBUE_CONFIG_MH, host),
-			imbueOH: relevantStatOptions(ConsumablesInputs.IMBUE_CONFIG_OH, host),
-			drums: relevantStatOptions(ConsumablesInputs.DRUMS_CONFIG, host),
-		}),
-		[host, config],
-	);
 
 	const itemSwapSlots = config.itemSwapSlots || [];
 	const hasOtherSettings = config.otherInputs.inputs.length > 0 || itemSwapSlots.length > 0;
@@ -87,16 +148,9 @@ export const SettingsTabBody = () => {
 							))}
 							<ContentBlock
 								rootDataAttributes={{ 'data-block': 'consumes-settings' }}
-								config={{ header: { title: i18n.t('settings_tab.consumables.title') } }}>
-								<ConsumesPicker
-									consumableStats={[...(config.consumableStats ?? []), ...config.epStats]}
-									conjuredOptions={options.conjured}
-									explosiveOptions={options.explosive}
-									imbueMHOptions={options.imbueMH}
-									imbueOHOptions={options.imbueOH}
-									drumsOptions={options.drums}
-									encounterConsumes={!gearPlanner}
-								/>
+								config={{ header: { title: i18n.t('settings_tab.consumables.title') } }}
+								headerChildren={<ConsumesFilters />}>
+								<ConsumesPicker encounterConsumes={!gearPlanner} />
 							</ContentBlock>
 							{hasOtherSettings && (
 								<ContentBlock
@@ -108,56 +162,7 @@ export const SettingsTabBody = () => {
 						</>
 					)}
 				</TabPanelColumns.Col>
-				<TabPanelColumns.Col testId="buff-settings">
-					{ready && (
-						<>
-							<ContentBlock
-								rootDataAttributes={{ 'data-block': 'buffs-settings' }}
-								config={{
-									header: {
-										title: i18n.t('settings_tab.raid_buffs.title'),
-										tooltip: i18n.t('settings_tab.raid_buffs.tooltip'),
-										className: 'flex-col',
-									},
-									withoutBody: options.buffs.length === 0,
-									bodyClassName: 'grid grid-cols-1 xl:grid-cols-2 gap-3 fhd:grid-cols-3',
-								}}
-								headerChildren={<p className="text-sm">{i18n.t('settings_tab.raid_buffs.description')}</p>}>
-								<RaidBuffs options={options.buffs} miscOptions={[]} />
-							</ContentBlock>
-							{options.partyBuffs.length > 0 && (
-								<ContentBlock
-									rootDataAttributes={{ 'data-block': 'party-buffs-settings' }}
-									config={{
-										header: {
-											title: i18n.t('settings_tab.party_buffs.title'),
-											tooltip: i18n.t('settings_tab.party_buffs.tooltip'),
-											className: 'flex-col',
-										},
-										bodyClassName: 'grid grid-cols-1 xl:grid-cols-2 gap-3 fhd:grid-cols-3',
-									}}
-									headerChildren={<p className="text-sm">{i18n.t('settings_tab.party_buffs.description')}</p>}>
-									<RaidBuffs options={options.partyBuffs} miscOptions={[]} />
-								</ContentBlock>
-							)}
-							{!gearPlanner && (
-								<ContentBlock
-									rootDataAttributes={{ 'data-block': 'debuffs-settings' }}
-									config={{
-										header: {
-											title: i18n.t('settings_tab.debuffs.title'),
-											tooltip: i18n.t('settings_tab.debuffs.tooltip'),
-											className: 'flex-col',
-										},
-										withoutBody: options.debuffs.length === 0,
-										bodyClassName: 'grid grid-cols-1 xl:grid-cols-2 gap-3 fhd:grid-cols-3',
-									}}>
-									<RaidBuffs options={options.debuffs} miscOptions={options.debuffsMisc} />
-								</ContentBlock>
-							)}
-						</>
-					)}
-				</TabPanelColumns.Col>
+				<TabPanelColumns.Col testId="buff-settings">{ready && <BuffSections gearPlanner={gearPlanner} />}</TabPanelColumns.Col>
 			</TabPanelColumns.Left>
 			<TabPanelColumns.Right testId="settings-presets">
 				<SettingsPresets />

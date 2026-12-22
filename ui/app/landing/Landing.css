@@ -156,6 +156,12 @@
 		@apply absolute inset-0 -z-1 bg-(image:--theme-background-image) bg-cover bg-center bg-no-repeat transition-transform duration-400 motion-reduce:transition-none;
 	}
 
+	/* This art has a bright window right of its middle and the paladin's head above it. */
+	.ui-landing-class-card-cover.retribution-paladin-sim-ui {
+		background-position: 0 24%;
+		background-size: 210%;
+	}
+
 	.ui-landing-class-card-body {
 		@apply relative z-1 flex w-full flex-col justify-between gap-4 p-6;
 	}

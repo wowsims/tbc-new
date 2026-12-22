@@ -1,6 +1,7 @@
-import { PseudoStat, Stat } from '@generated/proto/common';
+import { STAT_GROUPS, type StatGroupKey } from '@features/stat-filters/model/stat_groups';
+import { PseudoStat } from '@generated/proto/common';
 import type { Player } from '@sim/player/player';
-import { UnitStat } from '@sim/proto/stats';
+import type { UnitStat } from '@sim/proto/stats';
 
 import { shouldShowCritImmunity, shouldShowMeleeCritCap } from './stat_display';
 
@@ -18,88 +19,22 @@ export type Row =
 	| { kind: 'melee-crit-cap'; id: string };
 
 export interface RowGroup {
-	key: string;
+	key: StatGroupKey;
 	rows: Row[];
 }
 
-const statGroups = new Map<string, Array<DisplayStat>>([
-	['Primary', [{ stat: UnitStat.fromStat(Stat.StatHealth) }, { stat: UnitStat.fromStat(Stat.StatMana) }]],
-	[
-		'Attributes',
-		[
-			{ stat: UnitStat.fromStat(Stat.StatStrength) },
-			{ stat: UnitStat.fromStat(Stat.StatAgility) },
-			{ stat: UnitStat.fromStat(Stat.StatStamina) },
-			{ stat: UnitStat.fromStat(Stat.StatIntellect) },
-			{ stat: UnitStat.fromStat(Stat.StatSpirit) },
-		],
-	],
-	[
-		'Physical',
-		[
-			{ stat: UnitStat.fromStat(Stat.StatAttackPower) },
-			{ stat: UnitStat.fromStat(Stat.StatFeralAttackPower) },
-			{ stat: UnitStat.fromStat(Stat.StatRangedAttackPower) },
-			{ stat: UnitStat.fromPseudoStat(PseudoStat.PseudoStatMeleeHitPercent) },
-			{ stat: UnitStat.fromPseudoStat(PseudoStat.PseudoStatMeleeCritPercent) },
-			{ stat: UnitStat.fromPseudoStat(PseudoStat.PseudoStatMeleeHastePercent) },
-			{ stat: UnitStat.fromPseudoStat(PseudoStat.PseudoStatRangedHitPercent) },
-			{ stat: UnitStat.fromPseudoStat(PseudoStat.PseudoStatRangedCritPercent) },
-			{ stat: UnitStat.fromPseudoStat(PseudoStat.PseudoStatRangedHastePercent) },
-			{ stat: UnitStat.fromPseudoStat(PseudoStat.PseudoStatMeleeSpeedMultiplier) },
-			{ stat: UnitStat.fromPseudoStat(PseudoStat.PseudoStatRangedSpeedMultiplier) },
-			{ stat: UnitStat.fromStat(Stat.StatExpertiseRating) },
-			{ stat: UnitStat.fromStat(Stat.StatArmorPenetration) },
-		],
-	],
-	[
-		'Spell',
-		[
-			{ stat: UnitStat.fromStat(Stat.StatSpellDamage) },
-			{ stat: UnitStat.fromStat(Stat.StatHealingPower) },
-			{ stat: UnitStat.fromStat(Stat.StatArcaneDamage) },
-			{ stat: UnitStat.fromStat(Stat.StatFireDamage) },
-			{ stat: UnitStat.fromStat(Stat.StatFrostDamage) },
-			{ stat: UnitStat.fromStat(Stat.StatHolyDamage) },
-			{ stat: UnitStat.fromStat(Stat.StatNatureDamage) },
-			{ stat: UnitStat.fromStat(Stat.StatShadowDamage) },
-			{ stat: UnitStat.fromPseudoStat(PseudoStat.PseudoStatSpellHitPercent) },
-			{ stat: UnitStat.fromPseudoStat(PseudoStat.PseudoStatSchoolHitPercentArcane) },
-			{ stat: UnitStat.fromPseudoStat(PseudoStat.PseudoStatSchoolHitPercentFire) },
-			{ stat: UnitStat.fromPseudoStat(PseudoStat.PseudoStatSchoolHitPercentFrost) },
-			{ stat: UnitStat.fromPseudoStat(PseudoStat.PseudoStatSchoolHitPercentHoly) },
-			{ stat: UnitStat.fromPseudoStat(PseudoStat.PseudoStatSchoolHitPercentNature) },
-			{ stat: UnitStat.fromPseudoStat(PseudoStat.PseudoStatSchoolHitPercentShadow) },
-			{ stat: UnitStat.fromPseudoStat(PseudoStat.PseudoStatSpellCritPercent) },
-			{ stat: UnitStat.fromPseudoStat(PseudoStat.PseudoStatSpellHastePercent) },
-			{ stat: UnitStat.fromStat(Stat.StatSpellPenetration) },
-			{ stat: UnitStat.fromStat(Stat.StatMP5) },
-		],
-	],
-	[
-		'Defense',
-		[
-			{ stat: UnitStat.fromStat(Stat.StatArmor) },
-			{ stat: UnitStat.fromStat(Stat.StatBonusArmor) },
-			{ stat: UnitStat.fromStat(Stat.StatResilienceRating) },
-			{ stat: UnitStat.fromStat(Stat.StatDefenseRating) },
-			{ stat: UnitStat.fromPseudoStat(PseudoStat.PseudoStatDodgePercent) },
-			{ stat: UnitStat.fromPseudoStat(PseudoStat.PseudoStatParryPercent) },
-			{ stat: UnitStat.fromPseudoStat(PseudoStat.PseudoStatBlockPercent) },
-			{ stat: UnitStat.fromStat(Stat.StatBlockValue) },
-		],
-	],
-	[
-		'Resistance',
-		[
-			{ stat: UnitStat.fromStat(Stat.StatArcaneResistance) },
-			{ stat: UnitStat.fromStat(Stat.StatFireResistance) },
-			{ stat: UnitStat.fromStat(Stat.StatFrostResistance) },
-			{ stat: UnitStat.fromStat(Stat.StatNatureResistance) },
-			{ stat: UnitStat.fromStat(Stat.StatShadowResistance) },
-		],
-	],
-]);
+const statGroups = new Map<StatGroupKey, Array<DisplayStat>>(STAT_GROUPS.map(({ key, stats }) => [key, stats.map(stat => ({ stat }))]));
+
+const statsInGroup = (groupedStats: ReadonlyArray<DisplayStat>, stats: ReadonlyArray<UnitStat>) =>
+	groupedStats.filter(displayStat => stats.some(stat => stat.equals(displayStat.stat)));
+
+const keyStatsIn = (group: StatGroupKey, keyStats: ReadonlyArray<UnitStat>) => statsInGroup(statGroups.get(group)!, keyStats).length;
+
+/** Attributes and the spec's main group: Defense for a tank, otherwise whichever of Physical and Spell holds more of its key stats. */
+export const defaultOpenStatGroups = (isTank: boolean, keyStats: ReadonlyArray<UnitStat>): StatGroupKey[] => {
+	if (isTank) return ['attributes', 'defense'];
+	return ['attributes', keyStatsIn('spell', keyStats) > keyStatsIn('physical', keyStats) ? 'spell' : 'physical'];
+};
 
 export interface RowLayout {
 	groups: RowGroup[];
@@ -109,11 +44,12 @@ export interface RowLayout {
 
 export const buildRows = (player: Player<any>, statList: Array<UnitStat>): RowLayout => {
 	const showCritImmunity = shouldShowCritImmunity(player);
+	const showMeleeCritCap = shouldShowMeleeCritCap(player);
 	const groups: RowGroup[] = [];
 	const shownStats: UnitStat[] = [];
 
 	statGroups.forEach((groupedStats, key) => {
-		const filtered = groupedStats.filter(displayStat => statList.find(listStat => listStat.equals(displayStat.stat)));
+		const filtered = statsInGroup(groupedStats, statList);
 		if (!filtered.length) return;
 
 		const rows: Row[] = [];
@@ -122,8 +58,16 @@ export const buildRows = (player: Player<any>, statList: Array<UnitStat>): RowLa
 			rows.push({ kind: 'stat', id: `${key}-${displayStat.stat.getKey()}`, displayStat });
 		});
 
-		// The tank readouts hang off the defensive block, in the order the sheet has always shown them.
-		if (key === 'Defense' && showCritImmunity) {
+		// The melee crit cap sits directly under the Melee Crit row, in the Physical block.
+		if (key === 'physical' && showMeleeCritCap) {
+			const meleeCritRow = filtered.findIndex(displayStat => displayStat.stat.equalsPseudoStat(PseudoStat.PseudoStatMeleeCritPercent));
+			if (meleeCritRow !== -1) {
+				rows.splice(meleeCritRow + 1, 0, { kind: 'melee-crit-cap', id: `${key}-melee-crit-cap` });
+			}
+		}
+
+		// The tank readouts hang off the defensive block.
+		if (key === 'defense' && showCritImmunity) {
 			rows.push(
 				{ kind: 'miss', id: `${key}-miss` },
 				{ kind: 'avoidance', id: `${key}-avoidance` },
@@ -133,11 +77,6 @@ export const buildRows = (player: Player<any>, statList: Array<UnitStat>): RowLa
 
 		groups.push({ key, rows });
 	});
-
-	// The melee crit cap is not part of any stat group: it trails the whole table.
-	if (shouldShowMeleeCritCap(player)) {
-		groups.push({ key: 'MeleeCritCap', rows: [{ kind: 'melee-crit-cap', id: 'melee-crit-cap' }] });
-	}
 
 	return { groups, shownStats };
 };

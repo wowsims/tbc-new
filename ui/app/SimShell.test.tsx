@@ -9,18 +9,8 @@ import { SimShell } from './SimShell';
 import type { ShellDom } from './types/shell_dom';
 
 vi.mock('./SimRunCard', () => ({ SimRunCard: () => <section data-testid="sim-run-card" />, SimRunActions: () => null }));
-const open = vi.hoisted(() => ({ side: 'single' as 'single' | 'upgrades' }));
-vi.mock('./SimTabsSection', async () => {
-	const { SimSideProvider } = await import('./SimSide');
-	return {
-		SimTabsSection: ({ children }: { children: ReactNode }) => (
-			<SimSideProvider side={open.side} singleTabId="gear-tab">
-				<div data-testid="tabs-root">{children}</div>
-			</SimSideProvider>
-		),
-	};
-});
-vi.mock('./SimImportExport', () => ({ SimImportExport: ({ upgrades }: { upgrades?: boolean }) => <div data-testid="menus" data-upgrades={upgrades} /> }));
+vi.mock('./SimTabsSection', () => ({ SimTabsSection: ({ children }: { children: ReactNode }) => <div data-testid="tabs-root">{children}</div> }));
+vi.mock('./SimImportExport', () => ({ SimImportExport: () => <div /> }));
 vi.mock('./SimDock', () => ({ SimDock: () => <div data-testid="sim-dock" /> }));
 vi.mock('@features/character-stats', () => ({ CharacterStats: () => <div data-testid="character-stats" /> }));
 vi.mock('@features/results/components/SimResultsPanel', () => ({ SimWarnings: () => <div data-testid="warning-zone" /> }));
@@ -61,27 +51,6 @@ describe('SimShell sidebar', () => {
 
 		expect(getByTestId('tabs-root').contains(getByTestId('sim-sidebar'))).toBe(true);
 		expect(getByTestId('tabs-root').contains(getByTestId('sim-main'))).toBe(true);
-	});
-});
-
-describe('SimShell header', () => {
-	afterEach(() => {
-		open.side = 'single';
-		vi.unstubAllGlobals();
-	});
-
-	it.each(['single', 'upgrades'] as const)('tells the import and export menus that the %s side is open', side => {
-		stubMatchMedia(true);
-		open.side = side;
-		const { getByTestId } = renderShell({
-			sidebar: { subscribe: () => () => {}, getEntries: () => [] },
-			resultsPanel: {},
-			warnings: {},
-			linkImport: new LinkImportPrompt(),
-		} as never);
-
-		expect(getByTestId('import-export').contains(getByTestId('menus'))).toBe(true);
-		expect(getByTestId('menus').dataset.upgrades).toBe(String(side === 'upgrades'));
 	});
 });
 

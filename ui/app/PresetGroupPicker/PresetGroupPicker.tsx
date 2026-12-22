@@ -51,12 +51,15 @@ export const PresetGroupPicker = ({ sections, phases, phase, onSelectPhase }: Pr
 				</Tabs.Root>
 			)}
 			{sections.map(section => (
-				<ContentBlock key={section.title} config={{ header: { title: section.title, tooltip: section.tooltip, collapsible: section.collapsible } }}>
+				<ContentBlock
+					key={section.title}
+					config={{ header: { title: section.title, tooltip: section.tooltip, collapsible: section.collapsible } }}
+					headerChildren={section.headerChildren}>
 					<div className="flex flex-col gap-2" data-testid="preset-group-section-body">
 						{rowsOf(section.items, phase, groupNames).map(([group, items]) => (
 							<div key={group || UNGROUPED} className="contents">
 								{showGroupLabels && group !== UNGROUPED && (
-									<div className="text-xs font-semibold tracking-wide text-foreground uppercase" data-testid="preset-group-label">
+									<div className="text-xs font-semibold tracking-wide text-foreground" data-testid="preset-group-label">
 										{group}
 									</div>
 								)}

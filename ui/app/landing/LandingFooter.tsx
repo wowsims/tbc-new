@@ -3,11 +3,12 @@ import { ADDON_URL, DISCORD_URL, GITHUB_ORG_URL, PATREON_URL } from '@sim/consta
 import { Button } from '@ui-kit/Button';
 import { useEffect, useState } from 'react';
 
-import { fetchFooterContent, type FooterCommunityGroup, type FooterContent } from './footer_content';
+import { fetchFooterContent, type FooterCommunityGroup, type FooterContent, type FooterLink } from './footer_content';
 import { LandingBrand } from './LandingBrand';
 
 // The manifest's groups are the same on every site, and this one is for players of the Forever servers.
 const isOtherGameGroup = ({ title }: FooterCommunityGroup) => title.startsWith('Forever');
+const isOtherGameClass = ({ name }: FooterLink) => name === 'Death Knight' || name === 'Monk';
 
 const SOCIAL_LINKS = [
 	{ href: DISCORD_URL, label: 'landing.header.discord' },
@@ -80,13 +81,15 @@ export const LandingFooter = () => {
 					</FooterGroup>
 					{communities.map((group, index) => (
 						<FooterGroup key={group.title} id={`landing-footer-community-${index}`} title={group.title} split={group.columns === 2}>
-							{group.links.map(link => (
-								<li key={link.url}>
-									<Button href={link.url} target="_blank" variant="unstyled">
-										{link.name}
-									</Button>
-								</li>
-							))}
+							{group.links
+								.filter(link => !isOtherGameClass(link))
+								.map(link => (
+									<li key={link.url}>
+										<Button href={link.url} target="_blank" variant="unstyled">
+											{link.name}
+										</Button>
+									</li>
+								))}
 						</FooterGroup>
 					))}
 				</div>

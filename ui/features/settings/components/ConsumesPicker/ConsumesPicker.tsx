@@ -1,8 +1,6 @@
 import { ConnectedIconEnumPicker } from '@features/inputs/components/ConnectedIconEnumPicker';
 import { ConnectedIconPicker } from '@features/inputs/components/ConnectedIconPicker';
-import type { ConsumableStatOption } from '@features/settings/model/consumables';
 import * as ConsumablesInputs from '@features/settings/model/consumables';
-import type { Stat } from '@generated/proto/common';
 import i18n from '@i18n/config';
 import { usePlayer } from '@sim/context/SimHostContext';
 import type { Player } from '@sim/player/player';
@@ -14,31 +12,14 @@ import { ConsumeRow } from './ConsumeRow';
 import { consumeConfigs } from './utils';
 
 export interface ConsumesPickerProps {
-	consumableStats: ReadonlyArray<Stat>;
-	conjuredOptions: ReadonlyArray<ConsumableStatOption<number>>;
-	explosiveOptions: ReadonlyArray<ConsumableStatOption<number>>;
-	imbueMHOptions: ReadonlyArray<ConsumableStatOption<number>>;
-	imbueOHOptions: ReadonlyArray<ConsumableStatOption<number>>;
-	drumsOptions: ReadonlyArray<ConsumableStatOption<number>>;
 	// Potions, explosives, drums, pet consumables and the combat-only miscellany matter inside an
 	// encounter; a gear planner never runs one and passes false.
 	encounterConsumes?: boolean;
 }
 
-export const ConsumesPicker = ({
-	consumableStats,
-	conjuredOptions,
-	explosiveOptions,
-	imbueMHOptions,
-	imbueOHOptions,
-	drumsOptions,
-	encounterConsumes = true,
-}: ConsumesPickerProps) => {
+export const ConsumesPicker = ({ encounterConsumes = true }: ConsumesPickerProps) => {
 	const player = usePlayer() as Player<any>;
-	const configs = useMemo(
-		() => consumeConfigs(player, Database.getSync(), consumableStats, conjuredOptions, explosiveOptions, imbueMHOptions, imbueOHOptions, drumsOptions),
-		[player, consumableStats, conjuredOptions, explosiveOptions, imbueMHOptions, imbueOHOptions, drumsOptions],
-	);
+	const configs = useMemo(() => consumeConfigs(player, Database.getSync()), [player]);
 
 	return (
 		<div className="grid gap-3 max-lg:grid-cols-3 max-md:grid-cols-1">
@@ -81,16 +62,13 @@ export const ConsumesPicker = ({
 			<ConsumeRow name="imbue" configs={[configs.mhImbue, ...(player.getPlayerSpec().canDualWield ? [configs.ohImbue] : [])]}>
 				<IconRow className="justify-end" data-testid="consumes-imbue">
 					<ConnectedIconEnumPicker modObject={player} config={configs.mhImbue} />
-					{/* Vanilla gated the off-hand imbue on the five dual-wield specs. The picker's own
-					    `showWhen` is not a substitute: it tests `offHand?.item.weaponSpeed !== undefined`,
-					    and `weapon_speed` is a non-optional proto3 double, so it reads 0 rather than
-					    undefined for a shield or an off-hand frill and the gate never closes. */}
+					{/* The picker's own `showWhen` does not stand in for this check: a shield and an off-hand
+					    frill have a weapon speed of 0, which it takes for a weapon. */}
 					{player.getPlayerSpec().canDualWield && <ConnectedIconEnumPicker modObject={player} config={configs.ohImbue} />}
 				</IconRow>
 			</ConsumeRow>
-			{/* Never unmounted, the way vanilla's drums row was: the picker has to stay mounted while
-			    it is hidden so that it zeroes a drums selection the player can no longer make, and restores
-			    it if Leatherworking comes back. A gear planner hides the row for good. */}
+			{/* Hidden rather than left out in a gear planner: the mounted picker zeroes a drums selection the
+			    player can no longer make, and restores it if Leatherworking comes back. */}
 			<ConsumeRow name="drums" configs={[configs.drums]} hidden={!encounterConsumes}>
 				<IconRow className="justify-end" data-testid="consumes-drums">
 					<ConnectedIconEnumPicker modObject={player} config={configs.drums} />

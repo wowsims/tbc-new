@@ -96,7 +96,7 @@ export const DetailedResultsView = ({
 					value={activeId}
 					onValueChange={next => onActiveIdChange(String(next))}>
 					<div ref={toolbarRef} data-testid="dr-toolbar" className={clsx(stickyToolbarClassName, 'flex-col')} data-stuck={stuck ? '' : undefined}>
-						<div data-testid="dr-toolbar-row" className="flex min-h-0 w-full items-center max-lg:flex-wrap">
+						<div data-testid="dr-toolbar-row" className="flex min-h-0 w-full items-center max-xl:flex-wrap">
 							<div data-testid="results-filter" className="flex min-h-0 items-center">
 								{targetPicker}
 								{activeTab?.groupsRanks && (

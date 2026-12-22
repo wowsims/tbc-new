@@ -1,10 +1,12 @@
+import { ConnectedBooleanPicker } from '@features/inputs/components/ConnectedBooleanPicker';
+import { ConnectedNumberField } from '@features/inputs/components/ConnectedTextField';
+import { PartyBuffs, TristateEffect } from '@generated/proto/common';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import { fakeHost } from '@testing/sim/fake_host';
-import { act, render, screen } from '@testing-library/react';
-import { NumberPicker } from '@ui-kit/NumberPicker';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ChannelClipDelay, ChannelClipDelayMax, clampRangeMax, DistanceFromTarget, InputDelay, InputDelayMax } from './other_inputs';
+import { ChannelClipDelay, ChannelClipDelayMax, clampRangeMax, DistanceFromTarget, InputDelay, InputDelayMax, TotemTwisting } from './other_inputs';
 
 const source = vi.hoisted(() => {
 	const listeners = new Set<() => void>();
@@ -33,19 +35,16 @@ const mount = () => {
 	} as any;
 	render(
 		<SimHostProvider host={fakeHost({ player })}>
-			<NumberPicker modObject={player} config={DistanceFromTarget} />
+			<ConnectedNumberField modObject={player} config={DistanceFromTarget} />
 		</SimHostProvider>,
 	);
 };
 
 const input = () => screen.getByRole('textbox') as HTMLInputElement;
 
-// A real `change` Event, not `fireEvent`, because the picker reads the native value the user
-// typed — and going around `fireEvent` goes around act too. The commit notifies the source, which
-// re-renders the picker, so the dispatch is wrapped rather than the assertions that follow it.
 const commit = (text: string) => {
-	input().value = text;
-	act(() => void input().dispatchEvent(new Event('change', { bubbles: true })));
+	fireEvent.input(input(), { target: { value: text } });
+	fireEvent.change(input());
 };
 
 beforeEach(() => {
@@ -118,7 +117,7 @@ describe('range tops', () => {
 		} as any;
 		render(
 			<SimHostProvider host={fakeHost({ player })}>
-				<NumberPicker modObject={player} config={config} />
+				<ConnectedNumberField modObject={player} config={config} />
 			</SimHostProvider>,
 		);
 
@@ -163,5 +162,51 @@ describe('range bases', () => {
 		config.setValue(player, 200);
 
 		expect(state).toEqual({ min: 200, max: 350 });
+	});
+});
+
+describe('TotemTwisting', () => {
+	const { TristateEffectMissing: missing, TristateEffectRegular: regular } = TristateEffect;
+
+	const mountToggle = (start: Partial<PartyBuffs>) => {
+		let buffs = PartyBuffs.create(start);
+		const party = {
+			getBuffs: () => PartyBuffs.clone(buffs),
+			setBuffs: (next: PartyBuffs) => {
+				buffs = next;
+				source.notify();
+			},
+		};
+		const player = { getParty: () => party } as any;
+		render(
+			<SimHostProvider host={fakeHost({ player })}>
+				<ConnectedBooleanPicker modObject={player} config={TotemTwisting} />
+			</SimHostProvider>,
+		);
+		return { twisting: () => buffs.totemTwisting, setBuffs: party.setBuffs };
+	};
+	const toggle = () => screen.getByRole('checkbox');
+	const isDisabled = () => toggle().getAttribute('aria-disabled') === 'true';
+
+	it('goes on and off while the party has both totems', () => {
+		const { twisting } = mountToggle({ windfuryTotem: regular, graceOfAirTotem: regular });
+
+		fireEvent.click(toggle());
+		expect(twisting()).toBe(true);
+		fireEvent.click(toggle());
+		expect(twisting()).toBe(false);
+	});
+
+	it.each([
+		['Windfury Totem', { windfuryTotem: missing, graceOfAirTotem: regular }],
+		['Grace of Air Totem', { windfuryTotem: regular, graceOfAirTotem: missing }],
+	])('cannot be turned on without %s, and can still be turned off', (_totem, totems) => {
+		const { twisting, setBuffs } = mountToggle(totems);
+		expect(isDisabled()).toBe(true);
+
+		act(() => setBuffs(PartyBuffs.create({ ...totems, totemTwisting: true })));
+		fireEvent.click(toggle());
+		expect(twisting()).toBe(false);
+		expect(isDisabled()).toBe(true);
 	});
 });

@@ -1,26 +1,18 @@
-import { MeleeCritCapInfo } from '@generated/proto/api';
 import i18n from '@i18n/config';
+import { CRIT_CAP_INFO } from '@testing/storybook/fixtures/character-stats';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { Table } from '@ui-kit/Table';
 import { describe, expect, it } from 'vitest';
 
 import { CritCapRow } from './CritCapRow';
 
-const CRIT_CAP_INFO = MeleeCritCapInfo.create({
-	glancing: 24,
-	suppression: 4.8,
-	remainingHit: 1.2,
-	remainingExpertise: 2.5,
-	critCap: 61.1,
-	delta: -8.4,
-});
-
-const renderRow = (info: MeleeCritCapInfo) =>
+const renderRow = (info = CRIT_CAP_INFO) =>
 	render(
-		<table>
+		<Table>
 			<tbody>
 				<CritCapRow info={info} text="8.40% under" />
 			</tbody>
-		</table>,
+		</Table>,
 	);
 
 const openRows = async (container: HTMLElement) => {
@@ -33,7 +25,7 @@ const label = (key: string) => i18n.t(`sidebar.character_stats.attack_table.${ke
 
 describe('CritCapRow', () => {
 	it('shows the text, and a breakdown ending in how far hit and expertise can raise the cap', async () => {
-		const { container } = renderRow(CRIT_CAP_INFO);
+		const { container } = renderRow();
 		expect(container.querySelector('[data-testid="stat-value-link"]')!.textContent).toBe('8.40% under ');
 
 		const rows = await openRows(container);

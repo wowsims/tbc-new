@@ -40,8 +40,7 @@ describe('buildCategories', () => {
 		expect(categories).toEqual(['common.preset.other_settings']);
 	});
 
-	// Each of these is excluded from the key walk and re-added by its own rule, so it reads once
-	// rather than under two names. `epWeights` was the one that was not, and listed itself twice.
+	// Each of these is excluded from the key walk and re-added by its own rule, so it reads once.
 	it('names each specially-handled category exactly once', () => {
 		expect(buildCategories(build({ reforgeSettings: {} }))).toEqual(['common.preset.reforge_settings']);
 		expect(buildCategories(build({ epWeights: {} }))).toEqual(['common.preset.stat_weights']);
@@ -70,6 +69,14 @@ describe('isBuildActive', () => {
 
 		expect(isBuildActive(build({ itemSwap: { itemSwap: swapWith(15257) } }), hostWithSwap(live))).toBe(true);
 		expect(isBuildActive(build({ itemSwap: { itemSwap: swapWith(9449) } }), hostWithSwap(live))).toBe(false);
+	});
+
+	it('compares the swap set of the settings the same way', () => {
+		const live = { ...swapWith(15257), prepullBonusStats: new Stats().toProto() };
+		const withSwap = (id: number) => build({ settings: { name: 'P1', playerOptions: { enableItemSwap: true, itemSwap: swapWith(id) } } });
+
+		expect(isBuildActive(withSwap(15257), hostWithSwap(live))).toBe(true);
+		expect(isBuildActive(withSwap(9449), hostWithSwap(live))).toBe(false);
 	});
 
 	it('compares consumables with the stones fitted to the worn weapons', () => {

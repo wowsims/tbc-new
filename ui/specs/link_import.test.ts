@@ -1,6 +1,6 @@
 // A sim link loaded through the host's own `fromProto` and serialization context, with a real spec's config.
 import { SimHostObject } from '@app/individual_sim_ui';
-import { Stat } from '@generated/proto/common';
+import { ConsumesSpec, Drums, Stat } from '@generated/proto/common';
 import { IndividualSimSettings } from '@generated/proto/ui';
 import type { SpecDefinition } from '@sim/spec_config';
 import { LinkImportPrompt } from '@sim/state/link_import_prompt';
@@ -8,7 +8,8 @@ import { encodeLinkHash } from '@sim/state/sim_links';
 import { makeIndividualSim, serveDatabase } from '@testing/sim/individual_sim';
 import { memoryEnv } from '@testing/sim/memory_env';
 import { loadSettings, STORAGE_KEY } from '@testing/sim/stat_filters';
-import { beforeAll, expect, it, vi } from 'vitest';
+import { toastManager } from '@ui-kit/Toast';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import protectionWarrior from './warrior/protection/spec';
 
@@ -99,4 +100,47 @@ it('loads nothing into a gear planner from a link that names the encounter alone
 
 	expect(linkImport.getPending()).toBeNull();
 	expect(player.getTalentsString()).toBe('');
+});
+
+describe('settings from before the party drums moved to the buffs', () => {
+	const GREATER_DRUMS_OF_BATTLE: number = 351355;
+	const withOldDrums = (settings: IndividualSimSettings) => {
+		settings.apiVersion = 6;
+		settings.player!.consumables = ConsumesSpec.create({ drumsId: GREATER_DRUMS_OF_BATTLE });
+	};
+	const loadPage = async (link: IndividualSimSettings, saved?: IndividualSimSettings) => {
+		const notice = vi.spyOn(toastManager, 'add').mockReturnValue('');
+		notice.mockClear();
+		const page = await pageWithLink(protectionWarrior, link, '', saved);
+		loadSettings(page, page.linkImport);
+		return { ...page, notice, drums: () => page.player.getParty()!.getBuffs().drums };
+	};
+
+	it('says nothing while a link waits for its answer, nor when it is cancelled', async () => {
+		const { linkImport, notice, drums } = await loadPage(await settingsOf(protectionWarrior, withOldDrums));
+		expect(linkImport.getPending()).not.toBeNull();
+		expect(notice).not.toHaveBeenCalled();
+
+		linkImport.getPending()!.resolve(null);
+
+		expect(notice).not.toHaveBeenCalled();
+		expect(drums()).toBe(Drums.DrumsUnknown);
+	});
+
+	it('tells of the move once the link is accepted', async () => {
+		const { linkImport, notice, drums } = await loadPage(await settingsOf(protectionWarrior, withOldDrums));
+
+		linkImport.getPending()!.resolve([...linkImport.getPending()!.categories]);
+
+		expect(notice).toHaveBeenCalledOnce();
+		expect(drums()).toBe(Drums.LesserDrumsOfBattle);
+	});
+
+	it('tells of the move at once for saved settings', async () => {
+		const saved = await settingsOf(protectionWarrior, withOldDrums);
+		const { notice, drums } = await loadPage(await settingsOf(protectionWarrior, () => {}), saved);
+
+		expect(notice).toHaveBeenCalledOnce();
+		expect(drums()).toBe(Drums.LesserDrumsOfBattle);
+	});
 });

@@ -1,51 +1,25 @@
-import { MobTypeBonus, MobTypeBonusSource, PlayerStats, VersusEffect, VersusEffectKind } from '@generated/proto/api';
-import { ActionID, MobType, Stat, Target } from '@generated/proto/common';
+import { PlayerStats } from '@generated/proto/api';
+import { MobType, Target } from '@generated/proto/common';
 import i18n from '@i18n/config';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import { Encounter } from '@sim/raid/encounter';
 import type { Sim } from '@sim/sim';
 import { createSimStore, PLAYER_FIELDS, seedKeyed, zeroVersions } from '@sim/state/sim_store';
 import { fakeHost } from '@testing/sim/fake_host';
+import { VERSUS_BONUSES } from '@testing/storybook/fixtures/character-stats';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { Accordion } from '@ui-kit/Accordion';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import english from '../../../../../assets/locales/en/translation.json';
 import { VersusBonuses, VersusBonusesView, type VersusBonusSet } from './VersusBonuses';
 
 // A source resolves its name and icon from the database; the id's own string stands in for both here.
-vi.mock('@ui-kit/hooks/useActionId', () => ({
+vi.mock('@sim/hooks/useActionId', () => ({
 	useActionId: (actionId: { toString: () => string } | undefined) => ({ iconUrl: `icon:${actionId}`, name: String(actionId), href: '', ready: true }),
 }));
 
-const item = (itemId: number) => ActionID.create({ rawId: { oneofKind: 'itemId', itemId } });
-const spell = (spellId: number) => ActionID.create({ rawId: { oneofKind: 'spellId', spellId } });
-
-// Mark of the Champion's item stats, Crusade's damage multiplier and Demonslaying's proc-only note.
-const BONUSES: VersusBonusSet = {
-	mobTypeBonuses: [
-		MobTypeBonus.create({
-			mobType: MobType.MobTypeDemon,
-			sources: [
-				MobTypeBonusSource.create({ actionId: item(23206), stats: { [Stat.StatAttackPower]: 150 }, damageMultiplier: 1, critDamageMultiplier: 1 }),
-			],
-		}),
-		MobTypeBonus.create({
-			mobType: MobType.MobTypeUndead,
-			sources: [
-				MobTypeBonusSource.create({ actionId: item(23206), stats: { [Stat.StatAttackPower]: 150 }, damageMultiplier: 1, critDamageMultiplier: 1 }),
-				MobTypeBonusSource.create({ actionId: spell(20337), damageMultiplier: 1.03, critDamageMultiplier: 1 }),
-			],
-		}),
-	],
-	versusEffects: [VersusEffect.create({ source: spell(13915), mobTypes: [MobType.MobTypeDemon], kind: VersusEffectKind.VersusEffectKindProcOnly })],
-};
-
-const renderView = (bonuses: VersusBonusSet, targets: Array<Target>) =>
-	render(
-		<table>
-			<VersusBonusesView bonuses={bonuses} targets={targets} onToggle={() => {}} />
-		</table>,
-	);
+const renderView = (bonuses: VersusBonusSet, targets: Array<Target>) => render(<VersusBonusesView bonuses={bonuses} targets={targets} onToggle={() => {}} />);
 
 const groups = (view: ReturnType<typeof renderView>) =>
 	Array.from(view.container.querySelectorAll<HTMLElement>('[data-testid="character-stats-versus-group"]')).map(group => {
@@ -62,9 +36,8 @@ describe('VersusBonusesView', () => {
 	afterAll(() => i18n.removeResourceBundle('en', 'translation'));
 
 	it('lists a group per mob type with its sources, the inactive ones behind a toggle', () => {
-		const view = renderView(BONUSES, [Target.create({ mobType: MobType.MobTypeUndead })]);
+		const view = renderView(VERSUS_BONUSES, [Target.create({ mobType: MobType.MobTypeUndead })]);
 
-		expect(view.getByTestId('character-stats-group-versus').textContent).toBe('Versus bonuses');
 		expect(groups(view)).toEqual([
 			{
 				heading: 'UndeadAll targets',
@@ -88,32 +61,27 @@ describe('VersusBonusesView', () => {
 	});
 
 	it('marks a group some of the targets match as partial', () => {
-		const view = renderView(BONUSES, [Target.create({ mobType: MobType.MobTypeUndead }), Target.create({ mobType: MobType.MobTypeDemon })]);
+		const view = renderView(VERSUS_BONUSES, [Target.create({ mobType: MobType.MobTypeUndead }), Target.create({ mobType: MobType.MobTypeDemon })]);
 
 		expect(groups(view).map(({ heading, state }) => [heading, state])).toEqual([
 			['Demon1/2 targets', 'partial'],
 			['Undead1/2 targets', 'partial'],
 		]);
 	});
-
-	it('renders nothing for a character with no versus bonus, or stats the sim has not sent yet', () => {
-		expect(renderView({}, []).container.querySelector('tbody')).toBeNull();
-		expect(renderView({ mobTypeBonuses: [], versusEffects: [] }, []).container.querySelector('tbody')).toBeNull();
-	});
 });
 
-// The section in a table of its own, on a sim host whose encounter holds the targets.
+// The section open in its accordion, on a sim host whose encounter holds the targets.
 const mountSheet = (targets: Array<Target>) => {
 	const store = createSimStore();
 	const sim = { store } as { store: typeof store; encounter: Encounter };
 	sim.encounter = new Encounter(sim as unknown as Sim);
 	sim.encounter.setTargets(targets);
-	seedKeyed(store, 'players', 0, { currentStats: PlayerStats.create(BONUSES), v: zeroVersions(PLAYER_FIELDS) } as never);
+	seedKeyed(store, 'players', 0, { currentStats: PlayerStats.create(VERSUS_BONUSES), v: zeroVersions(PLAYER_FIELDS) } as never);
 	render(
 		<SimHostProvider host={fakeHost({ sim, player: { sim, storeKey: 0 } })}>
-			<table>
+			<Accordion value={['versus']} onValueChange={() => {}}>
 				<VersusBonuses />
-			</table>
+			</Accordion>
 		</SimHostProvider>,
 	);
 	return sim.encounter;

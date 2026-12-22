@@ -1,4 +1,5 @@
 import {
+	APLAction,
 	APLActionItemSwap_SwapSet as ItemSwapSet,
 	APLValue,
 	APLValueAutoAttackType,
@@ -262,10 +263,8 @@ export const resolveField = (descriptor: APLFieldDescriptor): AplFieldSpec => {
 			return { ...base, kind: 'value', field: descriptor.field, newValue: newAplValue };
 		case 'valueList':
 			return { kind: 'valueList', field: descriptor.field, newValue: () => [] };
-		// `actionFieldConfig` mints an `APLValue`, not an `APLAction`, for an unset inner action. The
-		// message is replaced the moment a kind is picked, so the mismatch never reaches the sim.
 		case 'action':
-			return { kind: 'action', field: descriptor.field, newValue: newAplValue };
+			return { kind: 'action', field: descriptor.field, newValue: () => APLAction.create() };
 		case 'actionList':
 			return { kind: 'actionList', field: descriptor.field, newValue: () => [] };
 	}

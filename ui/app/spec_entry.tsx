@@ -44,11 +44,8 @@ void (async () => {
 	const sim = new Sim({ env: browserEnv, storedItems: storedItems(browserEnv, playerSpec) });
 	sim.runs.setFlush(flushSync);
 	const player = new Player(playerSpec, sim);
-	// Opt-in per spec, not inferred. Upstream derives this from isTankSpec ||
-	// isHealingSpec; in TBC exactly four specs enable it -- feralbear, holy and
-	// protection paladin, and protection warrior -- and notably neither restoration
-	// spec does, so the heuristic would hand them a computed healing model the
-	// pre-port UI never gave them.
+	// Opt-in per spec, not inferred from isTankSpec || isHealingSpec: neither restoration
+	// spec enables it, so that heuristic would hand them a computed healing model.
 	if (def.enableHealing) player.enableHealing();
 
 	sim.raid.setPlayer(0, player);

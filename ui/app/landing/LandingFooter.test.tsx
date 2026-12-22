@@ -53,6 +53,18 @@ describe('LandingFooter', () => {
 		expect(screen.getByRole('link', { name: 'Forever' }).getAttribute('href')).toBe('https://www.wowsims.com/forever/');
 	});
 
+	it('leaves out the Discords of classes TBC does not have', async () => {
+		const classes = {
+			title: 'Class Discords',
+			links: ['Death Knight', 'Druid', 'Monk'].map(name => ({ name, url: `https://discord.gg/${name.replace(' ', '')}` })),
+		};
+		restoreFetch = withVersionsManifest({ ...VERSIONS_MANIFEST, communities: [classes] });
+		render(<LandingFooter />);
+		await screen.findByRole('link', { name: 'Druid' });
+		expect(screen.queryByText('Death Knight')).toBeNull();
+		expect(screen.queryByText('Monk')).toBeNull();
+	});
+
 	it('links live versions in the same tab and leaves a wip version unlinked', async () => {
 		restoreFetch = withVersionsManifest(VERSIONS_MANIFEST);
 		render(<LandingFooter />);

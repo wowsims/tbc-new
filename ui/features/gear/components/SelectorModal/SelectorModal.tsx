@@ -10,7 +10,7 @@ import { HelpText } from '@ui-kit/FormControl';
 import { Notice } from '@ui-kit/Notice';
 import { TabNav } from '@ui-kit/TabNav';
 import clsx from 'clsx';
-import { type KeyboardEvent, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import { type KeyboardEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { SelectorModalState } from '../../hooks/useSelectorModal';
 import { ALL_ITEM_SLOTS, createGearData } from '../../model/gear_data';
@@ -49,6 +49,8 @@ export interface SelectorModalViewProps {
 export const SelectorModalView = ({ id, open, onOpenChange, onKeyDown, rail, title, tabs, activeTab, onSelectTab, sequence }: SelectorModalViewProps) => {
 	const paneId = (label: SelectorModalTabs) => sanitizeId(`${id}-${label}`);
 	const tabId = (label: SelectorModalTabs) => `${paneId(label)}-tab`;
+	// The dialog would focus the rail's first slot, whose tooltip then opens over the title.
+	const titleRef = useRef<HTMLHeadingElement>(null);
 
 	return (
 		// `Tabs.Root` has to be a React ancestor of both the strip and the panes, and the dialog takes
@@ -61,12 +63,13 @@ export const SelectorModalView = ({ id, open, onOpenChange, onKeyDown, rail, tit
 				size="xl"
 				maxWidthClassName="max-w-selector-modal-w"
 				headerFlush
+				initialFocus={titleRef}
 				onKeyDown={onKeyDown}
 				headerChildren={
 					<>
 						{rail}
 						<div className="flex flex-col">
-							<h6 className="mb-0" data-testid="selector-modal-title">
+							<h6 ref={titleRef} tabIndex={-1} className="mb-0 outline-none" data-testid="selector-modal-title">
 								{title}
 							</h6>
 							<TabNav
