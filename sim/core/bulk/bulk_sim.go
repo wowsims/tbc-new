@@ -3,6 +3,7 @@ package bulk
 import (
 	"fmt"
 	"log"
+	"slices"
 	"strings"
 	"time"
 
@@ -66,7 +67,8 @@ func BulkSimAsync(request *proto.BulkSimRequest, progress chan *proto.ProgressMe
 
 // The candidates the request carries, after the gem optimizer's pre-pass (sim/web/bulk.go) has gemmed them: those whose
 // final stats fail a stat constraint leave first, then the rest rank. Every result carries the pre-pass's optimized
-// candidates, which the browser writes to its reforge cache whatever the outcome, and the constraint counts.
+// candidates, which the browser writes to its reforge cache whatever the outcome, and the constraint counts. A Builds
+// request (baseline_from_candidates) ranks its lowest-index survivor as the baseline and counts every candidate.
 func runBulkSim(request *proto.BulkSimRequest, progress chan *proto.ProgressMetrics, signals simsignals.Signals) *proto.BulkSimResult {
 	startedAt := time.Now()
 	if err := validateBulkSimRequest(request); err != "" {
@@ -86,11 +88,40 @@ func runBulkSim(request *proto.BulkSimRequest, progress chan *proto.ProgressMetr
 	}
 	checkedByConstraints, skippedByConstraints := 0, 0
 	if len(request.GetBulkSettings().GetStatConstraints()) > 0 {
-		checkedByConstraints, skippedByConstraints = bulkSimConstraintCounts(GetBulkSimBaselineGear(request), checked, candidates)
+		if request.GetBaselineFromCandidates() {
+			checkedByConstraints, skippedByConstraints = len(checked), len(checked)-len(candidates)
+		} else {
+			checkedByConstraints, skippedByConstraints = bulkSimConstraintCounts(GetBulkSimBaselineGear(request), checked, candidates)
+		}
+	}
+
+	baselineIndex := int32(-1)
+	if request.GetBaselineFromCandidates() {
+		if len(candidates) == 0 {
+			return &proto.BulkSimResult{
+				OptimizedCandidates:  request.GetOptimizedCandidates(),
+				SkippedByConstraints: int32(skippedByConstraints),
+				CheckedByConstraints: int32(checkedByConstraints),
+			}
+		}
+		// The lowest index, not the first survivor: the gem pre-pass lists the candidates its cache restored first.
+		first := 0
+		for i, candidate := range candidates {
+			if candidate.Index < candidates[first].Index {
+				first = i
+			}
+		}
+		baselineIndex = candidates[first].Index
+		player, _ := getBulkSimPlayer(request.BaseRequest.Raid)
+		player.Equipment = candidates[first].Gear
+		candidates = slices.Delete(slices.Clone(candidates), first, first+1)
 	}
 
 	workers := core.SimWorkers(request.BaseRequest.SimOptions)
 	result := runBulkRanking(request, candidates, bulkSimTopResults(request, len(candidates)), workers, progress, signals)
+	if result.Baseline != nil {
+		result.Baseline.CandidateIndex = baselineIndex
+	}
 	result.OptimizedCandidates = request.GetOptimizedCandidates()
 	result.SkippedByConstraints = int32(skippedByConstraints)
 	result.CheckedByConstraints = int32(checkedByConstraints)

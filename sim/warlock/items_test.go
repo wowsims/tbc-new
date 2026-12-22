@@ -51,3 +51,35 @@ func TestCorruptorRaiment2pcHealsOnlyTheSummonedPet(t *testing.T) {
 		}
 	}
 }
+
+// Death Coil heals the warlock for all the damage it dealt.
+func TestDeathCoilHealsForTheDamageDealt(t *testing.T) {
+	sim := core.NewSim(&proto.RaidSimRequest{
+		Raid: core.SinglePlayerRaidProto(&proto.Player{Class: proto.Class_ClassWarlock, Race: proto.Race_RaceOrc,
+			Spec:      &proto.Player_Warlock{Warlock: &proto.Warlock{Options: &proto.Warlock_Options{ClassOptions: &proto.WarlockOptions{}}}},
+			Equipment: &proto.EquipmentSpec{}},
+			&proto.PartyBuffs{}, &proto.RaidBuffs{}, &proto.Debuffs{}),
+		Encounter:  core.MakeSingleTargetEncounter(0),
+		SimOptions: &proto.SimOptions{RandomSeed: 1},
+	}, simsignals.CreateSignals())
+	sim.Reset()
+	warlock := sim.Raid.Parties[0].Players[0].(WarlockAgent).GetWarlock()
+	deathCoil := warlock.GetSpell(core.ActionID{SpellID: deathCoilRank.SpellID})
+	heal := warlock.GetSpell(core.ActionID{SpellID: deathCoilRank.SpellID, Tag: 99996})
+	if deathCoil == nil || heal == nil {
+		t.Fatalf("the warlock has Death Coil %v and its heal %v, want both", deathCoil, heal)
+	}
+	if warlock.PseudoStats.SelfHealingMultiplier != 1 {
+		t.Fatalf("the warlock's self healing multiplier is %v, want 1 with no armor", warlock.PseudoStats.SelfHealingMultiplier)
+	}
+
+	target := warlock.CurrentTarget
+	for range 10 {
+		deathCoil.SkipCastAndApplyEffects(sim, target)
+	}
+	damage := deathCoil.SpellMetrics[target.UnitIndex].TotalDamage
+	healing := heal.SpellMetrics[warlock.UnitIndex].TotalHealing
+	if damage <= 0 || healing != damage {
+		t.Errorf("Death Coil dealt %v damage and healed %v, want the same positive amount", damage, healing)
+	}
+}

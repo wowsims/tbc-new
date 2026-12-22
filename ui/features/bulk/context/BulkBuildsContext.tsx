@@ -1,5 +1,5 @@
 import { Profession } from '@generated/proto/common';
-import { usePlayer } from '@sim/context/SimHostContext';
+import { usePlayer, useSimHost } from '@sim/context/SimHostContext';
 import { usePlayerStore } from '@sim/hooks/usePlayerStore';
 import { createContext, type ReactNode, useContext, useMemo } from 'react';
 
@@ -37,6 +37,7 @@ const BulkBuildsContext = createContext<BulkBuildsPlan | null>(null);
 // database, so there is no plan until the sim is ready.
 const usePlan = (): BulkBuildsPlan => {
 	const player = usePlayer();
+	const gems = !!useSimHost().reforger;
 	const { ready, current, parts, bundles, currentChecked } = useBulkBundles();
 	const sources = useMemo(() => ({ ready, current, parts, bundles, currentChecked }), [ready, current, parts, bundles, currentChecked]);
 	const { current: currentEncounter, entries: encounterEntries, checked: checkedEncounters } = useBulkEncounters();
@@ -73,8 +74,8 @@ const usePlan = (): BulkBuildsPlan => {
 	const topResults = useBulkState(slice => slice.buildsTopResults);
 	const count = useMemo(() => {
 		const encounters = bulkEncounterRuns(currentEncounter, encounterEntries, checkedEncounters);
-		return bulkBuildsCount(bulkRunningPlans(plans, plan), bulkPlanRuns(plan, encounters), encounters.length, topResults);
-	}, [plans, plan, currentEncounter, encounterEntries, checkedEncounters, topResults]);
+		return bulkBuildsCount(bulkRunningPlans(plans, plan), bulkPlanRuns(plan, encounters), encounters.length, topResults, gems);
+	}, [plans, plan, currentEncounter, encounterEntries, checkedEncounters, topResults, gems]);
 
 	return useMemo(() => ({ sources, count, sameAs: plan.sameAs }), [sources, count, plan]);
 };

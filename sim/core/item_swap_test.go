@@ -164,51 +164,79 @@ func TestPrepullSwapStaysOnIntoTheFight(t *testing.T) {
 		}}}
 	}
 
+	strictSequence := func(steps ...proto.APLActionItemSwap_SwapSet) *proto.APLAction {
+		return &proto.APLAction{Action: &proto.APLAction_StrictSequence{StrictSequence: &proto.APLActionStrictSequence{
+			Actions: MapSlice(steps, swapTo),
+		}}}
+	}
+	groupRef := func(doAt, name string) *proto.APLPrepullAction {
+		return &proto.APLPrepullAction{DoAtValue: constValue(doAt), Action: &proto.APLAction{Action: &proto.APLAction_GroupReference{
+			GroupReference: &proto.APLActionGroupReference{GroupName: name},
+		}}}
+	}
+	withCondition := func(action *proto.APLAction, condition *proto.APLValue) *proto.APLAction {
+		action.Condition = condition
+		return action
+	}
+	not := func(val *proto.APLValue) *proto.APLValue {
+		return &proto.APLValue{Value: &proto.APLValue_Not{Not: &proto.APLValueNot{Val: val}}}
+	}
+	castStoneform := func() *proto.APLAction {
+		return &proto.APLAction{Action: &proto.APLAction_CastSpell{CastSpell: &proto.APLActionCastSpell{
+			SpellId: ActionID{SpellID: 20594}.ToProto(),
+		}}}
+	}
+	always := &proto.APLValue{Value: &proto.APLValue_VariableRef{VariableRef: &proto.APLValueVariableRef{Name: "always"}}}
+	isExecutePhase20 := &proto.APLValue{Value: &proto.APLValue_IsExecutePhase{IsExecutePhase: &proto.APLValueIsExecutePhase{
+		Threshold: proto.APLValueIsExecutePhase_E20,
+	}}}
+
 	cases := []struct {
 		name                     string
 		rotation                 *proto.APLRotation
 		wantWarning, wantSwapped bool
-		warnRow                  int // The prepull row that warns.
+		warnRow                  int  // The prepull row that warns.
+		afterPullPass            bool // Read the set after the pull's first rotation pass, not before it.
 	}{
 		{"no swap back", &proto.APLRotation{
 			PrepullActions: []*proto.APLPrepullAction{swapAway},
-		}, true, true, 0},
+		}, true, true, 0, false},
 		{"swap back in the priority list", &proto.APLRotation{
 			PrepullActions: []*proto.APLPrepullAction{swapAway},
 			PriorityList:   []*proto.APLListItem{{Action: swapTo(proto.APLActionItemSwap_Main)}},
-		}, false, true, 0},
+		}, false, true, 0, false},
 		{"swap back in a group", &proto.APLRotation{
 			PrepullActions: []*proto.APLPrepullAction{swapAway},
 			PriorityList:   swapBackGroupRef(false),
 			Groups:         swapBackGroup,
-		}, false, true, 0},
+		}, false, true, 0, false},
 		{"swap back only in a hidden group", &proto.APLRotation{
 			PrepullActions: []*proto.APLPrepullAction{swapAway},
 			PriorityList:   swapBackGroupRef(true),
 			Groups:         swapBackGroup,
-		}, true, true, 0},
+		}, true, true, 0, false},
 		{"swap back in the prepull", &proto.APLRotation{
 			PrepullActions: []*proto.APLPrepullAction{swapAway, prepullSwapTo(proto.APLActionItemSwap_Main, "-1s")},
-		}, false, false, 0},
+		}, false, false, 0, false},
 		{"swap to main before the prepull swap", &proto.APLRotation{
 			PrepullActions: []*proto.APLPrepullAction{swapAway, prepullSwapTo(proto.APLActionItemSwap_Main, "-10s")},
-		}, true, true, 0},
+		}, true, true, 0, false},
 		{"swap back in the prepull, listed first", &proto.APLRotation{
 			PrepullActions: []*proto.APLPrepullAction{prepullSwapTo(proto.APLActionItemSwap_Main, "-1s"), swapAway},
-		}, false, false, 0},
+		}, false, false, 0, false},
 		{"swap to main before the prepull swap, listed second", &proto.APLRotation{
 			PrepullActions: []*proto.APLPrepullAction{prepullSwapTo(proto.APLActionItemSwap_Main, "-10s"), swapAway},
-		}, true, true, 1},
+		}, true, true, 1, false},
 		// A group runs its first ready line. Item Swap: Main is not ready while the main set is on, so away it swaps.
 		{"group of main then away, from the main set", &proto.APLRotation{
 			PrepullActions: []*proto.APLPrepullAction{mainThenAwayGroupRef("-5s")},
 			Groups:         mainThenAwayGroup,
-		}, true, true, 0},
+		}, true, true, 0, false},
 		// With the swapped set on, the same group's Item Swap: Main is ready and runs.
 		{"group of main then away, from the swapped set", &proto.APLRotation{
 			PrepullActions: []*proto.APLPrepullAction{swapAway, mainThenAwayGroupRef("-1s")},
 			Groups:         mainThenAwayGroup,
-		}, false, false, 0},
+		}, false, false, 0, false},
 		// A group line that references a group is ready when one of its lines is.
 		{"group referencing a group that swaps away", &proto.APLRotation{
 			PrepullActions: []*proto.APLPrepullAction{{DoAtValue: constValue("-5s"), Action: &proto.APLAction{Action: &proto.APLAction_GroupReference{
@@ -220,8 +248,8 @@ func TestPrepullSwapStaysOnIntoTheFight(t *testing.T) {
 				}}}}},
 				{Name: "inner", Actions: []*proto.APLListItem{{Action: swapTo(proto.APLActionItemSwap_Swap1)}}},
 			},
-		}, true, true, 0},
-		// A Strict Sequence line ready by its first step takes the group's turn, but its steps run in the fight.
+		}, true, true, 0, false},
+		// A Strict Sequence line ready by its first step takes the group's turn and control. Its steps run at the pull.
 		{"group with a strict sequence ahead of a swap away", &proto.APLRotation{
 			PrepullActions: []*proto.APLPrepullAction{{DoAtValue: constValue("-5s"), Action: &proto.APLAction{Action: &proto.APLAction_GroupReference{
 				GroupReference: &proto.APLActionGroupReference{GroupName: "strict then away"},
@@ -232,19 +260,85 @@ func TestPrepullSwapStaysOnIntoTheFight(t *testing.T) {
 				}}}},
 				{Action: swapTo(proto.APLActionItemSwap_Swap1)},
 			}}},
-		}, false, false, 0},
+		}, true, true, 0, true},
+		// A Strict Sequence that holds a spell is not ready while the GCD is more than the queue window away: here
+		// Stoneform's at -2 s holds it until -0.5 s, so at -1 s the group's line is not ready and nothing swaps. The
+		// check cannot tell that before the fight and does not warn.
+		{"group with a strict sequence that casts, after a prepull cast", &proto.APLRotation{
+			PrepullActions: []*proto.APLPrepullAction{
+				{DoAtValue: constValue("-2s"), Action: castStoneform()},
+				groupRef("-1s", "strict swap then cast"),
+			},
+			Groups: []*proto.APLGroup{{Name: "strict swap then cast", Actions: []*proto.APLListItem{
+				{Action: &proto.APLAction{Action: &proto.APLAction_StrictSequence{StrictSequence: &proto.APLActionStrictSequence{
+					Actions: []*proto.APLAction{swapTo(proto.APLActionItemSwap_Swap1), castStoneform()},
+				}}}},
+			}}},
+		}, false, false, 0, true},
+		{"prepull strict sequence that swaps away", &proto.APLRotation{
+			PrepullActions: []*proto.APLPrepullAction{{DoAtValue: constValue("-5s"), Action: strictSequence(proto.APLActionItemSwap_Swap1)}},
+		}, true, true, 0, true},
+		{"prepull swap, then a strict sequence that swaps back", &proto.APLRotation{
+			PrepullActions: []*proto.APLPrepullAction{swapAway, {DoAtValue: constValue("-1s"), Action: strictSequence(proto.APLActionItemSwap_Main)}},
+		}, false, false, 0, true},
+		// The last Strict Sequence to take control runs first: its Main finds the main set on and ends it, and the
+		// first sequence's Swap1 then runs.
+		{"two strict sequences, the later one swapping back", &proto.APLRotation{
+			PrepullActions: []*proto.APLPrepullAction{
+				{DoAtValue: constValue("-5s"), Action: strictSequence(proto.APLActionItemSwap_Swap1)},
+				{DoAtValue: constValue("-1s"), Action: strictSequence(proto.APLActionItemSwap_Main)},
+			},
+		}, true, true, 0, true},
+		// The strict sequence takes control at -5 s, but its steps run at the pull, after the prepull swap at -1 s
+		// whose set its Swap1 step then finds on: it gives up control there and its Main never runs.
+		{"strict sequence that finds its set on at the pull", &proto.APLRotation{
+			PrepullActions: []*proto.APLPrepullAction{
+				{DoAtValue: constValue("-5s"), Action: strictSequence(proto.APLActionItemSwap_Swap1, proto.APLActionItemSwap_Main)},
+				prepullSwapTo(proto.APLActionItemSwap_Swap1, "-1s"),
+			},
+		}, true, true, 1, true},
+		// A group line of another kind of action may take the group's turn ahead of the swap, so the warning cannot
+		// tell whether the swap runs and does not warn. Here Change Target takes the turn and the swap never runs.
+		{"group with another action ahead of a swap away", &proto.APLRotation{
+			PrepullActions: []*proto.APLPrepullAction{groupRef("-5s", "target then away")},
+			Groups: []*proto.APLGroup{{Name: "target then away", Actions: []*proto.APLListItem{
+				{Action: &proto.APLAction{Action: &proto.APLAction_ChangeTarget{ChangeTarget: &proto.APLActionChangeTarget{
+					NewTarget: &proto.UnitReference{Type: proto.UnitReference_Target, Index: 0},
+				}}}},
+				{Action: swapTo(proto.APLActionItemSwap_Swap1)},
+			}}},
+		}, false, false, 0, false},
+		// A swap line whose condition reads the fight cannot be told before it either, though here it runs.
+		{"group with a conditional swap away", &proto.APLRotation{
+			PrepullActions: []*proto.APLPrepullAction{groupRef("-5s", "away unless executing")},
+			Groups: []*proto.APLGroup{{Name: "away unless executing", Actions: []*proto.APLListItem{
+				{Action: withCondition(swapTo(proto.APLActionItemSwap_Swap1), not(isExecutePhase20))},
+			}}},
+		}, false, true, 0, false},
+		// A constant condition is read: a swap line on a variable that is constant true is ready, and one on its Not
+		// is not.
+		{"group with swap lines on constant conditions", &proto.APLRotation{
+			PrepullActions: []*proto.APLPrepullAction{groupRef("-5s", "on constants")},
+			ValueVariables: []*proto.APLValueVariable{{Name: "always", Value: constValue("true")}},
+			Groups: []*proto.APLGroup{{Name: "on constants", Actions: []*proto.APLListItem{
+				{Action: withCondition(swapTo(proto.APLActionItemSwap_Main), always)},
+				{Action: withCondition(swapTo(proto.APLActionItemSwap_Swap1), not(always))},
+				{Action: withCondition(swapTo(proto.APLActionItemSwap_Swap1), always)},
+			}}},
+		}, true, true, 0, false},
 		// A Sequence runs only its first step before the pull.
 		{"sequence of main then away", &proto.APLRotation{
 			PrepullActions: []*proto.APLPrepullAction{{DoAtValue: constValue("-5s"), Action: sequence(proto.APLActionItemSwap_Main, proto.APLActionItemSwap_Swap1)}},
-		}, false, false, 0},
+		}, false, false, 0, false},
 		{"sequence of away then main", &proto.APLRotation{
 			PrepullActions: []*proto.APLPrepullAction{{DoAtValue: constValue("-5s"), Action: sequence(proto.APLActionItemSwap_Swap1, proto.APLActionItemSwap_Main)}},
-		}, true, true, 0},
+		}, true, true, 0, false},
 	}
 	for _, tc := range cases {
 		tc.rotation.Type = proto.APLRotation_TypeAPL
 		// The sword swings slower than the dagger, so the swings show which one is in hand.
-		raid := weaponTestRaid(proto.Race_RaceHuman, WeaponTestSlots(WeaponTestSwordID, 0, 0), WeaponTestSlots(WeaponTestDaggerID, 0, 0))
+		// A Dwarf, for Stoneform: a spell on the GCD.
+		raid := weaponTestRaid(proto.Race_RaceDwarf, WeaponTestSlots(WeaponTestSwordID, 0, 0), WeaponTestSlots(WeaponTestDaggerID, 0, 0))
 		raid.Parties[0].Players[0].Rotation = tc.rotation
 		sim := NewSim(&proto.RaidSimRequest{SimOptions: &proto.SimOptions{RandomSeed: 1}, Raid: raid, Encounter: weaponTestEncounter()}, simsignals.CreateSignals())
 		character := sim.Raid.Parties[0].Players[0].GetCharacter()
@@ -259,7 +353,7 @@ func TestPrepullSwapStaysOnIntoTheFight(t *testing.T) {
 
 		sim.Reset()
 		sim.PrePull()
-		stepSwingSim(t, sim, 0)
+		stepSwingSim(t, sim, Ternary(tc.afterPullPass, time.Millisecond, 0))
 		if got := character.ItemSwap.IsSwapped(); got != tc.wantSwapped {
 			t.Errorf("%s: swapped at the pull = %v, want %v", tc.name, got, tc.wantSwapped)
 		}

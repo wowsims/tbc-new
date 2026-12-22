@@ -46,7 +46,7 @@ export const optimizeReforgeCandidates = async (
 	emitter.report(0, 0);
 
 	const gearCache = makeBulkSimReforgeGearCache(request, reforgeRequest, workerPool, signals);
-	const collector = makeBulkSimReforgeCollector(request.baseRequest.raid.parties[0]?.players[0]?.equipment, candidates.length);
+	const collector = makeBulkSimReforgeCollector(dedupeBaselineGear(request), candidates.length, !request.baselineFromCandidates);
 	// TBC's reforger is gem-driven, so the gem-inclusive model is the one with gem options.
 	const includeGems = reforgeRequest.gemOptions.length > 0;
 
@@ -100,9 +100,18 @@ export const optimizeReforgeCandidates = async (
 	};
 };
 
+// The gear a candidate is dropped as a copy of: the baseline's, which is simmed apart, and none for a Builds request,
+// whose baseline is one of its candidates.
+const dedupeBaselineGear = (request: BulkSimRequest): EquipmentSpec | undefined =>
+	request.baselineFromCandidates ? undefined : request.baseRequest?.raid?.parties[0]?.players[0]?.equipment;
+
+// Drops each candidate whose gear the baseline or an earlier candidate wears. Of a Builds request's candidates the
+// pre-pass regems alike, the lowest index stays, whatever order the gem cache and the solves left them in. As
+// dedupeBulkSimCandidates in sim/web/bulk.go.
 const dedupeBulkSimReforgeCandidates = (request: BulkSimRequest, candidates: BulkGearCandidate[]): BulkGearCandidate[] => {
+	if (request.baselineFromCandidates) candidates = [...candidates].sort((a, b) => a.index - b.index);
 	const seenGearKeys = new Set<string>();
-	const baselineGear = request.baseRequest?.raid?.parties[0]?.players[0]?.equipment;
+	const baselineGear = dedupeBaselineGear(request);
 	if (baselineGear) {
 		seenGearKeys.add(reforgeGearKey(baselineGear));
 	}
@@ -181,9 +190,10 @@ const makeBulkSimReforgeGearCache = (
 	};
 };
 
-// Collects optimized candidates, keeping the first occurrence of each distinct gear set
-// (the baseline counts as already seen) and preserving input order.
-const makeBulkSimReforgeCollector = (baselineGear: EquipmentSpec | undefined, candidateCount: number) => {
+// Collects optimized candidates, preserving input order. With `dedupe` it keeps the first occurrence of each distinct
+// gear set (the baseline counts as already seen); without, a Builds request's, every one, for
+// dedupeBulkSimReforgeCandidates to keep the lowest index of each.
+const makeBulkSimReforgeCollector = (baselineGear: EquipmentSpec | undefined, candidateCount: number, dedupe: boolean) => {
 	const seenGearKeys = new Set<string>();
 	if (baselineGear) {
 		seenGearKeys.add(reforgeGearKey(baselineGear));
@@ -194,7 +204,7 @@ const makeBulkSimReforgeCollector = (baselineGear: EquipmentSpec | undefined, ca
 	return {
 		record: (candidate: BulkGearCandidate, optimizedGear: EquipmentSpec, position: number): number => {
 			const gearKey = reforgeGearKey(optimizedGear);
-			if (!seenGearKeys.has(gearKey)) {
+			if (!dedupe || !seenGearKeys.has(gearKey)) {
 				seenGearKeys.add(gearKey);
 				completedByPosition[position] = BulkGearCandidate.create({ index: candidate.index, gear: optimizedGear });
 			}

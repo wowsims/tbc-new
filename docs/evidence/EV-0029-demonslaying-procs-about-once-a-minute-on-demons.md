@@ -27,8 +27,9 @@ same enchanted weapon. This drops fights 28 to 38 of 2689BGCX1mynQVbH and its fi
   Hyjal.
 - Rolling hits: landed (hit types 1, 2, 4, 6) white swings, Heroic Strike, Cleave, Bloodthirst, Whirlwind once per
   landed hand, Devastate, Revenge, Victory Rush and Hamstring on a Demon.
-- Execute: leave it out, with every proc from 25 ms before to 15 ms after it. It reads 24 procs on 183 lone hits, about
-  3 rolls a hit (one roll: under 1e-5).
+- Execute: leave it out, with every proc from 25 ms before to 15 ms after it. A landed Execute rolls twice, once for
+  its cast's attack and once for its damage (EV-0036). Here it reads 24 procs on 183 lone hits, more than one roll fits
+  (one roll: under 1e-5).
 - Shield Slam, Rend's landing and Thunder Clap: not counted. Lone ones show no roll (0 procs on 57 and 68 where 2.2 and
   2.6 are expected).
 - Rate: procs over Σ(weapon speed of the rolling hit ÷ 60). Price the off-hand Whirlwind at the off-hand speed, every

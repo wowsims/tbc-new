@@ -2738,19 +2738,6 @@
 									"additionalProperties": false,
 									"required": ["label", "tooltip"]
 								},
-								"kill_share": {
-									"type": "object",
-									"properties": {
-										"label": {
-											"type": "string"
-										},
-										"tooltip": {
-											"type": "string"
-										}
-									},
-									"additionalProperties": false,
-									"required": ["label", "tooltip"]
-								},
 								"apply_debuffs_to_adds": {
 									"type": "object",
 									"properties": {
@@ -2817,7 +2804,6 @@
 								"adds_respawn_time",
 								"adds_lifetime",
 								"adds_spawn_delay",
-								"kill_share",
 								"apply_debuffs_to_adds",
 								"debuff_delay",
 								"debuff_jitter",
@@ -3692,10 +3678,13 @@
 						},
 						"failed_to_remove_item": {
 							"type": "string"
+						},
+						"no_bundle_met_constraints": {
+							"type": "string"
 						}
 					},
 					"additionalProperties": false,
-					"required": ["bulk_sim_cancelled", "failed_to_remove_item"]
+					"required": ["bulk_sim_cancelled", "failed_to_remove_item", "no_bundle_met_constraints"]
 				},
 				"warning": {
 					"type": "object",
@@ -3744,6 +3733,9 @@
 						"current_gear": {
 							"type": "string"
 						},
+						"current_gear_regemmed": {
+							"type": "string"
+						},
 						"margin_of_error": {
 							"type": "string"
 						},
@@ -3751,6 +3743,9 @@
 							"type": "string"
 						},
 						"skipped_by_constraints": {
+							"type": "string"
+						},
+						"skipped_bundles_by_constraints": {
 							"type": "string"
 						},
 						"build_equipped": {
@@ -3808,9 +3803,11 @@
 						"equip_button",
 						"gear_equipped",
 						"current_gear",
+						"current_gear_regemmed",
 						"margin_of_error",
 						"tied_group",
 						"skipped_by_constraints",
+						"skipped_bundles_by_constraints",
 						"build_equipped",
 						"gear_unchanged",
 						"encounters",

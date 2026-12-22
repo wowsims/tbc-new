@@ -40,7 +40,7 @@ describe('getTargetInputI18nKey', () => {
 		const labels = dynamicAddsInputLabels();
 		const missing = labels.filter(label => !inputs[getTargetInputI18nKey(label)]?.label || !inputs[getTargetInputI18nKey(label)]?.tooltip);
 
-		expect(labels).toContain('Kill share %');
+		expect(labels).toContain('Apply debuffs to adds');
 		expect(missing).toEqual([]);
 	});
 });

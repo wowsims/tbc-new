@@ -100,7 +100,7 @@ Then make three comparisons for each spell:
 - **Whose state.** Check that a multi-target effect reads each hit target. Check that a tag counts only this
   caster's auras. Check that a missing map key is not 0.
 - **What procs.** Check which hits a new spell lets procs hear. Periodic and channel ticks roll no on-hit procs
-  (R-0002). Shield Slam rolls no weapon procs (EV-0004).
+  (R-0002). Shield Slam and Shield Bash roll no weapon procs (EV-0004).
 - **Versus effects.** Check that a bonus against a creature type goes through the mob type helpers in
   `sim/core/attack_table_helpers.go` (`AddMobTypeBonusStats`, `MultiplyDamageVersus`), so the stats sheet and every
   hit see it.

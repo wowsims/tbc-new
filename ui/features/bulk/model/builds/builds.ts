@@ -343,19 +343,42 @@ export const bulkPlanRuns = ({ groups }: BulkBuildPlan, encounters: readonly Bul
 export const bulkRunningPlans = (plans: readonly BulkBundlePlan[], { sameAs }: BulkBuildPlan): BulkBundlePlan[] =>
 	plans.filter(({ bundle }) => !sameAs.has(bundle.index));
 
-/** `plans` are the ones that run, as `bulkRunningPlans` gives them, and `topResults` is the batch's, 0 for All. */
-export const bulkBuildsCount = (plans: readonly BulkBundlePlan[], runs: readonly BulkBuildRun[], encounters: number, topResults: number): BulkBuildsCount => {
+/**
+ * What a request sends as its candidates, in index order. The reference request keeps the live gear as its baseline, as
+ * worn, as Gear mode does, and with the gem optimizer sends it again, as null, for the gem pre-pass to regem, as Gear
+ * mode's candidates hold the equipped items. Every other request sends its baseline's setup first among its candidates,
+ * and the lowest-index one the gem pre-pass and the stat constraints keep is its baseline
+ * (BulkSimOverrides.baselineFromCandidates), so a bundle's own gear set is gemmed and checked like any other.
+ */
+export const bulkRequestCandidates = (request: BulkBuildRequest, gems: boolean): Array<BulkGearSetup | null> =>
+	request.baselineGear === null
+		? [...request.candidates, ...(gems ? [null] : [])]
+		: [...(request.baselineSetup ? [request.baselineSetup] : []), ...request.candidates];
+
+/**
+ * `plans` are the ones that run, as `bulkRunningPlans` gives them, and `topResults` is the batch's, 0 for All. `gems` is
+ * whether the batch runs the gem pre-pass, which adds the live gear to the reference request's candidates.
+ */
+export const bulkBuildsCount = (
+	plans: readonly BulkBundlePlan[],
+	runs: readonly BulkBuildRun[],
+	encounters: number,
+	topResults: number,
+	gems = false,
+): BulkBuildsCount => {
 	const requests = runs.flatMap(run => run.requests);
-	const iterations = requests.map(request => estimateBulkSimIterations(request.candidates.length, topResults || request.candidates.length));
+	// Each request's ranked candidates, its baseline aside.
+	const ranked = requests.map(request => bulkRequestCandidates(request, gems).length - (request.baselineGear === null ? 0 : 1));
+	const iterations = ranked.map(candidates => estimateBulkSimIterations(candidates, topResults || candidates));
 	return {
 		bundles: plans.length,
 		encounters,
 		setups: plans.reduce((sum, plan) => sum + plan.setups.length, 0),
 		runs: requests.length,
-		builds: requests.reduce((sum, request) => sum + 1 + request.candidates.length, 0),
+		builds: ranked.reduce((sum, candidates) => sum + 1 + candidates, 0),
 		totalIterations: iterations.reduce((sum, count) => sum + count, 0),
 		largestRequestIterations: iterations.reduce((largest, count) => Math.max(largest, count), 0),
-		largestRequestCandidates: requests.reduce((largest, request) => Math.max(largest, request.candidates.length), 0),
+		largestRequestCandidates: ranked.reduce((largest, candidates) => Math.max(largest, candidates), 0),
 	};
 };
 

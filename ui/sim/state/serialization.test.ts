@@ -7,6 +7,7 @@ import { CURRENT_API_VERSION } from '../constants/other';
 import { SimSettingCategories } from '../constants/sim_settings';
 import type { Player } from '../player/player';
 import { Stats } from '../proto/stats';
+import { staleTargetInputsFixture } from '../raid/testing';
 import type { Sim } from '../sim';
 import { applyIndividualSimSettings, type IndividualSimSerializationContext, individualSimSettingsToProto } from './serialization';
 
@@ -79,5 +80,21 @@ describe('EP reference stats in the settings envelope', () => {
 		applyIndividualSimSettings(ctx, IndividualSimSettings.fromJsonString(json), UI);
 		expect(ctx.player.getRefStat('tankRefStat')).toBe(Stat.StatArmor);
 		expect(ctx.player.getRefStat('dpsRefStat')).toBe(Stat.StatAgility);
+	});
+});
+
+describe('the encounter in the settings envelope', () => {
+	// Saved settings, a pasted JSON and a link all load through here.
+	it("gives a boss saved with other inputs the preset's", () => {
+		const fixture = staleTargetInputsFixture();
+		const encounter = fixture.newEncounter();
+		const ctx = context({});
+		(ctx.sim as unknown as { encounter: typeof encounter }).encounter = encounter;
+
+		applyIndividualSimSettings(ctx, IndividualSimSettings.create({ player: PlayerProto.create(), encounter: fixture.staleEncounter() }), [
+			SimSettingCategories.Encounter,
+		]);
+
+		fixture.expectRepaired(encounter);
 	});
 });

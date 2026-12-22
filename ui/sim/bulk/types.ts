@@ -17,6 +17,8 @@ export const NATIVE_COMBINATIONS_LIMIT = 100_000;
 export type BulkRankingStepName = 'narrow' | 'sort';
 
 export interface TopGearResult {
+	/** The request's index of the candidate the row ranks. */
+	candidateIndex?: number;
 	gear: Gear;
 	dpsMetrics: DistributionMetrics;
 	pairedErrorToBaseline?: number;
@@ -81,6 +83,11 @@ export interface BulkSimOverrides {
 	/** The gear the request sims as its baseline in place of the live gear. It is absent in Gear mode and on a Builds batch's reference request. */
 	baselineGear?: Gear;
 	/**
+	 * A Builds request that sends `baselineGear` among its candidates: the lowest-index one the gem pre-pass and the stat
+	 * constraints keep is the baseline (BulkSimRequest.baseline_from_candidates). It is absent on the reference request.
+	 */
+	baselineFromCandidates?: boolean;
+	/**
 	 * How many results the sim ranks and returns. It is 5 when absent, and 0 ranks every candidate.
 	 * A cap that covers every candidate skips culling.
 	 */
@@ -97,7 +104,7 @@ export interface BulkPickerEntry {
 export interface BulkRankedResult extends TopGearResult {
 	talents: BulkTalentSetup;
 	rotation: BulkRotationSetup;
-	/** Null on Gear-mode rows and on the current gear's reference row. */
+	/** Null on Gear-mode rows, on the current gear's reference row and on the live gear the reference request regemmed. */
 	gearSetup: BulkGearSetup | null;
 	/** Null on Gear-mode rows. */
 	settings: BulkPlayerSettingsSetup | null;

@@ -27,8 +27,7 @@ type Simulation struct {
 
 	Options *proto.SimOptions
 
-	rand      *SplitMix64
-	deathRand *SplitMix64 // The kill rolls of target deaths, apart from the combat rolls, so gear does not move them.
+	rand *SplitMix64
 	// The rolls of the add debuff jitter, apart from the combat rolls, so gear does not move them.
 	addDebuffRand *SplitMix64
 	// The phase of each mana bar's regen ticks, apart from the combat rolls, so gear does not move it.
@@ -403,7 +402,6 @@ func newSimWithEnv(env *Environment, simOptions *proto.SimOptions, signals simsi
 		Options:     simOptions,
 
 		rand:          NewSplitMix(uint64(rseed)),
-		deathRand:     NewSplitMix(uint64(deathRandSeed(rseed))),
 		addDebuffRand: NewSplitMix(uint64(addDebuffRandSeed(rseed))),
 		manaTickRand:  NewSplitMix(uint64(manaTickRandSeed(rseed))),
 		rseed:         rseed,
@@ -455,7 +453,6 @@ func (sim *Simulation) reseedRands(i int64) {
 	rseed := sim.Options.RandomSeed + i
 	sim.currentSeed = rseed
 	sim.rand.Seed(rseed)
-	sim.deathRand.Seed(deathRandSeed(rseed))
 	sim.addDebuffRand.Seed(addDebuffRandSeed(rseed))
 	sim.manaTickRand.Seed(manaTickRandSeed(rseed))
 
@@ -468,10 +465,6 @@ func (sim *Simulation) reseedRands(i int64) {
 
 func makeTestRandSeed(rseed int64, label string) int64 {
 	return int64(hash(label + strconv.FormatInt(rseed, 16)))
-}
-
-func deathRandSeed(rseed int64) int64 {
-	return makeTestRandSeed(rseed, "Target Death")
 }
 
 func addDebuffRandSeed(rseed int64) int64 {

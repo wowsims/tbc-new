@@ -15,6 +15,9 @@ vi.mock('@sim/bulk/utils', async () => {
 	return { ...actual, getBulkPlayerCanDualWield: () => true, getBulkFreezeWeaponTypes: () => [] };
 });
 vi.mock('../../model/run', () => ({ runBulkBatch: vi.fn() }));
+// Gear mode unless a test hands the run card a Builds plan's count.
+const buildsPlan = vi.hoisted(() => vi.fn((): unknown => null));
+vi.mock('../../context/BulkBuildsContext', () => ({ useBulkBuildsPlan: buildsPlan }));
 
 const reforgePanelProps = vi.fn();
 vi.mock('@features/reforge/components/ReforgePanel', () => ({
@@ -57,6 +60,7 @@ const mount = (reforger: unknown = null, { powerTools = false, combinations = 0 
 beforeEach(() => {
 	localStorage.clear();
 	reforgePanelProps.mockClear();
+	buildsPlan.mockReturnValue(null);
 });
 
 describe('BulkSettings', () => {
@@ -126,6 +130,26 @@ describe('BulkSettings', () => {
 
 		expect(container.querySelector('[data-testid="reforge-settings-body"]')).not.toBeNull();
 		expect(reforgePanelProps).toHaveBeenCalledWith(expect.objectContaining({ model: reforger, idPrefix: 'bulk-reforge-optimizer' }));
+	});
+
+	it('in Builds mode offers the stat constraints and the gem settings, which every bundle runs, and no frozen slots', () => {
+		buildsPlan.mockReturnValue({
+			count: {
+				bundles: 2,
+				encounters: 1,
+				setups: 2,
+				runs: 2,
+				builds: 2,
+				totalIterations: 20_000,
+				largestRequestIterations: 10_000,
+				largestRequestCandidates: 0,
+			},
+		});
+		const { container } = mount({ settings: {} }, { powerTools: true });
+
+		expect(container.querySelector('[data-testid="bulk-stat-constraints"]')).not.toBeNull();
+		expect(container.querySelector('[data-testid="bulk-settings-group-reforge"]')).not.toBeNull();
+		expect(container.querySelector('[data-testid="bulk-settings-group-freezes"]')).toBeNull();
 	});
 
 	it('offers the top results only with power tools on, at 5', () => {

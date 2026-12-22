@@ -69,10 +69,12 @@ export const NumberPicker = <ModObject,>({ modObject, config, inputClassName, te
 		edited.current = false;
 		if (positive) committed.value = applyPositive(committed.value, float, maxDecimalDigits);
 		const parsed = parseValue(committed.value, float);
-		// A source that has nothing new to report never rings, and the effect above is all that
-		// rewrites the field — so the text the user committed has to be normalised here.
-		committed.value = formatSourceValue(parsed, float, showZeroes, maxDecimalDigits);
 		setValue(parsed);
+		// A source that has nothing new to report never rings, and the effect above is all that
+		// rewrites the field — so the field shows here what the source holds after the write: the
+		// text the user committed, normalised, or the value a setValue that clamps kept.
+		const stored = config.getValue(modObject);
+		committed.value = formatSourceValue(config.sourceToValue ? config.sourceToValue(stored) : stored, float, showZeroes, maxDecimalDigits);
 	});
 
 	return (

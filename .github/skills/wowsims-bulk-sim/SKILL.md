@@ -41,9 +41,13 @@ argument-hint: 'Describe the TBC Bulk Sim candidate flow, ranking behavior, cach
 The ranking, Builds mode, Top results and Compare encounters are Forever's. What TBC keeps apart:
 
 - Gems exist, so Gear mode runs the gem pre-pass and the stat constraint check before the ranking; Forever has neither.
-- There are no enchant presets: Gear mode crosses the items picked, and a Builds bundle runs its gear set as saved.
-- Builds requests send their candidates and no BulkSettings, so the sim generates none, runs no gem pre-pass and checks
-  no stat constraint for them (buildsModePlan in run.ts).
+- There are no enchant presets: Gear mode crosses the items picked, and a Builds bundle runs its gear set's items.
+- Builds runs the gem pre-pass and the stat constraint check per bundle, as Gear mode does, in the same order. A request
+  sends its gear sets as candidates (never generated: its BulkSettings carry the stat constraints alone, and only with
+  candidates), the gem optimizer request from the batch's gem settings, and its gem cache key from the request's own
+  talents, bonus stats and settings (getReforgeConfigHash's build, in `ui/sim/state/reforge_request.ts`); the solve
+  reads the request's raid. The run card shows the stat constraints and gem settings in both modes and the frozen slots
+  in Gear mode alone.
 - Gear mode ranks under the current encounter alone. Only Builds runs over the ticked encounters.
 
 ## Modes and Top Results
@@ -72,11 +76,23 @@ The ranking, Builds mode, Top results and Compare encounters are Forever's. What
   bonus stats and resolved rotation its setups give (BulkSimOverrides.build). The order is encounter outer, group inner,
   and each encounter's group is one step of the progress dialog.
 - A ticked Current bundle's first request is the reference request: it goes out without baselineGear, so its baseline is
-  the live gear, the row every bundle ranks against. Every other request sims its first setup as its baseline
-  (baselineGear) and the rest as candidates.
-- rankEncounterResults merges an encounter's requests into one list with the batch's top results. Only rows from the
-  reference request keep the backend's paired errors and tie groups; the others fall back to the unpaired test. An
-  encounter's results are kept only when all its requests finished.
+  the live gear as worn, never regemmed or checked, the row every bundle ranks against (Gear mode's rule). With the gem
+  optimizer it sends the live gear again as a candidate, for the pre-pass to regem.
+- Every other request sends its first setup as a stand-in baseline (baselineGear) and every setup as a candidate, with
+  BulkSimRequest.baseline_from_candidates: after the gems and the constraints, the lowest-index candidate kept is the
+  baseline (runBulkSim natively, runConcurrentBulkSim in the browser), so a bundle whose gear set fails a constraint is
+  skipped whichever its place, and a request that keeps none ranks nothing. Such a request counts every candidate it
+  checks and drops none as the stand-in's copy; of two gear sets the pre-pass regems alike, the lowest index stays
+  (dedupeBulkSimCandidates in `sim/web/bulk.go`, dedupeBulkSimReforgeCandidates in the browser).
+- bulkRequestCandidates (builds.ts) lists what a request sends, by candidate index; result rows and the baseline name
+  their setup by that index (rankEncounterResults), since a regemmed row no longer matches its setup's gear. A row
+  carries the pre-pass's gems and its setup's ring enchants. The live gear's regemmed copy names its gear "Current
+  Gear, regemmed", apart from the reference row's "Current Gear" (rowGearLabel).
+- rankEncounterResults merges an encounter's requests into one list with the batch's top results and sums their
+  constraint counts: in Builds the skip note counts gear setups summed over the bundles. Only rows from the reference
+  request keep the backend's paired errors and tie groups; the others fall back to the unpaired test. An encounter's
+  results are kept only when all its requests finished, and an encounter that ranked nothing (no Current bundle, every
+  bundle skipped) shows a warning instead.
 - With two or more finished encounters and power tools on, the encounter list offers Compare encounters (compareMatrix):
   each set's gain over the current gear per encounter.
 - Equip (equipBulkResult) applies a Builds row's gear, talents, rotation, bonus stats and settings in one batch, and a

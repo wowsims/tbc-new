@@ -587,6 +587,11 @@ func (spell *Spell) dealDamageInternal(sim *Simulation, isPeriodic bool, result 
 		}
 	}
 
+	// A raid unit's hit or tick that deals damage to an enemy target is its killing blow should the target die now.
+	if result.Damage > 0 && result.Target.Type == EnemyUnit && spell.Unit.Type != EnemyUnit {
+		result.Target.lastDamagedBy, result.Target.lastDamagedAt = spell.Unit, sim.CurrentTime
+	}
+
 	if sim.Log != nil && !spell.Flags.Matches(SpellFlagNoLogs) {
 		if isPeriodic {
 			spell.Unit.Log(sim, "%s %s tick %s (SpellSchool: %d). (Threat: %0.3f)%s", result.Target.LogLabel(), spell.ActionID, result.DamageString(), spell.SpellSchool, result.Threat, spell.versusLogTag(result))

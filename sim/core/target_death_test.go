@@ -8,8 +8,7 @@ import (
 	googleProto "google.golang.org/protobuf/proto"
 )
 
-// Two targets, so the first can die while the second stays active, and labelled rands, so a test can
-// tell whether the kill roll drew.
+// Two targets, so the first can die while the second stays active.
 func setupTargetDeathSim(register func(char *Character)) (*Simulation, *Target) {
 	request := fakeRageSimRequest()
 	request.SimOptions.IsTest = true
@@ -43,7 +42,7 @@ func TestTargetDieRunsTheCallbacksBeforeTheDebuffsFade(t *testing.T) {
 	listener.Activate(sim)
 	debuff.Activate(sim)
 
-	target.Die(sim, 1)
+	target.Die(sim)
 
 	if dyingTarget != &target.Unit {
 		t.Fatalf("OnTargetDies got %v, want the dying target", dyingTarget)
@@ -59,89 +58,111 @@ func TestTargetDieRunsTheCallbacksBeforeTheDebuffsFade(t *testing.T) {
 	}
 }
 
-func TestTargetDieCreditsTheKillAtTheKillShare(t *testing.T) {
-	const deaths = 1000
-	for _, tc := range []struct {
-		killShare float64
-		min, max  int
-		draws     bool
-	}{
-		{killShare: 0, min: 0, max: 0, draws: false},
-		{killShare: 1, min: deaths, max: deaths, draws: false},
-		{killShare: 0.5, min: deaths * 45 / 100, max: deaths * 55 / 100, draws: true},
-	} {
-		diedCount, killCount := 0, 0
-		var listener *Aura
-		sim, target := setupTargetDeathSim(func(char *Character) {
-			listener = registerDeathListener(char, "Death Listener",
-				func(_ *Aura, _ *Simulation, _ *Unit) { diedCount++ },
-				func(_ *Aura, _ *Simulation, _ *Unit) { killCount++ })
-		})
+// Two warriors, each with a hit and a tick of 100 damage, both listening for their kills; the first of two targets.
+func setupKillingBlowSim(t *testing.T) (*Simulation, *Target, []*Spell, []int) {
+	t.Helper()
+	request := fakeRageSimRequest()
+	request.SimOptions.IsTest = true
+	second := googleProto.Clone(request.Raid.Parties[0].Players[0]).(*proto.Player)
+	second.Name = "Second Warrior"
+	request.Raid.Parties[0].Players = append(request.Raid.Parties[0].Players, second)
+	request.Encounter.Targets = append(request.Encounter.Targets,
+		&proto.Target{Name: "second target", Level: 63, MobType: proto.MobType_MobTypeHumanoid, SwingSpeed: 2})
+	sim := setupFakeRageSimFrom(request)
+
+	kills := make([]int, 2)
+	var hits []*Spell
+	var listeners []*Aura
+	sim.Environment.State = Constructed
+	for i, agent := range sim.Raid.Parties[0].Players {
+		char := agent.GetCharacter()
+		listeners = append(listeners, registerDeathListener(char, "Death Listener", nil,
+			func(_ *Aura, _ *Simulation, _ *Unit) { kills[i]++ }))
+		hits = append(hits, char.RegisterSpell(SpellConfig{
+			SpellID:          910701,
+			SpellSchool:      SpellSchoolPhysical,
+			ProcMask:         ProcMaskEmpty,
+			Flags:            SpellFlagNoOnDamageDealt,
+			DamageMultiplier: 1,
+			ThreatMultiplier: 1,
+		}))
+	}
+	sim.Environment.State = Finalized
+	for i, listener := range listeners {
+		hits[i].finalize()
 		listener.Activate(sim)
+	}
+	return sim, sim.Encounter.AllTargets[0], hits, kills
+}
 
-		for range deaths {
-			target.Die(sim, tc.killShare)
-			target.Enable(sim)
+// The kill is the killing blow's: the raid unit whose hit or tick last dealt damage to the target gets it, if that
+// was at most killingBlowWindow (3 s) before the death. A hit for no damage does not count, and a death with no
+// recent damage is no one's kill.
+func TestTargetDieCreditsTheKillingBlow(t *testing.T) {
+	type hit struct {
+		player int
+		at     time.Duration
+		damage float64
+		tick   bool
+	}
+	for _, tc := range []struct {
+		name   string
+		hits   []hit
+		diesAt time.Duration
+		killer int // -1 for no kill credit.
+	}{
+		{"no damage", nil, 10 * time.Second, -1},
+		{"the last hit", []hit{{0, 8 * time.Second, 100, false}, {1, 9 * time.Second, 100, false}}, 10 * time.Second, 1},
+		{"the last hit, listed first", []hit{{1, 8 * time.Second, 100, false}, {0, 9 * time.Second, 100, false}}, 10 * time.Second, 0},
+		{"a tick", []hit{{0, 8 * time.Second, 100, false}, {1, 9 * time.Second, 100, true}}, 10 * time.Second, 1},
+		{"a hit at the instant of death", []hit{{0, 10 * time.Second, 100, false}}, 10 * time.Second, 0},
+		{"a hit 3 s before the death", []hit{{0, 7 * time.Second, 100, false}}, 10 * time.Second, 0},
+		{"a hit just over 3 s before the death", []hit{{0, 7*time.Second - time.Millisecond, 100, false}}, 10 * time.Second, -1},
+		{"a later hit for no damage", []hit{{0, 8 * time.Second, 100, false}, {1, 9 * time.Second, 0, false}}, 10 * time.Second, 0},
+	} {
+		sim, target, hits, kills := setupKillingBlowSim(t)
+		for _, h := range tc.hits {
+			sim.CurrentTime = h.at
+			if h.tick {
+				hits[h.player].DealPeriodicDamage(sim, hits[h.player].CalcDamage(sim, &target.Unit, h.damage, hits[h.player].OutcomeAlwaysHitNoHitCounter))
+			} else {
+				hits[h.player].CalcAndDealDamage(sim, &target.Unit, h.damage, hits[h.player].OutcomeAlwaysHitNoHitCounter)
+			}
 		}
+		sim.CurrentTime = tc.diesAt
+		target.Die(sim)
 
-		if diedCount != deaths {
-			t.Errorf("kill share %v: OnTargetDies ran %d times over %d deaths, want every death", tc.killShare, diedCount, deaths)
+		want := []int{0, 0}
+		if tc.killer >= 0 {
+			want[tc.killer] = 1
 		}
-		if killCount < tc.min || killCount > tc.max {
-			t.Errorf("kill share %v: OnKill ran %d times over %d deaths, want %d to %d", tc.killShare, killCount, deaths, tc.min, tc.max)
-		}
-		if drew := sim.deathRand.Next() != NewSplitMix(uint64(deathRandSeed(sim.rseed))).Next(); drew != tc.draws {
-			t.Errorf("kill share %v: the kill roll drew: %t, want %t", tc.killShare, drew, tc.draws)
+		if kills[0] != want[0] || kills[1] != want[1] {
+			t.Errorf("%s: the players got %v kills, want %v", tc.name, kills, want)
 		}
 	}
 }
 
-// A kill is one player's at most. Each player gets it at the kill share, capped at an even split of the raid: at a
-// share of 1 every death goes to one of the two players, about half to each, and at 0.2 each gets about a fifth.
-func TestTargetDieCreditsOnePlayer(t *testing.T) {
-	const deaths = 1000
-	for _, tc := range []struct {
-		killShare float64
-		min, max  int
-	}{
-		{killShare: 1, min: deaths * 45 / 100, max: deaths * 55 / 100},
-		{killShare: 0.2, min: deaths * 16 / 100, max: deaths * 24 / 100},
-	} {
-		request := fakeRageSimRequest()
-		request.SimOptions.IsTest = true
-		second := googleProto.Clone(request.Raid.Parties[0].Players[0]).(*proto.Player)
-		second.Name = "Second Warrior"
-		request.Raid.Parties[0].Players = append(request.Raid.Parties[0].Players, second)
-		request.Encounter.Targets = append(request.Encounter.Targets,
-			&proto.Target{Name: "second target", Level: 63, MobType: proto.MobType_MobTypeHumanoid, SwingSpeed: 2})
-		sim := setupFakeRageSimFrom(request)
-		target := sim.Encounter.AllTargets[0]
+// The damage that counts is the target's current life's in this iteration: a hit before the target died, or before
+// the sim reset, is not the killing blow of a later death.
+func TestTargetDieForgetsTheLastLifesDamage(t *testing.T) {
+	sim, target, hits, kills := setupKillingBlowSim(t)
+	sim.CurrentTime = 9 * time.Second
+	hits[0].CalcAndDealDamage(sim, &target.Unit, 100, hits[0].OutcomeAlwaysHitNoHitCounter)
+	sim.CurrentTime = 10 * time.Second
+	target.Die(sim)
+	target.Enable(sim)
+	target.Die(sim)
+	if kills[0] != 1 {
+		t.Errorf("a hit before the target's last death credited %d kills, want only that death's", kills[0])
+	}
 
-		kills := make([]int, 2)
-		var listeners []*Aura
-		sim.Environment.State = Constructed
-		for i, agent := range sim.Raid.Parties[0].Players {
-			listeners = append(listeners, registerDeathListener(agent.GetCharacter(), "Death Listener", nil,
-				func(_ *Aura, _ *Simulation, _ *Unit) { kills[i]++ }))
-		}
-		sim.Environment.State = Finalized
-		for _, listener := range listeners {
-			listener.Activate(sim)
-		}
-
-		for range deaths {
-			before := kills[0] + kills[1]
-			target.Die(sim, tc.killShare)
-			target.Enable(sim)
-			if credited := kills[0] + kills[1] - before; credited > 1 || tc.killShare == 1 && credited != 1 {
-				t.Fatalf("kill share %v: one death credited %d players", tc.killShare, credited)
-			}
-		}
-		for i, got := range kills {
-			if got < tc.min || got > tc.max {
-				t.Errorf("kill share %v: player %d got %d of %d kills, want %d to %d", tc.killShare, i, got, deaths, tc.min, tc.max)
-			}
-		}
+	target.Enable(sim)
+	hits[0].CalcAndDealDamage(sim, &target.Unit, 100, hits[0].OutcomeAlwaysHitNoHitCounter)
+	sim.Cleanup()
+	sim.Reset()
+	sim.CurrentTime = 10 * time.Second
+	if killer := target.killingBlowBy(sim); killer != nil {
+		t.Errorf("after the reset a death at the time of the last iteration's hit is %s's kill, want no one's", killer.Label)
 	}
 }
 
@@ -173,7 +194,7 @@ func TestProcTriggerOnKillCallsTheHandlerWithTheDeadTarget(t *testing.T) {
 	onKill.Activate(sim)
 	onTargetDies.Activate(sim)
 
-	target.Die(sim, 0)
+	target.Die(sim)
 	if kills != 0 {
 		t.Errorf("the OnKill trigger ran on a death with no kill credit")
 	}
@@ -182,7 +203,7 @@ func TestProcTriggerOnKillCallsTheHandlerWithTheDeadTarget(t *testing.T) {
 	}
 
 	target.Enable(sim)
-	target.Die(sim, 1)
+	target.DieBy(sim, &sim.Raid.Parties[0].Players[0].GetCharacter().Unit)
 	if kills != 1 {
 		t.Fatalf("the OnKill trigger ran %d times on a credited kill, want once", kills)
 	}
@@ -206,9 +227,11 @@ func TestProcTriggerOnDeathAllocatesNothing(t *testing.T) {
 		})
 	})
 	trigger.Activate(sim)
+	killer := &sim.Raid.Parties[0].Players[0].GetCharacter().Unit
 
 	allocs := testing.AllocsPerRun(100, func() {
-		target.Die(sim, 1)
+		target.lastDamagedBy, target.lastDamagedAt = killer, sim.CurrentTime
+		target.Die(sim)
 		target.Enable(sim)
 	})
 	if allocs != 0 {
@@ -230,7 +253,7 @@ func TestTargetDieOnADisabledTargetDoesNothing(t *testing.T) {
 	listener.Activate(sim)
 	target.Disable(sim, true)
 
-	target.Die(sim, 1)
+	target.DieBy(sim, &sim.Raid.Parties[0].Players[0].GetCharacter().Unit)
 
 	if calls != 0 {
 		t.Errorf("Die on a disabled target ran %d callbacks, want none", calls)

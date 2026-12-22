@@ -1,6 +1,7 @@
 import { Encounter as EncounterProto } from '@generated/proto/common';
 import { SavedEncounter as SavedEncounterProto } from '@generated/proto/ui';
 import { SimHostProvider } from '@sim/context/SimHostContext';
+import { staleTargetInputsFixture } from '@sim/raid/testing';
 import { createSimStore } from '@sim/state/sim_store';
 import { act, fireEvent, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -120,6 +121,19 @@ describe('SavedEncounter', () => {
 			expect(encounter.fromProto).toHaveBeenCalledTimes(1);
 			expect(encounter.fromProto.mock.calls[0]![0].duration).toBe(400);
 			expect(trackEvent).toHaveBeenCalledWith({ action: 'settings', category: 'load', label: 'Encounter' });
+		});
+
+		it("gives a boss saved with other inputs the preset's", async () => {
+			const fixture = staleTargetInputsFixture();
+			const realEncounter = fixture.newEncounter(host.sim.store);
+			host.sim.encounter = realEncounter;
+			const saved = SavedEncounterProto.toJson(SavedEncounterProto.create({ encounter: fixture.staleEncounter() }));
+			window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ Adds: saved }));
+			await renderPanel();
+
+			fireEvent.click(chipNamed('Adds').querySelector('[data-testid="saved-data-set-name"]')!);
+
+			fixture.expectRepaired(realEncounter);
 		});
 
 		it("shows a preset's tooltip on its anchor", async () => {

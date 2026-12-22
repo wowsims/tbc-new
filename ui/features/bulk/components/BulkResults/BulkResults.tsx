@@ -28,7 +28,10 @@ export const BulkResults = ({ selected = 0 }: BulkResultsProps) => {
 			{shown.skippedByConstraints > 0 && (
 				<div className="mb-6 text-sm text-muted" data-testid="bulk-results-constraints-note">
 					<Icon name="filter" className="mr-1" />
-					{i18n.t('bulk_tab.results.skipped_by_constraints', { skipped: shown.skippedByConstraints, total: shown.checkedByConstraints })}
+					{i18n.t(builds ? 'bulk_tab.results.skipped_bundles_by_constraints' : 'bulk_tab.results.skipped_by_constraints', {
+						skipped: shown.skippedByConstraints,
+						total: shown.checkedByConstraints,
+					})}
 				</div>
 			)}
 			{shown.chains.map((chain, chainIdx) =>

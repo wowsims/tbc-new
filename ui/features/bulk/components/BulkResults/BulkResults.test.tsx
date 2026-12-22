@@ -3,7 +3,7 @@ import type { BulkRankedResult } from '@sim/bulk/types';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import type { Player } from '@sim/player/player';
 import { patchBulkState, seedBulkSettings } from '@sim/settings/bulk_settings';
-import { createSimStore } from '@sim/state/sim_store';
+import { createSimStore, patchSlice } from '@sim/state/sim_store';
 import { render } from '@testing-library/react';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
@@ -20,14 +20,17 @@ const RUN_ITERATIONS = 30000;
 
 const result = (avg: number) => ({ gear: {}, dpsMetrics: { avg, stdev: 1 } }) as unknown as BulkRankedResult;
 
-const mount = (skippedByConstraints = 0, checkedByConstraints = 0) => {
+const mount = (skippedByConstraints = 0, checkedByConstraints = 0, { builds = false } = {}) => {
 	const store = createSimStore();
+	patchSlice(store, 'ui', { showPowerTools: builds });
 	const player = { sim: { store, getIterations: () => 100 }, storeKey: STORE_KEY } as unknown as Player<any>;
 	seedBulkSettings(player);
 	const baseline = result(1000);
+	const results = builds ? 'buildsResults' : 'gearResults';
 	patchBulkState(player, {
-		gearStarted: true,
-		gearResults: [
+		mode: builds ? 'builds' : 'gear',
+		[builds ? 'buildsStarted' : 'gearStarted']: true,
+		[results]: [
 			{
 				name: '',
 				isCurrent: true,
@@ -82,5 +85,12 @@ describe('BulkResults constraints note', () => {
 	// combination count is not the total here.
 	it('counts skipped gear sets out of those the check examined', () => {
 		expect(mount(2, 5).getByTestId('bulk-results-constraints-note').textContent).toBe('2 of 5 gear sets skipped for failing a stat constraint.');
+	});
+
+	// In Builds each request checks its bundle's gear setups, and the counts are summed over the requests.
+	it('counts skipped gear setups over the bundles in Builds mode', () => {
+		expect(mount(1, 3, { builds: true }).getByTestId('bulk-results-constraints-note').textContent).toBe(
+			'1 of 3 gear setups skipped for failing a stat constraint, summed over the bundles.',
+		);
 	});
 });

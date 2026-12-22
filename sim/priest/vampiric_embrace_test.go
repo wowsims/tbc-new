@@ -7,7 +7,8 @@ import (
 	"github.com/wowsims/tbc/sim/core/proto"
 )
 
-// Each priest has a Vampiric Embrace of their own on the target, which heals for that priest's Shadow damage alone.
+// Each priest has a Vampiric Embrace of their own on the target, which heals their own party for that priest's Shadow
+// damage alone.
 func TestTwoPriestsWithVampiricEmbrace(t *testing.T) {
 	const vampiricEmbrace = 15286
 	priest := func(rotation string) *proto.Player {
@@ -25,9 +26,9 @@ func TestTwoPriestsWithVampiricEmbrace(t *testing.T) {
 		{"action": {"castSpell": {"spellId": {"spellId": 15286}}}},
 		{"action": {"castSpell": {"spellId": {"spellId": 25387}}}}
 	]}`), nil, nil, nil)
-	raid.Parties[0].Players = append(raid.Parties[0].Players[:1], priest(`{"type": "TypeAPL", "priorityList": [
+	raid.Parties = append(raid.Parties, core.SinglePlayerRaidProto(priest(`{"type": "TypeAPL", "priorityList": [
 		{"action": {"castSpell": {"spellId": {"spellId": 15286}}}}
-	]}`))
+	]}`), nil, nil, nil).Parties[0])
 	result := core.RunRaidSim(&proto.RaidSimRequest{
 		Raid:       raid,
 		Encounter:  &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.NewDefaultTarget()}},
@@ -36,8 +37,8 @@ func TestTwoPriestsWithVampiricEmbrace(t *testing.T) {
 	if result.Error != nil {
 		t.Fatal(result.Error.Message)
 	}
-	healing := func(player int) (gain float64) {
-		for _, resource := range result.RaidMetrics.Parties[0].Players[player].Resources {
+	healing := func(party int) (gain float64) {
+		for _, resource := range result.RaidMetrics.Parties[party].Players[0].Resources {
 			if resource.Id.GetSpellId() == vampiricEmbrace && resource.Type == proto.ResourceType_ResourceTypeHealth {
 				gain += resource.Gain
 			}

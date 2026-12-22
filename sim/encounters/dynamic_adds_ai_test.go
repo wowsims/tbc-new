@@ -71,9 +71,9 @@ func newDynamicAddsDebuffSim(applyDebuffs bool, delay, jitter float64) *core.Sim
 
 // Sets the boss's Apply debuffs to adds, Debuff delay and Debuff jitter inputs.
 func setAddDebuffInputs(boss *proto.Target, applyDebuffs bool, delay, jitter float64) {
-	boss.TargetInputs[4].BoolValue = applyDebuffs
-	boss.TargetInputs[5].NumberValue = delay
-	boss.TargetInputs[6].NumberValue = jitter
+	boss.TargetInputs[3].BoolValue = applyDebuffs
+	boss.TargetInputs[4].NumberValue = delay
+	boss.TargetInputs[5].NumberValue = jitter
 }
 
 // The Dynamic Adds preset in a 180 s fight, the boss changed by setBoss when it is not nil.
@@ -309,17 +309,53 @@ func TestDynamicAddsRaidDebuffsOnAtTheReset(t *testing.T) {
 	}
 }
 
-// A boss saved with only the respawn, lifetime, spawn delay and Kill share % inputs applies the raid's debuffs to the
-// add at each spawn with no delay.
+// A boss saved with only the respawn, lifetime and spawn delay inputs, as on TBC master, applies the raid's debuffs to
+// the add at each spawn with no delay.
 func TestDynamicAddsRaidDebuffsWithoutTheDebuffInputs(t *testing.T) {
 	sim := newWarriorSim(raidCurseAndSunder, dynamicAddsEncounter(func(boss *proto.Target) {
-		boss.TargetInputs = boss.TargetInputs[:4]
+		boss.TargetInputs = boss.TargetInputs[:3]
 	}))
 	want := dynamicAddsLives(0)
 	for iteration := range 2 {
 		coe, sunder, _ := raidDebuffFlips(t, sim, 1, 0)
 		if !slices.Equal(coe, want) || !slices.Equal(sunder, want) {
 			t.Errorf("iteration %d: Curse of the Elements on and off at %v and Sunder Armor at %v, want %v", iteration, coe, sunder, want)
+		}
+	}
+}
+
+// The boss reads its debuff inputs from each layout it was saved with: the current six, this branch's earlier seven
+// with Kill share % at [3] ahead of them, its four with Kill share % alone, and master's three. Without the debuff
+// inputs the boss applies the debuffs at the spawn.
+func TestDynamicAddsDebuffInputLayouts(t *testing.T) {
+	killShare := &proto.TargetInput{Label: "Kill share %", InputType: proto.InputType_Number, NumberValue: 20}
+	for _, tc := range []struct {
+		name         string
+		layout       func(inputs []*proto.TargetInput) []*proto.TargetInput
+		applyDebuffs bool
+		delay        time.Duration
+		jitter       time.Duration
+	}{
+		{"current six", func(inputs []*proto.TargetInput) []*proto.TargetInput { return inputs }, false, 5 * time.Second, 2 * time.Second},
+		{"earlier seven, Kill share % at [3]", func(inputs []*proto.TargetInput) []*proto.TargetInput {
+			return slices.Insert(inputs, 3, killShare)
+		}, false, 5 * time.Second, 2 * time.Second},
+		{"earlier four, Kill share % alone", func(inputs []*proto.TargetInput) []*proto.TargetInput {
+			return append(inputs[:3], killShare)
+		}, true, 0, 0},
+		{"master's three", func(inputs []*proto.TargetInput) []*proto.TargetInput { return inputs[:3] }, true, 0, 0},
+	} {
+		sim := newWarriorSim(&proto.Debuffs{}, dynamicAddsEncounter(func(boss *proto.Target) {
+			setAddDebuffInputs(boss, false, 5, 2)
+			boss.TargetInputs = tc.layout(boss.TargetInputs)
+		}))
+		ai := sim.Encounter.AllTargets[0].AI.(*DynamicAddsAI)
+		if ai.applyDebuffs != tc.applyDebuffs || ai.debuffDelay != tc.delay || ai.debuffJitter != tc.jitter {
+			t.Errorf("%s: applyDebuffs %v, delay %s, jitter %s, want %v, %s, %s", tc.name, ai.applyDebuffs, ai.debuffDelay, ai.debuffJitter,
+				tc.applyDebuffs, tc.delay, tc.jitter)
+		}
+		if ai.respawnTime != 10*time.Second || ai.addLifetime != 20*time.Second || ai.spawnDelay != 10*time.Second {
+			t.Errorf("%s: respawn %s, lifetime %s, spawn delay %s, want the preset's 10s, 20s, 10s", tc.name, ai.respawnTime, ai.addLifetime, ai.spawnDelay)
 		}
 	}
 }

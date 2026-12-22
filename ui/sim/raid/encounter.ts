@@ -13,10 +13,30 @@ import { ENCOUNTER_DEFAULTS } from '../constants/encounter';
 import * as Mechanics from '../constants/mechanics';
 import { CURRENT_API_VERSION } from '../constants/other';
 import { UnitMetadataList } from '../player/player';
+import type { Database } from '../proto/database';
 import { Stats } from '../proto/stats';
 import { Sim } from '../sim';
 import { batch } from '../state/batch';
 import { EncounterSlice, SimStore } from '../state/sim_store';
+
+// A boss's target inputs are read by position, so one saved when its preset had other inputs (one added, dropped or
+// moved since) would read the wrong ones. When the primary target's input labels do not match its preset's, this gives
+// a copy of the preset's inputs, at their defaults, and null when they match or the database is not in yet.
+const presetTargetInputs = (target: TargetProto | undefined, db: Database | null): Array<TargetInput> | null => {
+	if (!target || !db) return null;
+	const preset = db.getAllPresetTargets().find(entry => target.id === entry.target?.id);
+	const presetInputs = preset?.target?.targetInputs || [];
+	const current = target.targetInputs;
+	if (current.length === presetInputs.length && current.every((input, index) => input.label === presetInputs[index].label)) return null;
+	return presetInputs.map(input => TargetInput.clone(input));
+};
+
+// Repairs the primary target of targets the caller owns.
+const repairTargetInputs = (targets: Array<TargetProto>, db: Database | null) => {
+	const inputs = presetTargetInputs(targets[0], db);
+	if (inputs) targets[0].targetInputs = inputs;
+};
+
 // Manages all the settings for an Encounter. State lives in the Zustand
 // store's `encounter` slice.
 export class Encounter {
@@ -139,9 +159,10 @@ export class Encounter {
 	}
 
 	// What toProto gives once `proto` is loaded, without loading it.
-	static asLoaded(proto: EncounterProto): EncounterProto {
+	static asLoaded(proto: EncounterProto, db: Database | null): EncounterProto {
 		const copy = EncounterProto.clone(proto);
 		Encounter.updateProtoVersion(copy);
+		repairTargetInputs(copy.targets, db);
 		return EncounterProto.create({
 			duration: copy.duration,
 			durationVariation: copy.durationVariation,
@@ -163,8 +184,20 @@ export class Encounter {
 			this.setExecuteProportion35(proto.executeProportion35);
 			// Clone so edits in the Advanced Encounter picker cannot mutate the
 			// saved entry's (or the config default's) own target protos.
-			this.setTargets(proto.targets.map(t => TargetProto.clone(t)));
+			const targets = proto.targets.map(t => TargetProto.clone(t));
+			repairTargetInputs(targets, this.sim.db);
+			this.setTargets(targets);
 		});
+	}
+
+	// For a load before the database is in, which fromProto leaves unrepaired.
+	repairTargetInputs() {
+		const inputs = presetTargetInputs(this.primaryTarget, this.sim.db);
+		if (inputs) {
+			this.modifyTarget(0, target => {
+				target.targetInputs = inputs;
+			});
+		}
 	}
 
 	applyDefaults() {

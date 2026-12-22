@@ -2,6 +2,7 @@ import { ReforgeSettings as ReforgeSettingsProto } from '@generated/proto/api';
 import { APLRotation, APLRotation_Type as APLRotationType } from '@generated/proto/apl';
 import { Phase } from '@sim/constants/other';
 import type { PresetBuild } from '@sim/presets/types';
+import { staleTargetInputsFixture } from '@sim/raid/testing';
 import { describe, expect, it, vi } from 'vitest';
 
 import { applyBuild } from './apply_build';
@@ -126,5 +127,18 @@ describe('applyBuild reforge settings', () => {
 
 		expect(applyPresetSettings).toHaveBeenCalledWith(reforgeSettings);
 		expect(fromProto).not.toHaveBeenCalled();
+	});
+});
+
+describe('applyBuild encounter', () => {
+	it("gives a boss saved with other inputs the preset's", () => {
+		const fixture = staleTargetInputsFixture();
+		const encounter = fixture.newEncounter();
+		const simUI = host();
+		simUI.sim = { encounter };
+
+		applyBuild({ name: 'Adds', encounter: { name: 'Adds', encounter: fixture.staleEncounter() } }, simUI);
+
+		fixture.expectRepaired(encounter);
 	});
 });
