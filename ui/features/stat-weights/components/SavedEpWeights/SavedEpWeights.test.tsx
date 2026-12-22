@@ -3,6 +3,7 @@ import { SavedEPWeights } from '@generated/proto/ui';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import { Stats } from '@sim/proto/stats';
 import { createSimStore, patchKeyed, PLAYER_FIELDS, seedKeyed, zeroVersions } from '@sim/state/sim_store';
+import { olderUnitStats } from '@testing/saved_panel';
 import { act, fireEvent, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -210,6 +211,18 @@ describe('SavedEpWeights', () => {
 
 			expect(nameInput().value).toBe('Raiding');
 			expect(chipNamed('Raiding').hasAttribute('data-active')).toBe(true);
+		});
+
+		it('marks a set saved under an older proto version active while its weights are current, and stores it in the current form', async () => {
+			window.localStorage.setItem(
+				STORAGE_KEY,
+				JSON.stringify({ Mine: SavedEPWeights.toJson(SavedEPWeights.create({ epWeights: olderUnitStats(weights(3).toProto()) })) }),
+			);
+			player.epWeights = weights(3);
+			await renderManager();
+
+			expect(chipNamed('Mine').hasAttribute('data-active')).toBe(true);
+			expect(stored()).toEqual({ Mine: storedJson(3) });
 		});
 
 		it('skips an unparseable entry and keeps the rest', async () => {

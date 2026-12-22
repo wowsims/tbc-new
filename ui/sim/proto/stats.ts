@@ -1,6 +1,7 @@
 import { StatCapConfig, StatCapType, StatWeightsResult, UIStat as UnitStatProto } from '@generated/proto/api';
 import { Class, PseudoStat, Stat, UnitStats } from '@generated/proto/common';
 import { translatePseudoStat, translateStat } from '@i18n/localization';
+import type { JsonValue } from '@protobuf-ts/runtime';
 
 import * as Mechanics from '../constants/mechanics';
 import { CURRENT_API_VERSION } from '../constants/other';
@@ -680,6 +681,16 @@ export class Stats {
 		return migratedProto;
 	}
 }
+
+/**
+ * Stored unit stats JSON in the form `Stats.toProto` writes now: the current proto version, every stat and pseudo stat.
+ * Stats a newer build wrote stay as they are, since this build would cut the pseudo stats it does not know.
+ */
+export const currentUnitStatsJson = (json: JsonValue): JsonValue => {
+	const unitStats = UnitStats.fromJson(json, { ignoreUnknownFields: true });
+	const newer = unitStats.apiVersion > CURRENT_API_VERSION || unitStats.stats.length > STATS_LEN || unitStats.pseudoStats.length > PSEUDOSTATS_LEN;
+	return newer ? json : (Stats.fromProto(unitStats).toJson() as JsonValue);
+};
 
 // Folds a stat weights result down to a single EP number, weighted by the
 // player's EP ratios (dps, hps, tps, dtps, tmi, pDeath — in that order).
