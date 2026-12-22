@@ -4,13 +4,13 @@ import { dropsResultRow } from '@testing/storybook/fixtures/bulk-result-cells';
 
 import { DropsSlotSection } from './DropsSlotSection';
 
-const [felstriker, , reiver, , dracorian] = dropsRowsFixture();
+const [cosmos, , centering, , maiden] = dropsRowsFixture();
 
 const meta = {
 	title: 'Features/Bulk/DropsSlotSection',
 	component: DropsSlotSection<DropsRowFixture>,
 	tags: ['autodocs'],
-	args: { label: 'Hands', upgrades: 1, chains: [[reiver], [dracorian]], renderRow: row => dropsResultRow(row) },
+	args: { label: 'Hands', upgrades: 1, chains: [[centering], [maiden]], renderRow: row => dropsResultRow(row) },
 	argTypes: { chains: { control: false }, renderRow: { control: false } },
 } satisfies Meta<typeof DropsSlotSection<DropsRowFixture>>;
 
@@ -23,8 +23,8 @@ export const Default: Story = {};
 export const WithTieGroup: Story = {
 	args: {
 		label: 'Weapons',
-		chains: [[felstriker, { ...felstriker, label: { ...felstriker.label!, slot: 'Off Hand' }, avg: 779.4 }]],
+		chains: [[cosmos, { ...cosmos, label: { ...cosmos.label!, slot: 'Off Hand' }, avg: 779.4 }]],
 	},
 };
 
-export const NoUpgrade: Story = { args: { upgrades: 0, chains: [[dracorian]] } };
+export const NoUpgrade: Story = { args: { upgrades: 0, chains: [[maiden]] } };

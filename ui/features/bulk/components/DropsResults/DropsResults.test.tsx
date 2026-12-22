@@ -22,18 +22,18 @@ import {
 } from '@sim/state/sim_store';
 import { makeBulkPlayer } from '@testing/sim/bulk_player';
 import {
-	BLACKBLADE,
+	CHAMPION,
 	BOTANICA,
-	DRACORIAN,
+	MAIDEN,
 	dropsDbFixture,
 	dropsItemsFixture,
 	dropsNamesFixture,
 	dropsResultsFixture,
-	FELSTRIKER,
+	COSMOS,
 	FREYWINN,
 	IRON_HAND,
-	MARK,
-	REIVER,
+	RING,
+	CENTERING,
 	SARANNIS,
 	WARP_SPLINTER,
 } from '@testing/storybook/fixtures/bulk-drops';
@@ -230,7 +230,7 @@ describe('DropsResults', () => {
 	it('shows the summary tiles: the current gear, the best drop and the card to farm first with its upgrades', () => {
 		mount();
 		expect(screen.getByTestId('drops-summary-current').textContent).toContain('750');
-		expect(screen.getByTestId('drops-summary-best-drop').textContent).toContain('Felstriker');
+		expect(screen.getByTestId('drops-summary-best-drop').textContent).toContain('Edge of the Cosmos');
 		expect(screen.getByTestId('drops-summary-best-drop').textContent).toContain('4.00%');
 		const farmFirst = screen.getByTestId('drops-summary-farm-first').textContent;
 		expect(farmFirst).toContain('Warp Splinter');
@@ -249,7 +249,7 @@ describe('DropsResults', () => {
 		const splinter = cards()[0];
 		expect(within(splinter).getByTestId('drops-source-upgrades').textContent).toBe(`${RESULTS}.card_upgrades#1`);
 		const strip = within(splinter).getAllByTestId('drops-source-strip-item');
-		expect(strip.map(stripName)).toEqual(['Felstriker', 'Blackhand Doomsaw']);
+		expect(strip.map(stripName)).toEqual(['Edge of the Cosmos', 'Lionheart Executioner']);
 		expect(strip.map(item => within(item).getByTestId('item-picker-ilvl').textContent)).toEqual(['115', '115']);
 		expect(strip[0].getAttribute('data-worn')).toBeNull();
 		expect(strip[1].hasAttribute('data-worn')).toBe(true);
@@ -263,7 +263,7 @@ describe('DropsResults', () => {
 		const freywinn = `drop:${BOTANICA}:${FREYWINN}`;
 		act(() =>
 			patchBulkState(player, {
-				dropsCombined: new Map([[freywinn, { itemIds: [MARK, REIVER], leftOutIds: [DRACORIAN], gain: 19, margin: 1.9, baselineAvg: 760 }]]),
+				dropsCombined: new Map([[freywinn, { itemIds: [RING, CENTERING], leftOutIds: [MAIDEN], gain: 19, margin: 1.9, baselineAvg: 760 }]]),
 			}),
 		);
 
@@ -280,7 +280,7 @@ describe('DropsResults', () => {
 		fireEvent.click(within(cards()[0]).getByTestId('drops-source-filter-button'));
 
 		expect(loadStoredBulkDropsSettings(player)?.dropsView).toBe('items');
-		expect(rowIds()).toEqual([FELSTRIKER, 'current']);
+		expect(rowIds()).toEqual([COSMOS, 'current']);
 		expect(screen.getByTestId('drops-source-filter').textContent).toContain('Warp Splinter');
 
 		fireEvent.click(screen.getByRole('button', { name: `${RESULTS}.clear_filter` }));
@@ -296,16 +296,16 @@ describe('DropsResults', () => {
 		act(() => patchBulkState(player, { dropsResults: dropsResultsFixture().dropsResults }));
 
 		expect(screen.queryByTestId('drops-source-filter')).toBeNull();
-		expect(rowIds()).toEqual([FELSTRIKER, MARK, MARK, REIVER, 'current', BLACKBLADE, DRACORIAN]);
+		expect(rowIds()).toEqual([COSMOS, RING, RING, CENTERING, 'current', CHAMPION, MAIDEN]);
 	});
 
 	it('lists every row of an item that upgrades in more than one slot, and one row for an item that upgrades in none', () => {
 		mount({ itemOrder: 'gain' });
 		fireEvent.click(view('items'));
 
-		// Mark of the Dragon Lord upgrades in both ring slots. Blackblade of Shahram has one losing row. Reiver Claws ranks
+		// Ring of a Thousand Marks upgrades in both ring slots. Lionheart Champion has one losing row. Gloves of Centering ranks
 		// above the current gear by its paired gain, though its average is below it.
-		expect(rowIds()).toEqual([FELSTRIKER, MARK, MARK, REIVER, 'current', BLACKBLADE, DRACORIAN]);
+		expect(rowIds()).toEqual([COSMOS, RING, RING, CENTERING, 'current', CHAMPION, MAIDEN]);
 	});
 
 	it('shows the current gear row at its rank, labelled, with no gear cells and its Equip hidden', () => {
@@ -322,43 +322,43 @@ describe('DropsResults', () => {
 		mount();
 		fireEvent.click(view('items'));
 
-		// Reiver Claws averages 749 against 750 but pairs +3 against the baseline.
-		expect(within(rowOf(REIVER)).getByTestId('topline-result-avg').textContent).toContain('753.00');
-		expect(within(rowOf(REIVER)).getByTestId('results-reference-diff').textContent).toBe('+3.00 (0.40%)');
+		// Gloves of Centering averages 749 against 750 but pairs +3 against the baseline.
+		expect(within(rowOf(CENTERING)).getByTestId('topline-result-avg').textContent).toContain('753.00');
+		expect(within(rowOf(CENTERING)).getByTestId('results-reference-diff').textContent).toBe('+3.00 (0.40%)');
 	});
 
 	it('shows a loss at the same percent of the baseline in its row and on its source’s card', () => {
 		mount({
 			patchResults: results => {
-				const loss = results.chains.flat().find(row => row.gear.asArray().some(equipped => equipped?.id === DRACORIAN))!;
+				const loss = results.chains.flat().find(row => row.gear.asArray().some(equipped => equipped?.id === MAIDEN))!;
 				loss.pairedDiffToBaseline = -150;
 				return {};
 			},
 		});
 		const strip = screen.getAllByTestId('drops-source-strip-item').find(entry => within(entry).queryByText('-20.00%'));
-		expect(strip && stripName(strip)).toBe('Dracorian Gauntlets');
+		expect(strip && stripName(strip)).toBe('Iron Gauntlets of the Maiden');
 
 		fireEvent.click(view('items'));
 
-		expect(within(rowOf(DRACORIAN)).getByTestId('results-reference-diff').textContent).toBe('-150.00 (20.00%)');
+		expect(within(rowOf(MAIDEN)).getByTestId('results-reference-diff').textContent).toBe('-150.00 (20.00%)');
 	});
 
 	it('ranks a DTPS run lowest first, shows a drop as a green upgrade in DTPS, and keeps the run’s metric, outdated, when the picker changes', async () => {
 		mount({ view: 'items', itemOrder: 'gain', runMetric: PrecisionMetric.PrecisionMetricDtps, threat: true, tank: true });
 		act(() => setDropsMetric(player, PrecisionMetric.PrecisionMetricDtps));
 		const shows = () => {
-			// Dracorian Gauntlets pair 5 below the current gear, Felstriker 30 above.
-			const drop = within(rowOf(DRACORIAN)).getByTestId('results-reference-diff');
-			const rise = within(rowOf(FELSTRIKER)).getByTestId('results-reference-diff');
+			// Iron Gauntlets of the Maiden pair 5 below the current gear, Edge of the Cosmos 30 above.
+			const drop = within(rowOf(MAIDEN)).getByTestId('results-reference-diff');
+			const rise = within(rowOf(COSMOS)).getByTestId('results-reference-diff');
 			return {
 				first: rowIds()[0],
 				drop: [drop.textContent, drop.getAttribute('data-sign')],
 				rise: [rise.textContent, rise.getAttribute('data-sign')],
-				unit: within(rowOf(DRACORIAN)).getByTestId('topline-result-avg').textContent,
+				unit: within(rowOf(MAIDEN)).getByTestId('topline-result-avg').textContent,
 			};
 		};
 		const dtps = {
-			first: DRACORIAN,
+			first: MAIDEN,
 			drop: ['-5.00 (0.67%)', 'positive'],
 			rise: ['+30.00 (4.00%)', 'negative'],
 			unit: '745.00 sidebar.results.metrics.dtps.label',
@@ -395,8 +395,8 @@ describe('DropsResults', () => {
 			},
 		});
 
-		// Felstriker's 780 against 750 at stdev 100 and 10,000 iterations each: z = 30 / sqrt(2) ≈ 21.213.
-		const diff = within(rowOf(FELSTRIKER)).getByTestId('results-reference-diff');
+		// Edge of the Cosmos's 780 against 750 at stdev 100 and 10,000 iterations each: z = 30 / sqrt(2) ≈ 21.213.
+		const diff = within(rowOf(COSMOS)).getByTestId('results-reference-diff');
 		expect(diff.textContent).toBe('+30.00 (4.00%)');
 		expect(diff.getAttribute('data-tooltip-content')).toBe('Difference is significantly different (Z = 21.213).');
 	});
@@ -405,11 +405,11 @@ describe('DropsResults', () => {
 		mount();
 		fireEvent.click(view('items'));
 
-		expect(within(rowOf(REIVER)).getByTestId('drops-item-boe').textContent).toBe(`${RESULTS}.boe`);
-		expect(within(rowOf(FELSTRIKER)).queryByTestId('drops-item-boe')).toBeNull();
-		expect(await within(rowOf(DRACORIAN)).findByText('Enchant Gloves - Greater Agility')).toBeTruthy();
-		expect(within(rowOf(DRACORIAN)).getByTestId('drops-item-label').textContent).not.toContain('(');
-		expect(within(rowOf(FELSTRIKER)).queryByTestId('drops-item-enchant')).toBeNull();
+		expect(within(rowOf(CENTERING)).getByTestId('drops-item-boe').textContent).toBe(`${RESULTS}.boe`);
+		expect(within(rowOf(COSMOS)).queryByTestId('drops-item-boe')).toBeNull();
+		expect(await within(rowOf(MAIDEN)).findByText('Enchant Gloves - Greater Agility')).toBeTruthy();
+		expect(within(rowOf(MAIDEN)).getByTestId('drops-item-label').textContent).not.toContain('(');
+		expect(within(rowOf(COSMOS)).queryByTestId('drops-item-enchant')).toBeNull();
 		act(() => patchBulkState(player, { mode: 'drops' }));
 		expect(within(screen.getByTestId('drops-results')).getByTestId('bulk-results-export-csv')).toBeTruthy();
 	});
@@ -418,21 +418,21 @@ describe('DropsResults', () => {
 		mount();
 		fireEvent.click(view('items'));
 
-		fireEvent.click(within(rowOf(FELSTRIKER)).getByRole('button', { name: 'bulk_tab.results.equip_button' }));
+		fireEvent.click(within(rowOf(COSMOS)).getByRole('button', { name: 'bulk_tab.results.equip_button' }));
 
-		expect(player.getGear().getEquippedItem(ItemSlot.ItemSlotMainHand)?.item.id).toBe(FELSTRIKER);
+		expect(player.getGear().getEquippedItem(ItemSlot.ItemSlotMainHand)?.item.id).toBe(COSMOS);
 		expect(toastAdd).toHaveBeenCalledTimes(1);
 	});
 
 	it('equips an item’s best row from the [+] on its card icon, and leaves a worn item without one', () => {
 		mount();
-		const felstriker = cards()
+		const cosmos = cards()
 			.flatMap(card => within(card).getAllByTestId('drops-source-strip-item'))
-			.find(entry => stripName(entry) === 'Felstriker')!;
+			.find(entry => stripName(entry) === 'Edge of the Cosmos')!;
 
-		fireEvent.click(within(felstriker).getByTestId('drops-source-equip'));
+		fireEvent.click(within(cosmos).getByTestId('drops-source-equip'));
 
-		expect(player.getGear().getEquippedItem(ItemSlot.ItemSlotMainHand)?.item.id).toBe(FELSTRIKER);
+		expect(player.getGear().getEquippedItem(ItemSlot.ItemSlotMainHand)?.item.id).toBe(COSMOS);
 		expect(toastAdd).toHaveBeenCalledTimes(1);
 		for (const worn of screen.queryAllByTestId('drops-source-strip-item').filter(entry => entry.hasAttribute('data-worn'))) {
 			expect(within(worn).queryByTestId('drops-source-equip')).toBeNull();
@@ -457,7 +457,7 @@ describe('DropsResults', () => {
 
 	it('offers Combined gain on a run with combined results, the cards with one first', async () => {
 		const freywinn = `drop:${BOTANICA}:${FREYWINN}`;
-		mount({ combined: new Map([[freywinn, { itemIds: [MARK, REIVER], leftOutIds: [], gain: 19, margin: 1.9, baselineAvg: 760 }]]) });
+		mount({ combined: new Map([[freywinn, { itemIds: [RING, CENTERING], leftOutIds: [], gain: 19, margin: 1.9, baselineAvg: 760 }]]) });
 
 		const options = await orderOptions();
 		expect(options.at(-1)!.textContent).toBe(`${RESULTS}.order.combined`);
@@ -488,12 +488,12 @@ describe('DropsResults', () => {
 		expect(options.map(option => option.textContent)).toEqual([`${RESULTS}.item_order.gain`, `${RESULTS}.item_order.slot`]);
 		await press(options[1]);
 
-		// Mark of the Dragon Lord upgrades in both ring slots and counts once. Blackblade of Shahram loses.
+		// Ring of a Thousand Marks upgrades in both ring slots and counts once. Lionheart Champion loses.
 		expect(rowIds()[0]).toBe('current');
 		expect(slotSections()).toEqual([
-			[`slots.hands: ${RESULTS}.slot_upgrades#1`, REIVER, DRACORIAN],
-			[`slots.rings: ${RESULTS}.slot_upgrades#1`, MARK, MARK],
-			[`slots.weapons: ${RESULTS}.slot_upgrades#1`, FELSTRIKER, BLACKBLADE],
+			[`slots.hands: ${RESULTS}.slot_upgrades#1`, CENTERING, MAIDEN],
+			[`slots.rings: ${RESULTS}.slot_upgrades#1`, RING, RING],
+			[`slots.weapons: ${RESULTS}.slot_upgrades#1`, COSMOS, CHAMPION],
 		]);
 		expect([bulkState(player).dropsItemOrder, loadStoredBulkDropsSettings(player)?.dropsItemOrder]).toEqual(['slot', 'slot']);
 	});
@@ -512,7 +512,7 @@ describe('DropsResults', () => {
 			`slots.rings: ${RESULTS}.slot_upgrades#1`,
 			`slots.weapons: ${RESULTS}.slot_upgrades#1`,
 		]);
-		expect(slotSections()[0]).toEqual([`slots.hands: ${RESULTS}.no_upgrade`, DRACORIAN]);
+		expect(slotSections()[0]).toEqual([`slots.hands: ${RESULTS}.no_upgrade`, MAIDEN]);
 	});
 
 	it('keeps a card’s source filter in the slot order', () => {
@@ -520,14 +520,14 @@ describe('DropsResults', () => {
 		fireEvent.click(within(cards()[0]).getByTestId('drops-source-filter-button'));
 
 		expect(rowIds()[0]).toBe('current');
-		expect(slotSections()).toEqual([[`slots.weapons: ${RESULTS}.slot_upgrades#1`, FELSTRIKER]]);
+		expect(slotSections()).toEqual([[`slots.weapons: ${RESULTS}.slot_upgrades#1`, COSMOS]]);
 	});
 
 	it('offers Run again on the equip toast once the recount is in', () => {
 		mount();
 		act(() => patchBulkState(player, { mode: 'drops', dropsSources: bulkState(player).dropsRunSources, combinationsPending: true, combinations: 3 }));
 		fireEvent.click(view('items'));
-		fireEvent.click(within(rowOf(FELSTRIKER)).getByRole('button', { name: 'bulk_tab.results.equip_button' }));
+		fireEvent.click(within(rowOf(COSMOS)).getByRole('button', { name: 'bulk_tab.results.equip_button' }));
 
 		const [[toast]] = toastAdd.mock.calls as unknown as [[{ variant: string; body: ReactNode }]];
 		render(<SimHostProvider host={{ player, sim: player.sim } as never}>{toast.body}</SimHostProvider>);
@@ -551,7 +551,7 @@ describe('DropsResults', () => {
 			patchBulkState(player, { combinations: 3 });
 		});
 		fireEvent.click(view('items'));
-		fireEvent.click(within(rowOf(FELSTRIKER)).getByRole('button', { name: 'bulk_tab.results.equip_button' }));
+		fireEvent.click(within(rowOf(COSMOS)).getByRole('button', { name: 'bulk_tab.results.equip_button' }));
 
 		const [[toast]] = toastAdd.mock.calls as unknown as [[{ variant: string; body: ReactNode }]];
 		const { container } = render(<SimHostProvider host={{ player, sim: player.sim } as never}>{toast.body}</SimHostProvider>);
@@ -569,7 +569,7 @@ describe('DropsResults', () => {
 		mount();
 		act(() => patchBulkState(player, { mode: 'drops', dropsSources: bulkState(player).dropsRunSources, combinations: 3 }, ['settings']));
 		fireEvent.click(view('items'));
-		fireEvent.click(within(rowOf(FELSTRIKER)).getByRole('button', { name: 'bulk_tab.results.equip_button' }));
+		fireEvent.click(within(rowOf(COSMOS)).getByRole('button', { name: 'bulk_tab.results.equip_button' }));
 		// The stub player's `setGear` holds the gear, and the store's player slice is what the results read.
 		act(() => patchKeyed(player.sim.store, 'players', 0, { gear }));
 
@@ -578,8 +578,8 @@ describe('DropsResults', () => {
 		expect(within(note).getByTestId('sim-toast-title').textContent).toBe(`${RESULTS}.stale.title`);
 		expect(within(note).getByTestId('sim-toast-body').textContent).toContain(`${RESULTS}.stale.gear`);
 		expect(screen.getByTestId('drops-results').hasAttribute('data-stale')).toBe(true);
-		expect(within(rowOf(FELSTRIKER)).getByTestId('bulk-result-equipped').textContent).toBe('bulk_tab.results.equipped');
-		expect(within(rowOf(FELSTRIKER)).queryByRole('button', { name: 'bulk_tab.results.equip_button' })).toBeNull();
+		expect(within(rowOf(COSMOS)).getByTestId('bulk-result-equipped').textContent).toBe('bulk_tab.results.equipped');
+		expect(within(rowOf(COSMOS)).queryByRole('button', { name: 'bulk_tab.results.equip_button' })).toBeNull();
 
 		fireEvent.click(within(note).getByTestId('drops-run-again'));
 		expect(runBulkBatch).toHaveBeenCalledTimes(1);
@@ -639,13 +639,13 @@ describe('DropsResults', () => {
 	it('names no card to farm first when no selected source of the run holds an upgrade', () => {
 		mount({ runSources: all => all.filter(key => ![WARP_SPLINTER, IRON_HAND, FREYWINN].some(npc => key.endsWith(`:${npc}`))) });
 
-		expect(screen.getByTestId('drops-summary-best-drop').textContent).toContain('Felstriker');
+		expect(screen.getByTestId('drops-summary-best-drop').textContent).toContain('Edge of the Cosmos');
 		expect(screen.getByTestId('drops-summary-farm-first').textContent).toBe(`${RESULTS}.farm_first—`);
 	});
 
 	it('draws a bracket around tied rows and keeps every row keyed once', () => {
 		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-		// Mark of the Dragon Lord's two ring rows share a tie group. Reiver Claws ties with the current gear by its paired error.
+		// Ring of a Thousand Marks's two ring rows share a tie group. Gloves of Centering ties with the current gear by its paired error.
 		mount({
 			view: 'items',
 			itemOrder: 'gain',
@@ -681,28 +681,28 @@ describe('DropsResults', () => {
 		mount({
 			view: 'items',
 			chains: chains => {
-				const felstriker = chains.flat()[0];
-				felstriker.dpsMetrics = { ...felstriker.dpsMetrics, aggregatorData: { n: 2500, sumSq: 0 } };
-				felstriker.pairedDiffToBaseline = 0;
+				const cosmos = chains.flat()[0];
+				cosmos.dpsMetrics = { ...cosmos.dpsMetrics, aggregatorData: { n: 2500, sumSq: 0 } };
+				cosmos.pairedDiffToBaseline = 0;
 				return chains;
 			},
 		});
 
 		// 1.96 * 100 / sqrt(2500) = 3.92 against 1.96 at the 10,000 iterations of the other rows.
-		expect(within(rowOf(FELSTRIKER)).getByTestId('topline-result-stdev').textContent).toBe('(4)');
-		expect(within(rowOf(MARK)).getByTestId('topline-result-stdev').textContent).toBe('(2)');
+		expect(within(rowOf(COSMOS)).getByTestId('topline-result-stdev').textContent).toBe('(4)');
+		expect(within(rowOf(RING)).getByTestId('topline-result-stdev').textContent).toBe('(2)');
 		// 1.96 * the paired error of 2, where the row's own ± is 1.96.
-		expect(within(rowOf(DRACORIAN)).getByTestId('topline-result-stdev').textContent).toBe('(4)');
+		expect(within(rowOf(MAIDEN)).getByTestId('topline-result-stdev').textContent).toBe('(4)');
 	});
 
 	it('keeps the run’s cards when the race changes after the run', () => {
 		mount({
 			runFaction: Faction.Alliance,
 			liveFaction: Faction.Horde,
-			itemsOf: items => items.map(item => (item.id === FELSTRIKER ? { ...item, factionRestriction: UIItem_FactionRestriction.ALLIANCE_ONLY } : item)),
+			itemsOf: items => items.map(item => (item.id === COSMOS ? { ...item, factionRestriction: UIItem_FactionRestriction.ALLIANCE_ONLY } : item)),
 		});
 
-		expect(stripName(within(cards()[0]).getAllByTestId('drops-source-strip-item')[0])).toBe('Felstriker');
+		expect(stripName(within(cards()[0]).getAllByTestId('drops-source-strip-item')[0])).toBe('Edge of the Cosmos');
 		expect(cardLabels()).toEqual(['Warp Splinter', 'Gatewatcher Iron-Hand', 'High Botanist Freywinn', 'Commander Sarannis']);
 	});
 
@@ -710,19 +710,19 @@ describe('DropsResults', () => {
 		mount();
 
 		const icon = within(cards()[0]).getAllByTestId('drops-source-strip-icon')[0];
-		expect(icon.getAttribute('href')).toBe(ActionId.makeItemUrl(FELSTRIKER));
-		expect(icon.getAttribute('aria-label')).toBe('Felstriker');
+		expect(icon.getAttribute('href')).toBe(ActionId.makeItemUrl(COSMOS));
+		expect(icon.getAttribute('aria-label')).toBe('Edge of the Cosmos');
 		expect(icon.hasAttribute('data-tooltip-content')).toBe(false);
 	});
 
 	it('names a row’s new item beside its slot, with its slot and first source under it and every source behind its +N', async () => {
 		mount({ view: 'items' });
 
-		const label = within(rowOf(FELSTRIKER)).getByTestId('drops-item-label');
-		expect(label.firstElementChild!.textContent).toBe('Felstriker');
+		const label = within(rowOf(COSMOS)).getByTestId('drops-item-label');
+		expect(label.firstElementChild!.textContent).toBe('Edge of the Cosmos');
 		expect(label.lastElementChild!.textContent).toBe(`${translateSlotName(ItemSlot.ItemSlotMainHand)} · ${names.npc(WARP_SPLINTER)}+1`);
 		// The label names the slot, so the cell carries no slot name under it.
-		expect(within(rowOf(FELSTRIKER)).getAllByText(translateSlotName(ItemSlot.ItemSlotMainHand), { exact: false })).toEqual([
+		expect(within(rowOf(COSMOS)).getAllByText(translateSlotName(ItemSlot.ItemSlotMainHand), { exact: false })).toEqual([
 			label.lastElementChild!.firstElementChild,
 		]);
 
@@ -739,14 +739,14 @@ describe('DropsResults', () => {
 	it('draws only the slots a row changes', () => {
 		mount({ view: 'items' });
 
-		expect(within(rowOf(FELSTRIKER)).getAllByTestId('bulk-result-item')).toHaveLength(1);
+		expect(within(rowOf(COSMOS)).getAllByTestId('bulk-result-item')).toHaveLength(1);
 	});
 
 	it('shows the best DPS as the current gear plus the gain, not the raw mean', () => {
 		mount({
 			chains: chains => {
-				const felstriker = chains.flat()[0];
-				felstriker.pairedDiffToBaseline = 20;
+				const cosmos = chains.flat()[0];
+				cosmos.pairedDiffToBaseline = 20;
 				return chains;
 			},
 		});
@@ -788,7 +788,7 @@ describe('DropsResults', () => {
 			expect(within(base).getByText(REGEMMED)).toBeTruthy();
 			expect(within(base).getAllByTestId('bulk-result-item')).toHaveLength(1);
 			// Against the regemmed baseline, a drop changes its own slot alone.
-			expect(within(rowOf(MARK)).getAllByTestId('bulk-result-item')).toHaveLength(1);
+			expect(within(rowOf(RING)).getAllByTestId('bulk-result-item')).toHaveLength(1);
 		});
 
 		it('equips the baseline’s gems from the note, whose button then goes, with no Run again on the toast, and leaves the results as they are', () => {
@@ -823,8 +823,8 @@ describe('DropsResults', () => {
 		it('marks the rows whose gems leave the meta gem off, the baseline’s included', () => {
 			mount({ view: 'items', itemOrder: 'gain', patchResults: gemmed('regemmed', META) });
 
-			expect(within(rowOf(MARK)).getByTestId('bulk-result-meta-inactive')).toBeTruthy();
-			expect(within(rowOf(FELSTRIKER)).queryByTestId('bulk-result-meta-inactive')).toBeNull();
+			expect(within(rowOf(RING)).getByTestId('bulk-result-meta-inactive')).toBeTruthy();
+			expect(within(rowOf(COSMOS)).queryByTestId('bulk-result-meta-inactive')).toBeNull();
 			expect(within(resultRows().find(row => within(row).queryByText(REGEMMED))!).getByTestId('bulk-result-meta-inactive')).toBeTruthy();
 		});
 	});
@@ -841,7 +841,7 @@ describe('DropsResults', () => {
 	it('shows a dash for a card’s combined gain when the items together fail the stat constraints', () => {
 		mount({
 			combined: new Map([
-				[`drop:${BOTANICA}:${FREYWINN}`, { itemIds: [MARK, REIVER], leftOutIds: [], gain: 0, margin: 0, baselineAvg: 0, failsConstraints: true }],
+				[`drop:${BOTANICA}:${FREYWINN}`, { itemIds: [RING, CENTERING], leftOutIds: [], gain: 0, margin: 0, baselineAvg: 0, failsConstraints: true }],
 			]),
 		});
 

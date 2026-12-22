@@ -4,7 +4,7 @@ import {
 	dropsItemListFixture,
 	dropsNamesFixture,
 	dropsTreeFixture,
-	FELSTRIKER,
+	COSMOS,
 	FREYWINN,
 	IRON_HAND,
 	MECHANAR,
@@ -61,9 +61,9 @@ describe('dropsRailGroups', () => {
 
 describe('dropsOtherSources', () => {
 	it('names every selected source of the item but the one its row sits under', () => {
-		const felstriker = list.items.find(entry => entry.item.id === FELSTRIKER)!;
-		expect(dropsOtherSources(felstriker, leaf(BOTANICA, WARP_SPLINTER), names)).toEqual(['Gatewatcher Iron-Hand']);
-		expect(dropsOtherSources(felstriker, undefined, names)).toEqual(['Warp Splinter', 'Gatewatcher Iron-Hand']);
+		const cosmos = list.items.find(entry => entry.item.id === COSMOS)!;
+		expect(dropsOtherSources(cosmos, leaf(BOTANICA, WARP_SPLINTER), names)).toEqual(['Gatewatcher Iron-Hand']);
+		expect(dropsOtherSources(cosmos, undefined, names)).toEqual(['Warp Splinter', 'Gatewatcher Iron-Hand']);
 	});
 });
 
