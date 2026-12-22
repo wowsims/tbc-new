@@ -156,10 +156,15 @@ func newReforgeOptimizer(request *proto.ReforgeOptimizeRequest, signals simsigna
 	request.Settings = settings
 
 	baseRaid := googleProto.Clone(request.Raid).(*proto.Raid)
-	originalGear := cloneEquipmentSpec(baseRaid.Parties[0].Players[0].Equipment)
+	player := baseRaid.Parties[0].Players[0]
+	// clearGems looks up the gear's sockets and gems, and a fresh worker has none until the request's
+	// own database is loaded.
+	if player.Database != nil {
+		core.AddToDatabase(player.Database)
+	}
+	originalGear := cloneEquipmentSpec(player.Equipment)
 	baseStrippedGear := cloneEquipmentSpec(originalGear)
 	clearGems(baseStrippedGear, settings)
-	player := baseRaid.Parties[0].Players[0]
 	player.Equipment = baseStrippedGear
 
 	// One environment build yields both FinalStats and the finalized StatDependencyManager,
