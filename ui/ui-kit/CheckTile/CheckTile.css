@@ -1,0 +1,30 @@
+@layer components {
+	.ui-check-tile {
+		@apply flex min-w-0 items-center gap-2;
+
+		&:not([data-disabled]) {
+			@apply cursor-pointer;
+		}
+
+		&[data-disabled] > .ui-check-tile-control {
+			@apply filter-[opacity(0.5)];
+		}
+	}
+
+	.ui-check-tile-control {
+		@apply flex min-w-0 grow gap-2;
+		align-items: inherit;
+	}
+
+	.ui-check-tile-text {
+		@apply flex min-w-0 grow flex-col;
+	}
+
+	.ui-check-tile-title {
+		@apply flex min-w-0 items-center gap-2;
+	}
+
+	.ui-check-tile-meta {
+		@apply min-w-0 text-xs text-gray-400;
+	}
+}

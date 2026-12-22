@@ -1,1 +1,1 @@
-export { BulkBundleDialog, type BulkBundleDialogProps } from './BulkBundleDialog';
+export { BulkBundleDialog, type BulkBundleDialogProps, BulkBundleDialogView, type BulkBundleDialogViewProps } from './BulkBundleDialog';

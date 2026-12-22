@@ -37,6 +37,9 @@ const repairTargetInputs = (targets: Array<TargetProto>, db: Database | null) =>
 	if (inputs) targets[0].targetInputs = inputs;
 };
 
+export const presetTargets = (preset: PresetEncounter): TargetProto[] =>
+	preset.targets.map(presetTarget => (presetTarget.target ? TargetProto.clone(presetTarget.target) : TargetProto.create()));
+
 // Manages all the settings for an Encounter. State lives in the Zustand
 // store's `encounter` slice.
 export class Encounter {
@@ -137,7 +140,7 @@ export class Encounter {
 	// A preset's target proto is owned by `sim.db` and shared by every encounter naming that preset,
 	// so the store gets a clone: what it holds, it owns.
 	applyPreset(preset: PresetEncounter) {
-		this.set({ targets: preset.targets.map(presetTarget => (presetTarget.target ? TargetProto.clone(presetTarget.target) : TargetProto.create())) });
+		this.set({ targets: presetTargets(preset) });
 	}
 
 	applyPresetTarget(preset: PresetTarget, index: number) {

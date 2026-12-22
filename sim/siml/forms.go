@@ -61,7 +61,7 @@ type formSource struct {
 }
 
 var (
-	categories   = []string{"g", "t", "r", "c", "m", "x", "e", "u"}
+	categories   = []string{"g", "t", "r", "c", "m", "x", "e", "u", "b"}
 	bodyKinds    = []string{"entries", "slot_rows", "rows", "var"}
 	flattenKinds = []string{"", "spec_options", "spec_rotation_json"}
 	refKinds     = []string{"item", "enchant", "suffix", "stat", "number"}

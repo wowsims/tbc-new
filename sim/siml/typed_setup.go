@@ -23,7 +23,7 @@ const (
 	talentsKey       = "talents" // The talents line, which counts as a section where files are put together.
 	talentsCategory  = "t"
 	rotationCategory = "r"
-	categoryOrder    = "gtrcmxeu" // The site's import categories, in its order (SIM_CATEGORY_KEYS).
+	categoryOrder    = "gtrcmxeub" // The site's import categories, in its order (SIM_CATEGORY_KEYS).
 )
 
 // A typed file, before its diagnostics decide whether it yields a proto.

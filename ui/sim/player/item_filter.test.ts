@@ -1,5 +1,5 @@
 import { ItemQuality, ItemRandomSuffix, ItemSlot, ScalingItemProperties, Stat } from '@generated/proto/common';
-import { DatabaseFilters, DungeonDifficulty, RaidFilterOption, SourceFilterOption, UIItem as Item } from '@generated/proto/ui';
+import { DatabaseFilters, DungeonDifficulty, SourceFilterOption, UIItem as Item } from '@generated/proto/ui';
 import { describe, expect, it } from 'vitest';
 
 import { Stats } from '../proto/stats';
@@ -25,7 +25,7 @@ const ITEMS = [RAID, NORMAL, HEROIC, RAID_OR_CRAFTED, UNSOURCED, PVP];
 const playerWith = (filters: Partial<DatabaseFilters>, parts: object = {}) =>
 	Object.assign(Object.create(Player.prototype), {
 		sim: {
-			getFilters: () => DatabaseFilters.create({ sources: [...Sim.ALL_SOURCES], raids: [...Sim.ALL_RAIDS], ...filters }),
+			getFilters: () => DatabaseFilters.create({ sources: [...Sim.ALL_SOURCES], ...filters }),
 			...parts,
 		},
 	}) as Player<any>;
@@ -54,10 +54,8 @@ describe('Player.filterItemData sources', () => {
 		expect(listed(without(SourceFilterOption.SourcePvp))).toEqual([1, 2, 3, 4, 5]);
 	});
 
-	it('hides the same raids from an old raids list as from the hidden zones', () => {
-		const old = listed({ raids: Sim.ALL_RAIDS.filter(raid => raid !== RaidFilterOption.RaidKara) });
-		expect(old).toEqual([2, 3, 4, 5, 6]);
-		expect(listed({ raids: [], hiddenRaidZoneIds: [KARAZHAN] })).toEqual(old);
+	it('hides the drops of a hidden raid', () => {
+		expect(listed({ hiddenRaidZoneIds: [KARAZHAN] })).toEqual([2, 3, 4, 5, 6]);
 	});
 });
 

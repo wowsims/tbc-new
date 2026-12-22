@@ -3,7 +3,7 @@ import { Button } from '@ui-kit/Button';
 import { ConfirmPopover } from '@ui-kit/ConfirmPopover';
 import { ContentBlock } from '@ui-kit/ContentBlock';
 import { FieldLabel, Input } from '@ui-kit/FormControl';
-import { LocaleHtml, Tooltip } from '@ui-kit/Tooltip';
+import { IndexedTooltip, LocaleHtml, Tooltip } from '@ui-kit/Tooltip';
 import type { ClassValue } from 'clsx';
 import clsx from 'clsx';
 import type { ReactNode } from 'react';
@@ -31,6 +31,8 @@ export interface SavedDataPanelProps<T> {
 	// exists for: an Auto and an APL rotation can serialise differently and still be the same
 	// rotation, which is why `SavedDataManager` carried an optional `equals` of its own.
 	isActive?: (entry: SavedDataPanelEntry<T>) => boolean;
+	/** A node for an entry's hover tooltip. A nullish return keeps the entry's string `tooltip`. */
+	renderEntryTooltip?: (entry: SavedDataPanelEntry<T>) => ReactNode;
 	loadOnly?: boolean;
 	onLoad: (entry: SavedDataPanelEntry<T>) => void;
 	onSave: (name: string) => void;
@@ -56,6 +58,7 @@ export const SavedDataPanel = <T,>({
 	onLoad,
 	onSave,
 	onDelete,
+	renderEntryTooltip,
 }: SavedDataPanelProps<T>) => {
 	const tooltipId = useId();
 	const chipTooltipId = useId();
@@ -113,7 +116,7 @@ export const SavedDataPanel = <T,>({
 			? deleteConfirmMessage.replace('{{name}}', () => entry.name)
 			: i18n.t('common.saved_data.delete_confirm', { label, name: entry.name });
 
-	const renderChip = (entry: SavedDataPanelEntry<T>) => (
+	const renderChip = (entry: SavedDataPanelEntry<T>, index: number) => (
 		<SavedDataChip
 			key={entry.name}
 			entry={entry}
@@ -124,6 +127,7 @@ export const SavedDataPanel = <T,>({
 			chipTooltipId={chipTooltipId}
 			deleteMessage={deleteMessage(entry)}
 			deleteConfirmLabel={i18n.t('common.delete')}
+			entryIndex={renderEntryTooltip ? index : undefined}
 			onLoad={handleLoad}
 			onDelete={entry.isPreset || loadOnly ? undefined : onDelete}
 		/>
@@ -135,12 +139,12 @@ export const SavedDataPanel = <T,>({
 				<div className="ui-saved-data-container" data-testid="saved-data-container">
 					{presets.length > 0 && (
 						<div className="ui-saved-data-presets" data-testid="saved-data-presets">
-							{presets.map(renderChip)}
+							{presets.map((entry, index) => renderChip(entry, index))}
 						</div>
 					)}
 					{userData.length > 0 && (
 						<div className="ui-saved-data-custom" data-testid="saved-data-custom">
-							{userData.map(renderChip)}
+							{userData.map((entry, index) => renderChip(entry, presets.length + index))}
 						</div>
 					)}
 				</div>
@@ -163,11 +167,21 @@ export const SavedDataPanel = <T,>({
 				)}
 			</ContentBlock>
 			<Tooltip id={tooltipId} content={deleteText} />
-			<Tooltip
-				id={chipTooltipId}
-				place="bottom"
-				render={({ content }) => (typeof content === 'string' && content ? <LocaleHtml html={content} /> : null)}
-			/>
+			{renderEntryTooltip ? (
+				<IndexedTooltip
+					id={chipTooltipId}
+					place="bottom"
+					items={[...presets, ...userData]}
+					indexAttribute="data-entry-index"
+					renderItem={renderEntryTooltip}
+				/>
+			) : (
+				<Tooltip
+					id={chipTooltipId}
+					place="bottom"
+					render={({ content }) => (typeof content === 'string' && content ? <LocaleHtml html={content} /> : null)}
+				/>
+			)}
 			<ConfirmPopover open={!!problem} onOpenChange={open => !open && setProblem(null)} anchor={createRef}>
 				{problem}
 			</ConfirmPopover>

@@ -9,4 +9,13 @@
 		@apply h-(--loader-height,60px) w-(--loader-width,60px);
 		border-width: calc(var(--loader-width, 60px) / 7.5);
 	}
+
+	.ui-spinner-xs {
+		@apply size-[1em];
+		border-width: max(1px, calc(1em / 12));
+	}
+
+	.ui-spinner[data-tone='strong'] {
+		@apply border-t-foreground;
+	}
 }

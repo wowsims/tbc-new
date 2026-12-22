@@ -56,7 +56,7 @@ export const buildSelectorTabs = ({ player, slot, gearData, equippedItem }: Sele
 	const tabs: Array<SelectorTab | null> = [
 		describe({
 			label: SelectorModalTabs.Items,
-			itemData: itemsTabData(gearData, player.getItems(slot)),
+			itemData: itemsTabData(player, gearData, player.getItems(slot)),
 			computeEP: item => player.computeItemEP(item, slot),
 			equippedToItem: item => item?.item,
 			onRemove: () => gearData.equipItem(null),

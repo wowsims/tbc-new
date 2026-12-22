@@ -7,7 +7,7 @@ import { EquippedItem } from '@sim/proto/equipped_item';
 
 import { GearData, ItemData } from '../types';
 
-export const itemsTabData = (gearData: GearData, items: Item[]): ItemData<Item, string>[] =>
+export const itemsTabData = (player: Player<any>, gearData: GearData, items: Item[]): ItemData<Item, string>[] =>
 	items.map(item => {
 		const equippedItem = new EquippedItem({ item });
 		return {
@@ -24,7 +24,8 @@ export const itemsTabData = (gearData: GearData, items: Item[]): ItemData<Item, 
 			onEquip: item => {
 				const equippedItem = gearData.getEquippedItem();
 				if (equippedItem) {
-					gearData.equipItem(equippedItem.withItem(item));
+					const { enchant } = equippedItem;
+					gearData.equipItem(equippedItem.withItem(item, enchant ? player.sim.db.getEnchantsByEffectId(enchant.effectId) : []));
 				} else {
 					gearData.equipItem(new EquippedItem({ item }));
 				}
@@ -32,11 +33,14 @@ export const itemsTabData = (gearData: GearData, items: Item[]): ItemData<Item, 
 		};
 	});
 
-const byEffectIdDescending = (itemA: Enchant, itemB: Enchant) => {
+export const byEffectIdDescending = (itemA: Enchant, itemB: Enchant) => {
 	if (itemA.effectId > itemB.effectId) return -1;
 	if (itemA.effectId < itemB.effectId) return 1;
 	return 0;
 };
+
+// An enchant shows the item that puts it on, such as an armor kit, else its spell.
+export const enchantActionId = (enchant: Enchant): ActionId => (enchant.itemId ? ActionId.fromItemId(enchant.itemId) : ActionId.fromSpellId(enchant.spellId));
 
 const enchantRow = (
 	enchant: Enchant,
@@ -45,7 +49,7 @@ const enchantRow = (
 ): ItemData<Enchant, string> => ({
 	item: enchant,
 	id: enchant.effectId,
-	actionId: enchant.itemId ? ActionId.fromItemId(enchant.itemId) : ActionId.fromSpellId(enchant.spellId),
+	actionId: enchantActionId(enchant),
 	name: enchant.name,
 	searchText: enchant.name,
 	quality: enchant.quality,

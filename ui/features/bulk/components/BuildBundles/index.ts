@@ -1,1 +1,1 @@
-export { BuildBundles } from './BuildBundles';
+export { BuildBundles, BuildBundlesView, type BuildBundlesViewProps } from './BuildBundles';

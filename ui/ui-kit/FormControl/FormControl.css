@@ -15,6 +15,14 @@
 		}
 	}
 
+	.ui-input[data-size='xs'] {
+		@apply px-1 py-0.5;
+	}
+
+	.ui-input[data-size='md'] {
+		@apply py-2;
+	}
+
 	.ui-select {
 		@apply block w-full appearance-none rounded-none border border-surface-border bg-surface bg-select-chevron bg-size-[16px_12px] bg-position-[right_.75rem_center] bg-no-repeat px-3 py-1.5 pr-9 text-ui leading-normal text-foreground transition-colors duration-150 ease-in-out;
 

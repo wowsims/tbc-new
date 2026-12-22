@@ -4,7 +4,7 @@ import { ActionId } from '@sim/proto/action_id';
 import { getPVPSeasonFromItem } from '@sim/proto/items';
 import { difficultyNames, professionNames, REP_FACTION_NAMES, REP_FACTION_QUARTERMASTERS, REP_LEVEL_NAMES } from '@sim/proto/names';
 import type { Sim } from '@sim/sim';
-import { render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ItemSource } from './ItemSource';
@@ -161,7 +161,7 @@ describe('ItemSource', () => {
 		expect(container.textContent).toBe('QuestNeutral Ground');
 	});
 
-	it('finds and renders a rep source even when it is not the first entry', () => {
+	it('finds and renders a rep source even ahead of a vendor listed before it', () => {
 		const item = Item.create({
 			id: 800,
 			sources: [
@@ -169,11 +169,11 @@ describe('ItemSource', () => {
 				{ source: { oneofKind: 'rep', rep: { repFactionId: REP_FACTION, repLevel: RepLevel.RepLevelRevered, factionId: 0 } } },
 			],
 		});
-		const { container, getByRole } = mount(item);
+		const { getByRole } = mount(item);
 
 		expect(getByRole('link').getAttribute('href')).toBe(ActionId.makeNpcUrl(REP_FACTION_QUARTERMASTERS[REP_FACTION]));
-		expect(container.querySelectorAll('span')).toHaveLength(2);
-		expect(container.textContent).toBe(`${REP_FACTION_NAMES[REP_FACTION]}${REP_LEVEL_NAMES[RepLevel.RepLevelRevered]}`);
+		expect(getByRole('link').querySelectorAll('span')).toHaveLength(2);
+		expect(getByRole('link').textContent).toBe(`${REP_FACTION_NAMES[REP_FACTION]}${REP_LEVEL_NAMES[RepLevel.RepLevelRevered]}`);
 	});
 
 	it('links to the vendor for a soldBy source', () => {
@@ -200,5 +200,43 @@ describe('ItemSource', () => {
 		const { getByRole } = mount(item);
 
 		expect(getByRole('link').getAttribute('data-whtticon')).toBe('false');
+	});
+
+	const quest = (id: number, name: string, faction: Faction) => ({ source: { oneofKind: 'quest' as const, quest: { id, name, faction, zoneId: 0 } } });
+	const vendor = (npcId: number, npcName: string) => ({
+		source: { oneofKind: 'soldBy' as const, soldBy: { npcId, npcName, zoneId: 0, faction: Faction.Unknown } },
+	});
+	const rep = { source: { oneofKind: 'rep' as const, rep: { repFactionId: REP_FACTION, repLevel: RepLevel.RepLevelRevered, factionId: 0 } } };
+
+	it('shows the first source by kind and lists the others behind +N', async () => {
+		const item = Item.create({ id: 1100, sources: [vendor(5, 'Aldraan'), rep, quest(7, 'Rise, Overseer!', Faction.Unknown)] });
+		const { getByTestId } = mount(item);
+
+		expect(getByTestId('item-source-more').textContent).toBe('+2');
+		fireEvent.keyUp(getByTestId('item-source-more'), { key: 'Tab' });
+		const list = await screen.findByRole('list');
+		expect([...list.querySelectorAll('a')].map(link => link.getAttribute('href'))).toEqual([
+			ActionId.makeNpcUrl(REP_FACTION_QUARTERMASTERS[REP_FACTION]),
+			ActionId.makeNpcUrl(5),
+		]);
+	});
+
+	it("leaves out the other side's quest, and keeps it when the item has no other source", () => {
+		const both = Item.create({ id: 1101, sources: [quest(1, 'For the Horde', Faction.Horde), quest(2, 'For the Alliance', Faction.Alliance)] });
+		const { container, queryByTestId, unmount } = render(<ItemSource item={both} sim={sim()} faction={Faction.Alliance} />);
+		expect(container.textContent).toBe('QuestFor the Alliance');
+		expect(queryByTestId('item-source-more')).toBeNull();
+		unmount();
+
+		const hordeOnly = Item.create({ id: 1102, sources: [quest(1, 'For the Horde', Faction.Horde)] });
+		expect(render(<ItemSource item={hordeOnly} sim={sim()} faction={Faction.Alliance} />).container.textContent).toBe('QuestFor the Horde');
+	});
+
+	it('shows an entry the database repeats once', () => {
+		const item = Item.create({ id: 1103, sources: [vendor(5, 'Aldraan'), vendor(5, 'Aldraan')] });
+		const { queryByTestId, getAllByRole } = mount(item);
+
+		expect(getAllByRole('link')).toHaveLength(1);
+		expect(queryByTestId('item-source-more')).toBeNull();
 	});
 });

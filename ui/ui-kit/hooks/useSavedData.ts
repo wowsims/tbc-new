@@ -1,5 +1,5 @@
 import type { JsonReadOptions, JsonValue } from '@protobuf-ts/runtime';
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import { useTypedLocalStorage } from './useTypedLocalStorage';
 
@@ -7,6 +7,8 @@ import { useTypedLocalStorage } from './useTypedLocalStorage';
 export interface SavedDataCodec<T> {
 	toJson: (data: T) => JsonValue;
 	fromJson: (json: any, options?: Partial<JsonReadOptions>) => T;
+	/** Rewrites a stored entry of an older shape, which is then written back. */
+	migrate?: (json: JsonValue) => JsonValue;
 }
 
 export interface SavedDataEntry<T> {
@@ -32,10 +34,9 @@ type StoredRecord = Record<string, JsonValue>;
 const parseStoredRecord = (value: unknown): StoredRecord | undefined =>
 	value !== null && typeof value === 'object' && !Array.isArray(value) ? (value as StoredRecord) : undefined;
 
-// Throws when the codec cannot read the entry.
+// Throws when the codec cannot read the entry. A field a newer build added is no reason to refuse it.
 export const readSavedDataEntry = <T>(name: string, json: JsonValue, codec: SavedDataCodec<T>): SavedDataEntry<T> => {
-	// A field a newer build added is no reason to refuse the entry.
-	const data = codec.fromJson(json, { ignoreUnknownFields: true });
+	const data = codec.fromJson(codec.migrate ? codec.migrate(json) : json, { ignoreUnknownFields: true });
 	return { name, data, json: JSON.stringify(codec.toJson(data)) };
 };
 
@@ -79,6 +80,16 @@ export const useSavedData = <T>(key: string, codec: SavedDataCodec<T>): UseSaved
 		},
 		[setStored],
 	);
+
+	useEffect(() => {
+		const { migrate } = codecRef.current;
+		if (!migrate || !stored) return;
+		const migrated = entries.flatMap(({ name }) => {
+			const next = migrate(stored[name]);
+			return JSON.stringify(next) === JSON.stringify(stored[name]) ? [] : [[name, next] as const];
+		});
+		if (migrated.length) write(record => ({ ...record, ...Object.fromEntries(migrated) }));
+	}, [entries, stored, write]);
 
 	const save = useCallback(
 		(name: string, data: T) => {

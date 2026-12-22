@@ -13,6 +13,8 @@ export interface ConfirmPopoverProps {
 	triggerClassName?: PopoverProps['triggerClassName'];
 	triggerProps?: PopoverProps['triggerProps'];
 	side?: PopoverProps['side'];
+	finalFocus?: PopoverProps['finalFocus'];
+	backdrop?: PopoverProps['backdrop'];
 	confirmLabel?: string;
 	cancelLabel?: string;
 	/** Omit for a message that is only acknowledged: one dismissing button, no cancel. */
@@ -29,6 +31,8 @@ export const ConfirmPopover = ({
 	triggerClassName,
 	triggerProps,
 	side = 'top',
+	finalFocus,
+	backdrop,
 	confirmLabel,
 	cancelLabel,
 	onConfirm,
@@ -43,6 +47,8 @@ export const ConfirmPopover = ({
 		triggerClassName={triggerClassName}
 		triggerProps={triggerProps}
 		side={side}
+		finalFocus={finalFocus}
+		backdrop={backdrop}
 		testId={testId ?? 'sim-confirm-popover'}
 		maxWidth="max-w-55">
 		<p className="mb-3" data-testid="sim-confirm-popover-message">

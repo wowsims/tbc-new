@@ -29,6 +29,10 @@
 		@apply z-menu;
 	}
 
+	.ui-popup-surface {
+		@apply border border-surface-border bg-overlay text-white;
+	}
+
 	.ui-menu {
 		@apply min-w-40 border border-surface-border bg-surface-raised py-0 text-base text-white;
 	}
@@ -39,5 +43,9 @@
 
 	.ui-menu-anchor-width {
 		@apply w-(--anchor-width);
+	}
+
+	.ui-menu-item[data-bare] {
+		@apply bg-transparent p-0;
 	}
 }

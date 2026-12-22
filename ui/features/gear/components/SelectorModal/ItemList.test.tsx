@@ -1,6 +1,7 @@
 import { Class, GemColor, ItemQuality, ItemSlot, ScalingItemProperties } from '@generated/proto/common';
-import { DatabaseFilters, UIItem as Item } from '@generated/proto/ui';
+import { DatabaseFilters, SourceFilterOption, UIItem as Item } from '@generated/proto/ui';
 import { SimHostProvider } from '@sim/context/SimHostContext';
+import { Player } from '@sim/player/player';
 import type { EquippedItem } from '@sim/proto/equipped_item';
 import type { IndividualSimHost } from '@sim/sim_host';
 import { createSimStore, patchSlice, type SimStore } from '@sim/state/sim_store';
@@ -51,7 +52,8 @@ vi.mock('./ItemListRow', () => ({
 }));
 
 const filtersMenu = vi.hoisted(() => ({ opens: [] as boolean[], setOpen: null as ((open: boolean) => void) | null }));
-vi.mock('../FiltersMenu', () => ({
+vi.mock('../FiltersMenu', async importOriginal => ({
+	...(await importOriginal<object>()),
 	FiltersMenu: ({ open, onOpenChange, slot }: any) => {
 		filtersMenu.opens.push(open);
 		filtersMenu.setOpen = onOpenChange;
@@ -136,15 +138,17 @@ describe('ItemList', () => {
 			player: {
 				sim: {
 					store: realStore,
-					db: { getNpc: () => undefined },
+					db: { getNpc: () => undefined, getRaidDropZones: () => [] },
 					getFilters: () => DatabaseFilters.clone(filters),
 					setFilters,
 					getPhase: () => 5,
 					getShowEPValues: () => showEPValues,
 				},
 				getEquippedItem: () => null,
-				getPlayerClass: () => ({ weaponTypes: [{ weaponType: 1 }] }),
+				getPlayerClass: () => ({ armorTypes: [], weaponTypes: [{ weaponType: 1 }], rangedWeaponTypes: [] }),
+				getPlayerSpec: () => ({ canDualWield: false }),
 				getClass: () => Class.ClassWarrior,
+				getFaction: () => 0,
 				filterItemData: (idxs: number[]) => idxs,
 				filterEnchantData: (idxs: number[]) => idxs,
 				filterGemData: (idxs: number[]) => idxs,
@@ -211,6 +215,44 @@ describe('ItemList', () => {
 
 		const gems = setup({ label: SelectorModalTabs.Gem2 });
 		expect(gems.container.querySelector('[data-testid="selector-modal-show-matching-gems"]')).not.toBeNull();
+	});
+
+	it('narrows a gem tab to the gems matching the socket while Matching gems only is on', () => {
+		Object.assign(host.player, { filterGemData: Player.prototype.filterGemData, hasProfession: () => false });
+		const gemRow = (id: number, name: string, color: GemColor) => ({ ...row(id, name, 100), item: { color } as unknown as ItemListType });
+		const itemData = [gemRow(1, 'Red', GemColor.GemColorRed), gemRow(2, 'Blue', GemColor.GemColorBlue)];
+
+		const all = setup({ label: SelectorModalTabs.Gem1, over: { itemData } });
+		expect(names(all.container)).toHaveLength(2);
+		all.unmount();
+
+		filters = DatabaseFilters.create({ matchingGemsOnly: true });
+		expect(names(setup({ label: SelectorModalTabs.Gem1, over: { itemData } }).container)).toEqual(['Red']);
+	});
+
+	it('keeps a row while one of its quest, vendor and reputation sources is ticked', () => {
+		Object.assign(host.player, { filterItemData: Player.prototype.filterItemData });
+		const sourced = Item.create({
+			id: 1,
+			sources: [
+				{ source: { oneofKind: 'quest', quest: { id: 1, name: 'Quest', faction: 0, zoneId: 0 } } },
+				{ source: { oneofKind: 'soldBy', soldBy: { npcId: 2, npcName: 'Vendor', zoneId: 0, faction: 0 } } },
+				{ source: { oneofKind: 'rep', rep: { repFactionId: 1015, repLevel: 0, factionId: 0 } } },
+			],
+		});
+		const itemData = [{ ...row(1, 'Sourced', 100), item: sourced as unknown as ItemListType }];
+		const shownWith = (...sources: SourceFilterOption[]) => {
+			filters = DatabaseFilters.create({ sources });
+			const { container, unmount } = setup({ slot: ItemSlot.ItemSlotTrinket1, over: { itemData } });
+			const shown = names(container).length;
+			unmount();
+			return shown;
+		};
+
+		expect(shownWith(SourceFilterOption.SourceQuest)).toBe(1);
+		expect(shownWith(SourceFilterOption.SourceSoldBy)).toBe(1);
+		expect(shownWith(SourceFilterOption.SourceReputation)).toBe(1);
+		expect(shownWith(SourceFilterOption.SourceCrafting)).toBe(0);
 	});
 
 	it('offers the weapon options in a main hand and, for a warrior, an off hand — never in another slot', () => {

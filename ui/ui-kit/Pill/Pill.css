@@ -38,4 +38,8 @@
 			@apply px-2 text-base;
 		}
 	}
+
+	.ui-pill[data-count] {
+		@apply min-w-[1lh] justify-center;
+	}
 }

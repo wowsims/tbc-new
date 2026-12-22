@@ -8,10 +8,15 @@ import { useStoreSubscribe } from '@sim/hooks/useStoreSubscribe';
 import { subscribeEncounterChange } from '@sim/state/subscriptions';
 import type { SavedDataPanelEntry } from '@ui-kit/SavedDataPanel';
 import { SavedDataPanel } from '@ui-kit/SavedDataPanel';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import { useSavedEncounter } from '../../hooks/useSavedEncounter';
+import { isLoadedEncounter } from '../../model/encounter_list';
+import { ConnectedEncounterCard } from '../EncounterCard';
 import { encounterData, serializeEncounter } from './utils';
+
+const renderEntryTooltip = ({ name, isPreset, data }: SavedDataPanelEntry<SavedEncounterProto>) =>
+	data.encounter && <ConnectedEncounterCard name={name} preset={!!isPreset} encounter={data.encounter} />;
 
 export const SavedEncounter = () => {
 	const host = useSimHost();
@@ -49,12 +54,19 @@ export const SavedEncounter = () => {
 		load: entry => encounter.fromProto(entry.data.encounter!),
 	});
 
+	const isActive = useCallback(
+		({ data }: SavedDataPanelEntry<SavedEncounterProto>) => !!data.encounter && isLoadedEncounter(data.encounter, current.encounter!),
+		[current],
+	);
+
 	return (
 		<SavedDataPanel
 			title={i18n.t('settings_tab.saved_encounters.title')}
 			nameLabel={i18n.t('settings_tab.saved_encounters.encounter_name')}
 			saveButtonText={i18n.t('settings_tab.saved_encounters.save_encounter')}
 			presets={presets}
+			isActive={isActive}
+			renderEntryTooltip={renderEntryTooltip}
 			headerChildren={<SavedDataTransfer type="encounter" label={label} storage={storage} presets={presets} />}
 			{...panel}
 		/>

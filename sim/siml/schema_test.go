@@ -507,7 +507,7 @@ func TestSchemaDerivations(t *testing.T) {
 	for _, sec := range s.Sections {
 		names = append(names, sec.Name)
 	}
-	want := []string{"settings", "gear", "item_swap", "consumables", "buffs", "party_buffs", "raid_buffs", "debuffs", "encounter", "sim",
+	want := []string{"settings", "gear", "item_swap", "consumables", "buffs", "party_buffs", "raid_buffs", "debuffs", "encounter", "sim", "batch",
 		"apl", "simple", "cooldowns", "prepull", "priority", "group"}
 	if !slices.Equal(names, want) {
 		t.Errorf("sections %v, want %v (SPEC.md §5.1, §12.1)", names, want)

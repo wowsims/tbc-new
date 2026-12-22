@@ -15,6 +15,7 @@
 :root {
 	@variant lg {
 		--spacing-page: 2rem;
+		--spacing-sidebar: --spacing(4);
 		--spacing-section: 1.5rem;
 	}
 
@@ -25,5 +26,6 @@
 
 	@variant max-lg {
 		--spacing-sim-header: 65px;
+		--spacing-sim-dock: calc(var(--spacing-sim-dock-bar) + var(--spacing-sim-dock-nav) + 1px);
 	}
 }

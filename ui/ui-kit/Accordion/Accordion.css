@@ -38,4 +38,24 @@
 	.ui-accordion-panel-body {
 		@apply pb-4;
 	}
+
+	.ui-accordion[data-variant='boxed'] {
+		@apply gap-2;
+
+		& > .ui-accordion-item {
+			@apply border-t;
+
+			& > * > .ui-accordion-trigger {
+				@apply px-2 py-2 text-sm font-semibold;
+			}
+
+			& > * > .ui-accordion-panel-body {
+				@apply px-2 pb-2;
+			}
+		}
+	}
+
+	.ui-accordion[data-density='compact'] .ui-accordion-trigger {
+		@apply text-sm font-semibold;
+	}
 }

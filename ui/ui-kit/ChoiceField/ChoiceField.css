@@ -1,0 +1,80 @@
+@layer components {
+	.ui-choice-field:disabled {
+		@apply filter-[opacity(0.5)];
+	}
+
+	.ui-choice-field-trigger {
+		--control-padding-y: calc((var(--control-height) - var(--control-font-size) * 1.5 - 2px) / 2);
+
+		&[data-size='xs'] {
+			--control-height: var(--control-xs-height);
+			--control-padding-x: var(--control-xs-padding-x);
+		}
+
+		&:not([data-size]),
+		&[data-size='sm'] {
+			--control-height: var(--control-sm-height);
+			--control-padding-x: var(--control-sm-padding-x);
+		}
+
+		&[data-size='md'] {
+			--control-height: var(--control-md-height);
+			--control-padding-x: var(--control-md-padding-x);
+		}
+
+		&[data-variant='select'] {
+			@apply block h-(--control-height) w-full max-w-full min-w-28 appearance-none overflow-hidden rounded-none border border-surface-border bg-surface bg-select-chevron bg-size-[16px_12px] bg-position-[right_.75rem_center] bg-no-repeat px-(--control-padding-x) py-(--control-padding-y) pr-8 text-left text-(length:--control-font-size) leading-normal whitespace-nowrap text-foreground transition-colors duration-150 ease-in-out;
+			contain: inline-size;
+			--control-font-size: var(--control-input-font-size);
+
+			&:focus-visible {
+				@apply border-input-focus-border shadow-focus-input outline-none;
+			}
+
+			&:disabled {
+				@apply bg-input-disabled opacity-100;
+			}
+
+			&[aria-invalid='true'] {
+				@apply border-danger;
+			}
+		}
+
+		&[data-variant='link'] {
+			@apply flex cursor-pointer items-baseline rounded-none border-0 p-0 text-center align-middle text-sm leading-normal font-normal whitespace-nowrap text-foreground no-underline transition-[color,background-color,border-color] duration-150 ease-in-out select-none hover:text-white/80;
+
+			&:focus-visible {
+				@apply outline-none;
+			}
+
+			& > * {
+				@apply self-center;
+			}
+
+			&::after {
+				align-self: center;
+				display: inline-block;
+				margin-left: 0.255em;
+				vertical-align: 0.255em;
+				content: '';
+				border-top: 0.3em solid;
+				border-right: 0.3em solid transparent;
+				border-bottom: 0;
+				border-left: 0.3em solid transparent;
+			}
+		}
+	}
+
+	.ui-field[data-layout='inline'] > .ui-choice-field-trigger {
+		@apply w-auto min-w-auto;
+		contain: none;
+	}
+
+	.ui-choice-field-list {
+		@apply max-h-(--available-height) overflow-y-auto;
+	}
+
+	.ui-choice-field-option[data-selected] {
+		@apply bg-surface-raised;
+	}
+}

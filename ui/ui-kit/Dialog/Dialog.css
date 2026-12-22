@@ -76,4 +76,8 @@
 	.ui-dialog-header-flush {
 		@apply pt-5 pb-0;
 	}
+
+	.ui-dialog[data-size='full'] {
+		@apply h-modal-inset-h w-modal-inset-w max-w-none;
+	}
 }

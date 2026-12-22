@@ -1,4 +1,4 @@
-import { GemColor, ItemType } from '@generated/proto/common';
+import { EnchantType, GemColor, HandType, ItemType } from '@generated/proto/common';
 import { UIEnchant as Enchant, UIGem as Gem, UIItem as Item } from '@generated/proto/ui';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -48,5 +48,22 @@ describe('EquippedItem.equals', () => {
 	it('ignores both when both flags are set', () => {
 		const other = new EquippedItem({ item: socketedItem(), enchant: enchant(2669), gems: [gem(32215)] });
 		expect(base.equals(other, true, true)).toBe(true);
+	});
+});
+
+// An effect id can have a two-hand row and a one-hand row (963), and only one of them fits an item.
+describe('EquippedItem.withItem', () => {
+	const weapon = (handType: HandType) => Item.create({ id: 1, type: ItemType.ItemTypeWeapon, handType, scalingOptions: { 0: { ilvl: 100 } } });
+	const twoHandRow = Enchant.create({ effectId: 963, spellId: 13937, type: ItemType.ItemTypeWeapon, enchantType: EnchantType.EnchantTypeTwoHand });
+	const weaponRow = Enchant.create({ effectId: 963, spellId: 13943, type: ItemType.ItemTypeWeapon });
+	const worn = new EquippedItem({ item: weapon(HandType.HandTypeTwoHand), enchant: twoHandRow });
+
+	it('takes the row of the worn enchant’s effect that fits the new item', () => {
+		expect(worn.withItem(weapon(HandType.HandTypeOneHand), [twoHandRow, weaponRow]).enchant?.spellId).toBe(13943);
+	});
+
+	it('keeps the worn row while it fits, and drops the enchant when no row does', () => {
+		expect(worn.withItem(weapon(HandType.HandTypeTwoHand), [weaponRow, twoHandRow]).enchant?.spellId).toBe(13937);
+		expect(worn.withItem(weapon(HandType.HandTypeOneHand), [twoHandRow]).enchant).toBeNull();
 	});
 });

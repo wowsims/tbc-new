@@ -1,8 +1,12 @@
 import { usePortalContainer } from '@ui-kit/hooks/usePortalContainer';
 import clsx from 'clsx';
-import { forwardRef, type ReactNode } from 'react';
+import { forwardRef, type ReactNode, useCallback, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { type ITooltip, Tooltip as ReactTooltip, type TooltipRefProps } from 'react-tooltip';
+
+import { hasHover } from '../../shared/pointer';
+import { besidePlacement } from './beside_placement';
+import { useFocusByScript } from './useFocusByScript';
 
 export type TooltipPlace = 'top' | 'right' | 'bottom' | 'left';
 
@@ -14,7 +18,17 @@ export interface TooltipProps {
 	content?: ReactNode;
 	/** Per-anchor content, for one Tooltip serving a whole column: read the row off `activeAnchor`. Returning nothing renders no tooltip at all. */
 	render?: ITooltip['render'];
-	place?: TooltipPlace;
+	/** `beside` sets it on the anchor's right, or its left where there is no room, with their tops level. */
+	place?: TooltipPlace | 'beside';
+	/** A selector for the anchors in place of `data-tooltip-id`, for a tooltip every element of a kind opens. */
+	anchorSelect?: string;
+	/**
+	 * The content brings its own frame and, without hover, links to the page the anchor shows. There a tap on a link
+	 * anchor opens the tooltip instead of following the link. With hover, focus opens it only when a navigation key moved it.
+	 */
+	carriesLink?: boolean;
+	/** The same as `width`. */
+	widthClassName?: string;
 	/** Lets the pointer enter the tooltip, for content with links or buttons in it. */
 	clickable?: boolean;
 	/** A popover: opens on click instead of hover, and closes on a click outside itself or Escape. */
@@ -38,6 +52,8 @@ const GLOBAL_CLOSE = { clickOutsideAnchor: true, escape: true };
 // `openEvents` is deliberately never passed.
 const HOVER_CLOSE = { mouseleave: true, blur: true, click: true };
 const TOGGLE_CLOSE = { mouseleave: true, blur: true };
+// A tapped button that opens a dialog moves focus into it, which closes its label instead of leaving it over the dialog.
+const TAP_CLOSE = { blur: true };
 
 /** Content is `children`, which react-tooltip does not render until the tooltip first opens — so a picker built inside one costs nothing until it is shown. */
 export const Tooltip = forwardRef<TooltipRefProps, TooltipProps>(
@@ -47,6 +63,9 @@ export const Tooltip = forwardRef<TooltipRefProps, TooltipProps>(
 			content,
 			render,
 			place = 'top',
+			anchorSelect,
+			carriesLink,
+			widthClassName,
 			clickable,
 			openOnClick,
 			staysOnClick,
@@ -63,15 +82,34 @@ export const Tooltip = forwardRef<TooltipRefProps, TooltipProps>(
 	) => {
 		const maxWidthClassName = maxWidth === 'default' ? DEFAULT_MAX_WIDTH : maxWidth === 'none' ? 'max-w-none' : maxWidth;
 		const portalContainer = usePortalContainer();
+		// Only a tooltip that carries a link changes how touch opens it.
+		const touch = !!carriesLink && !hasHover();
+		// The tooltip's own link matches the anchors it opens on, but is none of them.
+		const inTooltip = useCallback((element: Element | null) => !!element && !!document.getElementById(id)?.contains(element), [id]);
+		useEffect(() => {
+			if (!touch) return;
+			const selector = anchorSelect ?? `[data-tooltip-id="${id}"]`;
+			const tapLink = (event: MouseEvent) => {
+				const anchor = event.target instanceof Element ? event.target.closest(selector) : null;
+				if (anchor instanceof HTMLAnchorElement && anchor.href && !inTooltip(anchor)) event.preventDefault();
+			};
+			document.addEventListener('click', tapLink, true);
+			return () => document.removeEventListener('click', tapLink, true);
+		}, [touch, anchorSelect, id, inTooltip]);
+		const focusByScript = useFocusByScript(!!carriesLink && !touch);
+		const ignoresAnchor = useCallback((anchor: Element | null) => focusByScript() || inTooltip(anchor), [focusByScript, inTooltip]);
 		const tooltip = (
 			<ReactTooltip
 				ref={ref}
 				id={id}
 				render={render}
-				place={place}
-				clickable={clickable}
-				openOnClick={openOnClick}
-				closeEvents={openOnClick ? undefined : staysOnClick ? TOGGLE_CLOSE : HOVER_CLOSE}
+				anchorSelect={anchorSelect}
+				place={place === 'beside' ? 'right' : place}
+				middlewares={place === 'beside' ? besidePlacement : undefined}
+				disableTooltip={carriesLink ? ignoresAnchor : undefined}
+				clickable={clickable || touch}
+				openOnClick={openOnClick || touch}
+				closeEvents={openOnClick ? undefined : touch ? TAP_CLOSE : staysOnClick ? TOGGLE_CLOSE : HOVER_CLOSE}
 				globalCloseEvents={GLOBAL_CLOSE}
 				hidden={hidden}
 				afterShow={onOpenChange && (() => onOpenChange(true))}
@@ -84,8 +122,10 @@ export const Tooltip = forwardRef<TooltipRefProps, TooltipProps>(
 					'rounded-none bg-overlay text-sm text-white',
 					maxWidthClassName,
 					width,
+					widthClassName,
 					align === 'start' && 'text-left',
-					padded === false && 'sim-tooltip--unpadded',
+					(padded === false || carriesLink) && 'sim-tooltip--unpadded',
+					carriesLink && 'border-0 bg-transparent',
 					testId,
 					className,
 				)}

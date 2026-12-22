@@ -122,11 +122,11 @@ export class EquippedItem {
 	}
 
 	/**
-	 * Replaces the item and tries to keep the existing enchants/gems if possible.
+	 * Replaces the item and tries to keep the existing enchants/gems if possible. `enchantRows` are the rows that share the
+	 * enchant's effect id: when the worn row does not fit the new item, the first of them that does takes its place.
 	 */
-	withItem(item: Item): EquippedItem {
-		let newEnchant = null;
-		if (this._enchant && enchantAppliesToItem(this._enchant, item)) newEnchant = this._enchant;
+	withItem(item: Item, enchantRows: ReadonlyArray<Enchant> = []): EquippedItem {
+		const newEnchant = [this._enchant, ...enchantRows].find(row => row && enchantAppliesToItem(row, item)) ?? null;
 		// Reorganize gems to match as many colors in the new item as possible.
 		const newGems = new Array(item.gemSockets.length).fill(null);
 		this._gems

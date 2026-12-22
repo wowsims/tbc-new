@@ -36,4 +36,28 @@
 	.ui-gem-socket-focus-scope {
 		@apply in-[.ui-gear-picker]:focus-visible:outline in-[.ui-gear-picker]:focus-visible:outline-1 in-[.ui-gear-picker]:focus-visible:outline-offset-1 in-[.ui-gear-picker]:focus-visible:outline-link;
 	}
+
+	.ui-item-picker-icon-wrapper[data-size] {
+		@apply shrink-0;
+
+		& > .ui-item-picker-ilvl {
+			@apply text-2xs leading-none;
+		}
+	}
+
+	.ui-item-picker-icon-wrapper[data-size='md'] {
+		@apply [--icon-size:--spacing(14)];
+	}
+
+	.ui-item-picker-icon-wrapper[data-size='sm'] {
+		@apply [--icon-size:--spacing(8)];
+	}
+
+	.ui-item-picker-labels-container[data-align='end'] {
+		@apply md:items-end md:text-right;
+
+		& > .ui-item-picker-name-row {
+			@apply md:justify-end;
+		}
+	}
 }

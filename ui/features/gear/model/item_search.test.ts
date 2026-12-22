@@ -1,5 +1,5 @@
 import { Faction } from '@generated/proto/common';
-import { UIItem as Item, UIItem_FactionRestriction } from '@generated/proto/ui';
+import { RepFaction, UIItem as Item, UIItem_FactionRestriction } from '@generated/proto/ui';
 import { describe, expect, it } from 'vitest';
 
 import { ItemData, ItemListType } from '../types';
@@ -69,6 +69,21 @@ describe('matchesSearch', () => {
 		});
 		expect(matchesSearch('garrosh', dropped, npcId => (npcId === 7 ? 'Garrosh Hellscream' : undefined))).toBe(true);
 		expect(matchesSearch('trash', dropped, noNpc)).toBe(true);
+	});
+
+	it('matches a reputation source by its faction name and a quest source by its quest name', () => {
+		const entry = row({
+			item: item({
+				sources: [
+					{ source: { oneofKind: 'rep', rep: { repFactionId: RepFaction.RepFactionTheConsortium, repLevel: 8, factionId: Faction.Unknown } } },
+					{ source: { oneofKind: 'quest', quest: { id: 10445, name: "Kael'thas and the Verdant Sphere", faction: Faction.Unknown, zoneId: 3845 } } },
+				],
+			}),
+			searchText: 'Some Item',
+		});
+		expect(matchesSearch('consortium', entry, noNpc)).toBe(true);
+		expect(matchesSearch('kaelthas verdant', entry, noNpc)).toBe(true);
+		expect(matchesSearch('sporeggar', entry, noNpc)).toBe(false);
 	});
 
 	it('reads searchText, never the display name — defect 1', () => {

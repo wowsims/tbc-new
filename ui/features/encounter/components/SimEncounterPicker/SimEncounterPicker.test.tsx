@@ -1,0 +1,114 @@
+import { APLRotation } from '@generated/proto/apl';
+import { Encounter, Target } from '@generated/proto/common';
+import { SavedEncounter } from '@generated/proto/ui';
+import i18n from '@i18n/config';
+import { renderWithHost } from '@testing/react';
+import { chipNamed } from '@testing/saved_panel';
+import { makeIndividualSim, serveDatabase } from '@testing/sim/individual_sim';
+import { act, fireEvent, screen } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import english from '../../../../../assets/locales/en/translation.json';
+import { SavedEncounter as SavedEncounterPanel } from '../SavedEncounter';
+import { SimEncounterPicker } from './SimEncounterPicker';
+
+vi.mock('@sim/workers/worker_pool', async () => (await import('@testing/sim/worker_pool')).idleWorkerPool());
+
+const STORAGE_KEY = 'sim-encounter-saved';
+
+const encounter = (duration: number, targets = 1) =>
+	Encounter.create({ duration, durationVariation: 5, targets: Array.from({ length: targets }, () => Target.create({ level: 73 })) });
+
+beforeAll(() => {
+	serveDatabase();
+	i18n.addResourceBundle('en', 'translation', english, true, true);
+});
+afterAll(() => {
+	i18n.removeResourceBundle('en', 'translation');
+});
+beforeEach(() => window.localStorage.clear());
+
+const COUNCIL = encounter(90, 3);
+
+const renderPicker = async (ui: ReactElement = <SimEncounterPicker />) => {
+	window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ Council: SavedEncounter.toJson(SavedEncounter.create({ encounter: COUNCIL })) }));
+	const config = {
+		autoRotation: () => APLRotation.create(),
+		epStats: [],
+		presets: { epWeights: [], encounters: [{ name: 'Patchwerk', encounter: encounter(300) }] },
+	};
+	const { sim, host } = await makeIndividualSim({ config });
+	renderWithHost(ui, { ...host, getSavedEncounterStorageKey: () => STORAGE_KEY } as unknown as Record<string, unknown>);
+	return sim;
+};
+
+const trigger = () => screen.getByRole('combobox');
+const summary = () => screen.getByTestId('sim-encounter').querySelector('#sim-encounter-summary')!.textContent;
+
+// Base UI opens and picks on the whole press, not on a bare click.
+const click = async (element: Element) => {
+	await act(async () => {
+		fireEvent.pointerDown(element, { button: 0, pointerType: 'mouse' });
+		fireEvent.mouseDown(element, { button: 0 });
+	});
+	await act(async () => {
+		fireEvent.pointerUp(element, { button: 0, pointerType: 'mouse' });
+		fireEvent.mouseUp(element, { button: 0 });
+		fireEvent.click(element);
+	});
+};
+
+const pick = async (name: string) => {
+	await click(trigger());
+	await click(screen.getByRole('option', { name }));
+};
+
+describe('SimEncounterPicker', () => {
+	it('offers the presets, then the saved encounters, and loads the one picked into the live encounter', async () => {
+		const sim = await renderPicker();
+		expect(trigger().textContent).toBe('Custom');
+
+		await click(trigger());
+		expect(screen.getAllByRole('option').map(option => option.textContent)).toEqual(['Custom', 'Patchwerk', 'Council']);
+		await click(screen.getByRole('option', { name: 'Council' }));
+
+		expect(sim.encounter.getDuration()).toBe(90);
+		expect(sim.encounter.getTargets()).toHaveLength(3);
+		expect(trigger().textContent).toBe('Council');
+		expect(summary()).toBe('1:30 ±5s · 3 targets');
+	});
+
+	it('shows Custom once the loaded encounter is edited', async () => {
+		const sim = await renderPicker();
+		await pick('Patchwerk');
+		expect(trigger().textContent).toBe('Patchwerk');
+
+		act(() => sim.encounter.setDuration(240));
+
+		expect(trigger().textContent).toBe('Custom');
+		expect(summary()).toBe('4:00 ±5s · 1 target');
+	});
+
+	it('names the encounter the Saved Encounters panel marks as loaded, by the same rule', async () => {
+		const sim = await renderPicker(
+			<>
+				<SimEncounterPicker />
+				<SavedEncounterPanel />
+			</>,
+		);
+		await act(async () => {});
+		const marked = () => ['Patchwerk', 'Council'].filter(name => chipNamed(name).hasAttribute('data-active'));
+		expect([trigger().textContent, marked()]).toEqual(['Custom', []]);
+
+		await pick('Council');
+		expect([trigger().textContent, marked()]).toEqual(['Council', ['Council']]);
+
+		// Other target names sim the same.
+		act(() => sim.encounter.fromProto(Encounter.create({ ...COUNCIL, targets: COUNCIL.targets.map(target => ({ ...target, name: 'Renamed' })) })));
+		expect([trigger().textContent, marked()]).toEqual(['Council', ['Council']]);
+
+		act(() => sim.encounter.setDuration(240));
+		expect([trigger().textContent, marked()]).toEqual(['Custom', []]);
+	});
+});

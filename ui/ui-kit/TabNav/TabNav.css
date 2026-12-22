@@ -30,4 +30,20 @@
 	.ui-tabs {
 		@apply mb-0 flex list-none pl-0;
 	}
+
+	.ui-tab[data-disabled] {
+		@apply cursor-default opacity-65;
+	}
+
+	.ui-tabs-sim[data-placement='bottom'] {
+		@apply items-stretch;
+
+		& .ui-tab {
+			@apply min-w-0 flex-1 justify-center px-1 py-0 text-xs tracking-normal;
+
+			&[data-active]::after {
+				@apply h-1 bg-primary;
+			}
+		}
+	}
 }
