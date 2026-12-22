@@ -1,5 +1,5 @@
 import { Class, GemColor, ItemQuality, ItemSlot, ScalingItemProperties } from '@generated/proto/common';
-import { DatabaseFilters, UIItem as Item } from '@generated/proto/ui';
+import { DatabaseFilters, SourceFilterOption, UIItem as Item } from '@generated/proto/ui';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import { Player } from '@sim/player/player';
 import type { EquippedItem } from '@sim/proto/equipped_item';
@@ -228,6 +228,31 @@ describe('ItemList', () => {
 
 		filters = DatabaseFilters.create({ matchingGemsOnly: true });
 		expect(names(setup({ label: SelectorModalTabs.Gem1, over: { itemData } }).container)).toEqual(['Red']);
+	});
+
+	it('keeps a row while one of its quest, vendor and reputation sources is ticked', () => {
+		Object.assign(host.player, { filterItemData: Player.prototype.filterItemData });
+		const sourced = Item.create({
+			id: 1,
+			sources: [
+				{ source: { oneofKind: 'quest', quest: { id: 1, name: 'Quest', faction: 0, zoneId: 0 } } },
+				{ source: { oneofKind: 'soldBy', soldBy: { npcId: 2, npcName: 'Vendor', zoneId: 0, faction: 0 } } },
+				{ source: { oneofKind: 'rep', rep: { repFactionId: 1015, repLevel: 0, factionId: 0 } } },
+			],
+		});
+		const itemData = [{ ...row(1, 'Sourced', 100), item: sourced as unknown as ItemListType }];
+		const shownWith = (...sources: SourceFilterOption[]) => {
+			filters = DatabaseFilters.create({ sources });
+			const { container, unmount } = setup({ slot: ItemSlot.ItemSlotTrinket1, over: { itemData } });
+			const shown = names(container).length;
+			unmount();
+			return shown;
+		};
+
+		expect(shownWith(SourceFilterOption.SourceQuest)).toBe(1);
+		expect(shownWith(SourceFilterOption.SourceSoldBy)).toBe(1);
+		expect(shownWith(SourceFilterOption.SourceReputation)).toBe(1);
+		expect(shownWith(SourceFilterOption.SourceCrafting)).toBe(0);
 	});
 
 	it('offers the weapon options in a main hand and, for a warrior, an off hand — never in another slot', () => {
