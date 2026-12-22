@@ -13,6 +13,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { SimHostObject } from './individual_sim_ui';
+import { SimDock } from './SimDock';
 import { SimSideSwitch } from './SimSide';
 import { SimTabsPanels, SimTabsStrip } from './SimTabs';
 import { SimTabsSection } from './SimTabsSection';
@@ -54,7 +55,13 @@ const STORE_KEY = 3;
 
 const SidebarRunSlot = () => <div ref={useUpgradesRunSlotRef(null)} />;
 
-const mount = ({ powerTools, simDisabled = false }: { powerTools: boolean; simDisabled?: boolean }) => {
+// The dock's single sim bar, which reads host parts the stub host has none of.
+vi.mock('./SimSidebarBody', () => ({ SimSidebarBody: () => null }));
+vi.mock('./SimRunCard', () => ({ SimRunActions: () => null }));
+vi.mock('./ReleaseInfo', () => ({ SpecReleaseInfo: () => null }));
+vi.mock('@features/results/components/SimResultsPanel', () => ({ SimResultReadout: () => null }));
+
+const mount = ({ powerTools, dock = false, simDisabled = false }: { powerTools: boolean; dock?: boolean; simDisabled?: boolean }) => {
 	const store = createSimStore();
 	patchSlice(store, 'ui', { showPowerTools: powerTools });
 	const gear = new Gear({});
@@ -99,16 +106,27 @@ const mount = ({ powerTools, simDisabled = false }: { powerTools: boolean; simDi
 		<SimHostProvider host={host}>
 			<UpgradesRunSlotProvider>
 				<SimTabsSection host={host}>
-					<header>
-						<SimTabsStrip />
-					</header>
-					<aside>
-						<SimSideSwitch />
-						<SidebarRunSlot />
-					</aside>
-					<main>
-						<SimTabsPanels />
-					</main>
+					{dock ? (
+						<>
+							<main>
+								<SimTabsPanels />
+							</main>
+							<SimDock host={host} sim={player.sim} spec={PlayerSpecs.DpsWarrior} simReady />
+						</>
+					) : (
+						<>
+							<header>
+								<SimTabsStrip />
+							</header>
+							<aside>
+								<SimSideSwitch />
+								<SidebarRunSlot />
+							</aside>
+							<main>
+								<SimTabsPanels />
+							</main>
+						</>
+					)}
 				</SimTabsSection>
 			</UpgradesRunSlotProvider>
 		</SimHostProvider>,
@@ -205,11 +223,11 @@ describe('SimTabsSection gear planner', () => {
 });
 
 describe('SimTabsSection Upgrades modes', () => {
-	it("opens on the bulk settings' default mode when none is stored", async () => {
-		const player = mount({ powerTools: false });
+	it('opens on Drops when no mode is stored', async () => {
+		mount({ powerTools: false });
 		await click(sideButton('upgrades'));
 
-		expect(selectedMode()).toEqual([`bulk-mode-${bulkState(player).mode}`]);
+		expect(selectedMode()).toEqual(['bulk-mode-drops']);
 	});
 
 	it('marks Gear as the mode in a stored Builds with power tools off', async () => {
@@ -335,5 +353,46 @@ describe('SimTabsSection Upgrades settings', () => {
 		await click(sideButton('upgrades'));
 
 		expect(openPanelId()).toBe(BULK_TAB_ID);
+	});
+});
+
+describe('SimTabsSection Upgrades dock', () => {
+	// A tap: the pointer and mouse events a press sends before its click.
+	const tap = (element: Element) =>
+		act(async () => {
+			fireEvent.pointerDown(element);
+			fireEvent.mouseDown(element);
+			fireEvent.pointerUp(element);
+			fireEvent.mouseUp(element);
+			fireEvent.click(element);
+		});
+	const sheetOpen = () => screen.getByTestId('sim-dock-upgrades-toggle').getAttribute('aria-expanded') === 'true';
+	const openUpgrades = async () => {
+		await click(within(screen.getByTestId('sim-side-switch')).getAllByRole('button')[1]);
+		await click(screen.getByTestId('sim-dock-upgrades-toggle'));
+		expect(sheetOpen()).toBe(true);
+	};
+
+	it('switches the mode from a tab in the dock row and closes the run sheet over the page', async () => {
+		const player = mount({ powerTools: false, dock: true });
+		await openUpgrades();
+
+		await tap(screen.getByTestId('bulk-mode-gear'));
+
+		expect(bulkState(player).mode).toBe('gear');
+		expect(selectedMode()).toEqual(['bulk-mode-gear']);
+		expect(sheetOpen()).toBe(false);
+		expect(screen.getByTestId('sim-dock-upgrades-bar').contains(screen.getByTestId('bulk-settings-btn'))).toBe(true);
+	});
+
+	it('closes the run sheet when a run starts from the bar', async () => {
+		const player = mount({ powerTools: false, dock: true });
+		act(() => patchBulkState(player, { mode: 'gear', combinations: 4 }));
+		await openUpgrades();
+		expect((screen.getByTestId('bulk-settings-btn') as HTMLButtonElement).disabled).toBe(false);
+
+		await tap(screen.getByTestId('bulk-settings-btn'));
+
+		expect(sheetOpen()).toBe(false);
 	});
 });
