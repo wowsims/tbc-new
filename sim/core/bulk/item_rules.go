@@ -12,7 +12,7 @@ func replaceItem(existing core.Item, option bulkSimCandidateOption) core.Item {
 	itemSpec.Id = option.spec.GetId()
 	itemSpec.RandomSuffix = option.spec.GetRandomSuffix()
 
-	if !enchantAppliesToItem(itemSpec.GetEnchant(), option.item) {
+	if !core.EnchantAppliesToItem(itemSpec.GetEnchant(), option.item) {
 		itemSpec.Enchant = 0
 	}
 	itemSpec.Gems = mergeGems(existing, option, option.item)
@@ -68,41 +68,6 @@ func firstFreeSocket(socketColors []proto.GemColor, gems []int32, gemColor proto
 		}
 	}
 	return -1
-}
-
-func enchantAppliesToItem(effectID int32, item core.Item) bool {
-	if effectID == 0 {
-		return false
-	}
-	enchant := core.GetEnchantByEffectID(effectID)
-	if enchant == nil {
-		return false
-	}
-	if !core.CheckSliceOverlap(getEligibleEnchantSlots(*enchant), core.EligibleSlotsForItem(&item)) {
-		return false
-	}
-	if enchant.Type == proto.ItemType_ItemTypeRanged {
-		return item.RangedWeaponType == proto.RangedWeaponType_RangedWeaponTypeBow || item.RangedWeaponType == proto.RangedWeaponType_RangedWeaponTypeCrossbow || item.RangedWeaponType == proto.RangedWeaponType_RangedWeaponTypeGun
-	}
-	if item.RangedWeaponType != proto.RangedWeaponType_RangedWeaponTypeUnknown && item.RangedWeaponType != proto.RangedWeaponType_RangedWeaponTypeWand && enchant.Type != proto.ItemType_ItemTypeRanged {
-		return false
-	}
-	return true
-}
-
-func getEligibleEnchantSlots(enchant core.Enchant) []proto.ItemSlot {
-	types := append([]proto.ItemType{enchant.Type}, enchant.ExtraTypes...)
-	slots := make([]proto.ItemSlot, 0, len(types)*2)
-	for _, itemType := range types {
-		if typeSlots, ok := core.ItemTypeToSlotsMap[itemType]; ok {
-			slots = append(slots, typeSlots...)
-			continue
-		}
-		if itemType == proto.ItemType_ItemTypeWeapon {
-			slots = append(slots, proto.ItemSlot_ItemSlotMainHand, proto.ItemSlot_ItemSlotOffHand)
-		}
-	}
-	return slots
 }
 
 func canEquipItem(item core.Item, playerClass proto.Class, playerSpec proto.Spec, slot proto.ItemSlot) bool {

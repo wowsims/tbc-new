@@ -11,113 +11,8 @@ import (
 
 // Enchant, gem and item-rule helpers.
 
-func addBulkTestEnchant(effectID int32, itemType proto.ItemType) {
-	core.AddToDatabase(&proto.SimDatabase{
-		Enchants: []*proto.SimEnchant{
-			{
-				EffectId: effectID,
-				Type:     itemType,
-			},
-		},
-	})
-}
-
-func TestBulkSimEnchantAppliesToItem_UsesWeaponTypeRules(t *testing.T) {
-	weaponEffectID := int32(910001)
-
-	addBulkTestEnchant(weaponEffectID, proto.ItemType_ItemTypeWeapon)
-
-	twoHandSword := core.Item{
-		Type:       proto.ItemType_ItemTypeWeapon,
-		WeaponType: proto.WeaponType_WeaponTypeSword,
-		HandType:   proto.HandType_HandTypeTwoHand,
-	}
-	oneHandSword := core.Item{
-		Type:       proto.ItemType_ItemTypeWeapon,
-		WeaponType: proto.WeaponType_WeaponTypeSword,
-		HandType:   proto.HandType_HandTypeOneHand,
-	}
-	staff := core.Item{
-		Type:       proto.ItemType_ItemTypeWeapon,
-		WeaponType: proto.WeaponType_WeaponTypeStaff,
-		HandType:   proto.HandType_HandTypeTwoHand,
-	}
-	shield := core.Item{
-		Type:       proto.ItemType_ItemTypeWeapon,
-		WeaponType: proto.WeaponType_WeaponTypeShield,
-		HandType:   proto.HandType_HandTypeOffHand,
-	}
-	offHand := core.Item{
-		Type:       proto.ItemType_ItemTypeWeapon,
-		WeaponType: proto.WeaponType_WeaponTypeOffHand,
-		HandType:   proto.HandType_HandTypeOffHand,
-	}
-
-	if !enchantAppliesToItem(weaponEffectID, twoHandSword) {
-		t.Fatalf("expected weapon enchant to apply to two-handed weapon")
-	}
-	if !enchantAppliesToItem(weaponEffectID, oneHandSword) {
-		t.Fatalf("expected weapon enchant to apply to one-handed weapon")
-	}
-	if !enchantAppliesToItem(weaponEffectID, staff) {
-		t.Fatalf("expected weapon enchant to apply to staff")
-	}
-	if !enchantAppliesToItem(weaponEffectID, shield) {
-		t.Fatalf("expected weapon enchant to apply to shield off-hand slot")
-	}
-	if !enchantAppliesToItem(weaponEffectID, offHand) {
-		t.Fatalf("expected weapon enchant to apply to off-hand frill")
-	}
-}
-
-func TestBulkSimEnchantAppliesToItem_UsesTypedRangedRules(t *testing.T) {
-	rangedEffectID := int32(910005)
-	weaponEffectID := int32(910006)
-
-	addBulkTestEnchant(rangedEffectID, proto.ItemType_ItemTypeRanged)
-	addBulkTestEnchant(weaponEffectID, proto.ItemType_ItemTypeWeapon)
-
-	bow := core.Item{
-		Type:             proto.ItemType_ItemTypeRanged,
-		RangedWeaponType: proto.RangedWeaponType_RangedWeaponTypeBow,
-	}
-	wand := core.Item{
-		Type:             proto.ItemType_ItemTypeRanged,
-		RangedWeaponType: proto.RangedWeaponType_RangedWeaponTypeWand,
-	}
-	gun := core.Item{
-		Type:             proto.ItemType_ItemTypeRanged,
-		RangedWeaponType: proto.RangedWeaponType_RangedWeaponTypeGun,
-	}
-
-	if !enchantAppliesToItem(rangedEffectID, bow) {
-		t.Fatalf("expected ranged enchant to apply to bow")
-	}
-	if enchantAppliesToItem(rangedEffectID, wand) {
-		t.Fatalf("expected ranged enchant to not apply to wand")
-	}
-	if enchantAppliesToItem(weaponEffectID, gun) {
-		t.Fatalf("expected non-ranged enchant to not apply to non-wand ranged weapon")
-	}
-}
-
-func TestBulkSimEnchantAppliesToItem_RejectsNonMatchingItemTypes(t *testing.T) {
-	extraTypeEffectID := int32(910007)
-	addBulkTestEnchant(extraTypeEffectID, proto.ItemType_ItemTypeChest)
-
-	wrist := core.Item{Type: proto.ItemType_ItemTypeWrist}
-	legs := core.Item{Type: proto.ItemType_ItemTypeLegs}
-	chest := core.Item{Type: proto.ItemType_ItemTypeChest}
-
-	if !enchantAppliesToItem(extraTypeEffectID, chest) {
-		t.Fatalf("expected enchant to apply to matching item type")
-	}
-	if enchantAppliesToItem(extraTypeEffectID, wrist) {
-		t.Fatalf("expected chest enchant to not apply to wrist")
-	}
-	if enchantAppliesToItem(extraTypeEffectID, legs) {
-		t.Fatalf("expected enchant to not apply to unrelated item type")
-	}
+func addBulkTestEnchant(effectID int32, itemType proto.ItemType, enchantType proto.EnchantType) {
+	core.AddToDatabase(&proto.SimDatabase{Enchants: []*proto.SimEnchant{{EffectId: effectID, Type: itemType, EnchantType: enchantType}}})
 }
 
 func TestMergeGems_RehomesReplacedItemGems(t *testing.T) {
@@ -291,18 +186,24 @@ func TestGetAllWeaponCombosPairsDistinctWeaponsBothOrders(t *testing.T) {
 	}
 }
 
+func bulkTestItem(id int32, itemType proto.ItemType) *proto.SimItem {
+	return &proto.SimItem{
+		Id:             id,
+		Name:           fmt.Sprintf("BulkTest-%d", id),
+		Type:           itemType,
+		ScalingOptions: map[int32]*proto.ScalingItemProperties{0: {}},
+	}
+}
+
+func bulkTestWeapon(id int32, weaponType proto.WeaponType, handType proto.HandType) *proto.SimItem {
+	simItem := bulkTestItem(id, proto.ItemType_ItemTypeWeapon)
+	simItem.WeaponType = weaponType
+	simItem.HandType = handType
+	return simItem
+}
+
 func addBulkTestWeapon(id int32, handType proto.HandType, weaponType proto.WeaponType) {
-	core.AddToDatabase(&proto.SimDatabase{
-		Items: []*proto.SimItem{
-			{
-				Id:             id,
-				Type:           proto.ItemType_ItemTypeWeapon,
-				WeaponType:     weaponType,
-				HandType:       handType,
-				ScalingOptions: map[int32]*proto.ScalingItemProperties{0: {}},
-			},
-		},
-	})
+	core.AddToDatabase(&proto.SimDatabase{Items: []*proto.SimItem{bulkTestWeapon(id, weaponType, handType)}})
 }
 
 // A 2H mainhand combo carries a nil offhand, so the base gear's offhand has to be cleared:
@@ -895,6 +796,34 @@ func TestBuildCandidatesWearsAnItemAloneWhenNoPairFits(t *testing.T) {
 		}
 		if fmt.Sprint(got) != fmt.Sprint(testCase.want) {
 			t.Errorf("%s: candidates wear %v, want %v", testCase.name, got, testCase.want)
+		}
+	}
+}
+
+// A worn enchant goes over to the new item only when that item takes it: not a weapon's to a shield, and not a
+// two-hander's to a one-hander.
+func TestReplaceItemDropsAnEnchantTheNewItemCannotTake(t *testing.T) {
+	const shieldID, twoHandID, oneHandID int32 = 910520, 910521, 910522
+	const weaponA, twoHandOnly, twoRows int32 = 910110, 910111, 910112
+	addBulkTestEnchant(weaponA, proto.ItemType_ItemTypeWeapon, proto.EnchantType_EnchantTypeNormal)
+	addBulkTestEnchant(twoHandOnly, proto.ItemType_ItemTypeWeapon, proto.EnchantType_EnchantTypeTwoHand)
+	addBulkTestEnchant(twoRows, proto.ItemType_ItemTypeWeapon, proto.EnchantType_EnchantTypeTwoHand)
+	addBulkTestEnchant(twoRows, proto.ItemType_ItemTypeWeapon, proto.EnchantType_EnchantTypeNormal)
+	addBulkTestWeapon(shieldID, proto.HandType_HandTypeOffHand, proto.WeaponType_WeaponTypeShield)
+	addBulkTestWeapon(twoHandID, proto.HandType_HandTypeTwoHand, proto.WeaponType_WeaponTypeSword)
+	addBulkTestWeapon(oneHandID, proto.HandType_HandTypeOneHand, proto.WeaponType_WeaponTypeSword)
+	for _, row := range []struct {
+		name                     string
+		worn, enchant, new, want int32
+	}{
+		{"weapon enchant onto a one-hander", oneHandID, weaponA, oneHandID, weaponA},
+		{"weapon enchant onto a shield", oneHandID, weaponA, shieldID, 0},
+		{"two-hand enchant onto a one-hander", twoHandID, twoHandOnly, oneHandID, 0},
+		{"enchant with a row for each onto a one-hander", twoHandID, twoRows, oneHandID, twoRows},
+	} {
+		option := bulkSimCandidateOption{spec: &proto.ItemSpec{Id: row.new}, item: core.NewItem(core.ItemSpec{ID: row.new})}
+		if got := replaceItem(core.NewItem(core.ItemSpec{ID: row.worn, Enchant: row.enchant}), option).Enchant.EffectID; got != row.want {
+			t.Errorf("%s: enchant %d, want %d", row.name, got, row.want)
 		}
 	}
 }

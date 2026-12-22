@@ -240,7 +240,13 @@ func (generator *bulkSimCandidateGenerator) initGroupedSlotPairs() {
 				if frozenItem.LimitCategory != 0 && frozenItem.LimitCategory == option.item.LimitCategory {
 					continue
 				}
-				pairs = append(pairs, [2]bulkSimCandidateOption{{spec: frozenSpec, item: *frozenItem}, option})
+				frozenOption := bulkSimCandidateOption{spec: frozenSpec, item: *frozenItem}
+				// A frozen item stays in the slot it is worn in: replaceItem takes the enchant from that slot.
+				if generator.frozenSlot(bulkSlot) == BulkSimItemSlotToItemSlotPairs[bulkSlot][1] {
+					pairs = append(pairs, [2]bulkSimCandidateOption{option, frozenOption})
+				} else {
+					pairs = append(pairs, [2]bulkSimCandidateOption{frozenOption, option})
+				}
 			}
 		} else {
 			pairs = make([][2]bulkSimCandidateOption, 0, len(options)*(len(options)-1)/2)
