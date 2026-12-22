@@ -65,7 +65,7 @@ const blocks = () => [...document.querySelectorAll('[data-block]')].map(block =>
 
 beforeAll(async () => {
 	await loadRealDatabase();
-});
+}, 60_000);
 
 afterEach(() => {
 	vi.unstubAllEnvs();

@@ -119,12 +119,12 @@ const mount = ({ powerTools, simDisabled = false }: { powerTools: boolean; simDi
 const simulate = () => screen.getByTestId<HTMLButtonElement>('bulk-settings-btn');
 const header = () => within(document.querySelector('header')!);
 const click = (element: HTMLElement) => act(() => void fireEvent.click(element));
-// A whole press, one frame long: Base UI's select opens and picks on the press and release.
-const press = (element: HTMLElement) =>
+// A whole press, one frame long, since Base UI opens a pressed menu on the next frame.
+const press = (element: HTMLElement, pointerType: 'mouse' | 'touch' = 'mouse') =>
 	act(async () => {
-		fireEvent.pointerDown(element, { pointerType: 'mouse', button: 0 });
+		fireEvent.pointerDown(element, { pointerType, button: 0 });
 		fireEvent.mouseDown(element, { button: 0 });
-		fireEvent.pointerUp(element, { pointerType: 'mouse', button: 0 });
+		fireEvent.pointerUp(element, { pointerType, button: 0 });
 		fireEvent.mouseUp(element, { button: 0 });
 		fireEvent.click(element, { button: 0 });
 		await new Promise(resolve => requestAnimationFrame(resolve));
