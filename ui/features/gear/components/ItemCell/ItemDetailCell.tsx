@@ -1,15 +1,14 @@
 import type { ItemSlot } from '@generated/proto/common';
 import { translateProtoStatName, translateSlotName } from '@i18n/localization';
-import { usePlayer } from '@sim/context/SimHostContext';
 import type { EquippedItem } from '@sim/proto/equipped_item';
 import { useActionId } from '@ui-kit/hooks/useActionId';
-import { useEquippedItemWowheadDataset } from '@ui-kit/hooks/useEquippedItemWowheadDataset';
 import { ItemCell } from '@ui-kit/ItemCell';
 import { itemQualityClassName } from '@ui-kit/utils/css';
 import type { ClassValue } from 'clsx';
 import clsx from 'clsx';
 import { type ReactNode, useMemo } from 'react';
 
+import { useEquippedItemTooltip } from '../../hooks/useEquippedItemTooltip';
 import { MISSING_RANDOM_SUFFIX_WARNING } from '../../item_notices';
 import { getEmptySlotIconUrl } from '../../model/empty_slot_icons';
 import { SelectorModalTabs } from '../../types';
@@ -58,11 +57,9 @@ export const ItemDetailCell = ({
 	testId,
 	rootDataAttributes,
 }: ItemDetailCellProps) => {
-	const player = usePlayer();
-
 	const actionId = useMemo(() => item?.asActionId(), [item]);
 	const { iconUrl, href } = useActionId(actionId);
-	const wowheadProps = useEquippedItemWowheadDataset(player, item);
+	const wowheadProps = useEquippedItemTooltip(item);
 
 	return (
 		<ItemCell

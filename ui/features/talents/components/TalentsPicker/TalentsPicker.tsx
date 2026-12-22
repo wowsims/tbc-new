@@ -5,7 +5,6 @@ import type { TalentsConfig } from '@sim/talents/config';
 import { Button } from '@ui-kit/Button';
 import { useCopyToClipboard } from '@ui-kit/hooks/useCopyToClipboard';
 import { useInput } from '@ui-kit/hooks/useInput';
-import { useWowheadTooltipRefresh } from '@ui-kit/hooks/useWowheadTooltipRefresh';
 import { Icon } from '@ui-kit/Icon';
 import type { InputConfig } from '@ui-kit/input';
 import { PickerShell } from '@ui-kit/PickerShell';
@@ -13,6 +12,7 @@ import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
 import type { CSSProperties } from 'react';
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
 
+import { useWowheadTooltipRefresh } from '../../hooks/useWowheadTooltipRefresh';
 import { MAX_POINTS_PLAYER } from '../../model/can_set_points';
 import type { TalentPoints } from '../../model/talents_string';
 import { parseTalentsString, serializeTalentsString, totalPointsSpent } from '../../model/talents_string';

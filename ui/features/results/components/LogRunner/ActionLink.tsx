@@ -1,7 +1,7 @@
+import { useActionIdTooltip } from '@sim/hooks/useActionIdTooltip';
 import type { ActionId } from '@sim/proto/action_id';
 import { externalRel } from '@sim/utils/links';
 import { useActionId } from '@ui-kit/hooks/useActionId';
-import { useActionIdWowheadDataset } from '@ui-kit/hooks/useActionIdWowheadDataset';
 
 export interface ActionLinkProps {
 	actionId: ActionId;
@@ -15,7 +15,7 @@ export interface ActionLinkProps {
  */
 export const ActionLink = ({ actionId, isAura }: ActionLinkProps) => {
 	const { iconUrl, name, href } = useActionId(actionId);
-	const wowheadProps = useActionIdWowheadDataset(actionId, isAura);
+	const wowheadProps = useActionIdTooltip(actionId, isAura);
 
 	return (
 		<a data-testid="log-action" className="text-brand" target="_blank" href={href || undefined} rel={externalRel(href, undefined)} {...wowheadProps}>
