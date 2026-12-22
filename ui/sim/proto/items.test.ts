@@ -1,14 +1,4 @@
-import {
-	EnchantType,
-	EquipmentSpec,
-	ItemRandomSuffix,
-	ItemSlot,
-	ItemSpec,
-	ItemType,
-	MobTypeStats,
-	ScalingItemProperties,
-	Stat,
-} from '@generated/proto/common';
+import { EnchantType, EquipmentSpec, ItemRandomSuffix, ItemSlot, ItemSpec, ItemType, MobTypeStats, ScalingItemProperties, Stat } from '@generated/proto/common';
 import { UIEnchant as Enchant, UIGem as Gem, UIItem as Item } from '@generated/proto/ui';
 import { describe, expect, it } from 'vitest';
 

@@ -82,7 +82,7 @@ import {
 	writeBulkSimReforgeCacheResults,
 } from './bulk/reforge_cache';
 import type { BulkSimOverrides } from './bulk/types';
-import { throwIfAborted } from './bulk/utils';
+import { dedupeGearSets, throwIfAborted } from './bulk/utils';
 import { CURRENT_PHASE, LOCAL_STORAGE_PREFIX } from './constants/other';
 import { Player, UnitMetadata } from './player/player';
 import { Database } from './proto/database';
@@ -142,6 +142,7 @@ export type RunSimOptions = {
 	singleIteration?: boolean; // If true, only run a single iteration (for testing purposes).
 	iterations?: number;
 	precision?: boolean; // In Target ± mode, runs until the setting's ± is reached, in place of singleIteration or iterations.
+	targetErrorPct?: number; // Runs until this ± in percent is reached, whatever the precision mode and the setting's ±.
 	// Replaces the request player's equipment. Its items are added to the player's database.
 	gear?: Gear;
 	onProgress?: WorkerProgressCallback;
@@ -373,7 +374,7 @@ export class Sim {
 		const encounter = this.encounter.toProto();
 
 		const runPrecision = this.getRunPrecision();
-		const precise = options.precision && runPrecision.precisionMode === 'target';
+		const precise = options.targetErrorPct !== undefined || (options.precision && runPrecision.precisionMode === 'target');
 		const fixedIterations = options.singleIteration ? 1 : (options.iterations ?? runPrecision.iterations);
 
 		// TODO: remove any replenishment from sim request here? probably makes more sense to do it inside the sim to protect against accidents
@@ -389,7 +390,7 @@ export class Sim {
 				debug: options.debug ?? false,
 				precision: precise
 					? SimPrecision.create({
-							targetErrorPct: runPrecision.target,
+							targetErrorPct: options.targetErrorPct ?? runPrecision.target,
 							metric: this.precisionMetric(),
 							maxIterationMultiplier: Math.min(runPrecision.maxIterationMultiplier, MAX_ITERATIONS),
 						})
@@ -502,8 +503,9 @@ export class Sim {
 		overrides: BulkSimOverrides,
 	) {
 		const requestId = generateRequestId(SimRequest.bulkSimAsync);
-		// The ranking finishes the shown rows at the precision Simulate runs at, so the request carries it as Simulate's does.
-		const baseRequest = this.makeRaidSimRequest({ precision: true }, false);
+		// The ranking finishes the shown rows at the precision Simulate runs at, or at the overrides' target, so the request
+		// carries it as Simulate's does.
+		const baseRequest = this.makeRaidSimRequest({ precision: true, targetErrorPct: overrides.targetErrorPct }, false);
 		if (overrides.encounter) {
 			baseRequest.encounter = Encounter.asLoaded(overrides.encounter, this.db);
 		}
@@ -541,10 +543,15 @@ export class Sim {
 			// combined, avoiding a second full serialization pass. The candidates are
 			// covered by the settings that generate them on a native server, and by their
 			// count in the browser, which is handed the gear sets and at most the stat
-			// constraints.
+			// constraints. Drops (`singleChange`) hashes neither its items nor their count, so
+			// every item, cached or not, and a baseline simmed alone run on one seed.
+			const singleChange = bulkSettings?.singleChange ?? false;
+			const seededSettings = singleChange ? { ...bulkSettings!, items: [] } : bulkSettings;
 			const contentHash = hashString(
 				hashString(EquipmentSpec.toJsonString(baselineGear.asSpec())) +
-					hashString((bulkSettings ? BulkSettings.toJsonString(bulkSettings) : '') + (gearSetCount ? String(gearSetCount) : '')) +
+					hashString(
+						(seededSettings ? BulkSettings.toJsonString(seededSettings) : '') + (gearSetCount && !singleChange ? String(gearSetCount) : ''),
+					) +
 					hashString(bulkReforgeRequest ? ReforgeOptimizeRequest.toJsonString(cacheRelevantReforgeRequest(bulkReforgeRequest)) : ''),
 			);
 			baseRequest.simOptions!.randomSeed = BigInt('0x' + contentHash.slice(0, 8));
@@ -555,11 +562,21 @@ export class Sim {
 			baseRequest,
 			topResults: overrides.topResults ?? 0,
 			allResults: overrides.topResults === 0,
+			rankToBaseline: overrides.rankToBaseline ?? false,
+			rankingMetric: overrides.rankingMetric ?? PrecisionMetric.PrecisionMetricDps,
 			reforgeRequest: bulkReforgeRequest,
 			bulkSettings,
 			baselineFromCandidates: overrides.baselineFromCandidates ?? false,
 		});
 		return { request, baselineGear, prepareGear };
+	}
+
+	/**
+	 * The request `runBulkSim` would send for these settings, on the gear worn now unless the overrides name another,
+	 * without the candidates, their database and anything the gem optimizer or its cache would answer.
+	 */
+	makeBulkSimRequest(bulkSettings: BulkSettings, overrides: BulkSimOverrides = {}, reforgeConfig?: ReforgeOptimizeConfig): BulkSimRequest {
+		return this.describeBulkSimRequest(overrides.candidates?.length ?? 0, reforgeConfig, bulkSettings, overrides).request;
 	}
 
 	// The native server's candidates for the settings, each with the key its solve is cached under.
@@ -634,15 +651,30 @@ export class Sim {
 		abortSignal: AbortSignal | undefined,
 		overrides: BulkSimOverrides,
 	) {
-		const { request, baselineGear, prepareGear } = this.describeBulkSimRequest(gearSets.length, reforgeConfig, bulkSettings, overrides);
-		const bulkReforgeRequest = request.reforgeRequest;
+		const sentGear = overrides.candidates ?? gearSets;
+		const { request, baselineGear, prepareGear } = this.describeBulkSimRequest(sentGear.length, reforgeConfig, bulkSettings, overrides);
 		const player = request.baseRequest!.raid!.parties[0].players[0];
 		// Describing a request records no seed, so only a run sets the last used one.
 		this.setLastUsedRngSeed(Number(request.baseRequest!.simOptions!.randomSeed));
 		const useWasmBulkSim = await this.isWasm();
 		// A Builds request (overrides.build) sends its gear sets, and its bulk settings hold the stat constraints alone.
-		const backendBuildCandidates = !useWasmBulkSim && !!bulkSettings && !overrides.build;
-		const preparedGearSets = gearSets.map(prepareGear);
+		const backendBuildCandidates = !useWasmBulkSim && !!bulkSettings && !overrides.build && overrides.candidates === undefined;
+		let gearCandidates = sentGear.map((gear, index) => ({ index, gear: prepareGear(gear) }));
+		if (overrides.candidates) {
+			const distinctGear = new Set(
+				dedupeGearSets(
+					gearCandidates.map(({ gear }) => gear),
+					[baselineGear],
+				),
+			);
+			gearCandidates = gearCandidates.filter(({ gear }) => distinctGear.has(gear));
+			// The settings made these candidates. Sent along, they would have the native server make its own for an empty list.
+			const statConstraints = bulkSettings?.statConstraints ?? [];
+			request.bulkSettings = statConstraints.length && gearCandidates.length ? BulkSettings.create({ statConstraints }) : undefined;
+			if (!gearCandidates.length) request.reforgeRequest = undefined;
+		}
+		const bulkReforgeRequest = request.reforgeRequest;
+		const preparedGearSets = gearCandidates.map(({ gear }) => gear);
 		const frozenItemSlots =
 			bulkReforgeRequest?.settings?.freezeItemSlots && bulkReforgeRequest.settings.frozenItemSlots.length
 				? bulkReforgeRequest.settings.frozenItemSlots
@@ -661,7 +693,7 @@ export class Sim {
 					gearSets: backendBuildCandidates ? undefined : preparedGearSets,
 					candidateSpecs: preparedCandidates?.map(candidate => candidate.spec),
 					candidateGearKeys: preparedCandidates?.map(candidate => candidate.gearKey),
-					candidateIndices: preparedCandidates?.map(candidate => candidate.index),
+					candidateIndices: (preparedCandidates ?? gearCandidates).map(candidate => candidate.index),
 					db: this.db,
 					reforgeRequest: bulkReforgeRequest,
 					raidBuffs: this.raid.getBuffs(),
@@ -676,7 +708,12 @@ export class Sim {
 		const bulkGearDatabase =
 			backendBuildCandidates && bulkSettings
 				? makeBulkItemDatabaseFromSpecs(this.db, baselineGear, bulkSettings)
-				: makeBulkGearDatabase(this.db, [baselineGear, ...preparedGearSets, ...cachedOptimizedGearSets]);
+				: makeBulkGearDatabase(
+						this.db,
+						[baselineGear, ...preparedGearSets, ...cachedOptimizedGearSets],
+						[],
+						bulkSettings?.enchants.flatMap(options => options.effectIds),
+					);
 		if (bulkReforgeRequest) {
 			this.augmentDatabaseForReforge(bulkGearDatabase, bulkReforgeRequest.gemOptions);
 		}
@@ -685,7 +722,7 @@ export class Sim {
 		request.candidates =
 			bulkReforgeCacheData?.candidates ??
 			preparedCandidates?.map(candidate => ({ index: candidate.index, gear: candidate.spec })) ??
-			preparedGearSets.map((gear, index) => ({ index, gear: gear.asSpec() }));
+			gearCandidates.map(({ index, gear }) => ({ index, gear: gear.asSpec() }));
 		request.optimizedCandidates = bulkReforgeCacheData?.optimizedCandidates ?? [];
 		return { request, useWasmBulkSim, bulkReforgeCacheData };
 	}
@@ -772,7 +809,7 @@ export class Sim {
 		} catch (error) {
 			if (error instanceof SimError) throw error;
 			console.error(error);
-			throw new Error('Something went wrong running your bulk sim. Reload the page and try again.');
+			throw new Error('Something went wrong running your bulk sim. Reload the page and try again.', { cause: error });
 		} finally {
 			this.signalManager.unregisterRunning(signals);
 		}
@@ -818,11 +855,12 @@ export class Sim {
 		extendPlayerProtoWithMissingEffects(player, this.db);
 	}
 
-	private makeBulkBaseRequest(bulkSettings: BulkSettings): RaidSimRequest {
-		const baseRequest = this.makeRaidSimRequest({ precision: true });
+	// On `gear`, or on the gear worn now, whose gems the candidates take over.
+	private makeBulkBaseRequest(bulkSettings: BulkSettings, gear = this.raid.getActivePlayers()[0].getGear()): RaidSimRequest {
+		const baseRequest = this.makeRaidSimRequest({ precision: true }, false);
 		const player = baseRequest.raid!.parties[0].players[0];
 		const isEnchanter = [player.profession1, player.profession2].includes(Profession.Enchanting);
-		const baselineGear = Sim.prepareGear(this.raid.getActivePlayers()[0].getGear(), isEnchanter);
+		const baselineGear = Sim.prepareGear(gear, isEnchanter);
 		const bulkGearDatabase = makeBulkItemDatabaseFromSpecs(this.db, baselineGear, bulkSettings);
 		player.database = player.database ? Database.mergeSimDatabases(player.database, bulkGearDatabase) : bulkGearDatabase;
 		player.equipment = baselineGear.asSpec();
@@ -842,11 +880,12 @@ export class Sim {
 		return await this.workerPool.bulkCombinationCount(request);
 	}
 
-	async getBulkCandidates(bulkSettings: BulkSettings): Promise<BulkCandidatesResult> {
+	/** The gear sets the settings make of `baselineGear`, each with its gems where they fit, or of the gear worn now. */
+	async getBulkCandidates(bulkSettings: BulkSettings, baselineGear?: Gear): Promise<BulkCandidatesResult> {
 		this.requireRunnableSetup();
 
 		await this.waitForInit();
-		const baseRequest = this.makeBulkBaseRequest(bulkSettings);
+		const baseRequest = this.makeBulkBaseRequest(bulkSettings, baselineGear);
 		const request = BulkCandidatesRequest.create({
 			baseRequest,
 			bulkSettings,
