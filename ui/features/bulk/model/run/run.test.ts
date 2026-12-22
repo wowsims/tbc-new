@@ -57,13 +57,13 @@ import type { IndividualSimHost } from '@sim/sim_host';
 import { type BulkMode, patchKeyed, patchSlice } from '@sim/state/sim_store';
 import { ROUND_DEFAULT_TARGET_ERROR_PCT, ROUND_Z95 } from '@sim/wasm/rounds_constants_auto_gen';
 import { RELEASE, withRelease } from '@testing/build_info';
-import { BOTANICA, dropsDbFixture, dropSource, FREYWINN, WARP_SPLINTER } from '@testing/fixtures/bulk-drops';
+import { BOTANICA, dropsDbFixture, dropSource, WARP_SPLINTER } from '@testing/fixtures/bulk-drops';
 import { makeUIEnchant, makeUIItem } from '@testing/fixtures/protos';
 import { makeBulkPlayer, makeDropsPlayer } from '@testing/sim/bulk_player';
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 
 import { trackSimOutcome } from '../../../../tracking/utils';
-import { setDropsCombinedGain, setDropsMetric, setDropsSources, setDropsTarget } from '../drops/settings';
+import { setDropsCombinedGain, setDropsSources, setDropsTarget } from '../drops/settings';
 import { initBulk } from '../init';
 import { setBulkMode } from '../mode';
 import { compareMatrix } from '../results/compare';
@@ -184,7 +184,6 @@ const enchantsFor = (slot: ItemSlot) => (slot === ItemSlot.ItemSlotBack ? [CLOAK
 const [WORN_GEM, BEST_GEM] = [301, 302].map(id => UIGem.create({ id, name: `Gem ${id}`, color: GemColor.GemColorRed }));
 
 const WARP_SPLINTER_KEY = `drop:${BOTANICA}:${WARP_SPLINTER}`;
-const FREYWINN_KEY = `drop:${BOTANICA}:${FREYWINN}`;
 const dropItem = (id: number, type: ItemType, fields: Partial<UIItem> = {}) =>
 	makeUIItem({
 		id,
@@ -264,6 +263,10 @@ const writeSaved = <T extends object>(host: IndividualSimHost<any>, key: string,
 const writeSavedTalents = (host: IndividualSimHost<any>, talentsString: string) =>
 	writeSaved(host, SAVED_TALENTS_KEY, SavedTalents, { Fury: SavedTalents.create({ talentsString }) });
 
+const CLOAKED_GEAR = new Gear({
+	[ItemSlot.ItemSlotBack]: new EquippedItem({ item: DROP_ITEMS[0] }),
+	[ItemSlot.ItemSlotChest]: new EquippedItem({ item: DROP_ITEMS[1] }),
+});
 const BUFFED = SavedGearSet.create({ gear: RAID_GEAR.asSpec(), bonusStatsStats: STRENGTH_BONUS.toProto() });
 
 interface BatchOptions {
@@ -376,7 +379,7 @@ const batchHost = ({
 	} as unknown as IndividualSimHost<any>;
 	writeSaved(host, SAVED_KEY, SavedEncounter, { Council: SavedEncounter.create({ encounter: COUNCIL }) });
 	writeSavedTalents(host, FURY);
-	writeSaved(host, SAVED_GEAR_KEY, SavedGearSet, { Buffed: BUFFED });
+	writeSaved(host, SAVED_GEAR_KEY, SavedGearSet, { Buffed: BUFFED, Cloaked: SavedGearSet.create({ gear: CLOAKED_GEAR.asSpec() }) });
 	writeSaved(host, SAVED_SETTINGS_KEY, SavedSettings, { Healer: HEALER });
 	return host;
 };
@@ -538,6 +541,20 @@ describe('runBulkBatch', () => {
 			['', true, 180, ['', 'Healer']],
 			['Council', false, 90, ['', 'Healer']],
 		]);
+	});
+
+	it('sends each bundle’s gear set with its own enchants and with every picked enchant preset’s', async () => {
+		const host = batchHost({ bundles: [bundleOf({ gearSet: BulkGearSetRef.create({ name: 'Cloaked' }), talents: ARMS_REF })] });
+		saveEnchantPreset(host.player, { name: 'Agility', slots: [{ slot: ItemSlot.ItemSlotBack, effectIds: [CLOAK_AGILITY.effectId] }] });
+		patchBulkState(host.player, { buildEnchantPresets: ['Agility'] });
+		answerWith(echo);
+
+		await runBulkBatch(host);
+
+		// The live gear already wears the preset's enchant, so it runs once, as the baseline.
+		const backEnchant = (gear: Gear) => gear.getEquippedItem(ItemSlot.ItemSlotBack)?.enchant?.effectId ?? null;
+		expect(sent().map(({ gearSets }) => gearSets.map(backEnchant))).toEqual([[], [null, CLOAK_AGILITY.effectId]]);
+		expect(rowsOf(host)).toHaveLength(3);
 	});
 
 	it('ranks every encounter against its best set while the Current bundle is unticked, with no current row in Compare', async () => {
