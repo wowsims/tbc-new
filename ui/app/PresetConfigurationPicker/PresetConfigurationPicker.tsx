@@ -53,7 +53,7 @@ export const PresetConfigurationPicker = ({ categories }: PresetConfigurationPic
 	const tooltip = i18n.t('gear_tab.preset_configurations.tooltip');
 
 	return (
-		<div data-testid="preset-configuration-picker-root" data-saved-data-manager="">
+		<div data-testid="preset-configuration-picker-root">
 			{grouped ? (
 				<PresetGroupPicker
 					phases={collapsible.expanded ? filter.phases : []}

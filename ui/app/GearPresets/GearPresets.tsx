@@ -132,6 +132,8 @@ const GroupedGearPresets = () => {
 									group: preset.group,
 									node: (
 										<Chip
+											testId="saved-data-set-chip"
+											nameTestId="saved-data-set-name"
 											label={preset.name}
 											active={SavedGearSet.equals(gearData[index], current)}
 											disabled={!!preset.enableWhen && !preset.enableWhen(player)}
@@ -160,7 +162,7 @@ const GroupedGearPresets = () => {
 	];
 
 	return (
-		<div data-testid="preset-configuration-picker-root" data-saved-data-manager="">
+		<div data-testid="preset-configuration-picker-root">
 			<PresetGroupPicker sections={sections} phases={filter.phases} phase={filter.phase} onSelectPhase={filter.selectPhase} />
 			<PresetBuildChipTooltip id={buildTooltipId} builds={builds} />
 			{/* The default preset-gear tooltip is the BIS disclaimer, which is two `<p>`s of markup. */}
