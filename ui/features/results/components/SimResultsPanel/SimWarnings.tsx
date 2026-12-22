@@ -36,7 +36,7 @@ export const SimWarnings = ({ warnings, ready, className }: SimWarningsProps) =>
 					</Button>
 					<Tooltip
 						id={id}
-						width="w-full"
+						widthClassName="w-full"
 						place="bottom"
 						content={
 							<ul className="mb-0 ps-3 text-start">
