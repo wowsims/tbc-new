@@ -5,7 +5,7 @@ import i18n from '@i18n/config';
 import type { BulkBuildOverride, BulkEncounterSetup, BulkGearSetup, BulkPlayerSettingsSetup } from '@sim/bulk/types';
 import type { Gear } from '@sim/proto/gear';
 import type { Stats } from '@sim/proto/stats';
-import { omitDeep } from '@sim/utils/collections';
+import { keyedOnce, omitDeep } from '@sim/utils/collections';
 import { estimateBulkSimIterations } from '@sim/wasm/bulk_sim/estimate';
 
 import type { BulkBundleRun } from './bundles';
@@ -13,7 +13,6 @@ import { formatEncounterSummary } from './encounters';
 import type { BulkGearSetPick } from './gear_sets';
 import { bonusStatsKey, builtGearKey, bulkGearSetups, gearSetupsSentWith, sentGearSetupKey } from './gear_setups';
 import { rotationLabel } from './rotations';
-import { keyedOnce } from './saved_refs';
 import { settingsContentKey, settingsLabel } from './settings_entries';
 import { talentsLabel } from './talents';
 

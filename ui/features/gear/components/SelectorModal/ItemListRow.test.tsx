@@ -35,7 +35,7 @@ vi.mock('@ui-kit/hooks/useActionId', () => ({
 	useActionId: () => ({ iconUrl: 'icon-url.png', name: 'item-name', href: 'https://example.com/item', ready: true }),
 }));
 vi.mock('@sim/state/subscriptions', async () => (await import('@sim/testing')).mockSubscriptions(store.subscribe));
-vi.mock('@features/bulk/model/items', () => ({
+vi.mock('@features/bulk/model/gear/items', () => ({
 	hasBulkItem: (_player: unknown, spec: ItemSpec) => batch.hasItem(spec),
 	addBulkItem: (_player: unknown, spec: ItemSpec) => batch.addItem(spec),
 	removeBulkItem: (_player: unknown, spec: ItemSpec) => batch.removeItem(spec),

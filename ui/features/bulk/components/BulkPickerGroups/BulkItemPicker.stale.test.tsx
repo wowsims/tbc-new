@@ -33,12 +33,12 @@ vi.mock('@sim/proto/items', async () => {
 
 vi.mock('@sim/bulk/utils', async () => {
 	const actual = await vi.importActual<typeof import('@sim/bulk/utils')>('@sim/bulk/utils');
-	return { ...actual, getBulkPlayerCanDualWield: () => true };
+	return { ...actual, getBulkPlayerCanDualWield: () => true, getBulkPlayerHands: () => ({ canDualWield: true, splitsOffHand: false }) };
 });
 
 const { BulkPickerGroups } = await import('./BulkPickerGroups');
-const { createBulkGearData } = await import('../../model/gear_data');
-const { addBulkItems, loadEquippedBulkItems, seedBulkPickerGroups } = await import('../../model/items');
+const { createBulkGearData } = await import('../../model/gear/gear_data');
+const { addBulkItems, loadEquippedBulkItems, seedBulkPickerGroups } = await import('../../model/gear/items');
 
 const STORE_KEY = 7;
 

@@ -1,4 +1,4 @@
-import { Profession } from '@generated/proto/common';
+import { Faction, Profession } from '@generated/proto/common';
 import { DungeonDifficulty, RepFaction, RepLevel, UIItem as Item, UIItem_FactionRestriction } from '@generated/proto/ui';
 import { ActionId } from '@sim/proto/action_id';
 import { getPVPSeasonFromItem } from '@sim/proto/items';
@@ -130,7 +130,7 @@ describe('ItemSource', () => {
 		const item = Item.create({
 			id: 700,
 			factionRestriction: UIItem_FactionRestriction.ALLIANCE_ONLY,
-			sources: [{ source: { oneofKind: 'quest', quest: { id: 1, name: 'A Call to Arms' } } }],
+			sources: [{ source: { oneofKind: 'quest', quest: { id: 1, name: 'A Call to Arms', faction: Faction.Unknown, zoneId: 0 } } }],
 		});
 		const { getByRole, getByAltText } = mount(item);
 
@@ -142,7 +142,7 @@ describe('ItemSource', () => {
 		const item = Item.create({
 			id: 701,
 			factionRestriction: UIItem_FactionRestriction.HORDE_ONLY,
-			sources: [{ source: { oneofKind: 'quest', quest: { id: 2, name: 'For the Horde' } } }],
+			sources: [{ source: { oneofKind: 'quest', quest: { id: 2, name: 'For the Horde', faction: Faction.Unknown, zoneId: 0 } } }],
 		});
 		const { getByAltText } = mount(item);
 
@@ -153,7 +153,7 @@ describe('ItemSource', () => {
 		const item = Item.create({
 			id: 702,
 			factionRestriction: UIItem_FactionRestriction.UNSPECIFIED,
-			sources: [{ source: { oneofKind: 'quest', quest: { id: 3, name: 'Neutral Ground' } } }],
+			sources: [{ source: { oneofKind: 'quest', quest: { id: 3, name: 'Neutral Ground', faction: Faction.Unknown, zoneId: 0 } } }],
 		});
 		const { container, queryByRole } = mount(item);
 
@@ -165,7 +165,7 @@ describe('ItemSource', () => {
 		const item = Item.create({
 			id: 800,
 			sources: [
-				{ source: { oneofKind: 'soldBy', soldBy: { npcId: 1, npcName: 'Ignored Vendor', zoneId: 0 } } },
+				{ source: { oneofKind: 'soldBy', soldBy: { npcId: 1, npcName: 'Ignored Vendor', zoneId: 0, faction: Faction.Unknown } } },
 				{ source: { oneofKind: 'rep', rep: { repFactionId: REP_FACTION, repLevel: RepLevel.RepLevelRevered, factionId: 0 } } },
 			],
 		});
@@ -179,7 +179,7 @@ describe('ItemSource', () => {
 	it('links to the vendor for a soldBy source', () => {
 		const item = Item.create({
 			id: 900,
-			sources: [{ source: { oneofKind: 'soldBy', soldBy: { npcId: 5, npcName: "Sha'tari Quartermaster", zoneId: 0 } } }],
+			sources: [{ source: { oneofKind: 'soldBy', soldBy: { npcId: 5, npcName: "Sha'tari Quartermaster", zoneId: 0, faction: Faction.Unknown } } }],
 		});
 		const { container, getByRole } = mount(item);
 

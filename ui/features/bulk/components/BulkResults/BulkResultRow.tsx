@@ -1,5 +1,6 @@
 import { GearChangeIcon } from '@features/gear/components/GearChangeIcon';
 import { ItemDetailCell } from '@features/gear/components/ItemCell';
+import { GEAR_TAB_ID, useActivateTab } from '@features/hooks/useActivateTab';
 import { ItemSlot, ItemSpec } from '@generated/proto/common';
 import i18n from '@i18n/config';
 import type { BulkRankedResult, BulkResults } from '@sim/bulk/types';
@@ -11,7 +12,6 @@ import { formatDeltaText, formatSignificance, formatToNumber } from '@sim/utils/
 import { stDevToConf95, zTest } from '@sim/utils/math';
 import { Button } from '@ui-kit/Button';
 import { Pill } from '@ui-kit/Pill';
-import { useActivateTab } from '@ui-kit/tab_activation';
 import { toastManager } from '@ui-kit/Toast';
 import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
 import { toneTextClass } from '@ui-kit/utils/css';
@@ -22,8 +22,8 @@ import { rowGearLabel } from '../../model/builds/gear_setups';
 import { rotationLabel } from '../../model/builds/rotations';
 import { settingsLabel } from '../../model/builds/settings_entries';
 import { talentsLabel } from '../../model/builds/talents';
-import { type BulkEquipped, bulkResultKey, equipBulkResult } from '../../model/results';
-import { rowIterations } from '../../model/tie_chains';
+import { type BulkEquipped, bulkResultKey, equipBulkResult } from '../../model/results/results';
+import { rowIterations } from '../../model/results/tie_chains';
 import { BulkSetupLabel, type BulkSetupLabels, BulkSetupLines } from '../BulkSetupLabel';
 
 export interface BulkResultRowProps {
@@ -122,7 +122,10 @@ export const BulkResultRow = ({ result, results }: BulkResultRowProps) => {
 								<span className="text-sm text-muted" {...tooltipAnchorProps(marginTooltipId)}>
 									{' ±' + formatToNumber(plusMinusDps, { maximumFractionDigits: 0 })}
 								</span>
-								<Tooltip id={marginTooltipId} content={i18n.t('bulk_tab.results.margin_of_error')} />
+								<Tooltip
+									id={marginTooltipId}
+									content={i18n.t('bulk_tab.results.margin_of_error', { metric: i18n.t('sidebar.results.metrics.dps.label') })}
+								/>
 							</>
 						)}
 						<div className="mb-0 flex items-end font-normal" data-testid="results-reference">
@@ -192,7 +195,7 @@ export const BulkResultRow = ({ result, results }: BulkResultRowProps) => {
 					data-testid="bulk-equip-btn"
 					onClick={() => {
 						const equipped = equipBulkResult(host, result);
-						activateTab('gear-tab');
+						activateTab(GEAR_TAB_ID);
 						toastManager.add({ variant: 'success', body: equippedToast(equipped) });
 					}}>
 					{i18n.t('bulk_tab.results.equip_button')}

@@ -13,8 +13,8 @@ import { gearSetupLabel } from '../../model/builds/gear_setups';
 import { rotationLabel } from '../../model/builds/rotations';
 import { settingsLabel } from '../../model/builds/settings_entries';
 import { talentsLabel } from '../../model/builds/talents';
-import { changedItemLabels, compareMatrix, type GainTint, type MatrixCell } from '../../model/compare';
-import { formatBulkDps } from '../../model/format';
+import { changedItemLabels, compareMatrix, type GainTint, type MatrixCell } from '../../model/results/compare';
+import { formatBulkDps } from '../../model/results/format';
 import { type BulkSetupLabels, BulkSetupLines } from '../BulkSetupLabel';
 
 const t = (key: string, options: Record<string, unknown> = {}) => i18n.t(`bulk_tab.compare.${key}`, options);
@@ -36,7 +36,8 @@ const TINT_CLASSES: Record<GainTint, string> = {
 };
 const TINTS: GainTint[] = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5];
 
-const gainLabel = (gainPct: number) => formatToPercent(gainPct, { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' });
+const gainLabel = (gainPct: number | null) =>
+	gainPct === null ? '' : formatToPercent(gainPct, { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' });
 
 // The rank and DPS with the fight-to-fight spread, the ± the sim results card shows, then the gain over the reference:
 // the current gear, or the encounter's best set when the batch did not sim the current setup. The percentage is the
@@ -45,9 +46,10 @@ const cellTooltip = ({ result, rank, gainPct }: MatrixCell, entry: BulkEncounter
 	const base = entry.results.originalGearResults.dpsMetrics;
 	const { avg, stdev } = result.dpsMetrics;
 	const dps = formatBulkDps(avg);
+	const metric = i18n.t('sidebar.results.metrics.dps.label');
 	const spread = t('readout_spread', { spread: formatToNumber(stdev, { maximumFractionDigits: 0 }) });
-	if (rank === null) return `${t('readout_current', { dps })} ${spread}`;
-	return `${t('readout_rank', { rank, dps })} ${spread} · ${formatDeltaText(base.avg, avg, 2, undefined, true).text} (${gainLabel(gainPct)})`;
+	if (rank === null) return `${t('readout_current', { dps, metric })} ${spread}`;
+	return `${t('readout_rank', { rank, dps, metric })} ${spread} · ${formatDeltaText(base.avg, avg, 2, undefined, true).text}${gainPct === null ? '' : ` (${gainLabel(gainPct)})`}`;
 };
 
 // A set that changes no item (current gear under another talent setup) says so, as the result rows do.

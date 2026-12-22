@@ -18,7 +18,7 @@ import { ROUND_BLOCK_ITERATIONS, ROUND_FLOOR_ITERATIONS, ROUND_FORECAST_FLOOR_IT
 import { runSingleSim } from './single_sim';
 
 // The first player's metric the precision names, at the index MetricIndex in sim/core/rounds/metrics.go gives it.
-const metricField = (metric: PrecisionMetric) => {
+export const metricField = (metric: PrecisionMetric) => {
 	switch (metric) {
 		case PrecisionMetric.PrecisionMetricHps:
 			return 'hps';

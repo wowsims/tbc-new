@@ -20,6 +20,8 @@ export enum SimRequest {
 	roundDecide = 'roundDecide',
 	resolvePresims = 'resolvePresims',
 	abortById = 'abortById',
+	simlParse = 'simlParse',
+	simlPrint = 'simlPrint',
 
 	// A Batch ranking's session, held in one wasm worker.
 	bulkRankingOpen = 'bulkRankingOpen',

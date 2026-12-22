@@ -1,4 +1,4 @@
-import { DistributionMetrics } from '@generated/proto/api';
+import { DistributionMetrics, type PrecisionMetric } from '@generated/proto/api';
 import type { APLRotation } from '@generated/proto/apl';
 import type { Encounter, UnitStats } from '@generated/proto/common';
 import type { SavedSettings } from '@generated/proto/ui';
@@ -22,6 +22,8 @@ export interface TopGearResult {
 	gear: Gear;
 	dpsMetrics: DistributionMetrics;
 	pairedErrorToBaseline?: number;
+	/** The mean paired difference to the baseline in the ranked metric over the iterations `pairedErrorToBaseline` pairs. */
+	pairedDiffToBaseline?: number;
 	tieGroup?: number;
 }
 
@@ -38,6 +40,8 @@ export interface BulkGearSetup {
 	gear: Gear;
 	/** Set on a setup a request sends without its ring enchants: the gear it holds, which its result rows carry. */
 	ownGear?: Gear;
+	/** The gear set's own gear, before the enchant presets' enchants. */
+	gearSetGear?: Gear;
 	bonusStats: Stats;
 	/** The name the user gave the Builds bundle that sends it. It is absent when that bundle has none. */
 	bundle?: string;
@@ -83,6 +87,11 @@ export interface BulkSimOverrides {
 	/** The gear the request sims as its baseline in place of the live gear. It is absent in Gear mode and on a Builds batch's reference request. */
 	baselineGear?: Gear;
 	/**
+	 * Sent in place of the generated ones, their ring enchants stripped without Enchanting. An empty list sends no candidate
+	 * and generates none. A candidate that repeats the baseline is dropped.
+	 */
+	candidates?: readonly Gear[];
+	/**
 	 * A Builds request that sends `baselineGear` among its candidates: the lowest-index one the gem pre-pass and the stat
 	 * constraints keep is the baseline (BulkSimRequest.baseline_from_candidates). It is absent on the reference request.
 	 */
@@ -92,6 +101,12 @@ export interface BulkSimOverrides {
 	 * A cap that covers every candidate skips culling.
 	 */
 	topResults?: number;
+	/** Ranks every candidate against the baseline alone and returns every one, each at its own count. `topResults` goes unread. */
+	rankToBaseline?: boolean;
+	/** The Target ± in percent the request runs to, whatever Simulate's precision mode and target. */
+	targetErrorPct?: number;
+	/** The metric the candidates rank on. It is DPS when absent. */
+	rankingMetric?: PrecisionMetric;
 }
 
 export interface BulkPickerEntry {
@@ -110,7 +125,18 @@ export interface BulkRankedResult extends TopGearResult {
 	settings: BulkPlayerSettingsSetup | null;
 }
 
+/**
+ * The gems of the gear a Drops run measures every item against:
+ * - `regemmed`: the worn gear after the gem optimizer, within the stat constraints.
+ * - `regemmed_unconstrained`: the same without the stat constraints, which no gems could meet.
+ * - `failed`: the worn gear as it is, since the gem optimizer found no result.
+ * - `worn`: the worn gear as it is, with no gem optimizer to run.
+ */
+export type BulkBaselineGems = 'regemmed' | 'regemmed_unconstrained' | 'failed' | 'worn';
+
 export interface BulkResults {
+	/** The metric the requests ranked on (`BulkSimOverrides.rankingMetric`), which every row's `dpsMetrics` measure. */
+	metric: PrecisionMetric;
 	chains: BulkRankedResult[][];
 	/** The row every gain is measured against: the current gear's, or the best row when the batch did not sim the current setup. */
 	originalGearResults: BulkRankedResult;
@@ -123,6 +149,8 @@ export interface BulkResults {
 	/** Gear sets dropped for failing a stat constraint, out of the `checkedByConstraints` the check examined. */
 	skippedByConstraints: number;
 	checkedByConstraints: number;
+	/** Set on a Drops run, whose baseline `originalGearResults` holds in the gear it was simmed in. */
+	baselineGems?: BulkBaselineGems;
 }
 
 export interface BulkEncounterResults {
@@ -133,4 +161,20 @@ export interface BulkEncounterResults {
 	duration: number;
 	durationVariation: number;
 	results: BulkResults;
+}
+
+/** One Drops source card's upgrades simmed together as one gear set, in a request of its own. */
+export interface BulkDropsCombined {
+	/** The items the set wears, best gain first. */
+	itemIds: readonly number[];
+	/** The card's upgrades a slot or Unique-Equipped conflict kept out of the set. */
+	leftOutIds: readonly number[];
+	/** The set's paired difference in the ranked metric to that request's own baseline. */
+	gain: number;
+	/** The gain's 95% confidence margin from its paired error, or 0 on a row the sim could not pair. */
+	margin: number;
+	/** That baseline's average of the ranked metric. */
+	baselineAvg: number;
+	/** The set met no stat constraint once regemmed, so it has no result: `gain`, `margin` and `baselineAvg` are 0, and the card shows no figure. */
+	failsConstraints?: boolean;
 }

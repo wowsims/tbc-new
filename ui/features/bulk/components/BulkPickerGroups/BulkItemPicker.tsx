@@ -14,9 +14,9 @@ import clsx from 'clsx';
 import { useId } from 'react';
 
 import { useBulkState } from '../../hooks/useBulkState';
-import { createBulkGearData } from '../../model/gear_data';
-import { removeBulkItemByIndex } from '../../model/items';
-import { frozenItemSlot, isBatchCopyOfWorn } from '../../model/picker_groups';
+import { createBulkGearData } from '../../model/gear/gear_data';
+import { removeBulkItemByIndex } from '../../model/gear/items';
+import { frozenItemSlot, isBatchCopyOfWorn } from '../../model/gear/picker_groups';
 
 export interface BulkItemPickerProps {
 	bulkSlot: BulkSimItemSlot;

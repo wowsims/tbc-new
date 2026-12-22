@@ -1,4 +1,4 @@
-import { addBulkItem, hasBulkItem, removeBulkItem } from '@features/bulk/model/items';
+import { addBulkItem, hasBulkItem, removeBulkItem } from '@features/bulk/model/gear/items';
 import { ItemSlot, ItemSpec } from '@generated/proto/common';
 import { UIItem as Item } from '@generated/proto/ui';
 import { useSimHost } from '@sim/context/SimHostContext';

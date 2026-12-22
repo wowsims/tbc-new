@@ -3,7 +3,7 @@ import type { ProgressTrackerHandle } from '@ui-kit/ProgressTrackerDialog';
 import { ProgressTrackerDialog } from '@ui-kit/ProgressTrackerDialog';
 import { useEffect, useRef, useState } from 'react';
 
-import { cancelBulkBatch, subscribeBulkProgress } from '../../model/run';
+import { cancelBulkBatch, subscribeBulkProgress } from '../../model/run/run';
 import { BulkProgressMessage } from './BulkProgressMessage';
 import { BulkProgressSteps } from './BulkProgressSteps';
 

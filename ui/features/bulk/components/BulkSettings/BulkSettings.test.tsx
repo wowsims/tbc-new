@@ -14,7 +14,7 @@ vi.mock('@sim/bulk/utils', async () => {
 	const actual = await vi.importActual<typeof import('@sim/bulk/utils')>('@sim/bulk/utils');
 	return { ...actual, getBulkPlayerCanDualWield: () => true, getBulkFreezeWeaponTypes: () => [] };
 });
-vi.mock('../../model/run', () => ({ runBulkBatch: vi.fn() }));
+vi.mock('../../model/run/run', () => ({ runBulkBatch: vi.fn() }));
 // Gear mode unless a test hands the run card a Builds plan's count.
 const buildsPlan = vi.hoisted(() => vi.fn((): unknown => null));
 vi.mock('../../context/BulkBuildsContext', () => ({ useBulkBuildsPlan: buildsPlan }));

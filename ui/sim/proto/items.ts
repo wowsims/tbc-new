@@ -1,11 +1,24 @@
 // What a player may equip: item and enchant eligibility, weapon-type rules and
 // the gear identity keys the reforge cache is keyed on.
-import { EnchantType, EquipmentSpec, HandType, ItemSlot, ItemType, Profession, RangedWeaponType, Spec, Stat, WeaponType } from '@generated/proto/common';
+import {
+	EnchantType,
+	EquipmentSpec,
+	HandType,
+	ItemRandomSuffix,
+	ItemSlot,
+	ItemType,
+	Profession,
+	RangedWeaponType,
+	Spec,
+	Stat,
+	WeaponType,
+} from '@generated/proto/common';
 import { UIEnchant as Enchant, UIGem as Gem, UIItem as Item } from '@generated/proto/ui';
 
 import { PlayerSpec } from '../player/player_spec';
 import { PlayerSpecs } from '../player/specs';
 import { intersection, swap } from '../utils/collections';
+import type { Gear } from './gear';
 import { Stats } from './stats';
 
 export function isSharpWeaponType(weaponType: WeaponType): boolean {
@@ -95,6 +108,30 @@ export const getPVPSeasonFromItem = (item: Item) => {
 	return pvpSeasonFromName[seasonName] || undefined;
 };
 
+export const baseIlvl = (item: Item): number => item.scalingOptions?.[0]?.ilvl || item.ilvl;
+
+// The stats an item adds by itself at its base item level (scaling option 0), against a mob type included, and those its
+// effects grant, whatever triggers them.
+export function itemGrantedStats(item: Item): Set<Stat> {
+	const base = item.scalingOptions[0];
+	const granted = [base?.stats ?? {}, ...(base?.mobTypeStats ?? []).map(entry => entry.stats)].flatMap(stats =>
+		Object.entries(stats)
+			.filter(([, value]) => value > 0)
+			.map(([stat]) => Number(stat) as Stat),
+	);
+	return new Set([...granted, ...item.effectStats]);
+}
+
+// The stats a stat array holds above zero.
+export const carriedStats = (values: ReadonlyArray<number>): Stat[] => values.flatMap((value, stat) => (value > 0 ? [stat as Stat] : []));
+
+// Whether the item carries every one of the stats: by itself or its effects, or together with one of the random suffixes it can roll.
+export function itemCarriesStats(item: Item, suffixes: ReadonlyArray<ItemRandomSuffix>, stats: ReadonlyArray<Stat>): boolean {
+	const granted = itemGrantedStats(item);
+	const covers = (suffixStats: ReadonlyArray<Stat>) => stats.every(stat => granted.has(stat) || suffixStats.includes(stat));
+	return suffixes.length ? suffixes.some(suffix => covers(carriedStats(suffix.stats))) : covers([]);
+}
+
 const itemTypeToSlotsMap: Partial<Record<ItemType, Array<ItemSlot>>> = {
 	[ItemType.ItemTypeUnknown]: [],
 	[ItemType.ItemTypeHead]: [ItemSlot.ItemSlotHead],
@@ -155,6 +192,10 @@ export function getEligibleEnchantSlots(enchant: Enchant): Array<ItemSlot> {
 			throw new Error('Could not find item slots for enchant: ' + Enchant.toJsonString(enchant));
 		})
 		.flat();
+}
+
+export function isOffHandOnlyEnchant(enchant: Enchant): boolean {
+	return enchant.enchantType === EnchantType.EnchantTypeShield || enchant.enchantType === EnchantType.EnchantTypeOffHand;
 }
 
 export function enchantAppliesToItem(enchant: Enchant, item: Item): boolean {
@@ -226,6 +267,9 @@ export function getGearKeyWithGems(spec: EquipmentSpec): string {
 		spec.items.map((_, slot) => slot),
 	);
 }
+
+/** What tells two sets of gear apart in Upgrades: every gem counts, see getGearKeyWithGems. */
+export const gearIdentityKey = (gear: Gear): string => getGearKeyWithGems(gear.asSpec());
 
 /**
  * Cache key for a gem-optimizer result: everything the result's stats depend on. Which socket

@@ -12,7 +12,7 @@ import { useBulkMode } from '@features/bulk/hooks/useBulkMode';
 import { useBulkResults } from '@features/bulk/hooks/useBulkResults';
 import { useBulkResultSelection } from '@features/bulk/hooks/useBulkResultSelection';
 import { useBulkState } from '@features/bulk/hooks/useBulkState';
-import { addBulkItems, clearBulkItems } from '@features/bulk/model/items';
+import { addBulkItems, clearBulkItems } from '@features/bulk/model/gear/items';
 import { SelectorModal } from '@features/gear/components/SelectorModal';
 import { OpenSelectorModalContext, useSelectorModalState } from '@features/gear/hooks/useSelectorModal';
 import { BulkGearImporterDialog } from '@features/import-export';
@@ -27,6 +27,9 @@ import { TabNav, TabPanel, TabPanels } from '@ui-kit/TabNav';
 import { TabPanelColumns } from '@ui-kit/TabPanelColumns';
 import { LocaleHtml } from '@ui-kit/Tooltip';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+
+import { UpgradesRunPanel, useUpgradesRunSlot } from '../UpgradesRunSlot';
 
 const PANES = [
 	{ id: 'bulkSetupTab', labelKey: 'bulk_tab.tabs.setup' },
@@ -46,6 +49,8 @@ export const BulkTabBody = () => {
 	const [importOpen, setImportOpen] = useState(false);
 	const [selectedEncounter, selectEncounter] = useBulkResultSelection();
 	const selector = useSelectorModalState();
+	// The run panel goes in the sidebar's or the dock's slot, and beside the panes in a shell that mounts neither.
+	const runSlot = useUpgradesRunSlot();
 	const resultsMode = useRef(builds);
 	// Starting a run clears its mode's results and drops back to setup. Finishing one opens the results. Switching modes
 	// swaps the results shown and keeps the pane.
@@ -113,7 +118,7 @@ export const BulkTabBody = () => {
 						</TabPanels>
 					</Tabs.Root>
 				</TabPanelColumns.Left>
-				<BulkSettings />
+				{runSlot ? createPortal(<UpgradesRunPanel />, runSlot) : <BulkSettings />}
 			</BulkBuildsProvider>
 			{importOpen && <BulkGearImporterDialog open onOpenChange={setImportOpen} />}
 			<SelectorModal state={selector} id="bulk-selector-modal" rail={false} />

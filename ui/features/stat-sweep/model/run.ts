@@ -1,8 +1,9 @@
-import { ErrorOutcomeType, PrecisionMetric, type Raid as RaidProto, type StatSweepLane, StatSweepRequest, StatSweepTarget } from '@generated/proto/api';
+import { ErrorOutcomeType, type Raid as RaidProto, type StatSweepLane, StatSweepRequest, StatSweepTarget } from '@generated/proto/api';
 import type { Spec } from '@generated/proto/common';
 import i18n from '@i18n/config';
 import { saveRun, type StatSweepRecord } from '@sim/cache/stat_sweep_history';
 import { Stats, type UnitStat } from '@sim/proto/stats';
+import { PRECISION_METRICS } from '@sim/settings/display_metrics';
 import type { PrecisionSettings } from '@sim/settings/precision';
 import { type Sim, SimError } from '@sim/sim';
 import { SimRunKind, type StatSweepMetric } from '@sim/state/sim_store';
@@ -59,14 +60,6 @@ export interface StatSweepCallbacks {
 	/** A stat's run once it ends. One with no finished step is not saved. */
 	onRunEnd: (run: StatSweepRecord) => void;
 }
-
-const PRECISION_METRICS: Record<StatSweepMetric, PrecisionMetric> = {
-	dps: PrecisionMetric.PrecisionMetricDps,
-	hps: PrecisionMetric.PrecisionMetricHps,
-	tps: PrecisionMetric.PrecisionMetricTps,
-	dtps: PrecisionMetric.PrecisionMetricDtps,
-	tmi: PrecisionMetric.PrecisionMetricTmi,
-};
 
 // A copy of `raid` that shares everything but the first player's bonus stats.
 const withFirstPlayerBonus = (raid: RaidProto, bonusStats: Stats): RaidProto => {

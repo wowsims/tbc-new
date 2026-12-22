@@ -9,7 +9,7 @@ import { NumberPicker } from '@ui-kit/NumberPicker';
 import type { NumberPickerConfig } from '@ui-kit/NumberPicker/types';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { addBulkItem } from '../../model/items';
+import { addBulkItem } from '../../model/gear/items';
 import { type BulkSearchResult, byIlvlDescending, MAX_SEARCH_RESULTS, searchBulkItems } from '../../model/search';
 import { BulkItemSearchRow } from './BulkItemSearchRow';
 

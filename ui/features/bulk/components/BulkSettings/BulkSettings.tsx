@@ -9,18 +9,18 @@ import { Accordion, AccordionItem } from '@ui-kit/Accordion';
 import { Button } from '@ui-kit/Button';
 import { EnumPicker } from '@ui-kit/EnumPicker';
 import { TabPanelColumns } from '@ui-kit/TabPanelColumns';
-import { useEffect } from 'react';
+import { type ReactNode, useEffect } from 'react';
 
 import { useBulkBuildsPlan } from '../../context/BulkBuildsContext';
 import { useBulkMode } from '../../hooks/useBulkMode';
 import { BULK_SETTINGS_GROUP, useBulkSettingsGroups } from '../../hooks/useBulkSettingsGroups';
 import { useBulkState } from '../../hooks/useBulkState';
-import { bulkCombinationsLimit, bulkIterationsLimit } from '../../model/limits';
-import { frozenItemSlot } from '../../model/picker_groups';
-import { runBulkBatch } from '../../model/run';
-import { canRunBatch, canRunBuildsBatch } from '../../model/selectors';
-import { setBulkFrozenItem, setBulkFrozenWeaponSlot } from '../../model/settings';
-import { bulkTopResults } from '../../model/top_results';
+import { frozenItemSlot } from '../../model/gear/picker_groups';
+import { setBulkFrozenItem, setBulkFrozenWeaponSlot } from '../../model/gear/settings';
+import { bulkCombinationsLimit, bulkIterationsLimit } from '../../model/run/limits';
+import { runBulkBatch } from '../../model/run/run';
+import { bulkTopResults } from '../../model/run/top_results';
+import { bulkGearIterations, canRunBatch, canRunBuildsBatch } from '../../model/selectors';
 import { BulkStatConstraints } from '../BulkStatConstraints';
 import { BulkTopResultsField } from './BulkTopResultsField';
 import { CombinationsCount } from './CombinationsCount';
@@ -51,7 +51,26 @@ const FROZEN_PAIRS: readonly FrozenPair[] = [
 	},
 ];
 
-export const BulkSettings = () => {
+export interface BulkSettingsDockParts {
+	/** The run button, with the Target ± cog beside it when there is one. */
+	action: ReactNode;
+	summary: ReactNode;
+	/** The run card and everything under it. */
+	panel: ReactNode;
+}
+
+export interface BulkSettingsDock {
+	layout: (parts: BulkSettingsDockParts) => ReactNode;
+	/** Called on a press of the run button. */
+	onRunStart: () => void;
+}
+
+export interface BulkSettingsProps {
+	/** The phone dock, which lays the parts out itself, or null in the sidebar. This panel does not read it yet. */
+	dock?: BulkSettingsDock | null;
+}
+
+export const BulkSettings = (_props: BulkSettingsProps) => {
 	const host = useSimHost();
 	const player = usePlayer();
 	const frozenItems = useBulkState(slice => slice.frozenItems);
@@ -65,7 +84,7 @@ export const BulkSettings = () => {
 	// gates on the combinations limit alone, and past the iterations limit the count only warns.
 	const iterationsLimit = powerTools ? bulkIterationsLimit(player.sim.isNative) : Number.POSITIVE_INFINITY;
 	const canRunGear = useBulkState(slice =>
-		canRunBatch(slice, bulkCombinationsLimit(player.sim.isNative), iterationsLimit, bulkTopResults(powerTools, slice)),
+		canRunBatch(slice, bulkCombinationsLimit(player.sim.isNative), iterationsLimit, bulkGearIterations(slice, bulkTopResults(powerTools, slice))),
 	);
 	const canRun = builds ? ready && canRunBuildsBatch(isRunning, builds, bulkCombinationsLimit(player.sim.isNative), iterationsLimit) : canRunGear;
 	const gear = usePlayerStore('gear');
@@ -100,7 +119,7 @@ export const BulkSettings = () => {
 					<CombinationsCount builds={builds} ready={ready} />
 					{powerTools && <BulkTopResultsField />}
 					<Button data-testid="bulk-settings-btn" disabled={!canRun} onClick={() => void runBulkBatch(host)}>
-						{i18n.t('bulk_tab.actions.simulate_batch')}
+						{i18n.t(builds ? 'bulk_tab.actions.simulate_builds' : 'bulk_tab.actions.simulate_batch')}
 					</Button>
 					<Accordion value={openGroups} onValueChange={setOpenGroups}>
 						<AccordionItem

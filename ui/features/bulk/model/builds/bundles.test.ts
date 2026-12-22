@@ -153,7 +153,7 @@ describe('bundle pickers and labels', () => {
 		const options = bundleOptions(PARTS);
 
 		expect(options.gearSets.map(option => [option.ref.name, option.ref.preset, option.ref.group ?? '', option.label])).toEqual([
-			['', false, '', 'Current Gear'],
+			['', false, '', 'Current gear'],
 			['Pre-BiS', true, 'Fury', 'Pre-BiS (Fury)'],
 			['Pre-BiS', true, 'Arms', 'Pre-BiS (Arms)'],
 			['Live copy', false, '', 'Live copy'],
@@ -184,7 +184,7 @@ describe('bundle pickers and labels', () => {
 		expect(bulkBundleList(CURRENT, PARTS, [FURY, bundle({ gearSet: gearRef('Raid') }), bundle({})], true).map(row => row.label)).toEqual([
 			'Pre-BiS (Fury) · Fury · Fury APL · Pre-BiS - Fury',
 			'Raid · Current talents · Current rotation · Current settings',
-			'Current Gear · Current talents · Current rotation · Current settings',
+			'Current gear · Current talents · Current rotation · Current settings',
 		]);
 	});
 
@@ -522,7 +522,7 @@ describe('gear presets across phases', () => {
 
 	it('keeps two presets of one name and group in two phases apart, each named with its phase', () => {
 		expect(bundleOptions(PHASED_PARTS).gearSets.map(option => [option.ref.phase ?? 0, option.label])).toEqual([
-			[0, 'Current Gear'],
+			[0, 'Current gear'],
 			[1, 'BIS (Fury, Phase 1)'],
 			[3, 'BIS (Fury, Phase 3)'],
 			[1, 'Preraid (Fury, Phase 1)'],

@@ -29,12 +29,16 @@ func BulkCombinationCount(request *proto.BulkCombinationCountRequest) *proto.Bul
 
 	rawCombinations := generator.rawCombinationsCount()
 	matchingCombinations := rawCombinations
+	// Batch shows the default top results, so the estimate counts those. Single changes rank against the baseline alone.
+	iterations := estimateBulkSimIterations(matchingCombinations, min(BulkSimDefaultTopResults, matchingCombinations))
+	if request.GetBulkSettings().GetSingleChange() {
+		iterations = estimateRankToBaselineIterations(matchingCombinations)
+	}
 
 	return &proto.BulkCombinationCountResult{
 		RawCombinations: int32(rawCombinations),
 		Combinations:    int32(matchingCombinations),
-		// Batch shows the default top results, so the estimate counts those.
-		Iterations: float64(estimateBulkSimIterations(matchingCombinations, min(BulkSimDefaultTopResults, matchingCombinations))),
+		Iterations:      float64(iterations),
 	}
 }
 

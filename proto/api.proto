@@ -619,6 +619,12 @@ message BulkSimRequest {
 	// candidate is dropped as the base request's gear. The result's baseline carries the kept candidate's index; with
 	// none kept, the result has no baseline and no ranking.
 	bool baseline_from_candidates = 10;
+	// Ranks every candidate against the baseline alone, and returns every one; all_results and top_results are not
+	// read then. A candidate leaves once its paired difference to the baseline is clear or measured to the tie margin,
+	// so each row ends at its own count.
+	bool rank_to_baseline = 11;
+	// The metric the candidates rank on. DPS reads the raid's, the others the first player's. DTPS and TMI rank lowest first.
+	PrecisionMetric ranking_metric = 12;
 }
 
 // RPC ReforgeOptimize
@@ -1099,6 +1105,11 @@ message ProgressMetrics {
 	int32 total_pairs = 23; // The same: the adjacent pairs of shown rows plus one for each candidate still live outside them.
 }
 
+message BulkEnchantSlotOptions {
+	ItemSlot slot = 1;
+	repeated int32 effect_ids = 2;
+}
+
 message BulkSettings {
 	repeated ItemSpec items = 1;
 	// Unread since Batch runs on the ranking, which finishes at the run's own precision. Kept, as saved settings carry it.
@@ -1116,6 +1127,12 @@ message BulkSettings {
 
 	// Only combinations whose final stats satisfy every constraint are simmed.
 	repeated BulkStatConstraint stat_constraints = 14;
+	// Each candidate is the worn gear with one item from items put on: a ring or trinket in either slot, a weapon in
+	// either hand, where the other worn weapon may change hands. Enchants pool onto that item only, and the freeze
+	// fields are not read.
+	bool single_change = 15;
+	// Enchants to cross with the candidate items, per slot. Finger1 serves both fingers.
+	repeated BulkEnchantSlotOptions enchants = 16;
 }
 
 enum BulkStatConstraintOp {
@@ -1169,6 +1186,9 @@ message BulkGearResult {
 	// share seed sequences, so this paired error is far tighter than the per-result stdev. 0 when the difference has no
 	// spread.
 	double paired_error_to_baseline = 5;
+	// The mean per-iteration difference in the ranked metric (this result - baseline) over the iterations
+	// paired_error_to_baseline pairs, in the metric's unit.
+	double paired_diff_to_baseline = 7;
 	// Counted from 1 in rank order. A row whose order against the first row of the group above is not clear, at
 	// BulkRankingSettleZ paired standard errors, takes that group's number and shows as tied with that row.
 	int32 tie_group = 8;

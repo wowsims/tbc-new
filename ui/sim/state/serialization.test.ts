@@ -9,7 +9,12 @@ import type { Player } from '../player/player';
 import { Stats } from '../proto/stats';
 import { staleTargetInputsFixture } from '../raid/testing';
 import type { Sim } from '../sim';
-import { applyIndividualSimSettings, type IndividualSimSerializationContext, individualSimSettingsToProto } from './serialization';
+import {
+	applyIndividualSimSettings,
+	type IndividualSimSerializationContext,
+	individualSimSettingsCategories,
+	individualSimSettingsToProto,
+} from './serialization';
 
 type RefStatKind = 'dpsRefStat' | 'healRefStat' | 'tankRefStat';
 
@@ -96,5 +101,16 @@ describe('the encounter in the settings envelope', () => {
 		]);
 
 		fixture.expectRepaired(encounter);
+	});
+});
+
+describe('individualSimSettingsCategories', () => {
+	it('names the batch only for settings that carry one, which an export from before it does not', () => {
+		const old = IndividualSimSettings.fromJsonString('{"apiVersion":1,"player":{"equipment":{}},"settings":{}}');
+		expect(old.batch).toBeUndefined();
+		expect(individualSimSettingsCategories(old)).toEqual([SimSettingCategories.Gear, SimSettingCategories.UISettings]);
+
+		old.batch = {};
+		expect(individualSimSettingsCategories(old)).toContain(SimSettingCategories.Batch);
 	});
 });

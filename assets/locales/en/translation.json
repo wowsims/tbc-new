@@ -35,7 +35,8 @@
 			"delete_title": "Delete saved {{label}}",
 			"delete_confirm": "Delete saved {{label}} '{{name}}'?",
 			"choose_name": "Choose a label for your saved {{label}}!",
-			"name_exists": "{{label}} with name {{name}} already exists."
+			"name_exists": "{{label}} with name {{name}} already exists.",
+			"save_title": "Save {{label}}"
 		},
 		"melee": "Melee",
 		"any": "Any",
@@ -244,7 +245,12 @@
 		},
 		"copy_button": {
 			"default_text": "Copy to Clipboard",
-			"copied": "Copied"
+			"copied": "Copied",
+			"manual_copy": "The browser blocked the clipboard. Copy the text below by hand."
+		},
+		"code_text_area": {
+			"position_one": "Ln {{line}}, Col {{column}} · {{count}} line",
+			"position_other": "Ln {{line}}, Col {{column}} · {{count}} lines"
 		},
 		"list_picker": {
 			"new_item": "New {{itemLabel}}",
@@ -273,6 +279,17 @@
 			"debuffs": "Debuffs",
 			"reforge_settings": "Suggest Gem Settings"
 		},
+		"close": "Close",
+		"release_info": {
+			"game_version": "Game {{version}}",
+			"built": "Built {{date}}",
+			"commit_link": "View commit {{commit}} on GitHub",
+			"sim_build": "Sim build",
+			"changed": "Changed {{date}}",
+			"details": "Release details",
+			"presets": "{{spec}} presets",
+			"engine": "{{spec}} engine"
+		},
 		"precision": {
 			"label": "Precision",
 			"mode_iterations": "Iterations",
@@ -280,6 +297,11 @@
 			"iterations": "Iterations",
 			"max_multiplier": "Max ×",
 			"max_multiplier_none": "None"
+		},
+		"progress": {
+			"status": "Status",
+			"done": "Done",
+			"running": "Running"
 		}
 	},
 	"sim": {
@@ -315,6 +337,15 @@
 			"confirm_title": "Simulation Failure:",
 			"confirm_message": "Press Ok to file crash report",
 			"report_title": "Crash Report"
+		},
+		"run_errors": {
+			"raid_empty": "Raid is empty! Try adding some players first.",
+			"no_targets": "Encounter has no targets! Try adding some targets first.",
+			"sim_failed": "Something went wrong running your sim. Reload the page and try again.",
+			"bulk_candidates_failed": "Failed to build bulk candidates",
+			"bulk_sim_failed": "Something went wrong running your bulk sim. Reload the page and try again.",
+			"stat_weights_failed": "Something went wrong calculating your stat weights. Reload the page and try again.",
+			"browser_unsupported": "This browser does not support DecompressionStream; the in-browser sim requires a current browser version."
 		}
 	},
 	"gear_tab": {
@@ -350,13 +381,30 @@
 			"filters": {
 				"title": "Filters",
 				"general": "General",
-				"min_ilvl": "Min ILvl",
-				"max_ilvl": "Max ILvl",
+				"min_ilvl": "Min Item Level",
+				"max_ilvl": "Max Item Level",
 				"faction_restrictions": "Faction Restrictions",
 				"source": "Source",
 				"raids": "Raids",
+				"reset": "Restore defaults",
+				"stats": {
+					"title": "Stats",
+					"label": "Has every stat"
+				},
+				"quality": {
+					"title": "Quality",
+					"label": "Any of these qualities"
+				},
+				"bonus": {
+					"title": "Bonus",
+					"mob_type": "Against mob type",
+					"any": "Any",
+					"empty": "No match",
+					"remove": "Remove",
+					"open": "Show all"
+				},
 				"faction_labels": {
-					"none": "None",
+					"none": "Any",
 					"alliance_only": "Alliance only",
 					"horde_only": "Horde only"
 				},
@@ -384,6 +432,7 @@
 			},
 			"ep_tooltip": "EP (Equivalence Points) is way of comparing items by multiplying the raw stats of an item with your current stat weights. More EP does not necessarily mean more DPS, as EP doesn't take into account stat caps and non-linear stat calculations.",
 			"filters_button": "Filters",
+			"filters_button_active": "Filters ({{active}})",
 			"unequip_item": "Unequip Item",
 			"table_headers": {
 				"ilvl": "ILvl",
@@ -401,7 +450,11 @@
 			"ranged_weapon_type": "Ranged Weapon Type",
 			"ranged_weapon_speed": "Ranged Weapon Speed",
 			"min_ranged_speed": "Min Ranged Speed",
-			"max_ranged_speed": "Max Ranged Speed"
+			"max_ranged_speed": "Max Ranged Speed",
+			"row_actions": {
+				"add_to_batch": "Add to Combinations",
+				"remove_from_batch": "Remove from Combinations"
+			}
 		},
 		"preset_configurations": {
 			"title": "Preset Configurations",
@@ -819,6 +872,8 @@
 			},
 			"advanced": "Advanced",
 			"target": "Target",
+			"summary_targets_one": "{{count}} target",
+			"summary_targets_other": "{{count}} targets",
 			"num_allies": {
 				"label": "Num Allies",
 				"tooltip": "Number of allied players in the raid."
@@ -875,7 +930,23 @@
 			},
 			"suppress_dodge": "Suppress Dodge",
 			"second_tank_index": "Second Tank Index",
-			"disabled_at_start": "Disabled at Start"
+			"disabled_at_start": "Disabled at Start",
+			"card": {
+				"preset": "Preset",
+				"saved": "Saved",
+				"swing": "Swing",
+				"damage": "Damage",
+				"mob_type": "Mob type",
+				"seconds": "{{seconds}} s",
+				"variation": "±{{seconds}} s",
+				"flags": {
+					"parry_haste": "Parry haste",
+					"can_crush": "Crushes",
+					"bleed_immune": "Bleed immune",
+					"dual_wield": "Dual wield",
+					"suppress_dodge": "Suppress dodge"
+				}
+			}
 		},
 		"player": {
 			"title": "Player",
@@ -925,8 +996,13 @@
 			"next": "Next"
 		}
 	},
+	"sim_sides": {
+		"label": "Single sim or upgrades",
+		"single": "Single",
+		"upgrades": "Upgrades"
+	},
 	"bulk_tab": {
-		"title": "Batch",
+		"title": "Upgrades",
 		"title_badge": "New",
 		"description": "<span className=\"bold\">Batch Simming</span> is a new feature akin to the <span className=\"bold\">Top Gear</span> sim on <a href=\"https://raidbots.com\" target=\"_blank\">Raidbots.com</a> that allows you to select multiple items and sim them find the best combinations.<br />This is an <span className=\"text-brand\">Alpha</span> feature, so if you have feedback or find a bug, please report it!",
 		"download_native": "Download the local sim for faster results.",
@@ -938,7 +1014,9 @@
 			"import_bags": "Import From Bags",
 			"import_favorites": "Import Favorites",
 			"clear_items": "Clear Items",
-			"simulate_batch": "Simulate Batch"
+			"simulate_batch": "Find best combination",
+			"simulate_drops": "Find next upgrade",
+			"simulate_builds": "Compare builds"
 		},
 		"search": {
 			"title": "Item Search",
@@ -948,18 +1026,25 @@
 			"max_ilvl": "Max ILvl",
 			"no_results": "No results found.",
 			"showing_results": "Showing {{max}} of {{total}} total results.",
-			"item_added": "{{itemName}} was added to the batch.",
-			"item_removed": "{{itemName}} was removed from the batch.",
-			"item_unique": "{{itemName}} is unique and already added."
+			"item_added": "{{itemName}} was added to Combinations.",
+			"item_removed": "{{itemName}} was removed from Combinations.",
+			"item_unique": "{{itemName}} is unique and already added.",
+			"item_equipped": "{{itemName}} is already equipped."
 		},
 		"settings": {
+			"combinations": "Combinations",
+			"no_items_hint": "Add an item to any slot to compare it with your gear.",
+			"gear_setups": "Gear setups",
+			"total_iterations": "Estimated iterations",
+			"total_iterations_tooltip": "About how many iterations the run sims. Results that are hard to tell apart run longer, up to 40,000 each.",
 			"combinations_count": "{{amount}} Combinations",
 			"combination_singular": "1 Combination",
 			"groups": {
-				"options": "Batch options",
+				"enchants": "Enchants",
+				"options": "Options",
 				"frozen_slots": "Frozen slots",
 				"reforge": "Gem settings",
-				"reforge_description": "These are the same settings the Suggest Gems button uses. The batch sim applies them to every gear set it simulates."
+				"reforge_description": "These are the same settings the Suggest Gems button uses. A run applies them to every gear set it simulates."
 			},
 			"iterations": "Iterations",
 			"freeze_ring": {
@@ -977,7 +1062,25 @@
 			"freeze_weapon_types": {
 				"mainhand_label": "Freeze MH weapon type",
 				"offhand_label": "Freeze OH weapon type",
-				"tooltip": "Leave all unchecked to allow any weapon type for this slot."
+				"tooltip": "Leave all unselected to allow any weapon type for this slot."
+			},
+			"enchant_presets": {
+				"description": "Select one or more enchant presets to choose the enchants to try.",
+				"empty": "No enchant presets yet.",
+				"new": "New preset",
+				"edit": "Edit {{name}}",
+				"delete": "Delete {{name}}",
+				"delete_confirm": "Delete the enchant preset {{name}}?",
+				"new_title": "New enchant preset",
+				"edit_title": "Edit enchant preset",
+				"name": "Preset name",
+				"name_duplicate": "A preset with this name already exists.",
+				"name_placeholder": "e.g. Threat, Avoidance, Raid",
+				"show_all": "Show all enchants",
+				"show_all_tooltip": "Also list enchants whose stats have no EP value. (Selected enchants are always listed)",
+				"slot_weapons": "Weapons",
+				"slot_off_hand": "Off Hand (non-weapon)",
+				"save": "Save"
 			},
 			"stat_constraints": {
 				"label": "Stat constraints",
@@ -990,8 +1093,12 @@
 			},
 			"top_results": {
 				"label": "Top results",
-				"tooltip": "How many results each encounter ranks. The batch drops a result early once it cannot reach them. With All, nothing is dropped and every result runs until its order is settled.",
+				"tooltip": "How many results each encounter ranks. The run drops a result early once it cannot reach them. With All, nothing is dropped and every result runs until its order is settled.",
 				"all": "All"
+			},
+			"ranking_metric": {
+				"label": "Rank by",
+				"tooltip": "Dictates which metric the results are sorted by. (DTPS and TMI rank the lowest first) Gems still follow your EP weights."
 			},
 			"encounters": {
 				"current": "Current encounter",
@@ -1002,6 +1109,18 @@
 				"targets": "{{count}} targets",
 				"targets_one": "{{count}} target",
 				"targets_other": "{{count}} targets"
+			},
+			"talents": {
+				"no_points": "No talent points"
+			},
+			"enchant_picks": {
+				"heading": "Enchant presets",
+				"saved": "Saved",
+				"empty": "No enchant presets yet.",
+				"duplicate": "Same enchants as another preset, skipped",
+				"slots": "{{count}} slots.",
+				"slots_one": "{{count}} slot.",
+				"slots_other": "{{count}} slots."
 			},
 			"runs": {
 				"builds": "{{bundles}} × {{encounters}}",
@@ -1014,12 +1133,22 @@
 				"total": "{{runs}} runs",
 				"total_one": "{{runs}} run",
 				"total_other": "{{runs}} runs",
-				"tick": "Tick at least one row under {{column}} to run.",
-				"second_build": "Tick a second build to compare."
+				"tick": "Select at least one option under {{column}} to run.",
+				"second_build": "Select a second build to compare."
 			},
 			"gear_setups_count": "{{amount}} Gear setups",
 			"gear_setups_count_one": "{{amount}} Gear setup",
 			"gear_setups_count_other": "{{amount}} Gear setups"
+		},
+		"gear_strip": {
+			"title": "Current gear",
+			"frozen": "This slot is frozen: every candidate keeps this item.",
+			"sets": {
+				"label": "Gear set: {{name}}",
+				"custom": "Custom",
+				"presets": "Presets",
+				"saved": "Saved"
+			}
 		},
 		"progress": {
 			"total_combinations": "{{count}} total combinations.",
@@ -1031,6 +1160,22 @@
 			"refining_rounds": "Running refining rounds",
 			"narrow_step": "Ranking gear sets: {{left}} → {{goal}}",
 			"sort_step": "Sorting top {{count}}",
+			"drops_step_one": "Comparing {{count}} drop to your gear",
+			"drops_step_other": "Comparing {{count}} drops to your gear",
+			"titles": {
+				"gear": "Finding the best combination",
+				"drops": "Finding your next upgrade",
+				"builds": "Comparing builds"
+			},
+			"pending": "Pending",
+			"step_progress": "Run progress: {{encounter}}, {{talents}}",
+			"combined_gain_rounds": "Simming combined upgrades",
+			"drops_steps": {
+				"compare": "Comparing each drop with your gear",
+				"combined": "Sim combined upgrades",
+				"gems": "Optimizing gems",
+				"constraints": "Checking stat constraints"
+			},
 			"iterations_complete": "{{completed}} / {{total}}<br />iterations complete",
 			"seconds_remaining": "{{seconds}} seconds remaining",
 			"time_remaining": "{{time}} remaining",
@@ -1040,33 +1185,41 @@
 		"notifications": {
 			"bulk_sim_cancelled": "Bulk sim cancelled.",
 			"failed_to_remove_item": "Failed to remove item, please report this issue.",
+			"no_baseline_results": "Bulk sim did not return baseline results.",
+			"bulk_sim_aborted": "Bulk Sim Aborted",
+			"combinations_failed": "Failed to calculate combinations",
+			"items_unwearable_one": "{{count}} item was not added. You can't wear it.",
+			"items_unwearable_other": "{{count}} items were not added. You can't wear them.",
 			"no_bundle_met_constraints": "No bundle met the stat constraints in {{encounter}}, so it has no ranking."
 		},
 		"warning": {
-			"iterations_limit": "Simming over {{limit}} iterations in the sim will take a long time or may not run at all. For larger batch sims we recommend downloading the executable and running on your machine.",
+			"iterations_limit": "Simming over {{limit}} iterations in the sim will take a long time or may not run at all. For larger runs we recommend downloading the executable and running on your machine.",
 			"lower_top_results": "Lower Top results to sim fewer iterations."
 		},
 		"picker": {
+			"add_items": "Add items",
+			"add_items_to": "Add items to {{slot}}",
 			"no_items": "No items selected.",
-			"remove_tooltip": "Remove this item from the batch.",
+			"remove_tooltip": "Remove this item from the selection.",
 			"failed_update": "Failed to update item, please report this issue.",
 			"failed_remove": "Failed to remove item, please report this issue."
 		},
 		"results": {
 			"run_simulation": "Run a simulation to view results",
 			"equip_button": "Equip",
-			"gear_equipped": "Batch gear equipped!",
-			"current_gear": "Current Gear",
-			"current_gear_regemmed": "Current Gear, regemmed",
-			"margin_of_error": "95% confidence interval of the mean DPS. Rankings closer than this can change between runs.",
+			"equipped": "Equipped",
+			"gear_equipped": "Gear equipped.",
+			"current_gear": "Current gear",
+			"current_gear_regemmed": "Current gear, regemmed",
+			"margin_of_error": "95% confidence interval of the mean {{metric}}. Rankings closer than this can change between runs.",
 			"tied_group": "Statistically tied — the order within this group can change between runs",
 			"skipped_by_constraints": "{{skipped}} of {{total}} gear sets skipped for failing a stat constraint.",
 			"skipped_bundles_by_constraints": "{{skipped}} of {{total}} gear setups skipped for failing a stat constraint, summed over the bundles.",
-			"build_equipped": "Batch build equipped!",
+			"build_equipped": "Build equipped!",
 			"gear_unchanged": "No gear changes",
 			"encounters": "Encounters",
-			"encounters_caption": "The best set's DPS and its gain over your current gear, per encounter. Pick one to see its ranking.",
-			"encounters_caption_best": "The best set's DPS per encounter. Pick one to see its ranking.",
+			"encounters_caption": "The best set's {{metric}} and its difference from your current gear, per encounter. Pick one to see its ranking.",
+			"encounters_caption_best": "The best set's {{metric}} per encounter. Pick one to see its ranking.",
 			"current": "Current",
 			"gear": "Gear:",
 			"grouped_gear_set": "{{name}} ({{group}})",
@@ -1077,32 +1230,202 @@
 			"current_settings": "Current settings",
 			"talents": "Talents:",
 			"rotation": "Rotation:",
-			"settings": "Settings:"
+			"settings": "Settings:",
+			"export_csv": "Export CSV",
+			"export_file_name": "File name"
 		},
 		"import_modal": {
 			"title": "Bag Item Import",
-			"description_line1": "Import bag items from a JSON file, which can be created by the WowSimsExporter in-game AddOn.",
+			"description_line1": "Import bag items from a JSON file, which can be created by the WoWSimsExporter in-game AddOn.",
 			"description_line2": "To import, upload the file or paste the text below, then click, 'Import'."
 		},
 		"modes": {
 			"gear": {
-				"label": "Gear",
+				"label": "Combinations",
 				"description": "Best gear for your current talents and encounter"
+			},
+			"drops": {
+				"label": "Drops"
 			},
 			"builds": {
 				"label": "Builds",
 				"description": "Best gear and talents across encounters"
 			}
 		},
+		"drops": {
+			"worn": "Equipped",
+			"sources": {
+				"categories": {
+					"drop_dungeon": "Dungeons",
+					"drop_raid": "Raids",
+					"drop_world": "World drops",
+					"drop_heroic": "Heroic dungeons",
+					"quest": "Quest rewards",
+					"crafted": "Crafted",
+					"rep": "Reputation",
+					"soldBy": "Vendors"
+				},
+				"other_quests": "Other quests",
+				"world_drop": "Anywhere",
+				"vendors": {
+					"badge": "Badge of Justice",
+					"sunmote": "Sunmote upgrades"
+				},
+				"heroic_zone": "{{zone}} (Heroic)"
+			},
+			"setup": {
+				"sources_title": "Sources",
+				"items_title": "Items to sim",
+				"quick_picks": {
+					"all_dungeons": "All dungeons",
+					"my_professions": "My professions",
+					"reputation": "Reputation",
+					"world_drops": "World drops",
+					"heroic_dungeons": "Heroic dungeons",
+					"badge": "Badge of Justice"
+				},
+				"quick_picks_title": "Quick picks",
+				"browse_all": "Browse all",
+				"search_sources": "Find a source",
+				"search_sources_placeholder": "Find a raid, dungeon, boss, zone, profession or faction",
+				"search_sources_empty": "No source matches.",
+				"partly_selected": "partly selected",
+				"sources_empty": "No source(s) selected. You can search for them, use a quick pick or browse all of them.",
+				"sources_none": "No source has an item in this phase.",
+				"selected_sources": "Selected sources",
+				"item_count_one": "{{count}} item",
+				"item_count_other": "{{count}} items",
+				"source_count_one": "{{count}} source",
+				"source_count_other": "{{count}} sources",
+				"source_heroic": "{{name}}, heroic",
+				"items_of": "{{selected}} of {{total}} items",
+				"sources_of": "{{selected}} of {{total}} sources",
+				"sources_selected_of": "{{selected}} of {{total}} sources selected",
+				"remove": "Remove {{name}}",
+				"show_source": "Show {{name}} in the source list",
+				"sources_selected": "Selected: {{names}}",
+				"sources_not_selected": "Not selected: {{names}}",
+				"show_sources": "Sources in {{name}}",
+				"by_slot": "By slot",
+				"by_source": "By source",
+				"empty": "Select one or more source(s) to make an item selection.",
+				"choose_items": "Choose items",
+				"clear_items": "Clear items",
+				"items_selected": "{{selected}} of {{total}} items selected",
+				"hidden_items_one": "{{count}} item hidden by filters",
+				"hidden_items_other": "{{count}} items hidden by filters",
+				"hidden_bar": "Hidden by filters ({{total}})",
+				"hidden_still_simmed": "{{selected}} selected and will still be simmed",
+				"hidden_none_selected": "None selected",
+				"hidden_all": "Your current filter selection is hiding all items.",
+				"show_hidden": "Show them",
+				"clear_hidden": "Clear selected",
+				"all": "All",
+				"all_of": "All {{name}}",
+				"select_all": "Select all",
+				"clear_selection": "Clear selection",
+				"no_match": "No item matched your search.",
+				"missing_items_title": "Items missing?",
+				"missing_items_note": "Items with no known source, and PvP gear, are not listed.",
+				"heroic_tag": "Heroic"
+			},
+			"items": {
+				"tags": {
+					"mh": "MH",
+					"oh": "OH",
+					"2h": "2H"
+				}
+			},
+			"results": {
+				"best_drop": "Best drop",
+				"farm_first": "Farm first",
+				"farm_first_upgrades_one": "{{count}} of {{total}} drops is an upgrade",
+				"farm_first_upgrades_other": "{{count}} of {{total}} drops are upgrades",
+				"no_upgrade": "No upgrade",
+				"view_label": "View",
+				"view": {
+					"sources": "Sources",
+					"items": "Items"
+				},
+				"card_upgrades_one": "{{count}} of {{total}} is an upgrade",
+				"card_upgrades_other": "{{count}} of {{total}} are upgrades",
+				"best": "Best",
+				"filtered_by": "Source:",
+				"clear_filter": "Clear the source filter",
+				"boe": "BoE",
+				"boe_tooltip": "Binds when equipped",
+				"equip_item": "Equip {{name}}",
+				"run_simulation": "Run a Drops simulation to view results",
+				"next_upgrade_title": "Next upgrades only",
+				"next_upgrade_note": "Each item was simmed by itself against what you have equipped now. Once you equip a new item, do a rerun to see what your next upgrade is.",
+				"stale": {
+					"title": "These results are outdated",
+					"gear": "You changed your gear after this run.",
+					"setup": "Your configuration changed since this run.",
+					"setup_count": "Your configuration changed since this run ({{from}} to {{to}} items)."
+				},
+				"order_label": "Order by",
+				"order": {
+					"recommended": "Recommended",
+					"gain": "Biggest upgrade",
+					"upgrades": "Most upgrades",
+					"zone": "Zone",
+					"combined": "Combined gain"
+				},
+				"item_order": {
+					"gain": "Gain",
+					"slot": "Slot"
+				},
+				"slot_upgrades_one": "{{count}} upgrade",
+				"slot_upgrades_other": "{{count}} upgrades",
+				"run_again": "Run again",
+				"combined_gain": "Combined gain",
+				"combined_help": "About the combined gain",
+				"combined_tooltip": "The gain from wearing these marked upgrades together. These are simmed as one gear set (like the combinations sim does).",
+				"combined_items": "In the set: {{items}}",
+				"combined_left_out": "Skipped, as they cannot be worn with the set: {{items}}",
+				"combined_partial": "{{included}} of {{total}} upgrades worn together",
+				"combined_unproven": "Statistically tied with your current gear.",
+				"combined_constraints": "This set does not meet your stat constraints.",
+				"baseline_gems": {
+					"regemmed": "Compared with your gear after Suggest Gems.",
+					"regemmed_unconstrained": "Compared with your gear after Suggest Gems. No gems let it meet your stat constraints, so it is gemmed without them.",
+					"failed": "Compared with your gear as you wear it, as Suggest Gems found no gems for it.",
+					"equip": "Equip your gear with these gems"
+				},
+				"meta_inactive": "Meta gem inactive",
+				"meta_inactive_tooltip": "The gems of this set do not meet the requirements of its meta gem, so the meta gem gives nothing.",
+				"skipped_items": "{{skipped}} of {{total}} items left out for failing a stat constraint."
+			},
+			"run": {
+				"items_selected": "Items selected",
+				"candidates": "Candidates",
+				"notes": {
+					"one_change": "Each candidate is one item in your current gear.",
+					"slots": "Rings and trinkets are simmed in both slots.",
+					"hands": "A one-hander is simmed in each hand (if allowed).",
+					"regemmed": "Your current gear and every candidate are gemmed with your Suggest Gems settings.",
+					"no_optimizer": "Gems are not optimized here: a new item takes the gems of the item it replaces, and its other sockets stay empty."
+				},
+				"two_hander_skipped": "You are wearing a two-handed weapon. One-handed weapons are skipped.",
+				"hints": {
+					"no_sources": "Select a source to pick items.",
+					"no_selection": "There's no more selected items left to sim. Select more sources or items."
+				},
+				"combined_gain": "Calculate combined gain",
+				"combined_gain_tooltip": "Runs an additional combinations simulation for the total upgrade gain of a source with several upgrades. For example a boss that drops multiple upgrades.",
+				"target_tooltip": "Each item keeps simulating until it clearly beats or loses to your current gear or until it's statistically tied."
+			}
+		},
 		"builds": {
 			"columns": {
 				"builds": {
 					"title": "Builds",
-					"hint": "Each bundle runs its gear set as saved, gems included, with its own talents, rotation and settings."
+					"hint": "Each bundle runs its gear set as saved, gems included, with its own talents, rotation and settings, and also tries each selected enchant preset's enchants in their slots."
 				},
 				"encounters": {
 					"title": "Encounters",
-					"hint": "Every ticked bundle runs on each encounter, and each encounter gets its own ranking."
+					"hint": "Every selected bundle runs on each encounter, and each encounter gets its own ranking."
 				}
 			},
 			"bundles": {
@@ -1127,6 +1450,7 @@
 				"replace_others_other": "Also use it in {{count}} other bundles missing \"{{name}}\"",
 				"fix": "Fix",
 				"fix_label": "Fix {{bundle}}",
+				"move": "Move {{bundle}}",
 				"replace_others": "Also use it in {{count}} other bundles missing \"{{name}}\""
 			},
 			"parts": {
@@ -1141,12 +1465,15 @@
 			"button": "Compare encounters",
 			"title": "Compare encounters",
 			"short_set": "S{{number}}",
-			"readout_rank": "#{{rank}} · {{dps}} DPS",
-			"readout_current": "{{dps}} DPS",
+			"readout_rank": "#{{rank}} · {{dps}} {{metric}}",
+			"readout_current": "{{dps}} {{metric}}",
 			"readout_spread": "±{{spread}} per fight",
 			"not_ranked": "Not ranked",
-			"table_caption": "Each set's gain over your current gear in every encounter, its DPS underneath. A dashed cell is an encounter that did not rank the set; point at a cell for its rank and spread.",
-			"table_caption_best": "Each set's loss against the encounter's best set, its DPS underneath. A dashed cell is an encounter that did not rank the set; point at a cell for its rank and spread.",
+			"enchants_differ": "{{count}} enchants differ",
+			"enchants_differ_one": "{{count}} enchant differs",
+			"enchants_differ_other": "{{count}} enchants differ",
+			"table_caption": "Difference from your current gear in every encounter.",
+			"table_caption_best": "Difference from the encounter's best set.",
 			"table_set": "Gear set",
 			"table_build": "Build",
 			"table_legend_loss": "Loss",
@@ -2066,6 +2393,12 @@
 				"name_exists": "Rotation with name {{name}} already exists."
 			}
 		},
+		"siml": {
+			"title": "SIML",
+			"tooltip": "SIML is the sim's text format. Export the rotation to read or edit it as text, and import it back.",
+			"export_button": "Export SIML",
+			"import_button": "Import SIML"
+		},
 		"options": {
 			"druid": {
 				"feral_cat": {
@@ -2422,6 +2755,7 @@
 			"title": "Wowhead Import",
 			"description": "Import settings from",
 			"gear_planner_link": "Wowhead Gear Planner",
+			"placeholder": "Gear Planner link",
 			"feature_description": "This feature imports gear, race, and (optionally) talents. It does NOT import buffs, debuffs, consumes, rotation, or custom stats.",
 			"instructions": "To import, paste the gear planner link below and click, 'Import'.",
 			"upload_button": "Upload File",
@@ -2437,12 +2771,57 @@
 			"feature_description": "This feature imports gear, race, talents, and professions. It does NOT import buffs, debuffs, consumes, rotation, or custom stats.",
 			"instructions": "To import, paste the output from the addon below and click, 'Import'.",
 			"upload_button": "Upload File",
-			"import_button": "Import"
+			"import_button": "Import",
+			"error_invalid_export": "Please use a valid Addon export.",
+			"outdated": "Addon is not up to date. Addon version : '{{version}}', Latest version : '{{latest}}'"
 		},
-		"file_too_large": "This file is too large to import."
+		"siml": {
+			"title": "SIML Import",
+			"description": "Import settings from SIML, the sim's text format, as the SIML Export writes it.",
+			"instructions": "To import, upload a .siml file or paste its text below, then click, 'Import'. Only what the text holds is loaded: a rotation alone leaves the gear and talents as they are.",
+			"error_problems": "The SIML does not read:",
+			"error_empty": "The SIML holds nothing to import: no section and no talents line.",
+			"error_unknown_type": "The rotation's type is unknown: write type apl, simple or auto, or leave the type line out.",
+			"error_nothing_here": "The SIML holds only the encounter, which this page does not import.",
+			"warning_spec": "This SIML is written for spec {{file}}, and this page is for spec {{page}}. It was imported anyway.",
+			"warnings": "The SIML was imported, with warnings:"
+		},
+		"siml_rotation": {
+			"title": "SIML Rotation Import",
+			"description": "Import a rotation written in SIML, as the Rotation tab's Export SIML writes it.",
+			"instructions": "To import, upload a .apl.siml file or paste its text below, then click, 'Import'. Only the rotation is replaced."
+		},
+		"error": "Import error:",
+		"file_too_large": "This file is too large to import.",
+		"success": "Import successful!",
+		"below_max_level": "The character you imported is level {{level}}. The Sim is intended to be used for max level only, so you might be missing certain items.",
+		"missing_ids": {
+			"title": "Import successful, but the following IDs were not found in the sim database:",
+			"items": "Items:",
+			"enchants": "Enchants:"
+		},
+		"errors": {
+			"cannot_parse_class": "Could not parse Class!",
+			"cannot_parse_race": "Could not parse Race!",
+			"cannot_parse_profession": "Could not parse profession '{{profession}}'",
+			"wrong_class": "Wrong Class! Expected {{expected}} but found {{found}}!"
+		},
+		"sixty_upgrades": {
+			"title": "Sixty Upgrades Import",
+			"description": "Import settings from",
+			"feature_description": "This feature imports gear, race, and (optionally) talents. It does NOT import buffs, debuffs, consumes, rotation, or custom stats.",
+			"instructions": "To import, paste the output from the site's export option below and click, 'Import'.",
+			"error_invalid_export": "Please use a valid Sixty Upgrades export.",
+			"removed_random_suffixes": "Sixty Upgrades currently exports the wrong Random Suffixes. We have removed the random suffix on the following item(s):"
+		},
+		"menu": {
+			"addon": "Addon",
+			"sixty_upgrades": "60U TBC"
+		}
 	},
 	"export": {
 		"title": "Export",
+		"error": "Export error: {{message}}",
 		"link": {
 			"title": "Link Export",
 			"description": "Export settings as a shareable link.",
@@ -2479,6 +2858,13 @@
 			"copy_button": "Copy",
 			"copy_tooltip": "Copy to clipboard"
 		},
+		"siml": {
+			"title": "SIML Export",
+			"error_unreadable": "The SIML printed here does not read back, so it is not given out: {{problems}}"
+		},
+		"siml_rotation": {
+			"title": "SIML Rotation Export"
+		},
 		"categories": {
 			"gear": {
 				"label": "Gear",
@@ -2507,7 +2893,25 @@
 			"encounter": {
 				"label": "Encounter",
 				"tooltip": "Fight-related settings."
+			},
+			"ui_settings": {
+				"label": "UI settings",
+				"tooltip": "Iterations, EP weights, filters and other sim UI settings."
+			},
+			"batch": {
+				"label": "Upgrades",
+				"tooltip": "The current Upgrades selection: the Drops sources or the Combinations items, and the enchant presets."
 			}
+		},
+		"sixty_upgrades_ep": {
+			"title": "Sixty Upgrades EP Export",
+			"description": "Export EP weights to <site>Sixty Upgrades</site>.",
+			"instructions": "Open the link below to load these weights into Sixty Upgrades."
+		},
+		"menu": {
+			"link": "Link",
+			"sixty_upgrades_ep": "60U TBC EP",
+			"pawn_ep": "Pawn EP"
 		}
 	},
 	"info": {
@@ -2544,14 +2948,173 @@
 			"use_multiple_cpu_cores": {
 				"label": "Use Multiple CPU Cores"
 			},
+			"restart_tour": "Restart Tour",
 			"restore_defaults": {
 				"button": "Restore Defaults",
 				"tooltip": "Restores all default settings (gear, consumes, buffs, talents, EP weights, etc). Saved settings are preserved.",
 				"success_message": "Restored to default settings."
 			}
+		},
+		"download_native_sim": "Download simulator for faster simulating",
+		"native_sim_outdated": "Newer version of simulator available for download"
+	},
+	"onboarding": {
+		"label": "Tour",
+		"progress": "{{position}} / {{total}}",
+		"start": "Show me around",
+		"next": "Next",
+		"previous": "Back",
+		"skip": "Skip tour",
+		"skip_step": "Skip this step",
+		"finish": "Done",
+		"steps": {
+			"welcome": {
+				"title": "Welcome to WoWSims",
+				"body": "A short look around the page, from your gear to a finished sim. Move through it with the left and right arrow keys, or skip it any time; Sim Options can start it again."
+			},
+			"gear_tab": {
+				"title": "Gear",
+				"body": "This tab is your character's equipment: what you wear and the presets to start from."
+			},
+			"import": {
+				"title": "Import",
+				"body": "Bring in your character with the <addon>WoWSims Exporter addon</addon>, or a build from a link someone shared."
+			},
+			"gear_list": {
+				"title": "Your equipment",
+				"body": "Every slot with the item in it, its enchant and gems."
+			},
+			"gear_picker": {
+				"title": "Change an item",
+				"body": "Click a slot to open the gear picker. Choose the item there, then its enchant and gems."
+			},
+			"gear_presets": {
+				"title": "Gear sets",
+				"body": "Load a preset to start from, or save your own and load it again later."
+			},
+			"enchants": {
+				"title": "Suggest Gems",
+				"body": "Let the sim choose your gems for the best result. The cog next to it sets what it aims for."
+			},
+			"settings_tab": {
+				"title": "Settings",
+				"body": "Everything around your character for the sim: the fight, your race and professions, consumables, buffs and debuffs."
+			},
+			"encounter": {
+				"title": "Encounter",
+				"body": "The fight: how long it lasts, the target, and how much it varies."
+			},
+			"player": {
+				"title": "Player",
+				"body": "Your race, professions and the other things about your character that change the numbers."
+			},
+			"other": {
+				"title": "Spec settings",
+				"body": "Fight settings only this spec has."
+			},
+			"consumables": {
+				"title": "Consumables",
+				"body": "Potions, flasks, food and the rest you bring to the fight."
+			},
+			"buffs": {
+				"title": "Raid buffs and debuffs",
+				"body": "What your raid or party gives you, and the debuffs on the target."
+			},
+			"settings_presets": {
+				"title": "Save your settings",
+				"body": "Load a preset encounter or settings, or save your own and load them again later."
+			},
+			"talents_tab": {
+				"title": "Talents",
+				"body": "Pick your talents here, load a preset, or save your own build."
+			},
+			"rotation_tab": {
+				"title": "Rotation",
+				"body": "How the sim plays your character in the fight."
+			},
+			"rotation_auto": {
+				"title": "Automatic rotation",
+				"body": "Auto picks the community's best rotation for your talents, so most players can leave it as it is."
+			},
+			"rotation_type": {
+				"title": "Build your own",
+				"body": "Choose APL here to write your own rotation, action by action."
+			},
+			"rotation_presets": {
+				"title": "Preset rotations",
+				"body": "Click a preset to load a ready-made rotation. With APL selected, it shows the preset's full list of actions to read or change, and you can save your own here too."
+			},
+			"simulate": {
+				"title": "Run the sim",
+				"body": "Press Simulate to run the fight with everything you have set. The tour moves on by itself when the run finishes."
+			},
+			"result": {
+				"title": "Your result",
+				"body": "Your DPS from that run, and how much it varies from fight to fight. It updates every time you run the sim."
+			},
+			"results_tab": {
+				"title": "Results",
+				"body": "The details of the last run. Each tab shows one part of it."
+			},
+			"results_damage": {
+				"title": "Damage",
+				"body": "Damage by ability: how much each one did, how often it hit and crit."
+			},
+			"results_threat": {
+				"title": "Threat",
+				"body": "Threat by ability, for keeping the target on you or off you."
+			},
+			"results_healing": {
+				"title": "Healing",
+				"body": "Healing by ability."
+			},
+			"results_damage_taken": {
+				"title": "Damage taken",
+				"body": "What hit you, and how much of it you avoided."
+			},
+			"results_buffs": {
+				"title": "Buffs",
+				"body": "How often each buff was up on you."
+			},
+			"results_debuffs": {
+				"title": "Debuffs",
+				"body": "How often each debuff was up on the target."
+			},
+			"results_casts": {
+				"title": "Casts",
+				"body": "How many times you cast each ability."
+			},
+			"results_resources": {
+				"title": "Resources",
+				"body": "What you spent and gained, such as mana, rage or energy."
+			},
+			"results_timeline": {
+				"title": "Timeline",
+				"body": "One fight laid out over time: casts, buffs and resources."
+			},
+			"results_log": {
+				"title": "Log",
+				"body": "Every event of one fight, line by line."
+			},
+			"bulk_tab": {
+				"title": "Upgrades",
+				"body": "Find your next upgrade from drops, or the best combination of the items you have."
+			},
+			"stat_weights": {
+				"title": "Stat weights",
+				"body": "Work out how much each stat is worth to you, and set the weights the gear picker and Suggest Gems use."
+			},
+			"finish": {
+				"title": "You're set",
+				"body": "There is more to find on the page as you go. If you have a question or something looks wrong, ask us on <discord>Discord</discord>."
+			}
 		}
 	},
 	"sidebar": {
+		"encounter": {
+			"label": "Encounter",
+			"tooltip": "Loads a preset or saved encounter. (Changes the Settings tab's Encounter)"
+		},
 		"precision": {
 			"settings": "Precision settings",
 			"summary_target": "±{{target}}%",
@@ -2679,6 +3242,10 @@
 					"title": "Saved EP weights"
 				}
 			},
+			"presets": {
+				"title": "Presets",
+				"builds": "Builds"
+			},
 			"stat_sweep": {
 				"title": "Stat Sweep",
 				"settings": "Settings",
@@ -2761,18 +3328,29 @@
 		"results": {
 			"stop": "Stop",
 			"stopping": "Stopping...",
+			"last_run": "Last run",
+			"reference_run": "Reference run",
+			"freshness": {
+				"fresh": "Up to date",
+				"stale": "Outdated"
+			},
 			"progress": {
+				"running": "Simulating",
+				"starting": "starting",
 				"presim_running": "presimulations running",
+				"iterations": "{{completed}} / {{total}} iterations",
+				"time_remaining": "{{time}} remaining",
 				"calculating": "calculating",
 				"iterations_complete": "iterations complete"
 			},
 			"reference": {
-				"save_as_reference": "Save as Reference",
+				"save_as_reference": "Set as reference",
 				"use_as_reference": "Use as reference",
 				"swap": "Swap",
 				"swap_reference_with_current": "Swap reference with current",
 				"cancel": "Cancel",
-				"remove_reference": "Remove reference",
+				"unset": "Unset",
+				"remove_reference": "Unset reference",
 				"vs_ref": "vs ref"
 			},
 			"metrics": {

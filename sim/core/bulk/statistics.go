@@ -14,7 +14,7 @@ func bulkSimCombinationErrorMultiplier(candidateCount int) float64 {
 	return math.Sqrt(math.Max(1, math.Log10(math.Max(float64(candidateCount), BulkSimCombinationLogMin))))
 }
 
-// A row's DPS metrics from its per-iteration values, iteration i at seed `seed + i`, as the sim computes them over one
+// A row's ranked metric from its per-iteration values, iteration i at seed `seed + i`, as the sim computes them over one
 // run: the first maximum and the last minimum keep their seeds. The values themselves and the histogram are left out.
 func bulkSimDistributionMetrics(lane *rankingLane, seed int64) *proto.DistributionMetrics {
 	sums := lane.sums

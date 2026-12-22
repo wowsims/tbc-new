@@ -115,10 +115,13 @@
 						},
 						"name_exists": {
 							"type": "string"
+						},
+						"save_title": {
+							"type": "string"
 						}
 					},
 					"additionalProperties": false,
-					"required": ["delete_title", "delete_confirm", "choose_name", "name_exists"]
+					"required": ["delete_title", "delete_confirm", "choose_name", "name_exists", "save_title"]
 				},
 				"melee": {
 					"type": "string"
@@ -857,10 +860,26 @@
 						},
 						"copied": {
 							"type": "string"
+						},
+						"manual_copy": {
+							"type": "string"
 						}
 					},
 					"additionalProperties": false,
-					"required": ["default_text", "copied"]
+					"required": ["default_text", "copied", "manual_copy"]
+				},
+				"code_text_area": {
+					"type": "object",
+					"properties": {
+						"position_one": {
+							"type": "string"
+						},
+						"position_other": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["position_one", "position_other"]
 				},
 				"list_picker": {
 					"type": "object",
@@ -970,6 +989,40 @@
 						"reforge_settings"
 					]
 				},
+				"close": {
+					"type": "string"
+				},
+				"release_info": {
+					"type": "object",
+					"properties": {
+						"game_version": {
+							"type": "string"
+						},
+						"built": {
+							"type": "string"
+						},
+						"commit_link": {
+							"type": "string"
+						},
+						"sim_build": {
+							"type": "string"
+						},
+						"changed": {
+							"type": "string"
+						},
+						"details": {
+							"type": "string"
+						},
+						"presets": {
+							"type": "string"
+						},
+						"engine": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["game_version", "built", "commit_link", "sim_build", "changed", "details", "presets", "engine"]
+				},
 				"precision": {
 					"type": "object",
 					"properties": {
@@ -994,6 +1047,22 @@
 					},
 					"additionalProperties": false,
 					"required": ["label", "mode_iterations", "mode_target", "iterations", "max_multiplier", "max_multiplier_none"]
+				},
+				"progress": {
+					"type": "object",
+					"properties": {
+						"status": {
+							"type": "string"
+						},
+						"done": {
+							"type": "string"
+						},
+						"running": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["status", "done", "running"]
 				}
 			},
 			"additionalProperties": false,
@@ -1023,9 +1092,13 @@
 				"stats",
 				"currency",
 				"copy_button",
+				"code_text_area",
 				"list_picker",
 				"preset",
-				"precision"
+				"close",
+				"release_info",
+				"precision",
+				"progress"
 			]
 		},
 		"sim": {
@@ -1135,6 +1208,42 @@
 					},
 					"additionalProperties": false,
 					"required": ["confirm_title", "confirm_message", "report_title"]
+				},
+				"run_errors": {
+					"type": "object",
+					"properties": {
+						"raid_empty": {
+							"type": "string"
+						},
+						"no_targets": {
+							"type": "string"
+						},
+						"sim_failed": {
+							"type": "string"
+						},
+						"bulk_candidates_failed": {
+							"type": "string"
+						},
+						"bulk_sim_failed": {
+							"type": "string"
+						},
+						"stat_weights_failed": {
+							"type": "string"
+						},
+						"browser_unsupported": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": [
+						"raid_empty",
+						"no_targets",
+						"sim_failed",
+						"bulk_candidates_failed",
+						"bulk_sim_failed",
+						"stat_weights_failed",
+						"browser_unsupported"
+					]
 				}
 			},
 			"additionalProperties": false,
@@ -1147,7 +1256,8 @@
 				"crash_modal",
 				"unlaunched",
 				"notifications",
-				"crash_report"
+				"crash_report",
+				"run_errors"
 			]
 		},
 		"gear_tab": {
@@ -1269,6 +1379,60 @@
 								"raids": {
 									"type": "string"
 								},
+								"reset": {
+									"type": "string"
+								},
+								"stats": {
+									"type": "object",
+									"properties": {
+										"title": {
+											"type": "string"
+										},
+										"label": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["title", "label"]
+								},
+								"quality": {
+									"type": "object",
+									"properties": {
+										"title": {
+											"type": "string"
+										},
+										"label": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["title", "label"]
+								},
+								"bonus": {
+									"type": "object",
+									"properties": {
+										"title": {
+											"type": "string"
+										},
+										"mob_type": {
+											"type": "string"
+										},
+										"any": {
+											"type": "string"
+										},
+										"empty": {
+											"type": "string"
+										},
+										"remove": {
+											"type": "string"
+										},
+										"open": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["title", "mob_type", "any", "empty", "remove", "open"]
+								},
 								"faction_labels": {
 									"type": "object",
 									"properties": {
@@ -1290,7 +1454,21 @@
 								}
 							},
 							"additionalProperties": false,
-							"required": ["title", "general", "min_ilvl", "max_ilvl", "faction_restrictions", "source", "raids", "faction_labels", "mob_types"]
+							"required": [
+								"title",
+								"general",
+								"min_ilvl",
+								"max_ilvl",
+								"faction_restrictions",
+								"source",
+								"raids",
+								"reset",
+								"stats",
+								"quality",
+								"bonus",
+								"faction_labels",
+								"mob_types"
+							]
 						},
 						"quick_popovers": {
 							"type": "object",
@@ -1363,6 +1541,9 @@
 						"filters_button": {
 							"type": "string"
 						},
+						"filters_button_active": {
+							"type": "string"
+						},
 						"unequip_item": {
 							"type": "string"
 						},
@@ -1417,6 +1598,19 @@
 						},
 						"max_ranged_speed": {
 							"type": "string"
+						},
+						"row_actions": {
+							"type": "object",
+							"properties": {
+								"add_to_batch": {
+									"type": "string"
+								},
+								"remove_from_batch": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["add_to_batch", "remove_from_batch"]
 						}
 					},
 					"additionalProperties": false,
@@ -1429,6 +1623,7 @@
 						"cooldowns",
 						"ep_tooltip",
 						"filters_button",
+						"filters_button_active",
 						"unequip_item",
 						"table_headers",
 						"show_ep",
@@ -1442,7 +1637,8 @@
 						"ranged_weapon_type",
 						"ranged_weapon_speed",
 						"min_ranged_speed",
-						"max_ranged_speed"
+						"max_ranged_speed",
+						"row_actions"
 					]
 				},
 				"preset_configurations": {
@@ -2881,6 +3077,12 @@
 						"target": {
 							"type": "string"
 						},
+						"summary_targets_one": {
+							"type": "string"
+						},
+						"summary_targets_other": {
+							"type": "string"
+						},
 						"num_allies": {
 							"type": "object",
 							"properties": {
@@ -3064,6 +3266,56 @@
 						},
 						"disabled_at_start": {
 							"type": "string"
+						},
+						"card": {
+							"type": "object",
+							"properties": {
+								"preset": {
+									"type": "string"
+								},
+								"saved": {
+									"type": "string"
+								},
+								"swing": {
+									"type": "string"
+								},
+								"damage": {
+									"type": "string"
+								},
+								"mob_type": {
+									"type": "string"
+								},
+								"seconds": {
+									"type": "string"
+								},
+								"variation": {
+									"type": "string"
+								},
+								"flags": {
+									"type": "object",
+									"properties": {
+										"parry_haste": {
+											"type": "string"
+										},
+										"can_crush": {
+											"type": "string"
+										},
+										"bleed_immune": {
+											"type": "string"
+										},
+										"dual_wield": {
+											"type": "string"
+										},
+										"suppress_dodge": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["parry_haste", "can_crush", "bleed_immune", "dual_wield", "suppress_dodge"]
+								}
+							},
+							"additionalProperties": false,
+							"required": ["preset", "saved", "swing", "damage", "mob_type", "seconds", "variation", "flags"]
 						}
 					},
 					"additionalProperties": false,
@@ -3077,6 +3329,8 @@
 						"encounter_preset",
 						"advanced",
 						"target",
+						"summary_targets_one",
+						"summary_targets_other",
 						"num_allies",
 						"min_base_damage",
 						"npc",
@@ -3094,7 +3348,8 @@
 						"damage_spread",
 						"suppress_dodge",
 						"second_tank_index",
-						"disabled_at_start"
+						"disabled_at_start",
+						"card"
 					]
 				},
 				"player": {
@@ -3265,6 +3520,22 @@
 			"additionalProperties": false,
 			"required": ["title", "copy_button", "reset_button", "saved_talents", "points_remaining", "carousel"]
 		},
+		"sim_sides": {
+			"type": "object",
+			"properties": {
+				"label": {
+					"type": "string"
+				},
+				"single": {
+					"type": "string"
+				},
+				"upgrades": {
+					"type": "string"
+				}
+			},
+			"additionalProperties": false,
+			"required": ["label", "single", "upgrades"]
+		},
 		"bulk_tab": {
 			"type": "object",
 			"properties": {
@@ -3307,10 +3578,16 @@
 						},
 						"simulate_batch": {
 							"type": "string"
+						},
+						"simulate_drops": {
+							"type": "string"
+						},
+						"simulate_builds": {
+							"type": "string"
 						}
 					},
 					"additionalProperties": false,
-					"required": ["import_bags", "import_favorites", "clear_items", "simulate_batch"]
+					"required": ["import_bags", "import_favorites", "clear_items", "simulate_batch", "simulate_drops", "simulate_builds"]
 				},
 				"search": {
 					"type": "object",
@@ -3344,6 +3621,9 @@
 						},
 						"item_unique": {
 							"type": "string"
+						},
+						"item_equipped": {
+							"type": "string"
 						}
 					},
 					"additionalProperties": false,
@@ -3357,12 +3637,28 @@
 						"showing_results",
 						"item_added",
 						"item_removed",
-						"item_unique"
+						"item_unique",
+						"item_equipped"
 					]
 				},
 				"settings": {
 					"type": "object",
 					"properties": {
+						"combinations": {
+							"type": "string"
+						},
+						"no_items_hint": {
+							"type": "string"
+						},
+						"gear_setups": {
+							"type": "string"
+						},
+						"total_iterations": {
+							"type": "string"
+						},
+						"total_iterations_tooltip": {
+							"type": "string"
+						},
 						"combinations_count": {
 							"type": "string"
 						},
@@ -3372,6 +3668,9 @@
 						"groups": {
 							"type": "object",
 							"properties": {
+								"enchants": {
+									"type": "string"
+								},
 								"options": {
 									"type": "string"
 								},
@@ -3386,7 +3685,7 @@
 								}
 							},
 							"additionalProperties": false,
-							"required": ["options", "frozen_slots", "reforge", "reforge_description"]
+							"required": ["enchants", "options", "frozen_slots", "reforge", "reforge_description"]
 						},
 						"iterations": {
 							"type": "string"
@@ -3446,6 +3745,78 @@
 							"additionalProperties": false,
 							"required": ["mainhand_label", "offhand_label", "tooltip"]
 						},
+						"enchant_presets": {
+							"type": "object",
+							"properties": {
+								"description": {
+									"type": "string"
+								},
+								"empty": {
+									"type": "string"
+								},
+								"new": {
+									"type": "string"
+								},
+								"edit": {
+									"type": "string"
+								},
+								"delete": {
+									"type": "string"
+								},
+								"delete_confirm": {
+									"type": "string"
+								},
+								"new_title": {
+									"type": "string"
+								},
+								"edit_title": {
+									"type": "string"
+								},
+								"name": {
+									"type": "string"
+								},
+								"name_duplicate": {
+									"type": "string"
+								},
+								"name_placeholder": {
+									"type": "string"
+								},
+								"show_all": {
+									"type": "string"
+								},
+								"show_all_tooltip": {
+									"type": "string"
+								},
+								"slot_weapons": {
+									"type": "string"
+								},
+								"slot_off_hand": {
+									"type": "string"
+								},
+								"save": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": [
+								"description",
+								"empty",
+								"new",
+								"edit",
+								"delete",
+								"delete_confirm",
+								"new_title",
+								"edit_title",
+								"name",
+								"name_duplicate",
+								"name_placeholder",
+								"show_all",
+								"show_all_tooltip",
+								"slot_weapons",
+								"slot_off_hand",
+								"save"
+							]
+						},
 						"stat_constraints": {
 							"type": "object",
 							"properties": {
@@ -3490,6 +3861,19 @@
 							"additionalProperties": false,
 							"required": ["label", "tooltip", "all"]
 						},
+						"ranking_metric": {
+							"type": "object",
+							"properties": {
+								"label": {
+									"type": "string"
+								},
+								"tooltip": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["label", "tooltip"]
+						},
 						"encounters": {
 							"type": "object",
 							"properties": {
@@ -3520,6 +3904,44 @@
 							},
 							"additionalProperties": false,
 							"required": ["current", "presets", "saved", "empty", "duplicate", "targets", "targets_one", "targets_other"]
+						},
+						"talents": {
+							"type": "object",
+							"properties": {
+								"no_points": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["no_points"]
+						},
+						"enchant_picks": {
+							"type": "object",
+							"properties": {
+								"heading": {
+									"type": "string"
+								},
+								"saved": {
+									"type": "string"
+								},
+								"empty": {
+									"type": "string"
+								},
+								"duplicate": {
+									"type": "string"
+								},
+								"slots": {
+									"type": "string"
+								},
+								"slots_one": {
+									"type": "string"
+								},
+								"slots_other": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["heading", "saved", "empty", "duplicate", "slots", "slots_one", "slots_other"]
 						},
 						"runs": {
 							"type": "object",
@@ -3589,6 +4011,11 @@
 					},
 					"additionalProperties": false,
 					"required": [
+						"combinations",
+						"no_items_hint",
+						"gear_setups",
+						"total_iterations",
+						"total_iterations_tooltip",
 						"combinations_count",
 						"combination_singular",
 						"groups",
@@ -3597,14 +4024,50 @@
 						"freeze_trinket",
 						"freeze_weapon",
 						"freeze_weapon_types",
+						"enchant_presets",
 						"stat_constraints",
 						"top_results",
+						"ranking_metric",
 						"encounters",
+						"talents",
+						"enchant_picks",
 						"runs",
 						"gear_setups_count",
 						"gear_setups_count_one",
 						"gear_setups_count_other"
 					]
+				},
+				"gear_strip": {
+					"type": "object",
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"frozen": {
+							"type": "string"
+						},
+						"sets": {
+							"type": "object",
+							"properties": {
+								"label": {
+									"type": "string"
+								},
+								"custom": {
+									"type": "string"
+								},
+								"presets": {
+									"type": "string"
+								},
+								"saved": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["label", "custom", "presets", "saved"]
+						}
+					},
+					"additionalProperties": false,
+					"required": ["title", "frozen", "sets"]
 				},
 				"progress": {
 					"type": "object",
@@ -3636,6 +4099,56 @@
 						"sort_step": {
 							"type": "string"
 						},
+						"drops_step_one": {
+							"type": "string"
+						},
+						"drops_step_other": {
+							"type": "string"
+						},
+						"titles": {
+							"type": "object",
+							"properties": {
+								"gear": {
+									"type": "string"
+								},
+								"drops": {
+									"type": "string"
+								},
+								"builds": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["gear", "drops", "builds"]
+						},
+						"pending": {
+							"type": "string"
+						},
+						"step_progress": {
+							"type": "string"
+						},
+						"combined_gain_rounds": {
+							"type": "string"
+						},
+						"drops_steps": {
+							"type": "object",
+							"properties": {
+								"compare": {
+									"type": "string"
+								},
+								"combined": {
+									"type": "string"
+								},
+								"gems": {
+									"type": "string"
+								},
+								"constraints": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["compare", "combined", "gems", "constraints"]
+						},
 						"iterations_complete": {
 							"type": "string"
 						},
@@ -3663,6 +4176,13 @@
 						"refining_rounds",
 						"narrow_step",
 						"sort_step",
+						"drops_step_one",
+						"drops_step_other",
+						"titles",
+						"pending",
+						"step_progress",
+						"combined_gain_rounds",
+						"drops_steps",
 						"iterations_complete",
 						"seconds_remaining",
 						"time_remaining",
@@ -3679,12 +4199,36 @@
 						"failed_to_remove_item": {
 							"type": "string"
 						},
+						"no_baseline_results": {
+							"type": "string"
+						},
+						"bulk_sim_aborted": {
+							"type": "string"
+						},
+						"combinations_failed": {
+							"type": "string"
+						},
+						"items_unwearable_one": {
+							"type": "string"
+						},
+						"items_unwearable_other": {
+							"type": "string"
+						},
 						"no_bundle_met_constraints": {
 							"type": "string"
 						}
 					},
 					"additionalProperties": false,
-					"required": ["bulk_sim_cancelled", "failed_to_remove_item", "no_bundle_met_constraints"]
+					"required": [
+						"bulk_sim_cancelled",
+						"failed_to_remove_item",
+						"no_baseline_results",
+						"bulk_sim_aborted",
+						"combinations_failed",
+						"items_unwearable_one",
+						"items_unwearable_other",
+						"no_bundle_met_constraints"
+					]
 				},
 				"warning": {
 					"type": "object",
@@ -3702,6 +4246,12 @@
 				"picker": {
 					"type": "object",
 					"properties": {
+						"add_items": {
+							"type": "string"
+						},
+						"add_items_to": {
+							"type": "string"
+						},
 						"no_items": {
 							"type": "string"
 						},
@@ -3716,7 +4266,7 @@
 						}
 					},
 					"additionalProperties": false,
-					"required": ["no_items", "remove_tooltip", "failed_update", "failed_remove"]
+					"required": ["add_items", "add_items_to", "no_items", "remove_tooltip", "failed_update", "failed_remove"]
 				},
 				"results": {
 					"type": "object",
@@ -3725,6 +4275,9 @@
 							"type": "string"
 						},
 						"equip_button": {
+							"type": "string"
+						},
+						"equipped": {
 							"type": "string"
 						},
 						"gear_equipped": {
@@ -3795,12 +4348,19 @@
 						},
 						"settings": {
 							"type": "string"
+						},
+						"export_csv": {
+							"type": "string"
+						},
+						"export_file_name": {
+							"type": "string"
 						}
 					},
 					"additionalProperties": false,
 					"required": [
 						"run_simulation",
 						"equip_button",
+						"equipped",
 						"gear_equipped",
 						"current_gear",
 						"current_gear_regemmed",
@@ -3823,7 +4383,9 @@
 						"current_settings",
 						"talents",
 						"rotation",
-						"settings"
+						"settings",
+						"export_csv",
+						"export_file_name"
 					]
 				},
 				"import_modal": {
@@ -3858,6 +4420,16 @@
 							"additionalProperties": false,
 							"required": ["label", "description"]
 						},
+						"drops": {
+							"type": "object",
+							"properties": {
+								"label": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["label"]
+						},
 						"builds": {
 							"type": "object",
 							"properties": {
@@ -3873,7 +4445,614 @@
 						}
 					},
 					"additionalProperties": false,
-					"required": ["gear", "builds"]
+					"required": ["gear", "drops", "builds"]
+				},
+				"drops": {
+					"type": "object",
+					"properties": {
+						"worn": {
+							"type": "string"
+						},
+						"sources": {
+							"type": "object",
+							"properties": {
+								"categories": {
+									"type": "object",
+									"properties": {
+										"drop_dungeon": {
+											"type": "string"
+										},
+										"drop_raid": {
+											"type": "string"
+										},
+										"drop_world": {
+											"type": "string"
+										},
+										"drop_heroic": {
+											"type": "string"
+										},
+										"quest": {
+											"type": "string"
+										},
+										"crafted": {
+											"type": "string"
+										},
+										"rep": {
+											"type": "string"
+										},
+										"soldBy": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["drop_dungeon", "drop_raid", "drop_world", "drop_heroic", "quest", "crafted", "rep", "soldBy"]
+								},
+								"other_quests": {
+									"type": "string"
+								},
+								"world_drop": {
+									"type": "string"
+								},
+								"vendors": {
+									"type": "object",
+									"properties": {
+										"badge": {
+											"type": "string"
+										},
+										"sunmote": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["badge", "sunmote"]
+								},
+								"heroic_zone": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["categories", "other_quests", "world_drop", "vendors", "heroic_zone"]
+						},
+						"setup": {
+							"type": "object",
+							"properties": {
+								"sources_title": {
+									"type": "string"
+								},
+								"items_title": {
+									"type": "string"
+								},
+								"quick_picks": {
+									"type": "object",
+									"properties": {
+										"all_dungeons": {
+											"type": "string"
+										},
+										"my_professions": {
+											"type": "string"
+										},
+										"reputation": {
+											"type": "string"
+										},
+										"world_drops": {
+											"type": "string"
+										},
+										"heroic_dungeons": {
+											"type": "string"
+										},
+										"badge": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["all_dungeons", "my_professions", "reputation", "world_drops", "heroic_dungeons", "badge"]
+								},
+								"quick_picks_title": {
+									"type": "string"
+								},
+								"browse_all": {
+									"type": "string"
+								},
+								"search_sources": {
+									"type": "string"
+								},
+								"search_sources_placeholder": {
+									"type": "string"
+								},
+								"search_sources_empty": {
+									"type": "string"
+								},
+								"partly_selected": {
+									"type": "string"
+								},
+								"sources_empty": {
+									"type": "string"
+								},
+								"sources_none": {
+									"type": "string"
+								},
+								"selected_sources": {
+									"type": "string"
+								},
+								"item_count_one": {
+									"type": "string"
+								},
+								"item_count_other": {
+									"type": "string"
+								},
+								"source_count_one": {
+									"type": "string"
+								},
+								"source_count_other": {
+									"type": "string"
+								},
+								"source_heroic": {
+									"type": "string"
+								},
+								"items_of": {
+									"type": "string"
+								},
+								"sources_of": {
+									"type": "string"
+								},
+								"sources_selected_of": {
+									"type": "string"
+								},
+								"remove": {
+									"type": "string"
+								},
+								"show_source": {
+									"type": "string"
+								},
+								"sources_selected": {
+									"type": "string"
+								},
+								"sources_not_selected": {
+									"type": "string"
+								},
+								"show_sources": {
+									"type": "string"
+								},
+								"by_slot": {
+									"type": "string"
+								},
+								"by_source": {
+									"type": "string"
+								},
+								"empty": {
+									"type": "string"
+								},
+								"choose_items": {
+									"type": "string"
+								},
+								"clear_items": {
+									"type": "string"
+								},
+								"items_selected": {
+									"type": "string"
+								},
+								"hidden_items_one": {
+									"type": "string"
+								},
+								"hidden_items_other": {
+									"type": "string"
+								},
+								"hidden_bar": {
+									"type": "string"
+								},
+								"hidden_still_simmed": {
+									"type": "string"
+								},
+								"hidden_none_selected": {
+									"type": "string"
+								},
+								"hidden_all": {
+									"type": "string"
+								},
+								"show_hidden": {
+									"type": "string"
+								},
+								"clear_hidden": {
+									"type": "string"
+								},
+								"all": {
+									"type": "string"
+								},
+								"all_of": {
+									"type": "string"
+								},
+								"select_all": {
+									"type": "string"
+								},
+								"clear_selection": {
+									"type": "string"
+								},
+								"no_match": {
+									"type": "string"
+								},
+								"missing_items_title": {
+									"type": "string"
+								},
+								"missing_items_note": {
+									"type": "string"
+								},
+								"heroic_tag": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": [
+								"sources_title",
+								"items_title",
+								"quick_picks",
+								"quick_picks_title",
+								"browse_all",
+								"search_sources",
+								"search_sources_placeholder",
+								"search_sources_empty",
+								"partly_selected",
+								"sources_empty",
+								"sources_none",
+								"selected_sources",
+								"item_count_one",
+								"item_count_other",
+								"source_count_one",
+								"source_count_other",
+								"source_heroic",
+								"items_of",
+								"sources_of",
+								"sources_selected_of",
+								"remove",
+								"show_source",
+								"sources_selected",
+								"sources_not_selected",
+								"show_sources",
+								"by_slot",
+								"by_source",
+								"empty",
+								"choose_items",
+								"clear_items",
+								"items_selected",
+								"hidden_items_one",
+								"hidden_items_other",
+								"hidden_bar",
+								"hidden_still_simmed",
+								"hidden_none_selected",
+								"hidden_all",
+								"show_hidden",
+								"clear_hidden",
+								"all",
+								"all_of",
+								"select_all",
+								"clear_selection",
+								"no_match",
+								"missing_items_title",
+								"missing_items_note",
+								"heroic_tag"
+							]
+						},
+						"items": {
+							"type": "object",
+							"properties": {
+								"tags": {
+									"type": "object",
+									"properties": {
+										"mh": {
+											"type": "string"
+										},
+										"oh": {
+											"type": "string"
+										},
+										"2h": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["mh", "oh", "2h"]
+								}
+							},
+							"additionalProperties": false,
+							"required": ["tags"]
+						},
+						"results": {
+							"type": "object",
+							"properties": {
+								"best_drop": {
+									"type": "string"
+								},
+								"farm_first": {
+									"type": "string"
+								},
+								"farm_first_upgrades_one": {
+									"type": "string"
+								},
+								"farm_first_upgrades_other": {
+									"type": "string"
+								},
+								"no_upgrade": {
+									"type": "string"
+								},
+								"view_label": {
+									"type": "string"
+								},
+								"view": {
+									"type": "object",
+									"properties": {
+										"sources": {
+											"type": "string"
+										},
+										"items": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["sources", "items"]
+								},
+								"card_upgrades_one": {
+									"type": "string"
+								},
+								"card_upgrades_other": {
+									"type": "string"
+								},
+								"best": {
+									"type": "string"
+								},
+								"filtered_by": {
+									"type": "string"
+								},
+								"clear_filter": {
+									"type": "string"
+								},
+								"boe": {
+									"type": "string"
+								},
+								"boe_tooltip": {
+									"type": "string"
+								},
+								"equip_item": {
+									"type": "string"
+								},
+								"run_simulation": {
+									"type": "string"
+								},
+								"next_upgrade_title": {
+									"type": "string"
+								},
+								"next_upgrade_note": {
+									"type": "string"
+								},
+								"stale": {
+									"type": "object",
+									"properties": {
+										"title": {
+											"type": "string"
+										},
+										"gear": {
+											"type": "string"
+										},
+										"setup": {
+											"type": "string"
+										},
+										"setup_count": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["title", "gear", "setup", "setup_count"]
+								},
+								"order_label": {
+									"type": "string"
+								},
+								"order": {
+									"type": "object",
+									"properties": {
+										"recommended": {
+											"type": "string"
+										},
+										"gain": {
+											"type": "string"
+										},
+										"upgrades": {
+											"type": "string"
+										},
+										"zone": {
+											"type": "string"
+										},
+										"combined": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["recommended", "gain", "upgrades", "zone", "combined"]
+								},
+								"item_order": {
+									"type": "object",
+									"properties": {
+										"gain": {
+											"type": "string"
+										},
+										"slot": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["gain", "slot"]
+								},
+								"slot_upgrades_one": {
+									"type": "string"
+								},
+								"slot_upgrades_other": {
+									"type": "string"
+								},
+								"run_again": {
+									"type": "string"
+								},
+								"combined_gain": {
+									"type": "string"
+								},
+								"combined_help": {
+									"type": "string"
+								},
+								"combined_tooltip": {
+									"type": "string"
+								},
+								"combined_items": {
+									"type": "string"
+								},
+								"combined_left_out": {
+									"type": "string"
+								},
+								"combined_partial": {
+									"type": "string"
+								},
+								"combined_unproven": {
+									"type": "string"
+								},
+								"combined_constraints": {
+									"type": "string"
+								},
+								"baseline_gems": {
+									"type": "object",
+									"properties": {
+										"regemmed": {
+											"type": "string"
+										},
+										"regemmed_unconstrained": {
+											"type": "string"
+										},
+										"failed": {
+											"type": "string"
+										},
+										"equip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["regemmed", "regemmed_unconstrained", "failed", "equip"]
+								},
+								"meta_inactive": {
+									"type": "string"
+								},
+								"meta_inactive_tooltip": {
+									"type": "string"
+								},
+								"skipped_items": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": [
+								"best_drop",
+								"farm_first",
+								"farm_first_upgrades_one",
+								"farm_first_upgrades_other",
+								"no_upgrade",
+								"view_label",
+								"view",
+								"card_upgrades_one",
+								"card_upgrades_other",
+								"best",
+								"filtered_by",
+								"clear_filter",
+								"boe",
+								"boe_tooltip",
+								"equip_item",
+								"run_simulation",
+								"next_upgrade_title",
+								"next_upgrade_note",
+								"stale",
+								"order_label",
+								"order",
+								"item_order",
+								"slot_upgrades_one",
+								"slot_upgrades_other",
+								"run_again",
+								"combined_gain",
+								"combined_help",
+								"combined_tooltip",
+								"combined_items",
+								"combined_left_out",
+								"combined_partial",
+								"combined_unproven",
+								"combined_constraints",
+								"baseline_gems",
+								"meta_inactive",
+								"meta_inactive_tooltip",
+								"skipped_items"
+							]
+						},
+						"run": {
+							"type": "object",
+							"properties": {
+								"items_selected": {
+									"type": "string"
+								},
+								"candidates": {
+									"type": "string"
+								},
+								"notes": {
+									"type": "object",
+									"properties": {
+										"one_change": {
+											"type": "string"
+										},
+										"slots": {
+											"type": "string"
+										},
+										"hands": {
+											"type": "string"
+										},
+										"regemmed": {
+											"type": "string"
+										},
+										"no_optimizer": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["one_change", "slots", "hands", "regemmed", "no_optimizer"]
+								},
+								"two_hander_skipped": {
+									"type": "string"
+								},
+								"hints": {
+									"type": "object",
+									"properties": {
+										"no_sources": {
+											"type": "string"
+										},
+										"no_selection": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["no_sources", "no_selection"]
+								},
+								"combined_gain": {
+									"type": "string"
+								},
+								"combined_gain_tooltip": {
+									"type": "string"
+								},
+								"target_tooltip": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": [
+								"items_selected",
+								"candidates",
+								"notes",
+								"two_hander_skipped",
+								"hints",
+								"combined_gain",
+								"combined_gain_tooltip",
+								"target_tooltip"
+							]
+						}
+					},
+					"additionalProperties": false,
+					"required": ["worn", "sources", "setup", "items", "results", "run"]
 				},
 				"builds": {
 					"type": "object",
@@ -3977,6 +5156,9 @@
 								"fix_label": {
 									"type": "string"
 								},
+								"move": {
+									"type": "string"
+								},
 								"replace_others": {
 									"type": "string"
 								}
@@ -4004,6 +5186,7 @@
 								"replace_others_other",
 								"fix",
 								"fix_label",
+								"move",
 								"replace_others"
 							]
 						},
@@ -4057,6 +5240,15 @@
 						"not_ranked": {
 							"type": "string"
 						},
+						"enchants_differ": {
+							"type": "string"
+						},
+						"enchants_differ_one": {
+							"type": "string"
+						},
+						"enchants_differ_other": {
+							"type": "string"
+						},
 						"table_caption": {
 							"type": "string"
 						},
@@ -4094,6 +5286,9 @@
 						"readout_current",
 						"readout_spread",
 						"not_ranked",
+						"enchants_differ",
+						"enchants_differ_one",
+						"enchants_differ_other",
 						"table_caption",
 						"table_caption_best",
 						"table_set",
@@ -4115,6 +5310,7 @@
 				"actions",
 				"search",
 				"settings",
+				"gear_strip",
 				"progress",
 				"notifications",
 				"warning",
@@ -4122,6 +5318,7 @@
 				"results",
 				"import_modal",
 				"modes",
+				"drops",
 				"builds",
 				"compare"
 			]
@@ -7325,6 +8522,25 @@
 					"additionalProperties": false,
 					"required": ["title", "label", "name_label", "save_button", "delete", "alerts"]
 				},
+				"siml": {
+					"type": "object",
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"tooltip": {
+							"type": "string"
+						},
+						"export_button": {
+							"type": "string"
+						},
+						"import_button": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["title", "tooltip", "export_button", "import_button"]
+				},
 				"options": {
 					"type": "object",
 					"properties": {
@@ -7841,7 +9057,7 @@
 				}
 			},
 			"additionalProperties": false,
-			"required": ["title", "common", "apl", "auto", "simple", "cooldowns", "saved_rotations", "options"]
+			"required": ["title", "common", "apl", "auto", "simple", "cooldowns", "saved_rotations", "siml", "options"]
 		},
 		"results_tab": {
 			"type": "object",
@@ -8598,6 +9814,9 @@
 						"gear_planner_link": {
 							"type": "string"
 						},
+						"placeholder": {
+							"type": "string"
+						},
 						"feature_description": {
 							"type": "string"
 						},
@@ -8625,6 +9844,7 @@
 						"title",
 						"description",
 						"gear_planner_link",
+						"placeholder",
 						"feature_description",
 						"instructions",
 						"upload_button",
@@ -8657,22 +9877,198 @@
 						},
 						"import_button": {
 							"type": "string"
+						},
+						"error_invalid_export": {
+							"type": "string"
+						},
+						"outdated": {
+							"type": "string"
 						}
 					},
 					"additionalProperties": false,
-					"required": ["title", "description", "addon_link", "feature_description", "instructions", "upload_button", "import_button"]
+					"required": [
+						"title",
+						"description",
+						"addon_link",
+						"feature_description",
+						"instructions",
+						"upload_button",
+						"import_button",
+						"error_invalid_export",
+						"outdated"
+					]
+				},
+				"siml": {
+					"type": "object",
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"instructions": {
+							"type": "string"
+						},
+						"error_problems": {
+							"type": "string"
+						},
+						"error_empty": {
+							"type": "string"
+						},
+						"error_unknown_type": {
+							"type": "string"
+						},
+						"error_nothing_here": {
+							"type": "string"
+						},
+						"warning_spec": {
+							"type": "string"
+						},
+						"warnings": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": [
+						"title",
+						"description",
+						"instructions",
+						"error_problems",
+						"error_empty",
+						"error_unknown_type",
+						"error_nothing_here",
+						"warning_spec",
+						"warnings"
+					]
+				},
+				"siml_rotation": {
+					"type": "object",
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"instructions": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["title", "description", "instructions"]
+				},
+				"error": {
+					"type": "string"
 				},
 				"file_too_large": {
 					"type": "string"
+				},
+				"success": {
+					"type": "string"
+				},
+				"below_max_level": {
+					"type": "string"
+				},
+				"missing_ids": {
+					"type": "object",
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"items": {
+							"type": "string"
+						},
+						"enchants": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["title", "items", "enchants"]
+				},
+				"errors": {
+					"type": "object",
+					"properties": {
+						"cannot_parse_class": {
+							"type": "string"
+						},
+						"cannot_parse_race": {
+							"type": "string"
+						},
+						"cannot_parse_profession": {
+							"type": "string"
+						},
+						"wrong_class": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["cannot_parse_class", "cannot_parse_race", "cannot_parse_profession", "wrong_class"]
+				},
+				"sixty_upgrades": {
+					"type": "object",
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"feature_description": {
+							"type": "string"
+						},
+						"instructions": {
+							"type": "string"
+						},
+						"error_invalid_export": {
+							"type": "string"
+						},
+						"removed_random_suffixes": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["title", "description", "feature_description", "instructions", "error_invalid_export", "removed_random_suffixes"]
+				},
+				"menu": {
+					"type": "object",
+					"properties": {
+						"addon": {
+							"type": "string"
+						},
+						"sixty_upgrades": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["addon", "sixty_upgrades"]
 				}
 			},
 			"additionalProperties": false,
-			"required": ["title", "json", "wowhead", "addon", "file_too_large"]
+			"required": [
+				"title",
+				"json",
+				"wowhead",
+				"addon",
+				"siml",
+				"siml_rotation",
+				"error",
+				"file_too_large",
+				"success",
+				"below_max_level",
+				"missing_ids",
+				"errors",
+				"sixty_upgrades",
+				"menu"
+			]
 		},
 		"export": {
 			"type": "object",
 			"properties": {
 				"title": {
+					"type": "string"
+				},
+				"error": {
 					"type": "string"
 				},
 				"link": {
@@ -8788,6 +10184,29 @@
 					"additionalProperties": false,
 					"required": ["title", "description", "instructions", "copy_button", "copy_tooltip"]
 				},
+				"siml": {
+					"type": "object",
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"error_unreadable": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["title", "error_unreadable"]
+				},
+				"siml_rotation": {
+					"type": "object",
+					"properties": {
+						"title": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["title"]
+				},
 				"categories": {
 					"type": "object",
 					"properties": {
@@ -8881,14 +10300,72 @@
 							},
 							"additionalProperties": false,
 							"required": ["label", "tooltip"]
+						},
+						"ui_settings": {
+							"type": "object",
+							"properties": {
+								"label": {
+									"type": "string"
+								},
+								"tooltip": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["label", "tooltip"]
+						},
+						"batch": {
+							"type": "object",
+							"properties": {
+								"label": {
+									"type": "string"
+								},
+								"tooltip": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["label", "tooltip"]
 						}
 					},
 					"additionalProperties": false,
-					"required": ["gear", "talents", "rotation", "consumes", "external", "miscellaneous", "encounter"]
+					"required": ["gear", "talents", "rotation", "consumes", "external", "miscellaneous", "encounter", "ui_settings", "batch"]
+				},
+				"sixty_upgrades_ep": {
+					"type": "object",
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"instructions": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["title", "description", "instructions"]
+				},
+				"menu": {
+					"type": "object",
+					"properties": {
+						"link": {
+							"type": "string"
+						},
+						"sixty_upgrades_ep": {
+							"type": "string"
+						},
+						"pawn_ep": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["link", "sixty_upgrades_ep", "pawn_ep"]
 				}
 			},
 			"additionalProperties": false,
-			"required": ["title", "link", "json", "wowhead", "pawn_ep", "cli", "categories"]
+			"required": ["title", "error", "link", "json", "wowhead", "pawn_ep", "cli", "siml", "siml_rotation", "categories", "sixty_upgrades_ep", "menu"]
 		},
 		"info": {
 			"type": "object",
@@ -8997,6 +10474,9 @@
 							"additionalProperties": false,
 							"required": ["label"]
 						},
+						"restart_tour": {
+							"type": "string"
+						},
 						"restore_defaults": {
 							"type": "object",
 							"properties": {
@@ -9015,15 +10495,574 @@
 						}
 					},
 					"additionalProperties": false,
-					"required": ["title", "fixed_rng_seed", "language", "feature_toggles", "use_multiple_cpu_cores", "restore_defaults"]
+					"required": ["title", "fixed_rng_seed", "language", "feature_toggles", "use_multiple_cpu_cores", "restart_tour", "restore_defaults"]
+				},
+				"download_native_sim": {
+					"type": "string"
+				},
+				"native_sim_outdated": {
+					"type": "string"
 				}
 			},
 			"additionalProperties": false,
-			"required": ["known_issues", "bug_report", "sim_options", "discord", "patreon", "github", "status", "options"]
+			"required": [
+				"known_issues",
+				"bug_report",
+				"sim_options",
+				"discord",
+				"patreon",
+				"github",
+				"status",
+				"options",
+				"download_native_sim",
+				"native_sim_outdated"
+			]
+		},
+		"onboarding": {
+			"type": "object",
+			"properties": {
+				"label": {
+					"type": "string"
+				},
+				"progress": {
+					"type": "string"
+				},
+				"start": {
+					"type": "string"
+				},
+				"next": {
+					"type": "string"
+				},
+				"previous": {
+					"type": "string"
+				},
+				"skip": {
+					"type": "string"
+				},
+				"skip_step": {
+					"type": "string"
+				},
+				"finish": {
+					"type": "string"
+				},
+				"steps": {
+					"type": "object",
+					"properties": {
+						"welcome": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"gear_tab": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"import": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"gear_list": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"gear_picker": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"gear_presets": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"enchants": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"settings_tab": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"encounter": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"player": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"other": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"consumables": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"buffs": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"settings_presets": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"talents_tab": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"rotation_tab": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"rotation_auto": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"rotation_type": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"rotation_presets": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"simulate": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"result": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"results_tab": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"results_damage": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"results_threat": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"results_healing": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"results_damage_taken": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"results_buffs": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"results_debuffs": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"results_casts": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"results_resources": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"results_timeline": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"results_log": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"bulk_tab": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"stat_weights": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						},
+						"finish": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"body": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "body"]
+						}
+					},
+					"additionalProperties": false,
+					"required": [
+						"welcome",
+						"gear_tab",
+						"import",
+						"gear_list",
+						"gear_picker",
+						"gear_presets",
+						"enchants",
+						"settings_tab",
+						"encounter",
+						"player",
+						"other",
+						"consumables",
+						"buffs",
+						"settings_presets",
+						"talents_tab",
+						"rotation_tab",
+						"rotation_auto",
+						"rotation_type",
+						"rotation_presets",
+						"simulate",
+						"result",
+						"results_tab",
+						"results_damage",
+						"results_threat",
+						"results_healing",
+						"results_damage_taken",
+						"results_buffs",
+						"results_debuffs",
+						"results_casts",
+						"results_resources",
+						"results_timeline",
+						"results_log",
+						"bulk_tab",
+						"stat_weights",
+						"finish"
+					]
+				}
+			},
+			"additionalProperties": false,
+			"required": ["label", "progress", "start", "next", "previous", "skip", "skip_step", "finish", "steps"]
 		},
 		"sidebar": {
 			"type": "object",
 			"properties": {
+				"encounter": {
+					"type": "object",
+					"properties": {
+						"label": {
+							"type": "string"
+						},
+						"tooltip": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["label", "tooltip"]
+				},
 				"precision": {
 					"type": "object",
 					"properties": {
@@ -9478,6 +11517,19 @@
 							"additionalProperties": false,
 							"required": ["title", "modal", "precision", "saved_ep_weights"]
 						},
+						"presets": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"builds": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "builds"]
+						},
 						"stat_sweep": {
 							"type": "object",
 							"properties": {
@@ -9762,7 +11814,7 @@
 						}
 					},
 					"additionalProperties": false,
-					"required": ["simulate", "stat_weights", "stat_sweep", "suggest_reforges"]
+					"required": ["simulate", "stat_weights", "presets", "stat_sweep", "suggest_reforges"]
 				},
 				"header": {
 					"type": "object",
@@ -9783,7 +11835,19 @@
 						"progress": {
 							"type": "object",
 							"properties": {
+								"running": {
+									"type": "string"
+								},
+								"starting": {
+									"type": "string"
+								},
 								"presim_running": {
+									"type": "string"
+								},
+								"iterations": {
+									"type": "string"
+								},
+								"time_remaining": {
 									"type": "string"
 								},
 								"calculating": {
@@ -9794,7 +11858,7 @@
 								}
 							},
 							"additionalProperties": false,
-							"required": ["presim_running", "calculating", "iterations_complete"]
+							"required": ["running", "starting", "presim_running", "iterations", "time_remaining", "calculating", "iterations_complete"]
 						},
 						"reference": {
 							"type": "object",
@@ -9814,6 +11878,9 @@
 								"cancel": {
 									"type": "string"
 								},
+								"unset": {
+									"type": "string"
+								},
 								"remove_reference": {
 									"type": "string"
 								},
@@ -9822,7 +11889,16 @@
 								}
 							},
 							"additionalProperties": false,
-							"required": ["save_as_reference", "use_as_reference", "swap", "swap_reference_with_current", "cancel", "remove_reference", "vs_ref"]
+							"required": [
+								"save_as_reference",
+								"use_as_reference",
+								"swap",
+								"swap_reference_with_current",
+								"cancel",
+								"unset",
+								"remove_reference",
+								"vs_ref"
+							]
 						},
 						"metrics": {
 							"type": "object",
@@ -9966,10 +12042,29 @@
 						},
 						"stopping": {
 							"type": "string"
+						},
+						"last_run": {
+							"type": "string"
+						},
+						"reference_run": {
+							"type": "string"
+						},
+						"freshness": {
+							"type": "object",
+							"properties": {
+								"fresh": {
+									"type": "string"
+								},
+								"stale": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["fresh", "stale"]
 						}
 					},
 					"additionalProperties": false,
-					"required": ["progress", "reference", "metrics", "stop", "stopping"]
+					"required": ["progress", "reference", "metrics", "stop", "stopping", "last_run", "reference_run", "freshness"]
 				},
 				"character_stats": {
 					"type": "object",
@@ -10274,7 +12369,7 @@
 				}
 			},
 			"additionalProperties": false,
-			"required": ["precision", "warnings", "buttons", "header", "results", "character_stats"]
+			"required": ["encounter", "precision", "warnings", "buttons", "header", "results", "character_stats"]
 		},
 		"saved_data_transfer": {
 			"type": "object",
@@ -10407,12 +12502,14 @@
 		"gear_tab",
 		"settings_tab",
 		"talents_tab",
+		"sim_sides",
 		"bulk_tab",
 		"rotation_tab",
 		"results_tab",
 		"import",
 		"export",
 		"info",
+		"onboarding",
 		"sidebar",
 		"saved_data_transfer"
 	],

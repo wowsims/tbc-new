@@ -20,14 +20,14 @@ ui/
                      NumberPicker/, Dialog/, Tooltip/, VirtualList/, …), plus hooks/,
                      utils/ (css, dom, wowhead), and the flat helper modules the configs use:
                      input.ts, input_helpers.ts, icon_inputs.ts, child_props.ts,
-                     sidebar_registry.ts, tab_activation.ts. alias @ui-kit
+                     sidebar_registry.ts. alias @ui-kit
   features/<name>/   one folder per capability: model/ (DOM-free, lint-enforced) +
                      components/ (React, one folder per component) + hooks/ + utils/ (feature
                      helpers that are neither a component nor DOM-free). The twelve are
                      apl, bulk, character-stats, encounter, gear, import-export, item-swap,
                      reforge, results, settings, stat-weights, talents. alias @features
-  features/hooks/    React hooks several features share and none owns (useSavedPanel), one
-                     per file, beside the twelve capability folders
+  features/hooks/    React hooks several features share and none owns (useSavedPanel,
+                     useActivateTab), one per file, beside the twelve capability folders
   app/               shells + chrome that compose features, and the only place allowed to
                      import react-dom/client (spec_entry.tsx). SimApp/SimShell/SimTabs,
                      tabs/ (a React <X>TabBody per tab), header/, SettingsDialog/,
