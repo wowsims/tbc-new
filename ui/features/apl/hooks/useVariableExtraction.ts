@@ -2,12 +2,13 @@ import { APLValue, APLValueVariable } from '@generated/proto/apl';
 import i18n from '@i18n/config';
 import type { Player } from '@sim/player/player';
 import { randomUUID } from '@sim/utils/misc';
-import type { ListPickerExtraAction } from '@ui-kit/ListPicker';
 import { useRef, useState } from 'react';
 
 export interface VariableExtraction {
-	/** The list's per-item menu entry, hidden for an item there is nothing to extract from. */
-	extraAction: ListPickerExtraAction;
+	/** Whether the item at an index holds a value there is something to extract from. */
+	canExtract: (index: number) => boolean;
+	/** Opens the naming dialog for the item at an index. */
+	extract: (index: number) => void;
 	dialog: {
 		open: boolean;
 		title: string;
@@ -22,10 +23,6 @@ export interface VariableExtraction {
 /**
  * "Extract to variable": names the value at one index, moves it into the rotation's variable list
  * and leaves a reference behind.
- *
- * Three lists offer it — the priority list, a group's actions and any nested value list — and each
- * reaches its value differently, so the two accessors are the parameter. A value that is already a
- * variable reference, or has no kind at all, has nothing to extract and the entry stays hidden.
  */
 export const useVariableExtraction = (
 	player: Player<any>,
@@ -42,16 +39,13 @@ export const useVariableExtraction = (
 		return !!value && !!value.value.oneofKind && value.value.oneofKind !== 'variableRef';
 	};
 
+	const extract = (at: number) => {
+		if (isExtractable(at)) setIndex(at);
+	};
+
 	return {
-		extraAction: {
-			className: '',
-			icon: 'arrow-right-from-bracket',
-			tooltip: i18n.t('rotation_tab.apl.variables.extractToVariable'),
-			shouldShow: isExtractable,
-			onClick: (at: number) => {
-				if (isExtractable(at)) setIndex(at);
-			},
-		},
+		canExtract: isExtractable,
+		extract,
 		dialog: {
 			open: index !== null,
 			title: i18n.t('rotation_tab.apl.variables.extractToVariable'),

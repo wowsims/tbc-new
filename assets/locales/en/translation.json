@@ -278,12 +278,14 @@
 			"new_item": "New {{itemLabel}}",
 			"delete_item": "Delete {{itemLabel}}",
 			"copy_to_new": "Copy to New {{itemLabel}}",
+			"copy_to_clipboard": "Copy {{itemLabel}} to Clipboard",
 			"move_drag_drop": "Move (Drag+Drop)",
 			"item_actions": "{{itemLabel}} menu",
 			"warnings": "Warnings",
 			"additional_information": "Additional Information:",
 			"action_has_warnings": "This action has warnings, and might not behave as expected.",
-			"action_has_errors": "This action has errors, and will not behave as expected."
+			"action_has_errors": "This action has errors, and will not behave as expected.",
+			"toggle_item": "Show or hide {{itemLabel}}"
 		},
 		"preset": {
 			"ep_weights": "EP Weights",
@@ -1533,8 +1535,21 @@
 					"overview": "Groups of actions that can be referenced in the Action Priority List (APL). Useful for organizing your APL and reusing common action sequences. Actions are performed in order from top to bottom within a group."
 				}
 			},
+			"clipboard": {
+				"copied": "{{itemName}} copied to the clipboard.",
+				"empty": "The clipboard holds no copied {{itemName}}.",
+				"paste_dialog": {
+					"label": "Copied text",
+					"description": "This page cannot read the clipboard. Paste the copied text here with Ctrl+V."
+				},
+				"places": {
+					"action": "the Priority List or a group's actions"
+				},
+				"wrong_kind": "The clipboard holds a copied {{held}}. Paste it under {{places}}."
+			},
 			"floatingActionBar": {
 				"new": "New {{itemName}}",
+				"paste": "Paste {{itemName}}",
 				"reset": "Reset APL"
 			},
 			"nameModal": {
@@ -1749,9 +1764,27 @@
 					"label": "Custom Rotation",
 					"tooltip": "INTERNAL ONLY"
 				},
+				"bear_optimal_rotation": {
+					"label": "Optimal Bear Rotation"
+				},
+				"cat_optimal_rotation": {
+					"label": "Optimal Cat Rotation"
+				},
+				"guardian_hotw_dps_rotation": {
+					"label": "Guardian HotW DPS Rotation"
+				},
 				"warlock_cast_assigned_curse": {
 					"label": "Cast Assigned Curse",
-					"tooltip": "Casts the Curse that warlock is assigned"
+					"tooltip": "Casts the Curse that warlock is assigned",
+					"short_description": "Casts the Warlock's Assigned Curse"
+				},
+				"group_reference": {
+					"label": "Group Reference",
+					"tooltip": "References an action group defined in the Groups section.",
+					"full_description": "<p>Executes all actions in the referenced group in order. Groups allow you to create reusable action sequences.</p> <p>Example: If you have a group named \"careful_aim\" with actions [serpent_sting, chimera_shot, steady_shot], referencing this group will execute those three actions in sequence.</p>",
+					"group_name_tooltip": "Name of the group to reference (must match a group defined in the Groups section)",
+					"variables": "Group Variables",
+					"variables_tooltip": "Variables to pass to the group. These will override the group's internal variables."
 				}
 			},
 			"values": {
@@ -1881,11 +1914,11 @@
 				},
 				"current_mana": {
 					"label": "Current Mana",
-					"tooltip": "Amount of currently available Mana."
+					"tooltip": "Amount of currently available Mana of the unit."
 				},
 				"current_mana_percent": {
 					"label": "Current Mana (%)",
-					"tooltip": "Amount of currently available Mana, as a percentage."
+					"tooltip": "Amount of currently available Mana of the unit, as a percentage."
 				},
 				"max_mana": {
 					"label": "Max Mana",
@@ -2189,6 +2222,10 @@
 					"label": "Dot Damage Increase %",
 					"tooltip": "How much stronger a new DoT would be compared to the old."
 				},
+				"dot_crit_percent_increase": {
+					"label": "Dot Crit Chance Increase %",
+					"tooltip": "How much higher a new DoT's Critical Strike Chance would be compared to the old."
+				},
 				"sequence_is_complete": {
 					"label": "Sequence Is Complete",
 					"tooltip": "<b>True</b> if there are no more subactions left to execute in the sequence, otherwise <b>False</b>."
@@ -2254,6 +2291,32 @@
 				"offset": {
 					"label": "Offset",
 					"tooltip": "The time offset from which when the cooldown will be triggered"
+				},
+				"dot_base_duration": {
+					"label": "Dot Base Duration",
+					"tooltip": "The base duration of the DoT."
+				},
+				"dot_tick_rate_percent_increase": {
+					"label": "Dot Tick Rate Increase %",
+					"tooltip": "How much faster a new DoT would tick compared to the old."
+				},
+				"variable_ref": {
+					"label": "Variable Reference",
+					"tooltip": "Reference a named condition variable"
+				},
+				"variable_placeholder": {
+					"label": "Variable Placeholder",
+					"tooltip": "Placeholder value that gets replaced when group is referenced",
+					"full_description": "<p>Defines a placeholder value that must be set when this group is referenced. This allows groups to be parameterized.</p> <p>Example: If you add a Variable Placeholder named \"replace\", then when referencing this group, you must provide a value for \"replace\".</p>",
+					"name_tooltip": "Name of the variable placeholder to expose. This name will be used when referencing the group."
+				},
+				"action_group_used": {
+					"label": "Action Group is used",
+					"tooltip": "Returns <b>True</b> if the specified action group is used in the rotation. This allows you to conditionally execute actions based on whether an action group is included in the rotation."
+				},
+				"active_item_swap_set": {
+					"label": "Item Swap",
+					"tooltip": "Returns <b>True</b> if the specified item swap set is currently active."
 				}
 			},
 			"operators": {
@@ -2318,6 +2381,8 @@
 				"potions": "Potions",
 				"conjured_items": "Conjured Items",
 				"placeholders": "Placeholders",
+				"variables": "Variables",
+				"groups": "Groups",
 				"stances": "Stances"
 			},
 			"item_swap_sets": {
@@ -2344,7 +2409,6 @@
 				},
 				"field_configs": {
 					"type": "Type",
-					"strategy": "Strategy",
 					"buff_type": "Buff Type",
 					"min_icd": "Min ICD",
 					"min_icd_tooltip": "If non-zero, filter out any procs that either lack an ICD or for which the ICD is smaller than the specified value (in seconds). This can be useful for certain snapshotting checks, since procs with low ICDs are often too weak to snapshot.",
@@ -2362,11 +2426,6 @@
 				"rotation_types": {
 					"single_target": "Single Target",
 					"aoe": "AOE"
-				},
-				"hotw_strategies": {
-					"caster": "Caster",
-					"cat": "Cat",
-					"hybrid": "Hybrid"
 				},
 				"unit_labels": {
 					"self": "Self",
@@ -2386,7 +2445,8 @@
 					"enable_action": "Enable Action",
 					"disable_action": "Disable Action",
 					"enable_disable": "Enable/Disable"
-				}
+				},
+				"unit_placeholder": "Unit"
 			}
 		},
 		"auto": {

@@ -1,5 +1,6 @@
 import { SavedRotation } from '@generated/proto/ui';
 import { useSimHost } from '@sim/context/SimHostContext';
+import { fromJsonLenient } from '@sim/proto/lenient_json';
 import { omitDeep } from '@sim/utils/collections';
 import { useSavedData } from '@ui-kit/hooks/useSavedData';
 
@@ -7,7 +8,7 @@ import { useSavedData } from '@ui-kit/hooks/useSavedData';
 // rotation saved with an enum name the protos no longer list (Is Execute Phase at 25%, 45% or 90%) still loads.
 export const savedRotationCodec = {
 	toJson: SavedRotation.toJson.bind(SavedRotation),
-	fromJson: (json: any) => omitDeep(SavedRotation.fromJson(json, { ignoreUnknownFields: true }), ['uuid']),
+	fromJson: (json: any) => omitDeep(fromJsonLenient(SavedRotation, json), ['uuid']),
 };
 
 export const useSavedRotation = () => useSavedData(useSimHost().getSavedRotationStorageKey(), savedRotationCodec);

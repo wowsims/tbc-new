@@ -1,0 +1,10 @@
+file affliction.apl.json 540577bf3824af30
+file blank.apl.json 0cbe2530826620a3
+file demonology.apl.json 64abc78c683fc54b
+file destro_fire.apl.json a7585dda43f5bb3b
+file destruction.apl.json 6292c20037b4e06f
+preset Affliction 540577bf3824af30
+preset Demonology 64abc78c683fc54b
+preset Destruction 6292c20037b4e06f
+preset Destruction (Fire) a7585dda43f5bb3b
+auto 6292c20037b4e06f

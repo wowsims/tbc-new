@@ -3,7 +3,7 @@ import { makePlayer } from '@testing/apl/player';
 import { describe, expect, it, vi } from 'vitest';
 
 import { actionKinds } from './action_kinds';
-import { actionKindOptions, valueKindOptions } from './kind_options';
+import { actionKindOptions, valueKindOptions, withSavedKind } from './kind_options';
 import { valueKinds } from './value_kinds';
 
 vi.mock('@i18n/config', () => ({ default: { t: (key: string) => key } }));
@@ -43,19 +43,16 @@ describe('kind tooltip', () => {
 	});
 });
 
-describe('valueKindOptions dynamicStringResolver', () => {
-	it('is included whenever not prepull, and resolves through the always-empty resolver', () => {
-		const options = valueKindOptions(player(), false, false);
-		const generic = options.find(option => option.value === 'currentGenericResource');
+describe('withSavedKind', () => {
+	const offered = [{ value: 'math', label: 'Math' }];
 
-		expect(generic).toBeDefined();
-		expect(generic?.label).toBe('');
-		expect(generic?.tooltip).toBe('');
+	it('leaves the options alone for a kind the menu offers, and for no kind', () => {
+		expect(withSavedKind(offered, 'math', 'Math')).toBe(offered);
+		expect(withSavedKind<string | undefined>(offered, undefined, undefined)).toBe(offered);
 	});
 
-	it('is excluded during prepull', () => {
-		const options = valueKindOptions(player(), true, false);
-		expect(options.map(option => option.value)).not.toContain('currentGenericResource');
+	it('names a saved kind no menu offers', () => {
+		expect(withSavedKind(offered, 'currentSolarEnergy', 'Solar Energy')).toEqual([...offered, { value: 'currentSolarEnergy', label: 'Solar Energy' }]);
 	});
 });
 

@@ -2,10 +2,11 @@ import type { AplNameDialogProps } from '@features/apl/components/AplNameDialog'
 import type { APLRotation } from '@generated/proto/apl';
 import i18n from '@i18n/config';
 import type { Player } from '@sim/player/player';
+import { freeName } from '@sim/utils/misc';
 import { useState } from 'react';
 
 export interface RenamedCopyOptions<T> {
-	/** The translated singular, e.g. "Group"; the dialog's title is built from it. */
+	/** The translated singular, e.g. "Group". The dialog's title is built from it. */
 	itemName: string;
 	inputLabel: string;
 	read: (rotation: APLRotation) => Array<T>;
@@ -21,26 +22,36 @@ export interface RenamedCopy {
 }
 
 /**
- * Copying an item that is referenced **by name** — a group or a variable.
- *
- * Neither can be duplicated the way every other list duplicates a row, because two entries sharing
- * a name are two entries the rotation cannot tell apart. Both lists therefore intercept `copy`,
- * ask for the new name and insert the renamed clone next to the original.
+ * Copying an item that is referenced **by name**: a group or a variable. Two entries sharing a name
+ * are two entries the rotation cannot tell apart.
  */
+export interface FreeNameDialogOptions extends Omit<AplNameDialogProps, 'open' | 'defaultValue' | 'existingNames'> {
+	/** The name the new copy starts from. The dialog is open while it is set. */
+	name: string | undefined;
+	/** The names already in the list. */
+	taken: Array<string>;
+}
+
+/** The name dialog for a new copy of an item referenced by name: it starts on the next free name and refuses a taken one. */
+export const freeNameDialog = ({ name, taken, ...props }: FreeNameDialogOptions): AplNameDialogProps => ({
+	...props,
+	open: name !== undefined,
+	defaultValue: name === undefined ? undefined : freeName(name, taken),
+	existingNames: taken,
+});
+
 export const useRenamedCopy = <T>(player: Player<any>, { itemName, inputLabel, read, write, nameOf, copy }: RenamedCopyOptions<T>): RenamedCopy => {
 	const [copying, setCopying] = useState<number | null>(null);
-	// Read at render, which the dialog's own `copying` state has just triggered — so this is the
-	// list as it stands the moment the dialog opens.
+	// Read at render, so this is the list as it stands the moment the dialog opens.
 	const items = read(player.aplRotation);
 
 	return {
 		onCopyItem: setCopying,
-		dialog: {
-			open: copying !== null,
+		dialog: freeNameDialog({
 			title: i18n.t('rotation_tab.apl.floatingActionBar.new', { itemName }),
 			inputLabel,
-			placeholder: copying === null ? undefined : items[copying] && nameOf(items[copying]),
-			existingNames: items.map(nameOf),
+			name: copying === null || !items[copying] ? undefined : nameOf(items[copying]),
+			taken: items.map(nameOf),
 			onSubmit: name =>
 				player.modifyAplRotation(rotation => {
 					if (copying === null) return;
@@ -50,6 +61,6 @@ export const useRenamedCopy = <T>(player: Player<any>, { itemName, inputLabel, r
 					write(rotation, next);
 				}),
 			onClose: () => setCopying(null),
-		},
+		}),
 	};
 };

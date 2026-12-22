@@ -965,6 +965,9 @@
 						"copy_to_new": {
 							"type": "string"
 						},
+						"copy_to_clipboard": {
+							"type": "string"
+						},
 						"move_drag_drop": {
 							"type": "string"
 						},
@@ -982,6 +985,9 @@
 						},
 						"action_has_errors": {
 							"type": "string"
+						},
+						"toggle_item": {
+							"type": "string"
 						}
 					},
 					"additionalProperties": false,
@@ -989,12 +995,14 @@
 						"new_item",
 						"delete_item",
 						"copy_to_new",
+						"copy_to_clipboard",
 						"move_drag_drop",
 						"item_actions",
 						"warnings",
 						"additional_information",
 						"action_has_warnings",
-						"action_has_errors"
+						"action_has_errors",
+						"toggle_item"
 					]
 				},
 				"preset": {
@@ -5471,10 +5479,52 @@
 							"additionalProperties": false,
 							"required": ["attributes", "header", "name", "newGroupName", "tooltips"]
 						},
+						"clipboard": {
+							"type": "object",
+							"properties": {
+								"copied": {
+									"type": "string"
+								},
+								"empty": {
+									"type": "string"
+								},
+								"paste_dialog": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"description": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "description"]
+								},
+								"places": {
+									"type": "object",
+									"properties": {
+										"action": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["action"]
+								},
+								"wrong_kind": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["copied", "empty", "paste_dialog", "places", "wrong_kind"]
+						},
 						"floatingActionBar": {
 							"type": "object",
 							"properties": {
 								"new": {
+									"type": "string"
+								},
+								"paste": {
 									"type": "string"
 								},
 								"reset": {
@@ -5482,7 +5532,7 @@
 								}
 							},
 							"additionalProperties": false,
-							"required": ["new", "reset"]
+							"required": ["new", "paste", "reset"]
 						},
 						"nameModal": {
 							"type": "object",
@@ -6175,6 +6225,36 @@
 									"additionalProperties": false,
 									"required": ["label", "tooltip"]
 								},
+								"bear_optimal_rotation": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label"]
+								},
+								"cat_optimal_rotation": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label"]
+								},
+								"guardian_hotw_dps_rotation": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label"]
+								},
 								"warlock_cast_assigned_curse": {
 									"type": "object",
 									"properties": {
@@ -6183,10 +6263,38 @@
 										},
 										"tooltip": {
 											"type": "string"
+										},
+										"short_description": {
+											"type": "string"
 										}
 									},
 									"additionalProperties": false,
-									"required": ["label", "tooltip"]
+									"required": ["label", "tooltip", "short_description"]
+								},
+								"group_reference": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										},
+										"full_description": {
+											"type": "string"
+										},
+										"group_name_tooltip": {
+											"type": "string"
+										},
+										"variables": {
+											"type": "string"
+										},
+										"variables_tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip", "full_description", "group_name_tooltip", "variables", "variables_tooltip"]
 								}
 							},
 							"additionalProperties": false,
@@ -6215,7 +6323,11 @@
 								"item_swap",
 								"move",
 								"custom_rotation",
-								"warlock_cast_assigned_curse"
+								"bear_optimal_rotation",
+								"cat_optimal_rotation",
+								"guardian_hotw_dps_rotation",
+								"warlock_cast_assigned_curse",
+								"group_reference"
 							]
 						},
 						"values": {
@@ -7628,6 +7740,19 @@
 									"additionalProperties": false,
 									"required": ["label", "tooltip"]
 								},
+								"dot_crit_percent_increase": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip"]
+								},
 								"sequence_is_complete": {
 									"type": "object",
 									"properties": {
@@ -7849,6 +7974,90 @@
 									},
 									"additionalProperties": false,
 									"required": ["label", "tooltip"]
+								},
+								"dot_base_duration": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip"]
+								},
+								"dot_tick_rate_percent_increase": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip"]
+								},
+								"variable_ref": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip"]
+								},
+								"variable_placeholder": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										},
+										"full_description": {
+											"type": "string"
+										},
+										"name_tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip", "full_description", "name_tooltip"]
+								},
+								"action_group_used": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip"]
+								},
+								"active_item_swap_set": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip"]
 								}
 							},
 							"additionalProperties": false,
@@ -7961,6 +8170,7 @@
 								"dot_tick_frequency",
 								"dot_time_to_next_tick",
 								"dot_percent_increase",
+								"dot_crit_percent_increase",
 								"sequence_is_complete",
 								"sequence_is_ready",
 								"sequence_time_to_ready",
@@ -7975,7 +8185,13 @@
 								"multiple_cd_usages",
 								"selected_potion",
 								"selected_conjured",
-								"offset"
+								"offset",
+								"dot_base_duration",
+								"dot_tick_rate_percent_increase",
+								"variable_ref",
+								"variable_placeholder",
+								"action_group_used",
+								"active_item_swap_set"
 							]
 						},
 						"operators": {
@@ -8179,6 +8395,12 @@
 								"placeholders": {
 									"type": "string"
 								},
+								"variables": {
+									"type": "string"
+								},
+								"groups": {
+									"type": "string"
+								},
 								"stances": {
 									"type": "string"
 								}
@@ -8217,6 +8439,8 @@
 								"potions",
 								"conjured_items",
 								"placeholders",
+								"variables",
+								"groups",
 								"stances"
 							]
 						},
@@ -8310,9 +8534,6 @@
 										"type": {
 											"type": "string"
 										},
-										"strategy": {
-											"type": "string"
-										},
 										"buff_type": {
 											"type": "string"
 										},
@@ -8341,7 +8562,6 @@
 									"additionalProperties": false,
 									"required": [
 										"type",
-										"strategy",
 										"buff_type",
 										"min_icd",
 										"min_icd_tooltip",
@@ -8380,22 +8600,6 @@
 									},
 									"additionalProperties": false,
 									"required": ["single_target", "aoe"]
-								},
-								"hotw_strategies": {
-									"type": "object",
-									"properties": {
-										"caster": {
-											"type": "string"
-										},
-										"cat": {
-											"type": "string"
-										},
-										"hybrid": {
-											"type": "string"
-										}
-									},
-									"additionalProperties": false,
-									"required": ["caster", "cat", "hybrid"]
 								},
 								"unit_labels": {
 									"type": "object",
@@ -8455,6 +8659,9 @@
 									},
 									"additionalProperties": false,
 									"required": ["enable_action", "disable_action", "enable_disable"]
+								},
+								"unit_placeholder": {
+									"type": "string"
 								}
 							},
 							"additionalProperties": false,
@@ -8463,20 +8670,21 @@
 								"field_configs",
 								"eclipse_types",
 								"rotation_types",
-								"hotw_strategies",
 								"unit_labels",
 								"placeholder_tooltip",
 								"select_variable",
 								"select_group",
 								"no_variables_defined",
 								"no_groups_defined",
-								"buttons"
+								"buttons",
+								"unit_placeholder"
 							]
 						}
 					},
 					"additionalProperties": false,
 					"required": [
 						"actionGroups",
+						"clipboard",
 						"floatingActionBar",
 						"nameModal",
 						"prePullActions",

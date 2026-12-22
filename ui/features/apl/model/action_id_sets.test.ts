@@ -22,10 +22,8 @@ const spell = (id: ActionId, extra: object = {}) => ({
 const metadata = (auras: Array<ReturnType<typeof aura>>, spells: Array<ReturnType<typeof spell>> = []) =>
 	({ getAuras: () => auras, getSpells: () => spells, getName: () => '' }) as unknown as UnitMetadata;
 
-const menu = (options: Array<{ value: ActionId; submenu?: Array<unknown>; headerText?: string }>) =>
-	options
-		.filter(option => !option.headerText)
-		.map(option => [option.value.name, ...(option.submenu ?? []).map(segment => (segment instanceof ActionId ? segment.name : segment))].join(' > '));
+const menu = (options: Array<{ value: ActionId; submenu?: Array<unknown> }>) =>
+	options.map(option => [option.value.name, ...(option.submenu ?? []).map(segment => (segment instanceof ActionId ? segment.name : segment))].join(' > '));
 
 describe('menu groups', () => {
 	it('lists the groups first, then Spell and Cooldowns', async () => {
@@ -55,8 +53,8 @@ describe('menu groups', () => {
 			spell(named(76, 'Claw')),
 		];
 		expect(menu(await actionIdSets.castable_spells.getActionIDs(metadata([], ranked))).slice(0, 3)).toEqual([
-			'Cat Form (Rank 1) > forms > Cat Form',
-			'Cat Form (Rank 2) > forms > Cat Form',
+			'Cat Form (Rank 1) > forms > Cat Form (Rank 2)',
+			'Cat Form (Rank 2) > forms',
 			'Claw > spell',
 		]);
 	});
@@ -75,5 +73,36 @@ describe('menu groups', () => {
 			'Flurry',
 		]);
 		expect(menu(await actionIdSets.stackable_auras.getActionIDs(metadata(auras)))).toEqual(['Berserker Stance > stances', 'Flurry']);
+	});
+});
+
+describe('castable_spells', () => {
+	it('keeps the spells first, then cooldowns, potions, conjured items and the potion placeholder', async () => {
+		const spells = [
+			spell(named(10, 'Dark Rune'), { isConjured: true }),
+			spell(named(11, 'Haste Potion'), { isPotion: true, isMajorCooldown: true }),
+			spell(named(12, 'Icy Veins'), { isMajorCooldown: true }),
+			spell(named(13, 'Scorch')),
+		];
+		const options = await actionIdSets.castable_spells.getActionIDs(metadata([], spells));
+		expect(menu(options).slice(0, 4)).toEqual(['Scorch > spell', 'Icy Veins > cooldowns', 'Haste Potion > potions', 'Dark Rune > conjured_items']);
+		expect(options.at(-1)?.submenu).toEqual(['placeholders']);
+	});
+
+	it('files the lower ranks of a spell under its highest rank, so the submenu row picks the highest', async () => {
+		const ranked = [spell(named(20, 'Fireball (Rank 1)', 1)), spell(named(21, 'Fireball (Rank 3)', 3)), spell(named(22, 'Fireball (Rank 2)', 2))];
+		expect(menu(await actionIdSets.castable_spells.getActionIDs(metadata([], ranked))).slice(0, 3)).toEqual([
+			'Fireball (Rank 1) > spell > Fireball (Rank 3)',
+			'Fireball (Rank 3) > spell',
+			'Fireball (Rank 2) > spell > Fireball (Rank 3)',
+		]);
+	});
+
+	it('leaves a rank that is a cooldown under Cooldowns when its higher rank is filed elsewhere', async () => {
+		const split = [spell(named(23, 'Holy Shield (Rank 1)', 1), { isMajorCooldown: true }), spell(named(24, 'Holy Shield (Rank 2)', 2))];
+		expect(menu(await actionIdSets.castable_spells.getActionIDs(metadata([], split))).slice(0, 2)).toEqual([
+			'Holy Shield (Rank 2) > spell',
+			'Holy Shield (Rank 1) > cooldowns',
+		]);
 	});
 });
