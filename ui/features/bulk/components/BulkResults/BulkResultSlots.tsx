@@ -41,7 +41,6 @@ export const BulkResultSlots = ({ gear, currentGear, slotNames = true }: BulkRes
 				className="ui-bulk-result-item ui-bulk-item-cell mb-0 p-0 [&_.ui-item-picker-labels-container]:hidden"
 				slot={idx}
 				item={spec.id !== 0 ? host.sim.db.lookupItemSpec(spec) : null}
-				nameDescriptionFlush
 			/>
 		);
 		if (!slotNames) return <Fragment key={idx}>{cell}</Fragment>;

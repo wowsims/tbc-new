@@ -2,7 +2,7 @@ import type { ItemSlot } from '@generated/proto/common';
 import { translateProtoStatName, translateSlotName } from '@i18n/localization';
 import type { EquippedItem } from '@sim/proto/equipped_item';
 import { useActionId } from '@ui-kit/hooks/useActionId';
-import { ItemCell } from '@ui-kit/ItemCell';
+import { ItemCell, ItemCellIcon, type ItemCellProps } from '@ui-kit/ItemCell';
 import { itemQualityClassName } from '@ui-kit/utils/css';
 import type { ClassValue } from 'clsx';
 import clsx from 'clsx';
@@ -18,7 +18,7 @@ import { GemSocket } from './GemSocket';
 import { ItemCellAnchor } from './ItemCellAnchor';
 import { NameDescriptionLabel } from './NameDescriptionLabel';
 
-export interface ItemDetailCellProps {
+export interface ItemDetailCellProps extends Pick<ItemCellProps, 'align'> {
 	/** Drives the empty-state icon and the empty-state name. */
 	slot: ItemSlot;
 	item: EquippedItem | null;
@@ -32,9 +32,7 @@ export interface ItemDetailCellProps {
 	socketTooltipId?: (gemIdx: number) => string;
 	/** Rendered after the enchant label. */
 	extraLabels?: ReactNode;
-	nameDescriptionFlush?: boolean;
 	testId?: string;
-	rootDataAttributes?: Record<string, string>;
 }
 
 /**
@@ -53,9 +51,8 @@ export const ItemDetailCell = ({
 	enchantTooltipId,
 	socketTooltipId,
 	extraLabels,
-	nameDescriptionFlush,
+	align,
 	testId,
-	rootDataAttributes,
 }: ItemDetailCellProps) => {
 	const actionId = useMemo(() => item?.asActionId(), [item]);
 	const { iconUrl, href } = useActionId(actionId);
@@ -65,32 +62,31 @@ export const ItemDetailCell = ({
 		<ItemCell
 			className={className}
 			testId={testId}
-			rootDataAttributes={rootDataAttributes}
-			ilvl={item ? item.ilvl.toString() : null}
+			align={align}
 			icon={
-				<ItemCellAnchor
-					className="ui-item-picker-icon"
-					data-testid="item-picker-icon"
-					role="button"
-					href={href || undefined}
-					onActivate={onOpen && (() => onOpen(SelectorModalTabs.Items))}
-					data-whtticon={item ? 'false' : undefined}
-					style={{ backgroundImage: `url('${(item && iconUrl) || getEmptySlotIconUrl(slot)}')` }}
-					{...wowheadProps}
-				/>
-			}
-			sockets={
-				item
-					?.allSocketColors()
-					.map((socketColor, gemIdx) => (
-						<GemSocket
-							key={gemIdx}
-							socketColor={socketColor}
-							gem={item.gems[gemIdx] ?? null}
-							onActivate={onOpen && (() => onOpen(`Gem${gemIdx + 1}` as SelectorModalTabs))}
-							data-tooltip-id={socketTooltipId?.(gemIdx)}
-						/>
-					)) ?? null
+				<ItemCellIcon ilvl={item ? item.ilvl.toString() : null}>
+					<ItemCellAnchor
+						className="ui-item-picker-icon"
+						data-testid="item-picker-icon"
+						role="button"
+						href={href || undefined}
+						onActivate={onOpen && (() => onOpen(SelectorModalTabs.Items))}
+						data-whtticon={item ? 'false' : undefined}
+						style={{ backgroundImage: `url('${(item && iconUrl) || getEmptySlotIconUrl(slot)}')` }}
+						{...wowheadProps}
+					/>
+					<div className="ui-item-picker-sockets-container" data-testid="item-picker-sockets-container">
+						{item?.allSocketColors().map((socketColor, gemIdx) => (
+							<GemSocket
+								key={gemIdx}
+								socketColor={socketColor}
+								gem={item.gems[gemIdx] ?? null}
+								onActivate={onOpen && (() => onOpen(`Gem${gemIdx + 1}` as SelectorModalTabs))}
+								data-tooltip-id={socketTooltipId?.(gemIdx)}
+							/>
+						))}
+					</div>
+				</ItemCellIcon>
 			}
 			name={
 				<>
@@ -109,11 +105,7 @@ export const ItemDetailCell = ({
 									{!!item.randomSuffix && ` ${translateProtoStatName(item.randomSuffix.name)}`}
 								</span>
 								{!!item.item.nameDescription && (
-									<NameDescriptionLabel
-										nameDescription={item.item.nameDescription}
-										className="tracking-normal"
-										flush={nameDescriptionFlush}
-									/>
+									<NameDescriptionLabel nameDescription={item.item.nameDescription} className="tracking-normal" flush />
 								)}
 							</>
 						) : (

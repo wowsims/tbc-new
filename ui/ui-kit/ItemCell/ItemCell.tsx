@@ -1,18 +1,21 @@
 import { Box, type BoxBorder, type BoxPadding } from '@ui-kit/Box';
 import type { ClassValue } from 'clsx';
 import clsx from 'clsx';
-import { isValidElement, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 export interface ItemCellIconProps {
 	ilvl?: ReactNode;
-	/** The tile's side. `lg` is the item picker's, `md` and `sm` are smaller and carry a smaller item-level badge. */
+	/**
+	 * The tile's side in spacing steps. `lg` is 16, and 12 below the `lg` breakpoint. `md` is 14 and `sm` 8 at every
+	 * breakpoint, each with a smaller item-level badge.
+	 */
 	size?: 'lg' | 'md' | 'sm';
 	children: ReactNode;
 }
 
-/** The framed item icon with its item-level badge, for an `ItemCell`'s `icon` or on its own. */
+/** The framed item icon with its item-level badge, as an `ItemCell` opens with or on its own. */
 export const ItemCellIcon = ({ ilvl, size = 'lg', children }: ItemCellIconProps) => (
-	<div className="ui-item-picker-icon-wrapper" data-size={size === 'lg' ? undefined : size} data-testid="item-picker-icon-wrapper">
+	<div className="ui-item-picker-icon-wrapper" data-size={size} data-testid="item-picker-icon-wrapper">
 		{ilvl !== undefined && (
 			<span className="ui-item-picker-ilvl" data-testid="item-picker-ilvl">
 				{ilvl}
@@ -23,59 +26,28 @@ export const ItemCellIcon = ({ ilvl, size = 'lg', children }: ItemCellIconProps)
 );
 
 export interface ItemCellProps {
+	border?: BoxBorder;
+	padding?: BoxPadding;
+	/** The framed icon, an `ItemCellIcon`. */
 	icon: ReactNode;
-	ilvl?: ReactNode;
-	sockets?: ReactNode;
 	name: ReactNode;
 	labels?: ReactNode;
 	action?: ReactNode;
+	/** Where the name and labels sit: `end` right-aligns them from `md` up, and below `md` they read from the start. */
+	align?: 'start' | 'end';
 	className?: ClassValue;
 	testId?: string;
-	border?: BoxBorder;
-	padding?: BoxPadding;
-	/** `end` right-aligns the name and labels from `md` up. */
-	align?: 'start' | 'end';
-	rootDataAttributes?: Record<string, string>;
 }
 
-export const ItemCell = ({ icon, ilvl, sockets, name, labels, action, className, testId, rootDataAttributes, border, padding, align }: ItemCellProps) => {
-	const content = (
-		<>
-			{isValidElement(icon) && icon.type === ItemCellIcon ? (
-				icon
-			) : (
-				<div className="ui-item-picker-icon-wrapper" data-testid="item-picker-icon-wrapper">
-					{ilvl !== undefined && (
-						<span className="ui-item-picker-ilvl" data-testid="item-picker-ilvl">
-							{ilvl}
-						</span>
-					)}
-					{icon}
-					{sockets !== undefined && (
-						<div className="ui-item-picker-sockets-container" data-testid="item-picker-sockets-container">
-							{sockets}
-						</div>
-					)}
-				</div>
-			)}
-			<div className="ui-item-picker-labels-container" data-align={align} data-testid="item-picker-labels-container">
-				<div className="ui-item-picker-name-row flex gap-1 tracking-normal" data-testid="item-picker-name-row">
-					{name}
-				</div>
-				{labels}
+export const ItemCell = ({ border = 'none', padding = 'none', icon, name, labels, action, align, className, testId }: ItemCellProps) => (
+	<Box border={border} padding={padding} className={clsx('ui-item-picker-root', className)} testId={testId ?? 'item-picker-root'}>
+		{icon}
+		<div className="ui-item-picker-labels-container" data-align={align} data-testid="item-picker-labels-container">
+			<div className="ui-item-picker-name-row flex gap-1 tracking-normal" data-testid="item-picker-name-row">
+				{name}
 			</div>
-			{action}
-		</>
-	);
-	const rootProps = {
-		className: clsx('ui-item-picker-root', className),
-		'data-testid': testId ?? 'item-picker-root',
-		...rootDataAttributes,
-	};
-	if (border === undefined && padding === undefined) return <div {...rootProps}>{content}</div>;
-	return (
-		<Box border={border ?? 'none'} padding={padding ?? 'none'} className={rootProps.className} testId={rootProps['data-testid']}>
-			{content}
-		</Box>
-	);
-};
+			{labels}
+		</div>
+		{action}
+	</Box>
+);
