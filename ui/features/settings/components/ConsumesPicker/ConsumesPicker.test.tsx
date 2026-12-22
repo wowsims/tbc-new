@@ -35,7 +35,7 @@ const setup = async (consumes: Partial<ConsumesSpec>) => {
 	const { queryByTestId } = renderWithHost(<ConsumesPicker />, host as unknown as Record<string, unknown>);
 	const filter = (...stats: Array<Stat>) =>
 		act(() => sim.setFilters({ ...sim.getFilters(), statFilters: stats.length ? StatFilters.create({ consumables: selectionOf(...stats) }) : undefined }));
-	return { player, filter, flaskShown: () => queryByTestId('consumes-flasks')!.childElementCount > 0 };
+	return { player, filter, flaskShown: () => queryByTestId('consumes-flasks') !== null };
 };
 
 describe('ConsumesPicker', () => {
