@@ -129,7 +129,7 @@ const bundleOf = (
 	buildKey: JSON.stringify([talents.name, rotation.name, settings.name]),
 });
 
-const planOf = (bundle: BulkBundleRun, setups: BulkGearSetup[]): BulkBundlePlan => ({ bundle, setups });
+const planOf = (bundle: BulkBundleRun, setups: BulkGearSetup[]): BulkBundlePlan => ({ bundle, setups, count: setups.length });
 
 const currentPlan = (setups: BulkGearSetup[]) => planOf(bundleOf(-1), setups);
 
@@ -639,9 +639,9 @@ describe('bulkBuildPlan', () => {
 
 		const setupsOf = bulkGearSetSetups(player, []);
 
-		const plans = bulkBundlePlans(bundles, setupsOf);
+		const plans = bulkBundlePlans(bundles, true, setupsOf);
 		const built = getEnchants.mock.calls.length;
-		const replanned = bulkBundlePlans([bundles[1], bundleOf(3, { gearSet: preBiS(), settings: TANK_SETTINGS })], setupsOf);
+		const replanned = bulkBundlePlans([bundles[1], bundleOf(3, { gearSet: preBiS(), settings: TANK_SETTINGS })], true, setupsOf);
 
 		expect(plans.map(plan => plan.bundle)).toEqual(bundles);
 		expect(plans[0].setups).toBe(plans[1].setups);
@@ -660,10 +660,10 @@ describe('bulkBuildPlan', () => {
 		const preBiS = [bundleOf(0, { gearSet: gearSetOf('Pre-BiS', OTHER_DUAL_WIELD_GEAR) })];
 		const setupsOf = bulkGearSetSetups(player, []);
 
-		const [first] = bulkBundlePlans(preBiS, setupsOf);
-		bulkBundlePlans([bundleOf(0, { gearSet: gearSetOf('Two-hand', TWO_HAND_GEAR) })], setupsOf);
+		const [first] = bulkBundlePlans(preBiS, true, setupsOf);
+		bulkBundlePlans([bundleOf(0, { gearSet: gearSetOf('Two-hand', TWO_HAND_GEAR) })], true, setupsOf);
 		const built = getEnchants.mock.calls.length;
-		const [again] = bulkBundlePlans(preBiS, setupsOf);
+		const [again] = bulkBundlePlans(preBiS, true, setupsOf);
 
 		expect(getEnchants.mock.calls.length).toBeGreaterThan(built);
 		expect(again.setups).not.toBe(first.setups);
@@ -718,6 +718,30 @@ describe('bulkBuildsCount', () => {
 			totalIterations: 5 * BULK_RANKING_TOP_RESULT_ITERATIONS,
 			largestRequestIterations: 4 * BULK_RANKING_TOP_RESULT_ITERATIONS,
 			largestRequestCandidates: 3,
+		});
+	});
+
+	it('counts the setups a gear set over the limit leaves unbuilt, on the reference request and on a bundle’s own', () => {
+		const standIn = (gearSet: string, gear: Gear) => ({ ...setupOf(gearSet, gear), unbuilt: 8 });
+		const plans = [
+			{ bundle: bundleOf(-1), setups: [standIn('', CURRENT_GEAR)], count: 9 },
+			{
+				bundle: bundleOf(0, { gearSet: gearSetOf('Two-hand', TWO_HAND_GEAR), talents: ARMS_TALENTS }),
+				setups: [standIn('Two-hand', TWO_HAND_GEAR)],
+				count: 9,
+			},
+		];
+		const runs = bulkBuildRuns(plans, referenceOf(), [CURRENT_ENCOUNTER], resolve);
+
+		expect(bulkBuildsCount(plans, runs, 1, ALL)).toEqual({
+			bundles: 2,
+			encounters: 1,
+			setups: 18,
+			runs: 2,
+			builds: 18,
+			totalIterations: 18 * BULK_RANKING_TOP_RESULT_ITERATIONS,
+			largestRequestIterations: 9 * BULK_RANKING_TOP_RESULT_ITERATIONS,
+			largestRequestCandidates: 8,
 		});
 	});
 

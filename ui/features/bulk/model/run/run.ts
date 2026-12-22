@@ -467,7 +467,7 @@ const buildsModePlan = (
 	};
 	const bundles = bulkBundleRuns(current, pickableBulkBundleParts(host), slice.bundles, slice.currentBundleChecked);
 	const enchantPicks = bulkEnchantPickRuns(bulkEnchantPickEntries(slice.enchantPresets), slice.buildEnchantPresets);
-	const plans = bulkBundlePlans(bundles, bulkGearSetSetups(player, enchantPicks));
+	const plans = bulkBundlePlans(bundles, reference.isEnchanter, bulkGearSetSetups(player, enchantPicks));
 	const encounters = bulkEncounterRuns(sim.encounter.toProto(), pickableBulkEncounters(host), slice.encounters);
 	const runs = bulkPlanRuns(
 		bulkBuildPlan(plans, reference, build => player.getResolvedAplRotationForBuild(build)),

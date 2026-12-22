@@ -2,6 +2,7 @@ import type { BulkSlice } from '@sim/state/sim_store';
 import { estimateBulkSimIterations, estimateRankToBaselineIterations } from '@sim/wasm/bulk_sim/estimate';
 
 import type { BulkBuildsCount } from './builds/builds';
+import type { TooManyCandidates } from './builds/gear_setups';
 import { bulkCombinationsLimit, bulkIterationsLimit } from './run/limits';
 
 /**
@@ -31,6 +32,15 @@ export const canRunBatch = (slice: BulkSlice, combinationsLimit: number, iterati
 // The requests run one at a time, so the iterations limit is per request.
 export const canRunBuildsBatch = (isRunning: boolean, count: BulkBuildsCount, combinationsLimit: number, iterationsLimit: number): boolean =>
 	!isRunning && count.builds > 1 && count.largestRequestCandidates <= combinationsLimit && count.largestRequestIterations <= iterationsLimit;
+
+/**
+ * Whether a Builds request with this many candidates is over a limit at every Top results. One shown row takes the fewest
+ * iterations, so what is over at 1 never passes `canRunBuildsBatch`.
+ */
+export const bulkTooManyCandidates = (isNative: boolean | undefined): TooManyCandidates => {
+	const { combinations, iterations } = bulkRunLimits(isNative, true);
+	return candidates => candidates > combinations || estimateBulkSimIterations(candidates, 1) > iterations;
+};
 
 /**
  * Whether the count request's number is still to come: one in flight, or the sim not ready, before which none is sent
