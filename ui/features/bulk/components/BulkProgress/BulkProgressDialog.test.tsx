@@ -156,7 +156,7 @@ describe('BulkProgressDialog', () => {
 		expect(bodyRows().map(row => row.getAttribute('data-state'))).toEqual(['done', 'running', 'pending']);
 		expect(bodyRows().map(row => row.getAttribute('aria-current'))).toEqual([null, 'step', null]);
 		expect(within(bodyRows()[1]).getByTestId('progress-step-spinner')).toBeTruthy();
-		expect(within(bodyRows()[0]).getByTitle(i18n.t('common.progress.done'))).toBeTruthy();
+		expect(within(bodyRows()[0]).getByRole('img', { name: i18n.t('common.progress.done') })).toBeTruthy();
 		expect(within(bodyRows()[1]).getByRole('img', { name: i18n.t('common.progress.running') })).toBeTruthy();
 		expect(within(bodyRows()[2]).queryByRole('img')).toBeNull();
 		expect(within(bodyRows()[2]).getByText(i18n.t('bulk_tab.progress.pending'))).toBeTruthy();

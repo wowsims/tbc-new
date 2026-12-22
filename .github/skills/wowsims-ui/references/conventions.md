@@ -41,7 +41,7 @@ nobody can review.
 
 Stylesheets: Tailwind utilities, no SCSS or Bootstrap anywhere in `ui/`. A component that needs
 reusable multi-utility classes or state/descendant selectors gets a co-located
-`ui/ui-kit/<Name>/<Name>.css` of `ui-*` `@apply` classes, `@import`ed from `ui/styles/style.css`.
+`ui/ui-kit/<Name>/<Name>.css` of `ui-*` `@apply` classes, `@import`ed from `ui/styles/main.css`.
 `npm run lint:css` is stylelint over `ui/**/*.css`. Full conventions — token policy, `ui-*` classes,
 `data-*` state, locating elements, the class-hook gates — are in `ui/STYLING.md`.
 

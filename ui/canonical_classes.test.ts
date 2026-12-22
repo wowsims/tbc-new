@@ -3,10 +3,9 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { beforeAll, describe, expect, it } from 'vitest';
-
 // oxlint-disable-next-line import/extensions
-import { findNonCanonical, findVarInClass } from './testing/tailwind/canonical-classes.mjs';
+import { findNonCanonical, findVarInClass } from '@testing/tailwind/canonical-classes.mjs';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

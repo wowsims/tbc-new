@@ -16,7 +16,7 @@ const targetRef = (index: number) => UnitReference.create({ type: UnitType.Targe
 const options: Array<UnitValue> = [
 	{ value: allTargets, text: 'All Targets', iconUrl: '' },
 	{ value: targetRef(0), text: 'Target 1', iconUrl: 'boss.jpg', color: 'warrior' },
-	{ value: targetRef(1), text: 'Target 2', iconUrl: 'fa-users' },
+	{ value: targetRef(1), text: 'Target 2', icon: 'user' },
 	{ value: targetRef(2), text: 'Target 3', iconUrl: filled(ActionId.fromSpellId(1), 'spell.jpg') },
 ];
 
@@ -63,8 +63,7 @@ describe('UnitPicker', () => {
 		expect(within(items()[1]).getByTestId('unit-picker-item-icon').getAttribute('src')).toBe('boss.jpg');
 		const glyph = within(items()[2]).getByTestId('unit-picker-item-icon');
 		expect(glyph.tagName).not.toBe('IMG');
-		expect(glyph.classList.contains('fa')).toBe(true);
-		expect(glyph.classList.contains('fa-users')).toBe(true);
+		expect(glyph.getAttribute('data-icon')).toBe('user');
 		expect(glyph.classList.contains('ui-unit-icon')).toBe(true);
 		expect(within(items()[3]).getByTestId('unit-picker-item-icon').getAttribute('src')).toBe('spell.jpg');
 	});
@@ -96,7 +95,7 @@ describe('UnitPicker', () => {
 	});
 	// The APL unit sets put `undefined` first — "Self" or "Current Target", depending on the set —
 	// and that is the entry whose text the trigger drops.
-	const withDefault: Array<UnitValue> = [{ value: undefined, text: 'Self', iconUrl: 'fa-user' }, ...options];
+	const withDefault: Array<UnitValue> = [{ value: undefined, text: 'Self', icon: 'user' }, ...options];
 
 	it('hides the text but keeps the icon on the trigger for the default unit, when asked', () => {
 		const { rerender } = render(<UnitPicker options={withDefault} value={undefined} onChange={vi.fn()} hideLabelWhenDefault />);

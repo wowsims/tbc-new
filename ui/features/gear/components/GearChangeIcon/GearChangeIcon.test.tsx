@@ -1,7 +1,7 @@
 import { ItemSlot } from '@generated/proto/common';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import { createSimStore } from '@sim/state/sim_store';
-import { fakeHost } from '@sim/testing';
+import { fakeHost } from '@testing/sim/fake_host';
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -92,9 +92,9 @@ describe('GearChangeIcon', () => {
 		const sockets = [...container.querySelectorAll('[data-testid="gem-socket-container"]')];
 		expect(sockets).toHaveLength(2);
 		expect(sockets[0].hasAttribute('data-interactive')).toBe(false);
-		expect(sockets[0].querySelector('.fa-exclamation-circle')).toBeNull();
+		expect(sockets[0].querySelector('svg[data-icon="circle-exclamation"]')).toBeNull();
 		expect(sockets[1].hasAttribute('data-interactive')).toBe(true);
-		expect(sockets[1].querySelector('.fa-exclamation-circle')).not.toBeNull();
+		expect(sockets[1].querySelector('svg[data-icon="circle-exclamation"]')).not.toBeNull();
 		expect(sockets[1].getAttribute('data-tooltip-id')).toBeTruthy();
 	});
 });

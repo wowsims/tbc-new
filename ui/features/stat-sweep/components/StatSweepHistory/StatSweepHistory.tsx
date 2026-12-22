@@ -95,7 +95,7 @@ const RunRow = ({ run, onOverlayChange, onDelete }: RunRowProps) => (
 		</span>
 		<EyeToggle label={run.label} drawn={run.overlaid ? 1 : 0} total={1} onChange={overlaid => onOverlayChange([run.id], overlaid)} />
 		<Button iconOnly variant="link-danger" aria-label={t('history.delete', { label: run.label })} onClick={() => onDelete([run.id])}>
-			<Icon name="times" />
+			<Icon name="xmark" />
 		</Button>
 	</li>
 );
@@ -125,13 +125,13 @@ const BatchRow = ({ batch, open, onOpenChange, onOverlayChange, onDelete, dateFo
 				data-batch-id={batch.id}
 				{...tooltipAnchorProps(statsTooltipId)}>
 				<span className="col-span-2 min-w-0 truncate">{title}</span>
-				<Icon name="chevron-down" className={clsx('fa-fw col-start-5 transition-transform duration-150', !open && '-rotate-90')} />
+				<Icon name="chevron-down" fixedWidth className={clsx('col-start-5 transition-transform duration-150', !open && '-rotate-90')} />
 				<RunDetails createdAt={first.createdAt} metric={first.metric} dateFormat={dateFormat} />
 			</Button>
 			<span className="relative z-10 col-span-2 col-start-3 row-start-1 flex items-center gap-x-2">
 				<EyeToggle label={title} drawn={ticked} total={ids.length} onChange={overlaid => onOverlayChange(ids, overlaid)} />
 				<Button iconOnly variant="link-danger" aria-label={t('history.delete_batch', { label: title })} onClick={() => onDelete(ids)}>
-					<Icon name="times" />
+					<Icon name="xmark" />
 				</Button>
 			</span>
 			<ul id={runsId} hidden={!open} className="col-span-full m-0 mt-2 grid list-none gap-2 p-0">

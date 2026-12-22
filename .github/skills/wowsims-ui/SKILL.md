@@ -33,8 +33,8 @@ tables, the log runner and `ui/ui-kit/VirtualList/`; **`react-i18next`** — `<T
 locale string carries markup, `i18n.t` everywhere else; and **Zustand**, which is the whole subject
 of `references/state.md`.
 
-**Differences from WoWSims Forever's UI**, whose skill this one is kept in step with: TBC has no Storybook, so no
-stories, no Storybook config or design-system pages, and no Storybook build among the gates. There is no
+**Differences from WoWSims Forever's UI**, whose skill this one is kept in step with: Storybook has its first
+stories here and no design-system pages. There is no
 features-level inputs binding layer, and the talent picker has no broken-talent rules (`ui/sim/talents/` holds the trees
 and their configs). There are gems and a gem optimizer.
 
@@ -158,12 +158,13 @@ run, the history in `ui/sim/cache/stat_sweep_history.ts`). The backend runs one 
 All from the repo root, all needing `npm ci` first:
 
 ```
-npm run type-check     # tsc --noEmit over the whole repo, tools/ included
-npm run lint:js        # oxlint on ui/ with --max-warnings 0 — zero no-restricted-imports allowed
+npm run type-check     # tsc --noEmit over the whole repo, tools/ and .storybook/ included
+npm run lint:js        # oxlint on ui/ and .storybook/ with --max-warnings 0 — zero no-restricted-imports allowed
 npm run lint:css       # stylelint ui/**/*.css
 npm run fmt            # oxfmt . --check — the whole repo, not just ui/
 npm run test:unit      # vitest + happy-dom, ui/**/*.test.ts(x)
 npm run test:locales   # ajv, assets/locales/** against schemas/**
+npm run storybook:build  # storybook build into storybook-static/
 ```
 
 There is no `test:snapshots` script on this tree — the harness it would run is developer-local, see

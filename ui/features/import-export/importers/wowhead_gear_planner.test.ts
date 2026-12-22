@@ -3,7 +3,7 @@
 // (`writeTalents`/`writeHash`), and every field the reader recovers has to come back out of what
 // the writer put in.
 import { WOWHEAD_DOMAIN } from '@sim/proto/wowhead';
-import { fakeHost } from '@sim/testing';
+import { fakeHost } from '@testing/sim/fake_host';
 import { describe, expect, it, vi } from 'vitest';
 
 import { createWowheadGearPlannerLink, type WowheadGearPlannerData } from '../exporters/wowhead_gear_planner';

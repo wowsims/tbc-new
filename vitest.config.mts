@@ -35,6 +35,8 @@ export default defineConfig({
 		// addon.test.ts checks that call. Clearing would wipe it after the import and before the
 		// check, so clearMocks is disabled.
 		clearMocks: false,
+		// Vitest empties every CSS import it does not include, `?raw` too, and SPEC_THEMES parses this one.
+		css: { include: [/\/ui\/styles\/theme\/specs\.css\?raw$/] },
 		// An externalised dependency imports chart.js natively, past `vi.mock('chart.js')`, and the
 		// real one cannot build its scales under happy-dom.
 		server: { deps: { inline: ['react-chartjs-2'] } },

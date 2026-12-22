@@ -16,9 +16,9 @@ import { Stats } from '@sim/proto/stats';
 import { bulkState, patchBulkState, seedBulkSettings } from '@sim/settings/bulk_settings';
 import type { Sim } from '@sim/sim';
 import { hashString } from '@sim/utils/misc';
-import { BOTANICA, dropSource, WARP_SPLINTER } from '@testing/fixtures/bulk-drops';
-import { makeUIItem } from '@testing/fixtures/protos';
 import { makeIndividualSim, serveDatabase } from '@testing/sim/individual_sim';
+import { BOTANICA, dropSource, WARP_SPLINTER } from '@testing/storybook/fixtures/bulk-drops';
+import { makeUIItem } from '@testing/storybook/fixtures/protos';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { dropsStale } from '../drops/results';

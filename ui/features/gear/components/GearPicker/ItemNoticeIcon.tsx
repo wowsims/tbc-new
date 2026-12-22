@@ -1,6 +1,7 @@
 import { Spec } from '@generated/proto/common';
 import i18n from '@i18n/config';
 import { usePlayer } from '@sim/context/SimHostContext';
+import { Icon } from '@ui-kit/Icon';
 import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
 import { type ReactNode, useId } from 'react';
 
@@ -23,12 +24,9 @@ export const ItemNoticeIcon = ({ itemId, additionalNotice }: ItemNoticeIconProps
 
 	return (
 		<div className="relative z-1 inline">
-			<button
-				type="button"
-				aria-label={i18n.t('common.list_picker.warnings')}
-				className="fa fa-exclamation-triangle fa-xl mr-2 text-damage-partial text-shadow-glow-danger"
-				{...tooltipAnchorProps(tooltipId)}
-			/>
+			<button type="button" aria-label={i18n.t('common.list_picker.warnings')} className="mr-2" {...tooltipAnchorProps(tooltipId)}>
+				<Icon name="triangle-exclamation" size="xl" className="text-damage-partial drop-shadow-glow-danger" />
+			</button>
 			<Tooltip
 				id={tooltipId}
 				content={

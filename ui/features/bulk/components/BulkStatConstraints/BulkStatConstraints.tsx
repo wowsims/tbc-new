@@ -137,7 +137,7 @@ export const BulkStatConstraints = () => {
 											constraints.filter((_, i) => i !== idx),
 										)
 									}>
-									<Icon name="times" />
+									<Icon name="xmark" />
 								</Button>
 							</div>
 						</div>

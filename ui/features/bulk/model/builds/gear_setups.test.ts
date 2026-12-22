@@ -4,9 +4,9 @@ import { BulkEnchantPreset, type UIEnchant, UIGem, UIItem } from '@generated/pro
 import { EquippedItem } from '@sim/proto/equipped_item';
 import { Gear } from '@sim/proto/gear';
 import { Stats } from '@sim/proto/stats';
-import { makeEquippedItem } from '@testing/fixtures/gear';
-import { makeUIEnchant } from '@testing/fixtures/protos';
 import { makeBulkPlayer } from '@testing/sim/bulk_player';
+import { makeEquippedItem } from '@testing/storybook/fixtures/gear';
+import { makeUIEnchant } from '@testing/storybook/fixtures/protos';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { BulkEnchantPick } from './enchant_picks';

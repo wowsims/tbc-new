@@ -2,7 +2,7 @@ import { ReforgeSettings as ReforgeSettingsProto } from '@generated/proto/api';
 import { APLRotation, APLRotation_Type as APLRotationType } from '@generated/proto/apl';
 import { Phase } from '@sim/constants/other';
 import type { PresetBuild } from '@sim/presets/types';
-import { staleTargetInputsFixture } from '@sim/raid/testing';
+import { staleTargetInputsFixture } from '@testing/sim/target_inputs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { applyBuild } from './apply_build';

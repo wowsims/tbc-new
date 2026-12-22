@@ -224,7 +224,7 @@ export const VersusBonusesView = (props: VersusBonusesViewProps) => {
 									data-testid="character-stats-versus-inactive"
 									onClick={() => setShowInactive(!showInactive)}>
 									{i18n.t('sidebar.character_stats.versus.inactive', { count: inactive.length })}
-									<Icon name="chevron-down" className={clsx('fa-fw transition-transform duration-150', !showInactive && '-rotate-90')} />
+									<Icon name="chevron-down" fixedWidth className={clsx('transition-transform duration-150', !showInactive && '-rotate-90')} />
 								</Button>
 							</td>
 						</tr>

@@ -2,7 +2,7 @@ import { ItemSlot } from '@generated/proto/common';
 import { translateSlotName } from '@i18n/localization';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import type { EquippedItem } from '@sim/proto/equipped_item';
-import { fakeHost } from '@sim/testing';
+import { fakeHost } from '@testing/sim/fake_host';
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 

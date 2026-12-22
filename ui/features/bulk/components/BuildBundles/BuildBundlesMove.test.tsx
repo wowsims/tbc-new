@@ -2,10 +2,10 @@ import { APLRotation } from '@generated/proto/apl';
 import { BulkBuildBundle, BulkTalentRef, SavedSettings } from '@generated/proto/ui';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import { Stats } from '@sim/proto/stats';
+import { compareGearSet, makeBulkCompareHost } from '@testing/storybook/fixtures/bulk-compare';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { compareGearSet, makeBulkCompareHost } from '../../../../testing/sim/bulk_compare';
 import { BuildBundles } from './BuildBundles';
 
 const move = vi.hoisted(() => vi.fn());

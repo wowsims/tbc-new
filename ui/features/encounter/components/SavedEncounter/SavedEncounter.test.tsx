@@ -1,8 +1,8 @@
 import { Encounter as EncounterProto } from '@generated/proto/common';
 import { SavedEncounter as SavedEncounterProto } from '@generated/proto/ui';
 import { SimHostProvider } from '@sim/context/SimHostContext';
-import { staleTargetInputsFixture } from '@sim/raid/testing';
 import { createSimStore } from '@sim/state/sim_store';
+import { staleTargetInputsFixture } from '@testing/sim/target_inputs';
 import { act, fireEvent, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -20,7 +20,7 @@ const source = vi.hoisted(() => {
 	};
 });
 
-vi.mock('@sim/state/subscriptions', async () => (await import('@sim/testing')).mockSubscriptions(source.subscribe));
+vi.mock('@sim/state/subscriptions', async () => (await import('@testing/sim/subscriptions')).mockSubscriptions(source.subscribe));
 
 const STRINGS = vi.hoisted(
 	() =>

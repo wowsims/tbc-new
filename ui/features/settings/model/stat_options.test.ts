@@ -1,6 +1,6 @@
 import { Stat } from '@generated/proto/common';
 import { UnitStat } from '@sim/proto/stats';
-import { fakeHost } from '@sim/testing';
+import { fakeHost } from '@testing/sim/fake_host';
 import { describe, expect, it } from 'vitest';
 
 import { type PickerStatOptions, relevantStatOptions } from './stat_options';

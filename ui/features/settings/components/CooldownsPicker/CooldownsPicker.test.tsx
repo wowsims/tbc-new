@@ -20,7 +20,7 @@ const source = vi.hoisted(() => {
 	};
 });
 
-vi.mock('@sim/state/subscriptions', async () => (await import('@sim/testing')).mockSubscriptions(source.subscribe));
+vi.mock('@sim/state/subscriptions', async () => (await import('@testing/sim/subscriptions')).mockSubscriptions(source.subscribe));
 vi.mock('@i18n/config', () => ({ default: { t: (key: string) => key } }));
 
 const NAMES: Record<number, string> = { 1: 'Recklessness', 2: 'Skull Banner', 3: 'Avatar' };
@@ -161,9 +161,9 @@ describe('CooldownsPicker', () => {
 		expect(buttonClasses).toHaveLength(1);
 		expect(buttonClasses).toContain('text-link-danger');
 
-		const iconClasses = Array.from(deleteButton(0).querySelector('i')!.classList);
-		expect(iconClasses).toHaveLength(3);
-		for (const token of ['fa', 'fa-times', 'fa-xl']) expect(iconClasses).toContain(token);
+		const icons = deleteButton(0).querySelectorAll('svg');
+		expect(icons).toHaveLength(1);
+		expect(icons[0].dataset).toMatchObject({ icon: 'xmark', prefix: 'fas', size: 'xl' });
 	});
 
 	it('anchors every delete button to one shared tooltip', () => {

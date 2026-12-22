@@ -1,8 +1,8 @@
+import { castRow, rotationModel } from '@testing/timeline_rotation';
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RotationRowsToolbar } from './RotationRowsToolbar';
-import { castRow, rotationModel } from './testing';
 
 const observed: Array<{ callback: IntersectionObserverCallback; options?: IntersectionObserverInit }> = [];
 

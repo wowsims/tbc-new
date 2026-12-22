@@ -11,6 +11,8 @@ import type { IndividualSimHost } from '@sim/sim_host';
 import { RequestTypes } from '@sim/sim_signal_manager';
 import { patchSlice, type SimStore } from '@sim/state/sim_store';
 import { formatDurationSeconds } from '@sim/utils/format';
+import { fakeCharts } from '@testing/chart-js-mock';
+import { makeHitSweepPoints, makeStatSweepHost, makeSweepLane, type SweepLaneRun, sweepStepDps } from '@testing/storybook/fixtures/stat-sweep';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { PortalContainerContext } from '@ui-kit/hooks/usePortalContainer';
 import { toastManager } from '@ui-kit/Toast';
@@ -18,8 +20,6 @@ import type { ChartOptions, Plugin } from 'chart.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import english from '../../../../../assets/locales/en/translation.json';
-import { fakeCharts } from '../../../../testing/chart_js_mock';
-import { makeHitSweepPoints, makeStatSweepHost, makeSweepLane, type SweepLaneRun, sweepStepDps } from '../../../../testing/sim/stat_sweep_host';
 import { StatSweepAction } from '../StatSweepAction';
 
 // happy-dom has no IndexedDB.
@@ -29,7 +29,7 @@ const history = vi.hoisted(() => ({
 	deleteRuns: vi.fn(async (_ids: readonly string[]) => {}),
 }));
 vi.mock('@sim/cache/stat_sweep_history', () => history);
-vi.mock('chart.js', async () => (await import('../../../../testing/chart_js_mock')).chartJsMock);
+vi.mock('chart.js', async () => (await import('@testing/chart-js-mock')).chartJsMock);
 // The chart draws on first render, without waiting on the lazy load the page does.
 vi.mock('../../../../shared/lazy_charts', () => import('react-chartjs-2'));
 const download = vi.hoisted(() => vi.fn());

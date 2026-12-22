@@ -2,10 +2,10 @@ import { actionKinds } from '@features/apl/model/action_kinds';
 import type { APLFieldDescriptor } from '@features/apl/model/field_descriptors';
 import { resolveField } from '@features/apl/model/field_specs';
 import { valueKinds } from '@features/apl/model/value_kinds';
-import { makePlayer } from '@features/apl/testing';
 import { APLRotation, APLValue } from '@generated/proto/apl';
 import { ActionID, UnitReference, UnitReference_Type as UnitType } from '@generated/proto/common';
 import { SimHostProvider } from '@sim/context/SimHostContext';
+import { makePlayer } from '@testing/apl/player';
 import { act, render } from '@testing-library/react';
 import { useSyncExternalStore } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -25,7 +25,7 @@ const source = vi.hoisted(() => {
 	};
 });
 
-vi.mock('@sim/state/subscriptions', async () => (await import('@sim/testing')).mockSubscriptions(source.subscribe));
+vi.mock('@sim/state/subscriptions', async () => (await import('@testing/sim/subscriptions')).mockSubscriptions(source.subscribe));
 vi.mock('@i18n/config', () => ({ default: { t: (key: string) => key } }));
 
 const TARGET_REF = UnitReference.create({ type: UnitType.Target, index: 3 });

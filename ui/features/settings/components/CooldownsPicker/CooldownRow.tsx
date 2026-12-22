@@ -44,7 +44,7 @@ export const CooldownRow = ({ index, id, available, isAdd, deleteTooltipId }: Co
 				data-testid="delete-cooldown"
 				onClick={() => deleteCooldown(player, index)}
 				{...tooltipAnchorProps(deleteTooltipId)}>
-				<Icon name="times" style="base" size="xl" />
+				<Icon name="xmark" style="base" size="xl" />
 			</Button>
 		</div>
 	);

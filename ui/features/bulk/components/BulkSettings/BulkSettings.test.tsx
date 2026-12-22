@@ -35,9 +35,9 @@ import {
 } from '@sim/settings/bulk_settings';
 import { type BulkMode, createSimStore, patchKeyed, patchSlice, PLAYER_FIELDS, seedKeyed, zeroVersions } from '@sim/state/sim_store';
 import { ROUND_DEFAULT_TARGET_ERROR_PCT } from '@sim/wasm/rounds_constants_auto_gen';
-import { makeEquippedItem } from '@testing/fixtures/gear';
-import { makeUIEnchant } from '@testing/fixtures/protos';
 import { memoryEnv } from '@testing/sim/memory_env';
+import { makeEquippedItem } from '@testing/storybook/fixtures/gear';
+import { makeUIEnchant } from '@testing/storybook/fixtures/protos';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 

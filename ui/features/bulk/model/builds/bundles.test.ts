@@ -17,11 +17,11 @@ import { Stats } from '@sim/proto/stats';
 import { bulkState, loadStoredBulkBundles } from '@sim/settings/bulk_settings';
 import type { IndividualSimHost } from '@sim/sim_host';
 import type { IndividualSimUIConfig } from '@sim/spec_config';
+import { makeBulkPlayer } from '@testing/sim/bulk_player';
+import { compareGearSet } from '@testing/storybook/fixtures/bulk-compare';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import english from '../../../../../assets/locales/en/translation.json';
-import { compareGearSet } from '../../../../testing/sim/bulk_compare';
-import { makeBulkPlayer } from '../../../../testing/sim/bulk_player';
 import {
 	addBulkBundle,
 	bulkBundleList,
