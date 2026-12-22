@@ -38,7 +38,8 @@ export const GearChangeIcon = ({ slot, item, previousItem, showEnchant = false }
 
 	const wowheadProps = useEquippedItemWowheadDataset(player, item);
 
-	const enchant = showEnchant ? item?.enchant : undefined;
+	// An item hands out a new copy of its enchant on each read.
+	const enchant = useMemo(() => (showEnchant ? item?.enchant : undefined), [item, showEnchant]);
 	const enchantId = useMemo(() => (enchant ? enchantActionId(enchant) : undefined), [enchant]);
 	const { iconUrl: enchantIconUrl, href: enchantHref } = useActionId(enchantId);
 	const enchantWowheadProps = useActionIdWowheadDataset(enchantId);

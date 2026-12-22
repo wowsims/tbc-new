@@ -6,8 +6,7 @@ import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@ui-kit/hooks/useActionId', () => ({ useActionId: () => ({ iconUrl: 'icon.png', name: 'Item', href: 'https://wowhead/item', ready: true }) }));
-vi.mock('@ui-kit/hooks/useWowheadDataset', () => ({ useWowheadDataset: () => ({}) }));
-vi.mock('@sim/proto/action_id/tooltip_data', () => ({ equippedItemWowheadTooltipData: () => Promise.resolve('') }));
+vi.mock('@sim/proto/action_id/tooltip_data', () => ({ equippedItemWowheadTooltipData: () => Promise.resolve(''), actionIdWowheadTooltipData: () => Promise.resolve('') }));
 vi.mock('../../model/empty_slot_icons', () => ({ getEmptySlotIconUrl: () => 'empty-slot.png' }));
 vi.mock('@sim/proto/gems', () => ({ getEmptyGemSocketIconUrl: (color: number) => `socket-${color}.png` }));
 
@@ -50,7 +49,13 @@ describe('GearChangeIcon', () => {
 	});
 
 	it('draws the enchant marker when asked, marked once the enchant differs from the previous item’s', () => {
-		const enchanted = (effectId: number) => ({ ...item({}), enchant: { effectId, name: `Enchant ${effectId}` } });
+		// A copy of the enchant on each read, as an `EquippedItem` gives.
+		const enchanted = (effectId: number) => ({
+			...item({}),
+			get enchant() {
+				return { effectId, name: `Enchant ${effectId}` };
+			},
+		});
 		const marker = (props: Partial<Parameters<typeof GearChangeIcon>[0]>) => {
 			const { container } = renderIcon({ slot: ItemSlot.ItemSlotHead, item: enchanted(1), ...props });
 			return container.querySelector('[data-testid="gear-change-icon-enchant"]');
