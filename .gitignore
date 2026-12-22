@@ -17,6 +17,8 @@ sim/siml/gen/repinned-*.txt
 dist
 /bin/wowsimcli*
 binary_dist
+storybook-static
+*storybook.log
 sim/web/__debug_bin
 /wowsimcli*
 /wowsimtbc*
