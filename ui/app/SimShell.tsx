@@ -92,7 +92,7 @@ export const SimShell = ({ domRef, host, sim, className, spec, noticeText, known
 									{host && <SimSidebarActions host={host} />}
 								</div>
 								<div className="flex items-center justify-center" data-testid="sim-sidebar-results">
-									{host && <SimResultsPanel panel={host.resultsPanel} warnings={host.warnings} results={host.raidSimResultsManager} />}
+									{host && <SimResultsPanel panel={host.resultsPanel} results={host.raidSimResultsManager} />}
 								</div>
 								<div className="mt-auto max-lg:mt-0" data-testid="sim-sidebar-stats">
 									{host && <CharacterStats />}

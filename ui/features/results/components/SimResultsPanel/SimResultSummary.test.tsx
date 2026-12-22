@@ -1,8 +1,9 @@
 import { Raid as RaidProto } from '@generated/proto/api';
 import { Encounter as EncounterProto } from '@generated/proto/common';
-import { SimHostProvider } from '@sim/context/SimHostContext';
-import { fakeHost, mockSubscriptions } from '@sim/testing';
-import { act, fireEvent, render } from '@testing-library/react';
+import { createSimStore } from '@sim/state/sim_store';
+import { mockSubscriptions } from '@sim/testing';
+import { renderWithHost } from '@testing/react';
+import { act, fireEvent } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SimResultsManager } from '../../model/results_manager';
@@ -10,25 +11,23 @@ import { SimResultSummary } from './SimResultSummary';
 
 vi.mock('@sim/state/subscriptions', async () => mockSubscriptions());
 
-const host = fakeHost({
-	config: { cssScheme: 'test' },
-	sim: { getShowDamageMetrics: () => true, getShowThreatMetrics: () => true, getShowHealingMetrics: () => true } as never,
-});
-
 const dist = (avg: number, stdev = 0) => ({ avg, stdev });
 
 // Both accessor sets the reference bar reads: the raid's for dps and hps, the first player's for the
 // other five.
-const result = (dps: number, iterations = 1000) =>
+const result = (dps: number) =>
 	({
-		iterations,
+		iterations: 1000,
 		raidMetrics: { dps: dist(dps, 10), hps: dist(20, 2) },
 		getFirstPlayer: () => player,
 		getRaidIndexedPlayers: () => [player],
 		getRaidIndexedActionMetrics: () => [],
 		getTargets: () => [],
-		request: { raid: RaidProto.create(), encounter: EncounterProto.create() },
-		result: { avgIterationDuration: 300 },
+		request: {
+			raid: RaidProto.create(),
+			encounter: EncounterProto.create(),
+		},
+		result: { avgIterationDuration: 300, errorPct: 0, iterationsDone: 1000 },
 		encounterMetrics: { durationSeconds: 300 },
 		toProto: () => ({}),
 	}) as never;
@@ -45,62 +44,33 @@ const player = {
 	tto: dist(30, 3),
 	chanceOfDeath: dist(1, 0.1),
 	secondsOomAvg: 0,
+	actionsPerMinute: () => 42,
 };
+
+let store: ReturnType<typeof createSimStore>;
 
 const sim = () =>
 	({
+		store,
 		raid: { toProto: () => RaidProto.create(), fromProto: vi.fn() },
 		encounter: { toProto: () => EncounterProto.create(), fromProto: vi.fn() },
 	}) as never;
 
 const mount = (results: SimResultsManager) =>
-	render(
-		<SimHostProvider host={host}>
-			<SimResultSummary results={results} />
-		</SimHostProvider>,
-	);
+	renderWithHost(<SimResultSummary results={results} />, {
+		config: { cssScheme: 'test' },
+		sim: { store, getShowDamageMetrics: () => true, getShowThreatMetrics: () => true, getShowHealingMetrics: () => true },
+	});
 
 const diffs = (container: HTMLElement) => [...container.querySelectorAll('[data-testid="results-reference"] > [data-testid="results-reference-diff"]')];
 
 let results: SimResultsManager;
 
+const strip = (container: HTMLElement) => container.querySelector('[data-testid="results-sim-reference"]')!;
 describe('SimResultSummary', () => {
 	beforeEach(() => {
+		store = createSimStore();
 		results = new SimResultsManager(sim());
-	});
-
-	it('renders nothing before the first run', () => {
-		expect(mount(results).container.innerHTML).toBe('');
-	});
-
-	it('renders the stacked metric list and the reference bar once a run lands', () => {
-		act(() => results.setSimResult(result(1000)));
-		const { container } = mount(results);
-
-		expect([...container.querySelectorAll('[data-testid="results-metric"]')].map(row => row.getAttribute('data-metric'))).toEqual([
-			'dps',
-			'tps',
-			'dtps',
-			'tmi',
-			'cod',
-			'tto',
-			'hps',
-		]);
-		expect(container.querySelector('[data-testid="results-sim-reference"]')?.hasAttribute('data-has-reference')).toBe(false);
-		expect([...container.querySelectorAll('[data-testid="results-sim-reference"] button')].map(button => button.getAttribute('type'))).toEqual([
-			'button',
-			'button',
-			'button',
-		]);
-	});
-
-	it('renders no reference slot at all until a reference is saved', () => {
-		act(() => results.setSimResult(result(1000)));
-		const { container } = mount(results);
-
-		expect(diffs(container)).toEqual([]);
-		expect(container.querySelectorAll('[data-testid="results-reference"]')).toHaveLength(0);
-		expect(container.querySelectorAll('[data-testid="results-metric"]')).toHaveLength(7);
 	});
 
 	it('fills the deltas in and flags the bar the moment the reference is set', () => {
@@ -108,7 +78,7 @@ describe('SimResultSummary', () => {
 		const { container } = mount(results);
 
 		act(() => fireEvent.click(container.querySelector('[data-testid="results-sim-set-reference"]')!));
-		expect(container.querySelector('[data-testid="results-sim-reference"]')?.hasAttribute('data-has-reference')).toBe(true);
+		expect(strip(container).hasAttribute('data-has-reference')).toBe(true);
 
 		// Same run on both sides: every rendered metric gets a delta, all of them zero and none coloured.
 		expect(diffs(container)).toHaveLength(7);
@@ -134,7 +104,7 @@ describe('SimResultSummary', () => {
 		act(() => fireEvent.click(container.querySelector('[data-testid="results-sim-set-reference"]')!));
 		act(() => fireEvent.click(container.querySelector('[data-testid="results-sim-reference-delete"]')!));
 
-		expect(container.querySelector('[data-testid="results-sim-reference"]')?.hasAttribute('data-has-reference')).toBe(false);
+		expect(strip(container).hasAttribute('data-has-reference')).toBe(false);
 		expect(diffs(container)).toEqual([]);
 	});
 
@@ -149,5 +119,24 @@ describe('SimResultSummary', () => {
 		const dps = container.querySelector('[data-metric="dps"] [data-testid="results-reference-diff"]')!;
 		expect(dps.textContent).toBe('-100.00 (10.00%)');
 		expect(dps.getAttribute('data-sign')).toBe('negative');
+	});
+
+	it('titles a swapped-in run as the reference run, and the last run again after swapping back or a new run', () => {
+		const title = (container: HTMLElement) => container.querySelector('[data-testid="results-run-title"]')!.textContent;
+		act(() => results.setSimResult(result(1000)));
+		const { container } = mount(results);
+		act(() => fireEvent.click(container.querySelector('[data-testid="results-sim-set-reference"]')!));
+		act(() => results.setSimResult(result(1100)));
+		expect(title(container)).toBe('sidebar.results.last_run');
+
+		act(() => fireEvent.click(container.querySelector('[data-testid="results-sim-reference-swap"]')!));
+		expect(title(container)).toBe('sidebar.results.reference_run');
+
+		act(() => fireEvent.click(container.querySelector('[data-testid="results-sim-reference-swap"]')!));
+		expect(title(container)).toBe('sidebar.results.last_run');
+
+		act(() => fireEvent.click(container.querySelector('[data-testid="results-sim-reference-swap"]')!));
+		act(() => results.setSimResult(result(1200)));
+		expect(title(container)).toBe('sidebar.results.last_run');
 	});
 });

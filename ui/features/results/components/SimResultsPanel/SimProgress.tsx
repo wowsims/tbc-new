@@ -3,69 +3,91 @@ import i18n from '@i18n/config';
 import { useSim } from '@sim/context/SimHostContext';
 import { useDisplayMetrics } from '@sim/hooks/useDisplayMetrics';
 import { useUiStore } from '@sim/hooks/useUiStore';
-import { useLayoutEffect, useRef } from 'react';
+import { ProgressTrackerBar } from '@ui-kit/ProgressTrackerDialog';
+import { Spinner } from '@ui-kit/Spinner';
+import clsx, { ClassValue } from 'clsx';
+import { useLayoutEffect, useState } from 'react';
 
+import { formatDurationSeconds, formatToNumber } from '../../../../sim/utils/format';
 import { hasKnownTotal, runningReadout } from '../../model/target_precision';
 import type { ResultsPanelStore } from './results_panel_store';
 
 export interface SimProgressProps {
 	panel: ResultsPanelStore;
+	className?: ClassValue;
 }
 
-/**
- * The counter: the presim caption, a count, or a Target ± run's readout, with "calculating" until the run has a total
- * its blocks forecast. With power tools the readout is the ± against the target and waits for the first ±; without them
- * it is how far the run is. Only a count, or the presim before one, reads as iterations complete.
- */
-const counterOf = (progress: ProgressMetrics, powerTools: boolean): { text: string; isCount: boolean } => {
-	if (progress.presimRunning) return { text: i18n.t('sidebar.results.progress.presim_running'), isCount: true };
-	if (progress.precisionTarget > 0) {
-		const awaitsError = powerTools && !(progress.precisionError > 0);
-		if (!hasKnownTotal(progress) || awaitsError) return { text: i18n.t('sidebar.results.progress.calculating'), isCount: false };
-		return { text: runningReadout(progress, powerTools)!, isCount: false };
-	}
-	return { text: `${progress.completedIterations} / ${progress.totalIterations}`, isCount: true };
+const fractionDone = (progress: ProgressMetrics | null): number | undefined =>
+	progress && hasKnownTotal(progress) && progress.totalIterations > 0 ? progress.completedIterations / progress.totalIterations : undefined;
+
+/** None before a report has averages, which a presim's report carries none of. */
+export const runningAverage = (progress: ProgressMetrics | null, metric: 'dps' | 'hps'): number | undefined =>
+	progress?.completedIterations && (progress.dps || progress.hps) ? progress[metric] : undefined;
+
+const readoutOf = (progress: ProgressMetrics | null, powerTools: boolean): string => {
+	if (progress?.presimRunning) return i18n.t('sidebar.results.progress.presim_running');
+	if (!progress?.completedIterations) return i18n.t('sidebar.results.progress.starting');
+	// A Target ± run before its first ±: a count here would give way to the ± a moment later. With power tools the
+	// readout waits for that ±, while a forecast ahead of it already moves the bar.
+	const awaitsError = powerTools && progress.precisionTarget > 0 && !(progress.precisionError > 0);
+	if (!hasKnownTotal(progress) || awaitsError) return i18n.t('sidebar.results.progress.calculating');
+	return runningReadout(progress, powerTools) ?? `${formatToNumber(progress.completedIterations)} / ${formatToNumber(progress.totalIterations)}`;
 };
 
-/** The numbers are `textContent` writes off the store's progress listener, never renders: the callback fires up to ten times a second. */
-export const SimProgress = ({ panel }: SimProgressProps) => {
+interface ProgressMetricProps {
+	metric: 'dps' | 'hps';
+	value: number | undefined;
+	compact: boolean;
+}
+
+const ProgressMetric = ({ metric, value, compact }: ProgressMetricProps) => (
+	<div data-testid={`results-sim-${metric}`} className="text-left font-bold" data-size={compact ? 'sm' : 'md'}>
+		<span data-testid="topline-result-avg" className={compact ? 'text-base' : 'text-2xl leading-none'}>
+			{value === undefined ? '—' : value.toFixed(2)}
+		</span>
+		<span className="text-ui font-normal"> {i18n.t(`sidebar.results.metrics.${metric}.label`)}</span>
+	</div>
+);
+
+/** The run's latest progress. Mount the caller with the run: it starts from the store's `latestProgress`, which a new run clears. */
+export const useRunProgress = (panel: ResultsPanelStore) => {
+	const [tick, setTick] = useState(() => ({ progress: panel.latestProgress, secondsRemaining: undefined as number | undefined }));
+	useLayoutEffect(() => panel.onProgress(next => setTick({ progress: next, secondsRemaining: panel.secondsRemaining(next) })), [panel]);
+	return { ...tick, fraction: fractionDone(tick.progress) };
+};
+
+/** Laid out like the finished run's summary, so the sidebar barely moves when the result replaces it. */
+export const SimProgress = ({ panel, className }: SimProgressProps) => {
 	const { damage: showDamage, healing: showHealing } = useDisplayMetrics(useSim());
-	const dps = useRef<HTMLSpanElement>(null);
-	const hps = useRef<HTMLSpanElement>(null);
-	const counter = useRef<HTMLSpanElement>(null);
-	const counterLabel = useRef<HTMLSpanElement>(null);
+	const { progress, secondsRemaining, fraction } = useRunProgress(panel);
 	const powerTools = useUiStore('showPowerTools');
 
-	useLayoutEffect(() => {
-		const write = (progress: ProgressMetrics) => {
-			if (dps.current) dps.current.textContent = progress.dps.toFixed(2);
-			if (hps.current) hps.current.textContent = progress.hps.toFixed(2);
-			const { text, isCount } = counterOf(progress, powerTools);
-			if (counter.current) counter.current.textContent = text;
-			if (counterLabel.current) counterLabel.current.textContent = isCount ? i18n.t('sidebar.results.progress.iterations_complete') : '';
-		};
-		// The tick that mounted this block carried the first numbers; without this read the panel stays blank until tick two.
-		if (panel.latestProgress) write(panel.latestProgress);
-		return panel.onProgress(write);
-	}, [panel, powerTools]);
-
 	return (
-		<div data-testid="results-sim" className="text-center">
-			{showDamage && (
-				<div data-testid="results-sim-dps" className="font-bold">
-					<span ref={dps} data-testid="topline-result-avg" className="text-2xl" />
-				</div>
-			)}
-			{showHealing && (
-				<div className="font-bold" data-testid="results-sim-hps">
-					<span ref={hps} data-testid="topline-result-avg" className="text-2xl" />
-				</div>
-			)}
-			<div>
-				<span ref={counter} className="tabular-nums" />
-				<br />
-				<span ref={counterLabel}>{i18n.t('sidebar.results.progress.iterations_complete')}</span>
+		<div data-testid="results-sim" className={clsx('flex w-full flex-col gap-2', className)}>
+			<div className="flex items-center justify-between gap-2 text-sm" data-testid="results-progress-header">
+				<span>{i18n.t('sidebar.results.progress.running')}</span>
+				{!fraction ? (
+					<Spinner size="xs" />
+				) : (
+					secondsRemaining !== undefined && (
+						<span className="tabular-nums" data-testid="results-sim-time-remaining">
+							{i18n.t('sidebar.results.progress.time_remaining', {
+								time: formatDurationSeconds(secondsRemaining, { separatorStyle: 'colon', minimumUnit: 'minutes' }).padStart(5, '0'),
+							})}
+						</span>
+					)
+				)}
 			</div>
+			{showDamage && <ProgressMetric metric="dps" value={runningAverage(progress, 'dps')} compact={false} />}
+			{showHealing && <ProgressMetric metric="hps" value={runningAverage(progress, 'hps')} compact={showDamage} />}
+			<ProgressTrackerBar
+				running
+				pulse
+				progress={fraction}
+				readout={readoutOf(progress, powerTools)}
+				className="w-full max-w-full"
+				testId="results-sim-progress"
+			/>
 		</div>
 	);
 };

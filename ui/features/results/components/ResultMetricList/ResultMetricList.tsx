@@ -5,6 +5,7 @@ import { useId } from 'react';
 import type { ReferenceDiffs } from '../../model/reference_diffs';
 import { resultMetricCategories, type ResultMetrics } from '../../model/sim_results';
 import type { ResultMetric } from '../../model/topline_metrics';
+import { ResultMetricValue } from '../ResultMetricValue';
 import { ResultReferenceDiff } from './ResultReferenceDiff';
 import { formatAverage, formatStdev, hasMetricTooltip, type ResultMetricLayout, resultMetricTooltip } from './utils';
 
@@ -12,9 +13,10 @@ export interface ResultMetricListProps {
 	metrics: Array<ResultMetric>;
 	layout: ResultMetricLayout;
 	referenceDiffs?: ReferenceDiffs;
+	size?: 'md' | 'sm';
 }
 
-export const ResultMetricList = ({ metrics, layout, referenceDiffs }: ResultMetricListProps) => {
+export const ResultMetricList = ({ metrics, layout, referenceDiffs, size = 'md' }: ResultMetricListProps) => {
 	const tooltipId = useId();
 	const diffTooltipId = useId();
 	const anchorFor = (metric: keyof ResultMetrics) => tooltipAnchorProps(hasMetricTooltip(metric, layout) ? tooltipId : undefined);
@@ -64,17 +66,14 @@ export const ResultMetricList = ({ metrics, layout, referenceDiffs }: ResultMetr
 						className={clsx('text-left font-bold', column.extraClass)}
 						data-metric={column.metric}
 						data-metric-category={resultMetricCategories[column.metric]}
+						data-size={size}
 						{...anchorFor(column.metric)}>
-						<span data-testid="topline-result-avg" className="text-2xl">
-							{formatAverage(column, layout)}
-							<span className="text-ui font-normal"> {column.name}</span>
-						</span>
-						{!!column.stdev && (
-							<span data-testid="topline-result-stdev" className="text-ui font-normal">
-								(<i className="fas fa-plus-minus fa-xs"></i>
-								{formatStdev(column, layout)})
-							</span>
-						)}
+						<ResultMetricValue
+							average={formatAverage(column, layout)}
+							unit={column.name}
+							margin={column.stdev ? formatStdev(column, layout) : undefined}
+							size={size}
+						/>
 						<ResultReferenceDiff diff={referenceDiffs?.[column.metric]} tooltipId={diffTooltipId} />
 					</div>
 				))
