@@ -53,7 +53,7 @@ import { Gear, ItemSwapGear } from '../proto/gear';
 import { gemMatchesSocket, isUnrestrictedGem } from '../proto/gems';
 import { baseIlvl, canEquipEnchant, canEquipItem, enchantAppliesToItem, getMetaGemEffectEP, isPVPItem, itemCarriesStats } from '../proto/items';
 import { migrateOldProto, ProtoConversionMap } from '../proto/proto_migration';
-import { hiddenRaidZoneIdsOf, isRaidZone } from '../proto/raids';
+import { isRaidZone } from '../proto/raids';
 import { simpleSpecRotationFromJson, specTypeFunctions, withSpec } from '../proto/spec_functions';
 import type { ClassOptions, ClassSpecs, SpecClasses, SpecOptions, SpecRotation, SpecTalents, SpecTypeFunctions } from '../proto/spec_types';
 import { Stats, UnitStat } from '../proto/stats';
@@ -1322,8 +1322,7 @@ export class Player<SpecType extends Spec> {
 		// An item shows while one of its sources counts as ticked: its kind is ticked and, for a drop in a raid zone, that raid
 		// is ticked too. PvP is a tag rather than a place, so unticking PvP hides every PvP item whatever its other sources.
 		const pvpTicked = filters.sources.includes(SourceFilterOption.SourcePvp);
-		// TODO(upgrades): package 5. Read hiddenRaidZoneIds alone once Sim.fromProto carries an old raids list into it.
-		const untickedRaidZones = new Set([...filters.hiddenRaidZoneIds, ...hiddenRaidZoneIdsOf(filters.raids)]);
+		const untickedRaidZones = new Set(filters.hiddenRaidZoneIds);
 		itemData = filterItems(itemData, item => {
 			if (!pvpTicked && isPVPItem(item)) return false;
 			return !item.sources.length || item.sources.some(itemSrc => sourceTicked(itemSrc, filters, untickedRaidZones));

@@ -89,6 +89,7 @@ import { Database } from './proto/database';
 import { Gear } from './proto/gear';
 import { getReforgeCacheGearKey } from './proto/items';
 import { extendPlayerProtoWithMissingEffects } from './proto/proto_migration';
+import { hiddenRaidZoneIdsOf } from './proto/raids';
 import { SimResult } from './proto/sim_result';
 import { StatCap, Stats } from './proto/stats';
 import { Encounter } from './raid/encounter';
@@ -1369,9 +1370,6 @@ export class Sim {
 		if (filters.sources.length == Sim.ALL_SOURCES.length) {
 			filters.sources = [];
 		}
-		if (filters.raids.length == Sim.ALL_RAIDS.length) {
-			filters.raids = [];
-		}
 
 		return SimSettingsProto.create({
 			iterations: this.getIterations(),
@@ -1431,9 +1429,9 @@ export class Sim {
 			if (filters.sources.length == 0) {
 				filters.sources = Sim.ALL_SOURCES.slice();
 			}
-			if (filters.raids.length == 0) {
-				filters.raids = Sim.ALL_RAIDS.slice();
-			}
+			// A list saved before hiddenRaidZoneIds names the ticked raids, so the raids it leaves out stay hidden.
+			if (filters.raids.length) filters.hiddenRaidZoneIds = hiddenRaidZoneIdsOf(filters.raids);
+			filters.raids = [];
 			this.setFilters(filters);
 		});
 	}
