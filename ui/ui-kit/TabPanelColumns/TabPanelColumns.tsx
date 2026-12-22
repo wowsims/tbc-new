@@ -9,9 +9,9 @@ export interface TabPanelColumnsRootProps {
 	fullWidth?: boolean;
 	externalDisplay?: boolean;
 	className?: string;
+	testId?: string;
 	children?: ReactNode;
 	[key: string]: unknown;
-	testId?: string;
 }
 
 const ROOT_GAP_CLASSES: Record<TabPanelColumnsGap, string> = {
@@ -33,8 +33,8 @@ export type TabPanelColumnsLeftVariant = 'default' | 'auto-columns' | 'settings-
 export interface TabPanelColumnsLeftProps {
 	className?: string;
 	variant?: TabPanelColumnsLeftVariant;
-	children?: ReactNode;
 	testId?: string;
+	children?: ReactNode;
 }
 
 const LEFT_VARIANT_CLASSES: Record<TabPanelColumnsLeftVariant, string> = {
@@ -52,8 +52,8 @@ const Left = ({ className, variant = 'default', testId = 'tab-panel-left', child
 
 export interface TabPanelColumnsRightProps {
 	className?: string;
-	children?: ReactNode;
 	testId?: string;
+	children?: ReactNode;
 }
 
 const Right = ({ className, testId = 'tab-panel-right', children }: TabPanelColumnsRightProps) => (
@@ -65,8 +65,8 @@ const Right = ({ className, testId = 'tab-panel-right', children }: TabPanelColu
 export interface TabPanelColumnsColProps {
 	className?: string;
 	externalGap?: boolean;
-	children?: ReactNode;
 	testId?: string;
+	children?: ReactNode;
 }
 
 const Col = ({ className, externalGap, testId = 'tab-panel-col', children }: TabPanelColumnsColProps) => (

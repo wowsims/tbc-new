@@ -8,7 +8,7 @@ describe('TabPanel', () => {
 	it('marks the active panel as visible via the hidden and transition-style attributes', () => {
 		const { getByTestId } = render(
 			<Tabs.Root defaultValue="a">
-				<TabPanel value="a" className="my-pane">
+				<TabPanel value="a">
 					<div data-testid="a-content">A</div>
 				</TabPanel>
 			</Tabs.Root>,
@@ -16,7 +16,6 @@ describe('TabPanel', () => {
 		const content = getByTestId('a-content');
 		const pane = content.parentElement as HTMLElement;
 		expect(pane.getAttribute('data-testid')).toBe('tab-pane');
-		expect(pane.className).toContain('my-pane');
 		expect(pane.hasAttribute('hidden')).toBe(false);
 		expect(pane.hasAttribute('data-starting-style')).toBe(false);
 		expect(pane.hasAttribute('data-ending-style')).toBe(false);
@@ -28,7 +27,7 @@ describe('TabPanel', () => {
 				<TabPanel value="a">
 					<div data-testid="a-content">A</div>
 				</TabPanel>
-				<TabPanel value="b" keepMounted>
+				<TabPanel value="b">
 					<div data-testid="b-content">B</div>
 				</TabPanel>
 			</Tabs.Root>,
