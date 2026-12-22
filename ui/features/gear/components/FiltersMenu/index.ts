@@ -1,1 +1,2 @@
-export { FiltersMenu, type FiltersMenuProps } from './FiltersMenu';
+export { FiltersButton, type FiltersButtonProps } from './FiltersButton';
+export { FiltersMenu, type FiltersMenuProps, FiltersMenuView, type FiltersMenuViewProps } from './FiltersMenu';

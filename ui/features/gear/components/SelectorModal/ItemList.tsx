@@ -18,12 +18,14 @@ import { VirtualList } from '@ui-kit/VirtualList';
 import clsx from 'clsx';
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
 
+import { useFiltersMenuPlayerProps } from '../../hooks/useFiltersMenuPlayerProps';
+import { activeFilterCount, filtersMenuRows } from '../../model/active_filters';
 import { applyFavourite, isItemFavourited } from '../../model/favourites';
 import { getItemIdByItemType } from '../../model/item_ids';
 import { matchesSearch } from '../../model/item_search';
 import { defaultSortBy, ItemListSortBy, sortItemIdxs } from '../../model/item_sort';
 import { getTranslatedTabLabel, type ItemDataFields, type ItemListType, SelectorModalTabs } from '../../types';
-import { FiltersMenu } from '../FiltersMenu';
+import { FiltersButton, FiltersMenu } from '../FiltersMenu';
 import { ItemListRow } from './ItemListRow';
 import { columnHeaderLabel, removeButtonLabel, type SelectorTab } from './utils';
 
@@ -58,6 +60,7 @@ export const ItemList = ({ tab, slot, equippedItem }: ItemListProps) => {
 	const filters = useStoreSubscribe(subscribeSimField(sim, 'filters'), () => sim.getFilters());
 	const phase = useSimStore('phase');
 	const showEPValues = useUiStore('showEPValues');
+	const filterTypes = useFiltersMenuPlayerProps(player);
 
 	const isFavourited = useCallback((row: ItemDataFields<ItemListType>) => isItemFavourited(filters, label, row), [filters, label]);
 
@@ -115,9 +118,11 @@ export const ItemList = ({ tab, slot, equippedItem }: ItemListProps) => {
 				/>
 				{label === SelectorModalTabs.Items && (
 					<>
-						<Button data-testid="selector-modal-filters-button" onClick={() => setFiltersOpen(true)}>
-							{i18n.t('gear_tab.gear_picker.filters_button')}
-						</Button>
+						<FiltersButton
+							active={activeFilterCount(filters, filtersMenuRows(slot), { ...filterTypes, raidZones: sim.db.getRaidDropZones() })}
+							onClick={() => setFiltersOpen(true)}
+							testId="selector-modal-filters-button"
+						/>
 						<FiltersMenu slot={slot} open={filtersOpen} onOpenChange={setFiltersOpen} />
 					</>
 				)}
@@ -272,6 +277,7 @@ export const ItemList = ({ tab, slot, equippedItem }: ItemListProps) => {
 								favourited={isFavourited(row)}
 								favouriteTooltipId={`${tooltipId}-favourite`}
 								compareTooltipId={`${tooltipId}-compare`}
+								faction={player.getFaction()}
 								onEquip={() => row.onEquip(row.item)}
 								onToggleFavourite={() => toggleFavourite(row)}
 							/>
