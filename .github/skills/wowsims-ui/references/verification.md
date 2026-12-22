@@ -10,21 +10,22 @@ node -e "console.log(require('./package.json').scripts)"
 ## Before you call a UI change done
 
 ```
-npm run type-check     # node_modules/typescript/bin/tsc --noEmit — the whole repo, tools/ included
-npm run lint:js        # npx oxlint --max-warnings 0 ./ui
+npm run type-check     # node_modules/typescript/bin/tsc --noEmit — the whole repo, tools/ and .storybook/ included
+npm run lint:js        # npx oxlint --max-warnings 0 ./ui ./.storybook
 npm run lint:css       # stylelint "./ui/**/*.css"
 npm run fmt            # npx oxfmt . --check — the whole repo, not just ui/
 npm run test:unit      # vitest run — happy-dom, ui/**/*.test.ts(x)
 npm run test:locales   # ajv, assets/locales/** against schemas/**
+npm run storybook:build  # storybook build into storybook-static/
 ```
 
-That is every script this tree has. **There is no `test:snapshots` script** — the golden harness it
+Those are the checks this tree has. **There is no `test:snapshots` script** — the golden harness it
 would run is developer-local and absent here; see "The snapshot harness" below, and read anything
 elsewhere in this skill that says "`npm run test:snapshots` covers X" as "the harness covers X, if
 you have it".
 
 `npm run lint:js` runs with `--max-warnings 0`, so a warning fails it exactly like an error. Note
-that oxlint 1.77 prints **nothing at all** on a clean run: an empty output with exit 0 is a pass,
+that oxlint prints **nothing at all** on a clean run: an empty output with exit 0 is a pass,
 not a misconfigured invocation.
 
 Add `npm run test:locales` whenever you touched `assets/locales/**` or `schemas/**`, and
@@ -33,14 +34,15 @@ SCSS left in the tree.
 
 What each one is actually for:
 
-| Gate             | Catches                                                                                                                    | Does not catch                                                                  |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `type-check`     | broken specifiers, alias mismatches, spec-config shape drift                                                               | a legal import that violates the layer direction                                |
-| `lint:js`        | layer violations (`no-restricted-imports`), browser globals in `ui/sim` and feature models, hook-rule breaks, import order | anything not listed in `.oxlintrc.json` — `categories.correctness` is **off**   |
-| `test:unit`      | component and helper behaviour, the store hooks' gating, and the two tree-wide gates below                                 | anything without a `.test.ts(x)` beside it, and warnings — see the last section |
-| `test:locales`   | a locale key with no matching property in its `additionalProperties: false` schema                                         | a key the schema allows and no locale file defines                              |
-| `test:snapshots` | (no script here) the store notification contract, then serialization drift across every spec                               | rendering                                                                       |
-| `fmt`            | formatting across the repo, markdown included — `assets/**` and `**/test-fixtures/*.json` are the ignored trees            | anything `.gitignore` already hides, which is how generated output escapes it   |
+| Gate              | Catches                                                                                                                    | Does not catch                                                                  |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `type-check`      | broken specifiers, alias mismatches, spec-config shape drift                                                               | a legal import that violates the layer direction                                |
+| `lint:js`         | layer violations (`no-restricted-imports`), browser globals in `ui/sim` and feature models, hook-rule breaks, import order | anything not listed in `.oxlintrc.json` — `categories.correctness` is **off**   |
+| `test:unit`       | component and helper behaviour, the store hooks' gating, and the two tree-wide gates below                                 | anything without a `.test.ts(x)` beside it, and warnings — see the last section |
+| `test:locales`    | a locale key with no matching property in its `additionalProperties: false` schema                                         | a key the schema allows and no locale file defines                              |
+| `test:snapshots`  | (no script here) the store notification contract, then serialization drift across every spec                               | rendering                                                                       |
+| `fmt`             | formatting across the repo, markdown included — `assets/**` and `**/test-fixtures/*.json` are the ignored trees            | anything `.gitignore` already hides, which is how generated output escapes it   |
+| `storybook:build` | a broken `.storybook/` config, a story module the browser bundle cannot resolve                                            | a story that builds and renders wrong: open it in `npm run storybook:dev`       |
 
 **Zero `no-restricted-imports` errors is the bar**, not "no new ones": the layer rules are the whole
 point of the current tree, and `lint:js` is the only thing enforcing them anywhere.
@@ -50,8 +52,8 @@ point of the current tree, and `lint:js` is the only thing enforcing them anywhe
 `.github/workflows/run_tests.yml` has two jobs:
 
 - **`build-ui`**: `make skills-check`, `npm ci` and `test:locales`, then `fmt`, `lint:js`, `lint:css`, a
-  `make ui/generated/proto/api.ts go-to-ts` generate step, `type-check`, `test:unit`, and finally
-  `make dist/tbc/.dirstamp`.
+  `make ui/generated/proto/api.ts go-to-ts` generate step, `type-check`, `test:unit`,
+  `storybook:build`, and finally `make dist/tbc/.dirstamp`.
 - **`test`**: four shards of `go test --tags=with_db ./sim/...` — the Go sim, not the UI.
 
 So every script in the list above runs in CI, cheapest first, which is why a formatting slip reports
