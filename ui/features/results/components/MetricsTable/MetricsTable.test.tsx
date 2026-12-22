@@ -70,6 +70,16 @@ describe('MetricsTable', () => {
 		expect(container.querySelector('[data-testid="test-metrics-root"]')).toBeNull();
 	});
 
+	it('keeps the name cell of every row where the sideways scroll styles look for it', () => {
+		const { container } = render(
+			<MetricsTable rootTestId="test-metrics-root" columns={columns} rows={buildRows()} sortColumnId="value" hasResult={true} />,
+		);
+		const { headers, rows } = table(container);
+		const sticky = [...container.querySelectorAll('.ui-metrics-table-scroll > .ui-table > * > .ui-table-row > :first-child')];
+
+		expect(sticky).toEqual([headers[0], ...rows.map(row => row.cells[0])]);
+	});
+
 	it('opens sorted descending on the configured column', () => {
 		const { container } = render(
 			<MetricsTable rootTestId="test-metrics-root" columns={columns} rows={buildRows()} sortColumnId="value" hasResult={true} />,

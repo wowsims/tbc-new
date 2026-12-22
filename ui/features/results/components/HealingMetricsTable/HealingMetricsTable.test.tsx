@@ -13,13 +13,14 @@ import type { SimResultData } from '../../model/result_data';
 import { HealingMetricsTable } from './HealingMetricsTable';
 
 let result: SimResultData | null = null;
+let showThreatMetrics = true;
 
 vi.mock('../../hooks/useSimResult', () => ({ useSimResult: () => result }));
 vi.mock('../MetricsTable/MetricsActionCell', () => ({ MetricsActionCell: ({ name }: { name: string }) => <span>{name}</span> }));
 vi.mock('@sim/context/SimHostContext', async importOriginal => ({
 	...(await importOriginal<typeof import('@sim/context/SimHostContext')>()),
 	// `useDisplayMetrics` reads all three flags through one subscription.
-	useSim: () => ({ getShowThreatMetrics: () => true, getShowDamageMetrics: () => true, getShowHealingMetrics: () => true }),
+	useSim: () => ({ getShowThreatMetrics: () => showThreatMetrics, getShowDamageMetrics: () => true, getShowHealingMetrics: () => true }),
 }));
 vi.mock('@sim/state/subscriptions', async () => (await import('@testing/sim/subscriptions')).mockSubscriptions());
 
@@ -28,6 +29,7 @@ const playerResult = playerMetricsResult('getHealingActions');
 describe('HealingMetricsTable', () => {
 	beforeEach(() => {
 		result = null;
+		showThreatMetrics = true;
 		mockActionMetricsMerge('healing', 'hps');
 	});
 
@@ -68,6 +70,35 @@ describe('HealingMetricsTable', () => {
 		]);
 		const specMetric = [...tooltipTable()!.querySelectorAll<HTMLTableRowElement>('tbody tr')].at(-1)!;
 		expect(specMetric.cells[1].firstElementChild?.firstElementChild?.textContent).toMatch(/^30(\.0+)?\s?%$/);
+	});
+
+	it('keeps a threat tooltip shut while threat metrics are hidden, and opens it once they are shown', async () => {
+		result = playerResult([metric('Healing Touch')]);
+		showThreatMetrics = false;
+		const hidden = render(<HealingMetricsTable />);
+
+		fireEvent.mouseEnter(hidden.container.querySelector('td.text-success')!);
+		await waitFor(() => expect(hidden.container.querySelector('td.text-success')?.getAttribute('data-tooltip-id')).toBeTruthy());
+		expect(tooltipTable()).toBeNull();
+		hidden.unmount();
+
+		showThreatMetrics = true;
+		const shown = render(<HealingMetricsTable />);
+		fireEvent.mouseEnter(shown.container.querySelector('td.text-success')!);
+		await waitFor(() => expect(tooltipTable()).toBeTruthy());
+		expect(tooltipTable()!.textContent).toContain('results_tab.details.attack_types.threat');
+	});
+
+	it('names the two groups of the hits breakdown', async () => {
+		result = playerResult([metric('Healing Touch', { landedTicks: 4, ticks: 4 })]);
+		const { container } = render(<HealingMetricsTable />);
+
+		fireEvent.mouseEnter(rows(container)[0].cells[6]);
+		await waitFor(() => expect(tooltipTable()).toBeTruthy());
+		expect([...tooltipTable()!.querySelectorAll('tbody th')].map(th => th.textContent)).toEqual([
+			'results_tab.details.columns.hits',
+			'results_tab.details.tooltip_table.ticks',
+		]);
 	});
 
 	it('leaves no tooltip behind when the table unmounts while one is open', async () => {

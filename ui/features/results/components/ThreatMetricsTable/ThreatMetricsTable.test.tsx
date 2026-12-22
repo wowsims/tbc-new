@@ -26,6 +26,15 @@ describe('ThreatMetricsTable', () => {
 		mockActionMetricsMerge('threat', 'tps');
 	});
 
+	it('dashes a passive action on Avg Cast and sorts it as 0', () => {
+		result = playerResult([metric('Shield Slam', { tps: 300 }), metric('Thunderfury', { isPassiveAction: true, tps: 20 })]);
+		const { container } = render(<ThreatMetricsTable />);
+
+		const passive = rows(container).find(row => row.cells[0].textContent === 'Thunderfury')!;
+		expect(passive.cells[3].getAttribute('data-text')).toBe('0');
+		expect(passive.cells[3].textContent).toBe('-');
+	});
+
 	it('breaks the hits cell down by outcome, resisted hits included', async () => {
 		result = playerResult([metric('Shield Slam', { hits: 8, resistedHits: 2, crits: 2, blockedCrits: 1 })]);
 		const { container } = render(<ThreatMetricsTable />);
