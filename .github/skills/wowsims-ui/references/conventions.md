@@ -86,7 +86,7 @@ Adding one is three edits and no page:
    status badges from `PlayerSpecs` via `ui/app/landing/landing_classes.ts`, not a hand-written list.
 3. A theme block in `ui/styles/theme/specs.css`. TBC's pre-port `_sim.scss` per spec sets both a
    `--theme-color` (shared per class, e.g. every warrior spec references `$warrior`) and its own
-   background image (`dps-warrior` and `protection-warrior` use two different files) — 17 blocks,
+   background image (`dps-warrior` and `protection-warrior` use two different files) — one block per spec,
    not one per class. The source port is structured identically: class-grouped selector lists carry
    `--theme-color`/`--theme-color-foreground`, and a separate per-spec rule carries
    `--theme-background-image`. A new spec needs an entry in both halves (see `ui/STYLING.md`).

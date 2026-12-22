@@ -14,15 +14,16 @@ can drift from the build silently.
 
 ## The bans, as configured
 
-| Scope                       | May not import                                                                 | Notes                                                |
-| --------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------- |
-| `ui/sim/**`                 | `@ui-kit` `@features` `@app` `@specs`                                          | **`allowTypeImports: true`** — see below             |
-| `ui/i18n/**/*.{ts,tsx}`     | `@app` `@features` `@ui-kit` `@specs/**`                                       | `@sim` is allowed; no type-import escape hatch       |
-| `ui/ui-kit/**`              | `@features` `@app` `@specs`, plus `react-dom/client`                           | only the shell may create a React root               |
-| `ui/features/**`            | `@app` `@specs`, plus `react-dom/client`                                       |                                                      |
-| `ui/features/*/model/**`    | `@app` `@specs`, plus `react` and `react-dom`                                  | a model layer is framework-free, not merely DOM-free |
-| `ui/features/**/*.{ts,tsx}` | `patchSlice` `patchKeyed` `seedKeyed` `deleteKeyed` from `**/state/sim_store*` | write through a facade instead                       |
-| `ui/app/**`                 | `@specs`                                                                       | specs import app, never the reverse                  |
+| Scope                       | May not import                                                                 | Notes                                                 |
+| --------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| `ui/sim/**`                 | `@ui-kit` `@features` `@app` `@specs`                                          | **`allowTypeImports: true`** — see below              |
+| `ui/i18n/**/*.{ts,tsx}`     | `@app` `@features` `@ui-kit` `@specs/**`                                       | `@sim` is allowed; no type-import escape hatch        |
+| `ui/ui-kit/**`              | `@features` `@app` `@specs`, plus `react-dom/client`                           | only the shell may create a React root                |
+| `ui/features/**`            | `@app` `@specs`, plus `react-dom/client`                                       |                                                       |
+| `ui/features/*/model/**`    | `@app` `@specs`, plus `react` and `react-dom`                                  | a model layer is framework-free, not merely DOM-free  |
+| `ui/features/**/*.{ts,tsx}` | `patchSlice` `patchKeyed` `seedKeyed` `deleteKeyed` from `**/state/sim_store*` | write through a facade instead                        |
+| tests of a feature          | the bans of their layer, without the store writers                             | a test may seed the store; a model test may use React |
+| `ui/app/**`                 | `@specs`                                                                       | specs import app, never the reverse                   |
 
 Global bans (`no-restricted-globals`, error): `window` `document` `localStorage` `location`
 `navigator` in `ui/sim/**` and in `ui/features/*/model/**`. Anything that needs one takes an
@@ -73,10 +74,13 @@ line silently disables it.
 | `@app/*`       | `ui/app/*`       |
 | `@specs/*`     | `ui/specs/*`     |
 | `@i18n/*`      | `ui/i18n/*`      |
+| `@testing/*`   | `ui/testing/*`   |
+
+`@testing` is for tests alone. No lint rule stops production code from importing it, so review does.
 
 Check with `node -e "console.log(require('./tsconfig.json').compilerOptions.paths)"`. The same table
-is `resolve.alias` in `vite.config.mts` (`getBaseConfig`, inherited by the worker builds) and in
-`vite.harness.mts`. All three must agree; a mismatch shows up as a type-check that passes and a
+is `UI_ALIASES` in `vite.config.mts` (inherited by the worker builds and spread into `vitest.config.mts`) and
+`resolve.alias` in `vite.harness.mts`. All three must agree; a mismatch shows up as a type-check that passes and a
 build that cannot resolve.
 
 Node's `package.json` `imports` field was tried first and rejected: `tsc` under

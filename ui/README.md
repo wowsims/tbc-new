@@ -23,11 +23,12 @@ ui/
                      alias @ui-kit
   features/<name>/   one folder per capability: model/ (DOM-free, lint-enforced) +
                      components/ (React, one folder per component) + hooks/ + utils/ (feature
-                     helpers that are neither a component nor DOM-free). The twelve are
-                     apl, bulk, character-stats, encounter, gear, import-export, item-swap,
-                     reforge, results, settings, stat-weights, talents. alias @features
+                     helpers that are neither a component nor DOM-free): apl, bulk,
+                     character-stats, enchant-presets, encounter, gear, import-export, inputs,
+                     item-swap, onboarding, reforge, results, saved-data-transfer, settings,
+                     stat-sweep, stat-weights, talents. alias @features
   features/hooks/    React hooks several features share and none owns (useSavedPanel,
-                     useActivateTab), one per file, beside the twelve capability folders
+                     useActivateTab), one per file, beside the capability folders
   app/               shells + chrome that compose features, and the only place allowed to
                      import react-dom/client (spec_entry.tsx). SimApp/SimShell/SimTabs,
                      tabs/ (a React <X>TabBody per tab), header/, SettingsDialog/,
