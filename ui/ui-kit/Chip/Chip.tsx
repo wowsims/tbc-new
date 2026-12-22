@@ -18,10 +18,13 @@ export interface ChipProps {
 	deleteConfirmLabel?: string;
 	className?: string;
 	testId?: string;
+	nameTestId?: string;
+	deleteTestId?: string;
 	as?: ElementType;
 	nameAs?: ElementType;
 	rootProps?: Record<string, unknown>;
-	nameProps?: Record<string, unknown>;
+	/** Props for the name element, whose `className` joins the name's own. */
+	nameProps?: Record<string, unknown> & { className?: string };
 	confirmDelete?: boolean;
 }
 
@@ -39,6 +42,8 @@ export const Chip = ({
 	deleteConfirmLabel,
 	className,
 	testId = 'saved-data-set-chip',
+	nameTestId = 'saved-data-set-name',
+	deleteTestId = 'saved-data-set-delete',
 	as: Root = 'div',
 	nameAs: Name = 'button',
 	rootProps,
@@ -55,19 +60,19 @@ export const Chip = ({
 			data-disabled={disabled ? '' : undefined}
 			{...rootProps}>
 			<Name
-				className="ui-chip-name p-2 text-white"
-				data-testid="saved-data-set-name"
+				data-testid={nameTestId}
 				onClick={onSelect}
 				{...(Name === 'button' ? { type: 'button' } : {})}
 				{...tooltipAnchorProps(tooltip ? chipTooltipId : undefined, tooltip)}
-				{...nameProps}>
+				{...nameProps}
+				className={clsx('ui-chip-name p-2 text-white', nameProps?.className)}>
 				{label}
 			</Name>
 			{onDelete && !confirmDelete && (
 				<button
 					type="button"
 					className="ui-chip-delete"
-					data-testid="saved-data-set-delete"
+					data-testid={deleteTestId}
 					aria-label={deleteLabel}
 					{...tooltipAnchorProps(deleteTooltipId)}
 					onClick={onDelete}>
@@ -83,7 +88,7 @@ export const Chip = ({
 					triggerProps={
 						{
 							'aria-label': deleteLabel,
-							'data-testid': 'saved-data-set-delete',
+							'data-testid': deleteTestId,
 							...tooltipAnchorProps(deleteTooltipId),
 						} as ComponentPropsWithoutRef<'button'>
 					}

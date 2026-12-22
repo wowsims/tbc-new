@@ -1,5 +1,5 @@
 import { addBulkItem, hasBulkItem, removeBulkItem } from '@features/bulk/model/gear/items';
-import { ItemSlot, ItemSpec } from '@generated/proto/common';
+import { Faction, ItemSlot, ItemSpec } from '@generated/proto/common';
 import { UIItem as Item } from '@generated/proto/ui';
 import { useSimHost } from '@sim/context/SimHostContext';
 import { isIndividualSimHost } from '@sim/sim_host';
@@ -30,6 +30,8 @@ export interface ItemListRowProps {
 	favourited: boolean;
 	favouriteTooltipId: string;
 	compareTooltipId: string;
+	/** The character's side, whose quests and vendors the source column shows. */
+	faction?: Faction;
 	onEquip: () => void;
 	onToggleFavourite: () => void;
 }
@@ -44,6 +46,7 @@ export const ItemListRow = ({
 	favourited,
 	favouriteTooltipId,
 	compareTooltipId,
+	faction,
 	onEquip,
 	onToggleFavourite,
 }: ItemListRowProps) => {
@@ -90,7 +93,7 @@ export const ItemListRow = ({
 			</div>
 			{isItemsTab && (
 				<div className="w-64" data-testid="selector-modal-list-item-source-container">
-					<ItemSource item={itemData.item as unknown as Item} sim={host.sim} />
+					<ItemSource item={itemData.item as unknown as Item} sim={host.sim} faction={faction} />
 				</div>
 			)}
 			{showEp && (

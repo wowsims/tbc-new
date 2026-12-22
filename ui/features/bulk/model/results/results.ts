@@ -2,16 +2,7 @@ import { applySavedSettings } from '@features/settings/model/saved_settings';
 import type { PrecisionMetric } from '@generated/proto/api';
 import { ItemSlot } from '@generated/proto/common';
 import i18n from '@i18n/config';
-import type {
-	BulkBaselineGems,
-	BulkGearSetup,
-	BulkPlayerSettingsSetup,
-	BulkRankedResult,
-	BulkResults,
-	BulkRotationSetup,
-	BulkTalentSetup,
-	TopGearResult,
-} from '@sim/bulk/types';
+import type { BulkGearSetup, BulkPlayerSettingsSetup, BulkRankedResult, BulkResults, BulkRotationSetup, BulkTalentSetup, TopGearResult } from '@sim/bulk/types';
 import type { Gear } from '@sim/proto/gear';
 import type { IndividualSimHost } from '@sim/sim_host';
 import { batch } from '@sim/state/batch';
@@ -21,6 +12,7 @@ import { toastManager, type ToastOptions } from '@ui-kit/Toast';
 import { bonusStatsKey, builtGearKey } from '../builds/gear_setups';
 import { rotationKey } from '../builds/rotations';
 import { settingsContentKey } from '../builds/settings_entries';
+import type { DropsBaseline } from '../run/baseline';
 import type { CoreBulkSimResult } from '../run/core_sim';
 import { metricLead } from './row_metrics';
 import { buildTieChains } from './tie_chains';
@@ -37,8 +29,8 @@ export interface BulkFinishedRequest {
 	 * live gear the reference request sends for the gem pre-pass to regem.
 	 */
 	setups: ReadonlyArray<BulkGearSetup | null> | null;
-	/** Set in Drops, whose baseline is the worn gear in the gems this names. */
-	baselineGems?: BulkBaselineGems;
+	/** Set in Drops, whose request sims the worn gear in other gems as its baseline. */
+	baseline?: DropsBaseline;
 	result: CoreBulkSimResult;
 }
 
@@ -63,7 +55,8 @@ interface NamedRow {
 
 const RING_SLOTS = [ItemSlot.ItemSlotFinger1, ItemSlot.ItemSlotFinger2];
 
-// `gear` with the ring enchants `own` holds: a request without Enchanting sends none.
+// `gear` with the ring enchants `own` holds: a request without Enchanting sends none. Both hold the same rings, so each
+// enchant goes back on the ring it came from.
 const withRingEnchantsOf = (gear: Gear, own: Gear): Gear =>
 	RING_SLOTS.reduce((built, slot) => {
 		const item = built.getEquippedItem(slot);
@@ -98,7 +91,7 @@ export const rankEncounterResults = (requests: readonly BulkFinishedRequest[], c
 	const [first] = requests;
 	const current: BulkRankedResult | null = first.reference
 		? {
-				gear: first.baselineGems ? first.result.baseline!.gear : currentGear,
+				gear: first.baseline?.gear ?? currentGear,
 				dpsMetrics: first.result.referenceDpsMetrics,
 				talents: first.talents,
 				rotation: first.rotation,
@@ -136,7 +129,7 @@ export const rankEncounterResults = (requests: readonly BulkFinishedRequest[], c
 		iterations,
 		skippedByConstraints: requests.reduce((sum, { result }) => sum + result.skippedByConstraints, 0),
 		checkedByConstraints: requests.reduce((sum, { result }) => sum + result.checkedByConstraints, 0),
-		baselineGems: first.baselineGems,
+		baselineGems: first.baseline?.gems,
 	};
 };
 

@@ -6,6 +6,7 @@ import { EquippedItem } from '@sim/proto/equipped_item';
 import { Gear } from '@sim/proto/gear';
 import { Stats } from '@sim/proto/stats';
 import { BULK_RANKING_TOP_RESULT_ITERATIONS } from '@sim/wasm/bulk_sim/constants_auto_gen';
+import { makeBulkPlayer } from '@testing/sim/bulk_player';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
@@ -627,6 +628,8 @@ describe('bulkBuildPlan', () => {
 	});
 
 	it('builds a gear set’s setups once however many bundles and plans hold it', () => {
+		const getEnchants = vi.fn(() => []);
+		const player = makeBulkPlayer({ sim: { db: { getEnchants } } });
 		const preBiS = () => gearSetOf('Pre-BiS', OTHER_DUAL_WIELD_GEAR);
 		const bundles = [
 			bundleOf(0, { gearSet: preBiS(), talents: ARMS_TALENTS }),
@@ -634,9 +637,10 @@ describe('bulkBuildPlan', () => {
 			bundleOf(2, { gearSet: gearSetOf('My Pre-BiS copy', OTHER_DUAL_WIELD_GEAR), talents: ARMS_TALENTS, settings: TANK_SETTINGS }),
 		];
 
-		const setupsOf = bulkGearSetSetups();
+		const setupsOf = bulkGearSetSetups(player, []);
 
 		const plans = bulkBundlePlans(bundles, setupsOf);
+		const built = getEnchants.mock.calls.length;
 		const replanned = bulkBundlePlans([bundles[1], bundleOf(3, { gearSet: preBiS(), settings: TANK_SETTINGS })], setupsOf);
 
 		expect(plans.map(plan => plan.bundle)).toEqual(bundles);
@@ -647,16 +651,21 @@ describe('bulkBuildPlan', () => {
 		// A later plan with the same gear set builds nothing again.
 		expect(replanned.map(plan => plan.setups)).toEqual([plans[0].setups, plans[0].setups]);
 		expect(replanned[1].setups).toBe(plans[0].setups);
+		expect(getEnchants.mock.calls.length).toBe(built);
 	});
 
 	it('builds a gear set’s setups again once a plan without it has dropped them', () => {
+		const getEnchants = vi.fn(() => []);
+		const player = makeBulkPlayer({ sim: { db: { getEnchants } } });
 		const preBiS = [bundleOf(0, { gearSet: gearSetOf('Pre-BiS', OTHER_DUAL_WIELD_GEAR) })];
-		const setupsOf = bulkGearSetSetups();
+		const setupsOf = bulkGearSetSetups(player, []);
 
 		const [first] = bulkBundlePlans(preBiS, setupsOf);
 		bulkBundlePlans([bundleOf(0, { gearSet: gearSetOf('Two-hand', TWO_HAND_GEAR) })], setupsOf);
+		const built = getEnchants.mock.calls.length;
 		const [again] = bulkBundlePlans(preBiS, setupsOf);
 
+		expect(getEnchants.mock.calls.length).toBeGreaterThan(built);
 		expect(again.setups).not.toBe(first.setups);
 		expect(again.setups).toEqual(first.setups);
 	});
@@ -758,14 +767,14 @@ describe('bulkBuildStep', () => {
 		const arms = bundleOf(0, { talents: ARMS_TALENTS, rotation: CUSTOM_ROTATION, settings: TANK_SETTINGS });
 		expect(bulkBuildStep({ encounter: RAID_ENCOUNTER, bundle: arms })).toEqual({
 			encounter: 'Raid boss',
-			encounterSummary: '5:00 ±5s · bulk_tab.settings.encounters.targets:1',
+			encounterSummary: '5:00 ±5s · settings_tab.encounter.summary_targets:1',
 			settings: 'Tank',
 			talents: 'Arms',
 			rotation: 'Custom',
 		});
 		expect(bulkBuildStep({ encounter: CURRENT_ENCOUNTER, bundle: bundleOf(-1) })).toEqual({
 			encounter: 'bulk_tab.settings.encounters.current',
-			encounterSummary: '3:00 ±5s · bulk_tab.settings.encounters.targets:1',
+			encounterSummary: '3:00 ±5s · settings_tab.encounter.summary_targets:1',
 			settings: 'bulk_tab.results.current_settings',
 			talents: 'bulk_tab.results.current_talents',
 			rotation: 'bulk_tab.results.current_rotation',

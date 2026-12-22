@@ -165,8 +165,8 @@ describe('SimTabsSection batch tab', () => {
 		expect(screen.getByTestId('bulk-runs-hint').textContent).toBe('bulk_tab.settings.runs.second_build');
 
 		await click(screen.getByTestId('bulk-bundle-new'));
-		const talents = screen.getByTestId<HTMLSelectElement>('bulk-bundle-talents');
-		await act(async () => void fireEvent.change(talents, { target: { value: '1' } }));
+		await press(screen.getByRole('combobox', { name: 'bulk_tab.builds.parts.talents' }), 'mouse');
+		await press(screen.getByRole('option', { name: 'Fury' }), 'mouse');
 		await click(screen.getByTestId('bulk-bundle-save'));
 
 		expect(bulkState(player).bundles.map(bundle => bundle.talents?.name)).toEqual(['Fury']);

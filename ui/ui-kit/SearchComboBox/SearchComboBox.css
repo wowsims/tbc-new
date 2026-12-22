@@ -1,0 +1,25 @@
+@layer components {
+	.ui-search-combo-box {
+		@apply relative;
+	}
+
+	.ui-search-combo-box-icon {
+		@apply pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-gray-400;
+	}
+
+	.ui-search-combo-box-icon ~ .ui-search-combo-box-input {
+		@apply pl-8;
+	}
+
+	.ui-search-combo-box-positioner {
+		@apply z-dropdown w-(--anchor-width) max-w-(--available-width);
+	}
+
+	.ui-search-combo-box-list {
+		@apply max-h-96 min-h-0 overflow-y-auto;
+	}
+
+	.ui-search-combo-box-group-label {
+		@apply px-2 pt-2 pb-1 font-semibold text-gray-400;
+	}
+}

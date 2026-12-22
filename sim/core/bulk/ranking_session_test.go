@@ -150,6 +150,44 @@ func TestBulkRankingSessionMatchesTheRuleInMemory(t *testing.T) {
 	}
 }
 
+// The same with rank_to_baseline and with a metric whose lowest mean ranks first, which the session takes from the
+// request it opens with.
+func TestBulkRankingSessionRanksToTheBaselineAndByTheRequestsMetric(t *testing.T) {
+	values := sessionTestValues()
+	var results []*proto.BulkSimResult
+	for _, row := range []struct {
+		name       string
+		toBaseline bool
+		metric     proto.PrecisionMetric
+	}{
+		{"as asked for DPS", false, proto.PrecisionMetric_PrecisionMetricDps},
+		{"to the baseline", true, proto.PrecisionMetric_PrecisionMetricDps},
+		{"by DTPS", false, proto.PrecisionMetric_PrecisionMetricDtps},
+		{"by DTPS to the baseline", true, proto.PrecisionMetric_PrecisionMetricDtps},
+	} {
+		request := sessionTestRequest()
+		request.BaseRequest.SimOptions.Precision = &proto.SimPrecision{TargetErrorPct: 0.2, Metric: row.metric}
+		request.RankToBaseline = row.toBaseline
+		request.RankingMetric = row.metric
+		candidates := bulkRankingCandidates(request)
+		ranking := newRequestRanking(request, len(candidates), bulkSimTopResults(request, len(candidates)))
+		decidedRounds := runRanking(t, ranking, values)
+		want := bulkRankingResult(ranking, GetBulkSimBaselineGear(request), candidates, 101, 4)
+
+		answers, got := runSession(t, row.name, request, values)
+		matchSessionToRule(t, row.name, answers, decidedRounds)
+		if !googleProto.Equal(withoutTimings(got), withoutTimings(want)) {
+			t.Fatalf("%s: session result %v, want %v", row.name, withoutTimings(got), withoutTimings(want))
+		}
+		for _, other := range results {
+			if googleProto.Equal(withoutTimings(got), withoutTimings(other)) {
+				t.Errorf("%s: the result is that of another rule, so the session did not read the request", row.name)
+			}
+		}
+		results = append(results, got)
+	}
+}
+
 // A Batch Builds request with no candidate opens one lane, the baseline's, and ends with its result and no rows.
 func TestBulkRankingSessionRunsABaselineWithoutCandidates(t *testing.T) {
 	request := bulkSimTestRequest(100, 0)

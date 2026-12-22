@@ -30,7 +30,8 @@ const dropsSim = async () => {
 	const built = await makeIndividualSim();
 	Object.assign(built.host, { handleCrash: vi.fn() });
 	initBulk(built.host);
-	await built.sim.waitForInit();
+	setBulkMode(built.player, 'drops');
+	await vi.waitFor(() => expect(bulkState(built.player).dropsCurrentKey).not.toBeNull());
 	return built;
 };
 
@@ -119,8 +120,7 @@ describe('dropsRequestKey', () => {
 	});
 });
 
-// TODO(upgrades): package 5. Run it once the count writes `dropsCurrentKey`.
-describe.skip('the Drops count', () => {
+describe('the Drops count', () => {
 	it('keeps the key as the request stands on every input change, an encounter change in Gear once Drops is picked again', async () => {
 		const { sim, player, host } = await dropsSim();
 		const run = bulkState(player).dropsCurrentKey;

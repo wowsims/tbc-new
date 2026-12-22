@@ -1,4 +1,4 @@
-import { Button } from '@ui-kit/Button';
+import { Button, type ButtonVariant } from '@ui-kit/Button';
 import { Icon } from '@ui-kit/Icon';
 import clsx from 'clsx';
 import { type MouseEvent, type ReactNode, useContext } from 'react';
@@ -12,14 +12,15 @@ export interface SidebarActionButtonProps {
 	disabled?: boolean;
 	loading?: boolean;
 	testId?: string;
+	variant?: Extract<ButtonVariant, 'primary' | 'outline-primary' | 'cancel'>;
 }
 
-export const SidebarActionButton = ({ children, className, onClick, disabled, loading, testId }: SidebarActionButtonProps) => {
+export const SidebarActionButton = ({ children, className, onClick, disabled, loading, testId, variant = 'primary' }: SidebarActionButtonProps) => {
 	const sidebarDisabled = useContext(SidebarDisabledContext);
 
 	return (
 		<Button
-			variant="primary"
+			variant={variant}
 			className={clsx('w-full', className)}
 			data-testid={testId}
 			data-sidebar-action=""

@@ -14,4 +14,20 @@
 			@apply hidden;
 		}
 	}
+
+	.ui-progress[data-variant='line'] {
+		@apply max-w-none gap-0;
+
+		.ui-progress-track {
+			@apply h-px rounded-none;
+		}
+	}
+
+	.ui-progress[data-pulse] .ui-progress-track {
+		@apply animate-pulse motion-reduce:animate-none;
+	}
+
+	.ui-progress-indicator[data-falls] {
+		@apply transition-none;
+	}
 }

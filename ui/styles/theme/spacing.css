@@ -3,6 +3,8 @@
 	--spacing-section: 2rem;
 	--spacing-floating-action-bar: calc(2.75rem + (var(--spacing) * 2 * 2) + 2px);
 	--spacing-popup-min-w: 300px;
+	--spacing-sidebar: --spacing(2);
+	--container-popup: 300px;
 	--size-scrollbar: 0.2rem;
 
 	--grid-template-columns-wide-narrow: 3fr 2fr;
@@ -32,6 +34,11 @@
 	--grid-template-columns-settings: 2fr 2fr 3fr;
 
 	--spacing-cr-icon: 42px;
+
+	--spacing-sim-dock: 0px;
+	--spacing-sim-dock-bar: --spacing(14);
+	--spacing-sim-dock-nav: --spacing(12);
+	--spacing-swatch-badge-inset: --spacing(1);
 }
 
 @theme static inline {
@@ -51,6 +58,9 @@
 	--spacing-gem-inner: calc(4 * var(--gem-width) / 5);
 	--spacing-gem: calc(var(--gem-width) / 10);
 
+	--spacing-sim-dock-inset-h: calc(100dvh - var(--spacing-sim-dock));
+	--spacing-filter-popover-max-h: min(60vh, var(--available-height));
+
 	--spacing-timeline-pos: calc(var(--pps) * var(--t));
 	--spacing-timeline-segment: calc(var(--pps) * var(--dur));
 	--spacing-timeline-segment-floor: max(2px, calc(var(--pps) * var(--dur)));
@@ -59,4 +69,11 @@
 	--spacing-timeline-row-h: calc(var(--row-h) * 1px);
 	--spacing-timeline-vspacer-h: calc(var(--vspacer-h, 0) * 1px);
 	--spacing-timeline-fill: calc(var(--fill) * 1%);
+
+	--spacing-tree-indent: --spacing(2);
+	--spacing-tree-gap: --spacing(2);
+	--spacing-tree-gap-compact: --spacing(1);
+	--spacing-tree-row-py: --spacing(2);
+	--spacing-tree-row-px: --spacing(2);
+	--spacing-tree-drop-line: 2px;
 }

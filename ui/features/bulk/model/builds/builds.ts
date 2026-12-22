@@ -1,15 +1,17 @@
+import { formatEncounterSummary } from '@features/encounter/model/encounter_list';
 import { APLRotation, APLRotation_Type as APLRotationType } from '@generated/proto/apl';
 import { Profession } from '@generated/proto/common';
 import type { SavedSettings } from '@generated/proto/ui';
 import i18n from '@i18n/config';
 import type { BulkBuildOverride, BulkEncounterSetup, BulkGearSetup, BulkPlayerSettingsSetup } from '@sim/bulk/types';
+import type { Player } from '@sim/player/player';
 import type { Gear } from '@sim/proto/gear';
 import type { Stats } from '@sim/proto/stats';
 import { keyedOnce, omitDeep } from '@sim/utils/collections';
 import { estimateBulkSimIterations } from '@sim/wasm/bulk_sim/estimate';
 
 import type { BulkBundleRun } from './bundles';
-import { formatEncounterSummary } from './encounters';
+import type { BulkEnchantPick } from './enchant_picks';
 import type { BulkGearSetPick } from './gear_sets';
 import { bonusStatsKey, builtGearKey, bulkGearSetups, gearSetupsSentWith, sentGearSetupKey } from './gear_setups';
 import { rotationLabel } from './rotations';
@@ -126,8 +128,8 @@ const setupIdentity = keyedOnce((setup: BulkGearSetup) => gearIdentity(setup.gea
 const setupBonusKey = keyedOnce(bonusStatsKey);
 
 // The builds the last plan with each resolver resolved, by pick, talents and items. Resolving and keying a generated
-// rotation take milliseconds each, which every later plan would pay again. A plan takes over the builds it resolves
-// again and keeps no other, so a live edit leaves no rotation behind.
+// rotation take milliseconds each, which every enchant variant of a gear set and every later plan would pay again. A
+// plan takes over the builds it resolves again and keeps no other, so a live edit leaves no rotation behind.
 const lastResolved = new WeakMap<ResolveBuildRotation, Map<string, ResolvedBuild>>();
 
 const planKeysOf = (resolve: ResolveBuildRotation): PlanKeys => {
@@ -161,10 +163,10 @@ const gearSetKey = ({ name, gear, bonusStats }: BulkGearSetPick): string => `${n
 
 type BulkGearSetSetups = (gearSets: readonly BulkGearSetPick[]) => Array<readonly BulkGearSetup[]>;
 
-// Each of a plan's gear sets' setups. A gear set the last plan held keeps the setups built for it, so another bundle of
-// the plan or the next plan holding it builds none again. One the plan does not hold goes, so a live gear edit leaves no
-// setups behind.
-export const bulkGearSetSetups = (): BulkGearSetSetups => {
+// Each of a plan's gear sets' setups under the enchant picks. A gear set the last plan held keeps the setups built for
+// it, so another bundle of the plan or the next plan holding it builds none again. One the plan does not hold goes, so
+// a live gear edit leaves no setups behind.
+export const bulkGearSetSetups = (player: Player<any>, enchantPicks: readonly BulkEnchantPick[]): BulkGearSetSetups => {
 	let last = new Map<string, readonly BulkGearSetup[]>();
 	return gearSets => {
 		const previous = last;
@@ -172,7 +174,7 @@ export const bulkGearSetSetups = (): BulkGearSetSetups => {
 		last = kept;
 		return gearSets.map(gearSet => {
 			const key = gearSetKey(gearSet);
-			const setups = kept.get(key) ?? previous.get(key) ?? bulkGearSetups([gearSet]);
+			const setups = kept.get(key) ?? previous.get(key) ?? bulkGearSetups(player, [gearSet], enchantPicks);
 			kept.set(key, setups);
 			return setups;
 		});

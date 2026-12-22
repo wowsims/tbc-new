@@ -14,6 +14,8 @@ export interface SavedDataChipProps<T> {
 	deleteConfirmLabel?: string;
 	onLoad: (entry: SavedDataPanelEntry<T>) => void;
 	onDelete?: (entry: SavedDataPanelEntry<T>) => void;
+	/** The entry's place in the list a shared tooltip reads. */
+	entryIndex?: number;
 }
 
 export const SavedDataChip = <T,>({
@@ -27,12 +29,14 @@ export const SavedDataChip = <T,>({
 	deleteConfirmLabel,
 	onLoad,
 	onDelete,
+	entryIndex,
 }: SavedDataChipProps<T>) => (
 	<Chip
 		label={entry.name}
 		active={active}
 		disabled={disabled}
 		tooltip={entry.tooltip}
+		nameProps={entryIndex === undefined ? undefined : { 'data-entry-index': entryIndex, 'data-tooltip-id': chipTooltipId }}
 		chipTooltipId={chipTooltipId}
 		deleteLabel={deleteLabel}
 		deleteTooltipId={deleteTooltipId}

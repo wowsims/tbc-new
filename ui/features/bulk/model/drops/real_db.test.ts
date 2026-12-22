@@ -49,16 +49,14 @@ describe('Drops on the committed database', () => {
 	});
 });
 
-// TODO(upgrades): package 3. Drop the condition once its database is merged: the one before it has no quest, vendor or
-// neutral reputation source, so these cannot pass on it.
-describe.runIf(all.some(item => item.sources.some(({ source }) => source.oneofKind === 'soldBy')))('Drops on the sources package 3 adds', () => {
+describe('Drops on the quest, vendor and reputation sources', () => {
 	const withKey = (faction: Faction, matches: (key: string) => boolean) => listed(faction).filter(item => dropsItemSourceKeys(item, names).some(matches));
 
 	it('shows both sides the neutral reputations', () => {
+		// Sporeggar is neutral too, but sells nothing of level 100.
 		const NEUTRAL = [
 			RepFaction.RepFactionCenarionExpedition,
 			RepFaction.RepFactionTheConsortium,
-			RepFaction.RepFactionSporeggar,
 			RepFaction.RepFactionAshtongueDeathsworn,
 			RepFaction.RepFactionNetherwing,
 			RepFaction.RepFactionOgriLa,
