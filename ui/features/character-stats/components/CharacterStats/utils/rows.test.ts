@@ -41,6 +41,16 @@ describe('buildRows', () => {
 		expect(layout.shownStats.map(stat => stat.getKey())).toEqual(split.map(stat => stat.getKey()));
 	});
 
+	it('offers no typed bonus on the speed multipliers, which the sim would not read', () => {
+		const haste = UnitStat.fromPseudoStat(PseudoStat.PseudoStatMeleeHastePercent);
+		const speeds = [PseudoStat.PseudoStatMeleeSpeedMultiplier, PseudoStat.PseudoStatRangedSpeedMultiplier].map(stat => UnitStat.fromPseudoStat(stat));
+		const [physical] = buildRows(fakePlayer({}), [haste, ...speeds]).groups;
+
+		const editable = physical.rows.flatMap(row => (row.kind === 'stat' && !row.displayStat.notEditable ? [row.displayStat.stat.getKey()] : []));
+		expect(physical.rows).toHaveLength(3);
+		expect(editable).toEqual([haste.getKey()]);
+	});
+
 	it('renders the six school hit percents under the Spell group', () => {
 		const schools = [
 			PseudoStat.PseudoStatSchoolHitPercentArcane,

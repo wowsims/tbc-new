@@ -22,7 +22,7 @@ const SCHOOL_DAMAGE_STATS = [
 	Stat.StatShadowDamage,
 ];
 
-const SPEED_MULTIPLIERS = [PseudoStat.PseudoStatMeleeSpeedMultiplier, PseudoStat.PseudoStatRangedSpeedMultiplier];
+export const SPEED_MULTIPLIERS = [PseudoStat.PseudoStatMeleeSpeedMultiplier, PseudoStat.PseudoStatRangedSpeedMultiplier];
 
 /**
  * The per-player values the display maths needs that are not in the delta `Stats` themselves.

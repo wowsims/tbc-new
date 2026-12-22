@@ -3,7 +3,7 @@ import { PseudoStat } from '@generated/proto/common';
 import type { Player } from '@sim/player/player';
 import type { UnitStat } from '@sim/proto/stats';
 
-import { shouldShowCritImmunity, shouldShowMeleeCritCap } from './stat_display';
+import { shouldShowCritImmunity, shouldShowMeleeCritCap, SPEED_MULTIPLIERS } from './stat_display';
 
 /** A row's stat plus its per-row display flags. `notEditable` suppresses the bonus-stat picker. */
 export type DisplayStat = {
@@ -23,7 +23,12 @@ export interface RowGroup {
 	rows: Row[];
 }
 
-const statGroups = new Map<StatGroupKey, Array<DisplayStat>>(STAT_GROUPS.map(({ key, stats }) => [key, stats.map(stat => ({ stat }))]));
+// The sim reads no typed bonus for a speed multiplier (NewCharacter in sim/core/character.go).
+const takesNoBonus = (stat: UnitStat) => stat.isPseudoStat() && SPEED_MULTIPLIERS.includes(stat.getPseudoStat());
+
+const statGroups = new Map<StatGroupKey, Array<DisplayStat>>(
+	STAT_GROUPS.map(({ key, stats }) => [key, stats.map(stat => ({ stat, notEditable: takesNoBonus(stat) }))]),
+);
 
 const statsInGroup = (groupedStats: ReadonlyArray<DisplayStat>, stats: ReadonlyArray<UnitStat>) =>
 	groupedStats.filter(displayStat => stats.some(stat => stat.equals(displayStat.stat)));
