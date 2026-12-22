@@ -176,6 +176,22 @@ describe('Toast', () => {
 		expect(screen.getByText('sticky')).toBeTruthy();
 		expect(screen.getByText('patient')).toBeTruthy();
 	});
+
+	// The viewport is portaled outside the component subtree, so React unmounting the area is what has
+	// to take the toasts with it, for any caller whose cleanup runs from a ref callback.
+	it('removes its toasts from the document when the area unmounts', () => {
+		const manager = createToastManager();
+		const { unmount } = render(<ToastArea manager={manager} />);
+		act(() => {
+			manager.add({ variant: 'warning', body: 'orphan', autohide: false });
+		});
+		expect(screen.getAllByTestId('sim-toast')).toHaveLength(1);
+
+		unmount();
+
+		expect(screen.queryAllByTestId('sim-toast')).toHaveLength(0);
+		expect(screen.queryAllByTestId('sim-toast-viewport')).toHaveLength(0);
+	});
 });
 
 describe('InlineToast', () => {

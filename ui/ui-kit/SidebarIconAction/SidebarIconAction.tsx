@@ -21,8 +21,8 @@ export const SidebarIconAction = ({ icon, label, testId, onClick, disabled }: Si
 		<>
 			<Button
 				variant="outline-primary"
-				// Square and as tall as a text button: the same padding on every side, around a box the 1.5 line height on each side.
-				className="shrink-0 px-(--control-padding-y)"
+				// Square and as tall as a text button: its vertical padding on every side, around a box the 1.5 line height on each side.
+				className="shrink-0 px-2"
 				aria-label={label}
 				data-testid={testId}
 				data-sidebar-action=""
