@@ -6,13 +6,13 @@ import * as preview from '../../../.storybook/preview';
 const annotations = setProjectAnnotations([preview]);
 beforeAll(annotations.beforeAll);
 
-// No server answers the database, Wowhead's item tooltips or GitHub's release of the addon here, and a
+// No server answers the database, the enchant descriptions, Wowhead's item tooltips or GitHub's release of the addon here, and a
 // failed load rejects after the story's test has ended. Hoisted, since the addon importer asks GitHub as
 // soon as the stories load.
 vi.hoisted(() => {
 	const realFetch = globalThis.fetch;
 	vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) =>
-		/\/assets\/database\/|^https:\/\/(nether\.wowhead|api\.github)\.com\//.test(String(input))
+		/\/assets\/database\/|\/assets\/enchants\/descriptions\.json$|^https:\/\/(nether\.wowhead|api\.github)\.com\//.test(String(input))
 			? Promise.resolve(Response.json({}))
 			: realFetch(input, init),
 	);

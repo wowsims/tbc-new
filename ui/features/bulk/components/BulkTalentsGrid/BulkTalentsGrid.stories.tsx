@@ -9,7 +9,6 @@ const meta = {
 	tags: ['autodocs'],
 	args: { config: warriorTalentsConfig, talentsString: '30303013002-250530055020100031' },
 	argTypes: { config: { control: false } },
-	parameters: { smoke: false, smokeReason: 'Each talent fills its icon from the database through useActionId' },
 	render: args => (
 		<div className="w-fit max-w-76 bg-black p-2 text-white">
 			<BulkTalentsGrid {...args} />
