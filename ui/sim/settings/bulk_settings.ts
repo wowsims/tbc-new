@@ -9,7 +9,7 @@ import type { Player } from '../player/player';
 import { BulkSlice, patchKeyed, seedKeyed } from '../state/sim_store';
 import { specStorageKey } from '../state/storage_keys';
 
-const BULK_SETTINGS_STORAGE_KEY = 'bulk-settings.v2';
+export const BULK_SETTINGS_STORAGE_KEY = 'bulk-settings.v2';
 const LEGACY_BULK_SETTINGS_STORAGE_KEY = 'bulk-settings.v1';
 
 const initialBulkSlice = (): BulkSlice => ({
