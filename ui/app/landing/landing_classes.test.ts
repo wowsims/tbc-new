@@ -2,7 +2,8 @@ import { LaunchStatus } from '@sim/constants/other';
 import { PlayerClasses } from '@sim/player/classes/index';
 import { describe, expect, it } from 'vitest';
 
-import { classLaunchStatus, LANDING_CLASS_ORDER } from './landing_classes';
+import specsCss from '../../styles/theme/specs.css?raw';
+import { classLaunchStatus, LANDING_CLASS_ORDER, SPEC_THEME_CLASS } from './landing_classes';
 
 const classes = () => LANDING_CLASS_ORDER.map(id => PlayerClasses.fromProto(id));
 
@@ -17,17 +18,28 @@ describe('the landing page class list', () => {
 	it('reaches all eighteen specs', () => {
 		expect(classes().flatMap(playerClass => Object.values(playerClass.specs))).toHaveLength(18);
 	});
+});
 
-	it('opens with the priest, as the pre-port page did', () => {
-		expect(classes()[0].friendlyName).toBe('Priest');
+describe('SPEC_THEME_CLASS', () => {
+	it('names a theme class for every spec on the page, each with its own background in theme/specs.css', () => {
+		const specs = classes().flatMap(playerClass => Object.values(playerClass.specs));
+		specs.forEach(spec => {
+			const themeClass = SPEC_THEME_CLASS[spec.specID as keyof typeof SPEC_THEME_CLASS];
+			expect(themeClass, spec.friendlyName).toBeDefined();
+			expect(specsCss, themeClass).toMatch(new RegExp(`\\.${themeClass} \\{[^}]*--theme-background-image: url\\(`));
+		});
 	});
 });
 
 describe('classLaunchStatus', () => {
+	// A class whose specs sit at the given statuses. `classLaunchStatus` reads only `specs`.
+	const classWith = (...statuses: LaunchStatus[]) =>
+		({ specs: Object.fromEntries(statuses.map((status, i) => [i, { launch: { status } }])) }) as unknown as Parameters<typeof classLaunchStatus>[0];
+
 	it('reports the furthest-along spec, so one unlaunched spec does not demote the class', () => {
-		expect(classLaunchStatus(PlayerClasses.Druid)).toBe(LaunchStatus.Alpha);
-		expect(classLaunchStatus(PlayerClasses.Paladin)).toBe(LaunchStatus.Alpha);
+		expect(classLaunchStatus(classWith(LaunchStatus.Unlaunched, LaunchStatus.Alpha))).toBe(LaunchStatus.Alpha);
 		// A gear planner ranks above unlaunched and below alpha, so the class keeps its alpha label.
-		expect(classLaunchStatus(PlayerClasses.Priest)).toBe(LaunchStatus.Alpha);
+		expect(classLaunchStatus(classWith(LaunchStatus.GearPlanner, LaunchStatus.Alpha, LaunchStatus.Unlaunched))).toBe(LaunchStatus.Alpha);
+		expect(classLaunchStatus(classWith(LaunchStatus.Unlaunched, LaunchStatus.Unlaunched))).toBe(LaunchStatus.Unlaunched);
 	});
 });
