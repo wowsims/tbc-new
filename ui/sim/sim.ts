@@ -114,6 +114,8 @@ export type ReforgeOptimizeConfig = {
 	debug?: boolean;
 };
 
+type BulkCandidateSpec = { index: number; spec: EquipmentSpec; gearKey: string };
+
 interface SimProps {
 	// The type of sim. Default `SimType.SimTypeIndividual`
 	type?: SimType;
@@ -355,7 +357,8 @@ export class Sim {
 		return raidProto;
 	}
 
-	makeRaidSimRequest(options: RunSimOptions = {}): RaidSimRequest {
+	// With `recordSeed` false the seed is not recorded as the last used, for a request that runs another seed or none.
+	makeRaidSimRequest(options: RunSimOptions = {}, recordSeed = true): RaidSimRequest {
 		const raid = this.getModifiedRaidProto();
 		const encounter = this.encounter.toProto();
 
@@ -371,7 +374,7 @@ export class Sim {
 			encounter: encounter,
 			simOptions: SimOptions.create({
 				iterations: precise ? 0 : fixedIterations,
-				randomSeed: BigInt(this.nextRngSeed()),
+				randomSeed: BigInt(this.nextRngSeed(recordSeed)),
 				debugFirstIteration: true,
 				debug: options.debug ?? false,
 				precision: precise
@@ -481,6 +484,202 @@ export class Sim {
 		);
 	}
 
+	// The request without its candidates and their gear database, on the gear and settings the sim holds now.
+	private describeBulkSimRequest(
+		gearSetCount: number,
+		reforgeConfig: ReforgeOptimizeConfig | undefined,
+		bulkSettings: BulkSettings | undefined,
+		overrides: BulkSimOverrides,
+	) {
+		const requestId = generateRequestId(SimRequest.bulkSimAsync);
+		// The ranking finishes the shown rows at the precision Simulate runs at, so the request carries it as Simulate's does.
+		const baseRequest = this.makeRaidSimRequest({ precision: true }, false);
+		if (overrides.encounter) {
+			baseRequest.encounter = Encounter.asLoaded(overrides.encounter, this.db);
+		}
+		baseRequest.requestId = requestId;
+		baseRequest.simOptions!.debugFirstIteration = false;
+		baseRequest.simOptions!.debug = false;
+
+		if (overrides.settings) {
+			this.applyBulkSettings(baseRequest, overrides.settings);
+		}
+		const player = baseRequest.raid!.parties[0].players[0];
+		if (overrides.build) {
+			// Capped to the class's trees, as the live player's own string is when it is set.
+			player.talentsString = normalizeTalentString(overrides.build.talentsString, classTalentsConfig[player.class]);
+			player.rotation = APLRotation.clone(overrides.build.rotation);
+			player.bonusStats = UnitStats.clone(overrides.build.bonusStats);
+			player.cooldowns = Cooldowns.create({ hpPercentForDefensives: overrides.build.hpPercentForDefensives });
+		}
+		const isEnchanter = [player.profession1, player.profession2].includes(Profession.Enchanting);
+		const prepareGear = (gear: Gear) => Sim.prepareGear(gear, isEnchanter);
+
+		const baselineGear = prepareGear(overrides.baselineGear ?? this.raid.getActivePlayers()[0].getGear());
+		const bulkReforgeRequest = reforgeConfig ? this.makeBulkSimReforgeRequest(reforgeConfig) : undefined;
+		if (bulkReforgeRequest && bulkSettings) {
+			// The stat constraints are rows of the gem optimizer's model, so they belong to
+			// its request and to the cache key derived from it (see cacheRelevantReforgeRequest).
+			bulkReforgeRequest.statConstraints = bulkSettings.statConstraints.map(constraint => BulkStatConstraint.clone(constraint));
+		}
+		if (!this.getFixedRngSeed()) {
+			// Derive the seed from the run's content instead of Math.random(): the same
+			// setup then reproduces bit-identical results (the whole pipeline is
+			// deterministic given a seed), while any change to the setup draws a fresh
+			// sample. An explicit fixed RNG seed still takes precedence above. The three
+			// parts are hashed individually (they are already JSON) and the digests
+			// combined, avoiding a second full serialization pass. The candidates are
+			// covered by the settings that generate them on a native server, and by their
+			// count in the browser, which is handed the gear sets and at most the stat
+			// constraints.
+			const contentHash = hashString(
+				hashString(EquipmentSpec.toJsonString(baselineGear.asSpec())) +
+					hashString((bulkSettings ? BulkSettings.toJsonString(bulkSettings) : '') + (gearSetCount ? String(gearSetCount) : '')) +
+					hashString(bulkReforgeRequest ? ReforgeOptimizeRequest.toJsonString(cacheRelevantReforgeRequest(bulkReforgeRequest)) : ''),
+			);
+			baseRequest.simOptions!.randomSeed = BigInt('0x' + contentHash.slice(0, 8));
+		}
+		player.equipment = baselineGear.asSpec();
+		const request = BulkSimRequest.create({
+			requestId,
+			baseRequest,
+			topResults: overrides.topResults ?? 0,
+			allResults: overrides.topResults === 0,
+			reforgeRequest: bulkReforgeRequest,
+			bulkSettings,
+			baselineFromCandidates: overrides.baselineFromCandidates ?? false,
+		});
+		return { request, baselineGear, prepareGear };
+	}
+
+	// The native server's candidates for the settings, each with the key its solve is cached under.
+	private async buildBulkCandidates(
+		bulkSettings: BulkSettings,
+		prepareGear: (gear: Gear) => Gear,
+		frozenItemSlots: ItemSlot[] | undefined,
+		onProgress: ((progress: BulkSimReforgeCacheProgress) => void) | undefined,
+		abortSignal: AbortSignal | undefined,
+	): Promise<BulkCandidateSpec[]> {
+		const bulkCandidatesResult = await this.getBulkCandidates(bulkSettings);
+		if (bulkCandidatesResult.error) {
+			throw new Error(bulkCandidatesResult.error.message || 'Failed to build bulk candidates');
+		}
+
+		const totalCandidates = bulkCandidatesResult.candidates.length;
+		onProgress?.({
+			stage: 'candidate-build',
+			processedCandidates: 0,
+			totalCandidates,
+			restoredCandidates: 0,
+		});
+		const candidates: BulkCandidateSpec[] = [];
+		let lastYieldAt = performance.now();
+		let lastProgressEmitAt = lastYieldAt;
+		const reportCandidateBuildProgress = (processedCandidates: number) => {
+			if (processedCandidates % BULK_CACHE_PROGRESS_CHECK_MODULO !== 0 && processedCandidates !== totalCandidates) return;
+			const now = performance.now();
+			if (processedCandidates !== totalCandidates && now - lastProgressEmitAt < BULK_CACHE_YIELD_BUDGET_MS) return;
+			onProgress?.({
+				stage: 'candidate-build',
+				processedCandidates,
+				totalCandidates,
+				restoredCandidates: 0,
+			});
+			lastProgressEmitAt = now;
+		};
+		for (let i = 0; i < bulkCandidatesResult.candidates.length; i++) {
+			throwIfAborted(abortSignal);
+			const candidate = bulkCandidatesResult.candidates[i];
+			if (candidate.gear) {
+				// Prepare spec (remove ring enchants for a non-enchanter) before computing cache key
+				// so cache key matches what would be computed from prepared Gear objects
+				const preparedGear = prepareGear(this.db.lookupEquipmentSpec(candidate.gear));
+				const preparedSpec = preparedGear.asSpec();
+				candidates.push({
+					index: candidate.index,
+					spec: preparedSpec,
+					gearKey: getReforgeCacheGearKey(preparedSpec, frozenItemSlots),
+				});
+			}
+			reportCandidateBuildProgress(i + 1);
+
+			// Periodically yield so large candidate lists do not block popup/UI rendering.
+			if (i % 2000 === 0) {
+				const yieldNow = performance.now();
+				if (yieldNow - lastYieldAt >= BULK_CACHE_YIELD_BUDGET_MS) {
+					await sleep(0);
+					lastYieldAt = performance.now();
+				}
+			}
+		}
+		return candidates;
+	}
+
+	// The request `runBulkSim` sends, and the gem cache entries its solves are written to.
+	private async prepareBulkSimRequest(
+		gearSets: Gear[],
+		reforgeConfig: ReforgeOptimizeConfig | undefined,
+		bulkSettings: BulkSettings | undefined,
+		onCacheRestoreProgress: ((progress: BulkSimReforgeCacheProgress) => void) | undefined,
+		abortSignal: AbortSignal | undefined,
+		overrides: BulkSimOverrides,
+	) {
+		const { request, baselineGear, prepareGear } = this.describeBulkSimRequest(gearSets.length, reforgeConfig, bulkSettings, overrides);
+		const bulkReforgeRequest = request.reforgeRequest;
+		const player = request.baseRequest!.raid!.parties[0].players[0];
+		// Describing a request records no seed, so only a run sets the last used one.
+		this.setLastUsedRngSeed(Number(request.baseRequest!.simOptions!.randomSeed));
+		const useWasmBulkSim = await this.isWasm();
+		// A Builds request (overrides.build) sends its gear sets, and its bulk settings hold the stat constraints alone.
+		const backendBuildCandidates = !useWasmBulkSim && !!bulkSettings && !overrides.build;
+		const preparedGearSets = gearSets.map(prepareGear);
+		const frozenItemSlots =
+			bulkReforgeRequest?.settings?.freezeItemSlots && bulkReforgeRequest.settings.frozenItemSlots.length
+				? bulkReforgeRequest.settings.frozenItemSlots
+				: undefined;
+		const preparedCandidates =
+			backendBuildCandidates && bulkSettings
+				? await this.buildBulkCandidates(bulkSettings, prepareGear, frozenItemSlots, onCacheRestoreProgress, abortSignal)
+				: undefined;
+		const bulkReforgeCacheData = bulkReforgeRequest
+			? await getBulkSimReforgeCacheData({
+					player: this.raid.getActivePlayers()[0],
+					// A Builds request's solves run under its own talents, bonus stats and settings, so they key its cache entries.
+					build: overrides.build
+						? { talentsString: player.talentsString, bonusStats: player.bonusStats ?? UnitStats.create(), settings: overrides.settings }
+						: undefined,
+					gearSets: backendBuildCandidates ? undefined : preparedGearSets,
+					candidateSpecs: preparedCandidates?.map(candidate => candidate.spec),
+					candidateGearKeys: preparedCandidates?.map(candidate => candidate.gearKey),
+					candidateIndices: preparedCandidates?.map(candidate => candidate.index),
+					db: this.db,
+					reforgeRequest: bulkReforgeRequest,
+					raidBuffs: this.raid.getBuffs(),
+					partyBuffs: this.raid.getActivePlayers()[0].getParty()?.getBuffs(),
+					debuffs: this.raid.getDebuffs(),
+					onProgress: onCacheRestoreProgress,
+					signal: abortSignal,
+				})
+			: undefined;
+		throwIfAborted(abortSignal);
+		const cachedOptimizedGearSets = bulkReforgeCacheData?.cachedOptimizedGearSets ?? [];
+		const bulkGearDatabase =
+			backendBuildCandidates && bulkSettings
+				? makeBulkItemDatabaseFromSpecs(this.db, baselineGear, bulkSettings.items)
+				: makeBulkGearDatabase(this.db, [baselineGear, ...preparedGearSets, ...cachedOptimizedGearSets]);
+		if (bulkReforgeRequest) {
+			this.augmentDatabaseForReforge(bulkGearDatabase, bulkReforgeRequest.gemOptions);
+		}
+		player.database = player.database ? Database.mergeSimDatabases(player.database, bulkGearDatabase) : bulkGearDatabase;
+		throwIfAborted(abortSignal);
+		request.candidates =
+			bulkReforgeCacheData?.candidates ??
+			preparedCandidates?.map(candidate => ({ index: candidate.index, gear: candidate.spec })) ??
+			preparedGearSets.map((gear, index) => ({ index, gear: gear.asSpec() }));
+		request.optimizedCandidates = bulkReforgeCacheData?.optimizedCandidates ?? [];
+		return { request, useWasmBulkSim, bulkReforgeCacheData };
+	}
+
 	async runBulkSim(
 		gearSets: Gear[],
 		onProgress: WorkerProgressCallback,
@@ -496,170 +695,11 @@ export class Sim {
 		try {
 			await this.waitForInit();
 
-			const requestId = generateRequestId(SimRequest.bulkSimAsync);
-			// The ranking finishes the shown rows at the precision Simulate runs at, so the request carries it as Simulate's does.
-			const baseRequest = this.makeRaidSimRequest({ precision: true });
-			if (overrides.encounter) {
-				baseRequest.encounter = Encounter.asLoaded(overrides.encounter, this.db);
-			}
-			baseRequest.requestId = requestId;
-			baseRequest.simOptions!.debugFirstIteration = false;
-			baseRequest.simOptions!.debug = false;
-
-			if (overrides.settings) {
-				this.applyBulkSettings(baseRequest, overrides.settings);
-			}
-			const player = baseRequest.raid!.parties[0].players[0];
-			if (overrides.build) {
-				// Capped to the class's trees, as the live player's own string is when it is set.
-				player.talentsString = normalizeTalentString(overrides.build.talentsString, classTalentsConfig[player.class]);
-				player.rotation = APLRotation.clone(overrides.build.rotation);
-				player.bonusStats = UnitStats.clone(overrides.build.bonusStats);
-				player.cooldowns = Cooldowns.create({ hpPercentForDefensives: overrides.build.hpPercentForDefensives });
-			}
-			const isEnchanter = [player.profession1, player.profession2].includes(Profession.Enchanting);
-			const prepareGear = (gear: Gear) => Sim.prepareGear(gear, isEnchanter);
-
-			const baselineGear = prepareGear(overrides.baselineGear ?? this.raid.getActivePlayers()[0].getGear());
-			const bulkReforgeRequest = reforgeConfig ? this.makeBulkSimReforgeRequest(reforgeConfig) : undefined;
-			if (bulkReforgeRequest && bulkSettings) {
-				// The stat constraints are rows of the gem optimizer's model, so they belong to
-				// its request and to the cache key derived from it (see cacheRelevantReforgeRequest).
-				bulkReforgeRequest.statConstraints = bulkSettings.statConstraints.map(constraint => BulkStatConstraint.clone(constraint));
-			}
-			if (!this.getFixedRngSeed()) {
-				// Derive the seed from the run's content instead of Math.random(): the same
-				// setup then reproduces bit-identical results (the whole pipeline is
-				// deterministic given a seed), while any change to the setup draws a fresh
-				// sample. An explicit fixed RNG seed still takes precedence above. The three
-				// parts are hashed individually (they are already JSON) and the digests
-				// combined, avoiding a second full serialization pass. The candidates are
-				// covered by the settings that generate them on a native server, and by their
-				// count in the browser, which is handed the gear sets and at most the stat
-				// constraints.
-				const contentHash = hashString(
-					hashString(EquipmentSpec.toJsonString(baselineGear.asSpec())) +
-						hashString((bulkSettings ? BulkSettings.toJsonString(bulkSettings) : '') + (gearSets.length ? String(gearSets.length) : '')) +
-						hashString(bulkReforgeRequest ? ReforgeOptimizeRequest.toJsonString(cacheRelevantReforgeRequest(bulkReforgeRequest)) : ''),
-				);
-				const contentSeed = Number(BigInt('0x' + contentHash.slice(0, 8)));
-				baseRequest.simOptions!.randomSeed = BigInt(contentSeed);
-				// makeRaidSimRequest already drew and recorded a random seed; overwrite the
-				// record too so getLastUsedRngSeed() reflects the seed actually used.
-				this.setLastUsedRngSeed(contentSeed);
-			}
-			const useWasmBulkSim = await this.isWasm();
-			// A Builds request (overrides.build) sends its gear sets, and its bulk settings hold the stat constraints alone.
-			const backendBuildCandidates = !useWasmBulkSim && !!bulkSettings && !overrides.build;
-			const preparedGearSets = gearSets.map(prepareGear);
-			let preparedCandidates: Array<{ index: number; spec: EquipmentSpec; gearKey: string }> | undefined = undefined;
-			if (backendBuildCandidates && bulkSettings) {
-				const bulkCandidatesResult = await this.getBulkCandidates(bulkSettings);
-				if (bulkCandidatesResult.error) {
-					throw new Error(bulkCandidatesResult.error.message || 'Failed to build bulk candidates');
-				}
-
-				const totalCandidates = bulkCandidatesResult.candidates.length;
-				onCacheRestoreProgress?.({
-					stage: 'candidate-build',
-					processedCandidates: 0,
-					totalCandidates,
-					restoredCandidates: 0,
-				});
-				const candidates: Array<{ index: number; spec: EquipmentSpec; gearKey: string }> = [];
-				const frozenItemSlots =
-					bulkReforgeRequest?.settings?.freezeItemSlots && bulkReforgeRequest.settings.frozenItemSlots.length
-						? bulkReforgeRequest.settings.frozenItemSlots
-						: undefined;
-				let lastYieldAt = performance.now();
-				let lastProgressEmitAt = lastYieldAt;
-				const reportCandidateBuildProgress = (processedCandidates: number) => {
-					if (processedCandidates % BULK_CACHE_PROGRESS_CHECK_MODULO !== 0 && processedCandidates !== totalCandidates) return;
-					const now = performance.now();
-					if (processedCandidates !== totalCandidates && now - lastProgressEmitAt < BULK_CACHE_YIELD_BUDGET_MS) return;
-					onCacheRestoreProgress?.({
-						stage: 'candidate-build',
-						processedCandidates,
-						totalCandidates,
-						restoredCandidates: 0,
-					});
-					lastProgressEmitAt = now;
-				};
-				for (let i = 0; i < bulkCandidatesResult.candidates.length; i++) {
-					throwIfAborted(abortSignal);
-					const candidate = bulkCandidatesResult.candidates[i];
-					if (candidate.gear) {
-						// Prepare spec (remove ring enchants for a non-enchanter) before computing cache key
-						// so cache key matches what would be computed from prepared Gear objects
-						const preparedGear = prepareGear(this.db.lookupEquipmentSpec(candidate.gear));
-						const preparedSpec = preparedGear.asSpec();
-						candidates.push({
-							index: candidate.index,
-							spec: preparedSpec,
-							gearKey: getReforgeCacheGearKey(preparedSpec, frozenItemSlots),
-						});
-					}
-					reportCandidateBuildProgress(i + 1);
-
-					// Periodically yield so large candidate lists do not block popup/UI rendering.
-					if (i % 2000 === 0) {
-						const yieldNow = performance.now();
-						if (yieldNow - lastYieldAt >= BULK_CACHE_YIELD_BUDGET_MS) {
-							await sleep(0);
-							lastYieldAt = performance.now();
-						}
-					}
-				}
-				preparedCandidates = candidates;
-			}
-			const bulkReforgeCacheData = bulkReforgeRequest
-				? await getBulkSimReforgeCacheData({
-						player: this.raid.getActivePlayers()[0],
-						// A Builds request's solves run under its own talents, bonus stats and settings, so they key its cache entries.
-						build: overrides.build
-							? { talentsString: player.talentsString, bonusStats: player.bonusStats ?? UnitStats.create(), settings: overrides.settings }
-							: undefined,
-						gearSets: backendBuildCandidates ? undefined : preparedGearSets,
-						candidateSpecs: preparedCandidates?.map(candidate => candidate.spec),
-						candidateGearKeys: preparedCandidates?.map(candidate => candidate.gearKey),
-						candidateIndices: preparedCandidates?.map(candidate => candidate.index),
-						db: this.db,
-						reforgeRequest: bulkReforgeRequest,
-						raidBuffs: this.raid.getBuffs(),
-						partyBuffs: this.raid.getActivePlayers()[0].getParty()?.getBuffs(),
-						debuffs: this.raid.getDebuffs(),
-						onProgress: onCacheRestoreProgress,
-						signal: abortSignal,
-					})
-				: undefined;
-			throwIfAborted(abortSignal);
-			const cachedOptimizedGearSets = bulkReforgeCacheData?.cachedOptimizedGearSets ?? [];
-			const bulkGearDatabase =
-				backendBuildCandidates && bulkSettings
-					? makeBulkItemDatabaseFromSpecs(this.db, baselineGear, bulkSettings.items)
-					: makeBulkGearDatabase(this.db, [baselineGear, ...preparedGearSets, ...cachedOptimizedGearSets]);
-			if (bulkReforgeRequest) {
-				this.augmentDatabaseForReforge(bulkGearDatabase, bulkReforgeRequest.gemOptions);
-			}
-			player.database = player.database ? Database.mergeSimDatabases(player.database, bulkGearDatabase) : bulkGearDatabase;
-			player.equipment = baselineGear.asSpec();
-			baseRequest.raid!.parties[0].players[0] = player;
-			throwIfAborted(abortSignal);
-			const requestCandidates =
-				bulkReforgeCacheData?.candidates ??
-				preparedCandidates?.map(candidate => ({ index: candidate.index, gear: candidate.spec })) ??
-				preparedGearSets.map((gear, index) => ({ index, gear: gear.asSpec() }));
-			const bulkRequest = BulkSimRequest.create({
-				requestId,
-				baseRequest,
-				candidates: requestCandidates,
-				optimizedCandidates: bulkReforgeCacheData?.optimizedCandidates ?? [],
-				topResults: overrides.topResults ?? 0,
-				allResults: overrides.topResults === 0,
-				reforgeRequest: bulkReforgeRequest,
-				bulkSettings,
-				baselineFromCandidates: overrides.baselineFromCandidates ?? false,
-			});
+			const {
+				request: bulkRequest,
+				useWasmBulkSim,
+				bulkReforgeCacheData,
+			} = await this.prepareBulkSimRequest(gearSets, reforgeConfig, bulkSettings, onCacheRestoreProgress, abortSignal, overrides);
 			let result: BulkSimResult;
 			// Incremental cache writes for reforge results as candidates complete; keys written
 			// here are excluded from the final catch-all write below.
@@ -1080,7 +1120,7 @@ export class Sim {
 	}
 
 	static MAX_RNG_SEED = Math.pow(2, 32) - 1;
-	private nextRngSeed(): number {
+	private nextRngSeed(record = true): number {
 		let rngSeed = 0;
 		if (this.getFixedRngSeed()) {
 			rngSeed = this.getFixedRngSeed();
@@ -1088,7 +1128,7 @@ export class Sim {
 			rngSeed = Math.floor(Math.random() * Sim.MAX_RNG_SEED);
 		}
 
-		this.setLastUsedRngSeed(rngSeed);
+		if (record) this.setLastUsedRngSeed(rngSeed);
 		return rngSeed;
 	}
 	// Counts as a change on every call (like the old unconditional write), so
