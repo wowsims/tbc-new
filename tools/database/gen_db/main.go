@@ -120,7 +120,7 @@ func main() {
 	})
 	g.Go(func() (err error) { icons, err = database.LoadSpellIcons(helper); return })
 	g.Go(func() error { craftingSources = database.LoadCraftedItems(helper); return nil })
-	g.Go(func() error { repSources = database.LoadRepItems(helper); return nil })
+	g.Go(func() (err error) { repSources, err = database.LoadRepItems(helper); return })
 	g.Go(func() error {
 		//Todo: See if we cant get rid of these as well
 		atlaslootDB = database.ReadDatabaseFromJson(tools.ReadFile(fmt.Sprintf("%s/atlasloot_db.json", inputsDir)))
@@ -255,8 +255,8 @@ func main() {
 				}
 			}
 
-			if rep := source.GetRep(); rep != nil {
-				item.FactionRestriction = proto.UIItem_FactionRestriction(rep.FactionId)
+			if rep := source.GetRep(); rep != nil && rep.FactionId != proto.Faction_Unknown {
+				item.FactionRestriction = database.AtlasLootFactionRestrictions[rep.FactionId]
 			}
 		}
 
