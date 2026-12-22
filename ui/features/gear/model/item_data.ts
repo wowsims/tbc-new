@@ -7,7 +7,7 @@ import { EquippedItem } from '@sim/proto/equipped_item';
 
 import { GearData, ItemData } from '../types';
 
-export const itemsTabData = (gearData: GearData, items: Item[]): ItemData<Item, string>[] =>
+export const itemsTabData = (player: Player<any>, gearData: GearData, items: Item[]): ItemData<Item, string>[] =>
 	items.map(item => {
 		const equippedItem = new EquippedItem({ item });
 		return {
@@ -24,7 +24,8 @@ export const itemsTabData = (gearData: GearData, items: Item[]): ItemData<Item, 
 			onEquip: item => {
 				const equippedItem = gearData.getEquippedItem();
 				if (equippedItem) {
-					gearData.equipItem(equippedItem.withItem(item));
+					const { enchant } = equippedItem;
+					gearData.equipItem(equippedItem.withItem(item, enchant ? player.sim.db.getEnchantsByEffectId(enchant.effectId) : []));
 				} else {
 					gearData.equipItem(new EquippedItem({ item }));
 				}
