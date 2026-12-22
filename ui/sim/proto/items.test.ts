@@ -1,7 +1,20 @@
-import { EquipmentSpec, ItemSlot, ItemSpec } from '@generated/proto/common';
+import {
+	EnchantType,
+	EquipmentSpec,
+	ItemRandomSuffix,
+	ItemSlot,
+	ItemSpec,
+	ItemType,
+	MobTypeStats,
+	ScalingItemProperties,
+	Stat,
+} from '@generated/proto/common';
+import { UIEnchant as Enchant, UIGem as Gem, UIItem as Item } from '@generated/proto/ui';
 import { describe, expect, it } from 'vitest';
 
-import { getReforgeCacheGearKey, getSuggestGemsCacheGearKey } from './items';
+import { EquippedItem } from './equipped_item';
+import { Gear } from './gear';
+import { baseIlvl, gearIdentityKey, getReforgeCacheGearKey, getSuggestGemsCacheGearKey, isOffHandOnlyEnchant, itemCarriesStats } from './items';
 
 const gear = (wristGem: number, handsGem: number) => {
 	const items = Array.from({ length: 17 }, () => ItemSpec.create());
@@ -25,5 +38,63 @@ describe('getSuggestGemsCacheGearKey', () => {
 			return EquipmentSpec.create({ items });
 		};
 		expect(getSuggestGemsCacheGearKey(rings(1, 2))).not.toBe(getSuggestGemsCacheGearKey(rings(2, 1)));
+	});
+});
+
+describe('gearIdentityKey', () => {
+	const wearing = (enchantId: number, gemId: number) =>
+		new Gear({
+			[ItemSlot.ItemSlotHands]: new EquippedItem({
+				item: Item.create({ id: 1, type: ItemType.ItemTypeHands, gemSockets: [2] }),
+				enchant: Enchant.create({ effectId: enchantId, type: ItemType.ItemTypeHands }),
+				gems: [Gem.create({ id: gemId })],
+			}),
+		});
+
+	it('tells gear apart by its items, enchants and gems', () => {
+		expect(gearIdentityKey(wearing(5, 7))).toBe(gearIdentityKey(wearing(5, 7)));
+		expect(gearIdentityKey(wearing(5, 7))).not.toBe(gearIdentityKey(wearing(6, 7)));
+		expect(gearIdentityKey(wearing(5, 7))).not.toBe(gearIdentityKey(wearing(5, 8)));
+	});
+});
+
+describe('baseIlvl', () => {
+	it('reads scaling option 0, and the item level without one', () => {
+		expect(baseIlvl(Item.create({ ilvl: 540, scalingOptions: { 0: ScalingItemProperties.create({ ilvl: 490 }) } }))).toBe(490);
+		expect(baseIlvl(Item.create({ ilvl: 540 }))).toBe(540);
+	});
+});
+
+describe('itemCarriesStats', () => {
+	const statArray = (stat: Stat) => Object.assign(new Array<number>(stat + 1).fill(0), { [stat]: 10 });
+	const item = Item.create({
+		scalingOptions: {
+			0: ScalingItemProperties.create({
+				stats: { [Stat.StatStamina]: 20, [Stat.StatSpirit]: 0 },
+				mobTypeStats: [MobTypeStats.create({ stats: { [Stat.StatAttackPower]: 60 } })],
+			}),
+		},
+		effectStats: [Stat.StatMeleeHasteRating],
+	});
+
+	it('counts the stats of the item, those against a mob type and those of its effects', () => {
+		expect(itemCarriesStats(item, [], [Stat.StatStamina, Stat.StatAttackPower, Stat.StatMeleeHasteRating])).toBe(true);
+		expect(itemCarriesStats(item, [], [Stat.StatStamina, Stat.StatIntellect])).toBe(false);
+		expect(itemCarriesStats(item, [], [Stat.StatSpirit])).toBe(false);
+	});
+
+	it('counts a random suffix only when one suffix brings all the missing stats', () => {
+		const suffix = (stat: Stat) => ItemRandomSuffix.create({ stats: statArray(stat) });
+		const suffixes = [suffix(Stat.StatAgility), suffix(Stat.StatIntellect)];
+		expect(itemCarriesStats(item, suffixes, [Stat.StatStamina, Stat.StatIntellect])).toBe(true);
+		expect(itemCarriesStats(item, suffixes, [Stat.StatAgility, Stat.StatIntellect])).toBe(false);
+	});
+});
+
+describe('isOffHandOnlyEnchant', () => {
+	it('is true for the shield and held-in-off-hand enchants', () => {
+		expect(isOffHandOnlyEnchant(Enchant.create({ enchantType: EnchantType.EnchantTypeShield }))).toBe(true);
+		expect(isOffHandOnlyEnchant(Enchant.create({ enchantType: EnchantType.EnchantTypeOffHand }))).toBe(true);
+		expect(isOffHandOnlyEnchant(Enchant.create({ enchantType: EnchantType.EnchantTypeTwoHand }))).toBe(false);
 	});
 });

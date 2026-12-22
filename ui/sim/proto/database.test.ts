@@ -1,4 +1,8 @@
+import { EnchantType, HandType, ItemSlot, ItemSpec, ItemType, WeaponType } from '@generated/proto/common';
+import { SimDatabase, SimEnchant } from '@generated/proto/db';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { Database } from './database';
 
 // `Database.get` memoises its load in module scope, so every case resets the module registry to get
 // a fresh memo rather than sharing one across tests.
@@ -71,6 +75,76 @@ describe('Database.get', () => {
 		expect(a).toBe(b);
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 	}, 30000);
+
+	const loaded = async (body: object) => {
+		vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ json: () => Promise.resolve(body) }));
+		return (await freshDatabase()).get();
+	};
+	const GREATER_IMPACT = {
+		effectId: 963,
+		spellId: 13937,
+		name: '2H Weapon - Greater Impact',
+		type: ItemType.ItemTypeWeapon,
+		enchantType: EnchantType.EnchantTypeTwoHand,
+	};
+	const MAJOR_STRIKING = { effectId: 963, itemId: 22552, spellId: 27967, name: 'Weapon - Major Striking', type: ItemType.ItemTypeWeapon };
+	const weapon = (id: number, handType: HandType) => ({
+		id,
+		type: ItemType.ItemTypeWeapon,
+		weaponType: WeaponType.WeaponTypeSword,
+		handType,
+		scalingOptions: { 0: {} },
+	});
+
+	it('returns every row of an effect id once, across the slots it fits', async () => {
+		const db = await loaded({ enchants: [GREATER_IMPACT, MAJOR_STRIKING, { effectId: 368, itemId: 1, type: ItemType.ItemTypeBack }] });
+
+		expect(db.getEnchantsByEffectId(963).map(enchant => enchant.name)).toEqual([GREATER_IMPACT.name, MAJOR_STRIKING.name]);
+		expect(db.getEnchantsByEffectId(1)).toEqual([]);
+		expect(db.getAllEnchants()).toHaveLength(3);
+	}, 30000);
+
+	it('loads the row of an effect id that fits the item, and the first row when none does', async () => {
+		const db = await loaded({
+			enchants: [GREATER_IMPACT, MAJOR_STRIKING, { ...GREATER_IMPACT, effectId: 5 }],
+			items: [weapon(1, HandType.HandTypeOneHand), weapon(2, HandType.HandTypeTwoHand)],
+		});
+		const enchantOn = (id: number, enchant: number) => db.lookupItemSpec(ItemSpec.create({ id, enchant }))?.enchant?.name;
+
+		expect(enchantOn(1, 963)).toBe(MAJOR_STRIKING.name);
+		expect(enchantOn(2, 963)).toBe(GREATER_IMPACT.name);
+		expect(enchantOn(1, 5)).toBe(GREATER_IMPACT.name);
+		expect(db.getEnchants(ItemSlot.ItemSlotMainHand)).toHaveLength(3);
+	}, 30000);
+
+	it('lists the raid zones some item drops in, by name', async () => {
+		const drop = (zoneId: number) => ({ drop: { zoneId } });
+		const db = await loaded({
+			zones: [
+				{ id: 3457, name: 'Karazhan' },
+				{ id: 3959, name: 'Black Temple' },
+				{ id: 4075, name: 'Sunwell Plateau' },
+				{ id: 3562, name: 'Hellfire Ramparts' },
+			],
+			items: [
+				{ id: 10, scalingOptions: { 0: {} }, sources: [drop(3457), drop(3562)] },
+				{ id: 11, scalingOptions: { 0: {} }, sources: [drop(3959)] },
+			],
+		});
+
+		expect(db.getRaidDropZones().map(zone => zone.name)).toEqual(['Black Temple', 'Karazhan']);
+	}, 30000);
+});
+
+describe('Database.mergeSimDatabases', () => {
+	it('keeps the enchant rows of one effect id that differ in type', () => {
+		const twoHand = SimEnchant.create({ effectId: 963, type: ItemType.ItemTypeWeapon, enchantType: EnchantType.EnchantTypeTwoHand });
+		const oneHand = SimEnchant.create({ effectId: 963, type: ItemType.ItemTypeWeapon });
+
+		const merged = Database.mergeSimDatabases(SimDatabase.create({ enchants: [twoHand] }), SimDatabase.create({ enchants: [oneHand, twoHand] }));
+
+		expect(merged.enchants).toEqual([twoHand, oneHand]);
+	});
 });
 
 describe('Database.loadLeftoversIfNecessary', () => {
