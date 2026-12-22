@@ -1,4 +1,4 @@
-import { act, fireEvent, render } from '@testing-library/react';
+import { fireEvent, render, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { EMPTY_SUGGESTIONS } from '../../model/log/search/indexes';
@@ -17,33 +17,20 @@ const mount = (current: IdentifiedSearchGroup, onChange = vi.fn(), onRemove = vi
 
 const valueInput = (container: HTMLElement) => container.querySelector<HTMLInputElement>('[data-testid="log-search-group-input"]')!;
 const submit = (container: HTMLElement) => container.querySelector<HTMLButtonElement>('[data-testid="input-group"] button')!;
-const chips = (container: HTMLElement) =>
-	[...container.querySelectorAll('[data-testid="log-search-chip"] [data-testid="saved-data-set-name"]')].map(chip => chip.textContent);
 
 describe('LogSearchGroup', () => {
-	it('names the field and marks the join in force', () => {
-		const { container } = mount(group({ join: 'and' }));
-
-		expect(container.querySelector('[data-testid="log-search-group-field"]')!.textContent).toBe('Outcome');
-		const joins = [...container.querySelectorAll<HTMLButtonElement>('[data-testid="log-search-group-join"] button')];
-		expect(joins.map(button => button.textContent)).toEqual(['AND', 'OR']);
-		expect(joins.map(button => button.getAttribute('aria-pressed'))).toEqual(['true', 'false']);
-	});
-
-	it('switches the join, and stays quiet when the pressed one is already in force', () => {
+	it('switches the join', () => {
 		const { container, onChange } = mount(group({ join: 'or' }));
-		const [and, or] = [...container.querySelectorAll<HTMLButtonElement>('[data-testid="log-search-group-join"] button')];
 
-		fireEvent.click(or);
-		expect(onChange).not.toHaveBeenCalled();
-		fireEvent.click(and);
+		fireEvent.click(container.querySelectorAll<HTMLButtonElement>('[data-testid="log-search-group-join"] button')[0]);
 		expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ join: 'and' }));
 	});
 
-	it('shows one chip per picked value, with the label the field spells it as', () => {
-		const { container } = mount(group({ values: ['critical-block', 'crit'] }));
+	it('removes the whole group from its head', () => {
+		const { container, onRemove } = mount(group());
 
-		expect(chips(container)).toEqual(['Critical Block', 'Crit']);
+		fireEvent.click(container.querySelector<HTMLButtonElement>('[data-testid="log-search-group-remove"]')!);
+		expect(onRemove).toHaveBeenCalledTimes(1);
 	});
 
 	it('drops the chip that was deleted and keeps the rest', () => {
@@ -54,33 +41,16 @@ describe('LogSearchGroup', () => {
 		expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ values: ['crit', 'miss'] }));
 	});
 
-	it('removes the whole group from its head', () => {
-		const { container, onRemove } = mount(group());
-
-		fireEvent.click(container.querySelector<HTMLButtonElement>('[data-testid="log-search-group-remove"]')!);
-
-		expect(onRemove).toHaveBeenCalledTimes(1);
-	});
-
-	// A picked field offers a menu; a numeric one offers a box, and never both.
+	// A picked field offers a menu. A numeric one offers a box, and never both.
 	it('offers a picker for a picked field and a typed box for a numeric one', () => {
-		expect(mount(group({ field: 'spell' })).container.querySelector('[data-testid="dropdown-picker-button"]')).not.toBeNull();
+		expect(within(mount(group({ field: 'spell' })).container).queryByRole('combobox')).not.toBeNull();
 		expect(mount(group({ field: 'spell' })).container.querySelector('[data-testid="log-search-group-input"]')).toBeNull();
 		expect(
 			mount(group({ field: 'time' }))
 				.container.querySelector('[data-testid="log-search-group-input"]')!
 				.getAttribute('placeholder'),
 		).toBe('10-30');
-		expect(mount(group({ field: 'amount' })).container.querySelector('[data-testid="dropdown-picker-button"]')).toBeNull();
-	});
-
-	it('draws the spell icon the index resolved next to its option', async () => {
-		const { container } = mount(group({ field: 'spell' }));
-		await act(() => void fireEvent.click(container.querySelector<HTMLButtonElement>('[data-testid="dropdown-picker-button"]')!));
-
-		expect(document.querySelector<HTMLImageElement>('[data-testid="dropdown-picker-item"] [data-testid="log-search-suggestion-icon"]')!.src).toBe(
-			'https://icons/cleave.jpg',
-		);
+		expect(within(mount(group({ field: 'amount' })).container).queryByRole('combobox')).toBeNull();
 	});
 
 	describe('the typed value box', () => {

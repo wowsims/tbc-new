@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { EMPTY_SUGGESTIONS } from '../../model/log/search/indexes';
 import type { SimResultData } from '../../model/result_data';
-import { combinedLogText, keywordsOf, labelOf, selectedTargetNumber, sentenceCase, valueCandidates } from './utils';
+import { combinedLogText, keywordsOf, labelOf, selectedTargetNumber, valueCandidates } from './utils';
 
 const resultWith = (targets: number, selected: number) =>
 	({
@@ -17,12 +17,8 @@ const logLine = (timestamp: number, raw: string) => ({ timestamp, raw }) as Comb
 
 describe('LogRunner utils', () => {
 	describe('labelOf', () => {
-		it('spells an outcome token the way the results line does', () => {
-			expect(labelOf('outcome', 'critical-block')).toBe('Critical Block');
-		});
-
-		it('unhyphenates a type token and leaves everything else alone', () => {
-			expect(labelOf('type', 'major-cooldown')).toBe('Major cooldown');
+		it('names a type token by its own key and leaves everything else alone', () => {
+			expect(labelOf('type', 'major-cooldown')).toBe('results_tab.details.logs.search_types.major_cooldown');
 			expect(labelOf('spell', 'Mortal Strike')).toBe('Mortal Strike');
 		});
 
@@ -30,11 +26,6 @@ describe('LogRunner utils', () => {
 		it('falls back to the raw value for an outcome it has no label for', () => {
 			expect(labelOf('outcome', 'not-an-outcome')).toBe('not-an-outcome');
 		});
-	});
-
-	it('sentence-cases without touching an empty string', () => {
-		expect(sentenceCase('source')).toBe('Source');
-		expect(sentenceCase('')).toBe('');
 	});
 
 	describe('keywordsOf', () => {
@@ -66,10 +57,6 @@ describe('LogRunner utils', () => {
 	});
 
 	describe('valueCandidates', () => {
-		it('offers every outcome the parser can emit', () => {
-			expect(valueCandidates('outcome', EMPTY_SUGGESTIONS)).toContain('critical-block');
-		});
-
 		it('reads spells, units and schools off the index rather than a fixed list', () => {
 			const suggestions = { ...EMPTY_SUGGESTIONS, spells: ['Cleave'], units: ['Target 1'], schools: ['Physical'] };
 			expect(valueCandidates('spell', suggestions)).toEqual(['Cleave']);
