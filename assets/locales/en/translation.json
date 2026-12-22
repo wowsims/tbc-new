@@ -285,6 +285,9 @@
 			"debuffs": "Debuffs",
 			"reforge_settings": "Suggest Gem Settings"
 		},
+		"action_names": {
+			"attack": "Attack"
+		},
 		"release_info": {
 			"built": "Built {{date}}",
 			"commit_link": "View commit {{commit}} on GitHub",
@@ -2562,6 +2565,11 @@
 			"sim_1_death": "Simulate a Death",
 			"all_targets": "All Targets",
 			"target_number": "Target {{number}}",
+			"healer_target": "Healer",
+			"heal_target_number": "Heal Target {{number}}",
+			"group_ranks": "Group ranks",
+			"show_names": "Show names",
+			"pets": "Pets",
 			"damage": {
 				"dps_histogram": "DPS Histogram"
 			},
@@ -2602,6 +2610,26 @@
 					"showAll": "Show all",
 					"toggle": "Toggle hidden rows"
 				},
+				"gcd": "GCD",
+				"hide_row": "Hide row",
+				"hide_row_named": "Hide {{row}}",
+				"sections": {
+					"player": "Player",
+					"target_casts": "{{target}} - Casts",
+					"target_debuffs": "{{target}} - Debuffs"
+				},
+				"cast_tooltip": {
+					"window": "{{spell}} from {{start}}s to {{end}}s",
+					"cancelled": "(Cancelled after {{time}}s)",
+					"cast_and_gcd_time": "({{castTime}}s, {{gcdTime}}s GCD Time)",
+					"gcd_time": "({{gcdTime}}s GCD Time)",
+					"travel_time": "+ {{time}}s travel time",
+					"stack_at": "{{casts}} casts at {{time}}s",
+					"stack_range": "{{casts}} casts from {{start}}s to {{end}}s",
+					"total": "Total: {{total}} ({{dpet}} DPET)"
+				},
+				"delay_tooltip": "Auto delayed by {{delay}}, was ready at {{readyAt}}",
+				"gcd_tooltip": "{{spell}} — {{gcd}}s GCD ({{start}}s → {{end}}s)",
 				"show_versus": "Show versus bonuses",
 				"versus": {
 					"header": "Versus {{target}}",
@@ -2628,6 +2656,56 @@
 					"none": "No filters",
 					"active": "{{count}} active",
 					"clear": "Clear filters"
+				},
+				"search_join": {
+					"and": "AND",
+					"or": "OR"
+				},
+				"search_fields": {
+					"source": "Source",
+					"target": "Target",
+					"spell": "Spell",
+					"type": "Type",
+					"school": "School",
+					"outcome": "Outcome",
+					"time": "Time",
+					"amount": "Amount"
+				},
+				"search_types": {
+					"damage": "Damage",
+					"heal": "Heal",
+					"shield": "Shield",
+					"resource": "Resource",
+					"aura": "Aura",
+					"buff": "Buff",
+					"cast": "Cast",
+					"delay": "Delay",
+					"major_cooldown": "Major cooldown",
+					"stat_change": "Stat change",
+					"debug": "Debug"
+				},
+				"lines": {
+					"threat": "({{threat}} Threat)",
+					"resource_spent": "Spent <amount>{{amount}} {{resource}}</amount> from <action/>. ({{before}} → {{after}})",
+					"resource_gained": "Gained <amount>{{amount}} {{resource}}</amount> from <action/>. ({{before}} → {{after}})",
+					"health_lost": "Lost <amount>{{amount}} {{resource}}</amount> from <action/>. ({{before}} → {{after}})",
+					"health_recovered": "Recovered <amount>{{amount}} {{resource}}</amount> from <action/>. ({{before}} → {{after}})",
+					"aura_gained": "Aura gained: <action/>.",
+					"aura_faded": "Aura faded: <action/>.",
+					"aura_refreshed": "Aura refreshed: <action/>.",
+					"aura_stacks": "<action/> stacks: {{from}} → {{to}}.",
+					"major_cooldown": "Major cooldown used: <action/>.",
+					"cast_began": "Casting <action/> (Cast time: {{castTime}}s, Cost: {{cost}} Mana).",
+					"cast_cancelled": "Cancelled <action/> after {{time}}s.",
+					"cast_completed": "Completed cast {{spell}}.",
+					"auto_delay": "<action/> delayed by {{delay}}, was ready at {{readyAt}}.",
+					"spell_queued": "Queueing <action/> to cast at {{fireAt}}.",
+					"cast_failed": "Failed to cast <action/>: {{reason}}.",
+					"pushback_channeling": "<action/> lost {{pushback}} while channeling due to pushback.",
+					"pushback_casting": "<action/> pushed back {{pushback}} while casting.",
+					"stats_gained": "Gained {{stats}} from <action/>.",
+					"stats_lost": "Lost {{stats}} from fading <action/>.",
+					"cast": "Casting {{spell}} (Cast time = {{castTime}}s)."
 				}
 			},
 			"tabs": {
@@ -2647,6 +2725,7 @@
 				"threat_done": "Threat done",
 				"healing_done": "Healing done",
 				"casts": "Casts",
+				"events": "Events",
 				"avg_cast": "Avg Cast",
 				"hits": "Hits",
 				"avg_hit": "Avg Hit",
@@ -2726,6 +2805,12 @@
 				"parry": "Parry",
 				"dodge": "Dodge",
 				"threat": "Threat",
+				"crit": "Crit",
+				"suppressed_crit": "Suppressed Crit",
+				"crush": "Crush",
+				"glance": "Glance",
+				"block": "Block",
+				"critical_block": "Critical Block",
 				"shield": "Shield"
 			},
 			"tooltip_table": {
@@ -2736,7 +2821,16 @@
 				"max": "Max",
 				"amount": "Amount",
 				"per_cast": "Per Cast",
-				"per_hit": "Per Hit"
+				"per_hit": "Per Hit",
+				"ticks": "Ticks"
+			},
+			"unit": "Unit",
+			"damage_result": {
+				"healed": "Healed",
+				"shielded": "Shielded",
+				"health_amount": "for <amount>{{amount}} health</amount><resist/>.",
+				"damage_amount": "for <amount>{{amount}} damage<school/></amount><resist/>.",
+				"resist": "({{percent}}% Resist)"
 			},
 			"custom_metrics_group": "Spec metrics"
 		}
@@ -3136,6 +3230,7 @@
 			"profession_requirement": "{{itemName}} requires {{professionName}}, but it is not selected.",
 			"too_many_jc_gems": "Only 2 Jewelcrafting Gems are allowed, but {{count}} are equipped.",
 			"unspent_talent_points": "You have {{count}} unspent talent point(s).",
+			"broken_talents": "These talents are missing their tier or prerequisite points, so the build is not possible in game. The sim still applies them: {{talents}}.",
 			"custom_ep_not_enabled": "Detected custom EPs. Enable \"Use custom EP Weights\" in the Suggest Gems settings to use them for gemming."
 		},
 		"buttons": {
