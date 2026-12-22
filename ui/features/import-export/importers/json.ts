@@ -8,7 +8,7 @@ import { individualSimSettingsCategories } from '@sim/state/serialization';
 import { withViewerStatFilters } from '@sim/state/stat_filter_sharing';
 
 import { IMPORT_EXPORT_ICONS } from '../icons';
-import { loadBatchLeftovers, loadImportedSettings } from './load_imported_settings';
+import { loadBatchLeftovers, loadImportedSettings, nothingForPage } from './load_imported_settings';
 import type { ImporterDefinition } from './types';
 
 export const JSON_IMPORTER: ImporterDefinition = {
@@ -28,6 +28,7 @@ export const JSON_IMPORTER: ImporterDefinition = {
 		// An empty list reads as every category, so an export that carries none is refused rather than applied.
 		const categories = individualSimSettingsCategories(proto);
 		if (!categories.length) throw new Error(i18n.t('import.json.error_nothing_to_import'));
+		if (nothingForPage(host, categories)) throw new Error(i18n.t('import.json.error_nothing_here'));
 		loadImportedSettings(host, withViewerStatFilters(proto, host.sim), categories);
 	},
 };

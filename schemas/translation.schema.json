@@ -10396,10 +10396,22 @@
 						},
 						"error_nothing_to_import": {
 							"type": "string"
+						},
+						"error_nothing_here": {
+							"type": "string"
 						}
 					},
 					"additionalProperties": false,
-					"required": ["title", "description", "instructions", "upload_button", "import_button", "error_invalid_json", "error_nothing_to_import"]
+					"required": [
+						"title",
+						"description",
+						"instructions",
+						"upload_button",
+						"import_button",
+						"error_invalid_json",
+						"error_nothing_to_import",
+						"error_nothing_here"
+					]
 				},
 				"wowhead": {
 					"type": "object",

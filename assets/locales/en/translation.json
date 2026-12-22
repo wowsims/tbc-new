@@ -2920,7 +2920,8 @@
 			"upload_button": "Upload File",
 			"import_button": "Import",
 			"error_invalid_json": "Please use a valid JSON object.",
-			"error_nothing_to_import": "Nothing to import: this JSON carries no settings."
+			"error_nothing_to_import": "Nothing to import: this JSON carries no settings.",
+			"error_nothing_here": "The JSON holds only an encounter or an Upgrades selection, which this page does not import."
 		},
 		"wowhead": {
 			"title": "Wowhead Import",
