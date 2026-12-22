@@ -90,8 +90,9 @@ func newGeneratorFromRequest(request *proto.BulkSimRequest) (*bulkSimCandidateGe
 	return newBulkSimCandidateGenerator(request, player)
 }
 
+// A Builds request's bulk settings carry its stat constraints alone, so it is never generated for.
 func EnsureBulkSimCandidatesGenerated(request *proto.BulkSimRequest) error {
-	if request == nil || request.GetBulkSettings() == nil || len(request.GetCandidates()) > 0 {
+	if request == nil || request.GetBulkSettings() == nil || len(request.GetCandidates()) > 0 || request.GetBaselineFromCandidates() {
 		return nil
 	}
 	if request.GetBaseRequest() == nil || request.GetBaseRequest().GetRaid() == nil {

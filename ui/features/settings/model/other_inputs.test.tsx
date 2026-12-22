@@ -99,6 +99,37 @@ describe('range tops', () => {
 
 		expect(player[setMax].mock.calls).toEqual([[150], [0], [300]]);
 	});
+
+	// The store does not ring for a write that leaves the top where it was, so a second top below the base, lifted
+	// to the same base again, is never notified: the field still has to show the stored top, not what was typed.
+	it.each([
+		['Input Delay', InputDelayMax, 'getReactionTime', 'getReactionTimeMax', 'setReactionTimeMax'],
+		['Channel Clip Delay', ChannelClipDelayMax, 'getChannelClipDelay', 'getChannelClipDelayMax', 'setChannelClipDelayMax'],
+	] as const)('the %s top field shows the stored top after each lift', (_name, config, getBase, getMax, setMax) => {
+		let max = 350;
+		const player = {
+			[getBase]: () => 150,
+			[getMax]: () => max,
+			[setMax]: (value: number) => {
+				if (value === max) return;
+				max = value;
+				source.notify();
+			},
+		} as any;
+		render(
+			<SimHostProvider host={fakeHost({ player })}>
+				<NumberPicker modObject={player} config={config} />
+			</SimHostProvider>,
+		);
+
+		commit('100');
+		expect(max).toBe(150);
+		expect(input().value).toBe('150');
+
+		commit('40');
+		expect(max).toBe(150);
+		expect(input().value).toBe('150');
+	});
 });
 
 describe('range bases', () => {

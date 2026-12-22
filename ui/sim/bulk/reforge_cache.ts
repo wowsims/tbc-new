@@ -8,7 +8,7 @@ import type { Player } from '../player/player';
 import { Database } from '../proto/database';
 import { Gear } from '../proto/gear';
 import { getReforgeCacheGearKey } from '../proto/items';
-import { getReforgeConfigHash } from '../state/reforge_request';
+import { getReforgeConfigHash, type ReforgeKeyBuild } from '../state/reforge_request';
 import { sleep } from '../utils/misc';
 import { throwIfAborted } from './utils';
 
@@ -33,6 +33,8 @@ export type BulkSimReforgeCacheProgress = {
 
 type BulkSimReforgeCacheContext = {
 	player: Player<any>;
+	/** A Builds request's talents, bonus stats and settings, which key its solves in place of the live ones. */
+	build?: ReforgeKeyBuild;
 	gearSets?: Gear[];
 	candidateSpecs?: EquipmentSpec[];
 	candidateGearKeys?: string[];
@@ -48,6 +50,7 @@ type BulkSimReforgeCacheContext = {
 
 export async function getBulkSimReforgeCacheData({
 	player,
+	build,
 	gearSets,
 	candidateSpecs,
 	candidateGearKeys,
@@ -66,7 +69,7 @@ export async function getBulkSimReforgeCacheData({
 	}
 
 	const cache = ReforgeGearCache.get(player.getPlayerSpec(), player.sim.env);
-	const configHash = await getReforgeConfigHash({ player, reforgeRequest, raidBuffs, partyBuffs, debuffs });
+	const configHash = await getReforgeConfigHash({ player, build, reforgeRequest, raidBuffs, partyBuffs, debuffs });
 	const frozenItemSlots =
 		reforgeRequest.settings?.freezeItemSlots && reforgeRequest.settings.frozenItemSlots.length ? reforgeRequest.settings.frozenItemSlots : undefined;
 	const totalCandidates = candidateSpecs?.length ?? gearSets!.length;

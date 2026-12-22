@@ -101,16 +101,24 @@ export const laneRequestOf = (base: RaidSimRequest, gear: EquipmentSpec | undefi
 	return { ...base, raid: { ...raid, parties: [{ ...party, players: [{ ...player, equipment, consumables }, ...players] }, ...parties] } };
 };
 
+// The base request with its bulk player in `gear`, sharing every other message.
+const withBaselineGear = (base: RaidSimRequest, gear: EquipmentSpec): RaidSimRequest => {
+	const raid = base.raid!;
+	const [party, ...parties] = raid.parties;
+	const [player, ...players] = party.players;
+	return { ...base, raid: { ...raid, parties: [{ ...party, players: [{ ...player, equipment: gear }, ...players] }, ...parties] } };
+};
+
 // What the ranking reads of a block: the raid's DPS by iteration.
 const rankingBlockOf = (lane: number, result: RaidSimResult): BulkRankingBlock =>
 	BulkRankingBlock.create({ lane, values: result.raidMetrics?.dps?.allValues ?? [] });
 
 /**
  * Batch in the browser, as runBulkSim in sim/core/bulk/bulk_sim.go runs it natively. The gem optimizer's pre-pass gems the
- * candidates first, then the stat constraints drop those whose final stats fail them, and only then does the ranking
- * open, on the survivors: the baseline and every survivor as lanes of one run on runLanes, each round decided by the
- * ranking in a session that worker 0 holds for the run. The session gets each block's values alone, and the round that
- * ends the ranking carries the result.
+ * candidates first, then the stat constraints drop those whose final stats fail them, a Builds request takes its
+ * baseline from the survivors, and only then does the ranking open, on the survivors: the baseline and every survivor as
+ * lanes of one run on runLanes, each round decided by the ranking in a session that worker 0 holds for the run. The
+ * session gets each block's values alone, and the round that ends the ranking carries the result.
  */
 export const runConcurrentBulkSim = async (
 	request: BulkSimRequest,
@@ -141,18 +149,35 @@ export const runConcurrentBulkSim = async (
 	if (constraintResult.error) return makeAndSendBulkSimError(constraintResult.error, onProgress, optimizedCandidates);
 	const survivors = constraintResult.candidates.map(candidate => BulkGearCandidate.create(candidate));
 	// As bulkSimConstraintCounts in sim/core/bulk/bulk_sim.go: a gear set wearing the baseline's items is checked but not
-	// counted. The gem pre-pass keeps the equipped combination only when it regems it, which the constraints decide.
-	const baselineKey = getGearIdentityKey(request.baseRequest!.raid!.parties[0].players[0].equipment!);
+	// counted. The gem pre-pass keeps the equipped combination only when it regems it, which the constraints decide. A
+	// Builds request's baseline is one of its candidates, so it counts every candidate.
+	const baselineKey = request.baselineFromCandidates ? null : getGearIdentityKey(request.baseRequest!.raid!.parties[0].players[0].equipment!);
 	const counted = (candidates: ConcurrentBulkSimCandidate[]) => candidates.filter(candidate => getGearIdentityKey(candidate.gear) !== baselineKey).length;
 	const constrained = !!request.bulkSettings?.statConstraints.length;
 	const checkedByConstraints = constrained ? counted(gemmed) : 0;
 	const skippedByConstraints = constrained ? checkedByConstraints - counted(constraintResult.candidates) : 0;
 
-	// 3. The ranking, of the survivors alone. The session reads the run's seed from the request, so a seed of 0 is drawn
+	// 3. A Builds request's baseline, as runBulkSim promotes it: the lowest-index survivor, whose gear the base request's
+	// stands in for. With none, the request ranks nothing.
+	let baselineRequest = request.baseRequest!;
+	let baselineIndex = -1;
+	if (request.baselineFromCandidates) {
+		if (!survivors.length) {
+			const result = BulkSimResult.create({ optimizedCandidates, checkedByConstraints, skippedByConstraints });
+			onProgress(ProgressMetrics.create({ rankingStep: BulkRankingStep.BulkRankingStepComplete, finalBulkSimResult: result }));
+			return result;
+		}
+		const promoted = survivors.reduce((lowest, candidate) => (candidate.index < lowest.index ? candidate : lowest));
+		survivors.splice(survivors.indexOf(promoted), 1);
+		baselineIndex = promoted.index;
+		baselineRequest = withBaselineGear(baselineRequest, promoted.gear!);
+	}
+
+	// 4. The ranking, of the survivors alone. The session reads the run's seed from the request, so a seed of 0 is drawn
 	// here, once.
-	const simOptions = request.baseRequest!.simOptions!;
+	const simOptions = baselineRequest.simOptions!;
 	const base: RaidSimRequest = {
-		...request.baseRequest!,
+		...baselineRequest,
 		requestId: request.requestId,
 		simOptions: { ...simOptions, randomSeed: simOptions.randomSeed || BigInt(Date.now()), debug: false, debugFirstIteration: false, saveAllValues: true },
 	};
@@ -209,6 +234,7 @@ export const runConcurrentBulkSim = async (
 		const result = last?.result;
 		if (!result) return makeAndSendBulkSimError('The ranking ended with no result.', onProgress, optimizedCandidates);
 		result.optimizedCandidates = optimizedCandidates;
+		if (result.baseline) result.baseline.candidateIndex = baselineIndex;
 		result.checkedByConstraints = checkedByConstraints;
 		result.skippedByConstraints = skippedByConstraints;
 		result.timings!.totalSeconds = (Date.now() - startedAt) / 1000;

@@ -509,6 +509,48 @@ describe('runConcurrentBulkSim before the ranking', () => {
 		expect(result).toMatchObject({ skippedByConstraints: 0, checkedByConstraints: 4 });
 	});
 
+	// A Batch Builds request sends its first gear set as a stand-in baseline and every gear set as a candidate.
+	const buildsRequest = () => {
+		const request = constrainedRequest();
+		request.baselineFromCandidates = true;
+		request.baseRequest!.raid!.parties[0].players[0].equipment = gearOf(101);
+		return request;
+	};
+
+	it('takes a Builds request’s baseline from the lowest-index gemmed candidate the constraints keep, and counts every candidate', async () => {
+		gemEveryCandidate();
+		vi.mocked(filterBulkSimCandidatesByConstraints).mockImplementation(async (_request, candidates) => ({
+			candidates: candidates.filter(candidate => candidate.index !== 40),
+			skipped: 1,
+		}));
+		const ranked = BulkSimResult.create({ ...finalResult(), baseline: { candidateIndex: -1 } });
+		const { workerPool, opened } = makePool(2, () => ({ leave: [0, 1, 2], end: true, result: ranked }));
+
+		const result = await runConcurrentBulkSim(buildsRequest(), workerPool, () => {}, newSignals());
+
+		expect(result.error).toBeUndefined();
+		const sent = opened[0].request.request!;
+		expect(sent.baseRequest!.raid!.parties[0].players[0].equipment).toEqual(gemmed(gearOf(102)));
+		expect(sent.candidates.map(candidate => candidate.index)).toEqual([42, 43]);
+		expect(result.baseline!.candidateIndex).toBe(41);
+		expect(result).toMatchObject({ skippedByConstraints: 1, checkedByConstraints: 4 });
+	});
+
+	it('ends a Builds request whose every candidate failed a constraint with the counts and no ranking', async () => {
+		gemEveryCandidate();
+		vi.mocked(filterBulkSimCandidatesByConstraints).mockResolvedValue({ candidates: [], skipped: 4 });
+		const { workerPool, opened } = makePool(2, threeRounds);
+		const progress: ProgressMetrics[] = [];
+
+		const result = await runConcurrentBulkSim(buildsRequest(), workerPool, pm => progress.push(pm), newSignals());
+
+		expect(opened).toEqual([]);
+		expect(result.error).toBeUndefined();
+		expect(result.baseline).toBeUndefined();
+		expect(result).toMatchObject({ optimizedCandidates: optimized, skippedByConstraints: 4, checkedByConstraints: 4 });
+		expect(progress.at(-1)).toMatchObject({ rankingStep: BulkRankingStep.BulkRankingStepComplete, finalBulkSimResult: result });
+	});
+
 	it('refuses a setting that cannot finish before the gem pre-pass, as natively before the candidates are generated', async () => {
 		for (const simOptions of [
 			SimOptions.create({ iterations: 0, randomSeed: SEED }),

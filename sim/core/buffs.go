@@ -1342,7 +1342,6 @@ func drumsSpellConfig(character *Character, drum proto.Drums, isExternal bool) S
 		actionID = ActionID{SpellID: 35475}
 	case proto.Drums_GreaterDrumsOfRestoration, proto.Drums_LesserDrumsOfRestoration:
 		drumLabel = "Drums of Restoration"
-		drumStats = stats.Stats{stats.MP5: 200}
 		duration = time.Second * 15
 		actionID = ActionID{SpellID: 35478}
 	}
@@ -1353,6 +1352,23 @@ func drumsSpellConfig(character *Character, drum proto.Drums, isExternal bool) S
 	}
 
 	aura := character.NewTemporaryStatsAura(drumLabel, actionID, drumStats, duration)
+
+	isRestoration := drum == proto.Drums_GreaterDrumsOfRestoration || drum == proto.Drums_LesserDrumsOfRestoration
+	if isRestoration && character.HasManaBar() {
+		// The periodic energize of 35478: 120 mana every 3 sec for its 15 sec (SpellEffect 854124, aura 24, period
+		// 3000, base 119 + 1). It is not MP5: no regen multiplier scales it and it ticks on its own timer, not the
+		// regen's. Its row is an energize buff's, which makes no mana gain threat, as the MP5 it was did not.
+		manaMetrics := character.regenBuffMetrics(actionID)
+		aura.ApplyOnGain(func(_ *Aura, sim *Simulation) {
+			StartPeriodicAction(sim, PeriodicActionOptions{
+				Period:   time.Second * 3,
+				NumTicks: 5,
+				OnAction: func(sim *Simulation) {
+					character.AddMana(sim, 120, manaMetrics)
+				},
+			})
+		})
+	}
 
 	tinnitus := character.GetOrRegisterAura(Aura{
 		Label:    TinnitusAuraLabel,

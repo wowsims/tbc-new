@@ -1659,6 +1659,7 @@
         "curse_of_recklessness": {"spellId": 27226, "registeredBy": ["warlock"]},
         "curse_of_the_elements": {"spellId": 27228, "registeredBy": ["warlock"]},
         "death_coil": {"spellId": 27223, "registeredBy": ["warlock"]},
+        "death_coil_tag99996": {"spellId": 27223, "tag": 99996, "registeredBy": ["warlock"], "uncastable": true},
         "drain_life": {"spellId": 27220, "registeredBy": ["warlock"]},
         "drain_life_tag99996": {"spellId": 27220, "tag": 99996, "registeredBy": ["warlock"], "uncastable": true},
         "greater_blessing_of_sanctuary": {"spellId": 27169, "registeredBy": ["warlock"], "uncastable": true},
@@ -1846,6 +1847,7 @@
         "demoralizing_shout": {"spellId": 25203, "registeredBy": ["dps_warrior", "protection_warrior"]},
         "devastate": {"spellId": 30022, "registeredBy": ["dps_warrior", "protection_warrior"]},
         "execute": {"spellId": 25236, "registeredBy": ["dps_warrior", "protection_warrior"]},
+        "execute_tag1": {"spellId": 25236, "tag": 1, "registeredBy": ["dps_warrior", "protection_warrior"], "uncastable": true},
         "gift_of_the_naaru": {"spellId": 28880, "registeredBy": ["dps_warrior", "protection_warrior"]},
         "greater_blessing_of_sanctuary": {"spellId": 27169, "registeredBy": ["dps_warrior", "protection_warrior"], "uncastable": true},
         "hamstring": {"spellId": 25212, "registeredBy": ["dps_warrior", "protection_warrior"]},
@@ -17421,7 +17423,7 @@
       "arcane_might": {"spellId": 31037, "registeredBy": ["balance_druid", "dps_priest", "dps_warrior", "elemental_shaman", "enhancement_shaman", "feral_bear_druid", "feral_cat_druid", "healer_priest", "holy_paladin", "hunter", "mage", "protection_paladin", "protection_warrior", "restoration_druid", "restoration_shaman", "retribution_paladin", "rogue", "warlock"]},
       "argent_dawn": {"spellId": 17351, "registeredBy": ["balance_druid", "dps_priest", "dps_warrior", "elemental_shaman", "enhancement_shaman", "feral_bear_druid", "feral_cat_druid", "healer_priest", "holy_paladin", "hunter", "mage", "protection_paladin", "protection_warrior", "restoration_druid", "restoration_shaman", "retribution_paladin", "rogue", "warlock"]},
       "argussian_compass": {"spellId": 39228, "registeredBy": ["balance_druid", "dps_priest", "dps_warrior", "elemental_shaman", "enhancement_shaman", "feral_bear_druid", "feral_cat_druid", "healer_priest", "holy_paladin", "hunter", "mage", "protection_paladin", "protection_warrior", "restoration_druid", "restoration_shaman", "retribution_paladin", "rogue", "warlock"]},
-      "armor_shatter": {"spellId": 16928, "registeredBy": ["balance_druid", "dps_priest", "dps_warrior", "elemental_shaman", "enhancement_shaman", "feral_bear_druid", "feral_cat_druid", "healer_priest", "holy_paladin", "hunter", "mage", "protection_paladin", "protection_warrior", "restoration_druid", "restoration_shaman", "retribution_paladin", "rogue", "warlock"]},
+      "armor_shatter": {"spellId": 16928, "registeredBy": []},
       "ascendance": {"spellId": 28200, "registeredBy": ["balance_druid", "dps_priest", "dps_warrior", "elemental_shaman", "enhancement_shaman", "feral_bear_druid", "feral_cat_druid", "healer_priest", "holy_paladin", "hunter", "mage", "protection_paladin", "protection_warrior", "restoration_druid", "restoration_shaman", "retribution_paladin", "rogue", "warlock"]},
       "ascendance_28204": {"spellId": 28204, "registeredBy": ["balance_druid", "dps_priest", "dps_warrior", "elemental_shaman", "enhancement_shaman", "feral_bear_druid", "feral_cat_druid", "healer_priest", "holy_paladin", "hunter", "mage", "protection_paladin", "protection_warrior", "restoration_druid", "restoration_shaman", "retribution_paladin", "rogue", "warlock"]},
       "attack_power_40": {"spellId": 41832, "registeredBy": ["balance_druid", "dps_priest", "dps_warrior", "elemental_shaman", "enhancement_shaman", "feral_bear_druid", "feral_cat_druid", "healer_priest", "holy_paladin", "hunter", "mage", "protection_paladin", "protection_warrior", "restoration_druid", "restoration_shaman", "retribution_paladin", "rogue", "warlock"]},
@@ -17649,6 +17651,7 @@
       "vigilance_of_the_colossus": {"spellId": 33090, "registeredBy": ["balance_druid", "dps_priest", "dps_warrior", "elemental_shaman", "enhancement_shaman", "feral_bear_druid", "feral_cat_druid", "healer_priest", "holy_paladin", "hunter", "mage", "protection_paladin", "protection_warrior", "restoration_druid", "restoration_shaman", "retribution_paladin", "rogue", "warlock"], "uncastable": true}
     },
     "target_aura": {
+      "armor_shatter": {"spellId": 16928, "registeredBy": ["balance_druid", "dps_priest", "dps_warrior", "elemental_shaman", "enhancement_shaman", "feral_bear_druid", "feral_cat_druid", "healer_priest", "holy_paladin", "hunter", "mage", "protection_paladin", "protection_warrior", "restoration_druid", "restoration_shaman", "retribution_paladin", "rogue", "warlock"]},
       "deathfrost": {"spellId": 46629, "registeredBy": ["balance_druid", "dps_priest", "dps_warrior", "elemental_shaman", "enhancement_shaman", "feral_bear_druid", "feral_cat_druid", "healer_priest", "holy_paladin", "hunter", "mage", "protection_paladin", "protection_warrior", "restoration_druid", "restoration_shaman", "retribution_paladin", "rogue", "warlock"]},
       "magic_disruption": {"spellId": 36478, "registeredBy": ["balance_druid", "dps_priest", "dps_warrior", "elemental_shaman", "enhancement_shaman", "feral_bear_druid", "feral_cat_druid", "healer_priest", "holy_paladin", "hunter", "mage", "protection_paladin", "protection_warrior", "restoration_druid", "restoration_shaman", "retribution_paladin", "rogue", "warlock"]},
       "shadow_cage": {"spellId": 30168, "registeredBy": ["balance_druid", "dps_priest", "dps_warrior", "elemental_shaman", "enhancement_shaman", "feral_bear_druid", "feral_cat_druid", "healer_priest", "holy_paladin", "hunter", "mage", "protection_paladin", "protection_warrior", "restoration_druid", "restoration_shaman", "retribution_paladin", "rogue", "warlock"]},

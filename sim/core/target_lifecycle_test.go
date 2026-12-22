@@ -333,7 +333,7 @@ func TestChannelEndsWhenItsTargetGoesDown(t *testing.T) {
 	}{
 		{"disabled keeping its debuffs", func(sim *Simulation, target *Target) { target.Disable(sim, false) }},
 		{"disabled clearing its debuffs", func(sim *Simulation, target *Target) { target.Disable(sim, true) }},
-		{"by dying", func(sim *Simulation, target *Target) { target.Die(sim, 0) }},
+		{"by dying", func(sim *Simulation, target *Target) { target.Die(sim) }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			sim, fw, spell, ticks := setupTickCounter(lifecycleDot(910300, "Channel", SpellFlagChanneled|SpellFlagAPL))

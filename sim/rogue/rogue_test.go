@@ -106,7 +106,7 @@ func TestDirtyDeedsFollowsTheStrikesTarget(t *testing.T) {
 	}
 }
 
-// Remorseless Attacks comes with a death the raid gets the kill for and adds 40% crit to the next Sinister Strike,
+// Remorseless Attacks comes with a death that is the rogue's kill and adds 40% crit to the next Sinister Strike,
 // Hemorrhage, Backstab, Mutilate, Ambush or Ghostly Strike, whose cast spends it. A death with no kill credit grants
 // nothing, and a finisher does not spend it.
 func TestRemorselessAttacksComesWithACreditedKill(t *testing.T) {
@@ -128,13 +128,13 @@ func TestRemorselessAttacksComesWithACreditedKill(t *testing.T) {
 	strike := rogue.SinisterStrike
 	base := strike.BonusCritPercent
 
-	dying.Die(sim, 0)
+	dying.Die(sim)
 	if buff.IsActive() {
 		t.Error("a death with no kill credit put up Remorseless")
 	}
 
 	dying.Enable(sim)
-	dying.Die(sim, 1)
+	dying.DieBy(sim, &rogue.Unit)
 	if got := strike.BonusCritPercent - base; !buff.IsActive() || buff.ActionID.SpellID != 14149 || math.Abs(got-40) > 1e-9 {
 		t.Fatalf("after a credited kill Remorseless is up %t as %v and adds %v crit to Sinister Strike, want up as 14149 and 40", buff.IsActive(), buff.ActionID, got)
 	}

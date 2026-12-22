@@ -53,7 +53,13 @@ export async function runCoreBulkSim(
 	bulkSettings?: BulkSettings,
 	overrides: BulkSimOverrides = {},
 ): Promise<{
+	/** Empty for a Builds request that kept no candidate, whose `baseline` is null. */
 	referenceDpsMetrics: DistributionMetrics;
+	/**
+	 * The gear the baseline ran in and the candidate it is, -1 for the sent baseline. A Builds request takes it from its
+	 * candidates, and it is null when the gem pre-pass and the stat constraints kept none, so nothing ran.
+	 */
+	baseline: TopGearResult | null;
 	topGearResults: TopGearResult[];
 	// Candidates dropped for failing a stat constraint, before any of them were simmed, out of the
 	// candidates the check examined.
@@ -103,13 +109,15 @@ export async function runCoreBulkSim(
 	if (!result || (result && 'type' in result)) {
 		throw new Error(result?.message);
 	}
-	if (!result.baseline?.dpsMetrics) {
+	const ranked = !!result.baseline?.dpsMetrics;
+	if (!ranked && !overrides.baselineFromCandidates) {
 		throw new Error('Bulk sim did not return baseline results.');
 	}
 
 	const topGearResults = result.topResults
 		.filter(topResult => topResult.gear && topResult.dpsMetrics)
 		.map(topResult => ({
+			candidateIndex: topResult.candidateIndex,
 			gear: context.simUI.sim.db.lookupEquipmentSpec(topResult.gear!),
 			dpsMetrics: cleanBulkDpsMetrics(topResult.dpsMetrics!),
 			pairedErrorToBaseline: topResult.pairedErrorToBaseline,
@@ -128,7 +136,14 @@ export async function runCoreBulkSim(
 	});
 
 	return {
-		referenceDpsMetrics: result.baseline.dpsMetrics,
+		referenceDpsMetrics: result.baseline?.dpsMetrics ?? DistributionMetrics.create(),
+		baseline: ranked
+			? {
+					candidateIndex: result.baseline!.candidateIndex,
+					gear: context.simUI.sim.db.lookupEquipmentSpec(result.baseline!.gear!),
+					dpsMetrics: result.baseline!.dpsMetrics!,
+				}
+			: null,
 		topGearResults,
 		skippedByConstraints: result.skippedByConstraints,
 		checkedByConstraints: result.checkedByConstraints,

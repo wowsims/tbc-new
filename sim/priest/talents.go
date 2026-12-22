@@ -525,7 +525,8 @@ func (priest *Priest) applyVampiricEmbrace() {
 	}
 
 	healPct := 0.15 + spellData.ImprovedVampiricEmbrace.FractionAt(priest.Talents.ImprovedVampiricEmbrace)
-	heal := priest.RegisterLeechHeal(core.SpellConfig{SpellID: 15286, SpellSchool: core.SpellSchoolShadow})
+	// Heals the priest's whole party, pets included (15290 targets the caster's party).
+	heal := priest.RegisterPartyLeechHeal(core.SpellConfig{SpellID: 15286, SpellSchool: core.SpellSchoolShadow})
 
 	veDebuffAuras := priest.NewEnemyAuraArray(func(target *core.Unit) *core.Aura {
 		aura := target.RegisterAura(core.Aura{

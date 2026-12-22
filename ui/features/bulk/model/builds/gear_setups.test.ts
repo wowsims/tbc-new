@@ -5,7 +5,7 @@ import { Gear } from '@sim/proto/gear';
 import { Stats } from '@sim/proto/stats';
 import { describe, expect, it, vi } from 'vitest';
 
-import { builtGearKey, bulkGearSetups } from './gear_setups';
+import { builtGearKey, bulkGearSetups, rowGearLabel } from './gear_setups';
 
 vi.mock('@i18n/config', () => ({ default: { t: (key: string) => key } }));
 
@@ -35,5 +35,15 @@ describe('gear setups', () => {
 				{ name: 'Rubies copy', gear: helmWith(RUBY, RUBY), bonusStats: new Stats() },
 			]).map(setup => setup.gearSet),
 		).toEqual(['Rubies', 'Mixed']);
+	});
+});
+
+describe('rowGearLabel', () => {
+	// The reference row and the live gear's regemmed copy both stand for no setup; only the gems tell them apart.
+	it('labels the regemmed copy of the live gear apart from the live gear as worn', () => {
+		const worn = helmWith(RUBY, RUBY);
+
+		expect(rowGearLabel({ gearSetup: null, gear: helmWith(RUBY, RUBY) }, worn)).toBe('bulk_tab.results.current_gear');
+		expect(rowGearLabel({ gearSetup: null, gear: helmWith(RUBY, GARNET) }, worn)).toBe('bulk_tab.results.current_gear_regemmed');
 	});
 });

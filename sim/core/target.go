@@ -233,6 +233,7 @@ func (target *Target) Enable(sim *Simulation) {
 
 	if !target.IsEnabled() {
 		target.enabled = true
+		target.lastDamagedBy = nil
 		sim.Encounter.addActiveTarget(target)
 		sim.Encounter.returnStrandedRaid(sim)
 	}

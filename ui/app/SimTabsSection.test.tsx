@@ -142,7 +142,7 @@ describe('SimTabsSection batch tab', () => {
 		expect(batchTab().getAttribute('aria-selected')).toBe('true');
 	});
 
-	it('switches to Builds from the hover menu, which shows the Builds columns and no Gear groups', async () => {
+	it('switches to Builds from the hover menu, which shows the Builds columns and only the gem and constraint group', async () => {
 		const player = mount({ powerTools: true });
 		await hover(batchTab());
 		expect(modeItems()).toEqual(['bulk-mode-gear', 'bulk-mode-builds']);
@@ -152,7 +152,7 @@ describe('SimTabsSection batch tab', () => {
 		expect(bulkState(player).mode).toBe('builds');
 		expect(loadStoredBulkMode(player)).toBe('builds');
 		expect(batchTab().getAttribute('aria-selected')).toBe('true');
-		expect(groups()).toEqual([]);
+		expect(groups()).toEqual(['bulk-settings-group-options-trigger']);
 		expect(screen.getByTestId('bulk-builds-column-builds')).toBeTruthy();
 		expect(screen.getByTestId('bulk-builds-column-encounters')).toBeTruthy();
 	});
