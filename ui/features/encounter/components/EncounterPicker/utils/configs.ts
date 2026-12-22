@@ -1,8 +1,8 @@
+import type { ChoiceFieldConfig } from '@features/inputs/components/ConnectedChoiceField';
 import i18n from '@i18n/config';
 import type { Player } from '@sim/player/player';
 import type { Encounter } from '@sim/raid/encounter';
 import type { Raid } from '@sim/raid/raid';
-import type { EnumPickerConfig } from '@ui-kit/EnumPicker/types';
 import type { NumberPickerConfig } from '@ui-kit/NumberPicker/types';
 
 import { trackEvent } from '../../../../../tracking/utils';
@@ -87,7 +87,7 @@ export const minBaseDamageConfig = (): NumberPickerConfig<Encounter> => ({
 		}),
 });
 
-export const presetEncounterConfig = (encounter: Encounter): EnumPickerConfig<Encounter> => {
+export const presetEncounterConfig = (encounter: Encounter): ChoiceFieldConfig<Encounter> => {
 	const presets = encounter.sim.db.getAllPresetEncounters();
 	return {
 		id: 'encounter-preset-encouter',

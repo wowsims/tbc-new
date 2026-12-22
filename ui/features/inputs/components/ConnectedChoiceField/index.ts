@@ -1,1 +1,2 @@
-export { ConnectedChoiceField, type ConnectedChoiceFieldProps } from './ConnectedChoiceField';
+export { ConnectedChoiceField } from './ConnectedChoiceField';
+export type { ChoiceFieldConfig, ConnectedChoiceFieldProps } from './types';
