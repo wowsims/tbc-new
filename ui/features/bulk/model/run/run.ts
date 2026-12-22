@@ -28,7 +28,7 @@ import { bulkEnchantPickEntries, bulkEnchantPickRuns } from '../builds/enchant_p
 import { bulkEncounterRuns, pickableBulkEncounters } from '../builds/encounters';
 import { dropsCachedItems, dropsUncachedSettings } from '../drops/cache';
 import { dropsCombinedCandidates, dropsCombinedGains, dropsCombinedSets } from '../drops/combined';
-import { dropsRequest, dropsRequestKey } from '../drops/request';
+import { dropsRequest, dropsSetupKey } from '../drops/request';
 import { dropsNamesOf, dropsZoneGroups } from '../drops/sources';
 import { createBulkSettingsProto } from '../gear/settings';
 import { BULK_MODE_FIELDS, bulkRunMode } from '../mode';
@@ -183,7 +183,7 @@ const calculateBulkCombinations = async (host: IndividualSimHost<any>, requestVe
 		// Builds counts off its plan. The stored count stays Gear's.
 		const drops = bulkRunMode(sim.getShowPowerTools(), bulkState(player).mode) === 'drops' ? dropsRequest(host) : null;
 		// Written before the first await, so the outdated notice follows an edit without waiting for the count's reply.
-		if (drops) patchBulkState(player, { dropsCurrentKey: dropsRequestKey(sim, drops) });
+		if (drops) patchBulkState(player, { dropsCurrentKey: dropsSetupKey(sim, drops) });
 		const bulkSettings = drops?.bulkSettings ?? gearRequestSettings(player);
 		const cached = drops ? await dropsCachedItems(sim, drops) : null;
 		const combinationCountResult = await sim.getBulkCombinationCount(cached ? dropsUncachedSettings(bulkSettings, cached) : bulkSettings);
@@ -543,11 +543,11 @@ const dropsModeRun = (host: IndividualSimHost<any>, current: CurrentBuild, runMe
 	const slice = bulkState(player);
 	const drops = dropsRequest(host);
 	const plan = gearModePlan(host, current, drops);
-	// The selected sources and items, the request's key and the side the request was built from. Its results group by the
+	// The selected sources and items, the request's setup key and the side the request was built from. Its results group by the
 	// sources and the side.
 	const runSources = slice.dropsSources;
 	const runSelected = drops.bulkSettings.items;
-	const runKey = dropsRequestKey(sim, drops);
+	const runKey = dropsSetupKey(sim, drops);
 	const runFaction = player.getFaction();
 	let combined: ReadonlyMap<string, BulkDropsCombined> | null = null;
 	let baseline: DropsBaseline | undefined;

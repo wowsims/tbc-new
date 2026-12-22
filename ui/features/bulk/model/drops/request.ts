@@ -1,6 +1,7 @@
 import type { BulkSettings } from '@generated/proto/api';
 import type { BulkSimOverrides } from '@sim/bulk/types';
 import { dropsCacheKey } from '@sim/cache/drops_cache';
+import { Gear } from '@sim/proto/gear';
 import { bulkState } from '@sim/settings/bulk_settings';
 import type { ReforgeOptimizeConfig, Sim } from '@sim/sim';
 import type { IndividualSimHost } from '@sim/sim_host';
@@ -38,10 +39,7 @@ export const dropsRequest = (host: IndividualSimHost<any>): DropsRequest => {
 	};
 };
 
-/**
- * The cache key of a request `dropsRequest` gave, whatever the cache's state, or null when the request cannot be built.
- * A run's results are outdated once the key differs from the one its request had.
- */
+/** The cache key of a request `dropsRequest` gave, whatever the cache's state, or null when the request cannot be built. */
 export const dropsRequestKey = (sim: Sim, { bulkSettings, overrides, reforgeConfig }: DropsRequest): string | null => {
 	try {
 		return dropsCacheKey(sim.makeBulkSimRequest(bulkSettings, overrides, reforgeConfig));
@@ -49,3 +47,10 @@ export const dropsRequestKey = (sim: Sim, { bulkSettings, overrides, reforgeConf
 		return null;
 	}
 };
+
+/**
+ * `dropsRequestKey` with the worn gear left out. A run's results are outdated once it differs from the run's, and
+ * `dropsStale` compares the gear itself, as the run's rows hold for the gear it started on and for its regemmed baseline.
+ */
+export const dropsSetupKey = (sim: Sim, request: DropsRequest): string | null =>
+	dropsRequestKey(sim, { ...request, overrides: { ...request.overrides, baselineGear: new Gear({}) } });

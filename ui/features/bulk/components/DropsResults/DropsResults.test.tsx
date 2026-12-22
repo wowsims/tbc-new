@@ -775,7 +775,7 @@ describe('DropsResults', () => {
 			expect(within(rowOf(MARK)).getAllByTestId('bulk-result-item')).toHaveLength(1);
 		});
 
-		it('equips the baseline’s gems from the note, whose button then goes', () => {
+		it('equips the baseline’s gems from the note, whose button then goes, and leaves the results as they are', () => {
 			mount({ patchResults: gemmed('regemmed') });
 			expect(note()!.textContent).toContain(`${RESULTS}.baseline_gems.regemmed`);
 
@@ -785,6 +785,7 @@ describe('DropsResults', () => {
 			expect(toastAdd).toHaveBeenCalledTimes(1);
 			act(() => patchKeyed(player.sim.store, 'players', 0, { gear }));
 			expect(screen.queryByTestId('drops-baseline-equip')).toBeNull();
+			expect(screen.getByTestId('drops-results').hasAttribute('data-stale')).toBe(false);
 		});
 
 		it('says so when the baseline’s gems leave the stat constraints out, and when no gems were found', () => {
