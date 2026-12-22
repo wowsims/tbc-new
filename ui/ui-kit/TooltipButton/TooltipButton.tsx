@@ -12,9 +12,18 @@ export interface TooltipButtonProps {
 	iconStyle?: IconProps['style'];
 	place?: TooltipPlace;
 	className?: string;
+	testId?: string;
 }
 
-export const TooltipButton = ({ tooltip, label, icon = 'question-circle', iconStyle = 'regular', place, className }: TooltipButtonProps) => {
+export const TooltipButton = ({
+	tooltip,
+	label,
+	icon = 'question-circle',
+	iconStyle = 'regular',
+	place,
+	className,
+	testId = 'tooltip-button',
+}: TooltipButtonProps) => {
 	const id = useId();
 	return (
 		<>
@@ -22,7 +31,7 @@ export const TooltipButton = ({ tooltip, label, icon = 'question-circle', iconSt
 				variant="link"
 				aria-label={label ?? (typeof tooltip === 'string' ? tooltip : undefined)}
 				className={clsx('flex items-center justify-center', className)}
-				data-testid="tooltip-button"
+				data-testid={testId}
 				{...tooltipAnchorProps(id)}>
 				<Icon name={icon} style={iconStyle} />
 			</Button>

@@ -1,5 +1,5 @@
 import i18n from '@i18n/config';
-import { Button, type ButtonVariant } from '@ui-kit/Button';
+import { Button, type ButtonSize, type ButtonVariant } from '@ui-kit/Button';
 import { useCopyToClipboard } from '@ui-kit/hooks/useCopyToClipboard';
 import { Icon } from '@ui-kit/Icon';
 import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
@@ -11,6 +11,9 @@ export interface CopyButtonProps {
 	getContent: () => string;
 	variant?: ButtonVariant | null;
 	className?: ClassValue;
+	size?: ButtonSize;
+	testId?: string;
+	disabled?: boolean;
 	text?: string;
 	tooltip?: string;
 	/** Fired after the copy is started — the no-clipboard branch included. */
@@ -22,7 +25,7 @@ export interface CopyButtonProps {
  * React caller of `useCopyToClipboard` writes by hand — and the copy itself: the check icon and
  * the "copied" label for 1500ms, further clicks ignored inside it.
  */
-export const CopyButton = ({ getContent, variant = null, className, text, tooltip, onCopied }: CopyButtonProps) => {
+export const CopyButton = ({ getContent, variant = null, className, text, tooltip, onCopied, size, testId = 'copy-button', disabled }: CopyButtonProps) => {
 	const { copy, copied } = useCopyToClipboard(getContent);
 	const tooltipId = useId();
 
@@ -42,7 +45,9 @@ export const CopyButton = ({ getContent, variant = null, className, text, toolti
 			<Button
 				variant={variant}
 				className={clsx(className)}
-				data-testid="copy-button"
+				data-testid={testId}
+				size={size}
+				disabled={disabled}
 				onClick={onClick}
 				{...(tooltip ? tooltipAnchorProps(tooltipId) : {})}>
 				<Icon name={copied ? 'check' : 'copy'} className="mr-1" />

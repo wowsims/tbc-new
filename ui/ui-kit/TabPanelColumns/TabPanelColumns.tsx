@@ -11,6 +11,7 @@ export interface TabPanelColumnsRootProps {
 	className?: string;
 	children?: ReactNode;
 	[key: string]: unknown;
+	testId?: string;
 }
 
 const ROOT_GAP_CLASSES: Record<TabPanelColumnsGap, string> = {
@@ -18,8 +19,11 @@ const ROOT_GAP_CLASSES: Record<TabPanelColumnsGap, string> = {
 	apl: 'ui-columns-apl',
 };
 
-const Root = ({ as: Component = 'div', gap = 'default', fullWidth, externalDisplay, className, children, ...rest }: TabPanelColumnsRootProps) => (
-	<Component className={clsx(!externalDisplay && 'flex', 'flex-wrap max-xl:flex-col', ROOT_GAP_CLASSES[gap], fullWidth && 'w-full', className)} {...rest}>
+const Root = ({ as: Component = 'div', gap = 'default', fullWidth, externalDisplay, className, testId, children, ...rest }: TabPanelColumnsRootProps) => (
+	<Component
+		className={clsx(!externalDisplay && 'flex', 'flex-wrap max-xl:flex-col', ROOT_GAP_CLASSES[gap], fullWidth && 'w-full', className)}
+		data-testid={testId}
+		{...rest}>
 		{children}
 	</Component>
 );
@@ -30,6 +34,7 @@ export interface TabPanelColumnsLeftProps {
 	className?: string;
 	variant?: TabPanelColumnsLeftVariant;
 	children?: ReactNode;
+	testId?: string;
 }
 
 const LEFT_VARIANT_CLASSES: Record<TabPanelColumnsLeftVariant, string> = {
@@ -39,8 +44,8 @@ const LEFT_VARIANT_CLASSES: Record<TabPanelColumnsLeftVariant, string> = {
 	stacked: 'ui-columns-left-stacked',
 };
 
-const Left = ({ className, variant = 'default', children }: TabPanelColumnsLeftProps) => (
-	<div className={clsx('w-full flex-4 gap-section', LEFT_VARIANT_CLASSES[variant], className)} data-testid="tab-panel-left">
+const Left = ({ className, variant = 'default', testId = 'tab-panel-left', children }: TabPanelColumnsLeftProps) => (
+	<div className={clsx('w-full flex-4 gap-section', LEFT_VARIANT_CLASSES[variant], className)} data-testid={testId}>
 		{children}
 	</div>
 );
@@ -48,10 +53,11 @@ const Left = ({ className, variant = 'default', children }: TabPanelColumnsLeftP
 export interface TabPanelColumnsRightProps {
 	className?: string;
 	children?: ReactNode;
+	testId?: string;
 }
 
-const Right = ({ className, children }: TabPanelColumnsRightProps) => (
-	<div className={clsx('ui-columns-right', className)} data-testid="tab-panel-right">
+const Right = ({ className, testId = 'tab-panel-right', children }: TabPanelColumnsRightProps) => (
+	<div className={clsx('ui-columns-right', className)} data-testid={testId}>
 		{children}
 	</div>
 );
@@ -60,10 +66,11 @@ export interface TabPanelColumnsColProps {
 	className?: string;
 	externalGap?: boolean;
 	children?: ReactNode;
+	testId?: string;
 }
 
-const Col = ({ className, externalGap, children }: TabPanelColumnsColProps) => (
-	<div className={clsx('ui-columns-col', !externalGap && 'gap-section', className)} data-testid="tab-panel-col">
+const Col = ({ className, externalGap, testId = 'tab-panel-col', children }: TabPanelColumnsColProps) => (
+	<div className={clsx('ui-columns-col', !externalGap && 'gap-section', className)} data-testid={testId}>
 		{children}
 	</div>
 );

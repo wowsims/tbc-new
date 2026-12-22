@@ -7,6 +7,9 @@ import { Spinner } from '@ui-kit/Spinner';
 import clsx from 'clsx';
 import { type AnchorHTMLAttributes, type ButtonHTMLAttributes, type LabelHTMLAttributes, type ReactNode, type Ref, useContext } from 'react';
 
+/** `inline` and `none` drop the vertical or all padding. */
+export type ButtonSize = ControlSize | 'inline' | 'none';
+
 const SIZE_CLASS = {
 	default: 'ui-button-md',
 	xs: 'ui-button-xs',
@@ -36,7 +39,7 @@ interface ButtonBaseProps {
 	/** `null` emits the bare base bundle — no colour of its own. */
 	variant?: ButtonVariant | null;
 	/** Without one, the nearest Field's size, else the default padding. */
-	size?: ControlSize | 'inline' | 'none';
+	size?: ButtonSize;
 	/** A small spinner before the children, or over them for `iconOnly`, and `aria-busy`. It does not disable the button. */
 	loading?: boolean;
 	/** Chromeless: no padding, border or background of its own — an icon-sized hit target. */
@@ -45,7 +48,7 @@ interface ButtonBaseProps {
 	children?: ReactNode;
 }
 
-type ButtonAsButton = ButtonBaseProps &
+export type ButtonAsButton = ButtonBaseProps &
 	Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className' | 'children'> & {
 		as?: 'button';
 		href?: never;

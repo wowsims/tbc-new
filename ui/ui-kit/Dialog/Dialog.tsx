@@ -6,7 +6,7 @@ import { Icon } from '@ui-kit/Icon';
 import clsx from 'clsx';
 import type { KeyboardEventHandler, ReactNode, RefObject } from 'react';
 
-export type DialogSize = 'sm' | 'md' | 'lg' | 'xl';
+export type DialogSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
 
 export interface DialogProps {
 	open: boolean;
@@ -14,6 +14,12 @@ export interface DialogProps {
 	onOpenChange: (open: boolean) => void;
 	/** The element focused on open. Without it Base UI focuses the first tabbable element, the close button, a frame after opening, over any focus() an effect made. */
 	initialFocus?: RefObject<HTMLElement | null>;
+	/** The element focused on close, or its first tabbable child. */
+	finalFocus?: RefObject<HTMLElement | null>;
+	/** A backdrop press leaves the dialog open. The close button and the Escape key still close it. */
+	disableBackdropClose?: boolean;
+	/** The same as `maxWidth`. */
+	maxWidthClassName?: string;
 	className?: string;
 	/** Base UI's default is `<body>`, and that is outside `.sim-ui` — which is where the spec theme lives. Measured on `warrior/arms`: inside `.sim-ui`, `--color-primary` is `rgb(199, 156, 110)` and a `.btn-primary` is brown on black; on `<body>` the same markup is Bootstrap's `rgb(13, 110, 253)` on white. */
 	container?: HTMLElement | null;
@@ -48,6 +54,9 @@ export const Dialog = ({
 	open,
 	onOpenChange,
 	initialFocus,
+	finalFocus,
+	disableBackdropClose = false,
+	maxWidthClassName,
 	className,
 	container,
 	size = 'lg',
@@ -76,6 +85,7 @@ export const Dialog = ({
 		<FieldContext.Provider value={null}>
 			<BaseDialog.Root
 				open={open}
+				disablePointerDismissal={disableBackdropClose}
 				onOpenChange={(nextOpen, details) => {
 					if (!nextOpen && preventClose) {
 						details.cancel();
@@ -91,12 +101,13 @@ export const Dialog = ({
 						<BaseDialog.Popup
 							className={clsx(
 								'ui-dialog',
-								maxWidth,
+								maxWidthClassName ?? maxWidth,
 								scrollContents && 'ui-dialog-scroll',
 								verticalAlign === 'center' ? 'ui-dialog-centered' : 'ui-dialog-top',
 								className,
 							)}
 							initialFocus={initialFocus}
+							finalFocus={finalFocus}
 							data-testid={testId ?? 'sim-dialog-popup'}
 							data-size={size}
 							onKeyDown={onKeyDown}>

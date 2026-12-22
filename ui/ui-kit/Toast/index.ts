@@ -1,3 +1,5 @@
+export { InlineToast } from './InlineToast';
+export type { InlineToastProps } from './InlineToast';
 export { ToastArea } from './ToastArea';
 export type { ToastAreaProps } from './ToastArea';
 export { createToastManager, DEFAULT_TOAST_DELAY, toastManager } from './manager';

@@ -44,4 +44,8 @@
 	.ui-menu-anchor-width {
 		@apply w-(--anchor-width);
 	}
+
+	.ui-menu-item[data-bare] {
+		@apply bg-transparent p-0;
+	}
 }
