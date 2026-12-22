@@ -22,6 +22,7 @@ const UpgradesPanelSlot = ({ children }: { children: ReactNode }) => (
 );
 
 // The run panel's parts: the run button, a button that opens a popup, the count and the panel.
+vi.mock('./SimPresetsDialog', () => ({ SimPresetsDialog: ({ open }: { open: boolean }) => (open ? <div data-testid="presets-dialog" /> : null) }));
 vi.mock('@features/bulk/components/BulkSettings', () => ({
 	BulkSettings: ({ dock }: { dock: BulkSettingsDock | null }) =>
 		dock?.layout({
@@ -82,6 +83,16 @@ const press = (element: Element) => {
 };
 
 describe('SimDock', () => {
+	it('opens the presets dialog from the single sim bar', () => {
+		renderDock();
+		expect(screen.queryByTestId('presets-dialog')).toBeNull();
+
+		fireEvent.click(screen.getByTestId('sim-presets-action'));
+
+		expect(screen.getByTestId('presets-dialog')).toBeTruthy();
+		expect(screen.getByTestId('sim-dock-single-bar').contains(screen.getByTestId('sim-presets-action'))).toBe(true);
+	});
+
 	it('keeps the run actions and the tabs on the bar, and the rest of the sidebar in the sheet', () => {
 		renderDock();
 		expect(screen.getByTestId('sim-dock').contains(screen.getByTestId('dps-action'))).toBe(true);

@@ -1,16 +1,19 @@
 import type { BulkSettingsDock } from '@features/bulk/components/BulkSettings';
 import { TabActivationContext, useActivateTab } from '@features/hooks/useActivateTab';
 import { SimResultReadout } from '@features/results/components/SimResultsPanel';
+import i18n from '@i18n/config';
 import type { PlayerSpec } from '@sim/player/player_spec';
 import type { Sim } from '@sim/sim';
 import { Button } from '@ui-kit/Button';
 import { Drawer } from '@ui-kit/Drawer';
 import { Icon } from '@ui-kit/Icon';
+import { SidebarIconAction } from '@ui-kit/SidebarIconAction';
 import clsx from 'clsx';
 import { type ComponentPropsWithRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { SimHostObject } from './individual_sim_ui';
 import { SpecReleaseInfo } from './ReleaseInfo';
+import { SimPresetsDialog } from './SimPresetsDialog';
 import { SimRunActions } from './SimRunCard';
 import { type SimSide, useSideHidden } from './SimSide';
 import { SimSidebarBody } from './SimSidebarBody';
@@ -64,6 +67,7 @@ const SheetToggle = ({ open, testId, children, ...trigger }: ComponentPropsWithR
 // opens a tab, since it covers the tab.
 const SingleDockBar = ({ host, sim, spec, simReady }: SimDockProps & { host: SimHostObject<any> }) => {
 	const { open, setOpen, barProps, sheetProps } = useDockSheet('single');
+	const [presetsOpen, setPresetsOpen] = useState(false);
 	const activateTab = useActivateTab();
 	return (
 		<div {...barProps} data-testid="sim-dock-single-bar">
@@ -86,7 +90,13 @@ const SingleDockBar = ({ host, sim, spec, simReady }: SimDockProps & { host: Sim
 					<SpecReleaseInfo spec={spec} className="border-t border-border pt-2 text-xs text-muted" />
 				</div>
 			</Drawer>
-			{/* TODO(upgrades): package 12 puts the presets button (sim-presets-action) and its dialog here. */}
+			<SidebarIconAction
+				icon="bookmark"
+				label={i18n.t('sidebar.buttons.presets.title')}
+				testId="sim-presets-action"
+				onClick={() => setPresetsOpen(true)}
+			/>
+			<SimPresetsDialog open={presetsOpen} onOpenChange={setPresetsOpen} />
 			<SimRunActions host={host} sim={sim} className="shrink-0" />
 		</div>
 	);
