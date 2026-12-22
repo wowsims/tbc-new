@@ -1,5 +1,4 @@
 import {
-	APLActionGuardianHotwDpsRotation_Strategy as HotwStrategy,
 	APLActionItemSwap_SwapSet as ItemSwapSet,
 	APLValue,
 	APLValueAutoAttackType,
@@ -43,6 +42,7 @@ interface FieldBase {
 	field: string;
 	label?: string;
 	labelTooltip?: string;
+	wide?: boolean;
 	/** What to write into the field when it is unset. */
 	newValue: () => any;
 	/**
@@ -54,10 +54,6 @@ interface FieldBase {
 
 /**
  * A field descriptor resolved to the picker shape the view has to build.
- *
- * Twenty-seven descriptor types collapse to thirteen kinds: the nine fixed-enum types are one
- * `enum`, the three alias descriptors (`minIcd`, `reactionTime`, `useDotBaseValue`) are a `number`
- * and two `boolean`s, and `variableName`/`groupName` are one `rotationName` over two sources.
  */
 export type AplFieldSpec =
 	| (FieldBase & { kind: 'boolean' })
@@ -82,15 +78,6 @@ const ECLIPSE_TYPES: EnumTable = {
 		{ value: APLValueEclipsePhase.LunarPhase, label: i18n.t('rotation_tab.apl.helpers.eclipse_types.lunar') },
 		{ value: APLValueEclipsePhase.SolarPhase, label: i18n.t('rotation_tab.apl.helpers.eclipse_types.solar') },
 		{ value: APLValueEclipsePhase.NeutralPhase, label: i18n.t('rotation_tab.apl.helpers.eclipse_types.neutral') },
-	],
-};
-
-const HOTW_STRATEGIES: EnumTable = {
-	defaultLabel: i18n.t('rotation_tab.apl.helpers.hotw_strategies.caster'),
-	options: [
-		{ value: HotwStrategy.Caster, label: i18n.t('rotation_tab.apl.helpers.hotw_strategies.caster') },
-		{ value: HotwStrategy.Cat, label: i18n.t('rotation_tab.apl.helpers.hotw_strategies.cat') },
-		{ value: HotwStrategy.Hybrid, label: i18n.t('rotation_tab.apl.helpers.hotw_strategies.hybrid') },
 	],
 };
 
@@ -159,9 +146,8 @@ const MATH_OPERATORS: EnumTable = {
 	],
 };
 
-// Unknown is what a saved rotation's removed 25%, 45% or 90% band loads as (it is read with
-// ignoreUnknownFields); the sim warns on it and reads false, so the picker names it instead of
-// quietly turning it into 20%.
+// Unknown is what a saved rotation's removed 25%, 45% or 90% band loads as; the sim warns on it and
+// reads false, so the picker names it instead of turning it into 20%.
 const EXECUTE_PHASE_THRESHOLDS: EnumTable = {
 	defaultLabel: i18n.t('rotation_tab.apl.execute_phases.removed'),
 	options: [
@@ -186,12 +172,11 @@ const newAplValue = () => APLValue.create({ uuid: { value: randomUUID() } });
  * Resolves one DOM-free descriptor to the picker shape, its label and its unset-field default.
  *
  * One quirk is preserved rather than corrected, because the rotations users have saved were
- * built against it: **`booleanFieldConfig`'s `label` argument wins over `options.label`**, because
- * it is assigned after the options object is spread. No caller passes both, but that is the rule.
+ * built against it: **`booleanFieldConfig`'s `label` argument wins over `options.label`**.
  */
 export const resolveField = (descriptor: APLFieldDescriptor): AplFieldSpec => {
 	const options = 'options' in descriptor ? descriptor.options : undefined;
-	const base = { label: options?.label, labelTooltip: options?.labelTooltip };
+	const base = { label: options?.label, labelTooltip: options?.labelTooltip, ...(options?.wide ? { wide: true } : {}) };
 	const asEnum = (field: string, table: EnumTable, newValue: () => number, label?: string, labelTooltip?: string): AplFieldSpec => ({
 		kind: 'enum',
 		field,
@@ -230,8 +215,6 @@ export const resolveField = (descriptor: APLFieldDescriptor): AplFieldSpec => {
 			return { ...base, kind: 'groupVariables', field: descriptor.field, newValue: () => [], groupNameField: descriptor.groupNameField };
 		case 'eclipseType':
 			return asEnum(descriptor.field, ECLIPSE_TYPES, () => APLValueEclipsePhase.LunarPhase);
-		case 'hotwStrategy':
-			return asEnum(descriptor.field, HOTW_STRATEGIES, () => HotwStrategy.Caster, i18n.t('rotation_tab.apl.helpers.field_configs.strategy'));
 		case 'curseType':
 			return asEnum(descriptor.field, CURSE_TYPES, () => CurseOptions.Agony);
 		case 'autoType':
@@ -279,9 +262,8 @@ export const resolveField = (descriptor: APLFieldDescriptor): AplFieldSpec => {
 			return { ...base, kind: 'value', field: descriptor.field, newValue: newAplValue };
 		case 'valueList':
 			return { kind: 'valueList', field: descriptor.field, newValue: () => [] };
-		// `actionFieldConfig` mints an `APLValue`, not an `APLAction`, for an unset inner action. Only
-		// `schedule.innerAction` uses it and the message is replaced the moment a kind is picked, so the
-		// mismatch never reaches the sim — it is left as it is.
+		// `actionFieldConfig` mints an `APLValue`, not an `APLAction`, for an unset inner action. The
+		// message is replaced the moment a kind is picked, so the mismatch never reaches the sim.
 		case 'action':
 			return { kind: 'action', field: descriptor.field, newValue: newAplValue };
 		case 'actionList':
@@ -290,15 +272,15 @@ export const resolveField = (descriptor: APLFieldDescriptor): AplFieldSpec => {
 };
 
 /**
- * A fresh impl for a newly picked kind, with its action-id fields set: the sim is asked for stats
- * before the pickers render and fill their defaults. A `fillAtCreation` field is set here too, as
- * its picker never fills it.
+ * A fresh impl for a newly picked kind, with its action-id and enum fields set to the default their
+ * picker writes on render: the sim is asked for stats before the pickers render, and it rejects an
+ * unset action id or enum.
  */
 export const newKindImpl = (kind: { newValue: () => unknown; fields: Array<APLFieldDescriptor> }) => (): unknown => {
 	const impl = kind.newValue() as Record<string, unknown>;
 	for (const descriptor of kind.fields) {
 		const spec = resolveField(descriptor);
-		if ((spec.kind === 'actionId' || spec.fillAtCreation) && !impl[spec.field]) impl[spec.field] = spec.newValue();
+		if ((spec.kind === 'actionId' || spec.kind === 'enum') && !impl[spec.field]) impl[spec.field] = spec.newValue();
 	}
 	return impl;
 };

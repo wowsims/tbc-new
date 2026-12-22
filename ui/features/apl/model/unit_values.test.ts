@@ -1,9 +1,9 @@
 import { UnitReference, UnitReference_Type as UnitType } from '@generated/proto/common';
-import { defaultTargetIcon, getPetIconFromName } from '@sim/proto/action_id';
+import { ActionId, defaultTargetIcon, getPetIconFromName } from '@sim/proto/action_id';
 import { makePlayer } from '@testing/apl/player';
 import { describe, expect, it, vi } from 'vitest';
 
-import { refToValue, unitOptionModels } from './unit_values';
+import { refToValue, unitOptionModels, withIconUrl } from './unit_values';
 
 vi.mock('@i18n/config', () => ({ default: { t: (key: string) => key } }));
 
@@ -82,6 +82,17 @@ describe('refToValue', () => {
 	});
 });
 
+describe('withIconUrl', () => {
+	it('keeps a url or glyph icon, and swaps an ActionId icon for the url it resolved to', () => {
+		const ref = UnitReference.create({ type: UnitType.Pet, index: 0 });
+		const pet = { value: ref, text: 'Wolf', iconUrl: ActionId.fromSpellId(883) };
+
+		expect(withIconUrl({ value: ref, icon: 'paw' })).toEqual({ value: ref, icon: 'paw' });
+		expect(withIconUrl(pet, { iconUrl: 'wolf.jpg', name: 'Wolf' })).toEqual({ value: ref, text: 'Wolf', iconUrl: 'wolf.jpg' });
+		expect(withIconUrl(pet)).toEqual({ value: ref, text: 'Wolf', iconUrl: undefined });
+	});
+});
+
 describe('unitOptionModels', () => {
 	it('files a pet under its owner when the set uses target UI', () => {
 		const player: any = makePlayer({} as any);
@@ -104,6 +115,21 @@ describe('unitOptionModels', () => {
 		const models = unitOptionModels('aura_sources', player);
 		const petModel = models.find(model => model.unit.text === 'Wolf');
 		expect(petModel?.submenu).toEqual([refToValue(undefined, player, undefined)]);
+	});
+
+	it('offers self and own pets only for self_and_pets', () => {
+		const player: any = makePlayer({} as any);
+		player.getPetMetadatas = () => ({ asList: () => [{}, {}] });
+		player.sim.raid.getActivePlayers = () => [{ getRaidIndex: () => 1 }];
+		player.sim.encounter.targetsMetadata.asList = () => [{}];
+		player.sim.getUnitMetadata = () => undefined;
+
+		const self = UnitReference.create({ type: UnitType.Self });
+		expect(unitOptionModels('self_and_pets', player).map(model => model.unit.value)).toEqual([
+			undefined,
+			UnitReference.create({ type: UnitType.Pet, index: 0, owner: self }),
+			UnitReference.create({ type: UnitType.Pet, index: 1, owner: self }),
+		]);
 	});
 
 	it('gives a non-pet unit no submenu', () => {

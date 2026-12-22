@@ -1,5 +1,4 @@
 import {
-	APLActionGuardianHotwDpsRotation_Strategy as HotwStrategy,
 	APLActionItemSwap_SwapSet as ItemSwapSet,
 	APLValueAutoAttackType,
 	APLValueAutoSwingTime_SwingType as AutoSwingType,
@@ -28,7 +27,6 @@ import {
 	executePhaseThresholdFieldConfig,
 	groupNameFieldConfig,
 	groupReferenceVariablesFieldConfig,
-	hotwStrategyFieldConfig,
 	itemSwapSetFieldConfig,
 	makeUseDotBaseValueCheckbox,
 	mathOperatorFieldConfig,
@@ -50,10 +48,9 @@ import { valueKinds } from './value_kinds';
 vi.mock('@i18n/config', () => ({ default: { t: (key: string) => key } }));
 
 describe('resolveField kinds', () => {
-	it('resolves the nine fixed-enum descriptor types to kind enum', () => {
+	it('resolves the fixed-enum descriptor types to kind enum', () => {
 		const descriptors = [
 			eclipseTypeFieldConfig('f'),
-			hotwStrategyFieldConfig('f'),
 			curseTypeFieldConfig('f'),
 			autoTypeFieldConfig('f'),
 			autoSwingTypeFieldConfig('f'),
@@ -135,7 +132,6 @@ describe('resolveField newValue defaults', () => {
 	});
 
 	it('defaults the remaining enum kinds to their documented member', () => {
-		expect(resolveField(hotwStrategyFieldConfig('f')).newValue()).toBe(HotwStrategy.Caster);
 		expect(resolveField(curseTypeFieldConfig('f')).newValue()).toBe(CurseOptions.Agony);
 		expect(resolveField(autoTypeFieldConfig('f')).newValue()).toBe(APLValueAutoAttackType.AnyAuto);
 		expect(resolveField(autoSwingTypeFieldConfig('f')).newValue()).toBe(AutoSwingType.MainHand);
@@ -200,6 +196,14 @@ describe('newKindImpl', () => {
 		const spellId = ActionID.create({ rawId: { oneofKind: 'spellId', spellId: 1 } });
 		const impl = newKindImpl({ newValue: () => ({ spellId }), fields: [actionIdFieldConfig('spellId', 'castable_spells')] })();
 		expect(impl).toEqual({ spellId });
+	});
+
+	it('sets unset enum fields to the default their picker writes', () => {
+		const impl = newKindImpl({
+			newValue: () => ({ swapSet: ItemSwapSet.Unknown, threshold: ExecutePhaseThreshold.Unknown }),
+			fields: [itemSwapSetFieldConfig('swapSet'), executePhaseThresholdFieldConfig('threshold')],
+		})();
+		expect(impl).toEqual({ swapSet: ItemSwapSet.Swap1, threshold: ExecutePhaseThreshold.E20 });
 	});
 
 	// The threshold picker never fills an unset threshold (a loaded one is a removed band), so a new

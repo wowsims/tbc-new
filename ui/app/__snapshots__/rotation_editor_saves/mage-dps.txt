@@ -1,0 +1,10 @@
+file arcane.apl.json d9a777d245df8a10
+file arcaneBraid.apl.json f49b59f631d31c57
+file blank.apl.json 0cbe2530826620a3
+file test.apl.json 526f8ca418641e3e
+preset Arcane d9a777d245df8a10
+preset Simple 89977d6a17c8e324
+preset BraidSimple f49b59f631d31c57
+auto d9a777d245df8a10
+simple 8c0b042c5be87f7b
+simple pane 7969c2f929c54d1e

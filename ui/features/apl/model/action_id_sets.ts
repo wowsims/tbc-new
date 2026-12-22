@@ -3,7 +3,6 @@ import i18n from '@i18n/config';
 import { AuraStats, SpellStats, UnitMetadata } from '@sim/player/player';
 import { ActionId } from '@sim/proto/action_id';
 import { bucket } from '@sim/utils/collections';
-import type { DropdownValueConfig } from '@ui-kit/DropdownPicker/types';
 
 export type ACTION_ID_SET =
 	| 'auras'
@@ -28,30 +27,48 @@ export type ACTION_ID_SET =
 const spellHasRanks = (actionId: ActionId, spells: Array<AuraStats | SpellStats>) =>
 	spells.filter(spell => actionId.baseName === spell.id.baseName && actionId.tag === spell.id.tag && spell.id.hasRank).length > 1;
 
-const createSpellSubmenu = (actionId: ActionId, spells: Array<AuraStats | SpellStats>, baseMenuEntry: Array<string> = []): Array<string> =>
-	spellHasRanks(actionId, spells) ? [...baseMenuEntry, actionId.nameWithoutRank] : baseMenuEntry;
+/**
+ * The menu path `actionId` is filed under. The ranks of a spell are filed under the highest rank
+ * `offered`, which makes that rank the submenu's own row: picking the row picks the highest rank,
+ * and the lower ranks sit behind it.
+ */
+const createSpellSubmenu = (
+	actionId: ActionId,
+	spells: Array<AuraStats | SpellStats>,
+	baseMenuEntry: Array<string> = [],
+	offered: Array<AuraStats | SpellStats> = spells,
+): Array<string | ActionId> => {
+	if (!spellHasRanks(actionId, spells)) return baseMenuEntry;
+	const highest = offered
+		.filter(spell => actionId.baseName === spell.id.baseName && actionId.tag === spell.id.tag && spell.id.hasRank)
+		.reduce((top, spell) => (spell.id.rank > top.rank ? spell.id : top), actionId);
+	return highest === actionId ? baseMenuEntry : [...baseMenuEntry, highest];
+};
 
 /**
- * The aura options of `auras`, the ones the sim files in a menu group first, under the group, then the
+ * The aura options of the auras `keep` passes: the ones the sim files in a menu group first, under the group, then the
  * rest. `allAuras`, the unfiltered list, decides whether an aura has ranks.
  */
-const auraOptions = (allAuras: Array<AuraStats>, auras: Array<AuraStats> = allAuras): Array<ActionIdOption> => {
-	const toOption = (aura: AuraStats, base: Array<string>) => ({ value: aura.id, submenu: createSpellSubmenu(aura.id, allAuras, base) });
+const auraOptions = (allAuras: Array<AuraStats>, keep: (aura: AuraStats) => boolean = () => true): Array<ActionIdOption> => {
+	const kept = allAuras.filter(keep);
+	const toOption = (aura: AuraStats, base: Array<string>) => ({ value: aura.id, submenu: createSpellSubmenu(aura.id, allAuras, base, kept) });
 	return [
-		...auras.filter(aura => aura.data.menuGroup).map(aura => toOption(aura, [aura.data.menuGroup])),
-		...auras.filter(aura => !aura.data.menuGroup).map(aura => toOption(aura, [])),
+		...kept.filter(aura => aura.data.menuGroup).map(aura => toOption(aura, [aura.data.menuGroup])),
+		...kept.filter(aura => !aura.data.menuGroup).map(aura => toOption(aura, [])),
 	];
 };
 
 /** The one list a spell may be cast from, for the spells the sim only accepts in one of them. */
 export type LIST_SCOPE = 'prepull' | 'priority';
 
-export interface ActionIdOption extends DropdownValueConfig<ActionId> {
+export interface ActionIdOption {
+	value: ActionId;
+	/** The menu group or submenu the spell or aura is filed under, then the highest rank its lower ranks sit behind. */
+	submenu?: Array<string | ActionId>;
+	tooltip?: string;
 	/**
-	 * Read by the field, which drops the entries the list it is in cannot use.
-	 *
-	 * Master marked them with a CSS class instead and hid them with a rule scoped to the enclosing
-	 * list; the port's menu renders in a portal on `document.body`, where no such rule can reach it.
+	 * Read by the field, which drops the entries the list it is in cannot use. A CSS rule scoped to
+	 * the enclosing list cannot hide them: the menu renders in a portal on `document.body`.
 	 */
 	listScope?: LIST_SCOPE;
 }
@@ -71,33 +88,15 @@ export const actionIdSets: Record<
 	},
 	stackable_auras: {
 		defaultLabel: i18n.t('rotation_tab.apl.helpers.action_id_sets.stackable_auras'),
-		getActionIDs: async metadata => {
-			const auras = metadata.getAuras();
-			return auraOptions(
-				auras,
-				auras.filter(aura => aura.data.maxStacks > 0),
-			);
-		},
+		getActionIDs: async metadata => auraOptions(metadata.getAuras(), aura => aura.data.maxStacks > 0),
 	},
 	icd_auras: {
 		defaultLabel: i18n.t('rotation_tab.apl.helpers.action_id_sets.icd_auras'),
-		getActionIDs: async metadata => {
-			const auras = metadata.getAuras();
-			return auraOptions(
-				auras,
-				auras.filter(aura => aura.data.hasIcd),
-			);
-		},
+		getActionIDs: async metadata => auraOptions(metadata.getAuras(), aura => aura.data.hasIcd),
 	},
 	exclusive_effect_auras: {
 		defaultLabel: i18n.t('rotation_tab.apl.helpers.action_id_sets.exclusive_effect_auras'),
-		getActionIDs: async metadata => {
-			const auras = metadata.getAuras();
-			return auraOptions(
-				auras,
-				auras.filter(aura => aura.data.hasExclusiveEffect),
-			);
-		},
+		getActionIDs: async metadata => auraOptions(metadata.getAuras(), aura => aura.data.hasExclusiveEffect),
 	},
 	// Used for non categorized lists
 	spells: {
@@ -116,6 +115,13 @@ export const actionIdSets: Record<
 		defaultLabel: i18n.t('rotation_tab.apl.helpers.action_id_sets.castable_spells'),
 		getActionIDs: async metadata => {
 			const castableSpells = metadata.getSpells().filter(spell => spell.data.isCastable);
+			// Ranks nest inside one submenu only: one rank can be a cooldown while the others are not.
+			const file = (filed: Array<SpellStats> = [], baseOf: (spell: SpellStats) => string): Array<ActionIdOption> =>
+				filed.map(spell => ({
+					value: spell.id,
+					submenu: createSpellSubmenu(spell.id, castableSpells, [baseOf(spell)], filed),
+					listScope: listScopeOf(spell),
+				}));
 
 			// A spell the sim files in a menu group goes under the group, listed first, whatever else it is. Split up
 			// the rest into non-cooldowns, cooldowns, potions and conjured items for easier browsing.
@@ -131,86 +137,19 @@ export const actionIdSets: Record<
 								: 'spells',
 			);
 
-			const placeholders: Array<ActionId> = [ActionId.fromOtherId(OtherAction.OtherActionPotion)];
-
 			return [
-				(grouped || []).map(actionId => {
-					return {
-						value: actionId.id,
-						submenu: createSpellSubmenu(actionId.id, castableSpells, [actionId.data.menuGroup]),
-						listScope: listScopeOf(actionId),
-					};
-				}),
+				file(grouped, spell => spell.data.menuGroup),
+				file(spells, () => 'spell'),
+				file(cooldowns, () => 'cooldowns'),
+				file(potions, () => 'potions'),
+				file(conjuredItems, () => 'conjured_items'),
 				[
 					{
-						value: ActionId.fromEmpty(),
-						headerText: i18n.t('rotation_tab.apl.submenus.spell'),
-						submenu: ['spell'],
-					},
-				],
-				(spells || []).map(actionId => {
-					return {
-						value: actionId.id,
-						submenu: createSpellSubmenu(actionId.id, spells, ['spell']),
-						listScope: listScopeOf(actionId),
-					};
-				}),
-				[
-					{
-						value: ActionId.fromEmpty(),
-						headerText: i18n.t('rotation_tab.apl.submenus.cooldowns'),
-						submenu: ['cooldowns'],
-					},
-				],
-				(cooldowns || []).map(actionId => {
-					return {
-						value: actionId.id,
-						submenu: createSpellSubmenu(actionId.id, spells, ['cooldowns']),
-						listScope: listScopeOf(actionId),
-					};
-				}),
-				[
-					{
-						value: ActionId.fromEmpty(),
-						headerText: i18n.t('rotation_tab.apl.submenus.potions'),
-						submenu: ['potions'],
-					},
-				],
-				(potions || []).map(actionId => {
-					return {
-						value: actionId.id,
-						submenu: createSpellSubmenu(actionId.id, spells, ['potions']),
-						listScope: listScopeOf(actionId),
-					};
-				}),
-				[
-					{
-						value: ActionId.fromEmpty(),
-						headerText: i18n.t('rotation_tab.apl.submenus.conjured_items'),
-						submenu: ['conjured_items'],
-					},
-				],
-				(conjuredItems || []).map(actionId => {
-					return {
-						value: actionId.id,
-						submenu: createSpellSubmenu(actionId.id, spells, ['conjured_items']),
-						listScope: listScopeOf(actionId),
-					};
-				}),
-				[
-					{
-						value: ActionId.fromEmpty(),
-						headerText: i18n.t('rotation_tab.apl.submenus.placeholders'),
-						submenu: ['placeholders'],
-					},
-				],
-				placeholders.map(actionId => {
-					return {
-						value: actionId,
+						value: ActionId.fromOtherId(OtherAction.OtherActionPotion),
 						submenu: ['placeholders'],
 						tooltip: i18n.t('rotation_tab.apl.helpers.placeholder_tooltip'),
-					};
-				}),
+					},
+				],
 			].flat();
 		},
 	},

@@ -7,7 +7,7 @@ import { Toolbar, ToolbarButton } from '@ui-kit/Toolbar';
 import clsx from 'clsx';
 import { useState } from 'react';
 
-export interface AplListToolbarProps {
+export interface AplListToolbarViewProps {
 	/** Names the thing the button creates, e.g. "Action" or "Variable". */
 	itemName: string;
 	/**
@@ -19,14 +19,16 @@ export interface AplListToolbarProps {
 		existingNames: () => Array<string>;
 	};
 	onCreate: (name?: string) => void;
+	/** When given, a paste button beside the new button appends the item the clipboard holds. */
+	onPaste?: () => void;
+	onReset: () => void;
 	className?: string;
 }
 
 /**
- * The sticky "new / reset" bar under an APL list.
+ * The sticky "new / paste / reset" bar under an APL list. The paste button shows only when `onPaste` is given.
  */
-export const AplListToolbar = ({ itemName, nameDialog, onCreate, className }: AplListToolbarProps) => {
-	const host = useSimHost();
+export const AplListToolbarView = ({ itemName, nameDialog, onCreate, onPaste, onReset, className }: AplListToolbarViewProps) => {
 	const newLabel = i18n.t('rotation_tab.apl.floatingActionBar.new', { itemName });
 	const { ref: rootRef, stuck } = useStickyBottom<HTMLDivElement>();
 	const [naming, setNaming] = useState(false);
@@ -35,7 +37,7 @@ export const AplListToolbar = ({ itemName, nameDialog, onCreate, className }: Ap
 		<Toolbar
 			ref={rootRef}
 			className={clsx(
-				'sticky bottom-0 mt-3 flex items-center border-0 border-border transition-[padding,border-width,background-color] duration-150 ease-in-out data-stuck:border data-stuck:bg-background data-stuck:p-2',
+				'sticky bottom-0 mt-2 flex items-center border-0 border-border transition-[padding,border-width,background-color] duration-150 ease-in-out data-stuck:border data-stuck:bg-background data-stuck:p-2',
 				className,
 			)}
 			testId="apl-floating-action-bar-root"
@@ -44,7 +46,13 @@ export const AplListToolbar = ({ itemName, nameDialog, onCreate, className }: Ap
 				<Icon name="plus" />
 				{newLabel}
 			</ToolbarButton>
-			<ToolbarButton variant="link-danger" size="sm" className="ml-auto" onClick={() => host.applyEmptyAplRotation()}>
+			{onPaste && (
+				<ToolbarButton variant="outline-primary" className="ml-2" testId="apl-paste" onClick={onPaste}>
+					<Icon name="paste" />
+					{i18n.t('rotation_tab.apl.floatingActionBar.paste', { itemName })}
+				</ToolbarButton>
+			)}
+			<ToolbarButton variant="link-danger" size="sm" className="ml-auto" onClick={onReset}>
 				<Icon name="xmark" />
 				{i18n.t('rotation_tab.apl.floatingActionBar.reset')}
 			</ToolbarButton>
@@ -60,4 +68,11 @@ export const AplListToolbar = ({ itemName, nameDialog, onCreate, className }: Ap
 			)}
 		</Toolbar>
 	);
+};
+
+export type AplListToolbarProps = Omit<AplListToolbarViewProps, 'onReset'>;
+
+export const AplListToolbar = (props: AplListToolbarProps) => {
+	const host = useSimHost();
+	return <AplListToolbarView {...props} onReset={() => host.applyEmptyAplRotation()} />;
 };

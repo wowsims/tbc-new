@@ -1,0 +1,3 @@
+file swords.apl.json c3c4a4eede1c014e
+preset Rogue (Check Variables for Backstab/Shiv) c3c4a4eede1c014e
+auto c3c4a4eede1c014e
