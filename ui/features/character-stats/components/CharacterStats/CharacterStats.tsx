@@ -3,6 +3,7 @@ import i18n from '@i18n/config';
 import { useSimHost, useSpecConfig } from '@sim/context/SimHostContext';
 import { usePlayerStore } from '@sim/hooks/usePlayerStore';
 import { computeStatAttribution, type Stats, type UnitStat } from '@sim/proto/stats';
+import clsx, { type ClassValue } from 'clsx';
 import { useMemo } from 'react';
 import { useStore } from 'zustand';
 
@@ -22,7 +23,11 @@ import {
 } from './utils/stat_display';
 import { VersusBonuses } from './VersusBonuses';
 
-export const CharacterStats = () => {
+export interface CharacterStatsProps {
+	className?: ClassValue;
+}
+
+export const CharacterStats = ({ className }: CharacterStatsProps) => {
 	const host = useSimHost();
 	const player = host.player;
 	const { displayStats, modifyDisplayStats, overwriteDisplayStats } = useSpecConfig();
@@ -71,7 +76,7 @@ export const CharacterStats = () => {
 	const hasBlock = shownStats.some(stat => stat.equalsPseudoStat(PseudoStat.PseudoStatBlockPercent));
 
 	return (
-		<div data-testid="character-stats-root" className="w-full">
+		<div data-testid="character-stats-root" className={clsx('w-full', className)}>
 			<h3 data-testid="character-stats-label" className="m-0 mb-2 inline-block text-base leading-tight font-bold">
 				{i18n.t('sidebar.character_stats.title')}
 			</h3>
