@@ -49,6 +49,19 @@ describe('GearChangeIcon', () => {
 		expect(link.getAttribute('data-whtticon')).toBe('false');
 	});
 
+	it('draws the enchant marker when asked, marked once the enchant differs from the previous item’s', () => {
+		const enchanted = (effectId: number) => ({ ...item({}), enchant: { effectId, name: `Enchant ${effectId}` } });
+		const marker = (props: Partial<Parameters<typeof GearChangeIcon>[0]>) => {
+			const { container } = renderIcon({ slot: ItemSlot.ItemSlotHead, item: enchanted(1), ...props });
+			return container.querySelector('[data-testid="gear-change-icon-enchant"]');
+		};
+
+		expect(marker({})).toBeNull();
+		expect(marker({ showEnchant: true, previousItem: enchanted(1) })!.hasAttribute('data-changed')).toBe(false);
+		expect(marker({ showEnchant: true, previousItem: enchanted(2) })!.hasAttribute('data-changed')).toBe(true);
+		expect(marker({ showEnchant: true, previousItem: item({}) })!.hasAttribute('data-changed')).toBe(true);
+	});
+
 	it('marks only the sockets whose gem moved', () => {
 		const { container } = renderIcon({
 			slot: ItemSlot.ItemSlotHead,
