@@ -1197,8 +1197,8 @@ dps_results: {
 dps_results: {
  key: "TestRogue-AllItems-TheBladefist-29348"
  value: {
-  dps: 1685.11704
-  tps: 837.50317
+  dps: 1682.69202
+  tps: 836.29793
  }
 }
 dps_results: {
