@@ -209,7 +209,7 @@ func loadsAs(f *siml.File) string {
 	return text
 }
 
-const categoryLetters = "gtrcmxeu" // The site's import categories (SPEC.md §5.1).
+const categoryLetters = "gtrcmxeub" // The site's import categories (SPEC.md §5.1).
 
 func simlPrint(out, errOut io.Writer, args []string) error {
 	flags := newFlags("print -kind apl|gear|siml [-spec <field>] [-categories <letters>] <file.json>", errOut)

@@ -75,7 +75,7 @@
     "wowsims-siml": {
       "source": "./.github/skills",
       "sourceType": "local",
-      "computedHash": "19de03795995a9dc24c0eb7f72d999dcdedddece71fcdf96be7e87642e3a7460"
+      "computedHash": "e0a0a523b349c4abbbfe9a1d97106ce2d2d2898153f597020009fc6ffef56e9d"
     },
     "wowsims-spec-implementation": {
       "source": "./.github/skills",

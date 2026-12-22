@@ -1,0 +1,9 @@
+siml 1
+spec hunter
+
+batch:
+  drops(sources=["drop:3457:15690", "heroic:3562:17536"], excluded_item=[badge_of_the_swarmguard, commanders_vambraces])
+  combinations(items(id=lionheart_helm, enchant=falcons_call), items(id=badge_of_the_swarmguard))
+  enchant_presets(
+      presets(name="Melee", slots(slot=main_hand, effect_ids=[weapon_crusader]), slots(slot=back, effect_ids=[cloak_agility]), slots(slot=wrist, effect_ids=[bracer_agility])),
+      presets(name="Head", slots(effect_ids=[falcons_call]), checked))

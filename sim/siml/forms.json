@@ -164,6 +164,13 @@
 			"presence": "settings"
 		},
 		{
+			"name": "batch",
+			"category": "b",
+			"body": ["entries"],
+			"sources": [{ "path": "batch" }],
+			"presence": "batch"
+		},
+		{
 			"name": "apl",
 			"category": "r",
 			"body": ["entries", "var"],
@@ -209,6 +216,8 @@
 		"proto.ItemSpec.id": "item",
 		"proto.ItemSpec.enchant": "enchant",
 		"proto.ItemSpec.random_suffix": "suffix",
+		"proto.BulkDropsSelection.excluded_item_ids": "item",
+		"proto.BulkEnchantSlotOptions.effect_ids": "enchant",
 		"proto.ConsumesSpec.pot_id": "item",
 		"proto.ConsumesSpec.flask_id": "item",
 		"proto.ConsumesSpec.battle_elixir_id": "item",
@@ -237,5 +246,5 @@
 	"flag_values": {
 		"proto.TristateEffect": "TristateEffectRegular"
 	},
-	"skip": ["proto.Player.database", "*.api_version", "type:proto.UUID", "proto.FeralCatDruid.rotation", "proto.IndividualSimSettings.batch"]
+	"skip": ["proto.Player.database", "*.api_version", "type:proto.UUID", "proto.FeralCatDruid.rotation"]
 }

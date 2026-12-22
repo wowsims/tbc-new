@@ -26,7 +26,7 @@
 			}
 		},
 		{
-			"match": "^\\s*(settings|gear|item_swap|consumables|buffs|party_buffs|raid_buffs|debuffs|encounter|sim|apl|simple|cooldowns|prepull|priority)\\s*(:)",
+			"match": "^\\s*(settings|gear|item_swap|consumables|buffs|party_buffs|raid_buffs|debuffs|encounter|sim|batch|apl|simple|cooldowns|prepull|priority)\\s*(:)",
 			"captures": {
 				"1": {
 					"name": "entity.name.section.siml"
