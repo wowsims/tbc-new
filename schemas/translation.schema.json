@@ -115,13 +115,10 @@
 						},
 						"name_exists": {
 							"type": "string"
-						},
-						"save_title": {
-							"type": "string"
 						}
 					},
 					"additionalProperties": false,
-					"required": ["delete_title", "delete_confirm", "choose_name", "name_exists", "save_title"]
+					"required": ["delete_title", "delete_confirm", "choose_name", "name_exists"]
 				},
 				"melee": {
 					"type": "string"
@@ -989,22 +986,13 @@
 						"reforge_settings"
 					]
 				},
-				"close": {
-					"type": "string"
-				},
 				"release_info": {
 					"type": "object",
 					"properties": {
-						"game_version": {
-							"type": "string"
-						},
 						"built": {
 							"type": "string"
 						},
 						"commit_link": {
-							"type": "string"
-						},
-						"sim_build": {
 							"type": "string"
 						},
 						"changed": {
@@ -1021,7 +1009,7 @@
 						}
 					},
 					"additionalProperties": false,
-					"required": ["game_version", "built", "commit_link", "sim_build", "changed", "details", "presets", "engine"]
+					"required": ["built", "commit_link", "changed", "details", "presets", "engine"]
 				},
 				"precision": {
 					"type": "object",
@@ -1095,7 +1083,6 @@
 				"code_text_area",
 				"list_picker",
 				"preset",
-				"close",
 				"release_info",
 				"precision",
 				"progress"
@@ -1448,9 +1435,6 @@
 									},
 									"additionalProperties": false,
 									"required": ["none", "alliance_only", "horde_only"]
-								},
-								"mob_types": {
-									"type": "string"
 								}
 							},
 							"additionalProperties": false,
@@ -1466,8 +1450,7 @@
 								"stats",
 								"quality",
 								"bonus",
-								"faction_labels",
-								"mob_types"
+								"faction_labels"
 							]
 						},
 						"quick_popovers": {
@@ -1599,19 +1582,6 @@
 						"max_ranged_speed": {
 							"type": "string"
 						},
-						"row_actions": {
-							"type": "object",
-							"properties": {
-								"add_to_batch": {
-									"type": "string"
-								},
-								"remove_from_batch": {
-									"type": "string"
-								}
-							},
-							"additionalProperties": false,
-							"required": ["add_to_batch", "remove_from_batch"]
-						},
 						"more_sources": {
 							"type": "string"
 						},
@@ -1647,7 +1617,6 @@
 						"ranged_weapon_speed",
 						"min_ranged_speed",
 						"max_ranged_speed",
-						"row_actions",
 						"more_sources",
 						"more_sources_one",
 						"more_sources_other"
@@ -3554,12 +3523,6 @@
 				"title": {
 					"type": "string"
 				},
-				"title_badge": {
-					"type": "string"
-				},
-				"description": {
-					"type": "string"
-				},
 				"download_native": {
 					"type": "string"
 				},
@@ -3604,25 +3567,7 @@
 				"search": {
 					"type": "object",
 					"properties": {
-						"title": {
-							"type": "string"
-						},
-						"name_label": {
-							"type": "string"
-						},
-						"clear_search": {
-							"type": "string"
-						},
-						"min_ilvl": {
-							"type": "string"
-						},
-						"max_ilvl": {
-							"type": "string"
-						},
 						"no_results": {
-							"type": "string"
-						},
-						"showing_results": {
 							"type": "string"
 						},
 						"item_added": {
@@ -3639,19 +3584,7 @@
 						}
 					},
 					"additionalProperties": false,
-					"required": [
-						"title",
-						"name_label",
-						"clear_search",
-						"min_ilvl",
-						"max_ilvl",
-						"no_results",
-						"showing_results",
-						"item_added",
-						"item_removed",
-						"item_unique",
-						"item_equipped"
-					]
+					"required": ["no_results", "item_added", "item_removed", "item_unique", "item_equipped"]
 				},
 				"settings": {
 					"type": "object",
@@ -3669,12 +3602,6 @@
 							"type": "string"
 						},
 						"total_iterations_tooltip": {
-							"type": "string"
-						},
-						"combinations_count": {
-							"type": "string"
-						},
-						"combination_singular": {
 							"type": "string"
 						},
 						"groups": {
@@ -3698,9 +3625,6 @@
 							},
 							"additionalProperties": false,
 							"required": ["enchants", "options", "frozen_slots", "reforge", "reforge_description"]
-						},
-						"iterations": {
-							"type": "string"
 						},
 						"freeze_ring": {
 							"type": "object",
@@ -3793,12 +3717,6 @@
 								"name_placeholder": {
 									"type": "string"
 								},
-								"show_all": {
-									"type": "string"
-								},
-								"show_all_tooltip": {
-									"type": "string"
-								},
 								"slot_weapons": {
 									"type": "string"
 								},
@@ -3822,8 +3740,6 @@
 								"name",
 								"name_duplicate",
 								"name_placeholder",
-								"show_all",
-								"show_all_tooltip",
 								"slot_weapons",
 								"slot_off_hand",
 								"save"
@@ -4010,15 +3926,6 @@
 								"tick",
 								"second_build"
 							]
-						},
-						"gear_setups_count": {
-							"type": "string"
-						},
-						"gear_setups_count_one": {
-							"type": "string"
-						},
-						"gear_setups_count_other": {
-							"type": "string"
 						}
 					},
 					"additionalProperties": false,
@@ -4028,10 +3935,7 @@
 						"gear_setups",
 						"total_iterations",
 						"total_iterations_tooltip",
-						"combinations_count",
-						"combination_singular",
 						"groups",
-						"iterations",
 						"freeze_ring",
 						"freeze_trinket",
 						"freeze_weapon",
@@ -4043,10 +3947,7 @@
 						"encounters",
 						"talents",
 						"enchant_picks",
-						"runs",
-						"gear_setups_count",
-						"gear_setups_count_one",
-						"gear_setups_count_other"
+						"runs"
 					]
 				},
 				"gear_strip": {
@@ -4084,9 +3985,6 @@
 				"progress": {
 					"type": "object",
 					"properties": {
-						"total_combinations": {
-							"type": "string"
-						},
 						"restoring_reforges_from_cache": {
 							"type": "string"
 						},
@@ -4163,23 +4061,10 @@
 						},
 						"iterations_complete": {
 							"type": "string"
-						},
-						"seconds_remaining": {
-							"type": "string"
-						},
-						"time_remaining": {
-							"type": "string"
-						},
-						"status": {
-							"type": "string"
-						},
-						"done": {
-							"type": "string"
 						}
 					},
 					"additionalProperties": false,
 					"required": [
-						"total_combinations",
 						"checking_constraints",
 						"restoring_reforges_from_cache",
 						"building_candidate_gear_sets",
@@ -4195,11 +4080,7 @@
 						"step_progress",
 						"combined_gain_rounds",
 						"drops_steps",
-						"iterations_complete",
-						"seconds_remaining",
-						"time_remaining",
-						"status",
-						"done"
+						"iterations_complete"
 					]
 				},
 				"notifications": {
@@ -4264,21 +4145,15 @@
 						"add_items_to": {
 							"type": "string"
 						},
-						"no_items": {
-							"type": "string"
-						},
 						"remove_tooltip": {
 							"type": "string"
 						},
 						"failed_update": {
 							"type": "string"
-						},
-						"failed_remove": {
-							"type": "string"
 						}
 					},
 					"additionalProperties": false,
-					"required": ["add_items", "add_items_to", "no_items", "remove_tooltip", "failed_update", "failed_remove"]
+					"required": ["add_items", "add_items_to", "remove_tooltip", "failed_update"]
 				},
 				"results": {
 					"type": "object",
@@ -4424,13 +4299,10 @@
 							"properties": {
 								"label": {
 									"type": "string"
-								},
-								"description": {
-									"type": "string"
 								}
 							},
 							"additionalProperties": false,
-							"required": ["label", "description"]
+							"required": ["label"]
 						},
 						"drops": {
 							"type": "object",
@@ -4447,13 +4319,10 @@
 							"properties": {
 								"label": {
 									"type": "string"
-								},
-								"description": {
-									"type": "string"
 								}
 							},
 							"additionalProperties": false,
-							"required": ["label", "description"]
+							"required": ["label"]
 						}
 					},
 					"additionalProperties": false,
@@ -4598,9 +4467,6 @@
 								"source_count_other": {
 									"type": "string"
 								},
-								"source_heroic": {
-									"type": "string"
-								},
 								"items_of": {
 									"type": "string"
 								},
@@ -4687,9 +4553,6 @@
 								},
 								"missing_items_note": {
 									"type": "string"
-								},
-								"heroic_tag": {
-									"type": "string"
 								}
 							},
 							"additionalProperties": false,
@@ -4710,7 +4573,6 @@
 								"item_count_other",
 								"source_count_one",
 								"source_count_other",
-								"source_heroic",
 								"items_of",
 								"sources_of",
 								"sources_selected_of",
@@ -4739,8 +4601,7 @@
 								"clear_selection",
 								"no_match",
 								"missing_items_title",
-								"missing_items_note",
-								"heroic_tag"
+								"missing_items_note"
 							]
 						},
 						"items": {
@@ -5316,7 +5177,6 @@
 			"additionalProperties": false,
 			"required": [
 				"title",
-				"description",
 				"download_native",
 				"tabs",
 				"actions",
@@ -11081,12 +10941,6 @@
 						"settings": {
 							"type": "string"
 						},
-						"summary_target": {
-							"type": "string"
-						},
-						"summary_iterations": {
-							"type": "string"
-						},
 						"target": {
 							"type": "string"
 						},
@@ -11124,8 +10978,6 @@
 					"additionalProperties": false,
 					"required": [
 						"settings",
-						"summary_target",
-						"summary_iterations",
 						"target",
 						"target_tooltip",
 						"iterations_tooltip",

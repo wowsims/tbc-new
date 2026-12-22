@@ -35,8 +35,7 @@
 			"delete_title": "Delete saved {{label}}",
 			"delete_confirm": "Delete saved {{label}} '{{name}}'?",
 			"choose_name": "Choose a label for your saved {{label}}!",
-			"name_exists": "{{label}} with name {{name}} already exists.",
-			"save_title": "Save {{label}}"
+			"name_exists": "{{label}} with name {{name}} already exists."
 		},
 		"melee": "Melee",
 		"any": "Any",
@@ -279,12 +278,9 @@
 			"debuffs": "Debuffs",
 			"reforge_settings": "Suggest Gem Settings"
 		},
-		"close": "Close",
 		"release_info": {
-			"game_version": "Game {{version}}",
 			"built": "Built {{date}}",
 			"commit_link": "View commit {{commit}} on GitHub",
-			"sim_build": "Sim build",
 			"changed": "Changed {{date}}",
 			"details": "Release details",
 			"presets": "{{spec}} presets",
@@ -407,8 +403,7 @@
 					"none": "Any",
 					"alliance_only": "Alliance only",
 					"horde_only": "Horde only"
-				},
-				"mob_types": "Bonus against"
+				}
 			},
 			"quick_popovers": {
 				"favorite_gems": {
@@ -451,10 +446,6 @@
 			"ranged_weapon_speed": "Ranged Weapon Speed",
 			"min_ranged_speed": "Min Ranged Speed",
 			"max_ranged_speed": "Max Ranged Speed",
-			"row_actions": {
-				"add_to_batch": "Add to Combinations",
-				"remove_from_batch": "Remove from Combinations"
-			},
 			"more_sources": "{{count}} more sources",
 			"more_sources_one": "{{count}} more source",
 			"more_sources_other": "{{count}} more sources"
@@ -1006,8 +997,6 @@
 	},
 	"bulk_tab": {
 		"title": "Upgrades",
-		"title_badge": "New",
-		"description": "<span className=\"bold\">Batch Simming</span> is a new feature akin to the <span className=\"bold\">Top Gear</span> sim on <a href=\"https://raidbots.com\" target=\"_blank\">Raidbots.com</a> that allows you to select multiple items and sim them find the best combinations.<br />This is an <span className=\"text-brand\">Alpha</span> feature, so if you have feedback or find a bug, please report it!",
 		"download_native": "Download the local sim for faster results.",
 		"tabs": {
 			"setup": "Setup",
@@ -1022,13 +1011,7 @@
 			"simulate_builds": "Compare builds"
 		},
 		"search": {
-			"title": "Item Search",
-			"name_label": "Name",
-			"clear_search": "Clear search",
-			"min_ilvl": "Min ILvl",
-			"max_ilvl": "Max ILvl",
 			"no_results": "No results found.",
-			"showing_results": "Showing {{max}} of {{total}} total results.",
 			"item_added": "{{itemName}} was added to Combinations.",
 			"item_removed": "{{itemName}} was removed from Combinations.",
 			"item_unique": "{{itemName}} is unique and already added.",
@@ -1040,8 +1023,6 @@
 			"gear_setups": "Gear setups",
 			"total_iterations": "Estimated iterations",
 			"total_iterations_tooltip": "About how many iterations the run sims. Results that are hard to tell apart run longer, up to 40,000 each.",
-			"combinations_count": "{{amount}} Combinations",
-			"combination_singular": "1 Combination",
 			"groups": {
 				"enchants": "Enchants",
 				"options": "Options",
@@ -1049,7 +1030,6 @@
 				"reforge": "Gem settings",
 				"reforge_description": "These are the same settings the Suggest Gems button uses. A run applies them to every gear set it simulates."
 			},
-			"iterations": "Iterations",
 			"freeze_ring": {
 				"label": "Freeze ring slot",
 				"tooltip": "Freeze one equipped ring to reduce combination counts"
@@ -1079,8 +1059,6 @@
 				"name": "Preset name",
 				"name_duplicate": "A preset with this name already exists.",
 				"name_placeholder": "e.g. Threat, Avoidance, Raid",
-				"show_all": "Show all enchants",
-				"show_all_tooltip": "Also list enchants whose stats have no EP value. (Selected enchants are always listed)",
 				"slot_weapons": "Weapons",
 				"slot_off_hand": "Off Hand (non-weapon)",
 				"save": "Save"
@@ -1138,10 +1116,7 @@
 				"total_other": "{{runs}} runs",
 				"tick": "Select at least one option under {{column}} to run.",
 				"second_build": "Select a second build to compare."
-			},
-			"gear_setups_count": "{{amount}} Gear setups",
-			"gear_setups_count_one": "{{amount}} Gear setup",
-			"gear_setups_count_other": "{{amount}} Gear setups"
+			}
 		},
 		"gear_strip": {
 			"title": "Current gear",
@@ -1154,7 +1129,6 @@
 			}
 		},
 		"progress": {
-			"total_combinations": "{{count}} total combinations.",
 			"restoring_reforges_from_cache": "Restoring gemmed gear sets from cache",
 			"building_candidate_gear_sets": "Building candidate gear sets",
 			"reforging_iteration_rounds": "Optimizing gems",
@@ -1179,11 +1153,7 @@
 				"gems": "Optimizing gems",
 				"constraints": "Checking stat constraints"
 			},
-			"iterations_complete": "{{completed}} / {{total}}<br />iterations complete",
-			"seconds_remaining": "{{seconds}} seconds remaining",
-			"time_remaining": "{{time}} remaining",
-			"status": "Status",
-			"done": "Done"
+			"iterations_complete": "{{completed}} / {{total}}<br />iterations complete"
 		},
 		"notifications": {
 			"bulk_sim_cancelled": "Bulk sim cancelled.",
@@ -1202,10 +1172,8 @@
 		"picker": {
 			"add_items": "Add items",
 			"add_items_to": "Add items to {{slot}}",
-			"no_items": "No items selected.",
 			"remove_tooltip": "Remove this item from the selection.",
-			"failed_update": "Failed to update item, please report this issue.",
-			"failed_remove": "Failed to remove item, please report this issue."
+			"failed_update": "Failed to update item, please report this issue."
 		},
 		"results": {
 			"run_simulation": "Run a simulation to view results",
@@ -1244,15 +1212,13 @@
 		},
 		"modes": {
 			"gear": {
-				"label": "Combinations",
-				"description": "Best gear for your current talents and encounter"
+				"label": "Combinations"
 			},
 			"drops": {
 				"label": "Drops"
 			},
 			"builds": {
-				"label": "Builds",
-				"description": "Best gear and talents across encounters"
+				"label": "Builds"
 			}
 		},
 		"drops": {
@@ -1300,7 +1266,6 @@
 				"item_count_other": "{{count}} items",
 				"source_count_one": "{{count}} source",
 				"source_count_other": "{{count}} sources",
-				"source_heroic": "{{name}}, heroic",
 				"items_of": "{{selected}} of {{total}} items",
 				"sources_of": "{{selected}} of {{total}} sources",
 				"sources_selected_of": "{{selected}} of {{total}} sources selected",
@@ -1329,8 +1294,7 @@
 				"clear_selection": "Clear selection",
 				"no_match": "No item matched your search.",
 				"missing_items_title": "Items missing?",
-				"missing_items_note": "Items with no known source, and PvP gear, are not listed.",
-				"heroic_tag": "Heroic"
+				"missing_items_note": "Items with no known source, and PvP gear, are not listed."
 			},
 			"items": {
 				"tags": {
@@ -3120,8 +3084,6 @@
 		},
 		"precision": {
 			"settings": "Precision settings",
-			"summary_target": "±{{target}}%",
-			"summary_iterations": "{{iterations}} iterations",
 			"target": "Target ± (%)",
 			"target_tooltip": "Keeps simulating until the 95% ± of the DPS is at most this percent of the average DPS. A tank's run follows TPS and a healer's HPS.",
 			"iterations_tooltip": "The iterations each run takes.",
