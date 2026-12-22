@@ -1,7 +1,7 @@
 import { dropsItemKey, type DropsItemList, dropsItemList, dropsUsableItems } from '@features/bulk/model/drops/items';
 import { dropsItemSourceKeys, type DropsNames, type DropsSourceNode, dropsSourceTree } from '@features/bulk/model/drops/sources';
 import { rankEncounterResults } from '@features/bulk/model/results/results';
-import { DistributionMetrics } from '@generated/proto/api';
+import { DistributionMetrics, PrecisionMetric } from '@generated/proto/api';
 import {
 	ArmorType,
 	Class,
@@ -276,6 +276,7 @@ export const dropsResultsFixture = (): { dropsResults: BulkEncounterResults[]; d
 		],
 		currentGear,
 		0,
+		PrecisionMetric.PrecisionMetricDps,
 	);
 	return {
 		dropsResults: [{ name: '', isCurrent: true, duration: 180, durationVariation: 5, results }],

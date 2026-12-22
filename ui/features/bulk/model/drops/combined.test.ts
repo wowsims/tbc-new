@@ -111,6 +111,7 @@ const resultsOf = (rows: TopGearResult[]) =>
 		],
 		CURRENT_GEAR,
 		0,
+		PrecisionMetric.PrecisionMetricDps,
 	);
 
 // Warp Splinter drops every candidate but the belt. Felstriker moves the worn main hand across, and the two trinkets share a limit category.

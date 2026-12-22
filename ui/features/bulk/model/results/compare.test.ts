@@ -9,7 +9,7 @@ import { Stats } from '@sim/proto/stats';
 import { describe, expect, it } from 'vitest';
 
 import { CURRENT_ROTATION_SETUP, CURRENT_SETTINGS_SETUP, CURRENT_TALENT_SETUP } from '../../../../testing/sim/bulk_compare';
-import { changedItemLabels, compareMatrix, gainTint, type MatrixRow } from './compare';
+import { changedEnchantLabels, changedItemLabels, compareMatrix, gainTint, type MatrixRow } from './compare';
 import { type BulkFinishedRequest, rankEncounterResults } from './results';
 
 const equipped = (id: number, enchant?: UIEnchant) =>
@@ -95,7 +95,7 @@ const rankedEntry = (name: string, duration: number, requests: BulkFinishedReque
 	isCurrent: false,
 	duration,
 	durationVariation: 5,
-	results: rankEncounterResults(requests, CURRENT, topResults),
+	results: rankEncounterResults(requests, CURRENT, topResults, PrecisionMetric.PrecisionMetricDps),
 });
 
 const ENTRIES = [
@@ -242,6 +242,34 @@ describe('compareMatrix', () => {
 		]);
 	});
 
+	it('tints a fall as a gain and marks the lowest value best for a metric that ranks the lowest first', () => {
+		const byDtps = entry('Short', 60, [
+			[A, 900],
+			[B, 1100],
+		]);
+		byDtps.results.metric = PrecisionMetric.PrecisionMetricDtps;
+		byDtps.results.chains.reverse();
+
+		const { rows } = compareMatrix([byDtps]);
+
+		expect(rows.map(row => [row.set?.number ?? null, ...cellsOf(row)])).toEqual([
+			[null, [0, 0, false]],
+			[1, [-10, 5, true]],
+			[2, [10, -5, false]],
+		]);
+	});
+
+	it('gives no percentage and a neutral tint over a reference of 0, and still marks the top value best', () => {
+		const idle = entry('Idle', 60, [
+			[A, 5],
+			[B, 3],
+		]);
+		idle.results.originalGearResults.dpsMetrics = DistributionMetrics.create({ avg: 0, stdev: 1 });
+		idle.results.chains.push(idle.results.chains.shift()!);
+
+		expect(compareMatrix([idle]).rows.map(cellsOf)).toEqual([[[null, 0, false]], [[null, 0, true]], [[null, 0, false]]]);
+	});
+
 	it('marks the current gear best where every set the encounter ranked does worse', () => {
 		const [current, set] = compareMatrix([entry('Solo', 60, [[A, 990]])]).rows;
 
@@ -354,5 +382,31 @@ describe('changedItemLabels', () => {
 		const swapped = pair(ItemSlot.ItemSlotMainHand, ItemSlot.ItemSlotOffHand, [21, 20]);
 
 		expect(changedItemLabels(swapped, current)).toEqual(['Item 21', 'Item 20']);
+	});
+});
+
+describe('changedEnchantLabels', () => {
+	const agility = UIEnchant.create({ effectId: 849, name: 'Agility' });
+	const strength = UIEnchant.create({ effectId: 856, name: 'Strength' });
+	const crusader = UIEnchant.create({ effectId: 1900, name: 'Crusader' });
+	const enchanted = (head?: UIEnchant, hands?: UIEnchant) =>
+		new Gear({ [ItemSlot.ItemSlotHead]: equipped(1, head), [ItemSlot.ItemSlotHands]: equipped(7, hands) });
+	const own = enchanted(agility);
+	const labelsOf = (gear: Gear) => changedEnchantLabels({ gear, gearSetup: { gearSet: 'Raid', gear, gearSetGear: own, bonusStats: new Stats() } });
+
+	it('names no enchant when every slot wears the gear set’s own', () => {
+		expect(labelsOf(enchanted(agility))).toEqual([]);
+	});
+
+	it('names an enchant on a slot the gear set leaves bare, and not one equal to the gear set’s own', () => {
+		expect(labelsOf(enchanted(agility, crusader))).toEqual(['slots.hands: Crusader']);
+	});
+
+	it('names every slot whose enchant differs by slot, in slot order', () => {
+		expect(labelsOf(enchanted(strength, crusader))).toEqual(['slots.head: Strength', 'slots.hands: Crusader']);
+	});
+
+	it('names none for a row with no gear setup', () => {
+		expect(changedEnchantLabels({ gear: enchanted(strength, crusader), gearSetup: null })).toEqual([]);
 	});
 });

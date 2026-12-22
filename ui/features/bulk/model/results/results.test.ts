@@ -1,5 +1,5 @@
 import { applySavedSettings } from '@features/settings/model/saved_settings';
-import { DistributionMetrics } from '@generated/proto/api';
+import { DistributionMetrics, PrecisionMetric } from '@generated/proto/api';
 import { APLRotation, APLRotation_Type as APLRotationType } from '@generated/proto/apl';
 import { GemColor, ItemSlot, ItemType, Race, Stat } from '@generated/proto/common';
 import { SavedSettings, UIEnchant, UIGem, UIItem } from '@generated/proto/ui';
@@ -9,11 +9,12 @@ import { Gear } from '@sim/proto/gear';
 import { getGearKeyWithGems } from '@sim/proto/items';
 import { Stats } from '@sim/proto/stats';
 import type { IndividualSimHost } from '@sim/sim_host';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { toastManager } from '@ui-kit/Toast';
+import { beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 
 import { compareGearSet, CURRENT_ROTATION_SETUP, CURRENT_SETTINGS_SETUP, CURRENT_TALENT_SETUP } from '../../../../testing/sim/bulk_compare';
 import { rowGearLabel } from '../builds/gear_setups';
-import { type BulkFinishedRequest, bulkResultKey, equipBulkResult, rankEncounterResults } from './results';
+import { type BulkFinishedRequest, bulkResultKey, equipAndToast, rankEncounterResults } from './results';
 
 vi.mock('@features/settings/model/saved_settings', () => ({ applySavedSettings: vi.fn() }));
 
@@ -44,7 +45,9 @@ const rotationNamed = (name: string, rotation: APLRotation): BulkRotationSetup =
 
 const simple = (specRotationJson: string) => APLRotation.create({ type: APLRotationType.TypeSimple, simple: { specRotationJson } });
 
-const metrics = (avg: number) => DistributionMetrics.create({ avg, stdev: 10 });
+// `n` is the iterations the row ran at, which a tie with the current gear reads when the row has no paired error.
+const metrics = (avg: number, n = 100) => DistributionMetrics.create({ avg, stdev: 10, aggregatorData: { n, sumSq: 0 } });
+const DPS = PrecisionMetric.PrecisionMetricDps;
 
 const ALL = 0;
 
@@ -129,11 +132,32 @@ describe('rankEncounterResults', () => {
 			],
 			current,
 			ALL,
+			DPS,
 		);
 		expect(chains.flat().map(r => r.dpsMetrics.avg)).toEqual([1100, 1020, 1000]);
 		expect(chains.flat()[0].pairedErrorToBaseline).toBe(3);
 		expect(originalGearResults.talents).toBe(CURRENT_TALENT_SETUP);
 		expect([referenceIsCurrent, currentGear]).toEqual([true, current]);
+	});
+
+	it('ranks by the metric the requests ranked on, the lowest DTPS first, and keeps the lowest as the top results', () => {
+		const requests = [
+			referenceRequest(CURRENT_TALENT_SETUP, 1000, [
+				[set2, 1100],
+				[set3, 900],
+				[set4, 950],
+			]),
+		];
+		const dtps = PrecisionMetric.PrecisionMetricDtps;
+		const avgs = (topResults: number) =>
+			rankEncounterResults(requests, current, topResults, dtps)
+				.chains.flat()
+				.map(r => r.dpsMetrics.avg);
+
+		expect(avgs(ALL)).toEqual([900, 950, 1000, 1100]);
+		expect(avgs(1)).toEqual([900, 1000]);
+		expect(rankEncounterResults(requests, current, ALL, dtps).metric).toBe(dtps);
+		expect(rankEncounterResults(requests, current, ALL, DPS).metric).toBe(DPS);
 	});
 
 	it('with no reference request ranks the best row as the reference, every other row below it, all unpaired', () => {
@@ -144,7 +168,7 @@ describe('rankEncounterResults', () => {
 			request(ARMS_SETUP, 1100, [[set4, 1080]], { setups: sent(ARMS_GEAR, RAID_4) }),
 		];
 
-		const { chains, originalGearResults, referenceIsCurrent, currentGear } = rankEncounterResults(requests, current, ALL);
+		const { chains, originalGearResults, referenceIsCurrent, currentGear } = rankEncounterResults(requests, current, ALL, DPS);
 
 		expect(chains.flat().map(r => [r.dpsMetrics.avg, r.gearSetup])).toEqual([
 			[1100, ARMS_GEAR],
@@ -158,7 +182,7 @@ describe('rankEncounterResults', () => {
 		expect(pairing).toEqual(Array(4).fill([undefined, undefined]));
 		// The reference is one of the top results.
 		expect(
-			rankEncounterResults(requests, current, 2)
+			rankEncounterResults(requests, current, 2, DPS)
 				.chains.flat()
 				.map(r => r.dpsMetrics.avg),
 		).toEqual([1100, 1080]);
@@ -182,6 +206,7 @@ describe('rankEncounterResults', () => {
 			],
 			current,
 			topResults,
+			DPS,
 		).chains.flat();
 		expect(rows.map(r => r.dpsMetrics.avg)).toEqual(expected);
 	});
@@ -215,6 +240,7 @@ describe('rankEncounterResults', () => {
 			],
 			current,
 			ALL,
+			DPS,
 		).chains.flat();
 		expect(rows.map(r => [r.dpsMetrics.avg, r.talents.name])).toEqual([
 			[1110, 'Arms'],
@@ -235,6 +261,7 @@ describe('rankEncounterResults', () => {
 			[referenceRequest(CURRENT_TALENT_SETUP, 1000, [], { setups: sent(null) }), request(ARMS_SETUP, 1080, [], { setups: sent(RAID_CURRENT) })],
 			current,
 			ALL,
+			DPS,
 		).chains.flat();
 		expect(rows.map(r => [r.dpsMetrics.avg, r.talents.name])).toEqual([
 			[1080, 'Arms'],
@@ -253,6 +280,7 @@ describe('rankEncounterResults', () => {
 			],
 			current,
 			ALL,
+			DPS,
 		).chains;
 		const armsRow = rows.flat().find(r => r.talents === ARMS_SETUP && r.gear === set2)!;
 		expect([armsRow.pairedErrorToBaseline, armsRow.tieGroup]).toEqual([undefined, undefined]);
@@ -263,7 +291,7 @@ describe('rankEncounterResults', () => {
 
 	it('takes the fewest iterations any of its requests reached', () => {
 		const requests = [referenceRequest(CURRENT_TALENT_SETUP, 1000, [], { iterations: 300 }), request(ARMS_SETUP, 1000, [], { iterations: 200 })];
-		expect(rankEncounterResults(requests, current, ALL).iterations).toBe(200);
+		expect(rankEncounterResults(requests, current, ALL, DPS).iterations).toBe(200);
 	});
 
 	it('takes the reference from the first request’s baseline with no gear setup, even when a setup wears the current gear', () => {
@@ -276,6 +304,7 @@ describe('rankEncounterResults', () => {
 			],
 			current,
 			ALL,
+			DPS,
 		);
 
 		expect(originalGearResults).toEqual(
@@ -302,6 +331,7 @@ describe('rankEncounterResults', () => {
 			],
 			current,
 			ALL,
+			DPS,
 		).chains.flat();
 
 		expect(rows.map(r => [r.dpsMetrics.avg, r.gear, r.gearSetup])).toEqual([
@@ -327,6 +357,7 @@ describe('rankEncounterResults', () => {
 			],
 			current,
 			ALL,
+			DPS,
 		).chains.flat();
 
 		expect(rows.map(r => [r.dpsMetrics.avg, r.gearSetup])).toEqual([
@@ -345,6 +376,7 @@ describe('rankEncounterResults', () => {
 			],
 			current,
 			ALL,
+			DPS,
 		).chains.flat();
 
 		expect(rows.map(r => [r.dpsMetrics.avg, r.gear, r.talents, r.gearSetup])).toEqual([
@@ -363,6 +395,7 @@ describe('rankEncounterResults', () => {
 			],
 			current,
 			ALL,
+			DPS,
 		).chains.flat();
 
 		expect(rows.map(r => [r.dpsMetrics.avg, r.gear, r.gearSetup])).toEqual([
@@ -380,6 +413,7 @@ describe('rankEncounterResults', () => {
 			],
 			current,
 			ALL,
+			DPS,
 		).chains.flat();
 
 		expect(rows.map(r => [r.dpsMetrics.avg, r.gear, r.talents, r.gearSetup])).toEqual([
@@ -400,6 +434,7 @@ describe('rankEncounterResults', () => {
 			],
 			current,
 			ALL,
+			DPS,
 		);
 
 		expect(originalGearResults.settings).toBe(CURRENT_SETTINGS_SETUP);
@@ -444,6 +479,7 @@ describe('rankEncounterResults', () => {
 				],
 				current,
 				ALL,
+				DPS,
 			).chains.flat();
 
 			const regemmed = rows.find(r => r.gearSetup === fury)!;
@@ -459,7 +495,7 @@ describe('rankEncounterResults', () => {
 				...base,
 				result: { ...base.result, baseline: { candidateIndex: 1, gear: gearOf(NEW_GEM, ENCHANTED), dpsMetrics: metrics(1050) } },
 			};
-			const rows = rankEncounterResults([referenceRequest(CURRENT_TALENT_SETUP, 1000, []), keptRaid], current, ALL).chains.flat();
+			const rows = rankEncounterResults([referenceRequest(CURRENT_TALENT_SETUP, 1000, []), keptRaid], current, ALL, DPS).chains.flat();
 
 			expect(rows.map(r => [r.dpsMetrics.avg, r.gearSetup])).toEqual([
 				[1050, raid],
@@ -478,6 +514,7 @@ describe('rankEncounterResults', () => {
 				[counted(referenceRequest(CURRENT_TALENT_SETUP, 1000, [[set3, 1020]], { setups: sent(null, RAID_3, RAID_4) }), 2, 1), counted(skipped, 2, 2)],
 				current,
 				ALL,
+				DPS,
 			);
 
 			expect(results.chains.flat().map(r => [r.dpsMetrics.avg, r.gearSetup])).toEqual([
@@ -490,7 +527,7 @@ describe('rankEncounterResults', () => {
 		it('names the live gear the reference request sent to be regemmed by no setup, with the live ring enchants', () => {
 			const live = gearOf(OWN_GEM, ENCHANTED);
 			const reference = referenceRequest(CURRENT_TALENT_SETUP, 1000, [[gearOf(NEW_GEM, null), 1030, { candidateIndex: 0 }]]);
-			const rows = rankEncounterResults([{ ...reference, setups: [null] }], live, ALL).chains.flat();
+			const rows = rankEncounterResults([{ ...reference, setups: [null] }], live, ALL, DPS).chains.flat();
 
 			expect(rows.map(r => [r.dpsMetrics.avg, r.gearSetup, getGearKeyWithGems(r.gear.asSpec())])).toEqual([
 				[1030, null, getGearKeyWithGems(gearOf(NEW_GEM, ENCHANTED).asSpec())],
@@ -532,22 +569,29 @@ describe('rankEncounterResults', () => {
 	});
 });
 
-describe('equipBulkResult', () => {
+describe('equipAndToast', () => {
 	const hostWith = () => {
 		const player = { setGear: vi.fn(), setTalentsString: vi.fn(), setAplRotation: vi.fn(), setBonusStats: vi.fn() };
 		return { player, host: { player } as unknown as IndividualSimHost<any> };
 	};
 	const opener = rotationNamed('Opener', simple('{"useOpener":true}'));
+	let toast: MockInstance<typeof toastManager.add>;
+	const equip = (host: IndividualSimHost<any>, result: BulkRankedResult) => {
+		equipAndToast(host, result);
+		return toast.mock.lastCall?.[0].body;
+	};
 
 	beforeEach(() => {
 		vi.mocked(applySavedSettings).mockClear();
+		toast = vi.spyOn(toastManager, 'add').mockReturnValue('toast');
 	});
 
 	it('sets gear, talents, rotation, bonus stats and the row’s settings for a Builds row and says it equipped a build', () => {
 		const build = row(set2, { talents: ARMS_SETUP, rotation: opener, gearSetup: RAID_2, settings: HEALER });
 		const { player, host } = hostWith();
 
-		expect(equipBulkResult(host, build)).toBe('build');
+		expect(equip(host, build)).toBe('bulk_tab.results.build_equipped');
+		expect(toast).toHaveBeenCalledWith({ variant: 'success', body: 'bulk_tab.results.build_equipped' });
 		expect(player.setGear).toHaveBeenCalledWith(set2);
 		expect(player.setTalentsString).toHaveBeenCalledWith(ARMS_SETUP.talentsString);
 		expect(player.setAplRotation).toHaveBeenCalledWith(opener.rotation);
@@ -561,7 +605,7 @@ describe('equipBulkResult', () => {
 		const { player, host } = hostWith();
 
 		// Still a build: its gear setup's talents, rotation and bonus stats apply.
-		expect(equipBulkResult(host, build)).toBe('build');
+		expect(equip(host, build)).toBe('bulk_tab.results.build_equipped');
 		expect(player.setTalentsString).toHaveBeenCalledWith(ARMS_SETUP.talentsString);
 		expect(applySavedSettings).not.toHaveBeenCalled();
 	});
@@ -569,7 +613,7 @@ describe('equipBulkResult', () => {
 	it('sets only the gear for a Gear-mode row and says it equipped gear', () => {
 		const { player, host } = hostWith();
 
-		expect(equipBulkResult(host, row(set2, { talents: ARMS_SETUP }))).toBe('gear');
+		expect(equip(host, row(set2, { talents: ARMS_SETUP }))).toBe('bulk_tab.results.gear_equipped');
 		expect(player.setGear).toHaveBeenCalledWith(set2);
 		expect(player.setTalentsString).not.toHaveBeenCalled();
 		expect(player.setAplRotation).not.toHaveBeenCalled();

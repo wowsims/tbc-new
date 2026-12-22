@@ -1,16 +1,28 @@
 import { applySavedSettings } from '@features/settings/model/saved_settings';
-import { PrecisionMetric } from '@generated/proto/api';
+import type { PrecisionMetric } from '@generated/proto/api';
 import { ItemSlot } from '@generated/proto/common';
-import type { BulkGearSetup, BulkPlayerSettingsSetup, BulkRankedResult, BulkResults, BulkRotationSetup, BulkTalentSetup, TopGearResult } from '@sim/bulk/types';
+import i18n from '@i18n/config';
+import type {
+	BulkBaselineGems,
+	BulkGearSetup,
+	BulkPlayerSettingsSetup,
+	BulkRankedResult,
+	BulkResults,
+	BulkRotationSetup,
+	BulkTalentSetup,
+	TopGearResult,
+} from '@sim/bulk/types';
 import type { Gear } from '@sim/proto/gear';
 import type { IndividualSimHost } from '@sim/sim_host';
 import { batch } from '@sim/state/batch';
 import { BULK_RANKING_TOP_RESULT_ITERATIONS } from '@sim/wasm/bulk_sim/constants_auto_gen';
+import { toastManager, type ToastOptions } from '@ui-kit/Toast';
 
 import { bonusStatsKey, builtGearKey } from '../builds/gear_setups';
 import { rotationKey } from '../builds/rotations';
 import { settingsContentKey } from '../builds/settings_entries';
 import type { CoreBulkSimResult } from '../run/core_sim';
+import { metricLead } from './row_metrics';
 import { buildTieChains } from './tie_chains';
 
 export interface BulkFinishedRequest {
@@ -25,6 +37,8 @@ export interface BulkFinishedRequest {
 	 * live gear the reference request sends for the gem pre-pass to regem.
 	 */
 	setups: ReadonlyArray<BulkGearSetup | null> | null;
+	/** Set in Drops, whose baseline is the worn gear in the gems this names. */
+	baselineGems?: BulkBaselineGems;
 	result: CoreBulkSimResult;
 }
 
@@ -69,21 +83,22 @@ const namedBySetup = (row: TopGearResult, setups: ReadonlyArray<BulkGearSetup | 
 	return [{ row: { ...row, gear: asSent ? ownGear : withRingEnchantsOf(row.gear, ownGear) }, gearSetup }];
 };
 
-// A reference request comes first, and its reference DPS is the current gear's row every
-// delta is measured against. The backend's paired errors are against that request's own baseline, so rows from any
-// other request keep only their gear, DPS and names, and their ties fall back to the unpaired test. With no reference
+// A reference request comes first, and its reference value is the current gear's row every delta is measured against, in
+// Drops in the gems the baseline was simmed with. The backend's paired errors are against that request's own baseline, so
+// rows from any other request keep only their gear, value and names, and their ties fall back to the unpaired test. With no reference
 // request every row is such a row, and the best one is the reference. With gear setups, a row stands for the setup of
 // the candidate it ranks and carries the gear that setup holds, so it keys, compares and equips alike under every
 // encounter whatever ring enchants the request's professions sent; a regemmed row keeps its new gems. Any other request's
 // baseline is one of its candidates, a row like them, and none when the stat constraints kept none. The ranking keeps the
-// `topResults` best rows besides the current gear's, every row at 0. The constraint counts are the requests' summed: in
+// `topResults` best rows besides the current gear's, every row at 0. Best is by `metric`, the one every request ranked on,
+// so DTPS and TMI keep the lowest. The constraint counts are the requests' summed: in
 // Builds a gear setup is a bundle's gear set.
-export const rankEncounterResults = (requests: readonly BulkFinishedRequest[], currentGear: Gear, topResults: number): BulkResults => {
+export const rankEncounterResults = (requests: readonly BulkFinishedRequest[], currentGear: Gear, topResults: number, metric: PrecisionMetric): BulkResults => {
 	const currentKey = builtGearKey(currentGear);
 	const [first] = requests;
 	const current: BulkRankedResult | null = first.reference
 		? {
-				gear: currentGear,
+				gear: first.baselineGems ? first.result.baseline!.gear : currentGear,
 				dpsMetrics: first.result.referenceDpsMetrics,
 				talents: first.talents,
 				rotation: first.rotation,
@@ -108,11 +123,12 @@ export const rankEncounterResults = (requests: readonly BulkFinishedRequest[], c
 			settings,
 		}));
 	});
-	const best = pool.sort((a, b) => b.dpsMetrics.avg - a.dpsMetrics.avg).slice(0, topResults || pool.length);
-	const ranked = current ? [...best, current].sort((a, b) => b.dpsMetrics.avg - a.dpsMetrics.avg) : best;
+	const bestFirst = (a: BulkRankedResult, b: BulkRankedResult) => metricLead(b.dpsMetrics.avg - a.dpsMetrics.avg, metric);
+	const best = pool.sort(bestFirst).slice(0, topResults || pool.length);
+	const ranked = current ? [...best, current].sort(bestFirst) : best;
 	const iterations = Math.max(1, Math.min(...requests.map(({ result }) => result.iterations || BULK_RANKING_TOP_RESULT_ITERATIONS)));
 	return {
-		metric: PrecisionMetric.PrecisionMetricDps,
+		metric,
 		chains: buildTieChains(ranked, current, iterations),
 		originalGearResults: current ?? ranked[0],
 		referenceIsCurrent: current !== null,
@@ -120,6 +136,7 @@ export const rankEncounterResults = (requests: readonly BulkFinishedRequest[], c
 		iterations,
 		skippedByConstraints: requests.reduce((sum, { result }) => sum + result.skippedByConstraints, 0),
 		checkedByConstraints: requests.reduce((sum, { result }) => sum + result.checkedByConstraints, 0),
+		baselineGems: first.baselineGems,
 	};
 };
 
@@ -141,4 +158,19 @@ export const equipBulkResult = (host: IndividualSimHost<any>, result: BulkRanked
 		if (settings?.settings) applySavedSettings(host, settings.settings);
 	});
 	return 'build';
+};
+
+const equippedToast = (equipped: BulkEquipped): string =>
+	equipped === 'build' ? i18n.t('bulk_tab.results.build_equipped') : i18n.t('bulk_tab.results.gear_equipped');
+
+// Applies the row and toasts what it applied, as `toast` builds the toast from that text when given.
+export const equipAndToast = (host: IndividualSimHost<any>, result: BulkRankedResult, toast?: (text: string) => Omit<ToastOptions, 'variant'>): string => {
+	const text = equippedToast(equipBulkResult(host, result));
+	return toastManager.add({ variant: 'success', ...(toast ? toast(text) : { body: text }) });
+};
+
+// What Equip does on a Gear or Builds result row.
+export const equipAndAnnounce = (host: IndividualSimHost<any>, result: BulkRankedResult, onActivateTab: (id: string) => void) => {
+	onActivateTab('gear-tab');
+	equipAndToast(host, result);
 };

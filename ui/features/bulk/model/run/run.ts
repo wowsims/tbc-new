@@ -499,7 +499,7 @@ const runBuildsBatch = (host: IndividualSimHost<any>, topResults: number) => {
 				isCurrent: encounterPlan.encounter.isCurrent,
 				duration: encounterPlan.encounter.encounter.duration,
 				durationVariation: encounterPlan.encounter.encounter.durationVariation,
-				results: rankEncounterResults(finished, currentGear, topResults),
+				results: rankEncounterResults(finished, currentGear, topResults, PrecisionMetric.PrecisionMetricDps),
 			});
 		}
 	});

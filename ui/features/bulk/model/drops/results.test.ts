@@ -129,6 +129,7 @@ const rank = (rows: TopGearResult[], currentGear = CURRENT_GEAR) =>
 		],
 		currentGear,
 		0,
+		PrecisionMetric.PrecisionMetricDps,
 	);
 
 // The gloves and the two-hander carry no tie group, as the cache's rows do, and the gloves sit above the current gear.
