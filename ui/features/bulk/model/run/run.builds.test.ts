@@ -52,7 +52,7 @@ vi.mock('@sim/bulk/reforge_cache', async importOriginal => ({
 		cacheKeysByCandidateIndex: new Map(),
 	})),
 }));
-vi.mock('../../../../tracking/utils', () => ({ trackEvent: () => {} }));
+vi.mock('../../../../tracking/utils', () => ({ trackEvent: () => {}, trackSimOutcome: () => {} }));
 
 const COUNCIL = EncounterProto.create({ duration: 90, targets: [Target.create({ level: 73 })] });
 const TALENTS_KEY = 'saved-talents';

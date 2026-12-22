@@ -1,9 +1,14 @@
 import type { PrecisionMetric } from '@generated/proto/api';
+import { BulkRankingMetrics } from '@generated/proto/ui';
 import i18n from '@i18n/config';
-import { bulkState } from '@sim/settings/bulk_settings';
+import type { Player } from '@sim/player/player';
+import { bulkState, patchBulkState, storeBulkRankingMetrics } from '@sim/settings/bulk_settings';
 import { metricKeyOf, PRECISION_METRICS } from '@sim/settings/display_metrics';
 import type { IndividualSimHost } from '@sim/sim_host';
-import type { BulkMode, BulkSlice, StatSweepMetric } from '@sim/state/sim_store';
+import type { BulkMode, StatSweepMetric } from '@sim/state/sim_store';
+
+import { setDropsMetric } from '../drops/settings';
+import { BULK_MODE_FIELDS } from '../mode';
 
 /** The flags `offeredRankingMetrics` reads. `healing` is the sim's own flag, without the tank's healing that shows with its threat. */
 interface RankingMetricFlags {
@@ -12,9 +17,6 @@ interface RankingMetricFlags {
 	healingSpec: boolean;
 	tankSpec: boolean;
 }
-
-// TODO(upgrades): package 6, BULK_MODE_FIELDS in ../mode names these.
-const METRIC_FIELDS = { gear: 'gearMetric', drops: 'dropsMetric', builds: 'buildsMetric' } as const satisfies Record<BulkMode, keyof BulkSlice>;
 
 const RANKING_METRICS: readonly StatSweepMetric[] = ['dps', 'hps', 'tps', 'dtps', 'tmi'];
 
@@ -44,7 +46,14 @@ export const rankingMetricOf = ({ sim, player }: IndividualSimHost<any>, mode: B
 		healingSpec: spec.isHealingSpec,
 		tankSpec: spec.isTankSpec,
 	});
-	return PRECISION_METRICS[shownRankingMetric(bulkState(player)[METRIC_FIELDS[mode]], offered)];
+	return PRECISION_METRICS[shownRankingMetric(bulkState(player)[BULK_MODE_FIELDS[mode].metric], offered)];
+};
+
+export const setRankingMetric = (player: Player<any>, mode: BulkMode, metric: PrecisionMetric) => {
+	if (mode === 'drops') return setDropsMetric(player, metric);
+	patchBulkState(player, mode === 'builds' ? { buildsMetric: metric } : { gearMetric: metric });
+	const { gearMetric, buildsMetric } = bulkState(player);
+	storeBulkRankingMetrics(player, BulkRankingMetrics.create({ gear: gearMetric, builds: buildsMetric }));
 };
 
 export const metricLabel = (metric: PrecisionMetric): string => i18n.t(`sidebar.results.metrics.${metricKeyOf(metric)}.label`);

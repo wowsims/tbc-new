@@ -1,7 +1,6 @@
-import type { Player } from '@sim/player/player';
-import { bulkState, seedBulkSettings } from '@sim/settings/bulk_settings';
+import { bulkState, patchBulkState } from '@sim/settings/bulk_settings';
 import type { IndividualSimHost } from '@sim/sim_host';
-import { createSimStore } from '@sim/state/sim_store';
+import { makeBulkPlayer } from '@testing/sim/bulk_player';
 import { describe, expect, it, vi } from 'vitest';
 
 import { refreshBulkCombinations } from './run';
@@ -9,11 +8,10 @@ import { refreshBulkCombinations } from './run';
 const REASON = 'selected bulk item 12345 is missing from the database';
 
 const hostWith = (getBulkCombinationCount: ReturnType<typeof vi.fn>) => {
-	const store = createSimStore();
-	const player = { storeKey: 0, sim: { store }, getGear: () => ({ getEquippedItem: () => null }) } as unknown as Player<any>;
-	seedBulkSettings(player);
+	const player = makeBulkPlayer({ getGear: () => ({ getEquippedItem: () => null }) });
+	patchBulkState(player, { mode: 'gear' });
 	const handleCrash = vi.fn();
-	const host = { player, sim: { getBulkCombinationCount }, handleCrash } as unknown as IndividualSimHost<any>;
+	const host = { player, sim: { getBulkCombinationCount, getShowPowerTools: () => false }, handleCrash } as unknown as IndividualSimHost<any>;
 	return { player, host, handleCrash };
 };
 
