@@ -52,8 +52,8 @@ vi.mock('@i18n/config', () => ({
 			options?.skipped !== undefined ? `${key} ${options.skipped}/${options.total}` : options?.count === undefined ? key : `${key}#${options.count}`,
 	},
 }));
-vi.mock('@ui-kit/hooks/useActionId', async importOriginal => ({
-	...(await importOriginal<typeof import('@ui-kit/hooks/useActionId')>()),
+vi.mock('@sim/hooks/useActionId', async importOriginal => ({
+	...(await importOriginal<typeof import('@sim/hooks/useActionId')>()),
 	useActionId: () => ({ iconUrl: 'icon.jpg', name: '', href: '', ready: true }),
 }));
 vi.mock('@sim/proto/enchants', () => ({ getEnchantDescription: async (enchant: UIEnchant) => enchant.name }));

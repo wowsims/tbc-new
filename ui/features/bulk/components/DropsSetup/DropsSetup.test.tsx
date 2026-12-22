@@ -50,7 +50,7 @@ vi.mock('@i18n/config', () => ({
 	},
 }));
 vi.mock('@sim/hooks/useSimReady', () => ({ useSimReady: () => true }));
-vi.mock('@ui-kit/hooks/useActionId', () => ({ useActionId: () => ({ iconUrl: 'icon.jpg', name: '', href: '', ready: true }) }));
+vi.mock('@sim/hooks/useActionId', () => ({ useActionId: () => ({ iconUrl: 'icon.jpg', name: '', href: '', ready: true }) }));
 // Every row, so the assertions are about what the dialog shows rather than what it windowed.
 vi.mock('@ui-kit/VirtualList', () => ({
 	VirtualList: ({ count, renderRow }: { count: number; renderRow: (index: number) => ReactNode }) => (
