@@ -88,16 +88,16 @@ export const SimResultSummaryView = ({
 					data-testid="results-sim-set-reference"
 					onClick={onSetReference}
 					{...tooltipAnchorProps(tooltipId, i18n.t('sidebar.results.reference.use_as_reference'))}>
-					<Icon name="map-pin" style="base" className="mr-1" />
+					<Icon name="map-pin" style="base" />
 					{i18n.t('sidebar.results.reference.save_as_reference')}
 				</Button>
-				<ButtonGroup joined size="sm" hidden={!hasReference} testId="results-sim-reference-actions">
+				<ButtonGroup size="sm" hidden={!hasReference} testId="results-sim-reference-actions">
 					<Button
 						variant="outline-primary"
 						data-testid="results-sim-reference-swap"
 						onClick={onSwapReference}
 						{...tooltipAnchorProps(tooltipId, i18n.t('sidebar.results.reference.swap_reference_with_current'))}>
-						<Icon name="arrows-rotate" className="mr-1" />
+						<Icon name="arrows-rotate" />
 						{i18n.t('sidebar.results.reference.swap')}
 					</Button>
 					<Button
@@ -105,14 +105,14 @@ export const SimResultSummaryView = ({
 						data-testid="results-sim-reference-delete"
 						onClick={onClearReference}
 						{...tooltipAnchorProps(tooltipId, i18n.t('sidebar.results.reference.remove_reference'))}>
-						<Icon name="xmark" style="base" className="mr-1" />
+						<Icon name="xmark" style="base" />
 						{i18n.t('sidebar.results.reference.unset')}
 					</Button>
 				</ButtonGroup>
 				{onOpenBreakdown && (
 					<Button variant="link" size="sm" data-testid="results-open-breakdown" onClick={onOpenBreakdown}>
 						{i18n.t('results_tab.title')}
-						<Icon name="arrow-right" className="ml-1" />
+						<Icon name="arrow-right" />
 					</Button>
 				)}
 			</div>

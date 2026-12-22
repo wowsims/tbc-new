@@ -212,7 +212,7 @@ export const DropsSourcesView = ({ tree, selectedKeys, onNodeSelectedChange, qui
 						{quickPicks.map(pick => (
 							<Button key={pick.id} variant="field" size="sm" className="text-xs" onClick={() => onQuickPick(pick)}>
 								{pick.label}
-								<Icon name="plus" className="ml-1" />
+								<Icon name="plus" />
 							</Button>
 						))}
 					</div>

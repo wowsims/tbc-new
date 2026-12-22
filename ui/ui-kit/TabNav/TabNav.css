@@ -7,43 +7,43 @@
 			@apply focus-ring;
 		}
 
+		&[data-disabled] {
+			@apply cursor-default opacity-65 hover:text-link;
+		}
+
 		&[data-active] {
 			@apply relative text-white;
 
 			&::after {
 				content: '';
 
-				@apply absolute inset-x-0 bottom-0 h-0.5 bg-white;
+				@apply absolute inset-x-0 bottom-0 h-px bg-white;
 			}
 		}
 	}
 
 	.ui-tab-nav {
-		@apply h-full border-current;
+		@apply h-full border-current max-lg:px-2 max-lg:py-2;
 		@apply focus-visible:text-link-hover;
 	}
 
 	.ui-tabs-sim {
 		@apply m-0 flex list-none flex-nowrap items-end p-0;
+
+		&[data-placement='bottom'] {
+			@apply items-stretch;
+
+			& .ui-tab {
+				@apply min-w-0 flex-1 justify-center px-1 py-0 text-xs tracking-normal;
+
+				&[data-active]::after {
+					@apply h-1 bg-primary;
+				}
+			}
+		}
 	}
 
 	.ui-tabs {
-		@apply mb-0 flex list-none pl-0;
-	}
-
-	.ui-tab[data-disabled] {
-		@apply cursor-default opacity-65;
-	}
-
-	.ui-tabs-sim[data-placement='bottom'] {
-		@apply items-stretch;
-
-		& .ui-tab {
-			@apply min-w-0 flex-1 justify-center px-1 py-0 text-xs tracking-normal;
-
-			&[data-active]::after {
-				@apply h-1 bg-primary;
-			}
-		}
+		@apply mb-0 flex list-none pl-0 max-lg:min-w-0 max-lg:scrollbar-none max-lg:overflow-x-auto;
 	}
 }

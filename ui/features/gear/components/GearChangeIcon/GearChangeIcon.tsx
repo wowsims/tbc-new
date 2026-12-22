@@ -1,16 +1,15 @@
 import type { ItemSlot } from '@generated/proto/common';
 import { translateSlotName } from '@i18n/localization';
-import { useSimHost } from '@sim/context/SimHostContext';
+import { useActionIdTooltip } from '@sim/hooks/useActionIdTooltip';
 import type { EquippedItem } from '@sim/proto/equipped_item';
 import { getEmptyGemSocketIconUrl } from '@sim/proto/gems';
 import { GameAnchor } from '@ui-kit/GameAnchor';
 import { useActionId } from '@ui-kit/hooks/useActionId';
-import { useActionIdWowheadDataset } from '@ui-kit/hooks/useActionIdWowheadDataset';
-import { useEquippedItemWowheadDataset } from '@ui-kit/hooks/useEquippedItemWowheadDataset';
 import { Icon } from '@ui-kit/Icon';
 import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
 import { useId, useMemo } from 'react';
 
+import { useEquippedItemTooltip } from '../../hooks/useEquippedItemTooltip';
 import { getEmptySlotIconUrl } from '../../model/empty_slot_icons';
 import { enchantActionId } from '../../model/item_data';
 import { enchantChanged, gearChangeSockets } from './utils';
@@ -29,21 +28,19 @@ export interface GearChangeIconProps {
  * markers.
  */
 export const GearChangeIcon = ({ slot, item, previousItem, showEnchant = false }: GearChangeIconProps) => {
-	const host = useSimHost();
-	const player = host.player;
 	const slotName = translateSlotName(slot);
 	const tooltipId = useId();
 
 	const actionId = useMemo(() => item?.asActionId(), [item]);
 	const { iconUrl, href } = useActionId(actionId);
 
-	const wowheadProps = useEquippedItemWowheadDataset(player, item);
+	const wowheadProps = useEquippedItemTooltip(item);
 
 	// An item hands out a new copy of its enchant on each read.
 	const enchant = useMemo(() => (showEnchant ? item?.enchant : undefined), [item, showEnchant]);
 	const enchantId = useMemo(() => (enchant ? enchantActionId(enchant) : undefined), [enchant]);
 	const { iconUrl: enchantIconUrl, href: enchantHref } = useActionId(enchantId);
-	const enchantWowheadProps = useActionIdWowheadDataset(enchantId);
+	const enchantWowheadProps = useActionIdTooltip(enchantId);
 
 	const sockets = useMemo(() => gearChangeSockets(item, previousItem), [item, previousItem]);
 

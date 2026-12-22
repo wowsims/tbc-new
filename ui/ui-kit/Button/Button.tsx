@@ -1,93 +1,31 @@
 import { Button as BaseButton } from '@base-ui/react/button';
 import { externalRel } from '@sim/utils/links';
-// From their own modules: the Field index imports this Button.
-import { FieldContext } from '@ui-kit/Field/context/FieldContext';
-import type { ControlSize } from '@ui-kit/Field/types';
+// From its own module: the Field index imports this Button.
+import { useControlSize } from '@ui-kit/Field/hooks/useField';
 import { Spinner } from '@ui-kit/Spinner';
 import clsx from 'clsx';
-import { type AnchorHTMLAttributes, type ButtonHTMLAttributes, type LabelHTMLAttributes, type ReactNode, type Ref, useContext } from 'react';
 
-/** `inline` and `none` drop the vertical or all padding. */
-export type ButtonSize = ControlSize | 'inline' | 'none';
+import type { ButtonProps, ButtonWithHref } from './types';
 
-const SIZE_CLASS = {
-	default: 'ui-button-md',
-	xs: 'ui-button-xs',
-	md: 'ui-button-md',
-	sm: 'ui-button-sm',
-	inline: 'ui-button-inline',
-	none: undefined,
-} as const;
-
-export type ButtonVariant =
-	| 'primary'
-	| 'secondary'
-	| 'danger'
-	| 'cancel'
-	| 'link'
-	| 'link-danger'
-	| 'outline-primary'
-	| 'outline-secondary'
-	| 'outline-light'
-	| 'outline-cancel'
-	| 'warning'
-	| 'field'
-	| 'outline-field'
-	| 'unstyled';
-
-interface ButtonBaseProps {
-	/** `null` emits the bare base bundle — no colour of its own. */
-	variant?: ButtonVariant | null;
-	/** Without one, the nearest Field's size, else the default padding. */
-	size?: ButtonSize;
-	/** A small spinner before the children, or over them for `iconOnly`, and `aria-busy`. It does not disable the button. */
-	loading?: boolean;
-	/** Chromeless: no padding, border or background of its own — an icon-sized hit target. */
-	iconOnly?: boolean;
-	className?: string;
-	children?: ReactNode;
-}
-
-export type ButtonAsButton = ButtonBaseProps &
-	Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className' | 'children'> & {
-		as?: 'button';
-		href?: never;
-		ref?: Ref<HTMLButtonElement>;
-		/** While disabled, sets `aria-disabled` instead of `disabled`, so the button still takes focus and hover and a tooltip on it can say why. */
-		focusableWhenDisabled?: boolean;
-	};
-
-type ButtonAsAnchor = ButtonBaseProps & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'className' | 'children'> & { as: 'a'; href: string };
-
-/** `href` alone renders an anchor too. `onClick` is typed as the button's, so that a handler without `href` still infers its event. */
-type ButtonWithHref = ButtonBaseProps &
-	Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'className' | 'children' | 'onClick'> & {
-		as?: never;
-		href: string;
-		onClick?: ButtonHTMLAttributes<HTMLButtonElement>['onClick'];
-	};
-
-type ButtonAsLabel = ButtonBaseProps & Omit<LabelHTMLAttributes<HTMLLabelElement>, 'className' | 'children'> & { as: 'label'; htmlFor: string };
-
-export type ButtonProps = ButtonAsButton | ButtonAsAnchor | ButtonWithHref | ButtonAsLabel;
+const hasHref = (props: ButtonProps): props is ButtonWithHref => props.href !== undefined;
 
 export const Button = (props: ButtonProps) => {
-	const fieldSize = useContext(FieldContext)?.size;
+	const controlSize = useControlSize(props.size === 'none' ? undefined : props.size);
 	const variant = props.variant === undefined ? (props.iconOnly ? null : 'primary') : props.variant;
-	const isLink = variant === 'link' || variant === 'link-danger' || variant === 'warning';
+	const isLink = variant === 'link' || variant === 'link-danger';
 	const base = props.iconOnly ? 'ui-button-icon' : isLink ? 'ui-button-link' : 'ui-button';
+	// A link is text with no form height, so only its own size changes it, never a Field's.
+	const size = variant === 'unstyled' || props.iconOnly || props.size === 'none' ? undefined : isLink ? props.size : controlSize;
 	const classes =
 		variant === 'unstyled'
 			? props.className
 			: clsx(
 					base,
-					variant && variant !== 'link' && `ui-button-${variant}`,
-					!isLink && !props.iconOnly && SIZE_CLASS[props.size ?? fieldSize ?? 'default'],
+					// `ui-button-link` is the link colour. An iconOnly link keeps it on top of the frameless base.
+					variant && (variant !== 'link' || props.iconOnly) && `ui-button-${variant}`,
 					props.className,
 				);
 	const busy = props.loading || undefined;
-	// Only a button sized as a control says so: an unsized one outside a Field keeps the default padding.
-	const size = props.iconOnly || isLink || props.size === 'none' || props.size === 'inline' ? undefined : (props.size ?? fieldSize);
 	const content = !props.loading ? (
 		props.children
 	) : (
@@ -118,7 +56,7 @@ export const Button = (props: ButtonProps) => {
 	}
 
 	// A plain anchor, deliberately not `Base.Button`.
-	if (props.href !== undefined) {
+	if (hasHref(props)) {
 		const {
 			as: _as,
 			variant: _variant,
@@ -128,7 +66,7 @@ export const Button = (props: ButtonProps) => {
 			className: _className,
 			children: _children,
 			...anchorProps
-		} = props as ButtonAsAnchor;
+		} = props;
 		return (
 			<a className={classes} data-size={size} aria-busy={busy} {...anchorProps} rel={externalRel(anchorProps.href, anchorProps.rel)}>
 				{content}

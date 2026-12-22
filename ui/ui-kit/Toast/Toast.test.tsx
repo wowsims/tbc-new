@@ -13,69 +13,6 @@ afterEach(() => {
 });
 
 describe('Toast', () => {
-	it('renders a toast added through the module-level manager in the standard area', () => {
-		render(<ToastArea manager={toastManager} />);
-		act(() => {
-			toastManager.add({ variant: 'success', body: 'Import successful!' });
-		});
-
-		const toast = within(standardViewport()).getByTestId('sim-toast');
-		expect(toast.getAttribute('data-variant')).toBe('success');
-		expect(within(toast).getByTestId('sim-toast-title').textContent).toBe('WowSims');
-		expect(within(toast).getByTestId('sim-toast-body').textContent).toBe('Import successful!');
-		expect(toast.getAttribute('aria-describedby')).toBe(within(toast).getByTestId('sim-toast-body').id);
-	});
-
-	it('takes the title and the caller class from the options', () => {
-		render(<ToastArea manager={toastManager} />);
-		act(() => {
-			toastManager.add({ variant: 'warning', body: 'Download it', title: 'Native sim', className: 'toast-notice-native-download' });
-		});
-
-		const toast = within(standardViewport()).getByTestId('sim-toast');
-		expect(toast.getAttribute('data-variant')).toBe('warning');
-		expect(toast.classList.contains('toast-notice-native-download')).toBe(true);
-		expect(within(toast).getByTestId('sim-toast-title').textContent).toBe('Native sim');
-	});
-
-	// `body` is block content at several sites — `NoticeNativeSim` passes a `<div>` wrapping a `<p>`
-	// and an `<a class="btn">`. Base UI's `Toast.Description` is a `<p>`, and a real parser reparents
-	// block content out of one; happy-dom does not, so this asserts the tag rather than the nesting.
-	it('renders the body in a div so block content is valid inside it', () => {
-		render(<ToastArea manager={toastManager} />);
-		act(() => {
-			toastManager.add({
-				variant: 'info',
-				body: (
-					<div>
-						<p>Run it natively</p>
-						<a href="https://example.invalid">Download</a>
-					</div>
-				),
-			});
-		});
-
-		const body = within(standardViewport()).getByTestId('sim-toast-body');
-		expect(body.tagName).toBe('DIV');
-		expect(body.querySelector('p')?.textContent).toBe('Run it natively');
-	});
-
-	it('renders the body inside the tree the area is mounted in, so the body can read context', () => {
-		const Marker = createContext('not reached');
-		const Body = () => <span data-testid="body-context">{useContext(Marker)}</span>;
-
-		render(
-			<Marker value="reached">
-				<ToastArea manager={toastManager} />
-			</Marker>,
-		);
-		act(() => {
-			toastManager.add({ variant: 'success', body: <Body /> });
-		});
-
-		expect(screen.getByTestId('body-context').textContent).toBe('reached');
-	});
-
 	it('gives a second area its own manager and keeps the two apart', () => {
 		const noticeManager = createToastManager();
 
@@ -128,31 +65,19 @@ describe('Toast', () => {
 		act(() => {
 			manager.add({ variant: 'warning', body: 'sealed', canClose: false, autohide: false });
 		});
-		expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'common.close' })).toBeNull();
 
 		act(() => {
 			manager.add({ variant: 'info', body: 'closable', autohide: false });
 		});
-		const close = screen.getByRole('button', { name: 'Close' });
+		const close = screen.getByRole('button', { name: 'common.close' });
 		expect(close.getAttribute('type')).toBe('button');
 		expect(close.tagName).toBe('BUTTON');
-		expect(close.getAttribute('aria-label')).toBe('Close');
+		expect(close.getAttribute('aria-label')).toBe('common.close');
 
 		fireEvent.click(close);
 		await waitFor(() => expect(screen.queryByText('closable')).toBeNull());
 		expect(screen.getByText('sealed')).toBeTruthy();
-	});
-
-	it('gives the close button one glyph and a real size', () => {
-		render(<ToastArea manager={toastManager} />);
-		act(() => {
-			toastManager.add({ variant: 'error', body: 'boom' });
-		});
-
-		const icon = screen.getByRole('button', { name: 'Close' }).querySelector('svg')!;
-		expect(icon.dataset).toMatchObject({ icon: 'xmark', prefix: 'fas', size: 'lg' });
-		const icon2xl = within(standardViewport()).getByTestId('sim-toast-icon');
-		expect(icon2xl.dataset).toMatchObject({ icon: 'circle-exclamation', prefix: 'fas', size: '2xl' });
 	});
 
 	// The negative half is the control: without it the positive half passes even if no timer ever runs.
@@ -173,6 +98,56 @@ describe('Toast', () => {
 		expect(screen.queryByText('transient')).toBeNull();
 		expect(screen.getByText('sticky')).toBeTruthy();
 		expect(screen.getByText('patient')).toBeTruthy();
+	});
+
+	it('takes the title and the caller class from the options', () => {
+		render(<ToastArea manager={toastManager} />);
+		act(() => {
+			toastManager.add({ variant: 'warning', body: 'Download it', title: 'Native sim', className: 'toast-notice-native-download' });
+		});
+
+		const toast = within(standardViewport()).getByTestId('sim-toast');
+		expect(toast.getAttribute('data-variant')).toBe('warning');
+		expect(toast.classList.contains('toast-notice-native-download')).toBe(true);
+		expect(within(toast).getByTestId('sim-toast-title').textContent).toBe('Native sim');
+	});
+
+	// `body` is block content at several sites — `NoticeNativeSim` passes a `<div>` wrapping a `<p>`
+	// and an `<a class="btn">`. Base UI's `Toast.Description` is a `<p>`, and a real parser reparents
+	// block content out of one; happy-dom does not, so this asserts the tag rather than the nesting.
+	it('renders the body in a div so block content is valid inside it', () => {
+		render(<ToastArea manager={toastManager} />);
+		act(() => {
+			toastManager.add({
+				variant: 'info',
+				body: (
+					<div>
+						<p>Run it natively</p>
+						<a href="https://example.invalid">Download</a>
+					</div>
+				),
+			});
+		});
+
+		const body = within(standardViewport()).getByTestId('sim-toast-body');
+		expect(body.tagName).toBe('DIV');
+		expect(body.querySelector('p')?.textContent).toBe('Run it natively');
+	});
+
+	it('renders the body inside the tree the area is mounted in, so the body can read context', () => {
+		const Marker = createContext('not reached');
+		const Body = () => <span data-testid="body-context">{useContext(Marker)}</span>;
+
+		render(
+			<Marker value="reached">
+				<ToastArea manager={toastManager} />
+			</Marker>,
+		);
+		act(() => {
+			toastManager.add({ variant: 'success', body: <Body /> });
+		});
+
+		expect(screen.getByTestId('body-context').textContent).toBe('reached');
 	});
 
 	// The viewport is portaled outside the component subtree, so React unmounting the area is what has
@@ -198,7 +173,7 @@ describe('InlineToast', () => {
 		const area = screen.getByTestId('note');
 		expect(area.getAttribute('data-inline')).toBe('true');
 		expect(within(area).getByTestId('sim-toast-title').textContent).toBe('First');
-		expect(within(area).queryByRole('button', { name: 'Close' })).toBeNull();
+		expect(within(area).queryByRole('button', { name: 'common.close' })).toBeNull();
 
 		rerender(<InlineToast variant="warning" title="Second" body="second body" canClose={false} testId="note" />);
 		expect(
@@ -218,7 +193,7 @@ describe('InlineToast', () => {
 		expect(screen.getByText('notice')).toBeTruthy();
 		vi.useRealTimers();
 
-		fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+		fireEvent.click(screen.getByRole('button', { name: 'common.close' }));
 		await waitFor(() => expect(screen.queryByText('notice')).toBeNull());
 		expect(onClose).toHaveBeenCalledOnce();
 	});

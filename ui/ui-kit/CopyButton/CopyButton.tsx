@@ -3,6 +3,7 @@ import { Button, type ButtonSize, type ButtonVariant } from '@ui-kit/Button';
 import { useCopyToClipboard } from '@ui-kit/hooks/useCopyToClipboard';
 import { Icon } from '@ui-kit/Icon';
 import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
+import { showForManualCopy } from '@ui-kit/utils/clipboard';
 import clsx, { type ClassValue } from 'clsx';
 import { useId } from 'react';
 
@@ -10,47 +11,43 @@ export interface CopyButtonProps {
 	/** Read at click time, not at mount: the reforge toast re-exports the whole sim on every click. */
 	getContent: () => string;
 	variant?: ButtonVariant | null;
-	className?: ClassValue;
 	size?: ButtonSize;
-	testId?: string;
-	disabled?: boolean;
+	className?: ClassValue;
 	text?: string;
 	tooltip?: string;
-	/** Fired after the copy is started — the no-clipboard branch included. */
-	onCopied?: () => void;
+	testId?: string;
+	disabled?: boolean;
 }
 
 /**
- * Parameterises the label, the class list and the tooltip; fixes `copy-button` — the class every
- * React caller of `useCopyToClipboard` writes by hand — and the copy itself: the check icon and
- * the "copied" label for 1500ms, further clicks ignored inside it.
+ * Parameterises the label, the look and the tooltip, and fixes the `copy-button` testid and the copy
+ * itself: the check icon and the "copied" label for 1500ms, further clicks ignored inside it.
  */
-export const CopyButton = ({ getContent, variant = null, className, text, tooltip, onCopied, size, testId = 'copy-button', disabled }: CopyButtonProps) => {
+export const CopyButton = ({ getContent, variant = null, size, className, text, tooltip, testId = 'copy-button', disabled }: CopyButtonProps) => {
 	const { copy, copied } = useCopyToClipboard(getContent);
 	const tooltipId = useId();
 
 	const onClick = () => {
-		// `navigator.clipboard` is absent on an insecure origin: this shows the payload instead and never enters the copied window, so a second click alerts again.
+		// `navigator.clipboard` is absent on an insecure origin: this toasts the payload for a manual copy instead and never enters the copied window, so a second click toasts again.
 		if (navigator.clipboard == undefined) {
-			alert(getContent());
+			showForManualCopy(getContent());
 		} else {
 			if (copied) return;
 			copy();
 		}
-		onCopied?.();
 	};
 
 	return (
 		<>
 			<Button
 				variant={variant}
+				size={size}
 				className={clsx(className)}
 				data-testid={testId}
-				size={size}
 				disabled={disabled}
 				onClick={onClick}
 				{...(tooltip ? tooltipAnchorProps(tooltipId) : {})}>
-				<Icon name={copied ? 'check' : 'copy'} className="mr-1" />
+				<Icon name={copied ? 'check' : 'copy'} />
 				{copied ? i18n.t('common.copy_button.copied') : (text ?? i18n.t('common.copy_button.default_text'))}
 			</Button>
 			{tooltip && <Tooltip id={tooltipId} content={tooltip} />}

@@ -66,7 +66,7 @@ export const BulkTabActionsView = ({ showNativeDownload, onImportBags, onImportF
 				<Icon name="download" style="base" /> {i18n.t('bulk_tab.actions.import_favorites')}
 			</Button>
 			<Button variant="danger" className="ml-auto" onClick={onClear}>
-				<Icon name="xmark" className="mr-1" />
+				<Icon name="xmark" />
 				{i18n.t('bulk_tab.actions.clear_items')}
 			</Button>
 		</div>

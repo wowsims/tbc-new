@@ -10,14 +10,13 @@ export interface SpinnerProps {
 	testId?: string;
 }
 
-const SIZE_CLASS = { xs: 'ui-spinner-xs', sm: 'ui-spinner-sm', md: undefined, lg: undefined } as const;
-
 export const Spinner = ({ size = 'md', tone = 'default', label, className, testId = 'loader' }: SpinnerProps) => (
 	<div
 		data-testid={testId}
+		data-size={size}
 		data-tone={tone === 'default' ? undefined : tone}
 		role={label ? 'img' : undefined}
 		aria-label={label}
-		className={clsx('ui-spinner rounded-full', SIZE_CLASS[size], className)}
+		className={clsx('ui-spinner rounded-full', className)}
 	/>
 );

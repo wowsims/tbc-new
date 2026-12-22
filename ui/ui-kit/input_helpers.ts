@@ -83,7 +83,7 @@ export interface PlayerBooleanInputConfig<SpecType extends Spec, Message> extend
 	fieldName: keyof Message;
 	label: string;
 	labelTooltip?: string;
-	description?: string | Element;
+	description?: string;
 	enableWhen?: (player: Player<SpecType>) => boolean;
 	showWhen?: (player: Player<SpecType>) => boolean;
 }

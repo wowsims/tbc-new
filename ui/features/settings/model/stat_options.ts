@@ -1,7 +1,10 @@
+import type { StatFilterScope } from '@features/stat-filters/model/stat_filters';
 import { Faction, Stat } from '@generated/proto/common';
 import { Player } from '@sim/player/player';
 import { ActionId } from '@sim/proto/action_id';
+import { UnitStat } from '@sim/proto/stats';
 import type { IndividualSimHost } from '@sim/sim_host';
+import type { IndividualSimUIConfig } from '@sim/spec_config';
 import type { IconEnumPickerConfig } from '@ui-kit/IconEnumPicker/types';
 import type { IconPickerConfig } from '@ui-kit/IconPicker/types';
 import type { MultiIconPickerConfig } from '@ui-kit/MultiIconPicker/types';
@@ -59,3 +62,20 @@ export function relevantStatOptions<T, OptionsType extends ItemStatOptions<T> | 
 		)
 		.filter(option => !listed(individualConfig.excludeBuffDebuffInputs, option));
 }
+
+type SpecStats = Pick<IndividualSimUIConfig<any>, 'displayStats' | 'epStats' | 'includeBuffDebuffInputs' | 'excludeBuffDebuffInputs'>;
+
+// The stats a section's filter toggles: every stat tagged on its options, less the stats the spec excludes, whose
+// toggle could never take effect. The spec shows its EP stats, its displayed stats and the stats it includes.
+export const statOptionScope = (options: ReadonlyArray<StatOption>, config: SpecStats): StatFilterScope => {
+	const displayed = config.displayStats.filter(us => us.hasRootStat()).map(us => us.getRootStat());
+	const included = config.includeBuffDebuffInputs.filter((entry): entry is Stat => typeof entry === 'number');
+	const tagged = new Set(options.flatMap(option => option.stats));
+	return {
+		defaults: [...new Set([...displayed, ...config.epStats, ...included])].map(stat => UnitStat.fromStat(stat)),
+		universe: [...tagged]
+			.filter(stat => !config.excludeBuffDebuffInputs.includes(stat))
+			.sort((a, b) => a - b)
+			.map(stat => UnitStat.fromStat(stat)),
+	};
+};

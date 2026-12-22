@@ -1,6 +1,5 @@
 // The Results pane over a real Sim and Player, with the real rows, for one finished Builds encounter. No i18n mock: with
 // no locale loaded every string is its key.
-import { parseTalentsString, treePointTotal } from '@features/talents/model/talents_string';
 import { DistributionMetrics, PrecisionMetric } from '@generated/proto/api';
 import { APLRotation, APLRotation_Type as APLRotationType } from '@generated/proto/apl';
 import { HandType, ItemSlot, ItemType, Race, Stat, WeaponType } from '@generated/proto/common';
@@ -14,6 +13,7 @@ import { patchBulkState, seedBulkSettings } from '@sim/settings/bulk_settings';
 import { subscribeGated } from '@sim/state/batch';
 import { patchSlice } from '@sim/state/sim_store';
 import { classTalentsConfig } from '@sim/talents/factory';
+import { parseTalentsString, treePointTotal } from '@sim/talents/talents_string';
 import { renderWithHost } from '@testing/react';
 import { makeIndividualSim, serveDatabase } from '@testing/sim/individual_sim';
 import { compareGearSet, CURRENT_ROTATION_SETUP, CURRENT_SETTINGS_SETUP, CURRENT_TALENT_SETUP } from '@testing/storybook/fixtures/bulk-compare';

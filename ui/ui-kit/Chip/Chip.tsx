@@ -41,9 +41,9 @@ export const Chip = ({
 	deleteMessage,
 	deleteConfirmLabel,
 	className,
-	testId = 'saved-data-set-chip',
-	nameTestId = 'saved-data-set-name',
-	deleteTestId = 'saved-data-set-delete',
+	testId,
+	nameTestId,
+	deleteTestId,
 	as: Root = 'div',
 	nameAs: Name = 'button',
 	rootProps,
@@ -54,7 +54,7 @@ export const Chip = ({
 
 	return (
 		<Root
-			className={clsx('ui-chip', 'data-active:[&_.ui-chip-name]:text-primary-foreground', className)}
+			className={clsx('ui-chip', className)}
 			data-testid={testId}
 			data-active={active ? '' : undefined}
 			data-disabled={disabled ? '' : undefined}
@@ -65,7 +65,7 @@ export const Chip = ({
 				{...(Name === 'button' ? { type: 'button' } : {})}
 				{...tooltipAnchorProps(tooltip ? chipTooltipId : undefined, tooltip)}
 				{...nameProps}
-				className={clsx('ui-chip-name p-2 text-white', nameProps?.className)}>
+				className={clsx('ui-chip-name', nameProps?.className)}>
 				{label}
 			</Name>
 			{onDelete && !confirmDelete && (

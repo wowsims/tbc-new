@@ -1,4 +1,6 @@
+import { hoverUntil } from '@testing/tooltip';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { type Ref, useImperativeHandle, useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,12 +11,6 @@ interface Unit {
 	id: number;
 	name: string;
 }
-
-const hoverUntil = (anchor: Element, assert: () => void) =>
-	waitFor(() => {
-		fireEvent.mouseEnter(anchor);
-		assert();
-	});
 
 const UNITS: Array<ChoiceOption<Unit>> = [
 	{ value: { id: 0, name: 'All' }, label: 'All Targets' },
@@ -59,22 +55,7 @@ const Harness = <V,>({ initial, handle, ...props }: HarnessProps<V>) => {
 
 const trigger = () => screen.getByRole('combobox');
 const options = () => screen.queryAllByRole('option');
-const press = (element: Element) => {
-	fireEvent.pointerDown(element, { button: 0, pointerType: 'mouse' });
-	fireEvent.mouseDown(element, { button: 0 });
-};
-const release = (element: Element) => {
-	fireEvent.pointerUp(element, { button: 0, pointerType: 'mouse' });
-	fireEvent.mouseUp(element, { button: 0 });
-};
-const click = async (element: Element) => {
-	await act(async () => void press(element));
-	await act(async () => {
-		release(element);
-		fireEvent.click(element);
-	});
-};
-const open = () => click(trigger());
+const open = () => userEvent.click(trigger());
 
 beforeEach(() => {
 	picks.mockClear();
@@ -89,7 +70,7 @@ describe('ChoiceField', () => {
 			await open();
 			expect(options().map(option => option.getAttribute('aria-selected'))).toEqual(['false', 'true', 'false']);
 
-			await click(options()[2]);
+			await userEvent.click(options()[2]);
 			expect(picks).toHaveBeenLastCalledWith(UNITS[2].value);
 			expect(trigger().textContent).toBe('Target 2');
 			expect(options()).toHaveLength(0);
@@ -103,7 +84,7 @@ describe('ChoiceField', () => {
 			render(<Harness options={kinds} initial={'and' as string | undefined} />);
 
 			await open();
-			await click(options()[0]);
+			await userEvent.click(options()[0]);
 
 			expect(picks).toHaveBeenLastCalledWith(undefined);
 			expect(trigger().textContent).toBe('None');
@@ -121,23 +102,20 @@ describe('ChoiceField', () => {
 		it("shows the picked option's tooltip when the keyboard opens the list", async () => {
 			render(<Harness options={MODES} initial={0} />);
 			trigger().focus();
-			await act(async () => {
-				fireEvent.keyDown(trigger(), { key: 'Enter' });
-				fireEvent.click(trigger(), { detail: 0 });
-				fireEvent.keyUp(trigger(), { key: 'Enter' });
-			});
+			await userEvent.keyboard('{Enter}');
 
 			await waitFor(() => screen.getByText('Do nothing'));
 		});
 
 		it("keeps the picked option's tooltip closed under the mouse press that opens the list, and shows it on a hover after the release", async () => {
 			render(<Harness options={MODES} initial={0} />);
-			await act(async () => press(trigger()));
+			const user = userEvent.setup();
+			await user.pointer({ keys: '[MouseLeft>]', target: trigger() });
 			await waitFor(() => expect(document.activeElement).toBe(options()[0]));
 			await act(() => new Promise(resolve => setTimeout(resolve, 100)));
 			expect(screen.queryByText('Do nothing')).toBeNull();
 
-			await act(async () => release(trigger()));
+			await user.pointer({ keys: '[/MouseLeft]' });
 			await hoverUntil(options()[0], () => screen.getByText('Do nothing'));
 		});
 

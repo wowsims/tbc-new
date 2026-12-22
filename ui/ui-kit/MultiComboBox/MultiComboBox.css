@@ -27,6 +27,7 @@
 			@apply pointer-events-none;
 		}
 
+		/* A pick wider than the field cuts its name short. */
 		.ui-chip {
 			@apply max-w-full min-w-0;
 		}
@@ -36,6 +37,7 @@
 		}
 	}
 
+	/* The sizer's widest line sets the field's width; the input and the chips add nothing to it. */
 	.ui-multi-combo-box-fit {
 		@apply w-fit;
 
@@ -52,6 +54,7 @@
 		}
 	}
 
+	/* Each line pads like the input and draws its text through ::before, so find-in-page does not match the copies. */
 	.ui-multi-combo-box-sizer {
 		@apply invisible col-start-1 row-start-1 h-0 overflow-hidden;
 
@@ -89,6 +92,7 @@
 		@apply px-2 pt-2 pb-1 font-semibold text-gray-400;
 	}
 
+	/* Options under a heading sit in from it, and a nested one further in. */
 	.ui-multi-combo-box-group-label ~ .ui-multi-combo-box-item {
 		@apply pl-4;
 	}

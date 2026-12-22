@@ -1,9 +1,9 @@
-import { talentsStringFits } from '@features/talents/model/talents_string';
 import { EquipmentSpec, Spec } from '@generated/proto/common';
 import type { SavedEncounter, SavedGearSet, SavedTalents } from '@generated/proto/ui';
 import { PlayerSpecs } from '@sim/player/specs';
 import type { IndividualSimHost } from '@sim/sim_host';
 import { classTalentsConfig } from '@sim/talents/factory';
+import { talentsStringFits } from '@sim/talents/talents_string';
 import { getEnumValues } from '@sim/utils/collections';
 
 import type { SavedDataType } from './transfer_text';

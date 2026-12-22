@@ -1,37 +1,67 @@
 @layer components {
 	.ui-boolean-picker.ui-field {
-		@apply min-h-6 justify-start pl-8 max-xl:flex-row;
+		@apply min-h-6 flex-row items-center justify-start gap-2;
 
-		> .ui-picker-label {
-			@apply mb-0 ml-2;
-		}
-	}
-
-	.ui-boolean-picker-reverse.ui-field {
-		@apply min-h-6 justify-between pr-8 pl-0 text-right max-xl:flex-row;
-
-		> .ui-picker-label {
-			@apply mb-0 ml-0 text-left;
+		> .ui-field-label {
+			@apply mb-0;
 		}
 
-		> .ui-boolean-picker-input {
-			@apply float-right -mr-8 ml-0;
+		&:not([data-disabled]) > .ui-field-label {
+			@apply interactive;
+		}
+
+		&[data-reverse] {
+			@apply justify-between;
+		}
+
+		/* A disabled field dims as a whole, which would fade the focus ring of a box kept in the tab order. */
+		&[data-disabled]:has(.ui-boolean-picker-input:focus-visible) {
+			@apply filter-none;
 		}
 	}
 
 	.ui-boolean-picker-input {
-		@apply float-left -ml-8 size-8 shrink-0 appearance-none rounded-none border border-surface-border bg-surface align-top;
+		@apply relative size-(--control-height) shrink-0 interactive rounded-none border border-surface-border bg-surface;
+
+		&[data-size='xs'] > .ui-boolean-picker-indicator {
+			@apply text-sm;
+		}
+
+		&[data-density='compact'] {
+			@apply size-4;
+
+			> .ui-boolean-picker-indicator {
+				@apply text-2xs;
+			}
+		}
 
 		&:focus-visible {
 			@apply border-input-focus-border shadow-focus-checkbox outline-none;
 		}
 
-		&[data-checked] {
+		&[data-checked],
+		&[data-indeterminate] {
 			@apply border-primary bg-primary;
 		}
 
 		&[data-disabled] {
 			@apply pointer-events-none opacity-50;
 		}
+
+		/* A box kept in the tab order while disabled; the dimming would fade its focus ring with it. */
+		&[data-disabled]:focus-visible {
+			@apply opacity-100;
+		}
+
+		&[aria-invalid='true'],
+		&[aria-invalid='true']:focus-visible,
+		&[aria-invalid='true'][data-checked],
+		&[aria-invalid='true'][data-indeterminate] {
+			@apply border-danger;
+		}
+	}
+
+	.ui-boolean-picker-indicator {
+		@apply absolute inset-0 flex items-center justify-center;
 	}
 }

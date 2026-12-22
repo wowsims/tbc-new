@@ -1,4 +1,5 @@
 import { GemSocket, ItemCellAnchor } from '@features/gear/components/ItemCell';
+import { useEquippedItemTooltip } from '@features/gear/hooks/useEquippedItemTooltip';
 import { useOpenSelectorModal } from '@features/gear/hooks/useSelectorModal';
 import { getEmptySlotIconUrl } from '@features/gear/model/empty_slot_icons';
 import { SelectorModalTabs } from '@features/gear/types';
@@ -7,7 +8,6 @@ import { translateSlotName } from '@i18n/localization';
 import { useSimHost } from '@sim/context/SimHostContext';
 import { usePlayerStore } from '@sim/hooks/usePlayerStore';
 import { useActionId } from '@ui-kit/hooks/useActionId';
-import { useEquippedItemWowheadDataset } from '@ui-kit/hooks/useEquippedItemWowheadDataset';
 import clsx from 'clsx';
 import { useMemo } from 'react';
 
@@ -27,7 +27,7 @@ export const ItemSwapIcon = ({ slot }: ItemSwapIconProps) => {
 	const actionId = useMemo(() => item?.asActionId(), [item]);
 	const { iconUrl, name, href } = useActionId(actionId);
 
-	const wowheadProps = useEquippedItemWowheadDataset(player, item);
+	const wowheadProps = useEquippedItemTooltip(item);
 
 	return (
 		<div className="relative items-center" data-testid="icon-picker-root">

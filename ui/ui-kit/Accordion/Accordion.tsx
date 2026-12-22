@@ -8,25 +8,27 @@ export type AccordionVariant = 'divided' | 'boxed';
 
 export const AccordionVariantContext = createContext<AccordionVariant>('divided');
 
+/** `compact` sets the item titles a step smaller and lighter, for an accordion that sits under a heading of its own. */
+export type AccordionDensity = 'default' | 'compact';
+
 export interface AccordionProps {
 	value: string[];
 	onValueChange: (value: string[]) => void;
-	children?: ReactNode;
 	variant?: AccordionVariant;
-	/** `compact` sets the item titles a step smaller and lighter. */
-	density?: 'default' | 'compact';
+	density?: AccordionDensity;
 	className?: ClassValue;
 	testId?: string;
+	children?: ReactNode;
 }
 
-export const Accordion = ({ value, onValueChange, variant = 'divided', density = 'default', className, testId, children }: AccordionProps) => (
+export const Accordion = ({ value, onValueChange, variant = 'divided', density = 'default', className, testId = 'accordion', children }: AccordionProps) => (
 	<BaseAccordion.Root
 		className={clsx('ui-accordion', className)}
 		multiple
 		value={value}
 		onValueChange={onValueChange}
-		data-variant={variant === 'divided' ? undefined : variant}
-		data-density={density === 'default' ? undefined : density}
+		data-variant={variant}
+		data-density={density}
 		data-testid={testId}>
 		<AccordionVariantContext value={variant}>{children}</AccordionVariantContext>
 	</BaseAccordion.Root>

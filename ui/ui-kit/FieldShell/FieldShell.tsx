@@ -30,7 +30,6 @@ export const FieldShell = ({ label, id, grow, rootTestId, showClear, clearLabel,
 			{showClear && (
 				<Button
 					variant="link"
-					size="inline"
 					className={clsx('absolute inset-y-0 right-0 flex items-center', clearClassName)}
 					data-testid={clearTestId}
 					aria-label={clearLabel}

@@ -108,7 +108,7 @@ export const SavedDataImporter = <T,>({
 			footer={
 				<div className="flex gap-2">
 					<Button as="label" htmlFor={uploadInputId} data-testid="upload-button" className="w-48">
-						<Icon name="file-arrow-up" className="mr-1" />
+						<Icon name="file-arrow-up" />
 						{i18n.t('import.json.upload_button')}
 					</Button>
 					<input
@@ -132,7 +132,7 @@ export const SavedDataImporter = <T,>({
 						}}
 					/>
 					<Button data-testid="import-button" className="w-48" disabled={!ticked.length} onClick={runImport}>
-						<Icon name="download" style="base" className="mr-1" />
+						<Icon name="download" style="base" />
 						{plan ? i18n.t('saved_data_transfer.import_button', { count: ticked.length }) : i18n.t('import.json.import_button')}
 					</Button>
 				</div>

@@ -28,7 +28,6 @@ export const BulkItemPickerView = ({ slot, item, onOpen, onRemove }: BulkItemPic
 		<ItemDetailCell
 			slot={slot}
 			item={item}
-			nameDescriptionFlush
 			testId="bulk-item-picker"
 			className="ui-bulk-item-cell mb-0 border border-border p-2"
 			onOpen={onOpen}

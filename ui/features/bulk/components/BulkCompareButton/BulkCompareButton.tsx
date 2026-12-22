@@ -14,7 +14,7 @@ export interface BulkCompareButtonViewProps {
 
 export const BulkCompareButtonView = ({ onOpen }: BulkCompareButtonViewProps) => (
 	<Button variant="outline-primary" size="sm" data-testid="bulk-compare-button" onClick={onOpen}>
-		<Icon name="table-cells" className="mr-1" />
+		<Icon name="table-cells" />
 		{i18n.t('bulk_tab.compare.button')}
 	</Button>
 );

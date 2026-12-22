@@ -2,10 +2,11 @@ import i18n from '@i18n/config';
 import { usePlayer } from '@sim/context/SimHostContext';
 import type { Player } from '@sim/player/player';
 import type { TalentsConfig } from '@sim/talents/config';
+import type { TalentPoints } from '@sim/talents/talents_string';
+import { parseTalentsString, serializeTalentsString, totalPointsSpent } from '@sim/talents/talents_string';
 import { Button } from '@ui-kit/Button';
 import { useCopyToClipboard } from '@ui-kit/hooks/useCopyToClipboard';
 import { useInput } from '@ui-kit/hooks/useInput';
-import { useWowheadTooltipRefresh } from '@ui-kit/hooks/useWowheadTooltipRefresh';
 import { Icon } from '@ui-kit/Icon';
 import type { InputConfig } from '@ui-kit/input';
 import { PickerShell } from '@ui-kit/PickerShell';
@@ -13,9 +14,8 @@ import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
 import type { CSSProperties } from 'react';
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
 
+import { useWowheadTooltipRefresh } from '../../hooks/useWowheadTooltipRefresh';
 import { MAX_POINTS_PLAYER } from '../../model/can_set_points';
-import type { TalentPoints } from '../../model/talents_string';
-import { parseTalentsString, serializeTalentsString, totalPointsSpent } from '../../model/talents_string';
 import { buildTalentGraph } from '../../model/tree_graph';
 import { TalentTreePicker } from './TalentTreePicker';
 
@@ -70,7 +70,7 @@ export const TalentsPicker = <TalentsProto,>({ config }: TalentsPickerProps<Tale
 							data-testid="copy-button"
 							onClick={copy}
 							{...tooltipAnchorProps(copyTooltipId)}>
-							<Icon name={copied ? 'check' : 'copy'} className="mr-1" />
+							<Icon name={copied ? 'check' : 'copy'} />
 							{copied ? i18n.t('common.copy_button.copied') : i18n.t('talents_tab.copy_button.label')}
 						</Button>
 						<Tooltip id={copyTooltipId} content={i18n.t('talents_tab.copy_button.tooltip')} />

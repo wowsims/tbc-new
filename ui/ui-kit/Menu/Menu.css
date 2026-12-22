@@ -1,11 +1,15 @@
 @layer components {
 	.ui-menu-item {
-		@apply block w-full cursor-pointer border-0 bg-transparent px-2 py-1 text-left font-normal whitespace-nowrap text-white transition-colors duration-200 ease-in-out;
+		@apply block w-full cursor-pointer border-0 bg-transparent text-left font-normal whitespace-nowrap text-white transition-colors duration-200 ease-in-out;
 
-		&[data-highlighted],
-		&[data-popup-open],
-		&:hover:not([data-disabled]) {
-			@apply bg-surface-hover;
+		&:where(:not([data-bare])) {
+			@apply px-2 py-1 pointer-coarse:py-2;
+
+			&[data-highlighted],
+			&[data-popup-open],
+			&:hover:not([data-disabled]) {
+				@apply bg-surface-hover;
+			}
 		}
 
 		&[data-checked] {
@@ -34,7 +38,7 @@
 	}
 
 	.ui-menu {
-		@apply min-w-40 border border-surface-border bg-surface-raised py-0 text-base text-white;
+		@apply min-w-40 py-0 text-base;
 	}
 
 	.ui-menu-plain {
@@ -43,9 +47,5 @@
 
 	.ui-menu-anchor-width {
 		@apply w-(--anchor-width);
-	}
-
-	.ui-menu-item[data-bare] {
-		@apply bg-transparent p-0;
 	}
 }

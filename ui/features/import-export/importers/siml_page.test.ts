@@ -2,9 +2,10 @@
 // the JSON `wowsimcli siml serve` gives.
 import { APLRotation } from '@generated/proto/apl';
 import { Cooldowns, Faction, Profession, Race, Spec } from '@generated/proto/common';
-import { IndividualSimSettings, SimlParseResult } from '@generated/proto/ui';
+import { IndividualSimSettings, SimlParseResult, StatFilters } from '@generated/proto/ui';
 import type { JsonObject } from '@protobuf-ts/runtime';
 import { makeIndividualSim, serveDatabase } from '@testing/sim/individual_sim';
+import { viewerStatFilters } from '@testing/sim/stat_filters';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { SIML_IMPORTER } from './siml';
@@ -111,5 +112,18 @@ describe('a section that leaves fields out', () => {
 		await SIML_IMPORTER.onImport(host, 'the text');
 
 		expect(player.getConsumes().flaskId).toBe(0);
+	});
+});
+
+describe('the settings section', () => {
+	it("keeps the viewer's stat filters", async () => {
+		const { sim, host } = await page();
+		sim.setFilters({ ...sim.getFilters(), statFilters: viewerStatFilters });
+		reads({ settings: { iterations: 1000 } }, ['u']);
+
+		await SIML_IMPORTER.onImport(host, 'the text');
+
+		expect(sim.getIterations()).toBe(1000);
+		expect(StatFilters.equals(sim.getFilters().statFilters!, viewerStatFilters)).toBe(true);
 	});
 });
