@@ -15,7 +15,20 @@ import {
 	StatCapType,
 } from '@generated/proto/api';
 import { APLRotation } from '@generated/proto/apl';
-import { Encounter as EncounterProto, EquipmentSpec, GemColor, ItemQuality, ItemSlot, ItemSpec, ItemType, Profession, Spec, Stat, Target } from '@generated/proto/common';
+import {
+	Encounter as EncounterProto,
+	EquipmentSpec,
+	GemColor,
+	ItemQuality,
+	ItemSlot,
+	ItemSpec,
+	ItemType,
+	Profession,
+	Spec,
+	Stat,
+	Target,
+} from '@generated/proto/common';
+import type { SimDatabase } from '@generated/proto/db';
 import { UIDatabase, UIEnchant, UIGem, UIItem } from '@generated/proto/ui';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -77,6 +90,7 @@ const NEW_GLOVES = item(104, ItemType.ItemTypeHands, [RED]);
 const RING = item(105, ItemType.ItemTypeFinger);
 const STRENGTH = UIGem.create({ id: 201, name: 'Bold', color: RED, quality: ItemQuality.ItemQualityRare });
 const AGILITY = UIGem.create({ id: 202, name: 'Delicate', color: RED, quality: ItemQuality.ItemQualityRare });
+const UNIQUE = UIGem.create({ id: 203, name: 'Don Rodrigo’s Heart', color: RED, quality: ItemQuality.ItemQualityEpic, unique: true });
 const GLOVES_AGILITY = UIEnchant.create({ effectId: 2564, spellId: 1, name: 'Gloves - Superior Agility', type: ItemType.ItemTypeHands });
 const WEAPON_AGILITY = UIEnchant.create({ effectId: 2564, spellId: 1, name: 'Weapon - Agility', type: ItemType.ItemTypeWeapon });
 const RING_STATS = UIEnchant.create({
@@ -90,7 +104,7 @@ const RING_STATS = UIEnchant.create({
 beforeAll(() => {
 	const db = UIDatabase.create({
 		items: [HELM, NEW_HELM, GLOVES, NEW_GLOVES, RING],
-		gems: [STRENGTH, AGILITY],
+		gems: [STRENGTH, AGILITY, UNIQUE],
 		enchants: [GLOVES_AGILITY, WEAPON_AGILITY, RING_STATS],
 	});
 	vi.stubGlobal('fetch', () => Promise.resolve({ json: () => Promise.resolve(UIDatabase.toJson(db)) }));
@@ -290,6 +304,23 @@ describe('a Drops cache key', () => {
 		player.setGear(regemmed);
 		keys.push(keyOf(sim, drops([1]), {}, config));
 		expect(new Set(keys).size).toBe(keys.length);
+	});
+});
+
+// The sim keeps the first row it is sent of a gem, whichever request holds it.
+describe('a gem’s row in a request', () => {
+	const uniqueGems = ({ gems }: SimDatabase) => gems.filter(({ unique }) => unique).map(({ id }) => id);
+
+	it('says it is unique, socketed or in the gem optimizer’s pool', async () => {
+		const { sim, player, regemmed } = await setup();
+		mocks.reforgeOptimize.mockReset().mockResolvedValue(ReforgeOptimizeResult.create());
+
+		await sim.reforgeOptimize(gemConfig(regemmed));
+		expect(uniqueGems(mocks.reforgeOptimize.mock.calls[0][0].raid.parties[0].players[0].database)).toEqual([UNIQUE.id]);
+
+		player.setGear(gearOf(sim, HELM.id, UNIQUE.id, GLOVES.id));
+		await sim.getBulkCandidates(drops([NEW_GLOVES.id]));
+		expect(uniqueGems(mocks.bulkCandidates.mock.calls[0][0].baseRequest.raid.parties[0].players[0].database)).toEqual([UNIQUE.id]);
 	});
 });
 

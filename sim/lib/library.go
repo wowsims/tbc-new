@@ -146,10 +146,11 @@ func getDatabase(itemIds *int32, numItems int32, enchantIds *int32, numEnchants 
 	for i, gemId := range gids {
 		gem, _ := core.GetGemByID(gemId)
 		simDB.Gems[i] = &proto.SimGem{
-			Id:    gem.ID,
-			Name:  gem.Name,
-			Color: gem.Color,
-			Stats: gem.Stats[:],
+			Id:     gem.ID,
+			Name:   gem.Name,
+			Color:  gem.Color,
+			Stats:  gem.Stats[:],
+			Unique: gem.Unique,
 		}
 	}
 	out, err := protojson.Marshal(simDB)

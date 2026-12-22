@@ -482,7 +482,10 @@ export class Sim {
 
 	// Extends a request's SimDatabase with the optimizer's gem options, so the backend
 	// optimizer can resolve them.
-	private augmentDatabaseForReforge(database: SimDatabase, gemOptions: Array<{ id: number; name: string; color: GemColor; stats: number[] }>): void {
+	private augmentDatabaseForReforge(
+		database: SimDatabase,
+		gemOptions: Array<{ id: number; name: string; color: GemColor; stats: number[]; unique: boolean }>,
+	): void {
 		database.gems = distinct(
 			database.gems.concat(
 				gemOptions.map(gem =>
@@ -491,6 +494,7 @@ export class Sim {
 						name: gem.name,
 						color: gem.color,
 						stats: gem.stats.slice(),
+						unique: gem.unique,
 					}),
 				),
 			),
