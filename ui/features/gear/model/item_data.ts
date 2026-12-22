@@ -33,11 +33,14 @@ export const itemsTabData = (player: Player<any>, gearData: GearData, items: Ite
 		};
 	});
 
-const byEffectIdDescending = (itemA: Enchant, itemB: Enchant) => {
+export const byEffectIdDescending = (itemA: Enchant, itemB: Enchant) => {
 	if (itemA.effectId > itemB.effectId) return -1;
 	if (itemA.effectId < itemB.effectId) return 1;
 	return 0;
 };
+
+// An enchant shows the item that puts it on, such as an armor kit, else its spell.
+export const enchantActionId = (enchant: Enchant): ActionId => (enchant.itemId ? ActionId.fromItemId(enchant.itemId) : ActionId.fromSpellId(enchant.spellId));
 
 const enchantRow = (
 	enchant: Enchant,
@@ -46,7 +49,7 @@ const enchantRow = (
 ): ItemData<Enchant, string> => ({
 	item: enchant,
 	id: enchant.effectId,
-	actionId: enchant.itemId ? ActionId.fromItemId(enchant.itemId) : ActionId.fromSpellId(enchant.spellId),
+	actionId: enchantActionId(enchant),
 	name: enchant.name,
 	searchText: enchant.name,
 	quality: enchant.quality,
