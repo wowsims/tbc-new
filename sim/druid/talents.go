@@ -141,11 +141,11 @@ func (druid *Druid) applyBalanceOfPower() {
 		FloatValue: 2.0 * float64(druid.Talents.BalanceOfPower),
 	})).ApplyOnGain(func(aura *core.Aura, sim *core.Simulation) {
 		if druid.Env.MeasuringStats {
-			druid.AddStatDynamic(sim, stats.SpellHitPercent, 4)
+			druid.AddStatDynamic(sim, stats.SpellHitPercent, 2.0*float64(druid.Talents.BalanceOfPower))
 		}
 	}).ApplyOnExpire(func(aura *core.Aura, sim *core.Simulation) {
 		if druid.Env.MeasuringStats {
-			druid.AddStatDynamic(sim, stats.SpellHitPercent, -4)
+			druid.AddStatDynamic(sim, stats.SpellHitPercent, -2.0*float64(druid.Talents.BalanceOfPower))
 		}
 	})
 }

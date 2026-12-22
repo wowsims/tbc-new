@@ -20,6 +20,9 @@ const removedSuffixesBody = (itemNames: string[]) => (
 	</div>
 );
 
+// Sixty Upgrades sends the spells Primal Fury's ranks teach (16958, 16961), not the talent's own spell IDs.
+const TALENT_SPELL_ID_ALIASES: Record<number, number> = { 16958: 37116, 16961: 37117 };
+
 export const SIXTY_UPGRADES_IMPORTER: ImporterDefinition = {
 	title: 'Sixty Upgrades Import',
 	allowFileUpload: true,
@@ -46,7 +49,7 @@ export const SIXTY_UPGRADES_IMPORTER: ImporterDefinition = {
 
 		let talentsStr = '';
 		if (importJson?.talents?.length > 0) {
-			const talentIds = (importJson.talents as any[]).map(talentJson => talentJson.spellId);
+			const talentIds = (importJson.talents as any[]).map(talentJson => TALENT_SPELL_ID_ALIASES[talentJson.spellId] ?? talentJson.spellId);
 			talentsStr = talentSpellIdsToTalentString(charClass, talentIds);
 		}
 
