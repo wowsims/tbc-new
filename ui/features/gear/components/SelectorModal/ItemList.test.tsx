@@ -1,6 +1,7 @@
 import { Class, GemColor, ItemQuality, ItemSlot, ScalingItemProperties } from '@generated/proto/common';
 import { DatabaseFilters, UIItem as Item } from '@generated/proto/ui';
 import { SimHostProvider } from '@sim/context/SimHostContext';
+import { Player } from '@sim/player/player';
 import type { EquippedItem } from '@sim/proto/equipped_item';
 import type { IndividualSimHost } from '@sim/sim_host';
 import { createSimStore, patchSlice, type SimStore } from '@sim/state/sim_store';
@@ -214,6 +215,19 @@ describe('ItemList', () => {
 
 		const gems = setup({ label: SelectorModalTabs.Gem2 });
 		expect(gems.container.querySelector('[data-testid="selector-modal-show-matching-gems"]')).not.toBeNull();
+	});
+
+	it('narrows a gem tab to the gems matching the socket while Matching gems only is on', () => {
+		Object.assign(host.player, { filterGemData: Player.prototype.filterGemData, hasProfession: () => false });
+		const gemRow = (id: number, name: string, color: GemColor) => ({ ...row(id, name, 100), item: { color } as unknown as ItemListType });
+		const itemData = [gemRow(1, 'Red', GemColor.GemColorRed), gemRow(2, 'Blue', GemColor.GemColorBlue)];
+
+		const all = setup({ label: SelectorModalTabs.Gem1, over: { itemData } });
+		expect(names(all.container)).toHaveLength(2);
+		all.unmount();
+
+		filters = DatabaseFilters.create({ matchingGemsOnly: true });
+		expect(names(setup({ label: SelectorModalTabs.Gem1, over: { itemData } }).container)).toEqual(['Red']);
 	});
 
 	it('offers the weapon options in a main hand and, for a warrior, an off hand — never in another slot', () => {
