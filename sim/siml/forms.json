@@ -226,7 +226,8 @@
 		"*.stat_type3": "stat",
 		"proto.ActionID.spell_id": "number",
 		"proto.ActionID.item_id": "number",
-		"proto.Target.id": "number"
+		"proto.Target.id": "number",
+		"proto.DatabaseFilters.hidden_raid_zone_ids": "number"
 	},
 	"indexed": {
 		"proto.UnitStats.stats": "proto.Stat",
@@ -236,5 +237,5 @@
 	"flag_values": {
 		"proto.TristateEffect": "TristateEffectRegular"
 	},
-	"skip": ["proto.Player.database", "*.api_version", "type:proto.UUID", "proto.FeralCatDruid.rotation"]
+	"skip": ["proto.Player.database", "*.api_version", "type:proto.UUID", "proto.FeralCatDruid.rotation", "proto.IndividualSimSettings.batch"]
 }

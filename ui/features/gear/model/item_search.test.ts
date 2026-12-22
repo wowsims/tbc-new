@@ -1,3 +1,4 @@
+import { Faction } from '@generated/proto/common';
 import { UIItem as Item, UIItem_FactionRestriction } from '@generated/proto/ui';
 import { describe, expect, it } from 'vitest';
 
@@ -87,7 +88,9 @@ describe('itemSourceSearchNames', () => {
 
 	it('folds vendor names the same way as the query, so punctuation cannot block a match', () => {
 		const entry = row({
-			item: item({ sources: [{ source: { oneofKind: 'soldBy', soldBy: { npcId: 2, npcName: "Sha'tari Quartermaster", zoneId: 1 } } }] }),
+			item: item({
+				sources: [{ source: { oneofKind: 'soldBy', soldBy: { npcId: 2, npcName: "Sha'tari Quartermaster", zoneId: 1, faction: Faction.Unknown } } }],
+			}),
 		});
 		expect(itemSourceSearchNames(entry, noNpc)).toEqual(['shatari quartermaster']);
 		expect(matchesSearch("sha'tari", entry, noNpc)).toBe(true);
