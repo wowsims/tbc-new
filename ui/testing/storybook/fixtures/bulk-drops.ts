@@ -235,8 +235,8 @@ export const wearingFrom =
 		});
 
 /**
- * A finished Drops run with the dungeon bosses selected, for a warrior wearing Lionheart Executioner. Gloves of Centering, a row the
- * cache held from another run, has an average below the current gear's but a paired difference of +3, an upgrade.
+ * A finished Drops run with the dungeon bosses selected, for a warrior wearing Lionheart Executioner. Gloves of Centering,
+ * a row the cache held from another run, has an average below the current gear's but a paired difference of +3, an upgrade.
  */
 export const dropsResultsFixture = (): { dropsResults: BulkEncounterResults[]; dropsRunSources: string[] } => {
 	const items = new Map(dropsItemsFixture().map(item => [item.id, item]));
