@@ -1,3 +1,4 @@
+export { EquippedItemIcon, type EquippedItemIconProps } from './EquippedItemIcon';
 export { GemSocket, type GemSocketProps } from './GemSocket';
 export { ItemCell, type ItemCellProps } from '@ui-kit/ItemCell';
 export { ItemCellAnchor, type ItemCellAnchorProps } from './ItemCellAnchor';
