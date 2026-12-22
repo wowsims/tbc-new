@@ -56,7 +56,7 @@ export const TargetPicker = ({ encounter, targetIndex }: TargetPickerProps) => {
 
 	return (
 		<div
-			className="ui-field grid grid-cols-1 gap-3 xl:grid-cols-3 [&_[data-input-root]:is(:last-child)]:mb-0 [&_[data-input-root]:is(:only-child)]:mb-0"
+			className="ui-field grid grid-cols-1 gap-3 xl:grid-cols-3 [&_.ui-boolean-picker]:gap-0 [&_.ui-boolean-picker>.ui-field-label]:text-ui [&_[data-input-root]:is(:last-child)]:mb-0 [&_[data-input-root]:is(:only-child)]:mb-0"
 			data-testid="target-picker-root">
 			<PickerGroup data-testid="target-picker-section">
 				<EnumPicker modObject={null} config={npc} />
