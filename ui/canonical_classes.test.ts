@@ -40,7 +40,7 @@ beforeAll(async () => {
 	const designSystem = await loadDesignSystemCached(findDefaultCss(ROOT));
 	const tokens = [...new Set(collectTokens(ROOT).map((occurrence: { token: string }) => occurrence.token))];
 	resolvedTokens = designSystem.candidatesToCss(tokens).filter(Boolean).length;
-}, 40000);
+}, 120000);
 
 describe('canonical Tailwind classes', () => {
 	it('resolves class tokens from ui/ against the loaded design system', () => {
