@@ -1,39 +1,40 @@
 import type { MeleeCritCapInfo } from '@generated/proto/api';
 import i18n from '@i18n/config';
-import { Button } from '@ui-kit/Button';
 import { Skeleton } from '@ui-kit/Skeleton';
-import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
+import { TableCell, TableRow } from '@ui-kit/Table';
+import { Tooltip } from '@ui-kit/Tooltip';
+import { TooltipAnchor } from '@ui-kit/TooltipAnchor';
 import { useId } from 'react';
 
 import { TooltipRow } from './TooltipRow';
 import { critCapClass } from './utils/stat_display';
 
 export interface CritCapRowProps {
-	// Absent until the sim has sent the stats, which the row skeletons for.
-	info?: MeleeCritCapInfo;
+	info: MeleeCritCapInfo;
 	text: string;
 	pending?: boolean;
 }
 
 export const CritCapRow = ({ info, text, pending }: CritCapRowProps) => {
 	const id = useId();
+	const tone = info.delta === 0 ? 'neutral' : info.delta > 0 ? 'negative' : 'positive';
 	return (
-		<tr data-testid="character-stats-table-row" className="ui-character-stats-row">
-			<td className="ui-character-stats-label">{i18n.t('sidebar.character_stats.melee_crit_cap')}</td>
-			<td className="ui-character-stats-value">
-				{pending || !info ? (
+		<TableRow testId="character-stats-table-row" className="ui-character-stats-row">
+			<TableCell className="ui-character-stats-label">{i18n.t('sidebar.character_stats.melee_crit_cap')}</TableCell>
+			<TableCell className="ui-character-stats-value">
+				{pending ? (
 					<Skeleton />
 				) : (
 					<>
-						<div className="ui-stat-value-link-container">
-							<Button variant="unstyled" data-testid="stat-value-link" className={critCapClass(info.delta)} {...tooltipAnchorProps(id)}>
+						<div className="ui-stat-value-link-container" data-tone={tone}>
+							<TooltipAnchor tooltipId={id} testId="stat-value-link" className={critCapClass(info.delta)}>
 								{`${text} `}
-							</Button>
+							</TooltipAnchor>
 						</div>
 						<Tooltip
 							id={id}
 							content={
-								<div>
+								<>
 									<TooltipRow label={i18n.t('sidebar.character_stats.attack_table.glancing')} value={`${info.glancing.toFixed(2)}%`} />
 									<TooltipRow label={i18n.t('sidebar.character_stats.attack_table.suppression')} value={`${info.suppression.toFixed(2)}%`} />
 									<TooltipRow label={i18n.t('sidebar.character_stats.attack_table.to_hit_cap')} value={`${info.remainingHit.toFixed(2)}%`} />
@@ -61,12 +62,12 @@ export const CritCapRow = ({ info, text, pending }: CritCapRowProps) => {
 										label={i18n.t('sidebar.character_stats.attack_table.can_raise_by')}
 										value={`${(info.remainingExpertise + info.remainingHit).toFixed(2)}%`}
 									/>
-								</div>
+								</>
 							}
 						/>
 					</>
 				)}
-			</td>
-		</tr>
+			</TableCell>
+		</TableRow>
 	);
 };

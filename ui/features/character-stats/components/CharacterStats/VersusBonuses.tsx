@@ -15,17 +15,18 @@ import type { MobType, Stat, Target } from '@generated/proto/common';
 import i18n from '@i18n/config';
 import { translateMobType, translateStat } from '@i18n/localization';
 import { useSim } from '@sim/context/SimHostContext';
+import { useActionId } from '@sim/hooks/useActionId';
 import { usePlayerStore } from '@sim/hooks/usePlayerStore';
 import { ActionId } from '@sim/proto/action_id';
 import { signedStatAmount } from '@sim/proto/stats';
+import { AccordionItem } from '@ui-kit/Accordion';
 import { Button } from '@ui-kit/Button';
-import { useActionId } from '@ui-kit/hooks/useActionId';
-import { Icon } from '@ui-kit/Icon';
+import { GameIcon } from '@ui-kit/GameIcon';
+import { DisclosureChevron } from '@ui-kit/Icon';
 import { PillButton } from '@ui-kit/Pill';
+import { Table, TableCell, TableHeaderCell, TableRow } from '@ui-kit/Table';
 import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
-import { WowheadIcon } from '@ui-kit/WowheadIcon';
-import clsx from 'clsx';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import { useStore } from 'zustand';
 
 export type VersusBonusSet = Partial<Pick<PlayerStats, 'mobTypeBonuses' | 'versusEffects'>>;
@@ -109,7 +110,7 @@ const SourceLabel = ({ actionId, label }: { actionId: ActionId; label?: string }
 	const { iconUrl, name } = useActionId(actionId);
 	return (
 		<>
-			<WowheadIcon as="div" className="size-4 flex-none border border-border" testId="character-stats-versus-source-icon" iconUrl={iconUrl} />
+			<GameIcon as="div" className="size-4 flex-none border border-border" testId="character-stats-versus-source-icon" iconUrl={iconUrl} />
 			{label ?? name}
 		</>
 	);
@@ -127,8 +128,8 @@ const GroupRows = ({ group, onToggle }: GroupRowsProps) => {
 	const hint = toggleHint({ kind: 'mobType', value: group.mobType }, state);
 	return (
 		<tbody className="ui-character-stats-versus-group" data-state={state} data-testid="character-stats-versus-group">
-			<tr className="ui-character-stats-row">
-				<th scope="rowgroup" colSpan={2} className="ui-character-stats-label font-semibold">
+			<TableRow className="ui-character-stats-row">
+				<TableHeaderCell scope="rowgroup" colSpan={2} wrap className="ui-character-stats-label text-left font-semibold">
 					<span className="flex items-center justify-between gap-2">
 						{name}
 						<PillButton
@@ -147,12 +148,12 @@ const GroupRows = ({ group, onToggle }: GroupRowsProps) => {
 						</PillButton>
 						<Tooltip id={tooltipId} staysOnClick content={hint} />
 					</span>
-				</th>
-			</tr>
+				</TableHeaderCell>
+			</TableRow>
 			{group.lines.map(line => (
 				// One cell per line, so a long value widens its own line and not the whole table's value column.
-				<tr key={line.key} className="ui-character-stats-row ui-character-stats-versus-line">
-					<td colSpan={2}>
+				<TableRow key={line.key} className="ui-character-stats-row ui-character-stats-versus-line">
+					<TableCell colSpan={2}>
 						{/* A value too long to sit beside its source wraps below it, right aligned, so the source keeps one line. */}
 						<span className="flex flex-wrap items-start gap-x-2">
 							<span className="ui-character-stats-label flex min-w-0 items-center gap-2">
@@ -166,32 +167,18 @@ const GroupRows = ({ group, onToggle }: GroupRowsProps) => {
 								))}
 							</span>
 						</span>
-					</td>
-				</tr>
+					</TableCell>
+				</TableRow>
 			))}
 		</tbody>
 	);
 };
 
-/** The sheet's versus section, as tbody groups for the sheet's own table: a title, the active groups, then the inactive ones behind a toggle. */
 export const VersusBonusesView = (props: VersusBonusesViewProps) => {
 	const [showInactive, setShowInactive] = useState(false);
-	// The inactive groups as they were at a click, so the pill and its tooltip stay under the pointer until it leaves the table.
+	// The inactive groups as they were at a click, so the pill and its tooltip stay under the pointer until it leaves.
 	const [heldInactive, setHeldInactive] = useState<ReadonlyArray<string>>();
-	const titleRef = useRef<HTMLTableSectionElement>(null);
 	const groups = versusGroups(props);
-	const hasGroups = groups.length > 0;
-
-	// The groups are rows of the sheet's table, which this view does not render, so it listens on that table.
-	useEffect(() => {
-		const table = titleRef.current?.closest('table');
-		if (!table) return;
-		const release = () => setHeldInactive(undefined);
-		table.addEventListener('mouseleave', release);
-		return () => table.removeEventListener('mouseleave', release);
-	}, [hasGroups]);
-
-	if (!hasGroups) return null;
 	const isInactive = (group: VersusGroup) => (heldInactive ? heldInactive.includes(group.key) : group.match.state === 'off');
 	const inactive = groups.filter(isInactive);
 	const toggle: GroupRowsProps['onToggle'] = ({ mobType, match: { state } }, byPointer) => {
@@ -203,37 +190,30 @@ export const VersusBonusesView = (props: VersusBonusesViewProps) => {
 	const rows = (group: VersusGroup) => <GroupRows key={group.key} group={group} onToggle={toggle} />;
 
 	return (
-		<>
+		<Table variant="plain" flush onMouseLeave={() => setHeldInactive(undefined)}>
 			{/* One keyed list, so a pill keeps the focus when its group moves between the halves. */}
 			{[
-				<tbody key="title" ref={titleRef} data-testid="character-stats-group-versus">
-					<tr className="ui-character-stats-row">
-						<th colSpan={2} className="ui-character-stats-label font-bold">
-							{i18n.t('sidebar.character_stats.versus.title')}
-						</th>
-					</tr>
-				</tbody>,
 				...groups.filter(group => !isInactive(group)).map(rows),
 				inactive.length > 0 && (
 					<tbody key="inactive">
-						<tr className="ui-character-stats-row">
-							<td colSpan={2} className="ui-character-stats-label">
+						<TableRow className="ui-character-stats-row">
+							<TableCell colSpan={2} className="ui-character-stats-label">
 								<Button
 									variant="unstyled"
-									className="flex w-full cursor-pointer items-center justify-between gap-1 text-muted hover:text-link-hover"
+									className="flex w-full cursor-pointer items-center justify-between gap-1 text-muted hover:text-link-hover focus-visible:focus-ring"
 									aria-expanded={showInactive}
 									data-testid="character-stats-versus-inactive"
 									onClick={() => setShowInactive(!showInactive)}>
 									{i18n.t('sidebar.character_stats.versus.inactive', { count: inactive.length })}
-									<Icon name="chevron-down" fixedWidth className={clsx('transition-transform duration-150', !showInactive && '-rotate-90')} />
+									<DisclosureChevron open={showInactive} />
 								</Button>
-							</td>
-						</tr>
+							</TableCell>
+						</TableRow>
 					</tbody>
 				),
 				...(showInactive ? inactive.map(rows) : []),
 			]}
-		</>
+		</Table>
 	);
 };
 
@@ -242,5 +222,11 @@ export const VersusBonuses = () => {
 	const targets = useStore(sim.store, state => state.encounter.targets);
 	const bonuses = usePlayerStore('currentStats');
 	const toggle = useToggleCondition();
-	return <VersusBonusesView bonuses={bonuses} targets={targets} onToggle={toggle} />;
+	if (!bonuses.mobTypeBonuses?.length && !bonuses.versusEffects?.length) return null;
+
+	return (
+		<AccordionItem value="versus" title={i18n.t('sidebar.character_stats.versus.title')} panelClassName="pb-1" testId="character-stats-group-versus">
+			<VersusBonusesView bonuses={bonuses} targets={targets} onToggle={toggle} />
+		</AccordionItem>
+	);
 };
