@@ -38,7 +38,7 @@
 	}
 
 	.ui-menu {
-		@apply min-w-40 py-0 text-base;
+		@apply max-h-(--available-height) min-w-40 overflow-y-auto py-0 text-base;
 	}
 
 	.ui-menu-plain {
