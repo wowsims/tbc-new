@@ -327,6 +327,22 @@ describe('DropsResults', () => {
 		expect(within(rowOf(REIVER)).getByTestId('results-reference-diff').textContent).toBe('+3.00 (0.40%)');
 	});
 
+	it('shows a loss at the same percent of the baseline in its row and on its source’s card', () => {
+		mount({
+			patchResults: results => {
+				const loss = results.chains.flat().find(row => row.gear.asArray().some(equipped => equipped?.id === DRACORIAN))!;
+				loss.pairedDiffToBaseline = -150;
+				return {};
+			},
+		});
+		const strip = screen.getAllByTestId('drops-source-strip-item').find(entry => within(entry).queryByText('-20.00%'));
+		expect(strip && stripName(strip)).toBe('Dracorian Gauntlets');
+
+		fireEvent.click(view('items'));
+
+		expect(within(rowOf(DRACORIAN)).getByTestId('results-reference-diff').textContent).toBe('-150.00 (20.00%)');
+	});
+
 	it('ranks a DTPS run lowest first, shows a drop as a green upgrade in DTPS, and keeps the run’s metric, outdated, when the picker changes', async () => {
 		mount({ view: 'items', itemOrder: 'gain', runMetric: PrecisionMetric.PrecisionMetricDtps, threat: true, tank: true });
 		act(() => setDropsMetric(player, PrecisionMetric.PrecisionMetricDtps));
