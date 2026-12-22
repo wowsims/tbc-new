@@ -1,5 +1,5 @@
 import { PlayerStats } from '@generated/proto/api';
-import { ItemQuality, ItemSlot, MobType, Target } from '@generated/proto/common';
+import { ItemQuality, MobType, Target } from '@generated/proto/common';
 import { UIItem } from '@generated/proto/ui';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import { Encounter } from '@sim/raid/encounter';
@@ -14,7 +14,7 @@ import type { ItemData, ItemListType } from '../../types';
 import { SelectorModalTabs } from '../../types';
 import { ItemListRow } from './ItemListRow';
 
-vi.mock('@ui-kit/hooks/useActionId', () => ({ useActionId: () => ({ iconUrl: '', name: '', href: '', ready: true }) }));
+vi.mock('@sim/hooks/useActionId', () => ({ useActionId: () => ({ iconUrl: '', name: '', href: '', ready: true }) }));
 vi.mock('@features/bulk/model/gear/items', () => ({ hasBulkItem: () => false, addBulkItem: vi.fn(), removeBulkItem: vi.fn() }));
 vi.mock('./ItemSource', () => ({ ItemSource: () => null }));
 vi.mock('../GearPicker/ItemNoticeIcon', () => ({ ItemNoticeIcon: () => null }));
@@ -38,10 +38,7 @@ it('sets the targets from a chip in an item row without equipping the item', () 
 					>
 				}
 				label={SelectorModalTabs.Items}
-				slot={ItemSlot.ItemSlotTrinket1}
 				active={false}
-				equippedEP={null}
-				itemEP={0}
 				favourited={false}
 				favouriteTooltipId="favourite"
 				compareTooltipId="compare"

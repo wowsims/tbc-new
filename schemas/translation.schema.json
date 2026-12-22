@@ -290,6 +290,9 @@
 						"raid": {
 							"type": "string"
 						},
+						"world_drop": {
+							"type": "string"
+						},
 						"raid_h": {
 							"type": "string"
 						},
@@ -314,6 +317,7 @@
 						"dungeon",
 						"dungeon_h",
 						"raid",
+						"world_drop",
 						"raid_h",
 						"raid_rf",
 						"raid_flex"
@@ -1522,10 +1526,19 @@
 								},
 								"source": {
 									"type": "string"
+								},
+								"ep": {
+									"type": "string"
 								}
 							},
 							"additionalProperties": false,
-							"required": ["ilvl", "item", "source"]
+							"required": ["ilvl", "item", "source", "ep"]
+						},
+						"sorted_ascending": {
+							"type": "string"
+						},
+						"sorted_descending": {
+							"type": "string"
 						},
 						"armor_type": {
 							"type": "string"
@@ -1563,6 +1576,18 @@
 						"row_actions": {
 							"type": "object",
 							"properties": {
+								"favorite": {
+									"type": "string"
+								},
+								"compare": {
+									"type": "string"
+								},
+								"add_favorite": {
+									"type": "string"
+								},
+								"remove_favorite": {
+									"type": "string"
+								},
 								"add_to_batch": {
 									"type": "string"
 								},
@@ -1571,7 +1596,10 @@
 								}
 							},
 							"additionalProperties": false,
-							"required": ["add_to_batch", "remove_from_batch"]
+							"required": ["favorite", "compare", "add_favorite", "remove_favorite", "add_to_batch", "remove_from_batch"]
+						},
+						"edit_slot": {
+							"type": "string"
 						},
 						"more_sources": {
 							"type": "string"
@@ -1596,6 +1624,8 @@
 						"filters_button_active",
 						"unequip_item",
 						"table_headers",
+						"sorted_ascending",
+						"sorted_descending",
 						"armor_type",
 						"weapon_type",
 						"weapon_speed",
@@ -1608,6 +1638,7 @@
 						"min_ranged_speed",
 						"max_ranged_speed",
 						"row_actions",
+						"edit_slot",
 						"more_sources",
 						"more_sources_one",
 						"more_sources_other"
@@ -1641,6 +1672,32 @@
 					},
 					"additionalProperties": false,
 					"required": ["title", "upgrade_all_items", "reset_upgrades"]
+				},
+				"item_notices": {
+					"type": "object",
+					"properties": {
+						"missing_random_suffix": {
+							"type": "string"
+						},
+						"best_random_suffix": {
+							"type": "string"
+						},
+						"missing_effect": {
+							"type": "object",
+							"properties": {
+								"item_listed": {
+									"type": "string"
+								},
+								"enchant_listed": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["item_listed", "enchant_listed"]
+						}
+					},
+					"additionalProperties": false,
+					"required": ["missing_random_suffix", "best_random_suffix", "missing_effect"]
 				},
 				"versus": {
 					"type": "object",
@@ -1692,7 +1749,17 @@
 				}
 			},
 			"additionalProperties": false,
-			"required": ["title", "gem_summary", "reforge_success", "gear_sets", "gear_picker", "preset_configurations", "upgrade_summary", "versus"]
+			"required": [
+				"title",
+				"gem_summary",
+				"reforge_success",
+				"gear_sets",
+				"gear_picker",
+				"preset_configurations",
+				"upgrade_summary",
+				"item_notices",
+				"versus"
+			]
 		},
 		"settings_tab": {
 			"type": "object",
@@ -2489,6 +2556,19 @@
 							"additionalProperties": false,
 							"required": ["label", "tooltip"]
 						},
+						"show_all_enchants": {
+							"type": "object",
+							"properties": {
+								"label": {
+									"type": "string"
+								},
+								"tooltip": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["label", "tooltip"]
+						},
 						"show_matching_gems": {
 							"type": "object",
 							"properties": {
@@ -2636,6 +2716,7 @@
 						"sync_type",
 						"show_1h_weapons",
 						"show_2h_weapons",
+						"show_all_enchants",
 						"show_matching_gems",
 						"show_ep_values",
 						"phase_selector",

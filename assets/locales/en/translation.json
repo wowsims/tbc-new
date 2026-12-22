@@ -92,6 +92,7 @@
 			"dungeon": "Dungeon",
 			"dungeon_h": "Dungeon (H)",
 			"raid": "Raid",
+			"world_drop": "World Drop",
 			"raid_h": "Raid (H)",
 			"raid_rf": "Raid (RF)",
 			"raid_flex": "Raid (Flex)"
@@ -428,8 +429,11 @@
 			"table_headers": {
 				"ilvl": "ILvl",
 				"item": "Item",
-				"source": "Source"
+				"source": "Source",
+				"ep": "EP"
 			},
+			"sorted_ascending": "sorted ascending",
+			"sorted_descending": "sorted descending",
 			"armor_type": "Armor Type",
 			"weapon_type": "Weapon Type",
 			"weapon_speed": "Weapon Speed",
@@ -442,9 +446,14 @@
 			"min_ranged_speed": "Min Ranged Speed",
 			"max_ranged_speed": "Max Ranged Speed",
 			"row_actions": {
+				"favorite": "Favorite",
+				"compare": "Compare",
+				"add_favorite": "Add to favorites",
+				"remove_favorite": "Remove from favorites",
 				"add_to_batch": "Add to Combinations",
 				"remove_from_batch": "Remove from Combinations"
 			},
+			"edit_slot": "Edit {{slot}}",
 			"more_sources": "{{count}} more sources",
 			"more_sources_one": "{{count}} more source",
 			"more_sources_other": "{{count}} more sources"
@@ -457,6 +466,14 @@
 			"title": "Remaining Upgrade Costs",
 			"upgrade_all_items": "Upgrade all items",
 			"reset_upgrades": "Reset Upgrades"
+		},
+		"item_notices": {
+			"missing_random_suffix": "Please select a random suffix",
+			"best_random_suffix": "Equipped with its highest EP random suffix. You can change it in the Random Suffix tab.",
+			"missing_effect": {
+				"item_listed": "The following item effect (on-use or proc) is not implemented!",
+				"enchant_listed": "The following enchant effect (on-use or proc) is not implemented!"
+			}
 		},
 		"versus": {
 			"partial": "{{name}} {{matched}}/{{total}}",
@@ -712,6 +729,10 @@
 			"show_2h_weapons": {
 				"label": "2H",
 				"tooltip": "Show two-handed weapons"
+			},
+			"show_all_enchants": {
+				"label": "Show All",
+				"tooltip": "Also show enchants whose stats are worth nothing to this spec's stat weights"
 			},
 			"show_matching_gems": {
 				"label": "Match Socket",

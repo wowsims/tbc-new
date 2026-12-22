@@ -17,7 +17,6 @@ import { QuickGemList } from './QuickGemList';
 export interface ItemPickerCellProps {
 	slot: ItemSlot;
 	ready: boolean;
-	/** `end` for the gear tab's right column. */
 	align?: ItemDetailCellProps['align'];
 }
 
@@ -49,7 +48,7 @@ export const ItemPickerCell = ({ slot, ready, align }: ItemPickerCellProps) => {
 					id={`${tooltipId}-enchant`}
 					className="tooltip-quick-swap cursor-default"
 					maxWidth="max-w-none"
-					widthClassName="w-55"
+					widthClassName="w-54"
 					align="start"
 					padded={false}
 					place="bottom"
