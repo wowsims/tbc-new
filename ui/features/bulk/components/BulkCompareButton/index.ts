@@ -1,1 +1,1 @@
-export { BulkCompareButton } from './BulkCompareButton';
+export { BulkCompareButton, BulkCompareButtonView, type BulkCompareButtonViewProps } from './BulkCompareButton';

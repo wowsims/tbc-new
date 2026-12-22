@@ -1611,6 +1611,15 @@
 							},
 							"additionalProperties": false,
 							"required": ["add_to_batch", "remove_from_batch"]
+						},
+						"more_sources": {
+							"type": "string"
+						},
+						"more_sources_one": {
+							"type": "string"
+						},
+						"more_sources_other": {
+							"type": "string"
 						}
 					},
 					"additionalProperties": false,
@@ -1638,7 +1647,10 @@
 						"ranged_weapon_speed",
 						"min_ranged_speed",
 						"max_ranged_speed",
-						"row_actions"
+						"row_actions",
+						"more_sources",
+						"more_sources_one",
+						"more_sources_other"
 					]
 				},
 				"preset_configurations": {

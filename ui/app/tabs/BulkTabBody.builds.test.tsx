@@ -29,7 +29,7 @@ import { makeEquippedItem } from '@testing/fixtures/gear';
 import { makeUIEnchant } from '@testing/fixtures/protos';
 import { compareGearSet } from '@testing/sim/bulk_compare';
 import { memoryEnv } from '@testing/sim/memory_env';
-import { act, createEvent, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, createEvent, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -73,8 +73,9 @@ vi.mock('@features/bulk/components/BulkPickerGroups', () => ({ BulkPickerGroups:
 vi.mock('@features/bulk/components/BulkProgress', () => ({ BulkProgressDialog: () => null }));
 vi.mock('@features/bulk/components/BulkSettings', () => ({ BulkSettings: () => <div data-testid="bulk-settings-stub" /> }));
 vi.mock('@features/gear/components/SelectorModal', () => ({ SelectorModal: () => null }));
-// TODO(upgrades): package 9 deletes the item search.
-vi.mock('@features/bulk/components/BulkItemSearch', () => ({ BulkItemSearch: () => null }));
+vi.mock('@features/enchant-presets/components/EnchantPresets/EnchantPresetDialog', () => ({
+	EnchantPresetDialog: () => <div data-testid="enchant-preset-dialog-stub" />,
+}));
 vi.mock('@features/import-export', () => ({ BulkGearImporterDialog: () => null }));
 // The stub host has none of the raid and player getters the live settings are read from.
 vi.mock('@features/settings/hooks/useCurrentSettings', () => ({ useCurrentSettings: () => LIVE_SETTINGS }));
@@ -451,13 +452,12 @@ describe('BulkTabBody in Builds mode', () => {
 		expect(storedBundles(player)).toEqual([{ ...ARMS_FURY, checked: false }]);
 	});
 
-	// TODO(upgrades): package 7 provides EnchantPresetDialog, which this mocks and asserts on.
-	it.skip('makes the first enchant preset from the Builds column, and drops the button once one is saved', async () => {
+	it('makes the first enchant preset from the Builds column, and drops the button once one is saved', async () => {
 		const player = mount({ enchantPresets: [] });
 
 		expect(within(column('builds')).getByText('No enchant presets yet.')).toBeTruthy();
 		await click(within(column('builds')).getByRole('button', { name: 'New preset' }));
-		expect(screen.getByTestId('enchant-preset-dialog')).toBeTruthy();
+		expect(screen.getByTestId('enchant-preset-dialog-stub')).toBeTruthy();
 
 		act(() => patchBulkState(player, { enchantPresets: [enchants('Undead', [1898])] }));
 		expect(listRows('bulk-enchant-picks', 'bulk-enchant-pick')).toEqual(['Undead']);
@@ -696,8 +696,26 @@ describe('BulkTabBody in Builds mode', () => {
 		expect(bulkState(player).bundles).toEqual([stamina, agility]);
 	});
 
-	// TODO(upgrades): package 7 provides ConnectedEncounterCard, the row's tooltip.
-	it.todo("shows an encounter's card on its label's hover, with no source badge on the current encounter's");
+	it("shows an encounter's card on its label's hover, with no source badge on the current encounter's", async () => {
+		mount({ currentEncounter: encounter(120) });
+		const label = (name: string) => within(screen.getByTestId('bulk-encounters')).getByText(name, { selector: 'label' });
+		// react-tooltip mounts a tooltip before it shows it, so the card is read once the show class is on.
+		const shown = () => screen.queryAllByRole('tooltip').filter(tooltip => tooltip.classList.contains('react-tooltip__show'));
+
+		for (const [name, badges] of [
+			['Patchwerk', ['Preset']],
+			['Council', ['Saved']],
+			['Current encounter', []],
+		] as const) {
+			fireEvent.mouseOver(label(name));
+			await waitFor(() => expect(shown()).toHaveLength(1));
+			const card = within(shown()[0]!).getByTestId('encounter-card');
+			expect(within(card).getByText(name)).toBeTruthy();
+			expect(texts(within(card).queryAllByTestId('encounter-card-source'))).toEqual(badges);
+			fireEvent.mouseOut(label(name));
+			await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull());
+		}
+	});
 
 	it('disables an encounter that sims like the ticked current one and a later duplicate of an earlier ticked one, naming it, keeping its stored state', () => {
 		const player = mount({

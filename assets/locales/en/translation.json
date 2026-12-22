@@ -454,7 +454,10 @@
 			"row_actions": {
 				"add_to_batch": "Add to Combinations",
 				"remove_from_batch": "Remove from Combinations"
-			}
+			},
+			"more_sources": "{{count}} more sources",
+			"more_sources_one": "{{count}} more source",
+			"more_sources_other": "{{count}} more sources"
 		},
 		"preset_configurations": {
 			"title": "Preset Configurations",

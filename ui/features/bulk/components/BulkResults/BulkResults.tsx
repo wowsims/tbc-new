@@ -3,26 +3,22 @@ import { Icon } from '@ui-kit/Icon';
 
 import { useBulkMode } from '../../hooks/useBulkMode';
 import { useBulkResults } from '../../hooks/useBulkResults';
-import { useBulkState } from '../../hooks/useBulkState';
-import { bulkModeStarted } from '../../model/mode';
+import { BulkRankingList } from '../BulkRankingList';
 import { BulkResultRow } from './BulkResultRow';
 
 export interface BulkResultsProps {
+	onActivateTab: (id: string) => void;
 	/** Index of the finished encounter whose ranking to show. */
-	selected?: number;
+	selected: number;
 }
 
-export const BulkResults = ({ selected = 0 }: BulkResultsProps) => {
-	const { builds } = useBulkMode();
+export const BulkResults = ({ onActivateTab, selected }: BulkResultsProps) => {
+	const { builds, runMode } = useBulkMode();
 	const results = useBulkResults();
-	const started = useBulkState(slice => bulkModeStarted(builds, slice));
 
-	if (!results) {
-		// Starting a run empties the pane, so the invitation to run one does not come back.
-		return started ? null : <div className="flex items-center justify-center p-6">{i18n.t('bulk_tab.results.run_simulation')}</div>;
-	}
+	if (!results) return null;
 
-	const shown = (results[selected] ?? results[0]).results;
+	const shown = results[selected].results;
 	return (
 		<>
 			{shown.skippedByConstraints > 0 && (
@@ -34,21 +30,11 @@ export const BulkResults = ({ selected = 0 }: BulkResultsProps) => {
 					})}
 				</div>
 			)}
-			{shown.chains.map((chain, chainIdx) =>
-				chain.length > 1 ? (
-					<div
-						key={chainIdx}
-						className="mb-6 flex flex-col rounded-md border border-l-3 border-border border-l-warning px-4 py-2"
-						data-testid="bulk-results-tie-group">
-						<span className="mb-6">{i18n.t('bulk_tab.results.tied_group')}</span>
-						{chain.map((result, idx) => (
-							<BulkResultRow key={idx} result={result} results={shown} />
-						))}
-					</div>
-				) : (
-					<BulkResultRow key={chainIdx} result={chain[0]} results={shown} />
-				),
-			)}
+			<BulkRankingList
+				key={`${runMode}:${selected}`}
+				chains={shown.chains}
+				renderRow={result => <BulkResultRow result={result} results={shown} onActivateTab={onActivateTab} />}
+			/>
 		</>
 	);
 };

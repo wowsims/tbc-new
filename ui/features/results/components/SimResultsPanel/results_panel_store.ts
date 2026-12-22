@@ -1,5 +1,7 @@
 import type { ResultsPanelHandle } from '@features/results/model/results_panel_handle';
+import { hasKnownTotal } from '@features/results/model/target_precision';
 import type { ProgressMetrics } from '@generated/proto/api';
+import { timeRemainingAtRate } from '@sim/utils/math';
 import { flushSync } from 'react-dom';
 
 export enum ResultsPanelStage {
@@ -9,7 +11,10 @@ export enum ResultsPanelStage {
 	Result = 'result',
 }
 
-/** Stage and the Stop button are React state; the progress numbers are DOM writes through `onProgress`, and `latestProgress` sits outside the snapshot so the block tick one mounts can read the values that mounted it. `notify` is `flushSync` because the run action reads the panel back in the click's own task. */
+/** A run is going, whether or not its first progress has arrived. */
+export const isRunStage = (stage: ResultsPanelStage): boolean => stage === ResultsPanelStage.Pending || stage === ResultsPanelStage.Running;
+
+/** Stage and the Stop button are React state, while the progress numbers are DOM writes through `onProgress`, and `latestProgress` sits outside the snapshot so the block tick one mounts can read the values that mounted it. `notify` is `flushSync` because the run action reads the panel back in the click's own task. */
 export class ResultsPanelStore implements ResultsPanelHandle {
 	latestProgress: ProgressMetrics | null = null;
 
@@ -17,7 +22,8 @@ export class ResultsPanelStore implements ResultsPanelHandle {
 	private abortHandler: ((event: MouseEvent) => void) | null = null;
 	private buttonsVisible = false;
 	private readonly listeners = new Set<() => void>();
-	private progressListener: ((progress: ProgressMetrics) => void) | null = null;
+	private readonly progressListeners = new Set<(progress: ProgressMetrics) => void>();
+	private estimateFrom: { at: number; completed: number } | null = null;
 
 	readonly subscribe = (listener: () => void): (() => void) => {
 		this.listeners.add(listener);
@@ -33,22 +39,35 @@ export class ResultsPanelStore implements ResultsPanelHandle {
 	readonly getButtonsVisible = (): boolean => this.buttonsVisible;
 
 	onProgress(listener: (progress: ProgressMetrics) => void): () => void {
-		this.progressListener = listener;
+		this.progressListeners.add(listener);
 		return () => {
-			if (this.progressListener === listener) this.progressListener = null;
+			this.progressListeners.delete(listener);
 		};
 	}
 
 	setPending() {
 		this.latestProgress = null;
+		this.estimateFrom = null;
 		this.setStage(ResultsPanelStage.Pending);
+	}
+
+	/** Measured from the first tick that forecasts the run's end, so the presim's time does not count against the iterations. */
+	secondsRemaining(progress: ProgressMetrics): number | undefined {
+		const from = this.estimateFrom;
+		if (!from || !hasKnownTotal(progress)) return undefined;
+		return timeRemainingAtRate((Date.now() - from.at) / 1000, progress.completedIterations - from.completed, progress.totalIterations - from.completed);
 	}
 
 	setProgress(progress: ProgressMetrics) {
 		this.latestProgress = progress;
-		// A tick landing before the block commits finds no listener; the block's mount effect reads `latestProgress` instead.
-		if (this.stage === ResultsPanelStage.Running) this.progressListener?.(progress);
-		else this.setStage(ResultsPanelStage.Running);
+		// A one-lane Target ± count steps back when its projection falls. The estimate starts again from there.
+		if (hasKnownTotal(progress) && (!this.estimateFrom || progress.completedIterations < this.estimateFrom.completed)) {
+			this.estimateFrom = { at: Date.now(), completed: progress.completedIterations };
+		}
+		// A block that mounts on this stage change reads `latestProgress` instead. One already mounted while pending hears it
+		// here.
+		if (this.stage !== ResultsPanelStage.Running) this.setStage(ResultsPanelStage.Running);
+		this.progressListeners.forEach(listener => listener(progress));
 	}
 
 	showResult() {

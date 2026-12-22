@@ -1,0 +1,12 @@
+siml 1
+spec hunter
+
+var ${Use Hawk Aspect} = false
+
+prepull:
+  -22s cast aspect_of_the_hawk
+
+priority:
+  cast steady_shot if not target.aura(hunters_mark).is_active
+  cast aspect_of_the_hawk if $use_hawk_aspect
+  cast multi_shot

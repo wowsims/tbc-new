@@ -58,13 +58,15 @@ const player = ({ items = 1, enchants = 1, gems = 1, randomSuffixes = 1 }: Playe
 		computeStatsEP: () => 1,
 	}) as unknown as Player<any>;
 
-const labels = (options: { player: PlayerStub; item: ItemStub | null }) =>
+const tabs = (options: { player: PlayerStub; item: ItemStub | null; addOnly?: boolean }) =>
 	buildSelectorTabs({
 		player: player(options.player),
 		slot: 0,
-		gearData,
+		gearData: { ...gearData, addOnly: options.addOnly },
 		equippedItem: options.item ? equippedItem(options.item) : null,
-	}).map(tab => tab.label);
+	});
+
+const labels = (options: { player: PlayerStub; item: ItemStub | null }) => tabs(options).map(tab => tab.label);
 
 describe('buildSelectorTabs', () => {
 	it('offers only the item and enchant tabs for an empty slot', () => {
@@ -87,6 +89,13 @@ describe('buildSelectorTabs', () => {
 	it('offers the suffix tab only to an item that has suffix options', () => {
 		expect(labels({ player: {}, item: {} })).not.toContain(SelectorModalTabs.RandomSuffixes);
 		expect(labels({ player: {}, item: { randomSuffixOptions: 2 } })).toContain(SelectorModalTabs.RandomSuffixes);
+	});
+
+	it('offers an add-only picker the items tab alone, with nothing to remove', () => {
+		const built = tabs({ player: {}, item: null, addOnly: true });
+		expect(built.map(tab => tab.label)).toEqual([SelectorModalTabs.Items]);
+		expect(built[0].onRemove).toBeUndefined();
+		expect(tabs({ player: {}, item: null })[0].onRemove).toBeDefined();
 	});
 
 	it('builds one gem tab per socket the item currently has', () => {
@@ -115,5 +124,40 @@ describe('eligibilityFor', () => {
 				equippedItem: equippedItem({ sockets: [GemColor.GemColorRed] }),
 			}).socketCount,
 		).toBe(1);
+	});
+});
+
+describe('the items tab over several slots', () => {
+	const item = (id: number) => Item.create({ id, name: `Item ${id}`, ilvl: 120, scalingOptions });
+	const listsBySlot: Record<number, Item[]> = { 1: [item(1), item(2)], 2: [item(2), item(3)] };
+	const multiSlotPlayer = {
+		getItems: (slot: number) => listsBySlot[slot] ?? [],
+		getEnchants: () => [],
+		computeItemEP: (listed: Item, slot: number) => listed.id * 10 + slot,
+	} as unknown as Player<any>;
+	const itemsTab = buildSelectorTabs({
+		player: multiSlotPlayer,
+		slot: 1,
+		gearData: { ...gearData, addOnly: true, itemSlots: [1, 2] },
+		equippedItem: null,
+	})[0];
+
+	it("lists each slot's items once, in slot order", () => {
+		expect(itemsTab.itemData.map(row => row.id)).toEqual([1, 2, 3]);
+	});
+
+	it('values each item in the first slot that lists it', () => {
+		expect(itemsTab.itemData.map(row => itemsTab.computeEP(row.item))).toEqual([11, 21, 32]);
+	});
+
+	it('leaves out the items the gear data does not list', () => {
+		const listed = buildSelectorTabs({
+			player: multiSlotPlayer,
+			slot: 1,
+			gearData: { ...gearData, addOnly: true, itemSlots: [1, 2], listsItem: listedItem => listedItem.id !== 2 },
+			equippedItem: null,
+		})[0];
+
+		expect(listed.itemData.map(row => row.id)).toEqual([1, 3]);
 	});
 });

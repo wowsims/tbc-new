@@ -155,16 +155,18 @@ export const ReforgePanel = ({ model, options }: ReforgePanelProps) => {
 	return (
 		<>
 			<Button
-				size="none"
-				className="-mr-(--settings-button-width) grow px-settings-button-inset py-2"
+				variant="outline-primary"
+				className="peer col-span-full row-start-1 pr-settings-button-inset"
+				aria-label={i18n.t('sidebar.buttons.suggest_reforges.title')}
 				data-testid="suggest-reforges-action-button"
 				data-sidebar-action=""
 				disabled={isRunning}
+				loading={isRunning}
 				onClick={onOptimize}
 				{...tooltipAnchorProps(softCapsTooltipId)}>
-				{i18n.t('sidebar.buttons.suggest_reforges.title')}
-				<span data-testid="suggest-reforges-action-button-loading-icon">
-					<Icon name="spinner" spin />
+				{/* One line-height tall (h-lh), so the button pair is as tall as a text action such as Simulate. */}
+				<span className="flex h-lh items-center">
+					<Icon name="screwdriver-wrench" />
 				</span>
 			</Button>
 			<Popover
@@ -180,33 +182,17 @@ export const ReforgePanel = ({ model, options }: ReforgePanelProps) => {
 				align="start"
 				className="min-w-popup-min-w"
 				testId="reforge-optimiser-popover"
+				backdrop
 				maxWidth="max-w-87.5 max-lg:max-w-settings-panel-max"
-				triggerClassName={[
-					'ui-button',
-					'ui-button-md',
-					'ui-button-primary',
-					'bg-transparent',
-					'border-transparent',
-					'hover:bg-primary-hover',
-					'hover:border-primary-hover',
-					'focus-visible:bg-primary-hover',
-					'focus-visible:border-primary-hover',
-					'active:bg-primary-active',
-					'active:border-primary-active',
-					'data-[popup-open]:bg-primary-active',
-					'data-[popup-open]:border-primary-active',
-					'w-(--settings-button-width)',
-				]}
+				triggerRender={
+					<Button
+						variant="outline-primary"
+						className="col-start-2 row-start-1 w-(--settings-button-width) border-transparent bg-transparent px-0 peer-hover:peer-enabled:text-primary-foreground hover:border-primary-hover hover:bg-primary-hover focus-visible:border-primary-hover focus-visible:bg-primary-hover active:border-primary-active active:bg-primary-active data-popup-open:border-primary-active data-popup-open:bg-primary-active data-popup-open:text-primary-foreground"
+					/>
+				}
 				triggerTestId="suggest-reforges-button-settings"
 				triggerProps={settingsTriggerProps}
-				trigger={
-					<>
-						<Icon name="cog" />
-						<span data-testid="suggest-reforges-button-settings-loading-icon">
-							<Icon name="spinner" spin />
-						</span>
-					</>
-				}>
+				trigger={<Icon name="gear" />}>
 				<ReforgeSettingsPanel model={model} options={options} onClose={() => setOpen(false)} />
 			</Popover>
 			<Tooltip ref={settingsTooltipRef} id={settingsTooltipId} place="bottom" content={i18n.t('sidebar.buttons.suggest_reforges.tooltip')} />
@@ -218,14 +204,18 @@ export const ReforgePanel = ({ model, options }: ReforgePanelProps) => {
 				maxWidth="max-w-77.5"
 				// The limits are read per open.
 				render={() => {
+					const title = i18n.t('sidebar.buttons.suggest_reforges.title');
 					const softCaps = model.softCapsConfigWithLimits;
-					if (!softCaps?.length) return null;
+					if (!softCaps?.length) return title;
 					return (
-						<ReforgeSoftCapsTooltip
-							player={player}
-							softCaps={softCaps}
-							additionalInformation={options?.additionalSoftCapTooltipInformation ?? {}}
-						/>
+						<>
+							<p className="mb-1 font-semibold">{title}</p>
+							<ReforgeSoftCapsTooltip
+								player={player}
+								softCaps={softCaps}
+								additionalInformation={options?.additionalSoftCapTooltipInformation ?? {}}
+							/>
+						</>
 					);
 				}}
 			/>

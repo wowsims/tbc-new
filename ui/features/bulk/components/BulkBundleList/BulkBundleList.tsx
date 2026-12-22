@@ -48,16 +48,19 @@ export const BulkBundleList = ({ current, rows, onCheckedChange, onEdit, onDelet
 		movedTo.current = null;
 	}, [rows]);
 	// The arrow keys on a row's handle move it one place, as dragging it does.
-	const onHandleKeyDown = (event: KeyboardEvent, key: string, index: number) => {
+	const onKeyDown = (event: KeyboardEvent) => {
 		const step = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0;
-		if (!step || !(event.target as HTMLElement).classList.contains('ui-tree-item-handle')) return;
+		const handles = [...(list.current?.querySelectorAll('.ui-tree-item-handle') ?? [])];
+		const index = handles.indexOf(event.target as Element);
+		if (!step || index < 0) return;
 		event.preventDefault();
 		if (index + step < 0 || index + step >= rows.length) return;
 		movedTo.current = index + step;
-		onMove(key, step < 0 ? index - 1 : index + 2);
+		onMove(rows[index]!.key, step < 0 ? index - 1 : index + 2);
 	};
+
 	return (
-		<div ref={list} className="grid gap-2" data-testid={testIds.list}>
+		<div ref={list} className="grid gap-2" data-testid={testIds.list} onKeyDown={onKeyDown}>
 			<BooleanPicker
 				id={`${idPrefix}-current`}
 				// Indented by the handle and its gap, so its box lines up with the bundles' boxes below.
@@ -79,9 +82,7 @@ export const BulkBundleList = ({ current, rows, onCheckedChange, onEdit, onDelet
 							return (
 								<Tree.Item key={row.key} id={row.key} testId={testIds.row}>
 									<Tree.Item.Header>
-										<span className="contents" onKeyDown={event => onHandleKeyDown(event, row.key, index)}>
-											<Tree.Item.Handle label={t('move', row.label)} />
-										</span>
+										<Tree.Item.Handle label={t('move', row.label)} />
 										<Tree.Item.Title as="div">
 											<BooleanPicker
 												id={`${idPrefix}-${index}`}

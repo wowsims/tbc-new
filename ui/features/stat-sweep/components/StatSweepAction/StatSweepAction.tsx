@@ -3,7 +3,7 @@ import { useSim, useSimHost } from '@sim/context/SimHostContext';
 import { useSimStatus } from '@sim/hooks/useSimStatus';
 import { useUiStore } from '@sim/hooks/useUiStore';
 import type { StatSweepSettings } from '@sim/settings/stat_sweep_settings';
-import { SidebarActionButton } from '@ui-kit/SidebarActionButton';
+import { SidebarIconAction } from '@ui-kit/SidebarIconAction';
 import { useEffect, useState } from 'react';
 
 import { trackPageView } from '../../../../tracking/utils';
@@ -29,16 +29,16 @@ export const StatSweepAction = ({ settings }: StatSweepActionProps) => {
 
 	return (
 		<>
-			<SidebarActionButton
+			<SidebarIconAction
+				icon="stairs"
+				label={i18n.t('sidebar.buttons.stat_sweep.title')}
 				testId="stat-sweep-action"
 				disabled={status !== 'ready'}
-				loading={status === 'loading'}
 				onClick={() => {
 					trackPageView('Stat Sweep', '/stat-sweep');
 					setOpen(true);
-				}}>
-				{i18n.t('sidebar.buttons.stat_sweep.title')}
-			</SidebarActionButton>
+				}}
+			/>
 			<StatSweepDialog open={open} onOpenChange={setOpen} settings={settings} />
 		</>
 	);

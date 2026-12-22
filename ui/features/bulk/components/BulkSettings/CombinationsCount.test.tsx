@@ -1,39 +1,36 @@
 import { SimHostProvider } from '@sim/context/SimHostContext';
-import type { Player } from '@sim/player/player';
-import { patchBulkState, seedBulkSettings } from '@sim/settings/bulk_settings';
-import { createSimStore } from '@sim/state/sim_store';
-import { act, render, screen } from '@testing-library/react';
+import { patchBulkState } from '@sim/settings/bulk_settings';
+import { makeBulkPlayer } from '@testing/sim/bulk_player';
+import { cleanup, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { CombinationsCount } from './CombinationsCount';
 
 const REASON = 'selected bulk item 12345 is missing from the database';
 
-const mount = () => {
-	const store = createSimStore();
-	const player = { storeKey: 0, sim: { store, isNative: false } } as unknown as Player<any>;
-	seedBulkSettings(player);
+const mount = (error: string | null, { pending = false, combinations = 0 } = {}) => {
+	const player = makeBulkPlayer();
+	patchBulkState(player, { combinations, combinationsError: error });
 	render(
 		<SimHostProvider host={{ player, sim: player.sim } as never}>
-			<CombinationsCount />
+			<CombinationsCount builds={null} pending={pending} />
 		</SimHostProvider>,
 	);
-	return player;
 };
 
 describe('CombinationsCount', () => {
 	it('says why the selection gives no combination once the count is in, and hides it while the count is pending', () => {
-		const player = mount();
-		act(() => patchBulkState(player, { combinations: 0, combinationsError: REASON }));
+		mount(REASON);
 		expect(screen.getByTestId('bulk-combinations-error').textContent).toBe(REASON);
+		cleanup();
 
-		act(() => patchBulkState(player, { combinationsPending: true }));
+		mount(REASON, { pending: true });
 		expect(screen.queryByTestId('bulk-combinations-error')).toBeNull();
 	});
 
 	it('shows no reason for a selection that gives combinations', () => {
-		const player = mount();
-		act(() => patchBulkState(player, { combinations: 4, combinationsError: null }));
+		mount(null, { combinations: 4 });
 		expect(screen.queryByTestId('bulk-combinations-error')).toBeNull();
+		expect(screen.getByTestId('bulk-combinations').textContent).toBe('4');
 	});
 });

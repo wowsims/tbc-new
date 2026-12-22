@@ -1,4 +1,5 @@
 import { Toast as BaseToast } from '@base-ui/react/toast';
+import { FieldContext } from '@ui-kit/Field/context/FieldContext';
 import { usePortalContainer } from '@ui-kit/hooks/usePortalContainer';
 
 import { DEFAULT_TOAST_DELAY, DEFAULT_TOAST_LIMIT, type ToastManager } from './manager';
@@ -6,23 +7,30 @@ import { ToastViewport } from './ToastViewport';
 
 export interface ToastAreaProps {
 	manager: ToastManager;
-	/** Base UI's default is `<body>`, which is outside `.sim-ui` — a themed body (`.btn-outline-light`, item icons) needs the element that carries the spec theme. */
-	container?: HTMLElement | null;
-	/** Render in flow where the area is portaled, instead of pinned to the bottom right of the viewport. */
+	/** Render in flow, where its caller placed it, instead of through a portal pinned to the bottom right of the viewport. */
 	inline?: boolean;
 	className?: string;
 	limit?: number;
 	testId?: string;
 }
 
-export const ToastArea = ({ manager, container, inline = false, className, limit = DEFAULT_TOAST_LIMIT, testId }: ToastAreaProps) => {
+export const ToastArea = ({ manager, inline = false, className, limit = DEFAULT_TOAST_LIMIT, testId }: ToastAreaProps) => {
 	const portalContainer = usePortalContainer();
+	const viewport = <ToastViewport inline={inline} className={className} testId={testId} />;
+
 	return (
 		<BaseToast.Provider toastManager={manager.base} timeout={DEFAULT_TOAST_DELAY} limit={limit}>
-			{/* Named, because with a `container` the portal renders a wrapper element of its own. */}
-			<BaseToast.Portal className="contents" data-testid="sim-toast-portal" container={container ?? portalContainer ?? undefined}>
-				<ToastViewport inline={inline} className={className} testId={testId} />
-			</BaseToast.Portal>
+			{inline ? (
+				viewport
+			) : (
+				// Out of any Field the area sits in, so its controls take no size from that field. Named, because with a
+				// `container` the portal renders a wrapper element of its own.
+				<FieldContext.Provider value={null}>
+					<BaseToast.Portal className="contents" data-testid="sim-toast-portal" container={portalContainer ?? undefined}>
+						{viewport}
+					</BaseToast.Portal>
+				</FieldContext.Provider>
+			)}
 		</BaseToast.Provider>
 	);
 };

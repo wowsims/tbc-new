@@ -1,0 +1,186 @@
+import { BulkBuildsProvider } from '@features/bulk/context/BulkBuildsContext';
+import * as OtherInputs from '@features/settings/model/other_inputs';
+import { Drums, EquipmentSpec, Profession, Spec } from '@generated/proto/common';
+import { IndividualSimSettings } from '@generated/proto/ui';
+import { SimHostProvider } from '@sim/context/SimHostContext';
+import { Player } from '@sim/player/player';
+import { PlayerSpecs } from '@sim/player/specs';
+import { Sim } from '@sim/sim';
+import { registerSpecConfig, type SpecDefinition } from '@sim/spec_config';
+import { memoryEnv } from '@testing/sim/memory_env';
+import { loadRealDatabase } from '@testing/sim/real_database';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+
+import translations from '../../assets/locales/en/translation.json';
+
+// The addon importer asks GitHub for its version as the module loads.
+vi.hoisted(() => {
+	(globalThis as unknown as { fetch: unknown }).fetch = () => Promise.reject(new Error('offline'));
+});
+
+import { SimHostObject } from './individual_sim_ui';
+import { SimImportExport } from './SimImportExport';
+import { SimRunActions } from './SimRunCard';
+import { GearTabBody } from './tabs/GearTabBody';
+import { SettingsTabBody } from './tabs/SettingsTabBody';
+import { TalentsTabBody } from './tabs/TalentsTabBody';
+import { UpgradesRunPanel } from './UpgradesRunSlot';
+
+vi.mock('@sim/workers/worker_pool', async () => (await import('@testing/sim/worker_pool')).idleWorkerPool());
+vi.mock('../tracking/utils', () => ({ trackPageView: () => {}, trackEvent: () => {} }));
+vi.mock('@i18n/config', () => ({ default: { t: (key: string) => key, language: 'en' } }));
+
+// The spell id old settings stored before the drums became a party buff.
+const GREATER_DRUMS_OF_BATTLE = 351355 as number;
+
+// The parts of the shell only TBC has. Each is a place where taking the other game's file whole would drop it without a
+// type error, so they run on a real host built from a real spec.
+const specs = import.meta.glob<{ default: SpecDefinition<any> }>('../specs/{warrior/dps,warlock/dps}/spec.ts');
+const loadSpec = async (path: string) => (await specs[`../specs/${path}/spec.ts`]()).default;
+
+const buildHost = async (path: string, { healing = false } = {}) => {
+	const def = await loadSpec(path);
+	registerSpecConfig(def.spec, def);
+	const sim = new Sim({ env: memoryEnv(), storedItems: EquipmentSpec.create() });
+	const playerSpec = PlayerSpecs.fromProto(def.spec as Spec);
+	const player = new Player(playerSpec, sim);
+	if (healing) vi.spyOn(player, 'getPlayerSpec').mockReturnValue({ ...playerSpec, isHealingSpec: true } as never);
+	sim.raid.setPlayer(0, player);
+	// The host adds to the definition's inputs, and a page builds one host.
+	const config = { ...def, otherInputs: { ...def.otherInputs } } as SpecDefinition<any>;
+	const host = new SimHostObject({ root: document.body }, player, config);
+	await act(() => sim.waitForInit());
+	return host;
+};
+
+const mount = async (host: SimHostObject<any>, ui: ReactElement) => {
+	const view = render(<SimHostProvider host={host}>{ui}</SimHostProvider>);
+	await act(async () => {});
+	return view;
+};
+
+const blocks = () => [...document.querySelectorAll('[data-block]')].map(block => block.getAttribute('data-block'));
+
+beforeAll(async () => {
+	await loadRealDatabase();
+}, 60_000);
+
+afterEach(() => {
+	vi.unstubAllEnvs();
+	vi.restoreAllMocks();
+});
+
+describe('TBC-only parts of the shell', () => {
+	it('keeps Suggest Gems with its settings, and Stat Sweep, in the run row', async () => {
+		const host = await buildHost('warrior/dps');
+		await mount(host, <SimRunActions host={host} sim={host.sim} />);
+
+		const row = within(screen.getByTestId('sim-run-card-run-row'));
+		expect(row.getByTestId('suggest-reforges-action-button')).toBeTruthy();
+		expect(within(row.getByTestId('suggest-reforges-settings-group')).getAllByRole('button')).toHaveLength(2);
+		expect(row.getByTestId('ep-weights-action')).toBeTruthy();
+		expect(row.getByTestId('dps-action')).toBeTruthy();
+		expect(row.queryByTestId('stat-sweep-action')).toBeNull();
+
+		act(() => host.sim.setShowPowerTools(true));
+		expect(row.getByTestId('stat-sweep-action')).toBeTruthy();
+	});
+
+	it('keeps the gem summary in the Gear tab', async () => {
+		const host = await buildHost('warrior/dps');
+		expect(host.player.getGear().getAllGems().length).toBeGreaterThan(0);
+		await mount(host, <GearTabBody />);
+
+		expect(within(screen.getByTestId('summary-table-root')).getAllByTestId('summary-table-row').length).toBeGreaterThan(0);
+	});
+
+	it('keeps the stat constraints and the reforge settings of a batch in the run slot', async () => {
+		const host = await buildHost('warrior/dps');
+		await mount(
+			host,
+			<BulkBuildsProvider>
+				<UpgradesRunPanel />
+			</BulkBuildsProvider>,
+		);
+
+		expect(screen.getByTestId('bulk-settings-group-options').textContent).toContain('bulk_tab.settings.stat_constraints.label');
+		expect(screen.getByTestId('bulk-settings-group-reforge')).toBeTruthy();
+	});
+
+	it('migrates old TBC settings before it applies them', async () => {
+		const host = await buildHost('warrior/dps');
+		const old = host.toProto();
+		old.apiVersion = 6;
+		old.player!.consumables!.drumsId = GREATER_DRUMS_OF_BATTLE;
+		old.partyBuffs!.drums = Drums.DrumsUnknown;
+
+		act(() => host.fromProto(IndividualSimSettings.clone(old)));
+
+		expect(host.sim.raid.getParty(0)!.getBuffs().drums).toBe(Drums.LesserDrumsOfBattle);
+		expect(host.player.getConsumes().drumsId).toBe(0);
+	});
+
+	it('adds the Expose Weakness inputs to an attack power spec and Shadow Priest DPS to a spell damage spec', async () => {
+		const warrior = (await buildHost('warrior/dps')).individualConfig.otherInputs.inputs;
+		expect(warrior).toEqual(expect.arrayContaining([OtherInputs.ExposeWeaknessHunterAgility, OtherInputs.ExposeWeaknessUptime]));
+		expect(warrior).not.toContain(OtherInputs.ShadowPriestDPS);
+
+		const warlock = (await buildHost('warlock/dps')).individualConfig.otherInputs.inputs;
+		expect(warlock).toContain(OtherInputs.ShadowPriestDPS);
+	});
+
+	it.each([
+		['shows', true, 1],
+		['skips', false, 0],
+	])('%s the healing disclaimer (healing spec: %s)', async (_name, healing, times) => {
+		vi.stubEnv('DEV', false);
+		const alert = vi.fn();
+		vi.stubGlobal('alert', alert);
+		await buildHost('warlock/dps', { healing });
+
+		expect(alert).toHaveBeenCalledTimes(times);
+		if (healing) expect(alert).toHaveBeenCalledWith('sim.healing_sim_disclaimer');
+	});
+
+	it('keeps party buffs, custom sections, imbues and drums in the Settings tab', async () => {
+		const host = await buildHost('warlock/dps');
+		// Drums are a Leatherworker's.
+		host.player.setProfession1(Profession.Leatherworking);
+		await mount(host, <SettingsTabBody />);
+
+		expect(blocks()).toEqual(expect.arrayContaining(['buffs-settings', 'party-buffs-settings', 'debuffs-settings', 'consumes-settings', 'other-settings']));
+		expect(screen.getByTestId('consumes-imbue').childElementCount).toBeGreaterThan(0);
+		expect(screen.getByTestId('consumes-drums').childElementCount).toBeGreaterThan(0);
+		const titles = screen.getAllByTestId('content-block-title').map(title => title.textContent);
+		expect(host.individualConfig.sections).toHaveLength(1);
+		expect(titles).toContain(host.individualConfig.sections![0].title);
+	});
+
+	it('opens a talent row every five points', async () => {
+		const host = await buildHost('warrior/dps');
+		await mount(host, <TalentsTabBody />);
+		const secondRow = () =>
+			within(screen.getAllByTestId('talent-tree')[0])
+				.getAllByTestId('talent-picker-root')
+				.filter(talent => talent.style.gridRow === '2')
+				.map(talent => talent.dataset.canAdd);
+
+		act(() => host.player.setTalentsString('4--'));
+		expect(new Set(secondRow())).toEqual(new Set(['false']));
+		act(() => host.player.setTalentsString('32--'));
+		expect(secondRow()).toContain('true');
+	});
+
+	it('names the Sixty Upgrades entries for TBC', async () => {
+		expect([translations.import.menu.sixty_upgrades, translations.export.menu.sixty_upgrades_ep]).toEqual(['60U TBC', '60U TBC EP']);
+		const host = await buildHost('warrior/dps');
+		await mount(host, <SimImportExport />);
+
+		await act(async () => void fireEvent.click(screen.getByTestId('import-link')));
+		expect(await screen.findByText('import.menu.sixty_upgrades')).toBeTruthy();
+		await act(async () => void fireEvent.click(screen.getByTestId('export-link')));
+		expect(await screen.findByText('export.menu.sixty_upgrades_ep')).toBeTruthy();
+	});
+});

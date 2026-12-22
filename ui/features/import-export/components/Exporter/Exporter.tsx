@@ -2,19 +2,23 @@ import i18n from '@i18n/config';
 import { useSimHost } from '@sim/context/SimHostContext';
 import { kebabCase } from '@sim/utils/format';
 import { Button } from '@ui-kit/Button';
+import { CodeTextArea } from '@ui-kit/CodeTextArea';
+import { CopyButton } from '@ui-kit/CopyButton';
 import { Dialog } from '@ui-kit/Dialog';
-import { TextArea } from '@ui-kit/FormControl';
-import { useCopyToClipboard } from '@ui-kit/hooks/useCopyToClipboard';
+import { Input, TextArea } from '@ui-kit/FormControl';
 import { Icon } from '@ui-kit/Icon';
 import { toastManager } from '@ui-kit/Toast';
-import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
 import { downloadString } from '@ui-kit/utils/dom';
 import clsx from 'clsx';
 import type { ReactNode } from 'react';
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Trans } from 'react-i18next';
 
 import { trackPageView } from '../../../../tracking/utils';
-import { defaultExportCategories, type ExporterDefinition } from '../../exporters';
+import { defaultExportCategories } from '../../exporters/categories';
+import type { ExporterDefinition } from '../../exporters/types';
+import { ImportExportTitle } from '../ImportExportIcon';
+import { textBoxHeight } from '../text_box_height';
 import { ExporterCategoryPickers } from './ExporterCategoryPickers';
 
 export interface ExporterProps extends ExporterDefinition {
@@ -28,16 +32,21 @@ export const Exporter = ({
 	open,
 	onOpenChange,
 	title,
+	icon,
 	allowDownload = false,
 	downloadFileName = 'wowsims.json',
 	downloadMimeType,
 	selectCategories = false,
+	selectBatch = false,
+	initialCategories,
+	holdsLink = false,
+	singleLine = false,
+	description,
 	getData,
 	children,
 }: ExporterProps) => {
 	const host = useSimHost();
-	const textRef = useRef<HTMLTextAreaElement>(null);
-	const categories = useRef(defaultExportCategories());
+	const categories = useRef(defaultExportCategories(initialCategories));
 	const [categoryRevision, setCategoryRevision] = useState(0);
 	const onCategoryChange = useCallback(() => setCategoryRevision(revision => revision + 1), []);
 
@@ -57,7 +66,8 @@ export const Exporter = ({
 				},
 				(error: unknown) => {
 					if (!live) return;
-					toastManager.add({ variant: 'error', body: `Export error: ${error instanceof Error ? error.message : String(error)}` });
+					const message = error instanceof Error ? error.message : String(error);
+					toastManager.add({ variant: 'error', body: i18n.t('export.error', { message }) });
 				},
 			);
 			return () => {
@@ -72,48 +82,54 @@ export const Exporter = ({
 	dataRef.current = data;
 
 	useEffect(() => {
-		if (textRef.current) textRef.current.value = data;
-	}, [data]);
-
-	useEffect(() => {
 		if (!open) return;
 		trackPageView(title, `/export/${kebabCase(title)}`);
 	}, [open, title]);
 
-	const copyTooltipId = useId();
-	const { copy, copied } = useCopyToClipboard(() => dataRef.current);
+	const textHeight = textBoxHeight(!!children);
 
 	return (
 		<Dialog
 			open={open}
 			onOpenChange={onOpenChange}
 			testId="exporter"
-			title={title}
+			size="md"
+			title={<ImportExportTitle title={title} icon={icon} />}
 			footer={
 				<>
-					<Button className="w-48" data-testid="copy-button" onClick={copy} {...tooltipAnchorProps(copyTooltipId)}>
-						<Icon name={copied ? 'check' : 'copy'} className="mr-1" />
-						{copied ? i18n.t('common.copy_button.copied') : i18n.t('export.json.copy_button')}
-					</Button>
+					{/* An exporter whose text comes later has none until it arrives, and none at all when it fails. */}
+					<CopyButton
+						getContent={() => dataRef.current}
+						disabled={!data}
+						variant="primary"
+						className="w-48"
+						text={i18n.t('export.json.copy_button')}
+						tooltip={i18n.t('export.json.copy_tooltip')}
+					/>
 					{allowDownload && (
-						<Button className="ml-2 w-48" onClick={() => downloadString(dataRef.current, downloadFileName, downloadMimeType)}>
-							<Icon name="download" style="base" className="mr-1" />
+						<Button className="ml-2 w-48" disabled={!data} onClick={() => downloadString(dataRef.current, downloadFileName, downloadMimeType)}>
+							<Icon name="download" style="base" />
 							{i18n.t('export.json.download_button')}
 						</Button>
 					)}
-					<Tooltip id={copyTooltipId} content={i18n.t('export.json.copy_tooltip')} />
 				</>
 			}>
-			{selectCategories && <ExporterCategoryPickers categories={categories.current} onChange={onCategoryChange} />}
+			{description?.keys.map(key => (
+				<p key={key}>
+					<Trans i18n={i18n} i18nKey={key} components={{ site: <Button href={description.link} target="_blank" variant="unstyled" /> }} />
+				</p>
+			))}
+			{selectCategories && (
+				<ExporterCategoryPickers categories={categories.current} batch={selectBatch && !host.simDisabled} onChange={onCategoryChange} />
+			)}
 			{children}
-			{/* `defaultValue` for the mount, the effect above for a change while open: the popup mounts a commit after the effect first runs, so a ref write alone leaves the box empty. */}
-			<TextArea
-				spellCheck={false}
-				className={clsx(children ? 'h-[30vh]' : 'h-[60vh]', 'w-full resize-none')}
-				data-testid="exporter-textarea"
-				ref={textRef}
-				defaultValue={data}
-			/>
+			{singleLine ? (
+				<Input className="w-full font-mono text-ui" data-testid="exporter-textarea" value={data} readOnly />
+			) : holdsLink ? (
+				<TextArea spellCheck={false} className={clsx(textHeight, 'w-full resize-none')} data-testid="exporter-textarea" value={data} readOnly />
+			) : (
+				<CodeTextArea className={textHeight} testId="exporter-textarea" value={data} readOnly />
+			)}
 		</Dialog>
 	);
 };

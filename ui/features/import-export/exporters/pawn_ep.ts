@@ -2,6 +2,7 @@ import { PseudoStat, Stat } from '@generated/proto/common';
 import i18n from '@i18n/config';
 import { UnitStat } from '@sim/proto/stats';
 
+import { IMPORT_EXPORT_ICONS } from '../icons';
 import type { ExporterDefinition } from './types';
 
 // Pawn's scale keys. An empty name is a stat Pawn has no key for: Pawn reads armor only as Armor and drops Health and Mana
@@ -60,6 +61,9 @@ const getName = (stat: UnitStat): string => (stat.isStat() ? STAT_NAMES[stat.get
 
 export const PAWN_EP_EXPORTER: ExporterDefinition = {
 	title: i18n.t('export.pawn_ep.title'),
+	icon: IMPORT_EXPORT_ICONS.pawn,
+	singleLine: true,
+	description: { keys: ['export.pawn_ep.description', 'export.pawn_ep.instructions'], link: 'https://www.curseforge.com/wow/addons/pawn' },
 	allowDownload: true,
 	getData: host => {
 		const player = host.player;

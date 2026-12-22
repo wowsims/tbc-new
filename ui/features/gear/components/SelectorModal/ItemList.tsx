@@ -7,6 +7,7 @@ import { useSimStore } from '@sim/hooks/useSimStore';
 import { useStoreSubscribe } from '@sim/hooks/useStoreSubscribe';
 import { useUiStore } from '@sim/hooks/useUiStore';
 import type { EquippedItem } from '@sim/proto/equipped_item';
+import { getEligibleItemSlots } from '@sim/proto/items';
 import { subscribeSimField } from '@sim/state/subscriptions';
 import { BooleanPicker } from '@ui-kit/BooleanPicker';
 import { Button } from '@ui-kit/Button';
@@ -39,10 +40,13 @@ const ROW_CLASS = clsx(
 export interface ItemListProps {
 	tab: SelectorTab;
 	slot: ItemSlot;
+	// The slots the items tab lists. A row stays when it passes the filters in one of them it fits. The opened slot alone
+	// when absent.
+	itemSlots?: readonly ItemSlot[];
 	equippedItem: EquippedItem | null;
 }
 
-export const ItemList = ({ tab, slot, equippedItem }: ItemListProps) => {
+export const ItemList = ({ tab, slot, itemSlots, equippedItem }: ItemListProps) => {
 	const host = useSimHost();
 	const player = host.player;
 	const sim = player.sim;
@@ -68,7 +72,21 @@ export const ItemList = ({ tab, slot, equippedItem }: ItemListProps) => {
 		let idxs = itemData.map((_, index) => index);
 
 		if (label === SelectorModalTabs.Items) {
-			idxs = player.filterItemData(idxs, index => itemData[index].item as unknown as Item, slot);
+			const itemAt = (index: number) => itemData[index].item as unknown as Item;
+			if (itemSlots && itemSlots.length > 1) {
+				const kept = new Set(
+					itemSlots.flatMap(itemSlot =>
+						player.filterItemData(
+							idxs.filter(index => getEligibleItemSlots(itemAt(index)).includes(itemSlot)),
+							itemAt,
+							itemSlot,
+						),
+					),
+				);
+				idxs = idxs.filter(index => kept.has(index));
+			} else {
+				idxs = player.filterItemData(idxs, itemAt, slot);
+			}
 		} else if (label === SelectorModalTabs.Enchants) {
 			idxs = player.filterEnchantData(idxs, index => itemData[index].item as unknown as Enchant, slot, equippedItem);
 		} else if (label === SelectorModalTabs.Gem1 || label === SelectorModalTabs.Gem2 || label === SelectorModalTabs.Gem3) {
@@ -82,7 +100,7 @@ export const ItemList = ({ tab, slot, equippedItem }: ItemListProps) => {
 		// rebuild this. The lint calls it unnecessary; deleting it leaves correctness resting on
 		// `isFavourited` happening to close over `filters` too.
 		// oxlint-disable-next-line react-hooks/exhaustive-deps
-	}, [itemData, player, sim, slot, equippedItem, label, socketColor, phase, search, sortBy, sortDirection, computeEP, isFavourited, filters]);
+	}, [itemData, player, sim, slot, itemSlots, equippedItem, label, socketColor, phase, search, sortBy, sortDirection, computeEP, isFavourited, filters]);
 
 	const equipped = equippedToItem(equippedItem);
 	const equippedId = getItemIdByItemType(label, equipped);
@@ -221,9 +239,11 @@ export const ItemList = ({ tab, slot, equippedItem }: ItemListProps) => {
 						/>
 					</div>
 				)}
-				<Button variant="danger" className="-mt-2 mr-4 -mb-2 ml-auto" data-testid="selector-modal-remove-button" onClick={onRemove}>
-					{removeButtonLabel(label, key => i18n.t(key))}
-				</Button>
+				{onRemove && (
+					<Button variant="danger" className="-mt-2 mr-4 -mb-2 ml-auto" data-testid="selector-modal-remove-button" onClick={onRemove}>
+						{removeButtonLabel(label, key => i18n.t(key))}
+					</Button>
+				)}
 			</div>
 			<div className="mr-4 flex justify-between gap-4 pr-2 text-md max-xl:mr-0" data-testid="selector-modal-list-labels">
 				{label === SelectorModalTabs.Items && (

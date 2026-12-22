@@ -4,6 +4,7 @@ import { usePlayerStore } from '@sim/hooks/usePlayerStore';
 import { createContext, type ReactNode, useContext, useMemo } from 'react';
 
 import { useBulkBundles } from '../hooks/useBulkBundles';
+import { useBulkEnchantPicks } from '../hooks/useBulkEnchantPicks';
 import { useBulkEncounters } from '../hooks/useBulkEncounters';
 import { useBulkMode } from '../hooks/useBulkMode';
 import { useBulkState } from '../hooks/useBulkState';
@@ -18,7 +19,7 @@ import {
 	type ResolveBuildRotation,
 } from '../model/builds/builds';
 import { bulkBundleRuns } from '../model/builds/bundles';
-import { bulkEnchantPickEntries, bulkEnchantPickRuns } from '../model/builds/enchant_picks';
+import { bulkEnchantPickRuns } from '../model/builds/enchant_picks';
 import { bulkEncounterRuns } from '../model/builds/encounters';
 
 interface BulkBuildsPlan {
@@ -42,17 +43,15 @@ const usePlan = (): BulkBuildsPlan => {
 	const { ready, current, parts, bundles, currentChecked } = useBulkBundles();
 	const sources = useMemo(() => ({ ready, current, parts, bundles, currentChecked }), [ready, current, parts, bundles, currentChecked]);
 	const { current: currentEncounter, entries: encounterEntries, checked: checkedEncounters } = useBulkEncounters();
+	const { entries: enchantPickEntries, checked: checkedEnchantPicks } = useBulkEnchantPicks();
 	const profession1 = usePlayerStore('profession1');
 	const profession2 = usePlayerStore('profession2');
-
-	const enchantPresets = useBulkState(slice => slice.enchantPresets);
-	const checkedEnchantPicks = useBulkState(slice => slice.buildEnchantPresets);
 
 	// Kept while the enchant picks stay, so an edit to the live talents, rotation or settings or a ticked encounter builds
 	// no gear setup again.
 	const setupsOf = useMemo(
-		() => bulkGearSetSetups(player, bulkEnchantPickRuns(bulkEnchantPickEntries(enchantPresets), checkedEnchantPicks)),
-		[player, enchantPresets, checkedEnchantPicks],
+		() => bulkGearSetSetups(player, bulkEnchantPickRuns(enchantPickEntries, checkedEnchantPicks)),
+		[player, enchantPickEntries, checkedEnchantPicks],
 	);
 	const plans = useMemo(
 		() => (ready ? bulkBundlePlans(bulkBundleRuns(current, parts, bundles, currentChecked), setupsOf) : []),

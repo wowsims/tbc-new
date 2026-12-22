@@ -136,7 +136,7 @@ export const rankEncounterResults = (requests: readonly BulkFinishedRequest[], c
 // A row no gear setup stands for applies the gear only: a Gear-mode row, and the Builds reference row, which is the live
 // setup. Any other Builds row applies its talents, rotation and its gear setup's bonus stats too. A row run under the
 // current settings leaves the settings alone.
-export const equipBulkResult = (host: IndividualSimHost<any>, result: BulkRankedResult): BulkEquipped => {
+const equipBulkResult = (host: IndividualSimHost<any>, result: BulkRankedResult): BulkEquipped => {
 	const { player } = host;
 	const { gearSetup, talents, settings } = result;
 	if (!gearSetup) {

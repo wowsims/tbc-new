@@ -1,4 +1,4 @@
-import { Class, GemColor, ItemQuality, ItemSlot, ScalingItemProperties } from '@generated/proto/common';
+import { Class, GemColor, HandType, ItemQuality, ItemSlot, ItemType, ScalingItemProperties } from '@generated/proto/common';
 import { DatabaseFilters, SourceFilterOption, UIItem as Item } from '@generated/proto/ui';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import { Player } from '@sim/player/player';
@@ -112,10 +112,11 @@ describe('ItemList', () => {
 		slot = ItemSlot.ItemSlotHead,
 		equipped = null as EquippedItem | null,
 		over = {} as Partial<SelectorTab>,
+		itemSlots = undefined as readonly ItemSlot[] | undefined,
 	} = {}) =>
 		render(
 			<SimHostProvider host={host}>
-				<ItemList tab={tab(label, over)} slot={slot} equippedItem={equipped} />
+				<ItemList tab={tab(label, over)} slot={slot} itemSlots={itemSlots} equippedItem={equipped} />
 			</SimHostProvider>,
 		);
 
@@ -157,6 +158,28 @@ describe('ItemList', () => {
 	});
 
 	// The modal also edits the item swap set, whose item can differ from the main gear's in the same slot.
+	it('keeps a row of a list over several slots when it passes the filters in a slot it fits', () => {
+		const weapon = (id: number, name: string, handType: HandType) => ({
+			...row(id, name, 500),
+			item: Item.create({ id, name, type: ItemType.ItemTypeWeapon, handType, scalingOptions: { 0: ScalingItemProperties.create({ ilvl: 500 }) } }),
+		});
+		(host.player as any).filterItemData = (idxs: number[], _itemAt: unknown, slot: ItemSlot) => (slot === ItemSlot.ItemSlotMainHand ? [] : idxs);
+
+		const { container } = setup({
+			slot: ItemSlot.ItemSlotMainHand,
+			itemSlots: [ItemSlot.ItemSlotMainHand, ItemSlot.ItemSlotOffHand],
+			over: {
+				itemData: [
+					weapon(1, 'Right Claw', HandType.HandTypeMainHand),
+					weapon(2, 'Left Claw', HandType.HandTypeOffHand),
+					weapon(3, 'Dagger', HandType.HandTypeOneHand),
+				],
+			},
+		});
+
+		expect(names(container)?.sort()).toEqual(['Dagger', 'Left Claw']);
+	});
+
 	it('filters the enchants by the item the open gear set holds, not the one the main gear holds, and again when it changes', () => {
 		const mainSet = { item: item(1, 'Main', 500) } as unknown as EquippedItem;
 		const swapSet = { item: item(2, 'Swap', 500) } as unknown as EquippedItem;

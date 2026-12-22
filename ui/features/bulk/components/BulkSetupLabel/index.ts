@@ -1,2 +1,1 @@
-export { BulkSetupLabel, BulkSetupLines, bulkSetupText } from './BulkSetupLabel';
-export type { BulkSetupKind, BulkSetupLabels } from './BulkSetupLabel';
+export { BulkSetupLabel, BulkSetupLines, bulkSetupText, type BulkSetupLabelProps, type BulkSetupLabels } from './BulkSetupLabel';
