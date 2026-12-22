@@ -25,7 +25,7 @@ export const BulkResultsCsvButtonView = ({ onExport }: BulkResultsCsvButtonViewP
 			type="text"
 			size="sm"
 			name="fileName"
-			className="min-w-48 flex-1"
+			className="min-w-0 flex-1"
 			aria-label={i18n.t('bulk_tab.results.export_file_name')}
 			placeholder={BULK_RESULTS_CSV_FILE_NAME}
 		/>

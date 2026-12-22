@@ -163,7 +163,7 @@ export const DropsResultsView = ({
 					onDelete={filter.onClear}
 				/>
 			)}
-			{actions && <div className="ms-auto">{actions}</div>}
+			{actions && <div className="ms-auto w-80 max-w-full">{actions}</div>}
 		</div>
 		{view === 'sources' ? <div className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">{cards}</div> : <div>{items}</div>}
 	</div>
