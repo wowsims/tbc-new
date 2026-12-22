@@ -1223,8 +1223,8 @@ dps_results: {
 dps_results: {
  key: "TestDpsWarrior-AllItems-Solarian'sSapphire-30446"
  value: {
-  dps: 2014.41648
-  tps: 1066.99907
+  dps: 2048.39416
+  tps: 1083.24286
   dtps: 6.42146
  }
 }
