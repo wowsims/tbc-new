@@ -345,15 +345,6 @@
 						},
 						"world_drop": {
 							"type": "string"
-						},
-						"raid_h": {
-							"type": "string"
-						},
-						"raid_rf": {
-							"type": "string"
-						},
-						"raid_flex": {
-							"type": "string"
 						}
 					},
 					"additionalProperties": false,
@@ -370,10 +361,7 @@
 						"dungeon",
 						"dungeon_h",
 						"raid",
-						"world_drop",
-						"raid_h",
-						"raid_rf",
-						"raid_flex"
+						"world_drop"
 					]
 				},
 				"raids": {

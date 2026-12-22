@@ -109,10 +109,7 @@
 			"dungeon": "Dungeon",
 			"dungeon_h": "Dungeon (H)",
 			"raid": "Raid",
-			"world_drop": "World Drop",
-			"raid_h": "Raid (H)",
-			"raid_rf": "Raid (RF)",
-			"raid_flex": "Raid (Flex)"
+			"world_drop": "World Drop"
 		},
 		"raids": {
 			"unknown": "Unknown",
