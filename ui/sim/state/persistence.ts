@@ -17,6 +17,8 @@ import { tryParseUrlLocation } from './sim_links';
 import type { StoreSubscribe } from './subscriptions';
 
 export const SETTINGS_STORAGE_SUFFIX = '__currentSettings__';
+// Appended to the settings key: a copy of the last autosave that could not be read.
+export const UNREADABLE_SETTINGS_SUFFIX = 'unreadable__';
 const AUTOSAVE_DEBOUNCE_MS = 300;
 // Saved encounters deliberately skip the per-spec prefix so they are shared
 // across all sims.
@@ -54,6 +56,15 @@ export function loadIndividualSettings(
 					host.fromProto(settings);
 				} catch (e) {
 					console.warn('Failed to parse saved settings: ' + e);
+					// The first autosave below overwrites the original.
+					const copyKey = opts.storageKey + UNREADABLE_SETTINGS_SUFFIX;
+					try {
+						env.storage.setItem(copyKey, savedSettings);
+						console.warn('Kept the saved settings under ' + copyKey);
+					} catch (copyError) {
+						// Storage is full. The page still has to load.
+						console.warn('Failed to keep a copy of the saved settings: ' + copyError);
+					}
 				}
 			}
 
