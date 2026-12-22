@@ -15,7 +15,7 @@ export const BulkResultTieGroup = ({ children, boxed = false }: BulkResultTieGro
 		className={clsx(
 			'relative flex flex-col py-2 before:absolute before:border-l-2 before:border-warning',
 			boxed
-				? 'border border-border px-2 before:-inset-y-px before:left-[-3px]'
+				? 'border border-border px-2 before:-inset-y-px before:-left-0.75'
 				: '-mx-page mb-6 px-page ring-1 ring-border before:inset-y-0 before:left-0 lg:-mx-4 lg:px-4',
 		)}
 		data-testid="bulk-results-tie-group">
