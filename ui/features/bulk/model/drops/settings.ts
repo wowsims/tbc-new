@@ -1,5 +1,5 @@
 import { enchantPresetPool } from '@features/enchant-presets/model/enchant_presets';
-import { BulkSettings, type PrecisionMetric } from '@generated/proto/api';
+import { BulkSettings, BulkStatConstraint, type PrecisionMetric } from '@generated/proto/api';
 import type { DatabaseFilters, UIItem } from '@generated/proto/ui';
 import type { Player } from '@sim/player/player';
 import type { Database } from '@sim/proto/database';
@@ -118,11 +118,12 @@ export const dropsSetupFor = (player: Player<any>): DropsSetupData => {
 	return { tree, list, names };
 };
 
-// One new item per candidate, sent with the enchant presets Gear mode has ticked and none of its frozen slots. The server
+// One new item per candidate, sent with the enchant presets Gear mode has ticked and none of its frozen slots, under the batch's stat constraints. The server
 // knows only the items a request ships, so every selected item goes in `items`, a random-suffix one with its best suffix.
 export const dropsRequestSettings = (player: Player<any>): BulkSettings =>
 	BulkSettings.create({
 		items: dropsSelectedItemSpecs(dropsSetupFor(player).list),
 		singleChange: true,
 		enchants: enchantPresetPool(player),
+		statConstraints: bulkState(player).statConstraints.map(constraint => BulkStatConstraint.clone(constraint)),
 	});

@@ -89,11 +89,10 @@ const keyCategory = (key: string): DropsCategory =>
 		? dropCategory(dropsZoneId(key), keyKind(key) === 'heroic' ? DungeonDifficulty.DifficultyHeroic : DungeonDifficulty.DifficultyNormal)
 		: (keyKind(key) as DropsCategory);
 
-// The normal dungeon has a node of its own, so the Heroic one says which it is.
-const zoneLabel = (kind: string, zoneId: number, names: DropsNames): string => {
-	const zone = names.zone(zoneId) ?? String(zoneId);
-	return kind === 'heroic' ? t('heroic_zone', { zone }) : zone;
-};
+// A dungeon and its bosses have a key for each difficulty, so the Heroic one says which it is.
+const difficultyName = (kind: string, name: string): string => (kind === 'heroic' ? t('heroic_zone', { zone: name }) : name);
+
+const zoneLabel = (kind: string, zoneId: number, names: DropsNames): string => difficultyName(kind, names.zone(zoneId) ?? String(zoneId));
 
 export interface DropsSourceLabel {
 	label: string;
@@ -121,6 +120,12 @@ export const dropsSourceLabel = (key: string, names: DropsNames): DropsSourceLab
 		default:
 			return { label: t(`vendors.${first}`), detail: categoryLabel() };
 	}
+};
+
+/** The source in one line. A drop is its boss, marked when Heroic. Any other source names its category, so a quest zone is not read as a drop zone. */
+export const dropsSourceText = (key: string, names: DropsNames): string => {
+	const { label, detail } = dropsSourceLabel(key, names);
+	return isDropKey(key) ? difficultyName(keyKind(key), label) : `${label} (${detail})`;
 };
 
 export interface DropsSourceNode {
