@@ -1,3 +1,4 @@
+import { ConnectedEncounterCard } from '@features/encounter/components/EncounterCard';
 import { formatEncounterSummary } from '@features/encounter/model/encounter_list';
 import i18n from '@i18n/config';
 import { usePlayer } from '@sim/context/SimHostContext';
@@ -38,7 +39,7 @@ export const EncounterList = () => {
 			ref: row,
 			name: row.name,
 			summary: formatEncounterSummary(row.encounter),
-			// TODO(upgrades): package 7 provides ConnectedEncounterCard for the row's tooltip.
+			tooltip: <ConnectedEncounterCard name={row.name} preset={row.preset} encounter={row.encounter} />,
 			checked: row.checked,
 			duplicate: false,
 			disabledReason: row.duplicateOf === null ? undefined : t('duplicate', { encounter: row.duplicateOf }),
@@ -53,6 +54,7 @@ export const EncounterList = () => {
 			current={{
 				label: t('current'),
 				summary: formatEncounterSummary(current),
+				tooltip: <ConnectedEncounterCard name={t('current')} encounter={current} />,
 				checked: currentEncounterChecked(checked),
 				onCheckedChange: isChecked => onCheckedChange(CURRENT_ENCOUNTER_REF, isChecked),
 			}}

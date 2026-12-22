@@ -166,7 +166,7 @@ describe('SimTabsSection side switch', () => {
 		expect(openPanelId()).toBe(BULK_TAB_ID);
 		expect(screen.queryByTestId('sim-tabs')).toBeNull();
 		expect(modeTabs()).toEqual(['bulk-mode-drops', 'bulk-mode-gear', 'bulk-mode-settings']);
-		expect(groups()).toEqual(['bulk-settings-group-options-trigger', 'bulk-settings-group-freezes-trigger']);
+		expect(groups()).toEqual(['bulk-settings-group-enchants-trigger', 'bulk-settings-group-options-trigger', 'bulk-settings-group-freezes-trigger']);
 	});
 
 	it('returns to the single sim tab that was open before Upgrades', async () => {
@@ -231,10 +231,10 @@ describe('SimTabsSection Upgrades modes', () => {
 		expect(loadStoredBulkMode(player)).toBe('drops');
 		expect(selectedMode()).toEqual(['bulk-mode-drops']);
 		expect(screen.getByTestId('bulk-settings-btn')).toBeTruthy();
-		expect(groups()).toEqual(['bulk-settings-group-options-trigger', 'bulk-settings-group-freezes-trigger']);
+		expect(groups()).toEqual(['bulk-settings-group-enchants-trigger', 'bulk-settings-group-options-trigger']);
 	});
 
-	it('offers Builds with power tools on and opens the run card alone from it', async () => {
+	it('offers Builds with power tools on and opens its run card from it', async () => {
 		const player = mount({ powerTools: true });
 		await click(sideButton('upgrades'));
 		expect(modeTabs()).toEqual(['bulk-mode-drops', 'bulk-mode-gear', 'bulk-mode-builds', 'bulk-mode-settings']);
@@ -254,7 +254,7 @@ describe('SimTabsSection Upgrades modes', () => {
 		await click(sideButton('upgrades'));
 
 		expect(modeTabs()).toEqual(['bulk-mode-drops', 'bulk-mode-gear', 'bulk-mode-settings']);
-		expect(groups()).toEqual(['bulk-settings-group-options-trigger', 'bulk-settings-group-freezes-trigger']);
+		expect(groups()).toEqual(['bulk-settings-group-enchants-trigger', 'bulk-settings-group-options-trigger', 'bulk-settings-group-freezes-trigger']);
 
 		act(() => patchSlice(player.sim.store, 'ui', { showPowerTools: true }));
 

@@ -1,1 +1,1 @@
-export { BulkBuildsColumns } from './BulkBuildsColumns';
+export { BulkBuildsColumns, BulkBuildsColumnsView, type BulkBuildsColumnsViewProps } from './BulkBuildsColumns';

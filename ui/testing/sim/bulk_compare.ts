@@ -131,6 +131,6 @@ export const makeBulkCompareHost = (entries: BulkEncounterResults[] = BULK_COMPA
 		getClass: () => Class.ClassUnknown,
 	} as unknown as Player<any>;
 	seedBulkSettings(player);
-	patchBulkState(player, { gearStarted: true, gearResults: entries });
+	patchBulkState(player, { mode: 'gear', gearStarted: true, gearResults: entries });
 	return { player, sim: player.sim } as unknown as IndividualSimHost<any>;
 };
