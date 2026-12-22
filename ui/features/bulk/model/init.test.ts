@@ -1,18 +1,26 @@
 import { BulkStatConstraintOp, PrecisionMetric } from '@generated/proto/api';
-import { ArmorType, Class, ItemSlot, ItemType, Spec, Stat, WeaponType } from '@generated/proto/common';
+import { ArmorType, Class, ItemSlot, ItemType, Profession, Spec, Stat, WeaponType } from '@generated/proto/common';
 import { UIItem as Item } from '@generated/proto/ui';
 import { BulkSimItemSlot } from '@sim/bulk/constants_auto_gen';
+import type { Player } from '@sim/player/player';
 import { PlayerSpecs } from '@sim/player/specs';
 import type { EquippedItem } from '@sim/proto/equipped_item';
 import { bulkState } from '@sim/settings/bulk_settings';
+import { ReforgeSettings } from '@sim/settings/reforge_settings';
+import type { Sim } from '@sim/sim';
 import type { IndividualSimHost } from '@sim/sim_host';
+import type { BulkMode } from '@sim/state/sim_store';
 import { specStorageKey } from '@sim/state/storage_keys';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { makeBulkPlayer } from '../../../testing/sim/bulk_player';
+import { makeIndividualSim, serveDatabase } from '../../../testing/sim/individual_sim';
 import { memoryEnv } from '../../../testing/sim/memory_env';
 import { initBulk } from './init';
+import { setBulkMode } from './mode';
+import { refreshBulkCombinations } from './run/run';
 
+vi.mock('@sim/workers/worker_pool', async () => (await import('@testing/sim/worker_pool')).idleWorkerPool());
 vi.mock('./run/run', () => ({ refreshBulkCombinations: vi.fn() }));
 
 const HELM_ID = 1000;
@@ -96,5 +104,53 @@ describe('initBulk', () => {
 		expect(state.frozenWeaponSlot).toBeUndefined();
 		expect(state.weaponTypeFilters.get(ItemSlot.ItemSlotMainHand)).toEqual([WeaponType.WeaponTypeAxe, WeaponType.WeaponTypeMace]);
 		expect(state.weaponTypeFilters.get(ItemSlot.ItemSlotOffHand)).toEqual([WeaponType.WeaponTypeDagger]);
+	});
+
+	it('loads the enchant presets, the Drops selection and the ranking metrics Upgrades stored', async () => {
+		const state = await loadBulk({
+			'bulk-enchant-presets.v1': '{"presets":[{"name":"Undead","slots":[{"slot":3,"effectIds":[849]}],"checked":true}]}',
+			'bulk-build-enchant-presets.v1': '{"names":["Undead"]}',
+			'bulk-drops.v1': '{"sources":["heroic:3849:19220"],"excluded":[7]}',
+			'bulk-ranking-metrics.v1': `{"gear":${PrecisionMetric.PrecisionMetricTps},"builds":${PrecisionMetric.PrecisionMetricHps}}`,
+		});
+
+		expect(state.enchantPresets).toEqual([expect.objectContaining({ name: 'Undead', checked: true })]);
+		expect(state.buildEnchantPresets).toEqual(['Undead']);
+		expect(state).toMatchObject({
+			dropsSources: ['heroic:3849:19220'],
+			dropsExcluded: [7],
+			gearMetric: PrecisionMetric.PrecisionMetricTps,
+			buildsMetric: PrecisionMetric.PrecisionMetricHps,
+		});
+	});
+});
+
+describe('the recount', () => {
+	beforeAll(() => serveDatabase());
+
+	const recounts = async (mode: BulkMode) => {
+		const { sim, player, host } = await makeIndividualSim();
+		const settings = new ReforgeSettings(player, {});
+		initBulk(Object.assign(host, { reforger: { settings } }));
+		await sim.waitForInit();
+		setBulkMode(player, mode);
+		return (change: (parts: { sim: Sim; player: Player<any>; settings: ReforgeSettings }) => void) => {
+			vi.mocked(refreshBulkCombinations).mockClear();
+			change({ sim, player, settings });
+			return vi.mocked(refreshBulkCombinations).mock.calls.length > 0;
+		};
+	};
+
+	it.each<[BulkMode, boolean]>([
+		['drops', true],
+		['gear', false],
+	])('in %s follows the encounter and the gem optimizer’s settings: %s', async (mode, expected) => {
+		const recounted = await recounts(mode);
+		expect(recounted(({ sim }) => sim.encounter.setDuration(sim.encounter.getDuration() + 60))).toBe(expected);
+		expect(recounted(({ settings }) => settings.setFreezeItemSlots(true))).toBe(expected);
+	});
+
+	it.each<BulkMode>(['drops', 'gear'])('in %s follows the professions, which decide the enchants of the pool', async mode => {
+		expect((await recounts(mode))(({ player }) => player.setProfession1(Profession.Enchanting))).toBe(true);
 	});
 });

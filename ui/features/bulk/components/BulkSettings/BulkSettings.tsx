@@ -20,7 +20,7 @@ import { setBulkFrozenItem, setBulkFrozenWeaponSlot } from '../../model/gear/set
 import { bulkCombinationsLimit, bulkIterationsLimit } from '../../model/run/limits';
 import { runBulkBatch } from '../../model/run/run';
 import { bulkTopResults } from '../../model/run/top_results';
-import { canRunBatch, canRunBuildsBatch } from '../../model/selectors';
+import { bulkGearIterations, canRunBatch, canRunBuildsBatch } from '../../model/selectors';
 import { BulkStatConstraints } from '../BulkStatConstraints';
 import { BulkTopResultsField } from './BulkTopResultsField';
 import { CombinationsCount } from './CombinationsCount';
@@ -84,7 +84,7 @@ export const BulkSettings = (_props: BulkSettingsProps) => {
 	// gates on the combinations limit alone, and past the iterations limit the count only warns.
 	const iterationsLimit = powerTools ? bulkIterationsLimit(player.sim.isNative) : Number.POSITIVE_INFINITY;
 	const canRunGear = useBulkState(slice =>
-		canRunBatch(slice, bulkCombinationsLimit(player.sim.isNative), iterationsLimit, bulkTopResults(powerTools, slice)),
+		canRunBatch(slice, bulkCombinationsLimit(player.sim.isNative), iterationsLimit, bulkGearIterations(slice, bulkTopResults(powerTools, slice))),
 	);
 	const canRun = builds ? ready && canRunBuildsBatch(isRunning, builds, bulkCombinationsLimit(player.sim.isNative), iterationsLimit) : canRunGear;
 	const gear = usePlayerStore('gear');
