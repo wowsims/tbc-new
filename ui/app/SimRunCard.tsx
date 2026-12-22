@@ -1,9 +1,11 @@
 import { SimEncounterPicker } from '@features/encounter/components/SimEncounterPicker';
 import { RESULTS_TAB_ID, useActivateTab } from '@features/hooks/useActivateTab';
+import { SimPrecisionCog } from '@features/results/components/SimPrecisionCog';
 import { SimResultsPanel } from '@features/results/components/SimResultsPanel';
 import { SimulateAction } from '@features/results/components/SimulateAction';
 import { StatWeightsAction } from '@features/stat-weights/components/StatWeightsAction';
 import { useSimStatus } from '@sim/hooks/useSimStatus';
+import { useUiStore } from '@sim/hooks/useUiStore';
 import type { Sim } from '@sim/sim';
 import { ButtonGroup } from '@ui-kit/ButtonGroup';
 import { RunCard } from '@ui-kit/RunCard';
@@ -18,8 +20,8 @@ import { SidebarActions } from './SidebarActions';
 export interface SimRunActionsProps {
 	host: SimHostObject<any>;
 	sim: Sim;
-	/** Wraps the row, with Simulate alone on the top line. */
-	wrap?: boolean;
+	/** In the dock's bar, which leaves the power tools to its sheet (`SimPowerTools`) and does not wrap. */
+	dock?: boolean;
 	className?: string;
 }
 
@@ -27,7 +29,7 @@ export interface SimRunActionsProps {
  * Stat weights, the actions features register and Simulate, on one row: in the run card, where it wraps, or in the dock
  * below `lg`. Mounted once, because `SimulateAction` holds whether its run is going. It is off while the sim loads.
  */
-export const SimRunActions = ({ host, sim, wrap = false, className }: SimRunActionsProps) => {
+export const SimRunActions = ({ host, sim, dock = false, className }: SimRunActionsProps) => {
 	const { status } = useSimStatus(sim);
 	return (
 		<SidebarDisabledContext value={host.disabled || status === 'loading'}>
@@ -36,18 +38,32 @@ export const SimRunActions = ({ host, sim, wrap = false, className }: SimRunActi
 				className={clsx(
 					'items-center justify-end',
 					// Reversed so that Simulate, last in the row, stays on the top line. Without it the lines keep reading order.
-					wrap && (host.simDisabled ? 'flex-wrap' : 'flex-wrap-reverse'),
+					!dock && (host.simDisabled ? 'flex-wrap' : 'flex-wrap-reverse'),
 					className,
 				)}
 				testId="sim-run-card-run-row">
 				<StatWeightsAction />
-				<SidebarActions registry={host.sidebar} />
+				<SidebarActions registry={host.sidebar} powerTools={dock ? false : undefined} />
 				{/* Last although a registered action orders itself (`order-20`), and as wide as the row leaves it; on a line of its own where the row wraps. */}
 				{!host.simDisabled && (
-					<div className={clsx('order-last min-w-24 flex-1', wrap && 'basis-full')}>
-						<SimulateAction />
+					<div className={clsx('order-last min-w-24 flex-1', !dock && 'basis-full')}>
+						<SimulateAction precision={!dock} />
 					</div>
 				)}
+			</ButtonGroup>
+		</SidebarDisabledContext>
+	);
+};
+
+/** The power tools the dock's bar leaves out, on a row of their own at the top of its sheet. */
+export const SimPowerTools = ({ host, sim }: Pick<SimRunActionsProps, 'host' | 'sim'>) => {
+	const { status } = useSimStatus(sim);
+	if (!useUiStore('showPowerTools') || host.simDisabled) return null;
+	return (
+		<SidebarDisabledContext value={host.disabled || status === 'loading'}>
+			<ButtonGroup gap className="items-center justify-end" testId="sim-dock-power-tools">
+				<SidebarActions registry={host.sidebar} powerTools />
+				<SimPrecisionCog />
 			</ButtonGroup>
 		</SidebarDisabledContext>
 	);

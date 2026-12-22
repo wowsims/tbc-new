@@ -25,7 +25,7 @@ vi.hoisted(() => {
 import { SimHostObject } from './individual_sim_ui';
 import { SimImportExport } from './SimImportExport';
 import { SIM_TOUR_STEPS } from './SimOnboarding/sim_tour';
-import { SimRunActions } from './SimRunCard';
+import { SimPowerTools, SimRunActions } from './SimRunCard';
 import { GearTabBody } from './tabs/GearTabBody';
 import { RotationTabBody } from './tabs/RotationTabBody';
 import { SettingsTabBody } from './tabs/SettingsTabBody';
@@ -91,6 +91,30 @@ describe('TBC-only parts of the shell', () => {
 
 		act(() => host.sim.setShowPowerTools(true));
 		expect(row.getByTestId('stat-sweep-action')).toBeTruthy();
+	});
+
+	it('leaves the power tools out of the dock’s bar and shows them in its sheet', async () => {
+		const host = await buildHost('warrior/dps');
+		host.sim.setShowPowerTools(true);
+		await mount(
+			host,
+			<>
+				<SimRunActions host={host} sim={host.sim} dock />
+				<SimPowerTools host={host} sim={host.sim} />
+			</>,
+		);
+
+		const bar = within(screen.getByTestId('sim-run-card-run-row'));
+		expect(bar.getByTestId('suggest-reforges-action-button')).toBeTruthy();
+		expect(bar.getByTestId('dps-action')).toBeTruthy();
+		const sheet = within(screen.getByTestId('sim-dock-power-tools'));
+		for (const tool of ['stat-sweep-action', 'sim-precision-settings']) {
+			expect(bar.queryByTestId(tool)).toBeNull();
+			expect(sheet.getByTestId(tool)).toBeTruthy();
+		}
+
+		act(() => host.sim.setShowPowerTools(false));
+		expect(screen.queryByTestId('sim-dock-power-tools')).toBeNull();
 	});
 
 	it('keeps the gem summary in the Gear tab', async () => {

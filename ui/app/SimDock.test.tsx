@@ -38,9 +38,13 @@ vi.mock('@features/bulk/components/BulkSettings', () => ({
 }));
 
 vi.mock('@features/encounter/components/SimEncounterPicker', () => ({ SimEncounterPicker: () => <div data-testid="sim-encounter" /> }));
+vi.mock('@features/results/components/SimPrecisionCog', () => ({ SimPrecisionCog: () => <button data-testid="precision-cog" /> }));
 vi.mock('@features/results/components/SimulateAction', () => ({ SimulateAction: () => <button data-testid="dps-action" /> }));
 vi.mock('@features/stat-weights/components/StatWeightsAction', () => ({ StatWeightsAction: () => <button data-testid="ep-weights-action" /> }));
-vi.mock('./SidebarActions', () => ({ SidebarActions: () => <div data-testid="registry-actions" /> }));
+vi.mock('./SidebarActions', () => ({
+	SidebarActions: ({ powerTools }: { powerTools?: boolean }) => <div data-testid={powerTools ? 'registry-power-tools' : 'registry-actions'} />,
+}));
+vi.mock('@sim/hooks/useUiStore', () => ({ useUiStore: () => true }));
 vi.mock('./NoticeNativeSim', () => ({ NoticeNativeSim: () => null }));
 vi.mock('./ReleaseInfo', () => ({ SpecReleaseInfo: () => <div data-testid="release-info" /> }));
 const side = vi.hoisted(() => ({ current: 'single' as 'single' | 'upgrades' }));
@@ -102,7 +106,7 @@ describe('SimDock', () => {
 		fireEvent.click(screen.getByTestId('sim-dock-toggle'));
 
 		const sheet = screen.getByTestId('sim-dock-sheet');
-		for (const part of ['sim-encounter', 'results-viewer', 'warning-zone', 'character-stats', 'release-info']) {
+		for (const part of ['registry-power-tools', 'precision-cog', 'sim-encounter', 'results-viewer', 'warning-zone', 'character-stats', 'release-info']) {
 			expect(sheet.contains(screen.getByTestId(part))).toBe(true);
 		}
 		expect(screen.getAllByTestId('dps-action')).toHaveLength(1);

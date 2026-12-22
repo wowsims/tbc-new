@@ -14,7 +14,7 @@ import { type ComponentPropsWithRef, useCallback, useEffect, useMemo, useRef, us
 import type { SimHostObject } from './individual_sim_ui';
 import { SpecReleaseInfo } from './ReleaseInfo';
 import { SimPresetsDialog } from './SimPresetsDialog';
-import { SimRunActions } from './SimRunCard';
+import { SimPowerTools, SimRunActions } from './SimRunCard';
 import { type SimSide, useSideHidden } from './SimSide';
 import { SimSidebarBody } from './SimSidebarBody';
 import { SimTabsStrip } from './SimTabs';
@@ -85,7 +85,7 @@ const SingleDockBar = ({ host, sim, spec, simReady }: SimDockProps & { host: Sim
 							activateTab(id);
 							setOpen(false);
 						}}>
-						<SimSidebarBody host={host} sim={sim} simReady={simReady} />
+						<SimSidebarBody host={host} sim={sim} simReady={simReady} actions={<SimPowerTools host={host} sim={sim} />} />
 					</TabActivationContext>
 					<SpecReleaseInfo spec={spec} className="border-t border-border pt-2 text-xs text-muted" />
 				</div>
@@ -97,7 +97,7 @@ const SingleDockBar = ({ host, sim, spec, simReady }: SimDockProps & { host: Sim
 				onClick={() => setPresetsOpen(true)}
 			/>
 			<SimPresetsDialog open={presetsOpen} onOpenChange={setPresetsOpen} />
-			<SimRunActions host={host} sim={sim} className="shrink-0" />
+			<SimRunActions host={host} sim={sim} dock className="shrink-0" />
 		</div>
 	);
 };

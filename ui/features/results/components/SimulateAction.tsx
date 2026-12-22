@@ -1,25 +1,26 @@
-import { PrecisionCog } from '@features/components/PrecisionCog';
 import { ErrorOutcomeType, type ProgressMetrics } from '@generated/proto/api';
 import i18n from '@i18n/config';
 import { useSimHost } from '@sim/context/SimHostContext';
-import { useUiStore } from '@sim/hooks/useUiStore';
 import { SimRunKind } from '@sim/state/sim_store';
 import { ButtonGroup } from '@ui-kit/ButtonGroup';
 import { Icon } from '@ui-kit/Icon';
-import { SidebarActionButton, SidebarDisabledContext } from '@ui-kit/SidebarActionButton';
-import { useContext, useRef, useState } from 'react';
+import { SidebarActionButton } from '@ui-kit/SidebarActionButton';
+import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import { trackEvent, trackSimOutcome } from '../../../tracking/utils';
-import { SimPrecisionPopover } from './SimPrecisionPopover';
+import { SimPrecisionCog } from './SimPrecisionCog';
 
-export const SimulateAction = () => {
+export interface SimulateActionProps {
+	/** Joins the precision cog to the button. The dock keeps it in its sheet. */
+	precision?: boolean;
+}
+
+export const SimulateAction = ({ precision = true }: SimulateActionProps) => {
 	const host = useSimHost();
 	const runs = host.sim.runs;
 	const [running, setRunning] = useState(false);
 	const [stopping, setStopping] = useState(false);
-	const sidebarDisabled = useContext(SidebarDisabledContext);
-	const powerTools = useUiStore('showPowerTools');
 	// Not `runs.isAborting`: that tracks the kind's run, which the facade clears as the run settles,
 	// while this tracks whether *this click's* abort is still in flight. Substituting one for the
 	// other leaves the button on Stop after the next run completes.
@@ -91,12 +92,7 @@ export const SimulateAction = () => {
 					{i18n.t('sidebar.buttons.simulate')}
 				</SidebarActionButton>
 			)}
-			{/* A power tool; without it a run takes the defaults (`Sim.getRunPrecision`). */}
-			{powerTools && (
-				<PrecisionCog testId="sim-precision-settings" disabled={running || sidebarDisabled}>
-					<SimPrecisionPopover sim={host.sim} />
-				</PrecisionCog>
-			)}
+			{precision && <SimPrecisionCog />}
 		</ButtonGroup>
 	);
 };

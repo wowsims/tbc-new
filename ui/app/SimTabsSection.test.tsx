@@ -57,7 +57,7 @@ const SidebarRunSlot = () => <div ref={useUpgradesRunSlotRef(null)} />;
 
 // The dock's single sim bar, which reads host parts the stub host has none of.
 vi.mock('./SimSidebarBody', () => ({ SimSidebarBody: () => null }));
-vi.mock('./SimRunCard', () => ({ SimRunActions: () => null }));
+vi.mock('./SimRunCard', () => ({ SimRunActions: () => null, SimPowerTools: () => null }));
 vi.mock('./ReleaseInfo', () => ({ SpecReleaseInfo: () => null }));
 vi.mock('@features/results/components/SimResultsPanel', () => ({ SimResultReadout: () => null }));
 

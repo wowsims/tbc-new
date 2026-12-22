@@ -176,7 +176,7 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 				render: () => createElement(ReforgeSidebarGroup, { model: this.reforger!, options: this.reforgeOptions ?? undefined }),
 			});
 		}
-		this.sidebar.add({ id: 'stat-sweep', render: () => createElement(StatSweepAction, { settings: this.statSweepSettings }) });
+		this.sidebar.add({ id: 'stat-sweep', powerTool: true, render: () => createElement(StatSweepAction, { settings: this.statSweepSettings }) });
 		for (const derived of config.derivedSettings || []) {
 			derived.apply(this.player, this.sim);
 			derived.subscribe(this.player, this.sim)(() => derived.apply(this.player, this.sim));
