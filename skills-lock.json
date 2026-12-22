@@ -10,7 +10,7 @@
     "wowsims-abilities-auras": {
       "source": "./.github/skills",
       "sourceType": "local",
-      "computedHash": "dcb59df2077852bb22038db542828fcd4ffff9456ae2c002ac482cdf2c986cd2"
+      "computedHash": "a996a5580bb64d77dcf59dd7a6837bd6fadac2f55a8b2db408ffcbe534f6eb50"
     },
     "wowsims-apl": {
       "source": "./.github/skills",
