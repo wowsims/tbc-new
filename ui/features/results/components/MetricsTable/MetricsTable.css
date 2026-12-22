@@ -1,4 +1,25 @@
 @layer components {
+	/* Below `lg` a table wider than the page scrolls in its own box, with the name column pinned. Long names wrap in it, as one as wide as the box would cover the rest. The pinned cells draw their borders themselves, as the collapsed ones scroll away. */
+	.ui-metrics-table-scroll {
+		@apply max-lg:overflow-x-auto;
+
+		& > .ui-metrics-table > * > tr > :first-child {
+			@apply max-lg:sticky max-lg:left-0 max-lg:z-1 max-lg:max-w-[45vw] max-lg:min-w-44 max-lg:bg-background max-lg:before:absolute max-lg:before:inset-x-0 max-lg:before:bottom-0 max-lg:before:border-b max-lg:before:border-white/20 max-lg:after:absolute max-lg:after:inset-y-0 max-lg:after:right-0 max-lg:after:w-px max-lg:after:bg-white/20;
+		}
+
+		& > .ui-metrics-table > thead > tr > :first-child {
+			@apply max-lg:before:border-b-2 max-lg:before:border-white/80;
+		}
+
+		& > .ui-metrics-table > tbody > tr:nth-child(even) > :first-child {
+			@apply max-lg:bg-linear-to-r max-lg:from-white/5 max-lg:to-white/5;
+		}
+
+		& > .ui-metrics-table > tbody > tr:hover > :first-child {
+			@apply max-lg:bg-linear-to-r max-lg:from-scrim max-lg:to-scrim;
+		}
+	}
+
 	.ui-metrics-table {
 		@apply w-full;
 	}

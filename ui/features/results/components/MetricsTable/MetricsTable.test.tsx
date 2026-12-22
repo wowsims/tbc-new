@@ -58,7 +58,7 @@ describe('MetricsTable', () => {
 		const { container } = render(<MetricsTable rootTestId="test-metrics-root" columns={columns} rows={[]} sortColumnId="value" hasResult={false} />);
 
 		expect(container.querySelector('[data-testid="test-metrics-root"]')).toBeTruthy();
-		expect(container.querySelector('table')).toBeTruthy();
+		expect(container.querySelector('.ui-metrics-table-scroll > table')).toBeTruthy();
 		expect(container.querySelector('thead')).toBeTruthy();
 		expect(container.querySelector('thead tr')).toBeTruthy();
 		expect(container.querySelector('tbody')).toBeTruthy();
