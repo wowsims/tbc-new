@@ -51,13 +51,20 @@ func (o *reforgeOptimizer) applyLPSolution(selectedVars []string) *proto.Equipme
 // minimizeRegems cuts the number of gems the player must actually buy. For each socket the
 // solver changed, it locates where that socket's original gem now lives and swaps the two gems
 // back — reusing a gem the player already owns instead of buying a new one — unless doing so would
-// cost the socket bonuses the solver claimed.
+// cost the socket bonuses the solver claimed. A swap can make another one free that would have cost
+// a bonus before, so it repeats until nothing moves. That ends: every swap puts one gem back in its
+// original socket, and findGem never offers a socket that already holds its own.
 func (o *reforgeOptimizer) minimizeRegems(newGear *core.Equipment) {
 	if o.originalEquipment == nil {
 		return
 	}
+	for o.swapGemsBack(newGear) {
+	}
+}
 
-	finalizedSocketKeys := map[reforgeSocketKey]bool{}
+// swapGemsBack goes over every socket once and reports whether it swapped any gems.
+func (o *reforgeOptimizer) swapGemsBack(newGear *core.Equipment) bool {
+	swapped := false
 	for slotIdx := 0; slotIdx < int(core.NumItemSlots); slotIdx++ {
 		slot := proto.ItemSlot(slotIdx)
 		newItem := newGear.GetItemBySlot(slot)
@@ -67,12 +74,6 @@ func (o *reforgeOptimizer) minimizeRegems(newGear *core.Equipment) {
 		}
 
 		for socketIdx := range currentSocketColors(*newItem) {
-			socketKey := reforgeSocketKey{slot: slot, socketIdx: socketIdx}
-			if finalizedSocketKeys[socketKey] {
-				continue
-			}
-			finalizedSocketKeys[socketKey] = true
-
 			newGemID := gemIDAt(newItem, socketIdx)
 			originalGemID := gemIDAt(originalItem, socketIdx)
 			if newGemID == 0 || originalGemID == 0 || newGemID == originalGemID {
@@ -81,10 +82,6 @@ func (o *reforgeOptimizer) minimizeRegems(newGear *core.Equipment) {
 
 			for _, loc := range o.findGem(newGear, originalGemID) {
 				if o.frozenSlots[loc.slot] {
-					continue
-				}
-				matchedKey := reforgeSocketKey{slot: loc.slot, socketIdx: loc.socketIdx}
-				if finalizedSocketKeys[matchedKey] {
 					continue
 				}
 				matchedItem := newGear.GetItemBySlot(loc.slot)
@@ -110,12 +107,12 @@ func (o *reforgeOptimizer) minimizeRegems(newGear *core.Equipment) {
 					setGemIDAt(matchedItem, loc.socketIdx, originalGemID)
 					continue
 				}
-
-				finalizedSocketKeys[matchedKey] = true
+				swapped = true
 				break
 			}
 		}
 	}
+	return swapped
 }
 
 // findGemLP returns every socket into which the SOLVER moved gemID — i.e. a socket now holding
@@ -147,13 +144,10 @@ func (o *reforgeOptimizer) findGem(equipment *core.Equipment, gemID int32) []gem
 }
 
 // socketBonusStats returns an item's socket bonus, or zero stats when the bonus is not earned.
-// The bonus applies only when every colored socket holds a color-matching gem, mirroring the
-// all-or-nothing rule the LP models via its SocketBonusLink constraints.
+// As in the sim, the bonus applies only when every socket holds a color-matching gem. That includes
+// the meta socket: a head without a meta gem earns no bonus.
 func (o *reforgeOptimizer) socketBonusStats(item *core.Item) stats.Stats {
 	for socketIdx, socketColor := range currentSocketColors(*item) {
-		if !isColoredSocket(socketColor) {
-			continue
-		}
 		gem, ok := core.GetGemByID(gemIDAt(item, socketIdx))
 		if !ok || !core.GemMatchesSocket(gem.Color, socketColor) {
 			return stats.Stats{}
@@ -167,11 +161,6 @@ func cloneEquipmentSpec(equipment *proto.EquipmentSpec) *proto.EquipmentSpec {
 		return &proto.EquipmentSpec{}
 	}
 	return googleProto.Clone(equipment).(*proto.EquipmentSpec)
-}
-
-type reforgeSocketKey struct {
-	slot      proto.ItemSlot
-	socketIdx int
 }
 
 func gemIDAt(item *core.Item, socketIdx int) int32 {
