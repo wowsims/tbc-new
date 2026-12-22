@@ -25,9 +25,10 @@ import (
 // To do a full re-scrape, delete the previous output file first.
 // go run ./tools/database/gen_db -outDir=assets -gen=atlasloot
 // go run ./tools/database/gen_db -outDir=assets -gen=db
+// go run ./tools/database/gen_db -outDir=assets -gen=sources
 
 var outDir = flag.String("outDir", "assets", "Path to output directory for writing generated .go files.")
-var genAsset = flag.String("gen", "", "Asset to generate. Valid values are 'db', 'atlasloot' and 'go-to-ts'")
+var genAsset = flag.String("gen", "", "Asset to generate. Valid values are 'db', 'atlasloot', 'sources' and 'go-to-ts'")
 var dbPath = flag.String("dbPath", "./tools/database/wowsims.db", "Location of the wowsims.db file produced by tools/db2tool")
 
 func main() {
@@ -69,6 +70,11 @@ func main() {
 		db := database.ReadAtlasLootData(helper)
 		db.WriteJson(fmt.Sprintf("%s/atlasloot_db.json", inputsDir))
 		return
+	} else if *genAsset == "sources" {
+		if err := database.UpdateSources(inputsDir); err != nil {
+			log.Fatalf("item sources: %v", err)
+		}
+		return
 	} else if *genAsset != "db" {
 		panic("Invalid gen value")
 	}
@@ -94,6 +100,9 @@ func main() {
 		atlaslootDB     *database.WowDatabase
 		iconsMap        map[int]string
 		icons           map[int]database.SpellIcon
+		tierTokenPieces map[int32][]int32
+		questieDB       *database.WowDatabase
+		areaNames       map[int32]string
 	)
 	var g errgroup.Group
 	g.Go(func() error { _, err := database.LoadAndWriteRawRandomSuffixes(helper, inputsDir); return err })
@@ -120,7 +129,13 @@ func main() {
 	})
 	g.Go(func() (err error) { icons, err = database.LoadSpellIcons(helper); return })
 	g.Go(func() error { craftingSources = database.LoadCraftedItems(helper); return nil })
-	g.Go(func() error { repSources = database.LoadRepItems(helper); return nil })
+	g.Go(func() (err error) { repSources, err = database.LoadRepItems(helper); return })
+	g.Go(func() (err error) { tierTokenPieces, err = database.LoadTierTokenPieces(helper); return })
+	g.Go(func() (err error) { areaNames, err = database.LoadZones(helper); return })
+	g.Go(func() error {
+		questieDB = database.ReadDatabaseFromJson(tools.ReadFile(fmt.Sprintf("%s/%s", inputsDir, database.QuestieFile)))
+		return nil
+	})
 	g.Go(func() error {
 		//Todo: See if we cant get rid of these as well
 		atlaslootDB = database.ReadDatabaseFromJson(tools.ReadFile(fmt.Sprintf("%s/atlasloot_db.json", inputsDir)))
@@ -199,6 +214,7 @@ func main() {
 	ApplyGlobalFilters(db)
 	leftovers := db.Clone()
 	ApplyNonSimmableFilters(leftovers)
+	database.AppendQuestieSources(leftovers, questieDB, areaNames)
 	leftovers.WriteBinaryAndJson(fmt.Sprintf("%s/leftover_db.bin", dbDir), fmt.Sprintf("%s/leftover_db.json", dbDir))
 	ApplySimmableFilters(db)
 
@@ -255,8 +271,8 @@ func main() {
 				}
 			}
 
-			if rep := source.GetRep(); rep != nil {
-				item.FactionRestriction = proto.UIItem_FactionRestriction(rep.FactionId)
+			if rep := source.GetRep(); rep != nil && rep.FactionId != proto.Faction_Unknown {
+				item.FactionRestriction = database.AtlasLootFactionRestrictions[rep.FactionId]
 			}
 		}
 
@@ -267,11 +283,20 @@ func main() {
 	}
 	addSpellIcons(db, craftedSpellIds, icons, iconsMap)
 
+	// After InferPhase, which reads an item's sources, so that these move no phase.
+	if err := database.AddTierTokenDrops(db, atlaslootDB, tierTokenPieces); err != nil {
+		log.Fatal(err)
+	}
+	database.AppendQuestieSources(db, questieDB, areaNames)
+
 	database.LoadAndWriteEnchantDescriptions("assets/enchants/descriptions.json", db, instance)
 
 	atlasDBProto := atlaslootDB.ToUIProto()
 	db.MergeZones(atlasDBProto.Zones)
 	db.MergeNpcs(atlasDBProto.Npcs)
+	// The UI looks up every zone and NPC in db.json, the leftovers' as well.
+	database.AddQuestieZonesAndNpcs(db, db, areaNames)
+	database.AddQuestieZonesAndNpcs(db, leftovers, areaNames)
 	db.WriteBinaryAndJson(fmt.Sprintf("%s/db.bin", dbDir), fmt.Sprintf("%s/db.json", dbDir))
 }
 

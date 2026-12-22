@@ -75,6 +75,7 @@ func (item *Item) ToScaledUIItem(itemLevel int) *proto.UIItem {
 		NameDescription:     item.NameDescription,
 		LimitCategory:       int32(item.LimitCategory),
 		QualityModifier:     item.GetWeaponQualityModifier(),
+		BindType:            bindTypeOf(item.Bonding),
 	}
 
 	item.ParseItemFlags(uiItem)
@@ -455,4 +456,13 @@ func (item *Item) GetRandomSuffixType() int {
 	default:
 		return -1
 	}
+}
+
+// The game files number bindings past BIND_QUEST too, unused or bound to an account. None of them is a binding the
+// sim or the gear picker reads, so they stay unset as no binding.
+func bindTypeOf(bonding int) proto.BindType {
+	if bonding < BIND_NONE || bonding > BIND_QUEST {
+		return proto.BindType_BindTypeNone
+	}
+	return proto.BindType(bonding)
 }

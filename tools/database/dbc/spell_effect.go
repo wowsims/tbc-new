@@ -5,7 +5,9 @@ import (
 	"slices"
 
 	"github.com/wowsims/tbc/sim/core"
+	"github.com/wowsims/tbc/sim/core/dbcenums"
 	"github.com/wowsims/tbc/sim/core/proto"
+	"github.com/wowsims/tbc/sim/core/spelldata"
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
@@ -234,6 +236,14 @@ var statAuraTypes = map[EffectAuraType]bool{
 	A_MOD_INCREASE_ENERGY:     true,
 	A_MOD_INCREASE_HEALTH_2:   true,
 	A_PERIODIC_TRIGGER_SPELL:  true,
+}
+
+// Whether either implicit target is an enemy. What such an aura changes is the enemy's, never a stat
+// of the wearer.
+func (effect *SpellEffect) HitsAnEnemy() bool {
+	return slices.ContainsFunc(effect.ImplicitTargets, func(target int) bool {
+		return spelldata.TargetsAnEnemy(dbcenums.ImplicitTarget(target))
+	})
 }
 
 // Reports whether the effect's aura is one of the types that can carry stats.

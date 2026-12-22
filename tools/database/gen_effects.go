@@ -361,6 +361,7 @@ func GenerateItemEffects(instance *dbc.DBC, db *WowDatabase, itemSources map[int
 	for _, parsed := range db.Items {
 		parsed.ItemEffects = dbc.MergeItemEffectsForAllStates(parsed)
 		parsed.MobTypes = dbc.ItemMobTypes(parsed.Id)
+		parsed.EffectStats = dbc.ItemEffectStats(parsed)
 
 		for _, itemEffect := range parsed.ItemEffects {
 			if !ItemEffectIsSupported(instance, int(itemEffect.BuffId)) {

@@ -202,6 +202,18 @@ func SpellUsesStacks(spellId int, instance *dbc.DBC) bool {
 	})
 }
 
+// The side a race mask names: unknown when it names both sides or none, as 0 does.
+func factionOfRaceMask(mask dbc.Race) proto.Faction {
+	alliance, horde := dbc.AlliedRaces.Matches(mask), dbc.HordeRaces.Matches(mask)
+	if alliance && !horde {
+		return proto.Faction_Alliance
+	}
+	if horde && !alliance {
+		return proto.Faction_Horde
+	}
+	return proto.Faction_Unknown
+}
+
 // Reports whether any of the spell's effects satisfies pred. Effect order does not matter to a
 // predicate, so this reads the map directly rather than paying for a sorted copy.
 func anySpellEffect(spellId int, instance *dbc.DBC, pred func(dbc.SpellEffect) bool) bool {

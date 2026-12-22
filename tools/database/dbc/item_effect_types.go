@@ -1,13 +1,17 @@
 package dbc
 
 import (
+	"maps"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/wowsims/tbc/sim/core/dbcenums"
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/spelldata"
+	"github.com/wowsims/tbc/sim/core/stats"
+	"github.com/wowsims/tbc/tools/database/overrides"
 )
 
 // What a spell tooltip calls the creatures an effect counts against, each also read with a plural s.
@@ -141,4 +145,69 @@ func ItemMobTypes(itemID int32) []proto.MobType {
 	}
 	slices.Sort(mobTypes)
 	return slices.Compact(mobTypes)
+}
+
+// The stats an item's effects grant the wearer or an ally, which the gear picker's stat filter counts. Every
+// spell an effect reaches counts, through a trigger whatever its condition, a periodic trigger, a $<id> token
+// in a description or an overrides.HandTriggers link. An equip spell MergeItemEffectsForAllStates folds into the
+// item's own stats adds none. A debuff, a removed aura and a set bonus add none, and neither does a stat
+// ParseStatEffect does not read.
+func ItemEffectStats(item *proto.UIItem) []proto.Stat {
+	granted := map[proto.Stat]bool{}
+
+	ilvl := int(item.GetScalingOptions()[0].GetIlvl())
+	w := newChainWalker()
+	var visit func(spellID int, collect bool)
+	visit = func(spellID int, collect bool) {
+		if w.visited[spellID] {
+			return
+		}
+		spell := dbcInstance.Spells[spellID]
+		for _, effect := range w.effects(spellID) {
+			if collect {
+				for stat, value := range effectGrantedStats(effect, spell.ScalesWithItemLevel(), ilvl).ToProtoMap() {
+					if value > 0 {
+						granted[proto.Stat(stat)] = true
+					}
+				}
+			}
+			if effect.EffectTriggerSpell != 0 && effect.EffectType != E_REMOVE_AURA {
+				visit(effect.EffectTriggerSpell, true)
+			}
+		}
+		for _, link := range overrides.HandTriggers {
+			if int(link.Spell) == spellID {
+				visit(int(link.Triggers), true)
+			}
+		}
+		for _, match := range descriptionSpellRef.FindAllStringSubmatch(spell.Description, -1) {
+			referenced, _ := strconv.Atoi(match[1])
+			visit(referenced, true)
+		}
+	}
+	for _, itemEffect := range dbcInstance.ItemEffectsByParentID[int(item.Id)] {
+		folded := itemEffect.TriggerType == ITEM_SPELLTRIGGER_ON_EQUIP &&
+			len(buildBaseStatScalingProps(resolveStatsSpell(itemEffect.SpellID), itemEffect.SpellID).Stats) > 0
+		visit(itemEffect.SpellID, !folded)
+	}
+
+	return slices.Sorted(maps.Keys(granted))
+}
+
+// The stats one effect puts on its caster or an ally: an aura, a party or raid aura included. A periodic trigger
+// adds none, so the spell it casts counts only where the walk finds its own targets friendly.
+func effectGrantedStats(effect SpellEffect, scalesWithIlvl bool, ilvl int) stats.Stats {
+	switch effect.EffectType {
+	case E_APPLY_AURA:
+	case E_APPLY_AREA_AURA_PARTY, E_APPLY_AREA_AURA_RAID:
+		// ParseStatEffect reads a main stat, spell power and regen off E_APPLY_AURA alone.
+		effect.EffectType = E_APPLY_AURA
+	default:
+		return stats.Stats{}
+	}
+	if effect.HitsAnEnemy() || effect.EffectAura == A_PERIODIC_TRIGGER_SPELL {
+		return stats.Stats{}
+	}
+	effectStats, _ := effect.ParseStatEffect(scalesWithIlvl, ilvl)
+	return effectStats
 }
