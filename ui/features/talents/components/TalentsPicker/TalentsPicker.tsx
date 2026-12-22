@@ -70,7 +70,7 @@ export const TalentsPicker = <TalentsProto,>({ config }: TalentsPickerProps<Tale
 							data-testid="copy-button"
 							onClick={copy}
 							{...tooltipAnchorProps(copyTooltipId)}>
-							<Icon name={copied ? 'check' : 'copy'} className="mr-1" />
+							<Icon name={copied ? 'check' : 'copy'} />
 							{copied ? i18n.t('common.copy_button.copied') : i18n.t('talents_tab.copy_button.label')}
 						</Button>
 						<Tooltip id={copyTooltipId} content={i18n.t('talents_tab.copy_button.tooltip')} />

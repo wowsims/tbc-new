@@ -212,7 +212,7 @@ export const ListPicker = <ModObject, ItemType>({ modObject, config, renderItem,
 					/>
 				) : (
 					<Button variant="primary" className="ui-list-picker-new-button" data-testid="list-picker-new-button" onClick={onCreate}>
-						<Icon name="plus" className="mr-2" />
+						<Icon name="plus" />
 						{newLabel}
 					</Button>
 				))}

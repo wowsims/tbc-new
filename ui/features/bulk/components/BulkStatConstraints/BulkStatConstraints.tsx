@@ -149,7 +149,7 @@ export const BulkStatConstraints = () => {
 				size="sm"
 				data-testid="bulk-stat-constraints-add"
 				onClick={() => setBulkStatConstraints(player, [...constraints, newStatConstraint()])}>
-				<Icon name="plus" className="mr-1" />
+				<Icon name="plus" />
 				{i18n.t('bulk_tab.settings.stat_constraints.add')}
 			</Button>
 		</div>

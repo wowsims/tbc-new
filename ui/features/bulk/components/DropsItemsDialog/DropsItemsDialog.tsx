@@ -165,7 +165,7 @@ export const DropsItemsDialogView = ({
 								size="sm"
 								disabled={openSelectableIds.length === 0}
 								onClick={() => onItemsSelectedChange(openSelectableIds, true)}>
-								<Icon name="check" className="mr-1" />
+								<Icon name="check" />
 								{t('select_all')}
 							</Button>
 							<Button
@@ -173,7 +173,7 @@ export const DropsItemsDialogView = ({
 								size="sm"
 								disabled={openSelectableIds.length === 0}
 								onClick={() => onItemsSelectedChange(openSelectableIds, false)}>
-								<Icon name="xmark" className="mr-1" />
+								<Icon name="xmark" />
 								{t('clear_selection')}
 							</Button>
 						</div>

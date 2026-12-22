@@ -30,7 +30,7 @@ export const BulkResultsCsvButtonView = ({ onExport }: BulkResultsCsvButtonViewP
 			placeholder={BULK_RESULTS_CSV_FILE_NAME}
 		/>
 		<Button type="submit" variant="outline-primary" size="sm" data-testid="bulk-results-export-csv">
-			<Icon name="download" className="mr-1" />
+			<Icon name="download" />
 			{i18n.t('bulk_tab.results.export_csv')}
 		</Button>
 	</form>

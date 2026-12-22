@@ -124,7 +124,7 @@ export const Dialog = ({
 									{headerChildren}
 									{!preventClose && (
 										<BaseDialog.Close
-											render={<Button iconOnly className={clsx('ui-dialog-close', closeClassName)} />}
+											render={<Button iconOnly aria-label="Close" className={clsx('ui-dialog-close', closeClassName)} />}
 											data-testid="sim-dialog-close"
 											aria-label="Close">
 											<Icon name="xmark" size="2xl" />
