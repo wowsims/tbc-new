@@ -2,7 +2,7 @@
 // The sim's reading itself is tested in Go (sim/siml/api_test.go).
 import { Player } from '@generated/proto/api';
 import { APLRotation, APLRotation_Type as APLRotationType } from '@generated/proto/apl';
-import { ConsumesSpec, Cooldowns, EquipmentSpec, ItemSpec, Spec } from '@generated/proto/common';
+import { ConsumesSpec, Cooldown, Cooldowns, EquipmentSpec, ItemSpec, Spec } from '@generated/proto/common';
 import { BulkSelection, IndividualSimSettings, SimlDiagnostic, SimlParseResult } from '@generated/proto/ui';
 import { SimSettingCategories } from '@sim/constants/sim_settings';
 import { fakeHost } from '@testing/sim/fake_host';
@@ -77,6 +77,42 @@ beforeEach(() => {
 	applyBulkSelection.mockClear();
 	cooldowns.setSimpleCooldowns.mockClear();
 	parseSiml.mockReset();
+});
+
+describe('the cooldown timings', () => {
+	const timed = (spellId: number) => Cooldown.create({ id: { rawId: { oneofKind: 'spellId', spellId } }, timings: [spellId] });
+	const PAGE = Cooldowns.create({ hpPercentForDefensives: 0.4, cooldowns: [timed(1)] });
+	const FILE = Cooldowns.create({ cooldowns: [timed(2), timed(3)] });
+	const simple = (cooldowns?: Cooldowns) => APLRotation.create({ type: APLRotationType.TypeSimple, simple: { specRotationJson: '{}', cooldowns } });
+	const host = fakeHost({
+		player: { getSpec: () => Spec.SpecHunter, ...cooldowns, getSimpleCooldowns: () => Cooldowns.clone(PAGE) },
+		toProto,
+		fromProto,
+	});
+	const loadedCooldowns = () => cooldowns.setSimpleCooldowns.mock.calls[0][0];
+
+	it.each<[string, Partial<Player>, Partial<Cooldowns>]>([
+		["are the file's for a simple: section that holds them", { rotation: simple(FILE) }, FILE],
+		['are none for a simple: section with an empty list', { rotation: simple(Cooldowns.create()) }, { cooldowns: [] }],
+		["stay the page's for a simple: section without them", { rotation: simple() }, PAGE],
+		["stay the page's for an APL list", { rotation }, PAGE],
+		[
+			"are those of a cooldowns: section over a simple: section's",
+			{ rotation: simple(FILE), cooldowns: { cooldowns: [timed(4)], hpPercentForDefensives: 0 } },
+			{ cooldowns: [timed(4)] },
+		],
+		["are the file's for a cooldowns: section alone", { cooldowns: FILE }, FILE],
+	])('%s', async (_case, player, want) => {
+		reads(player, ['r']);
+		await SIML_IMPORTER.onImport(host, 'the text');
+		expect(loadedCooldowns()).toEqual(Cooldowns.create({ hpPercentForDefensives: 0.4, cooldowns: want.cooldowns }));
+	});
+
+	it("take the file's health threshold with them", async () => {
+		reads({ rotation: simple(Cooldowns.create({ hpPercentForDefensives: 0.25 })) }, ['r']);
+		await SIML_IMPORTER.onImport(host, 'the text');
+		expect(loadedCooldowns()).toEqual(Cooldowns.create({ hpPercentForDefensives: 0.25 }));
+	});
 });
 
 describe('a batch: section', () => {

@@ -39,6 +39,16 @@ const overPage = <T extends object>(type: IMessageType<T>, page: T, file: T): T 
 };
 
 /**
+ * The page's cooldowns with those of the file over them. A `simple:` section with a `cooldowns(...)` entry holds the
+ * whole list of timings, so it replaces the page's, and the `cooldowns:` section comes after it.
+ */
+const cooldownsOver = (page: Cooldowns, { rotation, cooldowns }: PlayerProto): Cooldowns => {
+	const simple = rotation?.simple?.cooldowns;
+	if (simple) page = { ...overPage(Cooldowns, page, simple), cooldowns: simple.cooldowns };
+	return cooldowns ? overPage(Cooldowns, page, cooldowns) : page;
+};
+
+/**
  * Reads `text` as the file `path` names and loads the categories it holds: what the text writes replaces the page's
  * value, and what it leaves out keeps it (`overPage`).
  */
@@ -94,9 +104,7 @@ const importSiml = async (host: IndividualSimHost<any>, text: string, path: stri
 
 	// The player keeps the cooldowns in the rotation, which loading one replaces: read the page's before, and set them
 	// after it.
-	const cooldowns =
-		(player.cooldowns || categories.includes(SimSettingCategories.Rotation)) &&
-		overPage(Cooldowns, host.player.getSimpleCooldowns(), player.cooldowns ?? Cooldowns.create());
+	const cooldowns = (player.cooldowns || categories.includes(SimSettingCategories.Rotation)) && cooldownsOver(host.player.getSimpleCooldowns(), player);
 	batch(() => {
 		// `fromProto` reads no category as every category, which a file of cooldowns alone must not do.
 		if (categories.length) {
