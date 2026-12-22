@@ -7,12 +7,12 @@ export type PillRounded = 'full' | 'xs';
 export type PillSize = 'xs' | 'sm' | 'md';
 
 interface PillLook {
-	/** The text colour; the background is a tint of it. */
+	/** The text colour, with a background that is a tint of it. */
 	tone?: PillTone;
-	/** A count: one number centred in a pill at least as wide as it is tall. */
-	count?: boolean;
 	size?: PillSize;
 	rounded?: PillRounded;
+	/** A count: one number centred in a pill at least as wide as it is tall. */
+	count?: boolean;
 	testId?: string;
 }
 

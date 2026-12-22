@@ -1,6 +1,6 @@
 import { Icon } from '@ui-kit/Icon';
 import { Popover } from '@ui-kit/Popover';
-import type { ComponentPropsWithoutRef, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 export interface ListItemPopoverProps {
 	open: boolean;
@@ -14,9 +14,8 @@ export const ListItemPopover = ({ open, onOpenChange, children }: ListItemPopove
 	<Popover
 		trigger={<Icon name="ellipsis" size="xl" />}
 		triggerClassName="ui-list-picker-item-action"
-		triggerProps={{ 'data-testid': 'list-picker-item-actions' } as ComponentPropsWithoutRef<'button'>}
-		openOnHover
-		delay={0}
+		triggerTestId="list-picker-item-actions"
+		triggerProps={{ openOnHover: true, delay: 0 }}
 		open={open}
 		onOpenChange={onOpenChange}
 		side="left"

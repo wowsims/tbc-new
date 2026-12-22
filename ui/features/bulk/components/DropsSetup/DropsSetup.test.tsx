@@ -122,7 +122,7 @@ const shownTab = () =>
 		.getAllByRole('tab')
 		.find(tab => tab.getAttribute('aria-selected') === 'true')?.textContent;
 const showButton = (name: string) => screen.getByRole('button', { name: `${SETUP}.show_source name=${name}` });
-const closeSources = () => fireEvent.click(within(sourcesDialog()).getByRole('button', { name: 'Close' }));
+const closeSources = () => fireEvent.click(within(sourcesDialog()).getByRole('button', { name: 'common.close' }));
 const BOTANICA_TILE = 'The Botanica';
 const BOTANICA_CHIP = `The Botanica, ${SETUP}.sources_of selected=2 total=3`;
 const selectBotanicaButFreywinn = () =>
@@ -132,7 +132,7 @@ const missingItemsNote = () => within(screen.getByTestId('drops-missing-items-no
 const chooseButton = () => screen.getByRole('button', { name: `${SETUP}.choose_items` });
 const openDialog = () => fireEvent.click(chooseButton());
 const dialog = () => screen.getByTestId('drops-items-dialog');
-const closeItems = () => fireEvent.click(within(dialog()).getByRole('button', { name: 'Close' }));
+const closeItems = () => fireEvent.click(within(dialog()).getByRole('button', { name: 'common.close' }));
 const rows = () => screen.queryAllByTestId('drops-item-row');
 const ITEMS = dropsItemsFixture();
 // A row's item, by the name it shows.

@@ -2,7 +2,7 @@ import { Tabs } from '@base-ui/react/tabs';
 import { TabBadge } from '@ui-kit/TabBadge';
 import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
 import clsx from 'clsx';
-import { Fragment, type ReactElement, type ReactNode, useId } from 'react';
+import { type ReactNode, useId } from 'react';
 
 export interface TabNavTab {
 	id: string;
@@ -15,25 +15,22 @@ export interface TabNavTab {
 	buttonClassName?: string;
 	/** A tab with one cannot be opened, and shows the reason on hover and on focus. */
 	disabledReason?: string;
-	/** The `sim` variant places the built tab through it, e.g. as a menu's trigger, and returning it unchanged leaves a plain tab. */
-	renderTab?: (tab: ReactElement) => ReactNode;
 }
 
 export interface TabNavProps {
 	tabs: Array<TabNavTab>;
 	className?: string;
 	variant?: 'nav-tabs' | 'sim';
-	/** The `sim` variant's edge of the page: `bottom` spreads the tabs across the bar. */
+	/** The `sim` variant's edge of the page: `bottom` spreads the tabs across the bar and marks the open one with a thicker underline. */
 	placement?: 'top' | 'bottom';
 	tabItemClassName?: string;
 	bordered?: boolean;
+	/** From `lg` up. Below it the tabs stay on one row and scroll sideways. */
 	wrap?: boolean;
 	testId?: string;
 }
 
-const placeTab = (tab: TabNavTab, element: ReactElement): ReactNode => (tab.renderTab ? tab.renderTab(element) : element);
-
-export const TabNav = ({ tabs, className, variant = 'nav-tabs', placement, tabItemClassName, bordered = true, wrap = true, testId }: TabNavProps) => {
+export const TabNav = ({ tabs, className, variant = 'nav-tabs', placement = 'top', tabItemClassName, bordered = true, wrap = true, testId }: TabNavProps) => {
 	const tooltipId = useId();
 	const disabled = tabs.filter(tab => tab.disabledReason !== undefined);
 	// The sr-only copy of a reason describes its tab for screen readers, which the tooltip does not reach.
@@ -56,15 +53,15 @@ export const TabNav = ({ tabs, className, variant = 'nav-tabs', placement, tabIt
 			<>
 				<Tabs.List className={clsx('ui-tabs-sim font-bold', className)} data-testid={testId} data-placement={placement} activateOnFocus>
 					{tabs.map(tab => (
-						<Fragment key={tab.id}>
-							{placeTab(
-								tab,
-								<Tabs.Tab value={tab.id} className={clsx(tab.id, 'ui-tab', tab.buttonClassName)} data-testid={tab.id} {...disabledProps(tab)}>
-									{tab.label}
-									<TabBadge label={tab.badge} />
-								</Tabs.Tab>,
-							)}
-						</Fragment>
+						<Tabs.Tab
+							key={tab.id}
+							value={tab.id}
+							className={clsx(tab.id, 'ui-tab', tab.buttonClassName)}
+							data-testid={tab.id}
+							{...disabledProps(tab)}>
+							{tab.label}
+							<TabBadge label={tab.badge} />
+						</Tabs.Tab>
 					))}
 				</Tabs.List>
 				{reasons}
@@ -75,7 +72,12 @@ export const TabNav = ({ tabs, className, variant = 'nav-tabs', placement, tabIt
 	return (
 		<>
 			<Tabs.List
-				className={clsx('ui-tabs', wrap ? 'flex-wrap' : 'flex-nowrap', bordered ? 'border-b border-b-border' : 'border-b-0', className)}
+				className={clsx(
+					'ui-tabs',
+					wrap ? 'flex-wrap max-lg:flex-nowrap' : 'flex-nowrap',
+					bordered ? 'border-b border-b-border' : 'border-b-0',
+					className,
+				)}
 				data-testid={testId}
 				activateOnFocus
 				render={<ul />}>

@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import { BooleanPicker } from '@ui-kit/BooleanPicker';
 import { Button } from '@ui-kit/Button';
 import { ChoiceField } from '@ui-kit/ChoiceField';
 import { Dialog } from '@ui-kit/Dialog';
@@ -93,25 +94,27 @@ describe('control size', () => {
 		<>
 			<Input data-testid="input" size={size} />
 			<Button size={size}>Run</Button>
+			<BooleanPicker testId="checkbox" size={size} value={false} onChange={() => {}} />
 			<ChoiceField testId="select" ariaLabel="Pick" size={size} options={[{ value: 1, label: 'One' }]} value={1} onChange={() => {}} />
 		</>
 	);
 	const sizes = () => [
 		screen.getByTestId('input').getAttribute('data-size'),
 		screen.getByRole('button', { name: 'Run' }).getAttribute('data-size'),
+		screen.getByTestId('checkbox').getAttribute('data-size'),
 		screen.getByTestId('select').getAttribute('data-size'),
 	];
 
 	it('sizes every control inside a sized field as the field, unless the control sets its own', () => {
 		const { unmount } = render(<Field size="xs">{controls()}</Field>);
-		expect(sizes()).toEqual(['xs', 'xs', 'xs']);
+		expect(sizes()).toEqual(['xs', 'xs', 'xs', 'xs']);
 		unmount();
 
 		render(<Field size="xs">{controls('md')}</Field>);
-		expect(sizes()).toEqual(['md', 'md', 'md']);
+		expect(sizes()).toEqual(['md', 'md', 'md', 'md']);
 	});
 
-	it('gives a button in a dialog opened from a sized field no size', async () => {
+	it('gives a button in a dialog opened from a sized field the default size', async () => {
 		render(
 			<Field size="xs">
 				<Dialog open onOpenChange={() => {}}>
@@ -119,10 +122,10 @@ describe('control size', () => {
 				</Dialog>
 			</Field>,
 		);
-		expect((await screen.findByRole('button', { name: 'Inside' })).getAttribute('data-size')).toBeNull();
+		expect((await screen.findByRole('button', { name: 'Inside' })).getAttribute('data-size')).toBe('sm');
 	});
 
-	it('gives a button in a popover opened from a sized field no size', async () => {
+	it('gives a button in a popover opened from a sized field the default size', async () => {
 		render(
 			<Field size="xs">
 				<Popover trigger="Open" open>
@@ -130,6 +133,6 @@ describe('control size', () => {
 				</Popover>
 			</Field>,
 		);
-		expect((await screen.findByRole('button', { name: 'Inside' })).getAttribute('data-size')).toBeNull();
+		expect((await screen.findByRole('button', { name: 'Inside' })).getAttribute('data-size')).toBe('sm');
 	});
 });

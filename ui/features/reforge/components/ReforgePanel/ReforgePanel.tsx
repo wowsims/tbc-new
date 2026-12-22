@@ -183,7 +183,7 @@ export const ReforgePanel = ({ model, options }: ReforgePanelProps) => {
 				className="min-w-popup-min-w"
 				testId="reforge-optimiser-popover"
 				backdrop
-				maxWidth="max-w-87.5 max-lg:max-w-settings-panel-max"
+				maxWidthClassName="max-w-86 max-lg:max-w-settings-panel-max"
 				triggerRender={
 					<Button
 						variant="outline-primary"

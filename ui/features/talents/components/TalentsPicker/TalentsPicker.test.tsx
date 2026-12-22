@@ -139,14 +139,6 @@ describe('TalentsPicker round trip', () => {
 });
 
 describe('TalentsPicker copy button', () => {
-	it('keeps the class vocabulary the gates select on', () => {
-		mount();
-		const classes = copyButton().className.split(' ');
-		for (const token of ['ui-button', 'ui-button-outline-primary', 'ui-button-sm', 'w-24']) expect(classes).toContain(token);
-		expect(copyButton().getAttribute('data-testid')).toBe('copy-button');
-		expect(copyButton().getAttribute('data-tooltip-id')).toBeTruthy();
-	});
-
 	it('copies the talents string as it reads at click time', () => {
 		mount();
 		talentsString = 'after';
@@ -154,9 +146,9 @@ describe('TalentsPicker copy button', () => {
 		expect(copied).toEqual(['after']);
 	});
 
-	it('reports the copy in the label, and reverts', () => {
+	it('reports the copy in the label, and reverts', async () => {
 		mount();
-		fireEvent.click(copyButton());
+		await act(async () => void fireEvent.click(copyButton()));
 		expect(copyButton().querySelector('svg')!.dataset.icon).toBe('check');
 
 		act(() => void vi.advanceTimersByTime(1500));

@@ -1,5 +1,5 @@
-import { ItemQuality, ScalingItemProperties } from '@generated/proto/common';
-import type { UIEnchant, UIGem, UIItem } from '@generated/proto/ui';
+import { GemColor, ItemQuality, ItemType, ScalingItemProperties } from '@generated/proto/common';
+import { type UIEnchant, UIGem, type UIItem } from '@generated/proto/ui';
 import { ActionId } from '@sim/proto/action_id';
 import { EquippedItem } from '@sim/proto/equipped_item';
 
@@ -23,6 +23,24 @@ export const makeEquippedItem = ({ item = {}, enchant, gems }: EquippedItemOptio
 	base.scalingOptions = { 0: ScalingItemProperties.create({ ilvl: base.ilvl }), ...base.scalingOptions };
 	return new EquippedItem({ item: base, enchant, gems });
 };
+
+/** Warbringer Battle-Helm with its meta socket and its red socket gemmed. */
+export const makeGemmedHelm = (): EquippedItem =>
+	makeEquippedItem({
+		item: {
+			id: 29021,
+			name: 'Warbringer Battle-Helm',
+			icon: 'inv_helmet_58',
+			type: ItemType.ItemTypeHead,
+			quality: ItemQuality.ItemQualityEpic,
+			ilvl: 120,
+			gemSockets: [GemColor.GemColorMeta, GemColor.GemColorRed],
+		},
+		gems: [
+			UIGem.create({ id: 32409, name: 'Relentless Earthstorm Diamond', icon: 'inv_misc_gem_diamond_06', color: GemColor.GemColorMeta }),
+			UIGem.create({ id: 24027, name: 'Bold Living Ruby', icon: 'inv_jewelcrafting_livingruby_03', color: GemColor.GemColorRed }),
+		],
+	});
 
 /** One selector-modal row for Thunderfury. A view takes the icon resolved, so nothing fills `actionId`. */
 export const makeItemData = (overrides: Partial<ItemData<ItemListType, string>> = {}): ItemData<ItemListType, string> => {

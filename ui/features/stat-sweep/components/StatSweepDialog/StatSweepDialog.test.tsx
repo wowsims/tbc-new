@@ -804,8 +804,8 @@ describe('StatSweepDialog', () => {
 				expect(readout()).toBe('Strength (1 / 1) · → 2.00 DPS');
 				act(() => report({ completedIterations: 300, precisionError: 3.456 }));
 				expect(readout()).toBe('Strength (1 / 1) · ±3.456 → 2.00 DPS');
-				// The first of two steps, 300 of its 1,000 iterations done: 300 of the stat's 2,000.
-				expect(tracker()!.querySelector('[role="progressbar"]')!.getAttribute('aria-valuenow')).toBe('300');
+				// The first of two steps, 300 of its 1,000 iterations done: 0.15 of the stat's 2,000.
+				expect(tracker()!.querySelector('[role="progressbar"]')!.getAttribute('aria-valuenow')).toBe('0.15');
 
 				await act(async () => {
 					fireEvent.click(tracker()!.querySelector('[data-testid="progress-tracker-modal-cancel-btn"]')!);

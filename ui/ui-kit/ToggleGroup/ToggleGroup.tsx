@@ -1,6 +1,6 @@
 import { Button, type ButtonVariant } from '@ui-kit/Button';
 import { ButtonGroup, type ButtonGroupProps } from '@ui-kit/ButtonGroup';
-import { type ControlSize, useControlSize } from '@ui-kit/Field';
+import type { ControlSize } from '@ui-kit/Field';
 import type { ReactNode } from 'react';
 
 export interface ToggleGroupOption<T extends string> {
@@ -42,7 +42,7 @@ export const ToggleGroup = <T extends string>({
 	className,
 	testId,
 }: ToggleGroupProps<T>) => (
-	<ButtonGroup joined className={className} size={useControlSize(size)} orientation={orientation} aria-label={ariaLabel} testId={testId}>
+	<ButtonGroup className={className} size={size} orientation={orientation} aria-label={ariaLabel} testId={testId}>
 		{options.map(option => (
 			<Button
 				key={option.value}

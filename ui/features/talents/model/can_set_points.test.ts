@@ -1,9 +1,9 @@
 import type { TalentsConfig } from '@sim/talents/config';
 import { newTalentsConfig } from '@sim/talents/config';
+import { parseTalentsString } from '@sim/talents/talents_string';
 import { describe, expect, it } from 'vitest';
 
 import { canSetPoints, DEFAULT_TALENT_LIMITS } from './can_set_points';
-import { parseTalentsString } from './talents_string';
 import { buildTalentGraph } from './tree_graph';
 
 type Fake = Record<string, never>;

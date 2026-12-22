@@ -9,9 +9,9 @@
 // accumulated down to the row above. Collapsing them into one rule breaks tier gating silently.
 
 import type { TalentsConfig } from '@sim/talents/config';
+import type { TalentPoints } from '@sim/talents/talents_string';
+import { totalPointsSpent, treePointTotal } from '@sim/talents/talents_string';
 
-import type { TalentPoints } from './talents_string';
-import { totalPointsSpent, treePointTotal } from './talents_string';
 import type { TalentGraph } from './tree_graph';
 
 export const MAX_POINTS_PLAYER = 61;

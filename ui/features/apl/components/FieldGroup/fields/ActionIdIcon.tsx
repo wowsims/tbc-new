@@ -1,7 +1,7 @@
+import { useActionIdTooltip } from '@sim/hooks/useActionIdTooltip';
 import type { ActionId } from '@sim/proto/action_id';
 import { externalRel } from '@sim/utils/links';
 import { useActionId } from '@ui-kit/hooks/useActionId';
-import { useActionIdWowheadDataset } from '@ui-kit/hooks/useActionIdWowheadDataset';
 
 export interface ActionIdIconProps {
 	actionId: ActionId;
@@ -12,7 +12,7 @@ export interface ActionIdIconProps {
 /** The icon beside one spell or aura in an action-id menu. */
 export const ActionIdIcon = ({ actionId, useBuffAura }: ActionIdIconProps) => {
 	const { iconUrl, href } = useActionId(actionId);
-	const wowheadProps = useActionIdWowheadDataset(actionId, useBuffAura);
+	const wowheadProps = useActionIdTooltip(actionId, useBuffAura);
 
 	return (
 		<a

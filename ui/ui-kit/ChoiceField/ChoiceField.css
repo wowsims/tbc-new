@@ -4,24 +4,6 @@
 	}
 
 	.ui-choice-field-trigger {
-		--control-padding-y: calc((var(--control-height) - var(--control-font-size) * 1.5 - 2px) / 2);
-
-		&[data-size='xs'] {
-			--control-height: var(--control-xs-height);
-			--control-padding-x: var(--control-xs-padding-x);
-		}
-
-		&:not([data-size]),
-		&[data-size='sm'] {
-			--control-height: var(--control-sm-height);
-			--control-padding-x: var(--control-sm-padding-x);
-		}
-
-		&[data-size='md'] {
-			--control-height: var(--control-md-height);
-			--control-padding-x: var(--control-md-padding-x);
-		}
-
 		&[data-variant='select'] {
 			@apply block h-(--control-height) w-full max-w-full min-w-28 appearance-none overflow-hidden rounded-none border border-surface-border bg-surface bg-select-chevron bg-size-[16px_12px] bg-position-[right_.75rem_center] bg-no-repeat px-(--control-padding-x) py-(--control-padding-y) pr-8 text-left text-(length:--control-font-size) leading-normal whitespace-nowrap text-foreground transition-colors duration-150 ease-in-out;
 			contain: inline-size;
@@ -76,5 +58,9 @@
 
 	.ui-choice-field-option[data-selected] {
 		@apply bg-surface-raised;
+	}
+
+	.ui-unit-icon {
+		@apply mr-1 flex size-4 items-center justify-center;
 	}
 }

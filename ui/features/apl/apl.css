@@ -98,7 +98,8 @@
 	}
 
 	.ui-apl-list-item-picker-root {
-		& .ui-picker-label {
+		& .ui-picker-label,
+		& .ui-boolean-picker > .ui-field-label {
 			font-size: var(--btn-font-size);
 			line-height: 1.5;
 		}

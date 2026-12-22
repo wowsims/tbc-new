@@ -30,7 +30,7 @@ export const RunCard = ({ controls, action, children, loading = false, className
 		)}
 		{loading && (
 			<div className="absolute inset-0 z-1 flex items-center justify-center bg-background/60" data-testid="run-card-loading">
-				<Spinner size="sm" />
+				<Spinner size="md" />
 			</div>
 		)}
 	</section>

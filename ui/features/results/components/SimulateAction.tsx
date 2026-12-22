@@ -89,7 +89,7 @@ export const SimulateAction = ({ precision = true }: SimulateActionProps) => {
 	};
 
 	return (
-		<ButtonGroup joined className="flex w-full" testId="sim-simulate-group">
+		<ButtonGroup className="flex w-full" testId="sim-simulate-group">
 			{running ? (
 				<SidebarActionButton
 					testId="sim-stop-action"
@@ -100,7 +100,7 @@ export const SimulateAction = ({ precision = true }: SimulateActionProps) => {
 						flushSync(() => setStopping(true));
 						void abort();
 					}}>
-					<Icon name="xmark" style="base" className="mr-1" />
+					<Icon name="xmark" style="base" />
 					{stopping ? i18n.t('sidebar.results.stopping') : i18n.t('sidebar.results.stop')}
 				</SidebarActionButton>
 			) : (

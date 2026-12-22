@@ -6,8 +6,8 @@ import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
 import { useId } from 'react';
 
 export interface SocialLinkProps {
-	testId?: string;
 	social: Social;
+	testId?: string;
 }
 
 export const SocialLink = ({ social, testId }: SocialLinkProps) => {
@@ -16,7 +16,6 @@ export const SocialLink = ({ social, testId }: SocialLinkProps) => {
 	return (
 		<>
 			<Button
-				as="a"
 				variant="unstyled"
 				href={social.href}
 				target="_blank"

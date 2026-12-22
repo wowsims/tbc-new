@@ -106,7 +106,7 @@ export const SelectorModal = ({ state, id = DEFAULT_MODAL_ID, rail = true }: Sel
 				onOpenChange={state.setOpen}
 				testId="selector-modal"
 				size="xl"
-				maxWidth="max-w-selector-modal-w"
+				maxWidthClassName="max-w-selector-modal-w"
 				headerFlush
 				onKeyDown={onRailKeyDown}
 				headerChildren={

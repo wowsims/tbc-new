@@ -12,6 +12,8 @@ import { buildWowheadTooltipDataset, wowheadEntityUrl, wowheadIconUrl, WowheadTo
 const MANA_REGEN_BOOST_TAG = 99997;
 // The tag on a leech's heal on its caster (leechHealTag in sim/core/health.go).
 const LEECH_HEAL_TAG = 99996;
+// The tag on a dynamically spawned add's melee attacks (dynamicAddID in sim/encounters/dynamic_adds_ai.go).
+const DYNAMIC_ADD_ATTACK_TAG = 99998;
 
 type ActionIdOptions = {
 	itemId?: number;
@@ -116,7 +118,7 @@ export class ActionId {
 					name += ' (Archimonde)';
 				} else if (this.tag == 99999) {
 					name += ' (Boss)';
-				} else if (this.tag == 99998) {
+				} else if (this.isAddAttack) {
 					name += ' (Add)';
 				} else if (this.tag == 100000) {
 					name += ' (Custom Boss)';
@@ -226,6 +228,10 @@ export class ActionId {
 	}
 	static makeZoneUrl(id: number): string {
 		return wowheadEntityUrl('zone', id);
+	}
+
+	get isAddAttack(): boolean {
+		return this.otherId === OtherAction.OtherActionAttack && this.tag === DYNAMIC_ADD_ATTACK_TAG;
 	}
 
 	// Returns an ActionId with the name and iconUrl fields filled.
@@ -705,6 +711,19 @@ export class ActionId {
 		});
 	}
 
+	withoutRank(): ActionId {
+		return new ActionId({
+			itemId: this.itemId,
+			spellId: this.spellId,
+			otherId: this.otherId,
+			tag: this.tag,
+			baseName: this.baseName,
+			name: this.nameWithoutRank,
+			iconUrl: this.iconUrl,
+			randomSuffixId: this.randomSuffixId,
+		});
+	}
+
 	static fromEmpty(): ActionId {
 		return new ActionId();
 	}
@@ -916,6 +935,15 @@ const petNameToActionId: Record<string, ActionId> = {
 	'Earth Spirit': ActionId.fromSpellId(138121),
 	'Storm Spirit': ActionId.fromSpellId(138122),
 	'Fire Spirit': ActionId.fromSpellId(138123),
+};
+
+// The owner's spell a pet is summoned by, for a pet the results list under that spell.
+export const petNameToSummonSpell: Record<string, string> = {
+	'Greater Earth Elemental': 'Earth Elemental Totem',
+	'Greater Fire Elemental': 'Fire Elemental Totem',
+	Shadowfiend: 'Shadowfiend',
+	Treant: 'Force of Nature',
+	'Water Elemental': 'Summon Water Elemental',
 };
 
 // https://wowhead.com/tbc/hunter-pets

@@ -38,7 +38,7 @@ export const EpStatProgress = ({ rows }: EpStatProgressProps) =>
 							<Progress.Indicator className="ui-progress-indicator" />
 						</Progress.Track>
 					</Progress.Root>
-					{done ? <Icon name="check" className="w-3 text-success" data-testid="ep-stat-progress-done" /> : <Spinner size="sm" className="w-3" />}
+					{done ? <Icon name="check" className="w-3 text-success" data-testid="ep-stat-progress-done" /> : <Spinner size="xs" />}
 				</li>
 			))}
 		</ul>

@@ -302,7 +302,21 @@ enum RaidFilterOption {
 	RaidSWP = 9;
 }
 
-// NextIndex: 24
+// The stats one panel works with. Unset in StatFilters means the spec's list for that panel.
+message StatSelection {
+	repeated UIStat stats = 1;
+}
+
+// The viewer's own stat filters, one per panel. Shared builds neither carry nor change them.
+message StatFilters {
+	StatSelection ep = 1;
+	StatSelection character_stats = 2;
+	StatSelection buffs = 3;
+	StatSelection debuffs = 4;
+	StatSelection consumables = 5;
+}
+
+// NextIndex: 37
 message DatabaseFilters {
 	repeated ArmorType armor_types = 1;
 	repeated WeaponType weapon_types = 2;
@@ -323,6 +337,9 @@ message DatabaseFilters {
 	bool one_handed_weapons = 6;
 	bool two_handed_weapons = 7;
 	bool matching_gems_only = 8;
+
+	// The stats each panel shows; see StatFilters.
+	StatFilters stat_filters = 26;
 
 	// Item IDs for favorited items.
 	repeated int32 favorite_items = 11;

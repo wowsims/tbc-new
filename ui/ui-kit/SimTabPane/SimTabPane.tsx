@@ -12,8 +12,8 @@ export interface SimTabPaneProps extends Omit<ComponentPropsWithoutRef<'div'>, '
 }
 
 export const SimTabPane = ({ id, className, contentClassName, testId = 'sim-tab', children, ...rest }: SimTabPaneProps) => (
-	<div id={id} className={clsx(id, className)} data-testid={testId} {...rest}>
-		<TabPanelColumns.Root className={clsx('ui-tab-pane', contentClassName)} data-testid="tab-pane-content-container">
+	<div id={id} className={clsx(id, '@container', className)} data-testid={testId} {...rest}>
+		<TabPanelColumns.Root className={contentClassName} data-testid="tab-pane-content-container">
 			{children}
 		</TabPanelColumns.Root>
 	</div>

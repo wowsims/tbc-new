@@ -1,6 +1,6 @@
+import { useActionIdTooltip } from '@sim/hooks/useActionIdTooltip';
 import type { ActionId } from '@sim/proto/action_id';
 import { externalRel } from '@sim/utils/links';
-import { useActionIdWowheadDataset } from '@ui-kit/hooks/useActionIdWowheadDataset';
 import clsx from 'clsx';
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 
@@ -17,7 +17,7 @@ export interface WowheadIconProps extends ComponentPropsWithoutRef<'a'> {
 }
 
 export const WowheadIcon = ({ as = 'a', iconUrl, href, actionId, useBuffAura, label, className, testId, children, ...rest }: WowheadIconProps) => {
-	const wowheadProps = useActionIdWowheadDataset(actionId ?? null, useBuffAura);
+	const wowheadProps = useActionIdTooltip(actionId ?? null, useBuffAura);
 
 	const Tag = as as 'a';
 	const anchorProps = as === 'a' ? { href, rel: externalRel(href, undefined) } : {};

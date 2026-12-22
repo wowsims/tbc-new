@@ -1,7 +1,7 @@
 import type { UIEnchant as Enchant } from '@generated/proto/ui';
+import { useActionIdTooltip } from '@sim/hooks/useActionIdTooltip';
 import { ActionId } from '@sim/proto/action_id';
 import { getEnchantDescription } from '@sim/proto/enchants';
-import { useActionIdWowheadDataset } from '@ui-kit/hooks/useActionIdWowheadDataset';
 import { useEffect, useMemo, useState } from 'react';
 
 import { ItemCellAnchor } from '../ItemCell';
@@ -40,7 +40,7 @@ export const EnchantLabel = ({ className, testId, enchant, onActivate, tooltipId
 		};
 	}, [enchant]);
 
-	const wowheadProps = useActionIdWowheadDataset(actionId);
+	const wowheadProps = useActionIdTooltip(actionId);
 
 	const href = actionId ? (actionId.spellId ? ActionId.makeSpellUrl(actionId.spellId) : ActionId.makeItemUrl(actionId.itemId)) : undefined;
 

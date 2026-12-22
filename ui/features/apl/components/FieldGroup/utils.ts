@@ -28,7 +28,7 @@ export const fieldInputConfig = (
 	id: string,
 	getParentValue: () => any,
 	changeSource: (player: Player<any>) => StoreSubscribe,
-): InputConfig<Player<any>, any> & { id: string } => ({
+): InputConfig<Player<any>, any> & { id: string; labelTooltip?: string; description?: string } => ({
 	id,
 	label: spec.label,
 	labelTooltip: spec.labelTooltip,

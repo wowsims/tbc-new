@@ -86,7 +86,7 @@
 			@apply mb-0 text-sm leading-normal;
 		}
 
-		&.ui-check-field > .ui-field-label {
+		&.ui-boolean-picker > .ui-field-label {
 			@apply text-xs leading-(--text-xs--line-height);
 		}
 	}

@@ -1,3 +1,4 @@
+import { isJsonObject } from '@protobuf-ts/runtime';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -41,8 +42,7 @@ describe('useSavedData', () => {
 		]);
 	});
 
-	// One unreadable entry is the common case after a schema change; losing the whole slot to it
-	// would throw away every other saved set the user has.
+	// One unreadable entry is the common case after a schema change.
 	it('skips an entry the codec rejects and keeps the rest', () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 		store({ good: { value: 1 }, bad: { value: 'nope' } });
@@ -64,7 +64,7 @@ describe('useSavedData', () => {
 	});
 
 	// The container guard is what makes this quiet: without it the array's indices walk into the
-	// codec one by one and each rejection warns, so a stale key would spam the console on every read.
+	// codec one by one and each rejection warns.
 	it('reports nothing, and warns nothing, for a key holding valid JSON of the wrong shape', () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 		store(['raid', 'solo']);
@@ -94,8 +94,7 @@ describe('useSavedData', () => {
 		expect(read()).toEqual({ raid: { value: 9 }, solo: { value: 2 } });
 	});
 
-	// A save that rebuilt the record from `entries` would drop everything the codec rejected, so a
-	// single stale entry would be deleted by the user's next unrelated save.
+	// A save that rebuilt the record from `entries` would drop everything the codec rejected.
 	it('keeps an unreadable entry when something else is saved', () => {
 		vi.spyOn(console, 'warn').mockImplementation(() => {});
 		store({ stale: { value: 'nope' }, raid: { value: 1 } });
@@ -106,14 +105,15 @@ describe('useSavedData', () => {
 		expect(read()).toEqual({ stale: { value: 'nope' }, raid: { value: 1 }, solo: { value: 5 } });
 	});
 
-	it('removes one name and leaves the others', () => {
-		store({ raid: { value: 1 }, solo: { value: 2 } });
+	it('keeps both entries when two saves run in one handler', () => {
 		const { result } = renderHook(() => useSavedData(KEY, codec));
 
-		act(() => result.current.remove('raid'));
+		act(() => {
+			result.current.save('solo', { value: 5 });
+			result.current.save('duo', { value: 6 });
+		});
 
-		expect(read()).toEqual({ solo: { value: 2 } });
-		expect(result.current.entries.map(entry => entry.name)).toEqual(['solo']);
+		expect(read()).toEqual({ solo: { value: 5 }, duo: { value: 6 } });
 	});
 
 	it('names every stored entry, the unreadable ones included', () => {
@@ -169,5 +169,51 @@ describe('useSavedData', () => {
 		});
 
 		expect(written).toBe(false);
+	});
+
+	it('removes one name and leaves the others', () => {
+		store({ raid: { value: 1 }, solo: { value: 2 } });
+		const { result } = renderHook(() => useSavedData(KEY, codec));
+
+		act(() => result.current.remove('raid'));
+
+		expect(read()).toEqual({ solo: { value: 2 } });
+		expect(result.current.entries.map(entry => entry.name)).toEqual(['solo']);
+	});
+
+	describe('migrate', () => {
+		// Moves an older `v` to `value` and keeps every other field.
+		const migrating: SavedDataCodec<Weights> = {
+			...codec,
+			migrate: json => {
+				if (!isJsonObject(json) || typeof json.v !== 'number') return json;
+				const { v, ...rest } = json;
+				return { ...rest, value: v };
+			},
+		};
+
+		it('reads an entry in an older form and writes back only what the migration changed', () => {
+			vi.spyOn(console, 'warn').mockImplementation(() => {});
+			store({ old: { v: 3, note: 'kept' }, current: { value: 1, note: 'kept' }, bad: { value: 'nope' } });
+
+			const { result } = renderHook(() => useSavedData(KEY, migrating));
+
+			expect(result.current.entries.map(({ name, data }) => [name, data])).toEqual([
+				['old', { value: 3 }],
+				['current', { value: 1 }],
+			]);
+			expect(window.localStorage.getItem(KEY)).toBe(
+				JSON.stringify({ old: { note: 'kept', value: 3 }, current: { value: 1, note: 'kept' }, bad: { value: 'nope' } }),
+			);
+		});
+
+		it('writes nothing when every entry is in the current form', () => {
+			store({ current: { value: 1, note: 'kept' } });
+			const setItem = vi.spyOn(window.localStorage, 'setItem');
+
+			renderHook(() => useSavedData(KEY, migrating));
+
+			expect(setItem).not.toHaveBeenCalled();
+		});
 	});
 });

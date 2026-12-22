@@ -1,7 +1,7 @@
-import { parseTalentsString, totalPointsSpent, treePointTotal } from '@features/talents/model/talents_string';
 import i18n from '@i18n/config';
 import { ActionId } from '@sim/proto/action_id';
 import type { TalentConfig, TalentsConfig } from '@sim/talents/config';
+import { parseTalentsString, totalPointsSpent, treePointTotal } from '@sim/talents/talents_string';
 import { useActionId } from '@ui-kit/hooks/useActionId';
 import { useMemo } from 'react';
 

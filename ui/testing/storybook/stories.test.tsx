@@ -1,4 +1,3 @@
-import { UIDatabase } from '@generated/proto/ui';
 import { composeStories, type Meta, setProjectAnnotations, type StoryObj } from '@storybook/react-vite';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
@@ -7,13 +6,17 @@ import * as preview from '../../../.storybook/preview';
 const annotations = setProjectAnnotations([preview]);
 beforeAll(annotations.beforeAll);
 
-// A story that shows an item or spell icon loads the database, which no server answers here, and a
-// failed load rejects after the story's test has ended.
-const realFetch = globalThis.fetch;
-const emptyDatabase = UIDatabase.toJson(UIDatabase.create());
-vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) =>
-	String(input).includes('/assets/database/') ? Promise.resolve(Response.json(emptyDatabase)) : realFetch(input, init),
-);
+// No server answers the database, Wowhead's item tooltips or GitHub's release of the addon here, and a
+// failed load rejects after the story's test has ended. Hoisted, since the addon importer asks GitHub as
+// soon as the stories load.
+vi.hoisted(() => {
+	const realFetch = globalThis.fetch;
+	vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) =>
+		/\/assets\/database\/|^https:\/\/(nether\.wowhead|api\.github)\.com\//.test(String(input))
+			? Promise.resolve(Response.json({}))
+			: realFetch(input, init),
+	);
+});
 
 type StoriesModule = { default: Meta } & Record<string, StoryObj>;
 

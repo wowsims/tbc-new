@@ -16,21 +16,12 @@ beforeEach(() => window.localStorage.clear());
 afterEach(() => window.localStorage.clear());
 
 describe('useTypedLocalStorage', () => {
-	it('returns undefined for an absent key', () => {
-		const { result } = renderHook(() => useTypedLocalStorage<Shape>(KEY, parseShape));
-
-		expect(result.current[0]).toBeUndefined();
-	});
-
-	it('returns undefined for a key holding valid JSON of the wrong shape', () => {
-		window.localStorage.setItem(KEY, JSON.stringify({ wrong: 'shape' }));
-		const { result } = renderHook(() => useTypedLocalStorage<Shape>(KEY, parseShape));
-
-		expect(result.current[0]).toBeUndefined();
-	});
-
-	it('returns undefined for a key holding malformed JSON', () => {
-		window.localStorage.setItem(KEY, '{oops');
+	it.each([
+		['an absent key', null],
+		['a key holding valid JSON of the wrong shape', JSON.stringify({ wrong: 'shape' })],
+		['a key holding malformed JSON', '{oops'],
+	])('returns undefined for %s', (_, stored) => {
+		if (stored !== null) window.localStorage.setItem(KEY, stored);
 		const { result } = renderHook(() => useTypedLocalStorage<Shape>(KEY, parseShape));
 
 		expect(result.current[0]).toBeUndefined();
@@ -45,16 +36,8 @@ describe('useTypedLocalStorage', () => {
 		expect(JSON.parse(window.localStorage.getItem(KEY)!)).toEqual({ name: 'raiding', count: 4 });
 	});
 
-	it('a second hook instance sees a value the first one wrote, via a fresh mount', () => {
-		window.localStorage.setItem(KEY, JSON.stringify({ name: 'raiding', count: 4 }));
-
-		const { result } = renderHook(() => useTypedLocalStorage<Shape>(KEY, parseShape));
-
-		expect(result.current[0]).toEqual({ name: 'raiding', count: 4 });
-	});
-
-	// The reason this hook does not lean on react-use's `useLocalStorage`: that one is `useState`-backed
-	// per instance, so two mounted readers of one key drift apart until something remounts them.
+	// Why this hook does not lean on react-use's `useLocalStorage`: that one is `useState`-backed per
+	// instance, so two mounted readers of one key drift apart.
 	it('a live second instance sees the first one write, with no remount', () => {
 		const first = renderHook(() => useTypedLocalStorage<Shape>(KEY, parseShape));
 		const second = renderHook(() => useTypedLocalStorage<Shape>(KEY, parseShape));
@@ -77,7 +60,7 @@ describe('useTypedLocalStorage', () => {
 		expect(other.result.current[0]).toBeUndefined();
 	});
 
-	// Another tab's write arrives as a `storage` event; `key: null` is that tab calling `clear()`.
+	// Another tab's write arrives as a `storage` event. `key: null` is that tab calling `clear()`.
 	it('picks up a write from another tab', () => {
 		const { result } = renderHook(() => useTypedLocalStorage<Shape>(KEY, parseShape));
 

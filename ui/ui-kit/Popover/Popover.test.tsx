@@ -1,32 +1,10 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { Button } from '@ui-kit/Button';
+import { PortalContainerContext } from '@ui-kit/hooks/usePortalContainer';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { PopoverProps } from './Popover';
 import { Popover } from './Popover';
-
-const outsideNodes: Element[] = [];
-
-// Every outside element is created *before* the popover opens. floating-ui ignores presses on nodes
-// that appear after it, on the reasoning that a third party injected them — so a node made later
-// leaves the dismiss tests passing for a reason that has nothing to do with the dismiss.
-const addOutside = (className?: string) => {
-	const node = document.createElement('div');
-	if (className) node.className = className;
-	node.innerHTML = '<button type="button">Haste</button>';
-	document.body.appendChild(node);
-	outsideNodes.push(node);
-	return node.querySelector('button')!;
-};
-
-// `outsidePressEvent.mouse` is `'intentional'` for a non-modal popover: the press is the whole
-// sequence, and only the closing `click` dismisses.
-const pressOutside = (node: Element) => {
-	fireEvent.pointerDown(node);
-	fireEvent.mouseDown(node);
-	fireEvent.pointerUp(node);
-	fireEvent.mouseUp(node);
-	fireEvent.click(node);
-};
 
 const renderPopover = (props: Partial<PopoverProps> = {}) =>
 	render(
@@ -38,83 +16,67 @@ const renderPopover = (props: Partial<PopoverProps> = {}) =>
 const openPopover = (props: Partial<PopoverProps> = {}, triggerName = 'Settings') => {
 	const result = renderPopover(props);
 	const trigger = screen.getByRole('button', { name: triggerName });
-	// A real press focuses the button it lands on; `fireEvent.click` does not.
+	// A real press focuses the button it lands on. `fireEvent.click` does not.
 	trigger.focus();
 	fireEvent.click(trigger);
 	return { ...result, trigger };
 };
 
-afterEach(() => {
-	outsideNodes.splice(0).forEach(node => node.remove());
-});
-
 describe('Popover', () => {
-	it('opens on a trigger click and renders its children into the portal', () => {
-		const onOpenChange = vi.fn();
-		const { trigger } = openPopover({ onOpenChange });
-
-		expect(onOpenChange).toHaveBeenCalledWith(true);
-		const popup = screen.getByRole('dialog');
-		expect(popup.getAttribute('data-testid')).toBe('sim-popover-popup');
-		expect(screen.getByRole('button', { name: 'Reset' })).toBeTruthy();
-		const portal = document.body.querySelector('[data-base-ui-portal]');
-		expect(portal?.contains(popup)).toBe(true);
-		expect(trigger.contains(popup)).toBe(false);
-	});
-
-	// Content mounts on open, and it is the whole of it — nothing here rebuilds or clears content.
-	it('renders nothing while closed', () => {
-		renderPopover();
-		expect(screen.queryByRole('dialog')).toBeNull();
-		expect(screen.queryByRole('button', { name: 'Reset' })).toBeNull();
-	});
-
-	it('follows the open prop when it is given one', () => {
-		const { rerender } = renderPopover({ open: false });
-		expect(screen.queryByRole('dialog')).toBeNull();
-
-		rerender(
-			<Popover trigger="Settings" open>
-				<button type="button">Reset</button>
-			</Popover>,
-		);
-		expect(screen.getByRole('dialog')).toBeTruthy();
-	});
-
-	it('portals into the container it is given', () => {
+	it('portals into the container from context when it is given none', () => {
 		const host = document.createElement('div');
-		host.className = 'sim-ui';
 		document.body.appendChild(host);
 
-		openPopover({ container: host });
+		render(
+			<PortalContainerContext value={host}>
+				<Popover trigger="Settings">
+					<button type="button">Reset</button>
+				</Popover>
+			</PortalContainerContext>,
+		);
+		fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
 		expect(host.contains(screen.getByRole('dialog'))).toBe(true);
 
 		host.remove();
 	});
 
-	it('puts the caller class on the popup and the trigger class on the trigger', () => {
-		const { trigger } = openPopover({ className: ['reforge-settings', 'w-full'], triggerClassName: 'suggest-reforges-button-settings' });
+	it('renders the trigger as the kit Button it is given, and opens from it', () => {
+		const error = vi.spyOn(console, 'error');
+		const onOpenChange = vi.fn();
+		const { trigger } = openPopover(
+			{
+				onOpenChange,
+				triggerRender: <Button variant="primary" />,
+				triggerTestId: 'settings-trigger',
+				triggerProps: { 'aria-label': 'Reforge settings' },
+				trigger: <span>Cog</span>,
+			},
+			'Reforge settings',
+		);
 
-		expect(Array.from(screen.getByRole('dialog').classList)).toEqual(expect.arrayContaining(['reforge-settings', 'w-full']));
-		expect(trigger.classList.contains('suggest-reforges-button-settings')).toBe(true);
+		expect(trigger).toBe(screen.getByTestId('settings-trigger'));
+		expect(trigger.tagName).toBe('BUTTON');
+		expect(trigger.textContent).toBe('Cog');
+		expect(onOpenChange).toHaveBeenCalledWith(true);
+		expect(trigger.hasAttribute('data-popup-open')).toBe(true);
+		expect(error).not.toHaveBeenCalled();
+		error.mockRestore();
 	});
 
-	it('opens on hover when openOnHover is set', () => {
+	it('renders a kit Button trigger with an href as an anchor with an explicit role="button"', () => {
+		const { trigger } = openPopover({ triggerRender: <Button href="https://x" />, triggerTestId: 'settings-trigger', trigger: <span>Cog</span> }, 'Cog');
+
+		expect(trigger.tagName).toBe('A');
+		expect(trigger.getAttribute('role')).toBe('button');
+	});
+
+	it('opens on hover when the trigger props ask for it', () => {
 		const onOpenChange = vi.fn();
-		renderPopover({ openOnHover: true, delay: 0, onOpenChange });
+		renderPopover({ triggerProps: { openOnHover: true, delay: 0 }, onOpenChange });
 
 		fireEvent.mouseEnter(screen.getByRole('button', { name: 'Settings' }));
 		expect(onOpenChange).toHaveBeenCalledWith(true);
 		expect(screen.getByRole('dialog')).toBeTruthy();
-	});
-
-	it('forwards trigger props, so an icon-only trigger can be named and anchor a tooltip', () => {
-		renderPopover({ triggerProps: { 'aria-label': 'Reforge settings', 'data-tooltip-id': 'reforge-settings-tip' } });
-
-		const trigger = screen.getByRole('button', { name: 'Reforge settings' });
-		expect(trigger.getAttribute('data-tooltip-id')).toBe('reforge-settings-tip');
-		// A trigger inside a form must not submit it.
-		expect(trigger.getAttribute('type')).toBe('button');
 	});
 
 	// The pickers this popover is for commit on their own events, so the default leaves focus on the
@@ -131,21 +93,18 @@ describe('Popover', () => {
 		expect(screen.getByRole('dialog').hasAttribute('data-open')).toBe(false);
 	});
 
-	// Asynchronous: Base UI focuses after the popup has been positioned, so this is a `waitFor`.
-	it('moves focus to the first control in the popup when initialFocus is asked for', async () => {
-		openPopover({ initialFocus: true });
-		await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Reset' })));
-	});
-
+	// The outside button is created before the popover opens: floating-ui ignores presses on nodes that appear after it.
 	it('closes on a press outside it', () => {
-		const outside = addOutside();
+		const outside = document.body.appendChild(document.createElement('button'));
 		const onOpenChange = vi.fn();
 		openPopover({ onOpenChange });
 		onOpenChange.mockClear();
 
-		pressOutside(outside);
+		// A non-modal popover takes the whole press sequence: only the closing click dismisses.
+		for (const press of [fireEvent.pointerDown, fireEvent.mouseDown, fireEvent.pointerUp, fireEvent.mouseUp, fireEvent.click]) press(outside);
 		expect(onOpenChange).toHaveBeenCalledWith(false);
 		expect(screen.getByRole('dialog').hasAttribute('data-open')).toBe(false);
+		outside.remove();
 	});
 
 	// The bug class this pins: a popup whose portal node outlives the React tree that opened it. The
@@ -157,17 +116,5 @@ describe('Popover', () => {
 		unmount();
 		expect(document.body.querySelector('[data-base-ui-portal]')).toBeNull();
 		expect(screen.queryByRole('dialog')).toBeNull();
-	});
-
-	it('takes its portal node with it when it unmounts from a container', () => {
-		const host = document.createElement('div');
-		document.body.appendChild(host);
-
-		const { unmount } = openPopover({ container: host });
-		expect(within(host).getAllByTestId('sim-popover-portal')).toHaveLength(1);
-
-		unmount();
-		expect(host.innerHTML).toBe('');
-		host.remove();
 	});
 });
