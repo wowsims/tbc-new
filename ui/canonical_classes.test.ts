@@ -44,7 +44,7 @@ beforeAll(async () => {
 
 describe('canonical Tailwind classes', () => {
 	it('resolves class tokens from ui/ against the loaded design system', () => {
-		// About 1300 resolve today. Far fewer means the checks below pass because they no longer see the classes.
+		// About 1300 classes resolve. Far fewer means the checks below pass because they no longer see the classes.
 		expect(resolvedTokens).toBeGreaterThan(1000);
 	});
 
