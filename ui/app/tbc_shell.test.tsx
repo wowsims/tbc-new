@@ -72,6 +72,7 @@ beforeAll(async () => {
 }, 60_000);
 
 afterEach(() => {
+	vi.useRealTimers();
 	vi.unstubAllEnvs();
 	vi.restoreAllMocks();
 });
@@ -211,7 +212,8 @@ describe.each(['warrior/dps', 'warrior/protection', 'paladin/holy'])('the guided
 		return steps;
 	};
 
-	// The tour passes over a step whose part is missing without a word, so a lost test id would not show otherwise.
+	// The tour passes over a step whose part is missing without a word, so a lost test id would not show otherwise. It
+	// mounts every tab and walks the whole tour, which a busy machine does not finish in the default 5 seconds.
 	it('holds every part of the tabs and the run card that the tour rings, and reaches the last card', async () => {
 		const steps = await mountTabs();
 		// A spec with no settings of its own has no such block, and the step says so.
@@ -239,5 +241,5 @@ describe.each(['warrior/dps', 'warrior/protection', 'paladin/holy'])('the guided
 		expect(seen).toEqual(expect.arrayContaining(['gear_list', 'gear_presets', 'enchants', 'settings_presets', 'stat_weights', 'finish']));
 		// Nothing of the parts left unmounted is shown.
 		expect(seen).not.toContain('bulk_tab');
-	});
+	}, 30_000);
 });

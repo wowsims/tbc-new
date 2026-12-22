@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 // A module of tools/, which TypeScript finds by its extension only.
 // oxlint-disable-next-line import/extensions
@@ -59,6 +59,14 @@ const ROTATION = {
 	],
 	valueVariables: [{ name: 'Use Hawk Aspect', value: { const: { val: 'false' } } }],
 };
+
+// Vite's plugin and the one `transform` calls each start the reader on their first file, and without a built wowsimcli
+// `go run` compiles it first.
+beforeAll(async () => {
+	await import('./testdata/rotation.apl.siml');
+	const file = path.join(TESTDATA, 'rotation.apl.siml');
+	await transform(readFileSync(file, 'utf8'), file);
+}, 180_000);
 
 describe('a .siml import', () => {
 	it('is the APLRotation JSON of an x.apl.siml', async () => {
