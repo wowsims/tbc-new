@@ -11520,10 +11520,10 @@
 										"weights": {
 											"type": "string"
 										},
-										"stats_type": {
+										"settings": {
 											"type": "string"
 										},
-										"show_all_stats": {
+										"show_as": {
 											"type": "string"
 										},
 										"dps_tps_reference": {
@@ -11536,6 +11536,9 @@
 											"type": "string"
 										},
 										"reference_description": {
+											"type": "string"
+										},
+										"simulated_step_description": {
 											"type": "string"
 										},
 										"current_ep_description": {
@@ -11775,6 +11778,19 @@
 											"additionalProperties": false,
 											"required": ["normalized_by", "copy_to_current_ep", "restore_default_ep", "compute_weighted_ep"]
 										},
+										"notifications": {
+											"type": "object",
+											"properties": {
+												"cancelled": {
+													"type": "string"
+												},
+												"failed": {
+													"type": "string"
+												}
+											},
+											"required": ["cancelled", "failed"],
+											"additionalProperties": false
+										},
 										"progress": {
 											"type": "object",
 											"properties": {
@@ -11794,12 +11810,13 @@
 										"title",
 										"ep",
 										"weights",
-										"stats_type",
-										"show_all_stats",
+										"settings",
+										"show_as",
 										"dps_tps_reference",
 										"healing_reference",
 										"mitigation_reference",
 										"reference_description",
+										"simulated_step_description",
 										"current_ep_description",
 										"copy_icon_description",
 										"stat",
@@ -11825,6 +11842,7 @@
 										"simulated_step",
 										"column_headers",
 										"tooltips",
+										"notifications",
 										"progress"
 									]
 								},

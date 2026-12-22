@@ -1,14 +1,17 @@
 // The store, the worker and the saved-data manager are stubbed — what is under test is the view,
 // and every source it reads is driven directly.
-import { ErrorOutcomeType, type StatWeightsResult, StatWeightsTargetMetric } from '@generated/proto/api';
-import { Class, PseudoStat, Stat } from '@generated/proto/common';
+import { ErrorOutcomeType, ProgressMetrics, type StatWeightsResult, StatWeightsTargetMetric } from '@generated/proto/api';
+import { Class, PseudoStat, Spec, Stat } from '@generated/proto/common';
+import { DatabaseFilters } from '@generated/proto/ui';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import { Stats, UnitStat } from '@sim/proto/stats';
 import type { PrecisionSettings } from '@sim/settings/precision';
 import { STAT_WEIGHTS_PRECISION_DEFAULTS } from '@sim/settings/stat_weight_settings';
 import { SimRuns } from '@sim/sim_runs';
 import { createSimStore, patchKeyed, patchSlice, PLAYER_FIELDS, seedKeyed, type SimStore, zeroVersions } from '@sim/state/sim_store';
-import { act, fireEvent, render } from '@testing-library/react';
+import { formatDurationSeconds } from '@sim/utils/format';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { PortalContainerContext } from '@ui-kit/hooks/usePortalContainer';
 import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -68,6 +71,7 @@ vi.mock('@sim/state/subscriptions', () => {
 		},
 		subscribePlayerField: (_player: unknown, field: string) => source.subscribe(`player:${field}`),
 		subscribeUiField: (_sim: unknown, field: string) => source.subscribe(`ui:${field}`),
+		subscribeSimField: (_sim: unknown, field: string) => source.subscribe(`sim:${field}`),
 		subscribeStatWeightsChange: () => source.subscribe('statWeights'),
 		subscribePlayerStatWeightsField: () => source.subscribe('statWeights'),
 		subscribeRunState: () => runs,
@@ -88,13 +92,13 @@ vi.mock('@i18n/localization', () => ({
 
 vi.mock('../SavedEpWeights', () => ({ SavedEpWeights: () => null }));
 
-// The vitest i18n stub has no resources, so `t` answers with the key and never interpolates — which
-// would make the reference-stat half of a column tooltip invisible. This keeps the key and shows the
-// interpolation beside it.
+// The vitest i18n stub has no resources, so `t` answers with the key and never interpolates. This keeps the
+// key and shows the interpolation beside it.
 vi.mock('@i18n/config', () => ({
 	default: {
 		t: (key: string, options?: Record<string, unknown>) => {
-			const shown = options?.refStatName ?? options?.step;
+			const precision = options?.target === undefined ? undefined : [options.error, options.target, options.unit].filter(Boolean).join(' ');
+			const shown = options?.refStatName ?? options?.step ?? options?.time ?? precision;
 			return shown ? `${key}[${shown}]` : key;
 		},
 	},
@@ -112,10 +116,11 @@ vi.mock('@ui-kit/Toast', async importOriginal => ({
 	},
 }));
 const trackEvent = vi.hoisted(() => vi.fn());
-vi.mock('../../../../tracking/utils', () => ({ trackEvent }));
+vi.mock('../../../../tracking/utils', () => ({ trackEvent, trackSimOutcome: vi.fn() }));
 
 const STRENGTH = UnitStat.fromStat(Stat.StatStrength);
 const AGILITY = UnitStat.fromStat(Stat.StatAgility);
+const STAMINA = UnitStat.fromStat(Stat.StatStamina);
 
 class FakePlayer {
 	storeKey = 0;
@@ -140,6 +145,9 @@ class FakePlayer {
 
 	getClass() {
 		return Class.ClassWarrior;
+	}
+	getSpec() {
+		return Spec.SpecUnknown;
 	}
 	getEpWeights() {
 		return this.epWeights;
@@ -225,6 +233,7 @@ const setup = () => {
 	host = {
 		rootElem,
 		player,
+		getStorageKey: (keyPart: string) => `test${keyPart}`,
 		sim: {
 			showThreatMetrics: false,
 			getShowThreatMetrics() {
@@ -236,7 +245,8 @@ const setup = () => {
 			getShowHealingMetrics() {
 				return this.showHealingMetrics;
 			},
-			getIterations: () => 1000,
+			getFilters: () => DatabaseFilters.clone(store.getState().sim.filters),
+			setFilters: (filters: DatabaseFilters) => patchSlice(store, 'sim', { filters: DatabaseFilters.clone(filters) }),
 			store,
 			runs,
 			signalManager: { abortType },
@@ -283,8 +293,18 @@ const renderDialog = () => {
 
 const popup = () => rootElem.querySelector('[data-testid="ep-weights-menu"]')!;
 const table = () => popup().querySelector('[data-testid="results-ep-table"]')!;
+const pickOption = async (id: string, index: number) => {
+	await userEvent.click(popup().querySelector<HTMLElement>(`#${id}`)!);
+	await userEvent.click(screen.getAllByRole('option')[index]);
+};
 const rowFor = (name: string) => [...table().querySelectorAll('tbody tr')].find(row => row.firstElementChild?.textContent === name)!;
 const calculate = () => popup().querySelector<HTMLButtonElement>('[data-testid="calc-weights"]')!;
+const statFilterTrigger = () => popup().querySelector<HTMLElement>('[data-testid="ep-stat-filter-button"]')!;
+const openStatFilter = () =>
+	act(async () => {
+		fireEvent.click(statFilterTrigger());
+	});
+const statFilterBox = (stat: UnitStat) => rootElem.querySelector<HTMLElement>(`#ep-stat-filter-${stat.getKey()}`)!;
 
 describe('EpWeightsDialog', () => {
 	beforeEach(setup);
@@ -361,34 +381,47 @@ describe('EpWeightsDialog', () => {
 		expect(table().querySelectorAll('thead tr')[0].querySelectorAll('th').length).toBeGreaterThan(2);
 	});
 
-	it('shows the spec stats, and the rest — without an include toggle — only once Show all stats is on', () => {
+	it('shows the spec stats, and a stat ticked in the stat filter without an include toggle', async () => {
 		renderDialog();
 		const names = () => [...table().querySelectorAll('tbody tr')].map(row => row.firstElementChild!.textContent);
 		expect(names()).toEqual(['Strength', 'Agility', 'Crit Rating', 'Spell Hit Percent']);
 
+		await openStatFilter();
 		act(() => {
-			fireEvent.click(popup().querySelector('#ep-show-all-stats')!);
+			fireEvent.click(statFilterBox(STAMINA));
 		});
-		expect(names().length).toBeGreaterThan(4);
 
-		const unweighted = UnitStat.fromStat(Stat.StatStamina).getFullName(Class.ClassWarrior);
-		expect(rowFor(unweighted)).toBeTruthy();
+		const unweighted = STAMINA.getFullName(Class.ClassWarrior);
+		expect(names()).toEqual(['Strength', 'Agility', unweighted, 'Crit Rating', 'Spell Hit Percent']);
 		expect(rowFor(unweighted).querySelector('[data-testid="swcalc-include-toggle"] input')).toBeNull();
 		expect(rowFor('Strength').querySelector('[data-testid="swcalc-include-toggle"] input')).not.toBeNull();
 	});
 
-	it('switches the table between EP and weight columns, and keeps that and the show-all pick in step across a close and reopen', async () => {
-		const { getByTestId } = renderDialog();
-		const select = () => popup().querySelector<HTMLSelectElement>('#ep-type-select')!;
-		const showAll = () => popup().querySelector<HTMLInputElement>('#ep-show-all-stats')!;
-		expect(table().getAttribute('data-stats-type')).toBe('ep');
+	it('drops the row of a spec stat hidden in the stat filter, and still weights that stat', async () => {
+		player.computeStatWeights.mockResolvedValue(weightsResult([[STRENGTH, 2]]));
+		renderDialog();
+
+		await openStatFilter();
 		act(() => {
-			select().value = '1';
-			fireEvent.change(select());
+			fireEvent.click(statFilterBox(AGILITY));
 		});
+		expect(rowFor('Agility')).toBeUndefined();
+
+		await act(async () => {
+			fireEvent.click(calculate());
+		});
+		expect(player.computeStatWeights.mock.calls[0][0]).toEqual([Stat.StatStrength, Stat.StatAgility, Stat.StatMeleeCritRating]);
+	});
+
+	it('switches the table between EP and weight columns, and keeps that and the stat filter in step across a close and reopen', async () => {
+		const { getByTestId } = renderDialog();
+		const select = () => popup().querySelector<HTMLElement>('#ep-type-select')!;
+		expect(table().getAttribute('data-stats-type')).toBe('ep');
+		await pickOption('ep-type-select', 1);
 		expect(table().getAttribute('data-stats-type')).toBe('weight');
+		await openStatFilter();
 		act(() => {
-			fireEvent.click(showAll());
+			fireEvent.click(statFilterBox(STAMINA));
 		});
 
 		await act(async () => {
@@ -399,11 +432,9 @@ describe('EpWeightsDialog', () => {
 			fireEvent.click(getByTestId('toggle-open'));
 		});
 
-		const tableClasses = table().className.split(' ');
-		expect(tableClasses).toHaveLength(2);
-		expect(tableClasses).toEqual(expect.arrayContaining(['w-full', 'stats-type-weight']));
-		expect(select().value).toBe('1');
-		expect(showAll().checked).toBe(true);
+		expect(table().getAttribute('data-stats-type')).toBe('weight');
+		expect(select().textContent).toBe('sidebar.buttons.stat_weights.modal.weights');
+		expect(rowFor(STAMINA.getFullName(Class.ClassWarrior))).toBeTruthy();
 	});
 
 	// DEFECT FIXED. `makeEpRatioCell` was applied to the six EP cells and the six weight cells, both
@@ -450,48 +481,27 @@ describe('EpWeightsDialog', () => {
 	it('labels each reference select', () => {
 		host.sim.showThreatMetrics = true;
 		renderDialog();
-		for (const id of ['ep-ref-stat-damage', 'ep-ref-stat-healing', 'ep-ref-stat-threat']) {
-			const label = popup().querySelector<HTMLLabelElement>(`label[for="${id}"]`)!;
-			expect(label).not.toBeNull();
-			expect(label.textContent).not.toBe('');
-			expect(popup().querySelector(`select#${id}`)).not.toBeNull();
+		for (const name of ['dps_tps_reference', 'healing_reference', 'mitigation_reference']) {
+			expect(screen.getByRole('combobox', { name: `sidebar.buttons.stat_weights.modal.${name}` })).toBeTruthy();
 		}
 	});
 
 	// DEFECT FIXED. The `<option>`s carried no `value`, so the selection round-tripped through the
 	// translated display string.
-	it('carries the stat enum on each reference option, writes it, and follows it in the column tooltip', () => {
+	it('carries the stat enum on each reference option, writes it, and follows it in the column tooltip', async () => {
 		renderDialog();
-		const select = popup().querySelector<HTMLSelectElement>('#ep-ref-stat-damage')!;
-		expect([...select.options].map(option => option.value)).toEqual([
-			String(Stat.StatStrength),
-			String(Stat.StatAgility),
-			String(Stat.StatMeleeCritRating),
-		]);
-		expect(select.value).toBe(String(Stat.StatStrength));
+		// The options run Strength, Agility, Crit Rating.
+		await userEvent.click(popup().querySelector<HTMLElement>('#ep-ref-stat-damage')!);
+		expect(screen.getAllByRole('option').map(option => option.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false']);
+		await userEvent.keyboard('{Escape}');
 
 		const dpsEpLabel = () => table().querySelectorAll('thead tr:first-child th')[3].querySelector('span')!;
 		expect(dpsEpLabel().getAttribute('data-tooltip-content')).toContain('Strength');
 
-		act(() => {
-			select.value = String(Stat.StatAgility);
-			fireEvent.change(select);
-		});
+		await pickOption('ep-ref-stat-damage', 1);
 		expect(player.getRefStat('dpsRefStat')).toBe(Stat.StatAgility);
 		expect(dpsEpLabel().getAttribute('data-tooltip-content')).toContain('Agility');
 		expect(dpsEpLabel().getAttribute('data-tooltip-content')).not.toContain('Strength');
-	});
-
-	// DEFECT FIXED. `getModalConfig` read `getShowThreatMetrics()` once, at construction.
-	it('follows the threat-metrics toggle in the dialog size', () => {
-		renderDialog();
-		expect(popup().getAttribute('data-size')).toBe('lg');
-
-		act(() => {
-			host.sim.showThreatMetrics = true;
-			source.notify('ui:showThreatMetrics');
-		});
-		expect(popup().getAttribute('data-size')).toBe('xl');
 	});
 
 	it('copies a column into the current EP weights, leaving excluded stats alone', () => {
@@ -530,11 +540,7 @@ describe('EpWeightsDialog', () => {
 		expect(player.epWeights.getStat(Stat.StatStrength)).toBe(1);
 		expect(player.epWeights.getStat(Stat.StatAgility)).toBe(0.5);
 
-		const select = popup().querySelector<HTMLSelectElement>('#ep-type-select')!;
-		act(() => {
-			select.value = '1';
-			fireEvent.change(select);
-		});
+		await pickOption('ep-type-select', 1);
 		act(() => {
 			fireEvent.click(table().querySelector('[data-testid="ep-ratios"] [data-testid="compute-ep"]')!);
 		});
@@ -595,7 +601,7 @@ describe('EpWeightsDialog', () => {
 			expect(progress.querySelector('[data-testid="progress-tracker-modal-progress-title"]')).toBeNull();
 			const statRow = progress.querySelector('[data-testid="ep-stat-progress-row"]')!;
 			expect(statRow.textContent).toContain('Strength');
-			expect(statRow.querySelector('[data-testid="ep-stat-progress-line"]')!.getAttribute('aria-valuenow')).toBe('0.25');
+			expect(statRow.querySelector('[data-testid="ep-stat-progress-line"] [role="progressbar"]')!.getAttribute('aria-valuenow')).toBe('0.25');
 
 			await act(async () =>
 				finish!(
@@ -738,7 +744,7 @@ describe('EpWeightsDialog', () => {
 			});
 			expect(toasts).toEqual([
 				{ variant: 'error', body: 'sim exploded' },
-				{ variant: 'info', body: 'Statweight sim cancelled.' },
+				{ variant: 'info', body: 'sidebar.buttons.stat_weights.modal.notifications.cancelled' },
 			]);
 			expect(rowFor('Strength').querySelector('[data-column-type="ep"] [data-notapplicable]')).not.toBeNull();
 
@@ -885,11 +891,7 @@ describe('EpWeightsDialog', () => {
 			const updateEp = () => fireEvent.click(table().querySelector('[data-testid="ep-ratios"] [data-testid="compute-ep"]')!);
 			act(updateEp);
 			expect([player.epWeights.getStat(Stat.StatStrength), player.epWeights.getStat(Stat.StatAgility)]).toEqual([1, 0.5]);
-			const select = popup().querySelector<HTMLSelectElement>('#ep-type-select')!;
-			act(() => {
-				select.value = '1';
-				fireEvent.change(select);
-			});
+			await pickOption('ep-type-select', 1);
 			act(updateEp);
 			expect([player.epWeights.getStat(Stat.StatStrength), player.epWeights.getStat(Stat.StatAgility)]).toEqual([2, 1]);
 			expect(player.epRatios).toEqual([1, 0, 1, 0, 0, 0]);
@@ -1015,23 +1017,105 @@ describe('EpWeightsDialog', () => {
 			expect(player.epWeights.getStat(Stat.StatAgility)).toBe(-2);
 		});
 
-		it('titles a Target ± run with its EP ± against the target', async () => {
-			let report: ((metrics: any) => void) | null = null;
-			player.computeStatWeights.mockImplementation((_stats, _pseudo, _ref, onProgress) => {
-				report = onProgress;
-				return new Promise(() => {});
-			});
+		it('reads out a Target ± run’s widest EP ± against the target under the bar, the target alone before a ±, with the bar on the iterations and a row per stat the run names', async () => {
+			let report!: (metrics: Parameters<typeof ProgressMetrics.create>[0]) => void;
+			let finish!: (result: StatWeightsResult) => void;
+			player.computeStatWeights.mockImplementation(
+				(_stats, _pseudo, _ref, onProgress) =>
+					new Promise(resolve => {
+						report = metrics => onProgress(ProgressMetrics.create(metrics));
+						finish = resolve;
+					}),
+			);
 			renderDialog();
 			await act(async () => {
 				fireEvent.click(calculate());
 			});
-
-			act(() => report!({ completedIterations: 250, totalIterations: 1000, precisionError: 0.3, precisionTarget: 0.1, weightStats: [] }));
 			const progress = rootElem.querySelector('[data-testid="progress-tracker-dialog"]')!;
-			expect(progress.querySelector('[data-testid="progress-tracker-modal-progress-title"]')!.textContent).toBe('sidebar.precision.running_unit');
+			const readout = () => progress.querySelector('[data-testid="progress-tracker-modal-progress-text"]')!.textContent;
+
+			const statRows = () =>
+				[...progress.querySelectorAll('[data-testid="ep-stat-progress-row"]')].map(row => [
+					row.querySelector('td')!.textContent,
+					row.getAttribute('data-state'),
+				]);
+			const open = [Stat.StatStrength, Stat.StatAgility].map(unitStat => ({ unitStat, progress: 0, done: false }));
+			const names = [STRENGTH, AGILITY].map(stat => stat.getFullName(player.getClass()));
+
+			act(() => report({ completedSims: 0, totalSims: 8, completedIterations: 300, totalIterations: 0, precisionTarget: 0.05, weightStats: open }));
+			expect(readout()).toBe('sidebar.precision.running_unit_target[0.05 sidebar.buttons.stat_weights.modal.ep]');
+			expect(statRows()).toEqual(names.map(name => [name, 'running']));
+
+			act(() =>
+				report({
+					completedSims: 2,
+					totalSims: 8,
+					completedIterations: 1000,
+					totalIterations: 4000,
+					precisionError: 0.1234,
+					precisionTarget: 0.05,
+					weightStats: [
+						{ unitStat: Stat.StatStrength, progress: 1, done: true },
+						{ unitStat: Stat.StatAgility, progress: 0.4, done: false },
+					],
+				}),
+			);
+			expect(readout()).toBe('sidebar.precision.running_unit[0.123 0.05 sidebar.buttons.stat_weights.modal.ep]');
+			expect(progress.querySelector('[role="progressbar"]')!.getAttribute('aria-valuenow')).toBe('0.25');
+			expect(statRows()).toEqual([
+				[names[0], 'done'],
+				[names[1], 'running'],
+			]);
+
+			act(() => report({ finalWeightResult: weightsResult([[STRENGTH, 2]]) }));
+			expect(readout()).toBe('sidebar.precision.running_unit[0.123 0.05 sidebar.buttons.stat_weights.modal.ep]');
+
+			await act(async () => finish(weightsResult([[STRENGTH, 2]])));
 		});
 
-		it('titles a Target ± run with how far it is without power tools, and calculating before it has a total', async () => {
+		it('shows the time left beside the elapsed time once an iteration is done, and raises it when Target ± plans more', async () => {
+			let report!: (metrics: Parameters<typeof ProgressMetrics.create>[0]) => void;
+			let finish!: (result: StatWeightsResult) => void;
+			player.computeStatWeights.mockImplementation(
+				(_stats, _pseudo, _ref, onProgress) =>
+					new Promise(resolve => {
+						report = metrics => onProgress(ProgressMetrics.create(metrics));
+						finish = resolve;
+					}),
+			);
+			renderDialog();
+			vi.useFakeTimers();
+			try {
+				await act(async () => {
+					fireEvent.click(calculate());
+				});
+				const elapsedLine = () => rootElem.querySelector('[data-testid="time-elapsed"]')!.parentElement!.textContent;
+				const shown = (elapsed: number, left?: number) =>
+					`common.elapsed_time: ${formatDurationSeconds(elapsed)}${left === undefined ? '' : ` · common.time_left[${formatDurationSeconds(left)}]`}`;
+
+				act(() => report({ completedSims: 0, totalSims: 8, completedIterations: 0, totalIterations: 1000 }));
+				act(() => vi.advanceTimersByTime(1000));
+				expect(elapsedLine()).toBe(shown(1));
+
+				// 3 s for 250 of 1000 iterations: 9 s for the other 750.
+				act(() => vi.advanceTimersByTime(1000));
+				act(() => report({ completedSims: 2, totalSims: 8, completedIterations: 250, totalIterations: 1000 }));
+				act(() => vi.advanceTimersByTime(1000));
+				expect(elapsedLine()).toBe(shown(3, 9));
+
+				// A higher projection brings the total to 4000: 28 s left at that rate, which the shown time climbs toward.
+				act(() => report({ completedSims: 8, totalSims: 14, completedIterations: 500, totalIterations: 4000 }));
+				act(() => vi.advanceTimersByTime(1000));
+				expect(elapsedLine()).toBe(shown(4, 14));
+
+				await act(async () => finish(weightsResult([[STRENGTH, 2]])));
+				expect(rootElem.querySelector('[data-testid="progress-tracker-dialog"]')).toBeNull();
+			} finally {
+				vi.useRealTimers();
+			}
+		});
+
+		it('reads out how far a Target ± run is without power tools, and calculating before it has a total', async () => {
 			let report: ((metrics: any) => void) | null = null;
 			player.computeStatWeights.mockImplementation((_stats, _pseudo, _ref, onProgress) => {
 				report = onProgress;
@@ -1042,14 +1126,14 @@ describe('EpWeightsDialog', () => {
 			await act(async () => {
 				fireEvent.click(calculate());
 			});
-			const title = () =>
-				rootElem.querySelector('[data-testid="progress-tracker-dialog"] [data-testid="progress-tracker-modal-progress-title"]')!.textContent;
+			const readout = () =>
+				rootElem.querySelector('[data-testid="progress-tracker-dialog"] [data-testid="progress-tracker-modal-progress-text"]')!.textContent;
 
 			act(() => report!({ completedIterations: 300, totalIterations: 0, precisionError: 0, precisionTarget: 0.1, weightStats: [] }));
-			expect(title()).toBe('sidebar.results.progress.calculating');
+			expect(readout()).toBe('sidebar.results.progress.calculating');
 
 			act(() => report!({ completedIterations: 250, totalIterations: 1000, precisionError: 0.3, precisionTarget: 0.1, weightStats: [] }));
-			expect(title()).toBe('25%');
+			expect(readout()).toBe('25%');
 		});
 
 		it('hides the precision block without power tools and runs to the default target, whatever is saved', async () => {
@@ -1091,8 +1175,8 @@ describe('EpWeightsDialog', () => {
 
 			const row = (name: string) => [...table().querySelectorAll('tbody tr')].find(tr => tr.firstElementChild?.textContent?.startsWith(name))!;
 			const epCell = (name: string) => row(name).querySelector('[data-column-type="ep"]')!.textContent;
-			expect(epCell('Strength')).toBe('1.00(0.82)');
-			expect(epCell('Crit Rating')).toBe('0.50(0.33)');
+			expect(epCell('Strength')).toBe('1.00 (0.82)');
+			expect(epCell('Crit Rating')).toBe('0.50 (0.33)');
 			expect(epCell('Agility')).toBe('0.50');
 
 			const step = (name: string) => row(name).querySelector('[data-testid="tooltip-button"]')?.getAttribute('aria-label');

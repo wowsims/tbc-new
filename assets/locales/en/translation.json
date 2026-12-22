@@ -3241,8 +3241,8 @@
 					"title": "Calculate Stat Weights",
 					"ep": "EP",
 					"weights": "Weights",
-					"stats_type": "Stat display type",
-					"show_all_stats": "Show All Stats",
+					"settings": "Settings",
+					"show_as": "Show as:",
 					"dps_tps_reference": "DPS/TPS reference:",
 					"healing_reference": "Healing reference:",
 					"mitigation_reference": "Mitigation reference:",
@@ -3309,6 +3309,7 @@
 					},
 					"not_applicable": "N/A",
 					"simulated_step": "Simulated step: {{step}}",
+					"simulated_step_description": "After a calculation, the help icon next to each stat name gives the simulated step, how far the sim moved that stat to measure it. ± ran it both lower and higher, + only higher.",
 					"column_headers": {
 						"stat": "Stat",
 						"update": "Update",
@@ -3320,6 +3321,10 @@
 						"copy_to_current_ep": "Copy to Current EP",
 						"restore_default_ep": "Restore Default EP",
 						"compute_weighted_ep": "Compute Weighted EP"
+					},
+					"notifications": {
+						"cancelled": "Statweight sim cancelled.",
+						"failed": "Something went wrong calculating your stat weights. Reload the page and try again."
 					},
 					"progress": {
 						"stat_progress": "{{stat}} progress",
