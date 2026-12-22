@@ -8,7 +8,7 @@ import { Gear } from '@sim/proto/gear';
 import { Stats } from '@sim/proto/stats';
 import { describe, expect, it } from 'vitest';
 
-import { CURRENT_ROTATION_SETUP, CURRENT_SETTINGS_SETUP, CURRENT_TALENT_SETUP } from '../../../testing/sim/bulk_compare';
+import { CURRENT_ROTATION_SETUP, CURRENT_SETTINGS_SETUP, CURRENT_TALENT_SETUP } from '../../../../testing/sim/bulk_compare';
 import { changedItemLabels, compareMatrix, gainTint, type MatrixRow } from './compare';
 import { type BulkFinishedRequest, rankEncounterResults } from './results';
 

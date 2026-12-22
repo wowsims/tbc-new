@@ -37,8 +37,8 @@ vi.mock('@sim/bulk/utils', async () => {
 });
 
 const { BulkPickerGroups } = await import('./BulkPickerGroups');
-const { createBulkGearData } = await import('../../model/gear_data');
-const { addBulkItems, loadEquippedBulkItems, seedBulkPickerGroups } = await import('../../model/items');
+const { createBulkGearData } = await import('../../model/gear/gear_data');
+const { addBulkItems, loadEquippedBulkItems, seedBulkPickerGroups } = await import('../../model/gear/items');
 
 const STORE_KEY = 7;
 

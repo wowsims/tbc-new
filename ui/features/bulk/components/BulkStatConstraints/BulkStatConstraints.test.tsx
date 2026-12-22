@@ -9,8 +9,8 @@ import { fireEvent, render } from '@testing-library/react';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import englishTranslations from '../../../../../assets/locales/en/translation.json';
-import { setBulkStatConstraints } from '../../model/settings';
-import { SELECTABLE_STATS } from '../../model/stat_constraint_options';
+import { setBulkStatConstraints } from '../../model/gear/settings';
+import { SELECTABLE_STATS } from '../../model/gear/stat_constraint_options';
 import { BulkStatConstraints } from './BulkStatConstraints';
 
 const STORE_KEY = 5;

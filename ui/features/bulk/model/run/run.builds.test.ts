@@ -23,7 +23,7 @@ import { runConcurrentBulkSim } from '@sim/wasm';
 import { toastManager } from '@ui-kit/Toast';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { memoryEnv } from '../../../testing/sim/memory_env';
+import { memoryEnv } from '../../../../testing/sim/memory_env';
 import { runBulkBatch } from './run';
 
 // The browser's worker pool, or with `native` a native server's, which runs a batch in one call.
@@ -52,7 +52,7 @@ vi.mock('@sim/bulk/reforge_cache', async importOriginal => ({
 		cacheKeysByCandidateIndex: new Map(),
 	})),
 }));
-vi.mock('../../../tracking/utils', () => ({ trackEvent: () => {} }));
+vi.mock('../../../../tracking/utils', () => ({ trackEvent: () => {} }));
 
 const COUNCIL = EncounterProto.create({ duration: 90, targets: [Target.create({ level: 73 })] });
 const TALENTS_KEY = 'saved-talents';

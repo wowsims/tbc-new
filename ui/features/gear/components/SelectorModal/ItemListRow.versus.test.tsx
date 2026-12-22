@@ -15,7 +15,7 @@ import { SelectorModalTabs } from '../../types';
 import { ItemListRow } from './ItemListRow';
 
 vi.mock('@ui-kit/hooks/useActionId', () => ({ useActionId: () => ({ iconUrl: '', name: '', href: '', ready: true }) }));
-vi.mock('@features/bulk/model/items', () => ({ hasBulkItem: () => false, addBulkItem: vi.fn(), removeBulkItem: vi.fn() }));
+vi.mock('@features/bulk/model/gear/items', () => ({ hasBulkItem: () => false, addBulkItem: vi.fn(), removeBulkItem: vi.fn() }));
 vi.mock('./ItemSource', () => ({ ItemSource: () => null }));
 vi.mock('../GearPicker/ItemNoticeIcon', () => ({ ItemNoticeIcon: () => null }));
 

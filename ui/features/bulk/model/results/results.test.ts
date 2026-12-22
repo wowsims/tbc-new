@@ -11,8 +11,8 @@ import { Stats } from '@sim/proto/stats';
 import type { IndividualSimHost } from '@sim/sim_host';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { compareGearSet, CURRENT_ROTATION_SETUP, CURRENT_SETTINGS_SETUP, CURRENT_TALENT_SETUP } from '../../../testing/sim/bulk_compare';
-import { rowGearLabel } from './builds/gear_setups';
+import { compareGearSet, CURRENT_ROTATION_SETUP, CURRENT_SETTINGS_SETUP, CURRENT_TALENT_SETUP } from '../../../../testing/sim/bulk_compare';
+import { rowGearLabel } from '../builds/gear_setups';
 import { type BulkFinishedRequest, bulkResultKey, equipBulkResult, rankEncounterResults } from './results';
 
 vi.mock('@features/settings/model/saved_settings', () => ({ applySavedSettings: vi.fn() }));

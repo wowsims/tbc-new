@@ -13,8 +13,8 @@ import { gearSetupLabel } from '../../model/builds/gear_setups';
 import { rotationLabel } from '../../model/builds/rotations';
 import { settingsLabel } from '../../model/builds/settings_entries';
 import { talentsLabel } from '../../model/builds/talents';
-import { changedItemLabels, compareMatrix, type GainTint, type MatrixCell } from '../../model/compare';
-import { formatBulkDps } from '../../model/format';
+import { changedItemLabels, compareMatrix, type GainTint, type MatrixCell } from '../../model/results/compare';
+import { formatBulkDps } from '../../model/results/format';
 import { type BulkSetupLabels, BulkSetupLines } from '../BulkSetupLabel';
 
 const t = (key: string, options: Record<string, unknown> = {}) => i18n.t(`bulk_tab.compare.${key}`, options);

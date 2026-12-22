@@ -5,7 +5,7 @@ import { Spinner } from '@ui-kit/Spinner';
 import clsx from 'clsx';
 
 import { useBulkProgress } from '../../hooks/useBulkProgress';
-import { bulkRunSteps } from '../../model/run';
+import { bulkRunSteps } from '../../model/run/run';
 
 const COLUMNS = ['encounter', 'settings', 'talents', 'rotation'] as const;
 

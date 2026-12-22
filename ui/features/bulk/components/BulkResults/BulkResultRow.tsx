@@ -22,8 +22,8 @@ import { rowGearLabel } from '../../model/builds/gear_setups';
 import { rotationLabel } from '../../model/builds/rotations';
 import { settingsLabel } from '../../model/builds/settings_entries';
 import { talentsLabel } from '../../model/builds/talents';
-import { type BulkEquipped, bulkResultKey, equipBulkResult } from '../../model/results';
-import { rowIterations } from '../../model/tie_chains';
+import { type BulkEquipped, bulkResultKey, equipBulkResult } from '../../model/results/results';
+import { rowIterations } from '../../model/results/tie_chains';
 import { BulkSetupLabel, type BulkSetupLabels, BulkSetupLines } from '../BulkSetupLabel';
 
 export interface BulkResultRowProps {

@@ -14,16 +14,16 @@ import type { IndividualSimHost } from '@sim/sim_host';
 import { RequestTypes } from '@sim/sim_signal_manager';
 import { toastManager } from '@ui-kit/Toast';
 
-import { trackEvent } from '../../../tracking/utils';
-import { bulkBuildPlan, type BulkBuildStep, bulkBuildStep, bulkBundlePlans, bulkGearSetSetups, bulkPlanRuns, bulkRequestCandidates } from './builds/builds';
-import { bulkBundleRuns, pickableBulkBundleParts } from './builds/bundles';
-import { bulkEncounterRuns, pickableBulkEncounters } from './builds/encounters';
+import { trackEvent } from '../../../../tracking/utils';
+import { bulkBuildPlan, type BulkBuildStep, bulkBuildStep, bulkBundlePlans, bulkGearSetSetups, bulkPlanRuns, bulkRequestCandidates } from '../builds/builds';
+import { bulkBundleRuns, pickableBulkBundleParts } from '../builds/bundles';
+import { bulkEncounterRuns, pickableBulkEncounters } from '../builds/encounters';
+import { createBulkSettingsProto } from '../gear/settings';
+import { bulkRunsBuilds } from '../mode';
+import { type BulkFinishedRequest, rankEncounterResults } from '../results/results';
+import { buildTieChains } from '../results/tie_chains';
 import { runCoreBulkSim as runCoreBulkSimImpl } from './core_sim';
-import { bulkRunsBuilds } from './mode';
 import { BulkProgress, candidateGearProgress, constraintsProgress, simProgress } from './progress';
-import { type BulkFinishedRequest, rankEncounterResults } from './results';
-import { createBulkSettingsProto } from './settings';
-import { buildTieChains } from './tie_chains';
 import { bulkTopResults } from './top_results';
 
 /**

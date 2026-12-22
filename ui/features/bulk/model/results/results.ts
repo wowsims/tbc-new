@@ -6,10 +6,10 @@ import type { IndividualSimHost } from '@sim/sim_host';
 import { batch } from '@sim/state/batch';
 import { BULK_RANKING_TOP_RESULT_ITERATIONS } from '@sim/wasm/bulk_sim/constants_auto_gen';
 
-import { bonusStatsKey, builtGearKey } from './builds/gear_setups';
-import { rotationKey } from './builds/rotations';
-import { settingsContentKey } from './builds/settings_entries';
-import type { runCoreBulkSim } from './core_sim';
+import { bonusStatsKey, builtGearKey } from '../builds/gear_setups';
+import { rotationKey } from '../builds/rotations';
+import { settingsContentKey } from '../builds/settings_entries';
+import type { runCoreBulkSim } from '../run/core_sim';
 import { buildTieChains } from './tie_chains';
 
 type CoreBulkSimResult = Awaited<ReturnType<typeof runCoreBulkSim>>;
