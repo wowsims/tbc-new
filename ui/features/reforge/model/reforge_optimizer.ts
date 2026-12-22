@@ -86,6 +86,42 @@ export interface ReforgeOptimizerModel {
 	applyDefaults(): void;
 }
 
+/** The gems Suggest Gems picks for `config.gear`, from the gem cache if it holds them. Null when none meet the config's stat constraints. */
+export const suggestGems = async (sim: Sim, player: Player<any>, config: ReforgeOptimizeConfig): Promise<Gear | null> => {
+	const cache = ReforgeGearCache.get(player.getPlayerSpec(), player.sim.env);
+	const configHash = await getReforgeConfigHash({
+		player,
+		// THE cache-key contract for the 14-day gem cache. `makeReforgeConfigRequestFields` declares
+		// exactly which player/request state a solve depends on; when a new field that affects solve
+		// output is added to Player or ReforgeOptimizeRequest, it must be reflected there or stale
+		// results are served silently - and an irrelevant field left in busts every user's cache on
+		// unrelated changes. Raid and gear are excluded: those are separate components of the key.
+		reforgeRequest: ReforgeOptimizeRequest.create({ ...makeReforgeConfigRequestFields(config, sim.db) }),
+		raidBuffs: sim.raid.getBuffs(),
+		partyBuffs: player.getParty()?.getBuffs(),
+		debuffs: sim.raid.getDebuffs(),
+	});
+	const frozenItemSlots = config.settings.freezeItemSlots && config.settings.frozenItemSlots.length ? config.settings.frozenItemSlots : undefined;
+	// The equipped gems are part of the cache key because a frozen slot keeps its gems and
+	// the optimizer leaves gems in their sockets when it can, so the result depends on them.
+	const cacheKey = ReforgeGearCache.getKey(getSuggestGemsCacheGearKey(config.gear.asSpec(), frozenItemSlots), configHash);
+	const cachedGear = await cache.get(cacheKey);
+	if (cachedGear) {
+		if (isDevMode()) console.log('Gem optimization: cache hit.');
+		return sim.db.lookupEquipmentSpec(cachedGear);
+	}
+
+	const result = await sim.reforgeOptimize(config);
+	if (result.infeasibleStatConstraints) return null;
+	if (!result.optimizedGear) {
+		throw new Error('Native Go gem optimizer did not return optimized gear.');
+	}
+
+	await cache.setGear(cacheKey, result.optimizedGear);
+
+	return sim.db.lookupEquipmentSpec(result.optimizedGear);
+};
+
 const HYBRID_CASTER_SPECS = [Spec.SpecBalanceDruid, Spec.SpecDpsPriest, Spec.SpecElementalShaman];
 
 export const createReforgeOptimizer = (sim: Sim, player: Player<any>, options: ReforgeOptimizerModelOptions): ReforgeOptimizerModel => {
@@ -142,38 +178,8 @@ export const createReforgeOptimizer = (sim: Sim, player: Player<any>, options: R
 		if (isDevMode()) console.log('Starting backend gem optimization...');
 		previousGear = gear || player.getGear();
 
-		const config = getReforgeOptimizeConfig(previousGear);
-		const cache = ReforgeGearCache.get(player.getPlayerSpec(), player.sim.env);
-		const configHash = await getReforgeConfigHash({
-			player,
-			// THE cache-key contract for the 14-day gem cache. `makeReforgeConfigRequestFields` declares
-			// exactly which player/request state a solve depends on; when a new field that affects solve
-			// output is added to Player or ReforgeOptimizeRequest, it must be reflected there or stale
-			// results are served silently - and an irrelevant field left in busts every user's cache on
-			// unrelated changes. Raid and gear are excluded: those are separate components of the key.
-			reforgeRequest: ReforgeOptimizeRequest.create({ ...makeReforgeConfigRequestFields(config, sim.db) }),
-			raidBuffs: sim.raid.getBuffs(),
-			partyBuffs: player.getParty()?.getBuffs(),
-			debuffs: sim.raid.getDebuffs(),
-		});
-		const frozenItemSlots = config.settings.freezeItemSlots && config.settings.frozenItemSlots.length ? config.settings.frozenItemSlots : undefined;
-		// The equipped gems are part of the cache key because a frozen slot keeps its gems and
-		// the optimizer leaves gems in their sockets when it can, so the result depends on them.
-		const cacheKey = ReforgeGearCache.getKey(getSuggestGemsCacheGearKey(previousGear.asSpec(), frozenItemSlots), configHash);
-		const cachedGear = await cache.get(cacheKey);
-		if (cachedGear) {
-			if (isDevMode()) console.log('Gem optimization: cache hit.');
-			return sim.db.lookupEquipmentSpec(cachedGear);
-		}
-
-		const result = await sim.reforgeOptimize(config);
-		if (!result.optimizedGear) {
-			throw new Error('Native Go gem optimizer did not return optimized gear.');
-		}
-
-		await cache.setGear(cacheKey, result.optimizedGear);
-
-		return sim.db.lookupEquipmentSpec(result.optimizedGear);
+		// Never null: this config holds no stat constraints.
+		return (await suggestGems(sim, player, getReforgeOptimizeConfig(previousGear)))!;
 	};
 
 	const model: ReforgeOptimizerModel = {

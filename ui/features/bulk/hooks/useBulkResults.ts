@@ -4,5 +4,5 @@ import { useBulkState } from './useBulkState';
 
 export const useBulkResults = () => {
 	const { builds } = useBulkMode();
-	return useBulkState(slice => bulkModeResults(builds, slice));
+	return useBulkState(slice => bulkModeResults(builds ? 'builds' : 'gear', slice));
 };

@@ -32,13 +32,14 @@ import {
 } from '@generated/proto/common';
 import { SimDatabase } from '@generated/proto/db';
 import {
+	DatabaseFilters,
 	DungeonDifficulty,
-	RaidFilterOption,
 	SourceFilterOption,
 	UIEnchant as Enchant,
 	UIGem as Gem,
 	UIItem as Item,
 	UIItem_FactionRestriction,
+	UIItemSource as ItemSource,
 } from '@generated/proto/ui';
 
 import * as Mechanics from '../constants/mechanics';
@@ -50,14 +51,14 @@ import { Database } from '../proto/database';
 import { EquippedItem } from '../proto/equipped_item';
 import { Gear, ItemSwapGear } from '../proto/gear';
 import { gemMatchesSocket, isUnrestrictedGem } from '../proto/gems';
-import { canEquipEnchant, canEquipItem, enchantAppliesToItem, getMetaGemEffectEP, isPVPItem } from '../proto/items';
+import { baseIlvl, canEquipEnchant, canEquipItem, enchantAppliesToItem, getMetaGemEffectEP, isPVPItem, itemCarriesStats } from '../proto/items';
 import { migrateOldProto, ProtoConversionMap } from '../proto/proto_migration';
+import { hiddenRaidZoneIdsOf, isRaidZone } from '../proto/raids';
 import { simpleSpecRotationFromJson, specTypeFunctions, withSpec } from '../proto/spec_functions';
 import type { ClassOptions, ClassSpecs, SpecClasses, SpecOptions, SpecRotation, SpecTalents, SpecTypeFunctions } from '../proto/spec_types';
 import { Stats, UnitStat } from '../proto/stats';
 import {
 	ADAMANTITE_SHARPENING_STONE_ID,
-	AL_CATEGORY_HARD_MODE,
 	emptyUnitReference,
 	getTalentTreePoints,
 	newUnitReference,
@@ -87,6 +88,34 @@ export interface SpellStats {
 	data: SpellStatsProto;
 	id: ActionId;
 }
+
+/** The toggle that governs a source, or undefined when none does. */
+const sourceOption = ({ source }: ItemSource): SourceFilterOption | undefined => {
+	switch (source.oneofKind) {
+		case 'crafted':
+			return SourceFilterOption.SourceCrafting;
+		case 'quest':
+			return SourceFilterOption.SourceQuest;
+		case 'rep':
+			return SourceFilterOption.SourceReputation;
+		case 'soldBy':
+			return SourceFilterOption.SourceSoldBy;
+		case 'drop':
+			// The database gives a raid's drops the difficulty of a normal dungeon.
+			if (isRaidZone(source.drop.zoneId)) return SourceFilterOption.SourceRaid;
+			if (source.drop.difficulty == DungeonDifficulty.DifficultyHeroic) return SourceFilterOption.SourceDungeonH;
+			if (source.drop.difficulty == DungeonDifficulty.DifficultyNormal) return SourceFilterOption.SourceDungeon;
+			return undefined;
+		default:
+			return undefined;
+	}
+};
+
+const sourceTicked = (itemSrc: ItemSource, filters: DatabaseFilters, untickedRaidZones: ReadonlySet<number>): boolean => {
+	const option = sourceOption(itemSrc);
+	if (option !== undefined && !filters.sources.includes(option)) return false;
+	return itemSrc.source.oneofKind != 'drop' || !untickedRaidZones.has(itemSrc.source.drop.zoneId);
+};
 
 export class UnitMetadata {
 	private name: string;
@@ -497,6 +526,24 @@ export class Player<SpecType extends Spec> {
 			.filter((suffix): suffix is ItemRandomSuffix => !!suffix && this.computeRandomSuffixEP(suffix) > 0);
 	}
 
+	// The suffix an item equips with when Upgrades adds it: the one with the highest EP, the first on a tie.
+	getBestRandomSuffix(item: Item): ItemRandomSuffix | null {
+		let best: ItemRandomSuffix | null = null;
+		let bestEP = -Infinity;
+		for (const suffix of this.rollableSuffixes(item)) {
+			const ep = this.computeRandomSuffixEP(suffix);
+			if (ep > bestEP) {
+				best = suffix;
+				bestEP = ep;
+			}
+		}
+		return best;
+	}
+
+	private rollableSuffixes(item: Item): Array<ItemRandomSuffix> {
+		return item.randomSuffixOptions.map(id => this.sim.db.getRandomSuffixById(id)).filter((suffix): suffix is ItemRandomSuffix => !!suffix);
+	}
+
 	// Returns all enchants that this player can wear in the given slot.
 	getEnchants(slot: ItemSlot): Array<Enchant> {
 		return this.sim.db.getEnchants(slot).filter(enchant => canEquipEnchant(enchant, this.playerSpec, this.hasProfession(Profession.Enchanting)));
@@ -512,14 +559,15 @@ export class Player<SpecType extends Spec> {
 	}
 
 	setEpWeights(newEpWeights: Stats) {
-		this.patch('epWeights', newEpWeights);
-
+		// Cleared first, since what subscribes to the weights reads the EP again as soon as they change.
 		this.gemEPCache = new Map();
 		this.enchantEPCache = new Map();
 		this.randomSuffixEPCache = new Map();
 		for (let i = 0; i < ItemSlot.ItemSlotRanged + 1; ++i) {
 			this.itemEPCache[i] = new Map();
 		}
+
+		this.patch('epWeights', newEpWeights);
 	}
 
 	getDefaultEpRatios(isTankSpec: boolean, isHealingSpec: boolean): Array<number> {
@@ -1208,32 +1256,48 @@ export class Player<SpecType extends Spec> {
 
 	static WEAPON_SLOTS: Array<ItemSlot> = [ItemSlot.ItemSlotMainHand, ItemSlot.ItemSlotOffHand];
 
-	static readonly DIFFICULTY_SRCS: Partial<Record<SourceFilterOption, DungeonDifficulty>> = {
-		[SourceFilterOption.SourceDungeon]: DungeonDifficulty.DifficultyNormal,
-		[SourceFilterOption.SourceDungeonH]: DungeonDifficulty.DifficultyHeroic,
-		[SourceFilterOption.SourceRaidRF]: DungeonDifficulty.DifficultyRaid25RF,
-		[SourceFilterOption.SourceRaid]: DungeonDifficulty.DifficultyRaid25,
-		[SourceFilterOption.SourceRaidH]: DungeonDifficulty.DifficultyRaid25H,
-		[SourceFilterOption.SourceRaidFlex]: DungeonDifficulty.DifficultyRaidFlex,
-	};
+	/** The Filters menu's Min ilvl and Max ilvl. A 0 leaves a bound unset. */
+	static passesLevelFilters(item: Item, { minIlvl, maxIlvl }: Pick<DatabaseFilters, 'minIlvl' | 'maxIlvl'>): boolean {
+		return (minIlvl == 0 || baseIlvl(item) >= minIlvl) && (maxIlvl == 0 || baseIlvl(item) <= maxIlvl);
+	}
 
-	static readonly HEROIC_TO_NORMAL: Partial<Record<DungeonDifficulty, DungeonDifficulty>> = {
-		[DungeonDifficulty.DifficultyHeroic]: DungeonDifficulty.DifficultyNormal,
-		[DungeonDifficulty.DifficultyRaid10H]: DungeonDifficulty.DifficultyRaid10,
-		[DungeonDifficulty.DifficultyRaid25H]: DungeonDifficulty.DifficultyRaid25,
-	};
+	/**
+	 * The Filters menu's level, bonus, quality, stat, armor, weapon and ranged checks for an item listed under `slot`.
+	 * `suffixesOf` gives the random suffixes the item can roll, read only while a stat is picked.
+	 */
+	static passesItemFilters(item: Item, filters: DatabaseFilters, slot: ItemSlot, suffixesOf: (item: Item) => ReadonlyArray<ItemRandomSuffix>): boolean {
+		if (!Player.passesLevelFilters(item, filters)) return false;
 
-	static readonly RAID_IDS: Partial<Record<RaidFilterOption, number>> = {
-		[RaidFilterOption.RaidKara]: 3457,
-		[RaidFilterOption.RaidGruul]: 3923,
-		[RaidFilterOption.RaidMag]: 3836,
-		[RaidFilterOption.RaidTK]: 3845,
-		[RaidFilterOption.RaidSSC]: 3607,
-		[RaidFilterOption.RaidMH]: 3606,
-		[RaidFilterOption.RaidBT]: 3959,
-		[RaidFilterOption.RaidZA]: 3805,
-		[RaidFilterOption.RaidSWP]: 4075,
-	};
+		// A picked mob type narrows the list to the items with a bonus against a picked one.
+		if (filters.mobTypes.length && !item.mobTypes.some(mobType => filters.mobTypes.includes(mobType))) return false;
+
+		if (filters.itemQualities.length && !filters.itemQualities.includes(item.quality)) return false;
+
+		if (filters.itemStats.length && !itemCarriesStats(item, suffixesOf(item), filters.itemStats)) return false;
+
+		if (Player.ARMOR_SLOTS.includes(slot)) return filters.armorTypes.includes(item.armorType);
+
+		if (Player.WEAPON_SLOTS.includes(slot)) {
+			const minSpeed = slot == ItemSlot.ItemSlotMainHand ? filters.minMhWeaponSpeed : filters.minOhWeaponSpeed;
+			const maxSpeed = slot == ItemSlot.ItemSlotMainHand ? filters.maxMhWeaponSpeed : filters.maxOhWeaponSpeed;
+			return (
+				filters.weaponTypes.includes(item.weaponType) &&
+				!(minSpeed > 0 && item.weaponSpeed < minSpeed) &&
+				!(maxSpeed > 0 && item.weaponSpeed > maxSpeed)
+			);
+		}
+
+		if (slot == ItemSlot.ItemSlotRanged) {
+			const { minRangedWeaponSpeed: minSpeed, maxRangedWeaponSpeed: maxSpeed } = filters;
+			return (
+				filters.rangedWeaponTypes.includes(item.rangedWeaponType) &&
+				!(minSpeed > 0 && item.weaponSpeed < minSpeed) &&
+				!(maxSpeed > 0 && item.weaponSpeed > maxSpeed)
+			);
+		}
+
+		return true;
+	}
 
 	filterItemData<T>(itemData: Array<T>, getItemFunc: (val: T) => Item, slot: ItemSlot): Array<T> {
 		const filters = this.sim.getFilters();
@@ -1242,16 +1306,10 @@ export class Player<SpecType extends Spec> {
 			return itemData.filter(itemElem => filterFunc(getItemFunc(itemElem)));
 		};
 
-		if (filters.minIlvl != 0) {
-			itemData = filterItems(itemData, item => (item.scalingOptions?.[0].ilvl || item.ilvl) >= filters.minIlvl);
-		}
-		if (filters.maxIlvl != 0) {
-			itemData = filterItems(itemData, item => (item.scalingOptions?.[0].ilvl || item.ilvl) <= filters.maxIlvl);
-		}
+		itemData = filterItems(itemData, item => Player.passesItemFilters(item, filters, slot, suffixed => this.rollableSuffixes(suffixed)));
 
-		// A picked mob type narrows the list to the items with a bonus against a picked one.
-		if (filters.mobTypes.length) {
-			itemData = filterItems(itemData, item => item.mobTypes.some(mobType => filters.mobTypes.includes(mobType)));
+		if (Player.WEAPON_SLOTS.includes(slot)) {
+			itemData = filterItems(itemData, item => (item.handType == HandType.HandTypeTwoHand ? filters.twoHandedWeapons : filters.oneHandedWeapons));
 		}
 
 		if (filters.factionRestriction != UIItem_FactionRestriction.UNSPECIFIED) {
@@ -1261,106 +1319,15 @@ export class Player<SpecType extends Spec> {
 			);
 		}
 
-		if (!filters.sources.includes(SourceFilterOption.SourceSoldBy)) {
-			itemData = filterItems(itemData, item => !item.sources.some(itemSrc => itemSrc.source.oneofKind == 'soldBy'));
-		}
-		if (!filters.sources.includes(SourceFilterOption.SourceCrafting)) {
-			itemData = filterItems(itemData, item => !item.sources.some(itemSrc => itemSrc.source.oneofKind == 'crafted'));
-		}
-		if (!filters.sources.includes(SourceFilterOption.SourceQuest)) {
-			itemData = filterItems(itemData, item => !item.sources.some(itemSrc => itemSrc.source.oneofKind == 'quest'));
-		}
-		if (!filters.sources.includes(SourceFilterOption.SourceReputation)) {
-			itemData = filterItems(itemData, item => !item.sources.some(itemSrc => itemSrc.source.oneofKind == 'rep'));
-		}
-		if (!filters.sources.includes(SourceFilterOption.SourcePvp)) {
-			itemData = filterItems(itemData, item => !isPVPItem(item));
-		}
-
-		for (const [srcOptionStr, difficulty] of Object.entries(Player.DIFFICULTY_SRCS)) {
-			const srcOption = parseInt(srcOptionStr) as SourceFilterOption;
-
-			if (!filters.sources.includes(srcOption)) {
-				itemData = filterItems(
-					itemData,
-					item => !item.sources.some(itemSrc => itemSrc.source.oneofKind == 'drop' && itemSrc.source.drop.difficulty == difficulty),
-				);
-
-				if (difficulty == DungeonDifficulty.DifficultyRaid10H || difficulty == DungeonDifficulty.DifficultyRaid25H) {
-					const normalDifficulty = Player.HEROIC_TO_NORMAL[difficulty];
-					itemData = filterItems(
-						itemData,
-						item =>
-							!item.sources.some(
-								itemSrc =>
-									itemSrc.source.oneofKind == 'drop' &&
-									itemSrc.source.drop.difficulty == normalDifficulty &&
-									itemSrc.source.drop.category == AL_CATEGORY_HARD_MODE,
-							),
-					);
-				}
-			}
-		}
-
-		for (const [raidOptionStr, zoneId] of Object.entries(Player.RAID_IDS)) {
-			const raidOption = parseInt(raidOptionStr) as RaidFilterOption;
-			if (!filters.raids.includes(raidOption)) {
-				itemData = filterItems(
-					itemData,
-					item => !item.sources.some(itemSrc => itemSrc.source.oneofKind == 'drop' && itemSrc.source.drop.zoneId == zoneId),
-				);
-			}
-		}
-
-		if (Player.ARMOR_SLOTS.includes(slot)) {
-			itemData = filterItems(itemData, item => {
-				if (!filters.armorTypes.includes(item.armorType)) {
-					return false;
-				}
-
-				return true;
-			});
-		} else if (Player.WEAPON_SLOTS.includes(slot)) {
-			itemData = filterItems(itemData, item => {
-				if (!filters.weaponTypes.includes(item.weaponType)) {
-					return false;
-				}
-				if (!filters.oneHandedWeapons && item.handType != HandType.HandTypeTwoHand) {
-					return false;
-				}
-				if (!filters.twoHandedWeapons && item.handType == HandType.HandTypeTwoHand) {
-					return false;
-				}
-
-				const minSpeed = slot == ItemSlot.ItemSlotMainHand ? filters.minMhWeaponSpeed : filters.minOhWeaponSpeed;
-				const maxSpeed = slot == ItemSlot.ItemSlotMainHand ? filters.maxMhWeaponSpeed : filters.maxOhWeaponSpeed;
-				if (minSpeed > 0 && item.weaponSpeed < minSpeed) {
-					return false;
-				}
-				if (maxSpeed > 0 && item.weaponSpeed > maxSpeed) {
-					return false;
-				}
-
-				return true;
-			});
-		} else if (slot == ItemSlot.ItemSlotRanged) {
-			itemData = filterItems(itemData, item => {
-				if (!filters.rangedWeaponTypes.includes(item.rangedWeaponType)) {
-					return false;
-				}
-
-				const minSpeed = filters.minRangedWeaponSpeed;
-				const maxSpeed = filters.maxRangedWeaponSpeed;
-				if (minSpeed > 0 && item.weaponSpeed < minSpeed) {
-					return false;
-				}
-				if (maxSpeed > 0 && item.weaponSpeed > maxSpeed) {
-					return false;
-				}
-
-				return true;
-			});
-		}
+		// An item shows while one of its sources counts as ticked: its kind is ticked and, for a drop in a raid zone, that raid
+		// is ticked too. PvP is a tag rather than a place, so unticking PvP hides every PvP item whatever its other sources.
+		const pvpTicked = filters.sources.includes(SourceFilterOption.SourcePvp);
+		// TODO(upgrades): package 5. Read hiddenRaidZoneIds alone once Sim.fromProto carries an old raids list into it.
+		const untickedRaidZones = new Set([...filters.hiddenRaidZoneIds, ...hiddenRaidZoneIdsOf(filters.raids)]);
+		itemData = filterItems(itemData, item => {
+			if (!pvpTicked && isPVPItem(item)) return false;
+			return !item.sources.length || item.sources.some(itemSrc => sourceTicked(itemSrc, filters, untickedRaidZones));
+		});
 
 		return itemData;
 	}

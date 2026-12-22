@@ -7,9 +7,10 @@ import type { Player } from '@sim/player/player';
 import type { PresetEncounter } from '@sim/presets/types';
 import { bulkState, patchBulkState, storeBulkEncounters } from '@sim/settings/bulk_settings';
 import type { IndividualSimHost } from '@sim/sim_host';
+import { keyedOnce } from '@sim/utils/collections';
 import { formatDurationSeconds } from '@sim/utils/format';
 
-import { checkedRefsAfter, keyedOnce, sameRef, storedSavedData } from './saved_refs';
+import { checkedRefsAfter, sameRef, storedSavedData } from './saved_refs';
 
 export interface BulkEncounterEntry {
 	ref: BulkEncounterRef;

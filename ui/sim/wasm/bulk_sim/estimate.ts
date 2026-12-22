@@ -22,3 +22,11 @@ export const estimateBulkSimIterations = (candidateCount: number, topResults: nu
 	}
 	return iterations + (shown + 1) * (BULK_RANKING_TOP_RESULT_ITERATIONS - BULK_RANKING_RESULT_FLOOR_ITERATIONS);
 };
+
+/**
+ * The iterations a rank_to_baseline run of `candidateCount` candidates is expected to run, every lane together: every
+ * candidate and the baseline to the result floor, and the baseline on to BULK_RANKING_TOP_RESULT_ITERATIONS. The formula
+ * of estimateRankToBaselineIterations in sim/core/bulk/estimate.go.
+ */
+export const estimateRankToBaselineIterations = (candidateCount: number): number =>
+	candidateCount * BULK_RANKING_RESULT_FLOOR_ITERATIONS + BULK_RANKING_TOP_RESULT_ITERATIONS;

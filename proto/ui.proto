@@ -42,6 +42,15 @@ message UINPC {
 	int32 zone_id = 3;
 }
 
+// ItemSparse.Bonding, in the game files' numbering.
+enum BindType {
+	BindTypeNone = 0;
+	BindTypeOnPickup = 1;
+	BindTypeOnEquip = 2;
+	BindTypeOnUse = 3;
+	BindTypeQuest = 4;
+}
+
 // Contains all information about an Item needed by the UI.
 // Generally this will include everything needed by the sim, plus some
 // additional data for displaying / filtering.
@@ -101,6 +110,10 @@ message UIItem {
 	// The mob types the item's effects name: a stat bonus, proc or on-use that only counts against them,
 	// or is stronger against them. The gear picker filters by them.
 	repeated MobType mob_types = 38;
+	BindType bind_type = 42; // Unset means the item does not bind.
+	// The stats the item's effects grant: static, proc or on-use, a conditional one included. The gear picker's stat
+	// filter counts these beside the item's own stats.
+	repeated Stat effect_stats = 43;
 }
 
 enum Expansion {
@@ -143,16 +156,25 @@ enum RepLevel {
 // Use the faction ID for the field index
 enum RepFaction {
 	RepFactionUnknown = 0;
+	RepFactionTheAldor = 932;
 	RepFactionTheConsortium = 933;
+	RepFactionTheScryers = 934;
+	RepFactionTheShaTar = 935;
 	RepFactionTheMagHar = 941;
 	RepFactionCenarionExpedition = 942;
 	RepFactionHonorHold = 946;
 	RepFactionThrallmar = 947;
+	RepFactionTheVioletEye = 967;
 	RepFactionSporeggar = 970;
 	RepFactionKurenai = 978;
+	RepFactionKeepersOfTime = 989;
+	RepFactionScaleOfTheSands = 990;
+	RepFactionLowerCity = 1011;
 	RepFactionAshtongueDeathsworn = 1012;
 	RepFactionNetherwing = 1015;
+	RepFactionShatariSkyguard = 1031;
 	RepFactionOgriLa = 1038;
+	RepFactionShatteredSunOffensive = 1077;
 }
 
 message UIItemSource {
@@ -178,11 +200,14 @@ message DropSource {
 message QuestSource {
 	int32 id = 1;
 	string name = 2;
+	Faction faction = 3; // The side that may take it; Unknown is both.
+	int32 zone_id = 4;   // The quest's AreaTable zone, or a negative QuestSort id; 0 is unknown.
 }
 message SoldBySource {
 	int32 npc_id = 1;
 	string npc_name = 2;
 	int32 zone_id = 3;
+	Faction faction = 4; // The side the vendor sells to; Unknown is both.
 }
 message RepSource {
 	RepFaction rep_faction_id = 1;
@@ -304,6 +329,14 @@ message DatabaseFilters {
 	// With any set, the item list shows only the items with an effect that names one of them
 	// (UIItem.mob_types). Empty hides none.
 	repeated MobType mob_types = 30;
+	// With any set, the item list shows only the items that carry every one of these stats, from their own stats, their
+	// effects (UIItem.effect_stats) or one of their random suffixes. Empty hides none.
+	repeated Stat item_stats = 33;
+	// With any set, the item list shows only the items of one of these qualities. Empty hides none.
+	repeated ItemQuality item_qualities = 35;
+	// The raid zones whose drops the item list hides; empty hides none, so a new raid shows ticked. `raids` (18) is then
+	// read only to carry a list saved before this field into it, and never written.
+	repeated int32 hidden_raid_zone_ids = 36;
 }
 
 message SimSettings {
@@ -350,6 +383,7 @@ message IndividualSimSettings {
 	bool has_dps_ref_stat = 19;
 	bool has_heal_ref_stat = 20;
 	bool has_tank_ref_stat = 21;
+	BulkSelection batch = 23; // Only a JSON or SIML export writes it. Links and the saved settings never carry it.
 }
 
 // Local storage data for gear settings.
@@ -507,6 +541,62 @@ message BulkEncounterSelection {
 message BulkTopResults {
 	int32 gear = 1;
 	int32 builds = 2;
+}
+
+// The checked presets are unioned per slot into BulkSettings.enchants.
+message BulkEnchantPreset {
+	string name = 1;
+	repeated BulkEnchantSlotOptions slots = 2;
+	bool checked = 3;
+}
+
+// Local storage data for the bulk sim's enchant presets.
+message BulkEnchantPresets {
+	repeated BulkEnchantPreset presets = 1;
+}
+
+// Local storage data for the enchant presets the bulk sim runs every gear set with in Builds mode, by name. Separate
+// from BulkEnchantPreset.checked, which picks the enchants Drops and Combinations try.
+message BulkEnchantPresetSelection {
+	repeated string names = 1;
+}
+
+// Local storage data for the metric Combinations and Builds each rank on. Drops keeps its own in BulkDropsSettings.
+message BulkRankingMetrics {
+	PrecisionMetric gear = 1;
+	PrecisionMetric builds = 2;
+}
+
+// Local storage data for Drops mode. The view and both orders hold a value of the lists in
+// ui/sim/state/sim_store.ts; an empty or unknown one loads as its default.
+message BulkDropsSettings {
+	repeated string sources = 1; // The selected leaf keys, sorted.
+	repeated int32 excluded = 2; // The item ids deselected under them, sorted.
+	string view = 3;
+	string order = 4;
+	string item_order = 5;
+	DatabaseFilters filters = 6; // Unset, the items dialog shows the class defaults.
+	bool combined_gain = 7;
+	double target = 8; // The Target ± in percent; 0 or below loads as the default.
+	PrecisionMetric metric = 9;
+}
+
+// The Drops selection a JSON or SIML export carries.
+message BulkDropsSelection {
+	repeated string sources = 1;
+	repeated int32 excluded_item_ids = 2;
+}
+
+// The items Combinations sims, as a JSON or SIML export carries them.
+message BulkCombinationsSelection {
+	repeated ItemSpec items = 1;
+}
+
+// The batch tab's selection in a JSON or SIML export. An import applies each part the file holds and leaves an absent one as it is.
+message BulkSelection {
+	BulkDropsSelection drops = 1;
+	BulkCombinationsSelection combinations = 2;
+	BulkEnchantPresets enchant_presets = 3;
 }
 
 // Local storage data for a saved encounter.

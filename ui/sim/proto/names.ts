@@ -186,30 +186,48 @@ export const REP_LEVEL_NAMES: Record<RepLevel, string> = {
 
 export const REP_FACTION_NAMES: Record<RepFaction, string> = {
 	[RepFaction.RepFactionUnknown]: 'Unknown',
+	[RepFaction.RepFactionTheAldor]: 'The Aldor',
 	[RepFaction.RepFactionTheConsortium]: 'The Consortium',
+	[RepFaction.RepFactionTheScryers]: 'The Scryers',
+	[RepFaction.RepFactionTheShaTar]: "The Sha'tar",
 	[RepFaction.RepFactionTheMagHar]: "The Mag'har",
 	[RepFaction.RepFactionCenarionExpedition]: 'Cenarion Expedition',
 	[RepFaction.RepFactionHonorHold]: 'Honor Hold',
 	[RepFaction.RepFactionThrallmar]: 'Thrallmar',
+	[RepFaction.RepFactionTheVioletEye]: 'The Violet Eye',
 	[RepFaction.RepFactionSporeggar]: 'Sporeggar',
 	[RepFaction.RepFactionKurenai]: 'Kurenai',
+	[RepFaction.RepFactionKeepersOfTime]: 'Keepers of Time',
+	[RepFaction.RepFactionScaleOfTheSands]: 'The Scale of the Sands',
+	[RepFaction.RepFactionLowerCity]: 'Lower City',
 	[RepFaction.RepFactionAshtongueDeathsworn]: 'Ashtongue Deathsworn',
 	[RepFaction.RepFactionNetherwing]: 'Netherwing',
+	[RepFaction.RepFactionShatariSkyguard]: "Sha'tari Skyguard",
 	[RepFaction.RepFactionOgriLa]: "Ogri'la",
+	[RepFaction.RepFactionShatteredSunOffensive]: 'Shattered Sun Offensive',
 };
 
 export const REP_FACTION_QUARTERMASTERS: Record<RepFaction, number> = {
 	[RepFaction.RepFactionUnknown]: 0,
+	[RepFaction.RepFactionTheAldor]: 19321,
 	[RepFaction.RepFactionTheConsortium]: 20242,
+	[RepFaction.RepFactionTheScryers]: 19331,
+	[RepFaction.RepFactionTheShaTar]: 21432,
 	[RepFaction.RepFactionTheMagHar]: 20241,
 	[RepFaction.RepFactionCenarionExpedition]: 17904,
 	[RepFaction.RepFactionHonorHold]: 17657,
 	[RepFaction.RepFactionThrallmar]: 17585,
+	[RepFaction.RepFactionTheVioletEye]: 18255,
 	[RepFaction.RepFactionSporeggar]: 18382,
 	[RepFaction.RepFactionKurenai]: 20240,
+	[RepFaction.RepFactionKeepersOfTime]: 21643,
+	[RepFaction.RepFactionScaleOfTheSands]: 23437,
+	[RepFaction.RepFactionLowerCity]: 21655,
 	[RepFaction.RepFactionAshtongueDeathsworn]: 23159,
 	[RepFaction.RepFactionNetherwing]: 23489,
+	[RepFaction.RepFactionShatariSkyguard]: 23367,
 	[RepFaction.RepFactionOgriLa]: 23428,
+	[RepFaction.RepFactionShatteredSunOffensive]: 25032,
 };
 
 export const statCapTypeNames = new Map<StatCapType, string>([

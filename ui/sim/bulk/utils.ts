@@ -1,10 +1,11 @@
 import { BulkRankingStep, BulkSimResult, DistributionMetrics } from '@generated/proto/api';
-import { ItemSlot, WeaponType } from '@generated/proto/common';
+import { ItemSlot, Spec, WeaponType } from '@generated/proto/common';
+import type { UIItem } from '@generated/proto/ui';
 
 import { getClassWeaponTypes, isSpecDualWieldCapable } from '../player/classes/capabilities';
 import type { Player } from '../player/player';
 import { Gear } from '../proto/gear';
-import { getGearIdentityKey, getGearKeyWithGems } from '../proto/items';
+import { getEligibleItemSlots, getGearIdentityKey, getGearKeyWithGems } from '../proto/items';
 import {
 	BULK_SIM_ITEM_SLOT_TO_ITEM_SLOT_PAIRS,
 	BULK_SIM_ITEM_SLOT_TO_SINGLE_ITEM_SLOT,
@@ -27,6 +28,31 @@ export const getBulkPlayerCanDualWield = (player: Player<any>): boolean => {
 	// the backend rejects its melee candidates through the same weapon table.
 	return isSpecDualWieldCapable(player.getSpec()) && getClassWeaponTypes(player.getClass()).length > 0;
 };
+
+export interface BulkHands {
+	canDualWield: boolean;
+	splitsOffHand: boolean;
+}
+
+export const getBulkPlayerHands = (player: Player<any>): BulkHands => ({
+	canDualWield: getBulkPlayerCanDualWield(player),
+	// Protection Warrior alone lists the items only its off hand holds, shields above all, apart from its weapons.
+	splitsOffHand: player.getSpec() === Spec.SpecProtectionWarrior,
+});
+
+export const getBulkItemSlot = (item: UIItem, slot: ItemSlot, hands: BulkHands): BulkSimItemSlot =>
+	hands.splitsOffHand && slot === ItemSlot.ItemSlotOffHand && !getEligibleItemSlots(item).includes(ItemSlot.ItemSlotMainHand)
+		? BulkSimItemSlot.ItemSlotOffHand
+		: getBulkItemSlotFromSlot(slot, hands.canDualWield);
+
+// Groups go in enum order. Where the off hand splits, Weapons take the main hand's place, before Off Hand and Ranged.
+const bulkSlotRank = (bulkSlot: BulkSimItemSlot, hands: BulkHands): number =>
+	hands.splitsOffHand && bulkSlot === BulkSimItemSlot.ItemSlotHandWeapon ? BulkSimItemSlot.ItemSlotMainHand : bulkSlot;
+
+export const compareBulkSlots =
+	(hands: BulkHands) =>
+	(a: BulkSimItemSlot, b: BulkSimItemSlot): number =>
+		bulkSlotRank(a, hands) - bulkSlotRank(b, hands);
 
 const TWO_HAND_ONLY_WEAPON_TYPES: WeaponType[] = [WeaponType.WeaponTypePolearm, WeaponType.WeaponTypeStaff];
 

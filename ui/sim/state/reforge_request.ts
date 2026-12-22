@@ -1,7 +1,7 @@
 // Reforge-solve request/cache-key helpers, extracted from the ReforgeOptimizer
 // component so the domain layer (sim.ts, bulk sim, reforge cache) does not
 // depend on the view layer.
-import { Player as PlayerProtoMessageType, ReforgeOptimizeMode, ReforgeOptimizeRequest } from '@generated/proto/api';
+import { BulkStatConstraint, Player as PlayerProtoMessageType, ReforgeOptimizeMode, ReforgeOptimizeRequest } from '@generated/proto/api';
 import { ConsumesSpec, Debuffs, GemColor, IndividualBuffs, ItemQuality, ItemSwap, PartyBuffs, Profession, RaidBuffs, UnitStats } from '@generated/proto/common';
 import { SavedSettings, UIGem as Gem } from '@generated/proto/ui';
 
@@ -127,6 +127,7 @@ export function makeReforgeConfigRequestFields(config: ReforgeOptimizeConfig, db
 		preCapEpWeights: config.preCapEPWeights.toProto(),
 		undershootCaps: config.undershootCaps.toProto(),
 		settings: config.settings,
+		statConstraints: (config.statConstraints ?? []).map(constraint => BulkStatConstraint.clone(constraint)),
 		softCaps: config.softCaps.map(softCap => ({
 			unitStat: softCap.unitStat.toProto(),
 			breakpoints: softCap.breakpoints.slice(),

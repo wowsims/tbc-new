@@ -10,6 +10,7 @@ import { watchAndRun } from 'vite-plugin-watch-and-run';
 import { checker } from 'vite-plugin-checker';
 import i18nextLoader from 'vite-plugin-i18next-loader';
 
+import { readBuildInfo } from './tools/vite/build_info.mts';
 import { simlPlugin } from './tools/vite/siml.mts';
 import { SPEC_PAGE_TEMPLATE, specPages } from './tools/vite/spec_pages.mts';
 
@@ -30,6 +31,7 @@ export const UI_ALIASES: Record<string, string> = {
 	'@app': path.resolve(BASE_PATH, 'app'),
 	'@specs': path.resolve(BASE_PATH, 'specs'),
 	'@i18n': path.resolve(BASE_PATH, 'i18n'),
+	'@testing': path.resolve(BASE_PATH, 'testing'),
 };
 
 function serveExternalAssets() {
@@ -166,6 +168,10 @@ export default defineConfig(({ command, mode }) => {
 				enableBuild: false,
 			}),
 		],
+		// The release this page is (tools/vite/build_info.mts), whose commit also keys the Drops cache.
+		define: {
+			'import.meta.env.VITE_BUILD_INFO': JSON.stringify(readBuildInfo(__dirname)),
+		},
 		oxc: {
 			jsx: {
 				runtime: 'automatic',

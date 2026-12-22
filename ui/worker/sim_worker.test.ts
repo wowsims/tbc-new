@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { WorkerReceiveMessage, WorkerSendMessage } from './types';
+import { SimRequest, type WorkerReceiveMessage, type WorkerSendMessage } from './types';
 
 // The wasm exports sim_worker.ts hands to its WorkerInterface, which the Go runtime defines as globals.
 const WASM_EXPORTS = [
@@ -21,6 +21,9 @@ const WASM_EXPORTS = [
 	'roundDecide',
 	'resolvePresims',
 	'abortById',
+	'simlNames',
+	'simlParse',
+	'simlPrint',
 	'bulkRankingOpen',
 	'bulkRankingDecide',
 	'bulkRankingClose',
@@ -57,10 +60,12 @@ const boot = async () => {
 	await import('./sim_worker');
 	listeners.forEach(listener => listener({ data: { msg: 'wasmModule', module: {} as WebAssembly.Module } }));
 	await vi.waitFor(() => expect(posted.map(message => message.msg)).toContain('ready'));
-	return { posted, exit: () => exit() };
+	const send = (message: Partial<WorkerReceiveMessage>) => listeners.forEach(listener => listener({ data: message as WorkerReceiveMessage }));
+	return { posted, exit: () => exit(), send };
 };
 
 afterEach(() => {
+	vi.resetModules();
 	vi.unstubAllGlobals();
 	vi.restoreAllMocks();
 });
@@ -75,5 +80,30 @@ describe('sim_worker', () => {
 		exit();
 
 		await vi.waitFor(() => expect(posted.map(message => message.msg)).toContain('stopped'));
+	});
+
+	it('hands the sim its name table before the first SIML request, once, and again after a fetch that failed', async () => {
+		const { posted, send } = await boot();
+		const answered = (id: string) => vi.waitFor(() => expect(posted.map(message => message.id)).toContain(id));
+		const table = new Uint8Array([1, 2]);
+		const fetchTable = vi.fn().mockResolvedValueOnce({ ok: false, status: 503 });
+		fetchTable.mockResolvedValue({ ok: true, arrayBuffer: () => Promise.resolve(table.buffer) });
+		vi.stubGlobal('fetch', fetchTable);
+		const { simlNames, simlParse } = globalThis as unknown as Record<string, ReturnType<typeof vi.fn>>;
+		simlNames.mockReturnValue('');
+		simlParse.mockImplementation(() => new Uint8Array([simlNames.mock.calls.length]));
+
+		send({ msg: SimRequest.simlParse, id: 'failed', inputData: new Uint8Array() });
+		await answered('failed');
+		expect(simlParse).not.toHaveBeenCalled();
+
+		send({ msg: SimRequest.simlParse, id: 'first', inputData: new Uint8Array() });
+		await answered('first');
+		send({ msg: SimRequest.simlPrint, id: 'second', inputData: new Uint8Array() });
+		await answered('second');
+
+		expect(simlNames.mock.calls).toEqual([[table]]);
+		expect(posted.find(message => message.id === 'first')).toMatchObject({ outputData: new Uint8Array([1]) });
+		expect(fetchTable).toHaveBeenCalledTimes(2);
 	});
 });

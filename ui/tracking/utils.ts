@@ -22,3 +22,15 @@ export const trackEvent = ({ action, category, label, value, additionalData }: T
 		...additionalData,
 	});
 };
+
+/** A finished run: the outcome as its label, its whole seconds as the value and as duration_s, an error cut to 100 characters. */
+export const trackSimOutcome = (category: string, label: string, startedAt: number, error?: string, additionalData?: Record<string, string | number>) => {
+	const seconds = Math.ceil((Date.now() - startedAt) / 1000);
+	trackEvent({
+		action: 'sim',
+		category,
+		label,
+		value: seconds,
+		additionalData: { ...additionalData, duration_s: seconds, ...(error !== undefined && { error: error.slice(0, 100) }) },
+	});
+};

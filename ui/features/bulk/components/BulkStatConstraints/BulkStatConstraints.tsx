@@ -9,7 +9,7 @@ import { Icon } from '@ui-kit/Icon';
 import { useEffect, useState } from 'react';
 
 import { useBulkState } from '../../hooks/useBulkState';
-import { setBulkStatConstraints } from '../../model/settings';
+import { setBulkStatConstraints } from '../../model/gear/settings';
 import {
 	constraintUnitStat,
 	SELECTABLE_STATS,
@@ -19,7 +19,7 @@ import {
 	unitStatFromOptionValue,
 	unitStatOptionValue,
 	withConstraintUnitStat,
-} from '../../model/stat_constraint_options';
+} from '../../model/gear/stat_constraint_options';
 
 /**
  * The batch's stat constraints: one row per constraint, each a stat, an operator and a threshold,

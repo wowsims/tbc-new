@@ -15,7 +15,7 @@ interface BulkEncounterResultRow {
 	gain: string | null;
 }
 
-const t = (key: string) => i18n.t(`bulk_tab.results.${key}`);
+const t = (key: string, options: Record<string, unknown> = {}) => i18n.t(`bulk_tab.results.${key}`, options);
 
 const resultRow = (entry: BulkEncounterResultsEntry): BulkEncounterResultRow => {
 	const { chains, originalGearResults, referenceIsCurrent } = entry.results;
@@ -46,7 +46,9 @@ export const BulkEncounterResults = ({ selected, onSelect, footer }: BulkEncount
 	return (
 		<div className="mb-6 grid gap-2 border border-border p-4" data-testid="bulk-encounter-results">
 			<h6 className="mb-0">{t('encounters')}</h6>
-			<p className="mb-0 text-sm">{t(gains ? 'encounters_caption' : 'encounters_caption_best')}</p>
+			<p className="mb-0 text-sm">
+				{t(gains ? 'encounters_caption' : 'encounters_caption_best', { metric: i18n.t('sidebar.results.metrics.dps.label') })}
+			</p>
 			<div role="group" aria-label={t('encounters')} className="flex flex-wrap gap-2">
 				{results.map(resultRow).map((row, index) => (
 					<Button

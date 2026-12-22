@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { roundSecondsRemaining, smoothSecondsRemaining, timeRemainingAtRate } from './math';
+import { roundSecondsRemaining, smoothSecondsRemaining, timeRemainingAtRate, zTest } from './math';
+
+describe('zTest', () => {
+	it('reads two equal means with no spread as z 0, and two different ones as told apart', () => {
+		expect(zTest(100, 0, 0, 100, 0, 0)).toEqual({ z: 0, isDiff: false });
+		expect(zTest(100, 5, 0, 100, 0, 0)).toEqual({ z: Infinity, isDiff: true });
+	});
+});
 
 describe('shown time left', () => {
 	it('starts at the first estimate', () => {

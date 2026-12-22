@@ -106,6 +106,7 @@ export function individualSimSettingsCategories(settings: IndividualSimSettings)
 		[SimSettingCategories.External]: !!player?.buffs,
 		[SimSettingCategories.Encounter]: !!settings.encounter,
 		[SimSettingCategories.UISettings]: !!settings.settings,
+		[SimSettingCategories.Batch]: !!settings.batch,
 	};
 	return (getEnumValues(SimSettingCategories) as Array<SimSettingCategories>).filter(category => present[category]);
 }

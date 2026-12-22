@@ -9,9 +9,9 @@ import { NumberPicker } from '@ui-kit/NumberPicker';
 
 import { useBulkMode } from '../../hooks/useBulkMode';
 import { useBulkState } from '../../hooks/useBulkState';
-import { bulkCombinationsLimit } from '../../model/limits';
 import { bulkRunsBuilds } from '../../model/mode';
-import { setBulkTopResults } from '../../model/top_results';
+import { bulkCombinationsLimit } from '../../model/run/limits';
+import { setBulkTopResults } from '../../model/run/top_results';
 
 const modeTopResults = (player: Player<any>): number => {
 	const slice = bulkState(player);

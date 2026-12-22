@@ -1,9 +1,9 @@
 import type { BaseUIEvent } from '@base-ui/react/types';
+import { BULK_TAB_ID, useActivateTab } from '@features/hooks/useActivateTab';
 import i18n from '@i18n/config';
 import { usePlayer } from '@sim/context/SimHostContext';
 import type { BulkMode } from '@sim/state/sim_store';
 import { Menu, MenuItem } from '@ui-kit/Menu';
-import { useActivateTab } from '@ui-kit/tab_activation';
 import { type MouseEvent, type PointerEvent, type ReactElement, useRef, useState } from 'react';
 
 import { useBulkMode } from '../../hooks/useBulkMode';
@@ -84,7 +84,7 @@ export const BulkModeMenu = ({ tab }: Pick<BulkModeMenuViewProps, 'tab'>) => {
 			tab={tab}
 			onPick={mode => {
 				setBulkMode(player, mode);
-				activate('bulk-tab');
+				activate(BULK_TAB_ID);
 			}}
 		/>
 	);

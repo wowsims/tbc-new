@@ -28,9 +28,11 @@ export const REPO_URL = `https://github.com/wowsims/${REPO_NAME}-new`;
 export const REPO_RELEASES_URL = `${REPO_URL}/releases`;
 export const REPO_NEW_ISSUE_URL = `${REPO_URL}/issues/new`;
 export const REPO_CHOOSE_NEW_ISSUE_URL = `${REPO_NEW_ISSUE_URL}/choose`;
+export const DISCORD_URL = 'https://discord.gg/p3DgvmnDCS';
+export const ADDON_URL = 'https://www.curseforge.com/wow/addons/wowsimsexporter';
 
 export const SOCIALS = [
-	{ key: 'discord', href: 'https://discord.gg/p3DgvmnDCS', className: 'ui-social-link', icon: 'discord', tooltip: 'info.discord' },
+	{ key: 'discord', href: DISCORD_URL, className: 'ui-social-link', icon: 'discord', tooltip: 'info.discord' },
 	{ key: 'github', href: REPO_URL, className: 'ui-social-link', icon: 'github', tooltip: 'info.github' },
 	{
 		key: 'patreon',

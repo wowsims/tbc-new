@@ -27,6 +27,7 @@ const PORTAL_EXCEPTIONS: Record<string, string> = {
 
 const OVERLAY_PORTAL_EXCEPTIONS: Record<string, string> = {
 	'app/SimTabs.tsx': 'a layout slot for the tab panes, not an overlay',
+	'app/tabs/BulkTabBody.tsx': 'the run panel goes in the UpgradesRunSlot element, a layout slot in the sidebar or the dock, not an overlay',
 	'features/results/components/LogRunner/LogRunner.tsx':
 		"portals its sticky header into DrStickySlotContext's dr-sticky-slot, a layout slot in DetailedResults.tsx, not an overlay",
 	'features/results/components/Timeline/rotation/RotationView.tsx':

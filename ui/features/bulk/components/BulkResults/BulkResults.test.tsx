@@ -1,3 +1,4 @@
+import { PrecisionMetric } from '@generated/proto/api';
 import i18n from '@i18n/config';
 import type { BulkRankedResult } from '@sim/bulk/types';
 import { SimHostProvider } from '@sim/context/SimHostContext';
@@ -37,6 +38,7 @@ const mount = (skippedByConstraints = 0, checkedByConstraints = 0, { builds = fa
 				duration: 180,
 				durationVariation: 5,
 				results: {
+					metric: PrecisionMetric.PrecisionMetricDps,
 					chains: [[result(1100)], [baseline]],
 					originalGearResults: baseline,
 					referenceIsCurrent: true,

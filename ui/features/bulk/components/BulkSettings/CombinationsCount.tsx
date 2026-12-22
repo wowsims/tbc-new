@@ -10,9 +10,9 @@ import { useId } from 'react';
 import { useBulkMode } from '../../hooks/useBulkMode';
 import { useBulkState } from '../../hooks/useBulkState';
 import type { BulkBuildsCount } from '../../model/builds/builds';
-import { bulkIterationsLimit } from '../../model/limits';
+import { bulkIterationsLimit } from '../../model/run/limits';
+import { bulkTopResults } from '../../model/run/top_results';
 import { bulkGearIterations } from '../../model/selectors';
-import { bulkTopResults } from '../../model/top_results';
 
 export interface CombinationsCountProps {
 	/** Null in Gear mode, which counts the combinations and iterations of its one run. */
