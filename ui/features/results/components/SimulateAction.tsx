@@ -2,10 +2,11 @@ import { ErrorOutcomeType, type ProgressMetrics } from '@generated/proto/api';
 import i18n from '@i18n/config';
 import { useSimHost } from '@sim/context/SimHostContext';
 import { SimRunKind } from '@sim/state/sim_store';
+import { subscribeRunState } from '@sim/state/subscriptions';
 import { ButtonGroup } from '@ui-kit/ButtonGroup';
 import { Icon } from '@ui-kit/Icon';
 import { SidebarActionButton } from '@ui-kit/SidebarActionButton';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import { trackEvent, trackSimOutcome } from '../../../tracking/utils';
@@ -19,12 +20,27 @@ export interface SimulateActionProps {
 export const SimulateAction = ({ precision = true }: SimulateActionProps) => {
 	const host = useSimHost();
 	const runs = host.sim.runs;
-	const [running, setRunning] = useState(false);
+	const [running, setRunning] = useState(() => runs.isRunning(SimRunKind.IndividualSim));
 	const [stopping, setStopping] = useState(false);
 	// Not `runs.isAborting`: that tracks the kind's run, which the facade clears as the run settles,
 	// while this tracks whether *this click's* abort is still in flight. Substituting one for the
 	// other leaves the button on Stop after the next run completes.
 	const waitAbort = useRef(false);
+
+	// Crossing `lg` mounts this anew, and the click that started a run stays with the button that is gone. So a button
+	// that mounts during a run waits for its end itself.
+	useEffect(() => {
+		if (!runs.isRunning(SimRunKind.IndividualSim)) return;
+		const stop = subscribeRunState(
+			host.sim,
+			SimRunKind.IndividualSim,
+		)(() => {
+			if (runs.isRunning(SimRunKind.IndividualSim)) return;
+			stop();
+			if (!waitAbort.current) setRunning(false);
+		});
+		return stop;
+	}, [host.sim, runs]);
 
 	const abort = async () => {
 		if (waitAbort.current) return;
