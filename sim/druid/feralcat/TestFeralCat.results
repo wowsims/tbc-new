@@ -1720,10 +1720,10 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-AllItems-TheBladefist-29348"
  value: {
-  dps: 2120.11865
-  tps: 1083.89649
+  dps: 2116.16633
+  tps: 1081.95274
   dtps: 9.67974
-  hps: 65.4368
+  hps: 65.31287
  }
 }
 dps_results: {
