@@ -179,7 +179,8 @@ const COUNCIL = Encounter.create({ duration: 90, durationVariation: 10, targets:
 const HEALER = SavedSettings.create({ race: Race.RaceTroll, professions: [Profession.Alchemy, Profession.Herbalism] });
 
 const CLOAK_AGILITY = makeUIEnchant({ effectId: 849, name: 'Cloak agility', type: ItemType.ItemTypeBack });
-const enchantsFor = (slot: ItemSlot) => (slot === ItemSlot.ItemSlotBack ? [CLOAK_AGILITY] : []);
+const RING_STAMINA = makeUIEnchant({ effectId: 7301, name: 'Ring stamina', type: ItemType.ItemTypeFinger, requiredProfession: Profession.Enchanting });
+const enchantsFor = (slot: ItemSlot) => (slot === ItemSlot.ItemSlotBack ? [CLOAK_AGILITY] : slot === ItemSlot.ItemSlotFinger1 ? [RING_STAMINA] : []);
 
 const [WORN_GEM, BEST_GEM] = [301, 302].map(id => UIGem.create({ id, name: `Gem ${id}`, color: GemColor.GemColorRed }));
 
@@ -214,7 +215,7 @@ const SLOTS: Partial<Record<ItemType, ItemSlot>> = {
 const lookupItemSpec = ({ id, enchant, gems }: ItemSpec) =>
 	new EquippedItem({
 		item: DROP_ITEMS.find(item => item.id === id)!,
-		enchant: enchant === CLOAK_AGILITY.effectId ? CLOAK_AGILITY : null,
+		enchant: [CLOAK_AGILITY, RING_STAMINA].find(({ effectId }) => effectId === enchant) ?? null,
 		gems: gems.map(gem => [WORN_GEM, BEST_GEM].find(({ id }) => id === gem) ?? null),
 	});
 const lookupEquipmentSpec = (spec: EquipmentSpec) =>
@@ -555,6 +556,47 @@ describe('runBulkBatch', () => {
 		const backEnchant = (gear: Gear) => gear.getEquippedItem(ItemSlot.ItemSlotBack)?.enchant?.effectId ?? null;
 		expect(sent().map(({ gearSets }) => gearSets.map(backEnchant))).toEqual([[], [null, CLOAK_AGILITY.effectId]]);
 		expect(rowsOf(host)).toHaveLength(3);
+	});
+
+	it('gives a setup one Compare row, on its own ring enchant, when a bundle without Enchanting sends it without', async () => {
+		const host = batchHost({
+			bundles: [RAID_BUNDLE, bundleOf({ gearSet: RAID_SET, settings: HEALER_REF })],
+			encounters: [CURRENT_ENCOUNTER_REF, COUNCIL_REF],
+		});
+		Object.assign(host.player, { getProfessions: () => [Profession.Enchanting] });
+		saveEnchantPreset(host.player, { name: 'Rings', slots: [{ slot: ItemSlot.ItemSlotFinger1, effectIds: [RING_STAMINA.effectId] }] });
+		patchBulkState(host.player, { buildEnchantPresets: ['Rings'] });
+		answerWith(echo);
+
+		await runBulkBatch(host);
+
+		const ringEnchant = (gear: Gear | undefined) => gear?.getEquippedItem(ItemSlot.ItemSlotFinger1)?.enchant?.effectId ?? null;
+		// Without Enchanting the preset's setup equals the set's own and runs as it.
+		expect(sent().map(({ gearSets }) => gearSets.map(ringEnchant))).toEqual([[null, RING_STAMINA.effectId], [null], [null, RING_STAMINA.effectId], [null]]);
+		const { rows } = compareMatrix(bulkState(host.player).buildsResults!);
+		expect(
+			rows
+				.filter(row => row.gearSetup?.gearSet === 'Raid')
+				.map(row => [row.settings?.name, ringEnchant(row.set?.gear), row.cells.map(cell => cell !== null)])
+				.sort(),
+		).toEqual([
+			['', null, [true, true]],
+			['', RING_STAMINA.effectId, [true, true]],
+			['Healer', null, [true, true]],
+		]);
+	});
+
+	it('puts the ring enchants a request without Enchanting left out back on the rows of a set that wears them', async () => {
+		const ringed = RAID_GEAR.withEquippedItem(ItemSlot.ItemSlotFinger1, RAID_GEAR.getEquippedItem(ItemSlot.ItemSlotFinger1)!.withEnchant(RING_STAMINA));
+		const host = batchHost({ bundles: [bundleOf({ gearSet: BulkGearSetRef.create({ name: 'Ringed' }), settings: HEALER_REF })] });
+		writeSaved(host, SAVED_GEAR_KEY, SavedGearSet, { Ringed: SavedGearSet.create({ gear: ringed.asSpec() }) });
+		answerWith(echo);
+
+		await runBulkBatch(host);
+
+		expect(specsOf(sent()[1].gearSets)).toEqual(specsOf([RAID_GEAR]));
+		const row = rowsOf(host).find(({ gearSetup }) => gearSetup?.gearSet === 'Ringed')!;
+		expect(row.gear.asSpec()).toEqual(ringed.asSpec());
 	});
 
 	it('ranks every encounter against its best set while the Current bundle is unticked, with no current row in Compare', async () => {
