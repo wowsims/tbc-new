@@ -1,5 +1,6 @@
 // A JSON export carries only the categories ticked in the exporter, and nothing in the file lists
 // them. The importer has to apply exactly those, or every category left out is reset to empty.
+import { TristateEffect } from '@generated/proto/common';
 import { IndividualSimSettings } from '@generated/proto/ui';
 import i18n from '@i18n/config';
 import { SimSettingCategories } from '@sim/constants/sim_settings';
@@ -38,6 +39,12 @@ describe('JSON_IMPORTER', () => {
 			JSON_IMPORTER.onImport(host, IndividualSimSettings.toJsonString(IndividualSimSettings.fromJson({ player: { talentsString: '' } }))),
 		).rejects.toThrow(i18n.t('import.json.error_nothing_to_import'));
 		expect(fromProto).not.toHaveBeenCalled();
+	});
+
+	it('reads an export from when Improved Seal of the Crusader was a checkbox', async () => {
+		await JSON_IMPORTER.onImport(host, '{"player":{"buffs":{}},"debuffs":{"improvedSealOfTheCrusader":true}}');
+
+		expect(fromProto.mock.calls[0][0].debuffs.improvedSealOfTheCrusader).toBe(TristateEffect.TristateEffectImproved);
 	});
 
 	it('applies every category an export carries, and the UI settings only when present', async () => {

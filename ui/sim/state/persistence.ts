@@ -10,6 +10,7 @@ import { IndividualSimSettings } from '@generated/proto/ui';
 
 import type { SimSettingCategories } from '../constants/sim_settings';
 import type { Player } from '../player/player';
+import { fromJsonLenient } from '../proto/lenient_json';
 import type { StatSweepSettings } from '../settings/stat_sweep_settings';
 import type { StatWeightActionSettings } from '../settings/stat_weight_settings';
 import { batch } from './batch';
@@ -53,7 +54,7 @@ export function loadIndividualSettings(
 			const savedSettings = env.storage.getItem(opts.storageKey);
 			if (savedSettings != null) {
 				try {
-					const settings = IndividualSimSettings.fromJson(parseLegacySettingsJson(savedSettings) as never, { ignoreUnknownFields: true });
+					const settings = fromJsonLenient(IndividualSimSettings, parseLegacySettingsJson(savedSettings) as never);
 					host.fromProto(settings);
 				} catch (e) {
 					console.warn('Failed to parse saved settings: ' + e);
