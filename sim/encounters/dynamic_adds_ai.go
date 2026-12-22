@@ -114,8 +114,6 @@ type DynamicAddsAI struct {
 	Target   *core.Target
 	BossUnit *core.Unit
 	AddUnits []*core.Unit
-	MainTank *core.Unit
-	OffTank  *core.Unit
 
 	// Static parameters associated with a given preset
 	isBoss bool
@@ -131,9 +129,6 @@ func (ai *DynamicAddsAI) Initialize(target *core.Target, config *proto.Target) {
 
 	ai.BossUnit = target.Env.Encounter.AllTargetUnits[0]
 	ai.AddUnits = target.Env.Encounter.AllTargetUnits[1:]
-
-	ai.MainTank = ai.BossUnit.CurrentTarget
-	ai.OffTank = ai.AddUnits[0].CurrentTarget
 
 	if ai.isBoss && len(config.TargetInputs) >= 3 {
 		ai.addLifetime = core.DurationFromSeconds(config.TargetInputs[1].NumberValue)
