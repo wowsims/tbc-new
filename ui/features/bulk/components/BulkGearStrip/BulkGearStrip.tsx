@@ -63,7 +63,7 @@ const StripIcon = ({ slot, gear, tooltipId, frozenId, onOpen }: StripIconProps) 
 				))}
 			</span>
 			{frozenId && (
-				<span className="pointer-events-none absolute top-0 right-0 bg-black/75 px-px text-[10px] leading-tight text-frozen">
+				<span className="pointer-events-none absolute top-0 right-0 bg-black/75 px-px text-2xs leading-tight text-frozen">
 					<Icon name="lock" testId="bulk-gear-strip-frozen" />
 				</span>
 			)}
