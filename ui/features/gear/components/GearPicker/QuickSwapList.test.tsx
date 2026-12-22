@@ -2,7 +2,7 @@ import type { UIEnchant } from '@generated/proto/ui';
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@ui-kit/hooks/useActionId', () => ({ useActionId: () => ({ iconUrl: '', name: '', href: 'https://wowhead.test/spell=9', ready: true }) }));
+vi.mock('@sim/hooks/useActionId', () => ({ useActionId: () => ({ iconUrl: '', name: '', href: 'https://wowhead.test/spell=9', ready: true }) }));
 
 const { QuickSwapList } = await import('./QuickSwapList');
 
@@ -35,18 +35,6 @@ describe('QuickSwapList', () => {
 
 		expect(click(anchor).defaultPrevented).toBe(true);
 		expect(onItemClick).toHaveBeenCalledWith(ENCHANT);
-	});
-
-	// Linux Chromium takes cmd (meta) as no modifier at all, so leaving that click to the browser followed the link in the
-	// sim's own tab.
-	it.each(['ctrlKey', 'metaKey'] as const)('opens the link in a new tab on a %s click, never in this one', modifier => {
-		const open = vi.spyOn(window, 'open').mockImplementation(() => null);
-		const { anchor, onItemClick } = setup();
-
-		expect(click(anchor, { [modifier]: true }).defaultPrevented).toBe(true);
-		expect(open).toHaveBeenCalledExactlyOnceWith('https://wowhead.test/spell=9', '_blank', 'noopener,noreferrer');
-		expect(onItemClick).not.toHaveBeenCalled();
-		open.mockRestore();
 	});
 
 	it('leaves a shift click to the browser, for a new window', () => {

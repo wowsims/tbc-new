@@ -1,11 +1,12 @@
 import { APLRotation } from '@generated/proto/apl';
-import { Encounter, Target } from '@generated/proto/common';
+import { Encounter, HealingModel, Spec, Target } from '@generated/proto/common';
 import { SavedEncounter } from '@generated/proto/ui';
 import i18n from '@i18n/config';
 import { renderWithHost } from '@testing/react';
 import { chipNamed } from '@testing/saved_panel';
 import { makeIndividualSim, serveDatabase } from '@testing/sim/individual_sim';
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -31,14 +32,14 @@ beforeEach(() => window.localStorage.clear());
 
 const COUNCIL = encounter(90, 3);
 
-const renderPicker = async (ui: ReactElement = <SimEncounterPicker />) => {
+const renderPicker = async (ui: ReactElement = <SimEncounterPicker />, spec = Spec.SpecDpsWarrior) => {
 	window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ Council: SavedEncounter.toJson(SavedEncounter.create({ encounter: COUNCIL })) }));
 	const config = {
 		autoRotation: () => APLRotation.create(),
 		epStats: [],
-		presets: { epWeights: [], encounters: [{ name: 'Patchwerk', encounter: encounter(300) }] },
+		presets: { epWeights: [], encounters: [{ name: 'Patchwerk', encounter: encounter(300), healingModel: HealingModel.create({ hps: 1337 }) }] },
 	};
-	const { sim, host } = await makeIndividualSim({ config });
+	const { sim, host } = await makeIndividualSim({ spec, config });
 	renderWithHost(ui, { ...host, getSavedEncounterStorageKey: () => STORAGE_KEY } as unknown as Record<string, unknown>);
 	return sim;
 };
@@ -46,22 +47,9 @@ const renderPicker = async (ui: ReactElement = <SimEncounterPicker />) => {
 const trigger = () => screen.getByRole('combobox');
 const summary = () => screen.getByTestId('sim-encounter').querySelector('#sim-encounter-summary')!.textContent;
 
-// Base UI opens and picks on the whole press, not on a bare click.
-const click = async (element: Element) => {
-	await act(async () => {
-		fireEvent.pointerDown(element, { button: 0, pointerType: 'mouse' });
-		fireEvent.mouseDown(element, { button: 0 });
-	});
-	await act(async () => {
-		fireEvent.pointerUp(element, { button: 0, pointerType: 'mouse' });
-		fireEvent.mouseUp(element, { button: 0 });
-		fireEvent.click(element);
-	});
-};
-
 const pick = async (name: string) => {
-	await click(trigger());
-	await click(screen.getByRole('option', { name }));
+	await userEvent.click(trigger());
+	await userEvent.click(screen.getByRole('option', { name }));
 };
 
 describe('SimEncounterPicker', () => {
@@ -69,9 +57,9 @@ describe('SimEncounterPicker', () => {
 		const sim = await renderPicker();
 		expect(trigger().textContent).toBe('Custom');
 
-		await click(trigger());
+		await userEvent.click(trigger());
 		expect(screen.getAllByRole('option').map(option => option.textContent)).toEqual(['Custom', 'Patchwerk', 'Council']);
-		await click(screen.getByRole('option', { name: 'Council' }));
+		await userEvent.click(screen.getByRole('option', { name: 'Council' }));
 
 		expect(sim.encounter.getDuration()).toBe(90);
 		expect(sim.encounter.getTargets()).toHaveLength(3);
@@ -110,5 +98,24 @@ describe('SimEncounterPicker', () => {
 
 		act(() => sim.encounter.setDuration(240));
 		expect([trigger().textContent, marked()]).toEqual(['Custom', []]);
+	});
+
+	it("gives a picked preset's healing model to a tank", async () => {
+		const sim = await renderPicker(<SimEncounterPicker />, Spec.SpecProtectionWarrior);
+
+		await pick('Patchwerk');
+
+		expect(sim.encounter.getDuration()).toBe(300);
+		expect(sim.raid.getPlayer(0)!.getHealingModel().hps).toBe(1337);
+	});
+
+	it('leaves a player who is not a tank on their own healing model', async () => {
+		const sim = await renderPicker();
+		const before = sim.raid.getPlayer(0)!.getHealingModel();
+
+		await pick('Patchwerk');
+
+		expect(sim.encounter.getDuration()).toBe(300);
+		expect(sim.raid.getPlayer(0)!.getHealingModel()).toEqual(before);
 	});
 });

@@ -5,7 +5,7 @@ import { fakeHost } from '@testing/sim/fake_host';
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@ui-kit/hooks/useActionId', () => ({ useActionId: () => ({ iconUrl: 'icon.png', name: 'Item', href: 'https://wowhead/item', ready: true }) }));
+vi.mock('@sim/hooks/useActionId', () => ({ useActionId: () => ({ iconUrl: 'icon.png', name: 'Item', href: 'https://wowhead/item', ready: true }) }));
 vi.mock('@sim/proto/action_id/tooltip_data', () => ({
 	equippedItemWowheadTooltipData: () => Promise.resolve(''),
 	actionIdWowheadTooltipData: () => Promise.resolve(''),
@@ -14,7 +14,7 @@ vi.mock('../../model/empty_slot_icons', () => ({ getEmptySlotIconUrl: () => 'emp
 vi.mock('@sim/proto/gems', () => ({ getEmptyGemSocketIconUrl: (color: number) => `socket-${color}.png` }));
 
 const { GearChangeIcon } = await import('./GearChangeIcon');
-const { gearChangeSockets } = await import('./utils');
+const { enchantChanged, gearChangeSockets } = await import('./utils');
 
 const host = fakeHost({ player: { sim: { store: createSimStore() } } });
 
@@ -122,5 +122,21 @@ describe('gearChangeSockets', () => {
 
 	it('reports an empty list when there is no item', () => {
 		expect(gearChangeSockets(undefined, item({ gems: [], sockets: [1] }))).toEqual([]);
+	});
+});
+
+describe('enchantChanged', () => {
+	const withEnchant = (effectId?: number) => ({ ...item({}), enchant: effectId ? { effectId, name: `Enchant ${effectId}` } : null }) as any;
+
+	it.each([
+		['the same enchant', withEnchant(7), withEnchant(7), false],
+		['no enchant before or after', withEnchant(), withEnchant(), false],
+		['an enchant that differs from the previous item', withEnchant(8), withEnchant(7), true],
+		['an enchant the previous item did not have', withEnchant(8), withEnchant(), true],
+		['a removed enchant', withEnchant(), withEnchant(7), false],
+		['no previous item', withEnchant(8), undefined, false],
+		['no item', undefined, withEnchant(7), false],
+	])('answers %s', (_, after, before, expected) => {
+		expect(enchantChanged(after, before)).toBe(expected);
 	});
 });

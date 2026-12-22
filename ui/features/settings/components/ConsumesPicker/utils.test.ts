@@ -1,3 +1,4 @@
+import { iconEnumValues } from '@features/inputs/components/ConnectedIconEnumPicker/utils';
 import type { ConsumableStatOption } from '@features/settings/model/consumables';
 import { Class, ConsumableType, Spec, type Stat } from '@generated/proto/common';
 import type { Consumable } from '@generated/proto/db';
@@ -6,7 +7,7 @@ import { ActionId } from '@sim/proto/action_id';
 import type { Database } from '@sim/proto/database';
 import { describe, expect, it, vi } from 'vitest';
 
-import { consumeConfigs } from './utils';
+import { type ConsumeConfig, consumeConfigs } from './utils';
 
 const MIGHTY_RAGE = 13442;
 
@@ -50,17 +51,21 @@ const build = (player: Player<any>) =>
 	consumeConfigs(player, db, [] as Array<Stat>, [option(5512)], [option(89637)], [option(29453)], [option(29453)], [option(29529)]);
 
 // The zero entry every list is built with; the ids after it are what the config actually offers.
-const offered = (values: Array<{ value: number }>) => values.slice(1).map(entry => entry.value);
+const offered = (config: ConsumeConfig, player: Player<any>) =>
+	iconEnumValues(config, player)
+		.slice(1)
+		.map(entry => entry.value);
 
 describe('consumeConfigs', () => {
 	it('drops the Mighty Rage Potion for anyone but a warrior or a feral bear druid', () => {
-		const mage = build(playerOf(Class.ClassMage, Spec.SpecMage));
-		expect(offered(mage.potion.values)).toEqual([76089]);
+		const mage = playerOf(Class.ClassMage, Spec.SpecMage);
+		expect(offered(build(mage).potion, mage)).toEqual([76089]);
 	});
 
 	it('keeps it for a warrior and for a feral bear druid', () => {
-		expect(offered(build(playerOf(Class.ClassWarrior, Spec.SpecDpsWarrior)).potion.values)).toEqual([76089, MIGHTY_RAGE]);
-		expect(offered(build(playerOf(Class.ClassDruid, Spec.SpecFeralBearDruid)).potion.values)).toEqual([76089, MIGHTY_RAGE]);
+		for (const player of [playerOf(Class.ClassWarrior, Spec.SpecDpsWarrior), playerOf(Class.ClassDruid, Spec.SpecFeralBearDruid)]) {
+			expect(offered(build(player).potion, player)).toEqual([76089, MIGHTY_RAGE]);
+		}
 	});
 
 	it('binds each picker to its own consumables field', () => {
@@ -94,24 +99,26 @@ describe('consumeConfigs', () => {
 	});
 
 	it('takes each list from its own consumable type, and the stat-option lists from their arguments', () => {
-		const configs = build(playerOf(Class.ClassMage, Spec.SpecMage));
-		expect(offered(configs.flask.values)).toEqual([76085]);
-		expect(offered(configs.battleElixir.values)).toEqual([58148]);
-		expect(offered(configs.guardianElixir.values)).toEqual([58090]);
-		expect(offered(configs.food.values)).toEqual([74650]);
-		expect(offered(configs.petFood.values)).toEqual([33874]);
-		expect(offered(configs.conjured.values)).toEqual([5512]);
-		expect(offered(configs.explosive.values)).toEqual([89637]);
-		expect(offered(configs.mhImbue.values)).toEqual([29453]);
-		expect(offered(configs.ohImbue.values)).toEqual([29453]);
-		expect(offered(configs.drums.values)).toEqual([29529]);
+		const player = playerOf(Class.ClassMage, Spec.SpecMage);
+		const configs = build(player);
+		expect(offered(configs.flask, player)).toEqual([76085]);
+		expect(offered(configs.battleElixir, player)).toEqual([58148]);
+		expect(offered(configs.guardianElixir, player)).toEqual([58090]);
+		expect(offered(configs.food, player)).toEqual([74650]);
+		expect(offered(configs.petFood, player)).toEqual([33874]);
+		expect(offered(configs.conjured, player)).toEqual([5512]);
+		expect(offered(configs.explosive, player)).toEqual([89637]);
+		expect(offered(configs.mhImbue, player)).toEqual([29453]);
+		expect(offered(configs.ohImbue, player)).toEqual([29453]);
+		expect(offered(configs.drums, player)).toEqual([29529]);
 	});
 
 	// Each option is a wowhead link, whose tooltip already names it; a kit tooltip on top overlapped it.
 	it('gives the consumable options their wowhead link and no name tooltip of their own, and keeps the None label', () => {
-		const configs = build(playerOf(Class.ClassWarrior, Spec.SpecDpsWarrior));
+		const player = playerOf(Class.ClassWarrior, Spec.SpecDpsWarrior);
+		const configs = build(player);
 		for (const config of [configs.potion, configs.flask, configs.battleElixir, configs.guardianElixir, configs.food, configs.petFood]) {
-			const [none, ...options] = config.values;
+			const [none, ...options] = iconEnumValues(config, player);
 			expect(none.tooltip).toBeTruthy();
 			for (const option of options) {
 				expect(option.actionId).toBeDefined();

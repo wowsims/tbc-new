@@ -1,3 +1,5 @@
+import { ConnectedIconEnumPicker } from '@features/inputs/components/ConnectedIconEnumPicker';
+import { ConnectedIconPicker } from '@features/inputs/components/ConnectedIconPicker';
 import type { ConsumableStatOption } from '@features/settings/model/consumables';
 import * as ConsumablesInputs from '@features/settings/model/consumables';
 import type { Stat } from '@generated/proto/common';
@@ -5,9 +7,7 @@ import i18n from '@i18n/config';
 import { usePlayer } from '@sim/context/SimHostContext';
 import type { Player } from '@sim/player/player';
 import { Database } from '@sim/proto/database';
-import { IconEnumPicker } from '@ui-kit/IconEnumPicker';
-import { IconPicker } from '@ui-kit/IconPicker';
-import { PickerGroup } from '@ui-kit/PickerGroup';
+import { IconRow } from '@ui-kit/IconRow';
 import { useMemo } from 'react';
 
 import { ConsumeRow } from './ConsumeRow';
@@ -44,57 +44,57 @@ export const ConsumesPicker = ({
 		<div className="grid gap-3 max-lg:grid-cols-3 max-md:grid-cols-1">
 			{encounterConsumes && (
 				<ConsumeRow name="potions" configs={[configs.potion, configs.conjured]}>
-					<PickerGroup variant="icons" className="justify-end" data-testid="consumes-potions">
-						<IconEnumPicker modObject={player} config={configs.potion} />
-						<IconEnumPicker modObject={player} config={configs.conjured} />
-					</PickerGroup>
+					<IconRow className="justify-end" data-testid="consumes-potions">
+						<ConnectedIconEnumPicker modObject={player} config={configs.potion} />
+						<ConnectedIconEnumPicker modObject={player} config={configs.conjured} />
+					</IconRow>
 				</ConsumeRow>
 			)}
 			<ConsumeRow name="elixirs" configs={[configs.flask, configs.battleElixir, configs.guardianElixir]}>
-				<PickerGroup variant="icons" className="justify-end">
+				<IconRow className="justify-end">
 					<div data-testid="consumes-flasks">
-						<IconEnumPicker modObject={player} config={configs.flask} />
+						<ConnectedIconEnumPicker modObject={player} config={configs.flask} />
 					</div>
 					<span className="flex w-6 items-center justify-center">{i18n.t('settings_tab.consumables.elixirs.separator')}</span>
 					<div className="empty:hidden" data-testid="consumes-battle-elixirs">
-						<IconEnumPicker modObject={player} config={configs.battleElixir} />
+						<ConnectedIconEnumPicker modObject={player} config={configs.battleElixir} />
 					</div>
 					<div className="empty:hidden" data-testid="consumes-guardian-elixirs">
-						<IconEnumPicker modObject={player} config={configs.guardianElixir} />
+						<ConnectedIconEnumPicker modObject={player} config={configs.guardianElixir} />
 					</div>
-				</PickerGroup>
+				</IconRow>
 			</ConsumeRow>
 			<ConsumeRow name="food" configs={[configs.food]}>
-				<PickerGroup variant="icons" className="justify-end" data-testid="consumes-food">
-					<IconEnumPicker modObject={player} config={configs.food} />
-				</PickerGroup>
+				<IconRow className="justify-end" data-testid="consumes-food">
+					<ConnectedIconEnumPicker modObject={player} config={configs.food} />
+				</IconRow>
 			</ConsumeRow>
 			{encounterConsumes && (
 				<ConsumeRow name="engineering" configs={[configs.explosive, ConsumablesInputs.GoblinSapper, ConsumablesInputs.SuperSapper]}>
-					<PickerGroup variant="icons" className="justify-end" data-testid="consumes-engi">
-						<IconEnumPicker modObject={player} config={configs.explosive} />
-						<IconPicker modObject={player} config={ConsumablesInputs.GoblinSapper} />
-						<IconPicker modObject={player} config={ConsumablesInputs.SuperSapper} />
-					</PickerGroup>
+					<IconRow className="justify-end" data-testid="consumes-engi">
+						<ConnectedIconEnumPicker modObject={player} config={configs.explosive} />
+						<ConnectedIconPicker modObject={player} config={ConsumablesInputs.GoblinSapper} />
+						<ConnectedIconPicker modObject={player} config={ConsumablesInputs.SuperSapper} />
+					</IconRow>
 				</ConsumeRow>
 			)}
 			<ConsumeRow name="imbue" configs={[configs.mhImbue, ...(player.getPlayerSpec().canDualWield ? [configs.ohImbue] : [])]}>
-				<PickerGroup variant="icons" className="justify-end" data-testid="consumes-imbue">
-					<IconEnumPicker modObject={player} config={configs.mhImbue} />
+				<IconRow className="justify-end" data-testid="consumes-imbue">
+					<ConnectedIconEnumPicker modObject={player} config={configs.mhImbue} />
 					{/* Vanilla gated the off-hand imbue on the five dual-wield specs. The picker's own
 					    `showWhen` is not a substitute: it tests `offHand?.item.weaponSpeed !== undefined`,
 					    and `weapon_speed` is a non-optional proto3 double, so it reads 0 rather than
 					    undefined for a shield or an off-hand frill and the gate never closes. */}
-					{player.getPlayerSpec().canDualWield && <IconEnumPicker modObject={player} config={configs.ohImbue} />}
-				</PickerGroup>
+					{player.getPlayerSpec().canDualWield && <ConnectedIconEnumPicker modObject={player} config={configs.ohImbue} />}
+				</IconRow>
 			</ConsumeRow>
 			{/* Never unmounted, the way vanilla's drums row was: the picker has to stay mounted while
 			    it is hidden so that it zeroes a drums selection the player can no longer make, and restores
 			    it if Leatherworking comes back. A gear planner hides the row for good. */}
 			<ConsumeRow name="drums" configs={[configs.drums]} hidden={!encounterConsumes}>
-				<PickerGroup variant="icons" className="justify-end" data-testid="consumes-drums">
-					<IconEnumPicker modObject={player} config={configs.drums} />
-				</PickerGroup>
+				<IconRow className="justify-end" data-testid="consumes-drums">
+					<ConnectedIconEnumPicker modObject={player} config={configs.drums} />
+				</IconRow>
 			</ConsumeRow>
 			<ConsumeRow
 				name="scrolls"
@@ -105,29 +105,29 @@ export const ConsumesPicker = ({
 					ConsumablesInputs.ScrollSpi,
 					ConsumablesInputs.ScrollArm,
 				]}>
-				<PickerGroup variant="icons" className="justify-end" data-testid="consumes-scrolls">
-					<IconPicker modObject={player} config={ConsumablesInputs.ScrollAgi} />
-					<IconPicker modObject={player} config={ConsumablesInputs.ScrollStr} />
-					<IconPicker modObject={player} config={ConsumablesInputs.ScrollInt} />
-					<IconPicker modObject={player} config={ConsumablesInputs.ScrollSpi} />
-					<IconPicker modObject={player} config={ConsumablesInputs.ScrollArm} />
-				</PickerGroup>
+				<IconRow className="justify-end" data-testid="consumes-scrolls">
+					<ConnectedIconPicker modObject={player} config={ConsumablesInputs.ScrollAgi} />
+					<ConnectedIconPicker modObject={player} config={ConsumablesInputs.ScrollStr} />
+					<ConnectedIconPicker modObject={player} config={ConsumablesInputs.ScrollInt} />
+					<ConnectedIconPicker modObject={player} config={ConsumablesInputs.ScrollSpi} />
+					<ConnectedIconPicker modObject={player} config={ConsumablesInputs.ScrollArm} />
+				</IconRow>
 			</ConsumeRow>
 			{encounterConsumes && (
 				<ConsumeRow name="miscellaneous" configs={[ConsumablesInputs.NightmareSeed, ConsumablesInputs.Bloodthistle, ConsumablesInputs.BoglingRoot]}>
-					<PickerGroup variant="icons" className="justify-end" data-testid="consumes-misc">
-						<IconPicker modObject={player} config={ConsumablesInputs.NightmareSeed} />
-						<IconPicker modObject={player} config={ConsumablesInputs.Bloodthistle} />
-						<IconPicker modObject={player} config={ConsumablesInputs.BoglingRoot} />
-					</PickerGroup>
+					<IconRow className="justify-end" data-testid="consumes-misc">
+						<ConnectedIconPicker modObject={player} config={ConsumablesInputs.NightmareSeed} />
+						<ConnectedIconPicker modObject={player} config={ConsumablesInputs.Bloodthistle} />
+						<ConnectedIconPicker modObject={player} config={ConsumablesInputs.BoglingRoot} />
+					</IconRow>
 				</ConsumeRow>
 			)}
 			<ConsumeRow name="pet" configs={[configs.petFood, ConsumablesInputs.PetScrollAgi, ConsumablesInputs.PetScrollStr]} hidden={!encounterConsumes}>
-				<PickerGroup variant="icons" className="justify-end" data-testid="consumes-pet">
-					<IconEnumPicker modObject={player} config={configs.petFood} />
-					<IconPicker modObject={player} config={ConsumablesInputs.PetScrollAgi} />
-					<IconPicker modObject={player} config={ConsumablesInputs.PetScrollStr} />
-				</PickerGroup>
+				<IconRow className="justify-end" data-testid="consumes-pet">
+					<ConnectedIconEnumPicker modObject={player} config={configs.petFood} />
+					<ConnectedIconPicker modObject={player} config={ConsumablesInputs.PetScrollAgi} />
+					<ConnectedIconPicker modObject={player} config={ConsumablesInputs.PetScrollStr} />
+				</IconRow>
 			</ConsumeRow>
 		</div>
 	);

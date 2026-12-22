@@ -1,7 +1,3 @@
-import { Drums, Race, Stat } from '@generated/proto/common';
-import { Player } from '@sim/player/player';
-import { ActionId } from '@sim/proto/action_id';
-import { Party } from '@sim/raid/party';
 import {
 	makeBooleanDebuffInput,
 	makeBooleanIndividualBuffInput,
@@ -15,8 +11,12 @@ import {
 	makeTristateIndividualBuffInput,
 	makeTristatePartyBuffInput,
 	makeTristateRaidBuffInput,
-} from '@ui-kit/icon_inputs';
-import * as InputHelpers from '@ui-kit/input_helpers';
+} from '@features/inputs/icon_inputs';
+import * as InputHelpers from '@features/inputs/input_helpers';
+import { Drums, Race, Stat } from '@generated/proto/common';
+import { Player } from '@sim/player/player';
+import { ActionId } from '@sim/proto/action_id';
+import { Party } from '@sim/raid/party';
 
 import { DRUMS_CONFIG } from './consumables';
 import { IconPickerStatOption, RenderableStatOptions } from './stat_options';
@@ -251,8 +251,7 @@ export const WindfuryTotem = makeTristatePartyBuffInput({
 
 // The drums party buff is a mutually-exclusive swatch pick (none / Greater or Lesser
 // battle / restoration / war) over the shared `PartyBuffs.drums` field, not a boolean
-// toggle, so it is composed directly rather than through `makeEnumValuePartyBuffInput`
-// (which only wraps a single on/off value).
+// toggle, so it is composed directly rather than through a factory.
 export const DrumsBuff: InputHelpers.TypedIconEnumPickerConfig<Player<any>, Drums> = {
 	type: 'iconEnum',
 	label: 'Drums',

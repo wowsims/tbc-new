@@ -2,7 +2,7 @@ import i18n from '@i18n/config';
 import { useSimHost } from '@sim/context/SimHostContext';
 
 import { usePickableEncounters } from '../../hooks/usePickableEncounters';
-import { formatEncounterSummary, isLoadedEncounter } from '../../model/encounter_list';
+import { formatEncounterSummary, isLoadedEncounter, loadEncounter } from '../../model/encounter_list';
 import { ConnectedEncounterCard } from '../EncounterCard';
 import { EncounterChoice, type EncounterChoiceProps } from '../EncounterChoice';
 
@@ -38,7 +38,7 @@ export const SimEncounterPickerView = ({ id = 'sim-encounter', names, picked, su
 );
 
 export const SimEncounterPicker = ({ id }: Pick<SimEncounterPickerViewProps, 'id'>) => {
-	const { sim } = useSimHost();
+	const host = useSimHost();
 	const { current, encounters } = usePickableEncounters();
 
 	return (
@@ -47,7 +47,7 @@ export const SimEncounterPicker = ({ id }: Pick<SimEncounterPickerViewProps, 'id
 			names={encounters.map(({ name }) => name)}
 			picked={encounters.findIndex(({ encounter }) => isLoadedEncounter(encounter, current))}
 			summary={formatEncounterSummary(current)}
-			onPick={index => sim.encounter.fromProto(encounters[index].encounter)}
+			onPick={index => loadEncounter(host, encounters[index])}
 			renderOptionTooltip={({ value }) => {
 				const entry = encounters[value];
 				return entry && <ConnectedEncounterCard {...entry} />;

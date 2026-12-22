@@ -7,18 +7,52 @@
 		@apply relative flex items-center gap-4 bg-gray-900 p-2 hover:bg-gray-800 [&[data-active]_.ui-selector-modal-list-item-icon]:outline-2 [&[data-active]_.ui-selector-modal-list-item-icon]:outline-success;
 	}
 
-	.ui-selector-modal-list-item-link {
-		@apply relative flex min-w-[10vw] items-center after:absolute after:inset-0 after:content-[''];
-	}
+	/* The link spans both rows and shares them through a subgrid, so the name and its notice end the first
+	   row and the versus chips start the second, one row gap below. Without chips the second row is empty
+	   and the name and notice centre on the icon. */
+	.ui-selector-modal-list-label-cell {
+		@apply relative grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] grid-rows-[1fr_auto] items-center gap-x-1 gap-y-1;
 
-	.ui-selector-modal-list-item-name {
-		@apply ml-2 cursor-pointer text-md font-normal tracking-normal;
-	}
+		/* Both rows take a share of the icon's spare height, so the name and the chips centre on it as a pair. */
+		&:has(.ui-selector-modal-list-item-versus:not(:empty)) {
+			@apply grid-rows-[auto_auto];
 
-	.ui-selector-modal-filters {
-		& input,
-		& select {
-			@apply py-(--btn-padding-y) text-(length:--btn-font-size);
+			.ui-selector-modal-list-item-name,
+			.ui-selector-modal-list-item-notice {
+				@apply row-span-1 self-end;
+			}
+
+			/* The row is a fixed height, so a name above the chips keeps to one line. */
+			.ui-selector-modal-list-item-name {
+				@apply line-clamp-1;
+			}
+
+			/* The name's line height, so the notice centres on the name; the icon keeps the dialog's text-sm. */
+			.ui-selector-modal-list-item-notice {
+				@apply h-lh text-md *:text-sm max-md:text-sm;
+			}
 		}
+	}
+
+	.ui-selector-modal-list-item-link {
+		@apply relative z-1 col-start-1 row-span-2 row-start-1 grid grid-cols-[auto_auto] grid-rows-subgrid items-center;
+
+		.ui-selector-modal-list-item-icon {
+			@apply row-span-2;
+		}
+	}
+
+	/* The virtual list's rows are a fixed height, so a long name stops at two lines. */
+	.ui-selector-modal-list-item-name {
+		@apply col-start-2 row-span-2 row-start-1 ml-2 line-clamp-2 cursor-pointer text-md font-normal tracking-normal max-md:text-sm;
+	}
+
+	.ui-selector-modal-list-item-notice {
+		@apply col-start-2 row-span-2 row-start-1 flex items-center justify-self-start;
+	}
+
+	/* It lies over the link's lower half, so only the chips take the pointer. */
+	.ui-selector-modal-list-item-versus {
+		@apply pointer-events-none relative z-2 col-span-2 col-start-1 row-start-2 self-start overflow-x-clip pl-14 empty:hidden [&_.ui-versus-chip]:pointer-events-auto [&_.ui-versus-chip]:whitespace-nowrap;
 	}
 }

@@ -1,5 +1,5 @@
 import { ArmorType, ItemQuality, ItemSlot, MobType, RangedWeaponType, Stat, WeaponType } from '@generated/proto/common';
-import { DatabaseFilters, UIItem_FactionRestriction, UIZone } from '@generated/proto/ui';
+import { DatabaseFilters, FactionFilter, UIZone } from '@generated/proto/ui';
 import { Sim } from '@sim/sim';
 import { describe, expect, it } from 'vitest';
 
@@ -53,7 +53,7 @@ describe('activeFilterCount', () => {
 
 	it('counts the faction pick and each level bound that is set', () => {
 		expect(count({ minIlvl: 40, maxIlvl: 80 })).toBe(2);
-		expect(count({ factionRestriction: UIItem_FactionRestriction.HORDE_ONLY })).toBe(1);
+		expect(count({ factionFilter: FactionFilter.FactionFilterAny })).toBe(1);
 	});
 
 	it('counts a type row with an offered type unticked, in any order, and its speed bounds once', () => {

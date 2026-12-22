@@ -1,0 +1,263 @@
+0 item-22849.jpg https://wowhead.com/tbc/item=22849?level=70&rand=0
+  player.consumables.potId: 22849 -> 34440
+  player.consumables.potId: 34440 -> unset
+1 item-12662.jpg https://wowhead.com/tbc/item=12662?level=70&rand=0
+  player.consumables.conjuredId: 12662 -> 23381
+  player.consumables.conjuredId: 23381 -> unset
+2 item-22861.jpg https://wowhead.com/tbc/item=22861?level=70&rand=0
+  player.consumables.flaskId: 22861 -> 33208
+  player.consumables.flaskId: 33208 -> unset
+3 blank
+  player.consumables.battleElixirId: unset -> 31679
+  player.consumables.battleElixirId: 31679 -> unset
+4 blank
+  player.consumables.guardianElixirId: unset -> 32068
+  player.consumables.guardianElixirId: 32068 -> unset
+5 item-27657.jpg https://wowhead.com/tbc/item=27657?level=70&rand=0
+  player.consumables.foodId: 27657 -> 34411
+  player.consumables.foodId: 34411 -> unset
+6 item-23737.jpg https://wowhead.com/tbc/item=23737?level=70&rand=0
+  player.consumables.explosiveId: 30217 -> 18588
+  player.consumables.explosiveId: 18588 -> unset
+7 item-10646.jpg https://wowhead.com/tbc/item=10646?level=70&rand=0
+  player.consumables.goblinSapper: true -> unset
+  player.consumables.goblinSapper: unset -> true
+8 item-23827.jpg https://wowhead.com/tbc/item=23827?level=70&rand=0
+  player.consumables.superSapper: true -> unset
+  player.consumables.superSapper: unset -> true
+9 item-22522.jpg https://wowhead.com/tbc/item=22522?level=70&rand=0
+  player.consumables.mhImbueId: 28017 -> 28891
+  player.consumables.mhImbueId: 28891 -> unset
+10 blank
+  player.consumables.drumsId: unset -> "LesserDrumsOfWar"
+  player.consumables.drumsId: "LesserDrumsOfWar" -> unset
+11 item-27498.jpg https://wowhead.com/tbc/item=27498?level=70&rand=0
+  player.consumables.scrollAgi: true -> unset
+  player.consumables.scrollAgi: unset -> true
+12 item-27503.jpg https://wowhead.com/tbc/item=27503?level=70&rand=0
+  player.consumables.scrollStr: true -> unset
+  player.consumables.scrollStr: unset -> true
+13 item-27499.jpg https://wowhead.com/tbc/item=27499?level=70&rand=0
+  player.consumables.scrollInt: unset -> true
+  player.consumables.scrollInt: true -> unset
+14 item-27501.jpg https://wowhead.com/tbc/item=27501?level=70&rand=0
+  player.consumables.scrollSpi: unset -> true
+  player.consumables.scrollSpi: true -> unset
+15 item-27500.jpg https://wowhead.com/tbc/item=27500?level=70&rand=0
+  player.consumables.scrollArm: true -> unset
+  player.consumables.scrollArm: unset -> true
+16 item-22797.jpg https://wowhead.com/tbc/item=22797?level=70&rand=0
+  player.consumables.nightmareSeed: true -> unset
+  player.consumables.nightmareSeed: unset -> true
+17 item-5206.jpg https://wowhead.com/tbc/item=5206?level=70&rand=0
+  player.consumables.boglingRoot: unset -> true
+  player.consumables.boglingRoot: true -> unset
+18 spell-27127.jpg https://wowhead.com/tbc/spell=27127
+  raidBuffs.arcaneBrilliance: true -> unset
+  raidBuffs.arcaneBrilliance: unset -> true
+19 spell-25898.jpg https://wowhead.com/tbc/spell=25898
+  player.buffs.blessingOfKings: true -> unset
+  player.buffs.blessingOfKings: unset -> true
+20 spell-2825.jpg https://wowhead.com/tbc/spell=2825
+  raidBuffs.bloodlust: true -> unset
+  raidBuffs.bloodlust: unset -> true
+21 spell-25312.jpg https://wowhead.com/tbc/spell=25312
+  raidBuffs.divineSpirit: "TristateEffectImproved" -> unset
+  raidBuffs.divineSpirit: unset -> "TristateEffectRegular"
+22 spell-26991.jpg https://wowhead.com/tbc/spell=26991
+  raidBuffs.giftOfTheWild: "TristateEffectImproved" -> unset
+  raidBuffs.giftOfTheWild: unset -> "TristateEffectRegular"
+23 spell-26992.jpg https://wowhead.com/tbc/spell=26992
+  raidBuffs.thorns: "TristateEffectImproved" -> unset
+  raidBuffs.thorns: unset -> "TristateEffectRegular"
+24 spell-25389.jpg https://wowhead.com/tbc/spell=25389
+  raidBuffs.powerWordFortitude: "TristateEffectImproved" -> unset
+  raidBuffs.powerWordFortitude: unset -> "TristateEffectRegular"
+25 spell-27141.jpg https://wowhead.com/tbc/spell=27141
+  player.buffs.blessingOfMight: "TristateEffectImproved" -> unset
+  player.buffs.blessingOfMight: unset -> "TristateEffectRegular"
+26 spell-27143.jpg https://wowhead.com/tbc/spell=27143
+  player.buffs.blessingOfWisdom: "TristateEffectImproved" -> unset
+  player.buffs.blessingOfWisdom: unset -> "TristateEffectRegular"
+27 spell-27169.jpg https://wowhead.com/tbc/spell=27169
+  player.buffs.blessingOfSanctuary: true -> unset
+  player.buffs.blessingOfSanctuary: unset -> true
+28 spell-39374.jpg https://wowhead.com/tbc/spell=39374
+  raidBuffs.shadowProtection: true -> unset
+  raidBuffs.shadowProtection: unset -> true
+29 spell-29166.jpg https://wowhead.com/tbc/spell=29166
+  player.buffs.innervates: unset -> 1
+  player.buffs.innervates: 1 -> 2
+30 spell-27268.jpg https://wowhead.com/tbc/spell=27268
+  partyBuffs.bloodPact: unset -> "TristateEffectRegular"
+  partyBuffs.bloodPact: "TristateEffectRegular" -> "TristateEffectImproved"
+31 spell-469.jpg https://wowhead.com/tbc/spell=469
+  partyBuffs.commandingShout: unset -> "TristateEffectRegular"
+  partyBuffs.commandingShout: "TristateEffectRegular" -> "TristateEffectImproved"
+32 spell-2048.jpg https://wowhead.com/tbc/spell=2048
+  partyBuffs.battleShout: unset -> "TristateEffectRegular"
+  partyBuffs.battleShout: "TristateEffectRegular" -> "TristateEffectImproved"
+33 spell-27149.jpg https://wowhead.com/tbc/spell=27149
+  partyBuffs.devotionAura: unset -> "TristateEffectRegular"
+  partyBuffs.devotionAura: "TristateEffectRegular" -> "TristateEffectImproved"
+34 spell-34460.jpg https://wowhead.com/tbc/spell=34460
+  partyBuffs.ferociousInspiration: unset -> 1
+  partyBuffs.ferociousInspiration: 1 -> 2
+35 spell-17007.jpg https://wowhead.com/tbc/spell=17007
+  partyBuffs.leaderOfThePack: unset -> "TristateEffectRegular"
+  partyBuffs.leaderOfThePack: "TristateEffectRegular" -> "TristateEffectImproved"
+36 spell-25570.jpg https://wowhead.com/tbc/spell=25570
+  partyBuffs.manaSpringTotem: "TristateEffectRegular" -> "TristateEffectImproved"
+  partyBuffs.manaSpringTotem: "TristateEffectImproved" -> unset
+37 spell-16190.jpg https://wowhead.com/tbc/spell=16190
+  partyBuffs.manaTideTotems: unset -> 1
+  partyBuffs.manaTideTotems: 1 -> 2
+38 spell-34917.jpg https://wowhead.com/tbc/spell=34917
+  player.buffs.shadowPriestDps: unset -> 1
+  player.buffs.shadowPriestDps: 1 -> 2
+39 spell-24907.jpg https://wowhead.com/tbc/spell=24907
+  partyBuffs.moonkinAura: unset -> "TristateEffectRegular"
+  partyBuffs.moonkinAura: "TristateEffectRegular" -> "TristateEffectImproved"
+40 spell-27150.jpg https://wowhead.com/tbc/spell=27150
+  partyBuffs.retributionAura: unset -> "TristateEffectRegular"
+  partyBuffs.retributionAura: "TristateEffectRegular" -> "TristateEffectImproved"
+41 spell-19746.jpg https://wowhead.com/tbc/spell=19746
+  partyBuffs.concentrationAura: unset -> "TristateEffectRegular"
+  partyBuffs.concentrationAura: "TristateEffectRegular" -> "TristateEffectImproved"
+42 spell-20218.jpg https://wowhead.com/tbc/spell=20218
+  partyBuffs.sanctityAura: unset -> "TristateEffectRegular"
+  partyBuffs.sanctityAura: "TristateEffectRegular" -> "TristateEffectImproved"
+43 spell-30706.jpg https://wowhead.com/tbc/spell=30706
+  partyBuffs.totemOfWrath: unset -> 1
+  partyBuffs.totemOfWrath: 1 -> 2
+44 spell-27066.jpg https://wowhead.com/tbc/spell=27066
+  partyBuffs.trueshotAura: unset -> true
+  partyBuffs.trueshotAura: true -> unset
+45 spell-3738.jpg https://wowhead.com/tbc/spell=3738
+  partyBuffs.wrathOfAirTotem: "TristateEffectRegular" -> "TristateEffectImproved"
+  partyBuffs.wrathOfAirTotem: "TristateEffectImproved" -> unset
+46 spell-30811.jpg https://wowhead.com/tbc/spell=30811
+  player.buffs.unleashedRage: unset -> true
+  player.buffs.unleashedRage: true -> unset
+47 spell-28142.jpg https://wowhead.com/tbc/spell=28142
+  partyBuffs.atieshMage: unset -> 1
+  partyBuffs.atieshMage: 1 -> 2
+48 spell-28143.jpg https://wowhead.com/tbc/spell=28143
+  partyBuffs.atieshWarlock: unset -> 1
+  partyBuffs.atieshWarlock: 1 -> 2
+49 spell-31025.jpg https://wowhead.com/tbc/spell=31025
+  partyBuffs.braidedEterniumChain: unset -> true
+  partyBuffs.braidedEterniumChain: true -> unset
+50 spell-31035.jpg https://wowhead.com/tbc/spell=31035
+  partyBuffs.chainOfTheTwilightOwl: unset -> true
+  partyBuffs.chainOfTheTwilightOwl: true -> unset
+51 spell-28878.jpg https://wowhead.com/tbc/spell=28878
+  partyBuffs.draeneiRacialCaster: unset -> true
+  partyBuffs.draeneiRacialCaster: true -> unset
+52 spell-6562.jpg https://wowhead.com/tbc/spell=6562
+  partyBuffs.draeneiRacialMelee: unset -> true
+  partyBuffs.draeneiRacialMelee: true -> unset
+53 spell-31033.jpg https://wowhead.com/tbc/spell=31033
+  partyBuffs.eyeOfTheNight: unset -> true
+  partyBuffs.eyeOfTheNight: true -> unset
+54 spell-25607.jpg https://wowhead.com/tbc/spell=25607
+  partyBuffs.jadePendantOfBlasting: unset -> true
+  partyBuffs.jadePendantOfBlasting: true -> unset
+55 spell-25528.jpg https://wowhead.com/tbc/spell=25528
+  partyBuffs.soeEnhancement2pt4: unset -> true
+  partyBuffs.soeEnhancement2pt4: true -> unset
+  partyBuffs.strengthOfEarthTotem: "TristateEffectImproved" -> unset
+56 spell-25359.jpg https://wowhead.com/tbc/spell=25359
+  partyBuffs.graceOfAirTotem: unset -> "TristateEffectRegular"
+  partyBuffs.graceOfAirTotem: "TristateEffectRegular" -> "TristateEffectImproved"
+57 spell-25587.jpg https://wowhead.com/tbc/spell=25587
+  partyBuffs.windfuryTotem: unset -> "TristateEffectRegular"
+  partyBuffs.drums: "LesserDrumsOfBattle" -> unset
+58 spell-25560.jpg https://wowhead.com/tbc/spell=25560
+  partyBuffs.frostResistanceTotem: unset -> true
+  partyBuffs.frostResistanceTotem: true -> unset
+59 spell-25574.jpg https://wowhead.com/tbc/spell=25574
+  partyBuffs.natureResistanceTotem: unset -> true
+  partyBuffs.natureResistanceTotem: true -> unset
+60 spell-10538.jpg https://wowhead.com/tbc/spell=10538
+  partyBuffs.fireResistanceTotem: unset -> true
+  partyBuffs.fireResistanceTotem: true -> unset
+61 spell-27152.jpg https://wowhead.com/tbc/spell=27152
+  partyBuffs.frostResistanceAura: unset -> true
+  partyBuffs.frostResistanceAura: true -> unset
+62 spell-27153.jpg https://wowhead.com/tbc/spell=27153
+  partyBuffs.fireResistanceAura: unset -> true
+  partyBuffs.fireResistanceAura: true -> unset
+63 spell-27151.jpg https://wowhead.com/tbc/spell=27151
+  partyBuffs.shadowResistanceAura: unset -> true
+  partyBuffs.shadowResistanceAura: true -> unset
+64 spell-27045.jpg https://wowhead.com/tbc/spell=27045
+  partyBuffs.aspectOfTheWild: unset -> true
+  partyBuffs.aspectOfTheWild: true -> unset
+65 spell-29859.jpg https://wowhead.com/tbc/spell=29859
+  debuffs.bloodFrenzy: true -> unset
+  debuffs.bloodFrenzy: unset -> true
+66 spell-14325.jpg https://wowhead.com/tbc/spell=14325
+  debuffs.huntersMark: "TristateEffectImproved" -> unset
+  debuffs.huntersMark: unset -> "TristateEffectRegular"
+67 spell-27158.jpg https://wowhead.com/tbc/spell=27158
+  debuffs.jocRetribution2pt4: unset -> true
+  debuffs.improvedSealOfTheCrusader: "TristateEffectImproved" -> unset
+  debuffs.jocRetribution2pt4: true -> unset
+68 spell-27163.jpg https://wowhead.com/tbc/spell=27163
+  debuffs.judgementOfLight: true -> unset
+  debuffs.judgementOfLight: unset -> true
+69 spell-27164.jpg https://wowhead.com/tbc/spell=27164
+  debuffs.judgementOfWisdom: true -> unset
+  debuffs.judgementOfWisdom: unset -> true
+70 spell-33876.jpg https://wowhead.com/tbc/spell=33876
+  debuffs.mangle: unset -> true
+  debuffs.mangle: true -> unset
+71 spell-33195.jpg https://wowhead.com/tbc/spell=33195
+  debuffs.misery: true -> unset
+  debuffs.misery: unset -> true
+72 spell-27228.jpg https://wowhead.com/tbc/spell=27228
+  debuffs.curseOfElements: "TristateEffectImproved" -> unset
+  debuffs.curseOfElements: unset -> "TristateEffectRegular"
+73 spell-27226.jpg https://wowhead.com/tbc/spell=27226
+  debuffs.curseOfRecklessness: true -> unset
+  debuffs.curseOfRecklessness: unset -> true
+74 spell-26993.jpg https://wowhead.com/tbc/spell=26993
+  debuffs.faerieFire: "TristateEffectImproved" -> unset
+  debuffs.faerieFire: unset -> "TristateEffectRegular"
+75 spell-26866.jpg https://wowhead.com/tbc/spell=26866
+  debuffs.exposeArmor: "TristateEffectImproved" -> unset
+  debuffs.exposeArmor: unset -> "TristateEffectRegular"
+76 spell-25225.jpg https://wowhead.com/tbc/spell=25225
+  debuffs.sunderArmor: true -> unset
+  debuffs.sunderArmor: unset -> true
+77 spell-11374.jpg https://wowhead.com/tbc/spell=11374
+  debuffs.giftOfArthas: unset -> true
+  debuffs.giftOfArthas: true -> unset
+78 spell-26998.jpg https://wowhead.com/tbc/spell=26998
+  debuffs.demoralizingRoar: unset -> "TristateEffectRegular"
+  debuffs.demoralizingRoar: "TristateEffectRegular" -> "TristateEffectImproved"
+79 spell-25203.jpg https://wowhead.com/tbc/spell=25203
+  debuffs.demoralizingShout: unset -> "TristateEffectRegular"
+  debuffs.demoralizingShout: "TristateEffectRegular" -> "TristateEffectImproved"
+80 spell-27051.jpg https://wowhead.com/tbc/spell=27051
+  debuffs.screech: unset -> true
+  debuffs.screech: true -> unset
+81 spell-25264.jpg https://wowhead.com/tbc/spell=25264
+  debuffs.thunderClap: unset -> "TristateEffectRegular"
+  debuffs.thunderClap: "TristateEffectRegular" -> "TristateEffectImproved"
+82 spell-27013.jpg https://wowhead.com/tbc/spell=27013
+  debuffs.insectSwarm: true -> unset
+  debuffs.insectSwarm: unset -> true
+83 spell-3043.jpg https://wowhead.com/tbc/spell=3043
+  debuffs.scorpidSting: unset -> true
+  debuffs.scorpidSting: true -> unset
+84 spell-32394.jpg https://wowhead.com/tbc/spell=32394
+  debuffs.shadowEmbrace: unset -> true
+  debuffs.shadowEmbrace: true -> unset
+85 blank
+  simpleRotation.maintainJudgement: 0 -> 2
+  simpleRotation.maintainJudgement: 2 -> 0
+86 spell-27149.jpg https://wowhead.com/tbc/spell=27149
+  simpleRotation.aura: 1 -> 6
+  simpleRotation.aura: 6 -> 0

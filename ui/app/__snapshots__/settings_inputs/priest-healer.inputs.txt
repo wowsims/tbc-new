@@ -1,0 +1,9 @@
+playerIcon.0 armor
+  drawn: lit spell-25431.jpg https://wowhead.com/tbc/spell=25431; 1
+  pick blank: grey blank; 0
+    player.healerPriest.options.classOptions.armor: "InnerFire" -> unset
+  pick spell-25431.jpg https://wowhead.com/tbc/spell=25431: lit spell-25431.jpg https://wowhead.com/tbc/spell=25431; 1
+    player.healerPriest.options.classOptions.armor: unset -> "InnerFire"
+  pick blank: grey blank; 0
+    player.healerPriest.options.classOptions.armor: "InnerFire" -> unset
+  before the changes: lit spell-25431.jpg https://wowhead.com/tbc/spell=25431; 1

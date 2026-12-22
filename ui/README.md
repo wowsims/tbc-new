@@ -19,8 +19,14 @@ ui/
   ui-kit/            sim-agnostic React widgets, one folder per component (about 45 of them:
                      NumberPicker/, Dialog/, Tooltip/, VirtualList/, …), plus hooks/,
                      utils/ (css, dom, wowhead), and the flat helper modules the configs use:
-                     input.ts, input_helpers.ts, icon_inputs.ts, child_props.ts.
+                     input.ts, child_props.ts.
                      alias @ui-kit
+  features/inputs/   the binding layer between the store and ui-kit's controlled pickers:
+                     input.ts (InputConfig, StoreBinding, InputFrame), hooks/ (useInput,
+                     useConnectedField, useHideZeroRestore, useListItems), components/Connected*/
+                     (one adapter per kit picker, plus ConnectedInput and ConnectedIconInput),
+                     configs.ts (the Connected* config types in one barrel), input_helpers.ts,
+                     icon_inputs.ts
   features/<name>/   one folder per capability: model/ (DOM-free, lint-enforced) +
                      components/ (React, one folder per component) + hooks/ + utils/ (feature
                      helpers that are neither a component nor DOM-free): apl, bulk,
@@ -201,8 +207,8 @@ sections: [{
 }],
 ```
 
-`iconInputs` land in a `picker-group icon-group` container above `inputs`, and every
-`.input-root` in the body then gets `input-inline` — exactly what the Other Settings block does.
+`iconInputs` render in an `IconRow` above `inputs`, with `iconGroupClassName` on the row, and each
+config in `inputs` renders as a `ConnectedInput` with `layout: 'inline'`.
 `when` is re-evaluated on `subscribePlayerChange`. `sections` is the only shape; the older
 `customSections` (an array of functions returning a `ContentBlock`) has been deleted.
 

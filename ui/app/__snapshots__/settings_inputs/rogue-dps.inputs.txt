@@ -1,0 +1,55 @@
+other.0 settings_tab.other.expose_weakness_hunter_agility.label
+  drawn: "1210"; 1210
+  type "7": "7"; 7
+    debuffs.exposeWeaknessHunterAgility: 1210 -> 7
+  type "34": "34"; 34
+    debuffs.exposeWeaknessHunterAgility: 7 -> 34
+  type "": "0"; 0
+    debuffs.exposeWeaknessHunterAgility: 34 -> unset
+  type "1210": "1210"; 1210
+    debuffs.exposeWeaknessHunterAgility: unset -> 1210
+  before the changes: "1210"; 1210
+other.1 settings_tab.other.expose_weakness_uptime.label
+  drawn: "90"; 90
+  type "7": "7"; 7
+    debuffs.exposeWeaknessUptime: 0.9 -> 0.07
+  type "34": "34"; 34
+    debuffs.exposeWeaknessUptime: 0.07 -> 0.34
+  type "": "0"; 0
+    debuffs.exposeWeaknessUptime: 0.34 -> unset
+  type "90": "90"; 90
+    debuffs.exposeWeaknessUptime: unset -> 0.9
+  before the changes: "90"; 90
+other.2 settings_tab.other.totem_twisting.label
+  drawn: true; true
+  toggle: true; true
+  toggle: true; true
+  before the changes: true; true
+other.3 settings_tab.other.in_front_of_target.label
+  drawn: false; false
+  toggle: true; true
+    player.inFrontOfTarget: unset -> true
+  toggle: false; false
+    player.inFrontOfTarget: true -> unset
+  before the changes: false; false
+other.4 settings_tab.other.input_delay.label
+  drawn: "150"; 150
+  type "7": "7"; 7
+    player.reactionTimeMs: 150 -> 7
+  type "34": "34"; 34
+    player.reactionTimeMs: 7 -> 34
+  type "": "0"; 0
+    player.reactionTimeMs: 34 -> unset
+  type "150": "150"; 150
+    player.reactionTimeMs: unset -> 150
+  before the changes: "150"; 150
+other.5 settings_tab.other.input_delay_max.label
+  drawn: "350"; 350
+  type "7": "150"; 150
+    player.reactionTimeMaxMs: 350 -> 150
+  type "34": "150"; 150
+  type "": "0"; 0
+    player.reactionTimeMaxMs: 150 -> unset
+  type "350": "350"; 350
+    player.reactionTimeMaxMs: unset -> 350
+  before the changes: "350"; 350

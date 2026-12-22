@@ -1,85 +1,68 @@
-import { externalRel } from '@sim/utils/links';
-import { useActionId } from '@ui-kit/hooks/useActionId';
-import { useInput } from '@ui-kit/hooks/useInput';
-import { PickerShell } from '@ui-kit/PickerShell';
+import { Field, hasFieldFrame } from '@ui-kit/Field';
+import type { ControlledProps, FieldFrameProps, ResolvedIcon } from '@ui-kit/Field/types';
+import { IconSwatch, type IconSwatchProps } from '@ui-kit/IconSwatch';
 import { isRightClick } from '@ui-kit/utils/dom';
 import clsx from 'clsx';
-import { type MouseEvent, useEffect, useRef } from 'react';
+import { type MouseEvent, useId, useRef } from 'react';
 
-import { wowheadAnchorProps } from '../utils/wowhead';
-import { ImprovedAnchor } from './ImprovedAnchor';
-import type { IconPickerConfig } from './types';
+import { improvedOverlay } from './improvedOverlay';
 
-export interface IconPickerProps<ModObject, ValueType> {
-	modObject: ModObject;
-	config: IconPickerConfig<ModObject, ValueType>;
+/** No `size`: the control is an icon swatch, not a form-height control. */
+export interface IconPickerProps
+	extends Omit<FieldFrameProps, 'size'>, ControlledProps<number>, Pick<IconSwatchProps, 'keptTooltip' | 'overwrittenTooltip' | 'overwrittenPartly'> {
+	/** The number of states the icon cycles through: 2 is on/off, 0 is unlimited. */
+	states: number;
+	icon?: ResolvedIcon;
+	/** Shown from states 3 up. */
+	improvedIcon?: ResolvedIcon;
+	/** Shown from states 4 up. */
+	improvedIcon2?: ResolvedIcon;
 }
 
-export const IconPicker = <ModObject, ValueType>({ modObject, config }: IconPickerProps<ModObject, ValueType>) => {
-	const { value, setValue, hidden: showWhenHidden, disabled, revision } = useInput(modObject, config);
-	const currentValue = Number(value);
-
-	const toSourceValue = (n: number): ValueType => (config.states === 2 ? Boolean(n) : n) as unknown as ValueType;
-
-	const hidden = config.actionId == null || showWhenHidden;
-
-	const storedValue = useRef<ValueType | undefined>(undefined);
-	const lastRevision = useRef<number | null>(null);
-	useEffect(() => {
-		if (lastRevision.current === revision) return;
-		const construction = lastRevision.current === null;
-		lastRevision.current = revision;
-		if (construction) return;
-
-		if (hidden) {
-			if (storedValue.current === undefined) {
-				storedValue.current = value;
-				setValue(toSourceValue(0));
-			}
-		} else if (storedValue.current !== undefined) {
-			const restored = storedValue.current;
-			storedValue.current = undefined;
-			setValue(toSourceValue(Number(restored)));
-		}
-	});
-
-	const { iconUrl, href, name } = useActionId(config.actionId);
-
-	const useImprovedIcons = Boolean(config.improvedId);
-	const fillImproved1 = config.states >= 3 && !!config.improvedId;
-	const fillImproved2 = config.states >= 4 && !!config.improvedId2;
-	const showCounterText = !config.improvedId && (config.states > 3 || config.states === 0);
+/** Without a label, description or layout the swatch renders bare, and with any of them it sits in a `Field` laid out as `icon`, whatever layout the caller passes. */
+export const IconPicker = ({
+	states,
+	icon,
+	improvedIcon,
+	improvedIcon2,
+	keptTooltip,
+	overwrittenTooltip,
+	overwrittenPartly,
+	value,
+	onChange,
+	disabled,
+	className,
+	testId,
+	...frameProps
+}: IconPickerProps) => {
+	const labelId = useId();
+	const controlRef = useRef<HTMLAnchorElement>(null);
+	const rooted = hasFieldFrame(frameProps);
 
 	const handleLeftClick = () => {
-		// `disabled` only reaches an <a>, where HTML ignores it, so the state change has to be stopped here.
+		// An <a> cannot be disabled, so the state change has to be stopped here.
 		if (disabled) return;
 
-		if (config.states === 0 || currentValue + 1 < config.states) {
-			setValue(toSourceValue(currentValue + 1));
-		} else if (currentValue > 0) {
-			setValue(toSourceValue(0));
+		if (states === 0 || value + 1 < states) {
+			onChange(value + 1);
+		} else if (value > 0) {
+			onChange(0);
 		}
 	};
 
 	const handleRightClick = () => {
 		if (disabled) return;
 
-		if (currentValue > 0) {
-			setValue(toSourceValue(currentValue - 1));
+		if (value > 0) {
+			onChange(value - 1);
 		} else {
-			setValue(toSourceValue(config.states === 0 ? 1 : config.states - 1));
+			onChange(states === 0 ? 1 : states - 1);
 		}
 	};
 
-	// `Input.update()` writes `disabled` on the input element as well as the class on the root, and `disabled` is not in React's anchor prop types because HTML has no such attribute on <a>.
-	const disabledAttribute = (disabled ? { disabled: true } : {}) as Record<string, boolean>;
-
-	// The level container overlays the anchor rather than sitting inside it, so a click on the improved icons reaches these only by carrying them on both.
+	// The improved icons are anchors beside the swatch, not inside it, so each carries these too.
 	const stateEvents = {
-		onClick: (event: MouseEvent) => {
-			event.preventDefault();
-			handleLeftClick();
-		},
+		onActivate: handleLeftClick,
 		onContextMenu: (event: MouseEvent) => event.preventDefault(),
 		onMouseDown: (event: MouseEvent) => {
 			if (isRightClick(event.nativeEvent)) {
@@ -89,57 +72,29 @@ export const IconPicker = <ModObject, ValueType>({ modObject, config }: IconPick
 		},
 	};
 
-	const main = (
-		<div className="relative size-10 shrink-0">
-			<a
-				className={clsx('ui-icon-picker-swatch', currentValue > 0 ? 'filter-none' : 'grayscale')}
-				data-testid="icon-picker-button"
-				data-active={currentValue > 0 ? '' : undefined}
-				data-use-counter={!useImprovedIcons && config.states > 2 ? '' : undefined}
-				{...wowheadAnchorProps()}
-				// The glyph is a background image and the counter is a sibling now, so without this the
-				// anchor announces nothing; `name` is empty until `useActionId` resolves.
-				aria-label={name || undefined}
-				target="_blank"
-				href={href || undefined}
-				rel={externalRel(href, undefined)}
-				style={iconUrl ? { backgroundImage: `url('${iconUrl}')` } : undefined}
-				{...disabledAttribute}
-				{...stateEvents}
-			/>
-			{config.states > 2 && (
-				<div
-					className={clsx('pointer-events-none absolute top-0.5 left-0.5 size-9.5', currentValue > 0 ? 'filter-none' : 'grayscale')}
-					data-testid="icon-input-level-container"
-					{...stateEvents}>
-					{/* Both badges stay visible in opposite corners, as on master: at a state below its own, a quadstate
-					    icon's grey second badge is the only affordance that a fourth state exists. */}
-					{fillImproved1 && config.improvedId && (
-						<ImprovedAnchor actionId={config.improvedId} testId="icon-input-improved1" active={currentValue > 1} corner="right" />
-					)}
-					{fillImproved2 && config.improvedId2 && (
-						<ImprovedAnchor actionId={config.improvedId2} testId="icon-input-improved2" active={currentValue > 2} corner="left" />
-					)}
-					<span
-						className="absolute inset-x-0 bottom-0 bg-scrim text-center text-2xs font-bold whitespace-nowrap text-success"
-						data-testid="icon-picker-label"
-						data-active={currentValue > 0 ? '' : undefined}>
-						{showCounterText ? String(currentValue) : null}
-					</span>
-				</div>
-			)}
-		</div>
-	);
+	const { text, badges } = improvedOverlay({ states, value, improvedIcon, improvedIcon2, testIdPrefix: 'icon-input', disabled, events: stateEvents });
 
-	return (
-		<PickerShell
-			config={config as typeof config & { id: string }}
-			className="ui-icon-field"
-			testId="icon-picker-root"
-			iconField
-			hidden={hidden}
+	const swatch = (
+		<IconSwatch
+			icon={icon}
+			href={icon?.href}
+			active={value > 0}
 			disabled={disabled}
-			leading={main}
+			text={text}
+			badges={badges}
+			keptTooltip={keptTooltip}
+			overwrittenTooltip={overwrittenTooltip}
+			overwrittenPartly={overwrittenPartly}
+			className={clsx(value === 0 && 'grayscale', !rooted && className)}
+			testId={testId ?? 'icon-picker-root'}
+			// The glyph is a background image, so without this the anchor announces nothing.
+			aria-label={icon?.name || undefined}
+			{...(rooted ? { ref: controlRef, 'aria-labelledby': labelId } : {})}
+			{...stateEvents}
 		/>
 	);
+
+	if (!rooted) return swatch;
+
+	return <Field {...frameProps} layout="icon" className={className} disabled={disabled} leading={swatch} labelId={labelId} controlRef={controlRef} />;
 };

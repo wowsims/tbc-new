@@ -1,4 +1,4 @@
-import { ItemQuality, ItemRandomSuffix, ItemSlot, ScalingItemProperties, Stat } from '@generated/proto/common';
+import { Faction, ItemQuality, ItemRandomSuffix, ItemSlot, ScalingItemProperties, Stat } from '@generated/proto/common';
 import { DatabaseFilters, DungeonDifficulty, PvpSource, SourceFilterOption, UIItem as Item } from '@generated/proto/ui';
 import { describe, expect, it } from 'vitest';
 
@@ -24,6 +24,7 @@ const ITEMS = [RAID, NORMAL, HEROIC, RAID_OR_CRAFTED, UNSOURCED, PVP];
 
 const playerWith = (filters: Partial<DatabaseFilters>, parts: object = {}) =>
 	Object.assign(Object.create(Player.prototype), {
+		getFaction: () => Faction.Unknown,
 		sim: {
 			getFilters: () => DatabaseFilters.create({ sources: [...Sim.ALL_SOURCES], ...filters }),
 			...parts,

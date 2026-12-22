@@ -1,5 +1,5 @@
-import { type ArmorType, ItemQuality, type ItemSlot, type MobType, type RangedWeaponType, type Stat, type WeaponType } from '@generated/proto/common';
-import { type DatabaseFilters, UIItem_FactionRestriction, type UIZone } from '@generated/proto/ui';
+import { type ArmorType, Faction, ItemQuality, type ItemSlot, type MobType, type RangedWeaponType, type Stat, type WeaponType } from '@generated/proto/common';
+import { type DatabaseFilters, FactionFilter, type UIZone } from '@generated/proto/ui';
 import i18n from '@i18n/config';
 import {
 	translateArmorType,
@@ -26,16 +26,19 @@ import { useFiltersMenu } from '../../hooks/useFiltersMenu';
 import { activeFilterCount, type FiltersMenuRow, filtersMenuRows, resetGearFilters } from '../../model/active_filters';
 import { MenuSection } from './MenuSection';
 
-const factionLabels: Record<UIItem_FactionRestriction, string> = {
-	[UIItem_FactionRestriction.UNSPECIFIED]: i18n.t('gear_tab.gear_picker.filters.faction_labels.none'),
-	[UIItem_FactionRestriction.ALLIANCE_ONLY]: i18n.t('gear_tab.gear_picker.filters.faction_labels.alliance_only'),
-	[UIItem_FactionRestriction.HORDE_ONLY]: i18n.t('gear_tab.gear_picker.filters.faction_labels.horde_only'),
+const factionLabels: Record<Faction, string> = {
+	[Faction.Unknown]: i18n.t('gear_tab.gear_picker.filters.faction_labels.none'),
+	[Faction.Alliance]: i18n.t('gear_tab.gear_picker.filters.faction_labels.alliance_only'),
+	[Faction.Horde]: i18n.t('gear_tab.gear_picker.filters.faction_labels.horde_only'),
 };
 
 type FilterListField = { [K in keyof DatabaseFilters]-?: DatabaseFilters[K] extends Array<number> ? K : never }[keyof DatabaseFilters];
 // The fields one multi-pick combo box edits. A pick narrows the item list.
 type MultiPickField = 'mobTypes' | 'itemStats' | 'itemQualities';
-type FilterNumberField = { [K in keyof DatabaseFilters]-?: DatabaseFilters[K] extends number ? K : never }[keyof DatabaseFilters];
+type FilterNumberField = Exclude<
+	{ [K in keyof DatabaseFilters]-?: DatabaseFilters[K] extends number ? K : never }[keyof DatabaseFilters],
+	'factionFilter' | 'factionRestriction'
+>;
 
 const SPEED_OPTIONS = { float: true, positive: true };
 
@@ -60,6 +63,8 @@ export interface FiltersMenuViewProps {
 	/** The qualities on offer. Picking several narrows the list to the items of any of them. */
 	itemQualities?: ReadonlyArray<ItemQuality>;
 	canDualWield: boolean;
+	/** The player's race's faction, which names the faction filter's default option. */
+	raceFaction: Faction;
 	/** The raid zones some item drops in, one toggle each. */
 	raidZones: ReadonlyArray<UIZone>;
 }
@@ -78,6 +83,7 @@ export const FiltersMenuView = ({
 	itemStats = [],
 	itemQualities = [],
 	canDualWield,
+	raceFaction,
 	raidZones,
 }: FiltersMenuViewProps) => {
 	const shown = new Set(rows);
@@ -145,7 +151,6 @@ export const FiltersMenuView = ({
 			testId="filters-menu"
 			size="md"
 			bodyClassName="gap-2"
-			elevated
 			title={i18n.t('gear_tab.gear_picker.filters.title')}
 			footer={
 				<Button
@@ -170,13 +175,14 @@ export const FiltersMenuView = ({
 						<ChoiceField
 							id="filters-faction-restriction"
 							label={i18n.t('gear_tab.gear_picker.filters.faction_restrictions')}
-							options={[UIItem_FactionRestriction.UNSPECIFIED, UIItem_FactionRestriction.ALLIANCE_ONLY, UIItem_FactionRestriction.HORDE_ONLY].map(
-								value => ({ value, label: factionLabels[value] }),
-							)}
-							value={filters.factionRestriction}
+							options={[
+								{ value: FactionFilter.FactionFilterRace, label: factionLabels[raceFaction] },
+								{ value: FactionFilter.FactionFilterAny, label: factionLabels[Faction.Unknown] },
+							]}
+							value={filters.factionFilter}
 							onChange={value =>
 								onFiltersChange(next => {
-									next.factionRestriction = value;
+									next.factionFilter = value;
 								})
 							}
 						/>

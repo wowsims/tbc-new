@@ -7,8 +7,10 @@ import { translateBulkSlotName } from '@i18n/localization';
 import { ITEM_SLOT_TO_BULK_SIM_ITEM_SLOT } from '@sim/bulk/utils';
 import { usePlayer } from '@sim/context/SimHostContext';
 import { useSimReady } from '@sim/hooks/useSimReady';
+import { useSimStore } from '@sim/hooks/useSimStore';
 import { isOffHandOnlyEnchant } from '@sim/proto/items';
 import { Accordion, AccordionItem } from '@ui-kit/Accordion';
+import { BooleanPicker } from '@ui-kit/BooleanPicker';
 import { Button } from '@ui-kit/Button';
 import { Dialog } from '@ui-kit/Dialog';
 import { Field } from '@ui-kit/Field';
@@ -44,6 +46,8 @@ export interface EnchantPresetDialogViewProps {
 	onOpenSlotsChange: (slots: string[]) => void;
 	search: string;
 	onSearchChange: (search: string) => void;
+	showAll: boolean;
+	onShowAllChange: (showAll: boolean) => void;
 	finalFocus?: RefObject<HTMLElement | null>;
 }
 
@@ -62,8 +66,11 @@ export const EnchantPresetDialogView = ({
 	onOpenSlotsChange,
 	search,
 	onSearchChange,
+	showAll,
+	onShowAllChange,
 }: EnchantPresetDialogViewProps) => {
 	const nameId = useId();
+	const showAllId = useId();
 
 	return (
 		<Dialog
@@ -103,7 +110,23 @@ export const EnchantPresetDialogView = ({
 						}}
 					/>
 				</Field>
-				<SearchField value={search} onChange={onSearchChange} placeholder={i18n.t('common.search')} inputTestId="bulk-enchant-search" />
+				<div className="flex flex-wrap items-center gap-4">
+					<SearchField
+						className="min-w-0 flex-1"
+						value={search}
+						onChange={onSearchChange}
+						placeholder={i18n.t('common.search')}
+						inputTestId="bulk-enchant-search"
+					/>
+					<BooleanPicker
+						id={showAllId}
+						label={i18n.t('bulk_tab.settings.enchant_presets.show_all')}
+						labelTooltip={i18n.t('bulk_tab.settings.enchant_presets.show_all_tooltip')}
+						layout="inline"
+						value={showAll}
+						onChange={onShowAllChange}
+					/>
+				</div>
 				{search.trim() && !groups.length && <p className="mb-0 text-gray-400">{i18n.t('bulk_tab.search.no_results')}</p>}
 				<Accordion value={openSlots} onValueChange={onOpenSlotsChange} variant="boxed">
 					{groups.map(group => (
@@ -172,6 +195,7 @@ export const EnchantPresetDialog = ({ open, preset, onClose, finalFocus }: Encha
 							[...player.getEnchants(slot)].sort((a, b) => a.name.localeCompare(b.name)),
 						).map(enchant => ({
 							enchant,
+							relevant: player.isEnchantRelevant(enchant),
 							searchName: formatSearchQuery(enchant.name),
 						})),
 					})).filter(({ enchants }) => enchants.length)
@@ -185,15 +209,26 @@ export const EnchantPresetDialog = ({ open, preset, onClose, finalFocus }: Encha
 	// opened by hand keep their own state, so clearing the search brings them back.
 	const [searchClosedSlots, setSearchClosedSlots] = useState<ReadonlySet<string>>(() => new Set());
 	const terms = useMemo(() => formatSearchQuery(search).split(' ').filter(Boolean), [search]);
+	const showAll = useSimStore('filters').showAllEnchants;
+	const changeShowAll = (next: boolean) => {
+		const filters = player.sim.getFilters();
+		filters.showAllEnchants = next;
+		player.sim.setFilters(filters);
+	};
 	const shown = useMemo(
 		() =>
 			slots
 				.map(({ slot, enchants }) => ({
 					slot,
-					enchants: enchants.filter(({ searchName }) => terms.every(term => searchName.includes(term))).map(({ enchant }) => enchant),
+					enchants: enchants
+						.filter(
+							({ enchant, relevant, searchName }) =>
+								(showAll || relevant || selected.get(slot)?.includes(enchant.effectId)) && terms.every(term => searchName.includes(term)),
+						)
+						.map(({ enchant }) => enchant),
 				}))
 				.filter(({ enchants }) => enchants.length),
-		[slots, terms],
+		[slots, terms, showAll, selected],
 	);
 	const shownSlots = shown.map(({ slot }) => String(slot));
 	const changeSearch = (next: string) => {
@@ -234,6 +269,8 @@ export const EnchantPresetDialog = ({ open, preset, onClose, finalFocus }: Encha
 			onOpenSlotsChange={terms.length ? changeSearchOpenSlots : setOpenSlots}
 			search={search}
 			onSearchChange={changeSearch}
+			showAll={showAll}
+			onShowAllChange={changeShowAll}
 			groups={shown.map(({ slot, enchants }) => ({
 				slot,
 				label: slotLabel(slot),

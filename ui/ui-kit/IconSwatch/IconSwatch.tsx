@@ -6,6 +6,7 @@ import clsx from 'clsx';
 import { type ReactNode, useId } from 'react';
 
 import { resolvedIconStyle } from '../utils/icons';
+import { WOWHEAD_ANCHOR_PROPS } from '../utils/wowhead';
 
 export interface IconSwatchProps extends Omit<GameAnchorProps, 'children'> {
 	/** The background, which `style` replaces. The link is `href`, which the swatch never takes from the icon. */
@@ -47,11 +48,11 @@ export const IconSwatch = ({
 	const anchor = (
 		<GameAnchor
 			className={clsx('ui-icon-picker-swatch', !boxed && className)}
-			data-swatch=""
 			data-active={active ? '' : undefined}
 			data-disabled={disabled ? '' : undefined}
 			disabled={disabled}
 			style={style ?? resolvedIconStyle(icon)}
+			{...WOWHEAD_ANCHOR_PROPS}
 			{...rest}>
 			{text !== undefined && <span className="ui-icon-swatch-text">{text}</span>}
 		</GameAnchor>

@@ -161,3 +161,12 @@ describe('the items tab over several slots', () => {
 		expect(listed.itemData.map(row => row.id)).toEqual([1, 3]);
 	});
 });
+
+describe('the enchants tab EP comparison', () => {
+	it('compares only enchants with stats, not a proc enchant', () => {
+		const comparable = tabs({ player: {}, item: null }).find(tab => tab.label === SelectorModalTabs.Enchants)!.epComparable!;
+
+		expect(comparable(Enchant.create({ effectId: 1, stats: [0, 25] }))).toBe(true);
+		expect(comparable(Enchant.create({ effectId: 2673 }))).toBe(false);
+	});
+});

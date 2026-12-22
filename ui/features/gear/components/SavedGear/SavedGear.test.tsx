@@ -1,10 +1,11 @@
 import { EquipmentSpec, ItemSpec } from '@generated/proto/common';
 import { SavedGearSet } from '@generated/proto/ui';
-import { SimHostProvider } from '@sim/context/SimHostContext';
+import { CURRENT_API_VERSION } from '@sim/constants/other';
 import { Stats } from '@sim/proto/stats';
 import { subscribeGated } from '@sim/state/batch';
 import { createSimStore } from '@sim/state/sim_store';
-import { act, fireEvent, render } from '@testing-library/react';
+import { renderWithHost } from '@testing/react';
+import { act, fireEvent } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SavedGear } from './SavedGear';
@@ -45,10 +46,11 @@ vi.mock('@i18n/config', () => ({ default: { t: (key: string) => STRINGS[key] ?? 
 const trackEvent = vi.hoisted(() => vi.fn());
 vi.mock('../../../../tracking/utils', () => ({ trackEvent }));
 
-const STORAGE_KEY = 'mop-warrior-savedGearSets';
+const STORAGE_KEY = 'tbc-warrior-savedGearSets';
 
 const gearWith = (itemId: number) => EquipmentSpec.create({ items: [ItemSpec.create({ id: itemId })] });
-const storedJson = (itemId: number) => SavedGearSet.toJson(SavedGearSet.create({ gear: gearWith(itemId), bonusStatsStats: new Stats().toProto() }));
+const storedJson = (itemId: number, bonusStatsStats = new Stats().toProto()) =>
+	SavedGearSet.toJson(SavedGearSet.create({ gear: gearWith(itemId), bonusStatsStats }));
 
 class FakeGear {
 	constructor(private readonly spec: EquipmentSpec) {}
@@ -103,11 +105,7 @@ const setup = () => {
 };
 
 const renderPanel = async () => {
-	const result = render(
-		<SimHostProvider host={host}>
-			<SavedGear />
-		</SimHostProvider>,
-	);
+	const result = renderWithHost(<SavedGear />, host);
 	await act(async () => {});
 	return result;
 };
@@ -162,10 +160,8 @@ describe('SavedGear', () => {
 			expect(trackEvent).toHaveBeenCalledWith({ action: 'settings', category: 'load', label: 'Gear Set' });
 		});
 
-		// This is the one thing a JSON-string diff of the two writes can't see: whether they land as
-		// one store notification or two. Deleting `batch()` around setGear/setBonusStats in
-		// SavedGear.tsx makes this fail with `notified` = 2, because setGear's own write fires the
-		// gated listener before setBonusStats runs.
+		// Deleting `batch()` around setGear/setBonusStats in `loadGearSet` (utils.ts) makes this fail,
+		// because setGear's own write fires the gated listener before setBonusStats runs.
 		it('fires the store subscriber once for the combined gear+bonusStats write, not twice', async () => {
 			window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ Raiding: storedJson(4) }));
 			await renderPanel();
@@ -181,6 +177,16 @@ describe('SavedGear', () => {
 
 			expect(notified).toBe(1);
 			unsub();
+		});
+
+		it('leaves a set a newer build saved as stored', async () => {
+			const bonusStats = new Stats().toProto();
+			const newer = storedJson(4, { ...bonusStats, apiVersion: CURRENT_API_VERSION + 1, pseudoStats: [...bonusStats.pseudoStats, 7] });
+			window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ Newer: newer }));
+			await renderPanel();
+
+			expect(chips('custom').map(chip => chip.textContent)).toEqual(['Newer']);
+			expect(stored()).toEqual({ Newer: newer });
 		});
 
 		it('hides a preset whose enableWhen is false and runs onLoad for an enabled one', async () => {
@@ -211,11 +217,7 @@ describe('SavedGear', () => {
 			let resolveInit = () => {};
 			waitForInit = () => new Promise(resolve => (resolveInit = resolve));
 
-			render(
-				<SimHostProvider host={host}>
-					<SavedGear />
-				</SimHostProvider>,
-			);
+			renderWithHost(<SavedGear />, host);
 
 			expect(chips('presets')).toHaveLength(0);
 			expect(chips('custom').map(chip => chip.textContent)).toEqual(['Raiding']);

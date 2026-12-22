@@ -92,6 +92,7 @@
 			"dungeon": "Dungeon",
 			"dungeon_h": "Dungeon (H)",
 			"raid": "Raid",
+			"world_drop": "World Drop",
 			"raid_h": "Raid (H)",
 			"raid_rf": "Raid (RF)",
 			"raid_flex": "Raid (Flex)"
@@ -261,6 +262,7 @@
 			"delete_item": "Delete {{itemLabel}}",
 			"copy_to_new": "Copy to New {{itemLabel}}",
 			"move_drag_drop": "Move (Drag+Drop)",
+			"item_actions": "{{itemLabel}} menu",
 			"warnings": "Warnings",
 			"additional_information": "Additional Information:",
 			"action_has_warnings": "This action has warnings, and might not behave as expected.",
@@ -428,8 +430,11 @@
 			"table_headers": {
 				"ilvl": "ILvl",
 				"item": "Item",
-				"source": "Source"
+				"source": "Source",
+				"ep": "EP"
 			},
+			"sorted_ascending": "sorted ascending",
+			"sorted_descending": "sorted descending",
 			"armor_type": "Armor Type",
 			"weapon_type": "Weapon Type",
 			"weapon_speed": "Weapon Speed",
@@ -442,9 +447,14 @@
 			"min_ranged_speed": "Min Ranged Speed",
 			"max_ranged_speed": "Max Ranged Speed",
 			"row_actions": {
+				"favorite": "Favorite",
+				"compare": "Compare",
+				"add_favorite": "Add to favorites",
+				"remove_favorite": "Remove from favorites",
 				"add_to_batch": "Add to Combinations",
 				"remove_from_batch": "Remove from Combinations"
 			},
+			"edit_slot": "Edit {{slot}}",
 			"more_sources": "{{count}} more sources",
 			"more_sources_one": "{{count}} more source",
 			"more_sources_other": "{{count}} more sources"
@@ -458,14 +468,22 @@
 			"upgrade_all_items": "Upgrade all items",
 			"reset_upgrades": "Reset Upgrades"
 		},
+		"item_notices": {
+			"missing_random_suffix": "Please select a random suffix",
+			"best_random_suffix": "Equipped with its highest EP random suffix. You can change it in the Random Suffix tab.",
+			"missing_effect": {
+				"item_listed": "The following item effect (on-use or proc) is not implemented!",
+				"enchant_listed": "The following enchant effect (on-use or proc) is not implemented!"
+			}
+		},
 		"versus": {
 			"partial": "{{name}} {{matched}}/{{total}}",
 			"target": "{{name}} (Target {{number}})",
-			"active_target": "Active: target is {{target}}",
-			"active_targets": "Active on all targets ({{count}})",
+			"active_targets_one": "Active: target is {{targets}}",
+			"active_targets_other": "Active on all targets ({{count}})",
 			"active_some": "Active on {{matched}} of {{total}} targets",
-			"inactive_target": "Inactive: target is {{target}}",
-			"inactive_targets": "Inactive: targets are {{targets}}",
+			"inactive_targets_one": "Inactive: target is {{targets}}",
+			"inactive_targets_other": "Inactive: targets are {{targets}}",
 			"no_targets": "Inactive: the encounter has no targets",
 			"click_set_targets": "Click to set every target to {{name}}",
 			"click_clear": "Click to clear {{name}}"
@@ -713,6 +731,10 @@
 				"label": "2H",
 				"tooltip": "Show two-handed weapons"
 			},
+			"show_all_enchants": {
+				"label": "Show All",
+				"tooltip": "Also show enchants whose stats are worth nothing to this spec's stat weights"
+			},
 			"show_matching_gems": {
 				"label": "Match Socket",
 				"tooltip": "Show only items with matching socket colors"
@@ -864,6 +886,14 @@
 				"tooltip": "Selects a preset encounter configuration."
 			},
 			"advanced": "Advanced",
+			"groups": {
+				"defenses": "Defenses",
+				"resistances": "Resistances",
+				"attacks": "Attacks",
+				"timing": "Timing",
+				"targets": "Targets",
+				"target_options": "{{name}} options"
+			},
 			"target": "Target",
 			"summary_targets_one": "{{count}} target",
 			"summary_targets_other": "{{count}} targets",
@@ -884,7 +914,10 @@
 				"tooltip": "Determines the target's ability rotation. Note that most rotations are not yet implemented."
 			},
 			"level": "Level",
-			"mob_type": "Mob Type",
+			"mob_type": {
+				"label": "Mob Type",
+				"tooltip": "The creature type. For example Gruul is a Giant."
+			},
 			"tanked_by": {
 				"label": "Tanked By",
 				"tooltip": "Determines which player in the raid this enemy will attack. If no player is assigned to the specified tank slot, this enemy will not attack."
@@ -1058,6 +1091,8 @@
 				"name": "Preset name",
 				"name_duplicate": "A preset with this name already exists.",
 				"name_placeholder": "e.g. Threat, Avoidance, Raid",
+				"show_all": "Show all enchants",
+				"show_all_tooltip": "Also list enchants whose stats have no EP value. (Selected enchants are always listed)",
 				"slot_weapons": "Weapons",
 				"slot_off_hand": "Off Hand (non-weapon)",
 				"save": "Save"
@@ -3280,9 +3315,21 @@
 				"hard_cap_info": "If you want to hard cap a stat make sure to put the EP for that stat higher.",
 				"edit_weights": "Change weights",
 				"freeze_item_slots": "Freeze item slots",
+				"settings": "Settings",
+				"frozen_slots": "Frozen slots",
+				"failure_reason": "Reason for failure:",
+				"max_column": "Max?",
+				"haste_cap_tooltip": "Final percentage value <strong>including</strong> all buffs/gear.",
+				"progress": {
+					"title": "Optimizing Gems",
+					"lengthy": "Gemming can be a lengthy process, especially as specific stat caps and breakpoints come into play for classes. This may take a while, but be assured that the calculation will eventually complete.",
+					"cancel_hint": "You may cancel this operation at any time using the button below."
+				},
+				"no_result": "Native Go gem optimizer did not return optimized gear.",
 				"max_gem_phase": "Max Gem Phase",
 				"max_gem_quality": "Max Gem Quality",
-				"disable_unique_gems": "Disable Unique Gems"
+				"disable_unique_gems": "Disable Unique Gems",
+				"gems": "Gems"
 			}
 		},
 		"header": {

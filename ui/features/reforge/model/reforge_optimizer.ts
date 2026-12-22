@@ -6,6 +6,7 @@
 // optimizer actually chooses is gems and socket bonuses.
 import { ReforgeOptimizeRequest, ReforgeSettings } from '@generated/proto/api';
 import { ItemQuality, Spec, Stat } from '@generated/proto/common';
+import i18n from '@i18n/config';
 import { ReforgeGearCache } from '@sim/cache/reforge_cache';
 import { Player } from '@sim/player/player';
 import { Gear } from '@sim/proto/gear';
@@ -114,7 +115,7 @@ export const suggestGems = async (sim: Sim, player: Player<any>, config: Reforge
 	const result = await sim.reforgeOptimize(config);
 	if (result.infeasibleStatConstraints) return null;
 	if (!result.optimizedGear) {
-		throw new Error('Native Go gem optimizer did not return optimized gear.');
+		throw new Error(i18n.t('sidebar.buttons.suggest_reforges.no_result'));
 	}
 
 	await cache.setGear(cacheKey, result.optimizedGear);

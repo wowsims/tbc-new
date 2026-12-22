@@ -1,9 +1,9 @@
 // Shared rotation inputs used by both protection and retribution paladin.
 // Holy has no simple rotation fields so it's not covered here.
+import * as InputHelpers from '@features/inputs/input_helpers';
 import { Spec } from '@generated/proto/common';
 import { PaladinAura } from '@generated/proto/paladin';
 import { ActionId } from '@sim/proto/action_id';
-import * as InputHelpers from '@ui-kit/input_helpers';
 
 type PaladinSimpleSpec = Spec.SpecProtectionPaladin | Spec.SpecRetributionPaladin;
 

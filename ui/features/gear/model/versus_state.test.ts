@@ -30,8 +30,8 @@ describe('itemVersusChips', () => {
 
 		expect(namesVersus(item)).toBe(true);
 		expect(itemVersusChips(item, [target(MobType.MobTypeUndead)])).toEqual([
-			{ mobType: MobType.MobTypeDemon, state: 'off', matched: 0, total: 1 },
-			{ mobType: MobType.MobTypeUndead, state: 'on', matched: 1, total: 1 },
+			{ kind: 'mobType', value: MobType.MobTypeDemon, state: 'off', matched: 0, total: 1 },
+			{ kind: 'mobType', value: MobType.MobTypeUndead, state: 'on', matched: 1, total: 1 },
 		]);
 		expect(namesVersus(UIItem.create({}))).toBe(false);
 	});

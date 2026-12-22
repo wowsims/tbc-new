@@ -11,7 +11,7 @@ export type VersusState = 'on' | 'partial' | 'off';
 
 export const VERSUS_TONES: Record<VersusState, PillTone> = { on: 'positive', partial: 'warning', off: 'neutral' };
 
-/** `aria-pressed` of a chip that toggles its mob type. */
+/** `aria-pressed` of a chip that toggles its condition. */
 export const VERSUS_PRESSED: Record<VersusState, boolean | 'mixed'> = { on: true, partial: 'mixed', off: false };
 
 export interface VersusMatch {
@@ -21,12 +21,18 @@ export interface VersusMatch {
 }
 
 export interface VersusChip extends VersusMatch {
-	mobType: MobType;
+	kind: 'mobType';
+	value: MobType;
 }
 
+/** What a chip is about, without how the encounter matches it. */
+export type VersusCondition = Pick<VersusChip, 'kind' | 'value'>;
+
+export const conditionName = ({ value }: VersusCondition): string => translateMobType(value);
+
 /** What a click on the chip does: a partial match is completed, a full one is cleared. */
-export const toggleHint = (mobType: MobType, state: VersusState): string =>
-	i18n.t(`gear_tab.versus.${state === 'on' ? 'click_clear' : 'click_set_targets'}`, { name: translateMobType(mobType) });
+export const toggleHint = (condition: VersusCondition, state: VersusState): string =>
+	i18n.t(`gear_tab.versus.${state === 'on' ? 'click_clear' : 'click_set_targets'}`, { name: conditionName(condition) });
 
 // Zero matched is `off` whatever the total, so an encounter with no targets reads as `off`.
 const countMatch = (matched: number, total: number): VersusMatch => ({
@@ -42,7 +48,12 @@ export const mobTypeState = (mobType: MobType, targets: ReadonlyArray<Target>): 
 export const namesVersus = (item: UIItem): boolean => item.mobTypes.length > 0;
 
 export const itemVersusChips = (item: UIItem, targets: ReadonlyArray<Target>): Array<VersusChip> =>
-	item.mobTypes.map(mobType => ({ mobType, ...mobTypeState(mobType, targets) }));
+	item.mobTypes.map(value => ({ kind: 'mobType', value, ...mobTypeState(value, targets) }));
+
+export const chipLabel = (chip: VersusChip) => {
+	const name = conditionName(chip);
+	return chip.state === 'partial' ? i18n.t('gear_tab.versus.partial', { name, matched: chip.matched, total: chip.total }) : name;
+};
 
 const EFFECT_KEYS: Record<VersusEffectKind, string> = {
 	[VersusEffectKind.VersusEffectKindDamage]: 'effect_damage',

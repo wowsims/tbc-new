@@ -1,26 +1,19 @@
-import { Encounter as EncounterProto } from '@generated/proto/common';
+import { Encounter as EncounterProto, HealingModel } from '@generated/proto/common';
 import { SavedEncounter as SavedEncounterProto } from '@generated/proto/ui';
-import { SimHostProvider } from '@sim/context/SimHostContext';
 import { createSimStore } from '@sim/state/sim_store';
+import { renderWithHost } from '@testing/react';
+import { chipNamed, chips, nameInput, readStored, renderReady, saveButton, source } from '@testing/saved_panel';
+import { displayMetricsSim } from '@testing/sim/fake_host';
 import { staleTargetInputsFixture } from '@testing/sim/target_inputs';
-import { act, fireEvent, render } from '@testing-library/react';
+import { hoverUntil } from '@testing/tooltip';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SavedEncounter } from './SavedEncounter';
 
-const source = vi.hoisted(() => {
-	const listeners = new Set<() => void>();
-	return {
-		listeners,
-		subscribe: (onChange: () => void) => {
-			listeners.add(onChange);
-			return () => listeners.delete(onChange);
-		},
-		notify: () => listeners.forEach(listener => listener()),
-	};
-});
-
-vi.mock('@sim/state/subscriptions', async () => (await import('@testing/sim/subscriptions')).mockSubscriptions(source.subscribe));
+vi.mock('@sim/state/subscriptions', async () =>
+	(await import('@testing/sim/subscriptions')).mockSubscriptions((await import('@testing/saved_panel')).source.subscribe),
+);
 
 const STRINGS = vi.hoisted(
 	() =>
@@ -57,6 +50,7 @@ let encounter: FakeEncounter;
 let host: any;
 let presets: Array<any>;
 let waitForInit: () => Promise<void>;
+let player: { playerSpec: { isTankSpec: boolean }; setHealingModel: ReturnType<typeof vi.fn> };
 
 const setup = () => {
 	source.listeners.clear();
@@ -65,8 +59,15 @@ const setup = () => {
 	encounter = new FakeEncounter();
 	presets = [];
 	waitForInit = () => Promise.resolve();
+	player = { playerSpec: { isTankSpec: true }, setHealingModel: vi.fn() };
 	host = {
-		sim: { store: createSimStore(), waitForInit: () => waitForInit(), encounter },
+		player,
+		sim: {
+			store: createSimStore(),
+			waitForInit: () => waitForInit(),
+			encounter,
+			...displayMetricsSim(),
+		},
 		get individualConfig() {
 			return { presets: { encounters: presets } };
 		},
@@ -74,29 +75,41 @@ const setup = () => {
 	};
 };
 
-const renderPanel = async () => {
-	const result = render(
-		<SimHostProvider host={host}>
-			<SavedEncounter />
-		</SimHostProvider>,
-	);
-	await act(async () => {});
-	return result;
-};
-
-const nameInput = () => document.querySelector<HTMLInputElement>('[data-testid="saved-data-save-input"]')!;
-const saveButton = () => document.querySelector<HTMLButtonElement>('[data-testid="saved-data-save-button"]')!;
-const chips = (section: 'presets' | 'custom') => [
-	...document.querySelectorAll(`:is(.saved-data-${section}, [data-testid="saved-data-${section}"]) [data-testid="saved-data-set-chip"]`),
-];
-const chipNamed = (name: string) => [...document.querySelectorAll('[data-testid="saved-data-set-chip"]')].find(chip => chip.textContent?.startsWith(name))!;
-const stored = () => JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? 'null');
-const popover = () => document.querySelector('[data-testid="sim-confirm-popover"]');
-const popoverButtons = () => [...(popover()?.querySelectorAll<HTMLButtonElement>('[data-testid="sim-confirm-popover-actions"] button') ?? [])];
+const renderPanel = () => renderReady(<SavedEncounter />, host);
+const popoverButtons = () => [...document.querySelectorAll<HTMLButtonElement>('[data-testid="sim-confirm-popover-actions"] button')];
+const stored = () => readStored(STORAGE_KEY);
 
 beforeEach(setup);
 
 describe('SavedEncounter', () => {
+	describe('hovering a chip', () => {
+		it("shows the saved encounter's own card", async () => {
+			window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ Council: storedJson(240) }));
+			await renderPanel();
+
+			await hoverUntil(chipNamed('Council').querySelector('[data-testid="saved-data-set-name"]')!, () => screen.getByTestId('encounter-card'));
+
+			expect(screen.getByTestId('encounter-card').textContent).toContain('4:00');
+			expect(screen.getByTestId('encounter-card-source').textContent).toBe('settings_tab.encounter.card.saved');
+		});
+
+		it("shows a preset entry's card as a preset", async () => {
+			presets = [{ name: 'Council', encounter: encounterWith(400) }];
+			await renderPanel();
+
+			await hoverUntil(chipNamed('Council').querySelector('[data-testid="saved-data-set-name"]')!, () => screen.getByTestId('encounter-card'));
+
+			expect(screen.getByTestId('encounter-card-source').textContent).toBe('settings_tab.encounter.card.preset');
+		});
+	});
+
+	it('leaves out a preset with no encounter and keeps one with no target', async () => {
+		presets = [{ name: 'Empty' }, { name: 'Council', encounter: encounterWith(400) }];
+		await renderPanel();
+
+		expect(chips('presets').map(chip => chip.textContent)).toEqual(['Council']);
+	});
+
 	describe('saving', () => {
 		it('writes the current encounter under the typed name and shows it as a chip', async () => {
 			encounter.proto = encounterWith(500);
@@ -123,6 +136,27 @@ describe('SavedEncounter', () => {
 			expect(trackEvent).toHaveBeenCalledWith({ action: 'settings', category: 'load', label: 'Encounter' });
 		});
 
+		it("gives a preset's healing model to a tank", async () => {
+			const healingModel = HealingModel.create({ hps: 1337 });
+			presets = [{ name: 'Onyxia', encounter: encounterWith(145), healingModel }];
+			await renderPanel();
+
+			fireEvent.click(chipNamed('Onyxia').querySelector('[data-testid="saved-data-set-name"]')!);
+
+			expect(player.setHealingModel).toHaveBeenCalledWith(healingModel);
+		});
+
+		it('leaves a player who is not a tank on their own healing model', async () => {
+			player.playerSpec.isTankSpec = false;
+			presets = [{ name: 'Onyxia', encounter: encounterWith(145), healingModel: HealingModel.create({ hps: 1337 }) }];
+			await renderPanel();
+
+			fireEvent.click(chipNamed('Onyxia').querySelector('[data-testid="saved-data-set-name"]')!);
+
+			expect(encounter.fromProto).toHaveBeenCalledTimes(1);
+			expect(player.setHealingModel).not.toHaveBeenCalled();
+		});
+
 		it("gives a boss saved with other inputs the preset's", async () => {
 			const fixture = staleTargetInputsFixture();
 			const realEncounter = fixture.newEncounter(host.sim.store);
@@ -136,33 +170,13 @@ describe('SavedEncounter', () => {
 			fixture.expectRepaired(realEncounter);
 		});
 
-		it("shows a preset's tooltip on its anchor", async () => {
-			presets = [{ name: 'Council', encounter: encounterWith(400), tooltip: 'Tank swaps at 3s' }];
-			await renderPanel();
-
-			expect(chipNamed('Council').querySelector('[data-testid="saved-data-set-name"]')!.getAttribute('data-tooltip-content')).toBe('Tank swaps at 3s');
-		});
-
-		// Encounter presets carry only `tooltip`, never `enableWhen`/`onLoad`. Adding either back here
-		// would silently diverge from that.
-		it('never disables an encounter preset', async () => {
-			presets = [{ name: 'Council', encounter: encounterWith(400) }];
-			await renderPanel();
-
-			expect(chipNamed('Council').hasAttribute('data-disabled')).toBe(false);
-		});
-
 		it('holds the presets back until the sim is ready', async () => {
 			presets = [{ name: 'Council', encounter: encounterWith(400) }];
 			window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ Mine: storedJson(200) }));
 			let resolveInit = () => {};
 			waitForInit = () => new Promise(resolve => (resolveInit = resolve));
 
-			render(
-				<SimHostProvider host={host}>
-					<SavedEncounter />
-				</SimHostProvider>,
-			);
+			renderWithHost(<SavedEncounter />, host);
 
 			expect(chips('presets')).toHaveLength(0);
 			expect(chips('custom').map(chip => chip.textContent)).toEqual(['Mine']);
