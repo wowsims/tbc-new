@@ -1,8 +1,9 @@
 import { EnchantType, ItemQuality, ItemSlot } from '@generated/proto/common';
-import { UIEnchant } from '@generated/proto/ui';
+import { DatabaseFilters, UIEnchant } from '@generated/proto/ui';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import type { Player } from '@sim/player/player';
 import { bulkState } from '@sim/settings/bulk_settings';
+import { patchSlice } from '@sim/state/sim_store';
 import { makeBulkPlayer } from '@testing/sim/bulk_player';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -35,7 +36,10 @@ const mount = ({ loaded = true } = {}) => {
 		storeKey: 1,
 		sim: {
 			waitForInit: () => (loaded ? Promise.resolve() : new Promise(() => {})),
+			getFilters: () => DatabaseFilters.clone(player.sim.store.getState().sim.filters),
+			setFilters: (filters: DatabaseFilters) => patchSlice(player.sim.store, 'sim', { filters: DatabaseFilters.clone(filters) }),
 		},
+		isEnchantRelevant: (enchant: UIEnchant) => enchant !== HEALING,
 		getEnchants: (slot: ItemSlot) => {
 			if (!loaded) throw new TypeError("Cannot read properties of null (reading 'getEnchants')");
 			return ENCHANTS.get(slot) ?? [];
@@ -62,6 +66,7 @@ const type = (element: Element, value: string) => act(() => void fireEvent.input
 const expandSlots = async () => {
 	for (const trigger of screen.getAllByTestId('bulk-enchant-slot-trigger')) await press(trigger);
 };
+const showAllToggle = () => screen.getByRole('checkbox', { name: 'bulk_tab.settings.enchant_presets.show_all' });
 const searchField = () => screen.getByTestId('bulk-enchant-search');
 const tileNames = (slot: HTMLElement) =>
 	within(slot)
@@ -195,6 +200,54 @@ describe('EnchantPresets', () => {
 		expect(tileNames(offHand)).toEqual(['Thorium Shield Spike']);
 	});
 
+	it('opens the slots Show all brings into a search', async () => {
+		mount();
+
+		await openNewPreset();
+		type(searchField(), 'healing');
+
+		expect(screen.queryAllByTestId('bulk-enchant-slot')).toHaveLength(0);
+
+		await press(showAllToggle());
+
+		expect(screen.getByRole('checkbox', { name: /Healing Power/ })).toBeTruthy();
+	});
+
+	it('hides enchants worth nothing to the spec until Show all is on, which it saves to the gear picker’s filter', async () => {
+		const player = mount();
+
+		await openNewPreset();
+		await expandSlots();
+
+		expect(screen.queryByRole('checkbox', { name: /Healing Power/ })).toBeNull();
+		expect(screen.getByRole('checkbox', { name: /Lesser Agility/ })).toBeTruthy();
+
+		await press(showAllToggle());
+
+		expect(screen.getByRole('checkbox', { name: /Healing Power/ })).toBeTruthy();
+		expect(player.sim.getFilters().showAllEnchants).toBe(true);
+	});
+
+	it('lists every enchant when the gear picker’s Show all filter is saved on', async () => {
+		const player = mount();
+		act(() => player.sim.setFilters(DatabaseFilters.create({ showAllEnchants: true })));
+
+		await openNewPreset();
+		await expandSlots();
+
+		expect(showAllToggle().getAttribute('aria-checked')).toBe('true');
+		expect(screen.getByRole('checkbox', { name: /Healing Power/ })).toBeTruthy();
+	});
+
+	it('keeps a ticked enchant visible even when it is worth nothing to the spec', async () => {
+		const player = mount();
+		saveEnchantPreset(player, { name: 'Healer', slots: [{ slot: ItemSlot.ItemSlotBack, effectIds: [HEALING.effectId] }] });
+
+		await press(await screen.findByRole('button', { name: /enchant_presets\.edit/ }));
+
+		expect(screen.getByRole('checkbox', { name: /Healing Power/ }).getAttribute('aria-checked')).toBe('true');
+	});
+
 	it('lists each slot by name', async () => {
 		mount();
 
@@ -202,7 +255,7 @@ describe('EnchantPresets', () => {
 		await expandSlots();
 
 		const [back, weapons] = screen.getAllByTestId('bulk-enchant-slot');
-		expect(tileNames(back)).toEqual(['Greater Resistance', 'Healing Power', 'Lesser Agility']);
+		expect(tileNames(back)).toEqual(['Greater Resistance', 'Lesser Agility']);
 		expect(tileNames(weapons)).toEqual(['Lesser Impact', 'Superior Striking']);
 	});
 

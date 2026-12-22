@@ -3708,6 +3708,12 @@
 								"name_placeholder": {
 									"type": "string"
 								},
+								"show_all": {
+									"type": "string"
+								},
+								"show_all_tooltip": {
+									"type": "string"
+								},
 								"slot_weapons": {
 									"type": "string"
 								},
@@ -3731,6 +3737,8 @@
 								"name",
 								"name_duplicate",
 								"name_placeholder",
+								"show_all",
+								"show_all_tooltip",
 								"slot_weapons",
 								"slot_off_hand",
 								"save"
