@@ -54,7 +54,9 @@ export const TargetPickerView = ({ identity, inputs, identityFlags, defenses, re
 		<FieldSection title={i18n.t('settings_tab.encounter.groups.defenses')} testId={SECTION_TEST_ID}>
 			<FieldGrid>{defenses}</FieldGrid>
 			<span className="text-2xs text-muted">{i18n.t('settings_tab.encounter.groups.resistances')}</span>
-			<FieldGrid columns={5}>{resistances}</FieldGrid>
+			<FieldGrid columns={5} className="gap-1 [&_.ui-field-label]:text-xs">
+				{resistances}
+			</FieldGrid>
 		</FieldSection>
 		{attacks && (
 			<FieldSection title={i18n.t('settings_tab.encounter.groups.attacks')} flags={attackFlags} testId={SECTION_TEST_ID}>

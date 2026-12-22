@@ -4,7 +4,7 @@ import type { EquippedItem } from '@sim/proto/equipped_item';
 import type { IndividualSimHost } from '@sim/sim_host';
 import { createSimStore, patchKeyed, PLAYER_FIELDS, seedKeyed, type SimStore, zeroVersions } from '@sim/state/sim_store';
 import { fakeHost } from '@testing/sim/fake_host';
-import { act, fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { useMemo } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -158,6 +158,11 @@ describe('SelectorModal', () => {
 
 		expect(tabButtons().map(button => !!button.dataset.label?.startsWith('Gem'))).toEqual([false, true, true]);
 		expect(document.querySelectorAll('[data-label^="Gem"] [data-testid="gem-socket-container"]')).toHaveLength(2);
+	});
+
+	it('focuses its title on opening, not the rail whose tooltip would cover it', async () => {
+		const { getByTestId } = setup();
+		await waitFor(() => expect(document.activeElement).toBe(getByTestId('selector-modal-title')));
 	});
 
 	it('opens on the requested tab, and on Items when the request is one the slot no longer offers', () => {

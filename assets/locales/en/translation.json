@@ -899,11 +899,11 @@
 				"tooltip": "Adds a random amount of time, in seconds, between [value, -1 * value] to each sim iteration. For example, setting Duration to 180 and Duration +/- to 10 will result in random durations between 170s and 190s."
 			},
 			"execute_duration_20": {
-				"label": "Execute Duration 20 (%)",
+				"label": "Execute 20 (%)",
 				"tooltip": "Percentage of the total encounter duration, for which the targets will be considered to be in execute range (< 20% HP) for the purpose of effects like Warrior Execute."
 			},
 			"execute_duration_35": {
-				"label": "Execute Duration 35 (%)",
+				"label": "Execute 35 (%)",
 				"tooltip": "Percentage of the total encounter duration, for which the targets will be considered to be in execute range (< 35% HP)."
 			},
 			"encounter_preset": {
