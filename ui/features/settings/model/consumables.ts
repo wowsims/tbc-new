@@ -140,7 +140,7 @@ export const makeConsumableInput = (
 		getValue,
 		setValue: (player, newValue) => {
 			const newConsumes = { ...player.getConsumes(), [consumesFieldName]: newValue };
-			if (consumesFieldName === 'flaskId') {
+			if (consumesFieldName === 'flaskId' && newValue !== 0) {
 				newConsumes.guardianElixirId = 0;
 				newConsumes.battleElixirId = 0;
 			}

@@ -1,9 +1,9 @@
 import type { UIItem } from '@generated/proto/ui';
+import { useActionId } from '@sim/hooks/useActionId';
 import { ActionId } from '@sim/proto/action_id';
 import { baseIlvl } from '@sim/proto/items';
 import { wowheadIconUrl } from '@sim/proto/wowhead';
 import { GameIcon, type GameIconProps } from '@ui-kit/GameIcon';
-import { useActionId } from '@ui-kit/hooks/useActionId';
 import { ItemCellIcon, type ItemCellIconProps } from '@ui-kit/ItemCell';
 import clsx from 'clsx';
 import type { ReactNode } from 'react';

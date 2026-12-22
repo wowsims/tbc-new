@@ -19,10 +19,13 @@ const fetchStub = vi.hoisted(() => {
 
 import { ADDON_IMPORTER } from './addon';
 
+// Read at module level: Vitest clears a mock's calls before each test.
+const callsAtLoad = [...fetchStub.mock.calls];
+
 describe('ADDON_IMPORTER', () => {
 	// The failure is swallowed by design: no GitHub, no version warning, and the import still runs.
 	it('asks GitHub for the addon version once, at module load', () => {
-		const probes = fetchStub.mock.calls.filter(([url]) => url === 'https://api.github.com/repos/wowsims/exporter/releases/latest');
+		const probes = callsAtLoad.filter(([url]) => url === 'https://api.github.com/repos/wowsims/exporter/releases/latest');
 		expect(probes).toHaveLength(1);
 	});
 

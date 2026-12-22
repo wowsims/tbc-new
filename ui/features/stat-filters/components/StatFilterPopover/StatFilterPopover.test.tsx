@@ -1,11 +1,12 @@
 import { Class, PseudoStat, Stat } from '@generated/proto/common';
 import i18n from '@i18n/config';
 import { UnitStat } from '@sim/proto/stats';
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import english from '../../../../../assets/locales/en/translation.json';
-import { StatFilterList } from './StatFilterPopover';
+import * as pointer from '../../../../shared/pointer';
+import { FilterPopover, StatFilterList } from './StatFilterPopover';
 
 const health = UnitStat.fromStat(Stat.StatHealth);
 const strength = UnitStat.fromStat(Stat.StatStrength);
@@ -169,5 +170,38 @@ describe('StatFilterList', () => {
 		fireEvent.click(screen.getByRole('button', { name: i18n.t('stat_filters.all') }));
 
 		expect(keys(onChange.mock.lastCall![0])).toEqual(keys(universe));
+	});
+});
+
+describe('FilterPopover tooltip', () => {
+	const mountPopover = () =>
+		render(
+			<FilterPopover ariaLabel="Filter the stats" title="Filters" triggerTestId="trigger" testId="popover" customised={false}>
+				body
+			</FilterPopover>,
+		);
+	const tooltip = () => screen.queryByRole('tooltip');
+
+	afterEach(() => vi.restoreAllMocks());
+
+	it('leaves while the popover is open, which carries the same title', async () => {
+		vi.spyOn(pointer, 'hasHover').mockReturnValue(true);
+		mountPopover();
+		fireEvent.mouseEnter(screen.getByTestId('trigger'));
+		await waitFor(() => expect(tooltip()?.textContent).toBe('Filters'));
+
+		fireEvent.click(screen.getByTestId('trigger'));
+		await screen.findByTestId('popover');
+		fireEvent.mouseEnter(screen.getByTestId('trigger'));
+		await waitFor(() => expect(tooltip()).toBeNull());
+	});
+
+	it('is not there without hover, where a tap would open it over the popover', async () => {
+		vi.spyOn(pointer, 'hasHover').mockReturnValue(false);
+		mountPopover();
+		fireEvent.click(screen.getByTestId('trigger'));
+
+		expect(await screen.findByTestId('popover')).toBeTruthy();
+		expect(tooltip()).toBeNull();
 	});
 });

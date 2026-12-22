@@ -27,7 +27,8 @@ export const PlayerSettingsView = ({ iconPickers, race, inputs, professions }: P
 		)}
 		{race}
 		{inputs}
-		<FieldGrid>{professions}</FieldGrid>
+		{/* On a phone the page takes the grid's height before its width fits two columns, and keeps room for two rows. */}
+		<FieldGrid className="max-lg:grid-cols-2">{professions}</FieldGrid>
 	</>
 );
 

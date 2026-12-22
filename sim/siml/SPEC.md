@@ -326,6 +326,8 @@ proto. The site's importer loads exactly the present categories, over the page's
 
 - In the setup, its player, its sim settings and its cooldowns, a field the file leaves out, or writes as zero, keeps
   the page's value.
+- The `cooldowns(...)` entry of `simple:` holds the rotation's whole list of timings: it replaces the page's list, also
+  when it is empty. A `simple:` without the entry keeps the page's.
 - Any other message the file writes (the consumables, the encounter) replaces the page's whole.
 - The batch (b) is the batch tab's selection, which the sim never reads. Of its parts, `drops` and `combinations`
   replace the tab's, and `enchant_presets` merge into the tab's presets (`applyBulkSelection`). A part the file

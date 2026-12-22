@@ -9,7 +9,7 @@ const meta = {
 	tags: ['autodocs'],
 	args: {
 		current: { avg: 750, plusMinus: 2 },
-		bestDrop: { name: 'Felstriker', value: 780, pct: 4 },
+		bestDrop: { name: "Warp Splinter's Thorn", value: 780, pct: 4 },
 		farmFirst: { label: 'Warp Splinter', detail: 'The Botanica', upgrades: 2, total: 5 },
 		unit: i18n.t('sidebar.results.metrics.dps.label'),
 		currentLabel: i18n.t('bulk_tab.results.current_gear'),

@@ -33,7 +33,6 @@ export const AmmoInput = <SpecType extends HunterSpecs>() =>
 
 export const QuiverInput = <SpecType extends HunterSpecs>() =>
 	InputHelpers.makeClassOptionsEnumIconInput<SpecType, HunterOptions_QuiverBonus>({
-		extraClassNames: ['quiver-picker'],
 		fieldName: 'quiverBonus',
 		label: i18n.t('settings_tab.other.quiver.label'),
 		labelTooltip: i18n.t('settings_tab.other.quiver.tooltip'),
@@ -51,7 +50,6 @@ export const QuiverInput = <SpecType extends HunterSpecs>() =>
 
 export const PetTypeInput = <SpecType extends HunterSpecs>() =>
 	InputHelpers.makeClassOptionsEnumIconInput<SpecType, HunterOptions_PetType>({
-		extraClassNames: ['pet-type-picker'],
 		fieldName: 'petType',
 		label: i18n.t('settings_tab.other.pet_type.label'),
 		labelTooltip: i18n.t('settings_tab.other.pet_type.tooltip'),

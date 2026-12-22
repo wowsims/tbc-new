@@ -1363,7 +1363,11 @@ export class Sim {
 	static readonly ALL_ARMOR_TYPES = (getEnumValues(ArmorType) as Array<ArmorType>).filter(v => v != 0);
 	static readonly ALL_WEAPON_TYPES = (getEnumValues(WeaponType) as Array<WeaponType>).filter(v => v != 0);
 	static readonly ALL_RANGED_WEAPON_TYPES = (getEnumValues(RangedWeaponType) as Array<RangedWeaponType>).filter(v => v != 0);
-	static readonly ALL_SOURCES = (getEnumValues(SourceFilterOption) as Array<SourceFilterOption>).filter(v => v != 0);
+	// What the menu offers. TBC has one difficulty per raid, and the enum keeps the others for the filters saved with them.
+	static readonly ALL_SOURCES = (getEnumValues(SourceFilterOption) as Array<SourceFilterOption>).filter(
+		v =>
+			![SourceFilterOption.SourceUnknown, SourceFilterOption.SourceRaidH, SourceFilterOption.SourceRaidRF, SourceFilterOption.SourceRaidFlex].includes(v),
+	);
 	static readonly ALL_RAIDS = (getEnumValues(RaidFilterOption) as Array<RaidFilterOption>).filter(v => v != 0);
 	static readonly DEFAULT_ITERATIONS = 12500;
 	// The fixed counts the precision popover offers as presets.
@@ -1441,6 +1445,7 @@ export class Sim {
 			if (filters.rangedWeaponTypes.length == 0) {
 				filters.rangedWeaponTypes = Sim.ALL_RANGED_WEAPON_TYPES.slice();
 			}
+			filters.sources = filters.sources.filter(source => Sim.ALL_SOURCES.includes(source));
 			if (filters.sources.length == 0) {
 				filters.sources = Sim.ALL_SOURCES.slice();
 			}

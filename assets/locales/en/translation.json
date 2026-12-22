@@ -109,10 +109,7 @@
 			"dungeon": "Dungeon",
 			"dungeon_h": "Dungeon (H)",
 			"raid": "Raid",
-			"world_drop": "World Drop",
-			"raid_h": "Raid (H)",
-			"raid_rf": "Raid (RF)",
-			"raid_flex": "Raid (Flex)"
+			"world_drop": "World Drop"
 		},
 		"raids": {
 			"unknown": "Unknown",
@@ -754,8 +751,7 @@
 				"tooltip": "Show two-handed weapons"
 			},
 			"show_all_enchants": {
-				"label": "Show All",
-				"tooltip": "Also show enchants whose stats are worth nothing to this spec's stat weights"
+				"label": "Show All"
 			},
 			"show_matching_gems": {
 				"label": "Match Socket",
@@ -1124,6 +1120,8 @@
 				"empty": "No constraints. Every gear set will be simulated.",
 				"add": "Add constraint",
 				"remove": "Remove constraint",
+				"operator": "Comparison",
+				"value": "Value",
 				"crit_reduction_hint": "Defense, resilience and talents combined; 5.6% or more is crit immune against a level 73 boss",
 				"defense_hint": "Defense rating, the first number in the Stats panel, not the defense skill in parentheses. For crit immunity, constrain Reduced Crit Taken instead."
 			},
@@ -2920,7 +2918,8 @@
 			"upload_button": "Upload File",
 			"import_button": "Import",
 			"error_invalid_json": "Please use a valid JSON object.",
-			"error_nothing_to_import": "Nothing to import: this JSON carries no settings."
+			"error_nothing_to_import": "Nothing to import: this JSON carries no settings.",
+			"error_nothing_here": "The JSON holds only an encounter or an Upgrades selection, which this page does not import."
 		},
 		"wowhead": {
 			"title": "Wowhead Import",

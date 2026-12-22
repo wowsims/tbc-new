@@ -2,7 +2,7 @@ import '@i18n/config';
 
 import { ActionId } from '@sim/proto/action_id';
 import type { StoreSubscribe } from '@sim/state/subscriptions';
-import { filled } from '@testing/inputs';
+import { filled } from '@testing/sim/hooks';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

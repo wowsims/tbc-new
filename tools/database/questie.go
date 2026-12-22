@@ -6,6 +6,7 @@ import (
 	"compress/zlib"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"io/fs"
@@ -21,9 +22,9 @@ import (
 	"github.com/wowsims/tbc/tools/database/dbc"
 )
 
-// QuestieDB (github.com/Questie/QuestieDB, GPLv3) names each item's quest rewards and vendors, which the game files do
-// not hold. A release's baked TBC data has QuestieDB's TBC corrections applied. The repository's data Lua files do not.
-// sourceVersions pins the release.
+// QuestieDB (github.com/Questie/QuestieDB, see THIRD_PARTY_NOTICES.md for its terms) names each item's quest rewards
+// and vendors, which the game files do not hold. A release's baked TBC data has QuestieDB's TBC corrections applied. The
+// repository's data Lua files do not. sourceVersions pins the release.
 
 const (
 	AllTheThingsFile   = "allthethings_db.json"
@@ -100,8 +101,10 @@ func writeSources(file string, db *WowDatabase) error {
 // written can lose items without an error.
 func checkItemCount(file string, db *WowDatabase) error {
 	existing, err := os.ReadFile(file)
-	if err != nil {
-		return nil // No file to compare with.
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil // Nothing to compare with.
+	} else if err != nil {
+		return err
 	}
 	if held := len(ReadDatabaseFromJson(string(existing)).Items); len(db.Items) < held*9/10 {
 		name := filepath.Base(file)

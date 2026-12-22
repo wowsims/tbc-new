@@ -7,8 +7,9 @@ import { Button } from '@ui-kit/Button';
 import { Icon } from '@ui-kit/Icon';
 import { Popover } from '@ui-kit/Popover';
 import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
-import { type ReactNode, useId, useMemo } from 'react';
+import { type ReactNode, useId, useMemo, useState } from 'react';
 
+import { hasHover } from '../../../../shared/pointer';
 import { useOpenFilterGroups } from '../../hooks/useOpenFilterGroups';
 import { filterGroupsOf, ratingsByPercentKey, type StatGroupKey } from '../../model/stat_groups';
 
@@ -122,10 +123,15 @@ export interface FilterPopoverProps {
 
 export const FilterPopover = ({ ariaLabel, title, triggerClassName, triggerTestId, testId, customised, onOpenChange, children }: FilterPopoverProps) => {
 	const tooltipId = useId();
+	const [open, setOpen] = useState(false);
 	return (
 		<>
 			<Popover
-				onOpenChange={onOpenChange}
+				open={open}
+				onOpenChange={next => {
+					setOpen(next);
+					onOpenChange?.(next);
+				}}
 				trigger={<Icon name="filter" />}
 				triggerRender={
 					<Button
@@ -146,7 +152,8 @@ export const FilterPopover = ({ ariaLabel, title, triggerClassName, triggerTestI
 				testId={testId}>
 				{children}
 			</Popover>
-			<Tooltip id={tooltipId} content={title} />
+			{/* The popover carries the title itself. A tap opens both at once, and the tooltip would stay over it. */}
+			{hasHover() && <Tooltip id={tooltipId} content={title} hidden={open} />}
 		</>
 	);
 };

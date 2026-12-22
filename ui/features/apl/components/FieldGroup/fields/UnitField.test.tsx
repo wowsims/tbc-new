@@ -98,4 +98,38 @@ describe('UnitField', () => {
 		expect(icon.getAttribute('src')).toBe('shadowfiend.jpg');
 		fill.mockRestore();
 	});
+
+	// The stored reference is a message of its own: the field matches it on the reference, not on the label and icon around it.
+	const field = (value: UnitReference | undefined, setValue = (_: unknown, __: UnitReference | undefined) => {}) => (
+		<SimHostProvider host={{ player, rootElem: document.body } as never}>
+			<UnitField player={player as unknown as Player<any>} config={{ ...config, getValue: () => value, setValue }} unitSet="targets" />
+		</SimHostProvider>
+	);
+
+	it('marks the unit the stored reference names, and hands back the reference of the one chosen', async () => {
+		const setValue = vi.fn();
+		render(field(UnitReference.create({ type: UnitType.PreviousTarget }), setValue));
+		expect(trigger().textContent).toBe(label('previous_target'));
+
+		await open();
+		expect(screen.getAllByRole('menuitemradio').map(item => item.getAttribute('aria-checked'))).toEqual(['false', 'true', 'false']);
+		await userEvent.click(screen.getAllByRole('menuitemradio')[2]);
+
+		expect(setValue).toHaveBeenCalledWith(player, UnitReference.create({ type: UnitType.NextTarget }));
+	});
+
+	it('shows the default unit as its icon alone, and keeps every icon out of the accessible name', async () => {
+		render(field(undefined));
+		expect(trigger().textContent).toBe('');
+		expect(within(trigger()).getByTestId('unit-picker-item-icon').getAttribute('aria-hidden')).toBe('true');
+
+		await open();
+		expect(screen.getAllByRole('menuitemradio', { name: label('previous_target') })).toHaveLength(1);
+	});
+
+	it('shows the placeholder for a reference that names no unit of the set', () => {
+		render(field(UnitReference.create({ type: UnitType.Target, index: 7 })));
+
+		expect(trigger().textContent).toBe('rotation_tab.apl.helpers.unit_placeholder');
+	});
 });

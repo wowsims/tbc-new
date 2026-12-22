@@ -66,7 +66,6 @@ export const Running: Story = {
 			/>
 		),
 	},
-	parameters: { smoke: false, smokeReason: 'chart.js needs a canvas' },
 };
 
 /** Expertise only counts in whole points, so it runs at a larger step than the one entered. */

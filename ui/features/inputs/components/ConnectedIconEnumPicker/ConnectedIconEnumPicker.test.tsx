@@ -1,5 +1,6 @@
 import { ActionId } from '@sim/proto/action_id';
-import { FakeSource, filled } from '@testing/inputs';
+import { FakeSource } from '@testing/inputs';
+import { filled } from '@testing/sim/hooks';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 

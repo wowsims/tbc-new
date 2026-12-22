@@ -70,9 +70,10 @@ export const toplineResultMetrics = (simResult: SimResult, filter?: SimResultFil
 	const filteredActions = targetIndex === null ? [] : simResult.getRaidIndexedActionMetrics(filter);
 	const filteredMetric = filteredActions.length ? ActionMetrics.merge(filteredActions) : null;
 
+	// Only a healer's targets include the units it heals. Anyone else heals itself, whichever enemy is picked.
 	const hpsColumn = isTank
 		? null
-		: targetIndex === null
+		: targetIndex === null || !isHealer
 			? column('hps', playerMetrics.hps.avg, { stdev: playerMetrics.hps.stdev })
 			: column('hps', filteredMetric?.hps ?? 0);
 	if (isHealer && hpsColumn) resultColumns.push(hpsColumn);

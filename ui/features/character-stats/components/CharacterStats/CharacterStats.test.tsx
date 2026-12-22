@@ -317,6 +317,8 @@ describe('CharacterStats versus bonuses', () => {
 // The sheet reads these through the player and sim facades, so each needs its own subscription.
 describe('what the CharacterStats values follow', () => {
 	it.each<[string, (store: SimStore) => void]>([
+		['the current stats', store => patchKeyed(store, 'players', KEY, { currentStats: PlayerStats.create(statsWhen(false)) }, ['currentStats'])],
+		['the gear', store => patchKeyed(store, 'players', KEY, { gear: { id: 'other' } } as unknown as Partial<PlayerSlice>, ['gear'])],
 		['the race', store => patchKeyed(store, 'players', KEY, { race: Race.RaceHuman }, ['race'])],
 		['the consumables', store => patchKeyed(store, 'players', KEY, { consumables: ConsumesSpec.create({ foodId: 1 }) }, ['consumables'])],
 		['the talents', store => patchKeyed(store, 'players', KEY, { talentsString: '5' }, ['talentsString'])],

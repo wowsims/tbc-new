@@ -11,6 +11,8 @@ vi.mock('@i18n/config', () => ({ default: { t: (key: string) => key } }));
 const { updateIndividualProtoVersion } = await import('./proto_version');
 
 const GREATER_DRUMS_OF_BATTLE = 351355;
+const GREATER_DRUMS_OF_RESTORATION = 351358;
+const GREATER_DRUMS_OF_WAR = 351360;
 
 const settings = (apiVersion: number, drumsId: number) =>
 	IndividualSimSettings.create({
@@ -30,6 +32,17 @@ describe('updateIndividualProtoVersion', () => {
 		expect(proto.partyBuffs?.drums).toBe(Drums.LesserDrumsOfBattle);
 		expect(proto.player?.consumables?.drumsId).toBe(0);
 		expect(added).toHaveBeenCalledTimes(1);
+	});
+
+	it.each([
+		['Restoration', GREATER_DRUMS_OF_RESTORATION, Drums.LesserDrumsOfRestoration],
+		['War', GREATER_DRUMS_OF_WAR, Drums.LesserDrumsOfWar],
+	])('moves a pre-7 payload’s Greater Drums of %s onto the matching party buff', (_, drumsId, drums) => {
+		const proto = settings(6, drumsId);
+
+		updateIndividualProtoVersion(proto);
+
+		expect(proto.partyBuffs?.drums).toBe(drums);
 	});
 
 	it('leaves a payload that is already past 7 alone', () => {

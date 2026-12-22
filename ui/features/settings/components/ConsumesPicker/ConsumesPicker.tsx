@@ -22,7 +22,7 @@ export const ConsumesPicker = ({ encounterConsumes = true }: ConsumesPickerProps
 	const configs = useMemo(() => consumeConfigs(player, Database.getSync()), [player]);
 
 	return (
-		<div className="grid gap-3 max-lg:grid-cols-3 max-md:grid-cols-1">
+		<div className="grid gap-2 max-lg:grid-cols-3 max-md:grid-cols-1">
 			{encounterConsumes && (
 				<ConsumeRow name="potions" configs={[configs.potion, configs.conjured]}>
 					<IconRow className="justify-end" data-testid="consumes-potions">
@@ -33,9 +33,7 @@ export const ConsumesPicker = ({ encounterConsumes = true }: ConsumesPickerProps
 			)}
 			<ConsumeRow name="elixirs" configs={[configs.flask, configs.battleElixir, configs.guardianElixir]}>
 				<IconRow className="justify-end">
-					<div data-testid="consumes-flasks">
-						<ConnectedIconEnumPicker modObject={player} config={configs.flask} />
-					</div>
+					<ConnectedIconEnumPicker modObject={player} config={configs.flask} testId="consumes-flasks" />
 					<span className="flex w-6 items-center justify-center">{i18n.t('settings_tab.consumables.elixirs.separator')}</span>
 					<div className="empty:hidden" data-testid="consumes-battle-elixirs">
 						<ConnectedIconEnumPicker modObject={player} config={configs.battleElixir} />

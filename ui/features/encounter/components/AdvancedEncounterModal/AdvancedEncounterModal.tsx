@@ -48,6 +48,7 @@ export const AdvancedEncounterModal = ({ open, onOpenChange }: AdvancedEncounter
 			open={open}
 			onOpenChange={onOpenChange}
 			testId="advanced-encounter-picker-modal"
+			title={<span className="sr-only">{i18n.t('settings_tab.encounter.advanced')}</span>}
 			bodyClassName="gap-2 overflow-auto"
 			headerChildren={<ConnectedChoiceField modObject={encounter} config={presetConfig} renderOptionTooltip={presetCard} />}>
 			<div className="flex flex-col gap-2" data-testid="encounter-header">

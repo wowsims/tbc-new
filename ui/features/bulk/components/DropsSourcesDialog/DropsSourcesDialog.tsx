@@ -8,7 +8,7 @@ import { Dialog } from '@ui-kit/Dialog';
 import { DisclosureChevron, Icon } from '@ui-kit/Icon';
 import { Pill } from '@ui-kit/Pill';
 import { TabNav } from '@ui-kit/TabNav';
-import { type RefObject, useEffect, useRef, useState } from 'react';
+import { type RefObject, useEffect, useId, useRef, useState } from 'react';
 
 import { dropsNodeSelection, dropsNodeSelectionState, type DropsSelectionState, type DropsSourceNode } from '../../model/drops/sources';
 
@@ -142,6 +142,7 @@ const CategorySelection = ({ category, selectedKeys, onNodeSelectedChange, wornI
 				)}
 			</span>
 			<BooleanPicker
+				id={useId()}
 				label={t('select_all')}
 				reverse
 				layout="inline"

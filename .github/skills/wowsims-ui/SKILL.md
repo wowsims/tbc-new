@@ -33,10 +33,12 @@ tables, the log runner and `ui/ui-kit/VirtualList/`; **`react-i18next`** — `<T
 locale string carries markup, `i18n.t` everywhere else; and **Zustand**, which is the whole subject
 of `references/state.md`.
 
-**Differences from WoWSims Forever's UI**, whose skill this one is kept in step with: Storybook has its first
-stories here and no design-system pages. There is no
-features-level inputs binding layer, and the talent picker has no broken-talent rules (`ui/sim/talents/` holds the trees
-and their configs). There are gems and a gem optimizer.
+**Differences from WoWSims Forever's UI**, whose skill this one is kept in step with: there are gems, sockets and a
+gem optimizer, talents have no trait definitions, and several classes have one spec page.
+
+**Look in Storybook before writing a component** (`npm run storybook:dev`). Kit components, feature views and app pieces
+have stories, and the docs pages under `ui/design-system/` show the tokens and `ui-*` classes. `ui/README.md`,
+"Storybook is the component registry", says how to write one.
 
 **Use the kit component that already draws the markup.** Before writing a component, look in `ui/ui-kit/`: a block with
 a heading is `ContentBlock`, a bordered box is `Box`, a card is `InfoCard` or `RunCard`, a tag is `Pill` or `Chip`, a tile
@@ -45,8 +47,8 @@ or row that is one checkbox is `CheckTile`, a dialog is `Dialog`, a menu is `Men
 but work differently, a card that is a button and a tile that is a radio, keep their own markup rather than one
 component with an option for each.
 
-**This skill documents everything below the view layer.** There is no separate component-registry
-skill here — components and co-located CSS are covered by `ui/STYLING.md` and the layer map below.
+**This skill documents everything below the view layer.** Components and co-located CSS are covered by
+`ui/STYLING.md`, `ui/README.md` and the layer map below.
 
 ## Layer map
 
@@ -63,13 +65,13 @@ generated → worker → {sim, i18n} → ui-kit → features → app → specs �
 | `ui/worker/`               | `@worker`    | the three worker entries (`local_worker`, `net_worker`, `sim_worker`) plus the Go package that `go:embed`s `highs.wasm`                                                                                                 |
 | `ui/sim/`                  | `@sim`       | node-runnable model: the facades, `state/` (Zustand), `player/`, `raid/`, `settings/`, `talents/`, `presets/`, plus the React bindings in `context/` and `hooks/`. DOM-free and browser-global-free, **not** React-free |
 | `ui/i18n/`                 | `@i18n`      | LEAF: i18next config, entity/label tables, `localization.ts`                                                                                                                                                            |
-| `ui/ui-kit/`               | `@ui-kit`    | sim-agnostic React widgets, one folder per component (`NumberPicker/`, `Dialog/`, `Tooltip/`, …), plus `hooks/` and `utils/` — no `Player`/`Sim` types except through generic params                                    |
-| `ui/features/<x>/`         | `@features`  | one folder per capability; `model/` is DOM-free _and_ React-free, `components/` + `hooks/` are React                                                                                                                    |
+| `ui/ui-kit/`               | `@ui-kit`    | sim-agnostic React widgets, one folder per component (`TextField/`, `Dialog/`, `Tooltip/`, …), plus `hooks/` and `utils/` — no `Player`/`Sim` types except through generic params                                       |
+| `ui/features/<x>/`         | `@features`  | one folder per capability; `model/` is DOM-free _and_ React-free, `components/` + `hooks/` are React; `inputs/` binds the kit's pickers to the store                                                                    |
 | `ui/app/`                  | `@app`       | composition root: `SimHostObject` (`individual_sim_ui.tsx`), `SimApp`/`SimShell`/`SimTabs`/`SimDock`, `header/`, `tabs/`, `landing/`, `spec_entry.tsx`, `browser_env.ts`                                                |
 | `ui/specs/<class>/<spec>/` | `@specs`     | spec data — one `spec.ts` per spec, may import everything                                                                                                                                                               |
 
 Not layers, and not in the arrow: `ui/styles/` (Tailwind entry, tokens, the spec themes as CSS
-variables — see `ui/STYLING.md`), `ui/shared/` (two browser helpers — `pointer.ts` and
+variables — see `ui/STYLING.md`), `ui/design-system/` (the Storybook docs pages), `ui/shared/` (two browser helpers — `pointer.ts` and
 `page_boot.ts`; the DOM helpers a component reaches for are `ui/ui-kit/utils/dom.ts`),
 `ui/testing/` (alias `@testing`: the render helpers, the sim fakes and fixtures of tests, and the Tailwind class checkers), `ui/types/` (ambient `.d.ts`),
 `ui/tracking/` (the analytics shim), and `ui/index.html` / `ui/index_template.html` at the root.
@@ -135,7 +137,7 @@ run, the history in `ui/sim/cache/stat_sweep_history.ts`). The backend runs one 
 
 - the gear picker's chips (`ui/features/gear/components/VersusChips/`, state in `ui/features/gear/model/versus_state.ts`):
   on, partial or off against the encounter's targets, and a click toggles the mob type
-  (`ui/features/encounter/hooks/useToggleMobType.ts`).
+  (`ui/features/encounter/hooks/useToggleCondition.ts`).
 - the stats sheet's versus bonuses
   (`ui/features/character-stats/components/CharacterStats/VersusBonuses.tsx`).
 - the results' versus sources and the timeline's versus tag (`ui/features/results/components/VersusSources/`,
@@ -202,18 +204,18 @@ change, the way you would a stale comment.
 
 **Route by kind of change, so nobody has to re-read everything:**
 
-| You changed…                                                                                               | Update                                         |
-| ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `.oxlintrc.json`, `tsconfig.json` `paths`, or a top-level `ui/` directory                                  | `references/layers.md` and the layer map above |
-| `ui/sim/state/sim_store.ts`, `subscriptions.ts`, `batch.ts`, `events.ts`                                   | `references/state.md`                          |
-| `ui/sim/hooks/*`, `ui/sim/context/SimHostContext.tsx`, `ui/ui-kit/hooks/useInput.ts`, `ui/ui-kit/input.ts` | `references/state.md`                          |
-| `ui/sim/state/persistence.ts`, `serialization.ts`, `sim_links.ts`                                          | `references/persistence.md`                    |
-| a `package.json` script, `.github/workflows/run_tests.yml`, or the snapshot harness                        | `references/verification.md`                   |
-| `vite.config.mts`, `vite.build-workers.mts`, `tools/vite/spec_pages.mts`, the makefile's dist targets      | `references/running-locally.md`                |
-| `.oxfmtrc.json`, `ui/specs/**` authoring, or a decision recorded as settled                                | `references/conventions.md`                    |
-| `ui/styles/*.css`, a `ui-*` class, a class-hook gate, or how elements are located in tests/tools           | `ui/STYLING.md`                                |
-| `ui/app/SimShell.tsx`, a side, the dock, the tour or the release info                                      | "The page shell" above                         |
-| what `showPowerTools` gates, the stat sweep or stat weights features, a versus component                   | "Power tools and the run features" above       |
+| You changed…                                                                                          | Update                                         |
+| ----------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `.oxlintrc.json`, `tsconfig.json` `paths`, or a top-level `ui/` directory                             | `references/layers.md` and the layer map above |
+| `ui/sim/state/sim_store.ts`, `subscriptions.ts`, `batch.ts`, `events.ts`                              | `references/state.md`                          |
+| `ui/sim/hooks/*`, `ui/sim/context/SimHostContext.tsx`, `ui/features/inputs/`                          | `references/state.md`                          |
+| `ui/sim/state/persistence.ts`, `serialization.ts`, `sim_links.ts`                                     | `references/persistence.md`                    |
+| a `package.json` script, `.github/workflows/run_tests.yml`, or the snapshot harness                   | `references/verification.md`                   |
+| `vite.config.mts`, `vite.build-workers.mts`, `tools/vite/spec_pages.mts`, the makefile's dist targets | `references/running-locally.md`                |
+| `.oxfmtrc.json`, `ui/specs/**` authoring, or a decision recorded as settled                           | `references/conventions.md`                    |
+| `ui/styles/*.css`, a `ui-*` class, a class-hook gate, or how elements are located in tests/tools      | `ui/STYLING.md`                                |
+| `ui/app/SimShell.tsx`, a side, the dock, the tour or the release info                                 | "The page shell" above                         |
+| what `showPowerTools` gates, the stat sweep or stat weights features, a versus component              | "Power tools and the run features" above       |
 
 Then run the path check, which fails on any file this skill names that no longer exists:
 

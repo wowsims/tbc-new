@@ -60,8 +60,26 @@ export const StatSweepPanel = ({
 						disabled={running}
 						testId="stat-sweep-stats"
 					/>
-					<NumberField id="stat-sweep-range" label={t('range')} positive disabled={running} value={range} onChange={onRangeChange} />
-					<NumberField id="stat-sweep-step" label={t('step')} positive disabled={running} value={step} onChange={onStepChange} />
+					<NumberField
+						id="stat-sweep-range"
+						label={t('range')}
+						float
+						positive
+						showZeroes={false}
+						disabled={running}
+						value={range}
+						onChange={onRangeChange}
+					/>
+					<NumberField
+						id="stat-sweep-step"
+						label={t('step')}
+						float
+						positive
+						showZeroes={false}
+						disabled={running}
+						value={step}
+						onChange={onStepChange}
+					/>
 				</div>
 				{stepNotes.map(note => (
 					<p key={note} className="mb-0 text-sm text-muted" data-testid="stat-sweep-step-note">

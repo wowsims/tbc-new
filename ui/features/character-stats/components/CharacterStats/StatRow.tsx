@@ -69,7 +69,6 @@ export const StatRowView = ({ displayStat, playerClass, bonusStats, attribution,
 									stat={unitStat}
 									attribution={attribution}
 									show={show}
-									bonusStats={bonusStats}
 									bonusStatValue={bonusStatValue}
 									total={total}
 									rangedWeaponSpeed={showEffectiveWeaponSpeed ? rangedWeapon!.weaponSpeed : undefined}

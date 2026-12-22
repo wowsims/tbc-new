@@ -13,8 +13,6 @@ import { fn } from 'storybook/test';
 
 import { StatSweepChart, type StatSweepChartProps } from './StatSweepChart';
 
-const CANVAS = { smoke: false, smokeReason: 'chart.js needs a canvas' };
-
 // Holds the picked metric and spread, so the controls redraw the chart as they do in the dialog.
 const Interactive = (props: StatSweepChartProps) => {
 	const [metric, setMetric] = useState(props.metric);
@@ -59,17 +57,14 @@ export const Empty: Story = {};
 
 export const SingleRun: Story = {
 	args: { series: [sweepSeries('current', HIT_RATING, 'Hit', 120, makeHitSweepPoints(120))] },
-	parameters: CANVAS,
 };
 
 export const SpreadOff: Story = {
 	args: { ...SingleRun.args, showSpread: false },
-	parameters: CANVAS,
 };
 
 export const Threat: Story = {
 	args: { ...SingleRun.args, metric: 'tps' },
-	parameters: CANVAS,
 };
 
 export const Overlay: Story = {
@@ -79,7 +74,6 @@ export const Overlay: Story = {
 			sweepSeries('older', HIT_RATING, 'Hit', 90, makeHitSweepPoints(90, 10_000), 1, 'Hit ±100 (old gear)'),
 		],
 	},
-	parameters: CANVAS,
 };
 
 export const OverlayOtherStat: Story = {
@@ -89,7 +83,6 @@ export const OverlayOtherStat: Story = {
 			sweepSeries('crit', CRIT_RATING, 'Crit', 210, makeCritSweepPoints(210), 1),
 		],
 	},
-	parameters: CANVAS,
 };
 
 export const TankDamageTaken: Story = {
@@ -98,10 +91,8 @@ export const TankDamageTaken: Story = {
 		metric: 'dtps',
 		metrics: ['dps', 'tps', 'dtps', 'tmi'],
 	},
-	parameters: CANVAS,
 };
 
 export const TankThreat: Story = {
 	args: { ...TankDamageTaken.args, metric: 'tps' },
-	parameters: CANVAS,
 };

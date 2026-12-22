@@ -17,7 +17,7 @@ const ICONS = 'https://wow.zamimg.com/images/wow/icons/large';
 const LINKED_ANCHORS = [
 	{ name: 'Summon Water Elemental', icon: 'spell_frost_summonwaterelemental_2', href: 'https://wowhead.com/tbc/spell=31687' },
 	{ name: 'Improved Revenge', icon: 'ability_warrior_revenge', href: 'https://wowhead.com/tbc/spell=12797' },
-	{ name: 'Devilsaur Gauntlets', icon: 'inv_gauntlets_26', href: 'https://wowhead.com/tbc/item=15063' },
+	{ name: 'Felsteel Gloves', icon: 'inv_gauntlets_29', href: 'https://wowhead.com/tbc/item=23517' },
 ];
 
 const meta = {

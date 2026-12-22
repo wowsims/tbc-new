@@ -74,6 +74,17 @@ describe('toplineResultMetrics', () => {
 		expect(toplineResultMetrics(result)[0]).toMatchObject({ metric: 'dps', average: 400, stdev: undefined });
 	});
 
+	// Only a healer's targets include the units it heals. Anyone else heals itself, whichever enemy is picked.
+	it("filters a healer's HPS by the selected target and leaves everyone else's whole", () => {
+		const hps = (spec: unknown) => {
+			const result = simResult([player({ spec, getTargetIndex: () => 0 })], { getRaidIndexedActionMetrics: () => [{ dps: 400, tps: 200, hps: 5 }] });
+			return toplineResultMetrics(result).find(({ metric }) => metric === 'hps');
+		};
+
+		expect(hps(PlayerSpecs.HolyPaladin)).toMatchObject({ average: 5, stdev: undefined });
+		expect(hps(PlayerSpecs.Mage)).toMatchObject({ average: 20, stdev: 2 });
+	});
+
 	it('keeps tps while the other threat metrics follow the setting', () => {
 		const result = simResult([player()]);
 		const displayMetrics = { damage: true, threat: false, healing: true };

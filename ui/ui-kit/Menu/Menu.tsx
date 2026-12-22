@@ -12,7 +12,8 @@ const POSITIONER_Z_CLASSES = {
 } as const;
 
 const SURFACE_CLASSES = {
-	menu: 'ui-popup-surface ui-menu',
+	// A select's popup shares the two classes and scrolls the list inside it, so the scrolling stays off them.
+	menu: 'ui-popup-surface ui-menu max-h-(--available-height) overflow-y-auto',
 	plain: 'ui-menu-plain',
 	none: '',
 } as const;

@@ -110,6 +110,15 @@ describe('JSON_IMPORTER', () => {
 		expect(sim.getFilters().statFilters).toBeUndefined();
 	});
 
+	it('refuses an encounter-only export on a gear planner, which does not import it', async () => {
+		const { host } = await makeIndividualSim();
+		const fromProto = vi.spyOn(host, 'fromProto');
+		const data = IndividualSimSettings.toJsonString(IndividualSimSettings.fromJson({ encounter: { duration: 123 } }));
+
+		await expect(JSON_IMPORTER.onImport({ ...host, simDisabled: true }, data)).rejects.toThrow(i18n.t('import.json.error_nothing_here'));
+		expect(fromProto).not.toHaveBeenCalled();
+	});
+
 	it('applies only the rotation from a rotation-only export', async () => {
 		const settings = IndividualSimSettings.fromJson({ player: { cooldowns: {}, rotation: { type: 'TypeAuto' } } });
 		expect(await importedCategories(settings)).toEqual([SimSettingCategories.Rotation]);

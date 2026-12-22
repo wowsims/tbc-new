@@ -8,7 +8,7 @@ import type { SavedDataPanelEntry } from './types';
 
 const entryOf = (name: string, isPreset = false, tooltip?: string): SavedDataPanelEntry<string> => ({ name, data: name, json: name, isPreset, tooltip });
 
-const PRESETS = [entryOf('Pre-Raid', true), entryOf('Phase 1 Raid', true, 'Molten Core and Onyxia'), entryOf('Phase 3 Raid', true)];
+const PRESETS = [entryOf('Pre-Raid', true), entryOf('Phase 1 Raid', true, 'Karazhan, Gruul and Magtheridon'), entryOf('Phase 3 Raid', true)];
 const USER_DATA = [entryOf('Fire Resistance'), entryOf('Tank Swap')];
 
 type StoryProps = SavedDataPanelProps<string>;

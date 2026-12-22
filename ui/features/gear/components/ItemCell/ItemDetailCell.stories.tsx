@@ -77,7 +77,6 @@ export const RightColumn: Story = {
 
 export const Enchanted: Story = {
 	args: { item: makeEquippedItem({ enchant: makeUIEnchant() }) },
-	parameters: { smoke: false, smokeReason: 'The enchant label fetches /tbc/assets/enchants/descriptions.json' },
 };
 
 export const EnchantWithNotice: Story = {
@@ -85,5 +84,4 @@ export const EnchantWithNotice: Story = {
 		item: makeEquippedItem({ enchant: makeUIEnchant() }),
 		enchantNotice: <ItemNoticeIconView level="warning">This enchant effect (on-use or proc) is not implemented!</ItemNoticeIconView>,
 	},
-	parameters: { smoke: false, smokeReason: 'The enchant label fetches /tbc/assets/enchants/descriptions.json' },
 };

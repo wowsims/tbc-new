@@ -24,7 +24,7 @@ vi.mock('@sim/hooks/useSimReady', () => ({ useSimReady: () => sim.ready }));
 // A set's load reports itself, and no test page carries the tracker.
 vi.mock('../../../../tracking/utils', () => ({ trackEvent: () => {} }));
 // A worn item's icon loads the item database, which no test serves.
-vi.mock('@ui-kit/hooks/useActionId', () => ({ useActionId: () => ({ iconUrl: '', name: '', href: '', ready: true }) }));
+vi.mock('@sim/hooks/useActionId', () => ({ useActionId: () => ({ iconUrl: '', name: '', href: '', ready: true }) }));
 vi.mock('@features/gear/components/SelectorModal', () => ({
 	SelectorModal: ({ state }: SelectorModalProps) => (
 		<div

@@ -23,7 +23,7 @@
 		"fmt": "npx oxfmt . --check",
 		"fmt:fix": "npx oxfmt .",
 		"type-check": "node_modules/typescript/bin/tsc --noEmit",
-		"test:unit": "vitest run",
+		"test:unit": "node --test ui/testing/tailwind/*.test.mjs && vitest run",
 		"test:locales": "node ./test-locales.mjs",
 		"storybook:dev": "storybook dev -p 6006 --no-open",
 		"storybook:build": "storybook build --quiet",

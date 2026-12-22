@@ -87,13 +87,20 @@ export const ValuePicker = memo(({ player, config, testId }: ValuePickerProps) =
 			if (source) (source.value as any)[implKind] = newValue;
 			subject.touchRotation();
 		},
+		// The list's own width counts for nothing in the line, so it has to be told to leave it.
+		extraClassNames: ownsList ? ['max-lg:basis-full'] : undefined,
 	});
 
 	if (hidden) return null;
 	return (
 		<Field
 			{...frameProps}
-			className={['m-0 flex-row items-baseline gap-2', ownsList && 'w-full', frameProps.className]}
+			// A nested condition does not fit beside its kind on a phone, so there its fields go below it.
+			className={[
+				'm-0 min-w-0 flex-row items-baseline justify-start gap-2 max-lg:flex-wrap [&>.ui-field-label]:shrink-0',
+				ownsList && 'w-full',
+				frameProps.className,
+			]}
 			testId={testId ?? 'apl-value-picker-root'}
 			disabled={disabled}>
 			<ConnectedChoiceField<Player<any>, APLValueKind>

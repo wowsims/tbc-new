@@ -4,12 +4,12 @@ import {
 	dropsItemListFixture,
 	dropsNamesFixture,
 	dropsTreeFixture,
-	FELSTRIKER,
 	FREYWINN,
 	IRON_HAND,
 	MECHANAR,
 	PATHALEON,
 	SARANNIS,
+	THORN,
 	WARP_SPLINTER,
 } from '@testing/storybook/fixtures/bulk-drops';
 import { describe, expect, it, vi } from 'vitest';
@@ -61,9 +61,9 @@ describe('dropsRailGroups', () => {
 
 describe('dropsOtherSources', () => {
 	it('names every selected source of the item but the one its row sits under', () => {
-		const felstriker = list.items.find(entry => entry.item.id === FELSTRIKER)!;
-		expect(dropsOtherSources(felstriker, leaf(BOTANICA, WARP_SPLINTER), names)).toEqual(['Gatewatcher Iron-Hand']);
-		expect(dropsOtherSources(felstriker, undefined, names)).toEqual(['Warp Splinter', 'Gatewatcher Iron-Hand']);
+		const thorn = list.items.find(entry => entry.item.id === THORN)!;
+		expect(dropsOtherSources(thorn, leaf(BOTANICA, WARP_SPLINTER), names)).toEqual(['Gatewatcher Iron-Hand']);
+		expect(dropsOtherSources(thorn, undefined, names)).toEqual(['Warp Splinter', 'Gatewatcher Iron-Hand']);
 	});
 });
 

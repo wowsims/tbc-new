@@ -10,7 +10,6 @@ export interface StatTooltipBodyProps {
 	stat: UnitStat;
 	attribution: StatAttribution;
 	show: ShowStat;
-	bonusStats: Stats;
 	bonusStatValue: number;
 	total: string;
 	/** Given only where the effective-weapon-speed row applies: a hunter's bow, crossbow or gun on the ranged haste row. */
@@ -19,7 +18,7 @@ export interface StatTooltipBodyProps {
 
 // The stage breakdown. As a component, its `show()` calls run only once react-tooltip opens it,
 // not on every StatRow render.
-export const StatTooltipBody = ({ stat, attribution, show, bonusStats, bonusStatValue, total, rangedWeaponSpeed }: StatTooltipBodyProps) => (
+export const StatTooltipBody = ({ stat, attribution, show, bonusStatValue, total, rangedWeaponSpeed }: StatTooltipBodyProps) => (
 	<>
 		<TooltipRow label={i18n.t('sidebar.character_stats.tooltip.base')} value={show(attribution.base, stat, true)} />
 		<TooltipRow label={i18n.t('sidebar.character_stats.tooltip.gear')} value={show(attribution.gear, stat, false, true)} />
@@ -27,7 +26,9 @@ export const StatTooltipBody = ({ stat, attribution, show, bonusStats, bonusStat
 		<TooltipRow label={i18n.t('sidebar.character_stats.tooltip.buffs')} value={show(attribution.buffs, stat)} />
 		<TooltipRow label={i18n.t('sidebar.character_stats.tooltip.consumes')} value={show(attribution.consumes, stat, false, false, true)} />
 		<TooltipRow label={i18n.t('sidebar.character_stats.tooltip.debuffs')} value={show(attribution.debuffs, stat)} />
-		{bonusStatValue !== 0 && <TooltipRow label={i18n.t('sidebar.character_stats.tooltip.bonus')} value={show(bonusStats, stat)} />}
+		{(bonusStatValue !== 0 || attribution.bonus.getUnitStat(stat) !== 0) && (
+			<TooltipRow label={i18n.t('sidebar.character_stats.tooltip.bonus')} value={show(attribution.bonus, stat)} />
+		)}
 		<TooltipRow label={i18n.t('sidebar.character_stats.tooltip.total')} value={total} />
 		{rangedWeaponSpeed !== undefined && (
 			<TooltipRow

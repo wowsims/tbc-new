@@ -3,6 +3,7 @@ import { fakeHost } from '@testing/sim/fake_host';
 import { mockSubscriptions } from '@testing/sim/subscriptions';
 import { castItem, castRow, rotationModel } from '@testing/timeline_rotation';
 import { act, fireEvent, render } from '@testing-library/react';
+import { PortalContainerContext } from '@ui-kit/hooks/usePortalContainer';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -59,10 +60,14 @@ const settle = async () => {
 
 const Wrapper = ({ children }: { children: ReactNode }) => {
 	const [slot, setSlot] = useState<HTMLDivElement | null>(null);
+	const [portal, setPortal] = useState<HTMLDivElement | null>(null);
 	return (
 		<SimHostProvider host={host}>
 			<div data-testid="dr-sticky-slot" ref={setSlot} />
-			<DrStickySlotContext.Provider value={slot}>{children}</DrStickySlotContext.Provider>
+			<PortalContainerContext value={portal}>
+				<DrStickySlotContext.Provider value={slot}>{children}</DrStickySlotContext.Provider>
+			</PortalContainerContext>
+			<div data-testid="test-portal" ref={setPortal} />
 		</SimHostProvider>
 	);
 };
@@ -149,16 +154,16 @@ describe('RotationTrack', () => {
 		expect(rowKeys(container)).toEqual(['header:player', 'cast:a', 'cast:b']);
 	});
 
-	it('opens one tooltip for the hovered item, and closes it when the pointer leaves the track', async () => {
-		const { container } = await mount();
+	it('opens one tooltip for the hovered item in the page’s portal, over the sidebar, and closes it when the pointer leaves the track', async () => {
+		const { container, getByTestId } = await mount();
 		const item = container.querySelector('[data-row-key="cast:a"] [data-testid="rotation-item-cast"]')!;
 		fireEvent.mouseOver(item);
 		await settle();
-		expect(container.querySelector('[data-testid="timeline-hover-tooltip"]')!.textContent).toContain('results_tab.details.timeline.cast_tooltip.window');
+		expect(getByTestId('test-portal').textContent).toContain('results_tab.details.timeline.cast_tooltip.window');
 
 		fireEvent.mouseOver(container.querySelector('[data-testid="rotation-content"]')!);
 		await settle();
-		expect(container.querySelector('[data-testid="timeline-hover-tooltip"]')).toBeNull();
+		expect(getByTestId('test-portal').querySelector('[data-testid="timeline-hover-tooltip"]')).toBeNull();
 	});
 
 	it('gives the portalled ruler row the pane timeline variables, and keeps its zoom in step', async () => {

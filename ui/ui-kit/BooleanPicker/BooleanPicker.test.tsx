@@ -58,6 +58,15 @@ describe('BooleanPicker', () => {
 		expect(changes).toHaveBeenLastCalledWith(true);
 	});
 
+	it('puts the checkbox last when reverse is set, after the description', () => {
+		render(<Harness id="swap" testId="root" label="Item Swap" description="Swaps mid-fight" reverse />);
+
+		const root = screen.getByTestId('root');
+		expect(root.hasAttribute('data-reverse')).toBe(true);
+		// Label, description, the box, and the hidden input Base UI draws after it.
+		expect([...root.children].map(child => child.tagName)).toEqual(['LABEL', 'DIV', 'SPAN', 'INPUT']);
+	});
+
 	it('renders the checkbox alone, with no Field root, when there is no label, description or layout', () => {
 		const { container } = render(<Harness label={undefined} />);
 		expect(container.firstElementChild).toBe(checkbox());

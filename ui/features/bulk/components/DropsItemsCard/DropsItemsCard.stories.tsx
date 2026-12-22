@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { DESELECTED_ITEM_ID, DRACORIAN, dropsItemListFixture } from '@testing/storybook/fixtures/bulk-drops';
+import { DESELECTED_ITEM_ID, dropsItemListFixture, MAIDEN } from '@testing/storybook/fixtures/bulk-drops';
 import { fn } from 'storybook/test';
 
 import { DropsItemsCardView } from './DropsItemsCard';
@@ -26,7 +26,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 // Two gauntlets fail the dialog's filters, one of them selected. The line counts both, and the Hands tile's tooltip adds the count.
-export const HiddenByFilters: Story = { args: { hidden: new Set([DRACORIAN, DESELECTED_ITEM_ID]) } };
+export const HiddenByFilters: Story = { args: { hidden: new Set([MAIDEN, DESELECTED_ITEM_ID]) } };
 
 // No source selected: the button waits for a first item.
 export const Empty: Story = { args: { list: { ...dropsItemListFixture(), items: [] } } };

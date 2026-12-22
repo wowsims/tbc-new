@@ -33,6 +33,20 @@ describe('useHideZeroRestore', () => {
 		expect(setValue).toHaveBeenLastCalledWith(value);
 	});
 
+	it('writes nothing for a source that is already zeroed, and still keeps a value set while hidden', () => {
+		const setValue = vi.fn();
+		const { rerender } = render(<Probe hidden={false} revision={0} value={0} setValue={setValue} />);
+
+		rerender(<Probe hidden revision={1} value={0} setValue={setValue} />);
+		rerender(<Probe hidden={false} revision={2} value={0} setValue={setValue} />);
+		expect(setValue).not.toHaveBeenCalled();
+
+		rerender(<Probe hidden revision={3} value={0} setValue={setValue} />);
+		rerender(<Probe hidden revision={4} value={3} setValue={setValue} />);
+		rerender(<Probe hidden={false} revision={5} value={3} setValue={setValue} />);
+		expect(setValue).not.toHaveBeenCalled();
+	});
+
 	it('zeroes a picker that mounts hidden at the first notification, not at mount', () => {
 		const setValue = vi.fn();
 		const { rerender } = render(<Probe hidden revision={0} value={2} setValue={setValue} />);

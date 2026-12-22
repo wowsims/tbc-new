@@ -62,6 +62,17 @@ describe('useSavedRotation', () => {
 		expect(getByTestId('json').textContent).not.toContain('minted-by-an-older-build');
 	});
 
+	it('loads a rotation saved with an execute band the protos no longer list', () => {
+		const stored = SavedRotation.toJson(withUuids) as any;
+		stored.rotation.priorityList[0].action.condition = { isExecutePhase: { threshold: 'E90' } };
+		window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ Old: stored }));
+
+		const { getByTestId } = mount();
+
+		expect(getByTestId('json').textContent).toContain('isExecutePhase');
+		expect(getByTestId('json').textContent).not.toContain('E90');
+	});
+
 	it('hands the simple rotation json to the spec parser as it was stored', () => {
 		window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ Arms: SavedRotation.toJson(simpleArms) }));
 

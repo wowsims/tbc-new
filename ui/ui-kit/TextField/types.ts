@@ -27,6 +27,8 @@ export interface TextFieldProps<V> extends FieldFrameProps, ControlledProps<V> {
 	placeholder?: string;
 	autoComplete?: 'on' | 'off';
 	inputClassName?: string;
+	/** Names an input that has no `label`. */
+	'aria-label'?: string;
 	inputTestId?: string;
 }
 

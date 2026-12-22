@@ -294,6 +294,23 @@ describe('StatSweepDialog', () => {
 		expect(steps(Stat.StatExpertiseRating).slice(9)).toEqual([0, 4, 8]);
 	});
 
+	it('takes a range and a step below a whole point', async () => {
+		host.individualConfig.epStats = [Stat.StatMeleeCritRating];
+		settings.set({ stats: [CRIT_RATING] });
+		await openDialog();
+		const enter = (field: 'range' | 'step', value: string) => {
+			const input = screen.getByRole('textbox', { name: `sidebar.buttons.stat_sweep.${field}` });
+			fireEvent.change(input, { target: { value } });
+			fireEvent.blur(input);
+		};
+		enter('range', '1.5');
+		enter('step', '0.5');
+
+		expect(settings.values).toMatchObject({ range: 1.5, step: 0.5 });
+		await run();
+		expect(simulateLane.mock.calls.map(call => bonusOf(call, Stat.StatMeleeCritRating))).toEqual(expect.arrayContaining([0.5, 1.5]));
+	});
+
 	it('does not run a range smaller than a picked stat’s step, which would sim the current value only', async () => {
 		const expertise = UnitStat.fromStat(Stat.StatExpertiseRating);
 		host.individualConfig.epStats = [Stat.StatStrength, Stat.StatExpertiseRating];

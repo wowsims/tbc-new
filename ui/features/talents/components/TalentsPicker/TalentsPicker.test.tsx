@@ -3,6 +3,7 @@ import type { Player } from '@sim/player/player';
 import type { TalentsConfig } from '@sim/talents/config';
 import { newTalentsConfig } from '@sim/talents/config';
 import { mageTalentsConfig } from '@sim/talents/mage';
+import { FakeIntersectionObserver } from '@testing/apl/dom';
 import { fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -72,6 +73,30 @@ describe('TalentsPicker container', () => {
 	});
 });
 
+describe('TalentsPicker first tree in view', () => {
+	const box = (left: number, width: number) => ({ left, width }) as DOMRect;
+
+	it('centres the middle tree once the trees show, and not again', () => {
+		FakeIntersectionObserver.instances = [];
+		vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
+		const { getByTestId } = mount();
+		vi.unstubAllGlobals();
+		const trees = getByTestId('talents-picker-trees');
+		vi.spyOn(trees, 'getBoundingClientRect').mockReturnValue(box(0, 390));
+		vi.spyOn(trees.children[1], 'getBoundingClientRect').mockReturnValue(box(320, 300));
+		const observer = FakeIntersectionObserver.instances.find(({ observe }) => observe.mock.calls.some(([element]) => element === trees))!;
+
+		// The tab mounts hidden.
+		observer.fire({ isIntersecting: false });
+		expect(trees.scrollLeft).toBe(0);
+		expect(observer.disconnect).not.toHaveBeenCalled();
+
+		observer.fire({ isIntersecting: true });
+		expect(trees.scrollLeft).toBe(275);
+		expect(observer.disconnect).toHaveBeenCalled();
+	});
+});
+
 describe('TalentsPicker round trip', () => {
 	const MAGE_DEFAULT = '2500052300030150330125--053500031003001';
 
@@ -130,5 +155,20 @@ describe('TalentsPicker wowhead tooltip', () => {
 		expect(triggerTooltip).toHaveBeenCalledWith(talents()[0]);
 		// By the time it re-opens, the link already points at the rank just reached.
 		expect(hrefAtTrigger).toEqual([expect.stringMatching(/spell=1$/), expect.stringMatching(/spell=2$/)]);
+	});
+});
+
+describe('TalentsPicker copy button', () => {
+	afterEach(() => vi.unstubAllGlobals());
+
+	it('copies the talents string as it reads at click time', () => {
+		const writeText = vi.fn(() => Promise.resolve());
+		vi.stubGlobal('navigator', { clipboard: { writeText } });
+		mount();
+		talentsString = 'after';
+
+		fireEvent.click(document.querySelector('[data-testid="talents-picker-actions"] button')!);
+
+		expect(writeText.mock.calls).toEqual([['after']]);
 	});
 });

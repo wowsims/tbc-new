@@ -22,6 +22,7 @@ const TextField = <V,>({
 	inputTestId,
 	className,
 	testId,
+	'aria-label': ariaLabel,
 	...frameProps
 }: TextFieldProps<V>) => {
 	const [input, setInput] = useState<HTMLInputElement | null>(null);
@@ -55,6 +56,7 @@ const TextField = <V,>({
 			className={clsx(!rooted && ['ui-text-field', className], inputClassName)}
 			size={frameProps.size}
 			data-testid={inputTestId ?? (rooted ? undefined : testId)}
+			aria-label={ariaLabel}
 			disabled={disabled}
 			placeholder={placeholder}
 			autoComplete={autoComplete}

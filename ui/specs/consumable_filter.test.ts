@@ -103,3 +103,26 @@ describe.each(Object.entries(modules))('%s', (_path, load) => {
 		expect(offered('flask')).toHaveLength(Database.getSync().getConsumablesByType(ConsumableType.ConsumableTypeFlask).length);
 	});
 });
+
+describe('the flask and elixir pickers', () => {
+	it('swap a flask for the elixirs and back, and leave the other alone when set to none', async () => {
+		const { player } = await setup(modules['./warrior/dps/spec.ts']);
+		const { flask, battleElixir, guardianElixir } = consumeConfigs(player, Database.getSync());
+		const picked = () => {
+			const { flaskId, battleElixirId, guardianElixirId } = player.getConsumes();
+			return [flaskId, battleElixirId, guardianElixirId];
+		};
+		flask.setValue(player, 0);
+		battleElixir.setValue(player, 22831);
+		guardianElixir.setValue(player, 9088);
+		flask.setValue(player, 0);
+		expect(picked()).toEqual([0, 22831, 9088]);
+
+		flask.setValue(player, 22854);
+		guardianElixir.setValue(player, 0);
+		expect(picked()).toEqual([22854, 0, 0]);
+
+		battleElixir.setValue(player, 22831);
+		expect(picked()).toEqual([0, 22831, 0]);
+	});
+});

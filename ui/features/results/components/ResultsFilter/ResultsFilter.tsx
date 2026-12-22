@@ -24,6 +24,7 @@ export const ResultsFilter = ({ target, onTargetChange }: ResultsFilterProps) =>
 		<div data-testid="results-filter-root" className="flex items-center text-lg">
 			<ChoiceField
 				id="results-filter-target-filter"
+				ariaLabel={i18n.t('results_tab.details.unit')}
 				className={['py-4', !resultData && 'hidden']}
 				options={options}
 				value={target}

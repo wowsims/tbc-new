@@ -34,8 +34,7 @@ newest Go from `https://go.dev/dl/?mode=json`.
    `go test`, so a test package can stop building. Every class suite has to match its `.results` unchanged. A changed
    result is a behaviour change to explain.
 3. **Node.** The worker build runs on Node's own type stripping. What that asks of the files it loads is at the top of
-   `vite.build-workers.mts`. Vitest 5 turns `clearMocks` on, and `vitest.config.mts` turns it off again, with the
-   reason beside it.
+   `vite.build-workers.mts`.
    After a Go release, run `go fix -diff -tags with_db ./sim/... ./cmd/... ./tools/...`. It lists what the Go
    modernizers would rewrite. Run `GOOS=js GOARCH=wasm go fix -diff ./sim/wasm/...` for the wasm entry point, which
    only that target builds. Apply the fixes with `-embedlit=false`, since `embedlit` turns

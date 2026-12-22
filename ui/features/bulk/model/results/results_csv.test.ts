@@ -308,17 +308,17 @@ describe('bulkResultsCsv', () => {
 
 	describe('in Drops', () => {
 		const { dropsResults } = dropsResultsFixture();
-		const reiver = () =>
+		const armwraps = () =>
 			lines(bulkResultsCsv(dropsResults, { drops: true }))
-				.find(line => line.includes('Band 2101') && line.includes('2005'))!
+				.find(line => line.includes('Band 2101') && line.includes('28317'))!
 				.split(',');
 
 		it('takes the diff from the paired difference to the current gear, not from the averages', () => {
-			// Reiver Claws averages 749 against 750 and pairs +3.
-			expect(reiver().slice(7, 9)).toEqual(['3', String((3 / 750) * 100)]);
+			// Energis Armwraps averages 749 against 750 and pairs +3.
+			expect(armwraps().slice(7, 9)).toEqual(['3', String((3 / 750) * 100)]);
 			expect(
 				lines(bulkResultsCsv(dropsResults, {}))
-					.find(line => line.includes('2005'))!
+					.find(line => line.includes('28317'))!
 					.split(',')[7],
 			).toBe('-1');
 		});
@@ -335,10 +335,10 @@ describe('bulkResultsCsv', () => {
 
 		it('shows a paired row at the current gear’s DPS plus its gain, ± its paired error, above the current gear', () => {
 			const rows = lines(bulkResultsCsv(dropsResults, { drops: true })).map(line => line.split(','));
-			const reiverRow = rows.findIndex(row => row.includes('2005') && row.includes('Band 2101'));
+			const armwrapsRow = rows.findIndex(row => row.includes('28317') && row.includes('Band 2101'));
 
-			expect(rows[reiverRow].slice(5, 7)).toEqual(['753', String(ROUND_Z95)]);
-			expect(reiverRow).toBeLessThan(rows.findIndex(row => row[4] === 'yes'));
+			expect(rows[armwrapsRow].slice(5, 7)).toEqual(['753', String(ROUND_Z95)]);
+			expect(armwrapsRow).toBeLessThan(rows.findIndex(row => row[4] === 'yes'));
 		});
 
 		it('names the value columns after a DTPS run’s metric and lists its lowest row first', () => {
@@ -346,18 +346,18 @@ describe('bulkResultsCsv', () => {
 			const [header, first] = lines(bulkResultsCsv(byDtps, { drops: true })).map(line => line.split(','));
 
 			expect(header.slice(5, 7)).toEqual(['dtps', 'dtps_margin_95']);
-			// Dracorian Gauntlets pair 5 below the current gear's 750.
+			// Iron Gauntlets of the Maiden pair 5 below the current gear's 750.
 			expect(first.slice(5, 9)).toEqual(['745', String(2 * ROUND_Z95), '-5', String((-5 / 750) * 100)]);
 		});
 
 		it('takes the margin of a row with no paired difference at its own iteration count', () => {
-			const felstriker = dropsResults[0].results.chains.flat()[0];
-			felstriker.pairedErrorToBaseline = undefined;
-			felstriker.pairedDiffToBaseline = undefined;
-			felstriker.dpsMetrics = { ...felstriker.dpsMetrics, aggregatorData: { n: 2500, sumSq: 0 } };
+			const thorn = dropsResults[0].results.chains.flat()[0];
+			thorn.pairedErrorToBaseline = undefined;
+			thorn.pairedDiffToBaseline = undefined;
+			thorn.dpsMetrics = { ...thorn.dpsMetrics, aggregatorData: { n: 2500, sumSq: 0 } };
 			const csv = lines(bulkResultsCsv(dropsResults, { drops: true }));
 
-			expect(csv.find(line => line.includes('2001'))!.split(',')[6]).toBe(String(stDevToConf95(100, 2500)));
+			expect(csv.find(line => line.includes('28345'))!.split(',')[6]).toBe(String(stDevToConf95(100, 2500)));
 		});
 	});
 });

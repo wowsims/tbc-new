@@ -42,7 +42,7 @@ const text = (testId: string) => screen.getByTestId(testId).textContent;
 const mount = (playerSpec: PlayerSpec<any> = PlayerSpecs.DpsWarrior, reforger: unknown = null) => {
 	localStorage.clear();
 	const items = dropsItemsFixture();
-	// The worn Doomsaw is a two-hander.
+	// The worn Greatsword is a two-hander.
 	const gear = new Gear({ [WORN_SLOTS[0]]: makeEquippedItem({ item: items.find(item => item.id === WORN_ITEM_ID)! }) });
 	const player = makeDropsPlayer({
 		db: dropsDbFixture(items),
@@ -83,7 +83,7 @@ describe('BulkSettings Drops run card on the fixture database', () => {
 		expect(text('drops-run-selected')).toBe('0');
 		expect(simulate().disabled).toBe(true);
 
-		// Warp Splinter drops Felstriker, the worn Doomsaw (not selected) and the Alliance-only Lionheart Gauntlets, which a Human keeps.
+		// Warp Splinter drops Warp Splinter's Thorn, the worn Greatsword (not selected) and the Alliance-only Gauntlets of Dissension, which a Human keeps.
 		act(() => setDropsSources(player, [`drop:${BOTANICA}:${WARP_SPLINTER}`]));
 
 		expect(text('drops-run-selected')).toBe('2');
@@ -100,7 +100,7 @@ describe('BulkSettings Drops run card on the fixture database', () => {
 
 		act(() => setDropsSources(player, [`drop:${BOTANICA}:${WARP_SPLINTER}`]));
 
-		// The skipped item is Felstriker. The Lionheart Gauntlets go in no hand.
+		// The skipped item is Warp Splinter's Thorn. The Gauntlets of Dissension go in no hand.
 		fireEvent.focus(screen.getByTestId('drops-run-selected-help'));
 		expect(await screen.findByText(english.bulk_tab.drops.run.two_hander_skipped)).toBeTruthy();
 	});

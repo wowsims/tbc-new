@@ -16,23 +16,23 @@ ui/
                      stat_weight), utils/ (collections, math, format, json, misc),
                      workers/, cache/, state/, proto/, talents data + trees, bulk/,
                      wasm/, constants/, presets/, hooks/, context/. alias @sim
-  ui-kit/            sim-agnostic React widgets, one folder per component (about 45 of them:
-                     NumberPicker/, Dialog/, Tooltip/, VirtualList/, …), plus hooks/,
-                     utils/ (css, dom, wowhead), and the flat helper modules the configs use:
-                     input.ts, child_props.ts.
+  ui-kit/            sim-agnostic React widgets, one folder per component (about 60 of them:
+                     TextField/, ChoiceField/, Dialog/, Tooltip/, …), plus hooks/,
+                     utils/ (css, dom, wowhead), and the flat helper module child_props.ts.
                      alias @ui-kit
   features/inputs/   the binding layer between the store and ui-kit's controlled pickers:
                      input.ts (InputConfig, StoreBinding, InputFrame), hooks/ (useInput,
                      useConnectedField, useHideZeroRestore, useListItems), components/Connected*/
                      (one adapter per kit picker, plus ConnectedInput and ConnectedIconInput),
                      configs.ts (the Connected* config types in one barrel), input_helpers.ts,
-                     icon_inputs.ts
+                     icon_inputs.ts, list_ids.ts
   features/<name>/   one folder per capability: model/ (DOM-free, lint-enforced) +
                      components/ (React, one folder per component) + hooks/ + utils/ (feature
                      helpers that are neither a component nor DOM-free): apl, bulk,
                      character-stats, enchant-presets, encounter, gear, import-export, inputs,
                      item-swap, onboarding, reforge, results, saved-data-transfer, settings,
-                     stat-sweep, stat-weights, talents. alias @features
+                     stat-filters, stat-sweep, stat-weights, talents. alias @features
+  features/components/   components several features share and none owns
   features/hooks/    React hooks several features share and none owns (useSavedPanel,
                      useActivateTab), one per file, beside the capability folders
   app/               shells + chrome that compose features, and the only place allowed to
@@ -58,9 +58,12 @@ ui/
                      Its components are in app/landing/
   shared/            two browser helpers: page_boot.ts, pointer.ts (DOM helpers a component
                      reaches for are ui-kit/utils/dom.ts)
+  design-system/     the Storybook docs pages (*.mdx), tokens/ (parsers that read the theme CSS)
+                     and components/ (the tables and swatches the pages render)
   testing/           tailwind/ — the canonical-class and class-hook checkers, run as node scripts;
                      storybook/ — the story frame (decorators.tsx), the story fixtures, and
-                     stories.test.tsx, which mounts every *.stories.tsx in npm run test:unit
+                     stories.test.tsx, which mounts every *.stories.tsx in npm run test:unit;
+                     the render helpers and sim fakes of tests. Tests and stories only
   types/             ambient .d.ts (i18n-loader.d.ts)
   index_template.html, tracking/   root, unchanged
 .storybook/          main.ts, vite.config.ts, preview.tsx, preview-head.html, manager.ts,
@@ -76,10 +79,31 @@ Shared React components get a folder of their own, `ui-kit/<Name>/{<Name>.tsx, t
 plus a co-located `<Name>.css` only when the component needs `ui-*` composition classes (see
 `STYLING.md`) — most style with Tailwind utilities inline and have no `.css` file at all. Hooks live one per file named after
 the hook: the store's React binding and everything built on it in `ui/sim/hooks/`
-(`useStoreSubscribe.ts`, `useSimRun.ts`), the sim-agnostic ones in `ui-kit/hooks/` (`useInput.ts`,
-`useActionId.ts`). There is no `ui-kit/react/`: every component here is React, so the qualifier
-distinguished nothing. There is no separate component-registry document — components and their
-co-located CSS are covered here and in `STYLING.md`.
+(`useStoreSubscribe.ts`, `useSimRun.ts`), the sim-agnostic ones in `ui-kit/hooks/` (`useDraft.ts`,
+`useCopyToClipboard.ts`). There is no `ui-kit/react/`: every component here is React, so the qualifier
+distinguished nothing. Components and their co-located CSS are covered here and in `STYLING.md`.
+
+## Storybook is the component registry
+
+Kit components, feature views and presentational pieces of the app have stories. They catalogue what
+exists and how it renders, so look there before writing a component. `npm run storybook:dev` serves it
+on port 6006, and `npm run storybook:build` builds it into `storybook-static/`, which CI runs.
+Titles follow the tree: `Kit/<Name>`, `Features/<Feature>/<Name>`, `App/<Area>/<Name>`, and the
+`Design System/*` pages.
+
+- **Stories and tests add no code to the UI** (the rule in `AGENTS.md`). Fixtures and stubs live in
+  the story or test, or in `ui/testing/`. A container's `<Name>View` is exported because it is the
+  component's props surface, so it does not count as a test-only export.
+- **Stories are tests.** `ui/testing/storybook/stories.test.tsx` globs every `*.stories.tsx` and
+  checks that each story mounts, as part of `npm run test:unit`. A story that cannot mount there sets
+  `smoke: false` and a `smokeReason` string in its `parameters`.
+- **The frame.** `.storybook/preview.tsx` wraps every story in `withSimUi`
+  (`ui/testing/storybook/decorators.tsx`): a `sim-ui` root carrying the spec class chosen in the
+  toolbar, with the portal container inside it so overlays keep the theme. `parameters.spec` pins the
+  frame for one story.
+- **Stories that read the store** take a stub host with one real `sim.store` from
+  `ui/testing/storybook/fixtures/`. `withStorage(seed)` (`decorators.tsx`) clears and seeds
+  `localStorage` for a story that reads saved data.
 
 ## Placement rules
 
@@ -117,9 +141,8 @@ narrow host interfaces instead — all of them in `@sim/sim_host`: `SimWarning`,
 `instanceof SimHostObject`. The
 host declares `implements IndividualSimHost` so the interfaces stay honest. The per-spec config schema lives in `@sim/spec_config` (`IndividualSimUIConfig`,
 `InputSection`, `OtherDefaults`, `Settings`, `registerSpecConfig`, `itemSwapEnabledSpecs`). It names
-ui-kit picker configs, so it reaches them through `import type` only — a value import would be a
-layer violation. `ui/sim/spec_config.ts` and `ui/sim/sim_host.ts` (for `SidebarRegistry`) are the
-only files in `ui/sim` that name `@ui-kit`, both type-only.
+the picker configs of `@features/inputs` and `@ui-kit`'s saved-data config, so it reaches them through
+`import type` only — a value import would be a layer violation.
 It also holds the declarative spec surface (`SpecDefinition`, `SpecBehaviors`, `DerivedSetting`,
 `CustomSection`, `defineSpec` — see "How to author a spec"); `app/individual_sim_ui.tsx` re-exports all of it as a
 convenience. The preset shapes
