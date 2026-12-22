@@ -12,7 +12,9 @@ func replaceItem(existing core.Item, option bulkSimCandidateOption) core.Item {
 	itemSpec.Id = option.spec.GetId()
 	itemSpec.RandomSuffix = option.spec.GetRandomSuffix()
 
-	if !core.EnchantAppliesToItem(itemSpec.GetEnchant(), option.item) {
+	if option.enchant != 0 {
+		itemSpec.Enchant = option.enchant
+	} else if !core.EnchantAppliesToItem(itemSpec.GetEnchant(), option.item) {
 		itemSpec.Enchant = 0
 	}
 	itemSpec.Gems = mergeGems(existing, option, option.item)
@@ -25,11 +27,23 @@ func replaceItem(existing core.Item, option bulkSimCandidateOption) core.Item {
 	})
 }
 
+// The option as it goes in a slot, taking what the item worn there, if any, carries over.
+func resolveItem(existing core.Item, option bulkSimCandidateOption) core.Item {
+	if existing.ID != 0 {
+		return replaceItem(existing, option)
+	}
+	return createSelectedItem(option)
+}
+
 func createSelectedItem(option bulkSimCandidateOption) core.Item {
+	enchant := option.spec.GetEnchant()
+	if option.enchant != 0 {
+		enchant = option.enchant
+	}
 	return core.NewItem(core.ItemSpec{
 		ID:           option.spec.GetId(),
 		RandomSuffix: option.spec.GetRandomSuffix(),
-		Enchant:      option.spec.GetEnchant(),
+		Enchant:      enchant,
 		Gems:         slices.Clone(option.spec.GetGems()),
 	})
 }
@@ -68,6 +82,18 @@ func firstFreeSocket(socketColors []proto.GemColor, gems []int32, gemColor proto
 		}
 	}
 	return -1
+}
+
+// Unique-Equipped: two copies of a unique item cannot be worn together, nor two items of one limit category.
+func excludesEachOther(item core.Item, other core.Item) bool {
+	return (item.Unique && item.ID == other.ID) || (item.LimitCategory != 0 && item.LimitCategory == other.LimitCategory)
+}
+
+// The slots an item fits that the player can equip it in, in EligibleSlotsForItem's order.
+func (generator *bulkSimCandidateGenerator) equippableSlots(item core.Item) []proto.ItemSlot {
+	return core.FilterSlice(core.EligibleSlotsForItem(&item), func(slot proto.ItemSlot) bool {
+		return canEquipItem(item, generator.playerClass, generator.playerSpec, slot)
+	})
 }
 
 func canEquipItem(item core.Item, playerClass proto.Class, playerSpec proto.Spec, slot proto.ItemSlot) bool {

@@ -15,6 +15,7 @@ type bulkSimCandidateGenerator struct {
 	playerClass        proto.Class
 	playerSpec         proto.Spec
 	playerCanDualWield bool
+	playerIsEnchanter  bool
 	baseEquipment      core.Equipment
 	selectedByBulkSlot map[BulkSimItemSlot][]bulkSimCandidateOption
 	groupedPairsBySlot map[BulkSimItemSlot][][2]bulkSimCandidateOption
@@ -23,6 +24,7 @@ type bulkSimCandidateGenerator struct {
 	frozenWeaponItem   *core.Item
 	weaponTypeFilters  map[proto.ItemSlot][]proto.WeaponType
 	copyCounts         map[itemSpecCacheKey]int
+	weaponCombos       [][2]*bulkSimCandidateOption // What allWeaponCombos built, nil before it ran.
 }
 
 func newBulkSimCandidateGenerator(request *proto.BulkSimRequest, player *proto.Player) (*bulkSimCandidateGenerator, error) {
@@ -35,18 +37,29 @@ func newBulkSimCandidateGenerator(request *proto.BulkSimRequest, player *proto.P
 		return nil, err
 	}
 
+	isEnchanter := player.GetProfession1() == proto.Profession_Enchanting || player.GetProfession2() == proto.Profession_Enchanting
+	return newBulkSimCandidateGeneratorForSpec(request.GetBulkSettings(), player.GetClass(), playerSpec, isEnchanter, core.ProtoToEquipment(player.GetEquipment()))
+}
+
+func newBulkSimCandidateGeneratorForSpec(settings *proto.BulkSettings, playerClass proto.Class, playerSpec proto.Spec, isEnchanter bool, equipment core.Equipment) (*bulkSimCandidateGenerator, error) {
+	// A ring enchant needs Enchanting: without it no candidate wears one, neither the worn rings' nor a selected ring's own.
+	if !isEnchanter {
+		equipment.Finger1().Enchant = core.Enchant{}
+		equipment.Finger2().Enchant = core.Enchant{}
+	}
 	generator := &bulkSimCandidateGenerator{
-		settings:           request.GetBulkSettings(),
-		playerClass:        player.GetClass(),
+		settings:           settings,
+		playerClass:        playerClass,
 		playerSpec:         playerSpec,
 		playerCanDualWield: core.SpecCanDualWieldCapabilities[playerSpec],
-		baseEquipment:      core.ProtoToEquipment(player.GetEquipment()),
+		playerIsEnchanter:  isEnchanter,
+		baseEquipment:      equipment,
 		selectedByBulkSlot: make(map[BulkSimItemSlot][]bulkSimCandidateOption),
 		groupedPairsBySlot: make(map[BulkSimItemSlot][][2]bulkSimCandidateOption),
 		frozenItems:        make(map[BulkSimItemSlot]*core.Item),
 		weaponTypeFilters: map[proto.ItemSlot][]proto.WeaponType{
-			proto.ItemSlot_ItemSlotMainHand: request.GetBulkSettings().GetFreezeMainhandWeaponSlots(),
-			proto.ItemSlot_ItemSlotOffHand:  request.GetBulkSettings().GetFreezeOffhandWeaponSlots(),
+			proto.ItemSlot_ItemSlotMainHand: settings.GetFreezeMainhandWeaponSlots(),
+			proto.ItemSlot_ItemSlotOffHand:  settings.GetFreezeOffhandWeaponSlots(),
 		},
 	}
 
@@ -131,19 +144,9 @@ func (generator *bulkSimCandidateGenerator) initSelectedItems() error {
 			}
 			// paired slot: fall through to add it alongside the equipped copy
 		}
-		baseItem := core.GetItemByID(selectedItem.GetId())
-		if baseItem == nil {
-			return fmt.Errorf("selected bulk item %d is missing from the database", selectedItem.GetId())
-		}
-
-		option := bulkSimCandidateOption{
-			spec: googleProto.Clone(selectedItem).(*proto.ItemSpec),
-			item: core.NewItem(core.ItemSpec{
-				ID:           selectedItem.GetId(),
-				RandomSuffix: selectedItem.GetRandomSuffix(),
-				Enchant:      selectedItem.GetEnchant(),
-				Gems:         slices.Clone(selectedItem.GetGems()),
-			}),
+		option, err := generator.newSelectedItemOption(selectedItem)
+		if err != nil {
+			return err
 		}
 
 		// Several physical slots can share one bulk slot (Finger1/Finger2, and both hands for a
@@ -151,10 +154,7 @@ func (generator *bulkSimCandidateGenerator) initSelectedItems() error {
 		// slot: an off-hand-only item has no other eligible slot, and skipping it dropped the
 		// item from the batch entirely.
 		addedBulkSlots := make(map[BulkSimItemSlot]struct{}, 2)
-		for _, slot := range core.EligibleSlotsForItem(&option.item) {
-			if !canEquipItem(option.item, generator.playerClass, generator.playerSpec, slot) {
-				continue
-			}
+		for _, slot := range generator.equippableSlots(option.item) {
 			bulkSlot := getBulkItemSlotFromSlot(slot, generator.playerCanDualWield)
 			if _, added := addedBulkSlots[bulkSlot]; added {
 				continue
@@ -180,7 +180,28 @@ func (generator *bulkSimCandidateGenerator) initSelectedItems() error {
 	for bulkSlot, options := range generator.selectedByBulkSlot {
 		generator.selectedByBulkSlot[bulkSlot] = dedupeCandidateOptions(options)
 	}
+	generator.initEnchantVariants()
 	return nil
+}
+
+func (generator *bulkSimCandidateGenerator) newSelectedItemOption(selectedItem *proto.ItemSpec) (bulkSimCandidateOption, error) {
+	baseItem := core.GetItemByID(selectedItem.GetId())
+	if baseItem == nil {
+		return bulkSimCandidateOption{}, fmt.Errorf("selected bulk item %d is missing from the database", selectedItem.GetId())
+	}
+	spec := googleProto.Clone(selectedItem).(*proto.ItemSpec)
+	if baseItem.Type == proto.ItemType_ItemTypeFinger && !generator.playerIsEnchanter {
+		spec.Enchant = 0
+	}
+	return bulkSimCandidateOption{
+		spec: spec,
+		item: core.NewItem(core.ItemSpec{
+			ID:           spec.GetId(),
+			RandomSuffix: spec.GetRandomSuffix(),
+			Enchant:      spec.GetEnchant(),
+			Gems:         slices.Clone(spec.GetGems()),
+		}),
+	}, nil
 }
 
 // canStackTwoCopies reports whether both of an item's slots can hold it at once, which is what
@@ -234,10 +255,7 @@ func (generator *bulkSimCandidateGenerator) initGroupedSlotPairs() {
 					!generator.hasTwoCopies(option, *frozenItem) {
 					continue
 				}
-				if frozenItem.Unique && frozenItem.ID == option.item.ID {
-					continue
-				}
-				if frozenItem.LimitCategory != 0 && frozenItem.LimitCategory == option.item.LimitCategory {
+				if excludesEachOther(*frozenItem, option.item) {
 					continue
 				}
 				frozenOption := bulkSimCandidateOption{spec: frozenSpec, item: *frozenItem}
@@ -253,15 +271,15 @@ func (generator *bulkSimCandidateGenerator) initGroupedSlotPairs() {
 			for i := range options {
 				// Wearing two copies of the same item is a valid input, but only when two copies
 				// were actually selected.
-				if generator.hasTwoCopies(options[i], options[i].item) {
+				twoCopies := generator.hasTwoCopies(options[i], options[i].item)
+				if twoCopies {
 					pairs = append(pairs, [2]bulkSimCandidateOption{options[i], options[i]})
 				}
 				for j := i + 1; j < len(options); j++ {
-					if options[i].item.Unique && options[i].item.ID == options[j].item.ID {
+					if !twoCopies && candidateOptionsShareItem(options[i], options[j]) {
 						continue
 					}
-					lc := options[i].item.LimitCategory
-					if lc != 0 && lc == options[j].item.LimitCategory {
+					if excludesEachOther(options[i].item, options[j].item) {
 						continue
 					}
 					pairs = append(pairs, [2]bulkSimCandidateOption{options[i], options[j]})
@@ -323,8 +341,16 @@ func saturatingCombinationsMul(rawCombinations int, factor int) int {
 	return rawCombinations * factor
 }
 
+// getAllWeaponCombos, built once: every combination reads them, and enchant pools make them many.
+func (generator *bulkSimCandidateGenerator) allWeaponCombos() [][2]*bulkSimCandidateOption {
+	if generator.weaponCombos == nil {
+		generator.weaponCombos = generator.getAllWeaponCombos()
+	}
+	return generator.weaponCombos
+}
+
 func (generator *bulkSimCandidateGenerator) rawCombinationsCount() int {
-	rawCombinations := len(generator.getAllWeaponCombos())
+	rawCombinations := len(generator.allWeaponCombos())
 	if rawCombinations == 0 {
 		rawCombinations = 1
 	}
@@ -354,12 +380,7 @@ func (generator *bulkSimCandidateGenerator) buildGearForCombo(comboIdx int) (*pr
 			gear[slot] = core.Item{}
 			continue
 		}
-		existingItem := gear.GetItemBySlot(slot)
-		if existingItem != nil && existingItem.ID != 0 {
-			gear[slot] = replaceItem(*existingItem, option)
-		} else {
-			gear[slot] = createSelectedItem(option)
-		}
+		gear[slot] = resolveItem(gear[slot], option)
 	}
 
 	if mh := gear.GetItemBySlot(proto.ItemSlot_ItemSlotMainHand); mh != nil && mh.HandType == proto.HandType_HandTypeTwoHand {
@@ -372,7 +393,7 @@ func (generator *bulkSimCandidateGenerator) buildGearForCombo(comboIdx int) (*pr
 func (generator *bulkSimCandidateGenerator) populateItemsForCombo(comboIdx int) (map[proto.ItemSlot]bulkSimCandidateOption, error) {
 	itemsBySlot := make(map[proto.ItemSlot]bulkSimCandidateOption)
 
-	allWeaponPairs := generator.getAllWeaponCombos()
+	allWeaponPairs := generator.allWeaponCombos()
 	if len(allWeaponPairs) > 0 {
 		weaponPairIdx := comboIdx % len(allWeaponPairs)
 		comboIdx = comboIdx / len(allWeaponPairs)
