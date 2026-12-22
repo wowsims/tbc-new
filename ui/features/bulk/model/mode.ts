@@ -22,8 +22,6 @@ export const BULK_MODE_FIELDS = {
 export const bulkModeResults = (runMode: BulkMode, slice: Pick<BulkSlice, 'gearResults' | 'dropsResults' | 'buildsResults'>) =>
 	slice[BULK_MODE_FIELDS[runMode].results];
 
-export const bulkModeStarted = (builds: boolean, slice: Pick<BulkSlice, 'gearStarted' | 'buildsStarted'>) => (builds ? slice.buildsStarted : slice.gearStarted);
-
 // Bumps `settings`: Drops counts from its own sources, exclusions and enchant preset pool, so a mode switch recounts.
 export const setBulkMode = (player: Player<any>, mode: BulkMode) => {
 	patchBulkState(player, { mode }, ['settings']);

@@ -304,10 +304,8 @@ export interface BulkSlice {
 	// How many Drops candidate rows the cache holds under the request as it stands. `combinations` counts the uncached rest.
 	dropsCached: number;
 	isRunning: boolean;
-	// Whether each mode has started a run. Each mode keeps its own, and the Results pane shows those of the mode the batch runs in.
-	gearStarted: boolean;
-	buildsStarted: boolean;
-	// One per finished encounter of each mode's last run, the current one first.
+	// One per finished encounter of each mode's last run, the current one first. The Results pane shows those of the mode
+	// the batch runs in.
 	gearResults: readonly BulkEncounterResults[] | null;
 	dropsResults: readonly BulkEncounterResults[] | null;
 	buildsResults: readonly BulkEncounterResults[] | null;

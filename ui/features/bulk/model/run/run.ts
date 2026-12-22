@@ -112,8 +112,6 @@ const runOf = (player: Player<any>): BulkRun => {
 
 export const bulkProgress = (player: Player<any>): BulkRunProgress | null => runOf(player).progress;
 
-export const bulkRunSteps = (player: Player<any>): BulkRunSteps => runOf(player).steps;
-
 export const subscribeBulkProgress = (player: Player<any>, listener: (progress: BulkRunProgress) => void): (() => void) => {
 	const { listeners } = runOf(player);
 	listeners.add(listener);
@@ -722,7 +720,7 @@ export const runBulkBatch = async (host: IndividualSimHost<any>) => {
 	// The progress dialog mounts on `isRunning` and takes the steps from the progress there, before the first stage reports.
 	setCandidateGearProgress(player);
 	const modeFields = BULK_MODE_FIELDS[runMode];
-	patchBulkState(player, { isRunning: true, ...(builds ? { buildsStarted: true } : runMode === 'gear' ? { gearStarted: true } : {}) });
+	patchBulkState(player, { isRunning: true });
 	run.abortController = new AbortController();
 	run.abortPromise = null;
 	const abortSignal = run.abortController.signal;
