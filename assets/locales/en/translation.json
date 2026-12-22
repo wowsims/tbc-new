@@ -751,8 +751,7 @@
 				"tooltip": "Show two-handed weapons"
 			},
 			"show_all_enchants": {
-				"label": "Show All",
-				"tooltip": "Also show enchants whose stats are worth nothing to this spec's stat weights"
+				"label": "Show All"
 			},
 			"show_matching_gems": {
 				"label": "Match Socket",

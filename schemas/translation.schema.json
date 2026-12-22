@@ -2625,13 +2625,10 @@
 							"properties": {
 								"label": {
 									"type": "string"
-								},
-								"tooltip": {
-									"type": "string"
 								}
 							},
 							"additionalProperties": false,
-							"required": ["label", "tooltip"]
+							"required": ["label"]
 						},
 						"show_matching_gems": {
 							"type": "object",
