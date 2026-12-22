@@ -10222,6 +10222,12 @@
 						"error_invalid_export": {
 							"type": "string"
 						},
+						"error_nothing_to_import": {
+							"type": "string"
+						},
+						"error_invalid_rotation": {
+							"type": "string"
+						},
 						"outdated": {
 							"type": "string"
 						}
@@ -10236,6 +10242,8 @@
 						"upload_button",
 						"import_button",
 						"error_invalid_export",
+						"error_nothing_to_import",
+						"error_invalid_rotation",
 						"outdated"
 					]
 				},
