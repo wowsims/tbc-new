@@ -55,7 +55,8 @@ interface NamedRow {
 
 const RING_SLOTS = [ItemSlot.ItemSlotFinger1, ItemSlot.ItemSlotFinger2];
 
-// `gear` with the ring enchants `own` holds: a request without Enchanting sends none.
+// `gear` with the ring enchants `own` holds: a request without Enchanting sends none. Both hold the same rings, so each
+// enchant goes back on the ring it came from.
 const withRingEnchantsOf = (gear: Gear, own: Gear): Gear =>
 	RING_SLOTS.reduce((built, slot) => {
 		const item = built.getEquippedItem(slot);
