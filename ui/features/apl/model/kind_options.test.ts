@@ -51,12 +51,8 @@ describe('withSavedKind', () => {
 		expect(withSavedKind<string | undefined>(offered, undefined, undefined)).toBe(offered);
 	});
 
-	it('names a saved kind no menu offers, by its own key when it has no label', () => {
+	it('names a saved kind no menu offers', () => {
 		expect(withSavedKind(offered, 'currentSolarEnergy', 'Solar Energy')).toEqual([...offered, { value: 'currentSolarEnergy', label: 'Solar Energy' }]);
-		expect(withSavedKind(offered, 'catOptimalRotationAction', '')).toEqual([
-			...offered,
-			{ value: 'catOptimalRotationAction', label: 'catOptimalRotationAction' },
-		]);
 	});
 });
 

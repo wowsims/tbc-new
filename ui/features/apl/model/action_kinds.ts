@@ -421,14 +421,14 @@ export const actionKinds: { [f in NonNullable<APLActionKind>]: ActionKindModel<A
 
 	// The simple rotations write these two into the rotation they generate; the editor never offers them.
 	bearOptimalRotationAction: {
-		label: '',
+		label: i18n.t('rotation_tab.apl.actions.bear_optimal_rotation.label'),
 		shortDescription: '',
 		includeIf: (_player: Player<any>, _isPrepull: boolean) => false,
 		newValue: APLActionBearOptimalRotationAction.create,
 		fields: [],
 	},
 	catOptimalRotationAction: {
-		label: '',
+		label: i18n.t('rotation_tab.apl.actions.cat_optimal_rotation.label'),
 		shortDescription: '',
 		includeIf: (_player: Player<any>, _isPrepull: boolean) => false,
 		newValue: APLActionCatOptimalRotationAction.create,
@@ -436,7 +436,7 @@ export const actionKinds: { [f in NonNullable<APLActionKind>]: ActionKindModel<A
 	},
 	// Class/spec specific actions.
 	guardianHotwDpsRotation: {
-		label: '',
+		label: i18n.t('rotation_tab.apl.actions.guardian_hotw_dps_rotation.label'),
 		shortDescription: '',
 		includeIf: (_player: Player<any>, _isPrepull: boolean) => false,
 		newValue: APLActionGuardianHotwDpsRotation.create,

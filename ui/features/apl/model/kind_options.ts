@@ -47,4 +47,4 @@ export const actionKindOptions = (player: Player<any>, isPrepull: boolean): Arra
  * picker only: the menu opens on `optionTree`.
  */
 export const withSavedKind = <K extends string | undefined>(options: Array<ChoiceOption<K>>, kind: K, label: string | undefined): Array<ChoiceOption<K>> =>
-	!kind || options.some(option => option.value === kind) ? options : [...options, { value: kind, label: label || kind }];
+	!kind || options.some(option => option.value === kind) ? options : [...options, { value: kind, label: label! }];

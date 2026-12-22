@@ -6225,6 +6225,36 @@
 									"additionalProperties": false,
 									"required": ["label", "tooltip"]
 								},
+								"bear_optimal_rotation": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label"]
+								},
+								"cat_optimal_rotation": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label"]
+								},
+								"guardian_hotw_dps_rotation": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label"]
+								},
 								"warlock_cast_assigned_curse": {
 									"type": "object",
 									"properties": {
@@ -6293,6 +6323,9 @@
 								"item_swap",
 								"move",
 								"custom_rotation",
+								"bear_optimal_rotation",
+								"cat_optimal_rotation",
+								"guardian_hotw_dps_rotation",
 								"warlock_cast_assigned_curse",
 								"group_reference"
 							]

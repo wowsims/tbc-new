@@ -1,5 +1,5 @@
 import { AplProvider } from '@features/apl/context/AplContext';
-import { APLAction, APLRotation } from '@generated/proto/apl';
+import { APLAction, APLActionCatOptimalRotationAction, APLRotation } from '@generated/proto/apl';
 import { makePlayer } from '@testing/apl/player';
 import { act, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -76,6 +76,13 @@ describe('ActionPicker', () => {
 
 		expect(roots()).toHaveLength(2);
 	}, 30000);
+
+	it('names the action a simple cat rotation is converted to, which no menu offers', () => {
+		setup(APLAction.create({ action: { oneofKind: 'catOptimalRotationAction', catOptimalRotationAction: APLActionCatOptimalRotationAction.create() } }));
+		render(<ActionPicker player={player as never} config={configForRoot() as never} />);
+
+		expect(document.body.textContent).toContain('rotation_tab.apl.actions.cat_optimal_rotation.label');
+	});
 
 	it('renders no condition in the pre-pull list, whose actions the sim runs without one', () => {
 		setup(APLAction.create({ action: { oneofKind: 'resetSequence', resetSequence: { sequenceName: 'seq' } } }));

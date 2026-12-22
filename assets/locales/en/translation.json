@@ -1764,6 +1764,15 @@
 					"label": "Custom Rotation",
 					"tooltip": "INTERNAL ONLY"
 				},
+				"bear_optimal_rotation": {
+					"label": "Optimal Bear Rotation"
+				},
+				"cat_optimal_rotation": {
+					"label": "Optimal Cat Rotation"
+				},
+				"guardian_hotw_dps_rotation": {
+					"label": "Guardian HotW DPS Rotation"
+				},
 				"warlock_cast_assigned_curse": {
 					"label": "Cast Assigned Curse",
 					"tooltip": "Casts the Curse that warlock is assigned",
