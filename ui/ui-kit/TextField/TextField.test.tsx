@@ -67,6 +67,13 @@ describe('StringField', () => {
 		// event) and not onBlur: typing would commit per keystroke, and onBlur is a delegated listener
 		// that never fires when the close path detaches the node. Only half of that is reachable under
 		// happy-dom.
+		it('writes nothing when the field is blurred without an edit', () => {
+			render(<Harness initial="a" />);
+			fireEvent.focus(input());
+			fireEvent.blur(input());
+			expect(commits).not.toHaveBeenCalled();
+		});
+
 		it('does not commit while the field is being typed into, only on the native change event', () => {
 			render(<Harness initial="abc" />);
 
