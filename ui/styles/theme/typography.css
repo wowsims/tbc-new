@@ -16,15 +16,14 @@
 	--text-4xl: 2.5rem;
 	--text-5xl: 5rem;
 
-	--text-ui: 0.75rem;
+	--text-ui: var(--text-xs);
 	--text-ep-delta: 0.8rem;
 
-	--leading-heading: 1.2;
+	--leading-tighter: 1.2;
+	--leading-heading: var(--leading-tighter);
 	--leading-code: 18px;
 
 	--text-2xs: 0.625rem;
-
-	--text-cr-badge: 9px;
 }
 
 @theme static inline {
@@ -36,5 +35,4 @@
 	--text-shadow-outline-strong: 0 0 6px var(--color-black), 0 0 6px var(--color-black), 0 2px 4px --alpha(var(--color-black) / 80%);
 	--text-shadow-outline-soft: 0 0 3px var(--color-black), 0 0 3px var(--color-black);
 	--text-shadow-outline-glow: 0 0 4px var(--color-black), 0 0 4px var(--color-black);
-	--text-shadow-glow-crit: 0 0 8px var(--color-danger), 0 0 8px var(--color-danger);
 }
