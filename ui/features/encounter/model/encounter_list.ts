@@ -1,7 +1,8 @@
-import { Encounter } from '@generated/proto/common';
+import { Encounter, type HealingModel } from '@generated/proto/common';
 import type { SavedEncounter } from '@generated/proto/ui';
 import i18n from '@i18n/config';
 import type { PresetEncounter } from '@sim/presets/types';
+import type { IndividualSimHost } from '@sim/sim_host';
 import { keyedOnce } from '@sim/utils/collections';
 
 import { fightClock } from './encounter_card';
@@ -11,6 +12,8 @@ export interface PickableEncounter {
 	preset: boolean;
 	encounter: Encounter;
 	tooltip?: string;
+	/** The healing a preset's tank receives, which loading the preset gives a tank. */
+	healingModel?: HealingModel;
 }
 
 type EncounterSummaryFields = Pick<Encounter, 'duration' | 'durationVariation' | 'targets'>;
@@ -24,7 +27,7 @@ export const formatEncounterSummary = (encounter: EncounterSummaryFields): strin
 	`${formatEncounterDuration(encounter)} · ${i18n.t('settings_tab.encounter.summary_targets', { count: Math.max(1, encounter.targets.length) })}`;
 
 export const presetEncounters = (presets: readonly PresetEncounter[] | undefined): PickableEncounter[] =>
-	(presets ?? []).flatMap(({ name, encounter, tooltip }) => (encounter ? [{ name, preset: true, encounter, tooltip }] : []));
+	(presets ?? []).flatMap(({ name, encounter, tooltip, healingModel }) => (encounter ? [{ name, preset: true, encounter, tooltip, healingModel }] : []));
 
 // Presets first, then the user's saved encounters, in the order the Saved Encounters panel lists them. One with no
 // encounter is left out, and so is one with no target, which the sim runs against a blank stand-in target.
@@ -43,3 +46,13 @@ export const encounterContentKey = keyedOnce((encounter: Encounter) =>
 
 // Whether `encounter` is the one loaded: the sidebar picker names it and the Saved Encounters panel marks it.
 export const isLoadedEncounter = (encounter: Encounter, live: Encounter): boolean => encounterContentKey(encounter) === encounterContentKey(live);
+
+// A preset's healing model goes to a tank with it, as a database preset's does in the encounter picker.
+export const giveTankHealing = ({ player }: IndividualSimHost<any>, healingModel: HealingModel | undefined) => {
+	if (healingModel && player.playerSpec.isTankSpec) player.setHealingModel(healingModel);
+};
+
+export const loadEncounter = (host: IndividualSimHost<any>, { encounter, healingModel }: Pick<PickableEncounter, 'encounter' | 'healingModel'>) => {
+	host.sim.encounter.fromProto(encounter);
+	giveTankHealing(host, healingModel);
+};
