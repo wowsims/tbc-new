@@ -121,6 +121,8 @@ export type ReforgeOptimizeConfig = {
 	undershootCaps: Stats;
 	settings: ReforgeSettings;
 	softCaps: StatCap[];
+	/** A batch's stat constraints, which the gems have to meet. Suggest Gems sends none. */
+	statConstraints?: BulkStatConstraint[];
 	debug?: boolean;
 };
 
@@ -989,6 +991,7 @@ export class Sim {
 
 	// Returns the stats for Player 0 without triggering any metadata updates.
 	// Can be used for Suggest Gems / Batch Simming without interfering with the UI.
+	// A result with `infeasibleStatConstraints` set is returned, not thrown: only a config with stat constraints gets one.
 	async reforgeOptimize(config: ReforgeOptimizeConfig): Promise<ReforgeOptimizeResult> {
 		const signals = this.signalManager.registerRunning(RequestTypes.ReforgeOptimize);
 		try {
@@ -1008,7 +1011,7 @@ export class Sim {
 				debug: config.debug ?? false,
 			});
 			const result = await this.workerPool.reforgeOptimizeAsync(request, signals);
-			if (result.error) {
+			if (result.error && !result.infeasibleStatConstraints) {
 				throw new SimError(result.error.message);
 			}
 			return result;

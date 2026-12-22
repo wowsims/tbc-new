@@ -51,6 +51,14 @@ const key = (constraint: BulkStatConstraint, { epStats = [Stat.StatStamina], gem
 	);
 
 describe('cacheRelevantReforgeRequest', () => {
+	it('keys a request with no constraints as it always was, so an update loses no cached solve', () => {
+		const request = { settings: ReforgeSettings.create(), gemOptions: [SOLID_STAR] };
+		const keyOf = (fields: object) =>
+			ReforgeOptimizeRequest.toJsonString(cacheRelevantReforgeRequest(ReforgeOptimizeRequest.create({ ...request, ...fields })));
+		expect(keyOf({ statConstraints: [] })).toBe(keyOf({}));
+		expect(keyOf({})).not.toContain('statConstraints');
+	});
+
 	it('keeps a resistance constraint the spec does not gem for', () => {
 		expect(key(atLeast(Stat.StatFireResistance, 175))).not.toBe(key(atLeast(Stat.StatFireResistance, 180)));
 	});
