@@ -24,7 +24,7 @@ describe('makeReforgeRequest', () => {
 		const raid = Raid.create({
 			parties: [{ players: [Player.create({ consumables: ConsumesSpec.create({ mhImbueId: ADAMANTITE_SHARPENING_STONE_ID }) })] }],
 		});
-		const request = makeReforgeRequest(raid, ReforgeOptimizeRequest.create(), EquipmentSpec.create({ items: [{ id: MACE }] }), true);
+		const request = makeReforgeRequest(raid, ReforgeOptimizeRequest.create(), EquipmentSpec.create({ items: [{ id: MACE }] }));
 
 		expect(request?.raid?.parties[0].players[0].consumables?.mhImbueId).toBe(ADAMANTITE_WEIGHTSTONE_ID);
 		expect(raid.parties[0].players[0].consumables?.mhImbueId).toBe(ADAMANTITE_SHARPENING_STONE_ID);
