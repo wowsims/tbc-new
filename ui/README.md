@@ -253,7 +253,7 @@ All 17 specs are converted: there is no `sim.ts`, no per-spec `index.ts` and no
    `ui/sim/player/specs/<class>.ts`) with a `launch: { phase, status }` field — this is the
    single source of truth for launch status, read by the sim dropdown and the landing page
    (`ui/app/landing/` renders the landing page's sim links from `PlayerSpecs`, no hand-written
-   list; a class row's badge is the roll-up of its specs', in `landing_classes.ts`).
+   list; a class card's badge is the roll-up of its specs', in `landing_classes.ts`).
 3. A theme block in `ui/styles/theme/specs.css`. TBC's pre-port per-spec `_sim.scss` sets a
    `--theme-color` shared per class but its own background image per spec (`dps-warrior` and
    `protection-warrior` use different files) — 17 blocks, not one reused per class. This is the

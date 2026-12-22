@@ -20,6 +20,7 @@ export const COLOR_FAMILIES: ReadonlyArray<ColorFamily> = [
 	{ name: 'Link', segments: ['link'] },
 	{ name: 'Status', segments: ['success', 'warning', 'info', 'brand', 'expansion'] },
 	{ name: 'Social', segments: ['discord', 'battle'] },
+	{ name: 'Landing', segments: ['landing'] },
 	{ name: 'Class', segments: ['class'] },
 	{ name: 'Faction', segments: ['faction'] },
 	{ name: 'School', segments: ['school'] },
