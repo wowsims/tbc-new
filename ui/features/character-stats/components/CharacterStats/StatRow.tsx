@@ -1,98 +1,101 @@
 import { Class, PseudoStat, RangedWeaponType } from '@generated/proto/common';
-import i18n from '@i18n/config';
+import type { UIItem } from '@generated/proto/ui';
 import { usePlayer } from '@sim/context/SimHostContext';
 import type { EquippedItem } from '@sim/proto/equipped_item';
-import type { StatAttribution, Stats, UnitStat } from '@sim/proto/stats';
-import { Button } from '@ui-kit/Button';
+import type { StatAttribution, Stats } from '@sim/proto/stats';
 import { Skeleton } from '@ui-kit/Skeleton';
-import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
-import { useId } from 'react';
+import { TableCell, TableRow } from '@ui-kit/Table';
+import { Tooltip } from '@ui-kit/Tooltip';
+import { TooltipAnchor } from '@ui-kit/TooltipAnchor';
+import { type ReactNode, useId } from 'react';
 
 import { BonusStatsLink } from './BonusStatsLink';
-import { TooltipRow } from './TooltipRow';
+import { type ShowStat, StatTooltipBody } from './StatTooltipBody';
 import type { DisplayStat } from './utils/rows';
-import { bonusStatClass } from './utils/stat_display';
+import { bonusStatClass, bonusTone } from './utils/stat_display';
 
 /** The weapons whose speed the effective-weapon-speed tooltip row is meaningful for. */
 const HUNTER_RANGED_TYPES = [RangedWeaponType.RangedWeaponTypeBow, RangedWeaponType.RangedWeaponTypeCrossbow, RangedWeaponType.RangedWeaponTypeGun];
 
-export type ShowStat = (deltaStats: Stats, unitStat: UnitStat, includeBase?: boolean, includeGear?: boolean, includeConsumes?: boolean) => string;
-
-export interface StatRowProps {
+export interface StatRowViewProps {
 	displayStat: DisplayStat;
+	playerClass: Class;
 	bonusStats: Stats;
 	attribution: StatAttribution;
 	show: ShowStat;
-	rangedWeapon: EquippedItem | null;
+	rangedWeapon: UIItem | null;
 	pending?: boolean;
+	/** The bonus-stat picker, left out on a row whose stat takes no bonus. */
+	bonusStatsLink?: ReactNode;
 }
 
-export const StatRow = ({ displayStat, bonusStats, attribution, show, rangedWeapon, pending }: StatRowProps) => {
-	const player = usePlayer();
-	const id = useId();
-	const { stat: unitStat, notEditable } = displayStat;
+export const StatRowView = ({ displayStat, playerClass, bonusStats, attribution, show, rangedWeapon, pending, bonusStatsLink }: StatRowViewProps) => {
+	const tooltipId = useId();
+	const unitStat = displayStat.stat;
 	const bonusStatValue = unitStat.hasRootStat()
 		? bonusStats.getStat(unitStat.getRootStat())
 		: unitStat.isPseudoStat()
 			? bonusStats.getPseudoStat(unitStat.getPseudoStat())
 			: 0;
 	const contextualClass = bonusStatClass(bonusStatValue);
+	const tone = bonusTone(bonusStatValue);
 
 	const showEffectiveWeaponSpeed =
-		player.getClass() === Class.ClassHunter &&
+		playerClass === Class.ClassHunter &&
 		unitStat.equalsPseudoStat(PseudoStat.PseudoStatRangedHastePercent) &&
 		!!rangedWeapon &&
-		HUNTER_RANGED_TYPES.includes(rangedWeapon.item.rangedWeaponType);
+		HUNTER_RANGED_TYPES.includes(rangedWeapon.rangedWeaponType);
+
+	const total = show(attribution.final, unitStat, true, true, true);
 
 	return (
-		<tr data-testid="character-stats-table-row" className="ui-character-stats-row">
-			<td className="ui-character-stats-label">{unitStat.getShortName(player.getClass())}</td>
-			<td className="ui-character-stats-value">
+		<TableRow testId="character-stats-table-row" className="ui-character-stats-row">
+			<TableCell className="ui-character-stats-label">{unitStat.getShortName(playerClass)}</TableCell>
+			<TableCell className="ui-character-stats-value">
 				{pending ? (
 					<Skeleton />
 				) : (
 					<>
-						<div className="ui-stat-value-link-container">
-							<Button variant="unstyled" data-testid="stat-value-link" className={contextualClass} {...tooltipAnchorProps(id)}>
-								{`${show(attribution.final, unitStat, true, true, true)} `}
-							</Button>
+						<div className="ui-stat-value-link-container" data-tone={tone}>
+							<TooltipAnchor tooltipId={tooltipId} testId="stat-value-link" className={contextualClass}>
+								{total}
+							</TooltipAnchor>
 						</div>
-						{!notEditable && <BonusStatsLink unitStat={unitStat} />}
+						{bonusStatsLink}
 						<Tooltip
-							id={id}
+							id={tooltipId}
 							content={
-								<div>
-									<TooltipRow label={i18n.t('sidebar.character_stats.tooltip.base')} value={show(attribution.base, unitStat, true)} />
-									<TooltipRow label={i18n.t('sidebar.character_stats.tooltip.gear')} value={show(attribution.gear, unitStat, false, true)} />
-									<TooltipRow label={i18n.t('sidebar.character_stats.tooltip.talents')} value={show(attribution.talents, unitStat)} />
-									<TooltipRow label={i18n.t('sidebar.character_stats.tooltip.buffs')} value={show(attribution.buffs, unitStat)} />
-									<TooltipRow
-										label={i18n.t('sidebar.character_stats.tooltip.consumes')}
-										value={show(attribution.consumes, unitStat, false, false, true)}
-									/>
-									<TooltipRow label={i18n.t('sidebar.character_stats.tooltip.debuffs')} value={show(attribution.debuffs, unitStat)} />
-									{bonusStatValue !== 0 && (
-										<TooltipRow label={i18n.t('sidebar.character_stats.tooltip.bonus')} value={show(bonusStats, unitStat)} />
-									)}
-									<TooltipRow
-										label={i18n.t('sidebar.character_stats.tooltip.total')}
-										value={show(attribution.final, unitStat, true, true, true)}
-									/>
-									{showEffectiveWeaponSpeed && (
-										<TooltipRow
-											label={i18n.t('sidebar.character_stats.tooltip.eWS')}
-											value={`${(
-												rangedWeapon!.item.weaponSpeed /
-												(1 + attribution.final.getPseudoStat(PseudoStat.PseudoStatRangedHastePercent) / 100)
-											).toFixed(2)}s`}
-										/>
-									)}
-								</div>
+								<StatTooltipBody
+									stat={unitStat}
+									attribution={attribution}
+									show={show}
+									bonusStats={bonusStats}
+									bonusStatValue={bonusStatValue}
+									total={total}
+									rangedWeaponSpeed={showEffectiveWeaponSpeed ? rangedWeapon!.weaponSpeed : undefined}
+								/>
 							}
 						/>
 					</>
 				)}
-			</td>
-		</tr>
+			</TableCell>
+		</TableRow>
+	);
+};
+
+export interface StatRowProps extends Omit<StatRowViewProps, 'playerClass' | 'rangedWeapon' | 'bonusStatsLink'> {
+	rangedWeapon: EquippedItem | null;
+}
+
+export const StatRow = ({ rangedWeapon, ...props }: StatRowProps) => {
+	const player = usePlayer();
+	const { stat, notEditable } = props.displayStat;
+	return (
+		<StatRowView
+			{...props}
+			playerClass={player.getClass()}
+			rangedWeapon={rangedWeapon?.item ?? null}
+			bonusStatsLink={notEditable ? undefined : <BonusStatsLink unitStat={stat} />}
+		/>
 	);
 };

@@ -1,12 +1,9 @@
-// The prerequisite graph and the arrow geometry, derived from a class's talent config.
-//
-// TBC lays each tree out as ONE css grid and places every talent by gridRow/gridColumn, because a
+// A tree is ONE css grid and every talent is placed by gridRow/gridColumn, because a
 // prerequisite arrow is itself a grid item spanning from the parent's cell to the child's. The
-// span/direction arithmetic below is a transcription of ui/core/talents/talents_picker.tsx:308-336;
-// the z-index ladder (root 20, child parent-2, arrow parent-1) is :242-250, and it exists so a
-// deeper chain paints under the one above it.
+// z-index ladder exists so a deeper chain paints under the one above it.
 
 import type { TalentConfig, TalentLocation, TalentsConfig, TalentTreeConfig } from '@sim/talents/config';
+import { locationKey } from '@sim/talents/config';
 
 export type ReqDir = 'down' | 'right' | 'left' | 'rightdown' | 'leftdown';
 
@@ -37,8 +34,6 @@ export interface TalentGraph {
 }
 
 const ROOT_Z_INDEX = 20;
-
-const locationKey = (location: TalentLocation): string => `${location.rowIdx},${location.colIdx}`;
 
 const arrowFor = (parent: TalentLocation, child: TalentLocation, parentIdx: number, childIdx: number): TalentArrow => {
 	let gridRowEnd = Math.max(parent.rowIdx, child.rowIdx) + 1;

@@ -21,6 +21,7 @@ import { LINK_DEFAULT_CATEGORIES } from '@sim/state/sim_links';
 
 import { ImportExportKind } from './header/import_export';
 import { ImportExportItem, ImportExportMenu } from './header/ImportExportMenu';
+import { useSimSide } from './SimSide';
 
 // Module scope, because `exporterDialog` builds a component type: called in the render body it would
 // build a new one each time and remount the open dialog.
@@ -36,18 +37,14 @@ const BATCH_CATEGORIES = [...LINK_DEFAULT_CATEGORIES, SimSettingCategories.Batch
 const UpgradesJsonExporterDialog = exporterDialog({ ...JSON_EXPORTER, initialCategories: BATCH_CATEGORIES });
 const UpgradesSimlExporterDialog = exporterDialog({ ...SIML_EXPORTER, initialCategories: BATCH_CATEGORIES });
 
-export interface SimImportExportProps {
-	/** Set on the Upgrades side. */
-	upgrades?: boolean;
-}
-
-export const SimImportExport = ({ upgrades = false }: SimImportExportProps) => {
+export const SimImportExport = () => {
 	// The menus open from the first frame but every dialog reads the item database, so the entries
-	// wait for init exactly as the imperative registration did.
+	// wait for init.
 	const ready = useSimReady();
+	const upgrades = useSimSide() === 'upgrades';
 
 	return (
-		<>
+		<div className="flex flex-nowrap items-end font-bold" data-testid="import-export">
 			<ImportExportMenu kind={ImportExportKind.Import} icon="download" title={i18n.t('import.title')}>
 				{ready && (
 					<>
@@ -80,6 +77,6 @@ export const SimImportExport = ({ upgrades = false }: SimImportExportProps) => {
 					</>
 				)}
 			</ImportExportMenu>
-		</>
+		</div>
 	);
 };

@@ -126,13 +126,13 @@ export const ShadowResistanceAura = makeBooleanPartyBuffInput({
 export const DraeneiRacialCaster = makeBooleanPartyBuffInput({
 	actionId: ActionId.fromSpellId(28878),
 	fieldName: 'draeneiRacialCaster',
-	label: 'Inspiring Presense - Caster',
+	label: 'Inspiring Presence - Caster',
 	showWhen: (party: Party) => [Race.RaceDraenei, Race.RaceDwarf, Race.RaceGnome, Race.RaceHuman, Race.RaceNightElf].includes(party.getPlayer(0)!.getRace()),
 });
 export const DraeneiRacialMelee = makeBooleanPartyBuffInput({
 	actionId: ActionId.fromSpellId(6562),
 	fieldName: 'draeneiRacialMelee',
-	label: 'Inspiring Presense - Melee',
+	label: 'Heroic Presence - Melee',
 	showWhen: (party: Party) => [Race.RaceDraenei, Race.RaceDwarf, Race.RaceGnome, Race.RaceHuman, Race.RaceNightElf].includes(party.getPlayer(0)!.getRace()),
 });
 export const EyeOfTheNight = makeBooleanPartyBuffInput({ actionId: ActionId.fromSpellId(31033), fieldName: 'eyeOfTheNight', label: 'Eye of the Night' });
@@ -140,7 +140,7 @@ export const FerociousInspiration = makeMultistatePartyBuffInput({
 	actionId: ActionId.fromSpellId(34460),
 	numStates: 5,
 	fieldName: 'ferociousInspiration',
-	label: 'Ferocious Inspiratation',
+	label: 'Ferocious Inspiration',
 });
 export const GraceOfAirTotem = makeTristatePartyBuffInput({
 	actionId: ActionId.fromSpellId(25359),
@@ -240,7 +240,7 @@ export const BloodPact = makeTristatePartyBuffInput({
 	actionId: ActionId.fromSpellId(27268),
 	impId: ActionId.fromSpellId(18696),
 	fieldName: 'bloodPact',
-	label: 'Bloodpact',
+	label: 'Blood Pact',
 });
 export const WindfuryTotem = makeTristatePartyBuffInput({
 	actionId: ActionId.fromSpellId(25587),
@@ -255,7 +255,7 @@ export const WindfuryTotem = makeTristatePartyBuffInput({
 export const DrumsBuff: InputHelpers.TypedIconEnumPickerConfig<Player<any>, Drums> = {
 	type: 'iconEnum',
 	label: 'Drums',
-	values: [{ color: 'gray', value: Drums.DrumsUnknown }, ...DRUMS_CONFIG.map(option => option.config)],
+	values: [{ color: 'gray', value: Drums.DrumsUnknown }, ...DRUMS_CONFIG.map(({ actionId, value }) => ({ actionId, value }))],
 	zeroValue: Drums.DrumsUnknown,
 	equals: (a: Drums, b: Drums) => a === b,
 	storeField: 'raid:partyBuffs',

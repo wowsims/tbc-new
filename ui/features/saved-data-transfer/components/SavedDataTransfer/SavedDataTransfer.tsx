@@ -1,6 +1,7 @@
 import i18n from '@i18n/config';
 import { useSimReady } from '@sim/hooks/useSimReady';
 import { useUiStore } from '@sim/hooks/useUiStore';
+import { Button } from '@ui-kit/Button';
 import type { UseSavedDataResult } from '@ui-kit/hooks/useSavedData';
 import { Icon } from '@ui-kit/Icon';
 import { Menu, MenuItem } from '@ui-kit/Menu';
@@ -43,16 +44,16 @@ export const SavedDataTransfer = <T,>({ type, label, storage, presets }: SavedDa
 			<Menu
 				surface="menu"
 				trigger={<Icon name="gear" />}
-				triggerRender={<button type="button" className="ui-button-link ml-auto text-muted hover:text-link-hover" />}
+				triggerRender={<Button variant="link" size="sm" className="ml-auto text-muted hover:text-link-hover" />}
 				triggerProps={{ 'aria-label': menuLabel, 'data-testid': 'saved-data-transfer-button', disabled: !ready, ...tooltipAnchorProps(tooltipId) }}
 				side="bottom"
 				align="end">
-				<MenuItem layout="block" data-testid="saved-data-transfer-import" onClick={() => setOpen('import')}>
+				<MenuItem layout="block" testId="saved-data-transfer-import" onClick={() => setOpen('import')}>
 					{i18n.t('saved_data_transfer.import', { type: typeName })}
 				</MenuItem>
 				<MenuItem
 					layout="block"
-					data-testid="saved-data-transfer-export"
+					testId="saved-data-transfer-export"
 					disabled={nothingSaved}
 					aria-describedby={nothingSaved ? reasonId : undefined}
 					{...(nothingSaved ? { ...tooltipAnchorProps(tooltipId, exportEmpty), 'data-tooltip-place': 'left' } : {})}

@@ -1,89 +1,175 @@
-import { IconEnumValueConfig } from '@features/inputs/configs';
 import { makeBooleanConsumeInput } from '@features/inputs/icon_inputs';
 import * as InputHelpers from '@features/inputs/input_helpers';
-import { Class, ConsumesSpec, Drums, ItemSlot, Profession, Race, Spec, Stat, TristateEffect } from '@generated/proto/common';
-import { Consumable } from '@generated/proto/db';
+import type { StatFilterScope } from '@features/stat-filters/model/stat_filters';
+import { Class, ConsumableType, ConsumesSpec, Drums, ItemSlot, Profession, Race, Spec, Stat, TristateEffect } from '@generated/proto/common';
 import i18n from '@i18n/config';
+import type { StoreField } from '@sim/hooks/useStoreField';
 import { Player } from '@sim/player/player';
 import { ActionId } from '@sim/proto/action_id';
-import type { ConsumableOption } from '@sim/settings/conjured';
-import { batch } from '@sim/state/batch';
+import type { Database } from '@sim/proto/database';
+import { UnitStat } from '@sim/proto/stats';
+import { CONJURED_CONFIG, type ConsumableOption, relevantConsumableOptions } from '@sim/settings/conjured';
+import { memoLast } from '@sim/utils/misc';
 
-import { ActionInputConfig, ItemStatOption } from './stat_options';
-export interface ConsumableInputConfig<T> extends ActionInputConfig<T> {
-	value: T;
+export interface ConsumableStatOption extends ConsumableOption {
+	actionId: ActionId;
 }
 
-export interface ConsumableStatOption<T> extends ItemStatOption<T> {
-	config: ConsumableInputConfig<T>;
-}
+// `raid:partyBuffs` because Windfury Totem hides the main-hand imbue, `specOptions` because the shaman's own imbues hide both.
+export const CONSUMABLE_PICKER_FIELDS: ReadonlyArray<StoreField> = [
+	'consumables',
+	'gear',
+	'profession1',
+	'profession2',
+	'race',
+	'specOptions',
+	'epWeights',
+	'raid:partyBuffs',
+	'sim:filters',
+];
 
-// `ui/sim/settings/conjured.ts` carries the conjured-item table as domain-layer data
-// ({ value, stats, showWhen }, no ActionId) because `ui/sim` cannot import `@features`.
-// This lifts it into the picker-facing shape the icon-enum factory expects.
-export const conjuredStatOptionsFrom = (options: ReadonlyArray<ConsumableOption>): Array<ConsumableStatOption<number>> =>
-	options.map(option => ({
-		config: { actionId: ActionId.fromItemId(option.value), value: option.value, showWhen: option.showWhen },
-		stats: option.stats,
-	}));
+///////////////////////////////////////////////////////////////////////////
+//                               STAT FILTER
+///////////////////////////////////////////////////////////////////////////
 
-export interface ConsumeInputFactoryArgs<T extends number> {
+const SCROLL_STATS = [Stat.StatAgility, Stat.StatStrength, Stat.StatIntellect, Stat.StatSpirit, Stat.StatArmor];
+
+const FILTERED_TYPES = [
+	ConsumableType.ConsumableTypePotion,
+	ConsumableType.ConsumableTypeFlask,
+	ConsumableType.ConsumableTypeBattleElixir,
+	ConsumableType.ConsumableTypeGuardianElixir,
+	ConsumableType.ConsumableTypeFood,
+	ConsumableType.ConsumableTypePetFood,
+];
+
+// The stats the spec weighs consumables by.
+const ownStats = (player: Player<any>): Array<Stat> => {
+	const { consumableStats, epStats } = player.getSpecConfig();
+	return [...(consumableStats ?? []), ...epStats];
+};
+
+// The universe adds every stat a consumable grants to the spec's own. An own stat no consumable grants stays in it, so
+// the defaults show in full.
+export const consumableFilterScope = (player: Player<any>, db: Database): StatFilterScope => {
+	const own = new Set(ownStats(player));
+	const pool = new Set<number>([...own, ...SCROLL_STATS, ...HAND_TABLES.flatMap(table => table.flatMap(option => option.stats))]);
+	for (const { stats } of FILTERED_TYPES.flatMap(type => db.getConsumablesByType(type))) {
+		stats.forEach((amount, stat) => amount > 0 && pool.add(stat));
+	}
+	return {
+		defaults: [...own].map(stat => UnitStat.fromStat(stat)),
+		universe: UnitStat.getAll().filter(unitStat => unitStat.isStat() && pool.has(unitStat.getStat())),
+	};
+};
+
+const readFilterStats = memoLast<ReadonlySet<Stat> | undefined>();
+
+// The stats the consumables filter shows, or undefined while the player has not set it.
+const filterStats = (player: Player<any>): ReadonlySet<Stat> | undefined => {
+	const selection = player.sim.store.getState().sim.filters.statFilters?.consumables;
+	return readFilterStats(
+		[selection],
+		() => selection && new Set(selection.stats.flatMap(({ unitStat }) => (unitStat.oneofKind === 'stat' ? [unitStat.stat] : []))),
+	);
+};
+
+type Relevance = (value: number, player: Player<any>) => boolean;
+
+// A consumable from the database is relevant by the stats the filter shows, or by the spec's own while it is unset.
+export const databaseRelevance = (db: Database, type: ConsumableType): Relevance => {
+	const relevantIds = memoLast<ReadonlySet<number>>();
+	return (value, player) => {
+		const shown = filterStats(player);
+		return relevantIds([shown], () => new Set(db.getConsumablesByTypeAndStats(type, [...(shown ?? ownStats(player))]).map(({ id }) => id))).has(value);
+	};
+};
+
+// A listed option also follows the stats the spec only displays. The filter's defaults leave those out, so an option
+// the spec lists for one of them alone stays whatever the filter shows.
+export const listedRelevance = (options: ReadonlyArray<ConsumableOption>, player: Player<any>): Relevance => {
+	const own = ownStats(player);
+	const listed = new Set(relevantConsumableOptions([...options], player.getSpecConfig()));
+	const byValue = new Map(
+		options.map(option => [option.value, { option, unfiltered: listed.has(option) && !option.stats.some(stat => own.includes(stat)) }]),
+	);
+	return (value, player) => {
+		const { option, unfiltered } = byValue.get(value)!;
+		const shown = filterStats(player);
+		return unfiltered || (shown ? option.stats.some(stat => shown.has(stat)) : listed.has(option));
+	};
+};
+
+///////////////////////////////////////////////////////////////////////////
+//                                 INPUTS
+///////////////////////////////////////////////////////////////////////////
+
+export interface ConsumableInputOptions {
 	consumesFieldName: keyof ConsumesSpec;
-	// Additional callback if logic besides syncing consumes is required
-	onSet?: (player: Player<any>, newValue: T) => void;
+	tooltip?: string;
 	showWhen?: (player: Player<any>) => boolean;
 }
 
-function makeConsumeInputFactory<T extends number, SpecType extends Spec>(
-	args: ConsumeInputFactoryArgs<T>,
-): (options: ConsumableStatOption<T>[], tooltip?: string) => InputHelpers.TypedIconEnumPickerConfig<Player<SpecType>, T> {
-	return (options: ConsumableStatOption<T>[], tooltip?: string) => {
-		const valueOptions = options.map(
-			option =>
-				({
-					actionId: option.config.actionId,
-					value: option.config.value,
-					showWhen: (player: Player<SpecType>) =>
-						(!option.config.showWhen || option.config.showWhen(player)) && (option.config.faction || player.getFaction()) == player.getFaction(),
-				}) satisfies IconEnumValueConfig<Player<SpecType>, T>,
-		);
-		return {
-			type: 'iconEnum',
-			tooltip: tooltip,
-			numColumns: options.length > 5 ? 2 : 1,
-			values: [{ value: 0, iconUrl: '', tooltip: i18n.t('common.none') } as unknown as IconEnumValueConfig<Player<SpecType>, T>].concat(valueOptions),
-			equals: (a: T, b: T) => a == b,
-			zeroValue: 0 as T,
-			// `raid:partyBuffs` because the main-hand imbue's showWhen reads Windfury Totem off the
-			// party. Without it, turning Windfury on leaves a sharpening stone visible and set and the
-			// sim applies both, until some unrelated consumable or gear write re-evaluates the row.
-			// `specOptions` because both imbues' showWhen read the shaman's own imbues.
-			storeField: ['consumables', 'gear', 'profession1', 'profession2', 'race', 'specOptions', 'raid:partyBuffs'],
-			showWhen: (player: Player<any>) => (!args.showWhen || args.showWhen(player)) && valueOptions.some(option => option.showWhen?.(player)),
-			getValue: (player: Player<any>) => player.getConsumes()[args.consumesFieldName] as T,
-			setValue: (player: Player<any>, newValue: number) => {
-				const newConsumes = player.getConsumes();
-				if (newConsumes[args.consumesFieldName] === newValue) {
-					return;
-				}
+const consumableColumns = (offered: number): number => (offered > 10 ? 3 : offered > 5 ? 2 : 1);
 
-				(newConsumes[args.consumesFieldName] as number) = newValue;
-				batch(() => {
-					player.setConsumes(newConsumes);
-					if (args.onSet) {
-						args.onSet(player, newValue as T);
-					}
-				});
-			},
-		};
+// The class, race, gear and professions decide whether a consumable is offered at all. The stats only trim what is
+// offered: a consumable already picked stays offered with its stats hidden, marked as kept.
+export const makeConsumableInput = (
+	consumables: ReadonlyArray<Pick<ConsumableStatOption, 'value' | 'actionId' | 'showWhen'>>,
+	relevant: Relevance,
+	{ consumesFieldName, tooltip, showWhen }: ConsumableInputOptions,
+): InputHelpers.TypedIconEnumPickerConfig<Player<any>, number> => {
+	const listed = new Set(consumables.map(({ value }) => value));
+	const getValue = (player: Player<any>) => player.getConsumes()[consumesFieldName] as number;
+	const values = consumables.map(({ value, actionId, showWhen: available }) => ({
+		value,
+		actionId,
+		showWhen: (player: Player<any>) => (!available || available(player)) && (relevant(value, player) || getValue(player) === value),
+	}));
+	return {
+		type: 'iconEnum',
+		tooltip,
+		numColumns: player => consumableColumns(values.filter(value => value.showWhen(player)).length),
+		values: [{ value: 0, iconUrl: '', tooltip: i18n.t('common.none') }, ...values],
+		equals: (a, b) => a === b,
+		zeroValue: 0,
+		storeField: CONSUMABLE_PICKER_FIELDS,
+		showWhen: player => (!showWhen || showWhen(player)) && values.some(value => value.showWhen(player)),
+		// A saved id that is not in the list stays set, with nothing to mark.
+		keptBy: (player, value) => listed.has(value) && !relevant(value, player),
+		getValue,
+		setValue: (player, newValue) => {
+			const newConsumes = { ...player.getConsumes(), [consumesFieldName]: newValue };
+			if (consumesFieldName === 'flaskId') {
+				newConsumes.guardianElixirId = 0;
+				newConsumes.battleElixirId = 0;
+			}
+			if ((consumesFieldName === 'battleElixirId' || consumesFieldName === 'guardianElixirId') && newValue !== 0) {
+				newConsumes.flaskId = 0;
+			}
+			player.setConsumes(newConsumes);
+		},
 	};
-}
+};
+
+// A toggle for a consumable that grants one stat. While the filter is unset it is offered when the player's EP weights
+// count that stat.
+const makeStatConsumeInput = (stat: Stat, config: Parameters<typeof makeBooleanConsumeInput>[0]) => {
+	const input = makeBooleanConsumeInput(config);
+	const relevant = (player: Player<any>) => filterStats(player)?.has(stat) ?? player.getEpWeights().getStat(stat) > 0;
+	return {
+		...input,
+		storeField: CONSUMABLE_PICKER_FIELDS,
+		showWhen: (player: Player<any>) => relevant(player) || input.getValue(player),
+		keptBy: (player: Player<any>, value: boolean) => value && !relevant(player),
+	} satisfies typeof input;
+};
 
 ///////////////////////////////////////////////////////////////////////////
 //                                 CONJURED
 ///////////////////////////////////////////////////////////////////////////
 
-export const makeConjuredInput = makeConsumeInputFactory({ consumesFieldName: 'conjuredId' });
+export const CONJURED_OPTIONS: Array<ConsumableStatOption> = CONJURED_CONFIG.map(option => ({ ...option, actionId: ActionId.fromItemId(option.value) }));
 
 ///////////////////////////////////////////////////////////////////////////
 //                               ENGINEERING
@@ -117,14 +203,13 @@ export const GnomishFlameTurrent = {
 	showWhen: (player: Player<any>) => player.hasProfession(Profession.Engineering),
 };
 
-export const EXPLOSIVE_CONFIG = [
-	{ config: AdamantiteGrenade, stats: [] },
-	{ config: FelIronBomb, stats: [] },
-	{ config: CrystalCharge, stats: [] },
-	{ config: EzThroDynamiteTwo, stats: [] },
-	// { config: GnomishFlameTurrent, stats: [] }, Excluding this thing for now because it's weird and I don't like it
-] as ConsumableStatOption<number>[];
-export const makeExplosivesInput = makeConsumeInputFactory({ consumesFieldName: 'explosiveId' });
+export const EXPLOSIVE_CONFIG: Array<ConsumableStatOption> = [
+	{ ...AdamantiteGrenade, stats: [] },
+	{ ...FelIronBomb, stats: [] },
+	{ ...CrystalCharge, stats: [] },
+	{ ...EzThroDynamiteTwo, stats: [] },
+	// { ...GnomishFlameTurrent, stats: [] }, Excluding this thing for now because it's weird and I don't like it
+];
 
 export const GoblinSapper = makeBooleanConsumeInput({
 	actionId: ActionId.fromItemId(10646),
@@ -209,31 +294,31 @@ export const RogueWoundPoison = {
 	showWhen: (player: Player<any>) => player.getClass() == Class.ClassRogue,
 };
 
-export const IMBUE_CONFIG_MH = [
-	{ config: ManaOil, stats: [Stat.StatHealingPower] },
-	{ config: BrilWizardOil, stats: [Stat.StatSpellDamage] },
-	{ config: SupWizardOil, stats: [Stat.StatSpellDamage] },
-	{ config: BlessedWizardOil, stats: [Stat.StatSpellDamage] },
-	{ config: AdamantiteSharpeningStoneMH, stats: [Stat.StatAttackPower] },
-	{ config: AdamantiteWeightstoneMH, stats: [Stat.StatAttackPower] },
-	{ config: ConsecratedSharpeningStoneMH, stats: [Stat.StatAttackPower] },
-	{ config: RogueInstantPoison, stats: [] },
-	{ config: RogueDeadlyPoison, stats: [] },
-	{ config: RogueWoundPoison, stats: [] },
-] as ConsumableStatOption<number>[];
+export const IMBUE_CONFIG_MH: Array<ConsumableStatOption> = [
+	{ ...ManaOil, stats: [Stat.StatHealingPower] },
+	{ ...BrilWizardOil, stats: [Stat.StatSpellDamage] },
+	{ ...SupWizardOil, stats: [Stat.StatSpellDamage] },
+	{ ...BlessedWizardOil, stats: [Stat.StatSpellDamage] },
+	{ ...AdamantiteSharpeningStoneMH, stats: [Stat.StatAttackPower] },
+	{ ...AdamantiteWeightstoneMH, stats: [Stat.StatAttackPower] },
+	{ ...ConsecratedSharpeningStoneMH, stats: [Stat.StatAttackPower] },
+	{ ...RogueInstantPoison, stats: [] },
+	{ ...RogueDeadlyPoison, stats: [] },
+	{ ...RogueWoundPoison, stats: [] },
+];
 
-export const IMBUE_CONFIG_OH = [
-	{ config: ManaOil, stats: [Stat.StatHealingPower] },
-	{ config: BrilWizardOil, stats: [Stat.StatSpellDamage] },
-	{ config: SupWizardOil, stats: [Stat.StatSpellDamage] },
-	{ config: BlessedWizardOil, stats: [Stat.StatSpellDamage] },
-	{ config: AdamantiteSharpeningStoneOH, stats: [Stat.StatAttackPower] },
-	{ config: AdamantiteWeightstoneOH, stats: [Stat.StatAttackPower] },
-	{ config: ConsecratedSharpeningStoneOH, stats: [Stat.StatAttackPower] },
-	{ config: RogueInstantPoison, stats: [] },
-	{ config: RogueDeadlyPoison, stats: [] },
-	{ config: RogueWoundPoison, stats: [] },
-] as ConsumableStatOption<number>[];
+export const IMBUE_CONFIG_OH: Array<ConsumableStatOption> = [
+	{ ...ManaOil, stats: [Stat.StatHealingPower] },
+	{ ...BrilWizardOil, stats: [Stat.StatSpellDamage] },
+	{ ...SupWizardOil, stats: [Stat.StatSpellDamage] },
+	{ ...BlessedWizardOil, stats: [Stat.StatSpellDamage] },
+	{ ...AdamantiteSharpeningStoneOH, stats: [Stat.StatAttackPower] },
+	{ ...AdamantiteWeightstoneOH, stats: [Stat.StatAttackPower] },
+	{ ...ConsecratedSharpeningStoneOH, stats: [Stat.StatAttackPower] },
+	{ ...RogueInstantPoison, stats: [] },
+	{ ...RogueDeadlyPoison, stats: [] },
+	{ ...RogueWoundPoison, stats: [] },
+];
 
 // Specs that doesn't use Windfury and should always show imbues.
 const specsWithoutWindfury = [Spec.SpecFeralBearDruid, Spec.SpecFeralCatDruid];
@@ -251,26 +336,18 @@ export const offersMHImbue = (player: Player<any>) =>
 export const offersOHImbue = (player: Player<any>) =>
 	!enhancementOptions(player)?.imbueOh && player.getGear().getEquippedItem(ItemSlot.ItemSlotOffHand)?.item.weaponSpeed !== undefined;
 
-export const makeMHImbueInput = makeConsumeInputFactory({ consumesFieldName: 'mhImbueId', showWhen: offersMHImbue });
-export const makeOHImbueInput = makeConsumeInputFactory({ consumesFieldName: 'ohImbueId', showWhen: offersOHImbue });
-
 ///////////////////////////////////////////////////////////////////////////
 //                               	DRUMS
 ///////////////////////////////////////////////////////////////////////////
 
-export const DRUMS_CONFIG = [
-	{ config: { actionId: ActionId.fromItemId(185848), value: Drums.GreaterDrumsOfBattle }, stats: [] },
-	{ config: { actionId: ActionId.fromItemId(29529), value: Drums.LesserDrumsOfBattle }, stats: [] },
-	{ config: { actionId: ActionId.fromItemId(185850), value: Drums.GreaterDrumsOfRestoration }, stats: [Stat.StatMana] },
-	{ config: { actionId: ActionId.fromItemId(29531), value: Drums.LesserDrumsOfRestoration }, stats: [Stat.StatMana] },
-	{ config: { actionId: ActionId.fromItemId(185852), value: Drums.GreaterDrumsOfWar }, stats: [Stat.StatAttackPower, Stat.StatSpellDamage] },
-	{ config: { actionId: ActionId.fromItemId(29528), value: Drums.LesserDrumsOfWar }, stats: [Stat.StatAttackPower, Stat.StatSpellDamage] },
-] as ConsumableStatOption<number>[];
-
-export const makeDrumsInput = makeConsumeInputFactory({
-	consumesFieldName: 'drumsId',
-	showWhen: (player: Player<any>) => player.hasProfession(Profession.Leatherworking),
-});
+export const DRUMS_CONFIG: Array<ConsumableStatOption> = [
+	{ actionId: ActionId.fromItemId(185848), value: Drums.GreaterDrumsOfBattle, stats: [] },
+	{ actionId: ActionId.fromItemId(29529), value: Drums.LesserDrumsOfBattle, stats: [] },
+	{ actionId: ActionId.fromItemId(185850), value: Drums.GreaterDrumsOfRestoration, stats: [Stat.StatMana] },
+	{ actionId: ActionId.fromItemId(29531), value: Drums.LesserDrumsOfRestoration, stats: [Stat.StatMana] },
+	{ actionId: ActionId.fromItemId(185852), value: Drums.GreaterDrumsOfWar, stats: [Stat.StatAttackPower, Stat.StatSpellDamage] },
+	{ actionId: ActionId.fromItemId(29528), value: Drums.LesserDrumsOfWar, stats: [Stat.StatAttackPower, Stat.StatSpellDamage] },
+];
 
 ///////////////////////////////////////////////////////////////////////////
 //                                   PET
@@ -292,34 +369,29 @@ export const PetScrollStr = makeBooleanConsumeInput({
 //                                 SCROLLS
 ///////////////////////////////////////////////////////////////////////////
 
-export const ScrollAgi = makeBooleanConsumeInput({
+export const ScrollAgi = makeStatConsumeInput(Stat.StatAgility, {
 	actionId: ActionId.fromItemId(27498),
 	fieldName: 'scrollAgi',
-	showWhen: (player: Player<any>) => player.getEpWeights().getStat(Stat.StatAgility) > 0,
 });
 
-export const ScrollStr = makeBooleanConsumeInput({
+export const ScrollStr = makeStatConsumeInput(Stat.StatStrength, {
 	actionId: ActionId.fromItemId(27503),
 	fieldName: 'scrollStr',
-	showWhen: (player: Player<any>) => player.getEpWeights().getStat(Stat.StatStrength) > 0,
 });
 
-export const ScrollInt = makeBooleanConsumeInput({
+export const ScrollInt = makeStatConsumeInput(Stat.StatIntellect, {
 	actionId: ActionId.fromItemId(27499),
 	fieldName: 'scrollInt',
-	showWhen: (player: Player<any>) => player.getEpWeights().getStat(Stat.StatIntellect) > 0,
 });
 
-export const ScrollSpi = makeBooleanConsumeInput({
+export const ScrollSpi = makeStatConsumeInput(Stat.StatSpirit, {
 	actionId: ActionId.fromItemId(27501),
 	fieldName: 'scrollSpi',
-	showWhen: (player: Player<any>) => player.getEpWeights().getStat(Stat.StatSpirit) > 0,
 });
 
-export const ScrollArm = makeBooleanConsumeInput({
+export const ScrollArm = makeStatConsumeInput(Stat.StatArmor, {
 	actionId: ActionId.fromItemId(27500),
 	fieldName: 'scrollArm',
-	showWhen: (player: Player<any>) => player.getEpWeights().getStat(Stat.StatArmor) > 0,
 });
 
 ///////////////////////////////////////////////////////////////////////////
@@ -338,59 +410,9 @@ export const Bloodthistle = makeBooleanConsumeInput({
 	showWhen: (player: Player<any>) => player.getRace() === Race.RaceBloodElf,
 });
 
-export const BoglingRoot = makeBooleanConsumeInput({
+export const BoglingRoot = makeStatConsumeInput(Stat.StatAttackPower, {
 	actionId: ActionId.fromItemId(5206),
 	fieldName: 'boglingRoot',
-	showWhen: (player: Player<any>) => player.getEpWeights().getStat(Stat.StatAttackPower) > 0,
 });
 
-///////////////////////////////////////////////////////////////////////////
-
-export interface ConsumableInputOptions {
-	consumesFieldName: keyof ConsumesSpec;
-	setValue?: (player: Player<any>, newValue: number) => void;
-	showWhen?: (player: Player<any>) => boolean;
-}
-
-export function makeConsumableInput(
-	items: Consumable[],
-	options: ConsumableInputOptions,
-	tooltip?: string,
-): InputHelpers.TypedIconEnumPickerConfig<Player<any>, number> {
-	const valueOptions = items.map((item): IconEnumValueConfig<Player<any>, number> => ({
-		value: item.id,
-		iconUrl: item.icon,
-		actionId: ActionId.fromItemId(item.id),
-	}));
-	return {
-		type: 'iconEnum',
-		tooltip: tooltip,
-		numColumns: items.length > 10 ? 3 : items.length > 5 ? 2 : 1,
-		values: [{ value: 0, iconUrl: '', tooltip: i18n.t('common.none') }, ...valueOptions],
-		equals: (a: number, b: number) => a === b,
-		zeroValue: 0,
-		storeField: 'consumables',
-		getValue: (player: Player<any>) => player.getConsumes()[options.consumesFieldName] as number,
-		showWhen: (player: Player<any>) => !!valueOptions.length && (!options.showWhen || options.showWhen(player)),
-		setValue: (player: Player<any>, newValue: number) => {
-			if (options.setValue) {
-				options.setValue(player, newValue);
-			}
-
-			const newConsumes = {
-				...player.getConsumes(),
-				[options.consumesFieldName]: newValue,
-			};
-
-			if (options.consumesFieldName === 'flaskId') {
-				newConsumes.guardianElixirId = 0;
-				newConsumes.battleElixirId = 0;
-			}
-
-			if ((options.consumesFieldName === 'battleElixirId' || options.consumesFieldName === 'guardianElixirId') && newValue != 0) {
-				newConsumes.flaskId = 0;
-			}
-			player.setConsumes(newConsumes);
-		},
-	};
-}
+const HAND_TABLES = [CONJURED_OPTIONS, EXPLOSIVE_CONFIG, IMBUE_CONFIG_MH, IMBUE_CONFIG_OH, DRUMS_CONFIG];

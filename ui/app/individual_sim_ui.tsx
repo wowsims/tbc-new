@@ -167,8 +167,6 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 			this.reforger = createReforgeOptimizer(this.sim, this.player, {
 				...this.reforgeOptions,
 				defaults: this.individualConfig.defaults,
-				// Omitting this leaves the solver un-weighted, and the gem-optimizer/ep-stats probe
-				// is the only thing that notices.
 				epStats: this.individualConfig.epStats,
 			});
 			this.sidebar.add({
@@ -187,7 +185,7 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 		return this.resultsPanel;
 	}
 
-	// `config` and `individualConfig` are the same object; `SimHost` only narrows what features see of it.
+	// The same object as `individualConfig`. `SimHost` only narrows what features see of it.
 	get config(): IndividualSimUIConfig<SpecType> {
 		return this.individualConfig;
 	}
@@ -301,8 +299,8 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 		applyEmptyAplRotation(this.player);
 	}
 
-	static updateProtoVersion(settingsProto: IndividualSimSettings) {
-		updateIndividualProtoVersion(settingsProto);
+	static updateProtoVersion(settingsProto: IndividualSimSettings, quiet?: boolean) {
+		updateIndividualProtoVersion(settingsProto, quiet);
 	}
 
 	applyDefaults() {
@@ -317,13 +315,13 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 		return createLink(this);
 	}
 
-	fromProto(settings: IndividualSimSettings, includeCategories?: Array<SimSettingCategories>) {
+	fromProto(settings: IndividualSimSettings, includeCategories?: Array<SimSettingCategories>, quiet?: boolean) {
 		// Before `applyIndividualSimSettings`, which runs the shared migrations and then stamps the
 		// proto as current — after which the TBC-only converter would never see an old payload.
-		SimHostObject.updateProtoVersion(settings);
+		SimHostObject.updateProtoVersion(settings, quiet);
 		// A gear planner hides the encounter settings, so the default target applied by `applyDefaults`
 		// stays whatever the saved settings or the link carried: stats and the gem optimizer always
-		// have a full environment to build, without a second ComputeStats to put it back.
+		// have a full environment to build.
 		const categories = this.simDisabled
 			? (includeCategories?.length ? includeCategories : ALL_SETTING_CATEGORIES).filter(category => category !== SimSettingCategories.Encounter)
 			: includeCategories;

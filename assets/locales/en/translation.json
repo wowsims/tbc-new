@@ -792,6 +792,9 @@
 		},
 		"consumables": {
 			"title": "Consumables",
+			"filters": {
+				"trigger": "Filter consumables"
+			},
 			"potions": {
 				"title": "Potions",
 				"prepop": "Prepop Potion",
@@ -896,11 +899,11 @@
 				"tooltip": "Adds a random amount of time, in seconds, between [value, -1 * value] to each sim iteration. For example, setting Duration to 180 and Duration +/- to 10 will result in random durations between 170s and 190s."
 			},
 			"execute_duration_20": {
-				"label": "Execute Duration 20 (%)",
+				"label": "Execute 20 (%)",
 				"tooltip": "Percentage of the total encounter duration, for which the targets will be considered to be in execute range (< 20% HP) for the purpose of effects like Warrior Execute."
 			},
 			"execute_duration_35": {
-				"label": "Execute Duration 35 (%)",
+				"label": "Execute 35 (%)",
 				"tooltip": "Percentage of the total encounter duration, for which the targets will be considered to be in execute range (< 35% HP)."
 			},
 			"encounter_preset": {
@@ -1038,11 +1041,7 @@
 				"name_exists": "Talents with name {{name}} already exists."
 			}
 		},
-		"points_remaining": "Points Remaining",
-		"carousel": {
-			"previous": "Previous",
-			"next": "Next"
-		}
+		"points_remaining": "Points Remaining"
 	},
 	"sim_sides": {
 		"label": "Single sim or upgrades",
@@ -3110,7 +3109,7 @@
 		"options": {
 			"title": "Options",
 			"fixed_rng_seed": {
-				"label": "Fixed RNG Seed",
+				"label": "Fixed RNG seed",
 				"tooltip": "Seed value for the random number generator used during sims, or 0 to use different randomness each run. Use this to share exact sim results or for debugging.",
 				"last_used": "Last used RNG seed:"
 			},
@@ -3119,14 +3118,22 @@
 				"tooltip": "Controls the language for Wowhead tooltips."
 			},
 			"feature_toggles": {
-				"show_threat_metrics": "Show Threat/Tank Options",
-				"show_experimental": "Show Experimental",
+				"show_threat_metrics": "Show threat/tank options",
+				"show_damage_metrics": "Show damage metrics",
+				"show_experimental": "Show experimental",
 				"show_power_tools": "Show power tools",
 				"show_power_tools_tooltip": "Shows more tools for theorycrafting.",
-				"show_quick_swap": "Show quick swap interface"
+				"show_quick_swap": "Show quick swap interface",
+				"show_threat_metrics_tooltip": "Shows all options and metrics relevant to tanks, like TPS/DTPS.",
+				"show_damage_metrics_tooltip": "Shows damage options and DPS results for healers who weave in damage.",
+				"show_experimental_tooltip": "Shows experimental options, if there are any active experiments.",
+				"show_quick_swap_tooltip": "Allows you to quickly swap between Gems/Enchants through your favorites. (Disabled on touch devices)"
 			},
 			"use_multiple_cpu_cores": {
-				"label": "Use Multiple CPU Cores"
+				"label": "Use multiple CPU cores",
+				"tooltip": "Use web workers to spread sim workload over multiple CPU cores.",
+				"off": "Off",
+				"firefox_note": "Too many workers can cause significant memory usage! If sim doesn't finish due to RAM running out use a lower number."
 			},
 			"restart_tour": "Restart Tour",
 			"restore_defaults": {

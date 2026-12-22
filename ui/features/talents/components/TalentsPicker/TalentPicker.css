@@ -1,7 +1,7 @@
 @layer components {
 	:root {
-		--talent-icon-size: 2.5rem;
-		--talent-cell-size: 3.5rem;
+		--talent-icon-size: --spacing(10);
+		--talent-cell-size: --spacing(14);
 	}
 
 	.ui-talents-picker-trees {
@@ -9,8 +9,15 @@
 		grid-template-columns: repeat(3, 1fr);
 
 		@variant max-lg {
-			transform: translateX(var(--talents-carousel-offset, 0%));
-			transition: transform 0.15s ease-in-out;
+			display: flex;
+			overflow-x: auto;
+			scroll-snap-type: x mandatory;
+			overscroll-behavior-x: contain;
+			scrollbar-width: none;
+
+			&::-webkit-scrollbar {
+				display: none;
+			}
 		}
 	}
 
@@ -20,14 +27,8 @@
 		}
 
 		@variant max-lg {
-			opacity: 0.5;
-			transition: opacity 0.15s ease-in-out;
-		}
-
-		&[data-active='true'] {
-			@variant max-lg {
-				opacity: 1;
-			}
+			flex: 0 0 100%;
+			scroll-snap-align: center;
 		}
 	}
 
@@ -55,6 +56,13 @@
 		&[data-full='true'] {
 			border-color: var(--color-talent-full);
 		}
+
+		&[data-broken='true'] {
+			border-color: var(--color-danger);
+			box-shadow:
+				0 0 0 1px var(--color-danger),
+				0 0 0.5rem var(--color-danger);
+		}
 	}
 
 	.ui-talent-picker-points {
@@ -70,6 +78,11 @@
 
 		.ui-talent-picker-root[data-full='true'] & {
 			color: var(--color-talent-full);
+		}
+
+		.ui-talent-picker-root[data-broken='true'] & {
+			color: var(--color-danger);
+			font-weight: bold;
 		}
 
 		.ui-talent-picker-root[data-points='0'][data-all-spent='true'] & {

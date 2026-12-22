@@ -1,9 +1,22 @@
 import type { TypedIconEnumPickerConfig } from '@features/inputs/input_helpers';
-import type { ConsumableStatOption } from '@features/settings/model/consumables';
-import * as ConsumablesInputs from '@features/settings/model/consumables';
-import { Class, ConsumableType, Spec, type Stat } from '@generated/proto/common';
+import {
+	CONJURED_OPTIONS,
+	type ConsumableInputOptions,
+	type ConsumableStatOption,
+	databaseRelevance,
+	DRUMS_CONFIG,
+	EXPLOSIVE_CONFIG,
+	IMBUE_CONFIG_MH,
+	IMBUE_CONFIG_OH,
+	listedRelevance,
+	makeConsumableInput,
+	offersMHImbue,
+	offersOHImbue,
+} from '@features/settings/model/consumables';
+import { Class, ConsumableType, Profession, Spec } from '@generated/proto/common';
 import i18n from '@i18n/config';
 import type { Player } from '@sim/player/player';
+import { ActionId } from '@sim/proto/action_id';
 import type { Database } from '@sim/proto/database';
 
 export type ConsumeConfig = TypedIconEnumPickerConfig<Player<any>, number>;
@@ -22,45 +35,43 @@ export interface ConsumeConfigs {
 	petFood: ConsumeConfig;
 }
 
-const potionsFor = (player: Player<any>, db: Database, stats: Array<Stat>) => {
-	const potions = db.getConsumablesByTypeAndStats(ConsumableType.ConsumableTypePotion, stats);
-	if (player.getClass() === Class.ClassWarrior || player.getSpec() === Spec.SpecFeralBearDruid) return potions;
-	return potions.filter(potion => potion.id !== 13442);
-};
+const PET_SPECS = [Spec.SpecHunter, Spec.SpecWarlock, Spec.SpecDpsPriest];
+const MIGHTY_RAGE_POTION = 13442;
 
-export const consumeConfigs = (
-	player: Player<any>,
-	db: Database,
-	consumableStats: ReadonlyArray<Stat>,
-	conjuredOptions: ReadonlyArray<ConsumableStatOption<number>>,
-	explosiveOptions: ReadonlyArray<ConsumableStatOption<number>>,
-	imbueMHOptions: ReadonlyArray<ConsumableStatOption<number>>,
-	imbueOHOptions: ReadonlyArray<ConsumableStatOption<number>>,
-	drumsOptions: ReadonlyArray<ConsumableStatOption<number>>,
-): ConsumeConfigs => {
-	const stats = [...consumableStats];
-	const byType = (type: ConsumableType) => db.getConsumablesByTypeAndStats(type, stats);
-	const potions = potionsFor(player, db, stats);
+export const consumeConfigs = (player: Player<any>, db: Database): ConsumeConfigs => {
+	const drinksRagePotions = player.getClass() === Class.ClassWarrior || player.getSpec() === Spec.SpecFeralBearDruid;
+
+	const byType = (type: ConsumableType, options: ConsumableInputOptions) =>
+		makeConsumableInput(
+			db
+				.getConsumablesByType(type)
+				.filter(({ id }) => id !== MIGHTY_RAGE_POTION || drinksRagePotions)
+				.map(({ id }) => ({ value: id, actionId: ActionId.fromItemId(id) })),
+			databaseRelevance(db, type),
+			options,
+		);
+	const listed = (table: ReadonlyArray<ConsumableStatOption>, options: ConsumableInputOptions) =>
+		makeConsumableInput(table, listedRelevance(table, player), options);
 
 	return {
-		potion: ConsumablesInputs.makeConsumableInput(potions, { consumesFieldName: 'potId' }, i18n.t('settings_tab.consumables.potions.combat')),
-		conjured: ConsumablesInputs.makeConjuredInput([...conjuredOptions]),
-		flask: ConsumablesInputs.makeConsumableInput(byType(ConsumableType.ConsumableTypeFlask), { consumesFieldName: 'flaskId' }, ''),
-		battleElixir: ConsumablesInputs.makeConsumableInput(byType(ConsumableType.ConsumableTypeBattleElixir), { consumesFieldName: 'battleElixirId' }, ''),
-		guardianElixir: ConsumablesInputs.makeConsumableInput(
-			byType(ConsumableType.ConsumableTypeGuardianElixir),
-			{ consumesFieldName: 'guardianElixirId' },
-			'',
-		),
-		food: ConsumablesInputs.makeConsumableInput(byType(ConsumableType.ConsumableTypeFood), { consumesFieldName: 'foodId' }, ''),
-		explosive: ConsumablesInputs.makeExplosivesInput([...explosiveOptions], i18n.t('settings_tab.consumables.engineering.explosives')),
-		mhImbue: ConsumablesInputs.makeMHImbueInput([...imbueMHOptions], i18n.t('settings_tab.consumables.imbue.mhImbue')),
-		ohImbue: ConsumablesInputs.makeOHImbueInput([...imbueOHOptions], i18n.t('settings_tab.consumables.imbue.ohImbue')),
-		drums: ConsumablesInputs.makeDrumsInput([...drumsOptions]),
-		petFood: ConsumablesInputs.makeConsumableInput(
-			byType(ConsumableType.ConsumableTypePetFood),
-			{ consumesFieldName: 'petFoodId', showWhen: p => [Spec.SpecHunter, Spec.SpecWarlock, Spec.SpecDpsPriest].includes(p.getSpec()) },
-			'',
-		),
+		potion: byType(ConsumableType.ConsumableTypePotion, { consumesFieldName: 'potId', tooltip: i18n.t('settings_tab.consumables.potions.combat') }),
+		conjured: listed(CONJURED_OPTIONS, { consumesFieldName: 'conjuredId' }),
+		flask: byType(ConsumableType.ConsumableTypeFlask, { consumesFieldName: 'flaskId' }),
+		battleElixir: byType(ConsumableType.ConsumableTypeBattleElixir, { consumesFieldName: 'battleElixirId' }),
+		guardianElixir: byType(ConsumableType.ConsumableTypeGuardianElixir, { consumesFieldName: 'guardianElixirId' }),
+		food: byType(ConsumableType.ConsumableTypeFood, { consumesFieldName: 'foodId' }),
+		explosive: listed(EXPLOSIVE_CONFIG, { consumesFieldName: 'explosiveId', tooltip: i18n.t('settings_tab.consumables.engineering.explosives') }),
+		mhImbue: listed(IMBUE_CONFIG_MH, {
+			consumesFieldName: 'mhImbueId',
+			tooltip: i18n.t('settings_tab.consumables.imbue.mhImbue'),
+			showWhen: offersMHImbue,
+		}),
+		ohImbue: listed(IMBUE_CONFIG_OH, {
+			consumesFieldName: 'ohImbueId',
+			tooltip: i18n.t('settings_tab.consumables.imbue.ohImbue'),
+			showWhen: offersOHImbue,
+		}),
+		drums: listed(DRUMS_CONFIG, { consumesFieldName: 'drumsId', showWhen: p => p.hasProfession(Profession.Leatherworking) }),
+		petFood: byType(ConsumableType.ConsumableTypePetFood, { consumesFieldName: 'petFoodId', showWhen: p => PET_SPECS.includes(p.getSpec()) }),
 	};
 };

@@ -75,8 +75,8 @@ let resolveFill = false;
 
 beforeEach(() => {
 	resolveFill = false;
-	// A filled ActionId as fill() returns one, for the single test that reads a name; everywhere else
-	// it never settles, so no test touches the network and none updates state after its own body.
+	// A filled ActionId as fill() returns one, for the single test that reads a name. Everywhere else
+	// fill() never settles, so no test touches the network and none updates state after its own body.
 	vi.spyOn(ActionId.prototype, 'fill').mockImplementation(function (this: ActionId) {
 		if (!resolveFill) return new Promise<ActionId>(() => {});
 		return Promise.resolve(Object.assign(Object.create(ActionId.prototype), this, { name: NAMES[this.spellId] ?? '', iconUrl: 'icon.jpg' }) as ActionId);
@@ -151,19 +151,6 @@ describe('CooldownsPicker', () => {
 			source.notify();
 		});
 		expect(result.current).toHaveLength(1);
-	});
-
-	it('renders the delete button with the vanilla class list and icon', () => {
-		setup([cooldownFor(1)]);
-		mount();
-
-		const buttonClasses = Array.from(deleteButton(0).classList);
-		expect(buttonClasses).toHaveLength(1);
-		expect(buttonClasses).toContain('text-link-danger');
-
-		const icons = deleteButton(0).querySelectorAll('svg');
-		expect(icons).toHaveLength(1);
-		expect(icons[0].dataset).toMatchObject({ icon: 'xmark', prefix: 'fas', size: 'xl' });
 	});
 
 	it('anchors every delete button to one shared tooltip', () => {
