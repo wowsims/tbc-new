@@ -10,6 +10,7 @@ import { Trans } from 'react-i18next';
 
 import { trackEvent } from '../../tracking/utils';
 import type { SimHostObject } from '../individual_sim_ui';
+import { useReturnToSimTab } from '../SimTabs';
 import { SIM_TOUR_STEPS, type SimTourContext } from './sim_tour';
 
 export interface SimOnboardingProps {
@@ -69,9 +70,6 @@ const useSimulationState = (host: SimHostObject<any>): SimulationState => {
 	return state;
 };
 
-// The tab strip's open tab, whose test id is the tab's id.
-const openTab = () => document.querySelector('[data-testid="sim-tabs"] [aria-selected="true"]')?.getAttribute('data-testid') ?? null;
-
 const SimTour = ({ host, run }: { host: SimHostObject<any>; run: TourRun }) => {
 	const activateTab = useActivateTab();
 	const stage = useSyncExternalStore(host.resultsPanel.subscribe, host.resultsPanel.getStage);
@@ -79,7 +77,7 @@ const SimTour = ({ host, run }: { host: SimHostObject<any>; run: TourRun }) => {
 	const context = useMemo((): SimTourContext => ({ canSimulate: !host.simDisabled, hasResult: stage === ResultsPanelStage.Result }), [host, stage]);
 	const steps = useMemo(() => applicableSteps(SIM_TOUR_STEPS, context), [context]);
 	// The tour opens tabs as it goes. The player gets back the one they were on.
-	const [startTab] = useState(openTab);
+	const returnToTab = useReturnToSimTab();
 
 	useEffect(() => {
 		if (run.trigger === 'restart') trackEvent({ action: 'click', category: 'onboarding', label: 'start' });
@@ -101,10 +99,10 @@ const SimTour = ({ host, run }: { host: SimHostObject<any>; run: TourRun }) => {
 				value: step.id,
 				additionalData: { trigger: run.trigger, step: index + 1, steps: total },
 			});
-			if (startTab && startTab !== openTab()) activateTab(startTab);
+			returnToTab();
 			run.end(outcome);
 		},
-		[activateTab, run, startTab],
+		[returnToTab, run],
 	);
 
 	return <OnboardingTour steps={steps} text={text} prepare={prepare} simulation={simulation} onEnd={onEnd} />;
