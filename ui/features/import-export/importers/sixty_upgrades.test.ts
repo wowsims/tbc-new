@@ -1,4 +1,4 @@
-import { Spec } from '@generated/proto/common';
+import { ItemType, Spec } from '@generated/proto/common';
 import { PlayerSpecs } from '@sim/player/specs';
 import { playerTalentStringToProto } from '@sim/talents/factory';
 import { fakeHost } from '@sim/testing';
@@ -27,5 +27,24 @@ describe('SIXTY_UPGRADES_IMPORTER talents', () => {
 
 		const talentsStr = vi.mocked(finishIndividualImport).mock.lastCall![1].talentsStr;
 		expect(playerTalentStringToProto(PlayerSpecs.fromProto(Spec.SpecFeralCatDruid), talentsStr).primalFury).toBe(rank);
+	});
+});
+
+describe('SIXTY_UPGRADES_IMPORTER enchants', () => {
+	it('keeps an item whose enchant the sim does not know, without the enchant', async () => {
+		const host = fakeHost({ sim: { db: { getItemById: () => ({ type: ItemType.ItemTypeHead }), getEnchants: () => [{ effectId: 3002 }] } } });
+		const items = [
+			{ id: 29011, enchant: { id: 9999 }, gems: [{ id: 24027 }] },
+			{ id: 29012, enchant: { id: 3002 } },
+		];
+
+		await SIXTY_UPGRADES_IMPORTER.onImport(host, JSON.stringify({ character: { gameClass: 'WARRIOR', race: 'HUMAN' }, items }));
+
+		const imported = vi.mocked(finishIndividualImport).mock.lastCall![1];
+		expect(imported.equipmentSpec.items).toMatchObject([
+			{ id: 29011, enchant: 0, gems: [24027] },
+			{ id: 29012, enchant: 3002 },
+		]);
+		expect(imported.missingEnchants).toEqual([9999]);
 	});
 });
