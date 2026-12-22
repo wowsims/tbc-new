@@ -2,7 +2,6 @@ import { Tabs } from '@base-ui/react/tabs';
 import { BulkBuildsColumns } from '@features/bulk/components/BulkBuildsColumns';
 import { BulkCompareButton } from '@features/bulk/components/BulkCompareButton';
 import { BulkEncounterResults } from '@features/bulk/components/BulkEncounterResults';
-import { BulkItemSearch } from '@features/bulk/components/BulkItemSearch';
 import { BulkPickerGroups } from '@features/bulk/components/BulkPickerGroups';
 import { BulkProgressDialog } from '@features/bulk/components/BulkProgress';
 import { BulkResults } from '@features/bulk/components/BulkResults';
@@ -108,7 +107,6 @@ export const BulkTabBody = () => {
 												{i18n.t('bulk_tab.actions.clear_items')}
 											</Button>
 										</div>
-										<BulkItemSearch ready={ready} />
 										<BulkPickerGroups />
 									</>
 								)}
