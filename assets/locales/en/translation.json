@@ -3315,9 +3315,21 @@
 				"hard_cap_info": "If you want to hard cap a stat make sure to put the EP for that stat higher.",
 				"edit_weights": "Change weights",
 				"freeze_item_slots": "Freeze item slots",
+				"settings": "Settings",
+				"frozen_slots": "Frozen slots",
+				"failure_reason": "Reason for failure:",
+				"max_column": "Max?",
+				"haste_cap_tooltip": "Final percentage value <strong>including</strong> all buffs/gear.",
+				"progress": {
+					"title": "Optimizing Gems",
+					"lengthy": "Gemming can be a lengthy process, especially as specific stat caps and breakpoints come into play for classes. This may take a while, but be assured that the calculation will eventually complete.",
+					"cancel_hint": "You may cancel this operation at any time using the button below."
+				},
+				"no_result": "Native Go gem optimizer did not return optimized gear.",
 				"max_gem_phase": "Max Gem Phase",
 				"max_gem_quality": "Max Gem Quality",
-				"disable_unique_gems": "Disable Unique Gems"
+				"disable_unique_gems": "Disable Unique Gems",
+				"gems": "Gems"
 			}
 		},
 		"header": {

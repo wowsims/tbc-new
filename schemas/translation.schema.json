@@ -11754,6 +11754,40 @@
 								"freeze_item_slots": {
 									"type": "string"
 								},
+								"settings": {
+									"type": "string"
+								},
+								"frozen_slots": {
+									"type": "string"
+								},
+								"failure_reason": {
+									"type": "string"
+								},
+								"max_column": {
+									"type": "string"
+								},
+								"haste_cap_tooltip": {
+									"type": "string"
+								},
+								"progress": {
+									"type": "object",
+									"properties": {
+										"title": {
+											"type": "string"
+										},
+										"lengthy": {
+											"type": "string"
+										},
+										"cancel_hint": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["title", "lengthy", "cancel_hint"]
+								},
+								"no_result": {
+									"type": "string"
+								},
 								"max_gem_phase": {
 									"type": "string"
 								},
@@ -11761,6 +11795,9 @@
 									"type": "string"
 								},
 								"disable_unique_gems": {
+									"type": "string"
+								},
+								"gems": {
 									"type": "string"
 								}
 							},
@@ -11790,9 +11827,17 @@
 								"hard_cap_info",
 								"edit_weights",
 								"freeze_item_slots",
+								"settings",
+								"frozen_slots",
+								"failure_reason",
+								"max_column",
+								"haste_cap_tooltip",
+								"progress",
+								"no_result",
 								"max_gem_phase",
 								"max_gem_quality",
-								"disable_unique_gems"
+								"disable_unique_gems",
+								"gems"
 							]
 						}
 					},

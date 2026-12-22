@@ -7,7 +7,7 @@ import { cssVars } from '@ui-kit/utils/css';
 
 export interface ReforgeDoneToastProps {
 	itemSlots: ItemSlot[];
-	/** The slots the run actually moved; every other slot renders its empty frame. */
+	/** The slots the run actually moved. Every other slot renders its empty frame. */
 	changedSlots: Map<ItemSlot, EquippedItem | undefined>;
 	previousGear: Gear | null;
 }

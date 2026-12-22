@@ -6,8 +6,6 @@ import { describe, expect, it } from 'vitest';
 
 import { ReforgeSoftCapsTooltip } from './ReforgeSoftCapsTooltip';
 
-const player = { getClass: () => Class.ClassPaladin } as any;
-
 describe('ReforgeSoftCapsTooltip', () => {
 	// Prot Paladin's only soft cap is ReducedCritTakenPercent, which has no single rating
 	// conversion. The post-cap EP cell used to receive null here and throw on .toFixed(), so
@@ -21,7 +19,7 @@ describe('ReforgeSoftCapsTooltip', () => {
 			}),
 		];
 
-		const { container } = render(<ReforgeSoftCapsTooltip player={player} softCaps={softCaps} additionalInformation={{}} />);
+		const { container } = render(<ReforgeSoftCapsTooltip playerClass={Class.ClassPaladin} softCaps={softCaps} additionalInformation={{}} />);
 
 		expect(container.querySelectorAll('tr').length).toBeGreaterThan(0);
 		expect(container.textContent).toContain('0.00');
