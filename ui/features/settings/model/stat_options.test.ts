@@ -1,9 +1,9 @@
-import { Stat } from '@generated/proto/common';
+import { PseudoStat, Stat } from '@generated/proto/common';
 import { UnitStat } from '@sim/proto/stats';
 import { fakeHost } from '@testing/sim/fake_host';
 import { describe, expect, it } from 'vitest';
 
-import { type PickerStatOptions, relevantStatOptions } from './stat_options';
+import { type PickerStatOptions, relevantStatOptions, statOptionScope } from './stat_options';
 
 const option = (stats: Array<Stat>) => ({ config: { label: stats.join('/') }, stats }) as unknown as PickerStatOptions;
 
@@ -44,5 +44,32 @@ describe('relevantStatOptions', () => {
 			host({ epStats: [Stat.StatMP5], include: [fortitude.config], exclude: [manaTide.config, bloodlust.config] }),
 		);
 		expect(shown).toEqual([manaSpring, fortitude]);
+	});
+});
+
+describe('statOptionScope', () => {
+	const specStats = (parts: Parameters<typeof host>[0]) => host(parts).individualConfig;
+	const defaultStats = (parts: Parameters<typeof host>[0]) => statOptionScope(options, specStats(parts)).defaults.map(stat => stat.getStat());
+
+	it("has every stat tagged on the section's options once, in stat order, minus the excluded stats, as its universe", () => {
+		const { universe } = statOptionScope(options, specStats({ exclude: [Stat.StatMP5, manaSpring.config] }));
+
+		expect(universe).toEqual([UnitStat.fromStat(Stat.StatStrength), UnitStat.fromStat(Stat.StatStamina)]);
+	});
+
+	it('defaults to the EP stats, the displayed stats and the stats the spec includes, and never an included config', () => {
+		const defaults = defaultStats({
+			epStats: [Stat.StatMP5],
+			displayStats: [UnitStat.fromStat(Stat.StatStamina)],
+			include: [Stat.StatStrength, fortitude.config],
+		});
+
+		expect(new Set(defaults)).toEqual(new Set([Stat.StatStamina, Stat.StatMP5, Stat.StatStrength]));
+	});
+
+	it('takes a displayed pseudo stat into the defaults by its root rating, never by its own number', () => {
+		expect(PseudoStat.PseudoStatMeleeSpeedMultiplier).toBe(Stat.StatAttackPower);
+		expect(defaultStats({ displayStats: [UnitStat.fromPseudoStat(PseudoStat.PseudoStatMeleeSpeedMultiplier)] })).toEqual([]);
+		expect(defaultStats({ displayStats: [UnitStat.fromPseudoStat(PseudoStat.PseudoStatMeleeHitPercent)] })).toEqual([Stat.StatMeleeHitRating]);
 	});
 });

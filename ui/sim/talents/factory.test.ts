@@ -13,16 +13,17 @@ const SPECS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 
 // Every preset build, with the class whose trees it is written for (its spec folder).
 const presetBuilds = (): Array<[string, string]> =>
-	readdirSync(SPECS_DIR).flatMap(className =>
-		readdirSync(path.join(SPECS_DIR, className), { recursive: true, encoding: 'utf-8' })
-			.filter(file => file.endsWith('presets.ts'))
-			.flatMap(file =>
-				[...readFileSync(path.join(SPECS_DIR, className, file), 'utf-8').matchAll(/talentsString: '([^']*)'/g)].map(([, build]): [string, string] => [
-					className,
-					build,
-				]),
-			),
-	);
+	readdirSync(SPECS_DIR, { withFileTypes: true })
+		.filter(entry => entry.isDirectory())
+		.flatMap(({ name: className }) =>
+			readdirSync(path.join(SPECS_DIR, className), { recursive: true, encoding: 'utf-8' })
+				.filter(file => file.endsWith('presets.ts'))
+				.flatMap(file =>
+					[...readFileSync(path.join(SPECS_DIR, className, file), 'utf-8').matchAll(/talentsString: '([^']*)'/g)].map(
+						([, build]): [string, string] => [className, build],
+					),
+				),
+		);
 
 describe('normalizeTalentString', () => {
 	it('drops the digits past a tree end and a tree too many, as the trees read the string', () => {
