@@ -30,10 +30,12 @@ const TOOLTIP = {
 const healingGroups = (resultData: SimResultData): Array<Array<ActionMetrics>> => {
 	const player = resultData.result.getRaidIndexedPlayers(resultData.filter)[0];
 	if (!player) return [];
+	// Only a healer's targets include the units it heals. Anyone else heals itself, whichever enemy is picked.
+	const filter = player.spec?.isHealingSpec ? resultData.filter : undefined;
 	return ActionMetrics.groupById(
 		player
 			.getHealingActions()
-			.map(action => action.forTarget(resultData.filter))
+			.map(action => action.forTarget(filter))
 			.filter(action => action.hps > 0),
 	);
 };
