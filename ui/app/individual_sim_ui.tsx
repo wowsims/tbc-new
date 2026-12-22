@@ -167,8 +167,6 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 			this.reforger = createReforgeOptimizer(this.sim, this.player, {
 				...this.reforgeOptions,
 				defaults: this.individualConfig.defaults,
-				// Omitting this leaves the solver un-weighted, and the gem-optimizer/ep-stats probe
-				// is the only thing that notices.
 				epStats: this.individualConfig.epStats,
 			});
 			this.sidebar.add({
@@ -187,7 +185,7 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 		return this.resultsPanel;
 	}
 
-	// `config` and `individualConfig` are the same object; `SimHost` only narrows what features see of it.
+	// The same object as `individualConfig`. `SimHost` only narrows what features see of it.
 	get config(): IndividualSimUIConfig<SpecType> {
 		return this.individualConfig;
 	}
@@ -323,7 +321,7 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 		SimHostObject.updateProtoVersion(settings);
 		// A gear planner hides the encounter settings, so the default target applied by `applyDefaults`
 		// stays whatever the saved settings or the link carried: stats and the gem optimizer always
-		// have a full environment to build, without a second ComputeStats to put it back.
+		// have a full environment to build.
 		const categories = this.simDisabled
 			? (includeCategories?.length ? includeCategories : ALL_SETTING_CATEGORIES).filter(category => category !== SimSettingCategories.Encounter)
 			: includeCategories;
