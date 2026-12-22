@@ -1,4 +1,4 @@
-import type { JsonValue } from '@protobuf-ts/runtime';
+import type { JsonReadOptions, JsonValue } from '@protobuf-ts/runtime';
 import { useCallback, useMemo, useRef } from 'react';
 
 import { useTypedLocalStorage } from './useTypedLocalStorage';
@@ -6,7 +6,7 @@ import { useTypedLocalStorage } from './useTypedLocalStorage';
 // Every generated `MessageType` satisfies this structurally, so a named hook passes the proto itself.
 export interface SavedDataCodec<T> {
 	toJson: (data: T) => JsonValue;
-	fromJson: (json: any) => T;
+	fromJson: (json: any, options?: Partial<JsonReadOptions>) => T;
 }
 
 export interface SavedDataEntry<T> {
@@ -41,7 +41,8 @@ export const useSavedData = <T>(key: string, codec: SavedDataCodec<T>): UseSaved
 		const parsed: Array<SavedDataEntry<T>> = [];
 		for (const name in stored) {
 			try {
-				const data = codecRef.current.fromJson(stored[name]);
+				// A field a newer build added is no reason to hide the entry.
+				const data = codecRef.current.fromJson(stored[name], { ignoreUnknownFields: true });
 				parsed.push({ name, data, json: JSON.stringify(codecRef.current.toJson(data)) });
 			} catch (error) {
 				// One unreadable entry must not cost the user the rest of the slot.

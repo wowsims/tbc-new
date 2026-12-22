@@ -53,6 +53,16 @@ describe('useSavedData', () => {
 		expect(warn).toHaveBeenCalledWith('Failed parsing saved data: ', { value: 'nope' }, expect.any(Error));
 	});
 
+	// A field a newer build added is no reason to hide the entry.
+	it('asks the codec to ignore fields it does not know', () => {
+		const fromJson = vi.fn(codec.fromJson);
+		store({ raid: { value: 2 } });
+
+		renderHook(() => useSavedData(KEY, { ...codec, fromJson }));
+
+		expect(fromJson).toHaveBeenCalledWith({ value: 2 }, { ignoreUnknownFields: true });
+	});
+
 	// The container guard is what makes this quiet: without it the array's indices walk into the
 	// codec one by one and each rejection warns, so a stale key would spam the console on every read.
 	it('reports nothing, and warns nothing, for a key holding valid JSON of the wrong shape', () => {
