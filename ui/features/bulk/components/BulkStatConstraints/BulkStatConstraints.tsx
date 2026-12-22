@@ -75,7 +75,9 @@ export const BulkStatConstraints = () => {
 
 	return (
 		<div>
-			<h6 className="mb-2" data-testid="bulk-stat-constraints">{i18n.t('bulk_tab.settings.stat_constraints.label')}</h6>
+			<h6 className="mb-2" data-testid="bulk-stat-constraints">
+				{i18n.t('bulk_tab.settings.stat_constraints.label')}
+			</h6>
 			<div className="mb-2 text-ui">{i18n.t('bulk_tab.settings.stat_constraints.tooltip')}</div>
 			{!constraints.length && <div className="mb-2 text-ui text-muted">{i18n.t('bulk_tab.settings.stat_constraints.empty')}</div>}
 			<div className="mb-2 grid gap-1">

@@ -20,11 +20,7 @@ const GemRow = ({ gem, count }: { gem: Gem; count: number }) => {
 
 	return (
 		<SummaryTableRow>
-			<GameAnchor
-				className={clsx('flex items-center', itemQualityClassName(gem.quality))}
-				data-whtticon="false"
-				target="_blank"
-				href={href}>
+			<GameAnchor className={clsx('flex items-center', itemQualityClassName(gem.quality))} data-whtticon="false" target="_blank" href={href}>
 				<img
 					className="ui-summary-table-gem-icon static inset-gem z-1 inline-block size-gem-inner cursor-pointer rounded-none bg-cover bg-center bg-no-repeat"
 					data-testid="gem-icon"
