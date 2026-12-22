@@ -915,6 +915,9 @@
 						"move_drag_drop": {
 							"type": "string"
 						},
+						"item_actions": {
+							"type": "string"
+						},
 						"warnings": {
 							"type": "string"
 						},
@@ -934,6 +937,7 @@
 						"delete_item",
 						"copy_to_new",
 						"move_drag_drop",
+						"item_actions",
 						"warnings",
 						"additional_information",
 						"action_has_warnings",
@@ -3127,6 +3131,31 @@
 						"advanced": {
 							"type": "string"
 						},
+						"groups": {
+							"type": "object",
+							"properties": {
+								"defenses": {
+									"type": "string"
+								},
+								"resistances": {
+									"type": "string"
+								},
+								"attacks": {
+									"type": "string"
+								},
+								"timing": {
+									"type": "string"
+								},
+								"targets": {
+									"type": "string"
+								},
+								"target_options": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["defenses", "resistances", "attacks", "timing", "targets", "target_options"]
+						},
 						"target": {
 							"type": "string"
 						},
@@ -3192,7 +3221,17 @@
 							"type": "string"
 						},
 						"mob_type": {
-							"type": "string"
+							"type": "object",
+							"properties": {
+								"label": {
+									"type": "string"
+								},
+								"tooltip": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["label", "tooltip"]
 						},
 						"tanked_by": {
 							"type": "object",
@@ -3381,6 +3420,7 @@
 						"execute_duration_35",
 						"encounter_preset",
 						"advanced",
+						"groups",
 						"target",
 						"summary_targets_one",
 						"summary_targets_other",

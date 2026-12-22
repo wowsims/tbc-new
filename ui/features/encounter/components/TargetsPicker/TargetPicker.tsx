@@ -1,16 +1,22 @@
-import { Target as TargetProto } from '@generated/proto/common';
+import { ConnectedBooleanPicker } from '@features/inputs/components/ConnectedBooleanPicker';
+import { ConnectedChoiceField } from '@features/inputs/components/ConnectedChoiceField';
+import { ConnectedNumberField } from '@features/inputs/components/ConnectedTextField';
+import { SpellSchool, Stat, Target as TargetProto } from '@generated/proto/common';
+import i18n from '@i18n/config';
+import { translateSpellSchool } from '@i18n/localization';
 import { useDisplayMetrics } from '@sim/hooks/useDisplayMetrics';
 import type { Encounter } from '@sim/raid/encounter';
-import { BooleanPicker } from '@ui-kit/BooleanPicker';
-import { EnumPicker } from '@ui-kit/EnumPicker';
-import { NumberPicker } from '@ui-kit/NumberPicker';
-import { PickerGroup } from '@ui-kit/PickerGroup';
-import { useMemo } from 'react';
+import { Field } from '@ui-kit/Field';
+import { FieldGrid } from '@ui-kit/FieldGrid';
+import { FieldSection } from '@ui-kit/FieldSection';
+import clsx from 'clsx';
+import { type ReactNode, useMemo } from 'react';
 
+import { useShownTargetInputs } from '../../hooks/useShownTargetInputs';
 import { TargetInputsPicker } from './TargetInputsPicker';
 import {
 	aiConfig,
-	ALL_TARGET_STATS,
+	bleedImmuneConfig,
 	booleanConfigs,
 	levelConfig,
 	mobTypeConfig,
@@ -21,6 +27,50 @@ import {
 	tankIndexConfig,
 	type TargetFieldContext,
 } from './utils/configs';
+
+export interface TargetPickerViewProps {
+	/** Who the target is: NPC preset, AI, mob type, level and tank. */
+	identity: ReactNode;
+	/** The target's own input fields, under the identity fields. */
+	inputs?: ReactNode;
+	/** Immune to Bleeds and the target's own Bool inputs. */
+	identityFlags: ReactNode;
+	/** Health, armor and, in a threat sim, block value. */
+	defenses: ReactNode;
+	resistances: ReactNode;
+	/** The fields only a threat sim reads. Without them the other two groups share the width. */
+	attacks?: ReactNode;
+	attackFlags?: ReactNode;
+}
+
+const SECTION_TEST_ID = 'target-picker-section';
+
+export const TargetPickerView = ({ identity, inputs, identityFlags, defenses, resistances, attacks, attackFlags }: TargetPickerViewProps) => (
+	<Field testId="target-picker-root" className={clsx('grid grid-cols-1 gap-4', attacks ? 'xl:grid-cols-3' : 'xl:grid-cols-2')}>
+		<FieldSection title={i18n.t('settings_tab.encounter.target')} flags={identityFlags} testId={SECTION_TEST_ID}>
+			<FieldGrid>{identity}</FieldGrid>
+			{inputs}
+		</FieldSection>
+		<FieldSection title={i18n.t('settings_tab.encounter.groups.defenses')} testId={SECTION_TEST_ID}>
+			<FieldGrid>{defenses}</FieldGrid>
+			<span className="text-2xs text-muted">{i18n.t('settings_tab.encounter.groups.resistances')}</span>
+			<FieldGrid columns={5}>{resistances}</FieldGrid>
+		</FieldSection>
+		{attacks && (
+			<FieldSection title={i18n.t('settings_tab.encounter.groups.attacks')} flags={attackFlags} testId={SECTION_TEST_ID}>
+				<FieldGrid>{attacks}</FieldGrid>
+			</FieldSection>
+		)}
+	</Field>
+);
+
+const RESISTANCE_SCHOOLS = [
+	[Stat.StatArcaneResistance, SpellSchool.SpellSchoolArcane],
+	[Stat.StatFireResistance, SpellSchool.SpellSchoolFire],
+	[Stat.StatFrostResistance, SpellSchool.SpellSchoolFrost],
+	[Stat.StatNatureResistance, SpellSchool.SpellSchoolNature],
+	[Stat.StatShadowResistance, SpellSchool.SpellSchoolShadow],
+] as const;
 
 export interface TargetPickerProps {
 	encounter: Encounter;
@@ -43,47 +93,62 @@ export const TargetPicker = ({ encounter, targetIndex }: TargetPickerProps) => {
 	const level = useMemo(() => levelConfig(context), [context]);
 	const mobType = useMemo(() => mobTypeConfig(context), [context]);
 	const tankIndex = useMemo(() => tankIndexConfig(context), [context]);
-	const stats = useMemo(
-		() =>
-			ALL_TARGET_STATS.filter(entry => showThreatMetrics || !entry.extraClassNames.includes('threat-metrics')).map(entry =>
-				statConfig(context, entry.stat, entry.tooltip, entry.extraClassNames),
-			),
+	const defenses = useMemo(
+		() => [Stat.StatHealth, Stat.StatArmor, ...(showThreatMetrics ? [Stat.StatBlockValue] : [])].map(stat => statConfig(context, stat)),
 		[context, showThreatMetrics],
 	);
+	const resistances = useMemo(() => RESISTANCE_SCHOOLS.map(([stat, school]) => statConfig(context, stat, translateSpellSchool(school))), [context]);
+	const attackPower = useMemo(() => statConfig(context, Stat.StatAttackPower), [context]);
 	const numbers = useMemo(() => numberConfigs(context), [context]);
 	const booleans = useMemo(() => booleanConfigs(context), [context]);
+	const bleedImmune = useMemo(() => bleedImmuneConfig(context), [context]);
 	const spellSchool = useMemo(() => spellSchoolConfig(context), [context]);
+	const inputs = useShownTargetInputs(encounter, targetIndex);
 
 	return (
-		<div
-			className="ui-field grid grid-cols-1 gap-3 xl:grid-cols-3 [&_.ui-boolean-picker]:gap-0 [&_.ui-boolean-picker>.ui-field-label]:text-ui [&_[data-input-root]:is(:last-child)]:mb-0 [&_[data-input-root]:is(:only-child)]:mb-0"
-			data-testid="target-picker-root">
-			<PickerGroup data-testid="target-picker-section">
-				<EnumPicker modObject={null} config={npc} />
-				<EnumPicker modObject={null} config={ai} />
-				<EnumPicker modObject={null} config={level} />
-				<EnumPicker modObject={null} config={mobType} />
-				{showThreatMetrics && <EnumPicker modObject={null} config={tankIndex} />}
-				<TargetInputsPicker encounter={encounter} targetIndex={targetIndex} />
-			</PickerGroup>
-			<PickerGroup data-testid="target-picker-section">
-				{stats.map(config => (
-					<NumberPicker key={config.id} modObject={null} config={config} />
-				))}
-			</PickerGroup>
-			{showThreatMetrics ? (
-				<PickerGroup data-testid="target-picker-section">
-					{numbers.map(config => (
-						<NumberPicker key={config.id} modObject={null} config={config} />
-					))}
-					{booleans.map(config => (
-						<BooleanPicker key={config.id} modObject={null} config={config} />
-					))}
-					<EnumPicker modObject={null} config={spellSchool} />
-				</PickerGroup>
-			) : (
-				<div className="hidden xl:block" data-testid="target-picker-section-placeholder" aria-hidden="true" />
-			)}
-		</div>
+		<TargetPickerView
+			identity={
+				<>
+					<ConnectedChoiceField modObject={null} config={npc} />
+					<ConnectedChoiceField modObject={null} config={ai} />
+					<ConnectedChoiceField modObject={null} config={mobType} />
+					<ConnectedChoiceField modObject={null} config={level} />
+					{showThreatMetrics && <ConnectedChoiceField modObject={null} config={tankIndex} />}
+				</>
+			}
+			inputs={
+				inputs.fields.length > 0 && (
+					<FieldGrid columns={2}>
+						<TargetInputsPicker encounter={encounter} targetIndex={targetIndex} inputs={inputs.fields} />
+					</FieldGrid>
+				)
+			}
+			identityFlags={
+				<>
+					<ConnectedBooleanPicker modObject={null} config={bleedImmune} />
+					<TargetInputsPicker encounter={encounter} targetIndex={targetIndex} inputs={inputs.flags} />
+				</>
+			}
+			defenses={defenses.map(config => (
+				<ConnectedNumberField key={config.id} modObject={null} config={config} />
+			))}
+			resistances={resistances.map(config => (
+				<ConnectedNumberField key={config.id} modObject={null} config={config} />
+			))}
+			attacks={
+				showThreatMetrics && (
+					<>
+						{numbers.map(config => (
+							<ConnectedNumberField key={config.id} modObject={null} config={config} />
+						))}
+						<ConnectedNumberField modObject={null} config={attackPower} />
+						<ConnectedChoiceField modObject={null} config={spellSchool} />
+					</>
+				)
+			}
+			attackFlags={booleans.map(config => (
+				<ConnectedBooleanPicker key={config.id} modObject={null} config={config} />
+			))}
+		/>
 	);
 };

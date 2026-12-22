@@ -262,6 +262,7 @@
 			"delete_item": "Delete {{itemLabel}}",
 			"copy_to_new": "Copy to New {{itemLabel}}",
 			"move_drag_drop": "Move (Drag+Drop)",
+			"item_actions": "{{itemLabel}} menu",
 			"warnings": "Warnings",
 			"additional_information": "Additional Information:",
 			"action_has_warnings": "This action has warnings, and might not behave as expected.",
@@ -885,6 +886,14 @@
 				"tooltip": "Selects a preset encounter configuration."
 			},
 			"advanced": "Advanced",
+			"groups": {
+				"defenses": "Defenses",
+				"resistances": "Resistances",
+				"attacks": "Attacks",
+				"timing": "Timing",
+				"targets": "Targets",
+				"target_options": "{{name}} options"
+			},
 			"target": "Target",
 			"summary_targets_one": "{{count}} target",
 			"summary_targets_other": "{{count}} targets",
@@ -905,7 +914,10 @@
 				"tooltip": "Determines the target's ability rotation. Note that most rotations are not yet implemented."
 			},
 			"level": "Level",
-			"mob_type": "Mob Type",
+			"mob_type": {
+				"label": "Mob Type",
+				"tooltip": "The creature type. For example Gruul is a Giant."
+			},
 			"tanked_by": {
 				"label": "Tanked By",
 				"tooltip": "Determines which player in the raid this enemy will attack. If no player is assigned to the specified tank slot, this enemy will not attack."
