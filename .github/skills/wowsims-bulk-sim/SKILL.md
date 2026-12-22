@@ -54,8 +54,8 @@ The ranking, the three modes, the enchant presets, Top results and Compare encou
   candidates), the gem optimizer request from the batch's gem settings, and its gem cache key from the request's own
   talents, bonus stats and settings (getReforgeConfigHash's build, in `ui/sim/state/reforge_request.ts`); the solve
   reads the request's raid.
-- Drops' sources and level cutoff are TBC's (§Drops): Heroic dungeons, the Badge of Justice and Sunmote vendors, tier
-  tokens, and an item level in place of a required level.
+- Drops' sources and level cutoff are TBC's (§Drops): Heroic dungeons, the Badge of Justice and Sunmote vendors, the
+  arena seasons and honor gear, tier tokens, and an item level in place of a required level.
 - An item of a limit category excludes every other item of it. TBC's categories state no quantity.
 - Drops and Combinations rank under the loaded encounter alone, the one the run card's picker shows. Only Builds runs
   over the ticked encounters.
@@ -117,9 +117,10 @@ The ranking, the three modes, the enchant presets, Top results and Compare encou
   Every raid drop stays, and every drop of a TBC dungeon whose best drop is DROPS_MIN_ILVL (100) or above, normal and
   Heroic apart. Any other source needs an item of that level. A random-suffix item is listed once, with the suffix the
   EP weights rate highest, and only when it drops. The gear picker's filters never reach Drops.
-- **Leaf keys**: `drop:<zone>:<npc>`, `heroic:<zone>:<npc>`, `drop:<zone>:other:<name>`, `quest:<zone>`,
-  `crafted:<profession>`, `rep:<faction>` and `soldBy:<badge or sunmote>`. The zone tells a raid, not the drop's
-  difficulty. A vendor VENDOR_BY_NPC does not list has no key, so its items are not listed for it. The sources come from
+- **Leaf keys**: `drop:<zone>:<npc>`, `heroic:<zone>:<npc>`, `world:<zone>:<npc>` for a drop with no difficulty (a
+  world boss), each also as `<kind>:<zone>:other:<name>`, `quest:<zone>`, `crafted:<profession>`, `rep:<faction>`,
+  `soldBy:<badge or sunmote>`, `pvp:<arena season>` and `pvp:honor`. The zone tells a raid, not the drop's difficulty.
+  Honor gear is one source whatever its season, and level 60 PvP gear has no key. A vendor VENDOR_BY_NPC does not list has no key, so its items are not listed for it. The sources come from
   the database (`wowsims-db-pipeline` §Item sources), never from the UI.
 - One blob holds the Drops settings per spec, a BulkDropsSettings under `bulk-drops.v1`: the sources, the excluded item
   ids, the view and orders, the dialog's filters, Combined gain, the target and the metric.

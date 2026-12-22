@@ -100,6 +100,8 @@ const sourceOption = ({ source }: ItemSource): SourceFilterOption | undefined =>
 			return SourceFilterOption.SourceReputation;
 		case 'soldBy':
 			return SourceFilterOption.SourceSoldBy;
+		case 'pvp':
+			return SourceFilterOption.SourcePvp;
 		case 'drop':
 			// The database gives a raid's drops the difficulty of a normal dungeon.
 			if (isRaidZone(source.drop.zoneId)) return SourceFilterOption.SourceRaid;
