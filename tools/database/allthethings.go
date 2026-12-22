@@ -146,11 +146,15 @@ var attRankQuartermasters = map[int32]bool{
 
 const (
 	attBurningCrusade = "2" // The id of an expansion header, x(2, {...}).
+	attWorldDrops     = "WORLD_DROPS"
+	attPVP            = "PVP"
 	attHeroic         = "2" // The ids of a difficulty header, d(2, {...}).
 	attBothModes      = "102"
 
-	attRemoved          = "2"
-	attAnniversaryPatch = 20505 // 2.5.5, the first patch of TBC Anniversary.
+	attRemoved = "2"
+	// 2.5.4, the last patch of TBC Classic's first run. TBC Anniversary, which starts at 2.5.5, still has what it took
+	// out: players wear the Veteran's rings and pendants in its logs.
+	attLastPatchBefore = 20504
 )
 
 // The marks (u) of what no player gets by playing: never implemented, removed from the game, sold for real money.
@@ -158,6 +162,16 @@ var attUnobtainable = map[string]bool{"1": true, "2": true, "3": true}
 
 // The sides an entry is open to (r), when it is not open to both.
 var attSides = map[string]proto.Faction{"1": proto.Faction_Horde, "2": proto.Faction_Alliance}
+
+// The season 1 honor pieces each side has its own copy of. AllTheThings gives their side in a comment alone.
+var attItemSides = map[int32]proto.Faction{
+	24551: proto.Faction_Horde,    // Talisman of the Horde
+	25829: proto.Faction_Alliance, // Talisman of the Alliance
+	28377: proto.Faction_Horde,    // Sergeant's Heavy Cloak
+	28378: proto.Faction_Horde,    // Sergeant's Heavy Cape
+	28379: proto.Faction_Alliance, // Sergeant's Heavy Cape
+	28380: proto.Faction_Alliance, // Sergeant's Heavy Cloak
+}
 
 type attContext struct {
 	kind         string  // The function that made the entry: "n" an NPC, "e" an encounter, "o" an object, "q" a quest.
@@ -227,6 +241,13 @@ func parseAllTheThings(files map[string]string) (*attReader, error) {
 	if len(r.headers) == 0 || len(r.objects) == 0 || len(r.seasons) == 0 {
 		return nil, fmt.Errorf("%s: %d headers, %d objects and %d arena seasons", attNamesFile, len(r.headers), len(r.objects), len(r.seasons))
 	}
+	// A renamed header would leave its items to the header above it: a vendor's goods would read as drops.
+	known := slices.Collect(maps.Values(r.headers))
+	for _, name := range slices.Concat(slices.Sorted(maps.Keys(attHeaderRoles)), []string{attWorldDrops, attPVP}) {
+		if !slices.Contains(known, name) {
+			return nil, fmt.Errorf("%s: no header %s", attNamesFile, name)
+		}
+	}
 	for _, category := range attCategories {
 		values, err := parseLuaAssignments(files[category])
 		if err != nil {
@@ -292,9 +313,9 @@ func (r *attReader) walk(value luaValue, ctx attContext) error {
 	if table.kind == luaCall && table.text == "_.ResolveQuestData" && len(table.list) > 0 {
 		table = table.list[0]
 	}
-	// What a later phase of TBC Anniversary took out of the game was there in an earlier one.
+	// What that patch or a later phase took out of the game is or was there in TBC Anniversary.
 	mark := table.fields["u"].text
-	if attUnobtainable[mark] && !(mark == attRemoved && luaID(table.fields["rwp"]) >= attAnniversaryPatch) {
+	if attUnobtainable[mark] && !(mark == attRemoved && luaID(table.fields["rwp"]) >= attLastPatchBefore) {
 		return nil
 	}
 	if side, ok := attSides[table.fields["r"].text]; ok {
@@ -306,8 +327,8 @@ func (r *attReader) walk(value luaValue, ctx attContext) error {
 		name := r.headers[id]
 		ctx.kind, ctx.id, ctx.creatures = "", 0, attCreatures(table)
 		ctx.zoneDrops = attZoneDropHeaders[name]
-		ctx.worldDrops = ctx.worldDrops || name == "WORLD_DROPS"
-		ctx.pvp = ctx.pvp || name == "PVP"
+		ctx.worldDrops = ctx.worldDrops || name == attWorldDrops
+		ctx.pvp = ctx.pvp || name == attPVP
 		if role, ok := attHeaderRoles[name]; ok {
 			ctx.role = role
 		}
@@ -383,7 +404,7 @@ func (r *attReader) addItem(id int32, table luaValue, ctx attContext) {
 	switch {
 	case ctx.inItem:
 	case item.pvp == nil && (ctx.pvp || rankGear):
-		item.pvp = &proto.PvpSource{HonorGear: ctx.tbc, Season: ctx.season, Faction: ctx.side}
+		item.pvp = &proto.PvpSource{HonorGear: ctx.tbc, Season: ctx.season, Faction: cmp.Or(attItemSides[id], ctx.side)}
 	case item.pvp != nil && !ctx.pvp:
 		return
 	}

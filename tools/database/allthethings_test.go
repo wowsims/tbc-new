@@ -17,6 +17,16 @@ _.HeaderConstants = {
 	VENDORS = -375,
 	DROPS = -71,
 	QUESTS = -309,
+	COMMON_VENDOR_ITEMS = -901,
+	RARES = -902,
+	TREASURES = -903,
+	WORLD_BOSSES = -904,
+	COMMON_BOSS_DROPS = -905,
+	ACHIEVEMENTS = -906,
+	FACTIONS = -907,
+	FLIGHT_PATHS = -908,
+	PROFESSIONS = -909,
+	EXPLORATION = -910,
 	ZONE_DROPS = -400,
 	WORLD_DROPS = -399,
 	PVP = -303,
@@ -50,7 +60,7 @@ func attTestFiles() map[string]string {
 			x(2,{g={
 				h(-299,{g={i(104,{r=2})}}),
 				h(-247,{g={n(20278,{g={s(3,105,{cost=1})}})}}),
-				h(-248,{awp=20100,g={h(-296,{g={i(106,{r=1}),i(107,{u=2,rwp=20504}),i(129,{u=2,rwp=20505})}})}})}})}})`),
+				h(-248,{awp=20100,g={h(-296,{g={i(106,{r=1}),i(107,{u=2,rwp=20503}),i(129,{u=2,rwp=20504})}})}})}})}})`),
 		"Holidays": attTestCategory("Holidays", `h(-50,{g={n(25740,{g={i(108)}}),n(23872,{g={i(127)}})}})`),
 		"Instances": attTestCategory("Instances", `x(2,{g={inst(749,{savedInstanceID=550,g={
 			h(-375,{n(18525,{g={i(109,{cost={{"i",29434,10}}}),i(105,{cost=5})}})}),
@@ -190,13 +200,21 @@ func TestFillAllTheThingsSources(t *testing.T) {
 // AllTheThings gives the season by its header, so a piece named for another season is one of the two read wrong.
 func TestCommittedPvpSources(t *testing.T) {
 	db := ReadDatabaseFromJson(tools.ReadFile("../../assets/database/db.json"))
-	seasons := []struct {
+	type season struct {
 		arena, honor string
 		pieces       int
-	}{
+	}
+	seasons := []season{
 		{"Gladiator's ", "", 0}, {"Merciless Gladiator's ", "Veteran's ", 0}, {"Vengeful Gladiator's ", "Vindicator's ", 0}, {"Brutal Gladiator's ", "Guardian's ", 0},
 	}
+	// Blade of Alacrity and Swift Judgement, which AllTheThings does not list.
+	unlisted := map[int32]bool{37739: true, 37740: true}
 	for _, item := range db.Items {
+		if len(item.Sources) == 0 && !unlisted[item.Id] && slices.ContainsFunc(seasons, func(season season) bool {
+			return strings.HasPrefix(item.Name, season.arena) || season.honor != "" && strings.HasPrefix(item.Name, season.honor)
+		}) {
+			t.Errorf("%s (%d) has no source", item.Name, item.Id)
+		}
 		for _, source := range item.Sources {
 			pvp := source.GetPvp()
 			if pvp == nil {
@@ -222,5 +240,13 @@ func TestCommittedPvpSources(t *testing.T) {
 		if season.pieces < 100 {
 			t.Errorf("season %d has %d pieces, want over 100", i+1, season.pieces)
 		}
+	}
+}
+
+func TestRenamedAllTheThingsHeaderFails(t *testing.T) {
+	files := attTestFiles()
+	files[attNamesFile] = strings.Replace(files[attNamesFile], "VENDORS =", "MERCHANTS =", 1)
+	if _, err := parseAllTheThings(files); err == nil || !strings.Contains(err.Error(), "VENDORS") {
+		t.Fatalf("got error %v, want the header that is missing", err)
 	}
 }
