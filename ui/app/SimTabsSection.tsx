@@ -52,9 +52,7 @@ export const SimTabsSection = ({ host, children }: SimTabsSectionProps) => {
 							{/* Not a `SimTabPane`: the doubled id and the missing content container are what the stylesheets select on. */}
 							<SimTabDef id={RESULTS_TAB_ID} title={i18n.t('results_tab.title')}>
 								<div id={RESULTS_TAB_ID}>
-									<div>
-										<DetailedResults resultsManager={host.raidSimResultsManager} />
-									</div>
+									<DetailedResults resultsManager={host.raidSimResultsManager} />
 								</div>
 							</SimTabDef>
 							<SimTabDef id={BULK_TAB_ID} title={i18n.t('bulk_tab.title')}>
