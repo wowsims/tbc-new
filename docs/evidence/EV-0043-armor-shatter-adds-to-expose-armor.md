@@ -7,7 +7,7 @@
 - Game build: not recorded (TBC Anniversary, public Warcraft Logs reports; the client build and hotfix are not in the
   logs)
 - Date: not recorded for this report alone; it is one of EV-0006's, taken 2026-03-30 to 2026-08-24
-- Pull request: not recorded (issue #618)
+- Pull request: #619 (issue #618)
 
 Take the Warrior's landed normal hits on the boss (hit type 1) with an amount above 200. Leave out crits, glancing
 blows, blocked and absorbed hits, ticks, and hits within 50 ms after a stack change. An armor A leaves amount /
