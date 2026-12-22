@@ -1,13 +1,13 @@
-import { readSavedSettings } from '@features/settings/model/saved_settings';
+import type { SpecPresets } from '@features/hooks/useSavedPanel';
+import { applySavedSettings, readSavedSettings } from '@features/settings/model/saved_settings';
 import { SavedSettings } from '@generated/proto/ui';
 import type { IndividualSimHost } from '@sim/sim_host';
-import type { IndividualSimUIConfig } from '@sim/spec_config';
 import type { SavedDataPanelEntry } from '@ui-kit/SavedDataPanel';
 
 export const serializeSettings = (data: SavedSettings): string => JSON.stringify(SavedSettings.toJson(data));
 
 // The Saved Settings panel's presets: the spec's settings, then its item swaps on the live settings.
-export const settingsPresets = (presets: IndividualSimUIConfig<any>['presets'], host: IndividualSimHost<any>): Array<SavedDataPanelEntry<SavedSettings>> => {
+export const settingsPresets = (presets: SpecPresets, host: IndividualSimHost<any>): Array<SavedDataPanelEntry<SavedSettings>> => {
 	const settingsEntries = (presets.settings ?? []).map(settings => {
 		const data = SavedSettings.create({
 			race: settings.race,
@@ -36,3 +36,5 @@ export const settingsPresets = (presets: IndividualSimUIConfig<any>['presets'], 
 	});
 	return [...settingsEntries, ...itemSwapEntries];
 };
+
+export const loadSettings = ({ data }: SavedDataPanelEntry<SavedSettings>, host: IndividualSimHost<any>) => applySavedSettings(host, data);

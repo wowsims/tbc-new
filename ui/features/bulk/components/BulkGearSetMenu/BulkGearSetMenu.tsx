@@ -12,7 +12,6 @@ import { Button } from '@ui-kit/Button';
 import { Icon } from '@ui-kit/Icon';
 import { Menu, MenuItem } from '@ui-kit/Menu';
 import type { SavedDataPanelEntry } from '@ui-kit/SavedDataPanel';
-import { useMemo } from 'react';
 
 import { refName } from '../../model/builds/saved_refs';
 
@@ -90,17 +89,16 @@ export const BulkGearSetMenuView = ({ presets, saved, disabled }: BulkGearSetMen
 
 // A set loads onto the character as its chip on the Gear tab does: a preset clears the bonus stats, a saved set brings its own.
 export const BulkGearSetMenu = () => {
-	const host = useSimHost();
-	const { player } = host;
+	const { player } = useSimHost();
 	const ready = useSimReady();
 	const specPresets = useSpecPresets();
-	const presets = useMemo(() => (ready ? gearSetPresets(specPresets, host) : []), [ready, specPresets, host]);
 	const panel = useSavedPanel({
 		label: i18n.t('gear_tab.gear_sets.gear_set'),
 		storage: useSavedGear(),
 		current: useStoreSubscribe(subscribePlayerChange(player), () => gearSetData(player)),
 		serialize: serializeGearSet,
-		load: entry => loadGearSet(entry, host),
+		load: loadGearSet,
+		presets: gearSetPresets,
 	});
 
 	const option = (entry: SavedDataPanelEntry<SavedGearSet>, key: string, label: string): BulkGearSetOption => ({
@@ -117,7 +115,7 @@ export const BulkGearSetMenu = () => {
 	return (
 		<BulkGearSetMenuView
 			disabled={!ready}
-			presets={presets.map((entry, index) =>
+			presets={panel.presets.map((entry, index) =>
 				option(
 					entry,
 					`preset-${index}`,
