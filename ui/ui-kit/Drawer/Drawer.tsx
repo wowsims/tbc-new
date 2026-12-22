@@ -1,4 +1,5 @@
 import { Drawer as BaseDrawer } from '@base-ui/react/drawer';
+import { FieldContext } from '@ui-kit/Field/context/FieldContext';
 import { usePortalContainer } from '@ui-kit/hooks/usePortalContainer';
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
 
@@ -17,25 +18,28 @@ export interface DrawerProps {
 
 export const Drawer = ({ trigger, open, onOpenChange, ignoreOutsidePress, modal = true, className, style, children, testId }: DrawerProps) => {
 	const portalContainer = usePortalContainer();
+	// Out of any Field the dialog is opened from, so its controls take no size from that field.
 	return (
-		<BaseDrawer.Root
-			open={open}
-			modal={modal}
-			onOpenChange={(nextOpen, eventDetails) => {
-				if (!nextOpen && eventDetails.reason === 'outside-press' && ignoreOutsidePress?.(eventDetails.event)) {
-					eventDetails.cancel();
-					return;
-				}
-				onOpenChange?.(nextOpen);
-			}}>
-			<BaseDrawer.Trigger render={trigger} />
-			<BaseDrawer.Portal container={portalContainer ?? undefined}>
-				<BaseDrawer.Viewport className="contents">
-					<BaseDrawer.Popup className={className} style={style} data-testid={testId ?? 'sim-drawer-popup'}>
-						{children}
-					</BaseDrawer.Popup>
-				</BaseDrawer.Viewport>
-			</BaseDrawer.Portal>
-		</BaseDrawer.Root>
+		<FieldContext.Provider value={null}>
+			<BaseDrawer.Root
+				open={open}
+				modal={modal}
+				onOpenChange={(nextOpen, eventDetails) => {
+					if (!nextOpen && eventDetails.reason === 'outside-press' && ignoreOutsidePress?.(eventDetails.event)) {
+						eventDetails.cancel();
+						return;
+					}
+					onOpenChange?.(nextOpen);
+				}}>
+				<BaseDrawer.Trigger render={trigger} />
+				<BaseDrawer.Portal container={portalContainer ?? undefined}>
+					<BaseDrawer.Viewport className="contents">
+						<BaseDrawer.Popup className={className} style={style} data-testid={testId ?? 'sim-drawer-popup'}>
+							{children}
+						</BaseDrawer.Popup>
+					</BaseDrawer.Viewport>
+				</BaseDrawer.Portal>
+			</BaseDrawer.Root>
+		</FieldContext.Provider>
 	);
 };

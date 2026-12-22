@@ -59,4 +59,11 @@
 	--spacing-timeline-row-h: calc(var(--row-h) * 1px);
 	--spacing-timeline-vspacer-h: calc(var(--vspacer-h, 0) * 1px);
 	--spacing-timeline-fill: calc(var(--fill) * 1%);
+
+	--spacing-tree-indent: --spacing(2);
+	--spacing-tree-gap: --spacing(2);
+	--spacing-tree-gap-compact: --spacing(1);
+	--spacing-tree-row-py: --spacing(2);
+	--spacing-tree-row-px: --spacing(2);
+	--spacing-tree-drop-line: 2px;
 }

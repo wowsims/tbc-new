@@ -1,5 +1,6 @@
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { Button } from '@ui-kit/Button';
+import { FieldContext } from '@ui-kit/Field/context/FieldContext';
 import { usePortalContainer } from '@ui-kit/hooks/usePortalContainer';
 import { Icon } from '@ui-kit/Icon';
 import clsx from 'clsx';
@@ -70,65 +71,68 @@ export const Dialog = ({
 }: DialogProps) => {
 	const portalContainer = usePortalContainer();
 	const headerBare = !header && title == null && headerChildren == null;
+	// Out of any Field the dialog is opened from, so its controls take no size from that field.
 	return (
-		<BaseDialog.Root
-			open={open}
-			onOpenChange={(nextOpen, details) => {
-				if (!nextOpen && preventClose) {
-					details.cancel();
-					return;
-				}
-				onOpenChange(nextOpen);
-			}}>
-			{/* Named, because with a `container` the portal renders a wrapper element of its own. */}
-			<BaseDialog.Portal data-testid="sim-dialog-portal" container={container ?? portalContainer ?? undefined} keepMounted={keepMounted}>
-				{/* Base UI renders no backdrop for a nested dialog (`enabled: forceRender || !nested`), so an elevated one has to ask for its own. */}
-				<BaseDialog.Backdrop className="ui-dialog-backdrop" data-testid="sim-dialog-backdrop" data-elevated={elevated} forceRender={elevated} />
-				<BaseDialog.Viewport className="ui-dialog-viewport" data-testid="sim-dialog-viewport" data-elevated={elevated}>
-					<BaseDialog.Popup
-						className={clsx(
-							'ui-dialog',
-							maxWidth,
-							scrollContents && 'ui-dialog-scroll',
-							verticalAlign === 'center' ? 'ui-dialog-centered' : 'ui-dialog-top',
-							className,
-						)}
-						initialFocus={initialFocus}
-						data-testid={testId ?? 'sim-dialog-popup'}
-						data-size={size}
-						onKeyDown={onKeyDown}>
-						{(title != null || headerChildren != null || !preventClose) && (
-							<div
-								className={clsx('flex shrink-0 items-start', !headerBare && ['ui-dialog-header', headerFlush && 'ui-dialog-header-flush'])}
-								data-testid="sim-dialog-header"
-								data-bare={headerBare}>
-								{title != null && (
-									<BaseDialog.Title className="ui-dialog-title" data-testid="sim-dialog-title">
-										{title}
-									</BaseDialog.Title>
-								)}
-								{headerChildren}
-								{!preventClose && (
-									<BaseDialog.Close
-										render={<Button iconOnly className={clsx('ui-dialog-close', closeClassName)} />}
-										data-testid="sim-dialog-close"
-										aria-label="Close">
-										<Icon name="times" size="2xl" />
-									</BaseDialog.Close>
-								)}
+		<FieldContext.Provider value={null}>
+			<BaseDialog.Root
+				open={open}
+				onOpenChange={(nextOpen, details) => {
+					if (!nextOpen && preventClose) {
+						details.cancel();
+						return;
+					}
+					onOpenChange(nextOpen);
+				}}>
+				{/* Named, because with a `container` the portal renders a wrapper element of its own. */}
+				<BaseDialog.Portal data-testid="sim-dialog-portal" container={container ?? portalContainer ?? undefined} keepMounted={keepMounted}>
+					{/* Base UI renders no backdrop for a nested dialog (`enabled: forceRender || !nested`), so an elevated one has to ask for its own. */}
+					<BaseDialog.Backdrop className="ui-dialog-backdrop" data-testid="sim-dialog-backdrop" data-elevated={elevated} forceRender={elevated} />
+					<BaseDialog.Viewport className="ui-dialog-viewport" data-testid="sim-dialog-viewport" data-elevated={elevated}>
+						<BaseDialog.Popup
+							className={clsx(
+								'ui-dialog',
+								maxWidth,
+								scrollContents && 'ui-dialog-scroll',
+								verticalAlign === 'center' ? 'ui-dialog-centered' : 'ui-dialog-top',
+								className,
+							)}
+							initialFocus={initialFocus}
+							data-testid={testId ?? 'sim-dialog-popup'}
+							data-size={size}
+							onKeyDown={onKeyDown}>
+							{(title != null || headerChildren != null || !preventClose) && (
+								<div
+									className={clsx('flex shrink-0 items-start', !headerBare && ['ui-dialog-header', headerFlush && 'ui-dialog-header-flush'])}
+									data-testid="sim-dialog-header"
+									data-bare={headerBare}>
+									{title != null && (
+										<BaseDialog.Title className="ui-dialog-title" data-testid="sim-dialog-title">
+											{title}
+										</BaseDialog.Title>
+									)}
+									{headerChildren}
+									{!preventClose && (
+										<BaseDialog.Close
+											render={<Button iconOnly className={clsx('ui-dialog-close', closeClassName)} />}
+											data-testid="sim-dialog-close"
+											aria-label="Close">
+											<Icon name="times" size="2xl" />
+										</BaseDialog.Close>
+									)}
+								</div>
+							)}
+							<div className={clsx('ui-dialog-body', bodyGap, scrollContents && 'overflow-auto', bodyClassName)} data-testid="sim-dialog-body">
+								{children}
 							</div>
-						)}
-						<div className={clsx('ui-dialog-body', bodyGap, scrollContents && 'overflow-auto', bodyClassName)} data-testid="sim-dialog-body">
-							{children}
-						</div>
-						{footer != null && (
-							<div className="ui-dialog-footer" data-testid="sim-dialog-footer">
-								{footer}
-							</div>
-						)}
-					</BaseDialog.Popup>
-				</BaseDialog.Viewport>
-			</BaseDialog.Portal>
-		</BaseDialog.Root>
+							{footer != null && (
+								<div className="ui-dialog-footer" data-testid="sim-dialog-footer">
+									{footer}
+								</div>
+							)}
+						</BaseDialog.Popup>
+					</BaseDialog.Viewport>
+				</BaseDialog.Portal>
+			</BaseDialog.Root>
+		</FieldContext.Provider>
 	);
 };

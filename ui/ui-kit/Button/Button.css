@@ -198,4 +198,75 @@
 	.ui-button-inline {
 		@apply px-2 py-0;
 	}
+
+	.ui-button-xs {
+		@apply px-1 py-0.5;
+	}
+
+	.ui-button[aria-busy],
+	.ui-button-icon[aria-busy] {
+		@apply relative;
+	}
+
+	.ui-button-spinner {
+		@apply absolute inset-0 m-auto;
+	}
+
+	.ui-button[data-disabled]:not(:disabled) {
+		@apply cursor-default opacity-65;
+	}
+
+	.ui-button-field {
+		@apply border-surface-border bg-surface text-foreground;
+
+		&:where(:not([data-disabled])) {
+			&:hover,
+			&:focus-visible,
+			&:active {
+				@apply border-input-focus-border;
+			}
+		}
+
+		&:focus-visible {
+			@apply shadow-focus-input;
+		}
+	}
+
+	.ui-button-outline-field {
+		@apply border-surface-border text-muted;
+
+		&:where(:not([data-disabled])) {
+			&:hover,
+			&:focus-visible,
+			&:active {
+				@apply border-input-focus-border text-foreground;
+			}
+		}
+
+		&:focus-visible {
+			@apply shadow-focus-input;
+		}
+	}
+
+	.ui-button-outline-secondary {
+		@apply border-secondary text-foreground;
+
+		&:where(:not([data-disabled])) {
+			&:hover {
+				@apply border-secondary-hover bg-secondary-hover text-white;
+			}
+
+			&:focus-visible {
+				@apply border-secondary-hover bg-secondary-hover text-white;
+			}
+
+			&:active {
+				@apply border-secondary-active bg-secondary-active text-white;
+			}
+		}
+
+		&:focus-visible {
+			@apply shadow-focus-secondary;
+		}
+	}
 }

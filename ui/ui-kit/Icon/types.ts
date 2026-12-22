@@ -34,6 +34,7 @@ export type IconName =
 	| 'gauge-high'
 	| 'github'
 	| 'globe'
+	| 'grip-lines'
 	| 'info-circle'
 	| 'magnifying-glass-minus'
 	| 'magnifying-glass-plus'
@@ -52,7 +53,8 @@ export type IconName =
 	| 'star'
 	| 'times'
 	| 'triangle-exclamation'
-	| 'user';
+	| 'user'
+	| 'xmark';
 
 /** FA5 spellings mapped to FA6. rotate-left and arrow-right-from-bracket are deliberately absent: different glyphs, not aliases. */
 export const ICON_ALIASES = {
