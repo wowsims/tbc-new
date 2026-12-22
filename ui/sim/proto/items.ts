@@ -209,20 +209,32 @@ export function canEquipEnchant<SpecType extends Spec>(enchant: Enchant, playerS
  * the head meta gem. Other gems are deliberately excluded — two sets differing only there
  * are the same bulk-sim input.
  *
- * NOT a cache key. Use getReforgeCacheGearKey for anything that keys an optimizer result.
+ * NOT a cache key. Use getReforgeCacheGearKey or getSuggestGemsCacheGearKey for anything that
+ * keys an optimizer result.
  */
 export function getGearIdentityKey(spec: EquipmentSpec): string {
 	return buildGearKey(spec);
 }
 
 /**
- * Cache key for a gem-optimizer result: everything the optimizer's output depends on. It
+ * Cache key for a gem-optimizer result: everything the result's stats depend on. Which socket
+ * each gem ends up in also depends on the gems equipped, see getSuggestGemsCacheGearKey. It
  * clears every non-meta gem in a non-frozen slot before solving (see clearGems), so the
  * equipped gems that survive — a frozen slot's full set, and the head meta — are exactly
  * what the identity fingerprint already encodes, plus each frozen slot's frozen marker.
  */
 export function getReforgeCacheGearKey(spec: EquipmentSpec, frozenItemSlots?: readonly ItemSlot[]): string {
 	return buildGearKey(spec, frozenItemSlots);
+}
+
+/**
+ * Cache key for Suggest Gems. The gems' stats do not depend on what is socketed, but which socket
+ * each one goes to does: the optimizer leaves a gem where it already is when it can. The item ids
+ * go in again because the shared key ignores which ring or trinket is in which slot.
+ */
+export function getSuggestGemsCacheGearKey(spec: EquipmentSpec, frozenItemSlots?: readonly ItemSlot[]): string {
+	const socketed = spec.items.map(item => [item.id, ...(item.gems ?? [])].join(','));
+	return [getReforgeCacheGearKey(spec, frozenItemSlots), ...socketed].join('|');
 }
 
 function buildGearKey(spec: EquipmentSpec, frozenItemSlots?: readonly ItemSlot[]): string {
