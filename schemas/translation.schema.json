@@ -1012,6 +1012,16 @@
 						"reforge_settings"
 					]
 				},
+				"action_names": {
+					"type": "object",
+					"properties": {
+						"attack": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["attack"]
+				},
 				"release_info": {
 					"type": "object",
 					"properties": {
@@ -1109,6 +1119,7 @@
 				"code_text_area",
 				"list_picker",
 				"preset",
+				"action_names",
 				"release_info",
 				"precision",
 				"progress"
@@ -9081,6 +9092,21 @@
 						"target_number": {
 							"type": "string"
 						},
+						"healer_target": {
+							"type": "string"
+						},
+						"heal_target_number": {
+							"type": "string"
+						},
+						"group_ranks": {
+							"type": "string"
+						},
+						"show_names": {
+							"type": "string"
+						},
+						"pets": {
+							"type": "string"
+						},
 						"damage": {
 							"type": "object",
 							"properties": {
@@ -9206,6 +9232,68 @@
 									"additionalProperties": false,
 									"required": ["allShown", "hidden", "showAll", "toggle"]
 								},
+								"gcd": {
+									"type": "string"
+								},
+								"hide_row": {
+									"type": "string"
+								},
+								"hide_row_named": {
+									"type": "string"
+								},
+								"sections": {
+									"type": "object",
+									"properties": {
+										"player": {
+											"type": "string"
+										},
+										"target_casts": {
+											"type": "string"
+										},
+										"target_debuffs": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["player", "target_casts", "target_debuffs"]
+								},
+								"cast_tooltip": {
+									"type": "object",
+									"properties": {
+										"window": {
+											"type": "string"
+										},
+										"cancelled": {
+											"type": "string"
+										},
+										"cast_and_gcd_time": {
+											"type": "string"
+										},
+										"gcd_time": {
+											"type": "string"
+										},
+										"travel_time": {
+											"type": "string"
+										},
+										"stack_at": {
+											"type": "string"
+										},
+										"stack_range": {
+											"type": "string"
+										},
+										"total": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["window", "cancelled", "cast_and_gcd_time", "gcd_time", "travel_time", "stack_at", "stack_range", "total"]
+								},
+								"delay_tooltip": {
+									"type": "string"
+								},
+								"gcd_tooltip": {
+									"type": "string"
+								},
 								"show_versus": {
 									"type": "string"
 								},
@@ -9247,6 +9335,13 @@
 								"chart_options",
 								"tooltips",
 								"floatingActionBar",
+								"gcd",
+								"hide_row",
+								"hide_row_named",
+								"sections",
+								"cast_tooltip",
+								"delay_tooltip",
+								"gcd_tooltip",
 								"show_versus",
 								"versus"
 							]
@@ -9297,6 +9392,194 @@
 									"additionalProperties": false,
 									"required": ["toggle", "none", "active", "clear"]
 								},
+								"search_join": {
+									"type": "object",
+									"properties": {
+										"and": {
+											"type": "string"
+										},
+										"or": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["and", "or"]
+								},
+								"search_fields": {
+									"type": "object",
+									"properties": {
+										"source": {
+											"type": "string"
+										},
+										"target": {
+											"type": "string"
+										},
+										"spell": {
+											"type": "string"
+										},
+										"type": {
+											"type": "string"
+										},
+										"school": {
+											"type": "string"
+										},
+										"outcome": {
+											"type": "string"
+										},
+										"time": {
+											"type": "string"
+										},
+										"amount": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["source", "target", "spell", "type", "school", "outcome", "time", "amount"]
+								},
+								"search_types": {
+									"type": "object",
+									"properties": {
+										"damage": {
+											"type": "string"
+										},
+										"heal": {
+											"type": "string"
+										},
+										"shield": {
+											"type": "string"
+										},
+										"resource": {
+											"type": "string"
+										},
+										"aura": {
+											"type": "string"
+										},
+										"buff": {
+											"type": "string"
+										},
+										"cast": {
+											"type": "string"
+										},
+										"delay": {
+											"type": "string"
+										},
+										"major_cooldown": {
+											"type": "string"
+										},
+										"stat_change": {
+											"type": "string"
+										},
+										"debug": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": [
+										"damage",
+										"heal",
+										"shield",
+										"resource",
+										"aura",
+										"buff",
+										"cast",
+										"delay",
+										"major_cooldown",
+										"stat_change",
+										"debug"
+									]
+								},
+								"lines": {
+									"type": "object",
+									"properties": {
+										"threat": {
+											"type": "string"
+										},
+										"resource_spent": {
+											"type": "string"
+										},
+										"resource_gained": {
+											"type": "string"
+										},
+										"health_lost": {
+											"type": "string"
+										},
+										"health_recovered": {
+											"type": "string"
+										},
+										"aura_gained": {
+											"type": "string"
+										},
+										"aura_faded": {
+											"type": "string"
+										},
+										"aura_refreshed": {
+											"type": "string"
+										},
+										"aura_stacks": {
+											"type": "string"
+										},
+										"major_cooldown": {
+											"type": "string"
+										},
+										"cast_began": {
+											"type": "string"
+										},
+										"cast_cancelled": {
+											"type": "string"
+										},
+										"cast_completed": {
+											"type": "string"
+										},
+										"auto_delay": {
+											"type": "string"
+										},
+										"spell_queued": {
+											"type": "string"
+										},
+										"cast_failed": {
+											"type": "string"
+										},
+										"pushback_channeling": {
+											"type": "string"
+										},
+										"pushback_casting": {
+											"type": "string"
+										},
+										"stats_gained": {
+											"type": "string"
+										},
+										"stats_lost": {
+											"type": "string"
+										},
+										"cast": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": [
+										"threat",
+										"resource_spent",
+										"resource_gained",
+										"health_lost",
+										"health_recovered",
+										"aura_gained",
+										"aura_faded",
+										"aura_refreshed",
+										"aura_stacks",
+										"major_cooldown",
+										"cast_began",
+										"cast_cancelled",
+										"cast_completed",
+										"auto_delay",
+										"spell_queued",
+										"cast_failed",
+										"pushback_channeling",
+										"pushback_casting",
+										"stats_gained",
+										"stats_lost",
+										"cast"
+									]
+								},
 								"no_matches": {
 									"type": "string"
 								}
@@ -9311,6 +9594,10 @@
 								"search_add_filter",
 								"search_add_value",
 								"floatingActionBar",
+								"search_join",
+								"search_fields",
+								"search_types",
+								"lines",
 								"no_matches"
 							]
 						},
@@ -9364,6 +9651,9 @@
 									"type": "string"
 								},
 								"casts": {
+									"type": "string"
+								},
+								"events": {
 									"type": "string"
 								},
 								"avg_cast": {
@@ -9520,6 +9810,7 @@
 								"threat_done",
 								"healing_done",
 								"casts",
+								"events",
 								"avg_cast",
 								"hits",
 								"avg_hit",
@@ -9670,6 +9961,24 @@
 								"threat": {
 									"type": "string"
 								},
+								"crit": {
+									"type": "string"
+								},
+								"suppressed_crit": {
+									"type": "string"
+								},
+								"crush": {
+									"type": "string"
+								},
+								"glance": {
+									"type": "string"
+								},
+								"block": {
+									"type": "string"
+								},
+								"critical_block": {
+									"type": "string"
+								},
 								"shield": {
 									"type": "string"
 								}
@@ -9692,6 +10001,12 @@
 								"parry",
 								"dodge",
 								"threat",
+								"crit",
+								"suppressed_crit",
+								"crush",
+								"glance",
+								"block",
+								"critical_block",
 								"shield"
 							]
 						},
@@ -9721,10 +10036,38 @@
 								},
 								"per_hit": {
 									"type": "string"
+								},
+								"ticks": {
+									"type": "string"
 								}
 							},
 							"additionalProperties": false,
-							"required": ["type", "count", "average", "min", "max", "amount", "per_cast", "per_hit"]
+							"required": ["type", "count", "average", "min", "max", "amount", "per_cast", "per_hit", "ticks"]
+						},
+						"unit": {
+							"type": "string"
+						},
+						"damage_result": {
+							"type": "object",
+							"properties": {
+								"healed": {
+									"type": "string"
+								},
+								"shielded": {
+									"type": "string"
+								},
+								"health_amount": {
+									"type": "string"
+								},
+								"damage_amount": {
+									"type": "string"
+								},
+								"resist": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["healed", "shielded", "health_amount", "damage_amount", "resist"]
 						},
 						"custom_metrics_group": {
 							"type": "string"
@@ -9744,6 +10087,11 @@
 						"sim_1_death",
 						"all_targets",
 						"target_number",
+						"healer_target",
+						"heal_target_number",
+						"group_ranks",
+						"show_names",
+						"pets",
 						"damage",
 						"timeline",
 						"logs",
@@ -9752,6 +10100,8 @@
 						"tooltips",
 						"attack_types",
 						"tooltip_table",
+						"unit",
+						"damage_result",
 						"custom_metrics_group"
 					]
 				}
@@ -11125,6 +11475,9 @@
 						"unspent_talent_points": {
 							"type": "string"
 						},
+						"broken_talents": {
+							"type": "string"
+						},
 						"custom_ep_not_enabled": {
 							"type": "string"
 						},
@@ -11133,7 +11486,15 @@
 						}
 					},
 					"additionalProperties": false,
-					"required": ["meta_gem_disabled", "profession_requirement", "too_many_jc_gems", "unspent_talent_points", "custom_ep_not_enabled", "label"]
+					"required": [
+						"meta_gem_disabled",
+						"profession_requirement",
+						"too_many_jc_gems",
+						"unspent_talent_points",
+						"broken_talents",
+						"custom_ep_not_enabled",
+						"label"
+					]
 				},
 				"buttons": {
 					"type": "object",
@@ -11159,10 +11520,10 @@
 										"weights": {
 											"type": "string"
 										},
-										"stats_type": {
+										"settings": {
 											"type": "string"
 										},
-										"show_all_stats": {
+										"show_as": {
 											"type": "string"
 										},
 										"dps_tps_reference": {
@@ -11175,6 +11536,9 @@
 											"type": "string"
 										},
 										"reference_description": {
+											"type": "string"
+										},
+										"simulated_step_description": {
 											"type": "string"
 										},
 										"current_ep_description": {
@@ -11414,6 +11778,19 @@
 											"additionalProperties": false,
 											"required": ["normalized_by", "copy_to_current_ep", "restore_default_ep", "compute_weighted_ep"]
 										},
+										"notifications": {
+											"type": "object",
+											"properties": {
+												"cancelled": {
+													"type": "string"
+												},
+												"failed": {
+													"type": "string"
+												}
+											},
+											"required": ["cancelled", "failed"],
+											"additionalProperties": false
+										},
 										"progress": {
 											"type": "object",
 											"properties": {
@@ -11433,12 +11810,13 @@
 										"title",
 										"ep",
 										"weights",
-										"stats_type",
-										"show_all_stats",
+										"settings",
+										"show_as",
 										"dps_tps_reference",
 										"healing_reference",
 										"mitigation_reference",
 										"reference_description",
+										"simulated_step_description",
 										"current_ep_description",
 										"copy_icon_description",
 										"stat",
@@ -11464,6 +11842,7 @@
 										"simulated_step",
 										"column_headers",
 										"tooltips",
+										"notifications",
 										"progress"
 									]
 								},
@@ -11527,10 +11906,22 @@
 									"properties": {
 										"label": {
 											"type": "string"
+										},
+										"placeholder": {
+											"type": "string"
+										},
+										"empty": {
+											"type": "string"
+										},
+										"open": {
+											"type": "string"
+										},
+										"remove": {
+											"type": "string"
 										}
 									},
 									"additionalProperties": false,
-									"required": ["label"]
+									"required": ["label", "placeholder", "empty", "open", "remove"]
 								},
 								"range": {
 									"type": "string"

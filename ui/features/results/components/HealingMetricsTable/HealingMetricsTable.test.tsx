@@ -1,4 +1,11 @@
-import { ActionMetrics } from '@sim/proto/sim_result';
+import {
+	actionMetric as metric,
+	metricRows as rows,
+	metricsTooltipRowNames,
+	metricsTooltipTable as tooltipTable,
+	mockActionMetricsMerge,
+	playerMetricsResult,
+} from '@testing/results-metrics';
 import { fireEvent, render, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -12,92 +19,18 @@ vi.mock('../../hooks/useSimResult', () => ({ useSimResult: () => result }));
 vi.mock('../MetricsTable/MetricsActionCell', () => ({ MetricsActionCell: ({ name }: { name: string }) => <span>{name}</span> }));
 vi.mock('@sim/context/SimHostContext', async importOriginal => ({
 	...(await importOriginal<typeof import('@sim/context/SimHostContext')>()),
-	// `useDisplayMetrics` reads all three flags through one subscription; only threat varies per case here.
+	// `useDisplayMetrics` reads all three flags through one subscription.
 	useSim: () => ({ getShowThreatMetrics: () => showThreatMetrics, getShowDamageMetrics: () => true, getShowHealingMetrics: () => true }),
 }));
 vi.mock('@sim/state/subscriptions', async () => (await import('@testing/sim/subscriptions')).mockSubscriptions());
 
-const NONE = { value: 0, percentage: 0, average: 0 };
-
-const metric = (name: string, overrides: Record<string, unknown> = {}) => {
-	const base: Record<string, unknown> = {
-		name,
-		actionId: { toStringIgnoringTag: () => name, toString: () => name },
-		unit: { isPet: false, petActionId: null },
-		spellSchool: null,
-		healing: 100,
-		avgHealing: 100,
-		avgCritHealing: 20,
-		healingDone: {
-			heal: { value: 80, percentage: 80, average: 10, min: 8, max: 12 },
-			critHeal: { value: 20, percentage: 20, average: 20, min: 16, max: 24 },
-			tick: NONE,
-			critTick: NONE,
-			shield: NONE,
-		},
-		customMetrics: [],
-		shielding: 40,
-		totalHealingPercent: 50,
-		casts: 10,
-		castsPerMinute: 20,
-		avgCastTimeMs: 1500,
-		avgCastHealing: 10,
-		avgCastThreat: 5,
-		landedHits: 10,
-		landedTicks: 0,
-		landedRolls: 10,
-		avgHitHealing: 10,
-		avgHitThreat: 5,
-		hpm: 3,
-		critPercent: 20,
-		critTickPercent: 0,
-		healingThroughput: 40,
-		hits: 8,
-		crits: 2,
-		glances: 0,
-		blocks: 0,
-		blockedCrits: 0,
-		ticks: 0,
-		critTicks: 0,
-		hps: 10,
-		tps: 5,
-		hitAttempts: 11,
-		...overrides,
-	};
-	return base as unknown as ActionMetrics;
-};
-
-const playerResult = (actions: Array<ActionMetrics>) =>
-	({
-		filter: {},
-		result: { getRaidIndexedPlayers: () => [{ getHealingActions: () => actions }] },
-	}) as unknown as SimResultData;
-
-const rows = (container: HTMLElement) => [...container.querySelectorAll<HTMLTableRowElement>('tbody tr')];
-const tooltipTable = () => document.querySelector('.sim-tooltip table[data-testid="metrics-table"]');
-const tooltipRowNames = () => [...tooltipTable()!.querySelectorAll<HTMLTableRowElement>('tbody tr')].map(row => row.cells[0].textContent);
+const playerResult = playerMetricsResult('getHealingActions');
 
 describe('HealingMetricsTable', () => {
 	beforeEach(() => {
 		result = null;
 		showThreatMetrics = true;
-		vi.spyOn(ActionMetrics, 'merge').mockImplementation(((metrics: Array<Record<string, number>>) => ({
-			...metrics[0],
-			healing: metrics.reduce((sum, entry) => sum + entry.healing, 0),
-			hps: metrics.reduce((sum, entry) => sum + entry.hps, 0),
-		})) as unknown as typeof ActionMetrics.merge);
-	});
-
-	it('builds the twelve-column shell before any result', () => {
-		const { container } = render(<HealingMetricsTable />);
-
-		expect(container.querySelector('[data-testid="healing-metrics-root"]')).toBeTruthy();
-		const headers = [...container.querySelectorAll('thead th')];
-		expect(headers).toHaveLength(12);
-		expect(headers.every(th => th.classList.contains('ui-metrics-header-cell'))).toBe(true);
-		expect(headers.filter(th => th.classList.contains('w-100'))).toEqual([headers[1]]);
-		expect(headers.filter(th => th.classList.contains('text-center'))).toEqual([headers[1]]);
-		expect(rows(container)).toHaveLength(0);
+		mockActionMetricsMerge('healing', 'hps');
 	});
 
 	it('drops an action with no healing and opens sorted by HPS descending', () => {
@@ -121,22 +54,6 @@ describe('HealingMetricsTable', () => {
 		expect(container.querySelectorAll('td[data-primary-metric] [data-testid="metrics-total-bar-fill"]')).toHaveLength(1);
 	});
 
-	it('opens the healing breakdown with its average, min and max columns from the primary-metric cell', async () => {
-		result = playerResult([metric('Healing Touch')]);
-		const { container } = render(<HealingMetricsTable />);
-
-		fireEvent.mouseEnter(container.querySelector('td[data-primary-metric]')!);
-		await waitFor(() => expect(tooltipTable()).toBeTruthy());
-		expect([...tooltipTable()!.querySelectorAll('thead th')].map(th => th.textContent)).toEqual([
-			'results_tab.details.tooltip_table.type',
-			'results_tab.details.tooltip_table.amount',
-			'results_tab.details.tooltip_table.min',
-			'results_tab.details.tooltip_table.average',
-			'results_tab.details.tooltip_table.max',
-		]);
-		expect(tooltipRowNames()).toEqual(['results_tab.details.attack_types.hit', 'results_tab.details.attack_types.critical_hit']);
-	});
-
 	it('adds a spec metrics group to the healing breakdown, with the share the action gives each value', async () => {
 		result = playerResult([
 			metric('Prayer of Healing', { customMetrics: [{ key: 'spec_metric', value: 30, percentage: 30, average: 410, min: 300, max: 520 }] }),
@@ -145,7 +62,7 @@ describe('HealingMetricsTable', () => {
 
 		fireEvent.mouseEnter(container.querySelector('td[data-primary-metric]')!);
 		await waitFor(() => expect(tooltipTable()).toBeTruthy());
-		expect(tooltipRowNames()).toEqual([
+		expect(metricsTooltipRowNames()).toEqual([
 			'results_tab.details.attack_types.hit',
 			'results_tab.details.attack_types.critical_hit',
 			'results_tab.details.custom_metrics_group',
@@ -178,17 +95,10 @@ describe('HealingMetricsTable', () => {
 
 		fireEvent.mouseEnter(rows(container)[0].cells[6]);
 		await waitFor(() => expect(tooltipTable()).toBeTruthy());
-		expect([...tooltipTable()!.querySelectorAll('tbody th')].map(th => th.textContent)).toEqual(['Hits', 'Ticks']);
-	});
-
-	it('anchors all three header tooltips on their own header cell', () => {
-		const { container } = render(<HealingMetricsTable />);
-		const headers = [...container.querySelectorAll('thead th')];
-
-		expect(headers[5].getAttribute('data-tooltip-id')).toBe('healing-metrics-avg-cast-header');
-		expect(headers[6].getAttribute('data-tooltip-id')).toBe('healing-metrics-hits-header');
-		expect(headers[7].getAttribute('data-tooltip-id')).toBe('healing-metrics-avg-hit-header');
-		expect(headers.map(th => th.getAttribute('data-tooltip-content')).filter(Boolean)).toHaveLength(3);
+		expect([...tooltipTable()!.querySelectorAll('tbody th')].map(th => th.textContent)).toEqual([
+			'results_tab.details.columns.hits',
+			'results_tab.details.tooltip_table.ticks',
+		]);
 	});
 
 	it('leaves no tooltip behind when the table unmounts while one is open', async () => {

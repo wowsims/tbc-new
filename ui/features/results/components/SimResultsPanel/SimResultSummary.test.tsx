@@ -44,7 +44,6 @@ const player = {
 	tto: dist(30, 3),
 	chanceOfDeath: dist(1, 0.1),
 	secondsOomAvg: 0,
-	actionsPerMinute: () => 42,
 };
 
 let store: ReturnType<typeof createSimStore>;
@@ -86,7 +85,7 @@ describe('SimResultSummary', () => {
 		expect(new Set(diffs(container).map(diff => diff.getAttribute('data-sign')))).toEqual(new Set([null]));
 	});
 
-	it('colours a significant gain positive and carries the z score on the anchor', () => {
+	it('colours a significant gain positive and carries the significance on the anchor', () => {
 		act(() => results.setSimResult(result(1000)));
 		const { container } = mount(results);
 		act(() => fireEvent.click(container.querySelector('[data-testid="results-sim-set-reference"]')!));
@@ -116,6 +115,7 @@ describe('SimResultSummary', () => {
 
 		act(() => fireEvent.click(container.querySelector('[data-testid="results-sim-reference-swap"]')!));
 
+		// In percent of the reference, now the 1100 run.
 		const dps = container.querySelector('[data-metric="dps"] [data-testid="results-reference-diff"]')!;
 		expect(dps.textContent).toBe('-100.00 (9.09%)');
 		expect(dps.getAttribute('data-sign')).toBe('negative');

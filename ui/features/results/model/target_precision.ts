@@ -5,7 +5,7 @@ import { isPrecisionRun } from '@sim/settings/precision';
 import { formatToNumber, formatToPercent } from '@sim/utils/format';
 
 const formatPrecision = (value: number, digits = 2) => formatToNumber(value, { minimumFractionDigits: digits, maximumFractionDigits: digits });
-// A target keeps the decimals it was entered with, two to four.
+// A target keeps the decimals it was entered with, from the result line's two to the stat weights field's four.
 const targetDigits = (target: number) => Math.min(4, Math.max(2, (String(target).split('.')[1] ?? '').length));
 
 // A tick's total is a forecast of the run's end past the presim, and in a Target ± run only once its rule has decided and
@@ -23,17 +23,16 @@ export const finishedPrecisionLine = ({ request, result }: SimResult): string | 
 	});
 };
 
-/**
- * A Target ± run's ± against its target, in percent or in `unit`: the target alone before the first ±, and undefined
- * with no target. A running ± takes one decimal more than its target, so it reads as still above a target it rounds to.
- */
+// A running ± takes one decimal more than its target, so it reads as still above a target it rounds to.
+const precisionErrorText = (error: number, target: number) => formatPrecision(error, targetDigits(target) + 1);
+
+/** A Target ± run's ± and target, in percent or in `unit`. It is the target alone with no ± (0), and undefined with no target. */
 export const runningPrecisionLine = ({ precisionError, precisionTarget }: Pick<ProgressMetrics, 'precisionError' | 'precisionTarget'>, unit?: string) => {
 	if (!(precisionTarget > 0)) return undefined;
-	const digits = targetDigits(precisionTarget);
-	const target = formatPrecision(precisionTarget, digits);
+	const target = formatPrecision(precisionTarget, targetDigits(precisionTarget));
 	const key = unit === undefined ? 'sidebar.precision.running' : 'sidebar.precision.running_unit';
 	if (!(precisionError > 0)) return i18n.t(`${key}_target`, { target, unit });
-	return i18n.t(key, { error: formatPrecision(precisionError, digits + 1), target, unit });
+	return i18n.t(key, { error: precisionErrorText(precisionError, precisionTarget), target, unit });
 };
 
 /** Rounded down, so it reads 100% only at the end. */

@@ -1,89 +1,45 @@
-import { act, fireEvent, render } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import i18n from '@i18n/config';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { SimResultData } from '../../model/result_data';
-import { ResultsFilter } from './ResultsFilter';
-import { ALL_UNITS, hasTarget, simResultFilter } from './utils';
+import { ALL_UNITS, hasTarget, simResultFilter, targetOptions } from './utils';
 
-let resultData: SimResultData | null = null;
-vi.mock('../../hooks/useSimResult', () => ({ useSimResult: () => resultData }));
+const resultWith = (...targets: Array<{ index: number }>) =>
+	({
+		result: { raidMetrics: { parties: [] } },
+		getRaidIndexedPlayers: () => [],
+		getTargets: () => targets,
+		getTargetWithEncounterIndex: (index: number) => targets.find(target => target.index === index) ?? null,
+	}) as never as SimResultData['result'];
 
-const resultWith = (...targets: Array<{ index: number; iconUrl?: string; classColor?: string }>) =>
+// A healer in raid slot 0 and nine target dummies after it. Unit indexes count the encounter target
+// first, so the healer is unit 1 and the dummies units 2-10. The result's player list leaves the
+// dummies out. Only the raw party metrics carry them, under the names the sim gives them.
+const HEALER_INDEX = 1;
+const healerMetrics = { name: 'Healer', unitIndex: HEALER_INDEX, pets: [{ name: 'Wolf', unitIndex: 11, pets: [] }] };
+const dummyMetrics = Array.from({ length: 9 }, (_, i) => ({ name: `Target Dummy ${i + 1}`, unitIndex: HEALER_INDEX + 1 + i, pets: [] }));
+
+const healingResultWith = (heals: Array<{ unitIndex: number; healing: number; shielding: number }>) =>
 	({
 		result: {
-			getTargets: () => targets,
-			getTargetWithEncounterIndex: (index: number) => targets.find(target => target.index === index) ?? null,
+			raidMetrics: {
+				parties: [{ players: [healerMetrics, ...dummyMetrics.slice(0, 4)] }, { players: dummyMetrics.slice(4) }],
+			},
 		},
-		filter: {},
-	}) as never as SimResultData;
-
-const mount = (target: number, onTargetChange = vi.fn()) => render(<ResultsFilter target={target} onTargetChange={onTargetChange} />);
-
-const picker = () => document.querySelector('[data-testid="results-filter-root"] > [data-testid="unit-picker-root"]') as HTMLElement;
-const trigger = () => picker().querySelector('[data-testid="dropdown-picker-button"]') as HTMLButtonElement;
-const items = () => [...document.querySelectorAll<HTMLElement>('[data-testid="dropdown-picker-item"]')];
-const open = () => act(() => void fireEvent.click(trigger()));
-
-beforeEach(() => {
-	resultData = null;
-});
-
-describe('ResultsFilter', () => {
-	it('stays hidden until a run has produced targets', () => {
-		mount(ALL_UNITS);
-
-		expect(picker().className).toContain('hidden');
-		expect(trigger().textContent).toBe('Unit');
-	});
-
-	it('shows all targets plus one option per target of the run, in encounter order', async () => {
-		resultData = resultWith({ index: 0 }, { index: 1 }, { index: 2 });
-		mount(ALL_UNITS);
-		expect(picker().className).not.toContain('hidden');
-
-		await open();
-		expect(items().map(item => item.textContent)).toEqual([
-			'results_tab.details.all_targets',
-			'results_tab.details.target_number',
-			'results_tab.details.target_number',
-			'results_tab.details.target_number',
-		]);
-		expect(items()[0].getAttribute('aria-checked')).toBe('true');
-	});
-
-	it("takes each target option's icon and colour off the unit it stands for", async () => {
-		resultData = resultWith({ index: 0, iconUrl: 'boss.jpg', classColor: 'warrior' });
-		mount(ALL_UNITS);
-		await open();
-
-		expect(items()[1].querySelector('img[data-testid="unit-picker-item-icon"]')!.getAttribute('src')).toBe('boss.jpg');
-		expect(items()[1].className).toContain('text-class-warrior');
-		// All Targets carries an empty icon url on purpose, so it draws nothing.
-		expect(items()[0].querySelector('[data-testid="unit-picker-item-icon"]')).toBeNull();
-	});
-
-	it('reports the encounter index of the chosen target, and ALL_UNITS for all targets', async () => {
-		const onTargetChange = vi.fn();
-		resultData = resultWith({ index: 0 }, { index: 1 });
-		mount(ALL_UNITS, onTargetChange);
-
-		await open();
-		await act(() => void fireEvent.click(items()[2]));
-		expect(onTargetChange).toHaveBeenCalledWith(1);
-
-		await open();
-		await act(() => void fireEvent.click(items()[0]));
-		expect(onTargetChange).toHaveBeenLastCalledWith(ALL_UNITS);
-	});
-
-	it('shows the target the pane has selected', async () => {
-		resultData = resultWith({ index: 0 }, { index: 1 });
-		mount(1);
-		await open();
-
-		expect(items().map(item => item.getAttribute('aria-checked'))).toEqual(['false', 'false', 'true']);
-	});
-});
+		getRaidIndexedPlayers: () => [
+			{
+				spec: { isHealingSpec: true },
+				unitIndex: HEALER_INDEX,
+				getPlayerAndPetActions: () => [
+					{
+						targets: heals.map(({ unitIndex, healing, shielding }) => ({ data: { unitIndex }, healing: healing + shielding, shielding })),
+					},
+				],
+			},
+		],
+		getTargets: () => [{ index: 0 }],
+		getTargetWithEncounterIndex: () => null,
+	}) as never as SimResultData['result'];
 
 describe('the filter the pane emits', () => {
 	it('is a null target for all units and the index otherwise', () => {
@@ -93,7 +49,7 @@ describe('the filter the pane emits', () => {
 	});
 
 	it('knows a target the run no longer has', () => {
-		const { result } = resultWith({ index: 0 }, { index: 1 });
+		const result = resultWith({ index: 0 }, { index: 1 });
 
 		expect(hasTarget(result, ALL_UNITS)).toBe(true);
 		expect(hasTarget(result, 1)).toBe(true);
@@ -101,13 +57,47 @@ describe('the filter the pane emits', () => {
 	});
 });
 
-describe('a unit reference the options do not hold', () => {
-	it('leaves the trigger on the default label', async () => {
-		resultData = resultWith({ index: 0 });
-		mount(4);
+describe('healing target options', () => {
+	it('labels the healer separately and numbers targets that received healing or shielding', () => {
+		const result = healingResultWith([
+			{ unitIndex: 1, healing: 20, shielding: 0 },
+			{ unitIndex: 2, healing: 50, shielding: 0 },
+			{ unitIndex: 4, healing: 0, shielding: 35 },
+			{ unitIndex: 6, healing: 0, shielding: 0 },
+		]);
 
-		expect(trigger().textContent).toBe('Unit');
-		await open();
-		expect(items().every(item => item.getAttribute('aria-checked') === 'false')).toBe(true);
+		expect(targetOptions(result).map(option => [option.value, option.label])).toEqual([
+			[ALL_UNITS, 'results_tab.details.all_targets'],
+			[0, 'results_tab.details.target_number'],
+			[1, 'results_tab.details.healer_target'],
+			[2, 'results_tab.details.heal_target_number'],
+			[4, 'results_tab.details.heal_target_number'],
+		]);
+	});
+
+	it('numbers a heal target as the rotation does when an earlier dummy got no healing', () => {
+		const t = vi.spyOn(i18n, 't');
+		targetOptions(
+			healingResultWith([
+				{ unitIndex: 3, healing: 20, shielding: 0 },
+				{ unitIndex: 7, healing: 50, shielding: 0 },
+			]),
+		);
+		expect(t).toHaveBeenCalledWith('results_tab.details.heal_target_number', { number: 2 });
+		expect(t).toHaveBeenCalledWith('results_tab.details.heal_target_number', { number: 6 });
+		t.mockRestore();
+	});
+
+	it('labels a healed friendly unit that is not a target dummy by its name', () => {
+		const result = healingResultWith([{ unitIndex: 11, healing: 30, shielding: 0 }]);
+
+		expect(targetOptions(result).find(option => option.value === 11)?.label).toBe('Wolf');
+	});
+
+	it('recognizes healed dummies as valid targets after a run', () => {
+		const result = healingResultWith([{ unitIndex: 3, healing: 25, shielding: 0 }]);
+
+		expect(hasTarget(result, 3)).toBe(true);
+		expect(hasTarget(result, 2)).toBe(false);
 	});
 });

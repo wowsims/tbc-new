@@ -33,10 +33,10 @@ describe('RotationRow', () => {
 		expect(row.style.getPropertyValue('--row-h')).toBe('32');
 	});
 
-	it('asks to hide itself by key, and names the row in the button', () => {
+	it('asks to hide itself by key', () => {
 		const { container, onHide } = mount();
 		const hide = container.querySelector<HTMLButtonElement>('[data-testid="rotation-row-hide"]')!;
-		expect(hide.getAttribute('aria-label')).toBe('Hide Fire Bolt');
+		expect(hide.getAttribute('aria-label')).toBe('results_tab.details.timeline.hide_row_named');
 		expect(hide.querySelector('svg')!.dataset.icon).toBe('eye-slash');
 		fireEvent.click(hide);
 		expect(onHide).toHaveBeenCalledWith('cast:a');

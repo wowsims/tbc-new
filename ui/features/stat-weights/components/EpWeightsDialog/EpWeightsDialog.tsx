@@ -1,7 +1,8 @@
-import { PrecisionOptions, type PrecisionText } from '@features/components/PrecisionOptions';
+import { PrecisionOptions } from '@features/components/PrecisionOptions';
 import { showsEpRatios } from '@features/results/model/sim_results';
 import { runningReadout } from '@features/results/model/target_precision';
-import { ErrorOutcomeType, type StatWeightsResult } from '@generated/proto/api';
+import { StatFilterPopover, useStatFilter } from '@features/stat-filters';
+import { ErrorOutcomeType, type ProgressMetrics, type StatWeightsResult } from '@generated/proto/api';
 import { Stat } from '@generated/proto/common';
 import i18n from '@i18n/config';
 import { useSimHost, useSpecConfig } from '@sim/context/SimHostContext';
@@ -15,15 +16,24 @@ import { Stats, UnitStat } from '@sim/proto/stats';
 import { precisionRunnable } from '@sim/settings/precision';
 import { STAT_WEIGHTS_PRECISION_DEFAULTS, type StatWeightActionSettings } from '@sim/settings/stat_weight_settings';
 import { subscribePlayerField, subscribeStatWeightsChange } from '@sim/state/subscriptions';
+import { timeRemainingAtRate } from '@sim/utils/math';
 import { Button } from '@ui-kit/Button';
+import { ContentBlock } from '@ui-kit/ContentBlock';
 import { Dialog } from '@ui-kit/Dialog';
+import { DialogColumns } from '@ui-kit/DialogColumns';
 import { Icon } from '@ui-kit/Icon';
-import { ProgressTrackerDialog, type ProgressTrackerHandle, type ProgressTrackerState } from '@ui-kit/ProgressTrackerDialog';
+import {
+	ProgressTrackerDialog,
+	type ProgressTrackerHandle,
+	type ProgressTrackerProgress,
+	type ProgressTrackerState,
+	TimeLeft,
+} from '@ui-kit/ProgressTrackerDialog';
 import { toastManager } from '@ui-kit/Toast';
 import { Tooltip } from '@ui-kit/Tooltip';
 import { useCallback, useMemo, useRef, useState } from 'react';
 
-import { trackEvent } from '../../../../tracking/utils';
+import { trackEvent, trackSimOutcome } from '../../../../tracking/utils';
 import {
 	calculateEp,
 	combineScaledEpValues,
@@ -34,7 +44,7 @@ import {
 	runReferenceStat,
 	withWeighedStats,
 } from '../../model/ep_math';
-import { type EpStatSet, visibleEpUnitStats } from '../../model/ep_unit_stats';
+import { epFilterScope, type EpStatSet } from '../../model/ep_unit_stats';
 import { type StatsTableColumn, statsTableColumns } from '../../model/stats_table';
 import { SavedEpWeights } from '../SavedEpWeights';
 import { EpReferenceOptions } from './EpReferenceOptions';
@@ -44,7 +54,13 @@ import { EpWeightsTable } from './EpWeightsTable';
 import { StatsType } from './types';
 import { buildEpColumns, EP_TOOLTIP_ID } from './utils';
 
-const precisionText: PrecisionText = key => i18n.t(`sidebar.buttons.stat_weights.precision.${key}`);
+const precisionText = (key: string) => i18n.t(`sidebar.buttons.stat_weights.precision.${key}`);
+
+const trackerProgress = (metrics: ProgressMetrics, powerTools: boolean): ProgressTrackerProgress => ({
+	current: metrics.completedIterations,
+	total: metrics.totalIterations,
+	readout: runningReadout(metrics, powerTools, i18n.t('sidebar.buttons.stat_weights.modal.ep')),
+});
 
 export interface EpWeightsDialogProps {
 	open: boolean;
@@ -66,16 +82,17 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 	const epReferenceStat = individualConfig.epReferenceStat;
 	const epPseudoStats = useMemo(() => individualConfig.epPseudoStats || [], [individualConfig]);
 	const epStatSet = useMemo(() => ({ epStats, epPseudoStats }), [epStats, epPseudoStats]);
+	const scope = useMemo(() => epFilterScope(epStatSet), [epStatSet]);
+	const statFilter = useStatFilter('ep', scope);
 
 	const [statsType, setStatsType] = useState<StatsType>(StatsType.Ep);
-	const [showAllStats, setShowAllStats] = useState(false);
-	// The options live in the dialog body, which unmounts on close, so their read-back source is held here.
-	const options = useRef({ statsType: 0, showAllStats: false });
 	const [lastRun, setLastRun] = useState<{ result: StatWeightsResult; weighed: EpStatSet } | null>(null);
 	const [progress, setProgress] = useState<ProgressTrackerState>({ stage: 'initializing' });
 	const progressRef = useRef<ProgressTrackerHandle>(null);
 	const statProgressRef = useRef<EpStatProgressHandle>(null);
 	const powerTools = useUiStore('showPowerTools');
+	// When the run started and its iterations as last reported. Target ± moves the total as each round projects it.
+	const runCounts = useRef({ startedAt: 0, completed: 0, total: 0 });
 	const {
 		isRunning,
 		isAborting,
@@ -83,19 +100,21 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 		start: startStatWeights,
 	} = useStatWeights({
 		onProgress: metrics => {
-			// The result's message carries no counts, so the bar and the stats keep the last report until the dialog closes.
-			if (metrics.finalWeightResult) return;
-			// Every stat's lanes run in the same rounds and leave together at the count, so the lanes done would read 0 until
-			// the end: the bar counts the iterations and each stat shows its own progress below it. A Target ± run's title
-			// reads its widest EP ± against the target with power tools, and how far the run is without them.
-			progressRef.current?.setProgress({
-				title: runningReadout(metrics, powerTools, i18n.t('sidebar.buttons.stat_weights.modal.ep')),
-				current: metrics.completedIterations,
-				total: metrics.totalIterations,
-			});
-			statProgressRef.current?.setStats(metrics.weightStats);
+			// The result's message carries no counts and no ±, so the bar keeps the last report until the dialog closes.
+			if (!metrics.finalWeightResult) {
+				// Every stat's lanes run in the same rounds and leave together at the count, so the lanes done would read 0 until
+				// the end: the bar counts the iterations and each stat shows its own progress below it.
+				progressRef.current?.setProgress(trackerProgress(metrics, powerTools));
+				statProgressRef.current?.setStats(metrics.weightStats);
+			}
+			// The result and error reports carry no counts.
+			if (metrics.totalIterations) Object.assign(runCounts.current, { completed: metrics.completedIterations, total: metrics.totalIterations });
 		},
 	});
+	const secondsRemaining = () => {
+		const { startedAt, completed, total } = runCounts.current;
+		return timeRemainingAtRate((Date.now() - startedAt) / 1000, completed, total);
+	};
 
 	const simDisplayMetrics = useDisplayMetrics(sim);
 	// A gear planner never computes weights, so none of the computed columns apply: only the
@@ -145,7 +164,6 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 		[lastRun, dpsReferenceStat, hpsReferenceStat, tankReferenceStat],
 	);
 	const prevSimResult = useMemo(() => result ?? emptyStatWeightsResult(), [result]);
-	const stats = useMemo(() => visibleEpUnitStats(epStatSet, showAllStats), [epStatSet, showAllStats]);
 
 	const applyWeights = useCallback(
 		(newWeights: Stats) =>
@@ -220,8 +238,11 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 		trackEvent({ action: 'sim', category: 'stat_weights', label: 'calculate' });
 		if (isRunning) return;
 		setProgress({ stage: 'initializing' });
+		runCounts.current = { startedAt: Date.now(), completed: 0, total: 0 };
 
 		let result: StatWeightsResult | null = null;
+		let outcome: 'complete' | 'cancel' | 'error' = 'complete';
+		let failure: string | undefined;
 		const weighed = {
 			epStats: epStats.filter(stat => referenceStats.includes(stat) || !settings.isStatExcludedFromCalc(stat)),
 			epPseudoStats: epPseudoStats.filter(pseudoStat => !settings.isPseudoStatExcludedFromCalc(pseudoStat)),
@@ -245,18 +266,27 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 				},
 			});
 			if (result.error) {
-				if (result.error.type === ErrorOutcomeType.ErrorOutcomeAborted) toastManager.add({ variant: 'info', body: 'Statweight sim cancelled.' });
+				if (result.error.type === ErrorOutcomeType.ErrorOutcomeAborted) {
+					outcome = 'cancel';
+					toastManager.add({ variant: 'info', body: i18n.t('sidebar.buttons.stat_weights.modal.notifications.cancelled') });
+				} else {
+					outcome = 'error';
+					failure = result.error.message;
+				}
 				result = null;
 			}
 		} catch (error: any) {
 			console.error(error);
+			outcome = 'error';
+			failure = String(error?.message ?? error);
 			toastManager.add({
 				variant: 'error',
-				body: error?.message || 'Something went wrong calculating your stat weights. Reload the page and try again.',
+				body: error?.message || i18n.t('sidebar.buttons.stat_weights.modal.notifications.failed'),
 			});
 			result = null;
 		}
 
+		trackSimOutcome('stat_weights', outcome, runCounts.current.startedAt, failure);
 		if (!result) return;
 		setLastRun({ result, weighed });
 	}, [
@@ -280,7 +310,7 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 			open={open}
 			onOpenChange={handleOpenChange}
 			testId="ep-weights-menu"
-			size={showThreatMetrics ? 'xl' : 'lg'}
+			size="xl"
 			scrollContents
 			title={i18n.t('sidebar.buttons.stat_weights.modal.title')}
 			footer={
@@ -292,26 +322,8 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 					</Button>
 				)
 			}>
-			<div className="flex flex-col gap-4 lg:flex-row lg:items-start">
-				<div className="order-1 w-full lg:order-0">
-					<EpWeightsOptions options={options.current} onStatsTypeChange={setStatsType} onShowAllStatsChange={setShowAllStats} />
-					{!editOnly && (
-						<>
-							<EpReferenceOptions epStats={epStats} epReferenceStat={epReferenceStat} displayMetrics={displayMetrics} />
-							{powerTools && (
-								<PrecisionOptions
-									model={settings}
-									storeSubscribe={subscribeStatWeightsChange}
-									precisionMode={precision.precisionMode}
-									defaultIterations={defaultIterations}
-									idPrefix="ep-precision"
-									text={precisionText}
-									maxDecimalDigits={4}
-									disabled={isRunning}
-								/>
-							)}
-						</>
-					)}
+			<DialogColumns.Root>
+				<DialogColumns.Main>
 					<p>
 						{i18n.t('sidebar.buttons.stat_weights.modal.current_ep_description')}
 						{!editOnly && (
@@ -323,7 +335,7 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 					</p>
 					<EpWeightsTable
 						columns={visibleColumns}
-						stats={stats}
+						stats={statFilter.shown}
 						statsType={statsType}
 						result={result}
 						weighed={lastRun?.weighed}
@@ -338,12 +350,42 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 						showEpRatios={showEpRatios}
 						displayMetrics={displayMetrics}
 						showUpdateColumn={!editOnly}
+						statAction={<StatFilterPopover {...statFilter} ariaLabel={i18n.t('stat_filters.triggers.ep')} testId="ep-stat-filter" />}
 					/>
-				</div>
-				<div className="ui-ep-weights-sidebar order-0 min-w-42.5 lg:sticky lg:top-0 lg:z-sticky lg:order-1">
+					{!editOnly && <p className="mt-2 mb-0 text-muted">{i18n.t('sidebar.buttons.stat_weights.modal.simulated_step_description')}</p>}
+				</DialogColumns.Main>
+				<DialogColumns.Sidebar className="ui-ep-weights-sidebar">
 					<SavedEpWeights />
-				</div>
-			</div>
+					<ContentBlock config={{ header: { title: i18n.t('sidebar.buttons.stat_weights.modal.settings') } }}>
+						<div className="flex flex-col gap-4">
+							<div className="ui-ep-weights-settings-grid">
+								<EpWeightsOptions statsType={statsType} onStatsTypeChange={setStatsType} />
+							</div>
+							{!editOnly && (
+								<>
+									<EpReferenceOptions
+										dpsEpStats={epStats}
+										epReferenceStat={epReferenceStat}
+										dpsReferenceStat={dpsReferenceStat}
+										displayMetrics={displayMetrics}
+									/>
+									{powerTools && (
+										<PrecisionOptions
+											value={precision}
+											onChange={patch => settings.setPrecision(patch)}
+											defaultIterations={defaultIterations}
+											idPrefix="ep-precision"
+											text={precisionText}
+											maxDecimalDigits={4}
+											disabled={isRunning}
+										/>
+									)}
+								</>
+							)}
+						</div>
+					</ContentBlock>
+				</DialogColumns.Sidebar>
+			</DialogColumns.Root>
 			<Tooltip id={EP_TOOLTIP_ID} />
 			{isRunning && (
 				<ProgressTrackerDialog
@@ -354,6 +396,7 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 					state={progress}
 					hasProgressBar
 					belowBar={<HandleEpStatProgress ref={statProgressRef} nameOf={unitStat => UnitStat.fromIndex(unitStat).getFullName(player.getClass())} />}
+					afterElapsed={<TimeLeft secondsRemaining={secondsRemaining} />}
 					onCancel={onCancel}
 				/>
 			)}

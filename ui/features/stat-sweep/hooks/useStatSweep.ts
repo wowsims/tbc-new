@@ -54,8 +54,7 @@ export const useStatSweep = () => {
 		};
 	}, [player]);
 
-	// A sweep runs only while its dialog is mounted, so one does not keep simulating after the dialog closes or power tools
-	// are turned off.
+	// A sweep runs only while its dialog is mounted, so one does not keep simulating after power tools are turned off.
 	useEffect(
 		() => () => {
 			sim.runs.abort(SimRunKind.StatSweep).catch(console.error);

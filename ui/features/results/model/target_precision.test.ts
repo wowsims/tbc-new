@@ -1,10 +1,9 @@
-import { ProgressMetrics } from '@generated/proto/api';
 import i18n from '@i18n/config';
 import type { SimResult } from '@sim/proto/sim_result';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import english from '../../../../assets/locales/en/translation.json';
-import { finishedPrecisionLine, hasKnownTotal, runningPrecisionLine, runningReadout } from './target_precision';
+import { finishedPrecisionLine, runningPrecisionLine, runningReadout } from './target_precision';
 
 const run = (errorPct: number, targetErrorPct?: number) =>
 	({
@@ -32,14 +31,17 @@ describe('finishedPrecisionLine', () => {
 describe('runningPrecisionLine', () => {
 	beforeAll(() => i18n.addResourceBundle('en', 'translation', english, true, true));
 	afterAll(() => i18n.removeResourceBundle('en', 'translation'));
-	const line = (precisionError: number, precisionTarget: number) => runningPrecisionLine({ precisionError, precisionTarget });
+	const line = (precisionError: number, precisionTarget: number, unit?: string) => runningPrecisionLine({ precisionError, precisionTarget }, unit);
 
 	it('reads the target at the decimals it was entered with, two to four, and the ± at one more', () => {
 		expect(line(0.3125, 0.2)).toBe('±0.313% → 0.20%');
-		expect(line(0.01412, 0.0125)).toBe('±0.01412% → 0.0125%');
+		expect(line(1.234, 1, 'DPS')).toBe('±1.234 → 1.00 DPS');
+		expect(line(0.0141, 0.0125, 'EP')).toBe('±0.01410 → 0.0125 EP');
+		expect(line(0.00512, 0.004, 'EP')).toBe('±0.0051 → 0.004 EP');
 	});
 
 	it('reads the target alone before a ±, and nothing without a target', () => {
+		expect(line(0, 0.004, 'EP')).toBe('→ 0.004 EP');
 		expect(line(0, 0.2)).toBe('→ 0.20%');
 		expect(line(0.3, 0)).toBeUndefined();
 	});
@@ -70,20 +72,5 @@ describe('runningReadout', () => {
 	it('reads nothing for a run with no target, with power tools or without', () => {
 		expect(runningReadout(at(500, 1000, 0, 0), true)).toBeUndefined();
 		expect(runningReadout(at(500, 1000, 0, 0), false)).toBeUndefined();
-	});
-});
-
-describe('hasKnownTotal', () => {
-	const at = (progress: Partial<ProgressMetrics>) => hasKnownTotal(ProgressMetrics.create(progress));
-
-	it('knows the total of a fixed count past its presim', () => {
-		expect(at({ totalIterations: 12500 })).toBe(true);
-		expect(at({ totalIterations: 12500, presimRunning: true })).toBe(false);
-	});
-
-	it('knows a Target ± run’s total once its rule has a ± or its blocks forecast one, and not before', () => {
-		expect(at({ precisionTarget: 0.1 })).toBe(false);
-		expect(at({ precisionTarget: 0.1, projectedIterations: 4000 })).toBe(true);
-		expect(at({ precisionTarget: 0.1, precisionError: 0.2 })).toBe(true);
 	});
 });

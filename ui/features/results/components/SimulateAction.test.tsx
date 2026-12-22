@@ -46,7 +46,7 @@ describe('SimulateAction', () => {
 		expect(runIndividualSim).toHaveBeenCalledTimes(1);
 		expect(view.queryByTestId('dps-action')).toBeNull();
 		expect(view.getByTestId('sim-stop-action').textContent).toContain('sidebar.results.stop');
-		expect(view.getByTestId('sim-stop-action').classList.contains('ui-button-cancel')).toBe(true);
+		expect(view.getByTestId('sim-stop-action').getAttribute('data-variant')).toBe('cancel');
 		expect(view.getByTestId('sim-simulate-group').contains(view.getByTestId('sim-stop-action'))).toBe(true);
 		expect(cog(view).disabled).toBe(true);
 
