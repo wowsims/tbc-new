@@ -11,6 +11,7 @@ import {
 	BulkSimTimings,
 	ErrorOutcome,
 	ErrorOutcomeType,
+	PrecisionMetric,
 	ProgressMetrics,
 	RaidSimRequest,
 	RaidSimResult,
@@ -75,14 +76,31 @@ const bulkRequest = (candidates: number, seed = SEED) =>
 		topResults: 1,
 	});
 
+// The first player's metric `k` reads `k` · 100,000 above the raid's DPS, so each metric's values are its own.
+const playerValuesOf = (raidValues: number[], k: number) => ({ allValues: raidValues.map(value => value + k * 100_000) });
+
 // A block's values name its lane and round.
 const blockResult = (request: RaidSimRequest) => {
 	const iterations = request.simOptions!.iterations;
+	const values = valuesOf(laneOf(request), roundOf(request, SEED), iterations);
 	return RaidSimResult.create({
 		iterationsDone: iterations,
 		raidMetrics: {
-			dps: { avg: 1, allValues: valuesOf(laneOf(request), roundOf(request, SEED), iterations) },
-			parties: [{ players: [{ name: 'x' }] }],
+			dps: { avg: 1, allValues: values },
+			parties: [
+				{
+					players: [
+						{
+							name: 'x',
+							dps: playerValuesOf(values, 1),
+							hps: playerValuesOf(values, 2),
+							threat: playerValuesOf(values, 3),
+							dtps: playerValuesOf(values, 4),
+							tmi: playerValuesOf(values, 5),
+						},
+					],
+				},
+			],
 		},
 	});
 };
@@ -328,6 +346,24 @@ describe('runConcurrentBulkSim', () => {
 			[2, 0],
 		]);
 		expect(overlaps()).toBe(0);
+	});
+
+	// As Extract in sim/core/bulk/ranking.go: the raid's DPS for DPS, else the first player's metric.
+	it.each([
+		[PrecisionMetric.PrecisionMetricDps, 0],
+		[PrecisionMetric.PrecisionMetricHps, 2],
+		[PrecisionMetric.PrecisionMetricTps, 3],
+		[PrecisionMetric.PrecisionMetricDtps, 4],
+		[PrecisionMetric.PrecisionMetricTmi, 5],
+	])('sends the session the values of the metric the request ranks on (%i)', async (rankingMetric, k) => {
+		const { workerPool, decideCalls } = makePool(2, threeRounds);
+		await runConcurrentBulkSim({ ...bulkRequest(3), rankingMetric }, workerPool, () => {}, newSignals());
+
+		const [{ request }] = decideCalls;
+		for (const block of request.blocks) {
+			const raid = valuesOf(block.lane, request.round, 100);
+			expect(block.values).toEqual(k ? playerValuesOf(raid, k).allValues : raid);
+		}
 	});
 
 	it('draws a seed for a request without one and runs every block and the session on it', async () => {
