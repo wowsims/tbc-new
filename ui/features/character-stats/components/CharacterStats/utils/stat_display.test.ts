@@ -47,6 +47,23 @@ describe('statDisplayString, defense rating', () => {
 	});
 });
 
+describe('statDisplayString, speed multipliers', () => {
+	const melee = UnitStat.fromPseudoStat(PseudoStat.PseudoStatMeleeSpeedMultiplier);
+	const ranged = UnitStat.fromPseudoStat(PseudoStat.PseudoStatRangedSpeedMultiplier);
+	const multiplier = (unitStat: UnitStat, value: number) => new Stats().withPseudoStat(unitStat.getPseudoStat(), value);
+
+	it('reads a total as a signed percentage over 1', () => {
+		expect(show(multiplier(melee, 1.3), melee, true)).toBe('+30.00%');
+		expect(show(multiplier(melee, 1), melee, true)).toBe('+0.00%');
+		expect(show(multiplier(ranged, 0.9), ranged, true)).toBe('-10.00%');
+	});
+
+	it('reads a stage delta without the base stage as the change itself', () => {
+		expect(show(multiplier(melee, 0.1), melee)).toBe('+10.00%');
+		expect(show(multiplier(ranged, 0), ranged)).toBe('+0.00%');
+	});
+});
+
 describe('statDisplayString, TBC-only stats', () => {
 	it('scales block value by the block-value multiplier pseudo stat', () => {
 		const stats = new Stats().withStat(Stat.StatBlockValue, 100).withPseudoStat(PseudoStat.PseudoStatBlockValueMultiplier, 1.3);
