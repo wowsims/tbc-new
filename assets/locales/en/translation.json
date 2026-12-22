@@ -2749,7 +2749,7 @@
 			"error_problems": "The SIML does not read:",
 			"error_empty": "The SIML holds nothing to import: no section and no talents line.",
 			"error_unknown_type": "The rotation's type is unknown: write type apl, simple or auto, or leave the type line out.",
-			"error_nothing_here": "The SIML holds only the encounter, which this page does not import.",
+			"error_nothing_here": "The SIML holds only an encounter or an Upgrades selection, which this page does not import.",
 			"warning_spec": "This SIML is written for spec {{file}}, and this page is for spec {{page}}. It was imported anyway.",
 			"warnings": "The SIML was imported, with warnings:"
 		},
@@ -2813,7 +2813,7 @@
 		},
 		"pawn_ep": {
 			"title": "Pawn EP Export",
-			"description": "Export EP weights for Pawn addon.",
+			"description": "Export EP weights for the <site>Pawn</site> addon.",
 			"instructions": "Copy the Pawn string below and import it into your Pawn addon.",
 			"copy_button": "Copy",
 			"copy_tooltip": "Copy to clipboard"
