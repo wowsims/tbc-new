@@ -9,12 +9,29 @@
 		"home": {
 			"title": "WoWSims - The Burning Crusade",
 			"description": "A powerful simulation tool for World of Warcraft: The Burning Crusade",
-			"welcomeDescription": "Welcome to WoWSims - The Burning Crusade! This is a community-driven project to provide class and raid simulations for World of Warcraft® The Burning Crusade Classic together with the leading theorycrafters and class representatives."
+			"heading": "<expansion>The Burning Crusade</expansion> Simulations",
+			"allSpecs": "All Specializations",
+			"welcomeDescription": "Welcome to <brand>WoWSims</brand> - <expansion>The Burning Crusade</expansion>! This is a community-driven project to provide class and raid simulations for <bold>World of Warcraft® The Burning Crusade Classic</bold> together with the leading theorycrafters and class representatives."
 		},
 		"header": {
 			"wowsims": "WoWSims",
-			"expansion": "The Burning Crusade",
-			"supportDevs": "Support our devs"
+			"subtitle": "World of Warcraft Simulations",
+			"discord": "Discord",
+			"github": "GitHub",
+			"addon": "Download the WoWSims Exporter addon",
+			"patreon": "Become a Patron!"
+		},
+		"actions": {
+			"discord": "Join our Discord",
+			"github": "Contribute on GitHub",
+			"addon": "Get the Exporter addon"
+		},
+		"footer": {
+			"copyright": "© {{startYear}}-{{year}} {{holder}}",
+			"disclaimer": "A fan-made project, not affiliated with Blizzard Entertainment.",
+			"sims": "Sims",
+			"addon": "Addon",
+			"patreon": "Patreon"
 		}
 	},
 	"common": {
@@ -2863,11 +2880,13 @@
 			"title": "Addon Import",
 			"description": "Import settings from the",
 			"addon_link": "WoWSims Exporter In-Game Addon",
-			"feature_description": "This feature imports gear, race, talents, and professions. It does NOT import buffs, debuffs, consumes, rotation, or custom stats.",
+			"feature_description": "This feature imports gear, race, talents, professions and rotation. The class is required, and anything missing from the pasted text keeps its current value. It does NOT import buffs, debuffs, consumes, or custom stats.",
 			"instructions": "To import, paste the output from the addon below and click, 'Import'.",
 			"upload_button": "Upload File",
 			"import_button": "Import",
 			"error_invalid_export": "Please use a valid Addon export.",
+			"error_nothing_to_import": "The pasted text has no gear, race, talents, professions or rotation to import.",
+			"error_invalid_rotation": "The rotation in the pasted text is not a valid rotation.",
 			"outdated": "Addon is not up to date. Addon version : '{{version}}', Latest version : '{{latest}}'"
 		},
 		"siml": {
@@ -2908,6 +2927,12 @@
 			"instructions": "To import, paste the output from the site's export option below and click, 'Import'.",
 			"error_invalid_export": "Please use a valid Sixty Upgrades export.",
 			"removed_random_suffixes": "Sixty Upgrades currently exports the wrong Random Suffixes. We have removed the random suffix on the following item(s):"
+		},
+		"link": {
+			"title": "Import from link",
+			"description": "This link changes the settings below. Tick what to import.",
+			"import_button": "Import",
+			"cancel_button": "Cancel"
 		},
 		"menu": {
 			"addon": "Addon",

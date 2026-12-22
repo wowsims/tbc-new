@@ -14,7 +14,7 @@ export const BATCH_EXPORT_CATEGORY_OPTION: CategoryOption = {
 	labelTooltip: i18n.t('export.categories.batch.tooltip'),
 };
 
-export const EXPORT_CATEGORY_OPTIONS: ReadonlyArray<CategoryOption> = [
+export const CATEGORY_OPTIONS: ReadonlyArray<CategoryOption> = [
 	{
 		category: SimSettingCategories.Gear,
 		label: i18n.t('export.categories.gear.label'),
@@ -50,7 +50,18 @@ export const EXPORT_CATEGORY_OPTIONS: ReadonlyArray<CategoryOption> = [
 		label: i18n.t('export.categories.encounter.label'),
 		labelTooltip: i18n.t('export.categories.encounter.tooltip'),
 	},
+	{
+		category: SimSettingCategories.UISettings,
+		label: i18n.t('export.categories.ui_settings.label'),
+		labelTooltip: i18n.t('export.categories.ui_settings.tooltip'),
+	},
+	BATCH_EXPORT_CATEGORY_OPTION,
 ];
+
+// The exporter never offers the UI settings, though a hand-written link can hold them.
+export const EXPORT_CATEGORY_OPTIONS: ReadonlyArray<CategoryOption> = CATEGORY_OPTIONS.filter(
+	option => option.category !== SimSettingCategories.UISettings && option.category !== SimSettingCategories.Batch,
+);
 
 export const defaultExportCategories = (ticked = LINK_DEFAULT_CATEGORIES): ExportCategories =>
 	Object.fromEntries(

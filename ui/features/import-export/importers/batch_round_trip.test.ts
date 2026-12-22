@@ -9,11 +9,13 @@ import { PriestOptions_Armor } from '@generated/proto/priest';
 import { BulkEnchantPreset, IndividualSimSettings, SimlParseResult, type SimlPrintRequest, SimlPrintResult, UIDatabase } from '@generated/proto/ui';
 import { SimSettingCategories } from '@sim/constants/sim_settings';
 import { bulkState, seedBulkSettings } from '@sim/settings/bulk_settings';
+import { LinkImportPrompt } from '@sim/state/link_import_prompt';
 import { loadIndividualSettings } from '@sim/state/persistence';
 import { decodeLinkHash, encodeLinkHash } from '@sim/state/sim_links';
 import type { BulkMode } from '@sim/state/sim_store';
 import { makeIndividualSim, serveDatabase } from '@testing/sim/individual_sim';
 import { memoryEnv } from '@testing/sim/memory_env';
+import { acceptAll } from '@testing/sim/stat_filters';
 import { makeUIItem } from '@testing/storybook/fixtures/protos';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
@@ -126,13 +128,16 @@ const load = (built: Awaited<ReturnType<typeof batchSim>>, env: ReturnType<typeo
 		fromProto(settings, categories);
 	};
 	const stored = { load: vi.fn() };
+	const linkImport = new LinkImportPrompt();
 	loadIndividualSettings(built.host as never, {
+		linkImport,
 		storageKey: 'key',
 		player: built.player,
 		autosaveSubscribe: () => () => {},
 		statWeightSettings: stored as never,
 		statSweepSettings: stored as never,
 	});
+	acceptAll(linkImport);
 	expect(env.storage.getItem('key')).not.toBeNull();
 };
 

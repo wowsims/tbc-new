@@ -14,6 +14,7 @@ const constructedHeaders: Array<Element | null> = [];
 const constructedMains: Array<Element | null> = [];
 vi.mock('./individual_sim_ui', async () => {
 	const { SidebarRegistry } = await import('@app/sidebar_registry');
+	const { LinkImportPrompt } = await import('@sim/state/link_import_prompt');
 	const { CrashReportOpener } = await import('./crash_report_opener');
 	return {
 		SimHostObject: class {
@@ -28,6 +29,7 @@ vi.mock('./individual_sim_ui', async () => {
 			readonly warnings = {} as never;
 			readonly raidSimResultsManager = {} as never;
 			readonly crashReport = new CrashReportOpener();
+			readonly linkImport = new LinkImportPrompt();
 			constructor(dom: { root: HTMLElement }) {
 				constructions.push(dom);
 				constructedHeaders.push(dom.root.querySelector('[data-testid="sim-header"]'));

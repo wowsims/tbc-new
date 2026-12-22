@@ -27,8 +27,13 @@ export interface SimOnboardingProps {
  */
 export const SimOnboarding = ({ host, simReady }: SimOnboardingProps) => {
 	const renderTour = useCallback((run: TourRun) => host && <SimTour host={host} run={run} />, [host]);
-	return <OnboardingOutlet ready={simReady && !!host} autoOpen={!isDevMode()} renderTour={renderTour} />;
+	// A held sim link asks its question first, so the tour does not open over it.
+	const linkPending = useSyncExternalStore(host?.linkImport.subscribe ?? NO_SUBSCRIBE, host?.linkImport.getPending ?? NO_PENDING);
+	return <OnboardingOutlet ready={simReady && !!host && linkPending == null} autoOpen={!isDevMode()} renderTour={renderTour} />;
 };
+
+const NO_SUBSCRIBE = () => () => {};
+const NO_PENDING = () => null;
 
 const LOGO = '/tbc/assets/img/WoW-Simulator-Icon.png';
 

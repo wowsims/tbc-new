@@ -81,7 +81,7 @@ describe('WOWHEAD_GEAR_PLANNER_IMPORTER', () => {
 		await WOWHEAD_GEAR_PLANNER_IMPORTER.onImport(host, link({ level: 70, talents: '', items }));
 
 		const imported = vi.mocked(finishIndividualImport).mock.lastCall![1];
-		expect(imported.equipmentSpec.items).toMatchObject([
+		expect(imported.equipmentSpec!.items).toMatchObject([
 			{ id: 29011, enchant: 0, gems: [24027] },
 			{ id: 29012, enchant: 2982 },
 		]);

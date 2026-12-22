@@ -41,6 +41,10 @@
 
 	--color-brand: #e0a335;
 	--color-expansion: #23c88c;
+	--color-discord: #5865f2;
+	--color-discord-hover: #4752c4;
+	--color-landing-sheen-tint: rgb(255 250 235 / 0.3);
+	--color-landing-action-hover: color-mix(in srgb, var(--color-background) 75%, var(--color-white) 10%);
 
 	--color-muted: #dee2e6bf;
 	--color-link: #a5b1d6;

@@ -30,13 +30,19 @@ export const REPO_NEW_ISSUE_URL = `${REPO_URL}/issues/new`;
 export const REPO_CHOOSE_NEW_ISSUE_URL = `${REPO_NEW_ISSUE_URL}/choose`;
 export const DISCORD_URL = 'https://discord.gg/p3DgvmnDCS';
 export const ADDON_URL = 'https://www.curseforge.com/wow/addons/wowsimsexporter';
+export const GITHUB_ORG_URL = 'https://github.com/wowsims/';
+export const PATREON_URL = 'https://www.patreon.com/wowsims';
+
+export const WOWSIMS_URL = 'https://www.wowsims.com/';
+// The site list and footer content every WoWSims site shares, published by wowsims/wowsims.github.io
+export const VERSIONS_MANIFEST_URL = `${WOWSIMS_URL}versions.json`;
 
 export const SOCIALS = [
 	{ key: 'discord', href: DISCORD_URL, className: 'ui-social-link', icon: 'discord', tooltip: 'info.discord' },
 	{ key: 'github', href: REPO_URL, className: 'ui-social-link', icon: 'github', tooltip: 'info.github' },
 	{
 		key: 'patreon',
-		href: 'https://patreon.com/wowsims',
+		href: PATREON_URL,
 		className: 'ui-social-link',
 		icon: 'patreon',
 		tooltip: 'info.patreon',

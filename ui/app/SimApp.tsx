@@ -1,3 +1,4 @@
+import { LinkImportDialog } from '@features/import-export/components/LinkImportDialog';
 import { OnboardingProvider } from '@features/onboarding';
 import { EpWeightsDialog } from '@features/stat-weights/components/EpWeightsDialog';
 import { OpenEpWeightsContext } from '@features/stat-weights/hooks/useEpWeightsDialog';
@@ -59,6 +60,7 @@ export const SimApp = <SpecType extends Spec>({ player, def }: SimAppProps<SpecT
 						{simUI && (
 							<>
 								<CrashReportDialog opener={simUI.crashReport} />
+								<LinkImportDialog prompt={simUI.linkImport} />
 								<EpWeightsDialog open={epWeightsOpen} onOpenChange={setEpWeightsOpen} settings={simUI.statWeightActionSettings} />
 								<SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} host={simUI} />
 							</>

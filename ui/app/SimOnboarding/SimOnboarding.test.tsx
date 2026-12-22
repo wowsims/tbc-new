@@ -3,6 +3,7 @@
 import { OnboardingProvider, useOnboardingRestart } from '@features/onboarding';
 import { ResultsPanelStore } from '@features/results/components/SimResultsPanel/results_panel_store';
 import { Emitter } from '@sim/state/events';
+import { LinkImportPrompt } from '@sim/state/link_import_prompt';
 import { memoryEnv } from '@testing/sim/memory_env';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -21,10 +22,10 @@ const RestartButton = () => (
 	</button>
 );
 
-const setup = () => {
+const setup = (linkImport = new LinkImportPrompt()) => {
 	const panel = new ResultsPanelStore();
 	const currentChangeEmitter = new Emitter();
-	const host = { resultsPanel: panel, raidSimResultsManager: { currentChangeEmitter }, simDisabled: false } as never;
+	const host = { resultsPanel: panel, raidSimResultsManager: { currentChangeEmitter }, simDisabled: false, linkImport } as never;
 	render(
 		<OnboardingProvider storage={memoryEnv().storage} storageKey="tour">
 			<RestartButton />
@@ -73,5 +74,17 @@ describe('the tour', () => {
 			panel.addAbortButton(() => {});
 		});
 		expect(simulation()).toBe('idle');
+	});
+});
+
+describe('the tour and a held sim link', () => {
+	it('waits for the link prompt', () => {
+		const prompt = new LinkImportPrompt();
+		prompt.offer({ categories: [], resolve: () => prompt.clear() });
+		setup(prompt);
+		expect(screen.queryByTestId('tour')).toBeNull();
+
+		act(() => prompt.getPending()!.resolve(null));
+		expect(screen.getByTestId('tour')).toBeTruthy();
 	});
 });

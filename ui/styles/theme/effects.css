@@ -19,6 +19,7 @@
 	--radius-sm: --spacing(2);
 	--radius-md: --spacing(4);
 	--radius-lg: --spacing(6);
+	--radius-landing-card: 0.75rem;
 
 	--shadow-focus-ring: 0 0 0 0.25rem rgb(13 110 253 / 0.25);
 	--shadow-popup: 0 0.5rem 1rem rgb(0 0 0 / 0.15);
@@ -43,6 +44,8 @@
 }
 
 @theme static inline {
+	--animate-landing-rise-in: landing-rise-in 0.5s ease-out var(--ui-landing-rise-in-delay, 0ms) backwards;
+	--animate-landing-rise-in-slow: landing-rise-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) var(--ui-landing-rise-in-delay, 0ms) backwards;
 	--drop-shadow-glow-danger: 0 0 0.5rem var(--color-danger), 0 0 0.5rem var(--color-danger);
 	--drop-shadow-glow-link: 0 0 0.5rem var(--color-link);
 	--drop-shadow-icon-outline: 0 0 1px var(--color-black), 0 0 1px var(--color-black);
@@ -50,6 +53,7 @@
 	--shadow-glow-8: 0 0 8px;
 	--shadow-glow-10: 0 0 10px;
 	--shadow-glow-white-30: 0 0 10px --alpha(var(--color-white) / 30%);
+	--background-image-landing-sheen: linear-gradient(105deg, transparent 30%, var(--color-landing-sheen-tint) 50%, transparent 70%);
 	--background-image-sim: linear-gradient(var(--color-sim-backdrop), var(--color-sim-backdrop)), var(--theme-background-image);
 	--background-image-progress: linear-gradient(
 		90deg,
@@ -83,5 +87,12 @@
 
 	to {
 		background-position: -200% 0;
+	}
+}
+
+@keyframes landing-rise-in {
+	from {
+		opacity: 0;
+		transform: translateY(16px);
 	}
 }

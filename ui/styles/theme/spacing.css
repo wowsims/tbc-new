@@ -2,6 +2,11 @@
 	--spacing-page: --spacing(2);
 	--spacing-sidebar: --spacing(2);
 	--spacing-section: --spacing(8);
+	--spacing-landing-logo: 2.75rem;
+	--spacing-landing-badge: 1.75rem;
+	--spacing-landing-action-x: 1.25rem;
+	--spacing-landing-action-y: 0.65rem;
+	--spacing-landing-action-lift: 2px;
 	--spacing-floating-action-bar: calc(--spacing(10) + (var(--spacing) * 2 * 2) + 2px);
 	--spacing-popup-min-w: var(--container-popup);
 	--size-scrollbar: --spacing(1);
@@ -10,6 +15,7 @@
 	--grid-template-columns-label-value: 10ch 1fr;
 	--grid-template-columns-icon-triple: --spacing(16) repeat(3, 1fr);
 	--grid-template-columns-icon-fill: repeat(auto-fill, --spacing(16));
+	--grid-template-columns-landing-cards: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
 	--grid-template-rows-auto: auto;
 
 	--container-popup: 300px;
@@ -23,8 +29,8 @@
 	--container-tooltip: 15vw;
 	--container-tooltip-lg: 25vw;
 	--container-tooltip-dropdown: 35vw;
-	--container-landing-lg: 960px;
-	--container-landing-xxl: 1320px;
+	--container-landing: 1600px;
+	--container-landing-hero: 72rem;
 
 	--spacing-sim-header: --spacing(18);
 	--spacing-sim-dock: 0px;
