@@ -58,7 +58,17 @@ import {
 	WeaponType,
 } from '@generated/proto/common';
 import { SimDatabase, SimGem } from '@generated/proto/db';
-import { DatabaseFilters, RaidFilterOption, SavedSettings, SimSettings as SimSettingsProto, SourceFilterOption } from '@generated/proto/ui';
+import {
+	DatabaseFilters,
+	RaidFilterOption,
+	SavedSettings,
+	SimlParseRequest,
+	SimlParseResult,
+	SimlPrintRequest,
+	SimlPrintResult,
+	SimSettings as SimSettingsProto,
+	SourceFilterOption,
+} from '@generated/proto/ui';
 import { getLang } from '@i18n/locale_service';
 import { SimRequest } from '@worker/types';
 
@@ -842,6 +852,15 @@ export class Sim {
 			bulkSettings,
 		});
 		return await this.workerPool.bulkCandidates(request);
+	}
+
+	// SIML (sim/siml/SPEC.md), read and written by the sim.
+	simlParse(request: SimlParseRequest): Promise<SimlParseResult> {
+		return this.workerPool.simlParse(request);
+	}
+
+	simlPrint(request: SimlPrintRequest): Promise<SimlPrintResult> {
+		return this.workerPool.simlPrint(request);
 	}
 
 	// Stats for a hypothetical gear set, without touching the player's own current stats or

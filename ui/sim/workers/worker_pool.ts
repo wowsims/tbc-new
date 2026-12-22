@@ -37,6 +37,7 @@ import {
 	StatWeightsRequest,
 	StatWeightsResult,
 } from '@generated/proto/api';
+import { SimlParseRequest, SimlParseResult, SimlPrintRequest, SimlPrintResult } from '@generated/proto/ui';
 import { AsyncSimRequest, SimRequest, WorkerReceiveMessage, WorkerSendMessage } from '@worker/types';
 
 import { REPO_NAME } from '../constants/other';
@@ -294,6 +295,14 @@ export class WorkerPool {
 		return RaidSimResult.fromBinary(
 			await this.makeApiCall(SimRequest.raidSimResultCombinationClose, RaidSimResultCombinationCloseRequest.toBinary(request), workerIndex),
 		);
+	}
+
+	async simlParse(request: SimlParseRequest): Promise<SimlParseResult> {
+		return SimlParseResult.fromBinary(await this.makeApiCall(SimRequest.simlParse, SimlParseRequest.toBinary(request)));
+	}
+
+	async simlPrint(request: SimlPrintRequest): Promise<SimlPrintResult> {
+		return SimlPrintResult.fromBinary(await this.makeApiCall(SimRequest.simlPrint, SimlPrintRequest.toBinary(request)));
 	}
 
 	/**
