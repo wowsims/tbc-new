@@ -112,6 +112,14 @@ describe('ActionPicker', () => {
 		expect(document.querySelectorAll('[data-testid="apl-action-condition"]')).toHaveLength(1);
 	});
 
+	it('renders a saved schedule that holds no inner action', async () => {
+		setup(APLAction.fromJson({ schedule: {} }));
+		render(<ActionPicker player={player as never} config={configForRoot() as never} />);
+		await act(async () => {});
+
+		expect(roots()).toHaveLength(2);
+	});
+
 	it('renders no condition for the actions of a sequence', async () => {
 		setup(
 			APLAction.create({

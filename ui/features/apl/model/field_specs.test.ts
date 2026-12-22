@@ -1,4 +1,5 @@
 import {
+	APLAction,
 	APLActionItemSwap_SwapSet as ItemSwapSet,
 	APLValueAutoAttackType,
 	APLValueAutoSwingTime_SwingType as AutoSwingType,
@@ -118,13 +119,15 @@ describe('resolveField newValue defaults', () => {
 		expect(resolveField(actionIdFieldConfig('f', 'spells')).newValue()).toEqual(ActionID.create());
 	});
 
-	it('defaults value and action to a fresh APLValue carrying a uuid', () => {
-		const value = resolveField(valueFieldConfig('f')).newValue();
-		const action = resolveField(actionFieldConfig('f')).newValue();
-		expect(typeof value.uuid.value).toBe('string');
+	it('defaults value to a fresh APLValue carrying its own uuid', () => {
+		const { newValue } = resolveField(valueFieldConfig('f'));
+		const value = newValue();
 		expect(value.uuid.value.length).toBeGreaterThan(0);
-		expect(typeof action.uuid.value).toBe('string');
-		expect(value.uuid.value).not.toBe(action.uuid.value);
+		expect(newValue().uuid.value).not.toBe(value.uuid.value);
+	});
+
+	it('defaults action to an empty action', () => {
+		expect(resolveField(actionFieldConfig('f')).newValue()).toEqual(APLAction.create());
 	});
 
 	it('defaults eclipseType to LunarPhase', () => {
