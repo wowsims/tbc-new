@@ -8,6 +8,7 @@ import (
 )
 
 const ShoutExpirationThreshold = time.Second * 3
+const solariansSapphireID = 30446
 
 type ShoutHelperConfig struct {
 	ActionID           core.ActionID
@@ -16,6 +17,7 @@ type ShoutHelperConfig struct {
 	ThreatBonus        float64
 	AllyAuras          core.AuraArray
 	ExtraCastCondition core.CanCastCondition
+	AfterActivate      func(sim *core.Simulation)
 }
 
 func (warrior *Warrior) MakeShoutSpellHelper(config ShoutHelperConfig) *core.Spell {
@@ -47,6 +49,9 @@ func (warrior *Warrior) MakeShoutSpellHelper(config ShoutHelperConfig) *core.Spe
 			spell.FlatThreatBonus = core.TernaryFloat64(sim.CurrentTime > 0, config.ThreatBonus*5/float64(sim.Environment.ActiveTargetCount()), 0)
 			spell.CalcAndDealOutcome(sim, target, spell.OutcomeAlwaysHit)
 			config.AllyAuras.ActivateAllPlayers(sim)
+			if config.AfterActivate != nil {
+				config.AfterActivate(sim)
+			}
 		},
 
 		RelatedAuraArrays: config.AllyAuras.ToMap(),
@@ -74,6 +79,17 @@ func (warrior *Warrior) registerShouts() {
 		return aura
 	})
 
+	// The options add their bonus before the pull only. A worn Solarian's Sapphire adds it to every cast.
+	battleShoutValue := func(sim *core.Simulation) float64 {
+		isPrepull := sim.CurrentTime <= 0
+		return core.GetBattleShoutValue(
+			warrior.Talents.BoomingVoice,
+			commandingPresenceMultiplier,
+			(isPrepull && warrior.HasBsSolarianSapphire) || warrior.HasTrinketEquipped(solariansSapphireID),
+			isPrepull && warrior.HasBsT2,
+		)
+	}
+
 	warrior.BattleShout = warrior.MakeShoutSpellHelper(ShoutHelperConfig{
 		ActionID:    core.ActionID{SpellID: battleShoutRank.SpellID},
 		RageCost:    battleShoutRank.Cost,
@@ -81,9 +97,17 @@ func (warrior *Warrior) registerShouts() {
 		ThreatBonus: 69,
 		ExtraCastCondition: func(sim *core.Simulation, _ *core.Unit) bool {
 			aura := battleShoutAuras.Get(&warrior.Unit)
-			return !aura.IsActive() || aura.ExclusiveEffects[0].Priority <= core.GetBattleShoutValue(warrior.Talents.BoomingVoice, commandingPresenceMultiplier, warrior.HasBsSolarianSapphire, warrior.HasBsT2, sim.CurrentTime < 0)
+			return !aura.IsActive() || aura.ExclusiveEffects[0].Priority <= battleShoutValue(sim)
 		},
 		AllyAuras: battleShoutAuras,
+		AfterActivate: func(sim *core.Simulation) {
+			aura := battleShoutAuras.Get(&warrior.Unit)
+			effect := aura.ExclusiveEffects[0]
+			// Only ever raise it: without a default shout this is the external shout's aura, which can be stronger.
+			if value := battleShoutValue(sim); aura.IsActive() && effect.Priority < value {
+				effect.SetPriority(sim, value)
+			}
+		},
 	})
 
 	hasT6Tank2P := warrior.CouldHaveSetBonus(ItemSetOnslaughtArmor, 2)

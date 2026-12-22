@@ -413,7 +413,11 @@ func (war *Warrior) registerRampage() {
 	}
 
 	actionID := core.ActionID{SpellID: 30033}
-	validUntil := time.Duration(0)
+	// Before any crit, prepull time included, Rampage cannot be cast.
+	var validUntil time.Duration
+	war.RegisterResetEffect(func(_ *core.Simulation) {
+		validUntil = -core.NeverExpires
+	})
 
 	aura := core.MakeStackingAura(&war.Character, core.StackingStatAura{
 		Aura: core.Aura{
@@ -445,19 +449,16 @@ func (war *Warrior) registerRampage() {
 		},
 	})
 
-	spell := war.RegisterSpell(core.SpellConfig{
+	war.RegisterSpell(core.SpellConfig{
 		ActionID:       actionID,
 		ClassSpellMask: SpellMaskRampage,
 		Flags:          core.SpellFlagAPL,
 
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
-				NonEmpty: true,
+				GCD: core.GCDDefault,
 			},
-			CD: core.Cooldown{
-				Timer:    war.NewTimer(),
-				Duration: time.Second * 90,
-			},
+			IgnoreHaste: true,
 		},
 
 		RageCost: core.RageCostOptions{
@@ -469,16 +470,11 @@ func (war *Warrior) registerRampage() {
 		},
 
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
-			validUntil = 0
+			validUntil = sim.CurrentTime
 			aura.Activate(sim)
 			aura.AddStack(sim)
 		},
 
 		RelatedSelfBuff: aura.Aura,
-	})
-
-	war.AddMajorCooldown(core.MajorCooldown{
-		Type:  core.CooldownTypeDPS,
-		Spell: spell,
 	})
 }
