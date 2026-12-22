@@ -62,7 +62,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Sources: Story = {
 	play: async ({ args, canvasElement }) => {
-		await userEvent.click(within(canvasElement).getByRole('button', { name: 'bulk_tab.drops.results.view.items' }));
+		await userEvent.click(within(canvasElement).getByRole('button', { name: i18n.t('bulk_tab.drops.results.view.items') }));
 		await expect(args.onViewChange).toHaveBeenCalledWith('items');
 	},
 };
