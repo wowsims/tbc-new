@@ -79,8 +79,8 @@ line silently disables it.
 `@testing` is for tests alone. No lint rule stops production code from importing it, so review does.
 
 Check with `node -e "console.log(require('./tsconfig.json').compilerOptions.paths)"`. The same table
-is `UI_ALIASES` in `vite.config.mts` (inherited by the worker builds and spread into `vitest.config.mts`) and
-`resolve.alias` in `vite.harness.mts`. All three must agree; a mismatch shows up as a type-check that passes and a
+is `UI_ALIASES` in `vite.config.mts`, inherited by the worker builds and spread into `vitest.config.mts` and
+`.storybook/vite.config.ts`. The two must agree; a mismatch shows up as a type-check that passes and a
 build that cannot resolve.
 
 Node's `package.json` `imports` field was tried first and rejected: `tsc` under

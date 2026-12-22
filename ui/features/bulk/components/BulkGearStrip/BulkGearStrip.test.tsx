@@ -10,9 +10,9 @@ import { Stats } from '@sim/proto/stats';
 import { patchBulkState } from '@sim/settings/bulk_settings';
 import type { BulkSlice } from '@sim/state/sim_store';
 import { patchKeyed, PLAYER_FIELDS, seedKeyed, zeroVersions } from '@sim/state/sim_store';
-import { makeEquippedItem } from '@testing/fixtures/gear';
 import { renderWithHost } from '@testing/react';
 import { makeBulkPlayer } from '@testing/sim/bulk_player';
+import { makeEquippedItem } from '@testing/storybook/fixtures/gear';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 

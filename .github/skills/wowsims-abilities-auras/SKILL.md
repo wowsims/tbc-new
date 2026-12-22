@@ -78,7 +78,7 @@ How a talent is read (`ValueAt`, `FractionAt`, `MultiplierAt`, `ProcChanceAt`, `
   Improved Moonfire's two mods are `SpellMod_DamageDone_Flat` and `SpellMod_BonusCrit_Percent`.
 - **Read the ladder. Never multiply rank 1.** Improved Righteous Fury is 16/33/50 and Elemental Weapons 7/14/20.
 - **A talent that changes a spell is a spell mod on an aura** (`aura.AttachSpellMod(core.SpellModConfig{ClassMask, Kind,
-...})`). A permanent talent puts it on a permanent aura.
+  ...})`). A permanent talent puts it on a permanent aura.
 - **The talent's points come from the talents string**, parsed into the class's talents proto (`war.Talents.X`). The
   trees and their order are `ui/sim/talents/trees/*.json`, which `tools/database/gen_protos.go` generates.
 

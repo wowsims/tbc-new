@@ -4,9 +4,9 @@
 import { ProgressMetrics } from '@generated/proto/api';
 import i18n from '@i18n/config';
 import { createSimStore, patchSlice } from '@sim/state/sim_store';
-import { mockSubscriptions } from '@sim/testing';
 import { formatToNumber } from '@sim/utils/format';
 import { renderWithHost } from '@testing/react';
+import { mockSubscriptions } from '@testing/sim/subscriptions';
 import { act } from '@testing-library/react';
 import { Profiler } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

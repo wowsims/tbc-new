@@ -6,8 +6,8 @@ import type { Player } from '@sim/player/player';
 import { bulkState, seedBulkSettings } from '@sim/settings/bulk_settings';
 import { batch } from '@sim/state/batch';
 import type { BulkMode } from '@sim/state/sim_store';
-import { makeUIItem } from '@testing/fixtures/protos';
 import { makeIndividualSim, serveDatabase } from '@testing/sim/individual_sim';
+import { makeUIItem } from '@testing/storybook/fixtures/protos';
 import { toastManager } from '@ui-kit/Toast';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 

@@ -9,8 +9,8 @@ import type { Gear } from '@sim/proto/gear';
 import { Stats } from '@sim/proto/stats';
 import { stDevToConf95 } from '@sim/utils/math';
 import { ROUND_Z95 } from '@sim/wasm/rounds_constants_auto_gen';
-import { dropsResultsFixture } from '@testing/fixtures/bulk-drops';
-import { CURRENT_ROTATION_SETUP, CURRENT_SETTINGS_SETUP, CURRENT_TALENT_SETUP } from '@testing/sim/bulk_compare';
+import { CURRENT_ROTATION_SETUP, CURRENT_SETTINGS_SETUP, CURRENT_TALENT_SETUP } from '@testing/storybook/fixtures/bulk-compare';
+import { dropsResultsFixture } from '@testing/storybook/fixtures/bulk-drops';
 import { describe, expect, it } from 'vitest';
 
 import { bulkResultsCsv, bulkResultsCsvFileName } from './results_csv';

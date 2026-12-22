@@ -1,10 +1,9 @@
 import { Encounter as EncounterProto, InputType, PresetTarget, Target as TargetProto, TargetInput } from '@generated/proto/common';
+import type { Database } from '@sim/proto/database';
+import { Encounter } from '@sim/raid/encounter';
+import type { Sim } from '@sim/sim';
+import { createSimStore, type SimStore } from '@sim/state/sim_store';
 import { expect } from 'vitest';
-
-import type { Database } from '../proto/database';
-import type { Sim } from '../sim';
-import { createSimStore, type SimStore } from '../state/sim_store';
-import { Encounter } from './encounter';
 
 const STALE_INPUTS_BOSS_ID = 99999;
 

@@ -7,6 +7,8 @@ import type { Player } from '@sim/player/player';
 import { Gear } from '@sim/proto/gear';
 import { bulkState, loadStoredBulkDropsSettings, patchBulkState } from '@sim/settings/bulk_settings';
 import { patchKeyed, patchSlice, type SimStore } from '@sim/state/sim_store';
+import { stubMatchMedia } from '@testing/media';
+import { makeDropsPlayer } from '@testing/sim/bulk_player';
 import {
 	ALLIANCE_ITEM_ID,
 	BLACKBLADE,
@@ -27,10 +29,8 @@ import {
 	WARP_SPLINTER,
 	WEARABLE_ITEM_ID,
 	WORN_ITEM_ID,
-} from '@testing/fixtures/bulk-drops';
-import { makeEquippedItem } from '@testing/fixtures/gear';
-import { stubMatchMedia } from '@testing/media';
-import { makeDropsPlayer } from '@testing/sim/bulk_player';
+} from '@testing/storybook/fixtures/bulk-drops';
+import { makeEquippedItem } from '@testing/storybook/fixtures/gear';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

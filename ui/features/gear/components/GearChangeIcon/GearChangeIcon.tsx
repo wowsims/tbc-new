@@ -7,6 +7,7 @@ import { GameAnchor } from '@ui-kit/GameAnchor';
 import { useActionId } from '@ui-kit/hooks/useActionId';
 import { useActionIdWowheadDataset } from '@ui-kit/hooks/useActionIdWowheadDataset';
 import { useEquippedItemWowheadDataset } from '@ui-kit/hooks/useEquippedItemWowheadDataset';
+import { Icon } from '@ui-kit/Icon';
 import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
 import { useId, useMemo } from 'react';
 
@@ -82,7 +83,7 @@ export const GearChangeIcon = ({ slot, item, previousItem, showEnchant = false }
 							data-interactive={changed || undefined}
 							style={{ backgroundImage: `url(${getEmptyGemSocketIconUrl(socketColor)})` }}
 							{...(changed && gemName ? tooltipAnchorProps(`${tooltipId}-socket-${gemIdx}`) : {})}>
-							{changed && <i className="fas fa-exclamation-circle ui-gear-change-icon-gem-marker block" />}
+							{changed && <Icon name="circle-exclamation" className="ui-gear-change-icon-gem-marker block" />}
 						</div>
 					))}
 				</div>

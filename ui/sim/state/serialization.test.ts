@@ -1,13 +1,13 @@
 import { Player as PlayerProto } from '@generated/proto/api';
 import { Stat } from '@generated/proto/common';
 import { IndividualSimSettings, SimSettings } from '@generated/proto/ui';
+import { staleTargetInputsFixture } from '@testing/sim/target_inputs';
 import { describe, expect, it } from 'vitest';
 
 import { CURRENT_API_VERSION } from '../constants/other';
 import { SimSettingCategories } from '../constants/sim_settings';
 import type { Player } from '../player/player';
 import { Stats } from '../proto/stats';
-import { staleTargetInputsFixture } from '../raid/testing';
 import type { Sim } from '../sim';
 import {
 	applyIndividualSimSettings,

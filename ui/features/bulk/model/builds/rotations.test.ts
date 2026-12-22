@@ -2,9 +2,9 @@ import { APLRotation, APLRotation_Type as APLRotationType } from '@generated/pro
 import { SavedRotation } from '@generated/proto/ui';
 import type { PresetRotation } from '@sim/presets/types';
 import type { IndividualSimHost } from '@sim/sim_host';
+import { makeBulkPlayer } from '@testing/sim/bulk_player';
 import { describe, expect, it, vi } from 'vitest';
 
-import { makeBulkPlayer } from '../../../../testing/sim/bulk_player';
 import { bulkRotationEntries, pickableBulkRotations } from './rotations';
 
 vi.mock('@i18n/config', () => ({

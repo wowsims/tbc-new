@@ -12,9 +12,15 @@ import type { BulkEncounterResults, BulkGearSetup, BulkRankedResult } from '@sim
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import { Gear } from '@sim/proto/gear';
 import { Stats } from '@sim/proto/stats';
-import { makeEquippedItem } from '@testing/fixtures/gear';
-import { makeUIEnchant } from '@testing/fixtures/protos';
-import { compareGearSet, CURRENT_ROTATION_SETUP, CURRENT_SETTINGS_SETUP, CURRENT_TALENT_SETUP, makeBulkCompareHost } from '@testing/sim/bulk_compare';
+import {
+	compareGearSet,
+	CURRENT_ROTATION_SETUP,
+	CURRENT_SETTINGS_SETUP,
+	CURRENT_TALENT_SETUP,
+	makeBulkCompareHost,
+} from '@testing/storybook/fixtures/bulk-compare';
+import { makeEquippedItem } from '@testing/storybook/fixtures/gear';
+import { makeUIEnchant } from '@testing/storybook/fixtures/protos';
 import { render, screen, within } from '@testing-library/react';
 import { PortalContainerContext } from '@ui-kit/hooks/usePortalContainer';
 import { describe, expect, it } from 'vitest';

@@ -1,9 +1,9 @@
 import { PrecisionMetric } from '@generated/proto/api';
 import { ArmorType, ItemSlot } from '@generated/proto/common';
 import { BulkEnchantPresets, BulkEnchantPresetSelection, BulkRankingMetrics, BulkTopResults, DatabaseFilters } from '@generated/proto/ui';
+import { memoryEnv } from '@testing/sim/memory_env';
 import { describe, expect, it } from 'vitest';
 
-import { memoryEnv } from '../../testing/sim/memory_env';
 import type { Player } from '../player/player';
 import { PlayerSpecs } from '../player/specs';
 import { specStorageKey } from '../state/storage_keys';

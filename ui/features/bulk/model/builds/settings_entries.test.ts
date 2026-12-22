@@ -15,9 +15,9 @@ import {
 import { SavedSettings } from '@generated/proto/ui';
 import { Stats } from '@sim/proto/stats';
 import type { IndividualSimHost } from '@sim/sim_host';
+import { makeBulkPlayer } from '@testing/sim/bulk_player';
 import { describe, expect, it, vi } from 'vitest';
 
-import { makeBulkPlayer } from '../../../../testing/sim/bulk_player';
 import { pickableBulkSettings, settingsContentKey } from './settings_entries';
 
 // The stub host has none of the getters the live settings are read from, so an item swap preset reads them as the

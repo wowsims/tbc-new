@@ -4,10 +4,10 @@ import type { PresetGear } from '@sim/presets/types';
 import type { Gear } from '@sim/proto/gear';
 import { Stats } from '@sim/proto/stats';
 import type { IndividualSimHost } from '@sim/sim_host';
+import { makeBulkPlayer } from '@testing/sim/bulk_player';
+import { compareGearSet } from '@testing/storybook/fixtures/bulk-compare';
 import { describe, expect, it, vi } from 'vitest';
 
-import { compareGearSet } from '../../../../testing/sim/bulk_compare';
-import { makeBulkPlayer } from '../../../../testing/sim/bulk_player';
 import { bulkGearSets, pickableBulkGearSets } from './gear_sets';
 
 vi.mock('@i18n/config', () => ({ default: { t: (key: string) => key } }));

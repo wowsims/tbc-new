@@ -22,9 +22,9 @@ import {
 	UnitMetrics,
 } from '@generated/proto/api';
 import { Encounter } from '@generated/proto/common';
+import { advancingClock, heldBlockPool, roundOf, settle } from '@testing/sim/held_blocks';
 import { describe, expect, it, vi } from 'vitest';
 
-import { advancingClock, heldBlockPool, roundOf, settle } from '../../testing/sim/held_blocks';
 import { newSignals } from '../sim_signal_manager';
 import type { WorkerPool } from '../workers/worker_pool';
 import { runConcurrentStatWeights } from './stat_weights';

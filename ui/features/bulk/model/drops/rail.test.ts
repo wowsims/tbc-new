@@ -11,7 +11,7 @@ import {
 	PATHALEON,
 	SARANNIS,
 	WARP_SPLINTER,
-} from '@testing/fixtures/bulk-drops';
+} from '@testing/storybook/fixtures/bulk-drops';
 import { describe, expect, it, vi } from 'vitest';
 
 import { DROPS_RAIL_ALL, dropsOtherSources, dropsRailGroups, dropsRailKeys, dropsRailParents, type DropsRailState } from './rail';

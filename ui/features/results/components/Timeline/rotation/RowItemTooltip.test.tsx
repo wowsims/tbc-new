@@ -1,6 +1,7 @@
 import { ResourceType } from '@generated/proto/spell';
 import { SimHostProvider } from '@sim/context/SimHostContext';
-import { fakeHost, mockSubscriptions } from '@sim/testing';
+import { fakeHost } from '@testing/sim/fake_host';
+import { mockSubscriptions } from '@testing/sim/subscriptions';
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 

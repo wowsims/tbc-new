@@ -10,8 +10,8 @@ import { IndividualSimSettings, UIDatabase } from '@generated/proto/ui';
 import { SimSettingCategories } from '@sim/constants/sim_settings';
 import type { Player } from '@sim/player/player';
 import { bulkState, loadStoredBulkSettings, loadStoredEnchantPresets, seedBulkSettings } from '@sim/settings/bulk_settings';
-import { makeUIItem } from '@testing/fixtures/protos';
 import { makeIndividualSim, serveDatabase } from '@testing/sim/individual_sim';
+import { makeUIItem } from '@testing/storybook/fixtures/protos';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { createSettingsJson } from '../exporters/json';

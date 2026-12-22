@@ -42,7 +42,7 @@ export const SavedDataTransfer = <T,>({ type, label, storage, presets }: SavedDa
 		<>
 			<Menu
 				surface="menu"
-				trigger={<Icon name="cog" />}
+				trigger={<Icon name="gear" />}
 				triggerRender={<button type="button" className="ui-button-link ml-auto text-muted hover:text-link-hover" />}
 				triggerProps={{ 'aria-label': menuLabel, 'data-testid': 'saved-data-transfer-button', disabled: !ready, ...tooltipAnchorProps(tooltipId) }}
 				side="bottom"

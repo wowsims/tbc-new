@@ -42,7 +42,8 @@ ui/
   specs/<class>/<spec>/   spec data, presets. alias @specs. No html on disk: the one page at
                      ui/index_template.html is served (dev) and emitted (build) at every
                      /tbc/<class>/<spec>/ by tools/vite/spec_pages.mts
-  styles/            the one CSS entry (style.css), theme/ (tokens + the 17 spec themes, split by
+  styles/            main.css (the stylesheet body), style.css (the site's entry: main.css plus the
+                     @source not lines that keep stories and tests out of production), theme/ (tokens + the 17 spec themes, split by
                      type: colors.css, spacing.css, breakpoints.css, typography.css, effects.css,
                      z-index.css, vars.css, specs.css, imported via index.css),
                      base.css (element defaults), vendor.css (third-party-only selectors) — see
@@ -51,9 +52,13 @@ ui/
                      Its components are in app/landing/
   shared/            two browser helpers: page_boot.ts, pointer.ts (DOM helpers a component
                      reaches for are ui-kit/utils/dom.ts)
-  testing/           tailwind/ — the canonical-class and class-hook checkers, run as node scripts
+  testing/           tailwind/ — the canonical-class and class-hook checkers, run as node scripts;
+                     storybook/ — the story frame (decorators.tsx), the story fixtures, and
+                     stories.test.tsx, which mounts every *.stories.tsx in npm run test:unit
   types/             ambient .d.ts (i18n-loader.d.ts)
   index_template.html, tracking/   root, unchanged
+.storybook/          main.ts, vite.config.ts, preview.tsx, preview-head.html, manager.ts,
+                     storybook.css (the Storybook stylesheet entry) — at the repo root
 ```
 
 ## JSX
@@ -144,7 +149,8 @@ override banning `@app`/`@features`/`@ui-kit`/`@specs/**` (`@sim` is allowed).
 | `@i18n/*`      | `ui/i18n/*`      |
 
 Configured via `tsconfig.json` (`paths`) and `resolve.alias` in `vite.config.mts`
-(`getBaseConfig`, inherited by worker builds) and `vite.harness.mts`. Node's `package.json`
+(`getBaseConfig`, inherited by worker builds), which `vitest.config.mts` and
+`.storybook/vite.config.ts` spread too. Node's `package.json`
 `imports` field was tried first but rejected: `tsc` under `moduleResolution: "bundler"` does not
 resolve `#foo/*` subpaths (it only works under `node16`/`nodenext`, and even then requires an
 explicit extension on every specifier).

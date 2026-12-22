@@ -13,7 +13,7 @@ describe('TooltipButton', () => {
 		expect(button.getAttribute('data-testid')).toBe('tooltip-button');
 		expect(button.getAttribute('type')).toBe('button');
 		// `Icon` normalises the FA5 spelling `question-circle` into its FA6 name.
-		expect(button.querySelector('i')!.className).toContain('far fa-circle-question');
+		expect(button.querySelector('svg')!.dataset).toMatchObject({ icon: 'circle-question', prefix: 'far' });
 	});
 
 	it('takes its accessible name from a string tooltip, or from the label a rich tooltip comes with', () => {
@@ -29,7 +29,7 @@ describe('TooltipButton', () => {
 
 	it('takes another glyph, which the vanilla component hardcodes', () => {
 		render(<TooltipButton tooltip="Warning" icon="triangle-exclamation" iconStyle="solid" />);
-		expect(screen.getByRole('button').querySelector('i')!.className).toContain('fas fa-triangle-exclamation');
+		expect(screen.getByRole('button').querySelector('svg')!.dataset).toMatchObject({ icon: 'triangle-exclamation', prefix: 'fas' });
 	});
 
 	it('shows its tooltip on hover and nothing before', () => {

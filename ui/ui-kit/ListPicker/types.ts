@@ -1,3 +1,4 @@
+import type { IconName } from '@ui-kit/Icon';
 import type { InputConfig } from '@ui-kit/input';
 import type { ReactNode } from 'react';
 
@@ -13,7 +14,7 @@ export interface ListPickerActionsConfig {
 
 export interface ListPickerExtraAction {
 	className: string;
-	icon: string;
+	icon: IconName;
 	tooltip: string;
 	onClick: (index: number) => void;
 	shouldShow?: (index: number) => boolean;

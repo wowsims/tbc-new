@@ -1,9 +1,9 @@
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import { patchSlice } from '@sim/state/sim_store';
+import { BULK_COMPARE_BEST_ENTRIES, BULK_COMPARE_ENTRIES, makeBulkCompareHost } from '@testing/storybook/fixtures/bulk-compare';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { BULK_COMPARE_BEST_ENTRIES, BULK_COMPARE_ENTRIES, makeBulkCompareHost } from '../../../../testing/sim/bulk_compare';
 import { BulkCompareButton } from './BulkCompareButton';
 
 const mount = (powerTools: boolean, entries = BULK_COMPARE_ENTRIES) => {

@@ -1,7 +1,7 @@
 import { ItemType, Spec } from '@generated/proto/common';
 import { PlayerSpecs } from '@sim/player/specs';
 import { playerTalentStringToProto } from '@sim/talents/factory';
-import { fakeHost } from '@sim/testing';
+import { fakeHost } from '@testing/sim/fake_host';
 import { describe, expect, it, vi } from 'vitest';
 
 import { finishIndividualImport } from './finish_individual_import';

@@ -4,7 +4,7 @@ import { IndividualSimSettings } from '@generated/proto/ui';
 import i18n from '@i18n/config';
 import { SimSettingCategories } from '@sim/constants/sim_settings';
 import { Database } from '@sim/proto/database';
-import { fakeHost } from '@sim/testing';
+import { fakeHost } from '@testing/sim/fake_host';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { JSON_IMPORTER } from './json';

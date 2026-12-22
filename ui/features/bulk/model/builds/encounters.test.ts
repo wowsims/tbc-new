@@ -2,9 +2,9 @@ import { Encounter, Target } from '@generated/proto/common';
 import { BulkEncounterRef, SavedEncounter } from '@generated/proto/ui';
 import { bulkState, loadStoredBulkEncounters } from '@sim/settings/bulk_settings';
 import type { IndividualSimHost } from '@sim/sim_host';
+import { makeBulkPlayer } from '@testing/sim/bulk_player';
 import { describe, expect, it, vi } from 'vitest';
 
-import { makeBulkPlayer } from '../../../../testing/sim/bulk_player';
 import {
 	bulkEncounterList,
 	bulkEncounterRuns,

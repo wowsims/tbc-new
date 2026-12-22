@@ -10,7 +10,8 @@ const source = vi.hoisted(() => {
 	return { listeners, subscribed: 0, notify: () => listeners.forEach(listener => listener()) };
 });
 vi.mock('@sim/state/subscriptions', async () => {
-	const { mockSubscriptions, noopSubscribe } = await import('@sim/testing');
+	const { noopSubscribe } = await import('@testing/sim/fake_host');
+	const { mockSubscriptions } = await import('@testing/sim/subscriptions');
 	return mockSubscriptions(noopSubscribe, {
 		subscribePlayerChange: () => {
 			source.subscribed++;

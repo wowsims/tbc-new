@@ -1,6 +1,7 @@
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import { PlayerSpecs } from '@sim/player/specs/index';
-import { fakeHost, mockSubscriptions } from '@sim/testing';
+import { fakeHost } from '@testing/sim/fake_host';
+import { mockSubscriptions } from '@testing/sim/subscriptions';
 import { render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 

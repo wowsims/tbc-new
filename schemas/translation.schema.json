@@ -12322,6 +12322,16 @@
 				"types",
 				"refused"
 			]
+		},
+		"stat_filters": {
+			"type": "object",
+			"properties": {
+				"kept_tooltip": {
+					"type": "string"
+				}
+			},
+			"additionalProperties": false,
+			"required": ["kept_tooltip"]
 		}
 	},
 	"additionalProperties": false,
@@ -12341,7 +12351,8 @@
 		"info",
 		"onboarding",
 		"sidebar",
-		"saved_data_transfer"
+		"saved_data_transfer",
+		"stat_filters"
 	],
 	"$schema": "http://json-schema.org/draft-07/schema#",
 	"title": "Generated Schema",

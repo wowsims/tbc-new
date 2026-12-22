@@ -9,10 +9,10 @@ import { PlayerSpecs } from '@sim/player/specs';
 import { Gear } from '@sim/proto/gear';
 import { bulkState, loadStoredBulkDropsSettings } from '@sim/settings/bulk_settings';
 import { ROUND_DEFAULT_TARGET_ERROR_PCT } from '@sim/wasm/rounds_constants_auto_gen';
-import { dropSource } from '@testing/fixtures/bulk-drops';
-import { makeEquippedItem } from '@testing/fixtures/gear';
-import { makeUIItem } from '@testing/fixtures/protos';
 import { makeBulkPlayer } from '@testing/sim/bulk_player';
+import { dropSource } from '@testing/storybook/fixtures/bulk-drops';
+import { makeEquippedItem } from '@testing/storybook/fixtures/gear';
+import { makeUIItem } from '@testing/storybook/fixtures/protos';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { dropsDefaultFilters, dropsHiddenIds } from './filters';

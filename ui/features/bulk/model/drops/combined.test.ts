@@ -5,6 +5,7 @@ import type { TopGearResult } from '@sim/bulk/types';
 import { EquippedItem } from '@sim/proto/equipped_item';
 import { Gear } from '@sim/proto/gear';
 import { ROUND_Z95 } from '@sim/wasm/rounds_constants_auto_gen';
+import { CURRENT_ROTATION_SETUP, CURRENT_TALENT_SETUP } from '@testing/storybook/fixtures/bulk-compare';
 import {
 	BOTANICA,
 	DROPS_CURRENT_DPS,
@@ -18,9 +19,8 @@ import {
 	SARANNIS,
 	WARP_SPLINTER,
 	wearingFrom,
-} from '@testing/fixtures/bulk-drops';
-import { makeUIItem } from '@testing/fixtures/protos';
-import { CURRENT_ROTATION_SETUP, CURRENT_TALENT_SETUP } from '@testing/sim/bulk_compare';
+} from '@testing/storybook/fixtures/bulk-drops';
+import { makeUIItem } from '@testing/storybook/fixtures/protos';
 import { describe, expect, it } from 'vitest';
 
 import { rankEncounterResults } from '../results/results';

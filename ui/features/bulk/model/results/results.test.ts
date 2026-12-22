@@ -9,10 +9,10 @@ import { Gear } from '@sim/proto/gear';
 import { getGearKeyWithGems } from '@sim/proto/items';
 import { Stats } from '@sim/proto/stats';
 import type { IndividualSimHost } from '@sim/sim_host';
+import { compareGearSet, CURRENT_ROTATION_SETUP, CURRENT_SETTINGS_SETUP, CURRENT_TALENT_SETUP } from '@testing/storybook/fixtures/bulk-compare';
 import { toastManager } from '@ui-kit/Toast';
 import { beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 
-import { compareGearSet, CURRENT_ROTATION_SETUP, CURRENT_SETTINGS_SETUP, CURRENT_TALENT_SETUP } from '../../../../testing/sim/bulk_compare';
 import { rowGearLabel } from '../builds/gear_setups';
 import { type BulkFinishedRequest, bulkResultKey, equipAndToast, rankEncounterResults } from './results';
 

@@ -13,7 +13,7 @@ import {
 	MARK,
 	REIVER,
 	WORN_ITEM_ID,
-} from '@testing/fixtures/bulk-drops';
+} from '@testing/storybook/fixtures/bulk-drops';
 import { describe, expect, it } from 'vitest';
 
 import { DROPS_FILTER_ROWS, dropsDefaultFilters, dropsHiddenIds, dropsMatchesSearch } from './filters';

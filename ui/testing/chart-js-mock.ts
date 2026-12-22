@@ -4,7 +4,7 @@ export const fakeCharts: Array<unknown> = [];
  * A `chart.js` stand-in that builds nothing and records each chart it is asked for:
  *
  * ```ts
- * vi.mock('chart.js', async () => (await import('<relative path>/testing/chart_js_mock')).chartJsMock);
+ * vi.mock('chart.js', async () => (await import('@testing/chart-js-mock')).chartJsMock);
  * ```
  */
 export const chartJsMock = {

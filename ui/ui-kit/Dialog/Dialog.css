@@ -16,7 +16,12 @@
 	}
 
 	.ui-dialog {
-		@apply relative flex flex-col border border-surface-border bg-background bg-clip-padding outline-0 transition-transform duration-300 ease-out motion-reduce:transition-none;
+		@apply relative flex flex-col border border-surface-border bg-background bg-clip-padding text-sm outline-0 transition-transform duration-300 ease-out motion-reduce:transition-none max-lg:h-dvh max-lg:w-full max-lg:border-0;
+
+		.ui-field-label,
+		.ui-help-text {
+			@apply text-sm;
+		}
 
 		&[data-size='sm'] {
 			@apply max-w-modal-sm max-lg:max-w-modal-inset-w;
@@ -33,10 +38,14 @@
 		&[data-size='xl'] {
 			@apply max-w-modal-xl max-lg:max-w-modal-inset-w;
 		}
+
+		&[data-size='full'] {
+			@apply h-modal-inset-h w-modal-inset-w max-w-modal-inset-w;
+		}
 	}
 
 	.ui-dialog-header {
-		@apply mx-5 flex shrink-0 items-start border-b border-border py-5;
+		@apply mx-4 flex shrink-0 items-start border-b border-border py-4;
 	}
 
 	.ui-dialog-title {
@@ -44,7 +53,7 @@
 	}
 
 	.ui-dialog-close {
-		@apply z-modal-close -mt-2 -mr-1 -mb-2 ml-auto box-content flex h-[1em] w-[1em] items-center justify-center px-2 py-2 text-link transition-colors duration-150 ease-in-out;
+		@apply z-modal-close -mt-2 -mr-1 -mb-2 ml-auto box-content flex h-[1em] w-[1em] items-center justify-center px-2 py-2 text-base text-link transition-colors duration-150 ease-in-out;
 		@apply hover:text-white;
 
 		&:focus-visible {
@@ -53,20 +62,20 @@
 	}
 
 	.ui-dialog-body {
-		@apply relative flex flex-1 flex-col gap-5 p-5;
+		@apply @container relative flex flex-1 flex-col gap-4 p-4 max-lg:min-h-0 max-lg:overflow-y-auto;
 	}
 
 	.ui-dialog-footer {
-		@apply mx-5 flex shrink-0 flex-wrap items-center justify-end border-t border-border py-5;
+		@apply mx-4 flex shrink-0 flex-wrap items-center justify-end border-t border-border py-4;
 	}
 
 	.ui-dialog-top {
-		@apply mx-auto my-7;
+		@apply mx-auto my-(--modal-margin);
 		@apply data-ending-style:transform-(--modal-fade-transform) data-starting-style:transform-(--modal-fade-transform);
 	}
 
 	.ui-dialog-centered {
-		@apply top-1/2 left-1/2 m-0 -translate-x-1/2 -translate-y-1/2;
+		@apply top-1/2 left-1/2 m-0 -translate-x-1/2 -translate-y-1/2 max-lg:inset-0 max-lg:translate-none;
 	}
 
 	.ui-dialog-scroll {
@@ -74,10 +83,6 @@
 	}
 
 	.ui-dialog-header-flush {
-		@apply pt-5 pb-0;
-	}
-
-	.ui-dialog[data-size='full'] {
-		@apply h-modal-inset-h w-modal-inset-w max-w-none;
+		@apply pt-4 pb-0;
 	}
 }

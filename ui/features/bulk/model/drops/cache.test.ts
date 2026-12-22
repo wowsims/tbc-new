@@ -5,8 +5,8 @@ import type { TopGearResult } from '@sim/bulk/types';
 import type { DropsCacheEntry } from '@sim/cache/drops_cache';
 import type { Gear } from '@sim/proto/gear';
 import type { Sim } from '@sim/sim';
-import { makeUIItem } from '@testing/fixtures/protos';
 import { makeIndividualSim, serveDatabase } from '@testing/sim/individual_sim';
+import { makeUIItem } from '@testing/storybook/fixtures/protos';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { DropsBaseline } from '../run/baseline';

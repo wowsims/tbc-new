@@ -1,35 +1,29 @@
-import { ChoiceField, type ChoiceFieldProps, type ChoiceOption } from '@ui-kit/ChoiceField';
-import type { EnumValueConfig } from '@ui-kit/EnumPicker/types';
-import type { FieldTooltip } from '@ui-kit/Field/types';
-import { useInput } from '@ui-kit/hooks/useInput';
-import type { InputConfig } from '@ui-kit/input';
+import { type ChoiceEntry, ChoiceField } from '@ui-kit/ChoiceField';
+import type { EnumValueConfig } from '@ui-kit/MultiComboBox';
 import { useMemo } from 'react';
 
-export interface ConnectedChoiceFieldProps<M> extends Pick<ChoiceFieldProps<number>, 'renderOptionTooltip' | 'className' | 'testId'> {
-	modObject: M;
-	/** The `enum` input kind: a number field whose choices are the config's `values`. */
-	config: InputConfig<M, number> & { id: string; values: ReadonlyArray<EnumValueConfig> };
-}
+import { useConnectedField } from '../../hooks/useConnectedField';
+import type { ConnectedChoiceFieldProps } from './types';
 
-export const ConnectedChoiceField = <M,>({ modObject, config, className, ...presentation }: ConnectedChoiceFieldProps<M>) => {
-	const { value, setValue, hidden, disabled } = useInput(modObject, config);
-	const options = useMemo<Array<ChoiceOption<number>>>(
-		() => config.values.map(entry => ({ value: entry.value, label: entry.name, tooltip: entry.tooltip })),
-		[config.values],
-	);
+const NO_VALUES: ReadonlyArray<EnumValueConfig> = [];
+
+export const ConnectedChoiceField = <M, T, V = T>({ modObject, config, options, className, testId, ...presentation }: ConnectedChoiceFieldProps<M, T, V>) => {
+	const { value, setValue, hidden, disabled, frameProps } = useConnectedField<M, T, V>(modObject, config);
+	// A config that lists `values` is the number-valued `enum` kind, so its value is its `V`.
+	const values = config.values ?? NO_VALUES;
+	const mapped = useMemo(() => values.map(entry => ({ value: entry.value as V, label: entry.name, tooltip: entry.tooltip })), [values]);
 	if (hidden) return null;
+	const choices: ReadonlyArray<ChoiceEntry<V>> = options ?? mapped;
 	return (
-		<ChoiceField<number>
+		<ChoiceField<V>
+			{...frameProps}
 			{...presentation}
-			id={config.id}
-			label={config.label}
-			labelTooltip={config.labelTooltip as FieldTooltip | undefined}
-			description={config.description as string | undefined}
-			className={[config.extraClassNames, className]}
+			className={[frameProps.className, className]}
+			testId={testId}
 			value={value}
 			onChange={setValue}
 			disabled={disabled}
-			options={options}
+			options={choices}
 		/>
 	);
 };

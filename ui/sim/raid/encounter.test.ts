@@ -1,10 +1,10 @@
 import { Encounter as EncounterProto, InputType, PresetEncounter, PresetTarget, Target as TargetProto, TargetInput } from '@generated/proto/common';
+import { staleTargetInputsFixture } from '@testing/sim/target_inputs';
 import { describe, expect, it } from 'vitest';
 
 import type { Sim } from '../sim';
 import { createSimStore } from '../state/sim_store';
 import { Encounter } from './encounter';
-import { staleTargetInputsFixture } from './testing';
 
 const makeEncounter = () => new Encounter({ store: createSimStore() } as unknown as Sim);
 

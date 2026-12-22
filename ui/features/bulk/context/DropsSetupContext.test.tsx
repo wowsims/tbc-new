@@ -3,8 +3,8 @@ import { SimHostProvider } from '@sim/context/SimHostContext';
 import { Gear } from '@sim/proto/gear';
 import { patchBulkState } from '@sim/settings/bulk_settings';
 import { patchKeyed } from '@sim/state/sim_store';
-import { dropsDbFixture, dropsItemsFixture, IRON_HAND, MECHANAR } from '@testing/fixtures/bulk-drops';
 import { makeDropsPlayer } from '@testing/sim/bulk_player';
+import { dropsDbFixture, dropsItemsFixture, IRON_HAND, MECHANAR } from '@testing/storybook/fixtures/bulk-drops';
 import { act, render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 

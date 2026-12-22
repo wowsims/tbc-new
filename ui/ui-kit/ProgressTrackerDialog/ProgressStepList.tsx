@@ -1,4 +1,5 @@
 import { Icon } from '@ui-kit/Icon';
+import { Spinner } from '@ui-kit/Spinner';
 import { type Ref, useImperativeHandle, useState } from 'react';
 
 export interface ProgressStepListProps {
@@ -24,8 +25,8 @@ export const ProgressStepList = ({ labels, running }: ProgressStepListProps) => 
 					{label}
 					{/* Clipped: a spinning box's corners reach past it and would flicker a scrollbar onto the dialog's scroll area. */}
 					<span className="flex w-4 items-center justify-center overflow-clip">
-						{state === 'done' && <Icon name="check-circle" className="text-success" />}
-						{state === 'running' && <Icon name="spinner" spin data-testid="progress-step-spinner" />}
+						{state === 'done' && <Icon name="circle-check" className="text-success" />}
+						{state === 'running' && <Spinner size="xs" testId="progress-step-spinner" />}
 					</span>
 				</li>
 			);

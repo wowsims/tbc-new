@@ -9,9 +9,9 @@ import { PlayerSpecs } from '@sim/player/specs';
 import { Gear } from '@sim/proto/gear';
 import { bulkState, loadStoredBulkDropsSettings, patchBulkState } from '@sim/settings/bulk_settings';
 import { patchSlice, type SimStore } from '@sim/state/sim_store';
-import { BOTANICA, dropsDbFixture, dropsItemsFixture, WARP_SPLINTER, WORN_ITEM_ID } from '@testing/fixtures/bulk-drops';
-import { makeEquippedItem } from '@testing/fixtures/gear';
 import { makeDropsPlayer } from '@testing/sim/bulk_player';
+import { BOTANICA, dropsDbFixture, dropsItemsFixture, WARP_SPLINTER, WORN_ITEM_ID } from '@testing/storybook/fixtures/bulk-drops';
+import { makeEquippedItem } from '@testing/storybook/fixtures/gear';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 

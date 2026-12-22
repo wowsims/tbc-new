@@ -1,5 +1,3 @@
-// A stat sweep host for the dialog test: a warrior weighing Strength and Agility, a fake sim that runs each stat's lanes
-// one after another, and real settings, store and run flags.
 import {
 	ComputeStatsResult,
 	type ErrorOutcome,
@@ -19,9 +17,13 @@ import type { IndividualSimHost } from '@sim/sim_host';
 import { SimRuns } from '@sim/sim_runs';
 import { createSimStore, patchSlice, PLAYER_FIELDS, seedKeyed, type SimStore, type StatSweepMetric, zeroVersions } from '@sim/state/sim_store';
 
-import { buildSweepOffsets, sweepBonus, sweepSteps } from '../../features/stat-sweep/model/stat_sweep';
+import type { StatSweepSeries } from '../../../features/stat-sweep/components/StatSweepChart';
+import type { StatSweepHistoryEntry } from '../../../features/stat-sweep/components/StatSweepHistory';
+import { buildSweepOffsets, type SweepBatch, sweepBonus, sweepSteps } from '../../../features/stat-sweep/model/stat_sweep';
 
 export const HIT_RATING = UnitStat.fromStat(Stat.StatMeleeHitRating);
+export const CRIT_RATING = UnitStat.fromStat(Stat.StatMeleeCritRating);
+export const DEFENSE_RATING = UnitStat.fromStat(Stat.StatDefenseRating);
 
 // Every fixture sweep goes this far, in steps of 10 points.
 const SWEEP_RANGE = 100;
@@ -56,8 +58,70 @@ const dealerMetrics =
 	});
 
 // A tank whose damage taken and TMI fall as the stat rises.
+const tankMetrics: MetricsAt = (value, n) => ({
+	dps: { avg: 640 + 0.2 * value, stdev: 90, n },
+	hps: { avg: 0, stdev: 0, n },
+	tps: { avg: 1450 + 0.35 * value, stdev: 160, n },
+	dtps: { avg: 1250 - 1.6 * value, stdev: 210, n },
+	tmi: { avg: 18 - 0.03 * value, stdev: 4.5, n },
+});
+
 /** A ±100 hit sweep in steps of 10 from `base`, against a hit cap at 150. */
 export const makeHitSweepPoints = (base: number, samples = 20_000): StatSweepPoint[] => pointsFrom(HIT_RATING, base, samples, dealerMetrics(dpsAt));
+
+/** A ±100 crit sweep in steps of 10 from `base`, with no cap in reach. */
+export const makeCritSweepPoints = (base: number, samples = 20_000): StatSweepPoint[] =>
+	pointsFrom(
+		CRIT_RATING,
+		base,
+		samples,
+		dealerMetrics(value => 1300 + 1.1 * value),
+	);
+
+/** A ±100 defense sweep in steps of 10 from `base`, for a tank. */
+export const makeDefenseSweepPoints = (base: number, samples = 20_000): StatSweepPoint[] => pointsFrom(DEFENSE_RATING, base, samples, tankMetrics);
+
+const rangeLabel = (statLabel: string) => `${statLabel} ±${SWEEP_RANGE}`;
+
+export const sweepSeries = (
+	id: string,
+	unitStat: UnitStat,
+	statLabel: string,
+	base: number,
+	points: StatSweepPoint[],
+	colorSlot = 0,
+	label = rangeLabel(statLabel),
+): StatSweepSeries => ({ id, label, colorSlot, unitStat, statLabel, baseStatValue: base, points });
+
+const historyEntry = (
+	id: string,
+	statLabel: string,
+	createdAt: number,
+	overlaid: boolean,
+	colorSlot?: number,
+	metric: StatSweepMetric = 'dps',
+): StatSweepHistoryEntry => ({ id, label: rangeLabel(statLabel), statLabel, createdAt, overlaid, colorSlot, metric });
+
+/** Newest first: a four-stat sweep drawn whole, a one-stat sweep, and an older TPS sweep with one of its two runs drawn. */
+export const SWEEP_HISTORY_BATCHES: SweepBatch<StatSweepHistoryEntry>[] = [
+	{
+		id: 'melee',
+		runs: [
+			historyEntry('crit', 'Crit', Date.UTC(2026, 9, 13, 14, 3), true, 0),
+			historyEntry('haste', 'Haste', Date.UTC(2026, 9, 13, 14, 5), true, 1),
+			historyEntry('arp', 'Armor Penetration', Date.UTC(2026, 9, 13, 14, 7), true, 2),
+			historyEntry('expertise', 'Expertise', Date.UTC(2026, 9, 13, 14, 9), true, 3),
+		],
+	},
+	{ id: 'hit', runs: [historyEntry('hit', 'Hit', Date.UTC(2026, 9, 12, 21, 40), false)] },
+	{
+		id: 'threat',
+		runs: [
+			historyEntry('strength', 'Strength', Date.UTC(2026, 9, 10, 18, 15), true, 4, 'tps'),
+			historyEntry('agility', 'Agility', Date.UTC(2026, 9, 10, 18, 17), false, undefined, 'tps'),
+		],
+	},
+];
 
 /** One sweep step's lane, left over `iterations`, each metric moving with `dps`. TPS has the widest spread. */
 export const makeSweepLane = (iterations: number, dps = 1000, tmi = dps / 100): StatSweepLane =>

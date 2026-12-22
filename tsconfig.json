@@ -28,10 +28,11 @@
 			"@testing/*": ["./ui/testing/*"]
 		}
 	},
-	"include": ["."],
+	"include": [".", ".storybook"],
 	"exclude": [
 		"node_modules",
 		"dist",
+		"storybook-static",
 		"binary_dist",
 		".history",
 		"ui/generated/proto/*",

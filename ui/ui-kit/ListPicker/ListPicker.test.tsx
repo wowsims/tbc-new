@@ -187,7 +187,8 @@ describe('ListPicker', () => {
 			mount(rowsOf('a'), { actions: { create: { useIcon: true } } });
 
 			expect(newButton()!.className.split(' ').sort()).toEqual(['text-success', 'ui-list-picker-item-action', 'ui-list-picker-new-button']);
-			expect(newButton()!.querySelector('i')!.className).toBe('fa fa-xl fa-plus');
+			expect(newButton()!.querySelector('svg')!.dataset.icon).toBe('plus');
+			expect(newButton()!.querySelector('svg')!.dataset.size).toBe('xl');
 		});
 
 		it('deletes the item at its index', () => {
@@ -278,7 +279,7 @@ describe('ListPicker', () => {
 		it('renders extra actions in the menu, between delete and copy', () => {
 			const onClick = vi.fn();
 			mount(rowsOf('a'), {
-				extraActions: [{ className: 'list-picker-item-extract-variable', icon: 'fa-arrow-right-from-bracket', tooltip: 'Extract', onClick }],
+				extraActions: [{ className: 'list-picker-item-extract-variable', icon: 'arrow-right-from-bracket', tooltip: 'Extract', onClick }],
 			});
 
 			expect(popoverButtons(0)).toEqual(['list-picker-item-delete', 'list-picker-item-extract-variable', 'list-picker-item-copy']);
@@ -289,7 +290,7 @@ describe('ListPicker', () => {
 		it('leaves out an extra action whose shouldShow refuses the item', () => {
 			mount(rowsOf('a', 'b'), {
 				extraActions: [
-					{ className: 'list-picker-item-extract-variable', icon: 'fa-x', tooltip: 'Extract', onClick: vi.fn(), shouldShow: index => index === 1 },
+					{ className: 'list-picker-item-extract-variable', icon: 'xmark', tooltip: 'Extract', onClick: vi.fn(), shouldShow: index => index === 1 },
 				],
 			});
 

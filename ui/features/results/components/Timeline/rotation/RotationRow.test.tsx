@@ -1,3 +1,4 @@
+import { actionId, castItem, castRow } from '@testing/timeline_rotation';
 import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -5,7 +6,6 @@ import type { ContentRow, HeaderRow, ResourceRow, SeparatorRow } from '../../../
 import { RotationHeaderRow } from './RotationHeaderRow';
 import { RotationRow } from './RotationRow';
 import { RotationSeparatorRow } from './RotationSeparatorRow';
-import { actionId, castItem, castRow } from './testing';
 
 vi.mock('./RotationRowIcon', () => ({
 	RotationRowIcon: ({ tooltip }: { tooltip?: string }) => <a data-testid="rotation-row-icon" data-tooltip-kind={tooltip ?? 'none'} />,
@@ -37,6 +37,7 @@ describe('RotationRow', () => {
 		const { container, onHide } = mount();
 		const hide = container.querySelector<HTMLButtonElement>('[data-testid="rotation-row-hide"]')!;
 		expect(hide.getAttribute('aria-label')).toBe('Hide Fire Bolt');
+		expect(hide.querySelector('svg')!.dataset.icon).toBe('eye-slash');
 		fireEvent.click(hide);
 		expect(onHide).toHaveBeenCalledWith('cast:a');
 	});

@@ -17,9 +17,9 @@ import type { Gear } from '@sim/proto/gear';
 import { Stats } from '@sim/proto/stats';
 import { type ReforgeOptimizeConfig, Sim } from '@sim/sim';
 import { RequestTypes, type SimSignals } from '@sim/sim_signal_manager';
+import { memoryEnv } from '@testing/sim/memory_env';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { memoryEnv } from '../../../../testing/sim/memory_env';
 import { solveDropsBaseline } from './baseline';
 
 const mocks = vi.hoisted(() => ({ solve: vi.fn() }));

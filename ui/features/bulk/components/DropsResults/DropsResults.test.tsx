@@ -20,6 +20,7 @@ import {
 	seedKeyed,
 	zeroVersions,
 } from '@sim/state/sim_store';
+import { makeBulkPlayer } from '@testing/sim/bulk_player';
 import {
 	BLACKBLADE,
 	BOTANICA,
@@ -35,8 +36,7 @@ import {
 	REIVER,
 	SARANNIS,
 	WARP_SPLINTER,
-} from '@testing/fixtures/bulk-drops';
-import { makeBulkPlayer } from '@testing/sim/bulk_player';
+} from '@testing/storybook/fixtures/bulk-drops';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

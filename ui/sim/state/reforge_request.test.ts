@@ -5,9 +5,9 @@ import { BulkStatConstraint, BulkStatConstraintOp, ReforgeGemOption, ReforgeOpti
 import { APLRotation } from '@generated/proto/apl';
 import { Debuffs, EquipmentSpec, GemColor, PartyBuffs, Race, Spec, Stat } from '@generated/proto/common';
 import { SavedSettings, UIDatabase } from '@generated/proto/ui';
+import { memoryEnv } from '@testing/sim/memory_env';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { memoryEnv } from '../../testing/sim/memory_env';
 import { Player, registerSpecConfig } from '../player/player';
 import { PlayerSpecs } from '../player/specs';
 import { Stats } from '../proto/stats';

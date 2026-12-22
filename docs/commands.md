@@ -25,6 +25,12 @@ npm start
 # Or
 WATCH=1 make host
 
+# Serve the component catalogue (every story) at http://localhost:6006
+npm run storybook:dev
+
+# Build the same catalogue as static files into storybook-static/
+npm run storybook:build
+
 # Delete all generated files (.pb.go and .ts proto files, and dist/)
 make clean
 

@@ -11,11 +11,11 @@ import type { Sim } from '@sim/sim';
 import type { IndividualSimHost } from '@sim/sim_host';
 import type { BulkMode } from '@sim/state/sim_store';
 import { specStorageKey } from '@sim/state/storage_keys';
+import { makeBulkPlayer } from '@testing/sim/bulk_player';
+import { makeIndividualSim, serveDatabase } from '@testing/sim/individual_sim';
+import { memoryEnv } from '@testing/sim/memory_env';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { makeBulkPlayer } from '../../../testing/sim/bulk_player';
-import { makeIndividualSim, serveDatabase } from '../../../testing/sim/individual_sim';
-import { memoryEnv } from '../../../testing/sim/memory_env';
 import { initBulk } from './init';
 import { setBulkMode } from './mode';
 import { refreshBulkCombinations } from './run/run';

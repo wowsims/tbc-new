@@ -15,16 +15,16 @@ const source = vi.hoisted(() => {
 		notify: () => Array.from(listeners).forEach(listener => listener()),
 	};
 });
-vi.mock('@sim/state/subscriptions', async () => (await import('@sim/testing')).mockSubscriptions(source.subscribe));
+vi.mock('@sim/state/subscriptions', async () => (await import('@testing/sim/subscriptions')).mockSubscriptions(source.subscribe));
 vi.mock('@i18n/config', () => ({
 	default: {
 		t: (key: string) =>
 			(
-				({
+				{
 					'rotation_tab.common.rotation_type.auto': 'Auto',
 					'rotation_tab.common.rotation_type.simple': 'Simple',
 					'rotation_tab.common.rotation_type.apl': 'APL',
-				}) as Record<string, string>
+				} as Record<string, string>
 			)[key] ?? key,
 	},
 }));
