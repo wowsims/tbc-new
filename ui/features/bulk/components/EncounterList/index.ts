@@ -1,1 +1,1 @@
-export { EncounterList } from './EncounterList';
+export { EncounterList, EncounterListView, type EncounterListViewProps } from './EncounterList';
