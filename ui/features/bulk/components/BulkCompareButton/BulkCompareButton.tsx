@@ -1,20 +1,37 @@
 import i18n from '@i18n/config';
 import { useUiStore } from '@sim/hooks/useUiStore';
 import { Button } from '@ui-kit/Button';
+import { Icon } from '@ui-kit/Icon';
 import { useState } from 'react';
 
+import { trackEvent } from '../../../../tracking/utils';
+import { useBulkMode } from '../../hooks/useBulkMode';
 import { BulkCompareDialog } from '../BulkCompareDialog';
 
-// A power tool: with power tools off there is no button.
+export interface BulkCompareButtonViewProps {
+	onOpen: () => void;
+}
+
+export const BulkCompareButtonView = ({ onOpen }: BulkCompareButtonViewProps) => (
+	<Button variant="outline-primary" size="sm" data-testid="bulk-compare-button" onClick={onOpen}>
+		<Icon name="table-cells" />
+		{i18n.t('bulk_tab.compare.button')}
+	</Button>
+);
+
 export const BulkCompareButton = () => {
 	const shown = useUiStore('showPowerTools');
+	const { runMode } = useBulkMode();
 	const [open, setOpen] = useState(false);
 	if (!shown) return null;
 	return (
 		<>
-			<Button variant="outline-primary" size="sm" className="justify-self-start" data-testid="bulk-compare-button" onClick={() => setOpen(true)}>
-				{i18n.t('bulk_tab.compare.button')}
-			</Button>
+			<BulkCompareButtonView
+				onOpen={() => {
+					trackEvent({ action: 'click', category: 'bulk_results', label: 'compare', additionalData: { mode: runMode } });
+					setOpen(true);
+				}}
+			/>
 			<BulkCompareDialog open={open} onOpenChange={setOpen} />
 		</>
 	);

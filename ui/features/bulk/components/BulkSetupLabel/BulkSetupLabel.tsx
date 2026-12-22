@@ -1,6 +1,9 @@
 import i18n from '@i18n/config';
+import { Icon, type IconName } from '@ui-kit/Icon';
 
 export type BulkSetupKind = 'gear' | 'talents' | 'rotation' | 'settings';
+
+const ICONS: Record<BulkSetupKind, IconName> = { gear: 'shirt', talents: 'book', rotation: 'list-check', settings: 'gear' };
 
 const BULK_SETUP_KINDS: readonly BulkSetupKind[] = ['gear', 'talents', 'rotation', 'settings'];
 
@@ -13,10 +16,12 @@ export interface BulkSetupLabelProps {
 	label: string;
 }
 
-// The kind shows as a muted word in front of the name.
+// The kind shows as an icon. Screen readers get it as hidden text in front of the name.
 export const BulkSetupLabel = ({ kind, label }: BulkSetupLabelProps) => (
 	<>
-		<span className="text-muted">{i18n.t(`bulk_tab.results.${kind}`)}</span> {label}
+		<Icon name={ICONS[kind]} fixedWidth />
+		<span className="sr-only">{i18n.t(`bulk_tab.results.${kind}`)}</span>
+		{label}
 	</>
 );
 
@@ -26,13 +31,13 @@ export const BulkSetupLines = ({ labels }: { labels: BulkSetupLabels }) =>
 		const label = labels[kind];
 		return (
 			label !== null && (
-				<span key={kind} className="block">
+				<span key={kind} className="flex items-center gap-1">
 					<BulkSetupLabel kind={kind} label={label} />
 				</span>
 			)
 		);
 	});
 
-/** The parts as one line of text, which describes a named build. */
+/** The parts as one line of text, which describes a named build for screen readers. */
 export const bulkSetupText = (labels: BulkSetupLabels): string =>
 	BULK_SETUP_KINDS.flatMap(kind => (labels[kind] === null ? [] : [`${i18n.t(`bulk_tab.results.${kind}`)} ${labels[kind]}`])).join(', ');

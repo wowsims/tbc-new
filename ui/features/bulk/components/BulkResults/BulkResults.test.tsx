@@ -30,7 +30,6 @@ const mount = (skippedByConstraints = 0, checkedByConstraints = 0, { builds = fa
 	const results = builds ? 'buildsResults' : 'gearResults';
 	patchBulkState(player, {
 		mode: builds ? 'builds' : 'gear',
-		[builds ? 'buildsStarted' : 'gearStarted']: true,
 		[results]: [
 			{
 				name: '',
@@ -53,7 +52,7 @@ const mount = (skippedByConstraints = 0, checkedByConstraints = 0, { builds = fa
 	const host = { player, sim: player.sim } as never;
 	return render(
 		<SimHostProvider host={host}>
-			<BulkResults />
+			<BulkResults onActivateTab={() => {}} selected={0} />
 		</SimHostProvider>,
 	);
 };

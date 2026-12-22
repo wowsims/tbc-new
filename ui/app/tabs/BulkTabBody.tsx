@@ -15,6 +15,7 @@ import { useBulkState } from '@features/bulk/hooks/useBulkState';
 import { addBulkItems, clearBulkItems } from '@features/bulk/model/gear/items';
 import { SelectorModal } from '@features/gear/components/SelectorModal';
 import { OpenSelectorModalContext, useSelectorModalState } from '@features/gear/hooks/useSelectorModal';
+import { useActivateTab } from '@features/hooks/useActivateTab';
 import { BulkGearImporterDialog } from '@features/import-export';
 import { ItemSpec } from '@generated/proto/common';
 import i18n from '@i18n/config';
@@ -41,6 +42,7 @@ type BulkPaneId = (typeof PANES)[number]['id'];
 export const BulkTabBody = () => {
 	const host = useSimHost();
 	const ready = useSimReady();
+	const activateTab = useActivateTab();
 	const results = useBulkResults();
 	const isRunning = useBulkState(slice => slice.isRunning);
 	const { builds } = useBulkMode();
@@ -113,7 +115,7 @@ export const BulkTabBody = () => {
 							</TabPanel>
 							<TabPanel value="bulkResultsTab">
 								<BulkEncounterResults selected={selectedEncounter} onSelect={selectEncounter} footer={<BulkCompareButton />} />
-								<BulkResults selected={selectedEncounter} />
+								<BulkResults onActivateTab={activateTab} selected={selectedEncounter} />
 							</TabPanel>
 						</TabPanels>
 					</Tabs.Root>
