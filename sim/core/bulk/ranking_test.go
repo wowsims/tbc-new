@@ -745,6 +745,187 @@ func TestBulkRankingCountsTheOrderOnceTheRowsMeetTheTarget(t *testing.T) {
 	}
 }
 
+// With rank_to_baseline each candidate leaves on its own pair with the baseline. Lane 1, a constant 5 above it, leaves
+// at the result floor. Lane 2, 1.0 ± 38 above it, leaves once that pair ties past the floor. Lane 3, 2.05 ± 140 below
+// it, neither ties nor clears by the cap and leaves at the cap with the baseline. The order's counts take each
+// candidate whose pair settled, lane 3 never, and every projection counts each live candidate to the round it leaves
+// in and the baseline to the cap.
+func TestBulkRankingRankToBaselineLeavesEachCandidateOnItsPair(t *testing.T) {
+	values := func(lane, _ int32) []float64 {
+		return [][]float64{swinging(0, -1, 19), swinging(5, -1, 19), swinging(1, 1, 19), swinging(-2.05, 1, 121)}[lane]
+	}
+	ranking := newBulkRanking(3, 3, targetOptions)
+	ranking.toBaseline = true
+	decidedRounds := runRanking(t, ranking, values)
+
+	tieAt := int32(rounds.WholeBlocks(math.Ceil(math.Pow(BulkRankingSettleZ*38/2.0, 2))))
+	if tieAt <= BulkRankingResultFloorIterations {
+		t.Fatalf("lane 2 ties at %d, not past the result floor, so the values prove little", tieAt)
+	}
+	leaves := map[int32]int32{0: ranking.maxIterations, 1: BulkRankingResultFloorIterations, 2: tieAt, 3: ranking.maxIterations}
+	for lane, want := range leaves {
+		if got := int32(leftIn(decidedRounds, lane)+1) * BulkRankingBlockIterations; got != want || ranking.lanes[lane].sums.N != want {
+			t.Errorf("lane %d left at %d iterations with %d values, want %d", lane, got, ranking.lanes[lane].sums.N, want)
+		}
+	}
+	if last := decidedRounds[len(decidedRounds)-1]; !last.decision.End || last.settledPairs != 2 || last.totalPairs != 3 {
+		t.Errorf("the cap round decided %+v with %d of %d pairs settled, want the end with lane 3 unsettled", last.decision, last.settledPairs, last.totalPairs)
+	}
+
+	spent := int64(0)
+	for round, decided := range decidedRounds {
+		spent += int64(len(decided.live)) * BulkRankingBlockIterations
+		n := int32(round+1) * BulkRankingBlockIterations
+		want := spent
+		if !decided.decision.End {
+			want += int64(ranking.maxIterations - n)
+			for lane := int32(1); lane <= 3; lane++ {
+				want += int64(max(0, leaves[lane]-n))
+			}
+		}
+		if decided.decision.ProjectedIterations != want {
+			t.Errorf("round %d projects %d, want every live lane to the round it leaves in, %d", round, decided.decision.ProjectedIterations, want)
+		}
+		settled := int32(0)
+		for lane := int32(1); lane <= 2; lane++ {
+			if n >= leaves[lane] {
+				settled++
+			}
+		}
+		if n < BulkRankingResultFloorIterations {
+			settled = 0
+		}
+		if decided.settledPairs != settled {
+			t.Errorf("round %d counts %d pairs settled, want %d", round, decided.settledPairs, settled)
+		}
+	}
+}
+
+var lowerFirstMetrics = []proto.PrecisionMetric{proto.PrecisionMetric_PrecisionMetricDtps, proto.PrecisionMetric_PrecisionMetricTmi}
+
+func metricRankingRequest(metric proto.PrecisionMetric, toBaseline bool) *proto.BulkSimRequest {
+	return &proto.BulkSimRequest{BaseRequest: &proto.RaidSimRequest{SimOptions: targetOptions}, RankingMetric: metric, RankToBaseline: toBaseline}
+}
+
+// With DTPS or TMI the lowest mean ranks first. A candidate above the cutoff by more than h(C) paired standard errors
+// leaves at the first look, one within it stays, and the shown row keeps its mean and its paired difference to the
+// baseline in the metric's unit, negative for the lower row.
+func TestBulkRankingRanksALowerFirstMetricByTheLowestMean(t *testing.T) {
+	h := bulkRankingThreshold(3)
+	// At 100 iterations the paired standard error is 10 / sqrt(100) = 1, so a gap of h(C) sits on the threshold.
+	gaps := map[int32]float64{2: h + 0.01, 3: h - 0.01}
+	for _, metric := range lowerFirstMetrics {
+		ranking := newRequestRanking(metricRankingRequest(metric, false), 3, 1)
+		decidedRounds := runRanking(t, ranking, func(lane, round int32) []float64 {
+			switch lane {
+			case 0:
+				return steady(round, 100)
+			case 1:
+				return steady(round, 0)
+			}
+			return trailing(round, -gaps[lane], 1)
+		})
+		if got := leftIn(decidedRounds, 2); got != 0 {
+			t.Errorf("%v: the candidate past the threshold left in round %d, want 0", metric, got)
+		}
+		if got := leftIn(decidedRounds, 3); got == 0 {
+			t.Errorf("%v: the candidate within the threshold left at the first look", metric)
+		}
+		if got := ranking.results(); !slices.Equal(got, []int32{1}) {
+			t.Fatalf("%v: rows %v, want the lowest mean, lane 1", metric, got)
+		}
+		result := bulkRankingResult(ranking, nil, make([]BulkSimCandidate, 3), 1, 1)
+		row := result.TopResults[0]
+		if row.PairedDiffToBaseline != -100 || row.DpsMetrics.Avg <= 0 || row.DpsMetrics.Avg >= result.Baseline.DpsMetrics.Avg {
+			t.Errorf("%v: the row's mean %v against the baseline's %v with a paired difference of %v, want its own lower mean and -100",
+				metric, row.DpsMetrics.Avg, result.Baseline.DpsMetrics.Avg, row.PairedDiffToBaseline)
+		}
+	}
+}
+
+// With rank_to_baseline and DTPS or TMI the rows rank lowest mean first, each with its paired difference to the baseline
+// in the metric's unit.
+func TestBulkRankingRankToBaselineRanksALowerFirstMetricByTheLowestMean(t *testing.T) {
+	offsets := []float64{0, 5, -5, -1}
+	candidates := []BulkSimCandidate{{Index: 0}, {Index: 1}, {Index: 2}}
+	for _, metric := range lowerFirstMetrics {
+		ranking := newRequestRanking(metricRankingRequest(metric, true), 3, 3)
+		runRanking(t, ranking, func(lane, round int32) []float64 { return steady(round, offsets[lane]) })
+		var indices []int32
+		var diffs []float64
+		for _, row := range bulkRankingResult(ranking, nil, candidates, 1, 1).TopResults {
+			indices, diffs = append(indices, row.CandidateIndex), append(diffs, row.PairedDiffToBaseline)
+		}
+		if !slices.Equal(indices, []int32{1, 2, 0}) || !slices.Equal(diffs, []float64{-5, -1, 5}) {
+			t.Errorf("%v: rows %v with paired differences %v, want [1 2 0] with [-5 -1 5]", metric, indices, diffs)
+		}
+	}
+}
+
+// With DTPS or TMI a candidate a little above the cutoff, within h(C) paired standard errors of it and unable to beat
+// it by more than the tie margin, leaves as a tie drop at the result floor, and leaveAt expects it to leave before the
+// cap. Both read how far the cutoff leads it, which the raw paired difference reads the other way round.
+func TestBulkRankingLowerFirstMetricLeavesOnTheCutoffsLead(t *testing.T) {
+	const gap, spread = 3.0, 45.0
+	for _, metric := range lowerFirstMetrics {
+		ranking := newRequestRanking(metricRankingRequest(metric, false), 2, 1)
+		for range BulkRankingResultFloorIterations / BulkRankingBlockIterations {
+			ranking.fold(0, swinging(0, 1, 0))
+			ranking.fold(1, swinging(0, 1, 0))
+			ranking.fold(2, swinging(gap, 1, spread))
+		}
+		ranking.iterations = BulkRankingResultFloorIterations
+		ranking.topLanes = []int32{1}
+		reach := ranking.threshold * pairedError(ranking.paired(1, 2))
+		margin, _ := ranking.tieMargin(1, 2)
+		if gap >= reach || reach-gap > margin || reach+gap <= margin || gap < margin {
+			t.Fatalf("%v: h(C) paired standard errors of %v against a gap of %v and a tie margin of %v prove little", metric, reach, gap, margin)
+		}
+		if at := ranking.leaveAt(2, 0); at >= int64(ranking.maxIterations) {
+			t.Errorf("%v: the candidate is expected to leave at %d iterations, want before the cap of %d", metric, at, ranking.maxIterations)
+		}
+		if dropped := ranking.cull([]int32{2}, ranking.iterations); !slices.Equal(dropped, []int32{2}) || ranking.tieDrops != 1 {
+			t.Errorf("%v: dropped %v with %d tie drops, want lane 2 as one tie drop", metric, dropped, ranking.tieDrops)
+		}
+	}
+}
+
+// The ranking reads the raid's DPS, or the first player's HPS, TPS, DTPS or TMI as the request names, and with TPS ranks
+// the highest threat first whatever the DPS.
+func TestBulkRankingReadsTheRankedMetric(t *testing.T) {
+	tpsOffsets := []float64{0, 3, 1, 2}
+	laneResult := func(lane, round int32) *proto.RaidSimResult {
+		tps := tpsOffsets[lane]
+		values := func(offset float64) *proto.DistributionMetrics {
+			return &proto.DistributionMetrics{AllValues: steady(round, offset)}
+		}
+		return &proto.RaidSimResult{RaidMetrics: &proto.RaidMetrics{
+			Dps: values(-tps),
+			Parties: []*proto.PartyMetrics{{Players: []*proto.UnitMetrics{{
+				Dps: values(50 - tps), Hps: values(10), Threat: values(tps), Dtps: values(20), Tmi: values(30),
+			}}}},
+		}}
+	}
+	for metric, offset := range map[proto.PrecisionMetric]float64{
+		proto.PrecisionMetric_PrecisionMetricDps:  -3,
+		proto.PrecisionMetric_PrecisionMetricHps:  10,
+		proto.PrecisionMetric_PrecisionMetricTps:  3,
+		proto.PrecisionMetric_PrecisionMetricDtps: 20,
+		proto.PrecisionMetric_PrecisionMetricTmi:  30,
+	} {
+		ranking := newRequestRanking(metricRankingRequest(metric, false), 3, 3)
+		if got, want := ranking.Extract(1, laneResult(1, 0)), steady(0, offset); !slices.Equal(got, want) {
+			t.Errorf("%v: read %v, want %v", metric, got[:2], want[:2])
+		}
+	}
+
+	ranking := newRequestRanking(metricRankingRequest(proto.PrecisionMetric_PrecisionMetricTps, false), 3, 3)
+	runRanking(t, ranking, func(lane, round int32) []float64 { return ranking.Extract(lane, laneResult(lane, round)) })
+	if got, want := ranking.results(), []int32{1, 3, 2}; !slices.Equal(got, want) {
+		t.Errorf("rows %v, want %v, the highest threat first", got, want)
+	}
+}
+
 // The chance that a seeded Gaussian walk, one standard normal draw per look, crosses a boundary of `z` standard errors
 // at any look from `first` to `last`, by its largest standardized sum, one-sided and two-sided.
 func walkCrossingRates(walks int, first, last int, bounds []float64) (oneSided, twoSided []int) {
