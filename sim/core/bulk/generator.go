@@ -25,6 +25,7 @@ type bulkSimCandidateGenerator struct {
 	weaponTypeFilters  map[proto.ItemSlot][]proto.WeaponType
 	copyCounts         map[itemSpecCacheKey]int
 	weaponCombos       [][2]*bulkSimCandidateOption // What allWeaponCombos built, nil before it ran.
+	singleChangeSets   []*proto.EquipmentSpec
 }
 
 func newBulkSimCandidateGenerator(request *proto.BulkSimRequest, player *proto.Player) (*bulkSimCandidateGenerator, error) {
@@ -63,6 +64,16 @@ func newBulkSimCandidateGeneratorForSpec(settings *proto.BulkSettings, playerCla
 		},
 	}
 
+	// None of the cross product's setup runs, as its weapon combos grow with the square of the selection.
+	if settings.GetSingleChange() {
+		sets, err := generator.singleChangeGearSets()
+		if err != nil {
+			return nil, err
+		}
+		generator.singleChangeSets = sets
+		return generator, nil
+	}
+
 	generator.initFrozenSettings()
 	if err := generator.initSelectedItems(); err != nil {
 		return nil, err
@@ -73,6 +84,13 @@ func newBulkSimCandidateGeneratorForSpec(settings *proto.BulkSettings, playerCla
 }
 
 func (generator *bulkSimCandidateGenerator) buildCandidates() ([]*proto.BulkGearCandidate, error) {
+	if generator.settings.GetSingleChange() {
+		candidates := make([]*proto.BulkGearCandidate, 0, len(generator.singleChangeSets))
+		for _, set := range generator.singleChangeSets {
+			candidates = append(candidates, &proto.BulkGearCandidate{Index: int32(len(candidates)), Gear: set})
+		}
+		return candidates, nil
+	}
 	rawCombinations := generator.rawCombinationsCount()
 	// Never reserve the whole raw space: it is an unbounded product over the bulk slots,
 	// so a few extra selections take it past anything that can be allocated for. Append
@@ -350,6 +368,9 @@ func (generator *bulkSimCandidateGenerator) allWeaponCombos() [][2]*bulkSimCandi
 }
 
 func (generator *bulkSimCandidateGenerator) rawCombinationsCount() int {
+	if generator.settings.GetSingleChange() {
+		return len(generator.singleChangeSets)
+	}
 	rawCombinations := len(generator.allWeaponCombos())
 	if rawCombinations == 0 {
 		rawCombinations = 1
