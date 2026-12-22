@@ -461,11 +461,11 @@
 		"versus": {
 			"partial": "{{name}} {{matched}}/{{total}}",
 			"target": "{{name}} (Target {{number}})",
-			"active_target": "Active: target is {{target}}",
-			"active_targets": "Active on all targets ({{count}})",
+			"active_targets_one": "Active: target is {{targets}}",
+			"active_targets_other": "Active on all targets ({{count}})",
 			"active_some": "Active on {{matched}} of {{total}} targets",
-			"inactive_target": "Inactive: target is {{target}}",
-			"inactive_targets": "Inactive: targets are {{targets}}",
+			"inactive_targets_one": "Inactive: target is {{targets}}",
+			"inactive_targets_other": "Inactive: targets are {{targets}}",
 			"no_targets": "Inactive: the encounter has no targets",
 			"click_set_targets": "Click to set every target to {{name}}",
 			"click_clear": "Click to clear {{name}}"

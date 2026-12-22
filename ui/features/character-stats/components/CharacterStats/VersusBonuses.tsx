@@ -1,4 +1,4 @@
-import { useToggleMobType } from '@features/encounter/hooks/useToggleMobType';
+import { useToggleCondition } from '@features/encounter/hooks/useToggleCondition';
 import {
 	mobTypeState,
 	toggleHint,
@@ -6,6 +6,7 @@ import {
 	VERSUS_TONES,
 	versusEffectFactor,
 	versusFactorText,
+	type VersusCondition,
 	type VersusMatch,
 	type VersusState,
 } from '@features/gear/model/versus_state';
@@ -32,7 +33,7 @@ export type VersusBonusSet = Partial<Pick<PlayerStats, 'mobTypeBonuses' | 'versu
 export interface VersusBonusesViewProps {
 	bonuses: VersusBonusSet;
 	targets: ReadonlyArray<Target>;
-	onToggle: (mobType: MobType, state: VersusState) => void;
+	onToggle: (condition: VersusCondition, state: VersusState) => void;
 }
 
 interface VersusLine {
@@ -123,7 +124,7 @@ const GroupRows = ({ group, onToggle }: GroupRowsProps) => {
 	const tooltipId = useId();
 	const { state } = group.match;
 	const name = translateMobType(group.mobType);
-	const hint = toggleHint(group.mobType, state);
+	const hint = toggleHint({ kind: 'mobType', value: group.mobType }, state);
 	return (
 		<tbody className="ui-character-stats-versus-group" data-state={state} data-testid="character-stats-versus-group">
 			<tr className="ui-character-stats-row">
@@ -197,7 +198,7 @@ export const VersusBonusesView = (props: VersusBonusesViewProps) => {
 		if (byPointer) setHeldInactive(inactive.map(({ key }) => key));
 		// A cleared group moves to the inactive ones, which open so its pill stays in view.
 		if (state === 'on') setShowInactive(true);
-		props.onToggle(mobType, state);
+		props.onToggle({ kind: 'mobType', value: mobType }, state);
 	};
 	const rows = (group: VersusGroup) => <GroupRows key={group.key} group={group} onToggle={toggle} />;
 
@@ -240,6 +241,6 @@ export const VersusBonuses = () => {
 	const sim = useSim();
 	const targets = useStore(sim.store, state => state.encounter.targets);
 	const bonuses = usePlayerStore('currentStats');
-	const toggle = useToggleMobType();
+	const toggle = useToggleCondition();
 	return <VersusBonusesView bonuses={bonuses} targets={targets} onToggle={toggle} />;
 };

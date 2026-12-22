@@ -1651,19 +1651,19 @@
 						"target": {
 							"type": "string"
 						},
-						"active_target": {
+						"active_targets_one": {
 							"type": "string"
 						},
-						"active_targets": {
+						"active_targets_other": {
 							"type": "string"
 						},
 						"active_some": {
 							"type": "string"
 						},
-						"inactive_target": {
+						"inactive_targets_one": {
 							"type": "string"
 						},
-						"inactive_targets": {
+						"inactive_targets_other": {
 							"type": "string"
 						},
 						"no_targets": {
@@ -1680,11 +1680,11 @@
 					"required": [
 						"partial",
 						"target",
-						"active_target",
-						"active_targets",
+						"active_targets_one",
+						"active_targets_other",
 						"active_some",
-						"inactive_target",
-						"inactive_targets",
+						"inactive_targets_one",
+						"inactive_targets_other",
 						"no_targets",
 						"click_set_targets",
 						"click_clear"
