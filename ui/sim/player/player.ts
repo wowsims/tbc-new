@@ -34,6 +34,7 @@ import { SimDatabase } from '@generated/proto/db';
 import {
 	DatabaseFilters,
 	DungeonDifficulty,
+	FactionFilter,
 	SourceFilterOption,
 	UIEnchant as Enchant,
 	UIGem as Gem,
@@ -1319,11 +1320,11 @@ export class Player<SpecType extends Spec> {
 			itemData = filterItems(itemData, item => (item.handType == HandType.HandTypeTwoHand ? filters.twoHandedWeapons : filters.oneHandedWeapons));
 		}
 
-		if (filters.factionRestriction != UIItem_FactionRestriction.UNSPECIFIED) {
-			itemData = filterItems(
-				itemData,
-				item => item.factionRestriction == filters.factionRestriction || item.factionRestriction == UIItem_FactionRestriction.UNSPECIFIED,
-			);
+		// Any filters nothing, and so does a value the enum does not list, which a binary link can carry.
+		const faction = filters.factionFilter == FactionFilter.FactionFilterRace ? this.getFaction() : Faction.Unknown;
+		if (faction != Faction.Unknown) {
+			const kept = faction == Faction.Horde ? UIItem_FactionRestriction.HORDE_ONLY : UIItem_FactionRestriction.ALLIANCE_ONLY;
+			itemData = filterItems(itemData, item => item.factionRestriction == kept || item.factionRestriction == UIItem_FactionRestriction.UNSPECIFIED);
 		}
 
 		// An item shows while one of its sources counts as ticked: its kind is ticked and, for a drop in a raid zone, that raid

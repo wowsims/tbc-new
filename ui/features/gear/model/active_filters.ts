@@ -1,5 +1,5 @@
 import { type ArmorType, ItemSlot, type RangedWeaponType, type WeaponType } from '@generated/proto/common';
-import { type DatabaseFilters, UIItem_FactionRestriction, type UIZone } from '@generated/proto/ui';
+import { type DatabaseFilters, FactionFilter, type UIZone } from '@generated/proto/ui';
 import { Player } from '@sim/player/player';
 import { Sim } from '@sim/sim';
 
@@ -29,7 +29,7 @@ const unticked = <T>(offered: ReadonlyArray<T>, ticked: ReadonlyArray<T>) => off
 // once together.
 const ROW_COUNTS: Record<FiltersMenuRow, (filters: DatabaseFilters, types: FilterTypes) => ReadonlyArray<unknown>> = {
 	ilvl: filters => [filters.minIlvl, filters.maxIlvl],
-	faction: filters => [filters.factionRestriction !== UIItem_FactionRestriction.UNSPECIFIED],
+	faction: filters => [filters.factionFilter !== FactionFilter.FactionFilterRace],
 	quality: filters => [filters.itemQualities.length],
 	stats: filters => [filters.itemStats.length],
 	sources: filters => [filters.sources.length < Sim.ALL_SOURCES.length],
@@ -44,13 +44,13 @@ const ROW_COUNTS: Record<FiltersMenuRow, (filters: DatabaseFilters, types: Filte
 };
 
 /**
- * Puts every filter the gear filters menu edits back on its default, on every slot. The favorites, the 1H and
- * 2H toggles and the matching gems toggle stay.
+ * Puts every filter the gear filters menu edits back on its default, on every slot. The favorites, the stats each
+ * panel shows, the 1H and 2H toggles, the matching gems toggle and the enchant picker's setting stay.
  */
 export const resetGearFilters = (filters: DatabaseFilters, armorTypes: ReadonlyArray<ArmorType>) => {
 	filters.minIlvl = 0;
 	filters.maxIlvl = 0;
-	filters.factionRestriction = UIItem_FactionRestriction.UNSPECIFIED;
+	filters.factionFilter = FactionFilter.FactionFilterRace;
 	filters.itemQualities = [];
 	filters.itemStats = [];
 	filters.sources = Sim.ALL_SOURCES.slice();

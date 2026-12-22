@@ -316,13 +316,22 @@ message StatFilters {
 	StatSelection consumables = 5;
 }
 
-// NextIndex: 37
+// Which side's items the item list keeps, beside those both sides can wear.
+enum FactionFilter {
+	// The side of the player's race.
+	FactionFilterRace = 0;
+	FactionFilterAny = 1;
+}
+
+// NextIndex: 38
 message DatabaseFilters {
 	repeated ArmorType armor_types = 1;
 	repeated WeaponType weapon_types = 2;
 	repeated RangedWeaponType ranged_weapon_types = 16;
 	repeated SourceFilterOption sources = 17;
 	repeated RaidFilterOption raids = 18;
+	FactionFilter faction_filter = 37;
+	// Read only to carry a side saved before faction_filter into it; never written.
 	UIItem.FactionRestriction faction_restriction = 19;
 	int32 min_ilvl = 20;
 	int32 max_ilvl = 21;
