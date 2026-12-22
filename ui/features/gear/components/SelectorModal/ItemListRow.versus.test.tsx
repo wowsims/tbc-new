@@ -5,7 +5,7 @@ import { SimHostProvider } from '@sim/context/SimHostContext';
 import { Encounter } from '@sim/raid/encounter';
 import type { Sim } from '@sim/sim';
 import { createSimStore, PLAYER_FIELDS, seedKeyed, zeroVersions } from '@sim/state/sim_store';
-import { fakeHost } from '@sim/testing';
+import { fakeHost } from '@testing/sim/fake_host';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { expect, it, vi } from 'vitest';

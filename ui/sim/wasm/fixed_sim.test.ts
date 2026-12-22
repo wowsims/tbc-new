@@ -1,7 +1,7 @@
 import { ErrorOutcome, ProgressMetrics, RaidSimRequest, RaidSimResult, RaidSimResultCombinationCloseRequest, SimOptions } from '@generated/proto/api';
+import { advancingClock, heldBlockPool, openedSession, roundOf } from '@testing/sim/held_blocks';
 import { describe, expect, it, vi } from 'vitest';
 
-import { advancingClock, heldBlockPool, openedSession, roundOf } from '../../testing/sim/held_blocks';
 import { newSignals } from '../sim_signal_manager';
 import { noop } from '../utils/misc';
 import type { WorkerPool } from '../workers/worker_pool';

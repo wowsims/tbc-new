@@ -12,9 +12,9 @@ import { bulkState, seedBulkSettings } from '@sim/settings/bulk_settings';
 import { loadIndividualSettings } from '@sim/state/persistence';
 import { decodeLinkHash, encodeLinkHash } from '@sim/state/sim_links';
 import type { BulkMode } from '@sim/state/sim_store';
-import { makeUIItem } from '@testing/fixtures/protos';
 import { makeIndividualSim, serveDatabase } from '@testing/sim/individual_sim';
 import { memoryEnv } from '@testing/sim/memory_env';
+import { makeUIItem } from '@testing/storybook/fixtures/protos';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { updateIndividualProtoVersion } from '../../../app/proto_version';

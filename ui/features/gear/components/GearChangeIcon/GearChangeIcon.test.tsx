@@ -1,7 +1,7 @@
 import { ItemSlot } from '@generated/proto/common';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import { createSimStore } from '@sim/state/sim_store';
-import { fakeHost } from '@sim/testing';
+import { fakeHost } from '@testing/sim/fake_host';
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 

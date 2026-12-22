@@ -1,8 +1,8 @@
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import type { EquippedItem } from '@sim/proto/equipped_item';
 import { Gear } from '@sim/proto/gear';
-import { makeEquippedItem } from '@testing/fixtures/gear';
 import { fakeHost } from '@testing/sim/fake_host';
+import { makeEquippedItem } from '@testing/storybook/fixtures/gear';
 import { render, waitFor } from '@testing-library/react';
 import { expect, it } from 'vitest';
 

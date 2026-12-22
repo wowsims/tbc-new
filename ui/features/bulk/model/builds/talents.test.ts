@@ -1,8 +1,8 @@
 import { SavedTalents } from '@generated/proto/ui';
 import type { IndividualSimHost } from '@sim/sim_host';
+import { makeBulkPlayer } from '@testing/sim/bulk_player';
 import { describe, expect, it, vi } from 'vitest';
 
-import { makeBulkPlayer } from '../../../../testing/sim/bulk_player';
 import { pickableBulkTalents } from './talents';
 
 vi.mock('@i18n/config', () => ({

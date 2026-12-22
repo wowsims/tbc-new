@@ -14,9 +14,9 @@ import {
 	SimPrecision,
 	UnitMetrics,
 } from '@generated/proto/api';
+import { advancingClock, type HeldBlock, heldBlockPool, openedSession, settle } from '@testing/sim/held_blocks';
 import { describe, expect, it, vi } from 'vitest';
 
-import { advancingClock, type HeldBlock, heldBlockPool, openedSession, settle } from '../../testing/sim/held_blocks';
 import { newSignals } from '../sim_signal_manager';
 import { noop } from '../utils/misc';
 import type { WorkerPool } from '../workers/worker_pool';

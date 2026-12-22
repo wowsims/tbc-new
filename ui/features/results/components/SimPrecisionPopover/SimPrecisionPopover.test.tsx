@@ -1,8 +1,8 @@
 import { Sim } from '@sim/sim';
+import { makePrecisionSim } from '@testing/sim/precision_sim';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { makePrecisionSim } from '../../../../testing/sim/precision_sim';
 import { SimPrecisionPopover } from './SimPrecisionPopover';
 
 const tracked = vi.hoisted(() => vi.fn());

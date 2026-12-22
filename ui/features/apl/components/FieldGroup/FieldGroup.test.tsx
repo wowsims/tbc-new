@@ -5,9 +5,9 @@ import {
 	stringFieldConfig,
 	valueListFieldConfig,
 } from '@features/apl/model/field_descriptors';
-import { makePlayer } from '@features/apl/testing';
 import { APLRotation, APLValueIsExecutePhase_ExecutePhaseThreshold as ExecutePhaseThreshold } from '@generated/proto/apl';
 import { SimHostProvider } from '@sim/context/SimHostContext';
+import { makePlayer } from '@testing/apl/player';
 import { act, fireEvent, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -25,7 +25,7 @@ const source = vi.hoisted(() => {
 	};
 });
 
-vi.mock('@sim/state/subscriptions', async () => (await import('@sim/testing')).mockSubscriptions(source.subscribe));
+vi.mock('@sim/state/subscriptions', async () => (await import('@testing/sim/subscriptions')).mockSubscriptions(source.subscribe));
 vi.mock('@i18n/config', () => ({ default: { t: (key: string) => key } }));
 
 let impl: Record<string, any>;

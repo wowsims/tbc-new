@@ -57,9 +57,9 @@ import type { IndividualSimHost } from '@sim/sim_host';
 import { type BulkMode, patchKeyed, patchSlice } from '@sim/state/sim_store';
 import { ROUND_DEFAULT_TARGET_ERROR_PCT, ROUND_Z95 } from '@sim/wasm/rounds_constants_auto_gen';
 import { RELEASE, withRelease } from '@testing/build_info';
-import { BOTANICA, dropsDbFixture, dropSource, WARP_SPLINTER } from '@testing/fixtures/bulk-drops';
-import { makeUIEnchant, makeUIItem } from '@testing/fixtures/protos';
 import { makeBulkPlayer, makeDropsPlayer } from '@testing/sim/bulk_player';
+import { BOTANICA, dropsDbFixture, dropSource, WARP_SPLINTER } from '@testing/storybook/fixtures/bulk-drops';
+import { makeUIEnchant, makeUIItem } from '@testing/storybook/fixtures/protos';
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 
 import { trackSimOutcome } from '../../../../tracking/utils';

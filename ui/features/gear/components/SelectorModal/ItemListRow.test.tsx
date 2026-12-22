@@ -1,7 +1,7 @@
 import { ItemQuality, ItemSlot, type ItemSpec } from '@generated/proto/common';
 import type { UIItem as Item } from '@generated/proto/ui';
 import { SimHostProvider } from '@sim/context/SimHostContext';
-import { fakeHost } from '@sim/testing';
+import { fakeHost } from '@testing/sim/fake_host';
 import { fireEvent, render } from '@testing-library/react';
 import { itemQualityClassName } from '@ui-kit/utils/css';
 import type { ReactNode } from 'react';
@@ -34,7 +34,7 @@ const store = vi.hoisted(() => {
 vi.mock('@ui-kit/hooks/useActionId', () => ({
 	useActionId: () => ({ iconUrl: 'icon-url.png', name: 'item-name', href: 'https://example.com/item', ready: true }),
 }));
-vi.mock('@sim/state/subscriptions', async () => (await import('@sim/testing')).mockSubscriptions(store.subscribe));
+vi.mock('@sim/state/subscriptions', async () => (await import('@testing/sim/subscriptions')).mockSubscriptions(store.subscribe));
 vi.mock('@features/bulk/model/gear/items', () => ({
 	hasBulkItem: (_player: unknown, spec: ItemSpec) => batch.hasItem(spec),
 	addBulkItem: (_player: unknown, spec: ItemSpec) => batch.addItem(spec),

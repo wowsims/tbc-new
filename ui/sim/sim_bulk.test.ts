@@ -30,9 +30,9 @@ import {
 } from '@generated/proto/common';
 import type { SimDatabase } from '@generated/proto/db';
 import { UIDatabase, UIEnchant, UIGem, UIItem } from '@generated/proto/ui';
+import { memoryEnv } from '@testing/sim/memory_env';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { memoryEnv } from '../testing/sim/memory_env';
 import type { BulkSimOverrides } from './bulk/types';
 import { dropsCacheKey } from './cache/drops_cache';
 import { Player, registerSpecConfig } from './player/player';

@@ -20,10 +20,10 @@ import { bulkState, patchBulkState, seedBulkSettings } from '@sim/settings/bulk_
 import { Sim } from '@sim/sim';
 import type { IndividualSimHost } from '@sim/sim_host';
 import { runConcurrentBulkSim } from '@sim/wasm';
+import { memoryEnv } from '@testing/sim/memory_env';
 import { toastManager } from '@ui-kit/Toast';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { memoryEnv } from '../../../../testing/sim/memory_env';
 import { runBulkBatch } from './run';
 
 // The browser's worker pool, or with `native` a native server's, which runs a batch in one call.

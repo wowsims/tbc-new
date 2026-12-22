@@ -19,9 +19,9 @@ import {
 	SimOptions,
 } from '@generated/proto/api';
 import { ConsumesSpec, EquipmentSpec, ItemSlot, ItemSpec } from '@generated/proto/common';
+import { advancingClock, heldBlockPool, roundOf } from '@testing/sim/held_blocks';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { advancingClock, heldBlockPool, roundOf } from '../../../testing/sim/held_blocks';
 import { ADAMANTITE_SHARPENING_STONE_ID, adjustWeaponImbueId } from '../../proto/utils';
 import { newSignals, type SimSignals } from '../../sim_signal_manager';
 import type { WorkerPool, WorkerProgressCallback } from '../../workers/worker_pool';

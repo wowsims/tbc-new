@@ -1,8 +1,7 @@
 import { ScalingItemProperties } from '@generated/proto/common';
 import type { UIEnchant, UIGem, UIItem } from '@generated/proto/ui';
 import { EquippedItem } from '@sim/proto/equipped_item';
-
-import { makeUIItem } from './protos';
+import { makeUIItem } from '@testing/storybook/fixtures/protos';
 
 export interface EquippedItemOptions {
 	item?: Partial<UIItem>;

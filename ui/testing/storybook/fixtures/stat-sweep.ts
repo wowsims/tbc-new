@@ -1,5 +1,6 @@
 // A stat sweep host for the dialog test: a warrior weighing Strength and Agility, a fake sim that runs each stat's lanes
 // one after another, and real settings, store and run flags.
+import { buildSweepOffsets, sweepBonus, sweepSteps } from '@features/stat-sweep/model/stat_sweep';
 import {
 	ComputeStatsResult,
 	type ErrorOutcome,
@@ -18,8 +19,6 @@ import { StatSweepSettings } from '@sim/settings/stat_sweep_settings';
 import type { IndividualSimHost } from '@sim/sim_host';
 import { SimRuns } from '@sim/sim_runs';
 import { createSimStore, patchSlice, PLAYER_FIELDS, seedKeyed, type SimStore, type StatSweepMetric, zeroVersions } from '@sim/state/sim_store';
-
-import { buildSweepOffsets, sweepBonus, sweepSteps } from '../../features/stat-sweep/model/stat_sweep';
 
 export const HIT_RATING = UnitStat.fromStat(Stat.StatMeleeHitRating);
 
