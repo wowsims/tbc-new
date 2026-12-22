@@ -122,7 +122,10 @@ export const BulkResultRow = ({ result, results }: BulkResultRowProps) => {
 								<span className="text-sm text-muted" {...tooltipAnchorProps(marginTooltipId)}>
 									{' ±' + formatToNumber(plusMinusDps, { maximumFractionDigits: 0 })}
 								</span>
-								<Tooltip id={marginTooltipId} content={i18n.t('bulk_tab.results.margin_of_error')} />
+								<Tooltip
+									id={marginTooltipId}
+									content={i18n.t('bulk_tab.results.margin_of_error', { metric: i18n.t('sidebar.results.metrics.dps.label') })}
+								/>
 							</>
 						)}
 						<div className="mb-0 flex items-end font-normal" data-testid="results-reference">

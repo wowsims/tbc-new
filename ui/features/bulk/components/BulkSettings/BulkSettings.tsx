@@ -119,7 +119,7 @@ export const BulkSettings = (_props: BulkSettingsProps) => {
 					<CombinationsCount builds={builds} ready={ready} />
 					{powerTools && <BulkTopResultsField />}
 					<Button data-testid="bulk-settings-btn" disabled={!canRun} onClick={() => void runBulkBatch(host)}>
-						{i18n.t('bulk_tab.actions.simulate_batch')}
+						{i18n.t(builds ? 'bulk_tab.actions.simulate_builds' : 'bulk_tab.actions.simulate_batch')}
 					</Button>
 					<Accordion value={openGroups} onValueChange={setOpenGroups}>
 						<AccordionItem

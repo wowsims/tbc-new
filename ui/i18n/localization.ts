@@ -95,6 +95,10 @@ export const translateMobType = (mobType: MobType): string => {
 	});
 };
 
+const tankNames = () => [i18n.t('common.tanks.main_tank'), i18n.t('common.tanks.tank_2'), i18n.t('common.tanks.tank_3'), i18n.t('common.tanks.tank_4')];
+
+export const translateTankIndex = (tankIndex: number): string => tankNames()[tankIndex];
+
 export const translateRace = (race: Race): string => {
 	return i18n.t(`races.${getRaceI18nKey(race)}`, { ns: 'character', defaultValue: Race[race] });
 };
