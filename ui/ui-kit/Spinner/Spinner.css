@@ -1,21 +1,33 @@
 @layer components {
 	.ui-spinner {
 		@apply animate-spin border-spinner-track border-t-spinner;
-		@apply h-(--loader-height,120px) w-(--loader-width,120px);
-		border-width: calc(var(--loader-width, 120px) / 7.5);
-	}
 
-	.ui-spinner-sm {
-		@apply h-(--loader-height,60px) w-(--loader-width,60px);
-		border-width: calc(var(--loader-width, 60px) / 7.5);
-	}
+		--spinner-size: --spacing(12);
 
-	.ui-spinner-xs {
-		@apply size-[1em];
-		border-width: max(1px, calc(1em / 12));
-	}
+		inline-size: var(--spinner-size);
+		block-size: var(--spinner-size);
+		border-width: max(1px, calc(var(--spinner-size) / 12));
 
-	.ui-spinner[data-tone='strong'] {
-		@apply border-t-foreground;
+		&[data-size='xs'] {
+			--spinner-size: 1em;
+		}
+
+		&[data-size='sm'] {
+			--spinner-size: --spacing(6);
+		}
+
+		&[data-size='lg'] {
+			--spinner-size: --spacing(24);
+		}
+
+		&[data-tone='strong'] {
+			@apply border-t-spinner-strong;
+
+			border-width: max(2px, calc(var(--spinner-size) / 6));
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			animation-duration: 2s;
+		}
 	}
 }
