@@ -39,7 +39,7 @@ What each one is actually for:
 | `lint:js`        | layer violations (`no-restricted-imports`), browser globals in `ui/sim` and feature models, hook-rule breaks, import order | anything not listed in `.oxlintrc.json` — `categories.correctness` is **off**   |
 | `test:unit`      | component and helper behaviour, the store hooks' gating, and the two tree-wide gates below                                 | anything without a `.test.ts(x)` beside it, and warnings — see the last section |
 | `test:locales`   | a locale key with no matching property in its `additionalProperties: false` schema                                         | a key the schema allows and no locale file defines                              |
-| `test:snapshots` | (no script here) the store notification contract, then serialization drift across all 17 specs                             | rendering                                                                       |
+| `test:snapshots` | (no script here) the store notification contract, then serialization drift across every spec                               | rendering                                                                       |
 | `fmt`            | formatting across the repo, markdown included — `assets/**` and `**/test-fixtures/*.json` are the ignored trees            | anything `.gitignore` already hides, which is how generated output escapes it   |
 
 **Zero `no-restricted-imports` errors is the bar**, not "no new ones": the layer rules are the whole
@@ -49,7 +49,7 @@ point of the current tree, and `lint:js` is the only thing enforcing them anywhe
 
 `.github/workflows/run_tests.yml` has two jobs:
 
-- **`build-ui`**: `npm ci` and `test:locales`, then `fmt`, `lint:js`, `lint:css`, a
+- **`build-ui`**: `make skills-check`, `npm ci` and `test:locales`, then `fmt`, `lint:js`, `lint:css`, a
   `make ui/generated/proto/api.ts go-to-ts` generate step, `type-check`, `test:unit`, and finally
   `make dist/tbc/.dirstamp`.
 - **`test`**: four shards of `go test --tags=with_db ./sim/...` — the Go sim, not the UI.

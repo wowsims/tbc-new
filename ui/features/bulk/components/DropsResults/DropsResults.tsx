@@ -349,9 +349,13 @@ const DropsResultsPane = ({ results, runSources, runFaction, combined }: DropsRe
 					),
 				}
 			}
+			// The baseline is the gear the run was measured against, so its toast offers no rerun.
 			baselineNote={
 				baselineGems !== 'worn' && (
-					<DropsBaselineNote gems={baselineGems} onEquip={baselineGems === 'failed' || current.gear.equals(gear) ? null : () => equip(current)} />
+					<DropsBaselineNote
+						gems={baselineGems}
+						onEquip={baselineGems === 'failed' || current.gear.equals(gear) ? null : () => equipAndToast(host, current)}
+					/>
 				)
 			}
 			skippedNote={

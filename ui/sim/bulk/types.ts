@@ -43,6 +43,8 @@ export interface BulkGearSetup {
 	/** The gear set's own gear, before the enchant presets' enchants. */
 	gearSetGear?: Gear;
 	bonusStats: Stats;
+	/** Set on the one setup that stands for a gear set too large to run: how many more a request would send. */
+	unbuilt?: number;
 	/** The name the user gave the Builds bundle that sends it. It is absent when that bundle has none. */
 	bundle?: string;
 }

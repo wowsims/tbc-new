@@ -13,6 +13,7 @@ import type { SimHostObject } from './individual_sim_ui';
 import { simUiAttributes, simUiClasses } from './shell_classes';
 import { SimDock } from './SimDock';
 import { SimImportExport } from './SimImportExport';
+import { SimOnboarding } from './SimOnboarding';
 import { useSimSide } from './SimSide';
 import { SimSidebar } from './SimSidebar';
 import { SimTabsPanels, SimTabsStrip } from './SimTabs';
@@ -105,7 +106,8 @@ export const SimShell = ({ domRef, host, sim, className, spec, noticeText, known
 								</div>
 							</div>
 							{compact && <SimDock host={host} sim={sim} spec={spec} simReady={simReady} />}
-							{/* TODO(upgrades): package 12 mounts the tour here, inside the tab root it opens tabs through. */}
+							{/* Inside the tab root, which the tour opens tabs through. */}
+							<SimOnboarding host={host} simReady={simReady} />
 						</SimTabsSection>
 					</div>
 					<ToastArea manager={toastManager} />

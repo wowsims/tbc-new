@@ -469,17 +469,17 @@ export const dropsItemsView = (
 };
 
 /**
- * Why a run's results no longer describe the player. `gear`: the worn gear differs from the gear the run started on.
- * `selection`: the gear is the run's, and the selected items went from `from` to `to`. `metric`: the gear and the
- * selection are the run's, and a run now would rank on another metric. `setup`: the gear, the selection and the metric
- * are the run's, and another input of the request differs, such as the encounter, the talents, the rotation, a buff or a
- * consumable.
+ * Why a run's results no longer describe the player. `gear`: the worn gear is neither the gear the run started on nor
+ * its baseline, that gear regemmed, which every row was simmed against. `selection`: the gear is the run's, and the
+ * selected items went from `from` to `to`. `metric`: the gear and the selection are the run's, and a run now would rank
+ * on another metric. `setup`: the gear, the selection and the metric are the run's, and another input of the request
+ * differs, such as the encounter, the talents, the rotation, a buff or a consumable.
  */
 export type DropsStale = { kind: 'gear' } | { kind: 'selection'; from: number; to: number } | { kind: 'metric' } | { kind: 'setup' };
 
 /**
  * The selected items, sorted as `dropsSelectedItemSpecs` gives them, the metric a run ranks on, and the key
- * `dropsRequestKey` gives the request as it stands.
+ * `dropsSetupKey` gives the request as it stands.
  */
 export interface DropsStaleSetup {
 	selected: readonly ItemSpec[];
@@ -497,7 +497,7 @@ export const dropsStale = (
 	run: { selected: readonly ItemSpec[]; key: string | null },
 	now: DropsStaleSetup,
 ): DropsStale | null => {
-	if (!results.currentGear.equals(gear)) return { kind: 'gear' };
+	if (!results.currentGear.equals(gear) && !results.originalGearResults.gear.equals(gear)) return { kind: 'gear' };
 	if (run.selected.length !== now.selected.length || run.selected.some((spec, index) => !ItemSpec.equals(spec, now.selected[index])))
 		return { kind: 'selection', from: run.selected.length, to: now.selected.length };
 	if (results.metric !== now.metric) return { kind: 'metric' };

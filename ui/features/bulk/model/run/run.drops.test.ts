@@ -21,8 +21,9 @@ import { makeUIItem } from '@testing/fixtures/protos';
 import { makeIndividualSim, serveDatabase } from '@testing/sim/individual_sim';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { dropsStale } from '../drops/results';
 import { setDropsSources } from '../drops/settings';
-import { runBulkBatch } from './run';
+import { refreshBulkCombinations, runBulkBatch } from './run';
 
 const mocks = vi.hoisted(() => ({ bulkSim: vi.fn(), bulkCandidates: vi.fn(), suggestGems: vi.fn(), rows: new Map<string, unknown>() }));
 
@@ -61,7 +62,7 @@ vi.mock('@sim/cache/drops_cache', async importOriginal => ({
 	},
 }));
 
-const [WORN_GEM, BEST_GEM] = [11, 12].map(id => UIGem.create({ id, name: `Gem ${id}`, color: GemColor.GemColorRed }));
+const [WORN_GEM, BEST_GEM, OTHER_GEM] = [11, 12, 13].map(id => UIGem.create({ id, name: `Gem ${id}`, color: GemColor.GemColorRed }));
 const drop = (id: number, type: ItemType) =>
 	makeUIItem({
 		id,
@@ -127,7 +128,7 @@ beforeAll(() =>
 	serveDatabase(
 		UIDatabase.create({
 			items: [HELM, NEW_HELM, NEW_GLOVES, NEW_CHEST],
-			gems: [WORN_GEM, BEST_GEM],
+			gems: [WORN_GEM, BEST_GEM, OTHER_GEM],
 			zones: [{ id: BOTANICA, name: 'The Botanica', expansion: Expansion.ExpansionTbc }],
 			npcs: [{ id: WARP_SPLINTER, name: 'Warp Splinter', zoneId: BOTANICA }],
 		}),
@@ -215,5 +216,35 @@ describe('a Drops batch', () => {
 		expect(first.reforgeRequest!.statConstraints).toEqual([HIT_FLOOR]);
 		expect([second.candidates, second.bulkSettings, second.reforgeRequest]).toEqual([[], undefined, undefined]);
 		expect(player.getGear().asSpec()).toEqual(wearing(sim, WORN_GEM.id).asSpec());
+	});
+
+	it('stays the run’s once its baseline’s gems are put on, and goes out of date with other gear or another setup', async () => {
+		const { sim, player, host } = await makeDropsHost();
+		await runBulkBatch(host);
+		const { results } = bulkState(player).dropsResults![0];
+		const { dropsRunSelected: selected, dropsRunKey } = bulkState(player);
+		// As the Results pane reads it, once the count that follows a change has written the key.
+		const stale = async () => {
+			await refreshBulkCombinations(host);
+			return dropsStale(
+				results,
+				player.getGear(),
+				{ selected, key: dropsRunKey },
+				{ selected, metric: results.metric, key: bulkState(player).dropsCurrentKey },
+			);
+		};
+		expect(dropsRunKey).not.toBeNull();
+		expect(await stale()).toBeNull();
+
+		player.setGear(results.originalGearResults.gear);
+		expect(await stale()).toBeNull();
+
+		sim.encounter.setDuration(240);
+		expect(await stale()).toEqual({ kind: 'setup' });
+		sim.encounter.setDuration(180);
+		expect(await stale()).toBeNull();
+
+		player.setGear(wearing(sim, OTHER_GEM.id));
+		expect(await stale()).toEqual({ kind: 'gear' });
 	});
 });

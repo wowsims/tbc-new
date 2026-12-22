@@ -19,6 +19,18 @@ import { PresetConfigurationPicker } from '../PresetConfigurationPicker';
 const SETTINGS_PRESETS = [PresetConfigurationCategory.Encounter, PresetConfigurationCategory.Settings];
 const GEAR_PLANNER_PRESETS = [PresetConfigurationCategory.Settings];
 
+/** The tab's presets column, which the narrow screen's presets dialog also shows. A gear planner runs no encounter. */
+export const SettingsPresets = () => {
+	const gearPlanner = useSimHost().simDisabled;
+	return (
+		<>
+			<PresetConfigurationPicker categories={gearPlanner ? GEAR_PLANNER_PRESETS : SETTINGS_PRESETS} />
+			{!gearPlanner && <SavedEncounter />}
+			<SavedSettings />
+		</>
+	);
+};
+
 export const SettingsTabBody = () => {
 	const host = useSimHost();
 	const config = useSpecConfig();
@@ -96,7 +108,7 @@ export const SettingsTabBody = () => {
 						</>
 					)}
 				</TabPanelColumns.Col>
-				<TabPanelColumns.Col>
+				<TabPanelColumns.Col testId="buff-settings">
 					{ready && (
 						<>
 							<ContentBlock
@@ -147,10 +159,8 @@ export const SettingsTabBody = () => {
 					)}
 				</TabPanelColumns.Col>
 			</TabPanelColumns.Left>
-			<TabPanelColumns.Right>
-				<PresetConfigurationPicker categories={gearPlanner ? GEAR_PLANNER_PRESETS : SETTINGS_PRESETS} />
-				{!gearPlanner && <SavedEncounter />}
-				<SavedSettings />
+			<TabPanelColumns.Right testId="settings-presets">
+				<SettingsPresets />
 			</TabPanelColumns.Right>
 			<SelectorModal state={selector} id="item-swap-selector-modal" rail={false} />
 		</OpenSelectorModalContext>

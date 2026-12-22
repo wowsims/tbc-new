@@ -32,10 +32,58 @@ describe('optimizeReforgeCandidates', () => {
 
 		expect(aborted).toBe(false);
 		expect(next.candidates).toEqual([BulkGearCandidate.create({ index: 3, gear: gear(24033) })]);
-		// Retrying without gems cannot help when the constraints are what failed.
 		expect(optimizeReforgeGear).toHaveBeenCalledTimes(1);
 		// Not reported as optimized: those entries go into the 14-day gem cache.
 		expect(next.optimizedCandidates).toEqual([]);
+	});
+
+	// Such as a meta helm over two coloured sockets, which no gems from the pool activate. Solved again with no gems to
+	// choose from, it came back with every coloured socket empty.
+	it('keeps the candidate its own gems when the solve fails, solves it once and does not report it as optimized', async () => {
+		const stripped = EquipmentSpec.create({ items: [ItemSpec.create({ id: 100 })] });
+		optimizeReforgeGear
+			.mockReset()
+			.mockResolvedValue({ gear: stripped, infeasibleStatConstraints: false })
+			.mockResolvedValueOnce({ gear: null, infeasibleStatConstraints: false });
+		const onOptimized = vi.fn();
+		const request = BulkSimRequest.create({
+			baseRequest: RaidSimRequest.create({ raid: Raid.create({ parties: [{ players: [{ equipment: gear(24030) }] }] }) }),
+			candidates: [BulkGearCandidate.create({ index: 3, gear: gear(24033) })],
+			reforgeRequest: ReforgeOptimizeRequest.create({ gemOptions: [{ id: 24030 }] }),
+		});
+
+		const { request: next } = await optimizeReforgeCandidates(request, workerPool, vi.fn(), signals, onOptimized);
+
+		expect(next.candidates).toEqual([BulkGearCandidate.create({ index: 3, gear: gear(24033) })]);
+		expect(optimizeReforgeGear).toHaveBeenCalledTimes(1);
+		expect(next.optimizedCandidates).toEqual([]);
+		expect(onOptimized).not.toHaveBeenCalled();
+	});
+
+	// sim.ts writes an aborted run's optimized candidates to the gem cache too.
+	it('reports only the solved candidates of an aborted run', async () => {
+		let aborted = false;
+		optimizeReforgeGear.mockReset().mockImplementation(async (_raid, _request, candidateGear: EquipmentSpec) => {
+			const failed = candidateGear.items[0].gems[0] === 24033;
+			return { gear: failed ? null : gear(24036), infeasibleStatConstraints: false };
+		});
+		const request = BulkSimRequest.create({
+			baseRequest: RaidSimRequest.create({ raid: Raid.create({ parties: [{ players: [{ equipment: gear(24030) }] }] }) }),
+			candidates: [BulkGearCandidate.create({ index: 0, gear: gear(24033) }), BulkGearCandidate.create({ index: 1, gear: gear(24035) })],
+			reforgeRequest: ReforgeOptimizeRequest.create({ gemOptions: [{ id: 24030 }] }),
+		});
+
+		const { request: next } = await optimizeReforgeCandidates(
+			request,
+			{ getNumWorkers: () => 1 } as unknown as WorkerPool,
+			vi.fn(),
+			{ abort: { isTriggered: () => aborted } } as unknown as SimSignals,
+			() => {
+				aborted = true;
+			},
+		);
+
+		expect(next.optimizedCandidates).toEqual([BulkGearCandidate.create({ index: 1, gear: gear(24036) })]);
 	});
 
 	// A Builds request's baseline is one of its candidates, so a candidate gemmed into the stand-in baseline's gear stays.

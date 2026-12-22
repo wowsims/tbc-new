@@ -257,6 +257,8 @@ type Gem struct {
 	Name  string
 	Stats stats.Stats
 	Color proto.GemColor
+	// Unique-Equipped: only one can be worn at a time.
+	Unique bool
 	// Set per equipped instance, not from the DB: a meta gem whose requirements are not met stays
 	// socketed (so the item's socket bonus still applies) but grants no stats and no effect.
 	Disabled bool
@@ -264,10 +266,11 @@ type Gem struct {
 
 func GemFromProto(pData *proto.SimGem) Gem {
 	return Gem{
-		ID:    pData.Id,
-		Name:  pData.Name,
-		Stats: stats.FromProtoArray(pData.Stats),
-		Color: pData.Color,
+		ID:     pData.Id,
+		Name:   pData.Name,
+		Stats:  stats.FromProtoArray(pData.Stats),
+		Color:  pData.Color,
+		Unique: pData.Unique,
 	}
 }
 

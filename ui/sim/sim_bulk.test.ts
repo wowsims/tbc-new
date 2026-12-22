@@ -9,11 +9,26 @@ import {
 	BulkStatConstraintOp,
 	DistributionMetrics,
 	PrecisionMetric,
+	ReforgeOptimizeRequest,
+	ReforgeOptimizeResult,
 	ReforgeSettings,
 	StatCapType,
 } from '@generated/proto/api';
 import { APLRotation } from '@generated/proto/apl';
-import { Encounter as EncounterProto, EquipmentSpec, GemColor, ItemQuality, ItemSlot, ItemSpec, ItemType, Spec, Stat, Target } from '@generated/proto/common';
+import {
+	Encounter as EncounterProto,
+	EquipmentSpec,
+	GemColor,
+	ItemQuality,
+	ItemSlot,
+	ItemSpec,
+	ItemType,
+	Profession,
+	Spec,
+	Stat,
+	Target,
+} from '@generated/proto/common';
+import type { SimDatabase } from '@generated/proto/db';
 import { UIDatabase, UIEnchant, UIGem, UIItem } from '@generated/proto/ui';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -31,6 +46,7 @@ const mocks = vi.hoisted(() => ({
 	bulkSim: vi.fn(),
 	bulkCandidates: vi.fn(),
 	bulkCombinationCount: vi.fn(),
+	reforgeOptimize: vi.fn(),
 	/** The candidate indexes the gem cache already holds a solve for. */
 	solved: new Set<number>(),
 }));
@@ -44,6 +60,7 @@ vi.mock('./workers/worker_pool', () => ({
 		bulkSimAsync = mocks.bulkSim;
 		bulkCandidates = mocks.bulkCandidates;
 		bulkCombinationCount = mocks.bulkCombinationCount;
+		reforgeOptimizeAsync = mocks.reforgeOptimize;
 		computeStats = () => new Promise(() => {});
 		abortOnServer() {}
 	},
@@ -70,16 +87,25 @@ const HELM = item(101, ItemType.ItemTypeHead);
 const NEW_HELM = item(102, ItemType.ItemTypeHead);
 const GLOVES = item(103, ItemType.ItemTypeHands, [RED]);
 const NEW_GLOVES = item(104, ItemType.ItemTypeHands, [RED]);
+const RING = item(105, ItemType.ItemTypeFinger);
 const STRENGTH = UIGem.create({ id: 201, name: 'Bold', color: RED, quality: ItemQuality.ItemQualityRare });
 const AGILITY = UIGem.create({ id: 202, name: 'Delicate', color: RED, quality: ItemQuality.ItemQualityRare });
+const UNIQUE = UIGem.create({ id: 203, name: 'Don Rodrigo’s Heart', color: RED, quality: ItemQuality.ItemQualityEpic, unique: true });
 const GLOVES_AGILITY = UIEnchant.create({ effectId: 2564, spellId: 1, name: 'Gloves - Superior Agility', type: ItemType.ItemTypeHands });
 const WEAPON_AGILITY = UIEnchant.create({ effectId: 2564, spellId: 1, name: 'Weapon - Agility', type: ItemType.ItemTypeWeapon });
+const RING_STATS = UIEnchant.create({
+	effectId: 2931,
+	spellId: 2,
+	name: 'Ring - Stats',
+	type: ItemType.ItemTypeFinger,
+	requiredProfession: Profession.Enchanting,
+});
 
 beforeAll(() => {
 	const db = UIDatabase.create({
-		items: [HELM, NEW_HELM, GLOVES, NEW_GLOVES],
-		gems: [STRENGTH, AGILITY],
-		enchants: [GLOVES_AGILITY, WEAPON_AGILITY],
+		items: [HELM, NEW_HELM, GLOVES, NEW_GLOVES, RING],
+		gems: [STRENGTH, AGILITY, UNIQUE],
+		enchants: [GLOVES_AGILITY, WEAPON_AGILITY, RING_STATS],
 	});
 	vi.stubGlobal('fetch', () => Promise.resolve({ json: () => Promise.resolve(UIDatabase.toJson(db)) }));
 	registerSpecConfig(Spec.SpecDpsWarrior, { autoRotation: () => APLRotation.create(), epStats: [], presets: { epWeights: [] } } as never);
@@ -281,6 +307,23 @@ describe('a Drops cache key', () => {
 	});
 });
 
+// The sim keeps the first row it is sent of a gem, whichever request holds it.
+describe('a gem’s row in a request', () => {
+	const uniqueGems = ({ gems }: SimDatabase) => gems.filter(({ unique }) => unique).map(({ id }) => id);
+
+	it('says it is unique, socketed or in the gem optimizer’s pool', async () => {
+		const { sim, player, regemmed } = await setup();
+		mocks.reforgeOptimize.mockReset().mockResolvedValue(ReforgeOptimizeResult.create());
+
+		await sim.reforgeOptimize(gemConfig(regemmed));
+		expect(uniqueGems(mocks.reforgeOptimize.mock.calls[0][0].raid.parties[0].players[0].database)).toEqual([UNIQUE.id]);
+
+		player.setGear(gearOf(sim, HELM.id, UNIQUE.id, GLOVES.id));
+		await sim.getBulkCandidates(drops([NEW_GLOVES.id]));
+		expect(uniqueGems(mocks.bulkCandidates.mock.calls[0][0].baseRequest.raid.parties[0].players[0].database)).toEqual([UNIQUE.id]);
+	});
+});
+
 describe('Sim.getBulkCandidates', () => {
 	it('makes them of the gear it is given, and of the live gear with none', async () => {
 		const { sim, player, regemmed } = await setup();
@@ -289,5 +332,39 @@ describe('Sim.getBulkCandidates', () => {
 		expect(sentGear()).toEqual(regemmed.asSpec());
 		await sim.getBulkCandidates(drops([1]));
 		expect(sentGear()).toEqual(player.getGear().asSpec());
+	});
+});
+
+describe('Sim.reforgeOptimize', () => {
+	// The equipment a solve is sent and the gear it returns, whose glove gem the solve changed.
+	const solve = async (profession: Profession) => {
+		const { sim, player } = await setup();
+		player.setProfession1(profession);
+		const worn = gearOf(sim, HELM.id, STRENGTH.id, GLOVES.id).asSpec();
+		worn.items[ItemSlot.ItemSlotFinger1] = ItemSpec.create({ id: RING.id, enchant: RING_STATS.effectId });
+		mocks.reforgeOptimize.mockReset().mockImplementation(async (request: ReforgeOptimizeRequest) => {
+			const optimizedGear = EquipmentSpec.clone(request.raid!.parties[0].players[0].equipment!);
+			optimizedGear.items[ItemSlot.ItemSlotHands].gems = [AGILITY.id];
+			return ReforgeOptimizeResult.create({ optimizedGear });
+		});
+		const { optimizedGear } = await sim.reforgeOptimize(gemConfig(sim.db.lookupEquipmentSpec(worn)));
+		const sent = mocks.reforgeOptimize.mock.calls[0][0].raid.parties[0].players[0];
+		return { sentRing: sent.equipment.items[ItemSlot.ItemSlotFinger1], sentEnchants: sent.database.enchants, optimizedGear: optimizedGear!, worn };
+	};
+
+	it('solves without the ring enchants a non-enchanter cannot use, and returns the gear with them', async () => {
+		const { sentRing, sentEnchants, optimizedGear, worn } = await solve(Profession.Jewelcrafting);
+
+		expect([sentRing.id, sentRing.enchant]).toEqual([RING.id, 0]);
+		expect(sentEnchants).toEqual([]);
+		expect(optimizedGear.items[ItemSlot.ItemSlotFinger1]).toEqual(worn.items[ItemSlot.ItemSlotFinger1]);
+		expect(optimizedGear.items[ItemSlot.ItemSlotHands].gems).toEqual([AGILITY.id]);
+	});
+
+	it('solves with an enchanter’s ring enchants', async () => {
+		const { sentRing, optimizedGear, worn } = await solve(Profession.Enchanting);
+
+		expect(sentRing.enchant).toBe(RING_STATS.effectId);
+		expect(optimizedGear.items[ItemSlot.ItemSlotFinger1]).toEqual(worn.items[ItemSlot.ItemSlotFinger1]);
 	});
 });

@@ -19,7 +19,7 @@ export const GearTabBody = () => {
 					<GemSummary />
 				</div>
 			</TabPanelColumns.Left>
-			<TabPanelColumns.Right>
+			<TabPanelColumns.Right testId="gear-presets">
 				<GearPresets />
 			</TabPanelColumns.Right>
 			<SelectorModal state={selector} />

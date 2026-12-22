@@ -13,7 +13,15 @@ import { estimateBulkSimIterations } from '@sim/wasm/bulk_sim/estimate';
 import type { BulkBundleRun } from './bundles';
 import type { BulkEnchantPick } from './enchant_picks';
 import type { BulkGearSetPick } from './gear_sets';
-import { bonusStatsKey, builtGearKey, bulkGearSetups, gearSetupsSentWith, sentGearSetupKey } from './gear_setups';
+import {
+	bonusStatsKey,
+	builtGearKey,
+	type CountedGearSetups,
+	countedGearSetups,
+	gearSetupsSentWith,
+	sentGearSetupKey,
+	type TooManyCandidates,
+} from './gear_setups';
 import { rotationLabel } from './rotations';
 import { settingsContentKey, settingsLabel } from './settings_entries';
 import { talentsLabel } from './talents';
@@ -30,9 +38,8 @@ export interface BulkBuildReference {
 	settings: SavedSettings | null;
 }
 
-export interface BulkBundlePlan {
+export interface BulkBundlePlan extends CountedGearSetups {
 	bundle: BulkBundleRun;
-	setups: readonly BulkGearSetup[];
 }
 
 export interface BulkBuildRequest {
@@ -161,30 +168,44 @@ const planKeysOf = (resolve: ResolveBuildRotation): PlanKeys => {
 // A setup carries its gear set's name, so a preset and a saved copy with the same content keep setups of their own.
 const gearSetKey = ({ name, gear, bonusStats }: BulkGearSetPick): string => `${name}|${gearIdentity(gear)}|${bonusStatsKey(bonusStats)}`;
 
-type BulkGearSetSetups = (gearSets: readonly BulkGearSetPick[]) => Array<readonly BulkGearSetup[]>;
+interface SentGearSet {
+	gearSet: BulkGearSetPick;
+	isEnchanter: boolean;
+}
+
+type BulkGearSetSetups = (gearSets: readonly SentGearSet[]) => CountedGearSetups[];
 
 // Each of a plan's gear sets' setups under the enchant picks. A gear set the last plan held keeps the setups built for
 // it, so another bundle of the plan or the next plan holding it builds none again. One the plan does not hold goes, so
-// a live gear edit leaves no setups behind.
-export const bulkGearSetSetups = (player: Player<any>, enchantPicks: readonly BulkEnchantPick[]): BulkGearSetSetups => {
-	let last = new Map<string, readonly BulkGearSetup[]>();
+// a live gear edit leaves no setups behind. A gear set `tooMany` rules out is counted and not built. A run passes none,
+// since the run button is off for such a batch.
+export const bulkGearSetSetups = (
+	player: Player<any>,
+	enchantPicks: readonly BulkEnchantPick[],
+	tooMany: TooManyCandidates = () => false,
+): BulkGearSetSetups => {
+	let last = new Map<string, CountedGearSetups>();
 	return gearSets => {
 		const previous = last;
-		const kept = new Map<string, readonly BulkGearSetup[]>();
+		const kept = new Map<string, CountedGearSetups>();
 		last = kept;
-		return gearSets.map(gearSet => {
-			const key = gearSetKey(gearSet);
-			const setups = kept.get(key) ?? previous.get(key) ?? bulkGearSetups(player, [gearSet], enchantPicks);
+		return gearSets.map(({ gearSet, isEnchanter }) => {
+			const key = `${isEnchanter}|${gearSetKey(gearSet)}`;
+			const setups = kept.get(key) ?? previous.get(key) ?? countedGearSetups(player, gearSet, enchantPicks, isEnchanter, tooMany);
 			kept.set(key, setups);
 			return setups;
 		});
 	};
 };
 
-// In bundle order, each running bundle with its gear set's setups.
-export const bulkBundlePlans = (bundles: readonly BulkBundleRun[], setupsOf: BulkGearSetSetups): BulkBundlePlan[] => {
-	const setups = setupsOf(bundles.map(bundle => bundle.gearSet));
-	return bundles.map((bundle, index) => ({ bundle, setups: setups[index] }));
+// A settings entry sends its own professions. The current settings send the live ones.
+const sendsEnchanting = ({ settings }: BulkPlayerSettingsSetup, isEnchanter: boolean): boolean =>
+	settings ? settings.professions.includes(Profession.Enchanting) : isEnchanter;
+
+// In bundle order, each running bundle with its gear set's setups. `isEnchanter` is by the live professions.
+export const bulkBundlePlans = (bundles: readonly BulkBundleRun[], isEnchanter: boolean, setupsOf: BulkGearSetSetups): BulkBundlePlan[] => {
+	const setups = setupsOf(bundles.map(({ gearSet, settings }) => ({ gearSet, isEnchanter: sendsEnchanting(settings, isEnchanter) })));
+	return bundles.map((bundle, index) => ({ bundle, ...setups[index] }));
 };
 
 // By what the settings sim: the current settings by the live ones, so a settings entry that holds them is the same, and
@@ -223,10 +244,6 @@ const twinsOf = (plans: readonly BulkBundlePlan[], keys: PlanKeys, live: SavedSe
 };
 
 const splitKey = (keys: PlanKeys, bonusStats: Stats, resolved: ResolvedRotation): string => `${keys.bonusKeyOf(bonusStats)}|${resolved.simmedKey}`;
-
-// A settings entry sends its own professions. The current settings send the live ones.
-const sendsEnchanting = ({ settings }: BulkPlayerSettingsSetup, reference: BulkBuildReference): boolean =>
-	settings ? settings.professions.includes(Profession.Enchanting) : reference.isEnchanter;
 
 // One split per bonus stats and rotation the setups resolve to, in the order of each split's first setup.
 const buildSplits = (setups: readonly BulkGearSetup[], { talents, rotation }: BulkBundleRun, keys: PlanKeys): Map<string, BuildSplit> => {
@@ -310,7 +327,7 @@ export const bulkBuildPlan = (plans: readonly BulkBundlePlan[], reference: BulkB
 		}
 		const group: PlannedGroup = groups.get(bundle.buildKey) ?? {
 			bundle,
-			isEnchanter: sendsEnchanting(bundle.settings, reference),
+			isEnchanter: sendsEnchanting(bundle.settings, reference.isEnchanter),
 			setups: [],
 			senders: new Map(),
 		};
@@ -356,6 +373,9 @@ export const bulkRequestCandidates = (request: BulkBuildRequest, gems: boolean):
 		? [...request.candidates, ...(gems ? [null] : [])]
 		: [...(request.baselineSetup ? [request.baselineSetup] : []), ...request.candidates];
 
+const unbuiltSetups = ({ baselineSetup, candidates }: BulkBuildRequest): number =>
+	candidates.reduce((sum, { unbuilt = 0 }) => sum + unbuilt, baselineSetup?.unbuilt ?? 0);
+
 /**
  * `plans` are the ones that run, as `bulkRunningPlans` gives them, and `topResults` is the batch's, 0 for All. `gems` is
  * whether the batch runs the gem pre-pass, which adds the live gear to the reference request's candidates.
@@ -369,12 +389,12 @@ export const bulkBuildsCount = (
 ): BulkBuildsCount => {
 	const requests = runs.flatMap(run => run.requests);
 	// Each request's ranked candidates, its baseline aside.
-	const ranked = requests.map(request => bulkRequestCandidates(request, gems).length - (request.baselineGear === null ? 0 : 1));
+	const ranked = requests.map(request => bulkRequestCandidates(request, gems).length + unbuiltSetups(request) - (request.baselineGear === null ? 0 : 1));
 	const iterations = ranked.map(candidates => estimateBulkSimIterations(candidates, topResults || candidates));
 	return {
 		bundles: plans.length,
 		encounters,
-		setups: plans.reduce((sum, plan) => sum + plan.setups.length, 0),
+		setups: plans.reduce((sum, plan) => sum + plan.count, 0),
 		runs: requests.length,
 		builds: ranked.reduce((sum, candidates) => sum + 1 + candidates, 0),
 		totalIterations: iterations.reduce((sum, count) => sum + count, 0),

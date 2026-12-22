@@ -304,10 +304,8 @@ export interface BulkSlice {
 	// How many Drops candidate rows the cache holds under the request as it stands. `combinations` counts the uncached rest.
 	dropsCached: number;
 	isRunning: boolean;
-	// Whether each mode has started a run. Each mode keeps its own, and the Results pane shows those of the mode the batch runs in.
-	gearStarted: boolean;
-	buildsStarted: boolean;
-	// One per finished encounter of each mode's last run, the current one first.
+	// One per finished encounter of each mode's last run, the current one first. The Results pane shows those of the mode
+	// the batch runs in.
 	gearResults: readonly BulkEncounterResults[] | null;
 	dropsResults: readonly BulkEncounterResults[] | null;
 	buildsResults: readonly BulkEncounterResults[] | null;
@@ -320,10 +318,10 @@ export interface BulkSlice {
 	// The items the last Drops run selected, by ascending id, each with the random suffix it sent. Its results read as
 	// out of date once the selection differs.
 	dropsRunSelected: readonly ItemSpec[];
-	// The key of the last Drops run's request as it started, null when none could be built. Its results read as out of
-	// date once `dropsCurrentKey` differs.
+	// The key of the last Drops run's request as it started, the worn gear left out, null when none could be built. Its
+	// results read as out of date once `dropsCurrentKey` differs.
 	dropsRunKey: string | null;
-	// The key of the Drops request as it stands, which the Drops count keeps, null when none could be built.
+	// The same key of the Drops request as it stands, which the Drops count keeps, null when none could be built.
 	dropsCurrentKey: string | null;
 	// The side the last Drops run started on. Its item lookup filters by it, not by the race as it is now.
 	dropsRunFaction: Faction;

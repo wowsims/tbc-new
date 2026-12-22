@@ -47,21 +47,14 @@ export const optimizeReforgeCandidates = async (
 
 	const gearCache = makeBulkSimReforgeGearCache(request, reforgeRequest, workerPool, signals);
 	const collector = makeBulkSimReforgeCollector(dedupeBaselineGear(request), candidates.length, !request.baselineFromCandidates);
-	// TBC's reforger is gem-driven, so the gem-inclusive model is the one with gem options.
-	const includeGems = reforgeRequest.gemOptions.length > 0;
 
 	const reforgeQueue = queue<BulkSimReforgeCandidateTask, Error>(async ({ candidate, position }) => {
 		if (signals.abort.isTriggered()) return;
 		if (!candidate.gear) return;
 
-		// Retry without gems: a gem-inclusive model can be infeasible where the
-		// reforge-only one is not. Not when the stat constraints are what made it
-		// infeasible: no gem choice meets them, so the candidate is ruled out.
-		const gearKey = reforgeGearKey(candidate.gear);
-		let solve = await gearCache.optimize(candidate.gear, gearKey, includeGems);
-		if (!solve.gear && !solve.infeasibleStatConstraints && !signals.abort.isTriggered() && includeGems) {
-			solve = await gearCache.optimize(candidate.gear, gearKey, false);
-		}
+		// One attempt, as the native server makes: a solve with no gems to choose from "succeeds" with every coloured
+		// socket empty.
+		const solve = await gearCache.optimize(candidate.gear, reforgeGearKey(candidate.gear));
 		let optimizedGear = solve.gear;
 		const optimizedSuccessfully = !!optimizedGear;
 		if (!optimizedGear) {
@@ -75,7 +68,7 @@ export const optimizeReforgeCandidates = async (
 			optimizedGear = candidate.gear;
 		}
 
-		const completedCandidates = collector.record(candidate, optimizedGear, position);
+		const completedCandidates = collector.record(candidate, optimizedGear, position, optimizedSuccessfully);
 		if (optimizedSuccessfully) {
 			await onReforgeCandidateOptimized?.(candidate, optimizedGear);
 		}
@@ -86,7 +79,7 @@ export const optimizeReforgeCandidates = async (
 	candidates.forEach((candidate, position) => reforgeQueue.push({ candidate, position }));
 	await Promise.race([reforgeQueue.drain(), queueErrorPromise]);
 	if (signals.abort.isTriggered()) {
-		return { request: buildBulkSimReforgeRequest(request, optimizedCandidates, collector.completed(), true), aborted: true };
+		return { request: buildBulkSimReforgeRequest(request, optimizedCandidates, collector.optimized(), true), aborted: true };
 	}
 
 	const outputCandidates = optimizedCandidates.length + collector.completed().length;
@@ -130,7 +123,7 @@ const dedupeBulkSimReforgeCandidates = (request: BulkSimRequest, candidates: Bul
 };
 
 type BulkSimReforgeGearCache = {
-	optimize: (gear: EquipmentSpec, gearKey: string, includeGems: boolean) => Promise<ReforgeGearSolve>;
+	optimize: (gear: EquipmentSpec, gearKey: string) => Promise<ReforgeGearSolve>;
 };
 
 const cloneSolve = (solve: ReforgeGearSolve): ReforgeGearSolve => ({
@@ -152,39 +145,30 @@ const makeBulkSimReforgeGearCache = (
 	const failed: ReforgeGearSolve = { gear: null, infeasibleStatConstraints: false };
 
 	return {
-		optimize: async (gear: EquipmentSpec, gearKey: string, includeGems: boolean): Promise<ReforgeGearSolve> => {
-			const cacheKey = `${gearKey}:${includeGems ? 1 : 0}`;
-			const cachedSolve = optimizedGearByKey.get(cacheKey);
+		optimize: async (gear: EquipmentSpec, gearKey: string): Promise<ReforgeGearSolve> => {
+			const cachedSolve = optimizedGearByKey.get(gearKey);
 			if (cachedSolve) {
 				return cloneSolve(cachedSolve);
 			}
-			const inFlightSolve = inFlightOptimizedGearByKey.get(cacheKey);
+			const inFlightSolve = inFlightOptimizedGearByKey.get(gearKey);
 			if (inFlightSolve) {
 				return cloneSolve(await inFlightSolve);
 			}
 
 			const baseRaid = request.baseRequest?.raid;
 			if (!baseRaid) {
-				optimizedGearByKey.set(cacheKey, failed);
+				optimizedGearByKey.set(gearKey, failed);
 				return failed;
 			}
 
-			const optimizePromise = optimizeReforgeGear(
-				baseRaid,
-				templateRequest,
-				gear,
-				includeGems,
-				workerPool,
-				signals,
-				ReforgeOptimizeMode.ReforgeOptimizeModeBulk,
-			);
-			inFlightOptimizedGearByKey.set(cacheKey, optimizePromise);
+			const optimizePromise = optimizeReforgeGear(baseRaid, templateRequest, gear, workerPool, signals, ReforgeOptimizeMode.ReforgeOptimizeModeBulk);
+			inFlightOptimizedGearByKey.set(gearKey, optimizePromise);
 			try {
 				const solve = await optimizePromise;
-				optimizedGearByKey.set(cacheKey, cloneSolve(solve));
+				optimizedGearByKey.set(gearKey, cloneSolve(solve));
 				return solve;
 			} finally {
-				inFlightOptimizedGearByKey.delete(cacheKey);
+				inFlightOptimizedGearByKey.delete(gearKey);
 			}
 		},
 	};
@@ -199,19 +183,24 @@ const makeBulkSimReforgeCollector = (baselineGear: EquipmentSpec | undefined, ca
 		seenGearKeys.add(reforgeGearKey(baselineGear));
 	}
 	const completedByPosition: Array<BulkGearCandidate | undefined> = new Array(candidateCount);
+	const optimizedPositions = new Set<number>();
 	let completedCandidates = 0;
 
 	return {
-		record: (candidate: BulkGearCandidate, optimizedGear: EquipmentSpec, position: number): number => {
+		record: (candidate: BulkGearCandidate, optimizedGear: EquipmentSpec, position: number, optimized: boolean): number => {
 			const gearKey = reforgeGearKey(optimizedGear);
 			if (!dedupe || !seenGearKeys.has(gearKey)) {
 				seenGearKeys.add(gearKey);
 				completedByPosition[position] = BulkGearCandidate.create({ index: candidate.index, gear: optimizedGear });
 			}
+			if (optimized) optimizedPositions.add(position);
 			completedCandidates++;
 			return completedCandidates;
 		},
 		completed: (): BulkGearCandidate[] => completedByPosition.filter((candidate): candidate is BulkGearCandidate => !!candidate),
+		// Without the candidates that kept their own gear: an aborted run reports these, and they go into the gem cache.
+		optimized: (): BulkGearCandidate[] =>
+			completedByPosition.filter((candidate, position): candidate is BulkGearCandidate => !!candidate && optimizedPositions.has(position)),
 		completedCount: (): number => completedCandidates,
 	};
 };

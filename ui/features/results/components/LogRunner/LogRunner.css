@@ -17,8 +17,9 @@
 		@apply transition-transform duration-150 ease-in-out motion-reduce:transition-none;
 	}
 
+	/* Below every dialog: Export Log opens one while the sheet is still up. */
 	.ui-floating-action-bar-sheet {
-		@apply fixed z-dropdown overflow-clip outline-none;
+		@apply fixed z-sticky overflow-clip outline-none;
 		@apply opacity-100 transition-opacity duration-150 ease-in-out motion-reduce:transition-none;
 
 		@supports not (anchor-name: --a) {

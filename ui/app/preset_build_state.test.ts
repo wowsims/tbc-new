@@ -1,9 +1,12 @@
+import { ConsumesSpec, EquipmentSpec, ItemSpec, ItemSwap } from '@generated/proto/common';
+import { SavedTalents } from '@generated/proto/ui';
+import { Stats } from '@sim/proto/stats';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@i18n/config', () => ({ default: { t: (key: string) => key } }));
 vi.mock('@i18n/localization', () => ({ translatePresetConfigurationCategory: (category: string) => `category:${category}` }));
 
-const { buildCategories } = await import('./preset_build_state');
+const { buildCategories, isBuildActive } = await import('./preset_build_state');
 
 const build = (parts: Record<string, unknown>) => ({ name: 'P1', ...parts }) as any;
 
@@ -42,5 +45,41 @@ describe('buildCategories', () => {
 	it('names each specially-handled category exactly once', () => {
 		expect(buildCategories(build({ reforgeSettings: {} }))).toEqual(['common.preset.reforge_settings']);
 		expect(buildCategories(build({ epWeights: {} }))).toEqual(['common.preset.stat_weights']);
+	});
+
+	it('lists a build swap set under gear', () => {
+		expect(buildCategories(build({ gear: {}, itemSwap: {} }))).toEqual(['category:gear']);
+	});
+});
+
+describe('isBuildActive', () => {
+	const gear = EquipmentSpec.create({ items: [ItemSpec.create({ id: 1 })] });
+	const swapWith = (id: number) => ItemSwap.create({ items: [ItemSpec.create(), ItemSpec.create({ id })] });
+	const hostWithSwap = (itemSwap: ItemSwap) => ({ player: { itemSwapSettings: { getEnableItemSwap: () => true, toProto: () => itemSwap } } }) as any;
+
+	it('does not light up a build whose gear matches while its talents do not', () => {
+		const preset = build({ gear: { gear }, talents: { data: SavedTalents.create({ talentsString: '1-2-3' }) } });
+		const host = { player: { getGear: () => ({ asSpec: () => gear }), getTalentsString: () => '3-2-1' } } as any;
+
+		expect(isBuildActive(preset, host)).toBe(false);
+	});
+
+	// The live swap always carries a prepull stats message. A preset's JSON leaves it out.
+	it('matches a swap set without prepull stats against the live all-zero ones', () => {
+		const live = { ...swapWith(15257), prepullBonusStats: new Stats().toProto() };
+
+		expect(isBuildActive(build({ itemSwap: { itemSwap: swapWith(15257) } }), hostWithSwap(live))).toBe(true);
+		expect(isBuildActive(build({ itemSwap: { itemSwap: swapWith(9449) } }), hostWithSwap(live))).toBe(false);
+	});
+
+	it('compares consumables with the stones fitted to the worn weapons', () => {
+		const host = {
+			player: {
+				getConsumes: () => ConsumesSpec.create({ mhImbueId: 2 }),
+				getGear: () => ({ adjustImbues: (consumes: ConsumesSpec) => ConsumesSpec.create({ ...consumes, mhImbueId: 2 }) }),
+			},
+		} as any;
+
+		expect(isBuildActive(build({ settings: { consumables: ConsumesSpec.create({ mhImbueId: 1 }) } }), host)).toBe(true);
 	});
 });

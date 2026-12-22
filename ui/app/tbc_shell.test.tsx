@@ -1,5 +1,7 @@
 import { BulkBuildsProvider } from '@features/bulk/context/BulkBuildsContext';
+import { applicableSteps, OnboardingTour } from '@features/onboarding';
 import * as OtherInputs from '@features/settings/model/other_inputs';
+import { APLRotation_Type as APLRotationType } from '@generated/proto/apl';
 import { Drums, EquipmentSpec, Profession, Spec } from '@generated/proto/common';
 import { IndividualSimSettings } from '@generated/proto/ui';
 import { SimHostProvider } from '@sim/context/SimHostContext';
@@ -22,8 +24,10 @@ vi.hoisted(() => {
 
 import { SimHostObject } from './individual_sim_ui';
 import { SimImportExport } from './SimImportExport';
-import { SimRunActions } from './SimRunCard';
+import { SIM_TOUR_STEPS } from './SimOnboarding/sim_tour';
+import { SimPowerTools, SimRunActions } from './SimRunCard';
 import { GearTabBody } from './tabs/GearTabBody';
+import { RotationTabBody } from './tabs/RotationTabBody';
 import { SettingsTabBody } from './tabs/SettingsTabBody';
 import { TalentsTabBody } from './tabs/TalentsTabBody';
 import { UpgradesRunPanel } from './UpgradesRunSlot';
@@ -37,7 +41,7 @@ const GREATER_DRUMS_OF_BATTLE = 351355 as number;
 
 // The parts of the shell only TBC has. Each is a place where taking the other game's file whole would drop it without a
 // type error, so they run on a real host built from a real spec.
-const specs = import.meta.glob<{ default: SpecDefinition<any> }>('../specs/{warrior/dps,warlock/dps}/spec.ts');
+const specs = import.meta.glob<{ default: SpecDefinition<any> }>('../specs/{warrior/dps,warrior/protection,warlock/dps,paladin/holy}/spec.ts');
 const loadSpec = async (path: string) => (await specs[`../specs/${path}/spec.ts`]()).default;
 
 const buildHost = async (path: string, { healing = false } = {}) => {
@@ -68,6 +72,7 @@ beforeAll(async () => {
 }, 60_000);
 
 afterEach(() => {
+	vi.useRealTimers();
 	vi.unstubAllEnvs();
 	vi.restoreAllMocks();
 });
@@ -86,6 +91,30 @@ describe('TBC-only parts of the shell', () => {
 
 		act(() => host.sim.setShowPowerTools(true));
 		expect(row.getByTestId('stat-sweep-action')).toBeTruthy();
+	});
+
+	it('leaves the power tools out of the dock’s bar and shows them in its sheet', async () => {
+		const host = await buildHost('warrior/dps');
+		host.sim.setShowPowerTools(true);
+		await mount(
+			host,
+			<>
+				<SimRunActions host={host} sim={host.sim} dock />
+				<SimPowerTools host={host} sim={host.sim} />
+			</>,
+		);
+
+		const bar = within(screen.getByTestId('sim-run-card-run-row'));
+		expect(bar.getByTestId('suggest-reforges-action-button')).toBeTruthy();
+		expect(bar.getByTestId('dps-action')).toBeTruthy();
+		const sheet = within(screen.getByTestId('sim-dock-power-tools'));
+		for (const tool of ['stat-sweep-action', 'sim-precision-settings']) {
+			expect(bar.queryByTestId(tool)).toBeNull();
+			expect(sheet.getByTestId(tool)).toBeTruthy();
+		}
+
+		act(() => host.sim.setShowPowerTools(false));
+		expect(screen.queryByTestId('sim-dock-power-tools')).toBeNull();
 	});
 
 	it('keeps the gem summary in the Gear tab', async () => {
@@ -183,4 +212,58 @@ describe('TBC-only parts of the shell', () => {
 		await act(async () => void fireEvent.click(screen.getByTestId('export-link')));
 		expect(await screen.findByText('export.menu.sixty_upgrades_ep')).toBeTruthy();
 	});
+});
+
+// Every healer page is a gear planner in TBC, so the healer here is one.
+describe.each(['warrior/dps', 'warrior/protection', 'paladin/holy'])('the guided tour of %s', path => {
+	// The tab strip, the side switch, the result and the results' own tabs are the shell's, which is not mounted here.
+	const elsewhere = (id: string) => ['result', 'bulk_tab', 'simulate'].includes(id) || id.endsWith('_tab') || id.startsWith('results_');
+
+	const mountTabs = async () => {
+		const host = await buildHost(path);
+		await mount(
+			host,
+			<>
+				<SimImportExport />
+				<SimRunActions host={host} sim={host.sim} />
+				<GearTabBody />
+				<SettingsTabBody />
+				<TalentsTabBody />
+				{!host.simDisabled && <RotationTabBody rotationType={APLRotationType.TypeAuto} />}
+			</>,
+		);
+		const steps = applicableSteps(SIM_TOUR_STEPS, { canSimulate: !host.simDisabled, hasResult: false });
+		return steps;
+	};
+
+	// The tour passes over a step whose part is missing without a word, so a lost test id would not show otherwise. It
+	// mounts every tab and walks the whole tour, which a busy machine does not finish in the default 5 seconds.
+	it('holds every part of the tabs and the run card that the tour rings, and reaches the last card', async () => {
+		const steps = await mountTabs();
+		// A spec with no settings of its own has no such block, and the step says so.
+		const missing = steps.filter(step => step.target && !elsewhere(step.id) && !step.optional && !document.querySelector(step.target));
+		expect(missing.map(step => step.id)).toEqual([]);
+
+		// happy-dom lays nothing out, and the tour passes over an element with an empty box.
+		vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(40, 40, 120, 30));
+		Element.prototype.scrollIntoView = vi.fn();
+		vi.useFakeTimers();
+		const onEnd = vi.fn();
+		const seen: Array<string> = [];
+		render(<OnboardingTour steps={steps} text={step => ({ title: step.id, body: step.id })} onEnd={onEnd} />);
+		// In short steps, so the effects a step's state change starts run before the clock moves on.
+		for (let tick = 0; tick < 2000 && !onEnd.mock.calls.length; tick++) {
+			await act(() => vi.advanceTimersByTimeAsync(100));
+			const card = screen.queryByTestId('tour-card');
+			if (!card) continue;
+			seen.push(screen.getByTestId('tour').getAttribute('data-step')!);
+			fireEvent.click(within(card).getByTestId('tour-card-next'));
+		}
+		vi.useRealTimers();
+
+		expect(onEnd.mock.calls[0]?.[0].outcome).toBe('done');
+		expect(seen).toEqual(expect.arrayContaining(['gear_list', 'gear_presets', 'enchants', 'settings_presets', 'stat_weights', 'finish']));
+		// Nothing of the parts left unmounted is shown.
+		expect(seen).not.toContain('bulk_tab');
+	}, 30_000);
 });

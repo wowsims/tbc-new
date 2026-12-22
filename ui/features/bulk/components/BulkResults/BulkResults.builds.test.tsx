@@ -202,7 +202,7 @@ describe('BulkResults in Builds', () => {
 		expect(rows().map(row => within(row).getByTestId('results-sim-dps').textContent)).toEqual(
 			rows().map(() => expect.stringContaining('sidebar.results.metrics.dtps.label')),
 		);
-		expect([delta(lower).textContent, delta(lower).getAttribute('data-sign')]).toEqual(['-300.00 (42.86%)', 'positive']);
+		expect([delta(lower).textContent, delta(lower).getAttribute('data-sign')]).toEqual(['-300.00 (30.00%)', 'positive']);
 		expect([delta(higher).textContent, delta(higher).getAttribute('data-sign')]).toEqual(['+300.00 (30.00%)', 'negative']);
 
 		act(() => patchSlice(sim.store, 'ui', { showDamageMetrics: false }));
