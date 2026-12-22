@@ -3,11 +3,13 @@
 package reforgeoptimizer
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/wowsims/tbc/sim"
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
+	"github.com/wowsims/tbc/sim/core/simsignals"
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
@@ -232,5 +234,38 @@ func TestMinimizeRegemsRepeatsUntilNothingMoves(t *testing.T) {
 	}
 	if want := [3]int32{runed, glowing, solid}; got != want {
 		t.Fatalf("reordered gems were not put back: got %v, want %v", got, want)
+	}
+}
+
+// A worker's first request brings its own item database, and the baseline is stripped of its gems
+// before anything else reads the gear. The helm's meta socket is the second one, as on
+// Beast Lord Helm, so only the loaded item tells it apart from a socket to strip.
+func TestFirstRequestKeepsMetaGemInSecondSocket(t *testing.T) {
+	sim.RegisterAll()
+
+	const helmID, metaGemID, redGemID = 990101, 990102, 990103
+	request := loadPreset(t, "gem-limits.test.json")
+	player := request.Raid.Parties[0].Players[0]
+	player.Database = &proto.SimDatabase{
+		Items: []*proto.SimItem{{
+			Id:             helmID,
+			Name:           "Test Helm",
+			Type:           proto.ItemType_ItemTypeHead,
+			GemSockets:     []proto.GemColor{proto.GemColor_GemColorRed, proto.GemColor_GemColorMeta},
+			ScalingOptions: map[int32]*proto.ScalingItemProperties{0: {}},
+		}},
+		Gems: []*proto.SimGem{
+			{Id: metaGemID, Name: "Test Meta", Color: proto.GemColor_GemColorMeta},
+			{Id: redGemID, Name: "Test Red", Color: proto.GemColor_GemColorRed},
+		},
+	}
+	player.Equipment.Items[proto.ItemSlot_ItemSlotHead] = &proto.ItemSpec{Id: helmID, Gems: []int32{redGemID, metaGemID}}
+
+	optimizer, err := newReforgeOptimizer(request, simsignals.CreateSignals())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := optimizer.baseStrippedGear.Items[proto.ItemSlot_ItemSlotHead].Gems, []int32{0, metaGemID}; !slices.Equal(got, want) {
+		t.Fatalf("stripped helm gems = %v, want %v", got, want)
 	}
 }
