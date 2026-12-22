@@ -14,8 +14,8 @@ export const IconMenuCheckbox = ({ checked, onCheckedChange, children }: IconMen
 		checked={checked}
 		onCheckedChange={onCheckedChange}
 		className="flex min-h-6 interactive items-center gap-2 px-2 py-1 text-xs leading-(--text-xs--line-height) text-white outline-none hover:bg-surface-hover data-highlighted:bg-surface-hover">
-		<span aria-hidden className="ui-check-box inline-flex items-center justify-center" data-size="xs" data-checked={checked ? '' : undefined}>
-			<Menu.CheckboxItemIndicator className="ui-check-mark">
+		<span aria-hidden className="ui-boolean-picker-input inline-flex items-center justify-center" data-size="xs" data-checked={checked ? '' : undefined}>
+			<Menu.CheckboxItemIndicator className="ui-boolean-picker-indicator">
 				<Icon name="check" className="text-primary-foreground" />
 			</Menu.CheckboxItemIndicator>
 		</span>
