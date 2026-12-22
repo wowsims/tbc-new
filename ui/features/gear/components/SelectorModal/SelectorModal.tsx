@@ -114,7 +114,7 @@ export const SelectorModal = ({ state, id = DEFAULT_MODAL_ID, rail = true }: Sel
 						{rail && <SlotRail gear={gear} currentSlot={slot} onOpen={openSlot} />}
 						<div>
 							<h6 className="mb-0" data-testid="selector-modal-title">
-								{slot !== null ? (translateSlotName(slot) ?? '') : ''}
+								{slot !== null ? (gearData?.itemSlots ?? [slot]).map(translateSlotName).join(' / ') : ''}
 							</h6>
 							<TabNav
 								bordered={false}
@@ -154,7 +154,7 @@ export const SelectorModal = ({ state, id = DEFAULT_MODAL_ID, rail = true }: Sel
 								className={clsx('p-0 fade-in-out', tab.label !== activeTab?.label && 'opacity-0')}
 								data-testid="selector-modal-tab-pane"
 								data-active={tab.label === activeTab?.label ? '' : undefined}>
-								<ItemList tab={tab} slot={slot} equippedItem={equippedItem} />
+								<ItemList tab={tab} slot={slot} itemSlots={gearData?.itemSlots} equippedItem={equippedItem} />
 							</Tabs.Panel>
 						))}
 				</div>
