@@ -12,7 +12,7 @@
 	}
 
 	.ui-tour-dim {
-		@apply absolute inset-0 fill-black/60;
+		@apply absolute inset-0 size-full fill-black/60;
 	}
 
 	.ui-tour-ring {

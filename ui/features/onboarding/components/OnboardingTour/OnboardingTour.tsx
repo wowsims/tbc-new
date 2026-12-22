@@ -193,7 +193,7 @@ export const OnboardingTour = <S extends TourStep<never>>({ steps, text, prepare
 		<>
 			<div className="ui-tour" data-waiting={waiting ? '' : undefined} data-testid="tour" data-step={step.id}>
 				<div className="ui-tour-shield" aria-hidden="true" data-testid="tour-shield" />
-				<svg className="ui-tour-dim" aria-hidden="true" width="100%" height="100%">
+				<svg className="ui-tour-dim" aria-hidden="true">
 					<path fillRule="evenodd" d={dimPath(ring, viewport())} />
 				</svg>
 				{ring && (
