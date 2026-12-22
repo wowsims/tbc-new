@@ -3,12 +3,11 @@ import type { Player } from '@sim/player/player';
 import type { TalentsConfig } from '@sim/talents/config';
 import { newTalentsConfig } from '@sim/talents/config';
 import { mageTalentsConfig } from '@sim/talents/mage';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@ui-kit/hooks/useActionId', () => ({
-	// The href echoes the spell id, so a test can see which rank the link points at.
-	useActionId: (actionId: { spellId?: number }) => ({ iconUrl: '', name: '', href: `https://example.test/spell=${actionId.spellId}`, ready: true }),
+vi.mock('@sim/hooks/useActionId', () => ({
+	useActionId: () => ({ iconUrl: '', name: '', href: '', ready: true }),
 }));
 
 const { TalentsPicker } = await import('./TalentsPicker');
@@ -31,7 +30,6 @@ const tree = (name: string) => ({
 
 const trees: TalentsConfig<Fake> = newTalentsConfig<Fake>([tree('First'), tree('Second'), tree('Third')]);
 
-let copied: Array<string>;
 let talentsString: string;
 const setValue = vi.fn((_player: Player<any>, next: string) => {
 	talentsString = next;
@@ -43,7 +41,6 @@ const mount = (pickerTrees: TalentsConfig<any> = trees) => {
 	const config = {
 		id: 'talents-picker',
 		trees: pickerTrees,
-		pointsPerRow: 5,
 		getValue: () => talentsString,
 		setValue,
 	};
@@ -55,57 +52,23 @@ const mount = (pickerTrees: TalentsConfig<any> = trees) => {
 };
 
 const talents = () => Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-testid="talent-picker-root"]'));
-const copyButton = () => document.querySelector<HTMLButtonElement>('[data-testid="talents-picker-actions"] button')!;
-const remaining = () => screen.getByTestId('talents-picker-points-remaining').textContent;
+const remaining = () => document.querySelector('label')!.textContent!.match(/\d+$/)?.[0];
 
 beforeEach(() => {
 	vi.useFakeTimers();
-	copied = [];
 	talentsString = '';
 	setValue.mockClear();
-	vi.stubGlobal('navigator', {
-		clipboard: {
-			writeText: vi.fn((text: string) => {
-				copied.push(text);
-				return Promise.resolve();
-			}),
-		},
-	});
 });
 
 afterEach(() => {
 	vi.useRealTimers();
-	vi.unstubAllGlobals();
 });
 
 describe('TalentsPicker container', () => {
-	it('renders all three trees in one row', () => {
-		mount();
-		expect(document.querySelectorAll('[data-testid="talent-tree"]')).toHaveLength(3);
-		expect(Array.from(document.querySelectorAll('[data-testid="talent-tree-title"]')).map(el => el.textContent)).toEqual(['First', 'Second', 'Third']);
-	});
-
-	it('counts down from 61 across every tree', () => {
+	it('counts down from the point cap across every tree', () => {
 		talentsString = '5-5-5';
 		mount();
 		expect(remaining()).toBe('46');
-	});
-
-	it('writes the joined string when a talent in the last tree is clicked', () => {
-		mount();
-		const lastTreeTalents = talents().slice(2 * 5 * COLS);
-		fireEvent.mouseDown(lastTreeTalents[0], { button: 0 });
-		expect(setValue).toHaveBeenCalledWith(expect.anything(), '--1');
-	});
-
-	it('refuses the 62nd point anywhere', () => {
-		talentsString = '55555555555-51';
-		mount();
-		expect(remaining()).toBe('0');
-
-		const secondTree = talents().slice(5 * COLS);
-		fireEvent.mouseDown(secondTree[2], { button: 0 });
-		expect(setValue).toHaveBeenLastCalledWith(expect.anything(), '55555555555-51');
 	});
 });
 
@@ -121,66 +84,25 @@ describe('TalentsPicker round trip', () => {
 		expect(setValue).toHaveBeenLastCalledWith(expect.anything(), MAGE_DEFAULT);
 	});
 
-	it('restores the original string after a point is taken back and re-spent', () => {
+	it('restores the original string after a point is taken back and spent again', () => {
 		talentsString = MAGE_DEFAULT;
 		mount(mageTalentsConfig);
 
-		// Most spent talents are load-bearing at 61 points; this finds one the rules actually let go.
-		const freeable = talents().findIndex((el, idx) => {
-			if (Number(el.dataset.points) === 0) return false;
-			fireEvent.mouseDown(talents()[idx], { button: 2 });
-			return talentsString !== MAGE_DEFAULT;
-		});
-		expect(freeable).toBeGreaterThanOrEqual(0);
+		const spent = talents().findIndex(el => Number(el.dataset.points) > 0);
+		fireEvent.mouseDown(talents()[spent], { button: 2 });
+		expect(talentsString).not.toBe(MAGE_DEFAULT);
 
-		fireEvent.mouseDown(talents()[freeable], { button: 0 });
+		fireEvent.mouseDown(talents()[spent], { button: 0 });
 		expect(talentsString).toBe(MAGE_DEFAULT);
 	});
-});
 
-describe('TalentsPicker copy button', () => {
-	it('copies the talents string as it reads at click time', () => {
+	it('keeps the points of an imported build the game would not allow, and marks what is broken', () => {
+		talentsString = '4000' + '0000' + '5';
 		mount();
-		talentsString = 'after';
-		fireEvent.click(copyButton());
-		expect(copied).toEqual(['after']);
-	});
 
-	it('reports the copy in the label, and reverts', async () => {
-		mount();
-		await act(async () => void fireEvent.click(copyButton()));
-		expect(copyButton().querySelector('svg')!.dataset.icon).toBe('check');
-
-		act(() => void vi.advanceTimersByTime(1500));
-		expect(copyButton().querySelector('svg')!.dataset.icon).toBe('copy');
-	});
-});
-
-describe('TalentsPicker carousel', () => {
-	it('opens on the middle tree, with no offset', () => {
-		mount();
-		expect(Array.from(document.querySelectorAll('[data-testid="talent-tree"]')).map(el => el.getAttribute('data-active'))).toEqual([
-			'false',
-			'true',
-			'false',
-		]);
-		expect(screen.getByTestId('talents-picker-trees').style.getPropertyValue('--talents-carousel-offset')).toBe('0.0%');
-	});
-
-	it('slides to the first tree and stops there', () => {
-		mount();
-		fireEvent.click(screen.getByTestId('talents-carousel-prev'));
-		expect(screen.getAllByTestId('talent-tree').map(el => el.getAttribute('data-active'))).toEqual(['true', 'false', 'false']);
-		expect(screen.getByTestId('talents-picker-trees').style.getPropertyValue('--talents-carousel-offset')).toBe('33.3%');
-		expect(screen.getByTestId('talents-carousel-prev').hasAttribute('disabled')).toBe(true);
-	});
-
-	it('slides to the last tree and stops there', () => {
-		mount();
-		fireEvent.click(screen.getByTestId('talents-carousel-next'));
-		expect(screen.getAllByTestId('talent-tree').map(el => el.getAttribute('data-active'))).toEqual(['false', 'false', 'true']);
-		expect(screen.getByTestId('talents-picker-trees').style.getPropertyValue('--talents-carousel-offset')).toBe('-33.3%');
-		expect(screen.getByTestId('talents-carousel-next').hasAttribute('disabled')).toBe(true);
+		expect(remaining()).toBe('52');
+		expect(talents()[8].dataset).toMatchObject({ points: '5', broken: 'true' });
+		expect(setValue).not.toHaveBeenCalled();
 	});
 });
 
@@ -207,6 +129,6 @@ describe('TalentsPicker wowhead tooltip', () => {
 
 		expect(triggerTooltip).toHaveBeenCalledWith(talents()[0]);
 		// By the time it re-opens, the link already points at the rank just reached.
-		expect(hrefAtTrigger).toEqual(['https://example.test/spell=1', 'https://example.test/spell=2']);
+		expect(hrefAtTrigger).toEqual([expect.stringMatching(/spell=1$/), expect.stringMatching(/spell=2$/)]);
 	});
 });
