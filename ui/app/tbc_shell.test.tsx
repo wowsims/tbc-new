@@ -1,5 +1,6 @@
 import { BulkBuildsProvider } from '@features/bulk/context/BulkBuildsContext';
 import * as OtherInputs from '@features/settings/model/other_inputs';
+import { APLRotation_Type as APLRotationType } from '@generated/proto/apl';
 import { Drums, EquipmentSpec, Profession, Spec } from '@generated/proto/common';
 import { IndividualSimSettings } from '@generated/proto/ui';
 import { SimHostProvider } from '@sim/context/SimHostContext';
@@ -22,8 +23,10 @@ vi.hoisted(() => {
 
 import { SimHostObject } from './individual_sim_ui';
 import { SimImportExport } from './SimImportExport';
+import { SIM_TOUR_STEPS } from './SimOnboarding/sim_tour';
 import { SimRunActions } from './SimRunCard';
 import { GearTabBody } from './tabs/GearTabBody';
+import { RotationTabBody } from './tabs/RotationTabBody';
 import { SettingsTabBody } from './tabs/SettingsTabBody';
 import { TalentsTabBody } from './tabs/TalentsTabBody';
 import { UpgradesRunPanel } from './UpgradesRunSlot';
@@ -171,6 +174,27 @@ describe('TBC-only parts of the shell', () => {
 		expect(new Set(secondRow())).toEqual(new Set(['false']));
 		act(() => host.player.setTalentsString('32--'));
 		expect(secondRow()).toContain('true');
+	});
+
+	// The tour passes over a step whose part is missing without a word, so a lost test id would not show otherwise.
+	it('holds every part of the tabs and the run card that the tour rings', async () => {
+		const host = await buildHost('warrior/dps');
+		await mount(
+			host,
+			<>
+				<SimImportExport />
+				<SimRunActions host={host} sim={host.sim} />
+				<GearTabBody />
+				<SettingsTabBody />
+				<TalentsTabBody />
+				<RotationTabBody rotationType={APLRotationType.TypeAuto} />
+			</>,
+		);
+		// The tab strip, the side switch and the result are the shell's, not a tab's.
+		const elsewhere = (id: string) => ['result', 'bulk_tab'].includes(id) || id.endsWith('_tab') || id.startsWith('results_');
+		const missing = SIM_TOUR_STEPS.filter(step => step.target && !elsewhere(step.id) && !document.querySelector(step.target)).map(step => step.id);
+
+		expect(missing).toEqual([]);
 	});
 
 	it('names the Sixty Upgrades entries for TBC', async () => {
