@@ -52,6 +52,7 @@ export const SavedDataExporter = <T,>({ type, storage: { entries, codec }, open,
 			allowDownload
 			downloadFileName={`wowsims-saved-${type}.txt`}
 			downloadMimeType="text/plain"
+			holdsLink
 			getData={getData}>
 			<SavedDataTickList
 				rows={entries.map(({ name }) => ({ name, checked: !unticked.has(name) }))}
