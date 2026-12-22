@@ -4,6 +4,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/wowsims/tbc/sim/core/dbcenums"
 	"github.com/wowsims/tbc/sim/core/proto"
 )
 
@@ -55,6 +56,74 @@ func TestItemMobTypesReadEveryEffectAndItsTriggerChain(t *testing.T) {
 		if got := ItemMobTypes(itemID); len(got) != 0 {
 			t.Errorf("%s got %v, want none", name, got)
 		}
+	}
+}
+
+func TestItemEffectStatsCollectEveryFriendlyStatTheEffectsReach(t *testing.T) {
+	const (
+		caster = int(dbcenums.TARGET_UNIT_CASTER)
+		enemy  = int(dbcenums.TARGET_UNIT_TARGET_ENEMY)
+
+		foldedEquip, procBuff, useSpell, stackReward, removedAura, periodicDebuff, descRef = 9000001, 9000002, 9000003, 9000004, 9000005, 9000006, 9000007
+		itemID                                                                             = 9100001
+	)
+
+	previous := dbcInstance
+	dbcInstance = NewDBC()
+	t.Cleanup(func() { dbcInstance = previous })
+
+	aura := func(aura EffectAuraType, misc int, value int, target int) SpellEffect {
+		return SpellEffect{EffectType: E_APPLY_AURA, EffectAura: aura, EffectMiscValues: []int{misc, 0}, EffectBasePoints: value, ImplicitTargets: []int{target, 0}}
+	}
+	trigger := func(effect SpellEffect, triggered int) SpellEffect {
+		effect.EffectTriggerSpell = triggered
+		return effect
+	}
+	dbcInstance.Spells = map[int]Spell{
+		foldedEquip:    {ID: foldedEquip},
+		procBuff:       {ID: procBuff},
+		useSpell:       {ID: useSpell, Description: "Grants $9000007s1 health."},
+		stackReward:    {ID: stackReward},
+		removedAura:    {ID: removedAura},
+		periodicDebuff: {ID: periodicDebuff},
+		descRef:        {ID: descRef},
+	}
+	partyIntellect := aura(A_MOD_STAT, 3, 8, caster)
+	partyIntellect.EffectType = E_APPLY_AREA_AURA_PARTY
+	periodic := trigger(aura(A_PERIODIC_TRIGGER_SPELL, 0, 0, caster), periodicDebuff)
+	periodic.EffectAuraPeriod = 10000
+	removal := trigger(aura(A_DUMMY, 0, 0, caster), removedAura)
+	removal.EffectType = E_REMOVE_AURA
+	dbcInstance.SpellEffects = map[int]map[int]SpellEffect{
+		foldedEquip: {
+			0: aura(A_MOD_SHIELD_BLOCKVALUE, 0, 10, caster),
+			1: trigger(aura(A_PROC_TRIGGER_SPELL, 0, 0, caster), procBuff),
+		},
+		procBuff: {0: aura(A_MOD_STAT, 0, 20, caster)},
+		useSpell: {
+			0: partyIntellect,
+			1: aura(A_MOD_RANGED_ATTACK_POWER, 0, 40, enemy),
+			2: aura(A_MOD_ATTACK_POWER, 0, -30, caster),
+			3: trigger(aura(A_DUMMY, 0, 0, caster), stackReward),
+			4: removal,
+			5: periodic,
+		},
+		stackReward:    {0: aura(A_MOD_STAT, 4, 4, caster)},
+		removedAura:    {0: aura(A_MOD_STAT, 2, 10, caster)},
+		periodicDebuff: {0: aura(A_MOD_POWER_REGEN, 0, 5, enemy)},
+		descRef:        {0: aura(A_MOD_INCREASE_HEALTH, 0, 300, caster)},
+	}
+	dbcInstance.indexSpellEffects()
+	dbcInstance.ItemEffectsByParentID = map[int][]ItemEffect{itemID: {
+		{SpellID: foldedEquip, TriggerType: ITEM_SPELLTRIGGER_ON_EQUIP},
+		{SpellID: useSpell, TriggerType: ITEM_SPELLTRIGGER_ON_USE},
+	}}
+
+	got := ItemEffectStats(&proto.UIItem{Id: itemID})
+	want := []proto.Stat{proto.Stat_StatStrength, proto.Stat_StatIntellect, proto.Stat_StatSpirit, proto.Stat_StatHealth}
+	slices.Sort(want)
+	if !slices.Equal(got, want) {
+		t.Errorf("effect stats = %v, want %v", got, want)
 	}
 }
 

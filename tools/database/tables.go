@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"maps"
 	"os"
 	"regexp"
 	"slices"
@@ -1588,11 +1589,7 @@ func ScanRepItems(rows *sql.Rows) (itemID int, ds *proto.RepSource, err error) {
 		&minReputation,
 	)
 
-	if dbc.AlliedRaces.Matches(reputationRaceMask) {
-		rep.FactionId = proto.Faction_Alliance
-	} else if dbc.HordeRaces.Matches(reputationRaceMask) {
-		rep.FactionId = proto.Faction_Horde
-	}
+	rep.FactionId = factionOfRaceMask(reputationRaceMask)
 
 	rep.RepLevel = dbc.GetRepLevel(minReputation)
 	if err != nil {
@@ -1601,35 +1598,34 @@ func ScanRepItems(rows *sql.Rows) (itemID int, ds *proto.RepSource, err error) {
 	return itemID, &rep, nil
 }
 
-func LoadRepItems(dbHelper *DBHelper) (
-	sourcesByItem map[int][]*proto.RepSource,
-) {
-	const query = `
+// The items whose ItemSparse row asks for a standing with a faction of proto.RepFaction, the Outland ones.
+func LoadRepItems(dbHelper *DBHelper) (map[int][]*proto.RepSource, error) {
+	query := fmt.Sprintf(`
 		SELECT isp.ID, fa.ID, COALESCE(fa.ReputationRaceMasks0_0, 0) AS ReputationRaceMask, isp.MinReputation FROM ItemSparse isp
-		LEFT JOIN Faction fa on fa.ID = isp.MinFactionID
-		WHERE fa.ParentFactionID=980
-    `
+		JOIN Faction fa on fa.ID = isp.MinFactionID
+		WHERE fa.ID IN (%s)
+    `, joinIDs(slices.Sorted(maps.Keys(proto.RepFaction_name))))
 
 	rows, err := dbHelper.db.Query(query)
 	if err != nil {
-		return nil
+		return nil, fmt.Errorf("querying rep items: %w", err)
 	}
 	defer rows.Close()
 
-	sourcesByItem = make(map[int][]*proto.RepSource)
+	sourcesByItem := make(map[int][]*proto.RepSource)
 
 	for rows.Next() {
 		itemID, ds, scanErr := ScanRepItems(rows)
 		if scanErr != nil {
-			return nil
+			return nil, scanErr
 		}
 		sourcesByItem[itemID] = append(sourcesByItem[itemID], ds)
 	}
 	if err = rows.Err(); err != nil {
-		return nil
+		return nil, fmt.Errorf("reading rep items: %w", err)
 	}
 	fmt.Println("Loaded rep items", len(sourcesByItem))
-	return sourcesByItem
+	return sourcesByItem, nil
 }
 
 func ScanItemUpgradePath(rows *sql.Rows) (UpgradeID int, upgradePathID int, ilvl int, err error) {
