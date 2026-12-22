@@ -1,6 +1,8 @@
 import { PseudoStat, Stat } from '@generated/proto/common';
+import i18n from '@i18n/config';
 import { UnitStat } from '@sim/proto/stats';
 
+import { IMPORT_EXPORT_ICONS } from '../icons';
 import type { ExporterDefinition } from './types';
 
 const STAT_NAMES: Record<Stat, string> = {
@@ -56,7 +58,10 @@ const PSEUDO_STAT_NAMES: Partial<Record<PseudoStat, string>> = {
 const getName = (stat: UnitStat): string => (stat.isStat() ? STAT_NAMES[stat.getStat()] : (PSEUDO_STAT_NAMES[stat.getPseudoStat()] ?? ''));
 
 export const SIXTY_UPGRADES_EP_EXPORTER: ExporterDefinition = {
-	title: 'Sixty Upgrades EP Export',
+	title: i18n.t('export.sixty_upgrades_ep.title'),
+	icon: IMPORT_EXPORT_ICONS.sixtyUpgrades,
+	singleLine: true,
+	description: { keys: ['export.sixty_upgrades_ep.description', 'export.sixty_upgrades_ep.instructions'], link: 'https://sixtyupgrades.com/tbc' },
 	allowDownload: true,
 	getData: host => {
 		const player = host.player;

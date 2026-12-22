@@ -5,10 +5,13 @@ import { Database } from '@sim/proto/database';
 import { parseLegacySettingsJson } from '@sim/state/legacy_settings';
 import { individualSimSettingsCategories } from '@sim/state/serialization';
 
+import { IMPORT_EXPORT_ICONS } from '../icons';
+import { loadBatchLeftovers, loadImportedSettings } from './load_imported_settings';
 import type { ImporterDefinition } from './types';
 
 export const JSON_IMPORTER: ImporterDefinition = {
 	title: i18n.t('import.json.title'),
+	icon: IMPORT_EXPORT_ICONS.json,
 	allowFileUpload: true,
 	onImport: async (host, data) => {
 		let proto: ReturnType<typeof IndividualSimSettings.fromJson>;
@@ -20,8 +23,9 @@ export const JSON_IMPORTER: ImporterDefinition = {
 		const { equipment, itemSwap } = proto.player ?? {};
 		await Database.loadLeftoversIfNecessary(EquipmentSpec.create({ items: [...(equipment?.items ?? []), ...(itemSwap?.items ?? [])] }));
 		// An empty list reads as every category, so an export that carries none is refused rather than applied.
+		await loadBatchLeftovers(proto);
 		const categories = individualSimSettingsCategories(proto);
 		if (!categories.length) throw new Error(i18n.t('import.json.error_nothing_to_import'));
-		host.fromProto(proto, categories);
+		loadImportedSettings(host, proto, categories);
 	},
 };

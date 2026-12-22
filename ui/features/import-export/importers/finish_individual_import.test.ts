@@ -2,6 +2,7 @@
 // guard, which now reaches the caller instead of becoming an unhandled rejection, and which of the
 // two closing toasts is shown.
 import { Class, EquipmentSpec, Profession, Race } from '@generated/proto/common';
+import i18n from '@i18n/config';
 import { classNames } from '@sim/proto/names';
 import { fakeHost } from '@sim/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -53,7 +54,7 @@ describe('finishIndividualImport', () => {
 
 	it('rejects when the export is for another class, before touching the player', async () => {
 		await expect(finishIndividualImport(host, parsed({ charClass: Class.ClassMage }))).rejects.toThrow(
-			`Wrong Class! Expected Warrior but found ${classNames.get(Class.ClassMage)}!`,
+			i18n.t('import.errors.wrong_class', { expected: 'Warrior', found: classNames.get(Class.ClassMage) }),
 		);
 		expect(player.setRace).not.toHaveBeenCalled();
 		expect(loadLeftovers).not.toHaveBeenCalled();
@@ -66,7 +67,7 @@ describe('finishIndividualImport', () => {
 		expect(player.setGear).toHaveBeenCalledWith('the gear');
 		expect(player.setTalentsString).toHaveBeenCalledWith('05002001-0550000502-05032');
 		expect(player.setProfessions).toHaveBeenCalledWith([Profession.Engineering]);
-		expect(toasts).toEqual([{ variant: 'success', body: 'Import successful!' }]);
+		expect(toasts).toEqual([{ variant: 'success', body: i18n.t('import.success') }]);
 	});
 
 	// `--` is what an empty three-tree talent string looks like, and writing it would wipe the
@@ -81,7 +82,7 @@ describe('finishIndividualImport', () => {
 		expect(toasts).toEqual([
 			{
 				variant: 'info',
-				body: 'Import successful, but the following IDs were not found in the sim database:\n\nItems: 1, 2\n\nEnchants: 3',
+				body: `${i18n.t('import.missing_ids.title')}\n\n${i18n.t('import.missing_ids.items')} 1, 2\n\n${i18n.t('import.missing_ids.enchants')} 3`,
 			},
 		]);
 	});
