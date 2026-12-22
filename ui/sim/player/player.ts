@@ -68,6 +68,7 @@ import {
 import { MAX_PARTY_SIZE, Party } from '../raid/party';
 import { Raid } from '../raid/raid';
 import { CONJURED_CONFIG, relevantConsumableOptions } from '../settings/conjured';
+import { isEnchantRelevantFor } from '../settings/enchant_relevance';
 import { ItemSwapSettings } from '../settings/item_swap_settings';
 import { Sim, type StatWeightsOptions } from '../sim';
 import { batch } from '../state/batch';
@@ -529,7 +530,7 @@ export class Player<SpecType extends Spec> {
 			.filter((suffix): suffix is ItemRandomSuffix => !!suffix && this.computeRandomSuffixEP(suffix) > 0);
 	}
 
-	// The suffix an item equips with when Upgrades adds it: the one with the highest EP, the first on a tie.
+	// The suffix an item equips with: the one with the highest EP, the first on a tie.
 	getBestRandomSuffix(item: Item): ItemRandomSuffix | null {
 		let best: ItemRandomSuffix | null = null;
 		let bestEP = -Infinity;
@@ -1184,6 +1185,10 @@ export class Player<SpecType extends Spec> {
 		return ep;
 	}
 
+	isEnchantRelevant(enchant: Enchant): boolean {
+		return isEnchantRelevantFor(enchant, this.specConfig);
+	}
+
 	computeRandomSuffixEP(randomSuffix: ItemRandomSuffix): number {
 		if (this.randomSuffixEPCache.has(randomSuffix.id)) {
 			return this.randomSuffixEPCache.get(randomSuffix.id)!;
@@ -1344,7 +1349,8 @@ export class Player<SpecType extends Spec> {
 			return enchantData;
 		}
 
-		//const filters = this.sim.getFilters();
+		const filters = this.sim.getFilters();
+		const equippedEffectId = currentEquippedItem.enchant?.effectId;
 
 		return enchantData.filter(enchantElem => {
 			const enchant = getEnchantFunc(enchantElem);
@@ -1353,7 +1359,7 @@ export class Player<SpecType extends Spec> {
 				return false;
 			}
 
-			return true;
+			return filters.showAllEnchants || enchant.effectId === equippedEffectId || this.isEnchantRelevant(enchant);
 		});
 	}
 

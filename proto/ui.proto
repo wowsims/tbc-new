@@ -347,6 +347,8 @@ message DatabaseFilters {
 	bool two_handed_weapons = 7;
 	bool matching_gems_only = 8;
 
+	// The enchant picker also lists enchants worth nothing to the spec's stat weights.
+	bool show_all_enchants = 25;
 	// The stats each panel shows; see StatFilters.
 	StatFilters stat_filters = 26;
 
