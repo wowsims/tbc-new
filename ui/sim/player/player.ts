@@ -71,7 +71,7 @@ import { ItemSwapSettings } from '../settings/item_swap_settings';
 import { Sim, type StatWeightsOptions } from '../sim';
 import { batch } from '../state/batch';
 import { deleteKeyed, patchKeyed, PLAYER_FIELDS, PlayerField, PlayerSlice, seedKeyed, zeroVersions } from '../state/sim_store';
-import { classTalentsConfig, normalizeTalentString, playerTalentStringToProto } from '../talents/factory';
+import { classTalentsConfig, normalizeTalentString, playerBrokenTalentNames, playerTalentStringToProto } from '../talents/factory';
 import { omitDeep, stringComparator } from '../utils/collections';
 import { sum } from '../utils/math';
 import { WorkerProgressCallback } from '../workers/worker_pool';
@@ -1003,6 +1003,11 @@ export class Player<SpecType extends Spec> {
 		// Invalidate the parsed-talents cache before the emit fires.
 		this.talents = null;
 		this.patch('talentsString', newTalentsString);
+	}
+
+	// Talents whose points the tier or prerequisite above them do not allow. The sim still applies them, so a build can be tested without a talent it depends on.
+	getBrokenTalentNames(): Array<string> {
+		return playerBrokenTalentNames(this.playerSpec, this.getTalentsString());
 	}
 
 	getTalentTreePoints(): Array<number> {

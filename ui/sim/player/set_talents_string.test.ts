@@ -44,3 +44,18 @@ describe('Player.setTalentsString', () => {
 		expect(stored()).toBe(MAGE_DEFAULT);
 	});
 });
+
+describe('Player.getBrokenTalentNames', () => {
+	const brokenNames = (talentsString: string) =>
+		Player.prototype.getBrokenTalentNames.call({
+			playerSpec: { classID: Class.ClassMage },
+			getTalentsString: () => talentsString,
+		} as unknown as Player<any>);
+
+	it('names nothing in a build the game allows, and the talent whose tier is not open in one it does not', () => {
+		expect(brokenNames(MAGE_DEFAULT)).toEqual([]);
+
+		const secondTier = mageTalentsConfig[0].talents.findIndex(talent => talent.location.rowIdx === 1);
+		expect(brokenNames('0'.repeat(secondTier) + '1')).toEqual([mageTalentsConfig[0].talents[secondTier].fancyName]);
+	});
+});

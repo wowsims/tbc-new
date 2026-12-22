@@ -1,5 +1,7 @@
 import i18n from '@i18n/config';
 import type { TalentsConfig } from '@sim/talents/config';
+import type { TalentPoints } from '@sim/talents/talents_string';
+import { treePointTotal, withTalentPoints, withTreeCleared } from '@sim/talents/talents_string';
 import { Button } from '@ui-kit/Button';
 import { Icon } from '@ui-kit/Icon';
 import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
@@ -7,8 +9,6 @@ import { useId, useMemo } from 'react';
 
 import type { TalentLimits } from '../../model/can_set_points';
 import { canSetPoints } from '../../model/can_set_points';
-import type { TalentPoints } from '../../model/talents_string';
-import { treePointTotal, withTalentPoints, withTreeCleared } from '../../model/talents_string';
 import type { TalentGraph } from '../../model/tree_graph';
 import { TalentPicker } from './TalentPicker';
 import { TalentReqArrow } from './TalentReqArrow';

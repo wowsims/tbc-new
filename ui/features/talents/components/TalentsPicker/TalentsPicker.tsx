@@ -2,6 +2,8 @@ import i18n from '@i18n/config';
 import { usePlayer } from '@sim/context/SimHostContext';
 import type { Player } from '@sim/player/player';
 import type { TalentsConfig } from '@sim/talents/config';
+import type { TalentPoints } from '@sim/talents/talents_string';
+import { parseTalentsString, serializeTalentsString, totalPointsSpent } from '@sim/talents/talents_string';
 import { Button } from '@ui-kit/Button';
 import { useCopyToClipboard } from '@ui-kit/hooks/useCopyToClipboard';
 import { useInput } from '@ui-kit/hooks/useInput';
@@ -14,8 +16,6 @@ import { useCallback, useId, useMemo, useRef, useState } from 'react';
 
 import { useWowheadTooltipRefresh } from '../../hooks/useWowheadTooltipRefresh';
 import { MAX_POINTS_PLAYER } from '../../model/can_set_points';
-import type { TalentPoints } from '../../model/talents_string';
-import { parseTalentsString, serializeTalentsString, totalPointsSpent } from '../../model/talents_string';
 import { buildTalentGraph } from '../../model/tree_graph';
 import { TalentTreePicker } from './TalentTreePicker';
 

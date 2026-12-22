@@ -1,10 +1,10 @@
 import type { TalentsConfig } from '@sim/talents/config';
 import { newTalentsConfig } from '@sim/talents/config';
+import { parseTalentsString, serializeTalentsString } from '@sim/talents/talents_string';
 import { createEvent, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DEFAULT_TALENT_LIMITS } from '../../model/can_set_points';
-import { parseTalentsString, serializeTalentsString } from '../../model/talents_string';
 import { buildTalentGraph } from '../../model/tree_graph';
 import { TalentTreePicker } from './TalentTreePicker';
 
