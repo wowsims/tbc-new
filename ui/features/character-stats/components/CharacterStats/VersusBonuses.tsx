@@ -4,9 +4,9 @@ import {
 	toggleHint,
 	VERSUS_PRESSED,
 	VERSUS_TONES,
+	type VersusCondition,
 	versusEffectFactor,
 	versusFactorText,
-	type VersusCondition,
 	type VersusMatch,
 	type VersusState,
 } from '@features/gear/model/versus_state';
