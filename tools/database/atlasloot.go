@@ -331,7 +331,7 @@ func readZoneData(db *WowDatabase, dbHelper *DBHelper) {
 		zoneIDs = append(zoneIDs, zoneID)
 	}
 
-	zoneNames, error := loadZones(dbHelper)
+	zoneNames, error := LoadZones(dbHelper)
 	if error != nil {
 		panic(error)
 	}
@@ -341,7 +341,8 @@ func readZoneData(db *WowDatabase, dbHelper *DBHelper) {
 	}
 }
 
-func loadZones(dbHelper *DBHelper) (map[int32]string, error) {
+// Every AreaTable id in the game files, with its name.
+func LoadZones(dbHelper *DBHelper) (map[int32]string, error) {
 	const query = `SELECT ID, AreaName_lang FROM AreaTable`
 
 	rows, err := dbHelper.db.Query(query)
