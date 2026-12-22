@@ -10,10 +10,8 @@ import { BULK_RANKING_TOP_RESULT_ITERATIONS } from '@sim/wasm/bulk_sim/constants
 import { bonusStatsKey, builtGearKey } from '../builds/gear_setups';
 import { rotationKey } from '../builds/rotations';
 import { settingsContentKey } from '../builds/settings_entries';
-import type { runCoreBulkSim } from '../run/core_sim';
+import type { CoreBulkSimResult } from '../run/core_sim';
 import { buildTieChains } from './tie_chains';
-
-type CoreBulkSimResult = Awaited<ReturnType<typeof runCoreBulkSim>>;
 
 export interface BulkFinishedRequest {
 	/** Sims the live gear as its baseline: a Gear-mode request, and in Builds the ticked Current bundle's first request. */

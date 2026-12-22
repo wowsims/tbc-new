@@ -7,6 +7,8 @@ export function sum(arr: Array<number>): number {
 	return arr.reduce((total, cur) => total + cur, 0);
 }
 
+export const percentOf = (part: number, whole: number) => (part / whole) * 100;
+
 // What is left of `total` at the rate `completed` took `elapsed`, in `elapsed`'s unit, or undefined before anything
 // completes.
 export const timeRemainingAtRate = (elapsed: number, completed: number, total: number): number | undefined =>
@@ -50,7 +52,7 @@ export function zTest(
 	const err1 = preNormalized ? stdev1 : stdev1 / Math.sqrt(n1);
 	const err2 = preNormalized ? stdev2 : stdev2 / Math.sqrt(n2);
 	const denom = Math.sqrt(Math.pow(err1, 2) + Math.pow(err2, 2));
-	const z = Math.abs(delta / denom);
+	const z = denom > 0 ? Math.abs(delta / denom) : delta === 0 ? 0 : Infinity;
 	return { z, isDiff: z > Z_95 };
 }
 

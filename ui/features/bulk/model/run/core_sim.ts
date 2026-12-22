@@ -19,6 +19,24 @@ export interface CoreBulkSimContext {
 	debugOptimisationRound: (message: string, data?: unknown) => void;
 }
 
+export interface CoreBulkSimResult {
+	/** Empty for a Builds request that kept no candidate, whose `baseline` is null. */
+	referenceDpsMetrics: DistributionMetrics;
+	/**
+	 * The gear the baseline ran in and the candidate it is, -1 for the sent baseline. A Builds request takes it from its
+	 * candidates, and it is null when the gem pre-pass and the stat constraints kept none, so nothing ran.
+	 */
+	baseline: TopGearResult | null;
+	topGearResults: TopGearResult[];
+	// Candidates dropped for failing a stat constraint, before any of them were simmed, out of the
+	// candidates the check examined.
+	skippedByConstraints: number;
+	checkedByConstraints: number;
+	/** Iterations per displayed result, the count the ranking's last step ran to, or 0 when no step ran. Each row's own count is its `dpsMetrics.aggregatorData.n`. */
+	iterations: number;
+	metrics: Record<string, string | number>;
+}
+
 /**
  * The progress dialog's title: the candidates still in the narrow step and the shown rows they narrow to, then the shown
  * rows being sorted. It reads sorting once a report of the run carried order counts (`sorting`), while candidates
@@ -52,23 +70,7 @@ export async function runCoreBulkSim(
 	reforgeConfig?: ReforgeOptimizeConfig,
 	bulkSettings?: BulkSettings,
 	overrides: BulkSimOverrides = {},
-): Promise<{
-	/** Empty for a Builds request that kept no candidate, whose `baseline` is null. */
-	referenceDpsMetrics: DistributionMetrics;
-	/**
-	 * The gear the baseline ran in and the candidate it is, -1 for the sent baseline. A Builds request takes it from its
-	 * candidates, and it is null when the gem pre-pass and the stat constraints kept none, so nothing ran.
-	 */
-	baseline: TopGearResult | null;
-	topGearResults: TopGearResult[];
-	// Candidates dropped for failing a stat constraint, before any of them were simmed, out of the
-	// candidates the check examined.
-	skippedByConstraints: number;
-	checkedByConstraints: number;
-	/** Iterations per displayed result, the count the ranking's last step ran to; 0 when no step ran. Each row's own count is its `dpsMetrics.aggregatorData.n`. */
-	iterations: number;
-	metrics: Record<string, string | number>;
-}> {
+): Promise<CoreBulkSimResult> {
 	context.throwIfBulkAborted(signal);
 	context.debugOptimisationRound('core bulk sim started', {
 		gearSets: gearSets.length,
@@ -121,6 +123,7 @@ export async function runCoreBulkSim(
 			gear: context.simUI.sim.db.lookupEquipmentSpec(topResult.gear!),
 			dpsMetrics: cleanBulkDpsMetrics(topResult.dpsMetrics!),
 			pairedErrorToBaseline: topResult.pairedErrorToBaseline,
+			pairedDiffToBaseline: topResult.pairedDiffToBaseline,
 			tieGroup: topResult.tieGroup,
 		}));
 
