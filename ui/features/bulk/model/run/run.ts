@@ -1,5 +1,5 @@
 import { readSavedSettings } from '@features/settings/model/saved_settings';
-import { BulkSettings, ProgressMetrics } from '@generated/proto/api';
+import { BulkSettings, PrecisionMetric, ProgressMetrics } from '@generated/proto/api';
 import { APLRotation } from '@generated/proto/apl';
 import { Profession } from '@generated/proto/common';
 import i18n from '@i18n/config';
@@ -437,6 +437,7 @@ const runGearBatch = (host: IndividualSimHost<any>, topResults: number) => {
 			duration: encounter.duration,
 			durationVariation: encounter.durationVariation,
 			results: {
+				metric: PrecisionMetric.PrecisionMetricDps,
 				chains: buildTieChains(rankedResults, originalGearResults, resultIterations),
 				originalGearResults,
 				referenceIsCurrent: true,

@@ -1,8 +1,8 @@
 import { APLRotation, APLRotation_Type as APLRotationType, APLValue, SimpleRotation } from '@generated/proto/apl';
 import { Cooldown, Cooldowns, UnitReference, UnitReference_Type } from '@generated/proto/common';
 import { SavedRotation } from '@generated/proto/ui';
-import { omitDeep } from '@sim/utils/collections';
-import { describe, expect, it } from 'vitest';
+import { keyedOnce, omitDeep, pushTo } from '@sim/utils/collections';
+import { describe, expect, it, vi } from 'vitest';
 
 const uid = (value: string) => ({ value });
 
@@ -124,5 +124,30 @@ describe('omitDeep', () => {
 		const saved = SavedRotation.create({ rotation: buildRotation() });
 
 		expect(countKey(omitDeep(saved, ['uuid']), 'uuid')).toBe(0);
+	});
+});
+
+describe('pushTo', () => {
+	it('starts a list for a new key and appends to an existing one', () => {
+		const map = new Map<string, number[]>();
+		pushTo(map, 'a', 1);
+		pushTo(map, 'a', 2);
+		pushTo(map, 'b', 3);
+
+		expect([...map]).toEqual([
+			['a', [1, 2]],
+			['b', [3]],
+		]);
+	});
+});
+
+describe('keyedOnce', () => {
+	it('keys each object once', () => {
+		const key = vi.fn((value: { id: number }) => String(value.id));
+		const keyOf = keyedOnce(key);
+		const value = { id: 7 };
+
+		expect([keyOf(value), keyOf(value), keyOf({ id: 7 })]).toEqual(['7', '7', '7']);
+		expect(key).toHaveBeenCalledTimes(2);
 	});
 });

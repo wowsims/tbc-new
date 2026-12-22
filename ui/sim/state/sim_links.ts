@@ -7,7 +7,9 @@ import { SIM_CATEGORY_KEYS, SimSettingCategories } from '../constants/sim_settin
 import { getEnumValues } from '../utils/collections';
 
 export const LINK_CATEGORY_PARAM = 'i';
-export const LINK_DEFAULT_CATEGORIES = getEnumValues(SimSettingCategories).filter(c => c != SimSettingCategories.UISettings) as Array<SimSettingCategories>;
+export const LINK_DEFAULT_CATEGORIES = getEnumValues(SimSettingCategories).filter(
+	c => c != SimSettingCategories.UISettings && c != SimSettingCategories.Batch,
+) as Array<SimSettingCategories>;
 
 export interface UrlParseData {
 	settings: IndividualSimSettings;

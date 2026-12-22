@@ -9,7 +9,7 @@ import { Accordion, AccordionItem } from '@ui-kit/Accordion';
 import { Button } from '@ui-kit/Button';
 import { EnumPicker } from '@ui-kit/EnumPicker';
 import { TabPanelColumns } from '@ui-kit/TabPanelColumns';
-import { useEffect } from 'react';
+import { type ReactNode, useEffect } from 'react';
 
 import { useBulkBuildsPlan } from '../../context/BulkBuildsContext';
 import { useBulkMode } from '../../hooks/useBulkMode';
@@ -51,7 +51,26 @@ const FROZEN_PAIRS: readonly FrozenPair[] = [
 	},
 ];
 
-export const BulkSettings = () => {
+export interface BulkSettingsDockParts {
+	/** The run button, with the Target ± cog beside it when there is one. */
+	action: ReactNode;
+	summary: ReactNode;
+	/** The run card and everything under it. */
+	panel: ReactNode;
+}
+
+export interface BulkSettingsDock {
+	layout: (parts: BulkSettingsDockParts) => ReactNode;
+	/** Called on a press of the run button. */
+	onRunStart: () => void;
+}
+
+export interface BulkSettingsProps {
+	/** The phone dock, which lays the parts out itself, or null in the sidebar. This panel does not read it yet. */
+	dock?: BulkSettingsDock | null;
+}
+
+export const BulkSettings = (_props: BulkSettingsProps) => {
 	const host = useSimHost();
 	const player = usePlayer();
 	const frozenItems = useBulkState(slice => slice.frozenItems);

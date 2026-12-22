@@ -6,9 +6,10 @@ import i18n from '@i18n/config';
 import { Stats } from '@sim/proto/stats';
 import type { IndividualSimHost } from '@sim/sim_host';
 import type { IndividualSimUIConfig } from '@sim/spec_config';
+import { keyedOnce } from '@sim/utils/collections';
 
 import type { BulkPart } from './bundles';
-import { keyedOnce, storedSavedData } from './saved_refs';
+import { storedSavedData } from './saved_refs';
 
 export interface BulkSettingsEntry {
 	ref: BulkSettingsRef;

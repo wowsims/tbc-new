@@ -5,7 +5,7 @@
 //
 // Slices are added here as each facade is converted; a slice absent from this
 // file still lives in its class.
-import type { BulkStatConstraint, PlayerStats } from '@generated/proto/api';
+import type { BulkStatConstraint, PlayerStats, PrecisionMetric } from '@generated/proto/api';
 import {
 	ConsumesSpec,
 	Debuffs,
@@ -21,12 +21,12 @@ import {
 	UnitReference,
 	type WeaponType,
 } from '@generated/proto/common';
-import { type BulkBuildBundle, type BulkEncounterRef, DatabaseFilters } from '@generated/proto/ui';
+import { type BulkBuildBundle, type BulkEnchantPreset, type BulkEncounterRef, DatabaseFilters } from '@generated/proto/ui';
 import { subscribeWithSelector } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
 
 import type { BulkSimItemSlot } from '../bulk/constants_auto_gen';
-import type { BulkEncounterResults, BulkPickerEntry } from '../bulk/types';
+import type { BulkDropsCombined, BulkEncounterResults, BulkPickerEntry } from '../bulk/types';
 import { ENCOUNTER_DEFAULTS } from '../constants/encounter';
 import { CURRENT_PHASE } from '../constants/other';
 import type { EquippedItem } from '../proto/equipped_item';
@@ -227,7 +227,22 @@ export interface StatSweepSlice {
 	v: { settings: number };
 }
 
-export type BulkMode = 'gear' | 'builds';
+// Gear runs the current encounter and talents alone. Drops runs each selected item from the selected sources on its own,
+// kept when it beats the worn gear. Builds runs the ticked bundles on the ticked encounters.
+export const BULK_MODES = ['drops', 'gear', 'builds'] as const;
+export type BulkMode = (typeof BULK_MODES)[number];
+
+// Drops lists its results by the sources the items drop from, or by the items.
+export const BULK_DROPS_VIEWS = ['sources', 'items'] as const;
+export type BulkDropsView = (typeof BULK_DROPS_VIEWS)[number];
+
+// How the Sources view orders its cards. `combined` reads the Combined gain and is offered only with it.
+export const BULK_DROPS_ORDERS = ['recommended', 'gain', 'upgrades', 'zone', 'combined'] as const;
+export type BulkDropsOrder = (typeof BULK_DROPS_ORDERS)[number];
+
+// How the Items view orders its rows: by gain alone, or in a section per slot group.
+export const BULK_DROPS_ITEM_ORDERS = ['gain', 'slot'] as const;
+export type BulkDropsItemOrder = (typeof BULK_DROPS_ITEM_ORDERS)[number];
 
 // Bulk (batch) sim tab, one slice per player. The autosave and the combination
 // count react to the `v` counters, never to the entry: the run fields are
@@ -241,6 +256,10 @@ export interface BulkSlice {
 	frozenItems: ReadonlyMap<BulkSimItemSlot, EquippedItem | null>;
 	frozenWeaponSlot: ItemSlot.ItemSlotMainHand | ItemSlot.ItemSlotOffHand | undefined;
 	weaponTypeFilters: ReadonlyMap<ItemSlot.ItemSlotMainHand | ItemSlot.ItemSlotOffHand, WeaponType[]>;
+	enchantPresets: readonly BulkEnchantPreset[];
+	// The names of the enchant presets Builds mode runs every gear set with, in list order, not the Gear mode's checked
+	// ones.
+	buildEnchantPresets: readonly string[];
 	// The bundles Builds mode lists below the Current bundle, in list order.
 	bundles: readonly BulkBuildBundle[];
 	// Whether the Current bundle runs. Unticked, each encounter's best row stands as the reference.
@@ -248,25 +267,68 @@ export interface BulkSlice {
 	// The checked encounters Builds mode runs, in list order. The current one, read live, is checked by its empty-name
 	// ref.
 	encounters: readonly BulkEncounterRef[];
-	// Picked in the top navigation. Builds counts only with power tools on.
+	// The leaf keys of the sources Drops has selected, sorted. A key stays when the tree does not list its node.
+	// `drop` keys a drop on Normal and in a raid, `heroic` one in a Heroic dungeon:
+	//   drop:<zone id>:<npc id>          drop:<zone id>:other:<name>, zone 0 for a drop with no zone
+	//   heroic:<zone id>:<npc id>        heroic:<zone id>:other:<name>
+	//   quest:<zone id>, quest:other     crafted:<Profession>     rep:<RepFaction>
+	//   soldBy:badge, soldBy:sunmote
+	dropsSources: readonly string[];
+	// The ids of the items under the selected sources that Drops has deselected, sorted.
+	dropsExcluded: readonly number[];
+	dropsView: BulkDropsView;
+	dropsOrder: BulkDropsOrder;
+	dropsItemOrder: BulkDropsItemOrder;
+	// What the Drops items dialog shows, never what runs. Null until set, which reads as the class's defaults.
+	dropsFilters: DatabaseFilters | null;
+	// Whether a Drops run sims each source card's upgrades together once the single items are done.
+	dropsCombinedGain: boolean;
+	// The Target ± in percent a Drops run takes while power tools are on. Without them it takes the default.
+	dropsTarget: number;
+	// The metric a Drops run ranks on while the display settings offer it. Otherwise it ranks on DPS.
+	dropsMetric: PrecisionMetric;
+	// Picked in the top navigation. Drops is no power tool, and Builds counts only with power tools on.
 	mode: BulkMode;
 	// How many results each mode ranks per encounter while power tools are on. A 0 is All. Without power tools Gear ranks 5.
 	gearTopResults: number;
 	buildsTopResults: number;
+	// The metric Gear and Builds each rank on while the display settings offer it. Otherwise they rank on DPS.
+	gearMetric: PrecisionMetric;
+	buildsMetric: PrecisionMetric;
+	// The count request's answer: in Drops the candidates the cache does not hold, otherwise Gear's combinations, the
+	// current gear among them, which Builds does not read.
 	combinations: number;
 	// Why the selection gives no combination (the engine's reason), or null when it gives some.
 	combinationsError: string | null;
 	combinationsPending: boolean;
+	// How many Drops candidate rows the cache holds under the request as it stands. `combinations` counts the uncached rest.
+	dropsCached: number;
 	isRunning: boolean;
 	// Whether each mode has started a run. Each mode keeps its own, and the Results pane shows those of the mode the batch runs in.
 	gearStarted: boolean;
 	buildsStarted: boolean;
 	// One per finished encounter of each mode's last run, the current one first.
 	gearResults: readonly BulkEncounterResults[] | null;
+	dropsResults: readonly BulkEncounterResults[] | null;
 	buildsResults: readonly BulkEncounterResults[] | null;
 	// The gear the last batch started from. The set-bonus feasibility check judges against it, not
 	// against the candidate gear a run swaps in and out of the player.
 	runGear: Gear | null;
+	// The selected leaf keys the last Drops run started with. Its source cards group by these, not by the tree as it
+	// is now.
+	dropsRunSources: readonly string[];
+	// The items the last Drops run selected, by ascending id, each with the random suffix it sent. Its results read as
+	// out of date once the selection differs.
+	dropsRunSelected: readonly ItemSpec[];
+	// The key of the last Drops run's request as it started, null when none could be built. Its results read as out of
+	// date once `dropsCurrentKey` differs.
+	dropsRunKey: string | null;
+	// The key of the Drops request as it stands, which the Drops count keeps, null when none could be built.
+	dropsCurrentKey: string | null;
+	// The side the last Drops run started on. Its item lookup filters by it, not by the race as it is now.
+	dropsRunFaction: Faction;
+	// The last Drops run's combined sets by source card key, or null when the run simmed none.
+	dropsCombined: ReadonlyMap<string, BulkDropsCombined> | null;
 	v: { settings: number; items: number };
 }
 

@@ -1,5 +1,6 @@
 import { GearChangeIcon } from '@features/gear/components/GearChangeIcon';
 import { ItemDetailCell } from '@features/gear/components/ItemCell';
+import { GEAR_TAB_ID, useActivateTab } from '@features/hooks/useActivateTab';
 import { ItemSlot, ItemSpec } from '@generated/proto/common';
 import i18n from '@i18n/config';
 import type { BulkRankedResult, BulkResults } from '@sim/bulk/types';
@@ -11,7 +12,6 @@ import { formatDeltaText, formatSignificance, formatToNumber } from '@sim/utils/
 import { stDevToConf95, zTest } from '@sim/utils/math';
 import { Button } from '@ui-kit/Button';
 import { Pill } from '@ui-kit/Pill';
-import { useActivateTab } from '@ui-kit/tab_activation';
 import { toastManager } from '@ui-kit/Toast';
 import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
 import { toneTextClass } from '@ui-kit/utils/css';
@@ -192,7 +192,7 @@ export const BulkResultRow = ({ result, results }: BulkResultRowProps) => {
 					data-testid="bulk-equip-btn"
 					onClick={() => {
 						const equipped = equipBulkResult(host, result);
-						activateTab('gear-tab');
+						activateTab(GEAR_TAB_ID);
 						toastManager.add({ variant: 'success', body: equippedToast(equipped) });
 					}}>
 					{i18n.t('bulk_tab.results.equip_button')}

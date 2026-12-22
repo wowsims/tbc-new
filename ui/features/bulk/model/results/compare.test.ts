@@ -1,4 +1,4 @@
-import { DistributionMetrics } from '@generated/proto/api';
+import { DistributionMetrics, PrecisionMetric } from '@generated/proto/api';
 import { APLRotation, APLRotation_Type as APLRotationType } from '@generated/proto/apl';
 import { ItemSlot, ItemType, Stat } from '@generated/proto/common';
 import { SavedSettings, UIEnchant, UIItem } from '@generated/proto/ui';
@@ -52,6 +52,7 @@ const entry = (
 		duration,
 		durationVariation: 5,
 		results: {
+			metric: PrecisionMetric.PrecisionMetricDps,
 			chains,
 			originalGearResults: base,
 			referenceIsCurrent: true,

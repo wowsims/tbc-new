@@ -1,4 +1,5 @@
 import { applySavedSettings } from '@features/settings/model/saved_settings';
+import { PrecisionMetric } from '@generated/proto/api';
 import { ItemSlot } from '@generated/proto/common';
 import type { BulkGearSetup, BulkPlayerSettingsSetup, BulkRankedResult, BulkResults, BulkRotationSetup, BulkTalentSetup, TopGearResult } from '@sim/bulk/types';
 import type { Gear } from '@sim/proto/gear';
@@ -113,6 +114,7 @@ export const rankEncounterResults = (requests: readonly BulkFinishedRequest[], c
 	const ranked = current ? [...best, current].sort((a, b) => b.dpsMetrics.avg - a.dpsMetrics.avg) : best;
 	const iterations = Math.max(1, Math.min(...requests.map(({ result }) => result.iterations || BULK_RANKING_TOP_RESULT_ITERATIONS)));
 	return {
+		metric: PrecisionMetric.PrecisionMetricDps,
 		chains: buildTieChains(ranked, current, iterations),
 		originalGearResults: current ?? ranked[0],
 		referenceIsCurrent: current !== null,

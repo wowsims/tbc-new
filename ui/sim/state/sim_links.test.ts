@@ -3,7 +3,8 @@ import { EquipmentSpec, Race } from '@generated/proto/common';
 import { IndividualSimSettings } from '@generated/proto/ui';
 import { describe, expect, it } from 'vitest';
 
-import { decodeLinkHash, encodeLinkHash, tryParseUrlLocation } from './sim_links';
+import { SimSettingCategories } from '../constants/sim_settings';
+import { decodeLinkHash, encodeLinkHash, LINK_DEFAULT_CATEGORIES, tryParseUrlLocation } from './sim_links';
 
 const SETTINGS = IndividualSimSettings.create({
 	apiVersion: 3,
@@ -37,6 +38,15 @@ describe('share link codec', () => {
 
 	it('inflates the earlier hash to the settings bytes', async () => {
 		expect(await decodeLinkHash(PAKO_HASH.slice(1))).toEqual(IndividualSimSettings.toBinary(SETTINGS));
+	});
+
+	it('loads every category but the UI settings and the batch from a link that names none', async () => {
+		const parsed = (await tryParseUrlLocation({ hash: PAKO_HASH, search: '' }))!;
+
+		expect(parsed.categories).toEqual(LINK_DEFAULT_CATEGORIES);
+		expect(LINK_DEFAULT_CATEGORIES).toContain(SimSettingCategories.Gear);
+		expect(LINK_DEFAULT_CATEGORIES).not.toContain(SimSettingCategories.UISettings);
+		expect(LINK_DEFAULT_CATEGORIES).not.toContain(SimSettingCategories.Batch);
 	});
 
 	it('returns null for an empty hash', async () => {
