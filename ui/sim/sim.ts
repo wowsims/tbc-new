@@ -11,6 +11,7 @@ import {
 	ComputeStatsRequest,
 	ErrorOutcome,
 	ErrorOutcomeType,
+	Player as PlayerProto,
 	PlayerStats,
 	ProgressMetrics,
 	Raid as RaidProto,
@@ -100,7 +101,7 @@ export type RunSimOptions = {
 	debug?: boolean;
 	singleIteration?: boolean; // If true, only run a single iteration (for testing purposes).
 	iterations?: number;
-	// Replaces the request player's equipment and database, rather than merging into them.
+	// Replaces the request player's equipment. Its items are added to the player's database.
 	gear?: Gear;
 	onProgress?: WorkerProgressCallback;
 	raw?: boolean;
@@ -116,6 +117,13 @@ const gearAsBackendSpec = (gear: Gear): EquipmentSpec => {
 		spec.items[headIdx].metaGemDisabled = true;
 	}
 	return spec;
+};
+
+// Added to what the player brings: the gear alone leaves out the consumables and the item swap set, and a worker
+// that has not seen them yet drops the first and fails on the second.
+const addGearToDatabase = (player: PlayerProto, gear: Gear, db: Database) => {
+	const gearDatabase = gear.toDatabase(db);
+	player.database = player.database ? Database.mergeSimDatabases(player.database, gearDatabase) : gearDatabase;
 };
 
 export class Sim {
@@ -337,7 +345,7 @@ export class Sim {
 
 			if (options.gear) {
 				const gear = Sim.prepareGear(options.gear, [player.profession1, player.profession2].includes(Profession.Enchanting));
-				player.database = gear.toDatabase(this.db);
+				addGearToDatabase(player, gear, this.db);
 				player.equipment = gearAsBackendSpec(gear);
 				if (player.consumables) player.consumables = gear.adjustImbues(player.consumables);
 			}
@@ -669,7 +677,7 @@ export class Sim {
 
 		const raidProto = this.getModifiedRaidProto();
 		const player = raidProto.parties[0].players[0];
-		player.database = gear.toDatabase(this.db);
+		addGearToDatabase(player, gear, this.db);
 		player.equipment = gearAsBackendSpec(gear);
 		extendPlayerProtoWithMissingEffects(player, this.db);
 		raidProto.parties[0].players[0] = player;
@@ -744,8 +752,8 @@ export class Sim {
 			const gemOptions = getReforgeGemOptions(this.db);
 			const raid = this.getModifiedRaidProto();
 			const player = raid.parties[0].players[0];
-			player.database = config.gear.toDatabase(this.db);
-			this.augmentDatabaseForReforge(player.database, gemOptions);
+			addGearToDatabase(player, config.gear, this.db);
+			this.augmentDatabaseForReforge(player.database!, gemOptions);
 			player.equipment = config.gear.asSpec();
 			raid.parties[0].players[0] = player;
 

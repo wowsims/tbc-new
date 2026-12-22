@@ -1,9 +1,19 @@
-import { BulkSettings, BulkStatConstraintOp, ErrorOutcome, ErrorOutcomeType, RaidSimRequest, RaidSimResult } from '@generated/proto/api';
+import {
+	BulkSettings,
+	BulkStatConstraintOp,
+	type ComputeStatsRequest,
+	ErrorOutcome,
+	ErrorOutcomeType,
+	Raid,
+	RaidSimRequest,
+	RaidSimResult,
+} from '@generated/proto/api';
 import { EquipmentSpec, Profession, Stat } from '@generated/proto/common';
+import { SimDatabase } from '@generated/proto/db';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Gear } from './proto/gear';
-import { Sim, SimError } from './sim';
+import { type ReforgeOptimizeConfig, Sim, SimError } from './sim';
 import type { Env } from './state/env';
 
 const mocks = vi.hoisted(() => ({
@@ -12,6 +22,7 @@ const mocks = vi.hoisted(() => ({
 	isWasm: vi.fn(() => Promise.resolve(false)),
 	getNumWorkers: vi.fn(() => 1),
 	computeStats: vi.fn(() => new Promise(() => {})),
+	reforgeOptimizeAsync: vi.fn(),
 }));
 
 vi.mock('./workers/worker_pool', () => ({
@@ -22,6 +33,7 @@ vi.mock('./workers/worker_pool', () => ({
 		isWasm = mocks.isWasm;
 		raidSimAsync = mocks.raidSimAsync;
 		computeStats = mocks.computeStats;
+		reforgeOptimizeAsync = mocks.reforgeOptimizeAsync;
 	},
 }));
 
@@ -31,8 +43,17 @@ vi.mock('./wasm', () => ({
 	runConcurrentStatWeights: vi.fn(),
 }));
 
-vi.mock('./proto/database', () => ({
-	Database: { get: () => Promise.resolve({}) },
+vi.mock('./proto/database', async importActual => ({
+	Database: {
+		get: () => Promise.resolve({}),
+		mergeSimDatabases: (await importActual<typeof import('./proto/database')>()).Database.mergeSimDatabases,
+	},
+}));
+
+vi.mock('./state/reforge_request', async importActual => ({
+	...(await importActual<typeof import('./state/reforge_request')>()),
+	getReforgeGemOptions: () => [],
+	makeReforgeConfigRequestFields: () => ({}),
 }));
 
 const makeEnv = (): Env => ({
@@ -202,6 +223,58 @@ describe('Sim.runSim', () => {
 		await sim.runSim({ onProgress, raw: true });
 
 		expect(mocks.raidSimAsync.mock.calls[0][1]).toBe(onProgress);
+	});
+});
+
+// A worker knows only the items its requests have carried. A request for gear other than the worn set has to bring the
+// player's consumables and item swap set along with it, or the first drop out and the second cannot be found.
+describe("a request for other gear keeps the player's own items", () => {
+	const WORN = 1;
+	const SWAP = 2;
+	const OTHER = 3;
+	const FOOD = 4;
+
+	const otherGear = () =>
+		Object.assign(makeGear('other'), {
+			withoutEnchanting: () => otherGear(),
+			toDatabase: () => SimDatabase.create({ items: [{ id: OTHER }] }),
+			asSpec: () => EquipmentSpec.create(),
+		});
+
+	const player = () => ({ database: SimDatabase.create({ items: [{ id: WORN }, { id: SWAP }], consumables: [{ id: FOOD }] }) });
+
+	const expectOwnItems = (raid: Raid | undefined) => {
+		const database = raid!.parties[0].players[0].database!;
+		expect(database.items.map(item => item.id)).toEqual([WORN, SWAP, OTHER]);
+		return expect(database.consumables.map(consumable => consumable.id));
+	};
+
+	const makeGearSim = () => {
+		const sim = makeSim();
+		vi.spyOn(sim, 'getModifiedRaidProto').mockImplementation(() => Raid.create({ parties: [{ players: [player()] }] }));
+		vi.spyOn(sim, 'makeRaidSimRequest').mockImplementation(() =>
+			RaidSimRequest.create({ raid: { parties: [{ players: [player()] }] }, simOptions: { iterations: 1 } }),
+		);
+		return sim;
+	};
+
+	it('in a sim run', async () => {
+		mocks.raidSimAsync.mockReset().mockResolvedValue(RaidSimResult.create());
+		await makeGearSim().runSim({ gear: otherGear(), raw: true });
+		expectOwnItems(mocks.raidSimAsync.mock.calls[0][0].raid).toEqual([FOOD]);
+	});
+
+	it('in a gem solve', async () => {
+		mocks.reforgeOptimizeAsync.mockReset().mockResolvedValue({});
+		await makeGearSim().reforgeOptimize({ gear: otherGear() } as unknown as ReforgeOptimizeConfig);
+		expectOwnItems(mocks.reforgeOptimizeAsync.mock.calls[0][0].raid).toEqual([FOOD]);
+	});
+
+	// The consumables of a stats request are looked up again from the player's choices, of which this player has none.
+	it('in a stats request', async () => {
+		mocks.computeStats.mockReset().mockResolvedValue({ errorResult: '', raidStats: { parties: [{ players: [{}] }] } });
+		await makeGearSim().getCharacterStatsForGear(otherGear());
+		expectOwnItems((mocks.computeStats.mock.calls[0] as unknown as [ComputeStatsRequest])[0].raid).toEqual([]);
 	});
 });
 
