@@ -1,5 +1,5 @@
 import { SimHostProvider } from '@sim/context/SimHostContext';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { type ReactElement, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -43,10 +43,8 @@ describe('AplNameDialog', () => {
 		};
 		render(<Harness />);
 		fireEvent.click(screen.getByRole('button', { name: 'open' }));
-		// Past the frame Base UI queues its own initial focus in.
-		await act(() => new Promise(resolve => setTimeout(resolve, 50)));
 
-		expect(document.activeElement).toBe(input());
+		await waitFor(() => expect(document.activeElement).toBe(input()));
 	});
 
 	it('disables confirm for an empty or whitespace-only name', () => {

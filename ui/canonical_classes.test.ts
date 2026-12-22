@@ -44,7 +44,8 @@ beforeAll(async () => {
 
 describe('canonical Tailwind classes', () => {
 	it('resolves class tokens from ui/ against the loaded design system', () => {
-		expect(resolvedTokens).toBeGreaterThan(0);
+		// About 1300 resolve today. Far fewer means the checks below pass because they no longer see the classes.
+		expect(resolvedTokens).toBeGreaterThan(1000);
 	});
 
 	it('has no non-canonical Tailwind class tokens in ui/', () => {
