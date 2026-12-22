@@ -157,3 +157,18 @@ describe('TalentsPicker wowhead tooltip', () => {
 		expect(hrefAtTrigger).toEqual([expect.stringMatching(/spell=1$/), expect.stringMatching(/spell=2$/)]);
 	});
 });
+
+describe('TalentsPicker copy button', () => {
+	afterEach(() => vi.unstubAllGlobals());
+
+	it('copies the talents string as it reads at click time', () => {
+		const writeText = vi.fn(() => Promise.resolve());
+		vi.stubGlobal('navigator', { clipboard: { writeText } });
+		mount();
+		talentsString = 'after';
+
+		fireEvent.click(document.querySelector('[data-testid="talents-picker-actions"] button')!);
+
+		expect(writeText.mock.calls).toEqual([['after']]);
+	});
+});
