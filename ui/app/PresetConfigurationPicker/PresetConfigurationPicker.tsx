@@ -5,14 +5,13 @@ import { useSimHost, useSpecPresets } from '@sim/context/SimHostContext';
 import { useReadyStoreSubscribe } from '@sim/hooks/useReadyStoreSubscribe';
 import { useSimReady } from '@sim/hooks/useSimReady';
 import { subscribeSimChange } from '@sim/state/subscriptions';
-import { Chip } from '@ui-kit/Chip';
 import { ContentBlock } from '@ui-kit/ContentBlock';
-import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
 import { useId, useMemo } from 'react';
 
-import { buildCategories, isBuildActive } from '../preset_build_state';
-import type { PresetBuild } from '../preset_utils';
+import { isBuildActive } from '../preset_build_state';
+import { PresetBuildChip, PresetBuildChipTooltip } from '../PresetBuildChip';
 import { PresetGroupPicker, usePresetFilterPhase } from '../PresetGroupPicker';
+import { usePresetBuildCollapsed } from './hooks/usePresetBuildCollapsed';
 
 export interface PresetConfigurationPickerProps {
 	categories: Array<PresetConfigurationCategory>;
@@ -29,23 +28,22 @@ export const PresetConfigurationPicker = ({ categories }: PresetConfigurationPic
 
 	// The active check must never run against an uninitialised sim; `useReadyStoreSubscribe` keeps
 	// that true here.
-	const active = useReadyStoreSubscribe(subscribeSimChange(host.sim), () => builds.map(build => isBuildActive(build, host, categories)), ready);
+	const active = useReadyStoreSubscribe(subscribeSimChange(host.sim), () => builds.map(build => isBuildActive(build, host)), ready);
 
 	const filter = usePresetFilterPhase(builds);
 
+	const collapsible = usePresetBuildCollapsed();
+
 	const chips = builds.map((build, index) => (
-		<Chip
+		<PresetBuildChip
 			key={build.name}
-			as="button"
-			nameAs="span"
-			label={build.name}
+			build={build}
 			active={active?.[index]}
-			onSelect={() => {
+			tooltipId={tooltipId}
+			onApply={() => {
 				applyBuild(build, host);
 				filter.selectPhase(build.phase);
 			}}
-			nameProps={{ role: 'button' }}
-			rootProps={{ type: 'button', ...tooltipAnchorProps(tooltipId, build.name) }}
 		/>
 	));
 
@@ -58,13 +56,14 @@ export const PresetConfigurationPicker = ({ categories }: PresetConfigurationPic
 		<div data-testid="preset-configuration-picker-root" data-saved-data-manager="">
 			{grouped ? (
 				<PresetGroupPicker
-					phases={filter.phases}
+					phases={collapsible.expanded ? filter.phases : []}
 					phase={filter.phase}
 					onSelectPhase={filter.selectPhase}
 					sections={[
 						{
 							title,
 							tooltip,
+							collapsible,
 							items: ready
 								? builds.map((build, index) => ({ key: `${index}-${build.name}`, phase: build.phase, group: build.group, node: chips[index] }))
 								: [],
@@ -72,7 +71,7 @@ export const PresetConfigurationPicker = ({ categories }: PresetConfigurationPic
 					]}
 				/>
 			) : (
-				<ContentBlock config={{ header: { title, tooltip } }}>
+				<ContentBlock config={{ header: { title, tooltip, collapsible } }}>
 					{ready && (
 						<div className="ui-saved-data-container">
 							<div className="ui-saved-data-presets" data-testid="saved-data-presets">
@@ -82,24 +81,7 @@ export const PresetConfigurationPicker = ({ categories }: PresetConfigurationPic
 					)}
 				</ContentBlock>
 			)}
-			<Tooltip
-				id={tooltipId}
-				render={({ activeAnchor }) => {
-					const build = builds.find(candidate => candidate.name === activeAnchor?.getAttribute('data-tooltip-content'));
-					return build ? <PresetBuildTooltip build={build} /> : null;
-				}}
-			/>
+			<PresetBuildChipTooltip id={tooltipId} builds={builds} />
 		</div>
 	);
 };
-
-const PresetBuildTooltip = ({ build }: { build: PresetBuild }) => (
-	<>
-		<p className="mb-1">{i18n.t('common.preset.description')}</p>
-		<ul className="mb-0">
-			{buildCategories(build).map(category => (
-				<li key={category}>{category}</li>
-			))}
-		</ul>
-	</>
-);

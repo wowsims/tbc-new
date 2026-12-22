@@ -1,5 +1,7 @@
+import { OnboardingOutlet, OnboardingProvider } from '@features/onboarding';
 import type { Sim } from '@sim/sim';
 import { createSimStore } from '@sim/state/sim_store';
+import { memoryEnv } from '@testing/sim/memory_env';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -170,5 +172,30 @@ describe('SettingsDialog', () => {
 		expect(applyDefaults).toHaveBeenCalledTimes(1);
 		expect(trackEvent).toHaveBeenCalledWith({ action: 'settings', category: 'restore-defaults', label: 'restore' });
 		expect(toasts).toEqual([{ variant: 'success', body: 'info.options.restore_defaults.success_message' }]);
+	});
+});
+
+describe('SettingsDialog and the guided tour', () => {
+	const host = () => ({ sim: new FakeSim() }) as never;
+
+	it('offers no restart on a page with no tour', () => {
+		render(<SettingsDialog open onOpenChange={() => {}} host={host()} />);
+		expect(screen.queryByTestId('restart-tour')).toBeNull();
+	});
+
+	it('closes and opens the tour again', () => {
+		const onOpenChange = vi.fn();
+		render(
+			<OnboardingProvider storage={memoryEnv().storage} storageKey="tour">
+				<SettingsDialog open onOpenChange={onOpenChange} host={host()} />
+				<OnboardingOutlet ready autoOpen={false} renderTour={({ trigger }) => <div data-testid="tour">{trigger}</div>} />
+			</OnboardingProvider>,
+		);
+		expect(screen.queryByTestId('tour')).toBeNull();
+
+		fireEvent.click(screen.getByTestId('restart-tour'));
+
+		expect(onOpenChange).toHaveBeenCalledWith(false);
+		expect(screen.getByTestId('tour').textContent).toBe('restart');
 	});
 });

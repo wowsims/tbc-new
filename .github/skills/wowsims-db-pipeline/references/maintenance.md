@@ -9,6 +9,9 @@ Re-derive a claim before repeating it:
 - the filters: `grep -n -A12 '^func simmable' tools/database/gen_db/main.go`
 - the allow and deny lists: `grep -n '^var [A-Za-z]*\(Allow\|Deny\)' tools/database/overrides.go`
 - the versus fold: `grep -n -A20 '^func addEquipSpellMobTypeStats' tools/database/dbc/item_effect.go`
+- the sources' order: `grep -n 'Sources\|InferPhase\|TierToken' tools/database/gen_db/main.go`
+- the QuestieDB pin and vendors: `cat assets/db_inputs/source_versions.json; grep -n -A5 '^var questieVendors' tools/database/questie.go`
+- the effect stats and the binding: `grep -n -A12 '^func ItemEffectStats\|^func bindTypeOf' tools/database/dbc/*.go`
 - the placeholder columns: `grep -rn 'Field_1_' tools/database --include=*.go`
 - `db2tool`'s flags: `grep -n 'case "--' tools/db2tool/main.go`
 - the PTR settings: `diff tools/database/generator-settings.json tools/database/ptr-generator-settings.json`
@@ -17,16 +20,18 @@ Re-derive a claim before repeating it:
 - the write that skips: `grep -n -A12 'func (db \*WowDatabase) WriteBinaryAndJson' tools/database/database.go`
 - the dead workflow: `grep -n 'run:' .github/workflows/update_items.yml`
 
-| You changed…                                                          | Update                                                                |
-| --------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| a make target, or the order inside `make db`                          | "Regenerating"                                                        |
-| a `gen_db` mode, flag or output file                                  | "Where things live", "Regenerating"                                   |
-| a filter, an allow or deny list, or the leftover split                | "What reaches db.json"                                                |
-| `addEquipSpellMobTypeStats`, `ItemMobTypes` or `spelldata.VersusAura` | "What reaches db.json", `wowsims-spell-store` "Traps"                 |
-| `generator-settings.json`, its PTR copy, or `db2tool`'s flags         | "Where things live", `references/traps.md`, `tools/db2tool/README.md` |
-| an item query's columns in `tables.go` or `gen_db/main.go`            | `references/traps.md` §The database                                   |
-| `WriteBinaryAndJson`, `assets/database/loader.go`                     | `references/traps.md` §The written files                              |
-| `update_items.yml`                                                    | `references/traps.md` §The workflows                                  |
+| You changed…                                                             | Update                                                                |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| a make target, or the order inside `make db`                             | "Regenerating"                                                        |
+| a `gen_db` mode, flag or output file                                     | "Where things live", "Regenerating"                                   |
+| a filter, an allow or deny list, or the leftover split                   | "What reaches db.json"                                                |
+| `addEquipSpellMobTypeStats`, `ItemMobTypes` or `spelldata.VersusAura`    | "What reaches db.json", `wowsims-spell-store` "Traps"                 |
+| an item source, `overrides.Tiers`, `questieVendors` or the QuestieDB pin | "Item sources", `wowsims-bulk-sim` §Drops for a new kind of key       |
+| `ItemEffectStats` or `bindTypeOf`                                        | "What reaches db.json"                                                |
+| `generator-settings.json`, its PTR copy, or `db2tool`'s flags            | "Where things live", `references/traps.md`, `tools/db2tool/README.md` |
+| an item query's columns in `tables.go` or `gen_db/main.go`               | `references/traps.md` §The database                                   |
+| `WriteBinaryAndJson`, `assets/database/loader.go`                        | `references/traps.md` §The written files                              |
+| `update_items.yml`                                                       | `references/traps.md` §The workflows                                  |
 
 Then run the shared path check:
 

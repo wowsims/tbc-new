@@ -187,7 +187,7 @@ describe('a Builds batch', () => {
 
 		expect(toast).toHaveBeenCalledWith({ variant: 'error', body: 'No slots left' });
 		expect(sent()).toEqual([]);
-		expect(bulkState(player)).toMatchObject({ isRunning: false, buildsStarted: false, buildsResults: null });
+		expect(bulkState(player)).toMatchObject({ isRunning: false, buildsResults: null });
 	});
 
 	it('keeps the encounters that finished when a later one fails', async () => {

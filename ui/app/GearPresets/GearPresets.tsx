@@ -18,12 +18,13 @@ import { batch } from '@sim/state/batch';
 import { subscribePlayerChange, subscribeSimChange } from '@sim/state/subscriptions';
 import { Chip } from '@ui-kit/Chip';
 import { SavedDataPanel } from '@ui-kit/SavedDataPanel';
-import { LocaleHtml, Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
+import { LocaleHtml, Tooltip } from '@ui-kit/Tooltip';
 import { useId, useMemo } from 'react';
 
-import { buildCategories, isBuildActive } from '../preset_build_state';
+import { isBuildActive } from '../preset_build_state';
 import type { PresetBuild } from '../preset_utils';
-import { PresetConfigurationPicker } from '../PresetConfigurationPicker';
+import { PresetBuildChip, PresetBuildChipTooltip } from '../PresetBuildChip';
+import { PresetConfigurationPicker, usePresetBuildCollapsed } from '../PresetConfigurationPicker';
 import { PresetGroupPicker, usePresetFilterPhase } from '../PresetGroupPicker';
 
 const GEAR_PRESETS = [PresetConfigurationCategory.Gear];
@@ -57,6 +58,7 @@ const GroupedGearPresets = () => {
 	const { player, sim } = host;
 	const presets = useSpecPresets();
 	const ready = useSimReady();
+	const collapsible = usePresetBuildCollapsed();
 	const buildTooltipId = useId();
 	const gearTooltipId = useId();
 
@@ -65,7 +67,7 @@ const GroupedGearPresets = () => {
 
 	const filter = usePresetFilterPhase(useMemo(() => [...builds, ...gearPresets], [builds, gearPresets]));
 
-	const buildsActive = useReadyStoreSubscribe(subscribeSimChange(sim), () => builds.map(build => isBuildActive(build, host, GEAR_PRESETS)), ready);
+	const buildsActive = useReadyStoreSubscribe(subscribeSimChange(sim), () => builds.map(build => isBuildActive(build, host)), ready);
 
 	const gearData = useMemo(
 		() =>
@@ -91,6 +93,11 @@ const GroupedGearPresets = () => {
 			}),
 	});
 
+	const applyPresetBuild = (build: PresetBuild) => {
+		applyBuild(build, host);
+		filter.selectPhase(build.phase);
+	};
+
 	const loadGearPreset = (preset: PresetGear) => {
 		batch(() => {
 			player.setGear(sim.db.lookupEquipmentSpec(preset.gear));
@@ -105,24 +112,14 @@ const GroupedGearPresets = () => {
 					{
 						title: i18n.t('gear_tab.preset_configurations.title'),
 						tooltip: i18n.t('gear_tab.preset_configurations.tooltip'),
+						collapsible,
 						items: ready
 							? builds.map((build, index) => ({
 									key: `${index}-${build.name}`,
 									phase: build.phase,
 									group: build.group,
 									node: (
-										<Chip
-											as="button"
-											nameAs="span"
-											label={build.name}
-											active={buildsActive?.[index]}
-											onSelect={() => {
-												applyBuild(build, host);
-												filter.selectPhase(build.phase);
-											}}
-											nameProps={{ role: 'button' }}
-											rootProps={{ type: 'button', ...tooltipAnchorProps(buildTooltipId, build.name) }}
-										/>
+										<PresetBuildChip build={build} active={buildsActive?.[index]} tooltipId={buildTooltipId} onApply={applyPresetBuild} />
 									),
 								}))
 							: [],
@@ -171,13 +168,7 @@ const GroupedGearPresets = () => {
 	return (
 		<div data-testid="preset-configuration-picker-root" data-saved-data-manager="">
 			<PresetGroupPicker sections={sections} phases={filter.phases} phase={filter.phase} onSelectPhase={filter.selectPhase} />
-			<Tooltip
-				id={buildTooltipId}
-				render={({ activeAnchor }) => {
-					const build = builds.find(candidate => candidate.name === activeAnchor?.getAttribute('data-tooltip-content'));
-					return build ? <PresetBuildTooltip build={build} /> : null;
-				}}
-			/>
+			<PresetBuildChipTooltip id={buildTooltipId} builds={builds} />
 			{/* The default preset-gear tooltip is the BIS disclaimer, which is two `<p>`s of markup. */}
 			<Tooltip
 				id={gearTooltipId}
@@ -187,14 +178,3 @@ const GroupedGearPresets = () => {
 		</div>
 	);
 };
-
-const PresetBuildTooltip = ({ build }: { build: PresetBuild }) => (
-	<>
-		<p className="mb-1">{i18n.t('common.preset.description')}</p>
-		<ul className="mb-0">
-			{buildCategories(build).map(category => (
-				<li key={category}>{category}</li>
-			))}
-		</ul>
-	</>
-);

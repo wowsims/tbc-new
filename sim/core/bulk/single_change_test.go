@@ -592,6 +592,8 @@ const (
 	scGemMeta int32 = 910660
 	scGemRed  int32 = 910661
 	scGemBlue int32 = 910662
+	// A red gem of which only one can be worn.
+	scGemUnique int32 = 910663
 )
 
 const (
@@ -610,7 +612,7 @@ func registerSocketFixtures() {
 	}
 	const meta, red, yellow, blue = proto.GemColor_GemColorMeta, proto.GemColor_GemColorRed, proto.GemColor_GemColorYellow, proto.GemColor_GemColorBlue
 	core.AddToDatabase(&proto.SimDatabase{
-		Gems: []*proto.SimGem{{Id: scGemMeta, Color: meta}, {Id: scGemRed, Color: red}, {Id: scGemBlue, Color: blue}},
+		Gems: []*proto.SimGem{{Id: scGemMeta, Color: meta}, {Id: scGemRed, Color: red}, {Id: scGemBlue, Color: blue}, {Id: scGemUnique, Color: red, Unique: true}},
 		Items: []*proto.SimItem{
 			socketed(bulkTestItem(scSocketedHeadWorn, proto.ItemType_ItemTypeHead), meta, red),
 			socketed(bulkTestItem(scSocketedHeadNew, proto.ItemType_ItemTypeHead), yellow, meta),
@@ -671,6 +673,41 @@ func TestSingleChangeShuffledWeaponKeepsItsGems(t *testing.T) {
 				t.Errorf("candidate %d holds the gems %v in slot %s, want %v", i, got, slot, wantGems[i][hand])
 			}
 		}
+	}
+}
+
+// Moved to the other hand, the worn sword keeps its unique gem, so the new one goes without. Beside the weapon that stays
+// it takes the gem with the sword's place.
+func TestSingleChangeShuffledWeaponKeepsItsUniqueGemAlone(t *testing.T) {
+	registerBulkEnchantFixtures()
+	registerSingleChangeFixtures()
+	registerSocketFixtures()
+	worn := core.NewItem(core.ItemSpec{ID: scSocketedSwordWorn, Gems: []int32{scGemUnique}})
+	dagger := core.NewItem(core.ItemSpec{ID: scDaggerWorn})
+	settings := &proto.BulkSettings{Items: bulkEnchantSelection(scSocketedSwordNew), SingleChange: true}
+	rows := []struct {
+		name      string
+		equipment core.Equipment
+		want      [][2][]int32
+	}{
+		{"from the main hand", core.Equipment{proto.ItemSlot_ItemSlotMainHand: worn, proto.ItemSlot_ItemSlotOffHand: dagger},
+			[][2][]int32{{{scGemUnique}, nil}, {{0}, {scGemUnique}}, {{scGemUnique}, {0}}, {nil, {0}}}},
+		{"from the off hand", core.Equipment{proto.ItemSlot_ItemSlotMainHand: dagger, proto.ItemSlot_ItemSlotOffHand: worn},
+			[][2][]int32{{{0}, {scGemUnique}}, {{0}, nil}, {nil, {scGemUnique}}, {{scGemUnique}, {0}}}},
+	}
+	for _, row := range rows {
+		t.Run(row.name, func(t *testing.T) {
+			_, gear := singleChangeGear(t, proto.Spec_SpecDpsWarrior, proto.Class_ClassWarrior, true, row.equipment, settings)
+
+			var got [][2][]int32
+			for _, candidate := range gear {
+				items := candidate.GetItems()
+				got = append(got, [2][]int32{items[proto.ItemSlot_ItemSlotMainHand].GetGems(), items[proto.ItemSlot_ItemSlotOffHand].GetGems()})
+			}
+			if !slices.EqualFunc(got, row.want, func(a, b [2][]int32) bool { return slices.Equal(a[0], b[0]) && slices.Equal(a[1], b[1]) }) {
+				t.Fatalf("the hands hold the gems %v, want %v", got, row.want)
+			}
+		})
 	}
 }
 

@@ -14,6 +14,14 @@ const TALENT_PRESETS = [PresetConfigurationCategory.Talents];
 // TBC's tier gate is five points per row of the tree (talents_tab.tsx:47), not a character level.
 const POINTS_PER_ROW = 5;
 
+/** The tab's presets column, which the narrow screen's presets dialog also shows. */
+export const TalentPresets = () => (
+	<>
+		<PresetConfigurationPicker categories={TALENT_PRESETS} />
+		<SavedTalents />
+	</>
+);
+
 export const TalentsTabBody = () => {
 	const host = useSimHost();
 	const player = host.player;
@@ -35,8 +43,7 @@ export const TalentsTabBody = () => {
 				<TalentsPicker config={talentsConfig} />
 			</TabPanelColumns.Left>
 			<TabPanelColumns.Right>
-				<PresetConfigurationPicker categories={TALENT_PRESETS} />
-				<SavedTalents />
+				<TalentPresets />
 			</TabPanelColumns.Right>
 		</>
 	);

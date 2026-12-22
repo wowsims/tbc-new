@@ -10,7 +10,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { setBulkStatConstraints } from '../gear/settings';
 import { initBulk } from '../init';
 import { setBulkMode } from '../mode';
-import { dropsRequest, dropsRequestKey } from './request';
+import { dropsRequest, dropsRequestKey, dropsSetupKey } from './request';
 
 // The count never answers, so the slice holds what the count writes before it asks.
 vi.mock('@sim/workers/worker_pool', async () => {
@@ -126,7 +126,7 @@ describe('the Drops count', () => {
 		const run = bulkState(player).dropsCurrentKey;
 
 		sim.encounter.setDuration(sim.encounter.getDuration() + 60);
-		const edited = dropsRequestKey(sim, dropsRequest(host));
+		const edited = dropsSetupKey(sim, dropsRequest(host));
 		expect(bulkState(player).dropsCurrentKey).toBe(edited);
 		expect(edited).not.toBe(run);
 

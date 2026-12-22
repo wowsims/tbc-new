@@ -5,6 +5,8 @@ interface SidebarEntryBase {
 	// Entries sort by `order` and the sort is stable, so entries that leave it unset keep the
 	// sequence they were registered in — which is the order the sidebar was appended in before.
 	order?: number;
+	/** A power tool goes in the dock's sheet below `lg`, as its bar has no room for one. */
+	powerTool?: boolean;
 }
 
 export interface SidebarButtonEntry extends SidebarEntryBase {

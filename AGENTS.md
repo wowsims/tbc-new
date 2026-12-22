@@ -104,7 +104,7 @@ copy, and the lockfile records each skill's hash.
 | `wowsims-evidence`            | Recording a log count, an in-game check or an owner ruling: EV- and R- files                         |
 | `wowsims-ui`                  | The frontend under `ui/`: sim facades, store, ui-kit, verifying a UI change                          |
 | `wowsims-siml`                | SIML rotations, gear sets and setups: syntax, actions and values, CLI, language server               |
-| `wowsims-bulk-sim`            | The Batch tab: bulk sim candidates, gem pre-pass, ranking, Gear and Builds modes                     |
+| `wowsims-bulk-sim`            | The Batch tab: Drops, Combinations and Builds modes, candidates, gem pre-pass, ranking               |
 | `wowsims-reforge-optimizer`   | The gear optimizer (gems and socket bonuses, caps, HiGHS); TBC has no reforging                      |
 | `wowsims-dependencies`        | Upgrading Node, Go, npm packages and Go modules                                                      |
 

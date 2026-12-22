@@ -25,7 +25,7 @@ const SingleSidebar = ({ host, sim, simReady }: Omit<SimSidebarProps, 'spec'>) =
 		<div
 			className={clsx('@container flex-1 flex-col overflow-y-auto p-sidebar [&>*:not(:last-child)]:mb-4', hidden ? 'hidden' : 'flex')}
 			data-testid="sim-sidebar-content">
-			<SimSidebarBody host={host} sim={sim} simReady={simReady} actions={host && <SimRunActions host={host} sim={sim} wrap className="w-full" />} />
+			<SimSidebarBody host={host} sim={sim} simReady={simReady} actions={host && <SimRunActions host={host} sim={sim} className="w-full" />} />
 		</div>
 	);
 };

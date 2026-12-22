@@ -1,10 +1,14 @@
 package siml
 
 import (
+	"os"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/wowsims/tbc/sim/core/proto"
+	"google.golang.org/protobuf/encoding/protojson"
+	googleProto "google.golang.org/protobuf/proto"
 )
 
 // The site's requests, read with the committed name table as the site reads them.
@@ -93,6 +97,40 @@ func TestPrintRequest(t *testing.T) {
 	setup := PrintRequest(&proto.SimlPrintRequest{Spec: proto.Spec_SpecHunter, Settings: parsed.Settings, Categories: []string{"r", "c"}}, names)
 	if want := "siml 1\nspec hunter\n\nconsumables:\n\npriority:\n  cast multi_shot\n"; setup.Text != want {
 		t.Errorf("full setup %q, error %q; want %q", setup.Text, setup.Error, want)
+	}
+}
+
+// testdata/page.json is what the site's SIML export sends for the damage warrior's page as it opens, every category
+// ticked, with a batch of real items, sources and an enchant preset. The page exports the batch of the mode it shows,
+// and the file holds the selections of both Drops and Combinations.
+func TestPageSettingsReadBackAsPrinted(t *testing.T) {
+	names := readNames(t, "names.json")
+	data, err := os.ReadFile("testdata/page.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := &proto.IndividualSimSettings{}
+	if err := protojson.Unmarshal(data, page); err != nil {
+		t.Fatal(err)
+	}
+	categories := []string{"g", "t", "r", "c", "m", "x", "e", "u", "b"}
+	printed := PrintRequest(&proto.SimlPrintRequest{Spec: proto.Spec_SpecDpsWarrior, Settings: page, Categories: categories}, names)
+	if printed.Error != "" || len(printed.Diagnostics) > 0 {
+		t.Fatalf("print gave error %q, diagnostics %v", printed.Error, printed.Diagnostics)
+	}
+	read := ParseRequest(&proto.SimlParseRequest{Path: "wowsims.siml", Text: printed.Text}, names)
+	if read.Error != "" || len(read.Diagnostics) > 0 {
+		t.Fatalf("read gave error %q, diagnostics %v of\n%s", read.Error, read.Diagnostics, printed.Text)
+	}
+	if read.Spec != proto.Spec_SpecDpsWarrior {
+		t.Errorf("spec %v, want SpecDpsWarrior", read.Spec)
+	}
+	if read := slices.Sorted(slices.Values(read.Categories)); !slices.Equal(read, slices.Sorted(slices.Values(categories))) {
+		t.Errorf("categories %v, want %v", read, categories)
+	}
+	got, want := Normalize(read.Settings, names, read.Spec), Normalize(page, names, read.Spec)
+	if !googleProto.Equal(got, want) {
+		t.Errorf("read back\n%s\nwant\n%s\nfrom\n%s", protojson.Format(got), protojson.Format(want), printed.Text)
 	}
 }
 

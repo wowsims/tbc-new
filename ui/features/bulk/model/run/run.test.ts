@@ -930,7 +930,7 @@ describe('runBulkBatch', () => {
 
 	it('leaves no results when the first encounter fails, and tracks the error beneath the generic message', async () => {
 		const host = batchHost({ encounters: [CURRENT_ENCOUNTER_REF, COUNCIL_REF] });
-		answerWith(() => Promise.reject(new Error('sim.run_errors.bulk_sim_failed', { cause: new Error('memory access out of bounds') })));
+		answerWith(() => Promise.reject(new Error('the bulk sim failed', { cause: new Error('memory access out of bounds') })));
 
 		await runBulkBatch(host);
 

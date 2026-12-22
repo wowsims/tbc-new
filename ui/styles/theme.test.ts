@@ -62,3 +62,13 @@ describe('ColorToken', () => {
 		expect(listed.sort()).toEqual(declared.sort());
 	});
 });
+
+describe('z-index tokens', () => {
+	const layers = new Map(
+		[...readFileSync(path.join(here, 'theme', 'z-index.css'), 'utf-8').matchAll(/--z-index-([a-z-]+):\s*(\d+);/g)].map(m => [m[1], Number(m[2])]),
+	);
+
+	it.each(['modal', 'modal-elevated', 'popover'])('opens a dropdown above the %s it sits in', surface => {
+		expect(layers.get('dropdown')).toBeGreaterThan(layers.get(surface)!);
+	});
+});

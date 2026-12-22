@@ -26,7 +26,7 @@ export const MetricsTable = <T,>({ rootTestId, columns, rows, sortColumnId, hasR
 	if (hasResult && !rows.length) return null;
 
 	return (
-		<div data-testid={rootTestId}>
+		<div data-testid={rootTestId} className="ui-metrics-table-scroll">
 			<table data-testid="metrics-table" className="ui-metrics-table">
 				<thead data-testid="metrics-table-header">
 					{table.getHeaderGroups().map(headerGroup => (

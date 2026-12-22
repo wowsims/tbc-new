@@ -22,6 +22,7 @@ const UpgradesPanelSlot = ({ children }: { children: ReactNode }) => (
 );
 
 // The run panel's parts: the run button, a button that opens a popup, the count and the panel.
+vi.mock('./SimPresetsDialog', () => ({ SimPresetsDialog: ({ open }: { open: boolean }) => (open ? <div data-testid="presets-dialog" /> : null) }));
 vi.mock('@features/bulk/components/BulkSettings', () => ({
 	BulkSettings: ({ dock }: { dock: BulkSettingsDock | null }) =>
 		dock?.layout({
@@ -37,9 +38,13 @@ vi.mock('@features/bulk/components/BulkSettings', () => ({
 }));
 
 vi.mock('@features/encounter/components/SimEncounterPicker', () => ({ SimEncounterPicker: () => <div data-testid="sim-encounter" /> }));
+vi.mock('@features/results/components/SimPrecisionCog', () => ({ SimPrecisionCog: () => <button data-testid="precision-cog" /> }));
 vi.mock('@features/results/components/SimulateAction', () => ({ SimulateAction: () => <button data-testid="dps-action" /> }));
 vi.mock('@features/stat-weights/components/StatWeightsAction', () => ({ StatWeightsAction: () => <button data-testid="ep-weights-action" /> }));
-vi.mock('./SidebarActions', () => ({ SidebarActions: () => <div data-testid="registry-actions" /> }));
+vi.mock('./SidebarActions', () => ({
+	SidebarActions: ({ powerTools }: { powerTools?: boolean }) => <div data-testid={powerTools ? 'registry-power-tools' : 'registry-actions'} />,
+}));
+vi.mock('@sim/hooks/useUiStore', () => ({ useUiStore: () => true }));
 vi.mock('./NoticeNativeSim', () => ({ NoticeNativeSim: () => null }));
 vi.mock('./ReleaseInfo', () => ({ SpecReleaseInfo: () => <div data-testid="release-info" /> }));
 const side = vi.hoisted(() => ({ current: 'single' as 'single' | 'upgrades' }));
@@ -82,6 +87,16 @@ const press = (element: Element) => {
 };
 
 describe('SimDock', () => {
+	it('opens the presets dialog from the single sim bar', () => {
+		renderDock();
+		expect(screen.queryByTestId('presets-dialog')).toBeNull();
+
+		fireEvent.click(screen.getByTestId('sim-presets-action'));
+
+		expect(screen.getByTestId('presets-dialog')).toBeTruthy();
+		expect(screen.getByTestId('sim-dock-single-bar').contains(screen.getByTestId('sim-presets-action'))).toBe(true);
+	});
+
 	it('keeps the run actions and the tabs on the bar, and the rest of the sidebar in the sheet', () => {
 		renderDock();
 		expect(screen.getByTestId('sim-dock').contains(screen.getByTestId('dps-action'))).toBe(true);
@@ -91,7 +106,7 @@ describe('SimDock', () => {
 		fireEvent.click(screen.getByTestId('sim-dock-toggle'));
 
 		const sheet = screen.getByTestId('sim-dock-sheet');
-		for (const part of ['sim-encounter', 'results-viewer', 'warning-zone', 'character-stats', 'release-info']) {
+		for (const part of ['registry-power-tools', 'precision-cog', 'sim-encounter', 'results-viewer', 'warning-zone', 'character-stats', 'release-info']) {
 			expect(sheet.contains(screen.getByTestId(part))).toBe(true);
 		}
 		expect(screen.getAllByTestId('dps-action')).toHaveLength(1);

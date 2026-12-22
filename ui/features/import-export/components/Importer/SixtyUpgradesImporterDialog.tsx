@@ -10,7 +10,7 @@ export const SixtyUpgradesImporterDialog = ({ open, onOpenChange }: ImporterDial
 		<>
 			<p>
 				{i18n.t('import.sixty_upgrades.description')}{' '}
-				<Button href="https://sixtyupgrades.com/mop" target="_blank" variant="unstyled">
+				<Button href="https://sixtyupgrades.com/tbc" target="_blank" variant="unstyled">
 					Sixty Upgrades
 				</Button>
 				.

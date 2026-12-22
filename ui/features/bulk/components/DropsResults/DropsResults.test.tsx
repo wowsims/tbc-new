@@ -327,6 +327,22 @@ describe('DropsResults', () => {
 		expect(within(rowOf(REIVER)).getByTestId('results-reference-diff').textContent).toBe('+3.00 (0.40%)');
 	});
 
+	it('shows a loss at the same percent of the baseline in its row and on its source’s card', () => {
+		mount({
+			patchResults: results => {
+				const loss = results.chains.flat().find(row => row.gear.asArray().some(equipped => equipped?.id === DRACORIAN))!;
+				loss.pairedDiffToBaseline = -150;
+				return {};
+			},
+		});
+		const strip = screen.getAllByTestId('drops-source-strip-item').find(entry => within(entry).queryByText('-20.00%'));
+		expect(strip && stripName(strip)).toBe('Dracorian Gauntlets');
+
+		fireEvent.click(view('items'));
+
+		expect(within(rowOf(DRACORIAN)).getByTestId('results-reference-diff').textContent).toBe('-150.00 (20.00%)');
+	});
+
 	it('ranks a DTPS run lowest first, shows a drop as a green upgrade in DTPS, and keeps the run’s metric, outdated, when the picker changes', async () => {
 		mount({ view: 'items', itemOrder: 'gain', runMetric: PrecisionMetric.PrecisionMetricDtps, threat: true, tank: true });
 		act(() => setDropsMetric(player, PrecisionMetric.PrecisionMetricDtps));
@@ -775,16 +791,18 @@ describe('DropsResults', () => {
 			expect(within(rowOf(MARK)).getAllByTestId('bulk-result-item')).toHaveLength(1);
 		});
 
-		it('equips the baseline’s gems from the note, whose button then goes', () => {
+		it('equips the baseline’s gems from the note, whose button then goes, with no Run again on the toast, and leaves the results as they are', () => {
 			mount({ patchResults: gemmed('regemmed') });
 			expect(note()!.textContent).toContain(`${RESULTS}.baseline_gems.regemmed`);
 
 			fireEvent.click(screen.getByTestId('drops-baseline-equip'));
 
 			expect(player.getGear().getEquippedItem(ItemSlot.ItemSlotMainHand)?.gems[0]?.id).toBe(RED.id);
-			expect(toastAdd).toHaveBeenCalledTimes(1);
+			const [[toast]] = toastAdd.mock.calls as unknown as [[{ body: ReactNode }]];
+			expect(typeof toast.body).toBe('string');
 			act(() => patchKeyed(player.sim.store, 'players', 0, { gear }));
 			expect(screen.queryByTestId('drops-baseline-equip')).toBeNull();
+			expect(screen.getByTestId('drops-results').hasAttribute('data-stale')).toBe(false);
 		});
 
 		it('says so when the baseline’s gems leave the stat constraints out, and when no gems were found', () => {

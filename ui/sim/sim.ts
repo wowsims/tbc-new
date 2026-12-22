@@ -482,7 +482,10 @@ export class Sim {
 
 	// Extends a request's SimDatabase with the optimizer's gem options, so the backend
 	// optimizer can resolve them.
-	private augmentDatabaseForReforge(database: SimDatabase, gemOptions: Array<{ id: number; name: string; color: GemColor; stats: number[] }>): void {
+	private augmentDatabaseForReforge(
+		database: SimDatabase,
+		gemOptions: Array<{ id: number; name: string; color: GemColor; stats: number[]; unique: boolean }>,
+	): void {
 		database.gems = distinct(
 			database.gems.concat(
 				gemOptions.map(gem =>
@@ -491,6 +494,7 @@ export class Sim {
 						name: gem.name,
 						color: gem.color,
 						stats: gem.stats.slice(),
+						unique: gem.unique,
 					}),
 				),
 			),
@@ -1000,9 +1004,10 @@ export class Sim {
 			const gemOptions = getReforgeGemOptions(this.db);
 			const raid = this.getModifiedRaidProto();
 			const player = raid.parties[0].players[0];
-			addGearToDatabase(player, config.gear, this.db);
+			const gear = Sim.prepareGear(config.gear, [player.profession1, player.profession2].includes(Profession.Enchanting));
+			addGearToDatabase(player, gear, this.db);
 			this.augmentDatabaseForReforge(player.database!, gemOptions);
-			player.equipment = config.gear.asSpec();
+			player.equipment = gear.asSpec();
 			raid.parties[0].players[0] = player;
 
 			const request = ReforgeOptimizeRequest.create({
@@ -1014,6 +1019,14 @@ export class Sim {
 			const result = await this.workerPool.reforgeOptimizeAsync(request, signals);
 			if (result.error && !result.infeasibleStatConstraints) {
 				throw new SimError(result.error.message);
+			}
+			// A solve changes gems alone, so the gear keeps the ring enchants it was solved without.
+			if (result.optimizedGear) {
+				const { items } = config.gear.asSpec();
+				for (const slot of [ItemSlot.ItemSlotFinger1, ItemSlot.ItemSlotFinger2]) {
+					const ring = result.optimizedGear.items[slot];
+					if (ring) ring.enchant = items[slot].enchant;
+				}
 			}
 			return result;
 		} finally {

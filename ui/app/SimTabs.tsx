@@ -78,6 +78,20 @@ export const SimTabs = ({ defs, children }: SimTabsProps) => {
 	);
 };
 
+/** Opens the tab, on the side, that was open when the caller mounted. */
+export const useReturnToSimTab = () => {
+	const activate = use(TabActivationContext);
+	const list = use(SimTabsListContext);
+	const activeId = useActiveSimTab();
+	const side = useSimSide();
+	const [start] = useState({ activeId, side });
+	return useCallback(() => {
+		if (!start.activeId || (start.activeId === activeId && start.side === side)) return;
+		if (start.activeId === SETTINGS_TAB_ID && start.side === 'upgrades') list?.openUpgradesSettings();
+		else activate(start.activeId);
+	}, [activate, activeId, list, side, start]);
+};
+
 export interface SimTabsStripProps {
 	placement?: TabNavProps['placement'];
 	className?: string;

@@ -20,14 +20,14 @@ export const MetricsActionCell = ({ name, actionId, useBuffAura, expandable, exp
 		<div data-testid="metrics-action" className="flex items-center gap-2 whitespace-normal">
 			<WowheadIcon
 				testId="metrics-action-icon"
-				className="mr-1 h-6 w-6 align-middle"
+				className="mr-1 h-6 w-6 shrink-0 align-middle"
 				label={name}
 				href={href || undefined}
 				iconUrl={iconUrl}
 				actionId={actionId}
 				useBuffAura={useBuffAura}
 			/>
-			<span data-testid="metrics-action-name" className="truncate">
+			<span data-testid="metrics-action-name" className="truncate max-lg:whitespace-normal">
 				{name}
 			</span>
 			{expandable && (

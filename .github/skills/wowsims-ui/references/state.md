@@ -23,15 +23,15 @@ There is exactly one store per page: `Sim.store`, built by `createSimStore()` an
 | `raid`                  | `Raid` / `Party`                   | buffs, debuffs, tanks, targetDummies, numActiveParties, `partyBuffs[5]`, `composition[5][5]`        |
 | `players[storeKey]`     | `Player` / `ItemSwapSettings`      | the values, as `PlayerSlice`, plus a per-field version counter `v` keyed by `PLAYER_FIELDS`         |
 | `reforge[storeKey]`     | `ReforgeSettings`                  | reforge-optimizer settings (`REFORGE_FIELDS`) + counters                                            |
-| `statWeights[storeKey]` | `StatWeightActionSettings`         | excluded stats + counter                                                                            |
-| `bulk[storeKey]`        | `ui/sim/settings/bulk_settings.ts` | the batch's items, picker groups, limits, run flags and results, plus `v: { settings, items }`      |
+| `statWeights[storeKey]` | `StatWeightActionSettings`         | excluded stats, EP precision + counter                                                              |
+| `statSweep[storeKey]`   | `StatSweepSettings`                | the stat sweep's stats, range, step, plotted metric and precision + counter                         |
+| `bulk[storeKey]`        | `ui/sim/settings/bulk_settings.ts` | the settings, picks and last results of the three batch modes, plus `v: { settings, items }`        |
 | `runs`                  | `SimRuns` (`ui/sim/sim_runs.ts`)   | `{ isRunning, isAborting }` per `SimRunKind` — one _user-visible operation_, not one worker request |
 
-`runs` is keyed by `SimRunKind` (`individual-sim`, `bulk-sim`, `stat-weights`,
-`reforge-optimize`) and written only through `patchRun`. A bulk-sim run issues one staged sequence
-of worker requests per candidate (low/medium/high, then a finalist pass — see the
-`wowsims-bulk-sim` skill) under one progress bar and one stop button; that is why the unit is the
-operation, not the worker request.
+`runs` is keyed by `SimRunKind` (`individual-sim`, `bulk-sim`, `stat-weights`, `stat-sweep`,
+`reforge-optimize`) and written only through `patchRun`. A bulk-sim run issues many worker requests
+(the gem pre-pass, then blocks of the ranking — see the `wowsims-bulk-sim` skill) under one progress
+bar and one stop button; that is why the unit is the operation, not the worker request.
 
 Class-side by design, deliberately not in the store: the Party↔Player object graph (composition in
 the store is the notification source, the objects stay on the classes), `aplRotation` (tracked by
@@ -39,12 +39,7 @@ the `rotation` counter), caches, and server-derived metadata objects.
 
 ## The write path
 
-A facade setter keeps `setX(eventID, value)`. `eventID` is an opaque action id from
-`nextEventID()` (`ui/sim/state/batch.ts`), kept for future undo grouping and **unused by the store**. It
-survives lint only because `no-unused-vars` is configured `args: "after-used"` — an unused parameter
-before a used one is not reported. A setter that takes an eventID and nothing else needs the `_`
-prefix (`argsIgnorePattern: "^_"`). The setter guards equality exactly as it always did, then writes
-ONCE:
+A facade setter is `setX(value)`. It guards equality, then writes ONCE:
 
 - `patchSlice(store, 'sim', patch)` — the unkeyed slices
 - `patchKeyed(store, 'players', key, patch, bumps)` — the per-entity slices, with `seedKeyed` /
@@ -199,18 +194,18 @@ same way you treat a missing one — go read the callee, don't trust the lint's 
   bump the counter where the old emitter fired.
 - **Something happened** (a sim result, a crash, a reference set or swapped, progress, "filters
   changed") → `Emitter<T>` from `ui/sim/state/events.ts`. `on` returns an unsubscribe function,
-  `emit` fires synchronously. No `EventID`, no batching, no dedup. **Never put these in the store.**
+  `emit` fires synchronously. No batching, no dedup. **Never put these in the store.**
 
 `Emitter.on` is an arrow property, so `storeSubscribe: () => this.changeEmitter.on` is valid.
 
 ## Writes that need a specific shape
 
-**Rotation.** `player.modifyAplRotation(eventID, r => …)` is sugar for "mutate, then
-`player.touchRotation(eventID)`". The APL pickers hold references _into_ the rotation tree, so they
+**Rotation.** `player.modifyAplRotation(r => …)` is sugar for "mutate, then
+`player.touchRotation()`". The APL pickers hold references _into_ the rotation tree, so they
 mutate in place and call `touchRotation` themselves — either form is fine, but a missed
 `touchRotation` is silently stale, with no error anywhere.
 
-**Targets.** `encounter.modifyTarget(eventID, i, draft => …)`. Mutate **only the draft**: targets are
+**Targets.** `encounter.modifyTarget(i, draft => …)`. Mutate **only the draft**: targets are
 replace-on-write, so re-reading state inside the closure hands you a stale object and your edit
 disappears.
 

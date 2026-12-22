@@ -1,3 +1,4 @@
+import { useOnboardingRestart } from '@features/onboarding';
 import i18n from '@i18n/config';
 import { setLang, supportedLanguages } from '@i18n/locale_service';
 import { useStoreSubscribe } from '@sim/hooks/useStoreSubscribe';
@@ -30,6 +31,7 @@ const FIREFOX_WORKER_NOTE = `Too many workers can cause significant memory usage
 
 export const SettingsDialog = ({ open, onOpenChange, host }: SettingsDialogProps) => {
 	const sim = host.sim;
+	const restartTour = useOnboardingRestart();
 	const restoreTooltipId = useId();
 	const firefox = navigator.userAgent.toLowerCase().includes('firefox');
 
@@ -207,6 +209,18 @@ export const SettingsDialog = ({ open, onOpenChange, host }: SettingsDialogProps
 			title={i18n.t('info.options.title')}
 			footer={
 				<>
+					{restartTour && (
+						<Button
+							variant="outline-primary"
+							className="mr-2"
+							data-testid="restart-tour"
+							onClick={() => {
+								onOpenChange(false);
+								restartTour();
+							}}>
+							{i18n.t('info.options.restart_tour')}
+						</Button>
+					)}
 					<Button variant="primary" {...tooltipAnchorProps(restoreTooltipId)} onClick={restoreDefaults}>
 						{i18n.t('info.options.restore_defaults.button')}
 					</Button>

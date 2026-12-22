@@ -11,7 +11,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { BulkEnchantPick } from './enchant_picks';
 import type { BulkGearSetPick } from './gear_sets';
-import { builtGearKey, bulkGearSetups, gearSetupsSentWith, rowGearLabel } from './gear_setups';
+import { builtGearKey, bulkGearSetups, countedGearSetups, gearSetupsSentWith, rowGearLabel } from './gear_setups';
 
 vi.mock('@i18n/config', () => ({ default: { t: (key: string) => key } }));
 
@@ -269,6 +269,64 @@ describe('bulkGearSetups', () => {
 		const setups = bulkGearSetups(makePlayer(), [currentSet(gear), buffed], [AGILITY]);
 
 		expect(setups.map(setup => setup.gearSet)).toEqual(['', '', 'Buffed', 'Buffed']);
+	});
+});
+
+describe('countedGearSetups', () => {
+	const RINGS = presetPick('Rings', [[ItemSlot.ItemSlotFinger1, [RING_STAMINA.effectId, RING_AGILITY.effectId]]]);
+	const CLOAKS = presetPick('Cloaks', [[ItemSlot.ItemSlotBack, [CLOAK_AGILITY.effectId, CLOAK_ARMOR.effectId]]]);
+	const overLimit = (limit: number) => (candidates: number) => candidates > limit;
+	const ringed = (second: Partial<UIItem>) =>
+		currentSet(
+			gearOf([
+				[ItemSlot.ItemSlotBack, CLOAK],
+				[ItemSlot.ItemSlotFinger1, RING_A],
+				[ItemSlot.ItemSlotFinger2, second],
+			]),
+		);
+
+	it('builds what `bulkGearSetups` does up to the limit, and counts them', () => {
+		const gearSet = ringed(RING_B);
+
+		const { setups, count } = countedGearSetups(makePlayer(), gearSet, [RINGS, CLOAKS], true, overLimit(26));
+
+		expect(count).toBe(27);
+		expect(setups).toEqual(bulkGearSetups(makePlayer(), [gearSet], [RINGS, CLOAKS]));
+	});
+
+	it('counts two copies of one ring once whichever finger has which enchant, as the setups are built', () => {
+		const gearSet = ringed(RING_A);
+
+		const { setups, count } = countedGearSetups(makePlayer(), gearSet, [RINGS], true, overLimit(100));
+
+		expect(count).toBe(6);
+		expect(setups).toHaveLength(6);
+	});
+
+	it('builds no enchanted gear past the limit, and says how many it left out', () => {
+		const gearSet = ringed(RING_B);
+		const asMap = vi.spyOn(Gear.prototype, 'asMap');
+
+		const { setups, count } = countedGearSetups(makePlayer(), gearSet, [CLOAKS], true, overLimit(1));
+
+		expect(asMap).not.toHaveBeenCalled();
+		asMap.mockRestore();
+		expect(count).toBe(3);
+		expect(setups).toEqual([{ gearSet: '', gear: gearSet.gear, gearSetGear: gearSet.gear, bonusStats: gearSet.bonusStats, unbuilt: 2 }]);
+	});
+
+	// Enchanting alone sends the ring enchants, so without it nine ring pairs are one candidate.
+	it('judges a player without Enchanting by the setups it sends, and builds those alone', () => {
+		const gearSet = ringed(RING_B);
+		const player = makePlayer({ enchanter: false });
+
+		const { setups, count } = countedGearSetups(player, gearSet, [RINGS, CLOAKS], false, overLimit(2));
+
+		expect(count).toBe(27);
+		expect(setups).toHaveLength(3);
+		const built = gearSetupsSentWith(bulkGearSetups(player, [gearSet], [RINGS, CLOAKS]), false);
+		expect(gearSetupsSentWith(setups, false)).toEqual(built);
+		expect(countedGearSetups(player, gearSet, [RINGS, CLOAKS], false, overLimit(1)).setups[0].unbuilt).toBe(2);
 	});
 });
 

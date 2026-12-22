@@ -21,6 +21,7 @@ import {
 import { bulkBundleRuns } from '../model/builds/bundles';
 import { bulkEnchantPickRuns } from '../model/builds/enchant_picks';
 import { bulkEncounterRuns } from '../model/builds/encounters';
+import { bulkTooManyCandidates } from '../model/selectors';
 
 interface BulkBuildsPlan {
 	/** What the bundles are read from, as the batch resolves them when it starts. */
@@ -39,23 +40,26 @@ const BulkBuildsContext = createContext<BulkBuildsPlan | null>(null);
 // database, so there is no plan until the sim is ready.
 const usePlan = (): BulkBuildsPlan => {
 	const player = usePlayer();
-	const gems = !!useSimHost().reforger;
+	const { reforger, sim } = useSimHost();
+	const gems = !!reforger;
+	const { isNative } = sim;
 	const { ready, current, parts, bundles, currentChecked } = useBulkBundles();
 	const sources = useMemo(() => ({ ready, current, parts, bundles, currentChecked }), [ready, current, parts, bundles, currentChecked]);
 	const { current: currentEncounter, entries: encounterEntries, checked: checkedEncounters } = useBulkEncounters();
 	const { entries: enchantPickEntries, checked: checkedEnchantPicks } = useBulkEnchantPicks();
 	const profession1 = usePlayerStore('profession1');
 	const profession2 = usePlayerStore('profession2');
+	const isEnchanter = profession1 === Profession.Enchanting || profession2 === Profession.Enchanting;
 
 	// Kept while the enchant picks stay, so an edit to the live talents, rotation or settings or a ticked encounter builds
 	// no gear setup again.
 	const setupsOf = useMemo(
-		() => bulkGearSetSetups(player, bulkEnchantPickRuns(enchantPickEntries, checkedEnchantPicks)),
-		[player, enchantPickEntries, checkedEnchantPicks],
+		() => bulkGearSetSetups(player, bulkEnchantPickRuns(enchantPickEntries, checkedEnchantPicks), bulkTooManyCandidates(isNative)),
+		[player, enchantPickEntries, checkedEnchantPicks, isNative],
 	);
 	const plans = useMemo(
-		() => (ready ? bulkBundlePlans(bulkBundleRuns(current, parts, bundles, currentChecked), setupsOf) : []),
-		[ready, current, parts, bundles, currentChecked, setupsOf],
+		() => (ready ? bulkBundlePlans(bulkBundleRuns(current, parts, bundles, currentChecked), isEnchanter, setupsOf) : []),
+		[ready, current, parts, bundles, currentChecked, isEnchanter, setupsOf],
 	);
 	// A rotation is resolved once per talents, pick and items, the build it is given. The rest it reads off the live
 	// player, which the live settings stand for, so the resolver is kept until those change, and with it every rotation
@@ -70,10 +74,10 @@ const usePlan = (): BulkBuildsPlan => {
 		() => ({
 			gear: current.gear,
 			bonusStats: current.bonusStats,
-			isEnchanter: profession1 === Profession.Enchanting || profession2 === Profession.Enchanting,
+			isEnchanter,
 			settings,
 		}),
-		[current.gear, current.bonusStats, profession1, profession2, settings],
+		[current.gear, current.bonusStats, isEnchanter, settings],
 	);
 	const plan = useMemo(() => bulkBuildPlan(plans, reference, resolve), [plans, reference, resolve]);
 

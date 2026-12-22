@@ -314,7 +314,11 @@ export const ItemList = ({ tab, slot, itemSlots, equippedItem }: ItemListProps) 
 			/>
 			<Tooltip
 				id={`${tooltipId}-compare`}
-				render={({ activeAnchor }) => ((activeAnchor as HTMLElement | null)?.dataset.inBatch === 'true' ? 'Remove from Batch Sim' : 'Add to Batch Sim')}
+				render={({ activeAnchor }) =>
+					i18n.t(
+						`gear_tab.gear_picker.row_actions.${(activeAnchor as HTMLElement | null)?.dataset.inBatch === 'true' ? 'remove_from_batch' : 'add_to_batch'}`,
+					)
+				}
 			/>
 		</>
 	);

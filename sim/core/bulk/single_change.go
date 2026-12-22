@@ -71,7 +71,12 @@ func (generator *bulkSimCandidateGenerator) singleChangeGearSets() ([]*proto.Equ
 				switch slot {
 				case proto.ItemSlot_ItemSlotMainHand, proto.ItemSlot_ItemSlotOffHand:
 					for _, partner := range generator.otherHandPartners(option.item, slot) {
-						gear[pairedSlot(slot)] = partner
+						replaced := base[slot]
+						if partner.moved {
+							replaced = withoutUniqueGems(replaced)
+						}
+						gear[slot] = resolveItem(replaced, variant)
+						gear[pairedSlot(slot)] = partner.item
 						add(gear)
 					}
 					continue
@@ -109,12 +114,18 @@ func gearKey(gear *proto.EquipmentSpec) string {
 	return key.String()
 }
 
+type handPartner struct {
+	item core.Item
+	// Whether it was worn in the new item's hand.
+	moved bool
+}
+
 // What goes in the other hand beside a new item in `slot`. A two-hander, which only the main hand takes, leaves the off
 // hand empty. Any other item under a worn two-hander has none, so it makes no candidate: in place of the two-hander it
 // would leave the other hand empty.
-func (generator *bulkSimCandidateGenerator) otherHandPartners(newItem core.Item, slot proto.ItemSlot) []core.Item {
+func (generator *bulkSimCandidateGenerator) otherHandPartners(newItem core.Item, slot proto.ItemSlot) []handPartner {
 	if newItem.HandType == proto.HandType_HandTypeTwoHand {
-		return []core.Item{{}}
+		return []handPartner{{}}
 	}
 	if generator.wearsTwoHander() {
 		return nil
@@ -123,16 +134,22 @@ func (generator *bulkSimCandidateGenerator) otherHandPartners(newItem core.Item,
 }
 
 // The other hand as worn, then for a dual wielder the one-hander worn in the new item's hand moved across. A moved
-// weapon keeps its own enchant and gems: only the new item takes the slot's carry-over.
-func (generator *bulkSimCandidateGenerator) handPartners(newItem core.Item, placedSlot proto.ItemSlot, partnerSlot proto.ItemSlot) []core.Item {
-	var partners []core.Item
+// weapon keeps its own enchant and gems: only the new item takes the slot's carry-over, without the unique gems, which
+// the moved weapon still wears.
+func (generator *bulkSimCandidateGenerator) handPartners(newItem core.Item, placedSlot proto.ItemSlot, partnerSlot proto.ItemSlot) []handPartner {
+	var partners []handPartner
 	if stays := generator.baseEquipment[partnerSlot]; stays.ID == 0 || !excludesEachOther(newItem, stays) {
-		partners = append(partners, stays)
+		partners = append(partners, handPartner{item: stays})
 	}
 	moved := generator.baseEquipment[placedSlot]
 	if generator.playerCanDualWield && moved.ID != 0 && moved.HandType == proto.HandType_HandTypeOneHand &&
 		canEquipItem(moved, generator.playerClass, generator.playerSpec, partnerSlot) && !excludesEachOther(newItem, moved) {
-		partners = append(partners, moved)
+		partners = append(partners, handPartner{item: moved, moved: true})
 	}
 	return partners
+}
+
+func withoutUniqueGems(item core.Item) core.Item {
+	item.Gems = core.FilterSlice(item.Gems, func(gem core.Gem) bool { return !gem.Unique })
+	return item
 }

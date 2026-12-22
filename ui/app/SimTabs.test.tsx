@@ -1,15 +1,19 @@
 import { useActivateTab } from '@features/hooks/useActivateTab';
-import { act, render } from '@testing-library/react';
+import { act, fireEvent, render } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SimTabDef } from './SimTabDef';
-import { SimTabs, SimTabsPanels, SimTabsStrip } from './SimTabs';
+import { SimTabs, SimTabsPanels, SimTabsStrip, useReturnToSimTab } from './SimTabs';
 
 const trackPageView = vi.hoisted(() => vi.fn());
 vi.mock('../tracking/utils', () => ({ trackPageView }));
 // The Upgrades side's strip reads the player's batch mode. These tests cover only which tab and side are open.
-vi.mock('@features/bulk/components/BulkModeTabs', () => ({ BulkModeTabs: () => null }));
+vi.mock('@features/bulk/components/BulkModeTabs', () => ({
+	BulkModeTabs: ({ settingsOpen, onOpenSettings }: { settingsOpen: boolean; onOpenSettings: () => void }) => (
+		<button data-testid="upgrades-settings" aria-pressed={settingsOpen} onClick={onOpenSettings} />
+	),
+}));
 
 // How the bulk results renderer returns to the gear tab: a button inside one pane opening another.
 const Activators = ({ ids }: { ids: string[] }) => {
@@ -142,6 +146,53 @@ describe('SimTabs', () => {
 		await activate('gear-tab');
 		expect(trackPageView).toHaveBeenLastCalledWith('gear-tab', 'gear-tab');
 		expect(trackPageView).toHaveBeenCalledTimes(2);
+	});
+
+	// The guided tour opens tabs and gives the player back the one they were on.
+	describe('useReturnToSimTab', () => {
+		const Return = () => <button data-testid="return" onClick={useReturnToSimTab()} />;
+		const page = (tour: boolean) => (
+			<SimTabs defs={declare(['gear-tab', 'settings-tab', 'bulk-tab'])}>
+				<header>
+					<SimTabsStrip />
+				</header>
+				<main>
+					<SimTabsPanels />
+				</main>
+				{tour && <Return />}
+			</SimTabs>
+		);
+		// Opens the tab, starts the tour there, lets it open the Gear tab and ends it.
+		const tourFrom = async (open: (view: ReturnType<typeof render>) => Promise<void>) => {
+			const view = render(page(false));
+			strip = view.container.querySelector('header')!;
+			panes = view.container.querySelector('main')!;
+			await open(view);
+			view.rerender(page(true));
+			await activate('gear-tab');
+			expect(openId()).toBe('gear-tab');
+			await act(async () => fireEvent.click(view.getByTestId('return')));
+			return view;
+		};
+
+		it('opens a single sim tab again', async () => {
+			await tourFrom(() => activate('settings-tab'));
+			expect([openId(), selectedIds()]).toEqual(['settings-tab', ['settings-tab']]);
+		});
+
+		it('opens the Upgrades side again', async () => {
+			await tourFrom(() => activate('bulk-tab'));
+			expect(openId()).toBe('bulk-tab');
+		});
+
+		it('opens the Settings tab of the Upgrades side again, on that side', async () => {
+			const view = await tourFrom(async ({ getByTestId }) => {
+				await activate('bulk-tab');
+				await act(async () => fireEvent.click(getByTestId('upgrades-settings')));
+			});
+			expect(openId()).toBe('settings-tab');
+			expect(view.getByTestId('upgrades-settings').getAttribute('aria-pressed')).toBe('true');
+		});
 	});
 
 	it('reads declarations out of a conditional group, so an entry list can be gated', () => {

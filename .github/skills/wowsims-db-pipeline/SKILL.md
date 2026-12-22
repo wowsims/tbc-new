@@ -1,6 +1,6 @@
 ---
 name: wowsims-db-pipeline
-description: "Use when WoWSims TBC work runs or repairs the generators behind committed game files data: make db, make ptrdb, make spellstore, make spelldata-check, make go-to-ts, db2tool, gen_db, gen_spelldata, base_stats_parser.py; the local tools/database/wowsims.db and which extraction wrote it; regenerating db.json, db.bin, leftover_db.json, the generated item and enchant effect files or the class spell tables; an item, gem or enchant that is missing from the gear picker or lands in leftover_db (ItemAllowList, EnchantAllowList, EnchantDenyList, the simmable filters); an item's bonus against creature types (the versus mob type fold, mob_types); the numbered .sql overrides; or the Update Items workflow. Use it too when gen_db dies on a Field_ column, db.bin stays behind db.json, or a regeneration moves rows nobody asked for. Reading a spell row is wowsims-spell-store; class spell tables are wowsims-spells; item and consumable effects are wowsims-consumables-items; tests and .results are wowsims-testing."
+description: "Use when WoWSims TBC work runs or repairs the generators behind committed game files data: make db, make ptrdb, make spellstore, make spelldata-check, make go-to-ts, db2tool, gen_db and its -gen modes, gen_spelldata, base_stats_parser.py; the local tools/database/wowsims.db and which extraction wrote it; regenerating db.json, db.bin, leftover_db.json, the generated item and enchant effect files or the class spell tables; an item, gem or enchant that is missing from the gear picker or lands in leftover_db (ItemAllowList, EnchantAllowList, EnchantDenyList, the simmable filters); an item's bonus against creature types (the versus mob type fold, mob_types), its effect stats or bind type; an item's sources (drops, quests, reputation, crafting, vendors, tier tokens: AtlasLoot, QuestieDB, source_versions.json); the numbered .sql overrides; or the Update Items workflow. Use it too when gen_db dies on a Field_ column, db.bin stays behind db.json, or a regeneration moves rows nobody asked for. Reading a spell row is wowsims-spell-store; class spell tables are wowsims-spells; item and consumable effects are wowsims-consumables-items; tests and .results are wowsims-testing."
 ---
 
 # wowsims-db-pipeline
@@ -27,6 +27,11 @@ on the parent tree first: it must leave `git status` clean. Text here follows `w
 | `tools/database/dbc/item_effect.go`            | how an item's effect rows become stats, mob type stats or an item effect                        |
 | `tools/database/dbc/item_effect_types.go`      | `ItemMobTypes`: the creature types an item names, for the gear picker's filter                  |
 | `assets/db_inputs/`                            | the inputs `gen_db` reads; `dbc/` beside them is its gitignored scratch dump                    |
+| `assets/db_inputs/atlasloot_db.json`           | the drops, zones and NPCs, and the reputation and crafting sources AtlasLoot lists              |
+| `assets/db_inputs/questie_db.json`             | the quest and vendor sources, written by `gen_db -gen=sources`                                  |
+| `assets/db_inputs/source_versions.json`        | the QuestieDB release `questie_db.json` comes from                                              |
+| `tools/database/questie.go`                    | reads a QuestieDB release and adds its sources to the items                                     |
+| `tools/database/overrides/tier_tokens.go`      | the tier tokens and the sets whose pieces they buy, by hand; `tools/database/tier_tokens.go`    |
 | `assets/database/db.json`, `db.bin`            | one `proto.UIDatabase` written twice by `gen_db`; the sim embeds the binary, the UI the JSON    |
 | `assets/database/leftover_db.json`, `.bin`     | the items, gems and enchants the simmable filters leave out, for import and the SIML catalog    |
 | `sim/common/tbc/enchants_auto_gen.go`          | generated enchant procs; `stat_bonus_cds_auto_gen.go` and `stat_bonus_procs_auto_gen.go` items  |
@@ -54,12 +59,13 @@ on the parent tree first: it must leave `git status` clean. Text here follows `w
 ```
 go run ./tools/database/gen_spelldata                        # every sim/<class>/spell_data_auto_gen.go and the store
 go run tools/database/gen_db/*.go -outDir=./assets -gen=db   # db.json, db.bin, leftover_db, effect files, talents
+go run ./tools/database/gen_db -outDir=assets -gen=sources   # questie_db.json, from the release source_versions.json pins
 go run ./tools/database/gen_spelldata -check                 # make spelldata-check: names drifted store files
 go run ./tools/database/gen_db -gen=go-to-ts                 # the TS copies in AUTO_GEN_FILES_TS
 python3 tools/base_stats_parser.py && gofmt -w sim/core/base_stats_auto_gen.go   # from basestats/
 ```
 
-- **`gen_db` takes `-gen=db`, `-gen=atlasloot` or `-gen=go-to-ts`** and panics on any other value. `-dbPath` picks
+- **`gen_db` takes `-gen=db`, `-gen=atlasloot`, `-gen=sources` or `-gen=go-to-ts`** and panics on any other value. `-dbPath` picks
   another database and `-outDir` the assets folder.
 - **`gen_db` runs every numbered `.sql` in `tools/database/overrides/` against the database it opens**
   (`RunOverrides`), in numeric order, before it reads a row. So it changes the database. A database shared with another
@@ -74,6 +80,32 @@ python3 tools/base_stats_parser.py && gofmt -w sim/core/base_stats_auto_gen.go  
   constants: the class capabilities, the Batch constants and the rounds constants.
 - **`make simdb` runs `gen_db`.** It depends on the file target `all_items.go` of an items package `sim/core` no
   longer has, so the target runs every time.
+
+## Item sources
+
+`gen_db` sets every item source and the UI infers none. The gear picker, the item tooltip and the batch's Drops mode
+(`wowsims-bulk-sim` §Drops) read `UIItem.sources`, so a missing or wrong source is fixed here. `-gen=db` adds them in
+this order:
+
+1. The game files' crafting (`LoadCraftedItems`) and reputation sources (`LoadRepItems`, the factions of
+   `proto.RepFaction`), then AtlasLoot's, without a reputation the game files gave.
+2. After `InferPhase`, so that they move no phase: the tier tokens' drops, then QuestieDB's quests and vendors.
+
+- **A tier piece drops where its token does.** The game files link no token to its pieces, so `overrides.Tiers` lists each
+  tier's tokens by slot and its sets. `LoadTierTokenPieces` gives a token the piece of each set in its slot that its
+  class mask covers, and `AddTierTokenDrops` copies the token's AtlasLoot drops onto it. The run stops on a token that is
+  missing, drops nowhere, buys no piece or two of one set, and on a piece with no token or two.
+- **QuestieDB gives the quest rewards and three vendors** (`questieVendors`: two for Badges of Justice, one for Sunmotes).
+  Its other vendors take honor, arena points or tokens, or are test NPCs, and are left out. A new vendor also needs a key
+  in `ui/features/bulk/model/drops/sources.ts` before Drops lists its items. Quests that never went live are left out by
+  name (`questieUnusedQuest`).
+- **To move to another release**, set `questie` in `source_versions.json`, run `-gen=sources` (it downloads the release
+  from GitHub), read the diff of `questie_db.json`, then run `-gen=db`. The run refuses a release that gives sources to
+  under 90% of the items the file holds. `make db` does not run `-gen=sources`.
+- **A source's side** comes from the race mask of a quest or a reputation (`factionOfRaceMask`) and from QuestieDB's
+  `friendlyToFaction` for a vendor. A mask that names both sides or none is `Unknown`, which opens to both.
+- **`leftover_db` gets QuestieDB's sources too**, and the zones and NPCs of both files go in `db.json`, where the UI looks
+  them up.
 
 ## What reaches db.json
 
@@ -103,6 +135,12 @@ python3 tools/base_stats_parser.py && gofmt -w sim/core/base_stats_auto_gen.go  
 - **`mob_types` on an item is the gear picker's filter** (`ItemMobTypes`). It reads every effect row and each spell its
   trigger chain reaches, the folded equip spell too, and the creature types a tooltip names after a lead such as
   "against" or "damage to". A spell that only works against a type (a stun) names nothing.
+- **`effect_stats` on an item is what the gear picker's stat filter counts beside its own stats** (`ItemEffectStats` in
+  `tools/database/dbc/item_effect_types.go`). It walks the same chain as `mob_types`: procs, on-use effects and links in
+  `overrides.HandTriggers`, a conditional one too. It adds none for a debuff, a set bonus, or an equip spell already folded
+  into the item's stats.
+- **`bind_type` is the item's `Bonding`** (`bindTypeOf` in `tools/database/dbc/item.go`). A number past the quest binding
+  reads as none. Drops marks a bind-on-equip item by it.
 
 ## Traps
 

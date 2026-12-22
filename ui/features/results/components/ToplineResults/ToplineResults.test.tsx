@@ -60,13 +60,11 @@ describe('ToplineResults', () => {
 		expect(root.children).toHaveLength(0);
 	});
 
-	it('renders the one-row table once a result arrives', () => {
+	it('renders the topline metrics once a result arrives', () => {
 		result = resultFor(PlayerSpecs.Mage);
 		const { container } = mount();
 
-		expect(container.querySelectorAll('[data-testid="topline-results-root"] > table[data-testid="metrics-table"]')).toHaveLength(1);
-		expect(container.querySelectorAll('[data-testid="topline-results-root"] > *')).toHaveLength(1);
-		expect([...container.querySelectorAll('th')].map(cell => cell.getAttribute('data-metric'))).toEqual([
+		expect([...container.querySelectorAll('[data-testid="topline-metric"]')].map(cell => cell.getAttribute('data-metric'))).toEqual([
 			'dps',
 			'tps',
 			'dtps',
@@ -78,10 +76,10 @@ describe('ToplineResults', () => {
 		]);
 	});
 
-	it('drops the out-of-mana column for a class with no mana bar', () => {
+	it('drops the out-of-mana metric for a class with no mana bar', () => {
 		result = resultFor(PlayerSpecs.DpsWarrior);
 		const { container } = mount();
 
-		expect([...container.querySelectorAll('th')].map(cell => cell.getAttribute('data-metric'))).not.toContain('oom');
+		expect([...container.querySelectorAll('[data-testid="topline-metric"]')].map(cell => cell.getAttribute('data-metric'))).not.toContain('oom');
 	});
 });

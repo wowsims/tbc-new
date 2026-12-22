@@ -1,4 +1,5 @@
-import { patchSlice } from '@sim/state/sim_store';
+import { SimRuns } from '@sim/sim_runs';
+import { patchSlice, SimRunKind } from '@sim/state/sim_store';
 import { renderWithHost } from '@testing/react';
 import { makePrecisionSim } from '@testing/sim/precision_sim';
 import { act, fireEvent } from '@testing-library/react';
@@ -10,12 +11,14 @@ vi.mock('../../../tracking/utils', () => ({ trackEvent: vi.fn(), trackSimOutcome
 
 const setup = ({ powerTools = true } = {}) => {
 	let finishRun = () => {};
-	const runIndividualSim = vi.fn(() => new Promise<void>(resolve => (finishRun = resolve)));
 	const abort = vi.fn(async () => {});
 	const sim = makePrecisionSim({ precisionMode: 'target' });
 	patchSlice(sim.store, 'ui', { showPowerTools: powerTools });
-	const view = renderWithHost(<SimulateAction />, {
-		sim: Object.assign(sim, { runs: { isRunning: () => false, abort } }),
+	const runs = new SimRuns(sim.store, { abortType: async () => {} });
+	const runIndividualSim = vi.fn(() => runs.start(SimRunKind.IndividualSim, () => new Promise<void>(resolve => (finishRun = resolve))));
+	// The key stands in for the dock and the aside, which mount a button each.
+	const view = renderWithHost(<SimulateAction key="aside" />, {
+		sim: Object.assign(sim, { runs: Object.assign(runs, { abort }) }),
 		resultsViewer: { addAbortButton: () => {}, removeAbortButton: () => {}, setProgress: () => {}, hideAll: () => {} },
 		runIndividualSim,
 	});
@@ -38,7 +41,7 @@ describe('SimulateAction', () => {
 	it('turns into Stop while its run is in flight, with the cog off, and back once the run settles', async () => {
 		const { view, runIndividualSim, finishRun } = setup();
 
-		fireEvent.click(view.getByTestId('dps-action'));
+		await act(async () => fireEvent.click(view.getByTestId('dps-action')));
 
 		expect(runIndividualSim).toHaveBeenCalledTimes(1);
 		expect(view.queryByTestId('dps-action')).toBeNull();
@@ -64,5 +67,19 @@ describe('SimulateAction', () => {
 		await act(async () => fireEvent.click(view.getByTestId('sim-stop-action')));
 
 		expect(seen).toEqual([{ label: 'sidebar.results.stopping', disabled: true }]);
+	});
+
+	it('is Stop on a button that mounts during the run, and Simulate again once the run ends', async () => {
+		const { view, abort, finishRun } = setup();
+		await act(async () => fireEvent.click(view.getByTestId('dps-action')));
+
+		view.rerender(<SimulateAction key="dock" />);
+		await act(async () => fireEvent.click(view.getByTestId('sim-stop-action')));
+
+		expect(abort).toHaveBeenCalledWith(SimRunKind.IndividualSim);
+		expect(view.queryByTestId('dps-action')).toBeNull();
+
+		await finishRun();
+		expect(view.getByTestId('dps-action')).not.toBeNull();
 	});
 });

@@ -208,6 +208,9 @@ interface MountOptions {
 	dock?: BulkSettingsDock;
 	playerSpec?: PlayerSpec<any>;
 	reforger?: object | null;
+	gear?: Gear;
+	getEnchants?: (slot: ItemSlot) => UIEnchant[];
+	enchantPresets?: BulkEnchantPreset[];
 }
 
 const lookupEquipmentSpec = (spec: EquipmentSpec) => KNOWN_GEAR.find(known => getGearIdentityKey(known.asSpec()) === getGearIdentityKey(spec)) ?? new Gear({});
@@ -225,6 +228,9 @@ const mount = ({
 	dock,
 	playerSpec = PlayerSpecs.DpsWarrior,
 	reforger = null,
+	gear = CURRENT_GEAR,
+	getEnchants = BACK_ENCHANTS,
+	enchantPresets = [enchantPreset('Agility', [CLOAK_AGILITY.effectId]), enchantPreset('Cloaks', [CLOAK_AGILITY.effectId, CLOAK_ARMOR.effectId])],
 }: MountOptions = {}) => {
 	for (const [kind, key] of Object.entries(KEYS)) localStorage.setItem(key, JSON.stringify(SAVED[kind as keyof typeof KEYS]));
 	localStorage.setItem(KEYS.encounters, JSON.stringify(savedEncounters));
@@ -232,14 +238,14 @@ const mount = ({
 	patchSlice(store, 'encounter', { duration: 180, durationVariation: 5, targets: [Target.create()] });
 	patchSlice(store, 'ui', { showPowerTools: powerTools });
 	seedKeyed(store, 'players', STORE_KEY, {
-		gear: CURRENT_GEAR,
+		gear,
 		bonusStats: new Stats(),
 		talentsString: LIVE,
 		profession1: 0,
 		profession2: 0,
 		v: zeroVersions(PLAYER_FIELDS),
 	} as never);
-	const db = { getEnchants: BACK_ENCHANTS, lookupEquipmentSpec };
+	const db = { getEnchants, lookupEquipmentSpec };
 	const player = {
 		sim: {
 			store,
@@ -255,7 +261,7 @@ const mount = ({
 			raid: { getPlayer: () => ({ playerSpec }) },
 		},
 		storeKey: STORE_KEY,
-		getGear: () => CURRENT_GEAR,
+		getGear: () => gear,
 		getPlayerSpec: () => playerSpec,
 		getClass: () => playerSpec.classID,
 		aplRotation: LIVE_ROTATION,
@@ -266,7 +272,7 @@ const mount = ({
 		mode,
 		combinations,
 		bundles,
-		enchantPresets: [enchantPreset('Agility', [CLOAK_AGILITY.effectId]), enchantPreset('Cloaks', [CLOAK_AGILITY.effectId, CLOAK_ARMOR.effectId])],
+		enchantPresets,
 		buildEnchantPresets,
 		encounters,
 	});
@@ -604,6 +610,43 @@ describe('BulkSettings', () => {
 
 		expect(screen.getByTestId('warning')).toBeTruthy();
 		expect(simulate().disabled).toBe(true);
+	});
+
+	it('counts ten slots with two new enchants each in Builds mode without building their gear, and warns with Simulate off', () => {
+		const slotTypes: Array<[ItemSlot, ItemType]> = [
+			[ItemSlot.ItemSlotHead, ItemType.ItemTypeHead],
+			[ItemSlot.ItemSlotShoulder, ItemType.ItemTypeShoulder],
+			[ItemSlot.ItemSlotBack, ItemType.ItemTypeBack],
+			[ItemSlot.ItemSlotChest, ItemType.ItemTypeChest],
+			[ItemSlot.ItemSlotWrist, ItemType.ItemTypeWrist],
+			[ItemSlot.ItemSlotHands, ItemType.ItemTypeHands],
+			[ItemSlot.ItemSlotLegs, ItemType.ItemTypeLegs],
+			[ItemSlot.ItemSlotFeet, ItemType.ItemTypeFeet],
+			[ItemSlot.ItemSlotFinger1, ItemType.ItemTypeFinger],
+			[ItemSlot.ItemSlotFinger2, ItemType.ItemTypeFinger],
+		];
+		const typeOf = new Map(slotTypes);
+		const getEnchants = (slot: ItemSlot) => [1, 2].map(n => makeUIEnchant({ effectId: typeOf.get(slot)! * 10 + n, type: typeOf.get(slot) }));
+		const slots = slotTypes.map(([slot]) => BulkEnchantSlotOptions.create({ slot, effectIds: getEnchants(slot).map(({ effectId }) => effectId) }));
+		const asMap = vi.spyOn(Gear.prototype, 'asMap');
+
+		mount({
+			mode: 'builds',
+			gear: new Gear(Object.fromEntries(slotTypes.map(([slot, type]) => [slot, makeEquippedItem({ item: { id: 200 + slot, type, unique: false } })]))),
+			getEnchants,
+			enchantPresets: [BulkEnchantPreset.create({ name: 'All', slots })],
+			buildEnchantPresets: ['All'],
+		});
+
+		// The nine pairs of ring enchants, which are counted by key.
+		expect(asMap.mock.calls.length).toBeLessThan(20);
+		asMap.mockRestore();
+		expect(text('bulk-gear-setups')).toBe('59,049');
+		// Without Enchanting the ring enchants stay home, so the request sends 6,561.
+		expect(text('bulk-total-iterations')).toBe('65,610,000');
+		expect(screen.getByTestId('warning')).toBeTruthy();
+		expect(simulate().disabled).toBe(true);
+		expect(screen.queryByTestId('bulk-runs-hint')).toBeNull();
 	});
 
 	it('hands the run button and the count to the dock for its bar and the rest for its sheet, and tells it as a run starts', () => {
