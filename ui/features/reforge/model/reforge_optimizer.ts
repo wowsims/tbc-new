@@ -9,7 +9,7 @@ import { ItemQuality, Spec, Stat } from '@generated/proto/common';
 import { ReforgeGearCache } from '@sim/cache/reforge_cache';
 import { Player } from '@sim/player/player';
 import { Gear } from '@sim/proto/gear';
-import { getReforgeCacheGearKey } from '@sim/proto/items';
+import { getSuggestGemsCacheGearKey } from '@sim/proto/items';
 import { StatCap, Stats, UnitStatPresets } from '@sim/proto/stats';
 import { ReforgeSettings as ReforgeSettingsState } from '@sim/settings/reforge_settings';
 import type { ReforgeOptimizeConfig, Sim } from '@sim/sim';
@@ -158,8 +158,8 @@ export const createReforgeOptimizer = (sim: Sim, player: Player<any>, options: R
 		});
 		const frozenItemSlots = config.settings.freezeItemSlots && config.settings.frozenItemSlots.length ? config.settings.frozenItemSlots : undefined;
 		// The equipped gems are part of the cache key because a frozen slot keeps its gems and
-		// regem minimization reuses them, so the optimized gear depends on what is already socketed.
-		const cacheKey = ReforgeGearCache.getKey(getReforgeCacheGearKey(previousGear.asSpec(), frozenItemSlots), configHash);
+		// the optimizer leaves gems in their sockets when it can, so the result depends on them.
+		const cacheKey = ReforgeGearCache.getKey(getSuggestGemsCacheGearKey(previousGear.asSpec(), frozenItemSlots), configHash);
 		const cachedGear = await cache.get(cacheKey);
 		if (cachedGear) {
 			if (isDevMode()) console.log('Gem optimization: cache hit.');
