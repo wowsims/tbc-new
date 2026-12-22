@@ -15,6 +15,7 @@ import type { Gear } from '@sim/proto/gear';
 import type { Stats } from '@sim/proto/stats';
 import { bulkState, patchBulkState, storeBulkBundles } from '@sim/settings/bulk_settings';
 import type { IndividualSimHost } from '@sim/sim_host';
+import { moveItem } from '@ui-kit/ListPicker/utils';
 
 import { type BulkGearSetEntry, bulkGearSetName, type BulkGearSetPick, pickableBulkGearSets } from './gear_sets';
 import { bonusStatsKey, builtGearKey } from './gear_setups';
@@ -293,6 +294,8 @@ export const replaceBulkBundle = (player: Player<any>, index: number, bundle: Bu
 		player,
 		bulkState(player).bundles.map((stored, i) => (i === index ? { ...bundle, checked: stored.checked } : stored)),
 	);
+
+export const moveBulkBundle = (player: Player<any>, from: number, to: number) => setBundles(player, moveItem([...bulkState(player).bundles], from, to));
 
 export const removeBulkBundle = (player: Player<any>, index: number) =>
 	setBundles(

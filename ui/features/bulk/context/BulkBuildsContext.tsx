@@ -18,6 +18,7 @@ import {
 	type ResolveBuildRotation,
 } from '../model/builds/builds';
 import { bulkBundleRuns } from '../model/builds/bundles';
+import { bulkEnchantPickEntries, bulkEnchantPickRuns } from '../model/builds/enchant_picks';
 import { bulkEncounterRuns } from '../model/builds/encounters';
 
 interface BulkBuildsPlan {
@@ -44,9 +45,15 @@ const usePlan = (): BulkBuildsPlan => {
 	const profession1 = usePlayerStore('profession1');
 	const profession2 = usePlayerStore('profession2');
 
-	// Kept for the page, so an edit to the live talents, rotation or settings or a ticked encounter builds no gear setup
-	// again.
-	const setupsOf = useMemo(() => bulkGearSetSetups(), []);
+	const enchantPresets = useBulkState(slice => slice.enchantPresets);
+	const checkedEnchantPicks = useBulkState(slice => slice.buildEnchantPresets);
+
+	// Kept while the enchant picks stay, so an edit to the live talents, rotation or settings or a ticked encounter builds
+	// no gear setup again.
+	const setupsOf = useMemo(
+		() => bulkGearSetSetups(player, bulkEnchantPickRuns(bulkEnchantPickEntries(enchantPresets), checkedEnchantPicks)),
+		[player, enchantPresets, checkedEnchantPicks],
+	);
 	const plans = useMemo(
 		() => (ready ? bulkBundlePlans(bulkBundleRuns(current, parts, bundles, currentChecked), setupsOf) : []),
 		[ready, current, parts, bundles, currentChecked, setupsOf],

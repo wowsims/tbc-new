@@ -1,16 +1,10 @@
-import { BulkEncounterRef } from '@generated/proto/ui';
+import { formatEncounterSummary } from '@features/encounter/model/encounter_list';
 import i18n from '@i18n/config';
 import { usePlayer } from '@sim/context/SimHostContext';
 import { useMemo } from 'react';
 
 import { useBulkEncounters } from '../../hooks/useBulkEncounters';
-import {
-	bulkEncounterList,
-	CURRENT_ENCOUNTER_REF,
-	currentEncounterChecked,
-	formatEncounterSummary,
-	setBulkEncounterChecked,
-} from '../../model/builds/encounters';
+import { bulkEncounterList, CURRENT_ENCOUNTER_REF, currentEncounterChecked, setBulkEncounterChecked } from '../../model/builds/encounters';
 import type { SavedRef } from '../../model/builds/saved_refs';
 import { BulkCheckList, type BulkCheckRow } from '../BulkCheckList';
 
@@ -22,7 +16,7 @@ export const EncounterList = () => {
 
 	const rows = useMemo(() => {
 		const list = bulkEncounterList(current, entries, checked).map((row): BulkCheckRow => ({
-			ref: row.ref,
+			ref: row,
 			name: row.name,
 			summary: formatEncounterSummary(row.encounter),
 			checked: row.checked,
@@ -31,13 +25,7 @@ export const EncounterList = () => {
 		return { presets: list.filter(row => row.ref.preset), saved: list.filter(row => !row.ref.preset) };
 	}, [current, entries, checked]);
 
-	const onCheckedChange = (ref: SavedRef, isChecked: boolean) =>
-		setBulkEncounterChecked(
-			player,
-			BulkEncounterRef.create({ name: ref.name, preset: ref.preset }),
-			isChecked,
-			entries.map(entry => entry.ref),
-		);
+	const onCheckedChange = (ref: SavedRef, isChecked: boolean) => setBulkEncounterChecked(player, ref, isChecked, entries);
 
 	return (
 		<BulkCheckList

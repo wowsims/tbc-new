@@ -1,3 +1,4 @@
+import { formatEncounterDuration } from '@features/encounter/model/encounter_list';
 import i18n from '@i18n/config';
 import type { BulkEncounterResults } from '@sim/bulk/types';
 import type { Gear } from '@sim/proto/gear';
@@ -8,7 +9,7 @@ import clsx from 'clsx';
 import { useId, useMemo } from 'react';
 
 import { useBulkResults } from '../../hooks/useBulkResults';
-import { encounterLabel, formatEncounterDuration } from '../../model/builds/encounters';
+import { encounterLabel } from '../../model/builds/encounters';
 import { gearSetupLabel } from '../../model/builds/gear_setups';
 import { rotationLabel } from '../../model/builds/rotations';
 import { settingsLabel } from '../../model/builds/settings_entries';
@@ -72,7 +73,10 @@ const tableOf = (entries: readonly BulkEncounterResults[]) => {
 	const tints = rows.flatMap(row => row.cells.flatMap(cell => cell?.tint ?? []));
 	return {
 		// The column gives the length alone. The variation is on the encounter list.
-		columns: columns.map(entry => ({ label: encounterLabel(entry), length: formatEncounterDuration({ duration: entry.duration, durationVariation: 0 }) })),
+		columns: columns.map(entry => ({
+			label: encounterLabel(entry),
+			length: formatEncounterDuration({ duration: entry.duration, durationVariation: null }),
+		})),
 		// A Builds set, which carries its settings, is named by every part of its build. A Gear-mode set is named by its
 		// items.
 		rows: rows.map(({ key, set, talents, rotation, settings, cells }): CompareRow => ({

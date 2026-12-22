@@ -17,6 +17,7 @@ import { toastManager } from '@ui-kit/Toast';
 import { trackEvent } from '../../../../tracking/utils';
 import { bulkBuildPlan, type BulkBuildStep, bulkBuildStep, bulkBundlePlans, bulkGearSetSetups, bulkPlanRuns, bulkRequestCandidates } from '../builds/builds';
 import { bulkBundleRuns, pickableBulkBundleParts } from '../builds/bundles';
+import { bulkEnchantPickEntries, bulkEnchantPickRuns } from '../builds/enchant_picks';
 import { bulkEncounterRuns, pickableBulkEncounters } from '../builds/encounters';
 import { createBulkSettingsProto } from '../gear/settings';
 import { bulkRunsBuilds } from '../mode';
@@ -285,7 +286,8 @@ const buildsModePlan = (host: IndividualSimHost<any>, topResults: number, gems: 
 		settings: current.settings,
 	};
 	const bundles = bulkBundleRuns(current, pickableBulkBundleParts(host), slice.bundles, slice.currentBundleChecked);
-	const plans = bulkBundlePlans(bundles, bulkGearSetSetups());
+	const enchantPicks = bulkEnchantPickRuns(bulkEnchantPickEntries(slice.enchantPresets), slice.buildEnchantPresets);
+	const plans = bulkBundlePlans(bundles, bulkGearSetSetups(player, enchantPicks));
 	const encounters = bulkEncounterRuns(sim.encounter.toProto(), pickableBulkEncounters(host), slice.encounters);
 	const runs = bulkPlanRuns(
 		bulkBuildPlan(plans, reference, build => player.getResolvedAplRotationForBuild(build)),

@@ -1,3 +1,4 @@
+import { formatEncounterDuration } from '@features/encounter/model/encounter_list';
 import i18n from '@i18n/config';
 import type { BulkEncounterResults as BulkEncounterResultsEntry } from '@sim/bulk/types';
 import { formatDeltaText, formatToNumber } from '@sim/utils/format';
@@ -5,7 +6,7 @@ import { Button } from '@ui-kit/Button';
 import type { ReactNode } from 'react';
 
 import { useBulkResults } from '../../hooks/useBulkResults';
-import { encounterLabel, formatEncounterDuration } from '../../model/builds/encounters';
+import { encounterLabel } from '../../model/builds/encounters';
 
 interface BulkEncounterResultRow {
 	label: string;
