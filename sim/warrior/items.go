@@ -317,8 +317,8 @@ var ItemSetOnslaughtArmor = core.NewItemSet(core.ItemSet{
 
 func init() {
 	// Empty function to remove the warning from the UI
-	// because this effect has been implemented in buffs.go
-	core.NewItemEffect(30446, func(agent core.Agent) {})
+	// because this effect has been implemented in shouts.go
+	core.NewItemEffect(solariansSapphireID, func(agent core.Agent) {})
 
 	for _, itemID := range pvpGloveItemIDs {
 		core.NewItemEffect(itemID, func(_ core.Agent) {})

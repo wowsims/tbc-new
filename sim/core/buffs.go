@@ -623,24 +623,22 @@ func ShadowResistanceAura(char *Character, isPlayer bool) *Aura {
 // /////////////////////////////////////////////////////////////////////////
 var BattleShoutCategory = "BattleShout"
 
-func GetBattleShoutValue(boomingVoicePoints int32, commandingPresenceMultiplier float64, hasSolarianSapphire bool, hasT2 bool, isPrepull bool) float64 {
+func GetBattleShoutValue(boomingVoicePoints int32, commandingPresenceMultiplier float64, hasSolarianSapphire bool, hasT2 bool) float64 {
 	baseApBuff := 306.0
 	apBuff := baseApBuff
-	if isPrepull {
-		if hasSolarianSapphire {
-			apBuff += 70
-		}
-		if hasT2 {
-			apBuff += 30
-		}
+	if hasSolarianSapphire {
+		apBuff += 70
+	}
+	if hasT2 {
+		apBuff += 30
 	}
 	// Truncated like the game: 306*1.25=382.5 -> 382.
 	return math.Floor(apBuff * commandingPresenceMultiplier)
 }
 
 func BattleShoutAura(char *Character, isPlayer bool, boomingVoicePoints int32, commandingPresenceMultiplier float64, hasSolarianSapphire bool, hasT2 bool) *Aura {
-	prepullApBuff := GetBattleShoutValue(boomingVoicePoints, commandingPresenceMultiplier, hasSolarianSapphire, hasT2, true)
-	apBuff := GetBattleShoutValue(boomingVoicePoints, commandingPresenceMultiplier, hasSolarianSapphire, hasT2, false)
+	prepullApBuff := GetBattleShoutValue(boomingVoicePoints, commandingPresenceMultiplier, hasSolarianSapphire, hasT2)
+	apBuff := GetBattleShoutValue(boomingVoicePoints, commandingPresenceMultiplier, false, false)
 
 	var ee *ExclusiveEffect
 	aura := char.GetOrRegisterAura(Aura{
