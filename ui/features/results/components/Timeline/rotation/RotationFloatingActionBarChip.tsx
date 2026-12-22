@@ -3,7 +3,7 @@ import { Chip } from '@ui-kit/Chip';
 export interface RotationFloatingActionBarChipProps {
 	label: string;
 	shown: boolean;
-	/** One chip per group is in the tab order; the arrow keys move it. */
+	/** One chip per group is in the tab order, and the arrow keys move it. */
 	focused: boolean;
 	onToggle: () => void;
 	onFocus: () => void;

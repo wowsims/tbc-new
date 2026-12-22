@@ -2,7 +2,7 @@ import i18n from '@i18n/config';
 import { translateMobType, translateStat } from '@i18n/localization';
 import type { DamageLog, Entity, VersusLog, VersusLogEffect, VersusLogSource } from '@sim/proto/combat_log';
 import { signedStatAmount } from '@sim/proto/stats';
-import { WowheadIcon } from '@ui-kit/WowheadIcon';
+import { GameIcon } from '@ui-kit/GameIcon';
 import { Fragment } from 'react';
 
 import { EntityLabel } from '../EntityLabel';
@@ -73,7 +73,7 @@ export const VersusSources = ({ logs }: VersusSourcesProps) => {
 					</span>
 					{[...sources].map(([sourceKey, source]) => (
 						<span key={sourceKey} className="flex items-center gap-2">
-							<WowheadIcon as="div" className="h-4 w-4 flex-none" iconUrl={source.actionId.iconUrl} />
+							<GameIcon as="div" className="h-4 w-4 flex-none" iconUrl={source.actionId.iconUrl} />
 							{source.actionId.name} {versusEffectText(source.effect)}
 						</span>
 					))}

@@ -22,37 +22,29 @@ export const ORDERED_RESOURCE_TYPES: Array<ResourceType> = [
 
 export const PERCENTAGE_RESOURCES: Array<ResourceType> = [ResourceType.ResourceTypeHealth, ResourceType.ResourceTypeMana];
 
+// Resources whose row draws the level as a bar instead of a number per slice.
+export const FILL_RESOURCES: Array<ResourceType> = [ResourceType.ResourceTypeEnergy, ResourceType.ResourceTypeFocus];
+
 export const AURA_AS_RESOURCE: ActionId[] = [
 	// Item Swap
 	ActionId.fromOtherId(OtherAction.OtherActionItemSwap, APLActionItemSwap_SwapSet.Main),
 	ActionId.fromOtherId(OtherAction.OtherActionItemSwap, APLActionItemSwap_SwapSet.Swap1),
-
-	// Vengeance
-	ActionId.fromSpellId(84840), // Druid
-	ActionId.fromSpellId(84839), // Paladin
-	ActionId.fromSpellId(93098), // Warrior
-	ActionId.fromSpellId(93099), // Death Knight
-	ActionId.fromSpellId(120267), // Monk
-
-	// Monk
-	ActionId.fromSpellId(124255, 1), // Stagger
-	ActionId.fromSpellId(128938), // Elusive Brew - Stacks
-	ActionId.fromSpellId(115308), // Elusive Brew - Active
-	ActionId.fromSpellId(1247279), // Tiger Eye Brew - Stacks
-	ActionId.fromSpellId(1247275), // Tiger Eye Brew - Active
-
-	// Mage
-	ActionId.fromSpellId(148022), // Icicle
 ];
+// Finishers log each cast under its combo points as the tag.
 export const IDS_TO_GROUP_FOR_ROTATION: Array<number> = [
-	5171, // Rogue - Slice and Dice
-	2098, // Rogue - Eviscerate
-	1943, // Rogue - Rupture
-	51690, // Rogue - Killing Spree
+	6774, // Rogue - Slice and Dice
+	26865, // Rogue - Eviscerate
+	26867, // Rogue - Rupture
+	26866, // Rogue - Expose Armor
 	32645, // Rogue - Envenom
-	16511, // Rogue - Hemorrhage
-	121471, // Rogue - Shadow Blades
 ];
+
+// An aura left off the timeline while another aura, which is up over the same time, has its row. It
+// keeps a row of its own when that aura never shows up.
+const AURAS_SHOWN_BY = new Map<string, string>([
+	// The party's Windfury Totem standing, shown by the effect that rolls its proc.
+	[ActionId.fromSpellId(25587, 0, -1).equalityKey(), ActionId.fromSpellId(25580, 0, -1).equalityKey()],
+]);
 
 export function makeRowKey(section: SectionId, kind: string, bucketKey: string): string {
 	return [section, kind, bucketKey].join(ROW_KEY_SEPARATOR);
@@ -92,6 +84,12 @@ function groupBy<T>(values: ReadonlyArray<T>, key: (value: T) => string): Array<
 
 export function groupedAurasByAbility(auraUptimeLogs: ReadonlyArray<AuraUptimeLog>): Array<Array<AuraUptimeLog>> {
 	const aurasByAbility = groupBy(auraUptimeLogs, log => log.actionId!.equalityKey());
+	const byKey = new Map(aurasByAbility.map(logs => [logs[0].actionId!.equalityKey(), logs]));
+	AURAS_SHOWN_BY.forEach((shownByKey, key) => {
+		const logs = byKey.get(key);
+		if (!byKey.has(shownByKey) || !logs) return;
+		aurasByAbility.splice(aurasByAbility.indexOf(logs), 1);
+	});
 	aurasByAbility.sort((a, b) => compareNames(a[0].actionId!.name, b[0].actionId!.name));
 	return aurasByAbility;
 }

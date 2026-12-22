@@ -7,7 +7,7 @@ const BASE: RowWindow = { first: 3, last: 8, topSpacer: 300, bottomSpacer: 100, 
 
 describe('trackBand', () => {
 	it('takes the sticky label off the right edge, because it occludes the front of every track', () => {
-		// left is scrollLeft - 600; right is scrollLeft + the unobscured width + 600.
+		// left is scrollLeft - 600, and right is scrollLeft + the unobscured width + 600.
 		expect(trackBand(1000, 800, 200)).toEqual({ left: 400, right: 2200 });
 	});
 });
