@@ -63,15 +63,15 @@ other.1 settings_tab.other.expose_weakness_uptime.label
     debuffs.exposeWeaknessUptime: unset -> 0.9
   before the changes: "90"; 90
 other.2 settings_tab.other.shadow_priest_dps.label
-  drawn: "0.00"; 0
-  type "7": "7.00"; 7
+  drawn: "0"; 0
+  type "7": "7"; 7
     player.buffs.shadowPriestDps: unset -> 7
-  type "34": "34.00"; 34
+  type "34": "34"; 34
     player.buffs.shadowPriestDps: 7 -> 34
-  type "": "0.00"; 0
+  type "": "0"; 0
     player.buffs.shadowPriestDps: 34 -> unset
-  type "0": "0.00"; 0
-  before the changes: "0.00"; 0
+  type "0": "0"; 0
+  before the changes: "0"; 0
 other.3 settings_tab.other.isb_uptime.label
   drawn: "72.00"; 72
   type "7": "7.00"; 7

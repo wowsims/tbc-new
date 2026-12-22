@@ -792,6 +792,9 @@
 		},
 		"consumables": {
 			"title": "Consumables",
+			"filters": {
+				"trigger": "Filter consumables"
+			},
 			"potions": {
 				"title": "Potions",
 				"prepop": "Prepop Potion",

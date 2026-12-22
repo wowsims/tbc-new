@@ -114,9 +114,10 @@ other.1 settings_tab.other.expose_weakness_uptime.label
   before the changes: "90"; 90
 other.2 settings_tab.other.totem_twisting.label
   drawn: true; true
-  toggle: true; true
-  toggle: true; true
-  before the changes: true; true
+  toggle: false; false
+    partyBuffs.totemTwisting: true -> unset
+  toggle: false; false
+  before the changes: false; false
 other.3 settings_tab.other.starting_rage.label
   drawn: "50"; 50
   type "7": "7"; 7
@@ -1612,16 +1613,8 @@ consumes.explosive
 consumes.mhImbue
   drawn: grey blank; 0
   pick blank: grey blank; 0
-  pick item-20748.jpg https://wowhead.com/tbc/item=20748?level=70&rand=0: lit item-20748.jpg https://wowhead.com/tbc/item=20748?level=70&rand=0; 25123
-    player.consumables.mhImbueId: unset -> 25123
-  pick item-20749.jpg https://wowhead.com/tbc/item=20749?level=70&rand=0: lit item-20749.jpg https://wowhead.com/tbc/item=20749?level=70&rand=0; 25122
-    player.consumables.mhImbueId: 25123 -> 25122
-  pick item-22522.jpg https://wowhead.com/tbc/item=22522?level=70&rand=0: lit item-22522.jpg https://wowhead.com/tbc/item=22522?level=70&rand=0; 28017
-    player.consumables.mhImbueId: 25122 -> 28017
-  pick item-23123.jpg https://wowhead.com/tbc/item=23123?level=70&rand=0: lit item-23123.jpg https://wowhead.com/tbc/item=23123?level=70&rand=0; 28898
-    player.consumables.mhImbueId: 28017 -> 28898
   pick item-23529.jpg https://wowhead.com/tbc/item=23529?level=70&rand=0: lit item-23529.jpg https://wowhead.com/tbc/item=23529?level=70&rand=0; 29453
-    player.consumables.mhImbueId: 28898 -> 29453
+    player.consumables.mhImbueId: unset -> 29453
   pick item-23122.jpg https://wowhead.com/tbc/item=23122?level=70&rand=0: lit item-23122.jpg https://wowhead.com/tbc/item=23122?level=70&rand=0; 28891
     player.consumables.mhImbueId: 29453 -> 28891
   pick blank: grey blank; 0
@@ -1631,22 +1624,16 @@ consumes.mhImbue
     player.consumables.mhImbueId: 28891 -> unset
   windfury, back: lit item-23122.jpg https://wowhead.com/tbc/item=23122?level=70&rand=0; 28891
     player.consumables.mhImbueId: unset -> 28891
-  no gear: grey blank; 0
+  no gear: hidden; 0
     player.consumables.mhImbueId: 28891 -> unset
+  no gear, back: lit item-23122.jpg https://wowhead.com/tbc/item=23122?level=70&rand=0; 28891
+    player.consumables.mhImbueId: unset -> 28891
 consumes.ohImbue
   drawn: lit item-23529.jpg https://wowhead.com/tbc/item=23529?level=70&rand=0; 29453
   pick blank: grey blank; 0
     player.consumables.ohImbueId: 29453 -> unset
-  pick item-20748.jpg https://wowhead.com/tbc/item=20748?level=70&rand=0: lit item-20748.jpg https://wowhead.com/tbc/item=20748?level=70&rand=0; 25123
-    player.consumables.ohImbueId: unset -> 25123
-  pick item-20749.jpg https://wowhead.com/tbc/item=20749?level=70&rand=0: lit item-20749.jpg https://wowhead.com/tbc/item=20749?level=70&rand=0; 25122
-    player.consumables.ohImbueId: 25123 -> 25122
-  pick item-22522.jpg https://wowhead.com/tbc/item=22522?level=70&rand=0: lit item-22522.jpg https://wowhead.com/tbc/item=22522?level=70&rand=0; 28017
-    player.consumables.ohImbueId: 25122 -> 28017
-  pick item-23123.jpg https://wowhead.com/tbc/item=23123?level=70&rand=0: lit item-23123.jpg https://wowhead.com/tbc/item=23123?level=70&rand=0; 28898
-    player.consumables.ohImbueId: 28017 -> 28898
   pick item-23529.jpg https://wowhead.com/tbc/item=23529?level=70&rand=0: lit item-23529.jpg https://wowhead.com/tbc/item=23529?level=70&rand=0; 29453
-    player.consumables.ohImbueId: 28898 -> 29453
+    player.consumables.ohImbueId: unset -> 29453
   pick item-23122.jpg https://wowhead.com/tbc/item=23122?level=70&rand=0: lit item-23122.jpg https://wowhead.com/tbc/item=23122?level=70&rand=0; 28891
     player.consumables.ohImbueId: 29453 -> 28891
   pick blank: grey blank; 0
@@ -1662,12 +1649,8 @@ consumes.drums
     player.consumables.drumsId: unset -> "GreaterDrumsOfBattle"
   pick item-29529.jpg https://wowhead.com/tbc/item=29529?level=70&rand=0: lit item-29529.jpg https://wowhead.com/tbc/item=29529?level=70&rand=0; 4
     player.consumables.drumsId: "GreaterDrumsOfBattle" -> "LesserDrumsOfBattle"
-  pick item-185850.jpg https://wowhead.com/tbc/item=185850?level=70&rand=0: lit item-185850.jpg https://wowhead.com/tbc/item=185850?level=70&rand=0; 2
-    player.consumables.drumsId: "LesserDrumsOfBattle" -> "GreaterDrumsOfRestoration"
-  pick item-29531.jpg https://wowhead.com/tbc/item=29531?level=70&rand=0: lit item-29531.jpg https://wowhead.com/tbc/item=29531?level=70&rand=0; 5
-    player.consumables.drumsId: "GreaterDrumsOfRestoration" -> "LesserDrumsOfRestoration"
   pick item-185852.jpg https://wowhead.com/tbc/item=185852?level=70&rand=0: lit item-185852.jpg https://wowhead.com/tbc/item=185852?level=70&rand=0; 3
-    player.consumables.drumsId: "LesserDrumsOfRestoration" -> "GreaterDrumsOfWar"
+    player.consumables.drumsId: "LesserDrumsOfBattle" -> "GreaterDrumsOfWar"
   pick item-29528.jpg https://wowhead.com/tbc/item=29528?level=70&rand=0: lit item-29528.jpg https://wowhead.com/tbc/item=29528?level=70&rand=0; 6
     player.consumables.drumsId: "GreaterDrumsOfWar" -> "LesserDrumsOfWar"
   pick blank: grey blank; 0

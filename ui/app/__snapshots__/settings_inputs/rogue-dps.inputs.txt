@@ -22,9 +22,10 @@ other.1 settings_tab.other.expose_weakness_uptime.label
   before the changes: "90"; 90
 other.2 settings_tab.other.totem_twisting.label
   drawn: true; true
-  toggle: true; true
-  toggle: true; true
-  before the changes: true; true
+  toggle: false; false
+    partyBuffs.totemTwisting: true -> unset
+  toggle: false; false
+  before the changes: false; false
 other.3 settings_tab.other.in_front_of_target.label
   drawn: false; false
   toggle: true; true

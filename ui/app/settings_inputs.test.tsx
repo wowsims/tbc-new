@@ -3,7 +3,6 @@ import { consumeConfigs } from '@features/settings/components/ConsumesPicker/uti
 import { actionPickerConfig } from '@features/settings/components/CooldownsPicker/utils';
 import * as BuffDebuffInputs from '@features/settings/model/buffs_debuffs';
 import * as ConsumablesInputs from '@features/settings/model/consumables';
-import { relevantStatOptions } from '@features/settings/model/stat_options';
 import { Cooldowns, EquipmentSpec, PartyBuffs, Profession, Race, type Spec, Stat } from '@generated/proto/common';
 import { IndividualSimSettings } from '@generated/proto/ui';
 import { SimHostProvider } from '@sim/context/SimHostContext';
@@ -12,7 +11,6 @@ import { PlayerSpecs } from '@sim/player/specs';
 import { ActionId } from '@sim/proto/action_id';
 import { Gear } from '@sim/proto/gear';
 import { Stats } from '@sim/proto/stats';
-import { CONJURED_CONFIG, relevantConsumableOptions } from '@sim/settings/conjured';
 import { Sim } from '@sim/sim';
 import { registerSpecConfig, type SpecDefinition } from '@sim/spec_config';
 import { getEnumValues } from '@sim/utils/collections';
@@ -124,17 +122,8 @@ const specInputs = ({ individualConfig: config }: Host): Array<Input> => [
 ];
 
 const modelInputs = (host: Host): Array<Input> => {
-	const { individualConfig: config, player, sim } = host;
-	const consumables = consumeConfigs(
-		player,
-		sim.db,
-		[...(config.consumableStats ?? []), ...config.epStats],
-		ConsumablesInputs.conjuredStatOptionsFrom(relevantConsumableOptions(CONJURED_CONFIG, config)),
-		relevantStatOptions(ConsumablesInputs.EXPLOSIVE_CONFIG, host),
-		ConsumablesInputs.IMBUE_CONFIG_MH,
-		ConsumablesInputs.IMBUE_CONFIG_OH,
-		ConsumablesInputs.DRUMS_CONFIG,
-	);
+	const { player, sim } = host;
+	const consumables = consumeConfigs(player, sim.db);
 	const toggles = Object.entries(ConsumablesInputs).filter(([, value]) => (value as { type?: string }).type === 'icon');
 	return [
 		...named(

@@ -2809,6 +2809,16 @@
 						"title": {
 							"type": "string"
 						},
+						"filters": {
+							"type": "object",
+							"properties": {
+								"trigger": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["trigger"]
+						},
 						"potions": {
 							"type": "object",
 							"properties": {
@@ -2919,7 +2929,7 @@
 						}
 					},
 					"additionalProperties": false,
-					"required": ["title", "potions", "elixirs", "food", "engineering", "pet", "imbue", "drums", "scrolls", "miscellaneous"]
+					"required": ["title", "filters", "potions", "elixirs", "food", "engineering", "pet", "imbue", "drums", "scrolls", "miscellaneous"]
 				},
 				"encounter": {
 					"type": "object",
