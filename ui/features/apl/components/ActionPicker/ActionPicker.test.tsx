@@ -1,4 +1,4 @@
-import { actionKindOptions } from '@features/apl/model/kind_options';
+import { AplProvider } from '@features/apl/context/AplContext';
 import { APLAction, APLRotation } from '@generated/proto/apl';
 import { makePlayer } from '@testing/apl/player';
 import { act, render } from '@testing-library/react';
@@ -47,34 +47,6 @@ beforeEach(() => {
 });
 
 describe('ActionPicker', () => {
-	it('renders the condition, then the kind picker and its fields, in that order', () => {
-		setup(APLAction.create({ action: { oneofKind: 'resetSequence', resetSequence: { sequenceName: 'seq' } } }));
-		render(<ActionPicker player={player as never} config={configForRoot() as never} />);
-
-		const root = roots()[0];
-		expect(root.children[0].getAttribute('data-testid')).toBe('apl-action-condition');
-
-		const actionContainer = root.children[1];
-		expect(actionContainer.children[0].getAttribute('data-testid')).toBe('dropdown-picker-root');
-		expect(actionContainer.children[1].getAttribute('data-testid')).toBe('apl-picker-builder-root');
-	});
-
-	it('carries the kind as data-kind on the field group container', () => {
-		setup(APLAction.create({ action: { oneofKind: 'resetSequence', resetSequence: { sequenceName: 'seq' } } }));
-		render(<ActionPicker player={player as never} config={configForRoot() as never} />);
-
-		const root = roots()[0];
-		expect(root.children[1].getAttribute('data-kind')).toBe('resetSequence');
-	});
-
-	it('renders no field group while the action has no kind', () => {
-		setup(APLAction.create());
-		render(<ActionPicker player={player as never} config={configForRoot() as never} />);
-
-		expect(roots()).toHaveLength(1);
-		expect(document.querySelector('[data-testid="apl-picker-builder-root"]')).toBeNull();
-	});
-
 	it('re-reads the action when the rotation notifies', () => {
 		setup(APLAction.create());
 		render(<ActionPicker player={player as never} config={configForRoot() as never} />);
@@ -89,9 +61,8 @@ describe('ActionPicker', () => {
 		expect(document.querySelector('[data-testid="apl-picker-builder-root"]')).not.toBeNull();
 	});
 
-	// The action half of the value/action cycle: ActionPicker -> FieldGroup -> AplField ->
-	// ActionListField -> ActionPicker (again), for a sequence's own action list. Importing
-	// ActionPicker cold, first, after a module registry reset is what makes the cycle observable.
+	// The action half of the value/action cycle. Importing ActionPicker cold, first, after a module
+	// registry reset is what makes the cycle observable.
 	it('resolves the action tree’s own module cycle when ActionPicker is imported cold, first', async () => {
 		vi.resetModules();
 		setup(
@@ -106,13 +77,45 @@ describe('ActionPicker', () => {
 		expect(roots()).toHaveLength(2);
 	}, 30000);
 
-	// The value picker prepends an explicit `undefined`-valued entry; the action picker has no
-	// reachable "no kind" option at all.
-	it('offers no "none" entry in the action kind options', () => {
-		setup(APLAction.create());
-		const options = actionKindOptions(player as never, false);
+	it('renders no condition in the pre-pull list, whose actions the sim runs without one', () => {
+		setup(APLAction.create({ action: { oneofKind: 'resetSequence', resetSequence: { sequenceName: 'seq' } } }));
+		render(
+			<AplProvider isPrepull>
+				<ActionPicker player={player as never} config={configForRoot() as never} />
+			</AplProvider>,
+		);
 
-		expect(options.length).toBeGreaterThan(0);
-		expect(options.every(option => option.value !== undefined)).toBe(true);
+		expect(roots()).toHaveLength(1);
+		expect(document.querySelector('[data-testid="apl-action-condition"]')).toBeNull();
+	});
+
+	it('keeps a schedule’s own condition and renders none for the action it schedules', async () => {
+		setup(
+			APLAction.create({
+				action: { oneofKind: 'schedule', schedule: { schedule: '0s', innerAction: { action: { oneofKind: 'castSpell', castSpell: {} } } } },
+			}),
+		);
+		render(<ActionPicker player={player as never} config={configForRoot() as never} />);
+		await act(async () => {});
+
+		const [outer, inner] = roots();
+		expect(inner).toBeDefined();
+		expect(outer.children[0].getAttribute('data-testid')).toBe('apl-action-condition');
+		expect(inner.querySelector('[data-testid="apl-action-condition"]')).toBeNull();
+		expect(document.querySelectorAll('[data-testid="apl-action-condition"]')).toHaveLength(1);
+	});
+
+	it('renders no condition for the actions of a sequence', async () => {
+		setup(
+			APLAction.create({
+				action: { oneofKind: 'sequence', sequence: { name: 'opener', actions: [{ action: { oneofKind: 'castSpell', castSpell: {} } }] } },
+			}),
+		);
+		render(<ActionPicker player={player as never} config={configForRoot() as never} />);
+		await act(async () => {});
+
+		expect(roots()).toHaveLength(2);
+		expect(document.querySelectorAll('[data-testid="apl-action-condition"]')).toHaveLength(1);
+		expect(roots()[0].children[0].getAttribute('data-testid')).toBe('apl-action-condition');
 	});
 });

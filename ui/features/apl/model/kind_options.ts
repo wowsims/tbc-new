@@ -1,15 +1,10 @@
 import type { Player } from '@sim/player/player';
+import type { ChoiceOption } from '@ui-kit/ChoiceField';
 
 import { actionKinds, type APLActionKind } from './action_kinds';
 import { type ValidAPLValueKind, valueKinds } from './value_kinds';
 
-/**
- * One entry in a kind dropdown.
- *
- * Deliberately not `DropdownOption`: that type's `label` is a `ReactNode`, and this file is model.
- * It is structurally assignable to one, which is what lets the pickers pass the array straight
- * through while the dependency arrow keeps pointing the right way.
- */
+/** One entry in a kind picker: a `PathOption` whose label is plain text, which `choiceTree` files under its submenu. */
 export interface KindOption<K> {
 	value: K;
 	label: string;
@@ -24,9 +19,6 @@ const kindTooltip = (shortDescription: string, fullDescription: string | undefin
 
 /**
  * The value kinds a player may pick, in the table's own insertion order.
- *
- * `isPrepull` and `isGroup` are the list's property, not the picker's, so they arrive through
- * `AplContext` rather than being read off the DOM.
  */
 export const valueKindOptions = (player: Player<any>, isPrepull: boolean, isGroup: boolean): Array<KindOption<ValidAPLValueKind>> =>
 	(Object.keys(valueKinds) as Array<ValidAPLValueKind>)
@@ -49,3 +41,10 @@ export const actionKindOptions = (player: Player<any>, isPrepull: boolean): Arra
 			const model = actionKinds[kind];
 			return { value: kind, label: model.label, submenu: model.submenu, tooltip: kindTooltip(model.shortDescription, model.fullDescription) };
 		});
+
+/**
+ * `options` with `kind` added when the menu does not offer it, so a saved row still shows its name. For the closed
+ * picker only: the menu opens on `optionTree`.
+ */
+export const withSavedKind = <K extends string | undefined>(options: Array<ChoiceOption<K>>, kind: K, label: string | undefined): Array<ChoiceOption<K>> =>
+	!kind || options.some(option => option.value === kind) ? options : [...options, { value: kind, label: label || kind }];

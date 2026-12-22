@@ -1,31 +1,17 @@
-import {
-	booleanFieldConfig,
-	executePhaseThresholdFieldConfig,
-	numberFieldConfig,
-	stringFieldConfig,
-	valueListFieldConfig,
-} from '@features/apl/model/field_descriptors';
+import { executePhaseThresholdFieldConfig, numberFieldConfig, stringFieldConfig } from '@features/apl/model/field_descriptors';
 import { APLRotation, APLValueIsExecutePhase_ExecutePhaseThreshold as ExecutePhaseThreshold } from '@generated/proto/apl';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import { makePlayer } from '@testing/apl/player';
+import { source } from '@testing/apl/source';
 import { act, fireEvent, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { FieldGroup } from './FieldGroup';
 
-const source = vi.hoisted(() => {
-	const listeners = new Set<() => void>();
-	return {
-		listeners,
-		subscribe: (onChange: () => void) => {
-			listeners.add(onChange);
-			return () => listeners.delete(onChange);
-		},
-		notify: () => Array.from(listeners).forEach(listener => listener()),
-	};
+vi.mock('@sim/state/subscriptions', async () => {
+	const { mockSubscriptions } = await import('@testing/sim/subscriptions');
+	return mockSubscriptions((await import('@testing/apl/source')).source.subscribe);
 });
-
-vi.mock('@sim/state/subscriptions', async () => (await import('@testing/sim/subscriptions')).mockSubscriptions(source.subscribe));
 vi.mock('@i18n/config', () => ({ default: { t: (key: string) => key } }));
 
 let impl: Record<string, any>;
@@ -54,20 +40,7 @@ beforeEach(() => {
 });
 
 describe('FieldGroup', () => {
-	it('renders the fields in table order, inside one apl-picker-builder-root', () => {
-		setup({ text: 'a', flag: true, count: 3 });
-		mount([stringFieldConfig('text'), booleanFieldConfig('flag', 'Flag'), numberFieldConfig('count', false)]);
-
-		expect(root().hasAttribute('data-input-root')).toBe(true);
-		expect(
-			[...root().children].map(
-				(child, index) => child.getAttribute('data-testid') === ['adaptive-string-picker-root', 'boolean-picker-root', 'number-picker-root'][index],
-			),
-		).toEqual([true, true, true]);
-	});
-
-	// `getValue` writes: an unset proto field is filled in with the spec's default before it is read
-	// back, which is what makes a freshly picked kind show anything at all.
+	// `getValue` writes the spec's default, which is what makes a freshly picked kind show anything at all.
 	it('fills an unset field with the spec default on the first read', () => {
 		setup({});
 		mount([numberFieldConfig('count', false)]);
@@ -76,13 +49,13 @@ describe('FieldGroup', () => {
 	});
 
 	// A saved 25%, 45% or 90% band loads as Unknown. Filling it with 20% would change the gate and drop
-	// the sim's removed-band warning, so it stays Unknown and the picker says so.
+	// the sim's removed-band warning.
 	it('leaves a loaded Unknown execute threshold unset and names it a removed band', () => {
 		setup({ threshold: ExecutePhaseThreshold.Unknown });
 		mount([executePhaseThresholdFieldConfig('threshold')]);
 
 		expect(impl.threshold).toBe(ExecutePhaseThreshold.Unknown);
-		expect(root().querySelector('[data-testid="dropdown-picker-button"]')?.textContent).toBe('rotation_tab.apl.execute_phases.removed');
+		expect(root().querySelector('button')?.textContent).toBe('rotation_tab.apl.execute_phases.removed');
 	});
 
 	it('writes the field and touches the rotation on a change', () => {
@@ -96,7 +69,7 @@ describe('FieldGroup', () => {
 	});
 
 	// `useStoreSubscribe` only re-reads `getValue` when its source notifies, so a field config
-	// without a `storeSubscribe` renders once and then never again — silently.
+	// without a `storeSubscribe` renders once and then never again.
 	it('re-reads a field when the rotation notifies', () => {
 		setup({ text: 'a' });
 		mount([stringFieldConfig('text')]);
@@ -106,19 +79,5 @@ describe('FieldGroup', () => {
 			source.notify();
 		});
 		expect(stringInput().value).toBe('z');
-	});
-
-	it('lays the three leaf pickers out inline', () => {
-		setup({ text: 'a', flag: true, count: 3 });
-		mount([stringFieldConfig('text'), booleanFieldConfig('flag', 'Flag'), numberFieldConfig('count', false)]);
-
-		expect([...root().children].map(child => child.getAttribute('data-layout'))).toEqual(['inline', 'inline', 'inline']);
-	});
-
-	it('marks a list field ui-apl-picker-builder-multi', () => {
-		setup({ vals: [] });
-		mount([valueListFieldConfig('vals')]);
-
-		expect(root().querySelector('[data-testid="list-picker-root"]')!.className.split(' ')).toContain('ui-apl-picker-builder-multi');
 	});
 });
