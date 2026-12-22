@@ -71,6 +71,16 @@ func (hb *healthBar) RemoveHealth(sim *Simulation, amount float64) {
 	metrics := hb.DamageTakenHealthMetrics
 	metrics.AddEvent(-amount, newHealth-oldHealth)
 
+	if sim.Log != nil {
+		hb.unit.Log(sim, "Spent %0.3f health from %s (%0.3f --> %0.3f) of %0.0f total.", amount, metrics.ActionID, oldHealth, newHealth, hb.MaxHealth())
+	}
+
+	hb.currentHealth = newHealth
+}
+
+// takeDamage removes the health a hit takes and counts the hit for TMI. Health lost any other way, such as a cost or
+// a lower maximum, goes straight to RemoveHealth.
+func (hb *healthBar) takeDamage(sim *Simulation, amount float64) {
 	// TMI calculations need timestamps and Max HP information for each damage taken event
 	if hb.unit.Metrics.isTanking {
 		entry := tmiListItem{
@@ -80,11 +90,7 @@ func (hb *healthBar) RemoveHealth(sim *Simulation, amount float64) {
 		hb.unit.Metrics.tmiList = append(hb.unit.Metrics.tmiList, entry)
 	}
 
-	if sim.Log != nil {
-		hb.unit.Log(sim, "Spent %0.3f health from %s (%0.3f --> %0.3f) of %0.0f total.", amount, metrics.ActionID, oldHealth, newHealth, hb.MaxHealth())
-	}
-
-	hb.currentHealth = newHealth
+	hb.RemoveHealth(sim, amount)
 }
 
 // Used for dynamic updates to maximum health from "Last Stand" effects
@@ -116,7 +122,7 @@ func (character *Character) trackChanceOfDeath(healingModel *proto.HealingModel)
 		},
 		OnSpellHitTaken: func(aura *Aura, sim *Simulation, spell *Spell, result *SpellResult) {
 			if result.Damage > 0 {
-				aura.Unit.RemoveHealth(sim, result.Damage)
+				aura.Unit.takeDamage(sim, result.Damage)
 				if aura.Unit.Rotation != nil {
 					aura.Unit.ReactToEvent(sim, false, true)
 				}
@@ -138,7 +144,7 @@ func (character *Character) trackChanceOfDeath(healingModel *proto.HealingModel)
 		},
 		OnPeriodicDamageTaken: func(aura *Aura, sim *Simulation, spell *Spell, result *SpellResult) {
 			if result.Damage > 0 {
-				aura.Unit.RemoveHealth(sim, result.Damage)
+				aura.Unit.takeDamage(sim, result.Damage)
 
 				if (aura.Unit.CurrentHealth() <= 0) && !aura.Unit.Metrics.Died {
 					// Queue a pending action to let shield effects give health
