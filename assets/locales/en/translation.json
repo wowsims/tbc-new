@@ -333,15 +333,6 @@
 			"confirm_title": "Simulation Failure:",
 			"confirm_message": "Press Ok to file crash report",
 			"report_title": "Crash Report"
-		},
-		"run_errors": {
-			"raid_empty": "Raid is empty! Try adding some players first.",
-			"no_targets": "Encounter has no targets! Try adding some targets first.",
-			"sim_failed": "Something went wrong running your sim. Reload the page and try again.",
-			"bulk_candidates_failed": "Failed to build bulk candidates",
-			"bulk_sim_failed": "Something went wrong running your bulk sim. Reload the page and try again.",
-			"stat_weights_failed": "Something went wrong calculating your stat weights. Reload the page and try again.",
-			"browser_unsupported": "This browser does not support DecompressionStream; the in-browser sim requires a current browser version."
 		}
 	},
 	"gear_tab": {
@@ -434,7 +425,6 @@
 				"item": "Item",
 				"source": "Source"
 			},
-			"show_ep": "Show EP",
 			"armor_type": "Armor Type",
 			"weapon_type": "Weapon Type",
 			"weapon_speed": "Weapon Speed",
@@ -446,6 +436,10 @@
 			"ranged_weapon_speed": "Ranged Weapon Speed",
 			"min_ranged_speed": "Min Ranged Speed",
 			"max_ranged_speed": "Max Ranged Speed",
+			"row_actions": {
+				"add_to_batch": "Add to Combinations",
+				"remove_from_batch": "Remove from Combinations"
+			},
 			"more_sources": "{{count}} more sources",
 			"more_sources_one": "{{count}} more source",
 			"more_sources_other": "{{count}} more sources"
@@ -1065,8 +1059,8 @@
 			},
 			"stat_constraints": {
 				"label": "Stat constraints",
-				"tooltip": "Only combinations whose final stats (as shown in the Stats panel) satisfy every row will be simulated.",
-				"empty": "No constraints. All combinations will be simulated.",
+				"tooltip": "Only gear sets whose final stats (as shown in the Stats panel) satisfy every row will be simulated.",
+				"empty": "No constraints. Every gear set will be simulated.",
 				"add": "Add constraint",
 				"remove": "Remove constraint",
 				"crit_reduction_hint": "Defense, resilience and talents combined; 5.6% or more is crit immune against a level 73 boss",
@@ -1324,7 +1318,7 @@
 				"equip_item": "Equip {{name}}",
 				"run_simulation": "Run a Drops simulation to view results",
 				"next_upgrade_title": "Next upgrades only",
-				"next_upgrade_note": "Each item was simmed by itself against what you have equipped now. Once you equip a new item, do a rerun to see what your next upgrade is.",
+				"next_upgrade_note": "Each item was simmed by itself, so its gain does not count the other items. Once you equip a new item, do a rerun to see what your next upgrade is.",
 				"stale": {
 					"title": "These results are outdated",
 					"gear": "You changed your gear after this run.",
@@ -2663,7 +2657,6 @@
 				"wasted_gain": "Wasted Gain"
 			},
 			"tooltips": {
-				"damage_avg_cast": "Average damage per cast",
 				"damage_taken_per_encounter": "Damage Taken / Encounter Duration",
 				"healing_per_encounter": "Healing / Encounter Duration",
 				"threat_per_encounter": "Threat / Encounter Duration",
@@ -3305,8 +3298,7 @@
 				"presim_running": "presimulations running",
 				"iterations": "{{completed}} / {{total}} iterations",
 				"time_remaining": "{{time}} remaining",
-				"calculating": "calculating",
-				"iterations_complete": "iterations complete"
+				"calculating": "calculating"
 			},
 			"reference": {
 				"save_as_reference": "Set as reference",

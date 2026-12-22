@@ -1195,42 +1195,6 @@
 					},
 					"additionalProperties": false,
 					"required": ["confirm_title", "confirm_message", "report_title"]
-				},
-				"run_errors": {
-					"type": "object",
-					"properties": {
-						"raid_empty": {
-							"type": "string"
-						},
-						"no_targets": {
-							"type": "string"
-						},
-						"sim_failed": {
-							"type": "string"
-						},
-						"bulk_candidates_failed": {
-							"type": "string"
-						},
-						"bulk_sim_failed": {
-							"type": "string"
-						},
-						"stat_weights_failed": {
-							"type": "string"
-						},
-						"browser_unsupported": {
-							"type": "string"
-						}
-					},
-					"additionalProperties": false,
-					"required": [
-						"raid_empty",
-						"no_targets",
-						"sim_failed",
-						"bulk_candidates_failed",
-						"bulk_sim_failed",
-						"stat_weights_failed",
-						"browser_unsupported"
-					]
 				}
 			},
 			"additionalProperties": false,
@@ -1243,8 +1207,7 @@
 				"crash_modal",
 				"unlaunched",
 				"notifications",
-				"crash_report",
-				"run_errors"
+				"crash_report"
 			]
 		},
 		"gear_tab": {
@@ -1546,9 +1509,6 @@
 							"additionalProperties": false,
 							"required": ["ilvl", "item", "source"]
 						},
-						"show_ep": {
-							"type": "string"
-						},
 						"armor_type": {
 							"type": "string"
 						},
@@ -1582,6 +1542,19 @@
 						"max_ranged_speed": {
 							"type": "string"
 						},
+						"row_actions": {
+							"type": "object",
+							"properties": {
+								"add_to_batch": {
+									"type": "string"
+								},
+								"remove_from_batch": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["add_to_batch", "remove_from_batch"]
+						},
 						"more_sources": {
 							"type": "string"
 						},
@@ -1605,7 +1578,6 @@
 						"filters_button_active",
 						"unequip_item",
 						"table_headers",
-						"show_ep",
 						"armor_type",
 						"weapon_type",
 						"weapon_speed",
@@ -1617,6 +1589,7 @@
 						"ranged_weapon_speed",
 						"min_ranged_speed",
 						"max_ranged_speed",
+						"row_actions",
 						"more_sources",
 						"more_sources_one",
 						"more_sources_other"
@@ -9451,9 +9424,6 @@
 						"tooltips": {
 							"type": "object",
 							"properties": {
-								"damage_avg_cast": {
-									"type": "string"
-								},
 								"damage_taken_per_encounter": {
 									"type": "string"
 								},
@@ -9487,7 +9457,6 @@
 							},
 							"additionalProperties": false,
 							"required": [
-								"damage_avg_cast",
 								"damage_taken_per_encounter",
 								"healing_per_encounter",
 								"threat_per_encounter",
@@ -11716,13 +11685,10 @@
 								},
 								"calculating": {
 									"type": "string"
-								},
-								"iterations_complete": {
-									"type": "string"
 								}
 							},
 							"additionalProperties": false,
-							"required": ["running", "starting", "presim_running", "iterations", "time_remaining", "calculating", "iterations_complete"]
+							"required": ["running", "starting", "presim_running", "iterations", "time_remaining", "calculating"]
 						},
 						"reference": {
 							"type": "object",
