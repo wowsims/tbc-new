@@ -98,6 +98,9 @@
 				"clear": {
 					"type": "string"
 				},
+				"close": {
+					"type": "string"
+				},
 				"help": {
 					"type": "string"
 				},
@@ -115,10 +118,13 @@
 						},
 						"name_exists": {
 							"type": "string"
+						},
+						"save_title": {
+							"type": "string"
 						}
 					},
 					"additionalProperties": false,
-					"required": ["delete_title", "delete_confirm", "choose_name", "name_exists"]
+					"required": ["delete_title", "delete_confirm", "choose_name", "name_exists", "save_title"]
 				},
 				"melee": {
 					"type": "string"

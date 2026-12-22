@@ -30,12 +30,14 @@
 		"confirm": "Confirm",
 		"delete": "Delete",
 		"clear": "Clear",
+		"close": "Close",
 		"help": "Help",
 		"saved_data": {
 			"delete_title": "Delete saved {{label}}",
 			"delete_confirm": "Delete saved {{label}} '{{name}}'?",
 			"choose_name": "Choose a label for your saved {{label}}!",
-			"name_exists": "{{label}} with name {{name}} already exists."
+			"name_exists": "{{label}} with name {{name}} already exists.",
+			"save_title": "Save {{label}}"
 		},
 		"melee": "Melee",
 		"any": "Any",

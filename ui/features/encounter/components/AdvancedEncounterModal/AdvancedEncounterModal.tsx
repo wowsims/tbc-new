@@ -47,8 +47,7 @@ export const AdvancedEncounterModal = ({ open, onOpenChange }: AdvancedEncounter
 			open={open}
 			onOpenChange={onOpenChange}
 			testId="advanced-encounter-picker-modal"
-			bodyClassName="overflow-auto"
-			bodyGap="gap-3"
+			bodyClassName="gap-3 overflow-auto"
 			headerChildren={<EnumPicker modObject={encounter} config={presetConfig} />}>
 			<div className="flex flex-col gap-3" data-testid="encounter-header">
 				<PickerGroup>
