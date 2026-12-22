@@ -4,14 +4,14 @@ import { DatabaseFilters } from '@generated/proto/ui';
 import { PlayerSpecs } from '@sim/player/specs';
 import {
 	ALLIANCE_ITEM_ID,
+	CENTERING,
 	CHAMPION,
+	COSMOS,
 	DESELECTED_ITEM_ID,
-	MAIDEN,
 	dropsItemListFixture,
 	dropsNamesFixture,
-	COSMOS,
+	MAIDEN,
 	RING,
-	CENTERING,
 	WORN_ITEM_ID,
 } from '@testing/storybook/fixtures/bulk-drops';
 import { describe, expect, it } from 'vitest';

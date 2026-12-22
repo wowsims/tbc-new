@@ -22,18 +22,18 @@ import {
 } from '@sim/state/sim_store';
 import { makeBulkPlayer } from '@testing/sim/bulk_player';
 import {
-	CHAMPION,
 	BOTANICA,
-	MAIDEN,
+	CENTERING,
+	CHAMPION,
+	COSMOS,
 	dropsDbFixture,
 	dropsItemsFixture,
 	dropsNamesFixture,
 	dropsResultsFixture,
-	COSMOS,
 	FREYWINN,
 	IRON_HAND,
+	MAIDEN,
 	RING,
-	CENTERING,
 	SARANNIS,
 	WARP_SPLINTER,
 } from '@testing/storybook/fixtures/bulk-drops';

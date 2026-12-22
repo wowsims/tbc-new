@@ -1,10 +1,10 @@
 import { BulkSimItemSlot } from '@sim/bulk/utils';
 import {
 	BOTANICA,
+	COSMOS,
 	dropsItemListFixture,
 	dropsNamesFixture,
 	dropsTreeFixture,
-	COSMOS,
 	FREYWINN,
 	IRON_HAND,
 	MECHANAR,

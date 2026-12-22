@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { DESELECTED_ITEM_ID, MAIDEN, dropsItemListFixture } from '@testing/storybook/fixtures/bulk-drops';
+import { DESELECTED_ITEM_ID, dropsItemListFixture, MAIDEN } from '@testing/storybook/fixtures/bulk-drops';
 import { fn } from 'storybook/test';
 
 import { DropsItemsCardView } from './DropsItemsCard';

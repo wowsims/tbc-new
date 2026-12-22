@@ -2,8 +2,7 @@ import '@i18n/config';
 
 import { ActionId } from '@sim/proto/action_id';
 import { FakeSource } from '@testing/inputs';
-import { filled } from '@testing/sim/hooks';
-import { deferFill } from '@testing/sim/hooks';
+import { deferFill, filled } from '@testing/sim/hooks';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 

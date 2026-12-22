@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { DESELECTED_ITEM_ID, dropsItemListFixture, COSMOS, CENTERING, WORN_ITEM_ID } from '@testing/storybook/fixtures/bulk-drops';
+import { CENTERING, COSMOS, DESELECTED_ITEM_ID, dropsItemListFixture, WORN_ITEM_ID } from '@testing/storybook/fixtures/bulk-drops';
 import { fn } from 'storybook/test';
 
 import { DropsItemRow } from './DropsItemRow';
