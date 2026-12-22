@@ -1,11 +1,12 @@
 import { observeElementRect, useVirtualizer } from '@tanstack/react-virtual';
+import { Tooltip } from '@ui-kit/Tooltip';
 import { cssVars } from '@ui-kit/utils/css';
 import { findScrollParent } from '@ui-kit/utils/dom';
 import type { RectObserver } from '@ui-kit/VirtualList';
 import { WINDOW_SCROLLER } from '@ui-kit/VirtualList';
 import clsx from 'clsx';
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useHoverTooltip } from '../../../hooks/useHoverTooltip';
@@ -14,7 +15,7 @@ import { computeOrder, rowAt } from '../../../model/timeline/rotation';
 import { NO_ITEMS } from '../../../model/timeline/rotation/row_track';
 import type { RowWindow, TrackBand } from '../../../model/timeline/rotation/timeline_window';
 import { trackBand, VERTICAL_PADDING_PX } from '../../../model/timeline/rotation/timeline_window';
-import { useDrStickySlot } from '../../DetailedResults/DrStickySlotContext';
+import { useDrStickySlot } from '../../DetailedResults/context/DrStickySlotContext';
 import { RotationHeaderRow } from './RotationHeaderRow';
 import { RotationRow } from './RotationRow';
 import { RotationRowLabel } from './RotationRowLabel';
@@ -27,7 +28,7 @@ import type { RotationFrame } from './utils';
 import { EMPTY_FRAME, nextFrame } from './utils';
 import { DEFAULT_PPS, ZoomController } from './zoom';
 
-export interface RotationViewProps {
+export interface RotationTrackProps {
 	model: RotationModel | null;
 	active: boolean;
 }
@@ -39,8 +40,7 @@ const NO_BAND: TrackBand = { left: 0, right: 0 };
 /**
  * The virtualizer is shown a scrollport `VERTICAL_PADDING_PX` taller on each edge than the real one,
  * which is how a pixel padding is expressed to something whose own `overscan` counts rows. The top
- * edge rides on `scrollMargin` — starting the measurements that much further down is the same as
- * reading the scroll offset that much earlier — and this carries the bottom.
+ * edge rides on `scrollMargin`, and this carries the bottom.
  *
  * The height is re-read rather than taken from the rect handed in, because `observeElementRect`
  * rounds the border box to whole pixels while row offsets are exact sums of `ROW_HEIGHTS`, so half a
@@ -59,7 +59,7 @@ const padScrollport =
 const PADDED_ELEMENT_RECT = padScrollport(observeElementRect);
 const PADDED_WINDOW_RECT = padScrollport(WINDOW_SCROLLER.observeElementRect!);
 
-export const RotationView = ({ model, active }: RotationViewProps) => {
+export const RotationTrack = memo(({ model, active }: RotationTrackProps) => {
 	const rootRef = useRef<HTMLDivElement>(null);
 	const cornerRef = useRef<HTMLDivElement>(null);
 	const rulerViewportRef = useRef<HTMLDivElement>(null);
@@ -77,7 +77,8 @@ export const RotationView = ({ model, active }: RotationViewProps) => {
 	const [band, setBand] = useState(NO_BAND);
 	const [pps, setPps] = useState(DEFAULT_PPS);
 	const [measurable, setMeasurable] = useState(false);
-	const { ref: tooltipRef, content: hover, show: showTip, moveTo: moveTip, hide: hideTip } = useHoverTooltip<{ rowKey: string; index: number }>();
+	const { ref: tooltipRef, content: hover, show: showTip, moveTo: moveTip, hide: hideTip } = useHoverTooltip<{ rowKey: string; index: number }>(scrollerRef);
+	const hideTooltipId = useId();
 
 	const rowFor = useCallback((key: string): Row => rowAt(model!, key), [model]);
 	const order = useMemo(() => (model ? computeOrder(model, hidden) : NO_ORDER), [model, hidden]);
@@ -93,9 +94,8 @@ export const RotationView = ({ model, active }: RotationViewProps) => {
 	const scrollsWithWindow = scrollport !== null && !(scrollport instanceof HTMLElement);
 
 	// Hiding a row must not empty the content, even for one commit: the browser clamps scrollTop
-	// against a document momentarily a whole rotation shorter,
-	// and the height comes back with the scroll where the clamp left it — an 1105px jump against a
-	// real change of one row's 32px. The virtualizer re-measures inside the render the toggle causes,
+	// against a document momentarily a whole rotation shorter, and the height comes back with the
+	// scroll where the clamp left it. The virtualizer re-measures inside the render the toggle causes,
 	// off a scroll offset and a scrollport rect that nothing has invalidated, so the spacers carry
 	// the full height across it.
 	const virtualizer = useVirtualizer<HTMLElement, HTMLElement>({
@@ -121,15 +121,12 @@ export const RotationView = ({ model, active }: RotationViewProps) => {
 		...band,
 	};
 
-	// Written during the render that reads it, because `nextFrame` is idempotent: handed back the
-	// frame it just produced, `sameFrame` returns it unchanged, so a repeated render cannot churn the
-	// item arrays the rows are memoized on.
+	// Written during the render that reads it, because `nextFrame` is idempotent: a repeated render
+	// cannot churn the item arrays the rows are memoized on.
 	const frameRef = useRef<RotationFrame>(EMPTY_FRAME);
-	// The rotation's own scroller measures zero while the chart view holds the pane hidden, and that
-	// is the one state its geometry cannot be re-read in. A frame already windowed against this order
-	// stays — emptying it would hand the shared scroller a shorter document to clamp against on the
-	// way back — but a rebuild landing while hidden brings an order nothing has been measured for,
-	// and that one waits for the pane to come back.
+	// The rotation's own scroller measures zero while the chart view holds the pane hidden. A frame
+	// already windowed against this order stays, as emptying it would hand the shared scroller a
+	// shorter document to clamp against. A rebuild landing while hidden waits for the pane to come back.
 	const held = frameRef.current.order === order ? frameRef.current : EMPTY_FRAME;
 	const frame = measurable ? nextFrame(frameRef.current, rowWindow, pps, order, rowFor) : held;
 	frameRef.current = frame;
@@ -153,9 +150,8 @@ export const RotationView = ({ model, active }: RotationViewProps) => {
 		});
 	}, []);
 
-	// Both widths follow --label-w — the corner is exactly that wide, the ruler takes the rest — so
-	// they only move on a resize or a relabel. Reading them per frame put a layout flush between the
-	// row window's writes and the ruler's read, twice per frame that the window moved.
+	// Both widths follow --label-w, so they only move on a resize or a relabel. Reading them per frame
+	// puts a layout flush between the row window's writes and the ruler's read.
 	const measureWidths = useCallback(() => {
 		labelWidth.current = cornerRef.current?.offsetWidth ?? 0;
 		rulerWidth.current = rulerViewportRef.current?.clientWidth ?? 0;
@@ -169,8 +165,8 @@ export const RotationView = ({ model, active }: RotationViewProps) => {
 	// Resolved on the first frame rather than at mount: a walk up from a node the browser has not
 	// laid out yet would cache the wrong scrollport. A non-`visible` overflow on either axis makes an
 	// element a scrollport for both, so the first ancestor that clips vertically is the one the rows
-	// are windowed against; the timeline's own scroller carries only the horizontal axis. Nothing
-	// listens to it for scroll here — that axis is the virtualizer's, and it subscribes itself.
+	// are windowed against. The timeline's own scroller carries only the horizontal axis. Nothing
+	// listens to it for scroll here: that axis is the virtualizer's, and it subscribes itself.
 	const attachOuter = useCallback(() => {
 		const root = rootRef.current;
 		if (attached.current || !root?.isConnected) return;
@@ -197,16 +193,14 @@ export const RotationView = ({ model, active }: RotationViewProps) => {
 		const clientWidth = scroller.clientWidth;
 		setPps(zoom.pps);
 		setMeasurable(clientWidth > 0);
-		// A zero-width scroller is a frame that cannot be measured — a collapsed pane, a hidden tab —
-		// so leave both measurements where the last real frame left them rather than empty the list.
+		// A zero-width scroller is a frame that cannot be measured, so leave both measurements where the
+		// last real frame left them rather than empty the list.
 		if (clientWidth) {
 			const next = trackBand(scrollLeft, clientWidth, labelWidth.current);
 			setBand(prev => (prev.left === next.left && prev.right === next.right ? prev : next));
 			const outerElement = outer.current;
-			// Where the rows begin inside the scrollport that moves them, in that scrollport's own
-			// content coordinates. Scrolling leaves it invariant, so it only moves when the layout
-			// above the rows does, which is what makes it safe to read on the horizontal axis' frame
-			// rather than on the vertical one the virtualizer owns.
+			// Where the rows begin in the scrollport's own content coordinates. Scrolling leaves it
+			// invariant, which is what makes it safe to read on the horizontal axis' frame.
 			const contentStart =
 				content.getBoundingClientRect().top + (outerElement ? outerElement.scrollTop - outerElement.getBoundingClientRect().top : window.scrollY);
 			setScrollMargin(contentStart + VERTICAL_PADDING_PX);
@@ -262,7 +256,7 @@ export const RotationView = ({ model, active }: RotationViewProps) => {
 		};
 	}, [schedule, scrollVerticalBy, portalMounted]);
 
-	// Grab-to-pan. The horizontal scrollbar sits at the far end of the rotation now that the page owns
+	// Grab-to-pan. The horizontal scrollbar sits at the far end of the rotation because the page owns
 	// vertical scrolling, so dragging and shift+wheel are the reachable ways to pan.
 	const pan = useRef<{ pointerId: number; x: number; y: number; scrollLeft: number; scrollTop: number } | null>(null);
 	const panned = useRef(false);
@@ -270,7 +264,7 @@ export const RotationView = ({ model, active }: RotationViewProps) => {
 	const pageScrollTop = () => (outer.current ? outer.current.scrollTop : window.scrollY);
 
 	const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-		// Touch already pans both axes natively; taking the pointer would fight it.
+		// Touch already pans both axes natively. Taking the pointer would fight it.
 		if (pan.current || event.button !== 0 || event.pointerType === 'touch') return;
 		// Leave the eye toggles, the wowhead links and anything else interactive alone.
 		if ((event.target as Element).closest('button, a, input, select, textarea')) return;
@@ -307,6 +301,24 @@ export const RotationView = ({ model, active }: RotationViewProps) => {
 		setPanning(false);
 	};
 
+	// The ruler sits outside the scroller, so a finger dragged along it pans the rows from here. It is `touch-pan-y`, so a
+	// vertical swipe on it still scrolls the page.
+	const rulerPan = useRef<{ pointerId: number; x: number; scrollLeft: number } | null>(null);
+	const onRulerPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+		const scroller = scrollerRef.current;
+		if (event.pointerType !== 'touch' || !scroller) return;
+		rulerPan.current = { pointerId: event.pointerId, x: event.clientX, scrollLeft: scroller.scrollLeft };
+		event.currentTarget.setPointerCapture(event.pointerId);
+	};
+	const onRulerPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+		const start = rulerPan.current;
+		if (event.pointerId !== start?.pointerId || !scrollerRef.current) return;
+		scrollerRef.current.scrollLeft = start.scrollLeft - (event.clientX - start.x);
+	};
+	const endRulerPan = (event: ReactPointerEvent<HTMLDivElement>) => {
+		if (event.pointerId === rulerPan.current?.pointerId) rulerPan.current = null;
+	};
+
 	// Suppresses the click a pan would otherwise deliver to whatever it ended on.
 	const onClickCapture = (event: ReactMouseEvent<HTMLDivElement>) => {
 		if (!panned.current) return;
@@ -326,9 +338,7 @@ export const RotationView = ({ model, active }: RotationViewProps) => {
 	}, [model]);
 
 	// Measured off a copy of the widest label rather than assumed: the lg breakpoint that hides
-	// `.rotation-label-text` applies inside the pane, so the measurer has to live there too. It is
-	// mounted for the one frame the measurement takes and gone again, so the pane's resting DOM is
-	// the same as it was before the port.
+	// `.rotation-label-text` applies inside the pane, so the measurer has to live there too.
 	const measureInput = `${longestLabel}|${paneWidth}`;
 	const [measureFor, setMeasureFor] = useState<string | null>(null);
 	const [seenMeasureInput, setSeenMeasureInput] = useState(measureInput);
@@ -361,8 +371,7 @@ export const RotationView = ({ model, active }: RotationViewProps) => {
 	}, []);
 	const onShowAll = useCallback(() => setHidden(prev => (prev.size ? NO_HIDDEN : prev)), []);
 
-	// One delegated handler rather than a listener per item: the track holds hundreds of them, and
-	// which one the pointer is over is a question the DOM can already answer.
+	// One delegated handler rather than a listener per item: the track holds hundreds of them.
 	const onItemOver = (event: ReactMouseEvent<HTMLDivElement>) => {
 		const element = (event.target as Element).closest<HTMLElement>('[data-item-index]');
 		const rowKey = element?.closest<HTMLElement>('[data-row-key]')?.dataset.rowKey;
@@ -395,7 +404,7 @@ export const RotationView = ({ model, active }: RotationViewProps) => {
 			{active &&
 				stickySlot &&
 				createPortal(
-					<div ref={rulerRowRef} className="flex h-7.5 shrink-0 grow-0 basis-7.5 text-white" style={paneVars}>
+					<div ref={rulerRowRef} className="flex h-6 shrink-0 grow-0 basis-6 text-white" style={paneVars}>
 						<RotationToolbar
 							ref={cornerRef}
 							onZoomOut={() => zoomRef.current?.stepOut()}
@@ -405,7 +414,11 @@ export const RotationView = ({ model, active }: RotationViewProps) => {
 						/>
 						<div
 							ref={rulerViewportRef}
-							className="relative box-border min-w-0 shrink grow basis-0 overflow-hidden border-b border-white text-[12px] font-bold text-white">
+							className="relative box-border min-w-0 shrink grow basis-0 touch-pan-y overflow-hidden border-b border-white text-[12px] font-bold text-white"
+							onPointerDown={onRulerPointerDown}
+							onPointerMove={onRulerPointerMove}
+							onPointerUp={endRulerPan}
+							onPointerCancel={endRulerPan}>
 							<div ref={rulerTrackRef} data-testid="rotation-ruler-track" className="ui-timeline-ruler-track" />
 						</div>
 					</div>,
@@ -434,7 +447,15 @@ export const RotationView = ({ model, active }: RotationViewProps) => {
 						const row = rowFor(key);
 						if (row.kind === 'separator') return <RotationSeparatorRow key={key} row={row} />;
 						if (row.kind === 'header') return <RotationHeaderRow key={key} row={row} />;
-						return <RotationRow key={key} row={row as ContentRow} items={frame.items.get(key) ?? NO_ITEMS} onHide={onHide} />;
+						return (
+							<RotationRow
+								key={key}
+								row={row as ContentRow}
+								items={frame.items.get(key) ?? NO_ITEMS}
+								onHide={onHide}
+								hideTooltipId={hideTooltipId}
+							/>
+						);
 					})}
 					<div
 						data-testid="rotation-vspacer"
@@ -447,7 +468,7 @@ export const RotationView = ({ model, active }: RotationViewProps) => {
 				<div ref={measurerRef} className="pointer-events-none invisible absolute top-0 left-0 w-max" aria-hidden="true">
 					<RotationRowLabel
 						text={longestLabel}
-						icon={<a data-testid="rotation-row-icon" className="ui-timeline-row-icon" />}
+						icon={<span data-testid="rotation-row-icon" className="ui-timeline-row-icon" />}
 						onHide={() => undefined}
 						measuring
 					/>
@@ -459,6 +480,7 @@ export const RotationView = ({ model, active }: RotationViewProps) => {
 				</div>
 			)}
 			<RotationRowsToolbar model={model} hidden={hidden} onToggle={onToggle} onShowAll={onShowAll} />
+			<Tooltip id={hideTooltipId} />
 		</div>
 	);
-};
+});

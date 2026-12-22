@@ -3,19 +3,18 @@ import { useSim } from '@sim/context/SimHostContext';
 import { useDisplayMetrics } from '@sim/hooks/useDisplayMetrics';
 import { ActionMetrics } from '@sim/proto/sim_result';
 import { formatToNumber } from '@sim/utils/format';
+import { percentOf } from '@sim/utils/math';
 import { Tooltip } from '@ui-kit/Tooltip';
 import { useMemo } from 'react';
 
-import { useSimResult } from '../../hooks/useSimResult';
-import { buildMetricRows, filterMetricRows, indexMetricRows, type MetricGrouping, type MetricRow } from '../../model/grouping';
+import { useActionRows } from '../../hooks/useActionRows';
+import { filterMetricRows, indexMetricRows } from '../../model/grouping';
 import type { SimResultData } from '../../model/result_data';
 import { amountHeader, attackFormat, attackMetricsColumns, customMetricsGroups, threatTooltip, useMetricMax } from '../AttackMetricsColumns';
 import { MetricsCombinedTooltip, type MetricsCombinedTooltipGroup } from '../MetricsCombinedTooltip';
 import { createMetricsColumnHelper, metricForAnchor, MetricsTable, MetricTooltip } from '../MetricsTable';
 
 const helper = createMetricsColumnHelper<ActionMetrics>();
-
-const NO_ROWS: Array<MetricRow<ActionMetrics>> = [];
 
 const TOOLTIP = {
 	healing: 'healing-metrics-healing',
@@ -29,15 +28,14 @@ const TOOLTIP = {
 };
 
 const healingGroups = (resultData: SimResultData): Array<Array<ActionMetrics>> => {
-	const players = resultData.result.getRaidIndexedPlayers(resultData.filter);
-	if (!players.length) return [];
-
-	return ActionMetrics.groupById(players[0].getHealingActions().filter(action => action.hps > 0));
-};
-
-const grouping: MetricGrouping<ActionMetrics> = {
-	merge: metrics => ActionMetrics.merge(metrics, { removeTag: true, actionIdOverride: metrics[0]?.unit?.petActionId || undefined }),
-	shouldCollapse: metric => !metric.unit?.isPet,
+	const player = resultData.result.getRaidIndexedPlayers(resultData.filter)[0];
+	if (!player) return [];
+	return ActionMetrics.groupById(
+		player
+			.getHealingActions()
+			.map(action => action.forTarget(resultData.filter))
+			.filter(action => action.hps > 0),
+	);
 };
 
 const healingGroup = (metric: ActionMetrics): MetricsCombinedTooltipGroup => {
@@ -59,29 +57,29 @@ const healingHitGroups = (metric: ActionMetrics): Array<MetricsCombinedTooltipGr
 	{
 		spellSchool: metric.spellSchool,
 		totalPercentage: 100,
-		name: 'Hits',
+		name: i18n.t('results_tab.details.columns.hits'),
 		data: [
-			{ name: i18n.t('results_tab.details.attack_types.hit'), value: metric.hits, percentage: (metric.hits / metric.landedHits) * 100 },
-			{ name: i18n.t('results_tab.details.attack_types.critical_hit'), value: metric.crits, percentage: (metric.crits / metric.landedHits) * 100 },
-			{ name: i18n.t('results_tab.details.attack_types.glancing_blow'), value: metric.glances, percentage: (metric.glances / metric.landedHits) * 100 },
-			{ name: i18n.t('results_tab.details.attack_types.blocked_hit'), value: metric.blocks, percentage: (metric.blocks / metric.landedHits) * 100 },
+			{ name: i18n.t('results_tab.details.attack_types.hit'), value: metric.hits, percentage: percentOf(metric.hits, metric.landedHits) },
+			{ name: i18n.t('results_tab.details.attack_types.critical_hit'), value: metric.crits, percentage: percentOf(metric.crits, metric.landedHits) },
+			{ name: i18n.t('results_tab.details.attack_types.glancing_blow'), value: metric.glances, percentage: percentOf(metric.glances, metric.landedHits) },
+			{ name: i18n.t('results_tab.details.attack_types.blocked_hit'), value: metric.blocks, percentage: percentOf(metric.blocks, metric.landedHits) },
 			{
 				name: i18n.t('results_tab.details.attack_types.blocked_critical_hit'),
 				value: metric.blockedCrits,
-				percentage: (metric.blockedCrits / metric.landedHits) * 100,
+				percentage: percentOf(metric.blockedCrits, metric.landedHits),
 			},
 		],
 	},
 	{
 		spellSchool: metric.spellSchool,
 		totalPercentage: 100,
-		name: 'Ticks',
+		name: i18n.t('results_tab.details.tooltip_table.ticks'),
 		data: [
-			{ name: i18n.t('results_tab.details.attack_types.tick'), value: metric.ticks, percentage: (metric.ticks / metric.landedTicks) * 100 },
+			{ name: i18n.t('results_tab.details.attack_types.tick'), value: metric.ticks, percentage: percentOf(metric.ticks, metric.landedTicks) },
 			{
 				name: i18n.t('results_tab.details.attack_types.critical_tick'),
 				value: metric.critTicks,
-				percentage: (metric.critTicks / metric.landedTicks) * 100,
+				percentage: percentOf(metric.critTicks, metric.landedTicks),
 			},
 		],
 	},
@@ -90,14 +88,11 @@ const healingHitGroups = (metric: ActionMetrics): Array<MetricsCombinedTooltipGr
 const isThreatOnly = (metric: ActionMetrics) => metric.hitAttempts == 0 && metric.hps == 0;
 
 export const HealingMetricsTable = () => {
-	const resultData = useSimResult();
 	const sim = useSim();
 	const { threat: showThreatMetrics } = useDisplayMetrics(sim);
+	const { resultData, rows: built } = useActionRows(healingGroups);
 
-	const rows = useMemo(() => {
-		const built = resultData ? buildMetricRows(healingGroups(resultData), grouping) : NO_ROWS;
-		return showThreatMetrics ? built : filterMetricRows(built, isThreatOnly);
-	}, [resultData, showThreatMetrics]);
+	const rows = useMemo(() => (showThreatMetrics ? built : filterMetricRows(built, isThreatOnly)), [built, showThreatMetrics]);
 	const metricsByRowId = useMemo(() => indexMetricRows(rows), [rows]);
 	const maxHealing = useMetricMax(rows, metric => metric.healing);
 

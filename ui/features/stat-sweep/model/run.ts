@@ -12,6 +12,7 @@ import { generateRequestId } from '@sim/workers/worker_pool';
 import { toastManager } from '@ui-kit/Toast';
 import { SimRequest } from '@worker/types';
 
+import { trackEvent, trackSimOutcome } from '../../../tracking/utils';
 import { SERIES_SLOT_COUNT } from './colors';
 import {
 	advanceSweepProgress,
@@ -79,6 +80,10 @@ export function runStatSweep({ sim, specId }: StatSweepDeps, args: StatSweepArgs
 	const aborting = () => sim.runs.isAborting(SimRunKind.StatSweep);
 
 	return sim.runs.start(SimRunKind.StatSweep, async () => {
+		trackEvent({ action: 'sim', category: 'stat_sweep', label: 'start', value: args.stats.length });
+		const runStartedAt = Date.now();
+		let cancelled = false;
+		let failure: string | undefined;
 		// Set when a run comes back aborted though the sweep itself was not cancelled, as when another run aborts every request.
 		let stoppedElsewhere = false;
 		try {
@@ -101,7 +106,10 @@ export function runStatSweep({ sim, specId }: StatSweepDeps, args: StatSweepArgs
 			};
 			onProgress(progress);
 			for (const [statIndex, { unitStat, label, baseStatValue }] of args.stats.entries()) {
-				if (aborting()) break;
+				if (aborting()) {
+					cancelled = true;
+					break;
+				}
 				if (statIndex > 0) {
 					progress = { ...progress, running: statIndex, precisionError: 0 };
 					onProgress(progress);
@@ -140,7 +148,10 @@ export function runStatSweep({ sim, specId }: StatSweepDeps, args: StatSweepArgs
 						finished = { ...record, points, ...(cappedStep && { capped: { offset: cappedStep.offset, bonus: cappedStep.bonus } }) };
 						onRunUpdate(finished);
 					};
-					if (aborting()) break;
+					if (aborting()) {
+						cancelled = true;
+						break;
+					}
 					const result = await sim.statSweep(
 						StatSweepRequest.create({
 							baseRequest: {
@@ -163,6 +174,7 @@ export function runStatSweep({ sim, specId }: StatSweepDeps, args: StatSweepArgs
 					show(result.lanes);
 					if (result.error?.type === ErrorOutcomeType.ErrorOutcomeAborted) {
 						stopped = true;
+						cancelled = true;
 						if (!aborting()) stoppedElsewhere = true;
 					} else if (result.error) {
 						throw new SimError(result.error.message);
@@ -175,8 +187,10 @@ export function runStatSweep({ sim, specId }: StatSweepDeps, args: StatSweepArgs
 			}
 		} catch (error: any) {
 			console.error(error);
+			failure = String(error?.message ?? error);
 			toastManager.add({ variant: 'error', body: error?.message || 'Something went wrong running the stat sweep.' });
 		}
+		trackSimOutcome('stat_sweep', failure !== undefined ? 'error' : cancelled ? 'cancel' : 'complete', runStartedAt, failure);
 		if (stoppedElsewhere) toastManager.add({ variant: 'info', body: i18n.t('sidebar.buttons.stat_sweep.stopped') });
 	});
 }

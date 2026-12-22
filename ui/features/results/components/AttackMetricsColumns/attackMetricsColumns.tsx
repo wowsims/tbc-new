@@ -3,6 +3,7 @@ import type { ActionMetrics } from '@sim/proto/sim_result';
 import { formatToCompactNumber, formatToNumber, formatToPercent } from '@sim/utils/format';
 import type { RefObject } from 'react';
 
+import type { MetricRow } from '../../model/grouping';
 import { createMetricsColumnHelper, MetricsActionCell, type MetricsColumnMeta } from '../MetricsTable';
 import { MetricsTotalBar } from '../MetricsTotalBar';
 
@@ -38,7 +39,7 @@ export interface TicksColumnConfig {
 	format: (value: number) => string;
 	/** Sorts as 0 whatever the cell shows. */
 	zeroWhen?: (metric: ActionMetrics) => boolean;
-	/** Renders a dash instead of the numbers. Damage dashes a passive action's Avg Cast; dtps does not. */
+	/** Renders a dash instead of the numbers. Damage dashes a passive action's Avg Cast, and dtps does not. */
 	dashWhen?: (metric: ActionMetrics) => boolean;
 	meta?: MetricsColumnMeta;
 }
@@ -53,24 +54,18 @@ export interface RateColumnConfig {
 /**
  * The column shapes the damage, damage-taken and healing tables share.
  *
- * Parameterises the **column set, its order and each column's bindings** — the caller writes its own
- * array and hands every builder the metric fields, the header key and the tooltip ids it wants. Fixes
- * only **how one named shape renders**: the Name cell's markup, the primary cell's bar and its two
- * class tokens, the `value (tick)` pair, and the rate column's `text-success` data cells.
- *
- * The three consumers already disagree on order (damage puts Crit % before Miss %, dtps after it) and
- * healing shares four of its twelve columns, so a builder keyed on a table *kind* would have been
- * bypassed. A column shape none of these covers is written inline with `createMetricsColumnHelper` and
- * dropped into the same array — adding an entry, never forking the markup.
+ * The caller writes its own array and hands every builder the metric fields, the header key and the
+ * tooltip ids it wants. A builder fixes only how one named shape renders. A column shape none of these
+ * covers is written inline with `createMetricsColumnHelper` and dropped into the same array.
  */
 export const attackMetricsColumns = {
-	name: () =>
-		helper.accessor(row => row.metric.name, {
+	name: ({ label }: { label?: (row: MetricRow<ActionMetrics>) => string | undefined } = {}) =>
+		helper.accessor(row => label?.(row) ?? row.metric.name, {
 			id: 'name',
 			header: i18n.t('results_tab.details.columns.name'),
 			cell: info => (
 				<MetricsActionCell
-					name={info.row.original.metric.name}
+					name={info.getValue()}
 					actionId={info.row.original.metric.actionId}
 					expandable={info.row.getCanExpand()}
 					expanded={info.row.getIsExpanded()}

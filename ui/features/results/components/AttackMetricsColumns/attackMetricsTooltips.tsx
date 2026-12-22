@@ -1,5 +1,6 @@
 import i18n from '@i18n/config';
 import type { ActionMetrics } from '@sim/proto/sim_result';
+import { percentOf } from '@sim/utils/math';
 
 import { MetricsCombinedTooltip, type MetricsCombinedTooltipGroup } from '../MetricsCombinedTooltip';
 
@@ -8,8 +9,7 @@ export const amountHeader = (): Array<string | undefined> => [undefined, i18n.t(
 
 /**
  * Crushing blows land only on the player, so the damage-taken table is the one breakdown that shows
- * them. Every other TBC-only outcome — the `resisted*` family, blocked crits — applies to both
- * directions and needs no flag.
+ * them. Every other such outcome applies to both directions and needs no flag.
  */
 export interface AttackBreakdownOptions {
 	crush?: boolean;
@@ -39,7 +39,7 @@ const damageBreakdownGroup = (metric: ActionMetrics, { crush }: AttackBreakdownO
 
 /**
  * The values a class or spec records on the action, one row per key, or no group when it records none. A key's label is
- * its `custom_metrics` entry, or the key itself; the group's own label sits outside that object, so no key can take it.
+ * its `custom_metrics` entry, or the key itself. The group's own label sits outside that object, so no key can take it.
  */
 export const customMetricsGroups = (metric: ActionMetrics): Array<MetricsCombinedTooltipGroup> => {
 	const customMetrics = metric.customMetrics;
@@ -58,9 +58,9 @@ export const customMetricsGroups = (metric: ActionMetrics): Array<MetricsCombine
 };
 
 const castsGroup = (metric: ActionMetrics, { crush }: AttackBreakdownOptions = {}): MetricsCombinedTooltipGroup => {
-	const landed = metric.landedRolls || metric.casts;
+	const landed = metric.landedRolls || metric.casts - metric.totalMisses;
 	const blocked = metric.blocks + metric.blockedCrits;
-	const hits = (metric.landedRolls || metric.casts - metric.totalMisses) - blocked - (crush ? metric.crushes : 0);
+	const hits = landed - blocked - (crush ? metric.crushes : 0);
 	return {
 		spellSchool: metric.spellSchool,
 		totalPercentage: 100,
@@ -84,8 +84,8 @@ const castsGroup = (metric: ActionMetrics, { crush }: AttackBreakdownOptions = {
 };
 
 const hitGroups = (metric: ActionMetrics, { crush }: AttackBreakdownOptions = {}): Array<MetricsCombinedTooltipGroup> => {
-	const ofHits = (value: number) => (value / metric.landedHits) * 100;
-	const ofTicks = (value: number) => (value / metric.landedTicks) * 100;
+	const ofHits = (value: number) => percentOf(value, metric.landedHits);
+	const ofTicks = (value: number) => percentOf(value, metric.landedTicks);
 
 	return [
 		{

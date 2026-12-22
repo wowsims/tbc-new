@@ -2,7 +2,7 @@ import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import type { AuraItem, CastItem, ResourceItem, RowItem, TickItem } from '../../../model/timeline/rotation';
-import { RowItemView } from './RowItemView';
+import { RowItemView } from './RotationRow';
 
 const mount = (item: RowItem, index = 3, iconUrl = 'bolt.png', cssName = 'mana') =>
 	render(<RowItemView item={item} index={index} iconUrl={iconUrl} cssName={cssName} />).container.firstElementChild as HTMLElement;

@@ -8,23 +8,20 @@ const mount = (value: 'rotation' | 'dps') => {
 	return { onChange, ...render(<ChartViewPicker value={value} onChange={onChange} />) };
 };
 
+const buttons = (container: HTMLElement) => [...container.querySelectorAll<HTMLButtonElement>('button')];
+const pressed = (container: HTMLElement) => buttons(container).map(button => button.getAttribute('aria-pressed'));
+
 describe('ChartViewPicker', () => {
-	it('offers the two views as one radio group', () => {
-		const { container } = mount('rotation');
-		const inputs = [...container.querySelectorAll<HTMLInputElement>('input[type=radio]')];
-		expect(inputs.map(input => input.value)).toEqual(['rotation', 'dps']);
-		expect(new Set(inputs.map(input => input.name)).size).toBe(1);
-		expect([...container.querySelectorAll('label')].map(label => label.htmlFor)).toEqual(['timeline-chart-view-rotation', 'timeline-chart-view-dps']);
-	});
-
-	it('checks the view it is given, not the one that was clicked last', () => {
-		expect(mount('dps').container.querySelector<HTMLInputElement>('#timeline-chart-view-dps')!.checked).toBe(true);
-		expect(mount('dps').container.querySelector<HTMLInputElement>('#timeline-chart-view-rotation')!.checked).toBe(false);
-	});
-
-	it('reports the picked view', () => {
+	it('offers the two views and marks the one it is given, not the one that was clicked last', () => {
 		const { container, onChange } = mount('rotation');
-		fireEvent.click(container.querySelector('#timeline-chart-view-dps')!);
+		expect(buttons(container).map(button => button.textContent)).toEqual([
+			'results_tab.details.timeline.chart_types.rotation',
+			'results_tab.details.timeline.chart_types.dps',
+		]);
+		expect(pressed(container)).toEqual(['true', 'false']);
+
+		fireEvent.click(buttons(container)[1]);
 		expect(onChange).toHaveBeenCalledWith('dps');
+		expect(pressed(container)).toEqual(['true', 'false']);
 	});
 });

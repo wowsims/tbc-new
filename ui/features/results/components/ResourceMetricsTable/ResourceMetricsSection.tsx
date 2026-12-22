@@ -20,6 +20,10 @@ const grouping: MetricGrouping<ResourceMetrics> = {
 	shouldCollapse: () => true,
 };
 
+// Drops sub-rows that all have the merged row's name, as the mana ticks in and out of the five-second rule do.
+const dropSameNameSubRows = (row: MetricRow<ResourceMetrics>): MetricRow<ResourceMetrics> =>
+	row.subRows?.every(({ metric }) => metric.name === row.metric.name) ? { metric: row.metric } : row;
+
 export interface ResourceMetricsSectionProps {
 	resourceType: ResourceType;
 	title: string;
@@ -28,12 +32,15 @@ export interface ResourceMetricsSectionProps {
 }
 
 export const ResourceMetricsSection = ({ resourceType, title, columns, resultData }: ResourceMetricsSectionProps) => {
-	const rows = useMemo(() => (resultData ? buildMetricRows(resourceGroups(resultData, resourceType), grouping) : NO_ROWS), [resultData, resourceType]);
+	const rows = useMemo(
+		() => (resultData ? buildMetricRows(resourceGroups(resultData, resourceType), grouping).map(dropSameNameSubRows) : NO_ROWS),
+		[resultData, resourceType],
+	);
 
 	if (!rows.length) return null;
 
 	return (
-		<div data-testid="resource-metrics-table-container" className="mb-5">
+		<div data-testid="resource-metrics-table-container" className="mb-4">
 			<span data-testid="resource-metrics-table-title" className="text-lg font-bold text-white">
 				{title}
 			</span>

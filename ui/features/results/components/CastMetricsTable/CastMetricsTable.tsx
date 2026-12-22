@@ -1,35 +1,29 @@
 import i18n from '@i18n/config';
-import { ActionMetrics } from '@sim/proto/sim_result';
+import { ActionMetrics, type UnitMetrics } from '@sim/proto/sim_result';
 import { useMemo } from 'react';
 
-import { useSimResult } from '../../hooks/useSimResult';
-import { buildMetricRows, type MetricGrouping, type MetricRow } from '../../model/grouping';
+import { useActionRows } from '../../hooks/useActionRows';
 import type { SimResultData } from '../../model/result_data';
 import { createMetricsColumnHelper, MetricsActionCell, MetricsTable } from '../MetricsTable';
 
 const helper = createMetricsColumnHelper<ActionMetrics>();
 
-const NO_ROWS: Array<MetricRow<ActionMetrics>> = [];
+const playerOf = (resultData: SimResultData): UnitMetrics | undefined => resultData.result.getRaidIndexedPlayers(resultData.filter)[0];
 
-const castGroups = (resultData: SimResultData): Array<Array<ActionMetrics>> => {
-	const players = resultData.result.getRaidIndexedPlayers(resultData.filter);
-	if (!players.length) return [];
+const castsOf = (unit: UnitMetrics, resultData: SimResultData) =>
+	unit.actions.map(action => action.forTarget(resultData.filter)).filter(action => action.casts != 0);
 
-	const player = players[0];
-	const actions = player.actions.filter(action => action.casts != 0).map(action => action.forTarget(resultData.filter));
-	const petGroups = player.pets.map(pet => pet.actions.filter(action => action.casts != 0).map(action => action.forTarget(resultData.filter)));
-
-	return ActionMetrics.groupById(actions).concat(petGroups);
+const playerCasts = (resultData: SimResultData): Array<Array<ActionMetrics>> => {
+	const player = playerOf(resultData);
+	return player ? ActionMetrics.groupById(castsOf(player, resultData)) : [];
 };
 
-const grouping: MetricGrouping<ActionMetrics> = {
-	merge: metrics => ActionMetrics.merge(metrics, { removeTag: true, actionIdOverride: metrics[0].unit?.petActionId || undefined }),
-	shouldCollapse: metric => !metric.unit?.isPet,
-};
+const petCasts = (resultData: SimResultData): Array<Array<ActionMetrics>> =>
+	(playerOf(resultData)?.pets ?? []).map(pet => castsOf(pet, resultData)).filter(group => group.length);
 
 export const CastMetricsTable = () => {
-	const resultData = useSimResult();
-	const rows = useMemo(() => (resultData ? buildMetricRows(castGroups(resultData), grouping) : NO_ROWS), [resultData]);
+	const { resultData, rows } = useActionRows(playerCasts);
+	const { rows: petRows } = useActionRows(petCasts);
 
 	const columns = useMemo(
 		() =>
@@ -61,5 +55,17 @@ export const CastMetricsTable = () => {
 		[],
 	);
 
-	return <MetricsTable rootTestId="cast-metrics-root" columns={columns} rows={rows} sortColumnId="casts" hasResult={!!resultData} />;
+	return (
+		<>
+			<MetricsTable rootTestId="cast-metrics-root" columns={columns} rows={rows} sortColumnId="casts" hasResult={!!resultData} />
+			{petRows.length > 0 && (
+				<div data-testid="pet-cast-metrics-container" className="mt-4">
+					<span data-testid="pet-cast-metrics-title" className="text-lg font-bold text-white">
+						{i18n.t('results_tab.details.pets')}
+					</span>
+					<MetricsTable rootTestId="pet-cast-metrics-root" columns={columns} rows={petRows} sortColumnId="casts" hasResult={!!resultData} />
+				</div>
+			)}
+		</>
+	);
 };

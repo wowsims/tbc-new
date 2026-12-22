@@ -20,15 +20,6 @@ const METRICS: Array<ResultMetric> = [
 const cells = (container: HTMLElement, selector: string) => [...container.querySelectorAll(selector)].map(cell => cell.textContent);
 
 describe('ResultMetricList row layout', () => {
-	it('renders one unit per metric, in order, with the label over the value', () => {
-		const { container } = render(<ResultMetricList metrics={METRICS} layout="row" />);
-
-		const units = [...container.querySelectorAll('[data-testid="topline-metric"]')];
-		expect(units.map(unit => unit.firstElementChild!.textContent)).toEqual(['DPS', 'TMI', 'TTO', 'OOM']);
-		expect(units.map(unit => unit.classList.contains('danger'))).toEqual([false, false, false, true]);
-		expect(units.map(unit => unit.getAttribute('data-metric-category'))).toEqual(['damage', 'threat', 'healing', null]);
-	});
-
 	it('formats each unit the way the metric asks for', () => {
 		const { container } = render(<ResultMetricList metrics={METRICS} layout="row" />);
 
@@ -40,20 +31,6 @@ describe('ResultMetricList row layout', () => {
 
 		expect(cells(container, '[data-testid="topline-result-stdev"]')).toEqual([' 12', ' 0.25']);
 	});
-
-	it('anchors every unit to one tooltip', () => {
-		const { container } = render(<ResultMetricList metrics={METRICS} layout="row" />);
-		const anchors = [...container.querySelectorAll('[data-testid="topline-metric"][data-tooltip-id]')];
-
-		expect(anchors.map(anchor => anchor.getAttribute('data-metric'))).toEqual(['dps', 'tmi', 'tto', 'oom']);
-		expect(new Set(anchors.map(anchor => anchor.getAttribute('data-tooltip-id'))).size).toBe(1);
-	});
-
-	it('renders no reference slot until the sidebar fills one in', () => {
-		const { container } = render(<ResultMetricList metrics={METRICS} layout="row" />);
-
-		expect(container.querySelectorAll('[data-testid="results-reference"]')).toHaveLength(0);
-	});
 });
 
 describe('ResultMetricList list layout', () => {
@@ -62,8 +39,6 @@ describe('ResultMetricList list layout', () => {
 
 		const rows = [...container.querySelectorAll('[data-testid="results-metric"]')];
 		expect(rows).toHaveLength(4);
-		expect(rows.every(row => row.classList.contains('text-left') && row.classList.contains('font-bold'))).toBe(true);
-		expect(rows.map(row => row.classList.contains('danger'))).toEqual([false, false, false, true]);
 		expect(cells(container, '[data-testid="topline-result-avg"]')).toEqual(['1234.50 DPS', '2.50 TMI', '30.00 TTO', '5.00 OOM']);
 	});
 

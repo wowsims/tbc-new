@@ -3,6 +3,8 @@ import { ArmorType, Class, Profession, Race, Stat } from '@generated/proto/commo
 import { ResourceType } from '@generated/proto/spell';
 import { DungeonDifficulty, RepFaction, RepLevel } from '@generated/proto/ui';
 
+import { kebabCase } from '../utils/format';
+
 export const armorTypeNames: Map<ArmorType, string> = new Map([
 	[ArmorType.ArmorTypeUnknown, 'Unknown'],
 	[ArmorType.ArmorTypeCloth, 'Cloth'],
@@ -134,6 +136,8 @@ export const resourceNames: Map<ResourceType, string> = new Map([
 	[ResourceType.ResourceTypeFocus, 'Focus'],
 	[ResourceType.ResourceTypeGenericResource, 'Generic Resource'],
 ]);
+
+export const resourceCssName = (resourceType: ResourceType): string => kebabCase(resourceNames.get(resourceType) ?? '');
 
 export const resourceColors: Map<ResourceType, string> = new Map([
 	[ResourceType.ResourceTypeNone, '#ffffff'],

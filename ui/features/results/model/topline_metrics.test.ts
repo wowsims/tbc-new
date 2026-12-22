@@ -2,16 +2,16 @@ import { PlayerSpecs } from '@sim/player/specs/index';
 import { DANGER_TEXT } from '@ui-kit/utils/colors';
 import { describe, expect, it, vi } from 'vitest';
 
-import { resultMetricCategories } from './sim_results';
 import { showsOutOfMana, toplineResultMetrics } from './topline_metrics';
 
 vi.mock('@sim/proto/sim_result', async importOriginal => {
 	const actual = await importOriginal<typeof import('@sim/proto/sim_result')>();
-	const sum = (actions: Array<{ dps: number; tps: number }>, key: 'dps' | 'tps') => actions.reduce((total, action) => total + action[key], 0);
+	type Metric = { dps: number; tps: number; hps: number };
+	const sum = (actions: Array<Metric>, key: keyof Metric) => actions.reduce((total, action) => total + action[key], 0);
 	return {
 		...actual,
 		ActionMetrics: {
-			merge: (actions: Array<{ dps: number; tps: number }>) => ({ dps: sum(actions, 'dps'), tps: sum(actions, 'tps') }),
+			merge: (actions: Array<Metric>) => ({ dps: sum(actions, 'dps'), tps: sum(actions, 'tps'), hps: sum(actions, 'hps') }),
 		},
 	};
 });
@@ -54,7 +54,7 @@ describe('toplineResultMetrics', () => {
 		expect(keys(simResult([player({ spec: PlayerSpecs.FeralBearDruid })]))).toEqual(['dps', 'tps', 'dtps', 'tmi', 'cod']);
 	});
 
-	// TBC's tank list is the bear and the protection paladin only, so a protection warrior keeps the
+	// The tank list is the bear and the protection paladin only, so a protection warrior keeps the
 	// mana rows a tank would otherwise drop.
 	it('keeps tto and hps for a protection warrior', () => {
 		expect(keys(simResult([player({ spec: PlayerSpecs.ProtectionWarrior })]))).toEqual(['dps', 'tps', 'dtps', 'tmi', 'cod', 'tto', 'hps']);
@@ -64,23 +64,28 @@ describe('toplineResultMetrics', () => {
 		expect(keys(simResult([player({ spec: PlayerSpecs.ProtectionPaladin })]))).toEqual(['dps', 'tps', 'dtps', 'tmi']);
 	});
 
-	it('carries the metric and its category', () => {
-		const metrics = toplineResultMetrics(simResult([player()]));
-
-		expect(metrics[0]).toMatchObject({ metric: 'dps', name: 'sidebar.results.metrics.dps.label', average: 1000, stdev: 10 });
-		expect(resultMetricCategories.dps).toBe('damage');
-		expect(metrics.find(metric => metric.metric === 'tmi')).toMatchObject({ unit: 'percentage' });
-		expect(resultMetricCategories.tmi).toBe('threat');
-	});
-
 	it('merges the filtered actions when a target is selected', () => {
 		const result = simResult([player({ getTargetIndex: () => 0 })], {
-			getRaidIndexedActionMetrics: () => [{ dps: 400, tps: 200 }],
+			getRaidIndexedActionMetrics: () => [{ dps: 400, tps: 200, hps: 0 }],
 			getTargets: () => [{ actions: [{ forTarget: () => ({ dps: 30, tps: 0 }) }] }],
 		});
 
 		expect(keys(result)).toEqual(['dps', 'tps', 'dtps', 'tto', 'hps']);
 		expect(toplineResultMetrics(result)[0]).toMatchObject({ metric: 'dps', average: 400, stdev: undefined });
+	});
+
+	it('keeps tps while the other threat metrics follow the setting', () => {
+		const result = simResult([player()]);
+		const displayMetrics = { damage: true, threat: false, healing: true };
+
+		expect(toplineResultMetrics(result, undefined, { displayMetrics }).map(metric => metric.metric)).toEqual(['dps', 'tps', 'tto', 'hps']);
+	});
+
+	it('keeps HPS variance and tps for a healer', () => {
+		const result = simResult([player({ spec: PlayerSpecs.HealerPriest })]);
+		const metrics = toplineResultMetrics(result, undefined, { displayMetrics: { damage: false, threat: false, healing: true } });
+		expect(metrics.map(metric => metric.metric)).toContain('tps');
+		expect(metrics[0]).toMatchObject({ metric: 'hps', average: 20, stdev: 2 });
 	});
 
 	it('omits the merged columns a filtered encounter has no actions for', () => {
@@ -104,19 +109,12 @@ describe('toplineResultMetrics', () => {
 });
 
 describe('showsOutOfMana', () => {
-	it('is on for a lone mana user', () => {
-		expect(showsOutOfMana(simResult([player()]))).toBe(true);
-	});
-
-	it('is off for a class with no mana bar', () => {
-		expect(showsOutOfMana(simResult([player({ spec: PlayerSpecs.DpsWarrior })]))).toBe(false);
-	});
-
-	it('is off for a raid', () => {
-		expect(showsOutOfMana(simResult([player(), player()]))).toBe(false);
-	});
-
-	it('is off for a player with no spec', () => {
-		expect(showsOutOfMana(simResult([player({ spec: null })]))).toBe(false);
+	it.each([
+		['on for a lone mana user', [player()], true],
+		['off for a class with no mana bar', [player({ spec: PlayerSpecs.DpsWarrior })], false],
+		['off for a raid', [player(), player()], false],
+		['off for a player with no spec', [player({ spec: null })], false],
+	])('is %s', (_name, players, shows) => {
+		expect(showsOutOfMana(simResult(players))).toBe(shows);
 	});
 });

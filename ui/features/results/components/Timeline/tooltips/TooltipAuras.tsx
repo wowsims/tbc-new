@@ -17,7 +17,7 @@ export const TooltipAuras = ({ log }: TooltipAurasProps) => {
 			<ul data-testid="timeline-active-auras" className="block columns-2 gap-4">
 				{log.activeAuras.map((auraLog, index) => (
 					<li key={index} className="break-inside-avoid">
-						{auraLog.actionId!.iconUrl && <img className="size-5" src={auraLog.actionId!.iconUrl} alt="" />}
+						{auraLog.actionId!.iconUrl && <img className="size-4" src={auraLog.actionId!.iconUrl} alt="" />}
 						<span>{auraLog.actionId!.name}</span>
 					</li>
 				))}

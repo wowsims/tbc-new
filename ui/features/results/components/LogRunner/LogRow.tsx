@@ -8,7 +8,7 @@ export interface LogRowProps {
 	log: CombatLog;
 	/**
 	 * How wide this line actually is, reported once as the row mounts. Lines never wrap, so a row
-	 * whose content scrolls out of its own box is the list being too narrow; `@tanstack/react-virtual`
+	 * whose content scrolls out of its own box is the list being too narrow, and `@tanstack/react-virtual`
 	 * has no built-in hook for that. Reporting the width rather than the overflow keeps the report
 	 * idempotent: several rows in one window each say what they need and the widest wins, where
 	 * summing overflows would not.

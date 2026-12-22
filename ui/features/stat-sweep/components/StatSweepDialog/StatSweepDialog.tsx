@@ -1,4 +1,4 @@
-import { PrecisionOptions, type PrecisionText } from '@features/components/PrecisionOptions';
+import { PrecisionOptions } from '@features/components/PrecisionOptions';
 import { runningPrecisionLine } from '@features/results/model/target_precision';
 import { EP_UNIT_STATS, isEpStat } from '@features/stat-weights/model/ep_unit_stats';
 import i18n from '@i18n/config';
@@ -35,17 +35,16 @@ const t = (key: string, options: Record<string, unknown> = {}) => i18n.t(`sideba
 const CSV_FILE_NAME = 'wowsims-stat-sweep.csv';
 
 // The bar spans every stat, read out in iterations at the running stat's expected count. Before a stat has one it
-// counts stats. The title names the running stat, and a Target ± run adds the running stat's ± and its target in the
-// metric's unit.
+// counts stats. The title names the running stat. A Target ± run reads out that stat's ± and its target in the metric's
+// unit instead.
 const trackerProgress = (progress: StatSweepProgress, metric: StatSweepMetric, statLabel: string): ProgressTrackerProgress => {
 	const { statCount, running, completed, iterationsPerStat } = progress;
 	const scale = iterationsPerStat || 1;
-	const title = t('progress', { stat: statLabel, current: running + 1, total: statCount });
-	const precision = runningPrecisionLine(progress, i18n.t(`sidebar.results.metrics.${metric}.label`));
 	return {
-		title: precision ? `${title} · ${precision}` : title,
+		title: t('progress', { stat: statLabel, current: running + 1, total: statCount }),
 		current: completed * scale,
 		total: statCount * scale,
+		readout: runningPrecisionLine(progress, i18n.t(`sidebar.results.metrics.${metric}.label`)),
 	};
 };
 
@@ -96,11 +95,6 @@ interface StatSweepBodyProps {
 	onRunStateChange: (state: RunState) => void;
 }
 
-const precisionTextFor =
-	(metric: StatSweepMetric): PrecisionText =>
-	key =>
-		t(`precision.${key}`, { metric: i18n.t(`sidebar.results.metrics.${metric}.label`) });
-
 // The dialog's popup mounts this on open and drops it once the close transition ends, so the setup is read, the history
 // loads and a run goes only while the dialog shows.
 const StatSweepBody = ({ settings, ref, onRunStateChange }: StatSweepBodyProps) => {
@@ -146,23 +140,27 @@ const StatSweepBody = ({ settings, ref, onRunStateChange }: StatSweepBodyProps) 
 	}));
 
 	const onExportCsv = sweep.series.some(run => run.points.length) ? () => downloadString(statSweepCsv(sweep.series), CSV_FILE_NAME, 'text/csv') : undefined;
+	const metricLabel = i18n.t(`sidebar.results.metrics.${metric}.label`);
+	const precisionText = (key: string) => t(`precision.${key}`, { metric: metricLabel });
 
 	return (
 		<>
 			<StatSweepPanel
-				settings={settings}
 				statOptions={statOptions}
 				stats={selectedKeys}
 				onStatsChange={keys => settings.set({ stats: unitStats.filter(stat => keys.includes(stat.getKey())) })}
+				range={range}
+				onRangeChange={range => settings.set({ range })}
+				step={step}
+				onStepChange={step => settings.set({ step })}
 				stepNotes={stepNotes}
 				precision={
 					<PrecisionOptions
-						model={settings}
-						storeSubscribe={subscribeStatSweepChange}
-						precisionMode={precision.precisionMode}
+						value={precision}
+						onChange={patch => settings.set(patch)}
 						defaultIterations={defaultIterations}
 						idPrefix="stat-sweep-precision"
-						text={precisionTextFor(metric)}
+						text={precisionText}
 						maxDecimalDigits={2}
 						disabled={sweep.isRunning}
 					/>
@@ -219,15 +217,11 @@ export const StatSweepDialog = ({ open, onOpenChange, settings }: StatSweepDialo
 				onOpenChange(next);
 			}}
 			testId="stat-sweep-dialog"
-			size="xl"
+			size="full"
 			scrollContents
 			title={t('title')}
 			footer={
-				<Button
-					variant="primary"
-					data-testid="stat-sweep-run"
-					disabled={runState.isRunning || !runState.runnable}
-					onClick={() => bodyRef.current?.run()}>
+				<Button variant="primary" disabled={runState.isRunning || !runState.runnable} onClick={() => bodyRef.current?.run()}>
 					{t('run')}
 				</Button>
 			}>

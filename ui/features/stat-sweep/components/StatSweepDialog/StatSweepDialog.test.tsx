@@ -34,7 +34,7 @@ vi.mock('chart.js', async () => (await import('@testing/chart-js-mock')).chartJs
 vi.mock('../../../../shared/lazy_charts', () => import('react-chartjs-2'));
 const download = vi.hoisted(() => vi.fn());
 vi.mock('@ui-kit/utils/dom', async importOriginal => ({ ...(await importOriginal<typeof import('@ui-kit/utils/dom')>()), downloadString: download }));
-vi.mock('../../../../tracking/utils', () => ({ trackPageView: vi.fn() }));
+vi.mock('../../../../tracking/utils', () => ({ trackPageView: vi.fn(), trackEvent: vi.fn(), trackSimOutcome: vi.fn() }));
 
 const STRENGTH = UnitStat.fromStat(Stat.StatStrength);
 const AGILITY = UnitStat.fromStat(Stat.StatAgility);
@@ -371,19 +371,16 @@ describe('StatSweepDialog', () => {
 		fireEvent.change(screen.getByLabelText('sidebar.buttons.stat_sweep.step'), { target: { value: '5' } });
 		expect(settings.values).toMatchObject({ range: 50, step: 5 });
 
-		const statButton = (stat: UnitStat) =>
-			within(screen.getByTestId('stat-sweep-stats')).getByRole('button', { name: stat.getFullName(Class.ClassWarrior) });
-		expect(
-			within(screen.getByTestId('stat-sweep-stats'))
-				.getAllByRole('button')
-				.filter(button => button.getAttribute('aria-pressed') === 'true')
-				.map(button => button.textContent),
-		).toEqual([STRENGTH_NAME]);
-		fireEvent.click(statButton(STRENGTH));
+		expect(screen.getAllByTestId('multi-combo-box-chip').map(chip => chip.textContent)).toEqual([STRENGTH_NAME]);
+		fireEvent.click(screen.getByRole('button', { name: 'sidebar.buttons.stat_sweep.stats.remove' }));
 		expect(settings.values.stats).toEqual([]);
 		expect(runButton().disabled).toBe(true);
 
-		fireEvent.click(statButton(AGILITY));
+		fireEvent.click(screen.getByTestId('multi-combo-box-trigger'));
+		const agility = within(screen.getByTestId('multi-combo-box-list'))
+			.getAllByRole('option')
+			.find(option => option.textContent?.includes(AGILITY_NAME))!;
+		fireEvent.click(agility);
 		expect(settings.values.stats!.map(stat => stat.getKey())).toEqual([AGILITY.getKey()]);
 	});
 
@@ -409,11 +406,11 @@ describe('StatSweepDialog', () => {
 		const bandKey = () => screen.queryByText(i18n.t('sidebar.buttons.stat_sweep.band_key', { metric: metricLabel('dps') }));
 		expect(bandKey()).toBeTruthy();
 
-		fireEvent.click(rootElem.querySelector('#stat-sweep-show-spread')!);
+		fireEvent.click(within(screen.getByTestId('stat-sweep-show-spread')).getByRole('checkbox'));
 		expect(settings.values.showSpread).toBe(false);
 		expect(bandKey()).toBeNull();
 
-		fireEvent.click(rootElem.querySelector('#stat-sweep-show-spread')!);
+		fireEvent.click(within(screen.getByTestId('stat-sweep-show-spread')).getByRole('checkbox'));
 		expect(settings.values.showSpread).toBe(true);
 		expect(bandKey()).toBeTruthy();
 	});
@@ -442,7 +439,7 @@ describe('StatSweepDialog', () => {
 			expect(atTen(lastChart().data.datasets)).toEqual([1110, 910, 1010]);
 			expect(lastChart().options.plugins!.legend!.display).toBe(false);
 
-			fireEvent.click(rootElem.querySelector('#stat-sweep-show-spread')!);
+			fireEvent.click(within(screen.getByTestId('stat-sweep-show-spread')).getByRole('checkbox'));
 			expect(atTen(lastChart().data.datasets)).toEqual([1010]);
 		});
 
@@ -786,7 +783,7 @@ describe('StatSweepDialog', () => {
 			toast.mockRestore();
 		});
 
-		it('titles a Target ± run with its stat and widest ± against the target in the metric’s unit, the target alone before a ±, with the bar on the iterations', async () => {
+		it('titles a run with its stat and reads out a Target ± run’s widest ± against the target in the metric’s unit, the target alone before a ±, with the bar on the iterations', async () => {
 			let report!: (progress: { completedIterations: number; precisionError?: number }) => void;
 			let settleFirst!: (result: object) => void;
 			simulateLane.mockImplementationOnce(options => {
@@ -798,12 +795,13 @@ describe('StatSweepDialog', () => {
 			try {
 				await openDialog();
 				await run();
-				const readout = () => tracker()!.querySelector('[data-testid="progress-tracker-modal-progress-title"]')!.textContent;
+				const text = (part: 'title' | 'text') => tracker()!.querySelector(`[data-testid="progress-tracker-modal-progress-${part}"]`)!.textContent;
+				const shown = () => [text('title'), text('text')];
 
 				act(() => report({ completedIterations: 0 }));
-				expect(readout()).toBe('Strength (1 / 1) · → 2.00 DPS');
+				expect(shown()).toEqual(['Strength (1 / 1)', '→ 2.00 DPS']);
 				act(() => report({ completedIterations: 300, precisionError: 3.456 }));
-				expect(readout()).toBe('Strength (1 / 1) · ±3.456 → 2.00 DPS');
+				expect(shown()).toEqual(['Strength (1 / 1)', '±3.456 → 2.00 DPS']);
 				// The first of two steps, 300 of its 1,000 iterations done: 0.15 of the stat's 2,000.
 				expect(tracker()!.querySelector('[role="progressbar"]')!.getAttribute('aria-valuenow')).toBe('0.15');
 
@@ -834,15 +832,16 @@ describe('StatSweepDialog', () => {
 			try {
 				await openDialog();
 				await run();
-				const readout = () => tracker()!.querySelector('[data-testid="progress-tracker-modal-progress-title"]')!.textContent;
-				expect(readout()).toBe('Strength (1 / 2) · → 2.00 DPS');
+				const text = (part: 'title' | 'text') => tracker()!.querySelector(`[data-testid="progress-tracker-modal-progress-${part}"]`)!.textContent;
+				const shown = () => [text('title'), text('text')];
+				expect(shown()).toEqual(['Strength (1 / 2)', '→ 2.00 DPS']);
 
 				act(() => reportFirst({ completedIterations: 300, precisionError: 3.456 }));
-				expect(readout()).toBe('Strength (1 / 2) · ±3.456 → 2.00 DPS');
+				expect(shown()).toEqual(['Strength (1 / 2)', '±3.456 → 2.00 DPS']);
 				await act(async () => settleFirst(makeSweepLane(1000)));
 				// The second stat's first lane runs and has reported nothing.
 				expect(simulateLane).toHaveBeenCalledTimes(3);
-				expect(readout()).toBe('Agility (2 / 2) · → 2.00 DPS');
+				expect(shown()).toEqual(['Agility (2 / 2)', '→ 2.00 DPS']);
 
 				await act(async () => {
 					fireEvent.click(tracker()!.querySelector('[data-testid="progress-tracker-modal-cancel-btn"]')!);

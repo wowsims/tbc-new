@@ -1,1 +1,1 @@
-export { type PrecisionModel, PrecisionOptions, type PrecisionOptionsProps, type PrecisionText } from './PrecisionOptions';
+export { PrecisionOptions, type PrecisionOptionsProps } from './PrecisionOptions';

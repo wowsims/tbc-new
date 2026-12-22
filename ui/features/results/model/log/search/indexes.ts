@@ -17,7 +17,7 @@ const EMPTY: SortedInts = [];
 type TypeFilter = { kinds: ReadonlyArray<LogKind> } | { effect: DamageEffect } | { debug: true };
 
 // One row per token the Type filter offers. The dropdown lists these keys and matchType reads the
-// same rows, so a token cannot be offered without a matcher, or matched without being offered.
+// same rows.
 //
 // damage/heal/shield select an effect, not a kind: the 'damage' kind tags every damage-dealt line,
 // heals and shields included, so routing them through the kind index would make type:damage and
@@ -41,7 +41,7 @@ type TypeToken = keyof typeof TYPE_FILTERS;
 export const TYPE_SUGGESTIONS: ReadonlyArray<TypeToken> = Object.keys(TYPE_FILTERS) as Array<TypeToken>;
 
 // Parsed kinds no token reaches, each deliberately:
-//   'plain'       - the parser's fallback for a line it did not recognise; nothing to select on.
+//   'plain'       - the parser's fallback for a line it did not recognise, with nothing to select on.
 //   'damage'      - reached through the effect rows above, never through the kind index.
 //   'aura-stacks' - no token offers it, and filter values are picked rather than typed.
 // A new ParsedKind that is neither covered by a row above nor listed here stops compiling below,
@@ -53,7 +53,7 @@ type _UncoveredKinds = AssertNever<Exclude<ParsedKind, UnfilterableKind | Filter
 
 type NumericFilter = { min: number; minInclusive: boolean; max: number; maxInclusive: boolean };
 
-// Accepts 'a-b' ranges and '>', '>=', '<', '<=', '=' comparisons; a bare number is exact.
+// Accepts 'a-b' ranges and '>', '>=', '<', '<=', '=' comparisons. A bare number is exact.
 // The range separator and a negative sign are both '-', but the number pattern only stops
 // consuming at a non-digit, so '-5-10' still splits into -5 and 10.
 export function isNumericFilter(value: string): boolean {
@@ -399,7 +399,7 @@ export class LogIndex {
 			case 'outcome':
 				return this.outcomeIndex.get(value as Outcome) ?? EMPTY;
 			// Picked from the index's own key set, so the lookup is the whole match: a substring
-			// scan also matched every longer name containing this one ("Target 1" hit "Target 10").
+			// scan would also match every longer name containing this one ("Target 1" hits "Target 10").
 			case 'spell':
 				return this.spellIndex.get(value) ?? EMPTY;
 			case 'source':

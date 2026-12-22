@@ -1,7 +1,9 @@
+import i18n from '@i18n/config';
 import type { DpsLog } from '@sim/proto/combat_log';
 import { render } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import english from '../../../../../../assets/locales/en/translation.json';
 import { DpsTooltip } from './DpsTooltip';
 
 const log = (over: Partial<DpsLog> = {}) =>
@@ -24,6 +26,9 @@ const log = (over: Partial<DpsLog> = {}) =>
 	}) as unknown as DpsLog;
 
 describe('DpsTooltip', () => {
+	beforeAll(() => i18n.addResourceBundle('en', 'translation', english, true, true));
+	afterAll(() => i18n.removeResourceBundle('en', 'translation'));
+
 	it('heads with the timestamp and closes with the DPS at that point', () => {
 		const { container } = render(<DpsTooltip log={log()} />);
 		expect(container.querySelector('[data-testid="timeline-tooltip-header"]')!.textContent).toBe('8.50s');

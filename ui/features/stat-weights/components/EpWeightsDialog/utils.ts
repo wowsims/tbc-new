@@ -9,7 +9,7 @@ import { isSchoolHitStat, statSteps } from '../../model/stat_samples';
 import type { StatsTableColumn } from '../../model/stats_table';
 import type { EpColumn } from './types';
 
-/** One tooltip serves every anchor in the dialog; each anchor carries its own `data-tooltip-content`. */
+/** One tooltip serves every anchor in the dialog, and each anchor carries its own `data-tooltip-content`. */
 export const EP_TOOLTIP_ID = 'ep-weights-tooltip';
 
 export const statName = (stat: Stat | undefined): string => (stat !== undefined ? translateStat(stat) : '??');
@@ -19,13 +19,19 @@ export const statName = (stat: Stat | undefined): string => (stat !== undefined 
  * school's hit, percent for any other percent pseudo stat. ± for a stat run on both sides of the baseline, + for one run above it only. Undefined without a
  * run of the stat.
  */
-export const simulatedStepText = (stat: UnitStat, result: StatWeightsResult | null): string | undefined => {
+const simulatedStepText = (stat: UnitStat, result: StatWeightsResult | null): string | undefined => {
 	if (!result) return undefined;
 	const { below, above } = statSteps(stat, result);
 	if (above === 0) return undefined;
 	const sign = below !== 0 ? '±' : '+';
 	const percent = !stat.isStat() && !isSchoolHitStat(stat) && PseudoStat[stat.getPseudoStat()].includes('Percent');
 	return `${sign}${formatToNumber(above)}${percent ? '%' : ''}`;
+};
+
+/** The step of the last run, or empty before one. */
+export const statHelpLines = (stat: UnitStat, result: StatWeightsResult | null): string[] => {
+	const step = simulatedStepText(stat, result);
+	return step ? [i18n.t('sidebar.buttons.stat_weights.modal.simulated_step', { step })] : [];
 };
 
 /** The reference stat is read at render, so the tooltip follows a change of it. */

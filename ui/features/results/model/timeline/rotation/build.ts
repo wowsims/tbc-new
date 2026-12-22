@@ -1,13 +1,14 @@
 import { ResourceType } from '@generated/proto/spell';
-import { ActionId, buffAuraToSpellIdMap, resourceTypeToIcon } from '@sim/proto/action_id';
+import i18n from '@i18n/config';
+import { type ActionId, buffAuraToSpellIdMap, resourceTypeToIcon } from '@sim/proto/action_id';
 import type { AuraUptimeLog, CastLog, ResourceGroupLog } from '@sim/proto/combat_log';
-import { resourceNames } from '@sim/proto/names';
+import { resourceCssName, resourceNames } from '@sim/proto/names';
 import type { UnitMetrics } from '@sim/proto/sim_result';
-import { kebabCase } from '@sim/utils/format';
 
 import {
 	actionBucketKey,
 	AURA_AS_RESOURCE,
+	FILL_RESOURCES,
 	groupedAurasByAbility,
 	IDS_TO_GROUP_FOR_ROTATION,
 	makeRowKey,
@@ -42,8 +43,7 @@ function castOutcome(castLog: CastLog): CastOutcome {
 		case 'dodge':
 		case 'parry':
 			return 'miss';
-		// A pre-union BlockedCrit set both `block` and `crit`, and the old chain tested `block`
-		// first, so it read as partial rather than crit. Same for a plain block/glance.
+		// A blocked crit (`critical-block`) reads as partial rather than crit.
 		case 'block':
 		case 'glance':
 		case 'critical-block':
@@ -88,7 +88,7 @@ function auraItems(auraUptimeLogs: ReadonlyArray<AuraUptimeLog>, sharesRowWithCa
  * is 24px wide and the default zoom is 100px per second, so each cast inside the window draws over the
  * one before it.
  */
-export const STACK_WINDOW = 0.21;
+const STACK_WINDOW = 0.21;
 
 function castRowItems(castLogs: ReadonlyArray<CastLog>, mergedAuras: ReadonlyArray<Array<AuraUptimeLog>>, duration: number, showGcd: boolean): Array<RowItem> {
 	const items: Array<RowItem> = [];
@@ -138,12 +138,8 @@ function gcdRowItems(unit: UnitMetrics, duration: number): Array<RowItem> {
 }
 
 function resourceItems(resourceType: ResourceType, resourceLogs: Array<ResourceGroupLog>, duration: number): Array<ResourceItem> {
+	const display: ResourceDisplay = PERCENTAGE_RESOURCES.includes(resourceType) ? 'percent' : FILL_RESOURCES.includes(resourceType) ? 'fill' : 'number';
 	const startValue = (group: ResourceGroupLog): number => (group.maxValue == null ? resourceLogs[0].valueBefore : group.maxValue);
-	const display: ResourceDisplay = PERCENTAGE_RESOURCES.includes(resourceType)
-		? 'percent'
-		: resourceType == ResourceType.ResourceTypeEnergy || resourceType == ResourceType.ResourceTypeFocus
-			? 'fill'
-			: 'number';
 
 	return resourceLogs.map((group, i) => {
 		const start = group.timestamp;
@@ -213,7 +209,7 @@ export function buildRotationModel({ player, targets, duration, showGcd }: Build
 
 		const label = resourceNames.get(resourceType)!;
 		const icon = resourceTypeToIcon[resourceType];
-		const cssName = kebabCase(label);
+		const cssName = resourceCssName(resourceType);
 
 		const items: Array<RowItem> = resourceItems(resourceType, resourceLogs, duration);
 		addContentRow(section, {
@@ -238,7 +234,7 @@ export function buildRotationModel({ player, targets, duration, showGcd }: Build
 			key: makeRowKey(section.id, 'gcd', 'gcd'),
 			section: section.id,
 			height: ROW_HEIGHTS.gcd,
-			label: 'GCD',
+			label: i18n.t('results_tab.details.timeline.gcd'),
 			items,
 			maxRightUpTo: sortAndPrefixMax(items),
 		});
@@ -252,7 +248,7 @@ export function buildRotationModel({ player, targets, duration, showGcd }: Build
 			key: makeRowKey(section.id, 'aura', actionId.equalityKey()),
 			section: section.id,
 			height: ROW_HEIGHTS.aura,
-			label: IDS_TO_GROUP_FOR_ROTATION.includes(actionId.spellId) ? actionId.baseName : actionId.name,
+			label: IDS_TO_GROUP_FOR_ROTATION.includes(actionId.spellId) ? actionId.withoutTag().name : actionId.name,
 			actionId,
 			items,
 			maxRightUpTo: sortAndPrefixMax(items),
@@ -274,7 +270,7 @@ export function buildRotationModel({ player, targets, duration, showGcd }: Build
 			key: makeRowKey(section.id, 'cast', actionBucketKey(actionId)),
 			section: section.id,
 			height: ROW_HEIGHTS.cast,
-			label: grouped ? actionId.baseName : actionId.name,
+			label: grouped ? actionId.withoutTag().name : actionId.name,
 			actionId,
 			items,
 			maxRightUpTo: sortAndPrefixMax(items),
@@ -308,7 +304,7 @@ export function buildRotationModel({ player, targets, duration, showGcd }: Build
 		});
 
 		playerPets.forEach(({ pet, castsByAbility }) => {
-			const section = addSection(`pet:${pet.name}`, 'pet', pet.name, true, { label: pet.name, actionId: ActionId.fromPetName(pet.name) });
+			const section = addSection(`pet:${pet.name}`, 'pet', pet.name, true, { label: pet.name, actionId: pet.petActionId });
 			ORDERED_RESOURCE_TYPES.forEach(resourceType => addResourceRow(section, resourceType, pet.groupedResourceLogs[resourceType]));
 			addGcdRow(section, pet);
 			castsByAbility.forEach(castLogs => addCastRow(section, castLogs, buffsAndDebuffsById));
@@ -319,11 +315,11 @@ export function buildRotationModel({ player, targets, duration, showGcd }: Build
 	const playerCastKeys = new Set(playerCastsByAbility.map(casts => casts[0].actionId!.equalityKeyIgnoringTag()));
 	const buffsToShow = buffsById.filter(auraUptimeLogs => {
 		const actionId = auraUptimeLogs[0].actionId;
-		// The aura-as-resource test does not depend on the cast, but it sat inside the per-cast
-		// scan, so with no player casts at all it never ran. Kept that way here: this is a
-		// performance change, and correcting it would move rows.
+		// The aura-as-resource test does not depend on the cast, but with no player casts at all it
+		// never runs. Kept that way here: correcting it would move rows.
 		if (!actionId || playerCastKeys.size === 0) return true;
-		return !playerCastKeys.has(actionId.equalityKeyIgnoringTag()) && !auraAsResourceKeys.has(actionId.equalityKey());
+		const mapped = buffAuraToSpellIdMap[actionId.spellId] ?? actionId;
+		return !playerCastKeys.has(mapped.equalityKeyIgnoringTag()) && !auraAsResourceKeys.has(actionId.equalityKey());
 	});
 	if (buffsToShow.length > 0) {
 		const section = addSection('buffs', 'buffs', '', true, null);

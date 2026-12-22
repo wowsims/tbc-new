@@ -8,8 +8,7 @@ import type { StatSweepMetric } from '@sim/state/sim_store';
 import { distinct } from '@sim/utils/collections';
 import { formatToNumber } from '@sim/utils/format';
 import { BooleanPicker } from '@ui-kit/BooleanPicker';
-import { Button } from '@ui-kit/Button';
-import { ButtonGroup } from '@ui-kit/ButtonGroup';
+import { ToggleGroup } from '@ui-kit/ToggleGroup';
 import type { ChartData, ChartDataset, ChartOptions, Plugin } from 'chart.js';
 import { Suspense, useMemo } from 'react';
 
@@ -257,6 +256,7 @@ function options(series: ReadonlyArray<StatSweepSeries>, metric: StatSweepMetric
 export const StatSweepChart = ({ series, metric, metrics, onMetricChange, showSpread, onShowSpreadChange }: StatSweepChartProps) => {
 	const data = useMemo(() => ({ datasets: datasets(series, metric, showSpread) }) satisfies ChartData<'line', SweepDatum[]>, [series, metric, showSpread]);
 	const chartOptions = useMemo(() => options(series, metric), [series, metric]);
+	const metricOptions = useMemo(() => metrics.map(value => ({ value, label: metricLabel(value) })), [metrics]);
 	const hasPoints = series.some(run => run.points.length);
 	const label = metricLabel(metric);
 
@@ -264,30 +264,24 @@ export const StatSweepChart = ({ series, metric, metrics, onMetricChange, showSp
 	return (
 		<figure className="m-0 flex min-h-0 min-w-0 flex-1 flex-col gap-2">
 			<div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-				<ButtonGroup size="sm" aria-label={t('metric')} data-testid="stat-sweep-metric">
-					{metrics.map(value => (
-						<Button
-							key={value}
-							size="sm"
-							variant={metric === value ? 'primary' : 'outline-primary'}
-							aria-pressed={metric === value}
-							onClick={() => onMetricChange(value)}>
-							{metricLabel(value)}
-						</Button>
-					))}
-				</ButtonGroup>
+				<ToggleGroup<StatSweepMetric>
+					size="sm"
+					aria-label={t('metric')}
+					options={metricOptions}
+					value={metric}
+					onChange={onMetricChange}
+					testId="stat-sweep-metric"
+				/>
 				<BooleanPicker
-					modObject={null}
-					config={{
-						id: 'stat-sweep-show-spread',
-						label: t('show_spread'),
-						labelTooltip: t('show_spread_tooltip'),
-						value: showSpread,
-						onChange: onShowSpreadChange,
-					}}
+					id="stat-sweep-show-spread"
+					label={t('show_spread')}
+					labelTooltip={t('show_spread_tooltip')}
+					value={showSpread}
+					onChange={onShowSpreadChange}
+					testId="stat-sweep-show-spread"
 				/>
 			</div>
-			<div className="relative flex min-h-112 w-full min-w-0 flex-1 items-center justify-center">
+			<div className="relative flex min-h-112 w-full min-w-0 flex-1 items-center justify-center lg:min-h-64">
 				{hasPoints ? (
 					<Suspense>
 						<Line datasetIdKey="id" data={data} options={chartOptions} plugins={PLUGINS} />

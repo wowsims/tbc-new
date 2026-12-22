@@ -7,13 +7,12 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { DrStickySlotContext } from '../../DetailedResults/DrStickySlotContext';
-import { RotationView } from './RotationView';
+import { DrStickySlotContext } from '../../DetailedResults/context/DrStickySlotContext';
+import { RotationTrack } from './RotationTrack';
 
 vi.mock('@sim/state/subscriptions', async () => mockSubscriptions());
 
-// The row icon is `useActionId` plus `useWowheadDataset`; both are covered where they live, and
-// letting them run here would put a Wowhead fetch behind every row.
+// The row icon runs `useActionId`; letting it run here would put an icon fetch behind every row.
 vi.mock('./RotationRowIcon', () => ({ RotationRowIcon: () => <a data-testid="rotation-row-icon" /> }));
 
 const host = fakeHost({
@@ -71,7 +70,7 @@ const Wrapper = ({ children }: { children: ReactNode }) => {
 const mount = async (model = MODEL) => {
 	const view = render(
 		<Wrapper>
-			<RotationView model={model} active />
+			<RotationTrack model={model} active />
 		</Wrapper>,
 	);
 	const scroller = view.container.querySelector<HTMLElement>('[data-testid="rotation-scroller"]')!;
@@ -86,7 +85,7 @@ const mount = async (model = MODEL) => {
 
 const rowKeys = (container: HTMLElement) => [...container.querySelectorAll('[data-testid="rotation-row"]')].map(row => row.getAttribute('data-row-key'));
 
-describe('RotationView', () => {
+describe('RotationTrack', () => {
 	it('mounts the ordered rows between the two spacers, and only the items inside the track window', async () => {
 		const { container } = await mount();
 		expect(rowKeys(container)).toEqual(['header:player', 'cast:a', 'cast:b']);
@@ -112,10 +111,26 @@ describe('RotationView', () => {
 		expect(height()).toBe(61 * 32);
 
 		// Read in the render the click causes, not after the next frame: emptying the container even
-		// for one paint is what let the browser clamp scrollTop and jump the view.
+		// for one paint lets the browser clamp scrollTop and jump the view.
 		fireEvent.click(container.querySelector('[data-row-key="cast:20"] [data-testid="rotation-row-hide"]')!);
 		expect(container.querySelectorAll('[data-testid="rotation-row"]').length).toBeGreaterThan(0);
 		expect(height()).toBe(60 * 32);
+	});
+
+	it('mounts a window of a 5 minute fight, not every row and every cast', async () => {
+		const casts = Array.from({ length: 200 }, (_, index) => castItem(index * 1.5, index * 1.5 + 1));
+		const fight = rotationModel(
+			Array.from({ length: 80 }, (_, index) => castRow(`cast:${index}`, `Row ${index}`, casts)),
+			300,
+		);
+		const { container } = await mount(fight);
+
+		const rows = container.querySelectorAll('[data-testid="rotation-row"]');
+		expect(rows.length).toBeGreaterThan(20);
+		expect(rows.length).toBeLessThan(40);
+		// -6s..14s at the default zoom holds the casts that start from 0s to 13.5s.
+		expect(container.querySelectorAll('[data-row-key="cast:0"] [data-testid="rotation-item-cast"]')).toHaveLength(10);
+		expect(container.querySelectorAll('[data-testid="rotation-item-cast"]').length).toBeLessThan(400);
 	});
 
 	it('takes each row out of the order as its eye toggle is clicked, drops the emptied section, and brings them all back from the floating bar', async () => {
@@ -139,7 +154,7 @@ describe('RotationView', () => {
 		const item = container.querySelector('[data-row-key="cast:a"] [data-testid="rotation-item-cast"]')!;
 		fireEvent.mouseOver(item);
 		await settle();
-		expect(container.querySelector('[data-testid="timeline-hover-tooltip"]')!.textContent).toContain('Bolt from 0.00s');
+		expect(container.querySelector('[data-testid="timeline-hover-tooltip"]')!.textContent).toContain('results_tab.details.timeline.cast_tooltip.window');
 
 		fireEvent.mouseOver(container.querySelector('[data-testid="rotation-content"]')!);
 		await settle();
@@ -161,7 +176,7 @@ describe('RotationView', () => {
 		expect(rulerRow.style.getPropertyValue('--pps')).toBe(pane.style.getPropertyValue('--pps'));
 	});
 
-	it('renders nothing but its chrome without a model', async () => {
+	it('renders nothing but its own wrapper without a model', async () => {
 		const { container } = await mount(null as never);
 		expect(rowKeys(container)).toEqual([]);
 		expect(container.querySelector('[data-testid="rotation-ruler-track"]')).not.toBeNull();
