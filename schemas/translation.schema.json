@@ -11888,10 +11888,22 @@
 									"properties": {
 										"label": {
 											"type": "string"
+										},
+										"placeholder": {
+											"type": "string"
+										},
+										"empty": {
+											"type": "string"
+										},
+										"open": {
+											"type": "string"
+										},
+										"remove": {
+											"type": "string"
 										}
 									},
 									"additionalProperties": false,
-									"required": ["label"]
+									"required": ["label", "placeholder", "empty", "open", "remove"]
 								},
 								"range": {
 									"type": "string"

@@ -3344,7 +3344,11 @@
 				"title": "Stat Sweep",
 				"settings": "Settings",
 				"stats": {
-					"label": "Stats"
+					"label": "Stats",
+					"placeholder": "Select stat(s)",
+					"empty": "No stat matches",
+					"open": "Show all stats",
+					"remove": "Remove stat"
 				},
 				"range": "Range ± (points)",
 				"step": "Step (points)",

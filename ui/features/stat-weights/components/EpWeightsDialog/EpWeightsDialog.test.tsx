@@ -751,9 +751,7 @@ describe('EpWeightsDialog', () => {
 		});
 
 		const precisionButton = (mode: string) =>
-			[...popup().querySelectorAll<HTMLButtonElement>('[data-testid="ep-precision-options"] button')].find(
-				button => button.textContent === `common.precision.mode_${mode}`,
-			)!;
+			[...popup().querySelectorAll<HTMLButtonElement>('button')].find(button => button.textContent === `common.precision.mode_${mode}`)!;
 
 		// The sidebar's Target ± mode keeps the sim's fixed count in the store. An empty Iterations field runs that count,
 		// so the field shows it.
@@ -1060,7 +1058,8 @@ describe('EpWeightsDialog', () => {
 			settings.precision = { precisionMode: 'iterations', iterations: 4000, target: 0.02, maxIterationMultiplier: 4 };
 			renderDialog();
 
-			expect(popup().querySelector('[data-testid="ep-precision-options"], #ep-precision-iterations, #ep-precision-target')).toBeNull();
+			expect(popup().querySelector('#ep-precision-iterations, #ep-precision-target')).toBeNull();
+			expect(popup().textContent).not.toContain('common.precision.label');
 			await act(async () => {
 				fireEvent.click(calculate());
 			});

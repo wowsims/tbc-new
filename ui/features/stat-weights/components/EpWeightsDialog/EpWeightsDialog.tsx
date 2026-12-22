@@ -1,4 +1,4 @@
-import { PrecisionOptions, type PrecisionText } from '@features/components/PrecisionOptions';
+import { PrecisionOptions } from '@features/components/PrecisionOptions';
 import { showsEpRatios } from '@features/results/model/sim_results';
 import { runningReadout } from '@features/results/model/target_precision';
 import { ErrorOutcomeType, type StatWeightsResult } from '@generated/proto/api';
@@ -44,7 +44,7 @@ import { EpWeightsTable } from './EpWeightsTable';
 import { StatsType } from './types';
 import { buildEpColumns, EP_TOOLTIP_ID } from './utils';
 
-const precisionText: PrecisionText = key => i18n.t(`sidebar.buttons.stat_weights.precision.${key}`);
+const precisionText = (key: string) => i18n.t(`sidebar.buttons.stat_weights.precision.${key}`);
 
 export interface EpWeightsDialogProps {
 	open: boolean;
@@ -300,9 +300,8 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 							<EpReferenceOptions epStats={epStats} epReferenceStat={epReferenceStat} displayMetrics={displayMetrics} />
 							{powerTools && (
 								<PrecisionOptions
-									model={settings}
-									storeSubscribe={subscribeStatWeightsChange}
-									precisionMode={precision.precisionMode}
+									value={precision}
+									onChange={patch => settings.setPrecision(patch)}
 									defaultIterations={defaultIterations}
 									idPrefix="ep-precision"
 									text={precisionText}
