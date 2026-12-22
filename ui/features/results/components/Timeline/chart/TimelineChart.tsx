@@ -1,7 +1,9 @@
 import i18n from '@i18n/config';
 import type { CombatLog } from '@sim/proto/combat_log';
+import { usePortalContainer } from '@ui-kit/hooks/usePortalContainer';
 import type { Chart as ChartJS, ChartData, ChartOptions, Plugin } from 'chart.js';
 import { Suspense, useEffect, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
 
 import { Chart } from '../../../../../shared/lazy_charts';
 import { hasHover } from '../../../../../shared/pointer';
@@ -33,6 +35,7 @@ export const TimelineChart = ({ spec }: TimelineChartProps) => {
 
 	const canvasHost = useRef<HTMLDivElement>(null);
 	const { ref: tooltipRef, content: tip, show: showTip, moveTo: moveTip, hide: hideTip } = useHoverTooltip<{ spec: TooltipSpec; log: CombatLog }>(canvasHost);
+	const portalContainer = usePortalContainer();
 
 	const isSeriesVisible = (seriesId: string) => seriesVisible.current.get(seriesId) ?? seriesId !== THREAT_SERIES_ID;
 
@@ -135,6 +138,13 @@ export const TimelineChart = ({ spec }: TimelineChartProps) => {
 		if (!tipOpen) chartRef.current?.tooltip?.setActiveElements([], { x: 0, y: 0 });
 	}, [tipOpen]);
 
+	// Portalled as the kit's tooltip is: the content column stacks below the sidebar, which would cover it.
+	const tooltip = tip && (
+		<div ref={tooltipRef} data-testid="timeline-hover-tooltip" className="ui-timeline-hover-tooltip">
+			<ChartSeriesTooltip spec={tip.spec} log={tip.log} />
+		</div>
+	);
+
 	return (
 		<div data-testid="timeline-chart" className="m-auto flex h-full flex-col gap-2">
 			<ChartToolbar
@@ -174,11 +184,7 @@ export const TimelineChart = ({ spec }: TimelineChartProps) => {
 					{i18n.t('results_tab.details.timeline.chart_options.waiting_for_data')}
 				</div>
 			)}
-			{tip && (
-				<div ref={tooltipRef} data-testid="timeline-hover-tooltip" className="ui-timeline-hover-tooltip">
-					<ChartSeriesTooltip spec={tip.spec} log={tip.log} />
-				</div>
-			)}
+			{portalContainer ? createPortal(tooltip, portalContainer) : tooltip}
 		</div>
 	);
 };
