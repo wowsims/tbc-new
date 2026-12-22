@@ -1,7 +1,11 @@
 @layer components {
 	.ui-sim-title-trigger .ui-sim-link-content,
 	.ui-sim-title-popup .ui-sim-link-content {
-		@apply px-6;
+		@apply px-sidebar;
+	}
+
+	.ui-sim-title-trigger .ui-sim-link-title {
+		@apply max-lg:text-base;
 	}
 
 	.ui-sim-title-positioner[data-base-ui-inert],

@@ -1,5 +1,5 @@
-import { act, render } from '@testing-library/react';
 import { SidebarRegistry } from '@app/sidebar_registry';
+import { act, render } from '@testing-library/react';
 import { SidebarActionButton, SidebarDisabledContext } from '@ui-kit/SidebarActionButton';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 

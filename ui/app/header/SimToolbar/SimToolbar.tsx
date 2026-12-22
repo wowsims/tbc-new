@@ -20,7 +20,7 @@ export const SimToolbar = ({ sim, knownIssues, onOpenSettings }: SimToolbarProps
 	const outdatedNativeSim = useOutdatedNativeSim(sim);
 
 	return (
-		<>
+		<div className="ml-auto flex flex-nowrap items-end text-(length:--text-ui) font-bold" data-testid="sim-toolbar">
 			<ToolbarItem
 				className="text-link-danger"
 				testId="known-issues"
@@ -57,6 +57,6 @@ export const SimToolbar = ({ sim, knownIssues, onOpenSettings }: SimToolbarProps
 					tooltip="Newer version of simulator available for download"
 				/>
 			)}
-		</>
+		</div>
 	);
 };

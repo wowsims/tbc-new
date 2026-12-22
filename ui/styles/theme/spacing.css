@@ -51,7 +51,6 @@
 	--spacing-sticky-toolbar-w: calc(100% + var(--spacing-page) * 2);
 	--spacing-page-inset-w: calc(100% - 2 * var(--spacing-page));
 	--spacing-sim-header-plus: calc(var(--spacing-sim-header) + 1px);
-	--spacing-sim-header-minus: calc(var(--spacing-sim-header) - 1px);
 	--spacing-cr-icon-offset: calc(var(--spacing-cr-icon) + 20px);
 	--spacing-log-body-min-h: calc(100dvh - var(--spacing-sim-header) - var(--spacing-page) - var(--spacing-sim-dock));
 	--spacing-bulk-settings-max-h: calc(100dvh - var(--spacing-sim-header) - var(--spacing-page));
