@@ -59,7 +59,7 @@ describe('Storybook modules', () => {
 			.filter(file => /from ['"]vitest['"]/.test(read(file)))
 			.map(file => `${file.slice(UI.length + 1)} (imported by ${graph.get(file)!.slice(UI.length + 1)})`);
 
-		// The glob found the stories and fixtures. The floor is Forever's 100 once the story packages are in.
+		// Proves the globs matched. Forever's floor is 100: raise this to it with the story packages.
 		expect(STORYBOOK_ENTRIES.length).toBeGreaterThan(10);
 		expect(offenders).toEqual([]);
 	});

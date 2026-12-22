@@ -2,9 +2,9 @@ import { ItemQuality, ScalingItemProperties } from '@generated/proto/common';
 import type { UIEnchant, UIGem, UIItem } from '@generated/proto/ui';
 import { ActionId } from '@sim/proto/action_id';
 import { EquippedItem } from '@sim/proto/equipped_item';
-import { makeUIItem } from '@testing/storybook/fixtures/protos';
 
 import type { ItemData, ItemListType } from '../../../features/gear/types';
+import { makeUIItem } from './protos';
 
 export const wowheadIconUrl = (file: string) => `https://wow.zamimg.com/images/wow/icons/large/${file}.jpg`;
 

@@ -25,8 +25,9 @@ import type { Database } from '@sim/proto/database';
 import { EquippedItem } from '@sim/proto/equipped_item';
 import { Gear } from '@sim/proto/gear';
 import { REP_FACTION_NAMES } from '@sim/proto/names';
-import { CURRENT_ROTATION_SETUP, CURRENT_TALENT_SETUP } from '@testing/storybook/fixtures/bulk-compare';
-import { makeUIItem } from '@testing/storybook/fixtures/protos';
+
+import { CURRENT_ROTATION_SETUP, CURRENT_TALENT_SETUP } from './bulk-compare';
+import { makeUIItem } from './protos';
 
 export const BOTANICA = 3847;
 export const MECHANAR = 3849;
