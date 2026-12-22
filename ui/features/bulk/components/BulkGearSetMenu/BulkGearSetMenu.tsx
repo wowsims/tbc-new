@@ -75,7 +75,7 @@ export const BulkGearSetMenuView = ({ presets, saved, disabled }: BulkGearSetMen
 					<Icon name="caret-down" />
 				</>
 			}
-			triggerRender={<Button variant="outline-field" size="sm" className="max-w-44 min-w-0 gap-2 data-custom:text-muted" />}
+			triggerRender={<Button variant="outline-field" size="sm" className="flex max-w-44 min-w-0 items-center gap-2 data-custom:text-muted" />}
 			triggerProps={{
 				'aria-label': i18n.t('bulk_tab.gear_strip.sets.label', { name }),
 				'data-testid': 'bulk-gear-set-menu',

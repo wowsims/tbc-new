@@ -67,7 +67,7 @@ export const BuildBundlesView = ({
 					}}
 				/>
 				<Button ref={newBundleRef} variant="outline-primary" size="sm" className="justify-self-start" onClick={onNew} data-testid="bulk-bundle-new">
-					<Icon name="plus" />
+					<Icon name="plus" className="mr-1" />
 					{i18n.t('bulk_tab.builds.bundles.new')}
 				</Button>
 				{dialog}
@@ -84,7 +84,7 @@ export const BuildBundlesView = ({
 				/>
 				{!enchantPicks.length && (
 					<Button variant="outline-primary" size="sm" className="justify-self-start" onClick={onNewEnchantPreset}>
-						<Icon name="plus" />
+						<Icon name="plus" className="mr-1" />
 						{i18n.t('bulk_tab.settings.enchant_presets.new')}
 					</Button>
 				)}

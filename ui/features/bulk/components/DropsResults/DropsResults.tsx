@@ -207,7 +207,7 @@ const DropsBaselineNote = ({ gems, onEquip }: DropsBaselineNoteProps) => (
 		<Icon name={gems === 'regemmed' ? 'circle-info' : 'triangle-exclamation'} className={clsx('mr-1', gems !== 'regemmed' && 'text-warning')} />
 		{t(`baseline_gems.${gems}`)}{' '}
 		{onEquip && (
-			<Button variant="link" size="sm" className="p-0" data-testid="drops-baseline-equip" onClick={onEquip}>
+			<Button variant="link" className="align-baseline" data-testid="drops-baseline-equip" onClick={onEquip}>
 				{t('baseline_gems.equip')}
 			</Button>
 		)}
