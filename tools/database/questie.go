@@ -26,13 +26,15 @@ import (
 // sourceVersions pins the release.
 
 const (
+	AllTheThingsFile   = "allthethings_db.json"
 	QuestieFile        = "questie_db.json"
 	sourceVersionsFile = "source_versions.json"
 )
 
 // The version of each outside item source the committed files under assets/db_inputs come from.
 type sourceVersions struct {
-	Questie string `json:"questie"` // A QuestieDB release, without its "v".
+	Questie      string `json:"questie"`      // A QuestieDB release, without its "v".
+	AllTheThings string `json:"allTheThings"` // A commit.
 }
 
 // The vendors whose goods become sources. QuestieDB also lists the honor, arena and token vendors, and test vendors
@@ -46,7 +48,7 @@ var questieVendors = []int32{
 // The names of quests that never went live.
 var questieUnusedQuest = regexp.MustCompile(`^BETA |<NYI>|^Lee's Ultimate Test Quest|\(123\)aa$`)
 
-// Rewrites the item sources QuestieDB gives, from its pinned release.
+// Rewrites the item sources QuestieDB and AllTheThings give, from their pinned versions.
 func UpdateSources(inputsDir string) error {
 	var pinned sourceVersions
 	versionsPath := filepath.Join(inputsDir, sourceVersionsFile)
@@ -65,9 +67,30 @@ func UpdateSources(inputsDir string) error {
 	if err != nil {
 		return fmt.Errorf("QuestieDB release %s: %w", pinned.Questie, err)
 	}
-	file := filepath.Join(inputsDir, QuestieFile)
-	if err := checkItemCount(file, db); err != nil {
+	if err := writeSources(filepath.Join(inputsDir, QuestieFile), db); err != nil {
 		return fmt.Errorf("QuestieDB release %s: %w", pinned.Questie, err)
+	}
+
+	files, err := readAllTheThingsFiles(pinned.AllTheThings)
+	if err != nil {
+		return fmt.Errorf("AllTheThings commit %s: %w", pinned.AllTheThings, err)
+	}
+	allTheThings, err := parseAllTheThings(files)
+	if err != nil {
+		return fmt.Errorf("AllTheThings commit %s: %w", pinned.AllTheThings, err)
+	}
+	if db, err = allTheThings.database(reader); err != nil {
+		return fmt.Errorf("AllTheThings commit %s: %w", pinned.AllTheThings, err)
+	}
+	if err := writeSources(filepath.Join(inputsDir, AllTheThingsFile), db); err != nil {
+		return fmt.Errorf("AllTheThings commit %s: %w", pinned.AllTheThings, err)
+	}
+	return nil
+}
+
+func writeSources(file string, db *WowDatabase) error {
+	if err := checkItemCount(file, db); err != nil {
+		return err
 	}
 	db.WriteJson(file)
 	return nil
@@ -187,36 +210,67 @@ func (r *questieReader) questSource(id int) (*proto.UIItemSource, error) {
 	}}}, nil
 }
 
-// Nil for an NPC questieVendors leaves out.
-func (r *questieReader) vendorSource(id int) (*proto.UIItemSource, error) {
-	if !slices.Contains(questieVendors, int32(id)) {
-		return nil, nil
-	}
+// A zone QuestieDB gives the NPCs of one part of Blackrock Depths, and which the game files do not have.
+const questieShadowforgeCity, blackrockDepths = 1585, 1584
+
+// An NPC with its zone, and the side it is friendly to. Nil for one with no row.
+func (r *questieReader) readNpc(id int) (*proto.UINPC, proto.Faction, error) {
 	npc, err := r.npcs.row(id)
-	if err != nil {
-		return nil, err
-	}
-	if npc == nil {
-		return nil, fmt.Errorf("QuestieDB has no NPC %d", id)
+	if err != nil || npc == nil {
+		return nil, proto.Faction_Unknown, err
 	}
 	name, err := npc.text(r.npcName)
 	if err != nil {
-		return nil, err
+		return nil, proto.Faction_Unknown, err
 	}
 	zone, err := npc.integer(r.npcZone)
 	if err != nil {
-		return nil, err
+		return nil, proto.Faction_Unknown, err
+	}
+	if zone == questieShadowforgeCity {
+		zone = blackrockDepths
 	}
 	friendlyTo, err := npc.text(r.npcFriendlyTo)
 	if err != nil {
+		return nil, proto.Faction_Unknown, err
+	}
+	return &proto.UINPC{Id: int32(id), Name: name, ZoneId: int32(zone)}, questieNpcFaction(friendlyTo), nil
+}
+
+// Nil for an NPC with no row.
+func (r *questieReader) vendorSource(id int) (*proto.UIItemSource, error) {
+	npc, faction, err := r.readNpc(id)
+	if err != nil || npc == nil {
 		return nil, err
 	}
 	return &proto.UIItemSource{Source: &proto.UIItemSource_SoldBy{SoldBy: &proto.SoldBySource{
-		NpcId:   int32(id),
-		NpcName: name,
-		ZoneId:  int32(zone),
-		Faction: questieNpcFaction(friendlyTo),
+		NpcId:   npc.Id,
+		NpcName: npc.Name,
+		ZoneId:  npc.ZoneId,
+		Faction: faction,
 	}}}, nil
+}
+
+// Nil for an NPC questieVendors leaves out.
+func (r *questieReader) listedVendorSource(id int) (*proto.UIItemSource, error) {
+	if !slices.Contains(questieVendors, int32(id)) {
+		return nil, nil
+	}
+	source, err := r.vendorSource(id)
+	if err == nil && source == nil {
+		err = fmt.Errorf("QuestieDB has no NPC %d", id)
+	}
+	return source, err
+}
+
+// Whether QuestieDB has the item and lists no vendor for it.
+func (r *questieReader) unsold(id int) (bool, error) {
+	item, err := r.items.row(id)
+	if err != nil || item == nil {
+		return false, err
+	}
+	vendors, err := item.ids(r.vendors)
+	return len(vendors) == 0, err
 }
 
 // Every item QuestieDB lists a reward quest or one of questieVendors for, as Quest and SoldBy sources.
@@ -234,7 +288,7 @@ func (r *questieReader) database() (*WowDatabase, error) {
 		for _, kind := range []struct {
 			index  int
 			source func(int) (*proto.UIItemSource, error)
-		}{{r.questRewards, r.questSource}, {r.vendors, r.vendorSource}} {
+		}{{r.questRewards, r.questSource}, {r.vendors, r.listedVendorSource}} {
 			ids, err := item.ids(kind.index)
 			if err != nil {
 				return nil, err
@@ -284,12 +338,17 @@ func AppendQuestieSources(db, questie *WowDatabase, areaNames map[int32]string) 
 	}
 }
 
-// Adds the row of each quest's and vendor's zone and of each vendor, from the sources of from's items, that the UI
-// database lacks.
-func AddQuestieZonesAndNpcs(db, from *WowDatabase, areaNames map[int32]string) {
+// Adds the row of each zone and NPC the sources of from's items name that the UI database lacks. npcs has the rows of
+// the dropping NPCs.
+func AddSourceZonesAndNpcs(db, from *WowDatabase, npcs map[int32]*proto.UINPC, areaNames map[int32]string) {
 	addZone := func(id int32) {
 		if _, ok := db.Zones[id]; id > 0 && !ok {
 			db.Zones[id] = &proto.UIZone{Id: id, Name: areaNames[id]}
+		}
+	}
+	addNpc := func(npc *proto.UINPC) {
+		if _, ok := db.Npcs[npc.GetId()]; npc != nil && !ok {
+			db.Npcs[npc.Id] = npc
 		}
 	}
 	for _, item := range from.Items {
@@ -297,9 +356,11 @@ func AddQuestieZonesAndNpcs(db, from *WowDatabase, areaNames map[int32]string) {
 			addZone(source.GetQuest().GetZoneId())
 			if soldBy := source.GetSoldBy(); soldBy != nil {
 				addZone(soldBy.ZoneId)
-				if _, ok := db.Npcs[soldBy.NpcId]; !ok {
-					db.Npcs[soldBy.NpcId] = &proto.UINPC{Id: soldBy.NpcId, Name: soldBy.NpcName, ZoneId: soldBy.ZoneId}
-				}
+				addNpc(&proto.UINPC{Id: soldBy.NpcId, Name: soldBy.NpcName, ZoneId: soldBy.ZoneId})
+			}
+			if drop := source.GetDrop(); drop != nil {
+				addZone(drop.ZoneId)
+				addNpc(npcs[drop.NpcId])
 			}
 		}
 	}

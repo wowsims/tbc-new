@@ -47,6 +47,8 @@ const sourceOpensTo = (source: UIItemSource, faction: Faction): boolean => {
 			return opensTo(source.source.soldBy.faction, faction);
 		case 'rep':
 			return opensTo(source.source.rep.factionId, faction);
+		case 'pvp':
+			return opensTo(source.source.pvp.faction, faction);
 		default:
 			return true;
 	}

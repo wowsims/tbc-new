@@ -54,6 +54,7 @@ const quest = (faction: Faction) => UIItemSource.create({ source: { oneofKind: '
 const soldBy = (faction: Faction) => UIItemSource.create({ source: { oneofKind: 'soldBy', soldBy: { npcId: 1, npcName: 'v', faction, zoneId: 3714 } } });
 const rep = (factionId: Faction) =>
 	UIItemSource.create({ source: { oneofKind: 'rep', rep: { repFactionId: RepFaction.RepFactionSporeggar, repLevel: 0, factionId } } });
+const rankGear = (faction: Faction) => UIItemSource.create({ source: { oneofKind: 'pvp', pvp: { honorGear: true, season: 0, faction } } });
 const crafted = () => UIItemSource.create({ source: { oneofKind: 'crafted', crafted: { profession: Profession.Blacksmithing, spellId: 0 } } });
 
 // Every database item carries a base scaling entry, here at the item's own item level.
@@ -275,15 +276,16 @@ describe('dropsPhaseItems', () => {
 });
 
 describe('dropsFactionItems', () => {
-	it('keeps an Alliance player off Horde-only items and Horde quest, vendor and reputation sources', () => {
+	it('keeps an Alliance player off Horde-only items and Horde quest, vendor, reputation and PvP sources', () => {
 		const HORDE_ONLY = item({ id: 1, name: 'H', factionRestriction: UIItem_FactionRestriction.HORDE_ONLY });
 		const MIXED = item({ id: 2, name: 'M', sources: [quest(Faction.Horde), rep(Faction.Horde), soldBy(Faction.Alliance)] });
 		const HORDE_QUEST_ONLY = item({ id: 3, name: 'Q', sources: [quest(Faction.Horde)] });
 		const HORDE_REP_ONLY = item({ id: 4, name: 'R', sources: [rep(Faction.Horde)] });
+		const HORDE_RANK_GEAR = item({ id: 7, name: 'RG', sources: [rankGear(Faction.Horde)] });
 		const NEUTRAL = item({ id: 5, name: 'N', sources: [quest(Faction.Unknown), rep(Faction.Unknown), crafted(), dropSource(3714, 16807)] });
 		const ALLIANCE_ONLY = item({ id: 6, name: 'A', factionRestriction: UIItem_FactionRestriction.ALLIANCE_ONLY });
 		expect(
-			dropsFactionItems([HORDE_ONLY, MIXED, HORDE_QUEST_ONLY, HORDE_REP_ONLY, NEUTRAL, ALLIANCE_ONLY], Faction.Alliance).map(i => [
+			dropsFactionItems([HORDE_ONLY, MIXED, HORDE_QUEST_ONLY, HORDE_REP_ONLY, HORDE_RANK_GEAR, NEUTRAL, ALLIANCE_ONLY], Faction.Alliance).map(i => [
 				i.id,
 				i.sources.length,
 			]),

@@ -1,13 +1,17 @@
 import { Profession } from '@generated/proto/common';
 import { DungeonDifficulty, type RepFaction, type UIItem, type UIItemSource } from '@generated/proto/ui';
 import i18n from '@i18n/config';
+import { translatePvpSource } from '@i18n/localization';
 import type { Database } from '@sim/proto/database';
 import { professionNames, REP_FACTION_NAMES } from '@sim/proto/names';
 import { isRaidZone } from '@sim/proto/raids';
 import { pushTo } from '@sim/utils/collections';
 
-/** Raids, Dungeons and World drops share the `drop:` leaf keys. A boss drops other loot in a Heroic dungeon, so those have `heroic:` keys. */
-export type DropsCategory = 'drop_dungeon' | 'drop_heroic' | 'drop_raid' | 'drop_world' | 'quest' | 'crafted' | 'rep' | 'soldBy';
+/**
+ * Raids, Dungeons and a world drop with no zone share the `drop:` leaf keys. A boss drops other loot in a Heroic dungeon,
+ * so those have `heroic:` keys, and a drop out in a zone has a `world:` key.
+ */
+export type DropsCategory = 'drop_dungeon' | 'drop_heroic' | 'drop_raid' | 'drop_world' | 'quest' | 'crafted' | 'rep' | 'soldBy' | 'pvp';
 
 export interface DropsNames {
 	zone: (id: number) => string | null;
@@ -21,10 +25,16 @@ export const dropsNamesOf = (db: Database): DropsNames => ({
 	faction: id => REP_FACTION_NAMES[id as RepFaction] ?? null,
 });
 
-const CATEGORIES: readonly DropsCategory[] = ['drop_raid', 'drop_heroic', 'drop_dungeon', 'drop_world', 'quest', 'crafted', 'rep', 'soldBy'];
+const CATEGORIES: readonly DropsCategory[] = ['drop_raid', 'drop_heroic', 'drop_dungeon', 'drop_world', 'quest', 'crafted', 'rep', 'soldBy', 'pvp'];
+const DROP_KIND_DIFFICULTY: ReadonlyMap<string, DungeonDifficulty> = new Map([
+	['drop', DungeonDifficulty.DifficultyNormal],
+	['heroic', DungeonDifficulty.DifficultyHeroic],
+	['world', DungeonDifficulty.DifficultyUnknown],
+]);
 const WORLD_DROP_KEY = 'drop:0:other:World Drop';
 const OTHER_QUEST_KEY = 'quest:other';
 const BADGE_KEY = 'soldBy:badge';
+const HONOR_GEAR_KEY = 'pvp:honor';
 
 // The vendors Drops knows, by what they charge. Their zone would only read "Shattrath City".
 const VENDOR_NAMES: Record<string, string> = { badge: 'Badge of Justice', sunmote: 'Sunmote' };
@@ -36,12 +46,18 @@ const VENDOR_BY_NPC: ReadonlyMap<number, string> = new Map([
 
 const t = (key: string, options: Record<string, string> = {}) => i18n.t(`bulk_tab.drops.sources.${key}`, options);
 
-/** The leaf key a source counts under, or null for a vendor Drops does not know and for a source with nothing to key on. */
+const dropKind = (zoneId: number, difficulty: DungeonDifficulty): string => {
+	const category = dropCategory(zoneId, difficulty);
+	if (category === 'drop_heroic') return 'heroic';
+	return category === 'drop_world' && zoneId > 0 ? 'world' : 'drop';
+};
+
+/** The leaf key a source counts under, or null for a vendor Drops does not know, for level 60 PvP gear and for a source with nothing to key on. */
 const dropsSourceKey = (source: UIItemSource, names: DropsNames): string | null => {
 	switch (source.source.oneofKind) {
 		case 'drop': {
 			const { zoneId, npcId, otherName, difficulty } = source.source.drop;
-			const kind = dropCategory(zoneId, difficulty) === 'drop_heroic' ? 'heroic' : 'drop';
+			const kind = dropKind(zoneId, difficulty);
 			if (npcId > 0) return `${kind}:${zoneId}:${npcId}`;
 			return otherName ? `${kind}:${zoneId}:other:${otherName}` : null;
 		}
@@ -56,6 +72,11 @@ const dropsSourceKey = (source: UIItemSource, names: DropsNames): string | null 
 		case 'soldBy': {
 			const vendor = VENDOR_BY_NPC.get(source.source.soldBy.npcId);
 			return vendor ? `soldBy:${vendor}` : null;
+		}
+		case 'pvp': {
+			const { honorGear, season } = source.source.pvp;
+			if (honorGear) return HONOR_GEAR_KEY;
+			return season > 0 ? `pvp:${season}` : null;
 		}
 		default:
 			return null;
@@ -72,22 +93,22 @@ export const dropsItemSourceKeys = (item: UIItem, names: DropsNames): string[] =
 	return [...keys];
 };
 
-/** A raid's drops carry the difficulty of a normal dungeon, so the zone tells a raid, not the difficulty. */
+/** A raid's drops carry the difficulty of a normal dungeon, so the zone tells a raid, not the difficulty. A drop out in a zone has none. */
 export const dropCategory = (zoneId: number, difficulty: DungeonDifficulty): DropsCategory => {
 	if (isRaidZone(zoneId)) return 'drop_raid';
-	if (!(zoneId > 0)) return 'drop_world';
+	if (!(zoneId > 0) || difficulty === DungeonDifficulty.DifficultyUnknown) return 'drop_world';
 	return difficulty === DungeonDifficulty.DifficultyHeroic ? 'drop_heroic' : 'drop_dungeon';
 };
 
 const keyKind = (key: string): string => key.slice(0, key.indexOf(':'));
 
-/** Whether the key names a drop, on either difficulty. */
-export const isDropKey = (key: string): boolean => ['drop', 'heroic'].includes(keyKind(key));
+/** Whether the key names a drop, on either difficulty or out in the world. */
+export const isDropKey = (key: string): boolean => DROP_KIND_DIFFICULTY.has(keyKind(key));
 
-const keyCategory = (key: string): DropsCategory =>
-	isDropKey(key)
-		? dropCategory(dropsZoneId(key), keyKind(key) === 'heroic' ? DungeonDifficulty.DifficultyHeroic : DungeonDifficulty.DifficultyNormal)
-		: (keyKind(key) as DropsCategory);
+const keyCategory = (key: string): DropsCategory => {
+	const difficulty = DROP_KIND_DIFFICULTY.get(keyKind(key));
+	return difficulty === undefined ? (keyKind(key) as DropsCategory) : dropCategory(dropsZoneId(key), difficulty);
+};
 
 // A dungeon and its bosses have a key for each difficulty, so the Heroic one says which it is.
 const difficultyName = (kind: string, name: string): string => (kind === 'heroic' ? t('heroic_zone', { zone: name }) : name);
@@ -106,7 +127,8 @@ export const dropsSourceLabel = (key: string, names: DropsNames): DropsSourceLab
 	const id = Number(first);
 	switch (category) {
 		case 'drop':
-		case 'heroic': {
+		case 'heroic':
+		case 'world': {
 			const detail = id > 0 ? zoneLabel(category, id, names) : t('categories.drop_world');
 			if (second === 'other') return { label: key === WORLD_DROP_KEY ? t('world_drop') : key.slice(`${category}:${first}:other:`.length), detail };
 			return { label: names.npc(Number(second)) ?? `#${second}`, detail };
@@ -117,6 +139,8 @@ export const dropsSourceLabel = (key: string, names: DropsNames): DropsSourceLab
 			return { label: professionNames.get(id as Profession) ?? String(id), detail: categoryLabel() };
 		case 'rep':
 			return { label: names.faction(id) ?? String(id), detail: categoryLabel() };
+		case 'pvp':
+			return { label: translatePvpSource({ honorGear: key === HONOR_GEAR_KEY, season: key === HONOR_GEAR_KEY ? 0 : id }), detail: categoryLabel() };
 		default:
 			return { label: t(`vendors.${first}`), detail: categoryLabel() };
 	}
@@ -129,7 +153,7 @@ export const dropsSourceText = (key: string, names: DropsNames): string => {
 };
 
 export interface DropsSourceNode {
-	/** A category ('drop_dungeon'), a drop zone ('drop:<zoneId>' or 'heroic:<zoneId>') or a leaf key. */
+	/** A category ('drop_dungeon'), a drop zone ('drop:<zoneId>', 'heroic:<zoneId>' or 'world:<zoneId>') or a leaf key. */
 	key: string;
 	label: string;
 	/** Items under the node, each once. */
@@ -140,14 +164,14 @@ export interface DropsSourceNode {
 }
 
 export interface DropsZoneGroup {
-	/** The key prefix: drop, heroic, quest, soldBy, crafted or rep. */
+	/** The key prefix: drop, heroic, world, quest, soldBy, crafted, rep or pvp. */
 	sourceType: string;
-	/** English: the zone, the profession, the faction or what the vendor charges. */
+	/** English: the zone, the profession, the faction, what the vendor charges, the arena season or 'Honor gear'. */
 	name: string;
 	keys: string[];
 }
 
-/** The keys grouped by zone (drop, heroic and quest keys), profession, faction or vendor, in key order. A zoneless key reads as World or Other. */
+/** The keys grouped by zone (drop, heroic, world and quest keys), profession, faction, vendor or PvP gear, in key order. A zoneless key reads as World or Other. */
 export const dropsZoneGroups = (keys: readonly string[], names: DropsNames): DropsZoneGroup[] => {
 	const groups = new Map<string, DropsZoneGroup>();
 	for (const key of keys) {
@@ -157,6 +181,7 @@ export const dropsZoneGroups = (keys: readonly string[], names: DropsNames): Dro
 		if (sourceType === 'crafted') name = Profession[id] ?? String(id);
 		else if (sourceType === 'rep') name = names.faction(id) ?? String(id);
 		else if (sourceType === 'soldBy') name = VENDOR_NAMES[first] ?? first;
+		else if (sourceType === 'pvp') name = key === HONOR_GEAR_KEY ? 'Honor gear' : `Arena season ${first}`;
 		else if (!(id > 0)) name = sourceType === 'drop' ? 'World' : 'Other';
 		else name = `${names.zone(id) ?? id}${sourceType === 'heroic' ? ' (Heroic)' : ''}`;
 		const groupKey = `${sourceType}:${first}`;
@@ -167,7 +192,7 @@ export const dropsZoneGroups = (keys: readonly string[], names: DropsNames): Dro
 	return [...groups.values()];
 };
 
-/** The zone of a drop key ('drop:<zoneId>', 'heroic:<zoneId>' and the leaves under them), 0 for a drop with no zone. */
+/** The zone of a drop key ('drop:<zoneId>', 'heroic:<zoneId>', 'world:<zoneId>' and the leaves under them), 0 for a drop with no zone. */
 export const dropsZoneId = (key: string): number => Number(key.split(':')[1]);
 
 // Ties go by key, so siblings that share a label keep one order whatever items the tree is built from.

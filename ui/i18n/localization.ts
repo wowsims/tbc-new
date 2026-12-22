@@ -12,7 +12,7 @@ import {
 	WeaponType,
 } from '@generated/proto/common';
 import { ResourceType } from '@generated/proto/spell';
-import { RaidFilterOption, SourceFilterOption } from '@generated/proto/ui';
+import { type PvpSource, RaidFilterOption, SourceFilterOption } from '@generated/proto/ui';
 import { BulkSimItemSlot } from '@sim/bulk/utils';
 import { LaunchStatus } from '@sim/constants/other';
 import { PresetConfigurationCategory } from '@sim/constants/preset_categories';
@@ -141,6 +141,12 @@ export const translateResourceType = (resourceType: ResourceType): string => {
 	return i18n.t(`common.resource_types.${resourceTypeI18nKeys[resourceType] || ResourceType[resourceType].toLowerCase()}`, {
 		defaultValue: ResourceType[resourceType],
 	});
+};
+
+/** The arena season or the honor gear a PvP source names, or PVP alone for the rest. */
+export const translatePvpSource = ({ honorGear, season }: Pick<PvpSource, 'honorGear' | 'season'>): string => {
+	if (season > 0) return i18n.t(`common.sources.${honorGear ? 'season_honor_gear' : 'arena_season'}`, { season });
+	return i18n.t(`common.sources.${honorGear ? 'honor_gear' : 'pvp'}`);
 };
 
 export const translateItemQuality = (itemQuality: ItemQuality): string => {

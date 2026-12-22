@@ -1,6 +1,6 @@
 ---
 name: wowsims-db-pipeline
-description: "Use when WoWSims TBC work runs or repairs the generators behind committed game files data: make db, make ptrdb, make spellstore, make spelldata-check, make go-to-ts, db2tool, gen_db and its -gen modes, gen_spelldata, base_stats_parser.py; the local tools/database/wowsims.db and which extraction wrote it; regenerating db.json, db.bin, leftover_db.json, the generated item and enchant effect files or the class spell tables; an item, gem or enchant that is missing from the gear picker or lands in leftover_db (ItemAllowList, EnchantAllowList, EnchantDenyList, the simmable filters); an item's bonus against creature types (the versus mob type fold, mob_types), its effect stats or bind type; an item's sources (drops, quests, reputation, crafting, vendors, tier tokens: AtlasLoot, QuestieDB, source_versions.json); the numbered .sql overrides; or the Update Items workflow. Use it too when gen_db dies on a Field_ column, db.bin stays behind db.json, or a regeneration moves rows nobody asked for. Reading a spell row is wowsims-spell-store; class spell tables are wowsims-spells; item and consumable effects are wowsims-consumables-items; tests and .results are wowsims-testing."
+description: "Use when WoWSims TBC work runs or repairs the generators behind committed game files data: make db, make ptrdb, make spellstore, make spelldata-check, make go-to-ts, db2tool, gen_db and its -gen modes, gen_spelldata, base_stats_parser.py; the local tools/database/wowsims.db and which extraction wrote it; regenerating db.json, db.bin, leftover_db.json, the generated item and enchant effect files or the class spell tables; an item, gem or enchant that is missing from the gear picker or lands in leftover_db (ItemAllowList, EnchantAllowList, EnchantDenyList, the simmable filters); an item's bonus against creature types (the versus mob type fold, mob_types), its effect stats or bind type; an item's sources (drops, quests, reputation, crafting, vendors, arena and honor gear, world drops, tier tokens: AtlasLoot, QuestieDB, AllTheThings, source_versions.json); the numbered .sql overrides; or the Update Items workflow. Use it too when gen_db dies on a Field_ column, db.bin stays behind db.json, or a regeneration moves rows nobody asked for. Reading a spell row is wowsims-spell-store; class spell tables are wowsims-spells; item and consumable effects are wowsims-consumables-items; tests and .results are wowsims-testing."
 ---
 
 # wowsims-db-pipeline
@@ -29,8 +29,10 @@ on the parent tree first: it must leave `git status` clean. Text here follows `w
 | `assets/db_inputs/`                            | the inputs `gen_db` reads; `dbc/` beside them is its gitignored scratch dump                    |
 | `assets/db_inputs/atlasloot_db.json`           | the drops, zones and NPCs, and the reputation and crafting sources AtlasLoot lists              |
 | `assets/db_inputs/questie_db.json`             | the quest and vendor sources, written by `gen_db -gen=sources`                                  |
-| `assets/db_inputs/source_versions.json`        | the QuestieDB release `questie_db.json` comes from                                              |
+| `assets/db_inputs/allthethings_db.json`        | the sources of the items nothing else reaches, written by `gen_db -gen=sources`                 |
+| `assets/db_inputs/source_versions.json`        | the QuestieDB release and the AllTheThings commit the two files come from                       |
 | `tools/database/questie.go`                    | reads a QuestieDB release and adds its sources to the items                                     |
+| `tools/database/allthethings.go`               | reads an AllTheThings commit's TBC files, with the Lua reader in `allthethings_lua.go`          |
 | `tools/database/overrides/tier_tokens.go`      | the tier tokens and the sets whose pieces they buy, by hand; `tools/database/tier_tokens.go`    |
 | `assets/database/db.json`, `db.bin`            | one `proto.UIDatabase` written twice by `gen_db`; the sim embeds the binary, the UI the JSON    |
 | `assets/database/leftover_db.json`, `.bin`     | the items, gems and enchants the simmable filters leave out, for import and the SIML catalog    |
@@ -59,7 +61,7 @@ on the parent tree first: it must leave `git status` clean. Text here follows `w
 ```
 go run ./tools/database/gen_spelldata                        # every sim/<class>/spell_data_auto_gen.go and the store
 go run tools/database/gen_db/*.go -outDir=./assets -gen=db   # db.json, db.bin, leftover_db, effect files, talents
-go run ./tools/database/gen_db -outDir=assets -gen=sources   # questie_db.json, from the release source_versions.json pins
+go run ./tools/database/gen_db -outDir=assets -gen=sources   # questie_db.json and allthethings_db.json, from the versions source_versions.json pins
 go run ./tools/database/gen_spelldata -check                 # make spelldata-check: names drifted store files
 go run ./tools/database/gen_db -gen=go-to-ts                 # the TS copies in AUTO_GEN_FILES_TS
 python3 tools/base_stats_parser.py && gofmt -w sim/core/base_stats_auto_gen.go   # from basestats/
@@ -89,7 +91,8 @@ this order:
 
 1. The game files' crafting (`LoadCraftedItems`) and reputation sources (`LoadRepItems`, the factions of
    `proto.RepFaction`), then AtlasLoot's, without a reputation the game files gave.
-2. After `InferPhase`, so that they move no phase: the tier tokens' drops, then QuestieDB's quests and vendors.
+2. After `InferPhase`, so that they move no phase: the tier tokens' drops, QuestieDB's quests and vendors, and last
+   AllTheThings' sources for the items that still have none.
 
 - **A tier piece drops where its token does.** The game files link no token to its pieces, so `overrides.Tiers` lists each
   tier's tokens by slot and its sets. `LoadTierTokenPieces` gives a token the piece of each set in its slot that its
@@ -99,12 +102,27 @@ this order:
   Its other vendors take honor, arena points or tokens, or are test NPCs, and are left out. A new vendor also needs a key
   in `ui/features/bulk/model/drops/sources.ts` before Drops lists its items. Quests that never went live are left out by
   name (`questieUnusedQuest`).
-- **To move to another release**, set `questie` in `source_versions.json`, run `-gen=sources` (it downloads the release
-  from GitHub), read the diff of `questie_db.json`, then run `-gen=db`. The run refuses a release that gives sources to
-  under 90% of the items the file holds. `make db` does not run `-gen=sources`.
+- **AllTheThings fills only an item with no source** (`FillAllTheThingsSources`). `parseAllTheThings` reads the compiled
+  TBC files under `db/TBC`, where an item's source is the entries around it: a header, an instance, a difficulty, an
+  NPC, an object or a quest. It leaves out what is marked never implemented, removed or sold for real money
+  (`attUnobtainable`), but keeps what TBC
+  Anniversary sold in an earlier phase (`attAnniversaryPatch`). The files name no NPC and no quest, so names, zones and sides come from QuestieDB. A vendor or
+  mob with no zone there takes its map's (`attMapZones`), and one with none at all is left out. An item with more than
+  five dropping mobs is a `Multiple NPCs` drop of their one zone, or else a `World Drop`.
+- **An item under AllTheThings' PvP takes no source from its other categories.** Its `PvpSource` has the season of the
+  arena header above it. The header does not tell arena from honor gear, since a season lists both, but the vendors do:
+  the arena vendors sell the pieces named "Gladiator" and the honor vendors the rest, so the name sets `honor_gear`. Level
+  60 rank gear has neither season nor `honor_gear`, and no vendor. `TestCommittedPvpSources` holds each season to its
+  names. An item QuestieDB lists no vendor for (the rank armor patch 1.11 replaced) gets no PvP source.
+- **A drop with no difficulty is out in the world.** An instance's drops have one. The holiday bosses' have none though
+  they stand in a dungeon (`attHolidayBosses`), or their level 70 epics would lift the whole dungeon over the Drops level
+  cutoff.
+- **To move to another version**, set `questie` (a release) or `allTheThings` (a commit) in `source_versions.json`, run
+  `-gen=sources` (it downloads both from GitHub), read the diff of the two files, then run `-gen=db`. The run refuses a
+  version that gives sources to under 90% of the items the file holds. `make db` does not run `-gen=sources`.
 - **A source's side** comes from the race mask of a quest or a reputation (`factionOfRaceMask`) and from QuestieDB's
   `friendlyToFaction` for a vendor. A mask that names both sides or none is `Unknown`, which opens to both.
-- **`leftover_db` gets QuestieDB's sources too**, and the zones and NPCs of both files go in `db.json`, where the UI looks
+- **`leftover_db` gets QuestieDB's and AllTheThings' sources too**, and the zones and NPCs of both files go in `db.json`, where the UI looks
   them up.
 
 ## What reaches db.json

@@ -230,30 +230,32 @@ func TestAppendQuestieSources(t *testing.T) {
 	})
 }
 
-func TestAddQuestieZonesAndNpcs(t *testing.T) {
+func TestAddSourceZonesAndNpcs(t *testing.T) {
 	held := &proto.UIZone{Id: 1337, Name: "Held Uldaman", Expansion: proto.Expansion_ExpansionVanilla}
 	db, from := NewWowDatabase(), NewWowDatabase()
 	db.Zones[1337] = held
 	from.Items[10] = &proto.UIItem{Id: 10, Sources: []*proto.UIItemSource{
 		questSource(1, "", 1337, 0), questSource(2, "", 1517, 0), questSource(3, "", -364, 0), questSource(4, "", 0, 0),
 		vendorSource(18525, "G'eras", 3703, 0),
-		{Source: &proto.UIItemSource_Drop{Drop: &proto.DropSource{NpcId: 5, ZoneId: 28}}},
+		dropSource(5, "", 28, 0), dropSource(0, worldDropName, 0, 0),
 	}}
-	AddQuestieZonesAndNpcs(db, from, map[int32]string{28: "Western Plaguelands", 1337: "Uldaman", 1517: "Uldaman", 3703: "Shattrath City"})
+	dropper := &proto.UINPC{Id: 5, Name: "Araj the Summoner", ZoneId: 28}
+	AddSourceZonesAndNpcs(db, from, map[int32]*proto.UINPC{5: dropper, 6: {Id: 6}}, map[int32]string{28: "Western Plaguelands", 1337: "Uldaman", 1517: "Uldaman", 3703: "Shattrath City"})
 
 	if db.Zones[1337] != held || held.Name != "Held Uldaman" {
 		t.Errorf("zone 1337 = %v, want the held row unchanged", db.Zones[1337])
 	}
-	if len(db.Zones) != 3 || db.Zones[1517].GetName() != "Uldaman" || db.Zones[3703].GetName() != "Shattrath City" {
-		t.Errorf("zones = %v, want the held row, Uldaman and Shattrath City", db.Zones)
+	if len(db.Zones) != 4 || db.Zones[1517].GetName() != "Uldaman" || db.Zones[3703].GetName() != "Shattrath City" ||
+		db.Zones[28].GetName() != "Western Plaguelands" {
+		t.Errorf("zones = %v, want the held row, Uldaman, Shattrath City and Western Plaguelands", db.Zones)
 	}
-	if want := (&proto.UINPC{Id: 18525, Name: "G'eras", ZoneId: 3703}); len(db.Npcs) != 1 || !googleProto.Equal(db.Npcs[18525], want) {
-		t.Errorf("npcs = %v, want %v", db.Npcs, want)
+	if want := (&proto.UINPC{Id: 18525, Name: "G'eras", ZoneId: 3703}); len(db.Npcs) != 2 || db.Npcs[5] != dropper || !googleProto.Equal(db.Npcs[18525], want) {
+		t.Errorf("npcs = %v, want %v and %v", db.Npcs, want, dropper)
 	}
 }
 
-// What the source list of Upgrades counts on: the badge, Sunmote and reputation items, no other vendor, no side on a
-// reputation both sides share, and a row for every zone and vendor a source names.
+// What the source list of Upgrades counts on: the badge, Sunmote and reputation items, no side on a reputation both
+// sides share, and a row for every zone and NPC a source names.
 func TestCommittedSources(t *testing.T) {
 	db := ReadDatabaseFromJson(tools.ReadFile("../../assets/database/db.json"))
 	leftovers := ReadDatabaseFromJson(tools.ReadFile("../../assets/database/leftover_db.json"))
@@ -270,6 +272,11 @@ func TestCommittedSources(t *testing.T) {
 					sold[soldBy.NpcId]++
 					if db.Zones[soldBy.ZoneId].GetName() == "" || db.Npcs[soldBy.NpcId].GetName() == "" {
 						t.Errorf("item %d: db.json has no row for vendor %d or zone %d", item.Id, soldBy.NpcId, soldBy.ZoneId)
+					}
+				}
+				if drop := itemSource.GetDrop(); drop != nil {
+					if drop.ZoneId != 0 && db.Zones[drop.ZoneId].GetName() == "" || drop.NpcId != 0 && db.Npcs[drop.NpcId].GetName() == "" {
+						t.Errorf("item %d: db.json has no row for NPC %d or zone %d", item.Id, drop.NpcId, drop.ZoneId)
 					}
 				}
 				if rep := itemSource.GetRep(); rep != nil {
@@ -290,8 +297,8 @@ func TestCommittedSources(t *testing.T) {
 			}
 		}
 	}
-	if len(sold) != 3 || sold[18525]+sold[27667] != 191 || sold[25977] != 28 {
-		t.Errorf("items by vendor = %v, want 191 of G'eras 18525 and Anwehu 27667, 28 of Yrma 25977 and no other", sold)
+	if sold[18525]+sold[27667] != 191 || sold[25977] != 28 {
+		t.Errorf("items by vendor = %v, want 191 of G'eras 18525 and Anwehu 27667, and 28 of Yrma 25977", sold)
 	}
 	added := 0
 	for _, faction := range []proto.RepFaction{
