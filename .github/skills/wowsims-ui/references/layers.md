@@ -101,7 +101,7 @@ being the bottom layer.
 The per-spec config schema is `@sim/spec_config` (`ui/sim/spec_config.ts`): `IndividualSimUIConfig`,
 `InputConfig`, `InputSection`, `CustomSection`, `OtherDefaults`, `Settings`, `SpecDefinition`,
 `SpecBehaviors`, `DerivedSetting`, `defineSpec`, `registerSpecConfig`, `itemSwapEnabledSpecs`. In
-the source port this moved from `@features/` to `@sim/` mid-port because it names ui-kit picker
+the source port this moved from `@features/` to `@sim/` mid-port because it names picker
 configs — the same reshuffle can happen here, so check where it actually is before importing, with
 `/usr/bin/grep -rn "from '@sim/spec_config'" ui/ | wc -l`.
 
