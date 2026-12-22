@@ -1,0 +1,283 @@
+{
+	"apiVersion": 16,
+	"settings": {
+		"iterations": 12500,
+		"phase": 3,
+		"showDamageMetrics": true,
+		"showQuickSwap": true,
+		"language": "en",
+		"faction": "Alliance",
+		"filters": {
+			"oneHandedWeapons": true,
+			"twoHandedWeapons": true
+		},
+		"precisionMode": "PrecisionModeTarget",
+		"targetErrorPct": 0.1
+	},
+	"raidBuffs": {
+		"powerWordFortitude": "TristateEffectImproved",
+		"giftOfTheWild": "TristateEffectImproved",
+		"bloodlust": true
+	},
+	"debuffs": {
+		"improvedSealOfTheCrusader": "TristateEffectImproved",
+		"misery": true,
+		"bloodFrenzy": true,
+		"giftOfArthas": true,
+		"mangle": true,
+		"exposeArmor": "TristateEffectImproved",
+		"faerieFire": "TristateEffectImproved",
+		"sunderArmor": true,
+		"curseOfRecklessness": true,
+		"huntersMark": "TristateEffectImproved",
+		"exposeWeaknessUptime": 0.9,
+		"exposeWeaknessHunterAgility": 1210
+	},
+	"partyBuffs": {
+		"ferociousInspiration": 2,
+		"leaderOfThePack": "TristateEffectRegular",
+		"drums": "LesserDrumsOfBattle",
+		"braidedEterniumChain": true,
+		"graceOfAirTotem": "TristateEffectImproved",
+		"strengthOfEarthTotem": "TristateEffectImproved",
+		"windfuryTotem": "TristateEffectImproved",
+		"totemTwisting": true
+	},
+	"player": {
+		"apiVersion": 16,
+		"name": "Player",
+		"race": "RaceOrc",
+		"class": "ClassWarrior",
+		"equipment": {
+			"items": [
+				{
+					"id": 32235,
+					"enchant": 3003,
+					"gems": [32409, 32193]
+				},
+				{
+					"id": 32260
+				},
+				{
+					"id": 30979,
+					"enchant": 2986,
+					"gems": [32193, 32193]
+				},
+				{
+					"id": 32323,
+					"enchant": 368
+				},
+				{
+					"id": 30905,
+					"enchant": 2661,
+					"gems": [32211, 32193, 32217]
+				},
+				{
+					"id": 30863,
+					"enchant": 2647,
+					"gems": [33131]
+				},
+				{
+					"id": 32278,
+					"enchant": 684,
+					"gems": [32193, 32193]
+				},
+				{
+					"id": 30106,
+					"gems": [32193, 32211]
+				},
+				{
+					"id": 32341,
+					"enchant": 3012
+				},
+				{
+					"id": 32345,
+					"enchant": 2939,
+					"gems": [32217, 33143]
+				},
+				{
+					"id": 32497
+				},
+				{
+					"id": 32335
+				},
+				{
+					"id": 32505
+				},
+				{
+					"id": 28830
+				},
+				{
+					"id": 32837,
+					"enchant": 2673
+				},
+				{
+					"id": 32838,
+					"enchant": 2673
+				},
+				{
+					"id": 30105
+				}
+			]
+		},
+		"consumables": {
+			"potId": 22838,
+			"flaskId": 22854,
+			"foodId": 27658,
+			"conjuredId": 22788,
+			"explosiveId": 30217,
+			"superSapper": true,
+			"goblinSapper": true,
+			"ohImbueId": 29453,
+			"scrollAgi": true,
+			"scrollStr": true
+		},
+		"bonusStats": {
+			"apiVersion": 16,
+			"stats": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+			"pseudoStats": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+		},
+		"itemSwap": {
+			"items": [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}],
+			"prepullBonusStats": {
+				"apiVersion": 16,
+				"stats": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+				"pseudoStats": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+			}
+		},
+		"buffs": {
+			"blessingOfKings": true,
+			"blessingOfMight": "TristateEffectImproved",
+			"unleashedRage": true
+		},
+		"dpsWarrior": {
+			"options": {
+				"classOptions": {
+					"defaultShout": "WarriorShoutBattle",
+					"defaultStance": "WarriorStanceBerserker",
+					"startingRage": 50,
+					"queueDelay": 250,
+					"stanceSnapshot": true,
+					"hasBsT2": true
+				}
+			}
+		},
+		"talentsString": "3400502130201-05050005505012050115",
+		"profession1": "Engineering",
+		"profession2": "Blacksmithing",
+		"cooldowns": {},
+		"rotation": {
+			"type": "TypeSimple",
+			"simple": {
+				"specRotationJson": "{\"spec\":\"DpsWarriorSpecFury\",\"useOverpower\":true,\"sunderArmor\":\"WarriorSunderHelp\",\"bloodlustTiming\":5}"
+			}
+		},
+		"reactionTimeMs": 150,
+		"reactionTimeMaxMs": 350,
+		"distanceFromTarget": 25,
+		"healingModel": {}
+	},
+	"encounter": {
+		"apiVersion": 16,
+		"duration": 180,
+		"durationVariation": 5,
+		"executeProportion20": 0.2,
+		"executeProportion35": 0.35,
+		"targets": [
+			{
+				"id": 31146,
+				"name": "Raid Target",
+				"level": 73,
+				"mobType": "MobTypeMechanical",
+				"stats": [
+					0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 320, 0, 0, 0, 0, 0, 0, 0, 0, 0, 54, 0, 0, 0, 7685, 0, 6070400, 0, 0, 0, 0, 0, 0, 0, 0
+				],
+				"minBaseDamage": 15113,
+				"damageSpread": 0.5,
+				"swingSpeed": 2,
+				"parryHaste": true,
+				"canCrush": true
+			}
+		]
+	},
+	"epWeightsStats": {
+		"apiVersion": 16,
+		"stats": [
+			1, 0.75, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.45, 0, 0, 1.5, 0.9, 0.86, 0.2, 1.31, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+		],
+		"pseudoStats": [2.8, 1.5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+	},
+	"epRatios": [1, 0, 0, 0, 0, 0],
+	"reforgeSettings": {
+		"useSoftCapBreakpoints": true,
+		"statCaps": {
+			"apiVersion": 16,
+			"stats": [
+				0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 102.50000800000001, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+			],
+			"pseudoStats": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+		},
+		"breakpointLimits": {
+			"apiVersion": 16,
+			"stats": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+			"pseudoStats": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+		},
+		"maxGemPhase": 3,
+		"maxGemQuality": "ItemQualityEpic",
+		"epStats": [
+			"StatStrength",
+			"StatAgility",
+			"StatAttackPower",
+			"StatArmorPenetration",
+			"StatMeleeHitRating",
+			"StatMeleeHasteRating",
+			"StatMeleeCritRating",
+			"StatExpertiseRating"
+		]
+	},
+	"batch": {
+		"combinations": {
+			"items": [
+				{
+					"id": 21848,
+					"gems": [0, 23095]
+				},
+				{
+					"id": 21865,
+					"gems": [23095, 23096]
+				},
+				{
+					"id": 21871,
+					"enchant": 2661,
+					"gems": [23095, 23096]
+				},
+				{
+					"id": 25044,
+					"randomSuffix": -5
+				}
+			]
+		},
+		"enchantPresets": {
+			"presets": [
+				{
+					"name": "Best \"one\"",
+					"slots": [
+						{
+							"slot": "ItemSlotChest",
+							"effectIds": [2661]
+						},
+						{
+							"slot": "ItemSlotBack",
+							"effectIds": [368]
+						}
+					],
+					"checked": true
+				}
+			]
+		},
+		"drops": {
+			"sources": ["drop:3457:15690", "heroic:3562:17536", "rep:932", "soldBy:badge"],
+			"excludedItemIds": [21848]
+		}
+	}
+}
