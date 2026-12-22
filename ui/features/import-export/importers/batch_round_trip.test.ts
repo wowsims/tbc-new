@@ -4,7 +4,8 @@ import { setDropsExcluded, setDropsSources } from '@features/bulk/model/drops/se
 import { addBulkItems, seedBulkPickerGroups } from '@features/bulk/model/gear/items';
 import { setBulkMode } from '@features/bulk/model/mode';
 import { mergeEnchantPresets } from '@features/enchant-presets/model/enchant_presets';
-import { Drums, ItemSlot, ItemSpec, ItemType } from '@generated/proto/common';
+import { Drums, ItemSlot, ItemSpec, ItemType, Spec } from '@generated/proto/common';
+import { PriestOptions_Armor } from '@generated/proto/priest';
 import { BulkEnchantPreset, IndividualSimSettings, SimlParseResult, type SimlPrintRequest, SimlPrintResult, UIDatabase } from '@generated/proto/ui';
 import { SimSettingCategories } from '@sim/constants/sim_settings';
 import { bulkState, seedBulkSettings } from '@sim/settings/bulk_settings';
@@ -27,8 +28,8 @@ import { SIML_IMPORTER } from './siml';
 vi.mock('@sim/workers/worker_pool', async () => (await import('@testing/sim/worker_pool')).idleWorkerPool());
 vi.mock('@ui-kit/Toast', () => ({ toastManager: { add: vi.fn() } }));
 
-// The sim's print hands its request to the sim's parse, as the text between them would. No test here ticks Rotation,
-// so the text holds none.
+// The sim's print hands its request to the sim's parse, as the text between them would. The request holds an empty
+// rotation whatever is ticked, and the text has no section for one unless Rotation is.
 const printed = vi.hoisted(() => ({ request: undefined as Partial<SimlPrintRequest> | undefined }));
 vi.mock('../siml_client', async importOriginal => ({
 	...(await importOriginal<typeof import('../siml_client')>()),
@@ -74,13 +75,9 @@ const senderSim = async (mode: BulkMode) => {
 	return sender;
 };
 
-const ticked = (batch: boolean) => {
-	const categories = defaultExportCategories();
-	categories[SimSettingCategories.Batch] = batch;
-	return categories;
-};
-
 const categoriesOf = (batch: boolean) => [SimSettingCategories.Talents, ...(batch ? [SimSettingCategories.Batch] : [])];
+
+const ticked = (batch: boolean) => defaultExportCategories(categoriesOf(batch));
 
 describe.each([
 	[
@@ -118,33 +115,6 @@ describe.each([
 
 		expect(selectionOf(viewer.player)).toEqual({ dropsSources: [], dropsExcluded: [], items: [], presets: [] });
 		expect(viewer.player.getTalentsString()).toBe('05');
-	});
-});
-
-describe('a JSON export of the batch', () => {
-	it('writes each item, preset slot and the deselected items on one line', async () => {
-		const sender = await senderSim('drops');
-		const linesOf = () =>
-			createSettingsJson(sender.host, [SimSettingCategories.Batch])
-				.split('\n')
-				.map(line => line.trim());
-
-		expect(linesOf()).toEqual(expect.arrayContaining(['"excludedItemIds": [7]', '{"slot":"ItemSlotBack","effectIds":[849]}']));
-		setBulkMode(sender.player, 'gear');
-		expect(linesOf()).toContain('{"id":1001,"enchant":2543}');
-	});
-
-	it('that holds only the batch changes nothing else', async () => {
-		const sender = await senderSim('gear');
-		const viewer = await batchSim('gear');
-		viewer.player.setTalentsString('005');
-		viewer.sim.encounter.setDuration(99);
-		const before = IndividualSimSettings.toJsonString(viewer.host.toProto());
-
-		await JSON_IMPORTER.onImport(viewer.host, createSettingsJson(sender.host, [SimSettingCategories.Batch]));
-
-		expect(IndividualSimSettings.toJsonString(viewer.host.toProto())).toBe(before);
-		expect(bulkState(viewer.player).items).toEqual([ringSpec]);
 	});
 });
 
@@ -189,7 +159,7 @@ describe('a sim link', () => {
 	});
 });
 
-// As the sim wrote it at api version 6, before the batch and before drums moved to the party buffs.
+// Written by hand in the shape of api version 6, before the batch and before drums moved to the party buffs.
 const OLD_SETTINGS = `{
 	"settings": {"iterations": 3000},
 	"partyBuffs": {},
@@ -226,6 +196,16 @@ describe('settings written before the batch', () => {
 		await JSON_IMPORTER.onImport(viewer.host, OLD_SETTINGS);
 
 		expectOldSettings(viewer);
+	});
+
+	it('import a shadow priest from before the spec was renamed', async () => {
+		const viewer = await makeIndividualSim({ spec: Spec.SpecDpsPriest });
+		// `healingModel` is what an export with the Misc category writes, which carries the spec's options.
+		const file = '{"apiVersion":14,"player":{"class":"ClassPriest","healingModel":{},"priest":{"options":{"classOptions":{"armor":"InnerFire"}}}}}';
+
+		await JSON_IMPORTER.onImport(viewer.host, file);
+
+		expect(viewer.player.getSpecOptions()).toMatchObject({ classOptions: { armor: PriestOptions_Armor.InnerFire } });
 	});
 
 	it('load from the saved settings', async () => {

@@ -22,8 +22,8 @@ export const JSON_IMPORTER: ImporterDefinition = {
 		}
 		const { equipment, itemSwap } = proto.player ?? {};
 		await Database.loadLeftoversIfNecessary(EquipmentSpec.create({ items: [...(equipment?.items ?? []), ...(itemSwap?.items ?? [])] }));
-		// An empty list reads as every category, so an export that carries none is refused rather than applied.
 		await loadBatchLeftovers(proto);
+		// An empty list reads as every category, so an export that carries none is refused rather than applied.
 		const categories = individualSimSettingsCategories(proto);
 		if (!categories.length) throw new Error(i18n.t('import.json.error_nothing_to_import'));
 		loadImportedSettings(host, proto, categories);
