@@ -42,7 +42,7 @@ const WORN_RING_1 = item(3, ItemType.ItemTypeFinger, []);
 const WORN_RING_2 = item(4, ItemType.ItemTypeFinger, []);
 const RING = item(101, ItemType.ItemTypeFinger, warpSplinter);
 const OTHER_RING = item(102, ItemType.ItemTypeFinger, warpSplinter);
-const COSMOS = item(103, ItemType.ItemTypeWeapon, [...warpSplinter, dropSource(MECHANAR, IRON_HAND)], { handType: HandType.HandTypeOneHand });
+const THORN = item(103, ItemType.ItemTypeWeapon, [...warpSplinter, dropSource(MECHANAR, IRON_HAND)], { handType: HandType.HandTypeOneHand });
 const TWO_HANDER = item(104, ItemType.ItemTypeWeapon, [...warpSplinter, dropSource(MECHANAR, IRON_HAND)], { handType: HandType.HandTypeTwoHand });
 const GLOVES = item(105, ItemType.ItemTypeHands, warpSplinter);
 const TRINKET = item(106, ItemType.ItemTypeTrinket, warpSplinter, { limitCategory: 7 });
@@ -61,7 +61,7 @@ const ITEMS = [
 	WORN_RING_2,
 	RING,
 	OTHER_RING,
-	COSMOS,
+	THORN,
 	TWO_HANDER,
 	GLOVES,
 	TRINKET,
@@ -114,11 +114,11 @@ const resultsOf = (rows: TopGearResult[]) =>
 		PrecisionMetric.PrecisionMetricDps,
 	);
 
-// Warp Splinter drops every candidate but the belt. Edge of the Cosmos moves the worn main hand across, and the two trinkets share a limit category.
+// Warp Splinter drops every candidate but the belt. Warp Splinter's Thorn moves the worn main hand across, and the two trinkets share a limit category.
 const RESULTS = resultsOf([
 	row(wearing({ [ItemSlot.ItemSlotFinger1]: RING }), 20),
 	row(wearing({ [ItemSlot.ItemSlotFinger2]: RING }), 18),
-	row(wearing({ [ItemSlot.ItemSlotMainHand]: COSMOS, [ItemSlot.ItemSlotOffHand]: WORN_MAIN_HAND }), 15),
+	row(wearing({ [ItemSlot.ItemSlotMainHand]: THORN, [ItemSlot.ItemSlotOffHand]: WORN_MAIN_HAND }), 15),
 	row(wearing({ [ItemSlot.ItemSlotFinger1]: OTHER_RING }), 12),
 	row(wearing({ [ItemSlot.ItemSlotFinger2]: OTHER_RING }), 11),
 	row(wearing({ [ItemSlot.ItemSlotHands]: GLOVES }), 10),
@@ -136,11 +136,11 @@ const ids = (gear: Gear) =>
 describe('dropsCombinedSets', () => {
 	it('wears a card’s upgrades together, largest gain first, leaving out what a slot or limit category conflict keeps out', () => {
 		const set = SETS.get(WARP_SPLINTER_KEY)!;
-		expect(set.itemIds).toEqual([RING.id, COSMOS.id, OTHER_RING.id, GLOVES.id, TRINKET.id]);
+		expect(set.itemIds).toEqual([RING.id, THORN.id, OTHER_RING.id, GLOVES.id, TRINKET.id]);
 		expect(set.leftOutIds).toEqual([TWO_HANDER.id, SAME_CATEGORY_TRINKET.id]);
-		// The second ring takes the slot the first left free, and Edge of the Cosmos brings the worn main hand into the off hand.
+		// The second ring takes the slot the first left free, and Warp Splinter's Thorn brings the worn main hand into the off hand.
 		expect(ids(set.gear)).toEqual({
-			[ItemSlot.ItemSlotMainHand]: COSMOS.id,
+			[ItemSlot.ItemSlotMainHand]: THORN.id,
 			[ItemSlot.ItemSlotOffHand]: WORN_MAIN_HAND.id,
 			[ItemSlot.ItemSlotFinger1]: RING.id,
 			[ItemSlot.ItemSlotFinger2]: OTHER_RING.id,

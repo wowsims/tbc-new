@@ -21,7 +21,7 @@ const DPS = i18n.t('sidebar.results.metrics.dps.label');
 const summary = (
 	<DropsSummaryView
 		current={{ avg: 750, plusMinus: 2 }}
-		bestDrop={{ name: 'Edge of the Cosmos', value: 780, pct: 4 }}
+		bestDrop={{ name: "Warp Splinter's Thorn", value: 780, pct: 4 }}
 		farmFirst={{ label: 'Warp Splinter', detail: 'The Botanica', upgrades: 2, total: 5 }}
 		unit={DPS}
 		currentLabel={i18n.t('bulk_tab.results.current_gear')}

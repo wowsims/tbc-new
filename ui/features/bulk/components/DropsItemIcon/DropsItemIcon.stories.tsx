@@ -3,13 +3,13 @@ import { makeUIItem } from '@testing/storybook/fixtures/protos';
 
 import { DropsItemIcon } from './DropsItemIcon';
 
-const cosmos = makeUIItem({ id: 28267, name: 'Edge of the Cosmos', icon: 'inv_sword_77', ilvl: 115 });
+const thorn = makeUIItem({ id: 28345, name: "Warp Splinter's Thorn", icon: 'inv_weapon_shortblade_57', ilvl: 115 });
 
 const meta = {
 	title: 'Features/Bulk/DropsItemIcon',
 	component: DropsItemIcon,
 	tags: ['autodocs'],
-	args: { id: cosmos.id, item: cosmos, name: cosmos.name, size: 'md' },
+	args: { id: thorn.id, item: thorn, name: thorn.name, size: 'md' },
 	argTypes: { item: { control: false } },
 } satisfies Meta<typeof DropsItemIcon>;
 
@@ -19,7 +19,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 /** An item the database names no icon for takes the one the tooltip files name, or else the one Wowhead's lookup gives. */
-export const NoDatabaseIcon: Story = { args: { item: { ...cosmos, icon: '' } } };
+export const NoDatabaseIcon: Story = { args: { item: { ...thorn, icon: '' } } };
 
 /** An item the database does not hold shows no item level. */
-export const NotInDatabase: Story = { args: { item: undefined, name: '#28267' } };
+export const NotInDatabase: Story = { args: { item: undefined, name: '#28345' } };

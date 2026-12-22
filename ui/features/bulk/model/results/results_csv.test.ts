@@ -308,17 +308,17 @@ describe('bulkResultsCsv', () => {
 
 	describe('in Drops', () => {
 		const { dropsResults } = dropsResultsFixture();
-		const centering = () =>
+		const armwraps = () =>
 			lines(bulkResultsCsv(dropsResults, { drops: true }))
-				.find(line => line.includes('Band 2101') && line.includes('28520'))!
+				.find(line => line.includes('Band 2101') && line.includes('28317'))!
 				.split(',');
 
 		it('takes the diff from the paired difference to the current gear, not from the averages', () => {
-			// Gloves of Centering averages 749 against 750 and pairs +3.
-			expect(centering().slice(7, 9)).toEqual(['3', String((3 / 750) * 100)]);
+			// Energis Armwraps averages 749 against 750 and pairs +3.
+			expect(armwraps().slice(7, 9)).toEqual(['3', String((3 / 750) * 100)]);
 			expect(
 				lines(bulkResultsCsv(dropsResults, {}))
-					.find(line => line.includes('28520'))!
+					.find(line => line.includes('28317'))!
 					.split(',')[7],
 			).toBe('-1');
 		});
@@ -335,10 +335,10 @@ describe('bulkResultsCsv', () => {
 
 		it('shows a paired row at the current gear’s DPS plus its gain, ± its paired error, above the current gear', () => {
 			const rows = lines(bulkResultsCsv(dropsResults, { drops: true })).map(line => line.split(','));
-			const centeringRow = rows.findIndex(row => row.includes('28520') && row.includes('Band 2101'));
+			const armwrapsRow = rows.findIndex(row => row.includes('28317') && row.includes('Band 2101'));
 
-			expect(rows[centeringRow].slice(5, 7)).toEqual(['753', String(ROUND_Z95)]);
-			expect(centeringRow).toBeLessThan(rows.findIndex(row => row[4] === 'yes'));
+			expect(rows[armwrapsRow].slice(5, 7)).toEqual(['753', String(ROUND_Z95)]);
+			expect(armwrapsRow).toBeLessThan(rows.findIndex(row => row[4] === 'yes'));
 		});
 
 		it('names the value columns after a DTPS run’s metric and lists its lowest row first', () => {
@@ -351,13 +351,13 @@ describe('bulkResultsCsv', () => {
 		});
 
 		it('takes the margin of a row with no paired difference at its own iteration count', () => {
-			const cosmos = dropsResults[0].results.chains.flat()[0];
-			cosmos.pairedErrorToBaseline = undefined;
-			cosmos.pairedDiffToBaseline = undefined;
-			cosmos.dpsMetrics = { ...cosmos.dpsMetrics, aggregatorData: { n: 2500, sumSq: 0 } };
+			const thorn = dropsResults[0].results.chains.flat()[0];
+			thorn.pairedErrorToBaseline = undefined;
+			thorn.pairedDiffToBaseline = undefined;
+			thorn.dpsMetrics = { ...thorn.dpsMetrics, aggregatorData: { n: 2500, sumSq: 0 } };
 			const csv = lines(bulkResultsCsv(dropsResults, { drops: true }));
 
-			expect(csv.find(line => line.includes('28267'))!.split(',')[6]).toBe(String(stDevToConf95(100, 2500)));
+			expect(csv.find(line => line.includes('28345'))!.split(',')[6]).toBe(String(stDevToConf95(100, 2500)));
 		});
 	});
 });

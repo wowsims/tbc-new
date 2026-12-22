@@ -1,7 +1,6 @@
 import { BulkSimItemSlot } from '@sim/bulk/utils';
 import {
 	BOTANICA,
-	COSMOS,
 	dropsItemListFixture,
 	dropsNamesFixture,
 	dropsTreeFixture,
@@ -10,6 +9,7 @@ import {
 	MECHANAR,
 	PATHALEON,
 	SARANNIS,
+	THORN,
 	WARP_SPLINTER,
 } from '@testing/storybook/fixtures/bulk-drops';
 import { describe, expect, it, vi } from 'vitest';
@@ -61,9 +61,9 @@ describe('dropsRailGroups', () => {
 
 describe('dropsOtherSources', () => {
 	it('names every selected source of the item but the one its row sits under', () => {
-		const cosmos = list.items.find(entry => entry.item.id === COSMOS)!;
-		expect(dropsOtherSources(cosmos, leaf(BOTANICA, WARP_SPLINTER), names)).toEqual(['Gatewatcher Iron-Hand']);
-		expect(dropsOtherSources(cosmos, undefined, names)).toEqual(['Warp Splinter', 'Gatewatcher Iron-Hand']);
+		const thorn = list.items.find(entry => entry.item.id === THORN)!;
+		expect(dropsOtherSources(thorn, leaf(BOTANICA, WARP_SPLINTER), names)).toEqual(['Gatewatcher Iron-Hand']);
+		expect(dropsOtherSources(thorn, undefined, names)).toEqual(['Warp Splinter', 'Gatewatcher Iron-Hand']);
 	});
 });
 

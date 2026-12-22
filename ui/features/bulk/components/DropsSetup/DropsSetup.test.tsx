@@ -13,7 +13,6 @@ import {
 	ALLIANCE_ITEM_ID,
 	BOTANICA,
 	CHAMPION,
-	COSMOS,
 	dropsDbFixture,
 	dropsItemsFixture,
 	FREYWINN,
@@ -26,6 +25,7 @@ import {
 	PATHALEON,
 	RING,
 	SARANNIS,
+	THORN,
 	WARP_SPLINTER,
 	WEARABLE_ITEM_ID,
 	WORN_ITEM_ID,
@@ -97,9 +97,9 @@ const mount = () => {
 };
 
 const box = (name: string) => screen.getByRole('checkbox', { name });
-const GRIPS = ALLIANCE_ITEM_ID;
-const NON_WORN = [COSMOS, CHAMPION, MAIDEN, WEARABLE_ITEM_ID, RING, HANDGUARDS, GRIPS].sort((a, b) => a - b);
-const HANDS = [MAIDEN, WEARABLE_ITEM_ID, HANDGUARDS, GRIPS].sort((a, b) => a - b);
+const DISSENSION = ALLIANCE_ITEM_ID;
+const NON_WORN = [THORN, CHAMPION, MAIDEN, WEARABLE_ITEM_ID, RING, HANDGUARDS, DISSENSION].sort((a, b) => a - b);
+const HANDS = [MAIDEN, WEARABLE_ITEM_ID, HANDGUARDS, DISSENSION].sort((a, b) => a - b);
 const slotName = (slot: BulkSimItemSlot) => translateBulkSlotName(slot);
 
 const quickPick = (pick: string) => screen.queryByRole('button', { name: `${SETUP}.quick_picks.${pick}` });
@@ -467,7 +467,7 @@ describe('DropsSetup', () => {
 			`${slotName(BulkSimItemSlot.ItemSlotHandWeapon)}2/2`,
 		]);
 
-		fireEvent.click(box('Gloves of Centering'));
+		fireEvent.click(box('Energis Armwraps'));
 
 		expect(rail().slice(0, 2)).toEqual([`${SETUP}.all6/7`, `${slotName(BulkSimItemSlot.ItemSlotHands)}3/4`]);
 	});
@@ -478,7 +478,7 @@ describe('DropsSetup', () => {
 		group('by_source');
 
 		expect(rail()).toEqual([`${SETUP}.all7/7`, 'The Botanica5/5', 'The Mechanar3/3']);
-		expect(rowIds().filter(id => id === COSMOS)).toHaveLength(1);
+		expect(rowIds().filter(id => id === THORN)).toHaveLength(1);
 		expect(sorted(rowIds())).toEqual(sorted([...NON_WORN, WORN_ITEM_ID]));
 
 		pressRail('The Mechanar');
@@ -488,7 +488,7 @@ describe('DropsSetup', () => {
 
 		pressRail('Gatewatcher Iron-Hand');
 
-		expect(sorted(rowIds())).toEqual([COSMOS, MAIDEN]);
+		expect(sorted(rowIds())).toEqual([THORN, MAIDEN]);
 
 		pressRail('The Mechanar');
 
@@ -504,7 +504,7 @@ describe('DropsSetup', () => {
 		fireEvent.click(mechanar());
 
 		expect(rail()).toEqual([`${SETUP}.all4/7`, 'The Botanica4/5', 'The Mechanar0/3']);
-		expect(loadStoredBulkDropsSettings(player)?.dropsExcluded).toEqual(expect.arrayContaining([COSMOS, MAIDEN, HANDGUARDS]));
+		expect(loadStoredBulkDropsSettings(player)?.dropsExcluded).toEqual(expect.arrayContaining([THORN, MAIDEN, HANDGUARDS]));
 
 		fireEvent.click(mechanar());
 
@@ -515,10 +515,10 @@ describe('DropsSetup', () => {
 		selectDungeons();
 		openDialog();
 
-		expect(within(row(COSMOS)!).getByText('Warp Splinter')).toBeTruthy();
-		expect(within(row(COSMOS)!).getByTestId('drops-source-more').textContent).toBe('+1');
+		expect(within(row(THORN)!).getByText('Warp Splinter')).toBeTruthy();
+		expect(within(row(THORN)!).getByTestId('drops-source-more').textContent).toBe('+1');
 		expect(
-			within(row(COSMOS)!)
+			within(row(THORN)!)
 				.getAllByTestId('drops-item-tag')
 				.map(tag => tag.textContent),
 		).toEqual(['bulk_tab.drops.items.tags.mh', 'bulk_tab.drops.items.tags.oh']);
@@ -527,12 +527,12 @@ describe('DropsSetup', () => {
 		pressRail('The Botanica');
 		pressRail('The Mechanar');
 		pressRail('Warp Splinter');
-		expect(within(row(COSMOS)!).queryByText('Warp Splinter')).toBeNull();
-		expect(within(row(COSMOS)!).getByText('Gatewatcher Iron-Hand')).toBeTruthy();
+		expect(within(row(THORN)!).queryByText('Warp Splinter')).toBeNull();
+		expect(within(row(THORN)!).getByText('Gatewatcher Iron-Hand')).toBeTruthy();
 
 		pressRail('Gatewatcher Iron-Hand');
-		expect(within(row(COSMOS)!).getByText('Warp Splinter')).toBeTruthy();
-		expect(within(row(COSMOS)!).queryByTestId('drops-source-more')).toBeNull();
+		expect(within(row(THORN)!).getByText('Warp Splinter')).toBeTruthy();
+		expect(within(row(THORN)!).queryByTestId('drops-source-more')).toBeNull();
 	});
 
 	it('opens the dialog from a slot tile by slot on that slot, and from Choose items again on the entry it closed on', () => {
@@ -561,7 +561,7 @@ describe('DropsSetup', () => {
 	it('clears the dialog’s search when a slot tile opens it, and keeps it when Choose items does', () => {
 		selectDungeons();
 		openDialog();
-		search('centering');
+		search('armwraps');
 		closeItems();
 
 		fireEvent.click(slotTile(BulkSimItemSlot.ItemSlotFinger));
@@ -569,11 +569,11 @@ describe('DropsSetup', () => {
 		expect(searchValue()).toBe('');
 		expect(openEntry()).toBe(`${slotName(BulkSimItemSlot.ItemSlotFinger)}1/1`);
 
-		search('centering');
+		search('armwraps');
 		closeItems();
 		openDialog();
 
-		expect(searchValue()).toBe('centering');
+		expect(searchValue()).toBe('armwraps');
 	});
 
 	it('scrolls the rail to the entry the dialog opens on', async () => {
@@ -641,7 +641,7 @@ describe('DropsSetup', () => {
 		fireEvent.keyDown(dialog(), { key: 'ArrowUp' });
 		fireEvent.keyDown(dialog(), { key: 'ArrowUp' });
 		expect(openEntry()).toBe(`${slotName(BulkSimItemSlot.ItemSlotHandWeapon)}2/2`);
-		expect(sorted(rowIds())).toEqual([COSMOS, CHAMPION, WORN_ITEM_ID]);
+		expect(sorted(rowIds())).toEqual([THORN, WORN_ITEM_ID, CHAMPION]);
 	});
 
 	it('steps on from an open boss once its dungeon is collapsed', () => {
@@ -661,7 +661,7 @@ describe('DropsSetup', () => {
 		selectDungeons();
 		openDialog();
 
-		search('centering');
+		search('armwraps');
 		expect(rowIds()).toEqual([WEARABLE_ITEM_ID]);
 		expect(rail()).toEqual([`${SETUP}.all1/1`, `${slotName(BulkSimItemSlot.ItemSlotHands)}1/1`]);
 
@@ -705,7 +705,7 @@ describe('DropsSetup', () => {
 		fireEvent.click(filtersButton());
 		fireEvent.click(document.getElementById(`filters-armor-type-${ArmorType.ArmorTypePlate}`)!);
 
-		expect(sorted(rowIds())).toEqual([COSMOS, CHAMPION, WORN_ITEM_ID, RING]);
+		expect(sorted(rowIds())).toEqual([THORN, WORN_ITEM_ID, CHAMPION, RING]);
 		expect(loadStoredBulkDropsSettings(player)!.dropsFilters!.armorTypes).not.toContain(ArmorType.ArmorTypePlate);
 		expect(filtersButton().textContent).toBe('gear_tab.gear_picker.filters_button_active active=1');
 		expect(text('drops-items-hidden-bar')).toBe(HIDDEN_BAR(4, 4));
@@ -777,10 +777,10 @@ describe('DropsSetup', () => {
 		expect(text('drops-items-hidden-bar')).toBe(HIDDEN_BAR(2, 2));
 
 		fireEvent.click(hiddenToggle(2));
-		expect(hiddenRowIds()).toEqual([COSMOS, CHAMPION]);
+		expect(hiddenRowIds()).toEqual([THORN, CHAMPION]);
 
 		press('clear_hidden');
-		expect(loadStoredBulkDropsSettings(player)?.dropsExcluded).toEqual([COSMOS, CHAMPION]);
+		expect(loadStoredBulkDropsSettings(player)?.dropsExcluded).toEqual([THORN, CHAMPION]);
 	});
 
 	it('opens the dialog from the card’s Show them on All, with the search cleared and the hidden sheet open', () => {
@@ -828,7 +828,7 @@ describe('DropsSetup', () => {
 		fireEvent.click(railBox(slotName(BulkSimItemSlot.ItemSlotHands)));
 		expect(loadStoredBulkDropsSettings(player)?.dropsExcluded).toEqual(HANDS);
 
-		search('centering');
+		search('armwraps');
 		fireEvent.click(railBox(slotName(BulkSimItemSlot.ItemSlotHands)));
 		expect(loadStoredBulkDropsSettings(player)?.dropsExcluded).toEqual(HANDS.filter(id => id !== WEARABLE_ITEM_ID));
 	});
@@ -842,7 +842,7 @@ describe('DropsSetup', () => {
 
 		expect(railBox(`${SETUP}.all`).getAttribute('aria-checked')).toBe('true');
 		fireEvent.click(railBox(`${SETUP}.all`));
-		expect(loadStoredBulkDropsSettings(player)?.dropsExcluded).toEqual(sorted([COSMOS, CHAMPION, RING, HANDGUARDS]));
+		expect(loadStoredBulkDropsSettings(player)?.dropsExcluded).toEqual(sorted([THORN, CHAMPION, RING, HANDGUARDS]));
 		expect(railBox(`${SETUP}.all`).getAttribute('aria-checked')).toBe('false');
 		expect(railBox(hands).getAttribute('aria-disabled')).toBe('true');
 		fireEvent.click(railBox(`${SETUP}.all`));
@@ -850,7 +850,7 @@ describe('DropsSetup', () => {
 
 		atWidth('phone');
 		press('clear_selection');
-		expect(loadStoredBulkDropsSettings(player)?.dropsExcluded).toEqual(sorted([COSMOS, CHAMPION, RING, HANDGUARDS]));
+		expect(loadStoredBulkDropsSettings(player)?.dropsExcluded).toEqual(sorted([THORN, CHAMPION, RING, HANDGUARDS]));
 		press('select_all');
 		expect(loadStoredBulkDropsSettings(player)?.dropsExcluded).toEqual([HANDGUARDS]);
 		pressRail(hands);
@@ -867,14 +867,14 @@ describe('DropsSetup', () => {
 		press('clear_selection');
 		expect(loadStoredBulkDropsSettings(player)?.dropsExcluded).toEqual(HANDS);
 
-		search('centering');
+		search('armwraps');
 		press('select_all');
 		expect(loadStoredBulkDropsSettings(player)?.dropsExcluded).toEqual(HANDS.filter(id => id !== WEARABLE_ITEM_ID));
 
 		search('');
 		pressRail(slotName(BulkSimItemSlot.ItemSlotHandWeapon));
 		press('clear_selection');
-		expect(loadStoredBulkDropsSettings(player)?.dropsExcluded).toEqual(sorted([COSMOS, CHAMPION, MAIDEN, HANDGUARDS, GRIPS]));
+		expect(loadStoredBulkDropsSettings(player)?.dropsExcluded).toEqual(sorted([THORN, CHAMPION, MAIDEN, HANDGUARDS, DISSENSION]));
 	});
 
 	it('lists a worn item greyed out and deselected items unchecked', () => {
@@ -886,7 +886,7 @@ describe('DropsSetup', () => {
 		expect(within(worn).getByRole('checkbox').getAttribute('aria-disabled')).toBe('true');
 		expect(within(worn).getByText('bulk_tab.drops.worn')).toBeTruthy();
 		expect(box('Ring of a Thousand Marks').getAttribute('aria-checked')).toBe('false');
-		expect(box('Edge of the Cosmos').getAttribute('aria-checked')).toBe('true');
+		expect(box("Warp Splinter's Thorn").getAttribute('aria-checked')).toBe('true');
 
 		fireEvent.click(worn);
 		expect(bulkState(player).dropsExcluded).toEqual([RING]);
@@ -897,24 +897,24 @@ describe('DropsSetup', () => {
 		openDialog();
 
 		expect(within(row(WEARABLE_ITEM_ID)!).getByTestId('drops-item-boe').textContent).toBe('bulk_tab.drops.results.boe');
-		expect(within(row(COSMOS)!).queryByTestId('drops-item-boe')).toBeNull();
+		expect(within(row(THORN)!).queryByTestId('drops-item-boe')).toBeNull();
 	});
 
 	it('selects a row from a press on its sources', () => {
 		selectDungeons();
 		openDialog();
 
-		fireEvent.click(within(row(COSMOS)!).getByText('Warp Splinter'));
+		fireEvent.click(within(row(THORN)!).getByText('Warp Splinter'));
 
-		expect(loadStoredBulkDropsSettings(player)?.dropsExcluded).toEqual([COSMOS]);
+		expect(loadStoredBulkDropsSettings(player)?.dropsExcluded).toEqual([THORN]);
 	});
 
 	it('lists only what the class can use, with no word of the class-only item or of a random-suffix item none of whose suffixes the database holds', () => {
 		act(() => patchBulkState(player, { dropsSources: [key(BOTANICA, SARANNIS), key(MECHANAR, IRON_HAND)] }, ['settings']));
 		openDialog();
 
-		expect(sorted(rowIds())).toEqual([COSMOS, CHAMPION, MAIDEN]);
-		expect(screen.queryByText('Vestments of the Aldor')).toBeNull();
+		expect(sorted(rowIds())).toEqual([THORN, CHAMPION, MAIDEN]);
+		expect(screen.queryByText('Prismatic Mittens of Mending')).toBeNull();
 		expect(screen.queryByText("Ambusher's Cloak")).toBeNull();
 	});
 
@@ -949,12 +949,12 @@ describe('DropsSetup', () => {
 		selectDungeons();
 		openDialog();
 
-		fireEvent.click(box('Gloves of Centering'));
+		fireEvent.click(box('Energis Armwraps'));
 
 		expect(loadStoredBulkDropsSettings(player)?.dropsExcluded).toEqual([WEARABLE_ITEM_ID]);
-		expect(box('Gloves of Centering').getAttribute('aria-checked')).toBe('false');
+		expect(box('Energis Armwraps').getAttribute('aria-checked')).toBe('false');
 
-		fireEvent.click(box('Gloves of Centering'));
+		fireEvent.click(box('Energis Armwraps'));
 
 		expect(loadStoredBulkDropsSettings(player)?.dropsExcluded).toEqual([]);
 	});
@@ -974,11 +974,11 @@ describe('DropsSetup by source below md', () => {
 
 		expect(openEntry()).toBe('The Mechanar3/3');
 		expect(subrail()).toEqual([`${SETUP}.all_of name=The Mechanar3/3`, 'Gatewatcher Iron-Hand2/2', 'Pathaleon the Calculator1/1']);
-		expect(sorted(rowIds())).toEqual([COSMOS, MAIDEN, HANDGUARDS]);
+		expect(sorted(rowIds())).toEqual([THORN, MAIDEN, HANDGUARDS]);
 
 		fireEvent.click(within(screen.getByTestId('drops-items-subrail')).getByRole('button', { name: /^Gatewatcher Iron-Hand/ }));
 
-		expect(sorted(rowIds())).toEqual([COSMOS, MAIDEN]);
+		expect(sorted(rowIds())).toEqual([THORN, MAIDEN]);
 		expect(subrail()).toHaveLength(3);
 	});
 

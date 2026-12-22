@@ -4,14 +4,14 @@ import { DatabaseFilters } from '@generated/proto/ui';
 import { PlayerSpecs } from '@sim/player/specs';
 import {
 	ALLIANCE_ITEM_ID,
-	CENTERING,
+	ARMWRAPS,
 	CHAMPION,
-	COSMOS,
 	DESELECTED_ITEM_ID,
 	dropsItemListFixture,
 	dropsNamesFixture,
 	MAIDEN,
 	RING,
+	THORN,
 	WORN_ITEM_ID,
 } from '@testing/storybook/fixtures/bulk-drops';
 import { describe, expect, it } from 'vitest';
@@ -20,7 +20,7 @@ import { DROPS_FILTER_ROWS, dropsDefaultFilters, dropsHiddenIds, dropsMatchesSea
 import type { DropsItemList } from './items';
 
 const WARRIOR = PlayerSpecs.getPlayerClass(PlayerSpecs.DpsWarrior);
-const GRIPS = ALLIANCE_ITEM_ID;
+const DISSENSION = ALLIANCE_ITEM_ID;
 
 const list = dropsItemListFixture();
 const filtersWith = (fields: Partial<DatabaseFilters>) => ({ ...dropsDefaultFilters(WARRIOR), ...fields });
@@ -45,15 +45,15 @@ describe('dropsDefaultFilters', () => {
 
 describe('the item filters', () => {
 	it('checks armor on the armor slots only, by the item’s own slot', () => {
-		expect(passing(filtersWith({ armorTypes: [ArmorType.ArmorTypeMail] }))).toEqual([COSMOS, CHAMPION, WORN_ITEM_ID, RING]);
+		expect(passing(filtersWith({ armorTypes: [ArmorType.ArmorTypeMail] }))).toEqual([THORN, WORN_ITEM_ID, CHAMPION, RING]);
 	});
 
 	it('checks weapon types on the weapons only', () => {
-		expect(passing(filtersWith({ weaponTypes: [WeaponType.WeaponTypeMace] }))).toEqual([MAIDEN, CENTERING, RING, DESELECTED_ITEM_ID, GRIPS]);
+		expect(passing(filtersWith({ weaponTypes: [WeaponType.WeaponTypeMace] }))).toEqual([ARMWRAPS, MAIDEN, RING, DISSENSION, DESELECTED_ITEM_ID]);
 	});
 
 	it('takes the item level bounds and the picked stats', () => {
-		expect(passing(filtersWith({ minIlvl: 112 }))).toEqual(allIds.filter(id => id !== CENTERING && id !== DESELECTED_ITEM_ID));
+		expect(passing(filtersWith({ minIlvl: 112 }))).toEqual(allIds.filter(id => id !== ARMWRAPS && id !== DESELECTED_ITEM_ID));
 		expect(passing(filtersWith({ itemStats: [Stat.StatStrength] }))).toEqual([]);
 	});
 });
@@ -61,9 +61,9 @@ describe('the item filters', () => {
 describe('dropsMatchesSearch', () => {
 	it('matches every word against the name or a source’s name', () => {
 		expect(matching('')).toEqual(allIds);
-		expect(matching('centering')).toEqual([CENTERING]);
-		expect(matching('iron-hand')).toEqual([COSMOS, MAIDEN]);
-		expect(matching('iron-hand cosmos')).toEqual([COSMOS]);
+		expect(matching('armwraps')).toEqual([ARMWRAPS]);
+		expect(matching('iron-hand')).toEqual([THORN, MAIDEN]);
+		expect(matching('iron-hand thorn')).toEqual([THORN]);
 		expect(matching('Iron-Hand gauntlets')).toEqual([MAIDEN]);
 		expect(matching('mechanar')).toEqual([]);
 	});
@@ -95,10 +95,10 @@ describe('dropsHiddenIds', () => {
 		const hidden = (filters: DatabaseFilters) => [...dropsHiddenIds(list, filters)].sort((a, b) => a - b);
 		// The plate hands, of which Handguards of the Steady is deselected.
 		expect(hidden(filtersWith({ armorTypes: [ArmorType.ArmorTypeMail] }))).toEqual(
-			allIds.filter(id => ![COSMOS, CHAMPION, WORN_ITEM_ID, RING].includes(id)),
+			allIds.filter(id => ![THORN, WORN_ITEM_ID, CHAMPION, RING].includes(id)),
 		);
-		// The weapons but the worn Executioner.
-		expect(hidden(filtersWith({ weaponTypes: [] }))).toEqual([COSMOS, CHAMPION].sort((a, b) => a - b));
+		// The weapons but the worn Greatsword.
+		expect(hidden(filtersWith({ weaponTypes: [] }))).toEqual([THORN, CHAMPION].sort((a, b) => a - b));
 		expect(hidden(dropsDefaultFilters(WARRIOR))).toEqual([]);
 	});
 });

@@ -96,25 +96,28 @@ const DUNGEON_KEYS = [
 	...[IRON_HAND, PATHALEON].map(npcId => `drop:${MECHANAR}:${npcId}`),
 ];
 
-export const COSMOS = 28267;
+export const THORN = 28345;
 export const CHAMPION = 28429;
-export const WORN_ITEM_ID = 28430;
+export const WORN_ITEM_ID = 28367;
 export const MAIDEN = 28518;
-export const CENTERING = 28520;
+export const ARMWRAPS = 28317;
 export const RING = 28757;
 export const HANDGUARDS = 32076;
 export const DESELECTED_ITEM_ID = HANDGUARDS;
-export const ALLIANCE_ITEM_ID = 32278;
-export const WEARABLE_ITEM_ID = CENTERING;
+export const ALLIANCE_ITEM_ID = 32072;
+export const WEARABLE_ITEM_ID = ARMWRAPS;
 
 /**
- * The items are TBC's own. Which boss or source lists each one is arranged for the cases below, not the drop table.
+ * The items are TBC's own, listed under a boss or source that gives them where the cases allow. Arranged for the cases:
+ * Iron-Hand's rows, the dagger's second source, Lionheart Champion, the ring, the rep source of the greaves, and the
+ * faction and class limits.
  *
  * What the database holds for the fixture: a two-source weapon, a worn weapon, a class item and a random-suffix item the
  * list leaves out (`dropsDbFixture` holds none of its suffixes), an Alliance-only item, a raid boss and a world drop.
  */
 export const dropsItemsFixture = (): UIItem[] => [
-	weapon(COSMOS, 'Edge of the Cosmos', HandType.HandTypeOneHand, [dropSource(BOTANICA, WARP_SPLINTER), dropSource(MECHANAR, IRON_HAND)], {
+	weapon(THORN, "Warp Splinter's Thorn", HandType.HandTypeOneHand, [dropSource(BOTANICA, WARP_SPLINTER), dropSource(MECHANAR, IRON_HAND)], {
+		weaponType: WeaponType.WeaponTypeDagger,
 		quality: ItemQuality.ItemQualityEpic,
 		ilvl: 115,
 	}),
@@ -122,26 +125,26 @@ export const dropsItemsFixture = (): UIItem[] => [
 		quality: ItemQuality.ItemQualityEpic,
 		ilvl: 115,
 	}),
-	weapon(WORN_ITEM_ID, 'Lionheart Executioner', HandType.HandTypeTwoHand, [dropSource(BOTANICA, WARP_SPLINTER)], { ilvl: 115 }),
+	weapon(WORN_ITEM_ID, 'Greatsword of Forlorn Visions', HandType.HandTypeTwoHand, [dropSource(BOTANICA, WARP_SPLINTER)], { ilvl: 115 }),
 	gear(MAIDEN, 'Iron Gauntlets of the Maiden', ItemType.ItemTypeHands, [dropSource(MECHANAR, IRON_HAND)], { ilvl: 115 }),
-	gear(CENTERING, 'Gloves of Centering', ItemType.ItemTypeHands, [dropSource(BOTANICA, FREYWINN)], { ilvl: 110, bindType: BindType.BindTypeOnEquip }),
+	gear(ARMWRAPS, 'Energis Armwraps', ItemType.ItemTypeHands, [dropSource(BOTANICA, FREYWINN)], { ilvl: 110, bindType: BindType.BindTypeOnEquip }),
 	gear(RING, 'Ring of a Thousand Marks', ItemType.ItemTypeFinger, [dropSource(BOTANICA, FREYWINN)], {
 		armorType: ArmorType.ArmorTypeUnknown,
 		quality: ItemQuality.ItemQualityEpic,
 		ilvl: 115,
 	}),
 	gear(HANDGUARDS, 'Handguards of the Steady', ItemType.ItemTypeHands, [dropSource(MECHANAR, PATHALEON)], { ilvl: 111 }),
-	gear(29077, 'Vestments of the Aldor', ItemType.ItemTypeChest, [dropSource(BOTANICA, SARANNIS)], {
+	gear(28304, 'Prismatic Mittens of Mending', ItemType.ItemTypeHands, [dropSource(BOTANICA, SARANNIS)], {
 		classAllowlist: [Class.ClassMage],
 		ilvl: 112,
 	}),
 	gear(25041, "Ambusher's Cloak", ItemType.ItemTypeBack, [dropSource(MECHANAR, IRON_HAND)], { randomSuffixOptions: [1, 2], ilvl: 110 }),
-	gear(ALLIANCE_ITEM_ID, 'Grips of Silent Justice', ItemType.ItemTypeHands, [dropSource(BOTANICA, WARP_SPLINTER)], {
+	gear(ALLIANCE_ITEM_ID, 'Gauntlets of Dissension', ItemType.ItemTypeHands, [dropSource(BOTANICA, WARP_SPLINTER)], {
 		factionRestriction: UIItem_FactionRestriction.ALLIANCE_ONLY,
 		ilvl: 115,
 	}),
-	gear(28566, 'Crimson Girdle of the Indomitable', ItemType.ItemTypeWaist, [dropSource(KARAZHAN, MALCHEZAAR)], { ilvl: 125 }),
-	weapon(32500, 'Crystal Spire of Karabor', HandType.HandTypeOneHand, [worldDrop], { weaponType: WeaponType.WeaponTypeMace, ilvl: 112 }),
+	gear(28763, 'Jade Ring of the Everliving', ItemType.ItemTypeFinger, [dropSource(KARAZHAN, MALCHEZAAR)], { ilvl: 125 }),
+	weapon(25127, "Knight's War Hammer", HandType.HandTypeOneHand, [worldDrop], { weaponType: WeaponType.WeaponTypeMace, ilvl: 112 }),
 ];
 
 /** A database of `items` and `randomSuffixes` that names the zones and bosses as `dropsNamesFixture` does. */
@@ -195,7 +198,7 @@ export const dropsAllSourcesTreeFixture = (): DropsSourceNode[] =>
 export const dropsItemListFixture = (): DropsItemList => {
 	const selectedKeys = new Set(DUNGEON_KEYS);
 	return dropsItemList(
-		usableItems().filter(item => item.id !== 28566),
+		usableItems().filter(item => item.id !== 28763),
 		selectedKeys,
 		new Set([DESELECTED_ITEM_ID]),
 		{
@@ -235,7 +238,7 @@ export const wearingFrom =
 		});
 
 /**
- * A finished Drops run with the dungeon bosses selected, for a warrior wearing Lionheart Executioner. Gloves of Centering,
+ * A finished Drops run with the dungeon bosses selected, for a warrior wearing Greatsword of Forlorn Visions. Energis Armwraps,
  * a row the cache held from another run, has an average below the current gear's but a paired difference of +3, an upgrade.
  */
 export const dropsResultsFixture = (): { dropsResults: BulkEncounterResults[]; dropsRunSources: string[] } => {
@@ -265,11 +268,11 @@ export const dropsResultsFixture = (): { dropsResults: BulkEncounterResults[]; d
 				result: {
 					referenceDpsMetrics: dropsMetrics(DROPS_CURRENT_DPS),
 					topGearResults: [
-						row(ItemSlot.ItemSlotMainHand, COSMOS, 780, { tieGroup: 1 }),
+						row(ItemSlot.ItemSlotMainHand, THORN, 780, { tieGroup: 1 }),
 						row(ItemSlot.ItemSlotFinger1, RING, 765, { tieGroup: 2 }),
 						row(ItemSlot.ItemSlotFinger2, RING, 762.1, { tieGroup: 3 }),
 						row(ItemSlot.ItemSlotMainHand, CHAMPION, 748, { tieGroup: 4 }),
-						row(ItemSlot.ItemSlotHands, CENTERING, 749, { pairedDiffToBaseline: 3 }),
+						row(ItemSlot.ItemSlotHands, ARMWRAPS, 749, { pairedDiffToBaseline: 3 }),
 						row(ItemSlot.ItemSlotHands, MAIDEN, 745, {
 							pairedErrorToBaseline: 2,
 							gear: currentGear.withEquippedItem(
@@ -313,8 +316,8 @@ export const dropsCardsFixture = (): DropsSourceCardViewProps[] => {
 			rank: 1,
 			label: { label: 'Warp Splinter', detail: 'The Botanica' },
 			strip: [
-				{ ...entry(COSMOS, 'inv_sword_39'), gainPct: 4, upgrade: true },
-				{ ...entry(WORN_ITEM_ID, 'inv_weapon_halberd_04'), gainPct: null, upgrade: false },
+				{ ...entry(THORN, 'inv_weapon_shortblade_57'), gainPct: 4, upgrade: true },
+				{ ...entry(WORN_ITEM_ID, 'inv_sword_58'), gainPct: null, upgrade: false },
 			],
 			best: { value: 780, pct: 4 },
 			upgrades: 1,
@@ -325,8 +328,8 @@ export const dropsCardsFixture = (): DropsSourceCardViewProps[] => {
 			rank: 2,
 			label: { label: 'High Botanist Freywinn', detail: 'The Botanica' },
 			strip: [
-				{ ...entry(RING, 'inv_jewelry_ring_36'), gainPct: 2, upgrade: true },
-				{ ...entry(CENTERING, 'inv_gauntlets_29'), gainPct: 0.4, upgrade: true },
+				{ ...entry(RING, 'inv_jewelry_ring_ahnqiraj_05'), gainPct: 2, upgrade: true },
+				{ ...entry(ARMWRAPS, 'inv_gauntlets_19'), gainPct: 0.4, upgrade: true },
 			],
 			best: { value: 765, pct: 2 },
 			upgrades: 2,
@@ -336,7 +339,7 @@ export const dropsCardsFixture = (): DropsSourceCardViewProps[] => {
 			...base,
 			rank: null,
 			label: { label: 'Commander Sarannis', detail: 'The Botanica' },
-			strip: [{ ...entry(CHAMPION, 'inv_sword_43'), gainPct: -0.27, upgrade: false }],
+			strip: [{ ...entry(CHAMPION, 'inv_sword_2h_blacksmithing_02'), gainPct: -0.27, upgrade: false }],
 			best: null,
 			upgrades: 0,
 			total: 1,
@@ -357,7 +360,7 @@ export const dropsRowsFixture = (): DropsRowFixture[] => {
 	return [
 		{
 			...base,
-			label: { item: equipped(COSMOS), slot: 'Main Hand', sources: ['Warp Splinter', 'Gatewatcher Iron-Hand'] },
+			label: { item: equipped(THORN), slot: 'Main Hand', sources: ['Warp Splinter', 'Gatewatcher Iron-Hand'] },
 			avg: 780,
 			plusMinus: 2,
 			delta: PCT_DELTA('+30.00 (4.00%)', 'positive'),
@@ -371,7 +374,7 @@ export const dropsRowsFixture = (): DropsRowFixture[] => {
 		},
 		{
 			...base,
-			label: { item: equipped(CENTERING), slot: 'Hands', sources: ['High Botanist Freywinn'] },
+			label: { item: equipped(ARMWRAPS), slot: 'Hands', sources: ['High Botanist Freywinn'] },
 			avg: 753,
 			plusMinus: 2,
 			delta: PCT_DELTA('+3.00 (0.40%)', 'positive'),

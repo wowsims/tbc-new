@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { CENTERING, COSMOS, DESELECTED_ITEM_ID, dropsItemListFixture, WORN_ITEM_ID } from '@testing/storybook/fixtures/bulk-drops';
+import { ARMWRAPS, DESELECTED_ITEM_ID, dropsItemListFixture, THORN, WORN_ITEM_ID } from '@testing/storybook/fixtures/bulk-drops';
 import { fn } from 'storybook/test';
 
 import { DropsItemRow } from './DropsItemRow';
@@ -12,7 +12,7 @@ const meta = {
 	component: DropsItemRow,
 	tags: ['autodocs'],
 	args: {
-		entry: entryOf(COSMOS),
+		entry: entryOf(THORN),
 		sources: ['Warp Splinter', 'Gatewatcher Iron-Hand'],
 		onItemsSelectedChange: fn(),
 		medium: true,
@@ -40,7 +40,7 @@ export const Deselected: Story = { args: { entry: entryOf(DESELECTED_ITEM_ID), s
 export const Worn: Story = { args: { entry: entryOf(WORN_ITEM_ID), sources: [] } };
 
 // Bind on equip, marked beside the name.
-export const BindOnEquip: Story = { args: { entry: entryOf(CENTERING), sources: [] } };
+export const BindOnEquip: Story = { args: { entry: entryOf(ARMWRAPS), sources: [] } };
 
 // Below md the sources sit under the name.
 export const Phone: Story = {
