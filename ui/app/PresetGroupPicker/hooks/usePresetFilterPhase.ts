@@ -3,7 +3,7 @@ import { useSimHost } from '@sim/context/SimHostContext';
 import { useTypedLocalStorage } from '@ui-kit/hooks/useTypedLocalStorage';
 import { useCallback, useMemo } from 'react';
 
-import { PRESET_FILTER_STORAGE_KEY } from '../storage_keys';
+import { PRESET_FILTER_STORAGE_KEY } from '../../storage_keys';
 
 /** Anything the picker filters: only the phase is read, so builds and gear presets both fit. */
 type Phased = { phase?: Phase };
@@ -26,9 +26,8 @@ export const phasesOf = (items: ReadonlyArray<Phased>): Array<Phase> =>
 	[...new Set(items.map(item => item.phase).filter((phase): phase is Phase => phase !== undefined))].sort((a, b) => a - b);
 
 /**
- * The phase tab the grouped pickers are filtered by. Stored under the spec's `__presetFilters__`
- * key and written only when a phase is actually chosen — the pre-port picker never wrote on load,
- * and the golden capture records a default page load as leaving that key absent.
+ * The phase tab the grouped pickers are filtered by. Written to the spec's `__presetFilters__` key
+ * only when a phase is actually chosen, so a default page load leaves that key absent.
  */
 export const usePresetFilterPhase = (items: ReadonlyArray<Phased>): PresetFilterPhase => {
 	const host = useSimHost();
