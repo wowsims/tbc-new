@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { type OpenSelectorModal, type SelectorModalState, useSelectorModalState } from '../../hooks/useSelectorModal';
 import { ALL_ITEM_SLOTS } from '../../model/gear_data';
-import { type GearData, SelectorModalTabs } from '../../types';
+import { type GearData, getTranslatedTabLabel, SelectorModalTabs } from '../../types';
 
 const store = vi.hoisted(() => {
 	const listeners = new Set<() => void>();
@@ -158,6 +158,13 @@ describe('SelectorModal', () => {
 
 		expect(tabButtons().map(button => !!button.dataset.label?.startsWith('Gem'))).toEqual([false, true, true]);
 		expect(document.querySelectorAll('[data-label^="Gem"] [data-testid="gem-socket-container"]')).toHaveLength(2);
+	});
+
+	it('is named by its title, and a gem tab by its socket', () => {
+		const { getByRole } = setup({ tabSet: [tab(SelectorModalTabs.Items), tab(SelectorModalTabs.Gem1, 0)] });
+
+		expect(getByRole('dialog', { name: document.querySelector('[data-testid="selector-modal-title"]')!.textContent! })).toBe(popup());
+		expect(getByRole('tab', { name: getTranslatedTabLabel(SelectorModalTabs.Gem1) })).toBe(tabButtons()[1]);
 	});
 
 	it('focuses its title on opening, not the rail whose tooltip would cover it', async () => {

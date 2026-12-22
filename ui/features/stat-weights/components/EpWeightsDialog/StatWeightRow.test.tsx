@@ -61,6 +61,14 @@ const setup = (editResult: (result: StatWeightsResult) => void = () => {}, stat:
 };
 
 describe('StatWeightRow', () => {
+	it('names its toggle and its EP field by the stat', () => {
+		const { getByRole } = setup();
+		const name = AGILITY.getFullName(Class.ClassWarrior);
+
+		expect(getByRole('checkbox', { name: `${i18n.t('sidebar.buttons.stat_weights.modal.column_headers.update')} ${name}` })).toBeTruthy();
+		expect(getByRole('textbox', { name })).toBeTruthy();
+	});
+
 	it('switches its cells to N/A when its stat is toggled out after a result, and back when toggled in, from the same result', () => {
 		const { container, settings } = setup();
 		const epCell = () => container.querySelector('[data-column-type="ep"] [data-testid="results-avg"]')!;

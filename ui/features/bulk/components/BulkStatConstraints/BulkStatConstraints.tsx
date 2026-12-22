@@ -34,7 +34,7 @@ import {
  * A valid number is saved as it is typed: a value left pending until blur would be saved under a
  * click on Simulate, and the combination refresh that follows disables the button.
  */
-const ConstraintValueInput = ({ value, onCommit }: { value: number; onCommit: (value: number) => void }) => {
+const ConstraintValueInput = ({ label, value, onCommit }: { label: string; value: number; onCommit: (value: number) => void }) => {
 	const [draft, setDraft] = useState(String(value));
 	// Follow the saved value when it changes from outside the field, e.g. an earlier row removed.
 	useEffect(() => setDraft(current => (current.trim() !== '' && Number(current) === value ? current : String(value))), [value]);
@@ -43,6 +43,7 @@ const ConstraintValueInput = ({ value, onCommit }: { value: number; onCommit: (v
 		<Input
 			className="w-20"
 			type="number"
+			aria-label={label}
 			step="any"
 			value={draft}
 			onChange={event => {
@@ -110,11 +111,13 @@ export const BulkStatConstraints = () => {
 							<div className="flex items-center gap-1">
 								<ChoiceField
 									className="w-auto min-w-0 contain-none"
+									ariaLabel={i18n.t('bulk_tab.settings.stat_constraints.operator')}
 									options={STAT_CONSTRAINT_OPS.map(op => ({ value: op, label: statConstraintOpLabel(op) }))}
 									value={constraint.op}
 									onChange={(op: BulkStatConstraintOp) => replace(idx, BulkStatConstraint.create({ ...constraint, op }))}
 								/>
 								<ConstraintValueInput
+									label={i18n.t('bulk_tab.settings.stat_constraints.value')}
 									value={constraint.value}
 									onCommit={value => replace(idx, BulkStatConstraint.create({ ...constraint, value }))}
 								/>

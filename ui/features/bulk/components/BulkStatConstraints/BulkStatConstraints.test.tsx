@@ -54,6 +54,14 @@ const operator = (key: string) => i18n.t(`rotation_tab.apl.operators.${key}`);
 const settingsVersion = (player: Player<any>) => bulkState(player).v.settings;
 
 describe('BulkStatConstraints', () => {
+	it('names the operator and the value of a row', () => {
+		const { rows, controls, add } = mount();
+		add();
+
+		expect(screen.getByRole('combobox', { name: i18n.t('bulk_tab.settings.stat_constraints.operator') })).toBe(controls(rows()[0]).op);
+		expect(screen.getByRole('spinbutton', { name: i18n.t('bulk_tab.settings.stat_constraints.value') })).toBe(controls(rows()[0]).value);
+	});
+
 	it('adds a row, edits each of its three controls, and removes it', async () => {
 		const { player, rows, controls, add } = mount();
 		expect(rows()).toHaveLength(0);

@@ -3937,6 +3937,12 @@
 								"remove": {
 									"type": "string"
 								},
+								"operator": {
+									"type": "string"
+								},
+								"value": {
+									"type": "string"
+								},
 								"crit_reduction_hint": {
 									"type": "string"
 								},
@@ -3945,7 +3951,7 @@
 								}
 							},
 							"additionalProperties": false,
-							"required": ["label", "tooltip", "empty", "add", "remove", "crit_reduction_hint", "defense_hint"]
+							"required": ["label", "tooltip", "empty", "add", "remove", "operator", "value", "crit_reduction_hint", "defense_hint"]
 						},
 						"top_results": {
 							"type": "object",

@@ -1,4 +1,5 @@
 import type { StatWeightsResult, StatWeightValues } from '@generated/proto/api';
+import i18n from '@i18n/config';
 import type { DisplayMetrics } from '@sim/hooks/useDisplayMetrics';
 import { useStoreSubscribe } from '@sim/hooks/useStoreSubscribe';
 import type { Player } from '@sim/player/player';
@@ -84,6 +85,7 @@ export const StatWeightRowView = ({
 					{include && (
 						<BooleanPicker
 							id={`sw-stat-toggle-${sanitizeId(fullName)}`}
+							aria-label={`${i18n.t('sidebar.buttons.stat_weights.modal.column_headers.update')} ${fullName}`}
 							value={include.value}
 							disabled={include.disabled}
 							onChange={include.onChange}
@@ -105,6 +107,7 @@ export const StatWeightRowView = ({
 			<TableCell testId="current-ep" className={cellClassName}>
 				<NumberField
 					id={`ep-weight-stat-${sanitizeId(shortName)}`}
+					aria-label={fullName}
 					float
 					value={currentEp}
 					onChange={onCurrentEpChange}
