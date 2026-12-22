@@ -481,7 +481,7 @@ buffs.13 Power Infusions
   right: grey "0"; 0
     player.buffs.powerInfusions: 1 -> unset
   before the changes: lit "1"; 1
-partyBuffs.0 Bloodpact
+partyBuffs.0 Blood Pact
   drawn: grey grey; 0
   link: spell-27268.jpg https://wowhead.com/tbc/spell=27268
   badge 1: spell-18696.jpg https://wowhead.com/tbc/spell=18696
@@ -576,7 +576,7 @@ partyBuffs.3 Devotion Aura
   right on badge 1: grey grey; 0
     partyBuffs.devotionAura: "TristateEffectRegular" -> unset
   before the changes: lit grey; 1
-partyBuffs.4 Ferocious Inspiratation
+partyBuffs.4 Ferocious Inspiration
   drawn: lit "2"; 2
   link: spell-34460.jpg https://wowhead.com/tbc/spell=34460
   left: lit "3"; 3
@@ -915,7 +915,7 @@ partyBuffs.20 Chain of the Twilight Owl
   right: grey; false
     partyBuffs.chainOfTheTwilightOwl: true -> unset
   before the changes: lit; true
-partyBuffs.21 Inspiring Presense - Caster
+partyBuffs.21 Inspiring Presence - Caster
   hidden, shown by RaceHuman
   drawn: grey; false
   link: spell-28878.jpg https://wowhead.com/tbc/spell=28878
@@ -932,7 +932,7 @@ partyBuffs.21 Inspiring Presense - Caster
     partyBuffs.draeneiRacialCaster: true -> unset
   without RaceHuman, back: lit; true
     partyBuffs.draeneiRacialCaster: unset -> true
-partyBuffs.22 Inspiring Presense - Melee
+partyBuffs.22 Heroic Presence - Melee
   hidden, shown by RaceHuman
   drawn: grey; false
   link: spell-6562.jpg https://wowhead.com/tbc/spell=6562
