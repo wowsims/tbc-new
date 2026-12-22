@@ -5,6 +5,7 @@ import { Database } from '@sim/proto/database';
 import { fromJsonLenient } from '@sim/proto/lenient_json';
 import { parseLegacySettingsJson } from '@sim/state/legacy_settings';
 import { individualSimSettingsCategories } from '@sim/state/serialization';
+import { withViewerStatFilters } from '@sim/state/stat_filter_sharing';
 
 import { IMPORT_EXPORT_ICONS } from '../icons';
 import { loadBatchLeftovers, loadImportedSettings } from './load_imported_settings';
@@ -27,6 +28,6 @@ export const JSON_IMPORTER: ImporterDefinition = {
 		// An empty list reads as every category, so an export that carries none is refused rather than applied.
 		const categories = individualSimSettingsCategories(proto);
 		if (!categories.length) throw new Error(i18n.t('import.json.error_nothing_to_import'));
-		loadImportedSettings(host, proto, categories);
+		loadImportedSettings(host, withViewerStatFilters(proto, host.sim), categories);
 	},
 };

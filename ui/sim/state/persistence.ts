@@ -15,6 +15,7 @@ import type { StatSweepSettings } from '../settings/stat_sweep_settings';
 import type { StatWeightActionSettings } from '../settings/stat_weight_settings';
 import { batch } from './batch';
 import { parseLegacySettingsJson } from './legacy_settings';
+import { withViewerStatFilters } from './stat_filter_sharing';
 import type { StoreSubscribe } from './subscriptions';
 
 export const SETTINGS_STORAGE_SUFFIX = '__currentSettings__';
@@ -75,7 +76,7 @@ export function loadIndividualSettings(
 			try {
 				const urlParseResults = opts.player.sim.linkedSettings;
 				if (urlParseResults) {
-					host.fromProto(urlParseResults.settings, urlParseResults.categories);
+					host.fromProto(withViewerStatFilters(urlParseResults.settings, opts.player.sim), urlParseResults.categories);
 				}
 			} catch (e) {
 				console.warn('Failed to apply link settings: ' + e);
