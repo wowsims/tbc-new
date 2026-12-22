@@ -11917,6 +11917,28 @@
 						"title": {
 							"type": "string"
 						},
+						"groups": {
+							"type": "object",
+							"properties": {
+								"attributes": {
+									"type": "string"
+								},
+								"physical": {
+									"type": "string"
+								},
+								"spell": {
+									"type": "string"
+								},
+								"defense": {
+									"type": "string"
+								},
+								"resistance": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["attributes", "physical", "spell", "defense", "resistance"]
+						},
 						"melee_crit_cap": {
 							"type": "string"
 						},
@@ -12201,6 +12223,7 @@
 					"additionalProperties": false,
 					"required": [
 						"title",
+						"groups",
 						"melee_crit_cap",
 						"tooltip",
 						"attack_table",
@@ -12341,12 +12364,56 @@
 		"stat_filters": {
 			"type": "object",
 			"properties": {
+				"title": {
+					"type": "string"
+				},
+				"triggers": {
+					"type": "object",
+					"properties": {
+						"character_stats": {
+							"type": "string"
+						},
+						"ep": {
+							"type": "string"
+						},
+						"buffs": {
+							"type": "string"
+						},
+						"debuffs": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["character_stats", "ep", "buffs", "debuffs"]
+				},
+				"spec_defaults": {
+					"type": "string"
+				},
+				"all": {
+					"type": "string"
+				},
+				"groups": {
+					"type": "object",
+					"properties": {
+						"primary": {
+							"type": "string"
+						},
+						"other": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["primary", "other"]
+				},
+				"group_count": {
+					"type": "string"
+				},
 				"kept_tooltip": {
 					"type": "string"
 				}
 			},
 			"additionalProperties": false,
-			"required": ["kept_tooltip"]
+			"required": ["title", "triggers", "spec_defaults", "all", "groups", "group_count", "kept_tooltip"]
 		}
 	},
 	"additionalProperties": false,

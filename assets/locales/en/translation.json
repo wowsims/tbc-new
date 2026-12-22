@@ -3359,6 +3359,13 @@
 		},
 		"character_stats": {
 			"title": "Stats",
+			"groups": {
+				"attributes": "Attributes",
+				"physical": "Physical",
+				"spell": "Spell",
+				"defense": "Defense",
+				"resistance": "Resistances"
+			},
 			"melee_crit_cap": "Melee Crit Cap",
 			"tooltip": {
 				"base": "Base:",
@@ -3468,6 +3475,20 @@
 		}
 	},
 	"stat_filters": {
+		"title": "Stats to show",
+		"triggers": {
+			"character_stats": "Filter character stats",
+			"ep": "Filter EP stats",
+			"buffs": "Filter buff stats",
+			"debuffs": "Filter debuff stats"
+		},
+		"spec_defaults": "Spec defaults",
+		"all": "All",
+		"groups": {
+			"primary": "Primary",
+			"other": "Other"
+		},
+		"group_count": "{{group}} ({{shown}}/{{total}})",
 		"kept_tooltip": "This item is showing because you have it selected. Otherwise a filter or a better item hides it."
 	}
 }
