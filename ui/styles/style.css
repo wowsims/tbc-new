@@ -4,5 +4,6 @@
 @source not '../**/*.test.tsx';
 @source not '../**/*.test.ts';
 @source not '../testing/storybook';
+@source not '../testing/tailwind';
 @source not '../design-system';
 @source not '../../**/*.md';

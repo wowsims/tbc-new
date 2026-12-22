@@ -235,10 +235,10 @@ The tree-wide tests at the `ui/` root run in `npm run test:unit`, all under
 - **Stories, tests and the design system stay out of production CSS.** Tailwind's automatic source
   detection is on, so a class string in any file under `ui/` lands in the production bundle unless
   `ui/styles/style.css` excludes it. Its `@source not` lines exclude `**/*.stories.tsx`,
-  `**/*.test.tsx`, `**/*.test.ts`, `ui/testing/storybook`, `ui/design-system` and `**/*.md` (so a
+  `**/*.test.tsx`, `**/*.test.ts`, `ui/testing/storybook`, `ui/testing/tailwind`, `ui/design-system` and `**/*.md` (so a
   code example in a doc like this one never generates a utility). `.storybook/storybook.css` adds
   the stories, `ui/testing/storybook` and `ui/design-system` back for Storybook. A new class-bearing
-  file under `ui/testing/` outside `storybook/` needs its own `@source not`. For a kit or styling
+  file under `ui/testing/` outside those two folders needs its own `@source not`. For a kit or styling
   change, build with `npx vite build` and diff the sorted `dist/tbc/bundle/*.style.css` against
   the parent commit's build; an unintended selector there is a leak.
 - **Rendering is verified by diffing computed styles, not by reading classes.** Walk the DOM by
