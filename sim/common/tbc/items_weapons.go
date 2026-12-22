@@ -183,6 +183,33 @@ func init() {
 		},
 	})
 
+	// Annihilator
+	itemhelpers.CreateWeaponProcTrigger(itemhelpers.WeaponProcTrigger{
+		ItemID: 12798,
+		Name:   "Annihilator",
+		PPM:    1,
+		Handler: func(character *core.Character) core.ProcHandler {
+			auras := character.NewEnemyAuraArray(func(target *core.Unit) *core.Aura {
+				// Adds to Expose Armor, and so taken to add to Sunder Armor as well (EV-0043).
+				return target.GetOrRegisterAura(core.Aura{
+					Label:     "Armor Shatter",
+					ActionID:  core.ActionID{SpellID: 16928},
+					Duration:  time.Second * 45,
+					MaxStacks: 3,
+					OnStacksChange: func(aura *core.Aura, sim *core.Simulation, oldStacks int32, newStacks int32) {
+						target.AddStatDynamic(sim, stats.Armor, -200*float64(newStacks-oldStacks))
+					},
+				})
+			})
+
+			return func(sim *core.Simulation, _ *core.Spell, result *core.SpellResult) {
+				aura := auras.Get(result.Target)
+				aura.Activate(sim)
+				aura.AddStack(sim)
+			}
+		},
+	})
+
 	// Blinkstrike
 	core.NewItemEffect(31332, func(agent core.Agent) {
 		character := agent.GetCharacter()
