@@ -136,6 +136,18 @@ describe('PresetConfigurationPicker, grouped by phase', () => {
 		expect(chips(container).map(chip => chip.textContent)).toEqual(['P1']);
 	});
 
+	it('collapses to its header, hiding the phase tabs with the chips, and remembers it', () => {
+		const { container, getByRole } = setup(phased);
+		const header = () => getByRole('button', { name: 'gear_tab.preset_configurations.title' });
+
+		fireEvent.click(header());
+
+		expect(chips(container)).toHaveLength(0);
+		expect(phaseTabs(container)).toHaveLength(0);
+		expect(header().getAttribute('aria-expanded')).toBe('false');
+		expect(window.localStorage.getItem('spec__presetBuildsCollapsed__')).toBe('true');
+	});
+
 	it('labels the groups only when there is more than one', () => {
 		const { container } = setup(phased);
 
