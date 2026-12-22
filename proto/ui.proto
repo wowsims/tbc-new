@@ -184,6 +184,7 @@ message UIItemSource {
 		QuestSource quest = 3;
 		SoldBySource sold_by = 4;
 		RepSource rep = 5;
+		PvpSource pvp = 6;
 	}
 }
 message CraftedSource {
@@ -213,6 +214,14 @@ message RepSource {
 	RepFaction rep_faction_id = 1;
 	RepLevel rep_level = 2;
 	Faction faction_id = 3;
+}
+
+// An item AllTheThings lists under PvP: an arena season's gear, the honor gear of level 70, or else the rank gear and
+// the battleground rewards of level 60.
+message PvpSource {
+	bool honor_gear = 1; // Sold for honor at level 70, by itself or beside a season.
+	Faction faction = 2; // The side that can buy it; Unknown is both.
+	int32 season = 3;    // The arena season that brought it, 1 to 4; 0 is none.
 }
 
 message UIEnchant {

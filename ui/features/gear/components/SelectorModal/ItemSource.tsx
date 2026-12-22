@@ -1,7 +1,14 @@
 import { Faction } from '@generated/proto/common';
-import { RepFaction, UIItem as Item, UIItem_FactionRestriction, UIItemSource as ItemSourceEntry } from '@generated/proto/ui';
+import {
+	type DropSource,
+	DungeonDifficulty,
+	RepFaction,
+	UIItem as Item,
+	UIItem_FactionRestriction,
+	UIItemSource as ItemSourceEntry,
+} from '@generated/proto/ui';
+import { translatePvpSource } from '@i18n/localization';
 import { ActionId } from '@sim/proto/action_id';
-import { getPVPSeasonFromItem, isPVPItem } from '@sim/proto/items';
 import { difficultyNames, professionNames, REP_FACTION_NAMES, REP_FACTION_QUARTERMASTERS, REP_LEVEL_NAMES } from '@sim/proto/names';
 import type { Sim } from '@sim/sim';
 import { externalRel } from '@sim/utils/links';
@@ -17,7 +24,7 @@ export interface ItemSourceProps {
 }
 
 // The cell shows the first source by kind, whatever order the sources come in, and the list behind `+N` the rest in this order.
-const KIND_ORDER = ['crafted', 'drop', 'quest', 'rep', 'soldBy'] as const;
+const KIND_ORDER = ['crafted', 'drop', 'quest', 'rep', 'pvp', 'soldBy'] as const;
 
 const FactionIcon = ({ restriction }: { restriction: UIItem_FactionRestriction }) => {
 	if (restriction === UIItem_FactionRestriction.ALLIANCE_ONLY)
@@ -32,10 +39,13 @@ const SourceLink = ({ href, children }: { href: string; children: ReactNode }) =
 	</a>
 );
 
+// A world drop has a name and no zone.
+const isWorldDrop = ({ zoneId, otherName }: DropSource): boolean => !zoneId && !!otherName;
+
 // False for a source it cannot name: a quest with no name, or a drop in a zone the database lacks.
 const canShowSource = ({ source }: ItemSourceEntry, item: Item, sim: Sim): boolean => {
 	if (source.oneofKind === 'quest') return !!source.quest.name;
-	if (source.oneofKind !== 'drop' || sim.db.getZone(source.drop.zoneId)) return true;
+	if (source.oneofKind !== 'drop' || isWorldDrop(source.drop) || sim.db.getZone(source.drop.zoneId)) return true;
 	console.error('No zone found for item:', item);
 	return false;
 };
@@ -50,6 +60,7 @@ const renderSource = ({ source }: ItemSourceEntry, item: Item, sim: Sim, reps: I
 		}
 		case 'drop': {
 			const src = source.drop;
+			if (isWorldDrop(src)) return <SourceLink href={`${ActionId.makeItemUrl(item.id)}#dropped-by`}>{src.otherName}</SourceLink>;
 			const zone = sim.db.getZone(src.zoneId)!;
 			const npc = sim.db.getNpc(src.npcId);
 			const category = src.category ? ` - ${src.category}` : '';
@@ -57,7 +68,8 @@ const renderSource = ({ source }: ItemSourceEntry, item: Item, sim: Sim, reps: I
 				return (
 					<SourceLink href={ActionId.makeNpcUrl(npc.id)}>
 						<span>
-							{zone.name} ({difficultyNames.get(src.difficulty) ?? 'Unknown'})
+							{zone.name}
+							{src.difficulty !== DungeonDifficulty.DifficultyUnknown && ` (${difficultyNames.get(src.difficulty) ?? 'Unknown'})`}
 							<br />
 							{npc.name + category}
 						</span>
@@ -108,6 +120,23 @@ const renderSource = ({ source }: ItemSourceEntry, item: Item, sim: Sim, reps: I
 				</SourceLink>
 			);
 		}
+		case 'pvp': {
+			const name = translatePvpSource(source.pvp);
+			const isNamed = source.pvp.honorGear || source.pvp.season > 0;
+			return (
+				<SourceLink href={ActionId.makeItemUrl(item.id)}>
+					<span>
+						{name}
+						{isNamed && (
+							<>
+								<br />
+								PVP
+							</>
+						)}
+					</span>
+				</SourceLink>
+			);
+		}
 		case 'soldBy': {
 			const src = source.soldBy;
 			return (
@@ -125,8 +154,21 @@ const renderSource = ({ source }: ItemSourceEntry, item: Item, sim: Sim, reps: I
 	}
 };
 
-const isForOtherFaction = ({ source }: ItemSourceEntry, faction: Faction): boolean => {
-	const sourceFaction = source.oneofKind === 'quest' ? source.quest.faction : source.oneofKind === 'soldBy' ? source.soldBy.faction : Faction.Unknown;
+const sourceFactionOf = ({ source }: ItemSourceEntry): Faction => {
+	switch (source.oneofKind) {
+		case 'quest':
+			return source.quest.faction;
+		case 'soldBy':
+			return source.soldBy.faction;
+		case 'pvp':
+			return source.pvp.faction;
+		default:
+			return Faction.Unknown;
+	}
+};
+
+const isForOtherFaction = (entry: ItemSourceEntry, faction: Faction): boolean => {
+	const sourceFaction = sourceFactionOf(entry);
 	return faction !== Faction.Unknown && sourceFaction !== Faction.Unknown && sourceFaction !== faction;
 };
 
@@ -137,23 +179,8 @@ const preferring = (entries: ItemSourceEntry[], keep: (entry: ItemSourceEntry) =
 };
 
 export const ItemSource = ({ item, sim, faction = Faction.Unknown }: ItemSourceProps): ReactNode => {
-	const pvp = () => {
-		const season = getPVPSeasonFromItem(item);
-		if (!season) return null;
-		return (
-			<SourceLink href={ActionId.makeItemUrl(item.id)}>
-				<span>
-					{season}
-					<br />
-					PVP
-				</span>
-			</SourceLink>
-		);
-	};
-
 	if (!item.sources?.length) {
 		if (item.randomSuffixOptions.length) return <SourceLink href={`${ActionId.makeItemUrl(item.id)}#dropped-by`}>World Drop</SourceLink>;
-		if (isPVPItem(item)) return pvp();
 		return null;
 	}
 
@@ -164,8 +191,6 @@ export const ItemSource = ({ item, sim, faction = Faction.Unknown }: ItemSourceP
 	const reps = shown.filter(entry => entry.source.oneofKind === 'rep');
 	const [first, ...others] = shown.filter(entry => entry.source.oneofKind !== 'rep' || entry === reps[0]);
 	if (!first) return null;
-	// A PvP item that is only sold reads as its season.
-	if (first.source.oneofKind === 'soldBy' && isPVPItem(item)) return pvp();
 
 	const render = (entry: ItemSourceEntry) => renderSource(entry, item, sim, reps);
 	if (!others.length) return render(first);

@@ -86,6 +86,11 @@ describe('matchesSearch', () => {
 		expect(matchesSearch('sporeggar', entry, noNpc)).toBe(false);
 	});
 
+	it('matches PvP gear by the season it reads as', () => {
+		const entry = row({ item: item({ sources: [{ source: { oneofKind: 'pvp', pvp: { season: 2, honorGear: false, faction: Faction.Unknown } } }] }) });
+		expect(itemSourceSearchNames(entry, noNpc)).toEqual([formatSearchQuery('common.sources.arena_season')]);
+	});
+
 	it('reads searchText, never the display name — defect 1', () => {
 		const nameElem = { toString: () => '[object HTMLDivElement]' } as unknown as HTMLElement;
 		const entry = row({ item: item(), name: nameElem, searchText: '+320 Haste' });

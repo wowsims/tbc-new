@@ -20,7 +20,9 @@ import {
 } from './sources';
 
 vi.mock('@i18n/config', () => ({
-	default: { t: (key: string, options?: { zone?: string }) => (options?.zone ? `${key} ${options.zone}` : key) },
+	default: {
+		t: (key: string, options: { zone?: string; season?: number } = {}) => [key, options.zone ?? options.season].filter(Boolean).join(' '),
+	},
 }));
 
 const SETUP_PICKS = 'bulk_tab.drops.setup.quick_picks';
@@ -55,13 +57,14 @@ const drop = (fields: { zoneId?: number; npcId?: number; otherName?: string; dif
 		source: { oneofKind: 'drop', drop: { difficulty: DungeonDifficulty.DifficultyNormal, npcId: 0, zoneId: 0, otherName: '', category: '', ...fields } },
 	});
 const heroic = (fields: { zoneId: number; npcId?: number; otherName?: string }) => drop({ ...fields, difficulty: DungeonDifficulty.DifficultyHeroic });
-const worldDrop = (fields: { npcId?: number; otherName?: string }) => drop({ ...fields, difficulty: DungeonDifficulty.DifficultyUnknown });
+const worldDrop = (fields: { zoneId?: number; npcId?: number; otherName?: string }) => drop({ ...fields, difficulty: DungeonDifficulty.DifficultyUnknown });
 const quest = (fields: { zoneId: number; faction?: Faction }) =>
 	UIItemSource.create({ source: { oneofKind: 'quest', quest: { id: 1, name: 'q', faction: Faction.Unknown, ...fields } } });
 const crafted = (profession: Profession) => UIItemSource.create({ source: { oneofKind: 'crafted', crafted: { profession, spellId: 0 } } });
 const rep = (repFactionId: RepFaction) => UIItemSource.create({ source: { oneofKind: 'rep', rep: { repFactionId, repLevel: 0, factionId: Faction.Unknown } } });
 const soldBy = (npcId: number) =>
 	UIItemSource.create({ source: { oneofKind: 'soldBy', soldBy: { npcId, npcName: 'v', zoneId: 3483, faction: Faction.Unknown } } });
+const pvp = (season: number, honorGear = false) => UIItemSource.create({ source: { oneofKind: 'pvp', pvp: { season, honorGear, faction: Faction.Unknown } } });
 const GEERAS = 18525;
 const ANWEHU = 27667;
 const YRMA = 25977;
@@ -83,6 +86,33 @@ describe('drops source tree', () => {
 		expect(keys(rep(HONOR_HOLD))).toEqual([`rep:${HONOR_HOLD}`]);
 		expect([soldBy(GEERAS), soldBy(ANWEHU), soldBy(YRMA)].map(keys)).toEqual([['soldBy:badge'], ['soldBy:badge'], ['soldBy:sunmote']]);
 		expect(keys(soldBy(1))).toEqual([]);
+	});
+
+	it('keys arena gear by its season, honor gear of any season as one, and level 60 PvP gear not at all', () => {
+		const sources = [pvp(2), pvp(3, true), pvp(0, true), pvp(0)];
+		expect(sources.map(source => dropsItemSourceKeys(item(1, source), NAMES))).toEqual([['pvp:2'], ['pvp:honor'], ['pvp:honor'], []]);
+	});
+
+	it('lists a drop out in a zone under World drops, by zone and before the zoneless one', () => {
+		const tree = dropsSourceTree(
+			[
+				item(1, worldDrop({ otherName: 'World Drop' })),
+				item(2, worldDrop({ zoneId: 3483, npcId: 16808 })),
+				item(3, drop({ zoneId: 3714, npcId: 16807 })),
+			],
+			NAMES,
+		);
+		expect(tree.map(node => [node.key, node.children.map(child => [child.key, child.label])])).toEqual([
+			['drop_dungeon', [['drop:3714', 'The Shattered Halls']]],
+			[
+				'drop_world',
+				[
+					['world:3483', 'Hellfire Peninsula'],
+					['drop:0:other:World Drop', 'bulk_tab.drops.sources.world_drop'],
+				],
+			],
+		]);
+		expect(tree[1].children[0].leafKeys).toEqual(['world:3483:16808']);
 	});
 
 	it('keys a boss apart on Normal and Heroic, and a raid drop as a normal one whatever its difficulty', () => {
@@ -146,12 +176,16 @@ describe('drops source tree', () => {
 				item(1, soldBy(YRMA), soldBy(GEERAS)),
 				item(2, rep(HONOR_HOLD), crafted(Profession.Alchemy)),
 				item(3, quest({ zoneId: 99999 }), quest({ zoneId: 3483 }), drop({ zoneId: 3562, otherName: 'Trash' })),
+				item(4, pvp(0, true)),
+				item(5, pvp(4)),
+				item(6, pvp(1)),
 			],
 			NAMES,
 		);
-		expect(tree.map(node => node.key)).toEqual(['drop_dungeon', 'quest', 'crafted', 'rep', 'soldBy']);
+		expect(tree.map(node => node.key)).toEqual(['drop_dungeon', 'quest', 'crafted', 'rep', 'soldBy', 'pvp']);
 		expect(tree[1].children.map(node => node.key)).toEqual(['quest:3483', 'quest:other']);
 		expect(tree[4].leafKeys).toEqual(['soldBy:badge', 'soldBy:sunmote']);
+		expect(tree[5].leafKeys).toEqual(['pvp:1', 'pvp:4', 'pvp:honor']);
 	});
 
 	it('leaves out a category no item reaches', () => {
@@ -381,6 +415,9 @@ describe('drops source labels', () => {
 			label: 'bulk_tab.drops.sources.vendors.badge',
 			detail: 'bulk_tab.drops.sources.categories.soldBy',
 		});
+		expect(dropsSourceLabel('world:3483:16808', NAMES)).toEqual({ label: 'Warchief Kargath Bladefist', detail: 'Hellfire Peninsula' });
+		expect(dropsSourceLabel('pvp:2', NAMES)).toEqual({ label: 'common.sources.arena_season 2', detail: 'bulk_tab.drops.sources.categories.pvp' });
+		expect(dropsSourceLabel('pvp:honor', NAMES)).toEqual({ label: 'common.sources.honor_gear', detail: 'bulk_tab.drops.sources.categories.pvp' });
 	});
 });
 
@@ -397,11 +434,13 @@ describe('drops zone groups', () => {
 		]);
 	});
 
-	it('names a crafted key by its profession, a rep key by its faction and a vendor by what it charges', () => {
-		expect(dropsZoneGroups([`crafted:${Profession.Alchemy}`, `rep:${HONOR_HOLD}`, 'soldBy:sunmote'], NAMES)).toEqual([
+	it('names a crafted key by its profession, a rep key by its faction, a vendor by what it charges and PvP gear by its season', () => {
+		expect(dropsZoneGroups([`crafted:${Profession.Alchemy}`, `rep:${HONOR_HOLD}`, 'soldBy:sunmote', 'pvp:2', 'pvp:honor'], NAMES)).toEqual([
 			{ sourceType: 'crafted', name: 'Alchemy', keys: [`crafted:${Profession.Alchemy}`] },
 			{ sourceType: 'rep', name: 'Honor Hold', keys: [`rep:${HONOR_HOLD}`] },
 			{ sourceType: 'soldBy', name: 'Sunmote', keys: ['soldBy:sunmote'] },
+			{ sourceType: 'pvp', name: 'Arena season 2', keys: ['pvp:2'] },
+			{ sourceType: 'pvp', name: 'Honor gear', keys: ['pvp:honor'] },
 		]);
 	});
 });

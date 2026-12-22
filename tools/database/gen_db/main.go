@@ -102,6 +102,7 @@ func main() {
 		icons           map[int]database.SpellIcon
 		tierTokenPieces map[int32][]int32
 		questieDB       *database.WowDatabase
+		allTheThingsDB  *database.WowDatabase
 		areaNames       map[int32]string
 	)
 	var g errgroup.Group
@@ -134,6 +135,10 @@ func main() {
 	g.Go(func() (err error) { areaNames, err = database.LoadZones(helper); return })
 	g.Go(func() error {
 		questieDB = database.ReadDatabaseFromJson(tools.ReadFile(fmt.Sprintf("%s/%s", inputsDir, database.QuestieFile)))
+		return nil
+	})
+	g.Go(func() error {
+		allTheThingsDB = database.ReadDatabaseFromJson(tools.ReadFile(fmt.Sprintf("%s/%s", inputsDir, database.AllTheThingsFile)))
 		return nil
 	})
 	g.Go(func() error {
@@ -215,6 +220,7 @@ func main() {
 	leftovers := db.Clone()
 	ApplyNonSimmableFilters(leftovers)
 	database.AppendQuestieSources(leftovers, questieDB, areaNames)
+	database.FillAllTheThingsSources(leftovers, allTheThingsDB)
 	leftovers.WriteBinaryAndJson(fmt.Sprintf("%s/leftover_db.bin", dbDir), fmt.Sprintf("%s/leftover_db.json", dbDir))
 	ApplySimmableFilters(db)
 
@@ -288,6 +294,7 @@ func main() {
 		log.Fatal(err)
 	}
 	database.AppendQuestieSources(db, questieDB, areaNames)
+	database.FillAllTheThingsSources(db, allTheThingsDB)
 
 	database.LoadAndWriteEnchantDescriptions("assets/enchants/descriptions.json", db, instance)
 
@@ -295,8 +302,8 @@ func main() {
 	db.MergeZones(atlasDBProto.Zones)
 	db.MergeNpcs(atlasDBProto.Npcs)
 	// The UI looks up every zone and NPC in db.json, the leftovers' as well.
-	database.AddQuestieZonesAndNpcs(db, db, areaNames)
-	database.AddQuestieZonesAndNpcs(db, leftovers, areaNames)
+	database.AddSourceZonesAndNpcs(db, db, allTheThingsDB.Npcs, areaNames)
+	database.AddSourceZonesAndNpcs(db, leftovers, allTheThingsDB.Npcs, areaNames)
 	db.WriteBinaryAndJson(fmt.Sprintf("%s/db.bin", dbDir), fmt.Sprintf("%s/db.json", dbDir))
 }
 

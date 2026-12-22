@@ -1,7 +1,6 @@
 import { Faction, Profession } from '@generated/proto/common';
-import { DungeonDifficulty, RepFaction, RepLevel, UIItem as Item, UIItem_FactionRestriction } from '@generated/proto/ui';
+import { DungeonDifficulty, PvpSource, RepFaction, RepLevel, UIItem as Item, UIItem_FactionRestriction } from '@generated/proto/ui';
 import { ActionId } from '@sim/proto/action_id';
-import { getPVPSeasonFromItem } from '@sim/proto/items';
 import { difficultyNames, professionNames, REP_FACTION_NAMES, REP_FACTION_QUARTERMASTERS, REP_LEVEL_NAMES } from '@sim/proto/names';
 import type { Sim } from '@sim/sim';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -28,6 +27,11 @@ const sim = ({ zones = {}, npcs = {} }: DbStub = {}) =>
 
 const mount = (item: Item, dbStub: DbStub = {}) => render(<ItemSource item={item} sim={sim(dbStub)} />);
 
+const pvp = (fields: Partial<PvpSource>) => ({ source: { oneofKind: 'pvp' as const, pvp: PvpSource.create(fields) } });
+const vendor = (npcId: number, npcName: string) => ({
+	source: { oneofKind: 'soldBy' as const, soldBy: { npcId, npcName, zoneId: 0, faction: Faction.Unknown } },
+});
+
 describe('ItemSource', () => {
 	it('links to the world drop page for an item with random suffix options and no sources', () => {
 		const item = Item.create({ id: 100, sources: [], randomSuffixOptions: [1] });
@@ -37,12 +41,23 @@ describe('ItemSource', () => {
 		expect(container.textContent).toBe('World Drop');
 	});
 
-	it('links to the pvp season for a gladiator item with no sources', () => {
-		const item = Item.create({ id: 200, name: "Wrathful Gladiator's Pauldrons", sources: [], randomSuffixOptions: [] });
-		const { container, getByRole } = mount(item);
+	it.each([
+		['the season of arena gear', { season: 2 }, 'common.sources.arena_seasonPVP'],
+		['a season’s honor gear', { season: 3, honorGear: true }, 'common.sources.season_honor_gearPVP'],
+		['honor gear of no season', { honorGear: true }, 'common.sources.honor_gearPVP'],
+		['level 60 rank gear as PVP alone', {}, 'common.sources.pvp'],
+	])('names %s, linked to the item page', (_case, fields, text) => {
+		const { container, getByRole } = mount(Item.create({ id: 200, sources: [pvp(fields)] }));
 
 		expect(getByRole('link').getAttribute('href')).toBe(ActionId.makeItemUrl(200));
-		expect(container.textContent).toBe(`${getPVPSeasonFromItem(item)}PVP`);
+		expect(container.textContent).toBe(text);
+	});
+
+	it('shows arena gear by its season with the vendors behind +N', () => {
+		const { container, getByTestId } = mount(Item.create({ id: 201, sources: [vendor(5, 'Aldraan'), pvp({ season: 4 })] }));
+
+		expect(container.textContent).toContain('common.sources.arena_seasonPVP');
+		expect(getByTestId('item-source-more').textContent).toBe('+1');
 	});
 
 	it('renders nothing for a plain item with no sources, no suffixes, and no pvp name', () => {
@@ -102,6 +117,37 @@ describe('ItemSource', () => {
 
 		expect(getByRole('link').getAttribute('href')).toBe(ActionId.makeNpcUrl(20));
 		expect(container.textContent).toBe(`Icecrown Citadel (${difficultyNames.get(DungeonDifficulty.DifficultyRaid10H)})The Lich King - Hard Mode`);
+	});
+
+	it('shows an open world drop with no difficulty', () => {
+		const item = Item.create({
+			id: 603,
+			sources: [
+				{
+					source: {
+						oneofKind: 'drop',
+						drop: { zoneId: 13, npcId: 21, difficulty: DungeonDifficulty.DifficultyUnknown, otherName: '', category: '' },
+					},
+				},
+			],
+		});
+		const { container } = mount(item, { zones: { 13: { id: 13, name: 'Shadowmoon Valley' } }, npcs: { 21: { id: 21, name: 'Doomwalker' } } });
+
+		expect(container.textContent).toBe('Shadowmoon ValleyDoomwalker');
+	});
+
+	it('names a drop with no zone and links to the item, logging nothing', () => {
+		const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+		const item = Item.create({
+			id: 604,
+			sources: [{ source: { oneofKind: 'drop', drop: { zoneId: 0, npcId: 0, difficulty: 0, otherName: 'World Drop', category: '' } } }],
+		});
+		const { container, getByRole } = mount(item);
+
+		expect(getByRole('link').getAttribute('href')).toBe(`${ActionId.makeItemUrl(604)}#dropped-by`);
+		expect(container.textContent).toBe('World Drop');
+		expect(errorSpy).not.toHaveBeenCalled();
+		errorSpy.mockRestore();
 	});
 
 	it('links to the zone for a drop source with no npc but another name', () => {
@@ -203,9 +249,6 @@ describe('ItemSource', () => {
 	});
 
 	const quest = (id: number, name: string, faction: Faction) => ({ source: { oneofKind: 'quest' as const, quest: { id, name, faction, zoneId: 0 } } });
-	const vendor = (npcId: number, npcName: string) => ({
-		source: { oneofKind: 'soldBy' as const, soldBy: { npcId, npcName, zoneId: 0, faction: Faction.Unknown } },
-	});
 	const rep = { source: { oneofKind: 'rep' as const, rep: { repFactionId: REP_FACTION, repLevel: RepLevel.RepLevelRevered, factionId: 0 } } };
 
 	it('shows the first source by kind and lists the others behind +N', async () => {
@@ -230,6 +273,13 @@ describe('ItemSource', () => {
 
 		const hordeOnly = Item.create({ id: 1102, sources: [quest(1, 'For the Horde', Faction.Horde)] });
 		expect(render(<ItemSource item={hordeOnly} sim={sim()} faction={Faction.Alliance} />).container.textContent).toBe('QuestFor the Horde');
+	});
+
+	it("leaves out the other side's rank gear", () => {
+		const item = Item.create({ id: 1104, sources: [pvp({ faction: Faction.Horde }), pvp({ honorGear: true, faction: Faction.Alliance })] });
+		const { container, queryByTestId } = render(<ItemSource item={item} sim={sim()} faction={Faction.Alliance} />);
+		expect(container.textContent).toBe('common.sources.honor_gearPVP');
+		expect(queryByTestId('item-source-more')).toBeNull();
 	});
 
 	it('shows an entry the database repeats once', () => {

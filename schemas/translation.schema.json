@@ -266,6 +266,15 @@
 						"pvp": {
 							"type": "string"
 						},
+						"arena_season": {
+							"type": "string"
+						},
+						"honor_gear": {
+							"type": "string"
+						},
+						"season_honor_gear": {
+							"type": "string"
+						},
 						"dungeon": {
 							"type": "string"
 						},
@@ -293,6 +302,9 @@
 						"sold_by",
 						"reputation",
 						"pvp",
+						"arena_season",
+						"honor_gear",
+						"season_honor_gear",
 						"dungeon",
 						"dungeon_h",
 						"raid",
@@ -4336,10 +4348,13 @@
 										},
 										"soldBy": {
 											"type": "string"
+										},
+										"pvp": {
+											"type": "string"
 										}
 									},
 									"additionalProperties": false,
-									"required": ["drop_dungeon", "drop_raid", "drop_world", "drop_heroic", "quest", "crafted", "rep", "soldBy"]
+									"required": ["drop_dungeon", "drop_raid", "drop_world", "drop_heroic", "quest", "crafted", "rep", "soldBy", "pvp"]
 								},
 								"other_quests": {
 									"type": "string"

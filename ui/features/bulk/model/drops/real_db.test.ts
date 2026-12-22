@@ -41,6 +41,18 @@ describe('Drops on the committed database', () => {
 		expect(leveled.filter(item => item.id >= 30311 && item.id <= 30318)).toEqual([]);
 	});
 
+	it('lists the arena seasons by their phase, and the honor gear', () => {
+		const pvpKeys = (phase: number) => dropsSourceTree(listed(Faction.Horde, phase), names).find(node => node.key === 'pvp')!.leafKeys;
+		expect(pvpKeys(1)).toEqual(['pvp:1', 'pvp:honor']);
+		expect(pvpKeys(LAST_PHASE)).toEqual(['pvp:1', 'pvp:2', 'pvp:3', 'pvp:4', 'pvp:honor']);
+	});
+
+	it('lists the world bosses out in their zones', () => {
+		const keys = new Set(listed(Faction.Alliance).flatMap(item => dropsItemSourceKeys(item, names)));
+		// Doomwalker and Doom Lord Kazzak.
+		expect(['world:3520:17711', 'world:3483:18728'].filter(key => !keys.has(key))).toEqual([]);
+	});
+
 	it('names every source it lists', () => {
 		const unnamed = dropsSourceTree(listed(Faction.Unknown), names)
 			.flatMap(category => [...category.children, ...category.children.flatMap(node => node.children)])

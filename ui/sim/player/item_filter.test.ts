@@ -1,5 +1,5 @@
 import { ItemQuality, ItemRandomSuffix, ItemSlot, ScalingItemProperties, Stat } from '@generated/proto/common';
-import { DatabaseFilters, DungeonDifficulty, SourceFilterOption, UIItem as Item } from '@generated/proto/ui';
+import { DatabaseFilters, DungeonDifficulty, PvpSource, SourceFilterOption, UIItem as Item } from '@generated/proto/ui';
 import { describe, expect, it } from 'vitest';
 
 import { Stats } from '../proto/stats';
@@ -52,6 +52,20 @@ describe('Player.filterItemData sources', () => {
 
 	it('hides a PvP item with PvP unticked, whatever its other sources', () => {
 		expect(listed(without(SourceFilterOption.SourcePvp))).toEqual([1, 2, 3, 4, 5]);
+	});
+
+	it('counts a PvP source as PvP, and hides its item with PvP unticked whatever the name and the vendors', () => {
+		const pvp = { source: { oneofKind: 'pvp' as const, pvp: PvpSource.create({ season: 2, honorGear: true }) } };
+		const soldBy = { source: { oneofKind: 'soldBy' as const, soldBy: { npcId: 1, npcName: 'v', zoneId: 0, faction: 0 } } };
+		const items = [Item.create({ id: 7, name: "Veteran's Plate Belt", sources: [pvp, soldBy] })];
+		expect(listed(without(SourceFilterOption.SourcePvp), items)).toEqual([]);
+		expect(listed(without(SourceFilterOption.SourceSoldBy), items)).toEqual([7]);
+		expect(listed({ sources: [SourceFilterOption.SourcePvp] }, items)).toEqual([7]);
+	});
+
+	it('shows a drop out in a zone whatever dungeons are ticked', () => {
+		const items = [Item.create({ id: 8, sources: [drop(3520, DungeonDifficulty.DifficultyUnknown)] })];
+		expect(listed({ sources: [] }, items)).toEqual([8]);
 	});
 
 	it('hides the drops of a hidden raid', () => {

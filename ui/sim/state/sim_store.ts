@@ -268,11 +268,13 @@ export interface BulkSlice {
 	// ref.
 	encounters: readonly BulkEncounterRef[];
 	// The leaf keys of the sources Drops has selected, sorted. A key stays when the tree does not list its node.
-	// `drop` keys a drop on Normal and in a raid, `heroic` one in a Heroic dungeon:
+	// `drop` keys a drop on Normal and in a raid, `heroic` one in a Heroic dungeon, `world` one out in
+	// a zone:
 	//   drop:<zone id>:<npc id>          drop:<zone id>:other:<name>, zone 0 for a drop with no zone
 	//   heroic:<zone id>:<npc id>        heroic:<zone id>:other:<name>
+	//   world:<zone id>:<npc id>         world:<zone id>:other:<name>
 	//   quest:<zone id>, quest:other     crafted:<Profession>     rep:<RepFaction>
-	//   soldBy:badge, soldBy:sunmote
+	//   soldBy:badge, soldBy:sunmote     pvp:<arena season>, pvp:honor
 	dropsSources: readonly string[];
 	// The ids of the items under the selected sources that Drops has deselected, sorted.
 	dropsExcluded: readonly number[];

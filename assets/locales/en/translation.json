@@ -84,6 +84,9 @@
 			"sold_by": "Sold by",
 			"reputation": "Reputation",
 			"pvp": "PVP",
+			"arena_season": "Arena season {{season}}",
+			"honor_gear": "Honor gear",
+			"season_honor_gear": "Season {{season}} honor gear",
 			"dungeon": "Dungeon",
 			"dungeon_h": "Dungeon (H)",
 			"raid": "Raid",
@@ -1226,7 +1229,8 @@
 					"quest": "Quest rewards",
 					"crafted": "Crafted",
 					"rep": "Reputation",
-					"soldBy": "Vendors"
+					"soldBy": "Vendors",
+					"pvp": "PvP"
 				},
 				"other_quests": "Other quests",
 				"world_drop": "Anywhere",
@@ -1288,7 +1292,7 @@
 				"clear_selection": "Clear selection",
 				"no_match": "No item matched your search.",
 				"missing_items_title": "Items missing?",
-				"missing_items_note": "Items with no known source, and PvP gear, are not listed."
+				"missing_items_note": "Items with no known source, or only sold by a vendor not listed here, are missing."
 			},
 			"items": {
 				"tags": {
