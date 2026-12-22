@@ -1,13 +1,18 @@
+import { ConnectedChoiceField } from '@features/inputs/components/ConnectedChoiceField';
 import i18n from '@i18n/config';
 import { useSimHost } from '@sim/context/SimHostContext';
 import { useDisplayMetrics } from '@sim/hooks/useDisplayMetrics';
+import { useStoreField } from '@sim/hooks/useStoreField';
+import { useStoreSubscribe } from '@sim/hooks/useStoreSubscribe';
+import type { Encounter } from '@sim/raid/encounter';
 import { Button } from '@ui-kit/Button';
-import { EnumPicker } from '@ui-kit/EnumPicker';
 import { NumberPicker } from '@ui-kit/NumberPicker';
 import { PickerGroup } from '@ui-kit/PickerGroup';
 import { useMemo, useState } from 'react';
 
+import { targetsSummaryText } from '../../model/encounter_card';
 import { AdvancedEncounterModal } from '../AdvancedEncounterModal';
+import { presetEncounterCard } from '../EncounterCard';
 import { TargetInputsPicker } from '../TargetsPicker';
 import { durationConfigs, executeConfigs, minBaseDamageConfig, numAlliesConfig, presetEncounterConfig } from './utils/configs';
 
@@ -26,6 +31,7 @@ export const EncounterPicker = ({ showExecuteProportion }: EncounterPickerProps)
 	const preset = useMemo(() => presetEncounterConfig(encounter), [encounter]);
 	const allies = useMemo(() => numAlliesConfig(player), [player]);
 	const minBaseDamage = useMemo(() => minBaseDamageConfig(), []);
+	const presetCard = useMemo(() => presetEncounterCard(encounter), [encounter]);
 
 	const [advancedOpen, setAdvancedOpen] = useState(false);
 
@@ -43,7 +49,12 @@ export const EncounterPicker = ({ showExecuteProportion }: EncounterPickerProps)
 					))}
 				</PickerGroup>
 			)}
-			{showDamage && <EnumPicker modObject={encounter} config={preset} />}
+			{showDamage && (
+				<div className="flex w-full flex-col gap-1">
+					<ConnectedChoiceField modObject={encounter} config={preset} renderOptionTooltip={presetCard} />
+					<TargetsSummary encounter={encounter} />
+				</div>
+			)}
 			{player.canEnableTargetDummies() && <NumberPicker modObject={host.sim.raid} config={allies} />}
 			{player.getPlayerSpec().isTankSpec && <NumberPicker modObject={encounter} config={minBaseDamage} />}
 			<TargetInputsPicker encounter={encounter} targetIndex={0} />
@@ -52,5 +63,14 @@ export const EncounterPicker = ({ showExecuteProportion }: EncounterPickerProps)
 			</Button>
 			<AdvancedEncounterModal open={advancedOpen} onOpenChange={setAdvancedOpen} />
 		</div>
+	);
+};
+
+const TargetsSummary = ({ encounter }: { encounter: Encounter }) => {
+	const targets = useStoreSubscribe(useStoreField('encounter:targets')!, () => encounter.toProto().targets);
+	return (
+		<span className="text-xs text-muted" data-testid="encounter-targets-summary">
+			{targetsSummaryText(targets)}
+		</span>
 	);
 };
