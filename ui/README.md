@@ -16,7 +16,7 @@ ui/
                      stat_weight), utils/ (collections, math, format, json, misc),
                      workers/, cache/, state/, proto/, talents data + trees, bulk/,
                      wasm/, constants/, presets/, hooks/, context/. alias @sim
-  ui-kit/            sim-agnostic React widgets, one folder per component (about 45 of them:
+  ui-kit/            sim-agnostic React widgets, one folder per component (about 60 of them:
                      TextField/, ChoiceField/, Dialog/, Tooltip/, …), plus hooks/,
                      utils/ (css, dom, wowhead), and the flat helper module child_props.ts.
                      alias @ui-kit
