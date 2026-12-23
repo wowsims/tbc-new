@@ -25,6 +25,7 @@ message SimEnchant {
 	repeated ItemEffect enchant_effects = 5;
 	EnchantType enchant_type = 6;
 	repeated ItemType extra_types = 7;
+	double weapon_damage = 9; // Flat damage on the enchanted weapon's minimum and maximum.
 }
 
 // Contains only the Item info needed by the sim.

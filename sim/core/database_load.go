@@ -57,6 +57,7 @@ func init() {
 		simDB.Enchants[i] = &proto.SimEnchant{
 			EffectId:       enchant.EffectId,
 			Stats:          enchant.Stats,
+			WeaponDamage:   enchant.WeaponDamage,
 			EnchantEffects: enchant.EnchantEffects,
 			Name:           enchant.Name,
 			Type:           enchant.Type,

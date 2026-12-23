@@ -139,5 +139,10 @@ func (enchant *Enchant) ToProto() *proto.UIEnchant {
 	stats := stats.Stats{}
 	processEnchantmentEffects(enchant.Effects, enchant.EffectArgs, enchant.EffectPoints, enchant.SpellEffectPoints, &stats, true)
 	uiEnchant.Stats = stats.ToProtoArray()
+	for i, effect := range enchant.Effects {
+		if effect == ITEM_ENCHANTMENT_DAMAGE {
+			uiEnchant.WeaponDamage += float64(enchant.EffectPoints[i])
+		}
+	}
 	return uiEnchant
 }
