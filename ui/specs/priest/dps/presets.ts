@@ -93,7 +93,6 @@ export const DefaultConsumables = ConsumesSpec.create({
 	conjuredId: 12662, // Demonic Rune
 	mhImbueId: 28017, // Superior Wizard Oil
 	potId: 22839, // Destruction Potion
-	explosiveId: 30217,
 });
 
 export const DefaultRaidBuffs = RaidBuffs.create({
