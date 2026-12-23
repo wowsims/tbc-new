@@ -715,6 +715,9 @@ func registerStaticImbue(agent Agent, imbueId int32) {
 		character.AddStat(stats.SpellDamage, 42)
 	case 29453, 34340: // Adamantite Sharpening Stone / Adamantite Weightstone
 		character.AddStat(stats.MeleeCritRating, 14)
+		// The equipped weapons are built already. One that an item swap builds later takes the damage from the character,
+		// as if both sets carried the stone, which the crit rating above does too.
+		character.weaponDamageBonus += 12
 		for _, weapon := range []*Weapon{character.AutoAttacks.MH(), character.AutoAttacks.OH(), character.AutoAttacks.Ranged()} {
 			if weapon != nil {
 				weapon.BaseDamageMin += 12

@@ -125,16 +125,8 @@ func NewHunter(character *core.Character, options *proto.Player, hunterOptions *
 	hunter.applyAmmoDPS()
 	hunter.applyQuiverBonus(rangedSlot)
 
-	rangedWeapon := hunter.WeaponFromRanged()
-
-	if rangedSlot == nil || rangedSlot.ID != ThoridalTheStarsFuryItemID {
-		hunter.AmmoDamageBonus = hunter.AmmoDPS * rangedWeapon.SwingSpeed
-		rangedWeapon.BaseDamageMin += hunter.AmmoDamageBonus
-		rangedWeapon.BaseDamageMax += hunter.AmmoDamageBonus
-	}
-
 	hunter.EnableAutoAttacks(hunter, core.AutoAttackOptions{
-		Ranged:          rangedWeapon,
+		Ranged:          hunter.loadRangedWeapon(),
 		MainHand:        hunter.WeaponFromMainHand(),
 		OffHand:         hunter.WeaponFromOffHand(),
 		ReplaceMHSwing:  hunter.TryRaptorStrike,
@@ -210,6 +202,18 @@ func (hunter *Hunter) applyQuiverBonus(weapon *core.Item) {
 	}
 }
 
+// Builds the equipped ranged weapon with the ammo's damage in it. Thori'dal needs no ammo.
+func (hunter *Hunter) loadRangedWeapon() core.Weapon {
+	weapon := hunter.WeaponFromRanged()
+	hunter.AmmoDamageBonus = 0
+	if ranged := hunter.GetRangedWeapon(); ranged != nil && ranged.ID != ThoridalTheStarsFuryItemID {
+		hunter.AmmoDamageBonus = hunter.AmmoDPS * weapon.SwingSpeed
+	}
+	weapon.BaseDamageMin += hunter.AmmoDamageBonus
+	weapon.BaseDamageMax += hunter.AmmoDamageBonus
+	return weapon
+}
+
 func (hunter *Hunter) applyAmmoDPS() {
 	switch hunter.Options.Ammo {
 	case proto.HunterOptions_TimelessArrow:
@@ -264,6 +268,10 @@ func (hunter *Hunter) RegisterRangedSpell(config core.SpellConfig) *core.Spell {
 }
 
 func (hunter *Hunter) Initialize() {
+	hunter.RegisterItemSwapCallback([]proto.ItemSlot{proto.ItemSlot_ItemSlotRanged}, func(_ *core.Simulation, _ proto.ItemSlot) {
+		hunter.AutoAttacks.SetRanged(hunter.loadRangedWeapon())
+	})
+
 	hunter.RegisterSpells()
 	hunter.addPvpGloves()
 }

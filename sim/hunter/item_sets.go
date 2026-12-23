@@ -228,25 +228,12 @@ func init() {
 			Label:    "Requires No Ammo",
 			ActionID: core.ActionID{SpellID: 46699},
 			Duration: core.NeverExpires,
-
-			OnGain: func(aura *core.Aura, sim *core.Simulation) {
-				hunter.AmmoDamageBonus = 0
-			},
 		})
 
 		if isEquipped {
 			core.MakePermanent(hasteAura)
 			core.MakePermanent(ammoAura)
 		}
-
-		hunter.RegisterItemSwapCallback([]proto.ItemSlot{proto.ItemSlot_ItemSlotRanged}, func(sim *core.Simulation, _ proto.ItemSlot) {
-			if ranged := hunter.AutoAttacks.Ranged(); ranged != nil &&
-				!hunter.HasItemEquipped(ThoridalTheStarsFuryItemID, []proto.ItemSlot{proto.ItemSlot_ItemSlotRanged}) {
-				hunter.AmmoDamageBonus = hunter.AmmoDPS * ranged.SwingSpeed
-				ranged.BaseDamageMin += hunter.AmmoDamageBonus
-				ranged.BaseDamageMax += hunter.AmmoDamageBonus
-			}
-		})
 
 		hunter.ItemSwap.RegisterProc(ThoridalTheStarsFuryItemID, hasteAura)
 		hunter.ItemSwap.RegisterProc(ThoridalTheStarsFuryItemID, ammoAura)
