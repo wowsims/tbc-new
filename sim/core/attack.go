@@ -223,6 +223,8 @@ func (aa *AutoAttacks) Ranged() *Weapon {
 
 func (aa *AutoAttacks) SetRanged(weapon Weapon) {
 	aa.ranged.setWeapon(weapon)
+	// The weapon taken off or put on may change the haste.
+	aa.ranged.updateSwingDuration(aa.ranged.unit.TotalRangedHasteMultiplier())
 }
 
 func (aa *AutoAttacks) MHAuto() *Spell {

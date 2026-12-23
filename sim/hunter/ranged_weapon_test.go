@@ -2,6 +2,7 @@ package hunter
 
 import (
 	"testing"
+	"time"
 
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
@@ -57,4 +58,46 @@ func TestHawkEyeWithAnItemSwap(t *testing.T) {
 	check("swapped")
 	hunter.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Main, false)
 	check("swapped back")
+}
+
+// Thori'dal brings its own 15% haste in place of the quiver's, and Auto Shot fires at the haste of the bow in hand.
+func TestQuiverHasteWithAnItemSwap(t *testing.T) {
+	speed := map[int32]float64{sunfuryBowID: 2.9, ThoridalTheStarsFuryItemID: 2.7}
+	for _, tc := range []struct {
+		name          string
+		worn, swapped int32
+	}{
+		{"from Thori'dal", ThoridalTheStarsFuryItemID, sunfuryBowID},
+		{"to Thori'dal", sunfuryBowID, ThoridalTheStarsFuryItemID},
+	} {
+		for quiver, haste := range map[proto.HunterOptions_QuiverBonus]float64{
+			proto.HunterOptions_QuiverNone: 1, proto.HunterOptions_Speed10: 1.1, proto.HunterOptions_Speed15: 1.15,
+		} {
+			for _, at := range []time.Duration{-5 * time.Second, 0, 5 * time.Second} {
+				sim, hunter := swappingHunter(tc.worn, tc.swapped, "", quiver)
+				check := func(when string, held int32) {
+					t.Helper()
+					want := core.TernaryFloat64(held == ThoridalTheStarsFuryItemID, 1.15, haste)
+					if got := hunter.TotalRangedHasteMultiplier(); !core.WithinToleranceFloat64(want, got, 1e-9) {
+						t.Errorf("%s, %s, swap at %s, %s: ranged haste %v, want %v", tc.name, quiver, at, when, got, want)
+					}
+					if got, want := hunter.AutoAttacks.RangedSwingSpeed(), core.DurationFromSeconds(speed[held]/want); got != want {
+						t.Errorf("%s, %s, swap at %s, %s: a shot every %s, want %s", tc.name, quiver, at, when, got, want)
+					}
+				}
+
+				for range 2 {
+					sim.Reset()
+					check("iteration start", tc.worn)
+					sim.CurrentTime = at
+					hunter.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Swap1, false)
+					check("swapped", tc.swapped)
+					hunter.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Main, false)
+					check("swapped back", tc.worn)
+					hunter.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Swap1, false)
+					sim.Cleanup()
+				}
+			}
+		}
+	}
 }
