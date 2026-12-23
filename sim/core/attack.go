@@ -225,6 +225,7 @@ func (aa *AutoAttacks) SetRanged(weapon Weapon) {
 	aa.ranged.setWeapon(weapon)
 	// The weapon taken off or put on may change the haste.
 	aa.ranged.updateSwingDuration(aa.ranged.unit.TotalRangedHasteMultiplier())
+	aa.ranged.spell.MinRange = weapon.MinRange
 }
 
 func (aa *AutoAttacks) MHAuto() *Spell {
@@ -743,6 +744,15 @@ func (aa *AutoAttacks) EnableRangedSwing(sim *Simulation) {
 	if aa.ranged.IsInRange() {
 		aa.ranged.enabled = true
 		aa.ranged.addWeaponAttack(sim, aa.ranged.unit.TotalRangedHasteMultiplier())
+	}
+}
+
+// Starts the ranged swing where the weapon in hand reaches the target and stops it where it does not.
+func (aa *AutoAttacks) updateRangedSwing(sim *Simulation) {
+	if aa.ranged.IsInRange() {
+		aa.EnableRangedSwing(sim)
+	} else {
+		aa.CancelRangedSwing(sim)
 	}
 }
 
