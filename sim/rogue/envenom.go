@@ -35,7 +35,8 @@ func (rogue *Rogue) registerEnvenom() {
 			},
 		},
 		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return rogue.ComboPoints() > 0
+			// Needs Deadly Poison on the target (SpellAuraRestrictions TargetAuraState 16).
+			return rogue.ComboPoints() > 0 && rogue.DeadlyPoison != nil && rogue.DeadlyPoison.Dot(target).IsActive()
 		},
 
 		DamageMultiplier:         1,
