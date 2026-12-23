@@ -334,6 +334,19 @@ describe('FiltersMenuView', () => {
 		expect(viewSections()).toEqual(['gear_tab.gear_picker.filters.general', 'gear_tab.gear_picker.filters.source', 'gear_tab.gear_picker.filters.raids']);
 	});
 
+	it('shows the World Drop toggle as on unless the filters hide world drops, and writes it back', () => {
+		const { lastEdit } = renderView({ filters: DatabaseFilters.create() });
+		const toggle = () => input('filters-source-world-drop');
+		expect(toggle().checked).toBe(true);
+
+		fireEvent.click(toggle());
+		expect(lastEdit().hideWorldDrops).toBe(true);
+
+		cleanup();
+		renderView({ filters: DatabaseFilters.create({ hideWorldDrops: true }) });
+		expect(toggle().checked).toBe(false);
+	});
+
 	it('adds a ticked list entry and removes an unticked one', () => {
 		const source = SourceFilterOption.SourceCrafting;
 		const { lastEdit } = renderView({ filters: DatabaseFilters.create({ armorTypes: [ArmorType.ArmorTypePlate] }) });
@@ -368,6 +381,7 @@ describe('FiltersMenuView', () => {
 			itemQualities: [ItemQuality.ItemQualityEpic],
 			itemStats: [Stat.StatStrength],
 			sources: [SourceFilterOption.SourceCrafting],
+			hideWorldDrops: true,
 			hiddenRaidZoneIds: [2717],
 			mobTypes: [MobType.MobTypeUndead],
 			armorTypes: [ArmorType.ArmorTypePlate],

@@ -219,6 +219,7 @@ Written from `proto/apl.proto`, but for the accessors below.
 - `energy_time_to_target(value)`
 - `[unit.]unit_is_moving`
 - `[unit.]unit_distance`
+- `[unit.]unit_movement_speed`
 - `gcd_is_ready`
 - `gcd_time_to_ready`
 - `auto_swing_time(main_hand|off_hand|ranged)`
@@ -263,8 +264,8 @@ Written `[unit.]head(subject).property(arguments)`; each head with its propertie
   `lowest_remaining_time`, `tick_frequency`, `time_to_next_tick`, `base_duration`,
   `percent_increase(use_base_value: bool)`, `crit_percent_increase(use_base_value: bool)`,
   `tick_rate_percent_increase(use_base_value: bool)`
-- `[unit.]spell(x)`: `is_known`, `can_cast`, `is_ready`, `time_to_ready`, `cast_time`, `travel_time`, `cpm`,
-  `is_casting`, `is_channeling`, `channeled_ticks`, `current_cost`, `num_charges`, `time_to_charge`,
+- `[unit.]spell(x)`: `is_known`, `can_cast`, `in_range`, `is_ready`, `time_to_ready`, `cast_time`, `travel_time`,
+  `cpm`, `is_casting`, `is_channeling`, `channeled_ticks`, `current_cost`, `num_charges`, `time_to_charge`,
   `gcd_hasted_duration`, `full_cooldown`, `in_flight`, `expected_dpet`, `is_hit_capped`, `is_expertise_capped`
 - `[unit.]boss_spell(x)`: `time_to_ready`, `is_casting`
 - `sequence(x)`: `is_complete`, `is_ready`, `time_to_ready`

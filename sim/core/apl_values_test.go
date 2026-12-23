@@ -1,6 +1,7 @@
 package core
 
 import (
+	"math"
 	"strings"
 	"testing"
 	"time"
@@ -262,5 +263,26 @@ func TestValueIsExecutePhase(t *testing.T) {
 		if value := rot.newValueIsExecutePhase(&proto.APLValueIsExecutePhase{Threshold: threshold}, nil); value == nil || value.Type() != proto.APLValueType_ValueTypeBool || value.GetBool(sim) {
 			t.Errorf("Is Execute Phase with threshold %d: got %v, want a constant false", threshold, value)
 		}
+	}
+}
+
+func TestValueUnitMovementSpeed(t *testing.T) {
+	sim := &Simulation{}
+	player := &Unit{Type: PlayerUnit}
+	player.PseudoStats.MovementSpeedMultiplier = 1.3
+	target := &Unit{Type: EnemyUnit}
+	target.PseudoStats.MovementSpeedMultiplier = 1
+	player.CurrentTarget = target
+	rot := &APLRotation{unit: player}
+
+	if got := rot.newValueUnitMovementSpeed(&proto.APLValueUnitMovementSpeed{}, nil).GetFloat(sim); math.Abs(got-9.1) > 1e-9 {
+		t.Errorf("Movement Speed of a player at +30%% = %v, want 9.1", got)
+	}
+	targetRef := &proto.UnitReference{Type: proto.UnitReference_CurrentTarget}
+	if got := rot.newValueUnitMovementSpeed(&proto.APLValueUnitMovementSpeed{SourceUnit: targetRef}, nil).GetFloat(sim); got != 8 {
+		t.Errorf("Movement Speed of the target = %v, want 8", got)
+	}
+	if value := (&APLRotation{unit: &Unit{}}).newValueUnitMovementSpeed(&proto.APLValueUnitMovementSpeed{SourceUnit: targetRef}, nil); value != nil {
+		t.Errorf("Movement Speed without a current target = %v, want no value", value)
 	}
 }

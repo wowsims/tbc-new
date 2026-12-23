@@ -112,6 +112,7 @@ import { distinct, getEnumValues } from './utils/collections';
 import { environmentOf } from './utils/env';
 import { hashString, noop, sleep } from './utils/misc';
 import { runConcurrentBulkSim, runConcurrentStatSweep, runConcurrentStatWeights, runFixedSim, runPrecisionTargetSim } from './wasm';
+import { abortedOutcome } from './wasm/round_runner';
 import { ROUND_BLOCK_ITERATIONS, ROUND_DEFAULT_TARGET_ERROR_PCT } from './wasm/rounds_constants_auto_gen';
 import { generateRequestId, WorkerPool, WorkerProgressCallback } from './workers/worker_pool';
 
@@ -236,10 +237,11 @@ export class Sim {
 		let wasmConcurrencySetting = parseInt(this.env.storage.getItem(WASM_CONCURRENCY_STORAGE_KEY) ?? 'NaN');
 		if (isNaN(wasmConcurrencySetting)) {
 			wasmConcurrencySetting = 0;
-			// Set a default worker count if env supports multiple threads. Should not be too high as to be safe for all situations.
+			// With more than one logical core, half of them and at least 4, capped at 16 and at the cores there are.
 			// TODO: Set based on browser/engine? E.g. Firefox has significant RAM and CPU usage per worker while Chrome can run many without a downside.
-			if (this.env.hardwareConcurrency > 1) {
-				wasmConcurrencySetting = Math.min(4, Math.floor(this.env.hardwareConcurrency / 2));
+			const cores = this.env.hardwareConcurrency;
+			if (cores > 1) {
+				wasmConcurrencySetting = Math.min(cores, 16, Math.max(4, Math.floor(cores / 2)));
 			}
 		}
 		this.setWasmConcurrency(wasmConcurrencySetting);
@@ -466,6 +468,7 @@ export class Sim {
 			return simResult;
 		} catch (error) {
 			if (error instanceof SimError) throw error;
+			if (signals.abort.isTriggered()) return abortedOutcome();
 			console.error(error);
 			throw new Error('Something went wrong running your sim. Reload the page and try again.');
 		} finally {
@@ -1119,6 +1122,7 @@ export class Sim {
 				return result;
 			} catch (error) {
 				if (error instanceof SimError) throw error;
+				if (signals.abort.isTriggered()) return StatWeightsResult.create({ error: abortedOutcome() });
 				console.error(error);
 				throw new Error('Something went wrong calculating your stat weights. Reload the page and try again.');
 			} finally {
@@ -1140,6 +1144,7 @@ export class Sim {
 				: await this.workerPool.statSweepAsync(request, onProgress, signals);
 		} catch (error) {
 			if (error instanceof SimError) throw error;
+			if (signals.abort.isTriggered()) return StatSweepResult.create({ error: abortedOutcome() });
 			console.error(error);
 			throw new Error('Something went wrong running the stat sweep. Reload the page and try again.');
 		} finally {

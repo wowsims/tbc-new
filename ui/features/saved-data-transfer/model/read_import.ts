@@ -1,6 +1,8 @@
 import { ImportProblems } from '@features/import-export/importers/types';
-import { Spec } from '@generated/proto/common';
+import { EquipmentSpec, Spec } from '@generated/proto/common';
 import i18n from '@i18n/config';
+import { Database } from '@sim/proto/database';
+import { itemsNamedIn } from '@sim/settings/stored_items';
 import type { IndividualSimHost } from '@sim/sim_host';
 
 import { type ImportPlan, type ImportPlanSources, planImport } from './import_plan';
@@ -37,6 +39,10 @@ export const readSavedDataImport = async <T>(
 		throw spec === undefined ? refusal('unknown_spec') : refusal('other_spec', { spec: specFullName(spec) });
 	}
 	if (Object.keys(data.entries).length > MAX_IMPORT_ENTRIES) throw refusal('too_large');
+
+	// Without them a set loads with empty slots, and the autosave stores those.
+	const items = itemsNamedIn(data.entries);
+	if (items.length) await Database.loadLeftoversIfNecessary(EquipmentSpec.create({ items }));
 
 	signal.throwIfAborted();
 	const plan = planImport<T>(data.entries, {

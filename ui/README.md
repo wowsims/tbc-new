@@ -47,7 +47,8 @@ ui/
                      the top level rather than under app/. alias @i18n
   specs/<class>/<spec>/   spec data, presets. alias @specs. No html on disk: the one page at
                      ui/index_template.html is served (dev) and emitted (build) at every
-                     /tbc/<class>/<spec>/ by tools/vite/spec_pages.mts
+                     /tbc/<class>/<spec>/ by tools/vite/spec_pages.mts, which writes
+                     each spec's title, description and URL into its head
   styles/            main.css (the stylesheet body), style.css (the site's entry: main.css plus the
                      @source not lines that keep stories and tests out of production), theme/ (tokens + the 17 spec themes, split by
                      type: colors.css, spacing.css, breakpoints.css, typography.css, effects.css,
@@ -56,8 +57,9 @@ ui/
                      STYLING.md. No SCSS and no Bootstrap remain anywhere in ui/
   index.html          the landing page, a React tree mounted by app/landing_entry.tsx on #root.
                      Its components are in app/landing/
-  shared/            two browser helpers: page_boot.ts, pointer.ts (DOM helpers a component
-                     reaches for are ui-kit/utils/dom.ts)
+  shared/            browser helpers: page_boot.ts, translated_text.ts (keeps React working on a
+                     page the browser translates), pointer.ts (DOM helpers a component reaches for
+                     are ui-kit/utils/dom.ts)
   design-system/     the Storybook docs pages (*.mdx), tokens/ (parsers that read the theme CSS)
                      and components/ (the tables and swatches the pages render)
   testing/           tailwind/ — the canonical-class and class-hook checkers, run as node scripts;

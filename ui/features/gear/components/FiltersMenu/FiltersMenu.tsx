@@ -211,6 +211,18 @@ export const FiltersMenuView = ({
 						const label = translateSourceFilter(source);
 						return label ? listToggle('sources', source, `filters-source-${source}`, label) : null;
 					})}
+					<BooleanPicker
+						id="filters-source-world-drop"
+						label={i18n.t('common.sources.world_drop')}
+						layout="inline"
+						size="xs"
+						value={!filters.hideWorldDrops}
+						onChange={checked =>
+							onFiltersChange(next => {
+								next.hideWorldDrops = !checked;
+							})
+						}
+					/>
 				</MenuSection>
 			)}
 			{shown.has('raids') && (

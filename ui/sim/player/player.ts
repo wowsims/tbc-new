@@ -118,7 +118,9 @@ const sourceOption = ({ source }: ItemSource): SourceFilterOption | undefined =>
 const sourceTicked = (itemSrc: ItemSource, filters: DatabaseFilters, untickedRaidZones: ReadonlySet<number>): boolean => {
 	const option = sourceOption(itemSrc);
 	if (option !== undefined && !filters.sources.includes(option)) return false;
-	return itemSrc.source.oneofKind != 'drop' || !untickedRaidZones.has(itemSrc.source.drop.zoneId);
+	if (itemSrc.source.oneofKind != 'drop') return true;
+	if (option === undefined && filters.hideWorldDrops) return false;
+	return !untickedRaidZones.has(itemSrc.source.drop.zoneId);
 };
 
 export class UnitMetadata {

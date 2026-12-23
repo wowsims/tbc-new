@@ -68,4 +68,24 @@ describe('WorkerInterface', () => {
 
 		expect(posted).toEqual([{ msg: 'stopped', error: expect.stringContaining('stopped') }]);
 	});
+
+	it('rethrows a trap for the page instead of answering', async () => {
+		const reportError = vi.fn();
+		vi.stubGlobal('reportError', reportError);
+		const crash = new WebAssembly.RuntimeError('null function');
+		const thrown = () => {
+			throw crash;
+		};
+		expect(await answerTo(thrown, () => false)).toEqual([]);
+		expect(reportError).toHaveBeenCalledExactlyOnceWith(crash);
+	});
+
+	// The page starts no fresh worker for one that runs no sim itself, so nothing else would answer the call.
+	it('answers a RangeError of a worker with no sim runtime as an error', async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		const thrown = () => {
+			throw new RangeError('Array buffer allocation failed');
+		};
+		expect(await answerTo(thrown)).toMatchObject([{ id: 'computeStats-1', error: 'Array buffer allocation failed', stopped: false }]);
+	});
 });

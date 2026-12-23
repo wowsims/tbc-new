@@ -84,6 +84,7 @@ describe('DROPS_FILTER_ROWS', () => {
 					rangedWeaponTypes: [RangedWeaponType.RangedWeaponTypeBow],
 					maxMhWeaponSpeed: 2.6,
 					itemQualities: [ItemQuality.ItemQualityEpic],
+					hideWorldDrops: true,
 				}),
 			),
 		).toBe(5);

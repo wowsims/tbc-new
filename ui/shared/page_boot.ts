@@ -1,3 +1,5 @@
+import './translated_text';
+
 if (history.scrollRestoration) {
 	history.scrollRestoration = 'manual';
 } else {

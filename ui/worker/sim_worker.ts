@@ -38,7 +38,8 @@ async function initHiGHS(): Promise<void> {
 		});
 	})().catch(err => {
 		highsInitPromise = null;
-		throw err;
+		// It rejects with a WebAssembly.RuntimeError, which WorkerInterface takes for a crash of the sim.
+		throw new Error(`HiGHS failed to load: ${err instanceof Error ? err.message : String(err)}`);
 	});
 	return highsInitPromise;
 }
@@ -195,10 +196,12 @@ requestWasmModule()
 	.then(async instance => {
 		inst = instance;
 		await go.run(inst);
+		if (!workerInterface) throw new Error('The sim runtime stopped before it was ready.');
 		// The runtime has stopped. A goroutine that panicked after its call returned leaves no call to report it, and a
 		// run waiting on this worker would stay pending until the next call reached it.
-		workerInterface?.reportStopped();
+		workerInterface.reportStopped();
 	})
-	.catch(error => console.error('Sim wasm worker failed to start:', error));
+	// Reported, it reaches the page, which fails the requests waiting on this worker.
+	.catch(error => reportError(new Error(`The sim worker failed to start: ${error instanceof Error ? error.message : String(error)}`)));
 
 export {};

@@ -213,6 +213,13 @@ describe('SavedEpWeights', () => {
 			expect(chipNamed('Raiding').hasAttribute('data-active')).toBe(true);
 		});
 
+		it('lists a set with a field this build does not know', async () => {
+			window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ Newer: { ...(storedJson(3) as object), addedLater: 1 } }));
+			await renderManager();
+
+			expect(chips('custom').map(chip => chip.textContent)).toEqual(['Newer']);
+		});
+
 		it('marks a set saved under an older proto version active while its weights are current, and stores it in the current form', async () => {
 			window.localStorage.setItem(
 				STORAGE_KEY,
