@@ -2,6 +2,7 @@ package hunter
 
 import (
 	"testing"
+	"time"
 
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
@@ -48,7 +49,7 @@ func TestWeaponStoneCrit(t *testing.T) {
 	}
 }
 
-// A stone adds its 12 damage to every weapon, and an item swap that builds the weapons anew keeps it.
+// A stone adds its 12 damage to every weapon, and an item swap that builds the weapons anew keeps it, before the pull too.
 func TestWeaponStonesWithAnItemSwap(t *testing.T) {
 	const sharpeningStone, weightstone = 29453, 34340
 	const slicer, cleaver, sunfuryBow = 28295, 28308, 28772
@@ -67,7 +68,7 @@ func TestWeaponStonesWithAnItemSwap(t *testing.T) {
 
 	type damage struct{ mainHand, offHand, ranged float64 }
 	// The least damage of the three weapons at the start of an iteration, after a swap and after the swap back.
-	weaponDamage := func(mainHandStone, offHandStone int32) (steps [3]damage) {
+	weaponDamage := func(mainHandStone, offHandStone int32, prepull bool) (steps [3]damage) {
 		sim := core.NewSim(&proto.RaidSimRequest{
 			Raid: core.SinglePlayerRaidProto(&proto.Player{
 				Class: proto.Class_ClassHunter, Race: proto.Race_RaceOrc, Spec: DefaultOptions,
@@ -89,6 +90,9 @@ func TestWeaponStonesWithAnItemSwap(t *testing.T) {
 		}
 
 		sim.Reset()
+		if prepull {
+			sim.CurrentTime = -5 * time.Second
+		}
 		steps[0] = read(slicer)
 		hunter.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Swap1, false)
 		steps[1] = read(planarEdge)
@@ -97,21 +101,23 @@ func TestWeaponStonesWithAnItemSwap(t *testing.T) {
 		return steps
 	}
 
-	bare := weaponDamage(0, 0)
-	for _, tc := range []struct {
-		name                        string
-		mainHandStone, offHandStone int32
-		want                        float64
-	}{
-		{"stone on the main hand", sharpeningStone, 0, 12},
-		{"stone on the off hand", 0, weightstone, 12},
-		{"a stone on both hands", sharpeningStone, weightstone, 24},
-	} {
-		stoned := weaponDamage(tc.mainHandStone, tc.offHandStone)
-		for i, step := range []string{"iteration start", "swapped", "swapped back"} {
-			got := damage{stoned[i].mainHand - bare[i].mainHand, stoned[i].offHand - bare[i].offHand, stoned[i].ranged - bare[i].ranged}
-			if want := (damage{tc.want, tc.want, tc.want}); got != want {
-				t.Errorf("%s, %s: the stone adds %v to the main hand, off hand and ranged weapon, want %v", tc.name, step, got, want)
+	for _, prepull := range []bool{false, true} {
+		bare := weaponDamage(0, 0, prepull)
+		for _, tc := range []struct {
+			name                        string
+			mainHandStone, offHandStone int32
+			want                        float64
+		}{
+			{"stone on the main hand", sharpeningStone, 0, 12},
+			{"stone on the off hand", 0, weightstone, 12},
+			{"a stone on both hands", sharpeningStone, weightstone, 24},
+		} {
+			stoned := weaponDamage(tc.mainHandStone, tc.offHandStone, prepull)
+			for i, step := range []string{"iteration start", "swapped", "swapped back"} {
+				got := damage{stoned[i].mainHand - bare[i].mainHand, stoned[i].offHand - bare[i].offHand, stoned[i].ranged - bare[i].ranged}
+				if want := (damage{tc.want, tc.want, tc.want}); got != want {
+					t.Errorf("%s, prepull %v, %s: the stone adds %v to the main hand, off hand and ranged weapon, want %v", tc.name, prepull, step, got, want)
+				}
 			}
 		}
 	}
