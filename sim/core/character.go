@@ -578,6 +578,11 @@ func (character *Character) GetRangedWeapon() *Item {
 	}
 }
 
+// The flat damage that weapon stones add to each of the character's weapons.
+func (character *Character) WeaponStoneDamage() float64 {
+	return character.weaponDamageBonus
+}
+
 func (character *Character) HasRangedWeapon() bool {
 	return character.Ranged() != nil
 }
