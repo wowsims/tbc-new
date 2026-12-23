@@ -215,7 +215,7 @@ func init() {
 				}
 			},
 			OnExpire: func(aura *core.Aura, sim *core.Simulation) {
-				if hunter.quiverBonusAura != nil && sim.CurrentTime > 0 {
+				if hunter.quiverBonusAura != nil && !hunter.Env.MeasuringStats {
 					hunter.quiverBonusAura.Activate(sim)
 				}
 			},

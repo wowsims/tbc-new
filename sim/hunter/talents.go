@@ -475,18 +475,17 @@ func (hunter *Hunter) registerSlaying() {
 	})
 }
 
+func (hunter *Hunter) hawkEyeRange() float64 {
+	return float64(hunter.Talents.HawkEye) * 2
+}
+
+// The range of the ranged spells. The weapon's own is in loadRangedWeapon.
 func (hunter *Hunter) registerHawkEye() {
 	if hunter.Talents.HawkEye == 0 {
 		return
 	}
 
-	bonusRange := float64(hunter.Talents.HawkEye) * 2
-	ranged := hunter.AutoAttacks.Ranged()
-
-	if ranged != nil {
-		ranged.MaxRange += bonusRange
-	}
-
+	bonusRange := hunter.hawkEyeRange()
 	hunter.AddStaticMod(core.SpellModConfig{
 		Kind:     core.SpellMod_Custom,
 		ProcMask: core.ProcMaskRanged,

@@ -24,8 +24,6 @@ type Hunter struct {
 	Talents *proto.HunterTalents
 	Options *proto.HunterOptions
 
-	windFuryEnabled bool
-
 	Pet *HunterPet
 
 	AmmoDPS         float64
@@ -150,6 +148,7 @@ func NewHunter(character *core.Character, options *proto.Player, hunterOptions *
 
 	rangedConfig := hunter.AutoAttacks.RangedConfig()
 	rangedConfig.MaxRange = HunterBaseMaxRange
+	rangedConfig.ExtraCastCondition = hunter.holdsRangedWeapon
 
 	hunter.AddStatDependencies()
 
@@ -202,11 +201,17 @@ func (hunter *Hunter) applyQuiverBonus(weapon *core.Item) {
 	}
 }
 
-// Builds the equipped ranged weapon with the ammo's damage in it. Thori'dal needs no ammo.
+// Builds the equipped ranged weapon with Hawk Eye's range and the ammo's damage in it. Thori'dal needs no ammo.
 func (hunter *Hunter) loadRangedWeapon() core.Weapon {
-	weapon := hunter.WeaponFromRanged()
 	hunter.AmmoDamageBonus = 0
-	if ranged := hunter.GetRangedWeapon(); ranged != nil && ranged.ID != ThoridalTheStarsFuryItemID {
+	ranged := hunter.GetRangedWeapon()
+	if ranged == nil {
+		return core.Weapon{}
+	}
+
+	weapon := hunter.WeaponFromRanged()
+	weapon.MaxRange += hunter.hawkEyeRange()
+	if ranged.ID != ThoridalTheStarsFuryItemID {
 		hunter.AmmoDamageBonus = hunter.AmmoDPS * weapon.SwingSpeed
 	}
 	weapon.BaseDamageMin += hunter.AmmoDamageBonus
@@ -229,6 +234,11 @@ func (hunter *Hunter) applyAmmoDPS() {
 	case proto.HunterOptions_BlackflightArrow:
 		hunter.AmmoDPS = 32
 	}
+}
+
+// A shot needs a ranged weapon to start, and to go off at the end of its cast.
+func (hunter *Hunter) holdsRangedWeapon(_ *core.Simulation, _ *core.Unit) bool {
+	return hunter.GetRangedWeapon() != nil
 }
 
 func (hunter *Hunter) RegisterRangedSpell(config core.SpellConfig) *core.Spell {
@@ -255,6 +265,8 @@ func (hunter *Hunter) RegisterRangedSpell(config core.SpellConfig) *core.Spell {
 			}
 		}
 	}
+
+	config.ExtraCastCondition = hunter.holdsRangedWeapon
 
 	if config.DamageMultiplier == 0 && config.DamageMultiplierAdditive == 0 {
 		config.DamageMultiplier = 1
@@ -303,10 +315,6 @@ func (hunter *Hunter) AddRaidBuffs(raidBuffs *proto.RaidBuffs) {
 func (hunter *Hunter) AddPartyBuffs(partyBuffs *proto.PartyBuffs) {
 	if hunter.Talents.TrueshotAura {
 		partyBuffs.TrueshotAura = true
-	}
-
-	if partyBuffs.WindfuryTotem != proto.TristateEffect_TristateEffectMissing {
-		hunter.windFuryEnabled = true
 	}
 }
 
