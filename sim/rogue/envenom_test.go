@@ -10,8 +10,8 @@ import (
 
 // A rogue casts Mutilate with any poison or none, and Envenom only with Deadly Poison on the target.
 func TestMutilateAndEnvenomByPoison(t *testing.T) {
-	const dagger, instantPoison, deadlyPoison, woundPoison = 28768, 26891, 27186, 27188
-	const mutilate, envenom = 34413, 32645
+	const dagger, mutilate, envenom = 28768, 34413, 32645
+	windfury := &proto.PartyBuffs{WindfuryTotem: proto.TristateEffect_TristateEffectRegular}
 	gear := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
 	for i := range gear {
 		gear[i] = &proto.ItemSpec{}
@@ -19,23 +19,34 @@ func TestMutilateAndEnvenomByPoison(t *testing.T) {
 	gear[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: dagger}
 	gear[proto.ItemSlot_ItemSlotOffHand] = &proto.ItemSpec{Id: dagger}
 
-	for _, poison := range []int32{0, instantPoison, deadlyPoison, woundPoison} {
+	for _, tc := range []struct {
+		name              string
+		mainHand, offHand int32
+		partyBuffs        *proto.PartyBuffs
+		wantEnvenom       bool
+	}{
+		{"no poison", 0, 0, nil, false},
+		{"Instant Poison", instantPoison, instantPoison, nil, false},
+		{"Deadly Poison", deadlyPoison, deadlyPoison, nil, true},
+		{"Wound Poison", woundPoison, woundPoison, nil, false},
+		{"Deadly Poison under Windfury Totem", deadlyPoison, instantPoison, windfury, false},
+	} {
 		result := core.RunRaidSim(&proto.RaidSimRequest{
 			Raid: core.SinglePlayerRaidProto(&proto.Player{
 				Class: proto.Class_ClassRogue, Race: proto.Race_RaceHuman, Spec: DefaultOptions,
 				TalentsString: strings.Repeat("0", 20) + "1",
 				Equipment:     &proto.EquipmentSpec{Items: gear},
-				Consumables:   &proto.ConsumesSpec{MhImbueId: poison, OhImbueId: poison},
+				Consumables:   &proto.ConsumesSpec{MhImbueId: tc.mainHand, OhImbueId: tc.offHand},
 				Rotation: core.APLRotationFromJsonString(`{"type": "TypeAPL", "priorityList": [
 					{"action": {"castSpell": {"spellId": {"spellId": 32645}}}},
 					{"action": {"castSpell": {"spellId": {"spellId": 34413}}}}
 				]}`),
-			}, nil, nil, nil),
+			}, tc.partyBuffs, nil, nil),
 			Encounter:  &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.NewDefaultTarget()}},
 			SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 101},
 		})
 		if result.Error != nil {
-			t.Fatalf("poison %d: %s", poison, result.Error.Message)
+			t.Fatalf("%s: %s", tc.name, result.Error.Message)
 		}
 
 		casts := map[int32]int32{}
@@ -44,8 +55,8 @@ func TestMutilateAndEnvenomByPoison(t *testing.T) {
 				casts[action.Id.GetSpellId()] += target.Casts
 			}
 		}
-		if casts[mutilate] == 0 || (casts[envenom] > 0) != (poison == deadlyPoison) {
-			t.Errorf("poison %d: %d Mutilates and %d Envenoms", poison, casts[mutilate], casts[envenom])
+		if casts[mutilate] == 0 || (casts[envenom] > 0) != tc.wantEnvenom {
+			t.Errorf("%s: %d Mutilates and %d Envenoms", tc.name, casts[mutilate], casts[envenom])
 		}
 	}
 }

@@ -90,13 +90,7 @@ func applyConsumeEffects(agent Agent, partyBuffs *proto.PartyBuffs) {
 		character.AddStats(food.Stats)
 	}
 
-	// Static Imbues
-	if consumables.MhImbueId != 0 && partyBuffs.WindfuryTotem == proto.TristateEffect_TristateEffectMissing {
-		registerStaticImbue(agent, consumables.MhImbueId)
-	}
-	if consumables.OhImbueId != 0 {
-		registerStaticImbue(agent, consumables.OhImbueId)
-	}
+	character.applyTemporaryEnchants(partyBuffs)
 
 	// Scrolls
 	if consumables.ScrollAgi {
@@ -701,49 +695,6 @@ func registerDrumsCD(agent Agent, consumables *proto.ConsumesSpec, sharedTimer *
 			Spell:    spell,
 			Type:     CooldownTypeDPS,
 			Priority: CooldownPriorityDrums,
-		})
-	}
-}
-
-func registerStaticImbue(agent Agent, imbueId int32) {
-	character := agent.GetCharacter()
-	switch imbueId {
-	case 25123: // Mana Oil
-		character.AddStat(stats.HealingPower, 25)
-		character.AddStat(stats.MP5, 12)
-	case 25122: // Briliant Wizard Oil
-		character.AddStat(stats.SpellDamage, 36)
-		character.AddStat(stats.SpellCritRating, 14)
-	case 28017: // Superior Wizard Oil
-		character.AddStat(stats.SpellDamage, 42)
-	case 29453, 34340: // Adamantite Sharpening Stone / Adamantite Weightstone
-		character.AddStat(stats.MeleeCritRating, 14)
-		// The equipped weapons are built already. One that an item swap builds later takes the damage from the character,
-		// as if both sets carried the stone, which the crit rating above does too.
-		character.weaponDamageBonus += 12
-		for _, weapon := range []*Weapon{character.AutoAttacks.MH(), character.AutoAttacks.OH(), character.AutoAttacks.Ranged()} {
-			if weapon != nil {
-				weapon.BaseDamageMin += 12
-				weapon.BaseDamageMax += 12
-			}
-		}
-		// The Sharpening Stone's crit rating is for melee attacks alone, the Weightstone's counts for ranged attacks too.
-		if imbueId == 29453 {
-			character.AddStat(stats.RangedCritPercent, -(14 / PhysicalCritRatingPerCritPercent))
-		}
-	case 28891: // Consecrated Sharpening Stone, item 23122, named by its spell
-		// 100 as its tooltip, its enchantment 2684 "+100 Attack Power vs Undead" and the equip spell's
-		// name "Undead Slayer 100" state it. That spell, 28893, carries BasePoints 107 (108 in game
-		// terms), which nothing else backs.
-		character.Env.RegisterPostFinalizeEffect(func() {
-			character.AddMobTypeBonusStats(ActionID{SpellID: 28891}, stats.Stats{
-				stats.AttackPower:       100,
-				stats.RangedAttackPower: 100,
-			}, proto.MobType_MobTypeUndead)
-		})
-	case 28898: // Blessed Wizard Oil, item 23123, named by its spell: enchantment 2685, equip spell 28890 (aura 180, BasePoints 59)
-		character.Env.RegisterPostFinalizeEffect(func() {
-			character.AddMobTypeBonusStats(ActionID{SpellID: 28898}, stats.Stats{stats.SpellDamage: 60}, proto.MobType_MobTypeUndead)
 		})
 	}
 }

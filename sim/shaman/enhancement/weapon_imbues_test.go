@@ -23,11 +23,11 @@ const dragonmaw, foolsBane, bladeOfMisfortune, skullflameShield, astralOrb = 284
 
 type weapons struct{ mainHand, offHand int32 }
 
-func newImbuedShaman(worn, swapped imbues, partyBuffs *proto.PartyBuffs) (*core.Simulation, *EnhancementShaman) {
-	return newShamanWithSwapSet(weapons{foolsBane, foolsBane}, worn, swapped, partyBuffs)
+func newImbuedShaman(worn, swapped imbues, consumables *proto.ConsumesSpec, partyBuffs *proto.PartyBuffs) (*core.Simulation, *EnhancementShaman) {
+	return newShamanWithSwapSet(weapons{foolsBane, foolsBane}, worn, swapped, consumables, partyBuffs)
 }
 
-func newShamanWithSwapSet(swapSet weapons, worn, swapped imbues, partyBuffs *proto.PartyBuffs) (*core.Simulation, *EnhancementShaman) {
+func newShamanWithSwapSet(swapSet weapons, worn, swapped imbues, consumables *proto.ConsumesSpec, partyBuffs *proto.PartyBuffs) (*core.Simulation, *EnhancementShaman) {
 	hands := func(set weapons) []*proto.ItemSpec {
 		items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
 		for i := range items {
@@ -47,7 +47,8 @@ func newShamanWithSwapSet(swapSet weapons, worn, swapped imbues, partyBuffs *pro
 			}}},
 			Equipment:      &proto.EquipmentSpec{Items: hands(weapons{dragonmaw, dragonmaw})},
 			EnableItemSwap: true, ItemSwap: &proto.ItemSwap{Items: hands(swapSet)},
-			Rotation: &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
+			Consumables: consumables,
+			Rotation:    &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
 		}, partyBuffs, nil, nil),
 		Encounter:  &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.NewDefaultTarget()}},
 		SimOptions: &proto.SimOptions{Iterations: 1},
@@ -58,7 +59,7 @@ func newShamanWithSwapSet(swapSet weapons, worn, swapped imbues, partyBuffs *pro
 
 // Frostbrand Attack (25501) states 245 to 246 damage at level 70.
 func TestFrostbrandDamage(t *testing.T) {
-	sim, enh := newImbuedShaman(imbues{mainHand: frostbrand}, imbues{}, nil)
+	sim, enh := newImbuedShaman(imbues{mainHand: frostbrand}, imbues{}, nil, nil)
 	attack := enh.GetSpell(core.ActionID{SpellID: 8033})
 	target := sim.Encounter.ActiveTargetUnits[0]
 	for range 200 {
@@ -91,7 +92,7 @@ func TestMainHandImbueBlocksWindfuryTotem(t *testing.T) {
 		{"Windfury, then Flametongue", imbues{mainHand: windfury}, imbues{mainHand: flametongue}, [3]bool{false, false, false}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			sim, enh := newImbuedShaman(tc.worn, tc.swapped, &proto.PartyBuffs{WindfuryTotem: proto.TristateEffect_TristateEffectRegular})
+			sim, enh := newImbuedShaman(tc.worn, tc.swapped, nil, &proto.PartyBuffs{WindfuryTotem: proto.TristateEffect_TristateEffectRegular})
 			totem := func() bool {
 				enh.GetAura("Windfury Totem").Activate(sim) // The totem's next pulse.
 				return enh.GetAura("Windfury Totem Trigger").IsActive()
@@ -128,7 +129,7 @@ func TestImbuesFollowItemSwap(t *testing.T) {
 					}
 					return result
 				}
-				sim, enh := newImbuedShaman(on(worn), on(swapped), nil)
+				sim, enh := newImbuedShaman(on(worn), on(swapped), nil, nil)
 				target := sim.Encounter.ActiveTargetUnits[0]
 				attacks := func() (casts int32) {
 					for _, spell := range enh.Spellbook {
@@ -183,7 +184,7 @@ func TestHandWithoutWeaponHoldsNoImbue(t *testing.T) {
 		{"held item", weapons{foolsBane, astralOrb}, 0.2, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			sim, enh := newShamanWithSwapSet(tc.swapSet, imbues{}, imbues{windfury, windfury}, nil)
+			sim, enh := newShamanWithSwapSet(tc.swapSet, imbues{}, imbues{windfury, windfury}, nil, nil)
 			enh.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Swap1, false)
 			dpm := enh.GetAura("Windfury Imbue").Dpm
 			mainHand, offHand := dpm.Chance(core.ProcMaskMeleeMHAuto, sim), dpm.Chance(core.ProcMaskMeleeOHAuto, sim)
@@ -196,7 +197,7 @@ func TestHandWithoutWeaponHoldsNoImbue(t *testing.T) {
 
 // Flametongue Weapon deals 35 damage per second of the swing speed of the weapon in the hand.
 func TestFlametongueDamage(t *testing.T) {
-	sim, enh := newImbuedShaman(imbues{mainHand: flametongue}, imbues{mainHand: flametongue}, nil)
+	sim, enh := newImbuedShaman(imbues{mainHand: flametongue}, imbues{mainHand: flametongue}, nil, nil)
 	attack := enh.GetSpell(core.ActionID{SpellID: 25489})
 	metrics := &attack.SpellMetrics[sim.Encounter.ActiveTargetUnits[0].UnitIndex]
 	check := func(weapon string, want float64) {
