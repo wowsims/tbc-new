@@ -94,6 +94,8 @@ interface SimProps {
 	// Browser adapter used by the domain layer (storage / location / hardware /
 	// page hide). Page entries pass `browserEnv`; test harnesses an in-memory one.
 	env: Env;
+	// The items the page's stored settings name, loaded into the database before `waitForInit` settles.
+	storedItems: EquipmentSpec;
 }
 
 export type RunSimOptions = {
@@ -159,7 +161,7 @@ export class Sim {
 	readonly signalManager: SimSignalManager;
 	readonly runs: SimRuns;
 
-	constructor({ type, env }: SimProps) {
+	constructor({ type, env, storedItems }: SimProps) {
 		this.type = type ?? SimType.SimTypeIndividual;
 		this.env = env;
 
@@ -191,6 +193,7 @@ export class Sim {
 
 		this._initPromise = Database.get().then(async db => {
 			this.db_ = db;
+			await Database.loadLeftoversIfNecessary(storedItems);
 			await this.resolveIsNative();
 		});
 

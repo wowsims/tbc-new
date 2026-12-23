@@ -198,11 +198,11 @@ export const WOWHEAD_GEAR_PLANNER_IMPORTER: ImporterDefinition = {
 			const slotId = item.slotId;
 			if (item.enchantId) {
 				const enchant = host.sim.db.enchantSpellIdToEnchant(item.enchantId);
-				if (!enchant) {
+				if (enchant) {
+					itemSpec.enchant = enchant.effectId;
+				} else {
 					missingEnchants.push(item.enchantId);
-					return;
 				}
-				itemSpec.enchant = enchant.effectId;
 			}
 			if (item.gemItemIds) {
 				itemSpec.gems = item.gemItemIds;

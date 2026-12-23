@@ -1,3 +1,4 @@
+import { EquipmentSpec } from '@generated/proto/common';
 import { IndividualSimSettings } from '@generated/proto/ui';
 import i18n from '@i18n/config';
 import { Database } from '@sim/proto/database';
@@ -15,9 +16,8 @@ export const JSON_IMPORTER: ImporterDefinition = {
 		} catch {
 			throw new Error(i18n.t('import.json.error_invalid_json'));
 		}
-		if (proto.player?.equipment) {
-			await Database.loadLeftoversIfNecessary(proto.player.equipment);
-		}
+		const { equipment, itemSwap } = proto.player ?? {};
+		await Database.loadLeftoversIfNecessary(EquipmentSpec.create({ items: [...(equipment?.items ?? []), ...(itemSwap?.items ?? [])] }));
 		host.fromProto(proto);
 	},
 };

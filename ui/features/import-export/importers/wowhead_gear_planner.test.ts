@@ -3,10 +3,14 @@
 // (`writeTalents`/`writeHash`), and every field the reader recovers has to come back out of what
 // the writer put in.
 import { WOWHEAD_DOMAIN } from '@sim/proto/wowhead';
-import { describe, expect, it } from 'vitest';
+import { fakeHost } from '@sim/testing';
+import { describe, expect, it, vi } from 'vitest';
 
 import { createWowheadGearPlannerLink, type WowheadGearPlannerData } from '../exporters/wowhead_gear_planner';
-import { parseWowheadGearLink } from './wowhead_gear_planner';
+import { finishIndividualImport } from './finish_individual_import';
+import { parseWowheadGearLink, WOWHEAD_GEAR_PLANNER_IMPORTER } from './wowhead_gear_planner';
+
+vi.mock('./finish_individual_import', () => ({ finishIndividualImport: vi.fn() }));
 
 const link = (data: WowheadGearPlannerData, classId = 'warrior', raceId = 'human') =>
 	`https://www.wowhead.com/${WOWHEAD_DOMAIN}/gear-planner/${classId}/${raceId}/${createWowheadGearPlannerLink(data)}`;
@@ -61,5 +65,26 @@ describe('parseWowheadGearLink', () => {
 		const parsed = parseWowheadGearLink(`https://www.wowhead.com/${WOWHEAD_DOMAIN}/gear-planner/warrior/human`);
 		expect(parsed.classId).toBe('warrior');
 		expect(parsed.items).toEqual([]);
+	});
+});
+
+describe('WOWHEAD_GEAR_PLANNER_IMPORTER', () => {
+	it('keeps an item whose enchant the sim does not know, without the enchant', async () => {
+		const host = fakeHost({
+			sim: { db: { getItemById: () => ({}), enchantSpellIdToEnchant: (id: number) => (id === 28909 ? { effectId: 2982 } : undefined) } },
+		});
+		const items: WowheadGearPlannerData['items'] = [
+			{ slotId: 1, itemId: 29011, enchantId: 9999, gemItemIds: { 0: 24027 } },
+			{ slotId: 3, itemId: 29012, enchantId: 28909, gemItemIds: {} },
+		];
+
+		await WOWHEAD_GEAR_PLANNER_IMPORTER.onImport(host, link({ level: 70, talents: '', items }));
+
+		const imported = vi.mocked(finishIndividualImport).mock.lastCall![1];
+		expect(imported.equipmentSpec.items).toMatchObject([
+			{ id: 29011, enchant: 0, gems: [24027] },
+			{ id: 29012, enchant: 2982 },
+		]);
+		expect(imported.missingEnchants).toEqual([9999]);
 	});
 });

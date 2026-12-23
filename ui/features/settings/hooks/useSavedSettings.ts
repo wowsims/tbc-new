@@ -21,7 +21,7 @@ const migrateLegacyDebuffs = (json: any): any => {
 
 const savedSettingsCodec: SavedDataCodec<SavedSettings> = {
 	toJson: settings => SavedSettings.toJson(settings),
-	fromJson: json => SavedSettings.fromJson(migrateLegacyDebuffs(json)),
+	fromJson: (json, options) => SavedSettings.fromJson(migrateLegacyDebuffs(json), options),
 };
 
 export const useSavedSettings = () => useSavedData(useSimHost().getSavedSettingsStorageKey(), savedSettingsCodec);

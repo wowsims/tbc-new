@@ -23,6 +23,7 @@ const mocks = vi.hoisted(() => ({
 	getNumWorkers: vi.fn(() => 1),
 	computeStats: vi.fn(() => new Promise(() => {})),
 	reforgeOptimizeAsync: vi.fn(),
+	loadLeftoversIfNecessary: vi.fn(),
 }));
 
 vi.mock('./workers/worker_pool', () => ({
@@ -46,6 +47,7 @@ vi.mock('./wasm', () => ({
 vi.mock('./proto/database', async importActual => ({
 	Database: {
 		get: () => Promise.resolve({}),
+		loadLeftoversIfNecessary: mocks.loadLeftoversIfNecessary,
 		mergeSimDatabases: (await importActual<typeof import('./proto/database')>()).Database.mergeSimDatabases,
 	},
 }));
@@ -86,7 +88,7 @@ const makeGear = (label: string) =>
 const runningSignals = (sim: Sim) => (sim.signalManager as unknown as { running: Map<unknown, unknown> }).running;
 
 const makeSim = ({ iterations = 100, profession = Profession.ProfessionUnknown, concurrent = false } = {}) => {
-	const sim = new Sim({ env: makeEnv() });
+	const sim = new Sim({ env: makeEnv(), storedItems: EquipmentSpec.create() });
 	vi.spyOn(sim.raid, 'isEmpty').mockReturnValue(false);
 	vi.spyOn(sim.encounter, 'getTargets').mockReturnValue([{}] as any);
 	vi.spyOn(sim, 'waitForInit').mockResolvedValue();
@@ -94,6 +96,25 @@ const makeSim = ({ iterations = 100, profession = Profession.ProfessionUnknown, 
 	vi.spyOn(sim, 'makeRaidSimRequest').mockImplementation(() => makeRequest(iterations, profession));
 	return sim;
 };
+
+// The settings load is the first callback of `waitForInit`, and it saves what it finds.
+describe('Sim.waitForInit', () => {
+	it('settles once the database holds the stored items', async () => {
+		let settle!: () => void;
+		mocks.loadLeftoversIfNecessary.mockReset().mockReturnValue(new Promise<void>(resolve => (settle = resolve)));
+		const storedItems = EquipmentSpec.create({ items: [{ id: 5 }] });
+		const ready = vi.fn();
+
+		const init = new Sim({ env: makeEnv(), storedItems }).waitForInit().then(ready);
+		await new Promise(resolve => setTimeout(resolve));
+		expect(mocks.loadLeftoversIfNecessary).toHaveBeenCalledWith(storedItems);
+		expect(ready).not.toHaveBeenCalled();
+
+		settle();
+		await init;
+		expect(ready).toHaveBeenCalled();
+	});
+});
 
 describe('Sim.runSim', () => {
 	beforeEach(() => {

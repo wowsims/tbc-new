@@ -67,12 +67,12 @@ export const SIXTY_UPGRADES_IMPORTER: ImporterDefinition = {
 			}
 
 			if (itemJson.enchant?.id) {
-				itemSpec.enchant = itemJson.enchant.id;
 				const slots = getEligibleItemSlots(dbItem);
-				const enchant = slots.flatMap(slot => host.sim.db.getEnchants(slot)).some(enchant => enchant.effectId == itemSpec.enchant);
-				if (!enchant) {
-					missingEnchants.push(itemSpec.enchant);
-					return;
+				const enchant = slots.flatMap(slot => host.sim.db.getEnchants(slot)).some(enchant => enchant.effectId == itemJson.enchant.id);
+				if (enchant) {
+					itemSpec.enchant = itemJson.enchant.id;
+				} else {
+					missingEnchants.push(itemJson.enchant.id);
 				}
 			}
 			if (itemJson.gems) {

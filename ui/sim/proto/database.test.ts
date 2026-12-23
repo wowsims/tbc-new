@@ -72,3 +72,42 @@ describe('Database.get', () => {
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 	}, 30000);
 });
+
+describe('Database.loadLeftoversIfNecessary', () => {
+	afterEach(() => {
+		vi.useRealTimers();
+		vi.unstubAllGlobals();
+	});
+
+	const LEFTOVER = { items: [{ id: 5 }] } as never;
+	const leftoversResponse = () => ({ json: () => Promise.resolve({ items: [{ id: 5, scalingOptions: { 0: {} } }] }) });
+	const serve = (leftovers: () => Promise<unknown>) => {
+		const fetchMock = vi.fn((url: string) => (url.includes('leftover') ? leftovers() : Promise.resolve(okResponse())));
+		vi.stubGlobal('fetch', fetchMock);
+		return fetchMock;
+	};
+
+	it('retries a failing load of the leftovers', async () => {
+		const leftovers = vi.fn().mockRejectedValueOnce(new Error('boom')).mockResolvedValue(leftoversResponse());
+		const fetchMock = serve(leftovers);
+
+		const Database = await freshDatabase();
+		const loaded = Database.loadLeftoversIfNecessary(LEFTOVER);
+		await drainRetries(fetchMock, 3);
+
+		expect((await loaded).getItemById(5)).toBeDefined();
+		expect(leftovers).toHaveBeenCalledTimes(2);
+	}, 30000);
+
+	// The caller goes on to look the items up and save the result, so a missing one must not pass for an empty slot.
+	it('rejects when the leftovers never load', async () => {
+		const fetchMock = serve(() => Promise.reject(new Error('offline')));
+
+		const Database = await freshDatabase();
+		const loaded = expect(Database.loadLeftoversIfNecessary(LEFTOVER)).rejects.toThrow('offline');
+		await drainRetries(fetchMock, 4);
+		await loaded;
+
+		expect(fetchMock).toHaveBeenCalledTimes(4);
+	}, 30000);
+});

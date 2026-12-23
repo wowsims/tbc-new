@@ -4,6 +4,7 @@ import '../shared/page_boot';
 import { browserEnv } from '@app/browser_env';
 import { Player } from '@sim/player/player';
 import { PlayerSpecs } from '@sim/player/specs';
+import { storedItems } from '@sim/settings/stored_items';
 import { Sim } from '@sim/sim';
 import type { SpecDefinition } from '@sim/spec_config';
 import { registerSpecConfig } from '@sim/spec_config';
@@ -39,9 +40,9 @@ void (async () => {
 	// `new Player()` resolves the spec's config out of the registry in its constructor, so the definition has to be registered before the player is built.
 	registerSpecConfig(def.spec, def);
 
-	const sim = new Sim({ env: browserEnv });
-	sim.runs.setFlush(flushSync);
 	const playerSpec = PlayerSpecs.fromProto(def.spec);
+	const sim = new Sim({ env: browserEnv, storedItems: storedItems(browserEnv, playerSpec) });
+	sim.runs.setFlush(flushSync);
 	const player = new Player(playerSpec, sim);
 	// Opt-in per spec, not inferred. Upstream derives this from isTankSpec ||
 	// isHealingSpec; in TBC exactly four specs enable it -- feralbear, holy and

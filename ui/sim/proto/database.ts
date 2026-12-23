@@ -42,7 +42,7 @@ export class Database {
 	static async get(): Promise<Database> {
 		if (!Database.loadPromise) {
 			Database.loadPromise = (async () => {
-				const dbData = await Database.loadWithRetry();
+				const dbData = await Database.loadWithRetry(Database.fetchMain);
 				const db = new Database(dbData);
 				Database.instance = db;
 				return db;
@@ -55,15 +55,19 @@ export class Database {
 		return Database.loadPromise;
 	}
 
-	private static async loadWithRetry(attempts = 3, backoffMs = 250): Promise<UIDatabase> {
+	private static async fetchMain(): Promise<UIDatabase> {
+		if (READ_JSON) {
+			const resp = await fetch(dbUrlJson);
+			return UIDatabase.fromJson(await resp.json());
+		}
+		const buf = await fetch(dbUrlBin).then(r => r.arrayBuffer());
+		return UIDatabase.fromBinary(new Uint8Array(buf));
+	}
+
+	private static async loadWithRetry(load: () => Promise<UIDatabase>, attempts = 3, backoffMs = 250): Promise<UIDatabase> {
 		for (let attempt = 1; ; attempt++) {
 			try {
-				if (READ_JSON) {
-					const resp = await fetch(dbUrlJson);
-					return UIDatabase.fromJson(await resp.json());
-				}
-				const buf = await fetch(dbUrlBin).then(r => r.arrayBuffer());
-				return UIDatabase.fromBinary(new Uint8Array(buf));
+				return await load();
 			} catch (error) {
 				if (attempt >= attempts) throw error;
 				console.warn(`Database load attempt ${attempt} failed, retrying:`, error);
@@ -100,7 +104,7 @@ export class Database {
 
 		const shouldLoadLeftovers = equipment.items.some(item => item.id != 0 && !db.items.has(item.id));
 		if (shouldLoadLeftovers) {
-			const leftoverDb = await Database.getLeftovers();
+			const leftoverDb = await Database.loadWithRetry(Database.getLeftovers);
 			db.loadProto(leftoverDb);
 			db.loadedLeftovers = true;
 		}

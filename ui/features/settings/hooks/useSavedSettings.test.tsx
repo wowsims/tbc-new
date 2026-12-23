@@ -54,6 +54,12 @@ describe('useSavedSettings', () => {
 		expect(load().entries[0].data.debuffs?.improvedSealOfTheCrusader).toBe(TristateEffect.TristateEffectRegular);
 	});
 
+	it('keeps an entry with a field this build does not know', () => {
+		store({ Newer: { race: 'RaceOrc', addedLater: 1 } });
+
+		expect(load().entries.map(entry => entry.name)).toEqual(['Newer']);
+	});
+
 	it('does not drop the other entries of the slot', () => {
 		store({ Legacy: { debuffs: { improvedSealOfTheCrusader: true } }, Current: { race: 'RaceOrc' } });
 
