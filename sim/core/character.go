@@ -145,21 +145,19 @@ func NewCharacter(party *Party, partyIndex int, player *proto.Player) Character 
 	character.addUniversalStatDependencies()
 
 	if player.BonusStats != nil {
-		if player.BonusStats.Stats != nil {
-			character.bonusStats = stats.FromUnitStatsProto(player.BonusStats)
-		}
+		character.bonusStats = stats.FromUnitStatsProto(player.BonusStats)
 		if player.BonusStats.PseudoStats != nil {
 			ps := player.BonusStats.PseudoStats
-			character.bonusMHDps = ps[proto.PseudoStat_PseudoStatMainHandDps]
-			character.bonusOHDps = ps[proto.PseudoStat_PseudoStatOffHandDps]
-			character.bonusRangedDps = ps[proto.PseudoStat_PseudoStatRangedDps]
-			character.PseudoStats.BaseReducedCritTakenPercent = ps[proto.PseudoStat_PseudoStatReducedCritTakenPercent] / 100
-			character.PseudoStats.SchoolBonusHitChance[stats.SchoolIndexArcane] = ps[proto.PseudoStat_PseudoStatSchoolHitPercentArcane]
-			character.PseudoStats.SchoolBonusHitChance[stats.SchoolIndexFire] = ps[proto.PseudoStat_PseudoStatSchoolHitPercentFire]
-			character.PseudoStats.SchoolBonusHitChance[stats.SchoolIndexFrost] = ps[proto.PseudoStat_PseudoStatSchoolHitPercentFrost]
-			character.PseudoStats.SchoolBonusHitChance[stats.SchoolIndexHoly] = ps[proto.PseudoStat_PseudoStatSchoolHitPercentHoly]
-			character.PseudoStats.SchoolBonusHitChance[stats.SchoolIndexNature] = ps[proto.PseudoStat_PseudoStatSchoolHitPercentNature]
-			character.PseudoStats.SchoolBonusHitChance[stats.SchoolIndexShadow] = ps[proto.PseudoStat_PseudoStatSchoolHitPercentShadow]
+			character.bonusMHDps = stats.PseudoStatValue(ps, proto.PseudoStat_PseudoStatMainHandDps)
+			character.bonusOHDps = stats.PseudoStatValue(ps, proto.PseudoStat_PseudoStatOffHandDps)
+			character.bonusRangedDps = stats.PseudoStatValue(ps, proto.PseudoStat_PseudoStatRangedDps)
+			character.PseudoStats.BaseReducedCritTakenPercent = stats.PseudoStatValue(ps, proto.PseudoStat_PseudoStatReducedCritTakenPercent) / 100
+			character.PseudoStats.SchoolBonusHitChance[stats.SchoolIndexArcane] = stats.PseudoStatValue(ps, proto.PseudoStat_PseudoStatSchoolHitPercentArcane)
+			character.PseudoStats.SchoolBonusHitChance[stats.SchoolIndexFire] = stats.PseudoStatValue(ps, proto.PseudoStat_PseudoStatSchoolHitPercentFire)
+			character.PseudoStats.SchoolBonusHitChance[stats.SchoolIndexFrost] = stats.PseudoStatValue(ps, proto.PseudoStat_PseudoStatSchoolHitPercentFrost)
+			character.PseudoStats.SchoolBonusHitChance[stats.SchoolIndexHoly] = stats.PseudoStatValue(ps, proto.PseudoStat_PseudoStatSchoolHitPercentHoly)
+			character.PseudoStats.SchoolBonusHitChance[stats.SchoolIndexNature] = stats.PseudoStatValue(ps, proto.PseudoStat_PseudoStatSchoolHitPercentNature)
+			character.PseudoStats.SchoolBonusHitChance[stats.SchoolIndexShadow] = stats.PseudoStatValue(ps, proto.PseudoStat_PseudoStatSchoolHitPercentShadow)
 			character.PseudoStats.BonusMHDps += character.bonusMHDps
 			character.PseudoStats.BonusOHDps += character.bonusOHDps
 			character.PseudoStats.BonusRangedDps += character.bonusRangedDps

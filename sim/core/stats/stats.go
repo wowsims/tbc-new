@@ -244,18 +244,24 @@ func FromProtoArray(values []float64) Stats {
 func FromUnitStatsProto(unitStatsMessage *proto.UnitStats) Stats {
 	simStats := FromProtoArray(unitStatsMessage.Stats)
 
-	if unitStatsMessage.PseudoStats != nil {
-		pseudoStatsMessage := unitStatsMessage.PseudoStats
-		simStats[PhysicalHitPercent] = pseudoStatsMessage[proto.PseudoStat_PseudoStatMeleeHitPercent]
-		simStats[SpellHitPercent] = pseudoStatsMessage[proto.PseudoStat_PseudoStatSpellHitPercent]
-		simStats[PhysicalCritPercent] = pseudoStatsMessage[proto.PseudoStat_PseudoStatMeleeCritPercent]
-		simStats[SpellCritPercent] = pseudoStatsMessage[proto.PseudoStat_PseudoStatSpellCritPercent]
-		simStats[BlockPercent] = pseudoStatsMessage[proto.PseudoStat_PseudoStatBlockPercent]
-		simStats[RangedHitPercent] = pseudoStatsMessage[proto.PseudoStat_PseudoStatRangedHitPercent] - pseudoStatsMessage[proto.PseudoStat_PseudoStatMeleeHitPercent]
-		simStats[RangedCritPercent] = pseudoStatsMessage[proto.PseudoStat_PseudoStatRangedCritPercent] - pseudoStatsMessage[proto.PseudoStat_PseudoStatMeleeCritPercent]
-	}
+	pseudoStats := unitStatsMessage.PseudoStats
+	simStats[PhysicalHitPercent] = PseudoStatValue(pseudoStats, proto.PseudoStat_PseudoStatMeleeHitPercent)
+	simStats[SpellHitPercent] = PseudoStatValue(pseudoStats, proto.PseudoStat_PseudoStatSpellHitPercent)
+	simStats[PhysicalCritPercent] = PseudoStatValue(pseudoStats, proto.PseudoStat_PseudoStatMeleeCritPercent)
+	simStats[SpellCritPercent] = PseudoStatValue(pseudoStats, proto.PseudoStat_PseudoStatSpellCritPercent)
+	simStats[BlockPercent] = PseudoStatValue(pseudoStats, proto.PseudoStat_PseudoStatBlockPercent)
+	simStats[RangedHitPercent] = PseudoStatValue(pseudoStats, proto.PseudoStat_PseudoStatRangedHitPercent) - simStats[PhysicalHitPercent]
+	simStats[RangedCritPercent] = PseudoStatValue(pseudoStats, proto.PseudoStat_PseudoStatRangedCritPercent) - simStats[PhysicalCritPercent]
 
 	return simStats
+}
+
+// The value of a pseudo stat in a list that may end before it.
+func PseudoStatValue(pseudoStats []float64, pseudoStat proto.PseudoStat) float64 {
+	if int(pseudoStat) < len(pseudoStats) {
+		return pseudoStats[pseudoStat]
+	}
+	return 0
 }
 
 // Adds two Stats together, returning the new Stats.
