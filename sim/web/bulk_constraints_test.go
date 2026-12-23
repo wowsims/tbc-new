@@ -345,3 +345,27 @@ func TestBulkSimReforgeOptimizerStatConstraintSource(t *testing.T) {
 		t.Fatalf("a request with none of its own should be given the batch settings' constraints, got %v", fallback)
 	}
 }
+
+// The gem optimizer solves a candidate with the stone that fits its weapon, as its sim does. A Weightstone gives ranged
+// crit and a Sharpening Stone does not, so the equipped weapon's stone would put the solve's ranged crit off.
+func TestBulkSimReforgeOptimizerFitsTheWeaponStone(t *testing.T) {
+	const dagger, fistWeapon, sharpeningStone, weightstone = 28572, 27846, 29453, 34340
+	gear := func(mainHand int32) *proto.EquipmentSpec {
+		items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
+		for i := range items {
+			items[i] = &proto.ItemSpec{}
+		}
+		items[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: mainHand}
+		return &proto.EquipmentSpec{Items: items}
+	}
+	player, request := mageBulkBaseRequest()
+	player.Equipment, player.Consumables = gear(dagger), &proto.ConsumesSpec{MhImbueId: sharpeningStone}
+	optimizer := newBulkSimReforgeOptimizer(&proto.BulkSimRequest{BaseRequest: request, ReforgeRequest: &proto.ReforgeOptimizeRequest{}})
+
+	// The dagger last: it must still get the base character's stone.
+	for _, tc := range []struct{ mainHand, want int32 }{{fistWeapon, weightstone}, {dagger, sharpeningStone}} {
+		if got := optimizer.optimizeRequest(gear(tc.mainHand)).Raid.Parties[0].Players[0].Consumables.MhImbueId; got != tc.want {
+			t.Errorf("weapon %d is solved with stone %d, want %d", tc.mainHand, got, tc.want)
+		}
+	}
+}

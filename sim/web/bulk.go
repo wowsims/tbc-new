@@ -539,7 +539,9 @@ func (optimizer *bulkSimReforgeOptimizer) optimizeRequest(gear *proto.EquipmentS
 	if reforgeRequest.Settings == nil {
 		reforgeRequest.Settings = &proto.ReforgeSettings{}
 	}
-	raid.Parties[0].Players[0].Equipment = googleProto.Clone(gear).(*proto.EquipmentSpec)
+	player := raid.Parties[0].Players[0]
+	player.Equipment = googleProto.Clone(gear).(*proto.EquipmentSpec)
+	bulk.AdjustCandidateImbues(player)
 	reforgeRequest.Raid = raid
 
 	return reforgeRequest

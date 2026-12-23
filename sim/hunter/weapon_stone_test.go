@@ -6,7 +6,47 @@ import (
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/simsignals"
+	"github.com/wowsims/tbc/sim/core/stats"
 )
+
+// A Sharpening Stone's 14 crit rating is for melee attacks alone. A Weightstone's counts for ranged attacks too.
+func TestWeaponStoneCrit(t *testing.T) {
+	const sharpeningStone, weightstone = 29453, 34340
+	crit := func(mainHandStone, offHandStone int32) (melee, ranged float64) {
+		sim := core.NewSim(&proto.RaidSimRequest{
+			Raid: core.SinglePlayerRaidProto(&proto.Player{
+				Class: proto.Class_ClassHunter, Race: proto.Race_RaceOrc, Spec: DefaultOptions,
+				Equipment:   &proto.EquipmentSpec{},
+				Consumables: &proto.ConsumesSpec{MhImbueId: mainHandStone, OhImbueId: offHandStone},
+				Rotation:    &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
+			}, nil, nil, nil),
+			Encounter:  &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.NewDefaultTarget()}},
+			SimOptions: &proto.SimOptions{Iterations: 1},
+		}, simsignals.CreateSignals())
+		sim.Reset()
+		hunter := sim.Raid.Parties[0].Players[0].(*Hunter)
+		melee = hunter.GetStat(stats.PhysicalCritPercent)
+		return melee, melee + hunter.GetStat(stats.RangedCritPercent)
+	}
+
+	bareMelee, bareRanged := crit(0, 0)
+	const stone = 14 / core.PhysicalCritRatingPerCritPercent
+	for _, tc := range []struct {
+		name                        string
+		mainHandStone, offHandStone int32
+		wantMelee, wantRanged       float64
+	}{
+		{"Sharpening Stone", sharpeningStone, 0, stone, 0},
+		{"Weightstone", weightstone, 0, stone, stone},
+		{"two Weightstones", weightstone, weightstone, 2 * stone, 2 * stone},
+		{"one of each", sharpeningStone, weightstone, 2 * stone, stone},
+	} {
+		melee, ranged := crit(tc.mainHandStone, tc.offHandStone)
+		if melee, ranged := melee-bareMelee, ranged-bareRanged; !core.WithinToleranceFloat64(tc.wantMelee, melee, 1e-9) || !core.WithinToleranceFloat64(tc.wantRanged, ranged, 1e-9) {
+			t.Errorf("%s: %v%% melee crit and %v%% ranged crit, want %v%% and %v%%", tc.name, melee, ranged, tc.wantMelee, tc.wantRanged)
+		}
+	}
+}
 
 // A stone adds its 12 damage to every weapon, and an item swap that builds the weapons anew keeps it.
 func TestWeaponStonesWithAnItemSwap(t *testing.T) {

@@ -724,8 +724,10 @@ func registerStaticImbue(agent Agent, imbueId int32) {
 				weapon.BaseDamageMax += 12
 			}
 		}
-		// Keep Ranged Crit the same
-		character.AddStat(stats.RangedCritPercent, -(14 / PhysicalCritRatingPerCritPercent))
+		// The Sharpening Stone's crit rating is for melee attacks alone, the Weightstone's counts for ranged attacks too.
+		if imbueId == 29453 {
+			character.AddStat(stats.RangedCritPercent, -(14 / PhysicalCritRatingPerCritPercent))
+		}
 	case 28891: // Consecrated Sharpening Stone
 		character.Env.RegisterPostFinalizeEffect(func() {
 			for _, at := range character.AttackTables {

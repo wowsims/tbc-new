@@ -289,6 +289,6 @@ func GetBulkSimBaselineGear(request *proto.BulkSimRequest) *proto.EquipmentSpec 
 // Mirrors bulkSimCandidateEquipment in ui/sim/wasm/bulk_sim/types.ts.
 func equipBulkSimCandidate(player *proto.Player, gear *proto.EquipmentSpec) {
 	player.Equipment = googleProto.Clone(gear).(*proto.EquipmentSpec)
-	adjustCandidateImbues(player)
+	AdjustCandidateImbues(player)
 	core.SetMetaGemDisabledFromGems(player.Equipment)
 }

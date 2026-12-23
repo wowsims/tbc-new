@@ -58,7 +58,7 @@ describe('statDisplayString, TBC-only stats', () => {
 		expect(show(stats, UnitStat.fromStat(Stat.StatFireDamage))).toBe('250 (+50)');
 	});
 
-	it('offsets the weapon-stone crit rating back out of the ranged crit row at the consumes stage', () => {
+	it('offsets the sharpening-stone crit rating back out of the ranged crit row at the consumes stage', () => {
 		const rangedCrit = UnitStat.fromPseudoStat(PseudoStat.PseudoStatRangedCritPercent);
 		const stats = new Stats()
 			.withStat(Stat.StatMeleeCritRating, Mechanics.PHYSICAL_CRIT_RATING_PER_CRIT_PERCENT)

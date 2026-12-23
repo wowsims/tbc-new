@@ -56,7 +56,6 @@ import type { ClassOptions, ClassSpecs, SpecClasses, SpecOptions, SpecRotation, 
 import { Stats, UnitStat } from '../proto/stats';
 import {
 	ADAMANTITE_SHARPENING_STONE_ID,
-	ADAMANTITE_WEIGHTSTONE_ID,
 	AL_CATEGORY_HARD_MODE,
 	emptyUnitReference,
 	getTalentTreePoints,
@@ -701,20 +700,19 @@ export class Player<SpecType extends Spec> {
 		return ConsumesSpec.clone(this.slice().consumables);
 	}
 
-	// Weapon stones grant their crit rating to a melee weapon only, but the back-end tracks a
+	// A Sharpening Stone grants its crit rating to melee attacks only, but the back-end tracks a
 	// single physical crit rating stat shared by melee and ranged, so ranged stat displays have to
-	// offset them back out.
+	// offset it back out. A Weightstone's counts for ranged attacks too.
 	getRangedImbueStatOffsets(): Stats {
-		const isWeaponStone = (imbueId: number) => imbueId === ADAMANTITE_SHARPENING_STONE_ID || imbueId === ADAMANTITE_WEIGHTSTONE_ID;
 		const consumables = this.slice().consumables;
 		const party = this.getParty();
 		const mhImbueApplied = !party || party.getBuffs().windfuryTotem === TristateEffect.TristateEffectMissing;
 
 		let offsets = new Stats();
-		if (mhImbueApplied && isWeaponStone(consumables.mhImbueId)) {
+		if (mhImbueApplied && consumables.mhImbueId === ADAMANTITE_SHARPENING_STONE_ID) {
 			offsets = offsets.addStat(Stat.StatMeleeCritRating, -14);
 		}
-		if (isWeaponStone(consumables.ohImbueId)) {
+		if (consumables.ohImbueId === ADAMANTITE_SHARPENING_STONE_ID) {
 			offsets = offsets.addStat(Stat.StatMeleeCritRating, -14);
 		}
 		return offsets;
