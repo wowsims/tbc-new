@@ -236,10 +236,11 @@ export class Sim {
 		let wasmConcurrencySetting = parseInt(this.env.storage.getItem(WASM_CONCURRENCY_STORAGE_KEY) ?? 'NaN');
 		if (isNaN(wasmConcurrencySetting)) {
 			wasmConcurrencySetting = 0;
-			// Set a default worker count if env supports multiple threads. Should not be too high as to be safe for all situations.
+			// With more than one logical core, half of them and at least 4, capped at 16 and at the cores there are.
 			// TODO: Set based on browser/engine? E.g. Firefox has significant RAM and CPU usage per worker while Chrome can run many without a downside.
-			if (this.env.hardwareConcurrency > 1) {
-				wasmConcurrencySetting = Math.min(4, Math.floor(this.env.hardwareConcurrency / 2));
+			const cores = this.env.hardwareConcurrency;
+			if (cores > 1) {
+				wasmConcurrencySetting = Math.min(cores, 16, Math.max(4, Math.floor(cores / 2)));
 			}
 		}
 		this.setWasmConcurrency(wasmConcurrencySetting);

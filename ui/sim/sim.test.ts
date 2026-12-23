@@ -109,6 +109,32 @@ const makeSim = ({ iterations = 100, profession = Profession.ProfessionUnknown, 
 	return sim;
 };
 
+describe('Sim worker count', () => {
+	const makeSimWith = (hardwareConcurrency: number, stored: string | null = null) =>
+		new Sim({
+			env: { ...makeEnv(), hardwareConcurrency, storage: { getItem: () => stored, setItem: () => {}, removeItem: () => {} } },
+			storedItems: EquipmentSpec.create(),
+		});
+
+	it.each([
+		[1, 0],
+		[2, 2],
+		[3, 3],
+		[4, 4],
+		[8, 4],
+		[12, 6],
+		[20, 10],
+		[32, 16],
+		[64, 16],
+	])('starts a profile with %i logical cores at %i workers', (cores, workers) => {
+		expect(makeSimWith(cores).getWasmConcurrency()).toBe(workers);
+	});
+
+	it('keeps a stored count', () => {
+		expect(makeSimWith(20, '2').getWasmConcurrency()).toBe(2);
+	});
+});
+
 describe('Sim.statWeights', () => {
 	const player = {
 		getParty: () => ({ getBuffs: () => undefined }),
