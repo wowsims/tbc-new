@@ -31,10 +31,8 @@ func (hunter *Hunter) registerSteadyShotSpell() {
 			// Steady Shot isn't affected by Ammo, Scopes or Adamantite Weightstone
 			weaponDamage := hunter.AutoAttacks.Ranged().BaseDamage(sim) - hunter.AmmoDamageBonus
 
-			if ranged := hunter.Ranged(); ranged != nil && ranged.Enchant.EffectID == 2722 {
-				weaponDamage -= 10
-			} else if ranged != nil && ranged.Enchant.EffectID == 2723 {
-				weaponDamage -= 12
+			if ranged := hunter.Ranged(); ranged != nil {
+				weaponDamage -= ranged.Enchant.WeaponDamage
 			}
 			if hunter.Consumables.OhImbueId == 34340 || hunter.Consumables.OhImbueId == 29453 {
 				weaponDamage -= 12

@@ -49,7 +49,8 @@ func (druid *Druid) ClearForm(sim *core.Simulation) {
 }
 
 // A paw hits as a 54.8 DPS weapon, 20% either way, whatever weapon the druid holds (EV-0044). Feral attack power stands
-// for the DPS above that which the weapon would have without its quality modifier.
+// for the DPS above that which the weapon would have without its quality modifier. An enchant for weapon damage raises
+// the weapon and not the paw.
 const pawDPS = 54.8
 const pawSpread = 0.2
 

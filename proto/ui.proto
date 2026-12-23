@@ -204,6 +204,7 @@ message UIEnchant {
 	EnchantType enchant_type = 7;
 
 	repeated double stats = 8;
+	double weapon_damage = 16; // Flat damage on the enchanted weapon's minimum and maximum.
 
 	ItemQuality quality = 9;
 	int32 phase = 10;

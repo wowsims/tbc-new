@@ -8,23 +8,26 @@ import (
 	"github.com/wowsims/tbc/sim/core/simsignals"
 )
 
-// Both forms hit with the same paw whatever the druid holds, also after a weapon swap in the form, and a stone adds its
-// 12 damage to every swing (EV-0044).
+// Both forms hit with the same paw whatever the druid holds, also after a weapon swap in the form. A stone adds its 12
+// damage to every swing, an enchant for weapon damage adds nothing (EV-0044).
 func TestPawDamage(t *testing.T) {
 	const pillarOfFerocity, stormherald, dagger = 30883, 28442, 28768
 	const sharpeningStone, weightstone = 29453, 34340
+	const greaterImpact = 963
 
 	for _, tc := range []struct {
-		name          string
-		weapon, stone int32
-		stoneDamage   float64
+		name                   string
+		weapon, enchant, stone int32
+		stoneDamage            float64
 	}{
-		{"no weapon", 0, 0, 0},
-		{"feral staff", pillarOfFerocity, 0, 0},
-		{"feral staff with a Weightstone", pillarOfFerocity, weightstone, 12},
-		{"two-handed mace", stormherald, 0, 0},
-		{"two-handed mace with a Weightstone", stormherald, weightstone, 12},
-		{"dagger with a Sharpening Stone", dagger, sharpeningStone, 12},
+		{"no weapon", 0, 0, 0, 0},
+		{"feral staff", pillarOfFerocity, 0, 0, 0},
+		{"feral staff with a Weightstone", pillarOfFerocity, 0, weightstone, 12},
+		{"two-handed mace", stormherald, 0, 0, 0},
+		{"two-handed mace with a Weightstone", stormherald, 0, weightstone, 12},
+		{"dagger with a Sharpening Stone", dagger, 0, sharpeningStone, 12},
+		{"two-handed mace with Greater Impact", stormherald, greaterImpact, 0, 0},
+		{"two-handed mace with Greater Impact and a Weightstone", stormherald, greaterImpact, weightstone, 12},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			gear := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
@@ -32,8 +35,8 @@ func TestPawDamage(t *testing.T) {
 			for i := range gear {
 				gear[i], swap[i] = &proto.ItemSpec{}, &proto.ItemSpec{}
 			}
-			gear[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: tc.weapon}
-			swap[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: stormherald}
+			gear[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: tc.weapon, Enchant: tc.enchant}
+			swap[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: stormherald, Enchant: tc.enchant}
 
 			sim := core.NewSim(&proto.RaidSimRequest{
 				Raid: core.SinglePlayerRaidProto(&proto.Player{
