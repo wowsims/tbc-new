@@ -112,6 +112,7 @@ import { distinct, getEnumValues } from './utils/collections';
 import { environmentOf } from './utils/env';
 import { hashString, noop, sleep } from './utils/misc';
 import { runConcurrentBulkSim, runConcurrentStatSweep, runConcurrentStatWeights, runFixedSim, runPrecisionTargetSim } from './wasm';
+import { abortedOutcome } from './wasm/round_runner';
 import { ROUND_BLOCK_ITERATIONS, ROUND_DEFAULT_TARGET_ERROR_PCT } from './wasm/rounds_constants_auto_gen';
 import { generateRequestId, WorkerPool, WorkerProgressCallback } from './workers/worker_pool';
 
@@ -467,6 +468,7 @@ export class Sim {
 			return simResult;
 		} catch (error) {
 			if (error instanceof SimError) throw error;
+			if (signals.abort.isTriggered()) return abortedOutcome();
 			console.error(error);
 			throw new Error('Something went wrong running your sim. Reload the page and try again.');
 		} finally {
@@ -1120,6 +1122,7 @@ export class Sim {
 				return result;
 			} catch (error) {
 				if (error instanceof SimError) throw error;
+				if (signals.abort.isTriggered()) return StatWeightsResult.create({ error: abortedOutcome() });
 				console.error(error);
 				throw new Error('Something went wrong calculating your stat weights. Reload the page and try again.');
 			} finally {
@@ -1141,6 +1144,7 @@ export class Sim {
 				: await this.workerPool.statSweepAsync(request, onProgress, signals);
 		} catch (error) {
 			if (error instanceof SimError) throw error;
+			if (signals.abort.isTriggered()) return StatSweepResult.create({ error: abortedOutcome() });
 			console.error(error);
 			throw new Error('Something went wrong running the stat sweep. Reload the page and try again.');
 		} finally {

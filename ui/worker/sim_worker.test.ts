@@ -33,7 +33,8 @@ const WASM_EXPORTS = [
 ];
 
 // Boots sim_worker.ts on a Go runtime whose run() calls wasmready, as the Go main does, and resolves when `exit` is called.
-const boot = async () => {
+// With `stopsAtOnce` it returns before that.
+const boot = async ({ stopsAtOnce = false } = {}) => {
 	const listeners: Array<(event: { data: WorkerReceiveMessage }) => void> = [];
 	const posted: WorkerSendMessage[] = [];
 	let exit = () => {};
@@ -41,6 +42,7 @@ const boot = async () => {
 		exited = false;
 		importObject = {};
 		run() {
+			if (stopsAtOnce) return Promise.resolve();
 			globalThis.wasmready();
 			return new Promise<void>(resolve => {
 				exit = () => {
@@ -59,7 +61,7 @@ const boot = async () => {
 
 	await import('./sim_worker');
 	listeners.forEach(listener => listener({ data: { msg: 'wasmModule', module: {} as WebAssembly.Module } }));
-	await vi.waitFor(() => expect(posted.map(message => message.msg)).toContain('ready'));
+	if (!stopsAtOnce) await vi.waitFor(() => expect(posted.map(message => message.msg)).toContain('ready'));
 	const send = (message: Partial<WorkerReceiveMessage>) => listeners.forEach(listener => listener({ data: message as WorkerReceiveMessage }));
 	return { posted, exit: () => exit(), send };
 };
@@ -80,6 +82,16 @@ describe('sim_worker', () => {
 		exit();
 
 		await vi.waitFor(() => expect(posted.map(message => message.msg)).toContain('stopped'));
+	});
+
+	it('reports a Go runtime that stops before it is ready to the page', async () => {
+		const reportError = vi.fn();
+		vi.stubGlobal('reportError', reportError);
+
+		await boot({ stopsAtOnce: true });
+
+		await vi.waitFor(() => expect(reportError).toHaveBeenCalledOnce());
+		expect(reportError.mock.calls[0][0].message).toContain('failed to start');
 	});
 
 	it('hands the sim its name table before the first SIML request, once, and again after a fetch that failed', async () => {

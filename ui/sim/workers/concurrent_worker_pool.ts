@@ -78,6 +78,12 @@ export class WorkerPoolManager<TWorker> {
 		return this.workers.filter((worker): worker is TWorker => !!worker);
 	}
 
+	/** Takes a worker out for good. The workers behind it move up. */
+	remove(worker: TWorker): void {
+		const idx = this.workers.indexOf(worker);
+		if (idx >= 0) this.workers.splice(idx, 1);
+	}
+
 	hasWorker(predicate: (worker: TWorker) => boolean): boolean {
 		return this.getWorkers().some(predicate);
 	}

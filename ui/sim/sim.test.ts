@@ -20,6 +20,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Gear } from './proto/gear';
 import { type ReforgeOptimizeConfig, Sim, SimError } from './sim';
+import type { SimSignals } from './sim_signal_manager';
 import type { Env } from './state/env';
 import { encodeLinkHash } from './state/sim_links';
 import { runConcurrentBulkSim } from './wasm';
@@ -299,6 +300,16 @@ describe('Sim.runSim', () => {
 
 		expect(returned).toBe(aborted.error);
 		expect(runningSignals(sim).size).toBe(0);
+	});
+
+	it('returns an aborted outcome when the worker crashes on a run the user has stopped', async () => {
+		const sim = makeSim();
+		mocks.raidSimAsync.mockImplementation(async (_request, _onProgress, signals: SimSignals) => {
+			await signals.abort.trigger();
+			throw new Error('null function');
+		});
+
+		await expect(sim.runSim()).resolves.toEqual(ErrorOutcome.create({ type: ErrorOutcomeType.ErrorOutcomeAborted }));
 	});
 
 	it('still throws a SimError for a real error outcome', async () => {
