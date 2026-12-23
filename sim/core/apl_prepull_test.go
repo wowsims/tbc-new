@@ -49,7 +49,7 @@ const (
 func registerPrepullTestSpells(character *Character) {
 	register := func(id int32, cast Cast) *Spell {
 		return character.RegisterSpell(SpellConfig{
-			ActionID:     ActionID{SpellID: id},
+			SpellID:      id,
 			SpellSchool:  SpellSchoolHoly,
 			ProcMask:     ProcMaskEmpty,
 			Flags:        SpellFlagNoMetrics,
