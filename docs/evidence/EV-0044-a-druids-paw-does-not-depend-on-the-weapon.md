@@ -47,8 +47,8 @@ weapon's speed.
 
 - Strays: the high ones come in groups that share a fight and a factor, so they read as a damage bonus the method does
   not divide out. Druid 14 in VpBJfyw8RGPtvmQr has 9 hits at about 2.0 times the expected hit in fight 68 and 5 at about
-  1.25 times in fight 70. Druids 4 and 114 in HBvA7kKVNqp62FGc have 5 at 1.06 to 1.10 times in fight 60. The top edge of 80.6 on 2.0 s
-  weapons has the same cause: 6 hits at 1.04 times of druid 10 in CTfz9Ap4MQcNnJYm.
+  1.25 times in fight 70. Druids 4 and 114 in HBvA7kKVNqp62FGc have 5 at 1.06 to 1.10 times in fight 60. The top edge of
+  80.6 on 2.0 s weapons has the same cause: 6 hits at 1.04 times of druid 10 in CTfz9Ap4MQcNnJYm.
 - Weapon: the weapons above have 66 to 72 DPS. One druid fought a pull in Cat Form with a two-hander of 126.9 DPS
   (hNp4zWcZkYa1mrA3 pull 100). Its 64 hits with Hunter's Mark and Expose Weakness on the target rolled 47.6 to 89.5 with
   the attack power those two give still in the roll. That rules out the weapon's own damage, which starts at 101.4, and
@@ -79,9 +79,23 @@ over the druids.
 - Shred and Mangle (Cat): the full 12 is inside the weapon damage they multiply.
 - Adamantite Sharpening Stone: its enchant (2713) applies the same spell, 45793, as the Weightstone's (2955).
 
+## Enchants for weapon damage
+
+Not measured: none of 269 druids checked wears one, such as Major Striking or Greater Impact. That is 165 in reports
+already at hand and 104 in 95 more Karazhan and Gruul's Lair reports, each druid counted once for each report. The sim
+gives the paw nothing for them, on these grounds:
+
+- The client's enchant table (`SpellItemEnchantment`) has two kinds of enchant for flat damage. The stones and Enchant
+  Ring - Striking apply an equip spell (effect 3), which is a buff on the druid. The weapon enchants raise the damage of
+  the weapon itself (effect 2). The paw takes nothing else from the weapon's damage, so it should not take this.
+- The notes of patch 2.4.0 name the stones alone: "Weightstones and Sharpening Stones: The bonus damage from these
+  temporary enchantments now works while shapeshifted."
+  [Patch 2.4.0](https://warcraft.wiki.gg/wiki/Patch_2.4.0)
+- WoWWiki's druid page of early Wrath of the Lich King: "Weapon DPS and weapon +damage enchants have no effect", while
+  Enchant Ring - Striking, the Crystalforged Trinket and the stones do work. The text is known from a quote in
+  [Sunwell issue 2438](https://github.com/SunwellWoW/Sunwell-TBC-Bugtracker/issues/2438), where the players of a private
+  server argue it both ways.
+
 ## Not measured
 
-- Weapon enchants with flat damage, such as Major Striking: none of 269 druids checked wears one, 165 in reports already
-  at hand and 104 in 95 more Karazhan and Gruul's Lair reports, each druid counted once for each report. They are a
-  different kind of enchant (weapon damage, not an equip spell), so the stone does not speak for them.
 - Weapons far below 55 DPS: no usable hits.
