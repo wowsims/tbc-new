@@ -109,8 +109,8 @@ stat_weights_results: {
 dps_results: {
  key: "TestFeralCat-AllItems-AbacusofViolentOdds-28288"
  value: {
-  dps: 2439.05921
-  tps: 1242.59397
+  dps: 2439.06152
+  tps: 1242.59558
   dtps: 9.67974
   hps: 68.92356
  }
@@ -120,15 +120,6 @@ dps_results: {
  value: {
   dps: 2388.28003
   tps: 1216.93059
-  dtps: 9.67974
-  hps: 69.31369
- }
-}
-dps_results: {
- key: "TestFeralCat-AllItems-AdamantiteScope-2722"
- value: {
-  dps: 2435.55195
-  tps: 1240.42473
   dtps: 9.67974
   hps: 69.31369
  }
@@ -550,8 +541,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-AllItems-DragonspineTrophy-28830"
  value: {
-  dps: 2441.95153
-  tps: 1244.49499
+  dps: 2441.9583
+  tps: 1244.49972
   dtps: 9.67974
   hps: 69.31369
  }
@@ -608,15 +599,6 @@ dps_results: {
   tps: 1248.81303
   dtps: 9.67974
   hps: 69.31369
- }
-}
-dps_results: {
- key: "TestFeralCat-AllItems-Enchant2HWeapon-GreaterImpact-963"
- value: {
-  dps: 2399.28689
-  tps: 1222.34475
-  dtps: 9.67974
-  hps: 69.18364
  }
 }
 dps_results: {
@@ -1106,19 +1088,10 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestFeralCat-AllItems-KhoriumScope-2723"
- value: {
-  dps: 2435.55195
-  tps: 1240.42473
-  dtps: 9.67974
-  hps: 69.31369
- }
-}
-dps_results: {
  key: "TestFeralCat-AllItems-KissoftheSpider-22954"
  value: {
-  dps: 2425.39803
-  tps: 1235.78824
+  dps: 2425.4011
+  tps: 1235.7904
   dtps: 9.67974
   hps: 70.224
  }
@@ -1936,8 +1909,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-Average-Default"
  value: {
-  dps: 2434.60174
-  tps: 1240.03455
+  dps: 2434.60193
+  tps: 1240.03468
   dtps: 9.69523
   hps: 69.58782
  }
