@@ -121,11 +121,11 @@ func buildStatWeightRequests(swr *proto.StatWeightsRequest) *proto.StatWeightReq
 	if swr.Player.BonusStats == nil {
 		swr.Player.BonusStats = &proto.UnitStats{}
 	}
-	if swr.Player.BonusStats.Stats == nil {
-		swr.Player.BonusStats.Stats = make([]float64, stats.ProtoStatsLen)
+	if missing := stats.ProtoStatsLen - len(swr.Player.BonusStats.Stats); missing > 0 {
+		swr.Player.BonusStats.Stats = append(swr.Player.BonusStats.Stats, make([]float64, missing)...)
 	}
-	if swr.Player.BonusStats.PseudoStats == nil {
-		swr.Player.BonusStats.PseudoStats = make([]float64, stats.PseudoStatsLen)
+	if missing := stats.PseudoStatsLen - len(swr.Player.BonusStats.PseudoStats); missing > 0 {
+		swr.Player.BonusStats.PseudoStats = append(swr.Player.BonusStats.PseudoStats, make([]float64, missing)...)
 	}
 
 	raidProto := SinglePlayerRaidProto(swr.Player, swr.PartyBuffs, swr.RaidBuffs, swr.Debuffs)
