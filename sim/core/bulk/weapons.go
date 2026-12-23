@@ -7,34 +7,11 @@ import (
 	"github.com/wowsims/tbc/sim/core/proto"
 )
 
-const (
-	adamantiteSharpeningStoneID int32 = 29453
-	adamantiteWeightstoneID     int32 = 34340
-)
-
-func isSharpWeaponType(wt proto.WeaponType) bool {
-	switch wt {
-	case proto.WeaponType_WeaponTypeAxe, proto.WeaponType_WeaponTypeDagger, proto.WeaponType_WeaponTypePolearm, proto.WeaponType_WeaponTypeSword:
-		return true
-	default:
-		return false
-	}
-}
-
-func isBluntWeaponType(wt proto.WeaponType) bool {
-	switch wt {
-	case proto.WeaponType_WeaponTypeFist, proto.WeaponType_WeaponTypeMace, proto.WeaponType_WeaponTypeStaff:
-		return true
-	default:
-		return false
-	}
-}
-
 // adjustWeaponImbueID rewrites the Adamantite sharpening/weightstone pair to match the equipped
 // weapon type; all other imbue ids pass through unchanged. Returns 0 when neither stone family is
 // valid for the weapon (no weapon, or a shield / offhand-only item).
 func adjustWeaponImbueID(imbueID int32, weapon *proto.ItemSpec) int32 {
-	if imbueID != adamantiteSharpeningStoneID && imbueID != adamantiteWeightstoneID {
+	if imbueID != core.AdamantiteSharpeningStoneID && imbueID != core.AdamantiteWeightstoneID {
 		return imbueID
 	}
 	if weapon == nil || weapon.Id == 0 {
@@ -44,11 +21,11 @@ func adjustWeaponImbueID(imbueID int32, weapon *proto.ItemSpec) int32 {
 	if item == nil {
 		return 0
 	}
-	if isSharpWeaponType(item.WeaponType) {
-		return adamantiteSharpeningStoneID
+	if slices.Contains(core.SharpWeaponTypes, item.WeaponType) {
+		return core.AdamantiteSharpeningStoneID
 	}
-	if isBluntWeaponType(item.WeaponType) {
-		return adamantiteWeightstoneID
+	if slices.Contains(core.BluntWeaponTypes, item.WeaponType) {
+		return core.AdamantiteWeightstoneID
 	}
 	return 0
 }

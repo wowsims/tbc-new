@@ -3,7 +3,7 @@ import { UIItem as Item } from '@generated/proto/ui';
 import { describe, expect, it } from 'vitest';
 
 import { EquippedItem } from '../proto/equipped_item';
-import { Gear } from '../proto/gear';
+import { Gear, ItemSwapGear } from '../proto/gear';
 import { ADAMANTITE_SHARPENING_STONE_ID, ADAMANTITE_WEIGHTSTONE_ID } from '../proto/utils';
 import { Player } from './player';
 
@@ -16,17 +16,35 @@ describe('Player.setConsumes', () => {
 			[ItemSlot.ItemSlotMainHand]: weapon(WeaponType.WeaponTypeSword),
 			[ItemSlot.ItemSlotOffHand]: weapon(WeaponType.WeaponTypeMace),
 		});
+		const swapGear = new ItemSwapGear({
+			[ItemSlot.ItemSlotMainHand]: weapon(WeaponType.WeaponTypeStaff),
+			[ItemSlot.ItemSlotOffHand]: weapon(WeaponType.WeaponTypeShield),
+		});
 		let storedConsumes = ConsumesSpec.create();
 		const player = {
 			slice: () => ({ consumables: storedConsumes }),
 			getGear: () => gear,
+			itemSwapSettings: { getGear: () => swapGear },
 			patch: (_field: string, consumes: ConsumesSpec) => {
 				storedConsumes = consumes;
 			},
 		} as unknown as Player<any>;
 
-		Player.prototype.setConsumes.call(player, ConsumesSpec.create({ mhImbueId: ADAMANTITE_WEIGHTSTONE_ID, ohImbueId: ADAMANTITE_SHARPENING_STONE_ID }));
+		Player.prototype.setConsumes.call(
+			player,
+			ConsumesSpec.create({
+				mhImbueId: ADAMANTITE_WEIGHTSTONE_ID,
+				ohImbueId: ADAMANTITE_SHARPENING_STONE_ID,
+				swapMhImbueId: ADAMANTITE_SHARPENING_STONE_ID,
+				swapOhImbueId: ADAMANTITE_SHARPENING_STONE_ID,
+			}),
+		);
 
-		expect([storedConsumes.mhImbueId, storedConsumes.ohImbueId]).toEqual([ADAMANTITE_SHARPENING_STONE_ID, ADAMANTITE_WEIGHTSTONE_ID]);
+		expect([storedConsumes.mhImbueId, storedConsumes.ohImbueId, storedConsumes.swapMhImbueId, storedConsumes.swapOhImbueId]).toEqual([
+			ADAMANTITE_SHARPENING_STONE_ID,
+			ADAMANTITE_WEIGHTSTONE_ID,
+			ADAMANTITE_WEIGHTSTONE_ID,
+			0,
+		]);
 	});
 });

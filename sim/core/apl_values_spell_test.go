@@ -287,7 +287,7 @@ func TestValueSpellInRange(t *testing.T) {
 			minRange, maxRange float64
 		}{{shotID, 8, 30}, {meleeID, 0, 5}, {unlimitedID, 0, 0}} {
 			char.RegisterSpell(SpellConfig{
-				ActionID:     ActionID{SpellID: spell.id},
+				SpellID:      spell.id,
 				Flags:        SpellFlagAPL,
 				MinRange:     spell.minRange,
 				MaxRange:     spell.maxRange,

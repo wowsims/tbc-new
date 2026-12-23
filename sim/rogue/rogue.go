@@ -63,10 +63,6 @@ type Rogue struct {
 	Rupture      *core.Spell
 	SliceAndDice *core.Spell
 
-	deadlyPoisonPPHM  *core.DynamicProcManager
-	woundPoisonPPHM   *core.DynamicProcManager
-	instantPoisonPPHM *core.DynamicProcManager
-
 	AdrenalineRushAura   *core.Aura
 	BladeFlurryAura      *core.Aura
 	ExposeArmorAuras     core.AuraArray
@@ -137,6 +133,7 @@ func (rogue *Rogue) Initialize() {
 	rogue.registerDeadlyPoisonSpell()
 	rogue.registerInstantPoisonSpell()
 	rogue.registerWoundPoisonSpell()
+	rogue.applyPoisons()
 	rogue.registerRupture()
 	rogue.registerSinisterStrikeSpell()
 	rogue.registerSliceAndDice()
@@ -197,8 +194,6 @@ func NewRogue(character *core.Character, options *proto.Player, talents string) 
 		OffHand:        rogue.WeaponFromOffHand(),
 		AutoSwingMelee: true,
 	})
-
-	rogue.applyPoisons()
 
 	rogue.AddStatDependency(stats.Strength, stats.AttackPower, 1)
 	rogue.AddStatDependency(stats.Agility, stats.AttackPower, 1)

@@ -74,6 +74,12 @@ func (enh *EnhancementShaman) dropCoveredStones() {
 	if enh.SelfBuffs.ImbueOH != proto.ShamanImbue_NoImbue {
 		enh.Consumables.OhImbueId = 0
 	}
+	if enh.SelfBuffs.ImbueMHSwap != proto.ShamanImbue_NoImbue {
+		enh.Consumables.SwapMhImbueId = 0
+	}
+	if enh.SelfBuffs.ImbueOHSwap != proto.ShamanImbue_NoImbue {
+		enh.Consumables.SwapOhImbueId = 0
+	}
 }
 
 type EnhancementShaman struct {

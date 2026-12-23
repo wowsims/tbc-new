@@ -47,12 +47,12 @@ func (rogue *Rogue) registerShivSpell() {
 			if result.Landed() {
 				rogue.AddComboPoints(sim, 1, spell.ComboPointMetrics())
 
-				switch rogue.Consumables.OhImbueId {
-				case deadlyImbueID:
+				switch rogue.OffHand().TempEnchant {
+				case core.DeadlyPoisonEnchantID:
 					rogue.ShivDeadlyPoison.Cast(sim, target)
-				case instantImbueID:
+				case core.InstantPoisonEnchantID:
 					rogue.ShivInstantPoison.Cast(sim, target)
-				case woundImbueID:
+				case core.WoundPoisonEnchantID:
 					rogue.ShivWoundPoison.Cast(sim, target)
 				}
 			}

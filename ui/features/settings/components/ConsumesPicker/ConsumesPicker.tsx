@@ -9,13 +9,30 @@ import { IconRow } from '@ui-kit/IconRow';
 import { useMemo } from 'react';
 
 import { ConsumeRow } from './ConsumeRow';
-import { consumeConfigs } from './utils';
+import { type ConsumeConfig, consumeConfigs } from './utils';
 
 export interface ConsumesPickerProps {
 	// Potions, explosives, drums, pet consumables and the combat-only miscellany matter inside an
 	// encounter; a gear planner never runs one and passes false.
 	encounterConsumes?: boolean;
 }
+
+export interface ImbueRowProps {
+	player: Player<any>;
+	/** The main hand's and the off hand's pick. */
+	imbues: [ConsumeConfig, ConsumeConfig];
+	testId: string;
+}
+
+export const ImbueRow = ({ player, imbues, testId }: ImbueRowProps) => (
+	<ConsumeRow name="imbue" configs={imbues}>
+		<IconRow className="justify-end" data-testid={testId}>
+			{imbues.map((config, i) => (
+				<ConnectedIconEnumPicker key={i} modObject={player} config={config} />
+			))}
+		</IconRow>
+	</ConsumeRow>
+);
 
 export const ConsumesPicker = ({ encounterConsumes = true }: ConsumesPickerProps) => {
 	const player = usePlayer() as Player<any>;
@@ -57,14 +74,7 @@ export const ConsumesPicker = ({ encounterConsumes = true }: ConsumesPickerProps
 					</IconRow>
 				</ConsumeRow>
 			)}
-			<ConsumeRow name="imbue" configs={[configs.mhImbue, ...(player.getPlayerSpec().canDualWield ? [configs.ohImbue] : [])]}>
-				<IconRow className="justify-end" data-testid="consumes-imbue">
-					<ConnectedIconEnumPicker modObject={player} config={configs.mhImbue} />
-					{/* The picker's own `showWhen` does not stand in for this check: a shield and an off-hand
-					    frill have a weapon speed of 0, which it takes for a weapon. */}
-					{player.getPlayerSpec().canDualWield && <ConnectedIconEnumPicker modObject={player} config={configs.ohImbue} />}
-				</IconRow>
-			</ConsumeRow>
+			<ImbueRow player={player} imbues={[configs.mhImbue, configs.ohImbue]} testId="consumes-imbue" />
 			{/* Hidden rather than left out in a gear planner: the mounted picker zeroes a drums selection the
 			    player can no longer make, and restores it if Leatherworking comes back. */}
 			<ConsumeRow name="drums" configs={[configs.drums]} hidden={!encounterConsumes}>

@@ -55,8 +55,10 @@ export const eligibilityFor = ({ player, slot, equippedItem }: Omit<SelectorTabs
 
 export const buildSelectorTabs = ({ player, slot, gearData, equippedItem }: SelectorTabsOptions): SelectorTab[] => {
 	// `equippedItem.item` clones the proto on every read, and `computeEP` runs once per sort
-	// comparison, so the suffix scale is read once here.
+	// comparison, so the suffix scale and what a point of the weapon's damage per hit is worth are read once here.
 	const randPropPoints = equippedItem?.item.randPropPoints ?? 0;
+	const weaponSpeed = equippedItem?.item.weaponSpeed ?? 0;
+	const epPerWeaponDamage = weaponSpeed ? player.computeWeaponDamageEP(slot, weaponSpeed) : 0;
 
 	const itemSlotById = new Map<number, ItemSlot>();
 	const listedItems: Item[] = [];
@@ -81,10 +83,10 @@ export const buildSelectorTabs = ({ player, slot, gearData, equippedItem }: Sele
 		describe({
 			label: SelectorModalTabs.Enchants,
 			itemData: enchantsTabData(gearData, player.getEnchants(slot)),
-			computeEP: enchant => player.computeEnchantEP(enchant),
+			computeEP: enchant => player.computeEnchantEP(enchant, epPerWeaponDamage),
 			equippedToItem: item => item?.enchant,
-			// A proc enchant has no stats, so its EP of 0 is not its worth.
-			epComparable: enchant => enchant.stats.some(value => value !== 0),
+			// A proc enchant has no stats, so its EP of 0 is not its worth. Nor is it for weapon damage with no weight to read it at.
+			epComparable: enchant => enchant.stats.some(value => value !== 0) || enchant.weaponDamage * epPerWeaponDamage > 0,
 			onRemove: () => {
 				const current = gearData.getEquippedItem();
 				if (current) gearData.equipItem(current.withEnchant(null));

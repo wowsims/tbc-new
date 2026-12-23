@@ -66,8 +66,8 @@ type Character struct {
 	bonusOHDps     float64
 	bonusRangedDps float64
 
-	// Flat damage that weapon stones add to every weapon.
-	weaponDamageBonus float64
+	// The flat damage the weapon stones worn add to every weapon.
+	weaponStoneDamage float64
 
 	professions [2]proto.Profession
 
@@ -589,7 +589,7 @@ func (character *Character) GetRangedWeapon() *Item {
 
 // The flat damage that weapon stones add to each of the character's weapons.
 func (character *Character) WeaponStoneDamage() float64 {
-	return character.weaponDamageBonus
+	return character.weaponStoneDamage
 }
 
 func (character *Character) HasRangedWeapon() bool {
@@ -620,7 +620,7 @@ func (character *Character) getCurrentProcMaskForWeaponEnchant(effectID int32) P
 
 func (character *Character) getCurrentProcMaskForWeaponTempEnchant(effectID int32) ProcMask {
 	return character.getCurrentProcMaskFor(func(weapon *Item) bool {
-		return weapon.TempEnchant == effectID
+		return weapon.HasTempEnchant(effectID)
 	})
 }
 

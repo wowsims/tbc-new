@@ -1,6 +1,7 @@
 import { Player } from '@generated/proto/api';
 import {
 	Class,
+	ConsumesSpec,
 	Debuffs,
 	Faction,
 	IndividualBuffs,
@@ -13,6 +14,7 @@ import {
 	UnitReference_Type,
 } from '@generated/proto/common';
 import { ResourceType } from '@generated/proto/spell';
+import { UIItem as Item } from '@generated/proto/ui';
 
 import { CURRENT_PHASE, Phase } from '../constants/other';
 import { PlayerClasses } from '../player/classes';
@@ -21,6 +23,7 @@ import { PlayerSpec } from '../player/player_spec';
 import { PlayerSpecs } from '../player/specs';
 import { getEnumValues } from '../utils/collections';
 import { sum } from '../utils/math';
+import { isBluntWeaponType, isSharpWeaponType } from './items';
 
 export const NUM_SPECS = getEnumValues(Spec).length;
 
@@ -105,6 +108,28 @@ export function adjustWeaponImbueId(imbueId: number, hasSharp: boolean, hasBlunt
 	if (hasBlunt) return ADAMANTITE_WEIGHTSTONE_ID;
 	return 0;
 }
+
+const adjustHandImbue = (imbueId: number, weapon?: Item | null) =>
+	adjustWeaponImbueId(imbueId, !!weapon && isSharpWeaponType(weapon.weaponType), !!weapon && isBluntWeaponType(weapon.weaponType));
+
+// Matches each hand's imbue field to the weapon in that hand, and the same spec comes back when nothing changes.
+const adjustImbuePair = (
+	consumes: ConsumesSpec,
+	[mhField, ohField]: ['mhImbueId', 'ohImbueId'] | ['swapMhImbueId', 'swapOhImbueId'],
+	mainHand?: Item | null,
+	offHand?: Item | null,
+): ConsumesSpec => {
+	const mhImbueId = adjustHandImbue(consumes[mhField], mainHand);
+	const ohImbueId = adjustHandImbue(consumes[ohField], offHand);
+	if (mhImbueId === consumes[mhField] && ohImbueId === consumes[ohField]) return consumes;
+	return ConsumesSpec.clone({ ...consumes, [mhField]: mhImbueId, [ohField]: ohImbueId });
+};
+
+export const adjustImbues = (consumes: ConsumesSpec, mainHand?: Item | null, offHand?: Item | null): ConsumesSpec =>
+	adjustImbuePair(consumes, ['mhImbueId', 'ohImbueId'], mainHand, offHand);
+
+export const adjustSwapImbues = (consumes: ConsumesSpec, mainHand?: Item | null, offHand?: Item | null): ConsumesSpec =>
+	adjustImbuePair(consumes, ['swapMhImbueId', 'swapOhImbueId'], mainHand, offHand);
 
 export function newUnitReference(raidIndex: number): UnitReference {
 	return UnitReference.create({

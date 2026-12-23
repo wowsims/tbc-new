@@ -12,19 +12,21 @@ export const getWeaponDPS = (item: Item, upgradeStep: 0): number => {
 	return (weaponDamageMin + weaponDamageMax) / 2 / (item.weaponSpeed || 1);
 };
 
-export const getWeaponStatsBySlot = (item: Item, slot: ItemSlot, upgradeStep: 0) => {
-	let itemStats = new Stats();
-	if (item.weaponSpeed > 0) {
-		const weaponDps = getWeaponDPS(item, upgradeStep);
-		if (slot === ItemSlot.ItemSlotMainHand) {
-			itemStats = itemStats.withPseudoStat(PseudoStat.PseudoStatMainHandDps, weaponDps);
-		} else if (slot === ItemSlot.ItemSlotOffHand) {
-			itemStats = itemStats.withPseudoStat(PseudoStat.PseudoStatOffHandDps, weaponDps);
-		} else if (slot === ItemSlot.ItemSlotRanged) {
-			itemStats = itemStats.withPseudoStat(PseudoStat.PseudoStatRangedDps, weaponDps);
-		}
-	}
-	return itemStats;
+const WEAPON_DPS_PSEUDO_STATS: Partial<Record<ItemSlot, PseudoStat>> = {
+	[ItemSlot.ItemSlotMainHand]: PseudoStat.PseudoStatMainHandDps,
+	[ItemSlot.ItemSlotOffHand]: PseudoStat.PseudoStatOffHandDps,
+	[ItemSlot.ItemSlotRanged]: PseudoStat.PseudoStatRangedDps,
+};
+
+// Damage added to each of a weapon's hits, as its DPS at the weapon's speed.
+export const weaponDamageStatsBySlot = (damagePerHit: number, weaponSpeed: number, slot: ItemSlot): Stats => {
+	const dps = WEAPON_DPS_PSEUDO_STATS[slot];
+	return dps !== undefined && weaponSpeed > 0 ? new Stats().withPseudoStat(dps, damagePerHit / weaponSpeed) : new Stats();
+};
+
+export const getWeaponStatsBySlot = (item: Item, slot: ItemSlot, upgradeStep: 0): Stats => {
+	const { weaponDamageMin, weaponDamageMax } = item.scalingOptions[upgradeStep];
+	return weaponDamageStatsBySlot((weaponDamageMin + weaponDamageMax) / 2, item.weaponSpeed, slot);
 };
 
 type EquippedItemOptions = {

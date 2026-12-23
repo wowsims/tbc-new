@@ -11,7 +11,10 @@ import {
 	listedRelevance,
 	makeConsumableInput,
 	offersMHImbue,
-	offersOHImbue,
+	overwrittenImbue,
+	roomForImbue,
+	SWAP_IMBUE_CONFIG_MH,
+	SWAP_IMBUE_CONFIG_OH,
 } from '@features/settings/model/consumables';
 import { Class, ConsumableType, Profession, Spec } from '@generated/proto/common';
 import i18n from '@i18n/config';
@@ -31,6 +34,9 @@ export interface ConsumeConfigs {
 	explosive: ConsumeConfig;
 	mhImbue: ConsumeConfig;
 	ohImbue: ConsumeConfig;
+	// The swap weapons' picks, offered while item swap is on.
+	swapMhImbue: ConsumeConfig;
+	swapOhImbue: ConsumeConfig;
 	drums: ConsumeConfig;
 	petFood: ConsumeConfig;
 }
@@ -64,12 +70,26 @@ export const consumeConfigs = (player: Player<any>, db: Database): ConsumeConfig
 		mhImbue: listed(IMBUE_CONFIG_MH, {
 			consumesFieldName: 'mhImbueId',
 			tooltip: i18n.t('settings_tab.consumables.imbue.mhImbue'),
-			showWhen: offersMHImbue,
+			showWhen: p => offersMHImbue(p) && roomForImbue(p, 'mhImbueId'),
+			overwritten: overwrittenImbue('mhImbueId'),
 		}),
 		ohImbue: listed(IMBUE_CONFIG_OH, {
 			consumesFieldName: 'ohImbueId',
 			tooltip: i18n.t('settings_tab.consumables.imbue.ohImbue'),
-			showWhen: offersOHImbue,
+			showWhen: p => roomForImbue(p, 'ohImbueId'),
+			overwritten: overwrittenImbue('ohImbueId'),
+		}),
+		swapMhImbue: listed(SWAP_IMBUE_CONFIG_MH, {
+			consumesFieldName: 'swapMhImbueId',
+			tooltip: i18n.t('settings_tab.consumables.imbue.swapMhImbue'),
+			showWhen: p => p.itemSwapSettings.getEnableItemSwap() && offersMHImbue(p) && roomForImbue(p, 'swapMhImbueId'),
+			overwritten: overwrittenImbue('swapMhImbueId'),
+		}),
+		swapOhImbue: listed(SWAP_IMBUE_CONFIG_OH, {
+			consumesFieldName: 'swapOhImbueId',
+			tooltip: i18n.t('settings_tab.consumables.imbue.swapOhImbue'),
+			showWhen: p => p.itemSwapSettings.getEnableItemSwap() && roomForImbue(p, 'swapOhImbueId'),
+			overwritten: overwrittenImbue('swapOhImbueId'),
 		}),
 		drums: listed(DRUMS_CONFIG, { consumesFieldName: 'drumsId', showWhen: p => p.hasProfession(Profession.Leatherworking) }),
 		petFood: byType(ConsumableType.ConsumableTypePetFood, { consumesFieldName: 'petFoodId', showWhen: p => PET_SPECS.includes(p.getSpec()) }),

@@ -79,14 +79,17 @@ describe('isBuildActive', () => {
 		expect(isBuildActive(withSwap(9449), hostWithSwap(live))).toBe(false);
 	});
 
-	it('compares consumables with the stones fitted to the worn weapons', () => {
+	it('compares consumables with the stones fitted to the worn weapons and the swap weapons', () => {
 		const host = {
 			player: {
-				getConsumes: () => ConsumesSpec.create({ mhImbueId: 2 }),
+				getConsumes: () => ConsumesSpec.create({ mhImbueId: 2, swapMhImbueId: 2 }),
 				getGear: () => ({ adjustImbues: (consumes: ConsumesSpec) => ConsumesSpec.create({ ...consumes, mhImbueId: 2 }) }),
+				itemSwapSettings: {
+					getGear: () => ({ adjustSwapImbues: (consumes: ConsumesSpec) => ConsumesSpec.create({ ...consumes, swapMhImbueId: 2 }) }),
+				},
 			},
 		} as any;
 
-		expect(isBuildActive(build({ settings: { consumables: ConsumesSpec.create({ mhImbueId: 1 }) } }), host)).toBe(true);
+		expect(isBuildActive(build({ settings: { consumables: ConsumesSpec.create({ mhImbueId: 1, swapMhImbueId: 1 }) } }), host)).toBe(true);
 	});
 });

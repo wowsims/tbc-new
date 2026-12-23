@@ -1,7 +1,10 @@
-import { GemColor, HandType, ItemSlot, ItemType } from '@generated/proto/common';
+import { ConsumesSpec, GemColor, HandType, ItemSlot, ItemType, Spec } from '@generated/proto/common';
+import { EnhancementShaman_Options, ShamanImbue } from '@generated/proto/shaman';
 import { UIGem, UIItem } from '@generated/proto/ui';
+import type { Player } from '@sim/player/player';
 import { EquippedItem } from '@sim/proto/equipped_item';
 import { Gear, ItemSwapGear } from '@sim/proto/gear';
+import { ADAMANTITE_SHARPENING_STONE_ID, ADAMANTITE_WEIGHTSTONE_ID } from '@sim/proto/utils';
 import { makeIndividualSim, serveDatabase } from '@testing/sim/individual_sim';
 import { MACE, swapSet, swapWeaponIds, SWORD, weaponsDatabase } from '@testing/sim/weapons';
 import { makeEquipmentSpec } from '@testing/storybook/fixtures/protos';
@@ -71,5 +74,41 @@ describe('swapWithGear', () => {
 
 		swapWithGear(player, WEAPON_SLOTS);
 		expect(sets()).toEqual(before);
+	});
+
+	it('moves each stone with its weapon, also to a hand the other set leaves empty', async () => {
+		const { player } = await swordAndMaceWithSwapMace();
+		const stones = () => {
+			const { mhImbueId, ohImbueId, swapMhImbueId, swapOhImbueId } = player.getConsumes();
+			return [mhImbueId, ohImbueId, swapMhImbueId, swapOhImbueId];
+		};
+		player.setConsumes(ConsumesSpec.create({ mhImbueId: ADAMANTITE_SHARPENING_STONE_ID, ohImbueId: ADAMANTITE_WEIGHTSTONE_ID, foodId: 9 }));
+
+		swapWithGear(player, WEAPON_SLOTS);
+		expect(stones()).toEqual([0, 0, ADAMANTITE_SHARPENING_STONE_ID, ADAMANTITE_WEIGHTSTONE_ID]);
+		expect(player.getConsumes().foodId).toBe(9);
+
+		swapWithGear(player, [ItemSlot.ItemSlotMainHand]);
+		expect(stones()).toEqual([ADAMANTITE_SHARPENING_STONE_ID, 0, 0, ADAMANTITE_WEIGHTSTONE_ID]);
+	});
+
+	it("moves the enhancement shaman's imbues with their weapons too, so a stone does not end up under one", async () => {
+		const { sim, player } = await makeIndividualSim({ spec: Spec.SpecEnhancementShaman });
+		player.itemSwapSettings.setItemSwapSettings(true, sim.db.lookupItemSwap(swapSet({ mainHand: MACE })));
+		const shaman = player as Player<Spec.SpecEnhancementShaman>;
+		const { NoImbue, WindfuryWeapon, FlametongueWeapon } = ShamanImbue;
+		const imbues = () => {
+			const { classOptions, imbueOh, imbueOhSwap } = shaman.getSpecOptions();
+			return [classOptions?.imbueMh, imbueOh, classOptions?.imbueMhSwap, imbueOhSwap];
+		};
+		shaman.setSpecOptions(EnhancementShaman_Options.create({ classOptions: { imbueMh: WindfuryWeapon }, imbueOh: FlametongueWeapon }));
+		player.setConsumes(ConsumesSpec.create({ swapMhImbueId: ADAMANTITE_WEIGHTSTONE_ID }));
+
+		swapWithGear(player, WEAPON_SLOTS);
+		expect(imbues()).toEqual([NoImbue, NoImbue, WindfuryWeapon, FlametongueWeapon]);
+		expect(player.getConsumes()).toMatchObject({ mhImbueId: ADAMANTITE_WEIGHTSTONE_ID, swapMhImbueId: 0 });
+
+		swapWithGear(player, [ItemSlot.ItemSlotOffHand]);
+		expect(imbues()).toEqual([NoImbue, FlametongueWeapon, WindfuryWeapon, NoImbue]);
 	});
 });

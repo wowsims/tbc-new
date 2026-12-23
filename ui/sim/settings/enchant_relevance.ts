@@ -30,6 +30,7 @@ const relevantStats = new WeakMap<EnchantRelevanceSpec, Set<Stat>>();
 /** Whether an enchant does something for the spec. One that lists no stat, such as a proc, always counts. */
 export const isEnchantRelevantFor = (enchant: Enchant, specConfig: EnchantRelevanceSpec): boolean => {
 	const granted = enchant.stats.flatMap((value, stat) => (value ? [stat as Stat] : []));
+	if (enchant.weaponDamage) granted.push(Stat.StatPhysicalDamage);
 	if (!granted.length) return true;
 
 	const stats = relevantStats.get(specConfig) ?? relevantStatsOf(specConfig);

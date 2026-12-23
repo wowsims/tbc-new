@@ -815,7 +815,10 @@
 			"imbue": {
 				"title": "Imbues",
 				"mhImbue": "Main Hand",
-				"ohImbue": "Off Hand"
+				"ohImbue": "Off Hand",
+				"swapMhImbue": "Swap Main Hand",
+				"swapOhImbue": "Swap Off Hand",
+				"overwritten_tooltip": "Overwritten by the shaman's own imbue"
 			},
 			"drums": {
 				"title": "Drums"

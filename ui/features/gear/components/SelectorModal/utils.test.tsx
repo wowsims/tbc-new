@@ -16,9 +16,10 @@ interface ItemStub {
 	randomSuffixOptions?: number;
 	randomSuffix?: object | null;
 	sockets?: GemColor[];
+	weaponSpeed?: number;
 }
 
-const equippedItem = ({ randomSuffixOptions = 0, randomSuffix = null, sockets = [] }: ItemStub) =>
+const equippedItem = ({ randomSuffixOptions = 0, randomSuffix = null, sockets = [], weaponSpeed = 0 }: ItemStub) =>
 	({
 		item: Item.create({
 			id: 1,
@@ -29,6 +30,7 @@ const equippedItem = ({ randomSuffixOptions = 0, randomSuffix = null, sockets = 
 			randomSuffixOptions: Array.from({ length: randomSuffixOptions }, (_, index) => index + 1),
 			gemSockets: sockets,
 			socketBonus: [],
+			weaponSpeed,
 		}),
 		randomSuffix,
 		_randomSuffix: randomSuffix,
@@ -53,6 +55,7 @@ const player = ({ items = 1, enchants = 1, gems = 1, randomSuffixes = 1 }: Playe
 		getRandomSuffixes: () => Array.from({ length: randomSuffixes }, (_, index) => ({ id: index + 1, name: `Suffix ${index}` })),
 		computeItemEP: () => 1,
 		computeEnchantEP: () => 1,
+		computeWeaponDamageEP: () => 4,
 		computeGemEP: () => 1,
 		computeRandomSuffixEP: () => 1,
 		computeStatsEP: () => 1,
@@ -168,5 +171,14 @@ describe('the enchants tab EP comparison', () => {
 
 		expect(comparable(Enchant.create({ effectId: 1, stats: [0, 25] }))).toBe(true);
 		expect(comparable(Enchant.create({ effectId: 2673 }))).toBe(false);
+	});
+
+	it('compares a weapon damage enchant only on a weapon whose damage has a weight', () => {
+		const comparableOn = (weaponSpeed: number) =>
+			tabs({ player: {}, item: { weaponSpeed } }).find(tab => tab.label === SelectorModalTabs.Enchants)!.epComparable!;
+		const striking = Enchant.create({ effectId: 1897, weaponDamage: 5 });
+
+		expect(comparableOn(2.5)(striking)).toBe(true);
+		expect(comparableOn(0)(striking)).toBe(false);
 	});
 });

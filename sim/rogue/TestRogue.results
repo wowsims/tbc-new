@@ -265,8 +265,8 @@ dps_results: {
 dps_results: {
  key: "TestRogue-AllItems-BlazefuryMedallion-17111"
  value: {
-  dps: 1794.81169
-  tps: 892.02141
+  dps: 1794.58413
+  tps: 891.90831
  }
 }
 dps_results: {

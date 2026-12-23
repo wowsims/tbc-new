@@ -1,12 +1,16 @@
-import { iconEnumValues } from '@features/inputs/components/ConnectedIconEnumPicker/utils';
+import { iconEnumPickerShown, iconEnumValues } from '@features/inputs/components/ConnectedIconEnumPicker/utils';
 import * as ConsumablesInputs from '@features/settings/model/consumables';
 import { withSelection } from '@features/stat-filters/model/stat_filters';
 import { APLRotation } from '@generated/proto/apl';
-import { ConsumableType, ConsumesSpec, PartyBuffs, Profession, Spec, Stat, TristateEffect } from '@generated/proto/common';
+import { ConsumableType, ConsumesSpec, ItemSlot, PartyBuffs, Profession, Spec, Stat, TristateEffect, WeaponType } from '@generated/proto/common';
 import { Consumable } from '@generated/proto/db';
-import { UIDatabase } from '@generated/proto/ui';
+import { EnhancementShaman_Options, ShamanImbue } from '@generated/proto/shaman';
+import { UIDatabase, UIItem } from '@generated/proto/ui';
 import type { Player } from '@sim/player/player';
+import { EquippedItem } from '@sim/proto/equipped_item';
+import { Gear, ItemSwapGear } from '@sim/proto/gear';
 import { Stats, UnitStat } from '@sim/proto/stats';
+import { ADAMANTITE_SHARPENING_STONE_ID, ADAMANTITE_WEIGHTSTONE_ID } from '@sim/proto/utils';
 import { makeIndividualSim, serveDatabase } from '@testing/sim/individual_sim';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
@@ -44,6 +48,12 @@ const SPEC = {
 	presets: { epWeights: [] },
 	epStats: [Stat.StatStrength],
 	displayStats: [] as Array<UnitStat>,
+};
+
+const weapons = (mainHand?: WeaponType, offHand?: WeaponType) => {
+	const equipped = (weaponType?: WeaponType) =>
+		weaponType === undefined ? null : new EquippedItem({ item: UIItem.create({ weaponType, scalingOptions: { 0: { ilvl: 100 } } }) });
+	return { [ItemSlot.ItemSlotMainHand]: equipped(mainHand), [ItemSlot.ItemSlotOffHand]: equipped(offHand) };
 };
 
 const setup = async (spec = Spec.SpecDpsWarrior, config: Partial<typeof SPEC> = {}) => {
@@ -93,6 +103,8 @@ describe('consumeConfigs', () => {
 			['explosive', 'explosiveId'],
 			['mhImbue', 'mhImbueId'],
 			['ohImbue', 'ohImbueId'],
+			['swapMhImbue', 'swapMhImbueId'],
+			['swapOhImbue', 'swapOhImbueId'],
 			['drums', 'drumsId'],
 			['petFood', 'petFoodId'],
 		];
@@ -135,9 +147,72 @@ describe('consumeConfigs', () => {
 		expect(shown('petFood', await setup(Spec.SpecHunter))).toBe(true);
 
 		const rogue = await setup(Spec.SpecRogue);
-		expect(shown('mhImbue', rogue)).toBe(true);
+		rogue.player.setGear(new Gear(weapons(WeaponType.WeaponTypeSword)));
+		rogue.player.itemSwapSettings.setItemSwapSettings(true, new ItemSwapGear(weapons(WeaponType.WeaponTypeDagger)));
+		expect([shown('mhImbue', rogue), shown('swapMhImbue', rogue)]).toEqual([true, true]);
 		rogue.player.getParty()!.setBuffs(PartyBuffs.create({ windfuryTotem: TristateEffect.TristateEffectRegular }));
-		expect(shown('mhImbue', rogue)).toBe(false);
+		expect([shown('mhImbue', rogue), shown('swapMhImbue', rogue)]).toEqual([false, false]);
+	});
+
+	it('offers each hand the imbues its weapon takes, and none for a shield, a held item or an empty hand', async () => {
+		const { player, configs } = await setup(Spec.SpecRogue, { epStats: [Stat.StatAttackPower] });
+		const CONSECRATED_STONE = 28891;
+		const POISONS = [26891, 27186, 27188];
+		const inHands = (mainHand?: WeaponType, offHand?: WeaponType) => {
+			player.setGear(new Gear(weapons(mainHand, offHand)));
+			return [offered(configs.mhImbue, player), offered(configs.ohImbue, player)];
+		};
+
+		expect(inHands(WeaponType.WeaponTypeSword, WeaponType.WeaponTypeMace)).toEqual([
+			[ADAMANTITE_SHARPENING_STONE_ID, CONSECRATED_STONE, ...POISONS],
+			[ADAMANTITE_WEIGHTSTONE_ID, CONSECRATED_STONE, ...POISONS],
+		]);
+		expect(inHands(undefined, WeaponType.WeaponTypeShield)).toEqual([[], []]);
+		expect(inHands(undefined, WeaponType.WeaponTypeOffHand)).toEqual([[], []]);
+		expect(iconEnumPickerShown(configs.ohImbue, player)).toBe(false);
+	});
+
+	it('offers the swap imbues by the swap weapons while item swap is on, and picks them into the swap fields', async () => {
+		const { player, configs } = await setup(Spec.SpecDpsWarrior, { epStats: [Stat.StatAttackPower] });
+		player.setGear(new Gear(weapons(WeaponType.WeaponTypeMace)));
+		player.itemSwapSettings.setItemSwapSettings(false, new ItemSwapGear(weapons(WeaponType.WeaponTypeSword, WeaponType.WeaponTypeShield)));
+		expect(iconEnumPickerShown(configs.mhImbue, player)).toBe(true);
+		expect(iconEnumPickerShown(configs.swapMhImbue, player)).toBe(false);
+
+		player.itemSwapSettings.setEnableItemSwap(true);
+		expect(iconEnumPickerShown(configs.swapMhImbue, player)).toBe(true);
+		expect(iconEnumPickerShown(configs.swapOhImbue, player)).toBe(false);
+		expect(offered(configs.swapMhImbue, player)).toContain(ADAMANTITE_SHARPENING_STONE_ID);
+		expect(offered(configs.swapMhImbue, player)).not.toContain(ADAMANTITE_WEIGHTSTONE_ID);
+
+		configs.swapMhImbue.setValue(player, ADAMANTITE_SHARPENING_STONE_ID);
+		expect(player.getConsumes()).toEqual(ConsumesSpec.create({ swapMhImbueId: ADAMANTITE_SHARPENING_STONE_ID }));
+	});
+
+	it("offers no stone for a weapon with the enhancement shaman's own imbue, each set by its own imbues", async () => {
+		const { player, configs } = await setup(Spec.SpecEnhancementShaman, { epStats: [Stat.StatAttackPower] });
+		const maces = weapons(WeaponType.WeaponTypeMace, WeaponType.WeaponTypeMace);
+		player.setGear(new Gear(maces));
+		player.itemSwapSettings.setItemSwapSettings(true, new ItemSwapGear(maces));
+		const shown = (worn: Array<ShamanImbue>, swapped: Array<ShamanImbue>) => {
+			const [imbueMh, imbueOh] = worn;
+			const [imbueMhSwap, imbueOhSwap] = swapped;
+			player.setSpecOptions(EnhancementShaman_Options.create({ classOptions: { imbueMh, imbueMhSwap }, imbueOh, imbueOhSwap }));
+			return [configs.mhImbue, configs.ohImbue, configs.swapMhImbue, configs.swapOhImbue].map(config => iconEnumPickerShown(config, player));
+		};
+		const { NoImbue, WindfuryWeapon } = ShamanImbue;
+
+		expect(shown([NoImbue, NoImbue], [NoImbue, NoImbue])).toEqual([true, true, true, true]);
+		expect(shown([WindfuryWeapon, NoImbue], [NoImbue, WindfuryWeapon])).toEqual([false, true, true, false]);
+		expect(shown([NoImbue, WindfuryWeapon], [WindfuryWeapon, NoImbue])).toEqual([true, false, false, true]);
+	});
+
+	// The sim gives an elemental shaman no imbue of its own, so its oil stays.
+	it('offers an elemental shaman an oil whatever its options name', async () => {
+		const { player, configs } = await setup(Spec.SpecElementalShaman, { epStats: [Stat.StatSpellDamage] });
+		player.setGear(new Gear(weapons(WeaponType.WeaponTypeMace)));
+		player.setClassOptions({ ...player.getClassOptions(), imbueMh: ShamanImbue.WindfuryWeapon });
+		expect(iconEnumPickerShown(configs.mhImbue, player)).toBe(true);
 	});
 
 	// Each option is a wowhead link, whose tooltip already names it.

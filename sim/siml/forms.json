@@ -228,6 +228,8 @@
 		"proto.ConsumesSpec.explosive_id": "number",
 		"proto.ConsumesSpec.mhImbue_id": "number",
 		"proto.ConsumesSpec.ohImbue_id": "number",
+		"proto.ConsumesSpec.swap_mh_imbue_id": "number",
+		"proto.ConsumesSpec.swap_oh_imbue_id": "number",
 		"proto.ConsumesSpec.potions": "item",
 		"proto.ConsumesSpec.conjured_items": "item",
 		"*.stat_type1": "stat",

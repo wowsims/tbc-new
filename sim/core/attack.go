@@ -17,6 +17,7 @@ type ReplaceMHSwing func(sim *Simulation, mhSwingSpell *Spell) *Spell
 type Weapon struct {
 	BaseDamageMin        float64
 	BaseDamageMax        float64
+	StoneDamage          float64 // The flat damage of the wearer's weapon stones, on top of the base damage.
 	AttackPowerPerDPS    float64
 	SwingSpeed           float64
 	NormalizedSwingSpeed float64
@@ -29,7 +30,7 @@ func (weapon *Weapon) DPS() float64 {
 	if weapon.SwingSpeed == 0 {
 		return 0
 	}
-	return (weapon.BaseDamageMin + weapon.BaseDamageMax) / 2.0 / weapon.SwingSpeed
+	return weapon.AverageDamage() / weapon.SwingSpeed
 }
 
 func newWeaponFromUnarmed() Weapon {
@@ -73,7 +74,7 @@ func getWeaponMinRange(item *Item) float64 {
 	return 0
 }
 
-func newWeaponFromItem(item *Item, bonusDps float64, bonusDamage float64) Weapon {
+func newWeaponFromItem(item *Item, bonusDps float64) Weapon {
 	normalizedWeaponSpeed := 2.4
 	if item.WeaponType == proto.WeaponType_WeaponTypeDagger {
 		normalizedWeaponSpeed = 1.7
@@ -84,8 +85,8 @@ func newWeaponFromItem(item *Item, bonusDps float64, bonusDamage float64) Weapon
 	}
 
 	return Weapon{
-		BaseDamageMin:        item.WeaponDamageMin + item.Enchant.WeaponDamage + bonusDamage + bonusDps*item.SwingSpeed,
-		BaseDamageMax:        item.WeaponDamageMax + item.Enchant.WeaponDamage + bonusDamage + bonusDps*item.SwingSpeed,
+		BaseDamageMin:        item.WeaponDamageMin + item.Enchant.WeaponDamage + bonusDps*item.SwingSpeed,
+		BaseDamageMax:        item.WeaponDamageMax + item.Enchant.WeaponDamage + bonusDps*item.SwingSpeed,
 		SwingSpeed:           item.SwingSpeed,
 		NormalizedSwingSpeed: normalizedWeaponSpeed,
 		AttackPowerPerDPS:    DefaultAttackPowerPerDPS,
@@ -97,7 +98,7 @@ func newWeaponFromItem(item *Item, bonusDps float64, bonusDamage float64) Weapon
 // Returns weapon stats using the main hand equipped weapon.
 func (character *Character) WeaponFromMainHand() Weapon {
 	if weapon := character.GetMHWeapon(); weapon != nil {
-		return newWeaponFromItem(weapon, character.PseudoStats.BonusMHDps, character.weaponDamageBonus)
+		return newWeaponFromItem(weapon, character.PseudoStats.BonusMHDps)
 	} else {
 		return newWeaponFromUnarmed()
 	}
@@ -106,7 +107,7 @@ func (character *Character) WeaponFromMainHand() Weapon {
 // Returns weapon stats using the off-hand equipped weapon.
 func (character *Character) WeaponFromOffHand() Weapon {
 	if weapon := character.GetOHWeapon(); weapon != nil {
-		return newWeaponFromItem(weapon, character.PseudoStats.BonusOHDps, character.weaponDamageBonus)
+		return newWeaponFromItem(weapon, character.PseudoStats.BonusOHDps)
 	} else {
 		return Weapon{}
 	}
@@ -115,7 +116,7 @@ func (character *Character) WeaponFromOffHand() Weapon {
 // Returns weapon stats using the ranged equipped weapon.
 func (character *Character) WeaponFromRanged() Weapon {
 	if weapon := character.GetRangedWeapon(); weapon != nil {
-		return newWeaponFromItem(weapon, character.PseudoStats.BonusRangedDps, character.weaponDamageBonus)
+		return newWeaponFromItem(weapon, character.PseudoStats.BonusRangedDps)
 	} else {
 		return Weapon{}
 	}
@@ -139,11 +140,11 @@ func (weapon *Weapon) EnemyWeaponDamage(sim *Simulation, attackPower float64, da
 }
 
 func (weapon *Weapon) BaseDamage(sim *Simulation) float64 {
-	return weapon.BaseDamageMin + (weapon.BaseDamageMax-weapon.BaseDamageMin)*sim.RandomFloat("Weapon Base Damage")
+	return weapon.BaseDamageMin + (weapon.BaseDamageMax-weapon.BaseDamageMin)*sim.RandomFloat("Weapon Base Damage") + weapon.StoneDamage
 }
 
 func (weapon *Weapon) AverageDamage() float64 {
-	return (weapon.BaseDamageMin + weapon.BaseDamageMax) / 2
+	return (weapon.BaseDamageMin+weapon.BaseDamageMax)/2 + weapon.StoneDamage
 }
 
 func (weapon *Weapon) CalculateWeaponDamage(sim *Simulation, attackPower float64) float64 {
@@ -217,6 +218,7 @@ func (aa *AutoAttacks) MH() *Weapon {
 }
 
 func (aa *AutoAttacks) SetMH(weapon Weapon) {
+	weapon.StoneDamage = aa.character.weaponStoneDamage
 	aa.mh.setWeapon(weapon)
 }
 
@@ -225,6 +227,7 @@ func (aa *AutoAttacks) OH() *Weapon {
 }
 
 func (aa *AutoAttacks) SetOH(weapon Weapon) {
+	weapon.StoneDamage = aa.character.weaponStoneDamage
 	aa.oh.setWeapon(weapon)
 }
 
@@ -233,6 +236,7 @@ func (aa *AutoAttacks) Ranged() *Weapon {
 }
 
 func (aa *AutoAttacks) SetRanged(weapon Weapon) {
+	weapon.StoneDamage = aa.character.weaponStoneDamage
 	aa.ranged.Weapon = weapon
 	// The weapon taken off or put on may change the haste.
 	aa.ranged.updateSwingDuration(aa.ranged.unit.TotalRangedHasteMultiplier())

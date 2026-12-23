@@ -2,7 +2,7 @@ import { BulkBuildsProvider } from '@features/bulk/context/BulkBuildsContext';
 import { applicableSteps, OnboardingTour } from '@features/onboarding';
 import * as OtherInputs from '@features/settings/model/other_inputs';
 import { APLRotation_Type as APLRotationType } from '@generated/proto/apl';
-import { Drums, EquipmentSpec, Profession, Spec } from '@generated/proto/common';
+import { Drums, EquipmentSpec, ItemSlot, Profession, Spec } from '@generated/proto/common';
 import { IndividualSimSettings } from '@generated/proto/ui';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import { Player } from '@sim/player/player';
@@ -11,6 +11,7 @@ import { Sim } from '@sim/sim';
 import { registerSpecConfig, type SpecDefinition } from '@sim/spec_config';
 import { memoryEnv } from '@testing/sim/memory_env';
 import { loadRealDatabase } from '@testing/sim/real_database';
+import { makeEquipmentSpec } from '@testing/storybook/fixtures/protos';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -177,6 +178,7 @@ describe('TBC-only parts of the shell', () => {
 		const host = await buildHost('warlock/dps');
 		// Drums are a Leatherworker's.
 		host.player.setProfession1(Profession.Leatherworking);
+		host.player.setGear(host.sim.db.lookupEquipmentSpec(makeEquipmentSpec({ [ItemSlot.ItemSlotMainHand]: { id: 28768 } })));
 		await mount(host, <SettingsTabBody />);
 
 		expect(blocks()).toEqual(expect.arrayContaining(['buffs-settings', 'party-buffs-settings', 'debuffs-settings', 'consumes-settings', 'other-settings']));

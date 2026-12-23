@@ -1,24 +1,30 @@
 import { makeBooleanConsumeInput } from '@features/inputs/icon_inputs';
 import * as InputHelpers from '@features/inputs/input_helpers';
 import type { StatFilterScope } from '@features/stat-filters/model/stat_filters';
-import { Class, ConsumableType, ConsumesSpec, Drums, ItemSlot, Profession, Race, Spec, Stat, TristateEffect } from '@generated/proto/common';
+import { Class, ConsumableType, ConsumesSpec, Drums, ItemSlot, Profession, Race, Spec, Stat, TristateEffect, WeaponType } from '@generated/proto/common';
+import type { UIItem as Item } from '@generated/proto/ui';
 import i18n from '@i18n/config';
 import type { StoreField } from '@sim/hooks/useStoreField';
 import { Player } from '@sim/player/player';
 import { ActionId } from '@sim/proto/action_id';
 import type { Database } from '@sim/proto/database';
+import { isBluntWeaponType, isSharpWeaponType } from '@sim/proto/items';
 import { UnitStat } from '@sim/proto/stats';
+import { ADAMANTITE_SHARPENING_STONE_ID, ADAMANTITE_WEIGHTSTONE_ID } from '@sim/proto/utils';
 import { CONJURED_CONFIG, type ConsumableOption, relevantConsumableOptions } from '@sim/settings/conjured';
+import { type ImbueField, shamanImbue } from '@sim/settings/shaman_imbue';
 import { memoLast } from '@sim/utils/misc';
 
 export interface ConsumableStatOption extends ConsumableOption {
 	actionId: ActionId;
 }
 
-// `raid:partyBuffs` because Windfury Totem hides the main-hand imbue, `specOptions` because the shaman's own imbues hide both.
+// `raid:partyBuffs` because Windfury Totem hides the main-hand imbues, `itemSwap` because the swap imbues follow the swap
+// weapons, `specOptions` because the shaman's own imbues hide or overwrite them.
 export const CONSUMABLE_PICKER_FIELDS: ReadonlyArray<StoreField> = [
 	'consumables',
 	'gear',
+	'itemSwap',
 	'profession1',
 	'profession2',
 	'race',
@@ -108,6 +114,7 @@ export interface ConsumableInputOptions {
 	consumesFieldName: keyof ConsumesSpec;
 	tooltip?: string;
 	showWhen?: (player: Player<any>) => boolean;
+	overwritten?: InputHelpers.TypedIconEnumPickerConfig<Player<any>, number>['overwritten'];
 }
 
 const consumableColumns = (offered: number): number => (offered > 10 ? 3 : offered > 5 ? 2 : 1);
@@ -117,7 +124,7 @@ const consumableColumns = (offered: number): number => (offered > 10 ? 3 : offer
 export const makeConsumableInput = (
 	consumables: ReadonlyArray<Pick<ConsumableStatOption, 'value' | 'actionId' | 'showWhen'>>,
 	relevant: Relevance,
-	{ consumesFieldName, tooltip, showWhen }: ConsumableInputOptions,
+	{ consumesFieldName, tooltip, showWhen, overwritten }: ConsumableInputOptions,
 ): InputHelpers.TypedIconEnumPickerConfig<Player<any>, number> => {
 	const listed = new Set(consumables.map(({ value }) => value));
 	const getValue = (player: Player<any>) => player.getConsumes()[consumesFieldName] as number;
@@ -137,6 +144,7 @@ export const makeConsumableInput = (
 		showWhen: player => (!showWhen || showWhen(player)) && values.some(value => value.showWhen(player)),
 		// A saved id that is not in the list stays set, with nothing to mark.
 		keptBy: (player, value) => listed.has(value) && !relevant(value, player),
+		overwritten,
 		getValue,
 		setValue: (player, newValue) => {
 			const newConsumes = { ...player.getConsumes(), [consumesFieldName]: newValue };
@@ -245,96 +253,84 @@ export const BlessedWizardOil = {
 	value: 28898,
 };
 // Stones
-export const AdamantiteSharpeningStoneMH = {
+export const AdamantiteSharpeningStone = {
 	actionId: ActionId.fromItemId(23529),
-	value: 29453,
-	showWhen: (player: Player<any>) => player.getGear().hasSharpMHWeapon(),
+	value: ADAMANTITE_SHARPENING_STONE_ID,
 };
-export const AdamantiteWeightstoneMH = {
+export const AdamantiteWeightstone = {
 	actionId: ActionId.fromItemId(28421),
-	value: 34340,
-	showWhen: (player: Player<any>) => player.getGear().hasBluntMHWeapon(),
+	value: ADAMANTITE_WEIGHTSTONE_ID,
 };
-export const ConsecratedSharpeningStoneMH = {
+export const ConsecratedSharpeningStone = {
 	actionId: ActionId.fromItemId(23122),
 	value: 28891,
-	showWhen: (player: Player<any>) => player.getGear().hasMHWeapon(),
-};
-
-export const AdamantiteSharpeningStoneOH = {
-	actionId: ActionId.fromItemId(23529),
-	value: 29453,
-	showWhen: (player: Player<any>) => player.getGear().hasSharpOHWeapon(),
-};
-export const AdamantiteWeightstoneOH = {
-	actionId: ActionId.fromItemId(28421),
-	value: 34340,
-	showWhen: (player: Player<any>) => player.getGear().hasBluntOHWeapon(),
-};
-export const ConsecratedSharpeningStoneOH = {
-	actionId: ActionId.fromItemId(23122),
-	value: 28891,
-	showWhen: (player: Player<any>) => player.getGear().hasOHWeapon(),
 };
 
 // Rogue Poisons
 export const RogueInstantPoison = {
 	actionId: ActionId.fromItemId(21927),
 	value: 26891,
-	showWhen: (player: Player<any>) => player.getClass() == Class.ClassRogue,
 };
 export const RogueDeadlyPoison = {
 	actionId: ActionId.fromItemId(22054),
 	value: 27186,
-	showWhen: (player: Player<any>) => player.getClass() == Class.ClassRogue,
 };
 export const RogueWoundPoison = {
 	actionId: ActionId.fromItemId(22055),
 	value: 27188,
-	showWhen: (player: Player<any>) => player.getClass() == Class.ClassRogue,
 };
 
-export const IMBUE_CONFIG_MH: Array<ConsumableStatOption> = [
-	{ ...ManaOil, stats: [Stat.StatHealingPower] },
-	{ ...BrilWizardOil, stats: [Stat.StatSpellDamage] },
-	{ ...SupWizardOil, stats: [Stat.StatSpellDamage] },
-	{ ...BlessedWizardOil, stats: [Stat.StatSpellDamage] },
-	{ ...AdamantiteSharpeningStoneMH, stats: [Stat.StatAttackPower] },
-	{ ...AdamantiteWeightstoneMH, stats: [Stat.StatAttackPower] },
-	{ ...ConsecratedSharpeningStoneMH, stats: [Stat.StatAttackPower] },
-	{ ...RogueInstantPoison, stats: [] },
-	{ ...RogueDeadlyPoison, stats: [] },
-	{ ...RogueWoundPoison, stats: [] },
-];
+type WeaponOf = (player: Player<any>) => Item | undefined;
 
-export const IMBUE_CONFIG_OH: Array<ConsumableStatOption> = [
-	{ ...ManaOil, stats: [Stat.StatHealingPower] },
-	{ ...BrilWizardOil, stats: [Stat.StatSpellDamage] },
-	{ ...SupWizardOil, stats: [Stat.StatSpellDamage] },
-	{ ...BlessedWizardOil, stats: [Stat.StatSpellDamage] },
-	{ ...AdamantiteSharpeningStoneOH, stats: [Stat.StatAttackPower] },
-	{ ...AdamantiteWeightstoneOH, stats: [Stat.StatAttackPower] },
-	{ ...ConsecratedSharpeningStoneOH, stats: [Stat.StatAttackPower] },
-	{ ...RogueInstantPoison, stats: [] },
-	{ ...RogueDeadlyPoison, stats: [] },
-	{ ...RogueWoundPoison, stats: [] },
-];
+const isMeleeWeaponType = (weaponType: WeaponType) => isSharpWeaponType(weaponType) || isBluntWeaponType(weaponType);
+
+const fits = (weaponOf: WeaponOf, takes: (weaponType: WeaponType) => boolean, playerClass?: Class) => (player: Player<any>) => {
+	const weapon = weaponOf(player);
+	return !!weapon && takes(weapon.weaponType) && (playerClass === undefined || player.getClass() === playerClass);
+};
+
+// The stones, oils and poisons for one weapon, each offered while it fits the weapon.
+const weaponImbues = (weaponOf: WeaponOf): Array<ConsumableStatOption> => {
+	const onAnyWeapon = fits(weaponOf, isMeleeWeaponType);
+	const onRogueWeapon = fits(weaponOf, isMeleeWeaponType, Class.ClassRogue);
+	return [
+		{ ...ManaOil, stats: [Stat.StatHealingPower], showWhen: onAnyWeapon },
+		{ ...BrilWizardOil, stats: [Stat.StatSpellDamage], showWhen: onAnyWeapon },
+		{ ...SupWizardOil, stats: [Stat.StatSpellDamage], showWhen: onAnyWeapon },
+		{ ...BlessedWizardOil, stats: [Stat.StatSpellDamage], showWhen: onAnyWeapon },
+		{ ...AdamantiteSharpeningStone, stats: [Stat.StatAttackPower], showWhen: fits(weaponOf, isSharpWeaponType) },
+		{ ...AdamantiteWeightstone, stats: [Stat.StatAttackPower], showWhen: fits(weaponOf, isBluntWeaponType) },
+		{ ...ConsecratedSharpeningStone, stats: [Stat.StatAttackPower], showWhen: onAnyWeapon },
+		{ ...RogueInstantPoison, stats: [], showWhen: onRogueWeapon },
+		{ ...RogueDeadlyPoison, stats: [], showWhen: onRogueWeapon },
+		{ ...RogueWoundPoison, stats: [], showWhen: onRogueWeapon },
+	];
+};
+
+const mainHand: WeaponOf = player => player.getEquippedItem(ItemSlot.ItemSlotMainHand)?.item;
+const offHand: WeaponOf = player => player.getEquippedItem(ItemSlot.ItemSlotOffHand)?.item;
+const swapMainHand: WeaponOf = player => player.itemSwapSettings.getItem(ItemSlot.ItemSlotMainHand)?.item;
+const swapOffHand: WeaponOf = player => player.itemSwapSettings.getItem(ItemSlot.ItemSlotOffHand)?.item;
+
+export const IMBUE_CONFIG_MH = weaponImbues(mainHand);
+export const IMBUE_CONFIG_OH = weaponImbues(offHand);
+export const SWAP_IMBUE_CONFIG_MH = weaponImbues(swapMainHand);
+export const SWAP_IMBUE_CONFIG_OH = weaponImbues(swapOffHand);
 
 // Specs that doesn't use Windfury and should always show imbues.
 const specsWithoutWindfury = [Spec.SpecFeralBearDruid, Spec.SpecFeralCatDruid];
 
-// A weapon holds one temporary enchant, so an imbue of the shaman leaves no room for a stone or an oil.
-const enhancementOptions = (player: Player<any>) =>
-	player.getSpec() === Spec.SpecEnhancementShaman ? (player as Player<Spec.SpecEnhancementShaman>).getSpecOptions() : undefined;
-
 export const offersMHImbue = (player: Player<any>) =>
-	!enhancementOptions(player)?.classOptions?.imbueMh &&
-	(specsWithoutWindfury.includes(player.getSpec()) ||
-		!player.getParty() ||
-		player.getParty()!.getBuffs().windfuryTotem == TristateEffect.TristateEffectMissing);
+	specsWithoutWindfury.includes(player.getSpec()) ||
+	!player.getParty() ||
+	player.getParty()!.getBuffs().windfuryTotem == TristateEffect.TristateEffectMissing;
 
-export const offersOHImbue = (player: Player<any>) =>
-	!enhancementOptions(player)?.imbueOh && player.getGear().getEquippedItem(ItemSlot.ItemSlotOffHand)?.item.weaponSpeed !== undefined;
+// The picker hides for a weapon with an imbue of the shaman. A stone or an oil picked before stays in view, marked as
+// overwritten.
+export const roomForImbue = (player: Player<any>, field: ImbueField): boolean => !shamanImbue(player, field) || !!player.getConsumes()[field];
+
+export const overwrittenImbue = (field: ImbueField) => (player: Player<any>, value: number) =>
+	value && shamanImbue(player, field) ? { tooltip: i18n.t('settings_tab.consumables.imbue.overwritten_tooltip'), partly: false } : undefined;
 
 ///////////////////////////////////////////////////////////////////////////
 //                               	DRUMS
