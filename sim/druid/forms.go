@@ -48,34 +48,30 @@ func (druid *Druid) ClearForm(sim *core.Simulation) {
 	druid.SetCurrentPowerBar(core.ManaBar)
 }
 
-func (druid *Druid) weaponImbueFlatDamage() float64 {
-	if druid.Consumables.MhImbueId == 34340 { // Adamantite Weightstone
-		return 12
-	}
-	return 0
-}
+// A paw hits as a 54.8 DPS weapon, 20% either way, whatever weapon the druid holds (EV-0044). Feral attack power stands
+// for the DPS above that which the weapon would have without its quality modifier.
+const pawDPS = 54.8
+const pawSpread = 0.2
 
 func (druid *Druid) GetCatWeapon() core.Weapon {
-	unscaledWeapon := druid.WeaponFromMainHand()
-	imbueBonus := druid.weaponImbueFlatDamage()
-	return core.Weapon{
-		BaseDamageMin:        (unscaledWeapon.BaseDamageMin + imbueBonus) / unscaledWeapon.SwingSpeed,
-		BaseDamageMax:        (unscaledWeapon.BaseDamageMax + imbueBonus) / unscaledWeapon.SwingSpeed,
-		SwingSpeed:           1.0,
-		NormalizedSwingSpeed: 1.0,
-		AttackPowerPerDPS:    core.DefaultAttackPowerPerDPS,
-		MaxRange:             core.MaxMeleeRange,
-	}
+	return druid.pawWeapon(1.0)
 }
 
 func (druid *Druid) GetBearWeapon() core.Weapon {
-	unscaledWeapon := druid.WeaponFromMainHand()
-	imbueBonus := druid.weaponImbueFlatDamage()
+	return druid.pawWeapon(2.5)
+}
+
+func (druid *Druid) pawWeapon(swingSpeed float64) core.Weapon {
+	stoneDamage := 0.0
+	switch druid.Consumables.MhImbueId {
+	case 29453, 34340: // Adamantite Sharpening Stone / Adamantite Weightstone
+		stoneDamage = 12 // On every swing, in both forms (EV-0044).
+	}
 	return core.Weapon{
-		BaseDamageMin:        (unscaledWeapon.BaseDamageMin + imbueBonus) / unscaledWeapon.SwingSpeed * 2.5,
-		BaseDamageMax:        (unscaledWeapon.BaseDamageMax + imbueBonus) / unscaledWeapon.SwingSpeed * 2.5,
-		SwingSpeed:           2.5,
-		NormalizedSwingSpeed: 2.5,
+		BaseDamageMin:        pawDPS*(1-pawSpread)*swingSpeed + stoneDamage,
+		BaseDamageMax:        pawDPS*(1+pawSpread)*swingSpeed + stoneDamage,
+		SwingSpeed:           swingSpeed,
+		NormalizedSwingSpeed: swingSpeed,
 		AttackPowerPerDPS:    core.DefaultAttackPowerPerDPS,
 		MaxRange:             core.MaxMeleeRange,
 	}
