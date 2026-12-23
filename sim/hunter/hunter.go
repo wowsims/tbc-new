@@ -148,6 +148,7 @@ func NewHunter(character *core.Character, options *proto.Player, hunterOptions *
 
 	rangedConfig := hunter.AutoAttacks.RangedConfig()
 	rangedConfig.MaxRange = HunterBaseMaxRange
+	rangedConfig.ExtraCastCondition = hunter.holdsRangedWeapon
 
 	hunter.AddStatDependencies()
 
@@ -235,6 +236,11 @@ func (hunter *Hunter) applyAmmoDPS() {
 	}
 }
 
+// A shot needs a ranged weapon to start, and to go off at the end of its cast.
+func (hunter *Hunter) holdsRangedWeapon(_ *core.Simulation, _ *core.Unit) bool {
+	return hunter.GetRangedWeapon() != nil
+}
+
 func (hunter *Hunter) RegisterRangedSpell(config core.SpellConfig) *core.Spell {
 	if config.MissileSpeed == 0 {
 		config.MissileSpeed = 40
@@ -259,6 +265,8 @@ func (hunter *Hunter) RegisterRangedSpell(config core.SpellConfig) *core.Spell {
 			}
 		}
 	}
+
+	config.ExtraCastCondition = hunter.holdsRangedWeapon
 
 	if config.DamageMultiplier == 0 && config.DamageMultiplierAdditive == 0 {
 		config.DamageMultiplier = 1

@@ -142,6 +142,8 @@ func runHunter(t *testing.T, player *proto.Player, rotation ...string) (damage h
 	return damage
 }
 
+const castSteadyShot = `{"action": {"castSpell": {"spellId": {"spellId": 34120}}}}`
+
 // Wears the swap set from one moment until another.
 func swapBetween(from, until time.Duration) string {
 	return fmt.Sprintf(`
@@ -150,6 +152,47 @@ func swapBetween(from, until time.Duration) string {
 			{"cmp": {"op": "OpGe", "lhs": {"currentTime": {}}, "rhs": {"const": {"val": "%[1]dms"}}}},
 			{"cmp": {"op": "OpLt", "lhs": {"currentTime": {}}, "rhs": {"const": {"val": "%[2]dms"}}}}
 		]}}}}`, from.Milliseconds(), until.Milliseconds())
+}
+
+// A hunter with an empty ranged slot fights on with the melee weapon, and shoots as long as an item swap puts a bow on.
+func TestNoRangedWeapon(t *testing.T) {
+	const slicer = 28295
+	gear := rangedOnly(0)
+	gear[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: slicer}
+	hunter := func(distance float64) *proto.Player {
+		return &proto.Player{
+			TalentsString: DefaultSVTalents,
+			Equipment:     &proto.EquipmentSpec{Items: gear}, DistanceFromTarget: distance,
+			EnableItemSwap: true, ItemSwap: &proto.ItemSwap{Items: rangedOnly(sunfuryBowID)},
+		}
+	}
+
+	if got := runHunter(t, hunter(5), castSteadyShot); got.melee == 0 || got.autoShots != 0 || got.steadyShot != 0 {
+		t.Errorf("in melee range without a bow: %+v, want melee swings alone", got)
+	}
+	for _, distance := range []float64{20, 40} {
+		if got := runHunter(t, hunter(distance), swapBetween(20*time.Second, time.Minute), castSteadyShot); got.autoShots == 0 || got.steadyShot == 0 {
+			t.Errorf("%v yards away, a bow after 20 seconds: %+v, want Auto Shots and Steady Shots", distance, got)
+		}
+	}
+
+	// The bow comes off again, and no shot is due.
+	sim, swapper := swappingHunter(0, sunfuryBowID, "", proto.HunterOptions_QuiverNone)
+	sim.Reset()
+	swapper.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Swap1, false)
+	swapper.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Main, false)
+	if at := swapper.AutoAttacks.NextRangedAttackAt(); at != core.NeverExpires {
+		t.Errorf("an Auto Shot is due at %s after the bow came off", at)
+	}
+
+	// Between two shots and while one winds up.
+	kept := runHunter(t, hunter(20), swapBetween(10*time.Second, time.Minute), castSteadyShot)
+	for at := 20 * time.Second; at < 23*time.Second; at += 100 * time.Millisecond {
+		got := runHunter(t, hunter(20), swapBetween(10*time.Second, at), castSteadyShot)
+		if got.autoShots == 0 || got.autoShots > kept.autoShots/2 {
+			t.Errorf("a bow from 10s to %s: %d Auto Shots, and %d with the bow until the end", at, got.autoShots, kept.autoShots)
+		}
+	}
 }
 
 // An item swap starts and stops Auto Shot by the range of the weapon it puts on. A bow does not reach a target in melee

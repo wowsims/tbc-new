@@ -222,10 +222,13 @@ func (aa *AutoAttacks) Ranged() *Weapon {
 }
 
 func (aa *AutoAttacks) SetRanged(weapon Weapon) {
-	aa.ranged.setWeapon(weapon)
+	aa.ranged.Weapon = weapon
 	// The weapon taken off or put on may change the haste.
 	aa.ranged.updateSwingDuration(aa.ranged.unit.TotalRangedHasteMultiplier())
 	aa.ranged.spell.MinRange = weapon.MinRange
+	if weapon.SwingSpeed == 0 {
+		aa.ranged.swingAt = NeverExpires
+	}
 }
 
 func (aa *AutoAttacks) MHAuto() *Spell {
@@ -586,6 +589,11 @@ func (aa *AutoAttacks) finalize() {
 	}
 }
 
+// Whether there is a ranged weapon to swing. An empty slot has no swing speed.
+func (aa *AutoAttacks) canSwingRanged() bool {
+	return aa.AutoSwingRanged && aa.ranged.SwingSpeed > 0
+}
+
 func (aa *AutoAttacks) anyEnabled() bool {
 	return aa.mh.enabled || aa.oh.enabled || aa.ranged.enabled
 }
@@ -623,7 +631,7 @@ func (aa *AutoAttacks) reset(_ *Simulation) {
 	aa.ranged.previousSwing = -NeverExpires
 	aa.ranged.swingAt = NeverExpires
 
-	if aa.AutoSwingRanged {
+	if aa.canSwingRanged() {
 		aa.ranged.updateSwingDuration(aa.ranged.unit.TotalRangedHasteMultiplier())
 		aa.ranged.previousSwing = -aa.RangedSwingSpeed()
 		aa.ranged.swingAt = 0
@@ -666,7 +674,7 @@ func (aa *AutoAttacks) startPull(sim *Simulation) {
 		}
 	}
 
-	if aa.AutoSwingRanged {
+	if aa.canSwingRanged() {
 		if aa.ranged.swingAt == NeverExpires {
 			aa.ranged.swingAt = 0
 			aa.ranged.naturalReadyAt = 0
@@ -731,7 +739,7 @@ func (aa *AutoAttacks) EnableMeleeSwing(sim *Simulation) {
 }
 
 func (aa *AutoAttacks) EnableRangedSwing(sim *Simulation) {
-	if !aa.AutoSwingRanged || aa.ranged.enabled || sim.isInPrepull {
+	if !aa.canSwingRanged() || aa.ranged.enabled || sim.isInPrepull {
 		return
 	}
 
@@ -749,7 +757,7 @@ func (aa *AutoAttacks) EnableRangedSwing(sim *Simulation) {
 
 // Starts the ranged swing where the weapon in hand reaches the target and stops it where it does not.
 func (aa *AutoAttacks) updateRangedSwing(sim *Simulation) {
-	if aa.ranged.IsInRange() {
+	if aa.canSwingRanged() && aa.ranged.IsInRange() {
 		aa.EnableRangedSwing(sim)
 	} else {
 		aa.CancelRangedSwing(sim)
@@ -914,7 +922,7 @@ func (aa *AutoAttacks) StopMeleeUntil(sim *Simulation, readyAt time.Duration) {
 }
 
 func (aa *AutoAttacks) StopRangedUntil(sim *Simulation, readyAt time.Duration) {
-	if !aa.AutoSwingRanged { // if not auto swinging, don't auto restart.
+	if !aa.canSwingRanged() { // if not auto swinging, don't auto restart.
 		return
 	}
 
