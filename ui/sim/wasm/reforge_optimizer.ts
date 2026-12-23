@@ -2,6 +2,7 @@ import { ErrorOutcomeType, Raid as RaidProto, ReforgeOptimizeMode, ReforgeOptimi
 import { EquipmentSpec } from '@generated/proto/common';
 import { SimRequest } from '@worker/types';
 
+import { Database } from '../proto/database';
 import { SimSignals } from '../sim_signal_manager';
 import { generateRequestId, WorkerPool } from '../workers/worker_pool';
 
@@ -69,6 +70,8 @@ export const makeReforgeRequest = (
 	}
 
 	player.equipment = EquipmentSpec.clone(gear);
+	// The weapon stones follow the weapons, as they do in the candidate's sim.
+	if (player.consumables) player.consumables = Database.getSync().lookupEquipmentSpec(gear).adjustImbues(player.consumables);
 	const reforgeRequest = ReforgeOptimizeRequest.clone(templateRequest);
 	reforgeRequest.requestId = generateRequestId(SimRequest.reforgeOptimizeAsync);
 	reforgeRequest.raid = raid;
