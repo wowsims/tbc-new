@@ -208,15 +208,36 @@ func (env *Environment) finalize(raidProto *proto.Raid, _ *proto.Encounter, raid
 	}
 
 	if !skipRotation && runFakePrepull {
-		// Runs prepull only, for a single iteration. This lets us detect misconfigured
-		// prepull spells (e.g. GCD not available) in APL.
-		sim := newSimWithEnv(env, &proto.SimOptions{
-			Iterations: 1,
-		}, simsignals.CreateSignals())
-		sim.reset()
-		sim.PrePull()
-		sim.Cleanup()
+		env.fakePrepull()
+		for partyIdx, party := range env.Raid.Parties {
+			for _, player := range party.Players {
+				character := player.GetCharacter()
+				if playerStats := raidStats.Parties[partyIdx].Players[character.PartyIndex]; playerStats != nil && playerStats.RotationStats != nil {
+					playerStats.RotationStats.PrepullActions = character.Rotation.prepullStats()
+				}
+			}
+		}
 	}
+}
+
+// Runs prepull only, for a single iteration. This lets us detect misconfigured
+// prepull spells (e.g. GCD not available) in APL.
+func (env *Environment) fakePrepull() {
+	sim := newSimWithEnv(env, &proto.SimOptions{
+		Iterations: 1,
+	}, simsignals.CreateSignals())
+	sim.isInPrepull = true
+	sim.reset()
+	sim.PrePull()
+	sim.isInPrepull = false
+	// Stops before the pull, the first event at 0, which starts the rotations and the auto attacks.
+	sim.endOfCombatDuration = -1
+	func() {
+		// A panic in a prepull action or in Cleanup is the sim run's to report. The stats still come back.
+		defer func() { _ = recover() }()
+		sim.runPendingActions()
+		sim.Cleanup()
+	}()
 }
 
 func (env *Environment) setupTankTarget(npc *Target, tankIndex int32, tankList []*proto.UnitReference, isFirstTank bool, tankHasTarget map[*Unit]bool) {
