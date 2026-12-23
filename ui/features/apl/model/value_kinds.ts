@@ -92,6 +92,7 @@ import {
 	APLValueSpellFullCooldown,
 	APLValueSpellGCDHastedDuration,
 	APLValueSpellInFlight,
+	APLValueSpellInRange,
 	APLValueSpellIsCasting,
 	APLValueSpellIsChanneling,
 	APLValueSpellIsExpertiseCapped,
@@ -110,6 +111,7 @@ import {
 	APLValueTotemRemainingTime,
 	APLValueUnitDistance,
 	APLValueUnitIsMoving,
+	APLValueUnitMovementSpeed,
 	APLValueWarlockAssignedCurseIsActive,
 	APLValueWarlockIsAssignedCurse,
 } from '@generated/proto/apl';
@@ -385,6 +387,13 @@ export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImpl
 		newValue: APLValueUnitDistance.create,
 		fields: [unitFieldConfig('sourceUnit', 'aura_sources')],
 	}),
+	unitMovementSpeed: inputBuilder({
+		label: i18n.t('rotation_tab.apl.values.unit_movement_speed.label'),
+		submenu: ['unit'],
+		shortDescription: i18n.t('rotation_tab.apl.values.unit_movement_speed.tooltip'),
+		newValue: APLValueUnitMovementSpeed.create,
+		fields: [unitFieldConfig('sourceUnit', 'aura_sources')],
+	}),
 
 	// Resources
 	currentHealth: inputBuilder({
@@ -652,6 +661,15 @@ export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImpl
 		shortDescription: i18n.t('rotation_tab.apl.values.can_cast.tooltip'),
 		fullDescription: i18n.t('rotation_tab.apl.values.can_cast.full_description'),
 		newValue: APLValueSpellCanCast.create,
+		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
+		fields: [actionIdFieldConfig('spellId', 'castable_spells', '')],
+	}),
+	spellInRange: inputBuilder({
+		label: i18n.t('rotation_tab.apl.values.in_range.label'),
+		submenu: ['spell'],
+		shortDescription: i18n.t('rotation_tab.apl.values.in_range.tooltip'),
+		fullDescription: i18n.t('rotation_tab.apl.values.in_range.full_description'),
+		newValue: APLValueSpellInRange.create,
 		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
 		fields: [actionIdFieldConfig('spellId', 'castable_spells', '')],
 	}),

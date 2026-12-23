@@ -45,6 +45,8 @@ describe('activeFilterCount', () => {
 		expect(count({ hiddenRaidZoneIds: [1, 2, 3] })).toBe(1);
 		expect(count({ sources: Sim.ALL_SOURCES.slice(1) })).toBe(1);
 		expect(count({ sources: Sim.ALL_SOURCES.slice(2) })).toBe(1);
+		expect(count({ hideWorldDrops: true })).toBe(1);
+		expect(count({ sources: Sim.ALL_SOURCES.slice(2), hideWorldDrops: true })).toBe(1);
 	});
 
 	it('counts no hidden raid the menu does not list', () => {

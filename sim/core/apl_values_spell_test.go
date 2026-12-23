@@ -277,3 +277,44 @@ func TestValueSpellIsExpertiseCapped(t *testing.T) {
 		t.Errorf("Expertise Capped in front of the target without expertise, flagged No Active Defense: got false, want true")
 	}
 }
+
+// A spell is in range from its minimum range to its maximum, both included; a range of 0 does not limit.
+func TestValueSpellInRange(t *testing.T) {
+	const shotID, meleeID, unlimitedID = 910105, 910106, 910107
+	sim, fw, rot := setupFakeRageRotationWith(func(char *Character) {
+		for _, spell := range []struct {
+			id                 int32
+			minRange, maxRange float64
+		}{{shotID, 8, 30}, {meleeID, 0, 5}, {unlimitedID, 0, 0}} {
+			char.RegisterSpell(SpellConfig{
+				ActionID:     ActionID{SpellID: spell.id},
+				Flags:        SpellFlagAPL,
+				MinRange:     spell.minRange,
+				MaxRange:     spell.maxRange,
+				ApplyEffects: func(*Simulation, *Unit, *Spell) {},
+			})
+		}
+	})
+	inRange := func(id int32) bool {
+		return rot.newAPLValue(&proto.APLValue{Value: &proto.APLValue_SpellInRange{SpellInRange: &proto.APLValueSpellInRange{SpellId: ActionID{SpellID: id}.ToProto()}}}).GetBool(sim)
+	}
+
+	for _, tc := range []struct {
+		distance    float64
+		shot, melee bool
+	}{
+		{5, false, true},
+		{7.9, false, false},
+		{8, true, false},
+		{30, true, false},
+		{30.1, false, false},
+	} {
+		fw.DistanceFromTarget = tc.distance
+		if shot, melee := inRange(shotID), inRange(meleeID); shot != tc.shot || melee != tc.melee {
+			t.Errorf("at %v yd: shot in range %t, melee %t, want %t, %t", tc.distance, shot, melee, tc.shot, tc.melee)
+		}
+		if !inRange(unlimitedID) {
+			t.Errorf("at %v yd: a spell with no range is out of range", tc.distance)
+		}
+	}
+}

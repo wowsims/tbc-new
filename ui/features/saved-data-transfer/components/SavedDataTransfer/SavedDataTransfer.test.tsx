@@ -7,6 +7,7 @@ import { APLRotation } from '@generated/proto/apl';
 import { Encounter, EquipmentSpec, ItemSpec, Spec, Target } from '@generated/proto/common';
 import { SavedGearSet } from '@generated/proto/ui';
 import i18n from '@i18n/config';
+import { Database } from '@sim/proto/database';
 import { createSimStore, patchSlice } from '@sim/state/sim_store';
 import { readStored, renderReady } from '@testing/saved_panel';
 import { displayMetricsSim, fakeHost } from '@testing/sim/fake_host';
@@ -45,6 +46,7 @@ beforeEach(() => {
 	window.localStorage.clear();
 	download.mockClear();
 	trackEvent.mockClear();
+	vi.spyOn(Database, 'loadLeftoversIfNecessary').mockResolvedValue({} as Database);
 });
 
 // Stands in for the database's one throw: an item with no slot left.
@@ -497,6 +499,20 @@ describe('SavedDataTransfer', () => {
 			await pastePreview(await exportOf({ Good: gearJson(1), Overfull: overfull }));
 
 			expect(screen.getByTestId('saved-data-import-unreadable').textContent).toBe('1 entry could not be read and is left out.');
+		});
+
+		it('loads the items outside the main database before it looks the sets up', async () => {
+			const parts = hostParts();
+			const lookup = vi.spyOn(parts.sim.db, 'lookupEquipmentSpec');
+			await renderPanel(<SavedGear />, parts);
+			lookup.mockClear();
+			await openFromMenu('import');
+
+			await pastePreview(await exportOf({ Low: gearJson(1), Lower: gearJson(2) }));
+
+			const loadLeftovers = vi.mocked(Database.loadLeftoversIfNecessary);
+			expect(loadLeftovers.mock.lastCall![0].items.map(item => item.id)).toEqual([1, 2]);
+			expect(loadLeftovers).toHaveBeenCalledBefore(lookup);
 		});
 
 		it('keeps the dialog open and says so when storage refuses the write', async () => {

@@ -32,7 +32,7 @@ const ROW_COUNTS: Record<FiltersMenuRow, (filters: DatabaseFilters, types: Filte
 	faction: filters => [filters.factionFilter !== FactionFilter.FactionFilterRace],
 	quality: filters => [filters.itemQualities.length],
 	stats: filters => [filters.itemStats.length],
-	sources: filters => [filters.sources.length < Sim.ALL_SOURCES.length],
+	sources: filters => [filters.sources.length < Sim.ALL_SOURCES.length || filters.hideWorldDrops],
 	raids: (filters, types) => [types.raidZones.some(zone => filters.hiddenRaidZoneIds.includes(zone.id))],
 	bonus: filters => [filters.mobTypes.length],
 	armor: (filters, types) => [unticked(types.armorTypes, filters.armorTypes)],
@@ -54,6 +54,7 @@ export const resetGearFilters = (filters: DatabaseFilters, armorTypes: ReadonlyA
 	filters.itemQualities = [];
 	filters.itemStats = [];
 	filters.sources = Sim.ALL_SOURCES.slice();
+	filters.hideWorldDrops = false;
 	// An old filter lists the raids it shows, and an empty list shows all.
 	filters.raids = [];
 	filters.hiddenRaidZoneIds = [];

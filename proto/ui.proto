@@ -329,6 +329,8 @@ message DatabaseFilters {
 	repeated WeaponType weapon_types = 2;
 	repeated RangedWeaponType ranged_weapon_types = 16;
 	repeated SourceFilterOption sources = 17;
+	// Hides world drops and open-world NPC drops. A bool and not a SourceFilterOption, so a saved partial sources list leaves them shown.
+	bool hide_world_drops = 28;
 	repeated RaidFilterOption raids = 18;
 	FactionFilter faction_filter = 37;
 	// Read only to carry a side saved before faction_filter into it; never written.

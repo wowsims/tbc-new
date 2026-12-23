@@ -94,6 +94,37 @@ const getSharedWasmModule = (): Promise<WebAssembly.Module> => {
 };
 export type WorkerProgressCallback = (progressMetrics: ProgressMetrics) => void;
 
+// The worker's sim runtime crashed or never loaded, so the request may run again on another one.
+class SimCrash extends Error {}
+
+// The worker never loaded and has left the pool, so the request has not run yet.
+class WorkerLeft extends SimCrash {}
+
+// These need a session their worker holds, which its crash ends.
+const SESSION_CALLS = new Set<SimRequest>([
+	SimRequest.bulkRankingDecide,
+	SimRequest.bulkRankingClose,
+	SimRequest.raidSimResultCombinationAdd,
+	SimRequest.raidSimResultCombinationClose,
+]);
+
+// Runs the request a second time when its worker crashes. A run no worker has begun does not count: each of those took a
+// worker out of the pool, and the last worker stays.
+const retryAfterCrash = async <T>(name: SimRequest, run: () => Promise<T>, signals?: SimSignals): Promise<T> => {
+	for (let crashed = false; ;) {
+		try {
+			const result = await run();
+			if (crashed) console.warn(`${name} ran again after a sim crash.`);
+			return result;
+		} catch (error) {
+			if (!(error instanceof SimCrash) || signals?.abort.isTriggered()) throw error;
+			if (error instanceof WorkerLeft) continue;
+			if (crashed) throw error;
+			crashed = true;
+		}
+	}
+};
+
 /**
  * Create random id for requests.
  * @param type The request type to prepend.
@@ -107,10 +138,11 @@ export const generateRequestId = (type: SimRequest) => {
 export class WorkerPool {
 	private readonly concurrencyPool: WorkerPoolManager<SimWorker>;
 	private readonly runningRequests = new Map<string, SimWorker>();
+	private replacedLast = false;
 
 	constructor(numWorkers: number) {
 		this.concurrencyPool = new WorkerPoolManager<SimWorker>({
-			create: i => new SimWorker(i),
+			create: i => new SimWorker(i, worker => this.onLoadFailure(worker)),
 			getWorkAmount: worker => worker.getSimTaskWorkAmount(),
 			enable: worker => worker.enable(),
 			disable: worker => worker.disable(),
@@ -120,6 +152,20 @@ export class WorkerPool {
 
 	setNumWorkers(numWorkers: number) {
 		this.concurrencyPool.resize(numWorkers);
+	}
+
+	// The other workers do the work of one that failed to load. The last one is replaced once for the page, and a second
+	// last one stays and fails its requests with the reason. Returns whether the worker left the pool.
+	private onLoadFailure(worker: SimWorker): boolean {
+		const isLast = this.concurrencyPool.getWorkers().every(other => other === worker);
+		if (isLast && this.replacedLast) return false;
+		this.concurrencyPool.remove(worker);
+		worker.disable(true);
+		if (isLast) {
+			this.replacedLast = true;
+			this.setNumWorkers(1);
+		}
+		return true;
 	}
 
 	getNumWorkers() {
@@ -136,7 +182,8 @@ export class WorkerPool {
 
 	/** Runs on the worker at workerIndex when given and the pool still has it, else on the least busy worker. */
 	async makeApiCall(requestName: SimRequest, request: Uint8Array, workerIndex?: number): Promise<Uint8Array> {
-		return await this.workerAt(workerIndex).doApiCall(requestName, request, generateRequestId(requestName));
+		const run = () => this.workerAt(workerIndex).doApiCall(requestName, request, generateRequestId(requestName));
+		return await (SESSION_CALLS.has(requestName) ? run() : retryAfterCrash(requestName, run));
 	}
 
 	async computeStats(request: ComputeStatsRequest): Promise<ComputeStatsResult> {
@@ -322,12 +369,17 @@ export class WorkerPool {
 	 * Check if workers are net workers or wasm workers.
 	 * @returns True if workers are running wasm.
 	 */
-	isWasm() {
+	async isWasm(): Promise<boolean> {
 		const firstWorker = this.concurrencyPool.getWorkers()[0];
 		if (!firstWorker) {
 			throw new Error('No workers available');
 		}
-		return firstWorker.isWasmWorker();
+		try {
+			return await firstWorker.isWasmWorker();
+		} catch (error) {
+			if (this.concurrencyPool.getWorkers()[0] === firstWorker) throw error;
+			return this.isWasm();
+		}
 	}
 
 	/**
@@ -340,7 +392,24 @@ export class WorkerPool {
 	 * @param totalIterations Used for initial work amount tracking for worker task.
 	 * @returns The final ProgressMetrics.
 	 */
-	private async doAsyncRequest(
+	private doAsyncRequest(
+		requestName: AsyncSimRequest,
+		request: Uint8Array,
+		id: string,
+		worker: SimWorker,
+		onProgress: WorkerProgressCallback,
+		totalIterations: number,
+		signals?: SimSignals,
+	): Promise<ProgressMetrics> {
+		const run = () => {
+			// A resize may have taken the crashed worker out of the pool.
+			const runsOn = this.concurrencyPool.getWorkers().includes(worker) ? worker : this.getLeastBusyWorker();
+			return this.runAsyncRequest(requestName, request, id, runsOn, onProgress, totalIterations, signals);
+		};
+		return retryAfterCrash(requestName, run, signals);
+	}
+
+	private async runAsyncRequest(
 		requestName: AsyncSimRequest,
 		request: Uint8Array,
 		id: string,
@@ -354,7 +423,10 @@ export class WorkerPool {
 		// the same signals object; leaving callbacks registered would grow the list for the
 		// whole run and make a cancel fan out to every request that finished long ago.
 		const unsubscribeAbort = signals?.abort.onTrigger(async () => {
-			await worker.sendAbortById(id);
+			await worker.sendAbortById(id).catch(error => {
+				// A crash ends the request too.
+				if (!(error instanceof SimCrash)) throw error;
+			});
 		});
 		try {
 			this.runningRequests.set(id, worker);
@@ -428,11 +500,15 @@ class SimWorker {
 	private worker: Worker | undefined;
 	private onReady: Promise<void> | undefined;
 	private resolveReady: (() => void) | undefined;
+	private rejectReady: ((error: Error) => void) | undefined;
 	private wasmWorker: boolean;
 	private ready: boolean;
 	private shouldDestroy: boolean;
 
-	constructor(id: number) {
+	constructor(
+		id: number,
+		private readonly onLoadFailure: (worker: SimWorker) => boolean,
+	) {
 		this.workerId = id;
 		this.simTasksRunning = {};
 		this.taskIdsToPromiseFuncs = {};
@@ -440,9 +516,6 @@ class SimWorker {
 		this.wasmWorker = false;
 		this.ready = false;
 		this.shouldDestroy = false;
-		this.onReady = new Promise((_resolve, _reject) => {
-			this.resolveReady = _resolve;
-		});
 		this.setupWorker();
 		this.log('Created.');
 	}
@@ -453,7 +526,10 @@ class SimWorker {
 
 		this.onReady = new Promise((_resolve, _reject) => {
 			this.resolveReady = _resolve;
+			this.rejectReady = _reject;
 		});
+		// A worker may fail to load with no request waiting on it.
+		this.onReady.catch(noop);
 
 		const worker = new Worker(SIM_WORKER_URL);
 		this.worker = worker;
@@ -485,7 +561,10 @@ class SimWorker {
 							const reply: WorkerReceiveMessage = { msg: 'wasmModule', module };
 							requestingWorker?.postMessage(reply);
 						},
-						error => console.error('Failed to load sim wasm module:', error),
+						error => {
+							console.error('Failed to load sim wasm module:', error);
+							if (this.worker === requestingWorker) this.failToLoad(error instanceof Error ? error.message : String(error));
+						},
 					);
 					break;
 				}
@@ -510,11 +589,30 @@ class SimWorker {
 					promiseFuncs[0](outputData);
 			}
 		});
+
+		// A crash between messages answers no request.
+		worker.addEventListener('error', ({ message }) => {
+			if (this.worker !== worker) return;
+			// The browser gives no message for a worker script it cannot fetch.
+			if (!this.ready) this.failToLoad(message ?? 'its script did not load');
+			if (!this.ready || !this.wasmWorker) return;
+			console.warn(`Sim worker ${this.workerId} crashed, waiting on ${Object.keys(this.taskIdsToPromiseFuncs).join(', ')}: ${message}`);
+			this.restart(message, SimCrash);
+		});
+	}
+
+	// Fails the requests waiting on a worker that never became ready, and every later one it gets.
+	private failToLoad(reason: string) {
+		const message = `Worker ${this.workerId} failed to load: ${reason}`;
+		console.warn(message);
+		// Leaving the pool clears it.
+		const rejectReady = this.rejectReady!;
+		rejectReady(new (this.onLoadFailure(this) ? WorkerLeft : SimCrash)(message));
 	}
 
 	// Terminates the worker and starts a fresh one in its slot, failing every request still waiting on it: a sim
 	// runtime that has stopped answers none of them.
-	private restart(reason: string) {
+	private restart(reason: string, FailedWith: new (message: string) => Error = Error) {
 		const waiting = Object.entries(this.taskIdsToPromiseFuncs);
 		this.taskIdsToPromiseFuncs = {};
 		for (const id of Object.keys(this.simTasksRunning)) delete this.simTasksRunning[id];
@@ -522,7 +620,7 @@ class SimWorker {
 		this.log(`Restarted: ${reason}`);
 		if (!this.shouldDestroy) this.setupWorker();
 		for (const [id, [, reject]] of waiting) {
-			reject(new Error(`Worker ${this.workerId} stopped before answering ${id}: ${reason}`));
+			reject(new FailedWith(`Worker ${this.workerId} stopped before answering ${id}: ${reason}`));
 		}
 	}
 
@@ -595,7 +693,10 @@ class SimWorker {
 		if (!this.onReady || this.shouldDestroy) throw new Error('Disabled worker was used!');
 		if (!id) throw new Error('ApiCall with empty id!');
 		this.setTaskActive(id, true);
-		await this.onReady;
+		await this.onReady.catch(error => {
+			this.setTaskActive(id, false);
+			throw error;
+		});
 
 		const taskPromise = new Promise<Uint8Array>((resolve, reject) => {
 			this.taskIdsToPromiseFuncs[id] = [resolve, reject];
@@ -626,6 +727,7 @@ class SimWorker {
 		delete this.worker;
 		delete this.onReady;
 		delete this.resolveReady;
+		delete this.rejectReady;
 	}
 
 	enable() {
