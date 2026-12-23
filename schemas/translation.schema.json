@@ -6692,6 +6692,19 @@
 									"additionalProperties": false,
 									"required": ["label", "tooltip"]
 								},
+								"unit_movement_speed": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip"]
+								},
 								"current_health": {
 									"type": "object",
 									"properties": {
@@ -7083,6 +7096,22 @@
 									"required": ["label", "tooltip"]
 								},
 								"can_cast": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										},
+										"full_description": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip", "full_description"]
+								},
+								"in_range": {
 									"type": "object",
 									"properties": {
 										"label": {
@@ -8088,6 +8117,7 @@
 								"target_is_bleed_immune",
 								"unit_is_moving",
 								"distance_to_unit",
+								"unit_movement_speed",
 								"current_health",
 								"current_health_percent",
 								"max_health",
@@ -8119,6 +8149,7 @@
 								"spell_known",
 								"current_cost",
 								"can_cast",
+								"in_range",
 								"is_hit_capped",
 								"is_expertise_capped",
 								"is_ready",

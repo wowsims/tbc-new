@@ -101,7 +101,7 @@ message APLAction {
 }
 
 
-// NextIndex: 131
+// NextIndex: 148
 message APLValue {
 	UUID uuid = 85;
 
@@ -157,6 +157,7 @@ message APLValue {
 		// Unit values
 		APLValueUnitIsMoving unit_is_moving = 72;
 		APLValueUnitDistance unit_distance = 105;
+		APLValueUnitMovementSpeed unit_movement_speed = 136;
 
         // GCD values
         APLValueGCDIsReady gcd_is_ready = 17;
@@ -170,6 +171,7 @@ message APLValue {
         // Spell values
         APLValueSpellIsKnown spell_is_known = 74;
         APLValueSpellCanCast spell_can_cast = 19;
+        APLValueSpellInRange spell_in_range = 142;
         APLValueSpellIsReady spell_is_ready = 20;
         APLValueSpellTimeToReady spell_time_to_ready = 21;
         APLValueSpellCastTime spell_cast_time = 35;
@@ -534,6 +536,10 @@ message APLValueUnitIsMoving {
 message APLValueUnitDistance {
     UnitReference source_unit = 1;
 }
+// The unit's run speed in yards per second, with its speed auras.
+message APLValueUnitMovementSpeed {
+    UnitReference source_unit = 1;
+}
 message APLValueCurrentHealth {
     UnitReference source_unit = 1;
 }
@@ -610,6 +616,11 @@ message APLValueSpellIsKnown {
     ActionID spell_id = 1;
 }
 message APLValueSpellCanCast {
+    ActionID spell_id = 1;
+}
+// True while the unit stands within the spell's range: no closer than its minimum and no farther than its
+// maximum. A spell with no range is always in range.
+message APLValueSpellInRange {
     ActionID spell_id = 1;
 }
 message APLValueSpellIsReady {
