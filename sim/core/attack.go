@@ -73,7 +73,7 @@ func getWeaponMinRange(item *Item) float64 {
 	return 0
 }
 
-func newWeaponFromItem(item *Item, bonusDps float64) Weapon {
+func newWeaponFromItem(item *Item, bonusDps float64, bonusDamage float64) Weapon {
 	normalizedWeaponSpeed := 2.4
 	if item.WeaponType == proto.WeaponType_WeaponTypeDagger {
 		normalizedWeaponSpeed = 1.7
@@ -84,8 +84,8 @@ func newWeaponFromItem(item *Item, bonusDps float64) Weapon {
 	}
 
 	return Weapon{
-		BaseDamageMin:        item.WeaponDamageMin + item.Enchant.WeaponDamage + bonusDps*item.SwingSpeed,
-		BaseDamageMax:        item.WeaponDamageMax + item.Enchant.WeaponDamage + bonusDps*item.SwingSpeed,
+		BaseDamageMin:        item.WeaponDamageMin + item.Enchant.WeaponDamage + bonusDamage + bonusDps*item.SwingSpeed,
+		BaseDamageMax:        item.WeaponDamageMax + item.Enchant.WeaponDamage + bonusDamage + bonusDps*item.SwingSpeed,
 		SwingSpeed:           item.SwingSpeed,
 		NormalizedSwingSpeed: normalizedWeaponSpeed,
 		AttackPowerPerDPS:    DefaultAttackPowerPerDPS,
@@ -97,7 +97,7 @@ func newWeaponFromItem(item *Item, bonusDps float64) Weapon {
 // Returns weapon stats using the main hand equipped weapon.
 func (character *Character) WeaponFromMainHand() Weapon {
 	if weapon := character.GetMHWeapon(); weapon != nil {
-		return newWeaponFromItem(weapon, character.PseudoStats.BonusMHDps)
+		return newWeaponFromItem(weapon, character.PseudoStats.BonusMHDps, character.weaponDamageBonus)
 	} else {
 		return newWeaponFromUnarmed()
 	}
@@ -106,7 +106,7 @@ func (character *Character) WeaponFromMainHand() Weapon {
 // Returns weapon stats using the off-hand equipped weapon.
 func (character *Character) WeaponFromOffHand() Weapon {
 	if weapon := character.GetOHWeapon(); weapon != nil {
-		return newWeaponFromItem(weapon, character.PseudoStats.BonusOHDps)
+		return newWeaponFromItem(weapon, character.PseudoStats.BonusOHDps, character.weaponDamageBonus)
 	} else {
 		return Weapon{}
 	}
@@ -115,7 +115,7 @@ func (character *Character) WeaponFromOffHand() Weapon {
 // Returns weapon stats using the ranged equipped weapon.
 func (character *Character) WeaponFromRanged() Weapon {
 	if weapon := character.GetRangedWeapon(); weapon != nil {
-		return newWeaponFromItem(weapon, character.PseudoStats.BonusRangedDps)
+		return newWeaponFromItem(weapon, character.PseudoStats.BonusRangedDps, character.weaponDamageBonus)
 	} else {
 		return Weapon{}
 	}

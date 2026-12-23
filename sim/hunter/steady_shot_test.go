@@ -7,10 +7,10 @@ import (
 	"github.com/wowsims/tbc/sim/core/proto"
 )
 
-// A scope raises Auto Shot and leaves Steady Shot alone.
-func TestSteadyShotIgnoresScopes(t *testing.T) {
+// A scope or a weapon stone raises Auto Shot and leaves Steady Shot alone, also when an item swap builds the bow anew.
+func TestSteadyShotIgnoresScopesAndStones(t *testing.T) {
 	const bow = 28772
-	damage := func(scope int32) (steadyShot, autoShot float64) {
+	damage := func(scope, stone int32, itemSwap bool) (steadyShot, autoShot float64) {
 		gear := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
 		for i := range gear {
 			gear[i] = &proto.ItemSpec{}
@@ -20,6 +20,9 @@ func TestSteadyShotIgnoresScopes(t *testing.T) {
 			Raid: core.SinglePlayerRaidProto(&proto.Player{
 				Class: proto.Class_ClassHunter, Race: proto.Race_RaceOrc, Spec: DefaultOptions,
 				Equipment:          &proto.EquipmentSpec{Items: gear},
+				EnableItemSwap:     itemSwap,
+				ItemSwap:           &proto.ItemSwap{Items: gear},
+				Consumables:        &proto.ConsumesSpec{MhImbueId: stone},
 				DistanceFromTarget: 20,
 				Rotation: core.APLRotationFromJsonString(`{"type": "TypeAPL", "priorityList": [
 					{"action": {"castSpell": {"spellId": {"spellId": 34120}}}}
@@ -46,17 +49,27 @@ func TestSteadyShotIgnoresScopes(t *testing.T) {
 		return steadyShot, autoShot
 	}
 
-	steadyShot, autoShot := damage(0)
-	if steadyShot == 0 || autoShot == 0 {
-		t.Fatalf("no shots: Steady Shot %v, Auto Shot %v", steadyShot, autoShot)
-	}
-	for name, scope := range map[string]int32{"Sniper Scope": 664, "Adamantite Scope": 2722, "Khorium Scope": 2723} {
-		steady, auto := damage(scope)
-		if !core.WithinToleranceFloat64(steadyShot, steady, 1e-6) {
-			t.Errorf("%s: Steady Shot did %v, want %v as without a scope", name, steady, steadyShot)
+	for _, itemSwap := range []bool{false, true} {
+		steadyShot, autoShot := damage(0, 0, itemSwap)
+		if steadyShot == 0 || autoShot == 0 {
+			t.Fatalf("no shots: Steady Shot %v, Auto Shot %v", steadyShot, autoShot)
 		}
-		if auto <= autoShot {
-			t.Errorf("%s: Auto Shot did %v, want more than %v", name, auto, autoShot)
+		for _, tc := range []struct {
+			name         string
+			scope, stone int32
+		}{
+			{"Sniper Scope", 664, 0},
+			{"Adamantite Scope", 2722, 0},
+			{"Khorium Scope", 2723, 0},
+			{"Adamantite Weightstone", 0, 34340},
+		} {
+			steady, auto := damage(tc.scope, tc.stone, itemSwap)
+			if !core.WithinToleranceFloat64(steadyShot, steady, 1e-6) {
+				t.Errorf("%s, item swap %v: Steady Shot did %v, want %v as without it", tc.name, itemSwap, steady, steadyShot)
+			}
+			if auto <= autoShot {
+				t.Errorf("%s, item swap %v: Auto Shot did %v, want more than %v", tc.name, itemSwap, auto, autoShot)
+			}
 		}
 	}
 }

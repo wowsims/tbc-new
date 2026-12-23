@@ -65,6 +65,9 @@ type Character struct {
 	bonusOHDps     float64
 	bonusRangedDps float64
 
+	// Flat damage that weapon stones add to every weapon.
+	weaponDamageBonus float64
+
 	professions [2]proto.Profession
 
 	// Used for effects like "Increased Armor Value from Items"
