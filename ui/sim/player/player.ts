@@ -49,7 +49,7 @@ import { SimSettingCategories } from '../constants/sim_settings';
 import type { PresetEpWeights } from '../presets/types';
 import { ActionId } from '../proto/action_id';
 import { Database } from '../proto/database';
-import { EquippedItem } from '../proto/equipped_item';
+import { EquippedItem, weaponDamageStatsBySlot } from '../proto/equipped_item';
 import { Gear, ItemSwapGear } from '../proto/gear';
 import { gemMatchesSocket, isUnrestrictedGem } from '../proto/gems';
 import { baseIlvl, canEquipEnchant, canEquipItem, enchantAppliesToItem, getMetaGemEffectEP, isPVPItem, itemCarriesStats } from '../proto/items';
@@ -1177,14 +1177,19 @@ export class Player<SpecType extends Spec> {
 		return ep;
 	}
 
-	computeEnchantEP(enchant: Enchant): number {
-		if (this.enchantEPCache.has(enchant.effectId)) {
-			return this.enchantEPCache.get(enchant.effectId)!;
+	computeEnchantEP(enchant: Enchant, epPerWeaponDamage = 0): number {
+		let ep = this.enchantEPCache.get(enchant.effectId);
+		if (ep === undefined) {
+			ep = this.computeStatsEP(new Stats(enchant.stats));
+			this.enchantEPCache.set(enchant.effectId, ep);
 		}
+		return ep + enchant.weaponDamage * epPerWeaponDamage;
+	}
 
-		const ep = this.computeStatsEP(new Stats(enchant.stats));
-		this.enchantEPCache.set(enchant.effectId, ep);
-		return ep;
+	// What a point of damage on each hit of the slot's weapon is worth. A little high for a hunter's scope, which Steady
+	// Shot ignores.
+	computeWeaponDamageEP(slot: ItemSlot, weaponSpeed: number): number {
+		return this.computeStatsEP(weaponDamageStatsBySlot(1, weaponSpeed, slot));
 	}
 
 	isEnchantRelevant(enchant: Enchant): boolean {
