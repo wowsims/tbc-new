@@ -56,8 +56,9 @@ ui/
                      STYLING.md. No SCSS and no Bootstrap remain anywhere in ui/
   index.html          the landing page, a React tree mounted by app/landing_entry.tsx on #root.
                      Its components are in app/landing/
-  shared/            two browser helpers: page_boot.ts, pointer.ts (DOM helpers a component
-                     reaches for are ui-kit/utils/dom.ts)
+  shared/            browser helpers: page_boot.ts, translated_text.ts (keeps React working on a
+                     page the browser translates), pointer.ts (DOM helpers a component reaches for
+                     are ui-kit/utils/dom.ts)
   design-system/     the Storybook docs pages (*.mdx), tokens/ (parsers that read the theme CSS)
                      and components/ (the tables and swatches the pages render)
   testing/           tailwind/ — the canonical-class and class-hook checkers, run as node scripts;
