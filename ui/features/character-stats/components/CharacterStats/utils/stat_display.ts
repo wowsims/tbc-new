@@ -31,7 +31,7 @@ export interface RacialBonuses {
 	hasRacialHitBonus: boolean;
 	/** Human/Orc weapon expertise, main hand then off hand. */
 	activeRacialExpertiseBonuses: boolean[];
-	/** Weapon stones credit melee crit rating that the ranged rows have to offset back out. */
+	/** Sharpening stones credit melee crit rating that the ranged rows have to offset back out. */
 	rangedImbueStatOffsets: Stats;
 }
 
@@ -45,7 +45,7 @@ export const readRacialBonuses = (player: Player<any>): RacialBonuses => ({
  * TBC's five-parameter form. `includeBase`/`includeGear`/`includeConsumes` say which stage the
  * delta being rendered covers, because several stats are only correct once the stage that hides
  * them is known: the base defense skill, the Draenei hit rating, the racial expertise rating, the
- * scope enchants, and the weapon-stone crit offset.
+ * scope enchants, and the sharpening-stone crit offset.
  */
 export const statDisplayString = (
 	player: Player<any>,
@@ -111,7 +111,7 @@ export const statDisplayString = (
 			rootRatingValue += 28;
 		}
 
-		// Remove the weapon stone rating display and only show %
+		// Remove the sharpening stone rating display and only show %
 		if (includeConsumes && rootStat !== null) {
 			rootRatingValue += racial.rangedImbueStatOffsets.getStat(rootStat);
 		}
