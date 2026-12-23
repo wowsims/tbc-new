@@ -125,15 +125,6 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestFeralCat-AllItems-AdamantiteScope-2722"
- value: {
-  dps: 2448.45464
-  tps: 1246.70874
-  dtps: 9.67974
-  hps: 69.70382
- }
-}
-dps_results: {
  key: "TestFeralCat-AllItems-AegisofPreservation-19345"
  value: {
   dps: 2401.60976
@@ -608,15 +599,6 @@ dps_results: {
   tps: 1255.02203
   dtps: 9.67974
   hps: 69.70382
- }
-}
-dps_results: {
- key: "TestFeralCat-AllItems-Enchant2HWeapon-GreaterImpact-963"
- value: {
-  dps: 2416.42375
-  tps: 1230.90796
-  dtps: 9.67974
-  hps: 69.0536
  }
 }
 dps_results: {
@@ -1137,15 +1119,6 @@ dps_results: {
  value: {
   dps: 2401.60976
   tps: 1223.42683
-  dtps: 9.67974
-  hps: 69.70382
- }
-}
-dps_results: {
- key: "TestFeralCat-AllItems-KhoriumScope-2723"
- value: {
-  dps: 2448.45464
-  tps: 1246.70874
   dtps: 9.67974
   hps: 69.70382
  }

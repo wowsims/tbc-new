@@ -74,13 +74,6 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestShadowPriest-AllItems-AdamantiteScope-2722"
- value: {
-  dps: 1725.59824
-  tps: 891.21335
- }
-}
-dps_results: {
  key: "TestShadowPriest-AllItems-AegisofPreservation-19345"
  value: {
   dps: 1670.53227
@@ -466,13 +459,6 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestShadowPriest-AllItems-Enchant2HWeapon-GreaterImpact-963"
- value: {
-  dps: 1689.83321
-  tps: 873.47646
- }
-}
-dps_results: {
  key: "TestShadowPriest-AllItems-EnchantBoots-Cat'sSwiftness-2939"
  value: {
   dps: 1725.59824
@@ -750,13 +736,6 @@ dps_results: {
  value: {
   dps: 1670.53227
   tps: 863.7847
- }
-}
-dps_results: {
- key: "TestShadowPriest-AllItems-KhoriumScope-2723"
- value: {
-  dps: 1725.59824
-  tps: 891.21335
  }
 }
 dps_results: {

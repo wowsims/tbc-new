@@ -69,14 +69,6 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestProtectionWarrior-AllItems-AdamantiteScope-2722"
- value: {
-  dps: 788.00919
-  tps: 1450.48888
-  dtps: 1285.46031
- }
-}
-dps_results: {
  key: "TestProtectionWarrior-AllItems-AegisofPreservation-19345"
  value: {
   dps: 756.70655
@@ -629,14 +621,6 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestProtectionWarrior-AllItems-Enchant2HWeapon-GreaterImpact-963"
- value: {
-  dps: 771.99269
-  tps: 1424.18445
-  dtps: 1314.45689
- }
-}
-dps_results: {
  key: "TestProtectionWarrior-AllItems-EnchantBoots-Cat'sSwiftness-2939"
  value: {
   dps: 783.69872
@@ -1018,14 +1002,6 @@ dps_results: {
   dps: 756.70655
   tps: 1397.24467
   dtps: 1296.31608
- }
-}
-dps_results: {
- key: "TestProtectionWarrior-AllItems-KhoriumScope-2723"
- value: {
-  dps: 788.00919
-  tps: 1450.48888
-  dtps: 1285.46031
  }
 }
 dps_results: {
