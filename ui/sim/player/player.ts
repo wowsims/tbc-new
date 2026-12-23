@@ -58,18 +58,13 @@ import { isRaidZone } from '../proto/raids';
 import { simpleSpecRotationFromJson, specTypeFunctions, withSpec } from '../proto/spec_functions';
 import type { ClassOptions, ClassSpecs, SpecClasses, SpecOptions, SpecRotation, SpecTalents, SpecTypeFunctions } from '../proto/spec_types';
 import { Stats, UnitStat } from '../proto/stats';
-import {
-	ADAMANTITE_SHARPENING_STONE_ID,
-	emptyUnitReference,
-	getTalentTreePoints,
-	newUnitReference,
-	raceToFaction,
-} from '../proto/utils';
+import { ADAMANTITE_SHARPENING_STONE_ID, emptyUnitReference, getTalentTreePoints, newUnitReference, raceToFaction } from '../proto/utils';
 import { MAX_PARTY_SIZE, Party } from '../raid/party';
 import { Raid } from '../raid/raid';
 import { CONJURED_CONFIG, relevantConsumableOptions } from '../settings/conjured';
 import { isEnchantRelevantFor } from '../settings/enchant_relevance';
 import { ItemSwapSettings } from '../settings/item_swap_settings';
+import { shamanImbue } from '../settings/shaman_imbue';
 import { Sim, type StatWeightsOptions } from '../sim';
 import { batch } from '../state/batch';
 import { deleteKeyed, patchKeyed, PLAYER_FIELDS, PlayerField, PlayerSlice, seedKeyed, zeroVersions } from '../state/sim_store';
@@ -328,7 +323,13 @@ export class Player<SpecType extends Spec> {
 
 	// Item-swap fields share one version counter (ItemSwapSettings facade).
 	patchItemSwap(patch: { itemSwapEnabled?: boolean; itemSwapGear?: ItemSwapGear; itemSwapBonusStats?: Stats }) {
-		this.write(patch, ['itemSwap']);
+		// The swap weapons' stone imbues are corrected in the same write as the swap gear, as setGear does for the main weapons.
+		const adjustedConsumes = patch.itemSwapGear?.adjustSwapImbues(this.slice().consumables);
+		if (adjustedConsumes && adjustedConsumes !== this.slice().consumables) {
+			this.write({ ...patch, consumables: adjustedConsumes }, ['itemSwap', 'consumables']);
+		} else {
+			this.write(patch, ['itemSwap']);
+		}
 	}
 
 	getItemSwapField<F extends 'itemSwapEnabled' | 'itemSwapGear' | 'itemSwapBonusStats'>(field: F): PlayerSlice[F] {
@@ -748,18 +749,18 @@ export class Player<SpecType extends Spec> {
 		const mhImbueApplied = !party || party.getBuffs().windfuryTotem === TristateEffect.TristateEffectMissing;
 
 		let offsets = new Stats();
-		if (mhImbueApplied && consumables.mhImbueId === ADAMANTITE_SHARPENING_STONE_ID) {
+		if (mhImbueApplied && !shamanImbue(this, 'mhImbueId') && consumables.mhImbueId === ADAMANTITE_SHARPENING_STONE_ID) {
 			offsets = offsets.addStat(Stat.StatMeleeCritRating, -14);
 		}
-		if (consumables.ohImbueId === ADAMANTITE_SHARPENING_STONE_ID) {
+		if (!shamanImbue(this, 'ohImbueId') && consumables.ohImbueId === ADAMANTITE_SHARPENING_STONE_ID) {
 			offsets = offsets.addStat(Stat.StatMeleeCritRating, -14);
 		}
 		return offsets;
 	}
 
+	/** Matches each hand's imbue to the weapon already in that hand, so the gear and the swap gear go in before the consumes. */
 	setConsumes(newConsumes: ConsumesSpec) {
-		// A preset's stones were picked for its own weapons, and the gear loads first: match them to the weapons worn.
-		const adjustedConsumes = this.getGear().adjustImbues(newConsumes);
+		const adjustedConsumes = this.itemSwapSettings.getGear().adjustSwapImbues(this.getGear().adjustImbues(newConsumes));
 		if (ConsumesSpec.equals(this.slice().consumables, adjustedConsumes)) return;
 
 		// Make a defensive copy
@@ -1579,6 +1580,26 @@ export class Player<SpecType extends Spec> {
 								// Malformed JSON - nothing to migrate.
 							}
 						}
+					}
+
+					return oldProto;
+				},
+			],
+			[
+				16,
+				(oldProto: PlayerProto) => {
+					const { consumables } = oldProto;
+					if (!consumables) return oldProto;
+
+					// Before v16 the stones' pickers also listed a shaman's own imbues, which the sim never read.
+					const shamanImbues = [25485, 25489, 25500, 25505];
+					if (shamanImbues.includes(consumables.mhImbueId)) consumables.mhImbueId = 0;
+					if (shamanImbues.includes(consumables.ohImbueId)) consumables.ohImbueId = 0;
+
+					// Before v16 a hand's stone, oil or poison counted for the weapons of both sets.
+					if (oldProto.enableItemSwap) {
+						consumables.swapMhImbueId = consumables.mhImbueId;
+						consumables.swapOhImbueId = consumables.ohImbueId;
 					}
 
 					return oldProto;

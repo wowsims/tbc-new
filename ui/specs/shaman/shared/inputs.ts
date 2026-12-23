@@ -26,6 +26,7 @@ export const ShamanImbueMHSwap = <SpecType extends ShamanSpecs>() =>
 			{ value: ShamanImbue.NoImbue, tooltip: 'No Main Hand Swap Enchant' },
 			{ actionId: ActionId.fromSpellId(8232), value: ShamanImbue.WindfuryWeapon },
 			{ actionId: ActionId.fromSpellId(8024), value: ShamanImbue.FlametongueWeapon },
+			{ actionId: ActionId.fromSpellId(8033), value: ShamanImbue.FrostbrandWeapon },
 		],
 		showWhen: (player: Player<SpecType>) => player.itemSwapSettings.getEnableItemSwap(),
 		storeField: ['specOptions', 'itemSwap'] as const,
