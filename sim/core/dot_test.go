@@ -89,6 +89,7 @@ func NewFakeElementalShaman(char *Character, _ *proto.Player, _ *proto.Raid) Age
 			},
 		})
 		fa.Dot = fa.Spell.CurDot()
+		registerPrepullTestSpells(&fa.Character)
 	}
 
 	return fa

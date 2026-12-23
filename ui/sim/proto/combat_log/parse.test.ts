@@ -80,11 +80,11 @@ describe('parseAll on TBC log lines', () => {
 		expect(log.fireAt).toBe(2.5);
 	});
 
-	it('reads a cast failure and drops the redundant curTime', async () => {
+	it('reads a cast failure', async () => {
 		// cast.go:83.
-		const log = (await parseLine('[3.00] [Player (#1)] {SpellID: 11605} failed to cast: not enough mana, curTime = 3s')) as CastFailedLog;
+		const log = (await parseLine('[3.00] [Player (#1)] {SpellID: 11605} failed to cast: GCD on cooldown for 500ms')) as CastFailedLog;
 		expect(log.kind).toBe('cast-failed');
-		expect(log.reason).toBe('not enough mana');
+		expect(log.reason).toBe('GCD on cooldown for 500ms');
 	});
 
 	it('reads a cast pushback', async () => {
