@@ -202,11 +202,17 @@ func (hunter *Hunter) applyQuiverBonus(weapon *core.Item) {
 	}
 }
 
-// Builds the equipped ranged weapon with the ammo's damage in it. Thori'dal needs no ammo.
+// Builds the equipped ranged weapon with Hawk Eye's range and the ammo's damage in it. Thori'dal needs no ammo.
 func (hunter *Hunter) loadRangedWeapon() core.Weapon {
-	weapon := hunter.WeaponFromRanged()
 	hunter.AmmoDamageBonus = 0
-	if ranged := hunter.GetRangedWeapon(); ranged != nil && ranged.ID != ThoridalTheStarsFuryItemID {
+	ranged := hunter.GetRangedWeapon()
+	if ranged == nil {
+		return core.Weapon{}
+	}
+
+	weapon := hunter.WeaponFromRanged()
+	weapon.MaxRange += hunter.hawkEyeRange()
+	if ranged.ID != ThoridalTheStarsFuryItemID {
 		hunter.AmmoDamageBonus = hunter.AmmoDPS * weapon.SwingSpeed
 	}
 	weapon.BaseDamageMin += hunter.AmmoDamageBonus
