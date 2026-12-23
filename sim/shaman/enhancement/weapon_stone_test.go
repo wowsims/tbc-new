@@ -62,3 +62,34 @@ func TestShamanImbueReplacesStone(t *testing.T) {
 		})
 	}
 }
+
+// Each item swap set goes by its own imbues.
+func TestShamanImbueReplacesStoneOfItsSet(t *testing.T) {
+	const weightstone, criticalRating = 34340, 14
+	stones := &proto.ConsumesSpec{MhImbueId: weightstone, OhImbueId: weightstone, SwapMhImbueId: weightstone, SwapOhImbueId: weightstone}
+
+	for _, tc := range []struct {
+		name           string
+		worn, swapped  imbues
+		first, swapSet float64
+	}{
+		{"no imbue", imbues{}, imbues{}, 2, 2},
+		{"imbues on the first set", imbues{windfury, windfury}, imbues{}, 0, 2},
+		{"imbues on the swap set", imbues{}, imbues{windfury, windfury}, 2, 0},
+		{"one hand each", imbues{mainHand: windfury}, imbues{offHand: flametongue}, 1, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			critRating := func(consumables *proto.ConsumesSpec) (first, swapSet float64) {
+				sim, enh := newImbuedShaman(tc.worn, tc.swapped, consumables, nil)
+				first = enh.GetStat(stats.MeleeCritRating)
+				enh.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Swap1, false)
+				return first, enh.GetStat(stats.MeleeCritRating)
+			}
+			bareFirst, bareSwapSet := critRating(nil)
+			first, swapSet := critRating(stones)
+			if first, swapSet := (first-bareFirst)/criticalRating, (swapSet-bareSwapSet)/criticalRating; first != tc.first || swapSet != tc.swapSet {
+				t.Errorf("%v stones on the first set and %v on the swap set, want %v and %v", first, swapSet, tc.first, tc.swapSet)
+			}
+		})
+	}
+}

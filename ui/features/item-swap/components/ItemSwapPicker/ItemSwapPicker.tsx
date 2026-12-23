@@ -52,9 +52,11 @@ export const ItemSwapPickerView = ({ note, onSwap, children }: ItemSwapPickerVie
 export interface ItemSwapPickerProps {
 	itemSlots: ReadonlyArray<ItemSlot>;
 	note?: string;
+	/** Rows for the swap set beside its gear, such as the swap weapons' consumable pickers. */
+	children?: ReactNode;
 }
 
-export const ItemSwapPicker = <SpecType extends Spec>({ itemSlots, note }: ItemSwapPickerProps) => {
+export const ItemSwapPicker = <SpecType extends Spec>({ itemSlots, note, children }: ItemSwapPickerProps) => {
 	const host = useSimHost();
 	const player = host.player as Player<SpecType>;
 	const enabled = usePlayerStore('itemSwapEnabled');
@@ -76,15 +78,17 @@ export const ItemSwapPicker = <SpecType extends Spec>({ itemSlots, note }: ItemS
 	return (
 		<div className="grid gap-2" data-testid="item-swap-picker-root">
 			<ConnectedBooleanPicker modObject={player} config={enableConfig} />
-			{enabled && (
-				<Box className="grid gap-2" testId="item-swap-box">
+			{/* Hidden, never unmounted, while item swap is off: the swap consumable pickers in the rows zero their fields as they hide, which an unmounted picker never does. */}
+			<Box className="grid gap-2" testId="item-swap-box" hidden={!enabled}>
+				{enabled && (
 					<ItemSwapPickerView note={note} onSwap={() => swapWithGear(player, itemSlots)}>
 						{itemSlots.map(itemSlot => (
 							<ItemSwapIcon key={itemSlot} slot={itemSlot} />
 						))}
 					</ItemSwapPickerView>
-				</Box>
-			)}
+				)}
+				{children}
+			</Box>
 		</div>
 	);
 };

@@ -31,7 +31,9 @@ const setup = () => {
 	render(
 		<SimHostProvider host={host}>
 			<OpenSelectorModalContext value={vi.fn()}>
-				<ItemSwapPicker itemSlots={SLOTS} />
+				<ItemSwapPicker itemSlots={SLOTS}>
+					<div data-testid="swap-rows" />
+				</ItemSwapPicker>
 			</OpenSelectorModalContext>
 		</SimHostProvider>,
 	);
@@ -46,5 +48,18 @@ describe('ItemSwapPicker', () => {
 
 		setEnabled(false);
 		expect(screen.queryByTestId('item-swap-icon-grid')).toBeNull();
+	});
+
+	it('keeps the extra rows mounted as item swap turns off and on', () => {
+		const { setEnabled } = setup();
+		const rows = screen.getByTestId('swap-rows');
+
+		setEnabled(false);
+		expect(screen.getByTestId('item-swap-box').hasAttribute('hidden')).toBe(true);
+		expect(screen.getByTestId('swap-rows')).toBe(rows);
+
+		setEnabled(true);
+		expect(screen.getByTestId('item-swap-box').hasAttribute('hidden')).toBe(false);
+		expect(screen.getByTestId('swap-rows')).toBe(rows);
 	});
 });

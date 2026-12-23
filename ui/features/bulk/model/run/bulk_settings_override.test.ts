@@ -7,8 +7,10 @@ import {
 	Debuffs,
 	Encounter as EncounterProto,
 	EquipmentSpec,
+	HandType,
 	HealingModel,
 	IndividualBuffs,
+	ItemSlot,
 	ItemSpec,
 	ItemSwap,
 	ItemType,
@@ -20,15 +22,18 @@ import {
 	Stat,
 	Target,
 	TristateEffect,
+	WeaponType,
 } from '@generated/proto/common';
 import { SavedSettings, UIDatabase, UIItem } from '@generated/proto/ui';
 import { Player, registerSpecConfig } from '@sim/player/player';
 import { PlayerSpecs } from '@sim/player/specs';
 import { Stats } from '@sim/proto/stats';
+import { ADAMANTITE_SHARPENING_STONE_ID } from '@sim/proto/utils';
 import { Sim } from '@sim/sim';
 import type { IndividualSimHost } from '@sim/sim_host';
 import type { Env } from '@sim/state/env';
 import { runConcurrentBulkSim } from '@sim/wasm';
+import { makeEquipmentSpec } from '@testing/storybook/fixtures/protos';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@sim/workers/worker_pool', () => ({
@@ -47,6 +52,15 @@ vi.mock('@sim/wasm', () => ({ runConcurrentBulkSim: vi.fn(async () => ({})) }));
 const HELM = UIItem.create({ id: 101, name: 'Helm', type: ItemType.ItemTypeHead, ilvl: 100, scalingOptions: { 0: { ilvl: 100 } } });
 const RING = UIItem.create({ id: 102, name: 'Ring', type: ItemType.ItemTypeFinger, ilvl: 100, scalingOptions: { 0: { ilvl: 100 } } });
 const SWAP_HELM = UIItem.create({ id: 103, name: 'Swap helm', type: ItemType.ItemTypeHead, ilvl: 100, scalingOptions: { 0: { ilvl: 100 } } });
+const SWAP_MACE = UIItem.create({
+	id: 104,
+	name: 'Swap mace',
+	type: ItemType.ItemTypeWeapon,
+	handType: HandType.HandTypeOneHand,
+	weaponType: WeaponType.WeaponTypeMace,
+	ilvl: 100,
+	scalingOptions: { 0: { ilvl: 100 } },
+});
 
 // A generator that reads the talents and the gear it resolves for, as the specs' own do.
 const generated = (player: Player<any>) =>
@@ -72,7 +86,9 @@ const generated = (player: Player<any>) =>
 	});
 
 beforeAll(() => {
-	vi.stubGlobal('fetch', () => Promise.resolve({ json: () => Promise.resolve(UIDatabase.toJson(UIDatabase.create({ items: [HELM, RING, SWAP_HELM] }))) }));
+	vi.stubGlobal('fetch', () =>
+		Promise.resolve({ json: () => Promise.resolve(UIDatabase.toJson(UIDatabase.create({ items: [HELM, RING, SWAP_HELM, SWAP_MACE] }))) }),
+	);
 	registerSpecConfig(Spec.SpecDpsWarrior, { autoRotation: generated, epStats: [], presets: { epWeights: [] } } as never);
 });
 
@@ -109,11 +125,15 @@ const ENTRY = SavedSettings.create({
 	partyBuffs: PartyBuffs.create({ bloodPact: TristateEffect.TristateEffectImproved }),
 	playerBuffs: IndividualBuffs.create({ blessingOfKings: true }),
 	debuffs: Debuffs.create({ huntersMark: TristateEffect.TristateEffectImproved, misery: true }),
-	consumables: ConsumesSpec.create({ flaskId: 22854 }),
+	// The Sharpening Stone does not fit the swap mace.
+	consumables: ConsumesSpec.create({ flaskId: 22854, swapMhImbueId: ADAMANTITE_SHARPENING_STONE_ID }),
 	race: Race.RaceOrc,
 	professions: [Profession.Enchanting, Profession.Engineering],
 	enableItemSwap: true,
-	itemSwap: ItemSwap.create({ items: [ItemSpec.create({ id: SWAP_HELM.id })], prepullBonusStats: new Stats().withStat(Stat.StatStrength, 10).toProto() }),
+	itemSwap: ItemSwap.create({
+		items: makeEquipmentSpec({ [ItemSlot.ItemSlotHead]: { id: SWAP_HELM.id }, [ItemSlot.ItemSlotMainHand]: { id: SWAP_MACE.id } }).items,
+		prepullBonusStats: new Stats().withStat(Stat.StatStrength, 10).toProto(),
+	}),
 	reactionTimeMs: 250,
 	reactionTimeMaxMs: 350,
 	channelClipDelayMs: 50,

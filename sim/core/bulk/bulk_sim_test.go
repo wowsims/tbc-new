@@ -467,7 +467,7 @@ func TestBulkSimLaneRequestFitsEachLanesWeaponStoneFromTheBaseCharacter(t *testi
 		{Id: shield, Type: proto.ItemType_ItemTypeWeapon, WeaponType: proto.WeaponType_WeaponTypeShield, HandType: proto.HandType_HandTypeOffHand},
 	}})
 	request := bulkSimTestRequest(100, 0)
-	request.BaseRequest.Raid.Parties[0].Players[0].Consumables = &proto.ConsumesSpec{OhImbueId: adamantiteSharpeningStoneID}
+	request.BaseRequest.Raid.Parties[0].Players[0].Consumables = &proto.ConsumesSpec{OhImbueId: core.AdamantiteSharpeningStoneID}
 	gearWithOffHand := func(id int32) *proto.EquipmentSpec {
 		items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotOffHand+1)
 		items[proto.ItemSlot_ItemSlotOffHand] = &proto.ItemSpec{Id: id}
@@ -483,11 +483,11 @@ func TestBulkSimLaneRequestFitsEachLanesWeaponStoneFromTheBaseCharacter(t *testi
 	if got := ohImbue(shieldLane); got != 0 {
 		t.Errorf("the shield lane keeps off-hand imbue %d, want none", got)
 	}
-	if got := ohImbue(swordLane); got != adamantiteSharpeningStoneID {
-		t.Errorf("the sword lane after the shield lane has off-hand imbue %d, want the sharpening stone %d", got, adamantiteSharpeningStoneID)
+	if got := ohImbue(swordLane); got != core.AdamantiteSharpeningStoneID {
+		t.Errorf("the sword lane after the shield lane has off-hand imbue %d, want the sharpening stone %d", got, core.AdamantiteSharpeningStoneID)
 	}
-	if got := ohImbue(request.BaseRequest); got != adamantiteSharpeningStoneID {
-		t.Errorf("the base request's off-hand imbue became %d, want the sharpening stone %d", got, adamantiteSharpeningStoneID)
+	if got := ohImbue(request.BaseRequest); got != core.AdamantiteSharpeningStoneID {
+		t.Errorf("the base request's off-hand imbue became %d, want the sharpening stone %d", got, core.AdamantiteSharpeningStoneID)
 	}
 }
 

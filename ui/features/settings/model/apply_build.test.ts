@@ -1,11 +1,17 @@
 import { ReforgeSettings as ReforgeSettingsProto } from '@generated/proto/api';
 import { APLRotation, APLRotation_Type as APLRotationType } from '@generated/proto/apl';
+import { ConsumesSpec, ItemSlot } from '@generated/proto/common';
 import { Phase } from '@sim/constants/other';
 import type { PresetBuild } from '@sim/presets/types';
+import { ADAMANTITE_SHARPENING_STONE_ID } from '@sim/proto/utils';
+import { makeIndividualSim, serveDatabase } from '@testing/sim/individual_sim';
 import { staleTargetInputsFixture } from '@testing/sim/target_inputs';
+import { swapSet, SWORD, weaponsDatabase } from '@testing/sim/weapons';
 import { describe, expect, it, vi } from 'vitest';
 
 import { applyBuild } from './apply_build';
+
+vi.mock('@sim/workers/worker_pool', async () => (await import('@testing/sim/worker_pool')).idleWorkerPool());
 
 const setAplRotation = vi.fn();
 const modifyAplRotation = vi.fn((modify: (rotation: APLRotation) => void) => modify(live));
@@ -140,5 +146,27 @@ describe('applyBuild encounter', () => {
 		applyBuild({ name: 'Adds', encounter: { name: 'Adds', encounter: fixture.staleEncounter() } }, simUI);
 
 		fixture.expectRepaired(encounter);
+	});
+});
+
+describe('applyBuild item swap settings', () => {
+	it("keeps a swap stone for the settings' swap weapon when the live swap set has none", async () => {
+		serveDatabase(weaponsDatabase());
+		const { player, host } = await makeIndividualSim();
+
+		applyBuild(
+			{
+				name: 'Swap',
+				settings: {
+					name: 'Swap',
+					consumables: ConsumesSpec.create({ swapMhImbueId: ADAMANTITE_SHARPENING_STONE_ID }),
+					playerOptions: { enableItemSwap: true, itemSwap: swapSet({ mainHand: SWORD }) },
+				},
+			},
+			host,
+		);
+
+		expect(player.itemSwapSettings.getItem(ItemSlot.ItemSlotMainHand)?.item.id).toBe(SWORD);
+		expect(player.getConsumes().swapMhImbueId).toBe(ADAMANTITE_SHARPENING_STONE_ID);
 	});
 });

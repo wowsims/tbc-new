@@ -609,6 +609,9 @@ message ConsumesSpec {
 	bool bogling_root = 25;
 	int32 mhImbue_id = 10;
 	int32 ohImbue_id = 11;
+	// The stone, oil or poison on each weapon of the item swap set.
+	int32 swap_mh_imbue_id = 26;
+	int32 swap_oh_imbue_id = 27;
 	Drums drums_id = 12;
 	bool scroll_agi = 13;
 	bool scroll_str = 14;

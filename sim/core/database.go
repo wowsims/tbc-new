@@ -172,10 +172,16 @@ type Item struct {
 	Enchant      Enchant
 
 	//Internal use
-	TempEnchant    int32
+	TempEnchant    int32 // The stone, oil or poison.
+	WeaponImbue    int32 // The shaman's imbue.
 	ScalingOptions map[int32]*proto.ScalingItemProperties
 	RandPropPoints int32
 	ItemEffects    []*proto.ItemEffect
+}
+
+// Matches the stone, oil or poison on the item or its shaman imbue.
+func (item *Item) HasTempEnchant(effectID int32) bool {
+	return item.TempEnchant == effectID || item.WeaponImbue == effectID
 }
 
 func ItemFromProto(pData *proto.SimItem) Item {
@@ -403,7 +409,7 @@ func (equipment *Equipment) EquipEnchant(enchant Enchant) {
 }
 
 func (equipment *Equipment) containsEnchantInSlot(effectID int32, slot proto.ItemSlot) bool {
-	return (equipment[slot].Enchant.EffectID == effectID) || (equipment[slot].TempEnchant == effectID)
+	return (equipment[slot].Enchant.EffectID == effectID) || equipment[slot].HasTempEnchant(effectID)
 }
 
 func (equipment *Equipment) containsEnchantInSlots(effectID int32, possibleSlots []proto.ItemSlot) bool {

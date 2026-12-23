@@ -36,6 +36,9 @@ describe('isEnchantRelevantFor', () => {
 	it('keeps flat damage for a spec that weighs attack power', () => {
 		expect(isEnchantRelevantFor(statEnchant(2929, Stat.StatPhysicalDamage), melee)).toBe(true);
 		expect(isEnchantRelevantFor(statEnchant(2929, Stat.StatPhysicalDamage), caster)).toBe(false);
+		const striking = UIEnchant.create({ effectId: 1897, weaponDamage: 5 });
+		expect(isEnchantRelevantFor(striking, melee)).toBe(true);
+		expect(isEnchantRelevantFor(striking, caster)).toBe(false);
 	});
 
 	it('keeps a resistance for a spec that weighs stamina or shows that resistance', () => {

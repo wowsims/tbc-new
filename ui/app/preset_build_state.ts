@@ -87,7 +87,10 @@ export function isBuildActive(
 			: true;
 	// Loading a build fits its weapon stones to the weapons worn, so the preset's are fitted the same way before comparing.
 	const hasConsumables = settings?.consumables
-		? ConsumesSpec.equals(simUI.player.getConsumes(), simUI.player.getGear().adjustImbues(settings.consumables))
+		? ConsumesSpec.equals(
+				simUI.player.getConsumes(),
+				simUI.player.itemSwapSettings.getGear().adjustSwapImbues(simUI.player.getGear().adjustImbues(settings.consumables)),
+			)
 		: true;
 	const hasPartyBuffs = settings?.partyBuffs ? PartyBuffs.equals(simUI.player.getParty()?.getBuffs(), settings.partyBuffs) : true;
 	const hasRaidBuffs = settings?.raidBuffs ? RaidBuffs.equals(simUI.sim.raid.getBuffs(), settings.raidBuffs) : true;

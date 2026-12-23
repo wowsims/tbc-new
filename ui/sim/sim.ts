@@ -843,9 +843,10 @@ export class Sim {
 		player.race = settings.race;
 		player.profession1 = settings.professions[0] || Profession.ProfessionUnknown;
 		player.profession2 = settings.professions[1] || Profession.ProfessionUnknown;
-		// The potions and conjured items a sim may pick from follow the class and spec alone, so they stay as sent.
+		// The potions and conjured items a sim may pick from follow the class and spec alone, so they stay as sent. The swap
+		// stones are matched to the entry's swap weapons, those of the hands by the sim to each candidate's.
 		player.consumables = ConsumesSpec.create({
-			...(settings.consumables ?? ConsumesSpec.create()),
+			...itemSwapGear.adjustSwapImbues(settings.consumables ?? ConsumesSpec.create()),
 			potions: player.consumables?.potions ?? [],
 			conjuredItems: player.consumables?.conjuredItems ?? [],
 		});
