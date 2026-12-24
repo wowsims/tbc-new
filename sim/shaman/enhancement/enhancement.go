@@ -98,6 +98,7 @@ func (enh *EnhancementShaman) Initialize() {
 	enh.RegisterFrostbrandImbue(enh.GetImbueProcMask(proto.ShamanImbue_FrostbrandWeapon))
 	enh.RegisterFlametongueImbue(enh.GetImbueProcMask(proto.ShamanImbue_FlametongueWeapon))
 	enh.RegisterWindfuryImbue(enh.GetImbueProcMask(proto.ShamanImbue_WindfuryWeapon))
+	enh.RegisterMainHandImbueBlocksWindfuryTotem()
 }
 
 func (enh *EnhancementShaman) Reset(sim *core.Simulation) {
