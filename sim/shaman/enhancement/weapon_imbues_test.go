@@ -1,6 +1,8 @@
 package enhancement
 
 import (
+	"fmt"
+	"math"
 	"testing"
 
 	"github.com/wowsims/tbc/sim/core"
@@ -17,15 +19,22 @@ const (
 
 type imbues struct{ mainHand, offHand proto.ShamanImbue }
 
+const dragonmaw, foolsBane, bladeOfMisfortune, skullflameShield, astralOrb = 28438, 28657, 31134, 1168, 15987
+
+type weapons struct{ mainHand, offHand int32 }
+
 func newImbuedShaman(worn, swapped imbues, partyBuffs *proto.PartyBuffs) (*core.Simulation, *EnhancementShaman) {
-	const dragonmaw, dragonstrike = 28438, 28439
-	hands := func(weapon int32) []*proto.ItemSpec {
+	return newShamanWithSwapSet(weapons{foolsBane, foolsBane}, worn, swapped, partyBuffs)
+}
+
+func newShamanWithSwapSet(swapSet weapons, worn, swapped imbues, partyBuffs *proto.PartyBuffs) (*core.Simulation, *EnhancementShaman) {
+	hands := func(set weapons) []*proto.ItemSpec {
 		items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
 		for i := range items {
 			items[i] = &proto.ItemSpec{}
 		}
-		items[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: weapon}
-		items[proto.ItemSlot_ItemSlotOffHand] = &proto.ItemSpec{Id: weapon}
+		items[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: set.mainHand}
+		items[proto.ItemSlot_ItemSlotOffHand] = &proto.ItemSpec{Id: set.offHand}
 		return items
 	}
 
@@ -36,8 +45,8 @@ func newImbuedShaman(worn, swapped imbues, partyBuffs *proto.PartyBuffs) (*core.
 				ClassOptions: &proto.ShamanOptions{ImbueMh: worn.mainHand, ImbueMhSwap: swapped.mainHand},
 				ImbueOh:      worn.offHand, ImbueOhSwap: swapped.offHand,
 			}}},
-			Equipment:      &proto.EquipmentSpec{Items: hands(dragonmaw)},
-			EnableItemSwap: true, ItemSwap: &proto.ItemSwap{Items: hands(dragonstrike)},
+			Equipment:      &proto.EquipmentSpec{Items: hands(weapons{dragonmaw, dragonmaw})},
+			EnableItemSwap: true, ItemSwap: &proto.ItemSwap{Items: hands(swapSet)},
 			Rotation: &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
 		}, partyBuffs, nil, nil),
 		Encounter:  &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.NewDefaultTarget()}},
@@ -98,4 +107,113 @@ func TestMainHandImbueBlocksWindfuryTotem(t *testing.T) {
 			}
 		})
 	}
+}
+
+// A hit procs an imbue when the weapon in that hand carries it, whichever of the four weapons do.
+func TestImbuesFollowItemSwap(t *testing.T) {
+	type hands struct{ mainHand, offHand bool }
+	for _, tc := range []struct {
+		imbue    proto.ShamanImbue
+		attackID int32
+	}{{windfury, 25505}, {flametongue, 25489}, {frostbrand, 8033}} {
+		for combination := range 16 {
+			worn, swapped := hands{combination&1 != 0, combination&2 != 0}, hands{combination&4 != 0, combination&8 != 0}
+			t.Run(fmt.Sprintf("%s, worn %v, swapped %v", tc.imbue, worn, swapped), func(t *testing.T) {
+				on := func(set hands) (result imbues) {
+					if set.mainHand {
+						result.mainHand = tc.imbue
+					}
+					if set.offHand {
+						result.offHand = tc.imbue
+					}
+					return result
+				}
+				sim, enh := newImbuedShaman(on(worn), on(swapped), nil)
+				target := sim.Encounter.ActiveTargetUnits[0]
+				attacks := func() (casts int32) {
+					for _, spell := range enh.Spellbook {
+						if spell.SpellID == tc.attackID {
+							casts += spell.SpellMetrics[target.UnitIndex].Casts
+						}
+					}
+					return casts
+				}
+				procs := func(swing *core.Spell) bool {
+					before := attacks()
+					for range 100 {
+						swing.Cast(sim, target)
+						if aura := enh.GetAura("Windfury Imbue"); aura != nil {
+							aura.Icd.Reset()
+						}
+					}
+					return attacks() > before
+				}
+				check := func(when string, want hands) {
+					if got := (hands{procs(enh.AutoAttacks.MHAuto()), procs(enh.AutoAttacks.OHAuto())}); got != want {
+						t.Errorf("%s: procs %v, want %v", when, got, want)
+					}
+				}
+
+				check("at the start", worn)
+				enh.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Swap1, false)
+				check("after a swap", swapped)
+				enh.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Main, false)
+				check("after the swap back", worn)
+				enh.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Swap1, false)
+				sim.Cleanup()
+				sim.Reset()
+				check("in the next iteration", worn)
+			})
+		}
+	}
+}
+
+// An imbue picked for a hand without a weapon in the swap set does nothing. With two imbued weapons Windfury Weapon has a
+// chance of 36%, with one 20%.
+func TestHandWithoutWeaponHoldsNoImbue(t *testing.T) {
+	for _, tc := range []struct {
+		name              string
+		swapSet           weapons
+		mainHand, offHand float64
+	}{
+		{"two weapons", weapons{foolsBane, foolsBane}, 0.36, 0.36},
+		{"two-hander", weapons{mainHand: bladeOfMisfortune}, 0.2, 0},
+		{"only an off hand", weapons{offHand: foolsBane}, 0, 0.2},
+		{"shield", weapons{foolsBane, skullflameShield}, 0.2, 0},
+		{"held item", weapons{foolsBane, astralOrb}, 0.2, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			sim, enh := newShamanWithSwapSet(tc.swapSet, imbues{}, imbues{windfury, windfury}, nil)
+			enh.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Swap1, false)
+			dpm := enh.GetAura("Windfury Imbue").Dpm
+			mainHand, offHand := dpm.Chance(core.ProcMaskMeleeMHAuto, sim), dpm.Chance(core.ProcMaskMeleeOHAuto, sim)
+			if mainHand != tc.mainHand || offHand != tc.offHand {
+				t.Errorf("Windfury Weapon has a chance of %v and %v, want %v and %v", mainHand, offHand, tc.mainHand, tc.offHand)
+			}
+		})
+	}
+}
+
+// Flametongue Weapon deals 35 damage per second of the swing speed of the weapon in the hand.
+func TestFlametongueDamage(t *testing.T) {
+	sim, enh := newImbuedShaman(imbues{mainHand: flametongue}, imbues{mainHand: flametongue}, nil)
+	attack := enh.GetSpell(core.ActionID{SpellID: 25489})
+	metrics := &attack.SpellMetrics[sim.Encounter.ActiveTargetUnits[0].UnitIndex]
+	check := func(weapon string, want float64) {
+		fullHit := 0.0 // The highest one, as some are partly resisted.
+		for range 50 {
+			before := *metrics
+			attack.Cast(sim, sim.Encounter.ActiveTargetUnits[0])
+			if metrics.TotalCritDamage == before.TotalCritDamage {
+				fullHit = max(fullHit, metrics.TotalDamage-before.TotalDamage)
+			}
+		}
+		if math.Abs(fullHit-want) > 0.01 {
+			t.Errorf("%s: hits for %v, want %v", weapon, fullHit, want)
+		}
+	}
+
+	check("Dragonmaw", 2.7*35)
+	enh.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Swap1, false)
+	check("Fool's Bane", 2.6*35)
 }
