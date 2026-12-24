@@ -193,8 +193,10 @@ func (shaman *Shaman) newFlametongueImbueSpell(weapon *core.Item) *core.Spell {
 	})
 }
 
-func (shaman *Shaman) makeFTProcTriggerAura(itemSlot proto.ItemSlot, triggerProcMask core.ProcMask, flameTongueSpell *core.Spell) {
-	aura := shaman.MakeProcTriggerAura(core.ProcTrigger{
+func (shaman *Shaman) makeFTProcTriggerAura(itemSlot proto.ItemSlot, triggerProcMask core.ProcMask, weapon *core.Item) {
+	flameTongueSpell := shaman.newFlametongueImbueSpell(weapon)
+
+	shaman.MakeProcTriggerAura(core.ProcTrigger{
 		Name:               fmt.Sprintf("Flametongue Imbue %s", itemSlot),
 		ProcMask:           triggerProcMask,
 		IsWeaponProc:       true,
@@ -202,41 +204,14 @@ func (shaman *Shaman) makeFTProcTriggerAura(itemSlot proto.ItemSlot, triggerProc
 		Callback:           core.CallbackOnSpellHitDealt,
 		TriggerImmediately: true,
 
+		// The weapon in this hand changes with an item swap.
+		ExtraCondition: func(_ *core.Simulation, _ *core.Spell, _ *core.SpellResult) bool {
+			return weapon.TempEnchant == flametongueEnchantID
+		},
+
 		Handler: func(sim *core.Simulation, _ *core.Spell, result *core.SpellResult) {
 			flameTongueSpell.Cast(sim, result.Target)
 		},
-	})
-
-	shaman.RegisterItemSwapCallback([]proto.ItemSlot{itemSlot}, func(sim *core.Simulation, is proto.ItemSlot) {
-		if is == proto.ItemSlot_ItemSlotMainHand {
-			mh := shaman.MainHand()
-			mhSwap := shaman.ItemSwap.GetUnequippedItemBySlot(is)
-			if mh.TempEnchant != flametongueEnchantID {
-				// The new main hand does not have flametongue on, so deactivate
-				aura.Deactivate(sim)
-				return
-			}
-			if mhSwap.TempEnchant != flametongueEnchantID {
-				// The new main hand has flametongue on and the swapped one does not, so need to activate
-				aura.Activate(sim)
-				return
-			}
-		}
-		if is == proto.ItemSlot_ItemSlotOffHand {
-			oh := shaman.OffHand()
-			ohSwap := shaman.ItemSwap.GetUnequippedItemBySlot(is)
-			if oh.TempEnchant != flametongueEnchantID {
-				// The new offhand does not have flametongue on, so deactivate
-				aura.Deactivate(sim)
-				return
-			}
-			if ohSwap.TempEnchant != flametongueEnchantID {
-				// The new offhand has flametongue on and the swapped one does not, so need to activate
-				aura.Activate(sim)
-				return
-			}
-
-		}
 	})
 }
 
@@ -245,33 +220,29 @@ func (shaman *Shaman) RegisterFlametongueImbue(procMask core.ProcMask) {
 		return
 	}
 
-	for _, itemSlot := range core.AllWeaponSlots() {
-		var weapon *core.Item
-		var triggerProcMask core.ProcMask
-		switch {
-		case shaman.SelfBuffs.ImbueMH == proto.ShamanImbue_FlametongueWeapon && itemSlot == proto.ItemSlot_ItemSlotMainHand:
-			weapon = shaman.MainHand()
-			triggerProcMask = core.ProcMaskMeleeMH
-		case shaman.SelfBuffs.ImbueOH == proto.ShamanImbue_FlametongueWeapon && itemSlot == proto.ItemSlot_ItemSlotOffHand:
-			weapon = shaman.OffHand()
-			triggerProcMask = core.ProcMaskMeleeOH
-		}
-
-		if weapon == nil {
-			continue
-		}
-
-		weapon.TempEnchant = flametongueEnchantID
-
+	mH := shaman.MainHand()
+	if mH != nil && shaman.SelfBuffs.ImbueMH == proto.ShamanImbue_FlametongueWeapon {
+		mH.TempEnchant = flametongueEnchantID
 		if shaman.ItemSwap.IsEnabled() {
-			shaman.ItemSwap.AddTempEnchant(flametongueEnchantID, itemSlot, false)
+			shaman.ItemSwap.AddTempEnchant(flametongueEnchantID, proto.ItemSlot_ItemSlotMainHand, false)
 		}
-
-		flameTongueSpell := shaman.newFlametongueImbueSpell(weapon)
-		shaman.makeFTProcTriggerAura(itemSlot, triggerProcMask, flameTongueSpell)
+	}
+	oH := shaman.OffHand()
+	if oH != nil && shaman.SelfBuffs.ImbueOH == proto.ShamanImbue_FlametongueWeapon {
+		oH.TempEnchant = flametongueEnchantID
+		if shaman.ItemSwap.IsEnabled() {
+			shaman.ItemSwap.AddTempEnchant(flametongueEnchantID, proto.ItemSlot_ItemSlotOffHand, false)
+		}
 	}
 
 	shaman.setupItemSwapImbue(proto.ShamanImbue_FlametongueWeapon, flametongueEnchantID)
+
+	if shaman.SelfBuffs.ImbueMH == proto.ShamanImbue_FlametongueWeapon || shaman.SelfBuffs.ImbueMHSwap == proto.ShamanImbue_FlametongueWeapon {
+		shaman.makeFTProcTriggerAura(proto.ItemSlot_ItemSlotMainHand, core.ProcMaskMeleeMH, mH)
+	}
+	if shaman.SelfBuffs.ImbueOH == proto.ShamanImbue_FlametongueWeapon || shaman.SelfBuffs.ImbueOHSwap == proto.ShamanImbue_FlametongueWeapon {
+		shaman.makeFTProcTriggerAura(proto.ItemSlot_ItemSlotOffHand, core.ProcMaskMeleeOH, oH)
+	}
 }
 
 func (shaman *Shaman) newFrostbrandImbueSpell() *core.Spell {

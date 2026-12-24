@@ -99,3 +99,55 @@ func TestMainHandImbueBlocksWindfuryTotem(t *testing.T) {
 		})
 	}
 }
+
+// Flametongue Weapon procs with every hit of a hand whose weapon carries it, also when only the swap set has it.
+func TestFlametongueFollowsItemSwap(t *testing.T) {
+	type hands struct{ mainHand, offHand bool }
+	for _, tc := range []struct {
+		name          string
+		worn, swapped imbues
+		procs         [3]hands // At the start, after a swap and in the next iteration.
+	}{
+		{"none", imbues{}, imbues{}, [3]hands{}},
+		{"only worn", imbues{flametongue, flametongue}, imbues{}, [3]hands{{true, true}, {}, {true, true}}},
+		{"only swapped main hand", imbues{}, imbues{mainHand: flametongue}, [3]hands{{}, {true, false}, {}}},
+		{"only swapped off hand", imbues{}, imbues{offHand: flametongue}, [3]hands{{}, {false, true}, {}}},
+		{"after Windfury", imbues{windfury, windfury}, imbues{flametongue, flametongue}, [3]hands{{}, {true, true}, {}}},
+		{"worn off hand, swapped main hand", imbues{offHand: flametongue}, imbues{mainHand: flametongue}, [3]hands{{false, true}, {true, false}, {false, true}}},
+		{"both sets", imbues{flametongue, flametongue}, imbues{flametongue, flametongue}, [3]hands{{true, true}, {true, true}, {true, true}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			sim, enh := newImbuedShaman(tc.worn, tc.swapped, nil)
+			target := sim.Encounter.ActiveTargetUnits[0]
+			attacks := func() (casts int32) {
+				for _, spell := range enh.Spellbook {
+					if spell.ActionID.SpellID == 25489 {
+						casts += spell.SpellMetrics[target.UnitIndex].Casts
+					}
+				}
+				return casts
+			}
+			procs := func(swing *core.Spell) bool {
+				before := attacks()
+				for range 20 {
+					swing.Cast(sim, target)
+				}
+				return attacks() > before
+			}
+			swingBoth := func() hands {
+				return hands{procs(enh.AutoAttacks.MHAuto()), procs(enh.AutoAttacks.OHAuto())}
+			}
+
+			var got [3]hands
+			got[0] = swingBoth()
+			enh.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Swap1, false)
+			got[1] = swingBoth()
+			sim.Cleanup()
+			sim.Reset()
+			got[2] = swingBoth()
+			if got != tc.procs {
+				t.Errorf("Flametongue Weapon procs per hand: %v, want %v", got, tc.procs)
+			}
+		})
+	}
+}
