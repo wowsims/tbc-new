@@ -737,9 +737,12 @@ func (aa *AutoAttacks) EnableMeleeSwing(sim *Simulation) {
 		}
 	}
 
-	if !aa.IsDualWielding && aa.oh.enabled {
-		sim.removeWeaponAttack(&aa.oh)
-		aa.oh.enabled = false
+	if !aa.IsDualWielding {
+		if aa.oh.enabled {
+			sim.removeWeaponAttack(&aa.oh)
+			aa.oh.enabled = false
+		}
+		aa.oh.swingAt = NeverExpires
 	}
 }
 
