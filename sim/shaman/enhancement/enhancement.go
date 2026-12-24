@@ -139,7 +139,7 @@ func (enh *EnhancementShaman) SyncMainhandOffhandSwings(FlurryICD time.Duration)
 }
 
 func syncMainhandOffhandSwings(enh *EnhancementShaman, sim *core.Simulation, FlurryICD time.Duration, mhSwingSpell *core.Spell) *core.Spell {
-	if aa := &enh.AutoAttacks; aa.OffhandSwingAt()-sim.CurrentTime > FlurryICD {
+	if aa := &enh.AutoAttacks; aa.IsDualWielding && aa.OffhandSwingAt()-sim.CurrentTime > FlurryICD {
 		if nextMHSwingAt := sim.CurrentTime + aa.MainhandSwingSpeed(); nextMHSwingAt != aa.OffhandSwingAt() {
 			aa.SetOffhandSwingAt(nextMHSwingAt)
 			if sim.Log != nil {

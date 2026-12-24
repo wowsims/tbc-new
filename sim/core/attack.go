@@ -352,6 +352,11 @@ func (wa *WeaponAttack) trySwing(sim *Simulation) time.Duration {
 }
 
 func (wa *WeaponAttack) swing(sim *Simulation) time.Duration {
+	// The swing of the other hand at this same instant can swap to a set without a weapon for this one.
+	if !wa.enabled {
+		return NeverExpires
+	}
+
 	attackSpell := wa.spell
 
 	if wa.replaceSwing != nil {
@@ -732,9 +737,12 @@ func (aa *AutoAttacks) EnableMeleeSwing(sim *Simulation) {
 		}
 	}
 
-	if !aa.IsDualWielding && aa.oh.enabled {
-		sim.removeWeaponAttack(&aa.oh)
-		aa.oh.enabled = false
+	if !aa.IsDualWielding {
+		if aa.oh.enabled {
+			sim.removeWeaponAttack(&aa.oh)
+			aa.oh.enabled = false
+		}
+		aa.oh.swingAt = NeverExpires
 	}
 }
 
