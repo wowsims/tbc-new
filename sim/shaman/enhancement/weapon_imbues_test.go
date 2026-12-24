@@ -19,7 +19,7 @@ const (
 
 type imbues struct{ mainHand, offHand proto.ShamanImbue }
 
-const dragonmaw, foolsBane, bladeOfMisfortune = 28438, 28657, 31134
+const dragonmaw, foolsBane, bladeOfMisfortune, skullflameShield, astralOrb = 28438, 28657, 31134, 1168, 15987
 
 type weapons struct{ mainHand, offHand int32 }
 
@@ -168,9 +168,9 @@ func TestImbuesFollowItemSwap(t *testing.T) {
 	}
 }
 
-// An imbue picked for a hand that the swap set leaves empty does nothing. With two imbued weapons Windfury Weapon has a
+// An imbue picked for a hand without a weapon in the swap set does nothing. With two imbued weapons Windfury Weapon has a
 // chance of 36%, with one 20%.
-func TestEmptyHandHoldsNoImbue(t *testing.T) {
+func TestHandWithoutWeaponHoldsNoImbue(t *testing.T) {
 	for _, tc := range []struct {
 		name              string
 		swapSet           weapons
@@ -179,6 +179,8 @@ func TestEmptyHandHoldsNoImbue(t *testing.T) {
 		{"two weapons", weapons{foolsBane, foolsBane}, 0.36, 0.36},
 		{"two-hander", weapons{mainHand: bladeOfMisfortune}, 0.2, 0},
 		{"only an off hand", weapons{offHand: foolsBane}, 0, 0.2},
+		{"shield", weapons{foolsBane, skullflameShield}, 0.2, 0},
+		{"held item", weapons{foolsBane, astralOrb}, 0.2, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			sim, enh := newShamanWithSwapSet(tc.swapSet, imbues{}, imbues{windfury, windfury}, nil)

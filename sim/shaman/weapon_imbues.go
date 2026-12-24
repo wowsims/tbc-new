@@ -26,13 +26,18 @@ func (shaman *Shaman) RegisterOnItemSwapWithImbue(effectID int32, aura *core.Aur
 	})
 }
 
+// An empty hand, a shield and a held item take no imbue.
+func holdsImbue(item *core.Item) bool {
+	return item.ID != 0 && item.WeaponType != proto.WeaponType_WeaponTypeShield && item.WeaponType != proto.WeaponType_WeaponTypeOffHand
+}
+
 func (shaman *Shaman) setupItemSwapImbue(imbue proto.ShamanImbue, imbueID int32) {
 	if shaman.ItemSwap.IsEnabled() {
-		if mhSwap := shaman.ItemSwap.GetUnequippedItemBySlot(proto.ItemSlot_ItemSlotMainHand); mhSwap.SwingSpeed != 0 && shaman.SelfBuffs.ImbueMHSwap == imbue {
+		if mhSwap := shaman.ItemSwap.GetUnequippedItemBySlot(proto.ItemSlot_ItemSlotMainHand); holdsImbue(mhSwap) && shaman.SelfBuffs.ImbueMHSwap == imbue {
 			mhSwap.TempEnchant = imbueID
 			shaman.ItemSwap.AddTempEnchant(imbueID, proto.ItemSlot_ItemSlotMainHand, true)
 		}
-		if ohSwap := shaman.ItemSwap.GetUnequippedItemBySlot(proto.ItemSlot_ItemSlotOffHand); ohSwap.SwingSpeed != 0 && shaman.SelfBuffs.ImbueOHSwap == imbue {
+		if ohSwap := shaman.ItemSwap.GetUnequippedItemBySlot(proto.ItemSlot_ItemSlotOffHand); holdsImbue(ohSwap) && shaman.SelfBuffs.ImbueOHSwap == imbue {
 			ohSwap.TempEnchant = imbueID
 			shaman.ItemSwap.AddTempEnchant(imbueID, proto.ItemSlot_ItemSlotOffHand, true)
 		}
