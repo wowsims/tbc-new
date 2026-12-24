@@ -150,7 +150,7 @@ export default defineSpec<Spec.SpecFeralBearDruid>({
 			OtherInputs.InFrontOfTarget,
 		],
 	},
-	itemSwapSlots: [ItemSlot.ItemSlotTrinket1, ItemSlot.ItemSlotTrinket2, ItemSlot.ItemSlotMainHand, ItemSlot.ItemSlotRanged],
+	itemSwapSlots: [ItemSlot.ItemSlotTrinket1, ItemSlot.ItemSlotTrinket2, ItemSlot.ItemSlotMainHand, ItemSlot.ItemSlotOffHand, ItemSlot.ItemSlotRanged],
 	defaultBuild: Presets.MAGTHERIDON_PRESET_BUILD,
 
 	encounterPicker: {
