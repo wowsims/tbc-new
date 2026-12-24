@@ -16,32 +16,23 @@ const (
 	rockbiterEnchantID   int32 = 3021
 )
 
-func (shaman *Shaman) RegisterOnItemSwapWithImbue(effectID int32, procMask *core.ProcMask, aura *core.Aura) {
+func (shaman *Shaman) RegisterOnItemSwapWithImbue(effectID int32, aura *core.Aura) {
 	shaman.RegisterItemSwapCallback(core.AllWeaponSlots(), func(sim *core.Simulation, slot proto.ItemSlot) {
-		mask := core.ProcMaskUnknown
-		if shaman.MainHand().TempEnchant == effectID {
-			mask |= core.ProcMaskMeleeMH
-		}
-		if shaman.OffHand().TempEnchant == effectID {
-			mask |= core.ProcMaskMeleeOH
-		}
-		*procMask = mask
-
-		if mask == core.ProcMaskUnknown {
-			aura.Deactivate(sim)
-		} else {
+		if shaman.MainHand().TempEnchant == effectID || shaman.OffHand().TempEnchant == effectID {
 			aura.Activate(sim)
+		} else {
+			aura.Deactivate(sim)
 		}
 	})
 }
 
 func (shaman *Shaman) setupItemSwapImbue(imbue proto.ShamanImbue, imbueID int32) {
 	if shaman.ItemSwap.IsEnabled() {
-		if mhSwap := shaman.ItemSwap.GetUnequippedItemBySlot(proto.ItemSlot_ItemSlotMainHand); mhSwap != nil && shaman.SelfBuffs.ImbueMHSwap == imbue {
+		if mhSwap := shaman.ItemSwap.GetUnequippedItemBySlot(proto.ItemSlot_ItemSlotMainHand); mhSwap.SwingSpeed != 0 && shaman.SelfBuffs.ImbueMHSwap == imbue {
 			mhSwap.TempEnchant = imbueID
 			shaman.ItemSwap.AddTempEnchant(imbueID, proto.ItemSlot_ItemSlotMainHand, true)
 		}
-		if ohSwap := shaman.ItemSwap.GetUnequippedItemBySlot(proto.ItemSlot_ItemSlotOffHand); ohSwap != nil && shaman.SelfBuffs.ImbueOHSwap == imbue {
+		if ohSwap := shaman.ItemSwap.GetUnequippedItemBySlot(proto.ItemSlot_ItemSlotOffHand); ohSwap.SwingSpeed != 0 && shaman.SelfBuffs.ImbueOHSwap == imbue {
 			ohSwap.TempEnchant = imbueID
 			shaman.ItemSwap.AddTempEnchant(imbueID, proto.ItemSlot_ItemSlotOffHand, true)
 		}
@@ -109,11 +100,10 @@ func (shaman *Shaman) newWindfuryImbueSpell(isMH bool) *core.Spell {
 	return shaman.RegisterSpell(spellConfig)
 }
 
-func (shaman *Shaman) makeWFProcTriggerAura(dpm *core.DynamicProcManager, procMask *core.ProcMask, mhSpell *core.Spell, ohSpell *core.Spell) *core.Aura {
+func (shaman *Shaman) makeWFProcTriggerAura(dpm *core.DynamicProcManager, mhSpell *core.Spell, ohSpell *core.Spell) *core.Aura {
 	aura := shaman.MakeProcTriggerAura(core.ProcTrigger{
 		Name:               "Windfury Imbue",
 		Callback:           core.CallbackOnSpellHitDealt,
-		ProcMask:           *procMask,
 		IsWeaponProc:       true,
 		Outcome:            core.OutcomeLanded,
 		ICD:                time.Second * 3,
@@ -139,15 +129,12 @@ func (shaman *Shaman) RegisterWindfuryImbue(procMask core.ProcMask) {
 		return
 	}
 
-	mask := core.ProcMaskUnknown
-
 	mH := shaman.MainHand()
 	if mH != nil && shaman.SelfBuffs.ImbueMH == proto.ShamanImbue_WindfuryWeapon {
 		mH.TempEnchant = windfuryEnchantID
 		if shaman.ItemSwap.IsEnabled() {
 			shaman.ItemSwap.AddTempEnchant(windfuryEnchantID, proto.ItemSlot_ItemSlotMainHand, false)
 		}
-		mask |= core.ProcMaskMeleeMH
 	}
 	oH := shaman.OffHand()
 	if oH != nil && shaman.SelfBuffs.ImbueOH == proto.ShamanImbue_WindfuryWeapon {
@@ -155,7 +142,6 @@ func (shaman *Shaman) RegisterWindfuryImbue(procMask core.ProcMask) {
 		if shaman.ItemSwap.IsEnabled() {
 			shaman.ItemSwap.AddTempEnchant(windfuryEnchantID, proto.ItemSlot_ItemSlotOffHand, false)
 		}
-		mask |= core.ProcMaskMeleeOH
 	}
 
 	shaman.setupItemSwapImbue(proto.ShamanImbue_WindfuryWeapon, windfuryEnchantID)
@@ -165,9 +151,9 @@ func (shaman *Shaman) RegisterWindfuryImbue(procMask core.ProcMask) {
 	mhSpell := shaman.newWindfuryImbueSpell(true)
 	ohSpell := shaman.newWindfuryImbueSpell(false)
 
-	aura := shaman.makeWFProcTriggerAura(dpm, &mask, mhSpell, ohSpell)
+	aura := shaman.makeWFProcTriggerAura(dpm, mhSpell, ohSpell)
 
-	shaman.RegisterOnItemSwapWithImbue(windfuryEnchantID, &mask, aura)
+	shaman.RegisterOnItemSwapWithImbue(windfuryEnchantID, aura)
 }
 
 func (shaman *Shaman) newFlametongueImbueSpell(weapon *core.Item) *core.Spell {
@@ -304,5 +290,5 @@ func (shaman *Shaman) RegisterFrostbrandImbue(procMask core.ProcMask) {
 		},
 	})
 
-	shaman.RegisterOnItemSwapWithImbue(frostbrandEnchantID, &procMask, aura)
+	shaman.RegisterOnItemSwapWithImbue(frostbrandEnchantID, aura)
 }
