@@ -48,6 +48,27 @@ func (shaman *Shaman) setupItemSwapImbue(imbue proto.ShamanImbue, imbueID int32)
 	}
 }
 
+// A weapon holds one temporary enchant, so Windfury Totem leaves a main hand alone while it carries an imbue.
+func (shaman *Shaman) RegisterMainHandImbueBlocksWindfuryTotem() {
+	aura := shaman.RegisterAura(core.Aura{
+		Label:    "Main Hand Imbue",
+		Duration: core.NeverExpires,
+	})
+	aura.NewExclusiveEffect(core.WindfuryTotemCategory, false, core.ExclusiveEffect{
+		Priority: shaman.WindfuryAPBonus * 2, // Need to be higher than Windfury Totem priority
+	})
+
+	update := func(sim *core.Simulation) {
+		if shaman.MainHand().TempEnchant != 0 {
+			aura.Activate(sim)
+		} else {
+			aura.Deactivate(sim)
+		}
+	}
+	aura.ApplyOnReset(func(_ *core.Aura, sim *core.Simulation) { update(sim) })
+	shaman.RegisterItemSwapCallback([]proto.ItemSlot{proto.ItemSlot_ItemSlotMainHand}, func(sim *core.Simulation, _ proto.ItemSlot) { update(sim) })
+}
+
 func (shaman *Shaman) newWindfuryImbueSpell(isMH bool) *core.Spell {
 	tag := 1
 	procMask := core.ProcMaskMeleeMHSpecial
@@ -146,12 +167,6 @@ func (shaman *Shaman) RegisterWindfuryImbue(procMask core.ProcMask) {
 
 	aura := shaman.makeWFProcTriggerAura(dpm, &mask, mhSpell, ohSpell)
 
-	if mask.Matches(core.ProcMaskMeleeMH) {
-		aura.NewExclusiveEffect(core.WindfuryTotemCategory, false, core.ExclusiveEffect{
-			Priority: shaman.WindfuryAPBonus * 2, // Need to be higher than Windfury Totem priority
-		})
-	}
-
 	shaman.RegisterOnItemSwapWithImbue(windfuryEnchantID, &mask, aura)
 }
 
@@ -178,7 +193,7 @@ func (shaman *Shaman) newFlametongueImbueSpell(weapon *core.Item) *core.Spell {
 	})
 }
 
-func (shaman *Shaman) makeFTProcTriggerAura(itemSlot proto.ItemSlot, triggerProcMask core.ProcMask, flameTongueSpell *core.Spell) *core.Aura {
+func (shaman *Shaman) makeFTProcTriggerAura(itemSlot proto.ItemSlot, triggerProcMask core.ProcMask, flameTongueSpell *core.Spell) {
 	aura := shaman.MakeProcTriggerAura(core.ProcTrigger{
 		Name:               fmt.Sprintf("Flametongue Imbue %s", itemSlot),
 		ProcMask:           triggerProcMask,
@@ -223,8 +238,6 @@ func (shaman *Shaman) makeFTProcTriggerAura(itemSlot proto.ItemSlot, triggerProc
 
 		}
 	})
-
-	return aura
 }
 
 func (shaman *Shaman) RegisterFlametongueImbue(procMask core.ProcMask) {
@@ -255,12 +268,7 @@ func (shaman *Shaman) RegisterFlametongueImbue(procMask core.ProcMask) {
 		}
 
 		flameTongueSpell := shaman.newFlametongueImbueSpell(weapon)
-		aura := shaman.makeFTProcTriggerAura(itemSlot, triggerProcMask, flameTongueSpell)
-		if itemSlot == proto.ItemSlot_ItemSlotMainHand {
-			aura.NewExclusiveEffect(core.WindfuryTotemCategory, false, core.ExclusiveEffect{
-				Priority: shaman.WindfuryAPBonus * 2, // Need to be higher than Windfury Totem priority
-			})
-		}
+		shaman.makeFTProcTriggerAura(itemSlot, triggerProcMask, flameTongueSpell)
 	}
 
 	shaman.setupItemSwapImbue(proto.ShamanImbue_FlametongueWeapon, flametongueEnchantID)
@@ -273,13 +281,14 @@ func (shaman *Shaman) newFrostbrandImbueSpell() *core.Spell {
 		DefenseType:    core.DefenseTypeMagic, // Frostbrand Attack (25501 / 38617) is Magic in SpellCategories
 		ClassSpellMask: SpellMaskFrostbrandWeapon,
 		ProcMask:       core.ProcMaskEmpty,
-		Flags:          core.SpellFlagPassiveSpell | core.SpellFlagProc | SpellFlagShamanSpell,
+		// Binary: damage and a slow in one spell, as Frostbolt (EV-0015).
+		Flags: core.SpellFlagPassiveSpell | core.SpellFlagProc | core.SpellFlagBinary | SpellFlagShamanSpell,
 
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
 		BonusCoefficient: 0.10000000149,
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			baseDamage := 0.0 //spell id 8034
+			baseDamage := sim.Roll(245, 246) // Rank 6, 25501: base points 215, 1 die side, 7.3 per level above 66.
 			spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
 		},
 	})
