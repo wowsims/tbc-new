@@ -10,8 +10,9 @@ export const swapWithGear = <SpecType extends Spec>(player: Player<SpecType>, it
 	for (const slot of itemSlots) {
 		const gearItem = player.getGear().getEquippedItem(slot);
 		const swapItem = player.itemSwapSettings.getGear().getEquippedItem(slot);
-		newGear = newGear.withEquippedItem(slot, swapItem);
-		newSwapGear = newSwapGear.withEquippedItem(slot, gearItem);
+		// The sim swaps the items with their gems, whatever the other slots hold.
+		newGear = newGear.withEquippedItem(slot, swapItem, true);
+		newSwapGear = newSwapGear.withEquippedItem(slot, gearItem, true);
 	}
 
 	batch(() => {
