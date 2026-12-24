@@ -207,11 +207,9 @@ func (druid *Druid) Initialize() {
 	})
 
 	druid.RegisterItemSwapCallback([]proto.ItemSlot{proto.ItemSlot_ItemSlotMainHand}, func(sim *core.Simulation, slot proto.ItemSlot) {
-		switch {
-		case druid.InForm(Cat):
-			druid.AutoAttacks.SetMH(druid.GetCatWeapon())
-		case druid.InForm(Bear):
-			druid.AutoAttacks.SetMH(druid.GetBearWeapon())
+		// The paws stay the same whatever weapon the druid holds. Out of form it swings that weapon.
+		if druid.AutoAttacks.AutoSwingMelee && !druid.InForm(Cat|Bear) {
+			druid.AutoAttacks.SetMH(druid.WeaponFromMainHand())
 		}
 	})
 

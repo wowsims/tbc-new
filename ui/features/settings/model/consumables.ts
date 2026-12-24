@@ -57,7 +57,8 @@ function makeConsumeInputFactory<T extends number, SpecType extends Spec>(
 			// `raid:partyBuffs` because the main-hand imbue's showWhen reads Windfury Totem off the
 			// party. Without it, turning Windfury on leaves a sharpening stone visible and set and the
 			// sim applies both, until some unrelated consumable or gear write re-evaluates the row.
-			storeField: ['consumables', 'gear', 'profession1', 'profession2', 'race', 'raid:partyBuffs'],
+			// `specOptions` because both imbues' showWhen read the shaman's own imbues.
+			storeField: ['consumables', 'gear', 'profession1', 'profession2', 'race', 'specOptions', 'raid:partyBuffs'],
 			showWhen: (player: Player<any>) => (!args.showWhen || args.showWhen(player)) && valueOptions.some(option => option.showWhen?.(player)),
 			getValue: (player: Player<any>) => player.getConsumes()[args.consumesFieldName] as T,
 			setValue: (player: Player<any>, newValue: number) => {
@@ -203,29 +204,6 @@ export const RogueWoundPoison = {
 	value: 27188,
 	showWhen: (player: Player<any>) => player.getClass() == Class.ClassRogue,
 };
-// Shaman Imbues
-export const ShamanImbueWindfury = {
-	actionId: ActionId.fromSpellId(25505),
-	value: 25505,
-	showWhen: (player: Player<any>) => player.getClass() == Class.ClassShaman,
-};
-export const ShamanImbueFlametongue = {
-	actionId: ActionId.fromSpellId(25489),
-	value: 25489,
-	showWhen: (player: Player<any>) => player.getClass() == Class.ClassShaman,
-};
-
-export const ShamanImbueFrostbrand = {
-	actionId: ActionId.fromSpellId(25500),
-	value: 25500,
-	showWhen: (player: Player<any>) => player.getClass() == Class.ClassShaman,
-};
-
-export const ShamanImbueRockbiter = {
-	actionId: ActionId.fromSpellId(25485),
-	value: 25485,
-	showWhen: (player: Player<any>) => player.getClass() == Class.ClassShaman,
-};
 
 export const IMBUE_CONFIG_MH = [
 	{ config: ManaOil, stats: [Stat.StatHealingPower] },
@@ -237,10 +215,6 @@ export const IMBUE_CONFIG_MH = [
 	{ config: RogueInstantPoison, stats: [] },
 	{ config: RogueDeadlyPoison, stats: [] },
 	{ config: RogueWoundPoison, stats: [] },
-	{ config: ShamanImbueRockbiter, stats: [] },
-	{ config: ShamanImbueFrostbrand, stats: [] },
-	{ config: ShamanImbueFlametongue, stats: [] },
-	{ config: ShamanImbueWindfury, stats: [] },
 ] as ConsumableStatOption<number>[];
 
 export const IMBUE_CONFIG_OH = [
@@ -253,26 +227,26 @@ export const IMBUE_CONFIG_OH = [
 	{ config: RogueInstantPoison, stats: [] },
 	{ config: RogueDeadlyPoison, stats: [] },
 	{ config: RogueWoundPoison, stats: [] },
-	{ config: ShamanImbueRockbiter, stats: [] },
-	{ config: ShamanImbueFrostbrand, stats: [] },
-	{ config: ShamanImbueFlametongue, stats: [] },
-	{ config: ShamanImbueWindfury, stats: [] },
 ] as ConsumableStatOption<number>[];
 
 // Specs that doesn't use Windfury and should always show imbues.
 const specsWithoutWindfury = [Spec.SpecFeralBearDruid, Spec.SpecFeralCatDruid];
 
-export const makeMHImbueInput = makeConsumeInputFactory({
-	consumesFieldName: 'mhImbueId',
-	showWhen: (player: Player<any>) =>
-		specsWithoutWindfury.includes(player.getSpec()) ||
+// A weapon holds one temporary enchant, so an imbue of the shaman leaves no room for a stone or an oil.
+const enhancementOptions = (player: Player<any>) =>
+	player.getSpec() === Spec.SpecEnhancementShaman ? (player as Player<Spec.SpecEnhancementShaman>).getSpecOptions() : undefined;
+
+export const offersMHImbue = (player: Player<any>) =>
+	!enhancementOptions(player)?.classOptions?.imbueMh &&
+	(specsWithoutWindfury.includes(player.getSpec()) ||
 		!player.getParty() ||
-		player.getParty()!.getBuffs().windfuryTotem == TristateEffect.TristateEffectMissing,
-});
-export const makeOHImbueInput = makeConsumeInputFactory({
-	consumesFieldName: 'ohImbueId',
-	showWhen: (player: Player<any>) => player.getGear().getEquippedItem(ItemSlot.ItemSlotOffHand)?.item.weaponSpeed !== undefined,
-});
+		player.getParty()!.getBuffs().windfuryTotem == TristateEffect.TristateEffectMissing);
+
+export const offersOHImbue = (player: Player<any>) =>
+	!enhancementOptions(player)?.imbueOh && player.getGear().getEquippedItem(ItemSlot.ItemSlotOffHand)?.item.weaponSpeed !== undefined;
+
+export const makeMHImbueInput = makeConsumeInputFactory({ consumesFieldName: 'mhImbueId', showWhen: offersMHImbue });
+export const makeOHImbueInput = makeConsumeInputFactory({ consumesFieldName: 'ohImbueId', showWhen: offersOHImbue });
 
 ///////////////////////////////////////////////////////////////////////////
 //                               	DRUMS

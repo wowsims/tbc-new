@@ -6,6 +6,7 @@ import (
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/shaman"
+	googleProto "google.golang.org/protobuf/proto"
 )
 
 func RegisterEnhancementShaman() {
@@ -57,9 +58,22 @@ func NewEnhancementShaman(character *core.Character, options *proto.Player) *Enh
 		enh.SelfBuffs.ImbueOH = proto.ShamanImbue_NoImbue
 	}
 
+	enh.dropCoveredStones()
+
 	enh.PseudoStats.CanParry = true
 
 	return enh
+}
+
+// A weapon holds one temporary enchant, so an imbue of the shaman takes the place of a stone or an oil.
+func (enh *EnhancementShaman) dropCoveredStones() {
+	enh.Consumables = googleProto.Clone(enh.Consumables).(*proto.ConsumesSpec)
+	if enh.SelfBuffs.ImbueMH != proto.ShamanImbue_NoImbue {
+		enh.Consumables.MhImbueId = 0
+	}
+	if enh.SelfBuffs.ImbueOH != proto.ShamanImbue_NoImbue {
+		enh.Consumables.OhImbueId = 0
+	}
 }
 
 type EnhancementShaman struct {

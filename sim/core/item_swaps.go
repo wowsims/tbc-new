@@ -420,8 +420,7 @@ func (swap *ItemSwap) swapItem(sim *Simulation, slot proto.ItemSlot, isPrepull b
 			}
 		}
 	case proto.ItemSlot_ItemSlotMainHand:
-		// Feral's concept of Paws is handeled in the druid.go Initialize()
-		// and doesn't need MH swap handling here.
+		// A feral druid swings its paws in a form, so druid.go sets the weapon.
 		if character.AutoAttacks.AutoSwingMelee && !swap.isFeralDruid {
 			character.AutoAttacks.SetMH(character.WeaponFromMainHand())
 		}
