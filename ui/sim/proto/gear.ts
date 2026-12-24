@@ -96,7 +96,7 @@ abstract class BaseGear {
 		// Actually assign the new item.
 		newInternalGear[newSlot] = newItem;
 
-		BaseGear.validateWeaponCombo(newInternalGear, newSlot);
+		if (newItem) BaseGear.validateWeaponCombo(newInternalGear, newSlot);
 
 		return newInternalGear;
 	}
