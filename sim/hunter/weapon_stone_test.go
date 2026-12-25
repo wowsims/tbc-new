@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	sharpeningStone, weightstone           = 29453, 34340
+	sharpeningStone, weightstone           = 23529, 28421
 	slicer, foolsBane, cleaver, sunfuryBow = 28295, 28657, 28308, 28772 // a sword, a mace, an axe and a bow
 )
 

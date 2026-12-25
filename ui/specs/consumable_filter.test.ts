@@ -10,7 +10,7 @@ import {
 	IMBUE_CONFIG_OH,
 } from '@features/settings/model/consumables';
 import { withSelection } from '@features/stat-filters/model/stat_filters';
-import { Class, ConsumableType, Spec } from '@generated/proto/common';
+import { Class, ConsumableType, PotionClass, Spec } from '@generated/proto/common';
 import type { Player } from '@sim/player/player';
 import { Database } from '@sim/proto/database';
 import type { SpecDefinition } from '@sim/spec_config';
@@ -27,12 +27,20 @@ beforeAll(async () => {
 }, 60_000);
 
 const DATABASE_LISTS: Partial<Record<keyof ConsumeConfigs, ConsumableType>> = {
-	potion: ConsumableType.ConsumableTypePotion,
+	offensivePotion: ConsumableType.ConsumableTypePotion,
+	defensivePotion: ConsumableType.ConsumableTypePotion,
+	resourcePotion: ConsumableType.ConsumableTypePotion,
 	flask: ConsumableType.ConsumableTypeFlask,
 	battleElixir: ConsumableType.ConsumableTypeBattleElixir,
 	guardianElixir: ConsumableType.ConsumableTypeGuardianElixir,
 	food: ConsumableType.ConsumableTypeFood,
 	petFood: ConsumableType.ConsumableTypePetFood,
+};
+
+const POTION_CLASSES: Partial<Record<keyof ConsumeConfigs, PotionClass>> = {
+	offensivePotion: PotionClass.PotionClassOffensive,
+	defensivePotion: PotionClass.PotionClassDefensive,
+	resourcePotion: PotionClass.PotionClassResource,
 };
 
 const HAND_LISTS: Partial<Record<keyof ConsumeConfigs, Array<ConsumableStatOption>>> = {
@@ -48,8 +56,10 @@ const HAND_LISTS: Partial<Record<keyof ConsumeConfigs, Array<ConsumableStatOptio
 const listedBySpec = (name: keyof ConsumeConfigs, config: SpecDefinition<any>, player: Player<any>): Array<number> => {
 	const type = DATABASE_LISTS[name];
 	if (type !== undefined) {
+		const potionClass = POTION_CLASSES[name];
 		const ids = Database.getSync()
 			.getConsumablesByTypeAndStats(type, [...(config.consumableStats ?? []), ...config.epStats])
+			.filter(({ potionClasses }) => potionClass === undefined || potionClasses.includes(potionClass))
 			.map(({ id }) => id);
 		return player.getClass() === Class.ClassWarrior || player.getSpec() === Spec.SpecFeralBearDruid ? ids : ids.filter(id => id !== 13442);
 	}

@@ -160,17 +160,34 @@ export const makeConsumableInput = (
 	};
 };
 
+// A consumable picked any number at a time into the spec's extra ids.
+const makeExtraConsumeInput = (itemId: number, showWhen?: (player: Player<any>) => boolean) => {
+	const picked = (player: Player<any>) => player.getConsumes().extraIds.includes(itemId);
+	return {
+		type: 'icon' as const,
+		actionId: ActionId.fromItemId(itemId),
+		states: 2,
+		storeField: CONSUMABLE_PICKER_FIELDS,
+		showWhen: (player: Player<any>) => !showWhen || showWhen(player),
+		getValue: picked,
+		setValue: (player: Player<any>, newValue: boolean) => {
+			const consumes = player.getConsumes();
+			const others = consumes.extraIds.filter(id => id !== itemId);
+			player.setConsumes({ ...consumes, extraIds: newValue ? [...others, itemId] : others });
+		},
+	} satisfies InputHelpers.TypedIconPickerConfig<Player<any>, boolean>;
+};
+
 // A toggle for a consumable that grants one stat. While the filter is unset it is offered when the player's EP weights
 // count that stat.
-const makeStatConsumeInput = (stat: Stat, config: Parameters<typeof makeBooleanConsumeInput>[0]) => {
-	const input = makeBooleanConsumeInput(config);
+const makeStatConsumeInput = (stat: Stat, itemId: number) => {
+	const input = makeExtraConsumeInput(itemId);
 	const relevant = (player: Player<any>) => filterStats(player)?.has(stat) ?? player.getEpWeights().getStat(stat) > 0;
 	return {
 		...input,
-		storeField: CONSUMABLE_PICKER_FIELDS,
 		showWhen: (player: Player<any>) => relevant(player) || input.getValue(player),
 		keptBy: (player: Player<any>, value: boolean) => value && !relevant(player),
-	} satisfies typeof input;
+	} satisfies typeof input & { keptBy: unknown };
 };
 
 ///////////////////////////////////////////////////////////////////////////
@@ -190,24 +207,18 @@ export const EzThroDynamiteTwo = {
 
 export const CrystalCharge = {
 	actionId: ActionId.fromItemId(11566),
-	value: 15239,
+	value: 11566,
 };
 
 export const AdamantiteGrenade = {
 	actionId: ActionId.fromItemId(23737),
-	value: 30217,
+	value: 23737,
 	showWhen: (player: Player<any>) => player.hasProfession(Profession.Engineering),
 };
 
 export const FelIronBomb = {
 	actionId: ActionId.fromItemId(23736),
-	value: 30216,
-	showWhen: (player: Player<any>) => player.hasProfession(Profession.Engineering),
-};
-
-export const GnomishFlameTurrent = {
-	actionId: ActionId.fromItemId(23841),
-	value: 30526,
+	value: 23736,
 	showWhen: (player: Player<any>) => player.hasProfession(Profession.Engineering),
 };
 
@@ -216,20 +227,11 @@ export const EXPLOSIVE_CONFIG: Array<ConsumableStatOption> = [
 	{ ...FelIronBomb, stats: [] },
 	{ ...CrystalCharge, stats: [] },
 	{ ...EzThroDynamiteTwo, stats: [] },
-	// { ...GnomishFlameTurrent, stats: [] }, Excluding this thing for now because it's weird and I don't like it
 ];
 
-export const GoblinSapper = makeBooleanConsumeInput({
-	actionId: ActionId.fromItemId(10646),
-	fieldName: 'goblinSapper',
-	showWhen: (player: Player<any>) => player.hasProfession(Profession.Engineering),
-});
+export const GoblinSapper = makeExtraConsumeInput(10646, (player: Player<any>) => player.hasProfession(Profession.Engineering));
 
-export const SuperSapper = makeBooleanConsumeInput({
-	actionId: ActionId.fromItemId(23827),
-	fieldName: 'superSapper',
-	showWhen: (player: Player<any>) => player.hasProfession(Profession.Engineering),
-});
+export const SuperSapper = makeExtraConsumeInput(23827, (player: Player<any>) => player.hasProfession(Profession.Engineering));
 
 ///////////////////////////////////////////////////////////////////////////
 //                               WEAPON IMBUES
@@ -238,19 +240,19 @@ export const SuperSapper = makeBooleanConsumeInput({
 // Oils
 export const ManaOil = {
 	actionId: ActionId.fromItemId(20748),
-	value: 25123,
+	value: 20748,
 };
 export const BrilWizardOil = {
 	actionId: ActionId.fromItemId(20749),
-	value: 25122,
+	value: 20749,
 };
 export const SupWizardOil = {
 	actionId: ActionId.fromItemId(22522),
-	value: 28017,
+	value: 22522,
 };
 export const BlessedWizardOil = {
 	actionId: ActionId.fromItemId(23123),
-	value: 28898,
+	value: 23123,
 };
 // Stones
 export const AdamantiteSharpeningStone = {
@@ -263,21 +265,21 @@ export const AdamantiteWeightstone = {
 };
 export const ConsecratedSharpeningStone = {
 	actionId: ActionId.fromItemId(23122),
-	value: 28891,
+	value: 23122,
 };
 
 // Rogue Poisons
 export const RogueInstantPoison = {
 	actionId: ActionId.fromItemId(21927),
-	value: 26891,
+	value: 21927,
 };
 export const RogueDeadlyPoison = {
 	actionId: ActionId.fromItemId(22054),
-	value: 27186,
+	value: 22054,
 };
 export const RogueWoundPoison = {
 	actionId: ActionId.fromItemId(22055),
-	value: 27188,
+	value: 22055,
 };
 
 type WeaponOf = (player: Player<any>) => Item | undefined;
@@ -365,50 +367,22 @@ export const PetScrollStr = makeBooleanConsumeInput({
 //                                 SCROLLS
 ///////////////////////////////////////////////////////////////////////////
 
-export const ScrollAgi = makeStatConsumeInput(Stat.StatAgility, {
-	actionId: ActionId.fromItemId(27498),
-	fieldName: 'scrollAgi',
-});
+export const ScrollAgi = makeStatConsumeInput(Stat.StatAgility, 27498);
 
-export const ScrollStr = makeStatConsumeInput(Stat.StatStrength, {
-	actionId: ActionId.fromItemId(27503),
-	fieldName: 'scrollStr',
-});
+export const ScrollStr = makeStatConsumeInput(Stat.StatStrength, 27503);
 
-export const ScrollInt = makeStatConsumeInput(Stat.StatIntellect, {
-	actionId: ActionId.fromItemId(27499),
-	fieldName: 'scrollInt',
-});
+export const ScrollInt = makeStatConsumeInput(Stat.StatIntellect, 27499);
 
-export const ScrollSpi = makeStatConsumeInput(Stat.StatSpirit, {
-	actionId: ActionId.fromItemId(27501),
-	fieldName: 'scrollSpi',
-});
+export const ScrollSpi = makeStatConsumeInput(Stat.StatSpirit, 27501);
 
-export const ScrollArm = makeStatConsumeInput(Stat.StatArmor, {
-	actionId: ActionId.fromItemId(27500),
-	fieldName: 'scrollArm',
-});
+export const ScrollArm = makeStatConsumeInput(Stat.StatArmor, 27500);
 
 ///////////////////////////////////////////////////////////////////////////
 //                            MISCELLANEOUS
 ///////////////////////////////////////////////////////////////////////////
 
-export const NightmareSeed = makeBooleanConsumeInput({
-	actionId: ActionId.fromItemId(22797),
-	fieldName: 'nightmareSeed',
-	showWhen: (player: Player<any>) => player.getPlayerSpec().isTankSpec,
-});
+export const Bloodthistle = makeExtraConsumeInput(22710, (player: Player<any>) => player.getRace() === Race.RaceBloodElf);
 
-export const Bloodthistle = makeBooleanConsumeInput({
-	actionId: ActionId.fromItemId(22710),
-	fieldName: 'bloodthistle',
-	showWhen: (player: Player<any>) => player.getRace() === Race.RaceBloodElf,
-});
-
-export const BoglingRoot = makeStatConsumeInput(Stat.StatAttackPower, {
-	actionId: ActionId.fromItemId(5206),
-	fieldName: 'boglingRoot',
-});
+export const BoglingRoot = makeStatConsumeInput(Stat.StatAttackPower, 5206);
 
 const HAND_TABLES = [CONJURED_OPTIONS, EXPLOSIVE_CONFIG, IMBUE_CONFIG_MH, IMBUE_CONFIG_OH, DRUMS_CONFIG];

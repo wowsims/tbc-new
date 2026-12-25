@@ -30,7 +30,7 @@ export const DefaultOptions = RestorationDruidOptions.create({
 export const DefaultConsumables = ConsumesSpec.create({
 	flaskId: 22853, // Flask of Mighty Restoration
 	foodId: 27666, // Golden Fish Sticks
-	potId: 22832, // Super Mana Potion
+	resourcePotId: 22832, // Super Mana Potion
 });
 
 export const OtherDefaults = {

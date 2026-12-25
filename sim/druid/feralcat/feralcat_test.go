@@ -134,14 +134,14 @@ var DefaultSpecOptions = &proto.Player_FeralCatDruid{
 }
 
 var DefaultConsumables = &proto.ConsumesSpec{
-	PotId:            22838, // Haste Potion
 	BattleElixirId:   22831, // Elixir of Major Agility
 	GuardianElixirId: 32067, // Elixir of Draenic Wisdom
 	FoodId:           27664, // Grilled Mudfish
-	MhImbueId:        34340, // Adamantite Weightstone
-	ConjuredId:       12662, // Demonic Rune
-	SuperSapper:      true,
-	GoblinSapper:     true,
-	ScrollAgi:        true,
-	ScrollStr:        true,
+	MhImbueId:        28421, // Adamantite Weightstone
+	ExtraIds: []int32{
+		27498, // Scroll of Agility V
+		27503, // Scroll of Strength V
+		23827, // Super Sapper Charge
+		10646, // Goblin Sapper Charge
+	},
 }

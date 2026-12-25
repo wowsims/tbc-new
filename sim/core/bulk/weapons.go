@@ -33,10 +33,11 @@ func adjustWeaponImbueID(imbueID int32, weapon *proto.ItemSpec) int32 {
 // AdjustCandidateImbues keeps the MH/OH weapon stone imbues in sync with the candidate's equipped
 // weapon types, mirroring the frontend auto-switch so bulk sim combos use the correct stone.
 func AdjustCandidateImbues(player *proto.Player) {
-	consumables := player.GetConsumables()
-	if consumables == nil {
+	if player.GetConsumables() == nil {
 		return
 	}
+	player.Consumables = core.MigrateConsumes(player.Consumables)
+	consumables := player.Consumables
 	if consumables.MhImbueId == 0 && consumables.OhImbueId == 0 {
 		return
 	}

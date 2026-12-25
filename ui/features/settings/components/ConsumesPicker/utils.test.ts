@@ -2,7 +2,7 @@ import { iconEnumPickerShown, iconEnumValues } from '@features/inputs/components
 import * as ConsumablesInputs from '@features/settings/model/consumables';
 import { withSelection } from '@features/stat-filters/model/stat_filters';
 import { APLRotation } from '@generated/proto/apl';
-import { ConsumableType, ConsumesSpec, ItemSlot, PartyBuffs, Profession, Spec, Stat, TristateEffect, WeaponType } from '@generated/proto/common';
+import { ConsumableType, ConsumesSpec, ItemSlot, PartyBuffs, PotionClass, Profession, Spec, Stat, TristateEffect, WeaponType } from '@generated/proto/common';
 import { Consumable } from '@generated/proto/db';
 import { EnhancementShaman_Options, ShamanImbue } from '@generated/proto/shaman';
 import { UIDatabase, UIItem } from '@generated/proto/ui';
@@ -20,6 +20,7 @@ vi.mock('@sim/workers/worker_pool', async () => (await import('@testing/sim/work
 
 const HASTE_POTION = 22838;
 const MIGHTY_RAGE = 13442;
+const IRONSHIELD = 22849;
 const FLASK_OF_RELENTLESS_ASSAULT = 22854;
 const FLASK_OF_FORTIFICATION = 22851;
 const ELIXIR_OF_MAJOR_STRENGTH = 22824;
@@ -27,12 +28,13 @@ const ELIXIR_OF_MAJOR_DEFENSE = 22834;
 const ROASTED_CLEFTHOOF = 27658;
 const KIBLERS_BITS = 33874;
 
-const consumable = (id: number, type: ConsumableType, granted: Array<Stat>) =>
-	Consumable.create({ id, name: `item ${id}`, type, stats: Array.from({ length: 42 }, (_, stat) => (granted.includes(stat) ? 20 : 0)) });
+const consumable = (id: number, type: ConsumableType, granted: Array<Stat>, potionClasses: Array<PotionClass> = []) =>
+	Consumable.create({ id, name: `item ${id}`, type, potionClasses, stats: Array.from({ length: 42 }, (_, stat) => (granted.includes(stat) ? 20 : 0)) });
 
 const CONSUMABLES = [
-	consumable(HASTE_POTION, ConsumableType.ConsumableTypePotion, [Stat.StatStrength]),
-	consumable(MIGHTY_RAGE, ConsumableType.ConsumableTypePotion, [Stat.StatStrength]),
+	consumable(HASTE_POTION, ConsumableType.ConsumableTypePotion, [Stat.StatStrength], [PotionClass.PotionClassOffensive]),
+	consumable(MIGHTY_RAGE, ConsumableType.ConsumableTypePotion, [Stat.StatStrength], [PotionClass.PotionClassOffensive, PotionClass.PotionClassResource]),
+	consumable(IRONSHIELD, ConsumableType.ConsumableTypePotion, [Stat.StatStrength], [PotionClass.PotionClassDefensive]),
 	consumable(FLASK_OF_RELENTLESS_ASSAULT, ConsumableType.ConsumableTypeFlask, [Stat.StatStrength]),
 	consumable(FLASK_OF_FORTIFICATION, ConsumableType.ConsumableTypeFlask, [Stat.StatDefenseRating]),
 	consumable(ELIXIR_OF_MAJOR_STRENGTH, ConsumableType.ConsumableTypeBattleElixir, [Stat.StatStrength]),
@@ -87,14 +89,16 @@ describe('consumeConfigs', () => {
 			[Spec.SpecFeralBearDruid, [HASTE_POTION, MIGHTY_RAGE]],
 		] as const) {
 			const { player, configs } = await setup(spec);
-			expect(offered(configs.potion, player)).toEqual(potions);
+			expect(offered(configs.offensivePotion, player)).toEqual(potions);
 		}
 	});
 
 	it('binds each picker to its own consumables field', async () => {
 		const { player, configs } = await setup();
 		const fields: Array<[keyof ConsumeConfigs, keyof ConsumesSpec]> = [
-			['potion', 'potId'],
+			['offensivePotion', 'offensivePotId'],
+			['defensivePotion', 'defensivePotId'],
+			['resourcePotion', 'resourcePotId'],
 			['conjured', 'conjuredId'],
 			['flask', 'flaskId'],
 			['battleElixir', 'battleElixirId'],
@@ -123,6 +127,13 @@ describe('consumeConfigs', () => {
 		expect(offered(configs.guardianElixir, player)).toEqual([ELIXIR_OF_MAJOR_DEFENSE]);
 		expect(offered(configs.food, player)).toEqual([ROASTED_CLEFTHOOF]);
 		expect(offered(configs.petFood, player)).toEqual([KIBLERS_BITS]);
+	});
+
+	it('offers a potion in the picker of each of its classes', async () => {
+		const { player, configs } = await setup();
+		expect(offered(configs.offensivePotion, player)).toEqual([HASTE_POTION, MIGHTY_RAGE]);
+		expect(offered(configs.defensivePotion, player)).toEqual([IRONSHIELD]);
+		expect(offered(configs.resourcePotion, player)).toEqual([MIGHTY_RAGE]);
 	});
 
 	it('clears the elixirs for a flask and the flask for an elixir', async () => {
@@ -156,8 +167,8 @@ describe('consumeConfigs', () => {
 
 	it('offers each hand the imbues its weapon takes, and none for a shield, a held item or an empty hand', async () => {
 		const { player, configs } = await setup(Spec.SpecRogue, { epStats: [Stat.StatAttackPower] });
-		const CONSECRATED_STONE = 28891;
-		const POISONS = [26891, 27186, 27188];
+		const CONSECRATED_STONE = 23122;
+		const POISONS = [21927, 22054, 22055];
 		const inHands = (mainHand?: WeaponType, offHand?: WeaponType) => {
 			player.setGear(new Gear(weapons(mainHand, offHand)));
 			return [offered(configs.mhImbue, player), offered(configs.ohImbue, player)];
@@ -253,11 +264,11 @@ describe('the consumables stat filter', () => {
 
 	it('leaves a saved id that no list offers set and unmarked', async () => {
 		const { player, configs } = await setup();
-		player.setConsumes(ConsumesSpec.create({ potId: 1, explosiveId: 1 }));
-		expect(configs.potion.keptBy!(player, 1)).toBe(false);
+		player.setConsumes(ConsumesSpec.create({ offensivePotId: 1, explosiveId: 1 }));
+		expect(configs.offensivePotion.keptBy!(player, 1)).toBe(false);
 		expect(configs.explosive.keptBy!(player, 1)).toBe(false);
 		expect(offered(configs.explosive, player)).not.toContain(1);
-		expect(player.getConsumes()).toEqual(ConsumesSpec.create({ potId: 1, explosiveId: 1 }));
+		expect(player.getConsumes()).toEqual(ConsumesSpec.create({ offensivePotId: 1, explosiveId: 1 }));
 	});
 
 	it('leaves a listed option of a stat the spec only displays alone, and moves the ones of its own stats', async () => {
@@ -283,7 +294,8 @@ describe('the consumables stat filter', () => {
 		showStats([Stat.StatAgility]);
 		expect([ScrollAgi, ScrollStr].map(scroll => scroll.showWhen(player))).toEqual([true, false]);
 
-		player.setConsumes(ConsumesSpec.create({ scrollStr: true }));
+		ScrollStr.setValue(player, true);
+		expect(player.getConsumes()).toEqual(ConsumesSpec.create({ extraIds: [27503] }));
 		expect(ScrollStr.showWhen(player)).toBe(true);
 		expect(ScrollStr.keptBy(player, true)).toBe(true);
 		expect(ScrollAgi.keptBy(player, true)).toBe(false);

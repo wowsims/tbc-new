@@ -62,9 +62,9 @@ export const DefaultConsumables = ConsumesSpec.create({
 	battleElixirId: 22831,
 	guardianElixirId: 32062,
 	foodId: 33872,
-	potId: 22838,
+	offensivePotId: 22838,
 	conjuredId: 7676,
-	ohImbueId: 27186,
+	ohImbueId: 22054, // Deadly Poison VII
 });
 
 export const OtherDefaults = {

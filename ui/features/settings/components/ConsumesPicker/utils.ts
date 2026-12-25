@@ -16,7 +16,8 @@ import {
 	SWAP_IMBUE_CONFIG_MH,
 	SWAP_IMBUE_CONFIG_OH,
 } from '@features/settings/model/consumables';
-import { Class, ConsumableType, Profession, Spec } from '@generated/proto/common';
+import { Class, ConsumableType, PotionClass, Profession, Spec } from '@generated/proto/common';
+import type { Consumable } from '@generated/proto/db';
 import i18n from '@i18n/config';
 import type { Player } from '@sim/player/player';
 import { ActionId } from '@sim/proto/action_id';
@@ -25,7 +26,9 @@ import type { Database } from '@sim/proto/database';
 export type ConsumeConfig = TypedIconEnumPickerConfig<Player<any>, number>;
 
 export interface ConsumeConfigs {
-	potion: ConsumeConfig;
+	offensivePotion: ConsumeConfig;
+	defensivePotion: ConsumeConfig;
+	resourcePotion: ConsumeConfig;
 	conjured: ConsumeConfig;
 	flask: ConsumeConfig;
 	battleElixir: ConsumeConfig;
@@ -47,10 +50,11 @@ const MIGHTY_RAGE_POTION = 13442;
 export const consumeConfigs = (player: Player<any>, db: Database): ConsumeConfigs => {
 	const drinksRagePotions = player.getClass() === Class.ClassWarrior || player.getSpec() === Spec.SpecFeralBearDruid;
 
-	const byType = (type: ConsumableType, options: ConsumableInputOptions) =>
+	const byType = (type: ConsumableType, options: ConsumableInputOptions, includes: (consumable: Consumable) => boolean = () => true) =>
 		makeConsumableInput(
 			db
 				.getConsumablesByType(type)
+				.filter(includes)
 				.filter(({ id }) => id !== MIGHTY_RAGE_POTION || drinksRagePotions)
 				.map(({ id }) => ({ value: id, actionId: ActionId.fromItemId(id) })),
 			databaseRelevance(db, type),
@@ -59,8 +63,13 @@ export const consumeConfigs = (player: Player<any>, db: Database): ConsumeConfig
 	const listed = (table: ReadonlyArray<ConsumableStatOption>, options: ConsumableInputOptions) =>
 		makeConsumableInput(table, listedRelevance(table, player), options);
 
+	const potion = (potionClass: PotionClass, consumesFieldName: 'offensivePotId' | 'defensivePotId' | 'resourcePotId', tooltip: string) =>
+		byType(ConsumableType.ConsumableTypePotion, { consumesFieldName, tooltip }, ({ potionClasses }) => potionClasses.includes(potionClass));
+
 	return {
-		potion: byType(ConsumableType.ConsumableTypePotion, { consumesFieldName: 'potId', tooltip: i18n.t('settings_tab.consumables.potions.combat') }),
+		offensivePotion: potion(PotionClass.PotionClassOffensive, 'offensivePotId', i18n.t('settings_tab.consumables.potions.offensive')),
+		defensivePotion: potion(PotionClass.PotionClassDefensive, 'defensivePotId', i18n.t('settings_tab.consumables.potions.defensive')),
+		resourcePotion: potion(PotionClass.PotionClassResource, 'resourcePotId', i18n.t('settings_tab.consumables.potions.resource')),
 		conjured: listed(CONJURED_OPTIONS, { consumesFieldName: 'conjuredId' }),
 		flask: byType(ConsumableType.ConsumableTypeFlask, { consumesFieldName: 'flaskId' }),
 		battleElixir: byType(ConsumableType.ConsumableTypeBattleElixir, { consumesFieldName: 'battleElixirId' }),

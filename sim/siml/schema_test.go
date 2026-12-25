@@ -388,8 +388,8 @@ func TestSchemaDerivations(t *testing.T) {
 	for _, c := range []struct {
 		message, name, siml, alias, printed, ref string
 	}{
-		{"proto.ConsumesSpec", "pot_id", "pot", "pot_id", "ref", "item"},
-		{"proto.ConsumesSpec", "mhImbue_id", "mh_imbue_id", "", "number", ""},
+		{"proto.ConsumesSpec", "offensive_pot_id", "offensive_pot", "offensive_pot_id", "ref", "item"},
+		{"proto.ConsumesSpec", "mhImbue_id", "mh_imbue", "mh_imbue_id", "ref", "item"},
 		{"proto.ConsumesSpec", "potions", "potions", "", "ref", "item"},
 		{"proto.ItemSpec", "id", "id", "", "ref", "item"},
 		{"proto.ItemSpec", "enchant", "enchant", "", "ref", "enchant"},

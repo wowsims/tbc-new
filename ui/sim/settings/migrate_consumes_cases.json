@@ -1,0 +1,105 @@
+[
+	{
+		"name": "a warrior's default of the live site",
+		"saved": {
+			"potId": 22838,
+			"flaskId": 22854,
+			"foodId": 27658,
+			"conjuredId": 22788,
+			"explosiveId": 30217,
+			"superSapper": true,
+			"goblinSapper": true,
+			"ohImbueId": 29453,
+			"scrollAgi": true,
+			"scrollStr": true
+		},
+		"migrated": {
+			"offensivePotId": 22838,
+			"flaskId": 22854,
+			"foodId": 27658,
+			"conjuredId": 22788,
+			"explosiveId": 23737,
+			"ohImbueId": 23529,
+			"extraIds": [27498, 27503, 23827, 10646]
+		}
+	},
+	{
+		"name": "a caster's, with both elixirs, the drums and the race's herb",
+		"saved": {
+			"potId": 22832,
+			"battleElixirId": 28103,
+			"guardianElixirId": 32067,
+			"drumsId": "LesserDrumsOfBattle",
+			"mhImbueId": 25122,
+			"scrollInt": true,
+			"scrollSpi": true,
+			"bloodthistle": true
+		},
+		"migrated": {
+			"resourcePotId": 22832,
+			"battleElixirId": 28103,
+			"guardianElixirId": 32067,
+			"drumsId": "LesserDrumsOfBattle",
+			"mhImbueId": 20749,
+			"extraIds": [27499, 27501, 22710]
+		}
+	},
+	{
+		"name": "a hunter's, with the pet's food and scrolls and the swap weapons' stones",
+		"saved": {
+			"petFoodId": 33874,
+			"petScrollAgi": true,
+			"petScrollStr": true,
+			"mhImbueId": 34340,
+			"swapMhImbueId": 28891,
+			"swapOhImbueId": 29453,
+			"explosiveId": 15239,
+			"boglingRoot": true
+		},
+		"migrated": {
+			"petFoodId": 33874,
+			"petScrollAgi": true,
+			"petScrollStr": true,
+			"mhImbueId": 28421,
+			"swapMhImbueId": 23122,
+			"swapOhImbueId": 23529,
+			"explosiveId": 11566,
+			"extraIds": [5206]
+		}
+	},
+	{
+		"name": "a tank's, whose Nightmare Seed toggle did nothing",
+		"saved": { "potId": 22849, "conjuredId": 22105, "nightmareSeed": true, "scrollArm": true, "explosiveId": 30216 },
+		"migrated": { "defensivePotId": 22849, "conjuredId": 22105, "explosiveId": 23736, "extraIds": [27500] }
+	},
+	{
+		"name": "a rogue's poisons",
+		"saved": { "mhImbueId": 26891, "ohImbueId": 27186, "swapMhImbueId": 27188, "explosiveId": 18588 },
+		"migrated": { "mhImbueId": 21927, "ohImbueId": 22054, "swapMhImbueId": 22055, "explosiveId": 18588 }
+	},
+	{
+		"name": "the other oils, and the flame turret that never worked",
+		"saved": { "mhImbueId": 25123, "ohImbueId": 28017, "swapMhImbueId": 28898, "explosiveId": 30526 },
+		"migrated": { "mhImbueId": 20748, "ohImbueId": 22522, "swapMhImbueId": 23123 }
+	},
+	{ "name": "a sleep potion, which is gone", "saved": { "potId": 22836 }, "migrated": {} },
+	{
+		"name": "today's consumes, which stay as they are",
+		"saved": {
+			"offensivePotId": 22838,
+			"resourcePotId": 22832,
+			"explosiveId": 23737,
+			"mhImbueId": 23529,
+			"foodId": 29453,
+			"extraIds": [27498, 23827]
+		},
+		"migrated": {
+			"offensivePotId": 22838,
+			"resourcePotId": 22832,
+			"explosiveId": 23737,
+			"mhImbueId": 23529,
+			"foodId": 29453,
+			"extraIds": [27498, 23827]
+		}
+	}
+]

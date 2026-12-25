@@ -135,6 +135,7 @@ import {
 	mathOperatorFieldConfig,
 	minIcdInput,
 	placeholderNameFieldConfig,
+	potionSlotFieldConfig,
 	reactionTimeCheckbox,
 	statTypeFieldConfig,
 	stringFieldConfig,
@@ -1245,7 +1246,7 @@ export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImpl
 		shortDescription: i18n.t('rotation_tab.apl.values.selected_potion.tooltip'),
 		newValue: APLValueSelectedPotion.create,
 		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
-		fields: [actionIdFieldConfig('potionId', 'potions')],
+		fields: [actionIdFieldConfig('potionId', 'potions'), potionSlotFieldConfig('slot')],
 	}),
 	selectedConjured: inputBuilder({
 		label: i18n.t('rotation_tab.apl.values.selected_conjured.label'),

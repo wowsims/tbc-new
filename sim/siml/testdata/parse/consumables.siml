@@ -2,13 +2,13 @@ siml 1
 spec hunter
 
 consumables:
-  pot major_frenzy_potion
+  offensive_pot major_frenzy_potion
   flask flask_of_the_titans
   food swiftstrike_steak
   conjured demonic_rune
-  explosive_id 30217
-  mh_imbue_id 29453
+  explosive ez_thro_dynamite_ii
+  mh_imbue elemental_sharpening_stone
   potions major_frenzy_potion, major_mana_potion
-  goblin_sapper, scroll_str
+  extra goblin_sapper_charge, scroll_of_strength_iv
   battle_elixir elixir_of_the_mongoose
   guardian_elixir greater_mageblood_elixir

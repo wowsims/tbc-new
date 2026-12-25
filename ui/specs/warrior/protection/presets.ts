@@ -91,11 +91,12 @@ export const DefaultConsumables = ConsumesSpec.create({
 	flaskId: undefined,
 	battleElixirId: 22831,
 	guardianElixirId: 9088,
-	potId: 22849,
-	nightmareSeed: true,
-	scrollStr: true,
-	scrollAgi: true,
-	scrollArm: true,
+	defensivePotId: 22849,
+	extraIds: [
+		27498, // Scroll of Agility V
+		27503, // Scroll of Strength V
+		27500, // Scroll of Protection V
+	],
 });
 
 export const OtherDefaults: Partial<SimUIOtherDefaults> = {

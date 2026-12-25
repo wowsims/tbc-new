@@ -267,16 +267,18 @@ export const DefaultConsumables = ConsumesSpec.create({
 	battleElixirId: 22831, // Elixir of Major Agility
 	guardianElixirId: 22840, // Elixir of Major Mageblood
 	foodId: 27659, // Warp Burger
-	potId: 22838, // Haste Potion
+	offensivePotId: 22838, // Haste Potion
 	conjuredId: 12662,
-	explosiveId: 30217,
+	explosiveId: 23737, // Adamantite Grenade
 	petFoodId: 33874, // Kibler's Bits
 	petScrollAgi: true,
 	petScrollStr: true,
-	superSapper: true,
-	goblinSapper: true,
-	scrollAgi: true,
-	scrollStr: true,
+	extraIds: [
+		27498, // Scroll of Agility V
+		27503, // Scroll of Strength V
+		23827, // Super Sapper Charge
+		10646, // Goblin Sapper Charge
+	],
 });
 
 export const OtherDefaults = {

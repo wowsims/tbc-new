@@ -64,6 +64,7 @@ import { Raid } from '../raid/raid';
 import { CONJURED_CONFIG, relevantConsumableOptions } from '../settings/conjured';
 import { isEnchantRelevantFor } from '../settings/enchant_relevance';
 import { ItemSwapSettings } from '../settings/item_swap_settings';
+import { migrateConsumes } from '../settings/migrate_consumes';
 import { shamanImbue } from '../settings/shaman_imbue';
 import { Sim, type StatWeightsOptions } from '../sim';
 import { batch } from '../state/batch';
@@ -1602,6 +1603,13 @@ export class Player<SpecType extends Spec> {
 						consumables.swapOhImbueId = consumables.ohImbueId;
 					}
 
+					return oldProto;
+				},
+			],
+			[
+				17,
+				(oldProto: PlayerProto) => {
+					if (oldProto.consumables) oldProto.consumables = migrateConsumes(oldProto.consumables);
 					return oldProto;
 				},
 			],

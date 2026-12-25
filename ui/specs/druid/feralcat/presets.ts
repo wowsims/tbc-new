@@ -72,16 +72,18 @@ export const P5_GEARSET = PresetUtils.makePresetGear('BiS', P5Gear, { phase: Pha
 export const DefaultOptions = FeralDruidOptions.create({});
 
 export const DefaultConsumables = ConsumesSpec.create({
-	potId: 22838, // Haste Potion
+	offensivePotId: 22838, // Haste Potion
 	battleElixirId: 22831, // Elixir of Major Agility
 	guardianElixirId: 32067, // Elixir of Draenic Wisdom
 	foodId: 27664, // Grilled Mudfish (+20 Agility)
-	mhImbueId: 34340, // Adamantite Weightstone
+	mhImbueId: 28421, // Adamantite Weightstone
 	conjuredId: 12662, // Demonic Rune
-	superSapper: true,
-	goblinSapper: true,
-	scrollAgi: true,
-	scrollStr: true,
+	extraIds: [
+		27498, // Scroll of Agility V
+		27503, // Scroll of Strength V
+		23827, // Super Sapper Charge
+		10646, // Goblin Sapper Charge
+	],
 });
 
 export const OtherDefaults = {

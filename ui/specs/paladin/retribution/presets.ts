@@ -131,15 +131,17 @@ export const DefaultOptions = RetributionPaladinOptions.create({
 });
 
 export const DefaultConsumables = ConsumesSpec.create({
-	potId: 22838,
+	offensivePotId: 22838,
 	flaskId: 22854,
 	foodId: 27658,
 	conjuredId: 12662,
-	superSapper: true,
-	goblinSapper: true,
-	scrollAgi: true,
-	scrollStr: true,
-	explosiveId: 30217,
+	extraIds: [
+		27498, // Scroll of Agility V
+		27503, // Scroll of Strength V
+		23827, // Super Sapper Charge
+		10646, // Goblin Sapper Charge
+	],
+	explosiveId: 23737, // Adamantite Grenade
 });
 
 export const DefaultRaidBuffs = RaidBuffs.create({

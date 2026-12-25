@@ -39,14 +39,16 @@ export const DefaultDebuffs = Debuffs.create({
 });
 
 export const DefaultConsumables = ConsumesSpec.create({
-	potId: 22838,
+	offensivePotId: 22838,
 	flaskId: 22854,
 	foodId: 27658,
 	conjuredId: 22788,
-	explosiveId: 30217,
-	superSapper: true,
-	goblinSapper: true,
-	ohImbueId: 29453,
-	scrollAgi: true,
-	scrollStr: true,
+	explosiveId: 23737, // Adamantite Grenade
+	extraIds: [
+		27498, // Scroll of Agility V
+		27503, // Scroll of Strength V
+		23827, // Super Sapper Charge
+		10646, // Goblin Sapper Charge
+	],
+	ohImbueId: 23529, // Adamantite Sharpening Stone
 });

@@ -91,8 +91,8 @@ export const DefaultConsumables = ConsumesSpec.create({
 	flaskId: 22866, // Flask of Pure Death
 	foodId: 27657, // Blackened Basilisk
 	conjuredId: 12662, // Demonic Rune
-	mhImbueId: 28017, // Superior Wizard Oil
-	potId: 22839, // Destruction Potion
+	mhImbueId: 22522, // Superior Wizard Oil
+	offensivePotId: 22839, // Destruction Potion
 });
 
 export const DefaultRaidBuffs = RaidBuffs.create({

@@ -407,7 +407,7 @@ func TestBulkSimReforgeOptimizerStatConstraintSource(t *testing.T) {
 // The gem optimizer solves a candidate with the stone that fits its weapon, as its sim does. A Weightstone gives ranged
 // crit and a Sharpening Stone does not, so the equipped weapon's stone would put the solve's ranged crit off.
 func TestBulkSimReforgeOptimizerFitsTheWeaponStone(t *testing.T) {
-	const dagger, fistWeapon, sharpeningStone, weightstone = 28572, 27846, 29453, 34340
+	const dagger, fistWeapon, sharpeningStone, weightstone = 28572, 27846, 23529, 28421
 	gear := func(mainHand int32) *proto.EquipmentSpec {
 		items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
 		for i := range items {

@@ -111,15 +111,16 @@ export const DefaultConsumables = ConsumesSpec.create({
 	battleElixirId: 22831, // Elixir of Major Agility
 	guardianElixirId: 9088, // Gift of Arthas
 	foodId: 27667, // Spicy Crawdad
-	potId: 22849, // Ironshield Potion
+	defensivePotId: 22849, // Ironshield Potion
 	conjuredId: 22105, // Healthstone
-	mhImbueId: 34340, // Adamantite Weightstone
-	goblinSapper: true,
-	superSapper: true,
-	scrollAgi: true,
-	scrollStr: true,
-	scrollArm: true,
-	nightmareSeed: true,
+	mhImbueId: 28421, // Adamantite Weightstone
+	extraIds: [
+		27498, // Scroll of Agility V
+		27503, // Scroll of Strength V
+		27500, // Scroll of Protection V
+		23827, // Super Sapper Charge
+		10646, // Goblin Sapper Charge
+	],
 });
 
 export const OtherDefaults: Partial<SimUIOtherDefaults> = {

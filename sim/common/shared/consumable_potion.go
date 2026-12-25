@@ -139,10 +139,14 @@ func RegisterOnUseConsumable(character *core.Character, consumable core.Consumab
 
 	var uses []func(sim *core.Simulation)
 	mcd := core.MajorCooldown{}
+	var buff *core.StatBuffAura
 	if parts.buffs {
-		mcd.BuffAura = character.NewTemporaryStatsAura(consumable.Name, actionID, consumable.Stats, row.Duration())
-		mcd.Type = mcd.BuffAura.InferCDType()
-		uses = append(uses, mcd.BuffAura.Activate)
+		buff = character.NewTemporaryStatsAura(consumable.Name, actionID, consumable.Stats, row.Duration())
+		mcd.Type = buff.InferCDType()
+		uses = append(uses, buff.Activate)
+		if potion {
+			mcd.BuffAura = buff
+		}
 	}
 	for _, debuff := range parts.triggered {
 		aura := character.GetOrRegisterAura(spelldata.AuraConfig(debuff, spelldata.Label(fmt.Sprintf("%s Debuff (%d)", consumable.Name, debuff.ID))))
@@ -161,10 +165,10 @@ func RegisterOnUseConsumable(character *core.Character, consumable core.Consumab
 		gains = append(gains, gain)
 		uses = append(uses, gain.apply)
 		switch {
-		case gain.resource == proto.ResourceType_ResourceTypeMana && mcd.Type != core.CooldownTypeSurvival:
-			mcd.Type = core.CooldownTypeMana
-		case gain.resource == proto.ResourceType_ResourceTypeHealth:
+		case gain.resource == proto.ResourceType_ResourceTypeHealth || mcd.Type == core.CooldownTypeSurvival:
 			mcd.Type = core.CooldownTypeSurvival
+		case gain.resource == proto.ResourceType_ResourceTypeMana:
+			mcd.Type = core.CooldownTypeMana
 		default:
 			mcd.Type = core.CooldownTypeDPS
 		}
@@ -175,6 +179,7 @@ func RegisterOnUseConsumable(character *core.Character, consumable core.Consumab
 		Flags:    core.SpellFlagNoOnCastComplete | core.SpellFlagAPL,
 		Cast:     ConsumableCast(character, itemEffect, row),
 	}
+	sharedCD := config.Cast.SharedCD.Duration
 	switch {
 	case potion:
 		// Encounter only, so the prepull takes the potion placeholders instead of one potion, which keeps
@@ -184,7 +189,6 @@ func RegisterOnUseConsumable(character *core.Character, consumable core.Consumab
 		config.Flags |= core.SpellFlagConjured
 		config.Cast.SharedCD.Duration = time.Minute * 2
 	}
-	sharedCD := config.Cast.SharedCD.Duration
 	config.ApplyEffects = func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
 		for _, use := range uses {
 			use(sim)
@@ -196,8 +200,8 @@ func RegisterOnUseConsumable(character *core.Character, consumable core.Consumab
 	}
 
 	spell := character.RegisterSpell(config)
-	if mcd.BuffAura != nil {
-		spell.RelatedSelfBuff = mcd.BuffAura.Aura
+	if buff != nil {
+		spell.RelatedSelfBuff = buff.Aura
 	}
 	if potion && !character.IsPickedPotion(consumable.Id) {
 		return spell

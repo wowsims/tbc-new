@@ -729,35 +729,32 @@ func (s *specBuild) gearBuilds(src *sources) []*build {
 	return builds
 }
 
-// A build for each potion, conjured item, flask and elixir, and one build with every consumable flag on (scrolls,
-// sappers, herbs) and the last drums. Food only adds stats. TBC's explosive and imbue fields hold the spell the sim
-// casts, not the item, so no consumable row sets them.
+// The builds with the database's consumables, all of them as extra ids. Of an exclusive group a build applies only the
+// first, so each member of a group is in a build of its own. The last one has every consumable flag on and the last
+// drums.
 func (s *specBuild) consumableBuilds(src *sources) []*build {
-	var builds []*build
+	var specs []*proto.ConsumesSpec
+	inGroup := map[string]int{}
 	for _, cons := range src.consumables {
-		c := &proto.ConsumesSpec{}
-		switch cons.Type {
-		case proto.ConsumableType_ConsumableTypePotion:
-			c.PotId, c.Potions = cons.Id, []int32{cons.Id}
-		case proto.ConsumableType_ConsumableTypeConjured:
-			c.ConjuredId, c.ConjuredItems = cons.Id, []int32{cons.Id}
-		case proto.ConsumableType_ConsumableTypeFlask:
-			c.FlaskId = cons.Id
-		case proto.ConsumableType_ConsumableTypeBattleElixir:
-			c.BattleElixirId = cons.Id
-		case proto.ConsumableType_ConsumableTypeGuardianElixir:
-			c.GuardianElixirId = cons.Id
-		default:
-			continue
+		n := 0
+		if cons.GroupKey != "" {
+			n = inGroup[cons.GroupKey]
+			inGroup[cons.GroupKey]++
 		}
-		player := googleClone(s.source)
-		player.Consumables = c
-		builds = append(builds, &build{spec: s, player: player, source: fmt.Sprintf("consumable %d (%s)", cons.Id, cons.Name)})
+		if n == len(specs) {
+			specs = append(specs, &proto.ConsumesSpec{})
+		}
+		specs[n].ExtraIds = append(specs[n].ExtraIds, cons.Id)
 	}
-	player := googleClone(s.source)
-	player.Consumables = &proto.ConsumesSpec{}
-	enableFlags(player.Consumables.ProtoReflect())
-	builds = append(builds, &build{spec: s, player: player, source: "consumable flags"})
+	flags := &proto.ConsumesSpec{}
+	enableFlags(flags.ProtoReflect())
+	var builds []*build
+	for _, consumes := range append(specs, flags) {
+		player := googleClone(s.source)
+		player.Consumables = consumes
+		player.Profession1 = proto.Profession_Engineering // Most explosives need it.
+		builds = append(builds, &build{spec: s, player: player, source: fmt.Sprintf("consumables %d", len(builds))})
+	}
 	return builds
 }
 

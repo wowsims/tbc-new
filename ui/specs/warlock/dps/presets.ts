@@ -116,9 +116,9 @@ export const DefaultConsumables = ConsumesSpec.create({
 	flaskId: 22866, // Flask of Pure Death
 	foodId: 27657, // Blackened Basilisk
 	conjuredId: 12662, // Demonic Rune
-	mhImbueId: 25122, // Brilliant Wizard Oil
-	potId: 22839, // Destruction Potion
-	explosiveId: 30217,
+	mhImbueId: 20749, // Brilliant Wizard Oil
+	offensivePotId: 22839, // Destruction Potion
+	explosiveId: 23737, // Adamantite Grenade
 	petScrollAgi: true,
 	petScrollStr: true,
 });

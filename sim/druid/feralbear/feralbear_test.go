@@ -127,15 +127,14 @@ var DefaultSpecOptions = &proto.Player_FeralBearDruid{
 }
 
 var DefaultConsumables = &proto.ConsumesSpec{
-	PotId:            22849, // Ironshield Potion
 	BattleElixirId:   22831, // Elixir of Major Agility
 	GuardianElixirId: 9088,  // Gift of Arthas
 	FoodId:           27667, // Spicy Crawdad
-	ConjuredId:       22105, // Healthstone
-	SuperSapper:      true,
-	GoblinSapper:     true,
-	ScrollAgi:        true,
-	ScrollStr:        true,
-	ScrollArm:        true,
-	NightmareSeed:    true,
+	ExtraIds: []int32{
+		27498, // Scroll of Agility V
+		27503, // Scroll of Strength V
+		27500, // Scroll of Protection V
+		23827, // Super Sapper Charge
+		10646, // Goblin Sapper Charge
+	},
 }

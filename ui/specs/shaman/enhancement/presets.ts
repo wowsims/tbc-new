@@ -143,16 +143,18 @@ export const OtherDefaults = {
 };
 
 export const DefaultConsumables = ConsumesSpec.create({
-	potId: 22838, // Haste Potion
+	offensivePotId: 22838, // Haste Potion
 	flaskId: 22854, // Flask of Relentless Assault
 	foodId: 27658, // Roasted Clefthoof
 	drumsId: Drums.LesserDrumsOfBattle,
 	conjuredId: 22788,
-	explosiveId: 30217,
-	superSapper: true,
-	goblinSapper: true,
-	scrollAgi: true,
-	scrollStr: true,
+	explosiveId: 23737, // Adamantite Grenade
+	extraIds: [
+		27498, // Scroll of Agility V
+		27503, // Scroll of Strength V
+		23827, // Super Sapper Charge
+		10646, // Goblin Sapper Charge
+	],
 });
 
 export const DefaultPartyBuffs = PartyBuffs.create({

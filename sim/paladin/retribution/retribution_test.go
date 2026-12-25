@@ -56,13 +56,13 @@ func retributionSuite() core.CharacterSuiteConfig {
 }
 
 var DefaultConsumables = &proto.ConsumesSpec{
-	PotId:        22838,
-	FlaskId:      22854,
-	FoodId:       27658,
-	ConjuredId:   12662,
-	SuperSapper:  true,
-	GoblinSapper: true,
-	ScrollAgi:    true,
-	ScrollStr:    true,
-	ExplosiveId:  30217,
+	FlaskId: 22854,
+	FoodId:  27658,
+	ExtraIds: []int32{
+		27498, // Scroll of Agility V
+		27503, // Scroll of Strength V
+		23827, // Super Sapper Charge
+		10646, // Goblin Sapper Charge
+	},
+	ExplosiveId: 23737, // Adamantite Grenade
 }

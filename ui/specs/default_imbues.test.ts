@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 
 const PRESETS = import.meta.glob<{ DefaultConsumables?: ConsumesSpec }>('./*/*/presets.ts', { eager: true });
 
-// The sim knows an imbue by the spell that puts it on the weapon. An item id does nothing.
+// The sim knows an imbue by its item. The id of the spell that puts it on the weapon does nothing.
 it("names imbues the pickers offer in every spec's default consumables", () => {
 	const offered = [...IMBUE_CONFIG_MH, ...IMBUE_CONFIG_OH].map(({ value }) => value);
 	const unknown = Object.entries(PRESETS).flatMap(([file, { DefaultConsumables: consumes }]) =>

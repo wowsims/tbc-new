@@ -78,16 +78,15 @@ var DefaultOptions = &proto.Player_ProtectionWarrior{
 var DefaultProtectionTalents = "35000301302-03-0055511033001101501351"
 
 var DefaultConsumables = &proto.ConsumesSpec{
-	PotId:            22849,
-	FoodId:           27667,
-	ConjuredId:       22105,
-	ExplosiveId:      30217,
-	SuperSapper:      true,
-	OhImbueId:        29453,
-	ScrollAgi:        true,
-	ScrollStr:        true,
-	ScrollArm:        true,
+	FoodId:      27667,
+	ExplosiveId: 23737, // Adamantite Grenade
+	ExtraIds: []int32{
+		27498, // Scroll of Agility V
+		27503, // Scroll of Strength V
+		27500, // Scroll of Protection V
+		23827, // Super Sapper Charge
+	},
+	OhImbueId:        23529, // Adamantite Sharpening Stone
 	BattleElixirId:   22831,
 	GuardianElixirId: 9088,
-	NightmareSeed:    true,
 }

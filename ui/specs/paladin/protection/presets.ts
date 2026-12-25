@@ -124,16 +124,17 @@ export const DefaultOptions = ProtectionPaladinOptions.create({
 export const DefaultConsumables = ConsumesSpec.create({
 	flaskId: 22861, // Flask of Blinding Light
 	foodId: 27657, // Blackened Basilisk
-	potId: 22849, // Ironshield Potion
+	defensivePotId: 22849, // Ironshield Potion
 	conjuredId: 12662, // Dark Rune
-	mhImbueId: 28017,
-	explosiveId: 30217,
-	superSapper: true,
-	goblinSapper: true,
-	nightmareSeed: true,
-	scrollStr: true,
-	scrollAgi: true,
-	scrollArm: true,
+	mhImbueId: 22522, // Superior Wizard Oil
+	explosiveId: 23737, // Adamantite Grenade
+	extraIds: [
+		27498, // Scroll of Agility V
+		27503, // Scroll of Strength V
+		27500, // Scroll of Protection V
+		23827, // Super Sapper Charge
+		10646, // Goblin Sapper Charge
+	],
 });
 
 export const DefaultRaidBuffs = RaidBuffs.create({

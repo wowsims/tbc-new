@@ -31,7 +31,7 @@ message ProtoVersion {
 	// protos need to define an api_version field so that the UI code knows
 	// to up-convert these protos to the new format whenever api_version is
 	// missing (0) or lower than current_version_number.
-	option (current_version_number) = 16;
+	option (current_version_number) = 17;
 
 	// The actual field value is only used within unit tests.
 	int32 saved_version_number = 1;
@@ -596,36 +596,45 @@ message Debuffs {
 }
 
 message ConsumesSpec {
-	int32 pot_id = 1;
 	int32 flask_id = 2;
 	int32 battle_elixir_id = 3;
 	int32 guardian_elixir_id = 4;
 	int32 food_id = 5;
 	int32 conjured_id = 6;
 	int32 explosive_id = 7;
-	bool superSapper = 8;
-	bool goblinSapper = 9;
-	bool bloodthistle = 24;
-	bool bogling_root = 25;
+	// The potion picked for each class of potion. They share one cooldown.
+	int32 resource_pot_id = 29;
+	int32 defensive_pot_id = 30;
+	int32 offensive_pot_id = 31;
+	// Consumables picked any number at a time: scrolls, sappers, herbs.
+	repeated int32 extra_ids = 28;
+	// The stone, oil or poison on each weapon.
 	int32 mhImbue_id = 10;
 	int32 ohImbue_id = 11;
-	// The stone, oil or poison on each weapon of the item swap set.
+	// The same for the weapons of the item swap set.
 	int32 swap_mh_imbue_id = 26;
 	int32 swap_oh_imbue_id = 27;
 	Drums drums_id = 12;
-	bool scroll_agi = 13;
-	bool scroll_str = 14;
-	bool scroll_int = 15;
-	bool scroll_spi = 16;
-	bool scroll_arm = 17;
 	bool pet_scroll_agi = 18;
 	bool pet_scroll_str = 19;
-	bool nightmare_seed = 20;
 	int32 pet_food_id = 21;
 	// Contains all available potions
 	repeated int32 potions = 22;
 	// Contains all available conjured items
 	repeated int32 conjured_items = 23;
+
+	// Settings from before version 17 hold these. Only the migration reads them.
+	int32 pot_id = 1 [deprecated = true];
+	bool superSapper = 8 [deprecated = true];
+	bool goblinSapper = 9 [deprecated = true];
+	bool scroll_agi = 13 [deprecated = true];
+	bool scroll_str = 14 [deprecated = true];
+	bool scroll_int = 15 [deprecated = true];
+	bool scroll_spi = 16 [deprecated = true];
+	bool scroll_arm = 17 [deprecated = true];
+	bool nightmare_seed = 20 [deprecated = true];
+	bool bloodthistle = 24 [deprecated = true];
+	bool bogling_root = 25 [deprecated = true];
 }
 
 enum MobType {
@@ -835,11 +844,14 @@ enum OtherAction {
 	OtherActionRefund = 8; // Refund of a resource like Energy or Rage, when the ability didn't land.
 	OtherActionDamageTaken = 9; // Indicates damage taken; used for rage gen.
 	OtherActionHealingModel = 12; // Indicates healing received from healing model.
-	OtherActionPotion = 17; // Used by APL to generically refer to either the prepull or combat potion.
+	OtherActionPotion = 17; // Used by APL to refer to the picked potion: the offensive one, else the resource, else the defensive one.
 	OtherActionMove = 20; // Used by movement to be able to show it in timeline
 	OtherActionPrepull = 21; // Indicated prepull specific action
 	OtherActionEncounterStart = 22; // Indicated resources gained or lost at the start of an encounter
 	OtherActionItemSwap = 23; // Used by APL to show current swap set
+	OtherActionResourcePotion = 24; // Used by APL to refer to the potion picked for each class
+	OtherActionDefensivePotion = 25;
+	OtherActionOffensivePotion = 26;
 }
 
 message ActionID {

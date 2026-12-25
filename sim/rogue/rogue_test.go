@@ -62,11 +62,9 @@ var DefaultOptions = &proto.Player_Rogue{
 var DefaultTalents = "00532012502-023305200005015002321151"
 
 var DefaultConsumables = &proto.ConsumesSpec{
-	FlaskId:    22854,
-	FoodId:     33872,
-	PotId:      22838,
-	ConjuredId: 7676,
-	OhImbueId:  27186,
+	FlaskId:   22854,
+	FoodId:    33872,
+	OhImbueId: 22054, // Deadly Poison VII
 }
 
 // Dirty Deeds follows the target of each rogue spell: it counts once a spell is cast at a target below 35% health.

@@ -98,14 +98,14 @@ var DefaultConsumables = &proto.ConsumesSpec{
 	BattleElixirId:   22831, // Elixir of Major Agility
 	GuardianElixirId: 22840, // Elixir of Major Mageblood
 	FoodId:           27659, // Warp Burger
-	PotId:            22838, // Haste Potion
-	ConjuredId:       12662, // Demonic Rune
-	ExplosiveId:      30217, // Adamantite Grenade
+	ExplosiveId:      23737, // Adamantite Grenade
 	PetFoodId:        33874, // Kibler's Bits
 	PetScrollAgi:     true,
 	PetScrollStr:     true,
-	SuperSapper:      true,
-	GoblinSapper:     true,
-	ScrollAgi:        true,
-	ScrollStr:        true,
+	ExtraIds: []int32{
+		27498, // Scroll of Agility V
+		27503, // Scroll of Strength V
+		23827, // Super Sapper Charge
+		10646, // Goblin Sapper Charge
+	},
 }
