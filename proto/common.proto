@@ -771,10 +771,19 @@ enum ConsumableType {
 	ConsumableTypePetFood = 9;
 	ConsumableTypeOther = 10;
 	ConsumableTypeHerb = 11;
+	// A healthstone, rune or tea: its on-use shares conjured category 1153.
+	ConsumableTypeConjured = 12;
+	ConsumableTypeBandage = 13;
+	ConsumableTypeDevice = 14;
 }
 
-
-
+// What a potion does, which picks the APL placeholder it fills. A potion can be of several classes.
+enum PotionClass {
+	PotionClassUnknown = 0;
+	PotionClassResource = 1; // Restores mana, rage or energy, or buffs only mana regen.
+	PotionClassDefensive = 2; // Heals, absorbs, or buffs armor, avoidance, health or a resistance.
+	PotionClassOffensive = 3; // Buffs anything else, such as spell power or attack power, or deals damage.
+}
 
 // Extra enum for describing which items are eligible for an enchant, when
 // ItemType alone is not enough.
