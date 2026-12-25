@@ -1527,8 +1527,8 @@ dps_results: {
 dps_results: {
  key: "TestDpsWarrior-Average-Default"
  value: {
-  dps: 2121.26236
-  tps: 1121.571
+  dps: 2121.32395
+  tps: 1121.60118
   dtps: 4.79845
  }
 }

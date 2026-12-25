@@ -263,8 +263,8 @@ dps_results: {
 dps_results: {
  key: "TestHunter-AllItems-Beast-tamer'sShoulders-30892"
  value: {
-  dps: 3476.52448
-  tps: 1694.9316
+  dps: 3476.62038
+  tps: 1694.99873
   dtps: 8.16306
  }
 }
@@ -1720,8 +1720,8 @@ dps_results: {
 dps_results: {
  key: "TestHunter-Average-Default"
  value: {
-  dps: 3452.81829
-  tps: 1718.11999
+  dps: 3452.803
+  tps: 1718.11511
   dtps: 7.94615
  }
 }
