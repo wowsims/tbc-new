@@ -4,6 +4,7 @@ import i18n from '@i18n/config';
 import { LOCAL_STORAGE_PREFIX } from '@sim/constants/other';
 import { useSimHost } from '@sim/context/SimHostContext';
 import { useDisplayMetrics } from '@sim/hooks/useDisplayMetrics';
+import { useSimReady } from '@sim/hooks/useSimReady';
 import { SimResult } from '@sim/proto/sim_result';
 import { subscribeSimSettingsChange } from '@sim/state/subscriptions';
 import { isDevMode } from '@sim/utils/env';
@@ -136,6 +137,7 @@ export interface DetailedResultsProps {
 
 export const DetailedResults = ({ resultsManager }: DetailedResultsProps) => {
 	const host = useSimHost();
+	const ready = useSimReady();
 	const sim = host.sim;
 	const resultsEmitter = host.resultChannel;
 
@@ -272,7 +274,7 @@ export const DetailedResults = ({ resultsManager }: DetailedResultsProps) => {
 				activeId={activeId}
 				onActiveIdChange={setActiveId}
 				hasResults={hasResults}
-				iterationDisabled={host.disabled}
+				iterationDisabled={host.disabled || !ready}
 				deathDisabled={deathDisabled}
 				onSimulateIteration={() => {
 					trackEvent({ action: 'sim', category: 'simulate', label: 'once' });

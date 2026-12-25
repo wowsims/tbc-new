@@ -1,5 +1,5 @@
 import { Raid as RaidProto } from '@generated/proto/api';
-import { Encounter as EncounterProto, EquipmentSpec, ItemSpec } from '@generated/proto/common';
+import { ConsumesSpec, Encounter as EncounterProto, EquipmentSpec, ItemSpec } from '@generated/proto/common';
 import { SimRuns } from '@sim/sim_runs';
 import { createSimStore, patchKeyed, patchSlice, PLAYER_FIELDS, seedKeyed, SimRunKind, type SimStore, zeroVersions } from '@sim/state/sim_store';
 import { renderWithHost } from '@testing/react';
@@ -10,6 +10,7 @@ import { SimResultsManager } from '../model/results_manager';
 import { useResultFreshness } from './useResultFreshness';
 
 const PLAYER = 1;
+const OIL = 25122;
 
 let store: SimStore;
 let runs: SimRuns;
@@ -31,11 +32,13 @@ const simulate = (duringRun: () => void = () => {}) =>
 // Only `asSpec` is read: gear compares by the batch sim's gear identity key.
 const gearWith = (itemId: number) => ({ asSpec: () => EquipmentSpec.create({ items: [ItemSpec.create({ id: itemId })] }) }) as never;
 const equip = (itemId: number) => patchKeyed(store, 'players', PLAYER, { gear: gearWith(itemId) }, ['gear']);
+const consume = (consumables: Partial<ConsumesSpec>) =>
+	patchKeyed(store, 'players', PLAYER, { consumables: ConsumesSpec.create(consumables) }, ['consumables']);
 const changePlayer = (field: 'gear' | 'talentsString') => (field === 'gear' ? equip(2) : patchKeyed(store, 'players', PLAYER, {}, [field]));
 
 beforeEach(() => {
 	store = createSimStore();
-	seedKeyed(store, 'players', PLAYER, { gear: gearWith(1), v: zeroVersions(PLAYER_FIELDS) } as never);
+	seedKeyed(store, 'players', PLAYER, { gear: gearWith(1), consumables: ConsumesSpec.create(), v: zeroVersions(PLAYER_FIELDS) } as never);
 	runs = new SimRuns(store, { abortType: async () => {} });
 	results = new SimResultsManager({
 		store,
@@ -69,6 +72,25 @@ describe('useResultFreshness', () => {
 		expect(container.textContent).toBe('stale');
 
 		act(() => equip(1));
+		expect(container.textContent).toBe('fresh');
+	});
+
+	it('turns stale after a consumable change, and reads fresh again once it is undone', async () => {
+		consume({ mhImbueId: OIL });
+		const { container } = mount();
+		await simulate();
+		act(() => consume({}));
+		expect(container.textContent).toBe('stale');
+
+		act(() => consume({ mhImbueId: OIL }));
+		expect(container.textContent).toBe('fresh');
+	});
+
+	it('stays fresh when the potion and conjured lists saved in the settings are dropped', async () => {
+		consume({ mhImbueId: OIL, potions: [2], conjuredItems: [3] });
+		const { container } = mount();
+		await simulate();
+		act(() => consume({ mhImbueId: OIL }));
 		expect(container.textContent).toBe('fresh');
 	});
 
