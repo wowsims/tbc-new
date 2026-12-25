@@ -512,6 +512,12 @@
 	},
 	"settings_tab": {
 		"title": "Settings",
+		"rows": {
+			"none": "None",
+			"less": "One fewer",
+			"more": "One more",
+			"help": "Help for {{name}}"
+		},
 		"raid_buffs": {
 			"title": "Raid Buffs",
 			"tooltip": "Buffs provided by <strong>other</strong> party/raid members.",
@@ -526,7 +532,11 @@
 			"spell_power": "Spell Power",
 			"spell_haste": "Spell Haste",
 			"crit_percent": "Crit %",
-			"stamina": "Stamina"
+			"stamina": "Stamina",
+			"fire_resistance": "Fire Resistance",
+			"frost_resistance": "Frost Resistance",
+			"shadow_resistance": "Shadow Resistance",
+			"nature_resistance": "Nature Resistance"
 		},
 		"party_buffs": {
 			"title": "Party Buffs",
@@ -562,7 +572,8 @@
 			"phys_dmg_reduction": "Phys Dmg Reduction",
 			"cast_speed": "Cast Speed",
 			"phys_dmg": "Phys Dmg",
-			"spell_dmg": "Spell Dmg"
+			"spell_dmg": "Spell Dmg",
+			"attack_power_reduction": "Attack Power Reduction"
 		},
 		"other": {
 			"title": "Other",

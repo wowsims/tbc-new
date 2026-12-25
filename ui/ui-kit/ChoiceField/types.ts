@@ -15,6 +15,8 @@ export interface ChoiceOption<V> {
 	 * of `tooltip`. Without hover a tap still picks the option, and a held press opens the tooltip.
 	 */
 	tooltipAnchor?: Record<string, string>;
+	/** The option's page on Wowhead, whose script opens the spell's or the item's tooltip from a link alone. A press still picks the option. A field with submenus takes none. */
+	href?: string;
 	icon?: ResolvedIcon | IconName;
 	/** Lands on the option **and** on the trigger while it is selected. */
 	className?: ClassValue;

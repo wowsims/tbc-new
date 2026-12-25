@@ -1,10 +1,12 @@
 import { Select } from '@base-ui/react/select';
 import { Field, hasFieldFrame, useControlSize } from '@ui-kit/Field';
 import { FieldContext } from '@ui-kit/Field/context/FieldContext';
+import { GameAnchor } from '@ui-kit/GameAnchor';
 import { usePortalContainer } from '@ui-kit/hooks/usePortalContainer';
 import clsx from 'clsx';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
+import { WOWHEAD_ANCHOR_PROPS } from '../utils/wowhead';
 import { ChoiceMenu } from './ChoiceMenu';
 import { OptionContent } from './OptionContent';
 import { OptionTooltip } from './OptionTooltip';
@@ -129,6 +131,7 @@ export const ChoiceField = <V,>({
 										<Select.Item
 											key={index}
 											value={index}
+											render={option.href ? <GameAnchor href={option.href} navigate={false} {...WOWHEAD_ANCHOR_PROPS} /> : undefined}
 											className={clsx('ui-menu-item', 'ui-menu-item-row', 'ui-choice-field-option', option.className)}
 											{...optionAnchorProps(tooltipId, option, renderOptionTooltip ? index : undefined)}>
 											<OptionContent option={option} />
