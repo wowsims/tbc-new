@@ -1,0 +1,5 @@
+# These files are byte-for-byte copies synced from an external data pipeline,
+# which compares the two sides as raw bytes. Pin LF so a sync from a CRLF
+# checkout does not change the bytes. Scoped to this directory: only these
+# copies need it.
+* text eol=lf

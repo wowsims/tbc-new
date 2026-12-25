@@ -1,4 +1,5 @@
 import { DetailedResults } from '@features/results/components/DetailedResults';
+import { shouldShowUpgradesTab } from '@features/upgrades/model/spec_id';
 import i18n from '@i18n/config';
 import { SimTabPane } from '@ui-kit/SimTabPane';
 import { memo } from 'react';
@@ -11,6 +12,7 @@ import { GearTabBody } from './tabs/GearTabBody';
 import { RotationTabPane } from './tabs/RotationTabPane';
 import { SettingsTabBody } from './tabs/SettingsTabBody';
 import { TalentsTabBody } from './tabs/TalentsTabBody';
+import { UpgradesTabBody } from './tabs/UpgradesTabBody';
 
 export interface SimTabsSectionProps {
 	host: SimHostObject<any>;
@@ -37,7 +39,7 @@ export const SimTabsSection = memo(({ host }: SimTabsSectionProps) => (
 				<TalentsTabBody />
 			</SimTabPane>
 		</SimTabDef>
-		{/* The three tabs that only mean something once a sim has run. A gear planner never runs one. */}
+		{/* The four tabs that only mean something once a sim has run. A gear planner never runs one. */}
 		{!host.simDisabled && (
 			<>
 				<SimTabDef id="rotation-tab" title={i18n.t('rotation_tab.title')}>
@@ -56,6 +58,13 @@ export const SimTabsSection = memo(({ host }: SimTabsSectionProps) => (
 						<BulkTabBody />
 					</SimTabPane>
 				</SimTabDef>
+				{shouldShowUpgradesTab(host.player) && (
+					<SimTabDef id="upgrades-tab" title={i18n.t('tab_title', { ns: 'upgrades' })} badge={i18n.t('tab_badge', { ns: 'upgrades' })}>
+						<SimTabPane id="upgrades-tab">
+							<UpgradesTabBody />
+						</SimTabPane>
+					</SimTabDef>
+				)}
 			</>
 		)}
 	</SimTabs>
