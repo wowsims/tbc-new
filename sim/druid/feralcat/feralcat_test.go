@@ -134,6 +134,8 @@ var DefaultSpecOptions = &proto.Player_FeralCatDruid{
 }
 
 var DefaultConsumables = &proto.ConsumesSpec{
+	OffensivePotId:   22838, // Haste Potion
+	ConjuredId:       12662, // Demonic Rune
 	BattleElixirId:   22831, // Elixir of Major Agility
 	GuardianElixirId: 32067, // Elixir of Draenic Wisdom
 	FoodId:           27664, // Grilled Mudfish

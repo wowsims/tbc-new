@@ -97,8 +97,10 @@ var DefaultOptions = &proto.Player_ProtectionPaladin{
 var DefaultProtectionTalents = "-0530513050000142521051-052050003003"
 
 var DefaultConsumables = &proto.ConsumesSpec{
-	FlaskId: 22861, // Flask of Blinding Light
-	FoodId:  27657, // Blackened Basilisk
+	ResourcePotId: 22832, // Super Mana Potion
+	ConjuredId:    12662, // Demonic Rune
+	FlaskId:       22861, // Flask of Blinding Light
+	FoodId:        27657, // Blackened Basilisk
 	ExtraIds: []int32{
 		27498, // Scroll of Agility V
 		27503, // Scroll of Strength V

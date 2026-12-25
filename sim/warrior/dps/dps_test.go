@@ -94,9 +94,11 @@ var DefaultFuryTalents = "3500501130201-05050005505012050115"
 var DefaultArmsTalents = "32005011352010500221-0550000500521203"
 
 var DefaultConsumables = &proto.ConsumesSpec{
-	FlaskId:     22854,
-	FoodId:      27658,
-	ExplosiveId: 23737, // Adamantite Grenade
+	OffensivePotId: 22838, // Haste Potion
+	ConjuredId:     22788, // Flame Cap
+	FlaskId:        22854,
+	FoodId:         27658,
+	ExplosiveId:    23737, // Adamantite Grenade
 	ExtraIds: []int32{
 		27498, // Scroll of Agility V
 		27503, // Scroll of Strength V

@@ -56,8 +56,10 @@ func retributionSuite() core.CharacterSuiteConfig {
 }
 
 var DefaultConsumables = &proto.ConsumesSpec{
-	FlaskId: 22854,
-	FoodId:  27658,
+	OffensivePotId: 22838, // Haste Potion
+	ConjuredId:     12662, // Demonic Rune
+	FlaskId:        22854,
+	FoodId:         27658,
 	ExtraIds: []int32{
 		27498, // Scroll of Agility V
 		27503, // Scroll of Strength V

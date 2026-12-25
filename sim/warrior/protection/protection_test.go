@@ -78,8 +78,10 @@ var DefaultOptions = &proto.Player_ProtectionWarrior{
 var DefaultProtectionTalents = "35000301302-03-0055511033001101501351"
 
 var DefaultConsumables = &proto.ConsumesSpec{
-	FoodId:      27667,
-	ExplosiveId: 23737, // Adamantite Grenade
+	DefensivePotId: 22849, // Ironshield Potion
+	ConjuredId:     22105, // Master Healthstone
+	FoodId:         27667,
+	ExplosiveId:    23737, // Adamantite Grenade
 	ExtraIds: []int32{
 		27498, // Scroll of Agility V
 		27503, // Scroll of Strength V

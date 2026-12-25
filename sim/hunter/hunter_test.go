@@ -95,6 +95,8 @@ var DefaultBMTalents = "512002005250122431051-0505201205"
 var DefaultSVTalents = "502-0550201205-333200022003223005103"
 
 var DefaultConsumables = &proto.ConsumesSpec{
+	OffensivePotId:   22838, // Haste Potion
+	ConjuredId:       12662, // Demonic Rune
 	BattleElixirId:   22831, // Elixir of Major Agility
 	GuardianElixirId: 22840, // Elixir of Major Mageblood
 	FoodId:           27659, // Warp Burger

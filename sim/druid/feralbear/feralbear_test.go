@@ -127,6 +127,8 @@ var DefaultSpecOptions = &proto.Player_FeralBearDruid{
 }
 
 var DefaultConsumables = &proto.ConsumesSpec{
+	DefensivePotId:   22849, // Ironshield Potion
+	ConjuredId:       22105, // Master Healthstone
 	BattleElixirId:   22831, // Elixir of Major Agility
 	GuardianElixirId: 9088,  // Gift of Arthas
 	FoodId:           27667, // Spicy Crawdad
