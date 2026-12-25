@@ -29,9 +29,8 @@ export interface ToggleRowProps<V> {
 /**
  * An input that is on or off, or that counts, as its icon beside a box with its name: both light while it is on. The
  * icon and the box are one target: a press anywhere on it turns the input on or off. As beside a list, hovering the icon
- * alone opens the spell's or the item's tooltip, and without hover a held press on it does. While one that counts
- * (Innervates) is on, its box ends in the count. A spec's own input says what it is for (`labelTooltip`) on a help mark at
- * the end of its box.
+ * alone opens the spell's or the item's tooltip. While one that counts (Innervates) is on, its box ends in the count. A
+ * spec's own input says what it is for (`labelTooltip`) on a help mark at the end of its box.
  */
 const OnOffRow = <V,>({ player, config, hideWhenOff = false, detail }: ToggleRowProps<V>) => {
 	const { value, level, set, hidden, disabled } = useIconField(player, config);
