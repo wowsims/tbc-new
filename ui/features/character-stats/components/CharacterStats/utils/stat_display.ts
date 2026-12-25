@@ -151,13 +151,16 @@ export const shouldShowMeleeCritCap = (player: Player<any>): boolean => player.g
 
 export const shouldShowCritImmunity = (player: Player<any>): boolean => player.getPlayerSpec().isTankSpec;
 
-export const meleeCritCapDisplayString = (playerCritCapDelta: number): string => {
-	if (playerCritCapDelta === 0.0) {
-		return i18n.t('sidebar.character_stats.crit_cap.exact');
-	}
+/** Where the crit sits against the melee crit cap, to the two decimals the sheet shows. */
+export const critCapState = (capDelta: number): 'exact' | 'over_by' | 'under_by' => {
+	if (Math.abs(capDelta) < 0.005) return 'exact';
+	return capDelta > 0 ? 'over_by' : 'under_by';
+};
 
-	const prefix = playerCritCapDelta > 0 ? i18n.t('sidebar.character_stats.crit_cap.over_by') : i18n.t('sidebar.character_stats.crit_cap.under_by');
-	return `${prefix} ${Math.abs(playerCritCapDelta).toFixed(2)}%`;
+export const meleeCritCapDisplayString = (capDelta: number): string => {
+	const state = critCapState(capDelta);
+	const label = i18n.t(`sidebar.character_stats.crit_cap.${state}`);
+	return state === 'exact' ? label : `${label} ${Math.abs(capDelta).toFixed(2)}%`;
 };
 
 /** Reads the opposite way round to the melee crit cap: the delta is cap minus total, so positive means short of it. */
@@ -179,8 +182,8 @@ export const bonusStatClass = (bonusStatValue: number): string => {
 	return tone === 'neutral' ? 'text-white' : TONE_TEXT[tone];
 };
 
-/** The melee crit cap reads the other way round: over the cap is bad. */
-export const critCapClass = (capDelta: number): string => (capDelta === 0 ? 'text-white' : TONE_TEXT[capDelta > 0 ? 'negative' : 'positive']);
+/** Only crit over the melee crit cap is a problem: being under it is the normal state. */
+export const critCapClass = (capDelta: number): string => (critCapState(capDelta) === 'over_by' ? TONE_TEXT.negative : 'text-white');
 
 /** Crit immunity is short-of-cap, so a positive delta is the bad one; zero is tested to two decimals. */
 export const critImmunityClass = (capDelta: number): string =>

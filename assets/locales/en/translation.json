@@ -3732,7 +3732,7 @@
 				"defense": "Defense",
 				"resistance": "Resistances"
 			},
-			"melee_crit_cap": "Melee Crit Cap",
+			"melee_crit_cap": "White hit crit cap",
 			"tooltip": {
 				"base": "Base:",
 				"gear": "Gear:",
@@ -3752,15 +3752,19 @@
 				"eWS": "eWS:"
 			},
 			"attack_table": {
-				"glancing": "Glancing:",
-				"suppression": "Suppression:",
-				"to_hit_cap": "To Hit Cap:",
-				"to_exp_cap": "To Exp Cap:",
-				"block": "Block:",
-				"spec_offsets": "Spec Offsets:",
-				"final_crit_cap": "Final Crit Cap:",
-				"can_raise_by": "Can Raise By:",
-				"heroic_strike_queued": "Assumes Heroic Strike queued: no dual-wield miss"
+				"description": "Crit above this cap does nothing for main hand white hits. Abilities are not affected.",
+				"over_cap": "{{amount}} of your crit does nothing for main hand white hits. Abilities are unaffected and still gain from your crit.",
+				"white_hits": "Main hand white hits",
+				"glancing": "Glancing",
+				"miss": "Miss",
+				"dodge_parry": "Dodge and parry",
+				"block": "Block",
+				"proc_crit": "Crit not on the sheet",
+				"suppression": "Suppression",
+				"cap": "Cap",
+				"your_crit": "Your crit",
+				"can_raise_by": "Hit and expertise raise this cap, by up to {{amount}}.",
+				"heroic_strike_queued": "Assumes Heroic Strike queued: no dual-wield miss."
 			},
 			"crit_cap": {
 				"exact": "Exact",
