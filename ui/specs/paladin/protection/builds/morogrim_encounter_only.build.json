@@ -40,6 +40,7 @@
 				"damageSpread": 0.413,
 				"swingSpeed": 1.6,
 				"parryHaste": true,
+				"canCrush": true,
 				"targetInputs": [
 					{
 						"label": "Disable Tidal Wave 400% Attack Speed Slow",
