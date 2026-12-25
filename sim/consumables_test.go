@@ -152,6 +152,7 @@ func TestExplosivesShareTheirCooldown(t *testing.T) {
 	}
 
 	sim, mage := consumer(t, proto.Profession_Engineering, consumes)
+	mage.AddStatDynamic(sim, stats.SpellHitPercent, 100)
 	health := mage.CurrentHealth()
 	sapper := use(t, sim, mage, superSapper)
 	for _, target := range sim.Encounter.AllTargetUnits {
@@ -218,5 +219,29 @@ func TestNightmareSeedHoldsConjuredItemsForThreeMinutes(t *testing.T) {
 		if got := timeToReady(mage, sim, itemID); got != 3*time.Minute {
 			t.Errorf("%d is ready in %v after the seed, want 3m0s", itemID, got)
 		}
+	}
+}
+
+// An explosive rolls to hit an enemy like any spell, and its user is hit every time.
+func TestExplosivesRollToHit(t *testing.T) {
+	sim, mage := consumer(t, proto.Profession_Engineering, &proto.ConsumesSpec{ExtraIds: []int32{superSapper}})
+	sapper := mage.GetSpell(core.ActionID{ItemID: superSapper})
+	misses, hurt := int32(0), 0
+	const uses = 300
+	for range uses {
+		mage.GainHealth(sim, mage.MaxHealth(), mage.NewHealthMetrics(core.ActionID{SpellID: 1}))
+		sapper.ApplyEffects(sim, mage.CurrentTarget, sapper)
+		if mage.CurrentHealth() < mage.MaxHealth() {
+			hurt++
+		}
+	}
+	for _, target := range sim.Encounter.AllTargetUnits {
+		misses += sapper.SpellMetrics[target.UnitIndex].Misses
+	}
+	if rolls := int32(uses * len(sim.Encounter.AllTargetUnits)); misses < rolls*13/100 || misses > rolls*21/100 {
+		t.Errorf("%d of %d hits on level 73 targets miss, want 17%%", misses, rolls)
+	}
+	if hurt != uses {
+		t.Errorf("the sapper hurts its user %d of %d times, want every time", hurt, uses)
 	}
 }
