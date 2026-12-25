@@ -245,3 +245,13 @@ func TestExplosivesRollToHit(t *testing.T) {
 		t.Errorf("the sapper hurts its user %d of %d times, want every time", hurt, uses)
 	}
 }
+
+// A bomb's stun makes it hit in full or not at all, and a sapper can be partly resisted.
+func TestAStunningExplosiveIsBinary(t *testing.T) {
+	_, mage := consumer(t, proto.Profession_Engineering, &proto.ConsumesSpec{ExplosiveId: felIronBomb, ExtraIds: []int32{superSapper}})
+	for itemID, want := range map[int32]bool{felIronBomb: true, superSapper: false} {
+		if got := mage.GetSpell(core.ActionID{ItemID: itemID}).Flags.Matches(core.SpellFlagBinary); got != want {
+			t.Errorf("%d is binary: %v, want %v", itemID, got, want)
+		}
+	}
+}

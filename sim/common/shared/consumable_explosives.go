@@ -37,7 +37,7 @@ func NewSpellDataExplosive(itemID int32) {
 		row := spelldata.MustFind(itemEffect.BuffId)
 		damage, self := row.DamageEffect(), row.CasterDamageEffect()
 
-		config := spelldata.SpellConfig(&character.Unit, row, spelldata.Magic(core.ProcMaskEmpty), spelldata.RemoveFlags(core.SpellFlagAPL|core.SpellFlagBinary))
+		config := spelldata.SpellConfig(&character.Unit, row, spelldata.Magic(core.ProcMaskEmpty), spelldata.RemoveFlags(core.SpellFlagAPL))
 		config.ActionID = core.ActionID{ItemID: itemID}
 		config.Flags |= core.SpellFlagExplosive
 		config.Cast = ConsumableCast(character, itemEffect, row)
