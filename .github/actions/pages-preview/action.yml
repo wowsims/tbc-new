@@ -1,0 +1,123 @@
+name: Pull request preview
+description: Deploys a built site to a Cloudflare Pages preview under the pull request's HMAC branch, deletes the pull request's older deployments and posts or edits the preview link comment.
+inputs:
+    number:
+        description: 'The pull request number'
+        required: true
+    sha:
+        description: 'The head commit the comment names'
+        required: true
+    site:
+        description: 'The folder to deploy, which holds the site under tbc/'
+        required: true
+    token:
+        description: 'DEPLOY_PREVIEW_TOKEN'
+        required: true
+    account-id:
+        description: 'DEPLOY_PREVIEW_ACCOUNT_ID'
+        required: true
+    salt:
+        description: 'DEPLOY_PREVIEW_SALT'
+        required: true
+runs:
+    using: composite
+    steps:
+        # The build is hosted at https://<hash>.wowsims-tbc.pages.dev/tbc/. The hash is an HMAC of the
+        # number under DEPLOY_PREVIEW_SALT, so the link stays the same across pushes but neither shows nor can be
+        # guessed from the number. preview_cleanup.yml derives the same one. The whole site folder is uploaded
+        # because the bundle is built for the `/tbc/` base path, and `_redirects` sends the bare host there.
+        - name: Deploy preview ☁️
+          id: deploy
+          shell: bash
+          env:
+              CLOUDFLARE_API_TOKEN: ${{ inputs.token }}
+              CLOUDFLARE_ACCOUNT_ID: ${{ inputs.account-id }}
+              DEPLOY_PREVIEW_SALT: ${{ inputs.salt }}
+              NUMBER: ${{ inputs.number }}
+              SHA: ${{ inputs.sha }}
+              SITE: ${{ inputs.site }}
+          run: |
+              set -o pipefail
+              : "${DEPLOY_PREVIEW_SALT:?is empty, so the preview link would be guessable}"
+              branch="$(printf '%s' "$NUMBER" | openssl dgst -sha256 -hmac "$DEPLOY_PREVIEW_SALT" -r | cut -c1-16)"
+              echo "/ /tbc/ 302" > "$SITE/_redirects"
+              npx --yes wrangler@4 pages deploy "$SITE" \
+                --project-name=wowsims-tbc \
+                --branch="$branch" \
+                --commit-hash="$SHA" \
+                --commit-dirty=true | tee "$RUNNER_TEMP/wrangler-deploy.log"
+              echo "branch=$branch" >> "$GITHUB_OUTPUT"
+              # The per-deployment URL (a hash host, unlike the branch alias) is only in wrangler's output.
+              echo "url=$(grep -o 'https://[a-z0-9]*\.wowsims-tbc\.pages\.dev' "$RUNNER_TEMP/wrangler-deploy.log" | head -1)" >> "$GITHUB_OUTPUT"
+
+        # One comment per pull request, found again by its marker and edited on every push, so
+        # the link stays in one place instead of repeating. The body is the layout Cloudflare's
+        # own GitHub integration posts, with the workflow run as the log link. The pull
+        # request's older deployments are deleted first, so only the latest commit's
+        # per-deployment URL stays live.
+        - name: Comment preview link 🔗
+          uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
+          env:
+              CLOUDFLARE_API_TOKEN: ${{ inputs.token }}
+              CLOUDFLARE_ACCOUNT_ID: ${{ inputs.account-id }}
+              BRANCH: ${{ steps.deploy.outputs.branch }}
+              DEPLOYMENT_URL: ${{ steps.deploy.outputs.url }}
+              NUMBER: ${{ inputs.number }}
+              SHA: ${{ inputs.sha }}
+          with:
+              script: |
+                  const marker = '<!-- preview-link -->';
+                  const number = Number(process.env.NUMBER);
+                  const sha = process.env.SHA;
+                  const branchUrl = `https://${process.env.BRANCH}.wowsims-tbc.pages.dev`;
+                  const deploymentUrl = process.env.DEPLOYMENT_URL || branchUrl;
+
+                  if (process.env.DEPLOYMENT_URL) {
+                      const base = `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/pages/projects/wowsims-tbc/deployments`;
+                      const headers = { Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` };
+                      const call = async (url, method = 'GET') => {
+                          const response = await fetch(url, { method, headers });
+                          const json = await response.json();
+                          if (!json.success) throw new Error(`${method} ${url.replace(process.env.CLOUDFLARE_ACCOUNT_ID, '<account>')}: ${JSON.stringify(json.errors)}`);
+                          return json;
+                      };
+                      const ids = [];
+                      for (let page = 1; ; page++) {
+                          const { result, result_info } = await call(`${base}?env=preview&page=${page}`);
+                          ids.push(
+                              ...result
+                                  .filter(deployment => deployment.deployment_trigger?.metadata?.branch === process.env.BRANCH && deployment.url !== deploymentUrl)
+                                  .map(deployment => deployment.id),
+                          );
+                          if (!result.length || page >= (result_info?.total_pages ?? page)) break;
+                      }
+                      // Without `force`, a deployment the branch alias still points at is not deleted.
+                      for (const id of ids) await call(`${base}/${id}?force=true`, 'DELETE');
+                      core.info(`Deleted ${ids.length} older deployment(s) of pull request ${number}.`);
+                  }
+                  const logsUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+                  const body = [
+                      marker,
+                      '## Deploying wowsims-tbc with &nbsp;<a href="https://pages.dev"><img alt="Cloudflare Pages" src="https://user-images.githubusercontent.com/23264/106598434-9e719e00-654f-11eb-9e59-6167043cfa01.png" width="16"></a> &nbsp;Cloudflare Pages',
+                      '',
+                      '<table><tr><td><strong>Latest commit:</strong> </td><td>',
+                      `<code>${sha.slice(0, 7)}</code>`,
+                      '</td></tr>',
+                      '<tr><td><strong>Status:</strong></td><td>&nbsp;✅&nbsp; Deploy successful!</td></tr>',
+                      '<tr><td><strong>Preview URL:</strong></td><td>',
+                      `<a href='${deploymentUrl}'>${deploymentUrl}</a>`,
+                      '</td></tr>',
+                      '<tr><td><strong>Branch Preview URL:</strong></td><td>',
+                      `<a href='${branchUrl}'>${branchUrl}</a>`,
+                      '</td></tr>',
+                      '</table>',
+                      '',
+                      `[View logs](${logsUrl})`,
+                  ].join('\n');
+                  const comments = await github.paginate(github.rest.issues.listComments, { ...context.repo, issue_number: number, per_page: 100 });
+                  const existing = comments.find(comment => comment.body?.startsWith(marker));
+                  if (existing) {
+                      await github.rest.issues.updateComment({ ...context.repo, comment_id: existing.id, body });
+                  } else {
+                      await github.rest.issues.createComment({ ...context.repo, issue_number: number, body });
+                  }

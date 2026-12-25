@@ -1,0 +1,110 @@
+name: Fork pull request preview
+on:
+    workflow_run:
+        workflows: [Run Tests]
+        types: [completed]
+# A fork pull request's Run Tests carries no secrets, so its build-ui uploads the site as the fork-preview-site
+# artifact. This workflow runs master's copy with the secrets and deploys that artifact as the pull request's
+# preview. It runs none of the pull request's code: the site is static files, served from tbc/ under a
+# _redirects this job writes. The deploy waits for a reviewer of the fork-preview environment, because the fork
+# decides what the preview host serves.
+concurrency:
+    group: ${{ github.workflow }}-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+    cancel-in-progress: true
+jobs:
+    # workflow_run lists no pull requests for a fork, so the run's head branch finds the open one. Its head must
+    # still be the commit the run built, which also drops runs a later push made stale.
+    find-pull-request:
+        if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.head_repository.full_name != github.repository
+        runs-on: ubuntu-latest
+        permissions:
+            actions: read
+            pull-requests: read
+        outputs:
+            number: ${{ steps.find.outputs.number }}
+        steps:
+            - name: Find the pull request and its site 🔎
+              id: find
+              uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
+              env:
+                  HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+                  HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+                  HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+                  HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+                  RUN_ID: ${{ github.event.workflow_run.id }}
+              with:
+                  script: |
+                      const { HEAD_OWNER, HEAD_REPO, HEAD_BRANCH, HEAD_SHA, RUN_ID } = process.env;
+                      const pulls = await github.paginate(github.rest.pulls.list, { ...context.repo, state: 'open', head: `${HEAD_OWNER}:${HEAD_BRANCH}`, per_page: 100 });
+                      const pull = pulls.find(candidate => candidate.head.sha === HEAD_SHA && candidate.head.repo?.full_name === HEAD_REPO);
+                      if (!pull) {
+                          core.notice(`No open pull request from ${HEAD_OWNER}:${HEAD_BRANCH} has ${HEAD_SHA} as its head.`);
+                          return;
+                      }
+                      // build-ui uploads the site only when the build passed.
+                      const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, { ...context.repo, run_id: Number(RUN_ID), per_page: 100 });
+                      if (!artifacts.some(artifact => artifact.name === 'fork-preview-site')) {
+                          core.notice(`Run ${RUN_ID} of pull request ${pull.number} uploaded no site.`);
+                          return;
+                      }
+                      core.notice(`Deploys pull request #${pull.number} (${pull.html_url}) at ${HEAD_SHA} once approved.`);
+                      core.setOutput('number', String(pull.number));
+
+    deploy-preview:
+        needs: find-pull-request
+        if: needs.find-pull-request.outputs.number != ''
+        runs-on: ubuntu-latest
+        environment: fork-preview
+        permissions:
+            actions: read
+            contents: read
+            pull-requests: write
+        steps:
+            # An approval can come long after the run, so the pull request is checked again: a closed one would get a
+            # preview nothing removes, and a newer push a preview of an older commit. The artifact expires after 7 days.
+            - name: Check the pull request is still open at the run's commit
+              id: still
+              uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
+              env:
+                  NUMBER: ${{ needs.find-pull-request.outputs.number }}
+                  HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+              with:
+                  script: |
+                      const { data: pull } = await github.rest.pulls.get({ ...context.repo, pull_number: Number(process.env.NUMBER) });
+                      if (pull.state === 'open' && pull.head.sha === process.env.HEAD_SHA) core.setOutput('ok', 'true');
+                      else core.notice(`Pull request #${pull.number} closed or moved past ${process.env.HEAD_SHA} while it waited for approval.`);
+
+            # Master's copy, for the pages-preview action.
+            - name: Checkout 🛎️
+              if: steps.still.outputs.ok == 'true'
+              uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+              with:
+                  persist-credentials: false
+
+            # wrangler runs on the same Node as the same-repository previews.
+            - name: Install Node
+              if: steps.still.outputs.ok == 'true'
+              uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+              with:
+                  node-version: 22
+
+            # Into an empty folder outside the checkout, so nothing the fork ships lands at the deploy root.
+            - name: Download the site
+              if: steps.still.outputs.ok == 'true'
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  name: fork-preview-site
+                  path: ${{ runner.temp }}/preview/tbc
+                  run-id: ${{ github.event.workflow_run.id }}
+                  github-token: ${{ github.token }}
+
+            - name: Deploy the preview
+              if: steps.still.outputs.ok == 'true'
+              uses: ./.github/actions/pages-preview
+              with:
+                  number: ${{ needs.find-pull-request.outputs.number }}
+                  sha: ${{ github.event.workflow_run.head_sha }}
+                  site: ${{ runner.temp }}/preview
+                  token: ${{ secrets.DEPLOY_PREVIEW_TOKEN }}
+                  account-id: ${{ secrets.DEPLOY_PREVIEW_ACCOUNT_ID }}
+                  salt: ${{ secrets.DEPLOY_PREVIEW_SALT }}
