@@ -187,7 +187,6 @@ func RegisterOnUseConsumable(character *core.Character, consumable core.Consumab
 		config.Flags |= core.SpellFlagPotion | core.SpellFlagEncounterOnly
 	case conjured:
 		config.Flags |= core.SpellFlagConjured
-		config.Cast.SharedCD.Duration = time.Minute * 2
 	}
 	config.ApplyEffects = func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
 		for _, use := range uses {

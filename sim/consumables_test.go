@@ -15,7 +15,7 @@ import (
 const (
 	superManaPotion, superHealingPotion, hastePotion, felManaPotion int32 = 22832, 22829, 22838, 31677
 	majorFireProtectionPotion                                       int32 = 22841
-	masterHealthstone, demonicRune                                  int32 = 22105, 12662
+	masterHealthstone, demonicRune, nightmareSeed                   int32 = 22105, 12662, 22797
 	felIronBomb, superSapper                                        int32 = 23736, 23827
 )
 
@@ -201,6 +201,18 @@ func TestSheetNamesConsumablesAgainstAMobType(t *testing.T) {
 			if id, got := core.ProtoToActionID(s.ActionId), stats.FromProtoMap(s.Stats); id != w.id || got != w.stats {
 				t.Errorf("against %v the sheet lists %v from %v, want %v from %v", bonus.MobType, got, id, w.stats, w.id)
 			}
+		}
+	}
+}
+
+// Nightmare Seed and Flame Cap hold the other conjured items back for three minutes, not two. In the logs no player uses
+// one again sooner.
+func TestNightmareSeedHoldsConjuredItemsForThreeMinutes(t *testing.T) {
+	sim, mage := consumer(t, proto.Profession_ProfessionUnknown, &proto.ConsumesSpec{ConjuredId: nightmareSeed, ConjuredItems: []int32{masterHealthstone}})
+	use(t, sim, mage, nightmareSeed)
+	for _, itemID := range []int32{nightmareSeed, masterHealthstone} {
+		if got := timeToReady(mage, sim, itemID); got != 3*time.Minute {
+			t.Errorf("%d is ready in %v after the seed, want 3m0s", itemID, got)
 		}
 	}
 }
