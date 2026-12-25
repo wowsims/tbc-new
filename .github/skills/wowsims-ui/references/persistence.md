@@ -123,7 +123,8 @@ so the bundles load converted in the same page load.
 - **Bundles:** `convertStoredBulkBundles` (`ui/sim/settings/bulk_settings.ts`) reads the `v1` bundles key and writes the
   `v2` one. A bundle's whole-settings pick goes to each group that holds the name. If none does, it goes to Character, so
   the bundle shows a missing part.
-- **Old keys:** both stay as stored, and nothing else reads them. A tab still open on an older build keeps working.
+- **Old keys:** both stay as stored. Beside the split only `storedItems` reads the settings one, for the items its entries name.
+  A tab still open on an older build keeps working, but what it saves after the split stays in the old list.
 - **Refused write:** if storage refuses a write, the step ends without the marker and the next load runs it again. That
   run adds back an entry deleted from a new list in between, and writes the `v2` bundles from the `v1` ones again, over
   any changes made in between.

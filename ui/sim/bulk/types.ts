@@ -87,7 +87,7 @@ export interface BulkSimOverrides {
 	encounter?: Encounter;
 	/** The healing model the player sims with, over the one of the settings the request runs under. It is absent to keep that one. */
 	healingModel?: HealingModel;
-	/** The Settings tab's saved settings the request runs under. It is absent for the current settings. */
+	/** The settings the request runs under: the live ones with the bundle's picked groups laid over them. It is absent for the current settings. */
 	settings?: SavedSettings;
 	build?: BulkBuildOverride;
 	/** The gear the request sims as its baseline in place of the live gear. It is absent in Gear mode and on a Builds batch's reference request. */
