@@ -16,6 +16,8 @@ const freshDatabase = async () => {
 };
 
 const okResponse = () => ({ json: () => Promise.resolve({}) });
+// An older build's file, which the page cannot read.
+const staleResponse = () => ({ json: () => Promise.resolve({ fieldOfAnOlderBuild: 1 }) });
 
 // `runAllTimersAsync` drains what is scheduled when it is called; the retry schedules its next
 // backoff from inside a rejection handler, so under load the third attempt can be scheduled after
@@ -40,6 +42,18 @@ describe('Database.get', () => {
 		await loaded;
 
 		expect(fetchMock).toHaveBeenCalledTimes(3);
+	}, 30000);
+
+	it("skips the browser cache on a retry, so an older build's file does not fail every attempt", async () => {
+		const fetchMock = vi.fn((_url: string, init?: RequestInit) => Promise.resolve(init?.cache === 'reload' ? okResponse() : staleResponse()));
+		vi.stubGlobal('fetch', fetchMock);
+
+		const Database = await freshDatabase();
+		const loaded = expect(Database.get()).resolves.toBeDefined();
+		await drainRetries(fetchMock, 2);
+		await loaded;
+
+		expect(fetchMock).toHaveBeenCalledTimes(2);
 	}, 30000);
 
 	// The regression this exists for: the memo used to hold the rejected promise for the page
@@ -189,6 +203,19 @@ describe('Database.loadLeftoversIfNecessary', () => {
 	it('retries a failing load of the leftovers', async () => {
 		const leftovers = vi.fn().mockRejectedValueOnce(new Error('boom')).mockResolvedValue(leftoversResponse());
 		const fetchMock = serve(leftovers);
+
+		const Database = await freshDatabase();
+		const loaded = Database.loadLeftoversIfNecessary(LEFTOVER);
+		await drainRetries(fetchMock, 3);
+
+		expect((await loaded).getItemById(5)).toBeDefined();
+		expect(leftovers).toHaveBeenCalledTimes(2);
+	}, 30000);
+
+	it('skips the browser cache on a retry of the leftovers', async () => {
+		const leftovers = vi.fn((init?: RequestInit) => Promise.resolve(init?.cache === 'reload' ? leftoversResponse() : staleResponse()));
+		const fetchMock = vi.fn((url: string, init?: RequestInit) => (url.includes('leftover') ? leftovers(init) : Promise.resolve(okResponse())));
+		vi.stubGlobal('fetch', fetchMock);
 
 		const Database = await freshDatabase();
 		const loaded = Database.loadLeftoversIfNecessary(LEFTOVER);

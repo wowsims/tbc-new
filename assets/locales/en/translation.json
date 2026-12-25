@@ -338,6 +338,10 @@
 			"message": "You can download our local sim to speed up your simulations significantly?",
 			"download_button": "Download"
 		},
+		"worker_crashes": {
+			"title": "The sim keeps crashing",
+			"message": "The sim engine crashed several times on this page. This may come from your computer, such as an unstable processor or too little memory. A lower number for \"{{option}}\" in the options may help."
+		},
 		"missing_page_file": {
 			"message": "A part of the sim failed to load. Reload the page to try again.",
 			"reload_button": "Reload"

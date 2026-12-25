@@ -209,6 +209,9 @@ export class Sim {
 
 	readonly crashEmitter = new Emitter<SimError>();
 
+	// Fires when a sim worker crashes, whether or not its request then runs again.
+	readonly workerCrashEmitter = new Emitter();
+
 	// Fires when a raid sim API call completes.
 	readonly simResultEmitter = new Emitter<SimResult>();
 
@@ -225,7 +228,7 @@ export class Sim {
 		this.type = type ?? SimType.SimTypeIndividual;
 		this.env = env;
 
-		this.workerPool = new WorkerPool(1);
+		this.workerPool = new WorkerPool(1, () => this.workerCrashEmitter.emit());
 		subscribeUiField(
 			this,
 			'wasmConcurrency',

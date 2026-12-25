@@ -1211,6 +1211,19 @@
 					"additionalProperties": false,
 					"required": ["title", "message", "download_button"]
 				},
+				"worker_crashes": {
+					"type": "object",
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"message": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["title", "message"]
+				},
 				"missing_page_file": {
 					"type": "object",
 					"properties": {
@@ -1311,6 +1324,7 @@
 				"basic_bis_disclaimer",
 				"healing_sim_disclaimer",
 				"notice_native_download",
+				"worker_crashes",
 				"missing_page_file",
 				"crash_modal",
 				"unlaunched",
