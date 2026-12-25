@@ -215,4 +215,20 @@ describe('Sim.runBulkSim overrides', () => {
 		expect(player.toProto()).toEqual(before);
 		expect(sim.encounter.toProto().duration).toBe(180);
 	});
+
+	it('fill a healing model of zeros from the encounter’s own boss, as setHealingModel does', async () => {
+		const boss = Target.create({ level: 73, swingSpeed: 2, minBaseDamage: 6000 });
+		const encounter = EncounterProto.create({ duration: 300, targets: [boss] });
+		const { sim, player } = await makeHost();
+		player.enableHealing();
+		const zero = HealingModel.create();
+		const sentModel = async (overrides: Parameters<Sim['runBulkSim']>[6]) =>
+			RaidSimRequest.fromJson(await sentBase(sim, overrides)).raid!.parties[0].players[0].healingModel;
+		const filled = player.getHealingModelFor(zero, boss);
+
+		expect(filled.hps).toBe(750);
+		expect(await sentModel({ encounter, settings: ENTRY, healingModel: zero })).toEqual(filled);
+		expect(await sentModel({ encounter, settings: SavedSettings.create({ healingModel: zero }) })).toEqual(filled);
+		expect((await sentModel({ encounter, settings: ENTRY }))!.hps).toBe(500);
+	});
 });

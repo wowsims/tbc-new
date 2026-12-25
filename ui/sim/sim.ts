@@ -532,6 +532,11 @@ export class Sim {
 			this.applyBulkSettings(baseRequest, overrides.settings);
 		}
 		const player = baseRequest.raid!.parties[0].players[0];
+		// A tank sims with the healing model its preset or saved encounter holds, as loading that encounter gives it, over
+		// the settings' one.
+		if (overrides.healingModel) {
+			player.healingModel = this.raid.getActivePlayers()[0].getHealingModelFor(overrides.healingModel, baseRequest.encounter!.targets[0]);
+		}
 		if (overrides.build) {
 			// Capped to the class's trees, as the live player's own string is when it is set.
 			player.talentsString = normalizeTalentString(overrides.build.talentsString, classTalentsConfig[player.class]);
@@ -864,7 +869,7 @@ export class Sim {
 		player.channelClipDelayMaxMs = settings.channelClipDelayMaxMs;
 		player.inFrontOfTarget = settings.inFrontOfTarget;
 		player.distanceFromTarget = settings.distanceFromTarget;
-		player.healingModel = HealingModel.clone(settings.healingModel ?? HealingModel.create());
+		player.healingModel = this.raid.getActivePlayers()[0].getHealingModelFor(settings.healingModel ?? HealingModel.create(), request.encounter!.targets[0]);
 		if (isSameSpecArm(settings.spec, player.spec)) player.spec = SavedSettings.clone(settings).spec;
 
 		const swapDatabase = itemSwapGear.toDatabase(this.db);

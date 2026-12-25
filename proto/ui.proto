@@ -686,6 +686,8 @@ message BulkSelection {
 // Local storage data for a saved encounter.
 message SavedEncounter {
 	Encounter encounter = 1;
+	// The healing a tank spec had when it saved the encounter. Loading gives it to a tank alone.
+	HealingModel healing_model = 2;
 }
 
 // Local storage data for raid sim settings.

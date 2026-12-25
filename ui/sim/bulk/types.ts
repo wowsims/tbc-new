@@ -1,6 +1,6 @@
 import { DistributionMetrics, type PrecisionMetric } from '@generated/proto/api';
 import type { APLRotation } from '@generated/proto/apl';
-import type { Encounter, UnitStats } from '@generated/proto/common';
+import type { Encounter, HealingModel, UnitStats } from '@generated/proto/common';
 import type { SavedSettings } from '@generated/proto/ui';
 
 import type { EquippedItem } from '../proto/equipped_item';
@@ -62,6 +62,8 @@ export interface BulkEncounterSetup {
 	name: string;
 	isCurrent: boolean;
 	encounter: Encounter;
+	/** The healing model a tank's preset or saved encounter holds. It is absent on the current encounter and for a spec that is not a tank. */
+	healingModel?: HealingModel;
 }
 
 export interface BulkPlayerSettingsSetup {
@@ -83,6 +85,8 @@ export interface BulkBuildOverride {
 
 export interface BulkSimOverrides {
 	encounter?: Encounter;
+	/** The healing model the player sims with, over the one of the settings the request runs under. It is absent to keep that one. */
+	healingModel?: HealingModel;
 	/** The Settings tab's saved settings the request runs under. It is absent for the current settings. */
 	settings?: SavedSettings;
 	build?: BulkBuildOverride;
