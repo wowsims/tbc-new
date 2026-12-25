@@ -3,9 +3,9 @@ import { IconPicker } from '@ui-kit/IconPicker';
 
 import { useConnectedField } from '../../hooks/useConnectedField';
 import { useHideZeroRestore } from '../../hooks/useHideZeroRestore';
+import { valuePicked } from '../../icon_input_values';
+import type { IconPickerConfig } from '../../icon_picker_config';
 import { keptTooltipOf, overwrittenOf } from '../../input';
-import { valuePicked } from '../ConnectedIconEnumPicker/utils';
-import type { IconPickerConfig } from './types';
 
 export interface ConnectedIconPickerProps<ModObject, ValueType> {
 	modObject: ModObject;

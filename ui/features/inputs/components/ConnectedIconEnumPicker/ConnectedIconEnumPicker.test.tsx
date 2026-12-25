@@ -4,9 +4,9 @@ import { filled } from '@testing/sim/hooks';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 
+import type { IconEnumPickerConfig } from '../../icon_enum_picker_config';
+import { iconEnumPickerShown } from '../../icon_input_values';
 import { ConnectedIconEnumPicker } from './ConnectedIconEnumPicker';
-import type { IconEnumPickerConfig } from './types';
-import { iconEnumPickerShown } from './utils';
 
 const frostId = filled(ActionId.fromSpellId(7302), 'Frost Armor', 'frost.jpg');
 const moltenId = filled(ActionId.fromSpellId(30482), 'Molten Armor', 'molten.jpg');

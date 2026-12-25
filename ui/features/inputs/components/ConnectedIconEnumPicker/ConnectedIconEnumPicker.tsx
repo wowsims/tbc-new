@@ -5,9 +5,9 @@ import { useState } from 'react';
 
 import { useConnectedField } from '../../hooks/useConnectedField';
 import { useHideZeroRestore } from '../../hooks/useHideZeroRestore';
+import type { IconEnumPickerConfig, IconEnumValueConfig } from '../../icon_enum_picker_config';
+import { iconEnumPickerShown, iconEnumValues, valuePicked } from '../../icon_input_values';
 import { keptTooltipOf, overwrittenOf } from '../../input';
-import type { IconEnumPickerConfig, IconEnumValueConfig } from './types';
-import { iconEnumPickerShown, iconEnumValues, valuePicked } from './utils';
 
 export interface ConnectedIconEnumPickerProps<ModObject, T> {
 	modObject: ModObject;

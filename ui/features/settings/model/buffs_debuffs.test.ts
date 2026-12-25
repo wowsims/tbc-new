@@ -1,5 +1,5 @@
-import { iconEnumValues } from '@features/inputs/components/ConnectedIconEnumPicker/utils';
 import type { IconEnumPickerConfig, IconPickerConfig } from '@features/inputs/configs';
+import { iconEnumValues } from '@features/inputs/icon_input_values';
 import { Debuffs, IndividualBuffs, PartyBuffs, RaidBuffs } from '@generated/proto/common';
 import type { Player } from '@sim/player/player';
 import { makeIndividualSim } from '@testing/sim/individual_sim';

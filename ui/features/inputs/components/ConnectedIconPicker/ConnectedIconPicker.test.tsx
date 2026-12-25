@@ -6,8 +6,8 @@ import { deferFill, filled } from '@testing/sim/hooks';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 
+import type { IconPickerConfig } from '../../icon_picker_config';
 import { ConnectedIconPicker } from './ConnectedIconPicker';
-import type { IconPickerConfig } from './types';
 
 const buffId = filled(ActionId.fromSpellId(1), 'Buff', 'buff.jpg');
 

@@ -6,9 +6,9 @@ import type { StoreSubscribe } from '@sim/state/subscriptions';
 import { MultiIconPicker } from '@ui-kit/MultiIconPicker';
 
 import { keptTooltipOf, overwrittenOf } from '../../input';
-import { valuePicked } from '../ConnectedIconEnumPicker/utils';
+import { valuePicked } from '../../icon_input_values';
 import { ConnectedIconPicker } from '../ConnectedIconPicker';
-import type { MultiIconPickerConfig, MultiIconPickerItemConfig } from './types';
+import type { IconPickerConfig, MultiIconPickerConfig } from '../../icon_picker_config';
 
 export interface ConnectedMultiIconPickerProps<ModObject> {
 	modObject: ModObject;
@@ -27,10 +27,7 @@ const firstActiveInput = <ModObject,>(config: MultiIconPickerConfig<ModObject>, 
 };
 
 // An exclusive group's input clears the group's other picks before it takes its own.
-const pickedAlone = <ModObject,>(
-	config: MultiIconPickerConfig<ModObject>,
-	input: MultiIconPickerItemConfig<ModObject>,
-): MultiIconPickerItemConfig<ModObject> => ({
+const pickedAlone = <ModObject,>(config: MultiIconPickerConfig<ModObject>, input: IconPickerConfig<ModObject, any>): IconPickerConfig<ModObject, any> => ({
 	...input,
 	setValue: (modObject: ModObject, value: unknown) =>
 		batch(() => {

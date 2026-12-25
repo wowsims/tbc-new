@@ -1,4 +1,4 @@
-import { iconEnumPickerShown, iconEnumValues } from '@features/inputs/components/ConnectedIconEnumPicker/utils';
+import { iconEnumPickerShown, iconEnumValues } from '@features/inputs/icon_input_values';
 import type { ConsumeToggle } from '@features/settings/model/consumables';
 import { withSelection } from '@features/stat-filters/model/stat_filters';
 import { APLRotation } from '@generated/proto/apl';

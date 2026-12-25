@@ -6,9 +6,9 @@ import { filled } from '@testing/sim/hooks';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { IconPickerConfig } from '../ConnectedIconPicker/types';
+import type { IconPickerConfig } from '../../icon_picker_config';
 import { ConnectedMultiIconPicker } from './ConnectedMultiIconPicker';
-import type { MultiIconPickerConfig } from './types';
+import type { MultiIconPickerConfig } from '../../icon_picker_config';
 
 const kingsId = filled(ActionId.fromSpellId(20217), 'Kings', 'kings.jpg');
 const markId = filled(ActionId.fromSpellId(1126), 'Mark', 'mark.jpg');

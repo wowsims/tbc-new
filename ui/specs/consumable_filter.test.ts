@@ -1,4 +1,4 @@
-import { iconEnumValues } from '@features/inputs/components/ConnectedIconEnumPicker/utils';
+import { iconEnumValues } from '@features/inputs/icon_input_values';
 import { type ConsumeConfig, type ConsumeConfigs, consumeConfigs } from '@features/settings/components/ConsumesPicker/utils';
 import { consumableFilterScope } from '@features/settings/model/consumables';
 import { withSelection } from '@features/stat-filters/model/stat_filters';

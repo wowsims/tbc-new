@@ -1,7 +1,7 @@
 import type { ActionId } from '@sim/proto/action_id';
 import type { IconEnumOption, IconEnumPickerProps } from '@ui-kit/IconEnumPicker';
 
-import type { InputConfig, KeptInput, OverwrittenInput, StoreBinding } from '../../input';
+import type { InputConfig, KeptInput, OverwrittenInput, StoreBinding } from './input';
 
 export interface IconEnumValueConfig<ModObject, T> extends Pick<IconEnumOption<T>, 'value' | 'color' | 'iconUrl' | 'text' | 'tooltip'> {
 	// Shows the icon for this id. It takes precedence over color and iconUrl.

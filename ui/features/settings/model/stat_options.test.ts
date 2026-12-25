@@ -1,4 +1,4 @@
-import { inputPicked } from '@features/inputs/components/ConnectedIconEnumPicker/utils';
+import { inputPicked } from '@features/inputs/icon_input_values';
 import { PseudoStat, Stat } from '@generated/proto/common';
 import type { Player } from '@sim/player/player';
 import { UnitStat } from '@sim/proto/stats';

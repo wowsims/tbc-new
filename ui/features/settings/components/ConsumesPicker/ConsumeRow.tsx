@@ -1,5 +1,5 @@
-import { iconEnumPickerShown } from '@features/inputs/components/ConnectedIconEnumPicker';
 import type { IconEnumPickerConfig, IconPickerConfig } from '@features/inputs/configs';
+import { iconEnumPickerShown } from '@features/inputs/icon_input_values';
 import i18n from '@i18n/config';
 import { usePlayer } from '@sim/context/SimHostContext';
 import { useStoreField } from '@sim/hooks/useStoreField';
