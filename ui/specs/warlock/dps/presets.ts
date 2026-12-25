@@ -1,4 +1,5 @@
 import * as PresetUtils from '@app/preset_utils';
+import * as Consumables from '@features/settings/model/consumables_auto_gen';
 import { ConsumesSpec, Debuffs, Drums, IndividualBuffs, PartyBuffs, Profession, RaidBuffs, Stat, TristateEffect } from '@generated/proto/common';
 import { SavedTalents } from '@generated/proto/ui';
 import { Warlock_Options as WarlockOptions, WarlockOptions_Armor, WarlockOptions_CurseOptions, WarlockOptions_Summon } from '@generated/proto/warlock';
@@ -113,12 +114,12 @@ export const DefaultOptions = WarlockOptions.create({
 });
 
 export const DefaultConsumables = ConsumesSpec.create({
-	flaskId: 22866, // Flask of Pure Death
-	foodId: 27657, // Blackened Basilisk
-	conjuredId: 12662, // Demonic Rune
-	mhImbueId: 20749, // Brilliant Wizard Oil
-	offensivePotId: 22839, // Destruction Potion
-	explosiveId: 23737, // Adamantite Grenade
+	flaskId: Consumables.FlaskOfPureDeath.id,
+	foodId: Consumables.BlackenedBasilisk.id,
+	conjuredId: Consumables.DemonicRune.id,
+	mhImbueId: Consumables.BrilliantWizardOil.id,
+	offensivePotId: Consumables.DestructionPotion.id,
+	explosiveId: Consumables.AdamantiteGrenade.id,
 	petScrollAgi: true,
 	petScrollStr: true,
 });
@@ -228,7 +229,7 @@ export const P1_FIRE_DEFAULT_SETTINGS: PresetUtils.PresetSettings = {
 	}),
 	consumables: ConsumesSpec.create({
 		...DefaultConsumables,
-		conjuredId: 22788,
+		conjuredId: Consumables.FlameCap.id,
 	}),
 	debuffs: Debuffs.create({
 		...DefaultDebuffs,

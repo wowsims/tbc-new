@@ -1,17 +1,25 @@
 import { makeBooleanConsumeInput } from '@features/inputs/icon_inputs';
 import * as InputHelpers from '@features/inputs/input_helpers';
 import type { StatFilterScope } from '@features/stat-filters/model/stat_filters';
-import { Class, ConsumableType, ConsumesSpec, Drums, ItemSlot, Profession, Race, Spec, Stat, TristateEffect, WeaponType } from '@generated/proto/common';
+import { ConsumableType, ConsumesSpec, Drums, ItemSlot, Spec, Stat, TristateEffect } from '@generated/proto/common';
+import type { Consumable } from '@generated/proto/db';
 import type { UIItem as Item } from '@generated/proto/ui';
 import i18n from '@i18n/config';
 import type { StoreField } from '@sim/hooks/useStoreField';
 import { Player } from '@sim/player/player';
 import { ActionId } from '@sim/proto/action_id';
 import type { Database } from '@sim/proto/database';
-import { isBluntWeaponType, isSharpWeaponType } from '@sim/proto/items';
 import { UnitStat } from '@sim/proto/stats';
-import { ADAMANTITE_SHARPENING_STONE_ID, ADAMANTITE_WEIGHTSTONE_ID } from '@sim/proto/utils';
-import { CONJURED_CONFIG, type ConsumableOption, relevantConsumableOptions } from '@sim/settings/conjured';
+import {
+	consumableAllowed,
+	type ConsumableOption,
+	consumableStats,
+	explosiveUsedBeside,
+	grantsAnyOf,
+	handTakesImbue,
+	ownConsumableStats,
+	relevantConsumableOptions,
+} from '@sim/settings/consumables';
 import { type ImbueField, shamanImbue } from '@sim/settings/shaman_imbue';
 import { memoLast } from '@sim/utils/misc';
 
@@ -38,31 +46,12 @@ export const CONSUMABLE_PICKER_FIELDS: ReadonlyArray<StoreField> = [
 //                               STAT FILTER
 ///////////////////////////////////////////////////////////////////////////
 
-const SCROLL_STATS = [Stat.StatAgility, Stat.StatStrength, Stat.StatIntellect, Stat.StatSpirit, Stat.StatArmor];
-
-const FILTERED_TYPES = [
-	ConsumableType.ConsumableTypePotion,
-	ConsumableType.ConsumableTypeFlask,
-	ConsumableType.ConsumableTypeBattleElixir,
-	ConsumableType.ConsumableTypeGuardianElixir,
-	ConsumableType.ConsumableTypeFood,
-	ConsumableType.ConsumableTypePetFood,
-];
-
-// The stats the spec weighs consumables by.
-const ownStats = (player: Player<any>): Array<Stat> => {
-	const { consumableStats, epStats } = player.getSpecConfig();
-	return [...(consumableStats ?? []), ...epStats];
-};
-
 // The universe adds every stat a consumable grants to the spec's own. An own stat no consumable grants stays in it, so
 // the defaults show in full.
 export const consumableFilterScope = (player: Player<any>, db: Database): StatFilterScope => {
-	const own = new Set(ownStats(player));
-	const pool = new Set<number>([...own, ...SCROLL_STATS, ...HAND_TABLES.flatMap(table => table.flatMap(option => option.stats))]);
-	for (const { stats } of FILTERED_TYPES.flatMap(type => db.getConsumablesByType(type))) {
-		stats.forEach((amount, stat) => amount > 0 && pool.add(stat));
-	}
+	const own = new Set(ownConsumableStats(player.getSpecConfig()));
+	const pool = new Set<number>([...own, ...DRUMS_CONFIG.flatMap(({ stats }) => stats)]);
+	for (const consumable of db.getConsumables()) consumableStats(consumable, db).forEach(stat => pool.add(stat));
 	return {
 		defaults: [...own].map(stat => UnitStat.fromStat(stat)),
 		universe: UnitStat.getAll().filter(unitStat => unitStat.isStat() && pool.has(unitStat.getStat())),
@@ -82,19 +71,48 @@ const filterStats = (player: Player<any>): ReadonlySet<Stat> | undefined => {
 
 type Relevance = (value: number, player: Player<any>) => boolean;
 
-// A consumable from the database is relevant by the stats the filter shows, or by the spec's own while it is unset.
-export const databaseRelevance = (db: Database, type: ConsumableType): Relevance => {
-	const relevantIds = memoLast<ReadonlySet<number>>();
-	return (value, player) => {
+const belowMinLvl = ({ lvl, type, anyLevel }: Consumable, player: Player<any>): boolean => !anyLevel && lvl < player.sim.getMinConsumableLvl(type);
+
+// The levels only trim what the stats offer, so a picked consumable below them stays in view like one with its stats hidden.
+const atLevel =
+	(db: Database, relevant: Relevance): Relevance =>
+	(value, player) =>
+		!belowMinLvl(db.getConsumable(value)!, player) && relevant(value, player);
+
+// A potion, flask, elixir or food is relevant by the stats the filter shows, or by the spec's own while it is unset.
+export const databaseRelevance = (db: Database): Relevance => {
+	const relevant = memoLast<Map<number, boolean>>();
+	return atLevel(db, (value, player) => {
 		const shown = filterStats(player);
-		return relevantIds([shown], () => new Set(db.getConsumablesByTypeAndStats(type, [...(shown ?? ownStats(player))]).map(({ id }) => id))).has(value);
-	};
+		const known = relevant([shown], () => new Map());
+		let result = known.get(value);
+		if (result === undefined) {
+			const consumable = db.getConsumable(value)!;
+			result = grantsAnyOf(consumable.type, consumableStats(consumable, db), shown ?? new Set(ownConsumableStats(player.getSpecConfig())));
+			known.set(value, result);
+		}
+		return result;
+	});
+};
+
+// The foods that grant as much or more of every stat each food does, and more of one.
+const upgradesOf = (foods: ReadonlyArray<Consumable>): Map<number, Array<number>> => {
+	const atLeast = (a: Consumable, b: Consumable) => b.stats.every((amount, stat) => (a.stats[stat] ?? 0) >= amount);
+	return new Map(foods.map(food => [food.id, foods.filter(other => atLeast(other, food) && !atLeast(food, other)).map(({ id }) => id)]));
+};
+
+// The foods also leave out one that another offered food beats, until the filters show all food.
+export const foodRelevance = (db: Database): Relevance => {
+	const relevant = databaseRelevance(db);
+	const upgrades = upgradesOf(db.getConsumablesByType(ConsumableType.ConsumableTypeFood));
+	return (value, player) =>
+		relevant(value, player) && (player.sim.store.getState().sim.filters.showAllFood || !upgrades.get(value)!.some(upgrade => relevant(upgrade, player)));
 };
 
 // A listed option also follows the stats the spec only displays. The filter's defaults leave those out, so an option
 // the spec lists for one of them alone stays whatever the filter shows.
 export const listedRelevance = (options: ReadonlyArray<ConsumableOption>, player: Player<any>): Relevance => {
-	const own = ownStats(player);
+	const own = ownConsumableStats(player.getSpecConfig());
 	const listed = new Set(relevantConsumableOptions([...options], player.getSpecConfig()));
 	const byValue = new Map(
 		options.map(option => [option.value, { option, unfiltered: listed.has(option) && !option.stats.some(stat => own.includes(stat)) }]),
@@ -160,164 +178,98 @@ export const makeConsumableInput = (
 	};
 };
 
-// A consumable picked any number at a time into the spec's extra ids.
-const makeExtraConsumeInput = (itemId: number, showWhen?: (player: Player<any>) => boolean) => {
-	const picked = (player: Player<any>) => player.getConsumes().extraIds.includes(itemId);
+/** The options of one type, each offered while the player can use it. */
+export const consumableOptions = (
+	db: Database,
+	type: ConsumableType,
+	offered: (consumable: Consumable, player: Player<any>) => boolean = () => true,
+): Array<ConsumableStatOption> =>
+	db.getConsumablesByType(type).map(consumable => ({
+		value: consumable.id,
+		actionId: ActionId.fromItemId(consumable.id),
+		stats: consumableStats(consumable, db),
+		showWhen: player => consumableAllowed(consumable, player) && offered(consumable, player),
+	}));
+
+/** The relevance of the options that go by the stats the spec displays or includes too. */
+export const optionRelevance = (db: Database, options: ReadonlyArray<ConsumableOption>, player: Player<any>): Relevance =>
+	atLevel(db, listedRelevance(options, player));
+
+export type ConsumeToggle = InputHelpers.TypedIconPickerConfig<Player<any>, boolean> & { consumable: Consumable };
+
+// A consumable picked any number at a time into the spec's extra ids, one of each exclusive group.
+const makeExtraToggle = (db: Database, consumable: Consumable, relevant: Relevance): ConsumeToggle => {
+	const picked = (player: Player<any>) => player.getConsumes().extraIds.includes(consumable.id);
+	const replaces = (id: number) => id === consumable.id || (!!consumable.groupKey && db.getConsumable(id)?.groupKey === consumable.groupKey);
 	return {
-		type: 'icon' as const,
-		actionId: ActionId.fromItemId(itemId),
+		consumable,
+		type: 'icon',
+		actionId: ActionId.fromItemId(consumable.id),
 		states: 2,
 		storeField: CONSUMABLE_PICKER_FIELDS,
-		showWhen: (player: Player<any>) => !showWhen || showWhen(player),
+		showWhen: player => consumableAllowed(consumable, player) && (relevant(consumable.id, player) || picked(player)),
+		keptBy: (player, value) => value && !relevant(consumable.id, player),
 		getValue: picked,
-		setValue: (player: Player<any>, newValue: boolean) => {
+		setValue: (player, newValue) => {
 			const consumes = player.getConsumes();
-			const others = consumes.extraIds.filter(id => id !== itemId);
-			player.setConsumes({ ...consumes, extraIds: newValue ? [...others, itemId] : others });
+			const others = consumes.extraIds.filter(id => !(newValue ? replaces(id) : id === consumable.id));
+			player.setConsumes({ ...consumes, extraIds: newValue ? [...others, consumable.id] : others });
 		},
-	} satisfies InputHelpers.TypedIconPickerConfig<Player<any>, boolean>;
+	};
 };
 
-// A toggle for a consumable that grants one stat. While the filter is unset it is offered when the player's EP weights
-// count that stat.
-const makeStatConsumeInput = (stat: Stat, itemId: number) => {
-	const input = makeExtraConsumeInput(itemId);
-	const relevant = (player: Player<any>) => filterStats(player)?.has(stat) ?? player.getEpWeights().getStat(stat) > 0;
-	return {
-		...input,
-		showWhen: (player: Player<any>) => relevant(player) || input.getValue(player),
-		keptBy: (player: Player<any>, value: boolean) => value && !relevant(player),
-	} satisfies typeof input & { keptBy: unknown };
+// One that grants a stat. While the filter is unset it is offered when the player's EP weights count that stat.
+const statToggle = (db: Database, consumable: Consumable): ConsumeToggle => {
+	const stats = consumableStats(consumable, db);
+	return makeExtraToggle(
+		db,
+		consumable,
+		atLevel(db, (_, player) => {
+			const shown = filterStats(player);
+			return !stats.length || stats.some(stat => shown?.has(stat) ?? player.getEpWeights().getStat(stat) > 0);
+		}),
+	);
 };
 
-///////////////////////////////////////////////////////////////////////////
-//                                 CONJURED
-///////////////////////////////////////////////////////////////////////////
-
-export const CONJURED_OPTIONS: Array<ConsumableStatOption> = CONJURED_CONFIG.map(option => ({ ...option, actionId: ActionId.fromItemId(option.value) }));
-
-///////////////////////////////////////////////////////////////////////////
-//                               ENGINEERING
-///////////////////////////////////////////////////////////////////////////
-
-export const EzThroDynamiteTwo = {
-	actionId: ActionId.fromItemId(18588),
-	value: 18588,
-};
-
-export const CrystalCharge = {
-	actionId: ActionId.fromItemId(11566),
-	value: 11566,
-};
-
-export const AdamantiteGrenade = {
-	actionId: ActionId.fromItemId(23737),
-	value: 23737,
-	showWhen: (player: Player<any>) => player.hasProfession(Profession.Engineering),
-};
-
-export const FelIronBomb = {
-	actionId: ActionId.fromItemId(23736),
-	value: 23736,
-	showWhen: (player: Player<any>) => player.hasProfession(Profession.Engineering),
-};
-
-export const EXPLOSIVE_CONFIG: Array<ConsumableStatOption> = [
-	{ ...AdamantiteGrenade, stats: [] },
-	{ ...FelIronBomb, stats: [] },
-	{ ...CrystalCharge, stats: [] },
-	{ ...EzThroDynamiteTwo, stats: [] },
+const TOGGLED_TYPES = [
+	ConsumableType.ConsumableTypeOther,
+	ConsumableType.ConsumableTypeUnknown,
+	ConsumableType.ConsumableTypeHerb,
+	ConsumableType.ConsumableTypeBandage,
+	ConsumableType.ConsumableTypeDevice,
 ];
 
-export const GoblinSapper = makeExtraConsumeInput(10646, (player: Player<any>) => player.hasProfession(Profession.Engineering));
-
-export const SuperSapper = makeExtraConsumeInput(23827, (player: Player<any>) => player.hasProfession(Profession.Engineering));
+export const scrollToggles = (db: Database) => db.getConsumablesByType(ConsumableType.ConsumableTypeScroll).map(scroll => statToggle(db, scroll));
+/** Everything with no picker of its own. */
+export const otherToggles = (db: Database) => TOGGLED_TYPES.flatMap(type => db.getConsumablesByType(type)).map(consumable => statToggle(db, consumable));
+/** The sappers, used beside the picked explosive. */
+export const sapperToggles = (db: Database) =>
+	db
+		.getConsumablesByType(ConsumableType.ConsumableTypeExplosive)
+		.filter(explosiveUsedBeside)
+		.map(sapper =>
+			makeExtraToggle(
+				db,
+				sapper,
+				atLevel(db, () => true),
+			),
+		);
 
 ///////////////////////////////////////////////////////////////////////////
 //                               WEAPON IMBUES
 ///////////////////////////////////////////////////////////////////////////
 
-// Oils
-export const ManaOil = {
-	actionId: ActionId.fromItemId(20748),
-	value: 20748,
-};
-export const BrilWizardOil = {
-	actionId: ActionId.fromItemId(20749),
-	value: 20749,
-};
-export const SupWizardOil = {
-	actionId: ActionId.fromItemId(22522),
-	value: 22522,
-};
-export const BlessedWizardOil = {
-	actionId: ActionId.fromItemId(23123),
-	value: 23123,
-};
-// Stones
-export const AdamantiteSharpeningStone = {
-	actionId: ActionId.fromItemId(23529),
-	value: ADAMANTITE_SHARPENING_STONE_ID,
-};
-export const AdamantiteWeightstone = {
-	actionId: ActionId.fromItemId(28421),
-	value: ADAMANTITE_WEIGHTSTONE_ID,
-};
-export const ConsecratedSharpeningStone = {
-	actionId: ActionId.fromItemId(23122),
-	value: 23122,
-};
-
-// Rogue Poisons
-export const RogueInstantPoison = {
-	actionId: ActionId.fromItemId(21927),
-	value: 21927,
-};
-export const RogueDeadlyPoison = {
-	actionId: ActionId.fromItemId(22054),
-	value: 22054,
-};
-export const RogueWoundPoison = {
-	actionId: ActionId.fromItemId(22055),
-	value: 22055,
-};
-
 type WeaponOf = (player: Player<any>) => Item | undefined;
-
-const isMeleeWeaponType = (weaponType: WeaponType) => isSharpWeaponType(weaponType) || isBluntWeaponType(weaponType);
-
-const fits = (weaponOf: WeaponOf, takes: (weaponType: WeaponType) => boolean, playerClass?: Class) => (player: Player<any>) => {
-	const weapon = weaponOf(player);
-	return !!weapon && takes(weapon.weaponType) && (playerClass === undefined || player.getClass() === playerClass);
-};
-
-// The stones, oils and poisons for one weapon, each offered while it fits the weapon.
-const weaponImbues = (weaponOf: WeaponOf): Array<ConsumableStatOption> => {
-	const onAnyWeapon = fits(weaponOf, isMeleeWeaponType);
-	const onRogueWeapon = fits(weaponOf, isMeleeWeaponType, Class.ClassRogue);
-	return [
-		{ ...ManaOil, stats: [Stat.StatHealingPower], showWhen: onAnyWeapon },
-		{ ...BrilWizardOil, stats: [Stat.StatSpellDamage], showWhen: onAnyWeapon },
-		{ ...SupWizardOil, stats: [Stat.StatSpellDamage], showWhen: onAnyWeapon },
-		{ ...BlessedWizardOil, stats: [Stat.StatSpellDamage], showWhen: onAnyWeapon },
-		{ ...AdamantiteSharpeningStone, stats: [Stat.StatAttackPower], showWhen: fits(weaponOf, isSharpWeaponType) },
-		{ ...AdamantiteWeightstone, stats: [Stat.StatAttackPower], showWhen: fits(weaponOf, isBluntWeaponType) },
-		{ ...ConsecratedSharpeningStone, stats: [Stat.StatAttackPower], showWhen: onAnyWeapon },
-		{ ...RogueInstantPoison, stats: [], showWhen: onRogueWeapon },
-		{ ...RogueDeadlyPoison, stats: [], showWhen: onRogueWeapon },
-		{ ...RogueWoundPoison, stats: [], showWhen: onRogueWeapon },
-	];
-};
 
 const mainHand: WeaponOf = player => player.getEquippedItem(ItemSlot.ItemSlotMainHand)?.item;
 const offHand: WeaponOf = player => player.getEquippedItem(ItemSlot.ItemSlotOffHand)?.item;
 const swapMainHand: WeaponOf = player => player.itemSwapSettings.getItem(ItemSlot.ItemSlotMainHand)?.item;
 const swapOffHand: WeaponOf = player => player.itemSwapSettings.getItem(ItemSlot.ItemSlotOffHand)?.item;
+const WEAPONS: Record<ImbueField, WeaponOf> = { mhImbueId: mainHand, ohImbueId: offHand, swapMhImbueId: swapMainHand, swapOhImbueId: swapOffHand };
 
-export const IMBUE_CONFIG_MH = weaponImbues(mainHand);
-export const IMBUE_CONFIG_OH = weaponImbues(offHand);
-export const SWAP_IMBUE_CONFIG_MH = weaponImbues(swapMainHand);
-export const SWAP_IMBUE_CONFIG_OH = weaponImbues(swapOffHand);
+/** The stones, oils and poisons for one weapon, each offered while it fits the weapon. */
+export const imbueOptions = (db: Database, field: ImbueField): Array<ConsumableStatOption> =>
+	consumableOptions(db, ConsumableType.ConsumableTypeImbue, (imbue, player) => handTakesImbue(imbue, WEAPONS[field](player)));
 
 // Specs that doesn't use Windfury and should always show imbues.
 const specsWithoutWindfury = [Spec.SpecFeralBearDruid, Spec.SpecFeralCatDruid];
@@ -362,27 +314,3 @@ export const PetScrollStr = makeBooleanConsumeInput({
 	fieldName: 'petScrollStr',
 	showWhen: (player: Player<any>) => [Spec.SpecHunter, Spec.SpecWarlock, Spec.SpecDpsPriest].includes(player.getSpec()),
 });
-
-///////////////////////////////////////////////////////////////////////////
-//                                 SCROLLS
-///////////////////////////////////////////////////////////////////////////
-
-export const ScrollAgi = makeStatConsumeInput(Stat.StatAgility, 27498);
-
-export const ScrollStr = makeStatConsumeInput(Stat.StatStrength, 27503);
-
-export const ScrollInt = makeStatConsumeInput(Stat.StatIntellect, 27499);
-
-export const ScrollSpi = makeStatConsumeInput(Stat.StatSpirit, 27501);
-
-export const ScrollArm = makeStatConsumeInput(Stat.StatArmor, 27500);
-
-///////////////////////////////////////////////////////////////////////////
-//                            MISCELLANEOUS
-///////////////////////////////////////////////////////////////////////////
-
-export const Bloodthistle = makeExtraConsumeInput(22710, (player: Player<any>) => player.getRace() === Race.RaceBloodElf);
-
-export const BoglingRoot = makeStatConsumeInput(Stat.StatAttackPower, 5206);
-
-const HAND_TABLES = [CONJURED_OPTIONS, EXPLOSIVE_CONFIG, IMBUE_CONFIG_MH, IMBUE_CONFIG_OH, DRUMS_CONFIG];

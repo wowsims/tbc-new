@@ -63,7 +63,7 @@ func ShipsConsumable(routing *ConsumableRouting) bool {
 // against some creature types alone.
 func ShippedConsumable(c *dbc.Consumable, routing *ConsumableRouting) *proto.Consumable {
 	consumable := c.ToProto()
-	consumable.Damages = routing.Kind == ConsumableDamage
+	consumable.Damages = routing.Kind == ConsumableDamage || slices.Contains(ConsumablesWithADamageProc, consumable.Id)
 	if IsExplosive(c, routing) {
 		consumable.Type = proto.ConsumableType_ConsumableTypeExplosive
 	}

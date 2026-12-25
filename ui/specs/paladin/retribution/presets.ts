@@ -1,4 +1,5 @@
 import * as PresetUtils from '@app/preset_utils';
+import * as Consumables from '@features/settings/model/consumables_auto_gen';
 import { ReforgeSettings } from '@generated/proto/api';
 import { APLRotation_Type } from '@generated/proto/apl';
 import {
@@ -131,17 +132,12 @@ export const DefaultOptions = RetributionPaladinOptions.create({
 });
 
 export const DefaultConsumables = ConsumesSpec.create({
-	offensivePotId: 22838,
-	flaskId: 22854,
-	foodId: 27658,
-	conjuredId: 12662,
-	extraIds: [
-		27498, // Scroll of Agility V
-		27503, // Scroll of Strength V
-		23827, // Super Sapper Charge
-		10646, // Goblin Sapper Charge
-	],
-	explosiveId: 23737, // Adamantite Grenade
+	offensivePotId: Consumables.HastePotion.id,
+	flaskId: Consumables.FlaskOfRelentlessAssault.id,
+	foodId: Consumables.RoastedClefthoof.id,
+	conjuredId: Consumables.DemonicRune.id,
+	extraIds: [Consumables.ScrollOfAgilityV.id, Consumables.ScrollOfStrengthV.id, Consumables.SuperSapperCharge.id, Consumables.GoblinSapperCharge.id],
+	explosiveId: Consumables.AdamantiteGrenade.id,
 });
 
 export const DefaultRaidBuffs = RaidBuffs.create({

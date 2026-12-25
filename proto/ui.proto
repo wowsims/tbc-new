@@ -376,6 +376,12 @@ message DatabaseFilters {
 	// The raid zones whose drops the item list hides; empty hides none, so a new raid shows ticked. `raids` (18) is then
 	// read only to carry a list saved before this field into it, and never written.
 	repeated int32 hidden_raid_zone_ids = 36;
+
+	// The consumable pickers hide a consumable below the level set for its ConsumableType (keyed by
+	// ConsumableType; Consumable.lvl). A type with no entry takes defaultMinConsumableLvl.
+	map<int32, int32> min_consumable_lvl = 24;
+	// The food picker also offers an outclassed food: one with an offered upgrade granting as much of every stat, and more of one.
+	bool show_all_food = 34;
 }
 
 message SimSettings {

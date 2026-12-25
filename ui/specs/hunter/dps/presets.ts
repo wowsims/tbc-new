@@ -1,4 +1,5 @@
 import * as PresetUtils from '@app/preset_utils';
+import * as Consumables from '@features/settings/model/consumables_auto_gen';
 import {
 	Class,
 	ConsumesSpec,
@@ -264,21 +265,16 @@ export const DefaultDebuffs = Debuffs.create({
 });
 
 export const DefaultConsumables = ConsumesSpec.create({
-	battleElixirId: 22831, // Elixir of Major Agility
-	guardianElixirId: 22840, // Elixir of Major Mageblood
-	foodId: 27659, // Warp Burger
-	offensivePotId: 22838, // Haste Potion
-	conjuredId: 12662,
-	explosiveId: 23737, // Adamantite Grenade
-	petFoodId: 33874, // Kibler's Bits
+	battleElixirId: Consumables.ElixirOfMajorAgility.id,
+	guardianElixirId: Consumables.ElixirOfMajorMageblood.id,
+	foodId: Consumables.WarpBurger.id,
+	offensivePotId: Consumables.HastePotion.id,
+	conjuredId: Consumables.DemonicRune.id,
+	explosiveId: Consumables.AdamantiteGrenade.id,
+	petFoodId: Consumables.KiblersBits.id,
 	petScrollAgi: true,
 	petScrollStr: true,
-	extraIds: [
-		27498, // Scroll of Agility V
-		27503, // Scroll of Strength V
-		23827, // Super Sapper Charge
-		10646, // Goblin Sapper Charge
-	],
+	extraIds: [Consumables.ScrollOfAgilityV.id, Consumables.ScrollOfStrengthV.id, Consumables.SuperSapperCharge.id, Consumables.GoblinSapperCharge.id],
 });
 
 export const OtherDefaults = {

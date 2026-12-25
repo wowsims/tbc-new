@@ -77,6 +77,11 @@ var ClassBuiltImbues = map[int32]struct{}{
 	22055: {}, // Wound Poison V
 }
 
+// Consumables that deal damage by a proc written by hand, since their rows state no chance for it.
+var ConsumablesWithADamageProc = []int32{
+	22788, // Flame Cap
+}
+
 // Consumables players use at level 70 though they require far less, which the settings offer below the
 // minimum level of their type.
 var ConsumablesAtAnyLevel = []int32{

@@ -1,6 +1,6 @@
 import { ConnectedIconEnumPicker } from '@features/inputs/components/ConnectedIconEnumPicker';
 import { ConnectedIconPicker } from '@features/inputs/components/ConnectedIconPicker';
-import * as ConsumablesInputs from '@features/settings/model/consumables';
+import { type ConsumeToggle, PetScrollAgi, PetScrollStr } from '@features/settings/model/consumables';
 import i18n from '@i18n/config';
 import { usePlayer } from '@sim/context/SimHostContext';
 import type { Player } from '@sim/player/player';
@@ -33,6 +33,9 @@ export const ImbueRow = ({ player, imbues, testId }: ImbueRowProps) => (
 		</IconRow>
 	</ConsumeRow>
 );
+
+const Toggles = ({ player, toggles }: { player: Player<any>; toggles: ReadonlyArray<ConsumeToggle> }) =>
+	toggles.map(toggle => <ConnectedIconPicker key={toggle.consumable.id} modObject={player} config={toggle} />);
 
 export const ConsumesPicker = ({ encounterConsumes = true }: ConsumesPickerProps) => {
 	const player = usePlayer() as Player<any>;
@@ -68,11 +71,10 @@ export const ConsumesPicker = ({ encounterConsumes = true }: ConsumesPickerProps
 				</IconRow>
 			</ConsumeRow>
 			{encounterConsumes && (
-				<ConsumeRow name="engineering" configs={[configs.explosive, ConsumablesInputs.GoblinSapper, ConsumablesInputs.SuperSapper]}>
+				<ConsumeRow name="engineering" configs={[configs.explosive, ...configs.explosiveExtras]}>
 					<IconRow className="justify-end" data-testid="consumes-engi">
 						<ConnectedIconEnumPicker modObject={player} config={configs.explosive} />
-						<ConnectedIconPicker modObject={player} config={ConsumablesInputs.GoblinSapper} />
-						<ConnectedIconPicker modObject={player} config={ConsumablesInputs.SuperSapper} />
+						<Toggles player={player} toggles={configs.explosiveExtras} />
 					</IconRow>
 				</ConsumeRow>
 			)}
@@ -84,36 +86,23 @@ export const ConsumesPicker = ({ encounterConsumes = true }: ConsumesPickerProps
 					<ConnectedIconEnumPicker modObject={player} config={configs.drums} />
 				</IconRow>
 			</ConsumeRow>
-			<ConsumeRow
-				name="scrolls"
-				configs={[
-					ConsumablesInputs.ScrollAgi,
-					ConsumablesInputs.ScrollStr,
-					ConsumablesInputs.ScrollInt,
-					ConsumablesInputs.ScrollSpi,
-					ConsumablesInputs.ScrollArm,
-				]}>
+			<ConsumeRow name="scrolls" configs={configs.scrolls}>
 				<IconRow className="justify-end" data-testid="consumes-scrolls">
-					<ConnectedIconPicker modObject={player} config={ConsumablesInputs.ScrollAgi} />
-					<ConnectedIconPicker modObject={player} config={ConsumablesInputs.ScrollStr} />
-					<ConnectedIconPicker modObject={player} config={ConsumablesInputs.ScrollInt} />
-					<ConnectedIconPicker modObject={player} config={ConsumablesInputs.ScrollSpi} />
-					<ConnectedIconPicker modObject={player} config={ConsumablesInputs.ScrollArm} />
+					<Toggles player={player} toggles={configs.scrolls} />
 				</IconRow>
 			</ConsumeRow>
 			{encounterConsumes && (
-				<ConsumeRow name="miscellaneous" configs={[ConsumablesInputs.Bloodthistle, ConsumablesInputs.BoglingRoot]}>
+				<ConsumeRow name="miscellaneous" configs={configs.miscellaneous}>
 					<IconRow className="justify-end" data-testid="consumes-misc">
-						<ConnectedIconPicker modObject={player} config={ConsumablesInputs.Bloodthistle} />
-						<ConnectedIconPicker modObject={player} config={ConsumablesInputs.BoglingRoot} />
+						<Toggles player={player} toggles={configs.miscellaneous} />
 					</IconRow>
 				</ConsumeRow>
 			)}
-			<ConsumeRow name="pet" configs={[configs.petFood, ConsumablesInputs.PetScrollAgi, ConsumablesInputs.PetScrollStr]} hidden={!encounterConsumes}>
+			<ConsumeRow name="pet" configs={[configs.petFood, PetScrollAgi, PetScrollStr]} hidden={!encounterConsumes}>
 				<IconRow className="justify-end" data-testid="consumes-pet">
 					<ConnectedIconEnumPicker modObject={player} config={configs.petFood} />
-					<ConnectedIconPicker modObject={player} config={ConsumablesInputs.PetScrollAgi} />
-					<ConnectedIconPicker modObject={player} config={ConsumablesInputs.PetScrollStr} />
+					<ConnectedIconPicker modObject={player} config={PetScrollAgi} />
+					<ConnectedIconPicker modObject={player} config={PetScrollStr} />
 				</IconRow>
 			</ConsumeRow>
 		</div>

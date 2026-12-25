@@ -1,4 +1,5 @@
 import * as PresetUtils from '@app/preset_utils';
+import * as Consumables from '@features/settings/model/consumables_auto_gen';
 import {
 	Class,
 	ConsumesSpec,
@@ -143,18 +144,13 @@ export const OtherDefaults = {
 };
 
 export const DefaultConsumables = ConsumesSpec.create({
-	offensivePotId: 22838, // Haste Potion
-	flaskId: 22854, // Flask of Relentless Assault
-	foodId: 27658, // Roasted Clefthoof
+	offensivePotId: Consumables.HastePotion.id,
+	flaskId: Consumables.FlaskOfRelentlessAssault.id,
+	foodId: Consumables.RoastedClefthoof.id,
 	drumsId: Drums.LesserDrumsOfBattle,
-	conjuredId: 22788,
-	explosiveId: 23737, // Adamantite Grenade
-	extraIds: [
-		27498, // Scroll of Agility V
-		27503, // Scroll of Strength V
-		23827, // Super Sapper Charge
-		10646, // Goblin Sapper Charge
-	],
+	conjuredId: Consumables.FlameCap.id,
+	explosiveId: Consumables.AdamantiteGrenade.id,
+	extraIds: [Consumables.ScrollOfAgilityV.id, Consumables.ScrollOfStrengthV.id, Consumables.SuperSapperCharge.id, Consumables.GoblinSapperCharge.id],
 });
 
 export const DefaultPartyBuffs = PartyBuffs.create({

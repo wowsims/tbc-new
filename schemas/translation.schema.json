@@ -2805,12 +2805,76 @@
 						"filters": {
 							"type": "object",
 							"properties": {
+								"title": {
+									"type": "string"
+								},
 								"trigger": {
 									"type": "string"
+								},
+								"min_lvl": {
+									"type": "string"
+								},
+								"reset": {
+									"type": "string"
+								},
+								"show_all_food": {
+									"type": "string"
+								},
+								"types": {
+									"type": "object",
+									"properties": {
+										"potion": {
+											"type": "string"
+										},
+										"conjured": {
+											"type": "string"
+										},
+										"flask": {
+											"type": "string"
+										},
+										"battleElixir": {
+											"type": "string"
+										},
+										"guardianElixir": {
+											"type": "string"
+										},
+										"scroll": {
+											"type": "string"
+										},
+										"food": {
+											"type": "string"
+										},
+										"petFood": {
+											"type": "string"
+										},
+										"explosive": {
+											"type": "string"
+										},
+										"imbue": {
+											"type": "string"
+										},
+										"other": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": [
+										"potion",
+										"conjured",
+										"flask",
+										"battleElixir",
+										"guardianElixir",
+										"scroll",
+										"food",
+										"petFood",
+										"explosive",
+										"imbue",
+										"other"
+									]
 								}
 							},
 							"additionalProperties": false,
-							"required": ["trigger"]
+							"required": ["title", "trigger", "min_lvl", "reset", "show_all_food", "types"]
 						},
 						"potions": {
 							"type": "object",

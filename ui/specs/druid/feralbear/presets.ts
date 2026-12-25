@@ -1,4 +1,5 @@
 import * as PresetUtils from '@app/preset_utils';
+import * as Consumables from '@features/settings/model/consumables_auto_gen';
 import { ConsumesSpec, HealingModel, Profession, Race, Spec, Stat } from '@generated/proto/common';
 import {
 	FeralBearDruid_Options as DruidOptions,
@@ -108,18 +109,18 @@ export const DefaultOptions = DruidOptions.create({
 });
 
 export const DefaultConsumables = ConsumesSpec.create({
-	battleElixirId: 22831, // Elixir of Major Agility
-	guardianElixirId: 9088, // Gift of Arthas
-	foodId: 27667, // Spicy Crawdad
-	defensivePotId: 22849, // Ironshield Potion
-	conjuredId: 22105, // Healthstone
-	mhImbueId: 28421, // Adamantite Weightstone
+	battleElixirId: Consumables.ElixirOfMajorAgility.id,
+	guardianElixirId: Consumables.GiftOfArthas.id,
+	foodId: Consumables.SpicyCrawdad.id,
+	defensivePotId: Consumables.IronshieldPotion.id,
+	conjuredId: Consumables.MasterHealthstone.id,
+	mhImbueId: Consumables.AdamantiteWeightstone.id,
 	extraIds: [
-		27498, // Scroll of Agility V
-		27503, // Scroll of Strength V
-		27500, // Scroll of Protection V
-		23827, // Super Sapper Charge
-		10646, // Goblin Sapper Charge
+		Consumables.ScrollOfAgilityV.id,
+		Consumables.ScrollOfStrengthV.id,
+		Consumables.ScrollOfProtectionV.id,
+		Consumables.SuperSapperCharge.id,
+		Consumables.GoblinSapperCharge.id,
 	],
 });
 

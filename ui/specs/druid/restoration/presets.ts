@@ -1,4 +1,5 @@
 import * as PresetUtils from '@app/preset_utils';
+import * as Consumables from '@features/settings/model/consumables_auto_gen';
 import { ConsumesSpec, Profession, UnitReference } from '@generated/proto/common';
 import { RestorationDruid_Options as RestorationDruidOptions } from '@generated/proto/druid';
 
@@ -28,9 +29,9 @@ export const DefaultOptions = RestorationDruidOptions.create({
 });
 
 export const DefaultConsumables = ConsumesSpec.create({
-	flaskId: 22853, // Flask of Mighty Restoration
-	foodId: 27666, // Golden Fish Sticks
-	resourcePotId: 22832, // Super Mana Potion
+	flaskId: Consumables.FlaskOfMightyRestoration.id,
+	foodId: Consumables.GoldenFishSticks.id,
+	resourcePotId: Consumables.SuperManaPotion.id,
 });
 
 export const OtherDefaults = {
