@@ -1,4 +1,5 @@
 import { saveEnchantPreset, setEnchantPresetChecked } from '@features/enchant-presets/model/enchant_presets';
+import { savedGroupStorageKey } from '@features/settings/model/settings_groups';
 import {
 	BulkEnchantSlotOptions,
 	BulkRankingStep,
@@ -166,7 +167,6 @@ describe('refreshBulkCombinations', () => {
 const SAVED_KEY = 'saved-encounters';
 const SAVED_TALENTS_KEY = 'saved-talents';
 const SAVED_GEAR_KEY = 'saved-gear';
-const SAVED_SETTINGS_KEY = 'saved-settings';
 const SAVED_ROTATIONS_KEY = 'saved-rotations';
 const LIVE = '30305001302';
 const ARMS = '3030500130';
@@ -251,9 +251,11 @@ const RAID_SET = BulkGearSetRef.create({ name: 'Raid', preset: true });
 const BUFFED_SET = BulkGearSetRef.create({ name: 'Buffed' });
 const ARMS_REF = BulkTalentRef.create({ name: 'Arms', preset: true });
 const HEALER_REF = BulkSettingsRef.create({ name: 'Healer' });
+// A bundle on the saved Character entry "Healer" and the current consumables and buffs.
+const HEALER_LABEL = 'Healer / bulk_tab.results.current_settings / bulk_tab.results.current_settings';
 
 // A part left out is the current one.
-const bundleOf = (parts: Partial<Pick<BulkBuildBundle, 'gearSet' | 'talents' | 'rotation' | 'settings'>>) =>
+const bundleOf = (parts: Partial<Pick<BulkBuildBundle, 'gearSet' | 'talents' | 'rotation' | 'character'>>) =>
 	BulkBuildBundle.create({ ...parts, checked: true });
 
 const RAID_BUNDLE = bundleOf({ gearSet: RAID_SET });
@@ -376,14 +378,14 @@ const batchHost = ({
 		getSavedEncounterStorageKey: () => SAVED_KEY,
 		getSavedTalentsStorageKey: () => SAVED_TALENTS_KEY,
 		getSavedGearStorageKey: () => SAVED_GEAR_KEY,
-		getSavedSettingsStorageKey: () => SAVED_SETTINGS_KEY,
+		getStorageKey: (key: string) => `test-${key}`,
 		getSavedRotationStorageKey: () => SAVED_ROTATIONS_KEY,
 		handleCrash: (e: unknown) => Promise.reject(e),
 	} as unknown as IndividualSimHost<any>;
 	writeSaved(host, SAVED_KEY, SavedEncounter, { Council: SavedEncounter.create({ encounter: COUNCIL }) });
 	writeSavedTalents(host, FURY);
 	writeSaved(host, SAVED_GEAR_KEY, SavedGearSet, { Buffed: BUFFED, Cloaked: SavedGearSet.create({ gear: CLOAKED_GEAR.asSpec() }) });
-	writeSaved(host, SAVED_SETTINGS_KEY, SavedSettings, { Healer: HEALER });
+	writeSaved(host, savedGroupStorageKey(host, 'character'), SavedSettings, { Healer: HEALER });
 	return host;
 };
 
@@ -517,7 +519,7 @@ describe('runBulkBatch', () => {
 
 	it('runs each encounter × bundle group, the Current bundle first, with the bundle’s settings, build override and gear', async () => {
 		const host = batchHost({
-			bundles: [bundleOf({ gearSet: RAID_SET, talents: ARMS_REF, settings: HEALER_REF })],
+			bundles: [bundleOf({ gearSet: RAID_SET, talents: ARMS_REF, character: HEALER_REF })],
 			encounters: [CURRENT_ENCOUNTER_REF, COUNCIL_REF],
 		});
 		answerWith(echo);
@@ -541,8 +543,8 @@ describe('runBulkBatch', () => {
 		});
 		const settingsOf = (entry: BulkEncounterResults) => [...new Set(entry.results.chains.flat().map(row => row.settings?.name ?? null))].sort();
 		expect(bulkState(host.player).buildsResults!.map(entry => [entry.name, entry.isCurrent, entry.duration, settingsOf(entry)])).toEqual([
-			['', true, 180, ['', 'Healer']],
-			['Council', false, 90, ['', 'Healer']],
+			['', true, 180, ['', HEALER_LABEL]],
+			['Council', false, 90, ['', HEALER_LABEL]],
 		]);
 	});
 
@@ -562,7 +564,7 @@ describe('runBulkBatch', () => {
 
 	it('gives a setup one Compare row, on its own ring enchant, when a bundle without Enchanting sends it without', async () => {
 		const host = batchHost({
-			bundles: [RAID_BUNDLE, bundleOf({ gearSet: RAID_SET, settings: HEALER_REF })],
+			bundles: [RAID_BUNDLE, bundleOf({ gearSet: RAID_SET, character: HEALER_REF })],
 			encounters: [CURRENT_ENCOUNTER_REF, COUNCIL_REF],
 		});
 		Object.assign(host.player, { getProfessions: () => [Profession.Enchanting] });
@@ -584,13 +586,13 @@ describe('runBulkBatch', () => {
 		).toEqual([
 			['', null, [true, true]],
 			['', RING_STAMINA.effectId, [true, true]],
-			['Healer', null, [true, true]],
+			[HEALER_LABEL, null, [true, true]],
 		]);
 	});
 
 	it('puts the ring enchants a request without Enchanting left out back on the rows of a set that wears them', async () => {
 		const ringed = RAID_GEAR.withEquippedItem(ItemSlot.ItemSlotFinger1, RAID_GEAR.getEquippedItem(ItemSlot.ItemSlotFinger1)!.withEnchant(RING_STAMINA));
-		const host = batchHost({ bundles: [bundleOf({ gearSet: BulkGearSetRef.create({ name: 'Ringed' }), settings: HEALER_REF })] });
+		const host = batchHost({ bundles: [bundleOf({ gearSet: BulkGearSetRef.create({ name: 'Ringed' }), character: HEALER_REF })] });
 		writeSaved(host, SAVED_GEAR_KEY, SavedGearSet, { Ringed: SavedGearSet.create({ gear: ringed.asSpec() }) });
 		answerWith(echo);
 
@@ -603,7 +605,7 @@ describe('runBulkBatch', () => {
 
 	it('ranks every encounter against its best set while the Current bundle is unticked, with no current row in Compare', async () => {
 		const host = batchHost({
-			bundles: [bundleOf({ gearSet: RAID_SET, settings: HEALER_REF })],
+			bundles: [bundleOf({ gearSet: RAID_SET, character: HEALER_REF })],
 			currentBundleChecked: false,
 			encounters: [CURRENT_ENCOUNTER_REF, COUNCIL_REF],
 		});
@@ -839,7 +841,7 @@ describe('runBulkBatch', () => {
 	});
 
 	it('never writes the player, party or raid while running', async () => {
-		const opener = { talents: ARMS_REF, rotation: BulkRotationRef.create({ name: 'Opener', preset: true }), settings: HEALER_REF };
+		const opener = { talents: ARMS_REF, rotation: BulkRotationRef.create({ name: 'Opener', preset: true }), character: HEALER_REF };
 		const host = batchHost({
 			bundles: [RAID_BUNDLE, bundleOf({ gearSet: BUFFED_SET }), bundleOf({ ...opener, gearSet: RAID_SET }), bundleOf({ ...opener, gearSet: BUFFED_SET })],
 			encounters: [CURRENT_ENCOUNTER_REF, COUNCIL_REF],

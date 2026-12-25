@@ -89,7 +89,7 @@ const makeHost = async ({ gems = false } = {}) => {
 		getSavedGearStorageKey: () => 'saved-gear',
 		getSavedTalentsStorageKey: () => TALENTS_KEY,
 		getSavedRotationStorageKey: () => 'saved-rotations',
-		getSavedSettingsStorageKey: () => 'saved-settings',
+		getStorageKey: (key: string) => `test-${key}`,
 		getSavedEncounterStorageKey: () => 'saved-encounters',
 	} as unknown as IndividualSimHost<any>;
 	return { sim, player, host };

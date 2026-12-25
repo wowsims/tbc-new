@@ -1,10 +1,12 @@
 import { Player } from '@generated/proto/api';
-import { ConsumesSpec, Debuffs, HealingModel, IndividualBuffs, ItemSwap, PartyBuffs, RaidBuffs } from '@generated/proto/common';
+import { HealingModel, ItemSwap, PartyBuffs } from '@generated/proto/common';
 import { SavedSettings } from '@generated/proto/ui';
 import { isSameSpecArm, withSpec } from '@sim/proto/spec_functions';
 import { Stats } from '@sim/proto/stats';
 import type { IndividualSimHost } from '@sim/sim_host';
 import { batch } from '@sim/state/batch';
+
+import { withCleared } from './settings_groups';
 
 const liveSpec = (host: IndividualSimHost<any>): SavedSettings['spec'] => withSpec(host.player.getSpec(), Player.create(), host.player.getSpecOptions()).spec;
 
@@ -29,18 +31,19 @@ export const readSavedSettings = (host: IndividualSimHost<any>): SavedSettings =
 		spec: liveSpec(host),
 	});
 
-export const applySavedSettings = (host: IndividualSimHost<any>, settings: SavedSettings): void => {
+export const applySavedSettings = (host: IndividualSimHost<any>, saved: SavedSettings): void => {
+	const settings = withCleared(saved);
 	batch(() => {
-		host.sim.raid.setBuffs(settings.raidBuffs || RaidBuffs.create());
-		host.sim.raid.setDebuffs(settings.debuffs || Debuffs.create());
-		host.player.getParty()?.setBuffs(settings.partyBuffs || PartyBuffs.create());
-		host.player.setBuffs(settings.playerBuffs || IndividualBuffs.create());
+		host.sim.raid.setBuffs(settings.raidBuffs);
+		host.sim.raid.setDebuffs(settings.debuffs);
+		host.player.getParty()?.setBuffs(settings.partyBuffs);
+		host.player.setBuffs(settings.playerBuffs);
 		host.player.itemSwapSettings.setItemSwapSettings(
 			settings.enableItemSwap,
 			host.sim.db.lookupItemSwap(settings.itemSwap || ItemSwap.create()),
 			Stats.fromProto(settings.itemSwap?.prepullBonusStats),
 		);
-		host.player.setConsumes(settings.consumables || ConsumesSpec.create());
+		host.player.setConsumes(settings.consumables);
 		host.player.setRace(settings.race);
 		host.player.setProfessions(settings.professions);
 		host.player.setReactionTime(settings.reactionTimeMs);

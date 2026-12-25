@@ -126,7 +126,6 @@ const STORE_KEY = 5;
 const KEYS = {
 	gear: 'test-saved-gear',
 	encounters: 'test-saved-encounters',
-	settings: 'test-saved-settings',
 	talents: 'test-saved-talents',
 	rotations: 'test-saved-rotations',
 };
@@ -176,7 +175,6 @@ const SAVED: Record<keyof typeof KEYS, Record<string, unknown>> = {
 		Dungeon: SavedGearSet.toJson(SavedGearSet.create({ gear: DUNGEON_GEAR.asSpec() })),
 	},
 	encounters: { Council: SavedEncounter.toJson(SavedEncounter.create({ encounter: Encounter.create({ duration: 90, targets: [Target.create()] }) })) },
-	settings: {},
 	talents: {},
 	rotations: { 'Live copy': SavedRotation.toJson(SavedRotation.create({ rotation: LIVE_ROTATION })) },
 };
@@ -285,7 +283,6 @@ const mount = ({
 		getStorageKey: (key: string) => `test-${key}`,
 		getSavedGearStorageKey: () => KEYS.gear,
 		getSavedEncounterStorageKey: () => KEYS.encounters,
-		getSavedSettingsStorageKey: () => KEYS.settings,
 		getSavedTalentsStorageKey: () => KEYS.talents,
 		getSavedRotationStorageKey: () => KEYS.rotations,
 	} as never;

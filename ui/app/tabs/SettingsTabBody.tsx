@@ -4,6 +4,7 @@ import { OpenSelectorModalContext, useSelectorModalState } from '@features/gear/
 import { inputPicked } from '@features/inputs/icon_input_values';
 import { BuffSection, ConsumesFilters, ConsumesPicker, CustomSection, OtherSettings, PlayerSettings, SavedSettings, StatOptionRows } from '@features/settings';
 import * as BuffDebuffInputs from '@features/settings/model/buffs_debuffs';
+import { SETTINGS_GROUPS } from '@features/settings/model/settings_groups';
 import { type PickerStatOptions, relevantStatOptions, type RenderableStatOptions, statOptionScope } from '@features/settings/model/stat_options';
 import { StatFilterPopover, useStatFilter } from '@features/stat-filters';
 import type { Stat } from '@generated/proto/common';
@@ -31,7 +32,9 @@ export const SettingsPresets = () => {
 		<>
 			<PresetConfigurationPicker categories={gearPlanner ? GEAR_PLANNER_PRESETS : SETTINGS_PRESETS} />
 			{!gearPlanner && <SavedEncounter />}
-			<SavedSettings />
+			{SETTINGS_GROUPS.map(group => (
+				<SavedSettings key={group} group={group} />
+			))}
 		</>
 	);
 };

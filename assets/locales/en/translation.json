@@ -1032,11 +1032,24 @@
 			"encounter_name": "Encounter Name",
 			"save_encounter": "Save Encounter"
 		},
-		"saved_settings": {
-			"title": "Saved Settings",
-			"settings": "Settings",
-			"settings_name": "Settings Name",
-			"save_settings": "Save Settings"
+		"saved_character": {
+			"title": "Saved Character",
+			"settings": "Character",
+			"settings_name": "Character Name",
+			"save_settings": "Save Character"
+		},
+		"saved_consumables": {
+			"title": "Saved Consumables",
+			"settings": "Consumables",
+			"settings_name": "Consumables Name",
+			"save_settings": "Save Consumes"
+		},
+		"saved_buffs": {
+			"title": "Saved Buffs & Debuffs",
+			"title_planner": "Saved Buffs",
+			"settings": "Buffs & Debuffs",
+			"settings_name": "Buffs Name",
+			"save_settings": "Save Buffs"
 		}
 	},
 	"talents_tab": {
@@ -1280,6 +1293,9 @@
 			"talents": "Talents:",
 			"rotation": "Rotation:",
 			"settings": "Settings:",
+			"character": "Character:",
+			"consumables": "Consumables:",
+			"buffs": "Buffs & Debuffs:",
 			"export_csv": "Export CSV",
 			"export_file_name": "File name"
 		},
@@ -1504,7 +1520,10 @@
 				"gear_set": "Gear set",
 				"talents": "Talents",
 				"rotation": "Rotation",
-				"settings": "Settings"
+				"settings": "Settings",
+				"character": "Character",
+				"consumables": "Consumables",
+				"buffs": "Buffs & Debuffs"
 			}
 		},
 		"compare": {
@@ -3243,7 +3262,7 @@
 			},
 			"settings_presets": {
 				"title": "Save your settings",
-				"body": "Load a preset encounter or settings, or save your own and load them again later."
+				"body": "Load preset settings and encounters, or save your own and load them again later. Each section has its own list."
 			},
 			"talents_tab": {
 				"title": "Talents",
