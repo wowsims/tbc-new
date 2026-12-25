@@ -43,7 +43,6 @@ func NewSpellDataExplosive(itemID int32) {
 		config.Cast = ConsumableCast(character, itemEffect, row)
 		// The player walks up to use one, wherever the rotation stands.
 		config.MaxRange = 0
-		config.MissileSpeed = core.TernaryFloat64(config.Cast.DefaultCast.CastTime > 0, 14, 0)
 		config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			spell.CalcAoeDamage(sim, damage.Roll(sim)*sim.Encounter.AOECapMultiplier(), spell.OutcomeMagicHitAndCrit)
 			if spell.MissileSpeed > 0 {
