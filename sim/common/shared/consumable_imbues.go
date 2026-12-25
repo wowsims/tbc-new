@@ -24,15 +24,7 @@ func NewSpellDataTemporaryEnchant(itemID int32, equipSpellIDs ...int32) {
 }
 
 func parseEquipSpell(character *core.Character, aura *core.Aura, row *spelldata.Spell) {
-	var skipped []spelldata.ParseOpt
-	if row.FirstAura(dbcenums.A_MOD_DAMAGE_DONE) != spelldata.NilEffect {
-		for i := range row.Effects {
-			if row.Effects[i].Aura == dbcenums.A_MOD_HEALING_DONE {
-				skipped = append(skipped, spelldata.SkipEffects(int32(i+1)))
-			}
-		}
-	}
-	spelldata.ParseEffects(character, aura, row, skipped...)
+	spelldata.ParseEffects(character, aura, row)
 	for i := range row.Effects {
 		// The Sharpening Stone's crit rating is for melee attacks alone, and core's one crit rating reaches
 		// ranged attacks too, so its share is taken back off them.

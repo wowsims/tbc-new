@@ -258,3 +258,29 @@ func TestAStunningExplosiveIsBinary(t *testing.T) {
 		}
 	}
 }
+
+// Superior Wizard Oil raises healing by as much as spell damage.
+func TestWizardOilRaisesHealing(t *testing.T) {
+	const superiorWizardOil, dagger = 22522, 28768
+	RegisterAll()
+	consumesStats := func(consumes *proto.ConsumesSpec) stats.Stats {
+		items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
+		for i := range items {
+			items[i] = &proto.ItemSpec{}
+		}
+		items[proto.ItemSlot_ItemSlotMainHand].Id = dagger
+		result := core.ComputeStats(&proto.ComputeStatsRequest{
+			Raid: core.SinglePlayerRaidProto(&proto.Player{
+				Class: proto.Class_ClassMage, Race: proto.Race_RaceTroll, Equipment: &proto.EquipmentSpec{Items: items}, Consumables: consumes,
+				Spec:     &proto.Player_Mage{Mage: &proto.Mage{Options: &proto.Mage_Options{ClassOptions: &proto.MageOptions{}}}},
+				Rotation: &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
+			}, nil, nil, nil),
+			Encounter: &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.NewDefaultTarget()}},
+		})
+		return stats.FromProtoArray(result.RaidStats.Parties[0].Players[0].ConsumesStats.Stats)
+	}
+	oil := consumesStats(&proto.ConsumesSpec{MhImbueId: superiorWizardOil}).Subtract(consumesStats(&proto.ConsumesSpec{}))
+	if oil[stats.SpellDamage] != 42 || oil[stats.HealingPower] != 42 {
+		t.Errorf("the oil gives %v spell damage and %v healing, want 42 of each", oil[stats.SpellDamage], oil[stats.HealingPower])
+	}
+}
