@@ -16,7 +16,7 @@ const (
 	superManaPotion, superHealingPotion, hastePotion, felManaPotion int32 = 22832, 22829, 22838, 31677
 	majorFireProtectionPotion                                       int32 = 22841
 	masterHealthstone, demonicRune, nightmareSeed                   int32 = 22105, 12662, 22797
-	felIronBomb, superSapper                                        int32 = 23736, 23827
+	felIronBomb, crystalCharge, superSapper                         int32 = 23736, 11566, 23827
 )
 
 // A naked mage with the consumables against three targets, at the start of the fight.
@@ -150,8 +150,11 @@ func TestExplosivesShareTheirCooldown(t *testing.T) {
 	if _, mage := consumer(t, proto.Profession_ProfessionUnknown, consumes); mage.GetSpell(core.ActionID{ItemID: superSapper}) != nil {
 		t.Error("a mage without Engineering has a sapper")
 	}
+	// Crystal Charge needs no profession.
+	sim, mage := consumer(t, proto.Profession_ProfessionUnknown, &proto.ConsumesSpec{ExplosiveId: crystalCharge})
+	use(t, sim, mage, crystalCharge)
 
-	sim, mage := consumer(t, proto.Profession_Engineering, consumes)
+	sim, mage = consumer(t, proto.Profession_Engineering, consumes)
 	mage.AddStatDynamic(sim, stats.SpellHitPercent, 100)
 	health := mage.CurrentHealth()
 	sapper := use(t, sim, mage, superSapper)

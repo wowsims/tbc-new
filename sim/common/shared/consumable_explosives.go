@@ -29,11 +29,12 @@ func ExplosiveUnsupported(row *spelldata.Spell) []string {
 func NewSpellDataExplosive(itemID int32) {
 	core.NewSpellDataConsumableEffect(itemID, func(agent core.Agent) {
 		character := agent.GetCharacter()
-		if !character.HasProfession(proto.Profession_Engineering) {
+		consumable := core.GetConsumableByID(itemID)
+		if required := consumable.RequiredProfession; required != proto.Profession_ProfessionUnknown && !character.HasProfession(required) {
 			return
 		}
 
-		itemEffect := core.GetConsumableByID(itemID).OnUse()
+		itemEffect := consumable.OnUse()
 		row := spelldata.MustFind(itemEffect.BuffId)
 		damage, self := row.DamageEffect(), row.CasterDamageEffect()
 
