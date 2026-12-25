@@ -36,6 +36,7 @@ import { memoLast } from '@sim/utils/misc';
 import { ContentBlock } from '@ui-kit/ContentBlock';
 import { useMediumLayout } from '@ui-kit/hooks/useMediumLayout';
 import { TabPanelColumns } from '@ui-kit/TabPanelColumns';
+import clsx from 'clsx';
 import { type ReactNode, useMemo, useState } from 'react';
 import { useStore } from 'zustand';
 
@@ -221,11 +222,11 @@ const BuffSections = () => {
 };
 
 // Elements, not components: the same element each time, so opening a card does not re-render every group's rows.
-const GROUPS: Record<SettingsCardId, { blocks: ReactNode; testId?: string }> = {
+const GROUPS: Record<SettingsCardId, { blocks: ReactNode; testId?: string; columns?: string }> = {
 	character: { blocks: <CharacterBlocks /> },
 	encounter: { blocks: <EncounterBlocks /> },
 	consumables: { blocks: <ConsumablesBlock /> },
-	buffs: { blocks: <BuffSections />, testId: 'buff-settings' },
+	buffs: { blocks: <BuffSections />, testId: 'buff-settings', columns: 'grid-cols-option-blocks' },
 };
 
 // The cards follow every setting, so they stand apart from the groups, which would re-render with them otherwise.
@@ -264,7 +265,7 @@ export const SettingsTabBody = () => {
 			<CardRow shown={shown} lastUsed={lastUsed} />
 			<TabPanelColumns.Left variant="stacked">
 				{groups.map(id => {
-					const { blocks, testId } = GROUPS[id];
+					const { blocks, testId, columns = 'grid-cols-auto-fit-220' } = GROUPS[id];
 					return (
 						// `keepMounted`: a row zeroes a pick that no longer fits and gives it back later, whichever group shows.
 						<Tabs.Panel
@@ -272,7 +273,7 @@ export const SettingsTabBody = () => {
 							value={id}
 							keepMounted
 							hidden={id !== shown}
-							className="grid grid-cols-auto-fit-220 gap-section max-lg:flex max-lg:flex-col"
+							className={clsx('grid gap-section max-lg:flex max-lg:flex-col', columns)}
 							data-testid={testId}>
 							{ready && blocks}
 						</Tabs.Panel>
