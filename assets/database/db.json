@@ -12649,7 +12649,7 @@
 {"id":33874,"type":9,"stats":[20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"name":"Kibler's Bits","buffDuration":1800,"categoryCooldownDuration":1,"categoryId":11,"effectIds":[865714]},
 {"id":33934,"type":1,"stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"name":"Crystal Healing Potion","categoryCooldownDuration":120,"categoryId":4,"effectIds":[848512]},
 {"id":33935,"type":1,"stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"name":"Crystal Mana Potion","categoryCooldownDuration":120,"categoryId":4,"effectIds":[847151]},
-{"id":34411,"type":3,"stats":[0,0,20,0,0,0,0,0,0,0,0,0,0,0,0,0,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1200,0,0,0,0,0,0],"name":"Hot Apple Cider","buffDuration":30,"categoryCooldownDuration":1,"categoryId":59},
+{"id":34411,"type":3,"stats":[0,0,20,0,0,0,0,0,0,0,0,0,0,0,0,0,20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"name":"Hot Apple Cider","buffDuration":30,"categoryCooldownDuration":1,"categoryId":59},
 {"id":34440,"type":1,"stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"name":"Mad Alchemist's Potion","categoryCooldownDuration":120,"categoryId":4,"effectIds":[864802,864803]}
 ],
 "spellEffects":[
