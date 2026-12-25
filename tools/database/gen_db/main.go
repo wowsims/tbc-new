@@ -203,20 +203,19 @@ func main() {
 	}
 
 	for _, consumable := range consumables {
-		db.MergeConsumable(consumable.ToProto())
-		// The consumable proto has no icon field, so ship it in the icon table instead. Without
-		// this the UI fetches every consumable icon from nether.wowhead.com on each page load.
-		db.AddItemIcon(int32(consumable.Id), strings.ToLower(database.GetIconName(iconsMap, consumable.IconFileDataID)), consumable.Name)
+		if routing := database.RouteConsumable(&consumable); database.ShipsConsumable(routing) {
+			db.MergeConsumable(database.ShippedConsumable(&consumable, routing))
+		}
 	}
-
-	for _, consumable := range database.ConsumableOverrides {
-		db.MergeConsumable(consumable)
+	if err := database.AddPotionClasses(db); err != nil {
+		log.Fatalf("failed to classify the potions: %v", err)
 	}
 
 	db.MergeItems(database.ItemOverrides)
 	db.MergeGems(database.GemOverrides)
 	db.MergeEnchants(database.EnchantOverrides)
 	ApplyGlobalFilters(db)
+	database.AddConsumableIcons(db, consumables, iconsMap)
 	leftovers := db.Clone()
 	ApplyNonSimmableFilters(leftovers)
 	database.AppendQuestieSources(leftovers, questieDB, areaNames)
@@ -513,37 +512,8 @@ func ApplyGlobalFilters(db *database.WowDatabase) {
 	})
 
 	db.Consumables = core.FilterMap(db.Consumables, func(_ int32, consumable *proto.Consumable) bool {
-		if slices.Contains(database.ConsumableAllowList, consumable.Id) {
-			return true
-		}
-		if slices.Contains(database.ConsumableDenyList, consumable.Id) {
-			return false
-		}
-		if allZero(consumable.Stats) && consumable.Type != proto.ConsumableType_ConsumableTypePotion {
-			return false
-		}
-
-		for _, pattern := range database.DenyListNameRegexes {
-			if pattern.MatchString(consumable.Name) {
-				return false
-			}
-		}
-
-		if consumable.Type == proto.ConsumableType_ConsumableTypeUnknown || consumable.Type == proto.ConsumableType_ConsumableTypeScroll {
-			return false
-		}
-
-		return !strings.HasPrefix(consumable.Name, "QA") && !strings.HasPrefix(consumable.Name, "Test") && !strings.HasPrefix(consumable.Name, "TEST") && !strings.Contains(consumable.Name, "Flaskataur")
+		return database.KeepConsumable(consumable)
 	})
-}
-
-func allZero(stats []float64) bool {
-	for _, val := range stats {
-		if val != 0 {
-			return false
-		}
-	}
-	return true
 }
 
 // Filters out entities which shouldn't be included in the sim.

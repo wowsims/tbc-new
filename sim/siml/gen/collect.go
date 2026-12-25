@@ -729,35 +729,29 @@ func (s *specBuild) gearBuilds(src *sources) []*build {
 	return builds
 }
 
-// A build for each consumable, in the ConsumesSpec field its type goes in, and one build with every consumable flag
-// on (scrolls, sappers, herbs) and the last drums.
-// TBC's consumables carry no class, race or profession allowlist.
+// A build for each potion, conjured item, flask and elixir, and one build with every consumable flag on (scrolls,
+// sappers, herbs) and the last drums. Food only adds stats. TBC's explosive and imbue fields hold the spell the sim
+// casts, not the item, so no consumable row sets them.
 func (s *specBuild) consumableBuilds(src *sources) []*build {
 	var builds []*build
 	for _, cons := range src.consumables {
-		player := googleClone(s.source)
 		c := &proto.ConsumesSpec{}
-		player.Consumables = c
 		switch cons.Type {
 		case proto.ConsumableType_ConsumableTypePotion:
 			c.PotId, c.Potions = cons.Id, []int32{cons.Id}
+		case proto.ConsumableType_ConsumableTypeConjured:
+			c.ConjuredId, c.ConjuredItems = cons.Id, []int32{cons.Id}
 		case proto.ConsumableType_ConsumableTypeFlask:
 			c.FlaskId = cons.Id
 		case proto.ConsumableType_ConsumableTypeBattleElixir:
 			c.BattleElixirId = cons.Id
 		case proto.ConsumableType_ConsumableTypeGuardianElixir:
 			c.GuardianElixirId = cons.Id
-		case proto.ConsumableType_ConsumableTypeFood:
-			c.FoodId = cons.Id
-		case proto.ConsumableType_ConsumableTypePetFood:
-			c.PetFoodId = cons.Id
-		case proto.ConsumableType_ConsumableTypeScroll, proto.ConsumableType_ConsumableTypeExplosive, proto.ConsumableType_ConsumableTypeImbue:
-			// The scrolls are flags, which the flags build turns on. TBC's explosive and imbue fields hold the
-			// spell the sim casts, not the item, so no consumable row sets them.
+		default:
 			continue
-		default: // Runes, healthstones, power cores and herbs are conjured items.
-			c.ConjuredId, c.ConjuredItems = cons.Id, []int32{cons.Id}
 		}
+		player := googleClone(s.source)
+		player.Consumables = c
 		builds = append(builds, &build{spec: s, player: player, source: fmt.Sprintf("consumable %d (%s)", cons.Id, cons.Name)})
 	}
 	player := googleClone(s.source)

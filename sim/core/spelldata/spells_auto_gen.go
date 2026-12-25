@@ -25092,6 +25092,11 @@ var generatedSpells = []Spell{
 			{ID: 703454, SpellID: 28272, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_TRANSFORM, BaseLevel: 60, PvpMult: 1, Misc: 16371, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Cost: 150}}},
+	{ID: 28273, Name: "Bloodthistle", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 600000, ProcChance: 101, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 848053, SpellID: 28273, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 9, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 848054, SpellID: 28273, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 9, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 28275, Name: "Lightwell", Rank: "Rank 4", School: 2, Attr: [17]uint32{0: 0x10000, 2: 0x80000}, SpellLevel: 70, BaseLevel: 70, MaxLevel: 76, CastTimeMs: 1500, DurationMs: 180000, MaxRange: 40, CategoryCooldownMs: 360000, GCDMs: 1500, Category: 1145, StartRecoveryCategory: 133, PreventionType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 6, Mask: [4]uint32{0: 1073741824}}, InterruptFlags: 15, StanceMask: 0x80000000, StanceExclude: 0x8000000, RefIDs: []int32{28276}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 848140, SpellID: 28275, Type: dbcenums.E_TRANS_DOOR, BaseLevel: 70, MaxLevel: 76, SPCoef: 1, PvpMult: 1, RadiusMax: 2, Misc: 181165, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{52, 0}},
