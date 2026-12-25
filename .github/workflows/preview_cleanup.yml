@@ -1,0 +1,52 @@
+name: Remove pull request preview
+# pull_request_target, so a fork pull request's close carries the secrets too. It runs master's copy and checks
+# out no code. If the Actions policy that allows pull_request_target does not list this path, the run ends as a
+# startup_failure with no jobs.
+on:
+    pull_request_target:
+        types: [closed]
+# Every preview a pull request deploys lands in the Pages project as a <hash> branch, the HMAC the pages-preview
+# action derives from the number. Nothing on Cloudflare expires those, so the closing pull request deletes them itself.
+jobs:
+    remove-preview:
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            pull-requests: write
+        steps:
+            - name: Delete the preview deployments 🗑️
+              uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
+              env:
+                  CLOUDFLARE_API_TOKEN: ${{ secrets.DEPLOY_PREVIEW_TOKEN }}
+                  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.DEPLOY_PREVIEW_ACCOUNT_ID }}
+                  DEPLOY_PREVIEW_SALT: ${{ secrets.DEPLOY_PREVIEW_SALT }}
+              with:
+                  script: |
+                      const number = context.payload.pull_request.number;
+                      if (!process.env.DEPLOY_PREVIEW_SALT) throw new Error('DEPLOY_PREVIEW_SALT is empty, so the preview branch cannot be found');
+                      const hash = require('crypto').createHmac('sha256', process.env.DEPLOY_PREVIEW_SALT).update(String(number)).digest('hex').slice(0, 16);
+                      const base = `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/pages/projects/wowsims-tbc/deployments`;
+                      const headers = { Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` };
+                      const call = async (url, method = 'GET') => {
+                          const response = await fetch(url, { method, headers });
+                          const json = await response.json();
+                          if (!json.success) throw new Error(`${method} ${url.replace(process.env.CLOUDFLARE_ACCOUNT_ID, '<account>')}: ${JSON.stringify(json.errors)}`);
+                          return json;
+                      };
+                      const ids = [];
+                      for (let page = 1; ; page++) {
+                          const { result, result_info } = await call(`${base}?env=preview&page=${page}`);
+                          ids.push(...result.filter(deployment => deployment.deployment_trigger?.metadata?.branch === hash).map(deployment => deployment.id));
+                          if (!result.length || page >= (result_info?.total_pages ?? page)) break;
+                      }
+                      // The newest deployment carries the branch alias, which only `force` lets go of.
+                      for (const id of ids) await call(`${base}/${id}?force=true`, 'DELETE');
+                      core.info(`Deleted ${ids.length} deployment(s) of pull request ${number}.`);
+
+                      const marker = '<!-- preview-link -->';
+                      const comments = await github.paginate(github.rest.issues.listComments, { ...context.repo, issue_number: number, per_page: 100 });
+                      const existing = comments.find(comment => comment.body?.startsWith(marker));
+                      if (existing) {
+                          const body = `${marker}\nThe Cloudflare Pages preview of this pull request was removed when it closed.`;
+                          await github.rest.issues.updateComment({ ...context.repo, comment_id: existing.id, body });
+                      }
