@@ -10,6 +10,11 @@ export interface ChoiceOption<V> {
 	label: ReactNode;
 	/** Hover text for this option alone, rendered as HTML by the one tooltip the list shares. */
 	tooltip?: string;
+	/**
+	 * Attributes that anchor this option on a tooltip mounted elsewhere, such as the spell's or the item's own, in place
+	 * of `tooltip`. Without hover a tap still picks the option, and a held press opens the tooltip.
+	 */
+	tooltipAnchor?: Record<string, string>;
 	icon?: ResolvedIcon | IconName;
 	/** Lands on the option **and** on the trigger while it is selected. */
 	className?: ClassValue;
@@ -56,6 +61,8 @@ export interface ChoiceFieldProps<V> extends FieldFrameProps, ControlledProps<V>
 	renderOptionTooltip?(option: ChoiceOption<V>): ReactNode;
 	/** The trigger's content for the selected option, in place of its icon and label. */
 	renderValue?(selected: ChoiceOption<V>): ReactNode;
+	/** Shown under the options while the list is open, outside the options themselves. */
+	footer?: ReactNode;
 	/** Names a trigger that has no `label`. */
 	ariaLabel?: string;
 	/** Ids of extra text that describes the trigger, such as a message under it. A field `description` is added to them. */

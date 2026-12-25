@@ -119,6 +119,70 @@ describe('ChoiceField', () => {
 		expect(positioner.style.position).toBe(position);
 	});
 
+	describe('options that change', () => {
+		const letters = (names: string): Array<ChoiceOption<string>> => [...names].map(name => ({ value: name, label: name }));
+		// The options mount once the trigger had focus, and only a select with mounted options writes a pick back.
+		const focusTrigger = async () => {
+			act(() => trigger().focus());
+			await waitFor(() => expect(screen.getAllByRole('option', { hidden: true }).length).toBeGreaterThan(0));
+		};
+		const pick = async (name: string) => {
+			await open();
+			await userEvent.click(screen.getByRole('option', { name }));
+		};
+
+		it('keeps a pick whose list gets shorter, and takes the next pick', async () => {
+			const { rerender } = render(<Harness options={letters('ABCD')} initial="A" />);
+			await focusTrigger();
+			await pick('D');
+
+			rerender(<Harness options={letters('ACD')} initial="A" />);
+			expect(picks.mock.calls).toEqual([['D']]);
+			expect(trigger().textContent).toBe('D');
+
+			await pick('C');
+			expect(picks.mock.calls).toEqual([['D'], ['C']]);
+			expect(trigger().textContent).toBe('C');
+		});
+
+		it('keeps a pick that moves in a list of the same length, and takes the next pick', async () => {
+			const { rerender } = render(<Harness options={letters('ABCD')} initial="A" />);
+			await focusTrigger();
+			await pick('D');
+
+			rerender(<Harness options={letters('EDFG')} initial="A" />);
+			expect(picks.mock.calls).toEqual([['D']]);
+			expect(trigger().textContent).toBe('D');
+
+			await pick('G');
+			expect(picks.mock.calls).toEqual([['D'], ['G']]);
+			expect(trigger().textContent).toBe('G');
+		});
+	});
+
+	describe('footer', () => {
+		it('sits under the options while the list is open, out of the arrow keys', async () => {
+			render(<Harness options={MODES} initial={0} footer="Pick one" />);
+			expect(screen.queryByText('Pick one')).toBeNull();
+			await open();
+			expect(options()).toHaveLength(3);
+			expect(screen.getByRole('listbox').nextSibling?.textContent).toBe('Pick one');
+
+			await userEvent.keyboard('{End}');
+			await waitFor(() => expect(document.activeElement).toBe(options()[2]));
+			await userEvent.keyboard('{ArrowDown}');
+			expect(options()).toContain(document.activeElement);
+		});
+
+		it('shows in a field whose options open as a menu', async () => {
+			const kinds: Array<ChoiceEntry<number>> = [MODES[0], { label: 'More »', submenu: [MODES[1]] }];
+			render(<Harness options={kinds} initial={0} footer="Pick one" testId="kind-field" />);
+			await act(() => void fireEvent.click(screen.getByTestId('kind-field')));
+
+			expect(within(screen.getByRole('menu')).getByText('Pick one')).toBeDefined();
+		});
+	});
+
 	describe('per-option tooltips', () => {
 		it('shows the string tooltip of a hovered option when no renderOptionTooltip is passed', async () => {
 			render(<Harness options={MODES} initial={0} />);
