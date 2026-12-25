@@ -83,7 +83,7 @@ follows are in `references/rulings.md`. Text here follows `wowsims-conventions`.
   procs carry `SpellFlagSuppressWeaponProcs` (`sim/paladin/seals.go`).
 - **Windfury Totem hears white main-hand swings, Heroic Strike and Cleave only** (EV-0005). Its trigger listens on
   `ProcMaskMeleeMHAuto` with `IsWeaponProc`, a 20 % chance and a 1.5 s ICD (`sim/core/buffs.go`). A main-hand static
-  imbue is not applied while Windfury Totem is in the party (`sim/core/consumes.go`).
+  imbue is not applied while Windfury Totem is in the party (`sim/core/consumes_imbues.go`).
 - **Quagmirran's Eye procs on the cast, landed or not; Band of the Eternal Sage on the hit** (EV-0023). Both rows state
   the same mask. The generated registrations put both on `CallbackOnCastComplete`, so the Sage does not yet follow
   EV-0023.
