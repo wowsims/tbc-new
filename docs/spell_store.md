@@ -58,7 +58,7 @@ They are Forever's, cut to what TBC's core can do. Nothing is stubbed in core fo
   Target Procs flags, and `ProcTrigger` carries the damage-component gate.
 - Core has kill and target-dies callbacks, but the proc decoder still names those bits unsupported and sets no
   callback for them.
-- The parse table has no row for mob type stats, health regen, weapon or Feral Combat skill, armor ignore,
+- The parse table has no row for health regen, weapon or Feral Combat skill, armor ignore,
   mechanic duration or the rage and energy maximum. Dodge and parry percent and expertise become the ratings that
   buy them, and resistance piercing is `ArmorPenetration` or `SpellPenetration`.
 

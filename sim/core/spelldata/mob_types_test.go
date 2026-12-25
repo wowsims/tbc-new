@@ -4,6 +4,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/dbcenums"
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
@@ -56,5 +57,45 @@ func TestTheVersusAurasGiveTheirStatsAgainstTheMaskedMobTypes(t *testing.T) {
 	}
 	if IsVersusAura(dbcenums.A_MOD_STAT) {
 		t.Error("A_MOD_STAT counts as a versus aura")
+	}
+}
+
+// Elixir of Demonslaying 11406's attack power counts against Demons while its aura is up.
+func TestAVersusAuraFollowsItsAuraOnTheAttackTables(t *testing.T) {
+	withRows(t, generatedSpells)
+	sim := &core.Simulation{}
+	character := core.NewCharacter(&core.Party{Raid: &core.Raid{}}, 0, &proto.Player{
+		Class:     proto.Class_ClassWarrior,
+		Race:      proto.Race_RaceOrc,
+		Equipment: &proto.EquipmentSpec{},
+		Spec:      &proto.Player_ProtectionWarrior{ProtectionWarrior: &proto.ProtectionWarrior{}},
+	})
+	demon := core.NewAttackTable(&character.Unit, &core.Unit{Type: core.EnemyUnit, MobType: proto.MobType_MobTypeDemon})
+	undead := core.NewAttackTable(&character.Unit, &core.Unit{Type: core.EnemyUnit, MobType: proto.MobType_MobTypeUndead})
+	character.AttackTables = []*core.AttackTable{demon, undead}
+
+	row := MustFind(11406)
+	aura := character.RegisterAura(AuraConfig(row))
+	if parsed := ParseEffects(&character, aura, row); len(parsed.Skipped) != 0 {
+		t.Fatalf("the parser skips %+v", parsed.Skipped)
+	}
+
+	aura.Activate(sim)
+	want := stats.Stats{stats.AttackPower: 265, stats.RangedAttackPower: 265}
+	if demon.VersusStats != want || undead.VersusStats != (stats.Stats{}) {
+		t.Errorf("while up, %v against Demons and %v against Undead, want %v and none", demon.VersusStats, undead.VersusStats, want)
+	}
+	aura.Deactivate(sim)
+	if demon.VersusStats != (stats.Stats{}) {
+		t.Errorf("after it expires, %v against Demons, want none", demon.VersusStats)
+	}
+}
+
+// Elixir of Empowerment 28514 masks every school with a resistance, which leaves Holy out.
+func TestTargetResistanceOfEveryResistedSchoolIsSpellPenetration(t *testing.T) {
+	withRows(t, generatedSpells)
+	parsed := DryRun(MustFind(28514))
+	if len(parsed.Applied) != 1 || parsed.Applied[0].Value != 30 || !slices.Equal(parsed.Stats(), []stats.Stat{stats.SpellPenetration}) {
+		t.Errorf("28514 gives %+v, want 30 spell penetration", parsed.Applied)
 	}
 }
