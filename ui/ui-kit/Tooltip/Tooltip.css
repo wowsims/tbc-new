@@ -2,4 +2,12 @@
 	.ui-tooltip {
 		@apply rounded-none border border-surface-border bg-overlay p-0 text-sm font-normal text-white;
 	}
+
+	/* A held press on an anchor that acts opens its tooltip (useHoldToOpen), so the phone's own long-press menu and text selection stay off it. */
+	@media (any-hover: none) {
+		[data-acts] {
+			-webkit-touch-callout: none;
+			user-select: none;
+		}
+	}
 }

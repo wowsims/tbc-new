@@ -1,14 +1,15 @@
 import { usePortalContainer } from '@ui-kit/hooks/usePortalContainer';
 import clsx from 'clsx';
-import { forwardRef, type ReactNode, useCallback, useEffect, useReducer, useRef } from 'react';
+import { forwardRef, type ReactNode, type Ref, useCallback, useEffect, useReducer, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { type ITooltip, Tooltip as ReactTooltip, type TooltipRefProps } from 'react-tooltip';
 
 import { hasHover } from '../../shared/pointer';
 import { besidePlacement } from './beside_placement';
 import { useFocusByScript } from './useFocusByScript';
+import { ACTS_ATTRIBUTE, useHoldToOpen } from './useHoldToOpen';
 
-export type TooltipPlace = 'top' | 'right' | 'bottom' | 'left';
+export type TooltipPlace = 'top' | 'right' | 'bottom' | 'bottom-end' | 'left';
 
 const DEFAULT_MAX_WIDTH = 'max-w-tooltip max-xl:max-w-tooltip-lg max-md:max-w-tooltip-sm';
 
@@ -26,9 +27,11 @@ export interface TooltipProps {
 	clickable?: boolean;
 	/**
 	 * The content brings its own frame and, without hover, links to the page the anchor shows, as the game tooltips do.
-	 * There a tap on a link anchor opens the tooltip instead of following the link, and the link in it can be tapped. With
-	 * hover the pointer passes through the tooltip, which closes once the pointer leaves the anchor. Focus opens it only
-	 * when Tab or another navigation key moved it.
+	 * There a tap on a link anchor opens the tooltip instead of following the link, and the link in it can be tapped. An
+	 * anchor with an action of its own (`ACTS_ATTRIBUTE`, which `GameAnchor` sets with `onActivate`) runs it on a tap and
+	 * opens the tooltip on a held press instead. With hover the pointer passes through the tooltip, which closes once the
+	 * pointer leaves the anchor. Focus opens it only when Tab or another navigation key moved it, or when it lands on what
+	 * the pointer is over.
 	 */
 	carriesLink?: boolean;
 	/** A popover: opens on click instead of hover, and closes on a click outside itself or Escape. */
@@ -56,6 +59,11 @@ const TOGGLE_CLOSE = { mouseleave: true, blur: true };
 const TAP_CLOSE = { blur: true };
 
 type RenderTooltip = NonNullable<ITooltip['render']>;
+
+const setForwarded = <T,>(ref: Ref<T> | undefined, value: T | null) => {
+	if (typeof ref === 'function') ref(value);
+	else if (ref) ref.current = value;
+};
 
 // react-tooltip sets it on an anchor as it opens, and no render reads it.
 const OWN_ATTRIBUTE = 'aria-describedby';
@@ -129,7 +137,37 @@ export const Tooltip = forwardRef<TooltipRefProps, TooltipProps>(
 			return () => document.removeEventListener('click', tapLink, true);
 		}, [tapsLink, anchorSelect, id, inTooltip]);
 		const focusByScript = useFocusByScript(!!carriesLink && !touch);
-		const ignoresAnchor = useCallback((anchor: Element | null) => focusByScript() || inTooltip(anchor), [focusByScript, inTooltip]);
+		// The anchor a held press opened the tooltip on, the one acting anchor a tap does not leave to its action.
+		const heldSelector = `[data-tooltip-held="${CSS.escape(id)}"]`;
+		const ignoresAnchor = useCallback(
+			(anchor: Element | null) =>
+				focusByScript() || inTooltip(anchor) || (!!tapsLink && !!anchor?.hasAttribute(ACTS_ATTRIBUTE) && !anchor.matches(heldSelector)),
+			[focusByScript, inTooltip, tapsLink, heldSelector],
+		);
+		const tooltipRef = useRef<TooltipRefProps | null>(null);
+		const setRef = useCallback(
+			(value: TooltipRefProps | null) => {
+				tooltipRef.current = value;
+				setForwarded(ref, value);
+			},
+			[ref],
+		);
+		const releaseHeld = useCallback(() => document.querySelector(heldSelector)?.removeAttribute('data-tooltip-held'), [heldSelector]);
+		const openHeld = useCallback(
+			(anchor: Element) => {
+				releaseHeld();
+				anchor.setAttribute('data-tooltip-held', id);
+				tooltipRef.current?.open({ anchorSelect: heldSelector });
+			},
+			[releaseHeld, id, heldSelector],
+		);
+		const closeHeld = useCallback(
+			(target: Element) => {
+				if (document.querySelector(heldSelector) && !inTooltip(target)) tooltipRef.current?.close();
+			},
+			[heldSelector, inTooltip],
+		);
+		useHoldToOpen(!!tapsLink, anchorSelect ?? `[data-tooltip-id="${id}"]`, openHeld, closeHeld);
 		// react-tooltip renders again only for a new anchor or a changed data-tooltip-* attribute, and a row a virtual list
 		// recycles keeps its element and changes the rest in place. A change to any attribute of the anchor makes a new
 		// function here, which react-tooltip calls.
@@ -145,7 +183,7 @@ export const Tooltip = forwardRef<TooltipRefProps, TooltipProps>(
 		);
 		const tooltip = (
 			<ReactTooltip
-				ref={ref}
+				ref={setRef}
 				id={id}
 				anchorSelect={anchorSelect}
 				render={render && renderFollowingAnchor}
@@ -158,7 +196,10 @@ export const Tooltip = forwardRef<TooltipRefProps, TooltipProps>(
 				globalCloseEvents={GLOBAL_CLOSE}
 				hidden={hidden}
 				afterShow={onOpenChange && (() => onOpenChange(true))}
-				afterHide={onOpenChange && (() => onOpenChange(false))}
+				afterHide={() => {
+					releaseHeld();
+					onOpenChange?.(false);
+				}}
 				delayHide={0}
 				delayShow={0}
 				className={clsx(
