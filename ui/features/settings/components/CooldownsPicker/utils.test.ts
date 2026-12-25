@@ -3,7 +3,7 @@ import { ActionID as ActionIdProto, Cooldown, Cooldowns } from '@generated/proto
 import { ActionId } from '@sim/proto/action_id';
 import { describe, expect, it, vi } from 'vitest';
 
-import { actionPickerConfig, availableCooldowns, deleteCooldown, timingsPickerConfig } from './utils';
+import { actionPickerConfig, availableCooldowns, deleteCooldown, setCooldown, timingsPickerConfig } from './utils';
 
 vi.mock('@sim/state/subscriptions', async () => (await import('@testing/sim/subscriptions')).mockSubscriptions());
 vi.mock('@i18n/config', () => ({ default: { t: (key: string) => key } }));
@@ -46,12 +46,11 @@ describe('availableCooldowns', () => {
 
 describe('actionPickerConfig', () => {
 	const available = [ActionId.fromSpellId(spellId)];
+	const offered = (id: ActionId) => iconEnumValues(actionPickerConfig(available, 0, id.toProto()), playerWith([])).map(value => value.actionId?.spellId);
 
-	it('offers an empty grey value ahead of every cooldown', () => {
-		const values = iconEnumValues(actionPickerConfig(available, 0), playerWith([]));
-		expect(values[0].color).toBe('#grey');
-		expect(ActionIdProto.equals(values[0].value, ActionIdProto.create())).toBe(true);
-		expect(values.slice(1).map(value => value.actionId)).toEqual(available);
+	it('offers the available cooldowns, and the one the row holds when it is not among them', () => {
+		expect(offered(ActionId.fromSpellId(spellId))).toEqual([spellId]);
+		expect(offered(ActionId.fromSpellId(1))).toEqual([spellId, 1]);
 	});
 
 	it('reads the cooldown at its own index', () => {
@@ -59,32 +58,24 @@ describe('actionPickerConfig', () => {
 			cooldowns: [Cooldown.create({ id: ActionId.fromSpellId(1).toProto() }), Cooldown.create({ id: ActionId.fromSpellId(2).toProto() })],
 		});
 		const player = playerWith([], [], cooldowns);
-		expect(actionPickerConfig(available, 1).getValue(player).rawId).toEqual(ActionId.fromSpellId(2).toProto().rawId);
+		expect(actionPickerConfig(available, 1, cooldowns.cooldowns[1].id).getValue(player).rawId).toEqual(ActionId.fromSpellId(2).toProto().rawId);
+	});
+});
+
+describe('setCooldown', () => {
+	const stored = () => Cooldowns.create({ cooldowns: [Cooldown.create({ id: ActionId.fromSpellId(1).toProto(), timings: [10, 20] })] });
+	const picked = Cooldown.create({ id: ActionId.fromSpellId(spellId).toProto() });
+
+	it('replaces a cooldown and its timings', () => {
+		const player = playerWith([], [], stored());
+		setCooldown(player, 0, picked.id!);
+		expect(player.read().cooldowns).toEqual([picked]);
 	});
 
-	it('ignores a write of the empty value', () => {
-		const player = playerWith([]);
-		actionPickerConfig(available, 0).setValue(player, ActionIdProto.create());
-		expect(player.read().cooldowns).toHaveLength(0);
-	});
-
-	// Picking a cooldown two rows down has to leave placeholders behind it, or the write lands at the
-	// wrong index.
-	it('pads the list up to the index it writes', () => {
-		const player = playerWith([]);
-		actionPickerConfig(available, 2).setValue(player, ActionId.fromSpellId(spellId).toProto());
-
-		const written = player.read().cooldowns;
-		expect(written).toHaveLength(3);
-		expect(written.slice(0, 2)).toEqual([Cooldown.create(), Cooldown.create()]);
-		expect(written[2].id!.rawId).toEqual(ActionId.fromSpellId(spellId).toProto().rawId);
-	});
-
-	it('clears the timings of the cooldown it replaces', () => {
-		const cooldowns = Cooldowns.create({ cooldowns: [Cooldown.create({ id: ActionId.fromSpellId(1).toProto(), timings: [10, 20] })] });
-		const player = playerWith([], [], cooldowns);
-		actionPickerConfig(available, 0).setValue(player, ActionId.fromSpellId(spellId).toProto());
-		expect(player.read().cooldowns[0].timings).toEqual([]);
+	it('adds one after the last', () => {
+		const player = playerWith([], [], stored());
+		setCooldown(player, 1, picked.id!);
+		expect(player.read().cooldowns).toEqual([...stored().cooldowns, picked]);
 	});
 });
 
