@@ -3708,6 +3708,16 @@
 					"additionalProperties": false,
 					"required": ["title", "race", "profession_1", "profession_2"]
 				},
+				"tank": {
+					"type": "object",
+					"properties": {
+						"title": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["title"]
+				},
 				"saved_encounters": {
 					"type": "object",
 					"properties": {
@@ -3802,6 +3812,7 @@
 				"consumables",
 				"encounter",
 				"player",
+				"tank",
 				"saved_encounters",
 				"saved_character",
 				"saved_consumables",

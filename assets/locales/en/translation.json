@@ -1050,6 +1050,9 @@
 			"profession_1": "Profession 1",
 			"profession_2": "Profession 2"
 		},
+		"tank": {
+			"title": "Tank"
+		},
 		"saved_encounters": {
 			"title": "Saved Encounters",
 			"encounter": "Encounter",
@@ -3262,7 +3265,7 @@
 			},
 			"settings_tab": {
 				"title": "Settings",
-				"body": "Everything around your character for the sim: the fight, your race and professions, consumables, buffs and debuffs."
+				"body": "Everything about your character besides gear and talents, the fight, your consumables and your buffs. Each has its own section."
 			},
 			"encounter": {
 				"title": "Encounter",

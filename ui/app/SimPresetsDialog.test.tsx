@@ -11,7 +11,7 @@ vi.mock('./SimTabs', () => ({ useActiveSimTab: () => open.tab }));
 vi.mock('./GearPresets', () => ({ GearPresets: () => <p>gear presets</p> }));
 vi.mock('./PresetConfigurationPicker', () => ({ PresetConfigurationPicker: () => <p>build presets</p> }));
 vi.mock('./tabs/RotationTabBody', () => ({ RotationSidebar: () => <p>rotation presets</p> }));
-vi.mock('./tabs/SettingsTabBody', () => ({ SettingsPresets: () => <p>settings presets</p> }));
+vi.mock('./tabs/SettingsTabBody', () => ({ SettingsPresets: () => <p>settings presets</p>, EncounterPresets: () => <p>encounter presets</p> }));
 vi.mock('./tabs/TalentsTabBody', () => ({ TalentPresets: () => <p>talent presets</p> }));
 
 const selected = () => screen.getByRole('tab', { selected: true }).textContent;
@@ -32,7 +32,7 @@ describe('SimPresetsDialog', () => {
 		expect(selected()).toBe(i18n.t('sidebar.buttons.presets.builds'));
 	});
 
-	it('leaves the rotation out of a gear planner', () => {
+	it('leaves the encounter and the rotation out of a gear planner', () => {
 		host.simDisabled = true;
 		render(<SimPresetsDialog open onOpenChange={() => {}} />);
 
