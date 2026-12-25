@@ -114,8 +114,8 @@ func (character *Character) registerTemporaryEnchant(slot proto.ItemSlot, imbueI
 	})
 	aura.AttachStatsBuff(enchant.stats)
 	if enchant.weaponDamage != 0 {
-		aura.ApplyOnGain(func(_ *Aura, _ *Simulation) { character.addWeaponStoneDamage(enchant.weaponDamage) })
-		aura.ApplyOnExpire(func(_ *Aura, _ *Simulation) { character.addWeaponStoneDamage(-enchant.weaponDamage) })
+		aura.ApplyOnGain(func(_ *Aura, _ *Simulation) { character.AddWeaponStoneDamage(enchant.weaponDamage) })
+		aura.ApplyOnExpire(func(_ *Aura, _ *Simulation) { character.AddWeaponStoneDamage(-enchant.weaponDamage) })
 	}
 	if enchant.versusUndead != (stats.Stats{}) {
 		aura.AttachMobTypeBonusStats(ActionID{SpellID: imbueID}, enchant.versusUndead, proto.MobType_MobTypeUndead)
@@ -127,10 +127,19 @@ func (character *Character) registerTemporaryEnchant(slot proto.ItemSlot, imbueI
 	character.ItemSwap.RegisterEnchantProcWithSlots(enchant.effectID, aura, []proto.ItemSlot{slot})
 }
 
-// A weapon equipped later takes the damage over as it is set.
-func (character *Character) addWeaponStoneDamage(damage float64) {
+// Flat damage a weapon stone gives every weapon. A weapon equipped later takes it over as it is set.
+func (character *Character) AddWeaponStoneDamage(damage float64) {
 	character.weaponStoneDamage += damage
 	for _, weapon := range []*Weapon{character.AutoAttacks.MH(), character.AutoAttacks.OH(), character.AutoAttacks.Ranged()} {
 		weapon.StoneDamage = character.weaponStoneDamage
 	}
+}
+
+// Whether the temporary enchant's SpellEquippedItems masks take the item in this slot.
+func (consumable Consumable) TakesItem(slot proto.ItemSlot, item *Item) bool {
+	if item.ID == 0 {
+		return false
+	}
+	return (consumable.WeaponSubclassMask == 0 || consumable.WeaponSubclassMask&item.WeaponSubclassBit() != 0) &&
+		(consumable.WeaponInventoryTypeMask == 0 || consumable.WeaponInventoryTypeMask&invTypeBit(slot, item) != 0)
 }
