@@ -65,10 +65,8 @@ export interface CustomSection<SpecType extends Spec> {
 	// Hides the whole section when this evaluates to false, mirroring `showWhen`
 	// on an individual input.
 	when?: (player: Player<SpecType>) => boolean;
-	// Icon pickers, rendered into a group container above `inputs`.
+	// Icon inputs, rendered as rows above `inputs`: the ones with several choices as fields, the on/off ones as rows.
 	iconInputs?: Array<IconInputs.IconInputConfig<Player<SpecType>, any>>;
-	// Extra css class for that group container; the layout hook for the icon row.
-	iconGroupClassName?: string;
 	// Non-icon pickers, same shape as `otherInputs.inputs`.
 	inputs?: Array<InputConfig<Player<any>>>;
 }

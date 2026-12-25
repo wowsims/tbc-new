@@ -51,7 +51,9 @@ const setup = async (consumes: Partial<ConsumesSpec>, spec = Spec.SpecDpsWarrior
 	const pickers = (
 		<>
 			<ConsumesPicker />
-			<SwapConsumesPicker />
+			<div data-testid="consumes-swap-imbue">
+				<SwapConsumesPicker />
+			</div>
 		</>
 	);
 	const { queryByTestId } = renderWithHost(pickers, host as unknown as Record<string, unknown>);

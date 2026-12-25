@@ -662,7 +662,6 @@
 			"pet_type": {
 				"label": "Pet Type",
 				"tooltip": "Pet type",
-				"no_pet": "No Pet",
 				"bat": "Bat",
 				"bear": "Bear",
 				"cat": "Cat",
@@ -676,7 +675,6 @@
 			"ammo": {
 				"label": "Ammo",
 				"tooltip": "Ammo type",
-				"no_ammo": "No Ammo",
 				"timeless_arrow": "Timeless Arrow",
 				"mysterious_arrow": "Mysterious Arrow",
 				"adamantite_stinger": "Adamantite Stinger",
@@ -687,7 +685,6 @@
 			"quiver": {
 				"label": "Quiver",
 				"tooltip": "Quiver type",
-				"no_quiver": "No Quiver",
 				"speed_15": "15%",
 				"speed_14": "14%",
 				"speed_13": "13%",

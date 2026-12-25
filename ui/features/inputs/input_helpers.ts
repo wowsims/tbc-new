@@ -600,13 +600,11 @@ const makeWrappedEnumIconInput = <SpecType extends Spec, ModObject, T>(
 	config: WrappedEnumIconInputConfig<SpecType, ModObject, T>,
 ): TypedIconEnumPickerConfig<Player<SpecType>, T> => {
 	const getModObject = config.getModObject;
-	const numColumns = config.numColumns;
 	return {
 		type: 'iconEnum',
 		id: config.id,
 		label: config.label,
 		labelTooltip: config.labelTooltip,
-		numColumns: typeof numColumns === 'function' ? (player: Player<SpecType>) => numColumns(getModObject(player)) : numColumns,
 		values: config.values.map(value => {
 			if (value.showWhen) {
 				const showWhen = value.showWhen;
@@ -629,7 +627,6 @@ export interface PlayerEnumIconInputConfig<SpecType extends Spec, Message, T>
 	extends BasePlayerConfig<SpecType, T>, Pick<InputFrame<Player<SpecType>>, 'label' | 'labelTooltip'> {
 	fieldName: keyof Message;
 	values: Array<IconEnumValueConfig<Player<SpecType>, T>>;
-	numColumns?: number;
 	keepWhenHidden?: boolean;
 }
 export const makeClassOptionsEnumIconInput = <SpecType extends Spec, T>(
@@ -639,7 +636,6 @@ export const makeClassOptionsEnumIconInput = <SpecType extends Spec, T>(
 		id: `${String(config.fieldName) || randomUUID()}`,
 		label: config.label,
 		labelTooltip: config.labelTooltip,
-		numColumns: config.numColumns || 1,
 		values: config.values,
 		equals: (a: T, b: T) => a == b,
 		showWhen: config.showWhen,
@@ -665,7 +661,6 @@ export const makeSpecOptionsEnumIconInput = <SpecType extends Spec, T>(
 		id: `${String(config.fieldName) || randomUUID()}`,
 		label: config.label,
 		labelTooltip: config.labelTooltip,
-		numColumns: config.numColumns || 1,
 		values: config.values,
 		equals: (a: T, b: T) => a == b,
 		showWhen: config.showWhen,
@@ -691,7 +686,6 @@ export const makeRotationEnumIconInput = <SpecType extends Spec, T>(
 		id: `${String(config.fieldName) || randomUUID()}`,
 		label: config.label,
 		labelTooltip: config.labelTooltip,
-		numColumns: config.numColumns || 1,
 		values: config.values,
 		equals: (a: T, b: T) => a == b,
 		showWhen: config.showWhen,

@@ -11,9 +11,8 @@ export const AmmoInput = <SpecType extends HunterSpecs>() =>
 		fieldName: 'ammo',
 		label: i18n.t('settings_tab.other.ammo.label'),
 		labelTooltip: i18n.t('settings_tab.other.ammo.tooltip'),
-		numColumns: 4,
 		values: [
-			{ value: HunterOptions_Ammo.AmmoNone, tooltip: i18n.t('settings_tab.other.ammo.no_ammo') },
+			{ value: HunterOptions_Ammo.AmmoNone },
 			{ actionId: ActionId.fromItemId(31737), value: HunterOptions_Ammo.TimelessArrow, tooltip: i18n.t('settings_tab.other.ammo.timeless_arrow') },
 			{ actionId: ActionId.fromItemId(34581), value: HunterOptions_Ammo.MysteriousArrow, tooltip: i18n.t('settings_tab.other.ammo.mysterious_arrow') },
 			{
@@ -36,9 +35,8 @@ export const QuiverInput = <SpecType extends HunterSpecs>() =>
 		fieldName: 'quiverBonus',
 		label: i18n.t('settings_tab.other.quiver.label'),
 		labelTooltip: i18n.t('settings_tab.other.quiver.tooltip'),
-		numColumns: 4,
 		values: [
-			{ color: '82e89d', value: HunterOptions_QuiverBonus.QuiverNone, tooltip: i18n.t('settings_tab.other.quiver.no_quiver') },
+			{ value: HunterOptions_QuiverBonus.QuiverNone },
 			{ actionId: ActionId.fromItemId(18714), value: HunterOptions_QuiverBonus.Speed15, tooltip: i18n.t('settings_tab.other.quiver.speed_15') },
 			{ actionId: ActionId.fromItemId(2662), value: HunterOptions_QuiverBonus.Speed14, tooltip: i18n.t('settings_tab.other.quiver.speed_14') },
 			{ actionId: ActionId.fromItemId(8217), value: HunterOptions_QuiverBonus.Speed13, tooltip: i18n.t('settings_tab.other.quiver.speed_13') },
@@ -53,9 +51,8 @@ export const PetTypeInput = <SpecType extends HunterSpecs>() =>
 		fieldName: 'petType',
 		label: i18n.t('settings_tab.other.pet_type.label'),
 		labelTooltip: i18n.t('settings_tab.other.pet_type.tooltip'),
-		numColumns: 4,
 		values: [
-			{ value: HunterOptions_PetType.PetNone, actionId: ActionId.fromPetName(''), tooltip: i18n.t('settings_tab.other.pet_type.no_pet') },
+			{ value: HunterOptions_PetType.PetNone },
 			{ value: HunterOptions_PetType.Bat, actionId: ActionId.fromPetName('Bat'), tooltip: i18n.t('settings_tab.other.pet_type.bat') },
 			{ value: HunterOptions_PetType.Bear, actionId: ActionId.fromPetName('Bear'), tooltip: i18n.t('settings_tab.other.pet_type.bear') },
 			{ value: HunterOptions_PetType.Cat, actionId: ActionId.fromPetName('Cat'), tooltip: i18n.t('settings_tab.other.pet_type.cat') },
