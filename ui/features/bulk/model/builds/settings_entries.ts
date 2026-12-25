@@ -1,5 +1,5 @@
 import { settingsPresets } from '@features/settings/components/SavedSettings/utils';
-import { savedSettingsCodec } from '@features/settings/hooks/useSavedSettings';
+import { savedSettingsCodec } from '@features/settings/model/saved_settings_codec';
 import { ConsumesSpec, Debuffs, HealingModel, IndividualBuffs, ItemSpec, PartyBuffs, Profession, RaidBuffs } from '@generated/proto/common';
 import { BulkSettingsRef, SavedSettings } from '@generated/proto/ui';
 import i18n from '@i18n/config';
