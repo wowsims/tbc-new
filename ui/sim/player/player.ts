@@ -913,6 +913,10 @@ export class Player<SpecType extends Spec> {
 		return this.slice().currentStats.meleeCritCap;
 	}
 
+	getOffHandMeleeCritCapInfo(): MeleeCritCapInfo | undefined {
+		return this.slice().currentStats.offHandMeleeCritCap;
+	}
+
 	// In-place rotation mutation with a single change event — the write path for
 	// the APL editor's per-field edits.
 	modifyAplRotation(modify: (rotation: APLRotation) => void) {

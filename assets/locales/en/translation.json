@@ -3732,6 +3732,10 @@
 				"defense": "Defense",
 				"resistance": "Resistances"
 			},
+			"hands": {
+				"main": "MH",
+				"off": "OH"
+			},
 			"melee_crit_cap": "White hit crit cap",
 			"tooltip": {
 				"base": "Base:",
@@ -3752,9 +3756,12 @@
 				"eWS": "eWS:"
 			},
 			"attack_table": {
-				"description": "Crit above this cap does nothing for main hand white hits. Abilities are not affected.",
-				"over_cap": "{{amount}} of your crit does nothing for main hand white hits. Abilities are unaffected and still gain from your crit.",
-				"white_hits": "Main hand white hits",
+				"description": "Crit above this cap does nothing for {{hand}} white hits. Abilities are not affected.",
+				"over_cap": "{{amount}} of your crit does nothing for {{hand}} white hits. Abilities are unaffected and still gain from your crit.",
+				"main_hand": "main hand",
+				"off_hand": "off hand",
+				"both_hands": "main and off hand",
+				"white_hits": "White hits",
 				"glancing": "Glancing",
 				"miss": "Miss",
 				"dodge_parry": "Dodge and parry",

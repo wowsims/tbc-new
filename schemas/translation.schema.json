@@ -13291,6 +13291,19 @@
 							"additionalProperties": false,
 							"required": ["attributes", "physical", "spell", "defense", "resistance"]
 						},
+						"hands": {
+							"type": "object",
+							"properties": {
+								"main": {
+									"type": "string"
+								},
+								"off": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["main", "off"]
+						},
 						"melee_crit_cap": {
 							"type": "string"
 						},
@@ -13375,6 +13388,15 @@
 								"over_cap": {
 									"type": "string"
 								},
+								"main_hand": {
+									"type": "string"
+								},
+								"off_hand": {
+									"type": "string"
+								},
+								"both_hands": {
+									"type": "string"
+								},
 								"white_hits": {
 									"type": "string"
 								},
@@ -13413,6 +13435,9 @@
 							"required": [
 								"description",
 								"over_cap",
+								"main_hand",
+								"off_hand",
+								"both_hands",
 								"white_hits",
 								"glancing",
 								"miss",
@@ -13592,6 +13617,7 @@
 					"required": [
 						"title",
 						"groups",
+						"hands",
 						"melee_crit_cap",
 						"tooltip",
 						"attack_table",

@@ -93,6 +93,7 @@ export const CharacterStats = ({ className }: CharacterStatsProps) => {
 			attribution,
 			rangedWeapon: player.getEquippedItem(ItemSlot.ItemSlotRanged),
 			critCap: shouldShowMeleeCritCap(player) ? player.getMeleeCritCapInfo() : null,
+			offHandCritCap: shouldShowMeleeCritCap(player) ? player.getOffHandMeleeCritCapInfo() : undefined,
 			miss: isTank ? player.getMissChanceInfo() : null,
 			avoidance: isTank ? player.getAvoidanceInfo() : null,
 			critImmunity: isTank ? { info: player.getCritImmunityInfo(), text: critImmunityCapDisplayString(player) } : null,
@@ -100,7 +101,7 @@ export const CharacterStats = ({ className }: CharacterStatsProps) => {
 		// eslint-disable-next-line react-hooks/exhaustive-deps -- every store value below reaches the body through the player/sim facades rather than by name; they are the invalidation keys, and dropping one stales the snapshot.
 	}, [player, currentStats, bonusStats, gear, race, consumables, talentsString, debuffs, partyBuffs, modifyDisplayStats, overwriteDisplayStats]);
 
-	const { pending, racial, attribution, rangedWeapon, critCap, miss, avoidance, critImmunity } = snapshot;
+	const { pending, racial, attribution, rangedWeapon, critCap, offHandCritCap, miss, avoidance, critImmunity } = snapshot;
 	const show = (deltaStats: Stats, unitStat: UnitStat, includeBase?: boolean, includeGear?: boolean, includeConsumes?: boolean) =>
 		statDisplayString(player, racial, deltaStats, unitStat, includeBase, includeGear, includeConsumes);
 
@@ -140,7 +141,7 @@ export const CharacterStats = ({ className }: CharacterStatsProps) => {
 				return critImmunity && <CritImmunityRow key={row.id} info={critImmunity.info} text={critImmunity.text} pending={pending} />;
 			case 'melee-crit-cap':
 				// The crit cap arrives with the stats, so until then the row skeletons with the others.
-				return (critCap || pending) && <CritCapRow key={row.id} info={critCap ?? NO_CRIT_CAP} pending={pending} />;
+				return (critCap || pending) && <CritCapRow key={row.id} info={critCap ?? NO_CRIT_CAP} offHandInfo={offHandCritCap} pending={pending} />;
 		}
 	};
 

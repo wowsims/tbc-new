@@ -1,18 +1,20 @@
+import type { MeleeCritCapInfo } from '@generated/proto/api';
+import i18n from '@i18n/config';
 import { CRIT_CAP_INFO } from '@testing/storybook/fixtures/character-stats';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Table } from '@ui-kit/Table';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CritCapRow } from './CritCapRow';
 
 const TABLE = 'sidebar.character_stats.attack_table';
 const CAP = 'sidebar.character_stats.crit_cap';
 
-const renderRow = (info = CRIT_CAP_INFO, pending = false) =>
+const renderRow = (info = CRIT_CAP_INFO, offHandInfo?: MeleeCritCapInfo, pending = false) =>
 	render(
 		<Table>
 			<tbody>
-				<CritCapRow info={info} pending={pending} />
+				<CritCapRow info={info} offHandInfo={offHandInfo} pending={pending} />
 			</tbody>
 		</Table>,
 	);
@@ -28,7 +30,7 @@ const warning = () => screen.queryByRole('button', { name: 'common.list_picker.w
 describe('CritCapRow', () => {
 	it('takes the white hit table from 100% down to the cap, then sets the crit against it', async () => {
 		const { container } = renderRow();
-		expect(container.querySelector('[data-testid="stat-value-link"]')!.textContent).toBe(`${CAP}.under_by 8.40% `);
+		expect(container.querySelector('[data-testid="stat-value-link"]')!.textContent).toBe(`${CAP}.under_by 8.40%`);
 
 		expect(await openRows(container)).toEqual([
 			[`${TABLE}.white_hits`, '100.00%'],
@@ -79,9 +81,49 @@ describe('CritCapRow', () => {
 		expect((await openRows(container)).at(-1)).toEqual([`${CAP}.over_by`, '0.80%']);
 		unmount();
 
-		renderRow(over, true);
+		renderRow(over, undefined, true);
 		expect(warning()).toBeNull();
 		renderRow();
 		expect(warning()).toBeNull();
+	});
+
+	describe('dual wielding', () => {
+		const HANDS = 'sidebar.character_stats.hands';
+		const over = { ...CRIT_CAP_INFO, delta: 0.8 };
+		const offHand = { ...CRIT_CAP_INFO, remainingHit: 0, critCap: 78.3, delta: -0.4 };
+		const values = (container: HTMLElement) =>
+			[...container.querySelectorAll('[data-testid="stat-value-link"]')].map(link => link.parentElement!.textContent);
+
+		// The key with its values behind it, so the text shows which hand it names.
+		beforeEach(() => {
+			vi.spyOn(i18n, 't').mockImplementation(((key: string, options?: object) => [key, ...Object.values(options ?? {})].join(' ')) as never);
+		});
+
+		it('gives each hand a line and a tooltip of its own once their caps differ', async () => {
+			const { container } = renderRow(over, offHand);
+			expect(values(container)).toEqual([`${HANDS}.main ${CAP}.over_by 0.80%`, `${HANDS}.off ${CAP}.under_by 0.40%`]);
+
+			fireEvent.mouseEnter(container.querySelectorAll('[data-testid="stat-value-link"]')[1]);
+			await screen.findByText(`${TABLE}.description ${TABLE}.off_hand`);
+			expect(screen.queryByText('78.30%')).not.toBeNull();
+		});
+
+		it('keeps one line, for both hands, while they read the same', async () => {
+			const { container } = renderRow(over, { ...over, critCap: over.critCap + 1e-12 });
+			expect(values(container)).toEqual([`${CAP}.over_by 0.80%`]);
+
+			fireEvent.mouseEnter(container.querySelector('[data-testid="stat-value-link"]')!);
+			expect(await screen.findByText(`${TABLE}.description ${TABLE}.both_hands`)).not.toBeNull();
+		});
+
+		it.each([
+			['only the hand over its cap', offHand, over, [`0.80% ${TABLE}.off_hand`]],
+			['each hand once both are over', over, { ...over, delta: 0.2 }, [`0.80% ${TABLE}.main_hand`, `0.20% ${TABLE}.off_hand`]],
+		])('warns for %s', async (_case, mainHand, off, warned) => {
+			renderRow(mainHand, off);
+			fireEvent.mouseEnter(warning()!);
+			const lines = await screen.findAllByText(/over_cap/);
+			expect(lines.map(line => line.textContent)).toEqual(warned.map(text => `${TABLE}.over_cap ${text}`));
+		});
 	});
 });

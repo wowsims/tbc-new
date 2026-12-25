@@ -151,6 +151,8 @@ export const shouldShowMeleeCritCap = (player: Player<any>): boolean => player.g
 
 export const shouldShowCritImmunity = (player: Player<any>): boolean => player.getPlayerSpec().isTankSpec;
 
+export const twoDecimalPercent = (value: number): string => `${value.toFixed(2)}%`;
+
 /** Where the crit sits against the melee crit cap, to the two decimals the sheet shows. */
 export const critCapState = (capDelta: number): 'exact' | 'over_by' | 'under_by' => {
 	if (Math.abs(capDelta) < 0.005) return 'exact';
@@ -160,7 +162,7 @@ export const critCapState = (capDelta: number): 'exact' | 'over_by' | 'under_by'
 export const meleeCritCapDisplayString = (capDelta: number): string => {
 	const state = critCapState(capDelta);
 	const label = i18n.t(`sidebar.character_stats.crit_cap.${state}`);
-	return state === 'exact' ? label : `${label} ${Math.abs(capDelta).toFixed(2)}%`;
+	return state === 'exact' ? label : `${label} ${twoDecimalPercent(Math.abs(capDelta))}`;
 };
 
 /** Reads the opposite way round to the melee crit cap: the delta is cap minus total, so positive means short of it. */
