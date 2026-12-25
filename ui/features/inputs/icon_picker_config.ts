@@ -1,7 +1,6 @@
 import type { Player } from '@sim/player/player';
 import type { ActionId } from '@sim/proto/action_id';
 import type { IconPickerProps } from '@ui-kit/IconPicker';
-import type { MultiIconPickerProps } from '@ui-kit/MultiIconPicker';
 
 import type { InputConfig, KeptInput, OverwrittenInput, StoreBinding } from './input';
 
@@ -21,13 +20,9 @@ interface IconPickerBase<ModObject, ValueType>
 // Required here: an icon picker has no parent that refreshes it.
 export type IconPickerConfig<ModObject, ValueType> = IconPickerBase<ModObject, ValueType> & StoreBinding<ModObject>;
 
-export interface MultiIconPickerConfig<ModObject> extends KeptInput<ModObject, boolean>, Pick<MultiIconPickerProps, 'direction' | 'tooltip'> {
+export interface MultiIconPickerConfig<ModObject> extends KeptInput<ModObject, boolean> {
 	inputs: Array<IconPickerConfig<ModObject, any>>;
 	label?: string;
-	categoryId?: ActionId;
-	// Picking one input clears the others.
-	exclusive?: boolean;
+	tooltip?: string;
 	showWhen?: (obj: Player<any>) => boolean;
-	// The menu's columns when it opens below, from the inputs the player is offered.
-	numColumns?: (obj: ModObject) => number;
 }
