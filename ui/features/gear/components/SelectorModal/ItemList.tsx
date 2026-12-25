@@ -34,8 +34,9 @@ import { ItemListRow } from './ItemListRow';
 import { removeButtonLabel, type SelectorTab } from './utils';
 
 const ROW_HEIGHT = 56;
+// A narrow list's gaps are tighter, to leave the name and the source under it what room there is.
 const ROW_CLASS = clsx(
-	'relative flex items-center gap-4 p-2',
+	'relative flex items-center gap-4 p-2 max-md:gap-2',
 	'[&_[data-active]_.ui-selector-modal-list-item-icon]:outline-2 [&_[data-active]_.ui-selector-modal-list-item-icon]:outline-success',
 );
 
