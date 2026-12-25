@@ -14,16 +14,57 @@ on:
                 required: true
 
 jobs:
+    # The jobs after this one need it, so its guard skips them too.
+    check-tag:
+        if: github.ref == 'refs/heads/master'
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+        outputs:
+            sha: ${{ steps.commit.outputs.sha }}
+        steps:
+            - name: Check the tag
+              env:
+                  TAG: ${{ inputs.tag }}
+              run: |
+                  if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                    echo "::error::The tag must look like v1.2.3."
+                    exit 1
+                  fi
+
+            - name: Checkout
+              uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+              with:
+                  ref: ${{ inputs.ref }}
+                  fetch-depth: 0
+                  filter: blob:none
+                  persist-credentials: false
+
+            # The commit the tests run on is the one released, and it is on master.
+            - name: Check the commit
+              id: commit
+              run: |
+                  if ! git merge-base --is-ancestor HEAD origin/master; then
+                    echo "::error::The commit is not on master."
+                    exit 1
+                  fi
+                  echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
     tests:
+        needs: check-tag
         uses: ./.github/workflows/run_tests.yml
         permissions:
             contents: read
             pull-requests: write
         with:
-            ref: ${{ github.event.inputs.ref }}
+            ref: ${{ needs.check-tag.outputs.sha }}
+            # The released commit can be behind master's tip, and against the tip TestProtoVersioning would read
+            # master's newer fields as deletions. Against the commit itself it finds no change, which leaves the check
+            # to the pull request and the deploy run that already passed it.
+            proto_baseline: ${{ needs.check-tag.outputs.sha }}
 
     build-and-release:
-        needs: tests
+        needs: [check-tag, tests]
         runs-on: ubuntu-latest
         permissions:
             contents: write
@@ -31,7 +72,8 @@ jobs:
             - name: Checkout
               uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
               with:
-                  ref: ${{ github.event.inputs.ref }}
+                  ref: ${{ needs.check-tag.outputs.sha }}
+                  persist-credentials: false
 
             - name: Install Go
               uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
@@ -54,14 +96,16 @@ jobs:
               run: npm ci
 
             - name: Build 🔧
+              env:
+                  VERSION: ${{ inputs.tag }}
               run: |
-                  make clean && VERSION=${{ github.event.inputs.tag }} make release
+                  make clean && make release
 
             - name: Release
               uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
               with:
-                  commit: ${{ github.event.inputs.ref }}
-                  tag: ${{ github.event.inputs.tag }}
+                  commit: ${{ needs.check-tag.outputs.sha }}
+                  tag: ${{ inputs.tag }}
                   generateReleaseNotes: true
                   makeLatest: true
                   artifactErrorsFailBuild: true
