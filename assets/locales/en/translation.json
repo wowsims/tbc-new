@@ -3739,6 +3739,9 @@
 			"talents": "talents",
 			"rotation": "rotations",
 			"settings": "settings",
+			"character": "character settings",
+			"consumables": "consumables",
+			"buffs": "buffs and debuffs",
 			"encounter": "encounters"
 		},
 		"refused": {

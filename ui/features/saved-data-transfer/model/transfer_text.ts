@@ -1,6 +1,6 @@
 import type { JsonValue } from '@protobuf-ts/runtime';
 
-const SAVED_DATA_TYPES = ['gear', 'talents', 'rotation', 'settings', 'encounter'] as const;
+const SAVED_DATA_TYPES = ['gear', 'talents', 'rotation', 'settings', 'character', 'consumables', 'buffs', 'encounter'] as const;
 export type SavedDataType = (typeof SAVED_DATA_TYPES)[number];
 
 export interface SavedDataExport {

@@ -13329,12 +13329,21 @@
 						"settings": {
 							"type": "string"
 						},
+						"character": {
+							"type": "string"
+						},
+						"consumables": {
+							"type": "string"
+						},
+						"buffs": {
+							"type": "string"
+						},
 						"encounter": {
 							"type": "string"
 						}
 					},
 					"additionalProperties": false,
-					"required": ["gear", "talents", "rotation", "settings", "encounter"]
+					"required": ["gear", "talents", "rotation", "settings", "character", "consumables", "buffs", "encounter"]
 				},
 				"refused": {
 					"type": "object",

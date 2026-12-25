@@ -1,4 +1,5 @@
 import { ImportProblems } from '@features/import-export/importers/types';
+import { SETTINGS_GROUPS } from '@features/settings/model/settings_groups';
 import { EquipmentSpec, Spec } from '@generated/proto/common';
 import i18n from '@i18n/config';
 import { Database } from '@sim/proto/database';
@@ -31,7 +32,9 @@ export const readSavedDataImport = async <T>(
 	signal: AbortSignal,
 ): Promise<ImportPlan<T>> => {
 	const data = await decodeOrRefuse(text);
-	if (data.type !== type) throw refusal('wrong_type', { found: t(`types.${data.type}`), wanted: t(`types.${type}`) });
+	// A settings text holds every group, and a group panel's codec reads its own part of an entry.
+	const isWholeSettings = data.type === 'settings' && SETTINGS_GROUPS.some(group => group === type);
+	if (data.type !== type && !isWholeSettings) throw refusal('wrong_type', { found: t(`types.${data.type}`), wanted: t(`types.${type}`) });
 
 	const { specLocked, check } = SAVED_DATA_TYPE_RULES[type];
 	if (specLocked && data.spec !== Spec[host.player.getSpec()]) {
