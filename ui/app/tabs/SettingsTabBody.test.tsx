@@ -13,7 +13,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 vi.mock('@sim/workers/worker_pool', async () => (await import('@testing/sim/worker_pool')).idleWorkerPool());
 
 // Everything the tab mounts besides the buff and debuff sections. None of it is under test here.
-vi.mock('@features/encounter', () => ({ EncounterPicker: () => null, SavedEncounter: () => null }));
+vi.mock('@features/encounter', () => ({ EncounterPicker: () => null, SavedEncounter: () => null, TargetsPicker: () => null }));
 vi.mock('@features/gear/components/SelectorModal', () => ({ SelectorModal: () => null }));
 vi.mock('../PresetConfigurationPicker', () => ({ PresetConfigurationPicker: () => null }));
 vi.mock('@sim/hooks/useSimReady', () => ({ useSimReady: () => true }));
@@ -48,7 +48,6 @@ const SPEC = {
 	includeBuffDebuffInputs: [] as unknown[],
 	excludeBuffDebuffInputs: [] as unknown[],
 	otherInputs: { inputs: [] },
-	encounterPicker: { showExecuteProportion: false },
 };
 
 beforeAll(() => serveDatabase());

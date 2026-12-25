@@ -932,7 +932,6 @@
 				"label": "Encounter",
 				"tooltip": "Selects a preset encounter configuration."
 			},
-			"advanced": "Advanced",
 			"groups": {
 				"defenses": "Defenses",
 				"resistances": "Resistances",

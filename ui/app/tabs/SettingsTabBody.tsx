@@ -1,4 +1,4 @@
-import { EncounterPicker, SavedEncounter } from '@features/encounter';
+import { EncounterPicker, SavedEncounter, TargetsPicker } from '@features/encounter';
 import { SelectorModal } from '@features/gear/components/SelectorModal';
 import { OpenSelectorModalContext, useSelectorModalState } from '@features/gear/hooks/useSelectorModal';
 import { inputPicked } from '@features/inputs/icon_input_values';
@@ -124,11 +124,18 @@ export const SettingsTabBody = () => {
 					{ready && (
 						<>
 							{!gearPlanner && (
-								<ContentBlock
-									rootDataAttributes={{ 'data-block': 'encounter-settings' }}
-									config={{ header: { title: i18n.t('settings_tab.encounter.title') } }}>
-									<EncounterPicker showExecuteProportion={config.encounterPicker.showExecuteProportion} />
-								</ContentBlock>
+								<>
+									<ContentBlock
+										rootDataAttributes={{ 'data-block': 'encounter-settings' }}
+										config={{ header: { title: i18n.t('settings_tab.encounter.title') } }}>
+										<EncounterPicker />
+									</ContentBlock>
+									<ContentBlock
+										rootDataAttributes={{ 'data-block': 'targets-settings' }}
+										config={{ header: { title: i18n.t('settings_tab.encounter.groups.targets') } }}>
+										<TargetsPicker encounter={host.sim.encounter} />
+									</ContentBlock>
+								</>
 							)}
 							<ContentBlock
 								rootDataAttributes={{ 'data-block': 'player-settings' }}

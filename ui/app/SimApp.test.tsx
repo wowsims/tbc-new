@@ -110,7 +110,7 @@ const spec = {
 	simLink: '/tbc/warrior/dps/',
 };
 const player = { sim, getPlayerSpec: () => spec } as never;
-const def = { className: 'arms-warrior-sim-ui', encounterPicker: { showExecuteProportion: true } } as never;
+const def = { className: 'arms-warrior-sim-ui' } as never;
 
 const mount = async (element: ReactElement) => {
 	const rendered = render(element);

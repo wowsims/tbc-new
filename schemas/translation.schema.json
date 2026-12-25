@@ -3299,9 +3299,6 @@
 							"additionalProperties": false,
 							"required": ["label", "tooltip"]
 						},
-						"advanced": {
-							"type": "string"
-						},
 						"groups": {
 							"type": "object",
 							"properties": {
@@ -3590,7 +3587,6 @@
 						"execute_duration_20",
 						"execute_duration_35",
 						"encounter_preset",
-						"advanced",
 						"groups",
 						"target",
 						"summary_targets_one",
