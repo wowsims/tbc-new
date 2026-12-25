@@ -24,7 +24,9 @@ import {
 	TristateEffect,
 	WeaponType,
 } from '@generated/proto/common';
+import { Mage } from '@generated/proto/mage';
 import { SavedSettings, UIDatabase, UIItem } from '@generated/proto/ui';
+import { DpsWarrior, DpsWarrior_Options } from '@generated/proto/warrior';
 import { Player, registerSpecConfig } from '@sim/player/player';
 import { PlayerSpecs } from '@sim/player/specs';
 import { Stats } from '@sim/proto/stats';
@@ -141,6 +143,7 @@ const ENTRY = SavedSettings.create({
 	inFrontOfTarget: true,
 	distanceFromTarget: 20,
 	healingModel: HealingModel.create({ hps: 500 }),
+	spec: { oneofKind: 'dpsWarrior', dpsWarrior: DpsWarrior.create({ options: { classOptions: { startingRage: 40 } } }) },
 });
 
 const ROTATION = APLRotation.create({
@@ -183,6 +186,17 @@ describe('Sim.runBulkSim overrides', () => {
 		loaded.sim.encounter.fromProto(ENCOUNTER);
 
 		expect(withOverrides).toEqual(await sentBase(loaded.sim));
+	});
+
+	it('send the live spec options for an entry saved without them, or with another spec’s', async () => {
+		const { sim, player } = await makeHost();
+		player.setSpecOptions(DpsWarrior_Options.create({ classOptions: { startingRage: 20 } }));
+		const live = player.toProto().spec;
+		const mageEntry = SavedSettings.create({ spec: { oneofKind: 'mage', mage: Mage.create({ options: {} }) } });
+		const sentSpec = async (settings: SavedSettings) => RaidSimRequest.fromJson(await sentBase(sim, { settings })).raid!.parties[0].players[0].spec;
+
+		expect(await sentSpec(SavedSettings.create())).toEqual(live);
+		expect(await sentSpec(mageEntry)).toEqual(live);
 	});
 
 	it('leave the live player alone', async () => {

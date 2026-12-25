@@ -13,6 +13,7 @@ import i18n from '@i18n/config';
 import type { BulkPlayerSettingsSetup, BulkRotationSetup, BulkTalentSetup } from '@sim/bulk/types';
 import type { Player } from '@sim/player/player';
 import type { Gear } from '@sim/proto/gear';
+import { withLiveSpecOptions } from '@sim/proto/spec_functions';
 import type { Stats } from '@sim/proto/stats';
 import { bulkState, patchBulkState, storeBulkBundles } from '@sim/settings/bulk_settings';
 import type { IndividualSimHost } from '@sim/sim_host';
@@ -185,7 +186,7 @@ export const bundleOptions = (parts: BulkBundleParts): Record<'gearSets' | 'tale
 // current rotation and a saved one holding the same list stay apart.
 const contentKey = (current: CurrentBundle, { gearSet, talents, rotation, settings }: ResolvedBundle): string => {
 	const gear = gearSet ?? current;
-	const sentSettings = settings ? settings.settings : current.settings;
+	const sentSettings = settings ? withLiveSpecOptions(settings.settings, current.settings) : current.settings;
 	return JSON.stringify([
 		builtGearKey(gear.gear),
 		bonusStatsKey(gear.bonusStats),

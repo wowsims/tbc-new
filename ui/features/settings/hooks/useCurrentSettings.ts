@@ -27,6 +27,7 @@ export const useCurrentSettings = () => {
 			subscribePlayerField(host.player, 'inFrontOfTarget'),
 			subscribePlayerField(host.player, 'distanceFromTarget'),
 			subscribePlayerField(host.player, 'healingModel'),
+			subscribePlayerField(host.player, 'specOptions'),
 		]),
 		// Reaches `player.getConsumes()`, so it dereferences a null `sim.db` before the sim is ready.
 		() => readSavedSettings(host),

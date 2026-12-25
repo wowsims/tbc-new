@@ -6,6 +6,7 @@ import i18n from '@i18n/config';
 import type { BulkBuildOverride, BulkEncounterSetup, BulkGearSetup, BulkPlayerSettingsSetup } from '@sim/bulk/types';
 import type { Player } from '@sim/player/player';
 import type { Gear } from '@sim/proto/gear';
+import { withLiveSpecOptions } from '@sim/proto/spec_functions';
 import type { Stats } from '@sim/proto/stats';
 import { keyedOnce, omitDeep } from '@sim/utils/collections';
 import { estimateBulkSimIterations } from '@sim/wasm/bulk_sim/estimate';
@@ -211,7 +212,7 @@ export const bulkBundlePlans = (bundles: readonly BulkBundleRun[], isEnchanter: 
 // By what the settings sim: the current settings by the live ones, so a settings entry that holds them is the same, and
 // empty while the live settings are not known.
 const simmedSettingsKey = ({ settings }: BulkPlayerSettingsSetup, live: SavedSettings | null): string => {
-	const simmed = settings ?? live;
+	const simmed = settings ? withLiveSpecOptions(settings, live) : live;
 	return simmed ? settingsContentKey(simmed) : '';
 };
 

@@ -94,6 +94,7 @@ import { getReforgeCacheGearKey } from './proto/items';
 import { extendPlayerProtoWithMissingEffects } from './proto/proto_migration';
 import { hiddenRaidZoneIdsOf } from './proto/raids';
 import { SimResult } from './proto/sim_result';
+import { isSameSpecArm } from './proto/spec_functions';
 import { StatCap, Stats } from './proto/stats';
 import { Encounter } from './raid/encounter';
 import { Raid } from './raid/raid';
@@ -864,6 +865,7 @@ export class Sim {
 		player.inFrontOfTarget = settings.inFrontOfTarget;
 		player.distanceFromTarget = settings.distanceFromTarget;
 		player.healingModel = HealingModel.clone(settings.healingModel ?? HealingModel.create());
+		if (isSameSpecArm(settings.spec, player.spec)) player.spec = SavedSettings.clone(settings).spec;
 
 		const swapDatabase = itemSwapGear.toDatabase(this.db);
 		player.database = player.database ? Database.mergeSimDatabases(player.database, swapDatabase) : swapDatabase;

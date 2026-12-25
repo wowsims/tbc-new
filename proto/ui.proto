@@ -8,7 +8,15 @@ import "apl.proto";
 import "common.proto";
 import "db.proto";
 import "spell.proto";
+import "druid.proto";
+import "hunter.proto";
+import "mage.proto";
 import "paladin.proto";
+import "priest.proto";
+import "rogue.proto";
+import "shaman.proto";
+import "warlock.proto";
+import "warrior.proto";
 
 // Holds all WoW data for the UI.
 message UIDatabase {
@@ -499,6 +507,37 @@ message SavedSettings {
 	HealingModel healing_model = 13;
 	double dark_intent_uptime = 19;
 	bool challenge_mode = 20;
+
+	// The spec's own options, under the arm Player.spec uses for the spec. An entry with none, or another spec's, keeps
+	// the live ones.
+	oneof spec {
+		BalanceDruid balance_druid = 6;
+		FeralCatDruid feral_cat_druid = 8;
+		FeralBearDruid feral_bear_druid = 15;
+		RestorationDruid restoration_druid = 16;
+
+		Hunter hunter = 35;
+
+		Mage mage = 36;
+
+		HolyPaladin holy_paladin = 23;
+		ProtectionPaladin protection_paladin = 24;
+		RetributionPaladin retribution_paladin = 25;
+
+		DpsPriest dps_priest = 26;
+		HealerPriest healer_priest = 27;
+
+		Rogue rogue = 28;
+
+		ElementalShaman elemental_shaman = 29;
+		EnhancementShaman enhancement_shaman = 30;
+		RestorationShaman restoration_shaman = 31;
+
+		Warlock warlock = 32;
+
+		DpsWarrior dps_warrior = 33;
+		ProtectionWarrior protection_warrior = 34;
+	}
 }
 
 message SavedTalents {

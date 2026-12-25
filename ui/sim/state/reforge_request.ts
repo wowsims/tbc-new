@@ -9,6 +9,7 @@ import { ReforgeGearCache } from '../cache/reforge_cache';
 import { SimSettingCategories } from '../constants/sim_settings';
 import type { Player } from '../player/player';
 import { Database } from '../proto/database';
+import { isSameSpecArm } from '../proto/spec_functions';
 import type { ReforgeOptimizeConfig } from '../sim';
 import { distinct } from '../utils/collections';
 
@@ -73,6 +74,7 @@ function cacheRelevantBuildPlayerProto(player: Player<any>, { talentsString, bon
 		playerProto.itemSwap = ItemSwap.clone(settings.itemSwap ?? ItemSwap.create());
 		playerProto.reactionTimeMs = settings.reactionTimeMs;
 		playerProto.reactionTimeMaxMs = settings.reactionTimeMaxMs;
+		if (isSameSpecArm(settings.spec, playerProto.spec)) playerProto.spec = SavedSettings.clone(settings).spec;
 	}
 	return playerProto;
 }

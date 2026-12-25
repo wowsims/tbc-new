@@ -5,6 +5,7 @@ import { BulkStatConstraint, BulkStatConstraintOp, ReforgeGemOption, ReforgeOpti
 import { APLRotation } from '@generated/proto/apl';
 import { Debuffs, EquipmentSpec, GemColor, PartyBuffs, Race, Spec, Stat } from '@generated/proto/common';
 import { SavedSettings, UIDatabase } from '@generated/proto/ui';
+import { DpsWarrior, DpsWarrior_Options } from '@generated/proto/warrior';
 import { memoryEnv } from '@testing/sim/memory_env';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
@@ -136,6 +137,23 @@ describe('getReforgeConfigHash for a Batch Builds request', () => {
 
 		expect(await hashOf(sim, player, build)).toBe(live);
 		expect(await hashOf(sim, player, { ...build, settings: liveSettings(sim, player) })).toBe(live);
+	});
+
+	it('keys a build by the spec options its settings hold, and by the live ones when they hold none', async () => {
+		const { sim, player } = await makePlayer();
+		const options = (startingRage: number) => DpsWarrior_Options.create({ classOptions: { startingRage } });
+		const keyWith = (spec: SavedSettings['spec']) =>
+			hashOf(sim, player, {
+				talentsString: player.getTalentsString(),
+				bonusStats: player.getBonusStats().toProto(),
+				settings: SavedSettings.create({ ...liveSettings(sim, player), spec }),
+			});
+		player.setSpecOptions(options(50));
+		const live = await hashOf(sim, player);
+
+		expect(await keyWith({ oneofKind: undefined })).toBe(live);
+		expect(await keyWith({ oneofKind: 'dpsWarrior', dpsWarrior: DpsWarrior.create({ options: options(50) }) })).toBe(live);
+		expect(await keyWith({ oneofKind: 'dpsWarrior', dpsWarrior: DpsWarrior.create({ options: options(0) }) })).not.toBe(live);
 	});
 
 	it('keys a build by its own talents, bonus stats and settings', async () => {
