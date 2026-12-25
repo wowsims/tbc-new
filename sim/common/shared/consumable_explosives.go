@@ -56,7 +56,7 @@ func NewSpellDataExplosive(itemID int32) {
 			}
 
 			if self != spelldata.NilEffect {
-				spell.CalcAndDealDamage(sim, &character.Unit, damage.Roll(sim), spell.OutcomeMagicHitAndCrit)
+				spell.CalcAndDealDamage(sim, &character.Unit, self.Roll(sim), spell.OutcomeMagicHitAndCrit)
 			}
 		}
 
