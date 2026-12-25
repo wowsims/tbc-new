@@ -4,12 +4,11 @@ import type { Target } from '@generated/proto/common';
 import type { UIItem } from '@generated/proto/ui';
 import i18n from '@i18n/config';
 import { translateMobType } from '@i18n/localization';
-import { useSim } from '@sim/context/SimHostContext';
+import { useEncounterStore } from '@sim/hooks/useEncounterStore';
 import { usePlayerStore } from '@sim/hooks/usePlayerStore';
 import { PillButton } from '@ui-kit/Pill';
 import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
 import { Fragment, useId, useState } from 'react';
-import { useStore } from 'zustand';
 
 import { hasHover } from '../../../../shared/pointer';
 import {
@@ -112,8 +111,7 @@ export interface VersusChipsProps {
 }
 
 const ConnectedVersusChips = ({ item }: VersusChipsProps) => {
-	const sim = useSim();
-	const targets = useStore(sim.store, state => state.encounter.targets);
+	const targets = useEncounterStore('targets');
 	const versusEffects = usePlayerStore('currentStats').versusEffects ?? [];
 	const toggle = useToggleCondition();
 	return <VersusChipsView item={item} targets={targets} versusEffects={versusEffects} onToggle={toggle} />;

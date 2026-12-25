@@ -54,7 +54,7 @@ const player = ({ items = 1, enchants = 1, gems = 1, randomSuffixes = 1 }: Playe
 		getGems: () => Array.from({ length: gems }, (_, index) => Gem.create({ id: index + 1, name: `Gem ${index}` })),
 		getRandomSuffixes: () => Array.from({ length: randomSuffixes }, (_, index) => ({ id: index + 1, name: `Suffix ${index}` })),
 		computeItemEP: () => 1,
-		computeEnchantEP: () => 1,
+		computeEnchantEP: (enchant: Enchant, epPerWeaponDamage = 0) => enchant.weaponDamage * epPerWeaponDamage,
 		computeWeaponDamageEP: () => 4,
 		computeGemEP: () => 1,
 		computeRandomSuffixEP: () => 1,
