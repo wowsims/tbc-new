@@ -86,7 +86,7 @@ jobs:
               if: steps.still.outputs.ok == 'true'
               uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
               with:
-                  node-version: 22
+                  node-version: 26
 
             # Into an empty folder outside the checkout, so nothing the fork ships lands at the deploy root.
             - name: Download the site

@@ -81,10 +81,11 @@ tree at all. A golden diff still reaches master green.
 `build-ui` is reused through `workflow_call` by `deploy.yml` and `release.yml`, both with
 `needs: tests`, so every gate above also blocks a deploy and a release.
 
-After the build, `build-ui` deploys a same-repository pull request's site as a Cloudflare Pages preview
-at a hashed `*.wowsims-tbc.pages.dev` address, and one comment on the pull request links it. A fork's
-build waits for a reviewer of the `fork-preview` environment (`preview_fork.yml`).
-`preview_cleanup.yml` deletes the deployments when the pull request closes.
+The build runs with `BUILD_COMMIT` set to the pull request's head, so the page's release names that commit
+rather than the merge commit. After the build, `build-ui` deploys a same-repository pull request's site as
+a Cloudflare Pages preview at a hashed `*.wowsims-tbc.pages.dev` address, and one comment on the pull
+request links it. A fork's build waits for a reviewer of the `fork-preview` environment
+(`preview_fork.yml`). `preview_cleanup.yml` deletes the deployments when the pull request closes.
 
 Read the current job list rather than trusting this section:
 
