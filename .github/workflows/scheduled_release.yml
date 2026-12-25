@@ -39,9 +39,14 @@ jobs:
             - name: 'Get next version'
               if: steps.getcommithashes.outputs.current != steps.getcommithashes.outputs.last
               id: semvers
-              uses: WyriHaximus/github-action-next-semvers@18aa9ed4152808ab99b88d71f5481e41f8d89930 # v1.2.1
-              with:
-                  version: ${{ steps.previoustag.outputs.tag }}
+              env:
+                  PREVIOUS_TAG: ${{ steps.previoustag.outputs.tag }}
+              run: |
+                  if [[ ! "$PREVIOUS_TAG" =~ ^(v[0-9]+\.[0-9]+)\.([0-9]+)$ ]]; then
+                    echo "::error::The newest tag, $PREVIOUS_TAG, does not look like v1.2.3."
+                    exit 1
+                  fi
+                  echo "v_patch=${BASH_REMATCH[1]}.$((BASH_REMATCH[2] + 1))" >> "$GITHUB_OUTPUT"
 
             - name: Trigger Release
               if: steps.getcommithashes.outputs.current != steps.getcommithashes.outputs.last
