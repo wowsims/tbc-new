@@ -103,6 +103,20 @@ describe('settings saved on the live site', () => {
 		expect(sim.raid.getDebuffs()).toMatchObject({ exposeWeaknessUptime: 0.9, exposeWeaknessHunterAgility: 1100 });
 	});
 
+	it('give the swap weapons the stones, which counted for both sets on the live site', async () => {
+		const { player, load } = await openPage(Spec.SpecDpsWarrior);
+		for (const group of SETTINGS_GROUPS) load(group, 'Raid night');
+
+		// The entry names the sharpening stone, and the swap weapons are maces.
+		expect(player.getConsumes()).toMatchObject({ swapMhImbueId: ADAMANTITE_WEIGHTSTONE_ID, swapOhImbueId: ADAMANTITE_WEIGHTSTONE_ID });
+	});
+
+	it('leave an entry without item swap without swap stones', async () => {
+		const { whole } = await openPage(Spec.SpecDpsWarrior);
+
+		expect(whole('Farm').consumables).toMatchObject({ swapMhImbueId: 0, swapOhImbueId: 0 });
+	});
+
 	it('keep the swap set’s stones a build after the live site saved, whichever part loads first', async () => {
 		const consumables = { flaskId: 22854, swapMhImbueId: ADAMANTITE_WEIGHTSTONE_ID, swapOhImbueId: ADAMANTITE_WEIGHTSTONE_ID };
 		const entry = SavedSettings.create({
@@ -156,6 +170,10 @@ describe('settings saved on the live site', () => {
 			mhImbueId: ADAMANTITE_SHARPENING_STONE_ID,
 			ohImbueId: ADAMANTITE_SHARPENING_STONE_ID,
 			drumsId: 'GreaterDrumsOfBattle',
+		});
+		expect(ConsumesSpec.toJson(entries('character')[0].data.consumables!)).toEqual({
+			swapMhImbueId: ADAMANTITE_SHARPENING_STONE_ID,
+			swapOhImbueId: ADAMANTITE_SHARPENING_STONE_ID,
 		});
 	});
 });

@@ -63,6 +63,7 @@ import { MAX_PARTY_SIZE, Party } from '../raid/party';
 import { Raid } from '../raid/raid';
 import { usableOnUseIds } from '../settings/consumables';
 import { isEnchantRelevantFor } from '../settings/enchant_relevance';
+import { imbuesPerWeaponSet } from '../settings/imbue_migration';
 import { ItemSwapSettings } from '../settings/item_swap_settings';
 import { migrateConsumes, orderedExtraIds } from '../settings/migrate_consumes';
 import { shamanImbue } from '../settings/shaman_imbue';
@@ -1602,16 +1603,8 @@ export class Player<SpecType extends Spec> {
 					const { consumables } = oldProto;
 					if (!consumables) return oldProto;
 
-					// Before v16 the stones' pickers also listed a shaman's own imbues, which the sim never read.
-					const shamanImbues = [25485, 25489, 25500, 25505];
-					if (shamanImbues.includes(consumables.mhImbueId)) consumables.mhImbueId = 0;
-					if (shamanImbues.includes(consumables.ohImbueId)) consumables.ohImbueId = 0;
-
-					// Before v16 a hand's stone, oil or poison counted for the weapons of both sets.
-					if (oldProto.enableItemSwap) {
-						consumables.swapMhImbueId = consumables.mhImbueId;
-						consumables.swapOhImbueId = consumables.ohImbueId;
-					}
+					const { mhImbueId, ohImbueId, swapMhImbueId, swapOhImbueId } = consumables;
+					Object.assign(consumables, imbuesPerWeaponSet({ mhImbueId, ohImbueId, swapMhImbueId, swapOhImbueId }, oldProto.enableItemSwap));
 
 					return oldProto;
 				},
