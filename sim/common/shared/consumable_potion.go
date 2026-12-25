@@ -56,7 +56,8 @@ type consumableParts struct {
 	// Whether the spell buffs a stat for its duration.
 	buffs bool
 	// The auras other spells it triggers put on the user: Fel Mana Potion's Fel Ache.
-	triggered []*spelldata.Spell
+	triggered  []*spelldata.Spell
+	selfDamage *spelldata.Effect
 }
 
 func consumablePartsOf(row *spelldata.Spell) (consumableParts, []string) {
@@ -92,7 +93,10 @@ func consumablePartsOf(row *spelldata.Spell) (consumableParts, []string) {
 			}
 			parts.absorb = e
 		case e.Type == dbcenums.E_SCHOOL_DAMAGE:
-			// Damage to the user.
+			if parts.selfDamage != nil {
+				unsupported = append(unsupported, "a second hit on the user")
+			}
+			parts.selfDamage = e
 		case e.Type == dbcenums.E_TRIGGER_SPELL && len(StatConsumableUnsupported(e.Trigger())) == 0 && putsAurasOnTheUser(e.Trigger()):
 			parts.triggered = append(parts.triggered, e.Trigger())
 		case e.ParsedAura():
@@ -157,6 +161,10 @@ func RegisterOnUseConsumable(character *core.Character, consumable core.Consumab
 		shield := newConsumableShield(character, consumable, row, parts.absorb)
 		mcd.Type = core.CooldownTypeSurvival
 		uses = append(uses, shield)
+	}
+
+	if parts.selfDamage != nil {
+		uses = append(uses, newConsumableSelfDamage(character, consumable, row, parts.selfDamage))
 	}
 
 	var gains []consumableGain
@@ -237,6 +245,23 @@ func newConsumableShield(character *core.Character, consumable core.Consumable, 
 		amount = absorb.Roll(sim)
 		shield.Activate(sim)
 	}
+}
+
+// The damage a rune deals to its user, a hit of its own under tag 1. It always lands and does not crit: the row has no
+// defense type, and none of the 62 full hits in the logs is a crit (EV-0045).
+func newConsumableSelfDamage(character *core.Character, consumable core.Consumable, row *spelldata.Spell, damage *spelldata.Effect) func(sim *core.Simulation) {
+	hit := character.RegisterSpell(core.SpellConfig{
+		ActionID:         core.ActionID{ItemID: consumable.Id, Tag: 1},
+		SpellSchool:      core.SpellSchool(row.School),
+		ProcMask:         core.ProcMaskEmpty,
+		Flags:            core.SpellFlagNoOnCastComplete | core.SpellFlagPassiveSpell,
+		DamageMultiplier: 1,
+		ThreatMultiplier: 1,
+		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			spell.CalcAndDealDamage(sim, target, damage.Roll(sim), spell.OutcomeAlwaysHit)
+		},
+	})
+	return func(sim *core.Simulation) { hit.Cast(sim, &character.Unit) }
 }
 
 // One heal or gain of mana, rage or energy, at once or every period of the spell's duration.

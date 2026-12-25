@@ -133,7 +133,11 @@ func TestConjuredItemsShareTheirCooldown(t *testing.T) {
 			t.Errorf("%d would be used on its own: %v, want %v", itemID, got, want)
 		}
 	}
+	mage.GainHealth(sim, mage.MaxHealth(), mage.NewHealthMetrics(core.ActionID{SpellID: 1}))
 	use(t, sim, mage, demonicRune)
+	if lost := mage.MaxHealth() - mage.CurrentHealth(); lost < 600 || lost > 1000 {
+		t.Errorf("the rune takes %.0f health, want 600 to 1000", lost)
+	}
 	if got := timeToReady(mage, sim, masterHealthstone); got != 2*time.Minute {
 		t.Errorf("the healthstone is ready in %v after the rune, want 2m0s", got)
 	}
