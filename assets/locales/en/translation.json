@@ -519,6 +519,7 @@
 			"help": "Help for {{name}}"
 		},
 		"cards": {
+			"label": "Settings sections",
 			"character": {
 				"title": "Character"
 			},
@@ -539,7 +540,8 @@
 				"buffs_other": "{{count}} buffs",
 				"debuffs_one": "{{count}} debuff",
 				"debuffs_other": "{{count}} debuffs"
-			}
+			},
+			"more": "+{{count}}"
 		},
 		"raid_buffs": {
 			"title": "Raid Buffs",

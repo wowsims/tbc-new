@@ -1861,6 +1861,9 @@
 				"cards": {
 					"type": "object",
 					"properties": {
+						"label": {
+							"type": "string"
+						},
 						"character": {
 							"type": "object",
 							"properties": {
@@ -1927,10 +1930,13 @@
 							},
 							"additionalProperties": false,
 							"required": ["title", "title_planner", "buffs_one", "buffs_other", "debuffs_one", "debuffs_other"]
+						},
+						"more": {
+							"type": "string"
 						}
 					},
 					"additionalProperties": false,
-					"required": ["character", "encounter", "consumables", "buffs"]
+					"required": ["label", "character", "encounter", "consumables", "buffs", "more"]
 				},
 				"raid_buffs": {
 					"type": "object",
