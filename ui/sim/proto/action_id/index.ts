@@ -633,13 +633,18 @@ export class ActionId {
 					});
 				}
 				break;
-			default:
+			default: {
+				const consumable = this.itemId && tag ? (await Database.get()).getConsumable(this.itemId) : undefined;
 				if (tag === -1) {
 					name += ' (External)';
+				} else if (consumable && (tag === 1 || tag === 2)) {
+					// A stone or oil is tagged by the hand it is on, and what a rune does to its user 1.
+					name += !consumable.temporaryEnchant ? ' (Self)' : tag === 1 ? ' (Main Hand)' : ' (Off Hand)';
 				} else if (tag && tag !== MANA_REGEN_BOOST_TAG) {
 					name += ' (??)';
 				}
 				break;
+			}
 		}
 
 		let iconUrl = ActionId.makeIconUrl(tooltipData['icon']);
