@@ -29,26 +29,23 @@ jobs:
             contents: write
         steps:
             - name: Checkout
-              uses: actions/checkout@v5
+              uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
               with:
                   ref: ${{ github.event.inputs.ref }}
 
             - name: Install Go
-              uses: actions/setup-go@v6
+              uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
               with:
                   go-version: 1.25.x
 
             - name: Install Protoc
-              uses: arduino/setup-protoc@v3
-              with:
-                  version: 3.x
-                  repo-token: ${{ secrets.GITHUB_TOKEN }}
+              uses: ./.github/actions/setup-protoc
 
             - name: Install Protoc Go plugin
-              run: go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
+              run: go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
 
             - name: Install Node
-              uses: actions/setup-node@v5
+              uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
               with:
                   node-version: 22
                   cache: npm
@@ -61,7 +58,7 @@ jobs:
                   make clean && VERSION=${{ github.event.inputs.tag }} make release
 
             - name: Release
-              uses: ncipollo/release-action@v1
+              uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
               with:
                   commit: ${{ github.event.inputs.ref }}
                   tag: ${{ github.event.inputs.tag }}

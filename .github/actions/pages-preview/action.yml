@@ -41,7 +41,7 @@ runs:
               : "${DEPLOY_PREVIEW_SALT:?is empty, so the preview link would be guessable}"
               branch="$(printf '%s' "$NUMBER" | openssl dgst -sha256 -hmac "$DEPLOY_PREVIEW_SALT" -r | cut -c1-16)"
               echo "/ /tbc/ 302" > "$SITE/_redirects"
-              npx --yes wrangler@4 pages deploy "$SITE" \
+              npx --yes wrangler@4.177.0 pages deploy "$SITE" \
                 --project-name=wowsims-tbc \
                 --branch="$branch" \
                 --commit-hash="$SHA" \
