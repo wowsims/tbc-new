@@ -12,7 +12,7 @@ const BLOOD_FRENZY = { actionId: spellActionId('Blood Frenzy', 29859, 'ability_w
 const GIFT_OF_ARTHAS = { actionId: spellActionId('Gift of Arthas', 11374, 'spell_shadow_fingerofdeath'), label: 'Gift of Arthas', states: 2 };
 const SHADOWFORM = { actionId: spellActionId('Shadowform', 15473, 'spell_shadow_shadowform'), label: 'Shadowform', states: 2 };
 const INNERVATES = { actionId: spellActionId('Innervate', 29166, 'spell_nature_lightning'), label: 'Innervates', states: 11 };
-const SHADOW_PRIEST = { actionId: spellActionId('Vampiric Touch', 34917, 'spell_holy_stoicism'), label: 'Vampiric Touch', states: 1500 };
+const SHADOW_PRIEST = { actionId: spellActionId('Vampiric Touch', 34917, 'spell_holy_stoicism'), label: 'Vampiric Touch', states: 10000 };
 const BATTLE_SHOUT = {
 	actionId: spellActionId('Battle Shout', 2048, 'ability_warrior_battleshout'),
 	label: 'Battle Shout',

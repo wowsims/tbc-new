@@ -191,7 +191,7 @@ describe('StatOptionRows', () => {
 		expect(player.getParty()!.getBuffs().manaTideTotems).toBe(3);
 	});
 
-	// A Shadow Priest's DPS goes up to 1499.
+	// A Shadow Priest's DPS goes up to 9999.
 	it('takes a count too high to step to as a typed number, up to its cap, and 0 turns it off', async () => {
 		const { player, host } = await makeIndividualSim({ config: SPEC });
 		player.setBuffs(IndividualBuffs.create());
@@ -210,7 +210,8 @@ describe('StatOptionRows', () => {
 		};
 
 		expect(await type('800')).toBe(800);
-		expect(await type('9000')).toBe(1499);
+		expect(await type('2000')).toBe(2000);
+		expect(await type('20000')).toBe(9999);
 		expect(await type('0')).toBe(0);
 		expect(screen.queryByRole('textbox')).toBeNull();
 	});

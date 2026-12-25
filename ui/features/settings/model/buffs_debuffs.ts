@@ -318,7 +318,7 @@ export const UnleashedRage = makeBooleanIndividualBuffInput({
 export const ShadowPriestDPS = {
 	...makeMultistateIndividualBuffInput({
 		actionId: ActionId.fromSpellId(34917),
-		numStates: 1500,
+		numStates: 10000,
 		fieldName: 'shadowPriestDps',
 		label: 'Vampiric Touch',
 	}),
