@@ -214,7 +214,7 @@ explicit type argument so `Player<Spec.SpecX>` callbacks keep their narrow type.
 
 ### Custom settings sections
 
-A custom section is data, never DOM. A spec that needs an extra block on the settings tab
+A custom section is data, never DOM. A spec that needs an extra block in the Settings tab's Character group
 declares it as a `CustomSection` in `sections`, and `app/tabs/SettingsTabBody.tsx` renders each
 one through `<CustomSection>` (`@features/settings`) -- the same `ContentBlock` + picker path the
 standard sections use:

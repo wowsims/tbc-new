@@ -71,8 +71,14 @@ The caches are IndexedDB, not local storage, under the same prefix: `ui/sim/cach
 A component reads a key through `useTypedLocalStorage` (`ui/ui-kit/hooks/useTypedLocalStorage.ts`), whose parser turns a
 value it does not know into unset. Where the state must still move with storage blocked, use `useLocalStorageState`.
 
-The Settings tab saves its Character, Consumables and Buffs & Debuffs settings into three lists, one key each.
-`savedGroupStorageKey` (`ui/features/settings/model/settings_groups.ts`) picks the key for a group:
+The Settings tab shows one group at a time, under a summary card for each (`ui/features/settings/components/SettingsCards/`,
+their views from `useSettingsCards`), or below `md` under a bar of plain tabs (`SettingsTabs/` beside it). The
+Character, Consumables and Buffs & Debuffs groups save into three lists, one key each. `savedGroupStorageKey`
+(`ui/features/settings/model/settings_groups.ts`) picks the key for a group. The card that shows an input is the one that
+saves it: `splitOtherInputs` (`other_inputs.ts` beside it) sends a spec's `otherInputs` that write the party buffs or the
+debuffs, such as Totem Twisting and the Expose Weakness uptime, to those sections. The Encounter card's tank inputs are
+the exception: a saved encounter holds the healing model, HP % for Defensive CDs is part of the rotation, and Tank
+Assignment is in no saved entry.
 
 - `SAVED_CHARACTER_STORAGE_KEY`: the Character list.
 - `SAVED_CONSUMABLES_STORAGE_KEY`: the Consumables list.

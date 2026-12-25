@@ -100,7 +100,7 @@
     "wowsims-ui": {
       "source": "./.github/skills",
       "sourceType": "local",
-      "computedHash": "2a3fe30aaccb2b2942fefd29bfad4002b6d65f6f0dc66b6619a544be37417977"
+      "computedHash": "24e007d925705f3a6dea75d424a023d9b4308cc9919c3b80675c0ee57b7298e8"
     }
   }
 }
