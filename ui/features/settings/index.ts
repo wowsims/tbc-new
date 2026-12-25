@@ -11,3 +11,5 @@ export type { PlayerSettingsProps } from './components/PlayerSettings';
 export { StatOptionRows } from './components/OptionRows/StatOptionRows';
 export { SavedSettings } from './components/SavedSettings';
 export { useAvailableCooldowns } from './hooks/useAvailableCooldowns';
+export { useSettingsCards } from './hooks/useSettingsCards';
+export type { SettingsCardId, SettingsCardView } from './model/card_summaries';

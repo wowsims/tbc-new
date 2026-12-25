@@ -1858,6 +1858,80 @@
 					"additionalProperties": false,
 					"required": ["none", "less", "more", "help"]
 				},
+				"cards": {
+					"type": "object",
+					"properties": {
+						"character": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title"]
+						},
+						"encounter": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"level": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "level"]
+						},
+						"consumables": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"count_one": {
+									"type": "string"
+								},
+								"count_other": {
+									"type": "string"
+								},
+								"none": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "count_one", "count_other", "none"]
+						},
+						"buffs": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"title_planner": {
+									"type": "string"
+								},
+								"buffs_one": {
+									"type": "string"
+								},
+								"buffs_other": {
+									"type": "string"
+								},
+								"debuffs_one": {
+									"type": "string"
+								},
+								"debuffs_other": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "title_planner", "buffs_one", "buffs_other", "debuffs_one", "debuffs_other"]
+						}
+					},
+					"additionalProperties": false,
+					"required": ["character", "encounter", "consumables", "buffs"]
+				},
 				"raid_buffs": {
 					"type": "object",
 					"properties": {
@@ -3715,6 +3789,7 @@
 			"required": [
 				"title",
 				"rows",
+				"cards",
 				"raid_buffs",
 				"party_buffs",
 				"external_damage_cooldowns",

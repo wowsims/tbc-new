@@ -518,6 +518,29 @@
 			"more": "One more",
 			"help": "Help for {{name}}"
 		},
+		"cards": {
+			"character": {
+				"title": "Character"
+			},
+			"encounter": {
+				"title": "Encounter",
+				"level": "level {{level}}"
+			},
+			"consumables": {
+				"title": "Consumables",
+				"count_one": "{{count}} selected",
+				"count_other": "{{count}} selected",
+				"none": "None selected"
+			},
+			"buffs": {
+				"title": "Buffs & Debuffs",
+				"title_planner": "Buffs",
+				"buffs_one": "{{count}} buff",
+				"buffs_other": "{{count}} buffs",
+				"debuffs_one": "{{count}} debuff",
+				"debuffs_other": "{{count}} debuffs"
+			}
+		},
 		"raid_buffs": {
 			"title": "Raid Buffs",
 			"tooltip": "Buffs provided by <strong>other</strong> party/raid members.",

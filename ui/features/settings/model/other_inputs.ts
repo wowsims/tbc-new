@@ -3,6 +3,7 @@ import i18n from '@i18n/config';
 import { tankIndexOptions } from '@i18n/localization';
 import { Player } from '@sim/player/player';
 import { emptyUnitReference } from '@sim/proto/utils';
+import type { InputConfig } from '@sim/spec_config';
 
 const INPUT_DELAY_FIELDS = ['reactionTime', 'reactionTimeMax', 'channelClipDelay', 'channelClipDelayMax'] as const;
 // The healing-model inputs below are enabled only while the player is one of the
@@ -319,3 +320,23 @@ export const TotemTwisting = {
 		party.setBuffs(buffs);
 	},
 };
+
+/** The inputs that say what the fight does to a tank, which show with the encounter. */
+const ENCOUNTER_INPUTS: ReadonlySet<unknown> = new Set([
+	TankAssignment,
+	InspirationUptime,
+	IncomingHps,
+	HealingCadence,
+	HealingCadenceVariation,
+	AbsorbFrac,
+	BurstWindow,
+	HpPercentForDefensives,
+]);
+
+type Input = InputConfig<Player<any>>;
+
+/** A spec's `otherInputs` by the block that shows them, each part in the spec's order. */
+export const splitOtherInputs = (inputs: ReadonlyArray<Input>): { other: Input[]; encounter: Input[] } => ({
+	other: inputs.filter(input => !ENCOUNTER_INPUTS.has(input)),
+	encounter: inputs.filter(input => ENCOUNTER_INPUTS.has(input)),
+});
