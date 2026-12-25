@@ -1,4 +1,4 @@
-import { ConsumesSpec, ItemSlot } from '@generated/proto/common';
+import { ConsumesSpec, ItemSlot, Profession } from '@generated/proto/common';
 import { Mage } from '@generated/proto/mage';
 import { SavedSettings } from '@generated/proto/ui';
 import { DpsWarrior_Options } from '@generated/proto/warrior';
@@ -50,6 +50,21 @@ describe('applySavedSettings', () => {
 
 		expect(swapWeaponIds(player)).toEqual([MACE, undefined]);
 		expect([player.getConsumes().mhImbueId, player.getConsumes().swapMhImbueId]).toEqual([ADAMANTITE_WEIGHTSTONE_ID, ADAMANTITE_WEIGHTSTONE_ID]);
+	});
+});
+
+describe('saved settings professions', () => {
+	it('keeps the live slots for an entry with the live professions, and fills them in order for any other', async () => {
+		const { player, host } = await makeIndividualSim();
+		const slots = () => [player.getProfession1(), player.getProfession2()];
+		player.setProfession1(Profession.ProfessionUnknown);
+		player.setProfession2(Profession.Engineering);
+
+		applySavedSettings(host, readSavedSettings(host));
+		expect(slots()).toEqual([Profession.ProfessionUnknown, Profession.Engineering]);
+
+		applySavedSettings(host, SavedSettings.create({ professions: [Profession.Tailoring] }));
+		expect(slots()).toEqual([Profession.Tailoring, Profession.ProfessionUnknown]);
 	});
 });
 

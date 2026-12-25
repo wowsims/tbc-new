@@ -70,13 +70,25 @@ import { Sim, type StatWeightsOptions } from '../sim';
 import { batch } from '../state/batch';
 import { deleteKeyed, patchKeyed, PLAYER_FIELDS, PlayerField, PlayerSlice, seedKeyed, zeroVersions } from '../state/sim_store';
 import { classTalentsConfig, normalizeTalentString, playerBrokenTalentNames, playerTalentStringToProto } from '../talents/factory';
-import { omitDeep, stringComparator } from '../utils/collections';
+import { arrayEquals, omitDeep, stringComparator } from '../utils/collections';
 import { sum } from '../utils/math';
 import { WorkerProgressCallback } from '../workers/worker_pool';
 import { characterSheetDebuffStats, characterSheetExposeWeaknessAgility } from './debuff_stats';
 import { PlayerClass } from './player_class';
 import { PlayerSpec } from './player_spec';
 import { PlayerSpecs } from './specs';
+
+/**
+ * The two slots a list of professions loads into. A list leaves an empty slot out, so one that equals the live
+ * professions keeps the live slots.
+ */
+export const professionSlots = (professions: Array<Profession>, live: [Profession, Profession]): [Profession, Profession] =>
+	arrayEquals(
+		professions,
+		live.filter(p => p != Profession.ProfessionUnknown),
+	)
+		? live
+		: [professions[0] || Profession.ProfessionUnknown, professions[1] || Profession.ProfessionUnknown];
 
 export interface AuraStats {
 	data: AuraStatsProto;
@@ -699,9 +711,10 @@ export class Player<SpecType extends Spec> {
 		return [this.getProfession1(), this.getProfession2()].filter(p => p != Profession.ProfessionUnknown);
 	}
 	setProfessions(newProfessions: Array<Profession>) {
+		const [profession1, profession2] = professionSlots(newProfessions, [this.getProfession1(), this.getProfession2()]);
 		batch(() => {
-			this.setProfession1(newProfessions[0] || Profession.ProfessionUnknown);
-			this.setProfession2(newProfessions[1] || Profession.ProfessionUnknown);
+			this.setProfession1(profession1);
+			this.setProfession2(profession2);
 		});
 	}
 	hasProfession(prof: Profession): boolean {

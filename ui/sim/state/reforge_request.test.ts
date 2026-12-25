@@ -3,7 +3,7 @@
 // the optimizer's; the cache keys a gear set without its gems, so only the key can tell the two apart.
 import { BulkStatConstraint, BulkStatConstraintOp, ReforgeGemOption, ReforgeOptimizeRequest, ReforgeSettings } from '@generated/proto/api';
 import { APLRotation } from '@generated/proto/apl';
-import { Debuffs, EquipmentSpec, GemColor, PartyBuffs, Race, Spec, Stat } from '@generated/proto/common';
+import { Debuffs, EquipmentSpec, GemColor, PartyBuffs, Profession, Race, Spec, Stat } from '@generated/proto/common';
 import { SavedSettings, UIDatabase } from '@generated/proto/ui';
 import { DpsWarrior, DpsWarrior_Options } from '@generated/proto/warrior';
 import { memoryEnv } from '@testing/sim/memory_env';
@@ -154,6 +154,15 @@ describe('getReforgeConfigHash for a Batch Builds request', () => {
 		expect(await keyWith({ oneofKind: undefined })).toBe(live);
 		expect(await keyWith({ oneofKind: 'dpsWarrior', dpsWarrior: DpsWarrior.create({ options: options(50) }) })).toBe(live);
 		expect(await keyWith({ oneofKind: 'dpsWarrior', dpsWarrior: DpsWarrior.create({ options: options(0) }) })).not.toBe(live);
+	});
+
+	it('keys a build with the live professions as the live character when only its second slot is filled', async () => {
+		const { sim, player } = await makePlayer();
+		player.setProfession1(Profession.ProfessionUnknown);
+		player.setProfession2(Profession.Jewelcrafting);
+		const build = { talentsString: player.getTalentsString(), bonusStats: player.getBonusStats().toProto(), settings: liveSettings(sim, player) };
+
+		expect(await hashOf(sim, player, build)).toBe(await hashOf(sim, player));
 	});
 
 	it('keys a build by its own talents, bonus stats and settings', async () => {

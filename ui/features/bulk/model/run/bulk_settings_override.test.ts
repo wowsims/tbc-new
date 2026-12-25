@@ -199,6 +199,17 @@ describe('Sim.runBulkSim overrides', () => {
 		expect(await sentSpec(mageEntry)).toEqual(live);
 	});
 
+	it('keep the live profession slots for an entry with the same professions', async () => {
+		const { sim, player } = await makeHost();
+		player.setProfession1(Profession.ProfessionUnknown);
+		player.setProfession2(Profession.Engineering);
+
+		const base = await sentBase(sim, { settings: SavedSettings.create({ professions: [Profession.Engineering] }) });
+		const sentPlayer = RaidSimRequest.fromJson(base).raid!.parties[0].players[0];
+
+		expect([sentPlayer.profession1, sentPlayer.profession2]).toEqual([Profession.ProfessionUnknown, Profession.Engineering]);
+	});
+
 	it('leave the live player alone', async () => {
 		const { sim, player } = await makeHost();
 		const before = player.toProto();

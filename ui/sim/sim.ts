@@ -87,7 +87,7 @@ import {
 import type { BulkSimOverrides } from './bulk/types';
 import { dedupeGearSets, throwIfAborted } from './bulk/utils';
 import { CURRENT_PHASE, LOCAL_STORAGE_PREFIX } from './constants/other';
-import { Player, UnitMetadata } from './player/player';
+import { Player, professionSlots, UnitMetadata } from './player/player';
 import { Database } from './proto/database';
 import { Gear } from './proto/gear';
 import { getReforgeCacheGearKey } from './proto/items';
@@ -849,8 +849,7 @@ export class Sim {
 		party.buffs = PartyBuffs.clone(settings.partyBuffs ?? PartyBuffs.create());
 		player.buffs = IndividualBuffs.clone(settings.playerBuffs ?? IndividualBuffs.create());
 		player.race = settings.race;
-		player.profession1 = settings.professions[0] || Profession.ProfessionUnknown;
-		player.profession2 = settings.professions[1] || Profession.ProfessionUnknown;
+		[player.profession1, player.profession2] = professionSlots(settings.professions, [player.profession1, player.profession2]);
 		// The potions and conjured items a sim may pick from follow the class and spec alone, so they stay as sent. The swap
 		// stones are matched to the entry's swap weapons, those of the hands by the sim to each candidate's.
 		player.consumables = ConsumesSpec.create({
