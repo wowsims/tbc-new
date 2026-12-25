@@ -92,6 +92,16 @@ func (s *Spell) CannotCrit() bool {
 	return s.HasAttributeAt(ATTR_INDEX_EX_2, ATTR_EX_2_CANT_CRIT)
 }
 
+// AuraInterruptFlags[0]: the aura drops when the unit stands up, which is how the game ends eating and
+// drinking.
+const auraInterruptStanding = 0x40000
+
+// Whether the spell's aura lasts only while the unit sits: the eating and drinking of food and water,
+// whose health and mana come in out of combat.
+func (s *Spell) WhileSeated() bool {
+	return len(s.AuraInterruptFlags) > 0 && s.AuraInterruptFlags[0]&auraInterruptStanding != 0
+}
+
 // Reports whether the spell only procs from class abilities rather than from any hit.
 func (s *Spell) OnlyProcsFromClassAbilities() bool {
 	return s.HasAttributeAt(ATTR_INDEX_EX_12, ATTR_EX_12_ONLY_PROC_FROM_CLASS_ABILITIES)

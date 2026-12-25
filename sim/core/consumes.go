@@ -172,7 +172,9 @@ func registerPotionCD(agent Agent, consumes *proto.ConsumesSpec) {
 	}
 }
 
-var AlchStoneItemIDs = []int32{136197, 80508, 96252, 96253, 96254, 44322, 44323, 44324}
+// Alchemist's Stone and its four epic versions, whose equip spell 17619 raises what healing and mana
+// potions give the wearer by 40%. The items require Alchemy.
+var AlchStoneItemIDs = []int32{13503, 35748, 35749, 35750, 35751}
 
 func (character *Character) HasAlchStone() bool {
 	alchStoneEquipped := false
@@ -304,7 +306,10 @@ func makePotionActivationSpellInternal(potion Consumable, character *Character) 
 		}
 		for _, config := range gains {
 			gain := config.min + sim.RandomFloat(potion.Name)*config.spread
-			gain *= stoneMul
+			// The stone names healing and mana potions, so a rage potion keeps its amount.
+			if config.resType == proto.ResourceType_ResourceTypeMana || config.resType == proto.ResourceType_ResourceTypeHealth {
+				gain *= stoneMul
+			}
 			if config.period > 0 {
 				// Periodic gains (e.g. Fel Mana Potion) tick over the effect's duration.
 				startPeriodicResourceGain(sim, character, config, gain, resourceMetrics[config.resType])

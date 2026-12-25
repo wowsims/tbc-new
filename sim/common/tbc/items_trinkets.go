@@ -10,6 +10,13 @@ import (
 )
 
 func init() {
+	// The Alchemist's Stones raise what a potion gives (makePotionActivationSpellInternal in sim/core/consumes.go).
+	core.AddEffectsToTest = false
+	for _, itemID := range core.AlchStoneItemIDs {
+		core.NewItemEffect(itemID, func(_ core.Agent) {})
+	}
+	core.AddEffectsToTest = true
+
 	// Figurine - Dawnstone Crab
 	core.NewItemEffect(24125, func(agent core.Agent) {
 		character := agent.GetCharacter()

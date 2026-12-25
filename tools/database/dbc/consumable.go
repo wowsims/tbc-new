@@ -134,7 +134,14 @@ func (consumable *Consumable) GetStatModifiers() *stats.Stats {
 		effect := GetItemEffect(effectID)
 		if effect.ID != 0 {
 			if spellEffects, ok := dbcInstance.SpellEffects[effect.SpellID]; ok {
+				// A seated Drink or Food restores only while the user sits, so it lists only the buffs it
+				// triggers.
+				spell := dbcInstance.Spells[effect.SpellID]
+				seated := spell.WhileSeated()
 				for _, spellEffect := range spellEffects {
+					if seated && spellEffect.EffectAura != A_PERIODIC_TRIGGER_SPELL {
+						continue
+					}
 					if stat, ok := spellEffect.ParseStatEffect(spellEffect.Coefficient != 0, 0); ok {
 						stats.AddInplace(&stat)
 					}
