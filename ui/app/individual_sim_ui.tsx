@@ -263,11 +263,9 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 	applyDefaultConfigOptions(config: IndividualSimUIConfig<SpecType>): IndividualSimUIConfig<SpecType> {
 		const epStats = [...config.epStats, ...config.includeBuffDebuffInputs];
 		const hasAttackPowerScaling = epStats.includes(Stat.StatAttackPower);
-		const hasSpellDamageScaling = epStats.includes(Stat.StatSpellDamage);
 
 		config.otherInputs.inputs = [
 			...(hasAttackPowerScaling ? [OtherInputs.ExposeWeaknessHunterAgility, OtherInputs.ExposeWeaknessUptime] : []),
-			...(hasSpellDamageScaling ? [OtherInputs.ShadowPriestDPS] : []),
 			// Every page with an Input Delay or a Channel Clip Delay also takes its slowest one, which makes it a range.
 			...config.otherInputs.inputs.flatMap(input =>
 				input === OtherInputs.InputDelay

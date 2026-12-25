@@ -661,7 +661,6 @@
 				"tooltip": "Amount of time hemorrhage is on the boss from a subtely rogue"
 			},
 			"shadow_priest_dps": {
-				"label": "Shadow Priest DPS",
 				"tooltip": "Shadow Priest DPS for Mana Battery purposes. 1000 DPS = 50 mana/sec(250 MP5)."
 			},
 			"expose_weakness_uptime": {

@@ -10,7 +10,7 @@ import type { ActionId } from '@sim/proto/action_id';
 import type { IndividualSimHost } from '@sim/sim_host';
 import type { ResolvedIcon } from '@ui-kit/Field/types';
 
-import { BUFFS_CONFIG, DEBUFFS_CONFIG, PARTY_BUFFS_CONFIG } from './buffs_debuffs';
+import { BUFF_OPTIONS, DEBUFFS_CONFIG } from './buffs_debuffs';
 import { PetScrollAgi, PetScrollStr } from './consumables';
 import { relevantStatOptions, type RenderableStatOptions } from './stat_options';
 
@@ -47,8 +47,6 @@ export interface CardSummary {
 
 type Host = IndividualSimHost<any>;
 type OptionConfig = IconEnumPickerConfig<Player<any>, any> | IconPickerConfig<Player<any>, any> | MultiIconPickerConfig<Player<any>>;
-
-const BUFF_OPTIONS = [...BUFFS_CONFIG, ...PARTY_BUFFS_CONFIG];
 
 // The swap set's stones save with the character, so the Consumables card leaves them out.
 const SWAP_PICKS: ReadonlyArray<keyof ConsumeConfigs> = ['swapMhImbue', 'swapOhImbue'];

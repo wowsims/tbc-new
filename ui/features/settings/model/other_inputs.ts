@@ -256,20 +256,6 @@ export const HemoUptime = {
 	},
 };
 
-export const ShadowPriestDPS = {
-	id: 'shadowPriestDps',
-	type: 'number' as const,
-	label: i18n.t('settings_tab.other.shadow_priest_dps.label'),
-	labelTooltip: i18n.t('settings_tab.other.shadow_priest_dps.tooltip'),
-	storeField: 'buffs' as const,
-	getValue: (player: Player<any>) => player.getBuffs().shadowPriestDps,
-	setValue: (player: Player<any>, newValue: number) => {
-		const buffs = player.getBuffs();
-		buffs.shadowPriestDps = newValue;
-		player.setBuffs(buffs);
-	},
-};
-
 export const ExposeWeaknessUptime = {
 	id: 'exposeWeaknessUptime',
 	type: 'number' as const,
@@ -335,8 +321,17 @@ const ENCOUNTER_INPUTS: ReadonlySet<unknown> = new Set([
 
 type Input = InputConfig<Player<any>>;
 
-/** A spec's `otherInputs` by the block that shows them, each part in the spec's order. */
-export const splitOtherInputs = (inputs: ReadonlyArray<Input>): { other: Input[]; encounter: Input[] } => ({
-	other: inputs.filter(input => !ENCOUNTER_INPUTS.has(input)),
-	encounter: inputs.filter(input => ENCOUNTER_INPUTS.has(input)),
-});
+/**
+ * A spec's `otherInputs` by the block that shows them, each part in the spec's order. An input that writes the party buffs or
+ * the debuffs shows with those, as the Buffs & Debuffs entries save them.
+ */
+export const splitOtherInputs = (inputs: ReadonlyArray<Input>): Record<'other' | 'encounter' | 'partyBuffs' | 'debuffs', Input[]> => {
+	const blockOf = (input: Input) => {
+		if (ENCOUNTER_INPUTS.has(input)) return 'encounter';
+		if (input.storeField === 'raid:partyBuffs') return 'partyBuffs';
+		if (input.storeField === 'raid:debuffs') return 'debuffs';
+		return 'other';
+	};
+	const part = (block: ReturnType<typeof blockOf>) => inputs.filter(input => blockOf(input) === block);
+	return { other: part('other'), encounter: part('encounter'), partyBuffs: part('partyBuffs'), debuffs: part('debuffs') };
+};

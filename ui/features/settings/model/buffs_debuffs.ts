@@ -315,12 +315,15 @@ export const UnleashedRage = makeBooleanIndividualBuffInput({
 	fieldName: 'unleashedRage',
 	label: 'Unleashed Rage',
 });
-export const ShadowPriestDPS = makeMultistateIndividualBuffInput({
-	actionId: ActionId.fromSpellId(34917),
-	numStates: 1500,
-	fieldName: 'shadowPriestDps',
-	label: 'Vampiric Touch',
-});
+export const ShadowPriestDPS = {
+	...makeMultistateIndividualBuffInput({
+		actionId: ActionId.fromSpellId(34917),
+		numStates: 1500,
+		fieldName: 'shadowPriestDps',
+		label: 'Vampiric Touch',
+	}),
+	labelTooltip: i18n.t('settings_tab.other.shadow_priest_dps.tooltip'),
+};
 
 // Buffs and debuffs that bid in one exclusive category in the sim (sim/core/buffs.go, debuffs.go), so that only the strongest
 // applies, share a group.
@@ -502,3 +505,5 @@ export const DEBUFFS_CONFIG = [
 	{ config: ScorpidSting, stats: [Stat.StatStamina, Stat.StatResilienceRating] },
 	{ config: ShadowEmbrace, stats: [Stat.StatStamina, Stat.StatResilienceRating] },
 ] as RenderableStatOptions[];
+
+export const BUFF_OPTIONS = [...BUFFS_CONFIG, ...PARTY_BUFFS_CONFIG];

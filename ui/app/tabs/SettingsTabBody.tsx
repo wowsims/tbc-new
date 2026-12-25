@@ -4,6 +4,7 @@ import { OpenSelectorModalContext, useSelectorModalState } from '@features/gear/
 import { inputPicked } from '@features/inputs/icon_input_values';
 import { BuffSection, ConsumesFilters, ConsumesPicker, CustomSection, OtherSettings, PlayerSettings, SavedSettings, StatOptionRows } from '@features/settings';
 import * as BuffDebuffInputs from '@features/settings/model/buffs_debuffs';
+import { splitOtherInputs } from '@features/settings/model/other_inputs';
 import { SETTINGS_GROUPS } from '@features/settings/model/settings_groups';
 import { type PickerStatOptions, relevantStatOptions, type RenderableStatOptions, statOptionScope } from '@features/settings/model/stat_options';
 import { StatFilterPopover, useStatFilter } from '@features/stat-filters';
@@ -23,7 +24,6 @@ import { PresetConfigurationPicker } from '../PresetConfigurationPicker';
 
 const SETTINGS_PRESETS = [PresetConfigurationCategory.Encounter, PresetConfigurationCategory.Settings];
 const GEAR_PLANNER_PRESETS = [PresetConfigurationCategory.Settings];
-const BUFF_OPTIONS = [...BuffDebuffInputs.BUFFS_CONFIG, ...BuffDebuffInputs.PARTY_BUFFS_CONFIG];
 
 /** The tab's presets column, which the narrow screen's presets dialog also shows. A gear planner runs no encounter. */
 export const SettingsPresets = () => {
@@ -54,7 +54,7 @@ const BuffSections = ({ gearPlanner }: { gearPlanner: boolean }) => {
 	const config = useSpecConfig();
 	const player = usePlayer();
 
-	const buffScope = useMemo(() => statOptionScope(BUFF_OPTIONS, config), [config]);
+	const buffScope = useMemo(() => statOptionScope(BuffDebuffInputs.BUFF_OPTIONS, config), [config]);
 	const debuffScope = useMemo(() => statOptionScope(BuffDebuffInputs.DEBUFFS_CONFIG, config), [config]);
 	const buffFilter = useStatFilter('buffs', buffScope);
 	const debuffFilter = useStatFilter('debuffs', debuffScope);
@@ -74,10 +74,13 @@ const BuffSections = ({ gearPlanner }: { gearPlanner: boolean }) => {
 		};
 	}, [config, buffFilter.shown, buffFilter.customised, debuffFilter.shown, debuffFilter.customised]);
 
+	// The spec's inputs that no buff has a row for, such as the uptime of Expose Weakness.
+	const { partyBuffs: partyBuffInputs, debuffs: debuffInputs } = splitOtherInputs(config.otherInputs.inputs);
+
 	// A kept option counts as offered only while it is picked.
 	const offersBuffs = useAnyOffered(options.buffs, player);
-	const offersPartyBuffs = useAnyOffered(options.partyBuffs, player);
-	const offersDebuffs = useAnyOffered(options.debuffs, player);
+	const offersPartyBuffs = useAnyOffered(options.partyBuffs, player) || partyBuffInputs.length > 0;
+	const offersDebuffs = useAnyOffered(options.debuffs, player) || debuffInputs.length > 0;
 
 	// The pickers are keyed by their place in the list, which setting the filter changes: the key mounts them anew.
 	const buffRows = buffFilter.customised ? 'all' : 'spec';
@@ -94,6 +97,7 @@ const BuffSections = ({ gearPlanner }: { gearPlanner: boolean }) => {
 			{offersPartyBuffs && (
 				<BuffSection section="party_buffs" empty={false}>
 					<StatOptionRows key={buffRows} options={options.partyBuffs} />
+					<OtherSettings inputs={partyBuffInputs} itemSlots={[]} />
 				</BuffSection>
 			)}
 			{!gearPlanner && (
@@ -102,6 +106,7 @@ const BuffSections = ({ gearPlanner }: { gearPlanner: boolean }) => {
 					empty={!offersDebuffs}
 					filter={<StatFilterPopover {...debuffFilter} ariaLabel={i18n.t('stat_filters.triggers.debuffs')} testId="debuffs-filter" />}>
 					<StatOptionRows key={debuffRows} options={options.debuffs} />
+					<OtherSettings inputs={debuffInputs} itemSlots={[]} />
 				</BuffSection>
 			)}
 		</>
@@ -114,7 +119,9 @@ export const SettingsTabBody = () => {
 	const ready = useSimReady();
 
 	const itemSwapSlots = config.itemSwapSlots || [];
-	const hasOtherSettings = config.otherInputs.inputs.length > 0 || itemSwapSlots.length > 0;
+	const { other, encounter } = splitOtherInputs(config.otherInputs.inputs);
+	const otherInputs = [...other, ...encounter];
+	const hasOtherSettings = otherInputs.length > 0 || itemSwapSlots.length > 0;
 	const selector = useSelectorModalState();
 	// A gear planner never runs an encounter, so only the sections that change the character's stats are shown:
 	// no encounter, debuffs or saved encounters, and no potions or explosives.
@@ -164,7 +171,7 @@ export const SettingsTabBody = () => {
 								<ContentBlock
 									rootDataAttributes={{ 'data-block': 'other-settings' }}
 									config={{ header: { title: i18n.t('settings_tab.other.title') } }}>
-									<OtherSettings inputs={config.otherInputs.inputs} itemSlots={itemSwapSlots} />
+									<OtherSettings inputs={otherInputs} itemSlots={itemSwapSlots} />
 								</ContentBlock>
 							)}
 						</>

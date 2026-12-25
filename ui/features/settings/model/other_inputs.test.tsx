@@ -13,6 +13,8 @@ import {
 	ChannelClipDelayMax,
 	clampRangeMax,
 	DistanceFromTarget,
+	ExposeWeaknessHunterAgility,
+	ExposeWeaknessUptime,
 	HealingCadence,
 	HealingCadenceVariation,
 	HpPercentForDefensives,
@@ -21,6 +23,7 @@ import {
 	InputDelay,
 	InputDelayMax,
 	InspirationUptime,
+	IsbUptime,
 	splitOtherInputs,
 	TankAssignment,
 	TotemTwisting,
@@ -254,5 +257,13 @@ describe('splitOtherInputs', () => {
 
 		expect(other).toEqual([InputDelay, ChannelClipDelay, DistanceFromTarget, ownInput]);
 		expect(encounter).toEqual([TankAssignment]);
+	});
+
+	it('gives the inputs that write the party buffs or the debuffs to those sections', () => {
+		const { other, partyBuffs, debuffs } = splitOtherInputs([ExposeWeaknessHunterAgility, ExposeWeaknessUptime, InputDelay, TotemTwisting, IsbUptime]);
+
+		expect(partyBuffs).toEqual([TotemTwisting]);
+		expect(debuffs).toEqual([ExposeWeaknessHunterAgility, ExposeWeaknessUptime, IsbUptime]);
+		expect(other).toEqual([InputDelay]);
 	});
 });

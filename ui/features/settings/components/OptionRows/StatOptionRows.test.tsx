@@ -199,7 +199,8 @@ describe('StatOptionRows', () => {
 		renderWithHost(<ToggleRow player={player} config={ShadowPriestDPS} />, host);
 		expect(screen.queryByRole('textbox')).toBeNull();
 		await userEvent.click(await screen.findByRole('switch', { name: 'Vampiric Touch' }));
-		expect(screen.queryByRole('button')).toBeNull();
+		// The help mark alone, without the − and + of a low count.
+		expect(screen.getAllByRole('button')).toHaveLength(1);
 		const type = async (text: string) => {
 			const box = screen.getByRole('textbox', { name: 'Vampiric Touch' });
 			await userEvent.clear(box);

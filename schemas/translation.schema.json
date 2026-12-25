@@ -2338,15 +2338,12 @@
 						"shadow_priest_dps": {
 							"type": "object",
 							"properties": {
-								"label": {
-									"type": "string"
-								},
 								"tooltip": {
 									"type": "string"
 								}
 							},
 							"additionalProperties": false,
-							"required": ["label", "tooltip"]
+							"required": ["tooltip"]
 						},
 						"expose_weakness_uptime": {
 							"type": "object",
