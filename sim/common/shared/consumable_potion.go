@@ -21,13 +21,10 @@ func NewSpellDataOnUseConsumable(itemID int32) {
 	core.NewSpellDataConsumableEffect(itemID, func(agent core.Agent) {
 		character := agent.GetCharacter()
 		consumable := core.GetConsumableByID(itemID)
-		itemEffect := consumable.OnUse()
-		row := spelldata.MustFind(itemEffect.BuffId)
-		parts, unsupported := consumablePartsOf(row)
-		if len(unsupported) > 0 {
-			panic(fmt.Sprintf("consumable %d casts %d, which the builder cannot run: %v", itemID, row.ID, unsupported))
+		if unsupported := ConsumableUnsupported(spelldata.MustFind(consumable.OnUse().BuffId)); len(unsupported) > 0 {
+			panic(fmt.Sprintf("consumable %d casts a spell the builder cannot run: %v", itemID, unsupported))
 		}
-		registerOnUseConsumable(character, consumable, itemEffect, row, parts, nil)
+		RegisterOnUseConsumable(character, consumable)
 	})
 }
 
@@ -130,9 +127,12 @@ func gainedResource(e *spelldata.Effect) proto.ResourceType {
 	return proto.ResourceType_ResourceTypeNone
 }
 
-// Registers the spell of an on-use consumable and its major cooldown. onUse, where set, runs with the use.
-func registerOnUseConsumable(character *core.Character, consumable core.Consumable, itemEffect *proto.ItemEffect, row *spelldata.Spell,
-	parts consumableParts, onUse func(sim *core.Simulation)) *core.Spell {
+// Registers the spell of an on-use consumable and its major cooldown. What ConsumableUnsupported names of its row
+// is left to the caller.
+func RegisterOnUseConsumable(character *core.Character, consumable core.Consumable) *core.Spell {
+	itemEffect := consumable.OnUse()
+	row := spelldata.MustFind(itemEffect.BuffId)
+	parts, _ := consumablePartsOf(row)
 	actionID := core.ActionID{ItemID: consumable.Id}
 	potion := consumable.Type == proto.ConsumableType_ConsumableTypePotion
 	conjured := consumable.Type == proto.ConsumableType_ConsumableTypeConjured
@@ -153,9 +153,6 @@ func registerOnUseConsumable(character *core.Character, consumable core.Consumab
 		shield := newConsumableShield(character, consumable, row, parts.absorb)
 		mcd.Type = core.CooldownTypeSurvival
 		uses = append(uses, shield)
-	}
-	if onUse != nil {
-		uses = append(uses, onUse)
 	}
 
 	var gains []consumableGain

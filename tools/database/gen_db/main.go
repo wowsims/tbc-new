@@ -226,6 +226,12 @@ func main() {
 	database.GenerateItemEffects(instance, db, dropSources)
 	database.GenerateEnchantEffects(instance, db)
 	database.GenerateMissingEffectsFile()
+	if err := database.GenerateConsumableRegistrations(consumables, db); err != nil {
+		log.Fatalf("failed to generate the consumable registrations: %v", err)
+	}
+	if err := database.GenerateConsumablesTSFile(db); err != nil {
+		log.Fatalf("failed to generate the consumables TS file: %v", err)
+	}
 	database.GenerateItemEffectRandomPropPoints(instance, db)
 
 	// Disbabled due to duplicate SpellIDs

@@ -2,6 +2,7 @@
 node_modules
 
 ui/**/*_auto_gen.ts
+!ui/features/settings/model/consumables_auto_gen.ts
 .dirstamp
 # What a simlnames run killed before it renames its output into place leaves behind.
 sim/siml/names-*.json
