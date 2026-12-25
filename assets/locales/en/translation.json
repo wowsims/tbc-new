@@ -338,6 +338,10 @@
 			"message": "You can download our local sim to speed up your simulations significantly?",
 			"download_button": "Download"
 		},
+		"missing_page_file": {
+			"message": "A part of the sim failed to load. Reload the page to try again.",
+			"reload_button": "Reload"
+		},
 		"crash_modal": {
 			"title": "Extra Crash Information",
 			"header": "Please append the following complete link to the issue you just created. This will simplify debugging the issue."
