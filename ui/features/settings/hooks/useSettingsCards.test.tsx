@@ -5,7 +5,7 @@ import { ConsumesSpec, Debuffs, Encounter, HealingModel, ItemSlot, Race, RaidBuf
 import { SavedEncounter, SavedSettings } from '@generated/proto/ui';
 import { DpsWarrior, DpsWarrior_Options } from '@generated/proto/warrior';
 import { SimHostProvider } from '@sim/context/SimHostContext';
-import type { PresetEncounter, PresetSettings } from '@sim/presets/types';
+import type { PresetEncounter, PresetItemSwap, PresetSettings } from '@sim/presets/types';
 import { Stats } from '@sim/proto/stats';
 import { makeIndividualSim, serveDatabase } from '@testing/sim/individual_sim';
 import { swapSet, SWORD, weaponsDatabase } from '@testing/sim/weapons';
@@ -31,8 +31,9 @@ const setup = async ({
 	planner = false,
 	spec = Spec.SpecDpsWarrior,
 	settings = [],
+	itemSwaps = [],
 	encounters = [],
-}: { planner?: boolean; spec?: Spec; settings?: Array<PresetSettings>; encounters?: Array<PresetEncounter> } = {}) => {
+}: { planner?: boolean; spec?: Spec; settings?: Array<PresetSettings>; itemSwaps?: Array<PresetItemSwap>; encounters?: Array<PresetEncounter> } = {}) => {
 	window.localStorage.clear();
 	const config = {
 		autoRotation: () => APLRotation.create(),
@@ -41,7 +42,7 @@ const setup = async ({
 		includeBuffDebuffInputs: [],
 		excludeBuffDebuffInputs: [],
 		playerIconInputs: [],
-		presets: { epWeights: [], settings, encounters },
+		presets: { epWeights: [], settings, itemSwaps, encounters },
 	};
 	const sim = await makeIndividualSim({ config, spec });
 	// A key of its own per test: the storage hook caches a key's text across a file.
@@ -150,6 +151,19 @@ describe('useSettingsCards', () => {
 
 			await act(async () => sim.player.itemSwapSettings.setBonusStats(new Stats().withStat(Stat.StatStamina, 1)));
 			expect(card('character')?.tag).toBeUndefined();
+		});
+
+		it('names a loaded item swap preset whatever else of the character changes', async () => {
+			const sim = await setup({ itemSwaps: [{ name: 'Swap', itemSwap: swapSet({ mainHand: SWORD }) }] });
+			const card = await renderCards(sim);
+			await act(async () => sim.player.setRace(Race.RaceTroll));
+			expect(card('character')?.tag).toBeUndefined();
+
+			await act(async () => loadGroup('character')(groupPresets('character')(sim.host.individualConfig.presets, sim.host)[0], sim.host));
+			expect(card('character')?.tag).toBe('Swap');
+
+			await act(async () => sim.player.setReactionTime(222));
+			expect(card('character')?.tag).toBe('Swap');
 		});
 
 		it('names a saved Character entry that holds a swap weapon, and goes with it', async () => {

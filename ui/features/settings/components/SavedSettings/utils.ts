@@ -12,7 +12,12 @@ import type { SavedDataPanelEntry } from '@ui-kit/SavedDataPanel';
 
 export const serializeSettings = (data: SavedSettings): string => JSON.stringify(SavedSettings.toJson(data));
 
-const settingsPresets = (presets: ReturnType<typeof presetsOfGroup>, host: IndividualSimHost<any>): Array<Omit<SavedDataPanelEntry<SavedSettings>, 'json'>> => {
+/** `swapOnly`: an item swap preset, which states the swap set alone. The rest of its data is the live settings as the presets were built. */
+export interface SettingsEntry extends SavedDataPanelEntry<SavedSettings> {
+	swapOnly?: boolean;
+}
+
+const settingsPresets = (presets: ReturnType<typeof presetsOfGroup>, host: IndividualSimHost<any>): Array<Omit<SettingsEntry, 'json'>> => {
 	const settingsEntries = presets.settings.map(settings => {
 		const data = SavedSettings.create({
 			race: settings.race,
@@ -47,12 +52,12 @@ const settingsPresets = (presets: ReturnType<typeof presetsOfGroup>, host: Indiv
 			itemSwap: presetItemSwap.itemSwap,
 			spec: { oneofKind: undefined },
 		});
-		return { name: presetItemSwap.name, data, tooltip: presetItemSwap.tooltip, isPreset: true };
+		return { name: presetItemSwap.name, data, tooltip: presetItemSwap.tooltip, isPreset: true, swapOnly: true };
 	});
 	return [...settingsEntries, ...itemSwapEntries];
 };
 
-type GroupPresets = (presets: SpecPresets, host: IndividualSimHost<any>) => Array<SavedDataPanelEntry<SavedSettings>>;
+type GroupPresets = (presets: SpecPresets, host: IndividualSimHost<any>) => Array<SettingsEntry>;
 
 const buildGroupPresets =
 	(group: SettingsGroup): GroupPresets =>
@@ -81,16 +86,22 @@ const asLoaded = (group: SettingsGroup, settings: SavedSettings, live: SavedSett
 	return group === 'character' ? withLiveSpecOptions(withWholeItemSwap(part), live) : part;
 };
 
+// What an entry sets. An item swap preset leaves everything but the swap set as it is.
+const statedBy = ({ data, swapOnly }: Pick<SettingsEntry, 'data' | 'swapOnly'>, live: SavedSettings | null): SavedSettings =>
+	swapOnly && live ? { ...live, enableItemSwap: data.enableItemSwap, itemSwap: data.itemSwap } : data;
+
 /**
  * Whether an entry, as loading it would leave the group, equals the group's current part. An imbue the equipped weapon
  * cannot take still counts, though loading drops it.
  */
 export const isActiveSettings = (group: SettingsGroup, current: SavedSettings | null) => {
 	const currentJson = current && serializeSettings(current);
-	return ({ data }: Pick<SavedDataPanelEntry<SavedSettings>, 'data'>): boolean => serializeSettings(asLoaded(group, data, current)) === currentJson;
+	return (entry: Pick<SettingsEntry, 'data' | 'swapOnly'>): boolean => serializeSettings(asLoaded(group, statedBy(entry, current), current)) === currentJson;
 };
 
 export const loadGroup =
 	(group: SettingsGroup) =>
-	({ data }: SavedDataPanelEntry<SavedSettings>, host: IndividualSimHost<any>): void =>
-		applySavedSettings(host, mergeSettings(readSavedSettings(host), { [group]: data }));
+	(entry: SettingsEntry, host: IndividualSimHost<any>): void => {
+		const live = readSavedSettings(host);
+		applySavedSettings(host, mergeSettings(live, { [group]: statedBy(entry, live) }));
+	};

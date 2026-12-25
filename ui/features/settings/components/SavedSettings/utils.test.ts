@@ -19,7 +19,7 @@ const FOOD = 27658;
 const rage = (startingRage: number) => DpsWarrior_Options.create({ classOptions: { startingRage } });
 
 describe('groupPresets', () => {
-	it('keeps the spec options toggled after the item swap presets are built when one of them loads', async () => {
+	it('keeps what the player changed after the item swap presets were built when one of them loads', async () => {
 		const { player, host } = await makeIndividualSim();
 		player.setSpecOptions(rage(0));
 		const [swapPreset] = groupPresets('character')(
@@ -27,10 +27,14 @@ describe('groupPresets', () => {
 			host,
 		);
 		player.setSpecOptions(rage(50));
+		player.setRace(Race.RaceOrc);
+		player.setReactionTime(222);
 
 		loadGroup('character')(swapPreset!, host);
 
+		expect(player.itemSwapSettings.getEnableItemSwap()).toBe(true);
 		expect(player.getSpecOptions()).toEqual(rage(50));
+		expect([player.getRace(), player.getReactionTime()]).toEqual([Race.RaceOrc, 222]);
 	});
 });
 

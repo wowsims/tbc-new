@@ -212,34 +212,32 @@ describe('SavedSettings', () => {
 			expect(lastApplied().spec.oneofKind).toBeUndefined();
 		});
 
-		// The item-swap preset holds the settings read when the presets are built, without spec options. A later race
-		// change drops it from active, a spec option toggle does not.
-		it("bakes the item-swap preset's settings at build time without spec options, which loading it leaves alone", async () => {
-			const swapSettings = (race: Race, startingRage: number) =>
-				SavedSettingsProto.create({ race, enableItemSwap: true, itemSwap: WHOLE_SWAP, spec: rageSpec(startingRage) });
+		it('marks an item swap preset by its swap set alone, and loads nothing else', async () => {
+			const swapSettings = (race: Race, startingRage: number, itemSwap = WHOLE_SWAP) =>
+				SavedSettingsProto.create({ race, enableItemSwap: true, itemSwap, spec: rageSpec(startingRage) });
 			let live = swapSettings(Race.RaceHuman, 0);
 			savedSettingsModel.readSavedSettings.mockImplementation(() => live);
 			savedSettingsModel.applySavedSettings.mockImplementation((_h: unknown, next: SavedSettingsProto) => {
 				live = next;
 				source.notify();
 			});
+			const setLiveTo = (next: SavedSettingsProto) => act(async () => savedSettingsModel.applySavedSettings(host, next));
+			const isMarked = () => chipNamed('Council Swap').hasAttribute('data-active');
 			itemSwapPresets = [{ name: 'Council Swap', itemSwap: ItemSwap.create() }];
 			await renderPanel();
+			expect(isMarked()).toBe(true);
 
-			expect(chipNamed('Council Swap').hasAttribute('data-active')).toBe(true);
+			await setLiveTo(swapSettings(Race.RaceOrc, 50));
+			expect(isMarked()).toBe(true);
 
-			await act(async () => {
-				savedSettingsModel.applySavedSettings(host, swapSettings(Race.RaceHuman, 50));
-			});
-			expect(chipNamed('Council Swap').hasAttribute('data-active')).toBe(true);
+			const [, ...rest] = WHOLE_SWAP.items;
+			await setLiveTo(swapSettings(Race.RaceOrc, 50, { ...WHOLE_SWAP, items: [ItemSpec.create({ id: 15257 }), ...rest] }));
+			expect(isMarked()).toBe(false);
 
 			loadChip('Council Swap');
-			expect(lastApplied().spec.oneofKind).toBeUndefined();
-
-			await act(async () => {
-				savedSettingsModel.applySavedSettings(host, swapSettings(Race.RaceOrc, 50));
-			});
-			expect(chipNamed('Council Swap').hasAttribute('data-active')).toBe(false);
+			expect(lastApplied().race).toBe(Race.RaceOrc);
+			expect(lastApplied().spec).toEqual(rageSpec(50));
+			expect(lastApplied().itemSwap).toEqual(ItemSwap.create());
 		});
 
 		it('keeps the live spec options for a Character entry without them', async () => {
