@@ -1,4 +1,4 @@
-import { BUFFS_CONFIG, DEBUFFS_CONFIG, DEBUFFS_MISC_CONFIG, PARTY_BUFFS_CONFIG } from '@features/settings/model/buffs_debuffs';
+import { BUFFS_CONFIG, DEBUFFS_CONFIG, PARTY_BUFFS_CONFIG } from '@features/settings/model/buffs_debuffs';
 import type { RenderableStatOptions } from '@features/settings/model/stat_options';
 import { withSelection } from '@features/stat-filters/model/stat_filters';
 import { APLRotation } from '@generated/proto/apl';
@@ -24,8 +24,8 @@ vi.mock('@features/settings', () => ({
 			{children}
 		</section>
 	),
-	RaidBuffs: ({ options, miscOptions }: { options: RenderableStatOptions[]; miscOptions: RenderableStatOptions[] }) => {
-		rendered.push([...options, ...miscOptions]);
+	StatOptionRows: ({ options }: { options: RenderableStatOptions[] }) => {
+		rendered.push(options);
 		return null;
 	},
 	ConsumesFilters: () => null,
@@ -88,7 +88,7 @@ describe('SettingsTabBody buff and debuff filters', () => {
 	it('offers every debuff once the debuff filter shows every stat, and leaves the buffs to their own filter', async () => {
 		await setup();
 		const [raidBuffs, partyBuffs, debuffs] = unpickedOfferCounts();
-		const all = DEBUFFS_CONFIG.length + DEBUFFS_MISC_CONFIG.length;
+		const all = DEBUFFS_CONFIG.length;
 		expect(debuffs).toBeLessThan(all);
 
 		await showAll('debuffs');

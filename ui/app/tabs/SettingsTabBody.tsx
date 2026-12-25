@@ -2,7 +2,7 @@ import { EncounterPicker, SavedEncounter } from '@features/encounter';
 import { SelectorModal } from '@features/gear/components/SelectorModal';
 import { OpenSelectorModalContext, useSelectorModalState } from '@features/gear/hooks/useSelectorModal';
 import { inputPicked } from '@features/inputs/icon_input_values';
-import { BuffSection, ConsumesFilters, ConsumesPicker, CustomSection, OtherSettings, PlayerSettings, RaidBuffs, SavedSettings } from '@features/settings';
+import { BuffSection, ConsumesFilters, ConsumesPicker, CustomSection, OtherSettings, PlayerSettings, SavedSettings, StatOptionRows } from '@features/settings';
 import * as BuffDebuffInputs from '@features/settings/model/buffs_debuffs';
 import { type PickerStatOptions, relevantStatOptions, type RenderableStatOptions, statOptionScope } from '@features/settings/model/stat_options';
 import { StatFilterPopover, useStatFilter } from '@features/stat-filters';
@@ -35,7 +35,6 @@ export const SettingsPresets = () => {
 		</>
 	);
 };
-const DEBUFF_OPTIONS = [...BuffDebuffInputs.DEBUFFS_CONFIG, ...BuffDebuffInputs.DEBUFFS_MISC_CONFIG];
 
 const anyOffered = (list: ReadonlyArray<RenderableStatOptions>, player: Player<any>) =>
 	list.some(option => !option.config.keptBy || inputPicked(option.config, player));
@@ -53,7 +52,7 @@ const BuffSections = ({ gearPlanner }: { gearPlanner: boolean }) => {
 	const player = usePlayer();
 
 	const buffScope = useMemo(() => statOptionScope(BUFF_OPTIONS, config), [config]);
-	const debuffScope = useMemo(() => statOptionScope(DEBUFF_OPTIONS, config), [config]);
+	const debuffScope = useMemo(() => statOptionScope(BuffDebuffInputs.DEBUFFS_CONFIG, config), [config]);
 	const buffFilter = useStatFilter('buffs', buffScope);
 	const debuffFilter = useStatFilter('debuffs', debuffScope);
 
@@ -69,7 +68,6 @@ const BuffSections = ({ gearPlanner }: { gearPlanner: boolean }) => {
 			buffs: offered(BuffDebuffInputs.BUFFS_CONFIG, buffStats, buffFilter.customised),
 			partyBuffs: offered(BuffDebuffInputs.PARTY_BUFFS_CONFIG, buffStats, buffFilter.customised),
 			debuffs: offered(BuffDebuffInputs.DEBUFFS_CONFIG, debuffStats, debuffFilter.customised),
-			debuffsMisc: offered(BuffDebuffInputs.DEBUFFS_MISC_CONFIG, debuffStats, debuffFilter.customised),
 		};
 	}, [config, buffFilter.shown, buffFilter.customised, debuffFilter.shown, debuffFilter.customised]);
 
@@ -88,11 +86,11 @@ const BuffSections = ({ gearPlanner }: { gearPlanner: boolean }) => {
 				section="raid_buffs"
 				empty={!offersBuffs}
 				filter={<StatFilterPopover {...buffFilter} ariaLabel={i18n.t('stat_filters.triggers.buffs')} testId="buffs-filter" />}>
-				<RaidBuffs key={buffRows} options={options.buffs} miscOptions={[]} />
+				<StatOptionRows key={buffRows} options={options.buffs} />
 			</BuffSection>
 			{offersPartyBuffs && (
 				<BuffSection section="party_buffs" empty={false}>
-					<RaidBuffs key={buffRows} options={options.partyBuffs} miscOptions={[]} />
+					<StatOptionRows key={buffRows} options={options.partyBuffs} />
 				</BuffSection>
 			)}
 			{!gearPlanner && (
@@ -100,7 +98,7 @@ const BuffSections = ({ gearPlanner }: { gearPlanner: boolean }) => {
 					section="debuffs"
 					empty={!offersDebuffs}
 					filter={<StatFilterPopover {...debuffFilter} ariaLabel={i18n.t('stat_filters.triggers.debuffs')} testId="debuffs-filter" />}>
-					<RaidBuffs key={debuffRows} options={options.debuffs} miscOptions={options.debuffsMisc} />
+					<StatOptionRows key={debuffRows} options={options.debuffs} />
 				</BuffSection>
 			)}
 		</>

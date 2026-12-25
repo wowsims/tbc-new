@@ -1867,22 +1867,6 @@
 						"tooltip": {
 							"type": "string"
 						},
-						"description": {
-							"type": "string"
-						},
-						"misc": {
-							"type": "object",
-							"properties": {
-								"label": {
-									"type": "string"
-								},
-								"tooltip": {
-									"type": "string"
-								}
-							},
-							"additionalProperties": false,
-							"required": ["label", "tooltip"]
-						},
 						"stats": {
 							"type": "string"
 						},
@@ -1921,8 +1905,6 @@
 					"required": [
 						"title",
 						"tooltip",
-						"description",
-						"misc",
 						"stats",
 						"attack_power",
 						"attack_speed",
@@ -1944,13 +1926,10 @@
 						},
 						"tooltip": {
 							"type": "string"
-						},
-						"description": {
-							"type": "string"
 						}
 					},
 					"additionalProperties": false,
-					"required": ["title", "tooltip", "description"]
+					"required": ["title", "tooltip"]
 				},
 				"external_damage_cooldowns": {
 					"type": "object",

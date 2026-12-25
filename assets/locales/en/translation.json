@@ -521,11 +521,6 @@
 		"raid_buffs": {
 			"title": "Raid Buffs",
 			"tooltip": "Buffs provided by <strong>other</strong> party/raid members.",
-			"description": "All raid buffs/debuffs selected are assumed to be provided by other raid members than the simulated player.",
-			"misc": {
-				"label": "Misc",
-				"tooltip": "Miscellaneous raid buffs"
-			},
 			"stats": "Stats",
 			"attack_power": "Attack Power",
 			"attack_speed": "Attack Speed",
@@ -540,8 +535,7 @@
 		},
 		"party_buffs": {
 			"title": "Party Buffs",
-			"tooltip": "Buffs provided by <strong>other</strong> party members.",
-			"description": "All party buffs/debuffs selected are assumed to be provided by other raid members than the simulated player."
+			"tooltip": "Buffs provided by <strong>other</strong> party members."
 		},
 		"external_damage_cooldowns": {
 			"title": "External Damage Cooldowns",
