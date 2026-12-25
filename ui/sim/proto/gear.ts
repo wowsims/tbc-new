@@ -82,14 +82,14 @@ abstract class BaseGear {
 	/**
 	 * Returns a new Gear set with the item equipped.
 	 *
-	 * Checks for validity and removes/exchanges items/gems as needed.
+	 * Checks for validity and removes/exchanges items/gems as needed. With `keepGems` the other slots keep the unique gems the item holds too.
 	 */
-	protected withEquippedItemInternal(newSlot: ItemSlot, newItem: EquippedItem | null): Partial<InternalGear> {
+	protected withEquippedItemInternal(newSlot: ItemSlot, newItem: EquippedItem | null, keepGems = false): Partial<InternalGear> {
 		// Create a new identical set of gear
 		const newInternalGear = this.asMap();
 
 		if (newItem) {
-			this.removeUniqueGems(newInternalGear, newItem);
+			if (!keepGems) this.removeUniqueGems(newInternalGear, newItem);
 			this.removeUniqueItems(newInternalGear, newItem);
 		}
 
@@ -191,8 +191,8 @@ export class Gear extends BaseGear {
 		return getEnumValues(ItemSlot);
 	}
 
-	withEquippedItem(newSlot: ItemSlot, newItem: EquippedItem | null): Gear {
-		return new Gear(this.withEquippedItemInternal(newSlot, newItem));
+	withEquippedItem(newSlot: ItemSlot, newItem: EquippedItem | null, keepGems = false): Gear {
+		return new Gear(this.withEquippedItemInternal(newSlot, newItem, keepGems));
 	}
 
 	asSpec(): EquipmentSpec {
@@ -436,7 +436,7 @@ export class ItemSwapGear extends BaseGear {
 		return getEnumValues(ItemSlot);
 	}
 
-	withEquippedItem(newSlot: ItemSlot, newItem: EquippedItem | null): ItemSwapGear {
-		return new ItemSwapGear(this.withEquippedItemInternal(newSlot, newItem));
+	withEquippedItem(newSlot: ItemSlot, newItem: EquippedItem | null, keepGems = false): ItemSwapGear {
+		return new ItemSwapGear(this.withEquippedItemInternal(newSlot, newItem, keepGems));
 	}
 }
