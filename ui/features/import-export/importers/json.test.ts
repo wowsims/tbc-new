@@ -3,7 +3,7 @@ import { initBulk } from '@features/bulk/model/init';
 import { setBulkMode } from '@features/bulk/model/mode';
 import { saveEnchantPreset, setEnchantPresetChecked } from '@features/enchant-presets/model/enchant_presets';
 import { APLRotation } from '@generated/proto/apl';
-import { ArmorType, ConsumesSpec, EquipmentSpec, ItemSlot, ItemSpec, ItemType, TristateEffect } from '@generated/proto/common';
+import { ArmorType, ConsumesSpec, EquipmentSpec, ItemSlot, ItemSpec, ItemType, Spec, TristateEffect } from '@generated/proto/common';
 import { DatabaseFilters, IndividualSimSettings, SimSettings, StatFilters, UIDatabase } from '@generated/proto/ui';
 import i18n from '@i18n/config';
 import { SimSettingCategories } from '@sim/constants/sim_settings';
@@ -117,6 +117,36 @@ describe('JSON_IMPORTER', () => {
 
 		await expect(JSON_IMPORTER.onImport({ ...host, simDisabled: true }, data)).rejects.toThrow(i18n.t('import.json.error_nothing_here'));
 		expect(fromProto).not.toHaveBeenCalled();
+	});
+
+	it('refuses a file from another class, and changes nothing', async () => {
+		const paladin = await makeIndividualSim({ spec: Spec.SpecRetributionPaladin });
+		const { host } = await makeIndividualSim({ spec: Spec.SpecDpsWarrior });
+		const fromProto = vi.spyOn(host, 'fromProto');
+
+		await expect(JSON_IMPORTER.onImport(host, createSettingsJson(paladin.host, [SimSettingCategories.Gear]))).rejects.toThrow('import.errors.wrong_class');
+
+		expect(fromProto).not.toHaveBeenCalled();
+	});
+
+	it('loads the encounter of another class', async () => {
+		const paladin = await makeIndividualSim({ spec: Spec.SpecRetributionPaladin });
+		paladin.sim.encounter.setDuration(321);
+		const { sim, host } = await makeIndividualSim({ spec: Spec.SpecDpsWarrior });
+
+		await JSON_IMPORTER.onImport(host, createSettingsJson(paladin.host, [SimSettingCategories.Encounter]));
+
+		expect(sim.encounter.getDuration()).toBe(321);
+	});
+
+	it('loads a file from another spec of the class', async () => {
+		const protection = await makeIndividualSim({ spec: Spec.SpecProtectionWarrior });
+		protection.player.setTalentsString('05');
+		const { player, host } = await makeIndividualSim({ spec: Spec.SpecDpsWarrior });
+
+		await JSON_IMPORTER.onImport(host, createSettingsJson(protection.host, [SimSettingCategories.Talents]));
+
+		expect(player.getTalentsString()).toBe('05');
 	});
 
 	it('applies only the rotation from a rotation-only export', async () => {

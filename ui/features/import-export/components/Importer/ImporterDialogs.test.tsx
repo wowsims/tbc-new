@@ -1,6 +1,6 @@
 import { Player } from '@generated/proto/api';
 import { APLRotation } from '@generated/proto/apl';
-import { Cooldowns, Spec } from '@generated/proto/common';
+import { Class, Cooldowns, Spec } from '@generated/proto/common';
 import { IndividualSimSettings, SimlDiagnostic, SimlParseResult } from '@generated/proto/ui';
 import { SimSettingCategories } from '@sim/constants/sim_settings';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
@@ -24,7 +24,12 @@ describe('the SIML rotation importer dialog', () => {
 		const fromProto = vi.fn();
 		const toProto = () => IndividualSimSettings.create({ player: Player.create() });
 		renderWithHost(<SimlRotationImporterDialog open onOpenChange={() => {}} />, {
-			player: { getSpec: () => Spec.SpecHunter, getSimpleCooldowns: () => Cooldowns.create(), setSimpleCooldowns: () => {} },
+			player: {
+				getSpec: () => Spec.SpecHunter,
+				getClass: () => Class.ClassHunter,
+				getSimpleCooldowns: () => Cooldowns.create(),
+				setSimpleCooldowns: () => {},
+			},
 			toProto,
 			fromProto,
 		});
