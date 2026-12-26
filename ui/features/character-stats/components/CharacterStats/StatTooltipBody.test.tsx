@@ -16,7 +16,7 @@ const { statDisplayString } = await import('./utils/stat_display');
 const renderBody = (props: Partial<StatTooltipBodyProps> = {}) =>
 	render(
 		<StatTooltipBody
-			stat={UnitStat.fromStat(Stat.StatStrength)}
+			hand={UnitStat.fromStat(Stat.StatStrength)}
 			attribution={makeStatAttribution()}
 			show={showStat}
 			bonusStatValue={0}
@@ -36,7 +36,6 @@ describe('StatTooltipBody', () => {
 });
 
 describe('StatTooltipBody with a typed bonus', () => {
-	const RACIAL = { hasRacialHitBonus: false, activeRacialExpertiseBonuses: [false, false], rangedImbueStatOffsets: new Stats() };
 	const PLAYER = { getEquippedItem: () => null, getBaseDefense: () => 350 } as unknown as Player<any>;
 
 	interface Stages {
@@ -64,13 +63,13 @@ describe('StatTooltipBody with a typed bonus', () => {
 			new Stats(),
 			{},
 		);
-		const show: StatTooltipBodyProps['show'] = (delta, unitStat, ...stage) => statDisplayString(PLAYER, RACIAL, delta, unitStat, ...stage);
+		const show: StatTooltipBodyProps['show'] = (delta, unitStat, includeBase) => statDisplayString(PLAYER, delta, unitStat, includeBase);
 		const { container } = renderBody({
-			stat,
+			hand: stat,
 			attribution,
 			show,
 			bonusStatValue: stat.hasRootStat() ? bonus.getStat(stat.getRootStat()) : bonus.getUnitStat(stat),
-			total: show(attribution.final, stat, true, true, true),
+			total: show(attribution.final, stat, true),
 		});
 		return Object.fromEntries(rows(container).map(([label, value]) => [label!.split('.').at(-1), value]));
 	};
@@ -81,13 +80,18 @@ describe('StatTooltipBody with a typed bonus', () => {
 			['base', 'gear', 'talents', 'buffs', 'consumes', 'debuffs', 'bonus'].reduce((sum, key) => sum + percentOf(lines[key] ?? undefined), 0),
 		).toBeCloseTo(percentOf(lines.total!), 1);
 
-	// What 20 of each rating adds to the gear stage for a Protection Paladin in the back end.
-	it.each([
-		['melee hit', Stat.StatMeleeHitRating, PseudoStat.PseudoStatMeleeHitPercent, 1.2683, '1.27%'],
-		['ranged hit', Stat.StatMeleeHitRating, PseudoStat.PseudoStatRangedHitPercent, 1.2683, '1.27%'],
+	const DUAL_WIELD = new Stats().withPseudoStat(PseudoStat.PseudoStatOffHandDps, 50);
+
+	// What 20 of each rating adds to the gear stage for a Protection Paladin in the back end. An attack's row reads its
+	// own rating, which the back end raises by as much.
+	it.each<[string, Stat, PseudoStat, number, string, PseudoStat?]>([
+		['melee hit', Stat.StatMeleeHitRating, PseudoStat.PseudoStatMeleeHitPercent, 1.2683, '1.27%', PseudoStat.PseudoStatMainHandHitRating],
+		['off hand hit', Stat.StatMeleeHitRating, PseudoStat.PseudoStatOffHandHitPercent, 1.2683, '1.27%', PseudoStat.PseudoStatOffHandHitRating],
+		['ranged hit', Stat.StatMeleeHitRating, PseudoStat.PseudoStatRangedHitPercent, 1.2683, '1.27%', PseudoStat.PseudoStatRangedHitRating],
 		['spell hit', Stat.StatSpellHitRating, PseudoStat.PseudoStatSpellHitPercent, 1.58537, '1.59%'],
-		['melee crit', Stat.StatMeleeCritRating, PseudoStat.PseudoStatMeleeCritPercent, 0.90593, '0.91%'],
-		['ranged crit', Stat.StatMeleeCritRating, PseudoStat.PseudoStatRangedCritPercent, 0.90593, '0.91%'],
+		['melee crit', Stat.StatMeleeCritRating, PseudoStat.PseudoStatMeleeCritPercent, 0.90593, '0.91%', PseudoStat.PseudoStatMainHandCritRating],
+		['off hand crit', Stat.StatMeleeCritRating, PseudoStat.PseudoStatOffHandCritPercent, 0.90593, '0.91%', PseudoStat.PseudoStatOffHandCritRating],
+		['ranged crit', Stat.StatMeleeCritRating, PseudoStat.PseudoStatRangedCritPercent, 0.90593, '0.91%', PseudoStat.PseudoStatRangedCritRating],
 		['spell crit', Stat.StatSpellCritRating, PseudoStat.PseudoStatSpellCritPercent, 0.90593, '0.91%'],
 		['melee haste', Stat.StatMeleeHasteRating, PseudoStat.PseudoStatMeleeHastePercent, 1.2683, '1.27%'],
 		['ranged haste', Stat.StatMeleeHasteRating, PseudoStat.PseudoStatRangedHastePercent, 1.2683, '1.27%'],
@@ -95,14 +99,43 @@ describe('StatTooltipBody with a typed bonus', () => {
 		['dodge', Stat.StatDodgeRating, PseudoStat.PseudoStatDodgePercent, 1.05691, '1.06%'],
 		['parry', Stat.StatParryRating, PseudoStat.PseudoStatParryPercent, 0.84553, '0.85%'],
 		['block', Stat.StatBlockRating, PseudoStat.PseudoStatBlockPercent, 2.53659, '2.54%'],
-	])('moves the percent of a %s rating bonus from Gear to Bonus', (_name, rating, percent, added, shown) => {
+	])('moves the percent of a %s rating bonus from Gear to Bonus', (_name, rating, percent, added, shown, attackRating) => {
+		const rated = (value: number) => {
+			const stats = new Stats().withStat(rating, value);
+			return attackRating === undefined ? stats : stats.withPseudoStat(attackRating, value);
+		};
 		const lines = linesOf(UnitStat.fromPseudoStat(percent), {
-			gear: new Stats().withStat(rating, 50).withPseudoStat(percent, 3),
-			inGear: new Stats().withStat(rating, 20).withPseudoStat(percent, added),
+			base: DUAL_WIELD,
+			gear: DUAL_WIELD.add(rated(50)).withPseudoStat(percent, 3),
+			inGear: rated(20).withPseudoStat(percent, added),
 			bonus: new Stats().withStat(rating, 20),
 		});
 		expect(lines).toMatchObject({ gear: '50 (3.00%)', bonus: `20 (${shown})` });
 		expectSum(lines);
+	});
+
+	// 5 racial points in Base, gear short of a whole point, and a bonus that completes it: 45 rating is 11 points, 50 is 12.
+	it.each([
+		['main hand', UnitStat.fromStat(Stat.StatExpertiseRating), PseudoStat.PseudoStatMainHandExpertiseRating, PseudoStat.PseudoStatExpertisePercent],
+		[
+			'off hand',
+			UnitStat.fromPseudoStat(PseudoStat.PseudoStatOffHandExpertisePercent),
+			PseudoStat.PseudoStatOffHandExpertiseRating,
+			PseudoStat.PseudoStatOffHandExpertisePercent,
+		],
+	])('counts the whole points of expertise a bonus completes, for the %s', (_hand, stat, attackRating, percent) => {
+		const racial = 5 * Mechanics.EXPERTISE_PER_QUARTER_PERCENT_REDUCTION;
+		const stage = (rating: number, points: number) =>
+			DUAL_WIELD.withStat(Stat.StatExpertiseRating, racial + rating)
+				.withPseudoStat(attackRating, rating)
+				.withPseudoStat(percent, points / 4);
+		const lines = linesOf(stat, {
+			base: stage(0, 5),
+			gear: stage(45, 16),
+			inGear: new Stats().withStat(Stat.StatExpertiseRating, 5).withPseudoStat(attackRating, 5).withPseudoStat(percent, 0.25),
+			bonus: new Stats().withStat(Stat.StatExpertiseRating, 5),
+		});
+		expect(lines).toMatchObject({ base: '1.25%', gear: '45 (2.75%)', bonus: '5 (0.25%)', total: '50 (4.25%)' });
 	});
 
 	const FIRE_HIT = UnitStat.fromPseudoStat(PseudoStat.PseudoStatSchoolHitPercentFire);
@@ -135,13 +168,17 @@ describe('StatTooltipBody with a typed bonus', () => {
 	const hitPercent = (rating: number) => rating / Mechanics.PHYSICAL_HIT_RATING_PER_HIT_PERCENT;
 
 	it('keeps the gear a negative bonus cancels out, and never prints a negative zero', () => {
-		const worn = new Stats().withStat(Stat.StatMeleeHitRating, 33).withPseudoStat(MELEE_HIT, hitPercent(33));
+		const rated = (rating: number) =>
+			new Stats()
+				.withStat(Stat.StatMeleeHitRating, rating)
+				.withPseudoStat(PseudoStat.PseudoStatMainHandHitRating, rating)
+				.withPseudoStat(MELEE_HIT, hitPercent(rating));
 		const off = new Stats().withStat(Stat.StatMeleeHitRating, -33);
-		const cancelled = linesOf(UnitStat.fromPseudoStat(MELEE_HIT), { gear: worn, inGear: off.withPseudoStat(MELEE_HIT, -hitPercent(33)), bonus: off });
+		const cancelled = linesOf(UnitStat.fromPseudoStat(MELEE_HIT), { gear: rated(33), inGear: rated(-33), bonus: off });
 		expect(cancelled).toMatchObject({ gear: '33 (2.09%)', bonus: '-33 (-2.09%)', total: '0.00%' });
 
 		const base = new Stats().withPseudoStat(MELEE_HIT, 6.3);
-		const alone = linesOf(UnitStat.fromPseudoStat(MELEE_HIT), { base, gear: base, inGear: off.withPseudoStat(MELEE_HIT, -hitPercent(33)), bonus: off });
+		const alone = linesOf(UnitStat.fromPseudoStat(MELEE_HIT), { base, gear: base, inGear: rated(-33), bonus: off });
 		expect(alone.gear).toBe('0.00%');
 	});
 

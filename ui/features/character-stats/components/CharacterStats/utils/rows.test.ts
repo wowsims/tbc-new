@@ -51,6 +51,24 @@ describe('buildRows', () => {
 		expect(editable).toEqual([haste.getKey()]);
 	});
 
+	it('pairs melee hit, melee crit and expertise with their off-hand stats, and no other row', () => {
+		const stats = [
+			UnitStat.fromPseudoStat(PseudoStat.PseudoStatMeleeHitPercent),
+			UnitStat.fromPseudoStat(PseudoStat.PseudoStatMeleeCritPercent),
+			UnitStat.fromPseudoStat(PseudoStat.PseudoStatMeleeHastePercent),
+			UnitStat.fromPseudoStat(PseudoStat.PseudoStatRangedHitPercent),
+			UnitStat.fromStat(Stat.StatExpertiseRating),
+		];
+		const [physical] = buildRows(fakePlayer({}), stats).groups;
+		expect(physical.rows.flatMap(row => (row.kind === 'stat' ? [row.displayStat.offHandStat?.getKey()] : []))).toEqual([
+			'PseudoStatOffHandHitPercent',
+			'PseudoStatOffHandCritPercent',
+			undefined,
+			undefined,
+			'PseudoStatOffHandExpertisePercent',
+		]);
+	});
+
 	it('renders the six school hit percents under the Spell group', () => {
 		const schools = [
 			PseudoStat.PseudoStatSchoolHitPercentArcane,

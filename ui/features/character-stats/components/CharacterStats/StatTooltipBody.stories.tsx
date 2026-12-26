@@ -1,4 +1,4 @@
-import { Stat } from '@generated/proto/common';
+import { PseudoStat, Stat } from '@generated/proto/common';
 import { Stats, UnitStat } from '@sim/proto/stats';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { withTooltipSurface } from '@testing/storybook/decorators';
@@ -11,14 +11,14 @@ const meta = {
 	component: StatTooltipBody,
 	tags: ['autodocs'],
 	args: {
-		stat: UnitStat.fromStat(Stat.StatStrength),
+		hand: UnitStat.fromStat(Stat.StatStrength),
 		attribution: makeStatAttribution(),
 		show: showStat,
 		bonusStatValue: 0,
 		total: '370',
 	},
 	argTypes: {
-		stat: { control: false },
+		hand: { control: false },
 		attribution: { control: false },
 	},
 	decorators: [
@@ -41,3 +41,8 @@ export const WithBonus: Story = {
 };
 
 export const EffectiveWeaponSpeed: Story = { args: { rangedWeaponSpeed: 2.9 } };
+
+/** While the hands differ, each hand's breakdown names its hand. */
+export const OffHand: Story = {
+	args: { hand: UnitStat.fromPseudoStat(PseudoStat.PseudoStatOffHandHitPercent), handLabel: 'Off Hand', total: '7.00%' },
+};

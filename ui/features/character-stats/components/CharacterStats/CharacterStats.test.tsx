@@ -1,7 +1,7 @@
 // The crit-cap row is the last row of the Physical group for this display-stat list, so it is the last row while the
 // stats are in flight and once they settle.
 import { PlayerStats } from '@generated/proto/api';
-import { Class, ConsumesSpec, Debuffs, PartyBuffs, PseudoStat, Race, Stat } from '@generated/proto/common';
+import { Class, ConsumesSpec, Debuffs, PseudoStat, Race, Stat } from '@generated/proto/common';
 import { DatabaseFilters } from '@generated/proto/ui';
 import i18n from '@i18n/config';
 import { Stats, UnitStat } from '@sim/proto/stats';
@@ -12,6 +12,7 @@ import { act, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CharacterStats } from './CharacterStats';
+import { statDisplayString } from './utils/stat_display';
 
 const KEY = 7;
 
@@ -50,8 +51,7 @@ const renderSheet = ({ displayStats, currentStats, inFrontOfTarget = false, play
 			getCurrentStats: () => currentStats,
 			getDebuffStats: () => new Stats(),
 			getEquippedItem: () => null,
-			getActiveRacialExpertiseBonuses: () => [false, false],
-			getRangedImbueStatOffsets: () => new Stats(),
+			isDualWielding: () => false,
 			...player,
 		},
 		sim: {
@@ -303,6 +303,62 @@ describe('CharacterStats tank rows', () => {
 	});
 });
 
+const MELEE_HIT = UnitStat.fromPseudoStat(PseudoStat.PseudoStatMeleeHitPercent);
+
+const MELEE_HIT_STATS = new Stats().withPseudoStat(PseudoStat.PseudoStatMeleeHitPercent, 3).withPseudoStat(PseudoStat.PseudoStatOffHandHitPercent, 2);
+
+// i18next is stubbed empty under vitest, so `statDisplayString` is used to compute these rather than hardcoding its output.
+const MAIN_HAND_VALUE = statDisplayString({} as never, MELEE_HIT_STATS, MELEE_HIT, true);
+const OFF_HAND_VALUE = statDisplayString({} as never, MELEE_HIT_STATS, UnitStat.fromPseudoStat(PseudoStat.PseudoStatOffHandHitPercent), true);
+
+const EVEN_HANDS_STATS = MELEE_HIT_STATS.withPseudoStat(PseudoStat.PseudoStatOffHandHitPercent, 3);
+
+const renderMeleeHitRow = (dualWielding: boolean, stats = MELEE_HIT_STATS) => {
+	const { rows } = renderSheet({
+		displayStats: [MELEE_HIT],
+		currentStats: { finalStats: stats.toProto() },
+		player: {
+			getPlayerSpec: () => ({ isTankSpec: false, isMeleeDpsSpec: false }),
+			isDualWielding: () => dualWielding,
+		},
+	});
+	const meleeHitLabel = MELEE_HIT.getShortName(Class.ClassWarrior);
+	return { meleeHitRow: rows.find(row => row.firstElementChild!.textContent === meleeHitLabel)! };
+};
+
+const MAIN_HAND_LABEL = i18n.t('slots.main_hand', { ns: 'character' });
+const OFF_HAND_LABEL = i18n.t('slots.off_hand', { ns: 'character' });
+
+describe('CharacterStats combined melee hand rows', () => {
+	it.each([
+		['single wielding', false, MELEE_HIT_STATS, [MAIN_HAND_VALUE]],
+		['dual wielding with even hands', true, EVEN_HANDS_STATS, [MAIN_HAND_VALUE]],
+		[
+			'dual wielding with uneven hands',
+			true,
+			MELEE_HIT_STATS,
+			[`${i18n.t('sidebar.character_stats.hands.main')} ${MAIN_HAND_VALUE}`, `${i18n.t('sidebar.character_stats.hands.off')} ${OFF_HAND_VALUE}`],
+		],
+	])('shows one value while %s, and each hand prefixed MH and OH only when they differ', (_case, dualWielding, stats, lines) => {
+		const { meleeHitRow } = renderMeleeHitRow(dualWielding, stats);
+		const links = meleeHitRow.querySelectorAll('[data-testid="stat-value-link"]');
+
+		expect([...links].map(link => link.parentElement!.textContent)).toEqual(lines);
+	});
+
+	it.each([
+		['main', 0, MAIN_HAND_LABEL, MAIN_HAND_VALUE],
+		['off', 1, OFF_HAND_LABEL, OFF_HAND_VALUE],
+	])("opens the %s hand's own breakdown, headed by its hand, when its half is hovered", async (_hand, index, label, value) => {
+		const { meleeHitRow } = renderMeleeHitRow(true);
+		const links = meleeHitRow.querySelectorAll('[data-testid="stat-value-link"]');
+
+		fireEvent.mouseEnter(links[index]);
+		expect((await screen.findByTestId('character-stats-tooltip-hand')).textContent).toBe(label);
+		expect((await screen.findAllByText(value)).length).toBeGreaterThan(1);
+	});
+});
+
 describe('CharacterStats versus bonuses', () => {
 	const renderVersus = (bonuses: object) =>
 		renderSheet({
@@ -331,7 +387,6 @@ describe('what the CharacterStats values follow', () => {
 		['the talents', store => patchKeyed(store, 'players', KEY, { talentsString: '5' }, ['talentsString'])],
 		['the bonus stats', store => patchKeyed(store, 'players', KEY, { bonusStats: new Stats().withStat(Stat.StatStrength, 1) }, ['bonusStats'])],
 		['the raid debuffs', store => patchSlice(store, 'raid', { debuffs: Debuffs.create({ curseOfRecklessness: true }) })],
-		['the party buffs', store => patchSlice(store, 'raid', { partyBuffs: [PartyBuffs.create({ ferociousInspiration: 1 })] })],
 	])('reads the stats again when %s changes', (_name, write) => {
 		const getDebuffStats = vi.fn(() => new Stats());
 		const { store } = renderStats(true, { getDebuffStats });

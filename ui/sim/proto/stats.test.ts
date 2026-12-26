@@ -1,4 +1,4 @@
-import { PseudoStat, Stat } from '@generated/proto/common';
+import { PseudoStat, Stat, UnitStats } from '@generated/proto/common';
 import { describe, expect, it, vi } from 'vitest';
 
 // `stats.ts` only needs localization for display names, and `@i18n/localization` drags the whole
@@ -19,7 +19,7 @@ describe('UnitStat', () => {
 		expect(new Stats().asProtoArray().length).toBe(42);
 	});
 
-	it('roots the six school hit pseudo-stats at SpellHitRating and leaves their own root null', () => {
+	it('converts the six school hit pseudo-stats as spell hit and leaves their root null', () => {
 		const schools = [
 			PseudoStat.PseudoStatSchoolHitPercentArcane,
 			PseudoStat.PseudoStatSchoolHitPercentFire,
@@ -30,7 +30,7 @@ describe('UnitStat', () => {
 		];
 		for (const school of schools) {
 			expect(UnitStat.fromPseudoStat(school).hasRootStat()).toBe(false);
-			expect(UnitStat.getChildren(Stat.StatSpellHitRating)).toContain(school);
+			expect(UnitStat.fromPseudoStat(school).convertRatingToPercent(Mechanics.SPELL_HIT_RATING_PER_HIT_PERCENT)).toBeCloseTo(1);
 		}
 	});
 
@@ -40,6 +40,27 @@ describe('UnitStat', () => {
 		expect(UnitStat.fromStat(Stat.StatMeleeHitRating).convertRatingToPercent(Mechanics.PHYSICAL_HIT_RATING_PER_HIT_PERCENT)).toBeCloseTo(1);
 		expect(UnitStat.fromStat(Stat.StatSpellHitRating).convertRatingToPercent(Mechanics.SPELL_HIT_RATING_PER_HIT_PERCENT)).toBeCloseTo(1);
 		expect(Mechanics.PHYSICAL_HIT_RATING_PER_HIT_PERCENT).not.toBe(Mechanics.SPELL_HIT_RATING_PER_HIT_PERCENT);
+	});
+
+	it("roots each hand's percents at the one rating, and an attack's own rating at none", () => {
+		const rootOf = (pseudoStat: PseudoStat) => UnitStat.getRootStat(pseudoStat);
+		expect([PseudoStat.PseudoStatOffHandHitPercent, PseudoStat.PseudoStatOffHandCritPercent].map(rootOf)).toEqual([
+			Stat.StatMeleeHitRating,
+			Stat.StatMeleeCritRating,
+		]);
+		expect([PseudoStat.PseudoStatExpertisePercent, PseudoStat.PseudoStatOffHandExpertisePercent].map(rootOf)).toEqual([
+			Stat.StatExpertiseRating,
+			Stat.StatExpertiseRating,
+		]);
+		const ratings = [PseudoStat.PseudoStatMainHandHitRating, PseudoStat.PseudoStatRangedCritRating, PseudoStat.PseudoStatOffHandExpertiseRating];
+		expect(ratings.map(rootOf)).toEqual([null, null, null]);
+	});
+
+	it('loads stats saved before the per-attack values with each value where it was', () => {
+		const saved = new Array(27).fill(0).map((_, i) => i + 1);
+		const loaded = Stats.fromProto(UnitStats.create({ pseudoStats: saved }));
+		expect(saved.map((_, i) => loaded.getPseudoStat(i))).toEqual(saved);
+		expect(loaded.getPseudoStat(PseudoStat.PseudoStatOffHandExpertiseRating)).toBe(0);
 	});
 
 	it('counts whole points of expertise as the sim does', () => {

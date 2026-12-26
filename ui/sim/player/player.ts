@@ -26,10 +26,8 @@ import {
 	Spec,
 	Stat,
 	Target,
-	TristateEffect,
 	UnitReference,
 	UnitStats,
-	WeaponType,
 } from '@generated/proto/common';
 import { SimDatabase } from '@generated/proto/db';
 import {
@@ -53,22 +51,13 @@ import { Database } from '../proto/database';
 import { EquippedItem, weaponDamageStatsBySlot } from '../proto/equipped_item';
 import { Gear, ItemSwapGear } from '../proto/gear';
 import { gemMatchesSocket, isUnrestrictedGem } from '../proto/gems';
-import {
-	baseIlvl,
-	canEquipEnchant,
-	canEquipItem,
-	enchantAppliesToItem,
-	getMetaGemEffectEP,
-	isPVPItem,
-	isSharpWeaponType,
-	itemCarriesStats,
-} from '../proto/items';
+import { baseIlvl, canEquipEnchant, canEquipItem, enchantAppliesToItem, getMetaGemEffectEP, isPVPItem, itemCarriesStats } from '../proto/items';
 import { migrateOldProto, ProtoConversionMap } from '../proto/proto_migration';
 import { isRaidZone } from '../proto/raids';
 import { simpleSpecRotationFromJson, specTypeFunctions, withSpec } from '../proto/spec_functions';
 import type { ClassOptions, ClassSpecs, SpecClasses, SpecOptions, SpecRotation, SpecTalents, SpecTypeFunctions } from '../proto/spec_types';
 import { Stats, UnitStat } from '../proto/stats';
-import { ADAMANTITE_SHARPENING_STONE_ID, emptyUnitReference, getTalentTreePoints, newUnitReference, raceToFaction } from '../proto/utils';
+import { emptyUnitReference, getTalentTreePoints, newUnitReference, raceToFaction } from '../proto/utils';
 import { encounterMobTypes } from '../raid/encounter';
 import { MAX_PARTY_SIZE, Party } from '../raid/party';
 import { Raid } from '../raid/raid';
@@ -77,7 +66,6 @@ import { isEnchantRelevantFor } from '../settings/enchant_relevance';
 import { imbuesPerWeaponSet } from '../settings/imbue_migration';
 import { ItemSwapSettings } from '../settings/item_swap_settings';
 import { migrateConsumes, orderedExtraIds } from '../settings/migrate_consumes';
-import { shamanImbue } from '../settings/shaman_imbue';
 import { SLAYER_ENCHANT_STATS } from '../settings/slayer_enchants';
 import { Sim, type StatWeightsOptions } from '../sim';
 import { batch } from '../state/batch';
@@ -758,30 +746,6 @@ export class Player<SpecType extends Spec> {
 		return ConsumesSpec.clone(this.slice().consumables);
 	}
 
-	// A Sharpening Stone grants its crit rating to melee attacks only, but the back-end tracks a
-	// single physical crit rating stat shared by melee and ranged, so ranged stat displays have to
-	// offset it back out. A Weightstone's counts for ranged attacks too.
-	getRangedImbueStatOffsets(): Stats {
-		const consumables = this.slice().consumables;
-		const holdsSharp = (slot: ItemSlot) => isSharpWeaponType(this.getEquippedItem(slot)?.item.weaponType ?? WeaponType.WeaponTypeUnknown);
-		const party = this.getParty();
-		const mhImbueApplied = !party || party.getBuffs().windfuryTotem === TristateEffect.TristateEffectMissing;
-
-		let offsets = new Stats();
-		if (
-			mhImbueApplied &&
-			holdsSharp(ItemSlot.ItemSlotMainHand) &&
-			!shamanImbue(this, 'mhImbueId') &&
-			consumables.mhImbueId === ADAMANTITE_SHARPENING_STONE_ID
-		) {
-			offsets = offsets.addStat(Stat.StatMeleeCritRating, -14);
-		}
-		if (holdsSharp(ItemSlot.ItemSlotOffHand) && !shamanImbue(this, 'ohImbueId') && consumables.ohImbueId === ADAMANTITE_SHARPENING_STONE_ID) {
-			offsets = offsets.addStat(Stat.StatMeleeCritRating, -14);
-		}
-		return offsets;
-	}
-
 	/** Matches each hand's imbue to the weapon already in that hand, so the gear and the swap gear go in before the consumes. */
 	setConsumes(newConsumes: ConsumesSpec) {
 		const adjustedConsumes = this.itemSwapSettings
@@ -927,6 +891,10 @@ export class Player<SpecType extends Spec> {
 			total: miss + dodge + parry + block,
 			shear: dodge + parry + block,
 		};
+	}
+
+	isDualWielding(): boolean {
+		return (this.getGear().getEquippedItem(ItemSlot.ItemSlotOffHand)?.item.weaponSpeed ?? 0) > 0;
 	}
 
 	getMeleeCritCapInfo(): MeleeCritCapInfo | undefined {
@@ -1665,27 +1633,5 @@ export class Player<SpecType extends Spec> {
 
 	getSpecConfig(): SpecConfigData<SpecType> {
 		return this.specConfig;
-	}
-
-	// Returns true/false for main-hand / off-hand
-	getActiveRacialExpertiseBonuses(): [boolean, boolean] {
-		const mainHand = this.getEquippedItem(ItemSlot.ItemSlotMainHand);
-		const offHand = this.getEquippedItem(ItemSlot.ItemSlotOffHand);
-
-		if (!mainHand && !offHand) {
-			return [false, false];
-		}
-
-		switch (this.getRace()) {
-			case Race.RaceHuman:
-				return [
-					mainHand?.item.weaponType === WeaponType.WeaponTypeMace || mainHand?.item.weaponType === WeaponType.WeaponTypeSword,
-					offHand?.item.weaponType === WeaponType.WeaponTypeMace || offHand?.item.weaponType === WeaponType.WeaponTypeSword,
-				];
-			case Race.RaceOrc:
-				return [mainHand?.item.weaponType === WeaponType.WeaponTypeAxe, offHand?.item.weaponType === WeaponType.WeaponTypeAxe];
-		}
-
-		return [false, false];
 	}
 }

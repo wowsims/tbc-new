@@ -84,6 +84,13 @@ export const STAT_GROUPS: ReadonlyArray<{ key: StatGroupKey; stats: ReadonlyArra
 	},
 ];
 
+/** The off-hand percent of each melee stat, by the melee stat's key: the character stats panel shows both in one row. */
+export const OFF_HAND_PERCENTS: ReadonlyMap<string, UnitStat> = new Map([
+	[UnitStat.fromPseudoStat(PseudoStat.PseudoStatMeleeHitPercent).getKey(), UnitStat.fromPseudoStat(PseudoStat.PseudoStatOffHandHitPercent)],
+	[UnitStat.fromPseudoStat(PseudoStat.PseudoStatMeleeCritPercent).getKey(), UnitStat.fromPseudoStat(PseudoStat.PseudoStatOffHandCritPercent)],
+	[UnitStat.fromStat(Stat.StatExpertiseRating).getKey(), UnitStat.fromPseudoStat(PseudoStat.PseudoStatOffHandExpertisePercent)],
+]);
+
 /** The rating each percent is bought with, listed after its percent. The ranged percents share the melee ratings. */
 const RATING_OF_PERCENT: ReadonlyMap<string, UnitStat> = new Map(
 	(
@@ -107,14 +114,15 @@ const WEAPON_DPS = [PseudoStat.PseudoStatMainHandDps, PseudoStat.PseudoStatOffHa
 
 /**
  * The groups the stat filter popovers sort stats into, each in display order: the character stats groups with the
- * ratings and the weapon DPS, which the panel has no rows for.
+ * off-hand percents, the ratings and the weapon DPS, which the panel has no rows for.
  */
 const FILTER_GROUPS: ReadonlyArray<{ key: StatGroupKey; stats: ReadonlyArray<UnitStat> }> = STAT_GROUPS.map(({ key, stats }) => ({
 	key,
 	stats: [
 		...stats.flatMap(stat => {
+			const offHand = OFF_HAND_PERCENTS.get(stat.getKey());
 			const rating = RATING_OF_PERCENT.get(stat.getKey());
-			return rating ? [stat, rating] : [stat];
+			return [stat, ...(offHand ? [offHand] : []), ...(rating ? [rating] : [])];
 		}),
 		...(key === 'physical' ? WEAPON_DPS : []),
 	],

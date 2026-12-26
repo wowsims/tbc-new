@@ -1,14 +1,19 @@
-import { STAT_GROUPS, type StatGroupKey } from '@features/stat-filters/model/stat_groups';
+import { OFF_HAND_PERCENTS, STAT_GROUPS, type StatGroupKey } from '@features/stat-filters/model/stat_groups';
 import { PseudoStat } from '@generated/proto/common';
 import type { Player } from '@sim/player/player';
 import type { UnitStat } from '@sim/proto/stats';
 
 import { shouldShowCritImmunity, shouldShowMeleeCritCap, SPEED_MULTIPLIERS } from './stat_display';
 
-/** A row's stat plus its per-row display flags. `notEditable` suppresses the bonus-stat picker. */
+/**
+ * A row's stat plus its per-row display flags. `notEditable` suppresses the bonus-stat picker, and
+ * `offHandStat` pairs an off-hand pseudo stat with a main-hand one so a single row can show both
+ * while dual wielding.
+ */
 export type DisplayStat = {
 	stat: UnitStat;
 	notEditable?: boolean;
+	offHandStat?: UnitStat;
 };
 
 export type Row =
@@ -26,9 +31,12 @@ export interface RowGroup {
 // The sim reads no typed bonus for a speed multiplier (NewCharacter in sim/core/character.go).
 const takesNoBonus = (stat: UnitStat) => stat.isPseudoStat() && SPEED_MULTIPLIERS.includes(stat.getPseudoStat());
 
-const statGroups = new Map<StatGroupKey, Array<DisplayStat>>(
-	STAT_GROUPS.map(({ key, stats }) => [key, stats.map(stat => ({ stat, notEditable: takesNoBonus(stat) }))]),
-);
+const displayStatOf = (stat: UnitStat): DisplayStat => {
+	const offHandStat = OFF_HAND_PERCENTS.get(stat.getKey());
+	return { stat, notEditable: takesNoBonus(stat), ...(offHandStat && { offHandStat }) };
+};
+
+const statGroups = new Map<StatGroupKey, Array<DisplayStat>>(STAT_GROUPS.map(({ key, stats }) => [key, stats.map(displayStatOf)]));
 
 const statsInGroup = (groupedStats: ReadonlyArray<DisplayStat>, stats: ReadonlyArray<UnitStat>) =>
 	groupedStats.filter(displayStat => stats.some(stat => stat.equals(displayStat.stat)));

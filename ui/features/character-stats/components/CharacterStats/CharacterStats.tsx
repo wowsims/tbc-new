@@ -19,7 +19,7 @@ import { CritImmunityRow } from './CritImmunityRow';
 import { MissRow } from './MissRow';
 import { StatRow } from './StatRow';
 import { buildRows, defaultOpenStatGroups, type Row } from './utils/rows';
-import { critImmunityCapDisplayString, readRacialBonuses, shouldShowCritImmunity, shouldShowMeleeCritCap, statDisplayString } from './utils/stat_display';
+import { critImmunityCapDisplayString, shouldShowCritImmunity, shouldShowMeleeCritCap, statDisplayString } from './utils/stat_display';
 import { VersusBonuses } from './VersusBonuses';
 
 // Every stat the sheet has a row for: buildRows drops the rest.
@@ -69,14 +69,14 @@ export const CharacterStats = ({ className }: CharacterStatsProps) => {
 	const currentStats = usePlayerStore('currentStats');
 	const bonusStats = usePlayerStore('bonusStats');
 	const gear = usePlayerStore('gear');
+	const dualWielding = player.isDualWielding();
 	const { groups, shownStats } = useMemo(() => buildRows(player, statFilter.shown), [player, statFilter.shown]);
 	const race = usePlayerStore('race');
 	const consumables = usePlayerStore('consumables');
 	const talentsString = usePlayerStore('talentsString');
 	// Not player state, but read by the facade getters below: getDebuffStats and getMissChanceInfo
-	// go through raid.debuffs, and getRangedImbueStatOffsets through the party's windfury totem.
+	// go through raid.debuffs.
 	const debuffs = useStore(host.sim.store, s => s.raid.debuffs);
-	const partyBuffs = useStore(host.sim.store, s => s.raid.partyBuffs);
 
 	const snapshot = useMemo(() => {
 		const attribution = computeStatAttribution(
@@ -89,7 +89,6 @@ export const CharacterStats = ({ className }: CharacterStatsProps) => {
 		const isTank = shouldShowCritImmunity(player);
 		return {
 			pending: !currentStats.finalStats,
-			racial: readRacialBonuses(player),
 			attribution,
 			rangedWeapon: player.getEquippedItem(ItemSlot.ItemSlotRanged),
 			critCap: shouldShowMeleeCritCap(player) ? player.getMeleeCritCapInfo() : null,
@@ -99,11 +98,10 @@ export const CharacterStats = ({ className }: CharacterStatsProps) => {
 			critImmunity: isTank ? { info: player.getCritImmunityInfo(), text: critImmunityCapDisplayString(player) } : null,
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps -- every store value below reaches the body through the player/sim facades rather than by name; they are the invalidation keys, and dropping one stales the snapshot.
-	}, [player, currentStats, bonusStats, gear, race, consumables, talentsString, debuffs, partyBuffs, modifyDisplayStats, overwriteDisplayStats]);
+	}, [player, currentStats, bonusStats, gear, race, consumables, talentsString, debuffs, modifyDisplayStats, overwriteDisplayStats]);
 
-	const { pending, racial, attribution, rangedWeapon, critCap, offHandCritCap, miss, avoidance, critImmunity } = snapshot;
-	const show = (deltaStats: Stats, unitStat: UnitStat, includeBase?: boolean, includeGear?: boolean, includeConsumes?: boolean) =>
-		statDisplayString(player, racial, deltaStats, unitStat, includeBase, includeGear, includeConsumes);
+	const { pending, attribution, rangedWeapon, critCap, offHandCritCap, miss, avoidance, critImmunity } = snapshot;
+	const show = (deltaStats: Stats, unitStat: UnitStat, includeBase?: boolean) => statDisplayString(player, deltaStats, unitStat, includeBase);
 
 	const hasParry = shownStats.some(stat => stat.equalsPseudoStat(PseudoStat.PseudoStatParryPercent));
 	const hasBlock = shownStats.some(stat => stat.equalsPseudoStat(PseudoStat.PseudoStatBlockPercent));
@@ -119,6 +117,7 @@ export const CharacterStats = ({ className }: CharacterStatsProps) => {
 						attribution={attribution}
 						show={show}
 						rangedWeapon={rangedWeapon}
+						dualWielding={dualWielding}
 						pending={pending}
 					/>
 				);

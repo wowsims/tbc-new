@@ -21,6 +21,7 @@ const meta = {
 		attribution: makeStatAttribution(),
 		show: showStat,
 		rangedWeapon: null,
+		dualWielding: false,
 	},
 	argTypes: {
 		displayStat: { control: false },
@@ -48,6 +49,17 @@ export const Default: Story = {};
 export const Pending: Story = { args: { pending: true } };
 
 export const WithBonus: Story = { args: { bonusStats: new Stats().withStat(Stat.StatStrength, 20) } };
+
+/** A combined melee row shows each hand on its own line, prefixed MH and OH, while dual wielding, each with its own breakdown. */
+export const DualWielding: Story = {
+	args: {
+		displayStat: {
+			stat: UnitStat.fromPseudoStat(PseudoStat.PseudoStatMeleeHitPercent),
+			offHandStat: UnitStat.fromPseudoStat(PseudoStat.PseudoStatOffHandHitPercent),
+		},
+		dualWielding: true,
+	},
+};
 
 /** A hunter's ranged haste breakdown ends in the bow's effective weapon speed. */
 export const HunterRangedHaste: Story = {

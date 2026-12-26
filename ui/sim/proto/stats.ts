@@ -11,13 +11,38 @@ import { migrateOldProto, ProtoConversionMap } from './proto_migration';
 const STATS_LEN = getEnumValues(Stat).length;
 const PSEUDOSTATS_LEN = getEnumValues(PseudoStat).length;
 
+const SCHOOL_HIT_PERCENT_PSEUDO_STATS = [
+	PseudoStat.PseudoStatSchoolHitPercentArcane,
+	PseudoStat.PseudoStatSchoolHitPercentFire,
+	PseudoStat.PseudoStatSchoolHitPercentFrost,
+	PseudoStat.PseudoStatSchoolHitPercentHoly,
+	PseudoStat.PseudoStatSchoolHitPercentNature,
+	PseudoStat.PseudoStatSchoolHitPercentShadow,
+];
+
+// The ratings the game shows as a percentage, and the rating one percentage point costs.
+const RATING_PER_PERCENT = new Map<Stat, number>([
+	[Stat.StatSpellHitRating, Mechanics.SPELL_HIT_RATING_PER_HIT_PERCENT],
+	[Stat.StatSpellCritRating, Mechanics.SPELL_CRIT_RATING_PER_CRIT_PERCENT],
+	[Stat.StatSpellHasteRating, Mechanics.SPELL_HASTE_RATING_PER_HASTE_PERCENT],
+	[Stat.StatMeleeHitRating, Mechanics.PHYSICAL_HIT_RATING_PER_HIT_PERCENT],
+	[Stat.StatMeleeCritRating, Mechanics.PHYSICAL_CRIT_RATING_PER_CRIT_PERCENT],
+	[Stat.StatMeleeHasteRating, Mechanics.PHYSICAL_HASTE_RATING_PER_HASTE_PERCENT],
+	[Stat.StatExpertiseRating, Mechanics.EXPERTISE_PER_QUARTER_PERCENT_REDUCTION * 4],
+	[Stat.StatDodgeRating, Mechanics.DODGE_RATING_PER_DODGE_PERCENT],
+	[Stat.StatParryRating, Mechanics.PARRY_RATING_PER_PARRY_PERCENT],
+	[Stat.StatBlockRating, Mechanics.BLOCK_RATING_PER_BLOCK_PERCENT],
+]);
+
+// Rows the back end reads 0 for while the character cannot block or parry, whatever rating it has.
+const GATED_PERCENT_PSEUDO_STATS = [PseudoStat.PseudoStatParryPercent, PseudoStat.PseudoStatBlockPercent];
+
 export class UnitStat {
 	private readonly stat: Stat | null;
 	private readonly pseudoStat: PseudoStat | null;
 
-	// Used to link a "child" PseudoStat like PhysicalHitPercent to a
-	// "parent" Stat like HitRating, so that both values can be displayed
-	// together in the character sheet.
+	// Links a "child" PseudoStat like MeleeHitPercent to its "parent" Stat like MeleeHitRating:
+	// the bonus stats store the rating, and the percent follows from it.
 	private readonly rootStat: Stat | null;
 
 	private constructor(stat: Stat | null, pseudoStat: PseudoStat | null, rootStat: Stat | null) {
@@ -90,48 +115,28 @@ export class UnitStat {
 		return this.isStat() ? Stat[this.stat!] : PseudoStat[this.getPseudoStat()];
 	}
 
+	// The rating a percentage point of this stat costs, or null where a rating representation does not
+	// make sense for the stat in question (Strength for example).
+	private ratingPerPercent(): number | null {
+		if (this.isSchoolHitPercent()) {
+			return Mechanics.SPELL_HIT_RATING_PER_HIT_PERCENT;
+		} else if (this.linkedToStat(Stat.StatDefenseRating)) {
+			return Mechanics.DEFENSE_RATING_PER_DEFENSE_LEVEL;
+		} else {
+			return this.rootStat === null ? null : (RATING_PER_PERCENT.get(this.rootStat) ?? null);
+		}
+	}
+
 	// Convert a UnitStat value from its Rating representation to a percentage representation
 	// (0-100). If a percentage representation does not make sense for the stat in question
 	// (Strength for example), then null is returned.
 	convertRatingToPercent(ratingValue: number): number | null {
-		if (this.linkedToStat(Stat.StatSpellHitRating)) {
-			return ratingValue / Mechanics.SPELL_HIT_RATING_PER_HIT_PERCENT;
-		} else if (this.linkedToStat(Stat.StatSpellCritRating)) {
-			return ratingValue / Mechanics.SPELL_CRIT_RATING_PER_CRIT_PERCENT;
-		} else if (this.linkedToStat(Stat.StatSpellHasteRating)) {
-			return ratingValue / Mechanics.SPELL_HASTE_RATING_PER_HASTE_PERCENT;
-		} else if (this.linkedToStat(Stat.StatMeleeHitRating)) {
-			return ratingValue / Mechanics.PHYSICAL_HIT_RATING_PER_HIT_PERCENT;
-		} else if (this.linkedToStat(Stat.StatMeleeCritRating)) {
-			return ratingValue / Mechanics.PHYSICAL_CRIT_RATING_PER_CRIT_PERCENT;
-		} else if (this.linkedToStat(Stat.StatMeleeHasteRating)) {
-			return ratingValue / Mechanics.PHYSICAL_HASTE_RATING_PER_HASTE_PERCENT;
-		} else if (this.equalsStat(Stat.StatExpertiseRating)) {
+		if (this.linkedToStat(Stat.StatExpertiseRating)) {
 			// The sim's rounding (`DodgeParrySuppression`): whole points count, and 10 + 5 of them must not add up to 14.99.
 			return Math.floor(ratingValue / Mechanics.EXPERTISE_PER_QUARTER_PERCENT_REDUCTION + 1e-5) / 4;
-		} else if (this.linkedToStat(Stat.StatDefenseRating)) {
-			return ratingValue / Mechanics.DEFENSE_RATING_PER_DEFENSE_LEVEL;
-		} else if (this.linkedToStat(Stat.StatDodgeRating)) {
-			return ratingValue / Mechanics.DODGE_RATING_PER_DODGE_PERCENT;
-		} else if (this.linkedToStat(Stat.StatParryRating)) {
-			return ratingValue / Mechanics.PARRY_RATING_PER_PARRY_PERCENT;
-		} else if (this.linkedToStat(Stat.StatBlockRating)) {
-			return ratingValue / Mechanics.BLOCK_RATING_PER_BLOCK_PERCENT;
-		} else if (this.equalsPseudoStat(PseudoStat.PseudoStatMeleeHitPercent) || this.equalsPseudoStat(PseudoStat.PseudoStatRangedHitPercent)) {
-			return ratingValue / Mechanics.PHYSICAL_HIT_RATING_PER_HIT_PERCENT;
-		} else if (
-			this.equalsPseudoStat(PseudoStat.PseudoStatSpellHitPercent) ||
-			this.equalsPseudoStat(PseudoStat.PseudoStatSchoolHitPercentArcane) ||
-			this.equalsPseudoStat(PseudoStat.PseudoStatSchoolHitPercentFire) ||
-			this.equalsPseudoStat(PseudoStat.PseudoStatSchoolHitPercentFrost) ||
-			this.equalsPseudoStat(PseudoStat.PseudoStatSchoolHitPercentHoly) ||
-			this.equalsPseudoStat(PseudoStat.PseudoStatSchoolHitPercentNature) ||
-			this.equalsPseudoStat(PseudoStat.PseudoStatSchoolHitPercentShadow)
-		) {
-			return ratingValue / Mechanics.SPELL_HIT_RATING_PER_HIT_PERCENT;
-		} else {
-			return null;
 		}
+		const perPercent = this.ratingPerPercent();
+		return perPercent === null ? null : ratingValue / perPercent;
 	}
 
 	// Convert a UnitStat value from its percentage representation (0-100) to the equivalent amount of
@@ -139,66 +144,22 @@ export class UnitStat {
 	// for example), then null is returned.
 	// For PseudoStatReducedCritTakenPercent, parentStat specifies the source (DefenseRating or ResilienceRating).
 	convertPercentToRating(percentOrPointsValue: number, parentStat?: Stat): number | null {
-		if (this.linkedToStat(Stat.StatSpellHitRating)) {
-			return percentOrPointsValue * Mechanics.SPELL_HIT_RATING_PER_HIT_PERCENT;
-		} else if (this.linkedToStat(Stat.StatSpellCritRating)) {
-			return percentOrPointsValue * Mechanics.SPELL_CRIT_RATING_PER_CRIT_PERCENT;
-		} else if (this.linkedToStat(Stat.StatSpellHasteRating)) {
-			return percentOrPointsValue * Mechanics.SPELL_HASTE_RATING_PER_HASTE_PERCENT;
-		} else if (this.linkedToStat(Stat.StatMeleeHitRating)) {
-			return percentOrPointsValue * Mechanics.PHYSICAL_HIT_RATING_PER_HIT_PERCENT;
-		} else if (this.linkedToStat(Stat.StatMeleeCritRating)) {
-			return percentOrPointsValue * Mechanics.PHYSICAL_CRIT_RATING_PER_CRIT_PERCENT;
-		} else if (this.linkedToStat(Stat.StatMeleeHasteRating)) {
-			return percentOrPointsValue * Mechanics.PHYSICAL_HASTE_RATING_PER_HASTE_PERCENT;
-		} else if (this.equalsStat(Stat.StatExpertiseRating)) {
-			return percentOrPointsValue * Mechanics.EXPERTISE_PER_QUARTER_PERCENT_REDUCTION * 4;
-		} else if (this.linkedToStat(Stat.StatDefenseRating)) {
-			return percentOrPointsValue * Mechanics.DEFENSE_RATING_PER_DEFENSE_LEVEL;
-		} else if (this.linkedToStat(Stat.StatDodgeRating)) {
-			return percentOrPointsValue * Mechanics.DODGE_RATING_PER_DODGE_PERCENT;
-		} else if (this.linkedToStat(Stat.StatParryRating)) {
-			return percentOrPointsValue * Mechanics.PARRY_RATING_PER_PARRY_PERCENT;
-		} else if (this.linkedToStat(Stat.StatBlockRating)) {
-			return percentOrPointsValue * Mechanics.BLOCK_RATING_PER_BLOCK_PERCENT;
-		} else if (this.equalsPseudoStat(PseudoStat.PseudoStatMeleeHitPercent) || this.equalsPseudoStat(PseudoStat.PseudoStatRangedHitPercent)) {
-			return percentOrPointsValue * Mechanics.PHYSICAL_HIT_RATING_PER_HIT_PERCENT;
-		} else if (
-			this.equalsPseudoStat(PseudoStat.PseudoStatSpellHitPercent) ||
-			this.equalsPseudoStat(PseudoStat.PseudoStatSchoolHitPercentArcane) ||
-			this.equalsPseudoStat(PseudoStat.PseudoStatSchoolHitPercentFire) ||
-			this.equalsPseudoStat(PseudoStat.PseudoStatSchoolHitPercentFrost) ||
-			this.equalsPseudoStat(PseudoStat.PseudoStatSchoolHitPercentHoly) ||
-			this.equalsPseudoStat(PseudoStat.PseudoStatSchoolHitPercentNature) ||
-			this.equalsPseudoStat(PseudoStat.PseudoStatSchoolHitPercentShadow)
-		) {
-			return percentOrPointsValue * Mechanics.SPELL_HIT_RATING_PER_HIT_PERCENT;
-		} else if (this.equalsPseudoStat(PseudoStat.PseudoStatReducedCritTakenPercent)) {
+		const perPercent = this.ratingPerPercent();
+		if (perPercent !== null) {
+			return percentOrPointsValue * perPercent;
+		}
+		if (this.equalsPseudoStat(PseudoStat.PseudoStatReducedCritTakenPercent)) {
 			if (parentStat === Stat.StatDefenseRating) {
 				return percentOrPointsValue * (Mechanics.DEFENSE_RATING_PER_DEFENSE_LEVEL / Mechanics.MISS_DODGE_PARRY_BLOCK_CRIT_CHANCE_PER_DEFENSE);
 			} else if (parentStat === Stat.StatResilienceRating) {
 				return percentOrPointsValue * Mechanics.RESILIENCE_RATING_PER_CRIT_REDUCTION_CHANCE;
 			}
-			return null;
-		} else {
-			return null;
 		}
+		return null;
 	}
 
-	convertDefaultUnitsToRating(value: number): number | null {
-		if (this.isStat()) {
-			// Proper Stats are either already in Rating units, or
-			// do not have a Rating representation.
-			if (Stat[this.stat!].includes('Rating')) {
-				return value;
-			} else {
-				return null;
-			}
-		} else {
-			// PseudoStats are either in percent units, or do not
-			// have a Rating representation.
-			return this.convertPercentToRating(value);
-		}
+	private isSchoolHitPercent(): boolean {
+		return this.isPseudoStat() && SCHOOL_HIT_PERCENT_PSEUDO_STATS.includes(this.pseudoStat!);
 	}
 
 	convertDefaultUnitsToPercent(value: number): number | null {
@@ -339,7 +300,12 @@ export class UnitStat {
 	static getRootStat(pseudoStat: PseudoStat): Stat | null {
 		const pseudoStatName = PseudoStat[pseudoStat];
 
-		if (pseudoStatName.includes('Dodge')) {
+		if (pseudoStatName.endsWith('Rating')) {
+			// The per-attack ratings are already in rating units.
+			return null;
+		} else if (pseudoStatName.includes('Expertise')) {
+			return Stat.StatExpertiseRating;
+		} else if (pseudoStatName.includes('Dodge')) {
 			return Stat.StatDodgeRating;
 		} else if (pseudoStatName.includes('Parry')) {
 			return Stat.StatParryRating;
@@ -365,38 +331,6 @@ export class UnitStat {
 			return Stat.StatMeleeCritRating;
 		} else {
 			return null;
-		}
-	}
-
-	// Inverse of the above
-	static getChildren(parentStat: Stat): PseudoStat[] {
-		switch (parentStat) {
-			case Stat.StatMeleeHitRating:
-				return [PseudoStat.PseudoStatMeleeHitPercent, PseudoStat.PseudoStatRangedHitPercent];
-			case Stat.StatMeleeCritRating:
-				return [PseudoStat.PseudoStatMeleeCritPercent, PseudoStat.PseudoStatRangedCritPercent];
-			case Stat.StatMeleeHasteRating:
-				return [PseudoStat.PseudoStatMeleeHastePercent, PseudoStat.PseudoStatRangedHastePercent];
-			case Stat.StatSpellHitRating:
-				return [
-					PseudoStat.PseudoStatSpellHitPercent,
-					PseudoStat.PseudoStatSchoolHitPercentArcane,
-					PseudoStat.PseudoStatSchoolHitPercentFire,
-					PseudoStat.PseudoStatSchoolHitPercentFrost,
-					PseudoStat.PseudoStatSchoolHitPercentHoly,
-					PseudoStat.PseudoStatSchoolHitPercentNature,
-					PseudoStat.PseudoStatSchoolHitPercentShadow,
-				];
-			case Stat.StatSpellCritRating:
-				return [PseudoStat.PseudoStatSpellCritPercent];
-			case Stat.StatSpellHasteRating:
-				return [PseudoStat.PseudoStatSpellHastePercent];
-			case Stat.StatResilienceRating:
-				return [PseudoStat.PseudoStatReducedCritTakenPercent];
-			case Stat.StatDefenseRating:
-				return [PseudoStat.PseudoStatReducedCritTakenPercent];
-			default:
-				return [];
 		}
 	}
 
@@ -444,6 +378,8 @@ export const displayStatOrder: Array<UnitStat> = [
 	UnitStat.fromStat(Stat.StatSpellPenetration),
 	UnitStat.fromPseudoStat(PseudoStat.PseudoStatMeleeHitPercent),
 	UnitStat.fromPseudoStat(PseudoStat.PseudoStatMeleeCritPercent),
+	UnitStat.fromPseudoStat(PseudoStat.PseudoStatOffHandHitPercent),
+	UnitStat.fromPseudoStat(PseudoStat.PseudoStatOffHandCritPercent),
 	UnitStat.fromPseudoStat(PseudoStat.PseudoStatMeleeHastePercent),
 	UnitStat.fromPseudoStat(PseudoStat.PseudoStatRangedHitPercent),
 	UnitStat.fromPseudoStat(PseudoStat.PseudoStatRangedCritPercent),
@@ -850,36 +786,57 @@ export interface StatAttribution {
 	buffs: Stats;
 	consumes: Stats;
 	debuffs: Stats;
-	/** The typed bonus stats, with the percent each of their ratings buys. */
+	/** The typed bonus stats, with what each of their ratings adds to the pseudo stats. */
 	bonus: Stats;
 	final: Stats;
 }
 
-const SCHOOL_HIT_PERCENTS = [
-	PseudoStat.PseudoStatSchoolHitPercentArcane,
-	PseudoStat.PseudoStatSchoolHitPercentFire,
-	PseudoStat.PseudoStatSchoolHitPercentFrost,
-	PseudoStat.PseudoStatSchoolHitPercentHoly,
-	PseudoStat.PseudoStatSchoolHitPercentNature,
-	PseudoStat.PseudoStatSchoolHitPercentShadow,
-];
 const AVOIDANCE_PERCENTS = [PseudoStat.PseudoStatDodgePercent, PseudoStat.PseudoStatParryPercent, PseudoStat.PseudoStatBlockPercent];
-// Rows the back end reads 0 for while the character cannot block or parry, whatever rating it has.
-const GATED_PERCENTS = [PseudoStat.PseudoStatParryPercent, PseudoStat.PseudoStatBlockPercent];
+
+// The rating each attack's own rating adds to, and the off hand's values, which the back end reads 0 for without dual wielding.
+const RATING_OF_ATTACK_RATING = new Map<PseudoStat, Stat>([
+	[PseudoStat.PseudoStatMainHandHitRating, Stat.StatMeleeHitRating],
+	[PseudoStat.PseudoStatMainHandCritRating, Stat.StatMeleeCritRating],
+	[PseudoStat.PseudoStatMainHandExpertiseRating, Stat.StatExpertiseRating],
+	[PseudoStat.PseudoStatOffHandHitRating, Stat.StatMeleeHitRating],
+	[PseudoStat.PseudoStatOffHandCritRating, Stat.StatMeleeCritRating],
+	[PseudoStat.PseudoStatOffHandExpertiseRating, Stat.StatExpertiseRating],
+	[PseudoStat.PseudoStatRangedHitRating, Stat.StatMeleeHitRating],
+	[PseudoStat.PseudoStatRangedCritRating, Stat.StatMeleeCritRating],
+]);
+const OFF_HAND_PSEUDO_STATS = [
+	PseudoStat.PseudoStatOffHandHitPercent,
+	PseudoStat.PseudoStatOffHandCritPercent,
+	PseudoStat.PseudoStatOffHandExpertisePercent,
+	PseudoStat.PseudoStatOffHandHitRating,
+	PseudoStat.PseudoStatOffHandCritRating,
+	PseudoStat.PseudoStatOffHandExpertiseRating,
+];
 
 const defenseLevels = (rating: number) => Math.floor(rating / Mechanics.DEFENSE_RATING_PER_DEFENSE_LEVEL);
 
-// The typed bonus stats hold ratings alone, and the back end's gear stage holds the percent those buy too
+// The typed bonus stats hold ratings alone, and the back end's gear stage holds what those add to the pseudo stats too
 // (GetPseudoStatsProto in sim/core/character_sheet.go). A Spell Hit rating raises every school's hit, and Defense
-// raises dodge, parry and block by whole levels.
+// raises dodge, parry and block by whole levels. Expertise counts in whole points of the gear's and the bonus's sum.
 const withBonusPercents = (bonusStats: Stats, gearStats: Stats): Stats => {
 	const defense = gearStats.getStat(Stat.StatDefenseRating);
 	const bonusLevels = defenseLevels(defense) - defenseLevels(defense - bonusStats.getStat(Stat.StatDefenseRating));
+	const readsZero = (pseudoStat: PseudoStat) =>
+		(GATED_PERCENT_PSEUDO_STATS.includes(pseudoStat) && gearStats.getPseudoStat(pseudoStat) === 0) ||
+		(OFF_HAND_PSEUDO_STATS.includes(pseudoStat) && gearStats.getPseudoStat(PseudoStat.PseudoStatOffHandDps) === 0);
 	return UnitStat.getAllPseudoStats().reduce((bonus, unitStat) => {
 		const pseudoStat = unitStat.getPseudoStat();
-		const rating = SCHOOL_HIT_PERCENTS.includes(pseudoStat) ? Stat.StatSpellHitRating : UnitStat.getRootStat(pseudoStat);
-		const percent = rating === null ? null : unitStat.convertRatingToPercent(bonusStats.getStat(rating));
-		if (percent === null || (GATED_PERCENTS.includes(pseudoStat) && gearStats.getPseudoStat(pseudoStat) === 0)) return bonus;
+		if (readsZero(pseudoStat)) return bonus;
+		const attackRating = RATING_OF_ATTACK_RATING.get(pseudoStat);
+		if (attackRating !== undefined) return bonus.addPseudoStat(pseudoStat, bonusStats.getStat(attackRating));
+		const rating = SCHOOL_HIT_PERCENT_PSEUDO_STATS.includes(pseudoStat) ? Stat.StatSpellHitRating : UnitStat.getRootStat(pseudoStat);
+		if (rating === null) return bonus;
+		const percentOf = (value: number) => unitStat.convertRatingToPercent(value);
+		const percent =
+			rating === Stat.StatExpertiseRating
+				? percentOf(gearStats.getStat(rating))! - percentOf(gearStats.getStat(rating) - bonusStats.getStat(rating))!
+				: percentOf(bonusStats.getStat(rating));
+		if (percent === null) return bonus;
 		const fromDefense = AVOIDANCE_PERCENTS.includes(pseudoStat) ? bonusLevels * Mechanics.MISS_DODGE_PARRY_BLOCK_CRIT_CHANCE_PER_DEFENSE : 0;
 		return bonus.addPseudoStat(pseudoStat, percent + fromDefense);
 	}, bonusStats);
@@ -921,7 +878,10 @@ export function computeStatAttribution(
 		.add(debuffStats);
 
 	const bonus = withBonusPercents(bonusStats, gearStats);
-	const schoolHitBonus = SCHOOL_HIT_PERCENTS.reduce((stats, school) => stats.withPseudoStat(school, bonusStats.getPseudoStat(school)), new Stats());
+	const schoolHitBonus = SCHOOL_HIT_PERCENT_PSEUDO_STATS.reduce(
+		(stats, school) => stats.withPseudoStat(school, bonusStats.getPseudoStat(school)),
+		new Stats(),
+	);
 
 	let baseDelta = baseStats.subtract(schoolHitBonus).add(statMods.base || new Stats());
 	let gearDelta = gearStats

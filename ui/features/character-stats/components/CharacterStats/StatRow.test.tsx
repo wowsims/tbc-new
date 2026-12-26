@@ -20,6 +20,7 @@ const renderRow = (props: Partial<StatRowViewProps>) =>
 					attribution={makeStatAttribution()}
 					show={showStat}
 					rangedWeapon={null}
+					dualWielding={false}
 					{...props}
 				/>
 			</tbody>

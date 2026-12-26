@@ -154,6 +154,21 @@ describe('StatFilterList', () => {
 		expectGroupOrder('defense', defense);
 	});
 
+	it('puts the off-hand hit, crit and expertise under Physical, each after its melee stat', () => {
+		const pseudo = UnitStat.fromPseudoStat;
+		const ordered = [
+			meleeHit,
+			pseudo(PseudoStat.PseudoStatOffHandHitPercent),
+			pseudo(PseudoStat.PseudoStatMeleeCritPercent),
+			pseudo(PseudoStat.PseudoStatOffHandCritPercent),
+			UnitStat.fromStat(Stat.StatExpertiseRating),
+			pseudo(PseudoStat.PseudoStatOffHandExpertisePercent),
+		];
+		mountList({ universe: [...ordered].reverse() });
+
+		expectGroupOrder('physical', ordered);
+	});
+
 	it('hands back the whole new list in universe order on a toggle', () => {
 		const { onChange } = mountList();
 

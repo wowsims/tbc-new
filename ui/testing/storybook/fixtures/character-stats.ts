@@ -4,21 +4,22 @@ import { ActionID, MobType, PseudoStat, RangedWeaponType, Stat, Target } from '@
 import { UIItem } from '@generated/proto/ui';
 import { type StatAttribution, Stats, type UnitStat } from '@sim/proto/stats';
 
-const stage = (strength: number, attackPower: number, meleeHit: number, rangedHaste: number) =>
+const stage = (strength: number, attackPower: number, meleeHit: number, offHandHit: number, rangedHaste: number) =>
 	new Stats()
 		.withStat(Stat.StatStrength, strength)
 		.withStat(Stat.StatAttackPower, attackPower)
 		.withPseudoStat(PseudoStat.PseudoStatMeleeHitPercent, meleeHit)
+		.withPseudoStat(PseudoStat.PseudoStatOffHandHitPercent, offHandHit)
 		.withPseudoStat(PseudoStat.PseudoStatRangedHastePercent, rangedHaste);
 
 /** Each stage's own contribution, and their sum as `final`. */
 export const makeStatAttribution = (): StatAttribution => {
-	const base = stage(120, 160, 0, 0);
-	const gear = stage(180, 240, 3, 0);
-	const talents = stage(0, 0, 3, 0);
-	const buffs = stage(45, 190, 0, 15);
-	const consumes = stage(25, 0, 0, 0);
-	const debuffs = stage(0, 0, 2, 0);
+	const base = stage(120, 160, 0, 0, 0);
+	const gear = stage(180, 240, 3, 3, 0);
+	const talents = stage(0, 0, 3, 2, 0);
+	const buffs = stage(45, 190, 0, 0, 15);
+	const consumes = stage(25, 0, 0, 0, 0);
+	const debuffs = stage(0, 0, 2, 2, 0);
 	return { base, gear, talents, buffs, consumes, debuffs, bonus: new Stats(), final: base.add(gear).add(talents).add(buffs).add(consumes).add(debuffs) };
 };
 
