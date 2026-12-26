@@ -13,13 +13,19 @@ const BARS = [ResourceType.ResourceTypeHealth, ResourceType.ResourceTypeMana, Re
 const THISTLE_TEA = 7676;
 const THISTLE_TEA_ENERGY = 40;
 
-/** A resource a consumable restores. */
+// What a Demonic Rune deals to its user. The database holds only the mana it restores.
+export const DEMONIC_RUNE = 12662;
+export const DEMONIC_RUNE_COST = { min: 600, max: 1000 };
+
+/** A resource a consumable restores or costs. */
 export interface Restore {
 	resource: ResourceType;
 	min: number;
 	max: number;
 	/** How long it restores for, 0 for one that restores at once. */
 	seconds: number;
+	/** What the use costs, such as a Demonic Rune's health. */
+	cost?: boolean;
 }
 
 const restoreOf = ({ miscValue0, minEffectSize, effectSpread, auraPeriodMs, durationMs }: SpellEffect): Restore | undefined => {
@@ -39,8 +45,10 @@ export const consumableRestores = ({ id, effectIds }: Consumable): Array<Restore
 		return (effect && restoreOf(effect)) ?? [];
 	});
 	if (id === THISTLE_TEA) return restores.map(restore => ({ ...restore, min: THISTLE_TEA_ENERGY, max: THISTLE_TEA_ENERGY }));
+	if (id === DEMONIC_RUNE) return [...restores, { resource: ResourceType.ResourceTypeHealth, ...DEMONIC_RUNE_COST, seconds: 0, cost: true }];
 	return restores;
 };
 
 /** The most the consumable restores of one resource on average, 0 for one that restores none. */
-export const restoredAmount = (consumable: Consumable): number => Math.max(0, ...consumableRestores(consumable).map(({ min, max }) => (min + max) / 2));
+export const restoredAmount = (consumable: Consumable): number =>
+	Math.max(0, ...consumableRestores(consumable).map(({ min, max, cost }) => (cost ? 0 : (min + max) / 2)));

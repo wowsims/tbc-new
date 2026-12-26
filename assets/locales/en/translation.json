@@ -529,6 +529,7 @@
 				"shadow": "Shadow Res"
 			},
 			"restore": "+{{amount}} {{resource}}",
+			"restore_cost": "−{{amount}} {{resource}}",
 			"restore_over_time": "+{{amount}} {{resource}} over {{seconds}} sec",
 			"weapon_damage": "+{{amount}} Weapon Damage",
 			"resources": {

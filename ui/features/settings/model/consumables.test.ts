@@ -1,13 +1,10 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { Stat } from '@generated/proto/common';
+import { readRepoFile } from '@testing/repo_file';
 import { describe, expect, it } from 'vitest';
 
 import { OVERWRITING_BUFFS } from './consumables';
 
-const BUFFS_GO = readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../sim/core/buffs.go'), 'utf8');
+const BUFFS_GO = readRepoFile('sim/core/buffs.go');
 
 // The buffs' amounts are in no database, so the settings repeat them. This fails when the sim's differ or it gains one.
 describe('OVERWRITING_BUFFS', () => {

@@ -1,6 +1,7 @@
 import i18n from '@i18n/config';
 import type { Database } from '@sim/proto/database';
-import { consumableRestores } from '@sim/settings/consumable_restores';
+import { consumableRestores, DEMONIC_RUNE, DEMONIC_RUNE_COST } from '@sim/settings/consumable_restores';
+import { readRepoFile } from '@testing/repo_file';
 import { loadRealDatabase } from '@testing/sim/real_database';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -40,6 +41,16 @@ describe('consumableRestores', () => {
 
 	it("gives Thistle Tea the 40 energy it has at level 70, not its row's 100", () => {
 		expect(read(7676)).toEqual(['+40 Energy']);
+	});
+
+	// The amount is in no database, so the settings repeat it. This fails when the spell store's differs.
+	it("reads a rune's health as a cost, the amount its spell deals to its user", () => {
+		expect(read(DEMONIC_RUNE)).toEqual(['+900–1500 Mana', '−600–1000 Health']);
+
+		const [, base, sides] = readRepoFile('sim/core/spelldata/spells_auto_gen.go').match(
+			/SpellID: 16666, Index: 1, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: (\d+), DieSides: (\d+)/,
+		)!;
+		expect(DEMONIC_RUNE_COST).toEqual({ min: Number(base) + 1, max: Number(base) + Number(sides) });
 	});
 
 	it('names nothing for a food that fills no bar the sim keeps', () => {

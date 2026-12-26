@@ -1888,6 +1888,9 @@
 						"restore": {
 							"type": "string"
 						},
+						"restore_cost": {
+							"type": "string"
+						},
 						"restore_over_time": {
 							"type": "string"
 						},
@@ -1927,6 +1930,7 @@
 						"all_stats",
 						"resistances",
 						"restore",
+						"restore_cost",
 						"restore_over_time",
 						"weapon_damage",
 						"resources",
