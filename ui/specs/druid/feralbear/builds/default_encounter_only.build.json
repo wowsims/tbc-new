@@ -39,7 +39,8 @@
 				"minBaseDamage": 15113,
 				"damageSpread": 0.5,
 				"swingSpeed": 2,
-				"parryHaste": true
+				"parryHaste": true,
+				"canCrush": true
 			}
 		]
 	}

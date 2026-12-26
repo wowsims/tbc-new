@@ -38,6 +38,7 @@
 				"damageSpread": 0.413,
 				"swingSpeed": 2,
 				"parryHaste": true,
+				"canCrush": true,
 				"targetInputs": [
 					{
 						"label": "Has Extra Attacks",
