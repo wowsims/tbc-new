@@ -169,9 +169,20 @@ These are kept on purpose in the builders:
 ## What the settings offer
 
 The pickers read db.json. `consumeConfigs` (`ui/features/settings/components/ConsumesPicker/utils.ts`) puts each
-consumable into a picker by its type, and a potion into one picker for each of its `potion_classes`. A sapper has a
-cooldown of its own and sits beside the explosive picker. A scroll, and anything with no picker of its own, is a toggle
-into `extra_ids`.
+consumable into a picker by its type, and a potion into one picker for each of its `potion_classes`. The scrolls are one
+picker per `group_key`, the ranks of one stat. A sapper has a cooldown of its own and is an on/off row beside the explosive.
+Anything with no picker of its own is one too, and comes from the "Add a consumable" list. Both go into `extra_ids`.
+
+`ConsumesPicker` draws each picker as a row (`ui/features/settings/components/OptionRows/`):
+
+- **The order.** A list goes by the EP its options add at the player's weights (`orderedByEp` in
+  `ui/sim/settings/consumables.ts`). A stone counts its enchant, and stats against a creature type count while the first
+  target is of that type. What grants no stat comes last, the highest level first.
+- **What an option gives.** `consumableStats` (`ui/features/settings/model/consumable_stats.ts`) names its stats, its
+  enchant's and what it restores (`consumable_restores.ts`), all from db.json. Damage, absorbs, poisons and what a rune
+  costs are not in db.json, so those options show their name alone.
+- **What overwrites a scroll.** `OVERWRITING_BUFFS` in `ui/features/settings/model/consumables.ts` repeats the raid buffs of
+  `StatBuffCategory` with their amounts. A buff added to that category in Go has to be added there.
 
 A picker offers a consumable when all of these hold:
 
@@ -183,7 +194,7 @@ A picker offers a consumable when all of these hold:
   `any_level` is set.
 - it does something for the stats the filter shows (`consumableStats`): it grants one, puts one on the weapon, or fills a
   bar the spec uses. One that deals damage or only absorbs counts for every spec.
-- for a food, no other food on offer grants as much of every stat and more of one, unless the filter shows all food.
+- for a food, no other food on offer grants as much of every stat and more of one, unless "Show all food" is on.
 
 The first two decide whether it can be picked at all. The rest only trim the list: a consumable already picked stays in
 view, marked as kept.
@@ -221,3 +232,4 @@ other stone. The spell store is built into `lib.wasm`.
   once with those a request carries.
 - `ui/sim/settings/consumables.test.ts` pins what a player can use, and `ui/specs/consumable_filter.test.ts` that every
   spec is offered its own defaults.
+- `ConsumesPicker.test.tsx` pins the rows, and `consumable_stats.test.ts` and `consumable_restores.test.ts` what they say.
