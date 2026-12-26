@@ -67,9 +67,8 @@ export function applyIndividualDefaults<SpecType extends Spec>(host: DefaultsHos
 		player.applySharedDefaults();
 		player.setRace(config.defaults.other?.race || player.getPlayerClass().races[0]);
 		player.setGear(sim.db.lookupEquipmentSpec(config.defaults.gear));
-		if (config.defaults.itemSwap) {
-			player.itemSwapSettings.setItemSwapSettings(true, sim.db.lookupItemSwap(config.defaults.itemSwap || ItemSwap.create()));
-		}
+		const { itemSwap } = config.defaults;
+		player.itemSwapSettings.setItemSwapSettings(!!itemSwap, sim.db.lookupItemSwap(itemSwap ?? ItemSwap.create()));
 		player.setConsumes(config.defaults.consumables);
 		applyDefaultRotation(player, config);
 		player.setTalentsString(config.defaults.talents.talentsString);

@@ -75,8 +75,9 @@ export function isBuildActive(
 	const hasProfession2 = settings?.playerOptions?.profession2 === undefined || simUI.player.getProfession2() === settings.playerOptions.profession2;
 	const hasDistanceFromTarget =
 		settings?.playerOptions?.distanceFromTarget === undefined || simUI.player.getDistanceFromTarget() === settings.playerOptions.distanceFromTarget;
-	const hasEnableItemSwap =
-		settings?.playerOptions?.enableItemSwap === undefined || simUI.player.itemSwapSettings.getEnableItemSwap() === settings.playerOptions.enableItemSwap;
+	// As applyBuild does: settings with a swap set decide whether item swap is on, else the build's own set turns it on.
+	const enablesItemSwap = (settings?.playerOptions?.itemSwap && settings.playerOptions.enableItemSwap) ?? !!itemSwap;
+	const hasEnableItemSwap = simUI.player.itemSwapSettings.getEnableItemSwap() === enablesItemSwap;
 	const hasItemSwap =
 		settings?.playerOptions?.itemSwap === undefined ||
 		(!settings?.playerOptions?.enableItemSwap && !simUI.player.itemSwapSettings.getEnableItemSwap()) ||

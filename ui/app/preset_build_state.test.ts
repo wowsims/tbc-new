@@ -59,9 +59,15 @@ describe('isBuildActive', () => {
 
 	it('does not light up a build whose gear matches while its talents do not', () => {
 		const preset = build({ gear: { gear }, talents: { data: SavedTalents.create({ talentsString: '1-2-3' }) } });
-		const host = { player: { getGear: () => ({ asSpec: () => gear }), getTalentsString: () => '3-2-1' } } as any;
+		const host = {
+			player: { getGear: () => ({ asSpec: () => gear }), getTalentsString: () => '3-2-1', itemSwapSettings: { getEnableItemSwap: () => false } },
+		} as any;
 
 		expect(isBuildActive(preset, host)).toBe(false);
+	});
+
+	it('does not match a build without a swap set while item swap is on', () => {
+		expect(isBuildActive(build({ settings: { name: 'P1' } }), hostWithSwap(swapWith(15257)))).toBe(false);
 	});
 
 	// The live swap always carries a prepull stats message. A preset's JSON leaves it out.
