@@ -182,7 +182,7 @@ func TestFelManaPotionLeavesItsDebuff(t *testing.T) {
 func TestProtectionPotionAbsorbsItsSchool(t *testing.T) {
 	sim, mage := consumer(t, proto.Profession_ProfessionUnknown, &proto.ConsumesSpec{DefensivePotId: majorFireProtectionPotion})
 	hit := func(id int32, school core.SpellSchool) *core.Spell {
-		return sim.Encounter.AllTargetUnits[0].RegisterSpell(core.SpellConfig{ActionID: core.ActionID{SpellID: id}, SpellSchool: school,
+		return sim.Encounter.AllTargetUnits[0].RegisterSpell(core.SpellConfig{SpellID: id, SpellSchool: school,
 			ProcMask: core.ProcMaskSpellDamage, Flags: core.SpellFlagIgnoreResists, DamageMultiplier: 1, ThreatMultiplier: 1})
 	}
 	lost := func(spell *core.Spell) float64 {

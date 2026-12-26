@@ -281,7 +281,7 @@ func newConsumableShield(character *core.Character, consumable core.Consumable, 
 // defense type, and none of the 62 full hits in the logs is a crit (EV-0045).
 func newConsumableSelfDamage(character *core.Character, consumable core.Consumable, row *spelldata.Spell, damage *spelldata.Effect) func(sim *core.Simulation) {
 	hit := character.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{ItemID: consumable.Id, Tag: 1},
+		ItemID: consumable.Id, Tag: 1,
 		SpellSchool:      core.SpellSchool(row.School),
 		ProcMask:         core.ProcMaskEmpty,
 		Flags:            core.SpellFlagNoOnCastComplete | core.SpellFlagPassiveSpell,
