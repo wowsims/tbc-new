@@ -142,6 +142,7 @@ func (war *Warrior) makeQueueSpellsAndAura(srcSpell *core.Spell) *core.Spell {
 				war.queuedRealismICD.IsReady(sim)
 		},
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			srcSpell.CountManualCast(target)
 			if war.queuedRealismICD.IsReady(sim) {
 				isQueueQueued = true
 				war.queuedRealismICD.Use(sim)

@@ -245,6 +245,7 @@ export const castLog = (timestamp: number, overrides: Partial<CastLog> = {}): Ca
 		castTime: 0,
 		gcd: 1.5,
 		effectiveTime: 1.5,
+		aplEntryPath: null,
 	} as const;
 	return {
 		...baseLog(timestamp, MORTAL_STRIKE),
@@ -254,6 +255,7 @@ export const castLog = (timestamp: number, overrides: Partial<CastLog> = {}): Ca
 		effectiveTime: 1.5,
 		travelTime: 0,
 		cancelTime: 0,
+		aplEntryPath: null,
 		castBeganLog: began,
 		castCancelledLog: null,
 		castCompletedLog: null,

@@ -2780,6 +2780,7 @@
 			"healer_target": "Healer",
 			"heal_target_number": "Heal Target {{number}}",
 			"group_ranks": "Group ranks",
+			"show_apm_breakdown": "Show APM breakdown",
 			"show_names": "Show names",
 			"pets": "Pets",
 			"damage": {
@@ -2838,7 +2839,15 @@
 					"travel_time": "+ {{time}}s travel time",
 					"stack_at": "{{casts}} casts at {{time}}s",
 					"stack_range": "{{casts}} casts from {{start}}s to {{end}}s",
-					"total": "Total: {{total}} ({{dpet}} DPET)"
+					"total": "Total: {{total}} ({{dpet}} DPET)",
+					"apl_entry": {
+						"prepull": "Prepull #{{position}}",
+						"priority": "Priority list #{{position}}",
+						"group": "Group {{group}} › #{{position}}",
+						"step": "Step {{position}}",
+						"open_hint": "Click to open this line in Rotation",
+						"changed_hint": "The rotation has changed since this run"
+					}
 				},
 				"delay_tooltip": "Auto delayed by {{delay}}, was ready at {{readyAt}}",
 				"gcd_tooltip": "{{spell}} — {{gcd}}s GCD ({{start}}s → {{end}}s)",
@@ -3708,6 +3717,10 @@
 				"tps": {
 					"label": "TPS",
 					"tooltip": "Threat Per Second"
+				},
+				"apm": {
+					"label": "APM",
+					"tooltip": "Actions Per Minute: the spells, abilities and items the rotation uses by hand per minute, plus the walks the rotation or the encounter starts. Abilities that queue for the next swing, such as Heroic Strike, count once when pressed. Procs, auto attacks, walks a spell such as Charge starts, and pets are not counted."
 				},
 				"dtps": {
 					"label": "DTPS",

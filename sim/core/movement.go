@@ -46,7 +46,12 @@ func (unit *Unit) initMovement() {
 	})
 }
 
+// A walk a spell or a pet's own logic causes, e.g. Charge's.
 func (unit *Unit) MoveTo(moveRange float64, sim *Simulation) {
+	unit.moveTo(moveRange, sim, false)
+}
+
+func (unit *Unit) moveTo(moveRange float64, sim *Simulation, byHand bool) {
 	if moveRange == unit.DistanceFromTarget {
 		return
 	}
@@ -54,16 +59,17 @@ func (unit *Unit) MoveTo(moveRange float64, sim *Simulation) {
 	unit.UpdatePosition(sim, false)
 	moveDistance := moveRange - unit.DistanceFromTarget
 	timeToMove := time.Duration(math.Abs(moveDistance)/unit.GetMovementSpeed()*1000) * time.Millisecond
-	registerMovementAction(unit, sim, unit.GetMovementSpeed()*TernaryFloat64(moveDistance < 0, -1., 1.), sim.CurrentTime+timeToMove, moveDistance)
+	registerMovementAction(unit, sim, unit.GetMovementSpeed()*TernaryFloat64(moveDistance < 0, -1., 1.), sim.CurrentTime+timeToMove, moveDistance, byHand)
 }
 
+// A timed walk the player starts: the rotation's Move Duration or the encounter's movement.
 func (unit *Unit) MoveDuration(duration time.Duration, sim *Simulation) {
 	if duration == 0 {
 		return
 	}
 
 	unit.UpdatePosition(sim, false)
-	registerMovementAction(unit, sim, 0., sim.CurrentTime+duration, 0)
+	registerMovementAction(unit, sim, 0., sim.CurrentTime+duration, 0, true)
 }
 
 func (unit *Unit) UpdatePosition(sim *Simulation, isFinal bool) {
@@ -113,11 +119,14 @@ func (unit *Unit) FinalizeMovement(sim *Simulation) {
 	unit.OnMovement(sim, unit.DistanceFromTarget, MovementEnd)
 }
 
-func registerMovementAction(unit *Unit, sim *Simulation, speed float64, endTime time.Duration, moveDistance float64) {
+func registerMovementAction(unit *Unit, sim *Simulation, speed float64, endTime time.Duration, moveDistance float64, byHand bool) {
 	if unit.movementAction != nil {
 		unit.movementAction.Cancel(sim)
 	} else {
-		unit.moveSpell.Cast(sim, unit.CurrentTarget)
+		// A walk by hand from standing is one press. Turning a walk under way is none.
+		if unit.moveSpell.Cast(sim, unit.CurrentTarget) && byHand {
+			unit.moveSpell.CountManualCast(unit.CurrentTarget)
+		}
 	}
 
 	movementAction := MovementAction{

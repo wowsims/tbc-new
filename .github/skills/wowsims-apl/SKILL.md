@@ -69,6 +69,16 @@ again, which `TestLLMTextIsCurrent` checks against the protos.
   pruned lines included. Every other major cooldown, racials included, fires only through Autocast Other Cooldowns. A
   rotation without it never casts them. A hidden row is never built, so it names nothing. To keep a cooldown out of
   Autocast Other Cooldowns, name it in a visible row: a visible `cast x if false` is pruned and still names it.
+- **With the combat log on, a `Casting` line of a rotation cast ends with ` APL: <path>`.** The path joins segments with
+  a spaced `>`. Every number is a 1-based config position that counts hidden rows. The segments are `prepull N`,
+  `priority N`, `group G.N` and `step N`. In `group G.N`, G is the group's index in the rotation's groups and N is the
+  action's index in it. `step N` is a step inside a Sequence or Strict Sequence. `assignEntryPaths`
+  (`sim/core/apl_entry_path.go`) builds the paths, `aplEntrySuffix` (`sim/core/spell_queueing.go`) writes them and
+  `parseAplEntryPath` (`ui/sim/proto/combat_log/apl_entry_path.ts`) reads them. Auto and Simple rotations, pets and boss
+  AI log none. A queued spell and a next-swing attack carry the entry path of the press that queued them.
+- **If a class action casts its own spells, cast them with `CastForRotation`** (`sim/core/spell_queueing.go`), as the
+  feral druids' optimal rotations do. A plain `Cast` counts no press and names no entry path. If a spell is pressed
+  through another one, credit the press with `CountManualCast`.
 
 ## Presets
 

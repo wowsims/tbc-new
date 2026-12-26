@@ -62,6 +62,9 @@ type APLRotation struct {
 	// Used to override MCD restrictions within sequences.
 	inSequence bool
 
+	// The path of the entry whose action is running, kept only while the sim logs. It is empty outside one.
+	runningEntryPath string
+
 	// The priority list line a look is at, or -1 while a controlling action decides the look.
 	lookLine int
 
@@ -93,6 +96,7 @@ type APLGroup struct {
 	variables    map[string]*proto.APLValue
 	referencedBy *APLActionGroupReference
 	holder       *APLGroup // The group that reference sits in, nil for one in the prepull or priority list.
+	configIdx    int       // The group's index in the config's groups, shared by its copies.
 }
 
 // Whether the group, or one it sits in, has the name. False for no group.
@@ -249,6 +253,7 @@ func (unit *Unit) newAPLRotation(config *proto.APLRotation) *APLRotation {
 		group := &APLGroup{
 			name:      groupConfig.Name,
 			variables: make(map[string]*proto.APLValue),
+			configIdx: slices.Index(config.Groups, groupConfig),
 		}
 
 		for _, varConfig := range groupConfig.Variables {
@@ -369,6 +374,8 @@ func (unit *Unit) newAPLRotation(config *proto.APLRotation) *APLRotation {
 
 		rotation.warnOnPrepullSwapWithoutMain()
 	}
+
+	rotation.assignEntryPaths(config)
 
 	return rotation
 }
@@ -692,6 +699,7 @@ func (rot *APLRotation) allPrepullActions() []*APLAction {
 func (rot *APLRotation) reset(sim *Simulation) {
 	rot.controllingActions = rot.controllingActions[:0]
 	rot.inLoop = false
+	rot.runningEntryPath = ""
 	rot.interruptChannelIf = nil
 	rot.allowChannelRecastOnInterrupt = false
 	rot.lastPrepullWarnings = nil

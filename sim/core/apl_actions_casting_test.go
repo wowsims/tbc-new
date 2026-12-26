@@ -212,3 +212,69 @@ func TestStrictMultidotStopsWhenItsConditionTurnsFalse(t *testing.T) {
 		})
 	}
 }
+
+// A manual cast is a button press by the rotation. A spell that another spell casts keeps its own casts
+// but adds no press.
+func TestManualCastsCountOnlyWhatTheRotationPresses(t *testing.T) {
+	const pressedID, triggeredID = 910105, 910106
+	var pressed, triggered *Spell
+	st := newSchedTest(func(_ *schedTest, char *Character) {
+		triggered = char.RegisterSpell(SpellConfig{
+			SpellID:      triggeredID,
+			Flags:        SpellFlagPassiveSpell | SpellFlagProc,
+			ApplyEffects: func(*Simulation, *Unit, *Spell) {},
+		})
+		pressed = char.RegisterSpell(SpellConfig{
+			SpellID: pressedID,
+			Flags:   SpellFlagAPL,
+			Cast:    CastConfig{DefaultCast: Cast{GCD: GCDDefault}},
+			ApplyEffects: func(sim *Simulation, target *Unit, _ *Spell) {
+				triggered.Cast(sim, target)
+			},
+		})
+	})
+
+	st.start(st.castOf(pressed))
+	st.runUntil(10 * time.Second)
+
+	unit := st.fw.CurrentTarget.UnitIndex
+	got, trig := pressed.SpellMetrics[unit], triggered.SpellMetrics[unit]
+	if got.Casts == 0 || got.ManualCasts != got.Casts {
+		t.Errorf("pressed spell: ManualCasts = %d, Casts = %d, want both equal and above 0", got.ManualCasts, got.Casts)
+	}
+	if trig.Casts != got.Casts || trig.ManualCasts != 0 {
+		t.Errorf("triggered spell: ManualCasts = %d, Casts = %d, want 0 and %d", trig.ManualCasts, trig.Casts, got.Casts)
+	}
+}
+
+// A walk the rotation sets off from standing is one press of the move. A walk a spell starts, such as Charge,
+// and a turn of a walk under way add none, though the first walk and the spell's own are both casts.
+func TestManualCastsCountTheMovesTheRotationStarts(t *testing.T) {
+	st := newSchedTest(func(*schedTest, *Character) {})
+	st.start()
+	move := st.rot.newActionMove(&proto.APLActionMove{RangeFromTarget: constValue("20")})
+	moveFor := st.rot.newActionMoveDuration(&proto.APLActionMoveDuration{Duration: constValue("2s")})
+	metrics := func() SpellMetrics { return st.fw.moveSpell.SpellMetrics[st.fw.CurrentTarget.UnitIndex] }
+
+	move.Execute(st.sim)
+	if got := metrics(); got.ManualCasts != 1 || got.Casts != 1 {
+		t.Errorf("a Move from standing: ManualCasts = %d, Casts = %d, want 1 and 1", got.ManualCasts, got.Casts)
+	}
+
+	moveFor.Execute(st.sim)
+	if got := metrics(); got.ManualCasts != 1 || got.Casts != 1 {
+		t.Errorf("a MoveDuration that turns the walk under way: ManualCasts = %d, Casts = %d, want 1 and 1", got.ManualCasts, got.Casts)
+	}
+
+	st.fw.FinalizeMovement(st.sim)
+	st.fw.MoveTo(5, st.sim)
+	if got := metrics(); got.ManualCasts != 1 || got.Casts != 2 {
+		t.Errorf("a walk a spell starts: ManualCasts = %d, Casts = %d, want 1 and 2", got.ManualCasts, got.Casts)
+	}
+
+	st.fw.FinalizeMovement(st.sim)
+	moveFor.Execute(st.sim)
+	if got := metrics(); got.ManualCasts != 2 || got.Casts != 3 {
+		t.Errorf("a MoveDuration from standing: ManualCasts = %d, Casts = %d, want 2 and 3", got.ManualCasts, got.Casts)
+	}
+}

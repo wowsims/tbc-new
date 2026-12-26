@@ -90,7 +90,7 @@ func (cat *FeralDruid) shift(sim *core.Simulation) bool {
 	if !cat.GCD.IsReady(sim) {
 		return true
 	}
-	return cat.CatForm.Cast(sim, nil)
+	return cat.CatForm.CastForRotation(sim, nil)
 }
 
 func (cat *FeralDruid) doRotation(sim *core.Simulation) bool {
@@ -110,7 +110,7 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) bool {
 
 	// If we're out of form always shift back in.
 	if !cat.InForm(druid.Cat) {
-		return cat.CatForm.Cast(sim, nil)
+		return cat.CatForm.CastForRotation(sim, nil)
 	}
 
 	// If we previously decided to shift, execute now after input delay.
@@ -125,7 +125,7 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) bool {
 		cat.FaerieFireAuras != nil &&
 		!cat.FaerieFireAuras.Get(cat.CurrentTarget).IsActive() &&
 		cat.FaerieFireFeral.CanCast(sim, cat.CurrentTarget) {
-		return cat.FaerieFireFeral.Cast(sim, cat.CurrentTarget)
+		return cat.FaerieFireFeral.CastForRotation(sim, cat.CurrentTarget)
 	}
 
 	energy := cat.CurrentEnergy()
@@ -192,19 +192,19 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) bool {
 	if oom {
 		// No-shift rotation when OOM.
 		if ripNow && (energy >= ripCost || omenProc) {
-			return cat.Rip.Cast(sim, cat.CurrentTarget)
+			return cat.Rip.CastForRotation(sim, cat.CurrentTarget)
 		} else if mangleNow && (energy >= mangleCost || omenProc) {
-			return cat.MangleCat.Cast(sim, cat.CurrentTarget)
+			return cat.MangleCat.CastForRotation(sim, cat.CurrentTarget)
 		} else if biteNow && (energy >= biteCost || omenProc) {
-			return cat.FerociousBite.Cast(sim, cat.CurrentTarget)
+			return cat.FerociousBite.CastForRotation(sim, cat.CurrentTarget)
 		} else if energy >= shredCost || omenProc {
-			return cat.Shred.Cast(sim, cat.CurrentTarget)
+			return cat.Shred.CastForRotation(sim, cat.CurrentTarget)
 		}
 	} else if energy < 10 {
 		cat.shift(sim)
 	} else if ripNow {
 		if energy >= ripCost || omenProc {
-			cat.Rip.Cast(sim, cat.CurrentTarget)
+			cat.Rip.CastForRotation(sim, cat.CurrentTarget)
 			cat.waitingForTick = false
 		} else if timeToNextTick > MaxWaitTime {
 			cat.shift(sim)
@@ -215,10 +215,10 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) bool {
 			cutoffMod = 0.0
 		}
 		if energy >= shredCost+15.0+cutoffMod || (energy >= 15+cutoffMod && omenProc) {
-			return cat.Shred.Cast(sim, cat.CurrentTarget)
+			return cat.Shred.CastForRotation(sim, cat.CurrentTarget)
 		}
 		if energy >= biteCost {
-			return cat.FerociousBite.Cast(sim, cat.CurrentTarget)
+			return cat.FerociousBite.CastForRotation(sim, cat.CurrentTarget)
 		}
 		wait := false
 		if energy >= 22 && biteBeforeRip && !biteBeforeRipNext {
@@ -239,24 +239,24 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) bool {
 		timeToNextTick > cat.ReactionTime &&
 		!omenProc &&
 		cp >= BiteTrickCP {
-		return cat.FerociousBite.Cast(sim, cat.CurrentTarget)
+		return cat.FerociousBite.CastForRotation(sim, cat.CurrentTarget)
 	} else if energy >= biteCost && energy < mangleCost &&
 		rotation.UseRakeTrick &&
 		timeToNextTick > time.Second+cat.ReactionTime &&
 		!rakeDebuff &&
 		!omenProc {
-		return cat.Rake.Cast(sim, cat.CurrentTarget)
+		return cat.Rake.CastForRotation(sim, cat.CurrentTarget)
 	} else if mangleNow {
 		if energy < mangleCost-20 && !ripNext {
 			cat.shift(sim)
 		} else if energy >= mangleCost || omenProc {
-			return cat.MangleCat.Cast(sim, cat.CurrentTarget)
+			return cat.MangleCat.CastForRotation(sim, cat.CurrentTarget)
 		} else if timeToNextTick > MaxWaitTime {
 			cat.shift(sim)
 		}
 	} else if energy >= 22 {
 		if omenProc {
-			return cat.Shred.Cast(sim, cat.CurrentTarget)
+			return cat.Shred.CastForRotation(sim, cat.CurrentTarget)
 		}
 		// Mangle trick: if energy is in range to fit two Mangles instead of
 		// Shred + shift on the current cycle (relevant for no-Wolfshead rotations).
@@ -264,13 +264,13 @@ func (cat *FeralDruid) doRotation(sim *core.Simulation) bool {
 			timeToNextTick <= time.Second &&
 			rotation.UseMangleTrick &&
 			(!rotation.UseRakeTrick || mangleCost == 35) {
-			return cat.MangleCat.Cast(sim, cat.CurrentTarget)
+			return cat.MangleCat.CastForRotation(sim, cat.CurrentTarget)
 		}
 		if energy >= shredCost {
-			return cat.Shred.Cast(sim, cat.CurrentTarget)
+			return cat.Shred.CastForRotation(sim, cat.CurrentTarget)
 		}
 		if cat.MangleCat != nil && energy >= mangleCost && timeToNextTick > time.Second+cat.ReactionTime {
-			return cat.MangleCat.Cast(sim, cat.CurrentTarget)
+			return cat.MangleCat.CastForRotation(sim, cat.CurrentTarget)
 		}
 		if timeToNextTick > MaxWaitTime {
 			cat.shift(sim)

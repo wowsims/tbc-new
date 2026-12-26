@@ -19,6 +19,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } fro
 
 import { trackEvent } from '../../../../tracking/utils';
 import { GroupRanksContext } from '../../context/GroupRanksContext';
+import { ShowApmBreakdownContext } from '../../context/ShowApmBreakdownContext';
 import { NAMES_SHOWN, ShowNamesContext } from '../../context/ShowNamesContext';
 import { useSimResult } from '../../hooks/useSimResult';
 import type { SimResultsManager } from '../../model/results_manager';
@@ -39,6 +40,7 @@ import { DEFAULT_DETAILED_RESULTS_TAB, DETAILED_RESULTS_TABS, type DetailedResul
 
 // The viewer's choice, shared by every spec page.
 const GROUP_RANKS_STORAGE_KEY = `${LOCAL_STORAGE_PREFIX}_results-group-ranks.v1`;
+const SHOW_APM_BREAKDOWN_STORAGE_KEY = `${LOCAL_STORAGE_PREFIX}_results-show-apm-breakdown.v1`;
 // Below `lg` the metrics tables show only the icons until a Name header folds the names out, in every table at once.
 const SHOW_NAMES_STORAGE_KEY = `${LOCAL_STORAGE_PREFIX}_results-show-names.v1`;
 
@@ -57,6 +59,9 @@ export interface DetailedResultsViewProps {
 	/** Whether the tables of the tabs marked `groupsRanks` join the ranks of a spell under one row. */
 	groupRanks: boolean;
 	onGroupRanksChange: (groupRanks: boolean) => void;
+	/** Whether the tables of the tabs marked `breaksDownApm` list only the player's presses, which APM counts. */
+	showApmBreakdown: boolean;
+	onShowApmBreakdownChange: (showApmBreakdown: boolean) => void;
 	/** One `DetailedResultsPane` per tab, its value the tab's id. */
 	children: ReactNode;
 }
@@ -73,6 +78,8 @@ export const DetailedResultsView = ({
 	targetPicker,
 	groupRanks,
 	onGroupRanksChange,
+	showApmBreakdown,
+	onShowApmBreakdownChange,
 	children,
 }: DetailedResultsViewProps) => {
 	const { ref: toolbarRef, stuck, className: stickyToolbarClassName } = useStickyToolbar<HTMLDivElement>();
@@ -110,6 +117,16 @@ export const DetailedResultsView = ({
 										onChange={onGroupRanksChange}
 									/>
 								)}
+								{activeTab?.breaksDownApm && (
+									<BooleanPicker
+										id="results-show-apm-breakdown"
+										className="ml-4 group-data-no-results/dr:hidden"
+										label={i18n.t('results_tab.details.show_apm_breakdown')}
+										layout="inline"
+										value={showApmBreakdown}
+										onChange={onShowApmBreakdownChange}
+									/>
+								)}
 							</div>
 							<div className="min-h-0 grow" />
 							<DetailedResultsTabs tabs={tabs} />
@@ -123,7 +140,9 @@ export const DetailedResultsView = ({
 							className="col-start-1 row-start-1 flex items-center justify-center p-6 text-base opacity-100 transition-opacity duration-150 ease-linear group-not-data-no-results/dr:hidden">
 							{i18n.t('results_tab.details.no_results')}
 						</div>
-						<GroupRanksContext.Provider value={groupRanks}>{children}</GroupRanksContext.Provider>
+						<GroupRanksContext.Provider value={groupRanks}>
+							<ShowApmBreakdownContext.Provider value={showApmBreakdown}>{children}</ShowApmBreakdownContext.Provider>
+						</GroupRanksContext.Provider>
 					</TabPanels>
 				</Tabs.Root>
 			</DrStickySlotContext.Provider>
@@ -159,6 +178,7 @@ export const DetailedResults = ({ resultsManager }: DetailedResultsProps) => {
 	const [deathDisabled, setDeathDisabled] = useState(true);
 	const [target, setTarget] = useState(ALL_UNITS);
 	const [groupRanks, setGroupRanks] = useLocalStorageState(GROUP_RANKS_STORAGE_KEY, parseFlag, () => true);
+	const [showApmBreakdown, setShowApmBreakdown] = useLocalStorageState(SHOW_APM_BREAKDOWN_STORAGE_KEY, parseFlag, () => false);
 	const [showNames, setShowNames] = useLocalStorageState(SHOW_NAMES_STORAGE_KEY, parseFlag, () => false);
 	const wide = useWideLayout();
 	const hasResults = useSimResult() !== null;
@@ -291,7 +311,9 @@ export const DetailedResults = ({ resultsManager }: DetailedResultsProps) => {
 					/>
 				}
 				groupRanks={groupRanks}
-				onGroupRanksChange={setGroupRanks}>
+				onGroupRanksChange={setGroupRanks}
+				showApmBreakdown={showApmBreakdown}
+				onShowApmBreakdownChange={setShowApmBreakdown}>
 				{showDamage && (
 					<DetailedResultsPane id="damageTab" className="[&_.ui-metrics-table]:text-xs" topline histogram>
 						<DamageMetricsTable />

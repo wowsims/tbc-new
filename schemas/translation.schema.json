@@ -9869,6 +9869,9 @@
 						"group_ranks": {
 							"type": "string"
 						},
+						"show_apm_breakdown": {
+							"type": "string"
+						},
 						"show_names": {
 							"type": "string"
 						},
@@ -10051,10 +10054,45 @@
 										},
 										"total": {
 											"type": "string"
+										},
+										"apl_entry": {
+											"type": "object",
+											"properties": {
+												"prepull": {
+													"type": "string"
+												},
+												"priority": {
+													"type": "string"
+												},
+												"group": {
+													"type": "string"
+												},
+												"step": {
+													"type": "string"
+												},
+												"open_hint": {
+													"type": "string"
+												},
+												"changed_hint": {
+													"type": "string"
+												}
+											},
+											"required": ["prepull", "priority", "group", "step", "open_hint", "changed_hint"],
+											"additionalProperties": false
 										}
 									},
 									"additionalProperties": false,
-									"required": ["window", "cancelled", "cast_and_gcd_time", "gcd_time", "travel_time", "stack_at", "stack_range", "total"]
+									"required": [
+										"window",
+										"cancelled",
+										"cast_and_gcd_time",
+										"gcd_time",
+										"travel_time",
+										"stack_at",
+										"stack_range",
+										"total",
+										"apl_entry"
+									]
 								},
 								"delay_tooltip": {
 									"type": "string"
@@ -10858,6 +10896,7 @@
 						"healer_target",
 						"heal_target_number",
 						"group_ranks",
+						"show_apm_breakdown",
 						"show_names",
 						"pets",
 						"damage",
@@ -13201,6 +13240,19 @@
 									"additionalProperties": false,
 									"required": ["label", "tooltip"]
 								},
+								"apm": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip"]
+								},
 								"dtps": {
 									"type": "object",
 									"properties": {
@@ -13294,7 +13346,7 @@
 								}
 							},
 							"additionalProperties": false,
-							"required": ["dps", "hps", "tps", "dtps", "tmi", "cod", "tto", "oom"]
+							"required": ["dps", "hps", "tps", "apm", "dtps", "tmi", "cod", "tto", "oom"]
 						},
 						"stop": {
 							"type": "string"

@@ -334,7 +334,7 @@ func (action *APLActionMove) Execute(sim *Simulation) {
 		action.unit.Log(sim, "[DEBUG] Moving to %.1f yards", moveRange)
 	}
 
-	action.unit.MoveTo(moveRange, sim)
+	action.unit.moveTo(moveRange, sim, true)
 }
 func (action *APLActionMove) String() string {
 	return fmt.Sprintf("Move(%s)", action.moveRange)

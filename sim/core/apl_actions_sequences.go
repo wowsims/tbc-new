@@ -14,21 +14,34 @@ type APLActionSequence struct {
 	name       string
 	subactions []*APLAction
 	curIdx     int
+
+	subactionIdx []int // Each step's index in the config's actions.
+}
+
+// Builds the steps that parse, each with its index in the config's actions.
+func (rot *APLRotation) newSequenceSteps(configs []*proto.APLAction) ([]*APLAction, []int) {
+	var steps []*APLAction
+	var stepIdx []int
+	for i, config := range configs {
+		if step := rot.newAPLAction(config); step != nil {
+			steps = append(steps, step)
+			stepIdx = append(stepIdx, i)
+		}
+	}
+	return steps, stepIdx
 }
 
 func (rot *APLRotation) newActionSequence(config *proto.APLActionSequence) APLActionImpl {
-	subactions := MapSlice(config.Actions, func(action *proto.APLAction) *APLAction {
-		return rot.newAPLAction(action)
-	})
-	subactions = FilterSlice(subactions, func(action *APLAction) bool { return action != nil })
+	subactions, subactionIdx := rot.newSequenceSteps(config.Actions)
 	if len(subactions) == 0 {
 		return nil
 	}
 
 	return &APLActionSequence{
-		unit:       rot.unit,
-		name:       config.Name,
-		subactions: subactions,
+		unit:         rot.unit,
+		name:         config.Name,
+		subactions:   subactions,
+		subactionIdx: subactionIdx,
 	}
 }
 func (action *APLActionSequence) GetInnerActions() []*APLAction {
@@ -134,6 +147,7 @@ type APLActionStrictSequence struct {
 	subactions []*APLAction
 	curIdx     int
 
+	subactionIdx    []int // Each step's index in the config's actions.
 	subactionSpells []*Spell
 
 	// The queue action currently hooked to advance this sequence, and the callback it replaced.
@@ -144,17 +158,15 @@ type APLActionStrictSequence struct {
 }
 
 func (rot *APLRotation) newActionStrictSequence(config *proto.APLActionStrictSequence) APLActionImpl {
-	subactions := MapSlice(config.Actions, func(action *proto.APLAction) *APLAction {
-		return rot.newAPLAction(action)
-	})
-	subactions = FilterSlice(subactions, func(action *APLAction) bool { return action != nil })
+	subactions, subactionIdx := rot.newSequenceSteps(config.Actions)
 	if len(subactions) == 0 {
 		return nil
 	}
 
 	return &APLActionStrictSequence{
-		unit:       rot.unit,
-		subactions: subactions,
+		unit:         rot.unit,
+		subactions:   subactions,
+		subactionIdx: subactionIdx,
 	}
 }
 func (action *APLActionStrictSequence) GetInnerActions() []*APLAction {

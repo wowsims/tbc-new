@@ -41,6 +41,7 @@ const player = {
 	tto: dist(30, 3),
 	chanceOfDeath: dist(1, 0.1),
 	secondsOomAvg: 0,
+	actionsPerMinute: () => 42,
 };
 
 let store: ReturnType<typeof createSimStore>;

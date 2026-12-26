@@ -53,5 +53,7 @@ func (hunter *Hunter) TryRaptorStrike(sim *core.Simulation, mhSwingSpell *core.S
 		return mhSwingSpell
 	}
 
+	// The hunter keeps it queued by hand for every swing it is ready at, so each one is a press.
+	hunter.RaptorStrike.CountManualCast(hunter.CurrentTarget)
 	return hunter.RaptorStrike
 }

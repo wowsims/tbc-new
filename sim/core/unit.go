@@ -215,6 +215,11 @@ type Unit struct {
 	// Data about the most recently queued spell, otherwise nil.
 	QueuedSpell *QueuedSpell
 
+	// The spell the rotation or a major cooldown is casting, until its Cast returns. Procs never set it.
+	rotationCast *Spell
+	// The path of the APL entry the rotation cast runs for, set only while the sim logs and until its Cast returns.
+	rotationCastEntryPath string
+
 	// Used for reacting to mastery stat changes
 	OnMasteryStatChanged []OnMasteryStatChanged
 

@@ -1,4 +1,10 @@
+import type { AplRun } from '@features/apl/model/apl_entry';
+import { type AplRevealRequest, aplReveals } from '@features/apl/model/reveal';
+import { TabActivationContext } from '@features/hooks/useActivateTab';
+import type { RowItem } from '@features/results/model/timeline/rotation';
+import { APLListItem, APLRotation } from '@generated/proto/apl';
 import { SimHostProvider } from '@sim/context/SimHostContext';
+import type { AplEntryPath } from '@sim/proto/combat_log';
 import { fakeHost } from '@testing/sim/fake_host';
 import { mockSubscriptions } from '@testing/sim/subscriptions';
 import { castItem, castRow, rotationModel } from '@testing/timeline_rotation';
@@ -6,7 +12,7 @@ import { act, fireEvent, render } from '@testing-library/react';
 import { PortalContainerContext } from '@ui-kit/hooks/usePortalContainer';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DrStickySlotContext } from '../../DetailedResults/context/DrStickySlotContext';
 import { RotationTrack } from './RotationTrack';
@@ -16,7 +22,11 @@ vi.mock('@sim/state/subscriptions', async () => mockSubscriptions());
 // The row icon runs `useActionId`; letting it run here would put an icon fetch behind every row.
 vi.mock('./RotationRowIcon', () => ({ RotationRowIcon: () => <a data-testid="rotation-row-icon" /> }));
 
+// The player's rotation, unchanged since the run in the cases that click a cast.
+const ROTATION = APLRotation.create({ priorityList: [APLListItem.create(), APLListItem.create(), APLListItem.create()] });
+
 const host = fakeHost({
+	player: { aplRotation: ROTATION },
 	sim: { getShowDamageMetrics: () => true, getShowThreatMetrics: () => true, getShowHealingMetrics: () => true } as never,
 });
 
@@ -58,24 +68,28 @@ const settle = async () => {
 	}
 };
 
+const activateTab = vi.fn();
+
 const Wrapper = ({ children }: { children: ReactNode }) => {
 	const [slot, setSlot] = useState<HTMLDivElement | null>(null);
 	const [portal, setPortal] = useState<HTMLDivElement | null>(null);
 	return (
 		<SimHostProvider host={host}>
-			<div data-testid="dr-sticky-slot" ref={setSlot} />
-			<PortalContainerContext value={portal}>
-				<DrStickySlotContext.Provider value={slot}>{children}</DrStickySlotContext.Provider>
-			</PortalContainerContext>
-			<div data-testid="test-portal" ref={setPortal} />
+			<TabActivationContext.Provider value={activateTab}>
+				<div data-testid="dr-sticky-slot" ref={setSlot} />
+				<PortalContainerContext value={portal}>
+					<DrStickySlotContext.Provider value={slot}>{children}</DrStickySlotContext.Provider>
+				</PortalContainerContext>
+				<div data-testid="test-portal" ref={setPortal} />
+			</TabActivationContext.Provider>
 		</SimHostProvider>
 	);
 };
 
-const mount = async (model = MODEL) => {
+const mount = async (model = MODEL, aplRun?: AplRun) => {
 	const view = render(
 		<Wrapper>
-			<RotationTrack model={model} active />
+			<RotationTrack model={model} active aplRun={aplRun} />
 		</Wrapper>,
 	);
 	const scroller = view.container.querySelector<HTMLElement>('[data-testid="rotation-scroller"]')!;
@@ -164,6 +178,67 @@ describe('RotationTrack', () => {
 		fireEvent.mouseOver(container.querySelector('[data-testid="rotation-content"]')!);
 		await settle();
 		expect(getByTestId('test-portal').querySelector('[data-testid="timeline-hover-tooltip"]')).toBeNull();
+	});
+
+	describe('clicking a cast', () => {
+		const ENTRY_PATH: AplEntryPath = [{ kind: 'priority', index: 2 }];
+		const withEntryPath = (start: number, end: number, aplEntryPath: AplEntryPath | null): RowItem => {
+			const item = castItem(start, end) as Extract<RowItem, { kind: 'cast' }>;
+			return { ...item, log: { ...item.log, aplEntryPath } } as RowItem;
+		};
+		const UNPLACED: AplEntryPath = [{ kind: 'priority', index: 7 }];
+		const WITH_ENTRY_PATHS = rotationModel([
+			castRow('cast:a', 'Alpha', [withEntryPath(0, 1, ENTRY_PATH), withEntryPath(2, 3, null), withEntryPath(4, 5, UNPLACED)]),
+		]);
+		const run = (changed: boolean): AplRun => ({ rotation: ROTATION, changedSinceRun: () => changed });
+		const casts = (container: HTMLElement) => container.querySelectorAll('[data-row-key="cast:a"] [data-testid="rotation-item-cast"]');
+		let revealed: Array<AplRevealRequest>;
+		let off: () => void;
+
+		beforeEach(() => {
+			activateTab.mockClear();
+			revealed = [];
+			off = aplReveals.on(request => revealed.push(request));
+		});
+
+		afterEach(() => off());
+
+		it('opens the Rotation tab on the entry that cast it', async () => {
+			const { container } = await mount(WITH_ENTRY_PATHS, run(false));
+
+			fireEvent.click(casts(container)[0]);
+
+			expect(activateTab).toHaveBeenCalledWith('rotation-tab');
+			expect(revealed).toHaveLength(1);
+			expect(revealed[0].item).toBe(ROTATION.priorityList[2]);
+		});
+
+		it('does nothing for a cast no entry launched, a rotation changed since the run, or the end of a pan', async () => {
+			const unchanged = await mount(WITH_ENTRY_PATHS, run(false));
+			fireEvent.click(casts(unchanged.container)[1]);
+
+			const cast = casts(unchanged.container)[0];
+			fireEvent.pointerDown(cast, { button: 0, pointerId: 1, pointerType: 'mouse', clientX: 10, clientY: 10 });
+			fireEvent.pointerMove(cast, { pointerId: 1, clientX: 40, clientY: 10 });
+			fireEvent.pointerUp(cast, { pointerId: 1, clientX: 40, clientY: 10 });
+			fireEvent.click(cast);
+			unchanged.unmount();
+
+			const changed = await mount(WITH_ENTRY_PATHS, run(true));
+			fireEvent.click(casts(changed.container)[0]);
+
+			expect(activateTab).not.toHaveBeenCalled();
+			expect(revealed).toEqual([]);
+		});
+
+		it('does nothing for a cast whose entry the run rotation cannot place, as its tooltip shows none', async () => {
+			const { container } = await mount(WITH_ENTRY_PATHS, run(false));
+
+			fireEvent.click(casts(container)[2]);
+
+			expect(activateTab).not.toHaveBeenCalled();
+			expect(revealed).toEqual([]);
+		});
 	});
 
 	it('gives the portalled ruler row the pane timeline variables, and keeps its zoom in step', async () => {

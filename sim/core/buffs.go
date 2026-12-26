@@ -1399,6 +1399,7 @@ func drumsSpellConfig(character *Character, drum proto.Drums, isExternal bool) S
 
 func DrumsBuff(character *Character, drum proto.Drums) {
 	config := drumsSpellConfig(character, drum, true)
+	config.Flags |= SpellFlagNoMetrics // Another player presses them, as with Bloodlust and Mana Tide Totem.
 	config.Cast = CastConfig{
 		CD: Cooldown{
 			Timer:    character.NewTimer(),

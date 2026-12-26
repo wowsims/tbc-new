@@ -103,6 +103,7 @@ func (druid *Druid) makeMaulQueueSpellAndAura(maulSpell *DruidSpell) *DruidSpell
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			maulSpell.CountManualCast(target)
 			if druid.maulRealismICD.IsReady(sim) {
 				isMaulQueued = true
 				druid.maulRealismICD.Use(sim)

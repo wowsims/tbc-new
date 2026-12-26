@@ -3,6 +3,7 @@ import { MobType, type SpellSchool, Stat } from '@generated/proto/common';
 
 import { ActionId } from '../action_id';
 import { stringToResourceType } from '../names';
+import { parseAplEntryPath } from './apl_entry_path';
 import {
 	AuraLog,
 	AuraStacksLog,
@@ -215,6 +216,7 @@ function buildCastBeganLog(log: PendingLog, match: RegExpExecArray): CastBeganLo
 	out.castTime = parseDuration(match[3], match[4]);
 	out.gcd = parseDuration(match[5], match[6]);
 	out.effectiveTime = parseDuration(match[7], match[8]);
+	out.aplEntryPath = match[9] ? parseAplEntryPath(match[9]) : null;
 	return out;
 }
 
@@ -358,7 +360,7 @@ const LOG_MATCHERS: Array<LogMatcher> = [
 	},
 	{
 		guard: ['Casting '],
-		regex: /Casting (.*) \(Cost = (\d+\.?\d*), Cast Time = (\d+\.?\d*)(m?s), GCD = (\d+\.?\d*)(m?s), Effective Time = (\d+\.?\d*)(m?s)\)/,
+		regex: /Casting (.*) \(Cost = (\d+\.?\d*), Cast Time = (\d+\.?\d*)(m?s), GCD = (\d+\.?\d*)(m?s), Effective Time = (\d+\.?\d*)(m?s)\)(?: APL: (.+))?/,
 		idString: match => match[1],
 		build: (log, match) => buildCastBeganLog(log, match),
 	},

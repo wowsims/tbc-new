@@ -43,7 +43,7 @@ export const HealthLost: Story = { args: { log: resourceLog(20, 4200, 3350, { re
 
 export const CastBegan: Story = {
 	args: {
-		log: { ...base, kind: 'cast-began', manaCost: 0, castTime: 0, gcd: 1.5, effectiveTime: 1.5 } satisfies CastBeganLog as CombatLog,
+		log: { ...base, kind: 'cast-began', manaCost: 0, castTime: 0, gcd: 1.5, effectiveTime: 1.5, aplEntryPath: null } satisfies CastBeganLog as CombatLog,
 	},
 };
 

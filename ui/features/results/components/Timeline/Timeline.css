@@ -43,8 +43,13 @@
 	}
 
 	/* All of the viewport but the 8px useHoverTooltip keeps clear at each edge. */
+	.ui-timeline-hover-tooltip,
+	.ui-timeline-tooltip {
+		--tooltip-max-h: calc(100vh - 16px);
+	}
+
 	.ui-timeline-hover-tooltip {
-		@apply pointer-events-none fixed z-tooltip max-h-[calc(100vh-16px)] max-w-[min(94vw,68rem)] overflow-hidden border border-solid border-(--tooltip-border) bg-(--tooltip-bg) px-(--tooltip-body-padding-x) py-(--tooltip-body-padding-y) text-sm text-(--tooltip-body-color);
+		@apply pointer-events-none fixed z-tooltip max-h-(--tooltip-max-h) max-w-[min(94vw,68rem)] overflow-hidden border border-solid border-(--tooltip-border) bg-(--tooltip-bg) px-(--tooltip-body-padding-x) py-(--tooltip-body-padding-y) text-sm text-(--tooltip-body-color);
 		left: calc(var(--tooltip-x, 0) * 1px);
 		top: calc(var(--tooltip-y, 0) * 1px);
 	}
@@ -53,13 +58,30 @@
 		@apply flex max-w-[min(92vw,64rem)] flex-col items-start gap-4;
 
 		/* A flex column, not a grid of auto-fit rows: Firefox gave that grid one row, so every line after the first ran out of the box. */
-		& ul {
+		& ul:not(:where(.ui-timeline-tooltip-apl *)) {
 			@apply m-0 flex list-none flex-col gap-y-1 pl-0;
 		}
 
-		& li {
+		& li:not(:where(.ui-timeline-tooltip-apl *)) {
 			@apply flex items-center gap-2 whitespace-nowrap;
 		}
+
+		/* The hits give way to the APL entry below them, so a cast with many hits still shows its entry. */
+		& .ui-timeline-tooltip-hits {
+			@apply min-h-0 overflow-hidden;
+		}
+	}
+
+	.ui-timeline-hover-tooltip .ui-timeline-tooltip {
+		max-height: calc(var(--tooltip-max-h) - 2 * var(--tooltip-body-padding-y) - 2px);
+	}
+
+	.ui-timeline-tooltip-apl {
+		@apply flex w-[min(40rem,88vw)] shrink-0 flex-col gap-1 border-t border-surface-border pt-2;
+	}
+
+	.ui-timeline-tooltip-apl-preview {
+		@apply border border-surface-border bg-surface-raised p-2;
 	}
 
 	.ui-timeline-tooltip-header {
