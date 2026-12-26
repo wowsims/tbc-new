@@ -408,6 +408,7 @@ var ConsumableDenyList = []int32{
 	23196, // Greater Mark of the Dawn
 	31535, // Bloodboil Poison
 	32762, // Rulkster's Brain Juice
+	35287, // Luminous Bluetail
 	// TODO: check in game which elixir they replace, which their tooltips do not say
 	22192, // Bloodkelp Elixir of Dodging
 	22193, // Bloodkelp Elixir of Resistance

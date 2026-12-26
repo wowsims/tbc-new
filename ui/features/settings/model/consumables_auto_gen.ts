@@ -418,7 +418,6 @@ export const HoneyedHolidayHam = { id: 34410 };
 export const HotAppleCider = { id: 34411 };
 export const SparklingAppleCider = { id: 34412 };
 export const MadAlchemistsPotion = { id: 34440 };
-export const LuminousBluetail = { id: 35287 };
 export const CharredBearKabobs = { id: 35563 };
 export const JuicyBearBurger = { id: 35565 };
 export const PyroblastCinnamonBall = { id: 37582 };

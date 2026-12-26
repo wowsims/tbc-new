@@ -110,7 +110,6 @@ func RegisterPotionsAndConjured() {
 		33934, // Crystal Healing Potion
 		33935, // Crystal Mana Potion
 		34440, // Mad Alchemist's Potion
-		35287, // Luminous Bluetail
 	} {
 		shared.NewSpellDataOnUseConsumable(itemID)
 	}
