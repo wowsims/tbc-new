@@ -754,7 +754,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Reduces the cooldown of your Fade ability by -2.0 sec.
+	// Reduces the cooldown of your Fade ability by 2.0 sec.
 	// https://www.wowhead.com/tbc/spell=18388
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -919,7 +919,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Hamstring Rage cost reduced by -3.0.
+	// Hamstring Rage cost reduced by 3.0.
 	// https://www.wowhead.com/tbc/spell=22778
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -996,7 +996,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Hamstring Rage cost reduced by -3.0.
+	// Hamstring Rage cost reduced by 3.0.
 	// https://www.wowhead.com/tbc/spell=22778
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -1041,7 +1041,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Hamstring Rage cost reduced by -3.0.
+	// Hamstring Rage cost reduced by 3.0.
 	// https://www.wowhead.com/tbc/spell=22778
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -1102,7 +1102,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Hamstring Rage cost reduced by -3.0.
+	// Hamstring Rage cost reduced by 3.0.
 	// https://www.wowhead.com/tbc/spell=22778
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -2099,7 +2099,7 @@ func RegisterAllProcs() {
 	//       With next db run the item will be removed if implemented.
 	//
 	// Infuses you with Arcane energy, causing your next Arcane Shot fired within 10s to detonate at the target.
-	// The Arcane Detonation will deal 15215 damage to enemies near the target.
+	// The Arcane Detonation will deal 215 damage to enemies near the target.
 	// https://www.wowhead.com/tbc/spell=23721
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -2176,7 +2176,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Reduces the cost of your Hamstring ability by -2.0 rage points.
+	// Reduces the cost of your Hamstring ability by 2.0 rage points.
 	// https://www.wowhead.com/tbc/spell=24428
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -2221,7 +2221,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Reduces the cooldown of Counterspell by -2.0 sec.
+	// Reduces the cooldown of Counterspell by 2.0 sec.
 	// https://www.wowhead.com/tbc/spell=24429
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -2266,7 +2266,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Decreases the cooldown of Kick by -0.5 sec.
+	// Decreases the cooldown of Kick by 0.5 sec.
 	// https://www.wowhead.com/tbc/spell=24434
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -2281,7 +2281,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Decreases the cooldown of Feign Death by -2.0 sec.
+	// Decreases the cooldown of Feign Death by 2.0 sec.
 	// https://www.wowhead.com/tbc/spell=24432
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -2326,7 +2326,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Slices the enemy for 15096 Nature damage.
+	// Slices the enemy for 96 Nature damage.
 	// https://www.wowhead.com/tbc/spell=24251
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -2341,7 +2341,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Blasts the enemy with poison for 15093 Nature damage.
+	// Blasts the enemy with poison for 93 Nature damage.
 	// https://www.wowhead.com/tbc/spell=24254
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -3082,7 +3082,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Reduces the cooldown of Reincarnation by -10.0 minutes.
+	// Reduces the cooldown of Reincarnation by 10.0 minutes.
 	// https://www.wowhead.com/tbc/spell=27797
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -3237,7 +3237,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Hamstring Rage cost reduced by -3.0.
+	// Hamstring Rage cost reduced by 3.0.
 	// https://www.wowhead.com/tbc/spell=22778
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -4195,7 +4195,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Reduces the cast time of your Cyclone spell by -0.1 sec.
+	// Reduces the cast time of your Cyclone spell by 0.1 sec.
 	// https://www.wowhead.com/tbc/spell=33830
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -4210,7 +4210,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Reduces the cast time of your Cyclone spell by -0.1 sec.
+	// Reduces the cast time of your Cyclone spell by 0.1 sec.
 	// https://www.wowhead.com/tbc/spell=33830
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -4392,7 +4392,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Reduces the cast time of your Cyclone spell by -0.1 sec.
+	// Reduces the cast time of your Cyclone spell by 0.1 sec.
 	// https://www.wowhead.com/tbc/spell=33830
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -4528,7 +4528,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Reduces the cast time of your Cyclone spell by -0.1 sec.
+	// Reduces the cast time of your Cyclone spell by 0.1 sec.
 	// https://www.wowhead.com/tbc/spell=33830
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -4543,7 +4543,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Reduces the cast time of your Cyclone spell by -0.1 sec.
+	// Reduces the cast time of your Cyclone spell by 0.1 sec.
 	// https://www.wowhead.com/tbc/spell=33830
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -4694,7 +4694,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Reduces the cast time of your Cyclone spell by -0.1 sec.
+	// Reduces the cast time of your Cyclone spell by 0.1 sec.
 	// https://www.wowhead.com/tbc/spell=33830
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -5121,7 +5121,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Reduces the cast time of your Cyclone spell by -0.1 sec.
+	// Reduces the cast time of your Cyclone spell by 0.1 sec.
 	// https://www.wowhead.com/tbc/spell=33830
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -5166,7 +5166,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Reduces the cast time of your Cyclone spell by -0.1 sec.
+	// Reduces the cast time of your Cyclone spell by 0.1 sec.
 	// https://www.wowhead.com/tbc/spell=33830
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -5181,7 +5181,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Reduces the cast time of your Cyclone spell by -0.1 sec.
+	// Reduces the cast time of your Cyclone spell by 0.1 sec.
 	// https://www.wowhead.com/tbc/spell=33830
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -5316,7 +5316,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Reduces the cast time of your Cyclone spell by -0.1 sec.
+	// Reduces the cast time of your Cyclone spell by 0.1 sec.
 	// https://www.wowhead.com/tbc/spell=33830
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -5361,7 +5361,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Reduces the cast time of your Cyclone spell by -0.1 sec.
+	// Reduces the cast time of your Cyclone spell by 0.1 sec.
 	// https://www.wowhead.com/tbc/spell=33830
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -5527,7 +5527,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Reduces the cast time of your Cyclone spell by -0.1 sec.
+	// Reduces the cast time of your Cyclone spell by 0.1 sec.
 	// https://www.wowhead.com/tbc/spell=33830
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -5602,7 +5602,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Reduces the cast time of your Cyclone spell by -0.1 sec.
+	// Reduces the cast time of your Cyclone spell by 0.1 sec.
 	// https://www.wowhead.com/tbc/spell=33830
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -5617,7 +5617,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Reduces the cast time of your Cyclone spell by -0.1 sec.
+	// Reduces the cast time of your Cyclone spell by 0.1 sec.
 	// https://www.wowhead.com/tbc/spell=33830
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -5648,7 +5648,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Reduces the cast time of your Cyclone spell by -0.1 sec.
+	// Reduces the cast time of your Cyclone spell by 0.1 sec.
 	// https://www.wowhead.com/tbc/spell=33830
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -6028,7 +6028,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Reduces the cast time of your Cyclone spell by -0.1 sec.
+	// Reduces the cast time of your Cyclone spell by 0.1 sec.
 	// https://www.wowhead.com/tbc/spell=33830
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -6194,7 +6194,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Reduces the cast time of your Cyclone spell by -0.1 sec.
+	// Reduces the cast time of your Cyclone spell by 0.1 sec.
 	// https://www.wowhead.com/tbc/spell=33830
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -6635,7 +6635,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Reduces the cast time of your Cyclone spell by -0.1 sec.
+	// Reduces the cast time of your Cyclone spell by 0.1 sec.
 	// https://www.wowhead.com/tbc/spell=33830
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -6861,7 +6861,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Reduces the cast time of your Cyclone spell by -0.1 sec.
+	// Reduces the cast time of your Cyclone spell by 0.1 sec.
 	// https://www.wowhead.com/tbc/spell=33830
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -6951,7 +6951,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Reduces the cast time of your Cyclone spell by -0.1 sec.
+	// Reduces the cast time of your Cyclone spell by 0.1 sec.
 	// https://www.wowhead.com/tbc/spell=33830
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -6966,7 +6966,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Reduces the cast time of your Cyclone spell by -0.1 sec.
+	// Reduces the cast time of your Cyclone spell by 0.1 sec.
 	// https://www.wowhead.com/tbc/spell=33830
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,
@@ -6998,7 +6998,7 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Reduces the cast time of your Cyclone spell by -0.1 sec.
+	// Reduces the cast time of your Cyclone spell by 0.1 sec.
 	// https://www.wowhead.com/tbc/spell=33830
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
 	//	Callback:           core.CallbackEmpty,

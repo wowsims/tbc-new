@@ -49,6 +49,42 @@ func Test_WhenGivenDurationLongerThan2Hours_ThenRnderHrs(t *testing.T) {
 	)
 }
 
+// Uppercase $H is the proc chance as much as lowercase $h.
+func Test_WhenUppercaseProcChanceGiven_ThenRenderTheChance(t *testing.T) {
+	provider := fixtureProvider(
+		fixtureRow{spell: dbc.Spell{ID: 101, ProcChance: 5, ProcCategoryRecovery: 10000}},
+		fixtureRow{spell: dbc.Spell{ID: 102, Duration: 3000}},
+	)
+	renderTooltipTest(t, provider, 101,
+		"When struck in combat has a $H% chance to make you invulnerable to melee damage for $102d. This effect can only occur once every $proccooldown sec.",
+		"When struck in combat has a 5% chance to make you invulnerable to melee damage for 3s. This effect can only occur once every 10 sec.",
+	)
+}
+
+// A reference into another spell renders the amount that spell states, with no spell power on top.
+func Test_WhenOtherSpellsDamageReferenced_ThenRenderItsStatedAmount(t *testing.T) {
+	provider := fixtureProvider(
+		fixtureRow{spell: dbc.Spell{ID: 101, Duration: 10000}},
+		fixtureRow{
+			spell:   dbc.Spell{ID: 102},
+			effects: []dbc.SpellEffect{{EffectIndex: 0, EffectType: dbc.E_SCHOOL_DAMAGE, EffectBasePoints: 200, EffectBonusCoefficient: 1}},
+		},
+	)
+	renderTooltipTest(t, provider, 101,
+		"Infuses you with Arcane energy, causing your next Arcane Shot fired within $d to detonate at the target. The Arcane Detonation will deal $102s1 damage to enemies near the target.",
+		"Infuses you with Arcane energy, causing your next Arcane Shot fired within 10s to detonate at the target. The Arcane Detonation will deal 200 damage to enemies near the target.",
+	)
+}
+
+// A computed value is unsigned like a plain one, since the tooltip writes its own words for a reduction.
+func Test_WhenNegativeValueComputed_ThenRenderItUnsigned(t *testing.T) {
+	provider := fixtureProvider(fixtureRow{
+		spell:   dbc.Spell{ID: 101},
+		effects: []dbc.SpellEffect{{EffectIndex: 0, EffectType: dbc.E_APPLY_AURA, EffectAura: dbc.A_ADD_FLAT_MODIFIER, EffectBasePoints: -30}},
+	})
+	renderTooltipTest(t, provider, 101, "Hamstring Rage cost reduced by $/10;s1.", "Hamstring Rage cost reduced by 3.0.")
+}
+
 type fixtureRow struct {
 	spell   dbc.Spell
 	effects []dbc.SpellEffect

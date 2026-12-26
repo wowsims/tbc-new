@@ -276,7 +276,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		14154, // Truefaith Vestments
 		[
-			"Reduces the cooldown of your Fade ability by -2.0 sec.", // 18388 - https://www.wowhead.com/tbc/spell=18388
+			"Reduces the cooldown of your Fade ability by 2.0 sec.", // 18388 - https://www.wowhead.com/tbc/spell=18388
 		]
 	],
 	[
@@ -342,7 +342,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		16406, // Knight-Lieutenant's Plate Gauntlets
 		[
-			"Hamstring Rage cost reduced by -3.0.", // 22778 - https://www.wowhead.com/tbc/spell=22778
+			"Hamstring Rage cost reduced by 3.0.", // 22778 - https://www.wowhead.com/tbc/spell=22778
 		]
 	],
 	[
@@ -372,7 +372,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		16484, // Marshal's Plate Gauntlets
 		[
-			"Hamstring Rage cost reduced by -3.0.", // 22778 - https://www.wowhead.com/tbc/spell=22778
+			"Hamstring Rage cost reduced by 3.0.", // 22778 - https://www.wowhead.com/tbc/spell=22778
 		]
 	],
 	[
@@ -390,7 +390,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		16510, // Blood Guard's Plate Gloves
 		[
-			"Hamstring Rage cost reduced by -3.0.", // 22778 - https://www.wowhead.com/tbc/spell=22778
+			"Hamstring Rage cost reduced by 3.0.", // 22778 - https://www.wowhead.com/tbc/spell=22778
 		]
 	],
 	[
@@ -414,7 +414,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		16548, // General's Plate Gauntlets
 		[
-			"Hamstring Rage cost reduced by -3.0.", // 22778 - https://www.wowhead.com/tbc/spell=22778
+			"Hamstring Rage cost reduced by 3.0.", // 22778 - https://www.wowhead.com/tbc/spell=22778
 		]
 	],
 	[
@@ -799,7 +799,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		19336, // Arcane Infused Gem
 		[
-			"Infuses you with Arcane energy, causing your next Arcane Shot fired within 10s to detonate at the target. The Arcane Detonation will deal 15215 damage to enemies near the target.", // 23721 - https://www.wowhead.com/tbc/spell=23721
+			"Infuses you with Arcane energy, causing your next Arcane Shot fired within 10s to detonate at the target. The Arcane Detonation will deal 215 damage to enemies near the target.", // 23721 - https://www.wowhead.com/tbc/spell=23721
 		]
 	],
 	[
@@ -829,7 +829,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		19577, // Rage of Mugamba
 		[
-			"Reduces the cost of your Hamstring ability by -2.0 rage points.", // 24428 - https://www.wowhead.com/tbc/spell=24428
+			"Reduces the cost of your Hamstring ability by 2.0 rage points.", // 24428 - https://www.wowhead.com/tbc/spell=24428
 		]
 	],
 	[
@@ -847,7 +847,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		19601, // Jewel of Kajaro
 		[
-			"Reduces the cooldown of Counterspell by -2.0 sec.", // 24429 - https://www.wowhead.com/tbc/spell=24429
+			"Reduces the cooldown of Counterspell by 2.0 sec.", // 24429 - https://www.wowhead.com/tbc/spell=24429
 		]
 	],
 	[
@@ -865,13 +865,13 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		19617, // Zandalarian Shadow Mastery Talisman
 		[
-			"Decreases the cooldown of Kick by -0.5 sec.", // 24434 - https://www.wowhead.com/tbc/spell=24434
+			"Decreases the cooldown of Kick by 0.5 sec.", // 24434 - https://www.wowhead.com/tbc/spell=24434
 		]
 	],
 	[
 		19621, // Maelstrom's Wrath
 		[
-			"Decreases the cooldown of Feign Death by -2.0 sec.", // 24432 - https://www.wowhead.com/tbc/spell=24432
+			"Decreases the cooldown of Feign Death by 2.0 sec.", // 24432 - https://www.wowhead.com/tbc/spell=24432
 		]
 	],
 	[
@@ -889,13 +889,13 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		19901, // Zulian Slicer
 		[
-			"Slices the enemy for 15096 Nature damage.", // 24251 - https://www.wowhead.com/tbc/spell=24251
+			"Slices the enemy for 96 Nature damage.", // 24251 - https://www.wowhead.com/tbc/spell=24251
 		]
 	],
 	[
 		19908, // Sceptre of Smiting
 		[
-			"Blasts the enemy with poison for 15093 Nature damage.", // 24254 - https://www.wowhead.com/tbc/spell=24254
+			"Blasts the enemy with poison for 93 Nature damage.", // 24254 - https://www.wowhead.com/tbc/spell=24254
 		]
 	],
 	[
@@ -1183,7 +1183,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		22345, // Totem of Rebirth
 		[
-			"Reduces the cooldown of Reincarnation by -10.0 minutes.", // 27797 - https://www.wowhead.com/tbc/spell=27797
+			"Reduces the cooldown of Reincarnation by 10.0 minutes.", // 27797 - https://www.wowhead.com/tbc/spell=27797
 		]
 	],
 	[
@@ -1262,7 +1262,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		22868, // Blood Guard's Plate Gauntlets
 		[
-			"Hamstring Rage cost reduced by -3.0.", // 22778 - https://www.wowhead.com/tbc/spell=22778
+			"Hamstring Rage cost reduced by 3.0.", // 22778 - https://www.wowhead.com/tbc/spell=22778
 		]
 	],
 	[
@@ -1352,7 +1352,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		23286, // Knight-Lieutenant's Plate Gauntlets
 		[
-			"Hamstring Rage cost reduced by -3.0.", // 22778 - https://www.wowhead.com/tbc/spell=22778
+			"Hamstring Rage cost reduced by 3.0.", // 22778 - https://www.wowhead.com/tbc/spell=22778
 		]
 	],
 	[
@@ -1678,13 +1678,13 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		28126, // Gladiator's Dragonhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
 		28136, // Gladiator's Wyrmhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -1744,7 +1744,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		28618, // Grand Marshal's Dragonhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -1798,13 +1798,13 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		28719, // Grand Marshal's Wyrmhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
 		28811, // High Warlord's Dragonhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -1864,7 +1864,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		28871, // High Warlord's Wyrmhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -2033,7 +2033,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		31375, // Gladiator's Kodohide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -2051,13 +2051,13 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		31584, // High Warlord's Kodohide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
 		31589, // Grand Marshal's Kodohide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -2111,7 +2111,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		31967, // Merciless Gladiator's Dragonhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -2129,7 +2129,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		31987, // Merciless Gladiator's Kodohide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -2195,7 +2195,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		32056, // Merciless Gladiator's Wyrmhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -2225,13 +2225,13 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		32113, // Chancellor's Dragonhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
 		32118, // Chancellor's Kodohide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -2243,7 +2243,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		32128, // Chancellor's Wyrmhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -2393,7 +2393,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		33690, // Vengeful Gladiator's Kodohide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -2459,7 +2459,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		33767, // Vengeful Gladiator's Wyrmhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -2634,7 +2634,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		35022, // Brutal Gladiator's Kodohide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -2724,7 +2724,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		35111, // Brutal Gladiator's Wyrmhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -2760,13 +2760,13 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		35356, // Dragonhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
 		35361, // Kodohide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -2778,7 +2778,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		35371, // Wyrmhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -2820,7 +2820,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		35471, // Wyrmhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
