@@ -3,6 +3,7 @@ import i18n from '@i18n/config';
 import { tankIndexOptions } from '@i18n/localization';
 import { Player } from '@sim/player/player';
 import { emptyUnitReference } from '@sim/proto/utils';
+import type { InputConfig } from '@sim/spec_config';
 
 const INPUT_DELAY_FIELDS = ['reactionTime', 'reactionTimeMax', 'channelClipDelay', 'channelClipDelayMax'] as const;
 // The healing-model inputs below are enabled only while the player is one of the
@@ -255,20 +256,6 @@ export const HemoUptime = {
 	},
 };
 
-export const ShadowPriestDPS = {
-	id: 'shadowPriestDps',
-	type: 'number' as const,
-	label: i18n.t('settings_tab.other.shadow_priest_dps.label'),
-	labelTooltip: i18n.t('settings_tab.other.shadow_priest_dps.tooltip'),
-	storeField: 'buffs' as const,
-	getValue: (player: Player<any>) => player.getBuffs().shadowPriestDps,
-	setValue: (player: Player<any>, newValue: number) => {
-		const buffs = player.getBuffs();
-		buffs.shadowPriestDps = newValue;
-		player.setBuffs(buffs);
-	},
-};
-
 export const ExposeWeaknessUptime = {
 	id: 'exposeWeaknessUptime',
 	type: 'number' as const,
@@ -318,4 +305,33 @@ export const TotemTwisting = {
 		buffs.totemTwisting = newValue;
 		party.setBuffs(buffs);
 	},
+};
+
+/** The inputs that say what the fight does to a tank, which show with the encounter. */
+const ENCOUNTER_INPUTS: ReadonlySet<unknown> = new Set([
+	TankAssignment,
+	InspirationUptime,
+	IncomingHps,
+	HealingCadence,
+	HealingCadenceVariation,
+	AbsorbFrac,
+	BurstWindow,
+	HpPercentForDefensives,
+]);
+
+type Input = InputConfig<Player<any>>;
+
+/**
+ * A spec's `otherInputs` by the block that shows them, each part in the spec's order. An input that writes the party buffs or
+ * the debuffs shows with those, as the Buffs & Debuffs entries save them.
+ */
+export const splitOtherInputs = (inputs: ReadonlyArray<Input>): Record<'other' | 'encounter' | 'partyBuffs' | 'debuffs', Input[]> => {
+	const blockOf = (input: Input) => {
+		if (ENCOUNTER_INPUTS.has(input)) return 'encounter';
+		if (input.storeField === 'raid:partyBuffs') return 'partyBuffs';
+		if (input.storeField === 'raid:debuffs') return 'debuffs';
+		return 'other';
+	};
+	const part = (block: ReturnType<typeof blockOf>) => inputs.filter(input => blockOf(input) === block);
+	return { other: part('other'), encounter: part('encounter'), partyBuffs: part('partyBuffs'), debuffs: part('debuffs') };
 };

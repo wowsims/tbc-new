@@ -1,3 +1,4 @@
+import { splitSavedSettingsOnce } from '@features/settings/model/settings_split';
 import { BulkStatConstraintOp, PrecisionMetric } from '@generated/proto/api';
 import { ArmorType, Class, ItemSlot, ItemType, Profession, Spec, Stat, WeaponType } from '@generated/proto/common';
 import { UIItem as Item } from '@generated/proto/ui';
@@ -10,7 +11,7 @@ import { ReforgeSettings } from '@sim/settings/reforge_settings';
 import type { Sim } from '@sim/sim';
 import type { IndividualSimHost } from '@sim/sim_host';
 import type { BulkMode } from '@sim/state/sim_store';
-import { specStorageKey } from '@sim/state/storage_keys';
+import { SAVED_SETTINGS_STORAGE_KEY, specStorageKey } from '@sim/state/storage_keys';
 import { makeBulkPlayer } from '@testing/sim/bulk_player';
 import { makeIndividualSim, serveDatabase } from '@testing/sim/individual_sim';
 import { memoryEnv } from '@testing/sim/memory_env';
@@ -39,7 +40,7 @@ const OLD_STORAGE = {
 		'"freezeWeaponSlot":15,"freezeOffhandWeaponSlots":[7],"statConstraints":[{"stat":2,"op":1,"value":900}]}',
 	'bulk-top-results.v1': '{"gear":25,"builds":10}',
 	'bulk-build-bundles.v1':
-		'{"bundles":[{"gearSet":{"name":"P2","preset":true,"group":"BiS","phase":2},"talents":{"name":"Fury","preset":true},"rotation":{},"settings":{},"checked":true,"name":"Tier 5"}],"currentUnchecked":true}',
+		'{"bundles":[{"gearSet":{"name":"P2","preset":true,"group":"BiS","phase":2},"talents":{"name":"Fury","preset":true},"rotation":{},"settings":{"name":"Tank"},"checked":true,"name":"Tier 5"}],"currentUnchecked":true}',
 	'bulk-encounters.v1': '{"encounters":[{},{"name":"Magtheridon","preset":true}]}',
 	'bulk-mode.v1': 'builds',
 };
@@ -59,7 +60,16 @@ const loadBulk = async (stored: Record<string, string>) => {
 		getEquippedItems: () => equipped,
 		getGear: () => ({ getEquippedItem: (slot: ItemSlot) => equipped.get(slot) ?? null }),
 	});
-	initBulk({ sim: player.sim, player } as unknown as IndividualSimHost<any>);
+	const host = {
+		sim: player.sim,
+		player,
+		individualConfig: { presets: {} },
+		getStorageKey: (key: string) => specStorageKey(PlayerSpecs.DpsWarrior, key),
+		getSavedSettingsStorageKey: () => specStorageKey(PlayerSpecs.DpsWarrior, SAVED_SETTINGS_STORAGE_KEY),
+	} as unknown as IndividualSimHost<any>;
+	// As the page does before it loads the batch.
+	splitSavedSettingsOnce(host);
+	initBulk(host);
 	await vi.waitFor(() => expect(bulkState(player).pickerGroups.get(BulkSimItemSlot.ItemSlotFinger)).toHaveLength(1));
 	return bulkState(player);
 };
@@ -79,6 +89,8 @@ describe('initBulk', () => {
 		expect(state.buildsTopResults).toBe(10);
 		expect(state.bundles).toHaveLength(1);
 		expect(state.bundles[0]).toMatchObject({ name: 'Tier 5', checked: true, gearSet: { name: 'P2', preset: true, group: 'BiS', phase: 2 } });
+		// No list holds the settings it picked, so Character shows it missing.
+		expect(state.bundles[0].character).toEqual({ name: 'Tank', preset: false });
 		expect(state.currentBundleChecked).toBe(false);
 		expect(state.encounters).toEqual([
 			{ name: '', preset: false },

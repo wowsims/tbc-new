@@ -156,12 +156,23 @@ The ranking, the three modes, the enchant presets, Top results and Compare encou
 
 ## Builds Mode and Encounters
 
-- A bundle is one gear set, one talents, one rotation and one Settings tab entry, each Current, a preset or a saved
-  entry. The Current bundle (the live setup) heads the list, ticked by default. Bundles are stored per spec under
-  `bulk-build-bundles.v1`, the ticked encounters under `bulk-encounters.v1`.
+- A bundle is one gear set, one talents and one rotation, and one Character, one Consumables and one Buffs & Debuffs
+  entry. Each is Current, a preset or a saved entry. The Current bundle (the live setup) heads the list, ticked by
+  default. Bundles are stored per spec under `bulk-build-bundles.v2`, the ticked encounters under `bulk-encounters.v1`.
+  `v1` held one whole-settings pick, which `splitSavedSettingsOnce` converts on the first load
+  (the persistence reference of `wowsims-ui`).
+- A bundle sends the live settings with each picked group laid over them (`mergeSettings`), as
+  BulkSimOverrides.settings. With all three Current it sends none. The three picks show as one settings label
+  (`settingsPartsLabel`): the name they share, else the three joined with " / ".
+- applyBulkSettings writes the fields applySavedSettings loads, the spec options included. A Character entry without
+  spec options, as every one saved before they were stored, runs with the live ones (`withLiveSpecOptions`).
 - The Encounters column lists the current encounter, the spec's preset encounters and the saved ones. A bundle or an
   encounter with the content of an earlier ticked one is disabled as "Same as …" and does not run.
-- bulkBuildPlan groups the bundles with the same talents, rotation and settings. A group splits into one request per
+- For a tank the healing model of a preset or saved encounter is part of what it sims. Builds sends it beside the
+  encounter (BulkSimOverrides.healingModel), over the live one, as loading the encounter would. A model of zeros is
+  filled from that encounter's boss (`getHealingModelFor`). An entry without a model, or with the live one, counts as the
+  same encounter, and any other spec's entries compare and run by the encounter alone (`bulkEncounterEntries`).
+- bulkBuildPlan groups the bundles with the same talents, rotation and three settings picks. A group splits into one request per
   bonus stats and resolved rotation its setups give (BulkSimOverrides.build). The order is encounter outer, group inner,
   and each encounter's group is one step of the progress dialog.
 - A ticked Current bundle's first request is the reference request: it goes out without baselineGear, so its baseline is

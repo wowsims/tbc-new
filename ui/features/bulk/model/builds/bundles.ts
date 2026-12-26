@@ -1,4 +1,5 @@
 import { moveItem } from '@features/inputs/list_ids';
+import { groupRecord, mergeSettings, SETTINGS_GROUPS, type SettingsGroup } from '@features/settings/model/settings_groups';
 import type { APLRotation } from '@generated/proto/apl';
 import {
 	type BulkBuildBundle,
@@ -13,6 +14,7 @@ import i18n from '@i18n/config';
 import type { BulkPlayerSettingsSetup, BulkRotationSetup, BulkTalentSetup } from '@sim/bulk/types';
 import type { Player } from '@sim/player/player';
 import type { Gear } from '@sim/proto/gear';
+import { withLiveSpecOptions } from '@sim/proto/spec_functions';
 import type { Stats } from '@sim/proto/stats';
 import { bulkState, patchBulkState, storeBulkBundles } from '@sim/settings/bulk_settings';
 import type { IndividualSimHost } from '@sim/sim_host';
@@ -21,7 +23,7 @@ import { type BulkGearSetEntry, bulkGearSetName, type BulkGearSetPick, pickableB
 import { bonusStatsKey, builtGearKey } from './gear_setups';
 import { type BulkRotationEntry, pickableBulkRotations, rotationKey, rotationLabel } from './rotations';
 import { findByRef, refName, sameRef, type SavedRef } from './saved_refs';
-import { type BulkSettingsEntry, pickableBulkSettings, settingsContentKey, settingsLabel } from './settings_entries';
+import { type BulkSettingsEntry, pickableBulkSettings, settingsContentKey, settingsLabel, settingsPartsLabel } from './settings_entries';
 import { type BulkTalentEntry, pickableBulkTalents, talentsLabel } from './talents';
 
 export interface BulkPart {
@@ -37,14 +39,16 @@ export interface BulkBundleParts {
 	unavailableGearSets: readonly SavedRef[];
 	talents: readonly BulkTalentEntry[];
 	rotations: readonly BulkRotationEntry[];
-	settings: readonly BulkSettingsEntry[];
+	character: readonly BulkSettingsEntry[];
+	consumables: readonly BulkSettingsEntry[];
+	buffs: readonly BulkSettingsEntry[];
 }
 
 export const pickableBulkBundleParts = (host: IndividualSimHost<any>): BulkBundleParts => ({
 	...pickableBulkGearSets(host),
 	talents: pickableBulkTalents(host),
 	rotations: pickableBulkRotations(host),
-	settings: pickableBulkSettings(host),
+	...groupRecord(group => pickableBulkSettings(host, group)),
 });
 
 export interface CurrentBundle {
@@ -66,24 +70,15 @@ export interface BulkBundleRun {
 	talents: BulkTalentSetup;
 	rotation: BulkRotationSetup;
 	settings: BulkPlayerSettingsSetup;
-	/** Equal for bundles with the same talents, rotation and Settings picks, by ref. */
+	/** Equal for bundles with the same talents, rotation and three settings picks, by ref. */
 	buildKey: string;
 }
 
-/** A bundle's four parts as the list names them. */
-interface BulkBundlePartLabels {
-	gear: string;
-	talents: string;
-	rotation: string;
-	settings: string;
-}
+type BulkBundlePartLabels = Record<'gear' | 'talents' | 'rotation' | SettingsGroup, string>;
 
-export type BundlePart = 'gearSet' | 'talents' | 'rotation' | 'settings';
+export type BundlePart = 'gearSet' | 'talents' | 'rotation' | SettingsGroup;
 
-/** The `bulk_tab.builds.parts` key naming each part. */
-const BUNDLE_PART_KEYS: Record<BundlePart, string> = { gearSet: 'gear_set', talents: 'talents', rotation: 'rotation', settings: 'settings' };
-
-export const bundlePartLabel = (part: BundlePart): string => i18n.t(`bulk_tab.builds.parts.${BUNDLE_PART_KEYS[part]}`);
+export const bundlePartLabel = (part: BundlePart): string => i18n.t(`bulk_tab.builds.parts.${part === 'gearSet' ? 'gear_set' : part}`);
 
 export interface MissingPart {
 	part: BundlePart;
@@ -111,15 +106,19 @@ interface BulkBundleRow {
 	missing: readonly MissingPart[];
 }
 
-// A bundle's four entries, null for a current part.
-interface ResolvedBundle {
+type SettingsPicks = Record<SettingsGroup, BulkSettingsEntry | null>;
+
+const settingsResolve = (settings: Record<SettingsGroup, BulkSettingsEntry | null | undefined>): settings is SettingsPicks =>
+	SETTINGS_GROUPS.every(group => settings[group] !== undefined);
+
+// A bundle's six entries, null for a current part.
+interface ResolvedBundle extends SettingsPicks {
 	gearSet: BulkGearSetEntry | null;
 	talents: BulkTalentEntry | null;
 	rotation: BulkRotationEntry | null;
-	settings: BulkSettingsEntry | null;
 }
 
-const CURRENT_PARTS: ResolvedBundle = { gearSet: null, talents: null, rotation: null, settings: null };
+const CURRENT_PARTS: ResolvedBundle = { gearSet: null, talents: null, rotation: null, ...groupRecord(() => null) };
 
 const CURRENT_PART: BulkPart = { isCurrent: true, name: '' };
 
@@ -139,7 +138,7 @@ const resolveBundle = (
 	const gearSet = !bundle.gearSet || bundle.gearSet.name === '' ? null : parts.gearSets.find(entry => entry.ref === gearRef);
 	const talents = partEntry(parts.talents, bundle.talents);
 	const rotation = partEntry(parts.rotations, bundle.rotation);
-	const settings = partEntry(parts.settings, bundle.settings);
+	const settings = groupRecord(group => partEntry(parts[group], bundle[group]));
 	const missing: MissingPart[] = [];
 	if (gearSet === undefined) {
 		const ref = bundle.gearSet!;
@@ -147,21 +146,25 @@ const resolveBundle = (
 	}
 	if (talents === undefined) missing.push({ part: 'talents', ref: bundle.talents!, kind: 'missing' });
 	if (rotation === undefined) missing.push({ part: 'rotation', ref: bundle.rotation!, kind: 'missing' });
-	if (settings === undefined) missing.push({ part: 'settings', ref: bundle.settings!, kind: 'missing' });
+	for (const group of SETTINGS_GROUPS) if (settings[group] === undefined) missing.push({ part: group, ref: bundle[group]!, kind: 'missing' });
 	const labels: BulkBundlePartLabels = {
 		gear: gearSet === undefined ? refName(bundle.gearSet!) : gearPartLabel(gearSet),
 		talents: talents === undefined ? refName(bundle.talents!) : talentsLabel(part(talents)),
 		rotation: rotation === undefined ? refName(bundle.rotation!) : rotationLabel(part(rotation)),
-		settings: settings === undefined ? refName(bundle.settings!) : settingsLabel(part(settings)),
+		...groupRecord(group => {
+			const entry = settings[group];
+			return entry === undefined ? refName(bundle[group]!) : settingsLabel(part(entry));
+		}),
 	};
-	if (gearSet === undefined || talents === undefined || rotation === undefined || settings === undefined) return { resolved: undefined, missing, labels };
-	return { resolved: { gearSet, talents, rotation, settings }, missing, labels };
+	if (gearSet === undefined || talents === undefined || rotation === undefined || !settingsResolve(settings)) return { resolved: undefined, missing, labels };
+	return { resolved: { gearSet, talents, rotation, ...settings }, missing, labels };
 };
 
 const gearSetLabel = ({ isCurrent, name }: BulkPart): string => (isCurrent ? i18n.t('bulk_tab.results.current_gear') : name);
 
 /** The label of a bundle with no name. */
-export const bundleLabel = ({ gear, talents, rotation, settings }: BulkBundlePartLabels): string => [gear, talents, rotation, settings].join(' · ');
+export const bundleLabel = ({ gear, talents, rotation, ...settings }: BulkBundlePartLabels): string =>
+	[gear, talents, rotation, settingsPartsLabel(settings)].join(' · ');
 
 const part = (entry: { name: string } | null): BulkPart => (entry === null ? CURRENT_PART : { isCurrent: false, name: entry.name });
 
@@ -174,24 +177,44 @@ const options = <E extends { ref: SavedRef; name: string }>(
 	name: (entry: E) => string = entry => entry.name,
 ): Array<{ ref: SavedRef; label: string }> => [{ ref: CURRENT_REF, label: currentLabel }, ...entries.map(entry => ({ ref: entry.ref, label: name(entry) }))];
 
-export const bundleOptions = (parts: BulkBundleParts): Record<'gearSets' | 'talents' | 'rotations' | 'settings', Array<{ ref: SavedRef; label: string }>> => ({
+export const bundleOptions = (
+	parts: BulkBundleParts,
+): Record<'gearSets' | 'talents' | 'rotations' | SettingsGroup, Array<{ ref: SavedRef; label: string }>> => ({
 	gearSets: options(parts.gearSets, gearSetLabel(CURRENT_PART), bulkGearSetName),
 	talents: options(parts.talents, talentsLabel(CURRENT_PART)),
 	rotations: options(parts.rotations, rotationLabel(CURRENT_PART)),
-	settings: options(parts.settings, settingsLabel(CURRENT_PART)),
+	...groupRecord(group => options(parts[group], settingsLabel(CURRENT_PART))),
 });
+
+const settingsAreCurrent = (picks: SettingsPicks): boolean => SETTINGS_GROUPS.every(group => picks[group] === null);
+
+// The live settings with each picked group laid over them, and the live object itself when no group is picked.
+const pickedSettings = (live: SavedSettings, picks: SettingsPicks): SavedSettings =>
+	settingsAreCurrent(picks)
+		? live
+		: mergeSettings(
+				live,
+				groupRecord(group => picks[group]?.settings),
+			);
+
+// The settings as the bundle sends them, with the live spec options when the Character entry holds none. Until the live
+// settings are known, each picked part is compared by its own content, so a current part matches only another current one.
+const sentSettingsKey = (live: SavedSettings | null, picks: SettingsPicks): string =>
+	live
+		? settingsContentKey(withLiveSpecOptions(pickedSettings(live, picks), live))
+		: JSON.stringify(SETTINGS_GROUPS.map(group => (picks[group] ? settingsContentKey(picks[group].settings) : '')));
 
 // Equal for two bundles that sim the same, whatever their parts are named. The rotation is compared as picked, so the
 // current rotation and a saved one holding the same list stay apart.
-const contentKey = (current: CurrentBundle, { gearSet, talents, rotation, settings }: ResolvedBundle): string => {
+const contentKey = (current: CurrentBundle, resolved: ResolvedBundle): string => {
+	const { gearSet, talents, rotation } = resolved;
 	const gear = gearSet ?? current;
-	const sentSettings = settings ? settings.settings : current.settings;
 	return JSON.stringify([
 		builtGearKey(gear.gear),
 		bonusStatsKey(gear.bonusStats),
 		talents?.talentsString ?? current.talentsString,
 		rotationKey({ isCurrent: rotation === null, rotation: rotation?.rotation ?? current.rotation }),
-		sentSettings ? settingsContentKey(sentSettings) : '',
+		sentSettingsKey(current.settings, resolved),
 	]);
 };
 
@@ -236,7 +259,7 @@ export const bulkBundleList = (current: CurrentBundle, parts: BulkBundleParts, b
 
 const refKey = (entry: { ref: SavedRef } | null) => (entry === null ? [CURRENT_REF.name, CURRENT_REF.preset] : [entry.ref.name, entry.ref.preset]);
 
-const bundleRun = (current: CurrentBundle, index: number, name: string, { gearSet, talents, rotation, settings }: ResolvedBundle): BulkBundleRun => ({
+const bundleRun = (current: CurrentBundle, index: number, name: string, { gearSet, talents, rotation, ...settings }: ResolvedBundle): BulkBundleRun => ({
 	index,
 	name,
 	gearSet:
@@ -249,8 +272,14 @@ const bundleRun = (current: CurrentBundle, index: number, name: string, { gearSe
 			: { name: talents.name, talentsString: talents.talentsString, isCurrent: false },
 	rotation:
 		rotation === null ? { name: '', isCurrent: true, rotation: current.rotation } : { name: rotation.name, isCurrent: false, rotation: rotation.rotation },
-	settings: settings === null ? { name: '', isCurrent: true, settings: null } : { name: settings.name, isCurrent: false, settings: settings.settings },
-	buildKey: JSON.stringify([talents, rotation, settings].map(refKey)),
+	settings: settingsAreCurrent(settings)
+		? { name: '', isCurrent: true, settings: null }
+		: {
+				name: settingsPartsLabel(groupRecord(group => settingsLabel(part(settings[group])))),
+				isCurrent: false,
+				settings: current.settings && pickedSettings(current.settings, settings),
+			},
+	buildKey: JSON.stringify([talents, rotation, ...SETTINGS_GROUPS.map(group => settings[group])].map(refKey)),
 });
 
 // The Current bundle runs first while it is ticked, then every checked bundle with no part missing that duplicates none,
@@ -311,18 +340,20 @@ export const setBulkBundleChecked = (player: Player<any>, index: number, checked
 
 export const setBulkCurrentBundleChecked = (player: Player<any>, checked: boolean) => setBundles(player, [...bulkState(player).bundles], checked);
 
+const settingsRef = ({ name, preset }: SavedRef) => BulkSettingsRef.create({ name, preset });
+
 const storedRef = {
 	gearSet: ({ name, preset, group, phase }: SavedRef) => BulkGearSetRef.create({ name, preset, group: group ?? '', phase: phase ?? 0 }),
 	talents: ({ name, preset }: SavedRef) => BulkTalentRef.create({ name, preset }),
 	rotation: ({ name, preset }: SavedRef) => BulkRotationRef.create({ name, preset }),
-	settings: ({ name, preset }: SavedRef) => BulkSettingsRef.create({ name, preset }),
+	...groupRecord(() => settingsRef),
 };
 
 export const bundleRefs = (picks: Record<BundlePart, SavedRef>): Pick<BulkBuildBundle, BundlePart> => ({
 	gearSet: storedRef.gearSet(picks.gearSet),
 	talents: storedRef.talents(picks.talents),
 	rotation: storedRef.rotation(picks.rotation),
-	settings: storedRef.settings(picks.settings),
+	...groupRecord(group => settingsRef(picks[group])),
 });
 
 // Each repair replaces the ref in every stored bundle holding `from` in that part, and the bundle keeps its name and

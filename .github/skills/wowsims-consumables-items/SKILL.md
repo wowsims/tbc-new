@@ -30,7 +30,7 @@ outside a `with_db` build that is only what the request carries. Text here follo
 | `sim/common/shared/shared_utils.go`                      | the proc and on-use builders the generated files call                                    |
 | `sim/<class>/items.go`, `sim/<class>/item_sets.go`       | effects only one class can use                                                           |
 | `ui/sim/settings/consumables.ts`                         | which consumables a player can use, read from `db.json`                                  |
-| `ui/features/settings/model/consumables.ts`              | the consumable and imbue pickers                                                         |
+| `ui/features/settings/model/consumables.ts`              | the consumable and imbue pickers, and which raid buffs overwrite a scroll                |
 | `ui/sim/constants/missing_effects_auto_gen.ts`           | items and enchants no code registers an effect for                                       |
 
 ## The pipeline

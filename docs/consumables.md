@@ -169,9 +169,24 @@ These are kept on purpose in the builders:
 ## What the settings offer
 
 The pickers read db.json. `consumeConfigs` (`ui/features/settings/components/ConsumesPicker/utils.ts`) puts each
-consumable into a picker by its type, and a potion into one picker for each of its `potion_classes`. A sapper has a
-cooldown of its own and sits beside the explosive picker. A scroll, and anything with no picker of its own, is a toggle
-into `extra_ids`.
+consumable into a picker by its type, and a potion into one picker for each of its `potion_classes`. The scrolls are one
+picker per `group_key`, the ranks of one stat. A sapper has a cooldown of its own and is an on/off row beside the
+explosive. Anything with no picker of its own is one too; where a section offers several, they come from the "Add a
+consumable" list. Both go into `extra_ids`.
+
+`ConsumesPicker` draws each picker as a row (`ui/features/settings/components/OptionRows/`):
+
+- **The order.** A list goes by the EP its options add at the player's weights (`orderedByEp` in
+  `ui/sim/settings/consumables.ts`). A stone counts its enchant, and stats against a creature type count while the first
+  target is of that type. What grants no stat goes by how much it restores: one that fills the power bar stands before
+  the stats and one that heals after them. A tank's healthstone stands first. One that takes a stat the player weighs,
+  as a Fel Mana Potion does, follows those that take none. A rogue's poisons stand before the stones.
+- **What an option gives.** `consumableStats` (`ui/features/settings/model/consumable_stats.ts`) names its stats, its
+  enchant's, what it restores and the stats it takes (`ui/sim/settings/consumable_restores.ts`), all from db.json.
+  Damage, absorbs and poisons are not in db.json, so those options show their name alone. A rune's health cost is not
+  either, and a test holds the amount in `ui/sim/settings/consumable_restores.ts` to the spell store.
+- **What overwrites a scroll.** `OVERWRITING_BUFFS` in `ui/features/settings/model/consumables.ts` repeats the raid buffs of
+  `StatBuffCategory` with their amounts, which `consumables.test.ts` compares with `sim/core/buffs.go`.
 
 A picker offers a consumable when all of these hold:
 
@@ -183,7 +198,7 @@ A picker offers a consumable when all of these hold:
   `any_level` is set.
 - it does something for the stats the filter shows (`consumableStats`): it grants one, puts one on the weapon, or fills a
   bar the spec uses. One that deals damage or only absorbs counts for every spec.
-- for a food, no other food on offer grants as much of every stat and more of one, unless the filter shows all food.
+- for a food, no other food on offer grants as much of every stat and more of one, unless "Show all food" is on.
 
 The first two decide whether it can be picked at all. The rest only trim the list: a consumable already picked stays in
 view, marked as kept.
@@ -199,7 +214,8 @@ by the spell that applies them. `migrateConsumes` (`ui/sim/settings/migrate_cons
 the consumes hold, because a saved set states no version, and both leave today's alone. The swap weapons' stones are the
 exception: before version 16 a stone counted for both weapon sets, so a player of such a version with an item swap gets
 the stones copied (`Player.updateProtoVersion`, and `MigrateConsumes` in Go). They run the same table,
-`migrate_consumes_cases.json`.
+`migrate_consumes_cases.json`. A saved settings entry runs through it in `savedSettingsCodec`
+(`ui/features/settings/model/saved_settings_codec.ts`).
 
 `Player.setConsumes` keeps `extra_ids` in one order (`orderedExtraIds`), so a pick turned off and on again, or an import
 that lists them in another, still matches a saved set or a preset, which are compared as they are.
@@ -221,3 +237,4 @@ other stone. The spell store is built into `lib.wasm`.
   once with those a request carries.
 - `ui/sim/settings/consumables.test.ts` pins what a player can use, and `ui/specs/consumable_filter.test.ts` that every
   spec is offered its own defaults.
+- `ConsumesPicker.test.tsx` pins the rows, and `consumable_stats.test.ts` and `consumable_restores.test.ts` what they say.

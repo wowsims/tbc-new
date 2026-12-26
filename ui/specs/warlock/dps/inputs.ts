@@ -13,8 +13,9 @@ import type { CustomSection } from '@sim/spec_config';
 export const PetInput = <SpecType extends WarlockSpecs>() =>
 	InputHelpers.makeClassOptionsEnumIconInput<SpecType, Summon>({
 		fieldName: 'summon',
+		label: 'Pet',
 		values: [
-			{ value: Summon.NoSummon, tooltip: 'No Pet' },
+			{ value: Summon.NoSummon },
 			{ actionId: ActionId.fromSpellId(691), value: Summon.Felhunter },
 			{ actionId: ActionId.fromSpellId(688), value: Summon.Imp },
 			{ actionId: ActionId.fromSpellId(712), value: Summon.Succubus },
@@ -27,8 +28,9 @@ export const PetInput = <SpecType extends WarlockSpecs>() =>
 export const ArmorInput = <SpecType extends WarlockSpecs>() =>
 	InputHelpers.makeClassOptionsEnumIconInput<SpecType, WarlockOptions_Armor>({
 		fieldName: 'armor',
+		label: 'Armor',
 		values: [
-			{ value: WarlockOptions_Armor.NoArmor, tooltip: 'No Armor' },
+			{ value: WarlockOptions_Armor.NoArmor },
 			{ actionId: ActionId.fromSpellId(28176), value: WarlockOptions_Armor.FelArmor },
 			{ actionId: ActionId.fromSpellId(706), value: WarlockOptions_Armor.DemonArmor },
 		],

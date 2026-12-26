@@ -28,8 +28,12 @@ export const SAVED_DATA_TYPE_RULES: Record<SavedDataType, SavedDataTypeRules> = 
 		},
 	},
 	rotation: { specLocked: true },
-	// Locked because the entries hold spec options.
+	// No panel exports settings. A group panel reads a settings text under its own rules.
 	settings: { specLocked: true },
+	// Locked because a Character entry holds spec options, and the saved lists of all three are the spec's own.
+	character: { specLocked: true },
+	consumables: { specLocked: true },
+	buffs: { specLocked: true },
 	encounter: {
 		specLocked: false,
 		// The encounter picker reads the first target, so it throws on an encounter with none.

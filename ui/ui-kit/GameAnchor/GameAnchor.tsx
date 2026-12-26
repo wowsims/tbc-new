@@ -31,6 +31,8 @@ export const GameAnchor = ({
 		<a
 			ref={ref}
 			data-testid={testId}
+			// A tooltip leaves a tap here to the action and opens on a held press instead (useHoldToOpen).
+			data-acts={onActivate ? '' : undefined}
 			{...rest}
 			href={href || undefined}
 			rel={externalRel(href || undefined, rel)}

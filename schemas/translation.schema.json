@@ -1839,6 +1839,184 @@
 				"title": {
 					"type": "string"
 				},
+				"rows": {
+					"type": "object",
+					"properties": {
+						"none": {
+							"type": "string"
+						},
+						"less": {
+							"type": "string"
+						},
+						"more": {
+							"type": "string"
+						},
+						"help": {
+							"type": "string"
+						},
+						"stat": {
+							"type": "string"
+						},
+						"all_stats": {
+							"type": "string"
+						},
+						"resistances": {
+							"type": "object",
+							"properties": {
+								"all": {
+									"type": "string"
+								},
+								"arcane": {
+									"type": "string"
+								},
+								"fire": {
+									"type": "string"
+								},
+								"frost": {
+									"type": "string"
+								},
+								"nature": {
+									"type": "string"
+								},
+								"shadow": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["all", "arcane", "fire", "frost", "nature", "shadow"]
+						},
+						"restore": {
+							"type": "string"
+						},
+						"restore_cost": {
+							"type": "string"
+						},
+						"restore_over_time": {
+							"type": "string"
+						},
+						"weapon_damage": {
+							"type": "string"
+						},
+						"resources": {
+							"type": "object",
+							"properties": {
+								"health": {
+									"type": "string"
+								},
+								"mana": {
+									"type": "string"
+								},
+								"rage": {
+									"type": "string"
+								},
+								"energy": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["health", "mana", "rage", "energy"]
+						},
+						"damage_and_healing": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": [
+						"none",
+						"less",
+						"more",
+						"help",
+						"stat",
+						"all_stats",
+						"resistances",
+						"restore",
+						"restore_cost",
+						"restore_over_time",
+						"weapon_damage",
+						"resources",
+						"damage_and_healing"
+					]
+				},
+				"cards": {
+					"type": "object",
+					"properties": {
+						"label": {
+							"type": "string"
+						},
+						"character": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title"]
+						},
+						"encounter": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"level": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "level"]
+						},
+						"consumables": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"count_one": {
+									"type": "string"
+								},
+								"count_other": {
+									"type": "string"
+								},
+								"none": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "count_one", "count_other", "none"]
+						},
+						"buffs": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"title_planner": {
+									"type": "string"
+								},
+								"buffs_one": {
+									"type": "string"
+								},
+								"buffs_other": {
+									"type": "string"
+								},
+								"debuffs_one": {
+									"type": "string"
+								},
+								"debuffs_other": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["title", "title_planner", "buffs_one", "buffs_other", "debuffs_one", "debuffs_other"]
+						},
+						"more": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["label", "character", "encounter", "consumables", "buffs", "more"]
+				},
 				"raid_buffs": {
 					"type": "object",
 					"properties": {
@@ -1847,22 +2025,6 @@
 						},
 						"tooltip": {
 							"type": "string"
-						},
-						"description": {
-							"type": "string"
-						},
-						"misc": {
-							"type": "object",
-							"properties": {
-								"label": {
-									"type": "string"
-								},
-								"tooltip": {
-									"type": "string"
-								}
-							},
-							"additionalProperties": false,
-							"required": ["label", "tooltip"]
 						},
 						"stats": {
 							"type": "string"
@@ -1884,21 +2046,35 @@
 						},
 						"stamina": {
 							"type": "string"
+						},
+						"fire_resistance": {
+							"type": "string"
+						},
+						"frost_resistance": {
+							"type": "string"
+						},
+						"shadow_resistance": {
+							"type": "string"
+						},
+						"nature_resistance": {
+							"type": "string"
 						}
 					},
 					"additionalProperties": false,
 					"required": [
 						"title",
 						"tooltip",
-						"description",
-						"misc",
 						"stats",
 						"attack_power",
 						"attack_speed",
 						"spell_power",
 						"spell_haste",
 						"crit_percent",
-						"stamina"
+						"stamina",
+						"fire_resistance",
+						"frost_resistance",
+						"shadow_resistance",
+						"nature_resistance"
 					]
 				},
 				"party_buffs": {
@@ -1909,13 +2085,10 @@
 						},
 						"tooltip": {
 							"type": "string"
-						},
-						"description": {
-							"type": "string"
 						}
 					},
 					"additionalProperties": false,
-					"required": ["title", "tooltip", "description"]
+					"required": ["title", "tooltip"]
 				},
 				"external_damage_cooldowns": {
 					"type": "object",
@@ -2009,10 +2182,23 @@
 						},
 						"spell_dmg": {
 							"type": "string"
+						},
+						"attack_power_reduction": {
+							"type": "string"
 						}
 					},
 					"additionalProperties": false,
-					"required": ["title", "tooltip", "misc", "armor_reduction", "phys_dmg_reduction", "cast_speed", "phys_dmg", "spell_dmg"]
+					"required": [
+						"title",
+						"tooltip",
+						"misc",
+						"armor_reduction",
+						"phys_dmg_reduction",
+						"cast_speed",
+						"phys_dmg",
+						"spell_dmg",
+						"attack_power_reduction"
+					]
 				},
 				"other": {
 					"type": "object",
@@ -2231,15 +2417,12 @@
 						"shadow_priest_dps": {
 							"type": "object",
 							"properties": {
-								"label": {
-									"type": "string"
-								},
 								"tooltip": {
 									"type": "string"
 								}
 							},
 							"additionalProperties": false,
-							"required": ["label", "tooltip"]
+							"required": ["tooltip"]
 						},
 						"expose_weakness_uptime": {
 							"type": "object",
@@ -2315,9 +2498,6 @@
 								"tooltip": {
 									"type": "string"
 								},
-								"no_pet": {
-									"type": "string"
-								},
 								"bat": {
 									"type": "string"
 								},
@@ -2347,7 +2527,7 @@
 								}
 							},
 							"additionalProperties": false,
-							"required": ["label", "tooltip", "no_pet", "bat", "bear", "cat", "crab", "owl", "raptor", "ravager", "wind_serpent", "dragonhawk"]
+							"required": ["label", "tooltip", "bat", "bear", "cat", "crab", "owl", "raptor", "ravager", "wind_serpent", "dragonhawk"]
 						},
 						"ammo": {
 							"type": "object",
@@ -2356,9 +2536,6 @@
 									"type": "string"
 								},
 								"tooltip": {
-									"type": "string"
-								},
-								"no_ammo": {
 									"type": "string"
 								},
 								"timeless_arrow": {
@@ -2384,7 +2561,6 @@
 							"required": [
 								"label",
 								"tooltip",
-								"no_ammo",
 								"timeless_arrow",
 								"mysterious_arrow",
 								"adamantite_stinger",
@@ -2400,9 +2576,6 @@
 									"type": "string"
 								},
 								"tooltip": {
-									"type": "string"
-								},
-								"no_quiver": {
 									"type": "string"
 								},
 								"speed_15": {
@@ -2425,7 +2598,7 @@
 								}
 							},
 							"additionalProperties": false,
-							"required": ["label", "tooltip", "no_quiver", "speed_15", "speed_14", "speed_13", "speed_12", "speed_11", "speed_10"]
+							"required": ["label", "tooltip", "speed_15", "speed_14", "speed_13", "speed_12", "speed_11", "speed_10"]
 						},
 						"detonate_seed": {
 							"type": "object",
@@ -2904,12 +3077,15 @@
 								"title": {
 									"type": "string"
 								},
-								"separator": {
+								"flask_note": {
+									"type": "string"
+								},
+								"elixir_note": {
 									"type": "string"
 								}
 							},
 							"additionalProperties": false,
-							"required": ["title", "separator"]
+							"required": ["title", "flask_note", "elixir_note"]
 						},
 						"food": {
 							"type": "object",
@@ -2998,10 +3174,83 @@
 							},
 							"additionalProperties": false,
 							"required": ["title"]
+						},
+						"overwritten_tooltip": {
+							"type": "string"
+						},
+						"covered_by": {
+							"type": "string"
+						},
+						"add_consumable": {
+							"type": "string"
+						},
+						"slots": {
+							"type": "object",
+							"properties": {
+								"flask": {
+									"type": "string"
+								},
+								"battle_elixir": {
+									"type": "string"
+								},
+								"guardian_elixir": {
+									"type": "string"
+								},
+								"food": {
+									"type": "string"
+								},
+								"explosive": {
+									"type": "string"
+								},
+								"main_hand": {
+									"type": "string"
+								},
+								"off_hand": {
+									"type": "string"
+								},
+								"conjured": {
+									"type": "string"
+								},
+								"drums": {
+									"type": "string"
+								},
+								"pet_food": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": [
+								"flask",
+								"battle_elixir",
+								"guardian_elixir",
+								"food",
+								"explosive",
+								"main_hand",
+								"off_hand",
+								"conjured",
+								"drums",
+								"pet_food"
+							]
 						}
 					},
 					"additionalProperties": false,
-					"required": ["title", "filters", "potions", "elixirs", "food", "engineering", "pet", "imbue", "drums", "scrolls", "miscellaneous"]
+					"required": [
+						"title",
+						"filters",
+						"potions",
+						"elixirs",
+						"food",
+						"engineering",
+						"pet",
+						"imbue",
+						"drums",
+						"scrolls",
+						"miscellaneous",
+						"overwritten_tooltip",
+						"covered_by",
+						"add_consumable",
+						"slots"
+					]
 				},
 				"encounter": {
 					"type": "object",
@@ -3281,9 +3530,6 @@
 							},
 							"additionalProperties": false,
 							"required": ["label", "tooltip"]
-						},
-						"advanced": {
-							"type": "string"
 						},
 						"groups": {
 							"type": "object",
@@ -3573,7 +3819,6 @@
 						"execute_duration_20",
 						"execute_duration_35",
 						"encounter_preset",
-						"advanced",
 						"groups",
 						"target",
 						"summary_targets_one",
@@ -3618,6 +3863,16 @@
 					"additionalProperties": false,
 					"required": ["title", "race", "profession_1", "profession_2"]
 				},
+				"tank": {
+					"type": "object",
+					"properties": {
+						"title": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["title"]
+				},
 				"saved_encounters": {
 					"type": "object",
 					"properties": {
@@ -3637,7 +3892,7 @@
 					"additionalProperties": false,
 					"required": ["title", "encounter", "encounter_name", "save_encounter"]
 				},
-				"saved_settings": {
+				"saved_character": {
 					"type": "object",
 					"properties": {
 						"title": {
@@ -3655,11 +3910,54 @@
 					},
 					"additionalProperties": false,
 					"required": ["title", "settings", "settings_name", "save_settings"]
+				},
+				"saved_consumables": {
+					"type": "object",
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"settings": {
+							"type": "string"
+						},
+						"settings_name": {
+							"type": "string"
+						},
+						"save_settings": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["title", "settings", "settings_name", "save_settings"]
+				},
+				"saved_buffs": {
+					"type": "object",
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"title_planner": {
+							"type": "string"
+						},
+						"settings": {
+							"type": "string"
+						},
+						"settings_name": {
+							"type": "string"
+						},
+						"save_settings": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["title", "title_planner", "settings", "settings_name", "save_settings"]
 				}
 			},
 			"additionalProperties": false,
 			"required": [
 				"title",
+				"rows",
+				"cards",
 				"raid_buffs",
 				"party_buffs",
 				"external_damage_cooldowns",
@@ -3669,8 +3967,11 @@
 				"consumables",
 				"encounter",
 				"player",
+				"tank",
 				"saved_encounters",
-				"saved_settings"
+				"saved_character",
+				"saved_consumables",
+				"saved_buffs"
 			]
 		},
 		"talents_tab": {
@@ -4503,6 +4804,15 @@
 						"settings": {
 							"type": "string"
 						},
+						"character": {
+							"type": "string"
+						},
+						"consumables": {
+							"type": "string"
+						},
+						"buffs": {
+							"type": "string"
+						},
 						"export_csv": {
 							"type": "string"
 						},
@@ -4538,6 +4848,9 @@
 						"talents",
 						"rotation",
 						"settings",
+						"character",
+						"consumables",
+						"buffs",
 						"export_csv",
 						"export_file_name"
 					]
@@ -5350,10 +5663,19 @@
 								},
 								"settings": {
 									"type": "string"
+								},
+								"character": {
+									"type": "string"
+								},
+								"consumables": {
+									"type": "string"
+								},
+								"buffs": {
+									"type": "string"
 								}
 							},
 							"additionalProperties": false,
-							"required": ["encounter", "gear_set", "talents", "rotation", "settings"]
+							"required": ["encounter", "gear_set", "talents", "rotation", "settings", "character", "consumables", "buffs"]
 						}
 					},
 					"additionalProperties": false,
@@ -8840,6 +9162,9 @@
 						"tooltip": {
 							"type": "string"
 						},
+						"add": {
+							"type": "string"
+						},
 						"delete_tooltip": {
 							"type": "string"
 						},
@@ -8848,7 +9173,7 @@
 						}
 					},
 					"additionalProperties": false,
-					"required": ["title", "tooltip", "delete_tooltip", "timings_placeholder"]
+					"required": ["title", "tooltip", "add", "delete_tooltip", "timings_placeholder"]
 				},
 				"saved_rotations": {
 					"type": "object",
@@ -13312,12 +13637,21 @@
 						"settings": {
 							"type": "string"
 						},
+						"character": {
+							"type": "string"
+						},
+						"consumables": {
+							"type": "string"
+						},
+						"buffs": {
+							"type": "string"
+						},
 						"encounter": {
 							"type": "string"
 						}
 					},
 					"additionalProperties": false,
-					"required": ["gear", "talents", "rotation", "settings", "encounter"]
+					"required": ["gear", "talents", "rotation", "settings", "character", "consumables", "buffs", "encounter"]
 				},
 				"refused": {
 					"type": "object",

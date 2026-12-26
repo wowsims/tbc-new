@@ -1,6 +1,7 @@
-import { settingsPresets } from '@features/settings/components/SavedSettings/utils';
-import { savedSettingsCodec } from '@features/settings/hooks/useSavedSettings';
-import { ConsumesSpec, Debuffs, HealingModel, IndividualBuffs, ItemSpec, PartyBuffs, Profession, RaidBuffs } from '@generated/proto/common';
+import { groupPresets } from '@features/settings/components/SavedSettings/utils';
+import { savedGroupCodec } from '@features/settings/model/saved_settings_codec';
+import { savedGroupStorageKey, SETTINGS_GROUPS, type SettingsGroup, withCleared } from '@features/settings/model/settings_groups';
+import { HealingModel, ItemSpec, Profession } from '@generated/proto/common';
 import { BulkSettingsRef, SavedSettings } from '@generated/proto/ui';
 import i18n from '@i18n/config';
 import { Stats } from '@sim/proto/stats';
@@ -23,33 +24,30 @@ const entry = (name: string, preset: boolean, settings: SavedSettings): BulkSett
 	settings,
 });
 
-// The Saved Settings panel's presets first, the spec's settings and then its item swaps, then the user's saved entries in
-// the order the panel lists them.
+// The group's card presets first, each cut to the group, then the user's saved entries of the group in the order the
+// card's panel lists them.
 export const bulkSettingsEntries = (
+	group: SettingsGroup,
 	presets: IndividualSimUIConfig<any>['presets'],
 	saved: ReadonlyArray<{ name: string; data: SavedSettings }>,
 	host: IndividualSimHost<any>,
 ): BulkSettingsEntry[] => [
-	...settingsPresets(presets, host).map(({ name, data }) => entry(name, true, data)),
+	...groupPresets(group)(presets, host).map(({ name, data }) => entry(name, true, data)),
 	...saved.map(({ name, data }) => entry(name, false, data)),
 ];
 
 // Read with the panel's codec, so an entry the panel lists is pickable here too.
-export const pickableBulkSettings = (host: IndividualSimHost<any>): BulkSettingsEntry[] =>
-	bulkSettingsEntries(host.individualConfig.presets, storedSavedData(host, host.getSavedSettingsStorageKey(), savedSettingsCodec), host);
+export const pickableBulkSettings = (host: IndividualSimHost<any>, group: SettingsGroup): BulkSettingsEntry[] =>
+	bulkSettingsEntries(group, host.individualConfig.presets, storedSavedData(host, savedGroupStorageKey(host, group), savedGroupCodec(group)), host);
 
 // As `Sim.applyBulkSettings` sends an entry: an absent message as an empty one, the item swap as the items it holds and
 // its prepull bonus stats, and the two fields it never sends left out. The sim reads the item swap only while it is on.
+// An entry without spec options keys without them.
 export const settingsContentKey = keyedOnce((settings: SavedSettings) => {
 	const itemSwap = settings.enableItemSwap ? settings.itemSwap : undefined;
 	return JSON.stringify([
 		SavedSettings.toJson({
-			...settings,
-			raidBuffs: settings.raidBuffs ?? RaidBuffs.create(),
-			partyBuffs: settings.partyBuffs ?? PartyBuffs.create(),
-			playerBuffs: settings.playerBuffs ?? IndividualBuffs.create(),
-			debuffs: settings.debuffs ?? Debuffs.create(),
-			consumables: settings.consumables ?? ConsumesSpec.create(),
+			...withCleared(settings),
 			professions: [settings.professions[0] || Profession.ProfessionUnknown, settings.professions[1] || Profession.ProfessionUnknown],
 			itemSwap: undefined,
 			healingModel: settings.healingModel ?? HealingModel.create(),
@@ -63,3 +61,8 @@ export const settingsContentKey = keyedOnce((settings: SavedSettings) => {
 
 // The current settings run unnamed. Every view calls them "Current settings".
 export const settingsLabel = ({ isCurrent, name }: BulkPart): string => (isCurrent ? i18n.t('bulk_tab.results.current_settings') : name);
+
+export const settingsPartsLabel = (labels: Record<SettingsGroup, string>): string => {
+	const parts = SETTINGS_GROUPS.map(group => labels[group]);
+	return new Set(parts).size === 1 ? parts[0] : parts.join(' / ');
+};

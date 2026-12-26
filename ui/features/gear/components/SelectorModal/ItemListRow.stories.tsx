@@ -100,7 +100,8 @@ export const OtherSources: Story = {
 		),
 	},
 	play: async ({ args, canvasElement }) => {
-		const more = within(canvasElement).getByTestId('item-source-more');
+		// The source renders under the name for a narrow list and in its column; the column's count is the last.
+		const more = within(canvasElement).getAllByTestId('item-source-more').at(-1)!;
 		await userEvent.hover(more);
 		await within(canvasElement.ownerDocument.body).findByRole('dialog');
 		await userEvent.click(more);

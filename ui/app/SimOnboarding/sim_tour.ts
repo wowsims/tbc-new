@@ -1,6 +1,7 @@
-import { BULK_TAB_ID, RESULTS_TAB_ID } from '@features/hooks/useActivateTab';
+import { BULK_TAB_ID, RESULTS_TAB_ID, SETTINGS_TAB_ID } from '@features/hooks/useActivateTab';
 import type { TourStep } from '@features/onboarding';
 import { DETAILED_RESULTS_TABS, tabButtonId } from '@features/results/components/DetailedResults/utils';
+import type { SettingsCardId } from '@features/settings';
 
 /** What the spec page offers, so a step with nothing to show is left out of the tour and its count. */
 export interface SimTourContext {
@@ -12,6 +13,8 @@ export interface SimTourContext {
 
 const tabButton = (id: string) => `[data-testid="sim-tabs"] [data-testid="${id}"]`;
 const testId = (id: string) => `[data-testid="${id}"]`;
+// A phone shows the cards as plain tabs.
+const settingsCard = (id: SettingsCardId) => `[data-card="${id}"], [data-testid="settings-tabs"] [data-testid="${id}"]`;
 const canSimulate = (context: SimTourContext) => context.canSimulate;
 
 // One card per tab of the detailed results, opening it. A tab the last run has nothing for is not shown, and is passed
@@ -34,13 +37,13 @@ export const SIM_TOUR_STEPS: ReadonlyArray<TourStep<SimTourContext>> = [
 	{ id: 'gear_picker', tab: 'gear-tab', target: `${testId('gear-picker-root')} ${testId('item-picker-root')}` },
 	{ id: 'gear_presets', tab: 'gear-tab', target: testId('gear-presets') },
 	{ id: 'enchants', target: testId('suggest-reforges-settings-group'), optional: true },
-	{ id: 'settings_tab', tab: 'settings-tab', target: tabButton('settings-tab') },
-	{ id: 'encounter', tab: 'settings-tab', target: '[data-block="encounter-settings"]', applies: canSimulate },
-	{ id: 'player', tab: 'settings-tab', target: '[data-block="player-settings"]' },
-	{ id: 'other', tab: 'settings-tab', target: '[data-block="other-settings"]', optional: true },
-	{ id: 'consumables', tab: 'settings-tab', target: '[data-block="consumes-settings"]' },
-	{ id: 'buffs', tab: 'settings-tab', target: testId('buff-settings') },
-	{ id: 'settings_presets', tab: 'settings-tab', target: testId('settings-presets') },
+	{ id: 'settings_tab', tab: SETTINGS_TAB_ID, target: tabButton(SETTINGS_TAB_ID) },
+	{ id: 'player', tab: SETTINGS_TAB_ID, press: settingsCard('character'), target: '[data-block="player-settings"]' },
+	{ id: 'other', tab: SETTINGS_TAB_ID, press: settingsCard('character'), target: '[data-block="other-settings"]', optional: true },
+	{ id: 'encounter', tab: SETTINGS_TAB_ID, press: settingsCard('encounter'), target: '[data-block="encounter-settings"]', applies: canSimulate },
+	{ id: 'settings_presets', tab: SETTINGS_TAB_ID, target: testId('settings-presets') },
+	{ id: 'consumables', tab: SETTINGS_TAB_ID, press: settingsCard('consumables'), target: '[data-block="consumes-settings"]' },
+	{ id: 'buffs', tab: SETTINGS_TAB_ID, press: settingsCard('buffs'), target: testId('buff-settings') },
 	{ id: 'talents_tab', tab: 'talents-tab', target: tabButton('talents-tab') },
 	{ id: 'rotation_tab', tab: 'rotation-tab', target: tabButton('rotation-tab'), applies: canSimulate },
 	{ id: 'rotation_auto', tab: 'rotation-tab', target: testId('rotation-auto'), optional: true, applies: canSimulate },

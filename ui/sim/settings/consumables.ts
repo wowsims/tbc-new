@@ -1,12 +1,15 @@
 // Which consumables the settings offer a player, from the fields db.json carries for each. `Player.getConsumes(true)`
 // sends the potions and conjured items this finds, so it sits below the view layer.
-import { Class, ConsumableType, HandType, Profession, Spec, Stat, WeaponType } from '@generated/proto/common';
+import { Class, ConsumableType, HandType, MobType, Profession, Spec, Stat, WeaponType } from '@generated/proto/common';
 import type { Consumable } from '@generated/proto/db';
 import { ResourceType } from '@generated/proto/spell';
 import type { UIItem as Item } from '@generated/proto/ui';
 
+import type { StoreField } from '../hooks/useStoreField';
 import type { Player, SpecConfigData } from '../player/player';
 import type { Database } from '../proto/database';
+import { Stats } from '../proto/stats';
+import { consumableStatCosts, restoredAmounts } from './consumable_restores';
 
 export interface ConsumableOption {
 	value: number;
@@ -39,15 +42,14 @@ export function consumableAllowed({ id, classAllowlist, raceAllowlist, requiredP
 	return id !== NIGHTMARE_SEED || player.getPlayerSpec().isTankSpec;
 }
 
-/**
- * Whether it fills a power bar the player has. All but a rogue and a warrior have mana, and the game files name the
- * classes that can use one for rage or energy.
- */
+const hasMana = (player: Player<any>): boolean => ![Class.ClassRogue, Class.ClassWarrior].includes(player.getClass());
+
+/** Whether it fills a power bar the player has. The game files name the classes that can use one for rage or energy. */
 export const fillsPowerBar = ({ effectIds }: Consumable, player: Player<any>, db: Database): boolean =>
 	effectIds.some(effectId => {
 		const restored = db.getSpellEffect(effectId)?.miscValue0;
 		if (restored?.oneofKind !== 'resourceType' || restored.resourceType === ResourceType.ResourceTypeHealth) return false;
-		return restored.resourceType !== ResourceType.ResourceTypeMana || ![Class.ClassRogue, Class.ClassWarrior].includes(player.getClass());
+		return restored.resourceType !== ResourceType.ResourceTypeMana || hasMana(player);
 	});
 
 const statsCache = new WeakMap<Consumable, Array<Stat>>();
@@ -158,6 +160,85 @@ export function relevantConsumableOptions<SpecType extends Spec, Option extends 
 				option.stats.some(stat => include.includes(stat)),
 		)
 		.filter(option => !option.stats.some(stat => exclude.includes(stat)));
+}
+
+// What the pickers order consumables by: the EP weights, the target's mob type, which decides the stats a consumable
+// grants only against some, whether the player tanks and whether it has mana to restore.
+export interface ConsumableOrder {
+	weights: Stats;
+	mobType: MobType | undefined;
+	tank: boolean;
+	mana: boolean;
+}
+
+export const consumableOrderOf = (player: Player<any>): ConsumableOrder => ({
+	weights: player.getEpWeights(),
+	mobType: player.sim.encounter.getTarget(0)?.mobType,
+	tank: player.getPlayerSpec().isTankSpec,
+	mana: hasMana(player),
+});
+
+// The store fields consumableOrderOf reads.
+export const CONSUMABLE_ORDER_FIELDS: ReadonlyArray<StoreField> = ['epWeights', 'encounter:targets'];
+
+// The stats the consumable or the enchant it puts on a weapon grants against a target of the mob type.
+const statsAgainst = ({ stats, temporaryEnchant, mobTypeStats }: Consumable, mobType: MobType | undefined): Stats => {
+	let granted = new Stats(stats).add(new Stats(temporaryEnchant?.stats));
+	if (temporaryEnchant?.weaponDamage) granted = granted.addStat(Stat.StatPhysicalDamage, temporaryEnchant.weaponDamage);
+	for (const bonus of mobTypeStats) {
+		if (mobType === undefined || !bonus.mobTypes.includes(mobType)) continue;
+		for (const [stat, amount] of Object.entries(bonus.stats)) granted = granted.addStat(Number(stat), amount);
+	}
+	return granted;
+};
+
+// What a list shows first. What a mana potion is worth beside a stat no weight says, and health is of use to a tank
+// alone: its healthstone stands before the other conjured items, but its armor potion before those that heal.
+enum Rank {
+	Rest,
+	Health,
+	Stats,
+	Power,
+	Healthstone,
+}
+
+const rankOf = (type: ConsumableType, grants: boolean, { health, power }: ReturnType<typeof restoredAmounts>, tank: boolean): Rank => {
+	if (grants) return Rank.Stats;
+	if (health && tank) return type === ConsumableType.ConsumableTypeConjured ? Rank.Healthstone : Rank.Health;
+	if (power) return Rank.Power;
+	return health ? Rank.Health : Rank.Rest;
+};
+
+// The items in the order of their rank. Those that grant a stat go by the EP their consumables' stats add at the order's
+// weights, highest first, and those that restore by how much, after which come those that take a stat the player weighs.
+export function orderedByEp<T>(items: ReadonlyArray<T>, consumableOf: (item: T) => Consumable, { weights, mobType, tank, mana }: ConsumableOrder): Array<T> {
+	return items
+		.map(item => {
+			const consumable = consumableOf(item);
+			const stats = statsAgainst(consumable, mobType);
+			const grants = stats.asProtoArray().some(value => value > 0);
+			const amounts = restoredAmounts(consumable, mana);
+			const rank = rankOf(consumable.type, grants, amounts, tank);
+			return {
+				item,
+				consumable,
+				rank,
+				ep: grants ? stats.computeEP(weights) : 0,
+				costs: !grants && consumableStatCosts(consumable).computeEP(weights) < 0,
+				restored: grants ? 0 : rank === Rank.Power ? amounts.power : amounts.health,
+			};
+		})
+		.sort(
+			(a, b) =>
+				b.rank - a.rank ||
+				b.ep - a.ep ||
+				Number(a.costs) - Number(b.costs) ||
+				b.restored - a.restored ||
+				b.consumable.lvl - a.consumable.lvl ||
+				// The older item, such as Super Mana Potion before those that came with later zones.
+				a.consumable.id - b.consumable.id,
+		)
+		.map(({ item }) => item);
 }
 
 /**

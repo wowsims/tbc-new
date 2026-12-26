@@ -27,7 +27,7 @@ vi.mock('../../context/BulkBuildsContext', () => ({
 				rotation: APLRotation.create(),
 				settings: SavedSettings.create(),
 			},
-			parts: { gearSets: [], unavailableGearSets: [], talents: [], rotations: [], settings: [] },
+			parts: { gearSets: [], unavailableGearSets: [], talents: [], rotations: [], character: [], consumables: [], buffs: [] },
 			bundles,
 			currentChecked: false,
 		},

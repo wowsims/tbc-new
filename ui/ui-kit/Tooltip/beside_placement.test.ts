@@ -4,11 +4,17 @@ import { besidePlacement } from './beside_placement';
 
 const TOOLTIP = { width: 300, height: 200 };
 
-/** Where the tooltip of a 40 by 40 anchor goes in a 1000 by 800 window, with the tooltip's offset parent scrolled by `scroll`. */
-const place = (left: number, top: number, { floating = TOOLTIP, scroll = 0 } = {}) =>
+/** Where the tooltip of a 40 by 40 anchor goes in a 1000 by 800 window: `scroll` is its offset parent's, `now` where the tooltip is. */
+const place = (left: number, top: number, { floating = TOOLTIP, scroll = 0, hidden = false, now = { left: 0, top: 0 } } = {}) =>
 	besidePlacement[0].fn({
 		rects: { reference: { x: left, y: top + scroll }, floating },
-		elements: { reference: { getBoundingClientRect: () => ({ top, left, right: left + 40, bottom: top + 40 }) } },
+		elements: {
+			reference: {
+				getBoundingClientRect: () => ({ top, left, right: left + (hidden ? 0 : 40), bottom: top + (hidden ? 0 : 40) }),
+				getClientRects: () => (hidden ? [] : [{}]),
+			},
+			floating: { getBoundingClientRect: () => now },
+		},
 	});
 
 describe('besidePlacement', () => {
@@ -38,5 +44,9 @@ describe('besidePlacement', () => {
 
 	it('answers in the coordinates of a scrolled offset parent', () => {
 		expect(place(100, 400, { scroll: 1000 })).toEqual({ x: 144, y: 1400 });
+	});
+
+	it('leaves the tooltip where it is once its anchor has no box, as a closed list hides its options', () => {
+		expect(place(0, 0, { hidden: true, scroll: 1000, now: { left: 144, top: 400 } })).toEqual({ x: 144, y: 1400 });
 	});
 });

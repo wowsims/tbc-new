@@ -45,6 +45,7 @@ const renderPane = async () => {
 			getShowExperimental: () => false,
 			getFixedRngSeed: () => 0,
 			setFixedRngSeed: () => {},
+			waitForInit: () => Promise.resolve(),
 		},
 		resultChannel,
 		disabled: false,

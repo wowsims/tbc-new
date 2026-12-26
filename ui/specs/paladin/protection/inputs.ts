@@ -53,7 +53,7 @@ export const PaladinRotationConfig = {
 };
 
 // Icon-enum pickers cannot sit in an `inputs` array any more; they go in the spec's
-// `rotationIconInputs`, which the simple-rotation pane renders as an icon row.
+// `rotationIconInputs`, which the simple-rotation pane renders as rows.
 export const PaladinRotationIconInputs = [
 	InputHelpers.makeRotationEnumIconInput<Spec.SpecProtectionPaladin, PaladinJudgement>({
 		fieldName: 'maintainJudgement',
@@ -61,7 +61,7 @@ export const PaladinRotationIconInputs = [
 		labelTooltip:
 			'Which Judgement debuff to keep active on the target. The matching Seal will be used before each Judgement. Pick <b>None</b> to keep Seal of Righteousness up and skip Judgement maintenance.',
 		values: [
-			{ color: 'grey', value: PaladinJudgement.JudgementNone, tooltip: 'None' },
+			{ value: PaladinJudgement.JudgementNone },
 			{ actionId: ActionId.fromSpellId(27162), value: PaladinJudgement.JudgementOfLight, tooltip: 'Judgement of Light' },
 			{ actionId: ActionId.fromSpellId(27164), value: PaladinJudgement.JudgementOfWisdom, tooltip: 'Judgement of Wisdom' },
 		],

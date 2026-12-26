@@ -8,7 +8,15 @@ import "apl.proto";
 import "common.proto";
 import "db.proto";
 import "spell.proto";
+import "druid.proto";
+import "hunter.proto";
+import "mage.proto";
 import "paladin.proto";
+import "priest.proto";
+import "rogue.proto";
+import "shaman.proto";
+import "warlock.proto";
+import "warrior.proto";
 
 // Holds all WoW data for the UI.
 message UIDatabase {
@@ -499,6 +507,37 @@ message SavedSettings {
 	HealingModel healing_model = 13;
 	double dark_intent_uptime = 19;
 	bool challenge_mode = 20;
+
+	// The spec's own options, under the arm Player.spec uses for the spec. An entry with none, or another spec's, keeps
+	// the live ones.
+	oneof spec {
+		BalanceDruid balance_druid = 6;
+		FeralCatDruid feral_cat_druid = 8;
+		FeralBearDruid feral_bear_druid = 15;
+		RestorationDruid restoration_druid = 16;
+
+		Hunter hunter = 35;
+
+		Mage mage = 36;
+
+		HolyPaladin holy_paladin = 23;
+		ProtectionPaladin protection_paladin = 24;
+		RetributionPaladin retribution_paladin = 25;
+
+		DpsPriest dps_priest = 26;
+		HealerPriest healer_priest = 27;
+
+		Rogue rogue = 28;
+
+		ElementalShaman elemental_shaman = 29;
+		EnhancementShaman enhancement_shaman = 30;
+		RestorationShaman restoration_shaman = 31;
+
+		Warlock warlock = 32;
+
+		DpsWarrior dps_warrior = 33;
+		ProtectionWarrior protection_warrior = 34;
+	}
 }
 
 message SavedTalents {
@@ -551,22 +590,26 @@ message BulkRotationRef {
 	bool preset = 2;
 }
 
-// A spec preset Settings entry or a user-saved one, by name. An empty name is the current settings.
+// A spec preset or a saved entry of one settings list, by name. An empty name is the current part.
 message BulkSettingsRef {
 	string name = 1;
 	bool preset = 2;
 }
 
-// A gear set the bulk sim runs in Builds mode with the talents, rotation and Settings entry it is bundled with. An absent
-// ref, or one with an empty name, is the current part.
+// A gear set the bulk sim runs in Builds mode with the talents, rotation, character settings, consumables and buffs it is
+// bundled with. An absent ref, or one with an empty name, is the current part.
 message BulkBuildBundle {
 	BulkGearSetRef gear_set = 1;
 	BulkTalentRef talents = 2;
 	BulkRotationRef rotation = 3;
+	// The whole-settings pick of a bundle stored before the per-card saves. Read by the first-load conversion alone.
 	BulkSettingsRef settings = 4;
 	bool checked = 5;
-	// The name the user gave the bundle, trimmed; empty labels it by its four parts.
+	// The name the user gave the bundle, trimmed; empty labels it by its six parts.
 	string name = 6;
+	BulkSettingsRef character = 7;
+	BulkSettingsRef consumables = 8;
+	BulkSettingsRef buffs = 9;
 }
 
 // Local storage data for the bundles the bulk sim runs in Builds mode, in list order. The Current bundle is not stored
@@ -647,6 +690,8 @@ message BulkSelection {
 // Local storage data for a saved encounter.
 message SavedEncounter {
 	Encounter encounter = 1;
+	// The healing a tank spec had when it saved the encounter. Loading gives it to a tank alone.
+	HealingModel healing_model = 2;
 }
 
 // Local storage data for raid sim settings.

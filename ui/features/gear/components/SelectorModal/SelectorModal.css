@@ -42,6 +42,11 @@
 		}
 	}
 
+	/* A narrow list's item level, on the icon's corner as the gear page shows it, in place of the level column. */
+	.ui-selector-modal-list-item-ilvl-badge {
+		@apply top-px left-px col-start-1 row-span-2 row-start-1 md:hidden;
+	}
+
 	/* The virtual list's rows are a fixed height, so a long name stops at two lines. */
 	.ui-selector-modal-list-item-name {
 		@apply col-start-2 row-span-2 row-start-1 ml-2 line-clamp-2 cursor-pointer text-md font-normal tracking-normal max-md:text-sm;
@@ -54,5 +59,42 @@
 	/* It lies over the link's lower half, so only the chips take the pointer. */
 	.ui-selector-modal-list-item-versus {
 		@apply pointer-events-none relative z-2 col-span-2 col-start-1 row-start-2 self-start overflow-x-clip pl-14 empty:hidden [&_.ui-versus-chip]:pointer-events-auto [&_.ui-versus-chip]:whitespace-nowrap;
+	}
+
+	.ui-item-source-break {
+		@apply block;
+	}
+
+	/* A narrow list's source, under the name on one line: a drop reads boss, then zone, a vendor its heading and name,
+	   and only its links take the pointer. It gives way to versus chips, as the row has room for one line under the name. */
+	.ui-selector-modal-list-item-source-inline {
+		@apply pointer-events-none relative z-2 col-span-2 col-start-1 row-start-2 hidden truncate pl-14 text-muted [&_a]:pointer-events-auto;
+
+		.ui-item-source-break {
+			@apply inline before:content-['-'] data-heading:before:content-[':_'];
+		}
+
+		.ui-item-source-drop {
+			@apply inline-flex flex-row-reverse gap-1;
+		}
+	}
+
+	@variant max-md {
+		.ui-selector-modal-list-label-cell:has(.ui-selector-modal-list-item-versus:empty):has(.ui-selector-modal-list-item-source-inline:not(:empty)) {
+			@apply grid-rows-[auto_auto];
+
+			.ui-selector-modal-list-item-name,
+			.ui-selector-modal-list-item-notice {
+				@apply row-span-1 self-end;
+			}
+
+			.ui-selector-modal-list-item-name {
+				@apply line-clamp-1;
+			}
+
+			.ui-selector-modal-list-item-source-inline {
+				@apply block;
+			}
+		}
 	}
 }

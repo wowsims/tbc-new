@@ -21,16 +21,27 @@ export interface TabNavProps {
 	tabs: Array<TabNavTab>;
 	className?: string;
 	variant?: 'nav-tabs' | 'sim';
-	/** The `sim` variant's edge of the page: `bottom` spreads the tabs across the bar and marks the open one with a thicker underline. */
+	/** The `sim` variant's layout. `bottom`, for a bar of its own, spreads the tabs across it, scrolls them sideways once they no longer fit, and marks the open one with a thicker underline. */
 	placement?: 'top' | 'bottom';
 	tabItemClassName?: string;
 	bordered?: boolean;
 	/** From `lg` up. Below it the tabs stay on one row and scroll sideways. */
 	wrap?: boolean;
+	ariaLabel?: string;
 	testId?: string;
 }
 
-export const TabNav = ({ tabs, className, variant = 'nav-tabs', placement = 'top', tabItemClassName, bordered = true, wrap = true, testId }: TabNavProps) => {
+export const TabNav = ({
+	tabs,
+	className,
+	variant = 'nav-tabs',
+	placement = 'top',
+	tabItemClassName,
+	bordered = true,
+	wrap = true,
+	ariaLabel,
+	testId,
+}: TabNavProps) => {
 	const tooltipId = useId();
 	const disabled = tabs.filter(tab => tab.disabledReason !== undefined);
 	// The sr-only copy of a reason describes its tab for screen readers, which the tooltip does not reach.
@@ -51,7 +62,12 @@ export const TabNav = ({ tabs, className, variant = 'nav-tabs', placement = 'top
 	if (variant === 'sim') {
 		return (
 			<>
-				<Tabs.List className={clsx('ui-tabs-sim font-bold', className)} data-testid={testId} data-placement={placement} activateOnFocus>
+				<Tabs.List
+					className={clsx('ui-tabs-sim font-bold', className)}
+					aria-label={ariaLabel}
+					data-testid={testId}
+					data-placement={placement}
+					activateOnFocus>
 					{tabs.map(tab => (
 						<Tabs.Tab
 							key={tab.id}
@@ -78,6 +94,7 @@ export const TabNav = ({ tabs, className, variant = 'nav-tabs', placement = 'top
 					bordered ? 'border-b border-b-border' : 'border-b-0',
 					className,
 				)}
+				aria-label={ariaLabel}
 				data-testid={testId}
 				activateOnFocus
 				render={<ul />}>

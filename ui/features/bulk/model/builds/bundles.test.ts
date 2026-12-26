@@ -1,5 +1,7 @@
+import type { SpecPresets } from '@features/hooks/useSavedPanel';
+import { groupOf, mergeSettings, type SettingsGroup } from '@features/settings/model/settings_groups';
 import { APLRotation } from '@generated/proto/apl';
-import { EquipmentSpec, HealingModel, ItemSlot, ItemSpec, Profession, Race } from '@generated/proto/common';
+import { ConsumesSpec, Debuffs, EquipmentSpec, ItemSlot, ItemSpec, Profession, Race, RaidBuffs } from '@generated/proto/common';
 import {
 	BulkBuildBundle,
 	BulkGearSetRef,
@@ -11,12 +13,12 @@ import {
 	SavedSettings,
 	SavedTalents,
 } from '@generated/proto/ui';
+import { DpsWarrior } from '@generated/proto/warrior';
 import i18n from '@i18n/config';
 import type { Gear } from '@sim/proto/gear';
 import { Stats } from '@sim/proto/stats';
 import { bulkState, loadStoredBulkBundles } from '@sim/settings/bulk_settings';
 import type { IndividualSimHost } from '@sim/sim_host';
-import type { IndividualSimUIConfig } from '@sim/spec_config';
 import { makeBulkPlayer } from '@testing/sim/bulk_player';
 import { compareGearSet } from '@testing/storybook/fixtures/bulk-compare';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -29,9 +31,11 @@ import {
 	bulkBundleRuns,
 	bundleNameTaken,
 	bundleOptions,
+	type BundlePart,
 	bundleProblem,
 	bundleRefs,
 	countMissing,
+	CURRENT_REF,
 	type CurrentBundle,
 	type MissingPart,
 	removeBulkBundle,
@@ -62,7 +66,13 @@ const LIVE_TALENTS = '30305001302';
 const rotation = (notes: string) => APLRotation.create({ priorityList: [{ notes }] });
 
 const LIVE_ROTATION = rotation('live');
-const LIVE_SETTINGS = SavedSettings.create({ race: Race.RaceOrc, professions: [Profession.Alchemy, Profession.Herbalism] });
+const LIVE_SETTINGS = SavedSettings.create({
+	race: Race.RaceOrc,
+	professions: [Profession.Alchemy, Profession.Herbalism],
+	consumables: ConsumesSpec.create({ flaskId: 1 }),
+	raidBuffs: RaidBuffs.create({ arcaneBrilliance: true }),
+});
+const CHEAP = SavedSettings.create({ consumables: ConsumesSpec.create({ foodId: 2 }) });
 
 // The helm id stands for the whole set: the stubbed database turns a spec into the set wearing its first item's id.
 const spec = (id: number) => EquipmentSpec.create({ items: [ItemSpec.create({ id })] });
@@ -79,8 +89,15 @@ const CURRENT: CurrentBundle = {
 	settings: LIVE_SETTINGS,
 };
 
+const NO_HOST = {} as IndividualSimHost<any>;
+
+// The spec presets a group's card lists are the ones stating that group: a preset with a race lists under Character alone.
+const settingsEntries = (group: SettingsGroup, saved: ReadonlyArray<{ name: string; data: SavedSettings }>, presets: unknown[] = []) =>
+	bulkSettingsEntries(group, { settings: presets } as unknown as SpecPresets, saved, NO_HOST);
+
 // Among these parts, "Live copy" wears the current gear, the talents "Live" hold the current string, the saved rotation
-// "Live list" holds the current list and the saved "Live settings" entry sims as the current settings.
+// "Live list" holds the current list and each group's saved "Live settings" entry holds that group of the current
+// settings.
 const PARTS: BulkBundleParts = {
 	gearSets: bulkGearSets(
 		[
@@ -109,24 +126,36 @@ const PARTS: BulkBundleParts = {
 		],
 		[{ name: 'Live list', data: SavedRotation.create({ rotation: LIVE_ROTATION }) }],
 	),
-	settings: bulkSettingsEntries(
-		{
-			settings: [
-				{ name: 'Pre-BiS - Fury', race: Race.RaceOrc },
-				{ name: 'Pre-BiS - Arms', race: Race.RaceHuman },
-			],
-		} as unknown as IndividualSimUIConfig<any>['presets'],
-		[{ name: 'Live settings', data: SavedSettings.create({ ...LIVE_SETTINGS, darkIntentUptime: 50 }) }],
-		{} as IndividualSimHost<any>,
+	character: settingsEntries(
+		'character',
+		[
+			{ name: 'Live settings', data: groupOf(SavedSettings.create({ ...LIVE_SETTINGS, darkIntentUptime: 50 }), 'character') },
+			{ name: 'Raid night', data: SavedSettings.create({ race: Race.RaceTroll }) },
+		],
+		[
+			{ name: 'Pre-BiS - Fury', race: Race.RaceOrc },
+			{ name: 'Pre-BiS - Arms', race: Race.RaceHuman },
+		],
 	),
+	consumables: settingsEntries('consumables', [
+		{ name: 'Live settings', data: groupOf(LIVE_SETTINGS, 'consumables') },
+		{ name: 'Cheap farm', data: CHEAP },
+		{ name: 'Raid night', data: SavedSettings.create({ consumables: ConsumesSpec.create({ flaskId: 3 }) }) },
+	]),
+	buffs: settingsEntries('buffs', [
+		{ name: 'Live settings', data: groupOf(LIVE_SETTINGS, 'buffs') },
+		{ name: 'Full raid', data: SavedSettings.create({ raidBuffs: RaidBuffs.create({ arcaneBrilliance: true, bloodlust: true }) }) },
+		{ name: 'Raid night', data: SavedSettings.create({ debuffs: Debuffs.create({ misery: true }) }) },
+	]),
 };
 
 const gearRef = (name: string, preset = false, group = '', phase = 0) => BulkGearSetRef.create({ name, preset, group, phase });
 const talentRef = (name: string, preset = true) => BulkTalentRef.create({ name, preset });
 const rotationRef = (name: string, preset = true) => BulkRotationRef.create({ name, preset });
 const settingsRef = (name: string, preset = true) => BulkSettingsRef.create({ name, preset });
+const ref = (name: string) => settingsRef(name, false);
 
-type BundleRefs = Partial<Pick<BulkBuildBundle, 'gearSet' | 'talents' | 'rotation' | 'settings'>>;
+type BundleRefs = Partial<Pick<BulkBuildBundle, BundlePart>>;
 
 const bundle = (refs: BundleRefs, checked = true) => BulkBuildBundle.create({ ...refs, checked });
 
@@ -134,19 +163,22 @@ const FURY_REFS: BundleRefs = {
 	gearSet: gearRef('Pre-BiS', true, 'Fury'),
 	talents: talentRef('Fury'),
 	rotation: rotationRef('Fury APL'),
-	settings: settingsRef('Pre-BiS - Fury'),
+	character: settingsRef('Pre-BiS - Fury'),
 };
 const FURY = bundle(FURY_REFS);
 const ARMS = bundle({
 	gearSet: gearRef('Pre-BiS', true, 'Arms'),
 	talents: talentRef('Arms'),
 	rotation: rotationRef('Arms APL'),
-	settings: settingsRef('Pre-BiS - Arms'),
+	character: settingsRef('Pre-BiS - Arms'),
 });
-const FURY_LABEL = 'Pre-BiS (Fury) · Fury · Fury APL · Pre-BiS - Fury';
+const FURY_SETTINGS = 'Pre-BiS - Fury / Current settings / Current settings';
+const FURY_LABEL = `Pre-BiS (Fury) · Fury · Fury APL · ${FURY_SETTINGS}`;
 
 const storedOf = (player: ReturnType<typeof makeBulkPlayer>) =>
-	bulkState(player).bundles.map(stored => [stored.talents?.name ?? '', stored.settings?.name ?? '', stored.checked]);
+	bulkState(player).bundles.map(stored => [stored.talents?.name ?? '', stored.character?.name ?? '', stored.checked]);
+
+const partsWithout = (group: SettingsGroup, name: string): BulkBundleParts => ({ ...PARTS, [group]: PARTS[group].filter(entry => entry.name !== name) });
 
 describe('bundle pickers and labels', () => {
 	it('offers Current first in each picker, then the presets, then the saved entries, a grouped preset gear set named with its group', () => {
@@ -172,30 +204,68 @@ describe('bundle pickers and labels', () => {
 			['Arms APL', true, 'Arms APL'],
 			['Live list', false, 'Live list'],
 		]);
-		expect(options.settings.map(option => [option.ref.name, option.ref.preset, option.label])).toEqual([
+		expect(options.character.map(option => [option.ref.name, option.ref.preset, option.label])).toEqual([
 			['', false, 'Current settings'],
 			['Pre-BiS - Fury', true, 'Pre-BiS - Fury'],
 			['Pre-BiS - Arms', true, 'Pre-BiS - Arms'],
 			['Live settings', false, 'Live settings'],
+			['Raid night', false, 'Raid night'],
+		]);
+		expect(options.consumables.map(option => [option.ref.name, option.ref.preset, option.label])).toEqual([
+			['', false, 'Current settings'],
+			['Live settings', false, 'Live settings'],
+			['Cheap farm', false, 'Cheap farm'],
+			['Raid night', false, 'Raid night'],
+		]);
+		expect(options.buffs.map(option => [option.ref.name, option.ref.preset, option.label])).toEqual([
+			['', false, 'Current settings'],
+			['Live settings', false, 'Live settings'],
+			['Full raid', false, 'Full raid'],
+			['Raid night', false, 'Raid night'],
 		]);
 	});
 
-	it('names a bundle from its four parts, a current part reading as current', () => {
+	it('names a bundle from its parts, a current part reading as current', () => {
 		expect(bulkBundleList(CURRENT, PARTS, [FURY, bundle({ gearSet: gearRef('Raid') }), bundle({})], true).map(row => row.label)).toEqual([
-			'Pre-BiS (Fury) · Fury · Fury APL · Pre-BiS - Fury',
+			FURY_LABEL,
 			'Raid · Current talents · Current rotation · Current settings',
 			'Current gear · Current talents · Current rotation · Current settings',
 		]);
 	});
 
-	it('labels a named bundle by its name, keeps its four parts, and names it for a later bundle with the same parts', () => {
+	it('labels one name when the three picks share it', () => {
+		const shared = bundle({ character: ref('Raid night'), consumables: ref('Raid night'), buffs: ref('Raid night') });
+
+		expect(bulkBundleList(CURRENT, PARTS, [shared], true).map(row => row.label)).toEqual([
+			'Current gear · Current talents · Current rotation · Raid night',
+		]);
+		expect(bulkBundleRuns(CURRENT, PARTS, [shared], false).map(run => run.settings.name)).toEqual(['Raid night']);
+	});
+
+	it('labels mixed picks part by part', () => {
+		const mixed = bundle({ character: ref('Raid night'), buffs: ref('Full raid') });
+
+		expect(bulkBundleList(CURRENT, PARTS, [mixed], true).map(row => row.label)).toEqual([
+			'Current gear · Current talents · Current rotation · Raid night / Current settings / Full raid',
+		]);
+		expect(bulkBundleRuns(CURRENT, PARTS, [mixed], false).map(run => run.settings.name)).toEqual(['Raid night / Current settings / Full raid']);
+	});
+
+	it('labels a named bundle by its name, keeps its parts, and names it for a later bundle with the same parts', () => {
 		const rows = bulkBundleList(CURRENT, PARTS, [{ ...FURY, name: 'Fury raid' }, FURY], true);
 
 		expect(rows.map(row => [row.label, row.duplicateOf])).toEqual([
 			['Fury raid', null],
 			[FURY_LABEL, 'Fury raid'],
 		]);
-		expect(rows[0].parts).toEqual({ gear: 'Pre-BiS (Fury)', talents: 'Fury', rotation: 'Fury APL', settings: 'Pre-BiS - Fury' });
+		expect(rows[0].parts).toEqual({
+			gear: 'Pre-BiS (Fury)',
+			talents: 'Fury',
+			rotation: 'Fury APL',
+			character: 'Pre-BiS - Fury',
+			consumables: 'Current settings',
+			buffs: 'Current settings',
+		});
 		expect(bulkBundleRuns(CURRENT, PARTS, [{ ...FURY, name: 'Fury raid' }, ARMS], true).map(run => run.name)).toEqual(['', 'Fury raid', '']);
 	});
 });
@@ -205,8 +275,8 @@ describe('bundle names', () => {
 		const broken = bundle({ ...FURY_REFS, talents: talentRef('Gone') });
 		const bundles = [{ ...FURY, name: 'Fury raid' }, ARMS, { ...broken, name: 'Hidden' }, broken];
 		const rows = bulkBundleList(CURRENT, PARTS, bundles, true);
-		const armsLabel = 'Pre-BiS (Arms) · Arms · Arms APL · Pre-BiS - Arms';
-		const brokenLabel = 'Pre-BiS (Fury) · Gone · Fury APL · Pre-BiS - Fury';
+		const armsLabel = 'Pre-BiS (Arms) · Arms · Arms APL · Pre-BiS - Arms / Current settings / Current settings';
+		const brokenLabel = `Pre-BiS (Fury) · Gone · Fury APL · ${FURY_SETTINGS}`;
 
 		expect(rows.map(row => row.index)).toEqual([0, 1, 2, 3]);
 		expect(new Set(takenBundleLabels(rows, bundles, null))).toEqual(new Set(['Current bundle', 'Fury raid', armsLabel, 'Hidden', brokenLabel]));
@@ -249,7 +319,7 @@ describe('stored bundles', () => {
 		addBulkBundle(player, ARMS);
 		setBulkBundleChecked(player, 0, false);
 
-		replaceBulkBundle(player, 0, bundle({ ...FURY_REFS, settings: settingsRef('Pre-BiS - Arms') }));
+		replaceBulkBundle(player, 0, bundle({ ...FURY_REFS, character: settingsRef('Pre-BiS - Arms') }));
 
 		expect(storedOf(player)).toEqual([
 			['Fury', 'Pre-BiS - Arms', false],
@@ -293,7 +363,8 @@ describe('bulkBundleList', () => {
 	});
 
 	it('flags a bundle that sims the same as the ticked Current bundle, whatever its parts are named, and runs it while the Current bundle is unticked', () => {
-		const twin = bundle({ gearSet: gearRef('Live copy'), talents: talentRef('Live'), settings: settingsRef('Live settings', false) });
+		const live = ref('Live settings');
+		const twin = bundle({ gearSet: gearRef('Live copy'), talents: talentRef('Live'), character: live, consumables: live, buffs: live });
 		const arms = bundle({ gearSet: gearRef('Raid'), talents: talentRef('Arms') });
 
 		expect(bulkBundleList(CURRENT, PARTS, [twin], true).map(row => row.duplicateOf)).toEqual(['Current bundle']);
@@ -305,11 +376,57 @@ describe('bulkBundleList', () => {
 		expect(bulkBundleRuns(CURRENT, PARTS, [twin, arms], false).map(run => run.index)).toEqual([0, 1]);
 	});
 
-	it('tells apart two bundles that differ only in their Settings entry', () => {
-		const bundles = [FURY, bundle({ ...FURY_REFS, settings: settingsRef('Pre-BiS - Arms') })];
+	it.each<SettingsGroup>(['character', 'consumables', 'buffs'])(
+		'tells a bundle whose %s pick differs from the live settings apart from the Current bundle, and one that holds them is the same',
+		group => {
+			const live = { character: ref('Live settings'), consumables: ref('Live settings'), buffs: ref('Live settings') };
+			const bundles = [bundle({ ...live, [group]: ref('Raid night') }), bundle({ [group]: ref('Live settings') })];
+
+			expect(bulkBundleList(CURRENT, PARTS, bundles, true).map(row => row.duplicateOf)).toEqual([null, 'Current bundle']);
+		},
+	);
+
+	it('tells apart two bundles that differ only in their Character entry', () => {
+		const bundles = [FURY, bundle({ ...FURY_REFS, character: settingsRef('Pre-BiS - Arms') })];
 
 		expect(bulkBundleList(CURRENT, PARTS, bundles, true).map(row => row.duplicateOf)).toEqual([null, null]);
 		expect(bulkBundleRuns(CURRENT, PARTS, bundles, true).map(run => run.index)).toEqual([-1, 0, 1]);
+	});
+
+	it('tells a Character entry with other spec options apart from the Current bundle, and one without them sims the live ones', () => {
+		const rageSpec = (startingRage: number): SavedSettings['spec'] => ({
+			oneofKind: 'dpsWarrior',
+			dpsWarrior: DpsWarrior.create({ options: { classOptions: { startingRage } } }),
+		});
+		const current: CurrentBundle = { ...CURRENT, settings: SavedSettings.create({ ...LIVE_SETTINGS, spec: rageSpec(50) }) };
+		const parts: BulkBundleParts = {
+			...PARTS,
+			character: settingsEntries('character', [
+				{ name: 'Other rage', data: groupOf(SavedSettings.create({ ...LIVE_SETTINGS, spec: rageSpec(0) }), 'character') },
+				{ name: 'No spec options', data: groupOf(LIVE_SETTINGS, 'character') },
+			]),
+		};
+		const bundles = [
+			bundle({ character: ref('Other rage') }),
+			bundle({ character: ref('No spec options') }),
+			bundle({ consumables: ref('Live settings') }),
+		];
+
+		expect(bulkBundleList(current, parts, bundles, true).map(row => row.duplicateOf)).toEqual([null, 'Current bundle', 'Current bundle']);
+		expect(bulkBundleRuns(current, parts, bundles, true).map(run => run.index)).toEqual([-1, 0]);
+	});
+
+	it('tells a picked part apart from the current one, and holds no settings to send, while the live settings are not known', () => {
+		const unknown: CurrentBundle = { ...CURRENT, settings: null };
+		const bundles = [bundle({ consumables: ref('Live settings') }), bundle({ consumables: ref('Live settings') })];
+		const label = 'Current gear · Current talents · Current rotation · Current settings / Live settings / Current settings';
+
+		expect(bulkBundleList(unknown, PARTS, bundles, true).map(row => row.duplicateOf)).toEqual([null, label]);
+		expect(bulkBundleRuns(unknown, PARTS, bundles, false)[0].settings).toEqual({
+			name: 'Current settings / Live settings / Current settings',
+			isCurrent: false,
+			settings: null,
+		});
 	});
 
 	it('tells the rotations apart as picked: the current rotation and a saved one holding the same list are two bundles', () => {
@@ -341,7 +458,7 @@ describe('bulkBundleRuns', () => {
 			gearSet: { name: 'Pre-BiS (Fury)' },
 			talents: { name: 'Fury', talentsString: FURY_TALENTS, isCurrent: false },
 			rotation: { name: 'Fury APL', isCurrent: false, rotation: rotation('fury') },
-			settings: { name: 'Pre-BiS - Fury', isCurrent: false, settings: PARTS.settings[0].settings },
+			settings: { name: FURY_SETTINGS, isCurrent: false, settings: mergeSettings(LIVE_SETTINGS, { character: PARTS.character[0].settings }) },
 		});
 		expect(helmId(runs[1].gearSet.gear)).toBe(2);
 		expect(runs[2]).toMatchObject({
@@ -355,12 +472,46 @@ describe('bulkBundleRuns', () => {
 		expect(runs[1].buildKey).not.toBe(runs[0].buildKey);
 	});
 
+	it('sims the live settings with each picked group replaced', () => {
+		const [run] = bulkBundleRuns(CURRENT, PARTS, [bundle({ consumables: ref('Cheap farm') })], false);
+
+		expect(run.settings.isCurrent).toBe(false);
+		expect(run.settings.settings!.consumables).toEqual(CHEAP.consumables);
+		expect(run.settings.settings!.race).toBe(CURRENT.settings!.race);
+		expect(run.settings.settings!.raidBuffs).toEqual(CURRENT.settings!.raidBuffs);
+	});
+
+	it('sends no settings when all three are current', () => {
+		const [run] = bulkBundleRuns(CURRENT, PARTS, [bundle({ talents: talentRef('Fury') })], false);
+
+		expect(run.settings).toEqual({ name: '', isCurrent: true, settings: null });
+	});
+
+	it('reads a stored bundle holding only a whole-settings pick as current settings', () => {
+		const stored = BulkBuildBundle.create({ talents: talentRef('Fury'), settings: settingsRef('Pre-BiS - Fury'), checked: true });
+		const [run] = bulkBundleRuns(CURRENT, PARTS, [stored], false);
+
+		expect(run.settings).toEqual({ name: '', isCurrent: true, settings: null });
+	});
+
 	it('leaves the unticked Current bundle out, and runs nothing when no other bundle is ticked', () => {
 		expect(bulkBundleRuns(CURRENT, PARTS, [ARMS], false).map(run => run.index)).toEqual([0]);
 		expect(bulkBundleRuns(CURRENT, PARTS, [{ ...ARMS, checked: false }], false)).toEqual([]);
 	});
 
-	it('gives bundles the same build key exactly when their talents, rotation and Settings picks are the same', () => {
+	it('tells apart two bundles that differ in the Buffs & Debuffs pick alone', () => {
+		const runs = bulkBundleRuns(
+			CURRENT,
+			PARTS,
+			[bundle({ ...FURY_REFS, buffs: ref('Full raid') }), bundle({ ...FURY_REFS, buffs: ref('Raid night') })],
+			false,
+		);
+
+		expect(runs.map(run => run.index)).toEqual([0, 1]);
+		expect(runs[0].buildKey).not.toBe(runs[1].buildKey);
+	});
+
+	it('gives bundles the same build key exactly when their talents, rotation and settings picks are the same', () => {
 		const runs = bulkBundleRuns(
 			CURRENT,
 			PARTS,
@@ -368,7 +519,7 @@ describe('bulkBundleRuns', () => {
 				FURY,
 				bundle({ ...FURY_REFS, gearSet: gearRef('Raid') }),
 				bundle({ gearSet: gearRef('Raid') }),
-				bundle({ ...FURY_REFS, settings: settingsRef('Pre-BiS - Arms') }),
+				bundle({ ...FURY_REFS, character: settingsRef('Pre-BiS - Arms') }),
 				bundle({ gearSet: gearRef('Pre-BiS', true, 'Arms'), talents: talentRef('Live') }),
 			],
 			true,
@@ -392,10 +543,12 @@ const PARTS_WITH_GONE: BulkBundleParts = {
 	],
 	talents: [...PARTS.talents, { ref: talentRef('Gone', false), name: 'Gone', talentsString: '1' }],
 	rotations: [...PARTS.rotations, { ref: rotationRef('Gone', false), name: 'Gone', rotation: rotation('gone') }],
-	settings: [
-		...PARTS.settings,
-		{ ref: settingsRef('Gone', false), name: 'Gone', settings: SavedSettings.create({ healingModel: HealingModel.create({ hps: 1 }) }) },
+	character: [...PARTS.character, { ref: ref('Gone'), name: 'Gone', settings: SavedSettings.create({ race: Race.RaceGnome }) }],
+	consumables: [
+		...PARTS.consumables,
+		{ ref: ref('Gone'), name: 'Gone', settings: SavedSettings.create({ consumables: ConsumesSpec.create({ foodId: 9 }) }) },
 	],
+	buffs: [...PARTS.buffs, { ref: ref('Gone'), name: 'Gone', settings: SavedSettings.create({ debuffs: Debuffs.create({ misery: true }) }) }],
 };
 
 describe('broken bundles', () => {
@@ -403,7 +556,9 @@ describe('broken bundles', () => {
 		['saved gear set', { gearSet: gearRef('Gone') }, { part: 'gearSet', ref: gearRef('Gone'), kind: 'missing' }],
 		['saved talents', { talents: talentRef('Gone', false) }, { part: 'talents', ref: talentRef('Gone', false), kind: 'missing' }],
 		['saved rotation', { rotation: rotationRef('Gone', false) }, { part: 'rotation', ref: rotationRef('Gone', false), kind: 'missing' }],
-		['saved settings', { settings: settingsRef('Gone', false) }, { part: 'settings', ref: settingsRef('Gone', false), kind: 'missing' }],
+		['saved character', { character: ref('Gone') }, { part: 'character', ref: ref('Gone'), kind: 'missing' }],
+		['saved consumables', { consumables: ref('Gone') }, { part: 'consumables', ref: ref('Gone'), kind: 'missing' }],
+		['saved buffs', { buffs: ref('Gone') }, { part: 'buffs', ref: ref('Gone'), kind: 'missing' }],
 		['renamed preset talents', { talents: talentRef('Old fury') }, { part: 'talents', ref: talentRef('Old fury'), kind: 'missing' }],
 		['gated gear preset', { gearSet: gearRef('Pre-BiS', true, 'Prot') }, { part: 'gearSet', ref: gearRef('Pre-BiS', true, 'Prot'), kind: 'unavailable' }],
 	])('lists a bundle with a %s in its place, with the part, and does not run it', (_, refs, missing) => {
@@ -426,8 +581,8 @@ describe('broken bundles', () => {
 	it('labels a broken bundle with the missing names, and keeps it out of the duplicate check', () => {
 		const broken = bundle({ ...FURY_REFS, talents: talentRef('Gone', false) });
 		expect(bulkBundleList(CURRENT, PARTS, [broken, broken, FURY], true).map(row => [row.label, row.duplicateOf])).toEqual([
-			['Pre-BiS (Fury) · Gone · Fury APL · Pre-BiS - Fury', null],
-			['Pre-BiS (Fury) · Gone · Fury APL · Pre-BiS - Fury', null],
+			[`Pre-BiS (Fury) · Gone · Fury APL · ${FURY_SETTINGS}`, null],
+			[`Pre-BiS (Fury) · Gone · Fury APL · ${FURY_SETTINGS}`, null],
 			[FURY_LABEL, null],
 		]);
 	});
@@ -465,7 +620,7 @@ describe('broken bundles', () => {
 			PARTS,
 			[
 				bundle({ ...FURY_REFS, talents: gone }),
-				bundle({ ...FURY_REFS, talents: gone, settings: settingsRef('Pre-BiS - Arms') }),
+				bundle({ ...FURY_REFS, talents: gone, character: settingsRef('Pre-BiS - Arms') }),
 				bundle({ ...FURY_REFS, gearSet: prot }),
 			],
 			true,
@@ -480,10 +635,13 @@ describe('broken bundles', () => {
 			gearSet: gearRef('Pre-BiS', true, 'Fury'),
 			talents: talentRef('Fury'),
 			rotation: rotationRef('Fury APL'),
-			settings: settingsRef('Pre-BiS - Fury'),
+			character: settingsRef('Pre-BiS - Fury'),
+			consumables: ref('Cheap farm'),
+			buffs: CURRENT_REF,
 		};
 
 		expect(bundleRefs(picks).gearSet).toEqual(gearRef('Pre-BiS', true, 'Fury'));
+		expect(bundleRefs(picks)).toMatchObject({ character: settingsRef('Pre-BiS - Fury'), consumables: ref('Cheap farm'), buffs: settingsRef('', false) });
 	});
 
 	it('words a bundle problem: danger and fixable when a part is missing, muted when parts are only unavailable', () => {
@@ -498,6 +656,28 @@ describe('broken bundles', () => {
 			fixable: true,
 		});
 		expect(bundleProblem({ missing: [gear] })).toEqual({ text: 'Not available right now: Gear set "Pre-BiS (Prot)"', tone: 'muted', fixable: false });
+	});
+
+	it('names the one part a deleted Consumables entry leaves missing', () => {
+		const [row] = bulkBundleList(
+			CURRENT,
+			partsWithout('consumables', 'Cheap farm'),
+			[bundle({ character: ref('Raid night'), consumables: ref('Cheap farm') })],
+			false,
+		);
+
+		expect(row.missing).toEqual([{ part: 'consumables', ref: expect.objectContaining({ name: 'Cheap farm' }), kind: 'missing' }]);
+		expect(bundleProblem(row)!.text).toContain('Consumables "Cheap farm"');
+	});
+
+	it('repairs that part alone', () => {
+		const player = makeBulkPlayer();
+		addBulkBundle(player, bundle({ character: ref('Cheap farm'), consumables: ref('Cheap farm') }));
+
+		repairBulkBundles(player, [{ part: 'consumables', from: ref('Cheap farm'), to: ref('Raid night') }]);
+
+		expect(bulkState(player).bundles.map(stored => [stored.character?.name, stored.consumables?.name])).toEqual([['Cheap farm', 'Raid night']]);
+		expect(loadStoredBulkBundles(player)!.bundles).toEqual(bulkState(player).bundles);
 	});
 });
 
@@ -534,7 +714,9 @@ describe('gear presets across phases', () => {
 			gearSet: gearRef('BIS', true, 'Fury', 3),
 			talents: talentRef('Fury'),
 			rotation: rotationRef('Fury APL'),
-			settings: settingsRef('Fury'),
+			character: settingsRef('Fury'),
+			consumables: settingsRef('', false),
+			buffs: settingsRef('', false),
 		};
 		expect(bundleRefs(picks).gearSet).toEqual(gearRef('BIS', true, 'Fury', 3));
 	});

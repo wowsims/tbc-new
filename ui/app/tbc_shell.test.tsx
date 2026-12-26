@@ -2,7 +2,7 @@ import { BulkBuildsProvider } from '@features/bulk/context/BulkBuildsContext';
 import { applicableSteps, OnboardingTour } from '@features/onboarding';
 import * as OtherInputs from '@features/settings/model/other_inputs';
 import { APLRotation_Type as APLRotationType } from '@generated/proto/apl';
-import { Drums, EquipmentSpec, ItemSlot, Profession, Spec } from '@generated/proto/common';
+import { Drums, EquipmentSpec, IndividualBuffs, ItemSlot, Profession, Spec } from '@generated/proto/common';
 import { IndividualSimSettings } from '@generated/proto/ui';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import { Player } from '@sim/player/player';
@@ -152,13 +152,26 @@ describe('TBC-only parts of the shell', () => {
 		expect(host.player.getConsumes().drumsId).toBe(0);
 	});
 
-	it('adds the Expose Weakness inputs to an attack power spec and Shadow Priest DPS to a spell damage spec', async () => {
-		const warrior = (await buildHost('warrior/dps')).individualConfig.otherInputs.inputs;
-		expect(warrior).toEqual(expect.arrayContaining([OtherInputs.ExposeWeaknessHunterAgility, OtherInputs.ExposeWeaknessUptime]));
-		expect(warrior).not.toContain(OtherInputs.ShadowPriestDPS);
+	it('shows the Expose Weakness inputs of an attack power spec with the debuffs, and Totem Twisting with the party buffs', async () => {
+		await mount(await buildHost('warrior/dps'), <SettingsTabBody />);
+		const labelled = (block: string) => [...document.querySelectorAll(`[data-block="${block}"] label`)].map(label => label.textContent);
 
-		const warlock = (await buildHost('warlock/dps')).individualConfig.otherInputs.inputs;
-		expect(warlock).toContain(OtherInputs.ShadowPriestDPS);
+		const uptime = OtherInputs.ExposeWeaknessUptime.label;
+		expect(labelled('debuffs-settings')).toEqual([OtherInputs.ExposeWeaknessHunterAgility.label, uptime]);
+		expect(labelled('party-buffs-settings')).toContain(OtherInputs.TotemTwisting.label);
+		expect(labelled('other-settings')).not.toContain(uptime);
+	});
+
+	it('takes the DPS of the Shadow Priest at Vampiric Touch alone', async () => {
+		const host = await buildHost('warlock/dps');
+		host.player.setBuffs(IndividualBuffs.create({ shadowPriestDps: 1100 }));
+		await mount(host, <SettingsTabBody />);
+
+		const boxes = screen.getAllByDisplayValue('1100');
+		expect(boxes.map(box => box.closest('[data-block]')?.getAttribute('data-block'))).toEqual(['party-buffs-settings']);
+		fireEvent.input(boxes[0], { target: { value: '1300' } });
+		fireEvent.change(boxes[0]);
+		expect(host.player.getBuffs().shadowPriestDps).toBe(1300);
 	});
 
 	it.each([
@@ -182,8 +195,7 @@ describe('TBC-only parts of the shell', () => {
 		await mount(host, <SettingsTabBody />);
 
 		expect(blocks()).toEqual(expect.arrayContaining(['buffs-settings', 'party-buffs-settings', 'debuffs-settings', 'consumes-settings', 'other-settings']));
-		expect(screen.getByTestId('consumes-imbue').childElementCount).toBeGreaterThan(0);
-		expect(screen.getByTestId('consumes-drums').childElementCount).toBeGreaterThan(0);
+		for (const slot of ['main_hand', 'drums']) screen.getByRole('combobox', { name: `settings_tab.consumables.slots.${slot}`, hidden: true });
 		const titles = screen.getAllByTestId('content-block-title').map(title => title.textContent);
 		expect(host.individualConfig.sections).toHaveLength(1);
 		expect(titles).toContain(host.individualConfig.sections![0].title);

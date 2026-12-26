@@ -1,4 +1,3 @@
-import { ConnectedIconInput } from '@features/inputs/components/ConnectedIconInput';
 import { ConnectedInput } from '@features/inputs/components/ConnectedInput';
 import type { Spec } from '@generated/proto/common';
 import { usePlayer } from '@sim/context/SimHostContext';
@@ -7,7 +6,9 @@ import type { Player } from '@sim/player/player';
 import type { CustomSection as CustomSectionConfig } from '@sim/spec_config';
 import { type StoreSubscribe, subscribePlayerChange } from '@sim/state/subscriptions';
 import { ContentBlock } from '@ui-kit/ContentBlock';
-import { IconRow } from '@ui-kit/IconRow';
+import { FieldGrid } from '@ui-kit/FieldGrid';
+
+import { IconInputRows } from '../OptionRows/IconInputRows';
 
 export interface CustomSectionProps {
 	section: CustomSectionConfig<any>;
@@ -29,16 +30,14 @@ export const CustomSection = ({ section }: CustomSectionProps) => {
 			// The header is a row, so it has to stack before a description can sit under the title.
 			config={{ header: { title: section.title, tooltip: section.tooltip, className: section.description ? 'flex-col' : undefined } }}
 			headerChildren={section.description ? <p className="text-sm">{section.description}</p> : undefined}>
-			{!!section.iconInputs?.length && (
-				<IconRow className={section.iconGroupClassName}>
-					{section.iconInputs.map((config, index) => (
-						<ConnectedIconInput key={index} modObject={player} config={config} />
+			{!!section.iconInputs?.length && <IconInputRows player={player} inputs={section.iconInputs} />}
+			{!!section.inputs?.length && (
+				<FieldGrid columns={2}>
+					{section.inputs.map(config => (
+						<ConnectedInput key={config.id} config={config} />
 					))}
-				</IconRow>
+				</FieldGrid>
 			)}
-			{section.inputs?.map(config => (
-				<ConnectedInput key={config.id} config={{ ...config, layout: 'inline' }} />
-			))}
 		</ContentBlock>
 	);
 };

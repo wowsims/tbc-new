@@ -1,10 +1,10 @@
-import { inputPicked } from '@features/inputs/components/ConnectedIconEnumPicker/utils';
+import { inputPicked } from '@features/inputs/icon_input_values';
 import { PseudoStat, Stat } from '@generated/proto/common';
 import type { Player } from '@sim/player/player';
 import { UnitStat } from '@sim/proto/stats';
 import { describe, expect, it } from 'vitest';
 
-import { type PickerStatOptions, relevantStatOptions, statOptionScope } from './stat_options';
+import { type IconPickerStatOption, isMultiIconOption, type PickerStatOptions, relevantStatOptions, statOptionGroup, statOptionScope } from './stat_options';
 
 /** Stands in for the player: one value per option label. */
 type Picks = Record<string, number | boolean>;
@@ -140,6 +140,39 @@ describe('relevantStatOptions', () => {
 			expect(relevantStatOptions(tagged, lists({ exclude: [Stat.StatAgility] }), shown).map(row => row.config.label)).toEqual(['Strength of Earth']);
 		}
 		expect(statOptionScope(tagged, specStats({ exclude: [Stat.StatAgility] })).universe).toEqual([UnitStat.fromStat(Stat.StatStrength)]);
+	});
+});
+
+describe('relevantStatOptions on a group', () => {
+	const flametongue = option([Stat.StatAttackPower], 'Flametongue');
+	const battleShout = option([Stat.StatAttackPower], 'Battle Shout');
+	const furiousHowl = option([Stat.StatAttackPower], 'Furious Howl');
+	const attackPower = statOptionGroup('Attack Power', [battleShout, furiousHowl] as IconPickerStatOption[], 'Only the strongest applies.');
+	const inputLabels = (row: PickerStatOptions | undefined) => (row && isMultiIconOption(row) ? row.config.inputs.map(input => input.label) : []);
+
+	it("carries every member's stats", () => {
+		const group = statOptionGroup('Group', [battleShout, option([Stat.StatAttackPower, Stat.StatArmor], 'Sunder Armor')] as IconPickerStatOption[]);
+		expect(group.stats).toEqual([Stat.StatAttackPower, Stat.StatArmor]);
+	});
+
+	it('drops the members the spec excludes and keeps the rest under the group label and tooltip', () => {
+		const [shown] = relevantStatOptions([attackPower], lists({ exclude: [furiousHowl.config] }), new Set([Stat.StatAttackPower]));
+
+		expect(shown.config.label).toBe('Attack Power');
+		expect(isMultiIconOption(shown) && shown.config.tooltip).toBe('Only the strongest applies.');
+		expect(inputLabels(shown)).toEqual(['Battle Shout']);
+	});
+
+	it('drops the group with its last member', () => {
+		expect(
+			relevantStatOptions([attackPower, flametongue], lists({ exclude: [battleShout.config, furiousHowl.config] }), new Set([Stat.StatAttackPower])),
+		).toEqual([flametongue]);
+	});
+
+	it('offers the group when the spec includes one of its members', () => {
+		const [shown] = relevantStatOptions([attackPower], lists({ include: [furiousHowl.config] }), new Set());
+
+		expect(shown).toBe(attackPower);
 	});
 });
 

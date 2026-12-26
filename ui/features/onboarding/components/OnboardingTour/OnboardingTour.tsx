@@ -41,7 +41,7 @@ const findTarget = (selector: string): Element | null =>
 	}) ?? null;
 
 const missingHere = (candidate: TourStep<never>, from: TourStep<never>): boolean =>
-	!!candidate.optional && !!candidate.target && candidate.tab === from.tab && !document.querySelector(candidate.press ?? candidate.target);
+	!!candidate.optional && !!candidate.target && candidate.tab === from.tab && !document.querySelector(candidate.target);
 
 const viewport = () => ({ width: window.innerWidth, height: window.innerHeight });
 

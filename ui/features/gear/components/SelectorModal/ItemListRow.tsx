@@ -59,7 +59,8 @@ export const ItemListRowView = ({
 }: ItemListRowViewProps) => (
 	<>
 		{ilvl !== undefined && (
-			<div className="w-12 text-center" data-testid="selector-modal-list-item-ilvl-container">
+			// A narrow list shows the level on the icon instead.
+			<div className="w-12 text-center max-md:hidden" data-testid="selector-modal-list-item-ilvl-container">
 				{ilvl || null}
 			</div>
 		)}
@@ -71,6 +72,7 @@ export const ItemListRowView = ({
 				data-whtticon="false"
 				onActivate={onEquip}>
 				<img className="ui-selector-modal-list-item-icon" data-testid="selector-modal-list-item-icon" src={iconUrl || undefined} alt="" />
+				{!!ilvl && <span className="ui-selector-modal-list-item-ilvl-badge ui-item-picker-ilvl">{ilvl}</span>}
 				<span
 					className={clsx('ui-selector-modal-list-item-name', itemQualityClassName(quality))}
 					data-testid="selector-modal-list-item-name"
@@ -81,6 +83,12 @@ export const ItemListRowView = ({
 			</GameAnchor>
 			<div className="ui-selector-modal-list-item-notice">{notice}</div>
 			<div className="ui-selector-modal-list-item-versus *:flex-nowrap">{versus}</div>
+			{/* The source column has no room on a narrow list, which shows the source under the name instead. */}
+			{source !== undefined && (
+				<div className="ui-selector-modal-list-item-source-inline" data-testid="selector-modal-list-item-source-inline">
+					{source}
+				</div>
+			)}
 		</div>
 		{source !== undefined && (
 			<div className="w-64 max-md:hidden" data-testid="selector-modal-list-item-source-container">

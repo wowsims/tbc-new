@@ -6,7 +6,28 @@ import { fakeHost } from '@testing/sim/fake_host';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ChannelClipDelay, ChannelClipDelayMax, clampRangeMax, DistanceFromTarget, InputDelay, InputDelayMax, TotemTwisting } from './other_inputs';
+import {
+	AbsorbFrac,
+	BurstWindow,
+	ChannelClipDelay,
+	ChannelClipDelayMax,
+	clampRangeMax,
+	DistanceFromTarget,
+	ExposeWeaknessHunterAgility,
+	ExposeWeaknessUptime,
+	HealingCadence,
+	HealingCadenceVariation,
+	HpPercentForDefensives,
+	IncomingHps,
+	InFrontOfTarget,
+	InputDelay,
+	InputDelayMax,
+	InspirationUptime,
+	IsbUptime,
+	splitOtherInputs,
+	TankAssignment,
+	TotemTwisting,
+} from './other_inputs';
 
 const source = vi.hoisted(() => {
 	const listeners = new Set<() => void>();
@@ -208,5 +229,41 @@ describe('TotemTwisting', () => {
 		fireEvent.click(toggle());
 		expect(twisting()).toBe(false);
 		expect(isDisabled()).toBe(true);
+	});
+});
+
+describe('splitOtherInputs', () => {
+	const ownInput = { ...DistanceFromTarget, id: 'own-input' };
+
+	it("gives the encounter a protection warrior's tank inputs and keeps the rest, each in the spec's order", () => {
+		const tankInputs = [
+			TankAssignment,
+			InspirationUptime,
+			IncomingHps,
+			HealingCadence,
+			HealingCadenceVariation,
+			AbsorbFrac,
+			BurstWindow,
+			HpPercentForDefensives,
+		];
+		const { other, encounter } = splitOtherInputs([ownInput, InputDelay, ...tankInputs, InFrontOfTarget]);
+
+		expect(other).toEqual([ownInput, InputDelay, InFrontOfTarget]);
+		expect(encounter).toEqual(tankInputs);
+	});
+
+	it("gives the encounter a hunter's Tank Assignment alone", () => {
+		const { other, encounter } = splitOtherInputs([InputDelay, ChannelClipDelay, DistanceFromTarget, ownInput, TankAssignment]);
+
+		expect(other).toEqual([InputDelay, ChannelClipDelay, DistanceFromTarget, ownInput]);
+		expect(encounter).toEqual([TankAssignment]);
+	});
+
+	it('gives the inputs that write the party buffs or the debuffs to those sections', () => {
+		const { other, partyBuffs, debuffs } = splitOtherInputs([ExposeWeaknessHunterAgility, ExposeWeaknessUptime, InputDelay, TotemTwisting, IsbUptime]);
+
+		expect(partyBuffs).toEqual([TotemTwisting]);
+		expect(debuffs).toEqual([ExposeWeaknessHunterAgility, ExposeWeaknessUptime, IsbUptime]);
+		expect(other).toEqual([InputDelay]);
 	});
 });

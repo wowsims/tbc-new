@@ -512,26 +512,76 @@
 	},
 	"settings_tab": {
 		"title": "Settings",
+		"rows": {
+			"none": "None",
+			"less": "One fewer",
+			"more": "One more",
+			"help": "Help for {{name}}",
+			"stat": "{{amount}} {{stat}}",
+			"all_stats": "All Stats",
+			"damage_and_healing": "Damage & Healing",
+			"resistances": {
+				"all": "All Res",
+				"arcane": "Arcane Res",
+				"fire": "Fire Res",
+				"frost": "Frost Res",
+				"nature": "Nature Res",
+				"shadow": "Shadow Res"
+			},
+			"restore": "+{{amount}} {{resource}}",
+			"restore_cost": "−{{amount}} {{resource}}",
+			"restore_over_time": "+{{amount}} {{resource}} over {{seconds}} sec",
+			"weapon_damage": "+{{amount}} Weapon Damage",
+			"resources": {
+				"health": "Health",
+				"mana": "Mana",
+				"rage": "Rage",
+				"energy": "Energy"
+			}
+		},
+		"cards": {
+			"label": "Settings sections",
+			"character": {
+				"title": "Character"
+			},
+			"encounter": {
+				"title": "Encounter",
+				"level": "level {{level}}"
+			},
+			"consumables": {
+				"title": "Consumables",
+				"count_one": "{{count}} selected",
+				"count_other": "{{count}} selected",
+				"none": "None selected"
+			},
+			"buffs": {
+				"title": "Buffs & Debuffs",
+				"title_planner": "Buffs",
+				"buffs_one": "{{count}} buff",
+				"buffs_other": "{{count}} buffs",
+				"debuffs_one": "{{count}} debuff",
+				"debuffs_other": "{{count}} debuffs"
+			},
+			"more": "+{{count}}"
+		},
 		"raid_buffs": {
 			"title": "Raid Buffs",
 			"tooltip": "Buffs provided by <strong>other</strong> party/raid members.",
-			"description": "All raid buffs/debuffs selected are assumed to be provided by other raid members than the simulated player.",
-			"misc": {
-				"label": "Misc",
-				"tooltip": "Miscellaneous raid buffs"
-			},
 			"stats": "Stats",
 			"attack_power": "Attack Power",
 			"attack_speed": "Attack Speed",
 			"spell_power": "Spell Power",
 			"spell_haste": "Spell Haste",
 			"crit_percent": "Crit %",
-			"stamina": "Stamina"
+			"stamina": "Stamina",
+			"fire_resistance": "Fire Resistance",
+			"frost_resistance": "Frost Resistance",
+			"shadow_resistance": "Shadow Resistance",
+			"nature_resistance": "Nature Resistance"
 		},
 		"party_buffs": {
 			"title": "Party Buffs",
-			"tooltip": "Buffs provided by <strong>other</strong> party members.",
-			"description": "All party buffs/debuffs selected are assumed to be provided by other raid members than the simulated player."
+			"tooltip": "Buffs provided by <strong>other</strong> party members."
 		},
 		"external_damage_cooldowns": {
 			"title": "External Damage Cooldowns",
@@ -562,7 +612,8 @@
 			"phys_dmg_reduction": "Phys Dmg Reduction",
 			"cast_speed": "Cast Speed",
 			"phys_dmg": "Phys Dmg",
-			"spell_dmg": "Spell Dmg"
+			"spell_dmg": "Spell Dmg",
+			"attack_power_reduction": "Attack Power Reduction"
 		},
 		"other": {
 			"title": "Other",
@@ -631,7 +682,6 @@
 				"tooltip": "Amount of time hemorrhage is on the boss from a subtely rogue"
 			},
 			"shadow_priest_dps": {
-				"label": "Shadow Priest DPS",
 				"tooltip": "Shadow Priest DPS for Mana Battery purposes. 1000 DPS = 50 mana/sec(250 MP5)."
 			},
 			"expose_weakness_uptime": {
@@ -657,7 +707,6 @@
 			"pet_type": {
 				"label": "Pet Type",
 				"tooltip": "Pet type",
-				"no_pet": "No Pet",
 				"bat": "Bat",
 				"bear": "Bear",
 				"cat": "Cat",
@@ -671,7 +720,6 @@
 			"ammo": {
 				"label": "Ammo",
 				"tooltip": "Ammo type",
-				"no_ammo": "No Ammo",
 				"timeless_arrow": "Timeless Arrow",
 				"mysterious_arrow": "Mysterious Arrow",
 				"adamantite_stinger": "Adamantite Stinger",
@@ -682,7 +730,6 @@
 			"quiver": {
 				"label": "Quiver",
 				"tooltip": "Quiver type",
-				"no_quiver": "No Quiver",
 				"speed_15": "15%",
 				"speed_14": "14%",
 				"speed_13": "13%",
@@ -806,7 +853,7 @@
 					"food": "Food",
 					"petFood": "Pet Food",
 					"explosive": "Explosives",
-					"imbue": "Imbues",
+					"imbue": "Stones & Oils",
 					"other": "Other"
 				}
 			},
@@ -818,21 +865,22 @@
 				"resource": "Resource Potion"
 			},
 			"elixirs": {
-				"title": "Elixirs",
-				"separator": "or"
+				"title": "Flask & Elixirs",
+				"flask_note": "A flask replaces both elixirs.",
+				"elixir_note": "An elixir replaces the flask. One battle and one guardian elixir go together."
 			},
 			"food": {
 				"title": "Food"
 			},
 			"engineering": {
-				"title": "Engineering",
+				"title": "Explosives",
 				"explosives": "Explosives"
 			},
 			"pet": {
 				"title": "Pet"
 			},
 			"imbue": {
-				"title": "Imbues",
+				"title": "Stones & Oils",
 				"mhImbue": "Main Hand",
 				"ohImbue": "Off Hand",
 				"swapMhImbue": "Swap Main Hand",
@@ -847,6 +895,21 @@
 			},
 			"miscellaneous": {
 				"title": "Miscellaneous"
+			},
+			"overwritten_tooltip": "{{stats}} overwritten by {{name}}",
+			"covered_by": "covered by {{name}}",
+			"add_consumable": "Add a consumable",
+			"slots": {
+				"flask": "Flask",
+				"battle_elixir": "Battle Elixir",
+				"guardian_elixir": "Guardian Elixir",
+				"food": "Food",
+				"explosive": "Explosive",
+				"main_hand": "Main Hand",
+				"off_hand": "Off Hand",
+				"conjured": "Conjured",
+				"drums": "Drums",
+				"pet_food": "Pet Food"
 			}
 		},
 		"encounter": {
@@ -930,7 +993,6 @@
 				"label": "Encounter",
 				"tooltip": "Selects a preset encounter configuration."
 			},
-			"advanced": "Advanced",
 			"groups": {
 				"defenses": "Defenses",
 				"resistances": "Resistances",
@@ -1025,17 +1087,33 @@
 			"profession_1": "Profession 1",
 			"profession_2": "Profession 2"
 		},
+		"tank": {
+			"title": "Tank"
+		},
 		"saved_encounters": {
 			"title": "Saved Encounters",
 			"encounter": "Encounter",
 			"encounter_name": "Encounter Name",
 			"save_encounter": "Save Encounter"
 		},
-		"saved_settings": {
-			"title": "Saved Settings",
-			"settings": "Settings",
-			"settings_name": "Settings Name",
-			"save_settings": "Save Settings"
+		"saved_character": {
+			"title": "Saved Character",
+			"settings": "Character",
+			"settings_name": "Character Name",
+			"save_settings": "Save Character"
+		},
+		"saved_consumables": {
+			"title": "Saved Consumables",
+			"settings": "Consumables",
+			"settings_name": "Consumables Name",
+			"save_settings": "Save Consumes"
+		},
+		"saved_buffs": {
+			"title": "Saved Buffs & Debuffs",
+			"title_planner": "Saved Buffs",
+			"settings": "Buffs & Debuffs",
+			"settings_name": "Buffs Name",
+			"save_settings": "Save Buffs"
 		}
 	},
 	"talents_tab": {
@@ -1279,6 +1357,9 @@
 			"talents": "Talents:",
 			"rotation": "Rotation:",
 			"settings": "Settings:",
+			"character": "Character:",
+			"consumables": "Consumables:",
+			"buffs": "Buffs & Debuffs:",
 			"export_csv": "Export CSV",
 			"export_file_name": "File name"
 		},
@@ -1503,7 +1584,10 @@
 				"gear_set": "Gear set",
 				"talents": "Talents",
 				"rotation": "Rotation",
-				"settings": "Settings"
+				"settings": "Settings",
+				"character": "Character",
+				"consumables": "Consumables",
+				"buffs": "Buffs & Debuffs"
 			}
 		},
 		"compare": {
@@ -2488,6 +2572,7 @@
 		"cooldowns": {
 			"title": "Cooldowns",
 			"tooltip": "Specify cooldown timings, in seconds. Cooldowns will be used as soon as possible after their specified timings. When not specified, cooldowns will be used when ready and it is sensible to do so.<br><br>Multiple timings can be provided by separating with commas. Any cooldown usages after the last provided timing will use the default logic.",
+			"add": "Add a cooldown",
 			"delete_tooltip": "Delete Cooldown",
 			"timings_placeholder": "20, 40, ..."
 		},
@@ -3217,7 +3302,7 @@
 			},
 			"settings_tab": {
 				"title": "Settings",
-				"body": "Everything around your character for the sim: the fight, your race and professions, consumables, buffs and debuffs."
+				"body": "Everything about your character besides gear and talents, the fight, your consumables and your buffs. Each has its own section."
 			},
 			"encounter": {
 				"title": "Encounter",
@@ -3241,7 +3326,7 @@
 			},
 			"settings_presets": {
 				"title": "Save your settings",
-				"body": "Load a preset encounter or settings, or save your own and load them again later."
+				"body": "Load preset settings and encounters, or save your own and load them again later. Each section has its own list."
 			},
 			"talents_tab": {
 				"title": "Talents",
@@ -3737,6 +3822,9 @@
 			"talents": "talents",
 			"rotation": "rotations",
 			"settings": "settings",
+			"character": "character settings",
+			"consumables": "consumables",
+			"buffs": "buffs and debuffs",
 			"encounter": "encounters"
 		},
 		"refused": {

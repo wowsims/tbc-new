@@ -24,6 +24,7 @@ import {
 	Race,
 	Spec,
 	Stat,
+	Target,
 	TristateEffect,
 	UnitReference,
 	UnitStats,
@@ -62,6 +63,7 @@ import { MAX_PARTY_SIZE, Party } from '../raid/party';
 import { Raid } from '../raid/raid';
 import { usableOnUseIds } from '../settings/consumables';
 import { isEnchantRelevantFor } from '../settings/enchant_relevance';
+import { imbuesPerWeaponSet } from '../settings/imbue_migration';
 import { ItemSwapSettings } from '../settings/item_swap_settings';
 import { migrateConsumes, orderedExtraIds } from '../settings/migrate_consumes';
 import { shamanImbue } from '../settings/shaman_imbue';
@@ -69,13 +71,25 @@ import { Sim, type StatWeightsOptions } from '../sim';
 import { batch } from '../state/batch';
 import { deleteKeyed, patchKeyed, PLAYER_FIELDS, PlayerField, PlayerSlice, seedKeyed, zeroVersions } from '../state/sim_store';
 import { classTalentsConfig, normalizeTalentString, playerBrokenTalentNames, playerTalentStringToProto } from '../talents/factory';
-import { omitDeep, stringComparator } from '../utils/collections';
+import { arrayEquals, omitDeep, stringComparator } from '../utils/collections';
 import { sum } from '../utils/math';
 import { WorkerProgressCallback } from '../workers/worker_pool';
 import { characterSheetDebuffStats, characterSheetExposeWeaknessAgility } from './debuff_stats';
 import { PlayerClass } from './player_class';
 import { PlayerSpec } from './player_spec';
 import { PlayerSpecs } from './specs';
+
+/**
+ * The two slots a list of professions loads into. A list leaves an empty slot out, so one that equals the live
+ * professions keeps the live slots.
+ */
+export const professionSlots = (professions: Array<Profession>, live: [Profession, Profession]): [Profession, Profession] =>
+	arrayEquals(
+		professions,
+		live.filter(p => p != Profession.ProfessionUnknown),
+	)
+		? live
+		: [professions[0] || Profession.ProfessionUnknown, professions[1] || Profession.ProfessionUnknown];
 
 export interface AuraStats {
 	data: AuraStatsProto;
@@ -698,9 +712,10 @@ export class Player<SpecType extends Spec> {
 		return [this.getProfession1(), this.getProfession2()].filter(p => p != Profession.ProfessionUnknown);
 	}
 	setProfessions(newProfessions: Array<Profession>) {
+		const [profession1, profession2] = professionSlots(newProfessions, [this.getProfession1(), this.getProfession2()]);
 		batch(() => {
-			this.setProfession1(newProfessions[0] || Profession.ProfessionUnknown);
-			this.setProfession2(newProfessions[1] || Profession.ProfessionUnknown);
+			this.setProfession1(profession1);
+			this.setProfession2(profession2);
 		});
 	}
 	hasProfession(prof: Profession): boolean {
@@ -1101,8 +1116,7 @@ export class Player<SpecType extends Spec> {
 		this.patch('distanceFromTarget', newDistanceFromTarget);
 	}
 
-	setDefaultHealingParams(hm: HealingModel) {
-		const boss = this.sim.encounter.primaryTarget;
+	setDefaultHealingParams(hm: HealingModel, boss: Target = this.sim.encounter.primaryTarget) {
 		const dualWield = boss.dualWield;
 		if (hm.cadenceSeconds == 0) {
 			let maxCadence = 1.5 * boss.swingSpeed;
@@ -1134,16 +1148,21 @@ export class Player<SpecType extends Spec> {
 		return HealingModel.clone(this.slice().healingModel);
 	}
 
+	// The healing model setHealingModel stores for `healingModel` when `boss` is the primary target.
+	getHealingModelFor(healingModel: HealingModel, boss: Target): HealingModel {
+		// Make a defensive copy
+		const filled = HealingModel.clone(healingModel);
+		// If we have enabled healing model and try to set 0s cadence or 0 incoming HPS, then set intelligent defaults instead based on boss parameters.
+		if (this.healingEnabled) {
+			this.setDefaultHealingParams(filled, boss);
+		}
+		return filled;
+	}
+
 	setHealingModel(newHealingModel: HealingModel) {
 		if (HealingModel.equals(this.slice().healingModel, newHealingModel)) return;
 
-		// Make a defensive copy
-		const healingModel = HealingModel.clone(newHealingModel);
-		// If we have enabled healing model and try to set 0s cadence or 0 incoming HPS, then set intelligent defaults instead based on boss parameters.
-		if (this.healingEnabled) {
-			this.setDefaultHealingParams(healingModel);
-		}
-		this.patch('healingModel', healingModel);
+		this.patch('healingModel', this.getHealingModelFor(newHealingModel, this.sim.encounter.primaryTarget));
 	}
 
 	computeStatsEP(stats?: Stats): number {
@@ -1584,16 +1603,8 @@ export class Player<SpecType extends Spec> {
 					const { consumables } = oldProto;
 					if (!consumables) return oldProto;
 
-					// Before v16 the stones' pickers also listed a shaman's own imbues, which the sim never read.
-					const shamanImbues = [25485, 25489, 25500, 25505];
-					if (shamanImbues.includes(consumables.mhImbueId)) consumables.mhImbueId = 0;
-					if (shamanImbues.includes(consumables.ohImbueId)) consumables.ohImbueId = 0;
-
-					// Before v16 a hand's stone, oil or poison counted for the weapons of both sets.
-					if (oldProto.enableItemSwap) {
-						consumables.swapMhImbueId = consumables.mhImbueId;
-						consumables.swapOhImbueId = consumables.ohImbueId;
-					}
+					const { mhImbueId, ohImbueId, swapMhImbueId, swapOhImbueId } = consumables;
+					Object.assign(consumables, imbuesPerWeaponSet({ mhImbueId, ohImbueId, swapMhImbueId, swapOhImbueId }, oldProto.enableItemSwap));
 
 					return oldProto;
 				},
