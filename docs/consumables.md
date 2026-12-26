@@ -171,16 +171,18 @@ These are kept on purpose in the builders:
 The pickers read db.json. `consumeConfigs` (`ui/features/settings/components/ConsumesPicker/utils.ts`) puts each
 consumable into a picker by its type, and a potion into one picker for each of its `potion_classes`. The scrolls are one
 picker per `group_key`, the ranks of one stat. A sapper has a cooldown of its own and is an on/off row beside the explosive.
-Anything with no picker of its own is one too, and comes from the "Add a consumable" list. Both go into `extra_ids`.
+Anything with no picker of its own is one too; where a section offers several, they come from the "Add a consumable" list. Both go into `extra_ids`.
 
 `ConsumesPicker` draws each picker as a row (`ui/features/settings/components/OptionRows/`):
 
 - **The order.** A list goes by the EP its options add at the player's weights (`orderedByEp` in
   `ui/sim/settings/consumables.ts`). A stone counts its enchant, and stats against a creature type count while the first
-  target is of that type. What grants no stat comes last, the highest level first.
+  target is of that type. What grants no stat follows, by the
+  most it restores of one resource, then by level. A rogue's poisons stand before the stones.
 - **What an option gives.** `consumableStats` (`ui/features/settings/model/consumable_stats.ts`) names its stats, its
-  enchant's and what it restores (`consumable_restores.ts`), all from db.json. Damage, absorbs, poisons and what a rune
-  costs are not in db.json, so those options show their name alone.
+  enchant's and what it restores (`ui/sim/settings/consumable_restores.ts`), all from db.json. Damage, absorbs and poisons are not in
+  db.json, so those options show their name alone. A rune's health cost is not either, and a test holds the amount in
+  `ui/sim/settings/consumable_restores.ts` to the spell store.
 - **What overwrites a scroll.** `OVERWRITING_BUFFS` in `ui/features/settings/model/consumables.ts` repeats the raid buffs of
   `StatBuffCategory` with their amounts, which `consumables.test.ts` compares with `sim/core/buffs.go`.
 
