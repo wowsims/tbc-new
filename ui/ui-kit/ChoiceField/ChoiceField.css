@@ -46,12 +46,18 @@
 		@apply max-h-(--available-height) overflow-y-auto;
 	}
 
+	/* The icon stands on the first line of a name that wraps. */
+	.ui-menu-item-row.ui-choice-field-option {
+		@apply items-start;
+	}
+
 	.ui-choice-field-option[data-selected] {
 		@apply bg-surface-raised;
 	}
 
 	.ui-unit-icon {
-		@apply mr-1 flex size-4 items-center justify-center;
+		/* One line high, so it is centered on the text beside it. */
+		@apply mr-1 flex h-lh w-4 shrink-0 items-center justify-center object-contain;
 
 		.ui-menu-item-row > & {
 			@apply mr-2;

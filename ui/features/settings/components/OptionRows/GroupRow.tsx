@@ -75,7 +75,7 @@ const GroupField = ({ player, label, inputs, note }: GroupRowProps) => {
 				value,
 				label: entry(
 					added.map((talent, at) => (
-						<span key={at} className="flex min-w-0 items-center text-muted">
+						<span key={at} className="flex min-w-0 items-start text-muted">
 							+{talent && <UnitIcon iconUrl={talent.iconUrl} />}
 							<span className="whitespace-normal">{talent?.name}</span>
 						</span>
