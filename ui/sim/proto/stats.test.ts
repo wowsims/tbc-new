@@ -42,6 +42,12 @@ describe('UnitStat', () => {
 		expect(Mechanics.PHYSICAL_HIT_RATING_PER_HIT_PERCENT).not.toBe(Mechanics.SPELL_HIT_RATING_PER_HIT_PERCENT);
 	});
 
+	it('counts whole points of expertise as the sim does', () => {
+		const point = Mechanics.EXPERTISE_PER_QUARTER_PERCENT_REDUCTION;
+		const points = (rating: number) => UnitStat.fromStat(Stat.StatExpertiseRating).convertRatingToPercent(rating)! * 4;
+		expect([10 * point + 5 * point, 205, 204].map(points)).toEqual([15, 52, 51]);
+	});
+
 	// The inverse of the parentStat case below: convertRatingToPercent has no branch for
 	// ReducedCritTakenPercent either, so it returns null. convertEpToRatingScale declares
 	// `number` and asserted that null away with `!`, handing callers a null that only blew up
