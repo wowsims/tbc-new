@@ -9,11 +9,11 @@ import {
 	APLValueIsExecutePhase_ExecutePhaseThreshold as ExecutePhaseThreshold,
 	APLValueMath_MathOperator as MathOperator,
 } from '@generated/proto/apl';
-import { ActionID, OtherAction, Stat } from '@generated/proto/common';
+import { ActionID, MobType, OtherAction, Stat } from '@generated/proto/common';
 import { ShamanTotems_TotemType as TotemType } from '@generated/proto/shaman';
 import { WarlockOptions_CurseOptions as CurseOptions } from '@generated/proto/warlock';
 import i18n from '@i18n/config';
-import { translateStat } from '@i18n/localization';
+import { translateMobType, translateStat } from '@i18n/localization';
 import { getEnumValues } from '@sim/utils/collections';
 import { randomUUID } from '@sim/utils/misc';
 
@@ -177,6 +177,11 @@ const TOTEM_TYPES: EnumTable = {
 	],
 };
 
+const MOB_TYPES: EnumTable = {
+	defaultLabel: none(),
+	options: (getEnumValues(MobType) as Array<MobType>).map(mobType => ({ value: mobType, label: translateMobType(mobType) })),
+};
+
 const newAplValue = () => APLValue.create({ uuid: { value: randomUUID() } });
 
 /**
@@ -248,6 +253,8 @@ export const resolveField = (descriptor: APLFieldDescriptor): AplFieldSpec => {
 			return { ...asEnum(descriptor.field, EXECUTE_PHASE_THRESHOLDS, () => ExecutePhaseThreshold.E20), fillAtCreation: true };
 		case 'totemType':
 			return asEnum(descriptor.field, TOTEM_TYPES, () => TotemType.Water);
+		case 'mobType':
+			return asEnum(descriptor.field, MOB_TYPES, () => MobType.MobTypeUnknown);
 		case 'minIcd':
 			return {
 				kind: 'number',

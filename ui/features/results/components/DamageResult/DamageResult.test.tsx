@@ -67,4 +67,10 @@ describe('DamageResult', () => {
 			expect(container.querySelector('strong')).toBeNull();
 		}
 	});
+
+	it('names a channel start and prints no amount for it', () => {
+		const { container } = render(<DamageResult log={damage({ channelStart: true, amount: 0, effect: null })} />);
+		expect(container.textContent).toBe('Channel Start [Target 1]');
+		expect(container.querySelector('strong')).toBeNull();
+	});
 });

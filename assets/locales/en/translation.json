@@ -382,6 +382,16 @@
 			"confirm_title": "Simulation Failure:",
 			"confirm_message": "Press Ok to file crash report",
 			"report_title": "Crash Report"
+		},
+		"run_errors": {
+			"raid_empty": "Raid is empty! Try adding some players first.",
+			"no_targets": "Encounter has no targets! Try adding some targets first.",
+			"sim_failed": "Something went wrong running your sim. Reload the page and try again.",
+			"bulk_candidates_failed": "Failed to build bulk candidates",
+			"bulk_sim_failed": "Something went wrong running your bulk sim. Reload the page and try again.",
+			"stat_weights_failed": "Something went wrong calculating your stat weights. Reload the page and try again.",
+			"stat_sweep_failed": "Something went wrong running the stat sweep. Reload the page and try again.",
+			"browser_unsupported": "This browser does not support DecompressionStream; the in-browser sim requires a current browser version."
 		}
 	},
 	"gear_tab": {
@@ -1136,7 +1146,8 @@
 			"settings": "Buffs & Debuffs",
 			"settings_name": "Buffs Name",
 			"save_settings": "Save Buffs"
-		}
+		},
+		"external_label": "{{label}} (External)"
 	},
 	"talents_tab": {
 		"title": "Talents",
@@ -2018,6 +2029,10 @@
 				"target_is_bleed_immune": {
 					"label": "Target Is Bleed Immune",
 					"tooltip": "True if Immune to Bleeds is on for the target in the encounter settings"
+				},
+				"target_is_mob_type": {
+					"label": "Target Is Mob Type",
+					"tooltip": "True if the target is the chosen creature type"
 				},
 				"unit_is_moving": {
 					"label": "Unit Is Moving",
@@ -2926,6 +2941,7 @@
 					"aura_refreshed": "Aura refreshed: <action/>.",
 					"aura_stacks": "<action/> stacks: {{from}} → {{to}}.",
 					"major_cooldown": "Major cooldown used: <action/>.",
+					"channel_started": "Started channeling <action/> at <target/>.",
 					"cast_began": "Casting <action/> (Cast time: {{castTime}}s, Cost: {{cost}} Mana).",
 					"cast_cancelled": "Cancelled <action/> after {{time}}s.",
 					"cast_completed": "Completed cast {{spell}}.",
@@ -3025,6 +3041,7 @@
 				"critical_hit": "Critical Hit",
 				"resisted_critical_hit": "Resisted Critical Hit",
 				"tick": "Tick",
+				"channel_start": "Channel Start",
 				"resisted_tick": "Resisted Tick",
 				"critical_tick": "Critical Tick",
 				"resisted_critical_tick": "Resisted Critical Tick",

@@ -185,6 +185,36 @@ func TestValueMultipleCdUsagesSharedCooldown(t *testing.T) {
 	}
 }
 
+func TestValueTargetIsMobType(t *testing.T) {
+	sim := SetupFakeRageSim()
+	fw := sim.Raid.Parties[0].Players[0].(*FakeRageWarrior)
+	rot := &APLRotation{unit: &fw.Unit}
+	fw.CurrentTarget.MobType = proto.MobType_MobTypeDemon
+
+	isMobType := func(mobType proto.MobType, targetUnit *proto.UnitReference) APLValue {
+		return rot.newValueTargetIsMobType(&proto.APLValueTargetIsMobType{TargetUnit: targetUnit, MobType: mobType}, nil)
+	}
+	firstTarget := &proto.UnitReference{Type: proto.UnitReference_Target, Index: 0}
+	for _, tc := range []struct {
+		mobType    proto.MobType
+		targetUnit *proto.UnitReference
+		want       bool
+	}{
+		{proto.MobType_MobTypeDemon, nil, true},
+		{proto.MobType_MobTypeHumanoid, nil, false},
+		{proto.MobType_MobTypeUnknown, nil, false},
+		{proto.MobType_MobTypeDemon, firstTarget, true},
+		{proto.MobType_MobTypeUndead, firstTarget, false},
+	} {
+		if got := isMobType(tc.mobType, tc.targetUnit).GetBool(sim); got != tc.want {
+			t.Errorf("Target Is Mob Type(%v, %v) = %t, want %t", tc.targetUnit, tc.mobType, got, tc.want)
+		}
+	}
+	if value := isMobType(proto.MobType_MobTypeDemon, &proto.UnitReference{Type: proto.UnitReference_Target, Index: 5}); value != nil {
+		t.Errorf("Target Is Mob Type for a missing target built %v, want no value", value)
+	}
+}
+
 func TestValueTargetIsBleedImmune(t *testing.T) {
 	sim := SetupFakeRageSim()
 	fw := sim.Raid.Parties[0].Players[0].(*FakeRageWarrior)

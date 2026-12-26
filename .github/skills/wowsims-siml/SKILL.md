@@ -198,6 +198,7 @@ Written from `proto/apl.proto`, but for the accessors below.
 - `[unit.]time_until_target_active`
 - `[unit.]time_until_target_dies`
 - `[unit.]boss_current_target`
+- `target_is_mob_type(beast|demon|dragonkin|elemental|giant|humanoid|mechanical|undead, target_unit: unit)`
 - `[unit.]target_is_bleed_immune`
 - `[unit.]current_health`
 - `[unit.]current_health_percent`

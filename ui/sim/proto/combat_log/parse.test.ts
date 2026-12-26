@@ -68,6 +68,17 @@ describe('parseAll on TBC log lines', () => {
 		expect(log.resist).toBe(50);
 	});
 
+	// spell_result.go writes the mark on a channel's start that lands for no damage.
+	it.each([
+		['{SpellID: 10212} Hit (channel start) (SpellSchool: 64). (Threat: 0.000)', true],
+		['{SpellID: 10212} Hit for 0.000 damage (SpellSchool: 64). (Threat: 0.000)', false],
+	])('reads the channel start mark off %s', async (tail, channelStart) => {
+		const log = (await parseLine(`[5.00] [Player (#1)] [Target 1] ${tail}`)) as DamageLog;
+		expect(log.kind).toBe('damage');
+		expect(log.outcome).toBe('hit');
+		expect(log.channelStart).toBe(channelStart);
+	});
+
 	it('reads an auto attack delay', async () => {
 		// attack.go:528.
 		const log = await parseLine('[1.00] [Player (#1)] {SpellID: 6603} delayed by 250ms, was ready at 1.5s');

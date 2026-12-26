@@ -32,6 +32,7 @@ import {
 	makeUseDotBaseValueCheckbox,
 	mathOperatorFieldConfig,
 	minIcdInput,
+	mobTypeFieldConfig,
 	numberFieldConfig,
 	placeholderNameFieldConfig,
 	potionSlotFieldConfig,
@@ -63,6 +64,7 @@ describe('resolveField kinds', () => {
 			mathOperatorFieldConfig('f'),
 			executePhaseThresholdFieldConfig('f'),
 			totemTypeFieldConfig('f'),
+			mobTypeFieldConfig('f'),
 		];
 		for (const descriptor of descriptors) {
 			expect(resolveField(descriptor).kind).toBe('enum');

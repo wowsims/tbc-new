@@ -35,6 +35,14 @@ describe('LogLine', () => {
 		);
 	});
 
+	it('reads a channel start as the source channeling the spell at the target, with its threat only when it has some', () => {
+		const channelStart = { kind: 'damage', outcome: 'hit', effect: null, amount: 0, tick: false, channelStart: true, target: boss };
+		const { container, getByTestId } = render(<LogLine log={line({ ...channelStart, threat: 0 })} />);
+		expect(getByTestId('log-action')).toBeTruthy();
+		expect(container.textContent).toMatch(/Started channeling +at \[Target 1\]\.$/);
+		expect(text(line({ ...channelStart, threat: 40 }))).toMatch(/Started channeling +at \[Target 1\]\. \(40\.00 Threat\)$/);
+	});
+
 	// The raw values already moved the right way, so a resource use flips the difference back to positive.
 	it('signs a resource line by whether it was spent, and names health losses differently', () => {
 		const resource = { kind: 'resource', resourceType: ResourceType.ResourceTypeRage, valueBefore: 100, valueAfter: 70, total: 100 };

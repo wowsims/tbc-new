@@ -25,6 +25,8 @@ export const PartialResist: Story = { args: { log: damageLog(12, 710, { spellSch
 
 export const SuppressedCrit: Story = { args: { log: damageLog(12, 1420.5, { outcome: 'suppressed-crit' }) } };
 
+export const ChannelStart: Story = { args: { log: damageLog(12, 0, { channelStart: true, effect: null }) } };
+
 export const Parry: Story = { args: { log: damageLog(12, 0, { outcome: 'parry', effect: null }) } };
 
 export const Healed: Story = { args: { log: damageLog(12, 420, { effect: 'healing' }) } };

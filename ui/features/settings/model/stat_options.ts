@@ -1,13 +1,16 @@
 import type { IconEnumPickerConfig, IconPickerConfig, MultiIconPickerConfig } from '@features/inputs/configs';
 import { inputPicked, valuePicked } from '@features/inputs/icon_input_values';
 import type { StatFilterScope } from '@features/stat-filters/model/stat_filters';
-import type { Stat } from '@generated/proto/common';
+import type { Class, Stat } from '@generated/proto/common';
+import i18n from '@i18n/config';
 import type { Player } from '@sim/player/player';
 import { UnitStat } from '@sim/proto/stats';
 import type { IndividualSimUIConfig } from '@sim/spec_config';
 
 export interface StatOption {
 	stats: Array<Stat>;
+	// The class that casts this buff, where one class owns it.
+	ownerClass?: Class;
 }
 
 export interface PickerStatOption<ConfigType> extends StatOption {
@@ -17,7 +20,8 @@ export interface PickerStatOption<ConfigType> extends StatOption {
 export interface IconPickerStatOption extends PickerStatOption<IconPickerConfig<Player<any>, any>> {}
 
 export interface MultiIconPickerStatOption extends PickerStatOption<MultiIconPickerConfig<Player<any>>> {
-	// For a group of buffs that do not stack, the rows its inputs come from, in the same order: each keeps its own stat tags.
+	// For a group of buffs that do not stack, the rows its inputs come from, in the same order: each keeps its own stat
+	// tags and owner class.
 	members?: IconPickerStatOption[];
 }
 
@@ -105,4 +109,26 @@ export function relevantStatOptions<OptionsType extends PickerStatOptions>(
 		.map(withoutExcluded)
 		.filter(option => option !== undefined)
 		.map(option => (option.stats.length === 0 || option.stats.some(stat => shown.has(stat)) || included(option) ? option : keptWhilePicked(option)));
+}
+
+// A class never buffs itself with its own buff, so on that class's settings tab the row reads
+// "(External)": an outside caster is the only source. Every other option comes back as the same
+// object, so include / exclude lists that name a config keep matching it by reference.
+export function applyOwnerClassLabels<OptionsType extends RenderableStatOptions>(options: ReadonlyArray<OptionsType>, player: Player<any>): OptionsType[] {
+	const playerClass = player.getClass();
+	const external = <Config extends { label?: string }>(config: Config, ownerClass: Class | undefined): Config => {
+		const label = config.label;
+		if (ownerClass !== playerClass || typeof label !== 'string') return config;
+		return { ...config, label: i18n.t('settings_tab.external_label', { label }) };
+	};
+	return options.map(option => {
+		// A group keeps its own label and marks its members: its inputs line up with them by index.
+		if (isMultiIconOption(option) && option.members) {
+			const members = option.members;
+			const inputs = option.config.inputs.map((input, index) => external(input, members[index]?.ownerClass));
+			return inputs.every((input, index) => input === option.config.inputs[index]) ? option : { ...option, config: { ...option.config, inputs } };
+		}
+		const config = external(option.config, option.ownerClass);
+		return config === option.config ? option : { ...option, config };
+	});
 }

@@ -21,7 +21,13 @@ import * as BuffDebuffInputs from '@features/settings/model/buffs_debuffs';
 import { cardTitle, settingsCardIds } from '@features/settings/model/card_summaries';
 import { splitOtherInputs } from '@features/settings/model/other_inputs';
 import { SETTINGS_GROUPS } from '@features/settings/model/settings_groups';
-import { type PickerStatOptions, relevantStatOptions, type RenderableStatOptions, statOptionScope } from '@features/settings/model/stat_options';
+import {
+	applyOwnerClassLabels,
+	type PickerStatOptions,
+	relevantStatOptions,
+	type RenderableStatOptions,
+	statOptionScope,
+} from '@features/settings/model/stat_options';
 import { StatFilterPopover, useStatFilter } from '@features/stat-filters';
 import type { Stat } from '@generated/proto/common';
 import i18n from '@i18n/config';
@@ -169,14 +175,14 @@ const BuffSections = () => {
 		// A picked buff whose stats the spec never shows is listed only once the player sets the filter.
 		const offered = <Option extends PickerStatOptions>(list: Array<Option>, shown: ReadonlySet<Stat>, customised: boolean) => {
 			const relevant = relevantStatOptions(list, config, shown);
-			return customised ? relevant : relevant.filter(option => !option.config.keptBy);
+			return applyOwnerClassLabels(customised ? relevant : relevant.filter(option => !option.config.keptBy), player);
 		};
 		return {
 			buffs: offered(BuffDebuffInputs.BUFFS_CONFIG, buffStats, buffFilter.customised),
 			partyBuffs: offered(BuffDebuffInputs.PARTY_BUFFS_CONFIG, buffStats, buffFilter.customised),
 			debuffs: offered(BuffDebuffInputs.DEBUFFS_CONFIG, debuffStats, debuffFilter.customised),
 		};
-	}, [config, buffFilter.shown, buffFilter.customised, debuffFilter.shown, debuffFilter.customised]);
+	}, [config, player, buffFilter.shown, buffFilter.customised, debuffFilter.shown, debuffFilter.customised]);
 
 	// The spec's inputs that no buff has a row for, such as the uptime of Expose Weakness.
 	const { partyBuffs: partyBuffInputs, debuffs: debuffInputs } = splitOtherInputs(config.otherInputs.inputs);

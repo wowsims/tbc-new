@@ -1,10 +1,19 @@
 import { inputPicked } from '@features/inputs/icon_input_values';
-import { PseudoStat, Stat } from '@generated/proto/common';
+import { Class, PseudoStat, Stat } from '@generated/proto/common';
 import type { Player } from '@sim/player/player';
 import { UnitStat } from '@sim/proto/stats';
 import { describe, expect, it } from 'vitest';
 
-import { type IconPickerStatOption, isMultiIconOption, type PickerStatOptions, relevantStatOptions, statOptionGroup, statOptionScope } from './stat_options';
+import {
+	applyOwnerClassLabels,
+	type IconPickerStatOption,
+	isMultiIconOption,
+	type PickerStatOptions,
+	relevantStatOptions,
+	type RenderableStatOptions,
+	statOptionGroup,
+	statOptionScope,
+} from './stat_options';
 
 /** Stands in for the player: one value per option label. */
 type Picks = Record<string, number | boolean>;
@@ -199,5 +208,55 @@ describe('statOptionScope', () => {
 		expect(PseudoStat.PseudoStatMeleeSpeedMultiplier).toBe(Stat.StatAttackPower);
 		expect(defaultStats({ displayStats: [UnitStat.fromPseudoStat(PseudoStat.PseudoStatMeleeSpeedMultiplier)] })).toEqual([]);
 		expect(defaultStats({ displayStats: [UnitStat.fromPseudoStat(PseudoStat.PseudoStatMeleeHitPercent)] })).toEqual([Stat.StatMeleeHitRating]);
+	});
+});
+
+const ownedOption = (label: string, ownerClass?: Class) => ({ config: { label }, stats: [], ownerClass }) as unknown as RenderableStatOptions;
+const playerOf = (playerClass: Class) => ({ getClass: () => playerClass }) as unknown as Player<any>;
+
+const battleShout = ownedOption('Battle Shout', Class.ClassWarrior);
+const arcaneBrilliance = ownedOption('Arcane Brilliance', Class.ClassMage);
+const giftOfArthas = ownedOption('Gift of Arthas');
+const unlabelledWarriorRow = { config: {}, stats: [], ownerClass: Class.ClassWarrior } as unknown as RenderableStatOptions;
+
+describe('applyOwnerClassLabels', () => {
+	it('marks the buffs the player casts itself as external, and returns every other row untouched', () => {
+		const shown = applyOwnerClassLabels([battleShout, arcaneBrilliance, giftOfArthas], playerOf(Class.ClassWarrior));
+
+		expect(shown.map(option => option.config.label)).toEqual(['settings_tab.external_label', 'Arcane Brilliance', 'Gift of Arthas']);
+		expect(shown[1]).toBe(arcaneBrilliance);
+		expect(shown[2]).toBe(giftOfArthas);
+	});
+
+	it('copies the relabelled row instead of renaming the shared config', () => {
+		const shown = applyOwnerClassLabels([battleShout], playerOf(Class.ClassWarrior));
+
+		expect(shown[0]).not.toBe(battleShout);
+		expect(shown[0].config).not.toBe(battleShout.config);
+		expect(battleShout.config.label).toBe('Battle Shout');
+	});
+
+	it('leaves a row with no label alone, since there is nothing to mark', () => {
+		const shown = applyOwnerClassLabels([unlabelledWarriorRow], playerOf(Class.ClassWarrior));
+
+		expect(shown[0]).toBe(unlabelledWarriorRow);
+	});
+
+	it("marks a group's owned members, not the group, and returns a group with none untouched", () => {
+		const attackPower = statOptionGroup('Group', [battleShout, arcaneBrilliance] as IconPickerStatOption[]);
+		const [shown] = applyOwnerClassLabels([attackPower], playerOf(Class.ClassWarrior));
+
+		expect(shown.config.label).toBe('Group');
+		expect(isMultiIconOption(shown) && shown.config.inputs.map(input => input.label)).toEqual(['settings_tab.external_label', 'Arcane Brilliance']);
+		expect(applyOwnerClassLabels([attackPower], playerOf(Class.ClassPriest))[0]).toBe(attackPower);
+	});
+
+	it('runs after relevantStatOptions, so a spec excluding a row by its config still drops it', () => {
+		const shown = applyOwnerClassLabels(
+			relevantStatOptions([battleShout, arcaneBrilliance], lists({ exclude: [battleShout.config] }), new Set()),
+			playerOf(Class.ClassWarrior),
+		);
+
+		expect(shown.map(option => option.config.label)).toEqual(['Arcane Brilliance']);
 	});
 });

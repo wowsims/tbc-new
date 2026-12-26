@@ -96,6 +96,19 @@ const DefaultLine = ({ log }: { log: CombatLog }) => {
 
 const DamageLine = ({ log }: { log: DamageLog }) => {
 	const threatPostfix = log.source?.isTarget ? '' : ` ${i18n.t('results_tab.details.logs.lines.threat', { threat: log.threat.toFixed(2) })}`;
+	if (log.channelStart) {
+		return (
+			<>
+				<SourcePrefix log={log} />{' '}
+				<Trans
+					i18n={i18n}
+					i18nKey="results_tab.details.logs.lines.channel_started"
+					components={{ action: <ActionLink actionId={log.actionId!} />, target: <>{log.target && <EntityLabel entity={log.target} />}</> }}
+				/>
+				{log.threat !== 0 && threatPostfix}
+			</>
+		);
+	}
 	return (
 		<>
 			<SourcePrefix log={log} /> <ActionLink actionId={log.actionId!} /> <DamageResult log={log} />

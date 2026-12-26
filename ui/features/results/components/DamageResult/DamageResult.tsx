@@ -13,6 +13,7 @@ export interface DamageResultProps {
 }
 
 const outcomeText = (log: DamageLog) => {
+	if (log.channelStart) return i18n.t('results_tab.details.attack_types.channel_start');
 	if (log.outcome === 'hit' && log.tick) return i18n.t('results_tab.details.attack_types.tick');
 	return outcomeLabel(log.outcome);
 };
@@ -23,7 +24,7 @@ export const DamageResult = ({ log }: DamageResultProps) => {
 	const schoolClass = spellSchoolString ? SPELL_SCHOOL_TEXT[spellSchoolString.toLowerCase()] : undefined;
 	const isHealing = log.effect === 'healing';
 	const isShielding = log.effect === 'shielding';
-	const isMissLike = isAvoidedOutcome(log.outcome);
+	const hasNoAmount = isAvoidedOutcome(log.outcome) || log.channelStart;
 	const outcome = outcomeText(log);
 	const amount = log.amount.toFixed(2);
 	const resist = <>{log.resist > 0 && <> {i18n.t('results_tab.details.damage_result.resist', { percent: log.resist })}</>}</>;
@@ -35,7 +36,7 @@ export const DamageResult = ({ log }: DamageResultProps) => {
 			{!(isHealing || isShielding) && <>{outcome}</>}
 			{` `}
 			{log.target ? <EntityLabel entity={log.target} /> : ''}
-			{!isMissLike ? (
+			{!hasNoAmount ? (
 				<>
 					{' '}
 					{isHealing || isShielding ? (

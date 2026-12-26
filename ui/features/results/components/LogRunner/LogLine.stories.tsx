@@ -31,6 +31,8 @@ export const Crit: Story = { args: { log: damageLog(14, 2980.75, { outcome: 'cri
 
 export const Tick: Story = { args: { log: damageLog(15, 310.25, { actionId: DEEP_WOUNDS, tick: true }) } };
 
+export const ChannelStart: Story = { args: { log: damageLog(16, 0, { effect: null, channelStart: true }) } };
+
 export const Dodge: Story = { args: { log: damageLog(16, 0, { outcome: 'dodge', effect: null }) } };
 
 export const DealtByTheTarget: Story = { args: { log: damageLog(17, 850, { actionId: MORTAL_STRIKE, source: TARGET, target: null }) } };

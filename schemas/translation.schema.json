@@ -1363,6 +1363,46 @@
 					},
 					"additionalProperties": false,
 					"required": ["confirm_title", "confirm_message", "report_title"]
+				},
+				"run_errors": {
+					"type": "object",
+					"properties": {
+						"raid_empty": {
+							"type": "string"
+						},
+						"no_targets": {
+							"type": "string"
+						},
+						"sim_failed": {
+							"type": "string"
+						},
+						"bulk_candidates_failed": {
+							"type": "string"
+						},
+						"bulk_sim_failed": {
+							"type": "string"
+						},
+						"stat_weights_failed": {
+							"type": "string"
+						},
+						"stat_sweep_failed": {
+							"type": "string"
+						},
+						"browser_unsupported": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": [
+						"raid_empty",
+						"no_targets",
+						"sim_failed",
+						"bulk_candidates_failed",
+						"bulk_sim_failed",
+						"stat_weights_failed",
+						"stat_sweep_failed",
+						"browser_unsupported"
+					]
 				}
 			},
 			"additionalProperties": false,
@@ -1380,7 +1420,8 @@
 				"crash_modal",
 				"unlaunched",
 				"notifications",
-				"crash_report"
+				"crash_report",
+				"run_errors"
 			]
 		},
 		"gear_tab": {
@@ -4034,6 +4075,9 @@
 					},
 					"additionalProperties": false,
 					"required": ["title", "title_planner", "settings", "settings_name", "save_settings"]
+				},
+				"external_label": {
+					"type": "string"
 				}
 			},
 			"additionalProperties": false,
@@ -4054,7 +4098,8 @@
 				"saved_encounters",
 				"saved_character",
 				"saved_consumables",
-				"saved_buffs"
+				"saved_buffs",
+				"external_label"
 			]
 		},
 		"talents_tab": {
@@ -7150,6 +7195,19 @@
 									"additionalProperties": false,
 									"required": ["label", "tooltip"]
 								},
+								"target_is_mob_type": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string"
+										},
+										"tooltip": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false,
+									"required": ["label", "tooltip"]
+								},
 								"unit_is_moving": {
 									"type": "object",
 									"properties": {
@@ -8599,6 +8657,7 @@
 								"boss_cast_time_to_ready",
 								"boss_current_target",
 								"target_is_bleed_immune",
+								"target_is_mob_type",
 								"unit_is_moving",
 								"distance_to_unit",
 								"unit_movement_speed",
@@ -10366,6 +10425,9 @@
 										"major_cooldown": {
 											"type": "string"
 										},
+										"channel_started": {
+											"type": "string"
+										},
 										"cast_began": {
 											"type": "string"
 										},
@@ -10412,6 +10474,7 @@
 										"aura_refreshed",
 										"aura_stacks",
 										"major_cooldown",
+										"channel_started",
 										"cast_began",
 										"cast_cancelled",
 										"cast_completed",
@@ -10773,6 +10836,9 @@
 								"tick": {
 									"type": "string"
 								},
+								"channel_start": {
+									"type": "string"
+								},
 								"resisted_tick": {
 									"type": "string"
 								},
@@ -10835,6 +10901,7 @@
 								"critical_hit",
 								"resisted_critical_hit",
 								"tick",
+								"channel_start",
 								"resisted_tick",
 								"critical_tick",
 								"resisted_critical_tick",
