@@ -516,7 +516,27 @@
 			"none": "None",
 			"less": "One fewer",
 			"more": "One more",
-			"help": "Help for {{name}}"
+			"help": "Help for {{name}}",
+			"stat": "{{amount}} {{stat}}",
+			"all_stats": "All Stats",
+			"damage_and_healing": "Damage & Healing",
+			"resistances": {
+				"all": "All Res",
+				"arcane": "Arcane Res",
+				"fire": "Fire Res",
+				"frost": "Frost Res",
+				"nature": "Nature Res",
+				"shadow": "Shadow Res"
+			},
+			"restore": "+{{amount}} {{resource}}",
+			"restore_over_time": "+{{amount}} {{resource}} over {{seconds}} sec",
+			"weapon_damage": "+{{amount}} Weapon Damage",
+			"resources": {
+				"health": "Health",
+				"mana": "Mana",
+				"rage": "Rage",
+				"energy": "Energy"
+			}
 		},
 		"cards": {
 			"label": "Settings sections",

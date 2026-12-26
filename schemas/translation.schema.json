@@ -1853,10 +1853,85 @@
 						},
 						"help": {
 							"type": "string"
+						},
+						"stat": {
+							"type": "string"
+						},
+						"all_stats": {
+							"type": "string"
+						},
+						"resistances": {
+							"type": "object",
+							"properties": {
+								"all": {
+									"type": "string"
+								},
+								"arcane": {
+									"type": "string"
+								},
+								"fire": {
+									"type": "string"
+								},
+								"frost": {
+									"type": "string"
+								},
+								"nature": {
+									"type": "string"
+								},
+								"shadow": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["all", "arcane", "fire", "frost", "nature", "shadow"]
+						},
+						"restore": {
+							"type": "string"
+						},
+						"restore_over_time": {
+							"type": "string"
+						},
+						"weapon_damage": {
+							"type": "string"
+						},
+						"resources": {
+							"type": "object",
+							"properties": {
+								"health": {
+									"type": "string"
+								},
+								"mana": {
+									"type": "string"
+								},
+								"rage": {
+									"type": "string"
+								},
+								"energy": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["health", "mana", "rage", "energy"]
+						},
+						"damage_and_healing": {
+							"type": "string"
 						}
 					},
 					"additionalProperties": false,
-					"required": ["none", "less", "more", "help"]
+					"required": [
+						"none",
+						"less",
+						"more",
+						"help",
+						"stat",
+						"all_stats",
+						"resistances",
+						"restore",
+						"restore_over_time",
+						"weapon_damage",
+						"resources",
+						"damage_and_healing"
+					]
 				},
 				"cards": {
 					"type": "object",
