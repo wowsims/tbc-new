@@ -256,7 +256,7 @@ export const WindfuryTotem = makeTristatePartyBuffInput({
 export const DrumsBuff: InputHelpers.TypedIconEnumPickerConfig<Player<any>, Drums> = {
 	type: 'iconEnum',
 	label: 'Drums',
-	values: [{ color: 'gray', value: Drums.DrumsUnknown }, ...DRUMS_CONFIG.map(({ actionId, value }) => ({ actionId, value }))],
+	values: [{ value: Drums.DrumsUnknown }, ...DRUMS_CONFIG.map(({ actionId, value }) => ({ actionId, value }))],
 	zeroValue: Drums.DrumsUnknown,
 	equals: (a: Drums, b: Drums) => a === b,
 	storeField: 'raid:partyBuffs',

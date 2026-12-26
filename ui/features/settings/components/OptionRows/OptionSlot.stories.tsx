@@ -38,7 +38,7 @@ const meta = {
 	title: 'Features/Settings/OptionSlot',
 	component: OptionSlot,
 	tags: ['autodocs'],
-	args: { icon: ELIXIR, active: true, children: <StoryChoice label="Critical Strike" icon={ELIXIR} /> },
+	args: { icon: ELIXIR, active: true, children: <StoryChoice label="Battle Elixir" icon={ELIXIR} /> },
 	argTypes: { icon: { control: false }, children: { control: false } },
 	render: args => (
 		<div className="w-lg max-w-full">
@@ -59,7 +59,7 @@ export const Picked: Story = {};
 
 // What the pick gives stands at the end of the box, and is cut off before the name.
 export const WithDetail: Story = {
-	args: { children: <StoryChoice label="Critical Strike" icon={ELIXIR} detail="+35 Agility, +20 Crit Rating" /> },
+	args: { children: <StoryChoice label="Battle Elixir" icon={ELIXIR} detail="+35 Agility, +20 Melee Crit" /> },
 	render: args => (
 		<div className="w-lg max-w-full">
 			<OptionSlot {...args} />
@@ -67,19 +67,19 @@ export const WithDetail: Story = {
 	),
 };
 
-export const Overwritten: Story = { args: { overwritten: { overwrittenTooltip: 'Strength overwritten by Strength of Earth Totem' } } };
+export const Overwritten: Story = { args: { overwritten: { overwrittenTooltip: 'Intellect overwritten by Arcane Brilliance' } } };
 
 export const Kept: Story = { args: { kept: 'Kept: the stat filters hide it, but it is picked.' } };
 
 // Nothing picked: the list names the slot.
-export const Empty: Story = { args: { icon: undefined, active: false, children: <StoryChoice label="Critical Strike" icon={ELIXIR} picked={false} /> } };
+export const Empty: Story = { args: { icon: undefined, active: false, children: <StoryChoice label="Battle Elixir" icon={ELIXIR} picked={false} /> } };
 
-// Nothing picked, and another pick already gives the stat.
+// Nothing picked, and a raid buff already gives the stat.
 export const Covered: Story = {
 	args: {
 		icon: undefined,
 		active: false,
-		children: <StoryChoice label="Agility" icon={ELIXIR} picked={false} detail="covered by Elixir of Major Agility" />,
+		children: <StoryChoice label="Intellect" icon={SCROLL} picked={false} detail="covered by Arcane Brilliance" />,
 	},
 	render: args => (
 		<div className="w-lg max-w-full">
@@ -93,11 +93,11 @@ export const Labelled: Story = {
 	render: () => (
 		<div className="w-lg max-w-full">
 			<OptionGrid>
-				<OptionSlot label="Main hand: Stones & Oils" icon={STONE} active>
-					<StoryChoice label="Main hand: Stones & Oils" icon={STONE} />
+				<OptionSlot label="Main Hand: Stones & Oils" icon={STONE} active>
+					<StoryChoice label="Main Hand: Stones & Oils" icon={STONE} />
 				</OptionSlot>
-				<OptionSlot label="Off hand: Stones & Oils" icon={undefined} active={false}>
-					<StoryChoice label="Off hand: Stones & Oils" icon={STONE} picked={false} empty="None" />
+				<OptionSlot label="Off Hand: Stones & Oils" icon={undefined} active={false}>
+					<StoryChoice label="Off Hand: Stones & Oils" icon={STONE} picked={false} empty="None" />
 				</OptionSlot>
 			</OptionGrid>
 		</div>

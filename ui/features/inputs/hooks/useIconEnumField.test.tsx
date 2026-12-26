@@ -1,7 +1,7 @@
 import { ActionId } from '@sim/proto/action_id';
 import { FakeSource } from '@testing/inputs';
 import { act, renderHook } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 
 import type { IconEnumPickerConfig } from '../configs';
 import { useIconEnumField } from './useIconEnumField';
@@ -75,5 +75,15 @@ describe('useIconEnumField', () => {
 		act(() => options.setVisible(true));
 		expect(result.current.hidden).toBe(false);
 		expect(written()).toEqual([]);
+	});
+});
+
+describe('IconEnumPickerConfig', () => {
+	type WithoutBinding = Omit<IconEnumPickerConfig<Options, number>, 'storeSubscribe' | 'storeField'>;
+	type FieldOnly = WithoutBinding & { storeField: 'player:*' };
+
+	it('will not accept a config that names neither a store subscription nor a store field', () => {
+		expectTypeOf<WithoutBinding>().not.toExtend<IconEnumPickerConfig<Options, number>>();
+		expectTypeOf<FieldOnly>().toExtend<IconEnumPickerConfig<Options, number>>();
 	});
 });

@@ -3,8 +3,8 @@ import type { IconEnumOption, IconEnumPickerProps } from '@ui-kit/IconEnumPicker
 
 import type { InputConfig, KeptInput, OverwrittenInput, StoreBinding } from './input';
 
-export interface IconEnumValueConfig<ModObject, T> extends Pick<IconEnumOption<T>, 'value' | 'color' | 'iconUrl' | 'text' | 'tooltip'> {
-	// Shows the icon for this id. It takes precedence over color and iconUrl.
+export interface IconEnumValueConfig<ModObject, T> extends Pick<IconEnumOption<T>, 'value' | 'text' | 'tooltip'> {
+	// Shows the icon for this id.
 	actionId?: ActionId;
 	showWhen?: (obj: ModObject) => boolean;
 }
@@ -14,12 +14,9 @@ interface IconEnumPickerBase<ModObject, T>
 		InputConfig<ModObject, T>,
 		KeptInput<ModObject, T>,
 		OverwrittenInput<ModObject, T>,
-		Pick<IconEnumPickerProps<T>, 'equals' | 'zeroValue' | 'tooltip' | 'direction' | 'footer'> {
-	// A function is read on every render, for a picker whose shown values change.
-	numColumns?: number | ((obj: ModObject) => number);
-	// A function is read on every render and on every opening of the menu, for a picker whose values change order.
+		Pick<IconEnumPickerProps<T>, 'equals' | 'zeroValue' | 'tooltip'> {
+	// A function is read on every render, for a picker whose values change order.
 	values: Array<IconEnumValueConfig<ModObject, T>> | ((obj: ModObject) => Array<IconEnumValueConfig<ModObject, T>>);
-	backupIconUrl?: (value: T) => ActionId;
 	showWhen?: (obj: ModObject) => boolean;
 	// A hidden picker writes its zero value and brings the pick back when it shows again. With this set it leaves
 	// its value alone while hidden, except that a value whose own option `showWhen` hides is still reset. It is for a
