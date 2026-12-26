@@ -1,12 +1,14 @@
 // Which consumables the settings offer a player, from the fields db.json carries for each. `Player.getConsumes(true)`
 // sends the potions and conjured items this finds, so it sits below the view layer.
-import { Class, ConsumableType, HandType, Profession, Spec, Stat, WeaponType } from '@generated/proto/common';
+import { Class, ConsumableType, HandType, MobType, Profession, Spec, Stat, WeaponType } from '@generated/proto/common';
 import type { Consumable } from '@generated/proto/db';
 import { ResourceType } from '@generated/proto/spell';
 import type { UIItem as Item } from '@generated/proto/ui';
 
+import type { StoreField } from '../hooks/useStoreField';
 import type { Player, SpecConfigData } from '../player/player';
 import type { Database } from '../proto/database';
+import { Stats } from '../proto/stats';
 
 export interface ConsumableOption {
 	value: number;
@@ -158,6 +160,51 @@ export function relevantConsumableOptions<SpecType extends Spec, Option extends 
 				option.stats.some(stat => include.includes(stat)),
 		)
 		.filter(option => !option.stats.some(stat => exclude.includes(stat)));
+}
+
+// What the pickers order consumables by: the EP weights, and the target's mob type, which decides the stats a consumable
+// grants only against some.
+export interface ConsumableOrder {
+	weights: Stats;
+	mobType: MobType | undefined;
+}
+
+export const consumableOrderOf = (player: Player<any>): ConsumableOrder => ({
+	weights: player.getEpWeights(),
+	mobType: player.sim.encounter.getTarget(0)?.mobType,
+});
+
+// The store fields consumableOrderOf reads.
+export const CONSUMABLE_ORDER_FIELDS: ReadonlyArray<StoreField> = ['epWeights', 'encounter:targets'];
+
+// The stats the consumable or the enchant it puts on a weapon grants against a target of the mob type.
+const statsAgainst = ({ stats, temporaryEnchant, mobTypeStats }: Consumable, mobType: MobType | undefined): Stats => {
+	let granted = new Stats(stats).add(new Stats(temporaryEnchant?.stats));
+	if (temporaryEnchant?.weaponDamage) granted = granted.addStat(Stat.StatPhysicalDamage, temporaryEnchant.weaponDamage);
+	for (const bonus of mobTypeStats) {
+		if (mobType === undefined || !bonus.mobTypes.includes(mobType)) continue;
+		for (const [stat, amount] of Object.entries(bonus.stats)) granted = granted.addStat(Number(stat), amount);
+	}
+	return granted;
+};
+
+// The items by the EP their consumables' stats add at the order's weights, highest first.
+export function orderedByEp<T>(items: ReadonlyArray<T>, consumableOf: (item: T) => Consumable, { weights, mobType }: ConsumableOrder): Array<T> {
+	return items
+		.map(item => {
+			const consumable = consumableOf(item);
+			const stats = statsAgainst(consumable, mobType);
+			const grants = stats.asProtoArray().some(value => value > 0);
+			return { item, consumable, grants, ep: grants ? stats.computeEP(weights) : 0 };
+		})
+		.sort(
+			(a, b) =>
+				Number(b.grants) - Number(a.grants) ||
+				b.ep - a.ep ||
+				b.consumable.lvl - a.consumable.lvl ||
+				a.consumable.name.localeCompare(b.consumable.name, 'en'),
+		)
+		.map(({ item }) => item);
 }
 
 /**

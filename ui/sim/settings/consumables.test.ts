@@ -1,4 +1,4 @@
-import { Class, ConsumableType, HandType, Profession, Race, Spec, Stat, WeaponType } from '@generated/proto/common';
+import { Class, ConsumableType, HandType, MobType, Profession, Race, Spec, Stat, WeaponType } from '@generated/proto/common';
 import type { Consumable } from '@generated/proto/db';
 import { UIItem } from '@generated/proto/ui';
 import type { Player } from '@sim/player/player';
@@ -6,7 +6,8 @@ import { loadRealDatabase } from '@testing/sim/real_database';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import type { Database } from '../proto/database';
-import { consumableAllowed, consumableStats, explosiveUsedBeside, grantsAnyOf, handTakesImbue, usableOnUseIds } from './consumables';
+import { Stats } from '../proto/stats';
+import { consumableAllowed, consumableStats, explosiveUsedBeside, grantsAnyOf, handTakesImbue, orderedByEp, usableOnUseIds } from './consumables';
 
 let db: Database;
 beforeAll(async () => {
@@ -126,5 +127,31 @@ describe('usableOnUseIds', () => {
 		// A lesser rank of the same potion.
 		expect(mage.potions).not.toContain(13444);
 		expect(mage.conjuredItems).toEqual(expect.arrayContaining([12662, 22788, 23334, 23381]));
+	});
+});
+
+describe('orderedByEp', () => {
+	const ELIXIR_OF_MAJOR_AGILITY = 22831;
+	const ELIXIR_OF_MAJOR_STRENGTH = 22824;
+	const ELIXIR_OF_DEMONSLAYING = 9224;
+	const ordered = (ids: Array<number>, weights: Stats, mobType?: MobType) =>
+		orderedByEp(ids.map(shipped), consumable => consumable, { weights, mobType }).map(({ id }) => id);
+
+	it('orders by the EP the stats add, highest first', () => {
+		const ids = [ELIXIR_OF_MAJOR_AGILITY, ELIXIR_OF_MAJOR_STRENGTH];
+		expect(ordered(ids, new Stats().withStat(Stat.StatStrength, 1))).toEqual([ELIXIR_OF_MAJOR_STRENGTH, ELIXIR_OF_MAJOR_AGILITY]);
+		expect(ordered(ids, new Stats().withStat(Stat.StatAgility, 1))).toEqual(ids);
+	});
+
+	it('counts attack power against demons while the target is one, and puts one granting nothing last', () => {
+		const weights = new Stats().withStat(Stat.StatAttackPower, 1).withStat(Stat.StatStrength, 2);
+		const ids = [ELIXIR_OF_DEMONSLAYING, ELIXIR_OF_MAJOR_STRENGTH];
+		expect(ordered(ids, weights, MobType.MobTypeDemon)).toEqual(ids);
+		expect(ordered(ids, weights, MobType.MobTypeUndead)).toEqual([ELIXIR_OF_MAJOR_STRENGTH, ELIXIR_OF_DEMONSLAYING]);
+	});
+
+	it("counts the stats of a stone's enchant", () => {
+		const [CONSECRATED, ADAMANTITE] = [23122, 23529];
+		expect(ordered([CONSECRATED, ADAMANTITE], new Stats().withStat(Stat.StatMeleeCritRating, 1))).toEqual([ADAMANTITE, CONSECRATED]);
 	});
 });
