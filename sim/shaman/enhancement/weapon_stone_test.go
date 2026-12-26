@@ -12,7 +12,7 @@ import (
 // A weapon holds one temporary enchant: Windfury Weapon and a Weightstone are both spell effect 54. The shaman's own
 // imbue takes the place of the stone on the same weapon and leaves the other weapon's stone.
 func TestShamanImbueReplacesStone(t *testing.T) {
-	const weightstone, dragonmaw, criticalRating = 34340, 28438, 14
+	const weightstone, dragonmaw, criticalRating = 28421, 28438, 14
 
 	for _, tc := range []struct {
 		name                     string
@@ -65,7 +65,7 @@ func TestShamanImbueReplacesStone(t *testing.T) {
 
 // Each item swap set goes by its own imbues.
 func TestShamanImbueReplacesStoneOfItsSet(t *testing.T) {
-	const weightstone, criticalRating = 34340, 14
+	const weightstone, criticalRating = 28421, 14
 	stones := &proto.ConsumesSpec{MhImbueId: weightstone, OhImbueId: weightstone, SwapMhImbueId: weightstone, SwapOhImbueId: weightstone}
 
 	for _, tc := range []struct {

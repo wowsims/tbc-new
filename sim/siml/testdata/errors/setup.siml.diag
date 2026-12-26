@@ -8,7 +8,7 @@
 12:3 error duplicate-field
 13:3 error bad-raw
 13:3 error duplicate-field
-16:7 error unknown-name
+16:17 error unknown-name
 17:8 error unknown-name
 18:11 error wrong-type
 20:3 error duplicate-field

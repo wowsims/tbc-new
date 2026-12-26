@@ -58,7 +58,7 @@ They are Forever's, cut to what TBC's core can do. Nothing is stubbed in core fo
   Target Procs flags, and `ProcTrigger` carries the damage-component gate.
 - Core has kill and target-dies callbacks, but the proc decoder still names those bits unsupported and sets no
   callback for them.
-- The parse table has no row for mob type stats, health regen, weapon or Feral Combat skill, armor ignore,
+- The parse table has no row for health regen, weapon or Feral Combat skill, armor ignore,
   mechanic duration or the rage and energy maximum. Dodge and parry percent and expertise become the ratings that
   buy them, and resistance piercing is `ArmorPenetration` or `SpellPenetration`.
 
@@ -70,11 +70,11 @@ go run ./tools/database/gen_spelldata -classFiles=false   # or make spellstore
 go run ./tools/database/gen_spelldata -check              # or make spelldata-check: exits 1 on drift
 ```
 
-`make db` and `make ptrdb` run `gen_spelldata -classFiles=false` after `gen_db`, since the store roots at the
-items `db.json` ships. The generator writes nothing unless the store and `dbcenums` build with the new files.
-The roots are the class ladders, the class, pet and racial skill lines, and the items, gems, enchants,
-consumables and set bonuses `assets/database/db.json` ships; the store is everything they trigger or name in a
-tooltip.
+`make db` and `make ptrdb` run `gen_spelldata -classFiles=false` before and after `gen_db`. `gen_db` reads what a
+consumable does from the store built into it, and the store roots at the items `db.json` ships. The generator writes
+nothing unless the store and `dbcenums` build with the new files. The roots are the class ladders, the class, pet and
+racial skill lines, the items, gems, enchants and set bonuses `assets/database/db.json` ships, and the consumables of the
+game files' catalogue ([Consumables](consumables.md)); the store is everything they trigger or name in a tooltip.
 `TestSpellStoreRegeneratesFromItsInputs` renders the store from the captured inputs alone.
 
 A spell the sim registers by hand that nothing reaches (a server-side trigger, a hand-coded aura) is not in the

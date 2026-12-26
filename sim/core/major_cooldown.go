@@ -162,6 +162,11 @@ type majorCooldownManager struct {
 	minReady       time.Duration
 }
 
+// Whether the defensive cooldowns wait for the health to fall to a set percentage, a tank's setting.
+func (mcdm *majorCooldownManager) HasHpPercentForDefensives() bool {
+	return mcdm.cooldownConfigs.HpPercentForDefensives != 0
+}
+
 func newMajorCooldownManager(cooldowns *proto.Cooldowns) majorCooldownManager {
 	if cooldowns == nil {
 		return majorCooldownManager{}

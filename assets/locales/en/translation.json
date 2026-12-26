@@ -791,12 +791,31 @@
 		"consumables": {
 			"title": "Consumables",
 			"filters": {
-				"trigger": "Filter consumables"
+				"title": "Consumables filter",
+				"trigger": "Filter consumables",
+				"min_lvl": "Minimum level",
+				"reset": "Reset to defaults",
+				"show_all_food": "Show all food",
+				"types": {
+					"potion": "Potions",
+					"conjured": "Conjured",
+					"flask": "Flasks",
+					"battleElixir": "Battle Elixirs",
+					"guardianElixir": "Guardian Elixirs",
+					"scroll": "Scrolls",
+					"food": "Food",
+					"petFood": "Pet Food",
+					"explosive": "Explosives",
+					"imbue": "Imbues",
+					"other": "Other"
+				}
 			},
 			"potions": {
 				"title": "Potions",
 				"prepop": "Prepop Potion",
-				"combat": "Combat Potion"
+				"offensive": "Offensive Potion",
+				"defensive": "Defensive Potion",
+				"resource": "Resource Potion"
 			},
 			"elixirs": {
 				"title": "Elixirs",

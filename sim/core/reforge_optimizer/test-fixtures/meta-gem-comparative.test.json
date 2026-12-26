@@ -95,12 +95,11 @@
 							]
 						},
 						"consumables": {
-							"potId": 22839,
+							"offensivePotId": 22839,
 							"flaskId": 22866,
 							"foodId": 27657,
 							"conjuredId": 12662,
-							"explosiveId": 30217,
-							"mhImbueId": 22522,
+							"explosiveId": 23737,
 							"potions": [18253, 22832, 22839, 22850, 28101, 31677, 32948, 33935, 34440],
 							"conjuredItems": [22105, 12662, 22788, 23334, 23381]
 						},

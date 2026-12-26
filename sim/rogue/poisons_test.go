@@ -9,9 +9,9 @@ import (
 
 // The imbue that puts each poison on a weapon and the spell that deals its damage.
 const (
-	instantPoison, instantPoisonDamage int32 = 26891, 26890
-	deadlyPoison, deadlyPoisonDamage   int32 = 27186, 27187
-	woundPoison, woundPoisonDamage     int32 = 27188, 27189
+	instantPoison, instantPoisonDamage int32 = 21927, 26890
+	deadlyPoison, deadlyPoisonDamage   int32 = 22054, 27187
+	woundPoison, woundPoisonDamage     int32 = 22055, 27189
 )
 
 // The damage by spell id of a rogue who carries a second pair of swords and draws them before the pull if swapped.

@@ -13,11 +13,17 @@ import (
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
-// A conjured item shares its category's cooldown, and has it as its own where it states none.
+// A conjured item waits for its category's cooldown, and for its own where that is longer.
 func TestConjuredItemCooldowns(t *testing.T) {
-	const flameCap, nightmareSeed, demonicRune, thistleTea = 22788, 22797, 12662, 7676
+	const flameCap = 22788
 	for _, id := range []int32{flameCap, nightmareSeed, demonicRune, thistleTea} {
 		player := warriorPlayer()
+		if id == thistleTea {
+			player = &proto.Player{
+				Class: proto.Class_ClassRogue, Race: proto.Race_RaceOrc,
+				Spec: &proto.Player_Rogue{Rogue: &proto.Rogue{Options: &proto.Rogue_Options{ClassOptions: &proto.RogueOptions{}}}},
+			}
+		}
 		player.Consumables = &proto.ConsumesSpec{ConjuredId: id, ConjuredItems: []int32{id}}
 		_, character := newGearFight(player, nil, nil)
 
@@ -25,8 +31,8 @@ func TestConjuredItemCooldowns(t *testing.T) {
 		if want := item.CategoryCooldownDuration; spell.SharedCD.Duration != want {
 			t.Errorf("%s: the shared cooldown is %s, want %s", item.Name, spell.SharedCD.Duration, want)
 		}
-		if want := max(item.CooldownDuration, item.CategoryCooldownDuration); spell.CD.Duration != want {
-			t.Errorf("%s: the cooldown is %s, want %s", item.Name, spell.CD.Duration, want)
+		if got, want := max(spell.CD.Duration, spell.SharedCD.Duration), max(item.CooldownDuration, item.CategoryCooldownDuration); got != want {
+			t.Errorf("%s: the cooldown is %s, want %s", item.Name, got, want)
 		}
 	}
 }
@@ -400,7 +406,7 @@ func TestEyeOfTheDeadLastsFiveSpells(t *testing.T) {
 // What an engineer's explosives do: a sapper deals its user less than the enemies, bombs fly at the game's speed, and the
 // turret, which the sim does not have, does no harm.
 func TestExplosives(t *testing.T) {
-	const adamantiteGrenade, crystalCharge, flameTurret = 30217, 15239, 30526
+	const goblinSapper, adamantiteGrenade, flameTurret = 10646, 23737, 23841
 	engineer := func(consumes *proto.ConsumesSpec) (*core.Simulation, *core.Character) {
 		player := warriorPlayer()
 		player.Profession1, player.Consumables = proto.Profession_Engineering, consumes
@@ -408,15 +414,14 @@ func TestExplosives(t *testing.T) {
 	}
 
 	for _, tc := range []struct {
-		id       core.ActionID
-		consumes *proto.ConsumesSpec
+		id       int32
 		min, max float64
 	}{
-		{core.SuperSapperActionID, &proto.ConsumesSpec{SuperSapper: true}, 675, 1125},
-		{core.GoblinSapperActionID, &proto.ConsumesSpec{GoblinSapper: true}, 375, 625},
+		{superSapper, 675, 1125},
+		{goblinSapper, 375, 625},
 	} {
-		sim, character := engineer(tc.consumes)
-		sapper := character.GetSpell(tc.id)
+		sim, character := engineer(&proto.ConsumesSpec{ExtraIds: []int32{tc.id}})
+		sapper := character.GetSpell(core.ActionID{ItemID: tc.id})
 		sapper.BonusCritPercent = -100
 		total, metrics := 0.0, &sapper.SpellMetrics[character.UnitIndex]
 		for range 200 {
@@ -424,21 +429,18 @@ func TestExplosives(t *testing.T) {
 			sapper.ApplyEffects(sim, character.CurrentTarget, sapper)
 			damage := metrics.TotalDamage - before
 			if total += damage; damage > tc.max {
-				t.Fatalf("%s deals %.0f to its user, want %v to %v", tc.id, damage, tc.min, tc.max)
+				t.Fatalf("%d deals %.0f to its user, want %v to %v", tc.id, damage, tc.min, tc.max)
 			}
 		}
 		if mean := total / 200; mean < tc.min || mean > tc.max {
-			t.Errorf("%s deals %.0f to its user on average, want %v to %v", tc.id, mean, tc.min, tc.max)
+			t.Errorf("%d deals %.0f to its user on average, want %v to %v", tc.id, mean, tc.min, tc.max)
 		}
 	}
 
-	for explosive, bomb := range map[int32]struct {
-		id    core.ActionID
-		speed float64
-	}{adamantiteGrenade: {core.AdamantiteGrenadeActionID, 25}, crystalCharge: {core.CrystalChargeActionID, 14}} {
+	for explosive, speed := range map[int32]float64{adamantiteGrenade: 25, crystalCharge: 14} {
 		_, character := engineer(&proto.ConsumesSpec{ExplosiveId: explosive})
-		if got := character.GetSpell(bomb.id).MissileSpeed; got != bomb.speed {
-			t.Errorf("%s flies at %v yards a second, want %v", bomb.id, got, bomb.speed)
+		if got := character.GetSpell(core.ActionID{ItemID: explosive}).MissileSpeed; got != speed {
+			t.Errorf("%d flies at %v yards a second, want %v", explosive, got, speed)
 		}
 	}
 	engineer(&proto.ConsumesSpec{ExplosiveId: flameTurret})

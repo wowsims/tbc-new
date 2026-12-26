@@ -112,6 +112,11 @@ func (actionID ActionID) WithTag(tag int32) ActionID {
 	return newID
 }
 
+// The action's copy on one weapon: tag 1 on the main hand, 2 on the off hand.
+func (actionID ActionID) WithHand(slot proto.ItemSlot) ActionID {
+	return actionID.WithTag(Ternary[int32](slot == proto.ItemSlot_ItemSlotMainHand, 1, 2))
+}
+
 func (actionID ActionID) ToProto() *proto.ActionID {
 	protoID := &proto.ActionID{
 		Tag: actionID.Tag,

@@ -32,11 +32,11 @@ gear:
   ranged     fahrads_reloading_repeater + saf_t_ultra_precision_scope
 
 consumables:
-  pot major_frenzy_potion
+  offensive_pot major_frenzy_potion
   food swiftstrike_steak
   conjured demonic_rune
-  explosive_id 30217
-  goblin_sapper, scroll_str
+  explosive ez_thro_dynamite_ii
+  extra goblin_sapper_charge, scroll_of_strength_iv
   battle_elixir elixir_of_the_mongoose
   guardian_elixir greater_mageblood_elixir
 

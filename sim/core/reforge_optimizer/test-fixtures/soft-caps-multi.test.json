@@ -97,16 +97,13 @@
 							]
 						},
 						"consumables": {
-							"potId": 22838,
+							"offensivePotId": 22838,
 							"flaskId": 22854,
 							"foodId": 27658,
 							"conjuredId": 22788,
-							"explosiveId": 30217,
-							"superSapper": true,
-							"goblinSapper": true,
+							"explosiveId": 23737,
+							"extraIds": [27498, 27503, 23827, 10646],
 							"drumsId": 4,
-							"scrollAgi": true,
-							"scrollStr": true,
 							"potions": [13442, 18253, 22828, 22832, 22837, 22838, 22839, 22850, 28101, 31677, 32948, 33935, 34440],
 							"conjuredItems": [22105, 12662, 22788, 23334, 23381]
 						},

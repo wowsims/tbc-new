@@ -2,6 +2,7 @@ import { APLActionItemSwap_SwapSet } from '@generated/proto/apl';
 import { ActionID as ActionIdProto, ItemRandomSuffix, OtherAction } from '@generated/proto/common';
 import { ResourceType } from '@generated/proto/spell';
 import { IconData, UIItem as Item } from '@generated/proto/ui';
+import i18n from '@i18n/config';
 
 import { CHARACTER_LEVEL } from '../../constants/mechanics';
 import { CURRENT_PHASE, Phase } from '../../constants/other';
@@ -146,6 +147,18 @@ export class ActionId {
 				break;
 			case OtherAction.OtherActionPotion:
 				baseName = 'Potion';
+				iconUrl = 'https://wow.zamimg.com/images/wow/icons/large/inv_alchemy_elixir_04.jpg';
+				break;
+			case OtherAction.OtherActionResourcePotion:
+				baseName = i18n.t('settings_tab.consumables.potions.resource');
+				iconUrl = 'https://wow.zamimg.com/images/wow/icons/large/inv_potion_76.jpg';
+				break;
+			case OtherAction.OtherActionDefensivePotion:
+				baseName = i18n.t('settings_tab.consumables.potions.defensive');
+				iconUrl = 'https://wow.zamimg.com/images/wow/icons/large/inv_potion_69.jpg';
+				break;
+			case OtherAction.OtherActionOffensivePotion:
+				baseName = i18n.t('settings_tab.consumables.potions.offensive');
 				iconUrl = 'https://wow.zamimg.com/images/wow/icons/large/inv_alchemy_elixir_04.jpg';
 				break;
 			case OtherAction.OtherActionMove:
@@ -620,13 +633,18 @@ export class ActionId {
 					});
 				}
 				break;
-			default:
+			default: {
+				const consumable = this.itemId && tag ? (await Database.get()).getConsumable(this.itemId) : undefined;
 				if (tag === -1) {
 					name += ' (External)';
+				} else if (consumable && (tag === 1 || tag === 2)) {
+					// A stone or oil is tagged by the hand it is on, and what a rune does to its user 1.
+					name += !consumable.temporaryEnchant ? ' (Self)' : tag === 1 ? ' (Main Hand)' : ' (Off Hand)';
 				} else if (tag && tag !== MANA_REGEN_BOOST_TAG) {
 					name += ' (??)';
 				}
 				break;
+			}
 		}
 
 		let iconUrl = ActionId.makeIconUrl(tooltipData['icon']);

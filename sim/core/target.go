@@ -81,7 +81,12 @@ func (encounter *Encounter) AOECapMultiplier() float64 {
 	return encounter.aoeCapMultiplier
 }
 func (encounter *Encounter) updateAOECapMultiplier() {
-	encounter.aoeCapMultiplier = min(20/float64(len(encounter.ActiveTargets)), 1)
+	encounter.aoeCapMultiplier = AOECapMultiplierOf(len(encounter.ActiveTargets))
+}
+
+// The share of its damage an area spell keeps on each of that many targets.
+func AOECapMultiplierOf(targets int) float64 {
+	return min(20/float64(targets), 1)
 }
 
 func (encounter *Encounter) addActiveTarget(target *Target) {

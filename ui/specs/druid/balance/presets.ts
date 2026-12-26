@@ -1,4 +1,5 @@
 import * as PresetUtils from '@app/preset_utils';
+import * as Consumables from '@features/settings/model/consumables_auto_gen';
 import {
 	Class,
 	ConsumesSpec,
@@ -183,11 +184,11 @@ export const DefaultDebuffs = Debuffs.create({
 });
 
 export const DefaultConsumables = ConsumesSpec.create({
-	conjuredId: 12662, // Demonic Rune
-	flaskId: 22861, // Flask of Blinding Light
-	foodId: 27657, // Blackened Basilisk
-	mhImbueId: 25122, // Brilliant Wizard Oil
-	potId: 22832, // Super Mana Potion
+	conjuredId: Consumables.DemonicRune.id,
+	flaskId: Consumables.FlaskOfBlindingLight.id,
+	foodId: Consumables.BlackenedBasilisk.id,
+	mhImbueId: Consumables.BrilliantWizardOil.id,
+	resourcePotId: Consumables.SuperManaPotion.id,
 });
 
 export const OtherDefaults = {

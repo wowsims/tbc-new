@@ -142,6 +142,22 @@ func (t *typer) add(d diag) {
 	}
 }
 
+// Where the consumables of a field that ConsumesSpec had before settings version 17 are written now.
+var movedConsumes = map[string]string{
+	"pot":            "; a potion is offensive_pot, resource_pot or defensive_pot",
+	"pot_id":         "; a potion is offensive_pot, resource_pot or defensive_pot",
+	"super_sapper":   "; write extra super_sapper_charge",
+	"goblin_sapper":  "; write extra goblin_sapper_charge",
+	"scroll_agi":     "; write extra scroll_of_agility_v",
+	"scroll_str":     "; write extra scroll_of_strength_v",
+	"scroll_int":     "; write extra scroll_of_intellect_v",
+	"scroll_spi":     "; write extra scroll_of_spirit_v",
+	"scroll_arm":     "; write extra scroll_of_protection_v",
+	"bloodthistle":   "; write extra bloodthistle",
+	"bogling_root":   "; write extra bogling_root",
+	"nightmare_seed": "; write conjured nightmare_seed",
+}
+
 // "; did you mean a, b?" for the candidates within edit distance 2 of word, closest first, at most three.
 func didYouMean(word string, candidates []string) string {
 	type scored struct {
@@ -1620,7 +1636,11 @@ func (t *typer) entry(s stmt, fields []*placed, holder func(*placed) protoreflec
 			for i, x := range fields {
 				names[i] = x.Siml
 			}
-			t.report("unknown-field", "no field here is named "+name+didYouMean(name, names), at)
+			hint, moved := movedConsumes[name]
+			if !moved || !slices.Contains(names, "extra") {
+				hint = didYouMean(name, names)
+			}
+			t.report("unknown-field", "no field here is named "+name+hint, at)
 		case set[p.field] && !(p.isList() && p.Printed == "message"):
 			// A list of messages takes one line per message, any other list one line of all its values.
 			t.report("duplicate-field", p.Siml+" is written twice", at)

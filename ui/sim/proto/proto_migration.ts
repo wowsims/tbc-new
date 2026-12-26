@@ -5,6 +5,7 @@ import { SpellEffect } from '@generated/proto/spell';
 
 import { CURRENT_API_VERSION } from '../constants/other';
 import { Database } from './database';
+import { ADAMANTITE_SHARPENING_STONE_ID, ADAMANTITE_WEIGHTSTONE_ID } from './utils';
 
 export const extendPlayerProtoWithMissingEffects = (playerProto: Player, db: Database) => {
 	const newConsumables: Consumable[] = [];
@@ -12,9 +13,12 @@ export const extendPlayerProtoWithMissingEffects = (playerProto: Player, db: Dat
 	const seenConsumableIds = new Set<number>();
 	const seenEffectIds = new Set<number>();
 
-	const { potions = [], conjuredItems = [], ...consumables } = playerProto.consumables || {};
+	const { potions = [], conjuredItems = [], extraIds = [], ...consumables } = playerProto.consumables || {};
 	const allConsumableIds = Object.values(consumables).filter((c): c is number => typeof c === 'number');
-	const allConsumables = [...potions, ...conjuredItems, ...allConsumableIds];
+	const allConsumables = [...potions, ...conjuredItems, ...extraIds, ...allConsumableIds];
+	// The batch gives a weapon of the other kind the other stone.
+	const stones = [ADAMANTITE_SHARPENING_STONE_ID, ADAMANTITE_WEIGHTSTONE_ID];
+	if (stones.some(id => allConsumables.includes(id))) allConsumables.push(...stones);
 
 	allConsumables.forEach((cid: number) => {
 		if (!cid || seenConsumableIds.has(cid)) return;

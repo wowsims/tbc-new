@@ -30,6 +30,11 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 679233, SpellID: 56, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, DieSides: 1, BaseLevel: 50, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		}},
+	{ID: 65, Name: "Haste", School: 8, SpellLevel: 12, DurationMs: 30000, DefenseType: 1, DispelType: 1, PreventionType: 1,
+		Effects: []Effect{
+			{ID: 679238, SpellID: 65, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 19, DieSides: 1, PvpMult: 1, Amplitude: 1, Misc: 131072, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		},
+		Powers: []Power{{Cost: 14}}},
 	{ID: 66, Name: "Invisibility", School: 64, Attr: [17]uint32{0: 0x110000, 1: 0x20000, 4: 0x40}, SpellLevel: 68, BaseLevel: 68, DurationMs: 6000, CategoryCooldownMs: 300000, GCDMs: 1500, Category: 1162, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 6, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 2147483648}}, InterruptFlags: 8, AuraInterrupt: [2]uint32{0: 0xa1407}, RefIDs: []int32{32612},
 		Effects: []Effect{
 			{ID: 679239, SpellID: 66, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BasePoints: -1, DieSides: 1, BaseLevel: 68, PvpMult: 1, PeriodMs: 1000, TriggerID: 35009, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -59,6 +64,13 @@ var generatedSpells = []Spell{
 			{ID: 679166, SpellID: 78, Type: dbcenums.E_WEAPON_DAMAGE_NOSCHOOL, BasePoints: 10, DieSides: 1, BaseLevel: 1, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Type: 1, Cost: 150}}},
+	{ID: 89, Name: "Cripple", Rank: "Rank 1", School: 32, Attr: [17]uint32{0: 0x10000}, SpellLevel: 60, BaseLevel: 60, DurationMs: 20000, MaxRange: 30, CooldownMs: 30000, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, Mechanic: 11, PreventionType: 1, ProcChance: 101, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 679076, SpellID: 89, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_MELEE_HASTE, BasePoints: -46, DieSides: 1, BaseLevel: 60, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+			{ID: 679077, SpellID: 89, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RANGED_HASTE, BasePoints: -46, DieSides: 1, BaseLevel: 60, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+			{ID: 679078, SpellID: 89, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DECREASE_SPEED, BasePoints: -41, DieSides: 1, BaseLevel: 60, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		},
+		Powers: []Power{{Cost: 210}}},
 	{ID: 99, Name: "Demoralizing Roar", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x40010}, SpellLevel: 10, BaseLevel: 10, MaxLevel: 20, DurationMs: 30000, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 7, Mask: [4]uint32{0: 8}}, StanceMask: 0x90, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 678986, SpellID: 99, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: -31, PPL: -1, DieSides: 1, BaseLevel: 10, MaxLevel: 20, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 15}},
@@ -238,6 +250,53 @@ var generatedSpells = []Spell{
 			{ID: 679158, SpellID: 421, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 190, PPL: 1.899999976158142, DieSides: 27, BaseLevel: 32, MaxLevel: 37, SPCoef: 0.6510000228881836, PvpMult: 1, ChainTargets: 3, ChainAmp: 0.7, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Cost: 255}}},
+	{ID: 430, Name: "Drink", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 5, BaseLevel: 5, DurationMs: 18000, CategoryCooldownMs: 60000, Category: 59, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080},
+		Effects: []Effect{
+			{ID: 679364, SpellID: 430, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: -1, DieSides: 1, BaseLevel: 5, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 870364, SpellID: 430, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DUMMY, BasePoints: 41, DieSides: 1, BaseLevel: 5, PvpMult: 1, PeriodMs: 2200, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 431, Name: "Drink", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 15, BaseLevel: 15, DurationMs: 21000, CategoryCooldownMs: 60000, Category: 59, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080},
+		Effects: []Effect{
+			{ID: 679365, SpellID: 431, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: -1, DieSides: 1, BaseLevel: 15, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 870365, SpellID: 431, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DUMMY, BasePoints: 103, DieSides: 1, BaseLevel: 15, PvpMult: 1, PeriodMs: 2200, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 432, Name: "Drink", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 25, BaseLevel: 25, DurationMs: 24000, CategoryCooldownMs: 60000, Category: 59, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080},
+		Effects: []Effect{
+			{ID: 679366, SpellID: 432, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: -1, DieSides: 1, BaseLevel: 25, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 870366, SpellID: 432, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DUMMY, BasePoints: 173, DieSides: 1, BaseLevel: 25, PvpMult: 1, PeriodMs: 2200, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 433, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 5, DurationMs: 18000, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 679026, SpellID: 433, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 16, DieSides: 1, BaseLevel: 5, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 434, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 15, DurationMs: 21000, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 686231, SpellID: 434, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 57, DieSides: 1, BaseLevel: 15, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 435, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 25, DurationMs: 24000, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 679367, SpellID: 435, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 114, DieSides: 1, BaseLevel: 25, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 437, Name: "Restore Mana", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 15, CategoryCooldownMs: 60000, Category: 4, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 679151, SpellID: 437, Type: dbcenums.E_ENERGIZE, BasePoints: 139, DieSides: 41, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 438, Name: "Restore Mana", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 25, CategoryCooldownMs: 60000, Category: 4, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 679186, SpellID: 438, Type: dbcenums.E_ENERGIZE, BasePoints: 279, DieSides: 81, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 439, Name: "Healing Potion", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 5, CategoryCooldownMs: 10000, Category: 4, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13}, InterruptFlags: 8, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 679187, SpellID: 439, Type: dbcenums.E_HEAL, BasePoints: 69, DieSides: 21, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 440, Name: "Healing Potion", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 15, CategoryCooldownMs: 10000, Category: 4, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13}, InterruptFlags: 8, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 679188, SpellID: 440, Type: dbcenums.E_HEAL, BasePoints: 139, DieSides: 41, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 441, Name: "Healing Potion", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 25, CategoryCooldownMs: 10000, Category: 4, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13}, InterruptFlags: 8, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 679189, SpellID: 441, Type: dbcenums.E_HEAL, BasePoints: 279, DieSides: 81, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 453, Name: "Mind Soothe", Rank: "Rank 1", School: 32, Attr: [17]uint32{0: 0x10000, 1: 0x220000, 2: 0x80000, 3: 0x30000}, SpellLevel: 20, BaseLevel: 20, DurationMs: 15000, MaxRange: 40, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 6, Mask: [4]uint32{1: 64}}, InterruptFlags: 8, StanceMask: 0x8000000, TargetCreatureType: 64,
 		Effects: []Effect{
 			{ID: 679174, SpellID: 453, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DETECT_RANGE, BasePoints: -11, DieSides: 1, BaseLevel: 20, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -435,6 +494,10 @@ var generatedSpells = []Spell{
 			{ID: 679279, SpellID: 647, Type: dbcenums.E_HEAL, BasePoints: 158, PPL: 1.7000000476837158, DieSides: 29, BaseLevel: 14, MaxLevel: 19, SPCoef: 0.5540000200271606, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
 		},
 		Powers: []Power{{Cost: 110}}},
+	{ID: 673, Name: "Lesser Armor", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 1, BaseLevel: 1, MaxLevel: 9, DurationMs: 3600000, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 679464, SpellID: 673, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 49, DieSides: 1, BaseLevel: 1, MaxLevel: 9, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 674, Name: "Dual Wield", Rank: "Passive", School: 1, Attr: [17]uint32{0: 0x50}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DefenseType: 1, PreventionType: 1,
 		Effects: []Effect{
 			{ID: 679475, SpellID: 674, Type: dbcenums.E_DUAL_WIELD, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -511,6 +574,11 @@ var generatedSpells = []Spell{
 			{ID: 680111, SpellID: 699, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_LEECH, BasePoints: 16, DieSides: 1, BaseLevel: 22, MaxLevel: 27, SPCoef: 0.14300000667572021, PvpMult: 1, Amplitude: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Cost: 85}}},
+	{ID: 700, Name: "Sleep", Rank: "Rank 1", School: 32, Attr: [17]uint32{0: 0x40110000, 1: 0x40000, 5: 0x20}, SpellLevel: 8, BaseLevel: 8, MaxLevel: 30, CastTimeMs: 1500, DurationMs: 20000, MaxRange: 30, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, Mechanic: 10, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 3}, InterruptFlags: 15, AuraInterrupt: [2]uint32{0: 0x2}, MaxTargets: 1,
+		Effects: []Effect{
+			{ID: 679304, SpellID: 700, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, BaseLevel: 8, MaxLevel: 30, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		},
+		Powers: []Power{{Cost: 60}}},
 	{ID: 702, Name: "Curse of Weakness", Rank: "Rank 1", School: 32, Attr: [17]uint32{0: 0x10000}, SpellLevel: 4, BaseLevel: 4, DurationMs: 120000, MaxRange: 30, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 2, PreventionType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 32768}}, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 689165, SpellID: 702, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: -22, DieSides: 1, BaseLevel: 4, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -581,6 +649,10 @@ var generatedSpells = []Spell{
 			{ID: 870370, SpellID: 740, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BaseLevel: 30, MaxLevel: 36, PvpMult: 1, PeriodMs: 2000, TriggerID: 44203, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Powers: []Power{{Cost: 525}}},
+	{ID: 746, Name: "First Aid", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x10, 1: 0x4044}, BaseLevel: 5, MaxLevel: 13, DurationMs: 6000, MaxRange: 15, Mechanic: 16, AuraInterrupt: [2]uint32{0: 0x2}, ChannelInterrupt: [2]uint32{0: 0x3c0e},
+		Effects: []Effect{
+			{ID: 679350, SpellID: 746, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 10, DieSides: 1, BaseLevel: 5, MaxLevel: 13, PvpMult: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
 	{ID: 755, Name: "Health Funnel", Rank: "Rank 1", School: 32, Attr: [17]uint32{0: 0x10000, 1: 0x4004, 2: 0x808, 5: 0x2000}, SpellLevel: 12, BaseLevel: 12, DurationMs: 10000, MaxRange: 20, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 16777216}}, InterruptFlags: 15, ChannelInterrupt: [2]uint32{0: 0x7c0c}, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 679508, SpellID: 755, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 11, DieSides: 1, BaseLevel: 12, SPCoef: 0.20000000298023224, PvpMult: 1, Amplitude: 2.2, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{5, 0}},
@@ -655,6 +727,11 @@ var generatedSpells = []Spell{
 			{ID: 679300, SpellID: 783, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MECHANIC_IMMUNITY, BasePoints: -1, DieSides: 1, BaseLevel: 30, PvpMult: 1, Misc: 17, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Powers: []Power{{CostPct: 13}}},
+	{ID: 806, Name: "Fervor", School: 1, SpellLevel: 25, DurationMs: 60000, DispelType: 1,
+		Effects: []Effect{
+			{ID: 679335, SpellID: 806, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 13, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 679336, SpellID: 806, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DAMAGE, BasePoints: 14, DieSides: 1, PvpMult: 1, PeriodMs: 3000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 818, Name: "Basic Campfire", School: 1, Attr: [17]uint32{0: 0x10010010}, SpellLevel: 1, CastTimeMs: 10000, DurationMs: 600000, CategoryCooldownMs: 300000, Category: 97, InterruptFlags: 15, AuraInterrupt: [2]uint32{0: 0x80},
 		Effects: []Effect{
 			{ID: 679268, SpellID: 818, Type: dbcenums.E_TRANS_DOOR, BasePoints: -1, DieSides: 1, PvpMult: 1, RadiusMax: 3, Misc: 29784, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{32, 0}},
@@ -683,6 +760,11 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 679547, SpellID: 828, Type: dbcenums.E_DUMMY, PvpMult: 1, ChainAmp: 1},
 			{ID: 679548, SpellID: 828, Index: 1, Type: dbcenums.E_SKILL, DieSides: 1, SPCoef: 1, PvpMult: 1, Misc: 150, ChainAmp: 1},
+		}},
+	{ID: 833, Name: "Green Tea", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 14, DurationMs: 10000, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 679297, SpellID: 833, Type: dbcenums.E_HEAL, BasePoints: 29, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 679298, SpellID: 833, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 29, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 837, Name: "Frostbolt", Rank: "Rank 3", School: 16, Speed: 28, Attr: [17]uint32{0: 0x10000}, SpellLevel: 14, BaseLevel: 14, MaxLevel: 18, CastTimeMs: 2200, DurationMs: 6000, MaxRange: 30, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 1572896}}, InterruptFlags: 15, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -939,6 +1021,11 @@ var generatedSpells = []Spell{
 			{ID: 679838, SpellID: 1088, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 85, PPL: 1.2000000476837158, DieSides: 13, BaseLevel: 20, MaxLevel: 25, SPCoef: 0.8569999933242798, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Cost: 110}}},
+	{ID: 1090, Name: "Sleep", Rank: "Rank 2", School: 32, Attr: [17]uint32{0: 0x40110000, 1: 0x40000, 5: 0x20}, SpellLevel: 20, BaseLevel: 20, CastTimeMs: 1500, DurationMs: 30000, MaxRange: 30, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, Mechanic: 10, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 3}, InterruptFlags: 15, AuraInterrupt: [2]uint32{0: 0x2}, MaxTargets: 1,
+		Effects: []Effect{
+			{ID: 679863, SpellID: 1090, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, BaseLevel: 20, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		},
+		Powers: []Power{{Cost: 90}}},
 	{ID: 1094, Name: "Immolate", Rank: "Rank 3", School: 4, Attr: [17]uint32{0: 0x10000}, SpellLevel: 20, BaseLevel: 20, MaxLevel: 25, CastTimeMs: 2000, DurationMs: 15000, MaxRange: 30, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 4}}, InterruptFlags: 15,
 		Effects: []Effect{
 			{ID: 679325, SpellID: 1094, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DAMAGE, BasePoints: 17, DieSides: 1, BaseLevel: 20, MaxLevel: 25, SPCoef: 0.12999999523162842, PvpMult: 1, PeriodMs: 3000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -982,6 +1069,14 @@ var generatedSpells = []Spell{
 			{ID: 680770, SpellID: 1126, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 24, DieSides: 1, BaseLevel: 1, PvpMult: 1, Amplitude: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
 		},
 		Powers: []Power{{Cost: 20}}},
+	{ID: 1127, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 35, DurationMs: 27000, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 680342, SpellID: 1127, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 161, DieSides: 1, BaseLevel: 35, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 1129, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 45, DurationMs: 30000, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 680493, SpellID: 1129, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 231, DieSides: 1, BaseLevel: 45, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 1130, Name: "Hunter's Mark", Rank: "Rank 1", School: 64, Attr: [17]uint32{0: 0x4010000, 1: 0x400, 3: 0x30001, 4: 0x100000, 5: 0x20}, SpellLevel: 6, BaseLevel: 6, DurationMs: 120000, MaxRange: 100, GCDMs: 1500, StartRecoveryCategory: 133, DispelType: 1, ProcChance: 100, ProcFlags: [2]uint32{0: 0x280}, ClassFlags: core.ClassFlags{Family: 9, Mask: [4]uint32{0: 1024}}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 680259, SpellID: 1130, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STALKED, BasePoints: -1, DieSides: 1, BaseLevel: 6, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
@@ -989,12 +1084,44 @@ var generatedSpells = []Spell{
 			{ID: 870377, SpellID: 1130, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MELEE_ATTACK_POWER_ATTACKER_BONUS2, BaseLevel: 6, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Cost: 15}}},
+	{ID: 1131, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 55, DurationMs: 30000, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 680261, SpellID: 1131, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 357, DieSides: 1, BaseLevel: 55, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 1133, Name: "Drink", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 35, BaseLevel: 35, DurationMs: 27000, CategoryCooldownMs: 60000, Category: 59, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080},
+		Effects: []Effect{
+			{ID: 680263, SpellID: 1133, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 870378, SpellID: 1133, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DUMMY, BasePoints: 248, DieSides: 1, BaseLevel: 35, PvpMult: 1, PeriodMs: 2200, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 1135, Name: "Drink", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 45, BaseLevel: 45, DurationMs: 30000, CategoryCooldownMs: 60000, Category: 59, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080},
+		Effects: []Effect{
+			{ID: 680403, SpellID: 1135, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: -1, DieSides: 1, BaseLevel: 45, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 870379, SpellID: 1135, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DUMMY, BasePoints: 331, DieSides: 1, BaseLevel: 45, PvpMult: 1, PeriodMs: 2200, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 1137, Name: "Drink", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 55, BaseLevel: 55, DurationMs: 30000, CategoryCooldownMs: 60000, Category: 59, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080},
+		Effects: []Effect{
+			{ID: 686347, SpellID: 1137, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: -1, DieSides: 1, BaseLevel: 55, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 870380, SpellID: 1137, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DUMMY, BasePoints: 488, DieSides: 1, BaseLevel: 55, PvpMult: 1, PeriodMs: 2200, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 1138, Name: "Crystal Protection", School: 8, SpellLevel: 35, DurationMs: 60000, MaxRange: 30, DispelType: 1,
+		Effects: []Effect{
+			{ID: 679414, SpellID: 1138, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 9, DieSides: 1, PvpMult: 1, Misc: 16, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 679415, SpellID: 1138, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 9, DieSides: 1, PvpMult: 1, Misc: 32, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 1139, Name: "Cold Eye", School: 16, SpellLevel: 10, DurationMs: 15000, MaxRange: 30, DefenseType: 1, DispelType: 1,
+		Effects: []Effect{
+			{ID: 679206, SpellID: 1139, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_MELEE_HASTE, BasePoints: -6, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		}},
 	{ID: 1152, Name: "Purify", School: 2, Attr: [17]uint32{0: 0x50000}, SpellLevel: 8, BaseLevel: 8, MaxRange: 40, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 10, Mask: [4]uint32{0: 4096}},
 		Effects: []Effect{
 			{ID: 680522, SpellID: 1152, Type: dbcenums.E_DISPEL, DieSides: 1, BaseLevel: 8, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
 			{ID: 680523, SpellID: 1152, Index: 1, Type: dbcenums.E_DISPEL, DieSides: 1, BaseLevel: 8, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
 		},
 		Powers: []Power{{CostPct: 6}}},
+	{ID: 1159, Name: "First Aid", Rank: "Rank 2", School: 1, Attr: [17]uint32{0: 0x10, 1: 0x4044}, BaseLevel: 15, MaxLevel: 23, DurationMs: 6000, MaxRange: 15, Mechanic: 16, AuraInterrupt: [2]uint32{0: 0x2}, ChannelInterrupt: [2]uint32{0: 0x3c0e},
+		Effects: []Effect{
+			{ID: 680060, SpellID: 1159, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 18, DieSides: 1, BaseLevel: 15, MaxLevel: 23, PvpMult: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
 	{ID: 1160, Name: "Demoralizing Shout", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x50010}, SpellLevel: 14, BaseLevel: 14, MaxLevel: 24, DurationMs: 30000, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 4, Mask: [4]uint32{0: 131072}}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 680061, SpellID: 1160, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: -36, PPL: -1, DieSides: 1, BaseLevel: 14, MaxLevel: 24, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 15}},
@@ -1408,6 +1535,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 681376, SpellID: 1860, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_SAFE_FALL, BasePoints: 16, DieSides: 1, BaseLevel: 40, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 1940, Name: "Rocket Blast", School: 4, Attr: [17]uint32{1: 0x88}, SpellLevel: 8, CastTimeMs: 3000, MaxRange: 30, Category: 24, DefenseType: 1,
+		Effects: []Effect{
+			{ID: 679773, SpellID: 1940, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 27, DieSides: 5, PvpMult: 1, RadiusMax: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}},
 	{ID: 1943, Name: "Rupture", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x50010, 1: 0x100200, 3: 0x400, 4: 0x8}, SpellLevel: 20, BaseLevel: 20, DurationMs: 6000, MaxRange: 5, GCDMs: 1000, StartRecoveryCategory: 133, DefenseType: 2, Mechanic: 15, PreventionType: 2, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 1048576}}, EquipClass: 2, EquipSubclass: 173555,
 		Effects: []Effect{
 			{ID: 681139, SpellID: 1943, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DAMAGE, BasePoints: 7, DieSides: 1, BaseLevel: 20, PvpMult: 1, PeriodMs: 2000, ChainAmp: 1, PointsPerResource: 2, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -1453,6 +1584,14 @@ var generatedSpells = []Spell{
 			{ID: 681176, SpellID: 2010, Type: dbcenums.E_329, BasePoints: 159, DieSides: 1, BaseLevel: 22, SPCoef: 1, PvpMult: 1, Misc: 300, ChainAmp: 1},
 		},
 		Powers: []Power{{CostPct: 60}}},
+	{ID: 2023, Name: "Restore Mana", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 35, CategoryCooldownMs: 60000, Category: 4, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 679998, SpellID: 2023, Type: dbcenums.E_ENERGIZE, BasePoints: 454, DieSides: 131, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 2024, Name: "Healing Potion", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 35, CategoryCooldownMs: 10000, Category: 4, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13}, InterruptFlags: 8, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 679999, SpellID: 2024, Type: dbcenums.E_HEAL, BasePoints: 454, DieSides: 131, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 2048, Name: "Battle Shout", Rank: "Rank 8", School: 1, Attr: [17]uint32{0: 0x50010, 2: 0x100}, SpellLevel: 69, BaseLevel: 69, MaxLevel: 76, DurationMs: 120000, GCDMs: 1500, StartRecoveryCategory: 133, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 4, Mask: [4]uint32{0: 65536}},
 		Effects: []Effect{
 			{ID: 681055, SpellID: 2048, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: 304, PPL: 1, DieSides: 1, BaseLevel: 69, MaxLevel: 76, SPCoef: 1, PvpMult: 1, RadiusMax: 20, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{20, 0}},
@@ -1572,6 +1711,35 @@ var generatedSpells = []Spell{
 		},
 		Powers:   []Power{{Cost: 500}},
 		Reagents: []Reagent{{Item: 6265, Count: 1}}},
+	{ID: 2367, Name: "Lesser Strength", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 7, DurationMs: 3600000, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 680885, SpellID: 2367, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 3, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 2370, Name: "Rejuvenation Potion", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 15, CategoryCooldownMs: 60000, Category: 4, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 692902, SpellID: 2370, Type: dbcenums.E_ENERGIZE, BasePoints: 89, DieSides: 61, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 692903, SpellID: 2370, Index: 1, Type: dbcenums.E_HEAL, BasePoints: 89, DieSides: 61, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 2374, Name: "Lesser Agility", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 7, DurationMs: 3600000, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 679096, SpellID: 2374, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 3, DieSides: 1, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 2378, Name: "Health", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 10, DurationMs: 3600000, ClassFlags: core.ClassFlags{Family: 13}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 693065, SpellID: 2378, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INCREASE_HEALTH, BasePoints: 26, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 2379, Name: "Speed", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 15, DurationMs: 15000, DispelType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 687360, SpellID: 2379, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INCREASE_SPEED, BasePoints: 49, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 2380, Name: "Resistance", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 20, DurationMs: 180000, DispelType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 692674, SpellID: 2380, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE_EXCLUSIVE, BasePoints: 24, DieSides: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 2381, Name: "Resistance (OLD)", School: 1, Attr: [17]uint32{0: 0x8000000}, SpellLevel: 20, DurationMs: 600000, DispelType: 1,
+		Effects: []Effect{
+			{ID: 680824, SpellID: 2381, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 5, DieSides: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 2457, Name: "Battle Stance", School: 1, Attr: [17]uint32{0: 0x29050010, 1: 0x90000400, 2: 0x101, 3: 0x100000, 4: 0x200000}, SpellLevel: 1, BaseLevel: 1, DurationMs: -1, CategoryCooldownMs: 1000, Category: 47, DefenseType: 2, PreventionType: 2, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 4, Mask: [4]uint32{0: 8388608}}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 681082, SpellID: 2457, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_SHAPESHIFT, BasePoints: -1, DieSides: 1, BaseLevel: 1, PvpMult: 1, Misc: 17, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -1687,6 +1855,11 @@ var generatedSpells = []Spell{
 			{ID: 681250, SpellID: 2637, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, BasePoints: -1, DieSides: 1, BaseLevel: 18, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Cost: 90}}},
+	{ID: 2639, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 15, BaseLevel: 15, DurationMs: 21000, CategoryCooldownMs: 60000, Category: 11, DefenseType: 1, PreventionType: 1, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 680895, SpellID: 2639, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 69, DieSides: 1, BaseLevel: 15, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 680896, SpellID: 2639, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 69, DieSides: 1, BaseLevel: 15, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 2641, Name: "Dismiss Pet", School: 1, Attr: [17]uint32{0: 0x10010, 1: 0x10020400}, SpellLevel: 10, BaseLevel: 10, CastTimeMs: 5000, MaxRange: 10, GCDMs: 1500, StartRecoveryCategory: 133, InterruptFlags: 15,
 		Effects: []Effect{
 			{ID: 681331, SpellID: 2641, Type: dbcenums.E_POWER_DRAIN, BasePoints: 49999, DieSides: 1, BaseLevel: 10, PvpMult: 1, Misc: 27, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{5, 0}},
@@ -1764,6 +1937,14 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 680165, SpellID: 2819, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DAMAGE, BasePoints: 12, DieSides: 1, BaseLevel: 38, PvpMult: 1, PeriodMs: 3000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		}}, // enchantment: ProcChance 30 -- EffectPointsMin of SpellItemEnchantment 8
+	{ID: 2823, Name: "Deadly Poison", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x10010, 1: 0x20020, 2: 0x2008}, SpellLevel: 30, BaseLevel: 30, CastTimeMs: 3000, ProcChance: 30, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 65536}}, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 173555, RefIDs: []int32{2818},
+		Effects: []Effect{
+			{ID: 681003, SpellID: 2823, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, DieSides: 1, BaseLevel: 30, PvpMult: 1, Misc: 7, ChainAmp: 1},
+		}},
+	{ID: 2824, Name: "Deadly Poison II", Rank: "Rank 2", School: 1, Attr: [17]uint32{0: 0x10010, 1: 0x20020, 2: 0x2008}, SpellLevel: 38, BaseLevel: 38, CastTimeMs: 3000, ProcChance: 30, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 65536}}, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 173555, RefIDs: []int32{2819},
+		Effects: []Effect{
+			{ID: 681216, SpellID: 2824, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 599, DieSides: 1, BaseLevel: 38, PvpMult: 1, Misc: 8, ChainAmp: 1},
+		}},
 	{ID: 2825, Name: "Bloodlust", Rank: "Rank 1", School: 8, Attr: [17]uint32{0: 0x50000, 10: 0x2000}, SpellLevel: 70, BaseLevel: 70, DurationMs: 40000, CooldownMs: 600000, GCDMs: 1500, StartRecoveryCategory: 133, DispelType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 11, Mask: [4]uint32{1: 64}},
 		Effects: []Effect{
 			{ID: 681025, SpellID: 2825, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_MELEE_RANGED_HASTE, BasePoints: 29, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, RadiusMax: 100, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{56, 0}},
@@ -1771,6 +1952,18 @@ var generatedSpells = []Spell{
 			{ID: 870419, SpellID: 2825, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_CASTING_SPEED_NOT_STACK, BasePoints: 29, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, RadiusMax: 100, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{56, 0}},
 		},
 		Powers: []Power{{Cost: 750}}},
+	{ID: 2828, Name: "Sharpen Blade", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 5, CastTimeMs: 3000, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 33219,
+		Effects: []Effect{
+			{ID: 681154, SpellID: 2828, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, PvpMult: 1, Misc: 40, ChainAmp: 1},
+		}},
+	{ID: 2829, Name: "Sharpen Blade II", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 15, CastTimeMs: 3000, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 33219,
+		Effects: []Effect{
+			{ID: 681155, SpellID: 2829, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, PvpMult: 1, Misc: 13, ChainAmp: 1},
+		}},
+	{ID: 2830, Name: "Sharpen Blade III", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 25, CastTimeMs: 3000, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 33219,
+		Effects: []Effect{
+			{ID: 681156, SpellID: 2830, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, PvpMult: 1, Misc: 14, ChainAmp: 1},
+		}},
 	{ID: 2835, Name: "Deadly Poison", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 30, CastTimeMs: 3000, InterruptFlags: 15, RefIDs: []int32{2818},
 		Effects: []Effect{
 			{ID: 680946, SpellID: 2835, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -1959,6 +2152,18 @@ var generatedSpells = []Spell{
 			{ID: 681914, SpellID: 3111, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 49, DieSides: 1, BaseLevel: 20, PvpMult: 1, PeriodMs: 3000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{5, 0}},
 		},
 		Powers: []Power{{Cost: 70}}},
+	{ID: 3112, Name: "Enhance Blunt Weapon", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 5, CastTimeMs: 3000, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 9264,
+		Effects: []Effect{
+			{ID: 681940, SpellID: 3112, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, PvpMult: 1, Misc: 19, ChainAmp: 1},
+		}},
+	{ID: 3113, Name: "Enhance Blunt Weapon II", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 5, CastTimeMs: 3000, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 9264,
+		Effects: []Effect{
+			{ID: 681967, SpellID: 3113, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, PvpMult: 1, Misc: 20, ChainAmp: 1},
+		}},
+	{ID: 3114, Name: "Enhance Blunt Weapon III", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 5, CastTimeMs: 3000, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 9264,
+		Effects: []Effect{
+			{ID: 681968, SpellID: 3114, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, PvpMult: 1, Misc: 21, ChainAmp: 1},
+		}},
 	{ID: 3137, Name: "Abolish Poison Effect", School: 8, Attr: [17]uint32{0: 0x180, 2: 0x80}, SpellLevel: 26, BaseLevel: 26,
 		Effects: []Effect{
 			{ID: 682101, SpellID: 3137, Type: dbcenums.E_DISPEL, DieSides: 1, BaseLevel: 26, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
@@ -1969,6 +2174,46 @@ var generatedSpells = []Spell{
 			{ID: 682175, SpellID: 3140, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DAMAGE, BasePoints: 2, DieSides: 1, BaseLevel: 18, MaxLevel: 22, PvpMult: 1, PeriodMs: 2000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Cost: 95}}},
+	{ID: 3160, Name: "Agility", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 27, DurationMs: 3600000, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 681713, SpellID: 3160, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 7, DieSides: 1, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 3164, Name: "Strength", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 27, DurationMs: 3600000, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 682805, SpellID: 3164, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 7, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 3166, Name: "Lesser Intellect", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 16, DurationMs: 3600000, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 681806, SpellID: 3166, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 5, DieSides: 1, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 3169, Name: "Invulnerability", School: 1, Attr: [17]uint32{0: 0x28000000}, BaseLevel: 50, DurationMs: 8000, Category: 37, DispelType: 1, ProcChance: 101, ProcFlags: [2]uint32{0: 0x28}, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 681942, SpellID: 3169, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_TAKEN, BasePoints: -121, DieSides: 1, BaseLevel: 50, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 3219, Name: "Regeneration", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 1, BaseLevel: 1, MaxLevel: 9, DurationMs: 3600000, CategoryCooldownMs: 60000, Category: 4, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 681614, SpellID: 3219, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALTH_REGEN_IN_COMBAT, BasePoints: 1, DieSides: 1, BaseLevel: 1, MaxLevel: 9, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 3220, Name: "Armor", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 17, BaseLevel: 17, MaxLevel: 35, DurationMs: 3600000, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 681446, SpellID: 3220, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 149, DieSides: 1, BaseLevel: 17, MaxLevel: 35, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 3222, Name: "Regeneration", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 22, BaseLevel: 22, MaxLevel: 26, DurationMs: 3600000, CategoryCooldownMs: 60000, Category: 4, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 681448, SpellID: 3222, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALTH_REGEN_IN_COMBAT, BasePoints: 5, DieSides: 1, BaseLevel: 22, MaxLevel: 26, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 3223, Name: "Regeneration", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 27, BaseLevel: 27, MaxLevel: 30, DurationMs: 3600000, CategoryCooldownMs: 60000, Category: 4, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 681465, SpellID: 3223, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALTH_REGEN_IN_COMBAT, BasePoints: 11, DieSides: 1, BaseLevel: 27, MaxLevel: 30, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 3267, Name: "First Aid", Rank: "Rank 3", School: 1, Attr: [17]uint32{0: 0x10, 1: 0x4044}, BaseLevel: 25, MaxLevel: 33, DurationMs: 7000, MaxRange: 15, Mechanic: 16, AuraInterrupt: [2]uint32{0: 0x2}, ChannelInterrupt: [2]uint32{0: 0x3c0e},
+		Effects: []Effect{
+			{ID: 680639, SpellID: 3267, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 22, DieSides: 1, BaseLevel: 25, MaxLevel: 33, PvpMult: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 3268, Name: "First Aid", Rank: "Rank 4", School: 1, Attr: [17]uint32{0: 0x10, 1: 0x4044}, BaseLevel: 35, MaxLevel: 43, DurationMs: 7000, MaxRange: 15, Mechanic: 16, AuraInterrupt: [2]uint32{0: 0x2}, ChannelInterrupt: [2]uint32{0: 0x3c0e},
+		Effects: []Effect{
+			{ID: 682227, SpellID: 3268, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 42, DieSides: 1, BaseLevel: 35, MaxLevel: 43, PvpMult: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
 	{ID: 3273, Name: "First Aid", Rank: "Apprentice", School: 1, Attr: [17]uint32{0: 0x10}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true,
 		Effects: []Effect{
 			{ID: 682185, SpellID: 3273, Type: dbcenums.E_TRADE_SKILL, BaseLevel: 70, PvpMult: 1, ChainAmp: 1},
@@ -2053,6 +2298,10 @@ var generatedSpells = []Spell{
 			{ID: 681539, SpellID: 3400, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Reagents: []Reagent{{Item: 3712, Count: 1}, {Item: 3713, Count: 1}}},
+	{ID: 3408, Name: "Crippling Poison", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x10010, 1: 0x20020, 2: 0x2008}, SpellLevel: 20, BaseLevel: 20, CastTimeMs: 3000, ProcChance: 30, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 16384}}, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 173555, RefIDs: []int32{3409},
+		Effects: []Effect{
+			{ID: 682412, SpellID: 3408, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, BaseLevel: 20, PvpMult: 1, Misc: 22, ChainAmp: 1},
+		}},
 	{ID: 3409, Name: "Crippling Poison", Rank: "Rank 1", School: 8, Attr: [17]uint32{1: 0x20088, 2: 0x1000000}, SpellLevel: 20, BaseLevel: 20, DurationMs: 12000, MaxRange: 5, DefenseType: 1, DispelType: 4, Mechanic: 11, ProcChance: 30, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 16384}},
 		Effects: []Effect{
 			{ID: 681536, SpellID: 3409, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DECREASE_SPEED, BasePoints: -51, DieSides: 1, BaseLevel: 20, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -2130,6 +2379,23 @@ var generatedSpells = []Spell{
 		},
 		Powers:   []Power{{Cost: 120}},
 		Reagents: []Reagent{{Item: 17031, Count: 1}}},
+	{ID: 3592, Name: "Cure Ailments", School: 8, SpellLevel: 35, BaseLevel: 35, MaxLevel: 35, CategoryCooldownMs: 10000, Category: 4,
+		Effects: []Effect{
+			{ID: 680822, SpellID: 3592, Type: dbcenums.E_DISPEL, DieSides: 1, BaseLevel: 35, MaxLevel: 35, SPCoef: 1, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 680823, SpellID: 3592, Index: 1, Type: dbcenums.E_DISPEL, DieSides: 1, BaseLevel: 35, MaxLevel: 35, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 3593, Name: "Elixir of Fortitude", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 15, DurationMs: 3600000, ClassFlags: core.ClassFlags{Family: 13}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 680529, SpellID: 3593, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INCREASE_HEALTH, BasePoints: 119, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 3594, Name: "Shadow Oil", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 34, CastTimeMs: 3000, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 173555,
+		Effects: []Effect{
+			{ID: 680530, SpellID: 3594, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, PvpMult: 1, Misc: 25, ChainAmp: 1},
+		}},
+	{ID: 3595, Name: "Frost Oil", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 40, CastTimeMs: 3000, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 173555,
+		Effects: []Effect{
+			{ID: 680531, SpellID: 3595, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, PvpMult: 1, Misc: 26, ChainAmp: 1},
+		}},
 	{ID: 3599, Name: "Searing Totem", Rank: "Rank 1", School: 4, Attr: [17]uint32{0: 0x10000}, SpellLevel: 10, BaseLevel: 10, DurationMs: 30000, GCDMs: 1000, StartRecoveryCategory: 133, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 11, Mask: [4]uint32{0: 16}}, RefIDs: []int32{3606}, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 681858, SpellID: 3599, Type: dbcenums.E_SUMMON, BasePoints: 4, DieSides: 1, BaseLevel: 10, PvpMult: 1, Misc: 2523, Misc2: 63, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{44, 0}},
@@ -2173,6 +2439,10 @@ var generatedSpells = []Spell{
 			{ID: 681946, SpellID: 3674, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DAMAGE, BasePoints: 9, DieSides: 1, BaseLevel: 50, SPCoef: 0.10000000149011612, PvpMult: 1, PeriodMs: 2000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 			{ID: 681947, SpellID: 3674, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_MANA_LEECH, BasePoints: 9, DieSides: 1, BaseLevel: 50, PvpMult: 1, PeriodMs: 2000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		}},
+	{ID: 3680, Name: "Lesser Invisibility", School: 8, Attr: [17]uint32{0: 0x10100000, 1: 0x100}, SpellLevel: 33, BaseLevel: 33, DurationMs: 15000, CategoryCooldownMs: 600000, Category: 37, DefenseType: 1, DispelType: 6, ClassFlags: core.ClassFlags{Family: 13}, InterruptFlags: 13, AuraInterrupt: [2]uint32{0: 0x13c03},
+		Effects: []Effect{
+			{ID: 682055, SpellID: 3680, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INVISIBILITY, BasePoints: 99, DieSides: 1, BaseLevel: 33, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 3698, Name: "Health Funnel", Rank: "Rank 2", School: 32, Attr: [17]uint32{0: 0x10000, 1: 0x4004, 2: 0x808, 5: 0x2000}, SpellLevel: 20, BaseLevel: 20, DurationMs: 10000, MaxRange: 20, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 16777216}}, InterruptFlags: 15, ChannelInterrupt: [2]uint32{0: 0x7c0c}, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 681568, SpellID: 3698, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 23, DieSides: 1, BaseLevel: 20, SPCoef: 0.28600001335144043, PvpMult: 1, Amplitude: 2.25, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{5, 0}},
@@ -2206,11 +2476,106 @@ var generatedSpells = []Spell{
 			{ID: 680737, SpellID: 3747, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_SCHOOL_ABSORB, BasePoints: 233, PPL: 2, DieSides: 1, BaseLevel: 24, MaxLevel: 29, PvpMult: 1, Misc: 127, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{57, 0}},
 		},
 		Powers: []Power{{Cost: 175}}},
+	{ID: 4042, Name: "Healing Potion", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 45, CategoryCooldownMs: 10000, Category: 4, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13}, InterruptFlags: 8, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 682787, SpellID: 4042, Type: dbcenums.E_HEAL, BasePoints: 699, DieSides: 201, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 4043, Name: "Detonation", School: 4, Attr: [17]uint32{0: 0x40010}, SpellLevel: 40,
+		Effects: []Effect{
+			{ID: 682788, SpellID: 4043, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 393, DieSides: 113, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 15}},
+			{ID: 682789, SpellID: 4043, Index: 1, Type: dbcenums.E_DUMMY, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{18, 0}},
+		}},
+	{ID: 4050, Name: "Explosive Sheep", School: 4, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DefenseType: 1,
+		Effects: []Effect{
+			{ID: 682909, SpellID: 4050, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 134, DieSides: 31, BaseLevel: 70, PvpMult: 1, RadiusMax: 5, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 15}},
+			{ID: 682910, SpellID: 4050, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, TriggerID: 3617, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 682911, SpellID: 4050, Index: 2, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{18, 0}},
+		}},
+	{ID: 4054, Name: "Rough Dynamite", School: 4, Speed: 14, Attr: [17]uint32{0: 0x10000, 1: 0x88}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, MaxRange: 30, DefenseType: 1, PreventionType: 2,
+		Effects: []Effect{
+			{ID: 682678, SpellID: 4054, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 25, DieSides: 9, BaseLevel: 70, PvpMult: 1, RadiusMax: 5, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}},
+	{ID: 4056, Name: "Small Seaforium Charge", School: 1, Attr: [17]uint32{0: 0x810}, SpellLevel: 20, CastTimeMs: 5000, MaxRange: 5, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 683000, SpellID: 4056, Type: dbcenums.E_OPEN_LOCK, BasePoints: 149, DieSides: 1, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{26, 0}},
+		}},
+	{ID: 4060, Name: "Discombobulate", School: 64, Speed: 30, SpellLevel: 32, BaseLevel: 32, MaxLevel: 32, DurationMs: 12000, MaxRange: 20, DefenseType: 1, DispelType: 2, Mechanic: 17,
+		Effects: []Effect{
+			{ID: 682888, SpellID: 4060, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_TRANSFORM, BaseLevel: 32, MaxLevel: 32, PvpMult: 1, Misc: 1211, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+			{ID: 682889, SpellID: 4060, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DECREASE_SPEED, BasePoints: -21, DieSides: 1, BaseLevel: 32, MaxLevel: 32, PvpMult: 1, ChainAmp: 1, Mechanic: 11, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+			{ID: 682890, SpellID: 4060, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: -41, DieSides: 1, BaseLevel: 32, MaxLevel: 32, PvpMult: 1, Misc: 127, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		}},
+	{ID: 4061, Name: "Coarse Dynamite", School: 4, Speed: 14, Attr: [17]uint32{0: 0x10000, 1: 0x88}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, MaxRange: 30, DefenseType: 1, PreventionType: 2,
+		Effects: []Effect{
+			{ID: 682891, SpellID: 4061, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 50, DieSides: 19, BaseLevel: 70, PvpMult: 1, RadiusMax: 5, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}},
+	{ID: 4062, Name: "Heavy Dynamite", School: 4, Speed: 14, Attr: [17]uint32{0: 0x10000, 1: 0x88}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, MaxRange: 30, DefenseType: 1, PreventionType: 2,
+		Effects: []Effect{
+			{ID: 682892, SpellID: 4062, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 127, DieSides: 45, BaseLevel: 70, PvpMult: 1, RadiusMax: 5, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}},
+	{ID: 4064, Name: "Rough Copper Bomb", School: 4, Speed: 14, Attr: [17]uint32{0: 0x10000, 1: 0x88}, MaxLevel: 24, CastTimeMs: 1000, DurationMs: 1000, MaxRange: 20, DefenseType: 1, PreventionType: 2, ProcChance: 100, ProcCharges: 2, ProcFlags: [2]uint32{0: 0x100000}, InterruptFlags: 5, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 682957, SpellID: 4064, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 21, DieSides: 7, MaxLevel: 24, PvpMult: 1, RadiusMax: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+			{ID: 682958, SpellID: 4064, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, DieSides: 1, MaxLevel: 24, PvpMult: 1, RadiusMax: 3, ChainAmp: 1, Mechanic: 14, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}},
+	{ID: 4065, Name: "Large Copper Bomb", School: 4, Speed: 14, Attr: [17]uint32{0: 0x10000, 1: 0x88}, MaxLevel: 36, CastTimeMs: 1000, DurationMs: 1000, MaxRange: 15, DefenseType: 1, PreventionType: 2, ProcChance: 100, ProcCharges: 2, ProcFlags: [2]uint32{0: 0x100000}, InterruptFlags: 5, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 682980, SpellID: 4065, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 42, DieSides: 15, MaxLevel: 36, PvpMult: 1, RadiusMax: 5, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+			{ID: 682981, SpellID: 4065, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, DieSides: 1, MaxLevel: 36, PvpMult: 1, RadiusMax: 5, ChainAmp: 1, Mechanic: 14, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}},
+	{ID: 4066, Name: "Small Bronze Bomb", School: 4, Speed: 14, Attr: [17]uint32{0: 0x10000, 1: 0x88}, MaxLevel: 39, CastTimeMs: 1000, DurationMs: 2000, MaxRange: 20, DefenseType: 1, PreventionType: 2, ProcChance: 100, ProcCharges: 2, ProcFlags: [2]uint32{0: 0x100000}, InterruptFlags: 5, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 682407, SpellID: 4066, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 72, DieSides: 25, MaxLevel: 39, PvpMult: 1, RadiusMax: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+			{ID: 682408, SpellID: 4066, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, BasePoints: 1, DieSides: 1, MaxLevel: 39, PvpMult: 1, RadiusMax: 3, ChainAmp: 1, Mechanic: 14, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}},
+	{ID: 4067, Name: "Big Bronze Bomb", School: 4, Speed: 14, Attr: [17]uint32{0: 0x10000, 1: 0x88}, MaxLevel: 44, CastTimeMs: 1000, DurationMs: 2000, MaxRange: 15, DefenseType: 1, PreventionType: 2, ProcChance: 100, ProcCharges: 2, ProcFlags: [2]uint32{0: 0x100000}, InterruptFlags: 5, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 682855, SpellID: 4067, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 84, DieSides: 31, MaxLevel: 44, PvpMult: 1, RadiusMax: 5, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+			{ID: 682856, SpellID: 4067, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, BasePoints: 1, DieSides: 1, MaxLevel: 44, PvpMult: 1, RadiusMax: 5, ChainAmp: 1, Mechanic: 14, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}},
+	{ID: 4068, Name: "Iron Grenade", School: 4, Speed: 25, Attr: [17]uint32{0: 0x10000, 1: 0x88}, MaxLevel: 50, CastTimeMs: 1000, DurationMs: 3000, MaxRange: 45, DefenseType: 1, ProcChance: 100, ProcCharges: 2, ProcFlags: [2]uint32{0: 0x100000}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 682857, SpellID: 4068, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 131, DieSides: 87, MaxLevel: 50, PvpMult: 1, RadiusMax: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+			{ID: 682858, SpellID: 4068, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, BasePoints: 2, DieSides: 1, MaxLevel: 50, SPCoef: 1, PvpMult: 1, RadiusMax: 3, ChainAmp: 1, Mechanic: 14, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}},
+	{ID: 4069, Name: "Big Iron Bomb", School: 4, Speed: 14, Attr: [17]uint32{0: 0x10000, 1: 0x88}, MaxLevel: 53, CastTimeMs: 1000, DurationMs: 3000, MaxRange: 15, DefenseType: 1, PreventionType: 2, ProcChance: 100, ProcCharges: 2, ProcFlags: [2]uint32{0: 0x100000}, InterruptFlags: 5, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 682659, SpellID: 4069, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 148, DieSides: 53, MaxLevel: 53, PvpMult: 1, RadiusMax: 5, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+			{ID: 682660, SpellID: 4069, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, BasePoints: 2, DieSides: 1, MaxLevel: 53, PvpMult: 1, RadiusMax: 5, ChainAmp: 1, Mechanic: 14, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}},
+	{ID: 4074, Name: "Explosive Sheep", School: 1, Attr: [17]uint32{0: 0x2000000}, SpellLevel: 40, DurationMs: -1, CategoryCooldownMs: 60000, Category: 24, RefIDs: []int32{4050},
+		Effects: []Effect{
+			{ID: 682679, SpellID: 4074, Type: dbcenums.E_SUMMON, DieSides: 1, PvpMult: 1, Amplitude: 1000, Misc: 2675, Misc2: 5122, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{18, 0}},
+		}},
+	{ID: 4075, Name: "Large Seaforium Charge", School: 1, Attr: [17]uint32{0: 0x810}, SpellLevel: 40, CastTimeMs: 5000, MaxRange: 5, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 682702, SpellID: 4075, Type: dbcenums.E_OPEN_LOCK, BasePoints: 249, DieSides: 1, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{26, 0}},
+		}},
+	{ID: 4078, Name: "Compact Harvest Reaper", School: 1, SpellLevel: 35, DurationMs: -1,
+		Effects: []Effect{
+			{ID: 682704, SpellID: 4078, Type: dbcenums.E_SUMMON, DieSides: 1, PvpMult: 1, Amplitude: 1000, Misc: 2676, Misc2: 5122, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{32, 0}},
+		}},
 	{ID: 4094, Name: "Barbecued Buzzard Wing", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, InterruptFlags: 15,
 		Effects: []Effect{
 			{ID: 683306, SpellID: 4094, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Reagents: []Reagent{{Item: 3404, Count: 1}, {Item: 2692, Count: 1}}},
+	{ID: 4100, Name: "Goblin Land Mine", School: 1, SpellLevel: 40, DurationMs: 60000, MaxRange: 5, RefIDs: []int32{4043},
+		Effects: []Effect{
+			{ID: 682571, SpellID: 4100, Type: dbcenums.E_SUMMON, DieSides: 1, PvpMult: 1, Misc: 7527, Misc2: 61, ChainAmp: 1},
+		}},
+	{ID: 4130, Name: "Banish Burning Exile", School: 1, SpellLevel: 40, CastTimeMs: 1000, MaxRange: 30,
+		Effects: []Effect{
+			{ID: 682646, SpellID: 4130, Type: dbcenums.E_DUMMY, DieSides: 1, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		}},
+	{ID: 4131, Name: "Banish Cresting Exile", School: 1, SpellLevel: 40, CastTimeMs: 1000, MaxRange: 30,
+		Effects: []Effect{
+			{ID: 683712, SpellID: 4131, Type: dbcenums.E_DUMMY, DieSides: 1, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		}},
+	{ID: 4132, Name: "Banish Thundering Exile", School: 1, SpellLevel: 40, CastTimeMs: 1000, MaxRange: 30,
+		Effects: []Effect{
+			{ID: 683566, SpellID: 4132, Type: dbcenums.E_DUMMY, DieSides: 1, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		}},
 	{ID: 4187, Name: "Great Stamina", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x40}, SpellLevel: 1, DurationMs: -1,
 		Effects: []Effect{
 			{ID: 682700, SpellID: 4187, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 2, DieSides: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -2275,9 +2640,17 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 682990, SpellID: 4202, Type: dbcenums.E_LEARN_SPELL, PvpMult: 1, TriggerID: 4194, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{5, 0}},
 		}},
+	{ID: 4318, Name: "Guile of the Raptor", School: 1, SpellLevel: 37, DurationMs: 1800000, DispelType: 1,
+		Effects: []Effect{
+			{ID: 682352, SpellID: 4318, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 11, DieSides: 1, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 4511, Name: "Phase Shift", School: 1, Attr: [17]uint32{0: 0x12000000}, SpellLevel: 12, BaseLevel: 12, DurationMs: -1, CooldownMs: 10000, StartRecoveryCategory: 133, AuraInterrupt: [2]uint32{0: 0x1000},
 		Effects: []Effect{
 			{ID: 681486, SpellID: 4511, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_UNATTACKABLE, BasePoints: -1, DieSides: 1, BaseLevel: 12, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 4941, Name: "Stoneshield", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 90000, CategoryCooldownMs: 60000, Category: 28, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 683456, SpellID: 4941, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 999, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 4987, Name: "Cleanse", School: 2, Attr: [17]uint32{0: 0x50000}, SpellLevel: 42, BaseLevel: 42, MaxRange: 40, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 10, Mask: [4]uint32{0: 4096}},
 		Effects: []Effect{
@@ -2286,6 +2659,36 @@ var generatedSpells = []Spell{
 			{ID: 682477, SpellID: 4987, Index: 2, Type: dbcenums.E_DISPEL, DieSides: 1, BaseLevel: 42, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
 		},
 		Powers: []Power{{CostPct: 6}}},
+	{ID: 5004, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100, 2: 0x80000000}, BaseLevel: 5, DurationMs: 18000, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{19705}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 683229, SpellID: 5004, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 16, DieSides: 1, BaseLevel: 5, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 683230, SpellID: 5004, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, DieSides: 1, BaseLevel: 5, SPCoef: 1, PvpMult: 1, PeriodMs: 10000, TriggerID: 19705, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 5005, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100, 2: 0x80000000}, BaseLevel: 15, DurationMs: 21000, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{19706}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 683323, SpellID: 5005, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 57, DieSides: 1, BaseLevel: 15, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 683324, SpellID: 5005, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BaseLevel: 15, SPCoef: 1, PvpMult: 1, PeriodMs: 10000, TriggerID: 19706, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 5006, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100, 2: 0x80000000}, BaseLevel: 25, DurationMs: 24000, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{19708}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 683682, SpellID: 5006, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 114, DieSides: 1, BaseLevel: 25, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 683683, SpellID: 5006, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, DieSides: 1, BaseLevel: 25, SPCoef: 1, PvpMult: 1, PeriodMs: 10000, TriggerID: 19708, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 5007, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100, 2: 0x80000000}, BaseLevel: 35, DurationMs: 27000, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{19709}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 683633, SpellID: 5007, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 161, DieSides: 1, BaseLevel: 35, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 683634, SpellID: 5007, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BaseLevel: 35, SPCoef: 1, PvpMult: 1, PeriodMs: 10000, TriggerID: 19709, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 5020, Name: "Stormstout", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 15, DurationMs: 300000, InterruptFlags: 8,
+		Effects: []Effect{
+			{ID: 683746, SpellID: 5020, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 3, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 683747, SpellID: 5020, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: -6, DieSides: 1, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 5021, Name: "Trogg Ale", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 15, DurationMs: 300000, InterruptFlags: 8, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 685112, SpellID: 5021, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INCREASE_HEALTH, BasePoints: 22, DieSides: 15, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 685113, SpellID: 5021, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: -5, DieSides: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 5041, Name: "Great Stamina", Rank: "Rank 9", School: 1, Attr: [17]uint32{0: 0x40}, SpellLevel: 54, DurationMs: -1,
 		Effects: []Effect{
 			{ID: 684107, SpellID: 5041, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 31, DieSides: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -2302,6 +2705,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 684430, SpellID: 5049, Type: dbcenums.E_LEARN_SPELL, PvpMult: 1, TriggerID: 5042, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{5, 0}},
 		}},
+	{ID: 5100, Name: "Spore Burst", School: 8, SpellLevel: 15, MaxRange: 20,
+		Effects: []Effect{
+			{ID: 682820, SpellID: 5100, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 46, DieSides: 7, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}},
 	{ID: 5116, Name: "Concussive Shot", School: 64, Speed: 40, Attr: [17]uint32{0: 0x10002, 2: 0x20000}, SpellLevel: 8, BaseLevel: 8, CastTimeMs: -1000000, DurationMs: 4000, MaxRange: 35, CooldownMs: 12000, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 3, Mechanic: 11, PreventionType: 2, ClassFlags: core.ClassFlags{Family: 9, Mask: [4]uint32{0: 512}}, EquipClass: 2, EquipSubclass: 262156,
 		Effects: []Effect{
 			{ID: 683074, SpellID: 5116, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DECREASE_SPEED, BasePoints: -51, DieSides: 1, BaseLevel: 8, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -2313,6 +2720,10 @@ var generatedSpells = []Spell{
 			{ID: 683538, SpellID: 5118, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BasePoints: -1, DieSides: 1, BaseLevel: 20, SPCoef: 1, PvpMult: 1, TriggerID: 15571, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Powers: []Power{{Cost: 40}}},
+	{ID: 5134, Name: "Flash Bomb", School: 1, Speed: 14, Attr: [17]uint32{0: 0x40010000, 1: 0x88}, SpellLevel: 35, BaseLevel: 35, DurationMs: 10000, MaxRange: 20, DefenseType: 1, Mechanic: 5, PreventionType: 2, TargetCreatureType: 1,
+		Effects: []Effect{
+			{ID: 682349, SpellID: 5134, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_FEAR, BaseLevel: 35, PvpMult: 1, RadiusMax: 5, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}},
 	{ID: 5138, Name: "Drain Mana", Rank: "Rank 1", School: 32, Attr: [17]uint32{0: 0x10000, 1: 0x4004, 4: 0x800, 5: 0x2000}, SpellLevel: 24, BaseLevel: 24, MaxLevel: 29, DurationMs: 5000, MaxRange: 30, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 16}}, InterruptFlags: 15, ChannelInterrupt: [2]uint32{0: 0x7c0c},
 		Effects: []Effect{
 			{ID: 682512, SpellID: 5138, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_MANA_LEECH, BasePoints: 41, DieSides: 1, BaseLevel: 24, MaxLevel: 29, PvpMult: 1, Amplitude: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -2484,6 +2895,10 @@ var generatedSpells = []Spell{
 			{ID: 684365, SpellID: 5246, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INCREASE_SPEED, BasePoints: 24, DieSides: 1, BaseLevel: 22, SPCoef: 1, PvpMult: 1, RadiusMax: 8, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 15}},
 		},
 		Powers: []Power{{Type: 1, Cost: 250}}},
+	{ID: 5257, Name: "Thunderbrew", School: 1, SpellLevel: 15, DurationMs: 300000,
+		Effects: []Effect{
+			{ID: 683895, SpellID: 5257, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 2, DieSides: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 5277, Name: "Evasion", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x10010}, SpellLevel: 8, BaseLevel: 8, DurationMs: 15000, CategoryCooldownMs: 300000, Category: 66, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 32}},
 		Effects: []Effect{
 			{ID: 684218, SpellID: 5277, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DODGE_PERCENT, BasePoints: 49, DieSides: 1, BaseLevel: 8, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -2679,6 +3094,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 683936, SpellID: 5760, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_HASTE_SPELLS, BasePoints: -41, DieSides: 1, BaseLevel: 24, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		}}, // enchantment: ProcChance 20 -- EffectPointsMin of SpellItemEnchantment 35
+	{ID: 5761, Name: "Mind-numbing Poison", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x10010, 1: 0x20, 2: 0x2008}, SpellLevel: 24, BaseLevel: 24, CastTimeMs: 3000, ProcChance: 20, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 32768}}, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 173555, RefIDs: []int32{5760},
+		Effects: []Effect{
+			{ID: 684115, SpellID: 5761, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, BaseLevel: 24, PvpMult: 1, Misc: 35, ChainAmp: 1},
+		}},
 	{ID: 5763, Name: "Mind-numbing Poison", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 24, BaseLevel: 24, CastTimeMs: 3000, InterruptFlags: 15, RefIDs: []int32{5760},
 		Effects: []Effect{
 			{ID: 684402, SpellID: 5763, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 24, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -2700,6 +3119,15 @@ var generatedSpells = []Spell{
 	{ID: 5857, Name: "Hellfire Effect", Rank: "Rank 1", School: 4, Attr: [17]uint32{1: 0x88, 2: 0x20400000, 3: 0x2000000}, SpellLevel: 30, BaseLevel: 30, MaxLevel: 40, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 64}},
 		Effects: []Effect{
 			{ID: 685538, SpellID: 5857, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 82, PPL: 0.4000000059604645, DieSides: 1, BaseLevel: 30, MaxLevel: 40, SPCoef: 0.14300000667572021, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{18, 16}},
+		}},
+	{ID: 5909, Name: "Watered-down Beer", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 9, DurationMs: 600000, InterruptFlags: 8,
+		Effects: []Effect{
+			{ID: 683077, SpellID: 5909, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, DieSides: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 683078, SpellID: 5909, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: -2, DieSides: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 5917, Name: "Fumble", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 10, DurationMs: 10000, MaxRange: 20, Category: 22, DefenseType: 1, DispelType: 1, Mechanic: 6,
+		Effects: []Effect{
+			{ID: 686013, SpellID: 5917, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HIT_CHANCE, BasePoints: -26, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		}},
 	{ID: 5923, Name: "Holy Power", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcHint: core.ProcHintCrit | core.ProcHintNamedAbility,
 		Effects: []Effect{
@@ -2786,9 +3214,18 @@ var generatedSpells = []Spell{
 			{ID: 870454, SpellID: 6078, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: -1, DieSides: 1, BaseLevel: 38, MaxLevel: 43, PvpMult: 1, Misc: 124, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
 		},
 		Powers: []Power{{Cost: 205}}},
+	{ID: 6084, Name: "Summon Ghost Saber", School: 1, Attr: [17]uint32{1: 0x1}, SpellLevel: 20, DurationMs: 600000, Category: 94, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 691337, SpellID: 6084, Type: dbcenums.E_SUMMON, DieSides: 1, PvpMult: 1, Amplitude: 1000, Misc: 3619, Misc2: 5122, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{32, 0}},
+		}},
 	{ID: 6085, Name: "Wand Specialization", Rank: "Rank 2", School: 1, Attr: [17]uint32{0: 0x400d0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, EquipClass: 2, EquipSubclass: 524288,
 		Effects: []Effect{
 			{ID: 693267, SpellID: 6085, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_PERCENT_DONE, BasePoints: 24, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 6114, Name: "Raptor Punch", School: 1, SpellLevel: 18, DurationMs: 300000,
+		Effects: []Effect{
+			{ID: 684299, SpellID: 6114, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 3, DieSides: 1, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 684300, SpellID: 6114, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: -6, DieSides: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 6117, Name: "Mage Armor", Rank: "Rank 1", School: 64, Attr: [17]uint32{0: 0x10000, 2: 0x100}, SpellLevel: 34, BaseLevel: 34, DurationMs: 1800000, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 268435456}}, InterruptFlags: 8,
 		Effects: []Effect{
@@ -2955,6 +3392,14 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 685216, SpellID: 6286, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INCREASE_HEALTH, BasePoints: 179, DieSides: 1, BaseLevel: 1, MaxLevel: 48, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 6296, Name: "Enchant: Fiery Blaze", School: 4, Attr: [17]uint32{0: 0x10}, SpellLevel: 45, CastTimeMs: 3000, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 189939, RefIDs: []int32{6297},
+		Effects: []Effect{
+			{ID: 684689, SpellID: 6296, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, PvpMult: 1, Misc: 36, ChainAmp: 1},
+		}},
+	{ID: 6297, Name: "Fiery Blaze", School: 4, Attr: [17]uint32{1: 0x88}, SpellLevel: 45, CastTimeMs: 3000, MaxRange: 30, Category: 35, DefenseType: 1, ProcChance: 15,
+		Effects: []Effect{
+			{ID: 684690, SpellID: 6297, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 8, DieSides: 5, PvpMult: 1, RadiusMax: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}}, // enchantment: ProcChance 15 -- EffectPointsMin of SpellItemEnchantment 36
 	{ID: 6307, Name: "Blood Pact", Rank: "Rank 1", School: 32, Attr: [17]uint32{0: 0x10000}, SpellLevel: 4, BaseLevel: 4, MaxLevel: 14, DurationMs: -1, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 8388608}},
 		Effects: []Effect{
 			{ID: 684146, SpellID: 6307, Type: dbcenums.E_APPLY_AREA_AURA_PARTY, Aura: dbcenums.A_MOD_STAT, BasePoints: 1, PPL: 0.10000000149011612, DieSides: 1, BaseLevel: 4, MaxLevel: 14, PvpMult: 1, RadiusMax: 30, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -3123,6 +3568,15 @@ var generatedSpells = []Spell{
 			{ID: 685041, SpellID: 6399, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BasePoints: -1, DieSides: 1, BaseLevel: 38, PvpMult: 1, PeriodMs: 2000, TriggerID: 6395, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 870463, SpellID: 6399, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BaseLevel: 38, PvpMult: 1, TriggerID: 39796, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 6410, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 21000, CategoryCooldownMs: 60000, Category: 11, DefenseType: 1, PreventionType: 1, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080},
+		Effects: []Effect{
+			{ID: 686562, SpellID: 6410, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 69, DieSides: 1, BaseLevel: 70, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 686563, SpellID: 6410, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, DieSides: 1, BaseLevel: 70, PvpMult: 1, TriggerID: 6411, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 6411, Name: "Scorpid Poison", School: 8, Attr: [17]uint32{0: 0x4000000}, SpellLevel: 1, BaseLevel: 1, MaxLevel: 1, DurationMs: 21000, MaxRange: 5, DefenseType: 1, DispelType: 4, PreventionType: 1,
+		Effects: []Effect{
+			{ID: 686612, SpellID: 6411, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DAMAGE, BasePoints: 9, DieSides: 1, BaseLevel: 1, MaxLevel: 1, PvpMult: 1, PeriodMs: 3000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 6412, Name: "Kaldorei Spider Kabob", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, InterruptFlags: 15,
 		Effects: []Effect{
 			{ID: 686589, SpellID: 6412, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -3204,6 +3658,11 @@ var generatedSpells = []Spell{
 			{ID: 683904, SpellID: 6501, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Reagents: []Reagent{{Item: 5503, Count: 1}, {Item: 1179, Count: 1}, {Item: 2678, Count: 1}}},
+	{ID: 6512, Name: "Detect Lesser Invisibility", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 26, DurationMs: 600000, CategoryCooldownMs: 10000, Category: 79, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13}, InterruptFlags: 8,
+		Effects: []Effect{
+			{ID: 685182, SpellID: 6512, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INVISIBILITY_DETECT, BasePoints: 99, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		},
+		Powers: []Power{{Cost: 45}}},
 	{ID: 6542, Name: "Enraged Defense", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x10}, SpellLevel: 60, BaseLevel: 60, DurationMs: 30000, CooldownMs: 300000, GCDMs: 1500, StartRecoveryCategory: 133, ProcChance: 101, ProcFlags: [2]uint32{0: 0x100000}, StanceMask: 0x90, RefIDs: []int32{11413}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 684610, SpellID: 6542, Type: dbcenums.E_APPLY_AREA_AURA_PARTY, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BaseLevel: 60, PvpMult: 1, RadiusMax: 40, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{20, 0}},
@@ -3250,17 +3709,62 @@ var generatedSpells = []Spell{
 			{ID: 686551, SpellID: 6574, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 76, DieSides: 17, BaseLevel: 24, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Type: 1, Cost: 50}}},
+	{ID: 6612, Name: "Rage", School: 1, Attr: [17]uint32{0: 0x2c000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CategoryCooldownMs: 60000, Category: 4, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 684732, SpellID: 6612, Type: dbcenums.E_ENERGIZE, BasePoints: 199, DieSides: 201, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 6613, Name: "Great Rage", School: 1, Attr: [17]uint32{0: 0x2c000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CategoryCooldownMs: 60000, Category: 4, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 684733, SpellID: 6613, Type: dbcenums.E_ENERGIZE, BasePoints: 299, DieSides: 301, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 6614, Name: "Cowardly Flight", School: 1, Attr: [17]uint32{0: 0xc000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 30000, CategoryCooldownMs: 60000, Category: 4,
+		Effects: []Effect{
+			{ID: 684591, SpellID: 6614, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INCREASE_SPEED, BasePoints: 199, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 684592, SpellID: 6614, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_FEAR, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 6615, Name: "Free Action", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 30000, CategoryCooldownMs: 60000, Category: 4, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 684640, SpellID: 6615, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MECHANIC_IMMUNITY, BaseLevel: 70, PvpMult: 1, Misc: 11, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 684641, SpellID: 6615, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MECHANIC_IMMUNITY, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 7, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 684642, SpellID: 6615, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MECHANIC_IMMUNITY, BaseLevel: 70, PvpMult: 1, Misc: 12, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 6647, Name: "Fast Acting Poison", Rank: "Rank 1", School: 8, Attr: [17]uint32{1: 0x800}, SpellLevel: 20, BaseLevel: 20, MaxRange: 5, DispelType: 4, ProcChance: 10,
+		Effects: []Effect{
+			{ID: 685100, SpellID: 6647, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 18, DieSides: 13, BaseLevel: 20, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		}}, // enchantment: ProcChance 10 -- EffectPointsMin of SpellItemEnchantment 42
+	{ID: 6650, Name: "Instant Toxin", School: 1, Attr: [17]uint32{0: 0x10010, 1: 0x20000}, SpellLevel: 24, BaseLevel: 24, CastTimeMs: 3000, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 173555,
+		Effects: []Effect{
+			{ID: 685123, SpellID: 6650, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, DieSides: 1, BaseLevel: 24, PvpMult: 1, Misc: 42, ChainAmp: 1},
+		}},
+	{ID: 6668, Name: "Red Firework", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true,
+		Effects: []Effect{
+			{ID: 684634, SpellID: 6668, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 6673, Name: "Battle Shout", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x50010, 2: 0x100}, SpellLevel: 1, BaseLevel: 1, MaxLevel: 11, DurationMs: 120000, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 4, Mask: [4]uint32{0: 65536}},
 		Effects: []Effect{
 			{ID: 685066, SpellID: 6673, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: 14, PPL: 0.5, DieSides: 1, BaseLevel: 1, MaxLevel: 11, PvpMult: 1, RadiusMax: 20, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{20, 0}},
 		},
 		Powers: []Power{{Type: 1, Cost: 100}}},
+	{ID: 6724, Name: "Light of Elune", Rank: "Rank 1", School: 2, Attr: [17]uint32{0: 0x28000000, 1: 0x8000}, SpellLevel: 20, BaseLevel: 20, MaxLevel: 34, DurationMs: 10000, Category: 37, DefenseType: 1,
+		Effects: []Effect{
+			{ID: 685152, SpellID: 6724, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_SCHOOL_IMMUNITY, BasePoints: -1, DieSides: 1, BaseLevel: 20, MaxLevel: 34, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 685153, SpellID: 6724, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_SCHOOL_IMMUNITY, BaseLevel: 20, MaxLevel: 34, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		},
+		Powers: []Power{{Cost: 30}}},
+	{ID: 6727, Name: "Poison Mushroom", School: 8, Attr: [17]uint32{0: 0xc000000}, SpellLevel: 1, BaseLevel: 1, MaxLevel: 1, DurationMs: 30000, MaxRange: 5, DefenseType: 1, DispelType: 4, PreventionType: 1,
+		Effects: []Effect{
+			{ID: 684162, SpellID: 6727, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DAMAGE, BasePoints: 9, DieSides: 1, BaseLevel: 1, MaxLevel: 1, PvpMult: 1, PeriodMs: 5000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 6756, Name: "Mark of the Wild", Rank: "Rank 3", School: 8, Attr: [17]uint32{0: 0x10000, 1: 0x20000}, SpellLevel: 20, BaseLevel: 20, DurationMs: 1800000, MaxRange: 30, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 7, Mask: [4]uint32{0: 262144}}, InterruptFlags: 8, StanceExclude: 0x40000002,
 		Effects: []Effect{
 			{ID: 684910, SpellID: 6756, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 104, DieSides: 1, BaseLevel: 20, PvpMult: 1, Amplitude: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
 			{ID: 684911, SpellID: 6756, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 3, DieSides: 1, BaseLevel: 20, PvpMult: 1, Misc: -1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
 		},
 		Powers: []Power{{Cost: 100}}},
+	{ID: 6758, Name: "Party Fever", School: 1, Attr: [17]uint32{0: 0x4000000}, SpellLevel: 1, CastTimeMs: 1000, DurationMs: 120000, MaxRange: 30,
+		Effects: []Effect{
+			{ID: 684913, SpellID: 6758, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, DieSides: 1, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{31, 0}},
+		}},
 	{ID: 6760, Name: "Eviscerate", Rank: "Rank 2", School: 1, Attr: [17]uint32{0: 0x50010, 1: 0x100200, 3: 0x400, 4: 0x8}, SpellLevel: 8, BaseLevel: 8, MaxRange: 5, GCDMs: 1000, StartRecoveryCategory: 133, DefenseType: 2, PreventionType: 2, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 8519680}}, EquipClass: 2, EquipSubclass: 173555,
 		Effects: []Effect{
 			{ID: 684898, SpellID: 6760, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 2, DieSides: 9, BaseLevel: 8, SPCoef: 1, PvpMult: 1, ChainAmp: 1, PointsPerResource: 11, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -3373,6 +3877,14 @@ var generatedSpells = []Spell{
 			{ID: 685300, SpellID: 6809, Type: dbcenums.E_WEAPON_DAMAGE, BasePoints: 36, DieSides: 1, BaseLevel: 26, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Type: 1, Cost: 150}}},
+	{ID: 6902, Name: "Sneezing Fit", School: 1, Attr: [17]uint32{0: 0x4000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 120000,
+		Effects: []Effect{
+			{ID: 684965, SpellID: 6902, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 6918, Name: "Summon Snufflenose", School: 1, SpellLevel: 20, CastTimeMs: 2000, DurationMs: -1,
+		Effects: []Effect{
+			{ID: 685848, SpellID: 6918, Type: dbcenums.E_SUMMON, DieSides: 1, PvpMult: 1, Misc: 4781, Misc2: 61, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{32, 0}},
+		}},
 	{ID: 6940, Name: "Blessing of Sacrifice", Rank: "Rank 1", School: 2, Attr: [17]uint32{0: 0x50000, 1: 0x80000}, SpellLevel: 46, BaseLevel: 46, DurationMs: 30000, MaxRange: 30, CategoryCooldownMs: 30000, GCDMs: 1500, Category: 1186, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 10, Mask: [4]uint32{0: 268435456}},
 		Effects: []Effect{
 			{ID: 684126, SpellID: 6940, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_SPLIT_DAMAGE_FLAT, BasePoints: 44, DieSides: 1, BaseLevel: 46, PvpMult: 1, Amplitude: 1, Misc: 127, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{57, 0}},
@@ -3392,16 +3904,45 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 684173, SpellID: 7001, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 266, DieSides: 1, BaseLevel: 40, MaxLevel: 46, PvpMult: 1, PeriodMs: 2000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
 		}},
+	{ID: 7108, Name: "Moist Towelette", Rank: "Rank 1", School: 2, Attr: [17]uint32{0: 0x50100}, SpellLevel: 20, BaseLevel: 20, MaxLevel: 200, CategoryCooldownMs: 1000, Category: 99,
+		Effects: []Effect{
+			{ID: 684637, SpellID: 7108, Type: dbcenums.E_DISPEL, DieSides: 1, BaseLevel: 20, MaxLevel: 200, PvpMult: 1, Misc: 7, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		},
+		Powers: []Power{{Cost: 45}}},
 	{ID: 7128, Name: "Inner Fire", Rank: "Rank 2", School: 2, Attr: [17]uint32{0: 0x10000, 2: 0x80000}, SpellLevel: 20, BaseLevel: 20, DurationMs: 600000, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, ProcChance: 100, ProcCharges: 20, ProcFlags: [2]uint32{0: 0x2a8}, ClassFlags: core.ClassFlags{Family: 6, Mask: [4]uint32{0: 2}}, InterruptFlags: 8, StanceMask: 0x8000000, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 684875, SpellID: 7128, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 494, DieSides: 1, BaseLevel: 20, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Powers: []Power{{Cost: 65}}},
+	{ID: 7178, Name: "Water Breathing", Rank: "Rank 1", School: 8, Attr: [17]uint32{0: 0x28010000, 1: 0x20}, SpellLevel: 18, BaseLevel: 18, DurationMs: 1800000, CategoryCooldownMs: 1000, Category: 99, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 684835, SpellID: 7178, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_WATER_BREATHING, BasePoints: -1, DieSides: 1, BaseLevel: 18, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 7213, Name: "Giant Clam Scorcho", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, InterruptFlags: 15,
 		Effects: []Effect{
 			{ID: 686045, SpellID: 7213, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Reagents: []Reagent{{Item: 4655, Count: 1}, {Item: 2692, Count: 1}}},
+	{ID: 7233, Name: "Fire Protection", Rank: "Rank 4", School: 4, Attr: [17]uint32{0: 0x28000000}, BaseLevel: 35, DurationMs: 120000, CategoryCooldownMs: 1000, Category: 99, DefenseType: 1, DispelType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 684837, SpellID: 7233, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_SCHOOL_ABSORB, BasePoints: 974, DieSides: 651, BaseLevel: 35, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 7239, Name: "Frost Protection", Rank: "Rank 5", School: 16, Attr: [17]uint32{0: 0x28000000}, BaseLevel: 40, DurationMs: 120000, CategoryCooldownMs: 1000, Category: 99, DefenseType: 1, DispelType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 684172, SpellID: 7239, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_SCHOOL_ABSORB, BasePoints: 1349, DieSides: 901, BaseLevel: 40, PvpMult: 1, Misc: 16, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 7242, Name: "Shadow Protection", Rank: "Rank 3", School: 32, Attr: [17]uint32{0: 0x28000000}, BaseLevel: 30, DurationMs: 120000, CategoryCooldownMs: 1000, Category: 99, DefenseType: 1, DispelType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 686554, SpellID: 7242, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_SCHOOL_ABSORB, BasePoints: 674, DieSides: 451, BaseLevel: 30, PvpMult: 1, Misc: 32, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 7245, Name: "Holy Protection", Rank: "Rank 1", School: 2, Attr: [17]uint32{0: 0x28000000}, BaseLevel: 20, DurationMs: 120000, CategoryCooldownMs: 1000, Category: 99, DefenseType: 1, DispelType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 684626, SpellID: 7245, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_SCHOOL_ABSORB, BasePoints: 299, DieSides: 201, BaseLevel: 20, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 7254, Name: "Nature Protection", Rank: "Rank 5", School: 8, Attr: [17]uint32{0: 0x28000000}, BaseLevel: 40, DurationMs: 120000, CategoryCooldownMs: 1000, Category: 99, DefenseType: 1, DispelType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 683982, SpellID: 7254, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_SCHOOL_ABSORB, BasePoints: 1349, DieSides: 901, BaseLevel: 40, PvpMult: 1, Misc: 8, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 7268, Name: "Arcane Missile", Rank: "Rank 1", School: 64, Speed: 20, Attr: [17]uint32{0: 0x10000, 2: 0x4, 3: 0x200, 13: 0x1}, SpellLevel: 8, BaseLevel: 8, MaxLevel: 12, MaxRange: 30, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 2097152}}, InterruptFlags: 8,
 		Effects: []Effect{
 			{ID: 684878, SpellID: 7268, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 23, PPL: 0.30000001192092896, DieSides: 1, BaseLevel: 8, MaxLevel: 12, SPCoef: 0.15700000524520874, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{77, 0}},
@@ -3413,6 +3954,11 @@ var generatedSpells = []Spell{
 	{ID: 7270, Name: "Arcane Missiles", Rank: "Rank 3", School: 64, Speed: 20, Attr: [17]uint32{0: 0x10000, 2: 0x4, 3: 0x200, 13: 0x1}, SpellLevel: 24, BaseLevel: 24, MaxLevel: 28, MaxRange: 30, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 2097152}}, InterruptFlags: 8,
 		Effects: []Effect{
 			{ID: 684897, SpellID: 7270, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 55, PPL: 0.5, DieSides: 1, BaseLevel: 24, MaxLevel: 28, SPCoef: 0.28600001335144043, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{77, 0}},
+		}},
+	{ID: 7285, Name: "Blow Maraudine Horn", School: 1, Attr: [17]uint32{0: 0x10100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 5, InterruptFlags: 31,
+		Effects: []Effect{
+			{ID: 686328, SpellID: 7285, Type: 326 /* unnamed */, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{23, 0}},
+			{ID: 686329, SpellID: 7285, Index: 1, Type: dbcenums.E_SEND_EVENT, BaseLevel: 70, PvpMult: 1, Misc: 1033, ChainAmp: 1},
 		}},
 	{ID: 7294, Name: "Retribution Aura", Rank: "Rank 1", School: 2, Attr: [17]uint32{0: 0x9050000, 2: 0x10, 3: 0x10000, 4: 0x200000}, SpellLevel: 16, BaseLevel: 16, DurationMs: -1, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 10, Mask: [4]uint32{0: 8}},
 		Effects: []Effect{
@@ -3465,6 +4011,10 @@ var generatedSpells = []Spell{
 			{ID: 686617, SpellID: 7359, Type: dbcenums.E_TRANS_DOOR, BasePoints: -1, DieSides: 1, PvpMult: 1, RadiusMax: 3, Misc: 31511, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{32, 0}},
 		},
 		Reagents: []Reagent{{Item: 4470, Count: 1}}},
+	{ID: 7364, Name: "Light Torch", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 5125, InterruptFlags: 15, AuraInterrupt: [2]uint32{0: 0x80},
+		Effects: []Effect{
+			{ID: 685456, SpellID: 7364, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 7369, Name: "Cleave", Rank: "Rank 2", School: 1, Attr: [17]uint32{0: 0x50014, 1: 0x200, 2: 0x1000, 3: 0x400, 5: 0x8000}, SpellLevel: 30, BaseLevel: 30, MaxRange: 5, DefenseType: 2, PreventionType: 2, ClassFlags: core.ClassFlags{Family: 4, Mask: [4]uint32{0: 4194304}}, EquipClass: 2, EquipSubclass: 173555,
 		Effects: []Effect{
 			{ID: 686520, SpellID: 7369, Type: dbcenums.E_WEAPON_DAMAGE_NOSCHOOL, BasePoints: 9, DieSides: 1, BaseLevel: 30, SPCoef: 1, PvpMult: 1, ChainTargets: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -3521,6 +4071,10 @@ var generatedSpells = []Spell{
 			{ID: 680100, SpellID: 7386, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: -91, DieSides: 1, BaseLevel: 10, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Type: 1, Cost: 150}}},
+	{ID: 7396, Name: "Fishliver Oil", School: 1, SpellLevel: 21, DurationMs: 30000, Category: 4, DefenseType: 1, DispelType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 686723, SpellID: 7396, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 99, DieSides: 1, PvpMult: 1, Amplitude: 1, Misc: 131072, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 7400, Name: "Mocking Blow", Rank: "Rank 2", School: 1, Attr: [17]uint32{0: 0x50010, 1: 0x8000200, 3: 0x408}, SpellLevel: 26, BaseLevel: 26, DurationMs: 6000, MaxRange: 5, CategoryCooldownMs: 120000, GCDMs: 1500, Category: 40, StartRecoveryCategory: 133, DefenseType: 2, PreventionType: 2, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 4, Mask: [4]uint32{0: 134217728}}, StanceMask: 0x10000, EquipClass: 2, EquipSubclass: 173555, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 685936, SpellID: 7400, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 30, DieSides: 1, BaseLevel: 26, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -3646,6 +4200,10 @@ var generatedSpells = []Spell{
 			{ID: 685778, SpellID: 7732, Type: dbcenums.E_TRANS_DOOR, BasePoints: -1, DieSides: 1, PvpMult: 1, Misc: 35591, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{39, 0}},
 			{ID: 685779, SpellID: 7732, Index: 1, Type: dbcenums.E_SKILL, BasePoints: 2, DieSides: 1, SPCoef: 1, PvpMult: 1, Misc: 356, ChainAmp: 1},
 			{ID: 870480, SpellID: 7732, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 7737, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 5, DurationMs: 15000, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 685872, SpellID: 7737, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 9, DieSides: 1, BaseLevel: 5, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 7738, Name: "Fishing Poles", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DefenseType: 1, PreventionType: 1, EquipClass: 2, EquipSubclass: 1048576,
 		Effects: []Effect{
@@ -3773,6 +4331,14 @@ var generatedSpells = []Spell{
 			{ID: 686289, SpellID: 7828, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Reagents: []Reagent{{Item: 6362, Count: 1}}},
+	{ID: 7840, Name: "Swim Speed", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 15, DurationMs: 20000, DispelType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 686690, SpellID: 7840, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INCREASE_SWIM_SPEED, BasePoints: 99, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 7844, Name: "Fire Power", School: 4, Attr: [17]uint32{0: 0x28000000}, BaseLevel: 25, DurationMs: 1800000, CategoryCooldownMs: 1000, Category: 99, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 685657, SpellID: 7844, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 9, DieSides: 1, BaseLevel: 25, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 7870, Name: "Lesser Invisibility", School: 32, Attr: [17]uint32{0: 0x10110000}, SpellLevel: 32, BaseLevel: 32, DurationMs: 300000, GCDMs: 1500, Category: 37, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 6, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 1073741824}}, AuraInterrupt: [2]uint32{0: 0x13c03},
 		Effects: []Effect{
 			{ID: 685464, SpellID: 7870, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INVISIBILITY, BasePoints: 99, DieSides: 1, BaseLevel: 32, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -3793,6 +4359,14 @@ var generatedSpells = []Spell{
 			{ID: 685760, SpellID: 7924, Type: dbcenums.E_TRADE_SKILL, BaseLevel: 70, PvpMult: 1, ChainAmp: 1},
 			{ID: 685761, SpellID: 7924, Index: 1, Type: dbcenums.E_SKILL, BasePoints: 2, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 129, ChainAmp: 1},
 		}},
+	{ID: 7926, Name: "First Aid", Rank: "Rank 5", School: 1, Attr: [17]uint32{0: 0x10, 1: 0x4044}, BaseLevel: 35, MaxLevel: 43, DurationMs: 8000, MaxRange: 15, Mechanic: 16, AuraInterrupt: [2]uint32{0: 0x2}, ChannelInterrupt: [2]uint32{0: 0x3c0e},
+		Effects: []Effect{
+			{ID: 685762, SpellID: 7926, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 49, DieSides: 1, BaseLevel: 35, MaxLevel: 43, PvpMult: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 7927, Name: "First Aid", Rank: "Rank 6", School: 1, Attr: [17]uint32{0: 0x10, 1: 0x4044}, BaseLevel: 35, MaxLevel: 43, DurationMs: 8000, MaxRange: 15, Category: 150, Mechanic: 16, AuraInterrupt: [2]uint32{0: 0x2}, ChannelInterrupt: [2]uint32{0: 0x3c0e},
+		Effects: []Effect{
+			{ID: 685763, SpellID: 7927, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 79, DieSides: 1, BaseLevel: 35, MaxLevel: 43, PvpMult: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
 	{ID: 7928, Name: "Silk Bandage", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, InterruptFlags: 15,
 		Effects: []Effect{
 			{ID: 685674, SpellID: 7928, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -3803,6 +4377,16 @@ var generatedSpells = []Spell{
 			{ID: 687175, SpellID: 7929, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Reagents: []Reagent{{Item: 4306, Count: 2}}},
+	{ID: 7932, Name: "Anti-Venom", Rank: "Rank 1", School: 8, Attr: [17]uint32{0: 0x10000, 1: 0x8000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 30, CategoryCooldownMs: 1000, Category: 99, DefenseType: 1, PreventionType: 1, InterruptFlags: 9,
+		Effects: []Effect{
+			{ID: 687203, SpellID: 7932, Type: dbcenums.E_DISPEL, BasePoints: 3, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		},
+		Powers: []Power{{Cost: 60}}},
+	{ID: 7933, Name: "Strong Anti-Venom", Rank: "Rank 1", School: 8, Attr: [17]uint32{0: 0x10000, 1: 0x8000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 30, CategoryCooldownMs: 1000, Category: 99, DefenseType: 1, PreventionType: 1, InterruptFlags: 9,
+		Effects: []Effect{
+			{ID: 685424, SpellID: 7933, Type: dbcenums.E_DISPEL, BasePoints: 3, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		},
+		Powers: []Power{{Cost: 60}}},
 	{ID: 7934, Name: "Anti-Venom", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, InterruptFlags: 15,
 		Effects: []Effect{
 			{ID: 685425, SpellID: 7934, Type: dbcenums.E_CREATE_ITEM, BasePoints: 2, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -3954,6 +4538,14 @@ var generatedSpells = []Spell{
 			{ID: 687459, SpellID: 8058, Index: 1, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 205, PPL: 1.899999976158142, DieSides: 15, BaseLevel: 34, MaxLevel: 39, SPCoef: 0.38600000739097595, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Cost: 225}}},
+	{ID: 8063, Name: "Deviate Fish", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true,
+		Effects: []Effect{
+			{ID: 686171, SpellID: 8063, Type: dbcenums.E_DUMMY, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 8070, Name: "Rejuvenation", Rank: "Rank 1", School: 8, Attr: [17]uint32{0: 0x10000}, SpellLevel: 20, BaseLevel: 20, DurationMs: 12000, MaxRange: 5, DispelType: 1, ProcChance: 100, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 686395, SpellID: 8070, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 44, DieSides: 1, BaseLevel: 20, PvpMult: 1, PeriodMs: 3000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
 	{ID: 8071, Name: "Stoneskin Totem", Rank: "Rank 1", School: 8, Attr: [17]uint32{0: 0x10000}, SpellLevel: 4, BaseLevel: 4, DurationMs: 120000, GCDMs: 1000, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 11, Mask: [4]uint32{0: 536870912}}, RefIDs: []int32{8072}, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 686786, SpellID: 8071, Type: dbcenums.E_SUMMON, BasePoints: 4, DieSides: 1, BaseLevel: 4, PvpMult: 1, Misc: 5873, Misc2: 81, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{41, 0}},
@@ -3972,11 +4564,79 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 686185, SpellID: 8076, Type: dbcenums.E_APPLY_AREA_AURA_PARTY, Aura: dbcenums.A_MOD_STAT, BasePoints: 9, DieSides: 1, BaseLevel: 10, PvpMult: 1, RadiusMax: 20, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 8082, Name: "Fishing Skill +25", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, Category: 38,
+		Effects: []Effect{
+			{ID: 686174, SpellID: 8082, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_SKILL, BasePoints: 24, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 356, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 8083, Name: "Fishing Skill +50", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, Category: 38,
+		Effects: []Effect{
+			{ID: 686175, SpellID: 8083, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_SKILL, BasePoints: 49, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 356, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 8084, Name: "Fishing Skill +75", School: 1, Attr: [17]uint32{0: 0xc0, 2: 0x8}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true,
+		Effects: []Effect{
+			{ID: 686173, SpellID: 8084, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_SKILL, BasePoints: 74, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 356, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 8085, Name: "Fishing Skill +100", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, Category: 38,
+		Effects: []Effect{
+			{ID: 686176, SpellID: 8085, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_SKILL, BasePoints: 99, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 356, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 8087, Name: "Shiny Bauble", School: 1, Attr: [17]uint32{0: 0x10080, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 5000, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 1048576,
+		Effects: []Effect{
+			{ID: 686616, SpellID: 8087, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BaseLevel: 70, PvpMult: 1, Misc: 263, ChainAmp: 1},
+		}},
+	{ID: 8088, Name: "Nightcrawlers", School: 1, Attr: [17]uint32{0: 0x10080, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 5000, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 1048576,
+		Effects: []Effect{
+			{ID: 687019, SpellID: 8088, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BaseLevel: 70, PvpMult: 1, Misc: 264, ChainAmp: 1},
+		}},
+	{ID: 8089, Name: "Aquadynamic Fish Attractor", School: 1, Attr: [17]uint32{0: 0x10080, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 5000, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 1048576,
+		Effects: []Effect{
+			{ID: 687635, SpellID: 8089, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BaseLevel: 70, PvpMult: 1, Misc: 266, ChainAmp: 1},
+		}},
+	{ID: 8090, Name: "Bright Baubles", School: 1, Attr: [17]uint32{0: 0x10080, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 5000, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 1048576,
+		Effects: []Effect{
+			{ID: 687702, SpellID: 8090, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BaseLevel: 70, PvpMult: 1, Misc: 265, ChainAmp: 1},
+		}},
+	{ID: 8091, Name: "Armor", Rank: "Rank 1", School: 8, Attr: [17]uint32{0: 0x10000}, SpellLevel: 10, BaseLevel: 10, MaxLevel: 10, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 687703, SpellID: 8091, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 59, DieSides: 1, BaseLevel: 10, MaxLevel: 10, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
 	{ID: 8092, Name: "Mind Blast", Rank: "Rank 1", School: 32, Attr: [17]uint32{0: 0x10000, 2: 0x80000}, SpellLevel: 10, BaseLevel: 10, MaxLevel: 15, CastTimeMs: 1500, MaxRange: 30, CategoryCooldownMs: 8000, GCDMs: 1500, Category: 19, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 6, Mask: [4]uint32{0: 8192}}, InterruptFlags: 15, StanceMask: 0x8000000,
 		Effects: []Effect{
 			{ID: 687704, SpellID: 8092, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 38, PPL: 0.6000000238418579, DieSides: 5, BaseLevel: 10, MaxLevel: 15, SPCoef: 0.2680000066757202, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Cost: 50}}},
+	{ID: 8094, Name: "Armor", Rank: "Rank 2", School: 8, Attr: [17]uint32{0: 0x10000}, SpellLevel: 25, BaseLevel: 25, MaxLevel: 25, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 687687, SpellID: 8094, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 119, DieSides: 1, BaseLevel: 25, MaxLevel: 25, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 8095, Name: "Armor", Rank: "Rank 3", School: 8, Attr: [17]uint32{0: 0x10000}, SpellLevel: 40, BaseLevel: 40, MaxLevel: 40, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 687688, SpellID: 8095, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 179, DieSides: 1, BaseLevel: 40, MaxLevel: 40, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 8096, Name: "Intellect", Rank: "Rank 1", School: 8, Attr: [17]uint32{0: 0x10000}, SpellLevel: 15, BaseLevel: 15, MaxLevel: 15, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 686438, SpellID: 8096, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 3, DieSides: 1, BaseLevel: 15, MaxLevel: 15, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 8097, Name: "Intellect", Rank: "Rank 2", School: 8, Attr: [17]uint32{0: 0x10000}, SpellLevel: 30, BaseLevel: 30, MaxLevel: 30, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 686083, SpellID: 8097, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 7, DieSides: 1, BaseLevel: 30, MaxLevel: 30, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 8098, Name: "Intellect", Rank: "Rank 3", School: 8, Attr: [17]uint32{0: 0x10000}, SpellLevel: 45, BaseLevel: 45, MaxLevel: 45, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 686637, SpellID: 8098, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 11, DieSides: 1, BaseLevel: 45, MaxLevel: 45, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 8099, Name: "Stamina", Rank: "Level 1", School: 8, Attr: [17]uint32{0: 0x10000}, SpellLevel: 15, BaseLevel: 15, MaxLevel: 15, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 686218, SpellID: 8099, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 3, DieSides: 1, BaseLevel: 15, MaxLevel: 15, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 8100, Name: "Stamina", Rank: "Level 2", School: 8, Attr: [17]uint32{0: 0x10000}, SpellLevel: 30, BaseLevel: 30, MaxLevel: 30, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 687993, SpellID: 8100, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 7, DieSides: 1, BaseLevel: 30, MaxLevel: 30, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 8101, Name: "Stamina", Rank: "Level 3", School: 8, Attr: [17]uint32{0: 0x10000}, SpellLevel: 45, BaseLevel: 45, MaxLevel: 45, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 688018, SpellID: 8101, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 11, DieSides: 1, BaseLevel: 45, MaxLevel: 45, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
 	{ID: 8102, Name: "Mind Blast", Rank: "Rank 2", School: 32, Attr: [17]uint32{0: 0x10000, 2: 0x80000}, SpellLevel: 16, BaseLevel: 16, MaxLevel: 21, CastTimeMs: 1500, MaxRange: 30, CategoryCooldownMs: 8000, GCDMs: 1500, Category: 19, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 6, Mask: [4]uint32{0: 8192}}, InterruptFlags: 15, StanceMask: 0x8000000,
 		Effects: []Effect{
 			{ID: 693173, SpellID: 8102, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 71, PPL: 0.8999999761581421, DieSides: 7, BaseLevel: 16, MaxLevel: 21, SPCoef: 0.36399999260902405, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -4002,6 +4662,42 @@ var generatedSpells = []Spell{
 			{ID: 686207, SpellID: 8106, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 278, PPL: 1.899999976158142, DieSides: 19, BaseLevel: 40, MaxLevel: 45, SPCoef: 0.42899999022483826, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Cost: 225}}},
+	{ID: 8112, Name: "Spirit", Rank: "Rank 1", School: 8, Attr: [17]uint32{0: 0x10000}, SpellLevel: 10, BaseLevel: 10, MaxLevel: 10, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 687487, SpellID: 8112, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 2, DieSides: 1, BaseLevel: 10, MaxLevel: 10, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 8113, Name: "Spirit", Rank: "Rank 2", School: 8, Attr: [17]uint32{0: 0x10000}, SpellLevel: 25, BaseLevel: 25, MaxLevel: 25, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 687488, SpellID: 8113, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 6, DieSides: 1, BaseLevel: 25, MaxLevel: 25, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 8114, Name: "Spirit", Rank: "Rank 3", School: 8, Attr: [17]uint32{0: 0x10000}, SpellLevel: 40, BaseLevel: 40, MaxLevel: 40, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 687489, SpellID: 8114, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 10, DieSides: 1, BaseLevel: 40, MaxLevel: 40, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 8115, Name: "Agility", Rank: "Rank 1", School: 8, Attr: [17]uint32{0: 0x10000}, SpellLevel: 20, BaseLevel: 20, MaxLevel: 20, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 687490, SpellID: 8115, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 4, DieSides: 1, BaseLevel: 20, MaxLevel: 20, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 8116, Name: "Agility", Rank: "Rank 2", School: 8, Attr: [17]uint32{0: 0x10000}, SpellLevel: 35, BaseLevel: 35, MaxLevel: 35, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 686450, SpellID: 8116, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 8, DieSides: 1, BaseLevel: 35, MaxLevel: 35, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 8117, Name: "Agility", Rank: "Rank 3", School: 8, Attr: [17]uint32{0: 0x10000}, SpellLevel: 50, BaseLevel: 50, MaxLevel: 50, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 686715, SpellID: 8117, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 12, DieSides: 1, BaseLevel: 50, MaxLevel: 50, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 8118, Name: "Strength", Rank: "Rank 1", School: 8, Attr: [17]uint32{0: 0x10000}, SpellLevel: 20, BaseLevel: 20, MaxLevel: 20, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 686387, SpellID: 8118, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 4, DieSides: 1, BaseLevel: 20, MaxLevel: 20, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 8119, Name: "Strength", Rank: "Rank 2", School: 8, Attr: [17]uint32{0: 0x10000}, SpellLevel: 35, BaseLevel: 35, MaxLevel: 35, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 686388, SpellID: 8119, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 8, DieSides: 1, BaseLevel: 35, MaxLevel: 35, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 8120, Name: "Strength", Rank: "Rank 3", School: 8, Attr: [17]uint32{0: 0x10000}, SpellLevel: 50, BaseLevel: 50, MaxLevel: 50, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 686408, SpellID: 8120, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 12, DieSides: 1, BaseLevel: 50, MaxLevel: 50, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
 	{ID: 8122, Name: "Psychic Scream", Rank: "Rank 1", School: 32, Attr: [17]uint32{0: 0x50000, 1: 0x88, 2: 0x80000}, SpellLevel: 14, BaseLevel: 14, DurationMs: 8000, CategoryCooldownMs: 30000, GCDMs: 1500, Category: 43, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, Mechanic: 5, PreventionType: 1, ProcChance: 100, ProcFlags: [2]uint32{0: 0x800a22a8}, ClassFlags: core.ClassFlags{Family: 6, Mask: [4]uint32{0: 65536}}, InterruptFlags: 8, StanceMask: 0x8000000, MaxTargets: 2, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 686783, SpellID: 8122, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_FEAR, BasePoints: -1, DieSides: 1, BaseLevel: 14, PvpMult: 1, RadiusMax: 8, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 15}},
@@ -4102,6 +4798,11 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 687912, SpellID: 8172, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BasePoints: -1, DieSides: 1, BaseLevel: 38, PvpMult: 1, PeriodMs: 5000, TriggerID: 8171, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 8176, Name: "Summon Felhunter", Rank: "Summon", School: 1, SpellLevel: 30, BaseLevel: 30, DurationMs: 3600000,
+		Effects: []Effect{
+			{ID: 688262, SpellID: 8176, Type: dbcenums.E_SUMMON, DieSides: 1, BaseLevel: 30, PvpMult: 1, Misc: 10656, Misc2: 5122, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{32, 0}},
+		},
+		Powers: []Power{{CostPct: 100}}},
 	{ID: 8177, Name: "Grounding Totem", School: 8, Attr: [17]uint32{0: 0x10000, 2: 0x40000000}, SpellLevel: 30, BaseLevel: 30, DurationMs: 45000, CategoryCooldownMs: 15000, GCDMs: 1000, Category: 230, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 11, Mask: [4]uint32{0: 537133056}}, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 687075, SpellID: 8177, Type: dbcenums.E_SUMMON, BasePoints: 4, DieSides: 1, BaseLevel: 30, PvpMult: 1, Misc: 5925, Misc2: 83, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{43, 0}},
@@ -4154,6 +4855,11 @@ var generatedSpells = []Spell{
 			{ID: 687391, SpellID: 8198, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_MELEE_HASTE, BasePoints: -11, DieSides: 1, BaseLevel: 18, PvpMult: 1, RadiusMax: 8, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 15}},
 		},
 		Powers: []Power{{Type: 1, Cost: 200}}},
+	{ID: 8202, Name: "Sapta Sight", School: 1, Attr: [17]uint32{0: 0x8000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 1200000, MaxRange: 15, DispelType: 1,
+		Effects: []Effect{
+			{ID: 686642, SpellID: 8202, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INVISIBILITY_DETECT, BasePoints: 9999, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 870481, SpellID: 8202, Index: 1, Type: dbcenums.E_ACTIVATE_OBJECT, BaseLevel: 70, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{40, 0}},
+		}},
 	{ID: 8204, Name: "Thunder Clap", Rank: "Rank 3", School: 1, Attr: [17]uint32{0: 0x50010, 1: 0x88, 5: 0x8000}, SpellLevel: 28, BaseLevel: 28, DurationMs: 18000, CategoryCooldownMs: 4000, GCDMs: 1500, Category: 49, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 4, Mask: [4]uint32{0: 128}}, StanceMask: 0x30000, MaxTargets: 4,
 		Effects: []Effect{
 			{ID: 686534, SpellID: 8204, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 36, DieSides: 1, BaseLevel: 28, PvpMult: 1, RadiusMax: 8, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 15}},
@@ -4166,6 +4872,15 @@ var generatedSpells = []Spell{
 			{ID: 686855, SpellID: 8205, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_MELEE_HASTE, BasePoints: -11, DieSides: 1, BaseLevel: 38, PvpMult: 1, RadiusMax: 8, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 15}},
 		},
 		Powers: []Power{{Type: 1, Cost: 200}}},
+	{ID: 8212, Name: "Enlarge", School: 1, BaseLevel: 18, DurationMs: 1200000, MaxRange: 30, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 687455, SpellID: 8212, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 7, DieSides: 1, BaseLevel: 18, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 687456, SpellID: 8212, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_SCALE, BasePoints: 29, DieSides: 1, BaseLevel: 18, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 8213, Name: "Cooked Deviate Fish", School: 1, Attr: [17]uint32{0: 0x20000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true,
+		Effects: []Effect{
+			{ID: 686717, SpellID: 8213, Type: dbcenums.E_DUMMY, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 8227, Name: "Flametongue Totem", Rank: "Rank 1", School: 4, Attr: [17]uint32{0: 0x10000}, SpellLevel: 28, BaseLevel: 28, DurationMs: 120000, GCDMs: 1000, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 11, Mask: [4]uint32{0: 536870912}}, RefIDs: []int32{8230, 8253},
 		Effects: []Effect{
 			{ID: 687630, SpellID: 8227, Type: dbcenums.E_SUMMON, BasePoints: 4, DieSides: 1, BaseLevel: 28, PvpMult: 1, Misc: 5950, Misc2: 63, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{44, 0}},
@@ -4207,6 +4922,11 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 686081, SpellID: 8253, Type: dbcenums.E_DUMMY, BasePoints: 488, DieSides: 1, BaseLevel: 28, MaxLevel: 36, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		}}, // enchantment: ProcChance 100 -- EffectPointsMin of SpellItemEnchantment 124
+	{ID: 8277, Name: "Voodoo Hex", Rank: "Rank 1", School: 32, Attr: [17]uint32{0: 0x10000}, SpellLevel: 4, BaseLevel: 4, CastTimeMs: 1000, DurationMs: 120000, MaxRange: 30, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 2, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 686735, SpellID: 8277, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: -6, DieSides: 1, BaseLevel: 4, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		},
+		Powers: []Power{{Cost: 30}}},
 	{ID: 8288, Name: "Drain Soul", Rank: "Rank 2", School: 32, Attr: [17]uint32{0: 0x10001, 1: 0x4024004, 5: 0x2000}, SpellLevel: 24, BaseLevel: 24, DurationMs: 15000, MaxRange: 30, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ProcCharges: 1, ProcFlags: [2]uint32{0: 0x2}, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 16384}}, InterruptFlags: 15, ChannelInterrupt: [2]uint32{0: 0x7c0c}, ProcChanceSource: ProcChancePPM,
 		Effects: []Effect{
 			{ID: 687622, SpellID: 8288, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_CHANNEL_DEATH_ITEM, DieSides: 1, BaseLevel: 24, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -4221,6 +4941,10 @@ var generatedSpells = []Spell{
 			{ID: 687431, SpellID: 8289, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BaseLevel: 38, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Powers: []Power{{Cost: 210}}},
+	{ID: 8312, Name: "Trap", School: 8, Speed: 12, Attr: [17]uint32{0: 0x40000000}, SpellLevel: 10, BaseLevel: 10, DurationMs: 10000, MaxRange: 30, Category: 34, DefenseType: 1, DispelType: 1, Mechanic: 7,
+		Effects: []Effect{
+			{ID: 686762, SpellID: 8312, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ROOT, BasePoints: -1, DieSides: 1, BaseLevel: 10, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		}},
 	{ID: 8316, Name: "Fire Shield", Rank: "Rank 2", School: 4, Attr: [17]uint32{0: 0x10000, 1: 0x80000}, SpellLevel: 24, BaseLevel: 24, DurationMs: 180000, MaxRange: 30, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 8388608}}, InterruptFlags: 8,
 		Effects: []Effect{
 			{ID: 687682, SpellID: 8316, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DAMAGE_SHIELD, BasePoints: 6, DieSides: 1, BaseLevel: 24, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{35, 0}},
@@ -4231,6 +4955,10 @@ var generatedSpells = []Spell{
 			{ID: 687561, SpellID: 8317, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DAMAGE_SHIELD, BasePoints: 8, DieSides: 1, BaseLevel: 34, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{35, 0}},
 		},
 		Powers: []Power{{Cost: 115}}},
+	{ID: 8331, Name: "Ez-Thro Dynamite", School: 4, Speed: 14, Attr: [17]uint32{0: 0x10000, 1: 0x88}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, MaxRange: 30, DefenseType: 1, PreventionType: 2,
+		Effects: []Effect{
+			{ID: 687109, SpellID: 8331, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 50, DieSides: 19, BaseLevel: 70, PvpMult: 1, RadiusMax: 5, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}},
 	{ID: 8349, Name: "Fire Nova", Rank: "Rank 1", School: 4, Attr: [17]uint32{0: 0x10000, 1: 0x88, 2: 0x40000000, 3: 0x40}, SpellLevel: 12, BaseLevel: 12, MaxLevel: 17, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 11, Mask: [4]uint32{0: 1073741824}}, RefIDs: []int32{1535, 8443}, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 685884, SpellID: 8349, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 47, PPL: 1.100000023841858, DieSides: 9, BaseLevel: 12, MaxLevel: 17, SPCoef: 0.15000000596046448, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 15}},
@@ -4456,6 +5184,10 @@ var generatedSpells = []Spell{
 			{ID: 685411, SpellID: 8516, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: 121, DieSides: 1, BaseLevel: 32, MaxLevel: 40, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 685412, SpellID: 8516, Index: 1, Type: dbcenums.E_ADD_EXTRA_ATTACKS, DieSides: 1, BaseLevel: 32, MaxLevel: 40, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}}, // enchantment: ProcChance 20 -- EffectPointsMin of SpellItemEnchantment 1783
+	{ID: 8532, Name: "Aquadynamic Fish Lens", School: 1, Attr: [17]uint32{0: 0x10080, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 5000, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 1048576,
+		Effects: []Effect{
+			{ID: 686088, SpellID: 8532, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BaseLevel: 70, PvpMult: 1, Misc: 264, ChainAmp: 1},
+		}},
 	{ID: 8604, Name: "Herb Baked Egg", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, InterruptFlags: 15,
 		Effects: []Effect{
 			{ID: 686703, SpellID: 8604, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -4558,6 +5290,10 @@ var generatedSpells = []Spell{
 			{ID: 686100, SpellID: 8676, Index: 2, Type: dbcenums.E_328, DieSides: 1, BaseLevel: 18, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Type: 3, Cost: 60}}},
+	{ID: 8679, Name: "Instant Poison", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x10010, 1: 0x20, 2: 0x2008}, SpellLevel: 20, BaseLevel: 20, CastTimeMs: 3000, ProcChance: 20, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 8192}}, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 173555, RefIDs: []int32{8680},
+		Effects: []Effect{
+			{ID: 686682, SpellID: 8679, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, DieSides: 1, BaseLevel: 20, PvpMult: 1, Misc: 323, ChainAmp: 1},
+		}},
 	{ID: 8680, Name: "Instant Poison", Rank: "Rank 1", School: 8, Attr: [17]uint32{1: 0x88}, SpellLevel: 20, BaseLevel: 20, MaxRange: 5, DefenseType: 1, DispelType: 4, ProcChance: 20, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 8192}},
 		Effects: []Effect{
 			{ID: 686460, SpellID: 8680, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 18, DieSides: 7, BaseLevel: 20, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -4571,11 +5307,19 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 686846, SpellID: 8685, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 29, DieSides: 9, BaseLevel: 28, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		}}, // enchantment: ProcChance 20 -- EffectPointsMin of SpellItemEnchantment 324
+	{ID: 8686, Name: "Instant Poison II", Rank: "Rank 2", School: 1, Attr: [17]uint32{0: 0x10010, 1: 0x20, 2: 0x2008}, SpellLevel: 28, BaseLevel: 28, CastTimeMs: 3000, ProcChance: 20, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 8192}}, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 173555, RefIDs: []int32{8685},
+		Effects: []Effect{
+			{ID: 686752, SpellID: 8686, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, DieSides: 1, BaseLevel: 28, PvpMult: 1, Misc: 324, ChainAmp: 1},
+		}},
 	{ID: 8687, Name: "Instant Poison II", Rank: "Rank 2", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 28, CastTimeMs: 3000, InterruptFlags: 15, RefIDs: []int32{8685},
 		Effects: []Effect{
 			{ID: 686845, SpellID: 8687, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Reagents: []Reagent{{Item: 2928, Count: 1}, {Item: 3372, Count: 1}}},
+	{ID: 8688, Name: "Instant Poison III", Rank: "Rank 3", School: 1, Attr: [17]uint32{0: 0x10010, 1: 0x20, 2: 0x2008}, SpellLevel: 36, BaseLevel: 36, CastTimeMs: 3000, ProcChance: 20, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 8192}}, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 173555, RefIDs: []int32{8689},
+		Effects: []Effect{
+			{ID: 686630, SpellID: 8688, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, DieSides: 1, BaseLevel: 36, PvpMult: 1, Misc: 325, ChainAmp: 1},
+		}},
 	{ID: 8689, Name: "Instant Poison III", Rank: "Rank 3", School: 8, Attr: [17]uint32{1: 0x88}, SpellLevel: 36, BaseLevel: 36, MaxRange: 5, DefenseType: 1, DispelType: 4, ProcChance: 20, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 8192}},
 		Effects: []Effect{
 			{ID: 686683, SpellID: 8689, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 43, DieSides: 13, BaseLevel: 36, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -4589,6 +5333,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 686346, SpellID: 8692, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_HASTE_SPELLS, BasePoints: -51, DieSides: 1, BaseLevel: 38, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		}}, // enchantment: ProcChance 20 -- EffectPointsMin of SpellItemEnchantment 23
+	{ID: 8693, Name: "Mind-numbing Poison II", Rank: "Rank 2", School: 1, Attr: [17]uint32{0: 0x10010, 1: 0x20, 2: 0x2008}, SpellLevel: 38, BaseLevel: 38, CastTimeMs: 3000, ProcChance: 20, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 32768}}, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 173555, RefIDs: []int32{8692},
+		Effects: []Effect{
+			{ID: 686785, SpellID: 8693, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, BaseLevel: 38, PvpMult: 1, Misc: 23, ChainAmp: 1},
+		}},
 	{ID: 8694, Name: "Mind-numbing Poison II", Rank: "Rank 2", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 38, BaseLevel: 38, CastTimeMs: 3000, InterruptFlags: 15, RefIDs: []int32{8692},
 		Effects: []Effect{
 			{ID: 686445, SpellID: 8694, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 38, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -4638,6 +5386,21 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 687583, SpellID: 8875, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_PERCENT_DONE, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 127, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 870487, SpellID: 8875, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_PCT_MODIFIER, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 22, ClassFlags: core.ClassFlags{Family: 9, Mask: [4]uint32{1: 1024}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 8898, Name: "Sapta Sight", School: 1, Attr: [17]uint32{0: 0x8000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 1200000, MaxRange: 15, DispelType: 1,
+		Effects: []Effect{
+			{ID: 686335, SpellID: 8898, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INVISIBILITY_DETECT, BasePoints: 9999, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 870488, SpellID: 8898, Index: 1, Type: dbcenums.E_ACTIVATE_OBJECT, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{40, 0}},
+		}},
+	{ID: 8899, Name: "Sapta Sight", School: 1, Attr: [17]uint32{0: 0x8000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 1200000, MaxRange: 15, DispelType: 1,
+		Effects: []Effect{
+			{ID: 686353, SpellID: 8899, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INVISIBILITY_DETECT, BasePoints: 9999, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 870489, SpellID: 8899, Index: 1, Type: dbcenums.E_ACTIVATE_OBJECT, BaseLevel: 70, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{40, 0}},
+		}},
+	{ID: 8900, Name: "Sapta Sight", School: 1, Attr: [17]uint32{0: 0x8000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 1200000, MaxRange: 15, DispelType: 1,
+		Effects: []Effect{
+			{ID: 686447, SpellID: 8900, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INVISIBILITY_DETECT, BasePoints: 9999, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 870490, SpellID: 8900, Index: 1, Type: dbcenums.E_ACTIVATE_OBJECT, BaseLevel: 70, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{40, 0}},
 		}},
 	{ID: 8903, Name: "Healing Touch", Rank: "Rank 7", School: 8, Attr: [17]uint32{0: 0x10000, 8: 0x1000000}, SpellLevel: 38, BaseLevel: 38, MaxLevel: 43, CastTimeMs: 3500, MaxRange: 40, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 7, Mask: [4]uint32{0: 32}}, InterruptFlags: 15, StanceExclude: 0x40000002,
 		Effects: []Effect{
@@ -4819,6 +5582,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 687428, SpellID: 9057, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 14, DieSides: 11, BaseLevel: 24, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		}},
+	{ID: 9092, Name: "Flesh Eating Worm", School: 1, Attr: [17]uint32{0: 0x10080, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 5000, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 1048576,
+		Effects: []Effect{
+			{ID: 687439, SpellID: 9092, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BaseLevel: 70, PvpMult: 1, Misc: 265, ChainAmp: 1},
+		}},
 	{ID: 9102, Name: "Increased Agility 12", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1,
 		Effects: []Effect{
 			{ID: 687570, SpellID: 9102, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 11, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -4851,6 +5618,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 686959, SpellID: 9142, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: 13, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 686960, SpellID: 9142, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RANGED_ATTACK_POWER, BasePoints: 13, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 9172, Name: "Lift Seal", School: 1, Attr: [17]uint32{0: 0x10100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 2000, MaxRange: 5, InterruptFlags: 31,
+		Effects: []Effect{
+			{ID: 686158, SpellID: 9172, Type: 326 /* unnamed */, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{23, 0}},
 		}},
 	{ID: 9233, Name: "Firebolt", School: 4, Attr: [17]uint32{0: 0xc0, 1: 0x10000000, 6: 0x80}, SpellLevel: 24, BaseLevel: 24, DefenseType: 1, DispelType: 1, ProcChance: 5, ProcFlags: [2]uint32{0: 0x14}, RefIDs: []int32{9057},
 		Effects: []Effect{
@@ -5087,6 +5858,10 @@ var generatedSpells = []Spell{
 			{ID: 688354, SpellID: 9513, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Reagents: []Reagent{{Item: 2452, Count: 1}, {Item: 159, Count: 1}}},
+	{ID: 9515, Name: "Summon Tracking Hound", School: 1, SpellLevel: 30, BaseLevel: 30, DurationMs: 600000,
+		Effects: []Effect{
+			{ID: 686963, SpellID: 9515, Type: dbcenums.E_SUMMON, DieSides: 1, BaseLevel: 30, PvpMult: 1, Misc: 6867, Misc2: 5122, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{32, 0}},
+		}},
 	{ID: 9578, Name: "Fade", Rank: "Rank 2", School: 32, Attr: [17]uint32{0: 0x50000, 1: 0x400, 2: 0x80000}, SpellLevel: 20, BaseLevel: 20, MaxLevel: 30, DurationMs: 10000, CategoryCooldownMs: 30000, GCDMs: 1500, Category: 82, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 6, Mask: [4]uint32{0: 16384, 1: 4096}}, InterruptFlags: 8, StanceMask: 0x8000000,
 		Effects: []Effect{
 			{ID: 687052, SpellID: 9578, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_TOTAL_THREAT, BasePoints: -156, PPL: -3, DieSides: 1, BaseLevel: 20, MaxLevel: 30, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -5382,11 +6157,19 @@ var generatedSpells = []Spell{
 			{ID: 687760, SpellID: 9898, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: -131, PPL: -1, DieSides: 1, BaseLevel: 52, MaxLevel: 62, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 15}},
 		},
 		Powers: []Power{{Type: 1, Cost: 100}}},
+	{ID: 9900, Name: "Sharpen Blade IV", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 25, CastTimeMs: 3000, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 33219,
+		Effects: []Effect{
+			{ID: 687767, SpellID: 9900, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, PvpMult: 1, Misc: 483, ChainAmp: 1},
+		}},
 	{ID: 9901, Name: "Soothe Animal", Rank: "Rank 3", School: 8, Attr: [17]uint32{0: 0x10000, 1: 0x220000, 2: 0x80000, 3: 0x30000}, SpellLevel: 54, BaseLevel: 54, CastTimeMs: 1500, DurationMs: 15000, MaxRange: 40, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 7, Mask: [4]uint32{0: 16777216, 1: 131072}}, InterruptFlags: 15, StanceMask: 0x40000000, StanceExclude: 0x2, TargetCreatureType: 1,
 		Effects: []Effect{
 			{ID: 687768, SpellID: 9901, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DETECT_RANGE, BasePoints: -11, DieSides: 1, BaseLevel: 54, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Cost: 100}}},
+	{ID: 9903, Name: "Enhance Blunt Weapon IV", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 5, CastTimeMs: 3000, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 9264,
+		Effects: []Effect{
+			{ID: 687441, SpellID: 9903, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, PvpMult: 1, Misc: 484, ChainAmp: 1},
+		}},
 	{ID: 9904, Name: "Rake", Rank: "Rank 4", School: 1, Attr: [17]uint32{0: 0x40010, 1: 0x8000200, 3: 0x8, 4: 0x100000}, SpellLevel: 54, BaseLevel: 54, DurationMs: 9000, MaxRange: 5, GCDMs: 1000, StartRecoveryCategory: 133, DefenseType: 2, PreventionType: 2, ClassFlags: core.ClassFlags{Family: 7, Mask: [4]uint32{0: 4096}}, StanceMask: 0x1,
 		Effects: []Effect{
 			{ID: 687442, SpellID: 9904, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 54, DieSides: 1, BaseLevel: 54, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -5422,6 +6205,11 @@ var generatedSpells = []Spell{
 			{ID: 686904, SpellID: 9913, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DECREASE_SPEED, BasePoints: -31, DieSides: 1, BaseLevel: 60, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Powers: []Power{{Type: 3}}},
+	{ID: 9976, Name: "Polly Eats the E.C.A.C.", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x50000, 1: 0x20000, 2: 0x6}, SpellLevel: 1, BaseLevel: 1, MaxLevel: 80, MaxRange: 25, CategoryCooldownMs: 30000, Category: 39, DispelType: 5, AuraInterrupt: [2]uint32{0: 0x3c07},
+		Effects: []Effect{
+			{ID: 687839, SpellID: 9976, Type: dbcenums.E_DUMMY, BaseLevel: 1, MaxLevel: 80, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{38, 0}},
+		},
+		Reagents: []Reagent{{Item: 7970, Count: 1}}},
 	{ID: 10052, Name: "Replenish Mana", Rank: "Rank 2", School: 1, SpellLevel: 38, BaseLevel: 38, CategoryCooldownMs: 60000, Category: 30, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{1: 256}},
 		Effects: []Effect{
 			{ID: 687477, SpellID: 10052, Type: dbcenums.E_ENERGIZE, BasePoints: 584, DieSides: 31, BaseLevel: 38, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -5705,6 +6493,11 @@ var generatedSpells = []Spell{
 			{ID: 688518, SpellID: 10230, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ROOT, BasePoints: -1, DieSides: 1, BaseLevel: 54, MaxLevel: 59, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Mechanic: 7, Target: [2]dbcenums.ImplicitTarget{22, 15}},
 		},
 		Powers: []Power{{Cost: 145}}},
+	{ID: 10256, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100, 2: 0x80000000}, BaseLevel: 45, DurationMs: 30000, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{19710}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 687979, SpellID: 10256, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 231, DieSides: 1, BaseLevel: 45, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 687980, SpellID: 10256, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BaseLevel: 45, SPCoef: 1, PvpMult: 1, PeriodMs: 10000, TriggerID: 19710, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 10257, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100, 2: 0x80000000}, BaseLevel: 55, DurationMs: 30000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{19711}, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 687848, SpellID: 10257, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 357, DieSides: 1, BaseLevel: 55, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -5812,6 +6605,10 @@ var generatedSpells = []Spell{
 			{ID: 688510, SpellID: 10329, Type: dbcenums.E_HEAL, BasePoints: 1245, PPL: 5.199999809265137, DieSides: 143, BaseLevel: 54, MaxLevel: 59, SPCoef: 0.7139999866485596, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
 		},
 		Powers: []Power{{Cost: 580}}},
+	{ID: 10369, Name: "Scooby Snack Effect", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 20,
+		Effects: []Effect{
+			{ID: 687617, SpellID: 10369, Type: dbcenums.E_ENERGIZE, BasePoints: 99999, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 27, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{5, 0}},
+		}},
 	{ID: 10391, Name: "Lightning Bolt", Rank: "Rank 7", School: 8, Speed: 20, Attr: [17]uint32{0: 0x10000}, SpellLevel: 38, BaseLevel: 38, MaxLevel: 43, CastTimeMs: 2500, MaxRange: 30, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 11, Mask: [4]uint32{0: 1}}, InterruptFlags: 15,
 		Effects: []Effect{
 			{ID: 688309, SpellID: 10391, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 226, PPL: 1.7000000476837158, DieSides: 29, BaseLevel: 38, MaxLevel: 43, SPCoef: 0.7940000295639038, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -6217,9 +7014,50 @@ var generatedSpells = []Spell{
 			{ID: 689082, SpellID: 10627, Type: dbcenums.E_SUMMON, BasePoints: 4, DieSides: 1, BaseLevel: 56, PvpMult: 1, Misc: 7487, Misc2: 83, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{43, 0}},
 		},
 		Powers: []Power{{Cost: 250}}},
+	{ID: 10667, Name: "Rage of Ages", School: 1, Attr: [17]uint32{2: 0x100}, SpellLevel: 36, BaseLevel: 36, MaxLevel: 255, DurationMs: 3600000, CategoryCooldownMs: 210000, Category: 1, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1,
+		Effects: []Effect{
+			{ID: 688956, SpellID: 10667, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 24, DieSides: 1, BaseLevel: 36, MaxLevel: 255, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 10668, Name: "Spirit of Boar", School: 1, Attr: [17]uint32{2: 0x100}, SpellLevel: 36, BaseLevel: 36, MaxLevel: 255, DurationMs: 3600000, CategoryCooldownMs: 210000, Category: 1, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1,
+		Effects: []Effect{
+			{ID: 688972, SpellID: 10668, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 24, DieSides: 1, BaseLevel: 36, MaxLevel: 255, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 10669, Name: "Strike of the Scorpok", School: 1, Attr: [17]uint32{2: 0x100}, SpellLevel: 36, BaseLevel: 36, MaxLevel: 255, DurationMs: 3600000, CategoryCooldownMs: 210000, Category: 1, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1,
+		Effects: []Effect{
+			{ID: 688328, SpellID: 10669, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 24, DieSides: 1, BaseLevel: 36, MaxLevel: 255, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 10692, Name: "Infallible Mind", School: 1, Attr: [17]uint32{2: 0x100}, SpellLevel: 36, BaseLevel: 36, MaxLevel: 255, DurationMs: 3600000, CategoryCooldownMs: 210000, Category: 1, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1,
+		Effects: []Effect{
+			{ID: 689008, SpellID: 10692, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 24, DieSides: 1, BaseLevel: 36, MaxLevel: 255, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 10693, Name: "Spiritual Domination", School: 1, Attr: [17]uint32{2: 0x100}, SpellLevel: 36, BaseLevel: 36, MaxLevel: 255, DurationMs: 3600000, CategoryCooldownMs: 210000, Category: 1, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1,
+		Effects: []Effect{
+			{ID: 688435, SpellID: 10693, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 24, DieSides: 1, BaseLevel: 36, MaxLevel: 255, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 10723, Name: "Touch of Zanzil Cure", School: 8, SpellLevel: 60, BaseLevel: 60,
+		Effects: []Effect{
+			{ID: 687741, SpellID: 10723, Type: dbcenums.E_DISPEL, DieSides: 1, BaseLevel: 60, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 10738, Name: "Unlocking", School: 1, Attr: [17]uint32{0: 0x10100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 5000, MaxRange: 5, InterruptFlags: 31,
+		Effects: []Effect{
+			{ID: 689283, SpellID: 10738, Type: 326 /* unnamed */, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{23, 0}},
+			{ID: 689284, SpellID: 10738, Index: 1, Type: dbcenums.E_SEND_EVENT, BaseLevel: 70, PvpMult: 1, Misc: 2609, ChainAmp: 1},
+		}},
+	{ID: 10772, Name: "Create Weegli's Barrel", School: 1, SpellLevel: 1, DurationMs: -1, MaxRange: 5, AuraInterrupt: [2]uint32{0: 0x80},
+		Effects: []Effect{
+			{ID: 689504, SpellID: 10772, Type: dbcenums.E_SUMMON_OBJECT_WILD, DieSides: 1, SPCoef: 1, PvpMult: 1, Misc: 141612, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{18, 0}},
+		}},
 	{ID: 10797, Name: "Starshards", Rank: "Rank 1", School: 64, Attr: [17]uint32{0: 0x10000, 2: 0x80000, 5: 0x2000}, SpellLevel: 10, BaseLevel: 10, MaxLevel: 16, DurationMs: 15000, MaxRange: 30, CategoryCooldownMs: 30000, GCDMs: 1500, Category: 1192, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 6, Mask: [4]uint32{0: 2097152}}, InterruptFlags: 8, StanceMask: 0x8000000,
 		Effects: []Effect{
 			{ID: 687770, SpellID: 10797, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DAMAGE, BasePoints: 11, DieSides: 1, BaseLevel: 10, MaxLevel: 16, SPCoef: 0.16699999570846558, PvpMult: 1, PeriodMs: 3000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		}},
+	{ID: 10838, Name: "First Aid", Rank: "Rank 7", School: 1, Attr: [17]uint32{0: 0x10, 1: 0x4044}, BaseLevel: 35, MaxLevel: 43, DurationMs: 8000, MaxRange: 15, Mechanic: 16, AuraInterrupt: [2]uint32{0: 0x2}, ChannelInterrupt: [2]uint32{0: 0x3c0e},
+		Effects: []Effect{
+			{ID: 689180, SpellID: 10838, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 99, DieSides: 1, BaseLevel: 35, MaxLevel: 43, PvpMult: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 10839, Name: "First Aid", Rank: "Rank 8", School: 1, Attr: [17]uint32{0: 0x10, 1: 0x4044}, BaseLevel: 35, MaxLevel: 43, DurationMs: 8000, MaxRange: 15, Mechanic: 16, AuraInterrupt: [2]uint32{0: 0x2}, ChannelInterrupt: [2]uint32{0: 0x3c0e},
+		Effects: []Effect{
+			{ID: 688971, SpellID: 10839, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 137, DieSides: 1, BaseLevel: 35, MaxLevel: 43, PvpMult: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
 		}},
 	{ID: 10840, Name: "Mageweave Bandage", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, InterruptFlags: 15,
 		Effects: []Effect{
@@ -6235,6 +7073,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 687871, SpellID: 10846, Type: dbcenums.E_TRADE_SKILL, BaseLevel: 70, PvpMult: 1, ChainAmp: 1},
 			{ID: 687872, SpellID: 10846, Index: 1, Type: dbcenums.E_SKILL, BasePoints: 3, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 129, ChainAmp: 1},
+		}},
+	{ID: 10850, Name: "Powerful Smelling Salts", School: 1, Attr: [17]uint32{0: 0x10000010}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 2000, MaxRange: 5, InterruptFlags: 31, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 689241, SpellID: 10850, Type: dbcenums.E_RESURRECT, BasePoints: 14, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1},
 		}},
 	{ID: 10861, Name: "Raptor Riding", Rank: "Passive", School: 1, Attr: [17]uint32{0: 0x10000d0}, SpellLevel: 1,
 		Effects: []Effect{
@@ -6481,6 +7323,18 @@ var generatedSpells = []Spell{
 			{ID: 688200, SpellID: 10965, Type: dbcenums.E_HEAL, BasePoints: 1797, PPL: 7.5, DieSides: 209, BaseLevel: 58, MaxLevel: 63, SPCoef: 0.8569999933242798, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
 		},
 		Powers: []Power{{Cost: 655}}},
+	{ID: 11007, Name: "Weak Alcohol", School: 1, Attr: [17]uint32{0: 0x28000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, Category: 59, DefenseType: 1, InterruptFlags: 8,
+		Effects: []Effect{
+			{ID: 688244, SpellID: 11007, Type: dbcenums.E_INEBRIATE, BasePoints: 4, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 11008, Name: "Standard Alcohol", School: 1, Attr: [17]uint32{0: 0x28000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, Category: 59, DefenseType: 1, InterruptFlags: 8,
+		Effects: []Effect{
+			{ID: 688528, SpellID: 11008, Type: dbcenums.E_INEBRIATE, BasePoints: 9, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 11009, Name: "Strong Alcohol", School: 1, Attr: [17]uint32{0: 0x28000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, Category: 59, DefenseType: 1, InterruptFlags: 8,
+		Effects: []Effect{
+			{ID: 688703, SpellID: 11009, Type: dbcenums.E_INEBRIATE, BasePoints: 19, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 11069, Name: "Improved Fireball", Rank: "Rank 1", School: 4, Attr: [17]uint32{0: 0x401d0}, SpellLevel: 1, ClassFlags: core.ClassFlags{Family: 3}, ProcHint: core.ProcHintNamedAbility,
 		Effects: []Effect{
 			{ID: 688786, SpellID: 11069, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_FLAT_MODIFIER, BasePoints: -101, DieSides: 1, PvpMult: 1, Misc: 10, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 1}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -6610,6 +7464,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 688650, SpellID: 11201, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DECREASE_SPEED, BasePoints: -71, DieSides: 1, BaseLevel: 50, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		}}, // enchantment: ProcChance 30 -- EffectPointsMin of SpellItemEnchantment 603
+	{ID: 11202, Name: "Crippling Poison", Rank: "Rank 2", School: 1, Attr: [17]uint32{0: 0x10010, 1: 0x20020, 2: 0x2008}, SpellLevel: 50, BaseLevel: 50, CastTimeMs: 3000, ProcChance: 30, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 16384}}, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 173555, RefIDs: []int32{11201},
+		Effects: []Effect{
+			{ID: 689116, SpellID: 11202, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, BaseLevel: 50, PvpMult: 1, Misc: 603, ChainAmp: 1},
+		}},
 	{ID: 11207, Name: "Ice Shards", Rank: "Rank 1", School: 16, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 1, DurationMs: -1, ClassFlags: core.ClassFlags{Family: 3}, ProcHint: core.ProcHintCrit | core.ProcHintNamedAbility,
 		Effects: []Effect{
 			{ID: 688526, SpellID: 11207, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_PCT_MODIFIER, BasePoints: 19, DieSides: 1, PvpMult: 1, Misc: 15, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 131808}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -6802,18 +7660,30 @@ var generatedSpells = []Spell{
 			{ID: 688587, SpellID: 11315, Type: dbcenums.E_SUMMON, BasePoints: 4, DieSides: 1, BaseLevel: 52, PvpMult: 1, Misc: 7845, Misc2: 63, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{44, 0}},
 		},
 		Powers: []Power{{Cost: 520}}},
+	{ID: 11319, Name: "Water Walking", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 35, DurationMs: 600000, ClassFlags: core.ClassFlags{Family: 13}, AuraInterrupt: [2]uint32{0: 0x28002},
+		Effects: []Effect{
+			{ID: 688589, SpellID: 11319, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_WATER_WALK, BasePoints: -1, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 11327, Name: "Vanish", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0xa150110, 1: 0x20, 2: 0x2}, SpellLevel: 22, BaseLevel: 22, MaxLevel: 41, DurationMs: 10000, DispelType: 5, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 2048}}, AuraInterrupt: [2]uint32{0: 0x3c07}, StanceMask: 0x20000000,
 		Effects: []Effect{
 			{ID: 870524, SpellID: 11327, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STEALTH, BasePoints: 169, PPL: 5, DieSides: 1, BaseLevel: 22, MaxLevel: 41, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 689939, SpellID: 11327, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INCREASE_SPEED, BasePoints: -1, DieSides: 1, BaseLevel: 22, MaxLevel: 41, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Powers: []Power{{Type: 3}}},
+	{ID: 11328, Name: "Agility", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 27, DurationMs: 3600000, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 689808, SpellID: 11328, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 14, DieSides: 1, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 11329, Name: "Vanish", Rank: "Rank 2", School: 1, Attr: [17]uint32{0: 0xa150110, 1: 0x20, 2: 0x2}, SpellLevel: 42, BaseLevel: 42, MaxLevel: 61, DurationMs: 10000, DispelType: 5, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 2048}}, AuraInterrupt: [2]uint32{0: 0x3c07}, StanceMask: 0x20000000,
 		Effects: []Effect{
 			{ID: 870525, SpellID: 11329, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STEALTH, BasePoints: 269, PPL: 5, DieSides: 1, BaseLevel: 42, MaxLevel: 61, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 690252, SpellID: 11329, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INCREASE_SPEED, BasePoints: -1, DieSides: 1, BaseLevel: 42, MaxLevel: 61, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Powers: []Power{{Type: 3}}},
+	{ID: 11334, Name: "Greater Agility", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 27, DurationMs: 3600000, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 689169, SpellID: 11334, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 24, DieSides: 1, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 11335, Name: "Instant Poison IV", Rank: "Rank 4", School: 8, Attr: [17]uint32{1: 0x88}, SpellLevel: 44, BaseLevel: 44, MaxRange: 5, DefenseType: 1, DispelType: 4, ProcChance: 20, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 8192}},
 		Effects: []Effect{
 			{ID: 689034, SpellID: 11335, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 66, DieSides: 19, BaseLevel: 44, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -6826,6 +7696,18 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 688955, SpellID: 11337, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 111, DieSides: 37, BaseLevel: 60, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		}}, // enchantment: ProcChance 20 -- EffectPointsMin of SpellItemEnchantment 625
+	{ID: 11338, Name: "Instant Poison IV", Rank: "Rank 4", School: 1, Attr: [17]uint32{0: 0x10010, 1: 0x20, 2: 0x2008}, SpellLevel: 44, BaseLevel: 44, CastTimeMs: 3000, ProcChance: 20, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 8192}}, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 173555, RefIDs: []int32{11335},
+		Effects: []Effect{
+			{ID: 690695, SpellID: 11338, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, DieSides: 1, BaseLevel: 44, PvpMult: 1, Misc: 623, ChainAmp: 1},
+		}},
+	{ID: 11339, Name: "Instant Poison V", Rank: "Rank 5", School: 1, Attr: [17]uint32{0: 0x10010, 1: 0x20, 2: 0x2008}, SpellLevel: 52, BaseLevel: 52, CastTimeMs: 3000, ProcChance: 20, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 8192}}, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 173555, RefIDs: []int32{11336},
+		Effects: []Effect{
+			{ID: 690842, SpellID: 11339, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, DieSides: 1, BaseLevel: 52, PvpMult: 1, Misc: 624, ChainAmp: 1},
+		}},
+	{ID: 11340, Name: "Instant Poison VI", Rank: "Rank 6", School: 1, Attr: [17]uint32{0: 0x10010, 1: 0x20, 2: 0x2008}, SpellLevel: 60, BaseLevel: 60, CastTimeMs: 3000, ProcChance: 20, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 8192}}, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 173555, RefIDs: []int32{11337},
+		Effects: []Effect{
+			{ID: 689913, SpellID: 11340, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, DieSides: 1, BaseLevel: 60, PvpMult: 1, Misc: 625, ChainAmp: 1},
+		}},
 	{ID: 11341, Name: "Instant Poison IV", Rank: "Rank 4", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 44, CastTimeMs: 3000, InterruptFlags: 15, RefIDs: []int32{11335},
 		Effects: []Effect{
 			{ID: 688731, SpellID: 11341, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -6841,6 +7723,22 @@ var generatedSpells = []Spell{
 			{ID: 689030, SpellID: 11343, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Reagents: []Reagent{{Item: 8924, Count: 2}, {Item: 8925, Count: 1}}},
+	{ID: 11348, Name: "Greater Armor", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x100}, SpellLevel: 46, BaseLevel: 46, MaxLevel: 55, DurationMs: 3600000, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 688319, SpellID: 11348, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 449, DieSides: 1, BaseLevel: 46, MaxLevel: 55, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 11349, Name: "Armor", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 36, BaseLevel: 36, MaxLevel: 45, DurationMs: 3600000, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 688376, SpellID: 11349, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 249, DieSides: 1, BaseLevel: 36, MaxLevel: 45, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 11350, Name: "Fire Shield", School: 4, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 41, BaseLevel: 41, MaxLevel: 41, DurationMs: 15000, MaxRange: 30, Category: 4, DefenseType: 1, DispelType: 1, InterruptFlags: 15, RefIDs: []int32{11351},
+		Effects: []Effect{
+			{ID: 688716, SpellID: 11350, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BasePoints: 19, DieSides: 1, BaseLevel: 41, MaxLevel: 41, PvpMult: 1, PeriodMs: 3000, TriggerID: 11351, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 11351, Name: "Fire Shield", School: 4, Attr: [17]uint32{0: 0x40000, 1: 0x88}, SpellLevel: 41, BaseLevel: 41, MaxLevel: 41, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 688652, SpellID: 11351, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 49, DieSides: 1, BaseLevel: 41, MaxLevel: 41, PvpMult: 1, RadiusMax: 5, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 15}},
+		}},
 	{ID: 11353, Name: "Deadly Poison III", Rank: "Rank 3", School: 8, Attr: [17]uint32{1: 0x20088, 2: 0x1000000, 3: 0x80}, SpellLevel: 46, BaseLevel: 46, DurationMs: 12000, MaxRange: 5, DefenseType: 1, DispelType: 4, MaxStack: 5, ProcChance: 30, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 65536}},
 		Effects: []Effect{
 			{ID: 689918, SpellID: 11353, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DAMAGE, BasePoints: 19, DieSides: 1, BaseLevel: 46, PvpMult: 1, PeriodMs: 3000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -6849,6 +7747,14 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 689744, SpellID: 11354, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DAMAGE, BasePoints: 26, DieSides: 1, BaseLevel: 54, PvpMult: 1, PeriodMs: 3000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		}}, // enchantment: ProcChance 30 -- EffectPointsMin of SpellItemEnchantment 627
+	{ID: 11355, Name: "Deadly Poison III", Rank: "Rank 3", School: 1, Attr: [17]uint32{0: 0x10010, 1: 0x20020, 2: 0x2008}, SpellLevel: 46, BaseLevel: 46, CastTimeMs: 3000, ProcChance: 30, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 65536}}, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 173555, RefIDs: []int32{11353},
+		Effects: []Effect{
+			{ID: 689950, SpellID: 11355, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 599, DieSides: 1, BaseLevel: 46, PvpMult: 1, Misc: 626, ChainAmp: 1},
+		}},
+	{ID: 11356, Name: "Deadly Poison IV", Rank: "Rank 4", School: 1, Attr: [17]uint32{0: 0x10010, 1: 0x20020, 2: 0x2008}, SpellLevel: 54, BaseLevel: 54, CastTimeMs: 3000, ProcChance: 30, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 65536}}, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 173555, RefIDs: []int32{11354},
+		Effects: []Effect{
+			{ID: 688523, SpellID: 11356, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 599, DieSides: 1, BaseLevel: 54, PvpMult: 1, Misc: 627, ChainAmp: 1},
+		}},
 	{ID: 11357, Name: "Deadly Poison III", Rank: "Rank 3", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 46, CastTimeMs: 3000, InterruptFlags: 15, RefIDs: []int32{11353},
 		Effects: []Effect{
 			{ID: 689951, SpellID: 11357, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -6859,6 +7765,14 @@ var generatedSpells = []Spell{
 			{ID: 689852, SpellID: 11358, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Reagents: []Reagent{{Item: 5173, Count: 2}, {Item: 8925, Count: 1}}},
+	{ID: 11359, Name: "Restoration", Rank: "Rank 1", School: 2, Attr: [17]uint32{0: 0x8000000}, SpellLevel: 42, BaseLevel: 42, DurationMs: 30000, MaxRange: 30, StartRecoveryCategory: 4, DefenseType: 1, DispelType: 1, ClassFlags: core.ClassFlags{Family: 13}, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 688299, SpellID: 11359, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BaseLevel: 42, SPCoef: 1, PvpMult: 1, PeriodMs: 5000, TriggerID: 23396, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 11364, Name: "Resistance", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 20, DurationMs: 180000, DispelType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 688539, SpellID: 11364, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE_EXCLUSIVE, BasePoints: 49, DieSides: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 11366, Name: "Pyroblast", Rank: "Rank 1", School: 4, Speed: 24, Attr: [17]uint32{0: 0x10000}, SpellLevel: 20, BaseLevel: 20, MaxLevel: 24, CastTimeMs: 6000, DurationMs: 12000, MaxRange: 35, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 4194304}}, InterruptFlags: 15, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 688602, SpellID: 11366, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 140, PPL: 1.899999976158142, DieSides: 47, BaseLevel: 20, MaxLevel: 24, SPCoef: 1.149999976158142, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -6883,23 +7797,58 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 689853, SpellID: 11374, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_TAKEN, BasePoints: 7, DieSides: 1, BaseLevel: 45, MaxLevel: 45, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		}},
+	{ID: 11387, Name: "Wildvine Potion", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 45, CategoryCooldownMs: 10000, Category: 4, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13}, InterruptFlags: 8, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 689469, SpellID: 11387, Type: dbcenums.E_HEAL, DieSides: 1500, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 689470, SpellID: 11387, Index: 1, Type: dbcenums.E_ENERGIZE, DieSides: 1500, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 11389, Name: "Detect Undead", School: 1, Attr: [17]uint32{0: 0x9040010, 1: 0x20}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 3600000, CategoryCooldownMs: 3000, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 689197, SpellID: 11389, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_TRACK_CREATURES, BaseLevel: 70, PvpMult: 1, Misc: 6, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 11390, Name: "Arcane Elixir", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 46, BaseLevel: 46, DurationMs: 1800000, CategoryCooldownMs: 1000, Category: 99, ClassFlags: core.ClassFlags{Family: 13},
 		Effects: []Effect{
 			{ID: 689052, SpellID: 11390, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 19, DieSides: 1, BaseLevel: 46, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 11392, Name: "Invisibility", School: 8, Attr: [17]uint32{0: 0x10100000, 1: 0x100}, SpellLevel: 47, BaseLevel: 47, DurationMs: 18000, CategoryCooldownMs: 600000, Category: 37, DefenseType: 1, DispelType: 6, ClassFlags: core.ClassFlags{Family: 13}, InterruptFlags: 13, AuraInterrupt: [2]uint32{0: 0x13c03},
+		Effects: []Effect{
+			{ID: 689225, SpellID: 11392, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INVISIBILITY, BasePoints: 199, DieSides: 1, BaseLevel: 47, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		},
+		Powers: []Power{{Cost: 31}}},
+	{ID: 11396, Name: "Greater Intellect", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x100}, SpellLevel: 47, DurationMs: 3600000, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 689750, SpellID: 11396, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 24, DieSides: 1, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 11398, Name: "Mind-numbing Poison III", Rank: "Rank 3", School: 8, Attr: [17]uint32{1: 0x88, 2: 0x1000000}, SpellLevel: 52, BaseLevel: 52, DurationMs: 14000, MaxRange: 5, DefenseType: 1, DispelType: 4, ProcChance: 20, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 32768}},
 		Effects: []Effect{
 			{ID: 689754, SpellID: 11398, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_HASTE_SPELLS, BasePoints: -61, DieSides: 1, BaseLevel: 52, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		}}, // enchantment: ProcChance 20 -- EffectPointsMin of SpellItemEnchantment 643
+	{ID: 11399, Name: "Mind-numbing Poison III", Rank: "Rank 3", School: 1, Attr: [17]uint32{0: 0x10010, 1: 0x20, 2: 0x2008}, SpellLevel: 52, BaseLevel: 52, CastTimeMs: 3000, ProcChance: 20, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 32768}}, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 173555, RefIDs: []int32{11398},
+		Effects: []Effect{
+			{ID: 688807, SpellID: 11399, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, BaseLevel: 52, PvpMult: 1, Misc: 643, ChainAmp: 1},
+		}},
 	{ID: 11400, Name: "Mind-numbing Poison III", Rank: "Rank 3", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 52, BaseLevel: 52, CastTimeMs: 3000, InterruptFlags: 15, RefIDs: []int32{11398},
 		Effects: []Effect{
 			{ID: 690750, SpellID: 11400, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 52, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Reagents: []Reagent{{Item: 8923, Count: 1}, {Item: 8925, Count: 1}}},
+	{ID: 11403, Name: "Dream Vision", Rank: "Summon", School: 32, Attr: [17]uint32{0: 0x10000, 1: 0x20002004}, SpellLevel: 48, BaseLevel: 48, DurationMs: 120000, MaxRange: 50000, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, InterruptFlags: 15, ChannelInterrupt: [2]uint32{0: 0x3c3c},
+		Effects: []Effect{
+			{ID: 689697, SpellID: 11403, Type: dbcenums.E_SUMMON, DieSides: 1, BaseLevel: 48, PvpMult: 1, RadiusMax: 100, Misc: 7863, Misc2: 65, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{32, 0}},
+			{ID: 689698, SpellID: 11403, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 48, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 11405, Name: "Elixir of the Giants", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x100}, SpellLevel: 48, DurationMs: 3600000, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 689181, SpellID: 11405, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 24, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 11406, Name: "Elixir of Demonslaying", School: 2, Attr: [17]uint32{0: 0x8040000, 2: 0x100}, SpellLevel: 50, BaseLevel: 50, DurationMs: 300000, GCDMs: 1500, Category: 79, StartRecoveryCategory: 133, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13},
 		Effects: []Effect{
 			{ID: 689775, SpellID: 11406, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_MELEE_ATTACK_POWER_VERSUS, BasePoints: 264, DieSides: 1, BaseLevel: 50, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 870526, SpellID: 11406, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RANGED_ATTACK_POWER_VERSUS, BasePoints: 264, DieSides: 1, BaseLevel: 50, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 11407, Name: "Detect Demon", School: 1, Attr: [17]uint32{0: 0x9040010, 1: 0x20}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 3600000, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 688635, SpellID: 11407, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_TRACK_CREATURES, BaseLevel: 70, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 11413, Name: "Echoes of Lordaeron", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x88000100, 1: 0x400, 2: 0x10000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1,
 		Effects: []Effect{
@@ -6940,6 +7889,35 @@ var generatedSpells = []Spell{
 			{ID: 688591, SpellID: 11426, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_SCHOOL_ABSORB, BasePoints: 437, PPL: 2.799999952316284, DieSides: 1, BaseLevel: 40, MaxLevel: 46, PvpMult: 1, Misc: 127, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Powers: []Power{{Cost: 305}}},
+	{ID: 11474, Name: "Shadow Power", School: 4, Attr: [17]uint32{0: 0x28000000, 2: 0x100}, BaseLevel: 25, DurationMs: 1800000, CategoryCooldownMs: 1000, Category: 99, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 690822, SpellID: 11474, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 39, DieSides: 1, BaseLevel: 25, PvpMult: 1, Misc: 32, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 11540, Name: "Blue Firework", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true,
+		Effects: []Effect{
+			{ID: 690601, SpellID: 11540, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 11541, Name: "Green Firework", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true,
+		Effects: []Effect{
+			{ID: 690537, SpellID: 11541, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 11542, Name: "Red Streaks Firework", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true,
+		Effects: []Effect{
+			{ID: 688779, SpellID: 11542, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 11543, Name: "Red, White and Blue Firework", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true,
+		Effects: []Effect{
+			{ID: 688780, SpellID: 11543, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 11544, Name: "Yellow Rose Firework", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true,
+		Effects: []Effect{
+			{ID: 688781, SpellID: 11544, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 11547, Name: "Drive Nimboya's Laden Pike", School: 1, SpellLevel: 1, CastTimeMs: 2000, DurationMs: 120000, InterruptFlags: 31,
+		Effects: []Effect{
+			{ID: 689960, SpellID: 11547, Type: dbcenums.E_TRANS_DOOR, DieSides: 1, PvpMult: 1, Misc: 142697, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{47, 0}},
+			{ID: 689961, SpellID: 11547, Index: 1, Type: dbcenums.E_QUEST_COMPLETE, PvpMult: 1, Misc: 2932, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 11549, Name: "Battle Shout", Rank: "Rank 4", School: 1, Attr: [17]uint32{0: 0x50010, 2: 0x100}, SpellLevel: 32, BaseLevel: 32, MaxLevel: 41, DurationMs: 120000, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 4, Mask: [4]uint32{0: 65536}},
 		Effects: []Effect{
 			{ID: 688665, SpellID: 11549, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: 84, PPL: 1, DieSides: 1, BaseLevel: 32, MaxLevel: 41, PvpMult: 1, RadiusMax: 20, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{20, 0}},
@@ -7074,6 +8052,10 @@ var generatedSpells = []Spell{
 			{ID: 689873, SpellID: 11609, Type: dbcenums.E_WEAPON_DAMAGE_NOSCHOOL, BasePoints: 31, DieSides: 1, BaseLevel: 50, SPCoef: 1, PvpMult: 1, ChainTargets: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Type: 1, Cost: 200}}},
+	{ID: 11629, Name: "Potent Alcohol", School: 1, Attr: [17]uint32{0: 0x28000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, Category: 59, DefenseType: 1, InterruptFlags: 8,
+		Effects: []Effect{
+			{ID: 689644, SpellID: 11629, Type: dbcenums.E_INEBRIATE, BasePoints: 49, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 11659, Name: "Shadow Bolt", Rank: "Rank 7", School: 32, Speed: 20, Attr: [17]uint32{0: 0x10000}, SpellLevel: 44, BaseLevel: 44, MaxLevel: 49, CastTimeMs: 3000, MaxRange: 30, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 1}}, InterruptFlags: 15,
 		Effects: []Effect{
 			{ID: 689845, SpellID: 11659, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 280, PPL: 2.299999952316284, DieSides: 35, BaseLevel: 44, MaxLevel: 49, SPCoef: 0.8569999933242798, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -7397,6 +8379,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 688916, SpellID: 11818, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_REFLECT_SPELLS_SCHOOL, DieSides: 1, BaseLevel: 35, PvpMult: 1, Amplitude: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 11903, Name: "Restore Mana", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 35, CategoryCooldownMs: 60000, Category: 4, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 689141, SpellID: 11903, Type: dbcenums.E_ENERGIZE, BasePoints: 699, DieSides: 201, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 11958, Name: "Cold Snap", School: 16, Attr: [17]uint32{0: 0x50000}, SpellLevel: 30, BaseLevel: 30, CooldownMs: 480000, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{1: 4}}, InterruptFlags: 12,
 		Effects: []Effect{
 			{ID: 686514, SpellID: 11958, Type: dbcenums.E_DUMMY, BaseLevel: 30, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -7422,6 +8408,30 @@ var generatedSpells = []Spell{
 	{ID: 12163, Name: "Two-Handed Weapon Specialization", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x400d0}, SpellLevel: 1, EquipClass: 2, EquipSubclass: 354,
 		Effects: []Effect{
 			{ID: 689637, SpellID: 12163, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_PERCENT_DONE, DieSides: 1, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 12174, Name: "Agility", Rank: "Rank 4", School: 8, Attr: [17]uint32{0: 0x10000, 2: 0x100}, SpellLevel: 65, BaseLevel: 65, MaxLevel: 65, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 689887, SpellID: 12174, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 16, DieSides: 1, BaseLevel: 65, MaxLevel: 65, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 12175, Name: "Armor", Rank: "Rank 4", School: 8, Attr: [17]uint32{0: 0x10000, 2: 0x100}, SpellLevel: 55, BaseLevel: 55, MaxLevel: 55, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 690009, SpellID: 12175, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 239, DieSides: 1, BaseLevel: 55, MaxLevel: 55, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 12176, Name: "Intellect", Rank: "Rank 4", School: 8, Attr: [17]uint32{0: 0x10000}, SpellLevel: 60, BaseLevel: 60, MaxLevel: 60, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 689638, SpellID: 12176, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 15, DieSides: 1, BaseLevel: 60, MaxLevel: 60, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 12177, Name: "Spirit", Rank: "Rank 4", School: 8, Attr: [17]uint32{0: 0x10000}, SpellLevel: 55, BaseLevel: 55, MaxLevel: 55, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 689888, SpellID: 12177, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 14, DieSides: 1, BaseLevel: 55, MaxLevel: 55, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 12178, Name: "Stamina", Rank: "Level 4", School: 8, Attr: [17]uint32{0: 0x10000}, SpellLevel: 60, BaseLevel: 60, MaxLevel: 60, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 690087, SpellID: 12178, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 15, DieSides: 1, BaseLevel: 60, MaxLevel: 60, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 12179, Name: "Strength", Rank: "Rank 4", School: 8, Attr: [17]uint32{0: 0x10000, 2: 0x100}, SpellLevel: 65, BaseLevel: 65, MaxLevel: 65, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 689792, SpellID: 12179, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 16, DieSides: 1, BaseLevel: 65, MaxLevel: 65, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
 		}},
 	{ID: 12281, Name: "Sword Specialization", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x1d0, 3: 0x80000}, SpellLevel: 1, DurationMs: -1, ProcChance: 1, ProcFlags: [2]uint32{0: 0x14}, ICDMs: 500, EquipClass: 2, EquipSubclass: 384,
 		Effects: []Effect{
@@ -7654,6 +8664,15 @@ var generatedSpells = []Spell{
 			{ID: 689311, SpellID: 12400, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_PCT_MODIFIER, BasePoints: 9, DieSides: 1, PvpMult: 1, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 12845079, 1: 8}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 689312, SpellID: 12400, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_PCT_MODIFIER, BasePoints: 9, DieSides: 1, SPCoef: 1, PvpMult: 1, Misc: 22, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 4194309}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 12419, Name: "Solid Dynamite", School: 4, Speed: 14, Attr: [17]uint32{0: 0x10000, 1: 0x88}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, MaxRange: 30, DefenseType: 1, PreventionType: 2,
+		Effects: []Effect{
+			{ID: 690339, SpellID: 12419, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 212, DieSides: 75, BaseLevel: 70, PvpMult: 1, RadiusMax: 5, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}},
+	{ID: 12421, Name: "Mithril Frag Bomb", School: 4, Speed: 14, Attr: [17]uint32{0: 0x10000, 1: 0x88}, MaxLevel: 60, CastTimeMs: 1000, DurationMs: 2000, MaxRange: 30, DefenseType: 1, PreventionType: 2, ProcChance: 100, ProcCharges: 2, ProcFlags: [2]uint32{0: 0x100000}, InterruptFlags: 5, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 690340, SpellID: 12421, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 148, DieSides: 53, MaxLevel: 60, PvpMult: 1, RadiusMax: 8, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+			{ID: 690341, SpellID: 12421, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, BasePoints: 1, DieSides: 1, MaxLevel: 60, PvpMult: 1, RadiusMax: 8, ChainAmp: 1, Mechanic: 14, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}},
 	{ID: 12438, Name: "Slow Fall", School: 1, Attr: [17]uint32{0: 0x40010}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 10000,
 		Effects: []Effect{
 			{ID: 690342, SpellID: 12438, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_FEATHER_FALL, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -7795,6 +8814,16 @@ var generatedSpells = []Spell{
 			{ID: 689319, SpellID: 12536, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_PCT_MODIFIER, BasePoints: -1001, DieSides: 1, BaseLevel: 10, PvpMult: 1, Misc: 14, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 549591799}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 870542, SpellID: 12536, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_SPELL_CRIT_CHANCE, BasePoints: -1, DieSides: 1, BaseLevel: 10, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 12543, Name: "Hi-Explosive Bomb", School: 4, Speed: 14, Attr: [17]uint32{0: 0x10000, 1: 0x88}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, DurationMs: 3000, MaxRange: 15, DefenseType: 1, PreventionType: 2, ProcChance: 100, ProcCharges: 2, ProcFlags: [2]uint32{0: 0x100000}, InterruptFlags: 5, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 688206, SpellID: 12543, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 254, DieSides: 91, BaseLevel: 70, PvpMult: 1, RadiusMax: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+			{ID: 688207, SpellID: 12543, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, BasePoints: 2, DieSides: 1, BaseLevel: 70, PvpMult: 1, RadiusMax: 3, ChainAmp: 1, Mechanic: 14, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}},
+	{ID: 12562, Name: "The Big One", School: 4, Speed: 14, Attr: [17]uint32{0: 0x10000, 1: 0x88}, SpellLevel: 47, MaxLevel: 60, CastTimeMs: 3000, DurationMs: 5000, MaxRange: 15, DefenseType: 1, ProcChance: 100, ProcCharges: 2, ProcFlags: [2]uint32{0: 0x100000}, InterruptFlags: 5, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 690258, SpellID: 12562, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 339, DieSides: 121, MaxLevel: 60, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+			{ID: 690259, SpellID: 12562, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, BasePoints: 4, DieSides: 1, MaxLevel: 60, SPCoef: 1, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Mechanic: 14, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}},
 	{ID: 12569, Name: "Permafrost", Rank: "Rank 2", School: 1, Attr: [17]uint32{0: 0x400d0}, SpellLevel: 1, DurationMs: -1, ClassFlags: core.ClassFlags{Family: 3},
 		Effects: []Effect{
 			{ID: 689417, SpellID: 12569, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_FLAT_MODIFIER, BasePoints: 1999, DieSides: 1, PvpMult: 1, Misc: 1, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 1048576}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -7841,6 +8870,10 @@ var generatedSpells = []Spell{
 	{ID: 12606, Name: "Magic Attunement", Rank: "Rank 2", School: 1, Attr: [17]uint32{0: 0x400d0}, SpellLevel: 1, DurationMs: -1, ClassFlags: core.ClassFlags{Family: 3},
 		Effects: []Effect{
 			{ID: 688712, SpellID: 12606, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_PCT_MODIFIER, BasePoints: 49, DieSides: 1, PvpMult: 1, Misc: 8, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 8192}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 12608, Name: "Stealth Detection", School: 2, Attr: [17]uint32{0: 0x40000}, SpellLevel: 40, BaseLevel: 40, DurationMs: 600000, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 690761, SpellID: 12608, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STEALTH_DETECT, BasePoints: 9, DieSides: 1, BaseLevel: 40, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 12654, Name: "Ignite", School: 4, Attr: [17]uint32{0: 0x800000, 1: 0x88, 2: 0x4, 3: 0x30040000, 4: 0x180, 14: 0x4000000}, SpellLevel: 99, BaseLevel: 99, DurationMs: 4000, MaxRange: 50000, DispelType: 1, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 134217728}},
 		Effects: []Effect{
@@ -7977,6 +9010,11 @@ var generatedSpells = []Spell{
 			{ID: 690774, SpellID: 12727, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_BLOCK_PERCENT, BasePoints: 4, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 690775, SpellID: 12727, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BasePoints: -1, DieSides: 1, PvpMult: 1, TriggerID: 23602, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 12735, Name: "Fill the Egg of Hakkar", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 5000, InterruptFlags: 31,
+		Effects: []Effect{
+			{ID: 689491, SpellID: 12735, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		},
+		Reagents: []Reagent{{Item: 10465, Count: 1}, {Item: 10663, Count: 1}}},
 	{ID: 12750, Name: "Anticipation", Rank: "Rank 2", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 1, DurationMs: -1,
 		Effects: []Effect{
 			{ID: 689567, SpellID: 12750, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_SKILL_TALENT, BasePoints: 7, DieSides: 1, PvpMult: 1, Misc: 95, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -8060,6 +9098,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 690357, SpellID: 12800, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BasePoints: -1, DieSides: 1, PvpMult: 1, TriggerID: 12798, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 12802, Name: "Getting Tide Pool Sample #1", School: 1, Attr: [17]uint32{0: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, MaxRange: 10, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 690091, SpellID: 12802, Type: dbcenums.E_CREATE_ITEM, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 12803, Name: "Improved Shield Wall", Rank: "Rank 2", School: 1, Attr: [17]uint32{0: 0x400d0}, SpellLevel: 1, DurationMs: -1, ClassFlags: core.ClassFlags{Family: 4}, ProcHint: core.ProcHintNamedAbility,
 		Effects: []Effect{
 			{ID: 689583, SpellID: 12803, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_FLAT_MODIFIER, BasePoints: 4999, DieSides: 1, PvpMult: 1, Misc: 1, ClassFlags: core.ClassFlags{Family: 4, Mask: [4]uint32{0: 8192}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -8068,9 +9110,21 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 689584, SpellID: 12804, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_FLAT_MODIFIER, BasePoints: 1999, DieSides: 1, PvpMult: 1, Misc: 1, ClassFlags: core.ClassFlags{Family: 4, Mask: [4]uint32{0: 512}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 12805, Name: "Getting Tide Pool Sample #2", School: 1, Attr: [17]uint32{0: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, MaxRange: 10, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 689630, SpellID: 12805, Type: dbcenums.E_CREATE_ITEM, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 12806, Name: "Getting Tide Pool Sample #3", School: 1, Attr: [17]uint32{0: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, MaxRange: 10, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 689391, SpellID: 12806, Type: dbcenums.E_CREATE_ITEM, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 12807, Name: "Improved Disarm", Rank: "Rank 3", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 1, DurationMs: -1, ClassFlags: core.ClassFlags{Family: 4}, ProcHint: core.ProcHintNamedAbility,
 		Effects: []Effect{
 			{ID: 690589, SpellID: 12807, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_FLAT_MODIFIER, BasePoints: 2999, DieSides: 1, PvpMult: 1, Misc: 1, ClassFlags: core.ClassFlags{Family: 4, Mask: [4]uint32{0: 512}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 12808, Name: "Getting Tide Pool Sample #4", School: 1, Attr: [17]uint32{0: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, MaxRange: 10, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 690111, SpellID: 12808, Type: dbcenums.E_CREATE_ITEM, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 12809, Name: "Concussion Blow", School: 1, Attr: [17]uint32{0: 0x50010, 1: 0x8000200, 3: 0x400}, SpellLevel: 30, BaseLevel: 30, DurationMs: 5000, MaxRange: 5, CooldownMs: 45000, StartRecoveryCategory: 133, DefenseType: 2, Mechanic: 12, PreventionType: 2, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 4, Mask: [4]uint32{0: 67108864}}, EquipClass: 2, EquipSubclass: 173555, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -8495,6 +9549,10 @@ var generatedSpells = []Spell{
 			{ID: 690632, SpellID: 13218, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_PCT, BasePoints: -11, DieSides: 1, BaseLevel: 32, PvpMult: 1, Misc: 127, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 			{ID: 870554, SpellID: 13218, Index: 1, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 16, DieSides: 1, BaseLevel: 32, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		}}, // enchantment: ProcChance 30 -- EffectPointsMin of SpellItemEnchantment 703
+	{ID: 13219, Name: "Wound Poison", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x10010, 1: 0x20, 2: 0x2008}, SpellLevel: 32, BaseLevel: 32, CastTimeMs: 3000, ProcChance: 30, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 268435456}}, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 173555, RefIDs: []int32{13218}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 691343, SpellID: 13219, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, BaseLevel: 32, PvpMult: 1, Misc: 703, ChainAmp: 1},
+		}},
 	{ID: 13220, Name: "Wound Poison", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 32, CastTimeMs: 3000, InterruptFlags: 15, RefIDs: []int32{13218}, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 691462, SpellID: 13220, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -8515,6 +9573,18 @@ var generatedSpells = []Spell{
 			{ID: 690183, SpellID: 13224, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_PCT, BasePoints: -11, DieSides: 1, BaseLevel: 56, PvpMult: 1, Misc: 127, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 			{ID: 870557, SpellID: 13224, Index: 1, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 52, DieSides: 1, BaseLevel: 56, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		}}, // enchantment: ProcChance 30 -- EffectPointsMin of SpellItemEnchantment 706
+	{ID: 13225, Name: "Wound Poison", Rank: "Rank 2", School: 1, Attr: [17]uint32{0: 0x10010, 1: 0x20, 2: 0x2008}, SpellLevel: 40, BaseLevel: 40, CastTimeMs: 3000, ProcChance: 30, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 268435456}}, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 173555, RefIDs: []int32{13222}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 690184, SpellID: 13225, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, BaseLevel: 40, PvpMult: 1, Misc: 704, ChainAmp: 1},
+		}},
+	{ID: 13226, Name: "Wound Poison", Rank: "Rank 3", School: 1, Attr: [17]uint32{0: 0x10010, 1: 0x20, 2: 0x2008}, SpellLevel: 48, BaseLevel: 48, CastTimeMs: 3000, ProcChance: 30, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 268435456}}, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 173555, RefIDs: []int32{13223}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 690224, SpellID: 13226, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, BaseLevel: 48, PvpMult: 1, Misc: 705, ChainAmp: 1},
+		}},
+	{ID: 13227, Name: "Wound Poison", Rank: "Rank 4", School: 1, Attr: [17]uint32{0: 0x10010, 1: 0x20, 2: 0x2008}, SpellLevel: 56, BaseLevel: 56, CastTimeMs: 3000, ProcChance: 30, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 268435456}}, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 173555, RefIDs: []int32{13224}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 690612, SpellID: 13227, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, BaseLevel: 56, PvpMult: 1, Misc: 706, ChainAmp: 1},
+		}},
 	{ID: 13228, Name: "Wound Poison II", Rank: "Rank 2", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 40, CastTimeMs: 3000, InterruptFlags: 15, RefIDs: []int32{13222}, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 690826, SpellID: 13228, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -8530,6 +9600,11 @@ var generatedSpells = []Spell{
 			{ID: 690846, SpellID: 13230, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Reagents: []Reagent{{Item: 8923, Count: 1}, {Item: 5173, Count: 1}, {Item: 8925, Count: 1}}},
+	{ID: 13241, Name: "Goblin Sapper Charge", School: 4, SpellLevel: 1, DefenseType: 1,
+		Effects: []Effect{
+			{ID: 691476, SpellID: 13241, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 449, DieSides: 301, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 15}},
+			{ID: 691477, SpellID: 13241, Index: 1, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 374, DieSides: 251, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 13318, Name: "Rend", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 50, BaseLevel: 50, DurationMs: 30000, MaxRange: 5, DefenseType: 2, Mechanic: 15, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 690785, SpellID: 13318, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DAMAGE, BasePoints: 9, DieSides: 1, BaseLevel: 50, PvpMult: 1, PeriodMs: 3000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -8566,6 +9641,13 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 691584, SpellID: 13390, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 14, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 13424, Name: "Faerie Fire", Rank: "Rank 1", School: 8, Attr: [17]uint32{0: 0x10000, 1: 0x18000}, SpellLevel: 18, BaseLevel: 18, DurationMs: 30000, MaxRange: 30, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, InterruptFlags: 8,
+		Effects: []Effect{
+			{ID: 690810, SpellID: 13424, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: -51, DieSides: 1, BaseLevel: 18, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+			{ID: 690811, SpellID: 13424, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DISPEL_IMMUNITY, BasePoints: -1, DieSides: 1, BaseLevel: 18, PvpMult: 1, Misc: 6, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+			{ID: 690812, SpellID: 13424, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DISPEL_IMMUNITY, BasePoints: -1, DieSides: 1, BaseLevel: 18, PvpMult: 1, Misc: 5, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		},
+		Powers: []Power{{Cost: 55}}},
 	{ID: 13481, Name: "Tame Beast", School: 8, Attr: [17]uint32{2: 0x4000000, 3: 0x200}, SpellLevel: 10, BaseLevel: 10, MaxRange: 30, TargetCreatureType: 1,
 		Effects: []Effect{
 			{ID: 690421, SpellID: 13481, Type: dbcenums.E_TAMECREATURE, BasePoints: 9, PPL: 1, DieSides: 1, BaseLevel: 10, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{77, 0}},
@@ -8801,6 +9883,11 @@ var generatedSpells = []Spell{
 	{ID: 13807, Name: "Dagger Specialization", Rank: "Rank 5", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 1, DurationMs: -1, EquipClass: 2, EquipSubclass: 32768, ProcHint: core.ProcHintCrit,
 		Effects: []Effect{
 			{ID: 690434, SpellID: 13807, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_WEAPON_CRIT_PERCENT, BasePoints: 4, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 13808, Name: "M73 Frag Grenade", School: 4, Speed: 14, Attr: [17]uint32{0: 0x10000, 1: 0x88}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 3000, MaxRange: 30, DefenseType: 1, ProcChance: 100, ProcCharges: 2, ProcFlags: [2]uint32{0: 0x100000}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 690435, SpellID: 13808, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 148, DieSides: 53, BaseLevel: 70, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+			{ID: 690436, SpellID: 13808, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, DieSides: 1, BaseLevel: 70, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Mechanic: 14, Target: [2]dbcenums.ImplicitTarget{16, 0}},
 		}},
 	{ID: 13809, Name: "Frost Trap", School: 16, Attr: [17]uint32{0: 0x10000}, SpellLevel: 28, BaseLevel: 28, DurationMs: 60000, CategoryCooldownMs: 30000, GCDMs: 1500, Category: 411, StartRecoveryCategory: 133, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 9, Mask: [4]uint32{0: 128}}, InterruptFlags: 1, RefIDs: []int32{13810},
 		Effects: []Effect{
@@ -9387,6 +10474,11 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 690966, SpellID: 14195, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, PvpMult: 1, TriggerID: 14189, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 14199, Name: "Create Samophlange Manual", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 2000, InterruptFlags: 31,
+		Effects: []Effect{
+			{ID: 692183, SpellID: 14199, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		},
+		Reagents: []Reagent{{Item: 11147, Count: 1}, {Item: 11148, Count: 4}}},
 	{ID: 14201, Name: "Enrage", Rank: "Rank 2", School: 1, Attr: [17]uint32{0: 0x1000000, 4: 0x80080, 5: 0x8}, SpellLevel: 1, BaseLevel: 1, DurationMs: 12000, Category: 21, ProcChance: 100, ProcCharges: 12, ProcFlags: [2]uint32{0: 0x14}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 692103, SpellID: 14201, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_PERCENT_DONE, BasePoints: 9, DieSides: 1, BaseLevel: 1, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -9952,6 +11044,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 691264, SpellID: 14803, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 199, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 14814, Name: "Throw Dark Iron Ale", School: 1, Speed: 30, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 500, DurationMs: 60000, MaxRange: 20,
+		Effects: []Effect{
+			{ID: 691619, SpellID: 14814, Type: dbcenums.E_SUMMON_OBJECT_WILD, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 165578, ChainAmp: 1},
+		}},
 	{ID: 14818, Name: "Divine Spirit", Rank: "Rank 2", School: 2, Attr: [17]uint32{0: 0x10000, 2: 0x80000}, SpellLevel: 40, BaseLevel: 40, MaxLevel: 50, DurationMs: 1800000, MaxRange: 30, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 6, Mask: [4]uint32{0: 32}}, StanceMask: 0x8000000,
 		Effects: []Effect{
 			{ID: 691641, SpellID: 14818, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 22, DieSides: 1, BaseLevel: 40, MaxLevel: 50, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
@@ -10205,11 +11301,19 @@ var generatedSpells = []Spell{
 			{ID: 691780, SpellID: 15208, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 418, PPL: 2.4000000953674316, DieSides: 49, BaseLevel: 56, MaxLevel: 61, SPCoef: 0.7940000295639038, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Cost: 240}}},
+	{ID: 15235, Name: "Crystal Yield", School: 64, Attr: [17]uint32{0: 0x40000}, SpellLevel: 1, BaseLevel: 1, DurationMs: 120000, MaxRange: 30, DefenseType: 1, PreventionType: 2,
+		Effects: []Effect{
+			{ID: 692383, SpellID: 15235, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: -201, DieSides: 1, BaseLevel: 1, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		}},
 	{ID: 15237, Name: "Holy Nova", Rank: "Rank 1", School: 2, Attr: [17]uint32{0: 0x10000, 1: 0x88}, SpellLevel: 20, BaseLevel: 20, MaxLevel: 26, GCDMs: 1500, Category: 431, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 6, Mask: [4]uint32{0: 4194304}}, InterruptFlags: 8, StanceExclude: 0x8000000, RefIDs: []int32{23455}, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 691863, SpellID: 15237, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 27, PPL: 0.20000000298023224, DieSides: 5, BaseLevel: 20, MaxLevel: 26, SPCoef: 0.16099999845027924, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 15}},
 		},
 		Powers: []Power{{Cost: 185}}},
+	{ID: 15239, Name: "Crystal Charge", School: 4, Speed: 14, Attr: [17]uint32{0: 0x10000, 1: 0x88}, SpellLevel: 50, BaseLevel: 50, MaxRange: 15, DefenseType: 1, Mechanic: 12, PreventionType: 2,
+		Effects: []Effect{
+			{ID: 693086, SpellID: 15239, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 382, DieSides: 135, BaseLevel: 50, PvpMult: 1, RadiusMax: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}},
 	{ID: 15250, Name: "Setup", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 5,
 		Effects: []Effect{
 			{ID: 693452, SpellID: 15250, Type: dbcenums.E_328, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -10571,6 +11675,27 @@ var generatedSpells = []Spell{
 			{ID: 693485, SpellID: 15696, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 52, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 870606, SpellID: 15696, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 17, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 15698, Name: "Filling Empty Jar", School: 1, Attr: [17]uint32{0: 0x100, 1: 0x400, 2: 0x1}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 7000, MaxRange: 5, InterruptFlags: 15, ChannelInterrupt: [2]uint32{0: 0x2802},
+		Effects: []Effect{
+			{ID: 689343, SpellID: 15698, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 1}},
+		}},
+	{ID: 15699, Name: "Filling Empty Jar", School: 1, Attr: [17]uint32{0: 0x100, 1: 0x400, 2: 0x1}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 7000, MaxRange: 5, InterruptFlags: 15, ChannelInterrupt: [2]uint32{0: 0x2802},
+		Effects: []Effect{
+			{ID: 690674, SpellID: 15699, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 1}},
+		}},
+	{ID: 15700, Name: "Whipper Root Tuber", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 45, CategoryCooldownMs: 10000, Category: 4, DefenseType: 1, InterruptFlags: 8, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 692328, SpellID: 15700, Type: dbcenums.E_HEAL, BasePoints: 699, DieSides: 201, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 15701, Name: "Night Dragon's Breath", School: 1, Attr: [17]uint32{0: 0x8000000}, SpellLevel: 35, CategoryCooldownMs: 60000, Category: 4, DefenseType: 1, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 692329, SpellID: 15701, Type: dbcenums.E_ENERGIZE, BasePoints: 393, DieSides: 63, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 692330, SpellID: 15701, Index: 1, Type: dbcenums.E_HEAL, BasePoints: 393, DieSides: 63, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 15702, Name: "Filling Empty Jar", School: 1, Attr: [17]uint32{0: 0x100, 1: 0x400, 2: 0x1}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 7000, MaxRange: 5, InterruptFlags: 15, ChannelInterrupt: [2]uint32{0: 0x2802},
+		Effects: []Effect{
+			{ID: 693579, SpellID: 15702, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 1}},
+		}},
 	{ID: 15714, Name: "Increase Spell Dam 22", School: 8, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 693461, SpellID: 15714, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 21, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -10661,6 +11786,12 @@ var generatedSpells = []Spell{
 			{ID: 693073, SpellID: 15821, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: 71, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 693074, SpellID: 15821, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RANGED_ATTACK_POWER, BasePoints: 71, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 15822, Name: "Dreamless Sleep", School: 32, Attr: [17]uint32{0: 0x4110000, 1: 0x40000}, SpellLevel: 40, BaseLevel: 40, DurationMs: 12000, MaxRange: 30, DispelType: 1, Mechanic: 10, ClassFlags: core.ClassFlags{Family: 13}, InterruptFlags: 15, AuraInterrupt: [2]uint32{0: 0x82}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 692683, SpellID: 15822, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, BaseLevel: 40, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 692684, SpellID: 15822, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 299, DieSides: 1, BaseLevel: 40, PvpMult: 1, PeriodMs: 3000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 692685, SpellID: 15822, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_ENERGIZE, BasePoints: 299, DieSides: 1, BaseLevel: 40, PvpMult: 1, PeriodMs: 3000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 15823, Name: "Attack Power 74", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1,
 		Effects: []Effect{
 			{ID: 692705, SpellID: 15823, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: 73, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -10710,6 +11841,14 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 693517, SpellID: 15832, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: 91, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 693518, SpellID: 15832, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RANGED_ATTACK_POWER, BasePoints: 91, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 15851, Name: "Dragonbreath Chili", School: 4, Attr: [17]uint32{1: 0x88, 2: 0x80000000}, SpellLevel: 1, BaseLevel: 1, DefenseType: 1, PreventionType: 1,
+		Effects: []Effect{
+			{ID: 694522, SpellID: 15851, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 60, DieSides: 9, BaseLevel: 1, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{24, 0}},
+		}},
+	{ID: 15852, Name: "Dragonbreath Chili", School: 1, Attr: [17]uint32{0: 0x100, 2: 0x80000000}, BaseLevel: 35, DurationMs: 600000, CategoryCooldownMs: 60000, Category: 11, DefenseType: 1, DispelType: 4, PreventionType: 1, ProcChance: 5, ProcFlags: [2]uint32{0: 0x14}, ICDMs: 10000, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x80},
+		Effects: []Effect{
+			{ID: 694285, SpellID: 15852, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Amplitude: 1, TriggerID: 15851, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 15853, Name: "Lean Wolf Steak", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, InterruptFlags: 15,
 		Effects: []Effect{
@@ -10875,6 +12014,10 @@ var generatedSpells = []Spell{
 			{ID: 693725, SpellID: 16130, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_PCT_MODIFIER, BasePoints: 49, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 8, ClassFlags: core.ClassFlags{Family: 11, Mask: [4]uint32{0: 8}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 693726, SpellID: 16130, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_PCT_MODIFIER, BasePoints: 19, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 6, ClassFlags: core.ClassFlags{Family: 11, Mask: [4]uint32{1: 1}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 16138, Name: "Sharpen Blade V", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 25, CastTimeMs: 3000, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 33219,
+		Effects: []Effect{
+			{ID: 693690, SpellID: 16138, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, PvpMult: 1, Misc: 1643, ChainAmp: 1},
+		}},
 	{ID: 16160, Name: "Call of Flame", Rank: "Rank 2", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ClassFlags: core.ClassFlags{Family: 11},
 		Effects: []Effect{
 			{ID: 693598, SpellID: 16160, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_PCT_MODIFIER, BasePoints: 9, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ClassFlags: core.ClassFlags{Family: 11, Mask: [4]uint32{0: 1073741824}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -10956,6 +12099,11 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 694886, SpellID: 16194, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_FLAT_MODIFIER, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 7, ClassFlags: core.ClassFlags{Family: 11, Mask: [4]uint32{0: 1475}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 16195, Name: "Create Knucklebone Pouch", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 2000,
+		Effects: []Effect{
+			{ID: 693745, SpellID: 16195, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		},
+		Reagents: []Reagent{{Item: 12442, Count: 1}, {Item: 12440, Count: 6}}},
 	{ID: 16196, Name: "Nature's Guidance", Rank: "Rank 2", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ClassFlags: core.ClassFlags{Family: 11},
 		Effects: []Effect{
 			{ID: 692445, SpellID: 16196, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HIT_CHANCE, BasePoints: 1, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ClassFlags: core.ClassFlags{Family: 11, Mask: [4]uint32{0: 64}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -11359,6 +12507,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 693089, SpellID: 16372, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 16375, Name: "Drain Life", School: 32, Attr: [17]uint32{0: 0x10000}, SpellLevel: 45, BaseLevel: 45, MaxRange: 40, DefenseType: 1,
+		Effects: []Effect{
+			{ID: 688169, SpellID: 16375, Type: dbcenums.E_HEALTH_LEECH, BasePoints: 74, DieSides: 51, BaseLevel: 45, SPCoef: 1, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		}},
 	{ID: 16387, Name: "Flametongue Totem", Rank: "Rank 4", School: 4, Attr: [17]uint32{0: 0x10000}, SpellLevel: 58, BaseLevel: 58, DurationMs: 120000, GCDMs: 1000, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 11, Mask: [4]uint32{0: 536870912}}, RefIDs: []int32{15036, 16389},
 		Effects: []Effect{
 			{ID: 694277, SpellID: 16387, Type: dbcenums.E_SUMMON, BasePoints: 4, DieSides: 1, BaseLevel: 58, PvpMult: 1, Misc: 10557, Misc2: 63, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{44, 0}},
@@ -11462,6 +12614,10 @@ var generatedSpells = []Spell{
 			{ID: 692752, SpellID: 16528, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DAMAGE, BasePoints: 9, DieSides: 1, BaseLevel: 60, PvpMult: 1, PeriodMs: 2000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 			{ID: 692753, SpellID: 16528, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_MELEE_HASTE, BasePoints: -12, DieSides: 1, BaseLevel: 60, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		}},
+	{ID: 16537, Name: "Immature Venom Sac", School: 8, Attr: [17]uint32{0: 0x10100}, SpellLevel: 14, BaseLevel: 14, MaxRange: 30, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, InterruptFlags: 8,
+		Effects: []Effect{
+			{ID: 692436, SpellID: 16537, Type: dbcenums.E_DISPEL, DieSides: 1, BaseLevel: 14, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 16538, Name: "One-Handed Weapon Specialization", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 1, EquipClass: 2, EquipSubclass: 41105,
 		Effects: []Effect{
 			{ID: 692437, SpellID: 16538, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_PERCENT_DONE, BasePoints: 1, DieSides: 1, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -11521,6 +12677,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 694328, SpellID: 16582, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_FLAT_MODIFIER, BasePoints: -501, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 10, ClassFlags: core.ClassFlags{Family: 11, Mask: [4]uint32{0: 3}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 16589, Name: "Noggenfogger Elixir", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 5, DefenseType: 1, InterruptFlags: 8,
+		Effects: []Effect{
+			{ID: 694470, SpellID: 16589, Type: dbcenums.E_DUMMY, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 16602, Name: "Shahram", School: 64, Attr: [17]uint32{1: 0x88}, SpellLevel: 60, BaseLevel: 60, DurationMs: -1, DefenseType: 1,
 		Effects: []Effect{
 			{ID: 691643, SpellID: 16602, Type: dbcenums.E_SUMMON, DieSides: 1, BaseLevel: 60, SPCoef: 1, PvpMult: 1, RadiusMax: 3, Misc: 10718, Misc2: 5122, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{32, 0}},
@@ -11532,6 +12692,15 @@ var generatedSpells = []Spell{
 	{ID: 16621, Name: "Self Invulnerability", School: 2, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 3000, ProcChance: 100, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 692452, SpellID: 16621, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DAMAGE_IMMUNITY, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 16622, Name: "Enhance Blunt Weapon V", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 5, CastTimeMs: 3000, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 9264,
+		Effects: []Effect{
+			{ID: 694083, SpellID: 16622, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, PvpMult: 1, Misc: 1703, ChainAmp: 1},
+		}},
+	{ID: 16629, Name: "Attuned Dampener", School: 64, Attr: [17]uint32{0: 0x4000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 2000, DurationMs: 60000, MaxRange: 20, InterruptFlags: 7,
+		Effects: []Effect{
+			{ID: 692646, SpellID: 16629, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_PERCENT_DONE, BasePoints: -26, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 127, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{38, 0}},
+			{ID: 692647, SpellID: 16629, Index: 1, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 1399, DieSides: 401, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{38, 0}},
 		}},
 	{ID: 16638, Name: "Increase Nature Dam 34", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1,
 		Effects: []Effect{
@@ -12050,6 +13219,12 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 695211, SpellID: 17007, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BasePoints: -1, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 17038, Name: "Winterfall Firewater", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x100}, SpellLevel: 48, DurationMs: 1200000, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 694742, SpellID: 17038, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: 34, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 694743, SpellID: 17038, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_SCALE, BasePoints: 24, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 870656, SpellID: 17038, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RANGED_ATTACK_POWER, BasePoints: 34, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 17050, Name: "Improved Mark of the Wild", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ClassFlags: core.ClassFlags{Family: 7},
 		Effects: []Effect{
 			{ID: 694985, SpellID: 17050, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_PCT_MODIFIER, BasePoints: 6, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 8, ClassFlags: core.ClassFlags{Family: 7, Mask: [4]uint32{0: 262144}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -12237,10 +13412,19 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 693278, SpellID: 17124, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_PCT_MODIFIER, BasePoints: -101, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 2, ClassFlags: core.ClassFlags{Family: 7, Mask: [4]uint32{0: 128}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 17133, Name: "Create Pamela's Doll", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1500, InterruptFlags: 31,
+		Effects: []Effect{
+			{ID: 694358, SpellID: 17133, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		},
+		Reagents: []Reagent{{Item: 12886, Count: 1}, {Item: 12887, Count: 1}, {Item: 12888, Count: 1}}},
 	{ID: 17148, Name: "Brain Hacker", School: 1, Attr: [17]uint32{0: 0x50000}, SpellLevel: 1, BaseLevel: 1, DurationMs: 30000, MaxRange: 5, DefenseType: 2, PreventionType: 2, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 694524, SpellID: 17148, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 199, DieSides: 101, BaseLevel: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 			{ID: 694525, SpellID: 17148, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: -26, DieSides: 1, BaseLevel: 1, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		}},
+	{ID: 17161, Name: "Taking Moon Well Sample", School: 1, Attr: [17]uint32{0: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, MaxRange: 10, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 693883, SpellID: 17161, Type: dbcenums.E_CREATE_ITEM, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 17191, Name: "Improved Renew", Rank: "Rank 3", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ClassFlags: core.ClassFlags{Family: 6}, StanceExclude: 0x8000000, ProcHint: core.ProcHintHeals | core.ProcHintNamedAbility,
 		Effects: []Effect{
@@ -12440,6 +13624,11 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 694254, SpellID: 17268, Type: dbcenums.E_LEARN_SPELL, BasePoints: -1, DieSides: 1, BaseLevel: 56, PvpMult: 1, TriggerID: 17261, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{5, 0}},
 		}},
+	{ID: 17271, Name: "Test Fetid Skull", School: 1, Attr: [17]uint32{0: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true,
+		Effects: []Effect{
+			{ID: 692350, SpellID: 17271, Type: dbcenums.E_DUMMY, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		},
+		Reagents: []Reagent{{Item: 13157, Count: 1}}},
 	{ID: 17275, Name: "Heart of the Scale", School: 4, SpellLevel: 50, BaseLevel: 50, DurationMs: 300000,
 		Effects: []Effect{
 			{ID: 694011, SpellID: 17275, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DAMAGE_SHIELD, BasePoints: 19, DieSides: 1, BaseLevel: 50, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -12453,6 +13642,10 @@ var generatedSpells = []Spell{
 	{ID: 17283, Name: "Smokey's Lighter", School: 4, SpellLevel: 60, BaseLevel: 60, DefenseType: 1,
 		Effects: []Effect{
 			{ID: 694143, SpellID: 17283, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 124, DieSides: 1, BaseLevel: 60, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{24, 0}},
+		}},
+	{ID: 17291, Name: "Stratholme Holy Water", School: 2, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 10, TargetCreatureType: 32,
+		Effects: []Effect{
+			{ID: 695686, SpellID: 17291, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 437, DieSides: 125, BaseLevel: 70, PvpMult: 1, RadiusMax: 5, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
 		}},
 	{ID: 17308, Name: "Stun", School: 1, Attr: [17]uint32{0: 0x40000, 1: 0x88}, SpellLevel: 50, BaseLevel: 50, DurationMs: 2000, MaxRange: 5, Category: 32, DefenseType: 1, Mechanic: 12,
 		Effects: []Effect{
@@ -12683,6 +13876,10 @@ var generatedSpells = []Spell{
 			{ID: 696085, SpellID: 17528, Type: dbcenums.E_ENERGIZE, BasePoints: 449, DieSides: 301, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 696086, SpellID: 17528, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 59, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 17530, Name: "Restore Mana", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CategoryCooldownMs: 60000, Category: 4, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 695811, SpellID: 17530, Type: dbcenums.E_ENERGIZE, BasePoints: 899, DieSides: 601, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 17531, Name: "Restore Mana", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CategoryCooldownMs: 60000, Category: 4, ClassFlags: core.ClassFlags{Family: 13},
 		Effects: []Effect{
 			{ID: 695996, SpellID: 17531, Type: dbcenums.E_ENERGIZE, BasePoints: 1349, DieSides: 901, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -12690,6 +13887,16 @@ var generatedSpells = []Spell{
 	{ID: 17534, Name: "Healing Potion", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 45, CategoryCooldownMs: 10000, Category: 4, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13}, InterruptFlags: 8, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 695962, SpellID: 17534, Type: dbcenums.E_HEAL, BasePoints: 1049, DieSides: 701, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 17535, Name: "Elixir of the Sages", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 3600000, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 695964, SpellID: 17535, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 17, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 695965, SpellID: 17535, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 17, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 17537, Name: "Elixir of Brute Force", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x100}, SpellLevel: 47, DurationMs: 3600000, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 695528, SpellID: 17537, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 17, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 695529, SpellID: 17537, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 17, DieSides: 1, SPCoef: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 17538, Name: "Elixir of the Mongoose", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x100}, SpellLevel: 47, DurationMs: 3600000, ClassFlags: core.ClassFlags{Family: 13}, ProcHint: core.ProcHintCrit,
 		Effects: []Effect{
@@ -12699,6 +13906,40 @@ var generatedSpells = []Spell{
 	{ID: 17539, Name: "Greater Arcane Elixir", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 3600000, CategoryCooldownMs: 1000, Category: 99, ClassFlags: core.ClassFlags{Family: 13},
 		Effects: []Effect{
 			{ID: 695533, SpellID: 17539, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 34, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 17540, Name: "Greater Stoneshield", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 120000, CategoryCooldownMs: 60000, Category: 28, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 695497, SpellID: 17540, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 1999, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 17543, Name: "Fire Protection", School: 4, Attr: [17]uint32{0: 0x28000000}, BaseLevel: 35, DurationMs: 120000, CategoryCooldownMs: 1000, Category: 99, DefenseType: 1, DispelType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 695013, SpellID: 17543, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_SCHOOL_ABSORB, BasePoints: 1949, DieSides: 1301, BaseLevel: 35, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 17544, Name: "Frost Protection", School: 16, Attr: [17]uint32{0: 0x28000000}, BaseLevel: 40, DurationMs: 120000, CategoryCooldownMs: 1000, Category: 99, DefenseType: 1, DispelType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 695498, SpellID: 17544, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_SCHOOL_ABSORB, BasePoints: 1949, DieSides: 1301, BaseLevel: 40, PvpMult: 1, Misc: 16, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 17545, Name: "Holy Protection", Rank: "Rank 6", School: 2, Attr: [17]uint32{0: 0x28000000}, BaseLevel: 40, DurationMs: 120000, CategoryCooldownMs: 1000, Category: 99, DefenseType: 1, DispelType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 696162, SpellID: 17545, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_SCHOOL_ABSORB, BasePoints: 1949, DieSides: 1301, BaseLevel: 40, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 17546, Name: "Nature Protection", School: 8, Attr: [17]uint32{0: 0x28000000}, BaseLevel: 40, DurationMs: 120000, CategoryCooldownMs: 1000, Category: 99, DefenseType: 1, DispelType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 696163, SpellID: 17546, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_SCHOOL_ABSORB, BasePoints: 1949, DieSides: 1301, BaseLevel: 40, PvpMult: 1, Misc: 8, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 17548, Name: "Shadow Protection", School: 32, Attr: [17]uint32{0: 0x28000000}, BaseLevel: 40, DurationMs: 120000, CategoryCooldownMs: 1000, Category: 99, DefenseType: 1, DispelType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 695846, SpellID: 17548, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_SCHOOL_ABSORB, BasePoints: 1949, DieSides: 1301, BaseLevel: 40, PvpMult: 1, Misc: 32, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 17549, Name: "Arcane Protection", School: 4, Attr: [17]uint32{0: 0x28000000}, BaseLevel: 35, DurationMs: 120000, CategoryCooldownMs: 1000, Category: 99, DefenseType: 1, DispelType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 695847, SpellID: 17549, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_SCHOOL_ABSORB, BasePoints: 1949, DieSides: 1301, BaseLevel: 35, PvpMult: 1, Misc: 64, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 17550, Name: "Purification", School: 1, Attr: [17]uint32{0: 0x8000000}, BaseLevel: 57, MaxLevel: 57, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 695848, SpellID: 17550, Type: dbcenums.E_DISPEL, DieSides: 1, BaseLevel: 57, MaxLevel: 57, SPCoef: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 695849, SpellID: 17550, Index: 1, Type: dbcenums.E_DISPEL, DieSides: 1, BaseLevel: 57, MaxLevel: 57, SPCoef: 1, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 695850, SpellID: 17550, Index: 2, Type: dbcenums.E_DISPEL, DieSides: 1, BaseLevel: 57, MaxLevel: 57, SPCoef: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 17567, Name: "Summon Blood Parrot", School: 1, Attr: [17]uint32{0: 0x110}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, DurationMs: -1, InterruptFlags: 31,
 		Effects: []Effect{
@@ -12711,6 +13952,12 @@ var generatedSpells = []Spell{
 	{ID: 17623, Name: "Visions of the Past", School: 1, Attr: [17]uint32{0: 0x9000100, 1: 0x20}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, RequiredAreas: 6585,
 		Effects: []Effect{
 			{ID: 696040, SpellID: 17623, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INVISIBILITY_DETECT, BasePoints: 999, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 17624, Name: "Petrification", School: 8, Attr: [17]uint32{0: 0x24040000, 1: 0x8000, 2: 0x80000000, 3: 0x2000}, SpellLevel: 4, BaseLevel: 4, DurationMs: 60000, GCDMs: 1500, Category: 37, StartRecoveryCategory: 133, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 696041, SpellID: 17624, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, BasePoints: -1, DieSides: 1, BaseLevel: 4, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 696042, SpellID: 17624, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_SCHOOL_IMMUNITY, BasePoints: -1, DieSides: 1, BaseLevel: 4, PvpMult: 1, Misc: 127, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 696043, SpellID: 17624, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_UNATTACKABLE, BaseLevel: 4, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 17625, Name: "Unholy Aura", School: 1, Attr: [17]uint32{0: 0x8050140, 1: 0x10000000}, BaseLevel: 50, DurationMs: -1, StartRecoveryCategory: 133, DefenseType: 1,
 		Effects: []Effect{
@@ -12732,6 +13979,10 @@ var generatedSpells = []Spell{
 	{ID: 17629, Name: "Chromatic Resistance", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x101, 3: 0x100000}, SpellLevel: 20, DurationMs: 7200000, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 695014, SpellID: 17629, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 24, DieSides: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 17639, Name: "Wail of the Banshee", School: 32, SpellLevel: 60, BaseLevel: 60, CastTimeMs: 2000, DurationMs: 12000, MaxRange: 30, DefenseType: 1, DispelType: 2,
+		Effects: []Effect{
+			{ID: 696019, SpellID: 17639, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HIT_CHANCE, BasePoints: -11, DieSides: 1, BaseLevel: 60, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		}},
 	{ID: 17668, Name: "Ramstein's Lightning Bolts", School: 8, Attr: [17]uint32{0: 0x180, 1: 0x10000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 1000, RefIDs: []int32{17669},
 		Effects: []Effect{
@@ -13448,6 +14699,11 @@ var generatedSpells = []Spell{
 			{ID: 693942, SpellID: 18067, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_MELEE_ATTACK_POWER_VERSUS, BasePoints: 44, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 693943, SpellID: 18067, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RANGED_ATTACK_POWER_VERSUS, BasePoints: 44, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 18071, Name: "Enriched Manna Biscuit", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 55, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{25695, 25696}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 695380, SpellID: 18071, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 55, SPCoef: 1, PvpMult: 1, TriggerID: 25695, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 695381, SpellID: 18071, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 55, SPCoef: 1, PvpMult: 1, TriggerID: 25696, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 18073, Name: "Pyroclasm", Rank: "Rank 2", School: 4, Attr: [17]uint32{0: 0x1d0, 3: 0x4000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 100, ProcFlags: [2]uint32{0: 0x240000}, ClassFlags: core.ClassFlags{Family: 5}, RefIDs: []int32{18093}, ProcChanceSource: ProcChancePPM,
 		Effects: []Effect{
 			{ID: 696406, SpellID: 18073, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_OVERRIDE_CLASS_SCRIPTS, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 2189, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 64, 1: 128}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -13519,6 +14775,15 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 694809, SpellID: 18123, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BaseLevel: 70, SPCoef: 1, PvpMult: 1, TriggerID: 18118, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 18124, Name: "Blessed Sunfruit", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 55, DurationMs: 27000, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{18125}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 694825, SpellID: 18124, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 357, DieSides: 1, BaseLevel: 55, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 694826, SpellID: 18124, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, DieSides: 1, BaseLevel: 55, SPCoef: 1, PvpMult: 1, TriggerID: 18125, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 18125, Name: "Blessed Sunfruit", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x80000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 600000, GCDMs: 1500, ClassFlags: core.ClassFlags{Family: 6}, InterruptFlags: 8, StanceMask: 0x8000000,
+		Effects: []Effect{
+			{ID: 694827, SpellID: 18125, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 9, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 18126, Name: "Improved Firebolt", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ClassFlags: core.ClassFlags{Family: 5}, ProcHint: core.ProcHintNamedAbility,
 		Effects: []Effect{
 			{ID: 695599, SpellID: 18126, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_FLAT_MODIFIER, BasePoints: -251, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 10, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 4096}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -13573,6 +14838,15 @@ var generatedSpells = []Spell{
 			{ID: 695344, SpellID: 18138, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 109, DieSides: 31, BaseLevel: 30, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Cost: 40}}},
+	{ID: 18140, Name: "Blessed Sunfruit Juice", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 55, BaseLevel: 55, DurationMs: 30000, CategoryCooldownMs: 60000, Category: 59, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{18141},
+		Effects: []Effect{
+			{ID: 695159, SpellID: 18140, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 734, DieSides: 1, BaseLevel: 55, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 695160, SpellID: 18140, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, DieSides: 1, BaseLevel: 55, SPCoef: 1, PvpMult: 1, TriggerID: 18141, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 18141, Name: "Blessed Sunfruit Juice", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x80000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 600000, GCDMs: 1500, StartRecoveryCategory: 133, ClassFlags: core.ClassFlags{Family: 6}, InterruptFlags: 8, StanceMask: 0x8000000,
+		Effects: []Effect{
+			{ID: 695161, SpellID: 18141, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 9, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 18174, Name: "Suppression", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ClassFlags: core.ClassFlags{Family: 5}, ProcHint: core.ProcHintNamedAbility,
 		Effects: []Effect{
 			{ID: 695760, SpellID: 18174, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_FLAT_MODIFIER, BasePoints: 1, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 16, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 2152252442, 1: 3867}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -13613,9 +14887,21 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 692741, SpellID: 18185, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 15, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 18191, Name: "Increased Stamina", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 16, DurationMs: 600000, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 696798, SpellID: 18191, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 9, DieSides: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 18192, Name: "Increased Agility", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 16, DurationMs: 600000, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 696799, SpellID: 18192, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 9, DieSides: 1, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 18193, Name: "Increased Spirit", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 16, DurationMs: 600000, ClassFlags: core.ClassFlags{Family: 13},
 		Effects: []Effect{
 			{ID: 696931, SpellID: 18193, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 9, DieSides: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 18194, Name: "Mana Regeneration", School: 1, Attr: [17]uint32{0: 0x28000000, 1: 0x400, 8: 0x1000}, SpellLevel: 16, DurationMs: 600000, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 696932, SpellID: 18194, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 7, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 18196, Name: "Increased Defense", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1,
 		Effects: []Effect{
@@ -13658,11 +14944,45 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 694816, SpellID: 18220, Type: dbcenums.E_POWER_DRAIN, BasePoints: 304, DieSides: 1, BaseLevel: 40, MaxLevel: 50, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{5, 0}},
 		}},
+	{ID: 18222, Name: "Health Regeneration", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 16, DurationMs: 600000, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 696002, SpellID: 18222, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 5, DieSides: 1, PvpMult: 1, PeriodMs: 5000, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 18223, Name: "Curse of Exhaustion", School: 32, Attr: [17]uint32{0: 0x10000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 12000, MaxRange: 30, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 2, Mechanic: 11, PreventionType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 4194304}}, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 695149, SpellID: 18223, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DECREASE_SPEED, BasePoints: -31, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{CostPct: 6}}},
+	{ID: 18229, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100, 2: 0x80000000}, BaseLevel: 35, DurationMs: 27000, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{18191}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 693923, SpellID: 18229, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 161, DieSides: 1, BaseLevel: 35, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 693924, SpellID: 18229, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 35, SPCoef: 1, PvpMult: 1, TriggerID: 18191, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 18230, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100, 2: 0x80000000}, BaseLevel: 35, DurationMs: 27000, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{18192}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 694428, SpellID: 18230, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 161, DieSides: 1, BaseLevel: 35, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 694429, SpellID: 18230, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BaseLevel: 35, SPCoef: 1, PvpMult: 1, PeriodMs: 10000, TriggerID: 18192, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 18231, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100, 2: 0x80000000}, BaseLevel: 35, DurationMs: 27000, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{18193}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 695673, SpellID: 18231, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 161, DieSides: 1, BaseLevel: 35, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 695674, SpellID: 18231, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 35, SPCoef: 1, PvpMult: 1, TriggerID: 18193, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 18232, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100, 2: 0x80000000}, BaseLevel: 35, DurationMs: 27000, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 695073, SpellID: 18232, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 161, DieSides: 1, BaseLevel: 35, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 695074, SpellID: 18232, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 35, SPCoef: 1, PvpMult: 1, TriggerID: 18222, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 18233, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100, 2: 0x80000000}, BaseLevel: 35, DurationMs: 27000, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{18194}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 695144, SpellID: 18233, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 161, DieSides: 1, BaseLevel: 35, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 695145, SpellID: 18233, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 35, SPCoef: 1, PvpMult: 1, TriggerID: 18194, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 18234, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 55, DurationMs: 30000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{18191}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 694703, SpellID: 18234, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 719, DieSides: 1, BaseLevel: 55, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 694704, SpellID: 18234, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 55, SPCoef: 1, PvpMult: 1, TriggerID: 18191, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 18238, Name: "Spotted Yellowtail", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, InterruptFlags: 15,
 		Effects: []Effect{
 			{ID: 696352, SpellID: 18238, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -13967,6 +15287,14 @@ var generatedSpells = []Spell{
 			{ID: 696956, SpellID: 18562, Type: dbcenums.E_HEAL, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
 		},
 		Powers: []Power{{CostPct: 16}}},
+	{ID: 18608, Name: "First Aid", Rank: "Rank 9", School: 1, Attr: [17]uint32{0: 0x10, 1: 0x4044}, BaseLevel: 35, MaxLevel: 43, DurationMs: 8000, MaxRange: 15, Mechanic: 16, AuraInterrupt: [2]uint32{0: 0x2}, ChannelInterrupt: [2]uint32{0: 0x3c0e},
+		Effects: []Effect{
+			{ID: 696676, SpellID: 18608, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 169, DieSides: 1, BaseLevel: 35, MaxLevel: 43, PvpMult: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 18610, Name: "First Aid", Rank: "Rank 10", School: 1, Attr: [17]uint32{0: 0x10, 1: 0x4044}, BaseLevel: 35, MaxLevel: 43, DurationMs: 8000, MaxRange: 15, Mechanic: 16, AuraInterrupt: [2]uint32{0: 0x2}, ChannelInterrupt: [2]uint32{0: 0x3c0e},
+		Effects: []Effect{
+			{ID: 697093, SpellID: 18610, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 249, DieSides: 1, BaseLevel: 35, MaxLevel: 43, PvpMult: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
 	{ID: 18629, Name: "Runecloth Bandage", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, InterruptFlags: 15,
 		Effects: []Effect{
 			{ID: 695416, SpellID: 18629, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -14307,6 +15635,11 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 693602, SpellID: 18829, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_PCT_MODIFIER, BasePoints: 9, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 22, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 1024}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 18832, Name: "Lily Root", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 50, BaseLevel: 50, CategoryCooldownMs: 10000, Category: 4, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13}, InterruptFlags: 8, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 695927, SpellID: 18832, Type: dbcenums.E_HEAL, BasePoints: 524, DieSides: 151, BaseLevel: 50, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 695928, SpellID: 18832, Index: 1, Type: dbcenums.E_ENERGIZE, BasePoints: 524, DieSides: 151, BaseLevel: 50, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 18833, Name: "Firebolt", School: 4, SpellLevel: 30, BaseLevel: 30, MaxRange: 30, CategoryCooldownMs: 8000, GCDMs: 1500, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 3},
 		Effects: []Effect{
 			{ID: 696289, SpellID: 18833, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 74, DieSides: 31, BaseLevel: 30, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -14454,6 +15787,11 @@ var generatedSpells = []Spell{
 	{ID: 19185, Name: "Entrapment", School: 1, Attr: [17]uint32{0: 0x8000000, 1: 0x88, 2: 0x10000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 4000, MaxRange: 50000, DefenseType: 1, DispelType: 1, Mechanic: 7,
 		Effects: []Effect{
 			{ID: 696396, SpellID: 19185, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ROOT, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		}},
+	{ID: 19199, Name: "Tea with Sugar", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 55, CategoryCooldownMs: 10000, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13}, InterruptFlags: 8, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 694971, SpellID: 19199, Type: dbcenums.E_HEAL, BasePoints: 1049, DieSides: 701, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 694972, SpellID: 19199, Index: 1, Type: dbcenums.E_ENERGIZE, BasePoints: 1049, DieSides: 701, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 19228, Name: "Improved Wing Clip", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 7, ProcFlags: [2]uint32{0: 0x15550}, ClassFlags: core.ClassFlags{Family: 9}, RefIDs: []int32{19229}, ProcHint: core.ProcHintNamedAbility,
 		Effects: []Effect{
@@ -14777,6 +16115,10 @@ var generatedSpells = []Spell{
 			{ID: 697469, SpellID: 19312, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BasePoints: 115, DieSides: 1, BaseLevel: 60, SPCoef: 0.2669999897480011, PvpMult: 1, TriggerID: 28376, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Powers: []Power{{Cost: 250}}},
+	{ID: 19363, Name: "Summon Mechanical Yeti", School: 1, SpellLevel: 60, BaseLevel: 60, DurationMs: 600000,
+		Effects: []Effect{
+			{ID: 697433, SpellID: 19363, Type: dbcenums.E_SUMMON, DieSides: 1, BaseLevel: 60, PvpMult: 1, Misc: 12257, Misc2: 5122, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{32, 0}},
+		}},
 	{ID: 19370, Name: "Killer Instinct", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcHint: core.ProcHintCrit,
 		Effects: []Effect{
 			{ID: 695614, SpellID: 19370, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_WEAPON_CRIT_PERCENT, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -15314,12 +16656,24 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 697070, SpellID: 19638, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 19, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 19646, Name: "Silver Skeleton Key", School: 1, Attr: [17]uint32{0: 0x10}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 5000, MaxRange: 5, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 698125, SpellID: 19646, Type: dbcenums.E_OPEN_LOCK, BasePoints: 24, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{26, 0}},
+		}},
 	{ID: 19647, Name: "Spell Lock", Rank: "Rank 2", School: 32, Attr: [17]uint32{0: 0x40000}, SpellLevel: 52, BaseLevel: 52, DurationMs: 6000, MaxRange: 30, CategoryCooldownMs: 24000, GCDMs: 1500, Category: 88, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 5}, InterruptFlags: 8, RefIDs: []int32{24259}, ProcHint: core.ProcHintCastTrigger,
 		Effects: []Effect{
 			{ID: 697408, SpellID: 19647, Type: dbcenums.E_INTERRUPT_CAST, BasePoints: -1, DieSides: 1, BaseLevel: 52, PvpMult: 1, ChainAmp: 1, Mechanic: 26, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 			{ID: 697409, SpellID: 19647, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 52, PvpMult: 1, TriggerID: 24259, ChainAmp: 1, Mechanic: 9, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Cost: 200}}},
+	{ID: 19649, Name: "Golden Skeleton Key", School: 1, Attr: [17]uint32{0: 0x10}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 5000, MaxRange: 5, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 697411, SpellID: 19649, Type: dbcenums.E_OPEN_LOCK, BasePoints: 124, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{26, 0}},
+		}},
+	{ID: 19651, Name: "Truesilver Skeleton Key", School: 1, Attr: [17]uint32{0: 0x10}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 5000, MaxRange: 5, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 697210, SpellID: 19651, Type: dbcenums.E_OPEN_LOCK, BasePoints: 199, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{26, 0}},
+		}},
 	{ID: 19652, Name: "Tainted Blood Effect", Rank: "Rank 2", School: 32, Attr: [17]uint32{1: 0x400}, SpellLevel: 40, BaseLevel: 40, DurationMs: 10000, DefenseType: 1, DispelType: 1, MaxStack: 5, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 696736, SpellID: 19652, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: -24, DieSides: 1, BaseLevel: 40, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -15356,6 +16710,31 @@ var generatedSpells = []Spell{
 			{ID: 697854, SpellID: 19675, Type: dbcenums.E_INTERRUPT_CAST, BaseLevel: 20, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Mechanic: 26, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Type: 1}}},
+	{ID: 19705, Name: "Well Fed", School: 1, Attr: [17]uint32{0: 0x8000000, 2: 0x80000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 900000,
+		Effects: []Effect{
+			{ID: 696520, SpellID: 19705, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 1, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 696521, SpellID: 19705, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 1, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 19706, Name: "Well Fed", School: 1, Attr: [17]uint32{0: 0x8000000, 2: 0x80000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 900000,
+		Effects: []Effect{
+			{ID: 697527, SpellID: 19706, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 3, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 697528, SpellID: 19706, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 3, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 19708, Name: "Well Fed", School: 1, Attr: [17]uint32{0: 0x8000000, 2: 0x80000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 900000,
+		Effects: []Effect{
+			{ID: 696522, SpellID: 19708, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 5, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 696523, SpellID: 19708, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 5, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 19709, Name: "Well Fed", School: 1, Attr: [17]uint32{0: 0x8000000, 2: 0x80000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 900000,
+		Effects: []Effect{
+			{ID: 697498, SpellID: 19709, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 7, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 697499, SpellID: 19709, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 7, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 19710, Name: "Well Fed", School: 1, Attr: [17]uint32{0: 0x8000000, 2: 0x80000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 900000,
+		Effects: []Effect{
+			{ID: 696440, SpellID: 19710, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 11, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 696441, SpellID: 19710, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 11, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 19711, Name: "Well Fed", School: 1, Attr: [17]uint32{0: 0x8000000, 2: 0x80000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 900000,
 		Effects: []Effect{
 			{ID: 696524, SpellID: 19711, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 13, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -15427,6 +16806,16 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 696667, SpellID: 19755, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: -11, DieSides: 1, BaseLevel: 60, PvpMult: 1, Misc: -1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		}},
+	{ID: 19769, Name: "Thorium Grenade", School: 4, Speed: 25, Attr: [17]uint32{0: 0x10000, 1: 0x88}, MaxLevel: 67, CastTimeMs: 1000, DurationMs: 3000, MaxRange: 45, DefenseType: 1, ProcChance: 100, ProcCharges: 2, ProcFlags: [2]uint32{0: 0x100000}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 697287, SpellID: 19769, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 299, DieSides: 201, MaxLevel: 67, PvpMult: 1, RadiusMax: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+			{ID: 697288, SpellID: 19769, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, BasePoints: 2, DieSides: 1, MaxLevel: 67, SPCoef: 1, PvpMult: 1, RadiusMax: 3, ChainAmp: 1, Mechanic: 14, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}},
+	{ID: 19784, Name: "Dark Iron Bomb", School: 4, Speed: 14, Attr: [17]uint32{0: 0x10000, 1: 0x88}, MaxLevel: 73, CastTimeMs: 1000, DurationMs: 4000, MaxRange: 15, DefenseType: 1, PreventionType: 2, ProcChance: 100, ProcCharges: 2, ProcFlags: [2]uint32{0: 0x100000}, InterruptFlags: 5, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 697802, SpellID: 19784, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 224, DieSides: 451, MaxLevel: 73, PvpMult: 1, RadiusMax: 5, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+			{ID: 697803, SpellID: 19784, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, BasePoints: 2, DieSides: 1, MaxLevel: 73, PvpMult: 1, RadiusMax: 5, ChainAmp: 1, Mechanic: 14, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}},
 	{ID: 19801, Name: "Tranquilizing Shot", School: 8, Speed: 40, Attr: [17]uint32{0: 0x10002, 2: 0x20000}, SpellLevel: 60, BaseLevel: 60, CastTimeMs: -1000000, MaxRange: 35, CooldownMs: 20000, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 3, PreventionType: 2, ClassFlags: core.ClassFlags{Family: 9, Mask: [4]uint32{0: 65536}}, EquipClass: 2, EquipSubclass: 262156,
 		Effects: []Effect{
 			{ID: 695766, SpellID: 19801, Type: dbcenums.E_DISPEL, DieSides: 1, BaseLevel: 60, SPCoef: 1, PvpMult: 1, Misc: 9, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -15435,6 +16824,11 @@ var generatedSpells = []Spell{
 	{ID: 19804, Name: "Arcanite Dragonling", School: 1, Attr: [17]uint32{0: 0x80}, SpellLevel: 40, DurationMs: 60000, CooldownMs: 300000, CategoryCooldownMs: 60000, Category: 94,
 		Effects: []Effect{
 			{ID: 695767, SpellID: 19804, Type: dbcenums.E_SUMMON, DieSides: 1, PvpMult: 1, Amplitude: 1000, Misc: 12473, Misc2: 5122, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{18, 0}},
+		}},
+	{ID: 19821, Name: "Arcane Bomb", School: 64, Speed: 14, Attr: [17]uint32{0: 0x10000, 1: 0x88}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1500, DurationMs: 5000, MaxRange: 15, DefenseType: 1, DispelType: 1, Mechanic: 9, PreventionType: 2, ProcChance: 100, InterruptFlags: 5, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 696220, SpellID: 19821, Type: dbcenums.E_POWER_BURN, BasePoints: 674, DieSides: 451, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Amplitude: 0.5, RadiusMax: 5, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+			{ID: 696221, SpellID: 19821, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_SILENCE, BasePoints: 4, DieSides: 1, BaseLevel: 70, PvpMult: 1, RadiusMax: 5, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
 		}},
 	{ID: 19834, Name: "Blessing of Might", Rank: "Rank 2", School: 2, Attr: [17]uint32{0: 0x50000}, SpellLevel: 12, BaseLevel: 12, DurationMs: 600000, MaxRange: 30, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 10, Mask: [4]uint32{0: 268435458}},
 		Effects: []Effect{
@@ -16849,6 +18243,14 @@ var generatedSpells = []Spell{
 			{ID: 696172, SpellID: 20662, Type: dbcenums.E_DUMMY, BasePoints: 599, DieSides: 1, BaseLevel: 56, SPCoef: 1, PvpMult: 1, ChainAmp: 1.5, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Type: 1, Cost: 150}}},
+	{ID: 20707, Name: "Soulstone Resurrection", School: 32, Attr: [17]uint32{1: 0x20400, 2: 0x80008, 3: 0x100}, SpellLevel: 18, BaseLevel: 18, CastTimeMs: 3000, DurationMs: 1800000, MaxRange: 30, PreventionType: 1, InterruptFlags: 15, StanceMask: 0x80000000, RefIDs: []int32{3026}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 698784, SpellID: 20707, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 18, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{57, 0}},
+		}},
+	{ID: 20709, Name: "Arcanite Skeleton Key", School: 1, Attr: [17]uint32{0: 0x10}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 5000, MaxRange: 5, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 698786, SpellID: 20709, Type: dbcenums.E_OPEN_LOCK, BasePoints: 299, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{26, 0}},
+		}},
 	{ID: 20711, Name: "Spirit of Redemption", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 30, BaseLevel: 30, DurationMs: -1, RefIDs: []int32{27827}, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 697744, SpellID: 20711, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 30, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -16932,6 +18334,22 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 696628, SpellID: 20761, Type: dbcenums.E_SELF_RESURRECT, BasePoints: -2201, DieSides: 1, SPCoef: 1, PvpMult: 1, Misc: 2800, ChainAmp: 1},
 		}},
+	{ID: 20762, Name: "Soulstone Resurrection", School: 32, Attr: [17]uint32{1: 0x20400, 2: 0x80008, 3: 0x100}, SpellLevel: 30, BaseLevel: 30, CastTimeMs: 3000, DurationMs: 1800000, MaxRange: 30, PreventionType: 1, InterruptFlags: 15, StanceMask: 0x80000000, RefIDs: []int32{20758}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 698370, SpellID: 20762, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 30, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{57, 0}},
+		}},
+	{ID: 20763, Name: "Soulstone Resurrection", School: 32, Attr: [17]uint32{1: 0x20400, 2: 0x80008, 3: 0x100}, SpellLevel: 40, BaseLevel: 40, CastTimeMs: 3000, DurationMs: 1800000, MaxRange: 30, PreventionType: 1, InterruptFlags: 15, StanceMask: 0x80000000, RefIDs: []int32{20759}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 698371, SpellID: 20763, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 40, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{57, 0}},
+		}},
+	{ID: 20764, Name: "Soulstone Resurrection", School: 32, Attr: [17]uint32{1: 0x20400, 2: 0x80008, 3: 0x100}, SpellLevel: 50, BaseLevel: 50, CastTimeMs: 3000, DurationMs: 1800000, MaxRange: 30, PreventionType: 1, InterruptFlags: 15, StanceMask: 0x80000000, RefIDs: []int32{20760}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 699287, SpellID: 20764, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 50, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{57, 0}},
+		}},
+	{ID: 20765, Name: "Soulstone Resurrection", School: 32, Attr: [17]uint32{1: 0x20400, 2: 0x80008, 3: 0x100}, SpellLevel: 60, BaseLevel: 60, CastTimeMs: 3000, DurationMs: 1800000, MaxRange: 30, PreventionType: 1, InterruptFlags: 15, StanceMask: 0x80000000, RefIDs: []int32{20761}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 699288, SpellID: 20765, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 60, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{57, 0}},
+		}},
 	{ID: 20770, Name: "Resurrection", Rank: "Rank 5", School: 2, Attr: [17]uint32{0: 0x10010000, 1: 0x20000}, SpellLevel: 58, BaseLevel: 58, CastTimeMs: 10000, MaxRange: 30, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 6, Mask: [4]uint32{0: 1073741824}}, InterruptFlags: 15, StanceExclude: 0x8000000, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 697076, SpellID: 20770, Type: dbcenums.E_329, BasePoints: 749, DieSides: 1, BaseLevel: 58, SPCoef: 1, PvpMult: 1, Misc: 1000, ChainAmp: 1},
@@ -16973,6 +18391,11 @@ var generatedSpells = []Spell{
 	{ID: 20864, Name: "Mace Specialization", Rank: "Racial Passive", School: 1, Attr: [17]uint32{0: 0x50}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, EquipClass: 2, EquipSubclass: 48,
 		Effects: []Effect{
 			{ID: 698313, SpellID: 20864, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_EXPERTISE, BasePoints: 4, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 20875, Name: "Rumsey Rum", School: 1, SpellLevel: 1, BaseLevel: 1, CastTimeMs: 1000, DurationMs: 900000, DefenseType: 1,
+		Effects: []Effect{
+			{ID: 699839, SpellID: 20875, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 9, DieSides: 1, BaseLevel: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 699840, SpellID: 20875, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 1, PvpMult: 1, TriggerID: 11009, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 20882, Name: "Subjugate Demon", School: 32, Attr: [17]uint32{0: 0x10000, 2: 0x4}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 300000, MaxRange: 100, Mechanic: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 2048}}, TargetCreatureType: 4, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -17220,6 +18643,12 @@ var generatedSpells = []Spell{
 			{ID: 696340, SpellID: 21144, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Reagents: []Reagent{{Item: 6889, Count: 1}, {Item: 1179, Count: 1}, {Item: 17196, Count: 1}, {Item: 17194, Count: 1}}},
+	{ID: 21149, Name: "Egg Nog", School: 1, Attr: [17]uint32{0: 0x18000100, 2: 0x80000000}, BaseLevel: 5, DurationMs: 18000, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{19705}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 698375, SpellID: 21149, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 16, DieSides: 1, BaseLevel: 5, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 698376, SpellID: 21149, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, DieSides: 1, BaseLevel: 5, SPCoef: 1, PvpMult: 1, PeriodMs: 10000, TriggerID: 19705, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 698377, SpellID: 21149, Index: 2, Type: dbcenums.E_INEBRIATE, BasePoints: 9, DieSides: 1, BaseLevel: 5, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 21151, Name: "Gutgore Ripper", School: 32, Attr: [17]uint32{0: 0x10000}, SpellLevel: 60, BaseLevel: 60, DurationMs: 30000, MaxRange: 30, DefenseType: 1, DispelType: 2, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 698378, SpellID: 21151, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 74, DieSides: 1, BaseLevel: 60, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -17351,6 +18780,22 @@ var generatedSpells = []Spell{
 	{ID: 21366, Name: "Increased Mana Regen", School: 64, Attr: [17]uint32{0: 0x1c0, 8: 0x1000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1,
 		Effects: []Effect{
 			{ID: 699516, SpellID: 21366, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 10, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 21393, Name: "Healing Draught", School: 1, Attr: [17]uint32{0: 0x28000000, 3: 0x800}, SpellLevel: 35, CategoryCooldownMs: 10000, Category: 4, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13}, InterruptFlags: 8, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 698910, SpellID: 21393, Type: dbcenums.E_HEAL, BasePoints: 979, DieSides: 281, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 21394, Name: "Healing Draught", School: 1, Attr: [17]uint32{0: 0x28000000, 3: 0x800}, SpellLevel: 45, CategoryCooldownMs: 10000, Category: 4, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13}, InterruptFlags: 8, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 698530, SpellID: 21394, Type: dbcenums.E_HEAL, BasePoints: 559, DieSides: 161, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 21395, Name: "Restore Mana", School: 1, Attr: [17]uint32{0: 0x28000000, 3: 0x800}, SpellLevel: 35, CategoryCooldownMs: 60000, Category: 4, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 698531, SpellID: 21395, Type: dbcenums.E_ENERGIZE, BasePoints: 979, DieSides: 281, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 21396, Name: "Restore Mana", School: 1, Attr: [17]uint32{0: 0x28000000, 3: 0x800}, SpellLevel: 35, CategoryCooldownMs: 60000, Category: 4, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 698926, SpellID: 21396, Type: dbcenums.E_ENERGIZE, BasePoints: 559, DieSides: 161, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 21407, Name: "Increased Defense", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1,
 		Effects: []Effect{
@@ -17669,6 +19114,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 699871, SpellID: 21899, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_PCT_MODIFIER, BasePoints: 4, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 20, ClassFlags: core.ClassFlags{Family: 11, Mask: [4]uint32{0: 256}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 21920, Name: "Frost Power", School: 16, Attr: [17]uint32{0: 0x28000000}, BaseLevel: 25, DurationMs: 1800000, CategoryCooldownMs: 1000, Category: 99, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 699668, SpellID: 21920, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 14, DieSides: 1, BaseLevel: 25, PvpMult: 1, Misc: 16, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 21921, Name: "Demonic Ally", School: 1, Attr: [17]uint32{0: 0x100, 2: 0x84}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 4000, MaxRange: 100,
 		Effects: []Effect{
 			{ID: 699361, SpellID: 21921, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 19, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{5, 0}},
@@ -17695,6 +19144,11 @@ var generatedSpells = []Spell{
 	{ID: 21928, Name: "Nature's Ally", School: 1, Attr: [17]uint32{0: 0x40}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, RefIDs: []int32{21927},
 		Effects: []Effect{
 			{ID: 698905, SpellID: 21928, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BaseLevel: 70, SPCoef: 1, PvpMult: 1, PeriodMs: 3000, TriggerID: 21927, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 21955, Name: "Razorlash Root", School: 8, BaseLevel: 50, DurationMs: 10000, AuraInterrupt: [2]uint32{0: 0x2}, ChannelInterrupt: [2]uint32{0: 0x3c0e}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 699301, SpellID: 21955, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 59, DieSides: 1, BaseLevel: 50, PvpMult: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 699302, SpellID: 21955, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_ENERGIZE, BasePoints: 59, DieSides: 1, BaseLevel: 50, PvpMult: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 21956, Name: "Physical Protection", School: 2, Attr: [17]uint32{0: 0x28000000}, BaseLevel: 20, DurationMs: 10000, CategoryCooldownMs: 1000, Category: 99, DefenseType: 1, DispelType: 1,
 		Effects: []Effect{
@@ -17816,6 +19270,20 @@ var generatedSpells = []Spell{
 			{ID: 699637, SpellID: 22729, Type: dbcenums.E_ENERGIZE, BasePoints: 1439, DieSides: 321, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 699638, SpellID: 22729, Index: 1, Type: dbcenums.E_HEAL, BasePoints: 1439, DieSides: 321, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 22730, Name: "Increased Intellect", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 16, DurationMs: 600000, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 700608, SpellID: 22730, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 9, DieSides: 1, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 22731, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 55, DurationMs: 27000, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{18191}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 701047, SpellID: 22731, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 357, DieSides: 1, BaseLevel: 55, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 701048, SpellID: 22731, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 55, SPCoef: 1, PvpMult: 1, TriggerID: 22730, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 22734, Name: "Drink", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 65, BaseLevel: 65, DurationMs: 30000, CategoryCooldownMs: 60000, Category: 59, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080},
+		Effects: []Effect{
+			{ID: 700593, SpellID: 22734, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: -1, DieSides: 1, BaseLevel: 65, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 870847, SpellID: 22734, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DUMMY, BasePoints: 699, DieSides: 1, BaseLevel: 65, PvpMult: 1, PeriodMs: 2200, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 22738, Name: "Intercept Cooldown Reduction", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x1c0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ClassFlags: core.ClassFlags{Family: 4}, ProcHint: core.ProcHintNamedAbility,
 		Effects: []Effect{
 			{ID: 699728, SpellID: 22738, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_FLAT_MODIFIER, BasePoints: -5001, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 11, ClassFlags: core.ClassFlags{Family: 4, Mask: [4]uint32{0: 1073741824}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -17824,6 +19292,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 699704, SpellID: 22748, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 54, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 870848, SpellID: 22748, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 18, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 22756, Name: "Sharpen Weapon - Critical", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 5, CastTimeMs: 3000, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 42483, ProcHint: core.ProcHintCrit,
+		Effects: []Effect{
+			{ID: 700528, SpellID: 22756, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, PvpMult: 1, Misc: 2506, ChainAmp: 1},
 		}},
 	{ID: 22761, Name: "Runn Tum Tuber Surprise", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, InterruptFlags: 15,
 		Effects: []Effect{
@@ -17850,6 +19322,21 @@ var generatedSpells = []Spell{
 			{ID: 699868, SpellID: 22783, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_MANA_REGEN_INTERRUPT, BasePoints: 29, DieSides: 1, BaseLevel: 58, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Powers: []Power{{Cost: 490}}},
+	{ID: 22789, Name: "Gordok Green Grog", School: 1, SpellLevel: 1, BaseLevel: 1, CastTimeMs: 1000, DurationMs: 900000, DefenseType: 1,
+		Effects: []Effect{
+			{ID: 699490, SpellID: 22789, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 9, DieSides: 1, BaseLevel: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 699491, SpellID: 22789, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 1, PvpMult: 1, TriggerID: 11009, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 22790, Name: "Kreeg's Stout Beatdown", School: 1, Attr: [17]uint32{2: 0x100}, SpellLevel: 1, BaseLevel: 1, CastTimeMs: 1000, DurationMs: 900000, DefenseType: 1,
+		Effects: []Effect{
+			{ID: 699492, SpellID: 22790, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 24, DieSides: 1, BaseLevel: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 699493, SpellID: 22790, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: -6, DieSides: 1, BaseLevel: 1, SPCoef: 1, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 699494, SpellID: 22790, Index: 2, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 1, SPCoef: 1, PvpMult: 1, TriggerID: 11009, ChainAmp: 1},
+		}},
+	{ID: 22792, Name: "Plant Thornling", School: 1, Attr: [17]uint32{0: 0x10}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 60000, MaxRange: 20,
+		Effects: []Effect{
+			{ID: 699272, SpellID: 22792, Type: dbcenums.E_SUMMON, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Amplitude: 1e+11, RadiusMax: 3, Misc: 14362, Misc2: 5122, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{47, 0}},
+		}},
 	{ID: 22801, Name: "Ghost Wolf Speed", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x1c0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ClassFlags: core.ClassFlags{Family: 11}, ProcHint: core.ProcHintNamedAbility,
 		Effects: []Effect{
 			{ID: 699284, SpellID: 22801, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BasePoints: 14, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 12, ClassFlags: core.ClassFlags{Family: 11, Mask: [4]uint32{0: 2048}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -17857,6 +19344,10 @@ var generatedSpells = []Spell{
 	{ID: 22804, Name: "Shaman Shock Crit Bonus", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x1c0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ClassFlags: core.ClassFlags{Family: 11}, ProcHint: core.ProcHintCrit,
 		Effects: []Effect{
 			{ID: 699285, SpellID: 22804, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_FLAT_MODIFIER, BasePoints: 1, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 7, ClassFlags: core.ClassFlags{Family: 11, Mask: [4]uint32{0: 2416967680}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 22807, Name: "Greater Water Breathing", School: 8, Attr: [17]uint32{0: 0x28010000, 1: 0x20}, SpellLevel: 18, BaseLevel: 18, DurationMs: 3600000, CategoryCooldownMs: 1000, Category: 99, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 696225, SpellID: 22807, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_WATER_BREATHING, BasePoints: -1, DieSides: 1, BaseLevel: 18, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 22812, Name: "Barkskin", School: 8, Attr: [17]uint32{0: 0x10000, 5: 0x20008}, SpellLevel: 44, BaseLevel: 44, DurationMs: 12000, CooldownMs: 60000, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 7, Mask: [4]uint32{1: 262144}}, InterruptFlags: 8, ProcHint: core.ProcHintCastTrigger | core.ProcHintDamage,
 		Effects: []Effect{
@@ -17931,6 +19422,14 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 699507, SpellID: 22959, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_PERCENT_TAKEN, BasePoints: 2, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		}},
+	{ID: 23000, Name: "Ez-Thro Dynamite", School: 4, Speed: 14, Attr: [17]uint32{0: 0x10000, 1: 0x88}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, MaxRange: 30, DefenseType: 1, PreventionType: 2,
+		Effects: []Effect{
+			{ID: 699309, SpellID: 23000, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 212, DieSides: 75, BaseLevel: 70, PvpMult: 1, RadiusMax: 5, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}},
+	{ID: 23008, Name: "Powerful Seaforium Charge", School: 1, Attr: [17]uint32{0: 0x810}, SpellLevel: 40, CastTimeMs: 5000, MaxRange: 5, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 700734, SpellID: 23008, Type: dbcenums.E_OPEN_LOCK, BasePoints: 299, DieSides: 1, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{26, 0}},
+		}},
 	{ID: 23025, Name: "Blink Cooldown Reduction", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x1c0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ClassFlags: core.ClassFlags{Family: 3}, ProcHint: core.ProcHintNamedAbility,
 		Effects: []Effect{
 			{ID: 699379, SpellID: 23025, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_FLAT_MODIFIER, BasePoints: -2001, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 11, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 65536}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -17941,6 +19440,18 @@ var generatedSpells = []Spell{
 		},
 		Powers:   []Power{{Cost: 1500}},
 		Reagents: []Reagent{{Item: 17020, Count: 1}}},
+	{ID: 23033, Name: "Battle Standard", School: 1, Attr: [17]uint32{0: 0x140, 2: 0x4}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, MaxRange: 100,
+		Effects: []Effect{
+			{ID: 700651, SpellID: 23033, Type: dbcenums.E_APPLY_AREA_AURA_PARTY, Aura: dbcenums.A_MOD_INCREASE_HEALTH_PERCENT, BasePoints: 14, DieSides: 1, BaseLevel: 70, PvpMult: 1, RadiusMax: 45, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 23034, Name: "Battle Standard", School: 1, Attr: [17]uint32{0: 0x10000, 3: 0x800}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 120000, ClassFlags: core.ClassFlags{Family: 9}, RefIDs: []int32{23033}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 700100, SpellID: 23034, Type: dbcenums.E_SUMMON, BasePoints: 1499, DieSides: 1, BaseLevel: 70, PvpMult: 1, RadiusMax: 1, Misc: 14465, Misc2: 121, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{47, 0}},
+		}},
+	{ID: 23035, Name: "Battle Standard", School: 1, Attr: [17]uint32{0: 0x10000, 3: 0x800}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 120000, ClassFlags: core.ClassFlags{Family: 9}, RefIDs: []int32{23033}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 700135, SpellID: 23035, Type: dbcenums.E_SUMMON, BasePoints: 1499, DieSides: 1, BaseLevel: 70, PvpMult: 1, RadiusMax: 1, Misc: 14466, Misc2: 121, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{47, 0}},
+		}},
 	{ID: 23037, Name: "Mana Shield Absorb Increase", School: 1, Attr: [17]uint32{0: 0x1c0}, SpellLevel: 1, DurationMs: -1, ClassFlags: core.ClassFlags{Family: 3},
 		Effects: []Effect{
 			{ID: 700268, SpellID: 23037, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_FLAT_MODIFIER, BasePoints: 284, DieSides: 1, PvpMult: 1, Misc: 8, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 32768}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -17978,6 +19489,14 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 700628, SpellID: 23049, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_FLAT_MODIFIER, BasePoints: 2999, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 1, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 64}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 23063, Name: "Dense Dynamite", School: 4, Speed: 14, Attr: [17]uint32{0: 0x10000, 1: 0x88}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, MaxRange: 30, DefenseType: 1, PreventionType: 2,
+		Effects: []Effect{
+			{ID: 701044, SpellID: 23063, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 339, DieSides: 121, BaseLevel: 70, PvpMult: 1, RadiusMax: 5, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}},
+	{ID: 23065, Name: "Throw Rock", School: 1, Speed: 12, Attr: [17]uint32{1: 0x80000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 40,
+		Effects: []Effect{
+			{ID: 695002, SpellID: 23065, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
 	{ID: 23099, Name: "Dash", Rank: "Rank 1", School: 1, Attr: [17]uint32{1: 0x20}, SpellLevel: 30, BaseLevel: 30, DurationMs: 15000, CategoryCooldownMs: 30000, GCDMs: 1500, Category: 44, StartRecoveryCategory: 133,
 		Effects: []Effect{
 			{ID: 700355, SpellID: 23099, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INCREASE_SPEED, BasePoints: 39, DieSides: 1, BaseLevel: 30, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -18012,6 +19531,10 @@ var generatedSpells = []Spell{
 	{ID: 23132, Name: "Shadow Reflector", School: 32, Attr: [17]uint32{3: 0x4000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 5000,
 		Effects: []Effect{
 			{ID: 700324, SpellID: 23132, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_REFLECT_SPELLS_SCHOOL, BasePoints: 99, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Amplitude: 1, Misc: 32, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 23135, Name: "Heavy Leather Ball", School: 1, Speed: 16, Attr: [17]uint32{1: 0x80000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 40,
+		Effects: []Effect{
+			{ID: 700658, SpellID: 23135, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
 		}},
 	{ID: 23145, Name: "Dive", Rank: "Rank 1", School: 1, SpellLevel: 30, BaseLevel: 30, DurationMs: 15000, CategoryCooldownMs: 30000, GCDMs: 1500, Category: 44, StartRecoveryCategory: 133,
 		Effects: []Effect{
@@ -18126,6 +19649,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 700146, SpellID: 23302, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_FLAT_MODIFIER, BasePoints: -10001, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 11, ClassFlags: core.ClassFlags{Family: 10, Mask: [4]uint32{0: 2048}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 23396, Name: "Restoration", Rank: "Rank 1", School: 2, Attr: [17]uint32{0: 0x8000000}, SpellLevel: 42, BaseLevel: 42, MaxRange: 30, StartRecoveryCategory: 4, DefenseType: 1, DispelType: 1, ClassFlags: core.ClassFlags{Family: 13}, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 699921, SpellID: 23396, Type: dbcenums.E_DISPEL, DieSides: 1, BaseLevel: 42, PvpMult: 1, Misc: 7, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 23454, Name: "Stun", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 50, BaseLevel: 50, DurationMs: 1000, MaxRange: 5, Category: 32, Mechanic: 12,
 		Effects: []Effect{
 			{ID: 699451, SpellID: 23454, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, DieSides: 1, BaseLevel: 50, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -18141,6 +19668,46 @@ var generatedSpells = []Spell{
 	{ID: 23459, Name: "Holy Nova", Rank: "Rank 3", School: 2, Attr: [17]uint32{0: 0x10000}, SpellLevel: 36, BaseLevel: 36, MaxLevel: 42, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 6, Mask: [4]uint32{0: 134217728}}, StanceExclude: 0x8000000,
 		Effects: []Effect{
 			{ID: 699236, SpellID: 23459, Type: dbcenums.E_HEAL, BasePoints: 120, PPL: 0.6000000238418579, DieSides: 19, BaseLevel: 36, MaxLevel: 42, SPCoef: 0.16099999845027924, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{20, 0}},
+		}},
+	{ID: 23468, Name: "Minor Healthstone", School: 1, SpellLevel: 10, Category: 30, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 65536}},
+		Effects: []Effect{
+			{ID: 701167, SpellID: 23468, Type: dbcenums.E_HEAL, BasePoints: 109, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 23469, Name: "Minor Healthstone", School: 1, SpellLevel: 10, Category: 30, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 65536}},
+		Effects: []Effect{
+			{ID: 701410, SpellID: 23469, Type: dbcenums.E_HEAL, BasePoints: 119, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 23470, Name: "Lesser Healthstone", School: 1, SpellLevel: 22, Category: 30, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 65536}},
+		Effects: []Effect{
+			{ID: 701168, SpellID: 23470, Type: dbcenums.E_HEAL, BasePoints: 274, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 23471, Name: "Lesser Healthstone", School: 1, SpellLevel: 22, Category: 30, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 65536}},
+		Effects: []Effect{
+			{ID: 701411, SpellID: 23471, Type: dbcenums.E_HEAL, BasePoints: 299, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 23472, Name: "Healthstone", School: 1, SpellLevel: 34, Category: 30, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 65536}},
+		Effects: []Effect{
+			{ID: 701235, SpellID: 23472, Type: dbcenums.E_HEAL, BasePoints: 549, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 23473, Name: "Healthstone", School: 1, SpellLevel: 34, Category: 30, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 65536}},
+		Effects: []Effect{
+			{ID: 701236, SpellID: 23473, Type: dbcenums.E_HEAL, BasePoints: 599, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 23474, Name: "Greater Healthstone", School: 1, SpellLevel: 46, Category: 30, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 65536}},
+		Effects: []Effect{
+			{ID: 701058, SpellID: 23474, Type: dbcenums.E_HEAL, BasePoints: 879, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 23475, Name: "Greater Healthstone", School: 1, SpellLevel: 46, Category: 30, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 65536}},
+		Effects: []Effect{
+			{ID: 701230, SpellID: 23475, Type: dbcenums.E_HEAL, BasePoints: 959, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 23476, Name: "Major Healthstone", School: 1, SpellLevel: 58, Category: 30, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 65536}},
+		Effects: []Effect{
+			{ID: 701059, SpellID: 23476, Type: dbcenums.E_HEAL, BasePoints: 1319, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 23477, Name: "Major Healthstone", School: 1, SpellLevel: 58, Category: 30, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 65536}},
+		Effects: []Effect{
+			{ID: 701060, SpellID: 23477, Type: dbcenums.E_HEAL, BasePoints: 1439, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 23480, Name: "Increase Fire Dam 10", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 2097152}},
 		Effects: []Effect{
@@ -18165,6 +19732,29 @@ var generatedSpells = []Spell{
 	{ID: 23516, Name: "Block Value 27", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1,
 		Effects: []Effect{
 			{ID: 701164, SpellID: 23516, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_SHIELD_BLOCKVALUE, BasePoints: 26, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 23538, Name: "Battle Standard", School: 1, Attr: [17]uint32{0: 0x10000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 120000, ClassFlags: core.ClassFlags{Family: 9}, RequiredAreas: 6589, RefIDs: []int32{23576}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 701408, SpellID: 23538, Type: dbcenums.E_SUMMON, BasePoints: 1499, DieSides: 1, BaseLevel: 70, PvpMult: 1, RadiusMax: 1, Misc: 14751, Misc2: 121, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{47, 0}},
+		}},
+	{ID: 23539, Name: "Battle Standard", School: 1, Attr: [17]uint32{0: 0x10000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 120000, ClassFlags: core.ClassFlags{Family: 9}, RequiredAreas: 6589, RefIDs: []int32{23574}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 701409, SpellID: 23539, Type: dbcenums.E_SUMMON, BasePoints: 1499, DieSides: 1, BaseLevel: 70, PvpMult: 1, RadiusMax: 1, Misc: 14752, Misc2: 121, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{47, 0}},
+		}},
+	{ID: 23540, Name: "Warsong Gulch Enriched Ration", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 55, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RequiredAreas: 6588, RefIDs: []int32{25695, 25696}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 701417, SpellID: 23540, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 55, SPCoef: 1, PvpMult: 1, TriggerID: 25695, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 701418, SpellID: 23540, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 55, SPCoef: 1, PvpMult: 1, TriggerID: 25696, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 23541, Name: "Warsong Gulch Iron Ration", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 45, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RequiredAreas: 6588, RefIDs: []int32{26474, 26475}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 701065, SpellID: 23541, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 45, SPCoef: 1, PvpMult: 1, TriggerID: 26474, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 701066, SpellID: 23541, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 45, SPCoef: 1, PvpMult: 1, TriggerID: 26475, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 23542, Name: "Warsong Gulch Field Ration", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 35, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RequiredAreas: 6588, RefIDs: []int32{26472, 26473}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 701815, SpellID: 23542, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 35, SPCoef: 1, PvpMult: 1, TriggerID: 26472, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 701816, SpellID: 23542, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 35, SPCoef: 1, PvpMult: 1, TriggerID: 26473, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 23544, Name: "Healing Circle", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true,
 		Effects: []Effect{
@@ -18258,6 +19848,18 @@ var generatedSpells = []Spell{
 			{ID: 699251, SpellID: 23566, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_PCT_MODIFIER, BasePoints: 14, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ClassFlags: core.ClassFlags{Family: 9, Mask: [4]uint32{0: 12288}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 699252, SpellID: 23566, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_PCT_MODIFIER, BasePoints: 14, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 22, ClassFlags: core.ClassFlags{Family: 9, Mask: [4]uint32{0: 8192}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 23567, Name: "First Aid", Rank: "Rank 10", School: 1, Attr: [17]uint32{0: 0x10, 1: 0x4044}, BaseLevel: 35, MaxLevel: 43, DurationMs: 8000, MaxRange: 15, Mechanic: 16, AuraInterrupt: [2]uint32{0: 0x2}, ChannelInterrupt: [2]uint32{0: 0x3c0e}, RequiredAreas: 6588,
+		Effects: []Effect{
+			{ID: 701146, SpellID: 23567, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 249, DieSides: 1, BaseLevel: 35, MaxLevel: 43, PvpMult: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 23568, Name: "First Aid", Rank: "Rank 8", School: 1, Attr: [17]uint32{0: 0x10, 1: 0x4044}, BaseLevel: 35, MaxLevel: 43, DurationMs: 8000, MaxRange: 15, Mechanic: 16, AuraInterrupt: [2]uint32{0: 0x2}, ChannelInterrupt: [2]uint32{0: 0x3c0e}, RequiredAreas: 6588,
+		Effects: []Effect{
+			{ID: 698808, SpellID: 23568, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 137, DieSides: 1, BaseLevel: 35, MaxLevel: 43, PvpMult: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 23569, Name: "First Aid", Rank: "Rank 6", School: 1, Attr: [17]uint32{0: 0x10, 1: 0x4044}, BaseLevel: 35, MaxLevel: 43, DurationMs: 8000, MaxRange: 15, Mechanic: 16, AuraInterrupt: [2]uint32{0: 0x2}, ChannelInterrupt: [2]uint32{0: 0x3c0e}, RequiredAreas: 6588,
+		Effects: []Effect{
+			{ID: 699944, SpellID: 23569, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 79, DieSides: 1, BaseLevel: 35, MaxLevel: 43, PvpMult: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
 	{ID: 23570, Name: "Increased Critical Spell", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcHint: core.ProcHintCrit,
 		Effects: []Effect{
 			{ID: 699253, SpellID: 23570, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 41, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1024, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -18270,9 +19872,17 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 701158, SpellID: 23573, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_FLAT_MODIFIER, BasePoints: 2, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 17, ClassFlags: core.ClassFlags{Family: 11, Mask: [4]uint32{0: 64}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 23574, Name: "Battle Standard", School: 1, Attr: [17]uint32{0: 0x140, 2: 0x4}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, MaxRange: 100,
+		Effects: []Effect{
+			{ID: 701159, SpellID: 23574, Type: dbcenums.E_APPLY_AREA_AURA_PARTY, Aura: dbcenums.A_MOD_DAMAGE_PERCENT_DONE, BasePoints: 9, DieSides: 1, BaseLevel: 70, PvpMult: 1, RadiusMax: 45, Misc: 127, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 23575, Name: "Water Shield", School: 8, Attr: [17]uint32{0: 0x29040000, 2: 0x30000000, 3: 0x10000, 4: 0x80}, SpellLevel: 62, BaseLevel: 62, MaxLevel: 66, ClassFlags: core.ClassFlags{Family: 11, Mask: [4]uint32{1: 32}},
 		Effects: []Effect{
 			{ID: 701160, SpellID: 23575, Type: dbcenums.E_ENERGIZE, BasePoints: 169, PPL: 3, DieSides: 1, BaseLevel: 62, MaxLevel: 66, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 23576, Name: "Battle Standard", School: 1, Attr: [17]uint32{0: 0x140, 2: 0x4}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, MaxRange: 100,
+		Effects: []Effect{
+			{ID: 701161, SpellID: 23576, Type: dbcenums.E_APPLY_AREA_AURA_PARTY, Aura: dbcenums.A_MOD_DAMAGE_PERCENT_DONE, BasePoints: 9, DieSides: 1, BaseLevel: 70, PvpMult: 1, RadiusMax: 45, Misc: 127, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 23577, Name: "Expose Weakness", School: 64, Attr: [17]uint32{2: 0x4}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 7000, MaxRange: 50000, DefenseType: 3, DispelType: 1, PreventionType: 2,
 		Effects: []Effect{
@@ -18354,6 +19964,10 @@ var generatedSpells = []Spell{
 			{ID: 701234, SpellID: 23605, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_PERCENT_TAKEN, BasePoints: 14, DieSides: 1, BaseLevel: 60, MaxLevel: 60, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Type: 3}}},
+	{ID: 23645, Name: "Hourglass Sand", School: 64, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true,
+		Effects: []Effect{
+			{ID: 700134, SpellID: 23645, Type: dbcenums.E_DUMMY, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 23682, Name: "Heroism", School: 2, SpellLevel: 50, BaseLevel: 50, StartRecoveryCategory: 133, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 701084, SpellID: 23682, Type: dbcenums.E_HEAL, BasePoints: 119, DieSides: 61, BaseLevel: 50, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -18386,6 +20000,11 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 700000, SpellID: 23691, Type: dbcenums.E_ENERGIZE, BasePoints: 99, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 23692, Name: "Alterac Manna Biscuit", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 55, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{26260, 26261}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 701413, SpellID: 23692, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 55, SPCoef: 1, PvpMult: 1, TriggerID: 26260, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 701414, SpellID: 23692, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 55, SPCoef: 1, PvpMult: 1, TriggerID: 26261, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 23694, Name: "Improved Hamstring", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 5000, MaxRange: 50000, Mechanic: 7, PreventionType: 2,
 		Effects: []Effect{
 			{ID: 701145, SpellID: 23694, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ROOT, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -18393,6 +20012,19 @@ var generatedSpells = []Spell{
 	{ID: 23695, Name: "Improved Hamstring", Rank: "Rank 3", School: 1, Attr: [17]uint32{0: 0x1d0, 3: 0x80000}, SpellLevel: 1, DurationMs: -1, ProcChance: 15, ProcFlags: [2]uint32{0: 0x15550}, ClassFlags: core.ClassFlags{Family: 4}, RefIDs: []int32{23694}, ProcHint: core.ProcHintNamedAbility,
 		Effects: []Effect{
 			{ID: 700047, SpellID: 23695, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BasePoints: -1, DieSides: 1, PvpMult: 1, TriggerID: 23694, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		}},
+	{ID: 23696, Name: "First Aid", Rank: "Rank 10", School: 1, Attr: [17]uint32{0: 0x10, 1: 0x4044}, BaseLevel: 35, MaxLevel: 43, DurationMs: 8000, MaxRange: 15, Mechanic: 16, AuraInterrupt: [2]uint32{0: 0x2}, ChannelInterrupt: [2]uint32{0: 0x3c0e}, RequiredAreas: 6589,
+		Effects: []Effect{
+			{ID: 700092, SpellID: 23696, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 249, DieSides: 1, BaseLevel: 35, MaxLevel: 43, PvpMult: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 23697, Name: "Alterac Spring Water", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x80000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 600000, GCDMs: 1500, StartRecoveryCategory: 133, ClassFlags: core.ClassFlags{Family: 6}, InterruptFlags: 8,
+		Effects: []Effect{
+			{ID: 700034, SpellID: 23697, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 9, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 23698, Name: "Alterac Spring Water", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 65, BaseLevel: 65, DurationMs: 30000, CategoryCooldownMs: 60000, Category: 59, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{18141},
+		Effects: []Effect{
+			{ID: 700182, SpellID: 23698, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 734, DieSides: 1, BaseLevel: 65, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 700183, SpellID: 23698, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, DieSides: 1, BaseLevel: 65, SPCoef: 1, PvpMult: 1, TriggerID: 23697, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 23700, Name: "Twisting Nether", School: 1, Attr: [17]uint32{0: 0x800000, 1: 0x400}, SpellLevel: 1,
 		Effects: []Effect{
@@ -18503,6 +20135,10 @@ var generatedSpells = []Spell{
 	{ID: 23785, Name: "Master Demonologist", School: 32, Attr: [17]uint32{0: 0x200001c0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, RefIDs: []int32{23759, 23760, 23761, 35702},
 		Effects: []Effect{
 			{ID: 701002, SpellID: 23785, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 23786, Name: "Powerful Anti-Venom", School: 8, Attr: [17]uint32{0: 0x10000, 1: 0x8000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 30, CategoryCooldownMs: 1000, Category: 99, DefenseType: 1, InterruptFlags: 9,
+		Effects: []Effect{
+			{ID: 701817, SpellID: 23786, Type: dbcenums.E_DISPEL, BasePoints: 3, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
 		}},
 	{ID: 23787, Name: "Powerful Anti-Venom", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, InterruptFlags: 15,
 		Effects: []Effect{
@@ -18708,6 +20344,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 695437, SpellID: 23992, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 29, DieSides: 1, BaseLevel: 20, SPCoef: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 24005, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 55, DurationMs: 25000, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 700255, SpellID: 24005, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_OBS_MOD_HEALTH, BasePoints: 1, DieSides: 1, BaseLevel: 55, PvpMult: 1, Amplitude: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 24090, Name: "Minor Movement Speed", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1,
 		Effects: []Effect{
 			{ID: 702356, SpellID: 24090, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INCREASE_SPEED, BasePoints: 7, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -18872,6 +20512,10 @@ var generatedSpells = []Spell{
 			{ID: 701431, SpellID: 24347, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_WATER_BREATHING, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 701432, SpellID: 24347, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INCREASE_SWIM_SPEED, BasePoints: 24, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 24355, Name: "Drink", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 55, DurationMs: 30000, CategoryCooldownMs: 60000, Category: 59, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080},
+		Effects: []Effect{
+			{ID: 700852, SpellID: 24355, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_OBS_MOD_POWER, BasePoints: 1, DieSides: 1, BaseLevel: 55, PvpMult: 1, Amplitude: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 24360, Name: "Greater Dreamless Sleep", School: 32, Attr: [17]uint32{0: 0x4110000, 1: 0x40000}, SpellLevel: 55, BaseLevel: 55, DurationMs: 12000, MaxRange: 30, DispelType: 1, Mechanic: 10, ClassFlags: core.ClassFlags{Family: 13}, InterruptFlags: 15, AuraInterrupt: [2]uint32{0: 0x82}, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 701179, SpellID: 24360, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, BaseLevel: 55, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -18881,6 +20525,30 @@ var generatedSpells = []Spell{
 	{ID: 24361, Name: "Regeneration", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x100}, SpellLevel: 27, BaseLevel: 27, MaxLevel: 30, DurationMs: 3600000, CategoryCooldownMs: 60000, Category: 4, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13}, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 699991, SpellID: 24361, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALTH_REGEN_IN_COMBAT, BasePoints: 19, DieSides: 1, BaseLevel: 27, MaxLevel: 30, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 24363, Name: "Mana Regeneration", School: 1, Attr: [17]uint32{0: 0x28000100, 1: 0x400, 2: 0x100, 8: 0x1000}, SpellLevel: 45, BaseLevel: 45, DurationMs: 3600000, CategoryCooldownMs: 60000, Category: 4, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 701257, SpellID: 24363, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 11, DieSides: 1, BaseLevel: 45, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 24364, Name: "Living Free Action", School: 1, Attr: [17]uint32{0: 0x28000000, 1: 0x8000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 5000, CategoryCooldownMs: 60000, Category: 4, DispelType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 701258, SpellID: 24364, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MECHANIC_IMMUNITY, BaseLevel: 70, PvpMult: 1, Misc: 11, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 701259, SpellID: 24364, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MECHANIC_IMMUNITY, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 7, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 701260, SpellID: 24364, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MECHANIC_IMMUNITY, BaseLevel: 70, PvpMult: 1, Misc: 12, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 24382, Name: "Spirit of Zanza", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x100}, SpellLevel: 15, DurationMs: 7200000, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 701184, SpellID: 24382, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 24, DieSides: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 701185, SpellID: 24382, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 24, DieSides: 1, SPCoef: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 24383, Name: "Swiftness of Zanza", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x100}, SpellLevel: 15, DurationMs: 7200000, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 701429, SpellID: 24383, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INCREASE_SPEED, BasePoints: 19, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 24384, Name: "Essence Mango", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 55, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{26401, 26402, 25695}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 701132, SpellID: 24384, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 55, SPCoef: 1, PvpMult: 1, TriggerID: 26401, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 701133, SpellID: 24384, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 55, SPCoef: 1, PvpMult: 1, TriggerID: 26402, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 24388, Name: "Brain Damage", School: 1, SpellLevel: 40, BaseLevel: 40, DurationMs: 30000, MaxRange: 5, DefenseType: 2, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -18918,6 +20586,38 @@ var generatedSpells = []Spell{
 	{ID: 24406, Name: "Improved Mend Pet", Rank: "Rank 1", School: 8, Attr: [17]uint32{0: 0x8000000, 2: 0x10000000}, SpellLevel: 60, BaseLevel: 60, MaxLevel: 60, MaxRange: 100, ClassFlags: core.ClassFlags{Family: 9},
 		Effects: []Effect{
 			{ID: 701466, SpellID: 24406, Type: dbcenums.E_DISPEL, DieSides: 1, BaseLevel: 60, MaxLevel: 60, SPCoef: 1, PvpMult: 1, Misc: 7, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{5, 0}},
+		}},
+	{ID: 24409, Name: "Arathi Basin Field Ration", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 35, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RequiredAreas: 6592, RefIDs: []int32{26472, 26473}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 701501, SpellID: 24409, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 35, SPCoef: 1, PvpMult: 1, TriggerID: 26472, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 701502, SpellID: 24409, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 35, SPCoef: 1, PvpMult: 1, TriggerID: 26473, ChainAmp: 1},
+		}},
+	{ID: 24410, Name: "Arathi Basin Iron Ration", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 45, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RequiredAreas: 6592, RefIDs: []int32{26474, 26475}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 701503, SpellID: 24410, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 45, SPCoef: 1, PvpMult: 1, TriggerID: 26474, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 701504, SpellID: 24410, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 45, SPCoef: 1, PvpMult: 1, TriggerID: 26475, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 24411, Name: "Arathi Basin Enriched Ration", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 55, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RequiredAreas: 6592, RefIDs: []int32{25695, 25696}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 700736, SpellID: 24411, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 55, SPCoef: 1, PvpMult: 1, TriggerID: 25695, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 700737, SpellID: 24411, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 55, SPCoef: 1, PvpMult: 1, TriggerID: 25696, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 24412, Name: "First Aid", Rank: "Rank 6", School: 1, Attr: [17]uint32{0: 0x10, 1: 0x4044}, BaseLevel: 35, MaxLevel: 43, DurationMs: 8000, MaxRange: 15, Mechanic: 16, AuraInterrupt: [2]uint32{0: 0x2}, ChannelInterrupt: [2]uint32{0: 0x3c0e}, RequiredAreas: 6592,
+		Effects: []Effect{
+			{ID: 701124, SpellID: 24412, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 79, DieSides: 1, BaseLevel: 35, MaxLevel: 43, PvpMult: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 24413, Name: "First Aid", Rank: "Rank 8", School: 1, Attr: [17]uint32{0: 0x10, 1: 0x4044}, BaseLevel: 35, MaxLevel: 43, DurationMs: 8000, MaxRange: 15, Mechanic: 16, AuraInterrupt: [2]uint32{0: 0x2}, ChannelInterrupt: [2]uint32{0: 0x3c0e}, RequiredAreas: 6592,
+		Effects: []Effect{
+			{ID: 701125, SpellID: 24413, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 137, DieSides: 1, BaseLevel: 35, MaxLevel: 43, PvpMult: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 24414, Name: "First Aid", Rank: "Rank 10", School: 1, Attr: [17]uint32{0: 0x10, 1: 0x4044}, BaseLevel: 35, MaxLevel: 43, DurationMs: 8000, MaxRange: 15, Mechanic: 16, AuraInterrupt: [2]uint32{0: 0x2}, ChannelInterrupt: [2]uint32{0: 0x3c0e}, RequiredAreas: 6592,
+		Effects: []Effect{
+			{ID: 701360, SpellID: 24414, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 249, DieSides: 1, BaseLevel: 35, MaxLevel: 43, PvpMult: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 24417, Name: "Sheen of Zanza", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x100}, SpellLevel: 15, DurationMs: 7200000, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 701192, SpellID: 24417, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_REFLECT_SPELLS, BasePoints: 2, DieSides: 1, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 701193, SpellID: 24417, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, PvpMult: 1, TriggerID: 30003, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 24418, Name: "Heavy Crocolisk Stew", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, InterruptFlags: 15,
 		Effects: []Effect{
@@ -19508,6 +21208,59 @@ var generatedSpells = []Spell{
 			{ID: 701746, SpellID: 24691, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_PCT_MODIFIER, BasePoints: 11, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ClassFlags: core.ClassFlags{Family: 9, Mask: [4]uint32{0: 12288}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 701747, SpellID: 24691, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_PCT_MODIFIER, BasePoints: 11, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 22, ClassFlags: core.ClassFlags{Family: 9, Mask: [4]uint32{0: 8192}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 24707, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 55, DurationMs: 25000, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 701945, SpellID: 24707, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_OBS_MOD_HEALTH, BasePoints: 2, DieSides: 1, BaseLevel: 55, PvpMult: 1, Amplitude: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 701946, SpellID: 24707, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_OBS_MOD_POWER, BasePoints: 2, DieSides: 1, BaseLevel: 55, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 24717, Name: "Pirate Costume", School: 1, Attr: [17]uint32{0: 0x10000000, 1: 0x80000, 3: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, MaxRange: 40, Mechanic: 17, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 701887, SpellID: 24717, Type: dbcenums.E_SCRIPT_EFFECT, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{57, 0}},
+		}},
+	{ID: 24718, Name: "Ninja Costume", School: 1, Attr: [17]uint32{0: 0x10000000, 1: 0x80000, 3: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, MaxRange: 40, Mechanic: 17, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 701913, SpellID: 24718, Type: dbcenums.E_SCRIPT_EFFECT, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{57, 0}},
+		}},
+	{ID: 24719, Name: "Leper Gnome Costume", School: 1, Attr: [17]uint32{0: 0x10000000, 1: 0x80000, 3: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, MaxRange: 40, Mechanic: 17, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 701914, SpellID: 24719, Type: dbcenums.E_SCRIPT_EFFECT, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{57, 0}},
+		}},
+	{ID: 24720, Name: "Random Costume", School: 1, Attr: [17]uint32{0: 0x10000000, 1: 0x80000, 3: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, MaxRange: 40, Mechanic: 17, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 701915, SpellID: 24720, Type: dbcenums.E_SCRIPT_EFFECT, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{57, 0}},
+		}},
+	{ID: 24723, Name: "Skeleton Costume", School: 64, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 3600000, MaxRange: 100, Mechanic: 17,
+		Effects: []Effect{
+			{ID: 701613, SpellID: 24723, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_TRANSFORM, BaseLevel: 70, PvpMult: 1, Misc: 531, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
+		}},
+	{ID: 24724, Name: "Skeleton Costume", School: 1, Attr: [17]uint32{0: 0x10000000, 1: 0x80000, 3: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, MaxRange: 40, Mechanic: 17, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 700568, SpellID: 24724, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 70, SPCoef: 1, PvpMult: 1, TriggerID: 24723, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{57, 0}},
+		}},
+	{ID: 24732, Name: "Bat Costume", School: 64, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 3600000, MaxRange: 100, Mechanic: 17, AuraInterrupt: [2]uint32{0: 0x3},
+		Effects: []Effect{
+			{ID: 702116, SpellID: 24732, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_TRANSFORM, BaseLevel: 70, PvpMult: 1, Misc: 1554, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
+			{ID: 702117, SpellID: 24732, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_SILENCE, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
+			{ID: 870884, SpellID: 24732, Index: 2, Type: dbcenums.E_DISPEL_MECHANIC, BaseLevel: 70, PvpMult: 1, Misc: 21, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
+		}},
+	{ID: 24733, Name: "Bat Costume", School: 1, Attr: [17]uint32{0: 0x10000000, 1: 0x80000, 3: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, MaxRange: 40, Mechanic: 17, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 702302, SpellID: 24733, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 70, SPCoef: 1, PvpMult: 1, TriggerID: 24732, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{57, 0}},
+		}},
+	{ID: 24737, Name: "Ghost Costume", School: 1, Attr: [17]uint32{0: 0x10000000, 1: 0x80000, 3: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, MaxRange: 40, Mechanic: 17, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 702162, SpellID: 24737, Type: dbcenums.E_SCRIPT_EFFECT, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{57, 0}},
+		}},
+	{ID: 24740, Name: "Wisp Costume", School: 64, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 3600000, MaxRange: 100, Mechanic: 17, AuraInterrupt: [2]uint32{0: 0x3},
+		Effects: []Effect{
+			{ID: 702127, SpellID: 24740, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_TRANSFORM, BaseLevel: 70, PvpMult: 1, Misc: 3681, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
+			{ID: 702128, SpellID: 24740, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_PACIFY_SILENCE, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
+			{ID: 870885, SpellID: 24740, Index: 2, Type: dbcenums.E_DISPEL_MECHANIC, BaseLevel: 70, PvpMult: 1, Misc: 21, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
+		}},
+	{ID: 24741, Name: "Wisp Costume", School: 1, Attr: [17]uint32{0: 0x10000000, 1: 0x80000, 3: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, MaxRange: 40, Mechanic: 17, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 702164, SpellID: 24741, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 70, SPCoef: 1, PvpMult: 1, TriggerID: 24740, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{57, 0}},
+		}},
 	{ID: 24746, Name: "Twilight Cultist Disguise", School: 1, Attr: [17]uint32{0: 0x1c0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true,
 		Effects: []Effect{
 			{ID: 702328, SpellID: 24746, Type: dbcenums.E_APPLY_AREA_AURA_PARTY, Aura: dbcenums.A_DUMMY, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -19556,6 +21309,15 @@ var generatedSpells = []Spell{
 			{ID: 701113, SpellID: 24867, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DODGE_PERCENT, BasePoints: 1, DieSides: 1, BaseLevel: 8, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Powers: []Power{{Type: 3}}},
+	{ID: 24869, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100, 2: 0x80000000}, BaseLevel: 25, DurationMs: 24000, CategoryCooldownMs: 60000, Category: 11, DefenseType: 1, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{24870}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 701122, SpellID: 24869, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_OBS_MOD_HEALTH, BasePoints: 1, DieSides: 1, BaseLevel: 25, PvpMult: 1, Amplitude: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 24870, Name: "Well Fed", School: 1, Attr: [17]uint32{0: 0x8000000, 2: 0x80000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 900000,
+		Effects: []Effect{
+			{ID: 701004, SpellID: 24870, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, PPL: 0.10000000149011612, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 701005, SpellID: 24870, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 5, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 24894, Name: "Heart of the Wild", Rank: "Rank 5", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true,
 		Effects: []Effect{
 			{ID: 702607, SpellID: 24894, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_TOTAL_STAT_PERCENTAGE, BasePoints: 19, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -19571,6 +21333,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 701335, SpellID: 24907, Type: dbcenums.E_APPLY_AREA_AURA_PARTY, Aura: dbcenums.A_MOD_SPELL_CRIT_CHANCE, BasePoints: 4, DieSides: 1, BaseLevel: 40, MaxLevel: 70, SPCoef: 1, PvpMult: 1, RadiusMax: 30, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 870889, SpellID: 24907, Index: 1, Type: dbcenums.E_APPLY_AREA_AURA_PARTY, Aura: dbcenums.A_MOD_RATING, BasePoints: -1, DieSides: 1, BaseLevel: 40, MaxLevel: 70, PvpMult: 1, RadiusMax: 30, Misc: 1024, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 24930, Name: "Hallow's End Candy", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 5, DefenseType: 1, InterruptFlags: 8,
+		Effects: []Effect{
+			{ID: 703383, SpellID: 24930, Type: dbcenums.E_DUMMY, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 24932, Name: "Leader of the Pack", School: 1, Attr: [17]uint32{1: 0x400, 2: 0x100, 4: 0x200000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 100, ProcFlags: [2]uint32{0: 0x1154}, ICDMs: 6000, ClassFlags: core.ClassFlags{Family: 7, Mask: [4]uint32{1: 2048}}, StanceMask: 0x91, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -19700,6 +21466,11 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 701870, SpellID: 25036, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_SHIELD_BLOCKVALUE, BasePoints: 11, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 25037, Name: "Rumsey Rum Light", School: 1, SpellLevel: 1, BaseLevel: 1, CastTimeMs: 1000, DurationMs: 900000, DefenseType: 1,
+		Effects: []Effect{
+			{ID: 702546, SpellID: 25037, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 4, DieSides: 1, BaseLevel: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 702547, SpellID: 25037, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 1, PvpMult: 1, TriggerID: 11008, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 25046, Name: "Arcane Torrent", Rank: "Racial", School: 64, Attr: [17]uint32{1: 0x88}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 2000, CooldownMs: 120000, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, Mechanic: 9, PreventionType: 1, ProcChance: 101, RefIDs: []int32{25048}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 846733, SpellID: 25046, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_SILENCE, BasePoints: -1, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, RadiusMax: 8, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 15}},
@@ -19753,6 +21524,68 @@ var generatedSpells = []Spell{
 	{ID: 25077, Name: "Cobra Reflexes", School: 1, Attr: [17]uint32{0: 0x40100, 4: 0x8000}, SpellLevel: 30, MaxRange: 100, RefIDs: []int32{25076},
 		Effects: []Effect{
 			{ID: 702787, SpellID: 25077, Type: dbcenums.E_LEARN_SPELL, PvpMult: 1, TriggerID: 25076, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{5, 0}},
+		}},
+	{ID: 25109, Name: "Increase Spell Dam 8", School: 8, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 703122, SpellID: 25109, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 7, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 703123, SpellID: 25109, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 7, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 126, ChainAmp: 1},
+		}},
+	{ID: 25110, Name: "Increase Spell Dam 16", School: 8, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 702713, SpellID: 25110, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 15, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 702714, SpellID: 25110, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 15, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 25111, Name: "Increase Spell Dam 24", School: 8, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 702667, SpellID: 25111, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 23, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 702668, SpellID: 25111, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 23, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 25113, Name: "Increase Spell Dam 36 and 14 Spell Crit", School: 8, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcHint: core.ProcHintCrit | core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 702696, SpellID: 25113, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 35, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 702697, SpellID: 25113, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 35, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 702698, SpellID: 25113, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 13, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 1024, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 25114, Name: "Increased Mana Regen", School: 64, Attr: [17]uint32{0: 0x1c0, 8: 0x1000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1,
+		Effects: []Effect{
+			{ID: 702757, SpellID: 25114, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 3, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 25115, Name: "Increased Mana Regen", School: 64, Attr: [17]uint32{0: 0x1c0, 1: 0x400, 8: 0x1000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1,
+		Effects: []Effect{
+			{ID: 702658, SpellID: 25115, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 7, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 25116, Name: "Increased Mana Regen & Healing", School: 64, Attr: [17]uint32{0: 0x1c0, 1: 0x400, 8: 0x1000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 702446, SpellID: 25116, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 11, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 702447, SpellID: 25116, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 24, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 25117, Name: "Minor Wizard Oil", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 15, CastTimeMs: 3000, InterruptFlags: 15, EquipClass: 2, EquipInvType: 6430720,
+		Effects: []Effect{
+			{ID: 702198, SpellID: 25117, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, PvpMult: 1, Misc: 2623, ChainAmp: 1},
+		}},
+	{ID: 25118, Name: "Minor Mana Oil", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 15, CastTimeMs: 3000, InterruptFlags: 15, EquipClass: 2, EquipInvType: 6430720,
+		Effects: []Effect{
+			{ID: 702199, SpellID: 25118, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, PvpMult: 1, Misc: 2624, ChainAmp: 1},
+		}},
+	{ID: 25119, Name: "Lesser Wizard Oil", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 15, CastTimeMs: 3000, InterruptFlags: 15, EquipClass: 2, EquipInvType: 6430720,
+		Effects: []Effect{
+			{ID: 702200, SpellID: 25119, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, PvpMult: 1, Misc: 2626, ChainAmp: 1},
+		}},
+	{ID: 25120, Name: "Lesser Mana Oil", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 15, CastTimeMs: 3000, InterruptFlags: 15, EquipClass: 2, EquipInvType: 6430720,
+		Effects: []Effect{
+			{ID: 702217, SpellID: 25120, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, PvpMult: 1, Misc: 2625, ChainAmp: 1},
+		}},
+	{ID: 25121, Name: "Wizard Oil", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 15, CastTimeMs: 3000, InterruptFlags: 15, EquipClass: 2, EquipInvType: 6430720,
+		Effects: []Effect{
+			{ID: 702903, SpellID: 25121, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, PvpMult: 1, Misc: 2627, ChainAmp: 1},
+		}},
+	{ID: 25122, Name: "Brilliant Wizard Oil", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 15, CastTimeMs: 3000, InterruptFlags: 15, EquipClass: 2, EquipInvType: 6430720, ProcHint: core.ProcHintCrit,
+		Effects: []Effect{
+			{ID: 702930, SpellID: 25122, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, PvpMult: 1, Misc: 2628, ChainAmp: 1},
+		}},
+	{ID: 25123, Name: "Brilliant Mana Oil", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 15, CastTimeMs: 3000, InterruptFlags: 15, EquipClass: 2, EquipInvType: 6430720, ProcHint: core.ProcHintHeals | core.ProcHintPureHeal,
+		Effects: []Effect{
+			{ID: 701598, SpellID: 25123, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, PvpMult: 1, Misc: 2629, ChainAmp: 1},
 		}},
 	{ID: 25179, Name: "Increase Healing 112", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
@@ -20084,6 +21917,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 701630, SpellID: 25349, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DAMAGE, BasePoints: 33, DieSides: 1, BaseLevel: 60, PvpMult: 1, PeriodMs: 3000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		}}, // enchantment: ProcChance 30 -- EffectPointsMin of SpellItemEnchantment 2630
+	{ID: 25351, Name: "Deadly Poison V", Rank: "Rank 5", School: 1, Attr: [17]uint32{0: 0x10010, 1: 0x20020, 2: 0x2008}, SpellLevel: 60, BaseLevel: 60, CastTimeMs: 3000, ProcChance: 30, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 65536}}, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 173555, RefIDs: []int32{25349},
+		Effects: []Effect{
+			{ID: 702153, SpellID: 25351, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 599, DieSides: 1, BaseLevel: 60, PvpMult: 1, Misc: 2630, ChainAmp: 1},
+		}},
 	{ID: 25357, Name: "Healing Wave", Rank: "Rank 10", School: 8, Attr: [17]uint32{0: 0x10000, 8: 0x1000000}, SpellLevel: 60, BaseLevel: 60, MaxLevel: 65, CastTimeMs: 3000, MaxRange: 40, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 11, Mask: [4]uint32{0: 64}}, InterruptFlags: 15,
 		Effects: []Effect{
 			{ID: 701698, SpellID: 25357, Type: dbcenums.E_HEAL, BasePoints: 1619, PPL: 5.5, DieSides: 231, BaseLevel: 60, MaxLevel: 65, SPCoef: 0.8569999933242798, PvpMult: 1, ChainAmp: 0.2, Target: [2]dbcenums.ImplicitTarget{45, 0}},
@@ -20547,6 +22384,42 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 702977, SpellID: 25669, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BasePoints: 99, DieSides: 1, BaseLevel: 70, PvpMult: 1, TriggerID: 24241, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 25677, Name: "Snowball", School: 1, Speed: 25, Attr: [17]uint32{0: 0x10, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 30,
+		Effects: []Effect{
+			{ID: 698079, SpellID: 25677, Type: dbcenums.E_KNOCK_BACK, BasePoints: 99, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 200, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+			{ID: 698080, SpellID: 25677, Index: 1, Type: dbcenums.E_SCRIPT_EFFECT, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		}},
+	{ID: 25690, Name: "Brain Food", School: 1, Attr: [17]uint32{0: 0x18000100}, SpellLevel: 20, BaseLevel: 20, CategoryCooldownMs: 1500, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{25702, 25703, 25694}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 702379, SpellID: 25690, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 20, SPCoef: 1, PvpMult: 1, TriggerID: 25702, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 702380, SpellID: 25690, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 20, SPCoef: 1, PvpMult: 1, TriggerID: 25703, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 25691, Name: "Brain Food", School: 1, Attr: [17]uint32{0: 0x18000100}, SpellLevel: 15, BaseLevel: 15, CategoryCooldownMs: 1500, Category: 59, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{25888, 25889, 25941}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 703086, SpellID: 25691, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 15, SPCoef: 1, PvpMult: 1, TriggerID: 25888, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 703087, SpellID: 25691, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 15, SPCoef: 1, PvpMult: 1, TriggerID: 25889, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 25694, Name: "Well Fed", School: 1, Attr: [17]uint32{0: 0x8000000, 1: 0x400, 2: 0x80000000, 8: 0x1000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 900000,
+		Effects: []Effect{
+			{ID: 702905, SpellID: 25694, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 2, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 25695, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 55, DurationMs: 30000, CategoryCooldownMs: 60000, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080},
+		Effects: []Effect{
+			{ID: 702495, SpellID: 25695, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 357, DieSides: 1, BaseLevel: 55, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 25696, Name: "Drink", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, BaseLevel: 55, DurationMs: 30000, CategoryCooldownMs: 60000, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080},
+		Effects: []Effect{
+			{ID: 870907, SpellID: 25696, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 734, DieSides: 1, BaseLevel: 55, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 25702, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, SpellLevel: 10, BaseLevel: 10, DurationMs: 21000, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080},
+		Effects: []Effect{
+			{ID: 702915, SpellID: 25702, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 89, DieSides: 1, BaseLevel: 10, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 25703, Name: "Brain Food", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 10, BaseLevel: 10, DurationMs: 21000, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080},
+		Effects: []Effect{
+			{ID: 702828, SpellID: 25703, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 134, DieSides: 1, BaseLevel: 10, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 702829, SpellID: 25703, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BaseLevel: 10, SPCoef: 1, PvpMult: 1, PeriodMs: 10000, TriggerID: 25694, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 25704, Name: "Smoked Sagefish", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, InterruptFlags: 15,
 		Effects: []Effect{
 			{ID: 702901, SpellID: 25704, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -20555,6 +22428,11 @@ var generatedSpells = []Spell{
 	{ID: 25706, Name: "Increase Shadow Dam 57", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 845816, SpellID: 25706, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 56, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 32, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 25722, Name: "Rumsey Rum Dark", School: 1, SpellLevel: 1, BaseLevel: 1, CastTimeMs: 1000, DurationMs: 900000, DefenseType: 1,
+		Effects: []Effect{
+			{ID: 703096, SpellID: 25722, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 9, DieSides: 1, BaseLevel: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 703097, SpellID: 25722, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 1, PvpMult: 1, TriggerID: 11008, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 25767, Name: "Mystical Disjunction", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 15, ProcFlags: [2]uint32{0: 0x10000}, RefIDs: []int32{25768},
 		Effects: []Effect{
@@ -20585,6 +22463,15 @@ var generatedSpells = []Spell{
 		},
 		Powers:   []Power{{Cost: 220}},
 		Reagents: []Reagent{{Item: 21177, Count: 1}}},
+	{ID: 25804, Name: "Rumsey Rum Black Label", School: 1, SpellLevel: 1, BaseLevel: 1, CastTimeMs: 1000, DurationMs: 900000, DefenseType: 1,
+		Effects: []Effect{
+			{ID: 702748, SpellID: 25804, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 14, DieSides: 1, BaseLevel: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 702749, SpellID: 25804, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 1, PvpMult: 1, TriggerID: 11009, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 25823, Name: "Spotlight", School: 1, Attr: [17]uint32{0: 0x100, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 180000, MaxRange: 30,
+		Effects: []Effect{
+			{ID: 703625, SpellID: 25823, Type: dbcenums.E_SUMMON, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, RadiusMax: 2, Misc: 15631, Misc2: 64, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{8, 0}},
+		}},
 	{ID: 25829, Name: "Holy Power", Rank: "Rank 5", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcHint: core.ProcHintCrit | core.ProcHintNamedAbility,
 		Effects: []Effect{
 			{ID: 703918, SpellID: 25829, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_SPELL_CRIT_CHANCE_SCHOOL, BasePoints: 4, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -20593,6 +22480,19 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 702847, SpellID: 25836, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_MECHANIC_RESISTANCE, BasePoints: 9, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 5, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 702848, SpellID: 25836, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_MECHANIC_RESISTANCE, BasePoints: 9, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 25860, Name: "Reindeer Transformation", School: 1, Attr: [17]uint32{0: 0x1048110, 5: 0x100000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true,
+		Effects: []Effect{
+			{ID: 703950, SpellID: 25860, Type: dbcenums.E_DUMMY, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 25888, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, SpellLevel: 10, BaseLevel: 10, DurationMs: 21000, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080},
+		Effects: []Effect{
+			{ID: 703866, SpellID: 25888, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 199, DieSides: 1, BaseLevel: 10, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 25889, Name: "Brain Food", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 10, BaseLevel: 10, DurationMs: 21000, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080},
+		Effects: []Effect{
+			{ID: 702953, SpellID: 25889, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 299, DieSides: 1, BaseLevel: 10, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 702954, SpellID: 25889, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BaseLevel: 10, SPCoef: 1, PvpMult: 1, PeriodMs: 10000, TriggerID: 25941, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 25890, Name: "Greater Blessing of Light", Rank: "Rank 1", School: 2, Attr: [17]uint32{0: 0x50000}, SpellLevel: 60, BaseLevel: 60, DurationMs: 1800000, MaxRange: 40, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 10, Mask: [4]uint32{0: 268435456}},
 		Effects: []Effect{
@@ -20693,6 +22593,10 @@ var generatedSpells = []Spell{
 		},
 		Powers:   []Power{{Cost: 250}},
 		Reagents: []Reagent{{Item: 21177, Count: 1}}},
+	{ID: 25941, Name: "Well Fed", School: 1, Attr: [17]uint32{0: 0x8000000, 1: 0x400, 2: 0x80000000, 8: 0x1000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 900000,
+		Effects: []Effect{
+			{ID: 702677, SpellID: 25941, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 5, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 25954, Name: "Sagefish Delight", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, InterruptFlags: 15,
 		Effects: []Effect{
 			{ID: 702392, SpellID: 25954, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -20713,6 +22617,11 @@ var generatedSpells = []Spell{
 	{ID: 25988, Name: "Eye for an Eye", Rank: "Rank 2", School: 1, Attr: [17]uint32{0: 0x1d0, 3: 0x4000000, 4: 0x80000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 100, ProcFlags: [2]uint32{0: 0x20000}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 702764, SpellID: 25988, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BasePoints: 29, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 25990, Name: "Graccu's Mince Meat Fruitcake", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 55, DurationMs: 20000, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 702361, SpellID: 25990, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_OBS_MOD_HEALTH, BasePoints: 4, DieSides: 1, BaseLevel: 55, PvpMult: 1, Amplitude: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 702362, SpellID: 25990, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_OBS_MOD_POWER, BasePoints: 4, DieSides: 1, BaseLevel: 55, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 25997, Name: "Eye for an Eye", Rank: "Rank 1", School: 2, Attr: [17]uint32{0: 0x9850000}, SpellLevel: 1, BaseLevel: 1, MaxRange: 100, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 10},
 		Effects: []Effect{
@@ -20753,6 +22662,11 @@ var generatedSpells = []Spell{
 			{ID: 870922, SpellID: 26023, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_FLIGHT_SPEED_NOT_STACK, BasePoints: 9, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 12, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 890564, SpellID: 26023, Index: 3, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACKER_SPELL_HIT_CHANCE, BasePoints: -3, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 26030, Name: "Windblossom Berries", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 55, DurationMs: 27000, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{18191}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 683845, SpellID: 26030, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 357, DieSides: 1, BaseLevel: 55, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 683846, SpellID: 26030, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 55, SPCoef: 1, PvpMult: 1, TriggerID: 18191, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 26064, Name: "Shell Shield", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x20000010}, SpellLevel: 20, BaseLevel: 20, DurationMs: 12000, CooldownMs: 180000, GCDMs: 1500, StartRecoveryCategory: 133,
 		Effects: []Effect{
 			{ID: 690680, SpellID: 26064, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_PERCENT_TAKEN, BasePoints: -51, DieSides: 1, BaseLevel: 20, SPCoef: 1, PvpMult: 1, Misc: 127, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -20766,6 +22680,10 @@ var generatedSpells = []Spell{
 	{ID: 26066, Name: "Defender of the Timbermaw", School: 1, SpellLevel: 60, BaseLevel: 60, DurationMs: 40000, CategoryCooldownMs: 60000, Category: 1, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 702578, SpellID: 26066, Type: dbcenums.E_SUMMON, DieSides: 1, BaseLevel: 60, PvpMult: 1, Amplitude: 99999, RadiusMax: 3, Misc: 15720, Misc2: 5122, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{32, 0}},
+		}},
+	{ID: 26067, Name: "Summon Mechanical Greench", School: 1, SpellLevel: 60, BaseLevel: 60, DurationMs: 600000,
+		Effects: []Effect{
+			{ID: 702482, SpellID: 26067, Type: dbcenums.E_SUMMON, DieSides: 1, BaseLevel: 60, PvpMult: 1, Misc: 15721, Misc2: 5122, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{32, 0}},
 		}},
 	{ID: 26090, Name: "Thunderstomp", Rank: "Rank 1", School: 8, Attr: [17]uint32{0: 0x50010, 1: 0x88}, SpellLevel: 30, BaseLevel: 30, MaxLevel: 34, CooldownMs: 60000, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 2, ClassFlags: core.ClassFlags{Family: 4, Mask: [4]uint32{0: 128}},
 		Effects: []Effect{
@@ -20995,6 +22913,23 @@ var generatedSpells = []Spell{
 			{ID: 703040, SpellID: 26228, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 120, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 870928, SpellID: 26228, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 40, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 26260, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 55, DurationMs: 30000, CategoryCooldownMs: 60000, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080},
+		Effects: []Effect{
+			{ID: 703925, SpellID: 26260, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 734, DieSides: 1, BaseLevel: 55, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 26261, Name: "Drink", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, BaseLevel: 55, DurationMs: 30000, CategoryCooldownMs: 60000, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080},
+		Effects: []Effect{
+			{ID: 870929, SpellID: 26261, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 734, DieSides: 1, BaseLevel: 55, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 26263, Name: "Dim Sum", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 55, DurationMs: 25000, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 703962, SpellID: 26263, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_OBS_MOD_HEALTH, BasePoints: 3, DieSides: 1, BaseLevel: 55, PvpMult: 1, Amplitude: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 703963, SpellID: 26263, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_OBS_MOD_POWER, BasePoints: 2, DieSides: 1, BaseLevel: 55, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 26276, Name: "Greater Firepower", School: 4, Attr: [17]uint32{0: 0x28000000, 2: 0x100}, BaseLevel: 25, DurationMs: 1800000, CategoryCooldownMs: 1000, Category: 99, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 703887, SpellID: 26276, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 39, DieSides: 1, BaseLevel: 25, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 26283, Name: "Increased Spell Penetration 20", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1,
 		Effects: []Effect{
 			{ID: 703637, SpellID: 26283, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_TARGET_RESISTANCE, BasePoints: -21, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 124, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -21049,6 +22984,20 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 845818, SpellID: 26372, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 286, DieSides: 1, BaseLevel: 70, SPCoef: 0.2669999897480011, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		}},
+	{ID: 26373, Name: "Lunar Invitation", School: 64, Attr: [17]uint32{0: 0x10010000, 1: 0x20000}, SpellLevel: 10, BaseLevel: 10, CastTimeMs: 5000, MaxRange: 5, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 3}, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 702879, SpellID: 26373, Type: dbcenums.E_ACTIVATE_OBJECT, BaseLevel: 10, SPCoef: 1, PvpMult: 1, Misc: 5, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{40, 0}},
+			{ID: 702880, SpellID: 26373, Index: 1, Type: dbcenums.E_DUMMY, BaseLevel: 10, SPCoef: 1, PvpMult: 1, RadiusMax: 20, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 7}},
+		}},
+	{ID: 26389, Name: "Moonglow Alcohol", School: 1, Attr: [17]uint32{0: 0x28000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, Category: 59, DefenseType: 1, InterruptFlags: 8,
+		Effects: []Effect{
+			{ID: 704691, SpellID: 26389, Type: dbcenums.E_INEBRIATE, BasePoints: 4, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 704692, SpellID: 26389, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 70, SPCoef: 1, PvpMult: 1, TriggerID: 26390, ChainAmp: 1},
+		}},
+	{ID: 26390, Name: "Glowy (NoColor)", School: 64, Attr: [17]uint32{0: 0x180}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 10000,
+		Effects: []Effect{
+			{ID: 704693, SpellID: 26390, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 26391, Name: "Tentacle Call", School: 1, MaxLevel: 60, DurationMs: 30000, DefenseType: 1, PreventionType: 1,
 		Effects: []Effect{
 			{ID: 704762, SpellID: 26391, Type: dbcenums.E_SUMMON, BasePoints: 1, MaxLevel: 60, SPCoef: 1, PvpMult: 1, RadiusMax: 3, Misc: 15901, Misc2: 5122, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{47, 0}},
@@ -21061,6 +23010,14 @@ var generatedSpells = []Spell{
 	{ID: 26400, Name: "Arcane Shroud", School: 64, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 20000, DefenseType: 1, DispelType: 1, PreventionType: 1,
 		Effects: []Effect{
 			{ID: 703198, SpellID: 26400, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_THREAT, BasePoints: -71, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 127, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 26401, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 55, DurationMs: 30000, CategoryCooldownMs: 60000, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080},
+		Effects: []Effect{
+			{ID: 703376, SpellID: 26401, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 719, DieSides: 1, BaseLevel: 55, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 26402, Name: "Drink", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, BaseLevel: 55, DurationMs: 30000, CategoryCooldownMs: 60000, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080},
+		Effects: []Effect{
+			{ID: 870955, SpellID: 26402, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 734, DieSides: 1, BaseLevel: 55, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 26405, Name: "Increase Fire Dam 57", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1,
 		Effects: []Effect{
@@ -21098,6 +23055,22 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 703559, SpellID: 26467, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, TriggerID: 13567, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 26472, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 35, DurationMs: 30000, CategoryCooldownMs: 60000, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080},
+		Effects: []Effect{
+			{ID: 703481, SpellID: 26472, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 178, DieSides: 1, BaseLevel: 35, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 26473, Name: "Drink", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, BaseLevel: 55, DurationMs: 30000, CategoryCooldownMs: 60000, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080},
+		Effects: []Effect{
+			{ID: 870957, SpellID: 26473, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 366, DieSides: 1, BaseLevel: 55, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 26474, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 35, DurationMs: 30000, CategoryCooldownMs: 60000, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080},
+		Effects: []Effect{
+			{ID: 703516, SpellID: 26474, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 267, DieSides: 1, BaseLevel: 35, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 26475, Name: "Drink", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, BaseLevel: 55, DurationMs: 30000, CategoryCooldownMs: 60000, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080},
+		Effects: []Effect{
+			{ID: 870958, SpellID: 26475, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 550, DieSides: 1, BaseLevel: 55, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 26480, Name: "Badge of the Swarmguard", School: 1, Attr: [17]uint32{0: 0x10}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 30000, DefenseType: 1, PreventionType: 1, ProcChance: 101, ProcFlags: [2]uint32{0: 0x154}, RefIDs: []int32{26481}, ProcChanceSource: ProcChancePPM,
 		Effects: []Effect{
 			{ID: 703544, SpellID: 26480, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BaseLevel: 70, SPCoef: 1, PvpMult: 1, TriggerID: 26481, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -21106,11 +23079,20 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 703545, SpellID: 26481, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_TARGET_RESISTANCE, BasePoints: -201, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 26521, Name: "Lucky Lunar Rocket", School: 1, Speed: 15, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 10000, MaxRange: 40,
+		Effects: []Effect{
+			{ID: 703582, SpellID: 26521, Type: dbcenums.E_ACTIVATE_OBJECT, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{40, 0}},
+			{ID: 703583, SpellID: 26521, Index: 1, Type: dbcenums.E_SUMMON, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 15918, Misc2: 64, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{46, 0}},
+		}},
 	{ID: 26573, Name: "Consecration", Rank: "Rank 1", School: 2, Attr: [17]uint32{0: 0x10000, 1: 0x10000088, 9: 0x80}, SpellLevel: 20, BaseLevel: 20, MaxLevel: 29, DurationMs: 8000, CategoryCooldownMs: 8000, GCDMs: 1500, Category: 932, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 10, Mask: [4]uint32{0: 32}},
 		Effects: []Effect{
 			{ID: 704516, SpellID: 26573, Type: dbcenums.E_PERSISTENT_AREA_AURA, Aura: dbcenums.A_PERIODIC_DAMAGE, BasePoints: 7, DieSides: 1, BaseLevel: 20, MaxLevel: 29, SPCoef: 0.11900000274181366, PvpMult: 1, PeriodMs: 1000, RadiusMax: 8, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{18, 16}},
 		},
 		Powers: []Power{{Cost: 120}}},
+	{ID: 26597, Name: "Weapon Damage", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 846156, SpellID: 26597, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 1, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 26598, Name: "Weapon Damage", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 846157, SpellID: 26598, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 2, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -21154,6 +23136,10 @@ var generatedSpells = []Spell{
 			{ID: 846404, SpellID: 26669, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACKER_RANGED_HIT_CHANCE, BasePoints: -26, DieSides: 1, BaseLevel: 50, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Powers: []Power{{Type: 3}}},
+	{ID: 26677, Name: "Cure Poison", School: 1, Attr: [17]uint32{0: 0x8000000}, BaseLevel: 25, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 704585, SpellID: 26677, Type: dbcenums.E_DISPEL, BasePoints: 3, DieSides: 1, BaseLevel: 25, SPCoef: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 26679, Name: "Deadly Throw", Rank: "Rank 1", School: 1, Speed: 35, Attr: [17]uint32{0: 0x410012, 1: 0x100200}, SpellLevel: 64, BaseLevel: 64, CastTimeMs: -1000000, DurationMs: 6000, MaxRange: 30, GCDMs: 1000, StartRecoveryCategory: 133, DefenseType: 3, PreventionType: 2, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 8388608, 1: 1}}, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 65536,
 		Effects: []Effect{
 			{ID: 846486, SpellID: 26679, Type: dbcenums.E_WEAPON_DAMAGE, BasePoints: 58, DieSides: 17, BaseLevel: 64, PvpMult: 1, ChainAmp: 1, PointsPerResource: 105, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -21300,11 +23286,23 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 845997, SpellID: 26890, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 145, DieSides: 49, BaseLevel: 68, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		}}, // enchantment: ProcChance 20 -- EffectPointsMin of SpellItemEnchantment 2641
+	{ID: 26891, Name: "Instant Poison VII", Rank: "Rank 7", School: 1, Attr: [17]uint32{0: 0x10010, 1: 0x20, 2: 0x2008}, SpellLevel: 68, BaseLevel: 68, CastTimeMs: 3000, ProcChance: 20, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 8192}}, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 173555, RefIDs: []int32{26890},
+		Effects: []Effect{
+			{ID: 845998, SpellID: 26891, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, DieSides: 1, BaseLevel: 68, PvpMult: 1, Misc: 2641, ChainAmp: 1},
+		}},
 	{ID: 26892, Name: "Instant Poison VII", Rank: "Rank 7", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 68, CastTimeMs: 3000, ProcChance: 101, InterruptFlags: 15, RefIDs: []int32{26890}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 846082, SpellID: 26892, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Reagents: []Reagent{{Item: 2931, Count: 1}, {Item: 8925, Count: 1}}},
+	{ID: 26899, Name: "Give Friendship Bracelet", School: 1, Attr: [17]uint32{0: 0x400100, 1: 0x80400, 2: 0x4, 3: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 5,
+		Effects: []Effect{
+			{ID: 704606, SpellID: 26899, Type: dbcenums.E_DUMMY, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
+		}},
+	{ID: 26967, Name: "Deadly Poison VI", Rank: "Rank 6", School: 1, Attr: [17]uint32{0: 0x10010, 1: 0x20020, 2: 0x2008}, SpellLevel: 62, BaseLevel: 62, CastTimeMs: 3000, ProcChance: 30, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 65536}}, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 173555, RefIDs: []int32{26968},
+		Effects: []Effect{
+			{ID: 845836, SpellID: 26967, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 599, DieSides: 1, BaseLevel: 62, PvpMult: 1, Misc: 2642, ChainAmp: 1},
+		}},
 	{ID: 26968, Name: "Deadly Poison VI", Rank: "Rank 6", School: 8, Attr: [17]uint32{1: 0x20088, 2: 0x1000000, 3: 0x80}, SpellLevel: 62, BaseLevel: 62, DurationMs: 12000, MaxRange: 5, DefenseType: 1, DispelType: 4, MaxStack: 5, ProcChance: 30, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 65536}},
 		Effects: []Effect{
 			{ID: 845837, SpellID: 26968, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DAMAGE, BasePoints: 35, DieSides: 1, BaseLevel: 62, PvpMult: 1, PeriodMs: 3000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -21598,6 +23596,14 @@ var generatedSpells = []Spell{
 			{ID: 847100, SpellID: 27028, Type: dbcenums.E_TRADE_SKILL, BaseLevel: 70, PvpMult: 1, ChainAmp: 1},
 			{ID: 847101, SpellID: 27028, Index: 1, Type: dbcenums.E_SKILL, BasePoints: 4, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 129, ChainAmp: 1},
 		}},
+	{ID: 27030, Name: "First Aid", Rank: "Rank 11", School: 1, Attr: [17]uint32{0: 0x10, 1: 0x4044}, BaseLevel: 35, MaxLevel: 43, DurationMs: 8000, MaxRange: 15, Mechanic: 16, ProcChance: 101, AuraInterrupt: [2]uint32{0: 0x2}, ChannelInterrupt: [2]uint32{0: 0x3c0e}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 847104, SpellID: 27030, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 349, DieSides: 1, BaseLevel: 35, MaxLevel: 43, PvpMult: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 27031, Name: "First Aid", Rank: "Rank 12", School: 1, Attr: [17]uint32{0: 0x10, 1: 0x4044}, BaseLevel: 35, MaxLevel: 43, DurationMs: 8000, MaxRange: 15, Mechanic: 16, ProcChance: 101, AuraInterrupt: [2]uint32{0: 0x2}, ChannelInterrupt: [2]uint32{0: 0x3c0e}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 845838, SpellID: 27031, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 424, DieSides: 1, BaseLevel: 35, MaxLevel: 43, PvpMult: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
 	{ID: 27032, Name: "Netherweave Bandage", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, ProcChance: 101, InterruptFlags: 15, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 845839, SpellID: 27032, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -21817,11 +23823,20 @@ var generatedSpells = []Spell{
 			{ID: 846779, SpellID: 27088, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ROOT, BasePoints: -1, DieSides: 1, BaseLevel: 67, MaxLevel: 74, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Mechanic: 7, Target: [2]dbcenums.ImplicitTarget{22, 15}},
 		},
 		Powers: []Power{{Cost: 185}}},
+	{ID: 27089, Name: "Drink", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 75, BaseLevel: 75, DurationMs: 30000, DefenseType: 1, PreventionType: 1, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 846780, SpellID: 27089, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: -1, DieSides: 1, BaseLevel: 75, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 846781, SpellID: 27089, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DUMMY, BasePoints: 1199, DieSides: 1, BaseLevel: 75, PvpMult: 1, PeriodMs: 2200, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 27090, Name: "Conjure Water", Rank: "Rank 9", School: 64, Attr: [17]uint32{0: 0x10000, 1: 0x20000}, SpellLevel: 70, BaseLevel: 70, MaxLevel: 75, CastTimeMs: 3000, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 1073741824}}, InterruptFlags: 15, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 846782, SpellID: 27090, Type: dbcenums.E_CREATE_ITEM, BasePoints: 9, PPL: 2, DieSides: 1, BaseLevel: 70, MaxLevel: 75, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Powers: []Power{{Cost: 885}}},
+	{ID: 27094, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 55, DurationMs: 30000, CategoryCooldownMs: 60000, Category: 11, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 846861, SpellID: 27094, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 719, DieSides: 1, BaseLevel: 55, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 27095, Name: "Intuition", School: 1, Attr: [17]uint32{0: 0x50, 1: 0x400}, SpellLevel: 60, BaseLevel: 60, DurationMs: -1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 8}, ProcChanceSource: ProcChanceEffectN, ProcChanceEffect: 2,
 		Effects: []Effect{
 			{ID: 846862, SpellID: 27095, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_PCT_MODIFIER, BasePoints: 1, DieSides: 1, BaseLevel: 60, SPCoef: 1, PvpMult: 1, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 768}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -22122,6 +24137,10 @@ var generatedSpells = []Spell{
 			{ID: 845934, SpellID: 27180, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 664, PPL: 3.5, DieSides: 71, BaseLevel: 68, MaxLevel: 73, SPCoef: 0.42899999022483826, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Cost: 440}}},
+	{ID: 27186, Name: "Deadly Poison VII", Rank: "Rank 7", School: 1, Attr: [17]uint32{0: 0x10010, 1: 0x20020, 2: 0x2008, 3: 0x10000}, SpellLevel: 70, BaseLevel: 70, CastTimeMs: 3000, ProcChance: 30, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 65536}}, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 173555, RefIDs: []int32{27187},
+		Effects: []Effect{
+			{ID: 846100, SpellID: 27186, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 599, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 2643, ChainAmp: 1},
+		}},
 	{ID: 27187, Name: "Deadly Poison VII", Rank: "Rank 7", School: 8, Attr: [17]uint32{1: 0x20088, 2: 0x1000000, 3: 0x80}, SpellLevel: 70, BaseLevel: 70, DurationMs: 12000, MaxRange: 5, DefenseType: 1, DispelType: 4, MaxStack: 5, ProcChance: 30, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 65536}},
 		Effects: []Effect{
 			{ID: 846101, SpellID: 27187, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DAMAGE, BasePoints: 44, DieSides: 1, BaseLevel: 70, PvpMult: 1, PeriodMs: 3000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -22262,6 +24281,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 846708, SpellID: 27235, Type: dbcenums.E_HEAL, BasePoints: 2079, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 27236, Name: "Master Healthstone", School: 1, SpellLevel: 70, Category: 30, DefenseType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 65536}}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 846787, SpellID: 27236, Type: dbcenums.E_HEAL, BasePoints: 2287, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 27237, Name: "Master Healthstone", School: 1, SpellLevel: 70, Category: 30, DefenseType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 65536}}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 846788, SpellID: 27237, Type: dbcenums.E_HEAL, BasePoints: 2495, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -22272,6 +24295,10 @@ var generatedSpells = []Spell{
 		},
 		Powers:   []Power{{CostPct: 68}},
 		Reagents: []Reagent{{Item: 6265, Count: 1}}},
+	{ID: 27239, Name: "Soulstone Resurrection", School: 32, Attr: [17]uint32{1: 0x20400, 2: 0x8, 3: 0x100}, SpellLevel: 70, BaseLevel: 70, CastTimeMs: 3000, DurationMs: 1800000, MaxRange: 30, PreventionType: 1, InterruptFlags: 15, RefIDs: []int32{27240}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 846790, SpellID: 27239, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{57, 0}},
+		}},
 	{ID: 27240, Name: "Use Soulstone", School: 1, Attr: [17]uint32{0: 0x800000, 1: 0x400}, SpellLevel: 1, ProcChance: 101, InterruptFlags: 1, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 846871, SpellID: 27240, Type: dbcenums.E_SELF_RESURRECT, BasePoints: -2901, DieSides: 1, SPCoef: 1, PvpMult: 1, Misc: 3300, ChainAmp: 1},
@@ -22553,6 +24580,14 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 703730, SpellID: 27648, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_MELEE_HASTE, BasePoints: -21, DieSides: 1, BaseLevel: 63, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		}},
+	{ID: 27652, Name: "Elixir of Resistance", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 1800000, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 703731, SpellID: 27652, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 14, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 124, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 27653, Name: "Elixir of Dodging", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 1800000, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 703784, SpellID: 27653, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 35, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 27655, Name: "Flame Lash", School: 4, SpellLevel: 60, BaseLevel: 60, MaxRange: 20, DefenseType: 1,
 		Effects: []Effect{
 			{ID: 704558, SpellID: 27655, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 119, DieSides: 61, BaseLevel: 60, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -22587,6 +24622,22 @@ var generatedSpells = []Spell{
 			{ID: 703819, SpellID: 27685, Index: 2, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 60, MaxLevel: 66, SPCoef: 1, PvpMult: 1, TriggerID: 25999, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Type: 2, Cost: 35}}},
+	{ID: 27720, Name: "Buttermilk Delight", School: 1, Attr: [17]uint32{0: 0x8000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, DurationMs: 3600000, InterruptFlags: 31,
+		Effects: []Effect{
+			{ID: 702203, SpellID: 27720, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 19, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 27721, Name: "Very Berry Cream", School: 1, Attr: [17]uint32{0: 0x8000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, DurationMs: 3600000, InterruptFlags: 31,
+		Effects: []Effect{
+			{ID: 702204, SpellID: 27721, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 22, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 27722, Name: "Sweet Surprise", School: 1, Attr: [17]uint32{0: 0x8000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, DurationMs: 3600000, InterruptFlags: 31, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 701561, SpellID: 27722, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 43, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 127, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 27723, Name: "Dark Desire", School: 1, Attr: [17]uint32{0: 0x8000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, DurationMs: 3600000, InterruptFlags: 31,
+		Effects: []Effect{
+			{ID: 701631, SpellID: 27723, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 19, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 96, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 27733, Name: "Ironweave Battlesuit", School: 2, Attr: [17]uint32{0: 0x1c0, 2: 0x10}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, GCDMs: 1500, StartRecoveryCategory: 133, ClassFlags: core.ClassFlags{Family: 10, Mask: [4]uint32{0: 131072}},
 		Effects: []Effect{
 			{ID: 870965, SpellID: 27733, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_MECHANIC_RESISTANCE, BasePoints: 9, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 26, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -22926,6 +24977,23 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 846299, SpellID: 28005, Type: dbcenums.E_HEAL, BasePoints: 179, DieSides: 121, BaseLevel: 70, PvpMult: 1, RadiusMax: 30, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{20, 0}},
 		}},
+	{ID: 28013, Name: "Superior Mana Oil", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 15, CastTimeMs: 3000, ProcChance: 101, InterruptFlags: 15, EquipClass: 2, EquipInvType: 6430720, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 846373, SpellID: 28013, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, PvpMult: 1, Misc: 2677, ChainAmp: 1},
+		}},
+	{ID: 28014, Name: "Increased Mana Regen", School: 64, Attr: [17]uint32{0: 0x1c0, 1: 0x400, 8: 0x1000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 846374, SpellID: 28014, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 13, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 28015, Name: "Increase Spell Dam 42", School: 8, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 846375, SpellID: 28015, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 41, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 846376, SpellID: 28015, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 41, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 28017, Name: "Superior Wizard Oil", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 15, CastTimeMs: 3000, ProcChance: 101, InterruptFlags: 15, EquipClass: 2, EquipInvType: 6430720, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 846457, SpellID: 28017, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, PvpMult: 1, Misc: 2678, ChainAmp: 1},
+		}},
 	{ID: 28093, Name: "Lightning Speed", School: 1, BaseLevel: 63, DurationMs: 15000, MaxRange: 40, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 846128, SpellID: 28093, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 119, DieSides: 1, BaseLevel: 63, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -23024,6 +25092,11 @@ var generatedSpells = []Spell{
 			{ID: 703454, SpellID: 28272, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_TRANSFORM, BaseLevel: 60, PvpMult: 1, Misc: 16371, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Cost: 150}}},
+	{ID: 28273, Name: "Bloodthistle", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 600000, ProcChance: 101, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 848053, SpellID: 28273, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 9, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 848054, SpellID: 28273, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 9, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 28275, Name: "Lightwell", Rank: "Rank 4", School: 2, Attr: [17]uint32{0: 0x10000, 2: 0x80000}, SpellLevel: 70, BaseLevel: 70, MaxLevel: 76, CastTimeMs: 1500, DurationMs: 180000, MaxRange: 40, CategoryCooldownMs: 360000, GCDMs: 1500, Category: 1145, StartRecoveryCategory: 133, PreventionType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 6, Mask: [4]uint32{0: 1073741824}}, InterruptFlags: 15, StanceMask: 0x80000000, StanceExclude: 0x8000000, RefIDs: []int32{28276}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 848140, SpellID: 28275, Type: dbcenums.E_TRANS_DOOR, BaseLevel: 70, MaxLevel: 76, SPCoef: 1, PvpMult: 1, RadiusMax: 2, Misc: 181165, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{52, 0}},
@@ -23093,6 +25166,18 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 704003, SpellID: 28441, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, RadiusMax: 15, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 7}},
 		}},
+	{ID: 28486, Name: "Scourgebane Draught", School: 64, Attr: [17]uint32{0: 0x8040000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 1800000, GCDMs: 1500, Category: 79, StartRecoveryCategory: 133, DefenseType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 848325, SpellID: 28486, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_MELEE_ATTACK_POWER_VERSUS, BasePoints: 29, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 32, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 28488, Name: "Scourgebane Infusion", School: 64, Attr: [17]uint32{0: 0x8040000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 1800000, GCDMs: 1500, Category: 79, StartRecoveryCategory: 133, DefenseType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 848326, SpellID: 28488, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_FLAT_SPELL_DAMAGE_VERSUS, BasePoints: 14, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 32, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 28489, Name: "Camouflage", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 45, BaseLevel: 45, MaxLevel: 45, DurationMs: 3600000, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 848416, SpellID: 28489, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_UNTRACKABLE, DieSides: 1, BaseLevel: 45, MaxLevel: 45, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 28490, Name: "Major Strength", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x100}, SpellLevel: 48, DurationMs: 3600000, ClassFlags: core.ClassFlags{Family: 13},
 		Effects: []Effect{
 			{ID: 848417, SpellID: 28490, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 34, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -23117,6 +25202,10 @@ var generatedSpells = []Spell{
 	{ID: 28495, Name: "Healing Potion", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 45, CategoryCooldownMs: 10000, Category: 4, DefenseType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 848512, SpellID: 28495, Type: dbcenums.E_HEAL, BasePoints: 1499, DieSides: 1001, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 28496, Name: "Greater Stealth Detection", School: 2, Attr: [17]uint32{0: 0x40000}, SpellLevel: 40, BaseLevel: 40, DurationMs: 600000, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 848513, SpellID: 28496, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STEALTH_DETECT, BasePoints: 14, DieSides: 1, BaseLevel: 40, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 28497, Name: "Major Agility", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x100}, SpellLevel: 48, DurationMs: 3600000, ClassFlags: core.ClassFlags{Family: 13}, ProcHint: core.ProcHintCrit,
 		Effects: []Effect{
@@ -23205,6 +25294,10 @@ var generatedSpells = []Spell{
 	{ID: 28521, Name: "Flask of Blinding Light", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x101, 3: 0x100000}, SpellLevel: 15, DurationMs: 7200000, ClassFlags: core.ClassFlags{Family: 13},
 		Effects: []Effect{
 			{ID: 847606, SpellID: 28521, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 79, DieSides: 1, PvpMult: 1, Misc: 74, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 28527, Name: "Fel Blossom", School: 2, Attr: [17]uint32{0: 0x28000000}, BaseLevel: 20, DurationMs: 15000, CategoryCooldownMs: 1000, Category: 99, DefenseType: 1, DispelType: 1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 847690, SpellID: 28527, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_SCHOOL_ABSORB, BasePoints: 749, DieSides: 501, BaseLevel: 20, PvpMult: 1, Misc: 127, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 28530, Name: "Increase Spell Dam 132", School: 8, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
@@ -23676,6 +25769,23 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 847428, SpellID: 28880, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 9, PPL: 3, DieSides: 1, BaseLevel: 1, SPCoef: 0.20000000298023224, PvpMult: 1, PeriodMs: 3000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
 		}},
+	{ID: 28890, Name: "Increase Spell Dam Undead 60", School: 8, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1,
+		Effects: []Effect{
+			{ID: 704992, SpellID: 28890, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_FLAT_SPELL_DAMAGE_VERSUS, BasePoints: 59, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 32, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 28891, Name: "Consecrated Weapon", School: 1, Attr: [17]uint32{0: 0x40000, 2: 0x2000}, SpellLevel: 25, CastTimeMs: 3000, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 1097203,
+		Effects: []Effect{
+			{ID: 704959, SpellID: 28891, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, PvpMult: 1, Misc: 2684, ChainAmp: 1},
+		}},
+	{ID: 28893, Name: "Undead Slayer 100", School: 1, Attr: [17]uint32{0: 0xc0, 1: 0x10000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1,
+		Effects: []Effect{
+			{ID: 705529, SpellID: 28893, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_MELEE_ATTACK_POWER_VERSUS, BasePoints: 107, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 32, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 705530, SpellID: 28893, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RANGED_ATTACK_POWER_VERSUS, BasePoints: 107, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 32, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 28898, Name: "Blessed Wizard Oil", School: 1, Attr: [17]uint32{0: 0x40000, 2: 0x2000}, SpellLevel: 25, CastTimeMs: 3000, InterruptFlags: 15, EquipClass: 2, EquipInvType: 6430720,
+		Effects: []Effect{
+			{ID: 705531, SpellID: 28898, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 3599, DieSides: 1, PvpMult: 1, Misc: 2685, ChainAmp: 1},
+		}},
 	{ID: 28996, Name: "Elemental Warding", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ClassFlags: core.ClassFlags{Family: 6},
 		Effects: []Effect{
 			{ID: 689160, SpellID: 28996, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_PERCENT_TAKEN, BasePoints: -5, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 28, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -23696,6 +25806,55 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 705119, SpellID: 29000, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_FLAT_MODIFIER, BasePoints: 5, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 5, ClassFlags: core.ClassFlags{Family: 11, Mask: [4]uint32{0: 3}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 29004, Name: "Transform to Dancer", School: 1, Attr: [17]uint32{3: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 40,
+		Effects: []Effect{
+			{ID: 705148, SpellID: 29004, Type: dbcenums.E_SCRIPT_EFFECT, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{57, 0}},
+		}},
+	{ID: 29006, Name: "Bubbly Refreshment", School: 1, Attr: [17]uint32{1: 0x80000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 1800000, MaxRange: 10,
+		Effects: []Effect{
+			{ID: 705150, SpellID: 29006, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 9, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+			{ID: 705151, SpellID: 29006, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 9, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 29007, Name: "Drink", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 55, BaseLevel: 55, DurationMs: 30000, CategoryCooldownMs: 60000, Category: 59, DefenseType: 1, PreventionType: 1, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080},
+		Effects: []Effect{
+			{ID: 704767, SpellID: 29007, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 488, DieSides: 1, BaseLevel: 55, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 29008, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 45, DurationMs: 30000, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 705055, SpellID: 29008, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 357, DieSides: 1, BaseLevel: 45, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 29029, Name: "Fizzy Energy Drink", School: 1, Attr: [17]uint32{0: 0x18000100}, SpellLevel: 15, BaseLevel: 15, CategoryCooldownMs: 1500, Category: 59, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{25888, 25889, 25941}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 702567, SpellID: 29029, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 15, SPCoef: 1, PvpMult: 1, TriggerID: 29039, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 702568, SpellID: 29029, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 15, SPCoef: 1, PvpMult: 1, TriggerID: 29038, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 29038, Name: "Fizzy Energy Drink", School: 1, Attr: [17]uint32{0: 0x18000100}, SpellLevel: 10, BaseLevel: 10, DurationMs: 21000, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080},
+		Effects: []Effect{
+			{ID: 705005, SpellID: 29038, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 199, DieSides: 1, BaseLevel: 10, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 29039, Name: "Fizzy Energy Drink", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 10, BaseLevel: 10, DurationMs: 21000, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080},
+		Effects: []Effect{
+			{ID: 704811, SpellID: 29039, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 299, DieSides: 1, BaseLevel: 10, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 704812, SpellID: 29039, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BaseLevel: 10, SPCoef: 1, PvpMult: 1, PeriodMs: 10000, TriggerID: 29040, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 29040, Name: "Fizzy Energy Drink", School: 1, Attr: [17]uint32{0: 0x8000100, 1: 0x400, 2: 0x80000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 900000,
+		Effects: []Effect{
+			{ID: 704995, SpellID: 29040, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_ENERGIZE, BasePoints: 5, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, PeriodMs: 5000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 29041, Name: "Tasty Summer Treat", School: 1, Attr: [17]uint32{0: 0x28000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 30000, CategoryCooldownMs: 10000, Category: 59, DefenseType: 1, InterruptFlags: 8,
+		Effects: []Effect{
+			{ID: 704996, SpellID: 29041, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 367, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 704997, SpellID: 29041, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 70, SPCoef: 1, PvpMult: 1, TriggerID: 29042, ChainAmp: 1},
+		}},
+	{ID: 29042, Name: "Glowy (iCoke Promotion)", School: 64, Attr: [17]uint32{0: 0x180}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 20000,
+		Effects: []Effect{
+			{ID: 704998, SpellID: 29042, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 29055, Name: "Refreshing Red Apple", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 55, DurationMs: 25000, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 704830, SpellID: 29055, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_OBS_MOD_HEALTH, BasePoints: 3, DieSides: 1, BaseLevel: 55, PvpMult: 1, Amplitude: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 704831, SpellID: 29055, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_OBS_MOD_POWER, BasePoints: 2, DieSides: 1, BaseLevel: 55, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 29062, Name: "Eye of the Storm", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 33, ProcFlags: [2]uint32{0: 0x2a8}, RefIDs: []int32{29063}, ProcHint: core.ProcHintCrit,
 		Effects: []Effect{
 			{ID: 705689, SpellID: 29062, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BaseLevel: 70, SPCoef: 1, PvpMult: 1, TriggerID: 29063, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -23715,6 +25874,10 @@ var generatedSpells = []Spell{
 	{ID: 29068, Name: "Increased Damage 2", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1,
 		Effects: []Effect{
 			{ID: 705759, SpellID: 29068, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE_VERSUS, BasePoints: 1, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 32, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 29073, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 65, DurationMs: 30000, CategoryCooldownMs: 60000, Category: 11, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 705715, SpellID: 29073, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 719, DieSides: 1, BaseLevel: 65, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 29074, Name: "Master of Elements", Rank: "Rank 1", School: 4, Attr: [17]uint32{0: 0x400d0}, SpellLevel: 1, DurationMs: -1, ProcChance: 100, ProcFlags: [2]uint32{0: 0x10000}, ICDMs: 9, ClassFlags: core.ClassFlags{Family: 3}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -23800,6 +25963,10 @@ var generatedSpells = []Spell{
 	{ID: 29113, Name: "Champion of the Dawn", School: 1, Attr: [17]uint32{0: 0x1000090}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1,
 		Effects: []Effect{
 			{ID: 705201, SpellID: 29113, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_FLAT_SPELL_DAMAGE_VERSUS, BasePoints: 84, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 36, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 29116, Name: "Toast Smorcs", School: 1, Attr: [17]uint32{0: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 2500, InterruptFlags: 31,
+		Effects: []Effect{
+			{ID: 705207, SpellID: 29116, Type: dbcenums.E_CREATE_ITEM, BasePoints: 4, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 29131, Name: "Bloodrage", School: 1, Attr: [17]uint32{0: 0x50000}, SpellLevel: 10, BaseLevel: 10, DurationMs: 10000, ClassFlags: core.ClassFlags{Family: 4}, AuraInterrupt: [2]uint32{0: 0x480000},
 		Effects: []Effect{
@@ -23929,6 +26096,14 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 705474, SpellID: 29233, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_PERCENT_DONE, BasePoints: 2, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 127, ClassFlags: core.ClassFlags{Family: 9, Mask: [4]uint32{0: 33554432}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{5, 0}},
 		}},
+	{ID: 29236, Name: "Shimmer Stout", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 15, CategoryCooldownMs: 60000, Category: 4, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 705545, SpellID: 29236, Type: dbcenums.E_ENERGIZE, BasePoints: 139, DieSides: 41, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 29251, Name: "Enriched Lasher Root", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 45, CategoryCooldownMs: 10000, Category: 4, DefenseType: 1, ProcChance: 101, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 847707, SpellID: 29251, Type: dbcenums.E_HEAL, BasePoints: 17, DieSides: 13, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 29271, Name: "Power Surge", School: 1, Attr: [17]uint32{3: 0x4000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 30000, DefenseType: 1, DispelType: 1, PreventionType: 1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 847709, SpellID: 29271, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 14, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -23937,13 +26112,54 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 705236, SpellID: 29275, Type: dbcenums.E_DUMMY, PvpMult: 1, ClassFlags: core.ClassFlags{Family: 7, Mask: [4]uint32{0: 16777825}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 29276, Name: "Crystalized Mana Residue", School: 1, SpellLevel: 10, CategoryCooldownMs: 60000, Category: 30, DefenseType: 1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 847788, SpellID: 29276, Type: dbcenums.E_ENERGIZE, BasePoints: 59, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 29297, Name: "Item - Cleansing Vial DND", School: 1, Attr: [17]uint32{0: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, MaxRange: 10, Category: 1139, ProcChance: 101, InterruptFlags: 15, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 847975, SpellID: 29297, Type: dbcenums.E_SEND_EVENT, BaseLevel: 70, PvpMult: 1, Misc: 10362, ChainAmp: 1},
+		}},
+	{ID: 29305, Name: "Summon Cinder Elemental", School: 1, SpellLevel: 60, BaseLevel: 60, DurationMs: 600000,
+		Effects: []Effect{
+			{ID: 705702, SpellID: 29305, Type: dbcenums.E_SUMMON, DieSides: 1, BaseLevel: 60, PvpMult: 1, Misc: 17003, Misc2: 5122, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{32, 0}},
+		}},
 	{ID: 29308, Name: "Power Surge", School: 1, Attr: [17]uint32{3: 0x4000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 30000, DefenseType: 1, DispelType: 1, PreventionType: 1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 848159, SpellID: 29308, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 24, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 29312, Name: "Condesned Mana Powder", School: 1, SpellLevel: 10, CategoryCooldownMs: 60000, Category: 30, DefenseType: 1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 848165, SpellID: 29312, Type: dbcenums.E_ENERGIZE, BasePoints: 99, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 29332, Name: "Fire-toasted Bun", School: 1, Attr: [17]uint32{0: 0x8000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, DurationMs: 3600000, InterruptFlags: 31,
+		Effects: []Effect{
+			{ID: 705740, SpellID: 29332, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 19, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 96, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 29333, Name: "Midsummer Sausage", School: 1, Attr: [17]uint32{0: 0x8000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, DurationMs: 3600000, InterruptFlags: 31,
+		Effects: []Effect{
+			{ID: 705132, SpellID: 29333, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 22, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 29334, Name: "Toasted Smorc", School: 1, Attr: [17]uint32{0: 0x8000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, DurationMs: 3600000, InterruptFlags: 31, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 705133, SpellID: 29334, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 43, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 127, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 29335, Name: "Elderberry Pie", School: 1, Attr: [17]uint32{0: 0x8000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, DurationMs: 3600000, InterruptFlags: 31,
+		Effects: []Effect{
+			{ID: 705786, SpellID: 29335, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 19, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 29341, Name: "Shadowburn", School: 32, Attr: [17]uint32{0: 0x8010000, 1: 0x88, 2: 0x4}, SpellLevel: 1, DurationMs: 5000, MaxRange: 100, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 5}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 848437, SpellID: 29341, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_CHANNEL_DEATH_ITEM, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		}},
+	{ID: 29348, Name: "Goldenmist Special Brew", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x100}, SpellLevel: 15, DurationMs: 3600000, ClassFlags: core.ClassFlags{Family: 13}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 848533, SpellID: 29348, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INCREASE_HEALTH, BasePoints: 69, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 29364, Name: "Encapsulate Voidwalker", School: 1, Attr: [17]uint32{0: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 75000, MaxRange: 30, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 847266, SpellID: 29364, Type: dbcenums.E_SUMMON_OBJECT_WILD, BaseLevel: 70, PvpMult: 1, Misc: 181574, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{53, 0}},
+			{ID: 847267, SpellID: 29364, Index: 1, Type: dbcenums.E_INSTAKILL, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 38}},
 		}},
 	{ID: 29369, Name: "Increase Healing 134", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
@@ -23974,6 +26190,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 704782, SpellID: 29442, Type: dbcenums.E_ENERGIZE, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 29443, Name: "Counterspell", School: 64, SpellLevel: 1, BaseLevel: 1, DurationMs: 10000, MaxRange: 30, DefenseType: 1, Mechanic: 26, ClassFlags: core.ClassFlags{Family: 3}, InterruptFlags: 8, ProcHint: core.ProcHintCastTrigger,
+		Effects: []Effect{
+			{ID: 704783, SpellID: 29443, Type: dbcenums.E_INTERRUPT_CAST, BasePoints: -1, DieSides: 1, BaseLevel: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		}},
 	{ID: 29444, Name: "Magic Absorption", Rank: "Rank 2", School: 64, Attr: [17]uint32{0: 0x1d0, 3: 0x4000000, 4: 0x80000}, SpellLevel: 1, DurationMs: -1, ProcChance: 100, ProcFlags: [2]uint32{0: 0x20000}, ICDMs: 1000, ClassFlags: core.ClassFlags{Family: 3}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 705640, SpellID: 29444, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BasePoints: 1, DieSides: 1, PvpMult: 1, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 2359296}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -23993,6 +26213,14 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 705720, SpellID: 29447, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BasePoints: 4, DieSides: 1, PvpMult: 1, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 2359296}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 705721, SpellID: 29447, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 9, DieSides: 1, PvpMult: 1, Misc: 124, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 268435456}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 29452, Name: "Sharpen Blade", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 45, CastTimeMs: 3000, ProcChance: 101, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 33219, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 847987, SpellID: 29452, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, PvpMult: 1, Misc: 2712, ChainAmp: 1},
+		}},
+	{ID: 29453, Name: "Sharpen Blade", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 45, CastTimeMs: 3000, ProcChance: 101, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 33219, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintCrit,
+		Effects: []Effect{
+			{ID: 848078, SpellID: 29453, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, PvpMult: 1, Misc: 2713, ChainAmp: 1},
 		}},
 	{ID: 29455, Name: "Felsteel Shield Spike", School: 1, Attr: [17]uint32{0: 0x40, 1: 0x10000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, CooldownMs: 5000, ProcChance: 100, ProcFlags: [2]uint32{0: 0x28}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintBlocked,
 		Effects: []Effect{
@@ -24032,6 +26260,10 @@ var generatedSpells = []Spell{
 	{ID: 29506, Name: "The Burrower's Shell", School: 2, Attr: [17]uint32{0: 0x28000000}, BaseLevel: 20, DurationMs: 20000, CategoryCooldownMs: 1000, DefenseType: 1,
 		Effects: []Effect{
 			{ID: 705070, SpellID: 29506, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_SCHOOL_ABSORB, BasePoints: 899, DieSides: 1, BaseLevel: 20, PvpMult: 1, Misc: 127, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 29507, Name: "Lesser Ward of Shielding", School: 1, Attr: [17]uint32{0: 0x10040000}, SpellLevel: 5, CastTimeMs: 3000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 64, RefIDs: []int32{29674}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 847181, SpellID: 29507, Type: dbcenums.E_TRIGGER_SPELL, PvpMult: 1, TriggerID: 29674, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 29524, Name: "Attack Power 94", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -24093,6 +26325,14 @@ var generatedSpells = []Spell{
 			{ID: 847556, SpellID: 29623, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RAGE_FROM_DAMAGE_DEALT, BasePoints: 24, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Powers: []Power{{Type: 1}}},
+	{ID: 29674, Name: "Lesser Shielding", School: 64, Attr: [17]uint32{0: 0x29000000, 4: 0x40}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, CategoryCooldownMs: 1000, DefenseType: 1, DispelType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, EquipClass: 4, EquipSubclass: 64, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 848090, SpellID: 29674, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_SCHOOL_ABSORB, BasePoints: 999, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 127, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 29701, Name: "Greater Shielding", School: 64, Attr: [17]uint32{0: 0x29000040}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, CategoryCooldownMs: 1000, DefenseType: 1, DispelType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 848456, SpellID: 29701, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_SCHOOL_ABSORB, BasePoints: 3999, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 127, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 29703, Name: "Dazed", School: 1, Attr: [17]uint32{0: 0x40110}, SpellLevel: 1, DurationMs: 6000, MaxRange: 50000, Mechanic: 11, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 848548, SpellID: 29703, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DECREASE_SPEED, BasePoints: -51, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -24109,6 +26349,14 @@ var generatedSpells = []Spell{
 			{ID: 847188, SpellID: 29707, Type: dbcenums.E_WEAPON_DAMAGE_NOSCHOOL, BasePoints: 175, DieSides: 1, BaseLevel: 66, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Type: 1, Cost: 150}}},
+	{ID: 29719, Name: "Greater Shielding", School: 64, Attr: [17]uint32{0: 0x29000000, 4: 0x40}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, CategoryCooldownMs: 1000, DefenseType: 1, DispelType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, EquipClass: 4, EquipSubclass: 64, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 847372, SpellID: 29719, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_SCHOOL_ABSORB, BasePoints: 3999, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 127, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 29720, Name: "Greater Ward of Shielding", School: 1, Attr: [17]uint32{0: 0x10040000}, SpellLevel: 5, CastTimeMs: 3000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 64, RefIDs: []int32{29701}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 847373, SpellID: 29720, Type: dbcenums.E_TRIGGER_SPELL, PvpMult: 1, TriggerID: 29719, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 29721, Name: "Improved Whirlwind", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 1, DurationMs: -1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 4}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintNamedAbility,
 		Effects: []Effect{
 			{ID: 847374, SpellID: 29721, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_FLAT_MODIFIER, BasePoints: -1001, DieSides: 1, PvpMult: 1, Misc: 11, ClassFlags: core.ClassFlags{Family: 4, Mask: [4]uint32{1: 4}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -24234,12 +26482,20 @@ var generatedSpells = []Spell{
 		},
 		Powers:   []Power{{CostPct: 80}},
 		Reagents: []Reagent{{Item: 6265, Count: 1}}},
+	{ID: 30003, Name: "Sheen of Zanza", School: 1, Attr: [17]uint32{0: 0x28000180, 2: 0x100, 3: 0x4000000}, SpellLevel: 15, DurationMs: 7200000, ProcChance: 100, ProcCharges: 1, ProcFlags: [2]uint32{0: 0x20000}, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 705727, SpellID: 30003, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_REFLECT_SPELLS, BasePoints: 99, DieSides: 1, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 30016, Name: "Devastate", Rank: "Rank 2", School: 1, Attr: [17]uint32{0: 0x50010, 1: 0x8000200}, SpellLevel: 60, BaseLevel: 60, MaxRange: 5, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 2, PreventionType: 2, MaxStack: 5, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 4, Mask: [4]uint32{0: 16384}}, EquipClass: 2, EquipSubclass: 41105, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 881612, SpellID: 30016, Type: dbcenums.E_WEAPON_PERCENT_DAMAGE, BasePoints: 49, DieSides: 1, BaseLevel: 60, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 			{ID: 848200, SpellID: 30016, Index: 1, Type: dbcenums.E_NORMALIZED_WEAPON_DMG, BasePoints: 24, DieSides: 1, BaseLevel: 60, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Type: 1, Cost: 150}}},
+	{ID: 30020, Name: "First Aid", School: 1, Attr: [17]uint32{0: 0x10, 1: 0x4044}, BaseLevel: 35, MaxLevel: 43, DurationMs: 10000, MaxRange: 15, Mechanic: 16, AuraInterrupt: [2]uint32{0: 0x2}, ChannelInterrupt: [2]uint32{0: 0x3c0e},
+		Effects: []Effect{
+			{ID: 705692, SpellID: 30020, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 249, DieSides: 1, BaseLevel: 35, MaxLevel: 43, PvpMult: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
 	{ID: 30021, Name: "Crystal Infused Bandage", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, InterruptFlags: 15,
 		Effects: []Effect{
 			{ID: 705790, SpellID: 30021, Type: dbcenums.E_CREATE_ITEM, BasePoints: 3, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -24324,6 +26580,18 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 847583, SpellID: 30070, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_PERCENT_TAKEN, BasePoints: 3, DieSides: 1, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		}},
+	{ID: 30088, Name: "Lesser Mark of the Dawn", School: 1, Attr: [17]uint32{2: 0x1000000}, SpellLevel: 1, BaseLevel: 1, DurationMs: 3600000,
+		Effects: []Effect{
+			{ID: 705700, SpellID: 30088, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, PPL: 0.15299999713897705, DieSides: 1, BaseLevel: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 30089, Name: "Mark of the Dawn", School: 1, Attr: [17]uint32{2: 0x1000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 3600000,
+		Effects: []Effect{
+			{ID: 705769, SpellID: 30089, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 1, PPL: 0.3059999942779541, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 30090, Name: "Greater Mark of the Dawn", School: 1, Attr: [17]uint32{2: 0x1000000}, SpellLevel: 1, MaxLevel: 60, DurationMs: 3600000,
+		Effects: []Effect{
+			{ID: 704621, SpellID: 30090, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 2, PPL: 0.45899999141693115, DieSides: 1, MaxLevel: 60, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 30108, Name: "Unstable Affliction", Rank: "Rank 1", School: 32, Attr: [17]uint32{0: 0x10000}, SpellLevel: 50, BaseLevel: 50, MaxLevel: 59, CastTimeMs: 1500, DurationMs: 18000, MaxRange: 30, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{1: 256}}, InterruptFlags: 15, RefIDs: []int32{31117}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 848020, SpellID: 30108, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DAMAGE, BasePoints: 109, DieSides: 1, BaseLevel: 50, MaxLevel: 59, SPCoef: 0.20000000298023224, PvpMult: 1, PeriodMs: 3000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -24376,9 +26644,29 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 692640, SpellID: 30160, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BasePoints: -1, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ClassFlags: core.ClassFlags{Family: 11, Mask: [4]uint32{0: 1073741824}}, TriggerID: 30165, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 30164, Name: "Permanent Lung Juice Cocktail", Rank: "QASpell", School: 1, SpellLevel: 36, BaseLevel: 36, MaxLevel: 255, DurationMs: -1, MaxRange: 100,
+		Effects: []Effect{
+			{ID: 704778, SpellID: 30164, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 24, DieSides: 1, BaseLevel: 36, MaxLevel: 255, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
+		}},
 	{ID: 30165, Name: "Elemental Devastation", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x10}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 10000, ClassFlags: core.ClassFlags{Family: 11},
 		Effects: []Effect{
 			{ID: 704770, SpellID: 30165, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_WEAPON_CRIT_PERCENT, BasePoints: 2, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ClassFlags: core.ClassFlags{Family: 11, Mask: [4]uint32{0: 1073741824}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 30173, Name: "Permanent Ground Scorpok Assay", Rank: "QASpell", School: 1, SpellLevel: 36, BaseLevel: 36, MaxLevel: 255, DurationMs: -1, MaxRange: 100,
+		Effects: []Effect{
+			{ID: 705732, SpellID: 30173, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 24, DieSides: 1, BaseLevel: 36, MaxLevel: 255, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
+		}},
+	{ID: 30175, Name: "Permanent Cerebral Cortex Compound", Rank: "QASpell", School: 1, SpellLevel: 36, BaseLevel: 36, MaxLevel: 255, DurationMs: -1, MaxRange: 100,
+		Effects: []Effect{
+			{ID: 704779, SpellID: 30175, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 24, DieSides: 1, BaseLevel: 36, MaxLevel: 255, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
+		}},
+	{ID: 30177, Name: "Permanent Gizzard Gum", Rank: "QASpell", School: 1, SpellLevel: 36, BaseLevel: 36, MaxLevel: 255, DurationMs: -1, MaxRange: 100,
+		Effects: []Effect{
+			{ID: 705000, SpellID: 30177, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 24, DieSides: 1, BaseLevel: 36, MaxLevel: 255, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
+		}},
+	{ID: 30178, Name: "Permanent R.O.I.D.S.", Rank: "QASpell", School: 1, SpellLevel: 36, BaseLevel: 36, MaxLevel: 255, DurationMs: -1, MaxRange: 100,
+		Effects: []Effect{
+			{ID: 705025, SpellID: 30178, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 24, DieSides: 1, BaseLevel: 36, MaxLevel: 255, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
 		}},
 	{ID: 30194, Name: "Intercept", Rank: "Rank 2", School: 1, Attr: [17]uint32{0: 0x20050010, 1: 0x600}, SpellLevel: 61, BaseLevel: 61, MinRange: 8, MaxRange: 25, CategoryCooldownMs: 30000, GCDMs: 1500, Category: 1158, StartRecoveryCategory: 133, PreventionType: 2, ClassFlags: core.ClassFlags{Family: 5}, RefIDs: []int32{30195},
 		Effects: []Effect{
@@ -24409,6 +26697,16 @@ var generatedSpells = []Spell{
 			{ID: 847586, SpellID: 30213, Type: dbcenums.E_WEAPON_DAMAGE_NOSCHOOL, BasePoints: 31, DieSides: 1, BaseLevel: 50, SPCoef: 1, PvpMult: 1, ChainTargets: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{CostPct: 10}}},
+	{ID: 30216, Name: "Fel Iron Bomb", School: 4, Speed: 14, Attr: [17]uint32{0: 0x10000, 1: 0x88}, MaxLevel: 76, CastTimeMs: 1000, DurationMs: 3000, MaxRange: 15, DefenseType: 1, PreventionType: 2, ProcChance: 100, ProcCharges: 2, ProcFlags: [2]uint32{0: 0x100000}, InterruptFlags: 5, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 847588, SpellID: 30216, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 329, DieSides: 441, MaxLevel: 76, PvpMult: 1, RadiusMax: 5, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+			{ID: 847589, SpellID: 30216, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, BasePoints: 2, DieSides: 1, MaxLevel: 76, PvpMult: 1, RadiusMax: 5, ChainAmp: 1, Mechanic: 14, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}},
+	{ID: 30217, Name: "Adamantite Grenade", School: 4, Speed: 25, Attr: [17]uint32{0: 0x10000, 1: 0x88}, MaxLevel: 80, CastTimeMs: 1000, DurationMs: 3000, MaxRange: 45, DefenseType: 1, ProcChance: 100, ProcCharges: 2, ProcFlags: [2]uint32{0: 0x100000}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 847590, SpellID: 30217, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 449, DieSides: 301, MaxLevel: 80, PvpMult: 1, RadiusMax: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+			{ID: 847591, SpellID: 30217, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, BasePoints: 2, DieSides: 1, MaxLevel: 80, SPCoef: 1, PvpMult: 1, RadiusMax: 3, ChainAmp: 1, Mechanic: 14, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}},
 	{ID: 30219, Name: "Cleave", Rank: "Rank 2", School: 1, Attr: [17]uint32{0: 0x50010, 1: 0x200, 2: 0x1000, 5: 0x8000}, SpellLevel: 60, BaseLevel: 60, MaxRange: 5, CategoryCooldownMs: 6000, GCDMs: 1500, Category: 40, StartRecoveryCategory: 133, DefenseType: 2, PreventionType: 2, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 4, Mask: [4]uint32{0: 4194304}}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 847669, SpellID: 30219, Type: dbcenums.E_WEAPON_DAMAGE_NOSCHOOL, BasePoints: 49, DieSides: 1, BaseLevel: 60, SPCoef: 1, PvpMult: 1, ChainTargets: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -24464,6 +26762,22 @@ var generatedSpells = []Spell{
 	{ID: 30257, Name: "Ranged Crit Bonus +28", School: 1, Attr: [17]uint32{0: 0x400c0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, EquipClass: 2, EquipSubclass: 262156, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintCrit,
 		Effects: []Effect{
 			{ID: 848219, SpellID: 30257, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 27, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 512, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 30262, Name: "White Smoke Flare", School: 1, Speed: 22, Attr: [17]uint32{0: 0x100, 1: 0x10000420, 2: 0x4000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 300000, MaxRange: 50, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 848396, SpellID: 30262, Type: dbcenums.E_PERSISTENT_AREA_AURA, BaseLevel: 70, PvpMult: 1, RadiusMax: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{88, 0}},
+		}},
+	{ID: 30263, Name: "Red Smoke Flare", School: 1, Speed: 22, Attr: [17]uint32{0: 0x100, 1: 0x10000420, 2: 0x4000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 300000, MaxRange: 50, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 848397, SpellID: 30263, Type: dbcenums.E_PERSISTENT_AREA_AURA, BaseLevel: 70, PvpMult: 1, RadiusMax: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{88, 0}},
+		}},
+	{ID: 30264, Name: "Green Smoke Flare", School: 1, Speed: 22, Attr: [17]uint32{0: 0x100, 1: 0x10000420, 2: 0x4000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 300000, MaxRange: 50, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 848398, SpellID: 30264, Type: dbcenums.E_PERSISTENT_AREA_AURA, BaseLevel: 70, PvpMult: 1, RadiusMax: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{88, 0}},
+		}},
+	{ID: 30265, Name: "Blue Smoke Flare", School: 1, Speed: 22, Attr: [17]uint32{0: 0x100, 1: 0x10000420, 2: 0x4000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 300000, MaxRange: 50, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 848399, SpellID: 30265, Type: dbcenums.E_PERSISTENT_AREA_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, RadiusMax: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{88, 0}},
 		}},
 	{ID: 30283, Name: "Shadowfury", Rank: "Rank 1", School: 32, Attr: [17]uint32{0: 0x10000, 1: 0x88}, SpellLevel: 50, BaseLevel: 50, MaxLevel: 59, CastTimeMs: 500, DurationMs: 2000, MaxRange: 30, CategoryCooldownMs: 20000, GCDMs: 500, Category: 250, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{1: 4096}}, InterruptFlags: 15, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -24560,11 +26874,25 @@ var generatedSpells = []Spell{
 			{ID: 848221, SpellID: 30330, Index: 1, Type: dbcenums.E_NORMALIZED_WEAPON_DMG, BasePoints: 209, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Type: 1, Cost: 300}}},
+	{ID: 30331, Name: "Permanent Sheen of Zanza", Rank: "QASpell", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 15, DurationMs: 7200000, MaxRange: 100, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 704826, SpellID: 30331, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_REFLECT_SPELLS, BasePoints: 2, DieSides: 1, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 704827, SpellID: 30331, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, PvpMult: 1, TriggerID: 30003, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 30335, Name: "Bloodthirst", Rank: "Rank 6", School: 1, Attr: [17]uint32{0: 0x50010, 1: 0x8000200}, SpellLevel: 70, BaseLevel: 70, MaxRange: 5, CategoryCooldownMs: 6000, GCDMs: 1500, Category: 971, StartRecoveryCategory: 133, DefenseType: 2, PreventionType: 2, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 4, Mask: [4]uint32{1: 1024}}, RefIDs: []int32{30339, 30340}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 848311, SpellID: 30335, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 44, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Type: 1, Cost: 300}}},
+	{ID: 30336, Name: "Permanent Spirit of Zanza", Rank: "QASpell", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 15, DurationMs: 7200000, MaxRange: 100, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 705376, SpellID: 30336, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 49, DieSides: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 705377, SpellID: 30336, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 49, DieSides: 1, SPCoef: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 30338, Name: "Permanent Swiftness of Zanza", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 15, DurationMs: 7200000, MaxRange: 100, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 704828, SpellID: 30338, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INCREASE_SPEED, BasePoints: 19, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 30339, Name: "Bloodthirst", School: 1, Attr: [17]uint32{0: 0x40010}, SpellLevel: 66, BaseLevel: 66, DurationMs: 8000, ProcChance: 100, ProcCharges: 5, ProcFlags: [2]uint32{0: 0x14}, ClassFlags: core.ClassFlags{Family: 4}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 848313, SpellID: 30339, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BaseLevel: 66, SPCoef: 1, PvpMult: 1, TriggerID: 30340, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -24608,6 +26936,10 @@ var generatedSpells = []Spell{
 			{ID: 848226, SpellID: 30414, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, BasePoints: -1, DieSides: 1, BaseLevel: 70, MaxLevel: 79, PvpMult: 1, RadiusMax: 8, ChainAmp: 1, Mechanic: 12, Target: [2]dbcenums.ImplicitTarget{16, 0}},
 		},
 		Powers: []Power{{Cost: 710}}},
+	{ID: 30434, Name: "Elemental Seaforium Charge", School: 1, Attr: [17]uint32{0: 0x810}, SpellLevel: 40, CastTimeMs: 5000, MaxRange: 5, ProcChance: 101, InterruptFlags: 15, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 847147, SpellID: 30434, Type: dbcenums.E_OPEN_LOCK, BasePoints: 349, DieSides: 1, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{26, 0}},
+		}},
 	{ID: 30449, Name: "Spellsteal", School: 64, Attr: [17]uint32{0: 0x40000}, SpellLevel: 70, BaseLevel: 70, MaxRange: 30, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{1: 16}}, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 847416, SpellID: 30449, Type: dbcenums.E_STEAL_BENEFICIAL_BUFF, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -24636,6 +26968,11 @@ var generatedSpells = []Spell{
 			{ID: 847601, SpellID: 30459, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 269, PPL: 2.799999952316284, DieSides: 51, BaseLevel: 70, MaxLevel: 76, SPCoef: 0.42899999022483826, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Cost: 205}}},
+	{ID: 30461, Name: "The Bigger One", School: 4, Speed: 14, Attr: [17]uint32{0: 0x10000, 1: 0x88}, SpellLevel: 65, MaxLevel: 80, CastTimeMs: 3000, DurationMs: 5000, MaxRange: 15, DefenseType: 1, ProcChance: 100, ProcCharges: 2, ProcFlags: [2]uint32{0: 0x100000}, InterruptFlags: 5, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 847684, SpellID: 30461, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 599, DieSides: 401, MaxLevel: 80, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+			{ID: 847685, SpellID: 30461, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, BasePoints: 4, DieSides: 1, MaxLevel: 80, SPCoef: 1, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Mechanic: 14, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}},
 	{ID: 30482, Name: "Molten Armor", Rank: "Rank 1", School: 4, Attr: [17]uint32{0: 0x10000, 4: 0x80000}, SpellLevel: 62, BaseLevel: 62, DurationMs: 1800000, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ProcChance: 100, ProcFlags: [2]uint32{0: 0x222a8}, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 262144}}, InterruptFlags: 8, RefIDs: []int32{34913}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 849627, SpellID: 30482, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BasePoints: -1, DieSides: 1, BaseLevel: 62, PvpMult: 1, TriggerID: 34913, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -24643,6 +26980,16 @@ var generatedSpells = []Spell{
 			{ID: 849629, SpellID: 30482, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_SPELL_CRIT_CHANCE, BasePoints: 2, DieSides: 1, BaseLevel: 62, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Powers: []Power{{Cost: 630}}},
+	{ID: 30486, Name: "Super Sapper Charge", School: 4, SpellLevel: 1, DefenseType: 1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 849632, SpellID: 30486, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 899, DieSides: 601, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 15}},
+			{ID: 849633, SpellID: 30486, Index: 1, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 674, DieSides: 451, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 30489, Name: "Seer's Vision", School: 1, Attr: [17]uint32{0: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, DurationMs: 60000, MaxRange: 10, ProcChance: 101, InterruptFlags: 15, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 849727, SpellID: 30489, Type: dbcenums.E_SEND_EVENT, BaseLevel: 70, PvpMult: 1, Misc: 10745, ChainAmp: 1},
+			{ID: 849728, SpellID: 30489, Index: 1, Type: dbcenums.E_SUMMON, BaseLevel: 70, PvpMult: 1, RadiusMax: 2, Misc: 17413, Misc2: 64, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{32, 0}},
+		}},
 	{ID: 30501, Name: "Poultryized!", School: 8, Attr: [17]uint32{0: 0x4000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 15000, MaxRange: 30, DispelType: 1, Mechanic: 17, ProcChance: 101, InterruptFlags: 15, AuraInterrupt: [2]uint32{0: 0x2}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 849922, SpellID: 30501, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_TRANSFORM, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 620, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -24658,6 +27005,10 @@ var generatedSpells = []Spell{
 			{ID: 848797, SpellID: 30519, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_MECHANIC_RESISTANCE, BasePoints: 9, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 12, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 848798, SpellID: 30519, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_MECHANIC_RESISTANCE, BasePoints: 9, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 30526, Name: "Flame Turret", School: 4, Attr: [17]uint32{0: 0x10000}, SpellLevel: 65, BaseLevel: 65, MaxLevel: 70, CastTimeMs: 500, DurationMs: 45000, GCDMs: 500, StartRecoveryCategory: 133, ClassFlags: core.ClassFlags{Family: 11}, InterruptFlags: 1,
+		Effects: []Effect{
+			{ID: 848979, SpellID: 30526, Type: dbcenums.E_SUMMON, BaseLevel: 65, MaxLevel: 70, PvpMult: 1, Misc: 17458, Misc2: 5122, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{44, 0}},
+		}},
 	{ID: 30545, Name: "Soul Fire", Rank: "Rank 4", School: 4, Speed: 24, Attr: [17]uint32{0: 0x10000}, SpellLevel: 70, BaseLevel: 70, MaxLevel: 76, CastTimeMs: 6000, MaxRange: 30, CategoryCooldownMs: 60000, GCDMs: 1500, Category: 631, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{1: 128}}, InterruptFlags: 15, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 849258, SpellID: 30545, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 1002, PPL: 3.799999952316284, DieSides: 255, BaseLevel: 70, MaxLevel: 76, SPCoef: 1.149999976158142, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -24671,6 +27022,45 @@ var generatedSpells = []Spell{
 		},
 		Powers:   []Power{{Cost: 515}},
 		Reagents: []Reagent{{Item: 6265, Count: 1}}},
+	{ID: 30550, Name: "Redemption of the Fallen", School: 1, SpellLevel: 70, MaxLevel: 70, DurationMs: 3600000, ProcChance: 3, ProcFlags: [2]uint32{0: 0x4000}, ProcHint: core.ProcHintHeals | core.ProcHintPureHeal,
+		Effects: []Effect{
+			{ID: 849434, SpellID: 30550, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, MaxLevel: 70, PvpMult: 1, TriggerID: 30553, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 849435, SpellID: 30550, Index: 1, Type: dbcenums.E_CREATE_ITEM, MaxLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 30553, Name: "Redemption of the Fallen", School: 2, Attr: [17]uint32{0: 0x10000, 1: 0x20000}, SpellLevel: 70, MaxLevel: 70, DurationMs: 75000, MaxRange: 30, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, ClassFlags: core.ClassFlags{Family: 3}, InterruptFlags: 8,
+		Effects: []Effect{
+			{ID: 849438, SpellID: 30553, Type: dbcenums.E_SUMMON, DieSides: 1, MaxLevel: 70, SPCoef: 1, PvpMult: 1, RadiusMax: 4, Misc: 17503, Misc2: 5122, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{43, 0}},
+		}},
+	{ID: 30557, Name: "Wrath of the Titans", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 3600000, ProcChance: 3, ProcFlags: [2]uint32{0: 0x11000}, ICDMs: 30000,
+		Effects: []Effect{
+			{ID: 849539, SpellID: 30557, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, TriggerID: 30610, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 849540, SpellID: 30557, Index: 1, Type: dbcenums.E_CREATE_ITEM, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 30559, Name: "Legacy of the Mountain King", School: 2, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 4000, MaxStack: 2, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 5}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 849635, SpellID: 30559, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 99, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 126, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{0: 67108864}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 849636, SpellID: 30559, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 7999, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 849637, SpellID: 30559, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_SCALE, BasePoints: 19, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 30562, Name: "Legacy of the Mountain King", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 3600000, ProcChance: 3, ProcFlags: [2]uint32{0: 0x222a8},
+		Effects: []Effect{
+			{ID: 849733, SpellID: 30562, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, TriggerID: 30559, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 849734, SpellID: 30562, Index: 1, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 30564, Name: "Worgen's Spite", School: 32, Attr: [17]uint32{1: 0x10000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 10000, MaxStack: 1, ProcChance: 100, ProcFlags: [2]uint32{0: 0x154}, ICDMs: 2000, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 849736, SpellID: 30564, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_DAMAGE, BasePoints: 199, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 30567, Name: "Torment of the Worgen", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 3600000, ProcChance: 100, ProcFlags: [2]uint32{0: 0x154}, ProcChanceSource: ProcChancePPM,
+		Effects: []Effect{
+			{ID: 849825, SpellID: 30567, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, TriggerID: 30564, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 849826, SpellID: 30567, Index: 1, Type: dbcenums.E_CREATE_ITEM, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 849827, SpellID: 30567, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, DieSides: 1, BaseLevel: 70, PvpMult: 1, TriggerID: 30731, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 30610, Name: "Wrath of the Titans Stacker", School: 64, Attr: [17]uint32{0: 0x10100, 1: 0x20000}, SpellLevel: 70, BaseLevel: 70, MaxRange: 30, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, MaxStack: 5, ProcChance: 100, ProcFlags: [2]uint32{0: 0x10000}, ClassFlags: core.ClassFlags{Family: 3}, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 849081, SpellID: 30610, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 30645, Name: "Gas Cloud Tracking", School: 1, Attr: [17]uint32{0: 0x9000050, 1: 0x10000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 849641, SpellID: 30645, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_TRACK_CREATURES, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 13, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -24754,6 +27144,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 849361, SpellID: 30708, Type: dbcenums.E_APPLY_AREA_AURA_PARTY, Aura: dbcenums.A_MOD_SPELL_CRIT_CHANCE, BasePoints: 2, DieSides: 1, BaseLevel: 50, PvpMult: 1, RadiusMax: 20, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 849362, SpellID: 30708, Index: 1, Type: dbcenums.E_APPLY_AREA_AURA_PARTY, Aura: dbcenums.A_MOD_SPELL_HIT_CHANCE, BasePoints: 2, DieSides: 1, BaseLevel: 50, PvpMult: 1, RadiusMax: 20, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 30731, Name: "Torment of the Worgen", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 10000, MaxStack: 1, ProcChance: 100, ProcFlags: [2]uint32{0: 0x154}, ICDMs: 2000, RefIDs: []int32{30564}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 849447, SpellID: 30731, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_TRANSFORM, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 898, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 30770, Name: "Attack Power 40 - Valor", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1,
 		Effects: []Effect{
@@ -24857,6 +27251,27 @@ var generatedSpells = []Spell{
 	{ID: 30824, Name: "Shamanistic Rage", School: 1, Attr: [17]uint32{0: 0x40010}, SpellLevel: 50, BaseLevel: 50, ProcChance: 100, ProcFlags: [2]uint32{0: 0x14}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 848900, SpellID: 30824, Type: dbcenums.E_ENERGIZE, BasePoints: -1, DieSides: 1, BaseLevel: 50, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 30829, Name: "Summon Kessel's Elekk", School: 1, Attr: [17]uint32{0: 0x118100, 6: 0x20000}, SpellLevel: 1, DurationMs: 600000, StartRecoveryCategory: 1164, ProcChance: 101, AuraInterrupt: [2]uint32{0: 0x80}, RequiredAreas: 7304, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 848999, SpellID: 30829, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOUNTED, PvpMult: 1, Misc: 17643, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 849000, SpellID: 30829, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INCREASE_MOUNTED_SPEED, BasePoints: 99, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 30840, Name: "Summon Kessel's Elekk Trigger", School: 1, Attr: [17]uint32{0: 0x100, 1: 0x10000000}, SpellLevel: 10, DurationMs: 1000, ProcChance: 101, RequiredAreas: 7304, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 849190, SpellID: 30840, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, PvpMult: 1, PeriodMs: 1000, TriggerID: 30829, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 30845, Name: "Tracker's Vitality", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 1800000, MaxRange: 5, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 849366, SpellID: 30845, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 4, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 30847, Name: "Tracker's Insight", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 1800000, MaxRange: 5, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 849368, SpellID: 30847, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 4, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 30848, Name: "Tracker's Ferocity", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 1800000, MaxRange: 5, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 849369, SpellID: 30848, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: 9, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 30864, Name: "Focused Mind", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ClassFlags: core.ClassFlags{Family: 11},
 		Effects: []Effect{
@@ -25093,6 +27508,10 @@ var generatedSpells = []Spell{
 			{ID: 849571, SpellID: 31047, Index: 1, Type: dbcenums.E_SUMMON, BaseLevel: 50, SPCoef: 1, PvpMult: 1, Amplitude: -45, Misc: 17710, Misc2: 407, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{32, 0}},
 			{ID: 849572, SpellID: 31047, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RANGED_ATTACK_POWER, BasePoints: 319, DieSides: 1, BaseLevel: 50, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 31116, Name: "Summon Nightbane", School: 1, Attr: [17]uint32{0: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, MaxRange: 10, ProcChance: 101, InterruptFlags: 15, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 849111, SpellID: 31116, Type: dbcenums.E_SEND_EVENT, BaseLevel: 70, PvpMult: 1, Misc: 10591, ChainAmp: 1},
+		}},
 	{ID: 31117, Name: "Unstable Affliction", School: 32, Attr: [17]uint32{0: 0x4010000}, SpellLevel: 1, DurationMs: 5000, MaxRange: 50000, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 5}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 849112, SpellID: 31117, Type: dbcenums.E_SCHOOL_DAMAGE, DieSides: 1, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
@@ -25273,6 +27692,14 @@ var generatedSpells = []Spell{
 			{ID: 849209, SpellID: 31245, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BasePoints: 79, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 849210, SpellID: 31245, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_PCT, BasePoints: 19, DieSides: 1, PvpMult: 1, Misc: 127, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 31367, Name: "Netherweave Net", School: 1, Speed: 22, Attr: [17]uint32{0: 0x10000, 1: 0x88}, MaxLevel: 72, DurationMs: 3000, MaxRange: 25, DefenseType: 1, Mechanic: 12, PreventionType: 2, ProcChance: 101, InterruptFlags: 4, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 849785, SpellID: 31367, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ROOT, BasePoints: 2, DieSides: 1, MaxLevel: 72, PvpMult: 1, ChainAmp: 1, Mechanic: 7, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		}},
+	{ID: 31368, Name: "Heavy Netherweave Net", School: 1, Speed: 14, Attr: [17]uint32{0: 0x10000, 1: 0x88}, MaxLevel: 80, DurationMs: 3000, MaxRange: 35, DefenseType: 1, Mechanic: 12, PreventionType: 2, ProcChance: 100, ProcCharges: 2, ProcFlags: [2]uint32{0: 0x802ffffc}, InterruptFlags: 4, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 849786, SpellID: 31368, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ROOT, BasePoints: 2, DieSides: 1, MaxLevel: 80, PvpMult: 1, ChainAmp: 1, Mechanic: 7, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		}},
 	{ID: 31380, Name: "Deadened Nerves", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x1d0, 3: 0x80000}, SpellLevel: 1, DurationMs: -1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 8}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 850074, SpellID: 31380, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_PERCENT_TAKEN, BasePoints: -2, DieSides: 1, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -25316,6 +27743,10 @@ var generatedSpells = []Spell{
 			{ID: 850089, SpellID: 31471, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 34, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 850090, SpellID: 31471, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 34, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 850091, SpellID: 31471, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 19, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 31479, Name: "Summon Black Morass Dragon Helper", School: 1, Attr: [17]uint32{0: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, MaxRange: 100, ProcChance: 101, RequiredAreas: 7271, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 848768, SpellID: 31479, Type: dbcenums.E_SUMMON, BaseLevel: 70, PvpMult: 1, RadiusMax: 10, Misc: 17918, Misc2: 64, ChainAmp: 1},
 		}},
 	{ID: 31569, Name: "Improved Blink", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 1, ProcChance: 100, ProcFlags: [2]uint32{0: 0x4000}, ClassFlags: core.ClassFlags{Family: 3}, RefIDs: []int32{47000}, ProcChanceSource: ProcChancePPM,
 		Effects: []Effect{
@@ -25387,6 +27818,11 @@ var generatedSpells = []Spell{
 			{ID: 849325, SpellID: 31589, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_HASTE_SPELLS, BasePoints: -51, DieSides: 1, BaseLevel: 50, PvpMult: 1, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 4194437}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{CostPct: 20}}},
+	{ID: 31606, Name: "Stormcrow Amulet", School: 1, Attr: [17]uint32{0: 0x20100180}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 250, MaxRange: 20, ProcChance: 101, InterruptFlags: 9, StanceExclude: 0x400000ff, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 849517, SpellID: 31606, Type: dbcenums.E_SEND_TAXI, BaseLevel: 70, PvpMult: 1, Misc: 512, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 849518, SpellID: 31606, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 31638, Name: "Playing with Fire", Rank: "Rank 1", School: 4, Attr: [17]uint32{0: 0x400d0}, SpellLevel: 1, DurationMs: -1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 3}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 848776, SpellID: 31638, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_PERCENT_DONE, DieSides: 1, PvpMult: 1, Misc: 126, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 4194325}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -25536,6 +27972,10 @@ var generatedSpells = []Spell{
 			{ID: 848782, SpellID: 31709, Type: dbcenums.E_THREAT, BasePoints: -801, PPL: -1, DieSides: 1, BaseLevel: 60, MaxLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Type: 3, Cost: 20}}},
+	{ID: 31736, Name: "Ironvine Seeds", School: 1, Attr: [17]uint32{0: 0x180, 1: 0x10000000, 2: 0x4}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1500, DurationMs: 30000, MaxRange: 15, ProcChance: 101, InterruptFlags: 3, ChannelInterrupt: [2]uint32{0: 0xc}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 849337, SpellID: 31736, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{38, 0}},
+		}},
 	{ID: 31771, Name: "Shell of Deterrence", School: 2, Attr: [17]uint32{0: 0x28000000}, BaseLevel: 20, DurationMs: 20000, CategoryCooldownMs: 1000, DefenseType: 1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 849816, SpellID: 31771, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_SCHOOL_ABSORB, BasePoints: 439, DieSides: 1, BaseLevel: 20, PvpMult: 1, Misc: 127, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -25840,6 +28280,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 851289, SpellID: 31898, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 294, PPL: 6.099999904632568, DieSides: 31, BaseLevel: 64, SPCoef: 0.42899999022483826, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		}},
+	{ID: 31920, Name: "Nagrand Cherry", Rank: "Rank 1", School: 8, Attr: [17]uint32{0: 0x28010000, 1: 0x20}, SpellLevel: 18, BaseLevel: 18, DurationMs: 1800000, CategoryCooldownMs: 1000, Category: 99, DefenseType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 850128, SpellID: 31920, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_WATER_BREATHING, BasePoints: -1, DieSides: 1, BaseLevel: 18, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 31921, Name: "Increased Spell Penetration 5", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 850129, SpellID: 31921, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_TARGET_RESISTANCE, BasePoints: -6, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 124, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -25863,11 +28307,42 @@ var generatedSpells = []Spell{
 			{ID: 850539, SpellID: 31941, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 100, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 850540, SpellID: 31941, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 33, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 31958, Name: "Fire Bomb Trigger", School: 1, Attr: [17]uint32{0: 0x1000100, 1: 0x80000, 2: 0x4, 3: 0x200, 4: 0x20}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 60000, MaxRange: 80, ProcChance: 101, RefIDs: []int32{31961}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals | core.ProcHintDamage,
+		Effects: []Effect{
+			{ID: 850826, SpellID: 31958, Type: dbcenums.E_SUMMON, DieSides: 1, BaseLevel: 70, PvpMult: 1, RadiusMax: 10, Misc: 18225, Misc2: 64, ChainAmp: 1},
+		}},
+	{ID: 31961, Name: "Fire Bomb", School: 4, Speed: 30, Attr: [17]uint32{0: 0x1000000, 1: 0x80400, 2: 0x30000000, 3: 0x30000020}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 5000, MaxRange: 50000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 850914, SpellID: 31961, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 899, DieSides: 201, BaseLevel: 70, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{63, 16}},
+			{ID: 850915, SpellID: 31961, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DAMAGE_PERCENT, DieSides: 1, BaseLevel: 70, PvpMult: 1, PeriodMs: 1000, RadiusMax: 10, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{63, 16}},
+			{ID: 850916, SpellID: 31961, Index: 2, Type: dbcenums.E_SCRIPT_EFFECT, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
+		}},
+	{ID: 32027, Name: "Expedition Flare", School: 1, Speed: 5, Attr: [17]uint32{0: 0x8000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, MaxRange: 30, ProcChance: 101, ChannelInterrupt: [2]uint32{0: 0xa}, RequiredAreas: 7322, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 850735, SpellID: 32027, Type: dbcenums.E_SCRIPT_EFFECT, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 850736, SpellID: 32027, Index: 1, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, RadiusMax: 20, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{47, 0}},
+		}},
+	{ID: 32028, Name: "Elune's Embrace", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 2000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 850828, SpellID: 32028, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_FEATHER_FALL, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 32042, Name: "Violet Scrying Crystal", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1500, MaxRange: 40, ProcChance: 101, InterruptFlags: 3, ChannelInterrupt: [2]uint32{0: 0xa}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 851024, SpellID: 32042, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, RadiusMax: 20, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{38, 0}},
+		}},
 	{ID: 32043, Name: "Sanctified Seals", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ClassFlags: core.ClassFlags{Family: 10},
 		Effects: []Effect{
 			{ID: 851115, SpellID: 32043, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_SPELL_CRIT_CHANCE, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ClassFlags: core.ClassFlags{Family: 10, Mask: [4]uint32{0: 536870912}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 851116, SpellID: 32043, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_FLAT_MODIFIER, BasePoints: 32, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 28, ClassFlags: core.ClassFlags{Family: 10, Mask: [4]uint32{0: 167772672, 1: 3072}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 851117, SpellID: 32043, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_WEAPON_CRIT_PERCENT, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 32096, Name: "Thrallmar's Favor", School: 1, Attr: [17]uint32{0: 0x8000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 1800000, RequiredAreas: 7274, RefIDs: []int32{32172},
+		Effects: []Effect{
+			{ID: 850552, SpellID: 32096, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BasePoints: 24, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 32098, Name: "Honor Hold's Favor", School: 1, Attr: [17]uint32{0: 0x8000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 1800000, RequiredAreas: 7274, RefIDs: []int32{32172},
+		Effects: []Effect{
+			{ID: 850648, SpellID: 32098, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BasePoints: 24, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 32102, Name: "Mana Regen 5%", School: 1, Attr: [17]uint32{0: 0x1c0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 15000, ProcChance: 100, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -25886,6 +28361,10 @@ var generatedSpells = []Spell{
 			{ID: 850836, SpellID: 32112, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 719, DieSides: 1, BaseLevel: 55, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 850837, SpellID: 32112, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BaseLevel: 55, PvpMult: 1, PeriodMs: 10000, TriggerID: 18193, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 32125, Name: "Medicinal Swamp Moss", School: 8, Attr: [17]uint32{0: 0x10000, 2: 0x80000}, SpellLevel: 44, BaseLevel: 44, MaxLevel: 49, DurationMs: 15000, MaxRange: 40, GCDMs: 1500, StartRecoveryCategory: 133, DispelType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 6, Mask: [4]uint32{0: 64}}, InterruptFlags: 8, StanceMask: 0x80000000, StanceExclude: 0x8000000, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 851124, SpellID: 32125, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 101, DieSides: 1, BaseLevel: 44, MaxLevel: 49, SPCoef: 0.20000000298023224, PvpMult: 1, PeriodMs: 3000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
 	{ID: 32140, Name: "Talisman of the Horde", School: 2, Attr: [17]uint32{0: 0x28000000}, BaseLevel: 20, CategoryCooldownMs: 1000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 851486, SpellID: 32140, Type: dbcenums.E_HEAL, BasePoints: 876, DieSides: 93, BaseLevel: 20, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -25893,6 +28372,12 @@ var generatedSpells = []Spell{
 	{ID: 32145, Name: "Increased Resilience 35", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 851583, SpellID: 32145, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 34, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 49152, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 32172, Name: "[PH] Buffbot Buff Effect (TXT)", School: 1, Attr: [17]uint32{0: 0x8000100, 1: 0x10000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 850553, SpellID: 32172, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_FACTION_REPUTATION_GAIN, BasePoints: 24, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 946, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 850554, SpellID: 32172, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_FACTION_REPUTATION_GAIN, BasePoints: 24, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 947, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 850555, SpellID: 32172, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_XP_PCT, BasePoints: 4, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 32175, Name: "Stormstrike", School: 1, Attr: [17]uint32{0: 0x250000, 1: 0x200, 3: 0x40600}, SpellLevel: 40, BaseLevel: 40, MaxRange: 5, DefenseType: 2, ProcChance: 100, ProcCharges: 2, ProcFlags: [2]uint32{0: 0x222a8}, ClassFlags: core.ClassFlags{Family: 11, Mask: [4]uint32{1: 16}}, EquipClass: 2, EquipSubclass: 173107, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -25941,6 +28426,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 851597, SpellID: 32233, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_SPELL_AURA_MOD_AOE_AVOIDANCE, BasePoints: 49, DieSides: 1, BaseLevel: 60, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 32254, Name: "Rough Stone Statue", School: 1, SpellLevel: 60, BaseLevel: 60, DurationMs: 40000, CategoryCooldownMs: 60000, Category: 1, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 850562, SpellID: 32254, Type: dbcenums.E_SUMMON, DieSides: 1, BaseLevel: 60, PvpMult: 1, Amplitude: 99999, RadiusMax: 3, Misc: 18372, Misc2: 5122, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{32, 0}},
+		}},
 	{ID: 32266, Name: "Portal: Exodar", School: 64, Attr: [17]uint32{0: 0x10010100, 1: 0x10020000, 4: 0x8000000}, SpellLevel: 40, BaseLevel: 40, CastTimeMs: 10000, DurationMs: 60000, MaxRange: 10, CooldownMs: 60000, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 2147483648}}, InterruptFlags: 31, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 850665, SpellID: 32266, Type: dbcenums.E_TRANS_DOOR, BasePoints: -1, DieSides: 1, BaseLevel: 40, PvpMult: 1, RadiusMax: 3, Misc: 182351, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{47, 0}},
@@ -25967,6 +28456,24 @@ var generatedSpells = []Spell{
 		},
 		Powers:   []Power{{Cost: 120}},
 		Reagents: []Reagent{{Item: 17031, Count: 1}}},
+	{ID: 32274, Name: "Lesser Rune of Warding", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 45, CastTimeMs: 3000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipInvType: 1048608, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 850849, SpellID: 32274, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, PvpMult: 1, Misc: 2718, ChainAmp: 1},
+		}},
+	{ID: 32282, Name: "Greater Rune of Warding", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 45, CastTimeMs: 3000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipInvType: 1048608, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 850941, SpellID: 32282, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, PvpMult: 1, Misc: 2791, ChainAmp: 1},
+		}},
+	{ID: 32304, Name: "Tallstalk Mushroom", School: 1, Attr: [17]uint32{0: 0x8040010, 1: 0x20}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 3600000, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 851410, SpellID: 32304, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_TRACK_CREATURES, BaseLevel: 70, PvpMult: 1, Misc: 5, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 32305, Name: "Toadstool Toxin", School: 2, Attr: [17]uint32{0: 0x40000}, SpellLevel: 64, BaseLevel: 64, CastTimeMs: 2000, DurationMs: 60000, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 851411, SpellID: 32305, Type: dbcenums.E_DISPEL, DieSides: 1, BaseLevel: 64, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 851412, SpellID: 32305, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: -51, DieSides: 1, BaseLevel: 64, PvpMult: 1, Misc: 8, ChainAmp: 1},
+		},
+		Powers: []Power{{Cost: 25}}},
 	{ID: 32355, Name: "Focused Power", School: 64, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 20000, MaxRange: 40, DefenseType: 1, ProcChance: 101, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 850766, SpellID: 32355, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 103, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -26073,6 +28580,14 @@ var generatedSpells = []Spell{
 	{ID: 32410, Name: "Increased Ferocious Bite Damage", School: 1, Attr: [17]uint32{0: 0x1c0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 10}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 850574, SpellID: 32410, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BasePoints: 13, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ClassFlags: core.ClassFlags{Family: 10, Mask: [4]uint32{0: 1}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 32426, Name: "Comfortable Insoles", School: 1, SpellLevel: 25, CastTimeMs: 3000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 30, EquipInvType: 256, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 850949, SpellID: 32426, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, PvpMult: 1, Misc: 2795, ChainAmp: 1},
+		}},
+	{ID: 32427, Name: "Comfortable Insoles", School: 1, Attr: [17]uint32{0: 0x40}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 850950, SpellID: 32427, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 32449, Name: "Increase Spell Dam 23", School: 8, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
@@ -26223,6 +28738,30 @@ var generatedSpells = []Spell{
 			{ID: 850409, SpellID: 32796, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_REFLECT_SPELLS_SCHOOL, BasePoints: -1, DieSides: 1, BaseLevel: 70, MaxLevel: 78, PvpMult: 1, Amplitude: 1, Misc: 16, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Powers: []Power{{Cost: 360}}},
+	{ID: 32802, Name: "Coarse Stone Statue", School: 1, SpellLevel: 60, BaseLevel: 60, DurationMs: 40000, CategoryCooldownMs: 60000, Category: 1, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 850508, SpellID: 32802, Type: dbcenums.E_SUMMON, DieSides: 1, BaseLevel: 60, PvpMult: 1, Amplitude: 99999, RadiusMax: 3, Misc: 18734, Misc2: 5122, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{32, 0}},
+		}},
+	{ID: 32803, Name: "Heavy Stone Statue", School: 1, SpellLevel: 60, BaseLevel: 60, DurationMs: 40000, CategoryCooldownMs: 60000, Category: 1, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 850509, SpellID: 32803, Type: dbcenums.E_SUMMON, DieSides: 1, BaseLevel: 60, PvpMult: 1, Amplitude: 99999, RadiusMax: 3, Misc: 18735, Misc2: 5122, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{32, 0}},
+		}},
+	{ID: 32804, Name: "Solid Stone Statue", School: 1, SpellLevel: 60, BaseLevel: 60, DurationMs: 40000, CategoryCooldownMs: 60000, Category: 1, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 850510, SpellID: 32804, Type: dbcenums.E_SUMMON, DieSides: 1, BaseLevel: 60, PvpMult: 1, Amplitude: 99999, RadiusMax: 3, Misc: 18736, Misc2: 5122, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{32, 0}},
+		}},
+	{ID: 32805, Name: "Dense Stone Statue", School: 1, SpellLevel: 60, BaseLevel: 60, DurationMs: 40000, CategoryCooldownMs: 60000, Category: 1, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 850511, SpellID: 32805, Type: dbcenums.E_SUMMON, DieSides: 1, BaseLevel: 60, PvpMult: 1, Amplitude: 99999, RadiusMax: 3, Misc: 18737, Misc2: 5122, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{32, 0}},
+		}},
+	{ID: 32806, Name: "Primal Stone Statue", School: 1, SpellLevel: 60, BaseLevel: 60, DurationMs: 40000, CategoryCooldownMs: 60000, Category: 1, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 850600, SpellID: 32806, Type: dbcenums.E_SUMMON, DieSides: 1, BaseLevel: 60, PvpMult: 1, Amplitude: 99999, RadiusMax: 3, Misc: 18738, Misc2: 5122, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{32, 0}},
+		}},
+	{ID: 32812, Name: "Purple Smoke Flare", School: 1, Speed: 22, Attr: [17]uint32{0: 0x100, 1: 0x10000420, 2: 0x4000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 300000, MaxRange: 50, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 850699, SpellID: 32812, Type: dbcenums.E_PERSISTENT_AREA_AURA, BaseLevel: 70, PvpMult: 1, RadiusMax: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{88, 0}},
+		}},
 	{ID: 32837, Name: "Spell Focus Trigger", School: 1, Attr: [17]uint32{0: 0xc0, 12: 0x80000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 15, ProcFlags: [2]uint32{0: 0x14000}, ICDMs: 35000, ProcHint: core.ProcHintCastTrigger,
 		Effects: []Effect{
 			{ID: 851083, SpellID: 32837, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BasePoints: 99, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, TriggerID: 18803, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -26315,6 +28854,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 851460, SpellID: 33018, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_FLAT_MODIFIER, BasePoints: -1001, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 11, ClassFlags: core.ClassFlags{Family: 11, Mask: [4]uint32{1: 16}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 33019, Name: "Sapta Sight", School: 1, Attr: [17]uint32{0: 0x8000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 60000, MaxRange: 15, DispelType: 1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 851461, SpellID: 33019, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INVISIBILITY_DETECT, BasePoints: 9999, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 33020, Name: "Shaman Lightning Shield Bonus", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x1c0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 11}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 851547, SpellID: 33020, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_PCT_MODIFIER, BasePoints: 7, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ClassFlags: core.ClassFlags{Family: 11, Mask: [4]uint32{0: 1024}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -26358,6 +28901,10 @@ var generatedSpells = []Spell{
 			{ID: 850619, SpellID: 33043, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DECREASE_SPEED, BasePoints: -51, DieSides: 1, BaseLevel: 70, MaxLevel: 76, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Mechanic: 11, Target: [2]dbcenums.ImplicitTarget{24, 0}},
 		},
 		Powers: []Power{{Cost: 700}}},
+	{ID: 33060, Name: "Make a Wish", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 850817, SpellID: 33060, Type: dbcenums.E_DUMMY, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 33063, Name: "Fear Cast Pushback Reduction", School: 1, Attr: [17]uint32{0: 0x1c0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 5}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 850907, SpellID: 33063, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_PCT_MODIFIER, BasePoints: 49, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 9, ClassFlags: core.ClassFlags{Family: 5, Mask: [4]uint32{1: 1024}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -26385,6 +28932,30 @@ var generatedSpells = []Spell{
 			{ID: 881928, SpellID: 33076, Index: 1, Type: dbcenums.E_DUMMY, BasePoints: 5, BaseLevel: 68, MaxLevel: 74, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{57, 0}},
 		},
 		Powers: []Power{{Cost: 390}}},
+	{ID: 33077, Name: "Agility", Rank: "Rank 5", School: 8, Attr: [17]uint32{0: 0x10000, 2: 0x100}, SpellLevel: 50, BaseLevel: 50, MaxLevel: 50, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 852727, SpellID: 33077, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 19, DieSides: 1, BaseLevel: 50, MaxLevel: 50, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 33078, Name: "Intellect", Rank: "Rank 5", School: 8, Attr: [17]uint32{0: 0x10000}, SpellLevel: 60, BaseLevel: 60, MaxLevel: 60, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, ProcChance: 101, InterruptFlags: 15, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 852728, SpellID: 33078, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 19, DieSides: 1, BaseLevel: 60, MaxLevel: 60, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 33079, Name: "Armor", Rank: "Rank 5", School: 8, Attr: [17]uint32{0: 0x10000, 2: 0x100}, SpellLevel: 55, BaseLevel: 55, MaxLevel: 55, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 852729, SpellID: 33079, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 299, DieSides: 1, BaseLevel: 55, MaxLevel: 55, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 33080, Name: "Spirit", Rank: "Rank 5", School: 8, Attr: [17]uint32{0: 0x10000, 2: 0x100}, SpellLevel: 55, BaseLevel: 55, MaxLevel: 55, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 852815, SpellID: 33080, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 29, DieSides: 1, BaseLevel: 55, MaxLevel: 55, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 33081, Name: "Stamina", Rank: "Level 5", School: 8, Attr: [17]uint32{0: 0x10000}, SpellLevel: 60, BaseLevel: 60, MaxLevel: 60, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, ProcChance: 101, InterruptFlags: 15, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 852816, SpellID: 33081, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 19, DieSides: 1, BaseLevel: 60, MaxLevel: 60, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 33082, Name: "Strength", Rank: "Rank 5", School: 8, Attr: [17]uint32{0: 0x10000, 2: 0x100}, SpellLevel: 50, BaseLevel: 50, MaxLevel: 50, DurationMs: 1800000, MaxRange: 30, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, InterruptFlags: 15,
+		Effects: []Effect{
+			{ID: 852817, SpellID: 33082, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 19, DieSides: 1, BaseLevel: 50, MaxLevel: 50, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
 	{ID: 33089, Name: "Vigilance of the Colossus", School: 2, Attr: [17]uint32{0: 0x50000, 3: 0x2}, SpellLevel: 40, BaseLevel: 40, DurationMs: 20000, ProcChance: 100, ProcFlags: [2]uint32{0: 0x2a8}, ClassFlags: core.ClassFlags{Family: 10}, EquipClass: 4, EquipSubclass: 64, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 852914, SpellID: 33089, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BaseLevel: 40, PvpMult: 1, TriggerID: 33090, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -27101,6 +29672,10 @@ var generatedSpells = []Spell{
 			{ID: 852189, SpellID: 33649, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: 299, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 852190, SpellID: 33649, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RANGED_ATTACK_POWER, BasePoints: 299, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 33655, Name: "Dropping The Nether Modulator", School: 1, Speed: 20, Attr: [17]uint32{0: 0x1000100, 2: 0x4}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 100, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 852285, SpellID: 33655, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, RadiusMax: 20, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{8, 0}},
+		}},
 	{ID: 33662, Name: "Arcane Energy", School: 64, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 15000, MaxRange: 40, DefenseType: 1, ProcChance: 101, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 852470, SpellID: 33662, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 119, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -27188,6 +29763,10 @@ var generatedSpells = []Spell{
 			{ID: 852194, SpellID: 33721, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 23, DieSides: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 852195, SpellID: 33721, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 23, DieSides: 1, PvpMult: 1, Misc: 1024, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 33725, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 75, DurationMs: 30000, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 852200, SpellID: 33725, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 1249, DieSides: 1, BaseLevel: 75, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 33726, Name: "Elixir of Mastery", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x100}, SpellLevel: 27, DurationMs: 3600000, ClassFlags: core.ClassFlags{Family: 13},
 		Effects: []Effect{
 			{ID: 852286, SpellID: 33726, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 14, DieSides: 1, PvpMult: 1, Misc: -1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -27208,6 +29787,10 @@ var generatedSpells = []Spell{
 	{ID: 33743, Name: "Power Infused Mushroom", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 100, ProcFlags: [2]uint32{0: 0x2}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 852579, SpellID: 33743, Type: dbcenums.E_ENERGIZE, BasePoints: 199, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 33744, Name: "Dropping Fat Gnome and Little Elf", School: 1, Speed: 20, Attr: [17]uint32{0: 0x1000000, 2: 0x4}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 100, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 852580, SpellID: 33744, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, RadiusMax: 20, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{8, 0}},
 		}},
 	{ID: 33745, Name: "Lacerate", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x10, 1: 0x8000200, 3: 0x80}, SpellLevel: 66, BaseLevel: 66, DurationMs: 15000, MaxRange: 5, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 2, PreventionType: 2, MaxStack: 5, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 7, Mask: [4]uint32{1: 256}}, StanceMask: 0x90, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -27254,6 +29837,19 @@ var generatedSpells = []Spell{
 			{ID: 853063, SpellID: 33770, Type: dbcenums.E_CREATE_ITEM, BasePoints: 9, DieSides: 1, BaseLevel: 6, MaxLevel: 15, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Powers: []Power{{Cost: 60}}},
+	{ID: 33772, Name: "Underspore Pod", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 55, CategoryCooldownMs: 60000, Category: 11, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{26260, 26261}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 853162, SpellID: 33772, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 55, SPCoef: 1, PvpMult: 1, TriggerID: 33773, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 853163, SpellID: 33772, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 55, SPCoef: 1, PvpMult: 1, TriggerID: 33774, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 33773, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 55, DurationMs: 30000, CategoryCooldownMs: 60000, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 853164, SpellID: 33773, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 734, DieSides: 1, BaseLevel: 55, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 33774, Name: "Underspore Pod", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, BaseLevel: 55, DurationMs: 30000, CategoryCooldownMs: 60000, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 853165, SpellID: 33774, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 734, DieSides: 1, BaseLevel: 55, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 33776, Name: "Spiritual Attunement", Rank: "Rank 2", School: 2, Attr: [17]uint32{0: 0x40, 3: 0x4000000, 4: 0x80000}, SpellLevel: 66, BaseLevel: 66, ProcChance: 100, ProcFlags: [2]uint32{0: 0x80088800}, ClassFlags: core.ClassFlags{Family: 10, Mask: [4]uint32{1: 4096}}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 851726, SpellID: 33776, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BasePoints: 9, DieSides: 1, BaseLevel: 66, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -27282,6 +29878,12 @@ var generatedSpells = []Spell{
 			{ID: 852583, SpellID: 33820, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 87, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 852584, SpellID: 33820, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 29, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 33824, Name: "Launching Reaver Buster", School: 4, Speed: 30, Attr: [17]uint32{0: 0x1000000, 1: 0x80000, 2: 0x30000000, 3: 0x30000020}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, DurationMs: 1000, MaxRange: 80, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 852686, SpellID: 33824, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 3599, DieSides: 801, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
+			{ID: 852687, SpellID: 33824, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DAMAGE_PERCENT, BasePoints: 18, DieSides: 3, BaseLevel: 70, PvpMult: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
+			{ID: 852688, SpellID: 33824, Index: 2, Type: dbcenums.E_QUEST_COMPLETE, BaseLevel: 70, PvpMult: 1, Misc: 10162, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 33828, Name: "Talisman of the Alliance", School: 2, Attr: [17]uint32{0: 0x28000000}, BaseLevel: 20, CategoryCooldownMs: 1000, DefenseType: 1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 852786, SpellID: 33828, Type: dbcenums.E_HEAL, BasePoints: 876, DieSides: 93, BaseLevel: 20, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -27297,6 +29899,11 @@ var generatedSpells = []Spell{
 			{ID: 852791, SpellID: 33831, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DUMMY, BaseLevel: 50, PvpMult: 1, PeriodMs: 200, RadiusMax: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
 		},
 		Powers: []Power{{CostPct: 12}}},
+	{ID: 33836, Name: "Dropping Heavy Bomb", School: 4, Speed: 35, Attr: [17]uint32{0: 0x1000000, 1: 0x80000, 2: 0x30000000, 3: 0x30040020}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 80, Category: 1170, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 852878, SpellID: 33836, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 53999, DieSides: 12001, BaseLevel: 70, PvpMult: 1, RadiusMax: 20, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+			{ID: 852879, SpellID: 33836, Index: 1, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 59999, DieSides: 1, BaseLevel: 70, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}},
 	{ID: 33851, Name: "Primal Tenacity", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 7}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 851731, SpellID: 33851, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_MECHANIC_RESISTANCE, BasePoints: 4, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 5, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -27659,6 +30266,11 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 854213, SpellID: 34263, Type: dbcenums.E_HEAL, BasePoints: 40, DieSides: 9, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 34291, Name: "Drink", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 70, BaseLevel: 70, DurationMs: 30000, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080},
+		Effects: []Effect{
+			{ID: 854624, SpellID: 34291, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 854625, SpellID: 34291, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DUMMY, BasePoints: 849, DieSides: 1, BaseLevel: 70, PvpMult: 1, PeriodMs: 2200, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 34292, Name: "Improved Starfire", School: 1, Attr: [17]uint32{0: 0x1c0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 7}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintNamedAbility,
 		Effects: []Effect{
 			{ID: 854714, SpellID: 34292, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_OVERRIDE_CLASS_SCRIPTS, BasePoints: 54, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 5148, ClassFlags: core.ClassFlags{Family: 7, Mask: [4]uint32{0: 4}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -27717,6 +30329,14 @@ var generatedSpells = []Spell{
 	{ID: 34324, Name: "Nature's Renewal", School: 2, SpellLevel: 1, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 853707, SpellID: 34324, Type: dbcenums.E_HEAL, BasePoints: 89, DieSides: 21, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 34339, Name: "Enhance Blunt Weapon", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 45, CastTimeMs: 3000, ProcChance: 101, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 9264, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 854023, SpellID: 34339, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, PvpMult: 1, Misc: 2954, ChainAmp: 1},
+		}},
+	{ID: 34340, Name: "Weight Weapon", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 45, CastTimeMs: 3000, ProcChance: 101, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 9264, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintCrit,
+		Effects: []Effect{
+			{ID: 854126, SpellID: 34340, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 1799, DieSides: 1, PvpMult: 1, Misc: 2955, ChainAmp: 1},
 		}},
 	{ID: 34411, Name: "Mutilate", Rank: "Rank 2", School: 1, Attr: [17]uint32{0: 0x50010, 1: 0x8000200, 2: 0x100000, 3: 0x1000400}, SpellLevel: 50, BaseLevel: 50, MaxRange: 5, GCDMs: 1000, StartRecoveryCategory: 133, DefenseType: 2, PreventionType: 2, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 8}, EquipClass: 2, EquipSubclass: 32768, RefIDs: []int32{34414}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -28066,6 +30686,11 @@ var generatedSpells = []Spell{
 			{ID: 853236, SpellID: 34600, Type: 320 /* unnamed */, BaseLevel: 68, SPCoef: 1, PvpMult: 1, RadiusMax: 2, Misc: 183957, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{47, 0}},
 		},
 		Powers: []Power{{Cost: 305}}},
+	{ID: 34603, Name: "Sunfury Disguise", School: 1, Attr: [17]uint32{0: 0x10}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 600000, MaxRange: 5, ProcChance: 101, AuraInterrupt: [2]uint32{0: 0x9801}, RequiredAreas: 7293, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 853325, SpellID: 34603, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_FORCE_REACTION, BasePoints: 3, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 968, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 853326, SpellID: 34603, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_TRANSFORM, BaseLevel: 70, PvpMult: 1, Misc: 18850, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 34611, Name: "Increase Spell Dam 159", School: 8, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 853438, SpellID: 34611, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 158, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -28465,14 +31090,28 @@ var generatedSpells = []Spell{
 			{ID: 854394, SpellID: 35111, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_FLAT_MODIFIER, BasePoints: 11, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 7, ClassFlags: core.ClassFlags{Family: 9, Mask: [4]uint32{0: 4096}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 854395, SpellID: 35111, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_PCT_MODIFIER, BasePoints: 99, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 9, ClassFlags: core.ClassFlags{Family: 9, Mask: [4]uint32{0: 8192}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 35113, Name: "Warp Measurement", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1500, MaxRange: 40, ProcChance: 101, InterruptFlags: 7, ChannelInterrupt: [2]uint32{0: 0xa}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 854397, SpellID: 35113, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, RadiusMax: 20, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{38, 0}},
+		}},
 	{ID: 35126, Name: "Silence Resistance 20%", School: 2, Attr: [17]uint32{0: 0x1c0, 2: 0x10}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, GCDMs: 1500, StartRecoveryCategory: 133, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 12}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 854691, SpellID: 35126, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MECHANIC_DURATION_MOD_NOT_STACK, BasePoints: -21, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 26, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 854692, SpellID: 35126, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MECHANIC_DURATION_MOD_NOT_STACK, BasePoints: -21, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 9, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 35129, Name: "Bloodmaul Brutebane Stout", School: 8, Attr: [17]uint32{0: 0x10100}, SpellLevel: 1, BaseLevel: 1, DurationMs: 45000, GCDMs: 1500, StartRecoveryCategory: 133, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 854780, SpellID: 35129, Type: dbcenums.E_TRANS_DOOR, BaseLevel: 1, PvpMult: 1, Misc: 184315, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{41, 0}},
+			{ID: 854781, SpellID: 35129, Index: 1, Type: dbcenums.E_SUMMON, BaseLevel: 1, PvpMult: 1, Misc: 21241, Misc2: 64, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{41, 0}},
+		}},
 	{ID: 35131, Name: "Bladestorm", School: 1, SpellLevel: 45, BaseLevel: 45, DurationMs: 10000, DefenseType: 1, ProcChance: 101, ProcFlags: [2]uint32{0: 0x14}, ICDMs: 45000, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 854783, SpellID: 35131, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 179, DieSides: 1, BaseLevel: 45, PvpMult: 1, Amplitude: 1, Misc: 393216, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 35139, Name: "Throw Boom's Doom", School: 4, Speed: 30, Attr: [17]uint32{1: 0x20080000, 2: 0x30000000, 3: 0x20000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, DurationMs: 1000, MaxRange: 15, ProcChance: 101, InterruptFlags: 1, RequiredAreas: 7313, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 853372, SpellID: 35139, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 3599, DieSides: 801, BaseLevel: 70, PvpMult: 1, RadiusMax: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+			{ID: 853373, SpellID: 35139, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DAMAGE_PERCENT, BasePoints: 18, DieSides: 3, BaseLevel: 70, PvpMult: 1, PeriodMs: 1000, RadiusMax: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
 		}},
 	{ID: 35163, Name: "Blessing of the Silver Crescent", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 20000, ProcChance: 101, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
@@ -28519,6 +31158,10 @@ var generatedSpells = []Spell{
 			{ID: 854103, SpellID: 35258, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_PERCENT_DONE, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 854104, SpellID: 35258, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_BASE_RESISTANCE_PCT, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 854105, SpellID: 35258, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INCREASE_HEALTH_PERCENT, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 35270, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 75, DurationMs: 30000, CategoryCooldownMs: 60000, Category: 11, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 854409, SpellID: 35270, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 1249, DieSides: 1, BaseLevel: 75, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 35271, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100, 2: 0x80000000}, BaseLevel: 75, DurationMs: 30000, CategoryCooldownMs: 60000, Category: 11, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{35272}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
@@ -28726,6 +31369,11 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 853794, SpellID: 35402, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 2978, ChainAmp: 1},
 		}},
+	{ID: 35409, Name: "Brain Damage", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 60000, ProcChance: 101, RequiredAreas: 7276, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 854005, SpellID: 35409, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INVISIBILITY_DETECT, BasePoints: 9999, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 9, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 854006, SpellID: 35409, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_FORCE_REACTION, BasePoints: 2, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1013, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 35432, Name: "Inscription of the Knight", School: 1, Attr: [17]uint32{0: 0x100, 2: 0x2000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 4000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 31, EquipInvType: 8, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 854524, SpellID: 35432, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 2990, ChainAmp: 1},
@@ -28803,6 +31451,35 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 853699, SpellID: 35458, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 3009, ChainAmp: 1},
 		}},
+	{ID: 35474, Name: "Drums of Panic", School: 32, Attr: [17]uint32{1: 0x88}, BaseLevel: 70, CastTimeMs: 1000, DurationMs: 2000, GCDMs: 500, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, Mechanic: 5, PreventionType: 1, ProcChance: 100, ProcFlags: [2]uint32{0: 0x800a22a8}, InterruptFlags: 15, MaxTargets: 5, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 854014, SpellID: 35474, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_FEAR, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, RadiusMax: 5, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 15}},
+			{ID: 854015, SpellID: 35474, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INCREASE_SPEED, BasePoints: 24, DieSides: 1, BaseLevel: 70, PvpMult: 1, RadiusMax: 8, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 15}},
+		}},
+	{ID: 35475, Name: "Drums of War", School: 1, BaseLevel: 60, CastTimeMs: 1000, DurationMs: 30000, GCDMs: 1500, StartRecoveryCategory: 133, DispelType: 1, PreventionType: 1,
+		Effects: []Effect{
+			{ID: 854016, SpellID: 35475, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: 59, DieSides: 1, BaseLevel: 60, SPCoef: 1, PvpMult: 1, RadiusMax: 8, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 33}},
+			{ID: 854017, SpellID: 35475, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 29, DieSides: 1, BaseLevel: 60, PvpMult: 1, RadiusMax: 8, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 33}},
+			{ID: 854018, SpellID: 35475, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RANGED_ATTACK_POWER, BasePoints: 59, DieSides: 1, BaseLevel: 60, PvpMult: 1, RadiusMax: 8, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 33}},
+			{ID: 888751, SpellID: 35475, Index: 3, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 60, PvpMult: 1, TriggerID: 51120, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 35476, Name: "Drums of Battle", School: 1, BaseLevel: 60, CastTimeMs: 1000, DurationMs: 30000, GCDMs: 1500, StartRecoveryCategory: 133, DispelType: 1, PreventionType: 1,
+		Effects: []Effect{
+			{ID: 854120, SpellID: 35476, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 79, DieSides: 1, BaseLevel: 60, SPCoef: 1, PvpMult: 1, RadiusMax: 8, Misc: 917504, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 33}},
+			{ID: 888749, SpellID: 35476, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 60, PvpMult: 1, TriggerID: 51120, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 35477, Name: "Drums of Speed", School: 1, BaseLevel: 60, CastTimeMs: 1000, DurationMs: 30000, GCDMs: 1500, StartRecoveryCategory: 133, DispelType: 1, PreventionType: 1,
+		Effects: []Effect{
+			{ID: 854121, SpellID: 35477, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_SPEED_ALWAYS, BasePoints: 14, DieSides: 1, BaseLevel: 60, SPCoef: 1, PvpMult: 1, RadiusMax: 8, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 33}},
+			{ID: 854122, SpellID: 35477, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 60, PvpMult: 1, TriggerID: 39863, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 888757, SpellID: 35477, Index: 2, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 60, PvpMult: 1, TriggerID: 51120, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 35478, Name: "Drums of Restoration", School: 1, BaseLevel: 60, CastTimeMs: 1000, DurationMs: 15000, GCDMs: 1500, StartRecoveryCategory: 133, DispelType: 1, PreventionType: 1, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 854123, SpellID: 35478, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 119, DieSides: 1, BaseLevel: 60, PvpMult: 1, PeriodMs: 3000, RadiusMax: 8, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 33}},
+			{ID: 854124, SpellID: 35478, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_ENERGIZE, BasePoints: 119, DieSides: 1, BaseLevel: 60, PvpMult: 1, PeriodMs: 3000, RadiusMax: 8, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 33}},
+			{ID: 888750, SpellID: 35478, Index: 2, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 60, PvpMult: 1, TriggerID: 51120, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 35489, Name: "Clefthide Leg Armor", School: 1, Attr: [17]uint32{0: 0x100, 2: 0x2000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 4000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 31, EquipInvType: 128, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 855917, SpellID: 35489, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 3011, ChainAmp: 1},
@@ -28858,6 +31535,10 @@ var generatedSpells = []Spell{
 	{ID: 35581, Name: "Spell Power", Rank: "Rank 2", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 1, DurationMs: -1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 3}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintCrit,
 		Effects: []Effect{
 			{ID: 856033, SpellID: 35581, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_PCT_MODIFIER, BasePoints: 49, DieSides: 1, PvpMult: 1, Misc: 15, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 551686775, 1: 8}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 35673, Name: "Whip Terrorfiend", School: 1, Attr: [17]uint32{0: 0x10000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 100, MaxRange: 10, Category: 1140, DispelType: 1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 856272, SpellID: 35673, Type: dbcenums.E_ATTACK, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Mechanic: 18, Target: [2]dbcenums.ImplicitTarget{38, 0}},
 		}},
 	{ID: 35691, Name: "Demonic Knowledge", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 5}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -28946,6 +31627,15 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 855828, SpellID: 35733, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: 199, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 855829, SpellID: 35733, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RANGED_ATTACK_POWER, BasePoints: 199, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 35734, Name: "Dropping Phase Disruptor", School: 1, Speed: 20, Attr: [17]uint32{0: 0x1000000, 2: 0x4}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 5000, MaxRange: 100, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 855830, SpellID: 35734, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 52499, DieSides: 15001, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{38, 0}},
+			{ID: 855831, SpellID: 35734, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DAMAGE_PERCENT, DieSides: 1, BaseLevel: 70, PvpMult: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{38, 0}},
+		}},
+	{ID: 35745, Name: "Socrethar's Stone", School: 1, Attr: [17]uint32{0: 0x180}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 2000, ProcChance: 101, InterruptFlags: 7, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 856057, SpellID: 35745, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 35779, Name: "Warp", School: 1, SpellLevel: 1, BaseLevel: 1, MaxRange: 35, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -29114,6 +31804,10 @@ var generatedSpells = []Spell{
 			{ID: 857531, SpellID: 36916, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 149, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Cost: 80}}},
+	{ID: 36923, Name: "Signing Waiver", School: 1, Attr: [17]uint32{0: 0x20000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, ProcChance: 101, InterruptFlags: 31, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 857631, SpellID: 36923, Type: dbcenums.E_SUMMON_CHANGE_ITEM, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 36936, Name: "Totemic Call", School: 8, Attr: [17]uint32{0: 0x10000}, SpellLevel: 30, BaseLevel: 30, GCDMs: 1500, StartRecoveryCategory: 133, PreventionType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 11}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 857911, SpellID: 36936, Type: dbcenums.E_DESTROY_ALL_TOTEMS, BasePoints: 24, DieSides: 1, BaseLevel: 30, PvpMult: 1, ChainAmp: 1},
@@ -29121,6 +31815,11 @@ var generatedSpells = []Spell{
 	{ID: 36941, Name: "Toshley's Station Transporter", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 10000, ProcChance: 101, InterruptFlags: 31, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 856480, SpellID: 36941, Type: dbcenums.E_TELEPORT_UNITS, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 17}},
+		}},
+	{ID: 37058, Name: "Halaani Whiskey", School: 1, SpellLevel: 1, BaseLevel: 1, CastTimeMs: 1000, DurationMs: 900000, DefenseType: 1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 857143, SpellID: 37058, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 19, DieSides: 1, BaseLevel: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 857144, SpellID: 37058, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 1, PvpMult: 1, TriggerID: 11009, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 37083, Name: "Increase Healing 105", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
@@ -29425,6 +32124,19 @@ var generatedSpells = []Spell{
 	{ID: 37340, Name: "Ursine Blessing", School: 1, Attr: [17]uint32{3: 0x80000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 15000, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 7}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 856982, SpellID: 37340, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 4069, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ClassFlags: core.ClassFlags{Family: 7, Mask: [4]uint32{1: 4096}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 37346, Name: "Power Converter", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 857076, SpellID: 37346, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 37360, Name: "Consecrated Weapon", School: 1, Attr: [17]uint32{0: 0x50200, 2: 0x8}, SpellLevel: 25, ProcChance: 101, EquipClass: 2, EquipSubclass: 173555, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 857357, SpellID: 37360, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: 299, DieSides: 1, PvpMult: 1, Misc: 3093, ChainAmp: 1},
+		}},
+	{ID: 37362, Name: "Undead/Demon Slayer 150", School: 1, Attr: [17]uint32{0: 0xc0, 1: 0x10000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 857359, SpellID: 37362, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_MELEE_ATTACK_POWER_VERSUS, BasePoints: 149, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 36, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 857360, SpellID: 37362, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RANGED_ATTACK_POWER_VERSUS, BasePoints: 149, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 36, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 37375, Name: "Pet Mana Regen", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ClassFlags: core.ClassFlags{Family: 5}, ProcChanceSource: ProcChancePPM,
 		Effects: []Effect{
@@ -29802,6 +32514,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 856547, SpellID: 37763, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_FLAT_MODIFIER, BasePoints: 32, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 3, ClassFlags: core.ClassFlags{Family: 10, Mask: [4]uint32{1: 32768}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 37834, Name: "Unbanish Azaloth", School: 1, Attr: [17]uint32{0: 0x180, 1: 0x400, 2: 0x4000000, 4: 0x10}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 2000, MaxRange: 30, ProcChance: 101, InterruptFlags: 3, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 857887, SpellID: 37834, Type: dbcenums.E_SCRIPT_EFFECT, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		}},
 	{ID: 37836, Name: "Spice Bread", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 2000, ProcChance: 101, InterruptFlags: 15, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 857889, SpellID: 37836, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -29838,6 +32554,16 @@ var generatedSpells = []Spell{
 	{ID: 37982, Name: "Earth Stun", School: 1, Attr: [17]uint32{0: 0x401c0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, MaxRange: 5, Category: 32, ProcChance: 1, ProcFlags: [2]uint32{0: 0x14},
 		Effects: []Effect{
 			{ID: 859166, SpellID: 37982, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, DieSides: 1, BaseLevel: 70, PvpMult: 1, Amplitude: 1, TriggerID: 23454, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 38156, Name: "Create Overseer Disguise", School: 1, Attr: [17]uint32{0: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 858009, SpellID: 38156, Type: dbcenums.E_CREATE_ITEM, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		},
+		Reagents: []Reagent{{Item: 31121, Count: 4}}},
+	{ID: 38157, Name: "Overseer Disguise", School: 1, Attr: [17]uint32{0: 0x10010000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, DurationMs: 180000, ProcChance: 100, ProcCharges: 2, ProcFlags: [2]uint32{0: 0x4400}, AuraInterrupt: [2]uint32{0: 0x9801}, StanceExclude: 0x40000002, RequiredAreas: 7285, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 858010, SpellID: 38157, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_FORCE_REACTION, BasePoints: 3, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 1016, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 858011, SpellID: 38157, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_TRANSFORM, BaseLevel: 70, PvpMult: 1, Misc: 21981, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 38162, Name: "Unyielding Knights", School: 8, Attr: [17]uint32{0: 0x180, 1: 0x400, 2: 0x80000}, SpellLevel: 61, BaseLevel: 61, MaxLevel: 61, DurationMs: 60000, MaxRange: 30, ClassFlags: core.ClassFlags{Family: 7}, StanceMask: 0x40000000, StanceExclude: 0x2,
 		Effects: []Effect{
@@ -29892,6 +32618,11 @@ var generatedSpells = []Spell{
 	{ID: 38317, Name: "Forgotten Knowledge", School: 1, SpellLevel: 60, BaseLevel: 60, DurationMs: 6000, DefenseType: 1, ProcChance: 100, ProcFlags: [2]uint32{0: 0x15550}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 858218, SpellID: 38317, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 279, DieSides: 1, BaseLevel: 60, PvpMult: 1, Amplitude: 1, Misc: 524288, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 38318, Name: "Transformation - Blackwhelp", School: 64, Attr: [17]uint32{0: 0x10000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, DurationMs: 900000, MaxRange: 100, ProcChance: 101, InterruptFlags: 15, AuraInterrupt: [2]uint32{0: 0x8083}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 858219, SpellID: 38318, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_TRANSFORM, BaseLevel: 70, PvpMult: 1, Misc: 441, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 858220, SpellID: 38318, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_PACIFY_SILENCE, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 38319, Name: "Forgotten Knowledge", School: 1, Attr: [17]uint32{0: 0x40, 12: 0x80000000}, SpellLevel: 60, BaseLevel: 60, ProcChance: 15, ProcFlags: [2]uint32{0: 0x10000}, ICDMs: 50000,
 		Effects: []Effect{
@@ -30132,6 +32863,47 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 858036, SpellID: 38522, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_FLAT_MODIFIER, BasePoints: 1, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 7, ClassFlags: core.ClassFlags{Family: 10, Mask: [4]uint32{0: 1073741824}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 38543, Name: "Drake Essence", School: 8, Attr: [17]uint32{0: 0x10000, 1: 0x8000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 30, CategoryCooldownMs: 1000, Category: 99, DefenseType: 1, PreventionType: 1, ProcChance: 101, InterruptFlags: 9, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 858435, SpellID: 38543, Type: dbcenums.E_DISPEL, BasePoints: 3, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 38551, Name: "Stealth Detection", School: 2, Attr: [17]uint32{0: 0x40000}, SpellLevel: 1, DurationMs: 600000, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 858629, SpellID: 38551, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STEALTH_DETECT, BasePoints: 14, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 38552, Name: "Improved Stealth", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 1, DurationMs: 300000, DefenseType: 1, DispelType: 1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 858630, SpellID: 38552, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STEALTH_LEVEL, BasePoints: 7, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 38553, Name: "Energized", School: 2, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DefenseType: 1, DispelType: 1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 858631, SpellID: 38553, Type: dbcenums.E_ENERGIZE, BasePoints: 299, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 858632, SpellID: 38553, Index: 1, Type: dbcenums.E_ENERGIZE, BasePoints: 99, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 858633, SpellID: 38553, Index: 2, Type: dbcenums.E_ENERGIZE, BasePoints: 19, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 38606, Name: "Exorcism Feather", School: 1, Attr: [17]uint32{0: 0x410000, 1: 0x10000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, DurationMs: 180000, MaxRange: 20, ProcChance: 101, InterruptFlags: 7, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 858141, SpellID: 38606, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, RadiusMax: 20, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+			{ID: 858142, SpellID: 38606, Index: 1, Type: dbcenums.E_SUMMON, BaseLevel: 70, PvpMult: 1, RadiusMax: 5, Misc: 22226, Misc2: 64, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{41, 0}},
+		}},
+	{ID: 38612, Name: "Dire Pinfeather - Create Exorcism Feather", School: 1, Attr: [17]uint32{0: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 858245, SpellID: 38612, Type: dbcenums.E_CREATE_ITEM, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		},
+		Reagents: []Reagent{{Item: 31495, Count: 1}}},
+	{ID: 38613, Name: "Grishnath Orb - Create Exorcism Feather", School: 1, Attr: [17]uint32{0: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 858336, SpellID: 38613, Type: dbcenums.E_CREATE_ITEM, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		},
+		Reagents: []Reagent{{Item: 31517, Count: 1}}},
+	{ID: 38615, Name: "Poison", School: 1, Attr: [17]uint32{0: 0x10010, 1: 0x20, 2: 0x2008}, SpellLevel: 1, CastTimeMs: 3000, ProcChance: 20, ClassFlags: core.ClassFlags{Family: 8}, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 173555, RefIDs: []int32{38616},
+		Effects: []Effect{
+			{ID: 858339, SpellID: 38615, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, DieSides: 1, PvpMult: 1, Misc: 3102, ChainAmp: 1},
+		}},
+	{ID: 38616, Name: "Poison", School: 8, Attr: [17]uint32{1: 0x88, 2: 0x1000000}, SpellLevel: 1, MaxRange: 5, DefenseType: 1, DispelType: 4, ProcChance: 20, ClassFlags: core.ClassFlags{Family: 8},
+		Effects: []Effect{
+			{ID: 858340, SpellID: 38616, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 43, DieSides: 13, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		}}, // enchantment: ProcChance 20 -- EffectPointsMin of SpellItemEnchantment 3102
 	{ID: 38692, Name: "Fireball", Rank: "Rank 14", School: 4, Speed: 24, Attr: [17]uint32{0: 0x10000}, SpellLevel: 70, BaseLevel: 70, MaxLevel: 74, CastTimeMs: 3500, DurationMs: 8000, MaxRange: 35, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 1}}, InterruptFlags: 15, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 858443, SpellID: 38692, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 716, PPL: 4.199999809265137, DieSides: 197, BaseLevel: 70, MaxLevel: 74, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
@@ -30211,6 +32983,11 @@ var generatedSpells = []Spell{
 			{ID: 859330, SpellID: 38954, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: 89, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 859331, SpellID: 38954, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RANGED_ATTACK_POWER, BasePoints: 89, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 859332, SpellID: 38954, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: -11, DieSides: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 39010, Name: "Challenge from the Horde", School: 1, Speed: 6, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, DurationMs: 60000, MaxRange: 20, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 858867, SpellID: 39010, Type: dbcenums.E_SUMMON_OBJECT_WILD, BaseLevel: 70, PvpMult: 1, Misc: 185222, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{46, 0}},
+			{ID: 858868, SpellID: 39010, Index: 1, Type: dbcenums.E_SEND_EVENT, BaseLevel: 70, PvpMult: 1, Misc: 14379, ChainAmp: 1},
 		}},
 	{ID: 39200, Name: "Heroism", School: 64, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 15000, MaxRange: 40, DefenseType: 1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -30372,6 +33149,10 @@ var generatedSpells = []Spell{
 			{ID: 860528, SpellID: 39625, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INCREASE_HEALTH, BasePoints: 249, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 860529, SpellID: 39625, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALTH_REGEN_IN_COMBAT, BasePoints: 9, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 39626, Name: "Earthen Elixir", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x100}, SpellLevel: 45, DurationMs: 3600000, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 860530, SpellID: 39626, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_TAKEN, BasePoints: -21, DieSides: 1, PvpMult: 1, Misc: 127, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 39627, Name: "Elixir of Draenic Wisdom", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 3600000, ClassFlags: core.ClassFlags{Family: 13},
 		Effects: []Effect{
 			{ID: 860531, SpellID: 39627, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 29, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -30403,6 +33184,15 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 860260, SpellID: 39841, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INVISIBILITY_DETECT, BasePoints: 549, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 8, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 860261, SpellID: 39841, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_FORCE_REACTION, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1014, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 39844, Name: "Skyguard Blasting Charge", School: 1, Speed: 15, Attr: [17]uint32{0: 0x1000000, 2: 0x4}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1500, MaxRange: 30, ProcChance: 101, ChannelInterrupt: [2]uint32{0: 0x8}, RequiredAreas: 7321, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 860365, SpellID: 39844, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, RadiusMax: 5, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{7, 0}},
+			{ID: 860366, SpellID: 39844, Index: 1, Type: dbcenums.E_ACTIVATE_OBJECT, BaseLevel: 70, PvpMult: 1, RadiusMax: 5, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{51, 0}},
+		}},
+	{ID: 39863, Name: "Drums Cast Effect", School: 1, Speed: 1, Attr: [17]uint32{0: 0x180}, BaseLevel: 60, CastTimeMs: 1000, GCDMs: 1500, StartRecoveryCategory: 133, ProcChance: 101, InterruptFlags: 5, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 860749, SpellID: 39863, Type: dbcenums.E_DUMMY, BaseLevel: 60, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 39879, Name: "Increased Mana Regen", School: 64, Attr: [17]uint32{0: 0x1c0, 8: 0x1000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -30461,6 +33251,10 @@ var generatedSpells = []Spell{
 			{ID: 860552, SpellID: 39937, Type: dbcenums.E_TELEPORT_UNITS, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 9}},
 			{ID: 860553, SpellID: 39937, Index: 1, Type: dbcenums.E_SCRIPT_EFFECT, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 39948, Name: "Hurl Spine", School: 1, Speed: 20, Attr: [17]uint32{0: 0x20210000, 1: 0x88, 3: 0x40000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 25, StartRecoveryCategory: 133, DefenseType: 3, PreventionType: 2, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 860849, SpellID: 39948, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 999, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		}},
 	{ID: 39950, Name: "Wave Trance", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 10000, ProcChance: 100, ProcCharges: 1, ProcFlags: [2]uint32{0: 0x4000}, ClassFlags: core.ClassFlags{Family: 11}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintNamedAbility,
 		Effects: []Effect{
 			{ID: 860853, SpellID: 39950, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_FLAT_MODIFIER, BasePoints: -501, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 10, ClassFlags: core.ClassFlags{Family: 11, Mask: [4]uint32{0: 64}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -30477,11 +33271,20 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 861059, SpellID: 39959, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 239, DieSides: 1, BaseLevel: 50, PvpMult: 1, Misc: 393216, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 39965, Name: "Frost Grenade", Rank: "Rank 5", School: 16, Speed: 25, Attr: [17]uint32{0: 0x40010000, 1: 0x80}, SpellLevel: 60, BaseLevel: 60, MaxLevel: 80, CastTimeMs: 1000, DurationMs: 5000, MaxRange: 30, Category: 35, DefenseType: 1, DispelType: 1, PreventionType: 2, ProcChance: 100, ProcFlags: [2]uint32{0: 0x800a22a8}, ClassFlags: core.ClassFlags{Family: 3}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 859620, SpellID: 39965, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 74, DieSides: 51, BaseLevel: 60, MaxLevel: 80, PvpMult: 1, RadiusMax: 6, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+			{ID: 859621, SpellID: 39965, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ROOT, BasePoints: -1, DieSides: 1, BaseLevel: 60, MaxLevel: 80, PvpMult: 1, RadiusMax: 6, ChainAmp: 1, Mechanic: 7, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}},
 	{ID: 39967, Name: "Envenom", Rank: "Rank 2", School: 8, Attr: [17]uint32{0: 0x50010, 1: 0x200, 3: 0x400, 4: 0x9}, SpellLevel: 69, BaseLevel: 69, MaxLevel: 73, MaxRange: 5, GCDMs: 1000, StartRecoveryCategory: 133, DefenseType: 2, DispelType: 4, PreventionType: 2, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 8388608, 1: 8}}, EquipClass: 2, EquipSubclass: 173555, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 859716, SpellID: 39967, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 152, DieSides: 1, BaseLevel: 69, MaxLevel: 73, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
 		},
 		Powers: []Power{{Type: 3, Cost: 35}}},
+	{ID: 39980, Name: "Blade's Edge Ogre Brew Keg", School: 1, Attr: [17]uint32{0: 0x100, 1: 0x400, 2: 0x4}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 20, CategoryCooldownMs: 10000, Category: 59, DefenseType: 1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 859895, SpellID: 39980, Type: dbcenums.E_INEBRIATE, BasePoints: 19, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
+		}},
 	{ID: 39981, Name: "Armor Penetration 77", School: 1, Attr: [17]uint32{0: 0x1c0, 3: 0x80000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 8}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 859896, SpellID: 39981, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_TARGET_RESISTANCE, BasePoints: -78, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 4063232, 1: 9}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -30565,6 +33368,10 @@ var generatedSpells = []Spell{
 	{ID: 40293, Name: "Siphon Essence", School: 32, Attr: [17]uint32{1: 0x10000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxStack: 1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 859824, SpellID: 40293, Type: dbcenums.E_HEALTH_LEECH, BasePoints: 19, DieSides: 1, BaseLevel: 70, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		}},
+	{ID: 40309, Name: "Possess Demon", School: 1, Speed: 50, Attr: [17]uint32{0: 0x10400100, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 5000, MaxRange: 100, ProcChance: 101, InterruptFlags: 1, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 860106, SpellID: 40309, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{38, 0}},
 		}},
 	{ID: 40342, Name: "Increase Healing 128", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
@@ -30710,13 +33517,98 @@ var generatedSpells = []Spell{
 			{ID: 862329, SpellID: 40487, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: 274, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 862330, SpellID: 40487, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RANGED_ATTACK_POWER, BasePoints: 274, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 40527, Name: "Imp in a Bottle (object)", School: 1, Attr: [17]uint32{0: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 6000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 861420, SpellID: 40527, Type: dbcenums.E_SUMMON_OBJECT_WILD, BaseLevel: 70, PvpMult: 1, RadiusMax: 1, Misc: 185898, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{47, 0}},
+		}},
 	{ID: 40538, Name: "Tenacity", School: 64, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 15000, MaxRange: 40, DefenseType: 1, ProcChance: 101, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 861628, SpellID: 40538, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INCREASE_HEALTH, BasePoints: 1249, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 40543, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 5, DurationMs: 18000, CategoryCooldownMs: 60000, Category: 11, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 861633, SpellID: 40543, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: -1, DieSides: 1, BaseLevel: 5, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 40548, Name: "Create Charged Crystal Focus", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, ProcChance: 101, InterruptFlags: 15, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 861731, SpellID: 40548, Type: dbcenums.E_CREATE_ITEM, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		},
+		Reagents: []Reagent{{Item: 32569, Count: 10}}},
 	{ID: 40555, Name: "Armor Penetration 154", School: 1, Attr: [17]uint32{0: 0x1c0, 3: 0x80000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 8}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 861927, SpellID: 40555, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_TARGET_RESISTANCE, BasePoints: -155, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 4063232, 1: 9}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 40567, Name: "Unstable Flask of the Bandit", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x1, 3: 0x100000}, SpellLevel: 70, DurationMs: 7200000, Category: 1184, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, RefIDs: []int32{40577}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 862136, SpellID: 40567, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BasePoints: -1, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 862137, SpellID: 40567, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, PvpMult: 1, TriggerID: 40577, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 862138, SpellID: 40567, Index: 2, Type: dbcenums.E_TRIGGER_SPELL, PvpMult: 1, TriggerID: 40579, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 40568, Name: "Unstable Flask of the Elder", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x1, 3: 0x100000}, SpellLevel: 70, DurationMs: 7200000, Category: 1184, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, RefIDs: []int32{40582}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 862235, SpellID: 40568, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BasePoints: -1, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 862236, SpellID: 40568, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, PvpMult: 1, TriggerID: 40582, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 40572, Name: "Unstable Flask of the Beast", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x1, 3: 0x100000}, SpellLevel: 70, DurationMs: 7200000, Category: 1184, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, RefIDs: []int32{40580}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 862336, SpellID: 40572, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BasePoints: -1, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 862337, SpellID: 40572, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, PvpMult: 1, TriggerID: 40580, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 40573, Name: "Unstable Flask of the Physician", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x1, 3: 0x100000}, SpellLevel: 70, DurationMs: 7200000, Category: 1184, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, RefIDs: []int32{40586}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 862436, SpellID: 40573, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BasePoints: -1, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 862437, SpellID: 40573, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, PvpMult: 1, TriggerID: 40586, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 40575, Name: "Unstable Flask of the Soldier", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x1, 3: 0x100000}, SpellLevel: 70, DurationMs: 7200000, Category: 1184, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, RefIDs: []int32{40587}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintCrit,
+		Effects: []Effect{
+			{ID: 862539, SpellID: 40575, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BasePoints: -1, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 862540, SpellID: 40575, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, PvpMult: 1, TriggerID: 40587, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 40576, Name: "Unstable Flask of the Sorcerer", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x1, 3: 0x100000}, SpellLevel: 70, DurationMs: 7200000, Category: 1184, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, RefIDs: []int32{40588}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 862639, SpellID: 40576, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BasePoints: -1, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 862640, SpellID: 40576, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, PvpMult: 1, TriggerID: 40588, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 862641, SpellID: 40576, Index: 2, Type: dbcenums.E_TRIGGER_SPELL, PvpMult: 1, TriggerID: 40763, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 40577, Name: "Unstable Flask of the Bandit", School: 1, Attr: [17]uint32{0: 0x28000180, 2: 0x1, 3: 0x100000}, SpellLevel: 70, DurationMs: 7200000, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 862642, SpellID: 40577, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 19, DieSides: 1, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 862643, SpellID: 40577, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: 39, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 862644, SpellID: 40577, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 29, DieSides: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 40579, Name: "Unstable Flask of the Bandit", School: 1, Attr: [17]uint32{0: 0x28000180, 2: 0x1, 3: 0x100000}, SpellLevel: 70, DurationMs: 7200000, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 862646, SpellID: 40579, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RANGED_ATTACK_POWER, BasePoints: 39, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 40580, Name: "Unstable Flask of the Beast", School: 1, Attr: [17]uint32{0: 0x28000180, 1: 0x800, 2: 0x1, 3: 0x100000}, SpellLevel: 70, DurationMs: 7200000, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 861116, SpellID: 40580, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 19, DieSides: 1, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 861117, SpellID: 40580, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 19, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 861118, SpellID: 40580, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 29, DieSides: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 40582, Name: "Unstable Flask of the Elder", School: 1, Attr: [17]uint32{0: 0x28000180, 2: 0x1, 3: 0x100000, 8: 0x1000}, SpellLevel: 70, DurationMs: 7200000, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 861121, SpellID: 40582, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 19, DieSides: 1, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 861122, SpellID: 40582, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 7, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 861123, SpellID: 40582, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 29, DieSides: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 40586, Name: "Unstable Flask of the Physician", School: 1, Attr: [17]uint32{0: 0x28000180, 2: 0x1, 3: 0x100000}, SpellLevel: 70, DurationMs: 7200000, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 861217, SpellID: 40586, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 19, DieSides: 1, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 861218, SpellID: 40586, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 43, DieSides: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 861219, SpellID: 40586, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 29, DieSides: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 40587, Name: "Unstable Flask of the Soldier", School: 1, Attr: [17]uint32{0: 0x28000180, 2: 0x1, 3: 0x100000}, SpellLevel: 70, DurationMs: 7200000, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 861220, SpellID: 40587, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 19, DieSides: 1, PvpMult: 1, Misc: 768, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 861221, SpellID: 40587, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 19, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 861222, SpellID: 40587, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 29, DieSides: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 40588, Name: "Unstable Flask of the Sorcerer", School: 1, Attr: [17]uint32{0: 0x28000180, 2: 0x1, 3: 0x100000}, SpellLevel: 70, DurationMs: 7200000, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 861223, SpellID: 40588, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 19, DieSides: 1, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 861224, SpellID: 40588, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 22, DieSides: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 861225, SpellID: 40588, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 29, DieSides: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 40679, Name: "Armor Penetration 161", School: 1, Attr: [17]uint32{0: 0x1c0, 3: 0x80000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 8}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -30777,6 +33669,19 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 862250, SpellID: 40729, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 149, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 40763, Name: "Unstable Flask of the Sorcerer", School: 1, Attr: [17]uint32{0: 0x28000180, 2: 0x1, 3: 0x100000}, SpellLevel: 70, DurationMs: 7200000, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 861340, SpellID: 40763, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 22, DieSides: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 40768, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 75, DurationMs: 30000, CategoryCooldownMs: 60000, Category: 11, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 861544, SpellID: 40768, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 1249, DieSides: 1, BaseLevel: 75, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 861545, SpellID: 40768, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BaseLevel: 75, PvpMult: 1, PeriodMs: 25000, TriggerID: 40802, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 40802, Name: "Mingo's Fortune Generator", School: 1, Attr: [17]uint32{0: 0x8000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, InterruptFlags: 1, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 862055, SpellID: 40802, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 40811, Name: "Netherwing Ally", School: 1, Attr: [17]uint32{4: 0x10000}, SpellLevel: 60, BaseLevel: 60, DurationMs: 40000, Category: 1,
 		Effects: []Effect{
 			{ID: 862257, SpellID: 40811, Type: dbcenums.E_SUMMON, DieSides: 1, BaseLevel: 60, PvpMult: 1, Amplitude: 99999, RadiusMax: 3, Misc: 23320, Misc2: 5122, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{32, 0}},
@@ -30816,6 +33721,11 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 861775, SpellID: 41030, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 999, DieSides: 1, BaseLevel: 75, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 861776, SpellID: 41030, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BaseLevel: 75, SPCoef: 1, PvpMult: 1, PeriodMs: 10000, TriggerID: 42293, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 41031, Name: "Enriched Terocone Juice", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 55, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{42207, 34291}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 861870, SpellID: 41031, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 55, SPCoef: 1, PvpMult: 1, TriggerID: 42207, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 861871, SpellID: 41031, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 55, SPCoef: 1, PvpMult: 1, TriggerID: 34291, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 41037, Name: "Mangle AP Buff", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 7}, RefIDs: []int32{41038}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintNamedAbility,
 		Effects: []Effect{
@@ -30865,9 +33775,22 @@ var generatedSpells = []Spell{
 			{ID: 861988, SpellID: 41263, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 79, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 861989, SpellID: 41263, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 79, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 41273, Name: "Deepdiving Pearl", School: 8, Attr: [17]uint32{0: 0x40010}, SpellLevel: 60, BaseLevel: 60, DurationMs: 30000, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, ProcChance: 101, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 862196, SpellID: 41273, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_WATER_BREATHING, BaseLevel: 60, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 862197, SpellID: 41273, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INCREASE_SWIM_SPEED, BasePoints: 149, DieSides: 1, BaseLevel: 60, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 41301, Name: "Time-Lost Figurine", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 300000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 862707, SpellID: 41301, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_TRANSFORM, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 23423, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 41304, Name: "Blue Brew", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CategoryCooldownMs: 60000, Category: 4, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 861180, SpellID: 41304, Type: dbcenums.E_ENERGIZE, BasePoints: 1799, DieSides: 1201, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 41306, Name: "Red Brew", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 45, CategoryCooldownMs: 10000, Category: 4, DefenseType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 861183, SpellID: 41306, Type: dbcenums.E_HEAL, BasePoints: 1049, DieSides: 701, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 41425, Name: "Hypothermia", School: 16, Attr: [17]uint32{0: 0x24000000, 1: 0x30088, 2: 0x4}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 30000, MaxRange: 50000, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 3}, StanceMask: 0x1, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -30886,6 +33809,26 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 862204, SpellID: 41435, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 449, DieSides: 1, BaseLevel: 60, PvpMult: 1, Amplitude: 1, Misc: 131072, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 41443, Name: "Cauldron of Major Arcane Protection", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, DurationMs: 300000, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ProcChance: 101, InterruptFlags: 15, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 862403, SpellID: 41443, Type: dbcenums.E_TRANS_DOOR, DieSides: 1, BaseLevel: 70, PvpMult: 1, RadiusMax: 2, Misc: 186149, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{47, 0}},
+		}},
+	{ID: 41494, Name: "Cauldron of Major Fire Protection", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, DurationMs: 300000, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ProcChance: 101, InterruptFlags: 15, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 862009, SpellID: 41494, Type: dbcenums.E_TRANS_DOOR, DieSides: 1, BaseLevel: 70, PvpMult: 1, RadiusMax: 2, Misc: 186154, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{47, 0}},
+		}},
+	{ID: 41495, Name: "Cauldron of Major Frost Protection", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, DurationMs: 300000, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ProcChance: 101, InterruptFlags: 15, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 862112, SpellID: 41495, Type: dbcenums.E_TRANS_DOOR, DieSides: 1, BaseLevel: 70, PvpMult: 1, RadiusMax: 2, Misc: 186155, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{47, 0}},
+		}},
+	{ID: 41497, Name: "Cauldron of Major Nature Protection", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, DurationMs: 300000, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ProcChance: 101, InterruptFlags: 15, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 862114, SpellID: 41497, Type: dbcenums.E_TRANS_DOOR, DieSides: 1, BaseLevel: 70, PvpMult: 1, RadiusMax: 2, Misc: 186156, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{47, 0}},
+		}},
+	{ID: 41498, Name: "Cauldron of Major Shadow Protection", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, DurationMs: 300000, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ProcChance: 101, InterruptFlags: 15, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 862209, SpellID: 41498, Type: dbcenums.E_TRANS_DOOR, DieSides: 1, BaseLevel: 70, PvpMult: 1, RadiusMax: 2, Misc: 186157, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{47, 0}},
+		}},
 	{ID: 41561, Name: "Increased Critical 14", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintCrit,
 		Effects: []Effect{
 			{ID: 861712, SpellID: 41561, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 13, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 768, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -30897,6 +33840,60 @@ var generatedSpells = []Spell{
 	{ID: 41591, Name: "Increased Mana Regen", School: 64, Attr: [17]uint32{0: 0x1c0, 8: 0x1000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 862313, SpellID: 41591, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 7, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 41604, Name: "Supreme Power of Shattrath", School: 1, Attr: [17]uint32{0: 0x28000000, 1: 0x10000000, 2: 0x101, 3: 0x100000}, SpellLevel: 46, BaseLevel: 46, DurationMs: 7200000, CategoryCooldownMs: 1000, Category: 99, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 862523, SpellID: 41604, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 69, DieSides: 1, BaseLevel: 46, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 862524, SpellID: 41604, Index: 2, Type: dbcenums.E_DUMMY, BasePoints: 41611, DieSides: 1, BaseLevel: 46, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 41605, Name: "Mighty Restoration of Shattrath", School: 1, Attr: [17]uint32{0: 0x28000000, 1: 0x10000000, 2: 0x101, 3: 0x100000, 8: 0x1000}, SpellLevel: 15, DurationMs: 7200000, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 862617, SpellID: 41605, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 24, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 862618, SpellID: 41605, Index: 2, Type: dbcenums.E_DUMMY, BasePoints: 41611, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 41606, Name: "Relentless Assault of Shattrath", School: 1, Attr: [17]uint32{0: 0x28000000, 1: 0x10000000, 2: 0x101, 3: 0x100000}, SpellLevel: 15, DurationMs: 7200000, ClassFlags: core.ClassFlags{Family: 13},
+		Effects: []Effect{
+			{ID: 862619, SpellID: 41606, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: 119, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 862620, SpellID: 41606, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RANGED_ATTACK_POWER, BasePoints: 119, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 862621, SpellID: 41606, Index: 2, Type: dbcenums.E_DUMMY, BasePoints: 41611, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 41607, Name: "Fortification of Shattrath", School: 1, Attr: [17]uint32{0: 0x28000000, 1: 0x10000000, 2: 0x101, 3: 0x100000}, SpellLevel: 15, DurationMs: 7200000, ClassFlags: core.ClassFlags{Family: 13}, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 861096, SpellID: 41607, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INCREASE_HEALTH, BasePoints: 499, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 861097, SpellID: 41607, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 9, DieSides: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 861098, SpellID: 41607, Index: 2, Type: dbcenums.E_DUMMY, BasePoints: 41611, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 41608, Name: "Relentless Assault of Shattrath", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x1, 3: 0x100000}, SpellLevel: 15, DurationMs: 7200000, Category: 1185, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, RefIDs: []int32{41606}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 861099, SpellID: 41608, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BasePoints: -1, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 861100, SpellID: 41608, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, PvpMult: 1, TriggerID: 41606, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 41609, Name: "Fortification of Shattrath", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x1, 3: 0x100000}, SpellLevel: 15, DurationMs: 7200000, Category: 1185, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 861203, SpellID: 41609, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BasePoints: 499, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 861204, SpellID: 41609, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, PvpMult: 1, TriggerID: 41607, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 41610, Name: "Mighty Restoration of Shattrath", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x1, 3: 0x100000}, SpellLevel: 15, DurationMs: 7200000, Category: 1185, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 861303, SpellID: 41610, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BasePoints: 24, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 861304, SpellID: 41610, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, PvpMult: 1, TriggerID: 41605, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 41611, Name: "Supreme Power of Shattrath", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x1, 3: 0x100000}, SpellLevel: 15, BaseLevel: 15, DurationMs: 7200000, Category: 1185, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 861408, SpellID: 41611, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BasePoints: 69, DieSides: 1, BaseLevel: 15, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 861409, SpellID: 41611, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 15, PvpMult: 1, TriggerID: 41604, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 41617, Name: "Restore Mana", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CategoryCooldownMs: 60000, Category: 4, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 861517, SpellID: 41617, Type: dbcenums.E_ENERGIZE, BasePoints: 1799, DieSides: 1201, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 41618, Name: "Restore Mana", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CategoryCooldownMs: 60000, Category: 4, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 861619, SpellID: 41618, Type: dbcenums.E_ENERGIZE, BasePoints: 1799, DieSides: 1201, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 41619, Name: "Healing Potion", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 45, CategoryCooldownMs: 10000, Category: 4, DefenseType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 861620, SpellID: 41619, Type: dbcenums.E_HEAL, BasePoints: 1499, DieSides: 1001, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 41620, Name: "Healing Potion", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 45, CategoryCooldownMs: 10000, Category: 4, DefenseType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
@@ -32123,9 +35120,18 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 863409, SpellID: 42113, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_TARGET_RESISTANCE, BasePoints: -211, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 4063232, 1: 9}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 42114, Name: "Headless Horseman - Fire Extinguish (with missile)", School: 16, Speed: 15, Attr: [17]uint32{0: 0x20000100, 2: 0x4}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 25, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 863410, SpellID: 42114, Type: dbcenums.E_SCHOOL_DAMAGE, DieSides: 1, BaseLevel: 70, PvpMult: 1, RadiusMax: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{8, 0}},
+			{ID: 863411, SpellID: 42114, Index: 1, Type: dbcenums.E_SCRIPT_EFFECT, BaseLevel: 70, PvpMult: 1, RadiusMax: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{8, 0}},
+		}},
 	{ID: 42115, Name: "Increased Mana Regen", School: 64, Attr: [17]uint32{0: 0x1c0, 8: 0x1000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 863412, SpellID: 42115, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 18, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 42118, Name: "Headless Horseman - Create Fire Node", School: 1, Speed: 25, Attr: [17]uint32{0: 0x20000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, MaxRange: 30, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 863529, SpellID: 42118, Type: dbcenums.E_SUMMON, BaseLevel: 70, PvpMult: 1, Misc: 23537, Misc2: 64, ChainAmp: 1},
 		}},
 	{ID: 42120, Name: "Increase Healing 375", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
@@ -32152,6 +35158,28 @@ var generatedSpells = []Spell{
 			{ID: 863643, SpellID: 42127, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 422, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 863644, SpellID: 42127, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 140, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 42132, Name: "Headless Horseman - Start Fire", School: 1, Speed: 20, Attr: [17]uint32{0: 0x21000100, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, DurationMs: -1, MaxRange: 25, ProcChance: 101, MaxTargets: 1, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 863742, SpellID: 42132, Type: dbcenums.E_SCRIPT_EFFECT, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
+			{ID: 863743, SpellID: 42132, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_OBS_MOD_HEALTH, BasePoints: 3, DieSides: 1, BaseLevel: 70, PvpMult: 1, PeriodMs: 2000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
+			{ID: 863744, SpellID: 42132, Index: 2, Type: dbcenums.E_HEAL_PCT, BasePoints: 99, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
+		}},
+	{ID: 42134, Name: "Lesser Rune of Warding", School: 1, Attr: [17]uint32{0: 0x80, 1: 0x10000000, 4: 0x10000, 9: 0x200}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1,
+		Effects: []Effect{
+			{ID: 863835, SpellID: 42134, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_SCHOOL_ABSORB, BasePoints: 199, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 42135, Name: "Lesser Rune of Warding", School: 1, Attr: [17]uint32{0: 0xc0, 4: 0x10000, 9: 0x200}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 25, ProcFlags: [2]uint32{0: 0x28}, ICDMs: 90000,
+		Effects: []Effect{
+			{ID: 863836, SpellID: 42135, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, TriggerID: 42134, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 42136, Name: "Greater Rune of Warding", School: 1, Attr: [17]uint32{0: 0xc0, 4: 0x10000, 9: 0x200}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 25, ProcFlags: [2]uint32{0: 0x28}, ICDMs: 90000,
+		Effects: []Effect{
+			{ID: 863837, SpellID: 42136, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, TriggerID: 42137, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 42137, Name: "Greater Rune of Warding", School: 1, Attr: [17]uint32{0: 0x80, 1: 0x10000000, 4: 0x10000, 9: 0x200}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1,
+		Effects: []Effect{
+			{ID: 863838, SpellID: 42137, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_SCHOOL_ABSORB, BasePoints: 399, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 42155, Name: "Increased Hit Rating 15", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 864155, SpellID: 42155, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 14, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 32, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -32168,6 +35196,10 @@ var generatedSpells = []Spell{
 	{ID: 42198, Name: "Blizzard", Rank: "Rank 7", School: 16, Attr: [17]uint32{1: 0x88, 2: 0x60000000, 3: 0x2000000}, SpellLevel: 68, BaseLevel: 68, MaxLevel: 73, MaxRange: 100, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 524416}}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 862990, SpellID: 42198, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 183, PPL: 0.4000000059604645, DieSides: 1, BaseLevel: 68, MaxLevel: 73, SPCoef: 0.14300000667572021, PvpMult: 1, RadiusMax: 8, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{76, 16}},
+		}},
+	{ID: 42207, Name: "Enriched Terocone Juice", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 55, DurationMs: 30000, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 863203, SpellID: 42207, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 719, DieSides: 1, BaseLevel: 55, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 42208, Name: "Blizzard", Rank: "Rank 1", School: 16, Attr: [17]uint32{1: 0x88, 2: 0x60000000, 3: 0x2000000}, SpellLevel: 20, BaseLevel: 20, MaxLevel: 25, MaxRange: 100, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 524416}}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -32245,6 +35277,57 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 863747, SpellID: 42245, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 79, DieSides: 1, BaseLevel: 58, SPCoef: 0.14300000667572021, PvpMult: 1, RadiusMax: 8, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{76, 16}},
 		}},
+	{ID: 42254, Name: "Weak Alcohol", School: 1, Attr: [17]uint32{0: 0x28000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 863937, SpellID: 42254, Type: dbcenums.E_INEBRIATE, BasePoints: 4, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 863938, SpellID: 42254, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, TriggerID: 49750, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 42255, Name: "Weak Alcohol", School: 1, Attr: [17]uint32{0: 0x28000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, Category: 59, DefenseType: 1, ProcChance: 101, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 863939, SpellID: 42255, Type: dbcenums.E_INEBRIATE, BasePoints: 4, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 863940, SpellID: 42255, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, TriggerID: 49864, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 42256, Name: "Weak Alcohol", School: 1, Attr: [17]uint32{0: 0x28000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, Category: 59, DefenseType: 1, ProcChance: 101, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 863941, SpellID: 42256, Type: dbcenums.E_INEBRIATE, BasePoints: 4, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 863942, SpellID: 42256, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, TriggerID: 50098, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 42257, Name: "Weak Alcohol", School: 1, Attr: [17]uint32{0: 0x28000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, Category: 59, DefenseType: 1, ProcChance: 101, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 863943, SpellID: 42257, Type: dbcenums.E_INEBRIATE, BasePoints: 4, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 863944, SpellID: 42257, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, TriggerID: 49738, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 42258, Name: "Weak Alcohol", School: 1, Attr: [17]uint32{0: 0x28000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, Category: 59, DefenseType: 1, ProcChance: 101, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 863945, SpellID: 42258, Type: dbcenums.E_INEBRIATE, BasePoints: 4, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 863946, SpellID: 42258, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, TriggerID: 49869, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 42259, Name: "Weak Alcohol", School: 1, Attr: [17]uint32{0: 0x28000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, Category: 59, DefenseType: 1, ProcChance: 101, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864045, SpellID: 42259, Type: dbcenums.E_INEBRIATE, BasePoints: 4, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 864046, SpellID: 42259, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, TriggerID: 50243, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 42260, Name: "Weak Alcohol", School: 1, Attr: [17]uint32{0: 0x28000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, Category: 59, DefenseType: 1, ProcChance: 101, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864047, SpellID: 42260, Type: dbcenums.E_INEBRIATE, BasePoints: 4, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 864048, SpellID: 42260, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, TriggerID: 49754, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 42261, Name: "Weak Alcohol", School: 1, Attr: [17]uint32{0: 0x28000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, Category: 59, DefenseType: 1, ProcChance: 101, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864049, SpellID: 42261, Type: dbcenums.E_INEBRIATE, BasePoints: 4, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 864050, SpellID: 42261, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, TriggerID: 50093, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 42263, Name: "Weak Alcohol", School: 1, Attr: [17]uint32{0: 0x28000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, Category: 59, DefenseType: 1, ProcChance: 101, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864052, SpellID: 42263, Type: dbcenums.E_INEBRIATE, BasePoints: 4, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 864053, SpellID: 42263, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, TriggerID: 49818, ChainAmp: 1},
+		}},
+	{ID: 42264, Name: "Weak Alcohol", School: 1, Attr: [17]uint32{0: 0x28000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, Category: 59, DefenseType: 1, ProcChance: 101, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864156, SpellID: 42264, Type: dbcenums.E_INEBRIATE, BasePoints: 4, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 864157, SpellID: 42264, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, TriggerID: 49908, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 864158, SpellID: 42264, Index: 2, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, TriggerID: 50180, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 42292, Name: "PvP Trinket", School: 1, Attr: [17]uint32{0: 0x80, 1: 0x8000, 5: 0x60008}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 100, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 862785, SpellID: 42292, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MECHANIC_IMMUNITY, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -32269,6 +35352,40 @@ var generatedSpells = []Spell{
 			{ID: 862992, SpellID: 42305, Type: dbcenums.E_CREATE_ITEM, BasePoints: 1, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Reagents: []Reagent{{Item: 27516, Count: 1}, {Item: 3713, Count: 2}}},
+	{ID: 42309, Name: "Brain Food", School: 1, Attr: [17]uint32{0: 0x18000100}, SpellLevel: 30, BaseLevel: 30, CategoryCooldownMs: 1500, Category: 11, DefenseType: 1, PreventionType: 1, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{42311, 42312}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 862995, SpellID: 42309, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 30, SPCoef: 1, PvpMult: 1, TriggerID: 42311, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 862996, SpellID: 42309, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 30, SPCoef: 1, PvpMult: 1, TriggerID: 42312, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 42311, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, SpellLevel: 10, BaseLevel: 10, DurationMs: 30000, DefenseType: 1, PreventionType: 1, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 862997, SpellID: 42311, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 1249, DieSides: 1, BaseLevel: 10, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 42312, Name: "Brain Food", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 10, BaseLevel: 10, DurationMs: 30000, DefenseType: 1, PreventionType: 1, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 863100, SpellID: 42312, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 1199, DieSides: 1, BaseLevel: 10, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 42313, Name: "Brewfest - Wallop", School: 1, Attr: [17]uint32{3: 0x10000000, 4: 0x18}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 30000, CategoryCooldownMs: 1000, Category: 133, MaxStack: 100, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 863101, SpellID: 42313, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+			{ID: 863102, SpellID: 42313, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACKSPEED, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		}},
+	{ID: 42336, Name: "Has Water Bucket", School: 1, Attr: [17]uint32{0: 0x20040100, 1: 0x10000000, 5: 0x10000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 863323, SpellID: 42336, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 42339, Name: "Bucket Lands", School: 1, Attr: [17]uint32{0: 0x20000100, 1: 0x80400, 2: 0x4}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 100, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 863425, SpellID: 42339, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, RadiusMax: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{8, 0}},
+		}},
+	{ID: 42340, Name: "Throw Bucket", School: 1, Speed: 18, Attr: [17]uint32{0: 0x20000000, 1: 0x400, 2: 0x4}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 30, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 863426, SpellID: 42340, Type: dbcenums.E_TRIGGER_MISSILE, BaseLevel: 70, PvpMult: 1, RadiusMax: 3, TriggerID: 42339, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{87, 0}},
+		}},
+	{ID: 42365, Name: "Murloc Costume", School: 1, Attr: [17]uint32{4: 0x10000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 6000, DurationMs: 3600000, InterruptFlags: 31, AuraInterrupt: [2]uint32{0: 0x109007},
+		Effects: []Effect{
+			{ID: 863755, SpellID: 42365, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_TRANSFORM, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 42367, Name: "Idol of Tenacity", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 7}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 863843, SpellID: 42367, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_FLAT_MODIFIER, BasePoints: 86, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 12, ClassFlags: core.ClassFlags{Family: 7, Mask: [4]uint32{1: 16}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -32289,6 +35406,19 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 863947, SpellID: 42371, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 30, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 49152, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
 		}},
+	{ID: 42383, Name: "Voodoo Skull", School: 1, Speed: 10, Attr: [17]uint32{1: 0x80000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 40, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864169, SpellID: 42383, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 42391, Name: "Throw Booze", School: 1, Speed: 15, Attr: [17]uint32{0: 0x400000, 1: 0x20000, 2: 0x4}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 100, CooldownMs: 5000, GCDMs: 1000, Category: 133, StartRecoveryCategory: 133, ProcChance: 101, ProcFlags: [2]uint32{0: 0x10000}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864275, SpellID: 42391, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, RadiusMax: 100, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{38, 0}},
+		},
+		Powers: []Power{{Type: 1}}},
+	{ID: 42528, Name: "Increased Melee Critical 14", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintCrit,
+		Effects: []Effect{
+			{ID: 862900, SpellID: 42528, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 13, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 256, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 42620, Name: "Enchant Weapon - Greater Agility", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 189939, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 864178, SpellID: 42620, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 3222, ChainAmp: 1},
@@ -32299,14 +35429,43 @@ var generatedSpells = []Spell{
 			{ID: 863770, SpellID: 42735, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 34, DieSides: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 863771, SpellID: 42735, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 17, DieSides: 1, PvpMult: 1, Misc: -1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 42753, Name: "Goblin Gumbo Kettle", School: 1, Attr: [17]uint32{0: 0x10000000, 4: 0x10000}, SpellLevel: 1, CastTimeMs: 3000, DurationMs: 180000, MaxRange: 5, InterruptFlags: 15, AuraInterrupt: [2]uint32{0: 0x80},
+		Effects: []Effect{
+			{ID: 863970, SpellID: 42753, Type: dbcenums.E_TRANS_DOOR, PvpMult: 1, Misc: 186472, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{87, 0}},
+		}},
+	{ID: 42755, Name: "Goblin Gumbo", School: 8, Attr: [17]uint32{1: 0x88, 2: 0x80000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DefenseType: 1, PreventionType: 1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864075, SpellID: 42755, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 42760, Name: "Goblin Gumbo", School: 1, Attr: [17]uint32{0: 0x8000100, 2: 0x80000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 300000, CategoryCooldownMs: 60000, Category: 11, DefenseType: 1, DispelType: 4, PreventionType: 1, ProcChance: 33, ProcFlags: [2]uint32{0: 0x1}, ICDMs: 20000, InterruptFlags: 1,
+		Effects: []Effect{
+			{ID: 864078, SpellID: 42760, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, TriggerID: 42755, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 42775, Name: "Create Pumpkin Treats (stackable)", School: 1, Attr: [17]uint32{0: 0x8000180, 1: 0x20, 2: 0x85, 3: 0x800100, 4: 0x2021, 5: 0x40008}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 50000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864190, SpellID: 42775, Type: dbcenums.E_SUMMON_CHANGE_ITEM, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 42814, Name: "Increase Spell Dam 229", School: 8, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
 			{ID: 863019, SpellID: 42814, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 228, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 863020, SpellID: 42814, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 228, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 42965, Name: "Tricky Treat", School: 1, Attr: [17]uint32{0: 0x28000100, 1: 0x10000000}, SpellLevel: 5, DurationMs: 5000, Category: 11, ProcChance: 101, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 863574, SpellID: 42965, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INCREASE_SPEED, BasePoints: 19, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 42976, Name: "Executioner", School: 1, BaseLevel: 60, DurationMs: 15000, MaxRange: 40, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 863773, SpellID: 42976, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_TARGET_RESISTANCE, BasePoints: -841, DieSides: 1, BaseLevel: 60, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 43154, Name: "Drink", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 55, BaseLevel: 55, DurationMs: 30000, CategoryCooldownMs: 60000, Category: 59, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 863460, SpellID: 43154, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 488, DieSides: 1, BaseLevel: 55, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 863461, SpellID: 43154, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 55, PvpMult: 1, TriggerID: 43155, ChainAmp: 1},
+		}},
+	{ID: 43155, Name: "Drink", School: 1, Attr: [17]uint32{0: 0x18000180}, SpellLevel: 55, BaseLevel: 55, DurationMs: 30000, CategoryCooldownMs: 60000, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 863462, SpellID: 43155, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 55, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 43219, Name: "Armor Penetration 112", School: 1, Attr: [17]uint32{0: 0x1c0, 3: 0x80000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 8}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -32337,6 +35496,10 @@ var generatedSpells = []Spell{
 	{ID: 43588, Name: "Disarm Duration Reduction", School: 1, Attr: [17]uint32{0: 0x1c0, 1: 0x10000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 863051, SpellID: 43588, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MECHANIC_DURATION_MOD_NOT_STACK, BasePoints: -51, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 43674, Name: "Create Adamantite Stinger", School: 1, Attr: [17]uint32{0: 0x20, 1: 0x20400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, InterruptFlags: 23, ChannelInterrupt: [2]uint32{0: 0x3c0f}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865707, SpellID: 43674, Type: dbcenums.E_CREATE_ITEM, BasePoints: 199, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 43699, Name: "Fishing Hat Lure", School: 1, Attr: [17]uint32{0: 0x10280, 1: 0x400, 2: 0x8}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, ProcChance: 101, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 1048576, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -32396,6 +35559,23 @@ var generatedSpells = []Spell{
 	{ID: 43729, Name: "Vengeful Gladiator's Totem of the Third Wind", School: 8, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 6000, DispelType: 1, ProcChance: 100, ProcFlags: [2]uint32{0: 0x4}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 864933, SpellID: 43729, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 33, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 49152, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 43730, Name: "Electrified", School: 8, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 1800000, DispelType: 1, ProcChance: 100, ProcFlags: [2]uint32{0: 0x100014}, ICDMs: 10000, MaxTargets: 2, ProcChanceSource: ProcChancePPM,
+		Effects: []Effect{
+			{ID: 865018, SpellID: 43730, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, PeriodMs: 8000, TriggerID: 43731, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865019, SpellID: 43730, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BasePoints: 52, DieSides: 15, BaseLevel: 70, PvpMult: 1, RadiusMax: 15, TriggerID: 43733, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 15}},
+		}},
+	{ID: 43731, Name: "Lightning Zap", School: 8, Attr: [17]uint32{0: 0x9000001, 1: 0x88}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 15, ProcChance: 101, MaxTargets: 1, TargetCreatureType: 128, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865020, SpellID: 43731, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 659, DieSides: 11, BaseLevel: 70, PvpMult: 1, RadiusMax: 15, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 15}},
+		}},
+	{ID: 43732, Name: "Remove Amani Curse", School: 64, Attr: [17]uint32{0: 0x80, 1: 0x400, 2: 0x4}, SpellLevel: 1, BaseLevel: 1, MaxRange: 30, GCDMs: 1500, ProcChance: 101, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865021, SpellID: 43732, Type: dbcenums.E_DUMMY, BaseLevel: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
+		}},
+	{ID: 43733, Name: "Lightning Zap", School: 8, Attr: [17]uint32{0: 0x9000001, 1: 0x88}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 15, DefenseType: 1, ProcChance: 101, MaxTargets: 2, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865022, SpellID: 43733, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 18, DieSides: 13, BaseLevel: 70, PvpMult: 1, RadiusMax: 15, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 15}},
 		}},
 	{ID: 43736, Name: "Reduced Rejuvenation Cost", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 7}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -32495,6 +35675,14 @@ var generatedSpells = []Spell{
 			{ID: 865715, SpellID: 43772, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Reagents: []Reagent{{Item: 27671, Count: 1}}},
+	{ID: 43776, Name: "Very Happy", School: 1, Attr: [17]uint32{0: 0x8000100, 2: 0x80000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 3600000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865812, SpellID: 43776, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BasePoints: -1, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 43777, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100, 2: 0x80000000}, BaseLevel: 65, DurationMs: 30000, Category: 11, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{43776}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865813, SpellID: 43777, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BaseLevel: 65, SPCoef: 1, PvpMult: 1, PeriodMs: 5000, TriggerID: 43776, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 43779, Name: "Delicious Chocolate Cake", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, ProcChance: 101, InterruptFlags: 15, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 865815, SpellID: 43779, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -32503,6 +35691,47 @@ var generatedSpells = []Spell{
 	{ID: 43782, Name: "Spell Penetration 14", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 865915, SpellID: 43782, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_TARGET_RESISTANCE, BasePoints: -15, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 124, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 43808, Name: "Brewfest Pony Keg", School: 1, Attr: [17]uint32{0: 0x10000000, 4: 0x10000}, SpellLevel: 1, CastTimeMs: 3000, DurationMs: 180000, MaxRange: 5, ProcChance: 101, InterruptFlags: 15, AuraInterrupt: [2]uint32{0: 0x80}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865920, SpellID: 43808, Type: dbcenums.E_TRANS_DOOR, PvpMult: 1, Misc: 186738, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{87, 0}},
+		}},
+	{ID: 43816, Name: "Charm of the Bloodletter", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 2, ProcFlags: [2]uint32{0: 0x14}, ClassFlags: core.ClassFlags{Family: 7}, RefIDs: []int32{43817},
+		Effects: []Effect{
+			{ID: 864438, SpellID: 43816, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, ClassFlags: core.ClassFlags{Family: 7, Mask: [4]uint32{1: 4096}}, TriggerID: 43817, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 864439, SpellID: 43816, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, TriggerID: 44945, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 43817, Name: "Focused Assault", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 10000, ProcChance: 100, ProcCharges: 2, ProcFlags: [2]uint32{0: 0x14}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864440, SpellID: 43817, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_TARGET_RESISTANCE, BasePoints: -1001, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ClassFlags: core.ClassFlags{Family: 0, Mask: [4]uint32{0: 4063232, 1: 9}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 43818, Name: "Charm of Mighty Mojo", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 2, ProcFlags: [2]uint32{0: 0x10000},
+		Effects: []Effect{
+			{ID: 864441, SpellID: 43818, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, ClassFlags: core.ClassFlags{Family: 0, Mask: [4]uint32{1: 4096}}, TriggerID: 43819, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 864442, SpellID: 43818, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, TriggerID: 44945, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 43819, Name: "Lucidity", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 10000, ProcChance: 100, ProcCharges: 1, ProcFlags: [2]uint32{0: 0x14100}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864537, SpellID: 43819, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_COST_SCHOOL_PCT, BasePoints: -101, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ClassFlags: core.ClassFlags{Family: 0, Mask: [4]uint32{0: 4063232, 1: 9}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 43820, Name: "Charm of the Witch Doctor", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 2, ProcFlags: [2]uint32{0: 0x4000}, RefIDs: []int32{43821}, ProcHint: core.ProcHintHeals | core.ProcHintPureHeal,
+		Effects: []Effect{
+			{ID: 864538, SpellID: 43820, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, ClassFlags: core.ClassFlags{Family: 0, Mask: [4]uint32{1: 4096}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 864539, SpellID: 43820, Index: 1, Type: dbcenums.E_DUMMY, BasePoints: 9, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 43821, Name: "Replenishment", School: 2, Attr: [17]uint32{3: 0x80}, SpellLevel: 70, BaseLevel: 70, MaxLevel: 74, DurationMs: 9000, MaxRange: 40, DefenseType: 1, DispelType: 1, ProcChance: 101, InterruptFlags: 8, StanceMask: 0x80000000, StanceExclude: 0x8000000, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864540, SpellID: 43821, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, DieSides: 1, BaseLevel: 70, MaxLevel: 74, PvpMult: 1, PeriodMs: 3000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+			{ID: 864541, SpellID: 43821, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: -1, DieSides: 1, BaseLevel: 70, MaxLevel: 74, PvpMult: 1, Misc: 124, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		},
+		Powers: []Power{{Cost: 450}}},
+	{ID: 43822, Name: "Charm of the Raging Defender", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 2, ProcFlags: [2]uint32{0: 0x28}, RefIDs: []int32{43823},
+		Effects: []Effect{
+			{ID: 864542, SpellID: 43822, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, ClassFlags: core.ClassFlags{Family: 0, Mask: [4]uint32{1: 4096}}, TriggerID: 43823, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 43823, Name: "Thick Skin", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 10000, ProcChance: 100, ProcCharges: 2, ProcFlags: [2]uint32{0: 0x2a8}, ClassFlags: core.ClassFlags{Family: 8}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864644, SpellID: 43823, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_PERCENT_TAKEN, BasePoints: -26, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 4063232, 1: 9}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 43837, Name: "Enlightenment", School: 1, Attr: [17]uint32{3: 0x4000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 10000, ProcChance: 100, ProcCharges: 1, ProcFlags: [2]uint32{0: 0x4000}, ClassFlags: core.ClassFlags{Family: 10}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintNamedAbility,
 		Effects: []Effect{
@@ -32596,6 +35825,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 865216, SpellID: 43862, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_TARGET_TRIGGER, BasePoints: 99, DieSides: 1, BaseLevel: 70, PvpMult: 1, ClassFlags: core.ClassFlags{Family: 11, Mask: [4]uint32{0: 2416967680}}, TriggerID: 43849, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 43864, Name: "Weak Alcohol", School: 1, Attr: [17]uint32{0: 0x28000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, Category: 59, DefenseType: 1, ProcChance: 101, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865311, SpellID: 43864, Type: dbcenums.E_INEBRIATE, BasePoints: 4, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 43873, Name: "Headless Horseman Laugh", School: 1, Attr: [17]uint32{0: 0x1000100, 1: 0x10000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 5000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 865314, SpellID: 43873, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -32607,6 +35840,16 @@ var generatedSpells = []Spell{
 	{ID: 43902, Name: "Armor Penetration 98", School: 1, Attr: [17]uint32{0: 0x1c0, 3: 0x80000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 8}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 865623, SpellID: 43902, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_TARGET_RESISTANCE, BasePoints: -99, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 4063232, 1: 9}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 43959, Name: "Weak Alcohol", School: 1, Attr: [17]uint32{0: 0x28000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, Category: 59, DefenseType: 1, ProcChance: 101, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864758, SpellID: 43959, Type: dbcenums.E_INEBRIATE, BasePoints: 4, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 864759, SpellID: 43959, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, TriggerID: 49962, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 43961, Name: "Weak Alcohol", School: 1, Attr: [17]uint32{0: 0x28000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, Category: 59, DefenseType: 1, ProcChance: 101, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864851, SpellID: 43961, Type: dbcenums.E_INEBRIATE, BasePoints: 4, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 864852, SpellID: 43961, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, TriggerID: 49822, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 43985, Name: "Conjure Refreshment Table", School: 1, Attr: [17]uint32{0: 0x100, 1: 0x10000000}, SpellLevel: 60, BaseLevel: 60, CastTimeMs: 1500, DurationMs: 180000, MaxRange: 10, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -32625,6 +35868,19 @@ var generatedSpells = []Spell{
 	{ID: 44001, Name: "Increased Spell Penetration 35", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 865220, SpellID: 44001, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_TARGET_RESISTANCE, BasePoints: -36, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 124, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 44010, Name: "Sticky Hands", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 60000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865326, SpellID: 44010, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 44012, Name: "Throw", School: 1, Attr: [17]uint32{0: 0x20800000, 2: 0x5, 3: 0x100000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 500, MaxRange: 35, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865327, SpellID: 44012, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{87, 0}},
+		},
+		Reagents: []Reagent{{Item: 34044, Count: 1}}},
+	{ID: 44029, Name: "Dash", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 3000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865528, SpellID: 44029, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_SPEED_NOT_STACK, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 44041, Name: "Chastise", Rank: "Rank 1", School: 2, Attr: [17]uint32{0: 0x110000, 1: 0x40000}, SpellLevel: 20, BaseLevel: 20, MaxLevel: 29, DurationMs: 2000, MaxRange: 20, CategoryCooldownMs: 30000, GCDMs: 500, Category: 1188, StartRecoveryCategory: 133, DefenseType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 6, Mask: [4]uint32{1: 16}}, InterruptFlags: 15, StanceExclude: 0x8000000, TargetCreatureType: 64, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -32691,10 +35947,133 @@ var generatedSpells = []Spell{
 			{ID: 864861, SpellID: 44077, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 406, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 864862, SpellID: 44077, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 135, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 44083, Name: "Tackle", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 10000, MaxRange: 25, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864952, SpellID: 44083, Type: dbcenums.E_SUMMON, BaseLevel: 70, PvpMult: 1, Misc: 24630, Misc2: 64, ChainAmp: 1},
+		}},
+	{ID: 44097, Name: "\"Well Fed\"", School: 1, Attr: [17]uint32{0: 0x8000000, 2: 0x80000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 900000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865123, SpellID: 44097, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 1, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865124, SpellID: 44097, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 1, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 44098, Name: "\"Well Fed\"", School: 1, Attr: [17]uint32{0: 0x8000000, 2: 0x80000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 900000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865125, SpellID: 44098, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 3, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865126, SpellID: 44098, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 3, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 44099, Name: "\"Well Fed\"", School: 1, Attr: [17]uint32{0: 0x8000000, 2: 0x80000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 900000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865127, SpellID: 44099, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 5, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865128, SpellID: 44099, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 5, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 44100, Name: "\"Well Fed\"", School: 1, Attr: [17]uint32{0: 0x8000000, 2: 0x80000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 900000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865129, SpellID: 44100, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 7, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865130, SpellID: 44100, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 7, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 44101, Name: "\"Well Fed\"", School: 1, Attr: [17]uint32{0: 0x8000000, 2: 0x80000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 900000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865222, SpellID: 44101, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 11, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865223, SpellID: 44101, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 11, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 44102, Name: "\"Well Fed\"", School: 1, Attr: [17]uint32{0: 0x8000000, 2: 0x80000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 900000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865224, SpellID: 44102, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 13, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865225, SpellID: 44102, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 13, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 44104, Name: "\"Well Fed\"", School: 1, Attr: [17]uint32{0: 0x8000000, 2: 0x80000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 1800000,
+		Effects: []Effect{
+			{ID: 865226, SpellID: 44104, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 19, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865227, SpellID: 44104, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 19, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 44105, Name: "\"Well Fed\"", School: 1, Attr: [17]uint32{0: 0x8000000, 2: 0x80000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 1800000,
 		Effects: []Effect{
 			{ID: 865228, SpellID: 44105, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 19, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 865229, SpellID: 44105, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 19, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 44106, Name: "\"Well Fed\"", School: 1, Attr: [17]uint32{0: 0x8000000, 2: 0x80000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 1800000,
+		Effects: []Effect{
+			{ID: 865328, SpellID: 44106, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 19, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865329, SpellID: 44106, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 19, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 44107, Name: "Brewfest Drink", School: 1, Attr: [17]uint32{0: 0x18040100, 8: 0x1000}, BaseLevel: 5, DurationMs: 18000, Category: 59, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{44097}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865330, SpellID: 44107, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 41, DieSides: 1, BaseLevel: 5, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865331, SpellID: 44107, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, DieSides: 1, BaseLevel: 5, SPCoef: 1, PvpMult: 1, PeriodMs: 10000, TriggerID: 44097, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865332, SpellID: 44107, Index: 2, Type: dbcenums.E_INEBRIATE, BasePoints: 9, DieSides: 1, BaseLevel: 5, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 44109, Name: "Brewfest Drink", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 15, BaseLevel: 15, DurationMs: 21000, Category: 59, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{44098}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865333, SpellID: 44109, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 103, DieSides: 1, BaseLevel: 15, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865334, SpellID: 44109, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, DieSides: 1, BaseLevel: 15, SPCoef: 1, PvpMult: 1, PeriodMs: 10000, TriggerID: 44098, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865335, SpellID: 44109, Index: 2, Type: dbcenums.E_INEBRIATE, BasePoints: 9, DieSides: 1, BaseLevel: 15, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 44110, Name: "Brewfest Drink", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 25, BaseLevel: 25, DurationMs: 24000, Category: 59, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{44099}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865422, SpellID: 44110, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 173, DieSides: 1, BaseLevel: 25, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865423, SpellID: 44110, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, DieSides: 1, BaseLevel: 25, SPCoef: 1, PvpMult: 1, PeriodMs: 10000, TriggerID: 44099, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865424, SpellID: 44110, Index: 2, Type: dbcenums.E_INEBRIATE, BasePoints: 9, DieSides: 1, BaseLevel: 25, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 44111, Name: "Brewfest Drink", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 35, BaseLevel: 35, DurationMs: 27000, Category: 59, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{44100}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865425, SpellID: 44111, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 248, DieSides: 1, BaseLevel: 35, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865426, SpellID: 44111, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, DieSides: 1, BaseLevel: 35, SPCoef: 1, PvpMult: 1, PeriodMs: 10000, TriggerID: 44100, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865427, SpellID: 44111, Index: 2, Type: dbcenums.E_INEBRIATE, BasePoints: 9, DieSides: 1, BaseLevel: 35, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 44112, Name: "Brewfest Drink", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 45, BaseLevel: 45, DurationMs: 30000, Category: 59, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{44101}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865530, SpellID: 44112, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 331, DieSides: 1, BaseLevel: 45, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865531, SpellID: 44112, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, DieSides: 1, BaseLevel: 45, SPCoef: 1, PvpMult: 1, PeriodMs: 10000, TriggerID: 44101, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865532, SpellID: 44112, Index: 2, Type: dbcenums.E_INEBRIATE, BasePoints: 9, DieSides: 1, BaseLevel: 45, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 44113, Name: "Brewfest Drink", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 55, BaseLevel: 55, DurationMs: 30000, Category: 59, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{44102}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865533, SpellID: 44113, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 488, DieSides: 1, BaseLevel: 55, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865534, SpellID: 44113, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, DieSides: 1, BaseLevel: 55, SPCoef: 1, PvpMult: 1, PeriodMs: 10000, TriggerID: 44102, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865535, SpellID: 44113, Index: 2, Type: dbcenums.E_INEBRIATE, BasePoints: 9, DieSides: 1, BaseLevel: 55, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 44114, Name: "Brewfest Drink", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 65, BaseLevel: 65, DurationMs: 30000, Category: 59, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{44104}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865630, SpellID: 44114, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 699, DieSides: 1, BaseLevel: 65, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865631, SpellID: 44114, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, DieSides: 1, BaseLevel: 65, SPCoef: 1, PvpMult: 1, PeriodMs: 10000, TriggerID: 44104, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865632, SpellID: 44114, Index: 2, Type: dbcenums.E_INEBRIATE, BasePoints: 9, DieSides: 1, BaseLevel: 65, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 44115, Name: "Brewfest Drink", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 75, BaseLevel: 75, DurationMs: 30000, Category: 59, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{44105}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865633, SpellID: 44115, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 1199, DieSides: 1, BaseLevel: 75, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865634, SpellID: 44115, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, DieSides: 1, BaseLevel: 75, SPCoef: 1, PvpMult: 1, PeriodMs: 10000, TriggerID: 44105, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865635, SpellID: 44115, Index: 2, Type: dbcenums.E_INEBRIATE, BasePoints: 9, DieSides: 1, BaseLevel: 75, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 44116, Name: "Brewfest Drink", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 75, BaseLevel: 75, DurationMs: 30000, Category: 59, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{44106}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865636, SpellID: 44116, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 1199, DieSides: 1, BaseLevel: 75, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865637, SpellID: 44116, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, DieSides: 1, BaseLevel: 75, SPCoef: 1, PvpMult: 1, PeriodMs: 10000, TriggerID: 44106, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865638, SpellID: 44116, Index: 2, Type: dbcenums.E_INEBRIATE, BasePoints: 19, DieSides: 1, BaseLevel: 75, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 44166, Name: "Refreshment", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 75, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{33725, 27089}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 864768, SpellID: 44166, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 75, PvpMult: 1, TriggerID: 33725, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 864769, SpellID: 44166, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 75, PvpMult: 1, TriggerID: 46755, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 44168, Name: "Player, Gnome/Blood Elf", School: 1, Attr: [17]uint32{0: 0x100, 1: 0x10000000, 3: 0x100000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, MaxRange: 100, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864770, SpellID: 44168, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
+		}},
+	{ID: 44169, Name: "Player, Human/Undead", School: 1, Attr: [17]uint32{0: 0x100, 1: 0x10000000, 3: 0x100000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, MaxRange: 100, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864771, SpellID: 44169, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
+		}},
+	{ID: 44170, Name: "Player, Dwarf/Orc", School: 1, Attr: [17]uint32{0: 0x800000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, MaxRange: 100, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864772, SpellID: 44170, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
+		}},
+	{ID: 44171, Name: "Player, Draenei/Tauren", School: 1, Attr: [17]uint32{0: 0x100, 1: 0x10000000, 3: 0x100000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, MaxRange: 100, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864773, SpellID: 44171, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
+		}},
+	{ID: 44173, Name: "Player, Troll/Night Elf", School: 1, Attr: [17]uint32{0: 0x100, 1: 0x10000000, 3: 0x100000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, MaxRange: 100, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864863, SpellID: 44173, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
 		}},
 	{ID: 44203, Name: "Tranquility", Rank: "Rank 1", School: 8, Attr: [17]uint32{2: 0x60000000}, SpellLevel: 30, BaseLevel: 30, MaxLevel: 36, MaxRange: 100, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 7, Mask: [4]uint32{0: 128}}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -32715,6 +36094,10 @@ var generatedSpells = []Spell{
 	{ID: 44208, Name: "Tranquility", Rank: "Rank 1", School: 8, Attr: [17]uint32{2: 0x60000000}, SpellLevel: 70, BaseLevel: 70, MaxLevel: 76, MaxRange: 100, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 7, Mask: [4]uint32{0: 128}}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 865339, SpellID: 44208, Type: dbcenums.E_HEAL, BasePoints: 1517, PPL: 4.5, DieSides: 1, BaseLevel: 70, MaxLevel: 76, SPCoef: 0.28600001335144043, PvpMult: 1, RadiusMax: 30, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{76, 34}},
+		}},
+	{ID: 44212, Name: "Jack-o'-Lanterned!", School: 1, Speed: 10, Attr: [17]uint32{0: 0x1010010, 1: 0xc00, 3: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 3600000, MaxRange: 30, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865428, SpellID: 44212, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
 		}},
 	{ID: 44292, Name: "Improved Multi-Shot", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 9}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -32765,6 +36148,15 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 864472, SpellID: 44416, Type: dbcenums.E_MODIFY_THREAT_PERCENT, BasePoints: -6, DieSides: 1, BaseLevel: 70, PvpMult: 1, RadiusMax: 100, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 16}},
 		}},
+	{ID: 44436, Name: "Tricky Treat", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864678, SpellID: 44436, Type: dbcenums.E_SCRIPT_EFFECT, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 864679, SpellID: 44436, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, TriggerID: 42965, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 44467, Name: "Recovery Diver's Potion", Rank: "Rank 1", School: 8, Attr: [17]uint32{0: 0x28010000, 1: 0x20}, SpellLevel: 18, BaseLevel: 18, DurationMs: 1800000, CategoryCooldownMs: 1000, Category: 99, DefenseType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, RequiredAreas: 7278, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864871, SpellID: 44467, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_WATER_BREATHING, BasePoints: -1, DieSides: 1, BaseLevel: 18, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 44474, Name: "Armor Penetration 56", School: 1, Attr: [17]uint32{0: 0x1c0, 3: 0x80000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 8}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 864873, SpellID: 44474, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_TARGET_RESISTANCE, BasePoints: -57, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 4063232, 1: 9}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -32773,6 +36165,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 864587, SpellID: 44751, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 265, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 864588, SpellID: 44751, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 265, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 44752, Name: "Juking", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 60000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864589, SpellID: 44752, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 44756, Name: "Armor Penetration 224", School: 1, Attr: [17]uint32{0: 0x1c0, 3: 0x80000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 8}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -32799,6 +36195,15 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 865261, SpellID: 44810, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_TARGET_RESISTANCE, BasePoints: -183, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 4063232, 1: 9}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 44817, Name: "Throw Bullet", School: 1, Speed: 20, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 250, MaxRange: 10, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865357, SpellID: 44817, Type: dbcenums.E_TRIGGER_MISSILE, BaseLevel: 70, PvpMult: 1, TriggerID: 44818, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
+		},
+		Reagents: []Reagent{{Item: 34044, Count: 1}}},
+	{ID: 44818, Name: "Catch Bullet", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 100, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865358, SpellID: 44818, Type: dbcenums.E_SCRIPT_EFFECT, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
+		}},
 	{ID: 44835, Name: "Maim Interrupt", School: 1, Attr: [17]uint32{0: 0x1c0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 7}, RefIDs: []int32{32747}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintCastTrigger | core.ProcHintNamedAbility,
 		Effects: []Effect{
 			{ID: 865456, SpellID: 44835, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BasePoints: 99, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ClassFlags: core.ClassFlags{Family: 7, Mask: [4]uint32{1: 32}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -32812,6 +36217,11 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 865759, SpellID: 44853, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 140, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 865760, SpellID: 44853, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 46, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 44881, Name: "Charm Ravager", School: 1, Speed: 20, Attr: [17]uint32{1: 0x1}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 500, DurationMs: -1, MaxRange: 40, ProcChance: 101, RequiredAreas: 7263, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864689, SpellID: 44881, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
+			{ID: 864690, SpellID: 44881, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_CHARM, BasePoints: 99, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
 		}},
 	{ID: 44887, Name: "Attack Power - Feral (+1110)", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, StanceMask: 0x40000091, StanceExclude: 0x2807a062, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -32937,6 +36347,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 865459, SpellID: 44917, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: 1458, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 44945, Name: "Vanishing Figure", School: 1, Attr: [17]uint32{0: 0x180, 1: 0x10000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865967, SpellID: 44945, Type: dbcenums.E_THREAT, BasePoints: -1001, DieSides: 1, BaseLevel: 70, PvpMult: 1, ClassFlags: core.ClassFlags{Family: 0, Mask: [4]uint32{0: 4063232, 1: 9}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		}},
 	{ID: 44949, Name: "Whirlwind", School: 1, Attr: [17]uint32{0: 0x50010, 1: 0x10, 3: 0x1000000, 5: 0x8000}, SpellLevel: 36, BaseLevel: 36, CategoryCooldownMs: 10000, GCDMs: 1500, Category: 891, StartRecoveryCategory: 133, DefenseType: 2, PreventionType: 2, ClassFlags: core.ClassFlags{Family: 4, Mask: [4]uint32{1: 4}}, StanceMask: 0x40000, MaxTargets: 4, EquipClass: 2, EquipSubclass: 41105,
 		Effects: []Effect{
 			{ID: 865970, SpellID: 44949, Type: dbcenums.E_NORMALIZED_WEAPON_DMG, BasePoints: -1, DieSides: 1, BaseLevel: 36, SPCoef: 1, PvpMult: 1, RadiusMax: 8, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 15}},
@@ -32978,6 +36392,11 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 865465, SpellID: 45011, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 49, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 865466, SpellID: 45011, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 49, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 45019, Name: "Holiday Drink", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 45, BaseLevel: 45, DurationMs: 30000, Category: 59, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{44101}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865673, SpellID: 45019, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: 331, DieSides: 1, BaseLevel: 45, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865674, SpellID: 45019, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, DieSides: 1, BaseLevel: 45, SPCoef: 1, PvpMult: 1, PeriodMs: 10000, TriggerID: 19710, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 45020, Name: "Holiday Drink", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 75, BaseLevel: 75, DurationMs: 30000, Category: 59, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{44105}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -33059,10 +36478,26 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 865074, SpellID: 45064, Type: dbcenums.E_HEAL, DieSides: 1, BaseLevel: 70, PvpMult: 1, ClassFlags: core.ClassFlags{Family: 0, Mask: [4]uint32{1: 4096}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
 		}},
+	{ID: 45072, Name: "Arcane Charges", School: 64, Speed: 30, Attr: [17]uint32{0: 0x1000000, 1: 0x80400, 2: 0x30400000, 3: 0x30070020}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 90, ProcChance: 101, RequiredAreas: 7273, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865175, SpellID: 45072, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 49499, DieSides: 11001, BaseLevel: 70, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{16, 0}},
+		}},
 	{ID: 45145, Name: "Snake Trap Effect", Rank: "Rank 1", School: 1, Attr: [17]uint32{1: 0x800000}, SpellLevel: 68, BaseLevel: 68, DurationMs: 15000, ClassFlags: core.ClassFlags{Family: 9, Mask: [4]uint32{1: 8192}},
 		Effects: []Effect{
 			{ID: 864990, SpellID: 45145, Type: dbcenums.E_SUMMON, BasePoints: 3, DieSides: 1, BaseLevel: 68, PvpMult: 1, RadiusMax: 5, Misc: 19921, Misc2: 5122, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{32, 0}},
 			{ID: 864991, SpellID: 45145, Index: 1, Type: dbcenums.E_SUMMON, BasePoints: 3, DieSides: 1, BaseLevel: 68, PvpMult: 1, Misc: 19833, Misc2: 5122, ChainAmp: 1},
+		}},
+	{ID: 45152, Name: "Love Rocket (Target Dest)", School: 1, Attr: [17]uint32{0: 0x100, 3: 0x10000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 50000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865081, SpellID: 45152, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{87, 0}},
+		}},
+	{ID: 45153, Name: "Throw Love Rocket", School: 1, Speed: 15, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 500, MaxRange: 40, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865082, SpellID: 45153, Type: dbcenums.E_TRIGGER_MISSILE, BaseLevel: 70, PvpMult: 1, TriggerID: 45152, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{87, 0}},
+		}},
+	{ID: 45171, Name: "Create Adamantite Shells", School: 1, Attr: [17]uint32{0: 0x20, 1: 0x20400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, InterruptFlags: 23, ChannelInterrupt: [2]uint32{0: 0x3c0f}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865474, SpellID: 45171, Type: dbcenums.E_CREATE_ITEM, BasePoints: 199, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 45182, Name: "Cheating Death", School: 1, Attr: [17]uint32{0: 0x9000010, 4: 0x80}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 3000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -33206,6 +36641,36 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 865389, SpellID: 45355, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BaseLevel: 60, PvpMult: 1, TriggerID: 45040, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 45373, Name: "Bloodberry", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x1, 3: 0x100000}, SpellLevel: 70, DurationMs: 7200000, Category: 1194, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, RefIDs: []int32{45374}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865594, SpellID: 45373, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BasePoints: -1, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865595, SpellID: 45373, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, PvpMult: 1, TriggerID: 45374, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 45374, Name: "Bloodberry", School: 1, Attr: [17]uint32{0: 0x28000180, 1: 0x800}, SpellLevel: 70, DurationMs: 7200000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865596, SpellID: 45374, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STAT, BasePoints: 14, DieSides: 1, PvpMult: 1, Misc: -1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 45395, Name: "Blessed Weapon Coating", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 15, CastTimeMs: 3000, ProcChance: 101, InterruptFlags: 15, EquipClass: 2, EquipInvType: 6430720, RefIDs: []int32{45403}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865698, SpellID: 45395, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: -1, DieSides: 1, PvpMult: 1, Misc: 3265, ChainAmp: 1},
+		}},
+	{ID: 45397, Name: "Righteous Weapon Coating", School: 1, Attr: [17]uint32{0: 0x40000}, SpellLevel: 15, CastTimeMs: 3000, ProcChance: 101, InterruptFlags: 15, EquipClass: 2, EquipInvType: 6430720, RefIDs: []int32{45401}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865797, SpellID: 45397, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BasePoints: -1, DieSides: 1, PvpMult: 1, Misc: 3266, ChainAmp: 1},
+		}},
+	{ID: 45401, Name: "Righteousness", School: 64, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 10000, MaxRange: 40, DefenseType: 1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865892, SpellID: 45401, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: 299, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865893, SpellID: 45401, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RANGED_ATTACK_POWER, BasePoints: 299, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 45403, Name: "Blessedness", School: 2, Attr: [17]uint32{0: 0x20040000, 2: 0x20000000}, SpellLevel: 1,
+		Effects: []Effect{
+			{ID: 865896, SpellID: 45403, Type: dbcenums.E_ENERGIZE, BasePoints: 164, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 45426, Name: "Brazier of Dancing Flames", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, DurationMs: 180000, ProcChance: 101, InterruptFlags: 15, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864516, SpellID: 45426, Type: dbcenums.E_SUMMON, BaseLevel: 70, PvpMult: 1, RadiusMax: 1, Misc: 25305, Misc2: 64, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{47, 0}},
+		}},
 	{ID: 45438, Name: "Ice Block", School: 16, Attr: [17]uint32{0: 0x50000, 1: 0x8000, 2: 0x200000}, SpellLevel: 30, BaseLevel: 30, DurationMs: 10000, CategoryCooldownMs: 300000, GCDMs: 1500, Category: 37, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, Mechanic: 29, PreventionType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{1: 129}}, RefIDs: []int32{41425}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 864626, SpellID: 45438, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, BasePoints: -1, DieSides: 1, BaseLevel: 30, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -33242,14 +36707,47 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 865501, SpellID: 45619, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RESISTANCE, BasePoints: 7, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 45694, Name: "Captain Rumsey's Lager", School: 1, SpellLevel: 1, BaseLevel: 1, DurationMs: 180000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864527, SpellID: 45694, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_SKILL, BasePoints: 9, DieSides: 1, BaseLevel: 1, PvpMult: 1, Misc: 356, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 864528, SpellID: 45694, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 1, PvpMult: 1, TriggerID: 11007, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 45695, Name: "Captain Rumsey's Lager", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, ProcChance: 101, InterruptFlags: 15, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 864529, SpellID: 45695, Type: dbcenums.E_CREATE_ITEM, BasePoints: 4, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Reagents: []Reagent{{Item: 2596, Count: 1}, {Item: 2594, Count: 1}}},
+	{ID: 45728, Name: "Summon Ground Flower", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 60000, MaxRange: 100, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864839, SpellID: 45728, Type: dbcenums.E_SUMMON, BaseLevel: 70, PvpMult: 1, Misc: 25518, Misc2: 64, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{87, 0}},
+		}},
+	{ID: 45729, Name: "Throw Ground Flower", School: 1, Speed: 12, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 20, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864923, SpellID: 45729, Type: dbcenums.E_TRIGGER_MISSILE, BaseLevel: 70, PvpMult: 1, TriggerID: 45728, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{87, 0}},
+		}},
+	{ID: 45731, Name: "Sharpened Fish Hook", School: 1, Attr: [17]uint32{0: 0x10080, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 1048576, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864924, SpellID: 45731, Type: dbcenums.E_ENCHANT_ITEM_TEMPORARY, BaseLevel: 70, PvpMult: 1, Misc: 266, ChainAmp: 1},
+		}},
 	{ID: 45783, Name: "Attack Power - Feral (+1197)", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, StanceMask: 0x40000091, StanceExclude: 0x2807a062, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 865203, SpellID: 45783, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: 1196, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 45793, Name: "Weapon Damage", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865304, SpellID: 45793, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 11, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 45817, Name: "Weapon Damage", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866946, SpellID: 45817, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 5, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 45818, Name: "Weapon Damage", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866947, SpellID: 45818, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 7, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 45819, Name: "Throw Torch", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 40, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866948, SpellID: 45819, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{87, 0}},
 		}},
 	{ID: 46051, Name: "Increase Spell Dam 66", School: 8, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{
@@ -33308,6 +36806,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 866958, SpellID: 46100, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_FLAT_MODIFIER, BasePoints: 130, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 12, ClassFlags: core.ClassFlags{Family: 7, Mask: [4]uint32{1: 16}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 46168, Name: "Pet Biscuit", School: 1, Speed: 6, Attr: [17]uint32{0: 0x20000000, 1: 0xc00}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, MaxRange: 15, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866503, SpellID: 46168, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_SCALE, BasePoints: 99, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{90, 0}},
+		}},
 	{ID: 46354, Name: "Blood Elf Illusion", School: 1, Attr: [17]uint32{0: 0x9000180, 1: 0x10000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 300000, MaxRange: 50000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 866330, SpellID: 46354, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -33352,17 +36854,221 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 867444, SpellID: 46456, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 34, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 49152, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 46461, Name: "Enchant 2H Weapon - Major Agility", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400, 2: 0x8000000}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 132450, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866041, SpellID: 46461, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2670, ChainAmp: 1},
+		}},
+	{ID: 46462, Name: "Enchant 2H Weapon - Savagery", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400, 2: 0x8000000}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 132450, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866042, SpellID: 46462, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2667, ChainAmp: 1},
+		}},
+	{ID: 46470, Name: "Enchant Boots - Boar's Speed", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 30, EquipInvType: 256, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866240, SpellID: 46470, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2940, ChainAmp: 1},
+		}},
+	{ID: 46471, Name: "Enchant Boots - Cat's Swiftness", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 30, EquipInvType: 256, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866332, SpellID: 46471, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2939, ChainAmp: 1},
+		}},
+	{ID: 46472, Name: "Enchant Boots - Dexterity", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 30, EquipInvType: 256, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866333, SpellID: 46472, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2657, ChainAmp: 1},
+		}},
+	{ID: 46490, Name: "Enchant Boots - Fortitude", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 30, EquipInvType: 256, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866611, SpellID: 46490, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2649, ChainAmp: 1},
+		}},
+	{ID: 46491, Name: "Enchant Boots - Surefooted", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 30, EquipInvType: 256, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866612, SpellID: 46491, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2658, ChainAmp: 1},
+		}},
+	{ID: 46492, Name: "Enchant Boots - Vitality", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 30, EquipInvType: 256, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 866613, SpellID: 46492, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2656, ChainAmp: 1},
+		}},
+	{ID: 46493, Name: "Enchant Bracer - Brawn", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 30, EquipInvType: 512, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866707, SpellID: 46493, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2647, ChainAmp: 1},
+		}},
+	{ID: 46494, Name: "Enchant Bracer - Fortitude", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 30, EquipInvType: 512, RefIDs: []int32{27916}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866708, SpellID: 46494, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2649, ChainAmp: 1},
+		}},
+	{ID: 46495, Name: "Enchant Bracer - Major Defense", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 30, EquipInvType: 512, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866709, SpellID: 46495, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2648, ChainAmp: 1},
+		}},
+	{ID: 46496, Name: "Enchant Bracer - Major Intellect", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 30, EquipInvType: 512, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866710, SpellID: 46496, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 369, ChainAmp: 1},
+		}},
+	{ID: 46497, Name: "Enchant Bracer - Restore Mana Prime", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 30, EquipInvType: 512, RefIDs: []int32{27912}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866806, SpellID: 46497, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2679, ChainAmp: 1},
+		}},
+	{ID: 46498, Name: "Enchant Bracer - Spellpower", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 30, EquipInvType: 512, RefIDs: []int32{27918}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 866807, SpellID: 46498, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2650, ChainAmp: 1},
+		}},
+	{ID: 46499, Name: "Enchant Bracer - Stats", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 30, EquipInvType: 512, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866808, SpellID: 46499, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 1891, ChainAmp: 1},
+		}},
+	{ID: 46500, Name: "Enchant Bracer - Superior Healing", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 30, EquipInvType: 512, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals | core.ProcHintDamage,
+		Effects: []Effect{
+			{ID: 866892, SpellID: 46500, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2617, ChainAmp: 1},
+		}},
+	{ID: 46501, Name: "Enchant Chest - Exceptional Health", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 31, EquipInvType: 1048608, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 866893, SpellID: 46501, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2659, ChainAmp: 1},
+		}},
+	{ID: 46502, Name: "Enchant Chest - Exceptional Stats", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 31, EquipInvType: 1048608, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866894, SpellID: 46502, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2661, ChainAmp: 1},
+		}},
+	{ID: 46503, Name: "Enchant Chest - Major Resilience", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 31, EquipInvType: 1048608, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866982, SpellID: 46503, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2933, ChainAmp: 1},
+		}},
+	{ID: 46504, Name: "Enchant Chest - Major Spirit", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 31, EquipInvType: 1048608, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866983, SpellID: 46504, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 1144, ChainAmp: 1},
+		}},
+	{ID: 46505, Name: "Enchant Cloak - Greater Agility", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 30, EquipInvType: 65536, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866984, SpellID: 46505, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 368, ChainAmp: 1},
+		}},
+	{ID: 46506, Name: "Enchant Cloak - Greater Arcane Resistance", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 30, EquipInvType: 65536, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867066, SpellID: 46506, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 1257, ChainAmp: 1},
+		}},
+	{ID: 46507, Name: "Enchant Cloak - Greater Shadow Resistance", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 30, EquipInvType: 65536, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867067, SpellID: 46507, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 1441, ChainAmp: 1},
+		}},
+	{ID: 46508, Name: "Enchant Cloak - Major Resistance", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 30, EquipInvType: 65536, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867068, SpellID: 46508, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2664, ChainAmp: 1},
+		}},
+	{ID: 46509, Name: "Enchant Cloak - Spell Penetration", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 30, EquipInvType: 65536, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867152, SpellID: 46509, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2938, ChainAmp: 1},
+		}},
+	{ID: 46510, Name: "Enchant Cloak - Major Armor", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 30, EquipInvType: 65536, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867153, SpellID: 46510, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2662, ChainAmp: 1},
+		}},
+	{ID: 46511, Name: "Enchant Gloves - Assault", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 31, EquipInvType: 1024, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867154, SpellID: 46511, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 1594, ChainAmp: 1},
+		}},
+	{ID: 46512, Name: "Enchant Gloves - Blasting", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 31, EquipInvType: 1024, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintCrit,
+		Effects: []Effect{
+			{ID: 867244, SpellID: 46512, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2934, ChainAmp: 1},
+		}},
+	{ID: 46513, Name: "Enchant Gloves - Major Healing", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 31, EquipInvType: 1024, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867245, SpellID: 46513, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2322, ChainAmp: 1},
+		}},
+	{ID: 46514, Name: "Enchant Gloves - Major Spellpower", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 31, EquipInvType: 1024, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 867246, SpellID: 46514, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2937, ChainAmp: 1},
+		}},
+	{ID: 46515, Name: "Enchant Gloves - Major Strength", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 31, EquipInvType: 1024, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867355, SpellID: 46515, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 684, ChainAmp: 1},
+		}},
+	{ID: 46516, Name: "Enchant Gloves - Spell Strike", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 31, EquipInvType: 1024, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867356, SpellID: 46516, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2935, ChainAmp: 1},
+		}},
+	{ID: 46517, Name: "Enchant Ring - Healing Power", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400, 2: 0x2000}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipInvType: 2048, RefIDs: []int32{27925}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals | core.ProcHintDamage,
+		Effects: []Effect{
+			{ID: 867357, SpellID: 46517, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2930, ChainAmp: 1},
+		}},
+	{ID: 46518, Name: "Enchant Ring - Spellpower", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400, 2: 0x2000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipInvType: 2048, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 867447, SpellID: 46518, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 2928, ChainAmp: 1},
+		}},
+	{ID: 46519, Name: "Enchant Ring - Stats", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400, 2: 0x2000}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipInvType: 2048, RefIDs: []int32{19988}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867448, SpellID: 46519, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2931, ChainAmp: 1},
+		}},
+	{ID: 46520, Name: "Enchant Ring - Striking", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400, 2: 0x2000}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipInvType: 2048, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867449, SpellID: 46520, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2929, ChainAmp: 1},
+		}},
+	{ID: 46522, Name: "Enchant Shield - Intellect", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 64, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866043, SpellID: 46522, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2654, ChainAmp: 1},
+		}},
+	{ID: 46524, Name: "Enchant Shield - Major Stamina", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 64, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866045, SpellID: 46524, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 1071, ChainAmp: 1},
+		}},
+	{ID: 46525, Name: "Enchant Shield - Resistance", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 64, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866046, SpellID: 46525, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 1888, ChainAmp: 1},
+		}},
+	{ID: 46526, Name: "Enchant Shield - Shield Block", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 64, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866149, SpellID: 46526, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2655, ChainAmp: 1},
+		}},
+	{ID: 46527, Name: "Enchant Weapon - Battlemaster", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400, 2: 0x8000000}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 189939, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 866150, SpellID: 46527, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2675, ChainAmp: 1},
+		}},
 	{ID: 46528, Name: "Increased Resilience 35", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 866151, SpellID: 46528, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 34, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 49152, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 46529, Name: "Enchant Weapon - Greater Agility", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 189939, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866152, SpellID: 46529, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 3222, ChainAmp: 1},
 		}},
 	{ID: 46530, Name: "Increased Resilience 35", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 866241, SpellID: 46530, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 34, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 49152, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 46531, Name: "Enchant Weapon - Major Healing", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400, 2: 0x8000000}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 189939, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866242, SpellID: 46531, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2343, ChainAmp: 1},
+		}},
+	{ID: 46532, Name: "Enchant Weapon - Major Intellect", School: 1, Attr: [17]uint32{1: 0x400, 2: 0x8000000}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 58867, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866243, SpellID: 46532, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2666, ChainAmp: 1},
+		}},
+	{ID: 46533, Name: "Enchant Weapon - Major Spellpower", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400, 2: 0x8000000}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 173555, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 866337, SpellID: 46533, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2669, ChainAmp: 1},
+		}},
 	{ID: 46534, Name: "Increased Resilience 35", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 866338, SpellID: 46534, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 34, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 49152, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 46535, Name: "Enchant Weapon - Major Striking", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400, 2: 0x8000000}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 189939, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866339, SpellID: 46535, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 963, ChainAmp: 1},
+		}},
+	{ID: 46536, Name: "Enchant Weapon - Mongoose", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400, 2: 0x8000000}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 189939, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866340, SpellID: 46536, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2673, ChainAmp: 1},
+		}},
+	{ID: 46537, Name: "Enchant Weapon - Potency", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400, 2: 0x8000000}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 189939, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866430, SpellID: 46537, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2668, ChainAmp: 1},
+		}},
+	{ID: 46538, Name: "Enchant Weapon - Soulfrost", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400, 2: 0x8000000}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 189939, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866431, SpellID: 46538, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2672, ChainAmp: 1},
+		}},
+	{ID: 46539, Name: "Enchant Weapon - Spellsurge", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400, 2: 0x8000000}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 189939, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintCastTrigger,
+		Effects: []Effect{
+			{ID: 866432, SpellID: 46539, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2674, ChainAmp: 1},
+		}},
+	{ID: 46540, Name: "Enchant Weapon - Sunfire", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400, 2: 0x8000000}, BaseLevel: 35, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 189939, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866525, SpellID: 46540, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2671, ChainAmp: 1},
 		}},
 	{ID: 46546, Name: "Ritual of Summoning", School: 32, Attr: [17]uint32{0: 0x10010000, 1: 0x20004, 5: 0x2000}, SpellLevel: 1, CastTimeMs: 5000, DurationMs: 600000, MaxRange: 30, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ProcChance: 101, InterruptFlags: 15, ChannelInterrupt: [2]uint32{0: 0x3c0e}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -33407,11 +37113,21 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 866718, SpellID: 46662, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, TriggerID: 46579, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 46683, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100, 2: 0x80000000}, BaseLevel: 35, DurationMs: 27000, CategoryCooldownMs: 60000, Category: 11, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{46687}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 866816, SpellID: 46683, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 357, DieSides: 1, BaseLevel: 35, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 866817, SpellID: 46683, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BaseLevel: 35, SPCoef: 1, PvpMult: 1, PeriodMs: 10000, TriggerID: 46687, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 46684, Name: "Charred Bear Kabobs", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, ProcChance: 101, InterruptFlags: 15, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 866900, SpellID: 46684, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		},
 		Reagents: []Reagent{{Item: 35562, Count: 1}}},
+	{ID: 46687, Name: "Well Fed", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 16, DurationMs: 900000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866902, SpellID: 46687, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 13, DieSides: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 866903, SpellID: 46687, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 13, DieSides: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 46688, Name: "Juicy Bear Burger", School: 1, Attr: [17]uint32{0: 0x10020, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 3000, ProcChance: 101, InterruptFlags: 15, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 866904, SpellID: 46688, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -33420,6 +37136,11 @@ var generatedSpells = []Spell{
 	{ID: 46699, Name: "Requires No Ammo", School: 1, Attr: [17]uint32{0: 0x140}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 866992, SpellID: 46699, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 46755, Name: "Drink", School: 1, Attr: [17]uint32{0: 0x18000100, 8: 0x1000}, SpellLevel: 75, BaseLevel: 75, DurationMs: 30000, DefenseType: 1, PreventionType: 1, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866059, SpellID: 46755, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_POWER_REGEN, BasePoints: -1, DieSides: 1, BaseLevel: 75, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 866060, SpellID: 46755, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DUMMY, BasePoints: 1199, DieSides: 1, BaseLevel: 75, PvpMult: 1, PeriodMs: 2200, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 46780, Name: "Empyrean Tortoise", School: 8, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 20000,
 		Effects: []Effect{
@@ -33447,6 +37168,10 @@ var generatedSpells = []Spell{
 			{ID: 866448, SpellID: 46785, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_ENERGIZE, BasePoints: 74, DieSides: 1, BaseLevel: 50, SPCoef: 1, PvpMult: 1, PeriodMs: 1000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 866449, SpellID: 46785, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 50, PvpMult: 1, TriggerID: 48983, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 46812, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100}, BaseLevel: 75, DurationMs: 30000, CategoryCooldownMs: 60000, Category: 11, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 866632, SpellID: 46812, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 1299, DieSides: 1, BaseLevel: 75, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 46832, Name: "Moonkin Starfire Bonus", School: 1, Attr: [17]uint32{0: 0xc0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 15, ProcFlags: [2]uint32{0: 0x10000}, ICDMs: 15000, ClassFlags: core.ClassFlags{Family: 7},
 		Effects: []Effect{
 			{ID: 866823, SpellID: 46832, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PROC_TRIGGER_SPELL, DieSides: 1, BaseLevel: 70, PvpMult: 1, ClassFlags: core.ClassFlags{Family: 7, Mask: [4]uint32{0: 64}}, TriggerID: 46833, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -33459,9 +37184,52 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 866907, SpellID: 46834, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_FLAT_MODIFIER, BasePoints: -201, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 10, ClassFlags: core.ClassFlags{Family: 7, Mask: [4]uint32{0: 64}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 46837, Name: "Pure Death of Shattrath", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x1, 3: 0x100000}, SpellLevel: 15, BaseLevel: 15, DurationMs: 7200000, Category: 1185, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866996, SpellID: 46837, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BasePoints: 79, DieSides: 1, BaseLevel: 15, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 866997, SpellID: 46837, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 15, PvpMult: 1, TriggerID: 46838, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 46838, Name: "Pure Death of Shattrath", School: 1, Attr: [17]uint32{0: 0x28000000, 1: 0x10000000, 2: 0x101, 3: 0x100000}, SpellLevel: 46, BaseLevel: 46, DurationMs: 7200000, CategoryCooldownMs: 1000, Category: 99, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866998, SpellID: 46838, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 79, DieSides: 1, BaseLevel: 46, PvpMult: 1, Misc: 52, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 866999, SpellID: 46838, Index: 2, Type: dbcenums.E_DUMMY, BasePoints: 41611, DieSides: 1, BaseLevel: 46, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 46839, Name: "Blinding Light of Shattrath", School: 1, Attr: [17]uint32{0: 0x28000000, 2: 0x1, 3: 0x100000}, SpellLevel: 15, BaseLevel: 15, DurationMs: 7200000, Category: 1185, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867079, SpellID: 46839, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BasePoints: 79, DieSides: 1, BaseLevel: 15, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 867080, SpellID: 46839, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 15, PvpMult: 1, TriggerID: 46840, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 46840, Name: "Blinding Light of Shattrath", School: 1, Attr: [17]uint32{0: 0x28000000, 1: 0x10000000, 2: 0x101, 3: 0x100000}, SpellLevel: 46, BaseLevel: 46, DurationMs: 7200000, CategoryCooldownMs: 1000, Category: 99, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 13}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867081, SpellID: 46840, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 79, DieSides: 1, BaseLevel: 46, PvpMult: 1, Misc: 74, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 867082, SpellID: 46840, Index: 2, Type: dbcenums.E_DUMMY, BasePoints: 41611, DieSides: 1, BaseLevel: 46, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 46851, Name: "Holy Shock Bonus", School: 1, Attr: [17]uint32{0: 0xc0, 3: 0x80000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 10}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals | core.ProcHintNamedAbility,
 		Effects: []Effect{
 			{ID: 867173, SpellID: 46851, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_PCT_MODIFIER, BasePoints: 29, DieSides: 1, BaseLevel: 70, PvpMult: 1, ClassFlags: core.ClassFlags{Family: 10, Mask: [4]uint32{1: 65536}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 46898, Name: "Food", School: 1, Attr: [17]uint32{0: 0x18000100, 2: 0x80000000}, BaseLevel: 65, DurationMs: 27000, CategoryCooldownMs: 60000, Category: 11, ProcChance: 101, InterruptFlags: 1, AuraInterrupt: [2]uint32{0: 0x40080}, RefIDs: []int32{46899}, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 866167, SpellID: 46898, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_REGEN, BasePoints: 357, DieSides: 1, BaseLevel: 65, PvpMult: 1, Amplitude: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 866168, SpellID: 46898, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BaseLevel: 65, SPCoef: 1, PvpMult: 1, PeriodMs: 10000, TriggerID: 46899, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 46899, Name: "Well Fed", School: 1, Attr: [17]uint32{0: 0x8000000, 2: 0x80000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 900000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866169, SpellID: 46899, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: 23, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 866170, SpellID: 46899, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RANGED_ATTACK_POWER, BasePoints: 23, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 46925, Name: "Chilled Breath", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866260, SpellID: 46925, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 46926, Name: "Breath Freeze!", School: 1, Attr: [17]uint32{0: 0xc000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 12000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866261, SpellID: 46926, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, PeriodMs: 4000, TriggerID: 46925, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 46927, Name: "Strong Alcohol", School: 1, Attr: [17]uint32{0: 0x28000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, Category: 59, DefenseType: 1, ProcChance: 101, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866262, SpellID: 46927, Type: dbcenums.E_INEBRIATE, BasePoints: 19, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 866263, SpellID: 46927, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, TriggerID: 46926, ChainAmp: 1},
 		}},
 	{ID: 46939, Name: "Black Bow of the Betrayer", School: 1, Attr: [17]uint32{0: 0xc0, 6: 0x80}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 100, ProcFlags: [2]uint32{0: 0x140}, RefIDs: []int32{29471, 27526}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -33479,6 +37247,10 @@ var generatedSpells = []Spell{
 			{ID: 866830, SpellID: 47000, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACKER_RANGED_HIT_CHANCE, BasePoints: -14, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 866831, SpellID: 47000, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACKER_SPELL_HIT_CHANCE, BasePoints: -14, DieSides: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 47004, Name: "Red Firework Rocket", School: 1, Speed: 18, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 40, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866911, SpellID: 47004, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, RadiusMax: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{87, 0}},
+		}},
 	{ID: 47041, Name: "Armor Penetration 42", School: 1, Attr: [17]uint32{0: 0x1c0, 3: 0x80000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 8}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 867004, SpellID: 47041, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_TARGET_RESISTANCE, BasePoints: -43, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 1, ClassFlags: core.ClassFlags{Family: 8, Mask: [4]uint32{0: 4063232, 1: 9}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -33486,6 +37258,11 @@ var generatedSpells = []Spell{
 	{ID: 47103, Name: "Riding Crop", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400, 2: 0x2000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 5000, ProcChance: 101, InterruptFlags: 15, EquipClass: 15, EquipSubclass: 32, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 867473, SpellID: 47103, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: 9, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 3289, ChainAmp: 1},
+		}},
+	{ID: 47175, Name: "Fiery Festival Brew", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866459, SpellID: 47175, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 866460, SpellID: 47175, Index: 1, Type: dbcenums.E_INEBRIATE, BasePoints: 19, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 47179, Name: "Nurturing Instinct", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x190}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 7}, StanceMask: 0x1, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals | core.ProcHintPureHeal,
 		Effects: []Effect{
@@ -33495,6 +37272,19 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 866549, SpellID: 47180, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_PCT, BasePoints: 19, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 127, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 47331, Name: "Has Dark Brewmaiden's Brew", School: 1, Attr: [17]uint32{0: 0x24800100, 1: 0x10000000, 4: 0x80, 5: 0x40008}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, MaxRange: 100, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866744, SpellID: 47331, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, PeriodMs: 10000, TriggerID: 47344, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 47344, Name: "Request Second Mug", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 100, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866834, SpellID: 47344, Type: dbcenums.E_SCRIPT_EFFECT, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{38, 0}},
+		}},
+	{ID: 47371, Name: "Dark Brewmaiden's Brew (alcohol)", School: 1, Attr: [17]uint32{0: 0x28000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, Category: 59, DefenseType: 1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867180, SpellID: 47371, Type: dbcenums.E_INEBRIATE, BasePoints: 9, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		},
+		Reagents: []Reagent{{Item: 36748, Count: 1}}},
 	{ID: 47524, Name: "Sense Demons", School: 32, Attr: [17]uint32{0: 0x9040010, 1: 0x20020}, SpellLevel: 24, BaseLevel: 24, DurationMs: -1, GCDMs: 1500, StartRecoveryCategory: 133, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 867474, SpellID: 47524, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_TRACK_CREATURES, BaseLevel: 24, PvpMult: 1, Misc: 3, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -33509,6 +37299,22 @@ var generatedSpells = []Spell{
 			{ID: 867095, SpellID: 48776, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_MOUNTED_SPEED_NOT_STACK, BasePoints: 9, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 			{ID: 867096, SpellID: 48776, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_FLIGHT_SPEED_NOT_STACK, BasePoints: 9, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 48889, Name: "Pyroblast Cinnamon Ball", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, DurationMs: 1800000, MaxStack: 4, ProcChance: 101, InterruptFlags: 31, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867185, SpellID: 48889, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 5, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 48890, Name: "G.N.E.R.D.S.", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, DurationMs: 1800000, MaxStack: 4, ProcChance: 101, InterruptFlags: 31, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867186, SpellID: 48890, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 4, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 2, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 48891, Name: "Soothing Spearmint Candy", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, DurationMs: 1800000, MaxStack: 4, ProcChance: 101, InterruptFlags: 31, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 867187, SpellID: 48891, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 10, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 127, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 48892, Name: "Chewy Fel Taffy", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, DurationMs: 1800000, MaxStack: 4, ProcChance: 101, InterruptFlags: 31, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867188, SpellID: 48892, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 4, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 96, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 48983, Name: "Seaspray Albatross", School: 1, Attr: [17]uint32{0: 0x180}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 12000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 867293, SpellID: 48983, Type: dbcenums.E_SUMMON, BaseLevel: 70, PvpMult: 1, RadiusMax: 5, Misc: 26240, Misc2: 407, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{32, 0}},
@@ -33516,6 +37322,14 @@ var generatedSpells = []Spell{
 	{ID: 48986, Name: "Talasite Owl", School: 1, Attr: [17]uint32{0: 0x180}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 12000,
 		Effects: []Effect{
 			{ID: 867294, SpellID: 48986, Type: dbcenums.E_SUMMON, BasePoints: 70, BaseLevel: 70, PvpMult: 1, RadiusMax: 5, Misc: 17709, Misc2: 409, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{32, 0}},
+		}},
+	{ID: 49007, Name: "Sparkling Smile", School: 1, Attr: [17]uint32{0: 0x100, 1: 0x800}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 60000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867392, SpellID: 49007, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 49357, Name: "Brewfest Mount Transformation", School: 1, Attr: [17]uint32{0: 0x1048110, 5: 0x100000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866374, SpellID: 49357, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 49358, Name: "Teleport: Stonard", School: 64, Attr: [17]uint32{0: 0x10010000, 1: 0x20000}, SpellLevel: 35, BaseLevel: 35, CastTimeMs: 10000, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 2147483648}}, InterruptFlags: 15, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -33543,6 +37357,79 @@ var generatedSpells = []Spell{
 		},
 		Powers:   []Power{{Cost: 850}},
 		Reagents: []Reagent{{Item: 17032, Count: 1}}},
+	{ID: 49512, Name: "Fireball", School: 4, Speed: 24, Attr: [17]uint32{0: 0x10000}, SpellLevel: 1, BaseLevel: 1, MaxLevel: 5, CastTimeMs: 1500, DurationMs: 4000, MaxRange: 30, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{0: 1}}, InterruptFlags: 15, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866845, SpellID: 49512, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 13, PPL: 0.6000000238418579, DieSides: 9, BaseLevel: 1, MaxLevel: 5, SPCoef: 0.12300000339746475, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+			{ID: 866846, SpellID: 49512, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DAMAGE, DieSides: 1, BaseLevel: 1, MaxLevel: 5, PvpMult: 1, PeriodMs: 2000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		},
+		Powers: []Power{{Cost: 30}}},
+	{ID: 49738, Name: "Internal Combustion", School: 1, Attr: [17]uint32{0: 0x9000000, 1: 0x800}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 300000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866932, SpellID: 49738, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 49750, Name: "Honey Touched", School: 1, Attr: [17]uint32{0: 0x80000000, 1: 0x800}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 8000, MaxRange: 7, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866933, SpellID: 49750, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, TriggerID: 50095, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 866934, SpellID: 49750, Index: 1, Type: dbcenums.E_SUMMON, BasePoints: 2, DieSides: 3, BaseLevel: 70, PvpMult: 1, RadiusMax: 3, Misc: 27866, Misc2: 181, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{72, 0}},
+			{ID: 866935, SpellID: 49750, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_FEAR, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 49754, Name: "Watched", School: 1, Attr: [17]uint32{0: 0x80000000, 1: 0x800, 4: 0x4, 5: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 40000, MaxRange: 7, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866936, SpellID: 49754, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 866937, SpellID: 49754, Index: 1, Type: dbcenums.E_SUMMON, DieSides: 1, BaseLevel: 70, PvpMult: 1, RadiusMax: 9, Misc: 27867, Misc2: 181, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{73, 0}},
+		}},
+	{ID: 49798, Name: "BOTM - Flowery Brew - Summon Flowers", School: 1, Attr: [17]uint32{0: 0x100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 60000, MaxRange: 5, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867020, SpellID: 49798, Type: dbcenums.E_SUMMON, BasePoints: 2, DieSides: 3, BaseLevel: 70, PvpMult: 1, RadiusMax: 3, Misc: 27870, Misc2: 64, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{86, 0}},
+		}},
+	{ID: 49818, Name: "Flower Child", School: 1, Attr: [17]uint32{1: 0x800, 5: 0x20}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 10000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867022, SpellID: 49818, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, PeriodMs: 400, TriggerID: 49798, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 49822, Name: "Bloated", School: 1, Attr: [17]uint32{1: 0x800}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 300000, MaxRange: 7, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867023, SpellID: 49822, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 49844, Name: "Using Direbrew's Remote", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 10000, DurationMs: 60000, ProcChance: 101, InterruptFlags: 31, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867189, SpellID: 49844, Type: dbcenums.E_TRANS_DOOR, BaseLevel: 70, PvpMult: 1, RadiusMax: 3, Misc: 190022, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{47, 0}},
+		}},
+	{ID: 49864, Name: "Gassy", School: 1, Attr: [17]uint32{0: 0x9000000, 1: 0x800}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 300000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867195, SpellID: 49864, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 49869, Name: "Nauseous", School: 1, Attr: [17]uint32{0: 0x9000000, 1: 0x800}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 30000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867297, SpellID: 49869, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 49908, Name: "Pink Elekk", School: 1, Attr: [17]uint32{0: 0x11118010, 1: 0x800, 4: 0x80004, 5: 0x20, 6: 0x20000}, SpellLevel: 1, DurationMs: 30000, Mechanic: 21, ProcChance: 101, InterruptFlags: 31, AuraInterrupt: [2]uint32{0: 0x80}, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867400, SpellID: 49908, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOUNTED, PvpMult: 1, Misc: 27902, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 49949, Name: "BOTM - Jungle Brew - Jungle Madness Summon Aura", School: 1, Attr: [17]uint32{0: 0x80000100, 1: 0x10000800}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 10000, MaxRange: 7, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867401, SpellID: 49949, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, PeriodMs: 3000, TriggerID: 49950, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 49950, Name: "BOTM - Jungle Brew - Jungle Madness Summon", School: 1, Attr: [17]uint32{0: 0x80000100, 1: 0x800}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 20000, MaxRange: 7, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867402, SpellID: 49950, Type: dbcenums.E_SUMMON, DieSides: 1, BaseLevel: 70, PvpMult: 1, RadiusMax: 9, Misc: 27908, Misc2: 64, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{73, 0}},
+			{ID: 867403, SpellID: 49950, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, TriggerID: 49954, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 49954, Name: "BOTM - Jungle Brew - Jungle Madness Summon More", School: 1, Attr: [17]uint32{0: 0x80000100, 1: 0x800}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 20000, MaxRange: 7, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867404, SpellID: 49954, Type: dbcenums.E_SUMMON, DieSides: 1, BaseLevel: 70, PvpMult: 1, RadiusMax: 10, Misc: 27908, Misc2: 64, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{47, 0}},
+		}},
+	{ID: 49962, Name: "Jungle Madness!", School: 1, Attr: [17]uint32{0: 0x80000000, 1: 0x800}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 17000, MaxRange: 7, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867488, SpellID: 49962, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, PeriodMs: 5000, TriggerID: 49963, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 867489, SpellID: 49962, Index: 1, Type: dbcenums.E_FORCE_CAST, BaseLevel: 70, PvpMult: 1, TriggerID: 49949, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 867490, SpellID: 49962, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INVISIBILITY_DETECT, BaseLevel: 70, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 49963, Name: "BOTM - Jungle Brew - Jungle Madness Music", School: 1, Attr: [17]uint32{0: 0x80000100, 1: 0x10000800, 5: 0x20}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 13000, MaxRange: 7, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867491, SpellID: 49963, Type: dbcenums.E_PLAY_SOUND, BaseLevel: 70, PvpMult: 1, Misc: 7294, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 867492, SpellID: 49963, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 50062, Name: "Pumpkin Soldier", School: 1, Attr: [17]uint32{4: 0x10000}, SpellLevel: 70, BaseLevel: 70, DurationMs: 30000, MaxRange: 10, CategoryCooldownMs: 60000, Category: 1,
 		Effects: []Effect{
 			{ID: 866198, SpellID: 50062, Type: dbcenums.E_SUMMON, DieSides: 1, BaseLevel: 70, PvpMult: 1, Amplitude: 99999, Misc: 27936, Misc2: 5122, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{87, 0}},
@@ -33555,17 +37442,107 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 866290, SpellID: 50071, Type: dbcenums.E_TRIGGER_MISSILE, BaseLevel: 70, PvpMult: 1, RadiusMax: 10, TriggerID: 50062, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{18, 73}},
 		}},
+	{ID: 50093, Name: "Chilled", School: 1, Attr: [17]uint32{0: 0x8000000, 1: 0x800, 4: 0x1000, 5: 0x20}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 30000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866292, SpellID: 50093, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 866293, SpellID: 50093, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 50095, Name: "[DND] BOTM - Honey Brew - Rooted", School: 1, Attr: [17]uint32{0: 0x80000180, 1: 0x10000800}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 2000, MaxRange: 7, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866379, SpellID: 50095, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ROOT, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 50098, Name: "The Beast Within", School: 1, Attr: [17]uint32{0: 0x9000000, 1: 0x800}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 300000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866380, SpellID: 50098, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 50180, Name: "Summon Pink Elekk Guardian", School: 1, Attr: [17]uint32{0: 0x9000100, 1: 0x800, 5: 0x20}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 30000, MaxRange: 7, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866385, SpellID: 50180, Type: dbcenums.E_SUMMON, DieSides: 2, BaseLevel: 70, PvpMult: 1, RadiusMax: 3, Misc: 27958, Misc2: 181, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{72, 0}},
+		}},
+	{ID: 50243, Name: "Teach Language", School: 1, Attr: [17]uint32{0: 0x9000000, 1: 0x800}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866566, SpellID: 50243, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 50247, Name: "Path of Illidan", School: 1, Attr: [17]uint32{1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 300000, AuraInterrupt: [2]uint32{0: 0x20000}, StanceExclude: 0x14000000,
+		Effects: []Effect{
+			{ID: 866570, SpellID: 50247, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, PeriodMs: 330, TriggerID: 50249, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 50249, Name: "Path of Illidan Flames", School: 1, Attr: [17]uint32{0: 0x100, 1: 0x10000400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 1000,
+		Effects: []Effect{
+			{ID: 866571, SpellID: 50249, Type: dbcenums.E_PERSISTENT_AREA_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{18, 0}},
+		}},
+	{ID: 50368, Name: "Ethereal Liqueur Mutation", Attr: [17]uint32{0: 0x24000000, 1: 0x88, 2: 0x4}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 10000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866767, SpellID: 50368, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_TRANSFORM, BaseLevel: 70, PvpMult: 1, Misc: 28000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 866768, SpellID: 50368, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_FEAR, BaseLevel: 70, SPCoef: 1, PvpMult: 1, ChainAmp: 1, Mechanic: 24, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 50369, Name: "Ethereal Liqueur", School: 1, Attr: [17]uint32{0: 0x28000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CategoryCooldownMs: 10000, Category: 59, DefenseType: 1, ProcChance: 101, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866769, SpellID: 50369, Type: dbcenums.E_INEBRIATE, BasePoints: 9, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 866770, SpellID: 50369, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 70, PvpMult: 1, TriggerID: 50368, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 50425, Name: "Diluted Ethereum Essence", School: 64, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 30000, MaxRange: 30, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, ProcChance: 101, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866851, SpellID: 50425, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INVISIBILITY_DETECT, BasePoints: 999, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		},
+		Powers: []Power{{CostPct: 8}}},
+	{ID: 50477, Name: "Ethereal Essence Sphere", School: 1, Speed: 4, Attr: [17]uint32{1: 0x80000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 40, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866853, SpellID: 50477, Type: dbcenums.E_TRIGGER_MISSILE, BaseLevel: 70, PvpMult: 1, TriggerID: 50478, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{21, 0}},
+		}},
+	{ID: 50478, Name: "Ethereal Essence Sphere Impact", School: 1, Attr: [17]uint32{0: 0x100, 2: 0x4, 3: 0x10000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, MaxRange: 50000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866854, SpellID: 50478, Type: dbcenums.E_CREATE_ITEM, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{25, 0}},
+		}},
+	{ID: 50749, Name: "Apple Crush", School: 1, Attr: [17]uint32{1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 2000, ProcChance: 101, InterruptFlags: 1, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 867303, SpellID: 50749, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 50986, Name: "Sulfuron Slammer", School: 4, Attr: [17]uint32{0: 0x28000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 6000, CategoryCooldownMs: 10000, Category: 59, DefenseType: 1, ProcChance: 101, InterruptFlags: 8, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865999, SpellID: 50986, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_DAMAGE, BasePoints: 3, DieSides: 1, BaseLevel: 70, PvpMult: 1, PeriodMs: 3000, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 866000, SpellID: 50986, Index: 1, Type: dbcenums.E_INEBRIATE, BasePoints: 49, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 51010, Name: "Dire Brew", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 3600000, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866001, SpellID: 51010, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_TRANSFORM, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 866002, SpellID: 51010, Index: 1, Type: dbcenums.E_INEBRIATE, BasePoints: 9, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 51120, Name: "Tinnitus", School: 1, Attr: [17]uint32{0: 0x24000000, 1: 0x20088, 2: 0x4, 4: 0x80, 9: 0x100000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 120000, MaxRange: 50000,
+		Effects: []Effect{
+			{ID: 43425, SpellID: 51120, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, RadiusMax: 8, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 33}},
+		}},
 	{ID: 51149, Name: "Summon Coyote Spirit", School: 1, Attr: [17]uint32{0: 0x110}, SpellLevel: 70, BaseLevel: 70, DurationMs: -1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 866003, SpellID: 51149, Type: dbcenums.E_SUMMON, DieSides: 1, BaseLevel: 70, PvpMult: 1, Amplitude: 99999, RadiusMax: 3, Misc: 28267, Misc2: 407, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{32, 0}},
+		}},
+	{ID: 51510, Name: "Party G.R.E.N.A.D.E.", School: 1, Speed: 9, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 1000, DurationMs: 60000, MaxRange: 15, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866204, SpellID: 51510, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BasePoints: 51507, DieSides: 1, BaseLevel: 70, PvpMult: 1, PeriodMs: 3000, RadiusMax: 5, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{31, 0}},
 		}},
 	{ID: 51582, Name: "Rocket Boots Engaged", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 866294, SpellID: 51582, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 51661, Name: "Throw Bottle", School: 1, Speed: 11, Attr: [17]uint32{0: 0x10, 1: 0x80400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 25, Category: 1197, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866389, SpellID: 51661, Type: dbcenums.E_TRIGGER_MISSILE, BaseLevel: 70, PvpMult: 1, RadiusMax: 1, TriggerID: 51694, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{87, 0}},
+		}},
+	{ID: 51694, Name: "BOTM - Empty Bottle Throw - Resolve", School: 1, Attr: [17]uint32{0: 0x190, 1: 0x80400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, MaxRange: 30, Category: 1197, ProcChance: 101, MaxTargets: 1, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866390, SpellID: 51694, Type: dbcenums.E_DUMMY, BaseLevel: 70, SPCoef: 1, PvpMult: 1, RadiusMax: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{8, 0}},
+		}},
+	{ID: 52009, Name: "Ethereal Mutagen", School: 1, Speed: 6, Attr: [17]uint32{0: 0x20000000, 1: 0xc00}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, MaxRange: 15, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866673, SpellID: 52009, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_TRANSFORM, BasePoints: 99, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 27998, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{90, 0}},
+		}},
 	{ID: 52172, Name: "Coyote Spirit Despawn Aura", School: 1, Attr: [17]uint32{0: 0x100, 1: 0x10000000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 866676, SpellID: 52172, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BasePoints: 52172, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 52845, Name: "Brewfest Mount Transformation (Faction Swap)", School: 1, Attr: [17]uint32{0: 0x1048110, 5: 0x100000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 866778, SpellID: 52845, Type: dbcenums.E_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 57723, Name: "Exhaustion", School: 1, Attr: [17]uint32{0: 0x24000000, 1: 0x200a8, 2: 0x4, 3: 0x40100000, 4: 0x84, 5: 0x4, 10: 0x2000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 600000, MaxRange: 50000, AuraInterrupt: [2]uint32{1: 0x200},
 		Effects: []Effect{
@@ -33591,6 +37568,43 @@ var generatedSpells = []Spell{
 	{ID: 348780, Name: "Call of the Ashbringer", School: 1, Attr: [17]uint32{0: 0x180}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ProcChance: 100, ProcFlags: [2]uint32{0: 0x14}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 877319, SpellID: 348780, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 349858, Name: "Charging", School: 1, Attr: [17]uint32{0: 0x10000100}, MaxLevel: 63, CastTimeMs: 6000, CategoryCooldownMs: 3600000, GCDMs: 1500, Category: 1928, StartRecoveryCategory: 133, InterruptFlags: 2047,
+		Effects: []Effect{
+			{ID: 879070, SpellID: 349858, Type: dbcenums.E_CREATE_ITEM, MaxLevel: 63, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 349863, Name: "Restoring", School: 1, Attr: [17]uint32{0: 0x10000100}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 6000, GCDMs: 1500, StartRecoveryCategory: 133, InterruptFlags: 2047,
+		Effects: []Effect{
+			{ID: 879080, SpellID: 349863, Type: dbcenums.E_DESTROY_ITEM, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 351355, Name: "Greater Drums of Battle", School: 1, BaseLevel: 60, DurationMs: 30000, GCDMs: 1500, StartRecoveryCategory: 133, DispelType: 1, PreventionType: 1,
+		Effects: []Effect{
+			{ID: 881582, SpellID: 351355, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 79, DieSides: 1, BaseLevel: 60, SPCoef: 1, PvpMult: 1, RadiusMax: 40, Misc: 917504, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 33}},
+			{ID: 888752, SpellID: 351355, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 60, PvpMult: 1, TriggerID: 369770, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 351357, Name: "Greater Drums of Panic", School: 32, Attr: [17]uint32{1: 0x88}, BaseLevel: 70, DurationMs: 2000, GCDMs: 500, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, Mechanic: 5, PreventionType: 1, ProcChance: 100, ProcFlags: [2]uint32{0: 0x800a22a8}, InterruptFlags: 15, MaxTargets: 5, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 881585, SpellID: 351357, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_FEAR, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, RadiusMax: 8, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 15}},
+			{ID: 881586, SpellID: 351357, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_INCREASE_SPEED, BasePoints: 24, DieSides: 1, BaseLevel: 70, PvpMult: 1, RadiusMax: 8, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 15}},
+		}},
+	{ID: 351358, Name: "Greater Drums of Restoration", School: 1, BaseLevel: 60, DurationMs: 15000, GCDMs: 1500, StartRecoveryCategory: 133, DispelType: 1, PreventionType: 1, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 881587, SpellID: 351358, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_HEAL, BasePoints: 119, DieSides: 1, BaseLevel: 60, PvpMult: 1, PeriodMs: 3000, RadiusMax: 40, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 33}},
+			{ID: 881588, SpellID: 351358, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_ENERGIZE, BasePoints: 119, DieSides: 1, BaseLevel: 60, PvpMult: 1, PeriodMs: 3000, RadiusMax: 40, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 33}},
+			{ID: 888754, SpellID: 351358, Index: 2, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 60, PvpMult: 1, TriggerID: 369770, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 351359, Name: "Greater Drums of Speed", School: 1, BaseLevel: 60, DurationMs: 30000, GCDMs: 1500, StartRecoveryCategory: 133, DispelType: 1, PreventionType: 1,
+		Effects: []Effect{
+			{ID: 881589, SpellID: 351359, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_SPEED_ALWAYS, BasePoints: 14, DieSides: 1, BaseLevel: 60, SPCoef: 1, PvpMult: 1, RadiusMax: 40, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 33}},
+			{ID: 881590, SpellID: 351359, Index: 1, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 60, PvpMult: 1, TriggerID: 39863, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 888756, SpellID: 351359, Index: 2, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 60, PvpMult: 1, TriggerID: 369770, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 351360, Name: "Greater Drums of War", School: 1, BaseLevel: 60, DurationMs: 30000, GCDMs: 1500, StartRecoveryCategory: 133, DispelType: 1, PreventionType: 1,
+		Effects: []Effect{
+			{ID: 881591, SpellID: 351360, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: 59, DieSides: 1, BaseLevel: 60, SPCoef: 1, PvpMult: 1, RadiusMax: 40, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 33}},
+			{ID: 881592, SpellID: 351360, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 29, DieSides: 1, BaseLevel: 60, PvpMult: 1, RadiusMax: 40, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 33}},
+			{ID: 881593, SpellID: 351360, Index: 2, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RANGED_ATTACK_POWER, BasePoints: 59, DieSides: 1, BaseLevel: 60, PvpMult: 1, RadiusMax: 40, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 33}},
+			{ID: 888755, SpellID: 351360, Index: 3, Type: dbcenums.E_TRIGGER_SPELL, BaseLevel: 60, PvpMult: 1, TriggerID: 369770, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 351575, Name: "Prayer of Mending", Rank: "Rank 1", School: 2, Attr: [17]uint32{0: 0x29000000, 1: 0x80420, 2: 0x84000, 4: 0x80080, 5: 0x4060008, 6: 0x1000, 8: 0x20, 9: 0x100000, 11: 0x4000000, 13: 0x3}, SpellLevel: 68, BaseLevel: 68, MaxLevel: 74, MaxRange: 50000, ClassFlags: core.ClassFlags{Family: 6, Mask: [4]uint32{1: 32}},
 		Effects: []Effect{
@@ -33654,6 +37668,50 @@ var generatedSpells = []Spell{
 	{ID: 358663, Name: "Inferno", Rank: "Summon", School: 32, Attr: [17]uint32{0: 0x18000, 1: 0x20001, 5: 0x4000}, SpellLevel: 50, BaseLevel: 50, DurationMs: 15000, MaxRange: 30, CategoryCooldownMs: 3600000, GCDMs: 1500, Category: 731, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, InterruptFlags: 15, RefIDs: []int32{22699, 20310, 20882},
 		Effects: []Effect{
 			{ID: 894106, SpellID: 358663, Type: dbcenums.E_SUMMON, DieSides: 1, BaseLevel: 50, SPCoef: 1, PvpMult: 1, Misc: 89, Misc2: 66, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{87, 0}},
+		}},
+	{ID: 359639, Name: "Enchant Bracer - Assault", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 30, EquipInvType: 512,
+		Effects: []Effect{
+			{ID: 896148, SpellID: 359639, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 1593, ChainAmp: 1},
+		}},
+	{ID: 359640, Name: "Enchant Cloak - Stealth", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 30, EquipInvType: 65536,
+		Effects: []Effect{
+			{ID: 896149, SpellID: 359640, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 910, ChainAmp: 1},
+		}},
+	{ID: 359641, Name: "Enchant Gloves - Superior Agility", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 30, EquipInvType: 1024,
+		Effects: []Effect{
+			{ID: 896150, SpellID: 359641, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2564, ChainAmp: 1},
+		}},
+	{ID: 359642, Name: "Enchant Weapon - Mighty Spirit", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, InterruptFlags: 15, EquipClass: 2, EquipSubclass: 58867,
+		Effects: []Effect{
+			{ID: 896151, SpellID: 359642, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2567, ChainAmp: 1},
+		}},
+	{ID: 359685, Name: "Enchant Shield - Resistance", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 64,
+		Effects: []Effect{
+			{ID: 896236, SpellID: 359685, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 3229, ChainAmp: 1},
+		}},
+	{ID: 359847, Name: "Enchant Cloak - Subtlety", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, CastTimeMs: 5000, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 30, EquipInvType: 65536,
+		Effects: []Effect{
+			{ID: 896622, SpellID: 359847, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2621, ChainAmp: 1},
+		}},
+	{ID: 359858, Name: "Enchant Gloves - Threat", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, BaseLevel: 35, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 31, EquipInvType: 1024,
+		Effects: []Effect{
+			{ID: 896640, SpellID: 359858, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 35, PvpMult: 1, Misc: 2613, ChainAmp: 1},
+		}},
+	{ID: 359895, Name: "Enchant Shield - Frost Resistance", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 5000, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 64,
+		Effects: []Effect{
+			{ID: 896697, SpellID: 359895, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 926, ChainAmp: 1},
+		}},
+	{ID: 359949, Name: "Enchant Cloak - Greater Nature Resistance", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 5000, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 30, EquipInvType: 65536,
+		Effects: []Effect{
+			{ID: 896806, SpellID: 359949, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 2620, ChainAmp: 1},
+		}},
+	{ID: 359950, Name: "Enchant Cloak - Greater Fire Resistance", School: 1, Attr: [17]uint32{0: 0x10000, 1: 0x400}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, CastTimeMs: 5000, InterruptFlags: 15, EquipClass: 4, EquipSubclass: 30, EquipInvType: 65536,
+		Effects: []Effect{
+			{ID: 896807, SpellID: 359950, Type: dbcenums.E_ENCHANT_ITEM, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 2619, ChainAmp: 1},
+		}},
+	{ID: 369770, Name: "Tinnitus", School: 1, Attr: [17]uint32{0: 0x24000000, 1: 0x20088, 2: 0x4, 4: 0x80, 9: 0x100000}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 120000, MaxRange: 50000,
+		Effects: []Effect{
+			{ID: 915399, SpellID: 369770, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_DUMMY, BaseLevel: 70, PvpMult: 1, RadiusMax: 40, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 33}},
 		}},
 	{ID: 1312270, Name: "Dark Iron Pipeweed", School: 1, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 20000, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{

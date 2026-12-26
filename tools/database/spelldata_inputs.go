@@ -26,8 +26,8 @@ import (
 //   - every SpellShapeshiftForm row, whole.
 //
 // Derived, and captured all the same because re-deriving it needs tables the store does not otherwise
-// read: the root ids. They come from the items, enchants, gems and consumables assets/database/db.json
-// ships, the set bonuses of those items, the class and racial skill lines, the ladders the class files
+// read: the root ids. They come from the items, enchants and gems assets/database/db.json ships, the
+// set bonuses of those items, the consumable catalogue, the class and racial skill lines, the ladders the class files
 // are built from, and the sibling-by-name rule, and they are captured wholesale, so a change to how a
 // root is found shows up only once the store is regenerated.
 //

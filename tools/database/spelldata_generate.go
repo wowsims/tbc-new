@@ -212,22 +212,23 @@ func classRoots(db *sql.DB) ([]int32, error) {
 	return roots, err
 }
 
-// What assets/database/db.json ships, by id: the store roots at the spells of the gear and
-// consumables the sim can equip, not at every item the game files hold.
+// What assets/database/db.json ships, by id: the store roots at the spells of the gear the sim can
+// equip, not at every item the game files hold.
 type shippedDatabase struct {
-	Items       []struct{ ID int32 }
-	Gems        []struct{ ID int32 }
-	Consumables []struct{ ID int32 }
-	Enchants    []struct {
+	Items    []struct{ ID int32 }
+	Gems     []struct{ ID int32 }
+	Enchants []struct {
 		EffectID int32
 		SpellID  int32
 	}
 }
 
-// Every spell the shipped items, gems and consumables cast, the spells of the shipped enchants and
-// the gems' enchants, and the set bonuses of the sets a shipped item belongs to. The item tables
-// (ItemEffect, ItemSet, ItemSparse's gem properties) are read for the shipped ids alone, so an item
-// a newer client adds does not move the roots until db.json ships it.
+// Every spell the shipped items and gems and the catalogue's consumables cast, the spells of the shipped
+// enchants, the gems' enchants and the consumables' temporary enchants, and the set bonuses of the sets
+// a shipped item belongs to. The item tables (ItemEffect, ItemSet, ItemSparse's gem properties) are read
+// for the shipped ids alone, so an item a newer client adds does not move the roots until db.json ships
+// it. The consumables come from the game files instead: gen_db routes each through the store before
+// db.json can ship it.
 func gearRoots(db *sql.DB) ([]int32, error) {
 	raw, err := os.ReadFile(storeDBJSON)
 	if err != nil {
@@ -240,7 +241,7 @@ func gearRoots(db *sql.DB) ([]int32, error) {
 
 	var items, gems, enchants []string
 	var roots []int32
-	for _, list := range [][]struct{ ID int32 }{shipped.Items, shipped.Gems, shipped.Consumables} {
+	for _, list := range [][]struct{ ID int32 }{shipped.Items, shipped.Gems} {
 		for _, item := range list {
 			items = append(items, strconv.Itoa(int(item.ID)))
 		}
@@ -259,10 +260,13 @@ func gearRoots(db *sql.DB) ([]int32, error) {
 		query string
 	}{
 		{"item effects", `SELECT DISTINCT SpellID FROM ItemEffect WHERE SpellID > 0 AND ParentItemID IN (` + itemList + `)`},
+		{"consumable effects", consumableSpellQuery()},
 		{"enchant effects", enchantSlotsCTE + fmt.Sprintf(`
 			SELECT DISTINCT SpellID FROM slots WHERE Effect IN (%d, %d) AND SpellID > 0 AND (ID IN (%s)
-				OR ID IN (SELECT g.Enchant_ID FROM GemProperties g JOIN ItemSparse s ON s.Gem_properties = g.ID WHERE s.ID IN (%s)))`,
-			dbc.ITEM_ENCHANTMENT_COMBAT_SPELL, dbc.ITEM_ENCHANTMENT_EQUIP_SPELL, enchantList, gemList)},
+				OR ID IN (SELECT g.Enchant_ID FROM GemProperties g JOIN ItemSparse s ON s.Gem_properties = g.ID WHERE s.ID IN (%s))
+				OR ID IN (SELECT EffectMiscValue_0 FROM SpellEffect WHERE Effect = %d AND SpellID IN (%s)))`,
+			dbc.ITEM_ENCHANTMENT_COMBAT_SPELL, dbc.ITEM_ENCHANTMENT_EQUIP_SPELL, enchantList, gemList,
+			dbcenums.E_ENCHANT_ITEM_TEMPORARY, consumableSpellQuery())},
 		{"set bonuses", `
 			SELECT DISTINCT ss.SpellID FROM ItemSetSpell ss
 			WHERE ss.SpellID > 0 AND ss.ItemSetID IN (
@@ -280,6 +284,13 @@ func gearRoots(db *sql.DB) ([]int32, error) {
 		}
 	}
 	return roots, nil
+}
+
+// The spells the consumable catalogue casts, by the predicate LoadAndWriteConsumables selects with.
+func consumableSpellQuery() string {
+	return `
+		SELECT DISTINCT ie.SpellID FROM ItemEffect ie JOIN Item i ON i.ID = ie.ParentItemID JOIN ItemSparse s ON s.ID = i.ID
+		WHERE ie.SpellID > 0 AND ((` + ConsumableItemFilter() + `) OR i.ID IN (` + joinIDs(catalogueConsumableIDs()) + `))`
 }
 
 // The auras through which an enchant's equip spell answers a hit: the proc triggers, the retaliation

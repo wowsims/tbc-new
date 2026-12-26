@@ -1,4 +1,5 @@
 import * as PresetUtils from '@app/preset_utils';
+import * as Consumables from '@features/settings/model/consumables_auto_gen';
 import {
 	Class,
 	ConsumesSpec,
@@ -118,12 +119,12 @@ export const DefaultDebuffs = Debuffs.create({
 });
 
 export const DefaultConsumables = ConsumesSpec.create({
-	conjuredId: 12662, // Demonic Rune
+	conjuredId: Consumables.DemonicRune.id,
 	drumsId: Drums.LesserDrumsOfBattle,
-	flaskId: 22861, // Flask of Blinding Light
-	foodId: 27657, // Blackened Basilisk
-	mhImbueId: 25122, // Brilliant Wizard Oil
-	potId: 22839, // Destruction Potion
+	flaskId: Consumables.FlaskOfBlindingLight.id,
+	foodId: Consumables.BlackenedBasilisk.id,
+	mhImbueId: Consumables.BrilliantWizardOil.id,
+	offensivePotId: Consumables.DestructionPotion.id,
 });
 
 const ENCOUNTER_SINGLE_TARGET = PresetUtils.makePresetEncounter('Single Target Dummy', Encounter.defaultEncounterProto());

@@ -1,4 +1,5 @@
 import * as PresetUtils from '@app/preset_utils';
+import * as Consumables from '@features/settings/model/consumables_auto_gen';
 import {
 	ConsumesSpec,
 	Debuffs,
@@ -88,11 +89,11 @@ export const DefaultOptions = Options.create({
 });
 
 export const DefaultConsumables = ConsumesSpec.create({
-	flaskId: 22866, // Flask of Pure Death
-	foodId: 27657, // Blackened Basilisk
-	conjuredId: 12662, // Demonic Rune
-	mhImbueId: 28017, // Superior Wizard Oil
-	potId: 22839, // Destruction Potion
+	flaskId: Consumables.FlaskOfPureDeath.id,
+	foodId: Consumables.BlackenedBasilisk.id,
+	conjuredId: Consumables.DemonicRune.id,
+	mhImbueId: Consumables.SuperiorWizardOil.id,
+	offensivePotId: Consumables.DestructionPotion.id,
 });
 
 export const DefaultRaidBuffs = RaidBuffs.create({

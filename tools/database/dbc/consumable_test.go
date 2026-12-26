@@ -15,7 +15,6 @@ func TestSeatedDrinkListsOnlyItsBuff(t *testing.T) {
 	t.Cleanup(func() { dbcInstance = restore })
 	dbcInstance = NewDBC()
 	dbcInstance.ItemEffects[1] = ItemEffect{ID: 1, SpellID: drink}
-	dbcInstance.Spells[drink] = Spell{ID: drink, AuraInterruptFlags: []int{auraInterruptStanding, 0}}
 	dbcInstance.SpellEffects[drink] = map[int]SpellEffect{
 		0: {ID: 1, SpellID: drink, EffectType: E_APPLY_AURA, EffectAura: A_MOD_POWER_REGEN, EffectMiscValues: []int{0, 0}, EffectBasePoints: 1199, EffectDieSides: 1},
 		1: {ID: 2, SpellID: drink, EffectType: E_APPLY_AURA, EffectAura: A_PERIODIC_TRIGGER_SPELL, EffectMiscValues: []int{0, 0}, EffectAuraPeriod: 10000, EffectTriggerSpell: wellFed},

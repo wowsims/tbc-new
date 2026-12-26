@@ -125,9 +125,40 @@ type Consumable struct {
 	CategoryCooldownDuration time.Duration
 	CategoryId               int32
 	EffectIds                []int32
+
+	ItemEffects             []*proto.ItemEffect
+	RaceAllowlist           []proto.Race
+	RequiredProfession      proto.Profession
+	WeaponSubclassMask      int32
+	WeaponInventoryTypeMask int32
+	TemporaryEnchant        *TemporaryEnchant
+	GroupKey                string
+}
+
+// The enchant a stone, an oil or a poison puts on a weapon for a time.
+type TemporaryEnchant struct {
+	EffectID     int32
+	WeaponDamage float64 // Counts for every weapon of the wearer, not only the enchanted one.
+}
+
+// The spell each on-use row of the item casts, with the item's cooldown and category for it.
+func (consumable Consumable) OnUseEffects() []*proto.ItemEffect {
+	return FilterSlice(consumable.ItemEffects, func(e *proto.ItemEffect) bool { return e.GetOnUse() != nil })
+}
+
+func (consumable Consumable) OnUse() *proto.ItemEffect {
+	effects := consumable.OnUseEffects()
+	if len(effects) == 0 {
+		panic(fmt.Sprintf("consumable %d (%s) states no on-use spell", consumable.Id, consumable.Name))
+	}
+	return effects[0]
 }
 
 func ConsumableFromProto(consumable *proto.Consumable) Consumable {
+	var temporaryEnchant *TemporaryEnchant
+	if enchant := consumable.TemporaryEnchant; enchant != nil {
+		temporaryEnchant = &TemporaryEnchant{EffectID: enchant.EffectId, WeaponDamage: enchant.WeaponDamage}
+	}
 	return Consumable{
 		Id:                       consumable.Id,
 		Type:                     consumable.Type,
@@ -139,6 +170,13 @@ func ConsumableFromProto(consumable *proto.Consumable) Consumable {
 		CategoryCooldownDuration: time.Second * time.Duration(consumable.CategoryCooldownDuration),
 		CategoryId:               consumable.CategoryId,
 		EffectIds:                consumable.EffectIds,
+		ItemEffects:              consumable.ItemEffects,
+		RaceAllowlist:            consumable.RaceAllowlist,
+		RequiredProfession:       consumable.RequiredProfession,
+		WeaponSubclassMask:       consumable.WeaponSubclassMask,
+		WeaponInventoryTypeMask:  consumable.WeaponInventoryTypeMask,
+		TemporaryEnchant:         temporaryEnchant,
+		GroupKey:                 consumable.GroupKey,
 	}
 }
 

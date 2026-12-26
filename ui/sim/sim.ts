@@ -35,6 +35,7 @@ import {
 import { APLRotation } from '@generated/proto/apl';
 import {
 	ArmorType,
+	ConsumableType,
 	ConsumesSpec,
 	Cooldowns,
 	Debuffs,
@@ -96,6 +97,7 @@ import { SimResult } from './proto/sim_result';
 import { StatCap, Stats } from './proto/stats';
 import { Encounter } from './raid/encounter';
 import { Raid } from './raid/raid';
+import { defaultMinConsumableLvl } from './settings/consumables';
 import { isPrecisionRun, MAX_ITERATIONS, precisionModeFromProto, precisionModeToProto } from './settings/precision';
 import { itemsNamedIn } from './settings/stored_items';
 import { SimRuns } from './sim_runs';
@@ -1226,6 +1228,9 @@ export class Sim {
 	getFilters(): DatabaseFilters {
 		// Make a defensive copy
 		return DatabaseFilters.clone(this.store.getState().sim.filters);
+	}
+	getMinConsumableLvl(type: ConsumableType): number {
+		return this.store.getState().sim.filters.minConsumableLvl[type] ?? defaultMinConsumableLvl(type);
 	}
 	setFilters(newFilters: DatabaseFilters) {
 		if (DatabaseFilters.equals(newFilters, this.store.getState().sim.filters)) {

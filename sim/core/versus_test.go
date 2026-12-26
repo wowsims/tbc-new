@@ -11,7 +11,7 @@ import (
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
-const versusMaceID, versusPlainMaceID int32 = 990950, 990951
+const versusMaceID, versusPlainMaceID, versusElixirID int32 = 990950, 990951, 990952
 
 // A two-hander with 81 attack power against Undead, as Seal of the Dawn states it, and a plain one.
 func addVersusTestMaces() {
@@ -45,9 +45,18 @@ func versusTestMainHand(id int32) []*proto.ItemSpec {
 	return items
 }
 
-// A Troll warrior with the versus mace, Elixir of Demonslaying and the plain mace in the swap set.
+// A Troll warrior with the versus mace, a stand-in for Elixir of Demonslaying and the plain mace in the swap set.
 func versusTestRaid() *proto.Raid {
 	addVersusTestMaces()
+	if !HasConsumableEffect(versusElixirID) {
+		addToDatabase(&proto.SimDatabase{Consumables: []*proto.Consumable{{Id: versusElixirID, Name: "Test Versus Elixir"}}})
+		NewConsumableEffect(versusElixirID, func(agent Agent) {
+			character := agent.GetCharacter()
+			character.Env.RegisterPostFinalizeEffect(func() {
+				character.AddMobTypeBonusStats(ActionID{ItemID: versusElixirID}, stats.Stats{stats.AttackPower: 265, stats.RangedAttackPower: 265}, proto.MobType_MobTypeDemon)
+			})
+		})
+	}
 	return SinglePlayerRaidProto(&proto.Player{
 		Name:           "Versus Tester",
 		Class:          proto.Class_ClassWarrior,
@@ -55,7 +64,7 @@ func versusTestRaid() *proto.Raid {
 		Buffs:          &proto.IndividualBuffs{},
 		Spec:           &proto.Player_DpsWarrior{},
 		Equipment:      &proto.EquipmentSpec{Items: versusTestMainHand(versusMaceID)},
-		Consumables:    &proto.ConsumesSpec{BattleElixirId: 9224},
+		Consumables:    &proto.ConsumesSpec{BattleElixirId: versusElixirID},
 		EnableItemSwap: true,
 		ItemSwap:       &proto.ItemSwap{Items: versusTestMainHand(versusPlainMaceID)},
 		Rotation:       &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
@@ -79,7 +88,7 @@ func TestSheetListsBonusesAgainstEveryMobType(t *testing.T) {
 		source ActionID
 	}{
 		proto.MobType_MobTypeUndead: {stats.Stats{stats.AttackPower: 81}, 1, ActionID{ItemID: versusMaceID}},
-		proto.MobType_MobTypeDemon:  {elixir, 1, ActionID{SpellID: 11406}},
+		proto.MobType_MobTypeDemon:  {elixir, 1, ActionID{ItemID: versusElixirID}},
 		proto.MobType_MobTypeBeast:  {stats.Stats{}, 1.05, ActionID{SpellID: 20557}},
 	}
 	if len(playerStats.MobTypeBonuses) != len(want) {
@@ -212,26 +221,4 @@ func TestSheetListsOnlyTheWornItemsVersusEffects(t *testing.T) {
 	if len(effects) != 1 || effects[0].ItemId != versusMaceID || effects[0].ItemName != "Test Versus Mace" || effects[0].Multiplier != 2 {
 		t.Errorf("the sheet lists %v, want the worn mace's x2 alone", effects)
 	}
-}
-
-// Blessed Wizard Oil on the main hand gives 60 spell damage against Undead, named by its spell 28898.
-func TestBlessedWizardOilGivesSpellDamageAgainstUndead(t *testing.T) {
-	raid := versusTestRaid()
-	raid.Parties[0].Players[0].Consumables = &proto.ConsumesSpec{MhImbueId: 28898}
-	playerStats := ComputeStats(&proto.ComputeStatsRequest{Raid: raid, Encounter: versusTestEncounter(proto.MobType_MobTypeMechanical)}).RaidStats.Parties[0].Players[0]
-
-	for _, bonus := range playerStats.MobTypeBonuses {
-		if bonus.MobType != proto.MobType_MobTypeUndead {
-			continue
-		}
-		for _, source := range bonus.Sources {
-			if ProtoToActionID(source.ActionId) == (ActionID{SpellID: 28898}) {
-				if got := stats.FromProtoMap(source.Stats); got != (stats.Stats{stats.SpellDamage: 60}) {
-					t.Errorf("the oil's share against Undead is %v, want 60 spell damage", got)
-				}
-				return
-			}
-		}
-	}
-	t.Errorf("the sheet lists %v, want the oil's share against Undead", playerStats.MobTypeBonuses)
 }

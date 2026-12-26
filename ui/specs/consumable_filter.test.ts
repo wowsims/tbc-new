@@ -1,18 +1,10 @@
 import { iconEnumValues } from '@features/inputs/components/ConnectedIconEnumPicker/utils';
-import { type ConsumeConfigs, consumeConfigs } from '@features/settings/components/ConsumesPicker/utils';
-import {
-	CONJURED_OPTIONS,
-	consumableFilterScope,
-	type ConsumableStatOption,
-	DRUMS_CONFIG,
-	EXPLOSIVE_CONFIG,
-	IMBUE_CONFIG_MH,
-	IMBUE_CONFIG_OH,
-} from '@features/settings/model/consumables';
+import { type ConsumeConfig, type ConsumeConfigs, consumeConfigs } from '@features/settings/components/ConsumesPicker/utils';
+import { consumableFilterScope } from '@features/settings/model/consumables';
 import { withSelection } from '@features/stat-filters/model/stat_filters';
-import { Class, ConsumableType, Spec } from '@generated/proto/common';
-import type { Player } from '@sim/player/player';
+import { ConsumableType, type ConsumesSpec, Profession } from '@generated/proto/common';
 import { Database } from '@sim/proto/database';
+import { orderedExtraIds } from '@sim/settings/migrate_consumes';
 import type { SpecDefinition } from '@sim/spec_config';
 import { makeIndividualSim } from '@testing/sim/individual_sim';
 import { loadRealDatabase } from '@testing/sim/real_database';
@@ -26,72 +18,67 @@ beforeAll(async () => {
 	await loadRealDatabase();
 }, 60_000);
 
-const DATABASE_LISTS: Partial<Record<keyof ConsumeConfigs, ConsumableType>> = {
-	potion: ConsumableType.ConsumableTypePotion,
-	flask: ConsumableType.ConsumableTypeFlask,
-	battleElixir: ConsumableType.ConsumableTypeBattleElixir,
-	guardianElixir: ConsumableType.ConsumableTypeGuardianElixir,
-	food: ConsumableType.ConsumableTypeFood,
-	petFood: ConsumableType.ConsumableTypePetFood,
-};
-
-const HAND_LISTS: Partial<Record<keyof ConsumeConfigs, Array<ConsumableStatOption>>> = {
-	conjured: CONJURED_OPTIONS,
-	explosive: EXPLOSIVE_CONFIG,
-	mhImbue: IMBUE_CONFIG_MH,
-	ohImbue: IMBUE_CONFIG_OH,
-	drums: DRUMS_CONFIG,
-};
-
-// What a spec lists with no filter. The database's consumables go by the stats the spec weighs consumables by, and the
-// hand-written lists by the stats it displays, weighs or includes, less those it excludes.
-const listedBySpec = (name: keyof ConsumeConfigs, config: SpecDefinition<any>, player: Player<any>): Array<number> => {
-	const type = DATABASE_LISTS[name];
-	if (type !== undefined) {
-		const ids = Database.getSync()
-			.getConsumablesByTypeAndStats(type, [...(config.consumableStats ?? []), ...config.epStats])
-			.map(({ id }) => id);
-		return player.getClass() === Class.ClassWarrior || player.getSpec() === Spec.SpecFeralBearDruid ? ids : ids.filter(id => id !== 13442);
-	}
-	const stats: Array<unknown> = [
-		...config.displayStats.filter(stat => stat.hasRootStat()).map(stat => stat.getRootStat()),
-		...config.epStats,
-		...config.includeBuffDebuffInputs,
-	];
-	return HAND_LISTS[name]!.filter(
-		option =>
-			(!option.stats.length || option.stats.some(stat => stats.includes(stat))) &&
-			!option.stats.some(stat => config.excludeBuffDebuffInputs.includes(stat)) &&
-			(!option.showWhen || option.showWhen(player)),
-	).map(option => option.value);
-};
+type PickName = { [K in keyof ConsumeConfigs]: ConsumeConfigs[K] extends ConsumeConfig ? K : never }[keyof ConsumeConfigs];
+const NAMES: Array<PickName> = [
+	'offensivePotion',
+	'defensivePotion',
+	'resourcePotion',
+	'conjured',
+	'flask',
+	'battleElixir',
+	'guardianElixir',
+	'food',
+	'explosive',
+	'mhImbue',
+	'ohImbue',
+	'drums',
+	'petFood',
+];
 
 const setup = async (load: () => Promise<{ default: SpecDefinition<any> }>) => {
 	const config = (await load()).default;
 	const { sim, player } = await makeIndividualSim({ spec: config.spec, config });
 	const configs = consumeConfigs(player, Database.getSync());
-	const offered = (name: keyof ConsumeConfigs) =>
+	const offered = (name: PickName) =>
 		iconEnumValues(configs[name], player)
 			.filter(({ value, showWhen }) => value !== 0 && (!showWhen || showWhen(player)))
 			.map(({ value }) => value);
-	return { config, sim, player, offered, scope: consumableFilterScope(player, Database.getSync()) };
+	const toggles = () =>
+		[...configs.explosiveExtras, ...configs.scrolls, ...configs.miscellaneous]
+			.filter(({ showWhen }) => showWhen!(player))
+			.map(({ consumable }) => consumable.id);
+	return { config, sim, player, configs, offered, toggles, scope: consumableFilterScope(player, Database.getSync()) };
 };
 
-const NAMES = [...Object.keys(DATABASE_LISTS), ...Object.keys(HAND_LISTS)] as Array<keyof ConsumeConfigs>;
+const PRESETS = import.meta.glob<{ DefaultConsumables?: ConsumesSpec }>('./*/*/presets.ts');
 
-describe.each(Object.entries(modules))('%s', (_path, load) => {
-	it('offers the consumables the spec lists while the filter is unset, and again after a reset', async () => {
-		const { config, sim, player, offered, scope } = await setup(load);
-		const listed = Object.fromEntries(NAMES.map(name => [name, listedBySpec(name, config, player)]));
+describe.each(Object.entries(modules))('%s', (path, load) => {
+	it('offers the same while the filter is unset, set to its defaults, and after a reset', async () => {
+		const { sim, offered, scope } = await setup(load);
 		const all = () => Object.fromEntries(NAMES.map(name => [name, offered(name)]));
-		expect(all()).toEqual(listed);
+		const unset = all();
 
-		// The filter set to what it starts with changes nothing either.
 		sim.setFilters(withSelection(sim.getFilters(), 'consumables', scope.defaults));
-		expect(all()).toEqual(listed);
+		expect(all()).toEqual(unset);
 
 		sim.setFilters(withSelection(sim.getFilters(), 'consumables', undefined));
-		expect(all()).toEqual(listed);
+		expect(all()).toEqual(unset);
+	});
+
+	it("offers the spec's default consumables, none of them as kept", async () => {
+		const { player, sim, configs, toggles } = await setup(load);
+		const defaults = (await PRESETS[path.replace('spec.ts', 'presets.ts')]()).DefaultConsumables!;
+		sim.applyDefaults(false, false);
+		player.setProfession1(Profession.Engineering);
+		player.setConsumes(defaults);
+		const consumes = player.getConsumes();
+
+		const kept = NAMES.filter(name => configs[name].keptBy!(player, configs[name].getValue(player)));
+		expect(kept).toEqual([]);
+		expect(toggles()).toEqual(expect.arrayContaining(consumes.extraIds));
+		const { potions, conjuredItems } = player.getConsumes(true);
+		expect(potions).toEqual(expect.arrayContaining([consumes.offensivePotId, consumes.defensivePotId, consumes.resourcePotId].filter(Boolean)));
+		expect(conjuredItems).toEqual(expect.arrayContaining([consumes.conjuredId].filter(Boolean)));
 	});
 
 	it('offers no less, and every flask, with all stats on', async () => {
@@ -100,8 +87,39 @@ describe.each(Object.entries(modules))('%s', (_path, load) => {
 
 		sim.setFilters(withSelection(sim.getFilters(), 'consumables', scope.universe));
 		NAMES.forEach((name, index) => expect(offered(name)).toEqual(expect.arrayContaining(before[index])));
-		expect(offered('flask')).toHaveLength(Database.getSync().getConsumablesByType(ConsumableType.ConsumableTypeFlask).length);
+		expect(offered('flask')).toHaveLength(
+			Database.getSync()
+				.getConsumablesByType(ConsumableType.ConsumableTypeFlask)
+				.filter(({ lvl }) => lvl >= 50).length,
+		);
 	});
+});
+
+// Turning a default off and on again leaves the ids in this order, which a preset has to hold to stay marked as active.
+it('lists the extra ids of every preset in the order the pickers keep', async () => {
+	const builds = import.meta.glob<{ player?: { consumables?: { extraIds?: Array<number> } } }>('./**/builds/**/*.build.json', {
+		eager: true,
+		import: 'default',
+	});
+	const presets = await Promise.all(Object.entries(PRESETS).map(async ([path, load]) => [path, (await load()).DefaultConsumables?.extraIds] as const));
+	const listed = [...presets, ...Object.entries(builds).map(([path, build]) => [path, build.player?.consumables?.extraIds] as const)].filter(
+		([, ids]) => ids?.length,
+	);
+	expect(listed.length).toBeGreaterThan(30);
+	for (const [path, ids] of listed) expect(ids, path).toEqual(orderedExtraIds(ids!));
+});
+
+it('offers a rejuvenation potion as the resource pick to a class with mana alone', async () => {
+	const SUPER_REJUVENATION = 22850;
+	for (const [path, offers] of [
+		['./rogue/dps/spec.ts', false],
+		['./warrior/protection/spec.ts', false],
+		['./paladin/protection/spec.ts', true],
+	] as const) {
+		const { offered } = await setup(modules[path]);
+		expect(offered('resourcePotion').includes(SUPER_REJUVENATION), path).toBe(offers);
+		expect(offered('defensivePotion'), path).toContain(SUPER_REJUVENATION);
+	}
 });
 
 describe('the flask and elixir pickers', () => {

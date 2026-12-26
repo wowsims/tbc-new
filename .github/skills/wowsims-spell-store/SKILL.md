@@ -102,9 +102,11 @@ go test ./tools/database/ -run TestSpellStoreRegeneratesFromItsInputs -count=1
 - **The committed store came from TBC Anniversary 2.5.6.71321** (product `wow_anniversary`), with no hotfix cache for
   that build. No tracked file records the build. The commit "[SpellData] Generate the spell store from TBC
   Anniversary's game files" does, with the reproduce commands (`git log --grep=71321`).
-- **`make db` runs the store last**, after `gen_db`, because the store roots at the items `assets/database/db.json`
-  ships. The roots are the class ladders, the class, pet and racial skill lines, and the items, gems, enchants,
-  consumables and set bonuses `db.json` ships. The store is everything they trigger or name in a tooltip.
+- **`make db` runs the store before and after `gen_db`.** Before, because `gen_db` reads what a consumable does from the
+  store built into it. After, because the store roots at the items `assets/database/db.json` ships. The roots are the
+  class ladders, the class, pet and racial skill lines, the items, gems, enchants and set bonuses `db.json` ships, and the
+  consumables of the game files' catalogue (`docs/consumables.md`). The store is everything they trigger or name in a
+  tooltip.
 - **The generator writes nothing unless the store and `dbcenums` build with the new files.**
 - **`TestSpellStoreRegeneratesFromItsInputs` renders the store from `spell_store_inputs.json` alone**, so it runs with
   no database.

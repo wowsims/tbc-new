@@ -382,6 +382,17 @@ const (
 )
 
 const (
+	// The game files' shared cooldown category for explosives and drums.
+	EXPLOSIVES_SPELL_CATEGORY = 24
+	// The categories potions, food, drink and conjured items (healthstones, mana gems, runes, Thistle
+	// Tea) share their cooldown through.
+	POTION_SPELL_CATEGORY   = 4
+	FOOD_SPELL_CATEGORY     = 11
+	DRINK_SPELL_CATEGORY    = 59
+	CONJURED_SPELL_CATEGORY = 1153
+)
+
+const (
 	ITEM_SUBCLASS_WEAPON_AXE = iota
 	ITEM_SUBCLASS_WEAPON_AXE2
 	ITEM_SUBCLASS_WEAPON_BOW

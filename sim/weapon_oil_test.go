@@ -14,7 +14,7 @@ import (
 // none, and Windfury Totem takes the main hand.
 func TestWeaponOils(t *testing.T) {
 	const dagger, staff, shield, heldItem = 28768, 30883, 28825, 28728
-	const superiorWizardOil, blessedWizardOil = 28017, 28898
+	const superiorWizardOil, blessedWizardOil = 22522, 23123
 	windfury := &proto.PartyBuffs{WindfuryTotem: proto.TristateEffect_TristateEffectRegular}
 
 	for _, tc := range []struct {

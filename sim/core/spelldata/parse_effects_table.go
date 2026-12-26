@@ -1,6 +1,7 @@
 package spelldata
 
 import (
+	"fmt"
 	"math"
 	"strings"
 
@@ -106,7 +107,7 @@ type row func(p *parser, e *Effect, v float64) *attachment
 // with the game files' own number.
 //
 // TBC adaptation: the rows are Forever's, less the ones whose sim field TBC's core does not have (the
-// mob type, regen, skill, armor ignore and mechanic duration rows, and the spell mod kinds TBC lacks).
+// regen, skill, armor ignore and mechanic duration rows, and the spell mod kinds TBC lacks).
 // An aura with no row is skipped and reported like any other unparsed aura.
 var auraTable = map[dbcenums.EffectAuraType]row{
 	dbcenums.A_ADD_FLAT_MODIFIER: func(p *parser, e *Effect, v float64) *attachment {
@@ -196,6 +197,12 @@ var auraTable = map[dbcenums.EffectAuraType]row{
 	dbcenums.A_MOD_ATTACK_POWER: func(p *parser, e *Effect, v float64) *attachment {
 		return p.statBuff(stats.AttackPower, v)
 	},
+
+	// A stat against the creature types the misc value masks.
+	dbcenums.A_MOD_MELEE_ATTACK_POWER_VERSUS:  mobTypeStatRow,
+	dbcenums.A_MOD_RANGED_ATTACK_POWER_VERSUS: mobTypeStatRow,
+	dbcenums.A_MOD_FLAT_SPELL_DAMAGE_VERSUS:   mobTypeStatRow,
+	dbcenums.A_MOD_DAMAGE_DONE_CREATURE:       mobTypeStatRow,
 
 	dbcenums.A_MOD_RANGED_ATTACK_POWER: func(p *parser, e *Effect, v float64) *attachment {
 		return p.statBuff(stats.RangedAttackPower, v)
@@ -405,7 +412,7 @@ var auraTable = map[dbcenums.EffectAuraType]row{
 		switch {
 		case e.Misc == miscArmor:
 			return p.statBuff(stats.ArmorPenetration, v)
-		case e.Misc&miscMagicSchool == miscMagicSchool && e.Misc&miscArmor == 0:
+		case e.Misc|int32(core.SpellSchoolHoly) == miscMagicSchool: // No resistance to Holy exists.
 			return p.statBuff(stats.SpellPenetration, v)
 		}
 		return nil
@@ -756,6 +763,47 @@ var statShareTargets = map[dbcenums.EffectAuraType]stats.Stat{
 
 func statShareRow(p *parser, e *Effect, v float64) *attachment {
 	return p.statShare(clientStatList(e.Misc), statShareTargets[e.Aura], v/100)
+}
+
+// A stat the unit has against the mob types a creature type mask names, which the sim keeps on the
+// attack tables under the spell that grants it.
+func mobTypeStatRow(p *parser, e *Effect, v float64) *attachment {
+	versus := VersusAura(e.Aura)
+	mobTypes := MobTypes(e.Misc)
+	if len(mobTypes) == 0 {
+		return nil
+	}
+
+	var names []string
+	for _, stat := range versus.Stats {
+		names = append(names, stat.StatName())
+	}
+	name := strings.Join(names, "+")
+	source := core.ActionID{SpellID: p.spell.ID}
+	if p.aura != nil {
+		p.aura.RegisterVersusStats(source, versus.Bonus(v), mobTypes)
+	}
+	a := additive("mob-type-stat "+name, v, p.onAttackTables(func(_ *core.Simulation, delta float64) {
+		p.unit.AddMobTypeBonusStats(source, versus.Bonus(delta), mobTypes...)
+	}))
+	// A bonus against other creature types does not compete with this one.
+	a.key = fmt.Sprintf("%sVersus%d", name, e.Misc)
+	return a
+}
+
+// The attack tables exist once the environment is finalized, so the static path, which runs while
+// the unit is being built, acts on them after that; an aura's gain acts at once.
+func (p *parser) onAttackTables(apply func(sim *core.Simulation, v float64)) func(sim *core.Simulation, v float64) {
+	if !p.static {
+		return apply
+	}
+	return func(sim *core.Simulation, v float64) {
+		if env := p.unit.Env; env != nil && !env.IsFinalized() {
+			env.RegisterPostFinalizeEffect(func() { apply(sim, v) })
+			return
+		}
+		apply(sim, v)
+	}
 }
 
 func (p *parser) addStats(sts []stats.Stat) func(sim *core.Simulation, delta float64) {

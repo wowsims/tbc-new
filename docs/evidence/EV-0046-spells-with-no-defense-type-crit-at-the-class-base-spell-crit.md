@@ -3,7 +3,7 @@
 - Claim: an item spell with no defense type that deals direct damage, to an enemy or to its own caster as the runes do,
   rolls no miss and crits for 200% at its caster's class base spell crit. Melee crit, gear and talents do not raise it.
 - Sources: Warcraft Logs, the damage events of Vengeance 39445 (Darkmoon Card: Vengeance), Stratholme Holy Water 17291
-  and The Decapitator 37208 in the reports listed under Reports
+  and The Decapitator 37208 in the reports listed under Reports. The runes' hits are in EV-0045
 - Game build: not recorded (TBC Anniversary, public Warcraft Logs reports; the client build and hotfix are not in the
   logs)
 - Date: 2026-10-06 to 2026-12-17 for the reports whose date is stored

@@ -1,4 +1,5 @@
 import * as PresetUtils from '@app/preset_utils';
+import * as Consumables from '@features/settings/model/consumables_auto_gen';
 import {
 	ConsumesSpec,
 	Debuffs,
@@ -122,18 +123,19 @@ export const DefaultOptions = ProtectionPaladinOptions.create({
 });
 
 export const DefaultConsumables = ConsumesSpec.create({
-	flaskId: 22861, // Flask of Blinding Light
-	foodId: 27657, // Blackened Basilisk
-	potId: 22849, // Ironshield Potion
-	conjuredId: 12662, // Dark Rune
-	mhImbueId: 28017,
-	explosiveId: 30217,
-	superSapper: true,
-	goblinSapper: true,
-	nightmareSeed: true,
-	scrollStr: true,
-	scrollAgi: true,
-	scrollArm: true,
+	flaskId: Consumables.FlaskOfBlindingLight.id,
+	foodId: Consumables.BlackenedBasilisk.id,
+	defensivePotId: Consumables.IronshieldPotion.id,
+	conjuredId: Consumables.DemonicRune.id,
+	mhImbueId: Consumables.SuperiorWizardOil.id,
+	explosiveId: Consumables.AdamantiteGrenade.id,
+	extraIds: [
+		Consumables.ScrollOfAgilityV.id,
+		Consumables.ScrollOfStrengthV.id,
+		Consumables.ScrollOfProtectionV.id,
+		Consumables.SuperSapperCharge.id,
+		Consumables.GoblinSapperCharge.id,
+	],
 });
 
 export const DefaultRaidBuffs = RaidBuffs.create({

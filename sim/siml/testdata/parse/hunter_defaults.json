@@ -92,14 +92,13 @@
 			]
 		},
 		"consumables": {
-			"potId": 250943,
+			"offensivePotId": 250943,
 			"battleElixirId": 13452,
 			"guardianElixirId": 250341,
 			"foodId": 250072,
 			"conjuredId": 12662,
-			"explosiveId": 30217,
-			"goblinSapper": true,
-			"scrollStr": true
+			"explosiveId": 18588,
+			"extraIds": [10646, 10310]
 		},
 		"buffs": {
 			"blessingOfKings": true

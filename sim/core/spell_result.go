@@ -658,10 +658,14 @@ func (spell *Spell) ownVersusShare(readTarget *Unit, read StatRead) SpellResultI
 // Every target's hit takes the versus stats read before the iteration, which the base damage they
 // share read once.
 func (spell *Spell) aoeIteration(sim *Simulation, outcomeApplier OutcomeApplier, baseDamageCalculator BaseDamageCalculator, singleResultCalculator SpellResultIteration) SpellResultSlice {
+	return spell.unitsIteration(sim, sim.Encounter.ActiveTargetUnits, outcomeApplier, baseDamageCalculator, singleResultCalculator)
+}
+
+func (spell *Spell) unitsIteration(sim *Simulation, units []*Unit, outcomeApplier OutcomeApplier, baseDamageCalculator BaseDamageCalculator, singleResultCalculator SpellResultIteration) SpellResultSlice {
 	spell.resultSlice = spell.resultSlice[:0]
 	versusRead := spell.versusRead
 
-	for _, aoeTarget := range sim.Encounter.ActiveTargetUnits {
+	for _, aoeTarget := range units {
 		spell.versusRead = versusRead
 		baseDamage := baseDamageCalculator(sim, spell)
 		spell.resultSlice = append(spell.resultSlice, singleResultCalculator(sim, aoeTarget, baseDamage, outcomeApplier))
@@ -714,6 +718,11 @@ func (spell *Spell) CalcAoeDamage(sim *Simulation, baseDamage float64, outcomeAp
 }
 func (spell *Spell) CalcAoeDamageWithVariance(sim *Simulation, outcomeApplier OutcomeApplier, baseDamageCalculator BaseDamageCalculator) SpellResultSlice {
 	return spell.aoeIteration(sim, outcomeApplier, baseDamageCalculator, spell.CalcDamage)
+}
+
+// The same on the given units alone, for an area spell that not every enemy takes.
+func (spell *Spell) CalcDamageOnEach(sim *Simulation, units []*Unit, baseDamage float64, outcomeApplier OutcomeApplier) SpellResultSlice {
+	return spell.unitsIteration(sim, units, outcomeApplier, fixedBaseDamageFactory(baseDamage), spell.CalcDamage)
 }
 
 func (spell *Spell) CalcCleaveDamage(sim *Simulation, firstTarget *Unit, maxTargets int32, baseDamage float64, outcomeApplier OutcomeApplier) SpellResultSlice {

@@ -7,7 +7,7 @@ gear:
   neck       `{}`
 
 consumables:
-  `{"potId": 13442}`
+  `{"offensivePotId": 13442}`
 
 priority:
   cast `{"spellId": 900099}`

@@ -48,9 +48,9 @@ func TestRestorationDruid(t *testing.T) {
 var StandardTalents = "--50353351531522531351"
 
 var FullConsumes = &proto.ConsumesSpec{
-	FlaskId: 22853, // Flask of Mighty Restoration
-	FoodId:  27666, // Golden Fish Sticks
-	PotId:   22832, // Super Mana Potion
+	ResourcePotId: 22832, // Super Mana Potion
+	FlaskId:       22853, // Flask of Mighty Restoration
+	FoodId:        27666, // Golden Fish Sticks
 }
 
 var PlayerOptions = &proto.Player_RestorationDruid{

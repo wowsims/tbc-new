@@ -69,6 +69,37 @@ message Consumable {
 	int32 category_cooldown_duration = 10;
 	int32 category_id = 11;
 	repeated int32 effect_ids = 8;
+
+	// The level the item requires, or its item level where it requires none or level 1 (most explosives).
+	int32 lvl = 12;
+	// The item's on-use rows: the spell each casts and the item's cooldown and category for it.
+	repeated ItemEffect item_effects = 13;
+	// Empty when every class can use it.
+	repeated Class class_allowlist = 14;
+	// Empty when every race can use it.
+	repeated Race race_allowlist = 15;
+	Profession required_profession = 16;
+	int32 req_prof_rank = 17; // The skill in required_profession the item needs (ItemSparse.RequiredSkillRank).
+	// SpellEquippedItems of a temporary enchant's spell: the weapon subclasses and inventory types
+	// it can be applied to. Zero on consumables that enchant nothing.
+	int32 weapon_subclass_mask = 18;
+	int32 weapon_inventory_type_mask = 19;
+	// The SpellItemEnchantment row a temporary enchant applies to the weapon. Absent on consumables that
+	// enchant nothing.
+	SimEnchant temporary_enchant = 20;
+	// The consumable's exclusive group: of the consumables a spec names only the first of each group
+	// applies, and consumables of different groups stack. An empty key stacks with everything.
+	string group_key = 21;
+	// The group's label in the settings.
+	string group_name = 22;
+	// The classes of a potion, which the settings offer it under. Empty on anything else.
+	repeated PotionClass potion_classes = 23;
+	// What the on-use grants only against a target of these mob types, which stats leaves out.
+	repeated MobTypeStats mob_type_stats = 24;
+	// The on-use deals damage to enemies, which the settings count as relevant to every spec whatever stats it grants.
+	bool damages = 25;
+	// The settings offer it below the minimum level of its type.
+	bool any_level = 26;
 }
 
 message ItemEffectRandPropPoints {

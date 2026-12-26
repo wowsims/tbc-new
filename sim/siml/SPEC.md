@@ -361,7 +361,7 @@ An entry line sets fields of the section's message. How each field type is writt
 | `int32`, `uint32`, `int64`, `double`, `float`                               | a number with no unit                                                                          | `distance_from_target 11`                         | `"distanceFromTarget": 11`                      |
 | duration: a singular `int32` named `<x>_ms`                                 | `<x>` and a duration of whole milliseconds; with `<x>_max_ms` beside it, a second duration     | `reaction_time 150ms`                             | `"reactionTimeMs": 150`                         |
 | `string`                                                                    | a JSON string                                                                                  | `name "Pre-BiS - Arms"`                           | `"name": "Pre-BiS - Arms"`                      |
-| item, enchant or suffix ref field (§8.1)                                    | a name of that namespace (§7.2)                                                                | `pot haste_potion`                                | `"potId": 22838`                                |
+| item, enchant or suffix ref field (§8.1)                                    | a name of that namespace (§7.2)                                                                | `offensive_pot haste_potion`                      | `"offensivePotId": 22838`                       |
 | stat field (§8.1)                                                           | a `Stat` short name, or an integer that is no `Stat` value                                     | `stat_type2=attack_power`                         | `"statType2": 14`                               |
 | repeated scalar                                                             | values separated by commas                                                                     | `potions haste_potion, super_mana_potion`         | `"potions": [22838, 22832]`                     |
 | message                                                                     | `field(arg, …)` with named arguments, bare bool flags, or both; `field()` is present but empty | `healing_model(hps=1200)`                         | `"healingModel": {"hps": 1200}`                 |
@@ -392,7 +392,7 @@ An entry line sets fields of the section's message. How each field type is writt
 - **Field names.** A field is written by its proto name. A proto name that is not lower snake case is written
   as the snake case of its JSON name (`mhImbue_id` → `mh_imbue_id`). An item ref field whose name ends in
   `_id` or `_ids` drops that suffix when the shorter name names no other field of the message. A duration drops its
-  `_ms` on the same condition (`pot_id` → `pot`, `flask_id` → `flask`, `reaction_time_ms` →
+  `_ms` on the same condition (`extra_ids` → `extra`, `flask_id` → `flask`, `reaction_time_ms` →
   `reaction_time`). Both the short name and the full name are accepted, and the printer writes
   the short one.
 - **Durations.** A singular `int32` field whose name ends in `_ms` is a duration, held in milliseconds. Its short
@@ -433,7 +433,7 @@ line whose first word is a slot word is a slot row, and any other line an entry.
 | Section                                         | What it reads like                                                                                                                                                                                  |
 | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `settings`                                      | `race orc`, `profession1 engineering`, `reaction_time 150ms`, `distance_from_target 11`, the spec options flattened (`quiver_bonus speed15`, `pet_single_ability`), `tanks player1`                 |
-| `consumables`                                   | `pot haste_potion`, `food warp_burger`, `goblin_sapper, scroll_agi`                                                                                                                                 |
+| `consumables`                                   | `food warp_burger`, `extra super_sapper_charge, scroll_of_agility_v`                                                                                                                                |
 | `buffs`, `party_buffs`, `raid_buffs`, `debuffs` | flag lists of the buff fields, `mana_spring_totem=improved` for a tristate, `strength_of_earth_totem 1` for a rank select, `target_dummies 2` in `raid_buffs`                                       |
 | `encounter`                                     | `duration 180`, `duration_variation 5`, `execute_proportion_20 0.2`, one `targets(id=…, name="…", level=63, mob_type=mechanical, stats(…), …)` per target, written out field by field               |
 | `sim`                                           | `iterations 25000`, `ep_weights_stats(stats(agility=2.1))`, `dps_ref_stat attack_power`                                                                                                             |
@@ -904,7 +904,7 @@ meaning among the shared entries.
     - `this position` for a name in an `ActionID` position.
     - `item.` for the name after it.
     - `a slot`, `a slot row's suffix` and `+` for the parts of a slot row.
-    - The field's name for any other item, enchant or suffix field (`pot takes an item`).
+    - The field's name for any other item, enchant or suffix field (`offensive_pot takes an item`).
 
 ### 7.3 What a name means
 
@@ -1093,9 +1093,8 @@ up-to-date check (below) is what catches a table not committed. The generator:
     - an item set of the database, with all its items on, when the class can use them all.
     - an enchant effect with `core.HasEnchantEffect`, on the first item by id that it fits, that has no item effect
       and that the class can use.
-    - a consumable, in the `ConsumesSpec` field its type goes in (a rune, healthstone, power core or herb as a
-      conjured item), and once with every consumable flag on and the last drums. TBC's explosive and imbue fields
-      hold the spell the sim casts, so no consumable row sets them.
+    - every consumable at once, as extra ids. Of an exclusive group only the first applies, so the others go into
+      builds of their own. One more build has every consumable flag on and the last drums.
     - a preset encounter, with its targets' inputs as they are, and again with every bool input on.
 
     What such a build registers beyond what the spec's class registers is shared. A build that fails is reported
@@ -1308,7 +1307,7 @@ same schema (`wowsimcli siml grammar`).
 | `refs`        | `proto.ItemSpec.id`→item, `proto.ItemSpec.enchant`→enchant, `proto.ItemSpec.random_suffix`→suffix, `proto.BulkDropsSelection.excluded_item_ids`→item, `proto.BulkEnchantSlotOptions.effect_ids`→enchant, `proto.ConsumesSpec.*_id`, `*_ids`, `potions` and `conjured_items`→item, `*.stat_type1`, `stat_type2` and `stat_type3`→stat, `proto.ActionID.spell_id` and `item_id`, `proto.Target.id` and `proto.Encounter.zone_id`→number |
 | `indexed`     | `proto.UnitStats.stats`→`proto.Stat`, `proto.UnitStats.pseudo_stats`→`proto.PseudoStat`, `proto.Target.stats`→`proto.Stat`                                                                                                                                                                                                                                                                                                            |
 | `flag_values` | `proto.TristateEffect`→`TristateEffectRegular`                                                                                                                                                                                                                                                                                                                                                                                        |
-| `skip`        | `proto.Player.database`, `*.api_version`, fields of type `proto.UUID`                                                                                                                                                                                                                                                                                                                                                                 |
+| `skip`        | `proto.Player.database`, `*.api_version`, fields of type `proto.UUID`, the fields of `ConsumesSpec` that settings had before version 17                                                                                                                                                                                                                                                                                               |
 
 **The Go tests that guard this table:**
 
@@ -2104,13 +2103,14 @@ gear:
   ranged     wrathtide_longbow + khorium_scope
 
 consumables:
-  pot haste_potion
+  offensive_pot haste_potion
   battle_elixir elixir_of_major_agility
   guardian_elixir elixir_of_major_mageblood
   food warp_burger
   conjured demonic_rune
-  explosive_id 30217
-  super_sapper, goblin_sapper, scroll_agi, scroll_str, pet_scroll_agi, pet_scroll_str
+  explosive adamantite_grenade
+  extra scroll_of_agility_v, scroll_of_strength_v, super_sapper_charge, goblin_sapper_charge
+  pet_scroll_agi, pet_scroll_str
   pet_food kiblers_bits
 
 buffs: blessing_of_kings, blessing_of_wisdom=improved, blessing_of_might=improved, unleashed_rage
@@ -2161,7 +2161,5 @@ Some notes on this file:
 
 - **The rotation** is `TypeSimple`, inferred from `simple:`. The section encodes the hunter's `Rotation` fields
   into `spec_rotation_json` (§5.4).
-- **`explosive_id 30217`.** TBC's explosive field holds the spell the sim casts, not an item, so it is a plain number
-  with its full name.
 - **Tristate buffs.** A `TristateEffect` field at `TristateEffectRegular` is written bare (`faerie_fire`), and at
   `TristateEffectImproved` as `name=improved`.
