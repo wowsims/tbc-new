@@ -1,8 +1,8 @@
+import { ActionCategory } from '@generated/proto/api';
 import { OtherAction } from '@generated/proto/common';
 import i18n from '@i18n/config';
 import { AuraStats, SpellStats, UnitMetadata } from '@sim/player/player';
 import { ActionId } from '@sim/proto/action_id';
-import { bucket } from '@sim/utils/collections';
 
 export type ACTION_ID_SET =
 	| 'auras'
@@ -45,17 +45,46 @@ const createSpellSubmenu = (
 	return highest === actionId ? baseMenuEntry : [...baseMenuEntry, highest];
 };
 
+/** The submenus the sim's categories are filed under, in the order they are listed. */
+const CATEGORY_SUBMENUS: Array<[ActionCategory, string]> = [
+	[ActionCategory.ActionCategoryCooldown, 'cooldowns'],
+	[ActionCategory.ActionCategoryConsumable, 'consumables'],
+	[ActionCategory.ActionCategoryItem, 'items'],
+	[ActionCategory.ActionCategoryTalent, 'talents'],
+	[ActionCategory.ActionCategoryRacial, 'racials'],
+	[ActionCategory.ActionCategoryProfession, 'professions'],
+	[ActionCategory.ActionCategoryExternalBuff, 'external_buffs'],
+	[ActionCategory.ActionCategoryExternalCooldown, 'external_cooldowns'],
+	[ActionCategory.ActionCategoryExternalDebuff, 'external_debuffs'],
+];
+
 /**
- * The aura options of the auras `keep` passes: the ones the sim files in a menu group first, under the group, then the
- * rest. `allAuras`, the unfiltered list, decides whether an aura has ranks.
+ * Files `entries` under the menu group the sim names, else under their category's submenu, and
+ * hands back the uncategorised rest. The categories follow a fixed order, because the menu places a
+ * submenu where its first option appears and the metadata arrives sorted by name.
  */
+const categorise = <T extends AuraStats | SpellStats>(
+	entries: Array<T>,
+	toOption: (entry: T, submenu: Array<string | ActionId>) => ActionIdOption,
+	allEntries: Array<T> = entries,
+) => {
+	const file = (entry: T, path: Array<string>) => toOption(entry, createSpellSubmenu(entry.id, allEntries, path, entries));
+	const ungrouped = entries.filter(entry => !entry.data.menuGroup);
+	return {
+		grouped: entries.filter(entry => entry.data.menuGroup).map(entry => file(entry, [entry.data.menuGroup])),
+		categorised: CATEGORY_SUBMENUS.flatMap(([category, key]) =>
+			ungrouped.filter(entry => entry.data.category === category).map(entry => file(entry, [key])),
+		),
+		uncategorised: ungrouped.filter(entry => !CATEGORY_SUBMENUS.some(([category]) => entry.data.category === category)),
+	};
+};
+
+/** The auras `keep` passes; `allAuras`, the unfiltered list, decides whether an aura has ranks. */
 const auraOptions = (allAuras: Array<AuraStats>, keep: (aura: AuraStats) => boolean = () => true): Array<ActionIdOption> => {
+	const toOption = (aura: AuraStats, submenu: Array<string | ActionId>) => ({ value: aura.id, submenu });
 	const kept = allAuras.filter(keep);
-	const toOption = (aura: AuraStats, base: Array<string>) => ({ value: aura.id, submenu: createSpellSubmenu(aura.id, allAuras, base, kept) });
-	return [
-		...kept.filter(aura => aura.data.menuGroup).map(aura => toOption(aura, [aura.data.menuGroup])),
-		...kept.filter(aura => !aura.data.menuGroup).map(aura => toOption(aura, [])),
-	];
+	const { grouped, categorised, uncategorised } = categorise(kept, toOption, allAuras);
+	return [...grouped, ...categorised, ...uncategorised.map(aura => toOption(aura, createSpellSubmenu(aura.id, allAuras, [], kept)))];
 };
 
 /** The one list a spell may be cast from, for the spells the sim only accepts in one of them. */
@@ -63,7 +92,7 @@ export type LIST_SCOPE = 'prepull' | 'priority';
 
 export interface ActionIdOption {
 	value: ActionId;
-	/** The menu group or submenu the spell or aura is filed under, then the highest rank its lower ranks sit behind. */
+	/** The menu group or category submenu the spell or aura is filed under, then the highest rank its lower ranks sit behind. */
 	submenu?: Array<string | ActionId>;
 	tooltip?: string;
 	/**
@@ -92,7 +121,12 @@ export const actionIdSets: Record<
 	},
 	icd_auras: {
 		defaultLabel: i18n.t('rotation_tab.apl.helpers.action_id_sets.icd_auras'),
-		getActionIDs: async metadata => auraOptions(metadata.getAuras(), aura => aura.data.hasIcd),
+		getActionIDs: async metadata => {
+			// A trigger listed by the id of the aura it applies is that aura's entry once.
+			const listed = new Set(metadata.getAuras().map(aura => aura.id.toString()));
+			const triggers = metadata.getIcdAuras().filter(aura => !listed.has(aura.id.toString()));
+			return auraOptions([...metadata.getAuras(), ...triggers], aura => aura.data.hasIcd);
+		},
 	},
 	exclusive_effect_auras: {
 		defaultLabel: i18n.t('rotation_tab.apl.helpers.action_id_sets.exclusive_effect_auras'),
@@ -115,34 +149,13 @@ export const actionIdSets: Record<
 		defaultLabel: i18n.t('rotation_tab.apl.helpers.action_id_sets.castable_spells'),
 		getActionIDs: async metadata => {
 			const castableSpells = metadata.getSpells().filter(spell => spell.data.isCastable);
-			// Ranks nest inside one submenu only: one rank can be a cooldown while the others are not.
-			const file = (filed: Array<SpellStats> = [], baseOf: (spell: SpellStats) => string): Array<ActionIdOption> =>
-				filed.map(spell => ({
-					value: spell.id,
-					submenu: createSpellSubmenu(spell.id, castableSpells, [baseOf(spell)], filed),
-					listScope: listScopeOf(spell),
-				}));
-
-			// A spell the sim files in a menu group goes under the group, listed first, whatever else it is. Split up
-			// the rest into non-cooldowns, cooldowns, potions and conjured items for easier browsing.
-			const { grouped, spells, cooldowns, potions, conjuredItems } = bucket(castableSpells, spell =>
-				spell.data.menuGroup
-					? 'grouped'
-					: spell.data.isPotion
-						? 'potions'
-						: spell.data.isConjured
-							? 'conjuredItems'
-							: spell.data.isMajorCooldown
-								? 'cooldowns'
-								: 'spells',
-			);
+			const toOption = (spell: SpellStats, submenu: Array<string | ActionId>) => ({ value: spell.id, submenu, listScope: listScopeOf(spell) });
+			const { grouped, categorised, uncategorised } = categorise(castableSpells, toOption);
 
 			return [
-				file(grouped, spell => spell.data.menuGroup),
-				file(spells, () => 'spell'),
-				file(cooldowns, () => 'cooldowns'),
-				file(potions, () => 'potions'),
-				file(conjuredItems, () => 'conjured_items'),
+				grouped,
+				uncategorised.map(spell => toOption(spell, createSpellSubmenu(spell.id, castableSpells, ['spell'], uncategorised))),
+				categorised,
 				[
 					OtherAction.OtherActionPotion,
 					OtherAction.OtherActionOffensivePotion,

@@ -65,6 +65,11 @@ again, which `TestLLMTextIsCurrent` checks against the protos.
   register the attack untagged and the press the rotation casts at tag 1 (`sim/warrior/heroic_strike_cleave.go`). A row
   naming the untagged attack fires it on the spot, off the swing and the GCD. SIML refuses such a name as "a spell no
   build lets a rotation cast".
+- **The pickers file a spell or an aura by where it was registered**: item, talent, consumable, racial, profession or
+  the buff settings (`sim/core/action_source.go`, `CATEGORY_SUBMENUS` in `ui/features/apl/model/action_id_sets.ts`). A
+  class's own takes no submenu. If the phase that registers it is not where it belongs, set `Source` on it.
+- **An ICD trigger with no ActionID is listed only for the ICD values** (`icd_auras` in `proto/api.proto`), by the action
+  it procs from. No other aura value finds that id.
 - **A major cooldown a Cast Spell names leaves Autocast Other Cooldowns** (`removeFromMajorCooldowns`, `apl.go`),
   pruned lines included. Every other major cooldown, racials included, fires only through Autocast Other Cooldowns. A
   rotation without it never casts them. A hidden row is never built, so it names nothing. To keep a cooldown out of

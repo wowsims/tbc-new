@@ -2515,6 +2515,14 @@
 				"potions": "Potions",
 				"conjured_items": "Conjured Items",
 				"placeholders": "Placeholders",
+				"consumables": "Consumables",
+				"items": "Items",
+				"talents": "Talents",
+				"racials": "Racials",
+				"professions": "Professions",
+				"external_buffs": "External Buffs",
+				"external_cooldowns": "External Cooldowns",
+				"external_debuffs": "External Debuffs",
 				"variables": "Variables",
 				"groups": "Groups",
 				"stances": "Stances"
@@ -3720,7 +3728,7 @@
 				},
 				"apm": {
 					"label": "APM",
-					"tooltip": "Actions Per Minute: the spells, abilities and items the rotation uses by hand per minute, plus the walks the rotation or the encounter starts. Abilities that queue for the next swing, such as Heroic Strike, count once when pressed. Procs, auto attacks, walks a spell such as Charge starts, and pets are not counted."
+					"tooltip": "Actions Per Minute: the spells, abilities and items the rotation uses by hand per minute, plus the walks the rotation or the encounter starts. Abilities that queue for the next swing, such as Heroic Strike, count once when pressed. Procs, auto attacks, walks a spell such as Charge starts, pets, and cooldowns other players use on you, such as external drums, are not counted."
 				},
 				"dtps": {
 					"label": "DTPS",

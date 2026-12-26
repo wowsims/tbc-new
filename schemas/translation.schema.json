@@ -8899,6 +8899,30 @@
 								"placeholders": {
 									"type": "string"
 								},
+								"consumables": {
+									"type": "string"
+								},
+								"items": {
+									"type": "string"
+								},
+								"talents": {
+									"type": "string"
+								},
+								"racials": {
+									"type": "string"
+								},
+								"professions": {
+									"type": "string"
+								},
+								"external_buffs": {
+									"type": "string"
+								},
+								"external_cooldowns": {
+									"type": "string"
+								},
+								"external_debuffs": {
+									"type": "string"
+								},
 								"variables": {
 									"type": "string"
 								},
@@ -8943,6 +8967,14 @@
 								"potions",
 								"conjured_items",
 								"placeholders",
+								"consumables",
+								"items",
+								"talents",
+								"racials",
+								"professions",
+								"external_buffs",
+								"external_cooldowns",
+								"external_debuffs",
 								"variables",
 								"groups",
 								"stances"

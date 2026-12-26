@@ -498,8 +498,18 @@ func computeStats(player *proto.Player, buffState int32, encounter *proto.Encoun
 }
 
 // The items whose effect the player lists only as an ICD trigger, which only the ICD kinds find
-// (aura(item.x).is_active does not). TBC's UnitMetadata lists no ICD triggers apart from the auras, so there are none.
-func icdItems(*proto.ComputeStatsResult) []int32 { return nil }
+// (aura(item.x).is_active does not).
+func icdItems(result *proto.ComputeStatsResult) []int32 {
+	metadata := result.RaidStats.Parties[0].Players[0].Metadata
+	var out []int32
+	for _, aura := range metadata.IcdAuras {
+		id := aura.Id.GetItemId()
+		if id != 0 && !slices.ContainsFunc(metadata.Auras, func(a *proto.AuraStats) bool { return a.Id.GetItemId() == id }) {
+			out = append(out, id)
+		}
+	}
+	return out
+}
 
 // What a build registered, by namespace: the spell ids of the player's spells and auras, its pets' auras, and the
 // targets' auras and spells. Item and other ids have no spell-like name.
@@ -522,10 +532,20 @@ func registrations(result *proto.ComputeStatsResult) map[siml.Namespace]map[Iden
 	for _, spell := range player.Metadata.Spells {
 		add(siml.NamespaceSpell, spell.Id, spell.IsCastable)
 	}
-	// TBC's UnitMetadata lists no talents and no ICD triggers apart from the spells and auras, so no entry is marked
-	// talent-only or ICD-only.
+	// TBC's UnitMetadata lists no talents, so no entry is marked talent-only.
 	for _, aura := range player.Metadata.Auras {
 		add(siml.NamespaceAura, aura.Id, false)
+	}
+	// icd_is_ready and trigger_icd read an aura name too, so the ICD triggers they find are aura names, marked as
+	// triggers when the build lists them as nothing else.
+	for _, aura := range player.Metadata.IcdAuras {
+		key := Identity{aura.Id.GetSpellId(), aura.Id.GetTag()}
+		_, listed := found[siml.NamespaceAura][key]
+		add(siml.NamespaceAura, aura.Id, false)
+		if r, ok := found[siml.NamespaceAura][key]; ok && !listed {
+			r.ICDOnly = true
+			found[siml.NamespaceAura][key] = r
+		}
 	}
 	for _, pet := range player.Pets {
 		for _, aura := range pet.Metadata.Auras {

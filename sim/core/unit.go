@@ -896,6 +896,11 @@ func (unit *Unit) GetUnit(ref *proto.UnitReference) *Unit {
 }
 
 func (unit *Unit) GetMetadata() *proto.UnitMetadata {
+	return unit.metadata(unit)
+}
+
+// casters are the units whose spells can cast this unit's auras, which decides an aura's category.
+func (unit *Unit) metadata(casters ...*Unit) *proto.UnitMetadata {
 	metadata := &proto.UnitMetadata{
 		Name: unit.Label,
 	}
@@ -919,21 +924,32 @@ func (unit *Unit) GetMetadata() *proto.UnitMetadata {
 			HasExpectedInitial: spell.expectedInitialDamageInternal != nil,
 			HasMissileSpeed:    spell.MissileSpeed > 0.0,
 			HasRanks:           spell.Rank > 0,
+			Category:           spell.category(),
 			MenuGroup:          spell.MenuGroup,
 		}
 	})
 
+	auraStats := func(aura *Aura, id ActionID) *proto.AuraStats {
+		return &proto.AuraStats{
+			Id:                 id.ToProto(),
+			MaxStacks:          aura.MaxStacks,
+			HasIcd:             aura.Icd != nil,
+			HasExclusiveEffect: len(aura.ExclusiveEffects) > 0,
+			Category:           auraCategory(aura, casters),
+			MenuGroup:          aura.MenuGroup,
+		}
+	}
 	aplAuras := FilterSlice(unit.auras, func(aura *Aura) bool {
 		return !aura.ActionID.IsEmptyAction()
 	})
 	metadata.Auras = MapSlice(aplAuras, func(aura *Aura) *proto.AuraStats {
-		return &proto.AuraStats{
-			Id:                 aura.ActionID.ToProto(),
-			MaxStacks:          aura.MaxStacks,
-			HasIcd:             aura.Icd != nil,
-			HasExclusiveEffect: len(aura.ExclusiveEffects) > 0,
-			MenuGroup:          aura.MenuGroup,
-		}
+		return auraStats(aura, aura.ActionID)
+	})
+	icdAuras := FilterSlice(unit.auras, func(aura *Aura) bool {
+		return aura.ActionID.IsEmptyAction() && aura.Icd != nil && !aura.ActionIDForProc.IsEmptyAction()
+	})
+	metadata.IcdAuras = MapSlice(icdAuras, func(aura *Aura) *proto.AuraStats {
+		return auraStats(aura, aura.ActionIDForProc)
 	})
 
 	return metadata

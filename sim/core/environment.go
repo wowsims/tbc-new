@@ -48,6 +48,8 @@ type Environment struct {
 
 	// Used to model variation in pet stat inheritance
 	heartbeatOffset time.Duration
+
+	actionSource ActionSource // Stamped on the auras and spells registered while it is set.
 }
 
 func NewEnvironment(raidProto *proto.Raid, encounterProto *proto.Encounter, runFakePrepull bool, skipRotation bool) (*Environment, *proto.RaidStats, *proto.EncounterStats) {
@@ -97,7 +99,9 @@ func (env *Environment) construct(raidProto *proto.Raid, encounterProto *proto.E
 	if raidProto.Debuffs != nil && len(env.Encounter.AllTargetUnits) > 0 {
 		for targetIdx, targetUnit := range env.Encounter.AllTargetUnits {
 			env.Encounter.AllTargets[targetIdx].registerRaidDebuffs(func() {
-				applyDebuffEffects(targetUnit, targetIdx, raidProto.Debuffs, raidProto)
+				env.withSource(SourceExternalDebuff, func() {
+					applyDebuffEffects(targetUnit, targetIdx, raidProto.Debuffs, raidProto)
+				})
 			})
 		}
 	}

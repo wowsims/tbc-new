@@ -135,11 +135,14 @@ const sourceTicked = (itemSrc: ItemSource, filters: DatabaseFilters, untickedRai
 export class UnitMetadata {
 	private name: string;
 	private auras: Array<AuraStats>;
+	// ICD triggers with no aura of their own. Only icd_is_ready finds them.
+	private icdAuras: Array<AuraStats>;
 	private spells: Array<SpellStats>;
 
 	constructor() {
 		this.name = '';
 		this.auras = [];
+		this.icdAuras = [];
 		this.spells = [];
 	}
 
@@ -149,6 +152,10 @@ export class UnitMetadata {
 
 	getAuras(): Array<AuraStats> {
 		return this.auras.slice();
+	}
+
+	getIcdAuras(): Array<AuraStats> {
+		return this.icdAuras.slice();
 	}
 
 	getSpells(): Array<SpellStats> {
@@ -170,10 +177,13 @@ export class UnitMetadata {
 			};
 		});
 
-		await Promise.all([...newSpells, ...newAuras].map(newSpell => newSpell.id.fill().then(newId => (newSpell.id = newId))));
+		let newIcdAuras = metadata!.icdAuras.map(aura => ({ data: aura, id: ActionId.fromProto(aura.id!) }));
+
+		await Promise.all([...newSpells, ...newAuras, ...newIcdAuras].map(newSpell => newSpell.id.fill().then(newId => (newSpell.id = newId))));
 
 		newSpells = newSpells.sort((a, b) => stringComparator(a.id.name, b.id.name));
 		newAuras = newAuras.sort((a, b) => stringComparator(a.id.name, b.id.name));
+		newIcdAuras = newIcdAuras.sort((a, b) => stringComparator(a.id.name, b.id.name));
 
 		let anyUpdates = false;
 		if (metadata.name != this.name) {
@@ -186,6 +196,10 @@ export class UnitMetadata {
 		}
 		if (newAuras.length != this.auras.length || newAuras.some((newAura, i) => !newAura.id.equals(this.auras[i].id))) {
 			this.auras = newAuras;
+			anyUpdates = true;
+		}
+		if (newIcdAuras.length != this.icdAuras.length || newIcdAuras.some((newAura, i) => !newAura.id.equals(this.icdAuras[i].id))) {
+			this.icdAuras = newIcdAuras;
 			anyUpdates = true;
 		}
 
