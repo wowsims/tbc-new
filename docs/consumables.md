@@ -105,8 +105,9 @@ enchantment state 100.
 
 **Potions and conjured items.** Each picked one is a major cooldown, held back until its whole restore of mana or energy
 fits. One that only heals waits until the missing health takes its largest heal, or for a tank's HP % for defensive
-cooldowns where that is set. One that only absorbs or raises a defensive stat is used by a tank alone, one a target
-attacks. On anyone else both would hold back the mana potion or mana gem that shares their cooldown. The other potions
+cooldowns where that is set. A rejuvenation potion goes by the mana, or by the health as the defensive pick or without
+mana. One that only absorbs or raises survival stats is used by a tank alone, one a target attacks. On anyone else both
+would hold back the mana potion or mana gem that shares their cooldown. The other potions
 and conjured items a request lists are spells a rotation can cast by name. The three potion picks each have a
 placeholder for the rotation: Resource, Defensive and Offensive Potion. The older Potion placeholder means the picked
 potion: the offensive one, else the resource one, else the defensive one (`placeholderPotionID`).
@@ -148,7 +149,8 @@ These are kept on purpose in the builders:
 
 ## Drums, pets, poisons and shaman imbues
 
-- **Drums** are the `Drums` enum, which the party buff shares, and `registerDrumsCD` in `sim/core/consumes.go`.
+- **Drums** are the `Drums` enum, which the party buff shares, and `registerDrumsCD` in `sim/core/consumes.go`, for
+  leatherworkers alone.
 - **A pet's food and scrolls** are fields of the owner's spec (`pet_food_id`, `pet_scroll_agi`, `pet_scroll_str`).
 - **Poisons** ship as imbues, named by their item, and `sim/rogue/poisons.go` builds them.
 - **A shaman's imbues** are spec options (`sim/shaman/weapon_imbues.go`).
@@ -199,8 +201,8 @@ exception: before version 16 a stone counted for both weapon sets, so a player o
 the stones copied (`Player.updateProtoVersion`, and `MigrateConsumes` in Go). They run the same table,
 `migrate_consumes_cases.json`.
 
-The page keeps `extra_ids` in one order (`orderedExtraIds`), so a pick turned off and on again still matches a saved set or a
-preset, which are compared as they are.
+`Player.setConsumes` keeps `extra_ids` in one order (`orderedExtraIds`), so a pick turned off and on again, or an import
+that lists them in another, still matches a saved set or a preset, which are compared as they are.
 
 ## The browser path
 

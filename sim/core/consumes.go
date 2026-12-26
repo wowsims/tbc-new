@@ -189,8 +189,8 @@ func (character *Character) HasAlchStone() bool {
 }
 
 func registerDrumsCD(agent Agent, consumables *proto.ConsumesSpec) {
-	if consumables.DrumsId > 0 && int(consumables.DrumsId) < len(proto.Drums_value) {
-		character := agent.GetCharacter()
+	character := agent.GetCharacter()
+	if consumables.DrumsId > 0 && int(consumables.DrumsId) < len(proto.Drums_value) && character.HasProfession(proto.Profession_Leatherworking) {
 		config := drumsSpellConfig(character, consumables.DrumsId, false)
 		config.Cast = CastConfig{
 			DefaultCast: Cast{

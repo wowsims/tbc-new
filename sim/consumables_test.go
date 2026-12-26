@@ -15,7 +15,7 @@ import (
 const (
 	superManaPotion, superHealingPotion, hastePotion, felManaPotion int32 = 22832, 22829, 22838, 31677
 	superRejuvenationPotion, ironshieldPotion                       int32 = 22850, 22849
-	madAlchemistsPotion, felBlossom                                 int32 = 34440, 22795
+	madAlchemistsPotion, felBlossom, heroicPotion                   int32 = 34440, 22795, 22837
 	majorFireProtectionPotion                                       int32 = 22841
 	mightyRagePotion, thistleTea                                    int32 = 13442, 7676
 	masterHealthstone, demonicRune, nightmareSeed                   int32 = 22105, 12662, 22797
@@ -120,8 +120,15 @@ func TestRageAndEnergyNeedTheirBar(t *testing.T) {
 	}
 }
 
+// Makes the consumer a warrior, who has no mana.
+func asWarrior(request *proto.RaidSimRequest) {
+	player := request.Raid.Parties[0].Players[0]
+	player.Class = proto.Class_ClassWarrior
+	player.Spec = &proto.Player_DpsWarrior{DpsWarrior: &proto.DpsWarrior{Options: &proto.DpsWarrior_Options{ClassOptions: &proto.WarriorOptions{}}}}
+}
+
 // Healing is used on its own once the missing health takes the largest heal, or at a tank's health percentage. A
-// rejuvenation potion goes by the mana.
+// rejuvenation potion goes by the mana, and by the health as the defensive pick or without mana.
 func TestHealingWaitsForMissingHealth(t *testing.T) {
 	threshold := func(request *proto.RaidSimRequest) {
 		request.Raid.Parties[0].Players[0].Cooldowns = &proto.Cooldowns{HpPercentForDefensives: 0.4}
@@ -139,17 +146,23 @@ func TestHealingWaitsForMissingHealth(t *testing.T) {
 		{&proto.ConsumesSpec{ConjuredId: masterHealthstone}, masterHealthstone, 2495, nil, false},
 		{&proto.ConsumesSpec{ConjuredId: masterHealthstone}, masterHealthstone, 2496, nil, true},
 		{&proto.ConsumesSpec{ResourcePotId: superRejuvenationPotion}, superRejuvenationPotion, 0, nil, true},
+		{&proto.ConsumesSpec{DefensivePotId: superRejuvenationPotion}, superRejuvenationPotion, 2749, nil, false},
+		{&proto.ConsumesSpec{DefensivePotId: superRejuvenationPotion}, superRejuvenationPotion, 2750, nil, true},
+		{&proto.ConsumesSpec{DefensivePotId: superRejuvenationPotion}, superRejuvenationPotion, 0, []func(*proto.RaidSimRequest){threshold}, true},
+		{&proto.ConsumesSpec{ResourcePotId: superRejuvenationPotion}, superRejuvenationPotion, 2749, []func(*proto.RaidSimRequest){asWarrior}, false},
+		{&proto.ConsumesSpec{ResourcePotId: superRejuvenationPotion}, superRejuvenationPotion, 2750, []func(*proto.RaidSimRequest){asWarrior}, true},
 	} {
 		sim, mage := consumer(t, proto.Profession_ProfessionUnknown, tc.consumes, tc.changes...)
 		mage.SpendMana(sim, mage.CurrentMana(), mage.NewManaMetrics(core.ActionID{SpellID: 1}))
 		mage.RemoveHealth(sim, tc.missing)
 		if got := mage.GetInitialMajorCooldown(core.ActionID{ItemID: tc.itemID}).ShouldActivate(sim, mage); got != tc.want {
-			t.Errorf("%d with %.0f health missing would be used on its own: %v, want %v", tc.itemID, tc.missing, got, tc.want)
+			t.Errorf("%v with %.0f health missing would be used on its own: %v, want %v", tc.consumes, tc.missing, got, tc.want)
 		}
 	}
 }
 
-// What only absorbs or raises armor is used on its own by whom a target attacks. A cast by name works for anyone.
+// What only absorbs or raises armor is used on its own by whom a target attacks. A cast by name works for anyone. A
+// Heroic Potion raises Strength beside its health, so it waits for nobody.
 func TestDefensivePotionsWaitForATank(t *testing.T) {
 	tank := func(request *proto.RaidSimRequest) {
 		request.Raid.Tanks = []*proto.UnitReference{{Type: proto.UnitReference_Player, Index: 0}}
@@ -164,6 +177,20 @@ func TestDefensivePotionsWaitForATank(t *testing.T) {
 		sim, mage = consumer(t, proto.Profession_ProfessionUnknown, consumes, tank)
 		if !mage.GetInitialMajorCooldown(core.ActionID{ItemID: itemID}).ShouldActivate(sim, mage) {
 			t.Errorf("a tank would not drink %d on its own", itemID)
+		}
+	}
+	sim, warrior := consumer(t, proto.Profession_ProfessionUnknown, &proto.ConsumesSpec{OffensivePotId: heroicPotion}, asWarrior)
+	if !warrior.GetInitialMajorCooldown(core.ActionID{ItemID: heroicPotion}).ShouldActivate(sim, warrior) {
+		t.Error("a warrior nobody attacks would not drink a Heroic Potion on its own")
+	}
+}
+
+// The drums are no consumable of db.json, whose entries state the profession they need.
+func TestDrumsNeedLeatherworking(t *testing.T) {
+	for profession, want := range map[proto.Profession]bool{proto.Profession_Leatherworking: true, proto.Profession_Mining: false} {
+		_, mage := consumer(t, profession, &proto.ConsumesSpec{DrumsId: proto.Drums_GreaterDrumsOfBattle})
+		if got := mage.GetSpell(core.ActionID{SpellID: 35476}) != nil; got != want {
+			t.Errorf("a mage with %v can use drums: %v, want %v", profession, got, want)
 		}
 	}
 }

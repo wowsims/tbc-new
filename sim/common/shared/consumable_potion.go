@@ -9,6 +9,7 @@ import (
 	"github.com/wowsims/tbc/sim/core/dbcenums"
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/spelldata"
+	"github.com/wowsims/tbc/sim/core/stats"
 )
 
 // Thistle Tea, whose tooltip takes 2 energy off its 100 for each level over 40.
@@ -219,32 +220,42 @@ func RegisterOnUseConsumable(character *core.Character, consumable core.Consumab
 		return spell
 	}
 	mcd.Spell = spell
-	// One that only heals waits for the missing health, and one that only absorbs or raises a defensive stat for a
-	// tank. On anyone else either would spend the cooldown it shares with the mana items for nothing.
-	healsOnly := len(gains) > 0
-	for _, gain := range gains {
-		healsOnly = healsOnly && gain.resource == proto.ResourceType_ResourceTypeHealth
-	}
-	defends := len(gains) == 0 && mcd.Type == core.CooldownTypeSurvival
+	// One that heals waits for the missing health, and one that only absorbs or raises survival stats for a tank. On
+	// anyone else either would spend the cooldown it shares with the mana items for nothing. A Heroic Potion raises
+	// Strength beside its health, so anyone uses it.
+	heals := func(gain consumableGain) bool { return gain.resource == proto.ResourceType_ResourceTypeHealth }
+	restores := func(gain consumableGain) bool { return !heals(gain) }
+	defends := len(gains) == 0 && (parts.absorb != nil || raisesSurvivalAlone(consumable.Stats))
+	// A rejuvenation potion goes by the mana, unless it is the defensive pick or there is no mana.
+	defensivePick := character.Consumables.DefensivePotId == consumable.Id && character.Consumables.ResourcePotId != consumable.Id
+	byHealth := slices.ContainsFunc(gains, heals) && (!slices.ContainsFunc(gains, restores) || defensivePick || !character.HasManaBar())
 	mcd.ShouldActivate = func(_ *core.Simulation, character *core.Character) bool {
 		switch {
 		case conjured && character.Consumables.ConjuredId != consumable.Id:
 			return false
 		case defends:
 			return character.Metrics.IsTanking()
-		case healsOnly && character.HasHpPercentForDefensives():
+		case byHealth && character.HasHpPercentForDefensives():
 			return true
 		}
-		for _, gain := range gains {
-			// A rejuvenation potion goes by its mana.
-			if (healsOnly || gain.resource != proto.ResourceType_ResourceTypeHealth) && !gain.fits() {
-				return false
-			}
-		}
-		return true
+		return !slices.ContainsFunc(gains, func(gain consumableGain) bool { return heals(gain) == byHealth && !gain.fits() })
 	}
 	character.AddMajorCooldown(mcd)
 	return spell
+}
+
+func raisesSurvivalAlone(raised stats.Stats) bool {
+	survival := false
+	for stat, amount := range raised {
+		if amount <= 0 {
+			continue
+		}
+		if !slices.Contains(core.SurvivalStats, stats.Stat(stat)) {
+			return false
+		}
+		survival = true
+	}
+	return survival
 }
 
 func hasBarsFor(character *core.Character, gains []*spelldata.Effect) bool {

@@ -769,7 +769,7 @@ func (s *specBuild) consumableBuilds(src *sources) []*build {
 	}
 	flags := &proto.ConsumesSpec{}
 	enableFlags(flags.ProtoReflect())
-	add(flags, proto.Profession_ProfessionUnknown)
+	add(flags, proto.Profession_Leatherworking) // The drums need it.
 	return builds
 }
 
