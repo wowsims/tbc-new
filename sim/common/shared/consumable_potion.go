@@ -219,12 +219,25 @@ func RegisterOnUseConsumable(character *core.Character, consumable core.Consumab
 		return spell
 	}
 	mcd.Spell = spell
+	// One that only heals waits for the missing health, and one that only absorbs or raises a defensive stat for a
+	// tank. On anyone else either would spend the cooldown it shares with the mana items for nothing.
+	healsOnly := len(gains) > 0
+	for _, gain := range gains {
+		healsOnly = healsOnly && gain.resource == proto.ResourceType_ResourceTypeHealth
+	}
+	defends := len(gains) == 0 && mcd.Type == core.CooldownTypeSurvival
 	mcd.ShouldActivate = func(_ *core.Simulation, character *core.Character) bool {
-		if conjured && character.Consumables.ConjuredId != consumable.Id {
+		switch {
+		case conjured && character.Consumables.ConjuredId != consumable.Id:
 			return false
+		case defends:
+			return character.Metrics.IsTanking()
+		case healsOnly && character.HasHpPercentForDefensives():
+			return true
 		}
 		for _, gain := range gains {
-			if !gain.fits() {
+			// A rejuvenation potion goes by its mana.
+			if (healsOnly || gain.resource != proto.ResourceType_ResourceTypeHealth) && !gain.fits() {
 				return false
 			}
 		}
@@ -286,7 +299,7 @@ type consumableGain struct {
 	resource proto.ResourceType
 	apply    func(sim *core.Simulation)
 	// Whether the whole gain fits under the bar's maximum, allowing for five seconds of mana regen. Rage
-	// and health always fit.
+	// always fits.
 	fits func() bool
 }
 
@@ -337,6 +350,10 @@ func newConsumableGain(character *core.Character, consumable core.Consumable, ro
 		}
 	case proto.ResourceType_ResourceTypeEnergy:
 		gain.fits = func() bool { return character.MaximumEnergy()-character.CurrentEnergy() >= most }
+	case proto.ResourceType_ResourceTypeHealth:
+		gain.fits = func() bool {
+			return character.MaxHealth()-character.CurrentHealth() >= most*character.PseudoStats.HealingTakenMultiplier
+		}
 	}
 	return gain
 }

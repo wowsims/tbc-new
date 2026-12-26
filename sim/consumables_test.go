@@ -14,6 +14,7 @@ import (
 
 const (
 	superManaPotion, superHealingPotion, hastePotion, felManaPotion int32 = 22832, 22829, 22838, 31677
+	superRejuvenationPotion, ironshieldPotion                       int32 = 22850, 22849
 	madAlchemistsPotion, felBlossom                                 int32 = 34440, 22795
 	majorFireProtectionPotion                                       int32 = 22841
 	mightyRagePotion, thistleTea                                    int32 = 13442, 7676
@@ -21,15 +22,15 @@ const (
 	felIronBomb, crystalCharge, superSapper                         int32 = 23736, 11566, 23827
 )
 
-// A naked mage with the consumables against three targets, at the start of the fight.
-func consumer(t *testing.T, profession proto.Profession, consumes *proto.ConsumesSpec) (*core.Simulation, *core.Character) {
+// A naked mage with the consumables against three targets, at the start of the fight, after the changes to the request.
+func consumer(t *testing.T, profession proto.Profession, consumes *proto.ConsumesSpec, changes ...func(*proto.RaidSimRequest)) (*core.Simulation, *core.Character) {
 	t.Helper()
 	RegisterAll()
 	items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
 	for i := range items {
 		items[i] = &proto.ItemSpec{}
 	}
-	sim := core.NewSim(&proto.RaidSimRequest{
+	request := &proto.RaidSimRequest{
 		Raid: core.SinglePlayerRaidProto(&proto.Player{
 			Class: proto.Class_ClassMage, Race: proto.Race_RaceTroll, Profession1: profession,
 			Equipment: &proto.EquipmentSpec{Items: items}, Consumables: consumes,
@@ -38,7 +39,11 @@ func consumer(t *testing.T, profession proto.Profession, consumes *proto.Consume
 		}, nil, nil, nil),
 		Encounter:  &proto.Encounter{Duration: 600, Targets: []*proto.Target{core.NewDefaultTarget(), core.NewDefaultTarget(), core.NewDefaultTarget()}},
 		SimOptions: &proto.SimOptions{RandomSeed: 1},
-	}, simsignals.CreateSignals())
+	}
+	for _, change := range changes {
+		change(request)
+	}
+	sim := core.NewSim(request, simsignals.CreateSignals())
 	sim.Reset()
 	return sim, sim.Raid.Parties[0].Players[0].GetCharacter()
 }
@@ -111,6 +116,54 @@ func TestRageAndEnergyNeedTheirBar(t *testing.T) {
 	for _, itemID := range []int32{mightyRagePotion, thistleTea} {
 		if mage.GetSpell(core.ActionID{ItemID: itemID}) != nil {
 			t.Errorf("a mage can use %d", itemID)
+		}
+	}
+}
+
+// Healing is used on its own once the missing health takes the largest heal, or at a tank's health percentage. A
+// rejuvenation potion goes by the mana.
+func TestHealingWaitsForMissingHealth(t *testing.T) {
+	threshold := func(request *proto.RaidSimRequest) {
+		request.Raid.Parties[0].Players[0].Cooldowns = &proto.Cooldowns{HpPercentForDefensives: 0.4}
+	}
+	for _, tc := range []struct {
+		consumes *proto.ConsumesSpec
+		itemID   int32
+		missing  float64
+		changes  []func(*proto.RaidSimRequest)
+		want     bool
+	}{
+		{&proto.ConsumesSpec{DefensivePotId: superHealingPotion}, superHealingPotion, 2499, nil, false},
+		{&proto.ConsumesSpec{DefensivePotId: superHealingPotion}, superHealingPotion, 2500, nil, true},
+		{&proto.ConsumesSpec{DefensivePotId: superHealingPotion}, superHealingPotion, 0, []func(*proto.RaidSimRequest){threshold}, true},
+		{&proto.ConsumesSpec{ConjuredId: masterHealthstone}, masterHealthstone, 2495, nil, false},
+		{&proto.ConsumesSpec{ConjuredId: masterHealthstone}, masterHealthstone, 2496, nil, true},
+		{&proto.ConsumesSpec{ResourcePotId: superRejuvenationPotion}, superRejuvenationPotion, 0, nil, true},
+	} {
+		sim, mage := consumer(t, proto.Profession_ProfessionUnknown, tc.consumes, tc.changes...)
+		mage.SpendMana(sim, mage.CurrentMana(), mage.NewManaMetrics(core.ActionID{SpellID: 1}))
+		mage.RemoveHealth(sim, tc.missing)
+		if got := mage.GetInitialMajorCooldown(core.ActionID{ItemID: tc.itemID}).ShouldActivate(sim, mage); got != tc.want {
+			t.Errorf("%d with %.0f health missing would be used on its own: %v, want %v", tc.itemID, tc.missing, got, tc.want)
+		}
+	}
+}
+
+// What only absorbs or raises armor is used on its own by whom a target attacks. A cast by name works for anyone.
+func TestDefensivePotionsWaitForATank(t *testing.T) {
+	tank := func(request *proto.RaidSimRequest) {
+		request.Raid.Tanks = []*proto.UnitReference{{Type: proto.UnitReference_Player, Index: 0}}
+	}
+	for _, itemID := range []int32{majorFireProtectionPotion, ironshieldPotion} {
+		consumes := &proto.ConsumesSpec{DefensivePotId: itemID}
+		sim, mage := consumer(t, proto.Profession_ProfessionUnknown, consumes)
+		if mage.GetInitialMajorCooldown(core.ActionID{ItemID: itemID}).ShouldActivate(sim, mage) {
+			t.Errorf("a mage nobody attacks would drink %d on its own", itemID)
+		}
+		use(t, sim, mage, itemID)
+		sim, mage = consumer(t, proto.Profession_ProfessionUnknown, consumes, tank)
+		if !mage.GetInitialMajorCooldown(core.ActionID{ItemID: itemID}).ShouldActivate(sim, mage) {
+			t.Errorf("a tank would not drink %d on its own", itemID)
 		}
 	}
 }

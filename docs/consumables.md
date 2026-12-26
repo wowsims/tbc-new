@@ -104,9 +104,12 @@ Flame Cap 22788, and Consecrated Sharpening Stone 23122, whose spell states 108 
 enchantment state 100.
 
 **Potions and conjured items.** Each picked one is a major cooldown, held back until its whole restore of mana or energy
-fits. The other potions and conjured items a request lists are spells a rotation can cast by name. The three potion
-picks each have a placeholder for the rotation: Resource, Defensive and Offensive Potion. The older Potion placeholder
-means the picked potion: the offensive one, else the resource one, else the defensive one (`placeholderPotionID`).
+fits. One that only heals waits until the missing health takes its largest heal, or for a tank's HP % for defensive
+cooldowns where that is set. One that only absorbs or raises a defensive stat is used by a tank alone, one a target
+attacks. On anyone else both would hold back the mana potion or mana gem that shares their cooldown. The other potions
+and conjured items a request lists are spells a rotation can cast by name. The three potion picks each have a
+placeholder for the rotation: Resource, Defensive and Offensive Potion. The older Potion placeholder means the picked
+potion: the offensive one, else the resource one, else the defensive one (`placeholderPotionID`).
 
 **Cooldowns.** `consumableCooldownsOf` takes the item row's own cooldown and the category it shares, and the spell row's
 where the item states -1 or none. Potions share category 4, conjured items and the mage's mana gems category 1153,
