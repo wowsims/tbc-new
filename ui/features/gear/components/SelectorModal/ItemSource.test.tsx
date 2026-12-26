@@ -293,6 +293,34 @@ describe('ItemSource', () => {
 		expect(queryByTestId('item-source-more')).toBeNull();
 	});
 
+	describe('trainers', () => {
+		const trainer = (npcId: number, npcName: string, faction = Faction.Unknown) => ({
+			source: { oneofKind: 'trainer' as const, trainer: { npcId, npcName, zoneId: 0, faction, spellId: 27899 } },
+		});
+		const johan = trainer(18753, 'Johan Barnes', Faction.Alliance);
+		const felannia = trainer(18773, 'Felannia', Faction.Horde);
+		const show = (sources: Item['sources'], faction?: Faction) => render(<ItemSource item={{ id: 0, sources }} sim={sim()} faction={faction} />);
+
+		it('names the one trainer and links to its page', () => {
+			const { getByRole } = show([johan]);
+
+			expect(getByRole('link').textContent).toBe('common.sources.trainerJohan Barnes');
+			expect(getByRole('link').getAttribute('href')).toBe(ActionId.makeNpcUrl(18753));
+		});
+
+		it('reads several trainers as one source linked to the list on the spell page, uncounted', () => {
+			const { getByRole, queryByRole, container } = show([johan, felannia]);
+
+			expect(container.textContent).toBe('common.sources.trainers');
+			expect(getByRole('link').getAttribute('href')).toBe(`${ActionId.makeSpellUrl(27899)}#taught-by-npc`);
+			expect(queryByRole('button')).toBeNull();
+		});
+
+		it('names the one trainer of the character side', () => {
+			expect(show([johan, felannia], Faction.Horde).container.textContent).toBe('common.sources.trainerFelannia');
+		});
+	});
+
 	describe('the other sources', () => {
 		const drop = (npcId: number) => ({ source: { oneofKind: 'drop', drop: { zoneId: 28, npcId, difficulty: 0, otherName: '', category: '' } } }) as const;
 		const quest = { source: { oneofKind: 'quest', quest: { id: 7, name: 'Bounty', faction: 0, zoneId: 0 } } } as const;

@@ -57,6 +57,19 @@ export const SoldBy: Story = {
 	args: { item: withSource({ oneofKind: 'soldBy', soldBy: { npcId: 18525, npcName: "G'eras", zoneId: 3703, faction: Faction.Unknown } }) },
 };
 
+export const Trainers: Story = {
+	args: {
+		item: {
+			id: 0,
+			sources: [18753, 18773].map(npcId =>
+				UIItemSource.create({
+					source: { oneofKind: 'trainer', trainer: { npcId, npcName: 'Enchanting Trainer', zoneId: 3483, faction: Faction.Unknown, spellId: 27899 } },
+				}),
+			),
+		},
+	},
+};
+
 export const OwnFactionQuest: Story = {
 	args: {
 		item: makeUIItem({

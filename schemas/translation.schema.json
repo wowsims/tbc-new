@@ -319,6 +319,12 @@
 						"sold_by": {
 							"type": "string"
 						},
+						"trainer": {
+							"type": "string"
+						},
+						"trainers": {
+							"type": "string"
+						},
 						"reputation": {
 							"type": "string"
 						},
@@ -353,6 +359,8 @@
 						"crafting",
 						"quest",
 						"sold_by",
+						"trainer",
+						"trainers",
 						"reputation",
 						"pvp",
 						"arena_season",

@@ -151,6 +151,8 @@ const (
 	attHeroic         = "2" // The ids of a difficulty header, d(2, {...}).
 	attBothModes      = "102"
 
+	attEnchanting = 333 // The skill line of Enchanting, which a recipe requires (requireSkill).
+
 	attRemoved = "2"
 	// 2.5.4, the last patch of TBC Classic's first run. TBC Anniversary, which starts at 2.5.5, still has what it took
 	// out: players wear the Veteran's rings and pendants in its logs.
@@ -186,7 +188,8 @@ type attContext struct {
 	side         proto.Faction
 	zone         int32 // An instance's or a map's of attMapZones.
 	difficulties []proto.DungeonDifficulty
-	inItem       bool // Inside a container, or what another item turns into.
+	inItem       bool  // Inside a container, or what another item turns into.
+	npc          int32 // The NPC the entry is below, through the headers that sort what it teaches.
 }
 
 type attDrop struct {
@@ -211,8 +214,9 @@ type attItem struct {
 
 type attReader struct {
 	items         map[int32]*attItem
-	headers       map[int32]string // The names of the headers, from HeaderConstants.
-	seasons       map[int32]int32  // The arena season of each season's header.
+	trainers      map[int32]map[int32]proto.Faction // By spell, the NPCs that teach it and the side each is open to.
+	headers       map[int32]string                  // The names of the headers, from HeaderConstants.
+	seasons       map[int32]int32                   // The arena season of each season's header.
 	objects       map[string]luaValue
 	instanceZones map[int32]bool
 }
@@ -227,6 +231,7 @@ func parseAllTheThings(files map[string]string) (*attReader, error) {
 	}
 	r := &attReader{
 		items:         map[int32]*attItem{},
+		trainers:      map[int32]map[int32]proto.Faction{},
 		headers:       map[int32]string{},
 		seasons:       map[int32]int32{},
 		objects:       names["ObjectNames"].fields,
@@ -335,6 +340,10 @@ func (r *attReader) walk(value luaValue, ctx attContext) error {
 		if season, ok := r.seasons[id]; ok {
 			ctx.season = season
 		}
+	case "flt":
+		if creatures := attCreatures(table); len(creatures) > 0 {
+			ctx.creatures = creatures
+		}
 	case "x":
 		ctx.tbc = args[0].text == attBurningCrusade
 	case "m":
@@ -358,14 +367,28 @@ func (r *attReader) walk(value luaValue, ctx attContext) error {
 		}
 	case "n", "e", "o", "q":
 		ctx.kind, ctx.id, ctx.creatures = value.text, id, attCreatures(table)
+		ctx.npc = 0
 		if value.text == "n" {
-			ctx.creatures = []int32{id}
+			ctx.creatures, ctx.npc = []int32{id}, id
 		}
 	case "qo": // A quest's objective holds the items the quest asks for.
 		return nil
 	case "i", "s":
 		r.addItem(id, table, ctx)
 		ctx.inItem = true
+	case "r": // r(spellID, {itemID=...}) is a recipe and r(spellID, {...}) what a trainer teaches. Enchants alone show either.
+		if luaID(table.fields["requireSkill"]) != attEnchanting {
+			return nil
+		}
+		if recipe := luaID(table.fields["itemID"]); recipe != 0 {
+			r.addItem(recipe, table, ctx)
+			ctx.inItem = true
+		} else if ctx.npc != 0 {
+			if r.trainers[id] == nil {
+				r.trainers[id] = map[int32]proto.Faction{}
+			}
+			r.trainers[id][ctx.npc] = ctx.side
+		}
 	}
 	return r.walkChildren(table, ctx)
 }
@@ -434,16 +457,18 @@ func (r *attReader) addItem(id int32, table luaValue, ctx attContext) {
 	}
 }
 
-// An item with more dropping NPCs than this takes one source in their place, since a list can run to dozens of mobs.
+// An item with more dropping NPCs than this takes one source in their place, since a list can run to dozens of mobs: a
+// world drop, or for up to this many instances one source each.
 const (
 	maxListedDrops   = 5
 	worldDropName    = "World Drop"
 	multipleNpcsName = "Multiple NPCs"
 )
 
-// The sources of every item, with the NPCs of the listed drops in Npcs. AllTheThings' TBC files name no NPC and no quest,
-// so those come from QuestieDB with the zone, and what it has no row for is left out. All PvP gear of level 70 is marked
-// as honor gear here: FillAllTheThingsSources has the names that tell the arena gear.
+// The sources of every item, with the NPCs of the listed drops in Npcs, and the trainers of each enchanting spell as an
+// enchant under trainersKey. AllTheThings' TBC files name no NPC and no quest, so those come from QuestieDB with the
+// zone, and what it has no row for is left out. All PvP gear of level 70 is marked as honor gear here:
+// FillAllTheThingsSources has the names that tell the arena gear.
 func (r *attReader) database(questie *questieReader) (*WowDatabase, error) {
 	db := NewWowDatabase()
 	for id, item := range r.items {
@@ -489,6 +514,24 @@ func (r *attReader) database(questie *questieReader) (*WowDatabase, error) {
 			db.Items[id] = &proto.UIItem{Id: id, Sources: sources}
 		}
 	}
+	for spellID, trainers := range r.trainers {
+		enchant := &proto.UIEnchant{SpellId: spellID}
+		for _, npcID := range slices.Sorted(maps.Keys(trainers)) {
+			npc, side, err := questie.readNpc(int(npcID))
+			if err != nil {
+				return nil, err
+			}
+			if npc == nil {
+				continue
+			}
+			enchant.Sources = append(enchant.Sources, &proto.UIItemSource{Source: &proto.UIItemSource_Trainer{Trainer: &proto.TrainerSource{
+				NpcId: npc.Id, NpcName: npc.Name, ZoneId: npc.ZoneId, Faction: cmp.Or(side, trainers[npcID]), SpellId: spellID,
+			}}})
+		}
+		if len(enchant.Sources) > 0 {
+			db.Enchants[trainersKey(spellID)] = enchant
+		}
+	}
 	return db, nil
 }
 
@@ -530,11 +573,12 @@ func (r *attReader) dropSources(db *WowDatabase, questie *questieReader, drops m
 			}
 			mobs[drop] = true
 		}
-		zones := map[int32]bool{}
+		zones, inWorld := map[int32]bool{}, false
 		for drop := range mobs {
 			zones[drop.zone] = true
+			inWorld = inWorld || !r.instanceZones[drop.zone]
 		}
-		if len(zones) > 1 {
+		if len(zones) > 1 && (inWorld || len(zones) > maxListedDrops) {
 			mobs = map[attDrop]bool{{name: worldDropName}: true}
 		}
 		placed = slices.SortedFunc(maps.Keys(mobs), order)

@@ -115,4 +115,20 @@ describe('itemSourceSearchNames', () => {
 		expect(itemSourceSearchNames(entry, noNpc)).toEqual(['shatari quartermaster']);
 		expect(matchesSearch("sha'tari", entry, noNpc)).toBe(true);
 	});
+
+	it('matches a trainer by its name', () => {
+		const entry = row({
+			item: item({
+				sources: [
+					{
+						source: {
+							oneofKind: 'trainer',
+							trainer: { npcId: 18753, npcName: 'Johan Barnes', zoneId: 3483, faction: Faction.Alliance, spellId: 27899 },
+						},
+					},
+				],
+			}),
+		});
+		expect(matchesSearch('johan', entry, noNpc)).toBe(true);
+	});
 });

@@ -205,6 +205,13 @@ var ItemDenyList = map[int32]struct{}{
 	34580: {}, // Battlemaster's Perseverence
 	35326: {}, // Battlemaster's Alacrity (duplicate of 35327)
 
+	// Weapons with swings of 6 and 8 seconds that no source gives. EP counts a weapon's average hit, so they would top the
+	// weapon lists.
+	32949: {}, // Unusually Slow Sword
+	32950: {}, // Unusually Slow Mace
+	32951: {}, // Unusually Slow Two-Hander
+	34039: {}, // Bow of Unusual Slowness
+
 	// Ahune items with the wrong ilvl
 	35494:  {}, // Shroud of Winter's Chill (ilvl 110)
 	35495:  {}, // The Frost Lord's War Cloak (ilvl 110)

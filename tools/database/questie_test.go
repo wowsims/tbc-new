@@ -240,15 +240,16 @@ func TestAddSourceZonesAndNpcs(t *testing.T) {
 		vendorSource(18525, "G'eras", 3703, 0),
 		dropSource(5, "", 28, 0), dropSource(0, worldDropName, 0, 0),
 	}}
+	from.Enchants[trainersKey(1)] = &proto.UIEnchant{SpellId: 1, Sources: []*proto.UIItemSource{trainerSource(18753, "Johan Barnes", 3483, 0, 1)}}
 	dropper := &proto.UINPC{Id: 5, Name: "Araj the Summoner", ZoneId: 28}
-	AddSourceZonesAndNpcs(db, from, map[int32]*proto.UINPC{5: dropper, 6: {Id: 6}}, map[int32]string{28: "Western Plaguelands", 1337: "Uldaman", 1517: "Uldaman", 3703: "Shattrath City"})
+	AddSourceZonesAndNpcs(db, from, map[int32]*proto.UINPC{5: dropper, 6: {Id: 6}}, map[int32]string{28: "Western Plaguelands", 1337: "Uldaman", 1517: "Uldaman", 3703: "Shattrath City", 3483: "Hellfire Peninsula"})
 
 	if db.Zones[1337] != held || held.Name != "Held Uldaman" {
 		t.Errorf("zone 1337 = %v, want the held row unchanged", db.Zones[1337])
 	}
-	if len(db.Zones) != 4 || db.Zones[1517].GetName() != "Uldaman" || db.Zones[3703].GetName() != "Shattrath City" ||
+	if len(db.Zones) != 5 || db.Zones[3483].GetName() != "Hellfire Peninsula" || db.Zones[1517].GetName() != "Uldaman" || db.Zones[3703].GetName() != "Shattrath City" ||
 		db.Zones[28].GetName() != "Western Plaguelands" {
-		t.Errorf("zones = %v, want the held row, Uldaman, Shattrath City and Western Plaguelands", db.Zones)
+		t.Errorf("zones = %v, want the held row, Uldaman, Shattrath City, Western Plaguelands and Hellfire Peninsula", db.Zones)
 	}
 	if want := (&proto.UINPC{Id: 18525, Name: "G'eras", ZoneId: 3703}); len(db.Npcs) != 2 || db.Npcs[5] != dropper || !googleProto.Equal(db.Npcs[18525], want) {
 		t.Errorf("npcs = %v, want %v and %v", db.Npcs, want, dropper)

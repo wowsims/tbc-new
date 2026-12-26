@@ -1,6 +1,6 @@
 ---
 name: wowsims-db-pipeline
-description: "Use when WoWSims TBC work runs or repairs the generators behind committed game files data: make db, make ptrdb, make spellstore, make spelldata-check, make go-to-ts, db2tool, gen_db and its -gen modes, gen_spelldata, base_stats_parser.py; the local tools/database/wowsims.db and which extraction wrote it; regenerating db.json, db.bin, leftover_db.json, the generated item and enchant effect files or the class spell tables; an item, gem or enchant that is missing from the gear picker or lands in leftover_db (ItemAllowList, EnchantAllowList, EnchantDenyList, the simmable filters); an item's bonus against creature types (the versus mob type fold, mob_types), its effect stats or bind type; an item's sources (drops, quests, reputation, crafting, vendors, arena and honor gear, world drops, tier tokens: AtlasLoot, QuestieDB, AllTheThings, source_versions.json); the numbered .sql overrides; or the Update Items workflow. Use it too when gen_db dies on a Field_ column, db.bin stays behind db.json, or a regeneration moves rows nobody asked for. Reading a spell row is wowsims-spell-store; class spell tables are wowsims-spells; item and consumable effects are wowsims-consumables-items; tests and .results are wowsims-testing."
+description: "Use when WoWSims TBC work runs or repairs the generators behind committed game files data: make db, make ptrdb, make spellstore, make spelldata-check, make go-to-ts, db2tool, gen_db and its -gen modes, gen_spelldata, base_stats_parser.py; the local tools/database/wowsims.db and which extraction wrote it; regenerating db.json, db.bin, leftover_db.json, the generated item and enchant effect files or the class spell tables; an item, gem or enchant that is missing from the gear picker or lands in leftover_db (ItemAllowList, EnchantAllowList, EnchantDenyList, the simmable filters); an item's bonus against creature types (the versus mob type fold, mob_types), its effect stats or bind type; an item's or an enchant's sources (drops, quests, reputation, crafting, vendors, trainers, arena and honor gear, world drops, tier tokens: AtlasLoot, QuestieDB, AllTheThings, source_versions.json); the numbered .sql overrides; or the Update Items workflow. Use it too when gen_db dies on a Field_ column, db.bin stays behind db.json, or a regeneration moves rows nobody asked for. Reading a spell row is wowsims-spell-store; class spell tables are wowsims-spells; item and consumable effects are wowsims-consumables-items; tests and .results are wowsims-testing."
 ---
 
 # wowsims-db-pipeline
@@ -33,6 +33,7 @@ on the parent tree first: it must leave `git status` clean. Text here follows `w
 | `assets/db_inputs/source_versions.json`        | the QuestieDB release and the AllTheThings commit the two files come from                       |
 | `tools/database/questie.go`                    | reads a QuestieDB release and adds its sources to the items                                     |
 | `tools/database/allthethings.go`               | reads an AllTheThings commit's TBC files, with the Lua reader in `allthethings_lua.go`          |
+| `tools/database/enchant_sources.go`            | an enchant's sources and level                                                                  |
 | `tools/database/overrides/tier_tokens.go`      | the tier tokens and the sets whose pieces they buy, by hand; `tools/database/tier_tokens.go`    |
 | `assets/database/db.json`, `db.bin`            | one `proto.UIDatabase` written twice by `gen_db`; the sim embeds the binary, the UI the JSON    |
 | `assets/database/leftover_db.json`, `.bin`     | the items, gems and enchants the simmable filters leave out, for import and the SIML catalog    |
@@ -123,6 +124,15 @@ this order:
   version that gives sources to under 90% of the items the file holds. `make db` does not run `-gen=sources`.
 - **A source's side** comes from the race mask of a quest or a reputation (`factionOfRaceMask`) and from QuestieDB's
   `friendlyToFaction` for a vendor. A mask that names both sides or none is `Unknown`, which opens to both.
+- **An enchant's sources are its own item's and its formulas', then its trainers** (`AddEnchantSources` in
+  `tools/database/enchant_sources.go`). `LoadAndWriteRawEnchants` collects the formulas, the items whose effect on the
+  enchant's spell has `TriggerType` 6, and the spells that put it on. An item takes its sources in the order an item in
+  the database does.
+- **The game files hold no trainers.** `parseAllTheThings` reads them from the recipes AllTheThings lists under a
+  trainer, and the formulas' sources from the recipes that name an item. It reads Enchanting's recipes alone. A
+  trainer's name, zone and side come from QuestieDB.
+- **An enchant's `lvl` is the highest item level of its item and its formulas.** The game files also hold an "Enchant"
+  scroll of item level 70 for nearly every enchant, which gives no level. An enchant only trainers teach has none.
 - **`leftover_db` gets QuestieDB's and AllTheThings' sources too**, and the zones and NPCs of both files go in `db.json`, where the UI looks
   them up.
 

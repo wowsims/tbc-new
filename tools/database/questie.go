@@ -341,8 +341,8 @@ func AppendQuestieSources(db, questie *WowDatabase, areaNames map[int32]string) 
 	}
 }
 
-// Adds the row of each zone and NPC the sources of from's items name that the UI database lacks. npcs has the rows of
-// the dropping NPCs.
+// Adds the row of each zone and NPC the sources of from's items and enchants name that the UI database lacks. npcs has
+// the rows of the dropping NPCs.
 func AddSourceZonesAndNpcs(db, from *WowDatabase, npcs map[int32]*proto.UINPC, areaNames map[int32]string) {
 	addZone := func(id int32) {
 		if _, ok := db.Zones[id]; id > 0 && !ok {
@@ -354,9 +354,10 @@ func AddSourceZonesAndNpcs(db, from *WowDatabase, npcs map[int32]*proto.UINPC, a
 			db.Npcs[npc.Id] = npc
 		}
 	}
-	for _, item := range from.Items {
-		for _, source := range item.Sources {
+	add := func(sources []*proto.UIItemSource) {
+		for _, source := range sources {
 			addZone(source.GetQuest().GetZoneId())
+			addZone(source.GetTrainer().GetZoneId())
 			if soldBy := source.GetSoldBy(); soldBy != nil {
 				addZone(soldBy.ZoneId)
 				addNpc(&proto.UINPC{Id: soldBy.NpcId, Name: soldBy.NpcName, ZoneId: soldBy.ZoneId})
@@ -366,6 +367,12 @@ func AddSourceZonesAndNpcs(db, from *WowDatabase, npcs map[int32]*proto.UINPC, a
 				addNpc(npcs[drop.NpcId])
 			}
 		}
+	}
+	for _, item := range from.Items {
+		add(item.Sources)
+	}
+	for _, enchant := range from.Enchants {
+		add(enchant.Sources)
 	}
 }
 

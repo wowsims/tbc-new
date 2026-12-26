@@ -249,10 +249,10 @@ describe('ItemList', () => {
 
 	it('lists enchants by EP, highest first, with the EP column and toggle, and no level column', () => {
 		const enchants = [
-			Enchant.create({ effectId: 1, name: 'Low' }),
-			Enchant.create({ effectId: 2, name: 'High' }),
-			Enchant.create({ effectId: 3, name: 'TieFirst' }),
-			Enchant.create({ effectId: 4, name: 'TieSecond' }),
+			Enchant.create({ effectId: 1, name: 'Low', lvl: 60 }),
+			Enchant.create({ effectId: 2, name: 'High', lvl: 20 }),
+			Enchant.create({ effectId: 3, name: 'TieFirst', lvl: 40 }),
+			Enchant.create({ effectId: 4, name: 'TieSecond', lvl: 40 }),
 		];
 		const eps: Record<number, number> = { 1: 5, 2: 90, 3: 30, 4: 30 };
 		const { container } = setup({
@@ -494,13 +494,13 @@ describe('ItemList', () => {
 		expect(labelFor(SelectorModalTabs.Enchants)).toContain('remove_enchant');
 		expect(labelFor(SelectorModalTabs.Gem3)).toContain('remove_gem');
 	});
-	it('gives the ilvl, source and compare columns to the items tab alone', () => {
+	it('gives the ilvl and compare columns to the items tab alone, and the source column to the items and enchants tabs', () => {
 		const { container, unmount } = setup();
 		expect(headers(container)).toEqual(['ilvl-label', 'item-label', 'source-label', 'ep-label', 'favorite-label', 'compare-label']);
 		unmount();
 
 		const enchants = setup({ label: SelectorModalTabs.Enchants });
-		expect(headers(enchants.container)).toEqual(['item-label', 'ep-label', 'favorite-label']);
+		expect(headers(enchants.container)).toEqual(['item-label', 'source-label', 'ep-label', 'favorite-label']);
 		enchants.unmount();
 
 		expect(headers(setup({ label: SelectorModalTabs.Gem1 }).container)).toEqual(['item-label', 'ep-label', 'favorite-label']);

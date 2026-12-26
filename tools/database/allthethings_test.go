@@ -66,7 +66,8 @@ func attTestFiles() map[string]string {
 			h(-375,{n(18525,{g={i(109,{cost={{"i",29434,10}}}),i(105,{cost=5})}})}),
 			d(1,{e(733,{npcID=26300,g={i(110,{g={i(111)}}),i(112,{u=1})}})}),
 			d(2,{e(733,{npcID=26300,g={i(110)}})}),
-			d(102,{o(184465,{g={i(113)}})}),
+			d(102,{o(184465,{g={i(113)}}),r(27984,{cr=26300,itemID=130,requireSkill=333})}),
+			flt(200,{crs={26300},g={r(25074,{itemID=133,requireSkill=333})}}),
 			h(-400,{g={i(114),i(115,{crs={18525,26300}})}})}})}})`),
 		"WorldDrops": attTestCategory("WorldDrops", `h(-399,{g={flt(4,{g={i(116,{OnUpdate=function(t) if t then t.g = {}; end end}),
 			i(117,{crs={18525,25977,26300,1,2,3}})}})}})`),
@@ -76,6 +77,9 @@ func attTestFiles() map[string]string {
 				h(-375,{n(25977,{r=1,g={i(119)}}),n(14354,{g={i(120)}})}),
 				h(-309,{q(9004,_.ResolveQuestData({qgs={18525},g={i(121),qo(1,{g={i(122)}})}})),q(9010,{r=1,g={i(121)}})}),
 				n(25977,{g={i(123)}}),
+				prof(333,{n(18525,{r=2,g={r(33996,{requireSkill=333}),h(-901,{g={r(27899,{requireSkill=333})}}),r(29550,{requireSkill=164})}}),
+					n(14354,{g={r(27899,{requireSkill=333})}})}),
+				h(-375,{n(18525,{g={r(27960,{itemID=131,requireSkill=333}),r(29551,{itemID=132,requireSkill=164})}})}),
 				h(-400,{g={i(124),i(117,{crs={25977}})}})}}),
 			h(-400,{g={i(126,{crs={18525,1,2,3,4,5}})}}),
 			h(-375,{n(12784,{r=1,g={i(125,{cost=1})}})})}})`),
@@ -141,7 +145,20 @@ func TestAllTheThingsSources(t *testing.T) {
 		123: {dropSource(25977, "", 3483, none)},
 		124: {dropSource(0, multipleNpcsName, 3483, none)},
 		125: {pvpSource(false, 0, proto.Faction_Horde)}, // Rank gear a quartermaster sells.
+		130: {dropSource(26300, "", 3845, normal), dropSource(26300, "", 3845, heroic)},
+		133: {dropSource(26300, "", 3845, normal)},
+		131: {vendorSource(18525, geras, 3703, proto.Faction_Unknown)}, // A formula. The plans 132 are another profession's.
 	})
+	trainers := map[int32][]*proto.UIItemSource{}
+	for _, enchant := range db.Enchants {
+		trainers[enchant.SpellId] = enchant.Sources
+	}
+	if want := map[int32][]*proto.UIItemSource{
+		33996: {trainerSource(18525, geras, 3703, proto.Faction_Alliance, 33996)},
+		27899: {trainerSource(18525, geras, 3703, proto.Faction_Alliance, 27899)}, // QuestieDB has no row for the second.
+	}; !reflect.DeepEqual(trainers, want) {
+		t.Errorf("trainers %v, want %v", trainers, want)
+	}
 	if got, want := slices.Sorted(maps.Keys(db.Npcs)), []int32{18525, 23872, 25977, 26300}; !slices.Equal(got, want) {
 		t.Errorf("NPCs %v, want the dropping %v", got, want)
 	}

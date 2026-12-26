@@ -59,9 +59,27 @@ export const EnchantsTab: Story = {
 		quality: ItemQuality.ItemQualityRare,
 		iconUrl: wowheadIconUrl('inv_misc_note_01'),
 		ilvl: undefined,
-		source: undefined,
+		source: (
+			<small>
+				Karazhan
+				<br />
+				Moroes
+			</small>
+		),
 		compare: undefined,
 		ep: { ep: 9.2, equippedEP: 12 },
+	},
+};
+
+export const EnchantWithoutSource: Story = {
+	args: {
+		name: 'Enchant Weapon - Major Spirit',
+		quality: ItemQuality.ItemQualityCommon,
+		iconUrl: wowheadIconUrl('trade_engraving'),
+		ilvl: undefined,
+		source: null,
+		compare: undefined,
+		ep: { ep: 24, equippedEP: 12 },
 	},
 };
 

@@ -193,6 +193,7 @@ message UIItemSource {
 		SoldBySource sold_by = 4;
 		RepSource rep = 5;
 		PvpSource pvp = 6;
+		TrainerSource trainer = 7;
 	}
 }
 message CraftedSource {
@@ -232,6 +233,15 @@ message PvpSource {
 	int32 season = 3;    // The arena season that brought it, 1 to 4; 0 is none.
 }
 
+// An NPC AllTheThings lists for an enchant's spell, with its QuestieDB name, zone and side.
+message TrainerSource {
+	int32 npc_id = 1;
+	string npc_name = 2;
+	int32 zone_id = 3;
+	Faction faction = 4; // The side the trainer teaches. Unknown is both.
+	int32 spell_id = 5;  // The spell the trainer teaches.
+}
+
 message UIEnchant {
 	// All enchants have an effect ID. Some also have an item ID, others have a spell ID,
 	// and yet others have both item and spell IDs. No single ID alone is enough to
@@ -258,6 +268,8 @@ message UIEnchant {
 	repeated Class class_allowlist = 11;
 	Profession required_profession = 12;
 	repeated ItemEffect enchant_effects = 14;
+	int32 lvl = 17;                     // The highest item level of the items that put the enchant on or teach it; 0 for one only a trainer teaches.
+	repeated UIItemSource sources = 19; // Of the items that put the enchant on or teach it, then the NPCs that teach it.
 }
 
 message UIGem {

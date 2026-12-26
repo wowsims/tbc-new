@@ -18,16 +18,17 @@ import type { ReactNode } from 'react';
 import { MoreSourcesPopover } from '../MoreSourcesPopover';
 
 export interface ItemSourceProps {
-	item: Item;
+	/** An enchant passes its own item's id and its sources. It has no faction restriction and no random suffix. */
+	item: Pick<Item, 'id' | 'sources'> & Partial<Pick<Item, 'factionRestriction' | 'randomSuffixOptions'>>;
 	sim: Sim;
-	/** The character's side, whose quests and vendors show. Omit it to show both sides'. */
+	/** The character's side, whose quests, vendors and trainers show. Omit it to show both sides'. */
 	faction?: Faction;
 }
 
 // The cell shows the first source by kind, whatever order the sources come in, and the list behind `+N` the rest in this order.
-const KIND_ORDER = ['crafted', 'drop', 'quest', 'rep', 'pvp', 'soldBy'] as const;
+const KIND_ORDER = ['crafted', 'drop', 'quest', 'rep', 'pvp', 'soldBy', 'trainer'] as const;
 
-const FactionIcon = ({ restriction }: { restriction: UIItem_FactionRestriction }) => {
+const FactionIcon = ({ restriction }: { restriction?: UIItem_FactionRestriction }) => {
 	if (restriction === UIItem_FactionRestriction.ALLIANCE_ONLY)
 		return <img src="/tbc/assets/img/alliance.png" className="ml-1" width="15" height="15" alt="" />;
 	if (restriction === UIItem_FactionRestriction.HORDE_ONLY) return <img src="/tbc/assets/img/horde.png" className="ml-1" width="15" height="15" alt="" />;
@@ -49,17 +50,29 @@ const SourceLink = ({ href, children }: { href: string; children: ReactNode }) =
 const isWorldDrop = ({ zoneId, otherName }: DropSource): boolean => !zoneId && !!otherName;
 
 // False for a source it cannot name: a quest with no name, or a drop in a zone the database lacks.
-const canShowSource = ({ source }: ItemSourceEntry, item: Item, sim: Sim): boolean => {
+const canShowSource = ({ source }: ItemSourceEntry, item: ItemSourceProps['item'], sim: Sim): boolean => {
 	if (source.oneofKind === 'quest') return !!source.quest.name;
 	if (source.oneofKind !== 'drop' || isWorldDrop(source.drop) || sim.db.getZone(source.drop.zoneId)) return true;
 	console.error('No zone found for item:', item);
 	return false;
 };
 
-// `reps` holds every reputation entry of the item, which read as one source.
-type SourceContext = Pick<ItemSourceProps, 'item' | 'sim'> & { reps: ItemSourceEntry[] };
+// `reps` holds every reputation entry of the item, which read as one source. `trainers` counts the trainers that show,
+// which read as one "Trainers" source when there are several.
+type SourceContext = Pick<ItemSourceProps, 'item' | 'sim'> & { reps: ItemSourceEntry[]; trainers: number };
 
-const renderSource = ({ source }: ItemSourceEntry, { item, sim, reps }: SourceContext): ReactNode => {
+// A vendor or a trainer, under what it does.
+const NpcSourceLink = ({ heading, npc }: { heading: string; npc: { npcId: number; npcName: string } }) => (
+	<SourceLink href={ActionId.makeNpcUrl(npc.npcId)}>
+		<span>
+			{heading}
+			<SourceBreak heading />
+			{npc.npcName}
+		</span>
+	</SourceLink>
+);
+
+const renderSource = ({ source }: ItemSourceEntry, { item, sim, reps, trainers }: SourceContext): ReactNode => {
 	switch (source.oneofKind) {
 		case 'crafted': {
 			const src = source.crafted;
@@ -150,18 +163,12 @@ const renderSource = ({ source }: ItemSourceEntry, { item, sim, reps }: SourceCo
 				</SourceLink>
 			);
 		}
-		case 'soldBy': {
-			const src = source.soldBy;
-			return (
-				<SourceLink href={ActionId.makeNpcUrl(src.npcId)}>
-					<span>
-						{i18n.t('common.sources.sold_by')}
-						<SourceBreak heading />
-						{src.npcName}
-					</span>
-				</SourceLink>
-			);
-		}
+		case 'soldBy':
+			return <NpcSourceLink heading={i18n.t('common.sources.sold_by')} npc={source.soldBy} />;
+		case 'trainer':
+			if (trainers > 1)
+				return <SourceLink href={`${ActionId.makeSpellUrl(source.trainer.spellId)}#taught-by-npc`}>{i18n.t('common.sources.trainers')}</SourceLink>;
+			return <NpcSourceLink heading={i18n.t('common.sources.trainer')} npc={source.trainer} />;
 		default:
 			return null;
 	}
@@ -191,6 +198,8 @@ const sourceFactionOf = ({ source }: ItemSourceEntry): Faction => {
 			return source.soldBy.faction;
 		case 'pvp':
 			return source.pvp.faction;
+		case 'trainer':
+			return source.trainer.faction;
 		default:
 			return Faction.Unknown;
 	}
@@ -207,9 +216,11 @@ const preferring = (entries: ItemSourceEntry[], keep: (entry: ItemSourceEntry) =
 	return kept.length ? kept : entries;
 };
 
+const isTrainer = (entry: ItemSourceEntry): boolean => entry.source.oneofKind === 'trainer';
+
 export const ItemSource = ({ item, sim, faction = Faction.Unknown }: ItemSourceProps): ReactNode => {
 	if (!item.sources?.length) {
-		if (item.randomSuffixOptions.length)
+		if (item.randomSuffixOptions?.length)
 			return <SourceLink href={`${ActionId.makeItemUrl(item.id)}#dropped-by`}>{i18n.t('common.sources.world_drop')}</SourceLink>;
 		return null;
 	}
@@ -219,10 +230,11 @@ export const ItemSource = ({ item, sim, faction = Faction.Unknown }: ItemSourceP
 	const named = KIND_ORDER.flatMap(kind => unique.filter(entry => entry.source.oneofKind === kind)).filter(entry => canShowSource(entry, item, sim));
 	const shown = preferring(named, entry => !isForOtherFaction(entry, faction));
 	const reps = shown.filter(entry => entry.source.oneofKind === 'rep');
-	const [first, ...others] = shown.filter(entry => entry.source.oneofKind !== 'rep' || entry === reps[0]);
+	const trainers = shown.filter(isTrainer);
+	const [first, ...others] = shown.filter(entry => (entry.source.oneofKind !== 'rep' || entry === reps[0]) && (!isTrainer(entry) || entry === trainers[0]));
 	if (!first) return null;
 
-	const context: SourceContext = { item, sim, reps };
+	const context: SourceContext = { item, sim, reps, trainers: trainers.length };
 	if (!others.length) return renderSource(first, context);
 
 	return (

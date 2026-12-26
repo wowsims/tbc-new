@@ -471,6 +471,7 @@ func ScanEnchantsTable(rows *sql.Rows) (dbc.Enchant, error) {
 	var spellEffectPointsString sql.NullString
 	var effectArgsString string
 	var spellItemEnchantmentFlags dbc.SpellItemEnchantmentFlags
+	var applySpellIds, recipeItemIds sql.NullString
 	err := rows.Scan(
 		&raw.EffectId,
 		&raw.Name,
@@ -490,6 +491,8 @@ func ScanEnchantsTable(rows *sql.Rows) (dbc.Enchant, error) {
 		&raw.RequiredProfession,
 		&raw.EffectName,
 		&spellItemEnchantmentFlags,
+		&applySpellIds,
+		&recipeItemIds,
 	)
 	if err != nil {
 		return raw, fmt.Errorf("scanning enchant data for effect ID %d: %w", raw.EffectId, err)
@@ -514,6 +517,15 @@ func ScanEnchantsTable(rows *sql.Rows) (dbc.Enchant, error) {
 	if err != nil {
 		return raw, fmt.Errorf("parsing effect args for enchant %d (%s): %w", raw.EffectId, effectArgsString, err)
 	}
+
+	if raw.ApplySpellIds, err = ParseRandomSuffixOptions(applySpellIds); err != nil {
+		return raw, fmt.Errorf("parsing apply spells for enchant %d: %w", raw.EffectId, err)
+	}
+	if raw.RecipeItemIds, err = ParseRandomSuffixOptions(recipeItemIds); err != nil {
+		return raw, fmt.Errorf("parsing recipes for enchant %d: %w", raw.EffectId, err)
+	}
+	slices.Sort(raw.ApplySpellIds)
+	slices.Sort(raw.RecipeItemIds)
 
 	// Almost all enchants have Enchanting as requirement,
 	// however Enchanting profession requirement is defined by the SOULBOUND flag
@@ -564,7 +576,10 @@ func LoadAndWriteRawEnchants(dbHelper *DBHelper, inputsDir string) ([]dbc.Enchan
 			COALESCE(isp.OverallQualityID, 1),
 			COALESCE(sla.SkillLine, 0) as RequiredProfession,
 			COALESCE(sie.Name_lang, ""),
-			COALESCE(sie.Flags, 0) AS SpellItemEnchantmentFlags
+			COALESCE(sie.Flags, 0) AS SpellItemEnchantmentFlags,
+			group_concat(DISTINCT se.SpellID) AS ApplySpellIds,
+			-- Trigger type 6 is a learn effect.
+			group_concat(DISTINCT CASE WHEN ie.TriggerType = 6 THEN ie.ParentItemID END) AS RecipeItemIds
 		FROM SpellEffect se
 			JOIN Spell s ON se.SpellID = s.ID
 			JOIN SpellName sn ON se.SpellID = sn.ID

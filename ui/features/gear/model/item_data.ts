@@ -33,11 +33,7 @@ export const itemsTabData = (player: Player<any>, gearData: GearData, items: Ite
 		};
 	});
 
-export const byEffectIdDescending = (itemA: Enchant, itemB: Enchant) => {
-	if (itemA.effectId > itemB.effectId) return -1;
-	if (itemA.effectId < itemB.effectId) return 1;
-	return 0;
-};
+export const byLvlDescending = (itemA: Enchant, itemB: Enchant) => itemB.lvl - itemA.lvl || itemB.effectId - itemA.effectId;
 
 // An enchant shows the item that puts it on, such as an armor kit, else its spell.
 export const enchantActionId = (enchant: Enchant): ActionId => (enchant.itemId ? ActionId.fromItemId(enchant.itemId) : ActionId.fromSpellId(enchant.spellId));
@@ -63,7 +59,7 @@ const enchantRow = (
 });
 
 export const enchantsTabData = (gearData: GearData, enchants: Enchant[]): ItemData<Enchant, string>[] =>
-	enchants.sort(byEffectIdDescending).map(enchant => enchantRow(enchant, (equippedItem, value) => equippedItem.withEnchant(value), gearData));
+	enchants.sort(byLvlDescending).map(enchant => enchantRow(enchant, (equippedItem, value) => equippedItem.withEnchant(value), gearData));
 
 export const gemsTabData = (gearData: GearData, gems: Gem[], socketIdx: number): ItemData<Gem, string>[] =>
 	gems.map(gem => ({

@@ -125,13 +125,27 @@ describe('ItemListRow', () => {
 		expect(container.querySelector('[data-testid="selector-modal-list-item-ilvl-container"]')?.textContent).toBe(shown);
 	});
 
-	it('renders the item source cell only on the items tab', () => {
-		const items = renderRow({ label: SelectorModalTabs.Items });
-		expect(items.container.querySelector('[data-testid="selector-modal-list-item-source-container"]')).not.toBeNull();
-
-		const enchants = renderRow({ label: SelectorModalTabs.Enchants });
-		expect(enchants.container.querySelector('[data-testid="selector-modal-list-item-source-container"]')).toBeNull();
+	it('renders the source cell on the items and enchants tabs alone', () => {
+		const sourceCell = '[data-testid="selector-modal-list-item-source-container"]';
+		expect(renderRow({ label: SelectorModalTabs.Items }).container.querySelector(sourceCell)).not.toBeNull();
+		expect(renderRow({ label: SelectorModalTabs.Enchants }).container.querySelector(sourceCell)).not.toBeNull();
+		expect(renderRow({ label: SelectorModalTabs.Gem1 }).container.querySelector(sourceCell)).toBeNull();
+		expect(renderRow({ label: SelectorModalTabs.RandomSuffixes }).container.querySelector(sourceCell)).toBeNull();
 	});
+
+	it('shows an enchant row the sources of the enchant, under its own item id', () => {
+		const enchant = Enchant.create({
+			effectId: 1900,
+			itemId: 16252,
+			sources: [{ source: { oneofKind: 'drop', drop: { zoneId: 28, npcId: 4494, difficulty: 0, otherName: '', category: '' } } }],
+		});
+		const { container } = renderRow({ label: SelectorModalTabs.Enchants, itemData: makeItemData({ id: 1900, item: enchant as unknown as ItemListType }) });
+		const marker = container.querySelector('[data-testid="item-source-marker"]');
+
+		expect(marker?.getAttribute('data-item-id')).toBe('16252');
+		expect(marker?.getAttribute('data-source-count')).toBe('1');
+	});
+
 	it('shows an item row the sources of the item itself', () => {
 		const item = { id: 7, ilvl: 0, sources: [{}, {}] } as unknown as Item;
 		const { container } = renderRow({ label: SelectorModalTabs.Items, itemData: makeItemData({ id: 7, item: item as unknown as ItemListType }) });

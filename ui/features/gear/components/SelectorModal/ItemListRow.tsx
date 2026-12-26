@@ -1,6 +1,6 @@
 import { addBulkItem, hasBulkItem, removeBulkItem } from '@features/bulk/model/gear/items';
 import { type Faction, type ItemQuality, ItemSpec } from '@generated/proto/common';
-import type { UIItem as Item } from '@generated/proto/ui';
+import type { UIEnchant as Enchant, UIItem as Item } from '@generated/proto/ui';
 import { useSimHost } from '@sim/context/SimHostContext';
 import { useActionId } from '@sim/hooks/useActionId';
 import { isIndividualSimHost } from '@sim/sim_host';
@@ -13,7 +13,7 @@ import { useStore } from 'zustand';
 
 import { trackEvent } from '../../../../tracking/utils';
 import { BEST_RANDOM_SUFFIX_INFO } from '../../item_notices';
-import { isGemTab } from '../../model/item_sort';
+import { isGemTab, tabHasLevel } from '../../model/item_sort';
 import type { ItemData, ItemListType } from '../../types';
 import { SelectorModalTabs } from '../../types';
 import { ItemNoticeIcon } from '../GearPicker/ItemNoticeIcon';
@@ -36,7 +36,7 @@ export interface ItemListRowViewProps extends RowActionsProps {
 	notice?: ReactNode;
 	/** The chips for the kinds of target the item's effects name. */
 	versus?: ReactNode;
-	/** The source column, the items tab's alone. */
+	/** The source column. The items and enchants tabs have one. */
 	source?: ReactNode;
 	/** Omitted for a slot the list computes no EP for. */
 	ep?: EpCellProps;
@@ -132,6 +132,9 @@ export const ItemListRow = ({
 	const isItemsTab = label === SelectorModalTabs.Items;
 	const isEnchantsTab = label === SelectorModalTabs.Enchants;
 	const item = isItemsTab ? (itemData.item as unknown as Item) : undefined;
+	const enchant = isEnchantsTab ? (itemData.item as unknown as Enchant) : undefined;
+	const level = tabHasLevel(label) ? itemData.ilvl || (item?.ilvl ?? 0) : undefined;
+	const sourceItem = item ?? (enchant && { id: enchant.itemId, sources: enchant.sources });
 	const hasRandomSuffix = !!item?.randomSuffixOptions?.length;
 
 	const batchPlayer = isIndividualSimHost(host) ? host.player : null;
@@ -153,7 +156,7 @@ export const ItemListRow = ({
 			nameDescription={itemData.nameDescription}
 			iconUrl={iconUrl}
 			href={href}
-			ilvl={item && (itemData.ilvl || item.ilvl)}
+			ilvl={level}
 			active={active}
 			onEquip={onEquip}
 			notice={
@@ -164,7 +167,7 @@ export const ItemListRow = ({
 				/>
 			}
 			versus={item && <VersusChips item={item} />}
-			source={item && <ItemSource item={item} sim={host.sim} faction={faction} />}
+			source={sourceItem && <ItemSource item={sourceItem} sim={host.sim} faction={faction} />}
 			ep={ep}
 			favourited={favourited}
 			favouriteTooltipId={favouriteTooltipId}

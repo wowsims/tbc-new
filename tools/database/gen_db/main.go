@@ -104,6 +104,7 @@ func main() {
 		questieDB       *database.WowDatabase
 		allTheThingsDB  *database.WowDatabase
 		areaNames       map[int32]string
+		enchantLevels   map[int32]int32
 	)
 	var g errgroup.Group
 	g.Go(func() error { _, err := database.LoadAndWriteRawRandomSuffixes(helper, inputsDir); return err })
@@ -133,6 +134,7 @@ func main() {
 	g.Go(func() (err error) { repSources, err = database.LoadRepItems(helper); return })
 	g.Go(func() (err error) { tierTokenPieces, err = database.LoadTierTokenPieces(helper); return })
 	g.Go(func() (err error) { areaNames, err = database.LoadZones(helper); return })
+	g.Go(func() (err error) { enchantLevels, err = database.LoadEnchantItemLevels(helper); return })
 	g.Go(func() error {
 		questieDB = database.ReadDatabaseFromJson(tools.ReadFile(fmt.Sprintf("%s/%s", inputsDir, database.QuestieFile)))
 		return nil
@@ -215,6 +217,13 @@ func main() {
 	db.MergeGems(database.GemOverrides)
 	db.MergeEnchants(database.EnchantOverrides)
 	ApplyGlobalFilters(db)
+	database.AddEnchantSources(db.Enchants, slices.Collect(maps.Values(instance.Enchants)), enchantLevels, database.ItemSourceInputs{
+		Crafted:      craftingSources,
+		Rep:          repSources,
+		Atlas:        atlaslootDB,
+		Questie:      questieDB,
+		AllTheThings: allTheThingsDB,
+	})
 	database.AddConsumableIcons(db, consumables, iconsMap)
 	leftovers := db.Clone()
 	ApplyNonSimmableFilters(leftovers)

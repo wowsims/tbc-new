@@ -22,6 +22,8 @@ export const itemSourceSearchNames = <T extends ItemListType>(itemData: ItemData
 				label = getNpcName(source.drop.npcId) || source.drop.otherName;
 			} else if (source.oneofKind === 'soldBy') {
 				label = source.soldBy.npcName;
+			} else if (source.oneofKind === 'trainer') {
+				label = source.trainer.npcName;
 			} else if (source.oneofKind === 'crafted') {
 				label = professionNames.get(source.crafted.profession);
 			} else if (source.oneofKind === 'quest') {

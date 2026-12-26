@@ -1,5 +1,5 @@
 import { ItemSlot } from '@generated/proto/common';
-import { UIItem as Item } from '@generated/proto/ui';
+import { UIEnchant as Enchant, UIItem as Item } from '@generated/proto/ui';
 import { SortDirection } from '@sim/constants/other';
 import { describe, expect, it } from 'vitest';
 
@@ -62,6 +62,11 @@ describe('sortItemIdxs', () => {
 			[3, 5],
 		]);
 		expect(sort(rows, { sortBy: ItemListSortBy.EP, computeEP: item => ep.get(item.id)! })).toEqual([1, 0, 2]);
+	});
+
+	it('sorts enchants by their level', () => {
+		const enchant = (effectId: number, lvl: number) => ({ item: Enchant.create({ effectId, lvl }), id: effectId }) as unknown as ItemData<Item>;
+		expect(sort([enchant(1, 0), enchant(2, 75), enchant(3, 60)])).toEqual([1, 2, 0]);
 	});
 
 	it('floats favourites above everything else', () => {

@@ -321,9 +321,8 @@ func isWeaponSpeedTerm(stat stats.UnitStat) bool {
 	return slices.ContainsFunc(weaponHands, func(hand weaponHand) bool { return stat == hand.averageHit || stat == hand.speed })
 }
 
-// The speeds level 70 weapons of the kind come in, in the item database, without the few of 6 and 8 seconds, the weapons
-// with caster or feral stats and the Gladiator's Painsaws, which are the ferals'. Wands and thrown weapons take the bow
-// range.
+// The speeds level 70 weapons of the kind come in, in the item database, without the weapons with caster or feral stats
+// and the Gladiator's Painsaws, which are the ferals'. Wands and thrown weapons take the bow range.
 func weaponSpeedRange(weapon *Item) (float64, float64) {
 	switch {
 	case weapon.RangedWeaponType != proto.RangedWeaponType_RangedWeaponTypeUnknown:

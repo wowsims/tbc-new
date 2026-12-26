@@ -3,7 +3,7 @@ import { SortDirection } from '@sim/constants/other';
 import { Button } from '@ui-kit/Button';
 import { Icon } from '@ui-kit/Icon';
 
-import { ItemListSortBy } from '../../model/item_sort';
+import { ItemListSortBy, tabHasLevel, tabHasSource } from '../../model/item_sort';
 import { getTranslatedTabLabel, SelectorModalTabs } from '../../types';
 import { columnHeaderLabel } from './utils';
 
@@ -27,7 +27,7 @@ export const ItemListHeaderRow = ({ label, ep, sortBy, sortDirection, onSort }: 
 	const epSortedLabel = sortedLabel(sortBy, sortDirection, ItemListSortBy.EP);
 	return (
 		<div className="mr-4 flex justify-between gap-4 px-2 text-md max-xl:mr-0 max-md:gap-2" data-testid="selector-modal-list-labels">
-			{isItemsTab && (
+			{tabHasLevel(label) && (
 				<h6 className="w-12 text-center select-none max-md:w-auto" data-testid="ilvl-label">
 					<Button variant="unstyled" className="text-inherit [font:inherit] focus-visible:focus-ring" onClick={() => onSort(ItemListSortBy.ILVL)}>
 						{i18n.t('gear_tab.gear_picker.table_headers.ilvl')}
@@ -38,7 +38,7 @@ export const ItemListHeaderRow = ({ label, ep, sortBy, sortDirection, onSort }: 
 			<h6 className="mr-2 flex-1" data-testid="item-label">
 				{columnHeaderLabel(label, getTranslatedTabLabel)}
 			</h6>
-			{isItemsTab && (
+			{tabHasSource(label) && (
 				<h6 className="w-64 max-md:hidden" data-testid="source-label">
 					{i18n.t('gear_tab.gear_picker.table_headers.source')}
 				</h6>
