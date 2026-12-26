@@ -13,11 +13,11 @@ func (rogue *Rogue) registerRupture() {
 	tick := ruptureRank.Periodic.(shared.SpellDataPeriodic)
 
 	rogue.Rupture = rogue.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: ruptureRank.SpellID},
+		SpellID:        ruptureRank.SpellID,
 		SpellSchool:    core.SpellSchoolPhysical,
 		DefenseType:    core.DefenseTypeMelee,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,
-		Flags:          core.SpellFlagMeleeMetrics | SpellFlagFinisher | core.SpellFlagAPL,
+		Flags:          core.SpellFlagMeleeMetrics | SpellFlagFinisher | core.SpellFlagAPL | core.SpellFlagBleed,
 		MetricSplits:   6,
 		ClassSpellMask: RogueSpellRupture,
 

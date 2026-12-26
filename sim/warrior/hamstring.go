@@ -10,7 +10,7 @@ var hamstringBaseDamage, _ = hamstringRank.Direct.Range()
 
 func (war *Warrior) registerHamstring() {
 	war.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: hamstringRank.SpellID},
+		SpellID:        hamstringRank.SpellID,
 		SpellSchool:    hamstringRank.SpellSchool,
 		DefenseType:    hamstringRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,

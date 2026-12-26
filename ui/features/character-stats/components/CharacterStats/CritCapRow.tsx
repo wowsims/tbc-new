@@ -1,74 +1,82 @@
+import type { MeleeCritCapInfo } from '@generated/proto/api';
 import i18n from '@i18n/config';
-import type { MeleeCritCapInfo } from '@sim/player/player';
-import { Button } from '@ui-kit/Button';
+import { NoticeIcon } from '@ui-kit/Notice';
 import { Skeleton } from '@ui-kit/Skeleton';
-import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
+import { TableCell, TableRow } from '@ui-kit/Table';
+import { Tooltip } from '@ui-kit/Tooltip';
+import { TooltipAnchor } from '@ui-kit/TooltipAnchor';
 import { useId } from 'react';
 
-import { TooltipRow } from './TooltipRow';
-import { critCapClass } from './utils/stat_display';
+import { CritCapTooltipBody } from './CritCapTooltipBody';
+import { critCapClass, critCapState, meleeCritCapDisplayString, twoDecimalPercent } from './utils/stat_display';
 
 export interface CritCapRowProps {
 	info: MeleeCritCapInfo;
-	text: string;
+	/** Given only for a dual wielder. A hand gets a line of its own once anything in the two tables differs. */
+	offHandInfo?: MeleeCritCapInfo;
 	pending?: boolean;
 }
 
-export const CritCapRow = ({ info, text, pending }: CritCapRowProps) => {
-	const id = useId();
+/** Equal but for rounding: each hand adds up its own mods, so equal sums can end a rounding step apart. */
+const sameTable = (a: MeleeCritCapInfo, b: MeleeCritCapInfo): boolean =>
+	(Object.keys(a) as (keyof MeleeCritCapInfo)[]).every(key => Math.abs(Number(a[key]) - Number(b[key])) < 1e-6);
+
+export const CritCapRow = ({ info, offHandInfo, pending }: CritCapRowProps) => {
+	const mainHandId = useId();
+	const offHandId = useId();
+	const hands: { info: MeleeCritCapInfo; id: string; hand: string; prefix?: string }[] =
+		offHandInfo && !sameTable(info, offHandInfo)
+			? [
+					{
+						info,
+						id: mainHandId,
+						hand: i18n.t('sidebar.character_stats.attack_table.main_hand'),
+						prefix: i18n.t('sidebar.character_stats.hands.main'),
+					},
+					{
+						info: offHandInfo,
+						id: offHandId,
+						hand: i18n.t('sidebar.character_stats.attack_table.off_hand'),
+						prefix: i18n.t('sidebar.character_stats.hands.off'),
+					},
+				]
+			: [{ info, id: mainHandId, hand: i18n.t(`sidebar.character_stats.attack_table.${offHandInfo ? 'both_hands' : 'main_hand'}`) }];
+	const overCap = hands.filter(({ info }) => critCapState(info.delta) === 'over_by');
 	return (
-		<tr data-testid="character-stats-table-row" className="ui-character-stats-row">
-			<td className="ui-character-stats-label">{i18n.t('sidebar.character_stats.melee_crit_cap')}</td>
-			<td className="ui-character-stats-value">
+		<TableRow testId="character-stats-table-row" className="ui-character-stats-row">
+			<TableCell className="ui-character-stats-label">
+				{i18n.t('sidebar.character_stats.melee_crit_cap')}
+				{overCap.length > 0 && !pending && (
+					<NoticeIcon level="warning" size="1x" label={i18n.t('common.list_picker.warnings')} className="ml-1">
+						{overCap.map(({ info, id, hand }) => (
+							<p key={id} className="last:mb-0">
+								{i18n.t('sidebar.character_stats.attack_table.over_cap', { amount: twoDecimalPercent(info.delta), hand })}
+							</p>
+						))}
+					</NoticeIcon>
+				)}
+			</TableCell>
+			<TableCell className="ui-character-stats-value">
 				{pending ? (
 					<Skeleton />
 				) : (
 					<>
 						<div className="ui-stat-value-link-container">
-							<Button
-								variant="unstyled"
-								data-testid="stat-value-link"
-								className={critCapClass(info.playerCritCapDelta)}
-								{...tooltipAnchorProps(id)}>
-								{`${text} `}
-							</Button>
+							{hands.map(({ info, id, prefix }) => (
+								<span key={id}>
+									{prefix && <span className="font-normal">{prefix} </span>}
+									<TooltipAnchor tooltipId={id} testId="stat-value-link" className={critCapClass(info.delta)}>
+										{meleeCritCapDisplayString(info.delta)}
+									</TooltipAnchor>
+								</span>
+							))}
 						</div>
-						<Tooltip
-							id={id}
-							content={
-								<div>
-									<TooltipRow label={i18n.t('sidebar.character_stats.attack_table.glancing')} value={`${info.glancing.toFixed(2)}%`} />
-									<TooltipRow label={i18n.t('sidebar.character_stats.attack_table.suppression')} value={`${info.suppression.toFixed(2)}%`} />
-									<TooltipRow
-										label={i18n.t('sidebar.character_stats.attack_table.to_hit_cap')}
-										value={`${info.remainingMeleeHitCap.toFixed(2)}%`}
-									/>
-									<TooltipRow
-										label={i18n.t('sidebar.character_stats.attack_table.to_exp_cap')}
-										value={`${info.remainingExpertiseCap.toFixed(2)}%`}
-									/>
-									<TooltipRow label={i18n.t('sidebar.character_stats.tooltip.debuffs')} value={`${info.debuffCrit.toFixed(2)}%`} />
-									{info.specSpecificOffset !== 0 && (
-										<TooltipRow
-											label={i18n.t('sidebar.character_stats.attack_table.spec_offsets')}
-											value={`${info.specSpecificOffset.toFixed(2)}%`}
-										/>
-									)}
-									<TooltipRow
-										label={i18n.t('sidebar.character_stats.attack_table.final_crit_cap')}
-										value={`${info.baseCritCap.toFixed(2)}%`}
-									/>
-									<hr />
-									<TooltipRow
-										label={i18n.t('sidebar.character_stats.attack_table.can_raise_by')}
-										value={`${(info.remainingExpertiseCap + info.remainingMeleeHitCap).toFixed(2)}%`}
-									/>
-								</div>
-							}
-						/>
+						{hands.map(({ info, id, hand }) => (
+							<Tooltip key={id} id={id} content={<CritCapTooltipBody info={info} hand={hand} />} />
+						))}
 					</>
 				)}
-			</td>
-		</tr>
+			</TableCell>
+		</TableRow>
 	);
 };

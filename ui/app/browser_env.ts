@@ -4,7 +4,7 @@ import type { Env } from '@sim/state/env';
 import { notifyStorageWrite } from '@ui-kit/hooks/useTypedLocalStorage';
 
 // The model layer writes through here, so announcing each write is what lets a React reader of the
-// same key see it. Without this the two doors into localStorage keep separate views of it.
+// same key see it.
 const notifyingStorage: Env['storage'] = {
 	getItem: key => window.localStorage.getItem(key),
 	setItem: (key, value) => {
@@ -35,7 +35,9 @@ export const browserEnv: Env = {
 			return window.location.hostname;
 		},
 		setHash(hash: string) {
-			window.location.hash = hash;
+			// An empty `location.hash` still leaves a bare `#` in the address.
+			if (hash === '') window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+			else window.location.hash = hash;
 		},
 	},
 	get hardwareConcurrency() {

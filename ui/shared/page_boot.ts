@@ -1,7 +1,4 @@
-import { Chart, registerables } from 'chart.js';
-
-Chart.register(...registerables);
-Chart.defaults.color = 'white';
+import './translated_text';
 
 if (history.scrollRestoration) {
 	history.scrollRestoration = 'manual';

@@ -4,21 +4,15 @@ import { describe, expect, it } from 'vitest';
 import { TooltipButton } from './TooltipButton';
 
 describe('TooltipButton', () => {
-	it('renders the vanilla button, with the extra classes the callers pass', () => {
-		render(<TooltipButton tooltip="What this does" className="ml-2" />);
-		const button = screen.getByRole('button');
-		expect(Array.from(button.classList).filter(name => name.startsWith('ui-'))).toEqual(['ui-button-link']);
-		expect(button.classList.contains('ml-2')).toBe(true);
-		for (const token of ['flex', 'items-center', 'justify-center']) expect(button.classList.contains(token)).toBe(true);
-		expect(button.getAttribute('data-testid')).toBe('tooltip-button');
-		expect(button.getAttribute('type')).toBe('button');
-		// `Icon` normalises the FA5 spelling `question-circle` into its FA6 name.
-		expect(button.querySelector('i')!.className).toContain('far fa-circle-question');
-	});
-
-	it('takes another glyph, which the vanilla component hardcodes', () => {
-		render(<TooltipButton tooltip="Warning" icon="triangle-exclamation" iconStyle="solid" />);
-		expect(screen.getByRole('button').querySelector('i')!.className).toContain('fas fa-triangle-exclamation');
+	it('takes its accessible name from a string tooltip, or from the label a rich tooltip comes with', () => {
+		render(
+			<>
+				<TooltipButton tooltip="What this does" />
+				<TooltipButton tooltip={<b>Rich</b>} label="Help" />
+			</>,
+		);
+		expect(screen.getByRole('button', { name: 'What this does' })).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Help' })).toBeTruthy();
 	});
 
 	it('shows its tooltip on hover and nothing before', () => {

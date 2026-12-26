@@ -1,7 +1,6 @@
+import { SidebarRegistry } from '@app/sidebar_registry';
 import { initBulk } from '@features/bulk/model/init';
 import { watchTargetDummies } from '@features/encounter/model/target_dummies';
-import { repairTargetInputs } from '@features/encounter/model/target_inputs';
-import { registerSetBonusNotices } from '@features/gear/item_notices';
 import { createLink } from '@features/import-export';
 import { ReforgeSidebarGroup } from '@features/reforge/components/ReforgePanel';
 import { createReforgeOptimizer, type ReforgeOptimizerModel, type ReforgeOptimizerOptions } from '@features/reforge/model/reforge_optimizer';
@@ -13,6 +12,8 @@ import type { ResultsPanelHandle } from '@features/results/model/results_panel_h
 import { WarningsRegistry } from '@features/results/model/warnings';
 import { applyEmptyAplRotation, applyIndividualDefaults } from '@features/settings/model/apply_defaults';
 import * as OtherInputs from '@features/settings/model/other_inputs';
+import { splitSavedSettingsOnce } from '@features/settings/model/settings_split';
+import { StatSweepAction } from '@features/stat-sweep/components/StatSweepAction';
 import { type ErrorOutcome, ErrorOutcomeType } from '@generated/proto/api';
 import { Spec, Stat } from '@generated/proto/common';
 import { IndividualSimSettings } from '@generated/proto/ui';
@@ -22,12 +23,14 @@ import { SimSettingCategories } from '@sim/constants/sim_settings';
 import { Player } from '@sim/player/player';
 import { Gear } from '@sim/proto/gear';
 import { SimResult } from '@sim/proto/sim_result';
+import { StatSweepSettings } from '@sim/settings/stat_sweep_settings';
 import { StatWeightActionSettings } from '@sim/settings/stat_weight_settings';
 import { RunSimOptions, Sim, SimError } from '@sim/sim';
 import type { IndividualSimHost, SimWarning } from '@sim/sim_host';
 import { RequestTypes } from '@sim/sim_signal_manager';
 import type { SpecDefinition } from '@sim/spec_config';
 import { IndividualSimUIConfig, itemSwapEnabledSpecs } from '@sim/spec_config';
+import { LinkImportPrompt } from '@sim/state/link_import_prompt';
 import { loadIndividualSettings, SETTINGS_STORAGE_SUFFIX, SHARED_SAVED_ENCOUNTER_STORAGE_KEY } from '@sim/state/persistence';
 import { applyIndividualSimSettings, IndividualSimSerializationContext, individualSimSettingsToProto } from '@sim/state/serialization';
 import { SimRunKind } from '@sim/state/sim_store';
@@ -38,17 +41,17 @@ import {
 	SAVED_SETTINGS_STORAGE_KEY,
 	SAVED_TALENTS_STORAGE_KEY,
 	specStorageKey,
+	STAT_SWEEP_SETTINGS_STORAGE_KEY,
 	STAT_WEIGHT_SETTINGS_STORAGE_KEY,
 } from '@sim/state/storage_keys';
 import { subscribeAll, subscribeReforgeChange, subscribeSimChange } from '@sim/state/subscriptions';
 import { getEnumValues } from '@sim/utils/collections';
 import { isDevMode } from '@sim/utils/env';
 import { WorkerProgressCallback } from '@sim/workers/worker_pool';
-import { SidebarRegistry } from '@ui-kit/sidebar_registry';
 import { toastManager } from '@ui-kit/Toast';
 import { createElement } from 'react';
 
-import { reportSimCrash } from './crash_report';
+import { noticeRepeatedCrashes, reportSimCrash } from './crash_report';
 import { CrashReportOpener } from './crash_report_opener';
 import { updateIndividualProtoVersion } from './proto_version';
 import { PRESET_FILTER_STORAGE_KEY } from './storage_keys';
@@ -81,16 +84,16 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 	readonly resultsPanel = new ResultsPanelStore();
 	readonly warnings = new WarningsRegistry();
 
-	readonly simActionsContainer: HTMLElement;
-	readonly simTabContentsContainer: HTMLElement;
 	readonly sidebar = new SidebarRegistry();
 
 	readonly player: Player<SpecType>;
 	readonly individualConfig: IndividualSimUIConfig<SpecType>;
 	readonly statWeightActionSettings: StatWeightActionSettings;
+	readonly statSweepSettings: StatSweepSettings;
 
 	readonly raidSimResultsManager: SimResultsManager;
 	readonly crashReport = new CrashReportOpener();
+	readonly linkImport = new LinkImportPrompt();
 	readonly resultChannel = new ResultChannel();
 
 	private serializationContext(): IndividualSimSerializationContext {
@@ -114,14 +117,13 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 		this.simDisabled = this.disabled || launchStatus === LaunchStatus.GearPlanner;
 
 		this.sim.crashEmitter.on((error: SimError) => this.handleCrash(error));
-
-		this.simActionsContainer = dom.sidebarActions;
-		this.simTabContentsContainer = dom.main;
+		this.sim.workerCrashEmitter.on(noticeRepeatedCrashes());
 
 		this.player = player;
 		this.individualConfig = this.applyDefaultConfigOptions(config);
 		this.raidSimResultsManager = new SimResultsManager(this.sim);
 		this.statWeightActionSettings = new StatWeightActionSettings(this.player, this.getStorageKey(STAT_WEIGHT_SETTINGS_STORAGE_KEY));
+		this.statSweepSettings = new StatSweepSettings(this.player, this.getStorageKey(STAT_SWEEP_SETTINGS_STORAGE_KEY));
 
 		if ((config.itemSwapSlots || []).length > 0 && !itemSwapEnabledSpecs.includes(player.getSpec())) {
 			itemSwapEnabledSpecs.push(player.getSpec());
@@ -133,7 +135,6 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 		// This needs to go before all the UI components so that gear loading is the
 		// first callback invoked from waitForInit().
 		this.sim.waitForInit().then(() => {
-			registerSetBonusNotices(this.sim.db);
 			this.loadSettings();
 
 			// Gear planners never simulate, so the healing-sim disclaimer does not apply to them.
@@ -150,10 +151,11 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 		});
 
 		this.sim.waitForInit().then(() => {
-			repairTargetInputs(this.sim.encounter);
+			this.sim.encounter.repairTargetInputs();
 			watchTargetDummies(this.player, this.sim);
 		});
 
+		splitSavedSettingsOnce(this);
 		initBulk(this);
 
 		// Declarative behaviour slots. These run last, after every model the React tree
@@ -168,8 +170,6 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 			this.reforger = createReforgeOptimizer(this.sim, this.player, {
 				...this.reforgeOptions,
 				defaults: this.individualConfig.defaults,
-				// Omitting this leaves the solver un-weighted, and the gem-optimizer/ep-stats probe
-				// is the only thing that notices.
 				epStats: this.individualConfig.epStats,
 			});
 			this.sidebar.add({
@@ -177,6 +177,7 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 				render: () => createElement(ReforgeSidebarGroup, { model: this.reforger!, options: this.reforgeOptions ?? undefined }),
 			});
 		}
+		this.sidebar.add({ id: 'stat-sweep', powerTool: true, render: () => createElement(StatSweepAction, { settings: this.statSweepSettings }) });
 		for (const derived of config.derivedSettings || []) {
 			derived.apply(this.player, this.sim);
 			derived.subscribe(this.player, this.sim)(() => derived.apply(this.player, this.sim));
@@ -187,7 +188,7 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 		return this.resultsPanel;
 	}
 
-	// `config` and `individualConfig` are the same object; `SimHost` only narrows what features see of it.
+	// The same object as `individualConfig`. `SimHost` only narrows what features see of it.
 	get config(): IndividualSimUIConfig<SpecType> {
 		return this.individualConfig;
 	}
@@ -212,13 +213,15 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 			variant: 'info',
 			body: i18n.t('sim.notifications.sim_cancelled'),
 		});
-		this.resultsViewer.hideAll();
+		// A stopped run leaves the last result and its reference in place, so the panel shows them again.
+		if (this.raidSimResultsManager.getData().current) this.resultsViewer.showResult();
+		else this.resultsViewer.hideAll();
 	}
 
 	async runIndividualSim(onProgress: WorkerProgressCallback, options: RunSimOptions = {}) {
 		this.resultsViewer.setPending();
 		try {
-			const result = await this.sim.runs.start(SimRunKind.IndividualSim, () => this.sim.runSim({ ...options, onProgress, raw: false }));
+			const result = await this.sim.runs.start(SimRunKind.IndividualSim, () => this.sim.runSim({ ...options, precision: true, onProgress, raw: false }));
 			this.notifyIfCancelled(result);
 			return result;
 		} catch (e) {
@@ -261,11 +264,9 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 	applyDefaultConfigOptions(config: IndividualSimUIConfig<SpecType>): IndividualSimUIConfig<SpecType> {
 		const epStats = [...config.epStats, ...config.includeBuffDebuffInputs];
 		const hasAttackPowerScaling = epStats.includes(Stat.StatAttackPower);
-		const hasSpellDamageScaling = epStats.includes(Stat.StatSpellDamage);
 
 		config.otherInputs.inputs = [
 			...(hasAttackPowerScaling ? [OtherInputs.ExposeWeaknessHunterAgility, OtherInputs.ExposeWeaknessUptime] : []),
-			...(hasSpellDamageScaling ? [OtherInputs.ShadowPriestDPS] : []),
 			// Every page with an Input Delay or a Channel Clip Delay also takes its slowest one, which makes it a range.
 			...config.otherInputs.inputs.flatMap(input =>
 				input === OtherInputs.InputDelay
@@ -290,6 +291,8 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 			player: this.player,
 			autosaveSubscribe,
 			statWeightSettings: this.statWeightActionSettings,
+			statSweepSettings: this.statSweepSettings,
+			linkImport: this.linkImport,
 		});
 	}
 
@@ -297,8 +300,8 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 		applyEmptyAplRotation(this.player);
 	}
 
-	static updateProtoVersion(settingsProto: IndividualSimSettings) {
-		updateIndividualProtoVersion(settingsProto);
+	static updateProtoVersion(settingsProto: IndividualSimSettings, quiet?: boolean) {
+		updateIndividualProtoVersion(settingsProto, quiet);
 	}
 
 	applyDefaults() {
@@ -309,20 +312,23 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 		return individualSimSettingsToProto(this.serializationContext(), exportCategories);
 	}
 
-	toLink(): string {
+	toLink(): Promise<string> {
 		return createLink(this);
 	}
 
-	fromProto(settings: IndividualSimSettings, includeCategories?: Array<SimSettingCategories>) {
+	fromProto(settings: IndividualSimSettings, includeCategories?: Array<SimSettingCategories>, quiet?: boolean) {
 		// Before `applyIndividualSimSettings`, which runs the shared migrations and then stamps the
 		// proto as current — after which the TBC-only converter would never see an old payload.
-		SimHostObject.updateProtoVersion(settings);
+		SimHostObject.updateProtoVersion(settings, quiet);
 		// A gear planner hides the encounter settings, so the default target applied by `applyDefaults`
 		// stays whatever the saved settings or the link carried: stats and the gem optimizer always
-		// have a full environment to build, without a second ComputeStats to put it back.
+		// have a full environment to build.
 		const categories = this.simDisabled
 			? (includeCategories?.length ? includeCategories : ALL_SETTING_CATEGORIES).filter(category => category !== SimSettingCategories.Encounter)
 			: includeCategories;
+		// A gear planner's import of the encounter alone loads nothing, where the empty list it leaves would read as every
+		// category.
+		if (includeCategories?.length && !categories?.length) return;
 		applyIndividualSimSettings(this.serializationContext(), settings, categories);
 	}
 

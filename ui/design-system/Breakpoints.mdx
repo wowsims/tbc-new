@@ -1,0 +1,13 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { TokenTable } from './components/TokenTable';
+import { ViewportReadout } from './components/ViewportReadout';
+
+<Meta title="Design System/Breakpoints" />
+
+# Breakpoints
+
+Tokens from `ui/styles/theme/breakpoints.css`, which resets Tailwind's defaults. All are px, so none depends on the root font size. At `fhd` the root font size also goes from 14px to 16px. `max-<name>:` is the below-breakpoint form.
+
+<ViewportReadout />
+
+<TokenTable prefix="breakpoint" />

@@ -1,8 +1,7 @@
-import { SimHostProvider } from '@sim/context/SimHostContext';
 import { PlayerSpecs } from '@sim/player/specs/index';
-import { fakeHost, mockSubscriptions } from '@sim/testing';
-import { render } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { renderWithHost } from '@testing/react';
+import { mockSubscriptions } from '@testing/sim/subscriptions';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { SimResultData } from '../../model/result_data';
 import { ToplineResults } from './ToplineResults';
@@ -12,10 +11,6 @@ vi.mock('@sim/state/subscriptions', async () => mockSubscriptions());
 let result: SimResultData | null = null;
 
 vi.mock('../../hooks/useSimResult', () => ({ useSimResult: () => result }));
-
-const host = fakeHost({
-	sim: { getShowDamageMetrics: () => true, getShowThreatMetrics: () => true, getShowHealingMetrics: () => true } as never,
-});
 
 const dist = (avg: number, stdev = 0) => ({ avg, stdev });
 
@@ -39,35 +34,21 @@ const resultFor = (spec: unknown) =>
 			],
 			getRaidIndexedActionMetrics: () => [],
 			getTargets: () => [],
-			request: { encounter: { useHealth: false } },
 			result: { avgIterationDuration: 300 },
 			encounterMetrics: { durationSeconds: 300 },
 		},
 		filter: {},
 	}) as never;
 
-beforeEach(() => {
-	result = null;
-});
-
-const mount = () => render(<SimHostProvider host={host}>{<ToplineResults />}</SimHostProvider>);
+const mount = () =>
+	renderWithHost(<ToplineResults />, { sim: { getShowDamageMetrics: () => true, getShowThreatMetrics: () => true, getShowHealingMetrics: () => true } });
 
 describe('ToplineResults', () => {
-	it('renders an empty root before the first run', () => {
-		const { container } = mount();
-		const root = container.querySelector('[data-testid="topline-results-root"]')!;
-
-		expect(root).toBeTruthy();
-		expect(root.children).toHaveLength(0);
-	});
-
-	it('renders the one-row table once a result arrives', () => {
+	it('renders the topline metrics once a result arrives', () => {
 		result = resultFor(PlayerSpecs.Mage);
 		const { container } = mount();
 
-		expect(container.querySelectorAll('[data-testid="topline-results-root"] > table[data-testid="metrics-table"]')).toHaveLength(1);
-		expect(container.querySelectorAll('[data-testid="topline-results-root"] > *')).toHaveLength(1);
-		expect([...container.querySelectorAll('th')].map(cell => cell.getAttribute('data-metric'))).toEqual([
+		expect([...container.querySelectorAll('[data-testid="topline-metric"]')].map(unit => unit.getAttribute('data-metric'))).toEqual([
 			'dps',
 			'tps',
 			'dtps',
@@ -79,10 +60,10 @@ describe('ToplineResults', () => {
 		]);
 	});
 
-	it('drops the out-of-mana column for a class with no mana bar', () => {
+	it('drops the out-of-mana metric for a class with no mana bar', () => {
 		result = resultFor(PlayerSpecs.DpsWarrior);
 		const { container } = mount();
 
-		expect([...container.querySelectorAll('th')].map(cell => cell.getAttribute('data-metric'))).not.toContain('oom');
+		expect([...container.querySelectorAll('[data-testid="topline-metric"]')].map(unit => unit.getAttribute('data-metric'))).not.toContain('oom');
 	});
 });

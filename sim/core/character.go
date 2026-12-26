@@ -10,6 +10,7 @@ import (
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
 	"google.golang.org/protobuf/encoding/protowire"
+	googleProto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )
 
@@ -65,8 +66,8 @@ type Character struct {
 	bonusOHDps     float64
 	bonusRangedDps float64
 
-	// Flat damage that weapon stones add to every weapon.
-	weaponDamageBonus float64
+	// The flat damage the weapon stones worn add to every weapon.
+	weaponStoneDamage float64
 
 	professions [2]proto.Profession
 
@@ -97,23 +98,21 @@ func NewCharacter(party *Party, partyIndex int, player *proto.Player) Character 
 	}
 
 	character := Character{
-		Unit: Unit{
-			Type:        PlayerUnit,
-			Index:       int32(party.Index*5 + partyIndex),
-			Level:       CharacterLevel,
-			auraTracker: newAuraTracker(),
-			PseudoStats: stats.NewPseudoStats(),
-			Metrics:     NewUnitMetrics(),
+		Type:        PlayerUnit,
+		Index:       int32(party.Index*5 + partyIndex),
+		Level:       CharacterLevel,
+		auraTracker: newAuraTracker(),
+		PseudoStats: stats.NewPseudoStats(),
+		Metrics:     NewUnitMetrics(),
 
-			StatDependencyManager: stats.NewStatDependencyManager(),
+		StatDependencyManager: stats.NewStatDependencyManager(),
 
-			ReactionTime:            time.Duration(max(player.ReactionTimeMs, 10)) * time.Millisecond,
-			reactionTimeMax:         time.Duration(player.ReactionTimeMaxMs) * time.Millisecond,
-			ChannelClipDelay:        max(0, time.Duration(player.ChannelClipDelayMs)*time.Millisecond),
-			channelClipDelayMax:     time.Duration(player.ChannelClipDelayMaxMs) * time.Millisecond,
-			StartDistanceFromTarget: player.DistanceFromTarget,
-			DistanceFromTarget:      player.DistanceFromTarget,
-		},
+		ReactionTime:            time.Duration(max(player.ReactionTimeMs, 10)) * time.Millisecond,
+		reactionTimeMax:         time.Duration(player.ReactionTimeMaxMs) * time.Millisecond,
+		ChannelClipDelay:        max(0, time.Duration(player.ChannelClipDelayMs)*time.Millisecond),
+		channelClipDelayMax:     time.Duration(player.ChannelClipDelayMaxMs) * time.Millisecond,
+		StartDistanceFromTarget: player.DistanceFromTarget,
+		DistanceFromTarget:      player.DistanceFromTarget,
 
 		Name:  player.Name,
 		Race:  player.Race,
@@ -139,7 +138,7 @@ func NewCharacter(party *Party, partyIndex int, player *proto.Player) Character 
 
 	character.Consumables = &proto.ConsumesSpec{}
 	if player.Consumables != nil {
-		character.Consumables = player.Consumables
+		character.Consumables = MigrateConsumes(player)
 	}
 
 	character.baseStats = BaseStats[BaseStatsKey{Race: character.Race, Class: character.Class}]
@@ -349,7 +348,9 @@ func (character *Character) applyItemEffects(agent Agent) {
 	character.Equipment.applyItemEffects(agent, registeredItemEffects, registeredItemEnchantEffects, true)
 
 	if character.ItemSwap.IsEnabled() {
-		character.ItemSwap.unEquippedItems.applyItemEffects(agent, registeredItemEffects, registeredItemEnchantEffects, false)
+		character.registerSwapOnly(func() {
+			character.ItemSwap.unEquippedItems.applyItemEffects(agent, registeredItemEffects, registeredItemEnchantEffects, false)
+		})
 	}
 }
 
@@ -374,6 +375,11 @@ func (character *Character) AddPartyBuffs(partyBuffs *proto.PartyBuffs) {
 func (character *Character) initialize(agent Agent) {
 	character.majorCooldownManager.initialize(character)
 	character.ItemSwap.initialize(character)
+	character.Env.RegisterPostFinalizeEffect(func() {
+		for slot := range character.Equipment {
+			character.addItemMobTypeStats(&character.Equipment[slot], 1)
+		}
+	})
 
 	character.rotationAction = &PendingAction{
 		Priority: ActionPriorityGCD,
@@ -470,7 +476,7 @@ func (character *Character) Finalize() {
 	character.majorCooldownManager.finalize()
 }
 
-func (character *Character) FillPlayerStats(playerStats *proto.PlayerStats) {
+func (character *Character) FillPlayerStats(playerStats *proto.PlayerStats, debuffs *proto.Debuffs) {
 	if playerStats == nil {
 		return
 	}
@@ -480,6 +486,12 @@ func (character *Character) FillPlayerStats(playerStats *proto.PlayerStats) {
 		Stats:       character.GetStats().ToProtoArray(),
 		PseudoStats: character.GetPseudoStatsProto(),
 		ApiVersion:  GetCurrentProtoVersion(),
+	}
+	playerStats.MobTypeBonuses = character.mobTypeBonusesProto()
+	playerStats.VersusEffects = character.versusEffectsProto()
+	playerStats.MeleeCritCap = character.meleeCritCapProto(character.AutoAttacks.MHAuto(), debuffs)
+	if character.AutoAttacks.IsDualWielding {
+		playerStats.OffHandMeleeCritCap = character.meleeCritCapProto(character.AutoAttacks.OHAuto(), debuffs)
 	}
 
 	character.clearBuildPhaseAuras(CharacterBuildPhaseAll)
@@ -580,7 +592,7 @@ func (character *Character) GetRangedWeapon() *Item {
 
 // The flat damage that weapon stones add to each of the character's weapons.
 func (character *Character) WeaponStoneDamage() float64 {
-	return character.weaponDamageBonus
+	return character.weaponStoneDamage
 }
 
 func (character *Character) HasRangedWeapon() bool {
@@ -611,7 +623,7 @@ func (character *Character) getCurrentProcMaskForWeaponEnchant(effectID int32) P
 
 func (character *Character) getCurrentProcMaskForWeaponTempEnchant(effectID int32) ProcMask {
 	return character.getCurrentProcMaskFor(func(weapon *Item) bool {
-		return weapon.TempEnchant == effectID
+		return weapon.HasTempEnchant(effectID)
 	})
 }
 
@@ -725,9 +737,6 @@ func (character *Character) GetOffensiveTrinketCD() *Timer {
 func (character *Character) GetConjuredCD() *Timer {
 	return character.GetOrInitSpellCategoryTimer(30)
 }
-func (character *Character) GetPotionCD() *Timer {
-	return character.GetOrInitSpellCategoryTimer(4)
-}
 
 func (character *Character) AddStatProcBuff(effectID int32, procAura *StatBuffAura, isEnchant bool, eligibleSlots []proto.ItemSlot) {
 	hasEquippedCheck := Ternary(isEnchant, character.Equipment.containsEnchantInSlots, character.Equipment.containsItemInSlots)
@@ -749,6 +758,9 @@ func (character *Character) GetMatchingItemProcAuras(statTypesToMatch []stats.St
 
 // Uses proto reflection to set fields in a talents proto (e.g. MageTalents,
 // WarriorTalents) based on a talentsStr.
+//
+// A digit above the talent's talent_max_rank is capped there, and any digit above 0 takes a
+// one-point talent.
 func FillTalentsProto(data protoreflect.Message, talentsStr string, treeSizes [3]int) {
 	treeStrs := strings.Split(talentsStr, "-")
 	fieldDescriptors := data.Descriptor().Fields()
@@ -763,9 +775,13 @@ func FillTalentsProto(data protoreflect.Message, talentsStr string, treeSizes [3
 				panic(fmt.Sprintf("Couldn't find proto field for talent #%d, full string: %s", talentOffset, talentsStr))
 			}
 			if fd.Kind() == protoreflect.BoolKind {
-				data.Set(fd, protoreflect.ValueOfBool(talentVal == 1))
+				data.Set(fd, protoreflect.ValueOfBool(talentVal >= 1))
 			} else { // Int32Kind
-				data.Set(fd, protoreflect.ValueOfInt32(int32(talentVal)))
+				rank := int32(talentVal)
+				if maxRank := googleProto.GetExtension(fd.Options(), proto.E_TalentMaxRank).(int32); maxRank > 0 {
+					rank = min(rank, maxRank)
+				}
+				data.Set(fd, protoreflect.ValueOfInt32(rank))
 			}
 		}
 		offset += treeSizes[treeIdx]

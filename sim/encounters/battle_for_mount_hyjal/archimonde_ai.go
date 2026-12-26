@@ -108,7 +108,7 @@ func (ai *ArchimondeAI) registerFear(fearDurationSeconds float64) {
 	if fearDuration > 0 {
 		ai.FearAuras = ai.BossUnit.NewAllyAuraArray(func(allyUnit *core.Unit) *core.Aura {
 			return allyUnit.RegisterFearAura(
-				fmt.Sprintf("Fear (%s)", archimondeName),
+				fmt.Sprintf("Fear (%s)", archimondeName)+ai.BossUnit.Label,
 				core.ActionID{SpellID: archimondeFearSpellID},
 				fearDuration,
 			)
@@ -116,7 +116,7 @@ func (ai *ArchimondeAI) registerFear(fearDurationSeconds float64) {
 	}
 
 	ai.Fear = ai.BossUnit.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: archimondeFearSpellID},
+		SpellID:     archimondeFearSpellID,
 		SpellSchool: core.SpellSchoolShadow,
 		ProcMask:    core.ProcMaskEmpty,
 		Flags:       core.SpellFlagAPL,

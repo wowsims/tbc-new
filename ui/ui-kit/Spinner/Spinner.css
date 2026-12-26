@@ -1,12 +1,45 @@
 @layer components {
+	/* The ring turns inside a box that stands still. A turning box reaches past its own edges, and in the last row of a
+	   scrolling list that flashes the scroll bar. */
 	.ui-spinner {
-		@apply animate-spin border-spinner-track border-t-spinner;
-		@apply h-(--loader-height,120px) w-(--loader-width,120px);
-		border-width: calc(var(--loader-width, 120px) / 7.5);
-	}
+		--spinner-size: --spacing(12);
+		--spinner-width: max(1px, calc(var(--spinner-size) / 12));
 
-	.ui-spinner-sm {
-		@apply h-(--loader-height,60px) w-(--loader-width,60px);
-		border-width: calc(var(--loader-width, 60px) / 7.5);
+		inline-size: var(--spinner-size);
+		block-size: var(--spinner-size);
+		overflow: clip;
+
+		&::before {
+			@apply block size-full animate-spin rounded-full border-spinner-track border-t-spinner;
+
+			border-width: var(--spinner-width);
+			content: '';
+		}
+
+		&[data-size='xs'] {
+			--spinner-size: 1em;
+		}
+
+		&[data-size='sm'] {
+			--spinner-size: --spacing(6);
+		}
+
+		&[data-size='lg'] {
+			--spinner-size: --spacing(24);
+		}
+
+		&[data-tone='strong'] {
+			--spinner-width: max(2px, calc(var(--spinner-size) / 6));
+
+			&::before {
+				@apply border-t-spinner-strong;
+			}
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			&::before {
+				animation-duration: 2s;
+			}
+		}
 	}
 }

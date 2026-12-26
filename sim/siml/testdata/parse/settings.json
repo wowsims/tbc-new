@@ -1,0 +1,46 @@
+{
+	"tanks": [
+		{
+			"type": "Player"
+		},
+		{
+			"type": "Target",
+			"index": 1
+		},
+		{
+			"type": "Pet",
+			"index": 1,
+			"owner": {
+				"type": "Player"
+			}
+		}
+	],
+	"player": {
+		"name": "Main",
+		"race": "RaceUndead",
+		"class": "ClassWarlock",
+		"warlock": {
+			"options": {
+				"classOptions": {
+					"summon": "Imp",
+					"sacrificeSummon": true,
+					"armor": "DemonArmor",
+					"curseOptions": "Recklessness"
+				}
+			}
+		},
+		"profession1": "Tailoring",
+		"profession2": "Enchanting",
+		"reactionTimeMs": 100,
+		"channelClipDelayMs": 50,
+		"inFrontOfTarget": true,
+		"distanceFromTarget": 20.5,
+		"darkIntentUptime": 0.9,
+		"challengeMode": true,
+		"healingModel": {
+			"hps": 1200,
+			"cadenceSeconds": 2,
+			"burstWindow": 4
+		}
+	}
+}

@@ -151,11 +151,6 @@ export default defineSpec<Spec.SpecProtectionWarrior>({
 	itemSwapSlots: [ItemSlot.ItemSlotTrinket1, ItemSlot.ItemSlotTrinket2, ItemSlot.ItemSlotMainHand, ItemSlot.ItemSlotOffHand],
 	defaultBuild: Presets.MAGTHERIDON_PRESET_BUILD,
 
-	encounterPicker: {
-		// Whether to include 'Execute DuratFion (%)' in the 'Encounter' section of the settings tab.
-		showExecuteProportion: false,
-	},
-
 	presets: {
 		epWeights: [Presets.P1_EP_PRESET],
 		// Preset talents that the user can quickly select.

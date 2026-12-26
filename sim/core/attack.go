@@ -17,6 +17,7 @@ type ReplaceMHSwing func(sim *Simulation, mhSwingSpell *Spell) *Spell
 type Weapon struct {
 	BaseDamageMin        float64
 	BaseDamageMax        float64
+	StoneDamage          float64 // The flat damage of the wearer's weapon stones, on top of the base damage.
 	AttackPowerPerDPS    float64
 	SwingSpeed           float64
 	NormalizedSwingSpeed float64
@@ -29,7 +30,7 @@ func (weapon *Weapon) DPS() float64 {
 	if weapon.SwingSpeed == 0 {
 		return 0
 	}
-	return (weapon.BaseDamageMin + weapon.BaseDamageMax) / 2.0 / weapon.SwingSpeed
+	return weapon.AverageDamage() / weapon.SwingSpeed
 }
 
 func newWeaponFromUnarmed() Weapon {
@@ -73,7 +74,7 @@ func getWeaponMinRange(item *Item) float64 {
 	return 0
 }
 
-func newWeaponFromItem(item *Item, bonusDps float64, bonusDamage float64) Weapon {
+func newWeaponFromItem(item *Item, bonusDps float64) Weapon {
 	normalizedWeaponSpeed := 2.4
 	if item.WeaponType == proto.WeaponType_WeaponTypeDagger {
 		normalizedWeaponSpeed = 1.7
@@ -84,8 +85,8 @@ func newWeaponFromItem(item *Item, bonusDps float64, bonusDamage float64) Weapon
 	}
 
 	return Weapon{
-		BaseDamageMin:        item.WeaponDamageMin + item.Enchant.WeaponDamage + bonusDamage + bonusDps*item.SwingSpeed,
-		BaseDamageMax:        item.WeaponDamageMax + item.Enchant.WeaponDamage + bonusDamage + bonusDps*item.SwingSpeed,
+		BaseDamageMin:        item.WeaponDamageMin + item.Enchant.WeaponDamage + bonusDps*item.SwingSpeed,
+		BaseDamageMax:        item.WeaponDamageMax + item.Enchant.WeaponDamage + bonusDps*item.SwingSpeed,
 		SwingSpeed:           item.SwingSpeed,
 		NormalizedSwingSpeed: normalizedWeaponSpeed,
 		AttackPowerPerDPS:    DefaultAttackPowerPerDPS,
@@ -97,7 +98,7 @@ func newWeaponFromItem(item *Item, bonusDps float64, bonusDamage float64) Weapon
 // Returns weapon stats using the main hand equipped weapon.
 func (character *Character) WeaponFromMainHand() Weapon {
 	if weapon := character.GetMHWeapon(); weapon != nil {
-		return newWeaponFromItem(weapon, character.PseudoStats.BonusMHDps, character.weaponDamageBonus)
+		return newWeaponFromItem(weapon, character.PseudoStats.BonusMHDps)
 	} else {
 		return newWeaponFromUnarmed()
 	}
@@ -106,7 +107,7 @@ func (character *Character) WeaponFromMainHand() Weapon {
 // Returns weapon stats using the off-hand equipped weapon.
 func (character *Character) WeaponFromOffHand() Weapon {
 	if weapon := character.GetOHWeapon(); weapon != nil {
-		return newWeaponFromItem(weapon, character.PseudoStats.BonusOHDps, character.weaponDamageBonus)
+		return newWeaponFromItem(weapon, character.PseudoStats.BonusOHDps)
 	} else {
 		return Weapon{}
 	}
@@ -115,7 +116,7 @@ func (character *Character) WeaponFromOffHand() Weapon {
 // Returns weapon stats using the ranged equipped weapon.
 func (character *Character) WeaponFromRanged() Weapon {
 	if weapon := character.GetRangedWeapon(); weapon != nil {
-		return newWeaponFromItem(weapon, character.PseudoStats.BonusRangedDps, character.weaponDamageBonus)
+		return newWeaponFromItem(weapon, character.PseudoStats.BonusRangedDps)
 	} else {
 		return Weapon{}
 	}
@@ -139,11 +140,11 @@ func (weapon *Weapon) EnemyWeaponDamage(sim *Simulation, attackPower float64, da
 }
 
 func (weapon *Weapon) BaseDamage(sim *Simulation) float64 {
-	return weapon.BaseDamageMin + (weapon.BaseDamageMax-weapon.BaseDamageMin)*sim.RandomFloat("Weapon Base Damage")
+	return weapon.BaseDamageMin + (weapon.BaseDamageMax-weapon.BaseDamageMin)*sim.RandomFloat("Weapon Base Damage") + weapon.StoneDamage
 }
 
 func (weapon *Weapon) AverageDamage() float64 {
-	return (weapon.BaseDamageMin + weapon.BaseDamageMax) / 2
+	return (weapon.BaseDamageMin+weapon.BaseDamageMax)/2 + weapon.StoneDamage
 }
 
 func (weapon *Weapon) CalculateWeaponDamage(sim *Simulation, attackPower float64) float64 {
@@ -179,6 +180,17 @@ func (unit *Unit) RangedWeaponDamage(sim *Simulation, attackPower float64) float
 	return unit.AutoAttacks.ranged.CalculateWeaponDamage(sim, attackPower)
 }
 
+// The damage a point of attack power adds to the weapon damage helpers above.
+func (unit *Unit) MHWeaponDamagePerAttackPower() float64 {
+	return unit.AutoAttacks.mh.SwingSpeed / unit.AutoAttacks.mh.AttackPowerPerDPS
+}
+func (unit *Unit) MHNormalizedWeaponDamagePerAttackPower() float64 {
+	return unit.AutoAttacks.mh.NormalizedSwingSpeed / unit.AutoAttacks.mh.AttackPowerPerDPS
+}
+func (unit *Unit) OHNormalizedWeaponDamagePerAttackPower() float64 {
+	return 0.5 * unit.AutoAttacks.oh.NormalizedSwingSpeed / unit.AutoAttacks.oh.AttackPowerPerDPS
+}
+
 type MeleeDamageCalculator func(attackPower float64, bonusWeaponDamage float64) float64
 
 // Returns whether this hit effect is associated with the main-hand weapon.
@@ -206,6 +218,7 @@ func (aa *AutoAttacks) MH() *Weapon {
 }
 
 func (aa *AutoAttacks) SetMH(weapon Weapon) {
+	weapon.StoneDamage = aa.character.weaponStoneDamage
 	aa.mh.setWeapon(weapon)
 }
 
@@ -214,6 +227,7 @@ func (aa *AutoAttacks) OH() *Weapon {
 }
 
 func (aa *AutoAttacks) SetOH(weapon Weapon) {
+	weapon.StoneDamage = aa.character.weaponStoneDamage
 	aa.oh.setWeapon(weapon)
 }
 
@@ -222,6 +236,7 @@ func (aa *AutoAttacks) Ranged() *Weapon {
 }
 
 func (aa *AutoAttacks) SetRanged(weapon Weapon) {
+	weapon.StoneDamage = aa.character.weaponStoneDamage
 	aa.ranged.Weapon = weapon
 	// The weapon taken off or put on may change the haste.
 	aa.ranged.updateSwingDuration(aa.ranged.unit.TotalRangedHasteMultiplier())
@@ -377,10 +392,10 @@ func (wa *WeaponAttack) swing(sim *Simulation) time.Duration {
 
 	// Capture how late this swing is vs. when it would have been ready in an
 	// uncontested rotation, then advance naturalReadyAt for the next cycle.
-	// Clamped to >=0 because PauseMelee / haste re-scheduling can in principle
-	// produce a negative diff.
+	// Clamped to >=0 because parry haste can bring a swing in before its uncontested time.
 	wa.pendingSwingDelay = max(0, sim.CurrentTime-wa.naturalReadyAt)
 	wa.naturalReadyAt = wa.swingAt
+	wa.logSwingDelay(sim, attackSpell)
 
 	attackSpell.Cast(sim, wa.unit.CurrentTarget)
 
@@ -389,6 +404,19 @@ func (wa *WeaponAttack) swing(sim *Simulation) time.Duration {
 	}
 
 	return wa.swingAt
+}
+
+// logSwingDelay logs how late a player's melee swing went off against an uncontested rotation, for the
+// timeline's delay band. It names the spell the swing casts, so a queued Heroic Strike or Raptor Strike
+// carries the delay too. Under 1ms is rounding and stays silent. Auto Shot logs its own delay when its
+// windup starts.
+func (wa *WeaponAttack) logSwingDelay(sim *Simulation, spell *Spell) {
+	if sim.Log == nil || wa.unit.Type != PlayerUnit || wa.pendingSwingDelay <= time.Millisecond || wa == &wa.unit.AutoAttacks.ranged {
+		return
+	}
+	if readyAt := sim.CurrentTime - wa.pendingSwingDelay; readyAt > 0 {
+		wa.unit.Log(sim, "%s delayed by %s, was ready at %s", spell.ActionID, wa.pendingSwingDelay, readyAt)
+	}
 }
 
 func (wa *WeaponAttack) updateSwingDuration(curSwingSpeed float64) {
@@ -470,7 +498,7 @@ func (unit *Unit) EnableAutoAttacks(agent Agent, options AutoAttackOptions) {
 	}
 
 	unit.AutoAttacks.mh.config = SpellConfig{
-		ActionID:    ActionID{OtherID: proto.OtherAction_OtherActionAttack, Tag: 1},
+		OtherID: proto.OtherAction_OtherActionAttack, Tag: 1,
 		SpellSchool: options.MainHand.GetSpellSchool(),
 		DefenseType: DefenseTypeMelee,
 		ProcMask:    Ternary(options.ProcMask == ProcMaskUnknown, ProcMaskMeleeMHAuto, options.ProcMask),
@@ -495,7 +523,7 @@ func (unit *Unit) EnableAutoAttacks(agent Agent, options AutoAttackOptions) {
 	}
 
 	unit.AutoAttacks.oh.config = SpellConfig{
-		ActionID:    ActionID{OtherID: proto.OtherAction_OtherActionAttack, Tag: 2},
+		OtherID: proto.OtherAction_OtherActionAttack, Tag: 2,
 		SpellSchool: options.OffHand.GetSpellSchool(),
 		DefenseType: DefenseTypeMelee,
 		ProcMask:    Ternary(options.ProcMask == ProcMaskUnknown, ProcMaskMeleeOHAuto, options.ProcMask),
@@ -515,7 +543,7 @@ func (unit *Unit) EnableAutoAttacks(agent Agent, options AutoAttackOptions) {
 	}
 
 	unit.AutoAttacks.ranged.config = SpellConfig{
-		ActionID:     ActionID{OtherID: proto.OtherAction_OtherActionShoot},
+		OtherID:      proto.OtherAction_OtherActionShoot,
 		SpellSchool:  options.Ranged.GetSpellSchool(),
 		DefenseType:  DefenseTypeRanged,
 		ProcMask:     Ternary(options.ProcMask == ProcMaskUnknown, ProcMaskRangedAuto, options.ProcMask),
@@ -626,9 +654,7 @@ func (aa *AutoAttacks) reset(_ *Simulation) {
 		aa.mh.naturalReadyAt = 0
 
 		if aa.IsDualWielding {
-			aa.oh.updateSwingDuration(aa.oh.unit.TotalMeleeHasteMultiplier())
-			aa.oh.previousSwing = -aa.OffhandSwingSpeed()
-			aa.oh.swingAt = DurationFromSeconds(aa.oh.SwingSpeed / 2)
+			aa.resetOffHandSwing()
 		}
 
 	}
@@ -642,6 +668,14 @@ func (aa *AutoAttacks) reset(_ *Simulation) {
 		aa.ranged.swingAt = 0
 		aa.ranged.naturalReadyAt = 0
 	}
+}
+
+// The off hand opens half its weapon speed into the fight, a full swing after its last one.
+func (aa *AutoAttacks) resetOffHandSwing() {
+	aa.oh.updateSwingDuration(aa.oh.unit.TotalMeleeHasteMultiplier())
+	aa.oh.previousSwing = -aa.OffhandSwingSpeed()
+	aa.oh.swingAt = DurationFromSeconds(aa.oh.SwingSpeed / 2)
+	aa.oh.naturalReadyAt = aa.oh.swingAt
 }
 
 func (aa *AutoAttacks) startPull(sim *Simulation) {
@@ -667,9 +701,6 @@ func (aa *AutoAttacks) startPull(sim *Simulation) {
 			if aa.oh.IsInRange() {
 				aa.oh.enabled = true
 				aa.oh.addWeaponAttack(sim, aa.oh.unit.TotalMeleeHasteMultiplier())
-			}
-			if aa.oh.swingAt == NeverExpires {
-				aa.oh.swingAt = DurationFromSeconds(aa.oh.curSwingSpeed / 2)
 			}
 		}
 
@@ -882,23 +913,27 @@ func (aa *AutoAttacks) UpdateSwingTimers(sim *Simulation) {
 		oldSwingSpeed := aa.mh.curSwingSpeed
 		aa.mh.updateSwingDuration(aa.mh.unit.TotalMeleeHasteMultiplier())
 		f := oldSwingSpeed / aa.mh.curSwingSpeed
-
-		if remainingSwingTime := aa.mh.swingAt - sim.CurrentTime; remainingSwingTime > 0 {
-			aa.mh.swingAt = sim.CurrentTime + time.Duration(float64(remainingSwingTime)*f)
-		}
-
-		sim.rescheduleWeaponAttack(aa.mh.swingAt)
+		aa.mh.rescaleSwing(sim, f)
 
 		if aa.IsDualWielding && aa.oh.enabled {
 			aa.oh.updateSwingDuration(aa.oh.unit.TotalMeleeHasteMultiplier())
-
-			if remainingSwingTime := aa.oh.swingAt - sim.CurrentTime; remainingSwingTime > 0 {
-				aa.oh.swingAt = sim.CurrentTime + time.Duration(float64(remainingSwingTime)*f)
-			}
-
-			sim.rescheduleWeaponAttack(aa.oh.swingAt)
+			aa.oh.rescaleSwing(sim, f)
 		}
 	}
+}
+
+// Stretches what is left of the running swing by the attack speed factor f. The uncontested ready time
+// stretches with it, so a haste change does not count as a swing delay.
+func (wa *WeaponAttack) rescaleSwing(sim *Simulation, f float64) {
+	rescale := func(at time.Duration) time.Duration {
+		if remaining := at - sim.CurrentTime; remaining > 0 {
+			return sim.CurrentTime + time.Duration(float64(remaining)*f)
+		}
+		return at
+	}
+	wa.swingAt = rescale(wa.swingAt)
+	wa.naturalReadyAt = rescale(wa.naturalReadyAt)
+	sim.rescheduleWeaponAttack(wa.swingAt)
 }
 
 // Desyncs the offhand swing

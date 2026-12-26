@@ -11,7 +11,7 @@ sed -n '/^export interface SimState {/,/^}/p' ui/sim/state/sim_store.ts
 
 There is exactly one store per page: `Sim.store`, built by `createSimStore()` and wrapped in
 `subscribeWithSelector`. It is UI-free _and_ browser-free (see the `no-restricted-globals` ban in
-`layers.md`), which is what lets `tools/state-snapshots` construct the whole model in node.
+`layers.md`), which is what lets the developer-local tools/state-snapshots harness construct the whole model in node.
 
 ## Slices and who owns them
 
@@ -19,19 +19,19 @@ There is exactly one store per page: `Sim.store`, built by `createSimStore()` an
 | ----------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `ui`                    | `Sim`                              | show\* flags, language, `wasmConcurrency` — presentation                                            |
 | `sim`                   | `Sim`                              | iterations, phase, faction, `fixedRngSeed`, filters, `lastUsedRngSeed(+version)`, `metadataVersion` |
-| `encounter`             | `Encounter`                        | duration, execute proportions, `useHealth`, `targets` (replace-on-write)                            |
+| `encounter`             | `Encounter`                        | duration, execute proportions, `targets` (replace-on-write)                                         |
 | `raid`                  | `Raid` / `Party`                   | buffs, debuffs, tanks, targetDummies, numActiveParties, `partyBuffs[5]`, `composition[5][5]`        |
 | `players[storeKey]`     | `Player` / `ItemSwapSettings`      | the values, as `PlayerSlice`, plus a per-field version counter `v` keyed by `PLAYER_FIELDS`         |
 | `reforge[storeKey]`     | `ReforgeSettings`                  | reforge-optimizer settings (`REFORGE_FIELDS`) + counters                                            |
-| `statWeights[storeKey]` | `StatWeightActionSettings`         | excluded stats + counter                                                                            |
-| `bulk[storeKey]`        | `ui/sim/settings/bulk_settings.ts` | the batch's items, picker groups, limits, run flags and results, plus `v: { settings, items }`      |
+| `statWeights[storeKey]` | `StatWeightActionSettings`         | excluded stats, EP precision + counter                                                              |
+| `statSweep[storeKey]`   | `StatSweepSettings`                | the stat sweep's stats, range, step, plotted metric and precision + counter                         |
+| `bulk[storeKey]`        | `ui/sim/settings/bulk_settings.ts` | the settings, picks and last results of the three batch modes, plus `v: { settings, items }`        |
 | `runs`                  | `SimRuns` (`ui/sim/sim_runs.ts`)   | `{ isRunning, isAborting }` per `SimRunKind` — one _user-visible operation_, not one worker request |
 
-`runs` is keyed by `SimRunKind` (`individual-sim`, `bulk-sim`, `stat-weights`,
-`reforge-optimize`) and written only through `patchRun`. A bulk-sim run issues one staged sequence
-of worker requests per candidate (low/medium/high, then a finalist pass — see the
-`wowsims-bulk-sim` skill) under one progress bar and one stop button; that is why the unit is the
-operation, not the worker request.
+`runs` is keyed by `SimRunKind` (`individual-sim`, `bulk-sim`, `stat-weights`, `stat-sweep`,
+`reforge-optimize`) and written only through `patchRun`. A bulk-sim run issues many worker requests
+(the gem pre-pass, then blocks of the ranking — see the `wowsims-bulk-sim` skill) under one progress
+bar and one stop button; that is why the unit is the operation, not the worker request.
 
 Class-side by design, deliberately not in the store: the Party↔Player object graph (composition in
 the store is the notification source, the objects stay on the classes), `aplRotation` (tracked by
@@ -39,12 +39,7 @@ the `rotation` counter), caches, and server-derived metadata objects.
 
 ## The write path
 
-A facade setter keeps `setX(eventID, value)`. `eventID` is an opaque action id from
-`nextEventID()` (`ui/sim/state/batch.ts`), kept for future undo grouping and **unused by the store**. It
-survives lint only because `no-unused-vars` is configured `args: "after-used"` — an unused parameter
-before a used one is not reported. A setter that takes an eventID and nothing else needs the `_`
-prefix (`argsIgnorePattern: "^_"`). The setter guards equality exactly as it always did, then writes
-ONCE:
+A facade setter is `setX(value)`. It guards equality, then writes ONCE:
 
 - `patchSlice(store, 'sim', patch)` — the unkeyed slices
 - `patchKeyed(store, 'players', key, patch, bumps)` — the per-entity slices, with `seedKeyed` /
@@ -88,7 +83,8 @@ recomputation re-trigger itself — a self-sustaining loop that looks like a per
 Four kinds of read. Picking the wrong one is the most common defect in this codebase — see the last
 section of this file. In order of preference:
 
-**`usePlayerStore('gear')`** (`ui/sim/hooks/usePlayerStore.ts`) for one player field. It is typed on
+**`usePlayerStore('gear')`** (`ui/sim/hooks/usePlayerStore.ts`) for one player field, and `useSimStore`,
+`useUiStore` and `useEncounterStore` beside it for the other slices. `usePlayerStore` is typed on
 `keyof Omit<PlayerSlice, 'v'>`, deliberately **not** on `PlayerField`. `PlayerSlice` holds the real
 values as stable references, and `patchKeyed` replaces one only on a real change, so Zustand's own
 identity check is the entire subscription: no counter, no snapshot cache, no read callback.
@@ -99,7 +95,7 @@ the one that matches what you want: a value, or a notification. The hook reads i
 `usePlayer()`, and there is exactly one — there is no raid sim UI, so "which player" is never a
 question a component has to answer.
 
-**A named store field on an `InputConfig`.** `InputConfig` (`ui/ui-kit/input.ts`) takes
+**A named store field on an `InputConfig`.** `InputConfig` (`ui/features/inputs/input.ts`) takes
 `storeField`, resolved by `ui/sim/hooks/useStoreField.ts` against the host from context. A
 `StoreField` is either a bare player field or a scoped one — `sim:` `ui:` `encounter:` `raid:`
 `reforge:` `bulk:` `statWeights:` — and an array of them folds into one `subscribeAll`, so several
@@ -138,26 +134,54 @@ fields), `useTalents()` (`ui/features/talents/hooks/useTalents.ts`), and `useApl
 the rotation is the one player field with no value in the store, so that hook keys a `useMemo` on the
 `rotation` counter and reads `player.aplRotation` through it.
 
-### `revision`, and why the pickers need it
+## Bindings: `useInput`, hide/restore, kept selections, text fields, lists
 
-`ui/ui-kit/hooks/useInput.ts` returns `{ value, setValue, hidden, disabled, revision }`. `revision`
-increments on **every** notification, including ones that leave the value unchanged. It is not a
-change counter, and deleting it looks safe right up to the point an input stops re-syncing.
+`ui/features/inputs/` is the one place a kit picker meets the store. An `InputConfig` (`ui/features/inputs/input.ts`)
+goes to a `Connected*` adapter (`ui/features/inputs/components/`), which calls `useInput`
+(`ui/features/inputs/hooks/useInput.ts`) and hands the kit picker plain `value` / `onChange`. A config names its source
+with `storeField` (preferred, resolved by `useStoreField`) or `storeSubscribe`. The `StoreBinding` type requires one,
+and `storeSubscribe` wins when both are set. Omit both for an input its parent re-syncs (the nested APL pickers) or a
+UI-local toggle. `useInput` then notifies itself after `setValue`.
 
-Four pickers own an **uncontrolled** DOM node and write it from a `useLayoutEffect` keyed
-`[value, revision]`: `NumberPicker`, `AdaptiveStringPicker`, `NumberListPicker` and `EnumPicker`.
-Without `revision`, a store write that lands back on the value already displayed runs no effect and
-the node keeps whatever the user last typed. `IconPicker` and `IconEnumPicker` use it the other way
-round, as a `lastRevision` guard that tells a real notification apart from construction.
+**Adding an input.** Pick the adapter by the value: `ConnectedBooleanPicker`, `ConnectedChoiceField`,
+`ConnectedNumberField` / `ConnectedStringField` / `ConnectedNumberListField` (`ConnectedTextField/`). Their config types
+come from `ui/features/inputs/configs.ts`. An icon input is a row of
+`ui/features/settings/components/OptionRows/`: `ToggleRow` for one that is on or off, counts or has levels, `ChoiceRow`
+for one with several choices, and `GroupRow` for buffs of which the sim applies only the strongest. A spec's settings inputs are built with `input_helpers.ts` and `icon_inputs.ts` and
+drawn by `ConnectedInput`. When the caller already holds the value (`useState`, a hook read), use the plain kit field
+with `value` and `onChange`: a `getValue` is re-read on a notification, not on a render.
 
-The three text pickers commit through `useCommitChange` (`ui/ui-kit/hooks/useCommitChange.ts`),
-which listens for the **native `change` event** — blur-after-edit and Enter — not React's `onChange`,
-which fires per keystroke. Typing into one of them writes nothing to the store until the edit is
-committed; `EnumPicker`'s `<select>` is the exception and commits on selection.
+`useInput` returns `{ value, setValue, hidden, disabled, revision }`. `revision` increments on every notification,
+including ones that leave the value unchanged, so it is not a change counter. Its reader is `useHideZeroRestore`
+(`ui/features/inputs/hooks/useHideZeroRestore.ts`). The hook uses it to tell a real notification from construction and
+a StrictMode replay, before it zeroes a hidden input or restores a shown one. The stored value comes back only onto a
+source that still reads as zeroed, so a value set while hidden (a loaded build) is kept. `useIconField` and
+`useIconEnumField` (same folder) call it for the rows. An icon-enum config with `keepWhenHidden: true` is left alone while hidden. A component that reads several
+fields in its render body, such as a picker's `showWhen`, calls `useRedrawOn([...])` (`ui/sim/hooks/useRedrawOn.ts`),
+which renders it again on every notification of those fields.
 
-Omit both `storeField` and `storeSubscribe` for an input re-synced by its parent — the nested APL
-pickers — and for UI-local toggles; `useInput` then rings its own notification after `setValue`, and
-the `input_helpers.ts` factories already supply a source where one is wanted.
+**Values that change with the model.** An icon-enum config's `values` may be an array or `(obj) => Array`
+(`iconEnumValues` in `ui/features/inputs/icon_input_values.ts`).
+
+**Choice options that change.** A Base UI select writes the option it mounted with back when its list gets shorter
+than the picked position. `ChoiceField` drops that write, so a field whose options depend on the model needs no `key`.
+
+**Kept and overwritten selections.** A config may implement `KeptInput.keptBy(obj, value)`: true while a filter hides
+a selection that stays offered because it is selected (`ui/features/settings/model/consumables.ts` and
+`stat_options.ts`). The swatch then dims and explains why. `OverwrittenInput.overwritten` badges a selection another
+one overwrites.
+
+**Text fields.** `TextField` (`ui/ui-kit/TextField/TextField.tsx`) holds an uncommitted edit in `useDraft`
+(`ui/ui-kit/hooks/useDraft.ts`), keyed on the formatted display string, so a same-value write keeps a mid-edit draft.
+The connected text fields commit through `useCommitChange` on the native `change` event (blur after an edit, or Enter),
+so typing writes nothing to the store until the edit is committed. `SearchField` commits per keystroke or when typing
+pauses, and `ChoiceField` on selection.
+
+**Lists.** `useListItems` (`ui/features/inputs/hooks/useListItems.ts`) binds an array field. `create`, `append`,
+`remove`, `copy`, `move` and each row's `itemConfig` write one fresh array through `config.setValue`. Rows find their
+item by key (`ui/features/inputs/list_ids.ts`), so a row keeps its item through a reorder and through a source that
+returns clones. The caller renders the array on the kit `Tree` (`ui/ui-kit/Tree/`) and wires `move` to
+`sortable.onMove`.
 
 ## The dominant defect: reading state you did not subscribe to
 
@@ -199,25 +223,22 @@ same way you treat a missing one — go read the callee, don't trust the lint's 
   bump the counter where the old emitter fired.
 - **Something happened** (a sim result, a crash, a reference set or swapped, progress, "filters
   changed") → `Emitter<T>` from `ui/sim/state/events.ts`. `on` returns an unsubscribe function,
-  `emit` fires synchronously. No `EventID`, no batching, no dedup. **Never put these in the store.**
+  `emit` fires synchronously. No batching, no dedup. **Never put these in the store.**
 
 `Emitter.on` is an arrow property, so `storeSubscribe: () => this.changeEmitter.on` is valid.
 
 ## Writes that need a specific shape
 
-**Rotation.** `player.modifyAplRotation(eventID, r => …)` is sugar for "mutate, then
-`player.touchRotation(eventID)`". The APL pickers hold references _into_ the rotation tree, so they
+**Rotation.** `player.modifyAplRotation(r => …)` is sugar for "mutate, then
+`player.touchRotation()`". The APL pickers hold references _into_ the rotation tree, so they
 mutate in place and call `touchRotation` themselves — either form is fine, but a missed
 `touchRotation` is silently stale, with no error anywhere.
 
-**Targets.** `encounter.modifyTarget(eventID, i, draft => …)`. Mutate **only the draft**: targets are
+**Targets.** `encounter.modifyTarget(i, draft => …)`. Mutate **only the draft**: targets are
 replace-on-write, so re-reading state inside the closure hands you a stale object and your edit
 disappears.
 
-**Lists.** A picker that hands a list to `ListPicker` must return a COPY from `getValue`
-(`.slice()`), never the live store array. `ListPicker.tsx` splices the array `getValue` returns, in
-place, and relies on the store notification to re-render — the React port kept that behaviour
-deliberately. Confirm with `/usr/bin/grep -n splice ui/ui-kit/ListPicker/ListPicker.tsx`.
+**Lists.** Write a list through `useListItems` (below), which never mutates the array it read.
 
 ## Adding a field
 

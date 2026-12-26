@@ -1,50 +1,149 @@
 import { Class, ItemSlot } from '@generated/proto/common';
-import { UIEnchant as Enchant, UIGem as Gem, UIItem as Item } from '@generated/proto/ui';
+import type { UIEnchant as Enchant, UIGem as Gem, UIItem as Item } from '@generated/proto/ui';
 import i18n from '@i18n/config';
 import { SortDirection } from '@sim/constants/other';
 import { useSimHost } from '@sim/context/SimHostContext';
+import { useEncounterMobTypes } from '@sim/hooks/useEncounterStore';
+import { usePlayerStore } from '@sim/hooks/usePlayerStore';
 import { useSimStore } from '@sim/hooks/useSimStore';
 import { useStoreSubscribe } from '@sim/hooks/useStoreSubscribe';
 import { useUiStore } from '@sim/hooks/useUiStore';
 import type { EquippedItem } from '@sim/proto/equipped_item';
+import { getEligibleItemSlots } from '@sim/proto/items';
 import { subscribeSimField } from '@sim/state/subscriptions';
 import { BooleanPicker } from '@ui-kit/BooleanPicker';
 import { Button } from '@ui-kit/Button';
-import { EnumPicker } from '@ui-kit/EnumPicker';
-import { Icon } from '@ui-kit/Icon';
-import { SearchBar } from '@ui-kit/SearchBar';
+import { ChoiceField } from '@ui-kit/ChoiceField';
+import { SearchField } from '@ui-kit/TextField';
 import { Tooltip } from '@ui-kit/Tooltip';
 import { VirtualList } from '@ui-kit/VirtualList';
 import clsx from 'clsx';
+import type { ReactNode } from 'react';
 import { useCallback, useId, useMemo, useRef, useState } from 'react';
 
+import { useFiltersMenuPlayerProps } from '../../hooks/useFiltersMenuPlayerProps';
+import { activeFilterCount, filtersMenuRows } from '../../model/active_filters';
 import { applyFavourite, isItemFavourited } from '../../model/favourites';
 import { getItemIdByItemType } from '../../model/item_ids';
 import { matchesSearch } from '../../model/item_search';
-import { defaultSortBy, ItemListSortBy, sortItemIdxs } from '../../model/item_sort';
-import { getTranslatedTabLabel, type ItemDataFields, type ItemListType, SelectorModalTabs } from '../../types';
-import { FiltersMenu } from '../FiltersMenu';
+import { defaultSortBy, isGemTab, ItemListSortBy, slotSortsByEP, sortItemIdxs } from '../../model/item_sort';
+import { phaseOptions } from '../../model/phase_options';
+import { type ItemDataFields, type ItemListType, SelectorModalTabs } from '../../types';
+import { FiltersButton, FiltersMenu } from '../FiltersMenu';
+import { ItemListHeaderRow } from './ItemListHeaderRow';
 import { ItemListRow } from './ItemListRow';
-import { columnHeaderLabel, removeButtonLabel, type SelectorTab } from './utils';
+import { removeButtonLabel, type SelectorTab } from './utils';
 
 const ROW_HEIGHT = 56;
+// A narrow list's gaps are tighter, to leave the name and the source under it what room there is.
 const ROW_CLASS = clsx(
-	'relative flex items-center gap-4 bg-gray-900 p-2',
-	'hover:bg-gray-800 data-[stripe=even]:not-hover:bg-table-odd data-[stripe=odd]:not-hover:bg-table-even',
+	'relative flex items-center gap-4 p-2 max-md:gap-2',
 	'[&_[data-active]_.ui-selector-modal-list-item-icon]:outline-2 [&_[data-active]_.ui-selector-modal-list-item-icon]:outline-success',
 );
+
+type FilterFlag = 'oneHandedWeapons' | 'twoHandedWeapons' | 'showAllEnchants' | 'matchingGemsOnly';
+
+export interface ItemListToggle {
+	id: string;
+	testId: string;
+	label: string;
+	value: boolean;
+	onChange: (value: boolean) => void;
+}
+
+export interface ItemListToolbarViewProps {
+	search: string;
+	onSearchChange: (search: string) => void;
+	/** The filters dialog. The filters button renders only beside one. */
+	filtersMenu?: ReactNode;
+	onOpenFilters?: () => void;
+	/** How many filters narrow the list. Above zero, the filters button shows it. */
+	activeFilters?: number;
+	phase: number;
+	onPhaseChange: (phase: number) => void;
+	toggles: ReadonlyArray<ItemListToggle>;
+	/** The remove button renders only beside one. */
+	remove?: { label: string; onClick: () => void };
+}
+
+export const ItemListToolbarView = ({
+	search,
+	onSearchChange,
+	filtersMenu,
+	onOpenFilters,
+	activeFilters = 0,
+	phase,
+	onPhaseChange,
+	toggles,
+	remove,
+}: ItemListToolbarViewProps) => {
+	return (
+		// Below `lg` the search and the remove button share the first line, ordered ahead of a zero-height `::before` as wide
+		// as the toolbar, which wraps the rest onto the next. Half the row gap on each side of it makes one gap.
+		<div className="mb-(--modal-padding) flex items-center max-lg:flex-wrap max-lg:gap-y-1 max-lg:before:-order-1 max-lg:before:basis-full [&>*:not(:last-child)]:mr-2">
+			<SearchField
+				value={search}
+				onChange={onSearchChange}
+				placeholder={i18n.t('common.search')}
+				inputClassName="max-w-48 max-lg:order-first max-lg:max-w-none max-lg:flex-1"
+				inputTestId="selector-modal-search"
+			/>
+			{filtersMenu !== undefined && (
+				<>
+					<FiltersButton active={activeFilters} onClick={onOpenFilters} testId="selector-modal-filters-button" />
+					{filtersMenu}
+				</>
+			)}
+			<div className="min-w-44" data-testid="selector-modal-phase-selector">
+				<ChoiceField ariaLabel={i18n.t('settings_tab.other.phase_selector.label')} options={phaseOptions()} value={phase} onChange={onPhaseChange} />
+			</div>
+			{toggles.map(toggle => (
+				<BooleanPicker
+					key={toggle.id}
+					id={toggle.id}
+					testId={toggle.testId}
+					label={toggle.label}
+					layout="inline"
+					value={toggle.value}
+					onChange={toggle.onChange}
+				/>
+			))}
+			{remove && (
+				<Button
+					variant="danger"
+					className="-mt-2 mr-4 -mb-2 ml-auto max-lg:order-first max-lg:my-0 max-lg:mr-0"
+					data-testid="selector-modal-remove-button"
+					onClick={remove.onClick}>
+					{remove.label}
+				</Button>
+			)}
+		</div>
+	);
+};
+
+// Both panes stay mounted, so a toggle's id carries its tab.
+const toggle = (tab: SelectorModalTabs, name: string, label: string, value: boolean, onChange: (value: boolean) => void): ItemListToggle => ({
+	id: `show-${name}-selector-${tab.toLowerCase().replace(/\s+/g, '-')}`,
+	testId: `selector-modal-show-${name}`,
+	label,
+	value,
+	onChange,
+});
 
 export interface ItemListProps {
 	tab: SelectorTab;
 	slot: ItemSlot;
+	// The slots the items tab lists. A row stays when it passes the filters in one of them it fits. The opened slot alone
+	// when absent.
+	itemSlots?: readonly ItemSlot[];
 	equippedItem: EquippedItem | null;
 }
 
-export const ItemList = ({ tab, slot, equippedItem }: ItemListProps) => {
+export const ItemList = ({ tab, slot, itemSlots, equippedItem }: ItemListProps) => {
 	const host = useSimHost();
 	const player = host.player;
 	const sim = player.sim;
-	const { label, itemData, computeEP, equippedToItem, onRemove, socketColor } = tab;
+	const { label, itemData, computeEP, equippedToItem, epComparable, onRemove, socketColor } = tab;
 
 	const [search, setSearch] = useState('');
 	const [sortBy, setSortBy] = useState(() => defaultSortBy(slot));
@@ -52,39 +151,75 @@ export const ItemList = ({ tab, slot, equippedItem }: ItemListProps) => {
 	const listRef = useRef<HTMLDivElement>(null);
 	const [filtersOpen, setFiltersOpen] = useState(false);
 	const tooltipId = useId();
-	const searchId = useId();
-	const phaseId = useId();
 
 	const filters = useStoreSubscribe(subscribeSimField(sim, 'filters'), () => sim.getFilters());
+	const filterTypes = useFiltersMenuPlayerProps(player);
 	const phase = useSimStore('phase');
+	const race = usePlayerStore('race');
+	const faction = player.getFaction();
 	const showEPValues = useUiStore('showEPValues');
+	const mobTypes = useEncounterMobTypes();
 
 	const isFavourited = useCallback((row: ItemDataFields<ItemListType>) => isItemFavourited(filters, label, row), [filters, label]);
 
 	const itemsToDisplay = useMemo(() => {
 		let idxs = itemData.map((_, index) => index);
-		const currentEquippedItem = player.getEquippedItem(slot);
 
 		if (label === SelectorModalTabs.Items) {
-			idxs = player.filterItemData(idxs, index => itemData[index].item as unknown as Item, slot);
+			const itemAt = (index: number) => itemData[index].item as unknown as Item;
+			if (itemSlots && itemSlots.length > 1) {
+				const kept = new Set(
+					itemSlots.flatMap(itemSlot =>
+						player.filterItemData(
+							idxs.filter(index => getEligibleItemSlots(itemAt(index)).includes(itemSlot)),
+							itemAt,
+							itemSlot,
+						),
+					),
+				);
+				idxs = idxs.filter(index => kept.has(index));
+			} else {
+				idxs = player.filterItemData(idxs, itemAt, slot);
+			}
 		} else if (label === SelectorModalTabs.Enchants) {
-			idxs = player.filterEnchantData(idxs, index => itemData[index].item as unknown as Enchant, slot, currentEquippedItem);
-		} else if (label === SelectorModalTabs.Gem1 || label === SelectorModalTabs.Gem2 || label === SelectorModalTabs.Gem3) {
+			idxs = player.filterEnchantData(idxs, index => itemData[index].item as unknown as Enchant, slot, equippedItem);
+		} else if (isGemTab(label)) {
 			idxs = player.filterGemData(idxs, index => itemData[index].item as unknown as Gem, slot, socketColor);
 		}
 
 		idxs = idxs.filter(index => itemData[index].phase <= phase && matchesSearch(search, itemData[index], npcId => sim.db.getNpc(npcId)?.name));
 		return sortItemIdxs(idxs, itemData, { sortBy, sortDirection, computeEP, isFavourited });
-		// `filters` is named here even though the body never reads it: `player.filterItemData` and
-		// `player.filterGemData` reach `sim.getFilters()` internally, so a filter change has to
-		// rebuild this. The lint calls it unnecessary; deleting it leaves correctness resting on
-		// `isFavourited` happening to close over `filters` too.
+		// `filters` is named here even though the body never reads it: the player's filter methods
+		// reach `sim.getFilters()` internally, so a filter change has to rebuild this. Deleting it
+		// leaves correctness resting on `isFavourited` happening to close over `filters` too. `race`
+		// is named for the same reason: the faction filter follows it. So is `mobTypes`, which `computeEP`
+		// reads off the encounter.
 		// oxlint-disable-next-line react-hooks/exhaustive-deps
-	}, [itemData, player, sim, slot, label, socketColor, phase, search, sortBy, sortDirection, computeEP, isFavourited, filters]);
+	}, [
+		itemData,
+		player,
+		sim,
+		slot,
+		itemSlots,
+		equippedItem,
+		label,
+		socketColor,
+		phase,
+		search,
+		sortBy,
+		sortDirection,
+		computeEP,
+		isFavourited,
+		filters,
+		race,
+		mobTypes,
+	]);
 
+	const showEPOptions = slotSortsByEP(slot);
 	const equipped = equippedToItem(equippedItem);
 	const equippedId = getItemIdByItemType(label, equipped);
-	const equippedEP = equipped !== null && equipped !== undefined ? computeEP(equipped) : null;
+	const comparableEP = (item: ItemListType) => epComparable?.(item) ?? true;
+	const equippedEP = showEPOptions && equipped !== null && equipped !== undefined && comparableEP(equipped) ? computeEP(equipped) : null;
 
 	const sort = (next: ItemListSortBy) => {
 		setSortDirection(current => (sortBy === next ? 1 - current : SortDirection.DESC));
@@ -97,161 +232,51 @@ export const ItemList = ({ tab, slot, equippedItem }: ItemListProps) => {
 		sim.setFilters(next);
 	};
 
-	const showEPOptions = ![ItemSlot.ItemSlotTrinket1, ItemSlot.ItemSlotTrinket2].includes(slot);
+	const setFilterFlag = (field: FilterFlag) => (value: boolean) => {
+		const next = sim.getFilters();
+		next[field] = value;
+		sim.setFilters(next);
+	};
+
 	const showWeaponOptions =
 		label === SelectorModalTabs.Items &&
 		(slot === ItemSlot.ItemSlotMainHand || (slot === ItemSlot.ItemSlotOffHand && player.getClass() === Class.ClassWarrior));
 
+	const toggles = [
+		showWeaponOptions &&
+			toggle(label, '1h-weapons', i18n.t('settings_tab.other.show_1h_weapons.label'), filters.oneHandedWeapons, setFilterFlag('oneHandedWeapons')),
+		showWeaponOptions &&
+			toggle(label, '2h-weapons', i18n.t('settings_tab.other.show_2h_weapons.label'), filters.twoHandedWeapons, setFilterFlag('twoHandedWeapons')),
+		label === SelectorModalTabs.Enchants &&
+			toggle(label, 'all-enchants', i18n.t('settings_tab.other.show_all_enchants.label'), filters.showAllEnchants, setFilterFlag('showAllEnchants')),
+		isGemTab(label) &&
+			toggle(label, 'matching-gems', i18n.t('settings_tab.other.show_matching_gems.label'), filters.matchingGemsOnly, setFilterFlag('matchingGemsOnly')),
+		showEPOptions && toggle(label, 'ep-values', i18n.t('settings_tab.other.show_ep_values.label'), showEPValues, value => sim.setShowEPValues(value)),
+	].filter((entry): entry is ItemListToggle => !!entry);
+
 	return (
 		<>
-			<div className="ui-selector-modal-filters mb-(--modal-padding) flex items-center [&>*:not(:last-child)]:mr-2">
-				<SearchBar
-					value={search}
-					onChange={setSearch}
-					placeholder={i18n.t('common.search')}
-					className="max-w-48"
-					id={searchId}
-					inputTestId="selector-modal-search"
-					grow={false}
-				/>
-				{label === SelectorModalTabs.Items && (
-					<>
-						<Button data-testid="selector-modal-filters-button" onClick={() => setFiltersOpen(true)}>
-							{i18n.t('gear_tab.gear_picker.filters_button')}
-						</Button>
-						<FiltersMenu slot={slot} open={filtersOpen} onOpenChange={setFiltersOpen} />
-					</>
-				)}
-				<div className="min-w-28" data-testid="selector-modal-phase-selector">
-					<EnumPicker
-						modObject={sim}
-						config={{
-							id: phaseId,
-							extraClassNames: ['mb-0'],
-							values: [
-								{ name: i18n.t('common.phases.1'), value: 1 },
-								{ name: i18n.t('common.phases.2'), value: 2 },
-								{ name: i18n.t('common.phases.3'), value: 3 },
-								{ name: i18n.t('common.phases.4'), value: 4 },
-								{ name: i18n.t('common.phases.5'), value: 5 },
-							],
-							storeField: 'sim:phase',
-							getValue: subject => subject.getPhase(),
-							setValue: (subject, newValue) => subject.setPhase(newValue),
-						}}
-					/>
-				</div>
-				{showWeaponOptions && (
-					<div data-testid="selector-modal-show-1h-weapons">
-						<BooleanPicker
-							modObject={sim}
-							config={{
-								id: 'show-1h-weapons-selector',
-								extraClassNames: ['mb-0'],
-								label: i18n.t('settings_tab.other.show_1h_weapons.label'),
-								layout: 'inline',
-								storeField: 'sim:filters',
-								getValue: subject => subject.getFilters().oneHandedWeapons,
-								setValue: (subject, newValue) => {
-									const next = subject.getFilters();
-									next.oneHandedWeapons = newValue;
-									subject.setFilters(next);
-								},
-							}}
-						/>
-					</div>
-				)}
-				{showWeaponOptions && (
-					<div data-testid="selector-modal-show-2h-weapons">
-						<BooleanPicker
-							modObject={sim}
-							config={{
-								id: 'show-2h-weapons-selector',
-								extraClassNames: ['mb-0'],
-								label: i18n.t('settings_tab.other.show_2h_weapons.label'),
-								layout: 'inline',
-								storeField: 'sim:filters',
-								getValue: subject => subject.getFilters().twoHandedWeapons,
-								setValue: (subject, newValue) => {
-									const next = subject.getFilters();
-									next.twoHandedWeapons = newValue;
-									subject.setFilters(next);
-								},
-							}}
-						/>
-					</div>
-				)}
-				{label.startsWith('Gem') && (
-					<div data-testid="selector-modal-show-matching-gems">
-						<BooleanPicker
-							modObject={sim}
-							config={{
-								id: 'show-matching-gems-selector',
-								extraClassNames: ['mb-0'],
-								label: i18n.t('settings_tab.other.show_matching_gems.label'),
-								layout: 'inline',
-								storeField: 'sim:filters',
-								getValue: subject => subject.getFilters().matchingGemsOnly,
-								setValue: (subject, newValue) => {
-									const next = subject.getFilters();
-									next.matchingGemsOnly = newValue;
-									subject.setFilters(next);
-								},
-							}}
-						/>
-					</div>
-				)}
-				{showEPOptions && (
-					<div data-testid="selector-modal-show-ep-values">
-						<BooleanPicker
-							modObject={sim}
-							config={{
-								id: 'show-ep-values-selector',
-								extraClassNames: ['mb-0'],
-								label: i18n.t('settings_tab.other.show_ep_values.label'),
-								layout: 'inline',
-								storeField: 'ui:showEPValues',
-								getValue: subject => subject.getShowEPValues(),
-								setValue: (subject, newValue) => subject.setShowEPValues(newValue),
-							}}
-						/>
-					</div>
-				)}
-				<Button variant="danger" className="-mt-2 mr-4 -mb-2 ml-auto" data-testid="selector-modal-remove-button" onClick={onRemove}>
-					{removeButtonLabel(label, key => i18n.t(key))}
-				</Button>
-			</div>
-			<div className="mr-4 flex justify-between gap-4 pr-2 text-md max-xl:mr-0" data-testid="selector-modal-list-labels">
-				{label === SelectorModalTabs.Items && (
-					<h6 className="w-12 cursor-pointer select-none" data-testid="ilvl-label" onClick={() => sort(ItemListSortBy.ILVL)}>
-						{i18n.t('gear_tab.gear_picker.table_headers.ilvl')}
-					</h6>
-				)}
-				<h6 className="mr-2 flex-1" data-testid="item-label">
-					{columnHeaderLabel(label, getTranslatedTabLabel)}
-				</h6>
-				{label === SelectorModalTabs.Items && (
-					<h6 className="w-64" data-testid="source-label">
-						{i18n.t('gear_tab.gear_picker.table_headers.source')}
-					</h6>
-				)}
-				<h6
-					className="float-right flex w-24 cursor-pointer items-center select-none"
-					data-testid="ep-label"
-					style={{ display: showEPValues ? undefined : 'none' }}
-					onClick={() => sort(ItemListSortBy.EP)}>
-					<span>EP</span>
-					<Icon name="plus-minus" size="2xs" />
-					<Button iconOnly aria-label={i18n.t('gear_tab.gear_picker.ep_tooltip')} className="ml-1" data-tooltip-id={`${tooltipId}-ep`}>
-						<Icon name="question-circle" style="regular" size="lg" />
-					</Button>
-				</h6>
-				<h6 className="w-8" data-testid="favorite-label" />
-				{label === SelectorModalTabs.Items && <h6 className="w-8" data-testid="compare-label" />}
-			</div>
+			<ItemListToolbarView
+				search={search}
+				onSearchChange={setSearch}
+				filtersMenu={label === SelectorModalTabs.Items ? <FiltersMenu slot={slot} open={filtersOpen} onOpenChange={setFiltersOpen} /> : undefined}
+				onOpenFilters={() => setFiltersOpen(true)}
+				activeFilters={activeFilterCount(filters, filtersMenuRows(slot), { ...filterTypes, raidZones: sim.db.getRaidDropZones() })}
+				phase={phase}
+				onPhaseChange={next => sim.setPhase(next)}
+				toggles={toggles}
+				remove={onRemove && { label: removeButtonLabel(label, key => i18n.t(key)), onClick: onRemove }}
+			/>
+			<ItemListHeaderRow
+				label={label}
+				ep={showEPOptions ? { showValues: showEPValues, tooltipId: `${tooltipId}-ep` } : undefined}
+				sortBy={sortBy}
+				sortDirection={sortDirection}
+				onSort={sort}
+			/>
 			<div
 				ref={listRef}
-				className="mb-0 max-h-[60vh] w-full overflow-x-hidden overflow-y-scroll p-0"
+				className="mb-0 h-[65dvh] w-full overflow-x-hidden overflow-y-scroll p-0"
 				data-testid="selector-modal-list"
 				data-hide-ep={!showEPValues ? '' : undefined}
 				tabIndex={0}>
@@ -259,6 +284,7 @@ export const ItemList = ({ tab, slot, equippedItem }: ItemListProps) => {
 					count={itemsToDisplay.length}
 					rowHeight={ROW_HEIGHT}
 					getScrollElement={() => listRef.current}
+					striped
 					rowClassName={() => ROW_CLASS}
 					renderRow={index => {
 						const row = itemData[itemsToDisplay[index]];
@@ -266,13 +292,12 @@ export const ItemList = ({ tab, slot, equippedItem }: ItemListProps) => {
 							<ItemListRow
 								itemData={row}
 								label={label}
-								slot={slot}
 								active={row.id === equippedId}
-								equippedEP={equippedEP}
-								itemEP={computeEP(row.item)}
+								ep={showEPOptions ? { ep: computeEP(row.item), equippedEP: comparableEP(row.item) ? equippedEP : null } : undefined}
 								favourited={isFavourited(row)}
 								favouriteTooltipId={`${tooltipId}-favourite`}
 								compareTooltipId={`${tooltipId}-compare`}
+								faction={faction}
 								onEquip={() => row.onEquip(row.item)}
 								onToggleFavourite={() => toggleFavourite(row)}
 							/>
@@ -284,12 +309,18 @@ export const ItemList = ({ tab, slot, equippedItem }: ItemListProps) => {
 			<Tooltip
 				id={`${tooltipId}-favourite`}
 				render={({ activeAnchor }) =>
-					(activeAnchor as HTMLElement | null)?.dataset.favourited === 'true' ? 'Remove from favorites' : 'Add to favorites'
+					(activeAnchor as HTMLElement | null)?.dataset.favourited === 'true'
+						? i18n.t('gear_tab.gear_picker.row_actions.remove_favorite')
+						: i18n.t('gear_tab.gear_picker.row_actions.add_favorite')
 				}
 			/>
 			<Tooltip
 				id={`${tooltipId}-compare`}
-				render={({ activeAnchor }) => ((activeAnchor as HTMLElement | null)?.dataset.inBatch === 'true' ? 'Remove from Batch Sim' : 'Add to Batch Sim')}
+				render={({ activeAnchor }) =>
+					(activeAnchor as HTMLElement | null)?.dataset.inBatch === 'true'
+						? i18n.t('gear_tab.gear_picker.row_actions.remove_from_batch')
+						: i18n.t('gear_tab.gear_picker.row_actions.add_to_batch')
+				}
 			/>
 		</>
 	);

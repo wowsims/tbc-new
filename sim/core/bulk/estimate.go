@@ -1,46 +1,29 @@
 package bulk
 
-import (
-	"github.com/wowsims/tbc/sim/core/proto"
-)
-
-func shouldUseLegacyBulkSim(settings *proto.BulkSettings, highStageIterations int32, candidateCount int) bool {
-	if settings != nil && settings.GetUseLegacyBulkSim() {
-		return true
-	}
-	if candidateCount < BulkSimMinCombinations {
-		return true
-	}
-
-	fullRunIterations := int64(highStageIterations) * int64(candidateCount)
-	estimatedMultistageIterationsUpperBound := getBulkSimOptimisationIterationsUpperBound(highStageIterations, candidateCount)
-	return estimatedMultistageIterationsUpperBound >= fullRunIterations
-}
-
-func getBulkSimOptimisationIterationsUpperBound(highStageIterations int32, candidateCount int) int64 {
-	remainingCandidates := candidateCount
+// The iterations a ranking of `candidates` candidates showing `shown` rows is expected to run, every lane together: the
+// first result floor's worth with only the ceiling dropping, then the shown rows and the baseline to
+// BulkRankingTopResultIterations. The run card gates on it and the progress bar starts from it. The browser has the
+// same integer formula.
+func estimateBulkSimIterations(candidateCount int, topResults int) int64 {
+	c := int64(candidateCount)
 	var iterations int64
-
-	for _, stageConfig := range BulkSimStageConfigs {
-		if stageConfig.Stage == proto.BulkSimStage_BulkSimStageHigh {
-			break
-		}
-		if !shouldRunBulkSimStage(stageConfig, remainingCandidates) {
-			continue
-		}
-
-		stageIterations := getBulkSimStageMinIterations(highStageIterations, stageConfig)
-		iterations += int64(stageIterations) * int64(remainingCandidates+1)
-		remainingCandidates = min(remainingCandidates, getBulkSimStageMaxSurvivors(stageConfig, remainingCandidates))
+	for n := int64(0); n < BulkRankingResultFloorIterations; n += BulkRankingBlockIterations {
+		iterations += (min(c, bulkRankingCeiling(c, topResults, n)) + 1) * BulkRankingBlockIterations
 	}
-
-	return iterations + int64(highStageIterations)*int64(remainingCandidates+1)
+	return iterations + int64(topResults+1)*(BulkRankingTopResultIterations-BulkRankingResultFloorIterations)
 }
 
-func estimateBulkSimIterations(settings *proto.BulkSettings, highStageIterations int32, candidateCount int) (int64, bool) {
-	if shouldUseLegacyBulkSim(settings, highStageIterations, candidateCount) {
-		return int64(highStageIterations) * int64(candidateCount), true
-	}
+// The iterations a rank_to_baseline run of `candidateCount` candidates is expected to run, every lane together: every
+// candidate and the baseline to the result floor, where a candidate's pair with the baseline mostly settles, and the
+// baseline on to BulkRankingTopResultIterations. The browser has the same formula.
+func estimateRankToBaselineIterations(candidateCount int) int64 {
+	return int64(candidateCount)*BulkRankingResultFloorIterations + BulkRankingTopResultIterations
+}
 
-	return getBulkSimOptimisationIterationsUpperBound(highStageIterations, candidateCount), false
+// The estimate for the ranking's rule.
+func (ranking *bulkRanking) estimatedIterations() int64 {
+	if ranking.toBaseline {
+		return estimateRankToBaselineIterations(int(ranking.candidateCount))
+	}
+	return estimateBulkSimIterations(int(ranking.candidateCount), ranking.topResults)
 }

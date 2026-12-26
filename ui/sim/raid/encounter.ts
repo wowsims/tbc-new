@@ -13,10 +13,37 @@ import { ENCOUNTER_DEFAULTS } from '../constants/encounter';
 import * as Mechanics from '../constants/mechanics';
 import { CURRENT_API_VERSION } from '../constants/other';
 import { UnitMetadataList } from '../player/player';
+import type { Database } from '../proto/database';
 import { Stats } from '../proto/stats';
 import { Sim } from '../sim';
 import { batch } from '../state/batch';
 import { EncounterSlice, SimStore } from '../state/sim_store';
+
+// A boss's target inputs are read by position, so one saved when its preset had other inputs (one added, dropped or
+// moved since) would read the wrong ones. When the primary target's input labels do not match its preset's, this gives
+// a copy of the preset's inputs, at their defaults, and null when they match or the database is not in yet.
+const presetTargetInputs = (target: TargetProto | undefined, db: Database | null): Array<TargetInput> | null => {
+	if (!target || !db) return null;
+	const preset = db.getAllPresetTargets().find(entry => target.id === entry.target?.id);
+	const presetInputs = preset?.target?.targetInputs || [];
+	const current = target.targetInputs;
+	if (current.length === presetInputs.length && current.every((input, index) => input.label === presetInputs[index].label)) return null;
+	return presetInputs.map(input => TargetInput.clone(input));
+};
+
+// Repairs the primary target of targets the caller owns.
+const repairTargetInputs = (targets: Array<TargetProto>, db: Database | null) => {
+	const inputs = presetTargetInputs(targets[0], db);
+	if (inputs) targets[0].targetInputs = inputs;
+};
+
+export const presetTargets = (preset: PresetEncounter): TargetProto[] =>
+	preset.targets.map(presetTarget => (presetTarget.target ? TargetProto.clone(presetTarget.target) : TargetProto.create()));
+
+/** Each mob type among the targets once, in enum order. */
+export const encounterMobTypes = ({ targets }: Pick<EncounterSlice, 'targets'>): Array<MobType> =>
+	[...new Set(targets.map(target => target.mobType))].filter(mobType => mobType !== MobType.MobTypeUnknown).sort((a, b) => a - b);
+
 // Manages all the settings for an Encounter. State lives in the Zustand
 // store's `encounter` slice.
 export class Encounter {
@@ -101,40 +128,12 @@ export class Encounter {
 		if (newExecuteProportion20 == this.enc.executeProportion20) return;
 		this.set({ executeProportion20: newExecuteProportion20 });
 	}
-	getExecuteProportion25(): number {
-		return this.enc.executeProportion25;
-	}
-	setExecuteProportion25(newExecuteProportion25: number) {
-		if (newExecuteProportion25 == this.enc.executeProportion25) return;
-		this.set({ executeProportion25: newExecuteProportion25 });
-	}
 	getExecuteProportion35(): number {
 		return this.enc.executeProportion35;
 	}
 	setExecuteProportion35(newExecuteProportion35: number) {
 		if (newExecuteProportion35 == this.enc.executeProportion35) return;
 		this.set({ executeProportion35: newExecuteProportion35 });
-	}
-	getExecuteProportion45(): number {
-		return this.enc.executeProportion45;
-	}
-	setExecuteProportion45(newExecuteProportion45: number) {
-		if (newExecuteProportion45 == this.enc.executeProportion45) return;
-		this.set({ executeProportion45: newExecuteProportion45 });
-	}
-	getExecuteProportion90(): number {
-		return this.enc.executeProportion90;
-	}
-	setExecuteProportion90(newExecuteProportion90: number) {
-		if (newExecuteProportion90 == this.enc.executeProportion90) return;
-		this.set({ executeProportion90: newExecuteProportion90 });
-	}
-	getUseHealth(): boolean {
-		return this.enc.useHealth;
-	}
-	setUseHealth(newUseHealth: boolean) {
-		if (newUseHealth == this.enc.useHealth) return;
-		this.set({ useHealth: newUseHealth });
 	}
 
 	matchesPreset(preset: PresetEncounter): boolean {
@@ -145,7 +144,7 @@ export class Encounter {
 	// A preset's target proto is owned by `sim.db` and shared by every encounter naming that preset,
 	// so the store gets a clone: what it holds, it owns.
 	applyPreset(preset: PresetEncounter) {
-		this.set({ targets: preset.targets.map(presetTarget => (presetTarget.target ? TargetProto.clone(presetTarget.target) : TargetProto.create())) });
+		this.set({ targets: presetTargets(preset) });
 	}
 
 	applyPresetTarget(preset: PresetTarget, index: number) {
@@ -160,12 +159,23 @@ export class Encounter {
 			duration: enc.duration,
 			durationVariation: enc.durationVariation,
 			executeProportion20: enc.executeProportion20,
-			executeProportion25: enc.executeProportion25,
 			executeProportion35: enc.executeProportion35,
-			executeProportion45: enc.executeProportion45,
-			executeProportion90: enc.executeProportion90,
-			useHealth: enc.useHealth,
 			targets: enc.targets,
+			apiVersion: CURRENT_API_VERSION,
+		});
+	}
+
+	// What toProto gives once `proto` is loaded, without loading it.
+	static asLoaded(proto: EncounterProto, db: Database | null): EncounterProto {
+		const copy = EncounterProto.clone(proto);
+		Encounter.updateProtoVersion(copy);
+		repairTargetInputs(copy.targets, db);
+		return EncounterProto.create({
+			duration: copy.duration,
+			durationVariation: copy.durationVariation,
+			executeProportion20: copy.executeProportion20,
+			executeProportion35: copy.executeProportion35,
+			targets: copy.targets,
 			apiVersion: CURRENT_API_VERSION,
 		});
 	}
@@ -178,15 +188,23 @@ export class Encounter {
 			this.setDuration(proto.duration);
 			this.setDurationVariation(proto.durationVariation);
 			this.setExecuteProportion20(proto.executeProportion20);
-			this.setExecuteProportion25(proto.executeProportion25);
 			this.setExecuteProportion35(proto.executeProportion35);
-			this.setExecuteProportion45(proto.executeProportion45);
-			this.setExecuteProportion90(proto.executeProportion90);
-			this.setUseHealth(proto.useHealth);
-			// Clone so edits in the Advanced Encounter picker cannot mutate the
+			// Clone so edits on the Settings tab cannot mutate the
 			// saved entry's (or the config default's) own target protos.
-			this.setTargets(proto.targets.map(t => TargetProto.clone(t)));
+			const targets = proto.targets.map(t => TargetProto.clone(t));
+			repairTargetInputs(targets, this.sim.db);
+			this.setTargets(targets);
 		});
+	}
+
+	// For a load before the database is in, which fromProto leaves unrepaired.
+	repairTargetInputs() {
+		const inputs = presetTargetInputs(this.primaryTarget, this.sim.db);
+		if (inputs) {
+			this.modifyTarget(0, target => {
+				target.targetInputs = inputs;
+			});
+		}
 	}
 
 	applyDefaults() {

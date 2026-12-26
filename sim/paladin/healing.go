@@ -25,7 +25,7 @@ func (paladin *Paladin) registerHolyLight(rankConfig shared.SpellData) {
 	coefficient := rankConfig.Heal.BonusCoefficient()
 
 	paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: spellID},
+		SpellID:        spellID,
 		SpellSchool:    core.SpellSchoolHoly,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellHealing,
@@ -68,7 +68,7 @@ func (paladin *Paladin) registerFlashOfLight(rankConfig shared.SpellData) {
 	coefficient := rankConfig.Heal.BonusCoefficient()
 
 	paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: spellID},
+		SpellID:        spellID,
 		SpellSchool:    core.SpellSchoolHoly,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellHealing,
@@ -118,7 +118,7 @@ func (paladin *Paladin) registerLayOnHands(rankConfig shared.SpellData) {
 	manaMetrics := paladin.NewManaMetrics(core.ActionID{SpellID: spellID})
 
 	paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: spellID},
+		SpellID:        spellID,
 		SpellSchool:    core.SpellSchoolHoly,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellHealing,

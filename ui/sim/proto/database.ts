@@ -8,19 +8,19 @@ import {
 	ItemSwap,
 	PresetEncounter,
 	PresetTarget,
-	Stat,
 } from '@generated/proto/common';
 import { Consumable, ItemEffectRandPropPoints, SimDatabase } from '@generated/proto/db';
-import { ResourceType, SpellEffect } from '@generated/proto/spell';
+import { SpellEffect } from '@generated/proto/spell';
 import { IconData, UIDatabase, UIEnchant as Enchant, UIGem as Gem, UIItem as Item, UINPC as Npc, UIZone as Zone } from '@generated/proto/ui';
 
 import { CacheHandler } from '../cache/cache_handler';
 import { CHARACTER_LEVEL } from '../constants/mechanics';
-import { distinct } from '../utils/collections';
+import { arrayEquals, distinct } from '../utils/collections';
 import { EquippedItem } from './equipped_item';
 import { Gear, ItemSwapGear } from './gear';
 import { gemEligibleForSocket, gemMatchesSocket } from './gems';
-import { getEligibleEnchantSlots, getEligibleItemSlots } from './items';
+import { enchantAppliesToItem, getEligibleEnchantSlots, getEligibleItemSlots } from './items';
+import { isRaidZone } from './raids';
 import { Stats } from './stats';
 import { WOWHEAD_DOMAIN, WOWHEAD_EXPANSION_ENV } from './wowhead';
 
@@ -55,19 +55,20 @@ export class Database {
 		return Database.loadPromise;
 	}
 
-	private static async fetchMain(): Promise<UIDatabase> {
+	private static async fetchMain(cache: RequestCache): Promise<UIDatabase> {
 		if (READ_JSON) {
-			const resp = await fetch(dbUrlJson);
+			const resp = await fetch(dbUrlJson, { cache });
 			return UIDatabase.fromJson(await resp.json());
 		}
-		const buf = await fetch(dbUrlBin).then(r => r.arrayBuffer());
+		const buf = await fetch(dbUrlBin, { cache }).then(r => r.arrayBuffer());
 		return UIDatabase.fromBinary(new Uint8Array(buf));
 	}
 
-	private static async loadWithRetry(load: () => Promise<UIDatabase>, attempts = 3, backoffMs = 250): Promise<UIDatabase> {
+	// The browser's cache can hold an older build's file, which this page may not read, so a retry skips it.
+	private static async loadWithRetry(load: (cache: RequestCache) => Promise<UIDatabase>, attempts = 3, backoffMs = 250): Promise<UIDatabase> {
 		for (let attempt = 1; ; attempt++) {
 			try {
-				return await load();
+				return await load(attempt > 1 ? 'reload' : 'default');
 			} catch (error) {
 				if (attempt >= attempts) throw error;
 				console.warn(`Database load attempt ${attempt} failed, retrying:`, error);
@@ -83,13 +84,13 @@ export class Database {
 		return Database.instance;
 	}
 
-	static async getLeftovers(): Promise<UIDatabase> {
+	private static async fetchLeftovers(cache: RequestCache): Promise<UIDatabase> {
 		if (READ_JSON) {
-			return fetch(leftoversUrlJson)
+			return fetch(leftoversUrlJson, { cache })
 				.then(response => response.json())
 				.then(json => UIDatabase.fromJson(json));
 		} else {
-			return fetch(leftoversUrlBin)
+			return fetch(leftoversUrlBin, { cache })
 				.then(response => response.arrayBuffer())
 				.then(buffer => UIDatabase.fromBinary(new Uint8Array(buffer)));
 		}
@@ -104,7 +105,7 @@ export class Database {
 
 		const shouldLoadLeftovers = equipment.items.some(item => item.id != 0 && !db.items.has(item.id));
 		if (shouldLoadLeftovers) {
-			const leftoverDb = await Database.loadWithRetry(Database.getLeftovers);
+			const leftoverDb = await Database.loadWithRetry(Database.fetchLeftovers);
 			db.loadProto(leftoverDb);
 			db.loadedLeftovers = true;
 		}
@@ -115,6 +116,7 @@ export class Database {
 	private readonly randomSuffixes = new Map<number, ItemRandomSuffix>();
 	private readonly itemEffectRandPropPoints = new Map<number, ItemEffectRandPropPoints>();
 	private readonly enchantsBySlot: Partial<Record<ItemSlot, Enchant[]>> = {};
+	private readonly enchantsByEffectId = new Map<number, Enchant[]>();
 	private readonly gems = new Map<number, Gem>();
 	private readonly npcs = new Map<number, Npc>();
 	private readonly zones = new Map<number, Zone>();
@@ -124,6 +126,7 @@ export class Database {
 	private readonly spellIcons: Record<number, IconData> = {};
 	private readonly consumables = new Map<number, Consumable>();
 	private readonly spellEffects = new Map<number, SpellEffect>();
+	private raidDropZones: ReadonlyArray<Zone> | null = null;
 
 	private loadedLeftovers = false;
 
@@ -149,6 +152,9 @@ export class Database {
 		db.randomSuffixes.forEach(randomSuffix => this.randomSuffixes.set(randomSuffix.id, randomSuffix));
 		db.itemEffectRandPropPoints.forEach(ieRpp => this.itemEffectRandPropPoints.set(ieRpp.ilvl, ieRpp));
 		db.enchants.forEach(enchant => {
+			const rows = this.enchantsByEffectId.get(enchant.effectId);
+			if (rows) rows.push(enchant);
+			else this.enchantsByEffectId.set(enchant.effectId, [enchant]);
 			const slots = getEligibleEnchantSlots(enchant);
 			slots.forEach(slot => {
 				if (!this.enchantsBySlot[slot]) {
@@ -187,14 +193,11 @@ export class Database {
 		db.spellIcons.forEach(data => (this.spellIcons[data.id] = data));
 		db.consumables.forEach(consumable => this.consumables.set(consumable.id, consumable));
 		db.spellEffects.forEach(spellEffect => this.spellEffects.set(spellEffect.id, spellEffect));
+		this.raidDropZones = null;
 	}
 
 	getAllItems(): Array<Item> {
 		return Array.from(this.items.values());
-	}
-
-	getAllItemIds(): Array<number> {
-		return Array.from(this.items.keys());
 	}
 
 	getItems(slot: ItemSlot): Array<Item> {
@@ -205,9 +208,6 @@ export class Database {
 		return this.items.get(id);
 	}
 
-	getItemIdsForSet(setId: number): Array<number> {
-		return this.getAllItemIds().filter(itemId => this.getItemById(itemId)!.setId === setId);
-	}
 	getSpellEffect(effectId: number): SpellEffect | undefined {
 		return this.spellEffects.get(effectId);
 	}
@@ -220,45 +220,6 @@ export class Database {
 	getConsumablesByType(type: ConsumableType): Array<Consumable> {
 		return this.getConsumables().filter(consume => consume.type == type);
 	}
-	getConsumablesByTypeAndStats(type: ConsumableType, stats: Array<Stat>): Array<Consumable> {
-		if (stats.includes(Stat.StatStamina)) {
-			stats.push(Stat.StatHealth);
-			stats.push(Stat.StatArcaneResistance);
-			stats.push(Stat.StatFireResistance);
-			stats.push(Stat.StatFrostResistance);
-			stats.push(Stat.StatNatureResistance);
-			stats.push(Stat.StatShadowResistance);
-		}
-
-		const hasManaStat = stats.includes(Stat.StatMana) || stats.includes(Stat.StatMP5);
-		const hasAttackPowerStat = stats.find(stat => stat === Stat.StatAttackPower);
-
-		return this.getConsumablesByType(type).filter(consume => {
-			// Manually configure Elixirs that buff MobType Attack Power
-			if (type == ConsumableType.ConsumableTypeBattleElixir && hasAttackPowerStat) {
-				// Elixir of Demon Slaying
-				if (consume.id == 9224) {
-					return true;
-				}
-			}
-
-			// Add consumables that buff Mana as a resource
-			let includesResourceType = false;
-			if (hasManaStat) {
-				includesResourceType = consume.effectIds.some(effectId => {
-					const spellEffect = this.getSpellEffect(effectId);
-					if (spellEffect?.miscValue0.oneofKind === 'resourceType') {
-						if (spellEffect.miscValue0.resourceType === ResourceType.ResourceTypeMana) {
-							return true;
-						}
-					}
-					return false;
-				});
-			}
-
-			return consume.buffsMainStat || stats.some(index => consume.stats[index] > 0) || includesResourceType;
-		});
-	}
 	getRandomSuffixById(id: number): ItemRandomSuffix | undefined {
 		return this.randomSuffixes.get(id);
 	}
@@ -269,6 +230,14 @@ export class Database {
 
 	getEnchants(slot: ItemSlot): Array<Enchant> {
 		return this.enchantsBySlot[slot] || [];
+	}
+
+	getEnchantsByEffectId(effectId: number): Array<Enchant> {
+		return this.enchantsByEffectId.get(effectId) ?? [];
+	}
+
+	getAllEnchants(): Array<Enchant> {
+		return [...this.enchantsByEffectId.values()].flat();
 	}
 
 	getGems(socketColor?: GemColor): Array<Gem> {
@@ -286,6 +255,18 @@ export class Database {
 	}
 	getZone(zoneId: number): Zone | null {
 		return this.zones.get(zoneId) || null;
+	}
+	/** The raid zones some item drops in, sorted by name. */
+	getRaidDropZones(): ReadonlyArray<Zone> {
+		if (!this.raidDropZones) {
+			const dropZoneIds = new Set(
+				this.getAllItems().flatMap(item => item.sources.flatMap(src => (src.source.oneofKind == 'drop' ? [src.source.drop.zoneId] : []))),
+			);
+			this.raidDropZones = Array.from(this.zones.values())
+				.filter(zone => isRaidZone(zone.id) && dropZoneIds.has(zone.id))
+				.sort((a, b) => a.name.localeCompare(b.name));
+		}
+		return this.raidDropZones;
 	}
 
 	getMatchingGems(socketColor: GemColor): Array<Gem> {
@@ -308,9 +289,11 @@ export class Database {
 		if (itemSpec.enchant) {
 			const slots = getEligibleItemSlots(item);
 			for (let i = 0; i < slots.length; i++) {
-				enchant =
-					(this.enchantsBySlot[slots[i]] || []).find(enchant => [enchant.effectId, enchant.itemId, enchant.spellId].includes(itemSpec.enchant)) ||
-					null;
+				const matches = (this.enchantsBySlot[slots[i]] || []).filter(enchant =>
+					[enchant.effectId, enchant.itemId, enchant.spellId].includes(itemSpec.enchant),
+				);
+				// Rows sharing an effect id can differ in the items they fit (963 is 2H Weapon - Greater Impact and Weapon - Major Striking).
+				enchant = matches.find(enchant => enchantAppliesToItem(enchant, item)) || matches[0] || null;
 				if (enchant) {
 					break;
 				}
@@ -405,13 +388,13 @@ export class Database {
 		return db.spellIcons[spellId];
 	}
 
-	// Dedupes concurrent lookups for the same id. A request that comes back without an icon is
-	// dropped from the cache so a transient failure isn't remembered as "this id has no icon".
+	// Dedupes concurrent lookups for the same id. A failed request answers no id and
+	// is dropped from the cache, so it isn't remembered as "this id has no icon".
 	private static sharedIconRequest(cacheKey: string, makeRequest: () => Promise<IconData>): Promise<IconData> {
 		let request = iconRequestCache.get(cacheKey);
 		if (!request) {
 			request = makeRequest().then(data => {
-				if (!data.icon) iconRequestCache.delete(cacheKey);
+				if (!data.id) iconRequestCache.delete(cacheKey);
 				return data;
 			});
 			iconRequestCache.set(cacheKey, request);
@@ -429,6 +412,8 @@ export class Database {
 		const url = `https://nether.wowhead.com/${WOWHEAD_DOMAIN}/tooltip/${tooltipPostfix}/${id}?lvl=${CHARACTER_LEVEL}&dataEnv=${WOWHEAD_EXPANSION_ENV}`;
 		try {
 			const response = await fetch(url);
+			// Wowhead has no such spell or item.
+			if (response.status === 404) return IconData.create({ id });
 			const json = await response.json();
 			let rank = 0;
 			if (tooltipPostfix === 'spell') {
@@ -454,7 +439,10 @@ export class Database {
 			items: distinct(db1.items.concat(db2.items), (a, b) => a.id == b.id),
 			randomSuffixes: distinct(db1.randomSuffixes.concat(db2.randomSuffixes), (a, b) => a.id == b.id),
 			itemEffectRandPropPoints: distinct(db1.itemEffectRandPropPoints.concat(db2.itemEffectRandPropPoints), (a, b) => a.ilvl == b.ilvl),
-			enchants: distinct(db1.enchants.concat(db2.enchants), (a, b) => a.effectId == b.effectId),
+			enchants: distinct(
+				db1.enchants.concat(db2.enchants),
+				(a, b) => a.effectId == b.effectId && a.type == b.type && a.enchantType == b.enchantType && arrayEquals(a.extraTypes, b.extraTypes),
+			),
 			gems: distinct(db1.gems.concat(db2.gems), (a, b) => a.id == b.id),
 			spellEffects: distinct(db1.spellEffects.concat(db2.spellEffects), (a, b) => a.id == b.id),
 			consumables: distinct(db1.consumables.concat(db2.consumables), (a, b) => a.id == b.id),

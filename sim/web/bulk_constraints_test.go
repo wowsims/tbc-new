@@ -3,6 +3,7 @@
 package main
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/wowsims/tbc/sim/core"
@@ -91,12 +92,10 @@ func TestBulkSimInfeasibleGemModelKeepsCandidateGear(t *testing.T) {
 	weights := make([]float64, int(proto.Stat_StatPhysicalDamage)+1)
 	weights[proto.Stat_StatSpellDamage] = 1
 	request := &proto.BulkSimRequest{
-		BaseRequest:         baseRequest,
-		Candidates:          []*proto.BulkGearCandidate{{Index: 0, Gear: candidateGear}},
-		TopResults:          5,
-		HighStageIterations: 50,
+		BaseRequest: baseRequest,
+		Candidates:  []*proto.BulkGearCandidate{{Index: 0, Gear: candidateGear}},
+		TopResults:  5,
 		BulkSettings: &proto.BulkSettings{
-			UseLegacyBulkSim: true,
 			StatConstraints: []*proto.BulkStatConstraint{{
 				UnitStat: &proto.BulkStatConstraint_Stat{Stat: proto.Stat_StatStamina},
 				Op:       proto.BulkStatConstraintOp_BulkStatConstraintOpGreaterThanOrEqual,
@@ -137,10 +136,73 @@ func TestBulkSimInfeasibleGemModelKeepsCandidateGear(t *testing.T) {
 			}
 		}
 	}
+	// It wears the equipped items, so it is checked but not counted: the baseline shows them whatever the constraints.
 	request.BulkSettings.StatConstraints[0].Value = floor
 	result = bulk.BulkSim(request)
-	if result.Error != nil || result.SkippedByConstraints != 1 || len(result.TopResults) != 0 {
-		t.Fatalf("gear below the floor must be skipped: err %v skipped %d results %d", result.Error, result.SkippedByConstraints, len(result.TopResults))
+	if result.Error != nil || result.SkippedByConstraints != 0 || result.CheckedByConstraints != 0 || len(result.TopResults) != 0 {
+		t.Fatalf("gear below the floor must be skipped, uncounted: err %v skipped %d of %d results %d", result.Error, result.SkippedByConstraints, result.CheckedByConstraints, len(result.TopResults))
+	}
+}
+
+// The candidate generator includes the equipped combination, which the gem pre-pass regems when the constraints let it
+// and otherwise leaves in its own gems, where it is the baseline and is dropped as a duplicate. The constraint counts
+// leave it out both ways, so they do not move with the constraint's value: a Fury warrior with three other heads read
+// "1 of 4" at one hit floor and "2 of 3" at the next.
+func TestBulkSimConstraintCountsDoNotMoveWithTheFloor(t *testing.T) {
+	const (
+		runedLivingRuby  = 24030 // +9 spell damage: the only gem in the pool
+		infernoweaveRobe = 30762
+	)
+	player, baseRequest := mageBulkBaseRequest()
+	robeGear := googleProto.Clone(player.Equipment).(*proto.EquipmentSpec)
+	robeGear.Items[proto.ItemSlot_ItemSlotChest] = &proto.ItemSpec{Id: infernoweaveRobe}
+	weights := make([]float64, int(proto.Stat_StatPhysicalDamage)+1)
+	weights[proto.Stat_StatSpellDamage] = 1
+
+	run := func(floor float64) *proto.BulkSimResult {
+		request := &proto.BulkSimRequest{
+			BaseRequest: googleProto.Clone(baseRequest).(*proto.RaidSimRequest),
+			Candidates: []*proto.BulkGearCandidate{
+				{Index: 0, Gear: googleProto.Clone(player.Equipment).(*proto.EquipmentSpec)},
+				{Index: 1, Gear: googleProto.Clone(robeGear).(*proto.EquipmentSpec)},
+			},
+			TopResults: 5,
+			BulkSettings: &proto.BulkSettings{
+				StatConstraints: []*proto.BulkStatConstraint{{
+					UnitStat: &proto.BulkStatConstraint_Stat{Stat: proto.Stat_StatSpellDamage},
+					Op:       proto.BulkStatConstraintOp_BulkStatConstraintOpGreaterThanOrEqual,
+					Value:    floor,
+				}},
+			},
+			ReforgeRequest: &proto.ReforgeOptimizeRequest{
+				PreCapEpWeights: &proto.UnitStats{Stats: weights, PseudoStats: make([]float64, int(proto.PseudoStat_PseudoStatReducedCritTakenPercent)+1)},
+				Settings: &proto.ReforgeSettings{
+					MaxGemPhase:   5,
+					MaxGemQuality: proto.ItemQuality_ItemQualityEpic,
+					EpStats:       []proto.Stat{proto.Stat_StatSpellDamage},
+				},
+				GemOptions: []*proto.ReforgeGemOption{reforgeGemOption(t, runedLivingRuby)},
+			},
+		}
+		optimizeBulkSimReforgeCandidates(request, nil, simsignals.CreateSignals())
+		request.ReforgeRequest = nil
+		result := bulk.BulkSim(request)
+		if result.Error != nil {
+			t.Fatalf("floor %v: the batch failed: %s", floor, result.Error.Message)
+		}
+		return result
+	}
+
+	// Every gear set reaches the low floor with rubies, the equipped items regemmed among them; none reaches the high one.
+	low, high := run(1), run(1e6)
+	if !slices.ContainsFunc(low.TopResults, func(row *proto.BulkGearResult) bool { return row.CandidateIndex == 0 }) {
+		t.Fatal("the gem pre-pass did not keep the equipped items regemmed at the low floor; the case is unsuitable")
+	}
+	if low.CheckedByConstraints != 1 || low.SkippedByConstraints != 0 {
+		t.Errorf("low floor: skipped %d of %d gear sets checked, want 0 of 1: the robe", low.SkippedByConstraints, low.CheckedByConstraints)
+	}
+	if high.CheckedByConstraints != 1 || high.SkippedByConstraints != 1 {
+		t.Errorf("high floor: skipped %d of %d gear sets checked, want 1 of 1: the robe", high.SkippedByConstraints, high.CheckedByConstraints)
 	}
 }
 
@@ -202,11 +264,9 @@ func TestBulkSimWithStatConstraintsIsDeterministic(t *testing.T) {
 	weights := make([]float64, int(proto.Stat_StatPhysicalDamage)+1)
 	weights[proto.Stat_StatSpellDamage] = 1
 	request := &proto.BulkSimRequest{
-		BaseRequest:         baseRequest,
-		TopResults:          5,
-		HighStageIterations: 50,
+		BaseRequest: baseRequest,
+		TopResults:  5,
 		BulkSettings: &proto.BulkSettings{
-			UseLegacyBulkSim: true,
 			StatConstraints: []*proto.BulkStatConstraint{
 				floor(proto.Stat_StatStamina, solidStarOfElune),
 				floor(proto.Stat_StatIntellect, brilliantDawnstone),
@@ -282,10 +342,8 @@ func TestBulkSimWithoutGemOptimizerDoesNotCheckEquippedGear(t *testing.T) {
 			{Index: 1, Gear: robeGear},
 			{Index: 2, Gear: googleProto.Clone(robeGear).(*proto.EquipmentSpec)},
 		},
-		TopResults:          5,
-		HighStageIterations: 50,
+		TopResults: 5,
 		BulkSettings: &proto.BulkSettings{
-			UseLegacyBulkSim: true,
 			// Out of reach for every gear set here, the equipped one included.
 			StatConstraints: []*proto.BulkStatConstraint{{
 				UnitStat: &proto.BulkStatConstraint_Stat{Stat: proto.Stat_StatFireResistance},
@@ -349,7 +407,7 @@ func TestBulkSimReforgeOptimizerStatConstraintSource(t *testing.T) {
 // The gem optimizer solves a candidate with the stone that fits its weapon, as its sim does. A Weightstone gives ranged
 // crit and a Sharpening Stone does not, so the equipped weapon's stone would put the solve's ranged crit off.
 func TestBulkSimReforgeOptimizerFitsTheWeaponStone(t *testing.T) {
-	const dagger, fistWeapon, sharpeningStone, weightstone = 28572, 27846, 29453, 34340
+	const dagger, fistWeapon, sharpeningStone, weightstone = 28572, 27846, 23529, 28421
 	gear := func(mainHand int32) *proto.EquipmentSpec {
 		items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
 		for i := range items {

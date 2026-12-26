@@ -1,8 +1,9 @@
-import { UnitPicker } from '@ui-kit/UnitPicker';
+import i18n from '@i18n/config';
+import { ChoiceField } from '@ui-kit/ChoiceField';
 import { useMemo } from 'react';
 
 import { useSimResult } from '../../hooks/useSimResult';
-import { numToRef, refToNum, unitOptions } from './utils';
+import { targetOptions } from './utils';
 
 export interface ResultsFilterProps {
 	/** `ALL_UNITS`, or the encounter index of one target. */
@@ -12,21 +13,25 @@ export interface ResultsFilterProps {
 
 /**
  * The detailed-results toolbar's target filter. It owns the option list, which only exists once a
- * run has produced targets; the selection itself belongs to the pane, because the pane is what
+ * run has produced targets. The selection itself belongs to the pane, because the pane is what
  * re-emits the result every table reads through it.
  */
 export const ResultsFilter = ({ target, onTargetChange }: ResultsFilterProps) => {
 	const resultData = useSimResult();
-	const options = useMemo(() => (resultData ? unitOptions(resultData.result) : []), [resultData]);
+	const options = useMemo(() => (resultData ? targetOptions(resultData.result) : []), [resultData]);
 
 	return (
 		<div data-testid="results-filter-root" className="flex items-center text-lg">
-			<UnitPicker
+			<ChoiceField
 				id="results-filter-target-filter"
-				className={['mb-0', !resultData && 'hidden']}
+				ariaLabel={i18n.t('results_tab.details.unit')}
+				className={['py-4', !resultData && 'hidden']}
 				options={options}
-				value={numToRef(target)}
-				onChange={ref => onTargetChange(refToNum(ref))}
+				value={target}
+				onChange={onTargetChange}
+				disabled={!resultData}
+				variant="link"
+				placeholder={i18n.t('results_tab.details.unit')}
 			/>
 		</div>
 	);

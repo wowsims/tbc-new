@@ -1,10 +1,10 @@
+import type { SidebarRegistry } from '@app/sidebar_registry';
 import type { ReforgeOptimizerModel, ReforgeOptimizerOptions } from '@features/reforge/model/reforge_optimizer';
 import type { ResultChannel } from '@features/results/model/result_channel';
 import type { ResultsPanelHandle } from '@features/results/model/results_panel_handle';
 import type { ErrorOutcome, RaidSimRequest, RaidSimResult } from '@generated/proto/api';
 import type { Spec } from '@generated/proto/common';
 import type { IndividualSimSettings } from '@generated/proto/ui';
-import type { SidebarRegistry } from '@ui-kit/sidebar_registry';
 
 import type { SimSettingCategories } from './constants/sim_settings';
 import type { Player } from './player/player';
@@ -16,9 +16,16 @@ import type { StoreSubscribe } from './state/subscriptions';
 import type { WorkerProgressCallback } from './workers/worker_pool';
 
 // Config for displaying a warning to the user whenever a condition is met.
+export interface SimWarningAction {
+	label: string;
+	run: () => void;
+}
+
 export interface SimWarning {
 	updateOn: StoreSubscribe;
 	getContent: () => string | Array<string>;
+	/** A one-click fix, shown as a button under the warning's text. */
+	action?: SimWarningAction;
 }
 
 // The slice of the sim host (app/individual_sim_ui.tsx) that features reach for.
@@ -34,7 +41,6 @@ export interface SimHost {
 	readonly simDisabled: boolean;
 	readonly config: { className: string; cssScheme: string };
 	readonly resultsViewer: ResultsPanelHandle;
-	readonly simTabContentsContainer: HTMLElement;
 	readonly sidebar: SidebarRegistry;
 	runIndividualSim(onProgress: WorkerProgressCallback, options?: RunSimOptions): Promise<SimResult | ErrorOutcome | undefined>;
 	runGearSim(gear: Gear, onProgress: WorkerProgressCallback, options?: RunSimOptions): Promise<[RaidSimRequest, RaidSimResult] | ErrorOutcome | undefined>;

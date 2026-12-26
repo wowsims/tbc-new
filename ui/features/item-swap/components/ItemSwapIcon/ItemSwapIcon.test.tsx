@@ -6,7 +6,7 @@ import type { Player } from '@sim/player/player';
 import type { EquippedItem } from '@sim/proto/equipped_item';
 import { ItemSwapGear } from '@sim/proto/gear';
 import { createSimStore, PLAYER_FIELDS, seedKeyed, type SimStore, zeroVersions } from '@sim/state/sim_store';
-import { fakeHost } from '@sim/testing';
+import { fakeHost } from '@testing/sim/fake_host';
 import { render, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -21,7 +21,7 @@ const trackReleases = (store: SimStore) => {
 	return releases;
 };
 
-vi.mock('@ui-kit/hooks/useActionId', () => ({
+vi.mock('@sim/hooks/useActionId', () => ({
 	useActionId: (actionId?: { itemId: number }) =>
 		actionId
 			? { iconUrl: `icon-${actionId.itemId}.jpg`, name: `Item ${actionId.itemId}`, href: `https://wowhead.test/item=${actionId.itemId}`, ready: true }
@@ -37,17 +37,18 @@ const { ItemSwapIcon } = await import('./ItemSwapIcon');
 
 const SLOTS = [ItemSlot.ItemSlotMainHand, ItemSlot.ItemSlotOffHand, ItemSlot.ItemSlotTrinket1, ItemSlot.ItemSlotTrinket2];
 
-const equippedItem = (itemId: number, socketColors: GemColor[] = []) =>
+const equippedItem = (itemId: number, ilvl = 63, socketColors: GemColor[] = []) =>
 	({
+		id: itemId,
+		ilvl,
 		asActionId: () => ({ itemId }),
 		// The selector modal reads a swap item through the same decorators the gear picker uses, so the
-		// double has to answer them or `createItemSwapGearData` throws before it returns anything.
+		// double has to answer them or `createItemSwapGearData` throws.
 		withDynamicStats() {
 			return this;
 		},
 		allSocketColors: () => socketColors,
 		gems: socketColors.map(() => null),
-		numPossibleSockets: socketColors.length,
 	}) as unknown as EquippedItem;
 
 const setup = (swap: Map<ItemSlot, EquippedItem> = new Map(), slots: ItemSlot[] = SLOTS) => {
@@ -79,57 +80,38 @@ const setup = (swap: Map<ItemSlot, EquippedItem> = new Map(), slots: ItemSlot[] 
 };
 
 const icons = (container: Element) => [
-	...container.querySelectorAll<HTMLAnchorElement>('[data-testid="icon-picker-root"] > a[data-testid="icon-picker-button"]'),
+	...container.querySelectorAll<HTMLAnchorElement>('[data-testid="item-picker-icon-wrapper"] > a[data-testid="item-picker-icon"]'),
 ];
+const ilvlOf = (anchor: Element) => anchor.parentElement!.querySelector('[data-testid="item-picker-ilvl"]')!.textContent;
 
 beforeEach(() => {
 	tooltip.settles.length = 0;
 });
 
 describe('ItemSwapIcon', () => {
-	it('renders one picker root per swap slot, unfilled and carrying the slot placeholder', () => {
-		const { view } = setup();
+	it('draws a filled slot with its item level and links it to the item, and leaves an empty slot without one', () => {
+		const { view } = setup(new Map([[ItemSlot.ItemSlotMainHand, equippedItem(1234, 63)]]));
 
-		expect(view.container.querySelectorAll('[data-testid="icon-picker-root"]')).toHaveLength(SLOTS.length);
-		expect(icons(view.container).map(icon => icon.hasAttribute('data-active'))).toEqual([false, false, false, false]);
-		expect(icons(view.container)[0].style.backgroundImage).toContain('/tbc/assets/item_slots/mainhand.jpg');
-	});
-
-	it('marks a filled slot active and links it to the item, which is what the swap probe reads', () => {
-		const { view } = setup(new Map([[ItemSlot.ItemSlotMainHand, equippedItem(1234)]]));
-
-		const [mainHand] = icons(view.container);
-		expect(mainHand.hasAttribute('data-active')).toBe(true);
+		const [mainHand, offHand] = icons(view.container);
+		expect([ilvlOf(mainHand), ilvlOf(offHand)]).toEqual(['63', '']);
 		expect(mainHand.getAttribute('href')).toBe('https://wowhead.test/item=1234');
 		expect(mainHand.style.backgroundImage).toContain('icon-1234.jpg');
 	});
 
-	it('writes the resolved tooltip data onto a filled slot, and marks it as carrying its own icon', async () => {
+	it('opens the Wowhead tooltip of the item with its own icon, and none on an empty slot', async () => {
 		const { view } = setup(new Map([[ItemSlot.ItemSlotMainHand, equippedItem(1234)]]));
-
-		expect(icons(view.container).map(icon => icon.dataset.whtticon)).toEqual(['false', undefined, undefined, undefined]);
 		expect(tooltip.settles).toHaveLength(1);
 
 		tooltip.settles[0]('item=1234');
 		await waitFor(() => expect(icons(view.container)[0].dataset.wowhead).toBe('item=1234'));
+		expect(icons(view.container).map(icon => icon.dataset.whtticon)).toEqual(['false', undefined, undefined, undefined]);
 	});
 
-	it('hangs the sockets off the picker root rather than inside the icon anchor', () => {
-		const { view } = setup(new Map([[ItemSlot.ItemSlotMainHand, equippedItem(1234, [GemColor.GemColorRed, GemColor.GemColorBlue])]]));
+	it("draws the item's sockets beside the icon link, not inside it", () => {
+		const { view } = setup(new Map([[ItemSlot.ItemSlotMainHand, equippedItem(1234, 63, [GemColor.GemColorRed, GemColor.GemColorBlue])]]));
 
-		const root = view.container.querySelector('[data-testid="icon-picker-root"]')!;
-		expect([...root.children].map(child => child.tagName.toLowerCase())).toEqual(['a', 'div']);
-		expect(root.querySelector('[data-testid="icon-picker-button"][data-active]')).toBe(root.children[0]);
-		expect(root.children[1].getAttribute('data-testid')).toBe('item-picker-sockets-container');
-		expect(root.querySelectorAll('[data-testid="item-picker-sockets-container"] [data-testid="gem-socket-container"]')).toHaveLength(2);
-		expect(root.querySelector('[data-testid="icon-picker-button"] a')).toBeNull();
-	});
-
-	it('keeps the sockets container on an empty slot, so both builds serialise the same element', () => {
-		const { view } = setup();
-
-		expect(view.container.querySelectorAll('[data-testid="item-picker-sockets-container"]')).toHaveLength(SLOTS.length);
-		expect(view.container.querySelector('[data-testid="item-picker-sockets-container"]')!.children).toHaveLength(0);
+		expect(view.getAllByTestId('gem-socket-container')).toHaveLength(2);
+		expect(icons(view.container)[0].querySelector('a')).toBeNull();
 	});
 
 	it('opens one shared modal on the slot the icon was clicked for', () => {

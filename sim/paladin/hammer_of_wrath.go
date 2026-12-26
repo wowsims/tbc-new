@@ -25,7 +25,7 @@ func (paladin *Paladin) registerHammerOfWrath(rankConfig shared.SpellData) {
 	coefficient := rankConfig.Direct.BonusCoefficient()
 
 	paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: spellID},
+		SpellID:        spellID,
 		SpellSchool:    core.SpellSchoolHoly,
 		DefenseType:    core.DefenseTypeRanged,
 		ProcMask:       core.ProcMaskRangedSpecial,
@@ -62,8 +62,8 @@ func (paladin *Paladin) registerHammerOfWrath(rankConfig shared.SpellData) {
 
 		BonusCoefficient: coefficient,
 
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return sim.IsExecutePhase20()
+		ExtraCastCondition: func(_ *core.Simulation, target *core.Unit) bool {
+			return target.IsExecutePhase20()
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {

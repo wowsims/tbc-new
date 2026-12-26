@@ -13,7 +13,8 @@ const STRINGS: Record<string, string> = {
 };
 vi.mock('@i18n/config', () => ({ default: { t: (key: string) => STRINGS[key] ?? key } }));
 
-const { bonusStatClass, critCapClass, critImmunityCapDisplayString, critImmunityClass, statDisplayString } = await import('./stat_display');
+const { bonusStatClass, critCapClass, critImmunityCapDisplayString, critImmunityClass, meleeCritCapDisplayString, statDisplayString } =
+	await import('./stat_display');
 type RacialBonuses = Parameters<typeof statDisplayString>[1];
 
 const NO_RACIALS: RacialBonuses = { hasRacialHitBonus: false, activeRacialExpertiseBonuses: [false, false], rangedImbueStatOffsets: new Stats() };
@@ -44,6 +45,23 @@ describe('statDisplayString, defense rating', () => {
 	it('shows the skill level at zero, which the percent-bearing stats hide', () => {
 		expect(show(new Stats(), defense)).toBe('0 (0)');
 		expect(show(new Stats(), UnitStat.fromPseudoStat(PseudoStat.PseudoStatDodgePercent))).toBe('0.00%');
+	});
+});
+
+describe('statDisplayString, speed multipliers', () => {
+	const melee = UnitStat.fromPseudoStat(PseudoStat.PseudoStatMeleeSpeedMultiplier);
+	const ranged = UnitStat.fromPseudoStat(PseudoStat.PseudoStatRangedSpeedMultiplier);
+	const multiplier = (unitStat: UnitStat, value: number) => new Stats().withPseudoStat(unitStat.getPseudoStat(), value);
+
+	it('reads a total as a signed percentage over 1', () => {
+		expect(show(multiplier(melee, 1.3), melee, true)).toBe('+30.00%');
+		expect(show(multiplier(melee, 1), melee, true)).toBe('+0.00%');
+		expect(show(multiplier(ranged, 0.9), ranged, true)).toBe('-10.00%');
+	});
+
+	it('reads a stage delta without the base stage as the change itself', () => {
+		expect(show(multiplier(melee, 0.1), melee)).toBe('+10.00%');
+		expect(show(multiplier(ranged, 0), ranged)).toBe('+0.00%');
 	});
 });
 
@@ -116,10 +134,19 @@ describe('bonusStatClass', () => {
 	});
 });
 
-describe('critCapClass', () => {
-	it('reads the other way round: over the cap is bad', () => {
+describe('melee crit cap readout', () => {
+	it('colours only crit over the cap', () => {
 		expect(critCapClass(0)).toBe('text-white');
 		expect(critCapClass(12)).toBe('text-danger');
-		expect(critCapClass(-12)).toBe('text-success');
+		expect(critCapClass(-12)).toBe('text-white');
+	});
+
+	it('reads a delta that rounds to zero at two decimals as exact, on either side of the cap', () => {
+		for (const delta of [0.001, -0.001]) {
+			expect(meleeCritCapDisplayString(delta)).toBe('Exact');
+			expect(critCapClass(delta)).toBe('text-white');
+		}
+		expect(meleeCritCapDisplayString(1.5)).toBe('Over by 1.50%');
+		expect(meleeCritCapDisplayString(-1.5)).toBe('Under by 1.50%');
 	});
 });

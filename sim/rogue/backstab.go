@@ -11,7 +11,7 @@ func (rogue *Rogue) registerBackstabSpell() {
 	weaponDamage := 1.5
 
 	rogue.Backstab = rogue.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: backstabRank.SpellID},
+		SpellID:        backstabRank.SpellID,
 		SpellSchool:    backstabRank.SpellSchool,
 		DefenseType:    backstabRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,

@@ -90,31 +90,27 @@ func NewPet(config PetConfig) Pet {
 	distanceFromTarget := TernaryFloat64(config.StartsAtOwnerDistance, config.Owner.StartDistanceFromTarget, MaxMeleeRange)
 
 	pet := Pet{
-		Character: Character{
-			Unit: Unit{
-				Type:        PetUnit,
-				Index:       config.Owner.Party.Raid.getNextPetIndex(),
-				Label:       fmt.Sprintf("%s - %s", config.Owner.Label, config.Name),
-				Level:       CharacterLevel,
-				PseudoStats: stats.NewPseudoStats(),
-				auraTracker: newAuraTracker(),
-				Metrics:     NewUnitMetrics(),
+		Type:        PetUnit,
+		Index:       config.Owner.Party.Raid.getNextPetIndex(),
+		Label:       fmt.Sprintf("%s - %s", config.Owner.Label, config.Name),
+		Level:       CharacterLevel,
+		PseudoStats: stats.NewPseudoStats(),
+		auraTracker: newAuraTracker(),
+		Metrics:     NewUnitMetrics(),
 
-				StatDependencyManager: stats.NewStatDependencyManager(),
+		StatDependencyManager: stats.NewStatDependencyManager(),
 
-				ReactionTime:        config.Owner.ReactionTime,
-				reactionTimeMax:     config.Owner.reactionTimeMax,
-				ChannelClipDelay:    config.Owner.ChannelClipDelay,
-				channelClipDelayMax: config.Owner.channelClipDelayMax,
+		ReactionTime:        config.Owner.ReactionTime,
+		reactionTimeMax:     config.Owner.reactionTimeMax,
+		ChannelClipDelay:    config.Owner.ChannelClipDelay,
+		channelClipDelayMax: config.Owner.channelClipDelayMax,
 
-				StartDistanceFromTarget: distanceFromTarget,
-				DistanceFromTarget:      distanceFromTarget,
-			},
-			Name:       config.Name,
-			Party:      config.Owner.Party,
-			PartyIndex: config.Owner.PartyIndex,
-			baseStats:  config.BaseStats,
-		},
+		StartDistanceFromTarget:         distanceFromTarget,
+		DistanceFromTarget:              distanceFromTarget,
+		Name:                            config.Name,
+		Party:                           config.Owner.Party,
+		PartyIndex:                      config.Owner.PartyIndex,
+		baseStats:                       config.BaseStats,
 		Owner:                           config.Owner,
 		statInheritance:                 makeStatInheritanceFunc(config.StatInheritance),
 		isDynamic:                       config.IsDynamic,
@@ -265,6 +261,7 @@ func (pet *Pet) Enable(sim *Simulation, petAgent PetAgent) {
 	}
 	//reset current mana after applying stats
 	pet.manaBar.reset()
+	pet.manaBar.restartRegen()
 
 	//reset current health after applying stats
 	pet.healthBar.reset(sim)
@@ -423,6 +420,7 @@ func (pet *Pet) Disable(sim *Simulation) {
 		return
 	}
 
+	pet.manaBar.creditManaTicks()
 	if pet.isDynamic {
 		pet.resetDynamicStats(sim)
 	} else {

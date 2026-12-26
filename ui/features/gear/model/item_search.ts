@@ -1,4 +1,5 @@
-import { professionNames } from '@sim/proto/names';
+import { translatePvpSource } from '@i18n/localization';
+import { professionNames, REP_FACTION_NAMES } from '@sim/proto/names';
 
 import { ItemDataFields, ItemListType } from '../types';
 
@@ -23,6 +24,12 @@ export const itemSourceSearchNames = <T extends ItemListType>(itemData: ItemData
 				label = source.soldBy.npcName;
 			} else if (source.oneofKind === 'crafted') {
 				label = professionNames.get(source.crafted.profession);
+			} else if (source.oneofKind === 'quest') {
+				label = source.quest.name;
+			} else if (source.oneofKind === 'rep') {
+				label = REP_FACTION_NAMES[source.rep.repFactionId];
+			} else if (source.oneofKind === 'pvp') {
+				label = translatePvpSource(source.pvp);
 			}
 			return label && formatSearchQuery(label);
 		})

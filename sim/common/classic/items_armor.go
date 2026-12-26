@@ -12,7 +12,7 @@ func init() {
 		character := agent.GetCharacter()
 
 		drainLifeActionID := core.ActionID{SpellID: 18817}
-		healthMetrics := character.NewHealthMetrics(drainLifeActionID)
+		heal := character.RegisterLeechHeal(core.SpellConfig{ActionID: drainLifeActionID, SpellSchool: core.SpellSchoolShadow})
 		drainLifeSpell := character.RegisterSpell(core.SpellConfig{
 			ActionID:    drainLifeActionID,
 			SpellSchool: core.SpellSchoolShadow,
@@ -26,7 +26,7 @@ func init() {
 
 			ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 				result := spell.CalcAndDealDamage(sim, target, 35, spell.OutcomeAlwaysHit)
-				character.GainHealth(sim, result.Damage, healthMetrics)
+				heal(sim, result.Damage)
 			},
 		})
 
@@ -35,7 +35,7 @@ func init() {
 		}
 
 		flamestrikeSpell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{SpellID: 18818},
+			SpellID:     18818,
 			SpellSchool: core.SpellSchoolFire,
 			DefenseType: core.DefenseTypeMagic,
 			ProcMask:    core.ProcMaskEmpty,
@@ -80,7 +80,7 @@ func init() {
 		character := agent.GetCharacter()
 
 		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{ItemID: 18168},
+			ItemID:      18168,
 			SpellSchool: core.SpellSchoolNature,
 			DefenseType: core.DefenseTypeMagic, // Force Reactive Disk (22618)
 			ProcMask:    core.ProcMaskEmpty,

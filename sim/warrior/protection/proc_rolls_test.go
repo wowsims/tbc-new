@@ -119,10 +119,7 @@ func TestExecuteProcRolls(t *testing.T) {
 	runProcRollsSim(t, &proto.Player_ProtectionWarrior{ProtectionWarrior: options}, castOnlyAPL(executeDamage.SpellID), &proto.Encounter{
 		Duration:             60,
 		ExecuteProportion_20: 1,
-		ExecuteProportion_25: 1,
 		ExecuteProportion_35: 1,
-		ExecuteProportion_45: 1,
-		ExecuteProportion_90: 1,
 		Targets:              []*proto.Target{core.FreshDefaultTargetConfig()},
 	})
 

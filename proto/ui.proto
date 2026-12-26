@@ -8,7 +8,15 @@ import "apl.proto";
 import "common.proto";
 import "db.proto";
 import "spell.proto";
+import "druid.proto";
+import "hunter.proto";
+import "mage.proto";
 import "paladin.proto";
+import "priest.proto";
+import "rogue.proto";
+import "shaman.proto";
+import "warlock.proto";
+import "warrior.proto";
 
 // Holds all WoW data for the UI.
 message UIDatabase {
@@ -40,6 +48,15 @@ message UINPC {
 	int32 id = 1;
 	string name = 2;
 	int32 zone_id = 3;
+}
+
+// ItemSparse.Bonding, in the game files' numbering.
+enum BindType {
+	BindTypeNone = 0;
+	BindTypeOnPickup = 1;
+	BindTypeOnEquip = 2;
+	BindTypeOnUse = 3;
+	BindTypeQuest = 4;
 }
 
 // Contains all information about an Item needed by the UI.
@@ -98,6 +115,13 @@ message UIItem {
 	FactionRestriction faction_restriction = 25;
 	map<int32, ScalingItemProperties> scaling_options = 29; // keys are the other ilvl variants that this item could potentially have
 	repeated ItemEffect item_effects = 30;
+	// The mob types the item's effects name: a stat bonus, proc or on-use that only counts against them,
+	// or is stronger against them. The gear picker filters by them.
+	repeated MobType mob_types = 38;
+	BindType bind_type = 42; // Unset means the item does not bind.
+	// The stats the item's effects grant: static, proc or on-use, a conditional one included. The gear picker's stat
+	// filter counts these beside the item's own stats.
+	repeated Stat effect_stats = 43;
 }
 
 enum Expansion {
@@ -140,16 +164,25 @@ enum RepLevel {
 // Use the faction ID for the field index
 enum RepFaction {
 	RepFactionUnknown = 0;
+	RepFactionTheAldor = 932;
 	RepFactionTheConsortium = 933;
+	RepFactionTheScryers = 934;
+	RepFactionTheShaTar = 935;
 	RepFactionTheMagHar = 941;
 	RepFactionCenarionExpedition = 942;
 	RepFactionHonorHold = 946;
 	RepFactionThrallmar = 947;
+	RepFactionTheVioletEye = 967;
 	RepFactionSporeggar = 970;
 	RepFactionKurenai = 978;
+	RepFactionKeepersOfTime = 989;
+	RepFactionScaleOfTheSands = 990;
+	RepFactionLowerCity = 1011;
 	RepFactionAshtongueDeathsworn = 1012;
 	RepFactionNetherwing = 1015;
+	RepFactionShatariSkyguard = 1031;
 	RepFactionOgriLa = 1038;
+	RepFactionShatteredSunOffensive = 1077;
 }
 
 message UIItemSource {
@@ -159,6 +192,7 @@ message UIItemSource {
 		QuestSource quest = 3;
 		SoldBySource sold_by = 4;
 		RepSource rep = 5;
+		PvpSource pvp = 6;
 	}
 }
 message CraftedSource {
@@ -175,16 +209,27 @@ message DropSource {
 message QuestSource {
 	int32 id = 1;
 	string name = 2;
+	Faction faction = 3; // The side that may take it; Unknown is both.
+	int32 zone_id = 4;   // The quest's AreaTable zone, or a negative QuestSort id; 0 is unknown.
 }
 message SoldBySource {
 	int32 npc_id = 1;
 	string npc_name = 2;
 	int32 zone_id = 3;
+	Faction faction = 4; // The side the vendor sells to; Unknown is both.
 }
 message RepSource {
 	RepFaction rep_faction_id = 1;
 	RepLevel rep_level = 2;
 	Faction faction_id = 3;
+}
+
+// An item AllTheThings lists under PvP: an arena season's gear, the honor gear of level 70, or else the rank gear and
+// the battleground rewards of level 60.
+message PvpSource {
+	bool honor_gear = 1; // Sold for honor at level 70, by itself or beside a season.
+	Faction faction = 2; // The side that can buy it; Unknown is both.
+	int32 season = 3;    // The arena season that brought it, 1 to 4; 0 is none.
 }
 
 message UIEnchant {
@@ -265,13 +310,38 @@ enum RaidFilterOption {
 	RaidSWP = 9;
 }
 
-// NextIndex: 24
+// The stats one panel works with. Unset in StatFilters means the spec's list for that panel.
+message StatSelection {
+	repeated UIStat stats = 1;
+}
+
+// The viewer's own stat filters, one per panel. Shared builds neither carry nor change them.
+message StatFilters {
+	StatSelection ep = 1;
+	StatSelection character_stats = 2;
+	StatSelection buffs = 3;
+	StatSelection debuffs = 4;
+	StatSelection consumables = 5;
+}
+
+// Which side's items the item list keeps, beside those both sides can wear.
+enum FactionFilter {
+	// The side of the player's race.
+	FactionFilterRace = 0;
+	FactionFilterAny = 1;
+}
+
+// NextIndex: 38
 message DatabaseFilters {
 	repeated ArmorType armor_types = 1;
 	repeated WeaponType weapon_types = 2;
 	repeated RangedWeaponType ranged_weapon_types = 16;
 	repeated SourceFilterOption sources = 17;
+	// Hides world drops and open-world NPC drops. A bool and not a SourceFilterOption, so a saved partial sources list leaves them shown.
+	bool hide_world_drops = 28;
 	repeated RaidFilterOption raids = 18;
+	FactionFilter faction_filter = 37;
+	// Read only to carry a side saved before faction_filter into it; never written.
 	UIItem.FactionRestriction faction_restriction = 19;
 	int32 min_ilvl = 20;
 	int32 max_ilvl = 21;
@@ -287,6 +357,11 @@ message DatabaseFilters {
 	bool two_handed_weapons = 7;
 	bool matching_gems_only = 8;
 
+	// The enchant picker also lists enchants worth nothing to the spec's stat weights.
+	bool show_all_enchants = 25;
+	// The stats each panel shows; see StatFilters.
+	StatFilters stat_filters = 26;
+
 	// Item IDs for favorited items.
 	repeated int32 favorite_items = 11;
 	// Item IDs for favorited gems.
@@ -297,6 +372,24 @@ message DatabaseFilters {
 	repeated int32 favorite_reforges = 23;
 	// Uniquely-identifying strings for favorited enchants.
 	repeated string favorite_enchants = 13;
+
+	// With any set, the item list shows only the items with an effect that names one of them
+	// (UIItem.mob_types). Empty hides none.
+	repeated MobType mob_types = 30;
+	// With any set, the item list shows only the items that carry every one of these stats, from their own stats, their
+	// effects (UIItem.effect_stats) or one of their random suffixes. Empty hides none.
+	repeated Stat item_stats = 33;
+	// With any set, the item list shows only the items of one of these qualities. Empty hides none.
+	repeated ItemQuality item_qualities = 35;
+	// The raid zones whose drops the item list hides; empty hides none, so a new raid shows ticked. `raids` (18) is then
+	// read only to carry a list saved before this field into it, and never written.
+	repeated int32 hidden_raid_zone_ids = 36;
+
+	// The consumable pickers hide a consumable below the level set for its ConsumableType (keyed by
+	// ConsumableType; Consumable.lvl). A type with no entry takes defaultMinConsumableLvl.
+	map<int32, int32> min_consumable_lvl = 24;
+	// The food picker also offers an outclassed food: one with an offered upgrade granting as much of every stat, and more of one.
+	bool show_all_food = 34;
 }
 
 message SimSettings {
@@ -314,6 +407,9 @@ message SimSettings {
 	string language = 9;
 	Faction faction = 6;
 	DatabaseFilters filters = 10;
+	PrecisionMode precision_mode = 15;
+	double target_error_pct = 16;
+	int32 max_iteration_multiplier = 17;
 }
 
 // Contains all information that is imported/exported from an individual sim.
@@ -335,6 +431,12 @@ message IndividualSimSettings {
 	UnitStats stat_caps = 16 [deprecated=true];
 	UnitStats breakpoint_limits = 17 [deprecated=true];
 	ReforgeSettings reforge_settings = 18;
+	// Set when the ref stat holds a choice. Strength is the Stat enum's zero, so without these a chosen Strength
+	// reads as no ref stat.
+	bool has_dps_ref_stat = 19;
+	bool has_heal_ref_stat = 20;
+	bool has_tank_ref_stat = 21;
+	BulkSelection batch = 23; // Only a JSON or SIML export writes it. Links and the saved settings never carry it.
 }
 
 // Local storage data for gear settings.
@@ -343,11 +445,45 @@ message SavedGearSet {
 	UnitStats bonus_stats_stats = 3;
 }
 
+// How the EP calculation and the stat sweep size their runs.
+enum PrecisionMode {
+	PrecisionModeUnknown = 0;
+	PrecisionModeIterations = 1;
+	PrecisionModeTarget = 2; // Simulates until the ± reaches a target: the sim's metric, or each stat or step.
+}
+
 message SavedStatWeightSettings {
 	repeated Stat excluded_stats = 1;
     repeated PseudoStat excluded_pseudo_stats = 2;
     int32 api_version = 3; // Needed in case the Stat or PseudoStat enum orderings ever change
 
+	PrecisionMode precision_mode = 4;
+	int32 iterations = 5; // The iterations mode's count; 0 runs the global sim iteration count.
+	double target_ci = 6; // The 90% ± of each EP to reach.
+	int32 max_iteration_multiplier = 7; // Caps a stat's iterations, both sides together, at this many thousand; 0 means no cap.
+}
+
+enum StatSweepMetric {
+	StatSweepMetricUnknown = 0; // Reads as DPS.
+	StatSweepMetricDps = 1;
+	StatSweepMetricHps = 2;
+	StatSweepMetricTps = 3;
+	StatSweepMetricDtps = 4;
+	StatSweepMetricTmi = 5;
+}
+
+// The stat sweep's last setup; an unset range, step or target reads as the default.
+message SavedStatSweepSettings {
+	int32 api_version = 1;
+	repeated UIStat stats = 2;
+	double range = 3;
+	double step = 4;
+	PrecisionMode precision_mode = 5;
+	int32 iterations = 6; // The iterations mode's count; 0 runs the global sim iteration count.
+	double target_ci = 7; // In the units of the metric picked when the run starts.
+	int32 max_iteration_multiplier = 8; // Caps a step's iterations at this many thousand; 0 means no cap.
+	StatSweepMetric metric = 9; // The plotted metric; a run's Target ± follows the one picked when it starts.
+	bool hide_spread = 10; // Leaves the ± 1 standard deviation band off the chart; unset shows it.
 }
 
 // Local storage data for other settings.
@@ -371,6 +507,37 @@ message SavedSettings {
 	HealingModel healing_model = 13;
 	double dark_intent_uptime = 19;
 	bool challenge_mode = 20;
+
+	// The spec's own options, under the arm Player.spec uses for the spec. An entry with none, or another spec's, keeps
+	// the live ones.
+	oneof spec {
+		BalanceDruid balance_druid = 6;
+		FeralCatDruid feral_cat_druid = 8;
+		FeralBearDruid feral_bear_druid = 15;
+		RestorationDruid restoration_druid = 16;
+
+		Hunter hunter = 35;
+
+		Mage mage = 36;
+
+		HolyPaladin holy_paladin = 23;
+		ProtectionPaladin protection_paladin = 24;
+		RetributionPaladin retribution_paladin = 25;
+
+		DpsPriest dps_priest = 26;
+		HealerPriest healer_priest = 27;
+
+		Rogue rogue = 28;
+
+		ElementalShaman elemental_shaman = 29;
+		EnhancementShaman enhancement_shaman = 30;
+		RestorationShaman restoration_shaman = 31;
+
+		Warlock warlock = 32;
+
+		DpsWarrior dps_warrior = 33;
+		ProtectionWarrior protection_warrior = 34;
+	}
 }
 
 message SavedTalents {
@@ -395,9 +562,136 @@ message BlessingsAssignments {
 	repeated BlessingsAssignment paladins = 1;
 }
 
+// A spec preset encounter or a user-saved one, by name. An empty name is the current encounter.
+message BulkEncounterRef {
+	string name = 1;
+	bool preset = 2;
+}
+
+// A spec preset talent setup or a user-saved one, by name. An empty name is the current talents.
+message BulkTalentRef {
+	string name = 1;
+	bool preset = 2;
+}
+
+// A spec preset gear set or a user-saved one, by name. An empty name is the current gear.
+message BulkGearSetRef {
+	string name = 1;
+	bool preset = 2;
+	string group = 3; // The preset's group in the Gear tab, empty for an ungrouped preset or a saved set; two presets may share a name across groups.
+	// The preset's content phase, 0 for a saved set, a preset without one, or a ref stored before refs carried it. Two
+	// presets may share a name and group across phases.
+	int32 phase = 4;
+}
+
+// A spec preset rotation or a user-saved one, by name. An empty name is the current rotation.
+message BulkRotationRef {
+	string name = 1;
+	bool preset = 2;
+}
+
+// A spec preset or a saved entry of one settings list, by name. An empty name is the current part.
+message BulkSettingsRef {
+	string name = 1;
+	bool preset = 2;
+}
+
+// A gear set the bulk sim runs in Builds mode with the talents, rotation, character settings, consumables and buffs it is
+// bundled with. An absent ref, or one with an empty name, is the current part.
+message BulkBuildBundle {
+	BulkGearSetRef gear_set = 1;
+	BulkTalentRef talents = 2;
+	BulkRotationRef rotation = 3;
+	// The whole-settings pick of a bundle stored before the per-card saves. Read by the first-load conversion alone.
+	BulkSettingsRef settings = 4;
+	bool checked = 5;
+	// The name the user gave the bundle, trimmed; empty labels it by its six parts.
+	string name = 6;
+	BulkSettingsRef character = 7;
+	BulkSettingsRef consumables = 8;
+	BulkSettingsRef buffs = 9;
+}
+
+// Local storage data for the bundles the bulk sim runs in Builds mode, in list order. The Current bundle is not stored
+// here; it is ticked unless current_unchecked is set.
+message BulkBuildBundles {
+	repeated BulkBuildBundle bundles = 1;
+	bool current_unchecked = 2;
+}
+
+// Local storage data for the encounters the bulk sim runs in Builds mode: the checked refs in list order, the current
+// encounter by its empty ref.
+message BulkEncounterSelection {
+	repeated BulkEncounterRef encounters = 1;
+}
+
+// Local storage data for how many results a batch ranks per encounter, per mode, while power tools are on. 0 is All.
+message BulkTopResults {
+	int32 gear = 1;
+	int32 builds = 2;
+}
+
+// The checked presets are unioned per slot into BulkSettings.enchants.
+message BulkEnchantPreset {
+	string name = 1;
+	repeated BulkEnchantSlotOptions slots = 2;
+	bool checked = 3;
+}
+
+// Local storage data for the bulk sim's enchant presets.
+message BulkEnchantPresets {
+	repeated BulkEnchantPreset presets = 1;
+}
+
+// Local storage data for the enchant presets the bulk sim runs every gear set with in Builds mode, by name. Separate
+// from BulkEnchantPreset.checked, which picks the enchants Drops and Combinations try.
+message BulkEnchantPresetSelection {
+	repeated string names = 1;
+}
+
+// Local storage data for the metric Combinations and Builds each rank on. Drops keeps its own in BulkDropsSettings.
+message BulkRankingMetrics {
+	PrecisionMetric gear = 1;
+	PrecisionMetric builds = 2;
+}
+
+// Local storage data for Drops mode. The view and both orders hold a value of the lists in
+// ui/sim/state/sim_store.ts; an empty or unknown one loads as its default.
+message BulkDropsSettings {
+	repeated string sources = 1; // The selected leaf keys, sorted.
+	repeated int32 excluded = 2; // The item ids deselected under them, sorted.
+	string view = 3;
+	string order = 4;
+	string item_order = 5;
+	DatabaseFilters filters = 6; // Unset, the items dialog shows the class defaults.
+	bool combined_gain = 7;
+	double target = 8; // The Target ± in percent; 0 or below loads as the default.
+	PrecisionMetric metric = 9;
+}
+
+// The Drops selection a JSON or SIML export carries.
+message BulkDropsSelection {
+	repeated string sources = 1;
+	repeated int32 excluded_item_ids = 2;
+}
+
+// The items Combinations sims, as a JSON or SIML export carries them.
+message BulkCombinationsSelection {
+	repeated ItemSpec items = 1;
+}
+
+// The batch tab's selection in a JSON or SIML export. An import applies each part the file holds and leaves an absent one as it is.
+message BulkSelection {
+	BulkDropsSelection drops = 1;
+	BulkCombinationsSelection combinations = 2;
+	BulkEnchantPresets enchant_presets = 3;
+}
+
 // Local storage data for a saved encounter.
 message SavedEncounter {
 	Encounter encounter = 1;
+	// The healing a tank spec had when it saved the encounter. Loading gives it to a tank alone.
+	HealingModel healing_model = 2;
 }
 
 // Local storage data for raid sim settings.
@@ -439,4 +733,46 @@ message DetailedResultsUpdate {
 		// Update sim settings.
 		SimSettings settings = 2;
 	}
+}
+
+// SIML (sim/siml/SPEC.md), read and written by the sim for the site.
+
+// A problem in a SIML text, at lines and columns counted from 1; columns count UTF-16 code units.
+message SimlDiagnostic {
+	int32 start_line = 1;
+	int32 start_col = 2;
+	int32 end_line = 3;
+	int32 end_col = 4;
+	bool warning = 5; // An error otherwise.
+	string code = 6; // A code of SPEC.md §13, such as unknown-name.
+	string message = 7;
+}
+
+// Reads text as the file at path, whose double extension gives its kind. A use line is refused.
+message SimlParseRequest {
+	string path = 1;
+	string text = 2;
+}
+
+message SimlParseResult {
+	IndividualSimSettings settings = 1; // Unset when the text has an error.
+	Spec spec = 2; // The spec line's spec; SpecUnknown when the text writes none.
+	repeated string categories = 3; // The site's category letters of the sections the text holds.
+	repeated SimlDiagnostic diagnostics = 4; // The errors and warnings.
+	string error = 5; // Set when the text could not be read at all.
+}
+
+// Prints settings as a file of section (apl, gear, ..., or "" for a full setup) for spec. A full setup writes the
+// sections of categories, or with none every section that holds something.
+message SimlPrintRequest {
+	string section = 1;
+	Spec spec = 2;
+	IndividualSimSettings settings = 3;
+	repeated string categories = 4;
+}
+
+message SimlPrintResult {
+	string text = 1; // Empty when the print does not read back.
+	repeated SimlDiagnostic diagnostics = 2; // Why the print does not read back.
+	string error = 3;
 }

@@ -1,3 +1,4 @@
+import * as InputHelpers from '@features/inputs/input_helpers';
 import { Spec } from '@generated/proto/common';
 import { WarlockOptions_Armor, WarlockOptions_CurseOptions, WarlockOptions_Summon as Summon } from '@generated/proto/warlock';
 import i18n from '@i18n/config';
@@ -5,7 +6,6 @@ import { Player } from '@sim/player/player';
 import { ActionId } from '@sim/proto/action_id';
 import { WarlockSpecs } from '@sim/proto/spec_types';
 import type { CustomSection } from '@sim/spec_config';
-import * as InputHelpers from '@ui-kit/input_helpers';
 
 // Configuration for spec-specific UI elements on the settings tab.
 // These don't need to be in a separate file but it keeps things cleaner.
@@ -13,8 +13,9 @@ import * as InputHelpers from '@ui-kit/input_helpers';
 export const PetInput = <SpecType extends WarlockSpecs>() =>
 	InputHelpers.makeClassOptionsEnumIconInput<SpecType, Summon>({
 		fieldName: 'summon',
+		label: 'Pet',
 		values: [
-			{ value: Summon.NoSummon, tooltip: 'No Pet' },
+			{ value: Summon.NoSummon },
 			{ actionId: ActionId.fromSpellId(691), value: Summon.Felhunter },
 			{ actionId: ActionId.fromSpellId(688), value: Summon.Imp },
 			{ actionId: ActionId.fromSpellId(712), value: Summon.Succubus },
@@ -27,8 +28,9 @@ export const PetInput = <SpecType extends WarlockSpecs>() =>
 export const ArmorInput = <SpecType extends WarlockSpecs>() =>
 	InputHelpers.makeClassOptionsEnumIconInput<SpecType, WarlockOptions_Armor>({
 		fieldName: 'armor',
+		label: 'Armor',
 		values: [
-			{ value: WarlockOptions_Armor.NoArmor, tooltip: 'No Armor' },
+			{ value: WarlockOptions_Armor.NoArmor },
 			{ actionId: ActionId.fromSpellId(28176), value: WarlockOptions_Armor.FelArmor },
 			{ actionId: ActionId.fromSpellId(706), value: WarlockOptions_Armor.DemonArmor },
 		],
@@ -72,7 +74,6 @@ export const CursesSection: CustomSection<Spec.SpecWarlock> = {
 	id: 'assigned-curse-settings',
 	title: i18n.t('settings_tab.other.warlock_assigned_curse.title'),
 	description: i18n.t('settings_tab.other.warlock_assigned_curse.description'),
-	iconGroupClassName: 'curses-toggle-container',
 	iconInputs: [
 		makeCursePicker<Spec.SpecWarlock>(WarlockOptions_CurseOptions.Agony, 27218),
 		makeCursePicker<Spec.SpecWarlock>(WarlockOptions_CurseOptions.Doom, 603),

@@ -3,14 +3,14 @@ import { SimHostProvider } from '@sim/context/SimHostContext';
 import type { EquippedItem } from '@sim/proto/equipped_item';
 import type { IndividualSimHost } from '@sim/sim_host';
 import { createSimStore, patchKeyed, PLAYER_FIELDS, seedKeyed, type SimStore, zeroVersions } from '@sim/state/sim_store';
-import { fakeHost } from '@sim/testing';
-import { act, fireEvent, render } from '@testing-library/react';
+import { fakeHost } from '@testing/sim/fake_host';
+import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { useMemo } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { type OpenSelectorModal, type SelectorModalState, useSelectorModalState } from '../../hooks/useSelectorModal';
 import { ALL_ITEM_SLOTS } from '../../model/gear_data';
-import { type GearData, SelectorModalTabs } from '../../types';
+import { type GearData, getTranslatedTabLabel, SelectorModalTabs } from '../../types';
 
 const store = vi.hoisted(() => {
 	const listeners = new Set<() => void>();
@@ -23,7 +23,7 @@ const store = vi.hoisted(() => {
 	};
 });
 
-vi.mock('@sim/state/subscriptions', async () => (await import('@sim/testing')).mockSubscriptions(store.subscribe));
+vi.mock('@sim/state/subscriptions', async () => (await import('@testing/sim/subscriptions')).mockSubscriptions(store.subscribe));
 
 const tabs = vi.hoisted(() => ({ build: vi.fn(), eligibility: vi.fn() }));
 vi.mock('./utils', () => ({ buildSelectorTabs: tabs.build, eligibilityFor: tabs.eligibility }));
@@ -158,6 +158,18 @@ describe('SelectorModal', () => {
 
 		expect(tabButtons().map(button => !!button.dataset.label?.startsWith('Gem'))).toEqual([false, true, true]);
 		expect(document.querySelectorAll('[data-label^="Gem"] [data-testid="gem-socket-container"]')).toHaveLength(2);
+	});
+
+	it('is named by its title, and a gem tab by its socket', () => {
+		const { getByRole } = setup({ tabSet: [tab(SelectorModalTabs.Items), tab(SelectorModalTabs.Gem1, 0)] });
+
+		expect(getByRole('dialog', { name: document.querySelector('[data-testid="selector-modal-title"]')!.textContent! })).toBe(popup());
+		expect(getByRole('tab', { name: getTranslatedTabLabel(SelectorModalTabs.Gem1) })).toBe(tabButtons()[1]);
+	});
+
+	it('focuses its title on opening, not the rail whose tooltip would cover it', async () => {
+		const { getByTestId } = setup();
+		await waitFor(() => expect(document.activeElement).toBe(getByTestId('selector-modal-title')));
 	});
 
 	it('opens on the requested tab, and on Items when the request is one the slot no longer offers', () => {

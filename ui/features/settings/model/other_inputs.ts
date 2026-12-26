@@ -1,12 +1,14 @@
 import { TristateEffect, UnitReference } from '@generated/proto/common';
 import i18n from '@i18n/config';
+import { tankIndexOptions } from '@i18n/localization';
 import { Player } from '@sim/player/player';
 import { emptyUnitReference } from '@sim/proto/utils';
+import type { InputConfig } from '@sim/spec_config';
 
 const INPUT_DELAY_FIELDS = ['reactionTime', 'reactionTimeMax', 'channelClipDelay', 'channelClipDelayMax'] as const;
 // The healing-model inputs below are enabled only while the player is one of the
 // raid's tanks, so they have to re-evaluate on a tank-assignment change as well as
-// on their own value (the old `raid.changeEmitter` source covered both).
+// on their own value.
 const HEALING_MODEL_FIELDS = ['healingModel', 'raid:tanks'] as const;
 
 // A top below its base means a fixed value, as the sim reads it, so a typed top between 0 and the base is lifted
@@ -99,13 +101,7 @@ export const TankAssignment = {
 	type: 'enum' as const,
 	label: i18n.t('settings_tab.other.tank_assignment.label'),
 	labelTooltip: i18n.t('settings_tab.other.tank_assignment.tooltip'),
-	values: [
-		{ name: i18n.t('common.none'), value: -1 },
-		{ name: i18n.t('common.tanks.main_tank'), value: 0 },
-		{ name: i18n.t('common.tanks.tank_2'), value: 1 },
-		{ name: i18n.t('common.tanks.tank_3'), value: 2 },
-		{ name: i18n.t('common.tanks.tank_4'), value: 3 },
-	],
+	values: tankIndexOptions(),
 	storeField: ['raid:tanks', 'ui:showThreatMetrics'] as const,
 	showWhen: (player: Player<any>) => player.sim.getShowThreatMetrics(),
 	getValue: (player: Player<any>) => (player.getRaid()?.getTanks() || []).findIndex(tank => UnitReference.equals(tank, player.makeUnitReference())),
@@ -260,21 +256,6 @@ export const HemoUptime = {
 	},
 };
 
-export const ShadowPriestDPS = {
-	id: 'shadowPriestDps',
-	type: 'number' as const,
-	float: true,
-	label: i18n.t('settings_tab.other.shadow_priest_dps.label'),
-	labelTooltip: i18n.t('settings_tab.other.shadow_priest_dps.tooltip'),
-	storeField: 'buffs' as const,
-	getValue: (player: Player<any>) => player.getBuffs().shadowPriestDps,
-	setValue: (player: Player<any>, newValue: number) => {
-		const buffs = player.getBuffs();
-		buffs.shadowPriestDps = newValue;
-		player.setBuffs(buffs);
-	},
-};
-
 export const ExposeWeaknessUptime = {
 	id: 'exposeWeaknessUptime',
 	type: 'number' as const,
@@ -309,9 +290,13 @@ export const TotemTwisting = {
 	label: i18n.t('settings_tab.other.totem_twisting.label'),
 	labelTooltip: i18n.t('settings_tab.other.totem_twisting.tooltip'),
 	storeField: 'raid:partyBuffs' as const,
+	// The sim lowers Grace of Air's uptime while this is on, with or without Windfury Totem, so it can always be turned off.
 	enableWhen: (player: Player<any>) => {
 		const buffs = player.getParty()!.getBuffs();
-		return buffs.windfuryTotem != TristateEffect.TristateEffectMissing && buffs.graceOfAirTotem != TristateEffect.TristateEffectMissing;
+		return (
+			buffs.totemTwisting ||
+			(buffs.windfuryTotem != TristateEffect.TristateEffectMissing && buffs.graceOfAirTotem != TristateEffect.TristateEffectMissing)
+		);
 	},
 	getValue: (player: Player<any>) => player.getParty()!.getBuffs().totemTwisting,
 	setValue: (player: Player<any>, newValue: boolean) => {
@@ -320,4 +305,33 @@ export const TotemTwisting = {
 		buffs.totemTwisting = newValue;
 		party.setBuffs(buffs);
 	},
+};
+
+/** The inputs that say what the fight does to a tank, which show with the encounter. */
+const ENCOUNTER_INPUTS: ReadonlySet<unknown> = new Set([
+	TankAssignment,
+	InspirationUptime,
+	IncomingHps,
+	HealingCadence,
+	HealingCadenceVariation,
+	AbsorbFrac,
+	BurstWindow,
+	HpPercentForDefensives,
+]);
+
+type Input = InputConfig<Player<any>>;
+
+/**
+ * A spec's `otherInputs` by the block that shows them, each part in the spec's order. An input that writes the party buffs or
+ * the debuffs shows with those, as the Buffs & Debuffs entries save them.
+ */
+export const splitOtherInputs = (inputs: ReadonlyArray<Input>): Record<'other' | 'encounter' | 'partyBuffs' | 'debuffs', Input[]> => {
+	const blockOf = (input: Input) => {
+		if (ENCOUNTER_INPUTS.has(input)) return 'encounter';
+		if (input.storeField === 'raid:partyBuffs') return 'partyBuffs';
+		if (input.storeField === 'raid:debuffs') return 'debuffs';
+		return 'other';
+	};
+	const part = (block: ReturnType<typeof blockOf>) => inputs.filter(input => blockOf(input) === block);
+	return { other: part('other'), encounter: part('encounter'), partyBuffs: part('partyBuffs'), debuffs: part('debuffs') };
 };

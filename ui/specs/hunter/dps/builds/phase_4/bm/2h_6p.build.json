@@ -62,16 +62,13 @@
 			]
 		},
 		"consumables": {
-			"potId": 22838,
+			"offensivePotId": 22838,
 			"battleElixirId": 22831,
 			"guardianElixirId": 22840,
 			"foodId": 27659,
 			"conjuredId": 12662,
-			"explosiveId": 30217,
-			"superSapper": true,
-			"goblinSapper": true,
-			"scrollAgi": true,
-			"scrollStr": true,
+			"explosiveId": 23737,
+			"extraIds": [27498, 27503, 23827, 10646],
 			"petScrollAgi": true,
 			"petScrollStr": true,
 			"petFoodId": 33874
@@ -126,10 +123,7 @@
 		"duration": 180,
 		"durationVariation": 5,
 		"executeProportion20": 0.2,
-		"executeProportion25": 0.25,
 		"executeProportion35": 0.35,
-		"executeProportion45": 0.45,
-		"executeProportion90": 0.9,
 		"targets": [
 			{
 				"id": 31146,

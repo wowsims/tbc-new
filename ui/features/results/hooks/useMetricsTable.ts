@@ -57,7 +57,7 @@ export const useMetricsTable = <T>({ columns, rows, sortColumnId }: UseMetricsTa
 			enableSortingRemoval: false,
 			enableMultiSort: false,
 			sortDescFirst: false,
-			// `addGroup` expands every parent on every result; `autoResetExpanded` restores this on new data.
+			// `addGroup` expands every parent on every result. `autoResetExpanded` restores this on new data.
 			initialState: { sorting: [{ id: sortColumnId, desc: true }], expanded: true as const },
 		}),
 		[sortedColumns, rows, sortColumnId],

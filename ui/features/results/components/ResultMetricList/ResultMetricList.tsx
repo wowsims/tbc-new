@@ -1,3 +1,4 @@
+import { Icon } from '@ui-kit/Icon';
 import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
 import clsx from 'clsx';
 import { useId } from 'react';
@@ -5,6 +6,7 @@ import { useId } from 'react';
 import type { ReferenceDiffs } from '../../model/reference_diffs';
 import { resultMetricCategories, type ResultMetrics } from '../../model/sim_results';
 import type { ResultMetric } from '../../model/topline_metrics';
+import { ResultMetricValue } from '../ResultMetricValue';
 import { ResultReferenceDiff } from './ResultReferenceDiff';
 import { formatAverage, formatStdev, hasMetricTooltip, type ResultMetricLayout, resultMetricTooltip } from './utils';
 
@@ -12,9 +14,10 @@ export interface ResultMetricListProps {
 	metrics: Array<ResultMetric>;
 	layout: ResultMetricLayout;
 	referenceDiffs?: ReferenceDiffs;
+	size?: 'md' | 'sm';
 }
 
-export const ResultMetricList = ({ metrics, layout, referenceDiffs }: ResultMetricListProps) => {
+export const ResultMetricList = ({ metrics, layout, referenceDiffs, size = 'md' }: ResultMetricListProps) => {
 	const tooltipId = useId();
 	const diffTooltipId = useId();
 	const anchorFor = (metric: keyof ResultMetrics) => tooltipAnchorProps(hasMetricTooltip(metric, layout) ? tooltipId : undefined);
@@ -22,40 +25,32 @@ export const ResultMetricList = ({ metrics, layout, referenceDiffs }: ResultMetr
 	return (
 		<>
 			{layout === 'row' ? (
-				<table data-testid="metrics-table" className="ui-metrics-table">
-					<thead data-testid="metrics-table-header">
-						<tr data-testid="metrics-table-header-row" className="ui-metrics-header-row">
-							{metrics.map(({ metric, name, extraClass }) => (
-								<th
-									key={metric}
-									data-testid="metrics-table-header-cell"
-									className={clsx('ui-metrics-header-cell font-bold', extraClass)}
-									data-metric={metric}
-									data-metric-category={resultMetricCategories[metric]}
-									{...anchorFor(metric)}>
-									{name}
-								</th>
-							))}
-						</tr>
-					</thead>
-					<tbody data-testid="metrics-table-body">
-						<tr className="ui-metrics-row">
-							{metrics.map(column => (
-								<td key={column.metric} className={clsx('ui-metrics-cell text-center align-top font-bold', column.extraClass)}>
-									<div data-testid="topline-result-avg" className="text-2xl">
-										{formatAverage(column, layout)}
-									</div>
-									{column.stdev ? (
-										<div data-testid="topline-result-stdev" className="text-ui font-normal">
-											<i className="fas fa-plus-minus fa-xs"></i> {formatStdev(column, layout)}
-										</div>
-									) : undefined}
-									<ResultReferenceDiff diff={referenceDiffs?.[column.metric]} tooltipId={diffTooltipId} />
-								</td>
-							))}
-						</tr>
-					</tbody>
-				</table>
+				// Each metric's left divider sits one pixel outside the row at the start of a line, where the row clips it.
+				<div className="flex flex-wrap gap-y-2 overflow-hidden">
+					{metrics.map(column => (
+						<div
+							key={column.metric}
+							data-testid="topline-metric"
+							className={clsx(
+								'-ml-px flex flex-1 cursor-pointer flex-col items-center border-l border-white/20 px-2 font-bold whitespace-nowrap',
+								column.extraClass,
+							)}
+							data-metric={column.metric}
+							data-metric-category={resultMetricCategories[column.metric]}
+							{...anchorFor(column.metric)}>
+							<div className="text-xs">{column.name}</div>
+							<div data-testid="topline-result-avg" className="text-2xl">
+								{formatAverage(column, layout)}
+							</div>
+							{column.stdev ? (
+								<div data-testid="topline-result-stdev" className="text-ui font-normal">
+									<Icon name="plus-minus" size="xs" /> {formatStdev(column, layout)}
+								</div>
+							) : undefined}
+							<ResultReferenceDiff diff={referenceDiffs?.[column.metric]} tooltipId={diffTooltipId} />
+						</div>
+					))}
+				</div>
 			) : (
 				metrics.map(column => (
 					<div
@@ -64,17 +59,14 @@ export const ResultMetricList = ({ metrics, layout, referenceDiffs }: ResultMetr
 						className={clsx('text-left font-bold', column.extraClass)}
 						data-metric={column.metric}
 						data-metric-category={resultMetricCategories[column.metric]}
+						data-size={size}
 						{...anchorFor(column.metric)}>
-						<span data-testid="topline-result-avg" className="text-2xl">
-							{formatAverage(column, layout)}
-							<span className="text-ui font-normal"> {column.name}</span>
-						</span>
-						{!!column.stdev && (
-							<span data-testid="topline-result-stdev" className="text-ui font-normal">
-								(<i className="fas fa-plus-minus fa-xs"></i>
-								{formatStdev(column, layout)})
-							</span>
-						)}
+						<ResultMetricValue
+							average={formatAverage(column, layout)}
+							unit={column.name}
+							margin={column.stdev ? formatStdev(column, layout) : undefined}
+							size={size}
+						/>
 						<ResultReferenceDiff diff={referenceDiffs?.[column.metric]} tooltipId={diffTooltipId} />
 					</div>
 				))

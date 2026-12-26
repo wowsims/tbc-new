@@ -1,0 +1,5 @@
+siml 1
+spec hunter
+
+reaction_time 150ms 350ms
+channel_clip_delay 1500ms 2000ms

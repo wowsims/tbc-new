@@ -63,10 +63,6 @@ type Rogue struct {
 	Rupture      *core.Spell
 	SliceAndDice *core.Spell
 
-	deadlyPoisonPPHM  *core.DynamicProcManager
-	woundPoisonPPHM   *core.DynamicProcManager
-	instantPoisonPPHM *core.DynamicProcManager
-
 	AdrenalineRushAura   *core.Aura
 	BladeFlurryAura      *core.Aura
 	ExposeArmorAuras     core.AuraArray
@@ -137,6 +133,7 @@ func (rogue *Rogue) Initialize() {
 	rogue.registerDeadlyPoisonSpell()
 	rogue.registerInstantPoisonSpell()
 	rogue.registerWoundPoisonSpell()
+	rogue.applyPoisons()
 	rogue.registerRupture()
 	rogue.registerSinisterStrikeSpell()
 	rogue.registerSliceAndDice()
@@ -157,10 +154,6 @@ func (rogue *Rogue) ApplyAdditiveEnergyRegenBonus(sim *core.Simulation, incremen
 }
 
 func (rogue *Rogue) Reset(sim *core.Simulation) {
-	for _, mcd := range rogue.GetMajorCooldowns() {
-		mcd.Disable()
-	}
-
 	rogue.MultiplyEnergyRegenSpeed(sim, 1.0+rogue.AdditiveEnergyRegenBonus)
 }
 
@@ -201,8 +194,6 @@ func NewRogue(character *core.Character, options *proto.Player, talents string) 
 		OffHand:        rogue.WeaponFromOffHand(),
 		AutoSwingMelee: true,
 	})
-
-	rogue.applyPoisons()
 
 	rogue.AddStatDependency(stats.Strength, stats.AttackPower, 1)
 	rogue.AddStatDependency(stats.Agility, stats.AttackPower, 1)
@@ -251,7 +242,7 @@ func RegisterRogue() {
 		func(character *core.Character, options *proto.Player, _ *proto.Raid) core.Agent {
 			return NewRogue(character, options, options.TalentsString)
 		},
-		func(player *proto.Player, spec interface{}) {
+		func(player *proto.Player, spec any) {
 			playerSpec, ok := spec.(*proto.Player_Rogue)
 			if !ok {
 				panic("Invalid spec value for Combat Rogue!")

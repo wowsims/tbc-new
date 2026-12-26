@@ -1,4 +1,5 @@
-import { UIItem as Item, UIItem_FactionRestriction } from '@generated/proto/ui';
+import { Faction } from '@generated/proto/common';
+import { RepFaction, UIItem as Item, UIItem_FactionRestriction } from '@generated/proto/ui';
 import { describe, expect, it } from 'vitest';
 
 import { ItemData, ItemListType } from '../types';
@@ -70,6 +71,26 @@ describe('matchesSearch', () => {
 		expect(matchesSearch('trash', dropped, noNpc)).toBe(true);
 	});
 
+	it('matches a reputation source by its faction name and a quest source by its quest name', () => {
+		const entry = row({
+			item: item({
+				sources: [
+					{ source: { oneofKind: 'rep', rep: { repFactionId: RepFaction.RepFactionTheConsortium, repLevel: 8, factionId: Faction.Unknown } } },
+					{ source: { oneofKind: 'quest', quest: { id: 10445, name: "Kael'thas and the Verdant Sphere", faction: Faction.Unknown, zoneId: 3845 } } },
+				],
+			}),
+			searchText: 'Some Item',
+		});
+		expect(matchesSearch('consortium', entry, noNpc)).toBe(true);
+		expect(matchesSearch('kaelthas verdant', entry, noNpc)).toBe(true);
+		expect(matchesSearch('sporeggar', entry, noNpc)).toBe(false);
+	});
+
+	it('matches PvP gear by the season it reads as', () => {
+		const entry = row({ item: item({ sources: [{ source: { oneofKind: 'pvp', pvp: { season: 2, honorGear: false, faction: Faction.Unknown } } }] }) });
+		expect(itemSourceSearchNames(entry, noNpc)).toEqual([formatSearchQuery('common.sources.arena_season')]);
+	});
+
 	it('reads searchText, never the display name — defect 1', () => {
 		const nameElem = { toString: () => '[object HTMLDivElement]' } as unknown as HTMLElement;
 		const entry = row({ item: item(), name: nameElem, searchText: '+320 Haste' });
@@ -87,7 +108,9 @@ describe('itemSourceSearchNames', () => {
 
 	it('folds vendor names the same way as the query, so punctuation cannot block a match', () => {
 		const entry = row({
-			item: item({ sources: [{ source: { oneofKind: 'soldBy', soldBy: { npcId: 2, npcName: "Sha'tari Quartermaster", zoneId: 1 } } }] }),
+			item: item({
+				sources: [{ source: { oneofKind: 'soldBy', soldBy: { npcId: 2, npcName: "Sha'tari Quartermaster", zoneId: 1, faction: Faction.Unknown } } }],
+			}),
 		});
 		expect(itemSourceSearchNames(entry, noNpc)).toEqual(['shatari quartermaster']);
 		expect(matchesSearch("sha'tari", entry, noNpc)).toBe(true);

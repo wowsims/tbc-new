@@ -72,7 +72,7 @@ func applyRaceEffects(agent Agent) {
 		}
 
 		character.RegisterSpell(SpellConfig{
-			ActionID:    ActionID{SpellID: 28880},
+			SpellID:     28880,
 			Flags:       SpellFlagAPL | SpellFlagHelpful | SpellFlagIgnoreModifiers,
 			ProcMask:    ProcMaskSpellHealing,
 			SpellSchool: SpellSchoolHoly,
@@ -283,12 +283,8 @@ func applyRaceEffects(agent Agent) {
 
 		// Beast Slaying: +5% damage to beasts, and the crit multiplier scales by 1.05 before talents (EV-0010).
 		character.Env.RegisterPostFinalizeEffect(func() {
-			for _, at := range character.AttackTables {
-				if at.Defender.MobType == proto.MobType_MobTypeBeast {
-					at.DamageDealtMultiplier *= 1.05
-					at.CritMultiplier *= 1.05
-				}
-			}
+			character.MultiplyDamageVersus(ActionID{SpellID: 20557}, 1.05, proto.MobType_MobTypeBeast)
+			character.MultiplyCritDamageVersus(ActionID{SpellID: 20557}, 1.05, proto.MobType_MobTypeBeast)
 		})
 
 		// Berserking
@@ -390,7 +386,7 @@ func applyWeaponSpecialization(character *Character, label string, spellID int32
 	aura := character.RegisterAura(Aura{
 		Label:      label,
 		ActionID:   ActionID{SpellID: spellID},
-		BuildPhase: Ternary(mask.Matches(ProcMaskMeleeMH), CharacterBuildPhaseBase, CharacterBuildPhaseNone),
+		BuildPhase: Ternary(*mask != ProcMaskUnknown, CharacterBuildPhaseBase, CharacterBuildPhaseNone),
 		Duration:   NeverExpires,
 
 		OnReset: func(aura *Aura, sim *Simulation) {

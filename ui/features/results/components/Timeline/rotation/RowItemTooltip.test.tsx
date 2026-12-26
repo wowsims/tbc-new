@@ -1,24 +1,19 @@
 import { ResourceType } from '@generated/proto/spell';
-import { SimHostProvider } from '@sim/context/SimHostContext';
-import { fakeHost, mockSubscriptions } from '@sim/testing';
-import { render } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import i18n from '@i18n/config';
+import { renderWithHost } from '@testing/react';
+import { mockSubscriptions } from '@testing/sim/subscriptions';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
+import english from '../../../../../../assets/locales/en/translation.json';
 import type { AuraItem, CastItem, ResourceItem, RowItem, TickItem } from '../../../model/timeline/rotation';
 import { RowItemTooltip } from './RowItemTooltip';
 
 vi.mock('@sim/state/subscriptions', async () => mockSubscriptions());
 
-const host = fakeHost({
-	sim: { getShowDamageMetrics: () => true, getShowThreatMetrics: () => true, getShowHealingMetrics: () => true } as never,
-});
-
 const text = (item: RowItem) =>
-	render(
-		<SimHostProvider host={host}>
-			<RowItemTooltip item={item} />
-		</SimHostProvider>,
-	).container.textContent!;
+	renderWithHost(<RowItemTooltip item={item} />, {
+		sim: { getShowDamageMetrics: () => true, getShowThreatMetrics: () => true, getShowHealingMetrics: () => true },
+	}).container.textContent!;
 
 const damage = (amount: number) => ({
 	timestamp: 1.5,
@@ -49,6 +44,15 @@ const cast = (over: Record<string, unknown> = {}) =>
 		},
 	}) as unknown as CastItem;
 
+// Every line is a locale string, and a damage line splices its target and amount in as elements that
+// only exist once the string resolves. The test setup loads no locale.
+beforeAll(() => {
+	i18n.addResourceBundle('en', 'translation', english, true, true);
+});
+afterAll(() => {
+	i18n.removeResourceBundle('en', 'translation');
+});
+
 describe('RowItemTooltip', () => {
 	it('gives a cast its window, its cast time and its GCD time', () => {
 		expect(text(cast())).toContain('Fireball from 2.00s to 3.50s (1.50s, 1.50s GCD Time)');
@@ -66,21 +70,21 @@ describe('RowItemTooltip', () => {
 		const withDamage = text(cast({ damageDealtLogs: [damage(3000), damage(1500)] }));
 		expect(withDamage).toContain('Total: 4500.00 (3000.00 DPET)');
 		expect(withDamage).toContain('1.50s - Hit [Target 1] for 3000.00 damage');
-		expect(withDamage).toContain('(40.3 results_tab.details.timeline.tooltips.threat)');
+		expect(withDamage).toContain('(40.3 Threat)');
+	});
+
+	it('lists the damage of every cast in a stack and totals it over their effective time', () => {
+		const first = { ...cast().log, timestamp: 1.9, effectiveTime: 1 };
+		const last = { ...cast().log, effectiveTime: 1, damageDealtLogs: [damage(3000)] };
+		const stacked = text({ ...cast(), log: last, stack: [{ ...first, damageDealtLogs: [damage(1000)] }, last] } as CastItem);
+		expect(stacked).toContain('2 casts from 1.90s to 2.00s');
+		expect(stacked).toContain('Total: 4000.00 (2000.00 DPET)');
+		expect(stacked).toContain('for 1000.00 damage');
+		expect(stacked).toContain('for 3000.00 damage');
 	});
 
 	it('leaves the total out of a cast that dealt none', () => {
 		expect(text(cast())).not.toContain('Total:');
-	});
-
-	it('gives a tick its time, its action and its result', () => {
-		const tick = { kind: 'tick', start: 4, end: 4, log: { ...damage(900), actionId: { name: 'Ignite' } } } as unknown as TickItem;
-		expect(text(tick)).toContain('1.50s - Ignite Hit [Target 1] for 900.00 damage');
-	});
-
-	it('gives an aura the window it was up for', () => {
-		const aura = { kind: 'aura', start: 1, end: 5, log: { actionId: { name: 'Combustion' }, gainedAt: 1, fadedAt: 5.5 } } as unknown as AuraItem;
-		expect(text(aura)).toBe('Combustion: 1.00s - 5.50s');
 	});
 
 	it('gives a resource block the value it started from as its maximum', () => {
@@ -101,6 +105,16 @@ describe('RowItemTooltip', () => {
 		const rendered = text(resource);
 		expect(rendered).toContain('200.0 (100%)');
 		// The rotation's own blocks never list auras: the row beneath already shows them.
-		expect(rendered).not.toContain('active_auras');
+		expect(rendered).not.toContain('Active Auras');
+	});
+
+	it('gives a tick its time, its action and its result', () => {
+		const tick = { kind: 'tick', start: 4, end: 4, log: { ...damage(900), actionId: { name: 'Ignite' } } } as unknown as TickItem;
+		expect(text(tick)).toContain('1.50s - Ignite Hit [Target 1] for 900.00 damage');
+	});
+
+	it('gives an aura the window it was up for', () => {
+		const aura = { kind: 'aura', start: 1, end: 5, log: { actionId: { name: 'Combustion' }, gainedAt: 1, fadedAt: 5.5 } } as unknown as AuraItem;
+		expect(text(aura)).toBe('Combustion: 1.00s - 5.50s');
 	});
 });

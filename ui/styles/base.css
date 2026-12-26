@@ -9,6 +9,12 @@
 
 @font-face {
 	font-family: SimDefaultFont;
+	src: url(/tbc/assets/fonts/PlusJakartaSans-SemiBold.woff2);
+	font-weight: 600;
+}
+
+@font-face {
+	font-family: SimDefaultFont;
 	src: url(/tbc/assets/fonts/PlusJakartaSans-Bold.woff2);
 	font-weight: bold;
 }
@@ -16,6 +22,10 @@
 :root {
 	--font-size-root: 14px;
 	font-size: var(--font-size-root);
+
+	@variant fhd {
+		--font-size-root: 16px;
+	}
 
 	@variant motion-safe {
 		scroll-behavior: smooth;
@@ -26,6 +36,10 @@ html {
 	height: 100%;
 	color-scheme: dark;
 	font-size: var(--font-size-root);
+
+	@variant max-lg {
+		overscroll-behavior: none;
+	}
 }
 
 * {
@@ -64,6 +78,10 @@ body {
 	overflow-x: hidden;
 	opacity: 0;
 	transition: opacity 0.25s linear;
+
+	@variant max-lg {
+		margin-right: 0;
+	}
 
 	&[data-ready] {
 		opacity: 1;
@@ -127,14 +145,22 @@ h6 {
 }
 
 p {
-	margin-bottom: --spacing(3);
+	margin-bottom: --spacing(2);
 }
 
 ol,
 ul {
-	padding-left: 2rem;
+	padding-left: --spacing(4);
 	margin-top: 0;
 	margin-bottom: 1rem;
+}
+
+ul {
+	list-style-type: disc;
+}
+
+ol {
+	list-style-type: decimal;
 }
 
 a {

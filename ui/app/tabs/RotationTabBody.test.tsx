@@ -1,11 +1,12 @@
 import { APLRotation_Type as APLRotationType } from '@generated/proto/apl';
 import { SimHostProvider } from '@sim/context/SimHostContext';
-import { fakeHost } from '@sim/testing';
+import { fakeHost } from '@testing/sim/fake_host';
 import { render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Everything the simple pane mounts besides the Cooldowns block; none of it is under test here.
 vi.mock('@features/apl/components/AplNavbar', () => ({ AplNavbar: () => null }));
+vi.mock('@features/import-export', () => ({ SimlRotationActions: () => null }));
 vi.mock('@features/apl/components/GroupList', () => ({ GroupList: () => null }));
 vi.mock('@features/apl/components/PrePullList', () => ({ PrePullList: () => null }));
 vi.mock('@features/apl/components/PriorityList', () => ({ PriorityList: () => null }));

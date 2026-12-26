@@ -101,7 +101,7 @@ message APLAction {
 }
 
 
-// NextIndex: 131
+// NextIndex: 148
 message APLValue {
 	UUID uuid = 85;
 
@@ -123,11 +123,16 @@ message APLValue {
         APLValueRemainingTimePercent remaining_time_percent = 10;
         APLValueIsExecutePhase is_execute_phase = 41;
         APLValueNumberTargets number_targets = 28;
+        APLValueTargetIsActive target_is_active = 31;
+        APLValueNumActiveAdds num_active_adds = 32;
+        APLValueTimeUntilTargetActive time_until_target_active = 33;
+        APLValueTimeUntilTargetDies time_until_target_dies = 34;
 
         // Boss values
         APLValueBossSpellTimeToReady boss_spell_time_to_ready = 64;
         APLValueBossSpellIsCasting boss_spell_is_casting = 65;
         APLValueBossCurrentTarget boss_current_target = 120;
+        APLValueTargetIsBleedImmune target_is_bleed_immune = 143;
 
         // Resource values
         APLValueCurrentHealth current_health = 26;
@@ -152,6 +157,7 @@ message APLValue {
 		// Unit values
 		APLValueUnitIsMoving unit_is_moving = 72;
 		APLValueUnitDistance unit_distance = 105;
+		APLValueUnitMovementSpeed unit_movement_speed = 136;
 
         // GCD values
         APLValueGCDIsReady gcd_is_ready = 17;
@@ -165,11 +171,13 @@ message APLValue {
         // Spell values
         APLValueSpellIsKnown spell_is_known = 74;
         APLValueSpellCanCast spell_can_cast = 19;
+        APLValueSpellInRange spell_in_range = 142;
         APLValueSpellIsReady spell_is_ready = 20;
         APLValueSpellTimeToReady spell_time_to_ready = 21;
         APLValueSpellCastTime spell_cast_time = 35;
         APLValueSpellTravelTime spell_travel_time = 37;
         APLValueSpellCPM spell_cpm = 42;
+        APLValueRemainingCastTime remaining_cast_time = 147;
         APLValueSpellIsCasting spell_is_casting = 30;
         APLValueSpellIsChanneling spell_is_channeling = 56;
         APLValueSpellChanneledTicks spell_channeled_ticks = 57;
@@ -179,11 +187,16 @@ message APLValue {
         APLValueSpellGCDHastedDuration spell_gcd_hasted_duration = 115;
         APLValueSpellFullCooldown spell_full_cooldown = 116;
         APLValueSpellInFlight spell_in_flight = 118;
+        APLValueSpellExpectedDpet spell_expected_dpet = 119;
+        APLValueSpellIsHitCapped spell_is_hit_capped = 25;
+        APLValueSpellIsExpertiseCapped spell_is_expertise_capped = 29;
 
         // Aura values
         APLValueAuraIsKnown aura_is_known = 73;
         APLValueAuraIsActive aura_is_active = 22;
         APLValueAuraIsInactive aura_is_inactive = 107;
+        APLValueAuraIsActiveOnAllTargets aura_is_active_on_all_targets = 144;
+        APLValueAuraIsActiveOnAnyTarget aura_is_active_on_any_target = 145;
         APLValueAuraRemainingTime aura_remaining_time = 23;
         APLValueAuraNumStacks aura_num_stacks = 24;
         APLValueAuraInternalCooldown aura_internal_cooldown = 39;
@@ -205,6 +218,7 @@ message APLValue {
         // Dot values
         APLValueDotIsActive dot_is_active = 6;
         APLValueDotIsActiveOnAllTargets dot_is_active_on_all_targets = 103;
+        APLValueDotIsActiveOnAnyTarget dot_is_active_on_any_target = 146;
         APLValueDotRemainingTime dot_remaining_time = 13;
         APLValueDotLowestRemainingTime dot_lowest_remaining_time = 104;
         APLValueDotTickFrequency dot_tick_frequency = 67;
@@ -484,12 +498,22 @@ message APLValueIsExecutePhase {
     enum ExecutePhaseThreshold {
         Unknown = 0;
         E20 = 1;
-        E25 = 2;
         E35 = 3;
-        E45 = 4;
-		E90 = 5;
+        reserved 2, 4, 5;
+        reserved "E25", "E45", "E90";
     }
     ExecutePhaseThreshold threshold = 1;
+    UnitReference target_unit = 2;
+}
+message APLValueTargetIsActive {
+    UnitReference target_unit = 1;
+}
+message APLValueNumActiveAdds {}
+message APLValueTimeUntilTargetActive {
+    UnitReference target_unit = 1;
+}
+message APLValueTimeUntilTargetDies {
+    UnitReference target_unit = 1;
 }
 
 message APLValueBossSpellTimeToReady {
@@ -503,10 +527,17 @@ message APLValueBossSpellIsCasting {
 message APLValueBossCurrentTarget {
     UnitReference target_unit = 1;
 }
+message APLValueTargetIsBleedImmune {
+    UnitReference target_unit = 1;
+}
 message APLValueUnitIsMoving {
     UnitReference source_unit = 1;
 }
 message APLValueUnitDistance {
+    UnitReference source_unit = 1;
+}
+// The unit's run speed in yards per second, with its speed auras.
+message APLValueUnitMovementSpeed {
     UnitReference source_unit = 1;
 }
 message APLValueCurrentHealth {
@@ -587,6 +618,11 @@ message APLValueSpellIsKnown {
 message APLValueSpellCanCast {
     ActionID spell_id = 1;
 }
+// True while the unit stands within the spell's range: no closer than its minimum and no farther than its
+// maximum. A spell with no range is always in range.
+message APLValueSpellInRange {
+    ActionID spell_id = 1;
+}
 message APLValueSpellIsReady {
     ActionID spell_id = 1;
 }
@@ -609,6 +645,7 @@ message APLValueSpellTravelTime {
 message APLValueSpellCPM {
     ActionID spell_id = 1;
 }
+message APLValueRemainingCastTime {}
 message APLValueSpellIsCasting {
     ActionID spell_id = 1;
 }
@@ -636,6 +673,16 @@ message APLValueSpellFullCooldown{
 message APLValueSpellInFlight{
 	ActionID spell_id = 1;
 }
+message APLValueSpellExpectedDpet {
+	ActionID spell_id = 1;
+	UnitReference target_unit = 2;
+}
+message APLValueSpellIsHitCapped {
+	ActionID spell_id = 1;
+}
+message APLValueSpellIsExpertiseCapped {
+	ActionID spell_id = 1;
+}
 
 message APLValueAuraIsKnown {
     UnitReference source_unit = 2;
@@ -650,6 +697,14 @@ message APLValueAuraIsInactive {
     UnitReference source_unit = 2;
     ActionID aura_id = 1;
 	bool include_reaction_time = 3;
+}
+message APLValueAuraIsActiveOnAllTargets {
+    ActionID aura_id = 1;
+	bool include_reaction_time = 2;
+}
+message APLValueAuraIsActiveOnAnyTarget {
+    ActionID aura_id = 1;
+	bool include_reaction_time = 2;
 }
 message APLValueAuraRemainingTime {
     UnitReference source_unit = 2;
@@ -738,6 +793,9 @@ message APLValueDotIsActive {
 message APLValueDotIsActiveOnAllTargets {
     ActionID spell_id = 1;
 }
+message APLValueDotIsActiveOnAnyTarget {
+    ActionID spell_id = 1;
+}
 message APLValueDotRemainingTime {
     UnitReference target_unit = 2;
     ActionID spell_id = 1;
@@ -819,6 +877,7 @@ message APLValueActiveItemSwapSet {
 
 message APLValueSelectedPotion {
 	ActionID potion_id = 1;
+	OtherAction slot = 2; // The potion placeholder whose pick to read; unset reads every slot.
 }
 
 message APLValueSelectedConjured {

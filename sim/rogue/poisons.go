@@ -4,11 +4,8 @@ import (
 	"time"
 
 	"github.com/wowsims/tbc/sim/core"
+	"github.com/wowsims/tbc/sim/core/proto"
 )
-
-const instantImbueID = 26891
-const woundImbueID = 27188
-const deadlyImbueID = 27186
 
 func (rogue *Rogue) applyPoisons() {
 	rogue.applyDeadlyPoison()
@@ -17,12 +14,11 @@ func (rogue *Rogue) applyPoisons() {
 }
 
 func (rogue *Rogue) registerDeadlyPoisonSpell() {
-	procMask := rogue.getPoisonProcMask(deadlyImbueID)
-	if procMask == core.ProcMaskUnknown {
+	if !rogue.carriesPoison(core.DeadlyPoisonEnchantID) {
 		return
 	}
 	rogue.DeadlyPoison = rogue.GetOrRegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 27187},
+		SpellID:        27187,
 		SpellSchool:    core.SpellSchoolNature,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellDamageProc,
@@ -71,7 +67,7 @@ func (rogue *Rogue) registerDeadlyPoisonSpell() {
 	})
 
 	rogue.ShivDeadlyPoison = rogue.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 27187, Tag: 1},
+		SpellID: 27187, Tag: 1,
 		SpellSchool:    core.SpellSchoolNature,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellDamageProc,
@@ -103,8 +99,7 @@ func (rogue *Rogue) registerDeadlyPoisonSpell() {
 }
 
 func (rogue *Rogue) registerWoundPoisonSpell() {
-	procMask := rogue.getPoisonProcMask(woundImbueID)
-	if procMask == core.ProcMaskUnknown {
+	if !rogue.carriesPoison(core.WoundPoisonEnchantID) {
 		return
 	}
 	woundPoisonDebuffAura := core.Aura{
@@ -122,7 +117,7 @@ func (rogue *Rogue) registerWoundPoisonSpell() {
 	wpBaseDamage := 65.0
 
 	wpConfig := core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 27189},
+		SpellID:        27189,
 		SpellSchool:    core.SpellSchoolNature,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellDamageProc,
@@ -149,15 +144,14 @@ func (rogue *Rogue) registerWoundPoisonSpell() {
 }
 
 func (rogue *Rogue) registerInstantPoisonSpell() {
-	procMask := rogue.getPoisonProcMask(instantImbueID)
-	if procMask == core.ProcMaskUnknown {
+	if !rogue.carriesPoison(core.InstantPoisonEnchantID) {
 		return
 	}
 	ipBaseDamage := 146.0
 	ipRange := 48
 
 	ipConfig := core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 26890},
+		SpellID:        26890,
 		SpellSchool:    core.SpellSchoolNature,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellDamageProc,
@@ -179,33 +173,30 @@ func (rogue *Rogue) registerInstantPoisonSpell() {
 	rogue.ShivInstantPoison = rogue.RegisterSpell(ipConfig)
 }
 
-func (rogue *Rogue) getPoisonProcMask(poisonId int32) core.ProcMask {
-	var mask core.ProcMask
-	if rogue.Consumables.MhImbueId == poisonId {
-		mask |= core.ProcMaskMeleeMH
+// Whether a weapon of the main set or of the item swap set carries the poison.
+func (rogue *Rogue) carriesPoison(enchantID int32) bool {
+	for _, slot := range []proto.ItemSlot{proto.ItemSlot_ItemSlotMainHand, proto.ItemSlot_ItemSlotOffHand} {
+		if rogue.Equipment[slot].HasTempEnchant(enchantID) || rogue.ItemSwap.GetUnequippedItemBySlot(slot).HasTempEnchant(enchantID) {
+			return true
+		}
 	}
-	if rogue.Consumables.OhImbueId == poisonId {
-		mask |= core.ProcMaskMeleeOH
-	}
-	return mask
+	return false
 }
 
 func (rogue *Rogue) applyDeadlyPoison() {
-	procMask := rogue.getPoisonProcMask(deadlyImbueID)
-	if procMask == core.ProcMaskUnknown {
+	if !rogue.carriesPoison(core.DeadlyPoisonEnchantID) {
 		return
 	}
 	pph := 0.3 + spellData.ImprovedPoisons.FractionAt(rogue.Talents.ImprovedPoisons)
-	rogue.deadlyPoisonPPHM = rogue.NewFixedProcChanceManager(pph, procMask)
 
 	rogue.MakeProcTriggerAura(core.ProcTrigger{
 		Name:               "Deadly Poison",
 		Outcome:            core.OutcomeLanded,
 		Callback:           core.CallbackOnSpellHitDealt,
 		TriggerImmediately: true,
-		ProcMask:           procMask,
+		ProcMask:           core.ProcMaskMelee,
 		IsWeaponProc:       true,
-		DPM:                rogue.deadlyPoisonPPHM,
+		DPM:                rogue.NewDynamicLegacyProcForTempEnchant(core.DeadlyPoisonEnchantID, 0, func(core.ProcMask) float64 { return pph }),
 
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			rogue.DeadlyPoison.Cast(sim, result.Target)
@@ -214,21 +205,19 @@ func (rogue *Rogue) applyDeadlyPoison() {
 }
 
 func (rogue *Rogue) applyWoundPoison() {
-	procMask := rogue.getPoisonProcMask(woundImbueID)
-	if procMask == core.ProcMaskUnknown {
+	if !rogue.carriesPoison(core.WoundPoisonEnchantID) {
 		return
 	}
 	pph := 0.3 + spellData.ImprovedPoisons.FractionAt(rogue.Talents.ImprovedPoisons)
-	rogue.woundPoisonPPHM = rogue.NewFixedProcChanceManager(pph, procMask)
 
 	rogue.MakeProcTriggerAura(core.ProcTrigger{
 		Name:               "Wound Poison",
 		Outcome:            core.OutcomeLanded,
 		Callback:           core.CallbackOnSpellHitDealt,
 		TriggerImmediately: true,
-		ProcMask:           procMask,
+		ProcMask:           core.ProcMaskMelee,
 		IsWeaponProc:       true,
-		DPM:                rogue.woundPoisonPPHM,
+		DPM:                rogue.NewDynamicLegacyProcForTempEnchant(core.WoundPoisonEnchantID, 0, func(core.ProcMask) float64 { return pph }),
 
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			rogue.WoundPoison.Cast(sim, result.Target)
@@ -237,21 +226,19 @@ func (rogue *Rogue) applyWoundPoison() {
 }
 
 func (rogue *Rogue) applyInstantPoison() {
-	procMask := rogue.getPoisonProcMask(instantImbueID)
-	if procMask == core.ProcMaskUnknown {
+	if !rogue.carriesPoison(core.InstantPoisonEnchantID) {
 		return
 	}
 	pph := 0.2 + spellData.ImprovedPoisons.FractionAt(rogue.Talents.ImprovedPoisons)
-	rogue.instantPoisonPPHM = rogue.NewFixedProcChanceManager(pph, procMask)
 
 	rogue.MakeProcTriggerAura(core.ProcTrigger{
 		Name:               "Instant Poison",
 		Outcome:            core.OutcomeLanded,
 		Callback:           core.CallbackOnSpellHitDealt,
 		TriggerImmediately: true,
-		ProcMask:           procMask,
+		ProcMask:           core.ProcMaskMelee,
 		IsWeaponProc:       true,
-		DPM:                rogue.instantPoisonPPHM,
+		DPM:                rogue.NewDynamicLegacyProcForTempEnchant(core.InstantPoisonEnchantID, 0, func(core.ProcMask) float64 { return pph }),
 
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			rogue.InstantPoison.Cast(sim, result.Target)

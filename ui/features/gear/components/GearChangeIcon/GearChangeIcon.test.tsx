@@ -1,18 +1,20 @@
 import { ItemSlot } from '@generated/proto/common';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import { createSimStore } from '@sim/state/sim_store';
-import { fakeHost } from '@sim/testing';
+import { fakeHost } from '@testing/sim/fake_host';
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('@ui-kit/hooks/useActionId', () => ({ useActionId: () => ({ iconUrl: 'icon.png', name: 'Item', href: 'https://wowhead/item', ready: true }) }));
-vi.mock('@ui-kit/hooks/useWowheadDataset', () => ({ useWowheadDataset: () => ({}) }));
-vi.mock('@sim/proto/action_id/tooltip_data', () => ({ equippedItemWowheadTooltipData: () => Promise.resolve('') }));
+vi.mock('@sim/hooks/useActionId', () => ({ useActionId: () => ({ iconUrl: 'icon.png', name: 'Item', href: 'https://wowhead/item', ready: true }) }));
+vi.mock('@sim/proto/action_id/tooltip_data', () => ({
+	equippedItemWowheadTooltipData: () => Promise.resolve(''),
+	actionIdWowheadTooltipData: () => Promise.resolve(''),
+}));
 vi.mock('../../model/empty_slot_icons', () => ({ getEmptySlotIconUrl: () => 'empty-slot.png' }));
 vi.mock('@sim/proto/gems', () => ({ getEmptyGemSocketIconUrl: (color: number) => `socket-${color}.png` }));
 
 const { GearChangeIcon } = await import('./GearChangeIcon');
-const { gearChangeSockets } = await import('./utils');
+const { enchantChanged, gearChangeSockets } = await import('./utils');
 
 const host = fakeHost({ player: { sim: { store: createSimStore() } } });
 
@@ -49,6 +51,25 @@ describe('GearChangeIcon', () => {
 		expect(link.getAttribute('data-whtticon')).toBe('false');
 	});
 
+	it('draws the enchant marker when asked, marked once the enchant differs from the previous item’s', () => {
+		// A copy of the enchant on each read, as an `EquippedItem` gives.
+		const enchanted = (effectId: number) => ({
+			...item({}),
+			get enchant() {
+				return { effectId, name: `Enchant ${effectId}` };
+			},
+		});
+		const marker = (props: Partial<Parameters<typeof GearChangeIcon>[0]>) => {
+			const { container } = renderIcon({ slot: ItemSlot.ItemSlotHead, item: enchanted(1), ...props });
+			return container.querySelector('[data-testid="gear-change-icon-enchant"]');
+		};
+
+		expect(marker({})).toBeNull();
+		expect(marker({ showEnchant: true, previousItem: enchanted(1) })!.hasAttribute('data-changed')).toBe(false);
+		expect(marker({ showEnchant: true, previousItem: enchanted(2) })!.hasAttribute('data-changed')).toBe(true);
+		expect(marker({ showEnchant: true, previousItem: item({}) })!.hasAttribute('data-changed')).toBe(true);
+	});
+
 	it('marks only the sockets whose gem moved', () => {
 		const { container } = renderIcon({
 			slot: ItemSlot.ItemSlotHead,
@@ -71,9 +92,9 @@ describe('GearChangeIcon', () => {
 		const sockets = [...container.querySelectorAll('[data-testid="gem-socket-container"]')];
 		expect(sockets).toHaveLength(2);
 		expect(sockets[0].hasAttribute('data-interactive')).toBe(false);
-		expect(sockets[0].querySelector('.fa-exclamation-circle')).toBeNull();
+		expect(sockets[0].querySelector('svg[data-icon="circle-exclamation"]')).toBeNull();
 		expect(sockets[1].hasAttribute('data-interactive')).toBe(true);
-		expect(sockets[1].querySelector('.fa-exclamation-circle')).not.toBeNull();
+		expect(sockets[1].querySelector('svg[data-icon="circle-exclamation"]')).not.toBeNull();
 		expect(sockets[1].getAttribute('data-tooltip-id')).toBeTruthy();
 	});
 });
@@ -101,5 +122,21 @@ describe('gearChangeSockets', () => {
 
 	it('reports an empty list when there is no item', () => {
 		expect(gearChangeSockets(undefined, item({ gems: [], sockets: [1] }))).toEqual([]);
+	});
+});
+
+describe('enchantChanged', () => {
+	const withEnchant = (effectId?: number) => ({ ...item({}), enchant: effectId ? { effectId, name: `Enchant ${effectId}` } : null }) as any;
+
+	it.each([
+		['the same enchant', withEnchant(7), withEnchant(7), false],
+		['no enchant before or after', withEnchant(), withEnchant(), false],
+		['an enchant that differs from the previous item', withEnchant(8), withEnchant(7), true],
+		['an enchant the previous item did not have', withEnchant(8), withEnchant(), true],
+		['a removed enchant', withEnchant(), withEnchant(7), false],
+		['no previous item', withEnchant(8), undefined, false],
+		['no item', undefined, withEnchant(7), false],
+	])('answers %s', (_, after, before, expected) => {
+		expect(enchantChanged(after, before)).toBe(expected);
 	});
 });

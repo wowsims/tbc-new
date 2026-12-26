@@ -1,24 +1,13 @@
-import { Faction, Stat } from '@generated/proto/common';
-import { Player } from '@sim/player/player';
-import { ActionId } from '@sim/proto/action_id';
-import type { IndividualSimHost } from '@sim/sim_host';
-import type { IconEnumPickerConfig } from '@ui-kit/IconEnumPicker/types';
-import type { IconPickerConfig } from '@ui-kit/IconPicker/types';
-import type { MultiIconPickerConfig } from '@ui-kit/MultiIconPicker/types';
-
-export interface ActionInputConfig<T> {
-	actionId: ActionId;
-	value: T;
-	faction?: Faction;
-	showWhen?: (player: Player<any>) => boolean;
-}
+import type { IconEnumPickerConfig, IconPickerConfig, MultiIconPickerConfig } from '@features/inputs/configs';
+import { inputPicked, valuePicked } from '@features/inputs/icon_input_values';
+import type { StatFilterScope } from '@features/stat-filters/model/stat_filters';
+import type { Stat } from '@generated/proto/common';
+import type { Player } from '@sim/player/player';
+import { UnitStat } from '@sim/proto/stats';
+import type { IndividualSimUIConfig } from '@sim/spec_config';
 
 export interface StatOption {
 	stats: Array<Stat>;
-}
-
-export interface ItemStatOption<T> extends StatOption {
-	config: ActionInputConfig<T>;
 }
 
 export interface PickerStatOption<ConfigType> extends StatOption {
@@ -27,35 +16,93 @@ export interface PickerStatOption<ConfigType> extends StatOption {
 
 export interface IconPickerStatOption extends PickerStatOption<IconPickerConfig<Player<any>, any>> {}
 
-export interface MultiIconPickerStatOption extends PickerStatOption<MultiIconPickerConfig<Player<any>>> {}
+export interface MultiIconPickerStatOption extends PickerStatOption<MultiIconPickerConfig<Player<any>>> {
+	// For a group of buffs that do not stack, the rows its inputs come from, in the same order: each keeps its own stat tags.
+	members?: IconPickerStatOption[];
+}
 
 export interface IconEnumPickerStatOption extends PickerStatOption<IconEnumPickerConfig<Player<any>, any>> {}
 
-export type ItemStatOptions<T> = ItemStatOption<T>;
 export type PickerStatOptions = IconPickerStatOption | MultiIconPickerStatOption | IconEnumPickerStatOption;
-// TBC's `DrumsBuff` (a party-buff swatch pick) is an icon-enum row mixed into the same config
-// arrays as the boolean/tristate icon rows, so a row renderer needs all three kinds.
 export type RenderableStatOptions = IconPickerStatOption | MultiIconPickerStatOption | IconEnumPickerStatOption;
-export type StatOptions<T, Options extends ItemStatOptions<T> | PickerStatOptions> = Array<Options>;
+export type StatOptions<Options extends PickerStatOptions> = Array<Options>;
 
-// A spec's includeBuffDebuffInputs / excludeBuffDebuffInputs list holds stats (any option tagged
-// with that stat) and input configs (that one option), so a spec can drop a single buff that shares
-// its stat tag with buffs it wants to keep, e.g. Mana Tide but not Mana Spring.
-export function relevantStatOptions<T, OptionsType extends ItemStatOptions<T> | PickerStatOptions>(
-	options: StatOptions<T, OptionsType>,
-	simUI: IndividualSimHost<any>,
-): StatOptions<T, OptionsType> {
-	const individualConfig = simUI.individualConfig;
-	const displayStatSet = new Set(individualConfig.displayStats.map(us => (us.hasRootStat() ? us.getRootStat() : us.getPseudoStat())));
-	const listed = (list: ReadonlyArray<unknown>, option: OptionsType) => list.includes(option.config) || option.stats.some(stat => list.includes(stat));
+export const isMultiIconOption = (option: PickerStatOptions): option is MultiIconPickerStatOption => 'inputs' in option.config;
+export const isIconEnumOption = (option: PickerStatOptions): option is IconEnumPickerStatOption => 'values' in option.config;
+
+type SpecStats = Pick<IndividualSimUIConfig<any>, 'displayStats' | 'epStats' | 'includeBuffDebuffInputs' | 'excludeBuffDebuffInputs'>;
+
+// A spec's includeBuffDebuffInputs / excludeBuffDebuffInputs list holds stats and input configs. An
+// included stat is one of the filter's defaults. An excluded stat drops every option tagged with it.
+// A listed config forces that one option on or off, so a spec can drop a single buff that shares its
+// stat tag with buffs it wants to keep, e.g. Mana Tide but not Mana Spring.
+//
+// The universe is every stat tagged on the options, less the excluded stats: a toggle for one of those could never
+// take effect.
+export const statOptionScope = (options: ReadonlyArray<PickerStatOptions>, config: SpecStats): StatFilterScope => {
+	const displayed = config.displayStats.filter(us => us.hasRootStat()).map(us => us.getRootStat());
+	const included = config.includeBuffDebuffInputs.filter((entry): entry is Stat => typeof entry === 'number');
+	const tagged = new Set(options.flatMap(option => option.stats));
+	return {
+		defaults: [...new Set([...displayed, ...config.epStats, ...included])].map(stat => UnitStat.fromStat(stat)),
+		universe: [...tagged]
+			.filter(stat => !config.excludeBuffDebuffInputs.includes(stat))
+			.sort((a, b) => a - b)
+			.map(stat => UnitStat.fromStat(stat)),
+	};
+};
+
+// Buffs the sim lets only one of apply, offered as one pick under a label for what they give. The group is offered while any
+// member is, tagged with every stat a member carries.
+export const statOptionGroup = (label: string, members: IconPickerStatOption[], tooltip?: string): MultiIconPickerStatOption => {
+	const inputs = members.map(member => member.config);
+	return {
+		config: { label, tooltip, inputs, showWhen: player => inputs.some(input => !input.showWhen || input.showWhen(player)) },
+		stats: [...new Set(members.flatMap(member => member.stats))],
+		members,
+	};
+};
+
+const keptWhile = <Config extends PickerStatOptions['config']>(config: Config): Config => {
+	const showWhen = config.showWhen as ((player: Player<any>) => boolean) | undefined;
+	return {
+		...config,
+		showWhen: (player: Player<any>) => (!showWhen || showWhen(player)) && inputPicked(config, player),
+		keptBy: (_player: Player<any>, value: unknown) => valuePicked(config, value),
+	};
+};
+
+// A kept multi icon offers only its picked inputs, each marked kept: its inputs share its hidden stats.
+const keptWhilePicked = <OptionsType extends PickerStatOptions>(option: OptionsType): OptionsType => {
+	const config = keptWhile(option.config);
+	if (!isMultiIconOption(option)) return { ...option, config };
+	return { ...option, config: { ...config, inputs: option.config.inputs.map(input => keptWhile(input)) } };
+};
+
+// An option is offered when it carries no stat, a stat in `shown`, or the spec includes its config (for a group, a member's).
+// One whose stats are all hidden comes back as a copy offered only while picked, so the rows keep
+// their places at every filter setting. Exclusions drop the option outright.
+export function relevantStatOptions<OptionsType extends PickerStatOptions>(
+	options: StatOptions<OptionsType>,
+	config: Pick<SpecStats, 'includeBuffDebuffInputs' | 'excludeBuffDebuffInputs'>,
+	shown: ReadonlySet<Stat>,
+): StatOptions<OptionsType> {
+	const listed = (list: ReadonlyArray<unknown>, option: PickerStatOptions) => list.includes(option.config) || option.stats.some(stat => list.includes(stat));
+
+	// A group loses the members the spec excludes, and is gone with the last of them.
+	const withoutExcluded = (option: OptionsType): OptionsType | undefined => {
+		if (!isMultiIconOption(option) || !option.members) return listed(config.excludeBuffDebuffInputs, option) ? undefined : option;
+		if (config.excludeBuffDebuffInputs.includes(option.config)) return undefined;
+		const members = option.members.filter(member => !listed(config.excludeBuffDebuffInputs, member));
+		if (members.length === 0) return undefined;
+		return members.length === option.members.length ? option : (statOptionGroup(option.config.label ?? '', members, option.config.tooltip) as OptionsType);
+	};
+	const included = (option: OptionsType) =>
+		config.includeBuffDebuffInputs.includes(option.config) ||
+		(isMultiIconOption(option) && !!option.members?.some(member => config.includeBuffDebuffInputs.includes(member.config)));
 
 	return options
-		.filter(
-			option =>
-				option.stats.length === 0 ||
-				option.stats.some(stat => displayStatSet.has(stat)) ||
-				option.stats.some(stat => individualConfig.epStats.includes(stat)) ||
-				listed(individualConfig.includeBuffDebuffInputs, option),
-		)
-		.filter(option => !listed(individualConfig.excludeBuffDebuffInputs, option));
+		.map(withoutExcluded)
+		.filter(option => option !== undefined)
+		.map(option => (option.stats.length === 0 || option.stats.some(stat => shown.has(stat)) || included(option) ? option : keptWhilePicked(option)));
 }

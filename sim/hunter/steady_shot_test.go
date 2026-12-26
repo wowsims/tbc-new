@@ -9,20 +9,16 @@ import (
 
 // A scope or a weapon stone raises Auto Shot and leaves Steady Shot alone, also when an item swap builds the bow anew.
 func TestSteadyShotIgnoresScopesAndStones(t *testing.T) {
-	const bow = 28772
 	damage := func(scope, stone int32, itemSwap bool) (steadyShot, autoShot float64) {
-		gear := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
-		for i := range gear {
-			gear[i] = &proto.ItemSpec{}
-		}
-		gear[proto.ItemSlot_ItemSlotRanged] = &proto.ItemSpec{Id: bow, Enchant: scope}
+		gear := weaponSlots(foolsBane, 0, sunfuryBow)
+		gear[proto.ItemSlot_ItemSlotRanged].Enchant = scope
 		result := core.RunRaidSim(&proto.RaidSimRequest{
 			Raid: core.SinglePlayerRaidProto(&proto.Player{
 				Class: proto.Class_ClassHunter, Race: proto.Race_RaceOrc, Spec: DefaultOptions,
 				Equipment:          &proto.EquipmentSpec{Items: gear},
 				EnableItemSwap:     itemSwap,
 				ItemSwap:           &proto.ItemSwap{Items: gear},
-				Consumables:        &proto.ConsumesSpec{MhImbueId: stone},
+				Consumables:        &proto.ConsumesSpec{MhImbueId: stone, SwapMhImbueId: stone},
 				DistanceFromTarget: 20,
 				Rotation: core.APLRotationFromJsonString(`{"type": "TypeAPL", "priorityList": [
 					{"action": {"castSpell": {"spellId": {"spellId": 34120}}}}
@@ -61,7 +57,7 @@ func TestSteadyShotIgnoresScopesAndStones(t *testing.T) {
 			{"Sniper Scope", 664, 0},
 			{"Adamantite Scope", 2722, 0},
 			{"Khorium Scope", 2723, 0},
-			{"Adamantite Weightstone", 0, 34340},
+			{"Adamantite Weightstone", 0, weightstone},
 		} {
 			steady, auto := damage(tc.scope, tc.stone, itemSwap)
 			if !core.WithinToleranceFloat64(steadyShot, steady, 1e-6) {

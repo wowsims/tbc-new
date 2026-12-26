@@ -49,7 +49,7 @@ type Dot struct {
 
 	BaseTickCount          int32 // base tick count without haste applied
 	remainingTicks         int32
-	tmpExtraTicks          int32   // extra ticks that are added during the runtime of the dot
+	ticksDone              int32   // The periodic ticks since the dot was applied.
 	BaseDurationMultiplier float64 // Some effects extend the BaseDuration - i.E. 50% - the DoTs will be subject to normal DoT fitting for base duration extend
 
 	BonusCoefficient float64 // EffectBonusCoefficient in SpellEffect client DB table, "SP mod" on Wowhead (not necessarily shown there even if > 0)
@@ -77,7 +77,7 @@ func (dot *Dot) TakeSnapshot(sim *Simulation) {
 
 // Snapshots and activates the Dot. Its ticks keep the spell power of the application (EV-0020).
 func (dot *Dot) Apply(sim *Simulation) {
-	if dot.Spell.Flags&SpellFlagSupressDoTApply > 0 {
+	if dot.Spell.Flags&SpellFlagSupressDoTApply > 0 || dot.isImmuneBleed() {
 		return
 	}
 
@@ -112,7 +112,7 @@ func (dot *Dot) recomputeAuraDuration(_ *Simulation) {
 		dot.remainingTicks = dot.HastedTickCount()
 	}
 
-	dot.tmpExtraTicks = 0
+	dot.ticksDone = 0
 	dot.Duration = dot.tickPeriod * time.Duration(dot.remainingTicks)
 }
 
@@ -147,10 +147,9 @@ func (dot *Dot) freshDuration() time.Duration {
 }
 
 func (dot *Dot) ExpectedTickCount() int32 {
-	tickCount := dot.BaseTickCount
+	tickCount := dot.calculateTickCount(dot.BaseDuration(), dot.BaseTickLength)
 	if (dot.affectedByCastSpeed || dot.affectedByRealHaste) && !dot.hasteReducesDuration {
-		tickPeriod := dot.CalcTickPeriod()
-		tickCount = dot.calculateTickCount(dot.BaseDuration(), tickPeriod)
+		tickCount = dot.calculateTickCount(dot.BaseDuration(), dot.CalcTickPeriod())
 	}
 	return tickCount
 }
@@ -159,12 +158,10 @@ func (dot *Dot) RemainingTicks() int32 {
 	return dot.remainingTicks
 }
 
+// The ticks done since the dot was applied. A tick length or duration mod that changes while the dot
+// runs, an extension or an added tick does not move it.
 func (dot *Dot) TickCount() int32 {
-	if dot.hasteReducesDuration {
-		return dot.BaseTickCount + dot.tmpExtraTicks - dot.remainingTicks
-	}
-
-	return dot.HastedTickCount() + dot.tmpExtraTicks - dot.remainingTicks
+	return dot.ticksDone
 }
 
 func (dot *Dot) OutstandingDmg() float64 {
@@ -181,20 +178,26 @@ func (dot *Dot) AddTick() {
 		return
 	}
 
-	dot.tmpExtraTicks++
 	dot.remainingTicks++
 	dot.UpdateExpires(dot.expires + dot.TickPeriod())
+}
+
+func (dot *Dot) isImmuneBleed() bool {
+	return dot.Unit.BleedImmune && dot.Spell.Flags.Matches(SpellFlagBleed|SpellFlagBleedDot)
 }
 
 // Copy's the original DoT's period and duration to the current DoT.
 // This is only currently used for Mage's Impact DoT spreading and Enhancement's ImprovedLava Lash.
 func (dot *Dot) CopyDotAndApply(sim *Simulation, originaldot *Dot) {
+	if dot.isImmuneBleed() {
+		return
+	}
 	dot.TakeSnapshot(sim)
 	dot.SnapshotBaseDamage = originaldot.SnapshotBaseDamage
 
 	dot.tickPeriod = originaldot.tickPeriod
 	dot.remainingTicks = originaldot.remainingTicks
-	dot.tmpExtraTicks = 0
+	dot.ticksDone = originaldot.ticksDone
 
 	// must be set before Activate
 	dot.Duration = originaldot.ExpiresAt() - sim.CurrentTime // originaldot.Duration
@@ -264,12 +267,14 @@ func (dot *Dot) durationExtendInternal(sim *Simulation, extendBy time.Duration, 
 // the tick is simply an extra tick.
 func (dot *Dot) TickOnce(sim *Simulation) {
 	if dot.onTick != nil {
+		dot.Spell.versusRead = 0 // A tick names the versus stats it reads itself.
 		dot.onTick(sim, dot.Unit, dot)
 	}
 }
 
 func (dot *Dot) periodicTick(sim *Simulation) {
 	dot.remainingTicks--
+	dot.ticksDone++
 	dot.TickOnce(sim)
 	if dot.isChanneled {
 		channelDelay := dot.getChannelClipDelay()
@@ -329,22 +334,12 @@ func (dot *Dot) pushBackChannel(sim *Simulation) time.Duration {
 	}
 	dot.remainingTicks = int32((end-next)/dot.tickPeriod) + 1
 	dot.UpdateExpires(end)
-	// An aura's end is checked at its unit's earliest one, which a shorter end has to move.
+	// An aura's end is checked at its unit's earliest one, which a shorter end has to move. The aura then
+	// expires at the new end, which can fall between the channel's ticks.
 	if end < dot.Aura.Unit.minExpires {
 		dot.Aura.Unit.minExpires = end
 		sim.rescheduleTracker(end)
 	}
-	// TBC expires an aura at the first event at or after its end, and the new end can fall between the
-	// channel's ticks, so an event at the end lets the channel end then.
-	pa := sim.GetConsumedPendingActionFromPool()
-	pa.NextActionAt = end
-	pa.Priority = ActionPriorityDOT
-	pa.OnAction = func(sim *Simulation) {
-		if dot.IsActive() && dot.ExpiresAt() <= sim.CurrentTime {
-			dot.Deactivate(sim)
-		}
-	}
-	sim.AddPendingAction(pa)
 	return cut
 }
 
@@ -394,6 +389,12 @@ func newDot(config Dot) *Dot {
 		}
 		sim.AddPendingAction(dot.tickAction)
 		if dot.isChanneled {
+			// Starting a channel ends the unit's running one with no further tick. That end clears the
+			// channel state and the rotation's interrupt condition, so it runs before this channel takes them.
+			if running := dot.Spell.Unit.ChanneledDot; running != nil {
+				running.stopTicking(sim)
+				running.Deactivate(sim)
+			}
 			dot.drawChannelClipDelay(sim)
 			dot.Spell.Unit.ChanneledDot = dot
 		}
@@ -403,6 +404,7 @@ func newDot(config Dot) *Dot {
 		// A channel whose last tick has run keeps its tick action at that time, as one cut short does.
 		if dot.tickAction.NextActionAt == sim.CurrentTime && !(dot.isChanneled && dot.remainingTicks == 0) {
 			dot.remainingTicks--
+			dot.ticksDone++
 			dot.TickOnce(sim)
 		}
 
@@ -411,8 +413,10 @@ func newDot(config Dot) *Dot {
 		if dot.isChanneled {
 			channelDelay := dot.getChannelClipDelay()
 			dot.Spell.Unit.ChanneledDot = nil
-			dot.Spell.Unit.Rotation.interruptChannelIf = nil
-			dot.Spell.Unit.Rotation.allowChannelRecastOnInterrupt = false
+			if rotation := dot.Spell.Unit.Rotation; rotation != nil {
+				rotation.interruptChannelIf = nil
+				rotation.allowChannelRecastOnInterrupt = false
+			}
 			// Note: even if clip delay is 0ms, always schedule rotation here so APL fires
 			// after ChanneledDot is cleared.
 			if dot.Spell.Unit.GCD.IsReady(sim) {
@@ -494,7 +498,7 @@ type DotState struct {
 	SnapshotBaseDamage         float64
 	SnapshotAttackerMultiplier float64
 	TicksRemaining             int32
-	ExtraTicks                 int32
+	TicksDone                  int32
 	TickPeriod                 time.Duration
 	NextTickIn                 time.Duration
 }
@@ -506,7 +510,7 @@ func (dot *Dot) SaveState(sim *Simulation) DotState {
 		SnapshotBaseDamage:         dot.SnapshotBaseDamage,
 		SnapshotAttackerMultiplier: dot.SnapshotAttackerMultiplier,
 		TicksRemaining:             dot.remainingTicks,
-		ExtraTicks:                 dot.tmpExtraTicks,
+		TicksDone:                  dot.ticksDone,
 		TickPeriod:                 dot.tickPeriod,
 		NextTickIn:                 dot.NextTickAt() - sim.CurrentTime,
 	}
@@ -515,7 +519,7 @@ func (dot *Dot) SaveState(sim *Simulation) DotState {
 func (dot *Dot) RestoreState(state DotState, sim *Simulation) {
 	dot.tickPeriod = state.TickPeriod
 	dot.remainingTicks = state.TicksRemaining
-	dot.tmpExtraTicks = state.ExtraTicks
+	dot.ticksDone = state.TicksDone
 	dot.SnapshotBaseDamage = state.SnapshotBaseDamage
 	dot.SnapshotAttackerMultiplier = state.SnapshotAttackerMultiplier
 	dot.Aura.RestoreState(state.AuraState, sim)

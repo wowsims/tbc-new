@@ -1,16 +1,17 @@
 import i18n from '@i18n/config';
 import type { UnitMetrics } from '@sim/proto/sim_result';
 import { BooleanPicker } from '@ui-kit/BooleanPicker';
+import { Icon } from '@ui-kit/Icon';
+import { NOTICE_COLOR } from '@ui-kit/Notice';
 import { useEffect, useMemo, useState } from 'react';
 
-import { useSimResult } from '../../hooks/useSimResult';
+import { useHeldSimResult } from '../../hooks/useHeldSimResult';
 import { buildRotationModel } from '../../model/timeline/rotation';
 import { chartSpec } from './chart/build';
 import { TimelineChart } from './chart/TimelineChart';
 import { ChartViewPicker } from './ChartViewPicker';
-import { RotationView } from './rotation/RotationView';
+import { RotationTrack } from './rotation/RotationTrack';
 import type { ChartView } from './utils';
-import { resultKey } from './utils';
 
 export interface TimelineProps {
 	/** The timeline tab is open. While it is not, a finished run is held rather than drawn. */
@@ -18,19 +19,13 @@ export interface TimelineProps {
 }
 
 export const Timeline = ({ active }: TimelineProps) => {
-	const live = useSimResult();
-	const [shown, setShown] = useState<ReturnType<typeof useSimResult>>(null);
+	const shown = useHeldSimResult(active);
 	const [view, setView] = useState<ChartView>('rotation');
 	// GCD spans are model rows and model items, not a CSS overlay: a row hidden with display still
-	// owns its height in the windower's prefix sums. So the toggle rebuilds the model.
+	// owns its height in the windower's prefix sums.
 	const [showGcd, setShowGcd] = useState(false);
-
-	// Two emits carrying the same run under the same filter draw the same timeline, so the result the
-	// view holds only changes when its key does — which is what keeps a re-emit from rebuilding the model.
-	useEffect(() => {
-		if (!active || !live) return;
-		setShown(prev => (resultKey(prev) === resultKey(live) ? prev : live));
-	}, [active, live]);
+	// The versus marks are only hidden, so the toggle leaves the model alone.
+	const [showVersus, setShowVersus] = useState(true);
 
 	// A cleared result still emits, with an empty raid.
 	const player = useMemo(() => (shown ? (shown.result.getRaidIndexedPlayers(shown.filter)[0] ?? null) : null), [shown]);
@@ -48,8 +43,8 @@ export const Timeline = ({ active }: TimelineProps) => {
 		}
 	}, [shown, player, duration, showGcd]);
 
-	// The rotation is the default view and the two are alternatives, so the chart's series are built
-	// only once someone has asked for them — and then kept, so switching back and forth is free.
+	// The chart's series are built only once someone has asked for them, and then kept, so switching
+	// back and forth is free.
 	const chartVisible = view === 'dps';
 	const [armed, setArmed] = useState<{ player: UnitMetrics; duration: number } | null>(null);
 	useEffect(() => {
@@ -64,22 +59,27 @@ export const Timeline = ({ active }: TimelineProps) => {
 			<div className="flex flex-wrap items-start gap-2">
 				<div className="flex flex-col max-lg:shrink max-lg:grow max-lg:basis-full">
 					<p>
-						<i className="fa fa-exclamation-triangle fa-xl mr-2 text-damage-partial text-shadow-glow-danger" />
+						<Icon name="triangle-exclamation" style="base" size="xl" className={`${NOTICE_COLOR.warning} mr-2`} />
 						{i18n.t('results_tab.details.timeline.disclaimer')}
 					</p>
 					<p>{i18n.t('results_tab.details.timeline.note')}</p>
 				</div>
-				<div className="ml-auto flex shrink-0 items-center gap-3 self-start">
+				<div className="ml-auto flex shrink-0 flex-wrap items-center gap-2 self-start max-lg:shrink">
 					<BooleanPicker
-						modObject={null}
-						config={{
-							id: 'timeline-show-gcd',
-							label: i18n.t('results_tab.details.timeline.show_gcd'),
-							layout: 'inline',
-							extraClassNames: ['w-auto', 'whitespace-nowrap'],
-							value: showGcd,
-							onChange: setShowGcd,
-						}}
+						id="timeline-show-gcd"
+						label={i18n.t('results_tab.details.timeline.show_gcd')}
+						layout="inline"
+						className={['w-auto', 'whitespace-nowrap']}
+						value={showGcd}
+						onChange={setShowGcd}
+					/>
+					<BooleanPicker
+						id="timeline-show-versus"
+						label={i18n.t('results_tab.details.timeline.show_versus')}
+						layout="inline"
+						className={['w-auto', 'whitespace-nowrap']}
+						value={showVersus}
+						onChange={setShowVersus}
 					/>
 					<ChartViewPicker value={view} onChange={setView} className="w-auto shrink-0" />
 				</div>
@@ -90,10 +90,8 @@ export const Timeline = ({ active }: TimelineProps) => {
 						<TimelineChart spec={spec} />
 					</div>
 				) : (
-					<div data-testid="rotation-plot">
-						<div className="m-auto">
-							<RotationView model={model} active={active} />
-						</div>
+					<div className="m-auto" data-testid="rotation-plot" data-versus={showVersus ? 'shown' : 'hidden'}>
+						<RotationTrack model={model} active={active} />
 					</div>
 				)}
 			</div>

@@ -1,0 +1,36 @@
+@layer components {
+	.ui-icon-picker-swatch {
+		@apply relative block size-10 min-w-10 border border-border bg-grey bg-cover [transition:border-color_0.15s_ease-in-out] data-active:border-success;
+
+		/* A disabled field already dims everything in it, its swatch included. */
+		&[data-disabled]:not(.ui-field[data-disabled] *) {
+			@apply opacity-50;
+		}
+	}
+
+	.ui-icon-swatch-text {
+		@apply pointer-events-none absolute inset-x-0 bottom-0 bg-scrim text-center text-2xs font-bold whitespace-nowrap text-success;
+	}
+
+	.ui-icon-swatch-box {
+		@apply relative size-10 shrink-0;
+	}
+
+	.ui-icon-swatch-box:is([data-kept], [data-overwritten]) > :not(.ui-icon-swatch-badge) {
+		@apply opacity-50;
+	}
+
+	/* A swatch that triggers a menu opens it on hover, and the open menu sets every element outside its trigger and popup
+	   to pointer-events: none, the badge beside the trigger included, so the badge takes them back to keep its tooltip. */
+	.ui-icon-swatch-badge {
+		@apply pointer-events-auto absolute top-swatch-badge-inset size-4 cursor-pointer drop-shadow-icon-outline;
+	}
+
+	.ui-icon-swatch-badge-kept {
+		@apply right-swatch-badge-inset text-white;
+	}
+
+	.ui-icon-swatch-badge-overwritten {
+		@apply left-swatch-badge-inset text-warning;
+	}
+}

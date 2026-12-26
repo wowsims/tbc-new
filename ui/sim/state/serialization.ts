@@ -8,6 +8,7 @@ import { migrateOldProto, ProtoConversionMap } from '../proto/proto_migration';
 import { Stats } from '../proto/stats';
 import type { ReforgeSettings } from '../settings/reforge_settings';
 import type { Sim } from '../sim';
+import { getEnumValues } from '../utils/collections';
 import { batch } from './batch';
 // The state surface the envelope serializes besides Player/Sim: the reforge
 // settings model and the EP reference-stat selections owned by the sim UI.
@@ -18,6 +19,12 @@ export interface IndividualSimSerializationContext {
 	// Fallback EP weights applied when a loaded proto carries none.
 	defaultEpWeights: Stats;
 }
+
+const REF_STAT_FLAGS = [
+	['dpsRefStat', 'hasDpsRefStat'],
+	['healRefStat', 'hasHealRefStat'],
+	['tankRefStat', 'hasTankRefStat'],
+] as const;
 
 export function updateIndividualSimProtoVersion(settingsProto: IndividualSimSettings) {
 	if (!(settingsProto.apiVersion < CURRENT_API_VERSION)) {
@@ -76,11 +83,32 @@ export function individualSimSettingsToProto(ctx: IndividualSimSerializationCont
 			dpsRefStat: ctx.player.getRefStat('dpsRefStat'),
 			healRefStat: ctx.player.getRefStat('healRefStat'),
 			tankRefStat: ctx.player.getRefStat('tankRefStat'),
+			hasDpsRefStat: ctx.player.getRefStat('dpsRefStat') !== undefined,
+			hasHealRefStat: ctx.player.getRefStat('healRefStat') !== undefined,
+			hasTankRefStat: ctx.player.getRefStat('tankRefStat') !== undefined,
 			reforgeSettings: ctx.reforgeSettings?.toProto(),
 		});
 	}
 
 	return proto;
+}
+
+// The categories an export carries, read from one field each that the export always writes. An empty
+// talent string reads as no talents exported.
+export function individualSimSettingsCategories(settings: IndividualSimSettings): Array<SimSettingCategories> {
+	const player = settings.player;
+	const present: Record<SimSettingCategories, boolean> = {
+		[SimSettingCategories.Gear]: !!player?.equipment,
+		[SimSettingCategories.Talents]: !!player?.talentsString,
+		[SimSettingCategories.Rotation]: !!player?.rotation,
+		[SimSettingCategories.Consumes]: !!player?.consumables,
+		[SimSettingCategories.Miscellaneous]: !!player?.healingModel,
+		[SimSettingCategories.External]: !!player?.buffs,
+		[SimSettingCategories.Encounter]: !!settings.encounter,
+		[SimSettingCategories.UISettings]: !!settings.settings,
+		[SimSettingCategories.Batch]: !!settings.batch,
+	};
+	return (getEnumValues(SimSettingCategories) as Array<SimSettingCategories>).filter(category => present[category]);
 }
 
 export function applyIndividualSimSettings(
@@ -136,8 +164,10 @@ export function applyIndividualSimSettings(
 				ctx.reforgeSettings.fromProto(settings.reforgeSettings);
 			}
 
-			for (const kind of ['dpsRefStat', 'healRefStat', 'tankRefStat'] as const) {
-				if (settings[kind]) ctx.player.setRefStat(kind, settings[kind]);
+			// Strength is the Stat enum's zero, so a ref stat is taken as written when its flag is set. An envelope saved
+			// without the flags reads a zero as none, which leaves the player's own.
+			for (const [kind, has] of REF_STAT_FLAGS) {
+				if (settings[has] || settings[kind]) ctx.player.setRefStat(kind, settings[kind]);
 			}
 
 			if (settings.settings) {

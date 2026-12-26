@@ -1,65 +1,38 @@
 import { useSavedPanel } from '@features/hooks/useSavedPanel';
-import { APLRotation } from '@generated/proto/apl';
+import { SavedDataTransfer } from '@features/saved-data-transfer/components/SavedDataTransfer';
 import { SavedRotation as SavedRotationProto } from '@generated/proto/ui';
 import i18n from '@i18n/config';
-import { useSimHost, useSpecPresets } from '@sim/context/SimHostContext';
-import { useSimReady } from '@sim/hooks/useSimReady';
+import { usePlayer } from '@sim/context/SimHostContext';
 import { useStoreSubscribe } from '@sim/hooks/useStoreSubscribe';
 import { isEqualAPLRotation } from '@sim/proto/apl_utils';
-import { batch } from '@sim/state/batch';
 import { subscribeAll, subscribePlayerField } from '@sim/state/subscriptions';
 import type { SavedDataPanelEntry } from '@ui-kit/SavedDataPanel';
 import { SavedDataPanel } from '@ui-kit/SavedDataPanel';
-import { useCallback, useMemo } from 'react';
+import { useCallback } from 'react';
 
 import { useSavedRotation } from '../../hooks/useSavedRotation';
-import { serializeRotation } from './utils';
+import { loadRotation, rotationPresets, serializeRotation } from './utils';
 
 export const SavedRotation = () => {
-	const host = useSimHost();
-	const player = host.player;
-	const specPresets = useSpecPresets();
-	const ready = useSimReady();
-
-	const label = i18n.t('rotation_tab.saved_rotations.label');
-
-	const presets = useMemo<Array<SavedDataPanelEntry<SavedRotationProto>>>(
-		() =>
-			ready
-				? (specPresets.rotations ?? []).map(preset => {
-						// Defaulted so the equality check below always has something to compare.
-						const data = SavedRotationProto.create({ ...preset.rotation, rotation: preset.rotation.rotation ?? APLRotation.create() });
-						return {
-							name: preset.name,
-							data,
-							json: serializeRotation(data),
-							tooltip: preset.tooltip,
-							isPreset: true,
-							disabled: !!preset.enableWhen && !preset.enableWhen(player),
-							afterLoad: () => preset.onLoad?.(player),
-						};
-					})
-				: [],
-		[ready, specPresets, player],
-	);
-
+	const player = usePlayer();
 	const current = useStoreSubscribe(subscribeAll([subscribePlayerField(player, 'rotation'), subscribePlayerField(player, 'talentsString')]), () =>
 		SavedRotationProto.create({ rotation: player.getResolvedAplRotation() }),
 	);
 
-	// An Auto and an APL rotation can serialise differently and still be the same rotation, so this
-	// slot is the one that needs the panel's semantic override rather than its JSON comparison.
+	// An Auto and an APL rotation can serialise differently and still be the same rotation.
 	const isActive = useCallback(
 		(entry: SavedDataPanelEntry<SavedRotationProto>) => isEqualAPLRotation(player, current.rotation, entry.data.rotation),
 		[player, current],
 	);
 
+	const storage = useSavedRotation();
 	const panel = useSavedPanel({
-		label,
-		storage: useSavedRotation(),
+		label: i18n.t('rotation_tab.saved_rotations.label'),
+		storage,
 		current,
 		serialize: serializeRotation,
-		load: entry => batch(() => player.setAplRotation(entry.data.rotation || APLRotation.create())),
+		load: loadRotation,
+		presets: rotationPresets,
 	});
 
 	return (
@@ -71,8 +44,8 @@ export const SavedRotation = () => {
 			deleteConfirmMessage={i18n.t('rotation_tab.saved_rotations.delete.confirm')}
 			chooseNameAlert={i18n.t('rotation_tab.saved_rotations.alerts.choose_name')}
 			nameExistsAlert={i18n.t('rotation_tab.saved_rotations.alerts.name_exists')}
-			presets={presets}
 			isActive={isActive}
+			headerChildren={<SavedDataTransfer type="rotation" label={panel.label} storage={storage} presets={panel.presets} />}
 			{...panel}
 		/>
 	);

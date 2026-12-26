@@ -34,7 +34,7 @@ func (priest *Priest) applyPowerInfusion() {
 	piAura := core.PowerInfusionAura(priest.GetCharacter(), 0)
 
 	piSpell := priest.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 10060},
+		SpellID:     10060,
 		SpellSchool: core.SpellSchoolHoly,
 		Flags:       core.SpellFlagHelpful,
 		ManaCost: core.ManaCostOptions{
@@ -272,7 +272,7 @@ func (priest *Priest) applyInnerFocus() {
 	})
 
 	innerFocusSpell = priest.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 14751},
+		SpellID:        14751,
 		DefenseType:    core.DefenseTypeMagic,
 		Flags:          core.SpellFlagNoOnCastComplete | core.SpellFlagAPL,
 		ClassSpellMask: PriestSpellFlagNone,
@@ -303,7 +303,41 @@ func (priest *Priest) applyMeditation() {
 	}
 
 	priest.PseudoStats.SpiritRegenRateCasting += spellData.Meditation.FractionAt(priest.Talents.Meditation)
-	priest.UpdateManaRegenRates()
+	priest.UpdateManaRegenRates(nil)
+}
+
+// After killing a target that yields experience or honor, a 20/40/60/80/100% chance (the talent rank's) at 15271
+// for 15 s: +100% Spirit, and 50% of the mana regeneration goes on while casting. The talent rows' proc flag is
+// the kill, which the sim gives with each death that is the priest's kill (Target.Die). TBC Anniversary logs: the
+// buff comes on trash and add kills, never on the kill that ends an encounter, which ends the sim anyway.
+func (priest *Priest) applySpiritTap() {
+	if priest.Talents.SpiritTap == 0 {
+		return
+	}
+
+	buff := priest.RegisterAura(core.Aura{
+		Label:    "Spirit Tap",
+		ActionID: core.ActionID{SpellID: 15271},
+		Duration: time.Second * 15,
+		OnGain: func(_ *core.Aura, sim *core.Simulation) {
+			priest.PseudoStats.SpiritRegenRateCasting += 0.5
+			priest.UpdateManaRegenRates(sim)
+		},
+		OnExpire: func(_ *core.Aura, sim *core.Simulation) {
+			priest.PseudoStats.SpiritRegenRateCasting -= 0.5
+			priest.UpdateManaRegenRates(sim)
+		},
+	}).AttachStatDependency(priest.NewDynamicMultiplyStat(stats.Spirit, 2))
+
+	priest.MakeProcTriggerAura(core.ProcTrigger{
+		Name:               "Spirit Tap - Trigger",
+		Callback:           core.CallbackOnKill,
+		ProcChance:         float64(spellData.SpiritTap.ByRank(priest.Talents.SpiritTap).ProcChance) / 100,
+		TriggerImmediately: true,
+		Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
+			buff.Activate(sim)
+		},
+	})
 }
 
 func (priest *Priest) applyMentalAgility() {
@@ -429,11 +463,7 @@ func (priest *Priest) applyMisery() {
 			dotDuration := spell.Dot(result.Target).RemainingDuration(sim)
 			currentRemaining := aura.RemainingDuration(sim)
 
-			if dotDuration > currentRemaining {
-				aura.Duration = dotDuration
-			} else {
-				aura.Duration = currentRemaining
-			}
+			aura.Duration = max(dotDuration, currentRemaining)
 
 			aura.Activate(sim)
 
@@ -470,7 +500,7 @@ func (priest *Priest) applyShadowform() {
 	)
 
 	priest.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 15473},
+		SpellID:        15473,
 		SpellSchool:    core.SpellSchoolShadow,
 		ProcMask:       core.ProcMaskEmpty,
 		Flags:          core.SpellFlagAPL,
@@ -495,7 +525,8 @@ func (priest *Priest) applyVampiricEmbrace() {
 	}
 
 	healPct := 0.15 + spellData.ImprovedVampiricEmbrace.FractionAt(priest.Talents.ImprovedVampiricEmbrace)
-	healthMetrics := priest.NewHealthMetrics(core.ActionID{SpellID: 15286})
+	// Heals the priest's whole party, pets included (15290 targets the caster's party).
+	heal := priest.RegisterPartyLeechHeal(core.SpellConfig{SpellID: 15286, SpellSchool: core.SpellSchoolShadow})
 
 	veDebuffAuras := priest.NewEnemyAuraArray(func(target *core.Unit) *core.Aura {
 		aura := target.RegisterAura(core.Aura{
@@ -509,15 +540,14 @@ func (priest *Priest) applyVampiricEmbrace() {
 			ClassSpellMask:     PriestShadowSpells,
 			RequireDamageDealt: true,
 			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				// TODO: Scale the heal by the priest's healing-taken modifiers, as the game does (EV-0012).
-				priest.GainHealth(sim, result.Damage*healPct, healthMetrics)
+				heal(sim, result.Damage*healPct)
 			},
 		})
 		return aura
 	})
 
 	priest.VampiricEmbrace = priest.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 15286},
+		SpellID:        15286,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskEmpty,
 		Flags:          core.SpellFlagAPL,

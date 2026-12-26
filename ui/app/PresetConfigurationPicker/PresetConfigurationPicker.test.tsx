@@ -1,7 +1,9 @@
-import { SimHostProvider } from '@sim/context/SimHostContext';
-import { fakeHost } from '@sim/testing';
+import { renderWithHost } from '@testing/react';
 import { fireEvent, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { PresetBuild } from '../preset_utils';
+import type { PresetConfigurationPickerViewProps } from './PresetConfigurationPicker';
 
 const applyBuild = vi.fn();
 const activeNames = new Set<string>();
@@ -12,20 +14,17 @@ vi.mock('../preset_build_state', () => ({
 	isBuildActive: (build: { name: string }) => activeNames.has(build.name),
 }));
 vi.mock('@i18n/config', () => ({ default: { t: (key: string) => key } }));
-vi.mock('@sim/state/subscriptions', async () => (await import('@sim/testing')).mockSubscriptions());
+vi.mock('@sim/state/subscriptions', async () => (await import('@testing/sim/subscriptions')).mockSubscriptions());
 vi.mock('@sim/hooks/useSimReady', () => ({ useSimReady: () => ready }));
 
 let ready = true;
-const { PresetConfigurationPicker } = await import('./PresetConfigurationPicker');
+const { PresetConfigurationPicker, PresetConfigurationPickerView } = await import('./PresetConfigurationPicker');
 
-const setup = (builds: Array<Record<string, unknown>>, categories = ['gear']) => {
-	const host = fakeHost({ individualConfig: { presets: { builds } }, getStorageKey: (part: string) => `spec${part}` });
-	return render(
-		<SimHostProvider host={host}>
-			<PresetConfigurationPicker categories={categories as never} />
-		</SimHostProvider>,
-	);
-};
+const setup = (builds: Array<Record<string, unknown>>, categories = ['gear']) =>
+	renderWithHost(<PresetConfigurationPicker categories={categories as never} />, {
+		individualConfig: { presets: { builds } },
+		getStorageKey: (part: string) => `spec${part}`,
+	});
 
 const chips = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>('[data-testid="saved-data-set-chip"]')];
 
@@ -39,17 +38,6 @@ beforeEach(() => {
 const phaseTabs = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>('[data-testid="preset-group-phase-tabs"] button')];
 
 describe('PresetConfigurationPicker', () => {
-	it('renders one chip per build, with the name as the clickable span', () => {
-		const { container } = setup([
-			{ name: 'P1', gear: {} },
-			{ name: 'P2', gear: {} },
-		]);
-
-		expect(chips(container)).toHaveLength(2);
-		expect(chips(container).map(chip => chip.querySelector('[data-testid="saved-data-set-name"]')?.textContent)).toEqual(['P1', 'P2']);
-		expect(chips(container)[0].querySelector('[data-testid="saved-data-set-name"]')?.getAttribute('role')).toBe('button');
-	});
-
 	// The picker is mounted in four places with different category lists, and each shows only the
 	// builds touching its own categories.
 	it('keeps only the builds that carry one of its categories', () => {
@@ -74,6 +62,22 @@ describe('PresetConfigurationPicker', () => {
 		expect(chips(container).map(chip => chip.hasAttribute('data-active'))).toEqual([false, true]);
 	});
 
+	// The Settings tab swaps the categories of its mounted picker as another card opens.
+	it('marks the active build of new categories without a settings change', () => {
+		activeNames.add('P2');
+		const { container, rerender } = setup(
+			[
+				{ name: 'P1', gear: {} },
+				{ name: 'P2', talents: {} },
+			],
+			['gear'],
+		);
+
+		rerender(<PresetConfigurationPicker categories={['talents'] as never} />);
+
+		expect(chips(container).map(chip => [chip.textContent, chip.hasAttribute('data-active')])).toEqual([['P2', true]]);
+	});
+
 	it('applies the build the name was clicked on', () => {
 		const { container } = setup([
 			{ name: 'P1', gear: {} },
@@ -86,14 +90,6 @@ describe('PresetConfigurationPicker', () => {
 		expect((applyBuild.mock.calls[0][0] as { name: string }).name).toBe('P2');
 	});
 
-	// Five specs have no builds at all, so nothing at all is what those panes contain.
-	it('renders nothing when there are no builds', () => {
-		const { container } = setup([]);
-
-		expect(container.querySelector('[data-testid="preset-configuration-picker-root"]')).toBeNull();
-		expect(container.querySelector('[data-testid="content-block"]')).toBeNull();
-	});
-
 	// Before the sim is ready, the block exists but is empty.
 	it('renders the block but no chips before the sim is ready', () => {
 		ready = false;
@@ -102,9 +98,26 @@ describe('PresetConfigurationPicker', () => {
 		expect(container.querySelector('[data-testid="content-block"]')).not.toBeNull();
 		expect(chips(container)).toHaveLength(0);
 	});
+
+	it('hides preset builds and restores them from the saved preference', () => {
+		const builds = [{ name: 'P1', gear: {} }];
+		const first = setup(builds);
+
+		fireEvent.click(first.getByRole('button', { name: 'gear_tab.preset_configurations.title' }));
+
+		expect(chips(first.container)).toHaveLength(0);
+		expect(window.localStorage.getItem('spec__presetBuildsCollapsed__')).toBe('true');
+
+		first.unmount();
+		const reopened = setup(builds);
+
+		expect(chips(reopened.container)).toHaveLength(0);
+		fireEvent.click(reopened.getByRole('button', { name: 'gear_tab.preset_configurations.title' }));
+		expect(chips(reopened.container)).toHaveLength(1);
+	});
 });
 
-// TBC-only: a spec whose builds carry a phase gets the tab bar, and only the chosen phase's chips.
+// A spec whose builds carry a phase gets the tab bar, and only the chosen phase's chips.
 describe('PresetConfigurationPicker, grouped by phase', () => {
 	const phased = [
 		{ name: 'P1', gear: {}, phase: 1 },
@@ -128,6 +141,16 @@ describe('PresetConfigurationPicker, grouped by phase', () => {
 		expect(chips(container).map(chip => chip.textContent)).toEqual(['P3a', 'P3b']);
 	});
 
+	it('hides phase filters with collapsed preset builds', () => {
+		const { container, getByRole } = setup(phased);
+
+		fireEvent.click(getByRole('button', { name: 'gear_tab.preset_configurations.title' }));
+
+		expect(chips(container)).toHaveLength(0);
+		expect(phaseTabs(container)).toHaveLength(0);
+		expect(getByRole('button', { name: 'gear_tab.preset_configurations.title' }).getAttribute('aria-expanded')).toBe('false');
+	});
+
 	it('switches the visible chips when another phase tab is clicked', () => {
 		const { container } = setup(phased);
 
@@ -136,13 +159,7 @@ describe('PresetConfigurationPicker, grouped by phase', () => {
 		expect(chips(container).map(chip => chip.textContent)).toEqual(['P1']);
 	});
 
-	it('labels the groups only when there is more than one', () => {
-		const { container } = setup(phased);
-
-		expect([...container.querySelectorAll('[data-testid="preset-group-label"]')].map(label => label.textContent)).toEqual(['Beast Mastery', 'Survival']);
-	});
-
-	// The golden capture records a default page load as leaving `__presetFilters__` absent.
+	// A default page load leaves `__presetFilters__` absent.
 	it('writes the filter key only once a phase is chosen', () => {
 		const { container } = setup(phased);
 
@@ -153,15 +170,46 @@ describe('PresetConfigurationPicker, grouped by phase', () => {
 		expect(JSON.parse(window.localStorage.getItem('spec__presetFilters__')!)).toEqual({ phase: 1 });
 	});
 
-	// Applying a build from another phase jumps the bar to it, so the chip that was just clicked
-	// stays on screen.
+	// Applying a build writes its phase to the bar, so the chip that was just clicked stays on screen.
 	it('follows the applied build to its phase', () => {
 		const { container } = setup(phased);
 
-		fireEvent.click(phaseTabs(container)[0]);
+		expect(window.localStorage.getItem('spec__presetFilters__')).toBeNull();
+
 		fireEvent.click(chips(container)[0].querySelector('[data-testid="saved-data-set-name"]')!);
 
 		expect(applyBuild).toHaveBeenCalledTimes(1);
-		expect(JSON.parse(window.localStorage.getItem('spec__presetFilters__')!)).toEqual({ phase: 1 });
+		expect(JSON.parse(window.localStorage.getItem('spec__presetFilters__')!)).toEqual({ phase: 3 });
+	});
+});
+
+const props = (overrides: Partial<PresetConfigurationPickerViewProps> = {}): PresetConfigurationPickerViewProps => ({
+	builds: [{ name: 'P1' }, { name: 'P2' }] as Array<PresetBuild>,
+	active: [false, true],
+	collapsible: { expanded: true, onToggle: vi.fn() },
+	ready: true,
+	phases: [],
+	phase: 1,
+	onSelectPhase: vi.fn(),
+	onApply: vi.fn(),
+	...overrides,
+});
+
+describe('PresetConfigurationPickerView', () => {
+	it('renders nothing without builds', () => {
+		const { container } = render(<PresetConfigurationPickerView {...props({ builds: [] })} />);
+
+		expect(container.firstChild).toBeNull();
+	});
+
+	it('labels the groups only when there is more than one', () => {
+		const builds = [
+			{ name: 'P1a', phase: 1, group: 'Beast Mastery' },
+			{ name: 'P1b', phase: 1, group: 'Survival' },
+			{ name: 'P3', phase: 3 },
+		] as Array<PresetBuild>;
+		const { container } = render(<PresetConfigurationPickerView {...props({ builds, active: [false, false, false], phases: [1, 3], phase: 1 })} />);
+
+		expect([...container.querySelectorAll('[data-testid="preset-group-label"]')].map(label => label.textContent)).toEqual(['Beast Mastery', 'Survival']);
 	});
 });

@@ -363,13 +363,13 @@ var ItemSetPrimalMooncloth = core.NewItemSet(core.ItemSet{
 			character := agent.GetCharacter()
 
 			setBonusAura.
-				ApplyOnGain(func(_ *core.Aura, _ *core.Simulation) {
+				ApplyOnGain(func(_ *core.Aura, sim *core.Simulation) {
 					character.PseudoStats.SpiritRegenRateCasting += 0.05
-					character.UpdateManaRegenRates()
+					character.UpdateManaRegenRates(sim)
 				}).
-				ApplyOnExpire(func(_ *core.Aura, _ *core.Simulation) {
+				ApplyOnExpire(func(_ *core.Aura, sim *core.Simulation) {
 					character.PseudoStats.SpiritRegenRateCasting -= 0.05
-					character.UpdateManaRegenRates()
+					character.UpdateManaRegenRates(sim)
 				})
 		},
 	},

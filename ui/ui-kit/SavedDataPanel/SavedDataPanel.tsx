@@ -3,9 +3,9 @@ import { Button } from '@ui-kit/Button';
 import { ConfirmPopover } from '@ui-kit/ConfirmPopover';
 import { ContentBlock } from '@ui-kit/ContentBlock';
 import { FieldLabel, Input } from '@ui-kit/FormControl';
-import { LocaleHtml, Tooltip } from '@ui-kit/Tooltip';
+import { IndexedTooltip, Tooltip } from '@ui-kit/Tooltip';
 import type { ClassValue } from 'clsx';
-import clsx from 'clsx';
+import type { ReactNode } from 'react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { SavedDataChip } from './SavedDataChip';
@@ -21,15 +21,18 @@ export interface SavedDataPanelProps<T> {
 	chooseNameAlert?: string;
 	nameExistsAlert?: string;
 	className?: ClassValue;
+	headerChildren?: ReactNode;
 	presets: Array<SavedDataPanelEntry<T>>;
 	userData: Array<SavedDataPanelEntry<T>>;
 	// Serialised form of the subject's live value, compared against each entry's `json`.
 	currentJson: string;
-	// Overrides that comparison where a JSON string cannot decide it. Rotations are the case this
-	// exists for: an Auto and an APL rotation can serialise differently and still be the same
-	// rotation, which is why `SavedDataManager` carried an optional `equals` of its own.
+	// Overrides that comparison where a JSON string cannot decide it: an Auto and an APL rotation can
+	// serialise differently and still be the same rotation.
 	isActive?: (entry: SavedDataPanelEntry<T>) => boolean;
 	loadOnly?: boolean;
+	// A node for an entry's hover tooltip. A nullish return keeps the entry's string `tooltip`. The tooltip is framed
+	// like ChoiceField's `renderOptionTooltip`.
+	renderEntryTooltip?: (entry: SavedDataPanelEntry<T>) => ReactNode;
 	onLoad: (entry: SavedDataPanelEntry<T>) => void;
 	onSave: (name: string) => void;
 	onDelete: (entry: SavedDataPanelEntry<T>) => void;
@@ -45,11 +48,13 @@ export const SavedDataPanel = <T,>({
 	chooseNameAlert,
 	nameExistsAlert,
 	className,
+	headerChildren,
 	presets,
 	userData,
 	currentJson,
 	isActive,
 	loadOnly,
+	renderEntryTooltip,
 	onLoad,
 	onSave,
 	onDelete,
@@ -70,9 +75,8 @@ export const SavedDataPanel = <T,>({
 	// per change of the entries or of the subject, not once per entry per render.
 	const matches = useMemo(() => [...userData, ...presets].filter(matchesCurrent), [userData, presets, matchesCurrent]);
 
-	// The last match wins, so a preset and a user entry holding the same value both light up the one
-	// the user actually loaded; without the loaded name a save under a new label would jump the
-	// highlight to whichever entry happened to be last.
+	// Without the loaded name a save under a new label would jump the highlight to whichever entry
+	// happened to be last.
 	const activeName = useMemo(() => {
 		if (loadedName && matches.some(entry => entry.name === loadedName)) return loadedName;
 		return matches.at(-1)?.name;
@@ -98,16 +102,21 @@ export const SavedDataPanel = <T,>({
 			return;
 		}
 		if (presets.some(preset => preset.name === name)) {
-			setProblem(nameExistsAlert ? nameExistsAlert.replace('{{name}}', name) : i18n.t('common.saved_data.name_exists', { label, name }));
+			setProblem(nameExistsAlert ? nameExistsAlert.replace('{{name}}', () => name) : i18n.t('common.saved_data.name_exists', { label, name }));
 			return;
 		}
 		onSave(name);
 	}, [name, label, chooseNameAlert, nameExistsAlert, presets, onSave]);
 
+	// The name goes in through a function, so a `$&` in it stays text.
 	const deleteMessage = (entry: SavedDataPanelEntry<T>) =>
-		deleteConfirmMessage ? deleteConfirmMessage.replace('{{name}}', entry.name) : i18n.t('common.saved_data.delete_confirm', { label, name: entry.name });
+		deleteConfirmMessage
+			? deleteConfirmMessage.replace('{{name}}', () => entry.name)
+			: i18n.t('common.saved_data.delete_confirm', { label, name: entry.name });
 
-	const renderChip = (entry: SavedDataPanelEntry<T>) => (
+	// A chip names its entry by its place in the presets followed by the user's entries, since two entries can share a
+	// name or data.
+	const renderChip = (entry: SavedDataPanelEntry<T>, index: number) => (
 		<SavedDataChip
 			key={entry.name}
 			entry={entry}
@@ -116,6 +125,7 @@ export const SavedDataPanel = <T,>({
 			deleteLabel={deleteText}
 			deleteTooltipId={tooltipId}
 			chipTooltipId={chipTooltipId}
+			entryIndex={renderEntryTooltip ? index : undefined}
 			deleteMessage={deleteMessage(entry)}
 			deleteConfirmLabel={i18n.t('common.delete')}
 			onLoad={handleLoad}
@@ -124,9 +134,9 @@ export const SavedDataPanel = <T,>({
 	);
 
 	return (
-		<div className={clsx(className)} data-saved-data-manager="">
-			<ContentBlock testId="saved-data" config={{ header: { title } }}>
-				<div className="ui-saved-data-container" data-testid="saved-data-container">
+		<>
+			<ContentBlock className={className} config={{ header: { title } }} headerChildren={headerChildren}>
+				<div className="ui-saved-data-container">
 					{presets.length > 0 && (
 						<div className="ui-saved-data-presets" data-testid="saved-data-presets">
 							{presets.map(renderChip)}
@@ -134,12 +144,12 @@ export const SavedDataPanel = <T,>({
 					)}
 					{userData.length > 0 && (
 						<div className="ui-saved-data-custom" data-testid="saved-data-custom">
-							{userData.map(renderChip)}
+							{userData.map((entry, index) => renderChip(entry, presets.length + index))}
 						</div>
 					)}
 				</div>
 				{!loadOnly && (
-					<div ref={createRef} className="ui-saved-data-create-container" data-testid="saved-data-create-container">
+					<div ref={createRef} className="ui-saved-data-create-container">
 						<FieldLabel htmlFor={nameInputId}>{nameLabel ?? label}</FieldLabel>
 						<Input
 							id={nameInputId}
@@ -151,20 +161,22 @@ export const SavedDataPanel = <T,>({
 							onChange={event => setName(event.target.value)}
 						/>
 						<Button className="ui-saved-data-save-button" data-testid="saved-data-save-button" onClick={handleSave}>
-							{saveButtonText ?? `Save ${label}`}
+							{saveButtonText ?? i18n.t('common.saved_data.save_title', { label })}
 						</Button>
 					</div>
 				)}
 			</ContentBlock>
 			<Tooltip id={tooltipId} content={deleteText} />
-			<Tooltip
+			<IndexedTooltip
 				id={chipTooltipId}
 				place="bottom"
-				render={({ content }) => (typeof content === 'string' && content ? <LocaleHtml html={content} /> : null)}
+				items={[...presets, ...userData]}
+				indexAttribute="data-entry-index"
+				renderItem={renderEntryTooltip}
 			/>
 			<ConfirmPopover open={!!problem} onOpenChange={open => !open && setProblem(null)} anchor={createRef}>
 				{problem}
 			</ConfirmPopover>
-		</div>
+		</>
 	);
 };

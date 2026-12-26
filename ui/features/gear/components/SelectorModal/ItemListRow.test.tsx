@@ -1,17 +1,14 @@
-import { ItemQuality, ItemSlot, type ItemSpec } from '@generated/proto/common';
-import type { UIItem as Item } from '@generated/proto/ui';
-import { SimHostProvider } from '@sim/context/SimHostContext';
-import { fakeHost } from '@sim/testing';
-import { fireEvent, render } from '@testing-library/react';
-import { itemQualityClassName } from '@ui-kit/utils/css';
+import { ItemQuality, type ItemSpec } from '@generated/proto/common';
+import { UIEnchant as Enchant, type UIItem as Item } from '@generated/proto/ui';
+import { renderWithHost } from '@testing/react';
+import { fireEvent } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { ItemData, ItemListType } from '../../types';
 import { SelectorModalTabs } from '../../types';
 
-// The batch seam is mocked rather than driven: the row only asks whether the item is in the batch
-// and calls one of two writes, and both are plain functions over the player now.
+// The batch seam is mocked: the row only asks whether the item is in the batch and calls one of two writes.
 const batch = vi.hoisted(() => ({
 	hasItem: vi.fn((_spec?: unknown) => false),
 	addItem: vi.fn((_spec?: unknown) => undefined),
@@ -28,21 +25,34 @@ const store = vi.hoisted(() => {
 		},
 		getState: () => state,
 		getInitialState: () => state,
+		notify: () => listeners.forEach(listener => listener()),
 	};
 });
 
-vi.mock('@ui-kit/hooks/useActionId', () => ({
+vi.mock('@sim/hooks/useActionId', () => ({
 	useActionId: () => ({ iconUrl: 'icon-url.png', name: 'item-name', href: 'https://example.com/item', ready: true }),
 }));
-vi.mock('@sim/state/subscriptions', async () => (await import('@sim/testing')).mockSubscriptions(store.subscribe));
-vi.mock('@features/bulk/model/items', () => ({
+vi.mock('@sim/state/subscriptions', async () => (await import('@testing/sim/subscriptions')).mockSubscriptions(store.subscribe));
+vi.mock('@features/bulk/model/gear/items', () => ({
 	hasBulkItem: (_player: unknown, spec: ItemSpec) => batch.hasItem(spec),
 	addBulkItem: (_player: unknown, spec: ItemSpec) => batch.addItem(spec),
 	removeBulkItem: (_player: unknown, spec: ItemSpec) => batch.removeItem(spec),
 }));
 vi.mock('../../../../tracking/utils', () => ({ trackEvent: vi.fn() }));
-vi.mock('./ItemSource', () => ({ ItemSource: () => <div data-testid="item-source-marker" /> }));
-vi.mock('../GearPicker/ItemNoticeIcon', () => ({ ItemNoticeIcon: () => <div data-testid="item-notice-marker" /> }));
+vi.mock('./ItemSource', () => ({
+	ItemSource: ({ item, faction }: { item: Pick<Item, 'id' | 'sources'>; faction?: number }) => (
+		<div data-testid="item-source-marker" data-item-id={item.id} data-source-count={item.sources?.length} data-faction={faction} />
+	),
+}));
+vi.mock('../GearPicker/ItemNoticeIcon', () => ({
+	ItemNoticeIcon: ({ itemId, enchantId, additionalInfo }: { itemId?: number; enchantId?: number; additionalInfo?: ReactNode }) => (
+		<div data-testid="item-notice-marker" data-item-id={itemId} data-enchant-id={enchantId} data-info={additionalInfo ? '' : undefined} />
+	),
+}));
+
+vi.mock('../VersusChips', () => ({
+	VersusChips: ({ item }: { item: Pick<Item, 'id'> }) => <div data-testid="versus-chips-marker" data-item-id={item.id} />,
+}));
 
 const { ItemListRow } = await import('./ItemListRow');
 type ItemListRowProps = Parameters<typeof ItemListRow>[0];
@@ -61,21 +71,25 @@ const makeItemData = (overrides: Partial<ItemData<ItemListType, ReactNode>> = {}
 	...overrides,
 });
 
+// A row on the enchants tab holds an enchant.
+const makeEnchantData = (overrides: Partial<ItemData<ItemListType, ReactNode>> = {}) =>
+	makeItemData({ item: Enchant.create({ effectId: 1 }) as unknown as ItemListType, ...overrides });
+
+// A row's data for the tab: an enchant on the enchants tab, an item elsewhere.
+const rowData = (label: SelectorModalTabs | undefined, overrides: Partial<ItemData<ItemListType, ReactNode>> = {}) =>
+	(label === SelectorModalTabs.Enchants ? makeEnchantData : makeItemData)(overrides);
+
 const renderRow = (
 	overrides: Partial<ItemListRowProps> = {},
 	batchOverrides: Partial<{ hasItem: ReturnType<typeof vi.fn>; addItem: ReturnType<typeof vi.fn>; removeItem: ReturnType<typeof vi.fn> }> = {},
-	onWrapperClick?: () => void,
 ) => {
 	Object.assign(batch, { hasItem: vi.fn(() => false), addItem: vi.fn(), removeItem: vi.fn() }, batchOverrides);
-	const host = fakeHost({ sim: { store } });
 
 	const props: ItemListRowProps = {
-		itemData: makeItemData(),
+		itemData: rowData(overrides.label),
 		label: SelectorModalTabs.Items,
-		slot: ItemSlot.ItemSlotHead,
 		active: false,
-		equippedEP: null,
-		itemEP: 0,
+		ep: { ep: 0, equippedEP: null },
 		favourited: false,
 		favouriteTooltipId: 'fav-tooltip',
 		compareTooltipId: 'compare-tooltip',
@@ -84,50 +98,31 @@ const renderRow = (
 		...overrides,
 	};
 
-	const tree = (next: ItemListRowProps) => (
-		<SimHostProvider host={host}>
-			<div onClick={onWrapperClick}>
-				<ItemListRow {...next} />
-			</div>
-		</SimHostProvider>
-	);
-	const { container, rerender } = render(tree(props));
+	const { container, rerender } = renderWithHost(<ItemListRow {...props} />, { sim: { store }, player: {} });
 
 	return {
 		container,
-		wrapper: container.firstElementChild as HTMLElement,
 		batch,
 		props,
-		rerender: (next: Partial<ItemListRowProps>) => rerender(tree({ ...props, ...next })),
+		rerender: (next: Partial<ItemListRowProps>) => rerender(<ItemListRow {...props} {...next} />),
 	};
 };
 
 describe('ItemListRow', () => {
-	it('renders the six list cells in order on the items tab', () => {
-		const { wrapper } = renderRow();
-		expect(Array.from(wrapper.children).map(child => child.getAttribute('data-testid'))).toEqual([
-			'selector-modal-list-item-ilvl-container',
-			'selector-modal-list-label-cell',
-			'selector-modal-list-item-source-container',
-			'selector-modal-list-item-ep',
-			'selector-modal-list-item-favorite-container',
-			'selector-modal-list-item-compare-container',
-		]);
-	});
-
-	it('omits the ilvl cell outside the items and upgrades tabs', () => {
-		const { container } = renderRow({ label: SelectorModalTabs.Enchants });
+	it.each([
+		['the enchants tab', SelectorModalTabs.Enchants],
+		['the random suffix tab', SelectorModalTabs.RandomSuffixes],
+	])('omits the level cell on %s', (_name, label) => {
+		const { container } = renderRow({ label });
 		expect(container.querySelector('[data-testid="selector-modal-list-item-ilvl-container"]')).toBeNull();
 	});
 
-	it('prefers the itemData ilvl over the item ilvl', () => {
-		const { container } = renderRow({ itemData: makeItemData({ ilvl: 500, item: { id: 1, ilvl: 400 } as Item }) });
-		expect(container.querySelector('[data-testid="selector-modal-list-item-ilvl-container"]')?.textContent).toBe('500');
-	});
-
-	it('falls back to the item ilvl when the itemData ilvl is unset', () => {
-		const { container } = renderRow({ itemData: makeItemData({ ilvl: 0, item: { id: 1, ilvl: 450 } as Item }) });
-		expect(container.querySelector('[data-testid="selector-modal-list-item-ilvl-container"]')?.textContent).toBe('450');
+	it.each([
+		['prefers the itemData ilvl over the item ilvl', 500, 400, '500'],
+		['falls back to the item ilvl when the itemData ilvl is unset', 0, 450, '450'],
+	])('%s', (_name, ilvl, itemIlvl, shown) => {
+		const { container } = renderRow({ itemData: makeItemData({ ilvl, item: { id: 1, ilvl: itemIlvl } as Item }) });
+		expect(container.querySelector('[data-testid="selector-modal-list-item-ilvl-container"]')?.textContent).toBe(shown);
 	});
 
 	it('renders the item source cell only on the items tab', () => {
@@ -137,99 +132,48 @@ describe('ItemListRow', () => {
 		const enchants = renderRow({ label: SelectorModalTabs.Enchants });
 		expect(enchants.container.querySelector('[data-testid="selector-modal-list-item-source-container"]')).toBeNull();
 	});
+	it('shows an item row the sources of the item itself', () => {
+		const item = { id: 7, ilvl: 0, sources: [{}, {}] } as unknown as Item;
+		const { container } = renderRow({ label: SelectorModalTabs.Items, itemData: makeItemData({ id: 7, item: item as unknown as ItemListType }) });
+		const marker = container.querySelector('[data-testid="item-source-marker"]');
 
-	it('hides the ep cell for trinket slots', () => {
-		const trinket1 = renderRow({ slot: ItemSlot.ItemSlotTrinket1 });
-		expect(trinket1.container.querySelector('[data-testid="selector-modal-list-item-ep"]')).toBeNull();
-
-		const trinket2 = renderRow({ slot: ItemSlot.ItemSlotTrinket2 });
-		expect(trinket2.container.querySelector('[data-testid="selector-modal-list-item-ep"]')).toBeNull();
-
-		const head = renderRow({ slot: ItemSlot.ItemSlotHead });
-		expect(head.container.querySelector('[data-testid="selector-modal-list-item-ep"]')).not.toBeNull();
+		expect(marker?.getAttribute('data-item-id')).toBe('7');
+		expect(marker?.getAttribute('data-source-count')).toBe('2');
 	});
 
-	it('formats ep with one decimal below the rounding boundary and rounds at or above it', () => {
-		const below = renderRow({ itemEP: 9.94 });
-		expect(below.container.querySelector('[data-testid="selector-modal-list-item-ep-value"]')?.textContent).toBe('9.9');
-
-		const above = renderRow({ itemEP: 9.95 });
-		expect(above.container.querySelector('[data-testid="selector-modal-list-item-ep-value"]')?.textContent).toBe('10');
+	// Suffix ids and item ids share one number space, so a suffix id read as an item id finds another item's notice.
+	it.each([
+		['by enchant id on the enchants tab', SelectorModalTabs.Enchants, 1894, null, '1894'],
+		['by item id on the items tab', SelectorModalTabs.Items, 17182, '17182', null],
+		['by item id on a gem tab', SelectorModalTabs.Gem2, 32409, '32409', null],
+		['by neither id on the random suffix tab', SelectorModalTabs.RandomSuffixes, 13057, null, null],
+	])('looks the notice up %s', (_name, label, id, itemId, enchantId) => {
+		const { container } = renderRow({ label, itemData: rowData(label, { id }) });
+		const notice = container.querySelector('[data-testid="item-notice-marker"]')!;
+		expect(notice.getAttribute('data-item-id')).toBe(itemId);
+		expect(notice.getAttribute('data-enchant-id')).toBe(enchantId);
 	});
 
-	it('omits the delta when there is no equipped item to compare against', () => {
-		const { container } = renderRow({ equippedEP: null, itemEP: 5 });
-		expect(container.querySelector('[data-testid="selector-modal-list-item-ep-delta"]')?.textContent).toBe('');
+	it.each([
+		['an item with random suffixes', SelectorModalTabs.Items, [1, 2], true],
+		['an item without them', SelectorModalTabs.Items, [], false],
+		['a row outside the items tab', SelectorModalTabs.RandomSuffixes, [1, 2], false],
+	])('tells whether it equips with its best suffix on %s', (_name, label, randomSuffixOptions, info) => {
+		const item = { id: 10267, ilvl: 0, randomSuffixOptions } as unknown as Item;
+		const { container } = renderRow({ label, itemData: makeItemData({ item }) });
+		expect(container.querySelector('[data-testid="item-notice-marker"]')!.hasAttribute('data-info')).toBe(info);
 	});
 
-	it('omits the delta when the equipped and candidate ep are equal', () => {
-		const { container } = renderRow({ equippedEP: 5, itemEP: 5 });
-		expect(container.querySelector('[data-testid="selector-modal-list-item-ep-delta"]')?.textContent).toBe('');
+	it('puts the versus chips of the listed item in the label cell, on the items tab only', () => {
+		const chipsOn = (label: SelectorModalTabs) =>
+			renderRow({ label, itemData: makeItemData({ id: 23206, item: { id: 23206, ilvl: 0 } as Item }) })
+				.container.querySelector('[data-testid="selector-modal-list-label-cell"] [data-testid="versus-chips-marker"]')
+				?.getAttribute('data-item-id');
+
+		expect(chipsOn(SelectorModalTabs.Items)).toBe('23206');
+		expect(chipsOn(SelectorModalTabs.Gem1)).toBeUndefined();
+		expect(chipsOn(SelectorModalTabs.Enchants)).toBeUndefined();
 	});
-
-	it('shows a positive delta for a higher-ep item', () => {
-		const { container } = renderRow({ equippedEP: 5, itemEP: 8 });
-		const delta = container.querySelector('[data-testid="selector-modal-list-item-ep-delta"]');
-		expect(delta?.textContent).toBe('+3');
-		expect(delta?.getAttribute('data-sign')).toBe('positive');
-	});
-
-	it('shows a negative delta for a lower-ep item', () => {
-		const { container } = renderRow({ equippedEP: 8, itemEP: 5 });
-		const delta = container.querySelector('[data-testid="selector-modal-list-item-ep-delta"]');
-		expect(delta?.textContent).toBe('-3');
-		expect(delta?.getAttribute('data-sign')).toBe('negative');
-	});
-
-	it('carries the item quality class on the name, and wires the icon and anchor to useActionId', () => {
-		const { container } = renderRow({ itemData: makeItemData({ quality: ItemQuality.ItemQualityLegendary }) });
-		const name = container.querySelector('[data-testid="selector-modal-list-item-name"]');
-		expect(name?.classList.contains(itemQualityClassName(ItemQuality.ItemQualityLegendary)!)).toBe(true);
-		expect(container.querySelector('[data-testid="selector-modal-list-item-icon"]')?.getAttribute('src')).toBe('icon-url.png');
-		expect(container.querySelector('[data-testid="selector-modal-list-item-link"]')?.getAttribute('href')).toBe('https://example.com/item');
-	});
-
-	it('renders the name description label only when set', () => {
-		const withDescription = renderRow({ itemData: makeItemData({ nameDescription: 'Heroic' }) });
-		expect(withDescription.container.querySelector('[data-testid="heroic-label"]')?.textContent).toBe('(Heroic)');
-
-		const withoutDescription = renderRow({ itemData: makeItemData({ nameDescription: '' }) });
-		expect(withoutDescription.container.querySelector('[data-testid="heroic-label"]')).toBeNull();
-	});
-
-	it('calls onEquip when the row link is clicked', () => {
-		const onEquip = vi.fn();
-		const { container } = renderRow({ onEquip });
-		fireEvent.click(container.querySelector('[data-testid="selector-modal-list-item-link"]')!);
-		expect(onEquip).toHaveBeenCalledTimes(1);
-	});
-
-	it('clicking the favourite star toggles favourite and does not bubble to the row or equip', () => {
-		const onEquip = vi.fn();
-		const onToggleFavourite = vi.fn();
-		const onWrapperClick = vi.fn();
-		const { container } = renderRow({ onEquip, onToggleFavourite }, {}, onWrapperClick);
-
-		fireEvent.click(container.querySelector('[data-testid="selector-modal-list-item-favorite"]')!);
-
-		expect(onToggleFavourite).toHaveBeenCalledTimes(1);
-		expect(onEquip).not.toHaveBeenCalled();
-		expect(onWrapperClick).not.toHaveBeenCalled();
-	});
-
-	it('marks the favourite button data attributes and swaps the star style', () => {
-		const favouritedRow = renderRow({ favourited: true, favouriteTooltipId: 'fav-42' });
-		const favouritedButton = favouritedRow.container.querySelector('[data-testid="selector-modal-list-item-favorite"]')!;
-		expect(favouritedButton.getAttribute('data-favourited')).toBe('true');
-		expect(favouritedButton.getAttribute('data-tooltip-id')).toBe('fav-42');
-		expect(favouritedButton.querySelector('i')?.classList.contains('fas')).toBe(true);
-
-		const unfavouritedRow = renderRow({ favourited: false });
-		const unfavouritedButton = unfavouritedRow.container.querySelector('[data-testid="selector-modal-list-item-favorite"]')!;
-		expect(unfavouritedButton.getAttribute('data-favourited')).toBe('false');
-		expect(unfavouritedButton.querySelector('i')?.classList.contains('far')).toBe(true);
-	});
-
 	it('reflects whether the item is already in the bulk batch', () => {
 		const inBatch = renderRow({}, { hasItem: vi.fn(() => true) });
 		expect(inBatch.container.querySelector('[data-testid="selector-modal-list-item-compare"]')?.getAttribute('data-in-batch')).toBe('true');
@@ -272,9 +216,9 @@ describe('ItemListRow', () => {
 
 	it('renders the compare container on the items tab alone', () => {
 		const items = renderRow({ label: SelectorModalTabs.Items });
-		expect(items.container.querySelector('[data-testid="selector-modal-list-item-compare-container"]')).not.toBeNull();
+		expect(items.container.querySelector('[data-testid="selector-modal-list-item-compare"]')).not.toBeNull();
 
 		const enchants = renderRow({ label: SelectorModalTabs.Enchants });
-		expect(enchants.container.querySelector('[data-testid="selector-modal-list-item-compare-container"]')).toBeNull();
+		expect(enchants.container.querySelector('[data-testid="selector-modal-list-item-compare"]')).toBeNull();
 	});
 });

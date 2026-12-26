@@ -1,0 +1,7 @@
+siml 1
+spec hunter
+
+// The written flags are skipped fields: an entry or a raw JSON line that names one is no field.
+sim:
+  has_tank_ref_stat
+  `{"hasDpsRefStat": true}`

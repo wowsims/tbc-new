@@ -109,7 +109,14 @@ var ItemSetCorruptorRaiment = core.NewItemSet(core.ItemSet{
 		2: func(agent core.Agent, setBonusAura *core.Aura) {
 			// Causes your pet to be healed for 15% of the damage you deal.
 			// Pet Healing - 37381
-			healthMetric := agent.(WarlockAgent).GetWarlock().NewHealthMetrics(core.ActionID{SpellID: 38394})
+			type petHeal struct {
+				pet  *core.Pet
+				heal func(sim *core.Simulation, dealt float64)
+			}
+			var heals []petHeal
+			for _, pet := range agent.(WarlockAgent).GetWarlock().Pets {
+				heals = append(heals, petHeal{pet, pet.RegisterLeechHeal(core.SpellConfig{SpellID: 37381, SpellSchool: core.SpellSchoolShadow})})
+			}
 			setBonusAura.AttachProcTrigger(core.ProcTrigger{
 				Name:             "Corruptor Raiment 2pc - Pet Healing",
 				CanProcFromProcs: true, // 37381 carries the bit.
@@ -117,10 +124,11 @@ var ItemSetCorruptorRaiment = core.NewItemSet(core.ItemSet{
 				Outcome:          core.OutcomeLanded,
 				Callback:         core.CallbackOnSpellHitDealt,
 				Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-					for _, pet := range agent.(WarlockAgent).GetWarlock().Pets {
-						pet.GainHealth(sim, result.Damage*0.15, healthMetric)
+					for _, h := range heals {
+						if h.pet.IsEnabled() {
+							h.heal(sim, result.Damage*0.15)
+						}
 					}
-
 				},
 			})
 
@@ -188,7 +196,7 @@ var ItemSetMaleficRaiment = core.NewItemSet(core.ItemSet{
 			// Each time one of your Corruption or Immolate spells deals periodic damage, you heal 70 health.
 			// Dot Heals - 38394
 			warlock := agent.(WarlockAgent).GetWarlock()
-			healthMetric := warlock.NewHealthMetrics(core.ActionID{SpellID: 38394})
+			heal := warlock.RegisterLeechHeal(core.SpellConfig{SpellID: 38394, SpellSchool: core.SpellSchoolShadow})
 
 			setBonusAura.AttachProcTrigger(core.ProcTrigger{
 				Name:           "Malefic Raiment 2pc - Dot Heals",
@@ -196,7 +204,7 @@ var ItemSetMaleficRaiment = core.NewItemSet(core.ItemSet{
 				ClassSpellMask: WarlockSpellCorruption | WarlockSpellImmolateDot,
 				Callback:       core.CallbackOnPeriodicDamageDealt,
 				Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-					warlock.GainHealth(sim, 70*warlock.PseudoStats.SelfHealingMultiplier, healthMetric)
+					heal(sim, 70*warlock.PseudoStats.SelfHealingMultiplier)
 				},
 			})
 		},
@@ -240,7 +248,7 @@ func init() {
 		})
 
 		spell := warlock.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{ItemID: 19337},
+			ItemID:      19337,
 			DefenseType: core.DefenseTypeMagic, // Blessing of the Black Book (23720)
 			Flags:       core.SpellFlagNoOnCastComplete,
 

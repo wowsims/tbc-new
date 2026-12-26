@@ -12,7 +12,7 @@ import {
 	WeaponType,
 } from '@generated/proto/common';
 import { ResourceType } from '@generated/proto/spell';
-import { RaidFilterOption, SourceFilterOption } from '@generated/proto/ui';
+import { type PvpSource, RaidFilterOption, SourceFilterOption } from '@generated/proto/ui';
 import { BulkSimItemSlot } from '@sim/bulk/utils';
 import { LaunchStatus } from '@sim/constants/other';
 import { PresetConfigurationCategory } from '@sim/constants/preset_categories';
@@ -95,6 +95,15 @@ export const translateMobType = (mobType: MobType): string => {
 	});
 };
 
+const tankNames = () => [i18n.t('common.tanks.main_tank'), i18n.t('common.tanks.tank_2'), i18n.t('common.tanks.tank_3'), i18n.t('common.tanks.tank_4')];
+
+export const translateTankIndex = (tankIndex: number): string => tankNames()[tankIndex];
+
+export const tankIndexOptions = (): Array<{ name: string; value: number }> => [
+	{ name: i18n.t('common.none'), value: -1 },
+	...tankNames().map((name, value) => ({ name, value })),
+];
+
 export const translateRace = (race: Race): string => {
 	return i18n.t(`races.${getRaceI18nKey(race)}`, { ns: 'character', defaultValue: Race[race] });
 };
@@ -137,6 +146,12 @@ export const translateResourceType = (resourceType: ResourceType): string => {
 	return i18n.t(`common.resource_types.${resourceTypeI18nKeys[resourceType] || ResourceType[resourceType].toLowerCase()}`, {
 		defaultValue: ResourceType[resourceType],
 	});
+};
+
+/** The arena season or the honor gear a PvP source names, or PVP alone for the rest. */
+export const translatePvpSource = ({ honorGear, season }: Pick<PvpSource, 'honorGear' | 'season'>): string => {
+	if (season > 0) return i18n.t(`common.sources.${honorGear ? 'season_honor_gear' : 'arena_season'}`, { season });
+	return i18n.t(`common.sources.${honorGear ? 'honor_gear' : 'pvp'}`);
 };
 
 export const translateItemQuality = (itemQuality: ItemQuality): string => {
@@ -229,13 +244,16 @@ export const updateSimPageMetadata = (): void => {
 
 	const { className, specName } = classSpecInfo;
 
+	// Hunter, Mage, Rogue and Warlock have one spec, which has no name of its own.
+	const spec = i18n.t(`specs.${classNameToClassKey(className)}.${specName.toLowerCase()}`, { ns: 'character', defaultValue: '' });
 	const translationData = {
 		class: translateClass(className),
-		spec: translateSpec(className, specName),
+		spec,
 	};
+	const suffix = spec ? '' : '_class';
 
-	document.title = i18n.t('sim.title', translationData);
-	setMetaDescription(i18n.t('sim.description', translationData));
+	document.title = i18n.t(`sim.title${suffix}`, translationData);
+	setMetaDescription(i18n.t(`sim.description${suffix}`, translationData));
 };
 
 export const translateItemLabel = (itemLabel: string): string => {

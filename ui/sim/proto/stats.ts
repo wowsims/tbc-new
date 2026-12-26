@@ -1,6 +1,7 @@
 import { StatCapConfig, StatCapType, StatWeightsResult, UIStat as UnitStatProto } from '@generated/proto/api';
 import { Class, PseudoStat, Stat, UnitStats } from '@generated/proto/common';
 import { translatePseudoStat, translateStat } from '@i18n/localization';
+import type { JsonValue } from '@protobuf-ts/runtime';
 
 import * as Mechanics from '../constants/mechanics';
 import { CURRENT_API_VERSION } from '../constants/other';
@@ -312,6 +313,8 @@ export class UnitStat {
 		return new UnitStat(null, pseudoStat, UnitStat.getRootStat(pseudoStat));
 	}
 
+	private static allByIndex?: Array<UnitStat>;
+
 	static getAllStats(): Array<UnitStat> {
 		const allStats = getEnumValues(Stat) as Array<Stat>;
 		return allStats.map(stat => UnitStat.fromStat(stat));
@@ -322,6 +325,12 @@ export class UnitStat {
 	}
 	static getAll(): Array<UnitStat> {
 		return [UnitStat.getAllStats(), UnitStat.getAllPseudoStats()].flat();
+	}
+
+	/** The unit stat at Go's index, stats.UnitStatFromIdx: the stats, then the pseudo stats. */
+	static fromIndex(index: number): UnitStat {
+		UnitStat.allByIndex ??= UnitStat.getAll();
+		return UnitStat.allByIndex[index];
 	}
 
 	// Returns the "parent" Stat (such as HitRating) associated with a
@@ -539,6 +548,12 @@ export class Stats {
 		);
 	}
 
+	/** With every value a float error left just off zero at 0, or it would print as -0.00. */
+	withoutFloatResidue(): Stats {
+		const clean = (value: number) => (Math.abs(value) < 1e-9 ? 0 : value);
+		return new Stats(this.stats.map(clean), this.pseudoStats.map(clean));
+	}
+
 	scale(scalar: number): Stats {
 		return new Stats(
 			this.stats.map((value, _stat) => value * scalar),
@@ -666,6 +681,16 @@ export class Stats {
 		return migratedProto;
 	}
 }
+
+/**
+ * Stored unit stats JSON in the form `Stats.toProto` writes now: the current proto version, every stat and pseudo stat.
+ * Stats a newer build wrote stay as they are, since this build would cut the pseudo stats it does not know.
+ */
+export const currentUnitStatsJson = (json: JsonValue): JsonValue => {
+	const unitStats = UnitStats.fromJson(json, { ignoreUnknownFields: true });
+	const newer = unitStats.apiVersion > CURRENT_API_VERSION || unitStats.stats.length > STATS_LEN || unitStats.pseudoStats.length > PSEUDOSTATS_LEN;
+	return newer ? json : (Stats.fromProto(unitStats).toJson() as JsonValue);
+};
 
 // Folds a stat weights result down to a single EP number, weighted by the
 // player's EP ratios (dps, hps, tps, dtps, tmi, pDeath — in that order).
@@ -825,13 +850,46 @@ export interface StatAttribution {
 	buffs: Stats;
 	consumes: Stats;
 	debuffs: Stats;
+	/** The typed bonus stats, with the percent each of their ratings buys. */
+	bonus: Stats;
 	final: Stats;
 }
+
+const SCHOOL_HIT_PERCENTS = [
+	PseudoStat.PseudoStatSchoolHitPercentArcane,
+	PseudoStat.PseudoStatSchoolHitPercentFire,
+	PseudoStat.PseudoStatSchoolHitPercentFrost,
+	PseudoStat.PseudoStatSchoolHitPercentHoly,
+	PseudoStat.PseudoStatSchoolHitPercentNature,
+	PseudoStat.PseudoStatSchoolHitPercentShadow,
+];
+const AVOIDANCE_PERCENTS = [PseudoStat.PseudoStatDodgePercent, PseudoStat.PseudoStatParryPercent, PseudoStat.PseudoStatBlockPercent];
+// Rows the back end reads 0 for while the character cannot block or parry, whatever rating it has.
+const GATED_PERCENTS = [PseudoStat.PseudoStatParryPercent, PseudoStat.PseudoStatBlockPercent];
+
+const defenseLevels = (rating: number) => Math.floor(rating / Mechanics.DEFENSE_RATING_PER_DEFENSE_LEVEL);
+
+// The typed bonus stats hold ratings alone, and the back end's gear stage holds the percent those buy too
+// (GetPseudoStatsProto in sim/core/character_sheet.go). A Spell Hit rating raises every school's hit, and Defense
+// raises dodge, parry and block by whole levels.
+const withBonusPercents = (bonusStats: Stats, gearStats: Stats): Stats => {
+	const defense = gearStats.getStat(Stat.StatDefenseRating);
+	const bonusLevels = defenseLevels(defense) - defenseLevels(defense - bonusStats.getStat(Stat.StatDefenseRating));
+	return UnitStat.getAllPseudoStats().reduce((bonus, unitStat) => {
+		const pseudoStat = unitStat.getPseudoStat();
+		const rating = SCHOOL_HIT_PERCENTS.includes(pseudoStat) ? Stat.StatSpellHitRating : UnitStat.getRootStat(pseudoStat);
+		const percent = rating === null ? null : unitStat.convertRatingToPercent(bonusStats.getStat(rating));
+		if (percent === null || (GATED_PERCENTS.includes(pseudoStat) && gearStats.getPseudoStat(pseudoStat) === 0)) return bonus;
+		const fromDefense = AVOIDANCE_PERCENTS.includes(pseudoStat) ? bonusLevels * Mechanics.MISS_DODGE_PARRY_BLOCK_CRIT_CHANCE_PER_DEFENSE : 0;
+		return bonus.addPseudoStat(pseudoStat, percent + fromDefense);
+	}, bonusStats);
+};
 
 // Derives the per-source stat deltas shown in the character sheet from the
 // cumulative server-computed stages (base ⊂ gear ⊂ talents ⊂ buffs ⊂ consumes).
 // Debuffs are not one of those stages — the caller computes them from the raid's
-// debuff settings and passes them in.
+// debuff settings and passes them in. The bonus stats sit inside the gear stage, a school's own hit bonus in the base
+// one, and are their own line here, so every line sums to the total.
 export function computeStatAttribution(
 	playerStats: {
 		baseStats?: UnitStats;
@@ -862,10 +920,15 @@ export function computeStatAttribution(
 		.add(statMods.final || new Stats())
 		.add(debuffStats);
 
-	let baseDelta = baseStats.add(statMods.base || new Stats());
+	const bonus = withBonusPercents(bonusStats, gearStats);
+	const schoolHitBonus = SCHOOL_HIT_PERCENTS.reduce((stats, school) => stats.withPseudoStat(school, bonusStats.getPseudoStat(school)), new Stats());
+
+	let baseDelta = baseStats.subtract(schoolHitBonus).add(statMods.base || new Stats());
 	let gearDelta = gearStats
 		.subtract(baseStats)
-		.subtract(bonusStats)
+		.add(schoolHitBonus)
+		.subtract(bonus)
+		.withoutFloatResidue()
 		.add(statMods.gear || new Stats());
 	let talentsDelta = talentsStats.subtract(gearStats).add(statMods.talents || new Stats());
 	let buffsDelta = buffsStats.subtract(talentsStats).add(statMods.buffs || new Stats());
@@ -884,5 +947,21 @@ export function computeStatAttribution(
 		});
 	}
 
-	return { base: baseDelta, gear: gearDelta, talents: talentsDelta, buffs: buffsDelta, consumes: consumesDelta, debuffs: debuffsDelta, final: finalStats };
+	return {
+		base: baseDelta,
+		gear: gearDelta,
+		talents: talentsDelta,
+		buffs: buffsDelta,
+		consumes: consumesDelta,
+		debuffs: debuffsDelta,
+		bonus,
+		final: finalStats,
+	};
 }
+
+// A stat bonus as the UI shows it, with its sign. A rating the game shows as a percent reads as that percent.
+export const signedStatAmount = (stat: Stat, value: number): string => {
+	const percent = UnitStat.fromStat(stat).convertRatingToPercent(value);
+	const shown = percent ?? value;
+	return `${shown > 0 ? '+' : ''}${Number(shown.toFixed(2))}${percent !== null ? '%' : ''}`;
+};

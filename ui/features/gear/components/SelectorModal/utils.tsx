@@ -1,5 +1,6 @@
 import type { ItemSlot } from '@generated/proto/common';
 import { GemColor } from '@generated/proto/common';
+import type { UIItem as Item } from '@generated/proto/ui';
 import type { Player } from '@sim/player/player';
 import type { EquippedItem } from '@sim/proto/equipped_item';
 import { gemMatchesSocket } from '@sim/proto/gems';
@@ -18,7 +19,10 @@ export interface SelectorTab {
 	itemData: ItemData<ItemListType, ReactNode>[];
 	computeEP: (item: ItemListType) => number;
 	equippedToItem: (equippedItem: EquippedItem | null) => ItemListType | null | undefined;
-	onRemove: () => void;
+	/** Whether EP is the whole worth of an item. EP differences show only between two such items. When absent, every item counts. */
+	epComparable?: (item: ItemListType) => boolean;
+	/** Absent where nothing can be removed. */
+	onRemove?: () => void;
 }
 
 export interface SelectorTabsOptions {
@@ -35,7 +39,8 @@ interface TabSpec<T extends ItemListType> {
 	itemData: ItemData<T, ReactNode>[];
 	computeEP: (item: T) => number;
 	equippedToItem: (equippedItem: EquippedItem | null) => T | null | undefined;
-	onRemove: () => void;
+	epComparable?: (item: T) => boolean;
+	onRemove?: () => void;
 }
 
 // A tab with no rows is not built. The cast is necessary because every tab is uniform apart from
@@ -50,22 +55,39 @@ export const eligibilityFor = ({ player, slot, equippedItem }: Omit<SelectorTabs
 
 export const buildSelectorTabs = ({ player, slot, gearData, equippedItem }: SelectorTabsOptions): SelectorTab[] => {
 	// `equippedItem.item` clones the proto on every read, and `computeEP` runs once per sort
-	// comparison, so the suffix scale is read once here.
+	// comparison, so the suffix scale and what a point of the weapon's damage per hit is worth are read once here.
 	const randPropPoints = equippedItem?.item.randPropPoints ?? 0;
+	const weaponSpeed = equippedItem?.item.weaponSpeed ?? 0;
+	const epPerWeaponDamage = weaponSpeed ? player.computeWeaponDamageEP(slot, weaponSpeed) : 0;
+
+	const itemSlotById = new Map<number, ItemSlot>();
+	const listedItems: Item[] = [];
+	for (const itemSlot of gearData.itemSlots ?? [slot]) {
+		for (const item of player.getItems(itemSlot)) {
+			if (itemSlotById.has(item.id) || gearData.listsItem?.(item) === false) continue;
+			itemSlotById.set(item.id, itemSlot);
+			listedItems.push(item);
+		}
+	}
+	const items = describe({
+		label: SelectorModalTabs.Items,
+		itemData: itemsTabData(player, gearData, listedItems),
+		computeEP: item => player.computeItemEP(item, itemSlotById.get(item.id) ?? slot),
+		equippedToItem: item => item?.item,
+		onRemove: gearData.addOnly ? undefined : () => gearData.equipItem(null),
+	});
+	if (gearData.addOnly) return items ? [items] : [];
 
 	const tabs: Array<SelectorTab | null> = [
-		describe({
-			label: SelectorModalTabs.Items,
-			itemData: itemsTabData(gearData, player.getItems(slot)),
-			computeEP: item => player.computeItemEP(item, slot),
-			equippedToItem: item => item?.item,
-			onRemove: () => gearData.equipItem(null),
-		}),
+		items,
 		describe({
 			label: SelectorModalTabs.Enchants,
 			itemData: enchantsTabData(gearData, player.getEnchants(slot)),
-			computeEP: enchant => player.computeEnchantEP(enchant),
+			computeEP: enchant => player.computeEnchantEP(enchant, epPerWeaponDamage),
 			equippedToItem: item => item?.enchant,
+			// A proc enchant has no stats, so its EP of 0 is not its worth. Nor is it for weapon damage with no weight to read it at,
+			// or for a slayer enchant against a target of another type.
+			epComparable: enchant => enchant.stats.some(value => value !== 0) || player.computeEnchantEP(enchant, epPerWeaponDamage) > 0,
 			onRemove: () => {
 				const current = gearData.getEquippedItem();
 				if (current) gearData.equipItem(current.withEnchant(null));

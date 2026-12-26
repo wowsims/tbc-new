@@ -1,4 +1,5 @@
 import * as PresetUtils from '@app/preset_utils';
+import * as Consumables from '@features/settings/model/consumables_auto_gen';
 import { makeSpecChangeWarningToast } from '@features/settings/utils/spec_change_warning_toast';
 import { ReforgeSettings } from '@generated/proto/api';
 import { APLRotation_Type } from '@generated/proto/apl';
@@ -165,11 +166,11 @@ export const OtherDefaults = {
 };
 
 export const DefaultConsumables = ConsumesSpec.create({
-	guardianElixirId: 32067, // Elixir of Draenic Wisdom
-	battleElixirId: 28103, // Adept's Elixir
-	foodId: 27657, // Blackened Basilisk
-	mhImbueId: 25122, // Brilliant Wizard Oil
-	potId: 22832, // Super Mana Potion
+	guardianElixirId: Consumables.ElixirOfDraenicWisdom.id,
+	battleElixirId: Consumables.AdeptsElixir.id,
+	foodId: Consumables.BlackenedBasilisk.id,
+	mhImbueId: Consumables.BrilliantWizardOil.id,
+	resourcePotId: Consumables.SuperManaPotion.id,
 });
 
 export const DefaultRaidBuffs = RaidBuffs.create({

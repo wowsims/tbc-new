@@ -2,6 +2,8 @@ package warrior
 
 import (
 	"github.com/wowsims/tbc/sim/core"
+	"github.com/wowsims/tbc/sim/core/proto"
+	"github.com/wowsims/tbc/sim/core/stats"
 )
 
 var heroicStrikeRank = spellData.HeroicStrike.BySpellID(29707)
@@ -10,7 +12,7 @@ var cleaveRank = spellData.Cleave.BySpellID(25231)
 
 func (war *Warrior) registerHeroicStrike() {
 	spell := war.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: heroicStrikeRank.SpellID},
+		SpellID:        heroicStrikeRank.SpellID,
 		SpellSchool:    heroicStrikeRank.SpellSchool,
 		DefenseType:    heroicStrikeRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMH,
@@ -53,7 +55,7 @@ func (war *Warrior) registerCleave() {
 	flatDamage := cleaveVal * spellData.ImprovedCleave.MultiplierAt(war.Talents.ImprovedCleave)
 
 	spell := war.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: cleaveRank.SpellID},
+		SpellID:        cleaveRank.SpellID,
 		SpellSchool:    cleaveRank.SpellSchool,
 		DefenseType:    cleaveRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMH,
@@ -77,7 +79,8 @@ func (war *Warrior) registerCleave() {
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := flatDamage + war.MHWeaponDamage(sim, spell.MeleeAttackPower(target))
-			spell.CalcCleaveDamage(sim, target, maxTargets, baseDamage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
+			read := core.StatRead{Stat: stats.AttackPower, PerPoint: war.MHWeaponDamagePerAttackPower()}
+			spell.CalcCleaveDamageReading(sim, target, maxTargets, baseDamage, read, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
 			war.consumeQueue(sim)
 			spell.DealBatchedAoeDamage(sim)
 		},
@@ -169,4 +172,13 @@ func (war *Warrior) TryHSOrCleave(sim *core.Simulation, mhSwingSpell *core.Spell
 	}
 
 	return war.curQueuedAutoSpell
+}
+
+// A dual-wield warrior's melee crit cap assumes Heroic Strike or Cleave is queued, as the TBC sheet always has:
+// the queue takes the dual-wield miss off both hands, so each hand's cap counts the one-hand miss only.
+func (war *Warrior) ModifyMeleeCritCap(info *proto.MeleeCritCapInfo) {
+	if war.AutoAttacks.IsDualWielding {
+		info.RemainingHit = max(info.RemainingHit-19, 0)
+		info.HeroicStrikeQueued = true
+	}
 }

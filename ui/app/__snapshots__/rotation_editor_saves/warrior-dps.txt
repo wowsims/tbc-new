@@ -1,0 +1,103 @@
+file arms.apl.json 77da6443427e52f5
+file fury.apl.json 482f76448f8e387d
+preset Simple bd58910fd8180282
+preset Fury 482f76448f8e387d
+preset Arms 77da6443427e52f5
+auto 482f76448f8e387d
+simple ef6006dd85bb212b
+simple pane 1921a236edc47ea2
+everything 7d2d752991c01e85
+  prepullActions.4.action.groupReference.variables.0.name: unset -> "target"
+  prepullActions.4.action.groupReference.variables.0.value.variableRef: unset -> {}
+  prepullActions.4.action.groupReference.variables.1.name: unset -> "second"
+  prepullActions.4.action.groupReference.variables.1.value.variableRef: unset -> {}
+  priorityList.10.action.castSpell.spellId: unset -> {}
+  priorityList.10.action.condition.spellIsCasting.spellId: unset -> {}
+  priorityList.11.action.groupReference.variables.1.name: unset -> "second"
+  priorityList.11.action.groupReference.variables.1.value.variableRef: unset -> {}
+  priorityList.6.action.condition.druidCurrentEclipsePhase.eclipsePhase: unset -> "LunarPhase"
+every kind 0ef39f98bf6d16e2
+  priorityList.106.action.condition.totemRemainingTime.totemType: unset -> "Water"
+  priorityList.109.action.condition.druidCurrentEclipsePhase.eclipsePhase: unset -> "LunarPhase"
+  priorityList.114.action.condition.activeItemSwapSet.swapSet: unset -> "Swap1"
+  priorityList.115.action.condition.multipleCdUsages.baseSpellId: unset -> {}
+  priorityList.115.action.condition.multipleCdUsages.offset: unset -> {}
+  priorityList.115.action.condition.multipleCdUsages.targetSpellId: unset -> {}
+  priorityList.116.action.condition.selectedPotion.potionId: unset -> {}
+  priorityList.117.action.condition.selectedConjured.conjuredId: unset -> {}
+  priorityList.118.action.castSpell.spellId: unset -> {}
+  priorityList.119.action.castFriendlySpell.spellId: unset -> {}
+  priorityList.120.action.channelSpell.interruptIf: unset -> {}
+  priorityList.120.action.channelSpell.spellId: unset -> {}
+  priorityList.121.action.multidot.maxOverlap: unset -> {}
+  priorityList.121.action.multidot.spellId: unset -> {}
+  priorityList.122.action.strictMultidot.maxOverlap: unset -> {}
+  priorityList.122.action.strictMultidot.spellId: unset -> {}
+  priorityList.123.action.multishield.maxOverlap: unset -> {}
+  priorityList.123.action.multishield.spellId: unset -> {}
+  priorityList.126.action.wait.duration: unset -> {}
+  priorityList.127.action.waitUntil.condition: unset -> {}
+  priorityList.133.action.activateAura.auraId: unset -> {}
+  priorityList.134.action.activateAuraWithStacks.auraId: unset -> {}
+  priorityList.135.action.activateAllStatBuffProcAuras.swapSet: unset -> "Swap1"
+  priorityList.136.action.cancelAura.auraId: unset -> {}
+  priorityList.137.action.triggerIcd.auraId: unset -> {}
+  priorityList.138.action.itemSwap.swapSet: unset -> "Swap1"
+  priorityList.139.action.move.rangeFromTarget: unset -> {}
+  priorityList.140.action.moveDuration.duration: unset -> {}
+  priorityList.18.action.condition.bossSpellTimeToReady.spellId: unset -> {}
+  priorityList.19.action.condition.bossSpellIsCasting.spellId: unset -> {}
+  priorityList.3.action.condition.not.val: unset -> {}
+  priorityList.39.action.condition.energyTimeToTarget.targetEnergy: unset -> {}
+  priorityList.4.action.condition.cmp.lhs: unset -> {}
+  priorityList.4.action.condition.cmp.op: unset -> "OpEq"
+  priorityList.4.action.condition.cmp.rhs: unset -> {}
+  priorityList.45.action.condition.autoSwingTime.autoType: unset -> "MainHand"
+  priorityList.46.action.condition.autoTimeToNext.autoType: unset -> "AnyAuto"
+  priorityList.47.action.condition.autoTimeSinceLast.autoType: unset -> "AnyAuto"
+  priorityList.48.action.condition.spellIsKnown.spellId: unset -> {}
+  priorityList.49.action.condition.spellCanCast.spellId: unset -> {}
+  priorityList.5.action.condition.math.lhs: unset -> {}
+  priorityList.5.action.condition.math.op: unset -> "OpAdd"
+  priorityList.5.action.condition.math.rhs: unset -> {}
+  priorityList.50.action.condition.spellInRange.spellId: unset -> {}
+  priorityList.51.action.condition.spellIsReady.spellId: unset -> {}
+  priorityList.52.action.condition.spellTimeToReady.spellId: unset -> {}
+  priorityList.53.action.condition.spellCastTime.spellId: unset -> {}
+  priorityList.54.action.condition.spellTravelTime.spellId: unset -> {}
+  priorityList.55.action.condition.spellCpm.spellId: unset -> {}
+  priorityList.57.action.condition.spellIsCasting.spellId: unset -> {}
+  priorityList.58.action.condition.spellIsChanneling.spellId: unset -> {}
+  priorityList.59.action.condition.spellChanneledTicks.spellId: unset -> {}
+  priorityList.60.action.condition.spellCurrentCost.spellId: unset -> {}
+  priorityList.61.action.condition.spellNumCharges.spellId: unset -> {}
+  priorityList.62.action.condition.spellTimeToCharge.spellId: unset -> {}
+  priorityList.63.action.condition.spellGcdHastedDuration.spellId: unset -> {}
+  priorityList.64.action.condition.spellFullCooldown.spellId: unset -> {}
+  priorityList.65.action.condition.spellInFlight.spellId: unset -> {}
+  priorityList.66.action.condition.spellExpectedDpet.spellId: unset -> {}
+  priorityList.67.action.condition.spellIsHitCapped.spellId: unset -> {}
+  priorityList.68.action.condition.spellIsExpertiseCapped.spellId: unset -> {}
+  priorityList.69.action.condition.auraIsKnown.auraId: unset -> {}
+  priorityList.70.action.condition.auraIsActive.auraId: unset -> {}
+  priorityList.71.action.condition.auraIsInactive.auraId: unset -> {}
+  priorityList.72.action.condition.auraIsActiveOnAllTargets.auraId: unset -> {}
+  priorityList.73.action.condition.auraIsActiveOnAnyTarget.auraId: unset -> {}
+  priorityList.74.action.condition.auraRemainingTime.auraId: unset -> {}
+  priorityList.75.action.condition.auraNumStacks.auraId: unset -> {}
+  priorityList.76.action.condition.auraInternalCooldown.auraId: unset -> {}
+  priorityList.77.action.condition.auraIcdIsReady.auraId: unset -> {}
+  priorityList.78.action.condition.auraShouldRefresh.auraId: unset -> {}
+  priorityList.78.action.condition.auraShouldRefresh.maxOverlap: unset -> {}
+  priorityList.79.action.condition.auraDuration.auraId: unset -> {}
+  priorityList.89.action.condition.dotIsActive.spellId: unset -> {}
+  priorityList.90.action.condition.dotIsActiveOnAllTargets.spellId: unset -> {}
+  priorityList.91.action.condition.dotIsActiveOnAnyTarget.spellId: unset -> {}
+  priorityList.92.action.condition.dotRemainingTime.spellId: unset -> {}
+  priorityList.93.action.condition.dotLowestRemainingTime.spellId: unset -> {}
+  priorityList.94.action.condition.dotTickFrequency.spellId: unset -> {}
+  priorityList.95.action.condition.dotTimeToNextTick.spellId: unset -> {}
+  priorityList.96.action.condition.dotBaseDuration.spellId: unset -> {}
+  priorityList.97.action.condition.dotPercentIncrease.spellId: unset -> {}
+  priorityList.98.action.condition.dotCritPercentIncrease.spellId: unset -> {}
+  priorityList.99.action.condition.dotTickRatePercentIncrease.spellId: unset -> {}

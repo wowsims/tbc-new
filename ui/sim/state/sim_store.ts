@@ -5,7 +5,7 @@
 //
 // Slices are added here as each facade is converted; a slice absent from this
 // file still lives in its class.
-import type { BulkStatConstraint, PlayerStats } from '@generated/proto/api';
+import type { BulkStatConstraint, PlayerStats, PrecisionMetric } from '@generated/proto/api';
 import {
 	ConsumesSpec,
 	Debuffs,
@@ -21,17 +21,18 @@ import {
 	UnitReference,
 	type WeaponType,
 } from '@generated/proto/common';
-import { DatabaseFilters } from '@generated/proto/ui';
+import { type BulkBuildBundle, type BulkEnchantPreset, type BulkEncounterRef, DatabaseFilters } from '@generated/proto/ui';
 import { subscribeWithSelector } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
 
 import type { BulkSimItemSlot } from '../bulk/constants_auto_gen';
-import type { BulkPickerEntry, BulkResults } from '../bulk/types';
+import type { BulkDropsCombined, BulkEncounterResults, BulkPickerEntry } from '../bulk/types';
 import { ENCOUNTER_DEFAULTS } from '../constants/encounter';
 import { CURRENT_PHASE } from '../constants/other';
 import type { EquippedItem } from '../proto/equipped_item';
 import type { Gear, ItemSwapGear } from '../proto/gear';
-import type { StatCap, Stats } from '../proto/stats';
+import type { StatCap, Stats, UnitStat } from '../proto/stats';
+import { ROUND_DEFAULT_TARGET_ERROR_PCT } from '../wasm/rounds_constants_auto_gen';
 
 // Presentation flags (owned by UISettings).
 export interface UISlice {
@@ -39,6 +40,7 @@ export interface UISlice {
 	showThreatMetrics: boolean;
 	showHealingMetrics: boolean;
 	showExperimental: boolean;
+	showPowerTools: boolean;
 	wasmConcurrency: number;
 	showQuickSwap: boolean;
 	showEPValues: boolean;
@@ -52,11 +54,7 @@ export interface EncounterSlice {
 	duration: number;
 	durationVariation: number;
 	executeProportion20: number;
-	executeProportion25: number;
 	executeProportion35: number;
-	executeProportion45: number;
-	executeProportion90: number;
-	useHealth: boolean;
 	targets: Array<TargetProto>;
 }
 
@@ -77,9 +75,15 @@ export interface RaidSlice {
 	composition: Array<Array<number | null>>;
 }
 
+// A fixed iteration count, or simulating the run until its ± reaches a target.
+export type PrecisionMode = 'iterations' | 'target';
+
 // Domain-level sim settings (owned by Sim).
 export interface SimSettingsSlice {
 	iterations: number;
+	precisionMode: PrecisionMode;
+	target: number; // The 95% ± of the run's metric to reach, in percent of its average.
+	maxIterationMultiplier: number; // Caps a Target ± run at this many thousand iterations; 0 means no cap.
 	phase: number;
 	faction: Faction;
 	fixedRngSeed: number;
@@ -199,8 +203,46 @@ export interface ReforgeSlice {
 export interface StatWeightsSlice {
 	excludedStats: Array<number>;
 	excludedPseudoStats: Array<number>;
+	precisionMode: PrecisionMode;
+	iterations: number; // 0 runs the global sim iteration count.
+	target: number; // The 90% ± of each EP to reach.
+	maxIterationMultiplier: number; // Caps a stat's iterations, both sides together, at this many thousand. A 0 means no cap.
 	v: { settings: number };
 }
+
+// The metrics a stat sweep records at every step.
+export type StatSweepMetric = 'dps' | 'hps' | 'tps' | 'dtps' | 'tmi';
+
+// Stat sweep settings, one slice per player (keyed by storeKey).
+export interface StatSweepSlice {
+	stats: UnitStat[] | null; // null, or only ones the spec does not offer, means the first one offered, and [] means none.
+	range: number; // In points.
+	step: number; // In points.
+	metric: StatSweepMetric; // Plotted when offered, else DPS. A run's Target ± follows the one plotted when it starts.
+	showSpread: boolean; // Shades ± 1 standard deviation around each line.
+	precisionMode: PrecisionMode;
+	iterations: number; // 0 runs the global sim iteration count.
+	target: number; // In the units of the run's metric.
+	maxIterationMultiplier: number; // Caps a step's iterations at this many thousand. A 0 means no cap.
+	v: { settings: number };
+}
+
+// Gear runs the current encounter and talents alone. Drops runs each selected item from the selected sources on its own,
+// kept when it beats the worn gear. Builds runs the ticked bundles on the ticked encounters.
+export const BULK_MODES = ['drops', 'gear', 'builds'] as const;
+export type BulkMode = (typeof BULK_MODES)[number];
+
+// Drops lists its results by the sources the items drop from, or by the items.
+export const BULK_DROPS_VIEWS = ['sources', 'items'] as const;
+export type BulkDropsView = (typeof BULK_DROPS_VIEWS)[number];
+
+// How the Sources view orders its cards. `combined` reads the Combined gain and is offered only with it.
+export const BULK_DROPS_ORDERS = ['recommended', 'gain', 'upgrades', 'zone', 'combined'] as const;
+export type BulkDropsOrder = (typeof BULK_DROPS_ORDERS)[number];
+
+// How the Items view orders its rows: by gain alone, or in a section per slot group.
+export const BULK_DROPS_ITEM_ORDERS = ['gain', 'slot'] as const;
+export type BulkDropsItemOrder = (typeof BULK_DROPS_ITEM_ORDERS)[number];
 
 // Bulk (batch) sim tab, one slice per player. The autosave and the combination
 // count react to the `v` counters, never to the entry: the run fields are
@@ -209,21 +251,84 @@ export interface BulkSlice {
 	// A removed item leaves a null, so the picker entries' indexes never shift.
 	items: ReadonlyArray<ItemSpec | null>;
 	pickerGroups: ReadonlyMap<BulkSimItemSlot, readonly BulkPickerEntry[]>;
-	useLegacyBulkSim: boolean;
 	// Only combinations whose final stats satisfy every constraint are simmed.
 	statConstraints: ReadonlyArray<BulkStatConstraint>;
 	frozenItems: ReadonlyMap<BulkSimItemSlot, EquippedItem | null>;
 	frozenWeaponSlot: ItemSlot.ItemSlotMainHand | ItemSlot.ItemSlotOffHand | undefined;
 	weaponTypeFilters: ReadonlyMap<ItemSlot.ItemSlotMainHand | ItemSlot.ItemSlotOffHand, WeaponType[]>;
+	enchantPresets: readonly BulkEnchantPreset[];
+	// The names of the enchant presets Builds mode runs every gear set with, in list order, not the Gear mode's checked
+	// ones.
+	buildEnchantPresets: readonly string[];
+	// The bundles Builds mode lists below the Current bundle, in list order.
+	bundles: readonly BulkBuildBundle[];
+	// Whether the Current bundle runs. Unticked, each encounter's best row stands as the reference.
+	currentBundleChecked: boolean;
+	// The checked encounters Builds mode runs, in list order. The current one, read live, is checked by its empty-name
+	// ref.
+	encounters: readonly BulkEncounterRef[];
+	// The leaf keys of the sources Drops has selected, sorted. A key stays when the tree does not list its node.
+	// `drop` keys a drop on Normal and in a raid, `heroic` one in a Heroic dungeon, `world` one out in
+	// a zone:
+	//   drop:<zone id>:<npc id>          drop:<zone id>:other:<name>, zone 0 for a drop with no zone
+	//   heroic:<zone id>:<npc id>        heroic:<zone id>:other:<name>
+	//   world:<zone id>:<npc id>         world:<zone id>:other:<name>
+	//   quest:<zone id>, quest:other     crafted:<Profession>     rep:<RepFaction>
+	//   soldBy:badge, soldBy:sunmote     pvp:<arena season>, pvp:honor
+	dropsSources: readonly string[];
+	// The ids of the items under the selected sources that Drops has deselected, sorted.
+	dropsExcluded: readonly number[];
+	dropsView: BulkDropsView;
+	dropsOrder: BulkDropsOrder;
+	dropsItemOrder: BulkDropsItemOrder;
+	// What the Drops items dialog shows, never what runs. Null until set, which reads as the class's defaults.
+	dropsFilters: DatabaseFilters | null;
+	// Whether a Drops run sims each source card's upgrades together once the single items are done.
+	dropsCombinedGain: boolean;
+	// The Target ± in percent a Drops run takes while power tools are on. Without them it takes the default.
+	dropsTarget: number;
+	// The metric a Drops run ranks on while the display settings offer it. Otherwise it ranks on DPS.
+	dropsMetric: PrecisionMetric;
+	// Picked in the top navigation. Drops is no power tool, and Builds counts only with power tools on.
+	mode: BulkMode;
+	// How many results each mode ranks per encounter while power tools are on. A 0 is All. Without power tools Gear ranks 5.
+	gearTopResults: number;
+	buildsTopResults: number;
+	// The metric Gear and Builds each rank on while the display settings offer it. Otherwise they rank on DPS.
+	gearMetric: PrecisionMetric;
+	buildsMetric: PrecisionMetric;
+	// The count request's answer: in Drops the candidates the cache does not hold, otherwise Gear's combinations, the
+	// current gear among them, which Builds does not read.
 	combinations: number;
-	iterations: number;
+	// Why the selection gives no combination (the engine's reason), or null when it gives some.
+	combinationsError: string | null;
 	combinationsPending: boolean;
+	// How many Drops candidate rows the cache holds under the request as it stands. `combinations` counts the uncached rest.
+	dropsCached: number;
 	isRunning: boolean;
-	started: boolean;
-	results: BulkResults | null;
+	// One per finished encounter of each mode's last run, the current one first. The Results pane shows those of the mode
+	// the batch runs in.
+	gearResults: readonly BulkEncounterResults[] | null;
+	dropsResults: readonly BulkEncounterResults[] | null;
+	buildsResults: readonly BulkEncounterResults[] | null;
 	// The gear the last batch started from. The set-bonus feasibility check judges against it, not
 	// against the candidate gear a run swaps in and out of the player.
 	runGear: Gear | null;
+	// The selected leaf keys the last Drops run started with. Its source cards group by these, not by the tree as it
+	// is now.
+	dropsRunSources: readonly string[];
+	// The items the last Drops run selected, by ascending id, each with the random suffix it sent. Its results read as
+	// out of date once the selection differs.
+	dropsRunSelected: readonly ItemSpec[];
+	// The key of the last Drops run's request as it started, the worn gear left out, null when none could be built. Its
+	// results read as out of date once `dropsCurrentKey` differs.
+	dropsRunKey: string | null;
+	// The same key of the Drops request as it stands, which the Drops count keeps, null when none could be built.
+	dropsCurrentKey: string | null;
+	// The side the last Drops run started on. Its item lookup filters by it, not by the race as it is now.
+	dropsRunFaction: Faction;
+	// The last Drops run's combined sets by source card key, or null when the run simmed none.
+	dropsCombined: ReadonlyMap<string, BulkDropsCombined> | null;
 	v: { settings: number; items: number };
 }
 
@@ -234,6 +339,7 @@ export enum SimRunKind {
 	IndividualSim = 'individual-sim',
 	BulkSim = 'bulk-sim',
 	StatWeights = 'stat-weights',
+	StatSweep = 'stat-sweep',
 	ReforgeOptimize = 'reforge-optimize',
 }
 
@@ -248,6 +354,7 @@ export interface SimState {
 	runs: Record<SimRunKind, RunSlice>;
 	reforge: { [storeKey: number]: ReforgeSlice };
 	statWeights: { [storeKey: number]: StatWeightsSlice };
+	statSweep: { [storeKey: number]: StatSweepSlice };
 	bulk: { [storeKey: number]: BulkSlice };
 	sim: SimSettingsSlice;
 	ui: UISlice;
@@ -260,6 +367,9 @@ const initialState = (): SimState => ({
 	runs: Object.fromEntries(SIM_RUN_KINDS.map(kind => [kind, { isRunning: false, isAborting: false }])) as Record<SimRunKind, RunSlice>,
 	sim: {
 		iterations: 12500,
+		precisionMode: 'target',
+		target: ROUND_DEFAULT_TARGET_ERROR_PCT,
+		maxIterationMultiplier: 0,
 		phase: CURRENT_PHASE,
 		faction: Faction.Alliance,
 		fixedRngSeed: 0,
@@ -273,6 +383,7 @@ const initialState = (): SimState => ({
 		showThreatMetrics: false,
 		showHealingMetrics: false,
 		showExperimental: false,
+		showPowerTools: false,
 		wasmConcurrency: 0,
 		showQuickSwap: true,
 		showEPValues: false,
@@ -292,12 +403,12 @@ const initialState = (): SimState => ({
 	// Encounter constructor writes the default target on construction.
 	encounter: {
 		...ENCOUNTER_DEFAULTS,
-		useHealth: false,
 		targets: [],
 	},
 	players: {},
 	reforge: {},
 	statWeights: {},
+	statSweep: {},
 	bulk: {},
 });
 
@@ -330,7 +441,7 @@ export function patchSlice<N extends UnkeyedSlice>(store: SimStore, slice: N, pa
 // The slices keyed by a player's storeKey. Single source of truth: `KeyedSlice`
 // is derived from it, and deleteKeyed iterates it, so adding a keyed slice
 // cannot leave the disposal path behind.
-export const KEYED_SLICES = ['players', 'reforge', 'statWeights', 'bulk'] as const;
+export const KEYED_SLICES = ['players', 'reforge', 'statWeights', 'statSweep', 'bulk'] as const;
 type KeyedSlice = (typeof KEYED_SLICES)[number];
 type KeyedEntry<N extends KeyedSlice> = SimState[N][number];
 type Versions<N extends KeyedSlice> = KeyedEntry<N>['v'];

@@ -5,6 +5,7 @@ import (
 
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
+	googleProto "google.golang.org/protobuf/proto"
 )
 
 type healthBar struct {
@@ -43,6 +44,54 @@ func (hb *healthBar) CurrentHealth() float64 {
 
 func (hb *healthBar) CurrentHealthPercent() float64 {
 	return hb.currentHealth / hb.unit.stats[stats.Health]
+}
+
+// The tag on a leech's heal, which the UI names "(Heal)" (LEECH_HEAL_TAG in ui/sim/proto/action_id/index.ts).
+const leechHealTag = 99996
+
+// The heal a leech makes on its caster for the damage it dealt (EV-0012: a -100% healing taken effect stops it),
+// under the leech's id with its own tag: an action with healing drops out of the damage and threat tabs. Only the
+// caster's healing taken scales it. It never crits, reads no healing power and takes no healing done bonus. Its
+// threat is on the caster, so it adds no TPS. Its proc mask is empty, so only an on-heal listener that names no proc
+// mask hears it.
+func (unit *Unit) RegisterLeechHeal(leech SpellConfig) func(sim *Simulation, dealt float64) {
+	heal := unit.registerLeechHealSpell(leech)
+	return func(sim *Simulation, dealt float64) {
+		if dealt > 0 {
+			heal.CalcAndDealHealing(sim, unit, dealt, heal.OutcomeHealing)
+		}
+	}
+}
+
+// The same heal on each member of the caster's party, the caster and pets included, for the damage it dealt. A
+// member's own healing taken scales its share, so Enfeeble on one member stops only that member's (EV-0012). Its
+// threat is on the healed allies, so it adds no TPS. A pet that is not out takes nothing.
+func (character *Character) RegisterPartyLeechHeal(leech SpellConfig) func(sim *Simulation, dealt float64) {
+	heal := character.registerLeechHealSpell(leech)
+	return func(sim *Simulation, dealt float64) {
+		if dealt <= 0 {
+			return
+		}
+		for _, agent := range character.Party.PlayersAndPets {
+			if member := &agent.GetCharacter().Unit; member.IsEnabled() {
+				heal.CalcAndDealHealing(sim, member, dealt, heal.OutcomeHealing)
+			}
+		}
+	}
+}
+
+func (unit *Unit) registerLeechHealSpell(leech SpellConfig) *Spell {
+	return unit.RegisterSpell(SpellConfig{
+		ActionID:    leech.ActionID.WithTag(leechHealTag),
+		SpellSchool: leech.SpellSchool,
+		ProcMask:    ProcMaskEmpty,
+		Flags: SpellFlagHelpful | SpellFlagPassiveSpell | SpellFlagNoOnCastComplete |
+			SpellFlagIgnoreAttackerModifiers | SpellFlagNoSpellMods,
+		Rank: leech.Rank,
+
+		DamageMultiplier: 1,
+		ThreatMultiplier: 1,
+	})
 }
 
 func (hb *healthBar) GainHealth(sim *Simulation, amount float64, metrics *ResourceMetrics) {
@@ -173,7 +222,7 @@ func (character *Character) trackChanceOfDeath(healingModel *proto.HealingModel)
 
 	character.Unit.Metrics.tmiBin = healingModel.BurstWindow
 
-	if healingModel.Hps != 0 {
+	if healingModel.Hps != 0 || healingModel.Presimmed {
 		character.applyHealingModel(healingModel)
 	}
 }
@@ -275,23 +324,36 @@ func (character *Character) applyHealingModel(healingModel *proto.HealingModel) 
 	})
 }
 
+func healingModelNeedsPresim(playerConfig *proto.Player) bool {
+	healingModel := playerConfig.GetHealingModel()
+	// If Hps is not 0, or a presim already set it, then we don't need to run the presim.
+	// Tank sims should always have nonzero Cadence set, even if disabled
+	return healingModel != nil && !healingModel.Presimmed && healingModel.Hps == 0 && healingModel.CadenceSeconds != 0
+}
+
 func (character *Character) GetPresimOptions(playerConfig *proto.Player) *PresimOptions {
-	healingModel := playerConfig.HealingModel
-	if healingModel == nil || healingModel.Hps != 0 || healingModel.CadenceSeconds == 0 {
-		// If Hps is not 0, then we don't need to run the presim.
-		// Tank sims should always have nonzero Cadence set, even if disabled
+	if !healingModelNeedsPresim(playerConfig) {
 		return nil
 	}
+	healingModel := playerConfig.HealingModel
+	var presimmed *proto.HealingModel
 	return &PresimOptions{
 		SetPresimPlayerOptions: func(player *proto.Player) {
 			player.HealingModel = nil
 		},
 		OnPresimResult: func(presimResult *proto.UnitMetrics, iterations int32, duration time.Duration) bool {
-			character.applyHealingModel(&proto.HealingModel{
-				Hps:            presimResult.Dtps.Avg * 1.50,
-				CadenceSeconds: healingModel.CadenceSeconds,
-			})
+			// The presimmed model keeps the rest of the config's model (the burst window and the
+			// Inspiration uptime) and runs with no cadence variation and no absorb.
+			presimmed = googleProto.Clone(healingModel).(*proto.HealingModel)
+			presimmed.Hps = presimResult.Dtps.Avg * 1.50
+			presimmed.CadenceVariation = 0
+			presimmed.AbsorbFrac = 0
+			presimmed.Presimmed = true
+			character.applyHealingModel(presimmed)
 			return true
+		},
+		ApplyToConfig: func(player *proto.Player) {
+			player.HealingModel = presimmed
 		},
 	}
 }

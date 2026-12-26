@@ -10,7 +10,7 @@ func (druid *Druid) registerDemoralizingRoarSpell() {
 	druid.registerDemoralizingRoarAura()
 
 	druid.DemoralizingRoar = druid.RegisterSpell(Bear, core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: demoralizingRoarRank.SpellID},
+		SpellID:        demoralizingRoarRank.SpellID,
 		SpellSchool:    demoralizingRoarRank.SpellSchool,
 		DefenseType:    demoralizingRoarRank.DefenseType,
 		ProcMask:       core.ProcMaskEmpty,

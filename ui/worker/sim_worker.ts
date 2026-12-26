@@ -38,7 +38,8 @@ async function initHiGHS(): Promise<void> {
 		});
 	})().catch(err => {
 		highsInitPromise = null;
-		throw err;
+		// It rejects with a WebAssembly.RuntimeError, which WorkerInterface takes for a crash of the sim.
+		throw new Error(`HiGHS failed to load: ${err instanceof Error ? err.message : String(err)}`);
 	});
 	return highsInitPromise;
 }
@@ -79,13 +80,48 @@ declare global {
 	const statWeightsAsync: SimRequestAsync;
 	const statWeightRequests: SimRequestSync;
 	const statWeightCompute: SimRequestSync;
+	const statSweepAsync: SimRequestAsync;
+	const statSweepRequests: SimRequestSync;
 	var __wowsimsSolveHiGHSLP: (lp: string, timeoutSeconds: number, mipRelGap: number) => string;
-	const raidSimResultCombination: SimRequestSync;
 	const bulkCombinationCount: SimRequestSync;
 	const bulkCandidates: SimRequestSync;
-	const raidSimRequestSplit: SimRequestSync;
+	const roundDecide: SimRequestSync;
+	const resolvePresims: SimRequestSync;
 	const abortById: SimRequestSync;
+	const simlNames: (table: Uint8Array) => string;
+	const simlParse: SimRequestSync;
+	const simlPrint: SimRequestSync;
+
+	const bulkRankingOpen: SimRequestSync;
+	const bulkRankingDecide: SimRequestSync;
+	const bulkRankingClose: SimRequestSync;
+
+	const raidSimResultCombinationOpen: SimRequestSync;
+	const raidSimResultCombinationAdd: SimRequestSync;
+	const raidSimResultCombinationClose: SimRequestSync;
 }
+
+// The name table SIML is read and written with, fetched and handed to the sim on the first SIML request: lib.wasm
+// holds none of its own.
+let simlNamesLoad: Promise<void> | null = null;
+const loadSimlNames = (): Promise<void> =>
+	(simlNamesLoad ??= (async () => {
+		// Copied next to this worker by the makefile. The query is a hash of its contents (vite.build-workers.mts).
+		const response = await fetch(`siml_names.json?v=${import.meta.env.VITE_SIML_NAMES_VERSION}`);
+		if (!response.ok) throw new Error(`Failed to fetch the SIML name table: HTTP ${response.status}`);
+		const error = simlNames(new Uint8Array(await response.arrayBuffer()));
+		if (error) throw new Error(`The SIML name table does not read: ${error}`);
+	})().catch(error => {
+		simlNamesLoad = null;
+		throw error;
+	}));
+
+const withSimlNames =
+	(request: SimRequestSync) =>
+	async (inputData: Uint8Array): Promise<Uint8Array> => {
+		await loadSimlNames();
+		return request(inputData);
+	};
 
 // Wasm binary calls this function when its done loading.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -94,29 +130,47 @@ globalThis.wasmready = function () {
 	setupWorkerInterface();
 };
 
+let workerInterface: WorkerInterface | null = null;
+
 function setupWorkerInterface() {
-	new WorkerInterface({
-		computeStats: computeStats,
-		computeStatsJson: computeStatsJson,
-		reforgeOptimizeAsync: async (inputData, progress, id) => {
-			await initHiGHS();
-			reforgeOptimizeAsync(inputData, progress, id);
-			return new Uint8Array();
+	workerInterface = new WorkerInterface(
+		{
+			computeStats: computeStats,
+			computeStatsJson: computeStatsJson,
+			reforgeOptimizeAsync: async (inputData, progress, id) => {
+				await initHiGHS();
+				reforgeOptimizeAsync(inputData, progress, id);
+				return new Uint8Array();
+			},
+			raidSim: raidSim,
+			raidSimJson: raidSimJson,
+			raidSimAsync: raidSimAsync,
+			bulkSimAsync: unsupportedBulkSimAsync,
+			bulkCombinationCount: bulkCombinationCount,
+			bulkCandidates: bulkCandidates,
+			statWeights: statWeights,
+			statWeightsAsync: statWeightsAsync,
+			statWeightRequests: statWeightRequests,
+			statWeightCompute: statWeightCompute,
+			statSweepAsync: statSweepAsync,
+			statSweepRequests: statSweepRequests,
+			roundDecide: roundDecide,
+			resolvePresims: resolvePresims,
+			abortById: abortById,
+			simlParse: withSimlNames(simlParse),
+			simlPrint: withSimlNames(simlPrint),
+
+			bulkRankingOpen: bulkRankingOpen,
+			bulkRankingDecide: bulkRankingDecide,
+			bulkRankingClose: bulkRankingClose,
+
+			raidSimResultCombinationOpen: raidSimResultCombinationOpen,
+			raidSimResultCombinationAdd: raidSimResultCombinationAdd,
+			raidSimResultCombinationClose: raidSimResultCombinationClose,
 		},
-		raidSim: raidSim,
-		raidSimJson: raidSimJson,
-		raidSimAsync: raidSimAsync,
-		bulkSimAsync: unsupportedBulkSimAsync,
-		bulkCombinationCount: bulkCombinationCount,
-		bulkCandidates: bulkCandidates,
-		statWeights: statWeights,
-		statWeightsAsync: statWeightsAsync,
-		statWeightRequests: statWeightRequests,
-		statWeightCompute: statWeightCompute,
-		raidSimRequestSplit: raidSimRequestSplit,
-		raidSimResultCombination: raidSimResultCombination,
-		abortById: abortById,
-	}).ready(true);
+		() => go.exited,
+	);
+	workerInterface.ready(true);
 }
 
 const go = new Go();
@@ -142,7 +196,12 @@ requestWasmModule()
 	.then(async instance => {
 		inst = instance;
 		await go.run(inst);
+		if (!workerInterface) throw new Error('The sim runtime stopped before it was ready.');
+		// The runtime has stopped. A goroutine that panicked after its call returned leaves no call to report it, and a
+		// run waiting on this worker would stay pending until the next call reached it.
+		workerInterface.reportStopped();
 	})
-	.catch(error => console.error('Sim wasm worker failed to start:', error));
+	// Reported, it reaches the page, which fails the requests waiting on this worker.
+	.catch(error => reportError(new Error(`The sim worker failed to start: ${error instanceof Error ? error.message : String(error)}`)));
 
 export {};

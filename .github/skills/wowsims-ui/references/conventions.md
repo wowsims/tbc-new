@@ -37,12 +37,11 @@ never to wrap or line-break a fixed list.
 `.oxfmtrc.json` deliberately ignores the preset JSON (`ui/**/apls/*.apl.json`,
 `ui/**/builds/*.build.json`, `ui/**/gear_sets/*.gear.json` — check the current list with the command
 above, since a new preset JSON category needs its own entry). Reformatting one of those is a diff
-nobody can review. Its ignore list also still names `ui/worker/highs.js`, which no longer exists —
-the solver comes from the npm `highs` package now.
+nobody can review.
 
 Stylesheets: Tailwind utilities, no SCSS or Bootstrap anywhere in `ui/`. A component that needs
 reusable multi-utility classes or state/descendant selectors gets a co-located
-`ui/ui-kit/<Name>/<Name>.css` of `ui-*` `@apply` classes, `@import`ed from `ui/styles/style.css`.
+`ui/ui-kit/<Name>/<Name>.css` of `ui-*` `@apply` classes, `@import`ed from `ui/styles/main.css`.
 `npm run lint:css` is stylelint over `ui/**/*.css`. Full conventions — token policy, `ui-*` classes,
 `data-*` state, locating elements, the class-hook gates — are in `ui/STYLING.md`.
 
@@ -56,7 +55,7 @@ A `.tsx` file with no JSX in it should be `.ts`.
 
 ## Fixtures and generated files
 
-- **Never** regenerate `tools/state-snapshots/golden.json`, a `.results` file or a `.test.json`
+- **Never** regenerate the snapshot harness's golden.json (tools/state-snapshots, developer-local), a `.results` file or a `.test.json`
   reforge fixture to make a gate pass, and never commit one without asking. Diff first, then ask.
 - **Never** hand-edit anything under `ui/generated/` or any `*_auto_gen.ts` — regenerate through the
   makefile.
@@ -87,7 +86,7 @@ Adding one is three edits and no page:
    status badges from `PlayerSpecs` via `ui/app/landing/landing_classes.ts`, not a hand-written list.
 3. A theme block in `ui/styles/theme/specs.css`. TBC's pre-port `_sim.scss` per spec sets both a
    `--theme-color` (shared per class, e.g. every warrior spec references `$warrior`) and its own
-   background image (`dps-warrior` and `protection-warrior` use two different files) — 17 blocks,
+   background image (`dps-warrior` and `protection-warrior` use two different files) — one block per spec,
    not one per class. The source port is structured identically: class-grouped selector lists carry
    `--theme-color`/`--theme-color-foreground`, and a separate per-spec rule carries
    `--theme-background-image`. A new spec needs an entry in both halves (see `ui/STYLING.md`).
@@ -112,11 +111,9 @@ Two traps:
   `ui/specs/shaman/shared/inputs.ts` is the worked example.
 
 Rules shared by several specs of one class live in `ui/specs/<class>/shared/`
-(`{inputs,presets,derived}.ts`). Constants used by more than one class — the melee-hit/expertise and
-spell-hit `statCaps` builders, and the shared encounter protos (single-target and whichever raid
-encounters more than one class's presets reference) — live in
-`ui/sim/presets/{stat_caps,encounters}.ts` and export raw protos/`Stats` for a class's
-`shared/presets.ts` to wrap, because `ui/sim` cannot import `@app`.
+(`{inputs,presets,derived}.ts`). There is no cross-class preset module: each spec builds its stat caps
+inline (`StatCap.fromPseudoStat(PseudoStat.PseudoStatMeleeHitPercent, ...)` in its `spec.ts`), since TBC splits hit per school and
+per attack type.
 
 Proto-serialisable preset data lives as JSON, never a TS literal: gear, APLs, builds, EP weights and
 talents under `ui/specs/<class>/<spec>/`. EP JSON stores enum fields **by name** (`"StatCritRating"`)
@@ -141,6 +138,12 @@ whole change.
   `blood_pact`, `moonkin_aura`, `leader_of_the_pack`, …) — unlike the source port's tree, where the
   same message is empty and the party-buff code paths are vestigial. Do not carry that assumption
   over: TBC's party-buff slice, subscription and picker are live code.
+
+- Popover `container` has no production caller; only `ui/ui-kit/Popover/Popover.test.tsx` passes it. It is the one
+  settled exception to the rule that tests add no production code. Do not remove it as dead.
+
+- `Player.computeItemEP` and `computeEnchantEP` count the stats against a mob type while any target is of that type, and
+  read the slayer enchants' from `ui/sim/settings/slayer_enchants.ts`. An item's procs and damage factors carry no EP.
 
 ## Decisions already made — do not re-litigate without new evidence
 

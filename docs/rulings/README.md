@@ -17,7 +17,7 @@ owns is a comment at its implementation instead.
 ```markdown
 # R-0042: <the rule's gist, as a title>
 
-- Skill: <the subject skill whose index lists it; until the subject skills are ported, the Forever skill it will join>
+- Skill: <the subject skill whose `references/rulings.md` index lists it>
 - Code: <the files and symbols that follow the rule, in backticks>
 - Pull request: <#N, where the rule was settled>
 - Evidence: <one of the three states below>

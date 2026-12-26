@@ -29,6 +29,9 @@ type OnSpellHit func(aura *Aura, sim *Simulation, spell *Spell, result *SpellRes
 // or anything that comes from the final result of a tick.
 type OnPeriodicDamage func(aura *Aura, sim *Simulation, spell *Spell, result *SpellResult)
 
+// Callback for an enemy target's death, while its auras are still on it.
+type OnTargetDeath func(aura *Aura, sim *Simulation, target *Unit)
+
 const Inactive = -1
 
 // Aura lifecycle:
@@ -47,6 +50,10 @@ type Aura struct {
 
 	ActionID        ActionID // If set, metrics will be tracked for this aura.
 	ActionIDForProc ActionID // If set, indicates that this aura is a trigger aura for the specified proc.
+
+	MenuGroup string // A manual APL menu group, a rotation_tab.apl.submenus key.
+
+	isRaidDebuff bool // Registered by the Debuffs panel on a target (Target.registerRaidDebuffs).
 
 	Icd *Cooldown           // The internal cooldown if any
 	Dpm *DynamicProcManager // Dynamic Proc manager for proc trigger auras if any
@@ -73,6 +80,8 @@ type Aura struct {
 	onPeriodicHealDealtIndex   int32 // Position of this aura's index in the onPeriodicHealAuras array.
 	onPeriodicHealTakenIndex   int32 // Position of this aura's index in the onPeriodicHealAuras array.
 	onEncounterStartIndex      int32 // Position of this aura's index in the onEncounterStartAuras array.
+	onTargetDiesIndex          int32 // Position of this aura's index in the onTargetDiesAuras array.
+	onKillIndex                int32 // Position of this aura's index in the onKillAuras array.
 
 	// The number of stacks, or charges, of this aura. If this aura doesn't care
 	// about charges, is just 0.
@@ -100,6 +109,8 @@ type Aura struct {
 	OnPeriodicHealDealt   OnPeriodicDamage // Invoked when a hot tick occurs and this unit is the caster.
 	OnPeriodicHealTaken   OnPeriodicDamage // Invoked when a hot tick occurs and this unit is the target.
 	OnEncounterStart      OnEncounterStart // Invoked at the start of each encounter, after the pre-pull.
+	OnTargetDies          OnTargetDeath    // Invoked when an enemy target dies, whoever kills it.
+	OnKill                OnTargetDeath    // Invoked when an enemy target dies as the kill of this unit's player (its own or its pet's).
 
 	// If non-default, stat bonuses from the OnGain callback of this aura will be
 	// included in Character Stats in the UI.
@@ -134,7 +145,7 @@ func (aura *Aura) reset(sim *Simulation) {
 	aura.metrics.reset()
 	aura.fadeTime = -NeverExpires
 
-	if aura.OnReset != nil {
+	if aura.OnReset != nil && !aura.isHeldRaidDebuff() {
 		aura.OnReset(aura, sim)
 	}
 
@@ -438,6 +449,8 @@ type auraTracker struct {
 	onPeriodicHealDealtAuras   []*Aura
 	onPeriodicHealTakenAuras   []*Aura
 	onEncounterStartAuras      []*Aura
+	onTargetDiesAuras          []*Aura
+	onKillAuras                []*Aura
 }
 
 func newAuraTracker() auraTracker {
@@ -518,6 +531,8 @@ func (at *auraTracker) registerAura(unit *Unit, aura Aura) *Aura {
 	newAura.onPeriodicHealDealtIndex = Inactive
 	newAura.onPeriodicHealTakenIndex = Inactive
 	newAura.onEncounterStartIndex = Inactive
+	newAura.onTargetDiesIndex = Inactive
+	newAura.onKillIndex = Inactive
 
 	at.auras = append(at.auras, newAura)
 	if newAura.Tag != "" {
@@ -546,6 +561,8 @@ func (unit *Unit) GetOrRegisterAura(aura Aura) *Aura {
 		curAura.OnPeriodicHealDealt = aura.OnPeriodicHealDealt
 		curAura.OnPeriodicHealTaken = aura.OnPeriodicHealTaken
 		curAura.OnEncounterStart = aura.OnEncounterStart
+		curAura.OnTargetDies = aura.OnTargetDies
+		curAura.OnKill = aura.OnKill
 		return curAura
 	}
 }
@@ -611,6 +628,8 @@ func (at *auraTracker) reset(sim *Simulation) {
 	at.onPeriodicHealDealtAuras = at.onPeriodicHealDealtAuras[:0]
 	at.onPeriodicHealTakenAuras = at.onPeriodicHealTakenAuras[:0]
 	at.onEncounterStartAuras = at.onEncounterStartAuras[:0]
+	at.onTargetDiesAuras = at.onTargetDiesAuras[:0]
+	at.onKillAuras = at.onKillAuras[:0]
 
 	for _, resetEffect := range at.resetEffects {
 		resetEffect(sim)
@@ -699,7 +718,7 @@ func (aura *Aura) Activate(sim *Simulation) {
 		if !ee.Activate(sim) {
 			// Go back and deactivate the effects.
 			if i > 0 {
-				for j := 0; j < i; j++ {
+				for j := range i {
 					aura.ExclusiveEffects[j].Deactivate(sim)
 				}
 			}
@@ -769,6 +788,16 @@ func (aura *Aura) Activate(sim *Simulation) {
 	if aura.OnEncounterStart != nil {
 		aura.onEncounterStartIndex = int32(len(aura.Unit.onEncounterStartAuras))
 		aura.Unit.onEncounterStartAuras = append(aura.Unit.onEncounterStartAuras, aura)
+	}
+
+	if aura.OnTargetDies != nil {
+		aura.onTargetDiesIndex = int32(len(aura.Unit.onTargetDiesAuras))
+		aura.Unit.onTargetDiesAuras = append(aura.Unit.onTargetDiesAuras, aura)
+	}
+
+	if aura.OnKill != nil {
+		aura.onKillIndex = int32(len(aura.Unit.onKillAuras))
+		aura.Unit.onKillAuras = append(aura.Unit.onKillAuras, aura)
 	}
 
 	if sim.Log != nil && !aura.ActionID.IsEmptyAction() {
@@ -916,6 +945,24 @@ func (aura *Aura) Deactivate(sim *Simulation) {
 		aura.onEncounterStartIndex = Inactive
 	}
 
+	if aura.onTargetDiesIndex != Inactive {
+		removeOnTargetDiesIndex := aura.onTargetDiesIndex
+		aura.Unit.onTargetDiesAuras = removeBySwappingToBack(aura.Unit.onTargetDiesAuras, removeOnTargetDiesIndex)
+		if removeOnTargetDiesIndex < int32(len(aura.Unit.onTargetDiesAuras)) {
+			aura.Unit.onTargetDiesAuras[removeOnTargetDiesIndex].onTargetDiesIndex = removeOnTargetDiesIndex
+		}
+		aura.onTargetDiesIndex = Inactive
+	}
+
+	if aura.onKillIndex != Inactive {
+		removeOnKillIndex := aura.onKillIndex
+		aura.Unit.onKillAuras = removeBySwappingToBack(aura.Unit.onKillAuras, removeOnKillIndex)
+		if removeOnKillIndex < int32(len(aura.Unit.onKillAuras)) {
+			aura.Unit.onKillAuras[removeOnKillIndex].onKillIndex = removeOnKillIndex
+		}
+		aura.onKillIndex = Inactive
+	}
+
 	// don't invoke possible callbacks until the internal state is consistent
 	if aura.stacks != 0 {
 		aura.SetStacks(sim, 0)
@@ -1024,6 +1071,24 @@ func (at *auraTracker) OnPeriodicHealTaken(sim *Simulation, spell *Spell, result
 func (at *auraTracker) OnEncounterStart(sim *Simulation) {
 	for _, aura := range at.onEncounterStartAuras {
 		aura.OnEncounterStart(aura, sim)
+	}
+}
+
+func (at *auraTracker) OnTargetDies(sim *Simulation, target *Unit) {
+	for _, aura := range at.onTargetDiesAuras {
+		if !aura.active {
+			continue
+		}
+		aura.OnTargetDies(aura, sim, target)
+	}
+}
+
+func (at *auraTracker) OnKill(sim *Simulation, target *Unit) {
+	for _, aura := range at.onKillAuras {
+		if !aura.active {
+			continue
+		}
+		aura.OnKill(aura, sim, target)
 	}
 }
 

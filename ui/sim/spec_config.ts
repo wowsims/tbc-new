@@ -1,3 +1,5 @@
+import type * as IconInputs from '@features/inputs/icon_inputs';
+import type * as InputHelpers from '@features/inputs/input_helpers';
 import type { ReforgeOptimizerOptions } from '@features/reforge/model/reforge_optimizer';
 import { APLRotation, APLRotation_Type as APLRotationType } from '@generated/proto/apl';
 import {
@@ -17,8 +19,6 @@ import {
 	Stat,
 } from '@generated/proto/common';
 import { SavedTalents } from '@generated/proto/ui';
-import type * as IconInputs from '@ui-kit/icon_inputs';
-import type * as InputHelpers from '@ui-kit/input_helpers';
 import type { SavedDataConfig } from '@ui-kit/SavedDataPanel/types';
 import type { ReactNode } from 'react';
 
@@ -34,14 +34,10 @@ import type { StoreSubscribe } from './state/subscriptions';
 /** Per-stat tooltip content a spec contributes to the reforge panel. */
 export type StatTooltipContent = { [key in Stat]?: () => ReactNode };
 
-export interface EncounterPickerConfig {
-	showExecuteProportion: boolean;
-}
-
 export type InputConfig<ModObject> =
 	| InputHelpers.TypedBooleanPickerConfig<ModObject>
-	| InputHelpers.TypedNumberPickerConfig<ModObject>
-	| InputHelpers.TypedEnumPickerConfig<ModObject>;
+	| InputHelpers.TypedNumberFieldConfig<ModObject>
+	| InputHelpers.TypedChoiceFieldConfig<ModObject>;
 
 export interface InputSection {
 	tooltip?: string;
@@ -65,10 +61,8 @@ export interface CustomSection<SpecType extends Spec> {
 	// Hides the whole section when this evaluates to false, mirroring `showWhen`
 	// on an individual input.
 	when?: (player: Player<SpecType>) => boolean;
-	// Icon pickers, rendered into a group container above `inputs`.
+	// Icon inputs, rendered as rows above `inputs`: the ones with several choices as fields, the on/off ones as rows.
 	iconInputs?: Array<IconInputs.IconInputConfig<Player<SpecType>, any>>;
-	// Extra css class for that group container; the layout hook for the icon row.
-	iconGroupClassName?: string;
 	// Non-icon pickers, same shape as `otherInputs.inputs`.
 	inputs?: Array<InputConfig<Player<any>>>;
 }
@@ -81,7 +75,6 @@ export interface OtherDefaults {
 	channelClipDelayMax?: number;
 	reactionTime?: number;
 	reactionTimeMax?: number;
-	highHpThreshold?: number;
 	iterationCount?: number;
 	race?: Race;
 	// TBC-only: applied by applyIndividualDefaults after the encounter defaults.
@@ -178,8 +171,6 @@ export interface IndividualSimUIConfig<SpecType extends Spec> extends PlayerConf
 
 	// Extra settings-tab sections, as data (e.g. Shaman totems).
 	sections?: Array<CustomSection<SpecType>>;
-
-	encounterPicker: EncounterPickerConfig;
 
 	presets: {
 		epWeights: Array<PresetEpWeights>;

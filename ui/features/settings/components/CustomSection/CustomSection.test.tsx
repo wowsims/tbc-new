@@ -10,7 +10,8 @@ const source = vi.hoisted(() => {
 	return { listeners, subscribed: 0, notify: () => listeners.forEach(listener => listener()) };
 });
 vi.mock('@sim/state/subscriptions', async () => {
-	const { mockSubscriptions, noopSubscribe } = await import('@sim/testing');
+	const { noopSubscribe } = await import('@testing/sim/fake_host');
+	const { mockSubscriptions } = await import('@testing/sim/subscriptions');
 	return mockSubscriptions(noopSubscribe, {
 		subscribePlayerChange: () => {
 			source.subscribed++;
@@ -22,14 +23,9 @@ vi.mock('@sim/state/subscriptions', async () => {
 	});
 });
 
-// Both take a live player and are covered by their own suites.
-vi.mock('@ui-kit/IconPicker', () => ({
-	IconPicker: ({ config }: { config: { layout?: string } }) => (
-		<div className="icon-picker-root" data-testid="icon-picker-root" data-layout={config.layout} />
-	),
-}));
-vi.mock('../InputPicker', () => ({
-	InputPicker: ({ config }: { config: { id: string; layout?: string } }) => (
+// It takes a live player and is covered by its own suite.
+vi.mock('@features/inputs/components/ConnectedInput', () => ({
+	ConnectedInput: ({ config }: { config: { id: string; layout?: string } }) => (
 		<div data-testid="input-picker-stub" data-id={config.id} data-layout={config.layout} />
 	),
 }));
@@ -83,16 +79,9 @@ describe('CustomSection', () => {
 		expect(header.classList.contains('flex-col')).toBe(false);
 	});
 
-	it('renders its icons and inputs into the block body, both forced inline', () => {
-		const block = mount({
-			iconInputs: [{ type: 'icon' }] as never,
-			inputs: [{ id: 'disable-immolate', type: 'boolean' }] as never,
-			iconGroupClassName: 'totem-dropdowns-container',
-		});
-		const body = block.querySelector('[data-testid="content-block-body"]')!;
-		expect(body.querySelector('[data-picker-group].totem-dropdowns-container.ui-picker-group-icons')).not.toBeNull();
-		expect(body.querySelector('[data-testid="icon-picker-root"]')!.getAttribute('data-layout')).toBe('inline');
-		expect(body.querySelector('[data-testid="input-picker-stub"]')!.getAttribute('data-layout')).toBe('inline');
+	it('renders its inputs into the block body, two to a line', () => {
+		const body = mount({ inputs: [{ id: 'disable-immolate', type: 'boolean' }] as never }).querySelector('[data-testid="content-block-body"]')!;
+		expect(body.querySelector('.grid-cols-2 > [data-testid="input-picker-stub"]')!.getAttribute('data-id')).toBe('disable-immolate');
 	});
 
 	it('does not subscribe at all when the section declares no `when`', () => {

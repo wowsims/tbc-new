@@ -90,6 +90,7 @@ func (priest *Priest) ApplyTalents() {
 	priest.applySpiritOfRedemption()
 
 	// Shadow
+	priest.applySpiritTap()
 	priest.applyMindFlay()
 	priest.applyDarkness()
 	priest.applyShadowFocus()
@@ -157,7 +158,7 @@ func RegisterPriest() {
 		func(character *core.Character, options *proto.Player, _ *proto.Raid) core.Agent {
 			return NewPriest(character, options)
 		},
-		func(player *proto.Player, spec interface{}) {
+		func(player *proto.Player, spec any) {
 			playerSpec, ok := spec.(*proto.Player_DpsPriest)
 			if !ok {
 				panic("Invalid spec value for Priest!")

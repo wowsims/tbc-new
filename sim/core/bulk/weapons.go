@@ -7,34 +7,11 @@ import (
 	"github.com/wowsims/tbc/sim/core/proto"
 )
 
-const (
-	adamantiteSharpeningStoneID int32 = 29453
-	adamantiteWeightstoneID     int32 = 34340
-)
-
-func isSharpWeaponType(wt proto.WeaponType) bool {
-	switch wt {
-	case proto.WeaponType_WeaponTypeAxe, proto.WeaponType_WeaponTypeDagger, proto.WeaponType_WeaponTypePolearm, proto.WeaponType_WeaponTypeSword:
-		return true
-	default:
-		return false
-	}
-}
-
-func isBluntWeaponType(wt proto.WeaponType) bool {
-	switch wt {
-	case proto.WeaponType_WeaponTypeFist, proto.WeaponType_WeaponTypeMace, proto.WeaponType_WeaponTypeStaff:
-		return true
-	default:
-		return false
-	}
-}
-
 // adjustWeaponImbueID rewrites the Adamantite sharpening/weightstone pair to match the equipped
 // weapon type; all other imbue ids pass through unchanged. Returns 0 when neither stone family is
 // valid for the weapon (no weapon, or a shield / offhand-only item).
 func adjustWeaponImbueID(imbueID int32, weapon *proto.ItemSpec) int32 {
-	if imbueID != adamantiteSharpeningStoneID && imbueID != adamantiteWeightstoneID {
+	if imbueID != core.AdamantiteSharpeningStoneID && imbueID != core.AdamantiteWeightstoneID {
 		return imbueID
 	}
 	if weapon == nil || weapon.Id == 0 {
@@ -44,11 +21,11 @@ func adjustWeaponImbueID(imbueID int32, weapon *proto.ItemSpec) int32 {
 	if item == nil {
 		return 0
 	}
-	if isSharpWeaponType(item.WeaponType) {
-		return adamantiteSharpeningStoneID
+	if slices.Contains(core.SharpWeaponTypes, item.WeaponType) {
+		return core.AdamantiteSharpeningStoneID
 	}
-	if isBluntWeaponType(item.WeaponType) {
-		return adamantiteWeightstoneID
+	if slices.Contains(core.BluntWeaponTypes, item.WeaponType) {
+		return core.AdamantiteWeightstoneID
 	}
 	return 0
 }
@@ -56,10 +33,13 @@ func adjustWeaponImbueID(imbueID int32, weapon *proto.ItemSpec) int32 {
 // AdjustCandidateImbues keeps the MH/OH weapon stone imbues in sync with the candidate's equipped
 // weapon types, mirroring the frontend auto-switch so bulk sim combos use the correct stone.
 func AdjustCandidateImbues(player *proto.Player) {
-	consumables := player.GetConsumables()
-	if consumables == nil {
+	if player.GetConsumables() == nil {
 		return
 	}
+	player.Consumables = core.MigrateConsumes(player)
+	// Migrated, so the sim does not copy the changed stones to the swap weapons.
+	player.ApiVersion = core.GetCurrentProtoVersion()
+	consumables := player.Consumables
 	if consumables.MhImbueId == 0 && consumables.OhImbueId == 0 {
 		return
 	}
@@ -129,10 +109,14 @@ func (generator *bulkSimCandidateGenerator) getAllWeaponCombos() [][2]*bulkSimCa
 			iCanOH := unique[i].item.HandType != proto.HandType_HandTypeMainHand
 			// Only wield the same 1H weapon in both hands when two copies exist and the weapon
 			// itself allows it (not unique, no limit category).
-			if generator.hasTwoCopies(unique[i], unique[i].item) && iCanMH && iCanOH {
+			twoCopies := generator.hasTwoCopies(unique[i], unique[i].item)
+			if twoCopies && iCanMH && iCanOH {
 				allWeaponCombos = append(allWeaponCombos, [2]*bulkSimCandidateOption{&unique[i], &unique[i]})
 			}
 			for j := i + 1; j < len(unique); j++ {
+				if !twoCopies && candidateOptionsShareItem(unique[i], unique[j]) {
+					continue
+				}
 				jCanMH := unique[j].item.HandType != proto.HandType_HandTypeOffHand
 				jCanOH := unique[j].item.HandType != proto.HandType_HandTypeMainHand
 				if iCanMH && jCanOH {
@@ -147,7 +131,7 @@ func (generator *bulkSimCandidateGenerator) getAllWeaponCombos() [][2]*bulkSimCa
 
 	filteredCombos := make([][2]*bulkSimCandidateOption, 0, len(allWeaponCombos))
 	for _, combo := range allWeaponCombos {
-		if generator.weaponComboMatchesSettings(combo[0], combo[1]) {
+		if weaponHandsAllowed(combo[0], combo[1]) && generator.weaponComboMatchesSettings(combo[0], combo[1]) {
 			filteredCombos = append(filteredCombos, combo)
 		}
 	}

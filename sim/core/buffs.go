@@ -1029,14 +1029,12 @@ func ManaSpringTotemAura(char *Character, improved bool) *Aura {
 		mp5Buff *= 1.25
 	}
 
-	return makeStatBuff(char, BuffConfig{
+	aura := makeStatBuff(char, BuffConfig{
 		Label:    "Mana Spring Totem",
 		ActionID: ActionID{SpellID: 25570},
-		Stats: []StatConfig{
-			{stats.MP5, mp5Buff, false},
-		},
-		ExclusiveCategory: ManaSpringTotemCategory,
 	})
+	NewManaEnergizeExclusiveEffect(aura, ManaSpringTotemCategory, mp5Buff)
+	return aura
 }
 
 const (
@@ -1344,7 +1342,6 @@ func drumsSpellConfig(character *Character, drum proto.Drums, isExternal bool) S
 		actionID = ActionID{SpellID: 35475}
 	case proto.Drums_GreaterDrumsOfRestoration, proto.Drums_LesserDrumsOfRestoration:
 		drumLabel = "Drums of Restoration"
-		drumStats = stats.Stats{stats.MP5: 200}
 		duration = time.Second * 15
 		actionID = ActionID{SpellID: 35478}
 	}
@@ -1355,6 +1352,23 @@ func drumsSpellConfig(character *Character, drum proto.Drums, isExternal bool) S
 	}
 
 	aura := character.NewTemporaryStatsAura(drumLabel, actionID, drumStats, duration)
+
+	isRestoration := drum == proto.Drums_GreaterDrumsOfRestoration || drum == proto.Drums_LesserDrumsOfRestoration
+	if isRestoration && character.HasManaBar() {
+		// The periodic energize of 35478: 120 mana every 3 sec for its 15 sec (SpellEffect 854124, aura 24, period
+		// 3000, base 119 + 1). It is not MP5: no regen multiplier scales it and it ticks on its own timer, not the
+		// regen's. Its row is an energize buff's, which makes no mana gain threat, as the MP5 it was did not.
+		manaMetrics := character.regenBuffMetrics(actionID)
+		aura.ApplyOnGain(func(_ *Aura, sim *Simulation) {
+			StartPeriodicAction(sim, PeriodicActionOptions{
+				Period:   time.Second * 3,
+				NumTicks: 5,
+				OnAction: func(sim *Simulation) {
+					character.AddMana(sim, 120, manaMetrics)
+				},
+			})
+		})
+	}
 
 	tinnitus := character.GetOrRegisterAura(Aura{
 		Label:    TinnitusAuraLabel,
@@ -1566,13 +1580,13 @@ func BlessingOfWisdomAura(char *Character, improved bool) *Aura {
 		mp5Buff = math.Floor(mp5Buff * 1.20)
 	}
 
-	return makeStatBuff(char, BuffConfig{
+	return char.AttachManaEnergize(makeStatBuff(char, BuffConfig{
 		Label:    "Blessing of Wisdom",
 		ActionID: ActionID{SpellID: 25894},
 		Stats: []StatConfig{
 			{stats.MP5, mp5Buff, false},
 		},
-	})
+	}), mp5Buff)
 }
 
 ////////////////////////////
@@ -1692,13 +1706,11 @@ func registerInnervateCD(char *Character, numInnervates int32) {
 	}
 
 	innervateThreshold := 0.0
-	expectedManaPerInnervate := 0.0
 	var innervateAura *Aura
 
 	char.Env.RegisterPostFinalizeEffect(func() {
 		innervateThreshold = InnervateManaThreshold(char)
-		expectedManaPerInnervate = char.SpiritManaRegenPerSecond() * 5 * 20
-		innervateAura = InnervateAura(char, expectedManaPerInnervate, -1)
+		innervateAura = InnervateAura(char, -1)
 	})
 
 	registerExternalConsecutiveCDApproximation(
@@ -1719,21 +1731,16 @@ func registerInnervateCD(char *Character, numInnervates int32) {
 			},
 			AddAura: func(sim *Simulation, character *Character) {
 				innervateAura.Activate(sim)
-
-				// newRemainingUsages := int(sim.GetRemainingDuration() / InnervateCD)
-				// AddInnervateAura already accounts for 1 usage, which is why we subtract 1 less.
-				// character.ExpectedBonusMana -= expectedManaPerInnervate * MaxFloat(0, float64(remainingInnervateUsages-newRemainingUsages-1))
-				// remainingInnervateUsages = newRemainingUsages
-
 			},
 		},
 		numInnervates)
 }
 
-func InnervateAura(character *Character, expectedBonusManaReduction float64, actionTag int32) *Aura {
+// Innervate multiplies the Spirit-based regen by 5 and pays it at the full rate even while casting; MP5 stays as it
+// is (EV-0034). Its regen above the unit's own goes to its own row, tagged manaRegenBoostTag.
+func InnervateAura(character *Character, actionTag int32) *Aura {
 	actionID := ActionID{SpellID: 29166, Tag: actionTag}
-	manaMetrics := character.NewManaMetrics(actionID)
-	return character.GetOrRegisterAura(Aura{
+	aura := character.GetOrRegisterAura(Aura{
 		Label:    "Innervate-" + actionID.String(),
 		Tag:      InnervateAuraTag,
 		ActionID: actionID,
@@ -1741,23 +1748,18 @@ func InnervateAura(character *Character, expectedBonusManaReduction float64, act
 		OnGain: func(aura *Aura, sim *Simulation) {
 			character.PseudoStats.ForceFullSpiritRegen = true
 			character.PseudoStats.SpiritRegenMultiplier *= 5.0
-			character.UpdateManaRegenRates()
-
-			expectedBonusManaPerTick := expectedBonusManaReduction / 10
-			StartPeriodicAction(sim, PeriodicActionOptions{
-				Period:   InnervateDuration / 10,
-				NumTicks: 10,
-				OnAction: func(sim *Simulation) {
-					manaMetrics.AddEvent(expectedBonusManaPerTick, expectedBonusManaPerTick)
-				},
-			})
+			character.UpdateManaRegenRates(sim)
 		},
 		OnExpire: func(aura *Aura, sim *Simulation) {
 			character.PseudoStats.ForceFullSpiritRegen = false
 			character.PseudoStats.SpiritRegenMultiplier /= 5.0
-			character.UpdateManaRegenRates()
+			character.UpdateManaRegenRates(sim)
 		},
 	})
+	boost := character.ManaRegenBoost(aura)
+	boost.SpiritMult = 5
+	boost.ForcesFullSpiritRegen = true
+	return aura
 }
 
 func InspirationAura(unit *Unit, points int32) *Aura {

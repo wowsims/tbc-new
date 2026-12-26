@@ -45,6 +45,27 @@ func (action *APLActionCastSpell) String() string {
 	return fmt.Sprintf("Cast Spell(%s)", action.spell.ActionID)
 }
 
+// Runs the action's own post-finalize step, then warns for each spell the action and its inner
+// actions cast from out of reach. The actions a group reference expands to are skipped: the
+// group's own actions warn.
+func (rot *APLRotation) postFinalize(action *APLAction) {
+	action.impl.PostFinalize(rot)
+	all := action.GetAllActions()
+	inGroup := make(map[*APLAction]bool)
+	for _, inner := range all {
+		if ref, ok := inner.impl.(*APLActionGroupReference); ok {
+			for _, grouped := range ref.GetInnerActions() {
+				inGroup[grouped] = true
+			}
+		}
+	}
+	for _, inner := range all {
+		if spell := castSpellOf(inner.impl); spell != nil && !inGroup[inner] {
+			rot.warnIfNeverInRange(spell)
+		}
+	}
+}
+
 // The spell a cast action casts or queues, nil for any other action.
 func castSpellOf(impl APLActionImpl) *Spell {
 	switch impl := impl.(type) {
@@ -62,6 +83,46 @@ func castSpellOf(impl APLActionImpl) *Spell {
 		return impl.spell
 	}
 	return nil
+}
+
+// The range check refuses a cast from farther than the spell's MaxRange, so a spell that does not
+// reach the distance the character starts at is never cast unless the rotation moves it closer.
+func (rot *APLRotation) warnIfNeverInRange(spell *Spell) {
+	reach := spell.MaxRange
+	start := rot.unit.StartDistanceFromTarget
+	if reach == 0 || start <= reach || rot.canMoveCloser() {
+		return
+	}
+	rot.ValidationMessage(proto.LogLevel_Warning, "%s reaches %.0f yd and the character starts %.0f yd from the target; nothing in the rotation moves it closer, so it is never cast.", spell.ActionID, reach, start)
+}
+
+// Whether a move, a custom rotation or a cast that carries the caster to its target sits anywhere in
+// the rotation or the pre-pull. A Move Duration moves on the spot and does not count, and a cast that
+// carries the caster to its target counts only when it can fire from the start distance.
+func (rot *APLRotation) canMoveCloser() bool {
+	if !rot.canMoveCloserKnown {
+		rot.canMoveCloserKnown = true
+		rot.canMoveCloserValue = anyMovesCloser(rot.allAPLActions()) || anyMovesCloser(rot.allPrepullActions())
+	}
+	return rot.canMoveCloserValue
+}
+
+func anyMovesCloser(actions []*APLAction) bool {
+	for _, action := range actions {
+		switch impl := action.impl.(type) {
+		case *APLActionMove, *APLActionCustomRotation:
+			return true
+		case *APLActionCastSpell:
+			spell := impl.spell
+			if spell.Flags.Matches(SpellFlagMovesToTarget) {
+				start := spell.Unit.StartDistanceFromTarget
+				if spell.MinRange <= start && start <= spell.MaxRange {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
 
 type APLActionCastFriendlySpell struct {
@@ -134,6 +195,9 @@ func (rot *APLRotation) newActionChannelSpell(config *proto.APLActionChannelSpel
 func (action *APLActionChannelSpell) GetAPLValues() []APLValue {
 	return []APLValue{action.interruptIf}
 }
+func (action *APLActionChannelSpell) ReplaceAPLValues(replace func(APLValue) APLValue) {
+	action.interruptIf = replace(action.interruptIf)
+}
 func (action *APLActionChannelSpell) IsReady(sim *Simulation) bool {
 	return action.spell.CanCastOrQueue(sim, action.target.Get())
 }
@@ -187,6 +251,9 @@ func (rot *APLRotation) newActionMultidot(config *proto.APLActionMultidot) APLAc
 func (action *APLActionMultidot) GetAPLValues() []APLValue {
 	return []APLValue{action.maxOverlap}
 }
+func (action *APLActionMultidot) ReplaceAPLValues(replace func(APLValue) APLValue) {
+	action.maxOverlap = replace(action.maxOverlap)
+}
 func (action *APLActionMultidot) Reset(*Simulation) {
 	action.nextTarget = nil
 }
@@ -202,8 +269,16 @@ func (action *APLActionMultidot) IsReady(sim *Simulation) bool {
 			}
 		}
 	} else {
-		for i := int32(0); i < action.maxDots; i++ {
-			target := sim.Encounter.AllTargetUnits[i]
+		// The first maxDots active targets, since a target can be disabled or dead.
+		dots := int32(0)
+		for _, target := range sim.Encounter.AllTargetUnits {
+			if !target.IsEnabled() {
+				continue
+			}
+			if dots == action.maxDots {
+				break
+			}
+			dots++
 			if dot := readDot(sim, action.spell.Dot(target)); (!dot.active || dot.remaining < maxOverlap) && action.spell.CanCastOrQueue(sim, target) {
 				action.nextTarget = target
 				return true
@@ -264,7 +339,7 @@ func (rot *APLRotation) newActionStrictMultidot(config *proto.APLActionStrictMul
 	// Each step names its spell, as a Strict Sequence's cast steps do, so that the sequence holds it for the
 	// cast-end pass.
 	actions := []*APLAction{}
-	for i := int32(0); i < maxDots; i++ {
+	for i := int32(0); i < numTargets; i++ {
 		if isHeal {
 			actions = append(actions, &APLAction{
 				impl: rot.newActionCastSpell(&proto.APLActionCastSpell{
@@ -303,6 +378,9 @@ func (rot *APLRotation) newActionStrictMultidot(config *proto.APLActionStrictMul
 func (action *APLActionStrictMultidot) GetAPLValues() []APLValue {
 	return []APLValue{action.maxOverlap}
 }
+func (action *APLActionStrictMultidot) ReplaceAPLValues(replace func(APLValue) APLValue) {
+	action.maxOverlap = replace(action.maxOverlap)
+}
 func (action *APLActionStrictMultidot) Reset(*Simulation) {
 	action.readyActions = []*APLAction{}
 }
@@ -311,8 +389,15 @@ func (action *APLActionStrictMultidot) IsReady(sim *Simulation) bool {
 	action.readyActions = []*APLAction{}
 
 	var previousTarget *Unit
-	for i := int32(0); i < action.maxDots; i++ {
-		target := action.targets[i]
+	dots := int32(0)
+	for i, target := range action.targets {
+		if !target.IsEnabled() {
+			continue
+		}
+		if dots == action.maxDots {
+			break
+		}
+		dots++
 		dot := readDot(sim, action.spell.Dot(target))
 		if (!dot.active || dot.remaining < maxOverlap) && action.spell.CanCastOrQueue(sim, target) {
 			action.readyActions = append(action.readyActions, action.actions[i])
@@ -377,6 +462,9 @@ func (rot *APLRotation) newActionMultishield(config *proto.APLActionMultishield)
 }
 func (action *APLActionMultishield) GetAPLValues() []APLValue {
 	return []APLValue{action.maxOverlap}
+}
+func (action *APLActionMultishield) ReplaceAPLValues(replace func(APLValue) APLValue) {
+	action.maxOverlap = replace(action.maxOverlap)
 }
 func (action *APLActionMultishield) Reset(*Simulation) {
 	action.nextTarget = nil

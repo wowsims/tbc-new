@@ -1,13 +1,13 @@
 // The batch importer's `onImport` is the whole of it: what reaches `addItems`, and what a bad payload
 // does — a throw, which the shell turns into the error toast.
 import { EquipmentSpec, ItemSpec } from '@generated/proto/common';
-import { fakeHost } from '@sim/testing';
+import { fakeHost } from '@testing/sim/fake_host';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const loadLeftovers = vi.hoisted(() => vi.fn());
 const addItems = vi.hoisted(() => vi.fn());
 vi.mock('@sim/proto/database', () => ({ Database: { loadLeftoversIfNecessary: loadLeftovers } }));
-vi.mock('@features/bulk/model/items', () => ({ addBulkItems: addItems }));
+vi.mock('@features/bulk/model/gear/items', () => ({ addBulkItems: addItems }));
 
 import { BULK_GEAR_IMPORTER } from './bulk_gear';
 

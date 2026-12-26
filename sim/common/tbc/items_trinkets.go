@@ -5,12 +5,11 @@ import (
 
 	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
-	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
 func init() {
-	// The Alchemist's Stones raise what a potion gives (makePotionActivationSpellInternal in sim/core/consumes.go).
+	// The Alchemist's Stones raise what a potion gives (sim/common/shared/consumable_potion.go).
 	core.AddEffectsToTest = false
 	for _, itemID := range core.AlchStoneItemIDs {
 		core.NewItemEffect(itemID, func(_ core.Agent) {})
@@ -125,7 +124,7 @@ func init() {
 		actionId := core.ActionID{ItemID: 27529}
 
 		healSpell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{SpellID: 33090},
+			SpellID:     33090,
 			ProcMask:    core.ProcMaskEmpty,
 			SpellSchool: core.SpellSchoolHoly,
 			DefenseType: core.DefenseTypeMagic,
@@ -203,7 +202,7 @@ func init() {
 		})
 
 		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{ItemID: 27770},
+			ItemID:      27770,
 			SpellSchool: core.SpellSchoolHoly,
 			ProcMask:    core.ProcMaskEmpty,
 
@@ -237,7 +236,7 @@ func init() {
 		character := agent.GetCharacter()
 
 		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{SpellID: 34587},
+			SpellID:     34587,
 			SpellSchool: core.SpellSchoolNature,
 			DefenseType: core.DefenseTypeMagic,
 
@@ -273,7 +272,7 @@ func init() {
 		character := agent.GetCharacter()
 
 		lightningBolt := character.RegisterSpell(core.SpellConfig{
-			ActionID:     core.ActionID{SpellID: 37661},
+			SpellID:      37661,
 			SpellSchool:  core.SpellSchoolNature,
 			DefenseType:  core.DefenseTypeMagic,
 			ProcMask:     core.ProcMaskEmpty,
@@ -366,7 +365,7 @@ func init() {
 		character := agent.GetCharacter()
 
 		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{ItemID: 30620},
+			ItemID:      30620,
 			SpellSchool: core.SpellSchoolNature,
 			DefenseType: core.DefenseTypeMagic, // Regeneration (38325)
 
@@ -540,7 +539,7 @@ func init() {
 		character := agent.GetCharacter()
 
 		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{SpellID: 39445},
+			SpellID:     39445,
 			SpellSchool: core.SpellSchoolHoly,
 			// Vengeance has no SpellCategories row. Kept as Melee so it keeps rolling its melee-crit-only outcome.
 			DefenseType: core.DefenseTypeMelee,
@@ -615,7 +614,7 @@ func init() {
 		)
 
 		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{ItemID: 35693},
+			ItemID:      35693,
 			SpellSchool: core.SpellSchoolNature,
 			ProcMask:    core.ProcMaskEmpty,
 
@@ -678,7 +677,7 @@ func init() {
 		})
 
 		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{ItemID: 28727},
+			ItemID:      28727,
 			SpellSchool: core.SpellSchoolPhysical,
 			ProcMask:    core.ProcMaskEmpty,
 
@@ -714,7 +713,7 @@ func init() {
 		aura := character.NewTemporaryStatsAura("Power Circle", core.ActionID{SpellID: 45042}, stats.Stats{stats.SpellDamage: 320, stats.HealingPower: 320}, duration)
 
 		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{ItemID: 34429},
+			ItemID:      34429,
 			SpellSchool: core.SpellSchoolPhysical,
 			ProcMask:    core.ProcMaskEmpty,
 
@@ -739,51 +738,5 @@ func init() {
 			Type:     core.CooldownTypeDPS,
 			BuffAura: aura,
 		})
-	})
-
-	// Mark of the Champion (physical): +150 AP vs Undead and Demons.
-	core.NewItemEffect(23206, func(agent core.Agent) {
-		character := agent.GetCharacter()
-		bonus := stats.Stats{stats.AttackPower: 150, stats.RangedAttackPower: 150}
-		aura := core.MakePermanent(character.RegisterAura(core.Aura{
-			Label:    "Mark of the Champion (Physical)",
-			ActionID: core.ActionID{ItemID: 23206},
-		})).
-			ApplyOnGain(func(_ *core.Aura, _ *core.Simulation) {
-				for _, at := range character.AttackTables {
-					at.MobTypeBonusStats[proto.MobType_MobTypeUndead] = at.MobTypeBonusStats[proto.MobType_MobTypeUndead].Add(bonus)
-					at.MobTypeBonusStats[proto.MobType_MobTypeDemon] = at.MobTypeBonusStats[proto.MobType_MobTypeDemon].Add(bonus)
-				}
-			}).
-			ApplyOnExpire(func(_ *core.Aura, _ *core.Simulation) {
-				for _, at := range character.AttackTables {
-					at.MobTypeBonusStats[proto.MobType_MobTypeUndead] = at.MobTypeBonusStats[proto.MobType_MobTypeUndead].Subtract(bonus)
-					at.MobTypeBonusStats[proto.MobType_MobTypeDemon] = at.MobTypeBonusStats[proto.MobType_MobTypeDemon].Subtract(bonus)
-				}
-			})
-		character.ItemSwap.RegisterProc(23206, aura)
-	})
-
-	// Mark of the Champion (spell): +85 spell damage vs Undead and Demons.
-	core.NewItemEffect(23207, func(agent core.Agent) {
-		character := agent.GetCharacter()
-		bonus := stats.Stats{stats.SpellDamage: 85}
-		aura := core.MakePermanent(character.RegisterAura(core.Aura{
-			Label:    "Mark of the Champion (Spell)",
-			ActionID: core.ActionID{ItemID: 23207},
-		})).
-			ApplyOnGain(func(_ *core.Aura, _ *core.Simulation) {
-				for _, at := range character.AttackTables {
-					at.MobTypeBonusStats[proto.MobType_MobTypeUndead] = at.MobTypeBonusStats[proto.MobType_MobTypeUndead].Add(bonus)
-					at.MobTypeBonusStats[proto.MobType_MobTypeDemon] = at.MobTypeBonusStats[proto.MobType_MobTypeDemon].Add(bonus)
-				}
-			}).
-			ApplyOnExpire(func(_ *core.Aura, _ *core.Simulation) {
-				for _, at := range character.AttackTables {
-					at.MobTypeBonusStats[proto.MobType_MobTypeUndead] = at.MobTypeBonusStats[proto.MobType_MobTypeUndead].Subtract(bonus)
-					at.MobTypeBonusStats[proto.MobType_MobTypeDemon] = at.MobTypeBonusStats[proto.MobType_MobTypeDemon].Subtract(bonus)
-				}
-			})
-		character.ItemSwap.RegisterProc(23207, aura)
 	})
 }

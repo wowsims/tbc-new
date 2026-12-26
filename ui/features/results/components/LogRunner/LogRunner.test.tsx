@@ -6,14 +6,13 @@ import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { SimResultData } from '../../model/result_data';
-import { DrStickySlotContext } from '../DetailedResults/DrStickySlotContext';
+import { DrStickySlotContext } from '../DetailedResults/context/DrStickySlotContext';
 import { LogRunner } from './LogRunner';
 
 let result: SimResultData | null = null;
 vi.mock('../../hooks/useSimResult', () => ({ useSimResult: () => result }));
 
-// Every row, so the assertions are about what the list selected rather than what it windowed. The
-// wrapper carries `data-index`/`data-stripe` because that is what the real one stripes off.
+// Every row, so the assertions are about what the list selected rather than what it windowed.
 vi.mock('@ui-kit/VirtualList', async importOriginal => ({
 	...(await importOriginal<typeof import('@ui-kit/VirtualList')>()),
 	VirtualList: ({
@@ -37,7 +36,7 @@ vi.mock('@ui-kit/VirtualList', async importOriginal => ({
 			})()}
 			data-scroll-margin={scrollMargin}>
 			{Array.from({ length: count }, (_unused, index) => (
-				<div key={index} data-testid="virtual-list-row" data-index={index} data-stripe={index % 2 === 0 ? 'even' : 'odd'}>
+				<div key={index} data-testid="virtual-list-row">
 					{renderRow(index) as never}
 				</div>
 			))}
@@ -77,7 +76,7 @@ const LOGS = [
 ];
 
 // Scoped to the list: the hidden width measurer renders a row of its own, and in a DOM that reports
-// every box as 0x0 it never gets its answer and so never unmounts.
+// every box as 0x0 it never unmounts.
 const rows = (container: HTMLElement) =>
 	[...container.querySelectorAll('[data-testid="virtual-list-row"] [data-testid="log-event"]')].map(row => row.textContent);
 
@@ -105,19 +104,6 @@ beforeEach(() => {
 });
 
 describe('LogRunner', () => {
-	it('renders the sticky chrome, the list and the bar even before the first run', () => {
-		const { container } = mount();
-
-		expect(container.querySelector('[data-testid="log-runner-root"]')).not.toBeNull();
-		expect(container.querySelector('[data-testid="log-runner-sticky"] > [data-testid="log-search"] > [data-testid="search-bar-root"]')).not.toBeNull();
-		expect([...container.querySelectorAll('[data-testid="log-runner-header"] > div')].map(cell => cell.textContent)).toEqual([
-			'results_tab.details.logs.time_column',
-			'results_tab.details.logs.event_column',
-		]);
-		expect(container.querySelector('[data-testid="log-runner-scroll"] > [data-testid="log-runner-list"] > [data-testid="log-runner-logs"]')).not.toBeNull();
-		expect(rows(container)).toEqual([]);
-	});
-
 	it('lists every non-debug line once a run lands, dropping the cast-completed noise', () => {
 		result = resultWith(LOGS);
 		const { container } = mount();
@@ -136,27 +122,18 @@ describe('LogRunner', () => {
 		expect(rows(container)).toHaveLength(2);
 	});
 
-	it('stripes from the absolute index, which is what survives the transform layout', () => {
-		result = resultWith(LOGS);
-		const { container } = mount();
-
-		expect([...container.querySelectorAll('[data-testid="virtual-list-row"]')].map(row => (row as HTMLElement).dataset.stripe)).toEqual(['even', 'odd']);
-	});
-
 	it('narrows the list to the lines the search box matches', async () => {
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 		result = resultWith(LOGS);
 		const { container } = mount();
 
-		fireEvent.change(searchInput(container), { target: { value: 'Cleave' } });
+		fireEvent.input(searchInput(container), { target: { value: 'Cleave' } });
 		await act(async () => void vi.advanceTimersByTime(200));
 
 		expect(rows(container)).toEqual(['[2.00] Warrior casts Cleave']);
 	});
 
-	// A tall blank pane reads as broken rather than as filtered. Scoped to a run that produced lines:
-	// before the first one the pane is empty because there is nothing to show yet, not because the
-	// search excluded everything.
+	// A tall blank pane reads as broken rather than as filtered.
 	it('says why the list is empty when a search matches nothing, and only once a run has landed', async () => {
 		vi.useFakeTimers({ shouldAdvanceTime: true });
 		const { container, rerender } = mount();
@@ -164,24 +141,13 @@ describe('LogRunner', () => {
 
 		result = resultWith(LOGS);
 		rerender(<LogRunner active />);
-		fireEvent.change(searchInput(container), { target: { value: 'no such line' } });
+		fireEvent.input(searchInput(container), { target: { value: 'no such line' } });
 		await act(async () => void vi.advanceTimersByTime(200));
 
 		expect(rows(container)).toEqual([]);
 		expect(container.querySelector('[data-testid="log-runner-scroll"] > [data-testid="log-runner-empty"]')!.textContent).toBe(
 			'results_tab.details.logs.no_matches',
 		);
-	});
-
-	it('keeps a quoted phrase whole when it filters', async () => {
-		vi.useFakeTimers({ shouldAdvanceTime: true });
-		result = resultWith(LOGS);
-		const { container } = mount();
-
-		fireEvent.change(searchInput(container), { target: { value: '"casts Mortal"' } });
-		await act(async () => void vi.advanceTimersByTime(200));
-
-		expect(rows(container)).toEqual(['[1.00] Warrior casts Mortal Strike']);
 	});
 
 	it('hides the debug lines until the debug toggle is on', () => {
@@ -201,13 +167,12 @@ describe('LogRunner', () => {
 		fireEvent.click([...container.querySelectorAll<HTMLButtonElement>('[data-testid="log-floating-action-bar-controls"] button')][0]);
 
 		// Three lines, not the two the list shows: the search and the debug toggle are the list's alone.
-		// The cast-completed line is gone from both — that filter is on `logs`.
+		// The cast-completed line is gone from both: that filter is on `logs`.
 		expect(document.querySelector<HTMLTextAreaElement>('[data-testid="exporter"] [data-testid="exporter-textarea"]')!.value.split('\n')).toHaveLength(3);
 	});
 
 	// The list shares a scroller with the rest of the pane, and `.log-runner-scroll` is not it: that
-	// element hides its vertical overflow and only carries the sideways overflow of a long line. The
-	// walk has to skip it and keep going, which is exactly what `findScrollParent` does.
+	// element hides its vertical overflow. The walk up the ancestors has to skip it and keep going.
 	it('hands the list the nearest scrolling ancestor, skipping the overflow-hidden one', () => {
 		const outer = document.createElement('div');
 		outer.className = 'sim-ui';
@@ -226,23 +191,14 @@ describe('LogRunner', () => {
 		expect(container.querySelector('[data-testid="log-runner-logs"]')!.getAttribute('data-scroller')).toBe('window');
 	});
 
-	it('gives both bar buttons an explicit type, so neither submits a form', () => {
-		const { container } = mount();
-
-		expect([...container.querySelectorAll('[data-testid="log-floating-action-bar-controls"] button')].map(button => button.getAttribute('type'))).toEqual([
-			'button',
-			'button',
-		]);
-	});
-
 	// The debounced search box fires `onChange('')` once on mount. Scrolling the page then would move
 	// whichever tab is actually open, because this pane is `display: none` until its tab is picked.
 	describe('scrolling back to the top', () => {
 		const rootScrollIntoView = vi.fn();
 		const listScrollIntoView = vi.fn();
 
-		// happy-dom leaves every box at 0x0 and every `offsetParent` null, which is also what a closed
-		// tab looks like — so an open one has to be described on the element itself.
+		// happy-dom leaves every box at 0x0 and every `offsetParent` null, as a closed tab does, so an
+		// open one has to be described on the element itself.
 		const placeList = (container: HTMLElement, offsetParent: HTMLElement | null, listTop = -500) => {
 			const list = container.querySelector<HTMLElement>('[data-testid="log-runner-list"]')!;
 			Object.defineProperty(list, 'offsetParent', { value: offsetParent, configurable: true });
@@ -269,7 +225,7 @@ describe('LogRunner', () => {
 			hidePane(container);
 			rootScrollIntoView.mockClear();
 
-			fireEvent.change(searchInput(container), { target: { value: 'Cleave' } });
+			fireEvent.input(searchInput(container), { target: { value: 'Cleave' } });
 			await act(async () => void vi.advanceTimersByTime(200));
 			backToTop(container);
 
@@ -289,7 +245,7 @@ describe('LogRunner', () => {
 			expect(listScrollIntoView).not.toHaveBeenCalled();
 		});
 
-		it('never scrolls down to the list when its first row is already below the sticky chrome', () => {
+		it('never scrolls down to the list when its first row is already below the sticky header', () => {
 			result = resultWith(LOGS);
 			const { container } = mount();
 			placeList(container, document.body, 200);

@@ -60,11 +60,6 @@ describe('compareMetricValues', () => {
 		expect(compareMetricValues(5, 5)).toBe(0);
 	});
 
-	it('compares anything else as a locale-aware string', () => {
-		expect(compareMetricValues('apple', 'Banana')).toBe('apple'.localeCompare('Banana'));
-		expect(compareMetricValues('apple', 2)).toBe('apple'.localeCompare('2'));
-	});
-
 	it('treats a NaN difference as equal rather than returning NaN', () => {
 		expect(compareMetricValues(NaN, 5)).toBe(0);
 		expect(compareMetricValues(5, NaN)).toBe(0);

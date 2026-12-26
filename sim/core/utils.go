@@ -25,6 +25,25 @@ func DurationFromSeconds(numSeconds float64) time.Duration {
 	return time.Duration(float64(time.Second) * numSeconds)
 }
 
+// A float is truncated to whole milliseconds, which is how the game files' millisecond columns read.
+func DurationFromMillis[T int32 | float64](ms T) time.Duration {
+	return time.Duration(ms) * time.Millisecond
+}
+
+// A percentage as a multiplier: 20 is 1.2 and -6 is 0.94.
+func MultiplierFromPercent(percent float64) float64 {
+	return 1 + percent/100
+}
+
+// A percentage as a multiplier whose negative divides by the factor its positive multiplies by: 20 is
+// 1.2 and -20 is 1/1.2.
+func SymmetricMultiplierFromPercent(percent float64) float64 {
+	if percent < 0 {
+		return 1 / MultiplierFromPercent(-percent)
+	}
+	return MultiplierFromPercent(percent)
+}
+
 func StringFromStatTypes(statTypes []stats.Stat) string {
 	statNames := MapSlice(statTypes, func(statType stats.Stat) string {
 		return statType.StatName()
@@ -233,10 +252,8 @@ func Flatten[T any](src [][]T) []T {
 // Returns true if two slices share any common elements, and false otherwise.
 func CheckSliceOverlap[T comparable](s1 []T, s2 []T) bool {
 	for _, v1 := range s1 {
-		for _, v2 := range s2 {
-			if v1 == v2 {
-				return true
-			}
+		if slices.Contains(s2, v1) {
+			return true
 		}
 	}
 	return false
@@ -280,19 +297,74 @@ func (x *aggregator) add(v float64) {
 	x.sumSq += v * v
 }
 
+// float64(...) rounds each product before a later sum reads it, so no platform fuses the two.
 func (x *aggregator) scale(f float64) {
-	x.sum *= f
-	x.sumSq *= f * f
+	x.sum = float64(x.sum * f)
+	x.sumSq = float64(x.sumSq * float64(f*f))
 }
 
 func (x *aggregator) merge(y *aggregator) *aggregator {
 	return &aggregator{n: x.n + y.n, sum: x.sum + y.sum, sumSq: x.sumSq + y.sumSq}
 }
 
+// float64(...) rounds the square before the subtraction, so no platform fuses the two and the stdev has the same bits
+// on every platform.
 func (x *aggregator) meanAndStdDev() (float64, float64) {
 	mean := x.sum / float64(x.n)
-	stdDev := math.Sqrt(x.sumSq/float64(x.n) - mean*mean)
+	stdDev := math.Sqrt(x.sumSq/float64(x.n) - float64(mean*mean))
 	return mean, stdDev
+}
+
+// The zero value is empty. Mean and m2 (the sum of squared deviations) are kept Welford-style, so the
+// stdev stays stable for large counts of near-equal values and is exactly 0 for constant ones.
+type valueRange struct {
+	n        int
+	mean, m2 float64
+	min, max float64
+}
+
+func (r *valueRange) add(v float64) {
+	if r.n == 0 {
+		r.min, r.max = v, v
+	} else {
+		r.min = math.Min(r.min, v)
+		r.max = math.Max(r.max, v)
+	}
+	r.n++
+	d := v - r.mean
+	r.mean += d / float64(r.n)
+	r.m2 += d * (v - r.mean)
+}
+
+func (r *valueRange) merge(o *valueRange) {
+	if o.n == 0 {
+		return
+	}
+	if r.n == 0 {
+		*r = *o
+		return
+	}
+	n := float64(r.n + o.n)
+	delta := o.mean - r.mean
+	r.m2 += o.m2 + delta*delta*float64(r.n)*float64(o.n)/n
+	r.mean += delta * float64(o.n) / n
+	r.n += o.n
+	r.min = math.Min(r.min, o.min)
+	r.max = math.Max(r.max, o.max)
+}
+
+func (r *valueRange) toProto() *proto.DistributionMetrics {
+	stdev := 0.0
+	if r.n > 0 {
+		stdev = math.Sqrt(math.Max(0, r.m2/float64(r.n)))
+	}
+	return &proto.DistributionMetrics{
+		Avg:            r.mean,
+		Stdev:          stdev,
+		Min:            r.min,
+		Max:            r.max,
+		AggregatorData: &proto.AggregatorData{N: int32(r.n)},
+	}
 }
 
 func GetCurrentProtoVersion() int32 {

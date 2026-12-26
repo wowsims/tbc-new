@@ -1,6 +1,6 @@
 import { UnitMetrics } from '@sim/proto/sim_result';
 import { distinct, stringComparator } from '@sim/utils/collections';
-import { Chart, Plugin } from 'chart.js';
+import type { Chart, Plugin } from 'chart.js';
 
 import { actionColors } from '../../../model/color_settings';
 import { AnnotationSpec } from '../../../model/timeline/chart/types';

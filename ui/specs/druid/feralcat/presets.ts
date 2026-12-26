@@ -1,4 +1,5 @@
 import * as PresetUtils from '@app/preset_utils';
+import * as Consumables from '@features/settings/model/consumables_auto_gen';
 import { ConsumesSpec, Profession, Race, Spec, Stat } from '@generated/proto/common';
 import {
 	FeralCatDruid_Options as FeralDruidOptions,
@@ -72,16 +73,13 @@ export const P5_GEARSET = PresetUtils.makePresetGear('BiS', P5Gear, { phase: Pha
 export const DefaultOptions = FeralDruidOptions.create({});
 
 export const DefaultConsumables = ConsumesSpec.create({
-	potId: 22838, // Haste Potion
-	battleElixirId: 22831, // Elixir of Major Agility
-	guardianElixirId: 32067, // Elixir of Draenic Wisdom
-	foodId: 27664, // Grilled Mudfish (+20 Agility)
-	mhImbueId: 34340, // Adamantite Weightstone
-	conjuredId: 12662, // Demonic Rune
-	superSapper: true,
-	goblinSapper: true,
-	scrollAgi: true,
-	scrollStr: true,
+	offensivePotId: Consumables.HastePotion.id,
+	battleElixirId: Consumables.ElixirOfMajorAgility.id,
+	guardianElixirId: Consumables.ElixirOfDraenicWisdom.id,
+	foodId: Consumables.GrilledMudfish.id,
+	mhImbueId: Consumables.AdamantiteWeightstone.id,
+	conjuredId: Consumables.DemonicRune.id,
+	extraIds: [Consumables.ScrollOfAgilityV.id, Consumables.ScrollOfStrengthV.id, Consumables.SuperSapperCharge.id, Consumables.GoblinSapperCharge.id],
 });
 
 export const OtherDefaults = {

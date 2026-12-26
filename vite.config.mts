@@ -1,27 +1,27 @@
 /** @type {import('vite').UserConfig} */
 
 import fs from 'fs';
-import { IncomingMessage, ServerResponse } from 'http';
+import type { IncomingMessage, ServerResponse } from 'http';
 import path from 'path';
-import { fileURLToPath } from 'url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { ConfigEnv, defineConfig, PluginOption, UserConfigExport } from 'vite';
+import { type ConfigEnv, defineConfig, type PluginOption, type UserConfigExport } from 'vite';
 import { watchAndRun } from 'vite-plugin-watch-and-run';
 import { checker } from 'vite-plugin-checker';
 import i18nextLoader from 'vite-plugin-i18next-loader';
 
-import { SPEC_PAGE_TEMPLATE, specPages } from './tools/vite/spec_pages.mjs';
+import { readBuildInfo } from './tools/vite/build_info.mts';
+import { simlPlugin } from './tools/vite/siml.mts';
+import { SPEC_PAGE_TEMPLATE, specPages } from './tools/vite/spec_pages.mts';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const __dirname = import.meta.dirname;
 
 export const BASE_PATH = path.resolve(__dirname, 'ui');
 export const OUT_DIR = path.join(__dirname, 'dist', 'tbc');
 
 // The ui/ path aliases. Mirrored by `compilerOptions.paths` in tsconfig.json and by the
-// layering rules in .oxlintrc.json; shared with vite.harness.mts from here so the two vite
-// configs cannot drift.
+// layering rules in .oxlintrc.json; shared with vitest.config.mts and
+// .storybook/vite.config.ts from here so the site build, the unit tests and Storybook cannot drift.
 export const UI_ALIASES: Record<string, string> = {
 	'@sim': path.resolve(BASE_PATH, 'sim'),
 	'@generated': path.resolve(BASE_PATH, 'generated'),
@@ -31,6 +31,7 @@ export const UI_ALIASES: Record<string, string> = {
 	'@app': path.resolve(BASE_PATH, 'app'),
 	'@specs': path.resolve(BASE_PATH, 'specs'),
 	'@i18n': path.resolve(BASE_PATH, 'i18n'),
+	'@testing': path.resolve(BASE_PATH, 'testing'),
 };
 
 function serveExternalAssets() {
@@ -40,6 +41,7 @@ function serveExternalAssets() {
 		'/tbc/net_worker.js': '/tbc/net_worker.js',
 		'/tbc/lib.wasm.gz': '/tbc/lib.wasm.gz',
 		'/tbc/highs.wasm': '/tbc/highs.wasm',
+		'/tbc/siml_names.json': '/tbc/siml_names.json',
 	};
 
 	return {
@@ -123,7 +125,6 @@ export const getBaseConfig = ({ command, mode }: ConfigEnv) =>
 			outDir: OUT_DIR,
 			minify: mode === 'development' ? false : 'oxc',
 			sourcemap: command === 'serve' ? 'inline' : false,
-			target: ['es2020'],
 		},
 	}) satisfies Partial<UserConfigExport>;
 
@@ -131,9 +132,16 @@ export default defineConfig(({ command, mode }) => {
 	const baseConfig = getBaseConfig({ command, mode });
 	const watchedBackendFiles = [
 		path.resolve(__dirname, 'sim/core/character_constants.go'),
+		path.resolve(__dirname, 'sim/core/base_stats.go'),
+		path.resolve(__dirname, 'sim/core/base_stats_auto_gen.go'),
+		path.resolve(__dirname, 'sim/core/constants.go'),
 		path.resolve(__dirname, 'sim/core/bulk/candidates.go'),
+		path.resolve(__dirname, 'sim/core/bulk/ranking.go'),
+		path.resolve(__dirname, 'sim/core/rounds/rule.go'),
 		path.resolve(__dirname, 'tools/database/gen_character_constants_ts.go'),
 		path.resolve(__dirname, 'tools/database/gen_bulksim_constants.ts.go'),
+		path.resolve(__dirname, 'tools/database/gen_rounds_constants_ts.go'),
+		path.resolve(__dirname, 'tools/database/gen_mechanics_constants_ts.go'),
 	];
 
 	return {
@@ -157,6 +165,7 @@ export default defineConfig(({ command, mode }) => {
 			]),
 			serveExternalAssets(),
 			specPages(BASE_PATH),
+			simlPlugin(),
 			checker({
 				root: BASE_PATH,
 				typescript: { root: __dirname, tsconfigPath: 'tsconfig.json' },
@@ -164,6 +173,10 @@ export default defineConfig(({ command, mode }) => {
 				enableBuild: false,
 			}),
 		],
+		// The release this page is (tools/vite/build_info.mts), whose commit also keys the Drops cache.
+		define: {
+			'import.meta.env.VITE_BUILD_INFO': JSON.stringify(readBuildInfo(__dirname)),
+		},
 		oxc: {
 			jsx: {
 				runtime: 'automatic',

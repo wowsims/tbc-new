@@ -60,10 +60,11 @@ func (st *schedTest) startEntries(actions ...*APLAction) {
 	st.fw.AutoAttacks.CancelAutoSwing(st.sim)
 }
 
-// Runs every pending action and task up to and including until, then moves the clock to until.
+// Runs every pending action, task and aura expiry up to and including until, then moves the clock to until.
 func (st *schedTest) runUntil(until time.Duration) {
 	sim := st.sim
-	for (sim.pendingActions[len(sim.pendingActions)-1].NextActionAt <= until || sim.minTaskTime <= until) && !sim.Step() {
+	for (sim.pendingActions[len(sim.pendingActions)-1].NextActionAt <= until || sim.minTaskTime <= until ||
+		sim.minTrackerTime > sim.CurrentTime && sim.minTrackerTime <= until) && !sim.Step() {
 	}
 	sim.advance(until)
 }
@@ -75,8 +76,8 @@ func seconds(values ...float64) []time.Duration {
 // A spell that records when it lands.
 func recordedSpellConfig(id int32, landedAt *[]time.Duration) SpellConfig {
 	return SpellConfig{
-		ActionID: ActionID{SpellID: id},
-		Flags:    SpellFlagAPL,
+		SpellID: id,
+		Flags:   SpellFlagAPL,
 		ApplyEffects: func(sim *Simulation, _ *Unit, _ *Spell) {
 			*landedAt = append(*landedAt, sim.CurrentTime)
 		},
@@ -702,6 +703,25 @@ func TestRotationReadsOwnCastAsLanded(t *testing.T) {
 		}
 	})
 
+	t.Run("its own dot reads up on any target and on all of them", func(t *testing.T) {
+		ht := newHardcastTest()
+		onAny := &readProbe[bool]{}
+		onAll := &readProbe[bool]{}
+		anyValue := ht.rot.newValueAuraIsActiveOnAnyTarget(&proto.APLValueAuraIsActiveOnAnyTarget{AuraId: ht.dotCast.ActionID.ToProto()}, nil)
+		allValue := ht.rot.newValueAuraIsActiveOnAllTargets(&proto.APLValueAuraIsActiveOnAllTargets{AuraId: ht.dotCast.ActionID.ToProto()}, nil)
+		onAny.read = anyValue.GetBool
+		onAll.read = allValue.GetBool
+		ht.start(ht.castAtPull(ht.dotCast), onAny, onAll)
+		ht.runUntil(castEnd)
+
+		if got, ok := onAny.firstAt(castEnd); !ok || !got {
+			t.Fatalf("at the pick the dot should read as up on any target")
+		}
+		if got, _ := onAll.firstAt(castEnd); !got {
+			t.Fatalf("at the pick the dot should read as up on all targets, the one target being the cast's")
+		}
+	})
+
 	t.Run("its own stacking buff reads one stack more, another aura as it is", func(t *testing.T) {
 		ht := newHardcastTest()
 		stacks := &readProbe[int32]{}
@@ -780,6 +800,7 @@ func TestRotationReadsManaAfterTheRunningCast(t *testing.T) {
 		nukeConfig.ManaCost = ManaCostOptions{FlatCost: 100}
 		nuke = char.RegisterSpell(nukeConfig)
 	})
+	st.pinManaTicks() // No tick before 1.9 s.
 	st.start()
 	st.fw.currentMana = 150
 	slow.Cast(st.sim, st.fw.CurrentTarget)

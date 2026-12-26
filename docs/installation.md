@@ -1,6 +1,6 @@
 # Local Dev Installation
 
-This project has dependencies on Go >=1.25, protobuf-compiler and the corresponding Go plugins, and node >= 22.
+This project has dependencies on Go >=1.27, protobuf-compiler and the corresponding Go plugins, and node >= 26. `go.mod` and `.nvmrc` name the exact versions.
 
 ## Ubuntu
 
@@ -9,9 +9,9 @@ Script below will curl latest versions and install them.
 
 ```sh
 # Standard Go installation script
-curl -O https://dl.google.com/go/go1.25.4.linux-amd64.tar.gz
+curl -O https://dl.google.com/go/go1.27.3.linux-amd64.tar.gz
 sudo rm -rf /usr/local/go
-sudo tar -C /usr/local -xzf go1.25.4.linux-amd64.tar.gz
+sudo tar -C /usr/local -xzf go1.27.3.linux-amd64.tar.gz
 echo 'export PATH=$PATH:/usr/local/go/bin' >> $HOME/.bashrc
 echo 'export GOPATH=$HOME/go' >> $HOME/.bashrc
 echo 'export PATH=$PATH:$GOPATH/bin' >> $HOME/.bashrc
@@ -27,7 +27,7 @@ go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
 
 # Install node
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
-nvm install 22
+nvm install 26
 
 # Install the npm package dependencies using node
 npm install
@@ -71,7 +71,7 @@ If you want to develop on Windows, we recommend setting up a Ubuntu virtual mach
 If you prefer working natively:
 
 - Install [Go](https://go.dev/dl/s), [NVM Windows](https://github.com/coreybutler/nvm-windows), and [make](https://gnuwin32.sourceforge.net/packages/make.htm) (you can also install it through Chocolate).
-- Install and use Node 22+ from NVM, for example `nvm install 22 && nvm use 22`
+- Install and use Node 26+ from NVM, for example `nvm install 26 && nvm use 26`
 - Setup GO workspace following [this guide](https://www.freecodecamp.org/news/setting-up-go-programming-language-on-windows-f02c8c14e2f/)
 - Download GO dependencies [protobuf](https://github.com/protocolbuffers/protobuf/releases), [gopls](https://github.com/golang/tools/releases), [air-verse](https://github.com/air-verse/air/releases), [protobuf-go](https://github.com/protocolbuffers/protobuf-go/releases), and [staticcheck](https://github.com/dominikh/go-tools/releases). Unzip them into your GO workspace directory.
 

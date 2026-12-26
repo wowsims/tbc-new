@@ -15,6 +15,12 @@ extend google.protobuf.MessageOptions {
 	int32 current_version_number = 50000;
 }
 
+extend google.protobuf.FieldOptions {
+	// The most points the talent takes. A talents string can carry more, and the sim caps the
+	// field at this many.
+	int32 talent_max_rank = 50002;
+}
+
 message ProtoVersion {
 	// This should be incremented by 1 whenever proto files are changed in a
 	// way that will break any saved browser data or old sim links. If you
@@ -25,7 +31,7 @@ message ProtoVersion {
 	// protos need to define an api_version field so that the UI code knows
 	// to up-convert these protos to the new format whenever api_version is
 	// missing (0) or lower than current_version_number.
-	option (current_version_number) = 15;
+	option (current_version_number) = 17;
 
 	// The actual field value is only used within unit tests.
 	int32 saved_version_number = 1;
@@ -36,7 +42,17 @@ message ScalingItemProperties {
     double weapon_damage_min = 2;
     double weapon_damage_max = 3;
     map<int32, double> stats = 4; // for compactness
+
+	// Stats that only apply against a target of the mob type, one entry per mob type.
+	repeated MobTypeStats mob_type_stats = 5;
+
 	int32 ilvl = 6;
+}
+
+// Stats that only apply against a target of one of these mob types.
+message MobTypeStats {
+	repeated MobType mob_types = 1;
+	map<int32, double> stats = 2; // keys are the numeric values of Stat
 }
 
 enum Spec {
@@ -580,33 +596,45 @@ message Debuffs {
 }
 
 message ConsumesSpec {
-	int32 pot_id = 1;
 	int32 flask_id = 2;
 	int32 battle_elixir_id = 3;
 	int32 guardian_elixir_id = 4;
 	int32 food_id = 5;
 	int32 conjured_id = 6;
 	int32 explosive_id = 7;
-	bool superSapper = 8;
-	bool goblinSapper = 9;
-	bool bloodthistle = 24;
-	bool bogling_root = 25;
+	// The potion picked for each class of potion. They share one cooldown.
+	int32 resource_pot_id = 29;
+	int32 defensive_pot_id = 30;
+	int32 offensive_pot_id = 31;
+	// Consumables picked any number at a time: scrolls, sappers, herbs.
+	repeated int32 extra_ids = 28;
+	// The stone, oil or poison on each weapon.
 	int32 mhImbue_id = 10;
 	int32 ohImbue_id = 11;
+	// The same for the weapons of the item swap set.
+	int32 swap_mh_imbue_id = 26;
+	int32 swap_oh_imbue_id = 27;
 	Drums drums_id = 12;
-	bool scroll_agi = 13;
-	bool scroll_str = 14;
-	bool scroll_int = 15;
-	bool scroll_spi = 16;
-	bool scroll_arm = 17;
 	bool pet_scroll_agi = 18;
 	bool pet_scroll_str = 19;
-	bool nightmare_seed = 20;
 	int32 pet_food_id = 21;
 	// Contains all available potions
 	repeated int32 potions = 22;
 	// Contains all available conjured items
 	repeated int32 conjured_items = 23;
+
+	// Settings from before version 17 hold these. Only the migration reads them.
+	int32 pot_id = 1 [deprecated = true];
+	bool superSapper = 8 [deprecated = true];
+	bool goblinSapper = 9 [deprecated = true];
+	bool scroll_agi = 13 [deprecated = true];
+	bool scroll_str = 14 [deprecated = true];
+	bool scroll_int = 15 [deprecated = true];
+	bool scroll_spi = 16 [deprecated = true];
+	bool scroll_arm = 17 [deprecated = true];
+	bool nightmare_seed = 20 [deprecated = true];
+	bool bloodthistle = 24 [deprecated = true];
+	bool bogling_root = 25 [deprecated = true];
 }
 
 enum MobType {
@@ -637,6 +665,9 @@ message TargetInput {
 
 	int32 enum_value = 6;
 	repeated string enum_options = 7;
+
+	// The label of the target's Bool input that shows this one while it is on; empty shows it always.
+	string shown_by = 8;
 }
 
 message Target {
@@ -657,6 +688,7 @@ message Target {
         bool parry_haste = 12;
         bool suppress_dodge = 16; // Sunwell Radiance
         bool can_crush = 17; // Whether this enemy can land Crushing Blows. Defaults on for level 73 targets.
+        bool bleed_immune = 21; // Whether bleeds fail to land on this enemy.
         SpellSchool spell_school = 13; // Allows elemental attacks.
 
         // Index in Raid.tanks indicating the player tanking this mob at the
@@ -688,24 +720,17 @@ message Encounter {
 	double duration_variation = 2;
 
 	// The ratio of the encounter duration, between 0 and 1, for which the targets
-	// will be in execute range (<= 20%) for the purposes of Warrior Execute, Mage Molten
-	// Fury, etc.
+	// will be in execute range (<= 20%), e.g. for Execute, Hammer of Wrath and Molten Fury.
 	double execute_proportion_20 = 3;
 
-	// Key for Affliction warlock Drain Soul
-	double execute_proportion_25 = 7;
-
-	// Same as execute_proportion but for 35%.
+	// Same as execute_proportion_20 but for 35%, e.g. for Dirty Deeds.
 	double execute_proportion_35 = 4;
 
-	// Same as execute_proportion but for 45%.
-	double execute_proportion_45 = 10;
+	reserved 7, 8, 10;
+	reserved "execute_proportion_25", "execute_proportion_45", "execute_proportion_90";
 
-	// Same as execute_proportion but for > 90%.
-	double execute_proportion_90 = 8;
-
-	// If set, will use the targets health value instead of a duration for fight length.
-	bool use_health = 5;
+	reserved 5;
+	reserved "use_health";
 
 	// If type != Simple or Custom, then this may be empty.
 	repeated Target targets = 6;
@@ -755,10 +780,19 @@ enum ConsumableType {
 	ConsumableTypePetFood = 9;
 	ConsumableTypeOther = 10;
 	ConsumableTypeHerb = 11;
+	// A healthstone, rune or tea: its on-use shares conjured category 1153.
+	ConsumableTypeConjured = 12;
+	ConsumableTypeBandage = 13;
+	ConsumableTypeDevice = 14;
 }
 
-
-
+// What a potion does, which picks the APL placeholder it fills. A potion can be of several classes.
+enum PotionClass {
+	PotionClassUnknown = 0;
+	PotionClassResource = 1; // Restores mana, rage or energy, or buffs only mana regen.
+	PotionClassDefensive = 2; // Heals, absorbs, or buffs armor, avoidance, health or a resistance.
+	PotionClassOffensive = 3; // Buffs anything else, such as spell power or attack power, or deals damage.
+}
 
 // Extra enum for describing which items are eligible for an enchant, when
 // ItemType alone is not enough.
@@ -810,11 +844,14 @@ enum OtherAction {
 	OtherActionRefund = 8; // Refund of a resource like Energy or Rage, when the ability didn't land.
 	OtherActionDamageTaken = 9; // Indicates damage taken; used for rage gen.
 	OtherActionHealingModel = 12; // Indicates healing received from healing model.
-	OtherActionPotion = 17; // Used by APL to generically refer to either the prepull or combat potion.
+	OtherActionPotion = 17; // Used by APL to refer to the picked potion: the offensive one, else the resource, else the defensive one.
 	OtherActionMove = 20; // Used by movement to be able to show it in timeline
 	OtherActionPrepull = 21; // Indicated prepull specific action
 	OtherActionEncounterStart = 22; // Indicated resources gained or lost at the start of an encounter
 	OtherActionItemSwap = 23; // Used by APL to show current swap set
+	OtherActionResourcePotion = 24; // Used by APL to refer to the potion picked for each class
+	OtherActionDefensivePotion = 25;
+	OtherActionOffensivePotion = 26;
 }
 
 message ActionID {
@@ -864,6 +901,8 @@ message HealingModel {
 	int32 burst_window = 3;
 	// % Inspiration buff uptime
 	double inspiration_uptime = 6;
+	// Hps is the presim's outcome, 0 included: a sim applies the model as it stands and runs no presim.
+	bool presimmed = 7;
 }
 
 message CustomRotation {

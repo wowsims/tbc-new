@@ -94,3 +94,18 @@ export function getEnumValues<E>(enumType: any): Array<E> {
 export const getEnumKeyFromValue = <T extends Record<string, string | number>>(enumObj: T, value: number): string | undefined => {
 	return (enumObj as any)[value];
 };
+
+export const pushTo = <K, V>(map: Map<K, V[]>, key: K, value: V) => {
+	const list = map.get(key);
+	if (list) list.push(value);
+	else map.set(key, [value]);
+};
+
+// Each object is keyed once, so a list that shows again keys only the entries it has not seen.
+export const keyedOnce = <T extends object>(key: (value: T) => string): ((value: T) => string) => {
+	const keys = new WeakMap<T, string>();
+	return value => {
+		if (!keys.has(value)) keys.set(value, key(value));
+		return keys.get(value)!;
+	};
+};

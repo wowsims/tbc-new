@@ -112,7 +112,7 @@ func (unit *Unit) EnableRageBar(options RageBarOptions) {
 
 	// Not a real spell, just holds metrics from rage gain threat.
 	unit.RegisterSpell(SpellConfig{
-		ActionID: ActionID{OtherID: proto.OtherAction_OtherActionRageGain},
+		OtherID: proto.OtherAction_OtherActionRageGain,
 	})
 
 	maxRage := max(100.0, options.MaxRage)

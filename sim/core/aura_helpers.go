@@ -25,6 +25,8 @@ const (
 	CallbackOnCastComplete
 	CallbackOnApplyEffects
 	CallbackOnPeriodicDamageTaken
+	CallbackOnTargetDies // Any enemy's death. The handler and ExtraCondition get a nil spell and a result whose Target is the dying target; a deferred handler runs after the target is disabled.
+	CallbackOnKill       // A death that is the kill of this unit's player (its own or its pet's). The handler and ExtraCondition get a nil spell and a result whose Target is the dying target; a deferred handler runs after the target is disabled.
 
 	CallbackLast
 )
@@ -44,6 +46,12 @@ type ProcTrigger struct {
 	SpellFlagsExclude  SpellFlag
 	Outcome            HitOutcome
 	RequireDamageDealt bool
+
+	// The trigger must be a spell with a damage component: a hit that deals damage, or the landed
+	// cast of a spell with a DoT, whose application deals none. A DoT counts whether or not its
+	// ticks deal damage, and a hit absorbed to 0 from a spell without one does not count.
+	RequireDamageComponent bool
+
 	ProcChance         float64
 	DPM                *DynamicProcManager
 	ICD                time.Duration
@@ -190,6 +198,9 @@ func (procAura *Aura) AttachProcTriggerCallback(unit *Unit, config ProcTrigger) 
 		if config.RequireDamageDealt && result.Damage == 0 && !(spell.Flags.Matches(SpellFlagHitCountsAsDamage) && result.Landed()) {
 			return
 		}
+		if config.RequireDamageComponent && result.Damage == 0 && !spell.hasDot(result.Target) {
+			return
+		}
 		if icd.Duration != 0 && !icd.IsReady(sim) {
 			return
 		}
@@ -212,24 +223,38 @@ func (procAura *Aura) AttachProcTriggerCallback(unit *Unit, config ProcTrigger) 
 		config.ProcChance = 1
 	}
 
+	// The caster's procs skip a spell flagged Suppress Caster Procs, its cast included, and the target's
+	// skip one flagged Suppress Target Procs; the hit still reaches every other listener, rage and health
+	// included.
+	skipping := func(suppressed SpellFlag) func(aura *Aura, sim *Simulation, spell *Spell, result *SpellResult) {
+		return func(aura *Aura, sim *Simulation, spell *Spell, result *SpellResult) {
+			if spell.Flags.Matches(suppressed) {
+				return
+			}
+			callback(aura, sim, spell, result)
+		}
+	}
+	dealt := skipping(SpellFlagSuppressCasterProcs)
+	taken := skipping(SpellFlagSuppressTargetProcs)
+
 	if config.Callback.Matches(CallbackOnSpellHitDealt) {
-		procAura.OnSpellHitDealt = callback
+		procAura.OnSpellHitDealt = dealt
 	}
 	if config.Callback.Matches(CallbackOnSpellHitTaken) {
-		procAura.OnSpellHitTaken = callback
+		procAura.OnSpellHitTaken = taken
 	}
 	if config.Callback.Matches(CallbackOnPeriodicDamageDealt) {
-		procAura.OnPeriodicDamageDealt = callback
+		procAura.OnPeriodicDamageDealt = dealt
 	}
 	if config.Callback.Matches(CallbackOnHealDealt) {
-		procAura.OnHealDealt = callback
+		procAura.OnHealDealt = dealt
 	}
 	if config.Callback.Matches(CallbackOnPeriodicHealDealt) {
-		procAura.OnPeriodicHealDealt = callback
+		procAura.OnPeriodicHealDealt = dealt
 	}
 	if config.Callback.Matches(CallbackOnCastComplete) {
 		procAura.OnCastComplete = func(aura *Aura, sim *Simulation, spell *Spell) {
-			if !config.matchesSpell(spell) {
+			if spell.Flags.Matches(SpellFlagSuppressCasterProcs) || !config.matchesSpell(spell) {
 				return
 			}
 			if icd.Duration != 0 && !icd.IsReady(sim) {
@@ -273,7 +298,37 @@ func (procAura *Aura) AttachProcTriggerCallback(unit *Unit, config ProcTrigger) 
 		}
 	}
 	if config.Callback.Matches(CallbackOnPeriodicDamageTaken) {
-		procAura.OnPeriodicDamageTaken = callback
+		procAura.OnPeriodicDamageTaken = taken
+	}
+
+	// A death has no spell and deals no damage, so only the ICD, the condition and the chance gate it.
+	// The handler gets a nil spell and a result whose Target is the dead unit. The trigger reuses that one
+	// result for every death; a deferred handler gets a copy of it.
+	if config.Callback.Matches(CallbackOnTargetDies | CallbackOnKill) {
+		deathResult := &SpellResult{}
+		onDeath := func(aura *Aura, sim *Simulation, target *Unit) {
+			if icd.Duration != 0 && !icd.IsReady(sim) {
+				return
+			}
+			*deathResult = SpellResult{Target: target}
+			if config.ExtraCondition != nil && !config.ExtraCondition(sim, nil, deathResult) {
+				return
+			}
+			if config.ProcChance != 1 && sim.RandomFloat(config.Name) > config.ProcChance {
+				return
+			}
+
+			if icd.Duration != 0 {
+				icd.Use(sim)
+			}
+			applyHandler(sim, nil, deathResult)
+		}
+		if config.Callback.Matches(CallbackOnTargetDies) {
+			procAura.OnTargetDies = onDeath
+		}
+		if config.Callback.Matches(CallbackOnKill) {
+			procAura.OnKill = onDeath
+		}
 	}
 }
 
@@ -327,10 +382,13 @@ func (aura *StatBuffAura) CanProc(sim *Simulation) bool {
 	return !aura.IsSwapped && ((aura.CustomProcCondition == nil) || aura.CustomProcCondition(sim, aura.Aura))
 }
 
+// The stats that make a cooldown one for survival.
+var SurvivalStats = []stats.Stat{stats.Armor, stats.BlockPercent, stats.DodgeRating, stats.ParryRating, stats.Health}
+
 func (aura *StatBuffAura) InferCDType() CooldownType {
 	cdType := CooldownTypeUnknown
 
-	if aura.BuffsMatchingStat([]stats.Stat{stats.Armor, stats.BlockPercent, stats.DodgeRating, stats.ParryRating, stats.Health}) {
+	if aura.BuffsMatchingStat(SurvivalStats) {
 		cdType |= CooldownTypeSurvival
 	} else {
 		cdType |= CooldownTypeDPS
@@ -873,10 +931,20 @@ func ApplyFixedUptimeAura(aura *Aura, uptime float64, tickLength time.Duration, 
 	ticksPerAura := float64(auraDuration) / float64(tickLength)
 	chancePerTick := TernaryFloat64(uptime == 1, 1, 1.0-math.Pow(1-uptime, 1/ticksPerAura))
 
+	// A landing of the raid's debuffs (Target.ApplyRaidDebuffsAt) runs the reset effect again, and the schedules it
+	// starts replace the ones still running. A tick on a target with the raid's debuffs disabled does nothing.
+	var ticks, first *PendingAction
 	aura.Unit.RegisterResetEffect(func(sim *Simulation) {
-		StartPeriodicAction(sim, PeriodicActionOptions{
+		if ticks != nil {
+			ticks.Cancel(sim)
+			first.Cancel(sim)
+		}
+		ticks = StartPeriodicAction(sim, PeriodicActionOptions{
 			Period: tickLength,
 			OnAction: func(sim *Simulation) {
+				if aura.Unit.RaidDebuffsDisabled() {
+					return
+				}
 				if sim.RandomFloat("FixedAura") < chancePerTick {
 					aura.Activate(sim)
 					if aura.MaxStacks > 0 {
@@ -887,10 +955,13 @@ func ApplyFixedUptimeAura(aura *Aura, uptime float64, tickLength time.Duration, 
 		})
 
 		// Also try once at the start.
-		StartPeriodicAction(sim, PeriodicActionOptions{
+		first = StartPeriodicAction(sim, PeriodicActionOptions{
 			Period:   startTime,
 			NumTicks: 1,
 			OnAction: func(sim *Simulation) {
+				if aura.Unit.RaidDebuffsDisabled() {
+					return
+				}
 				if sim.RandomFloat("FixedAura") < uptime {
 					// Use random duration to compensate for increased chance collapsed into single tick.
 					randomDur := tickLength + time.Duration(float64(auraDuration-tickLength)*sim.RandomFloat("FixedAuraDur"))

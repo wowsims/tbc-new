@@ -13,8 +13,10 @@ export class ItemSwapSettings {
 		this.player = player;
 	}
 
-	setItemSwapSettings(enableItemSwap: boolean, gear: ItemSwapGear, bonusStats?: Stats) {
-		this.player.patchItemSwap({ itemSwapEnabled: enableItemSwap, itemSwapGear: gear, itemSwapBonusStats: bonusStats || new Stats() });
+	setItemSwapSettings(enableItemSwap: boolean, gear: ItemSwapGear, bonusStats: Stats = new Stats()) {
+		// Loading the settings that are on already must not make the last result outdated.
+		if (enableItemSwap === this.getEnableItemSwap() && gear.equals(this.getGear()) && bonusStats.equals(this.getBonusStats())) return;
+		this.player.patchItemSwap({ itemSwapEnabled: enableItemSwap, itemSwapGear: gear, itemSwapBonusStats: bonusStats });
 	}
 
 	setBonusStats(stats: Stats) {

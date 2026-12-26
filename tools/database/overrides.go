@@ -2,7 +2,6 @@ package database
 
 import (
 	"regexp"
-	"time"
 
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
@@ -57,9 +56,52 @@ var IgnoreMissingEffectBySpellID = map[int]string{
 }
 
 var OtherItemIdsToFetch = []string{}
-var ConsumableOverrides = []*proto.Consumable{
-	{Id: 23334, CooldownDuration: int32(time.Hour.Seconds())}, // Cracked Power Core
-	{Id: 23381, CooldownDuration: int32(time.Hour.Seconds())}, // Chipped Power Core
+
+// Item cooldowns in milliseconds the game files do not state.
+var ConsumableCooldowns = map[int32]int32{
+	23334: 3600000, // Cracked Power Core
+	23381: 3600000, // Chipped Power Core
+}
+
+// The races of a consumable only some can use, which the game files do not state.
+var ConsumableRaces = map[int32][]proto.Race{
+	22710: {proto.Race_RaceBloodElf}, // Bloodthistle
+}
+
+// Weapon imbues a class builds itself: they ship whatever the imbue builder makes of their rows, and
+// the generated imbue registrations leave them out.
+var ClassBuiltImbues = map[int32]struct{}{
+	// The poisons sim/rogue builds
+	21927: {}, // Instant Poison VII
+	22054: {}, // Deadly Poison VII
+	22055: {}, // Wound Poison V
+}
+
+// Consumables that deal damage by a proc written by hand, since their rows state no chance for it.
+var ConsumablesWithADamageProc = []int32{
+	22788, // Flame Cap
+}
+
+// Consumables players use at level 70 though they require far less, which the settings offer below the
+// minimum level of their type.
+var ConsumablesAtAnyLevel = []int32{
+	5206,  // Bogling Root
+	7676,  // Thistle Tea
+	9088,  // Gift of Arthas
+	9155,  // Arcane Elixir
+	9224,  // Elixir of Demonslaying
+	10646, // Goblin Sapper Charge
+	11566, // Crystal Charge
+	12662, // Demonic Rune
+	13442, // Mighty Rage Potion
+	18253, // Major Rejuvenation Potion
+	18588, // Ez-Thro Dynamite II
+	20748, // Brilliant Mana Oil
+	20749, // Brilliant Wizard Oil
+	22710, // Bloodthistle
+	22828, // Insane Strength Potion
+	23334, // Cracked Power Core
+	23381, // Chipped Power Core
 }
 var ItemOverrides = []*proto.UIItem{
 	{Id: 32649, Phase: 3},  // Medallion of Karabor
@@ -326,26 +368,50 @@ var ExtraItemIcons = []int32{
 	185852,
 }
 
-// Item Ids of consumables to allow
+// Consumables db.json ships although the filter or the router leaves them out, or whose id outranks a twin's.
 var ConsumableAllowList = []int32{
-	7676,  // Thisle Tea
-	9088,  // Gift of Arthas
-	9155,  // Arcane Elixir
-	9224,  // Elixir of Demonslaying
-	13442, // Migty Rage Potion
-	13452, // Elixir of the Mongoose
-	13454, // Greater Arcane Elixir
-	12662, // Demonic Rune
+	9088,  // Gift of Arthas, whose proc sim/common/tbc registers by hand
+	12662, // Demonic Rune, a Trade Goods item
 	22105, // Master Healthstone
-	22788, // Flamecap
-	22797, // Nightmare Seed
-	23334, // Cracked Power Core
-	23381, // Chipped Power Core
-	5206,  // Bogling Root
+	22710, // Bloodthistle, a Trade Goods item
+	22788, // Flame Cap, whose proc sim/common/tbc registers by hand
+	22797, // Nightmare Seed, a Trade Goods item
 }
 var ConsumableDenyList = []int32{
-	32762, // Rulkster's Brain Juice
+	// Work only in one zone or dungeon
+	32783, // Blue Ogre Brew
+	32784, // Red Ogre Brew
 	32902, // Bottled Nethergon Energy
+	32903, // Cenarion Mana Salve
+	32904, // Cenarion Healing Salve
+	32909, // Blue Ogre Brew Special
+	32910, // Red Ogre Brew Special
+	31451, // Pure Energy
+	// Mana gems, which sim/mage builds
+	5513,  // Mana Jade
+	5514,  // Mana Agate
+	8007,  // Mana Citrine
+	8008,  // Mana Ruby
+	22044, // Mana Emerald
+	// The healthstones of a warlock without points in Improved Healthstone
+	22103, // Master Healthstone
+	22104, // Master Healthstone
+	// The same as Healing Potion Injector 23822 and Mana Potion Injector 23823, in another stack size
+	33092, // Healing Potion Injector
+	33093, // Mana Potion Injector
+	// Not obtainable, or a quest's
+	23794, // Permanent Sheen of Zanza
+	23795, // Permanent Spirit of Zanza
+	23796, // Permanent Swiftness of Zanza
+	23194, // Lesser Mark of the Dawn
+	23195, // Mark of the Dawn
+	23196, // Greater Mark of the Dawn
+	31535, // Bloodboil Poison
+	32762, // Rulkster's Brain Juice
+	35287, // Luminous Bluetail
+	// TODO: check in game which elixir they replace, which their tooltips do not say
+	22192, // Bloodkelp Elixir of Dodging
+	22193, // Bloodkelp Elixir of Resistance
 }
 
 // Raid buffs / debuffs
@@ -682,6 +748,11 @@ var EnchantAllowList = []int32{
 	2588, // Presence of Sight
 	2647, // Enchant Bracer - Brawn
 	2659, // Enchant Chest - Exceptional Health
+	// Weapon enchants against creature types (versus sources); their formulas teach them below item 20000.
+	249, // Enchant Weapon - Minor Beastslayer
+	853, // Enchant Weapon - Lesser Beastslayer
+	854, // Enchant Weapon - Lesser Elemental Slayer
+	912, // Enchant Weapon - Demonslaying
 }
 
 // Note: EffectId is required for all enchants, because they are

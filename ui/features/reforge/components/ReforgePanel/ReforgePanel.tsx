@@ -87,8 +87,8 @@ export const ReforgePanel = ({ model, options }: ReforgePanelProps) => {
 	const onReforgeError = useCallback(
 		(error: unknown) => {
 			if (isDevMode()) console.log(error);
-			// The gear is left as the optimizer set it, exactly as the vanilla panel does; only the
-			// derived stats are recomputed from the gear the run started with.
+			// The gear is left as the optimizer set it. Only the derived stats are recomputed from the
+			// gear the run started with.
 			if (model.previousGear) void model.updateGear(model.previousGear);
 			trackEvent({ action: 'settings', category: 'reforging', label: 'suggest_error', value: String(error) });
 
@@ -97,7 +97,7 @@ export const ReforgePanel = ({ model, options }: ReforgePanelProps) => {
 					{i18n.t('sidebar.buttons.suggest_reforges.reforge_optimization_failed')}
 					<p />
 					<p>
-						<b>Reason for failure:</b> <i>{String(error)}</i>
+						<b>{i18n.t('sidebar.buttons.suggest_reforges.failure_reason')}</b> <i>{String(error)}</i>
 					</p>
 				</>,
 				{ variant: 'error', delay: 10000 },
@@ -141,7 +141,7 @@ export const ReforgePanel = ({ model, options }: ReforgePanelProps) => {
 		try {
 			await model.abortReforgeOptimization();
 		} catch {
-			// The abort races the solve finishing on its own; either way the run is over.
+			// The abort races the solve finishing on its own. Either way the run is over.
 		}
 		if (model.previousGear) player.setGear(model.previousGear);
 		setProgressOpen(false);
@@ -155,16 +155,18 @@ export const ReforgePanel = ({ model, options }: ReforgePanelProps) => {
 	return (
 		<>
 			<Button
-				size="none"
-				className="-mr-(--settings-button-width) grow px-settings-button-inset py-2"
+				variant="outline-primary"
+				className="peer col-span-full row-start-1 pr-settings-button-inset"
+				aria-label={i18n.t('sidebar.buttons.suggest_reforges.title')}
 				data-testid="suggest-reforges-action-button"
 				data-sidebar-action=""
 				disabled={isRunning}
+				loading={isRunning}
 				onClick={onOptimize}
 				{...tooltipAnchorProps(softCapsTooltipId)}>
-				{i18n.t('sidebar.buttons.suggest_reforges.title')}
-				<span data-testid="suggest-reforges-action-button-loading-icon">
-					<Icon name="spinner" spin />
+				{/* One line-height tall (h-lh), so the button pair is as tall as a text action such as Simulate. */}
+				<span className="flex h-lh items-center">
+					<Icon name="screwdriver-wrench" />
 				</span>
 			</Button>
 			<Popover
@@ -180,33 +182,17 @@ export const ReforgePanel = ({ model, options }: ReforgePanelProps) => {
 				align="start"
 				className="min-w-popup-min-w"
 				testId="reforge-optimiser-popover"
-				maxWidth="max-w-87.5 max-lg:max-w-settings-panel-max"
-				triggerClassName={[
-					'ui-button',
-					'ui-button-md',
-					'ui-button-primary',
-					'bg-transparent',
-					'border-transparent',
-					'hover:bg-primary-hover',
-					'hover:border-primary-hover',
-					'focus-visible:bg-primary-hover',
-					'focus-visible:border-primary-hover',
-					'active:bg-primary-active',
-					'active:border-primary-active',
-					'data-[popup-open]:bg-primary-active',
-					'data-[popup-open]:border-primary-active',
-					'w-(--settings-button-width)',
-				]}
+				backdrop
+				maxWidthClassName="max-w-86 max-lg:max-w-settings-panel-max"
+				triggerRender={
+					<Button
+						variant="outline-primary"
+						className="col-start-2 row-start-1 w-(--settings-button-width) border-transparent bg-transparent peer-hover:peer-not-data-disabled:text-primary-foreground hover:border-primary-hover hover:bg-primary-hover focus-visible:border-primary-hover focus-visible:bg-primary-hover active:border-primary-active active:bg-primary-active active:text-primary-foreground data-popup-open:border-primary-active data-popup-open:bg-primary-active data-popup-open:text-primary-foreground"
+					/>
+				}
 				triggerTestId="suggest-reforges-button-settings"
 				triggerProps={settingsTriggerProps}
-				trigger={
-					<>
-						<Icon name="cog" />
-						<span data-testid="suggest-reforges-button-settings-loading-icon">
-							<Icon name="spinner" spin />
-						</span>
-					</>
-				}>
+				trigger={<Icon name="gear" />}>
 				<ReforgeSettingsPanel model={model} options={options} onClose={() => setOpen(false)} />
 			</Popover>
 			<Tooltip ref={settingsTooltipRef} id={settingsTooltipId} place="bottom" content={i18n.t('sidebar.buttons.suggest_reforges.tooltip')} />
@@ -215,17 +201,21 @@ export const ReforgePanel = ({ model, options }: ReforgePanelProps) => {
 				place="bottom"
 				clickable
 				className="suggest-reforges-softcaps"
-				maxWidth="max-w-77.5"
+				maxWidth="max-w-76"
 				// The limits are read per open.
 				render={() => {
+					const title = i18n.t('sidebar.buttons.suggest_reforges.title');
 					const softCaps = model.softCapsConfigWithLimits;
-					if (!softCaps?.length) return null;
+					if (!softCaps?.length) return title;
 					return (
-						<ReforgeSoftCapsTooltip
-							player={player}
-							softCaps={softCaps}
-							additionalInformation={options?.additionalSoftCapTooltipInformation ?? {}}
-						/>
+						<>
+							<p className="mb-1 font-semibold">{title}</p>
+							<ReforgeSoftCapsTooltip
+								playerClass={player.getClass()}
+								softCaps={softCaps}
+								additionalInformation={options?.additionalSoftCapTooltipInformation ?? {}}
+							/>
+						</>
 					);
 				}}
 			/>
@@ -233,15 +223,12 @@ export const ReforgePanel = ({ model, options }: ReforgePanelProps) => {
 				<ProgressTrackerDialog
 					open
 					testId="reforge-optimizer-progress-tracker"
-					title="Optimizing Gems"
+					title={i18n.t('sidebar.buttons.suggest_reforges.progress.title')}
 					state={{ stage: 'initializing' }}
 					warning={
 						<>
-							<p>
-								Gemming can be a lengthy process, especially as specific stat caps and breakpoints come into play for classes. This may take a
-								while, but be assured that the calculation will eventually complete.
-							</p>
-							<p className="mb-0">You may cancel this operation at any time using the button below.</p>
+							<p>{i18n.t('sidebar.buttons.suggest_reforges.progress.lengthy')}</p>
+							<p className="mb-0">{i18n.t('sidebar.buttons.suggest_reforges.progress.cancel_hint')}</p>
 						</>
 					}
 					onCancel={onCancel}

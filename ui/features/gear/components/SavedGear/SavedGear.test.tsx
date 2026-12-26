@@ -1,9 +1,12 @@
 import { EquipmentSpec, ItemSpec } from '@generated/proto/common';
 import { SavedGearSet } from '@generated/proto/ui';
-import { SimHostProvider } from '@sim/context/SimHostContext';
+import { CURRENT_API_VERSION } from '@sim/constants/other';
 import { Stats } from '@sim/proto/stats';
 import { subscribeGated } from '@sim/state/batch';
-import { act, fireEvent, render } from '@testing-library/react';
+import { createSimStore } from '@sim/state/sim_store';
+import { renderWithHost } from '@testing/react';
+import { olderUnitStats } from '@testing/saved_panel';
+import { act, fireEvent } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SavedGear } from './SavedGear';
@@ -26,7 +29,7 @@ const source = vi.hoisted(() => {
 });
 
 vi.mock('@sim/state/subscriptions', async () =>
-	(await import('@sim/testing')).mockSubscriptions((onChange: () => void) => subscribeGated(source.subscribe, v => v, onChange)),
+	(await import('@testing/sim/subscriptions')).mockSubscriptions((onChange: () => void) => subscribeGated(source.subscribe, v => v, onChange)),
 );
 
 const STRINGS = vi.hoisted(
@@ -44,10 +47,11 @@ vi.mock('@i18n/config', () => ({ default: { t: (key: string) => STRINGS[key] ?? 
 const trackEvent = vi.hoisted(() => vi.fn());
 vi.mock('../../../../tracking/utils', () => ({ trackEvent }));
 
-const STORAGE_KEY = 'mop-warrior-savedGearSets';
+const STORAGE_KEY = 'tbc-warrior-savedGearSets';
 
 const gearWith = (itemId: number) => EquipmentSpec.create({ items: [ItemSpec.create({ id: itemId })] });
-const storedJson = (itemId: number) => SavedGearSet.toJson(SavedGearSet.create({ gear: gearWith(itemId), bonusStatsStats: new Stats().toProto() }));
+const storedJson = (itemId: number, bonusStatsStats = new Stats().toProto()) =>
+	SavedGearSet.toJson(SavedGearSet.create({ gear: gearWith(itemId), bonusStatsStats }));
 
 class FakeGear {
 	constructor(private readonly spec: EquipmentSpec) {}
@@ -90,6 +94,7 @@ const setup = () => {
 	host = {
 		player,
 		sim: {
+			store: createSimStore(),
 			waitForInit: () => waitForInit(),
 			db: { lookupEquipmentSpec: (spec: EquipmentSpec) => new FakeGear(spec) },
 		},
@@ -101,11 +106,7 @@ const setup = () => {
 };
 
 const renderPanel = async () => {
-	const result = render(
-		<SimHostProvider host={host}>
-			<SavedGear />
-		</SimHostProvider>,
-	);
+	const result = renderWithHost(<SavedGear />, host);
 	await act(async () => {});
 	return result;
 };
@@ -160,10 +161,8 @@ describe('SavedGear', () => {
 			expect(trackEvent).toHaveBeenCalledWith({ action: 'settings', category: 'load', label: 'Gear Set' });
 		});
 
-		// This is the one thing a JSON-string diff of the two writes can't see: whether they land as
-		// one store notification or two. Deleting `batch()` around setGear/setBonusStats in
-		// SavedGear.tsx makes this fail with `notified` = 2, because setGear's own write fires the
-		// gated listener before setBonusStats runs.
+		// Deleting `batch()` around setGear/setBonusStats in `loadGearSet` (utils.ts) makes this fail,
+		// because setGear's own write fires the gated listener before setBonusStats runs.
 		it('fires the store subscriber once for the combined gear+bonusStats write, not twice', async () => {
 			window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ Raiding: storedJson(4) }));
 			await renderPanel();
@@ -179,6 +178,37 @@ describe('SavedGear', () => {
 
 			expect(notified).toBe(1);
 			unsub();
+		});
+
+		// Pseudo stats are appended without a version raise, so a set can hold the current version and fewer of them.
+		it.each([
+			['an older proto version', CURRENT_API_VERSION - 1],
+			['the current proto version', CURRENT_API_VERSION],
+		])('marks a set saved under %s with fewer pseudo stats active while its gear is worn, and stores only its bonus stats anew', async (_, apiVersion) => {
+			const unread = { gems: [3] };
+			const bare = { gear: { items: [{ id: 5 }] }, ...unread };
+			window.localStorage.setItem(
+				STORAGE_KEY,
+				JSON.stringify({
+					Raiding: { ...(storedJson(4, olderUnitStats(new Stats().toProto(), apiVersion)) as object), ...unread },
+					Bare: bare,
+				}),
+			);
+			player.gear = new FakeGear(gearWith(4));
+			await renderPanel();
+
+			expect(chipNamed('Raiding').hasAttribute('data-active')).toBe(true);
+			expect(stored()).toEqual({ Raiding: { ...(storedJson(4) as object), ...unread }, Bare: bare });
+		});
+
+		it('leaves a set a newer build saved as stored', async () => {
+			const bonusStats = new Stats().toProto();
+			const newer = storedJson(4, { ...bonusStats, apiVersion: CURRENT_API_VERSION + 1, pseudoStats: [...bonusStats.pseudoStats, 7] });
+			window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ Newer: newer }));
+			await renderPanel();
+
+			expect(chips('custom').map(chip => chip.textContent)).toEqual(['Newer']);
+			expect(stored()).toEqual({ Newer: newer });
 		});
 
 		it('hides a preset whose enableWhen is false and runs onLoad for an enabled one', async () => {
@@ -209,11 +239,7 @@ describe('SavedGear', () => {
 			let resolveInit = () => {};
 			waitForInit = () => new Promise(resolve => (resolveInit = resolve));
 
-			render(
-				<SimHostProvider host={host}>
-					<SavedGear />
-				</SimHostProvider>,
-			);
+			renderWithHost(<SavedGear />, host);
 
 			expect(chips('presets')).toHaveLength(0);
 			expect(chips('custom').map(chip => chip.textContent)).toEqual(['Raiding']);

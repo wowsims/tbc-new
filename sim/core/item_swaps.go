@@ -107,13 +107,13 @@ func (swap *ItemSwap) initialize(character *Character) {
 }
 
 // Used by shaman imbues because itemswap is setup before Imbue spells registers
-func (swap *ItemSwap) AddTempEnchant(enchantID int32, slot proto.ItemSlot, swapped bool) {
+func (swap *ItemSwap) AddWeaponImbue(enchantID int32, slot proto.ItemSlot, swapped bool) {
 	// Add it to the swapped item
 	if swapped {
-		swap.unEquippedItems[slot].TempEnchant = enchantID
-		swap.swapEquip[slot].TempEnchant = enchantID
+		swap.unEquippedItems[slot].WeaponImbue = enchantID
+		swap.swapEquip[slot].WeaponImbue = enchantID
 	} else {
-		swap.originalEquip[slot].TempEnchant = enchantID
+		swap.originalEquip[slot].WeaponImbue = enchantID
 	}
 }
 
@@ -214,7 +214,12 @@ func (swap *ItemSwap) RegisterActive(itemID int32) {
 			return
 		}
 
+		// The spell's ActionID is the item. An aura keyed by its own spell misses that lookup, so the
+		// spell's related self buff stands in.
 		aura := character.GetAuraByID(spell.ActionID)
+		if aura == nil {
+			aura = spell.RelatedSelfBuff
+		}
 		if aura.IsActive() {
 			aura.Deactivate(sim)
 		}
@@ -311,7 +316,7 @@ func (swap *ItemSwap) EligibleSlotsForItem(itemID int32) []proto.ItemSlot {
 func (swap *ItemSwap) EligibleSlotsForEffect(effectID int32) []proto.ItemSlot {
 	var eligibleSlots []proto.ItemSlot
 
-	for itemSlot := proto.ItemSlot(0); itemSlot < NumItemSlots; itemSlot++ {
+	for itemSlot := range NumItemSlots {
 		if !swap.IsEnabled() {
 			if swap.character.Equipment.containsEnchantInSlot(effectID, itemSlot) {
 				eligibleSlots = append(eligibleSlots, itemSlot)
@@ -329,7 +334,7 @@ func (swap *ItemSwap) EligibleSlotsForEffect(effectID int32) []proto.ItemSlot {
 func (swap *ItemSwap) EligibleSlotsForGem(effectID int32) []proto.ItemSlot {
 	var eligibleSlots []proto.ItemSlot
 
-	for itemSlot := proto.ItemSlot(0); itemSlot < NumItemSlots; itemSlot++ {
+	for itemSlot := range NumItemSlots {
 		if !swap.IsEnabled() {
 			if swap.character.Equipment.containsGemInSlot(effectID, itemSlot) {
 				eligibleSlots = append(eligibleSlots, itemSlot)
@@ -357,7 +362,7 @@ func (swap *ItemSwap) SwapItems(sim *Simulation, swapSet proto.APLActionItemSwap
 		if slot == proto.ItemSlot_ItemSlotMainHand || slot == proto.ItemSlot_ItemSlotOffHand || slot == proto.ItemSlot_ItemSlotRanged {
 			weaponSlotSwapped = true
 		} else if !isReset && !isPrepull {
-			continue
+			continue // Armor swaps only before the pull, so a set swapped in then keeps its armor on for the fight.
 		}
 
 		swap.swapItem(sim, slot, isPrepull, isReset)
@@ -405,11 +410,9 @@ func (swap *ItemSwap) swapItem(sim *Simulation, slot proto.ItemSlot, isPrepull b
 
 	swap.unEquippedItems[slot] = oldItem
 
-	if isPrepull {
-		return
-	}
-
 	character := swap.character
+	character.addItemMobTypeStats(&oldItem, -1)
+	character.addItemMobTypeStats(&character.Equipment[slot], 1)
 
 	switch slot {
 	case proto.ItemSlot_ItemSlotRanged:
@@ -431,8 +434,12 @@ func (swap *ItemSwap) swapItem(sim *Simulation, slot proto.ItemSlot, isPrepull b
 			weapon := character.WeaponFromOffHand()
 			character.AutoAttacks.SetOH(weapon)
 			character.AutoAttacks.IsDualWielding = weapon.SwingSpeed != 0
-			if !isReset {
+			if !isReset && !isPrepull {
 				character.AutoAttacks.EnableMeleeSwing(sim)
+			}
+			// An off hand first equipped before the pull opens as one held from the start does.
+			if isPrepull && character.AutoAttacks.IsDualWielding && character.AutoAttacks.OffhandSwingAt() == NeverExpires {
+				character.AutoAttacks.resetOffHandSwing()
 			}
 			character.PseudoStats.CanBlock = character.OffHand().WeaponType == proto.WeaponType_WeaponTypeShield
 		}

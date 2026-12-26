@@ -12,6 +12,8 @@ import {
 	APLValueAuraICDIsReady,
 	APLValueAuraInternalCooldown,
 	APLValueAuraIsActive,
+	APLValueAuraIsActiveOnAllTargets,
+	APLValueAuraIsActiveOnAnyTarget,
 	APLValueAuraIsInactive,
 	APLValueAuraIsKnown,
 	APLValueAuraNumStacks,
@@ -43,6 +45,7 @@ import {
 	APLValueDotBaseDuration,
 	APLValueDotIsActive,
 	APLValueDotIsActiveOnAllTargets,
+	APLValueDotIsActiveOnAnyTarget,
 	APLValueDotLowestRemainingTime,
 	APLValueDotPercentIncrease,
 	APLValueDotRemainingTime,
@@ -66,11 +69,13 @@ import {
 	APLValueMin,
 	APLValueMultipleCdUsages,
 	APLValueNot,
+	APLValueNumActiveAdds,
 	APLValueNumberTargets,
 	APLValueNumEquippedStatProcItems,
 	APLValueNumStatBuffCooldowns,
 	APLValueOr,
 	APLValueProtectionPaladinDamageTakenLastGlobal,
+	APLValueRemainingCastTime,
 	APLValueRemainingTime,
 	APLValueRemainingTimePercent,
 	APLValueSelectedConjured,
@@ -83,21 +88,30 @@ import {
 	APLValueSpellChanneledTicks,
 	APLValueSpellCPM,
 	APLValueSpellCurrentCost,
+	APLValueSpellExpectedDpet,
 	APLValueSpellFullCooldown,
 	APLValueSpellGCDHastedDuration,
 	APLValueSpellInFlight,
+	APLValueSpellInRange,
 	APLValueSpellIsCasting,
 	APLValueSpellIsChanneling,
+	APLValueSpellIsExpertiseCapped,
+	APLValueSpellIsHitCapped,
 	APLValueSpellIsKnown,
 	APLValueSpellIsReady,
 	APLValueSpellNumCharges,
 	APLValueSpellTimeToCharge,
 	APLValueSpellTimeToReady,
 	APLValueSpellTravelTime,
+	APLValueTargetIsActive,
+	APLValueTargetIsBleedImmune,
 	APLValueTimeToNextEnergyTick,
+	APLValueTimeUntilTargetActive,
+	APLValueTimeUntilTargetDies,
 	APLValueTotemRemainingTime,
 	APLValueUnitDistance,
 	APLValueUnitIsMoving,
+	APLValueUnitMovementSpeed,
 	APLValueWarlockAssignedCurseIsActive,
 	APLValueWarlockIsAssignedCurse,
 } from '@generated/proto/apl';
@@ -121,6 +135,7 @@ import {
 	mathOperatorFieldConfig,
 	minIcdInput,
 	placeholderNameFieldConfig,
+	potionSlotFieldConfig,
 	reactionTimeCheckbox,
 	statTypeFieldConfig,
 	stringFieldConfig,
@@ -165,6 +180,16 @@ function inputBuilder<T extends APLValueImplType>(config: ValueKindModel<T>): Va
 	return config;
 }
 
+const CASTER_CLASSES: Array<Class> = [Class.ClassMage, Class.ClassPriest, Class.ClassWarlock];
+
+const includeAutoValue = (player: Player<any>, isPrepull: boolean) => {
+	const spec = player.getSpec();
+	return !isPrepull && !CASTER_CLASSES.includes(player.getClass()) && spec !== Spec.SpecBalanceDruid && spec !== Spec.SpecElementalShaman;
+};
+
+// The proto has the kind and the sim reads nothing from it. No menu offers it; a saved row still shows its name.
+const notInSim = () => false;
+
 export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImplMap[f]> } = {
 	// Operators
 	const: inputBuilder({
@@ -172,7 +197,6 @@ export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImpl
 		shortDescription: i18n.t('rotation_tab.apl.values.const.tooltip'),
 		fullDescription: i18n.t('rotation_tab.apl.values.const.full_description'),
 		newValue: APLValueConst.create,
-		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
 		fields: [stringFieldConfig('val')],
 	}),
 	cmp: inputBuilder({
@@ -266,7 +290,7 @@ export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImpl
 		shortDescription: i18n.t('rotation_tab.apl.values.is_execute_phase.tooltip'),
 		newValue: APLValueIsExecutePhase.create,
 		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
-		fields: [executePhaseThresholdFieldConfig('threshold')],
+		fields: [executePhaseThresholdFieldConfig('threshold'), unitFieldConfig('targetUnit', 'targets')],
 	}),
 	numberTargets: inputBuilder({
 		label: i18n.t('rotation_tab.apl.values.num_targets.label'),
@@ -281,8 +305,38 @@ export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImpl
 		submenu: ['encounter'],
 		shortDescription: i18n.t('rotation_tab.apl.values.in_front_of_target.tooltip'),
 		newValue: APLValueFrontOfTarget.create,
-		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
+		includeIf: notInSim,
 		fields: [],
+	}),
+	targetIsActive: inputBuilder({
+		label: i18n.t('rotation_tab.apl.values.target_is_active.label'),
+		submenu: ['encounter'],
+		shortDescription: i18n.t('rotation_tab.apl.values.target_is_active.tooltip'),
+		newValue: APLValueTargetIsActive.create,
+		fields: [unitFieldConfig('targetUnit', 'targets')],
+	}),
+	numActiveAdds: inputBuilder({
+		label: i18n.t('rotation_tab.apl.values.num_active_adds.label'),
+		submenu: ['encounter'],
+		shortDescription: i18n.t('rotation_tab.apl.values.num_active_adds.tooltip'),
+		newValue: APLValueNumActiveAdds.create,
+		fields: [],
+	}),
+	timeUntilTargetActive: inputBuilder({
+		label: i18n.t('rotation_tab.apl.values.time_until_target_active.label'),
+		submenu: ['encounter'],
+		shortDescription: i18n.t('rotation_tab.apl.values.time_until_target_active.tooltip'),
+		newValue: APLValueTimeUntilTargetActive.create,
+		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
+		fields: [unitFieldConfig('targetUnit', 'targets')],
+	}),
+	timeUntilTargetDies: inputBuilder({
+		label: i18n.t('rotation_tab.apl.values.time_until_target_dies.label'),
+		submenu: ['encounter'],
+		shortDescription: i18n.t('rotation_tab.apl.values.time_until_target_dies.tooltip'),
+		newValue: APLValueTimeUntilTargetDies.create,
+		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
+		fields: [unitFieldConfig('targetUnit', 'targets')],
 	}),
 
 	// Boss
@@ -310,6 +364,13 @@ export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImpl
 		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
 		fields: [unitFieldConfig('targetUnit', 'targets')],
 	}),
+	targetIsBleedImmune: inputBuilder({
+		label: i18n.t('rotation_tab.apl.values.target_is_bleed_immune.label'),
+		submenu: ['boss'],
+		shortDescription: i18n.t('rotation_tab.apl.values.target_is_bleed_immune.tooltip'),
+		newValue: APLValueTargetIsBleedImmune.create,
+		fields: [unitFieldConfig('targetUnit', 'targets')],
+	}),
 
 	// Unit
 	unitIsMoving: inputBuilder({
@@ -325,6 +386,13 @@ export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImpl
 		submenu: ['unit'],
 		shortDescription: i18n.t('rotation_tab.apl.values.distance_to_unit.tooltip'),
 		newValue: APLValueUnitDistance.create,
+		fields: [unitFieldConfig('sourceUnit', 'aura_sources')],
+	}),
+	unitMovementSpeed: inputBuilder({
+		label: i18n.t('rotation_tab.apl.values.unit_movement_speed.label'),
+		submenu: ['unit'],
+		shortDescription: i18n.t('rotation_tab.apl.values.unit_movement_speed.tooltip'),
+		newValue: APLValueUnitMovementSpeed.create,
 		fields: [unitFieldConfig('sourceUnit', 'aura_sources')],
 	}),
 
@@ -362,7 +430,7 @@ export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImpl
 			const clss = player.getClass();
 			return !isPrepull && clss !== Class.ClassRogue && clss !== Class.ClassWarrior;
 		},
-		fields: [],
+		fields: [unitFieldConfig('sourceUnit', 'self_and_pets')],
 	}),
 	currentManaPercent: inputBuilder({
 		label: i18n.t('rotation_tab.apl.values.current_mana_percent.label'),
@@ -373,7 +441,7 @@ export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImpl
 			const clss = player.getClass();
 			return !isPrepull && clss !== Class.ClassRogue && clss !== Class.ClassWarrior;
 		},
-		fields: [],
+		fields: [unitFieldConfig('sourceUnit', 'self_and_pets')],
 	}),
 	maxMana: inputBuilder({
 		label: i18n.t('rotation_tab.apl.values.max_mana.label'),
@@ -498,7 +566,7 @@ export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImpl
 		submenu: ['resources', 'eclipse'],
 		shortDescription: i18n.t('rotation_tab.apl.values.solar_energy.tooltip'),
 		newValue: APLValueCurrentSolarEnergy.create,
-		includeIf: (player: Player<any>, isPrepull: boolean) => !isPrepull && player.getSpec() == Spec.SpecBalanceDruid,
+		includeIf: notInSim,
 		fields: [],
 	}),
 	currentLunarEnergy: inputBuilder({
@@ -506,7 +574,7 @@ export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImpl
 		submenu: ['resources', 'eclipse'],
 		shortDescription: i18n.t('rotation_tab.apl.values.lunar_energy.tooltip'),
 		newValue: APLValueCurrentLunarEnergy.create,
-		includeIf: (player: Player<any>, isPrepull: boolean) => !isPrepull && player.getSpec() == Spec.SpecBalanceDruid,
+		includeIf: notInSim,
 		fields: [],
 	}),
 	druidCurrentEclipsePhase: inputBuilder({
@@ -514,7 +582,7 @@ export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImpl
 		submenu: ['resources', 'eclipse'],
 		shortDescription: i18n.t('rotation_tab.apl.values.current_eclipse_phase.tooltip'),
 		newValue: APLValueCurrentEclipsePhase.create,
-		includeIf: (player: Player<any>, isPrepull: boolean) => !isPrepull && player.getSpec() == Spec.SpecBalanceDruid,
+		includeIf: notInSim,
 		fields: [eclipseTypeFieldConfig('eclipsePhase')],
 	}),
 	currentGenericResource: inputBuilder({
@@ -523,7 +591,7 @@ export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImpl
 		shortDescription: i18n.t('rotation_tab.apl.values.generic_resource.tooltip'),
 		newValue: APLValueCurrentGenericResource.create,
 		fields: [],
-		includeIf: (_player: Player<any>, isPrepull: boolean) => !isPrepull,
+		includeIf: notInSim,
 		dynamicStringResolver: (_value: string, _player: Player<any>) => '',
 	}),
 
@@ -551,18 +619,7 @@ export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImpl
 		submenu: ['auto'],
 		shortDescription: i18n.t('rotation_tab.apl.values.auto_swing_time.tooltip'),
 		newValue: APLValueAutoSwingTime.create,
-		includeIf(player: Player<any>, isPrepull: boolean) {
-			const clss = player.getClass();
-			const spec = player.getSpec();
-			return (
-				!isPrepull &&
-				clss !== Class.ClassMage &&
-				clss !== Class.ClassPriest &&
-				clss !== Class.ClassWarlock &&
-				spec !== Spec.SpecBalanceDruid &&
-				spec !== Spec.SpecElementalShaman
-			);
-		},
+		includeIf: includeAutoValue,
 		fields: [autoSwingTypeFieldConfig('autoType')],
 	}),
 	autoTimeToNext: inputBuilder({
@@ -570,18 +627,7 @@ export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImpl
 		submenu: ['auto'],
 		shortDescription: i18n.t('rotation_tab.apl.values.time_to_next_auto.tooltip'),
 		newValue: APLValueAutoTimeToNext.create,
-		includeIf(player: Player<any>, isPrepull: boolean) {
-			const clss = player.getClass();
-			const spec = player.getSpec();
-			return (
-				!isPrepull &&
-				clss !== Class.ClassMage &&
-				clss !== Class.ClassPriest &&
-				clss !== Class.ClassWarlock &&
-				spec !== Spec.SpecBalanceDruid &&
-				spec !== Spec.SpecElementalShaman
-			);
-		},
+		includeIf: includeAutoValue,
 		fields: [autoTypeFieldConfig('autoType')],
 	}),
 	autoTimeSinceLast: inputBuilder({
@@ -589,18 +635,7 @@ export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImpl
 		submenu: ['auto'],
 		shortDescription: i18n.t('rotation_tab.apl.values.time_since_last_auto.tooltip'),
 		newValue: APLValueAutoTimeSinceLast.create,
-		includeIf(player: Player<any>, isPrepull: boolean) {
-			const clss = player.getClass();
-			const spec = player.getSpec();
-			return (
-				!isPrepull &&
-				clss !== Class.ClassMage &&
-				clss !== Class.ClassPriest &&
-				clss !== Class.ClassWarlock &&
-				spec !== Spec.SpecBalanceDruid &&
-				spec !== Spec.SpecElementalShaman
-			);
-		},
+		includeIf: includeAutoValue,
 		fields: [autoTypeFieldConfig('autoType')],
 	}),
 
@@ -627,6 +662,33 @@ export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImpl
 		shortDescription: i18n.t('rotation_tab.apl.values.can_cast.tooltip'),
 		fullDescription: i18n.t('rotation_tab.apl.values.can_cast.full_description'),
 		newValue: APLValueSpellCanCast.create,
+		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
+		fields: [actionIdFieldConfig('spellId', 'castable_spells', '')],
+	}),
+	spellInRange: inputBuilder({
+		label: i18n.t('rotation_tab.apl.values.in_range.label'),
+		submenu: ['spell'],
+		shortDescription: i18n.t('rotation_tab.apl.values.in_range.tooltip'),
+		fullDescription: i18n.t('rotation_tab.apl.values.in_range.full_description'),
+		newValue: APLValueSpellInRange.create,
+		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
+		fields: [actionIdFieldConfig('spellId', 'castable_spells', '')],
+	}),
+	spellIsHitCapped: inputBuilder({
+		label: i18n.t('rotation_tab.apl.values.is_hit_capped.label'),
+		submenu: ['spell'],
+		shortDescription: i18n.t('rotation_tab.apl.values.is_hit_capped.tooltip'),
+		fullDescription: i18n.t('rotation_tab.apl.values.is_hit_capped.full_description'),
+		newValue: APLValueSpellIsHitCapped.create,
+		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
+		fields: [actionIdFieldConfig('spellId', 'castable_spells', '')],
+	}),
+	spellIsExpertiseCapped: inputBuilder({
+		label: i18n.t('rotation_tab.apl.values.is_expertise_capped.label'),
+		submenu: ['spell'],
+		shortDescription: i18n.t('rotation_tab.apl.values.is_expertise_capped.tooltip'),
+		fullDescription: i18n.t('rotation_tab.apl.values.is_expertise_capped.full_description'),
+		newValue: APLValueSpellIsExpertiseCapped.create,
 		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
 		fields: [actionIdFieldConfig('spellId', 'castable_spells', '')],
 	}),
@@ -676,6 +738,14 @@ export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImpl
 		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
 		fields: [actionIdFieldConfig('spellId', 'castable_spells', '')],
 	}),
+	remainingCastTime: inputBuilder({
+		label: i18n.t('rotation_tab.apl.values.remaining_cast_time.label'),
+		submenu: ['spell'],
+		shortDescription: i18n.t('rotation_tab.apl.values.remaining_cast_time.tooltip'),
+		newValue: APLValueRemainingCastTime.create,
+		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
+		fields: [],
+	}),
 	spellIsChanneling: inputBuilder({
 		label: i18n.t('rotation_tab.apl.values.is_channeling.label'),
 		submenu: ['spell'],
@@ -713,7 +783,6 @@ export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImpl
 		submenu: ['spell'],
 		shortDescription: i18n.t('rotation_tab.apl.values.gcd_hasted_duration.tooltip'),
 		newValue: APLValueSpellGCDHastedDuration.create,
-		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
 		fields: [actionIdFieldConfig('spellId', 'castable_spells', '')],
 	}),
 	spellFullCooldown: inputBuilder({
@@ -748,6 +817,14 @@ export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImpl
 		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
 		fields: [actionIdFieldConfig('spellId', 'spells_with_travelTime', '')],
 	}),
+	spellExpectedDpet: inputBuilder({
+		label: i18n.t('rotation_tab.apl.values.spell_expected_dpet.label'),
+		submenu: ['spell'],
+		shortDescription: i18n.t('rotation_tab.apl.values.spell_expected_dpet.tooltip'),
+		newValue: APLValueSpellExpectedDpet.create,
+		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
+		fields: [unitFieldConfig('targetUnit', 'targets'), actionIdFieldConfig('spellId', 'expected_damage_spells', '')],
+	}),
 
 	// Auras
 	auraIsKnown: inputBuilder({
@@ -773,6 +850,22 @@ export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImpl
 		newValue: () => APLValueAuraIsInactive.create({ includeReactionTime: true }),
 		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
 		fields: [unitFieldConfig('sourceUnit', 'aura_sources'), actionIdFieldConfig('auraId', 'auras', 'sourceUnit'), reactionTimeCheckbox()],
+	}),
+	auraIsActiveOnAllTargets: inputBuilder({
+		label: i18n.t('rotation_tab.apl.values.aura_active_on_all_targets.label'),
+		submenu: ['aura'],
+		shortDescription: i18n.t('rotation_tab.apl.values.aura_active_on_all_targets.tooltip'),
+		newValue: () => APLValueAuraIsActiveOnAllTargets.create({ includeReactionTime: true }),
+		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
+		fields: [actionIdFieldConfig('auraId', 'auras', undefined, 'currentTarget'), reactionTimeCheckbox()],
+	}),
+	auraIsActiveOnAnyTarget: inputBuilder({
+		label: i18n.t('rotation_tab.apl.values.aura_active_on_any_target.label'),
+		submenu: ['aura'],
+		shortDescription: i18n.t('rotation_tab.apl.values.aura_active_on_any_target.tooltip'),
+		newValue: () => APLValueAuraIsActiveOnAnyTarget.create({ includeReactionTime: true }),
+		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
+		fields: [actionIdFieldConfig('auraId', 'auras', undefined, 'currentTarget'), reactionTimeCheckbox()],
 	}),
 	auraRemainingTime: inputBuilder({
 		label: i18n.t('rotation_tab.apl.values.aura_remaining_time.label'),
@@ -838,7 +931,6 @@ export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImpl
 		shortDescription: i18n.t('rotation_tab.apl.values.aura_duration.tooltip'),
 		fullDescription: i18n.t('rotation_tab.apl.values.aura_duration.full_description'),
 		newValue: APLValueAuraDuration.create,
-		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
 		fields: [unitFieldConfig('sourceUnit', 'aura_sources'), actionIdFieldConfig('auraId', 'auras', 'sourceUnit')],
 	}),
 
@@ -983,6 +1075,14 @@ export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImpl
 		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
 		fields: [actionIdFieldConfig('spellId', 'dot_spells')],
 	}),
+	dotIsActiveOnAnyTarget: inputBuilder({
+		label: i18n.t('rotation_tab.apl.values.dot_is_active_on_any_target.label'),
+		submenu: ['dot'],
+		shortDescription: i18n.t('rotation_tab.apl.values.dot_is_active_on_any_target.tooltip'),
+		newValue: APLValueDotIsActiveOnAnyTarget.create,
+		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
+		fields: [actionIdFieldConfig('spellId', 'dot_spells')],
+	}),
 	dotRemainingTime: inputBuilder({
 		label: i18n.t('rotation_tab.apl.values.dot_remaining_time.label'),
 		submenu: ['dot'],
@@ -1016,9 +1116,9 @@ export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImpl
 		fields: [unitFieldConfig('targetUnit', 'targets'), actionIdFieldConfig('spellId', 'dot_spells', '')],
 	}),
 	dotBaseDuration: inputBuilder({
-		label: 'Dot Base Duration',
+		label: i18n.t('rotation_tab.apl.values.dot_base_duration.label'),
 		submenu: ['dot'],
-		shortDescription: 'The base duration of the DoT.',
+		shortDescription: i18n.t('rotation_tab.apl.values.dot_base_duration.tooltip'),
 		newValue: APLValueDotBaseDuration.create,
 		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
 		fields: [actionIdFieldConfig('spellId', 'dot_spells', '')],
@@ -1032,17 +1132,17 @@ export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImpl
 		fields: [unitFieldConfig('targetUnit', 'targets'), actionIdFieldConfig('spellId', 'expected_dot_spells', ''), makeUseDotBaseValueCheckbox()],
 	}),
 	dotCritPercentIncrease: inputBuilder({
-		label: 'Dot Crit Chance Increase %',
+		label: i18n.t('rotation_tab.apl.values.dot_crit_percent_increase.label'),
 		submenu: ['dot'],
-		shortDescription: "How much higher a new DoT's Critical Strike Chance would be compared to the old.",
+		shortDescription: i18n.t('rotation_tab.apl.values.dot_crit_percent_increase.tooltip'),
 		newValue: APLValueDotPercentIncrease.create,
-		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
+		includeIf: notInSim,
 		fields: [unitFieldConfig('targetUnit', 'targets'), actionIdFieldConfig('spellId', 'expected_dot_spells', ''), makeUseDotBaseValueCheckbox()],
 	}),
 	dotTickRatePercentIncrease: inputBuilder({
-		label: 'Dot Tick Rate Increase %',
+		label: i18n.t('rotation_tab.apl.values.dot_tick_rate_percent_increase.label'),
 		submenu: ['dot'],
-		shortDescription: 'How much faster a new DoT would tick compared to the old.',
+		shortDescription: i18n.t('rotation_tab.apl.values.dot_tick_rate_percent_increase.tooltip'),
 		newValue: APLValueDotPercentIncrease.create,
 		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
 		fields: [unitFieldConfig('targetUnit', 'targets'), actionIdFieldConfig('spellId', 'expected_dot_spells', ''), makeUseDotBaseValueCheckbox()],
@@ -1102,59 +1202,55 @@ export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImpl
 		submenu: ['tank'],
 		shortDescription: i18n.t('rotation_tab.apl.values.protection_paladin_damage_taken_last_global.tooltip'),
 		newValue: APLValueProtectionPaladinDamageTakenLastGlobal.create,
-		includeIf: (player: Player<any>, isPrepull: boolean) => !isPrepull && player.getSpec() === Spec.SpecProtectionPaladin,
+		includeIf: notInSim,
 		fields: [],
 	}),
 	variableRef: inputBuilder({
-		label: 'Variable Reference',
-		submenu: ['Variables'],
-		shortDescription: 'Reference a named condition variable',
+		label: i18n.t('rotation_tab.apl.values.variable_ref.label'),
+		submenu: ['variables'],
+		shortDescription: i18n.t('rotation_tab.apl.values.variable_ref.tooltip'),
 		newValue: () => ({ name: '' }),
 		fields: [variableNameFieldConfig('name')],
 	}),
 	variablePlaceholder: inputBuilder({
-		label: 'Variable Placeholder',
-		submenu: ['Variables'],
-		shortDescription: 'Placeholder value that gets replaced when group is referenced',
-		fullDescription: `
-			<p>Defines a placeholder value that must be set when this group is referenced. This allows groups to be parameterized.</p>
-			<p>Example: If you add a Variable Placeholder named "replace", then when referencing this group, you must provide a value for "replace".</p>
-		`,
+		label: i18n.t('rotation_tab.apl.values.variable_placeholder.label'),
+		submenu: ['variables'],
+		shortDescription: i18n.t('rotation_tab.apl.values.variable_placeholder.tooltip'),
+		fullDescription: i18n.t('rotation_tab.apl.values.variable_placeholder.full_description'),
 		includeIf: (_player: Player<any>, isPrepull: boolean, isGroup: boolean) => !isPrepull && isGroup, // Only show in groups, not prepull or priority list
 		newValue: () => ({ name: '' }),
 		fields: [
 			placeholderNameFieldConfig('name', {
-				labelTooltip: 'Name of the variable placeholder to expose. This name will be used when referencing the group.',
+				labelTooltip: i18n.t('rotation_tab.apl.values.variable_placeholder.name_tooltip'),
 			}),
 		],
 	}),
 	actionGroupUsed: inputBuilder({
-		label: 'Action Group is used',
-		submenu: ['Variables'],
-		shortDescription:
-			'Returns <b>True</b> if the specified action group is used in the rotation. This allows you to conditionally execute actions based on whether an action group is included in the rotation.',
+		label: i18n.t('rotation_tab.apl.values.action_group_used.label'),
+		submenu: ['variables'],
+		shortDescription: i18n.t('rotation_tab.apl.values.action_group_used.tooltip'),
 		newValue: APLValueActionGroupUsed.create,
 		fields: [groupNameFieldConfig('name')],
 	}),
 	activeItemSwapSet: inputBuilder({
-		label: 'Item Swap',
-		submenu: ['Misc'],
-		shortDescription: 'Returns <b>True</b> if the specified item swap set is currently active.',
+		label: i18n.t('rotation_tab.apl.values.active_item_swap_set.label'),
+		submenu: ['misc'],
+		shortDescription: i18n.t('rotation_tab.apl.values.active_item_swap_set.tooltip'),
 		includeIf: (player: Player<any>, isPrepull: boolean) => !isPrepull && itemSwapEnabledSpecs.includes(player.getSpec()),
 		newValue: APLValueActiveItemSwapSet.create,
 		fields: [itemSwapSetFieldConfig('swapSet')],
 	}),
 	selectedPotion: inputBuilder({
 		label: i18n.t('rotation_tab.apl.values.selected_potion.label'),
-		submenu: ['Misc'],
+		submenu: ['misc'],
 		shortDescription: i18n.t('rotation_tab.apl.values.selected_potion.tooltip'),
 		newValue: APLValueSelectedPotion.create,
 		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
-		fields: [actionIdFieldConfig('potionId', 'potions')],
+		fields: [actionIdFieldConfig('potionId', 'potions'), potionSlotFieldConfig('slot')],
 	}),
 	selectedConjured: inputBuilder({
 		label: i18n.t('rotation_tab.apl.values.selected_conjured.label'),
-		submenu: ['Misc'],
+		submenu: ['misc'],
 		shortDescription: i18n.t('rotation_tab.apl.values.selected_conjured.tooltip'),
 		newValue: APLValueSelectedConjured.create,
 		includeIf: (_: Player<any>, isPrepull: boolean) => !isPrepull,
@@ -1162,7 +1258,7 @@ export const valueKinds: { [f in ValidAPLValueKind]: ValueKindModel<APLValueImpl
 	}),
 	multipleCdUsages: inputBuilder({
 		label: i18n.t('rotation_tab.apl.values.multiple_cd_usages.label'),
-		submenu: ['Misc'],
+		submenu: ['misc'],
 		shortDescription: i18n.t('rotation_tab.apl.values.multiple_cd_usages.tooltip'),
 		newValue: () =>
 			APLValueMultipleCdUsages.create({

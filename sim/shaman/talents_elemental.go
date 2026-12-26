@@ -78,7 +78,7 @@ func (shaman *Shaman) applyElementalDevastation() {
 		Duration: time.Second * 10,
 	}).AttachSpellMod(core.SpellModConfig{
 		Kind:       core.SpellMod_BonusCrit_Percent,
-		FloatValue: 3 * float64(shaman.Talents.ElementalDevastation),
+		FloatValue: shaman.ElementalDevastationCritPercent(),
 		ProcMask:   core.ProcMaskMelee,
 	})
 	shaman.MakeProcTriggerAura(core.ProcTrigger{
@@ -93,6 +93,12 @@ func (shaman *Shaman) applyElementalDevastation() {
 	})
 
 }
+
+// The melee crit Elemental Devastation's buff grants at the talent's rank, 0 without the talent.
+func (shaman *Shaman) ElementalDevastationCritPercent() float64 {
+	return 3 * float64(shaman.Talents.ElementalDevastation)
+}
+
 func (shaman *Shaman) applyElementalFocus() {
 	if !shaman.Talents.ElementalFocus {
 		return
@@ -181,7 +187,7 @@ func (shaman *Shaman) applyElementalMastery() {
 	})
 
 	spell := shaman.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 16166},
+		SpellID:     16166,
 		SpellSchool: core.SpellSchoolNature,
 		DefenseType: core.DefenseTypeMagic,
 		Flags:       core.SpellFlagAPL | core.SpellFlagNoOnCastComplete | SpellFlagInstant,

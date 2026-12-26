@@ -1,27 +1,38 @@
 import {
 	BulkSettings,
+	BulkSimRequest,
 	BulkStatConstraintOp,
 	type ComputeStatsRequest,
 	ErrorOutcome,
 	ErrorOutcomeType,
+	Player as PlayerProto,
 	Raid,
 	RaidSimRequest,
 	RaidSimResult,
+	SimPrecision,
+	StatWeightsResult,
+	StatWeightsTargetMetric,
 } from '@generated/proto/api';
 import { EquipmentSpec, Profession, Stat } from '@generated/proto/common';
 import { SimDatabase } from '@generated/proto/db';
+import { IndividualSimSettings } from '@generated/proto/ui';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Gear } from './proto/gear';
 import { type ReforgeOptimizeConfig, Sim, SimError } from './sim';
+import type { SimSignals } from './sim_signal_manager';
 import type { Env } from './state/env';
+import { encodeLinkHash } from './state/sim_links';
+import { runConcurrentBulkSim } from './wasm';
 
 const mocks = vi.hoisted(() => ({
 	raidSimAsync: vi.fn(),
-	runConcurrentSim: vi.fn(),
+	runFixedSim: vi.fn(),
+	runPrecisionTargetSim: vi.fn(),
 	isWasm: vi.fn(() => Promise.resolve(false)),
 	getNumWorkers: vi.fn(() => 1),
 	computeStats: vi.fn(() => new Promise(() => {})),
+	statWeightsAsync: vi.fn(),
 	reforgeOptimizeAsync: vi.fn(),
 	loadLeftoversIfNecessary: vi.fn(),
 }));
@@ -34,14 +45,16 @@ vi.mock('./workers/worker_pool', () => ({
 		isWasm = mocks.isWasm;
 		raidSimAsync = mocks.raidSimAsync;
 		computeStats = mocks.computeStats;
+		statWeightsAsync = mocks.statWeightsAsync;
 		reforgeOptimizeAsync = mocks.reforgeOptimizeAsync;
 	},
 }));
 
 vi.mock('./wasm', () => ({
 	runConcurrentBulkSim: vi.fn(),
-	runConcurrentSim: mocks.runConcurrentSim,
 	runConcurrentStatWeights: vi.fn(),
+	runFixedSim: mocks.runFixedSim,
+	runPrecisionTargetSim: mocks.runPrecisionTargetSim,
 }));
 
 vi.mock('./proto/database', async importActual => ({
@@ -58,9 +71,9 @@ vi.mock('./state/reforge_request', async importActual => ({
 	makeReforgeConfigRequestFields: () => ({}),
 }));
 
-const makeEnv = (): Env => ({
+const makeEnv = (hash = ''): Env => ({
 	storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
-	location: { hash: '', search: '', href: 'http://localhost/', hostname: 'localhost', setHash: () => {} },
+	location: { hash, search: '', href: 'http://localhost/', hostname: 'localhost', setHash: () => {} },
 	hardwareConcurrency: 1,
 	onPageHide: () => () => {},
 });
@@ -97,29 +110,118 @@ const makeSim = ({ iterations = 100, profession = Profession.ProfessionUnknown, 
 	return sim;
 };
 
+describe('Sim worker count', () => {
+	const makeSimWith = (hardwareConcurrency: number, stored: string | null = null) =>
+		new Sim({
+			env: { ...makeEnv(), hardwareConcurrency, storage: { getItem: () => stored, setItem: () => {}, removeItem: () => {} } },
+			storedItems: EquipmentSpec.create(),
+		});
+
+	it.each([
+		[1, 0],
+		[2, 2],
+		[3, 3],
+		[4, 4],
+		[8, 4],
+		[12, 6],
+		[20, 10],
+		[32, 16],
+		[64, 16],
+	])('starts a profile with %i logical cores at %i workers', (cores, workers) => {
+		expect(makeSimWith(cores).getWasmConcurrency()).toBe(workers);
+	});
+
+	it('keeps a stored count', () => {
+		expect(makeSimWith(20, '2').getWasmConcurrency()).toBe(2);
+	});
+});
+
+describe('Sim.statWeights', () => {
+	const player = {
+		getParty: () => ({ getBuffs: () => undefined }),
+		getRaidIndex: () => 0,
+		toProto: () => PlayerProto.create(),
+	} as never;
+
+	const requestFor = async (options?: Parameters<Sim['statWeights']>[5]) => {
+		const sim = makeSim();
+		// The count is the saved one with power tools on, which show it in the EP dialog.
+		sim.setShowPowerTools(true);
+		sim.setIterations(4321);
+		mocks.statWeightsAsync.mockReset().mockResolvedValue(StatWeightsResult.create());
+		await sim.statWeights(player, [Stat.StatAgility], [], Stat.StatStrength, vi.fn(), options);
+		return mocks.statWeightsAsync.mock.calls[0][0];
+	};
+
+	// The count the EP dialog shows as its empty Iterations field's placeholder.
+	it("runs the sim's own count with no options, with no target, and divides HPS by the EP reference", async () => {
+		const request = await requestFor();
+		expect(request.simOptions.iterations).toBe(4321);
+		expect(request.target).toBeUndefined();
+		expect(request.hpsReferenceStat).toBe(Stat.StatStrength);
+	});
+
+	it('runs the default count with power tools off, whatever count is saved', async () => {
+		const sim = makeSim();
+		sim.setShowPowerTools(false);
+		sim.setIterations(4321);
+		mocks.statWeightsAsync.mockReset().mockResolvedValue(StatWeightsResult.create());
+		await sim.statWeights(player, [Stat.StatAgility], [], Stat.StatStrength, vi.fn());
+		expect(mocks.statWeightsAsync.mock.calls[0][0].simOptions.iterations).toBe(12500);
+	});
+
+	it('runs a given count', async () => {
+		expect((await requestFor({ iterations: 4000 })).simOptions.iterations).toBe(4000);
+	});
+
+	it('sends a target with its cap and metrics, and a given HPS reference', async () => {
+		const request = await requestFor({
+			targetEpCi: 0.05,
+			maxIterationMultiplier: 8,
+			targetMetrics: [StatWeightsTargetMetric.StatWeightsTargetMetricDps],
+			hpsReferenceStat: Stat.StatHealingPower,
+		});
+		expect(request.target).toEqual({ epCi: 0.05, maxIterationMultiplier: 8, metrics: [StatWeightsTargetMetric.StatWeightsTargetMetricDps] });
+		expect(request.hpsReferenceStat).toBe(Stat.StatHealingPower);
+	});
+});
+
 // The settings load is the first callback of `waitForInit`, and it saves what it finds.
 describe('Sim.waitForInit', () => {
-	it('settles once the database holds the stored items', async () => {
+	it('settles once the database holds the stored items and those of the link', async () => {
 		let settle!: () => void;
 		mocks.loadLeftoversIfNecessary.mockReset().mockReturnValue(new Promise<void>(resolve => (settle = resolve)));
-		const storedItems = EquipmentSpec.create({ items: [{ id: 5 }] });
+		const link = IndividualSimSettings.create({ player: { equipment: { items: [{ id: 6 }] }, itemSwap: { items: [{ id: 7 }] } } });
+		const hash = '#' + (await encodeLinkHash(IndividualSimSettings.toBinary(link)));
 		const ready = vi.fn();
 
-		const init = new Sim({ env: makeEnv(), storedItems }).waitForInit().then(ready);
+		const init = new Sim({ env: makeEnv(hash), storedItems: EquipmentSpec.create({ items: [{ id: 5 }] }) }).waitForInit().then(ready);
+		await vi.waitFor(() => expect(mocks.loadLeftoversIfNecessary).toHaveBeenCalled());
+		expect(mocks.loadLeftoversIfNecessary.mock.calls[0][0].items.map((item: { id: number }) => item.id)).toEqual([5, 6, 7]);
 		await new Promise(resolve => setTimeout(resolve));
-		expect(mocks.loadLeftoversIfNecessary).toHaveBeenCalledWith(storedItems);
 		expect(ready).not.toHaveBeenCalled();
 
 		settle();
 		await init;
 		expect(ready).toHaveBeenCalled();
 	});
+
+	it('loads the stored items under a link that does not decode', async () => {
+		vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const storedItems = EquipmentSpec.create({ items: [{ id: 5 }] });
+		mocks.loadLeftoversIfNecessary.mockReset().mockResolvedValue(undefined);
+
+		await new Sim({ env: makeEnv('#not a link'), storedItems }).waitForInit();
+
+		expect(mocks.loadLeftoversIfNecessary).toHaveBeenCalledWith(storedItems);
+	});
 });
 
 describe('Sim.runSim', () => {
 	beforeEach(() => {
 		mocks.raidSimAsync.mockReset().mockResolvedValue(RaidSimResult.create());
-		mocks.runConcurrentSim.mockReset().mockResolvedValue(RaidSimResult.create());
+		mocks.runFixedSim.mockReset().mockResolvedValue(RaidSimResult.create());
+		mocks.runPrecisionTargetSim.mockReset().mockResolvedValue(RaidSimResult.create());
 	});
 
 	it('rejects before registering anything when the raid is empty', async () => {
@@ -200,6 +302,16 @@ describe('Sim.runSim', () => {
 		expect(runningSignals(sim).size).toBe(0);
 	});
 
+	it('returns an aborted outcome when the worker crashes on a run the user has stopped', async () => {
+		const sim = makeSim();
+		mocks.raidSimAsync.mockImplementation(async (_request, _onProgress, signals: SimSignals) => {
+			await signals.abort.trigger();
+			throw new Error('null function');
+		});
+
+		await expect(sim.runSim()).resolves.toEqual(ErrorOutcome.create({ type: ErrorOutcomeType.ErrorOutcomeAborted }));
+	});
+
 	it('still throws a SimError for a real error outcome', async () => {
 		const sim = makeSim();
 		mocks.raidSimAsync.mockResolvedValue(
@@ -210,22 +322,42 @@ describe('Sim.runSim', () => {
 		expect(runningSignals(sim).size).toBe(0);
 	});
 
-	it('does not split a single iteration across workers even with wasm concurrency available', async () => {
-		const sim = makeSim({ iterations: 1, concurrent: true });
+	it('runs a count of one block or less on one worker even with wasm concurrency available', async () => {
+		for (const iterations of [1, 100]) {
+			mocks.raidSimAsync.mockClear();
+			const sim = makeSim({ iterations, concurrent: true });
 
-		await sim.runSim({ singleIteration: true, raw: true });
+			await sim.runSim({ raw: true });
 
-		expect(mocks.raidSimAsync).toHaveBeenCalledTimes(1);
-		expect(mocks.runConcurrentSim).not.toHaveBeenCalled();
+			expect(mocks.raidSimAsync).toHaveBeenCalledTimes(1);
+		}
+		expect(mocks.runFixedSim).not.toHaveBeenCalled();
 	});
 
-	it('splits a multi-iteration run when wasm concurrency is available', async () => {
-		const sim = makeSim({ iterations: 100, concurrent: true });
+	it('runs a count past one block in blocks across workers when wasm concurrency is available', async () => {
+		const sim = makeSim({ iterations: 101, concurrent: true });
 
 		await sim.runSim({ raw: true });
 
-		expect(mocks.runConcurrentSim).toHaveBeenCalledTimes(1);
+		expect(mocks.runFixedSim).toHaveBeenCalledTimes(1);
 		expect(mocks.raidSimAsync).not.toHaveBeenCalled();
+	});
+
+	it('runs Target ± across workers with wasm concurrency and on one worker without it', async () => {
+		const precise = () => {
+			const request = makeRequest(0);
+			request.simOptions!.precision = SimPrecision.create({ targetErrorPct: 0.1 });
+			return request;
+		};
+		const concurrent = makeSim({ concurrent: true });
+		vi.spyOn(concurrent, 'makeRaidSimRequest').mockImplementation(precise);
+		await concurrent.runSim({ precision: true, raw: true });
+		expect([mocks.runPrecisionTargetSim.mock.calls.length, mocks.raidSimAsync.mock.calls.length]).toEqual([1, 0]);
+
+		const single = makeSim();
+		vi.spyOn(single, 'makeRaidSimRequest').mockImplementation(precise);
+		await single.runSim({ precision: true, raw: true });
+		expect([mocks.runPrecisionTargetSim.mock.calls.length, mocks.raidSimAsync.mock.calls.length]).toEqual([1, 1]);
 	});
 
 	it('passes a no-op progress callback through when the option is omitted', async () => {
@@ -416,5 +548,36 @@ describe('Sim.runBulkSim content seed', () => {
 		const stricter = BulkSettings.clone(constraintsOnly);
 		stricter.statConstraints[0].value = 175;
 		expect(await seedFor(3, constraintsOnly)).not.toBe(await seedFor(3, stricter));
+	});
+});
+
+describe('Sim.runBulkSim top results', () => {
+	const makeBulkGear = () =>
+		({
+			withoutEnchanting: () => makeBulkGear(),
+			asSpec: () => EquipmentSpec.create(),
+			asArray: () => [],
+		}) as unknown as Gear;
+
+	const requestFor = async (overrides?: { topResults?: number }) => {
+		const sim = makeSim();
+		mocks.isWasm.mockResolvedValue(true);
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		vi.spyOn(sim.raid, 'getActivePlayers').mockReturnValue([{ getGear: makeBulkGear }] as any);
+
+		const run = vi.mocked(runConcurrentBulkSim);
+		run.mockClear();
+		await sim.runBulkSim([makeBulkGear(), makeBulkGear()], () => {}, undefined, undefined, undefined, undefined, overrides).catch(() => {});
+		return run.mock.calls[0]?.[0] as BulkSimRequest | undefined;
+	};
+
+	it.each([
+		[undefined, 0, false],
+		[12, 12, false],
+		[0, 0, true],
+	])('sends top results %s as %s, all results %s', async (topResults, sent, all) => {
+		const request = await requestFor(topResults === undefined ? undefined : { topResults });
+		expect(request?.topResults).toBe(sent);
+		expect(request?.allResults).toBe(all);
 	});
 });

@@ -1,14 +1,10 @@
+import type { ChoiceFieldConfig } from '@features/inputs/components/ConnectedChoiceField';
+import type { NumberFieldConfig } from '@features/inputs/components/ConnectedTextField';
 import i18n from '@i18n/config';
-import type { Player } from '@sim/player/player';
 import type { Encounter } from '@sim/raid/encounter';
 import type { Raid } from '@sim/raid/raid';
-import type { EnumPickerConfig } from '@ui-kit/EnumPicker/types';
-import type { NumberPickerConfig } from '@ui-kit/NumberPicker/types';
 
 import { trackEvent } from '../../../../../tracking/utils';
-
-// Every field here is off limits while the encounter runs to a health target rather than a clock.
-const whileTimed = (encounter: Encounter) => () => !encounter.getUseHealth();
 
 interface Field {
 	id: string;
@@ -19,7 +15,7 @@ interface Field {
 	set: (encounter: Encounter, value: number) => void;
 }
 
-const field = (encounter: Encounter, spec: Field): NumberPickerConfig<Encounter> => ({
+const field = (spec: Field): NumberFieldConfig<Encounter> => ({
 	id: spec.id,
 	label: i18n.t(`settings_tab.encounter.${spec.key}.label`),
 	labelTooltip: i18n.t(`settings_tab.encounter.${spec.key}.tooltip`),
@@ -29,10 +25,9 @@ const field = (encounter: Encounter, spec: Field): NumberPickerConfig<Encounter>
 		trackEvent({ action: 'settings', category: spec.category, label: spec.label, value: newValue });
 		spec.set(subject, newValue);
 	},
-	enableWhen: whileTimed(encounter),
 });
 
-export const durationConfigs = (encounter: Encounter): Array<NumberPickerConfig<Encounter>> =>
+export const durationConfigs = (): Array<NumberFieldConfig<Encounter>> =>
 	(
 		[
 			{ id: 'encounter-duration', key: 'duration', label: 'duration', category: 'duration', get: e => e.getDuration(), set: (e, v) => e.setDuration(v) },
@@ -45,7 +40,7 @@ export const durationConfigs = (encounter: Encounter): Array<NumberPickerConfig<
 				set: (e, v) => e.setDurationVariation(v),
 			},
 		] satisfies Array<Field>
-	).map(spec => field(encounter, spec));
+	).map(field);
 
 // Stored as a proportion, shown as a percentage.
 const EXECUTE_BANDS: Array<Field> = [
@@ -58,14 +53,6 @@ const EXECUTE_BANDS: Array<Field> = [
 		set: (e: Encounter, v: number) => e.setExecuteProportion20(v / 100),
 	},
 	{
-		id: 'encounter-execute-proportion-25',
-		key: 'execute_duration_25',
-		label: 'execute_25',
-		category: 'execute',
-		get: (e: Encounter) => e.getExecuteProportion25() * 100,
-		set: (e: Encounter, v: number) => e.setExecuteProportion25(v / 100),
-	},
-	{
 		id: 'encounter-execute-proportion-35',
 		key: 'execute_duration_35',
 		label: 'execute_35',
@@ -73,37 +60,20 @@ const EXECUTE_BANDS: Array<Field> = [
 		get: (e: Encounter) => e.getExecuteProportion35() * 100,
 		set: (e: Encounter, v: number) => e.setExecuteProportion35(v / 100),
 	},
-	{
-		id: 'encounter-execute-proportion-45',
-		key: 'execute_duration_45',
-		label: 'execute_45',
-		category: 'execute',
-		get: (e: Encounter) => e.getExecuteProportion45() * 100,
-		set: (e: Encounter, v: number) => e.setExecuteProportion45(v / 100),
-	},
-	{
-		id: 'encounter-execute-proportion-90',
-		key: 'duration_below_high_hp',
-		label: 'execute_90',
-		category: 'execute',
-		get: (e: Encounter) => e.getExecuteProportion90() * 100,
-		set: (e: Encounter, v: number) => e.setExecuteProportion90(v / 100),
-	},
 ];
 
-export const executeConfigs = (encounter: Encounter): Array<NumberPickerConfig<Encounter>> => EXECUTE_BANDS.map(band => field(encounter, band));
+export const executeConfigs = (): Array<NumberFieldConfig<Encounter>> => EXECUTE_BANDS.map(field);
 
-export const numAlliesConfig = (player: Player<any>): NumberPickerConfig<Raid> => ({
+export const numAlliesConfig = (): NumberFieldConfig<Raid> => ({
 	id: 'encounter-num-allies',
 	label: i18n.t('settings_tab.encounter.num_allies.label'),
 	labelTooltip: i18n.t('settings_tab.encounter.num_allies.tooltip'),
-	storeField: ['raid:targetDummies', 'itemSwap'],
+	storeField: 'raid:targetDummies',
 	getValue: (raid: Raid) => raid.getTargetDummies(),
 	setValue: (raid: Raid, newValue: number) => raid.setTargetDummies(newValue),
-	showWhen: () => player.shouldEnableTargetDummies(),
 });
 
-export const minBaseDamageConfig = (): NumberPickerConfig<Encounter> => ({
+export const minBaseDamageConfig = (): NumberFieldConfig<Encounter> => ({
 	id: 'encounter-min-base-damage',
 	label: i18n.t('settings_tab.encounter.min_base_damage.label'),
 	labelTooltip: i18n.t('settings_tab.encounter.min_base_damage.tooltip'),
@@ -115,16 +85,20 @@ export const minBaseDamageConfig = (): NumberPickerConfig<Encounter> => ({
 		}),
 });
 
-export const presetEncounterConfig = (encounter: Encounter): EnumPickerConfig<Encounter> => {
+export const presetEncounterConfig = (encounter: Encounter): ChoiceFieldConfig<Encounter> => {
 	const presets = encounter.sim.db.getAllPresetEncounters();
 	return {
 		id: 'encounter-preset-encouter',
 		label: i18n.t('settings_tab.encounter.encounter_preset.label'),
+		extraClassNames: ['w-full'],
 		values: [{ name: i18n.t('common.custom'), value: -1 }, ...presets.map((preset, index) => ({ name: preset.path, value: index }))],
 		storeField: 'encounter:*',
 		getValue: (subject: Encounter) => presets.findIndex(preset => subject.matchesPreset(preset)),
 		setValue: (subject: Encounter, newValue: number) => {
-			if (newValue !== -1) subject.applyPreset(presets[newValue]);
+			if (newValue === -1) return;
+			const preset = presets[newValue];
+			trackEvent({ action: 'settings', category: 'encounter', label: 'preset', value: preset.path });
+			subject.applyPreset(preset);
 		},
 	};
 };

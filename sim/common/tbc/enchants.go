@@ -137,7 +137,7 @@ func init() {
 		})
 
 		dfSpell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{SpellID: 46579},
+			SpellID:     46579,
 			SpellSchool: core.SpellSchoolFrost,
 			DefenseType: core.DefenseTypeMagic,
 			Flags:       core.SpellFlagNoOnCastComplete | core.SpellFlagPassiveSpell | core.SpellFlagProc,
@@ -212,6 +212,70 @@ func init() {
 	core.NewEnchantEffect(2724, func(agent core.Agent) {
 		character := agent.GetCharacter()
 		character.AddStat(stats.RangedCritPercent, 28.0/core.PhysicalCritRatingPerCritPercent)
+	})
+
+	// Enchant Weapon - Minor Beastslayer / Lesser Beastslayer / Lesser Elemental Slayer
+	// EffectIDs 249, 853, 854: the equip spells 7784, 13650 and 13651, aura 59 (damage done against the
+	// creature types of the misc mask) at BasePoints + 1. That flat damage reaches weapon hits and spells
+	// alike, so it is versus PhysicalDamage and SpellDamage, on every item carrying the enchant.
+	// After WoWSims Forever #1038 9e2b29d2d1, which registers them from its spell store.
+	for _, slayer := range []struct {
+		effectID, spellID int32
+		damage            float64
+		mobType           proto.MobType
+	}{
+		{249, 7784, 2, proto.MobType_MobTypeBeast},
+		{853, 13650, 6, proto.MobType_MobTypeBeast},
+		{854, 13651, 6, proto.MobType_MobTypeElemental},
+	} {
+		core.NewEnchantMobTypeStats(slayer.effectID, core.ActionID{SpellID: slayer.spellID},
+			stats.Stats{stats.PhysicalDamage: slayer.damage, stats.SpellDamage: slayer.damage}, slayer.mobType)
+	}
+
+	// Enchant Weapon - Demonslaying
+	// EffectID: 912, Proc SpellID: 13907 Smite Demon, 75 to 125 Holy damage (BasePoints 74, DieSides 51)
+	// and a 5 s stun, which only a Demon can take (TargetCreatureType 4): a hit on anything else rolls
+	// nothing. The enchantment states no chance; it procs about once a minute (PPM measurement in EV-0029).
+	// The stun is left out: bosses ignore it.
+	// After Forever's registration of 912 (shared.NewSpellDataDamageProc).
+	core.NewEnchantEffect(912, func(agent core.Agent) {
+		character := agent.GetCharacter()
+		actionID := core.ActionID{SpellID: 13907}
+		demons := core.VersusTargets{MobTypes: []proto.MobType{proto.MobType_MobTypeDemon}}
+
+		smiteDemon := character.RegisterSpell(core.SpellConfig{
+			ActionID:    actionID,
+			SpellSchool: core.SpellSchoolHoly,
+			DefenseType: core.DefenseTypeMagic,
+			Flags:       core.SpellFlagNoOnCastComplete | core.SpellFlagPassiveSpell | core.SpellFlagProc, // 13907 lacks Not a Proc.
+			ProcMask:    core.ProcMaskSpellDamage,
+
+			DamageMultiplier: 1,
+			ThreatMultiplier: 1,
+			VersusProc:       character.RegisterVersusProc(actionID, demons),
+
+			ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+				spell.CalcAndDealDamage(sim, target, sim.Roll(75, 125), spell.OutcomeMagicHitAndCrit)
+			},
+		})
+
+		aura := character.MakeProcTriggerAura(core.ProcTrigger{
+			Name:         "Enchant Weapon - Demonslaying",
+			ActionID:     actionID,
+			Callback:     core.CallbackOnSpellHitDealt,
+			Outcome:      core.OutcomeLanded,
+			IsWeaponProc: true,
+			DPM:          character.NewDynamicLegacyProcForEnchant(912, 1.0, 0),
+			// As shared.NewProcDamageEffect's damage procs.
+			TriggerImmediately: true,
+			ExtraCondition: func(_ *core.Simulation, _ *core.Spell, result *core.SpellResult) bool {
+				return demons.Matches(result.Target)
+			},
+			Handler: func(sim *core.Simulation, _ *core.Spell, result *core.SpellResult) {
+				smiteDemon.Cast(sim, result.Target)
+			},
+		})
+		character.ItemSwap.RegisterEnchantProc(912, aura)
 	})
 
 	movementSpeedEnchants := []int32{

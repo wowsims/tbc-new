@@ -12,6 +12,7 @@ import { StrictMode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 
+import { loadPageFile } from './load_page_file';
 import { SimApp } from './SimApp';
 
 const modules = import.meta.glob<{ default: SpecDefinition<any> }>('../specs/*/*/spec.{ts,tsx}');
@@ -35,7 +36,8 @@ void (async () => {
 		throw new Error(`No spec module for ${location.pathname} (looked for ${key}.ts(x)).`);
 	}
 
-	const def = (await loadSpec()).default;
+	const def = (await loadPageFile(loadSpec))?.default;
+	if (!def) return;
 
 	// `new Player()` resolves the spec's config out of the registry in its constructor, so the definition has to be registered before the player is built.
 	registerSpecConfig(def.spec, def);
@@ -44,11 +46,8 @@ void (async () => {
 	const sim = new Sim({ env: browserEnv, storedItems: storedItems(browserEnv, playerSpec) });
 	sim.runs.setFlush(flushSync);
 	const player = new Player(playerSpec, sim);
-	// Opt-in per spec, not inferred. Upstream derives this from isTankSpec ||
-	// isHealingSpec; in TBC exactly four specs enable it -- feralbear, holy and
-	// protection paladin, and protection warrior -- and notably neither restoration
-	// spec does, so the heuristic would hand them a computed healing model the
-	// pre-port UI never gave them.
+	// Opt-in per spec, not inferred from isTankSpec || isHealingSpec: neither restoration
+	// spec enables it, so that heuristic would hand them a computed healing model.
 	if (def.enableHealing) player.enableHealing();
 
 	sim.raid.setPlayer(0, player);

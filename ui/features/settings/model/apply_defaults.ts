@@ -1,6 +1,7 @@
 import { APLRotation, APLRotation_Type as APLRotationType } from '@generated/proto/apl';
 import { Cooldowns, ItemSwap, Profession, type Spec } from '@generated/proto/common';
 import type { Player } from '@sim/player/player';
+import type { StatSweepSettings } from '@sim/settings/stat_sweep_settings';
 import type { StatWeightActionSettings } from '@sim/settings/stat_weight_settings';
 import type { IndividualSimHost } from '@sim/sim_host';
 import type { IndividualSimUIConfig } from '@sim/spec_config';
@@ -8,7 +9,10 @@ import { batch } from '@sim/state/batch';
 
 import { applyBuild } from './apply_build';
 
-export type DefaultsHost<SpecType extends Spec> = IndividualSimHost<SpecType> & { readonly statWeightActionSettings: StatWeightActionSettings };
+export type DefaultsHost<SpecType extends Spec> = IndividualSimHost<SpecType> & {
+	readonly statWeightActionSettings: StatWeightActionSettings;
+	readonly statSweepSettings: StatSweepSettings;
+};
 
 export function applyDefaultRotation<SpecType extends Spec>(player: Player<SpecType>, config: IndividualSimUIConfig<SpecType>) {
 	batch(() => {
@@ -63,6 +67,9 @@ export function applyIndividualDefaults<SpecType extends Spec>(host: DefaultsHos
 		player.applySharedDefaults();
 		player.setRace(config.defaults.other?.race || player.getPlayerClass().races[0]);
 		player.setGear(sim.db.lookupEquipmentSpec(config.defaults.gear));
+		if (config.defaults.itemSwap) {
+			player.itemSwapSettings.setItemSwapSettings(true, sim.db.lookupItemSwap(config.defaults.itemSwap || ItemSwap.create()));
+		}
 		player.setConsumes(config.defaults.consumables);
 		applyDefaultRotation(player, config);
 		player.setTalentsString(config.defaults.talents.talentsString);
@@ -74,9 +81,6 @@ export function applyIndividualDefaults<SpecType extends Spec>(host: DefaultsHos
 		// Tank specs can name their own EP reference stat; without this the dialog
 		// falls back to StatArmor for every one of them.
 		player.setRefStat('tankRefStat', config.tankRefStat);
-		if (config.defaults.itemSwap) {
-			player.itemSwapSettings.setItemSwapSettings(true, sim.db.lookupItemSwap(config.defaults.itemSwap || ItemSwap.create()));
-		}
 
 		const defaultRatios = player.getDefaultEpRatios(tankSpec, healingSpec);
 		player.setEpRatios(defaultRatios);
@@ -105,7 +109,6 @@ export function applyIndividualDefaults<SpecType extends Spec>(host: DefaultsHos
 		} else {
 			sim.encounter.applyDefaults();
 		}
-		sim.encounter.setExecuteProportion90(config.defaults.other?.highHpThreshold || 0.9);
 		if (config.defaults.other?.healingModel) {
 			player.setHealingModel(config.defaults.other.healingModel);
 		}
@@ -123,6 +126,7 @@ export function applyIndividualDefaults<SpecType extends Spec>(host: DefaultsHos
 		}
 
 		host.statWeightActionSettings.applyDefaults();
+		host.statSweepSettings.applyDefaults();
 
 		if (config.defaultBuild) {
 			applyBuild(config.defaultBuild, host);

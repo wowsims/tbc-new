@@ -1,5 +1,5 @@
-import { BulkSimRequest, BulkSimStage, ComputeStatsRequest, ErrorOutcome, ErrorOutcomeType, Raid } from '@generated/proto/api';
-import { Class, ConsumesSpec, Debuffs, Stat, UnitStats } from '@generated/proto/common';
+import { BulkRankingStep, BulkSimRequest, ComputeStatsRequest, ErrorOutcome, ErrorOutcomeType, Raid } from '@generated/proto/api';
+import { Class, ConsumesSpec, Debuffs, EquipmentSpec, Stat, UnitStats } from '@generated/proto/common';
 import { queue } from 'async';
 
 import { finalStatsPassConstraints } from '../../bulk/stat_constraints';
@@ -8,11 +8,16 @@ import { Database } from '../../proto/database';
 import { Stats } from '../../proto/stats';
 import { SimSignals } from '../../sim_signal_manager';
 import { WorkerPool, WorkerProgressCallback } from '../../workers/worker_pool';
-import { makeBulkSimStageProgressEmitter } from './progress';
-import { bulkSimCandidateEquipment, ConcurrentBulkSimCandidate } from './types';
+import { bulkSimCandidateEquipment } from './candidate_equipment';
+import { makeBulkSimStepProgressEmitter } from './step_progress';
+
+export type ConcurrentBulkSimCandidate = {
+	index: number;
+	gear: EquipmentSpec;
+};
 
 // Stat constraints (BulkSettings.stat_constraints) drop candidates whose final stats fail
-// any constraint, after gem optimization and before the staged sims. Final stats are the
+// any constraint, after gem optimization and before the ranking. Final stats are the
 // ones the character sheet shows, so a surviving candidate displays matching numbers once
 // equipped. Mirrors sim/core/bulk/constraints.go.
 
@@ -45,7 +50,7 @@ const makeComputeStatsRequestForCandidate = (
 
 // Keeps the candidates whose final stats satisfy every constraint, in order. With no
 // constraints every candidate survives without any stats being computed. Progress is
-// reported as the constraints stage; an abort or the first stats error ends the check.
+// reported as the constraints step; an abort or the first stats error ends the check.
 export const filterBulkSimCandidatesByConstraints = async (
 	request: BulkSimRequest,
 	candidates: ConcurrentBulkSimCandidate[],
@@ -56,8 +61,8 @@ export const filterBulkSimCandidatesByConstraints = async (
 	const constraints = request.bulkSettings?.statConstraints ?? [];
 	if (!constraints.length || !candidates.length) return { candidates, skipped: 0 };
 
-	const emitter = makeBulkSimStageProgressEmitter(onProgress, BulkSimStage.BulkSimStageConstraints, candidates.length, 0);
-	emitter.report(0, 0, 0);
+	const emitter = makeBulkSimStepProgressEmitter(onProgress, BulkRankingStep.BulkRankingStepConstraints, candidates.length, 0);
+	emitter.report(0, 0);
 
 	const scratch = ComputeStatsRequest.create({
 		raid: Raid.clone(request.baseRequest!.raid!),
@@ -71,7 +76,7 @@ export const filterBulkSimCandidatesByConstraints = async (
 	const passes = new Array<boolean>(candidates.length).fill(false);
 	let completed = 0;
 	let error: ErrorOutcome | undefined;
-	// Same worker-saturating queue the candidate batch and the gem pre-pass use.
+	// Same worker-saturating queue the gem pre-pass uses.
 	const statsQueue = queue<{ candidate: ConcurrentBulkSimCandidate; idx: number }, Error>(
 		async ({ candidate, idx }) => {
 			if (error || signals.abort.isTriggered()) return;
@@ -91,7 +96,7 @@ export const filterBulkSimCandidatesByConstraints = async (
 			const sheetStats = Stats.fromProto(finalStats).add(characterSheetDebuffStats(debuffs, exposeWeaknessAgility)).toProto();
 			passes[idx] = finalStatsPassConstraints(constraints, sheetStats);
 			completed++;
-			emitter.report(completed, 0, 0);
+			emitter.report(completed, 0);
 		},
 		Math.max(1, Math.min(workerPool.getNumWorkers(), candidates.length)),
 	);

@@ -18,11 +18,10 @@ describe('NameDisplay', () => {
 		expect(onRename).toHaveBeenCalledTimes(1);
 	});
 
-	it('renders the pencil icon as fas fa-pencil-alt', () => {
+	it('renders the solid pencil icon', () => {
 		render(<NameDisplay name="My Group" onRename={() => {}} />);
 
-		const icon = screen.getByRole('button').querySelector('i');
-		expect(icon?.classList.contains('fas')).toBe(true);
-		expect(icon?.classList.contains('fa-pencil-alt')).toBe(true);
+		const icon = screen.getByRole('button').querySelector('svg');
+		expect(icon?.dataset).toMatchObject({ icon: 'pencil', prefix: 'fas' });
 	});
 });

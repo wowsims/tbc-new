@@ -1,7 +1,3 @@
-import { Drums, Race, Stat } from '@generated/proto/common';
-import { Player } from '@sim/player/player';
-import { ActionId } from '@sim/proto/action_id';
-import { Party } from '@sim/raid/party';
 import {
 	makeBooleanDebuffInput,
 	makeBooleanIndividualBuffInput,
@@ -15,11 +11,16 @@ import {
 	makeTristateIndividualBuffInput,
 	makeTristatePartyBuffInput,
 	makeTristateRaidBuffInput,
-} from '@ui-kit/icon_inputs';
-import * as InputHelpers from '@ui-kit/input_helpers';
+} from '@features/inputs/icon_inputs';
+import * as InputHelpers from '@features/inputs/input_helpers';
+import { Drums, Race, Stat } from '@generated/proto/common';
+import i18n from '@i18n/config';
+import { Player } from '@sim/player/player';
+import { ActionId } from '@sim/proto/action_id';
+import { Party } from '@sim/raid/party';
 
 import { DRUMS_CONFIG } from './consumables';
-import { IconPickerStatOption, RenderableStatOptions } from './stat_options';
+import { RenderableStatOptions, statOptionGroup } from './stat_options';
 
 ///////////////////////////////////////////////////////////////////////////
 //                                 RAID BUFFS
@@ -126,13 +127,13 @@ export const ShadowResistanceAura = makeBooleanPartyBuffInput({
 export const DraeneiRacialCaster = makeBooleanPartyBuffInput({
 	actionId: ActionId.fromSpellId(28878),
 	fieldName: 'draeneiRacialCaster',
-	label: 'Inspiring Presense - Caster',
+	label: 'Inspiring Presence - Caster',
 	showWhen: (party: Party) => [Race.RaceDraenei, Race.RaceDwarf, Race.RaceGnome, Race.RaceHuman, Race.RaceNightElf].includes(party.getPlayer(0)!.getRace()),
 });
 export const DraeneiRacialMelee = makeBooleanPartyBuffInput({
 	actionId: ActionId.fromSpellId(6562),
 	fieldName: 'draeneiRacialMelee',
-	label: 'Inspiring Presense - Melee',
+	label: 'Heroic Presence - Melee',
 	showWhen: (party: Party) => [Race.RaceDraenei, Race.RaceDwarf, Race.RaceGnome, Race.RaceHuman, Race.RaceNightElf].includes(party.getPlayer(0)!.getRace()),
 });
 export const EyeOfTheNight = makeBooleanPartyBuffInput({ actionId: ActionId.fromSpellId(31033), fieldName: 'eyeOfTheNight', label: 'Eye of the Night' });
@@ -140,7 +141,7 @@ export const FerociousInspiration = makeMultistatePartyBuffInput({
 	actionId: ActionId.fromSpellId(34460),
 	numStates: 5,
 	fieldName: 'ferociousInspiration',
-	label: 'Ferocious Inspiratation',
+	label: 'Ferocious Inspiration',
 });
 export const GraceOfAirTotem = makeTristatePartyBuffInput({
 	actionId: ActionId.fromSpellId(25359),
@@ -240,7 +241,7 @@ export const BloodPact = makeTristatePartyBuffInput({
 	actionId: ActionId.fromSpellId(27268),
 	impId: ActionId.fromSpellId(18696),
 	fieldName: 'bloodPact',
-	label: 'Bloodpact',
+	label: 'Blood Pact',
 });
 export const WindfuryTotem = makeTristatePartyBuffInput({
 	actionId: ActionId.fromSpellId(25587),
@@ -251,12 +252,11 @@ export const WindfuryTotem = makeTristatePartyBuffInput({
 
 // The drums party buff is a mutually-exclusive swatch pick (none / Greater or Lesser
 // battle / restoration / war) over the shared `PartyBuffs.drums` field, not a boolean
-// toggle, so it is composed directly rather than through `makeEnumValuePartyBuffInput`
-// (which only wraps a single on/off value).
+// toggle, so it is composed directly rather than through a factory.
 export const DrumsBuff: InputHelpers.TypedIconEnumPickerConfig<Player<any>, Drums> = {
 	type: 'iconEnum',
 	label: 'Drums',
-	values: [{ color: 'gray', value: Drums.DrumsUnknown }, ...DRUMS_CONFIG.map(option => option.config)],
+	values: [{ value: Drums.DrumsUnknown }, ...DRUMS_CONFIG.map(({ actionId, value }) => ({ actionId, value }))],
 	zeroValue: Drums.DrumsUnknown,
 	equals: (a: Drums, b: Drums) => a === b,
 	storeField: 'raid:partyBuffs',
@@ -315,13 +315,18 @@ export const UnleashedRage = makeBooleanIndividualBuffInput({
 	fieldName: 'unleashedRage',
 	label: 'Unleashed Rage',
 });
-export const ShadowPriestDPS = makeMultistateIndividualBuffInput({
-	actionId: ActionId.fromSpellId(34917),
-	numStates: 1500,
-	fieldName: 'shadowPriestDps',
-	label: 'Vampiric Touch',
-});
+export const ShadowPriestDPS = {
+	...makeMultistateIndividualBuffInput({
+		actionId: ActionId.fromSpellId(34917),
+		numStates: 10000,
+		fieldName: 'shadowPriestDps',
+		label: 'Vampiric Touch',
+	}),
+	labelTooltip: i18n.t('settings_tab.other.shadow_priest_dps.tooltip'),
+};
 
+// Buffs and debuffs that bid in one exclusive category in the sim (sim/core/buffs.go, debuffs.go), so that only the strongest
+// applies, share a group.
 export const PARTY_BUFFS_CONFIG = [
 	{ config: BloodPact, stats: [Stat.StatStamina] },
 	{ config: CommandingShout, stats: [Stat.StatHealth] },
@@ -358,13 +363,18 @@ export const PARTY_BUFFS_CONFIG = [
 		stats: [Stat.StatAttackPower, Stat.StatParryRating],
 	},
 	{ config: DrumsBuff, stats: [] },
-	{ config: FrostResistanceTotem, stats: [Stat.StatFrostResistance] },
-	{ config: NatureResistanceTotem, stats: [Stat.StatNatureResistance] },
-	{ config: FireResistanceTotem, stats: [Stat.StatFireResistance] },
-	{ config: FrostResistanceAura, stats: [Stat.StatFrostResistance] },
-	{ config: FireResistanceAura, stats: [Stat.StatFireResistance] },
-	{ config: ShadowResistanceAura, stats: [Stat.StatShadowResistance] },
-	{ config: AspectOfTheWild, stats: [Stat.StatNatureResistance] },
+	statOptionGroup(i18n.t('settings_tab.raid_buffs.fire_resistance'), [
+		{ config: FireResistanceAura, stats: [Stat.StatFireResistance] },
+		{ config: FireResistanceTotem, stats: [Stat.StatFireResistance] },
+	]),
+	statOptionGroup(i18n.t('settings_tab.raid_buffs.frost_resistance'), [
+		{ config: FrostResistanceAura, stats: [Stat.StatFrostResistance] },
+		{ config: FrostResistanceTotem, stats: [Stat.StatFrostResistance] },
+	]),
+	statOptionGroup(i18n.t('settings_tab.raid_buffs.nature_resistance'), [
+		{ config: NatureResistanceTotem, stats: [Stat.StatNatureResistance] },
+		{ config: AspectOfTheWild, stats: [Stat.StatNatureResistance] },
+	]),
 ] as RenderableStatOptions[];
 
 export const BUFFS_CONFIG = [
@@ -379,7 +389,10 @@ export const BUFFS_CONFIG = [
 	{ config: BlessingOfWisdom, stats: [Stat.StatMP5] },
 	{ config: BlessingOfSanctuary, stats: [Stat.StatStamina, Stat.StatArmor] },
 	{ config: BlessingOfSalvation, stats: [] },
-	{ config: ShadowProtection, stats: [Stat.StatShadowResistance, Stat.StatStamina] },
+	statOptionGroup(i18n.t('settings_tab.raid_buffs.shadow_resistance'), [
+		{ config: ShadowProtection, stats: [Stat.StatShadowResistance, Stat.StatStamina] },
+		{ config: ShadowResistanceAura, stats: [Stat.StatShadowResistance] },
+	]),
 	{ config: Innervate, stats: [Stat.StatMP5] },
 	{ config: PowerInfusion, stats: [Stat.StatSpellHasteRating] },
 ] as RenderableStatOptions[];
@@ -463,6 +476,8 @@ export const InsectSwarm = makeBooleanDebuffInput({ actionId: ActionId.fromSpell
 export const ScorpidSting = makeBooleanDebuffInput({ actionId: ActionId.fromSpellId(3043), fieldName: 'scorpidSting', label: 'Scorpid Sting' });
 export const ShadowEmbrace = makeBooleanDebuffInput({ actionId: ActionId.fromSpellId(32394), fieldName: 'shadowEmbrace', label: 'Shadow Embrace' });
 
+// Sunder Armor and Expose Armor share a category too, but the sim lands Expose Armor 10 s into the fight and Sunder Armor holds
+// until then. Having both on is a setup of its own, so they stay apart.
 export const DEBUFFS_CONFIG = [
 	{ config: BloodFrenzy, stats: [Stat.StatAttackPower] },
 	{ config: HuntersMark, stats: [Stat.StatRangedAttackPower, Stat.StatAttackPower] },
@@ -480,8 +495,10 @@ export const DEBUFFS_CONFIG = [
 	{ config: SunderArmor, stats: [Stat.StatAttackPower] },
 	{ config: WintersChill, stats: [Stat.StatFrostDamage] },
 	{ config: GiftOfArthas, stats: [Stat.StatAttackPower, Stat.StatResilienceRating] },
-	{ config: DemoralizingRoar, stats: [Stat.StatStamina, Stat.StatResilienceRating] },
-	{ config: DemoralizingShout, stats: [Stat.StatStamina, Stat.StatResilienceRating] },
+	statOptionGroup(i18n.t('settings_tab.debuffs.attack_power_reduction'), [
+		{ config: DemoralizingShout, stats: [Stat.StatStamina, Stat.StatResilienceRating] },
+		{ config: DemoralizingRoar, stats: [Stat.StatStamina, Stat.StatResilienceRating] },
+	]),
 	{ config: Screech, stats: [Stat.StatStamina, Stat.StatResilienceRating] },
 	{ config: ThunderClap, stats: [Stat.StatStamina, Stat.StatResilienceRating] },
 	{ config: InsectSwarm, stats: [Stat.StatStamina, Stat.StatResilienceRating] },
@@ -489,4 +506,4 @@ export const DEBUFFS_CONFIG = [
 	{ config: ShadowEmbrace, stats: [Stat.StatStamina, Stat.StatResilienceRating] },
 ] as RenderableStatOptions[];
 
-export const DEBUFFS_MISC_CONFIG = [] as IconPickerStatOption[];
+export const BUFF_OPTIONS = [...BUFFS_CONFIG, ...PARTY_BUFFS_CONFIG];

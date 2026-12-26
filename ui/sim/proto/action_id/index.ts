@@ -2,11 +2,19 @@ import { APLActionItemSwap_SwapSet } from '@generated/proto/apl';
 import { ActionID as ActionIdProto, ItemRandomSuffix, OtherAction } from '@generated/proto/common';
 import { ResourceType } from '@generated/proto/spell';
 import { IconData, UIItem as Item } from '@generated/proto/ui';
+import i18n from '@i18n/config';
 
 import { CHARACTER_LEVEL } from '../../constants/mechanics';
 import { CURRENT_PHASE, Phase } from '../../constants/other';
 import { Database } from '../database';
 import { buildWowheadTooltipDataset, wowheadEntityUrl, wowheadIconUrl, WowheadTooltipItemParams, WowheadTooltipSpellParams } from '../wowhead';
+
+// The tag on the mana a regen boost or an energize buff adds (manaRegenBoostTag in sim/core/mana.go). It names no source.
+const MANA_REGEN_BOOST_TAG = 99997;
+// The tag on a leech's heal on its caster (leechHealTag in sim/core/health.go).
+const LEECH_HEAL_TAG = 99996;
+// The tag on a dynamically spawned add's melee attacks (dynamicAddID in sim/encounters/dynamic_adds_ai.go).
+const DYNAMIC_ADD_ATTACK_TAG = 99998;
 
 type ActionIdOptions = {
 	itemId?: number;
@@ -111,7 +119,7 @@ export class ActionId {
 					name += ' (Archimonde)';
 				} else if (this.tag == 99999) {
 					name += ' (Boss)';
-				} else if (this.tag == 99998) {
+				} else if (this.isAddAttack) {
 					name += ' (Add)';
 				} else if (this.tag == 100000) {
 					name += ' (Custom Boss)';
@@ -139,6 +147,18 @@ export class ActionId {
 				break;
 			case OtherAction.OtherActionPotion:
 				baseName = 'Potion';
+				iconUrl = 'https://wow.zamimg.com/images/wow/icons/large/inv_alchemy_elixir_04.jpg';
+				break;
+			case OtherAction.OtherActionResourcePotion:
+				baseName = i18n.t('settings_tab.consumables.potions.resource');
+				iconUrl = 'https://wow.zamimg.com/images/wow/icons/large/inv_potion_76.jpg';
+				break;
+			case OtherAction.OtherActionDefensivePotion:
+				baseName = i18n.t('settings_tab.consumables.potions.defensive');
+				iconUrl = 'https://wow.zamimg.com/images/wow/icons/large/inv_potion_69.jpg';
+				break;
+			case OtherAction.OtherActionOffensivePotion:
+				baseName = i18n.t('settings_tab.consumables.potions.offensive');
 				iconUrl = 'https://wow.zamimg.com/images/wow/icons/large/inv_alchemy_elixir_04.jpg';
 				break;
 			case OtherAction.OtherActionMove:
@@ -223,6 +243,10 @@ export class ActionId {
 		return wowheadEntityUrl('zone', id);
 	}
 
+	get isAddAttack(): boolean {
+		return this.otherId === OtherAction.OtherActionAttack && this.tag === DYNAMIC_ADD_ATTACK_TAG;
+	}
+
 	// Returns an ActionId with the name and iconUrl fields filled.
 	// playerIndex is the optional index of the player to whom this ID corresponds.
 	async fill(playerIndex?: number): Promise<ActionId> {
@@ -239,6 +263,11 @@ export class ActionId {
 		let name = baseName;
 
 		let tag = this.tag;
+
+		if (tag === LEECH_HEAL_TAG) {
+			name += ' (Heal)';
+			tag = 0;
+		}
 
 		switch (baseName) {
 			case 'Minor Speed':
@@ -432,6 +461,7 @@ export class ActionId {
 			case 'Stormlash Totem':
 			case 'Unholy Frenzy':
 			case 'Power Infusion':
+				if (tag === MANA_REGEN_BOOST_TAG) break;
 				if (tag != -1) {
 					if (tag === playerIndex || playerIndex == undefined) {
 						name += ` (self)`;
@@ -603,13 +633,18 @@ export class ActionId {
 					});
 				}
 				break;
-			default:
+			default: {
+				const consumable = this.itemId && tag ? (await Database.get()).getConsumable(this.itemId) : undefined;
 				if (tag === -1) {
 					name += ' (External)';
-				} else if (tag) {
+				} else if (consumable && (tag === 1 || tag === 2)) {
+					// A stone or oil is tagged by the hand it is on, and what a rune does to its user 1.
+					name += !consumable.temporaryEnchant ? ' (Self)' : tag === 1 ? ' (Main Hand)' : ' (Off Hand)';
+				} else if (tag && tag !== MANA_REGEN_BOOST_TAG) {
 					name += ' (??)';
 				}
 				break;
+			}
 		}
 
 		let iconUrl = ActionId.makeIconUrl(tooltipData['icon']);
@@ -691,6 +726,19 @@ export class ActionId {
 			iconUrl: this.iconUrl,
 			randomSuffixId: this.randomSuffixId,
 			rank: this.rank,
+		});
+	}
+
+	withoutRank(): ActionId {
+		return new ActionId({
+			itemId: this.itemId,
+			spellId: this.spellId,
+			otherId: this.otherId,
+			tag: this.tag,
+			baseName: this.baseName,
+			name: this.nameWithoutRank,
+			iconUrl: this.iconUrl,
+			randomSuffixId: this.randomSuffixId,
 		});
 	}
 
@@ -905,6 +953,15 @@ const petNameToActionId: Record<string, ActionId> = {
 	'Earth Spirit': ActionId.fromSpellId(138121),
 	'Storm Spirit': ActionId.fromSpellId(138122),
 	'Fire Spirit': ActionId.fromSpellId(138123),
+};
+
+// The owner's spell a pet is summoned by, for a pet the results list under that spell.
+export const petNameToSummonSpell: Record<string, string> = {
+	'Greater Earth Elemental': 'Earth Elemental Totem',
+	'Greater Fire Elemental': 'Fire Elemental Totem',
+	Shadowfiend: 'Shadowfiend',
+	Treant: 'Force of Nature',
+	'Water Elemental': 'Summon Water Elemental',
 };
 
 // https://wowhead.com/tbc/hunter-pets

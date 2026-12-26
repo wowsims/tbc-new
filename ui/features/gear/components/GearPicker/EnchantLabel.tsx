@@ -1,10 +1,11 @@
 import type { UIEnchant as Enchant } from '@generated/proto/ui';
+import { useActionIdTooltip } from '@sim/hooks/useActionIdTooltip';
 import { ActionId } from '@sim/proto/action_id';
-import { getEnchantDescription } from '@sim/proto/enchants';
-import { useActionIdWowheadDataset } from '@ui-kit/hooks/useActionIdWowheadDataset';
-import { useEffect, useMemo, useState } from 'react';
+import { GameAnchor } from '@ui-kit/GameAnchor';
+import { useMemo } from 'react';
 
-import { ItemCellAnchor } from '../ItemCell';
+import { useEnchantDescription } from '../../hooks/useEnchantDescription';
+import { enchantActionId } from '../../model/item_data';
 
 export interface EnchantLabelProps {
 	className: string;
@@ -15,48 +16,20 @@ export interface EnchantLabelProps {
 }
 
 export const EnchantLabel = ({ className, testId, enchant, onActivate, tooltipId }: EnchantLabelProps) => {
-	const [description, setDescription] = useState('');
+	const description = useEnchantDescription(enchant);
 
-	const actionId = useMemo(
-		() => (enchant ? (enchant.spellId ? ActionId.fromSpellId(enchant.spellId) : ActionId.fromItemId(enchant.itemId)) : undefined),
-		[enchant],
-	);
+	// The page the icon beside it opens, not the spell the enchant grants.
+	const actionId = useMemo(() => (enchant ? enchantActionId(enchant) : undefined), [enchant]);
 
-	useEffect(() => {
-		if (!enchant) {
-			setDescription('');
-			return;
-		}
-		let live = true;
-		getEnchantDescription(enchant)
-			.then(text => {
-				if (live) setDescription(text);
-			})
-			.catch(() => {
-				if (live) setDescription(enchant.name);
-			});
-		return () => {
-			live = false;
-		};
-	}, [enchant]);
-
-	const wowheadProps = useActionIdWowheadDataset(actionId);
+	const tooltip = useActionIdTooltip(actionId);
 
 	const href = actionId ? (actionId.spellId ? ActionId.makeSpellUrl(actionId.spellId) : ActionId.makeItemUrl(actionId.itemId)) : undefined;
 
 	if (!enchant) return null;
 
 	return (
-		<ItemCellAnchor
-			className={className}
-			data-testid={testId}
-			role="button"
-			href={href}
-			onActivate={onActivate}
-			data-whtticon="false"
-			data-tooltip-id={tooltipId}
-			{...wowheadProps}>
+		<GameAnchor className={className} testId={testId} href={href} onActivate={onActivate} data-whtticon="false" data-tooltip-id={tooltipId} {...tooltip}>
 			{description}
-		</ItemCellAnchor>
+		</GameAnchor>
 	);
 };

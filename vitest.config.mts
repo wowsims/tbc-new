@@ -1,12 +1,12 @@
 // Unit-test config. The site build stays in vite.config.mts; this only adds a DOM and the
 // test-file glob, and reuses the same aliases so a test resolves imports exactly as the app does.
 import path from 'path';
-import { fileURLToPath } from 'url';
 import { defineConfig } from 'vitest/config';
 
-import { UI_ALIASES } from './vite.config.mjs';
+import { simlPlugin } from './tools/vite/siml.mts';
+import { UI_ALIASES } from './vite.config.mts';
 
-const here = path.dirname(fileURLToPath(import.meta.url));
+const here = import.meta.dirname;
 
 // A root `include` would make the `tailwind-node` project run every test file, not only its own two files.
 const TESTS = ['ui/**/*.test.ts', 'ui/**/*.test.tsx'];
@@ -22,6 +22,7 @@ export default defineConfig({
 			...UI_ALIASES,
 		},
 	},
+	plugins: [simlPlugin()],
 	// Same JSX contract as the app.
 	oxc: {
 		jsx: { runtime: 'automatic', importSource: 'react' },
@@ -30,13 +31,14 @@ export default defineConfig({
 		environment: 'happy-dom',
 		setupFiles: [path.resolve(here, 'vitest.setup.ts')],
 		restoreMocks: true,
-		// Vitest 5 turns clearMocks on by default, but addon.ts calls fetch once, on import, and
-		// addon.test.ts checks that call. Clearing would wipe it after the import and before the
-		// check, so clearMocks is disabled.
-		clearMocks: false,
+		// Vitest empties every CSS import it does not include, `?raw` too; SPEC_THEMES and COLOR_TOKENS parse these.
+		css: { include: [/\/ui\/styles\/theme\/(specs|colors)\.css\?raw$/] },
 		// An externalised dependency imports chart.js natively, past `vi.mock('chart.js')`, and the
 		// real one cannot build its scales under happy-dom.
 		server: { deps: { inline: ['react-chartjs-2'] } },
+		// The vm workers share one process, and each keeps every file's world until it reaches `vmMemoryLimit`. Vitest's
+		// default, one worker fewer than the cores, held nearly twice the memory and timed tests out on a busy machine.
+		maxWorkers: 6,
 		// Most tests run in the vmThreads pool because it loads happy-dom once per worker. The forks pool
 		// loads it once per test file. Each test file still gets a new window.
 		projects: [

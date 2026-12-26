@@ -195,7 +195,6 @@ const (
 	SpellFlagPotion                                         // Indicates this spell is a potion spell.
 	SpellFlagConjured                                       // Indicates this spell is a conjured item spell.
 	SpellFlagExplosive                                      // Indicates this spell is an engineering explosive.
-	SpellFlagCombatPotion                                   // Indicates this spell is the combat potion.
 	SpellFlagNoSpellMods                                    // Indicates that no spell mods should be applied to this spell
 	SpellFlagCanCastWhileMoving                             // Allows the cast to be casted while moving
 	SpellFlagPassiveSpell                                   // Indicates this spell is applied/cast as a result of another spell
@@ -204,6 +203,13 @@ const (
 	SpellFlagSupressDoTApply                                // If present this spell will not apply dots (Used for DTR dot supression)
 	SpellFlagSwapped                                        // Indicates that this spell is not useable because it is from a currently swapped item
 	SpellFlagCastWhileIncapacitated                         // Allows the cast while the unit is incapacitated, e.g. Berserker Rage breaking a Fear.
+	SpellFlagSuppressCasterProcs                            // The Suppress Caster Procs attribute (Attributes[3] 0x10000): no ProcTrigger on the caster hears the spell's cast completing, hits, ticks or heals, which still land in full. Hand-written TBC spells set it by hand; none does yet.
+	SpellFlagSuppressTargetProcs                            // The Suppress Target Procs attribute (Attributes[3] 0x20000): no ProcTrigger on the target hears the spell's hits or ticks, which still land in full.
+	SpellFlagBleed                                          // A bleed: the whole cast misses a bleed-immune target, and its Dot does not land there.
+	SpellFlagBleedDot                                       // Only the Dot is a bleed (Rake, Lacerate): a bleed-immune target takes the direct hit, and the Dot does not land there.
+	SpellFlagNoActiveDefense                                // No Active Defense (Attributes[0] 0x200000): the target cannot dodge, parry or block the physical hit, which only misses or lands. Set by hand on TBC's spells.
+	SpellFlagMovesToTarget                                  // The cast moves the caster to its target, e.g. Charge. Not enforced, just a signal for the APL validation.
+	SpellFlagNoDamageVersus                                 // The caster's damage against a creature type (aura 168, e.g. Beast Slaying) adds nothing to the spell's hits, though its other damage done multipliers apply. Set on no TBC spell yet.
 	SpellFlagChannelPushback                                // Damage taken while channeling cuts the channel short (EV-0002): SpellInterrupts.ChannelInterruptFlags 0x4000, set by hand on TBC's channels.
 	SpellFlagHitCountsAsDamage                              // Not a DBC attribute. A landed hit of this spell reaches listeners that require damage dealt, though it deals none: Execute's cast attack, which rolls the equip procs as its damage does (EV-0036).
 	SpellFlagTenthResistanceTicks                           // Its ticks roll their partial resist at a tenth of the target's resistance, the level part whole (EV-0041).

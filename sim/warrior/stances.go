@@ -28,12 +28,14 @@ func (warrior *Warrior) makeStanceSpell(stance Stance, mask int64, defenseType c
 	maxRetainedRage := 10.0 + spellData.TacticalMastery.Effect(shared.A_DUMMY, 0).ValueAt(warrior.Talents.TacticalMastery)
 	actionID := aura.ActionID
 	rageMetrics := warrior.NewRageMetrics(actionID)
+	aura.MenuGroup = "stances"
 
 	return warrior.RegisterSpell(core.SpellConfig{
 		ActionID:       actionID,
 		DefenseType:    defenseType,
 		ClassSpellMask: mask,
 		Flags:          core.SpellFlagNoOnCastComplete | core.SpellFlagAPL,
+		MenuGroup:      "stances",
 
 		Cast: core.CastConfig{
 			CD: core.Cooldown{

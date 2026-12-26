@@ -2,15 +2,24 @@
 node_modules
 
 ui/**/*_auto_gen.ts
+!ui/features/settings/model/consumables_auto_gen.ts
 .dirstamp
+# What a simlnames run killed before it renames its output into place leaves behind.
+sim/siml/names-*.json
+sim/siml/gen/repinned-*.txt
 
 # IDE folders
 .idea
 .history
+# The SIML extension's panel page, which make vscode-apl builds.
+/.vscode/extensions/wowsims-apl/out/webview.*
 
 # binaries
 dist
+/bin/wowsimcli*
 binary_dist
+storybook-static
+*storybook.log
 sim/web/__debug_bin
 /wowsimcli*
 /wowsimtbc*
@@ -45,8 +54,17 @@ tbc.sln
 # agents
 graphify-out
 .claude
-CLAUDE.md
+CLAUDE.local.md
 tools/db2tool/listfile.csv
 tools/db2tool/DBDCache/
 tools/db2tool/dbfilesclient/
 tools/db2tool/caches/
+
+# Specs and plans agents write while working; they stay local to each checkout.
+docs/superpowers/
+
+# Where `npm run skills:install` puts the skills for the agents on this machine; the sources are
+# .github/skills/ and skills-lock.json.
+.agents/
+.*/skills/
+!.github/skills/

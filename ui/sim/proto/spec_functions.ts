@@ -54,6 +54,7 @@ import {
 	RestorationShaman_Rotation,
 	ShamanTalents,
 } from '@generated/proto/shaman';
+import type { SavedSettings } from '@generated/proto/ui';
 import { Warlock, Warlock_Options, Warlock_Rotation, WarlockTalents } from '@generated/proto/warlock';
 import {
 	DpsWarrior,
@@ -65,7 +66,7 @@ import {
 	WarriorTalents,
 } from '@generated/proto/warrior';
 
-import type { SpecOptions, SpecTypeFunctions } from './spec_types';
+import type { SpecOptions, SpecRotation, SpecTypeFunctions } from './spec_types';
 import { UnknownRotation, UnknownSpecOptions, UnknownTalents } from './spec_types';
 
 export const specTypeFunctions: Record<Spec, SpecTypeFunctions<any>> = {
@@ -505,6 +506,13 @@ export const specTypeFunctions: Record<Spec, SpecTypeFunctions<any>> = {
 	},
 };
 
+// True when `entry` holds spec options for the spec `live` is. An entry with none, or with another spec's, holds nothing to apply.
+export const isSameSpecArm = (entry: Player['spec'], live: Player['spec']): boolean => entry.oneofKind !== undefined && entry.oneofKind === live.oneofKind;
+
+// An entry without spec options for the live spec takes the live ones, which loading it keeps.
+export const withLiveSpecOptions = (settings: SavedSettings, live: SavedSettings | null): SavedSettings =>
+	!live || isSameSpecArm(settings.spec, live.spec) ? settings : { ...settings, spec: live.spec };
+
 // Returns a copy of playerOptions, with the class field set.
 export function withSpec<SpecType extends Spec>(spec: Spec, player: Player, specOptions: SpecOptions<SpecType>): Player {
 	const copy = Player.clone(player);
@@ -665,5 +673,23 @@ export function withSpec<SpecType extends Spec>(spec: Spec, player: Player, spec
 			return copy;
 		default:
 			return copy;
+	}
+}
+
+/**
+ * The spec rotation a Simple rotation's json stores. An empty json is the spec's default rotation: a Simple
+ * rotation gets its json only once a rotation option is set, so picking a cooldown first leaves it empty.
+ */
+export function simpleSpecRotationFromJson<SpecType extends Spec>(functions: SpecTypeFunctions<SpecType>, jsonStr: string): SpecRotation<SpecType> {
+	if (!jsonStr) {
+		return functions.rotationCreate();
+	}
+
+	try {
+		const json = JSON.parse(jsonStr);
+		return functions.rotationFromJson(json);
+	} catch (e) {
+		console.warn(`Error parsing rotation spec options: ${e}\n\nSpec options: '${jsonStr}'`);
+		return functions.rotationCreate();
 	}
 }

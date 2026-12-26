@@ -3,7 +3,6 @@ package core
 import (
 	"fmt"
 	"log"
-	"math"
 	"math/rand"
 	"runtime"
 	"runtime/debug"
@@ -14,7 +13,9 @@ import (
 	"time"
 
 	"github.com/wowsims/tbc/sim/core/proto"
+	"github.com/wowsims/tbc/sim/core/rounds"
 	"github.com/wowsims/tbc/sim/core/simsignals"
+	googleProto "google.golang.org/protobuf/proto"
 )
 
 type Task interface {
@@ -26,9 +27,15 @@ type Simulation struct {
 
 	Options *proto.SimOptions
 
-	rand        Rand
-	rseed       int64
-	currentSeed int64
+	rand *SplitMix64
+	// The rolls of the add debuff jitter, apart from the combat rolls, so gear does not move them.
+	addDebuffRand *SplitMix64
+	// The phase of each mana bar's regen ticks, apart from the combat rolls, so gear does not move it.
+	manaTickRand *SplitMix64
+	rseed        int64
+	currentSeed  int64
+
+	aplActionExecuted APLActionHook // Set by RunSimWithAPLHook.
 
 	// Used for testing only, see RandomFloat().
 	isTest    bool
@@ -41,20 +48,15 @@ type Simulation struct {
 	Duration          time.Duration // Duration of current iteration
 	NeedsInput        bool          // Sim is in interactive mode and needs input
 
-	ProgressReport func(*proto.ProgressMetrics)
-	Signals        simsignals.Signals
+	ProgressReport   func(*proto.ProgressMetrics)
+	onIterationsDone func(done int32, dps, hps rounds.Sums) // A block's report of its finished iterations and the sums of its raid DPS and HPS over them to its runner, in place of ProgressReport.
+	Signals          simsignals.Signals
 
-	Log func(string, ...interface{})
+	Log func(string, ...any)
 
-	executePhase int32 // 20, 25, 35, 45 or 90 for the respective execute range, 100 otherwise
-
-	executePhaseCallbacks []func(*Simulation, int32) // 2nd parameter is 90 for 90%, 45 for 45%, 35 for 35%, 25 for 25% and 20 for 20%
-
-	nextExecuteDuration time.Duration
-	nextExecuteDamage   float64
+	nextExecuteDuration time.Duration // The earliest execute phase crossing of any target still to come.
 
 	endOfCombatDuration time.Duration
-	endOfCombatDamage   float64
 
 	minTrackerTime time.Duration
 	trackers       []*auraTracker
@@ -65,7 +67,11 @@ type Simulation struct {
 	minTaskTime time.Duration
 	tasks       []Task
 
+	manaTicks           manaTicks     // When the mana bars' ticks land against the other events at their time.
+	pendingActionsRanAt time.Duration // The time a pending action last ran at, after the swings and tasks of that time.
+
 	isInPrepull bool
+	isResetting bool // A target disabled now starts the iteration disabled, with the raid moved off it at the pull.
 }
 
 func (sim *Simulation) rescheduleTracker(trackerTime time.Duration) {
@@ -111,26 +117,56 @@ func (sim *Simulation) RemoveTask(task Task) {
 	}
 }
 
+// The sim on one goroutine.
 func RunSim(rsr *proto.RaidSimRequest, progress chan *proto.ProgressMetrics, signals simsignals.Signals) *proto.RaidSimResult {
-	return runSim(rsr, progress, false, signals)
+	return dispatchSim(rsr, progress, signals, 1)
 }
 
-func runSim(rsr *proto.RaidSimRequest, progress chan *proto.ProgressMetrics, skipPresim bool, signals simsignals.Signals) (result *proto.RaidSimResult) {
+// The request's iterations as one sim, calling executed with each action the sim's APLs execute (APLActionHook). The
+// presims do not call it, and a precision goes unread.
+func RunSimWithAPLHook(rsr *proto.RaidSimRequest, signals simsignals.Signals, executed APLActionHook) *proto.RaidSimResult {
+	if rsr.SimOptions.GetIterations() <= 0 {
+		return &proto.RaidSimResult{Error: &proto.ErrorOutcome{Message: noIterations}}
+	}
+	return runIterations(rsr, nil, false, signals, executed, nil)
+}
+
+// Every raid sim's way in, on `workers` goroutines: Target ± with a precision, the request's iterations without one. A
+// count of 0 or below is an error. A count of one block or less, or one on a single worker, is one sim, which a browser
+// runner's block and a wasm worker's whole fixed-count request are, so neither nests a run of blocks.
+func dispatchSim(request *proto.RaidSimRequest, progress chan *proto.ProgressMetrics, signals simsignals.Signals, workers int) *proto.RaidSimResult {
+	if IsPrecisionRun(request.SimOptions) {
+		if err := ValidateSimPrecision(request.SimOptions.Precision); err != nil {
+			return sendRaidSimResult(progress, &proto.RaidSimResult{Error: err})
+		}
+		return runPrecisionTargetSim(request, progress, signals, workers)
+	}
+	if request.SimOptions.GetIterations() <= 0 {
+		return sendRaidSimResult(progress, &proto.RaidSimResult{Error: &proto.ErrorOutcome{Message: noIterations}})
+	}
+	if request.SimOptions.GetIterations() <= rounds.BlockIterations || workers <= 1 {
+		return runIterations(request, progress, false, signals, nil, nil)
+	}
+	return runFixedSim(request, progress, signals, workers)
+}
+
+// The final message of a run that ends with result, which closes progress.
+func sendRaidSimResult(progress chan *proto.ProgressMetrics, result *proto.RaidSimResult) *proto.RaidSimResult {
+	if progress != nil {
+		progress <- &proto.ProgressMetrics{FinalRaidResult: result}
+		close(progress)
+	}
+	return result
+}
+
+// The request's iterations as one sim at its seed: a block, the presim's own sim, the APL hook's run, a count of one
+// block or less and a count on one worker. Its callers refuse a count of 0 or below. onIterationsDone hears the sim's
+// finished iterations and the sums of its raid DPS and HPS over them as its progress does.
+func runIterations(rsr *proto.RaidSimRequest, progress chan *proto.ProgressMetrics, skipPresim bool, signals simsignals.Signals, executed APLActionHook, onIterationsDone func(done int32, dps, hps rounds.Sums)) (result *proto.RaidSimResult) {
 	if !rsr.SimOptions.IsTest {
 		defer func() {
 			if err := recover(); err != nil {
-				errStr := ""
-				switch errt := err.(type) {
-				case string:
-					errStr = errt
-				case error:
-					errStr = errt.Error()
-				}
-
-				errStr += "\nStack Trace:\n" + string(debug.Stack())
-				result = &proto.RaidSimResult{
-					Error: &proto.ErrorOutcome{Message: errStr},
-				}
+				result = &proto.RaidSimResult{Error: RecoveredError(err)}
 				if progress != nil {
 					progress <- &proto.ProgressMetrics{
 						FinalRaidResult: result,
@@ -153,7 +189,7 @@ func runSim(rsr *proto.RaidSimRequest, progress chan *proto.ProgressMetrics, ski
 			}
 			runtime.Gosched() // allow time for message to make it back out.
 		}
-		presimResult := sim.runPresims(rsr)
+		presimResult := sim.runPresims(rsr, nil, nil)
 		if presimResult != nil && presimResult.Error != nil {
 			if progress != nil {
 				progress <- &proto.ProgressMetrics{
@@ -173,17 +209,179 @@ func runSim(rsr *proto.RaidSimRequest, progress chan *proto.ProgressMetrics, ski
 			}
 			runtime.Gosched() // allow time for message to make it back out.
 		}
-		// Use pre-sim as estimate for length of fight (when using health fight)
-		if sim.Encounter.EndFightAtHealth > 0 && presimResult != nil {
-			sim.BaseDuration = time.Duration(presimResult.AvgIterationDuration) * time.Second
-			sim.Duration = time.Duration(presimResult.AvgIterationDuration) * time.Second
-			sim.Encounter.DurationIsEstimate = false // we now have a pretty good value for duration
-		}
 	}
 
+	sim.aplActionExecuted = executed
+	sim.onIterationsDone = onIterationsDone
 	// using a variable here allows us to mutate it in the deferred recover, sending out error info
 	result = sim.run()
 
+	return result
+}
+
+// A recovered panic as the error a run ends with, its stack trace included.
+func RecoveredError(err any) *proto.ErrorOutcome {
+	return &proto.ErrorOutcome{Message: fmt.Sprint(err) + "\nStack Trace:\n" + string(debug.Stack())}
+}
+
+// Deferred directly, hands a panic outside a test to onError as its RecoveredError. A test's panic goes on, so the test
+// fails where it panicked.
+func RecoverUnlessTest(isTest bool, onError func(*proto.ErrorOutcome)) {
+	if isTest {
+		return
+	}
+	if err := recover(); err != nil {
+		onError(RecoveredError(err))
+	}
+}
+
+// The request's iterations as one block per worker on the fixed rule, the count split evenly and the last block
+// shorter where it does not divide, combined in block order.
+func runFixedSim(request *proto.RaidSimRequest, progress chan *proto.ProgressMetrics, signals simsignals.Signals, workers int) *proto.RaidSimResult {
+	count := request.SimOptions.Iterations
+	blockIterations := int32(rounds.CeilDiv(int64(count), int64(workers)))
+	rule := rounds.NewFixed(count, blockIterations)
+	return runSingleSim(request, progress, signals, singleSimOptions[*proto.RaidSimResult]{
+		maxIterations:   count,
+		blockIterations: blockIterations,
+		workers:         workers,
+		rule:            rule,
+		combine:         &rule.Combine,
+		presimTotal:     count,
+	})
+}
+
+// A Target ± run on the single sim's rule, to its target or its cap.
+func runPrecisionTargetSim(request *proto.RaidSimRequest, progress chan *proto.ProgressMetrics, signals simsignals.Signals, workers int) *proto.RaidSimResult {
+	maxIterations := simMaxIterations(request.SimOptions)
+	rule := rounds.NewPrecisionTarget(request.SimOptions.Precision, maxIterations)
+	target := request.SimOptions.Precision.TargetErrorPct
+	return runSingleSim(request, progress, signals, singleSimOptions[rounds.PrecisionTargetBlock]{
+		maxIterations: maxIterations,
+		workers:       workers,
+		rule:          rule,
+		combine:       &rule.Combine,
+		presimTotal:   min(rounds.FloorIterations, maxIterations),
+		forecast:      rule.Forecast,
+		precision:     func() (float64, float64) { return rule.ErrorPct, target },
+	})
+}
+
+// What a single sim runs its one lane with.
+type singleSimOptions[B any] struct {
+	maxIterations   int32
+	blockIterations int32 // 0 is rounds.BlockIterations.
+	workers         int
+	rule            rounds.Rule[B]
+	combine         *func(*proto.RaidSimResult) // The rule's hand-over of the decided rounds' blocks, which the run sets.
+	presimTotal     int32                       // The total the presim's messages show.
+	forecast        func(dps, hps rounds.Sums) int64
+	precision       func() (errorPct, target float64) // The ± the last decision left and the target; nil for a count.
+}
+
+// A decided round's block as the progress averages read it.
+type decidedBlock struct {
+	dps, hps   float64 // The raid's DPS and HPS averages.
+	iterations int32
+}
+
+// One request as the one lane of a run on the lane's rule, its blocks combined as their rounds are decided.
+func runSingleSim[B any](request *proto.RaidSimRequest, progress chan *proto.ProgressMetrics, signals simsignals.Signals, options singleSimOptions[B]) (result *proto.RaidSimResult) {
+	final := &proto.ProgressMetrics{}
+	defer func() {
+		if progress != nil {
+			final.FinalRaidResult = result
+			progress <- final
+			close(progress)
+		}
+	}()
+	defer RecoverUnlessTest(request.SimOptions.IsTest, func(err *proto.ErrorOutcome) { result = &proto.RaidSimResult{Error: err} })
+
+	withPrecision := func(message *proto.ProgressMetrics) *proto.ProgressMetrics {
+		if options.precision != nil {
+			message.PrecisionError, message.PrecisionTarget = options.precision()
+		}
+		return message
+	}
+	combiner := newRaidSimResultCombiner(request.SimOptions.Debug)
+	var decided []decidedBlock
+	*options.combine = func(block *proto.RaidSimResult) {
+		combiner.Add(block)
+		decided = append(decided, decidedBlock{block.RaidMetrics.Dps.Avg, block.RaidMetrics.Hps.Avg, block.IterationsDone})
+	}
+	// The decided rounds' averages, with the blocks counted past them.
+	averages := func(pendingDps, pendingHps rounds.Sums) (dps, hps float64) {
+		iterations := float64(pendingDps.N)
+		dps, hps = pendingDps.Sum, pendingHps.Sum
+		for _, r := range decided {
+			dps += r.dps * float64(r.iterations)
+			hps += r.hps * float64(r.iterations)
+			iterations += float64(r.iterations)
+		}
+		if iterations == 0 {
+			return 0, 0
+		}
+		return dps / iterations, hps / iterations
+	}
+	var onProgress func(rounds.Progress)
+	var onPresim func(running bool)
+	if progress != nil {
+		onPresim = func(running bool) {
+			progress <- &proto.ProgressMetrics{TotalIterations: options.presimTotal, PresimRunning: running}
+			if running {
+				runtime.Gosched() // Lets the message out before the presim runs.
+			}
+		}
+		onProgress = func(p rounds.Progress) {
+			// From the first block's count on. Until a round is decided a Target ± run has no ±, which reads 0, and its
+			// total is the cap until the blocks' spread forecasts it, which ProjectedIterations then says. The averages
+			// read every block counted, so they hold where the first rounds are decided behind many blocks. One lane's
+			// count and total stay within its cap, an int32.
+			dps, hps := averages(p.PendingDps, p.PendingHps)
+			forecast := int32(0)
+			if p.IsForecast {
+				forecast = int32(p.Projected)
+			}
+			progress <- withPrecision(&proto.ProgressMetrics{
+				TotalIterations:     int32(p.Total),
+				CompletedIterations: int32(p.Completed),
+				ProjectedIterations: forecast,
+				CompletedSims:       p.LanesDone,
+				TotalSims:           p.Lanes,
+				Dps:                 dps,
+				Hps:                 hps,
+			})
+		}
+	}
+
+	err := RunLanes(RunLanesOptions[B]{
+		LaneCount: 1,
+		// A clone, as the run writes the lane's options.
+		LaneRequest:     func(int32) *proto.RaidSimRequest { return googleProto.Clone(request).(*proto.RaidSimRequest) },
+		MaxIterations:   options.maxIterations,
+		BlockIterations: options.blockIterations,
+		Workers:         options.workers,
+		Rule:            options.rule,
+		OnProgress:      onProgress,
+		InitialTotal:    int64(options.maxIterations), // The cap: a fraction the blocks report against a lower total before the first decision would hold.
+		Forecast:        options.forecast,
+		OnPresim:        onPresim,
+		Signals:         signals,
+	})
+	if err != nil {
+		return &proto.RaidSimResult{Error: err}
+	}
+	result = combiner.Result()
+	if options.precision != nil {
+		result.ErrorPct, _ = options.precision()
+	}
+	dps, hps := averages(rounds.Sums{}, rounds.Sums{})
+	final = withPrecision(&proto.ProgressMetrics{
+		TotalIterations:     result.IterationsDone,
+		CompletedIterations: result.IterationsDone,
+		Dps:                 dps,
+		Hps:                 hps,
+	})
 	return result
 }
 
@@ -203,9 +401,11 @@ func newSimWithEnv(env *Environment, simOptions *proto.SimOptions, signals simsi
 		Environment: env,
 		Options:     simOptions,
 
-		rand:        NewSplitMix(uint64(rseed)),
-		rseed:       rseed,
-		currentSeed: rseed,
+		rand:          NewSplitMix(uint64(rseed)),
+		addDebuffRand: NewSplitMix(uint64(addDebuffRandSeed(rseed))),
+		manaTickRand:  NewSplitMix(uint64(manaTickRandSeed(rseed))),
+		rseed:         rseed,
+		currentSeed:   rseed,
 
 		isTest:    simOptions.IsTest || simOptions.UseLabeledRands,
 		testRands: make(map[string]Rand),
@@ -229,6 +429,9 @@ func newSimWithEnv(env *Environment, simOptions *proto.SimOptions, signals simsi
 // testing we use a separate rand object for each RandomFloat callsite,
 // distinguished by the label string.
 func (sim *Simulation) RandomFloat(label string) float64 {
+	if !sim.isTest {
+		return sim.rand.NextFloat64()
+	}
 	return sim.labelRand(label).NextFloat64()
 }
 
@@ -250,6 +453,8 @@ func (sim *Simulation) reseedRands(i int64) {
 	rseed := sim.Options.RandomSeed + i
 	sim.currentSeed = rseed
 	sim.rand.Seed(rseed)
+	sim.addDebuffRand.Seed(addDebuffRandSeed(rseed))
+	sim.manaTickRand.Seed(manaTickRandSeed(rseed))
 
 	if sim.isTest {
 		for label, rng := range sim.testRands {
@@ -260,6 +465,14 @@ func (sim *Simulation) reseedRands(i int64) {
 
 func makeTestRandSeed(rseed int64, label string) int64 {
 	return int64(hash(label + strconv.FormatInt(rseed, 16)))
+}
+
+func addDebuffRandSeed(rseed int64) int64 {
+	return makeTestRandSeed(rseed, "Add Debuff Jitter")
+}
+
+func manaTickRandSeed(rseed int64) int64 {
+	return makeTestRandSeed(rseed, "Mana Tick Phase")
 }
 
 func (sim *Simulation) RandomExpFloat(label string) float64 {
@@ -301,8 +514,8 @@ func (sim *Simulation) run() *proto.RaidSimResult {
 
 	logsBuffer := &strings.Builder{}
 	if sim.Options.Debug || sim.Options.DebugFirstIteration {
-		sim.Log = func(message string, vals ...interface{}) {
-			logsBuffer.WriteString(fmt.Sprintf("[%0.2f] "+message+"\n", append([]interface{}{sim.CurrentTime.Seconds()}, vals...)...))
+		sim.Log = func(message string, vals ...any) {
+			logsBuffer.WriteString(fmt.Sprintf("[%0.2f] "+message+"\n", append([]any{sim.CurrentTime.Seconds()}, vals...)...))
 		}
 	}
 
@@ -314,9 +527,6 @@ func (sim *Simulation) run() *proto.RaidSimResult {
 
 	sim.runOnce()
 	firstIterationDuration := sim.Duration
-	if sim.Encounter.EndFightAtHealth != 0 {
-		firstIterationDuration = sim.CurrentTime
-	}
 	totalDuration := firstIterationDuration
 
 	if !sim.Options.Debug {
@@ -324,6 +534,10 @@ func (sim *Simulation) run() *proto.RaidSimResult {
 	}
 
 	var st time.Time
+	// A block reports from 100 ms in, so a short block reports nothing and counts when it ends.
+	if sim.onIterationsDone != nil {
+		st = t0
+	}
 	for i := int32(1); i < sim.Options.Iterations; i++ {
 		if sim.Signals.Abort.IsTriggered() {
 			quitResult := &proto.RaidSimResult{Error: &proto.ErrorOutcome{Type: proto.ErrorOutcomeType_ErrorOutcomeAborted}}
@@ -334,11 +548,18 @@ func (sim *Simulation) run() *proto.RaidSimResult {
 		}
 
 		// fmt.Printf("Iteration: %d\n", i)
-		if sim.ProgressReport != nil && time.Since(st) > time.Millisecond*100 {
-			metrics := sim.Raid.GetMetrics()
-			sim.ProgressReport(&proto.ProgressMetrics{TotalIterations: sim.Options.Iterations, CompletedIterations: i, Dps: metrics.Dps.Avg, Hps: metrics.Hps.Avg})
+		if (sim.ProgressReport != nil || sim.onIterationsDone != nil) && time.Since(st) > time.Millisecond*100 {
+			dps, hps := &sim.Raid.dpsMetrics, &sim.Raid.hpsMetrics
+			if sim.onIterationsDone != nil {
+				sim.onIterationsDone(i, rounds.Sums{N: int32(dps.n), Sum: dps.sum, SumSq: dps.sumSq}, rounds.Sums{N: int32(hps.n), Sum: hps.sum, SumSq: hps.sumSq})
+			} else {
+				sim.ProgressReport(&proto.ProgressMetrics{
+					TotalIterations: sim.Options.Iterations, CompletedIterations: i, Dps: dps.sum / float64(dps.n), Hps: hps.sum / float64(hps.n),
+					DpsSumSq: dps.sumSq, HpsSumSq: hps.sumSq,
+				})
+			}
 			if IsRunningInWasm() {
-				time.Sleep(time.Microsecond) // Need to sleep to escape the go scheduler in wasm to give the JS event loop a chance to process requests to the worker.
+				time.Sleep(time.Millisecond) // Go on wasm yields to the JS event loop only when no timer is due, so a sub-millisecond sleep never lets the worker see an abort.
 			} else {
 				runtime.Gosched() // ensure that reporting threads are given time to report, mostly only important in wasm (only 1 thread)
 			}
@@ -349,11 +570,7 @@ func (sim *Simulation) run() *proto.RaidSimResult {
 		sim.reseedRands(int64(i))
 
 		sim.runOnce()
-		iterDuration := sim.Duration
-		if sim.Encounter.EndFightAtHealth != 0 {
-			iterDuration = sim.CurrentTime
-		}
-		totalDuration += iterDuration
+		totalDuration += sim.Duration
 	}
 	result := &proto.RaidSimResult{
 		RaidMetrics:      sim.Raid.GetMetrics(),
@@ -399,10 +616,9 @@ var (
 // Reset will set sim back and erase all current state.
 // This is automatically called before every 'Run'.
 func (sim *Simulation) reset() {
-	if sim.Encounter.DurationIsEstimate && sim.CurrentTime != 0 {
-		sim.BaseDuration = sim.CurrentTime
-		sim.Encounter.DurationIsEstimate = false
-	}
+	sim.isResetting = true
+	defer func() { sim.isResetting = false }()
+
 	sim.Duration = sim.BaseDuration
 	if sim.DurationVariation != 0 {
 		variation := sim.DurationVariation * 2
@@ -412,19 +628,11 @@ func (sim *Simulation) reset() {
 	sim.pendingActions = sim.pendingActions[:0]
 	sim.pendingActions = append(sim.pendingActions, sentinelPendingAction)
 
-	sim.executePhase = 0
-	sim.nextExecutePhase()
-	sim.executePhaseCallbacks = nil
-
-	// Use duration as an end check if not using health.
 	sim.endOfCombatDuration = sim.Duration
-	sim.endOfCombatDamage = math.MaxFloat64
-	if sim.Encounter.EndFightAtHealth > 0 {
-		sim.endOfCombatDuration = NeverExpires
-		sim.endOfCombatDamage = sim.Encounter.EndFightAtHealth
-	}
 
 	sim.CurrentTime = 0
+
+	sim.Encounter.resetExecutePhases(sim)
 
 	sim.trackers = sim.trackers[:0]
 	sim.minTrackerTime = NeverExpires
@@ -434,10 +642,12 @@ func (sim *Simulation) reset() {
 
 	sim.tasks = sim.tasks[:0]
 	sim.minTaskTime = NeverExpires
+	sim.manaTicks.reset()
+	sim.pendingActionsRanAt = NeverExpires
 
 	sim.Environment.reset(sim)
 
-	sim.initManaTickAction()
+	sim.enableManaTicks()
 }
 
 func (sim *Simulation) PrePull() {
@@ -468,6 +678,7 @@ func (sim *Simulation) PrePull() {
 					unit.startPull(sim)
 				}
 			}
+			sim.Encounter.moveRaidOffDisabledTargets(sim)
 		},
 	})
 }
@@ -476,12 +687,8 @@ func (sim *Simulation) Cleanup() {
 	// The last event loop will leave CurrentTime at some value close to but not
 	// quite at the Duration. Explicitly set this so that accesses to CurrentTime
 	// during the doneIteration phase will return the Duration value, which is
-	// intuitive. When using Health sims use the actual end time
-	if sim.Encounter.EndFightAtHealth == 0 {
-		sim.CurrentTime = sim.Duration
-	} else {
-		sim.Duration = sim.CurrentTime
-	}
+	// intuitive.
+	sim.CurrentTime = sim.Duration
 
 	for _, pa := range sim.pendingActions {
 		if pa.CleanUp != nil {
@@ -514,8 +721,16 @@ func (sim *Simulation) Step() bool {
 	last := len(sim.pendingActions) - 1
 	pa := sim.pendingActions[last]
 
+	// An aura expires at its own time, so what its expiry changes counts from then even when no other
+	// event comes at it.
+	if expires := sim.minTrackerTime; expires > sim.CurrentTime && expires < pa.NextActionAt && expires < sim.minWeaponAttackTime &&
+		expires < sim.minTaskTime && expires <= sim.endOfCombatDuration {
+		sim.advance(expires)
+		return false
+	}
+
 	if pa.NextActionAt >= sim.minWeaponAttackTime && sim.minWeaponAttackTime <= sim.minTaskTime {
-		if sim.minWeaponAttackTime > sim.endOfCombatDuration || sim.Encounter.DamageTaken > sim.endOfCombatDamage {
+		if sim.minWeaponAttackTime > sim.endOfCombatDuration {
 			return true
 		}
 		sim.advanceWeaponAttacks()
@@ -523,7 +738,7 @@ func (sim *Simulation) Step() bool {
 	}
 
 	if pa.NextActionAt >= sim.minTaskTime {
-		if sim.minTaskTime > sim.endOfCombatDuration || sim.Encounter.DamageTaken > sim.endOfCombatDamage {
+		if sim.minTaskTime > sim.endOfCombatDuration {
 			return true
 		}
 		sim.advanceTasks()
@@ -538,7 +753,7 @@ func (sim *Simulation) Step() bool {
 		return false
 	}
 
-	if pa.NextActionAt > sim.endOfCombatDuration || sim.Encounter.DamageTaken > sim.endOfCombatDamage {
+	if pa.NextActionAt > sim.endOfCombatDuration {
 		pa.dispose(sim)
 		return true
 	}
@@ -552,6 +767,10 @@ func (sim *Simulation) Step() bool {
 		return false
 	}
 
+	sim.pendingActionsRanAt = sim.CurrentTime
+	if pa.Priority < ActionPriorityRegen {
+		sim.manaTicks.belowRegenAt = sim.CurrentTime
+	}
 	pa.OnAction(sim)
 	pa.dispose(sim)
 	return false
@@ -583,13 +802,8 @@ func (sim *Simulation) advanceTasks() {
 func (sim *Simulation) advance(nextTime time.Duration) {
 	sim.CurrentTime = nextTime
 
-	// this is a loop to handle duplicate ExecuteProportions, e.g. if they're all set to 100%, you reach
-	// execute phases 90%, 45%, 35%, 25%, and 20% in the first advance() call.
-	for sim.CurrentTime >= sim.nextExecuteDuration || sim.Encounter.DamageTaken >= sim.nextExecuteDamage {
-		sim.nextExecutePhase()
-		for _, callback := range sim.executePhaseCallbacks {
-			callback(sim, sim.executePhase)
-		}
+	if sim.CurrentTime >= sim.nextExecuteDuration {
+		sim.Encounter.advanceExecutePhases(sim)
 	}
 
 	if sim.CurrentTime >= sim.minTrackerTime {
@@ -599,44 +813,6 @@ func (sim *Simulation) advance(nextTime time.Duration) {
 		}
 	}
 }
-func (sim *Simulation) setupReverseExecute(phase int32, activeProportion float64) {
-	sim.executePhase = phase
-	// This calculates the duration for which the phase is active from the start
-	sim.nextExecuteDuration = time.Duration(activeProportion * float64(sim.Duration))
-}
-
-// nextExecutePhase updates nextExecuteDuration and nextExecuteDamage based on executePhase.
-func (sim *Simulation) nextExecutePhase() {
-	setup := func(phase int32, damage float64, health float64) {
-		sim.executePhase = phase
-		if sim.Encounter.EndFightAtHealth > 0 {
-			sim.nextExecuteDamage = (1 - damage) * sim.Encounter.EndFightAtHealth
-		} else {
-			sim.nextExecuteDuration = time.Duration((1 - health) * float64(sim.Duration))
-		}
-	}
-
-	sim.nextExecuteDuration = NeverExpires
-	sim.nextExecuteDamage = math.MaxFloat64
-
-	switch sim.executePhase {
-	case 0: // initially waiting for 90%
-		setup(100, 0.90, sim.Encounter.ExecuteProportion_90)
-	case 100: // at 90%, waiting for 45%
-		setup(90, 0.45, sim.Encounter.ExecuteProportion_45)
-	case 90: // at 45%, waiting for 35%
-		setup(45, 0.35, sim.Encounter.ExecuteProportion_35)
-	case 45: // at 35%, waiting for 25%
-		setup(35, 0.25, sim.Encounter.ExecuteProportion_25)
-	case 35: // at 25%, waiting for 20%
-		setup(25, 0.20, sim.Encounter.ExecuteProportion_20)
-	case 25: // at 20%, done waiting
-		sim.executePhase = 20 // could also be used for end of fight handling
-	default:
-		panic(fmt.Sprintf("executePhase = %d invalid", sim.executePhase))
-	}
-}
-
 func (sim *Simulation) AddPendingAction(pa *PendingAction) {
 	//if pa.NextActionAt < sim.CurrentTime {
 	//	panic(fmt.Sprintf("Cant add action in the past: %s", pa.NextActionAt))
@@ -645,21 +821,18 @@ func (sim *Simulation) AddPendingAction(pa *PendingAction) {
 	pa.cancelled = false
 	// The queue is sorted with the next action at the end, and most new actions
 	// are near-term, so scan from the end to find the insertion point.
-	pas := sim.pendingActions
-	k := len(pas)
+	pas := append(sim.pendingActions, pa)
+	k := len(pas) - 1
 	for k > 1 {
 		v := pas[k-1]
 		if v.NextActionAt < pa.NextActionAt || (v.NextActionAt == pa.NextActionAt && v.Priority >= pa.Priority) {
+			pas[k] = v
 			k--
 			continue
 		}
 		break
 	}
-	pas = append(pas, pa)
-	if k < len(pas)-1 {
-		copy(pas[k+1:], pas[k:])
-		pas[k] = pa
-	}
+	pas[k] = pa
 	sim.pendingActions = pas
 }
 
@@ -678,43 +851,11 @@ func (sim *Simulation) GetConsumedPendingActionFromPool() *PendingAction {
 	return pa
 }
 
-func (sim *Simulation) RegisterExecutePhaseCallback(callback func(sim *Simulation, isExecute int32)) {
-	sim.executePhaseCallbacks = append(sim.executePhaseCallbacks, callback)
-}
-func (sim *Simulation) IsExecutePhase20() bool {
-	return sim.executePhase <= 20
-}
-func (sim *Simulation) IsExecutePhase25() bool {
-	return sim.executePhase <= 25
-}
-func (sim *Simulation) IsExecutePhase35() bool {
-	return sim.executePhase <= 35
-}
-func (sim *Simulation) IsExecutePhase45() bool {
-	return sim.executePhase <= 45
-}
-func (sim *Simulation) IsExecutePhase90() bool {
-	return sim.executePhase > 90
-}
-
 func (sim *Simulation) GetRemainingDuration() time.Duration {
-	if sim.Encounter.EndFightAtHealth > 0 {
-		if !sim.Encounter.DurationIsEstimate || sim.CurrentTime < time.Second*5 {
-			return sim.Duration - sim.CurrentTime
-		}
-
-		// Estimate time remaining via avg dps
-		dps := sim.Encounter.DamageTaken / sim.CurrentTime.Seconds()
-		dur := time.Duration((sim.Encounter.EndFightAtHealth-sim.Encounter.DamageTaken)/dps) * time.Second
-		return dur
-	}
 	return sim.Duration - sim.CurrentTime
 }
 
 // Returns the percentage of time remaining in the current iteration, as a value from 0-1.
 func (sim *Simulation) GetRemainingDurationPercent() float64 {
-	if sim.Encounter.EndFightAtHealth > 0 {
-		return 1.0 - sim.Encounter.DamageTaken/sim.Encounter.EndFightAtHealth
-	}
 	return float64(sim.Duration-sim.CurrentTime) / float64(sim.Duration)
 }

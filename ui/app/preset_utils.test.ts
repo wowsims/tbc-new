@@ -1,4 +1,5 @@
-import { Spec } from '@generated/proto/common';
+import { APLRotation_Type } from '@generated/proto/apl';
+import { Race, Spec } from '@generated/proto/common';
 import { describe, expect, it } from 'vitest';
 
 import { makePresetBuildFromJSON } from './preset_utils';
@@ -31,5 +32,41 @@ describe('makePresetBuildFromJSON player timings', () => {
 
 		expect(build.settings?.playerOptions?.channelClipDelayMs).toBe(0);
 		expect(build.settings?.playerOptions?.channelClipDelayMaxMs).toBe(250);
+	});
+});
+
+describe('makePresetBuildFromJSON settings', () => {
+	it('takes the player settings of a file that states no spec options', () => {
+		const build = buildFrom({ race: 'RaceOrc', inFrontOfTarget: true });
+
+		expect(build.settings?.race).toBe(Race.RaceOrc);
+		expect(build.settings?.playerOptions).toMatchObject({ inFrontOfTarget: true, distanceFromTarget: 0 });
+	});
+
+	it('states the item swap set a file holds', () => {
+		const build = buildFrom({ enableItemSwap: true, itemSwap: { items: [{ id: 1 }] } });
+
+		expect(build.settings?.playerOptions?.enableItemSwap).toBe(true);
+		expect(build.settings?.playerOptions?.itemSwap?.items).toEqual([expect.objectContaining({ id: 1 })]);
+	});
+
+	it('turns item swap off for settings that hold no item swap set', () => {
+		expect(buildFrom({}).settings?.playerOptions?.enableItemSwap).toBe(false);
+	});
+});
+
+describe('makePresetBuildFromJSON rotation', () => {
+	it('switches the rotation to Auto for a file that holds an Auto rotation', () => {
+		const build = buildFrom({ rotation: { type: 'TypeAuto' } });
+
+		expect(build.rotationType).toBe(APLRotation_Type.TypeAuto);
+		expect(build).not.toHaveProperty('rotation');
+	});
+
+	it('keeps the rotation of any other type and leaves the rotation type to it', () => {
+		const build = buildFrom({ rotation: { type: 'TypeAPL', priorityList: [] } });
+
+		expect(build.rotation?.rotation.rotation?.type).toBe(APLRotation_Type.TypeAPL);
+		expect(build).not.toHaveProperty('rotationType');
 	});
 });

@@ -1,0 +1,6 @@
+file default.apl.json 1780c01f96d04940
+preset Default 1780c01f96d04940
+preset Simple cdbe6a19a08f164c
+auto 1780c01f96d04940
+simple 783326ce7e235077
+simple pane b95cf01b51a6b031

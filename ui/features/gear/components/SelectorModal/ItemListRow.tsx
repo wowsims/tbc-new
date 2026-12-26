@@ -1,34 +1,116 @@
-import { addBulkItem, hasBulkItem, removeBulkItem } from '@features/bulk/model/items';
-import { ItemSlot, ItemSpec } from '@generated/proto/common';
-import { UIItem as Item } from '@generated/proto/ui';
+import { addBulkItem, hasBulkItem, removeBulkItem } from '@features/bulk/model/gear/items';
+import { type Faction, type ItemQuality, ItemSpec } from '@generated/proto/common';
+import type { UIItem as Item } from '@generated/proto/ui';
 import { useSimHost } from '@sim/context/SimHostContext';
+import { useActionId } from '@sim/hooks/useActionId';
 import { isIndividualSimHost } from '@sim/sim_host';
-import { formatDeltaText } from '@sim/utils/format';
-import { Button } from '@ui-kit/Button';
-import { useActionId } from '@ui-kit/hooks/useActionId';
-import { Icon } from '@ui-kit/Icon';
-import { itemQualityClassName, toneTextClass } from '@ui-kit/utils/css';
+import { FakeLink } from '@ui-kit/FakeLink';
+import { GameAnchor } from '@ui-kit/GameAnchor';
+import { itemQualityClassName } from '@ui-kit/utils/css';
 import clsx from 'clsx';
 import { type ReactNode, useMemo } from 'react';
 import { useStore } from 'zustand';
 
 import { trackEvent } from '../../../../tracking/utils';
+import { BEST_RANDOM_SUFFIX_INFO } from '../../item_notices';
+import { isGemTab } from '../../model/item_sort';
 import type { ItemData, ItemListType } from '../../types';
 import { SelectorModalTabs } from '../../types';
 import { ItemNoticeIcon } from '../GearPicker/ItemNoticeIcon';
-import { ItemCellAnchor, NameDescriptionLabel } from '../ItemCell';
+import { NameDescriptionLabel } from '../ItemCell';
+import { VersusChips } from '../VersusChips';
+import { EpCell, type EpCellProps } from './EpCell';
 import { ItemSource } from './ItemSource';
+import { RowActions, type RowActionsProps } from './RowActions';
+
+export interface ItemListRowViewProps extends RowActionsProps {
+	name: ReactNode;
+	quality: ItemQuality;
+	nameDescription: string;
+	iconUrl: string;
+	href: string;
+	/** The level column, the items tab's alone. A 0 leaves the cell empty. */
+	ilvl?: number;
+	active: boolean;
+	onEquip: () => void;
+	notice?: ReactNode;
+	/** The chips for the kinds of target the item's effects name. */
+	versus?: ReactNode;
+	/** The source column, the items tab's alone. */
+	source?: ReactNode;
+	/** Omitted for a slot the list computes no EP for. */
+	ep?: EpCellProps;
+}
+
+export const ItemListRowView = ({
+	name,
+	quality,
+	nameDescription,
+	iconUrl,
+	href,
+	ilvl,
+	active,
+	onEquip,
+	notice,
+	versus,
+	source,
+	ep,
+	...actions
+}: ItemListRowViewProps) => (
+	<>
+		{ilvl !== undefined && (
+			// A narrow list shows the level on the icon instead.
+			<div className="w-12 text-center max-md:hidden" data-testid="selector-modal-list-item-ilvl-container">
+				{ilvl || null}
+			</div>
+		)}
+		<div className="ui-selector-modal-list-label-cell" data-testid="selector-modal-list-label-cell" data-active={active ? '' : undefined}>
+			<GameAnchor
+				className="ui-selector-modal-list-item-link"
+				testId="selector-modal-list-item-link"
+				href={href || undefined}
+				data-whtticon="false"
+				onActivate={onEquip}>
+				<img className="ui-selector-modal-list-item-icon" data-testid="selector-modal-list-item-icon" src={iconUrl || undefined} alt="" />
+				{!!ilvl && <span className="ui-selector-modal-list-item-ilvl-badge ui-item-picker-ilvl">{ilvl}</span>}
+				<span
+					className={clsx('ui-selector-modal-list-item-name', itemQualityClassName(quality))}
+					data-testid="selector-modal-list-item-name"
+					data-quality={quality}>
+					{name}
+					{!!nameDescription && <NameDescriptionLabel className="ml-1" nameDescription={nameDescription} />}
+				</span>
+			</GameAnchor>
+			<div className="ui-selector-modal-list-item-notice">{notice}</div>
+			<div className="ui-selector-modal-list-item-versus *:flex-nowrap">{versus}</div>
+			{/* The source column has no room on a narrow list, which shows the source under the name instead. */}
+			{source !== undefined && (
+				<div className="ui-selector-modal-list-item-source-inline" data-testid="selector-modal-list-item-source-inline">
+					{source}
+				</div>
+			)}
+		</div>
+		{source !== undefined && (
+			<div className="w-64 max-md:hidden" data-testid="selector-modal-list-item-source-container">
+				{source}
+			</div>
+		)}
+		{ep && <EpCell {...ep} />}
+		<RowActions {...actions} />
+		<FakeLink onActivate={onEquip} testId="selector-modal-list-item-row-link" />
+	</>
+);
 
 export interface ItemListRowProps {
 	itemData: ItemData<ItemListType, ReactNode>;
 	label: SelectorModalTabs;
-	slot: ItemSlot;
 	active: boolean;
-	equippedEP: number | null;
-	itemEP: number;
+	ep?: EpCellProps;
 	favourited: boolean;
 	favouriteTooltipId: string;
 	compareTooltipId: string;
+	/** The character's side, whose quests and vendors the source column shows. */
+	faction?: Faction;
 	onEquip: () => void;
 	onToggleFavourite: () => void;
 }
@@ -36,21 +118,21 @@ export interface ItemListRowProps {
 export const ItemListRow = ({
 	itemData,
 	label,
-	slot,
 	active,
-	equippedEP,
-	itemEP,
+	ep,
 	favourited,
 	favouriteTooltipId,
 	compareTooltipId,
+	faction,
 	onEquip,
 	onToggleFavourite,
 }: ItemListRowProps) => {
 	const host = useSimHost();
 	const { iconUrl, href } = useActionId(itemData.actionId);
-	const showIlvl = label === SelectorModalTabs.Items;
-	const showEp = ![ItemSlot.ItemSlotTrinket1, ItemSlot.ItemSlotTrinket2].includes(slot);
 	const isItemsTab = label === SelectorModalTabs.Items;
+	const isEnchantsTab = label === SelectorModalTabs.Enchants;
+	const item = isItemsTab ? (itemData.item as unknown as Item) : undefined;
+	const hasRandomSuffix = !!item?.randomSuffixOptions?.length;
 
 	const batchPlayer = isIndividualSimHost(host) ? host.player : null;
 	const batchSpec = useMemo(() => ItemSpec.create({ id: itemData.id }), [itemData.id]);
@@ -58,83 +140,36 @@ export const ItemListRow = ({
 	// hook re-reads on a notification only, so a recycled row would keep the previous item's flag.
 	const inBatch = useStore(host.sim.store, () => !!batchPlayer && hasBulkItem(batchPlayer, batchSpec));
 
-	const delta = equippedEP !== null && equippedEP !== itemEP ? formatDeltaText(equippedEP, itemEP, 0) : null;
+	const toggleCompare = () => {
+		const present = !!batchPlayer && hasBulkItem(batchPlayer, batchSpec);
+		if (batchPlayer) (present ? removeBulkItem : addBulkItem)(batchPlayer, batchSpec);
+		trackEvent({ action: 'click', category: 'batch', label: present ? 'remove-item' : 'add-item' });
+	};
 
 	return (
-		<>
-			{showIlvl && (
-				<div className="w-12 text-center" data-testid="selector-modal-list-item-ilvl-container">
-					{itemData.ilvl || (itemData.item as unknown as Item).ilvl}
-				</div>
-			)}
-			<div className="flex flex-1 items-center gap-1" data-testid="selector-modal-list-label-cell" data-active={active ? '' : undefined}>
-				<ItemCellAnchor
-					className="ui-selector-modal-list-item-link"
-					data-testid="selector-modal-list-item-link"
-					href={href || undefined}
-					data-whtticon="false"
-					onActivate={onEquip}>
-					<img className="ui-selector-modal-list-item-icon" data-testid="selector-modal-list-item-icon" src={iconUrl || undefined} alt="" />
-					<span
-						className={clsx('ui-selector-modal-list-item-name', itemQualityClassName(itemData.quality))}
-						data-testid="selector-modal-list-item-name">
-						{itemData.name}
-						{!!itemData.nameDescription && <NameDescriptionLabel nameDescription={itemData.nameDescription} />}
-					</span>
-				</ItemCellAnchor>
-				<ItemNoticeIcon itemId={itemData.id} />
-			</div>
-			{isItemsTab && (
-				<div className="w-64" data-testid="selector-modal-list-item-source-container">
-					<ItemSource item={itemData.item as unknown as Item} sim={host.sim} />
-				</div>
-			)}
-			{showEp && (
-				<div className="flex w-24 items-center in-data-hide-ep:hidden" data-testid="selector-modal-list-item-ep">
-					<span className="inline-block text-right text-white" data-testid="selector-modal-list-item-ep-value">
-						{itemEP < 9.95 ? itemEP.toFixed(1) : Math.round(itemEP).toString()}
-					</span>
-					<span
-						className={clsx('ml-1 text-ep-delta', toneTextClass(delta?.tone))}
-						data-testid="selector-modal-list-item-ep-delta"
-						data-sign={delta?.tone ?? undefined}>
-						{delta?.text}
-					</span>
-				</div>
-			)}
-			<div data-testid="selector-modal-list-item-favorite-container">
-				<Button
-					iconOnly
-					aria-label="Favorite"
-					className={clsx('relative z-1 w-8', favourited && 'text-brand')}
-					data-testid="selector-modal-list-item-favorite"
-					data-tooltip-id={favouriteTooltipId}
-					data-favourited={String(favourited)}
-					onClick={event => {
-						event.stopPropagation();
-						onToggleFavourite();
-					}}>
-					<Icon name="star" style={favourited ? 'solid' : 'regular'} size="xl" />
-				</Button>
-			</div>
-			{isItemsTab && (
-				<div data-testid="selector-modal-list-item-compare-container">
-					<Button
-						iconOnly
-						aria-label="Compare"
-						className={clsx('relative z-1 w-8', inBatch && 'text-brand')}
-						data-testid="selector-modal-list-item-compare"
-						data-tooltip-id={compareTooltipId}
-						data-in-batch={String(inBatch)}
-						onClick={() => {
-							const present = !!batchPlayer && hasBulkItem(batchPlayer, batchSpec);
-							if (batchPlayer) (present ? removeBulkItem : addBulkItem)(batchPlayer, batchSpec);
-							trackEvent({ action: 'click', category: 'batch', label: present ? 'remove-item' : 'add-item' });
-						}}>
-						<Icon name="arrow-right-arrow-left" size="xl" />
-					</Button>
-				</div>
-			)}
-		</>
+		<ItemListRowView
+			name={itemData.name}
+			quality={itemData.quality}
+			nameDescription={itemData.nameDescription}
+			iconUrl={iconUrl}
+			href={href}
+			ilvl={item && (itemData.ilvl || item.ilvl)}
+			active={active}
+			onEquip={onEquip}
+			notice={
+				<ItemNoticeIcon
+					itemId={isItemsTab || isGemTab(label) ? itemData.id : undefined}
+					enchantId={isEnchantsTab ? itemData.id : undefined}
+					additionalInfo={hasRandomSuffix ? BEST_RANDOM_SUFFIX_INFO : undefined}
+				/>
+			}
+			versus={item && <VersusChips item={item} />}
+			source={item && <ItemSource item={item} sim={host.sim} faction={faction} />}
+			ep={ep}
+			favourited={favourited}
+			favouriteTooltipId={favouriteTooltipId}
+			onToggleFavourite={onToggleFavourite}
+			compare={isItemsTab ? { inBatch, tooltipId: compareTooltipId, onToggle: toggleCompare } : undefined}
+		/>
 	);
 };

@@ -14,25 +14,26 @@ can drift from the build silently.
 
 ## The bans, as configured
 
-| Scope                       | May not import                                                                 | Notes                                                |
-| --------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------- |
-| `ui/sim/**`                 | `@ui-kit` `@features` `@app` `@specs`                                          | **`allowTypeImports: true`** — see below             |
-| `ui/i18n/**/*.{ts,tsx}`     | `@app` `@features` `@ui-kit` `@specs/**`                                       | `@sim` is allowed; no type-import escape hatch       |
-| `ui/ui-kit/**`              | `@features` `@app` `@specs`, plus `react-dom/client`                           | only the shell may create a React root               |
-| `ui/features/**`            | `@app` `@specs`, plus `react-dom/client`                                       |                                                      |
-| `ui/features/*/model/**`    | `@app` `@specs`, plus `react` and `react-dom`                                  | a model layer is framework-free, not merely DOM-free |
-| `ui/features/**/*.{ts,tsx}` | `patchSlice` `patchKeyed` `seedKeyed` `deleteKeyed` from `**/state/sim_store*` | write through a facade instead                       |
-| `ui/app/**`                 | `@specs`                                                                       | specs import app, never the reverse                  |
+| Scope                       | May not import                                                                 | Notes                                                 |
+| --------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| `ui/sim/**`                 | `@ui-kit` `@features` `@app` `@specs`                                          | **`allowTypeImports: true`** — see below              |
+| `ui/i18n/**/*.{ts,tsx}`     | `@app` `@features` `@ui-kit` `@specs/**`                                       | `@sim` is allowed; no type-import escape hatch        |
+| `ui/ui-kit/**`              | `@features` `@app` `@specs`, plus `react-dom/client`                           | only the shell may create a React root                |
+| `ui/features/**`            | `@app` `@specs`, plus `react-dom/client`                                       |                                                       |
+| `ui/features/*/model/**`    | `@app` `@specs`, plus `react` and `react-dom`                                  | a model layer is framework-free, not merely DOM-free  |
+| `ui/features/**/*.{ts,tsx}` | `patchSlice` `patchKeyed` `seedKeyed` `deleteKeyed` from `**/state/sim_store*` | write through a facade instead                        |
+| tests of a feature          | the bans of their layer, without the store writers                             | a test may seed the store; a model test may use React |
+| `ui/app/**`                 | `@specs`                                                                       | specs import app, never the reverse                   |
 
 Global bans (`no-restricted-globals`, error): `window` `document` `localStorage` `location`
 `navigator` in `ui/sim/**` and in `ui/features/*/model/**`. Anything that needs one takes an
 injected `Env` (`ui/sim/state/env.ts`; `sim.env` at runtime, `ui/app/browser_env.ts` in the browser,
-`tools/state-snapshots/memory_env.ts` in the harness).
+memory_env.ts in the developer-local tools/state-snapshots harness).
 
 **Naming a DOM type is not the same as being a view.** A function that takes an `HTMLElement` it is
 _handed_ and enriches it — with an icon, an href, a Wowhead dataset — can still belong in the sim
 layer: it never creates an element and it touches no browser global, so it satisfies the rule.
-`ui/sim/proto/action_id/dom.ts` used to be that example, sitting beside the `ActionId` value object
+ui/sim/proto/action_id/dom.ts used to be that example, sitting beside the `ActionId` value object
 it served; its imperative DOM writers were deleted as dead code once the React port took over
 icon/href rendering, leaving `ui/sim/proto/action_id/tooltip_data.ts` behind. Do not "tidy" a
 sim-layer function that names `HTMLElement` into `features/` on sight — the test for this layer is
@@ -73,10 +74,13 @@ line silently disables it.
 | `@app/*`       | `ui/app/*`       |
 | `@specs/*`     | `ui/specs/*`     |
 | `@i18n/*`      | `ui/i18n/*`      |
+| `@testing/*`   | `ui/testing/*`   |
+
+`@testing` is for tests alone. No lint rule stops production code from importing it, so review does.
 
 Check with `node -e "console.log(require('./tsconfig.json').compilerOptions.paths)"`. The same table
-is `resolve.alias` in `vite.config.mts` (`getBaseConfig`, inherited by the worker builds) and in
-`vite.harness.mts`. All three must agree; a mismatch shows up as a type-check that passes and a
+is `UI_ALIASES` in `vite.config.mts`, inherited by the worker builds and spread into `vitest.config.mts` and
+`.storybook/vite.config.ts`. The two must agree; a mismatch shows up as a type-check that passes and a
 build that cannot resolve.
 
 Node's `package.json` `imports` field was tried first and rejected: `tsc` under
@@ -97,7 +101,7 @@ being the bottom layer.
 The per-spec config schema is `@sim/spec_config` (`ui/sim/spec_config.ts`): `IndividualSimUIConfig`,
 `InputConfig`, `InputSection`, `CustomSection`, `OtherDefaults`, `Settings`, `SpecDefinition`,
 `SpecBehaviors`, `DerivedSetting`, `defineSpec`, `registerSpecConfig`, `itemSwapEnabledSpecs`. In
-the source port this moved from `@features/` to `@sim/` mid-port because it names ui-kit picker
+the source port this moved from `@features/` to `@sim/` mid-port because it names picker
 configs — the same reshuffle can happen here, so check where it actually is before importing, with
 `/usr/bin/grep -rn "from '@sim/spec_config'" ui/ | wc -l`.
 

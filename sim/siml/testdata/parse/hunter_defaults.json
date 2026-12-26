@@ -1,0 +1,128 @@
+{
+	"settings": {
+		"iterations": 25000
+	},
+	"raidBuffs": {
+		"arcaneBrilliance": true,
+		"powerWordFortitude": "TristateEffectRegular",
+		"shadowProtection": true,
+		"divineSpirit": "TristateEffectRegular",
+		"giftOfTheWild": "TristateEffectRegular"
+	},
+	"debuffs": {
+		"judgementOfWisdom": true,
+		"judgementOfLight": true,
+		"curseOfElements": "TristateEffectRegular",
+		"giftOfArthas": true,
+		"exposeArmor": "TristateEffectRegular",
+		"faerieFire": "TristateEffectRegular",
+		"sunderArmor": true,
+		"curseOfRecklessness": true,
+		"insectSwarm": true
+	},
+	"partyBuffs": {
+		"leaderOfThePack": "TristateEffectRegular",
+		"graceOfAirTotem": "TristateEffectRegular",
+		"strengthOfEarthTotem": "TristateEffectRegular",
+		"battleShout": "TristateEffectRegular"
+	},
+	"player": {
+		"race": "RaceOrc",
+		"class": "ClassHunter",
+		"equipment": {
+			"items": [
+				{
+					"id": 16428,
+					"enchant": 2586
+				},
+				{
+					"id": 21809
+				},
+				{
+					"id": 19058
+				},
+				{
+					"id": 21187,
+					"enchant": 7667
+				},
+				{
+					"id": 19685,
+					"enchant": 1891
+				},
+				{
+					"id": 19687,
+					"enchant": 7656
+				},
+				{
+					"id": 19686,
+					"enchant": 8206
+				},
+				{
+					"id": 20216
+				},
+				{
+					"id": 22690,
+					"enchant": 2586
+				},
+				{
+					"id": 18506,
+					"enchant": 904
+				},
+				{
+					"id": 272408
+				},
+				{
+					"id": 21182
+				},
+				{
+					"id": 272437
+				},
+				{
+					"id": 270276
+				},
+				{
+					"id": 250619,
+					"enchant": 2646
+				},
+				{},
+				{
+					"id": 22347,
+					"enchant": 8720
+				}
+			]
+		},
+		"consumables": {
+			"offensivePotId": 250943,
+			"battleElixirId": 13452,
+			"guardianElixirId": 250341,
+			"foodId": 250072,
+			"conjuredId": 12662,
+			"explosiveId": 18588,
+			"extraIds": [10646, 10310]
+		},
+		"buffs": {
+			"blessingOfKings": true
+		},
+		"hunter": {
+			"options": {
+				"classOptions": {
+					"quiverBonus": "Speed15",
+					"ammo": "AdamantiteStinger",
+					"petType": "Raptor",
+					"petSingleAbility": true,
+					"petUptime": 1
+				}
+			}
+		},
+		"talentsString": "-00530501114-550200030050220151",
+		"profession1": "Engineering",
+		"profession2": "Blacksmithing",
+		"rotation": {
+			"type": "TypeSimple",
+			"simple": {
+				"specRotationJson": "{\"meleeWeave\":true,\"timeToWeave\":30,\"useMulti\":true,\"useArcane\":true}"
+			}
+		},
+		"distanceFromTarget": 12
+	}
+}

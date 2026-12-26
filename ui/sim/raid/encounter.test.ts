@@ -1,4 +1,5 @@
-import { InputType, PresetEncounter, PresetTarget, Target as TargetProto, TargetInput } from '@generated/proto/common';
+import { Encounter as EncounterProto, InputType, PresetEncounter, PresetTarget, Target as TargetProto, TargetInput } from '@generated/proto/common';
+import { staleTargetInputsFixture } from '@testing/sim/target_inputs';
 import { describe, expect, it } from 'vitest';
 
 import type { Sim } from '../sim';
@@ -67,5 +68,72 @@ describe('Encounter', () => {
 
 		expect(dbTarget.level).toBe(93);
 		expect(dbTarget.targetInputs[0].numberValue).toBe(3);
+	});
+
+	// A boss saved when its preset had other inputs gets the preset's on every load, which all go through fromProto.
+	describe('target inputs', () => {
+		it("gives a boss saved with other inputs the preset's, at their defaults, on load", () => {
+			const fixture = staleTargetInputsFixture();
+			const encounter = fixture.newEncounter();
+			const saved = fixture.staleEncounter();
+
+			encounter.fromProto(saved);
+
+			fixture.expectRepaired(encounter);
+			expect(saved.targets[0].targetInputs.map(input => input.label)).toContain('Kill share %');
+		});
+
+		it('keeps the values of inputs whose labels match the preset', () => {
+			const fixture = staleTargetInputsFixture();
+			const encounter = fixture.newEncounter();
+			const saved = fixture.staleEncounter();
+			saved.targets[0].targetInputs.splice(1, 1);
+
+			encounter.fromProto(saved);
+
+			expect(encounter.primaryTarget.targetInputs.map(input => input.numberValue || input.boolValue)).toEqual([30, false]);
+		});
+
+		it('leaves the inputs alone before the database is in', () => {
+			const fixture = staleTargetInputsFixture();
+			const encounter = makeEncounter();
+
+			encounter.fromProto(fixture.staleEncounter());
+
+			expect(encounter.primaryTarget.targetInputs).toHaveLength(3);
+		});
+
+		it('gives asLoaded the inputs a load gives', () => {
+			const fixture = staleTargetInputsFixture();
+			const encounter = fixture.newEncounter();
+			encounter.fromProto(fixture.staleEncounter());
+
+			expect(EncounterProto.equals(Encounter.asLoaded(fixture.staleEncounter(), fixture.db), encounter.toProto())).toBe(true);
+		});
+
+		it('repairs a load from before the database was in once it is', () => {
+			const fixture = staleTargetInputsFixture();
+			const sim = { store: createSimStore(), db: null as unknown };
+			const encounter = new Encounter(sim as unknown as Sim);
+			encounter.fromProto(fixture.staleEncounter());
+
+			sim.db = fixture.db;
+			encounter.repairTargetInputs();
+
+			fixture.expectRepaired(encounter);
+		});
+
+		it('copies the database preset inputs rather than aliasing them', () => {
+			const fixture = staleTargetInputsFixture();
+			const dbInputs = fixture.preset.target!.targetInputs;
+			const encounter = fixture.newEncounter();
+
+			encounter.fromProto(fixture.staleEncounter());
+
+			const stored = encounter.primaryTarget.targetInputs;
+			expect(stored[0]).not.toBe(dbInputs[0]);
+			encounter.primaryTarget.targetInputs[0].numberValue = 9;
+			expect(dbInputs[0].numberValue).toBe(10);
+		});
 	});
 });

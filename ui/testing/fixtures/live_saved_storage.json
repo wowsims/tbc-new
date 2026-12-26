@@ -1,0 +1,183 @@
+{
+	"__tbc_new_dps_warrior_warrior__savedSettings__": {
+		"Raid night": {
+			"raidBuffs": {
+				"arcaneBrilliance": true,
+				"powerWordFortitude": "TristateEffectRegular",
+				"giftOfTheWild": "TristateEffectImproved",
+				"bloodlust": true
+			},
+			"partyBuffs": {
+				"windfuryTotem": "TristateEffectImproved",
+				"battleShout": "TristateEffectImproved"
+			},
+			"debuffs": {
+				"improvedSealOfTheCrusader": "TristateEffectRegular",
+				"misery": true,
+				"exposeWeaknessUptime": 0.9,
+				"exposeWeaknessHunterAgility": 1100
+			},
+			"playerBuffs": {
+				"blessingOfKings": true,
+				"blessingOfMight": "TristateEffectImproved",
+				"shadowPriestDps": 800
+			},
+			"consumables": {
+				"potId": 22838,
+				"flaskId": 22854,
+				"foodId": 27658,
+				"conjuredId": 7676,
+				"explosiveId": 30217,
+				"superSapper": true,
+				"goblinSapper": true,
+				"mhImbueId": 29453,
+				"ohImbueId": 29453,
+				"drumsId": "GreaterDrumsOfBattle",
+				"scrollAgi": true,
+				"scrollStr": true,
+				"scrollArm": true
+			},
+			"race": "RaceOrc",
+			"professions": ["Engineering", "Leatherworking"],
+			"enableItemSwap": true,
+			"itemSwap": {
+				"items": [
+					{},
+					{},
+					{},
+					{},
+					{},
+					{},
+					{},
+					{},
+					{},
+					{},
+					{},
+					{},
+					{},
+					{},
+					{
+						"id": 28439
+					},
+					{
+						"id": 32262
+					},
+					{}
+				],
+				"prepullBonusStats": {
+					"apiVersion": 15,
+					"stats": [30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+					"pseudoStats": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+				}
+			},
+			"reactionTimeMs": 120,
+			"reactionTimeMaxMs": 250,
+			"channelClipDelayMs": 40,
+			"channelClipDelayMaxMs": 90,
+			"inFrontOfTarget": true,
+			"distanceFromTarget": 5,
+			"healingModel": {}
+		},
+		"Farm": {
+			"raidBuffs": {
+				"arcaneBrilliance": true,
+				"powerWordFortitude": "TristateEffectRegular",
+				"giftOfTheWild": "TristateEffectImproved",
+				"bloodlust": true
+			},
+			"partyBuffs": {
+				"windfuryTotem": "TristateEffectImproved",
+				"battleShout": "TristateEffectImproved"
+			},
+			"debuffs": {
+				"improvedSealOfTheCrusader": "TristateEffectRegular",
+				"misery": true,
+				"exposeWeaknessUptime": 0.9,
+				"exposeWeaknessHunterAgility": 1100
+			},
+			"playerBuffs": {
+				"blessingOfKings": true,
+				"blessingOfMight": "TristateEffectImproved",
+				"shadowPriestDps": 800
+			},
+			"consumables": {
+				"battleElixirId": 22831,
+				"guardianElixirId": 32067
+			},
+			"race": "RaceOrc",
+			"professions": ["Leatherworking"],
+			"itemSwap": {
+				"items": [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}],
+				"prepullBonusStats": {
+					"apiVersion": 15,
+					"stats": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+					"pseudoStats": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+				}
+			},
+			"reactionTimeMs": 120,
+			"reactionTimeMaxMs": 250,
+			"channelClipDelayMs": 40,
+			"channelClipDelayMaxMs": 90,
+			"inFrontOfTarget": true,
+			"distanceFromTarget": 5,
+			"healingModel": {}
+		}
+	},
+	"__tbc_new_protection_warrior__savedSettings__": {
+		"Tank": {
+			"raidBuffs": {},
+			"partyBuffs": {},
+			"debuffs": {},
+			"playerBuffs": {},
+			"consumables": {},
+			"race": "RaceTauren",
+			"itemSwap": {
+				"items": [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}],
+				"prepullBonusStats": {
+					"apiVersion": 15,
+					"stats": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+					"pseudoStats": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+				}
+			},
+			"healingModel": {
+				"hps": 900,
+				"cadenceSeconds": 1.5,
+				"cadenceVariation": 0.5,
+				"absorbFrac": 0.1,
+				"burstWindow": 6,
+				"inspirationUptime": 0.25
+			}
+		}
+	},
+	"sharedData__savedEncounter__": {
+		"Four minutes": {
+			"encounter": {
+				"apiVersion": 15,
+				"duration": 240,
+				"durationVariation": 5,
+				"executeProportion20": 0.2,
+				"executeProportion25": 0.25,
+				"executeProportion35": 0.35,
+				"executeProportion45": 0.45,
+				"executeProportion90": 0.9,
+				"targets": [
+					{
+						"id": 31146,
+						"name": "Raid Target",
+						"level": 73,
+						"mobType": "MobTypeMechanical",
+						"stats": [
+							0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 320, 0, 0, 0, 0, 0, 0, 0, 0, 0, 54, 0, 0, 0, 7685, 0, 6070400, 0, 0, 0, 0, 0, 0,
+							0, 0
+						],
+						"minBaseDamage": 15113,
+						"damageSpread": 0.5,
+						"swingSpeed": 2,
+						"parryHaste": true,
+						"canCrush": true
+					}
+				]
+			}
+		}
+	}
+}

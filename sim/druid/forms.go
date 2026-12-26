@@ -63,14 +63,9 @@ func (druid *Druid) GetBearWeapon() core.Weapon {
 }
 
 func (druid *Druid) pawWeapon(swingSpeed float64) core.Weapon {
-	stoneDamage := 0.0
-	switch druid.Consumables.MhImbueId {
-	case 29453, 34340: // Adamantite Sharpening Stone / Adamantite Weightstone
-		stoneDamage = 12 // On every swing, in both forms (EV-0044).
-	}
 	return core.Weapon{
-		BaseDamageMin:        pawDPS*(1-pawSpread)*swingSpeed + stoneDamage,
-		BaseDamageMax:        pawDPS*(1+pawSpread)*swingSpeed + stoneDamage,
+		BaseDamageMin:        pawDPS * (1 - pawSpread) * swingSpeed,
+		BaseDamageMax:        pawDPS * (1 + pawSpread) * swingSpeed,
 		SwingSpeed:           swingSpeed,
 		NormalizedSwingSpeed: swingSpeed,
 		AttackPowerPerDPS:    core.DefaultAttackPowerPerDPS,
@@ -128,7 +123,7 @@ func (druid *Druid) RegisterCatFormAura() {
 			if !druid.Env.MeasuringStats {
 				druid.AutoAttacks.SetMH(clawWeapon)
 				druid.AutoAttacks.EnableAutoSwing(sim)
-				druid.UpdateManaRegenRates()
+				druid.UpdateManaRegenRates(sim)
 
 				if sim.CurrentTime > 0 {
 					if cur := druid.CurrentEnergy(); cur > 0 {
@@ -168,7 +163,7 @@ func (druid *Druid) RegisterCatFormAura() {
 			if !druid.Env.MeasuringStats {
 				druid.AutoAttacks.SetMH(druid.WeaponFromMainHand())
 				druid.AutoAttacks.EnableAutoSwing(sim)
-				druid.UpdateManaRegenRates()
+				druid.UpdateManaRegenRates(sim)
 			}
 		},
 	})
@@ -178,7 +173,7 @@ func (druid *Druid) RegisterCatFormAura() {
 
 func (druid *Druid) registerCatFormSpell() {
 	druid.CatForm = druid.RegisterSpell(Any, core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 768},
+		SpellID:        768,
 		ClassSpellMask: DruidSpellCatForm,
 		Flags:          core.SpellFlagNoOnCastComplete | core.SpellFlagAPL,
 
@@ -255,7 +250,7 @@ func (druid *Druid) RegisterBearFormAura() {
 				druid.GainHealth(sim, healthFrac*druid.MaxHealth()-druid.CurrentHealth(), healthMetrics)
 				druid.AutoAttacks.SetMH(clawWeapon)
 				druid.AutoAttacks.EnableAutoSwing(sim)
-				druid.UpdateManaRegenRates()
+				druid.UpdateManaRegenRates(sim)
 			}
 		},
 		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
@@ -280,7 +275,7 @@ func (druid *Druid) RegisterBearFormAura() {
 				druid.RemoveHealth(sim, druid.CurrentHealth()-healthFrac*druid.MaxHealth())
 				druid.AutoAttacks.SetMH(druid.WeaponFromMainHand())
 				druid.AutoAttacks.EnableAutoSwing(sim)
-				druid.UpdateManaRegenRates()
+				druid.UpdateManaRegenRates(sim)
 			}
 		},
 	})
@@ -377,8 +372,8 @@ func (druid *Druid) RegisterMoonkinFormSpell() {
 	}
 
 	druid.MoonkinForm = druid.RegisterSpell(Any, core.SpellConfig{
-		ActionID: core.ActionID{SpellID: 24858},
-		Flags:    core.SpellFlagNoOnCastComplete | core.SpellFlagAPL,
+		SpellID: 24858,
+		Flags:   core.SpellFlagNoOnCastComplete | core.SpellFlagAPL,
 
 		ManaCost: core.ManaCostOptions{
 			BaseCostPercent: 9.3,

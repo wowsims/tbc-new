@@ -12,19 +12,21 @@ export const getWeaponDPS = (item: Item, upgradeStep: 0): number => {
 	return (weaponDamageMin + weaponDamageMax) / 2 / (item.weaponSpeed || 1);
 };
 
-export const getWeaponStatsBySlot = (item: Item, slot: ItemSlot, upgradeStep: 0) => {
-	let itemStats = new Stats();
-	if (item.weaponSpeed > 0) {
-		const weaponDps = getWeaponDPS(item, upgradeStep);
-		if (slot === ItemSlot.ItemSlotMainHand) {
-			itemStats = itemStats.withPseudoStat(PseudoStat.PseudoStatMainHandDps, weaponDps);
-		} else if (slot === ItemSlot.ItemSlotOffHand) {
-			itemStats = itemStats.withPseudoStat(PseudoStat.PseudoStatOffHandDps, weaponDps);
-		} else if (slot === ItemSlot.ItemSlotRanged) {
-			itemStats = itemStats.withPseudoStat(PseudoStat.PseudoStatRangedDps, weaponDps);
-		}
-	}
-	return itemStats;
+const WEAPON_DPS_PSEUDO_STATS: Partial<Record<ItemSlot, PseudoStat>> = {
+	[ItemSlot.ItemSlotMainHand]: PseudoStat.PseudoStatMainHandDps,
+	[ItemSlot.ItemSlotOffHand]: PseudoStat.PseudoStatOffHandDps,
+	[ItemSlot.ItemSlotRanged]: PseudoStat.PseudoStatRangedDps,
+};
+
+// Damage added to each of a weapon's hits, as its DPS at the weapon's speed.
+export const weaponDamageStatsBySlot = (damagePerHit: number, weaponSpeed: number, slot: ItemSlot): Stats => {
+	const dps = WEAPON_DPS_PSEUDO_STATS[slot];
+	return dps !== undefined && weaponSpeed > 0 ? new Stats().withPseudoStat(dps, damagePerHit / weaponSpeed) : new Stats();
+};
+
+export const getWeaponStatsBySlot = (item: Item, slot: ItemSlot, upgradeStep: 0): Stats => {
+	const { weaponDamageMin, weaponDamageMax } = item.scalingOptions[upgradeStep];
+	return weaponDamageStatsBySlot((weaponDamageMin + weaponDamageMax) / 2, item.weaponSpeed, slot);
 };
 
 type EquippedItemOptions = {
@@ -122,11 +124,11 @@ export class EquippedItem {
 	}
 
 	/**
-	 * Replaces the item and tries to keep the existing enchants/gems if possible.
+	 * Replaces the item and tries to keep the existing enchants/gems if possible. `enchantRows` are the rows that share the
+	 * enchant's effect id: when the worn row does not fit the new item, the first of them that does takes its place.
 	 */
-	withItem(item: Item): EquippedItem {
-		let newEnchant = null;
-		if (this._enchant && enchantAppliesToItem(this._enchant, item)) newEnchant = this._enchant;
+	withItem(item: Item, enchantRows: ReadonlyArray<Enchant> = []): EquippedItem {
+		const newEnchant = [this._enchant, ...enchantRows].find(row => row && enchantAppliesToItem(row, item)) ?? null;
 		// Reorganize gems to match as many colors in the new item as possible.
 		const newGems = new Array(item.gemSockets.length).fill(null);
 		this._gems

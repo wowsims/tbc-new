@@ -3,6 +3,7 @@ import { SavedEPWeights } from '@generated/proto/ui';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import { Stats } from '@sim/proto/stats';
 import { createSimStore, patchKeyed, PLAYER_FIELDS, seedKeyed, zeroVersions } from '@sim/state/sim_store';
+import { olderUnitStats } from '@testing/saved_panel';
 import { act, fireEvent, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -20,7 +21,7 @@ const source = vi.hoisted(() => {
 	};
 });
 
-vi.mock('@sim/state/subscriptions', async () => (await import('@sim/testing')).mockSubscriptions(source.subscribe));
+vi.mock('@sim/state/subscriptions', async () => (await import('@testing/sim/subscriptions')).mockSubscriptions(source.subscribe));
 
 const STRINGS = vi.hoisted(
 	() =>
@@ -210,6 +211,25 @@ describe('SavedEpWeights', () => {
 
 			expect(nameInput().value).toBe('Raiding');
 			expect(chipNamed('Raiding').hasAttribute('data-active')).toBe(true);
+		});
+
+		it('lists a set with a field this build does not know', async () => {
+			window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ Newer: { ...(storedJson(3) as object), addedLater: 1 } }));
+			await renderManager();
+
+			expect(chips('custom').map(chip => chip.textContent)).toEqual(['Newer']);
+		});
+
+		it('marks a set saved under an older proto version active while its weights are current, and stores it in the current form', async () => {
+			window.localStorage.setItem(
+				STORAGE_KEY,
+				JSON.stringify({ Mine: SavedEPWeights.toJson(SavedEPWeights.create({ epWeights: olderUnitStats(weights(3).toProto()) })) }),
+			);
+			player.epWeights = weights(3);
+			await renderManager();
+
+			expect(chipNamed('Mine').hasAttribute('data-active')).toBe(true);
+			expect(stored()).toEqual({ Mine: storedJson(3) });
 		});
 
 		it('skips an unparseable entry and keeps the rest', async () => {

@@ -3,7 +3,7 @@
 // (`writeTalents`/`writeHash`), and every field the reader recovers has to come back out of what
 // the writer put in.
 import { WOWHEAD_DOMAIN } from '@sim/proto/wowhead';
-import { fakeHost } from '@sim/testing';
+import { fakeHost } from '@testing/sim/fake_host';
 import { describe, expect, it, vi } from 'vitest';
 
 import { createWowheadGearPlannerLink, type WowheadGearPlannerData } from '../exporters/wowhead_gear_planner';
@@ -81,7 +81,7 @@ describe('WOWHEAD_GEAR_PLANNER_IMPORTER', () => {
 		await WOWHEAD_GEAR_PLANNER_IMPORTER.onImport(host, link({ level: 70, talents: '', items }));
 
 		const imported = vi.mocked(finishIndividualImport).mock.lastCall![1];
-		expect(imported.equipmentSpec.items).toMatchObject([
+		expect(imported.equipmentSpec!.items).toMatchObject([
 			{ id: 29011, enchant: 0, gems: [24027] },
 			{ id: 29012, enchant: 2982 },
 		]);

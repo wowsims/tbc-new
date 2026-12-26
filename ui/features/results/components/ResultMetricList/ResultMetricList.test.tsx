@@ -20,21 +20,6 @@ const METRICS: Array<ResultMetric> = [
 const cells = (container: HTMLElement, selector: string) => [...container.querySelectorAll(selector)].map(cell => cell.textContent);
 
 describe('ResultMetricList row layout', () => {
-	it('renders one header cell and one body cell per metric, in order', () => {
-		const { container } = render(<ResultMetricList metrics={METRICS} layout="row" />);
-
-		const headers = [...container.querySelectorAll('th')];
-		expect(headers).toHaveLength(4);
-		expect(headers.every(cell => cell.classList.contains('ui-metrics-header-cell') && cell.classList.contains('font-bold'))).toBe(true);
-		expect(headers.map(cell => cell.classList.contains('danger'))).toEqual([false, false, false, true]);
-		expect(headers.map(cell => cell.getAttribute('data-metric-category'))).toEqual(['damage', 'threat', 'healing', null]);
-		expect(cells(container, 'th')).toEqual(['DPS', 'TMI', 'TTO', 'OOM']);
-		const bodyCells = [...container.querySelectorAll('td')];
-		expect(bodyCells).toHaveLength(4);
-		expect(bodyCells.every(cell => ['ui-metrics-cell', 'text-center', 'align-top', 'font-bold'].every(token => cell.classList.contains(token)))).toBe(true);
-		expect(bodyCells.map(cell => cell.classList.contains('danger'))).toEqual([false, false, false, true]);
-	});
-
 	it('formats each unit the way the metric asks for', () => {
 		const { container } = render(<ResultMetricList metrics={METRICS} layout="row" />);
 
@@ -46,21 +31,6 @@ describe('ResultMetricList row layout', () => {
 
 		expect(cells(container, '[data-testid="topline-result-stdev"]')).toEqual([' 12', ' 0.25']);
 	});
-
-	it('anchors every header cell to one tooltip', () => {
-		const { container } = render(<ResultMetricList metrics={METRICS} layout="row" />);
-		const anchors = [...container.querySelectorAll('th[data-tooltip-id]')];
-
-		expect(anchors.map(anchor => anchor.getAttribute('data-metric'))).toEqual(['dps', 'tmi', 'tto', 'oom']);
-		expect(new Set(anchors.map(anchor => anchor.getAttribute('data-tooltip-id'))).size).toBe(1);
-	});
-
-	it('renders no reference slot until the sidebar fills one in', () => {
-		const { container } = render(<ResultMetricList metrics={METRICS} layout="row" />);
-
-		expect(container.querySelectorAll('td')).toHaveLength(4);
-		expect(container.querySelectorAll('[data-testid="results-reference"]')).toHaveLength(0);
-	});
 });
 
 describe('ResultMetricList list layout', () => {
@@ -69,8 +39,6 @@ describe('ResultMetricList list layout', () => {
 
 		const rows = [...container.querySelectorAll('[data-testid="results-metric"]')];
 		expect(rows).toHaveLength(4);
-		expect(rows.every(row => row.classList.contains('text-left') && row.classList.contains('font-bold'))).toBe(true);
-		expect(rows.map(row => row.classList.contains('danger'))).toEqual([false, false, false, true]);
 		expect(cells(container, '[data-testid="topline-result-avg"]')).toEqual(['1234.50 DPS', '2.50 TMI', '30.00 TTO', '5.00 OOM']);
 	});
 

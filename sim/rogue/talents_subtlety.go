@@ -87,7 +87,7 @@ func (rogue *Rogue) registerGhostlyStrike() {
 
 	pointMetric := rogue.NewComboPointMetrics(core.ActionID{SpellID: 14278})
 	rogue.GhostlyStrike = rogue.GetOrRegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 14278},
+		SpellID:        14278,
 		ClassSpellMask: RogueSpellGhostlyStrike,
 		SpellSchool:    core.SpellSchoolPhysical,
 		DefenseType:    core.DefenseTypeMelee,
@@ -172,7 +172,7 @@ func (rogue *Rogue) registerPreparation() {
 	}
 
 	rogue.Preparation = rogue.GetOrRegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 14185},
+		SpellID:        14185,
 		ClassSpellMask: RogueSpellPreparation,
 
 		Cast: core.CastConfig{
@@ -229,14 +229,20 @@ func (rogue *Rogue) registerDirtyDeeds() {
 		FloatValue: 0.1 * float64(rogue.Talents.DirtyDeeds),
 	})
 
-	rogue.RegisterResetEffect(func(sim *core.Simulation) {
-		ddAura.Deactivate(sim)
-		sim.RegisterExecutePhaseCallback(func(sim *core.Simulation, isExecute int32) {
-			if isExecute == 35 {
-				ddAura.Activate(sim)
+	// The threshold is the target's health, so the bonus follows the target of each rogue spell.
+	core.MakePermanent(rogue.RegisterAura(core.Aura{
+		Label: "Dirty Deeds Trigger",
+		OnApplyEffects: func(_ *core.Aura, sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			if !spell.Matches(RogueSpellsAll) {
+				return
 			}
-		})
-	})
+			if active := target.IsExecutePhase35(); active && !ddAura.IsActive() {
+				ddAura.Activate(sim)
+			} else if !active && ddAura.IsActive() {
+				ddAura.Deactivate(sim)
+			}
+		},
+	}))
 }
 
 var hemorrhageRank = spellData.Hemorrhage.BySpellID(26864)
@@ -248,7 +254,7 @@ func (rogue *Rogue) registerHemorrhage() {
 
 	pointMetric := rogue.NewComboPointMetrics(core.ActionID{SpellID: hemorrhageRank.SpellID})
 	rogue.Hemorrhage = rogue.GetOrRegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: hemorrhageRank.SpellID},
+		SpellID:        hemorrhageRank.SpellID,
 		ClassSpellMask: RogueSpellHemorrhage,
 		SpellSchool:    hemorrhageRank.SpellSchool,
 		DefenseType:    hemorrhageRank.DefenseType,
@@ -341,7 +347,7 @@ func (rogue *Rogue) registerPremeditation() {
 	})
 
 	rogue.Premeditation = rogue.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 14183},
+		SpellID:        14183,
 		Flags:          core.SpellFlagAPL | core.SpellFlagNoOnCastComplete,
 		ClassSpellMask: RogueSpellPremeditation,
 

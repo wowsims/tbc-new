@@ -233,7 +233,7 @@ func (war *Warrior) registerConcussionBlow() {
 	}
 
 	war.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 12809},
+		SpellID:        12809,
 		ClassSpellMask: SpellMaskConcussionBlow,
 		SpellSchool:    core.SpellSchoolPhysical,
 		DefenseType:    core.DefenseTypeMelee,
@@ -345,7 +345,7 @@ func (war *Warrior) registerShieldSlam() {
 
 	// Shield Slam rolls no weapon procs (EV-0004).
 	war.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: shieldSlamRank.SpellID},
+		SpellID:        shieldSlamRank.SpellID,
 		ClassSpellMask: SpellMaskShieldSlam,
 		SpellSchool:    shieldSlamRank.SpellSchool,
 		DefenseType:    shieldSlamRank.DefenseType,
@@ -413,7 +413,7 @@ func (war *Warrior) registerDevastate() {
 	}
 
 	war.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: devastateRank.SpellID},
+		SpellID:        devastateRank.SpellID,
 		ClassSpellMask: SpellMaskDevastate,
 		SpellSchool:    devastateRank.SpellSchool,
 		DefenseType:    devastateRank.DefenseType,

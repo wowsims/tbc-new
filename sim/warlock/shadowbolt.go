@@ -10,7 +10,7 @@ var shadowBoltCoeff = shadowBoltRank.Direct.BonusCoefficient()
 func (warlock *Warlock) registerShadowBolt() {
 
 	warlock.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: shadowBoltRank.SpellID},
+		SpellID:        shadowBoltRank.SpellID,
 		SpellSchool:    shadowBoltRank.SpellSchool,
 		ProcMask:       core.ProcMaskSpellDamage,
 		Flags:          core.SpellFlagAPL,

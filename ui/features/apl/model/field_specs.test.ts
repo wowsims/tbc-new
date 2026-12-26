@@ -1,10 +1,11 @@
 import {
-	APLActionGuardianHotwDpsRotation_Strategy as HotwStrategy,
+	APLAction,
 	APLActionItemSwap_SwapSet as ItemSwapSet,
 	APLValueAutoAttackType,
 	APLValueAutoSwingTime_SwingType as AutoSwingType,
 	APLValueCompare_ComparisonOperator as ComparisonOperator,
 	APLValueEclipsePhase,
+	APLValueIsExecutePhase,
 	APLValueIsExecutePhase_ExecutePhaseThreshold as ExecutePhaseThreshold,
 	APLValueMath_MathOperator as MathOperator,
 } from '@generated/proto/apl';
@@ -27,13 +28,13 @@ import {
 	executePhaseThresholdFieldConfig,
 	groupNameFieldConfig,
 	groupReferenceVariablesFieldConfig,
-	hotwStrategyFieldConfig,
 	itemSwapSetFieldConfig,
 	makeUseDotBaseValueCheckbox,
 	mathOperatorFieldConfig,
 	minIcdInput,
 	numberFieldConfig,
 	placeholderNameFieldConfig,
+	potionSlotFieldConfig,
 	reactionTimeCheckbox,
 	statTypeFieldConfig,
 	stringFieldConfig,
@@ -44,19 +45,20 @@ import {
 	variableNameFieldConfig,
 } from './field_descriptors';
 import { newKindImpl, resolveField } from './field_specs';
+import { valueKinds } from './value_kinds';
 
 vi.mock('@i18n/config', () => ({ default: { t: (key: string) => key } }));
 
 describe('resolveField kinds', () => {
-	it('resolves the nine fixed-enum descriptor types to kind enum', () => {
+	it('resolves the fixed-enum descriptor types to kind enum', () => {
 		const descriptors = [
 			eclipseTypeFieldConfig('f'),
-			hotwStrategyFieldConfig('f'),
 			curseTypeFieldConfig('f'),
 			autoTypeFieldConfig('f'),
 			autoSwingTypeFieldConfig('f'),
 			statTypeFieldConfig('f'),
 			itemSwapSetFieldConfig('f'),
+			potionSlotFieldConfig('f'),
 			comparisonOperatorFieldConfig('f'),
 			mathOperatorFieldConfig('f'),
 			executePhaseThresholdFieldConfig('f'),
@@ -119,13 +121,15 @@ describe('resolveField newValue defaults', () => {
 		expect(resolveField(actionIdFieldConfig('f', 'spells')).newValue()).toEqual(ActionID.create());
 	});
 
-	it('defaults value and action to a fresh APLValue carrying a uuid', () => {
-		const value = resolveField(valueFieldConfig('f')).newValue();
-		const action = resolveField(actionFieldConfig('f')).newValue();
-		expect(typeof value.uuid.value).toBe('string');
+	it('defaults value to a fresh APLValue carrying its own uuid', () => {
+		const { newValue } = resolveField(valueFieldConfig('f'));
+		const value = newValue();
 		expect(value.uuid.value.length).toBeGreaterThan(0);
-		expect(typeof action.uuid.value).toBe('string');
-		expect(value.uuid.value).not.toBe(action.uuid.value);
+		expect(newValue().uuid.value).not.toBe(value.uuid.value);
+	});
+
+	it('defaults action to an empty action', () => {
+		expect(resolveField(actionFieldConfig('f')).newValue()).toEqual(APLAction.create());
 	});
 
 	it('defaults eclipseType to LunarPhase', () => {
@@ -133,7 +137,6 @@ describe('resolveField newValue defaults', () => {
 	});
 
 	it('defaults the remaining enum kinds to their documented member', () => {
-		expect(resolveField(hotwStrategyFieldConfig('f')).newValue()).toBe(HotwStrategy.Caster);
 		expect(resolveField(curseTypeFieldConfig('f')).newValue()).toBe(CurseOptions.Agony);
 		expect(resolveField(autoTypeFieldConfig('f')).newValue()).toBe(APLValueAutoAttackType.AnyAuto);
 		expect(resolveField(autoSwingTypeFieldConfig('f')).newValue()).toBe(AutoSwingType.MainHand);
@@ -198,5 +201,20 @@ describe('newKindImpl', () => {
 		const spellId = ActionID.create({ rawId: { oneofKind: 'spellId', spellId: 1 } });
 		const impl = newKindImpl({ newValue: () => ({ spellId }), fields: [actionIdFieldConfig('spellId', 'castable_spells')] })();
 		expect(impl).toEqual({ spellId });
+	});
+
+	it('sets unset enum fields to the default their picker writes', () => {
+		const impl = newKindImpl({
+			newValue: () => ({ swapSet: ItemSwapSet.Unknown, threshold: ExecutePhaseThreshold.Unknown }),
+			fields: [itemSwapSetFieldConfig('swapSet'), executePhaseThresholdFieldConfig('threshold')],
+		})();
+		expect(impl).toEqual({ swapSet: ItemSwapSet.Swap1, threshold: ExecutePhaseThreshold.E20 });
+	});
+
+	// The threshold picker never fills an unset threshold (a loaded one is a removed band), so a new
+	// Is Execute Phase gets its 20% here, before the first sim request.
+	it('creates Is Execute Phase at 20%', () => {
+		const impl = newKindImpl(valueKinds.isExecutePhase)() as APLValueIsExecutePhase;
+		expect(impl.threshold).toBe(ExecutePhaseThreshold.E20);
 	});
 });

@@ -6,7 +6,9 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/wowsims/tbc/sim/core/dbcenums"
 	"github.com/wowsims/tbc/sim/core/proto"
+	"github.com/wowsims/tbc/sim/core/spelldata"
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
@@ -26,8 +28,8 @@ type ItemEffect struct {
 }
 
 // ToMap returns a generic representation of the effect.
-func (e *ItemEffect) ToMap() map[string]interface{} {
-	return map[string]interface{}{
+func (e *ItemEffect) ToMap() map[string]any {
+	return map[string]any{
 		"ID":                   e.ID,
 		"LegacySlotIndex":      e.LegacySlotIndex,
 		"TriggerType":          e.TriggerType,
@@ -435,6 +437,8 @@ func MergeItemEffectsForAllStates(parsed *proto.UIItem) []*proto.ItemEffect {
 				parsed.ScalingOptions[0].Stats[int32(stat)] += value
 			}
 			continue
+		} else if e.TriggerType == ITEM_SPELLTRIGGER_ON_EQUIP && addEquipSpellMobTypeStats(parsed.ScalingOptions[0], e.SpellID) {
+			continue
 		} else if (e.TriggerType == ITEM_SPELLTRIGGER_ON_EQUIP) || (e.TriggerType == ITEM_SPELLTRIGGER_CHANCE_ON_HIT && getPPMForItemID(parsed.Id) > 0) || e.CoolDownMSec > 0 {
 			baseEff = e
 		} else {
@@ -468,4 +472,47 @@ func MergeItemEffectsForAllStates(parsed *proto.UIItem) []*proto.ItemEffect {
 	}
 
 	return effects
+}
+
+// Folds an equip spell that grants nothing but stats against creature types into the item's mob type
+// stats, one entry per mob type, and reports whether it did. TBC item stats state no creature type
+// stat, so such a bonus lives only on the equip spell: Mark of the Champion 23206 grants its 150
+// melee and ranged attack power against Undead and Demons through 29112 (auras 102 and 131, misc
+// value 36), Seal of the Dawn 13209 its 81 through 23930. Each amount is BasePoints + 1, as the other
+// equip stats read it. A spell with any other effect stays an item effect.
+//
+// After WoWSims Forever #983 (47205c9661) and #1038 (addEquipSpellMobTypeStats, 9e2b29d2d1), which
+// read the same bonus from the item's stat types 125-137 instead.
+func addEquipSpellMobTypeStats(opts *proto.ScalingItemProperties, spellID int) bool {
+	effects := dbcInstance.SpellEffectsInOrder(spellID)
+	if len(effects) == 0 {
+		return false
+	}
+	for _, se := range effects {
+		if len(spelldata.VersusAura(dbcenums.EffectAuraType(se.EffectAura)).Stats) == 0 || len(se.EffectMiscValues) == 0 {
+			return false
+		}
+	}
+	for _, se := range effects {
+		granted := spelldata.VersusAura(dbcenums.EffectAuraType(se.EffectAura)).Stats
+		for _, mobType := range spelldata.MobTypes(int32(se.EffectMiscValues[0])) {
+			bonus := mobTypeEntryStats(&opts.MobTypeStats, mobType)
+			for _, stat := range granted {
+				bonus[int32(stat)] += float64(se.EffectBasePoints + 1)
+			}
+		}
+	}
+	return true
+}
+
+// The stats of the entry for the mob type, appending one when the entries hold none.
+func mobTypeEntryStats(entries *[]*proto.MobTypeStats, mobType proto.MobType) map[int32]float64 {
+	for _, entry := range *entries {
+		if entry.MobTypes[0] == mobType {
+			return entry.Stats
+		}
+	}
+	entry := &proto.MobTypeStats{MobTypes: []proto.MobType{mobType}, Stats: map[int32]float64{}}
+	*entries = append(*entries, entry)
+	return entry.Stats
 }

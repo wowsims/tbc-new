@@ -1,0 +1,36 @@
+siml 1
+spec warlock
+
+settings:
+
+gear:
+
+item_swap:
+
+consumables:
+
+buffs:
+
+party_buffs:
+
+raid_buffs:
+
+debuffs:
+
+encounter:
+
+sim:
+
+batch:
+
+apl:
+
+simple:
+
+cooldowns:
+
+prepull:
+
+priority:
+
+group "Empty":

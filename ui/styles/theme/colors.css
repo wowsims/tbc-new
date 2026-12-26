@@ -4,6 +4,7 @@
 	--color-grey: #808080;
 
 	--color-gray-300: #dee2e6;
+	--color-gray-400: #ced4da;
 	--color-gray-600: #6c757d;
 	--color-gray-700: #495057;
 	--color-gray-800: #343a40;
@@ -40,6 +41,10 @@
 
 	--color-brand: #e0a335;
 	--color-expansion: #23c88c;
+	--color-discord: #5865f2;
+	--color-discord-hover: #4752c4;
+	--color-landing-sheen-tint: rgb(255 250 235 / 0.3);
+	--color-landing-action-hover: color-mix(in srgb, var(--color-background) 75%, var(--color-white) 10%);
 
 	--color-muted: #dee2e6bf;
 	--color-link: #a5b1d6;
@@ -108,15 +113,23 @@
 	--color-timeline-travel: rgb(249 192 255 / 0.6);
 	--color-timeline-aura: rgb(0 0 255 / 0.52);
 
-	--color-faction-horde: red;
-	--color-faction-alliance: blue;
+	--color-chart-series-1: #3987e5;
+	--color-chart-series-2: #d95926;
+	--color-chart-series-3: #199e70;
+	--color-chart-series-4: #c98500;
+	--color-chart-series-5: #d55181;
+	--color-chart-series-6: #008300;
+	--color-chart-series-7: #9085e9;
+	--color-chart-series-8: #e66767;
 
 	--color-talent-full: #ffd100;
 	--color-talent-partial: #40bf40;
 
 	--color-input-disabled: color-mix(in srgb, var(--color-background), var(--color-white) 20%);
 	--color-scrim: --alpha(var(--color-black) / 50%);
-	--color-spinner: #3498db;
+	--color-spinner: var(--color-white);
+	--color-spinner-strong: var(--color-foreground);
+	--color-battle-net: #009ae4;
 
 	--color-cr-scene-glow: color-mix(in srgb, var(--color-background) 65%, var(--color-warning) 35%);
 	--color-cr-dmg-num: color-mix(in srgb, var(--color-warning) 80%, var(--color-white));
@@ -130,7 +143,7 @@
 	--color-off-white: var(--color-zinc-100);
 	--color-table-even: var(--color-zinc-900);
 	--color-table-odd: var(--color-zinc-800);
-	--color-spinner-track: var(--color-zinc-100);
+	--color-spinner-track: var(--color-surface-border);
 	--color-primary-hover: color-mix(in srgb, var(--color-primary) 70%, var(--color-black));
 	--color-primary-active: color-mix(in srgb, var(--color-primary) 80%, var(--color-black));
 	--color-primary-dampened: color-mix(in srgb, var(--color-primary) 25%, var(--color-black));

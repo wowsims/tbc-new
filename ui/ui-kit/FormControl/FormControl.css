@@ -1,6 +1,32 @@
 @layer components {
+	.ui-input,
+	.ui-choice-field-trigger,
+	.ui-control-box,
+	.ui-button,
+	.ui-multi-combo-box-field,
+	.ui-boolean-picker-input {
+		--control-padding-y: calc((var(--control-height) - var(--control-font-size) * 1.5 - 2px) / 2);
+
+		&[data-size='xs'] {
+			--control-height: var(--control-xs-height);
+			--control-padding-x: var(--control-xs-padding-x);
+		}
+
+		&:not([data-size]),
+		&[data-size='sm'] {
+			--control-height: var(--control-sm-height);
+			--control-padding-x: var(--control-sm-padding-x);
+		}
+
+		&[data-size='md'] {
+			--control-height: var(--control-md-height);
+			--control-padding-x: var(--control-md-padding-x);
+		}
+	}
+
 	.ui-input {
-		@apply block w-full rounded-none border border-surface-border bg-surface px-3 py-1.5 text-ui leading-normal text-foreground transition-colors duration-150 ease-in-out;
+		@apply block w-full rounded-none border border-surface-border bg-surface px-(--control-padding-x) py-(--control-padding-y) text-(length:--control-font-size) leading-normal text-foreground transition-colors duration-150 ease-in-out;
+		--control-font-size: var(--control-input-font-size);
 
 		&::placeholder {
 			@apply text-secondary;
@@ -13,22 +39,39 @@
 		&:disabled {
 			@apply bg-input-disabled opacity-100;
 		}
+
+		&[aria-invalid='true'],
+		&[aria-invalid='true']:focus {
+			@apply border-danger;
+		}
 	}
 
-	.ui-select {
-		@apply block w-full appearance-none rounded-none border border-surface-border bg-surface bg-select-chevron bg-size-[16px_12px] bg-position-[right_.75rem_center] bg-no-repeat px-3 py-1.5 pr-9 text-ui leading-normal text-foreground transition-colors duration-150 ease-in-out;
+	.ui-choice-field-trigger[data-variant='select'],
+	.ui-control-box {
+		@apply h-(--control-height) w-full max-w-full min-w-28 overflow-hidden rounded-none border border-surface-border bg-surface px-(--control-padding-x) py-(--control-padding-y) text-left text-(length:--control-font-size) leading-normal whitespace-nowrap text-foreground transition-colors duration-150 ease-in-out;
+		contain: inline-size;
+		--control-font-size: var(--control-input-font-size);
 
-		&:focus {
+		&:focus-visible,
+		&:has(> :focus-visible) {
 			@apply border-input-focus-border shadow-focus-input outline-none;
 		}
 
-		&:disabled {
+		&:disabled,
+		&:has(> :disabled) {
 			@apply bg-input-disabled opacity-100;
 		}
 	}
 
-	.ui-field-label,
-	.ui-picker-label {
+	.ui-control-box {
+		@apply flex items-center gap-2;
+
+		> :focus-visible {
+			@apply outline-none;
+		}
+	}
+
+	.ui-field-label {
 		@apply mb-1 inline-block text-ui font-normal wrap-break-word;
 	}
 

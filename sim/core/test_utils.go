@@ -1,13 +1,16 @@
 package core
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"log"
 	"os"
 	"testing"
 
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
+	"github.com/wowsims/tbc/sim/siml"
 	"google.golang.org/protobuf/encoding/protojson"
 )
 
@@ -167,10 +170,7 @@ func MakeDefaultEncounterCombos() []EncounterCombo {
 			Encounter: &proto.Encounter{
 				Duration:             ShortDuration,
 				ExecuteProportion_20: 0.2,
-				ExecuteProportion_25: 0.25,
 				ExecuteProportion_35: 0.35,
-				ExecuteProportion_45: 0.45,
-				ExecuteProportion_90: 0.90,
 				Targets: []*proto.Target{
 					DefaultTarget,
 				},
@@ -181,10 +181,7 @@ func MakeDefaultEncounterCombos() []EncounterCombo {
 			Encounter: &proto.Encounter{
 				Duration:             LongDuration,
 				ExecuteProportion_20: 0.2,
-				ExecuteProportion_25: 0.25,
 				ExecuteProportion_35: 0.35,
-				ExecuteProportion_45: 0.45,
-				ExecuteProportion_90: 0.90,
 				Targets: []*proto.Target{
 					DefaultTarget,
 				},
@@ -195,10 +192,7 @@ func MakeDefaultEncounterCombos() []EncounterCombo {
 			Encounter: &proto.Encounter{
 				Duration:             LongDuration,
 				ExecuteProportion_20: 0.2,
-				ExecuteProportion_25: 0.25,
 				ExecuteProportion_35: 0.35,
-				ExecuteProportion_45: 0.45,
-				ExecuteProportion_90: 0.90,
 				Targets:              multipleTargets,
 			},
 		},
@@ -210,10 +204,7 @@ func MakeSingleTargetEncounter(variation float64) *proto.Encounter {
 		Duration:             LongDuration,
 		DurationVariation:    variation,
 		ExecuteProportion_20: 0.2,
-		ExecuteProportion_25: 0.25,
 		ExecuteProportion_35: 0.35,
-		ExecuteProportion_45: 0.45,
-		ExecuteProportion_90: 0.90,
 		Targets: []*proto.Target{
 			NewDefaultTarget(),
 		},
@@ -272,7 +263,23 @@ func CharacterBenchmark(b *testing.B, config CharacterSuiteConfig) {
 	b.ReportMetric(dps, "dps")
 }
 
+// Reads a preset under ui/specs that a spec writes in SIML, with the files its use lines name: nil when there is no
+// such file, and the spec's JSON is read instead. One that does not read panics with its diagnostics.
+func readSIMLPreset(path string) *siml.File {
+	f, err := siml.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		panic(err)
+	}
+	return f
+}
+
 func GetAplRotation(dir string, file string) RotationCombo {
+	if f := readSIMLPreset(dir + "/" + file + ".apl.siml"); f != nil {
+		return RotationCombo{Label: file, Rotation: f.Rotation()}
+	}
 	filePath := dir + "/" + file + ".apl.json"
 	data, err := os.ReadFile(filePath)
 	if err != nil {
@@ -283,6 +290,9 @@ func GetAplRotation(dir string, file string) RotationCombo {
 }
 
 func GetGearSet(dir string, file string) GearSetCombo {
+	if f := readSIMLPreset(dir + "/" + file + ".gear.siml"); f != nil {
+		return GearSetCombo{Label: file, GearSet: f.Equipment()}
+	}
 	filePath := dir + "/" + file + ".gear.json"
 	data, err := os.ReadFile(filePath)
 	if err != nil {
@@ -293,6 +303,9 @@ func GetGearSet(dir string, file string) GearSetCombo {
 }
 
 func GetItemSwapGearSet(dir string, file string) ItemSwapSetCombo {
+	if f := readSIMLPreset(dir + "/" + file + ".gear.siml"); f != nil {
+		return ItemSwapSetCombo{Label: file, ItemSwap: &proto.ItemSwap{Items: f.Equipment().Items}}
+	}
 	filePath := dir + "/" + file + ".gear.json"
 	data, err := os.ReadFile(filePath)
 	if err != nil {
@@ -418,7 +431,7 @@ func GetTestBuildFromJSON(class proto.Class, dir string, file string, itemFilter
 	return config
 }
 
-func getPlayerSpecOptions(player *proto.Player) interface{} {
+func getPlayerSpecOptions(player *proto.Player) any {
 	if playerSpec, ok := player.Spec.(*proto.Player_BalanceDruid); ok {
 		return playerSpec
 	}
@@ -475,4 +488,32 @@ func getPlayerSpecOptions(player *proto.Player) interface{} {
 	}
 
 	panic("Unsupported spec provided to getPlayerSpecOptions. Please add a case for the spec.")
+}
+
+// CheckMeleeCritCap fails the test for each field of the sheet's melee crit cap that is not want's.
+func CheckMeleeCritCap(t *testing.T, got, want *proto.MeleeCritCapInfo) {
+	t.Helper()
+	if got == nil {
+		t.Fatal("the sheet has no melee crit cap")
+	}
+	for _, field := range []struct {
+		name      string
+		got, want float64
+	}{
+		{"glancing", got.Glancing, want.Glancing},
+		{"suppression", got.Suppression, want.Suppression},
+		{"remaining hit", got.RemainingHit, want.RemainingHit},
+		{"remaining expertise", got.RemainingExpertise, want.RemainingExpertise},
+		{"block", got.Block, want.Block},
+		{"spec offset", got.SpecOffset, want.SpecOffset},
+		{"crit cap", got.CritCap, want.CritCap},
+		{"delta", got.Delta, want.Delta},
+	} {
+		if !WithinToleranceFloat64(field.want, field.got, 1e-9) {
+			t.Errorf("%s %v, want %v", field.name, field.got, field.want)
+		}
+	}
+	if got.HeroicStrikeQueued != want.HeroicStrikeQueued {
+		t.Errorf("heroic strike queued %v, want %v", got.HeroicStrikeQueued, want.HeroicStrikeQueued)
+	}
 }

@@ -4,7 +4,11 @@
 		@apply hover:text-link-hover;
 
 		&:focus-visible {
-			@apply focus-ring outline-0;
+			@apply focus-ring;
+		}
+
+		&[data-disabled] {
+			@apply cursor-default opacity-65 hover:text-link;
 		}
 
 		&[data-active] {
@@ -13,21 +17,38 @@
 			&::after {
 				content: '';
 
-				@apply absolute inset-x-0 bottom-0 h-0.5 bg-white;
+				@apply absolute inset-x-0 bottom-0 h-px bg-white;
 			}
 		}
 	}
 
 	.ui-tab-nav {
-		@apply h-full border-current;
-		@apply focus:text-link-hover;
+		@apply h-full border-current max-lg:px-2 max-lg:py-2;
+		@apply focus-visible:text-link-hover;
 	}
 
 	.ui-tabs-sim {
 		@apply m-0 flex list-none flex-nowrap items-end p-0;
+
+		/* The tabs spread across the bar, and scroll sideways once they no longer fit. */
+		&[data-placement='bottom'] {
+			@apply scrollbar-none items-stretch overflow-x-auto;
+
+			& .ui-tab {
+				@apply flex-[1_0_auto] justify-center px-2 py-0 text-xs tracking-normal;
+
+				&:focus-visible {
+					@apply focus-ring-inset;
+				}
+
+				&[data-active]::after {
+					@apply h-1 bg-primary;
+				}
+			}
+		}
 	}
 
 	.ui-tabs {
-		@apply mb-0 flex list-none pl-0;
+		@apply mb-0 flex list-none pl-0 max-lg:min-w-0 max-lg:scrollbar-none max-lg:overflow-x-auto;
 	}
 }

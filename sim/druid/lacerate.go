@@ -14,12 +14,12 @@ func (druid *Druid) registerLacerateSpell() {
 	tickDamageBase := lacerateTick.Tick
 
 	druid.Lacerate = druid.RegisterSpell(Bear, core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: lacerateRank.SpellID},
+		SpellID:        lacerateRank.SpellID,
 		SpellSchool:    lacerateRank.SpellSchool,
 		DefenseType:    lacerateRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,
 		ClassSpellMask: DruidSpellLacerate,
-		Flags:          core.SpellFlagMeleeMetrics | core.SpellFlagAPL,
+		Flags:          core.SpellFlagMeleeMetrics | core.SpellFlagAPL | core.SpellFlagBleedDot,
 
 		RageCost: core.RageCostOptions{
 			Cost:   lacerateRank.Cost,
@@ -70,8 +70,11 @@ func (druid *Druid) registerLacerateSpell() {
 					dot.TakeSnapshot(sim)
 				} else {
 					dot.Apply(sim)
-					dot.SetStacks(sim, 1)
-					dot.TakeSnapshot(sim)
+					// A bleed-immune target takes the hit, but the Dot does not land.
+					if dot.IsActive() {
+						dot.SetStacks(sim, 1)
+						dot.TakeSnapshot(sim)
+					}
 				}
 			} else {
 				spell.IssueRefund(sim)

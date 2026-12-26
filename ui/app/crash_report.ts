@@ -18,9 +18,27 @@ function hashCode(str: string): number {
 	return hash;
 }
 
+// The pool replaces a crashed worker, so the user need not hear of the first ones.
+const CRASHES_BEFORE_NOTICE = 3;
+
+/** A handler for the page's worker crashes. It tells the user once that they keep coming, and what may help. */
+export const noticeRepeatedCrashes = () => {
+	let crashes = 0;
+	return () => {
+		crashes++;
+		if (crashes !== CRASHES_BEFORE_NOTICE) return;
+		toastManager.add({
+			variant: 'warning',
+			title: i18n.t('sim.worker_crashes.title'),
+			autohide: false,
+			body: i18n.t('sim.worker_crashes.message', { option: i18n.t('info.options.use_multiple_cpu_cores.label') }),
+		});
+	};
+};
+
 export interface CrashReportContext {
 	crashReport: CrashReportOpener;
-	toLink: () => string;
+	toLink: () => Promise<string>;
 	getLastUsedRngSeed: () => number;
 }
 
@@ -53,7 +71,7 @@ export async function reportSimCrash(error: any, ctx: CrashReportContext): Promi
 	if (window.confirm(i18n.t('sim.crash_report.confirm_title') + '\n' + errorStr + '\n' + i18n.t('sim.crash_report.confirm_message'))) {
 		// Splice out just the line numbers
 		const hash = hashCode(errorStr);
-		const link = ctx.toLink();
+		const link = await ctx.toLink();
 		const rngSeed = ctx.getLastUsedRngSeed();
 		fetch('https://api.github.com/search/issues?q=is:issue+is:open+repo:wowsims/tbc-new+' + hash)
 			.then(resp => {

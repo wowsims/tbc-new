@@ -13,9 +13,10 @@ func (war *Warrior) registerExecute() {
 	// The cast makes an attack of its own that always lands and deals no damage, then the damage rolls the table.
 	// Both roll the main hand's weapon procs and the equip procs: twice on a landed Execute, once on an avoided one (EV-0036).
 	castAttack := war.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: executeRank.SpellID, Tag: 1},
-		SpellSchool: core.SpellSchoolPhysical,
-		DefenseType: core.DefenseTypeMelee,
+		SpellID:     executeRank.SpellID,
+		Tag:         1,
+		SpellSchool: executeRank.SpellSchool,
+		DefenseType: executeRank.DefenseType,
 		ProcMask:    core.ProcMaskMeleeMHSpecial,
 		Flags:       core.SpellFlagNoMetrics | core.SpellFlagPassiveSpell | core.SpellFlagHitCountsAsDamage,
 
@@ -24,7 +25,7 @@ func (war *Warrior) registerExecute() {
 	})
 
 	spell := war.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: executeRank.SpellID},
+		SpellID:        executeRank.SpellID,
 		SpellSchool:    executeRank.SpellSchool,
 		DefenseType:    executeRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,
@@ -46,8 +47,8 @@ func (war *Warrior) registerExecute() {
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1.25,
 
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return war.StanceMatches(BerserkerStance|BattleStance) && sim.IsExecutePhase20()
+		ExtraCastCondition: func(_ *core.Simulation, target *core.Unit) bool {
+			return war.StanceMatches(BerserkerStance|BattleStance) && target.IsExecutePhase20()
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {

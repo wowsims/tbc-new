@@ -1,4 +1,4 @@
-import type { SpellSchool } from '@generated/proto/common';
+import type { MobType, SpellSchool, Stat } from '@generated/proto/common';
 import type { ResourceType } from '@generated/proto/spell';
 
 import type { ActionId } from '../action_id';
@@ -128,6 +128,23 @@ export interface PlainLog extends BaseLog {
 	readonly kind: 'plain';
 }
 
+// One effect of a versus source on a hit, as versusLogTag (sim/core/attack_table_helpers.go) prints it.
+export type VersusLogEffect =
+	| { readonly kind: 'damage' | 'crit' | 'base' | 'proc_chance'; readonly multiplier: number }
+	| { readonly kind: 'proc_only' }
+	| { readonly kind: 'stat'; readonly stat: Stat; readonly amount: number };
+
+export interface VersusLogSource {
+	readonly actionId: ActionId;
+	readonly effect: VersusLogEffect;
+}
+
+// The versus bonuses a landed hit took against its target.
+export interface VersusLog {
+	readonly mobType: MobType;
+	readonly sources: ReadonlyArray<VersusLogSource>;
+}
+
 export interface DamageLog extends BaseLog {
 	readonly kind: 'damage';
 	readonly outcome: Outcome;
@@ -140,6 +157,8 @@ export interface DamageLog extends BaseLog {
 	// Periodic damage. Orthogonal to `outcome` — a tick can crit, and the display only says
 	// "Tick" when the outcome is a plain hit.
 	readonly tick: boolean;
+	// Absent when the hit took no versus bonus.
+	readonly versus?: VersusLog;
 }
 
 export interface ResourceLog extends BaseLog {
@@ -149,6 +168,19 @@ export interface ResourceLog extends BaseLog {
 	readonly valueAfter: number;
 	readonly isSpend: boolean;
 	readonly total: number;
+	// The stretch a mana or energy regen gain covers.
+	readonly regen?: RegenStretch;
+}
+
+// The sim credits mana and energy regen for a stretch of whole ticks at once and logs it with the ticks
+// that show it (2.0235 s apart for mana, 2.0245 s for energy), so the timeline can draw a step per tick. Times are
+// in seconds; from is the tick before the first.
+export interface RegenStretch {
+	readonly from: number;
+	readonly to: number;
+	readonly amount: number; // The gain before max mana or energy caps it.
+	readonly ticks: number;
+	readonly firstTick: number;
 }
 
 export interface AuraLog extends BaseLog {

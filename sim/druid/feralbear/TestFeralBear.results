@@ -550,9 +550,9 @@ dps_results: {
 dps_results: {
  key: "TestFeralBear-AllItems-DragonspineTrophy-28830"
  value: {
-  dps: 412.16005
-  tps: 636.17285
-  dtps: 1085.39486
+  dps: 412.10292
+  tps: 636.12385
+  dtps: 1087.05996
   hps: 73.61573
  }
 }
@@ -642,7 +642,16 @@ dps_results: {
  value: {
   dps: 397.09871
   tps: 613.08448
-  dtps: 1052.52644
+  dtps: 1052.54354
+  hps: 72.22756
+ }
+}
+dps_results: {
+ key: "TestFeralBear-AllItems-EnchantWeapon-Demonslaying-912"
+ value: {
+  dps: 390.69233
+  tps: 603.88722
+  dtps: 1139.77682
   hps: 72.22756
  }
 }
@@ -651,6 +660,33 @@ dps_results: {
  value: {
   dps: 395.03169
   tps: 610.50431
+  dtps: 1139.77682
+  hps: 72.22756
+ }
+}
+dps_results: {
+ key: "TestFeralBear-AllItems-EnchantWeapon-LesserBeastslayer-853"
+ value: {
+  dps: 390.69233
+  tps: 603.88722
+  dtps: 1139.77682
+  hps: 72.22756
+ }
+}
+dps_results: {
+ key: "TestFeralBear-AllItems-EnchantWeapon-LesserElementalSlayer-854"
+ value: {
+  dps: 390.69233
+  tps: 603.88722
+  dtps: 1139.77682
+  hps: 72.22756
+ }
+}
+dps_results: {
+ key: "TestFeralBear-AllItems-EnchantWeapon-MinorBeastslayer-249"
+ value: {
+  dps: 390.69233
+  tps: 603.88722
   dtps: 1139.77682
   hps: 72.22756
  }
@@ -1157,24 +1193,6 @@ dps_results: {
   tps: 494.99009
   dtps: 2030.62354
   hps: 58.29316
- }
-}
-dps_results: {
- key: "TestFeralBear-AllItems-MarkoftheChampion-23206"
- value: {
-  dps: 396.06339
-  tps: 611.70341
-  dtps: 1087.45059
-  hps: 71.22702
- }
-}
-dps_results: {
- key: "TestFeralBear-AllItems-MarkoftheChampion-23207"
- value: {
-  dps: 396.06339
-  tps: 611.70341
-  dtps: 1087.45059
-  hps: 71.22702
  }
 }
 dps_results: {
@@ -1704,7 +1722,7 @@ dps_results: {
  value: {
   dps: 303.5917
   tps: 471.03895
-  dtps: 1149.34198
+  dtps: 1149.32242
   hps: 68.4456
  }
 }

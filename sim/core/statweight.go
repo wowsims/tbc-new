@@ -93,6 +93,10 @@ type StatWeightsResult struct {
 	Dtps   StatWeightValues
 	Tmi    StatWeightValues
 	PDeath StatWeightValues
+
+	SampleCounts UnitStats
+	StepBelow    UnitStats
+	StepAbove    UnitStats
 }
 
 func NewStatWeightsResult() *StatWeightsResult {
@@ -103,6 +107,10 @@ func NewStatWeightsResult() *StatWeightsResult {
 		Dtps:   NewStatWeightValues(),
 		Tmi:    NewStatWeightValues(),
 		PDeath: NewStatWeightValues(),
+
+		SampleCounts: NewUnitStats(),
+		StepBelow:    NewUnitStats(),
+		StepAbove:    NewUnitStats(),
 	}
 }
 
@@ -114,10 +122,18 @@ func (swr *StatWeightsResult) ToProto() *proto.StatWeightsResult {
 		Dtps:   swr.Dtps.ToProto(),
 		Tmi:    swr.Tmi.ToProto(),
 		PDeath: swr.PDeath.ToProto(),
+
+		// Plain ToProto: ExportWeights would fill in rating weights these counts and steps do not have.
+		SampleCounts: swr.SampleCounts.ToProto(),
+		StepBelow:    swr.StepBelow.ToProto(),
+		StepAbove:    swr.StepAbove.ToProto(),
 	}
 }
 
 func buildStatWeightRequests(swr *proto.StatWeightsRequest) *proto.StatWeightRequestsData {
+	if err := validateStatWeightsTarget(swr.Target); err != nil {
+		return &proto.StatWeightRequestsData{Error: err}
+	}
 	if swr.Player.BonusStats == nil {
 		swr.Player.BonusStats = &proto.UnitStats{}
 	}
@@ -128,14 +144,21 @@ func buildStatWeightRequests(swr *proto.StatWeightsRequest) *proto.StatWeightReq
 		swr.Player.BonusStats.PseudoStats = append(swr.Player.BonusStats.PseudoStats, make([]float64, missing)...)
 	}
 
-	raidProto := SinglePlayerRaidProto(swr.Player, swr.PartyBuffs, swr.RaidBuffs, swr.Debuffs)
-	raidProto.Tanks = swr.Tanks
+	raidProto := statWeightsRaidProto(swr)
 
 	swr.SimOptions.SaveAllValues = true
+	// The pairing needs every run at its exact count. A browser block goes through dispatchSim, which would run a request
+	// that kept its precision to the target instead.
+	swr.SimOptions.Precision = nil
+
+	if isStatWeightsPrecisionRun(swr) {
+		swr.SimOptions.Iterations = StatWeightTargetProbeIterations
+	}
 
 	// Cut in half since we're doing above and below separately.
 	// This number needs to be the same for the baseline sim too, so that RNG lines up perfectly.
-	swr.SimOptions.Iterations /= 2
+	// At least 1, since RunLanes refuses a count of 0.
+	swr.SimOptions.Iterations = max(swr.SimOptions.Iterations/2, 1)
 
 	// Make sure an RNG seed is always set because it gives more consistent results.
 	// When there is no user-supplied seed it needs to be a randomly-selected seed
@@ -147,24 +170,35 @@ func buildStatWeightRequests(swr *proto.StatWeightsRequest) *proto.StatWeightReq
 	// Reduce variance even more by using test-level RNG controls.
 	swr.SimOptions.UseLabeledRands = true
 
+	// The HPS reference stat is optional, and an absent one is the EP reference stat.
+	hpsReferenceStat := swr.EpReferenceStat
+	if swr.HpsReferenceStat != nil {
+		hpsReferenceStat = *swr.HpsReferenceStat
+	}
+
 	swBaseResponse := &proto.StatWeightRequestsData{
 		BaseRequest: &proto.RaidSimRequest{
 			Raid:       raidProto,
 			Encounter:  swr.Encounter,
 			SimOptions: swr.SimOptions,
 		},
-		EpReferenceStat: swr.EpReferenceStat,
-		StatSimRequests: []*proto.StatWeightsStatRequestData{},
+		EpReferenceStat:  swr.EpReferenceStat,
+		HpsReferenceStat: hpsReferenceStat,
+		StatSimRequests:  []*proto.StatWeightsStatRequestData{},
 	}
 
 	// Do half the iterations with a positive, and half with a negative value for better accuracy.
+	// Hit and expertise keep only the positive half: they stop counting at a cap, so a run below the
+	// baseline near one measures points the player already has and overstates the next ones.
 	const defaultStatMod = 10.0 // match to the impact of a single gem for secondaries
 	statModsLow := make([]float64, stats.UnitStatsLen)
 	statModsHigh := make([]float64, stats.UnitStatsLen)
 
-	// Make sure reference stat is included.
-	statModsLow[swr.EpReferenceStat] = -defaultStatMod
-	statModsHigh[swr.EpReferenceStat] = defaultStatMod
+	// Make sure the reference stats are included.
+	for _, referenceStat := range []proto.Stat{swr.EpReferenceStat, hpsReferenceStat} {
+		statModsLow[referenceStat] = -defaultStatMod
+		statModsHigh[referenceStat] = defaultStatMod
+	}
 
 	statsToWeigh := stats.ProtoArrayToStatsList(swr.StatsToWeigh)
 	for _, s := range statsToWeigh {
@@ -212,6 +246,9 @@ func buildStatWeightRequests(swr *proto.StatWeightsRequest) *proto.StatWeightReq
 
 		statModsHigh[stat] = statMod
 		statModsLow[stat] = -statMod
+		if strings.Contains(statName, "HitPercent") {
+			statModsLow[stat] = 0
+		}
 
 		// If a school-specific Hit/Crit percentage stat is being
 		// weighed, then remove the base Rating stat from the request to
@@ -259,63 +296,101 @@ func buildStatWeightRequests(swr *proto.StatWeightsRequest) *proto.StatWeightReq
 			RequestHigh: highSimRequest,
 		})
 	}
+	swBaseResponse.Rule = statWeightRoundRule(swr.Target, swBaseResponse)
 
 	return swBaseResponse
 }
 
+const (
+	StatWeightTargetProbeIterations = 1000 // With a target, the iterations every stat runs first, both sides together, and the unit of Max; the request's own count plays no part.
+)
+
+// The side's sums in rounds.Metrics order.
+func statWeightSideSums(side *proto.StatWeightsSidePairs) [5]**proto.StatWeightsPairedSums {
+	return [5]**proto.StatWeightsPairedSums{&side.Dps, &side.Hps, &side.Tps, &side.Dtps, &side.Tmi}
+}
+
+func statWeightAggregator(sums *proto.StatWeightsPairedSums) aggregator {
+	return aggregator{n: int(sums.N), sum: sums.Sum, sumSq: sums.SumSq}
+}
+
+// Whether every paired difference of the side is 0, as for a stat whose runs repeat the baseline.
+func matchesBaseline(side *proto.StatWeightsSidePairs) bool {
+	for _, sums := range statWeightSideSums(side) {
+		if (*sums).SumSq != 0 {
+			return false
+		}
+	}
+	return true
+}
+
 func computeStatWeights(swcr *proto.StatWeightsCalcRequest) *proto.StatWeightsResult {
+	result, err := calcStatWeights(swcr)
+	if err != nil {
+		return &proto.StatWeightsResult{Error: err}
+	}
+	// A dropped metric's EPs were not measured, so they read 0. Its weights were, and stay.
+	for _, metric := range swcr.DroppedMetrics {
+		values, _ := statWeightTargetValues(result, swcr.EpReferenceStat, swcr.HpsReferenceStat, metric)
+		values.EpValues, values.EpValuesStdev = NewUnitStats(), NewUnitStats()
+	}
+	weights := result.ToProto()
+	weights.DroppedMetrics = swcr.DroppedMetrics
+	return weights
+}
+
+// Each school's hit percent is weighed per spell hit rating point: its step, in percent, divides the paired
+// differences as that many rating points.
+func isSchoolHitStat(stat stats.UnitStat) bool {
+	return stat.IsPseudoStat() && strings.Contains(proto.PseudoStat_name[int32(stat.PseudoStatIdx())], "SchoolHit")
+}
+
+func calcStatWeights(swcr *proto.StatWeightsCalcRequest) (*StatWeightsResult, *proto.ErrorOutcome) {
 	haveRefStat := false
-	for _, statResult := range swcr.StatSimResults {
-		if statResult.StatData.UnitStat == int32(swcr.EpReferenceStat) {
+	for _, statPairs := range swcr.StatPairs {
+		if statPairs.StatData.UnitStat == int32(swcr.EpReferenceStat) {
 			haveRefStat = true
 			break
 		}
 	}
 	if !haveRefStat {
-		return &proto.StatWeightsResult{Error: &proto.ErrorOutcome{Message: "No result for reference stat exists!"}}
+		return nil, &proto.ErrorOutcome{Message: "No result for reference stat exists!"}
 	}
 
 	result := NewStatWeightsResult()
-	for _, statResult := range swcr.StatSimResults {
-		stat := stats.UnitStatFromIdx(int(statResult.StatData.UnitStat))
 
-		baselinePlayer := swcr.BaseResult.RaidMetrics.Parties[0].Players[0]
-		modPlayerHigh := statResult.ResultHigh.RaidMetrics.Parties[0].Players[0]
-		hasLowMeasurement := statResult.ResultLow != nil
-		var modPlayerLow *proto.UnitMetrics
-		if hasLowMeasurement {
-			modPlayerLow = statResult.ResultLow.RaidMetrics.Parties[0].Players[0]
-		} else {
-			modPlayerLow = baselinePlayer
+	for _, statPairs := range swcr.StatPairs {
+		stat := stats.UnitStatFromIdx(int(statPairs.StatData.UnitStat))
+
+		low, high := statPairs.Low, statPairs.High
+		hasLowMeasurement := low != nil
+		if high.Dps.N > swcr.BaselineIterations || low.GetDps().GetN() > swcr.BaselineIterations {
+			return nil, &proto.ErrorOutcome{Message: "A stat run has more iterations than the baseline!"}
 		}
 
-		if stat.IsPseudoStat() {
-			statName := proto.PseudoStat_name[int32(stat.PseudoStatIdx())]
-			if strings.Contains(statName, "SchoolHit") {
-				statResult.StatData.ModLow *= SpellHitRatingPerHitPercent
-				statResult.StatData.ModHigh *= SpellHitRatingPerHitPercent
-			}
+		modLow, modHigh := statPairs.StatData.ModLow, statPairs.StatData.ModHigh
+		result.StepBelow.AddStat(stat, modLow)
+		result.StepAbove.AddStat(stat, modHigh)
+		// Local copies: the rule calls this every round on the same StatData.
+		if isSchoolHitStat(stat) {
+			modLow *= SpellHitRatingPerHitPercent
+			modHigh *= SpellHitRatingPerHitPercent
 		}
 
 		// Check for hard caps. Hard caps will have results identical to the baseline because RNG is fixed.
-		// When we find a hard-capped stat, just skip it (will return 0).
-		if modPlayerHigh.Dps.Avg == baselinePlayer.Dps.Avg && modPlayerHigh.Hps.Avg == baselinePlayer.Hps.Avg && modPlayerHigh.Tmi.Avg == baselinePlayer.Tmi.Avg {
+		if matchesBaseline(high) {
 			continue
 		}
 
-		calcWeightResults := func(baselineMetrics *proto.DistributionMetrics, modLowMetrics *proto.DistributionMetrics, modHighMetrics *proto.DistributionMetrics, weightResults *StatWeightValues) {
-			var lo, hi aggregator
+		calcWeightResults := func(lowSums *proto.StatWeightsPairedSums, highSums *proto.StatWeightsPairedSums, weightResults *StatWeightValues) int {
+			var lo aggregator
 			if hasLowMeasurement {
-				for i := range baselineMetrics.AllValues {
-					lo.add(modLowMetrics.AllValues[i] - baselineMetrics.AllValues[i])
-				}
-				lo.scale(1 / statResult.StatData.ModLow)
+				lo = statWeightAggregator(lowSums)
+				lo.scale(1 / modLow)
 			}
 
-			for i := range baselineMetrics.AllValues {
-				hi.add(modHighMetrics.AllValues[i] - baselineMetrics.AllValues[i])
-			}
-			hi.scale(1 / statResult.StatData.ModHigh)
+			hi := statWeightAggregator(highSums)
+			hi.scale(1 / modHigh)
 
 			var aggr = &hi
 			if hasLowMeasurement {
@@ -326,15 +401,18 @@ func computeStatWeights(swcr *proto.StatWeightsCalcRequest) *proto.StatWeightsRe
 
 			weightResults.Weights.AddStat(stat, mean)
 			weightResults.WeightsStdev.AddStat(stat, stdev)
+			return aggr.n
 		}
 
-		calcWeightResults(baselinePlayer.Dps, modPlayerLow.Dps, modPlayerHigh.Dps, &result.Dps)
-		calcWeightResults(baselinePlayer.Hps, modPlayerLow.Hps, modPlayerHigh.Hps, &result.Hps)
-		calcWeightResults(baselinePlayer.Threat, modPlayerLow.Threat, modPlayerHigh.Threat, &result.Tps)
-		calcWeightResults(baselinePlayer.Dtps, modPlayerLow.Dtps, modPlayerHigh.Dtps, &result.Dtps)
-		calcWeightResults(baselinePlayer.Tmi, modPlayerLow.Tmi, modPlayerHigh.Tmi, &result.Tmi)
-		meanLow := (modPlayerLow.ChanceOfDeath - baselinePlayer.ChanceOfDeath) / statResult.StatData.ModLow
-		meanHigh := (modPlayerHigh.ChanceOfDeath - baselinePlayer.ChanceOfDeath) / statResult.StatData.ModHigh
+		samples := calcWeightResults(low.GetDps(), high.Dps, &result.Dps)
+		result.SampleCounts.AddStat(stat, float64(samples))
+		calcWeightResults(low.GetHps(), high.Hps, &result.Hps)
+		calcWeightResults(low.GetTps(), high.Tps, &result.Tps)
+		calcWeightResults(low.GetDtps(), high.Dtps, &result.Dtps)
+		calcWeightResults(low.GetTmi(), high.Tmi, &result.Tmi)
+
+		meanLow := (low.GetChanceOfDeath() - swcr.BaseChanceOfDeath) / modLow
+		meanHigh := (high.ChanceOfDeath - swcr.BaseChanceOfDeath) / modHigh
 
 		pDeathAvg := meanHigh
 		if hasLowMeasurement {
@@ -349,7 +427,7 @@ func computeStatWeights(swcr *proto.StatWeightsCalcRequest) *proto.StatWeightsRe
 	referenceStat := stats.Stat(swcr.EpReferenceStat)
 
 	// Compute EP results.
-	for _, statData := range swcr.StatSimResults {
+	for _, statData := range swcr.StatPairs {
 		stat := stats.UnitStatFromIdx(int(statData.StatData.UnitStat))
 
 		calcEpResults := func(weightResults *StatWeightValues, refStat stats.Stat) {
@@ -363,100 +441,82 @@ func computeStatWeights(swcr *proto.StatWeightsCalcRequest) *proto.StatWeightsRe
 		}
 
 		calcEpResults(&result.Dps, referenceStat)
-		calcEpResults(&result.Hps, referenceStat)
+		calcEpResults(&result.Hps, stats.Stat(swcr.HpsReferenceStat))
 		calcEpResults(&result.Tps, referenceStat)
 		calcEpResults(&result.Dtps, DTPSReferenceStat)
 		calcEpResults(&result.Tmi, DTPSReferenceStat)
 		calcEpResults(&result.PDeath, DTPSReferenceStat)
 	}
 
-	return result.ToProto()
+	return result, nil
 }
 
-// Run stat weight sims and compute weights.
+// The stat a targeted metric's EP divides by.
+func statWeightReference(epReferenceStat, hpsReferenceStat proto.Stat, metric proto.StatWeightsTargetMetric) stats.Stat {
+	if metric == proto.StatWeightsTargetMetric_StatWeightsTargetMetricHps {
+		return stats.Stat(hpsReferenceStat)
+	}
+	return stats.Stat(epReferenceStat)
+}
+
+func statWeightTargetValues(result *StatWeightsResult, epReferenceStat, hpsReferenceStat proto.Stat, metric proto.StatWeightsTargetMetric) (*StatWeightValues, stats.Stat) {
+	refStat := statWeightReference(epReferenceStat, hpsReferenceStat, metric)
+	switch metric {
+	case proto.StatWeightsTargetMetric_StatWeightsTargetMetricHps:
+		return &result.Hps, refStat
+	case proto.StatWeightsTargetMetric_StatWeightsTargetMetricTps:
+		return &result.Tps, refStat
+	default:
+		return &result.Dps, refStat
+	}
+}
+
+// The rating points one unit of a weighed stat stands for: 1 for a stat, which is its own rating or no rating at all,
+// and for a school's hit percent, which calcStatWeights already weighs per spell hit rating point. A melee or ranged
+// hit percent is physical hit rating, the spell hit percent spell hit rating, and a crit percent its crit rating. Any
+// other pseudo stat counts as 1.
+func statWeightRatingPerUnit(stat stats.UnitStat) float64 {
+	if stat.IsStat() {
+		return 1
+	}
+	switch proto.PseudoStat(stat.PseudoStatIdx()) {
+	case proto.PseudoStat_PseudoStatMeleeHitPercent, proto.PseudoStat_PseudoStatRangedHitPercent:
+		return PhysicalHitRatingPerHitPercent
+	case proto.PseudoStat_PseudoStatSpellHitPercent:
+		return SpellHitRatingPerHitPercent
+	case proto.PseudoStat_PseudoStatMeleeCritPercent, proto.PseudoStat_PseudoStatRangedCritPercent:
+		return PhysicalCritRatingPerCritPercent
+	case proto.PseudoStat_PseudoStatSpellCritPercent:
+		return SpellCritRatingPerCritPercent
+	}
+	return 1
+}
+
+// The stdev of a stat's EP in a targeted metric, per rating point, or 0 when the stat's or the reference's weight in it
+// is 0. Every stat meets the target per rating point, a percent pseudo stat included, so the ± per 1% is the target
+// times the stat's rating per percent.
+func statWeightEpStdev(result *StatWeightsResult, epReferenceStat, hpsReferenceStat proto.Stat, metric proto.StatWeightsTargetMetric, stat stats.UnitStat) float64 {
+	values, refStat := statWeightTargetValues(result, epReferenceStat, hpsReferenceStat, metric)
+	refWeight := values.Weights.Stats[refStat]
+	if values.Weights.Get(stat) == 0 || refWeight == 0 {
+		return 0
+	}
+	return values.WeightsStdev.Get(stat) / math.Abs(refWeight) / statWeightRatingPerUnit(stat)
+}
+
+// Runs the baseline and every stat's runs as lanes of one run and computes the weights. With a target each stat runs
+// until its EP ± reaches it (statWeightRule). Without one every lane runs the count buildStatWeightRequests sets.
 func runStatWeights(request *proto.StatWeightsRequest, progress chan *proto.ProgressMetrics, signals simsignals.Signals) *proto.StatWeightsResult {
 	requestData := buildStatWeightRequests(request)
-
-	var iterationsTotal int32 = requestData.BaseRequest.SimOptions.Iterations
-	var iterationsDone int32 = 0
-	var simsTotal int32 = 1
-	var simsCompleted int32 = 0
-
-	for _, reqData := range requestData.StatSimRequests {
-		if reqData.RequestLow != nil {
-			iterationsTotal += reqData.RequestLow.SimOptions.Iterations
-			simsTotal += 1
-		}
-		iterationsTotal += reqData.RequestHigh.SimOptions.Iterations
-		simsTotal += 1
+	if requestData.Error != nil {
+		return &proto.StatWeightsResult{Error: requestData.Error}
 	}
-
-	waitForResult := func(srcProgressChannel chan *proto.ProgressMetrics) *proto.RaidSimResult {
-		var lastCompleted int32 = 0
-		for metrics := range srcProgressChannel {
-			iterationsDone += metrics.CompletedIterations - lastCompleted
-			lastCompleted = metrics.CompletedIterations
-
-			if progress != nil {
-				progress <- &proto.ProgressMetrics{
-					TotalIterations:     iterationsTotal,
-					CompletedIterations: iterationsDone,
-					CompletedSims:       simsCompleted,
-					TotalSims:           simsTotal,
-				}
-			}
-
-			if metrics.FinalRaidResult != nil {
-				simsCompleted++
-				return metrics.FinalRaidResult
-			}
-		}
-		return nil
+	rule := newStatWeightRule(requestData.Rule)
+	err := runRequestsAsLanes(statWeightLaneRequests(requestData), requestData.Rule.MaxIterations, request.SimOptions, rule, isStatWeightsPrecisionRun(request), progress, func(message *proto.ProgressMetrics) {
+		message.PrecisionError, message.PrecisionTarget, message.WeightStats = rule.errorCi, rule.target.GetEpCi(), rule.statProgress
+	}, signals)
+	if err != nil {
+		return &proto.StatWeightsResult{Error: err}
 	}
-
-	simFunc := runSimConcurrent
-	// Don't use go threads in wasm, it just adds more overhead and makes the worker more unresponsive.
-	if IsRunningInWasm() {
-		simFunc = RunSim
-	}
-
-	baseProgress := make(chan *proto.ProgressMetrics, 100)
-	go simFunc(requestData.BaseRequest, baseProgress, signals)
-	baselineResult := waitForResult(baseProgress)
-	if baselineResult.Error != nil {
-		return &proto.StatWeightsResult{Error: baselineResult.Error}
-	}
-
-	statResults := []*proto.StatWeightsStatResultData{}
-
-	for _, reqData := range requestData.StatSimRequests {
-		var lowRes *proto.RaidSimResult
-		if reqData.RequestLow != nil {
-			lowProgress := make(chan *proto.ProgressMetrics, 100)
-			go simFunc(reqData.RequestLow, lowProgress, signals)
-			lowRes = waitForResult(lowProgress)
-			if lowRes.Error != nil {
-				return &proto.StatWeightsResult{Error: lowRes.Error}
-			}
-		}
-
-		highProgress := make(chan *proto.ProgressMetrics, 100)
-		go simFunc(reqData.RequestHigh, highProgress, signals)
-		highRes := waitForResult(highProgress)
-		if highRes.Error != nil {
-			return &proto.StatWeightsResult{Error: highRes.Error}
-		}
-
-		statResults = append(statResults, &proto.StatWeightsStatResultData{
-			StatData:   reqData.StatData,
-			ResultLow:  lowRes,
-			ResultHigh: highRes,
-		})
-	}
-
-	return computeStatWeights(&proto.StatWeightsCalcRequest{
-		BaseResult:      baselineResult,
-		EpReferenceStat: requestData.EpReferenceStat,
-		StatSimResults:  statResults,
-	})
+	return computeStatWeights(rule.calc())
 }

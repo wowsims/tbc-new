@@ -153,10 +153,6 @@ export default defineSpec<Spec.SpecFeralBearDruid>({
 	itemSwapSlots: [ItemSlot.ItemSlotTrinket1, ItemSlot.ItemSlotTrinket2, ItemSlot.ItemSlotMainHand, ItemSlot.ItemSlotOffHand, ItemSlot.ItemSlotRanged],
 	defaultBuild: Presets.MAGTHERIDON_PRESET_BUILD,
 
-	encounterPicker: {
-		showExecuteProportion: false,
-	},
-
 	presets: {
 		epWeights: [Presets.P1_EP_PRESET],
 		talents: [Presets.StandardTalents, Presets.DemoRoarTalents],

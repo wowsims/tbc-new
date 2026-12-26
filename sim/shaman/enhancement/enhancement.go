@@ -16,7 +16,7 @@ func RegisterEnhancementShaman() {
 		func(character *core.Character, options *proto.Player, _ *proto.Raid) core.Agent {
 			return NewEnhancementShaman(character, options)
 		},
-		func(player *proto.Player, spec interface{}) {
+		func(player *proto.Player, spec any) {
 			playerSpec, ok := spec.(*proto.Player_EnhancementShaman)
 			if !ok {
 				panic("Invalid spec value for Enhancement Shaman!")
@@ -74,6 +74,12 @@ func (enh *EnhancementShaman) dropCoveredStones() {
 	if enh.SelfBuffs.ImbueOH != proto.ShamanImbue_NoImbue {
 		enh.Consumables.OhImbueId = 0
 	}
+	if enh.SelfBuffs.ImbueMHSwap != proto.ShamanImbue_NoImbue {
+		enh.Consumables.SwapMhImbueId = 0
+	}
+	if enh.SelfBuffs.ImbueOHSwap != proto.ShamanImbue_NoImbue {
+		enh.Consumables.SwapOhImbueId = 0
+	}
 }
 
 type EnhancementShaman struct {
@@ -82,6 +88,12 @@ type EnhancementShaman struct {
 
 func (enh *EnhancementShaman) GetShaman() *shaman.Shaman {
 	return enh.Shaman
+}
+
+// The melee crit cap counts Elemental Devastation's crit as taken. The buff is up for almost every
+// swing, and as a melee crit mod the sheet never shows it.
+func (enh *EnhancementShaman) ModifyMeleeCritCap(info *proto.MeleeCritCapInfo) {
+	info.SpecOffset += enh.ElementalDevastationCritPercent()
 }
 
 func (enh *EnhancementShaman) AddRaidBuffs(raidBuffs *proto.RaidBuffs) {

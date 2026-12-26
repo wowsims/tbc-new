@@ -10,24 +10,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		10696, // Enchanted Azsharite Felbane Sword
-		[
-			"Increases attack power by 33 when fighting Demons.", // 18079 - https://www.wowhead.com/tbc/spell=18079
-		]
-	],
-	[
-		10697, // Enchanted Azsharite Felbane Dagger
-		[
-			"Increases attack power by 33 when fighting Demons.", // 18079 - https://www.wowhead.com/tbc/spell=18079
-		]
-	],
-	[
-		10698, // Enchanted Azsharite Felbane Staff
-		[
-			"Increases attack power by 78 when fighting Demons.", // 18087 - https://www.wowhead.com/tbc/spell=18087
-		]
-	],
-	[
 		11810, // Force of Will
 		[
 			"When struck in combat has a 1% chance of reducing all melee damage taken by 25 for 10 sec.", // 15595 - https://www.wowhead.com/tbc/spell=15595
@@ -52,12 +34,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		12709, // Pip's Skinner
-		[
-			"Increases attack power by 45 when fighting Beasts.", // 18067 - https://www.wowhead.com/tbc/spell=18067
-		]
-	],
-	[
 		13143, // Mark of the Dragon Lord
 		[
 			"A protective mana shield surrounds the caster absorbing 500 damage. While the shield holds, increases mana regeneration by 22 every 5.0 sec for 30min.", // 17252 - https://www.wowhead.com/tbc/spell=17252
@@ -67,18 +43,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		13171, // Smokey's Lighter
 		[
 			"Deals 125 Fire damage to all targets in a cone in front of the caster.", // 17283 - https://www.wowhead.com/tbc/spell=17283
-		]
-	],
-	[
-		13209, // Seal of the Dawn
-		[
-			"Increases attack power by 81 when fighting Undead. It also allows the acquisition of Scourgestones on behalf of the Argent Dawn.", // 23930 - https://www.wowhead.com/tbc/spell=23930
-		]
-	],
-	[
-		13212, // Halycon's Spiked Collar
-		[
-			"Increases attack power by 48 when fighting Beasts.", // 17482 - https://www.wowhead.com/tbc/spell=17482
 		]
 	],
 	[
@@ -139,18 +103,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		15138, // Onyxia Scale Cloak
 		[
 			"Protects the wearer from being fully engulfed by Shadow Flame.", // 22683 - https://www.wowhead.com/tbc/spell=22683
-		]
-	],
-	[
-		15782, // Beaststalker Blade
-		[
-			"Increases attack power by 33 when fighting Beasts.", // 19380 - https://www.wowhead.com/tbc/spell=19380
-		]
-	],
-	[
-		15783, // Beasthunter Dagger
-		[
-			"Increases attack power by 33 when fighting Beasts.", // 19380 - https://www.wowhead.com/tbc/spell=19380
 		]
 	],
 	[
@@ -430,12 +382,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		18346, // Threadbare Trousers
-		[
-			"Increases damage done to Undead by magical spells and effects by up to 35.", // 22849 - https://www.wowhead.com/tbc/spell=22849
-		]
-	],
-	[
 		18354, // Pimgib's Collar
 		[
 			"Increases the damage of your Imp's Firebolt spell by 8.", // 22855 - https://www.wowhead.com/tbc/spell=22855
@@ -472,21 +418,9 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		18715, // Lok'delar, Stave of the Ancient Keepers
-		[
-			"Increases attack power by 45 when fighting Demons.", // 14097 - https://www.wowhead.com/tbc/spell=14097
-		]
-	],
-	[
 		18722, // Death Grips
 		[
 			"Disarm duration reduced by 50%.", // 43588 - https://www.wowhead.com/tbc/spell=43588
-		]
-	],
-	[
-		18758, // Specter's Blade
-		[
-			"Increases attack power by 45 when fighting Undead.", // 18098 - https://www.wowhead.com/tbc/spell=18098
 		]
 	],
 	[
@@ -604,12 +538,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		19812, // Rune of the Dawn
-		[
-			"Increases damage done to Undead by magical spells and effects by up to 48. It also allows the acquisition of Scourgestones on behalf of the Argent Dawn.", // 24198 - https://www.wowhead.com/tbc/spell=24198
-		]
-	],
-	[
 		19874, // Halberd of Smiting
 		[
 			"Chance to decapitate the target on a melee swing, causing 676 damage.", // 24241 - https://www.wowhead.com/tbc/spell=24241
@@ -619,12 +547,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		19930, // Mar'li's Eye
 		[
 			"Restores 60 mana every 5.0 sec for 30s.", // 24268 - https://www.wowhead.com/tbc/spell=24268
-		]
-	],
-	[
-		19946, // Tigule's Harpoon
-		[
-			"Increases attack power by 60 when fighting Beasts.", // 18207 - https://www.wowhead.com/tbc/spell=18207
 		]
 	],
 	[
@@ -661,24 +583,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		19956, // Wushoolay's Charm of Spirits
 		[
 			"Increases the damage dealt by your Lightning Shield spell by 305 for 20s.", // 24499 - https://www.wowhead.com/tbc/spell=24499
-		]
-	],
-	[
-		19961, // Gri'lek's Grinder
-		[
-			"Increases attack power by 48 when fighting Dragonkin.", // 24291 - https://www.wowhead.com/tbc/spell=24291
-		]
-	],
-	[
-		19962, // Gri'lek's Carver
-		[
-			"Increases attack power by 117 when fighting Dragonkin.", // 24292 - https://www.wowhead.com/tbc/spell=24292
-		]
-	],
-	[
-		19963, // Pitchfork of Madness
-		[
-			"Increases attack power by 117 when fighting Demons.", // 14098 - https://www.wowhead.com/tbc/spell=14098
 		]
 	],
 	[
@@ -775,12 +679,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		20208, // Defiler's Plate Greaves
 		[
 			"Run speed increased slightly.", // 23990 - https://www.wowhead.com/tbc/spell=23990
-		]
-	],
-	[
-		20487, // Lok'delar, Stave of the Ancient Keepers DEP
-		[
-			"Increases attack power by 45 when fighting Demons.", // 14097 - https://www.wowhead.com/tbc/spell=14097
 		]
 	],
 	[
@@ -1027,78 +925,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		23072, // Fists of the Unrelenting
 		[
 			"Disarm duration reduced by 50%.", // 43588 - https://www.wowhead.com/tbc/spell=43588
-		]
-	],
-	[
-		23078, // Gauntlets of Undead Slaying
-		[
-			"Increases attack power by 60 when fighting Undead.", // 28870 - https://www.wowhead.com/tbc/spell=28870
-		]
-	],
-	[
-		23081, // Handwraps of Undead Slaying
-		[
-			"Increases attack power by 60 when fighting Undead.", // 28870 - https://www.wowhead.com/tbc/spell=28870
-		]
-	],
-	[
-		23082, // Handguards of Undead Slaying
-		[
-			"Increases attack power by 60 when fighting Undead.", // 28870 - https://www.wowhead.com/tbc/spell=28870
-		]
-	],
-	[
-		23084, // Gloves of Undead Cleansing
-		[
-			"Increases damage done to Undead by magical spells and effects by up to 35.", // 22849 - https://www.wowhead.com/tbc/spell=22849
-		]
-	],
-	[
-		23085, // Robe of Undead Cleansing
-		[
-			"Increases damage done to Undead by magical spells and effects by up to 48.", // 24197 - https://www.wowhead.com/tbc/spell=24197
-		]
-	],
-	[
-		23087, // Breastplate of Undead Slaying
-		[
-			"Increases attack power by 81 when fighting Undead.", // 17319 - https://www.wowhead.com/tbc/spell=17319
-		]
-	],
-	[
-		23088, // Chestguard of Undead Slaying
-		[
-			"Increases attack power by 81 when fighting Undead.", // 17319 - https://www.wowhead.com/tbc/spell=17319
-		]
-	],
-	[
-		23089, // Tunic of Undead Slaying
-		[
-			"Increases attack power by 81 when fighting Undead.", // 17319 - https://www.wowhead.com/tbc/spell=17319
-		]
-	],
-	[
-		23090, // Bracers of Undead Slaying
-		[
-			"Increases attack power by 45 when fighting Undead.", // 18098 - https://www.wowhead.com/tbc/spell=18098
-		]
-	],
-	[
-		23091, // Bracers of Undead Cleansing
-		[
-			"Increases damage done to Undead by magical spells and effects by up to 26.", // 28876 - https://www.wowhead.com/tbc/spell=28876
-		]
-	],
-	[
-		23092, // Wristguards of Undead Slaying
-		[
-			"Increases attack power by 45 when fighting Undead.", // 18098 - https://www.wowhead.com/tbc/spell=18098
-		]
-	],
-	[
-		23093, // Wristwraps of Undead Slaying
-		[
-			"Increases attack power by 45 when fighting Undead.", // 18098 - https://www.wowhead.com/tbc/spell=18098
 		]
 	],
 	[
@@ -1692,12 +1518,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		29398, // Circle of Banishing
-		[
-			"Increases attack power by 39 when fighting Demons.", // 35175 - https://www.wowhead.com/tbc/spell=35175
-		]
-	],
-	[
 		29512, // Earthen Netherscale Boots
 		[
 			"Run speed increased slightly.", // 23990 - https://www.wowhead.com/tbc/spell=23990
@@ -1779,24 +1599,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		30663, // Fathom-Brooch of the Tidewalker
 		[
 			"Your Nature spells have a chance to restore 335 mana.", // 37243 - https://www.wowhead.com/tbc/spell=37243
-		]
-	],
-	[
-		30787, // Illidari-Bane Mageblade
-		[
-			"Increases damage done to Demons by magical spells and effects by up to 185.", // 37649 - https://www.wowhead.com/tbc/spell=37649
-		]
-	],
-	[
-		30788, // Illidari-Bane Broadsword
-		[
-			"Increases attack power by 93 when fighting Demons.", // 37651 - https://www.wowhead.com/tbc/spell=37651
-		]
-	],
-	[
-		30789, // Illidari-Bane Claymore
-		[
-			"Increases attack power by 150 when fighting Demons.", // 37652 - https://www.wowhead.com/tbc/spell=37652
 		]
 	],
 	[
@@ -1893,12 +1695,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		31647, // High Warlord's Ringmail Gloves
 		[
 			"Improves the range of all Shock spells by 5 yards.", // 32973 - https://www.wowhead.com/tbc/spell=32973
-		]
-	],
-	[
-		31745, // Illidari-Bane Dagger
-		[
-			"Increases attack power by 93 when fighting Demons.", // 37651 - https://www.wowhead.com/tbc/spell=37651
 		]
 	],
 	[

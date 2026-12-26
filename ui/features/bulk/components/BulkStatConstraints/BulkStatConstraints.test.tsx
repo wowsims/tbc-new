@@ -3,14 +3,16 @@ import { Class, PseudoStat, Stat } from '@generated/proto/common';
 import i18n from '@i18n/config';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import type { Player } from '@sim/player/player';
+import { UnitStat } from '@sim/proto/stats';
 import { bulkState, seedBulkSettings } from '@sim/settings/bulk_settings';
 import { createSimStore } from '@sim/state/sim_store';
-import { fireEvent, render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import englishTranslations from '../../../../../assets/locales/en/translation.json';
-import { setBulkStatConstraints } from '../../model/settings';
-import { SELECTABLE_STATS } from '../../model/stat_constraint_options';
+import { setBulkStatConstraints } from '../../model/gear/settings';
+import { SELECTABLE_STATS } from '../../model/gear/stat_constraint_options';
 import { BulkStatConstraints } from './BulkStatConstraints';
 
 const STORE_KEY = 5;
@@ -27,26 +29,48 @@ const mount = () => {
 	);
 	const rows = () => Array.from(container.querySelectorAll('[data-testid="bulk-stat-constraints-row"]'));
 	const controls = (row: Element) => ({
-		stat: row.querySelectorAll('select')[0],
-		op: row.querySelectorAll('select')[1],
-		value: row.querySelector('input')!,
-		remove: row.querySelector('button')!,
+		stat: row.querySelectorAll<HTMLElement>('[role="combobox"]')[0],
+		op: row.querySelectorAll<HTMLElement>('[role="combobox"]')[1],
+		value: row.querySelector<HTMLInputElement>('input[type="number"]')!,
+		remove: row.querySelector<HTMLElement>(`[aria-label="${i18n.t('bulk_tab.settings.stat_constraints.remove')}"]`)!,
 	});
 	return { player, rows, controls, add: () => fireEvent.click(getByTestId('bulk-stat-constraints-add')) };
 };
 
+/** Opens a dropdown and picks the option that reads `name`. */
+const choose = async (trigger: HTMLElement, name: string) => {
+	await userEvent.click(trigger);
+	await userEvent.click(screen.getByRole('option', { name }));
+};
+
+const optionLabels = async (trigger: HTMLElement) => {
+	await userEvent.click(trigger);
+	return screen.getAllByRole('option').map(option => option.textContent);
+};
+
+const statLabel = (stat: Stat) => UnitStat.fromStat(stat).getShortName(Class.ClassWarrior);
+const operator = (key: string) => i18n.t(`rotation_tab.apl.operators.${key}`);
+
 const settingsVersion = (player: Player<any>) => bulkState(player).v.settings;
 
 describe('BulkStatConstraints', () => {
-	it('adds a row, edits each of its three controls, and removes it', () => {
+	it('names the operator and the value of a row', () => {
+		const { rows, controls, add } = mount();
+		add();
+
+		expect(screen.getByRole('combobox', { name: i18n.t('bulk_tab.settings.stat_constraints.operator') })).toBe(controls(rows()[0]).op);
+		expect(screen.getByRole('spinbutton', { name: i18n.t('bulk_tab.settings.stat_constraints.value') })).toBe(controls(rows()[0]).value);
+	});
+
+	it('adds a row, edits each of its three controls, and removes it', async () => {
 		const { player, rows, controls, add } = mount();
 		expect(rows()).toHaveLength(0);
 
 		add();
 		expect(rows()).toHaveLength(1);
 
-		fireEvent.change(controls(rows()[0]).stat, { target: { value: `s${Stat.StatFireResistance}` } });
-		fireEvent.change(controls(rows()[0]).op, { target: { value: String(BulkStatConstraintOp.BulkStatConstraintOpGreaterThan) } });
+		await choose(controls(rows()[0]).stat, statLabel(Stat.StatFireResistance));
+		await choose(controls(rows()[0]).op, operator('greater_than'));
 		fireEvent.change(controls(rows()[0]).value, { target: { value: '175' } });
 
 		expect(bulkState(player).statConstraints).toEqual([
@@ -63,31 +87,31 @@ describe('BulkStatConstraints', () => {
 	});
 
 	// Labels come from the translated stat names the rest of the UI uses, not a table of our own.
-	it('explains a Defense constraint when it is selected', () => {
+	it('explains a Defense constraint when it is selected', async () => {
 		const { rows, controls, add } = mount();
 		add();
 
-		fireEvent.change(controls(rows()[0]).stat, { target: { value: `s${Stat.StatDefenseRating}` } });
+		await choose(controls(rows()[0]).stat, UnitStat.fromStat(Stat.StatDefenseRating).getFullName(Class.ClassWarrior));
 
-		expect(controls(rows()[0]).stat.title).toBe(i18n.t('bulk_tab.settings.stat_constraints.defense_hint'));
+		const hint = i18n.t('bulk_tab.settings.stat_constraints.defense_hint');
+		const stat = controls(rows()[0]).stat;
+		expect(stat.closest<HTMLElement>('[title]')!.title).toBe(hint);
+		expect(document.getElementById(stat.getAttribute('aria-describedby')!)!.textContent).toBe(hint);
 	});
 
 	// Operators read as the rotation editor's comparisons do, from the same translations.
-	it("labels the operators with the rotation editor's comparison labels", () => {
+	it("labels the operators with the rotation editor's comparison labels", async () => {
 		const { rows, controls, add } = mount();
 		add();
 
-		const labels = Array.from(controls(rows()[0]).op.options).map(option => option.text);
-		expect(labels).toEqual(
-			['greater_than', 'greater_than_or_equal', 'less_than_or_equal', 'less_than'].map(key => i18n.t(`rotation_tab.apl.operators.${key}`)),
-		);
+		expect(await optionLabels(controls(rows()[0]).op)).toEqual(['greater_than', 'greater_than_or_equal', 'less_than_or_equal', 'less_than'].map(operator));
 	});
 
-	it('offers crit reduction, a pseudo stat, and stores it as one', () => {
+	it('offers crit reduction, a pseudo stat, and stores it as one', async () => {
 		const { player, rows, controls, add } = mount();
 		add();
 
-		fireEvent.change(controls(rows()[0]).stat, { target: { value: `p${PseudoStat.PseudoStatReducedCritTakenPercent}` } });
+		await choose(controls(rows()[0]).stat, UnitStat.fromPseudoStat(PseudoStat.PseudoStatReducedCritTakenPercent).getShortName(Class.ClassWarrior));
 
 		expect(bulkState(player).statConstraints[0].unitStat).toEqual({
 			oneofKind: 'pseudoStat',
@@ -175,11 +199,11 @@ describe('BulkStatConstraints labels', () => {
 		i18n.removeResourceBundle('en', 'translation');
 	});
 
-	it('labels every stat with its shared short name, and Defense as a rating', () => {
+	it('labels every stat with its shared short name, and Defense as a rating', async () => {
 		const { rows, controls, add } = mount();
 		add();
 
-		const labels = Array.from(controls(rows()[0]).stat.options).map(option => option.text);
+		const labels = await optionLabels(controls(rows()[0]).stat);
 		expect(labels).toEqual(
 			SELECTABLE_STATS.map(unitStat =>
 				// The stats panel shows Defense as "rating (skill)", so the short name "Defense" would not

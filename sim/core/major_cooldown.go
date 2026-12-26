@@ -69,9 +69,6 @@ type MajorCooldown struct {
 
 	// Number of times this MCD was used so far in the current iteration.
 	numUsages int
-
-	// Whether this MCD is currently disabled.
-	disabled bool
 }
 
 func (mcd *MajorCooldown) ReadyAt() time.Duration {
@@ -95,37 +92,12 @@ func (mcd *MajorCooldown) TimeToNextCast(sim *Simulation) time.Duration {
 	return timeToReady
 }
 
-func (mcd *MajorCooldown) IsEnabled() bool {
-	return !mcd.disabled
-}
-
-func (mcd *MajorCooldown) Enable() {
-	if mcd != nil && mcd.disabled {
-		mcd.disabled = false
-	}
-}
-
-func (mcd *MajorCooldown) Disable() {
-	if mcd != nil && !mcd.disabled {
-		mcd.disabled = true
-	}
-}
-
 func (mcd *MajorCooldown) GetTimings() []time.Duration {
 	return mcd.timings
 }
 
-// Public version of TryActivate for manual activation by Agent code.
-// Note that this version will work even if the MCD is disabled.
+// Uses this cooldown if its conditions pass, and returns whether it did.
 func (mcd *MajorCooldown) TryActivate(sim *Simulation, character *Character) bool {
-	return mcd.tryActivateHelper(sim, character)
-}
-
-func (mcd *MajorCooldown) tryActivateInternal(sim *Simulation, character *Character) bool {
-	if mcd.disabled {
-		return false
-	}
-
 	return mcd.tryActivateHelper(sim, character)
 }
 
@@ -188,6 +160,11 @@ type majorCooldownManager struct {
 	// the course of the sim.
 	majorCooldowns []*MajorCooldown
 	minReady       time.Duration
+}
+
+// Whether the defensive cooldowns wait for the health to fall to a set percentage, a tank's setting.
+func (mcdm *majorCooldownManager) HasHpPercentForDefensives() bool {
+	return mcdm.cooldownConfigs.HpPercentForDefensives != 0
 }
 
 func newMajorCooldownManager(cooldowns *proto.Cooldowns) majorCooldownManager {

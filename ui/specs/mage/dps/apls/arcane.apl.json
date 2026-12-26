@@ -24,7 +24,7 @@
 		{"name":"Conserve Start","value":{"const":{"val":"20%"}}},
 		{"name":"Conserve End","value":{"const":{"val":"30%"}}},
 		{"name":"Delay Major CDs","value":{"const":{"val":"10s"}}},
-		{"name":"AvailableMana","value":{"math":{"op":"OpAdd","lhs":{"currentMana":{}},"rhs":{"math":{"op":"OpMul","lhs":{"math":{"op":"OpAdd","lhs":{"currentManaRegen":{}},"rhs":{"const":{"val":"49"}}}},"rhs":{"math":{"op":"OpDiv","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"2"}}}}}}}}},
+		{"name":"AvailableMana","value":{"math":{"op":"OpAdd","lhs":{"currentMana":{}},"rhs":{"math":{"op":"OpMul","lhs":{"math":{"op":"OpAdd","lhs":{"currentManaRegen":{}},"rhs":{"const":{"val":"49.57575"}}}},"rhs":{"math":{"op":"OpDiv","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"2.0235s"}}}}}}}}},
 		{"name":"BurnManaNeeded","value":{"math":{"op":"OpMul","lhs":{"const":{"val":"760"}},"rhs":{"math":{"op":"OpDiv","lhs":{"remainingTime":{}},"rhs":{"const":{"val":"1.5s"}}}}}}},
 		{"name":"Icy Veins Reuse Window","value":{"const":{"val":"200s"}}},
 		{"name":"AB GCD","value":{"spellGcdHastedDuration":{"spellId":{"spellId":30451}}}},
