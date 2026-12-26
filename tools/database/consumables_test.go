@@ -103,6 +103,7 @@ func TestShippedConsumablesTakeTheirTypeAndLimitsFromTheGameFiles(t *testing.T) 
 		{"Hot Apple Cider, a drink", 34411, proto.ConsumableType_ConsumableTypeFood},
 		{"Kibler's Bits", 33874, proto.ConsumableType_ConsumableTypePetFood},
 		{"Super Sapper Charge", 23827, proto.ConsumableType_ConsumableTypeExplosive},
+		{"Chewy Fel Taffy, a candy of the explosives' subclass", 37585, proto.ConsumableType_ConsumableTypeOther},
 		{"Superior Wizard Oil", 22522, proto.ConsumableType_ConsumableTypeImbue},
 		{"Scroll of Agility V", 27498, proto.ConsumableType_ConsumableTypeScroll},
 	} {

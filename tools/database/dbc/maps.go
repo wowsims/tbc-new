@@ -283,7 +283,7 @@ var MapInventoryTypeToEnchantMetaType = map[InventoryTypeFlag]EnchantMetaType{
 	TWO_H_WEAPON:     {ItemType: proto.ItemType_ItemTypeWeapon, WeaponType: proto.WeaponType_WeaponTypeUnknown},
 }
 var consumableClassToProto = map[ConsumableClass]proto.ConsumableType{
-	EXPLOSIVES_AND_DEVICES: proto.ConsumableType_ConsumableTypeExplosive,
+	EXPLOSIVES_AND_DEVICES: proto.ConsumableType_ConsumableTypeOther, // IsExplosive types the real bombs
 	POTION:                 proto.ConsumableType_ConsumableTypePotion,
 	FLASK:                  proto.ConsumableType_ConsumableTypeFlask,
 	SCROLL:                 proto.ConsumableType_ConsumableTypeScroll,
