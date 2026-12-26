@@ -4,7 +4,8 @@
   any spell; they hit in full or not at all, while a sapper can be partly resisted. Sappers and grenades do not reset the
   melee swing timer, and a swing due inside a grenade's 1 s cast is delayed or lost.
 - Sources: the explosive casts and hits in the Warcraft Logs reports listed under Reports, with 6YwvH2L1rWZAk7Vn left
-  out as a second log of the CYQVt1HAD473Gkgr raid, and a hit two reports hold counted once
+  out as a second log of the CYQVt1HAD473Gkgr raid, and a hit two reports hold counted once. DwqH2BzLvCcZ6jVM is such a
+  second log from 87784 s on, where it shares 19 sapper hits with P3ZDFy8whHjXpzqQ
 - Game build: not recorded (TBC Anniversary, public Warcraft Logs reports; the client build and hotfix are not in the
   logs)
 - Date: 2026-02-25 to 2026-12-20
@@ -25,18 +26,18 @@ rate.
 | ------------------ | ------ | ---: | ----------------------: | -----: | -----: | -----: |
 | Fel Iron Bomb      | boss   |   72 |                       0 |     19 | 20.9 % |      7 |
 | Adamantite Grenade | boss   |   15 |                       0 |      3 | 16.7 % |      0 |
-| Super Sapper       | boss   | 1186 |                     189 |    181 | 13.2 % |     81 |
+| Super Sapper       | boss   | 1176 |                     188 |    179 | 13.2 % |     81 |
 | Goblin Sapper      | boss   |  273 |                      47 |     43 | 13.6 % |     12 |
 | Fel Iron Bomb      | add    | 2858 |                       0 |    125 |  4.2 % |     17 |
 | Adamantite Grenade | add    |  499 |                       0 |     22 |  4.2 % |      2 |
-| Super Sapper       | add    | 3952 |                     195 |    197 |  4.7 % |     24 |
+| Super Sapper       | add    | 3952 |                     195 |    197 |  4.7 % |     22 |
 | Goblin Sapper      | add    | 1443 |                      75 |     43 |  2.9 % |     12 |
 
 - Both grenades on bosses: 22 of 109 miss, 20.2 % [13.7, 28.7], against the 17 % a level 73 target gives a player without
   spell hit.
-- Both sappers on bosses: 224 of 1683 miss, 13.3 % [11.8, 15.0]. Some of the users wear spell hit, which was not taken
+- Both sappers on bosses: 222 of 1671 miss, 13.3 % [11.7, 15.0]. Some of the users wear spell hit, which was not taken
   out.
-- Grenades: none of 3444 hits is partly resisted. Sappers: 506 of 6854 are.
+- Grenades: none of 3444 hits is partly resisted. Sappers: 505 of 6844 are.
 - Immunes (hit type 10): Leotheras, Al'ar and its Embers, Solarian and a few adds.
 
 ## Stuns and the swing timer

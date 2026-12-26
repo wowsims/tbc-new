@@ -4,7 +4,8 @@
   and does not crit, and Flame Cap and Nightmare Seed are not used again within 180 s.
 - Sources: the casts and damage of Goblin Sapper Charge 13241, Super Sapper Charge 30486, Dark Rune 27869, Demonic Rune
   16666, Flame Cap 28714 and Nightmare Seed 28726 in the Warcraft Logs reports listed under Reports, with
-  6YwvH2L1rWZAk7Vn left out as a second log of the CYQVt1HAD473Gkgr raid, and an event two reports hold counted once
+  6YwvH2L1rWZAk7Vn left out as a second log of the CYQVt1HAD473Gkgr raid, and an event two reports hold counted once.
+  DwqH2BzLvCcZ6jVM is such a second log of the P3ZDFy8whHjXpzqQ raid from 87784 s on
 - Game build: not recorded (TBC Anniversary, public Warcraft Logs reports; the client build and hotfix are not in the
   logs)
 - Date: 2026-02-25 to 2026-12-20
@@ -17,7 +18,7 @@ report.
 | Item          | Hits on the user | Users | Full hits | Mean of a full hit | Game files | Mean of a full hit on an enemy |
 | ------------- | ---------------: | ----: | --------: | -----------------: | ---------- | -----------------------------: |
 | Goblin Sapper |              457 |   121 |       332 |                526 | 375-625    |                            648 |
-| Super Sapper  |             1580 |   258 |      1171 |                988 | 675-1125   |                           1285 |
+| Super Sapper  |             1575 |   254 |      1166 |                987 | 675-1125   |                           1285 |
 | Dark Rune     |               62 |    17 |        62 |                813 | 600-1000   |                                |
 
 | Item           | Players | Times between two uses | Shortest three        |
@@ -27,7 +28,7 @@ report.
 
 - Sappers: the means sit near the game files' amounts for the user, 500 and 900, and well below the hit on an enemy. The
   users' own damage and damage-taken bonuses were not taken out.
-- Sappers: 31 of 457 and 87 of 1580 hits on the user are crits, and none misses.
+- Sappers: 31 of 457 and 87 of 1575 hits on the user are crits, and none misses.
 - Dark Rune: all 62 hits are full, with no crit, miss or resist.
 - Demonic Rune, the rune the sim offers: the pulled logs hold no damage event of its spell 16666. Its row states the same
   600 to 1000 Shadow damage to the user as Dark Rune's.
