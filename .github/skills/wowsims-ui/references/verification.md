@@ -58,8 +58,9 @@ point of the current tree, and `lint:js` is the only thing enforcing them anywhe
 
 So every script in the list above runs in CI, cheapest first, which is why a formatting slip reports
 in about a minute instead of behind the wasm build. The generate step has to come before `type-check`
-because `ui/generated/proto/**` and `ui/sim/wasm/bulk_sim/constants_auto_gen.ts` are gitignored and
-absent from a fresh checkout; the other three `*_auto_gen.ts` are tracked.
+because `ui/generated/proto/**`, `ui/sim/wasm/bulk_sim/constants_auto_gen.ts`,
+`ui/sim/wasm/rounds_constants_auto_gen.ts` and `ui/sim/constants/mechanics_auto_gen.ts` are gitignored
+and absent from a fresh checkout; the other three `*_auto_gen.ts` are tracked.
 
 `make dist/tbc/.dirstamp` is not a thin wrapper: through `dist/tbc/bundle/.dirstamp` it runs
 `tsc --noEmit`, `node vite.build-workers.mts` and `npx vite build`, and it also builds
@@ -81,10 +82,11 @@ tree at all. A golden diff still reaches master green.
 `build-ui` is reused through `workflow_call` by `deploy.yml` and `release.yml`, both with
 `needs: tests`, so every gate above also blocks a deploy and a release.
 
-After the build, `build-ui` deploys a same-repository pull request's site as a Cloudflare Pages preview
-at a hashed `*.wowsims-tbc.pages.dev` address, and one comment on the pull request links it. A fork's
-build waits for a reviewer of the `fork-preview` environment (`preview_fork.yml`).
-`preview_cleanup.yml` deletes the deployments when the pull request closes.
+The build runs with `BUILD_COMMIT` set to the pull request's head, so the page's release names that commit
+rather than the merge commit. After the build, `build-ui` deploys a same-repository pull request's site as
+a Cloudflare Pages preview at a hashed `*.wowsims-tbc.pages.dev` address, and one comment on the pull
+request links it. A fork's build waits for a reviewer of the `fork-preview` environment
+(`preview_fork.yml`). `preview_cleanup.yml` deletes the deployments when the pull request closes.
 
 Read the current job list rather than trusting this section:
 
@@ -213,23 +215,24 @@ path is there.
 
 `npm run type-check` and every build need files that are gitignored and produced by Go tooling:
 `ui/generated/proto/*` (`make ui/generated/proto/api.ts`) and the `*_auto_gen.ts` files
-(`make go-to-ts`, which runs `go run ./tools/database/gen_db -gen=go-to-ts`) — today three:
-`ui/sim/player/classes/capabilities_auto_gen.ts`, `ui/sim/bulk/constants_auto_gen.ts` and
-`ui/sim/wasm/bulk_sim/constants_auto_gen.ts`. Copying them from a built checkout works and is
+(`make go-to-ts`, which runs `go run ./tools/database/gen_db -gen=go-to-ts`) — today five:
+`ui/sim/player/classes/capabilities_auto_gen.ts`, `ui/sim/bulk/constants_auto_gen.ts`,
+`ui/sim/wasm/bulk_sim/constants_auto_gen.ts`, `ui/sim/wasm/rounds_constants_auto_gen.ts` and
+`ui/sim/constants/mechanics_auto_gen.ts`. After a pull, run it before `type-check` or the page tests. Copying them from a built checkout works and is
 faster. Never run `gen_db` concurrently with another copy of itself.
 
 The wart to watch for is a `AUTO_GEN_FILES_TS` entry the generator does not actually write: a stale
 path there makes the prerequisite never appear, so every `make` that depends on it re-runs `gen_db`
-and re-bundles even when nothing changed. After the restructure the three agree — deleting all
-three and running `make go-to-ts` brings back byte-identical copies, and a second `make go-to-ts`
+and re-bundles even when nothing changed. After the restructure the files agree — deleting them
+all and running `make go-to-ts` brings back byte-identical copies, and a second `make go-to-ts`
 then says "Nothing to be done". Re-derive rather than trusting this paragraph:
 
 ```
-/usr/bin/grep -n AUTO_GEN_FILES_TS makefile | head -1
-/usr/bin/grep -rn 'constants_auto_gen.ts\"\|capabilities_auto_gen.ts\"' tools/database/
+/usr/bin/grep -n '^AUTO_GEN_FILES_TS ' makefile
+/usr/bin/grep -rn 'constants_auto_gen.ts\"\|capabilities_auto_gen.ts\"\|mechanics_auto_gen.ts\"' tools/database/
 ```
 
-A fourth generated TS file, `ui/sim/constants/missing_effects_auto_gen.ts`, is _not_ in that list and
+Another generated TS file, `ui/sim/constants/missing_effects_auto_gen.ts`, is _not_ in that list and
 is not written by `-gen=go-to-ts`: `tools/database/gen_effects.go` emits it during full database
 generation, which needs `assets/db_inputs`. `ui/features/gear/item_notices.tsx` imports it, so a
 checkout without it fails `type-check`. That has always been true here — master has the same

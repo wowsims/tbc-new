@@ -34,6 +34,10 @@ jobs:
               uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
               with:
                   ref: ${{ inputs.ref }}
+                  # The full history, so the build can name each spec's last change (tools/vite/build_info.mts).
+                  # git log over paths reads commits and trees only, so the file contents stay out of it.
+                  fetch-depth: 0
+                  filter: blob:none
 
             - name: Check commit blacklist 🔎
               run: |
@@ -90,6 +94,9 @@ jobs:
               run: npm run storybook:build
 
             - name: Build 🔧
+              env:
+                  # The release the page shows names the commit the preview comment names, not the merge commit.
+                  BUILD_COMMIT: ${{ github.event.pull_request.head.sha }}
               run: |
                   make dist/tbc/.dirstamp
 

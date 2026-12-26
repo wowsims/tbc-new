@@ -17,6 +17,6 @@ export const Spinner = ({ size = 'md', tone = 'default', label, className, testI
 		data-tone={tone === 'default' ? undefined : tone}
 		role={label ? 'img' : undefined}
 		aria-label={label}
-		className={clsx('ui-spinner rounded-full', className)}
+		className={clsx('ui-spinner', className)}
 	/>
 );
