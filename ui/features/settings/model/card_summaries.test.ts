@@ -66,7 +66,7 @@ beforeAll(() => {
 			consumables: [
 				Consumable.create({ id: FLASK, type: ConsumableType.ConsumableTypeFlask, stats: [10] }),
 				Consumable.create({ id: POTION, type: ConsumableType.ConsumableTypePotion, potionClasses: [PotionClass.PotionClassOffensive] }),
-				...SCROLLS.map(id => Consumable.create({ id, type: ConsumableType.ConsumableTypeScroll, stats: [20] })),
+				...SCROLLS.map(id => Consumable.create({ id, type: ConsumableType.ConsumableTypeScroll, stats: [20], groupKey: `scroll ${id}` })),
 				Consumable.create({
 					id: GOBLIN_SAPPER,
 					type: ConsumableType.ConsumableTypeExplosive,

@@ -852,7 +852,7 @@
 					"food": "Food",
 					"petFood": "Pet Food",
 					"explosive": "Explosives",
-					"imbue": "Imbues",
+					"imbue": "Stones & Oils",
 					"other": "Other"
 				}
 			},
@@ -864,21 +864,22 @@
 				"resource": "Resource Potion"
 			},
 			"elixirs": {
-				"title": "Elixirs",
-				"separator": "or"
+				"title": "Flask & Elixirs",
+				"flask_note": "A flask replaces both elixirs.",
+				"elixir_note": "An elixir replaces the flask. One battle and one guardian elixir go together."
 			},
 			"food": {
 				"title": "Food"
 			},
 			"engineering": {
-				"title": "Engineering",
+				"title": "Explosives",
 				"explosives": "Explosives"
 			},
 			"pet": {
 				"title": "Pet"
 			},
 			"imbue": {
-				"title": "Imbues",
+				"title": "Stones & Oils",
 				"mhImbue": "Main Hand",
 				"ohImbue": "Off Hand",
 				"swapMhImbue": "Swap Main Hand",
@@ -893,6 +894,21 @@
 			},
 			"miscellaneous": {
 				"title": "Miscellaneous"
+			},
+			"overwritten_tooltip": "{{stats}} overwritten by {{name}}",
+			"covered_by": "covered by {{name}}",
+			"add_consumable": "Add a consumable",
+			"slots": {
+				"flask": "Flask",
+				"battle_elixir": "Battle Elixir",
+				"guardian_elixir": "Guardian Elixir",
+				"food": "Food",
+				"explosive": "Explosive",
+				"main_hand": "Main Hand",
+				"off_hand": "Off Hand",
+				"conjured": "Conjured",
+				"drums": "Drums",
+				"pet_food": "Pet Food"
 			}
 		},
 		"encounter": {

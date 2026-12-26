@@ -195,8 +195,7 @@ describe('TBC-only parts of the shell', () => {
 		await mount(host, <SettingsTabBody />);
 
 		expect(blocks()).toEqual(expect.arrayContaining(['buffs-settings', 'party-buffs-settings', 'debuffs-settings', 'consumes-settings', 'other-settings']));
-		expect(screen.getByTestId('consumes-imbue').childElementCount).toBeGreaterThan(0);
-		expect(screen.getByTestId('consumes-drums').childElementCount).toBeGreaterThan(0);
+		for (const slot of ['main_hand', 'drums']) screen.getByRole('combobox', { name: `settings_tab.consumables.slots.${slot}`, hidden: true });
 		const titles = screen.getAllByTestId('content-block-title').map(title => title.textContent);
 		expect(host.individualConfig.sections).toHaveLength(1);
 		expect(titles).toContain(host.individualConfig.sections![0].title);

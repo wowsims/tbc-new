@@ -7,12 +7,14 @@ import {
 	ConsumableType,
 	ConsumesSpec,
 	ItemSlot,
+	MobType,
 	PartyBuffs,
 	PotionClass,
 	Profession,
 	Race,
 	Spec,
 	Stat,
+	Target,
 	TristateEffect,
 	WeaponType,
 } from '@generated/proto/common';
@@ -114,7 +116,6 @@ const setup = async (spec = Spec.SpecDpsWarrior, config: Partial<typeof SPEC> = 
 
 type PickName = { [K in keyof ConsumeConfigs]: ConsumeConfigs[K] extends ConsumeConfig ? K : never }[keyof ConsumeConfigs];
 
-const toggle = (toggles: ReadonlyArray<ConsumeToggle>, id: number) => toggles.find(({ consumable }) => consumable.id === id)!;
 const offeredToggles = (toggles: ReadonlyArray<ConsumeToggle>, player: Player<any>) =>
 	toggles.filter(({ showWhen }) => showWhen!(player)).map(({ consumable }) => consumable.id);
 
@@ -129,8 +130,8 @@ describe('consumeConfigs', () => {
 		for (const [spec, potions] of [
 			[Spec.SpecMage, [HASTE_POTION]],
 			[Spec.SpecFeralCatDruid, [HASTE_POTION]],
-			[Spec.SpecDpsWarrior, [HASTE_POTION, MIGHTY_RAGE]],
-			[Spec.SpecFeralBearDruid, [HASTE_POTION, MIGHTY_RAGE]],
+			[Spec.SpecDpsWarrior, [MIGHTY_RAGE, HASTE_POTION]],
+			[Spec.SpecFeralBearDruid, [MIGHTY_RAGE, HASTE_POTION]],
 		] as const) {
 			const { player, configs } = await setup(spec);
 			expect(offered(configs.offensivePotion, player)).toEqual(potions);
@@ -175,7 +176,7 @@ describe('consumeConfigs', () => {
 
 	it('offers a potion in the picker of each of its classes', async () => {
 		const { player, configs } = await setup();
-		expect(offered(configs.offensivePotion, player)).toEqual([HASTE_POTION, MIGHTY_RAGE]);
+		expect(offered(configs.offensivePotion, player)).toEqual([MIGHTY_RAGE, HASTE_POTION]);
 		expect(offered(configs.defensivePotion, player)).toEqual([IRONSHIELD]);
 		expect(offered(configs.resourcePotion, player)).toEqual([MIGHTY_RAGE]);
 	});
@@ -212,15 +213,16 @@ describe('consumeConfigs', () => {
 	it('offers each hand the imbues its weapon takes, and none for a shield, a held item or an empty hand', async () => {
 		const { player, configs } = await setup(Spec.SpecRogue, { epStats: [Stat.StatAttackPower] });
 		const CONSECRATED_STONE = 23122;
-		const POISONS = [21927, 22054, 22055];
+		// Deadly Poison VII, Instant Poison VII and Wound Poison V, by level, as they grant no stat.
+		const POISONS = [22054, 21927, 22055];
 		const inHands = (mainHand?: WeaponType, offHand?: WeaponType) => {
 			player.setGear(new Gear(weapons(mainHand, offHand)));
 			return [offered(configs.mhImbue, player), offered(configs.ohImbue, player)];
 		};
 
 		expect(inHands(WeaponType.WeaponTypeSword, WeaponType.WeaponTypeMace)).toEqual([
-			[...POISONS, CONSECRATED_STONE, ADAMANTITE_SHARPENING_STONE_ID],
-			[...POISONS, CONSECRATED_STONE, ADAMANTITE_WEIGHTSTONE_ID],
+			[ADAMANTITE_SHARPENING_STONE_ID, ...POISONS, CONSECRATED_STONE],
+			[ADAMANTITE_WEIGHTSTONE_ID, ...POISONS, CONSECRATED_STONE],
 		]);
 		expect(inHands(undefined, WeaponType.WeaponTypeShield)).toEqual([[], []]);
 		expect(inHands(undefined, WeaponType.WeaponTypeOffHand)).toEqual([[], []]);
@@ -333,17 +335,32 @@ describe('the consumables stat filter', () => {
 		const AGILITY = 27498;
 		const STRENGTH = 27503;
 		const { player, configs, showStats } = await setup();
+		const [strength, agility] = configs.scrolls;
+		const offeredScrolls = () => [offered(strength, player), offered(agility, player)];
 		player.setEpWeights(new Stats().withStat(Stat.StatStrength, 1));
-		expect(offeredToggles(configs.scrolls, player)).toEqual([STRENGTH]);
+		expect(offeredScrolls()).toEqual([[STRENGTH], []]);
 
 		showStats([Stat.StatAgility]);
-		expect(offeredToggles(configs.scrolls, player)).toEqual([AGILITY]);
+		expect(offeredScrolls()).toEqual([[], [AGILITY]]);
 
-		toggle(configs.scrolls, STRENGTH).setValue(player, true);
+		strength.setValue(player, STRENGTH);
 		expect(player.getConsumes()).toEqual(ConsumesSpec.create({ extraIds: [STRENGTH] }));
-		expect(offeredToggles(configs.scrolls, player)).toEqual([AGILITY, STRENGTH]);
-		expect(toggle(configs.scrolls, STRENGTH).keptBy!(player, true)).toBe(true);
-		expect(toggle(configs.scrolls, AGILITY).keptBy!(player, true)).toBe(false);
+		expect(offeredScrolls()).toEqual([[STRENGTH], [AGILITY]]);
+		expect(strength.keptBy!(player, STRENGTH)).toBe(true);
+		expect(agility.keptBy!(player, AGILITY)).toBe(false);
+	});
+});
+
+describe('the order of a list', () => {
+	it("follows the player's EP weights", async () => {
+		const ADAMANTITE_STONE_LAST = [23122, ADAMANTITE_SHARPENING_STONE_ID];
+		const { player, configs } = await setup(Spec.SpecDpsWarrior, { epStats: [Stat.StatAttackPower] });
+		player.setGear(new Gear(weapons(WeaponType.WeaponTypeSword)));
+		expect(offered(configs.mhImbue, player)[0]).toBe(ADAMANTITE_SHARPENING_STONE_ID);
+
+		player.sim.encounter.setTargets([Target.create({ mobType: MobType.MobTypeUndead })]);
+		player.setEpWeights(new Stats().withStat(Stat.StatAttackPower, 1));
+		expect(offered(configs.mhImbue, player)).toEqual(ADAMANTITE_STONE_LAST);
 	});
 });
 
@@ -353,10 +370,16 @@ it('leaves the extra ids as they were after a scroll or a sapper is turned off a
 	player.setProfession1(Profession.Engineering);
 	const extraIds = [27498, 27503, 23827, 10646];
 	player.setConsumes(ConsumesSpec.create({ extraIds }));
-	for (const id of extraIds) {
-		const again = toggle([...configs.scrolls, ...configs.explosiveExtras], id);
-		again.setValue(player, false);
-		again.setValue(player, true);
+	for (const scroll of configs.scrolls) {
+		const picked = scroll.getValue(player);
+		scroll.setValue(player, 0);
+		scroll.setValue(player, picked);
+		expect(player.getConsumes().extraIds).toEqual(extraIds);
+	}
+	for (const sapper of configs.explosiveExtras) {
+		sapper.setValue(player, false);
+		expect(player.getConsumes().extraIds).toHaveLength(3);
+		sapper.setValue(player, true);
 		expect(player.getConsumes().extraIds).toEqual(extraIds);
 	}
 });
@@ -377,14 +400,18 @@ describe('the minimum levels', () => {
 
 	it('show the lower ranks of a scroll once lowered, of which one rank at a time is picked', async () => {
 		const { player, configs } = await setup();
+		const [strength, agility] = configs.scrolls;
 		player.setEpWeights(new Stats().withStat(Stat.StatStrength, 1));
-		expect(offeredToggles(configs.scrolls, player)).toEqual([STRENGTH_V]);
+		expect(offered(strength, player)).toEqual([STRENGTH_V]);
 
 		player.sim.setFilters({ ...player.sim.getFilters(), minConsumableLvl: { [ConsumableType.ConsumableTypeScroll]: 1 } });
-		expect(offeredToggles(configs.scrolls, player).sort()).toEqual([STRENGTH_IV, STRENGTH_V].sort());
-		toggle(configs.scrolls, STRENGTH_V).setValue(player, true);
-		toggle(configs.scrolls, STRENGTH_IV).setValue(player, true);
-		expect(player.getConsumes().extraIds).toEqual([STRENGTH_IV]);
+		expect(offered(strength, player)).toEqual([STRENGTH_V, STRENGTH_IV]);
+		agility.setValue(player, 27498);
+		strength.setValue(player, STRENGTH_V);
+		strength.setValue(player, STRENGTH_IV);
+		expect(player.getConsumes().extraIds).toEqual([27498, STRENGTH_IV]);
+		strength.setValue(player, 0);
+		expect(player.getConsumes().extraIds).toEqual([27498]);
 	});
 });
 
@@ -395,7 +422,7 @@ describe('the consumables with a rule of their own', () => {
 		expect(offeredToggles(configs.explosiveExtras, player)).toEqual([]);
 
 		player.setProfession1(Profession.Engineering);
-		expect(offered(configs.explosive, player)).toEqual([11566, 23736]);
+		expect(offered(configs.explosive, player)).toEqual([23736, 11566]);
 		expect(offeredToggles(configs.explosiveExtras, player)).toEqual([10646, 23827]);
 	});
 
@@ -404,8 +431,8 @@ describe('the consumables with a rule of their own', () => {
 		const FLAME_CAP = 22788;
 		const stamina = { epStats: [Stat.StatStamina] };
 		for (const [spec, conjured] of [
-			[Spec.SpecProtectionWarrior, [22105, FLAME_CAP, NIGHTMARE_SEED]],
-			[Spec.SpecDpsWarrior, [22105, FLAME_CAP]],
+			[Spec.SpecProtectionWarrior, [NIGHTMARE_SEED, FLAME_CAP, 22105]],
+			[Spec.SpecDpsWarrior, [FLAME_CAP, 22105]],
 		] as const) {
 			const { player, configs } = await setup(spec, stamina);
 			expect(offered(configs.conjured, player)).toEqual(conjured);

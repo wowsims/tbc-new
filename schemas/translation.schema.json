@@ -3073,12 +3073,15 @@
 								"title": {
 									"type": "string"
 								},
-								"separator": {
+								"flask_note": {
+									"type": "string"
+								},
+								"elixir_note": {
 									"type": "string"
 								}
 							},
 							"additionalProperties": false,
-							"required": ["title", "separator"]
+							"required": ["title", "flask_note", "elixir_note"]
 						},
 						"food": {
 							"type": "object",
@@ -3167,10 +3170,83 @@
 							},
 							"additionalProperties": false,
 							"required": ["title"]
+						},
+						"overwritten_tooltip": {
+							"type": "string"
+						},
+						"covered_by": {
+							"type": "string"
+						},
+						"add_consumable": {
+							"type": "string"
+						},
+						"slots": {
+							"type": "object",
+							"properties": {
+								"flask": {
+									"type": "string"
+								},
+								"battle_elixir": {
+									"type": "string"
+								},
+								"guardian_elixir": {
+									"type": "string"
+								},
+								"food": {
+									"type": "string"
+								},
+								"explosive": {
+									"type": "string"
+								},
+								"main_hand": {
+									"type": "string"
+								},
+								"off_hand": {
+									"type": "string"
+								},
+								"conjured": {
+									"type": "string"
+								},
+								"drums": {
+									"type": "string"
+								},
+								"pet_food": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": [
+								"flask",
+								"battle_elixir",
+								"guardian_elixir",
+								"food",
+								"explosive",
+								"main_hand",
+								"off_hand",
+								"conjured",
+								"drums",
+								"pet_food"
+							]
 						}
 					},
 					"additionalProperties": false,
-					"required": ["title", "filters", "potions", "elixirs", "food", "engineering", "pet", "imbue", "drums", "scrolls", "miscellaneous"]
+					"required": [
+						"title",
+						"filters",
+						"potions",
+						"elixirs",
+						"food",
+						"engineering",
+						"pet",
+						"imbue",
+						"drums",
+						"scrolls",
+						"miscellaneous",
+						"overwritten_tooltip",
+						"covered_by",
+						"add_consumable",
+						"slots"
+					]
 				},
 				"encounter": {
 					"type": "object",

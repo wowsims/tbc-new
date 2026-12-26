@@ -1,7 +1,7 @@
 import { formatEncounterSummary } from '@features/encounter/model/encounter_list';
 import type { IconEnumPickerConfig, IconPickerConfig, MultiIconPickerConfig } from '@features/inputs/configs';
 import { iconPickerShown, inputPicked, offeredIconEnumValues } from '@features/inputs/icon_input_values';
-import { type ConsumeConfigs, consumeConfigs } from '@features/settings/components/ConsumesPicker/utils';
+import { consumableOptions, consumeConfigs } from '@features/settings/components/ConsumesPicker/utils';
 import { MobType, Profession, type Stat } from '@generated/proto/common';
 import i18n from '@i18n/config';
 import { translateMobType, translateProfession, translateRace } from '@i18n/localization';
@@ -11,7 +11,6 @@ import type { IndividualSimHost } from '@sim/sim_host';
 import type { ResolvedIcon } from '@ui-kit/Field/types';
 
 import { BUFF_OPTIONS, DEBUFFS_CONFIG } from './buffs_debuffs';
-import { PetScrollAgi, PetScrollStr } from './consumables';
 import { relevantStatOptions, type RenderableStatOptions } from './stat_options';
 
 const CARDS = ['character', 'encounter', 'consumables', 'buffs'] as const;
@@ -47,30 +46,6 @@ export interface CardSummary {
 
 type Host = IndividualSimHost<any>;
 type OptionConfig = IconEnumPickerConfig<Player<any>, any> | IconPickerConfig<Player<any>, any> | MultiIconPickerConfig<Player<any>>;
-
-// The swap set's stones save with the character, so the Consumables card leaves them out.
-const SWAP_PICKS: ReadonlyArray<keyof ConsumeConfigs> = ['swapMhImbue', 'swapOhImbue'];
-// What a gear planner does not list.
-const FIGHT_PICKS: ReadonlyArray<keyof ConsumeConfigs> = [
-	'offensivePotion',
-	'defensivePotion',
-	'resourcePotion',
-	'conjured',
-	'explosive',
-	'explosiveExtras',
-	'drums',
-	'miscellaneous',
-	'petFood',
-];
-const PET_SCROLLS = [PetScrollAgi, PetScrollStr];
-
-/** What `ConsumesPicker` lists. */
-const consumableOptions = (configs: ConsumeConfigs, gearPlanner: boolean): OptionConfig[] => [
-	...(Object.keys(configs) as Array<keyof ConsumeConfigs>)
-		.filter(key => !SWAP_PICKS.includes(key) && !(gearPlanner && FIGHT_PICKS.includes(key)))
-		.flatMap((key): OptionConfig | OptionConfig[] => configs[key]),
-	...(gearPlanner ? [] : PET_SCROLLS),
-];
 
 const SEPARATOR = ' · ';
 const NAMED_OPTIONS = 4;

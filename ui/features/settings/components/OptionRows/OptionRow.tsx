@@ -1,10 +1,12 @@
 import type { overwrittenOf } from '@features/inputs/input';
+import { consumableStats } from '@features/settings/model/consumable_stats';
+import type { Overwritten } from '@features/settings/model/consumables';
 import { ChoiceField, type ChoiceOption } from '@ui-kit/ChoiceField';
 import { Field, type ResolvedIcon } from '@ui-kit/Field';
 import type { FieldFrameProps } from '@ui-kit/Field/types';
 import { IconSwatch } from '@ui-kit/IconSwatch';
 import clsx from 'clsx';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 
 export interface OptionIconProps {
 	icon: ResolvedIcon | undefined;
@@ -63,7 +65,7 @@ export interface OptionNameProps {
 	/** What the option gives. */
 	detail: () => ReactNode;
 	/** What overwrites the option, on a line of its own. One that would add nothing is dimmed, and can still be picked. */
-	overwritten?: { tooltip: string; partly: boolean };
+	overwritten?: Overwritten;
 }
 
 /**
@@ -84,6 +86,15 @@ export const OptionName = ({ name, detail, overwritten }: OptionNameProps) => {
 		</span>
 	);
 };
+
+/** A consumable's stats, those that do not apply to the encounter faded. */
+export const statDetail = (...consumable: Parameters<typeof consumableStats>): ReactNode =>
+	consumableStats(...consumable)?.map((part, index) => (
+		<Fragment key={index}>
+			{index > 0 && ', '}
+			<span className={clsx(!part.active && 'opacity-50')}>{part.text}</span>
+		</Fragment>
+	));
 
 /** What an option gives, muted at the end of its box. The name beside it takes `boxNameClass`. */
 export const BoxDetail = ({ children }: { children: ReactNode }) => children && <span className="truncate text-muted">{children}</span>;

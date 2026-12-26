@@ -42,8 +42,8 @@ const SPEC = {
 	presets: { epWeights: [] },
 };
 const HANDS = [ItemSlot.ItemSlotMainHand, ItemSlot.ItemSlotOffHand];
-const MAIN_HAND = 'Swap Main Hand';
-const OFF_HAND = 'Swap Off Hand';
+const MAIN_HAND = 'Main Hand: Stones & Oils';
+const OFF_HAND = 'Off Hand: Stones & Oils';
 
 const renderSettings = async (
 	weapons: Parameters<typeof swapSet>[0],
@@ -73,8 +73,9 @@ const fields = () => screen.queryAllByRole('combobox').map(field => field.getAtt
 
 const pick = async (field: string, option: string) => {
 	await userEvent.click(screen.getByRole('combobox', { name: field }));
-	const offered = screen.getAllByRole('option').map(element => element.textContent);
-	await userEvent.click(screen.getByRole('option', { name: option }));
+	// An option's name is the stone's, then what it gives.
+	const offered = screen.getAllByRole('option').map(element => element.textContent!.split('+')[0]);
+	await userEvent.click(screen.getByRole('option', { name: new RegExp(`^${option}`) }));
 	return offered;
 };
 
