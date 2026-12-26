@@ -309,7 +309,7 @@ export type Overwritten = NonNullable<ReturnType<NonNullable<ConsumableInputOpti
 // The raid buffs of the sim's `StatBuffCategory` (sim/core/buffs.go), where only the strongest source of a stat counts,
 // with the stat and the amount each bids. Every mage turns Arcane Brilliance on, whatever the raid buffs say
 // (sim/mage/mage.go).
-const OVERWRITING_BUFFS: ReadonlyArray<{ name: string; stat: Stat; amount: number; on: (player: Player<any>) => boolean }> = [
+export const OVERWRITING_BUFFS: ReadonlyArray<{ name: string; stat: Stat; amount: number; on: (player: Player<any>) => boolean }> = [
 	{
 		name: 'Arcane Brilliance',
 		stat: Stat.StatIntellect,
