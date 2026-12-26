@@ -4,6 +4,7 @@ import { consumableFilterScope } from '@features/settings/model/consumables';
 import { withSelection } from '@features/stat-filters/model/stat_filters';
 import { ConsumableType, type ConsumesSpec, Profession } from '@generated/proto/common';
 import { Database } from '@sim/proto/database';
+import { orderedExtraIds } from '@sim/settings/migrate_consumes';
 import type { SpecDefinition } from '@sim/spec_config';
 import { makeIndividualSim } from '@testing/sim/individual_sim';
 import { loadRealDatabase } from '@testing/sim/real_database';
@@ -92,6 +93,20 @@ describe.each(Object.entries(modules))('%s', (path, load) => {
 				.filter(({ lvl }) => lvl >= 50).length,
 		);
 	});
+});
+
+// Turning a default off and on again leaves the ids in this order, which a preset has to hold to stay marked as active.
+it('lists the extra ids of every preset in the order the pickers keep', async () => {
+	const builds = import.meta.glob<{ player?: { consumables?: { extraIds?: Array<number> } } }>('./**/builds/**/*.build.json', {
+		eager: true,
+		import: 'default',
+	});
+	const presets = await Promise.all(Object.entries(PRESETS).map(async ([path, load]) => [path, (await load()).DefaultConsumables?.extraIds] as const));
+	const listed = [...presets, ...Object.entries(builds).map(([path, build]) => [path, build.player?.consumables?.extraIds] as const)].filter(
+		([, ids]) => ids?.length,
+	);
+	expect(listed.length).toBeGreaterThan(30);
+	for (const [path, ids] of listed) expect(ids, path).toEqual(orderedExtraIds(ids!));
 });
 
 describe('the flask and elixir pickers', () => {

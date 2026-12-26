@@ -199,6 +199,9 @@ exception: before version 16 a stone counted for both weapon sets, so a player o
 the stones copied (`Player.updateProtoVersion`, and `MigrateConsumes` in Go). They run the same table,
 `migrate_consumes_cases.json`.
 
+The page keeps `extra_ids` in one order (`orderedExtraIds`), so a pick turned off and on again still matches a saved set or a
+preset, which are compared as they are.
+
 ## The browser path
 
 `lib.wasm` is built without the database. Each request carries the consumables it needs in the player's `database`,

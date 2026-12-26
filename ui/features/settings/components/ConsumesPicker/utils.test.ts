@@ -345,6 +345,20 @@ describe('the consumables stat filter', () => {
 	});
 });
 
+// A saved settings entry marks itself active by comparing what the player has with what it holds.
+it('leaves the extra ids as they were after a scroll or a sapper is turned off and on again', async () => {
+	const { player, configs } = await setup();
+	player.setProfession1(Profession.Engineering);
+	const extraIds = [27498, 27503, 23827, 10646];
+	player.setConsumes(ConsumesSpec.create({ extraIds }));
+	for (const id of extraIds) {
+		const again = toggle([...configs.scrolls, ...configs.explosiveExtras], id);
+		again.setValue(player, false);
+		again.setValue(player, true);
+		expect(player.getConsumes().extraIds).toEqual(extraIds);
+	}
+});
+
 describe('the minimum levels', () => {
 	const STRENGTH_IV = 10310;
 	const STRENGTH_V = 27503;
