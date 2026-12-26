@@ -173,7 +173,9 @@ func (spell *Spell) RangedAttackPower(target *Unit) float64 {
 
 func (spell *Spell) DodgeParrySuppression() float64 {
 	expertiseRating := spell.Unit.stats[stats.ExpertiseRating] + spell.BonusExpertiseRating
-	return math.Floor(expertiseRating/ExpertisePerQuarterPercentReduction) / 400
+	// Only whole points count. The rating per point is a rounded number and the ratings add up to a hair less than their
+	// sum, so 10 + 5 points, or the 52 points of 205 rating, would lose one without the small amount on top.
+	return math.Floor(expertiseRating/ExpertisePerQuarterPercentReduction+1e-5) / 400
 }
 
 func (spell *Spell) PhysicalHitChance(attackTable *AttackTable) float64 {
