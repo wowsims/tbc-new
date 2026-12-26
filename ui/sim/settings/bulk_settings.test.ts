@@ -1,6 +1,16 @@
 import { PrecisionMetric } from '@generated/proto/api';
 import { ArmorType, ItemSlot } from '@generated/proto/common';
-import { BulkEnchantPresets, BulkEnchantPresetSelection, BulkRankingMetrics, BulkTopResults, DatabaseFilters } from '@generated/proto/ui';
+import {
+	BulkBuildBundle,
+	BulkBuildBundles,
+	BulkEnchantPresets,
+	BulkEnchantPresetSelection,
+	BulkGearSetRef,
+	BulkRankingMetrics,
+	BulkSettingsRef,
+	BulkTopResults,
+	DatabaseFilters,
+} from '@generated/proto/ui';
 import { memoryEnv } from '@testing/sim/memory_env';
 import { describe, expect, it } from 'vitest';
 
@@ -10,7 +20,9 @@ import { specStorageKey } from '../state/storage_keys';
 import { BULK_SIM_DEFAULT_TOP_RESULTS } from '../wasm/bulk_sim/constants_auto_gen';
 import {
 	type BulkDropsStored,
+	convertStoredBulkBundles,
 	loadStoredBulkBuildEnchantPresets,
+	loadStoredBulkBundles,
 	loadStoredBulkDropsSettings,
 	loadStoredBulkMode,
 	loadStoredBulkRankingMetrics,
@@ -49,6 +61,61 @@ describe('loadStoredBulkRankingMetrics', () => {
 
 		setRaw(player, 'bulk-ranking-metrics.v1', '{');
 		expect(loadStoredBulkRankingMetrics(player)).toBeNull();
+	});
+});
+
+describe('convertStoredBulkBundles', () => {
+	const ref = BulkSettingsRef.create({ name: 'Raid night' });
+	const bundle = { gearSet: BulkGearSetRef.create({ name: 'P1' }), checked: true, name: 'Main' };
+	const seed = (player: Player<any>, value: BulkBuildBundles) => setRaw(player, 'bulk-build-bundles.v1', BulkBuildBundles.toJsonString(value));
+
+	it('gives the whole-settings pick to the groups that hold it and keeps the order, the other parts and the Current tick', () => {
+		const player = playerOn();
+		seed(
+			player,
+			BulkBuildBundles.create({
+				bundles: [{ ...bundle, settings: ref }, bundle, { ...bundle, settings: BulkSettingsRef.create() }],
+				currentUnchecked: true,
+			}),
+		);
+
+		expect(convertStoredBulkBundles(player, group => group !== 'character')).toBe(true);
+
+		expect(loadStoredBulkBundles(player)).toEqual(
+			BulkBuildBundles.create({
+				bundles: [{ ...bundle, consumables: ref, buffs: ref }, bundle, bundle].map(value => BulkBuildBundle.create(value)),
+				currentUnchecked: true,
+			}),
+		);
+	});
+
+	it('gives a pick no group holds to Character', () => {
+		const player = playerOn();
+		seed(player, BulkBuildBundles.create({ bundles: [{ ...bundle, settings: ref }] }));
+
+		convertStoredBulkBundles(player, () => false);
+
+		expect(loadStoredBulkBundles(player)?.bundles).toEqual([BulkBuildBundle.create({ ...bundle, character: ref })]);
+	});
+
+	it('writes nothing when no bundles are stored or the blob does not parse', () => {
+		const player = playerOn();
+		expect(convertStoredBulkBundles(player, () => true)).toBe(true);
+
+		setRaw(player, 'bulk-build-bundles.v1', '{');
+		expect(convertStoredBulkBundles(player, () => true)).toBe(true);
+
+		expect(loadStoredBulkBundles(player)).toBeNull();
+	});
+
+	it('answers false when storage refuses the write', () => {
+		const player = playerOn();
+		seed(player, BulkBuildBundles.create({ bundles: [bundle] }));
+		player.sim.env.storage.setItem = () => {
+			throw new DOMException('full', 'QuotaExceededError');
+		};
+
+		expect(convertStoredBulkBundles(player, () => true)).toBe(false);
 	});
 });
 

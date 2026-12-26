@@ -34,10 +34,6 @@ import type { StoreSubscribe } from './state/subscriptions';
 /** Per-stat tooltip content a spec contributes to the reforge panel. */
 export type StatTooltipContent = { [key in Stat]?: () => ReactNode };
 
-export interface EncounterPickerConfig {
-	showExecuteProportion: boolean;
-}
-
 export type InputConfig<ModObject> =
 	| InputHelpers.TypedBooleanPickerConfig<ModObject>
 	| InputHelpers.TypedNumberFieldConfig<ModObject>
@@ -65,10 +61,8 @@ export interface CustomSection<SpecType extends Spec> {
 	// Hides the whole section when this evaluates to false, mirroring `showWhen`
 	// on an individual input.
 	when?: (player: Player<SpecType>) => boolean;
-	// Icon pickers, rendered into a group container above `inputs`.
+	// Icon inputs, rendered as rows above `inputs`: the ones with several choices as fields, the on/off ones as rows.
 	iconInputs?: Array<IconInputs.IconInputConfig<Player<SpecType>, any>>;
-	// Extra css class for that group container; the layout hook for the icon row.
-	iconGroupClassName?: string;
 	// Non-icon pickers, same shape as `otherInputs.inputs`.
 	inputs?: Array<InputConfig<Player<any>>>;
 }
@@ -177,8 +171,6 @@ export interface IndividualSimUIConfig<SpecType extends Spec> extends PlayerConf
 
 	// Extra settings-tab sections, as data (e.g. Shaman totems).
 	sections?: Array<CustomSection<SpecType>>;
-
-	encounterPicker: EncounterPickerConfig;
 
 	presets: {
 		epWeights: Array<PresetEpWeights>;

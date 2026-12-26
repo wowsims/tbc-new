@@ -93,9 +93,10 @@ export const PresetConfigurationPicker = ({ categories }: PresetConfigurationPic
 
 	const builds = useMemo(() => (presets.builds ?? []).filter(build => categories.some(category => !!build[category])), [presets, categories]);
 
-	// The active check must never run against an uninitialised sim. `useReadyStoreSubscribe` keeps
-	// that true here.
-	const active = useReadyStoreSubscribe(subscribeSimChange(host.sim), () => builds.map(build => isBuildActive(build, host)), ready);
+	// A new object on each change of the sim, null until the sim is ready: the active check must never run against an
+	// uninitialised one.
+	const change = useReadyStoreSubscribe(subscribeSimChange(host.sim), () => ({}), ready);
+	const active = useMemo(() => change && builds.map(build => isBuildActive(build, host)), [change, builds, host]);
 
 	const filter = usePresetFilterPhase(builds);
 	const collapsible = usePresetBuildCollapsed();

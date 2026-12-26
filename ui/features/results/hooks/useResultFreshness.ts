@@ -8,6 +8,6 @@ import { type ResultFreshness, resultFreshnessTracker } from '../model/result_fr
  * started.
  */
 export const useResultFreshness = (): ResultFreshness => {
-	const tracker = resultFreshnessTracker(useSim().store);
+	const tracker = resultFreshnessTracker(useSim());
 	return useSyncExternalStore(tracker.subscribe, tracker.getSnapshot);
 };

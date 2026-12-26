@@ -34,6 +34,11 @@ const FactionIcon = ({ restriction }: { restriction: UIItem_FactionRestriction }
 	return null;
 };
 
+// Where a source's second line starts, such as a drop's boss under its zone or a vendor's name under "Sold by". Under the
+// item's name, where a narrow list shows the source, the two read as one line: a heading's with a colon, and a drop's
+// boss first, then its zone.
+const SourceBreak = ({ heading = false }: { heading?: boolean }) => <span className="ui-item-source-break" data-heading={heading ? '' : undefined} />;
+
 const SourceLink = ({ href, children }: { href: string; children: ReactNode }) => (
 	<GameAnchor href={href} target="_blank" data-whtticon="false" className="relative z-1">
 		<small>{children}</small>
@@ -76,9 +81,9 @@ const renderSource = ({ source }: ItemSourceEntry, { item, sim, reps }: SourceCo
 			if (npc) {
 				return (
 					<SourceLink href={ActionId.makeNpcUrl(npc.id)}>
-						<span>
+						<span className="ui-item-source-drop">
 							{zoneText}
-							<br />
+							<SourceBreak />
 							{npc.name + category}
 						</span>
 					</SourceLink>
@@ -87,9 +92,9 @@ const renderSource = ({ source }: ItemSourceEntry, { item, sim, reps }: SourceCo
 			if (src.otherName) {
 				return (
 					<SourceLink href={ActionId.makeZoneUrl(zone.id)}>
-						<span>
+						<span className="ui-item-source-drop">
 							{zoneText}
-							<br />
+							<SourceBreak />
 							{src.otherName}
 						</span>
 					</SourceLink>
@@ -104,7 +109,7 @@ const renderSource = ({ source }: ItemSourceEntry, { item, sim, reps }: SourceCo
 					<span>
 						{i18n.t('common.sources.quest')}
 						<FactionIcon restriction={item.factionRestriction} />
-						<br />
+						<SourceBreak heading />
 						{src.name}
 					</span>
 				</SourceLink>
@@ -121,7 +126,7 @@ const renderSource = ({ source }: ItemSourceEntry, { item, sim, reps }: SourceCo
 						<span key={`${name}-${index}`}>
 							{name}
 							<FactionIcon restriction={item.factionRestriction} />
-							<br />
+							<SourceBreak heading />
 						</span>
 					))}
 					<span>{REP_LEVEL_NAMES[src.repLevel]}</span>
@@ -137,7 +142,7 @@ const renderSource = ({ source }: ItemSourceEntry, { item, sim, reps }: SourceCo
 						{name}
 						{isNamed && (
 							<>
-								<br />
+								<SourceBreak heading />
 								{i18n.t('common.sources.pvp')}
 							</>
 						)}
@@ -151,7 +156,7 @@ const renderSource = ({ source }: ItemSourceEntry, { item, sim, reps }: SourceCo
 				<SourceLink href={ActionId.makeNpcUrl(src.npcId)}>
 					<span>
 						{i18n.t('common.sources.sold_by')}
-						<br />
+						<SourceBreak heading />
 						{src.npcName}
 					</span>
 				</SourceLink>

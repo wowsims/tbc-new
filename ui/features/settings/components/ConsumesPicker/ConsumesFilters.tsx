@@ -6,7 +6,6 @@ import { useSimHost } from '@sim/context/SimHostContext';
 import { useStoreSubscribe } from '@sim/hooks/useStoreSubscribe';
 import { Database } from '@sim/proto/database';
 import { subscribeSimField } from '@sim/state/subscriptions';
-import { BooleanPicker } from '@ui-kit/BooleanPicker';
 import { Button } from '@ui-kit/Button';
 import { TabNav } from '@ui-kit/TabNav';
 import { NumberField } from '@ui-kit/TextField';
@@ -50,7 +49,6 @@ export const ConsumesFilters = () => {
 	}, []);
 	const setMinLvls = (minConsumableLvl: { [type: number]: number }) => sim.setFilters({ ...sim.getFilters(), minConsumableLvl });
 	const minLvlsSet = Object.keys(filters.minConsumableLvl).length > 0;
-	const setShowAllFood = (showAllFood: boolean) => sim.setFilters({ ...sim.getFilters(), showAllFood });
 
 	return (
 		<FilterPopover
@@ -59,7 +57,7 @@ export const ConsumesFilters = () => {
 			triggerClassName="ml-auto"
 			triggerTestId="consumes-filters-button"
 			testId="consumes-filters-popover"
-			customised={statFilter.customised || minLvlsSet || filters.showAllFood}
+			customised={statFilter.customised || minLvlsSet}
 			onOpenChange={onPopoverOpenChange}>
 			<Tabs.Root defaultValue={STATS_TAB} className="flex min-h-0 flex-col">
 				<TabNav
@@ -88,12 +86,6 @@ export const ConsumesFilters = () => {
 							/>
 						))}
 					</div>
-					<BooleanPicker
-						id="consumes-filters-show-all-food"
-						label={i18n.t('settings_tab.consumables.filters.show_all_food')}
-						value={filters.showAllFood}
-						onChange={setShowAllFood}
-					/>
 					<div className="flex shrink-0 justify-end">
 						<Button variant="outline-primary" size="sm" data-testid="consumes-filters-reset" disabled={!minLvlsSet} onClick={() => setMinLvls({})}>
 							{i18n.t('settings_tab.consumables.filters.reset')}

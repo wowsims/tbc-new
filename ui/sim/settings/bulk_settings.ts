@@ -1,9 +1,11 @@
 // The bulk tab's store slice and its persisted settings blob, so the UI neither writes the
 // store directly nor owns a localStorage key. Everything is derived from the player: the slice
 // is `bulk[player.storeKey]` and the key is the player's spec prefix.
+import type { SettingsGroup } from '@features/settings/model/settings_groups';
 import { BulkSettings as BulkSettingsProto, PrecisionMetric } from '@generated/proto/api';
 import { Faction, ItemSlot } from '@generated/proto/common';
 import {
+	type BulkBuildBundle,
 	BulkBuildBundles,
 	BulkDropsSettings,
 	BulkEnchantPresets,
@@ -11,6 +13,7 @@ import {
 	BulkEncounterRef,
 	BulkEncounterSelection,
 	BulkRankingMetrics,
+	type BulkSettingsRef,
 	BulkTopResults,
 } from '@generated/proto/ui';
 import type { IMessageType } from '@protobuf-ts/runtime';
@@ -25,7 +28,8 @@ import { ROUND_DEFAULT_TARGET_ERROR_PCT } from '../wasm/rounds_constants_auto_ge
 export const BULK_SETTINGS_STORAGE_KEY = 'bulk-settings.v2';
 const LEGACY_BULK_SETTINGS_STORAGE_KEY = 'bulk-settings.v1';
 const BULK_TOP_RESULTS_STORAGE_KEY = 'bulk-top-results.v1';
-const BULK_BUILD_BUNDLES_STORAGE_KEY = 'bulk-build-bundles.v1';
+const BULK_BUILD_BUNDLES_STORAGE_KEY = 'bulk-build-bundles.v2';
+const LEGACY_BULK_BUILD_BUNDLES_STORAGE_KEY = 'bulk-build-bundles.v1';
 const BULK_ENCOUNTERS_STORAGE_KEY = 'bulk-encounters.v1';
 const BULK_MODE_STORAGE_KEY = 'bulk-mode.v1';
 const BULK_ENCHANT_PRESETS_STORAGE_KEY = 'bulk-enchant-presets.v1';
@@ -95,11 +99,15 @@ export const patchBulkState = (player: Player<any>, patch: Partial<Omit<BulkSlic
 
 const readStored = (player: Player<any>, key: string): string | null => player.sim.env.storage.getItem(specStorageKey(player.getPlayerSpec(), key));
 
-// Over the quota the previously stored value stays, rather than the key being dropped with it.
-const writeStored = (player: Player<any>, key: string, value: string) => {
+// Over the quota the previously stored value stays, rather than the key being dropped with it. False when storage
+// refused the write.
+const writeStored = (player: Player<any>, key: string, value: string): boolean => {
 	try {
 		player.sim.env.storage.setItem(specStorageKey(player.getPlayerSpec(), key), value);
-	} catch {}
+		return true;
+	} catch {
+		return false;
+	}
 };
 
 // Null when nothing or a value outside `choices` is stored.
@@ -158,6 +166,25 @@ export const loadStoredBulkBundles = (player: Player<any>): BulkBuildBundles | n
 	loadStoredProto(player, BULK_BUILD_BUNDLES_STORAGE_KEY, BulkBuildBundles);
 
 export const storeBulkBundles = (player: Player<any>, value: BulkBuildBundles) => storeProto(player, BULK_BUILD_BUNDLES_STORAGE_KEY, BulkBuildBundles, value);
+
+type HoldsSettingsRef = (group: SettingsGroup, ref: BulkSettingsRef) => boolean;
+
+// A pick no group holds goes to Character, so the bundle shows one missing part and does not run on other settings.
+const splitBundleSettings = ({ settings: ref, ...bundle }: BulkBuildBundle, holds: HoldsSettingsRef): BulkBuildBundle => {
+	if (!ref?.name) return bundle;
+	const consumables = holds('consumables', ref) ? ref : undefined;
+	const buffs = holds('buffs', ref) ? ref : undefined;
+	const character = holds('character', ref) || !(consumables || buffs) ? ref : undefined;
+	return { ...bundle, character, consumables, buffs };
+};
+
+// Stores the v1 bundles under the current key, each whole-settings pick split over the groups that hold it, and leaves
+// the v1 key as stored. False when storage refused the write.
+export const convertStoredBulkBundles = (player: Player<any>, holds: HoldsSettingsRef): boolean => {
+	const stored = loadStoredProto(player, LEGACY_BULK_BUILD_BUNDLES_STORAGE_KEY, BulkBuildBundles, true);
+	if (stored == null) return true;
+	return storeBulkBundles(player, { ...stored, bundles: stored.bundles.map(bundle => splitBundleSettings(bundle, holds)) });
+};
 
 export const loadStoredBulkEncounters = (player: Player<any>): BulkEncounterSelection | null =>
 	loadStoredProto(player, BULK_ENCOUNTERS_STORAGE_KEY, BulkEncounterSelection);

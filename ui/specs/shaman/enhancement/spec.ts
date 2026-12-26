@@ -120,10 +120,6 @@ export default defineSpec<Spec.SpecEnhancementShaman>({
 		],
 	},
 	itemSwapSlots: [ItemSlot.ItemSlotTrinket1, ItemSlot.ItemSlotTrinket2, ItemSlot.ItemSlotMainHand, ItemSlot.ItemSlotOffHand],
-	encounterPicker: {
-		// Whether to include 'Execute Duration (%)' in the 'Encounter' section of the settings tab.
-		showExecuteProportion: false,
-	},
 
 	presets: {
 		epWeights: [Presets.P1_EP_PRESET, Presets.P3_EP_PRESET],

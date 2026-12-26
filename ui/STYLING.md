@@ -263,3 +263,11 @@ The tree-wide tests at the `ui/` root run in `npm run test:unit`, all under
       arbitrary value for anything repeated.
     - A class-removal commit and a DOM-structure commit never land together, because a
       position-keyed comparison misaligns on every node after an inserted or deleted element.
+
+## 8. Touch screens
+
+- **Touch has no hover.** `hasHover()` (`ui/shared/pointer.ts`) is false on a touch screen. There the kit
+  `Tooltip` opens on a tap, because react-tooltip opens a hover tooltip on any `touchstart`, a swipe's
+  included. In a `Tooltip` with `carriesLink`, an anchor that acts on a tap (`GameAnchor` with `onActivate`, or
+  one marked `data-acts`, such as an on/off row's icon) keeps the tap for its action and opens the tooltip on a
+  press held still instead (`useHoldToOpen`). The spell and item tooltips are Wowhead's, which this does not reach.

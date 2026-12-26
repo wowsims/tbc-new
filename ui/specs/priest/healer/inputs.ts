@@ -9,8 +9,6 @@ import { PriestSpecs } from '@sim/proto/spec_types';
 export const ArmorInput = <SpecType extends PriestSpecs>() =>
 	InputHelpers.makeClassOptionsEnumIconInput<SpecType, Armor>({
 		fieldName: 'armor',
-		values: [
-			{ value: Armor.NoArmor, tooltip: 'No Inner Fire' },
-			{ actionId: ActionId.fromSpellId(25431), value: Armor.InnerFire },
-		],
+		label: 'Inner Fire',
+		values: [{ value: Armor.NoArmor }, { actionId: ActionId.fromSpellId(25431), value: Armor.InnerFire }],
 	});

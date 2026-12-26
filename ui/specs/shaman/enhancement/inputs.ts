@@ -10,8 +10,9 @@ import { ActionId } from '@sim/proto/action_id';
 
 export const ShamanImbueOH = InputHelpers.makeSpecOptionsEnumIconInput<Spec.SpecEnhancementShaman, ShamanImbue>({
 	fieldName: 'imbueOh',
+	label: i18n.t('settings_tab.consumables.imbue.ohImbue'),
 	values: [
-		{ value: ShamanImbue.NoImbue, tooltip: 'No Off Hand Enchant' },
+		{ value: ShamanImbue.NoImbue },
 		{ actionId: ActionId.fromSpellId(8232), value: ShamanImbue.WindfuryWeapon },
 		{ actionId: ActionId.fromSpellId(8024), value: ShamanImbue.FlametongueWeapon },
 		{ actionId: ActionId.fromSpellId(8033), value: ShamanImbue.FrostbrandWeapon },
@@ -20,8 +21,9 @@ export const ShamanImbueOH = InputHelpers.makeSpecOptionsEnumIconInput<Spec.Spec
 
 export const ShamanImbueOHSwap = InputHelpers.makeSpecOptionsEnumIconInput<Spec.SpecEnhancementShaman, ShamanImbue>({
 	fieldName: 'imbueOhSwap',
+	label: i18n.t('settings_tab.consumables.imbue.swapOhImbue'),
 	values: [
-		{ value: ShamanImbue.NoImbue, tooltip: 'No Off Hand Swap Enchant' },
+		{ value: ShamanImbue.NoImbue },
 		{ actionId: ActionId.fromSpellId(8232), value: ShamanImbue.WindfuryWeapon },
 		{ actionId: ActionId.fromSpellId(8024), value: ShamanImbue.FlametongueWeapon },
 		{ actionId: ActionId.fromSpellId(8033), value: ShamanImbue.FrostbrandWeapon },

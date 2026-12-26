@@ -6,14 +6,12 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AdvancedEncounterModal } from '../AdvancedEncounterModal';
 import { EncounterPicker } from './EncounterPicker';
 
 vi.mock('@sim/state/subscriptions', async () => (await import('@testing/sim/subscriptions')).mockSubscriptions());
 vi.mock('@i18n/config', () => ({ default: { t: (key: string) => key } }));
 const trackEvent = vi.hoisted(() => vi.fn());
 vi.mock('../../../../tracking/utils', () => ({ trackEvent }));
-vi.mock('../TargetsPicker', async importOriginal => ({ ...(await importOriginal<typeof import('../TargetsPicker')>()), TargetsPicker: () => null }));
 
 const PRESETS = [
 	PresetEncounter.create({
@@ -74,13 +72,10 @@ const openPresetField = async (testId: string) => {
 };
 
 describe('encounter preset hover card', () => {
-	it.each([
-		['the Encounter panel', 'encounter-preset-encouter', () => <EncounterPicker showExecuteProportion={false} />],
-		['the Advanced dialog', 'aem-encounter-picker', () => <AdvancedEncounterModal open onOpenChange={() => {}} />],
-	])('shows the card for a hovered preset in %s, without touching the encounter', async (_, testId, ui) => {
-		renderWithHost(ui(), parts());
+	it('shows the card for a hovered preset, without touching the encounter', async () => {
+		renderWithHost(<EncounterPicker />, parts());
 		const before = EncounterProto.clone(encounter.toProto());
-		const options = await openPresetField(testId);
+		const options = await openPresetField('encounter-preset-encouter');
 
 		await hoverUntil(options[1], () => screen.getByTestId('encounter-card'));
 
@@ -93,7 +88,7 @@ describe('encounter preset hover card', () => {
 	});
 
 	it('shows no card for Custom', async () => {
-		renderWithHost(<EncounterPicker showExecuteProportion={false} />, parts());
+		renderWithHost(<EncounterPicker />, parts());
 		const options = await openPresetField('encounter-preset-encouter');
 
 		await hoverUntil(options[1], () => screen.getByTestId('encounter-card'));
@@ -102,20 +97,31 @@ describe('encounter preset hover card', () => {
 	});
 });
 
-describe('the Targets group', () => {
-	it('is left out while the allies field is hidden and nothing else fills it', () => {
-		const { sim, player } = parts();
-		renderWithHost(<EncounterPicker showExecuteProportion={false} />, {
-			sim: { ...sim, getShowDamageMetrics: () => false },
-			player: { ...player, canEnableTargetDummies: () => true },
-		});
-		expect(screen.queryByTestId('encounter-targets')).toBeNull();
+it('offers the encounter presets to a healing sim, which shows no damage metrics', async () => {
+	const { sim, player } = parts();
+	renderWithHost(<EncounterPicker />, {
+		sim: { ...sim, getShowDamageMetrics: () => false },
+		player: { ...player, getPlayerSpec: () => ({ isHealingSpec: true, isTankSpec: false }) },
 	});
+	await userEvent.click((await openPresetField('encounter-preset-encouter'))[1]);
+	expect(encounter.applyPreset).toHaveBeenCalledWith(PRESETS[0]);
+});
+
+it('reports a picked preset by its path', async () => {
+	renderWithHost(<EncounterPicker />, parts());
+	await userEvent.click((await openPresetField('encounter-preset-encouter'))[1]);
+	expect(trackEvent).toHaveBeenCalledWith({ action: 'settings', category: 'encounter', label: 'preset', value: 'Raid/Council' });
+});
+
+it('asks how long the target is in each execute phase, whatever the spec', () => {
+	renderWithHost(<EncounterPicker />, parts());
+	expect(document.querySelector<HTMLInputElement>('#encounter-execute-proportion')!.value).toBe('20');
+	expect(document.querySelector<HTMLInputElement>('#encounter-execute-proportion-35')!.value).toBe('35');
 });
 
 describe('encounter options', () => {
 	it('leaves the group out while the target declares no input', () => {
-		renderWithHost(<EncounterPicker showExecuteProportion={false} />, parts());
+		renderWithHost(<EncounterPicker />, parts());
 		expect(screen.queryByTestId('encounter-options')).toBeNull();
 	});
 
@@ -127,7 +133,7 @@ describe('encounter options', () => {
 			TargetInput.create({ label: 'Hidden', inputType: InputType.Number, numberValue: 9, shownBy: 'Nothing' }),
 			TargetInput.create({ label: 'Kill share', inputType: InputType.Number, numberValue: 20 }),
 		];
-		renderWithHost(<EncounterPicker showExecuteProportion={false} />, parts());
+		renderWithHost(<EncounterPicker />, parts());
 
 		const [heading, grid, flags] = [...screen.getByTestId('encounter-options').children];
 		expect(heading.textContent).toBe('settings_tab.encounter.groups.target_options');

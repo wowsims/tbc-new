@@ -185,7 +185,7 @@ export class Encounter {
 			this.setDurationVariation(proto.durationVariation);
 			this.setExecuteProportion20(proto.executeProportion20);
 			this.setExecuteProportion35(proto.executeProportion35);
-			// Clone so edits in the Advanced Encounter picker cannot mutate the
+			// Clone so edits on the Settings tab cannot mutate the
 			// saved entry's (or the config default's) own target protos.
 			const targets = proto.targets.map(t => TargetProto.clone(t));
 			repairTargetInputs(targets, this.sim.db);

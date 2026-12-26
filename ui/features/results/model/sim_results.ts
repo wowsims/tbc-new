@@ -4,11 +4,15 @@ import type { Raid as RaidProto } from '@generated/proto/api';
 import type { Encounter as EncounterProto } from '@generated/proto/common';
 import type { SimResult } from '@sim/proto/sim_result';
 
+export type RunSettings = {
+	raid: RaidProto;
+	encounter: EncounterProto;
+};
+
 export type ReferenceData = {
 	simResult: SimResult;
-	settings: any;
-	raidProto: RaidProto;
-	encounterProto: EncounterProto;
+	/** The settings the run started from. Its request holds more: the potion lists, and the lines of an automatic rotation. */
+	settings: RunSettings;
 };
 
 export interface ResultMetrics {

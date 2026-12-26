@@ -65,10 +65,6 @@
 		}
 	}
 
-	.ui-player-icon-group .ui-field[data-layout='icon']:has(.ui-field-label) {
-		@apply w-full flex-row-reverse justify-between;
-	}
-
 	.ui-field-label[data-activates] {
 		@apply cursor-pointer;
 	}

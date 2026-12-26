@@ -31,10 +31,7 @@ export const SimTabsSection = ({ host, children }: SimTabsSectionProps) => {
 						</SimTabPane>
 					</SimTabDef>
 					<SimTabDef id={SETTINGS_TAB_ID} title={i18n.t('settings_tab.title')}>
-						<SimTabPane
-							id={SETTINGS_TAB_ID}
-							className="[&_.ui-columns-left-settings]:max-xl:flex-wrap [&_.ui-columns-left-settings>.ui-columns-col]:max-xl:basis-full"
-							contentClassName="max-xxl:flex-col">
+						<SimTabPane id={SETTINGS_TAB_ID} contentClassName="max-xxl:flex-col">
 							<SettingsTabBody />
 						</SimTabPane>
 					</SimTabDef>

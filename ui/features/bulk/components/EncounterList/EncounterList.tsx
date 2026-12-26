@@ -32,10 +32,10 @@ export const EncounterListView = ({ current, presets, saved, onCheckedChange }: 
 
 export const EncounterList = () => {
 	const player = usePlayer();
-	const { current, entries, checked } = useBulkEncounters();
+	const { current, entries, checked, liveHealing } = useBulkEncounters();
 
 	const rows = useMemo(() => {
-		const list = bulkEncounterList(current, entries, checked).map((row): BulkCheckRow => ({
+		const list = bulkEncounterList(current, entries, checked, liveHealing).map((row): BulkCheckRow => ({
 			ref: row,
 			name: row.name,
 			summary: formatEncounterSummary(row.encounter),
@@ -45,7 +45,7 @@ export const EncounterList = () => {
 			disabledReason: row.duplicateOf === null ? undefined : t('duplicate', { encounter: row.duplicateOf }),
 		}));
 		return { presets: list.filter(row => row.ref.preset), saved: list.filter(row => !row.ref.preset) };
-	}, [current, entries, checked]);
+	}, [current, entries, checked, liveHealing]);
 
 	const onCheckedChange = (ref: SavedRef, isChecked: boolean) => setBulkEncounterChecked(player, ref, isChecked, entries);
 

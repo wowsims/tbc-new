@@ -143,9 +143,10 @@ and `storeSubscribe` wins when both are set. Omit both for an input its parent r
 UI-local toggle. `useInput` then notifies itself after `setValue`.
 
 **Adding an input.** Pick the adapter by the value: `ConnectedBooleanPicker`, `ConnectedChoiceField`,
-`ConnectedNumberField` / `ConnectedStringField` / `ConnectedNumberListField` (`ConnectedTextField/`),
-`ConnectedIconPicker`, `ConnectedIconEnumPicker`, `ConnectedMultiIconPicker`. Their config types come from
-`ui/features/inputs/configs.ts`. A spec's settings inputs are built with `input_helpers.ts` and `icon_inputs.ts` and
+`ConnectedNumberField` / `ConnectedStringField` / `ConnectedNumberListField` (`ConnectedTextField/`). Their config types
+come from `ui/features/inputs/configs.ts`. An icon input is a row of
+`ui/features/settings/components/OptionRows/`: `ToggleRow` for one that is on or off, counts or has levels, `ChoiceRow`
+for one with several choices, and `GroupRow` for buffs of which the sim applies only the strongest. A spec's settings inputs are built with `input_helpers.ts` and `icon_inputs.ts` and
 drawn by `ConnectedInput`. When the caller already holds the value (`useState`, a hook read), use the plain kit field
 with `value` and `onChange`: a `getValue` is re-read on a notification, not on a render.
 
@@ -153,11 +154,16 @@ with `value` and `onChange`: a `getValue` is re-read on a notification, not on a
 including ones that leave the value unchanged, so it is not a change counter. Its reader is `useHideZeroRestore`
 (`ui/features/inputs/hooks/useHideZeroRestore.ts`). The hook uses it to tell a real notification from construction and
 a StrictMode replay, before it zeroes a hidden input or restores a shown one. The stored value comes back only onto a
-source that still reads as zeroed, so a value set while hidden (a loaded build) is kept. `ConnectedIconPicker` and
-`ConnectedIconEnumPicker` call it. An icon-enum config with `keepWhenHidden: true` is left alone while hidden.
+source that still reads as zeroed, so a value set while hidden (a loaded build) is kept. `useIconField` and
+`useIconEnumField` (same folder) call it for the rows. An icon-enum config with `keepWhenHidden: true` is left alone while hidden. A component that reads several
+fields in its render body, such as a picker's `showWhen`, calls `useRedrawOn([...])` (`ui/sim/hooks/useRedrawOn.ts`),
+which renders it again on every notification of those fields.
 
 **Values that change with the model.** An icon-enum config's `values` may be an array or `(obj) => Array`
-(`iconEnumValues` in `ui/features/inputs/components/ConnectedIconEnumPicker/utils.ts`).
+(`iconEnumValues` in `ui/features/inputs/icon_input_values.ts`).
+
+**Choice options that change.** A Base UI select writes the option it mounted with back when its list gets shorter
+than the picked position. `ChoiceField` drops that write, so a field whose options depend on the model needs no `key`.
 
 **Kept and overwritten selections.** A config may implement `KeptInput.keptBy(obj, value)`: true while a filter hides
 a selection that stays offered because it is selected (`ui/features/settings/model/consumables.ts` and

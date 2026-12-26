@@ -1,4 +1,4 @@
-import { BUFFS_CONFIG, DEBUFFS_CONFIG, DEBUFFS_MISC_CONFIG, PARTY_BUFFS_CONFIG } from '@features/settings/model/buffs_debuffs';
+import { BUFFS_CONFIG, DEBUFFS_CONFIG, PARTY_BUFFS_CONFIG } from '@features/settings/model/buffs_debuffs';
 import { type PickerStatOptions, relevantStatOptions, statOptionScope } from '@features/settings/model/stat_options';
 import { shownStats } from '@features/stat-filters/model/stat_filters';
 import type { Stat } from '@generated/proto/common';
@@ -12,7 +12,6 @@ const sections: Array<[string, Array<PickerStatOptions>]> = [
 	['buffs', BUFFS_CONFIG as Array<PickerStatOptions>],
 	['party buffs', PARTY_BUFFS_CONFIG as Array<PickerStatOptions>],
 	['debuffs', DEBUFFS_CONFIG as Array<PickerStatOptions>],
-	['misc debuffs', DEBUFFS_MISC_CONFIG as Array<PickerStatOptions>],
 ];
 
 // What a spec lists with no filter: the options of the stats it displays, weighs or includes, and the ones without a

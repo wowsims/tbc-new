@@ -11,7 +11,7 @@ import { GearPresets } from './GearPresets';
 import { PresetConfigurationPicker } from './PresetConfigurationPicker';
 import { useActiveSimTab } from './SimTabs';
 import { RotationSidebar } from './tabs/RotationTabBody';
-import { SettingsPresets } from './tabs/SettingsTabBody';
+import { EncounterPresets, SettingsPresets } from './tabs/SettingsTabBody';
 import { TalentPresets } from './tabs/TalentsTabBody';
 
 const ALL_CATEGORIES = Object.values(PresetConfigurationCategory);
@@ -30,6 +30,7 @@ const presetSections = (simDisabled: boolean): ReadonlyArray<PresetSection> => [
 	{ id: 'presets-builds', title: i18n.t('sidebar.buttons.presets.builds'), body: BuildPresets },
 	{ id: 'presets-gear', tab: GEAR_TAB_ID, title: i18n.t('gear_tab.title'), body: GearPresets },
 	{ id: 'presets-settings', tab: SETTINGS_TAB_ID, title: i18n.t('settings_tab.title'), body: SettingsPresets },
+	...(simDisabled ? [] : [{ id: 'presets-encounter', title: i18n.t('settings_tab.encounter.title'), body: EncounterPresets }]),
 	{ id: 'presets-talents', tab: TALENTS_TAB_ID, title: i18n.t('talents_tab.title'), body: TalentPresets },
 	...(simDisabled ? [] : [{ id: 'presets-rotation', tab: ROTATION_TAB_ID, title: i18n.t('rotation_tab.title'), body: RotationSidebar }]),
 ];

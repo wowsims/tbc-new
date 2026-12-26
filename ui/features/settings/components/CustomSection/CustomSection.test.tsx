@@ -23,10 +23,7 @@ vi.mock('@sim/state/subscriptions', async () => {
 	});
 });
 
-// Both take a live player and are covered by their own suites.
-vi.mock('@features/inputs/components/ConnectedIconInput', () => ({
-	ConnectedIconInput: ({ config }: { config: { type: string } }) => <div data-testid="icon-input-stub" data-type={config.type} />,
-}));
+// It takes a live player and is covered by its own suite.
 vi.mock('@features/inputs/components/ConnectedInput', () => ({
 	ConnectedInput: ({ config }: { config: { id: string; layout?: string } }) => (
 		<div data-testid="input-picker-stub" data-id={config.id} data-layout={config.layout} />
@@ -82,16 +79,9 @@ describe('CustomSection', () => {
 		expect(header.classList.contains('flex-col')).toBe(false);
 	});
 
-	it('renders its icon inputs of either kind and its inputs into the block body, the inputs forced inline', () => {
-		const block = mount({
-			iconInputs: [{ type: 'icon' }, { type: 'iconEnum' }] as never,
-			inputs: [{ id: 'disable-immolate', type: 'boolean' }] as never,
-			iconGroupClassName: 'totem-dropdowns-container',
-		});
-		const body = block.querySelector('[data-testid="content-block-body"]')!;
-		const row = body.querySelector('.ui-icon-row.totem-dropdowns-container')!;
-		expect([...row.children].map(child => child.getAttribute('data-type'))).toEqual(['icon', 'iconEnum']);
-		expect(body.querySelector('[data-testid="input-picker-stub"]')!.getAttribute('data-layout')).toBe('inline');
+	it('renders its inputs into the block body, two to a line', () => {
+		const body = mount({ inputs: [{ id: 'disable-immolate', type: 'boolean' }] as never }).querySelector('[data-testid="content-block-body"]')!;
+		expect(body.querySelector('.grid-cols-2 > [data-testid="input-picker-stub"]')!.getAttribute('data-id')).toBe('disable-immolate');
 	});
 
 	it('does not subscribe at all when the section declares no `when`', () => {

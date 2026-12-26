@@ -109,11 +109,4 @@ describe('ConsumesFilters', () => {
 		fireEvent.click(screen.getByTestId('consumes-filters-stats-reset'));
 		expect(shownInSlot()).toBeUndefined();
 	});
-
-	it('shows all food on a switch beside the levels', () => {
-		open();
-		showTab('settings_tab.consumables.filters.min_lvl');
-		fireEvent.click(screen.getByRole('checkbox', { name: i18n.t('settings_tab.consumables.filters.show_all_food') }));
-		expect(sim.getFilters().showAllFood).toBe(true);
-	});
 });

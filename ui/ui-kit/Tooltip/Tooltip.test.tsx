@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { GameAnchor } from '../GameAnchor';
 import { Tooltip } from './Tooltip';
 
 const pointer = vi.hoisted(() => ({ hover: true }));
@@ -150,6 +151,21 @@ describe('Tooltip carriesLink', () => {
 		expect(await screen.findByText(/Tooltip of first/)).toBeTruthy();
 	});
 
+	it('stays open on a list row whose focus follows the pointer', async () => {
+		render(<Linked />);
+		const [first, second] = [screen.getByText('first'), screen.getByText('second')];
+		// happy-dom matches no `:hover`.
+		vi.spyOn(second, 'matches').mockImplementation(selector => selector === ':hover' || Element.prototype.matches.call(second, selector));
+		act(() => first.focus());
+		await pause(10);
+		fireEvent.mouseOver(second);
+		act(() => second.focus());
+		await pause(100);
+
+		expect(screen.getByRole('tooltip').textContent).toContain('Tooltip of second');
+		expect(screen.getByRole('tooltip').classList.contains('react-tooltip__show')).toBe(true);
+	});
+
 	it('switches to the next anchor the pointer moves onto', async () => {
 		render(<Linked />);
 		fireEvent.mouseOver(screen.getByText('first'));
@@ -174,6 +190,63 @@ describe('Tooltip carriesLink', () => {
 		pointer.hover = false;
 		render(<Linked carriesLink={false} />);
 		expect(fireEvent.click(screen.getByText('first'))).toBe(true);
+	});
+
+	describe('without hover, on an anchor with an action of its own', () => {
+		// A gear slot's icon: a link to the item's page whose tap opens the gear picker.
+		const Acting = ({ onActivate }: { onActivate: () => void }) => (
+			<>
+				<GameAnchor href="https://example.com/1" onActivate={onActivate}>
+					slot
+				</GameAnchor>
+				<span>elsewhere</span>
+				<Tooltip
+					id="acting"
+					anchorSelect='a[href^="https://example.com/"]'
+					carriesLink
+					render={({ activeAnchor }) => <span>Tooltip of {activeAnchor?.textContent}</span>}
+				/>
+			</>
+		);
+		const press = (element: Element) => fireEvent.pointerDown(element, { pointerType: 'touch', clientX: 0, clientY: 0 });
+		const release = (element: Element) => {
+			fireEvent.pointerUp(element, { pointerType: 'touch' });
+			return fireEvent.click(element);
+		};
+
+		it('runs the action on a tap and opens no tooltip', async () => {
+			pointer.hover = false;
+			const onActivate = vi.fn();
+			render(<Acting onActivate={onActivate} />);
+			press(screen.getByText('slot'));
+			release(screen.getByText('slot'));
+			await pause(100);
+			expect(onActivate).toHaveBeenCalledTimes(1);
+			expect(screen.queryByRole('tooltip')).toBeNull();
+		});
+
+		it('opens the tooltip on a held press without the action, and closes on the next press elsewhere', async () => {
+			pointer.hover = false;
+			const onActivate = vi.fn();
+			render(<Acting onActivate={onActivate} />);
+			press(screen.getByText('slot'));
+			await pause(500);
+			release(screen.getByText('slot'));
+			expect(await screen.findByText(/Tooltip of slot/)).toBeTruthy();
+			expect(onActivate).not.toHaveBeenCalled();
+
+			press(screen.getByText('elsewhere'));
+			await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull());
+		});
+
+		it('opens nothing on a press that moves, as a scroll does', async () => {
+			pointer.hover = false;
+			render(<Acting onActivate={() => {}} />);
+			press(screen.getByText('slot'));
+			fireEvent.pointerMove(screen.getByText('slot'), { pointerType: 'touch', clientX: 0, clientY: 40 });
+			await pause(500);
+			expect(screen.queryByRole('tooltip')).toBeNull();
+		});
 	});
 
 	it('leaves a clicked link anchor to follow its link where there is hover', () => {

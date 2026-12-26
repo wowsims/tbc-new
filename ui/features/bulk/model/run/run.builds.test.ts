@@ -9,8 +9,8 @@ import {
 	ReforgeSettings,
 } from '@generated/proto/api';
 import { APLRotation } from '@generated/proto/apl';
-import { Encounter as EncounterProto, EquipmentSpec, Spec, Stat, Target } from '@generated/proto/common';
-import { BulkBuildBundle, BulkEncounterRef, BulkTalentRef, SavedTalents, UIDatabase } from '@generated/proto/ui';
+import { Encounter as EncounterProto, EquipmentSpec, HealingModel, Spec, Stat, Target } from '@generated/proto/common';
+import { BulkBuildBundle, BulkEncounterRef, BulkTalentRef, SavedEncounter, SavedTalents, UIDatabase } from '@generated/proto/ui';
 import { getBulkSimReforgeCacheData } from '@sim/bulk/reforge_cache';
 import { Player, registerSpecConfig } from '@sim/player/player';
 import { PlayerSpecs } from '@sim/player/specs';
@@ -89,7 +89,7 @@ const makeHost = async ({ gems = false } = {}) => {
 		getSavedGearStorageKey: () => 'saved-gear',
 		getSavedTalentsStorageKey: () => TALENTS_KEY,
 		getSavedRotationStorageKey: () => 'saved-rotations',
-		getSavedSettingsStorageKey: () => 'saved-settings',
+		getStorageKey: (key: string) => `test-${key}`,
 		getSavedEncounterStorageKey: () => 'saved-encounters',
 	} as unknown as IndividualSimHost<any>;
 	return { sim, player, host };
@@ -156,6 +156,55 @@ describe('a Builds batch', () => {
 		]);
 		expect(results.map(entry => entry.results.originalGearResults.dpsMetrics.avg)).toEqual([1800, 900]);
 		expect(bulkState(player).gearResults).toBeNull();
+	});
+
+	it('sims a tank with the healing model a preset or saved encounter holds, and any other spec with its own', async () => {
+		const live = HealingModel.create({ hps: 550, cadenceSeconds: 1 });
+		const preset = HealingModel.create({ hps: 900, cadenceSeconds: 1 });
+		const saved = HealingModel.create({ hps: 1200, cadenceSeconds: 2 });
+		const run = async (tank: boolean) => {
+			const { sim, player, host } = await makeHost();
+			if (tank) vi.spyOn(player, 'getPlayerSpec').mockReturnValue(PlayerSpecs.ProtectionWarrior as never);
+			player.setHealingModel(live);
+			host.individualConfig.presets.encounters = [{ name: 'Council', encounter: COUNCIL, healingModel: preset }];
+			const mine = SavedEncounter.create({ encounter: { ...COUNCIL, duration: 240 }, healingModel: saved });
+			sim.env.storage.setItem('saved-encounters', JSON.stringify({ Mine: SavedEncounter.toJson(mine) }));
+			patchBulkState(player, {
+				mode: 'builds',
+				encounters: [BulkEncounterRef.create(), BulkEncounterRef.create({ name: 'Council', preset: true }), BulkEncounterRef.create({ name: 'Mine' })],
+			});
+			const sent = answerEach();
+			await runBulkBatch(host);
+			return sent().map(request => [request.baseRequest!.encounter!.duration, request.baseRequest!.raid!.parties[0].players[0].healingModel!.hps]);
+		};
+
+		expect(await run(true)).toEqual([
+			[180, 550],
+			[90, 900],
+			[240, 1200],
+		]);
+		expect(await run(false)).toEqual([
+			[180, 550],
+			[90, 550],
+			[240, 550],
+		]);
+	});
+
+	it('runs a tank’s preset once when it equals the current encounter in its targets and its healing model', async () => {
+		const healingModel = HealingModel.create({ hps: 900, cadenceSeconds: 1 });
+		const run = async (live: HealingModel) => {
+			const { sim, player, host } = await makeHost();
+			vi.spyOn(player, 'getPlayerSpec').mockReturnValue(PlayerSpecs.ProtectionWarrior as never);
+			player.setHealingModel(live);
+			host.individualConfig.presets.encounters = [{ name: 'Same', encounter: sim.encounter.toProto(), healingModel }];
+			patchBulkState(player, { mode: 'builds', encounters: [BulkEncounterRef.create(), BulkEncounterRef.create({ name: 'Same', preset: true })] });
+			const sent = answerEach();
+			await runBulkBatch(host);
+			return sent().map(request => request.baseRequest!.raid!.parties[0].players[0].healingModel!.hps);
+		};
+
+		expect(await run(healingModel)).toEqual([900]);
+		expect(await run(HealingModel.create({ hps: 550, cadenceSeconds: 1 }))).toEqual([550, 900]);
 	});
 
 	it('runs in Gear mode with power tools off, whatever mode is stored', async () => {

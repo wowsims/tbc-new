@@ -95,7 +95,10 @@ export const presetEncounterConfig = (encounter: Encounter): ChoiceFieldConfig<E
 		storeField: 'encounter:*',
 		getValue: (subject: Encounter) => presets.findIndex(preset => subject.matchesPreset(preset)),
 		setValue: (subject: Encounter, newValue: number) => {
-			if (newValue !== -1) subject.applyPreset(presets[newValue]);
+			if (newValue === -1) return;
+			const preset = presets[newValue];
+			trackEvent({ action: 'settings', category: 'encounter', label: 'preset', value: preset.path });
+			subject.applyPreset(preset);
 		},
 	};
 };

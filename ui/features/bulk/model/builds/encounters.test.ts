@@ -1,5 +1,6 @@
-import { Encounter, Target } from '@generated/proto/common';
+import { Encounter, HealingModel, Target } from '@generated/proto/common';
 import { BulkEncounterRef, SavedEncounter } from '@generated/proto/ui';
+import { PlayerSpecs } from '@sim/player/specs';
 import { bulkState, loadStoredBulkEncounters } from '@sim/settings/bulk_settings';
 import type { IndividualSimHost } from '@sim/sim_host';
 import { makeBulkPlayer } from '@testing/sim/bulk_player';
@@ -23,9 +24,18 @@ const SAVED_KEY = 'saved-encounters';
 const encounter = (duration: number, durationVariation = 5, targets = 1) =>
 	Encounter.create({ duration, durationVariation, targets: Array.from({ length: targets }, () => Target.create()) });
 
-const hostWith = (presets: Array<{ name: string; encounter?: Encounter }>, saved: Record<string, Encounter>) => {
-	const player = makeBulkPlayer();
-	const record = Object.fromEntries(Object.entries(saved).map(([name, proto]) => [name, SavedEncounter.toJson(SavedEncounter.create({ encounter: proto }))]));
+const hostWith = (
+	presets: Array<{ name: string; encounter?: Encounter; healingModel?: HealingModel }>,
+	saved: Record<string, Encounter | SavedEncounter>,
+	tank = false,
+) => {
+	const player = makeBulkPlayer(tank ? { getPlayerSpec: () => PlayerSpecs.ProtectionWarrior } : {});
+	const record = Object.fromEntries(
+		Object.entries(saved).map(([name, proto]) => [
+			name,
+			SavedEncounter.toJson(SavedEncounter.is(proto) ? proto : SavedEncounter.create({ encounter: proto })),
+		]),
+	);
 	player.sim.env.storage.setItem(SAVED_KEY, JSON.stringify(record));
 	return {
 		player,
@@ -66,6 +76,7 @@ describe('pickableBulkEncounters', () => {
 });
 
 const CURRENT = encounter(180);
+const LIVE_HEALING = HealingModel.create({ hps: 550, cadenceSeconds: 1 });
 
 const ref = (name: string, preset = false) => BulkEncounterRef.create({ name, preset });
 
@@ -76,7 +87,7 @@ describe('bulkEncounterList', () => {
 		const host = hostWith([{ name: 'Patchwerk', encounter: encounter(300) }], { Council: encounter(90), Patchwerk: encounter(120) });
 		const stored = bulkState(host.player).encounters;
 
-		const rows = bulkEncounterList(CURRENT, pickableBulkEncounters(host), [...stored, ref('Patchwerk')]);
+		const rows = bulkEncounterList(CURRENT, pickableBulkEncounters(host), [...stored, ref('Patchwerk')], LIVE_HEALING);
 
 		expect(currentEncounterChecked(stored)).toBe(true);
 		expect(rows.map(row => [row.name, row.preset, row.checked, row.duplicateOf])).toEqual([
@@ -96,14 +107,14 @@ describe('bulkEncounterList', () => {
 		];
 		const checked = [CURRENT_ENCOUNTER_REF, ref('Raid', true), ref('Raid copy'), ref('Council copy')];
 
-		expect(bulkEncounterList(CURRENT, entries, checked).map(row => [row.name, row.checked, row.duplicateOf])).toEqual([
+		expect(bulkEncounterList(CURRENT, entries, checked, LIVE_HEALING).map(row => [row.name, row.checked, row.duplicateOf])).toEqual([
 			['Raid', true, null],
 			['Raid copy', true, 'Raid'],
 			['Raid again', false, 'Raid'],
 			['Council', false, null],
 			['Council copy', true, null],
 		]);
-		expect(bulkEncounterRuns(CURRENT, entries, checked).map(run => run.name)).toEqual(['', 'Raid', 'Council copy']);
+		expect(bulkEncounterRuns(CURRENT, entries, checked, LIVE_HEALING).map(run => run.name)).toEqual(['', 'Raid', 'Council copy']);
 	});
 
 	it('disables an encounter that sims like the current one while that is ticked, and runs it under its own name while it is not', () => {
@@ -111,16 +122,18 @@ describe('bulkEncounterList', () => {
 		const ticked = [CURRENT_ENCOUNTER_REF, ref('Three minutes'), ref('Three minutes copy')];
 		const unticked = [ref('Three minutes'), ref('Three minutes copy')];
 
-		expect(bulkEncounterList(CURRENT, entries, ticked).map(row => [row.name, row.checked, row.duplicateOf])).toEqual([
+		expect(bulkEncounterList(CURRENT, entries, ticked, LIVE_HEALING).map(row => [row.name, row.checked, row.duplicateOf])).toEqual([
 			['Three minutes', true, 'bulk_tab.settings.encounters.current'],
 			['Three minutes copy', true, 'bulk_tab.settings.encounters.current'],
 		]);
-		expect(bulkEncounterRuns(CURRENT, entries, ticked).map(run => run.name)).toEqual(['']);
-		expect(bulkEncounterList(CURRENT, entries, unticked).map(row => [row.name, row.checked, row.duplicateOf])).toEqual([
+		expect(bulkEncounterRuns(CURRENT, entries, ticked, LIVE_HEALING).map(run => run.name)).toEqual(['']);
+		expect(bulkEncounterList(CURRENT, entries, unticked, LIVE_HEALING).map(row => [row.name, row.checked, row.duplicateOf])).toEqual([
 			['Three minutes', true, null],
 			['Three minutes copy', true, 'Three minutes'],
 		]);
-		expect(bulkEncounterRuns(CURRENT, entries, unticked)).toEqual([{ name: 'Three minutes', isCurrent: false, encounter: entries[0].encounter }]);
+		expect(bulkEncounterRuns(CURRENT, entries, unticked, LIVE_HEALING)).toEqual([
+			{ name: 'Three minutes', isCurrent: false, encounter: entries[0].encounter },
+		]);
 	});
 
 	it('compares encounters without their proto version and target names, and tells two target levels apart', () => {
@@ -136,6 +149,7 @@ describe('bulkEncounterList', () => {
 				CURRENT,
 				entries,
 				entries.map(entry => ref(entry.name)),
+				LIVE_HEALING,
 			).map(row => row.duplicateOf),
 		).toEqual([null, 'Raid', null, null]);
 	});
@@ -145,11 +159,84 @@ describe('bulkEncounterRuns', () => {
 	it('runs the current encounter first while ticked, then each checked encounter that duplicates none', () => {
 		const entries = [entryOf('Raid', encounter(300), true), entryOf('Council', encounter(90)), entryOf('Raid copy', encounter(300))];
 
-		expect(bulkEncounterRuns(CURRENT, entries, [CURRENT_ENCOUNTER_REF, ref('Raid copy'), ref('Raid', true)])).toEqual([
+		expect(bulkEncounterRuns(CURRENT, entries, [CURRENT_ENCOUNTER_REF, ref('Raid copy'), ref('Raid', true)], LIVE_HEALING)).toEqual([
 			{ name: '', isCurrent: true, encounter: CURRENT },
 			{ name: 'Raid', isCurrent: false, encounter: entries[0].encounter },
 		]);
-		expect(bulkEncounterRuns(CURRENT, entries, [ref('Council')])).toEqual([{ name: 'Council', isCurrent: false, encounter: entries[1].encounter }]);
+		expect(bulkEncounterRuns(CURRENT, entries, [ref('Council')], LIVE_HEALING)).toEqual([
+			{ name: 'Council', isCurrent: false, encounter: entries[1].encounter },
+		]);
+	});
+});
+
+describe('an encounter’s healing model', () => {
+	const MODEL = HealingModel.create({ hps: 900, cadenceSeconds: 1 });
+	const OTHER_MODEL = HealingModel.create({ hps: 1200, cadenceSeconds: 1 });
+	// Every entry has the current encounter's targets and length.
+	const hostFor = (tank: boolean) =>
+		hostWith(
+			[
+				{ name: 'Onyxia', encounter: encounter(180), healingModel: MODEL },
+				{ name: 'Onyxia healed', encounter: encounter(180), healingModel: OTHER_MODEL },
+				{ name: 'Onyxia again', encounter: encounter(180), healingModel: MODEL },
+			],
+			{ 'Onyxia saved': encounter(180) },
+			tank,
+		);
+	const ALL = [ref('Onyxia', true), ref('Onyxia healed', true), ref('Onyxia again', true), ref('Onyxia saved')];
+	const listed = (host: IndividualSimHost<any>, checked: BulkEncounterRef[]) =>
+		bulkEncounterList(CURRENT, pickableBulkEncounters(host), checked, LIVE_HEALING).map(row => [row.name, row.duplicateOf]);
+	const runs = (host: IndividualSimHost<any>, checked: BulkEncounterRef[]) =>
+		bulkEncounterRuns(CURRENT, pickableBulkEncounters(host), checked, LIVE_HEALING).map(run => [run.name, run.healingModel]);
+
+	it('runs a tank’s preset with its model apart from the current encounter and from a preset with another model', () => {
+		const host = hostFor(true);
+		const checked = [CURRENT_ENCOUNTER_REF, ...ALL];
+
+		expect(listed(host, checked)).toEqual([
+			['Onyxia', null],
+			['Onyxia healed', null],
+			['Onyxia again', 'Onyxia'],
+			['Onyxia saved', 'bulk_tab.settings.encounters.current'],
+		]);
+		expect(runs(host, checked)).toEqual([
+			['', undefined],
+			['Onyxia', MODEL],
+			['Onyxia healed', OTHER_MODEL],
+		]);
+	});
+
+	it('reads a non-tank’s presets with the same targets as one encounter, and runs them with no model', () => {
+		const host = hostFor(false);
+
+		const current = 'bulk_tab.settings.encounters.current';
+		expect(listed(host, [CURRENT_ENCOUNTER_REF, ...ALL]).map(([, duplicateOf]) => duplicateOf)).toEqual([current, current, current, current]);
+		expect(listed(host, ALL)).toEqual([
+			['Onyxia', null],
+			['Onyxia healed', 'Onyxia'],
+			['Onyxia again', 'Onyxia'],
+			['Onyxia saved', 'Onyxia'],
+		]);
+		expect(runs(host, ALL)).toEqual([['Onyxia', undefined]]);
+	});
+
+	it("names Current as the duplicate of a tank's saved copy of the live encounter", () => {
+		const host = hostWith([], { Copy: SavedEncounter.create({ encounter: encounter(180), healingModel: LIVE_HEALING }) }, true);
+		const checked = [CURRENT_ENCOUNTER_REF, ref('Copy')];
+
+		expect(listed(host, checked)).toEqual([['Copy', 'bulk_tab.settings.encounters.current']]);
+		expect(runs(host, checked)).toEqual([['', undefined]]);
+	});
+
+	it('runs a saved copy whose healing model differs from the live one', () => {
+		const host = hostWith([], { Copy: SavedEncounter.create({ encounter: encounter(180), healingModel: MODEL }) }, true);
+		const checked = [CURRENT_ENCOUNTER_REF, ref('Copy')];
+
+		expect(listed(host, checked)).toEqual([['Copy', null]]);
+		expect(runs(host, checked)).toEqual([
+			['', undefined],
+			['Copy', MODEL],
+		]);
 	});
 });
 

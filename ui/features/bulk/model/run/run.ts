@@ -466,7 +466,7 @@ const buildsModePlan = (
 	const bundles = bulkBundleRuns(current, pickableBulkBundleParts(host), slice.bundles, slice.currentBundleChecked);
 	const enchantPicks = bulkEnchantPickRuns(bulkEnchantPickEntries(slice.enchantPresets), slice.buildEnchantPresets);
 	const plans = bulkBundlePlans(bundles, reference.isEnchanter, bulkGearSetSetups(player, enchantPicks));
-	const encounters = bulkEncounterRuns(sim.encounter.toProto(), pickableBulkEncounters(host), slice.encounters);
+	const encounters = bulkEncounterRuns(sim.encounter.toProto(), pickableBulkEncounters(host), slice.encounters, player.getHealingModel());
 	const runs = bulkPlanRuns(
 		bulkBuildPlan(plans, reference, build => player.getResolvedAplRotationForBuild(build)),
 		encounters,
@@ -484,6 +484,7 @@ const buildsModePlan = (
 						request: { reference, talents: run.bundle.talents, rotation: run.bundle.rotation, settings: run.bundle.settings, setups },
 						overrides: {
 							encounter: encounter.encounter,
+							healingModel: encounter.healingModel,
 							settings: run.bundle.settings.settings ?? undefined,
 							build: request.override,
 							baselineGear: request.baselineGear ?? undefined,

@@ -24,7 +24,9 @@ import {
 	TristateEffect,
 	WeaponType,
 } from '@generated/proto/common';
+import { Mage } from '@generated/proto/mage';
 import { SavedSettings, UIDatabase, UIItem } from '@generated/proto/ui';
+import { DpsWarrior, DpsWarrior_Options } from '@generated/proto/warrior';
 import { Player, registerSpecConfig } from '@sim/player/player';
 import { PlayerSpecs } from '@sim/player/specs';
 import { Stats } from '@sim/proto/stats';
@@ -141,6 +143,7 @@ const ENTRY = SavedSettings.create({
 	inFrontOfTarget: true,
 	distanceFromTarget: 20,
 	healingModel: HealingModel.create({ hps: 500 }),
+	spec: { oneofKind: 'dpsWarrior', dpsWarrior: DpsWarrior.create({ options: { classOptions: { startingRage: 40 } } }) },
 });
 
 const ROTATION = APLRotation.create({
@@ -185,6 +188,28 @@ describe('Sim.runBulkSim overrides', () => {
 		expect(withOverrides).toEqual(await sentBase(loaded.sim));
 	});
 
+	it('send the live spec options for an entry saved without them, or with another spec’s', async () => {
+		const { sim, player } = await makeHost();
+		player.setSpecOptions(DpsWarrior_Options.create({ classOptions: { startingRage: 20 } }));
+		const live = player.toProto().spec;
+		const mageEntry = SavedSettings.create({ spec: { oneofKind: 'mage', mage: Mage.create({ options: {} }) } });
+		const sentSpec = async (settings: SavedSettings) => RaidSimRequest.fromJson(await sentBase(sim, { settings })).raid!.parties[0].players[0].spec;
+
+		expect(await sentSpec(SavedSettings.create())).toEqual(live);
+		expect(await sentSpec(mageEntry)).toEqual(live);
+	});
+
+	it('keep the live profession slots for an entry with the same professions', async () => {
+		const { sim, player } = await makeHost();
+		player.setProfession1(Profession.ProfessionUnknown);
+		player.setProfession2(Profession.Engineering);
+
+		const base = await sentBase(sim, { settings: SavedSettings.create({ professions: [Profession.Engineering] }) });
+		const sentPlayer = RaidSimRequest.fromJson(base).raid!.parties[0].players[0];
+
+		expect([sentPlayer.profession1, sentPlayer.profession2]).toEqual([Profession.ProfessionUnknown, Profession.Engineering]);
+	});
+
 	it('leave the live player alone', async () => {
 		const { sim, player } = await makeHost();
 		const before = player.toProto();
@@ -200,5 +225,21 @@ describe('Sim.runBulkSim overrides', () => {
 		expect(resolved.priorityList[0].action?.action).toMatchObject({ castSpell: { spellId: { rawId: { spellId: TALENTS.length * 1000 + 1 } } } });
 		expect(player.toProto()).toEqual(before);
 		expect(sim.encounter.toProto().duration).toBe(180);
+	});
+
+	it('fill a healing model of zeros from the encounter’s own boss, as setHealingModel does', async () => {
+		const boss = Target.create({ level: 73, swingSpeed: 2, minBaseDamage: 6000 });
+		const encounter = EncounterProto.create({ duration: 300, targets: [boss] });
+		const { sim, player } = await makeHost();
+		player.enableHealing();
+		const zero = HealingModel.create();
+		const sentModel = async (overrides: Parameters<Sim['runBulkSim']>[6]) =>
+			RaidSimRequest.fromJson(await sentBase(sim, overrides)).raid!.parties[0].players[0].healingModel;
+		const filled = player.getHealingModelFor(zero, boss);
+
+		expect(filled.hps).toBe(750);
+		expect(await sentModel({ encounter, settings: ENTRY, healingModel: zero })).toEqual(filled);
+		expect(await sentModel({ encounter, settings: SavedSettings.create({ healingModel: zero }) })).toEqual(filled);
+		expect((await sentModel({ encounter, settings: ENTRY }))!.hps).toBe(500);
 	});
 });

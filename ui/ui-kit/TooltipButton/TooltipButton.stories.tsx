@@ -9,7 +9,7 @@ const meta = {
 	tags: ['autodocs'],
 	args: { tooltip: 'Explains the setting next to it.' },
 	argTypes: {
-		place: { control: 'select', options: [undefined, 'top', 'right', 'bottom', 'left'] },
+		place: { control: 'select', options: [undefined, 'top', 'right', 'bottom', 'bottom-end', 'left'] },
 		tooltip: { control: 'text' },
 		className: { control: 'text' },
 	},

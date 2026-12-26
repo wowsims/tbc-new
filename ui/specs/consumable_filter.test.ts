@@ -1,4 +1,4 @@
-import { iconEnumValues } from '@features/inputs/components/ConnectedIconEnumPicker/utils';
+import { iconEnumValues, offeredIconEnumValues } from '@features/inputs/icon_input_values';
 import { type ConsumeConfig, type ConsumeConfigs, consumeConfigs } from '@features/settings/components/ConsumesPicker/utils';
 import { consumableFilterScope } from '@features/settings/model/consumables';
 import { withSelection } from '@features/stat-filters/model/stat_filters';
@@ -43,11 +43,11 @@ const setup = async (load: () => Promise<{ default: SpecDefinition<any> }>) => {
 		iconEnumValues(configs[name], player)
 			.filter(({ value, showWhen }) => value !== 0 && (!showWhen || showWhen(player)))
 			.map(({ value }) => value);
-	const toggles = () =>
-		[...configs.explosiveExtras, ...configs.scrolls, ...configs.miscellaneous]
-			.filter(({ showWhen }) => showWhen!(player))
-			.map(({ consumable }) => consumable.id);
-	return { config, sim, player, configs, offered, toggles, scope: consumableFilterScope(player, Database.getSync()) };
+	const extras = () => [
+		...configs.scrolls.flatMap(config => offeredIconEnumValues(config, player).map(({ value }) => value)),
+		...[...configs.explosiveExtras, ...configs.miscellaneous].filter(({ showWhen }) => showWhen!(player)).map(({ consumable }) => consumable.id),
+	];
+	return { config, sim, player, configs, offered, extras, scope: consumableFilterScope(player, Database.getSync()) };
 };
 
 const PRESETS = import.meta.glob<{ DefaultConsumables?: ConsumesSpec }>('./*/*/presets.ts');
@@ -66,7 +66,7 @@ describe.each(Object.entries(modules))('%s', (path, load) => {
 	});
 
 	it("offers the spec's default consumables, none of them as kept", async () => {
-		const { player, sim, configs, toggles } = await setup(load);
+		const { player, sim, configs, extras } = await setup(load);
 		const defaults = (await PRESETS[path.replace('spec.ts', 'presets.ts')]()).DefaultConsumables!;
 		sim.applyDefaults(false, false);
 		player.setProfession1(Profession.Engineering);
@@ -75,7 +75,7 @@ describe.each(Object.entries(modules))('%s', (path, load) => {
 
 		const kept = NAMES.filter(name => configs[name].keptBy!(player, configs[name].getValue(player)));
 		expect(kept).toEqual([]);
-		expect(toggles()).toEqual(expect.arrayContaining(consumes.extraIds));
+		expect(extras()).toEqual(expect.arrayContaining(consumes.extraIds));
 		const { potions, conjuredItems } = player.getConsumes(true);
 		expect(potions).toEqual(expect.arrayContaining([consumes.offensivePotId, consumes.defensivePotId, consumes.resourcePotId].filter(Boolean)));
 		expect(conjuredItems).toEqual(expect.arrayContaining([consumes.conjuredId].filter(Boolean)));

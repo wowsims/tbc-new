@@ -62,6 +62,22 @@ describe('PresetConfigurationPicker', () => {
 		expect(chips(container).map(chip => chip.hasAttribute('data-active'))).toEqual([false, true]);
 	});
 
+	// The Settings tab swaps the categories of its mounted picker as another card opens.
+	it('marks the active build of new categories without a settings change', () => {
+		activeNames.add('P2');
+		const { container, rerender } = setup(
+			[
+				{ name: 'P1', gear: {} },
+				{ name: 'P2', talents: {} },
+			],
+			['gear'],
+		);
+
+		rerender(<PresetConfigurationPicker categories={['talents'] as never} />);
+
+		expect(chips(container).map(chip => [chip.textContent, chip.hasAttribute('data-active')])).toEqual([['P2', true]]);
+	});
+
 	it('applies the build the name was clicked on', () => {
 		const { container } = setup([
 			{ name: 'P1', gear: {} },

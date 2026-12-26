@@ -103,10 +103,6 @@ export default defineSpec<Spec.SpecWarlock>({
 		inputs: [OtherInputs.IsbUptime, OtherInputs.ChannelClipDelay, OtherInputs.DistanceFromTarget],
 	},
 	itemSwapSlots: [ItemSlot.ItemSlotMainHand, ItemSlot.ItemSlotOffHand, ItemSlot.ItemSlotTrinket1, ItemSlot.ItemSlotTrinket2],
-	encounterPicker: {
-		// Whether to include 'Execute Duration (%)' in the 'Encounter' section of the settings tab.
-		showExecuteProportion: false,
-	},
 
 	presets: {
 		epWeights: [Presets.P1_AFFLI_DEMO_DESTRO_EP, Presets.P1_DESTRUCTION_FIRE_EP],

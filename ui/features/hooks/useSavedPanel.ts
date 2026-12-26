@@ -18,6 +18,8 @@ export interface SavedPanelOptions<T> {
 	load: (entry: SavedDataPanelEntry<T>, host: IndividualSimHost<any>) => void;
 	// The spec's presets for this slot. A module-level function, so its identity is stable.
 	presets?: (specPresets: SpecPresets, host: IndividualSimHost<any>) => Array<SavedDataPanelEntry<T>>;
+	/** Called with the name of the entry just loaded or saved. */
+	onUse?: (name: string) => void;
 }
 
 export type SavedPanelProps<T> = Pick<SavedDataPanelProps<T>, 'label' | 'presets' | 'userData' | 'currentJson' | 'onLoad' | 'onSave' | 'onDelete'>;
@@ -25,7 +27,7 @@ export type SavedPanelProps<T> = Pick<SavedDataPanelProps<T>, 'label' | 'presets
 const NO_PRESETS: Array<never> = [];
 
 /** Everything a `SavedDataPanel` needs but its labels: the presets, the user's entries and the three actions. */
-export const useSavedPanel = <T>({ label, storage, current, serialize, load, presets: buildPresets }: SavedPanelOptions<T>): SavedPanelProps<T> => {
+export const useSavedPanel = <T>({ label, storage, current, serialize, load, presets: buildPresets, onUse }: SavedPanelOptions<T>): SavedPanelProps<T> => {
 	const host = useSimHost();
 	const specPresets = useSpecPresets();
 	const ready = useSimReady();
@@ -43,9 +45,10 @@ export const useSavedPanel = <T>({ label, storage, current, serialize, load, pre
 	const onLoad = useCallback(
 		(entry: SavedDataPanelEntry<T>) => {
 			loadRef.current(entry, host);
+			onUse?.(entry.name);
 			trackEvent({ action: 'settings', category: 'load', label });
 		},
-		[label, host],
+		[label, host, onUse],
 	);
 
 	const onSave = useCallback(
@@ -53,9 +56,10 @@ export const useSavedPanel = <T>({ label, storage, current, serialize, load, pre
 			const data = currentRef.current;
 			if (data === null) return;
 			save(name, data);
+			onUse?.(name);
 			trackEvent({ action: 'settings', category: 'save', label });
 		},
-		[label, save],
+		[label, save, onUse],
 	);
 
 	const onDelete = useCallback(

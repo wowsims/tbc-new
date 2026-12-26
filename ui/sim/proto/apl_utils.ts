@@ -83,6 +83,24 @@ export function renameAPLReference(obj: unknown, target: APLRenameTarget): void 
 const matchableRotation = (rotation?: APLRotation): APLRotation | undefined =>
 	rotation?.type === APLRotation_Type.TypeAuto ? { ...rotation, type: APLRotation_Type.TypeAPL } : rotation;
 
+// An `APLValue` or an `ActionID` with no kind picked.
+const isEmpty = (node: any): boolean => {
+	const kind = node?.value ?? node?.rawId;
+	return typeof kind === 'object' && 'oneofKind' in kind && !kind.oneofKind;
+};
+
+// The rotation editor writes an empty value or id into a field the rotation leaves unset as it draws, so a comparison
+// reads the two as the same.
+export const withoutEmpty = <T>(node: T): T => {
+	if (Array.isArray(node)) return node.map(withoutEmpty) as T;
+	if (!node || typeof node !== 'object') return node;
+	const kept = {} as T & object;
+	for (const key of Object.keys(node) as Array<keyof T & string>) {
+		if (!isEmpty(node[key])) kept[key] = withoutEmpty(node[key]);
+	}
+	return kept;
+};
+
 export const isEqualAPLRotation = (player: Player<Spec>, rotation?: APLRotation, otherRotation?: APLRotation): boolean => {
 	if (!!rotation != !!otherRotation) return false;
 
@@ -101,7 +119,7 @@ export const isEqualAPLRotation = (player: Player<Spec>, rotation?: APLRotation,
 			Cooldowns.equals(otherMatchable.simple.cooldowns, matchable.simple.cooldowns)
 		);
 	} else {
-		return APLRotation.equals(otherMatchable, matchable);
+		return APLRotation.equals(withoutEmpty(otherMatchable), withoutEmpty(matchable));
 	}
 };
 

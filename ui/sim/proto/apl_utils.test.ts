@@ -1,4 +1,4 @@
-import { APLListItem, APLRotation, APLRotation_Type } from '@generated/proto/apl';
+import { APLActionChannelSpell, APLListItem, APLRotation, APLRotation_Type, APLValue } from '@generated/proto/apl';
 import { ActionID, Cooldowns, type Spec } from '@generated/proto/common';
 import type { JsonValue } from '@protobuf-ts/runtime';
 import { describe, expect, it } from 'vitest';
@@ -34,6 +34,22 @@ describe('isEqualAPLRotation', () => {
 		isEqualAPLRotation(player, auto, apl);
 		expect(auto.type).toBe(APLRotation_Type.TypeAuto);
 		expect(apl.type).toBe(APLRotation_Type.TypeAPL);
+	});
+
+	// The rotation editor writes an empty value or id into the live rotation for one the rotation leaves unset.
+	it('reads an empty value and an empty id as unset ones', () => {
+		const channel = (channelSpell: Partial<APLActionChannelSpell>) =>
+			APLRotation.create({
+				type: APLRotation_Type.TypeAPL,
+				priorityList: [{ action: { action: { oneofKind: 'channelSpell', channelSpell: APLActionChannelSpell.create(channelSpell) } } }],
+			});
+		const loaded = channel({});
+
+		expect(isEqualAPLRotation(player, channel({ interruptIf: APLValue.create() }), loaded)).toBe(true);
+		expect(isEqualAPLRotation(player, loaded, channel({ spellId: ActionID.create() }))).toBe(true);
+		expect(isEqualAPLRotation(player, channel({ interruptIf: APLValue.create({ value: { oneofKind: 'const', const: { val: '1' } } }) }), loaded)).toBe(
+			false,
+		);
 	});
 
 	it('treats a missing rotation as unequal to a present one', () => {

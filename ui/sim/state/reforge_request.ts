@@ -7,8 +7,9 @@ import { SavedSettings, UIGem as Gem } from '@generated/proto/ui';
 
 import { ReforgeGearCache } from '../cache/reforge_cache';
 import { SimSettingCategories } from '../constants/sim_settings';
-import type { Player } from '../player/player';
+import { type Player, professionSlots } from '../player/player';
 import { Database } from '../proto/database';
+import { isSameSpecArm } from '../proto/spec_functions';
 import type { ReforgeOptimizeConfig } from '../sim';
 import { distinct } from '../utils/collections';
 
@@ -67,12 +68,12 @@ function cacheRelevantBuildPlayerProto(player: Player<any>, { talentsString, bon
 		playerProto.buffs = IndividualBuffs.clone(settings.playerBuffs ?? IndividualBuffs.create());
 		playerProto.consumables = ConsumesSpec.clone(settings.consumables ?? ConsumesSpec.create());
 		playerProto.race = settings.race;
-		playerProto.profession1 = settings.professions[0] || Profession.ProfessionUnknown;
-		playerProto.profession2 = settings.professions[1] || Profession.ProfessionUnknown;
+		[playerProto.profession1, playerProto.profession2] = professionSlots(settings.professions, [playerProto.profession1, playerProto.profession2]);
 		playerProto.enableItemSwap = settings.enableItemSwap;
 		playerProto.itemSwap = ItemSwap.clone(settings.itemSwap ?? ItemSwap.create());
 		playerProto.reactionTimeMs = settings.reactionTimeMs;
 		playerProto.reactionTimeMaxMs = settings.reactionTimeMaxMs;
+		if (isSameSpecArm(settings.spec, playerProto.spec)) playerProto.spec = SavedSettings.clone(settings).spec;
 	}
 	return playerProto;
 }

@@ -87,13 +87,14 @@ import {
 import type { BulkSimOverrides } from './bulk/types';
 import { dedupeGearSets, throwIfAborted } from './bulk/utils';
 import { CURRENT_PHASE, LOCAL_STORAGE_PREFIX } from './constants/other';
-import { Player, UnitMetadata } from './player/player';
+import { Player, professionSlots, UnitMetadata } from './player/player';
 import { Database } from './proto/database';
 import { Gear } from './proto/gear';
 import { getReforgeCacheGearKey } from './proto/items';
 import { extendPlayerProtoWithMissingEffects } from './proto/proto_migration';
 import { hiddenRaidZoneIdsOf } from './proto/raids';
 import { SimResult } from './proto/sim_result';
+import { isSameSpecArm } from './proto/spec_functions';
 import { StatCap, Stats } from './proto/stats';
 import { Encounter } from './raid/encounter';
 import { Raid } from './raid/raid';
@@ -531,6 +532,11 @@ export class Sim {
 			this.applyBulkSettings(baseRequest, overrides.settings);
 		}
 		const player = baseRequest.raid!.parties[0].players[0];
+		// A tank sims with the healing model its preset or saved encounter holds, as loading that encounter gives it, over
+		// the settings' one.
+		if (overrides.healingModel) {
+			player.healingModel = this.raid.getActivePlayers()[0].getHealingModelFor(overrides.healingModel, baseRequest.encounter!.targets[0]);
+		}
 		if (overrides.build) {
 			// Capped to the class's trees, as the live player's own string is when it is set.
 			player.talentsString = normalizeTalentString(overrides.build.talentsString, classTalentsConfig[player.class]);
@@ -843,8 +849,7 @@ export class Sim {
 		party.buffs = PartyBuffs.clone(settings.partyBuffs ?? PartyBuffs.create());
 		player.buffs = IndividualBuffs.clone(settings.playerBuffs ?? IndividualBuffs.create());
 		player.race = settings.race;
-		player.profession1 = settings.professions[0] || Profession.ProfessionUnknown;
-		player.profession2 = settings.professions[1] || Profession.ProfessionUnknown;
+		[player.profession1, player.profession2] = professionSlots(settings.professions, [player.profession1, player.profession2]);
 		// The potions and conjured items a sim may pick from follow the class and spec alone, so they stay as sent. The swap
 		// stones are matched to the entry's swap weapons, those of the hands by the sim to each candidate's.
 		player.consumables = ConsumesSpec.create({
@@ -863,7 +868,8 @@ export class Sim {
 		player.channelClipDelayMaxMs = settings.channelClipDelayMaxMs;
 		player.inFrontOfTarget = settings.inFrontOfTarget;
 		player.distanceFromTarget = settings.distanceFromTarget;
-		player.healingModel = HealingModel.clone(settings.healingModel ?? HealingModel.create());
+		player.healingModel = this.raid.getActivePlayers()[0].getHealingModelFor(settings.healingModel ?? HealingModel.create(), request.encounter!.targets[0]);
+		if (isSameSpecArm(settings.spec, player.spec)) player.spec = SavedSettings.clone(settings).spec;
 
 		const swapDatabase = itemSwapGear.toDatabase(this.db);
 		player.database = player.database ? Database.mergeSimDatabases(player.database, swapDatabase) : swapDatabase;

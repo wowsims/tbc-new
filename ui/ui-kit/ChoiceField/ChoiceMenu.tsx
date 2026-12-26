@@ -8,7 +8,7 @@ import { OptionTooltip } from './OptionTooltip';
 import type { ChoiceEntry, ChoiceFieldProps, ChoiceOption } from './types';
 import { flattenChoices } from './utils';
 
-export interface ChoiceMenuProps<V> extends Pick<ChoiceFieldProps<V>, 'renderOptionTooltip' | 'side' | 'positionMethod'> {
+export interface ChoiceMenuProps<V> extends Pick<ChoiceFieldProps<V>, 'renderOptionTooltip' | 'footer' | 'side' | 'positionMethod'> {
 	entries: ReadonlyArray<ChoiceEntry<V>> | (() => ReadonlyArray<ChoiceEntry<V>>);
 	value: V;
 	equals: (a: V, b: V) => boolean;
@@ -32,6 +32,7 @@ export const ChoiceMenu = <V,>({
 	triggerProps,
 	tooltipId,
 	renderOptionTooltip,
+	footer,
 	side,
 	positionMethod,
 }: ChoiceMenuProps<V>) => {
@@ -79,6 +80,7 @@ export const ChoiceMenu = <V,>({
 						/>
 					</BaseMenu.RadioGroup>
 				)}
+				{footer}
 			</Menu>
 			{list && <OptionTooltip id={tooltipId} flat={list.flat} renderOptionTooltip={renderOptionTooltip} />}
 		</>

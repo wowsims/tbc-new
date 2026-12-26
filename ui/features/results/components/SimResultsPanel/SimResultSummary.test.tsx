@@ -23,10 +23,7 @@ const result = (dps: number) =>
 		getRaidIndexedPlayers: () => [player],
 		getRaidIndexedActionMetrics: () => [],
 		getTargets: () => [],
-		request: {
-			raid: RaidProto.create(),
-			encounter: EncounterProto.create(),
-		},
+		request: {},
 		result: { avgIterationDuration: 300, errorPct: 0, iterationsDone: 1000 },
 		encounterMetrics: { durationSeconds: 300 },
 		toProto: () => ({}),
@@ -105,6 +102,19 @@ describe('SimResultSummary', () => {
 
 		expect(strip(container).hasAttribute('data-has-reference')).toBe(false);
 		expect(diffs(container)).toEqual([]);
+	});
+
+	it('takes the buttons that do not apply off the page', () => {
+		act(() => results.setSimResult(result(1000)));
+		const { container } = mount(results);
+		const buttons = () => [...strip(container).querySelectorAll('button')].map(button => button.dataset.testid);
+		expect(buttons()).toEqual(['results-sim-set-reference']);
+
+		act(() => fireEvent.click(container.querySelector('[data-testid="results-sim-set-reference"]')!));
+		expect(buttons()).toEqual(['results-sim-reference-swap', 'results-sim-reference-delete']);
+
+		act(() => fireEvent.click(container.querySelector('[data-testid="results-sim-reference-delete"]')!));
+		expect(buttons()).toEqual(['results-sim-set-reference']);
 	});
 
 	it('swaps the two runs, so the delta changes sign', () => {

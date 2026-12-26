@@ -37,8 +37,9 @@
 		@apply border border-surface-border bg-overlay text-white;
 	}
 
+	/* No wider than the room beside its trigger, so a long row on a phone ends early instead of widening the page. */
 	.ui-menu {
-		@apply min-w-40 py-0 text-base;
+		@apply max-w-(--available-width) min-w-40 py-0 text-base;
 	}
 
 	.ui-menu-plain {

@@ -12,7 +12,7 @@ export interface BulkBundleListProps {
 	current: { label: string; checked: boolean; onCheckedChange(checked: boolean): void };
 	/**
 	 * A row with a `disabledReason` shows unchecked and cannot be ticked, whatever `checked` says. A named row's label is
-	 * its name, and `parts` holds its four parts. A row with a `problem` is the same, and its text shows under the label,
+	 * its name, and `parts` holds its parts. A row with a `problem` is the same, and its text shows under the label,
 	 * with a Fix button when it is `fixable`, which opens the row's edit.
 	 */
 	rows: ReadonlyArray<{

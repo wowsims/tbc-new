@@ -32,7 +32,7 @@ export const AuraInput = <SpecType extends PaladinSimpleSpec>(labelTooltip: stri
 		label: 'Aura',
 		labelTooltip,
 		values: [
-			{ color: 'grey', value: PaladinAura.AuraNone, tooltip: 'None' },
+			{ value: PaladinAura.AuraNone },
 			{ actionId: ActionId.fromSpellId(27149), value: PaladinAura.DevotionAura, tooltip: 'Devotion Aura' },
 			{ actionId: ActionId.fromSpellId(27150), value: PaladinAura.RetributionAura, tooltip: 'Retribution Aura' },
 			{ actionId: ActionId.fromSpellId(19746), value: PaladinAura.ConcentrationAura, tooltip: 'Concentration Aura' },

@@ -81,34 +81,37 @@ export const SimResultSummaryView = ({
 				className="flex flex-wrap items-center justify-between gap-2 font-normal"
 				data-testid="results-sim-reference"
 				data-has-reference={hasReference ? '' : undefined}>
-				<Button
-					variant="outline-primary"
-					size="sm"
-					hidden={hasReference}
-					data-testid="results-sim-set-reference"
-					onClick={onSetReference}
-					{...tooltipAnchorProps(tooltipId, i18n.t('sidebar.results.reference.use_as_reference'))}>
-					<Icon name="map-pin" style="base" />
-					{i18n.t('sidebar.results.reference.save_as_reference')}
-				</Button>
-				<ButtonGroup size="sm" hidden={!hasReference} testId="results-sim-reference-actions">
+				{/* Once its button is hidden, an open tooltip jumps to the window's top left corner, so only the buttons that apply are rendered. */}
+				{hasReference ? (
+					<ButtonGroup size="sm" testId="results-sim-reference-actions">
+						<Button
+							variant="outline-primary"
+							data-testid="results-sim-reference-swap"
+							onClick={onSwapReference}
+							{...tooltipAnchorProps(tooltipId, i18n.t('sidebar.results.reference.swap_reference_with_current'))}>
+							<Icon name="arrows-rotate" />
+							{i18n.t('sidebar.results.reference.swap')}
+						</Button>
+						<Button
+							variant="outline-primary"
+							data-testid="results-sim-reference-delete"
+							onClick={onClearReference}
+							{...tooltipAnchorProps(tooltipId, i18n.t('sidebar.results.reference.remove_reference'))}>
+							<Icon name="xmark" style="base" />
+							{i18n.t('sidebar.results.reference.unset')}
+						</Button>
+					</ButtonGroup>
+				) : (
 					<Button
 						variant="outline-primary"
-						data-testid="results-sim-reference-swap"
-						onClick={onSwapReference}
-						{...tooltipAnchorProps(tooltipId, i18n.t('sidebar.results.reference.swap_reference_with_current'))}>
-						<Icon name="arrows-rotate" />
-						{i18n.t('sidebar.results.reference.swap')}
+						size="sm"
+						data-testid="results-sim-set-reference"
+						onClick={onSetReference}
+						{...tooltipAnchorProps(tooltipId, i18n.t('sidebar.results.reference.use_as_reference'))}>
+						<Icon name="map-pin" style="base" />
+						{i18n.t('sidebar.results.reference.save_as_reference')}
 					</Button>
-					<Button
-						variant="outline-primary"
-						data-testid="results-sim-reference-delete"
-						onClick={onClearReference}
-						{...tooltipAnchorProps(tooltipId, i18n.t('sidebar.results.reference.remove_reference'))}>
-						<Icon name="xmark" style="base" />
-						{i18n.t('sidebar.results.reference.unset')}
-					</Button>
-				</ButtonGroup>
+				)}
 				{onOpenBreakdown && (
 					<Button variant="link" size="sm" data-testid="results-open-breakdown" onClick={onOpenBreakdown}>
 						{i18n.t('results_tab.title')}

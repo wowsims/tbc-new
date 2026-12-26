@@ -2,7 +2,6 @@ import { BooleanPicker, type BooleanPickerProps } from '@ui-kit/BooleanPicker';
 import { ChoiceField, type ChoiceFieldProps } from '@ui-kit/ChoiceField';
 import type { ResolvedIcon } from '@ui-kit/Field/types';
 import { type IconEnumOption, IconEnumPicker } from '@ui-kit/IconEnumPicker';
-import { IconPicker } from '@ui-kit/IconPicker';
 import type { EnumValueConfig } from '@ui-kit/MultiComboBox';
 import { NumberField, type NumberFieldProps } from '@ui-kit/TextField';
 import { useState } from 'react';
@@ -14,17 +13,6 @@ export const storyIcon = (file: string, name: string, kind: 'spell' | 'item', id
 	name,
 	href: `https://www.wowhead.com/tbc/${kind}=${id}`,
 });
-
-export interface StoryIconToggleProps {
-	icon: ResolvedIcon;
-	initial?: number;
-	states?: number;
-}
-
-export const StoryIconToggle = ({ icon, initial = 0, states = 2 }: StoryIconToggleProps) => {
-	const [value, setValue] = useState(initial);
-	return <IconPicker states={states} icon={icon} value={value} onChange={setValue} />;
-};
 
 export interface StoryIconEnumProps {
 	options: Array<IconEnumOption<number>>;

@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { PlayerSpecs } from '../player/specs';
 import type { Env } from '../state/env';
 import { SETTINGS_STORAGE_SUFFIX } from '../state/persistence';
-import { SAVED_GEAR_STORAGE_KEY, SAVED_SETTINGS_STORAGE_KEY, specStorageKey } from '../state/storage_keys';
+import { SAVED_CHARACTER_STORAGE_KEY, SAVED_GEAR_STORAGE_KEY, SAVED_SETTINGS_STORAGE_KEY, specStorageKey } from '../state/storage_keys';
 import { BULK_SETTINGS_STORAGE_KEY } from './bulk_settings';
 import { storedItems } from './stored_items';
 
@@ -42,6 +42,16 @@ describe('storedItems', () => {
 		});
 
 		expect(idsOf(env)).toEqual([1, 2, 3, 4]);
+	});
+
+	it('names the swapped items of the saved characters', () => {
+		const env = envWith({
+			[specStorageKey(warrior, SAVED_CHARACTER_STORAGE_KEY)]: JSON.stringify({
+				Swap: SavedSettings.toJson(SavedSettings.create({ itemSwap: swap(3) })),
+			}),
+		});
+
+		expect(idsOf(env)).toEqual([3]);
 	});
 
 	it('leaves out what another spec stored', () => {

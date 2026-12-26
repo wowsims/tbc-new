@@ -1,10 +1,12 @@
 import { Select } from '@base-ui/react/select';
 import { Field, hasFieldFrame, useControlSize } from '@ui-kit/Field';
 import { FieldContext } from '@ui-kit/Field/context/FieldContext';
+import { GameAnchor } from '@ui-kit/GameAnchor';
 import { usePortalContainer } from '@ui-kit/hooks/usePortalContainer';
 import clsx from 'clsx';
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
+import { WOWHEAD_ANCHOR_PROPS } from '../utils/wowhead';
 import { ChoiceMenu } from './ChoiceMenu';
 import { OptionContent } from './OptionContent';
 import { OptionTooltip } from './OptionTooltip';
@@ -30,6 +32,7 @@ export const ChoiceField = <V,>({
 	placeholder,
 	renderValue,
 	renderOptionTooltip,
+	footer,
 	ariaLabel,
 	'aria-describedby': describedBy,
 	side,
@@ -60,6 +63,11 @@ export const ChoiceField = <V,>({
 	const selectedIndex = flat.findIndex(option => equals(option.value, value));
 	const selected: ChoiceOption<V> | undefined = flat[selectedIndex];
 	const select = (index: number) => onChange(flat[index].value);
+	// As its list gets shorter, the select writes the option it mounted with back, before this effect runs.
+	const listed = useRef(flat.length);
+	useLayoutEffect(() => {
+		listed.current = flat.length;
+	}, [flat.length]);
 	// Without a placeholder, the select look shows its first option while nothing matches. Nothing is written back.
 	const shown = selected ?? (variant === 'select' && placeholder === undefined ? flat[0] : undefined);
 
@@ -90,13 +98,14 @@ export const ChoiceField = <V,>({
 				triggerProps={triggerProps}
 				tooltipId={tooltipId}
 				renderOptionTooltip={renderOptionTooltip}
+				footer={footer}
 				side={side}
 				positionMethod={positionMethod}
 			/>
 		) : (
 			<Select.Root<number>
 				value={selectedIndex === -1 ? null : selectedIndex}
-				onValueChange={index => index !== null && select(index)}
+				onValueChange={index => index !== null && listed.current === flat.length && select(index)}
 				open={open}
 				onOpenChange={setOpen}
 				disabled={disabled}
@@ -115,18 +124,21 @@ export const ChoiceField = <V,>({
 							sideOffset={2}
 							className="ui-menu-positioner"
 							data-testid="choice-field-positioner">
-							<Select.Popup className="ui-popup-surface ui-menu">
+							{/* A footer takes its height from the list's, so a long list scrolls above it. */}
+							<Select.Popup className={clsx('ui-popup-surface ui-menu', footer && 'flex max-h-(--available-height) flex-col')}>
 								<Select.List className="ui-choice-field-list">
 									{flat.map((option, index) => (
 										<Select.Item
 											key={index}
 											value={index}
+											render={option.href ? <GameAnchor href={option.href} navigate={false} {...WOWHEAD_ANCHOR_PROPS} /> : undefined}
 											className={clsx('ui-menu-item', 'ui-menu-item-row', 'ui-choice-field-option', option.className)}
 											{...optionAnchorProps(tooltipId, option, renderOptionTooltip ? index : undefined)}>
 											<OptionContent option={option} />
 										</Select.Item>
 									))}
 								</Select.List>
+								{footer}
 							</Select.Popup>
 						</Select.Positioner>
 					</Select.Portal>

@@ -64,10 +64,9 @@ export const ItemSwapPicker = <SpecType extends Spec>({ itemSlots, note, childre
 	const enableConfig = useMemo(
 		(): BooleanPickerConfig<Player<SpecType>> => ({
 			id: 'enable-item-swap',
-			reverse: true,
 			label: i18n.t('settings_tab.other.enable_item_swap.label'),
 			labelTooltip: <LocaleHtml html={i18n.t('settings_tab.other.enable_item_swap.tooltip')} />,
-			layout: 'split',
+			layout: 'inline',
 			storeField: 'itemSwap',
 			getValue: (subject: Player<SpecType>) => subject.itemSwapSettings.getEnableItemSwap(),
 			setValue: (subject: Player<SpecType>, newValue: boolean) => subject.itemSwapSettings.setEnableItemSwap(newValue),

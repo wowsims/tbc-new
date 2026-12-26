@@ -8,7 +8,7 @@ import { LocaleHtml as LocaleHtmlContent } from './LocaleHtml';
 import { Tooltip, type TooltipPlace } from './Tooltip';
 import { tooltipAnchorProps } from './utils';
 
-const PLACES: Array<TooltipPlace> = ['top', 'right', 'bottom', 'left'];
+const PLACES: Array<TooltipPlace> = ['top', 'right', 'bottom', 'bottom-end', 'left'];
 const PADDINGS = [true, false];
 
 const ANCHOR = 'border border-primary px-4 py-2 text-white';
@@ -49,7 +49,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Places: Story = {
 	render: args => (
-		<div className="grid grid-cols-4 gap-24 p-24">
+		<div className="grid grid-cols-5 gap-24 p-24">
 			{PADDINGS.flatMap(padded =>
 				PLACES.map(place => {
 					const id = `tooltip-story-${place}-${padded ? 'padded' : 'unpadded'}`;

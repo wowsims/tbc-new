@@ -1,6 +1,6 @@
 import { createLink } from '@features/import-export/exporters/link';
 import { ConsumesPicker } from '@features/settings/components/ConsumesPicker';
-import { StatOptionIcons } from '@features/settings/components/StatOptionIcons';
+import { StatOptionRows } from '@features/settings/components/OptionRows/StatOptionRows';
 import { BUFFS_CONFIG, PARTY_BUFFS_CONFIG, PowerWordFortitude } from '@features/settings/model/buffs_debuffs';
 import { relevantStatOptions, statOptionScope } from '@features/settings/model/stat_options';
 import { shownStats } from '@features/stat-filters/model/stat_filters';
@@ -12,7 +12,7 @@ import { ActionId } from '@sim/proto/action_id';
 import { LinkImportPrompt } from '@sim/state/link_import_prompt';
 import { getEnumValues } from '@sim/utils/collections';
 import { renderWithHost } from '@testing/react';
-import { filled } from '@testing/sim/hooks';
+import { fillNames } from '@testing/sim/hooks';
 import { makeIndividualSim, serveDatabase } from '@testing/sim/individual_sim';
 import { memoryEnv } from '@testing/sim/memory_env';
 import { acceptAll, loadSettings, selectionOf, STORAGE_KEY } from '@testing/sim/stat_filters';
@@ -59,12 +59,10 @@ describe('a shared build', () => {
 		const shown = new Set(buffStats.map(stat => stat.getStat()));
 		expect(shown.has(Stat.StatStamina)).toBe(false);
 
-		vi.spyOn(ActionId.prototype, 'fill').mockImplementation(function (this: ActionId) {
-			return Promise.resolve(filled(this, String(this.spellId || this.itemId), 'icon.jpg'));
-		});
+		fillNames();
 		const { container } = renderWithHost(
 			<>
-				<StatOptionIcons options={relevantStatOptions(BUFFS_CONFIG, warrior, shown)} />
+				<StatOptionRows options={relevantStatOptions(BUFFS_CONFIG, warrior, shown)} />
 				<ConsumesPicker />
 			</>,
 			viewer.host as unknown as Record<string, unknown>,

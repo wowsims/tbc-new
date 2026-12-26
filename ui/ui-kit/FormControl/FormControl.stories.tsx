@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { Button } from '@ui-kit/Button';
+import { ChoiceField } from '@ui-kit/ChoiceField';
 import { Fragment } from 'react';
 
 import * as FormControl from './index';
@@ -34,6 +36,31 @@ export const TextArea: Story = {
 			<FormControl.FieldLabel htmlFor={id}>Import</FormControl.FieldLabel>
 			<FormControl.TextArea id={id} disabled={disabled} rows={4} defaultValue='{"gear":{"items":[]}}' />
 		</>
+	),
+};
+/** The box of `ChoiceField`'s select around controls of the caller's own, here a switch, beside a select of each size. */
+export const ControlBox: Story = {
+	render: ({ disabled }) => (
+		<div className="grid grid-cols-2 gap-2">
+			{(['xs', 'sm', 'md'] as const).map(size => (
+				<Fragment key={size}>
+					<FormControl.ControlBox size={size}>
+						<Button variant="unstyled" role="switch" aria-checked disabled={disabled} className="grow truncate">
+							Windfury Totem ({size})
+						</Button>
+						<span className="text-muted">+20% Attack Power</span>
+					</FormControl.ControlBox>
+					<ChoiceField
+						size={size}
+						ariaLabel={`Select ${size}`}
+						options={[{ value: 0, label: 'Grace of Air Totem' }]}
+						value={0}
+						disabled={disabled}
+						onChange={() => {}}
+					/>
+				</Fragment>
+			))}
+		</div>
 	),
 };
 export const FieldLabel: Story = {

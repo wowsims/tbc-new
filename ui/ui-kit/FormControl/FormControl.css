@@ -1,6 +1,7 @@
 @layer components {
 	.ui-input,
 	.ui-choice-field-trigger,
+	.ui-control-box,
 	.ui-button,
 	.ui-multi-combo-box-field,
 	.ui-boolean-picker-input {
@@ -42,6 +43,31 @@
 		&[aria-invalid='true'],
 		&[aria-invalid='true']:focus {
 			@apply border-danger;
+		}
+	}
+
+	.ui-choice-field-trigger[data-variant='select'],
+	.ui-control-box {
+		@apply h-(--control-height) w-full max-w-full min-w-28 overflow-hidden rounded-none border border-surface-border bg-surface px-(--control-padding-x) py-(--control-padding-y) text-left text-(length:--control-font-size) leading-normal whitespace-nowrap text-foreground transition-colors duration-150 ease-in-out;
+		contain: inline-size;
+		--control-font-size: var(--control-input-font-size);
+
+		&:focus-visible,
+		&:has(> :focus-visible) {
+			@apply border-input-focus-border shadow-focus-input outline-none;
+		}
+
+		&:disabled,
+		&:has(> :disabled) {
+			@apply bg-input-disabled opacity-100;
+		}
+	}
+
+	.ui-control-box {
+		@apply flex items-center gap-2;
+
+		> :focus-visible {
+			@apply outline-none;
 		}
 	}
 

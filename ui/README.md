@@ -23,9 +23,9 @@ ui/
   features/inputs/   the binding layer between the store and ui-kit's controlled pickers:
                      input.ts (InputConfig, StoreBinding, InputFrame), hooks/ (useInput,
                      useConnectedField, useHideZeroRestore, useListItems), components/Connected*/
-                     (one adapter per kit picker, plus ConnectedInput and ConnectedIconInput),
-                     configs.ts (the Connected* config types in one barrel), input_helpers.ts,
-                     icon_inputs.ts, list_ids.ts
+                     (one adapter per kit picker, plus ConnectedInput),
+                     configs.ts (the picker config types in one barrel), icon_picker_config.ts,
+                     icon_enum_picker_config.ts, input_helpers.ts, icon_inputs.ts, list_ids.ts
   features/<name>/   one folder per capability: model/ (DOM-free, lint-enforced) +
                      components/ (React, one folder per component) + hooks/ + utils/ (feature
                      helpers that are neither a component nor DOM-free): apl, bulk,
@@ -214,7 +214,7 @@ explicit type argument so `Player<Spec.SpecX>` callbacks keep their narrow type.
 
 ### Custom settings sections
 
-A custom section is data, never DOM. A spec that needs an extra block on the settings tab
+A custom section is data, never DOM. A spec that needs an extra block in the Settings tab's Character group
 declares it as a `CustomSection` in `sections`, and `app/tabs/SettingsTabBody.tsx` renders each
 one through `<CustomSection>` (`@features/settings`) -- the same `ContentBlock` + picker path the
 standard sections use:
@@ -225,15 +225,14 @@ sections: [{
     title: 'Totems',
     tooltip: '…',                                    // optional — header tooltip button
     className: 'my-custom-section',                   // extra utility classes on the block
-    iconGroupClassName: 'totem-dropdowns-container', // layout hook for the icon row
     iconInputs: [ … ],                               // same configs as `playerIconInputs`
     inputs: [ … ],                                   // same configs as `otherInputs.inputs`
     when: player => …,                               // optional — hides the section, like `showWhen`
 }],
 ```
 
-`iconInputs` render in an `IconRow` above `inputs`, with `iconGroupClassName` on the row, and each
-config in `inputs` renders as a `ConnectedInput` with `layout: 'inline'`.
+`iconInputs` render above `inputs`: the ones with several choices as labelled fields, the on/off ones as
+rows (`features/settings/components/OptionRows/`). The `inputs` render as `ConnectedInput`s, two to a line.
 `when` is re-evaluated on `subscribePlayerChange`. `sections` is the only shape; the older
 `customSections` (an array of functions returning a `ContentBlock`) has been deleted.
 

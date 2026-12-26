@@ -38,6 +38,8 @@
 	--spacing-sim-dock-nav: --spacing(12);
 
 	--grid-template-columns-auto-fit-220: repeat(auto-fit, minmax(var(--container-tile), 1fr));
+	/* Blocks side by side only while each holds two option rows to a line (OptionGrid). */
+	--grid-template-columns-option-blocks: repeat(auto-fit, minmax(min(100%, 33rem), 1fr));
 	--grid-template-columns-single: auto;
 	--grid-template-columns-settings: 2fr 2fr 3fr;
 

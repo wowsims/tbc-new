@@ -3,10 +3,11 @@ import { EquipmentSpec, ItemSpec } from '@generated/proto/common';
 import type { PlayerSpec } from '../player/player_spec';
 import type { Env } from '../state/env';
 import { SETTINGS_STORAGE_SUFFIX } from '../state/persistence';
-import { SAVED_GEAR_STORAGE_KEY, SAVED_SETTINGS_STORAGE_KEY, specStorageKey } from '../state/storage_keys';
+import { SAVED_CHARACTER_STORAGE_KEY, SAVED_GEAR_STORAGE_KEY, SAVED_SETTINGS_STORAGE_KEY, specStorageKey } from '../state/storage_keys';
 import { BULK_SETTINGS_STORAGE_KEY } from './bulk_settings';
 
-const KEYS_WITH_ITEMS = [SETTINGS_STORAGE_SUFFIX, SAVED_GEAR_STORAGE_KEY, SAVED_SETTINGS_STORAGE_KEY, BULK_SETTINGS_STORAGE_KEY];
+// The old settings list too: its entries go into the character list after this is read.
+const KEYS_WITH_ITEMS = [SETTINGS_STORAGE_SUFFIX, SAVED_GEAR_STORAGE_KEY, SAVED_CHARACTER_STORAGE_KEY, SAVED_SETTINGS_STORAGE_KEY, BULK_SETTINGS_STORAGE_KEY];
 
 const itemIds = (value: unknown): number[] => {
 	if (value === null || typeof value !== 'object') return [];

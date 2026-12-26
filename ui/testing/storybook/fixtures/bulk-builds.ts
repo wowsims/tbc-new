@@ -3,8 +3,9 @@ import type { BulkBundleDialogViewProps } from '@features/bulk/components/BulkBu
 import type { BulkBundleListProps } from '@features/bulk/components/BulkBundleList';
 import type { BulkCheckRow } from '@features/bulk/components/BulkCheckList';
 import type { EncounterListViewProps } from '@features/bulk/components/EncounterList';
-import { bundlePartLabel } from '@features/bulk/model/builds/bundles';
+import { bundleLabel, bundlePartLabel } from '@features/bulk/model/builds/bundles';
 import type { SavedRef } from '@features/bulk/model/builds/saved_refs';
+import { groupRecord } from '@features/settings/model/settings_groups';
 import i18n from '@i18n/config';
 import { fn } from 'storybook/test';
 
@@ -53,7 +54,14 @@ export const NAMED_BUNDLE = 'Arms raid';
 /** The last row's name: it has the first row's parts, so it is the same as that one too. */
 export const NAMED_DUPLICATE_BUNDLE = 'Fury again';
 
-const FURY_PARTS = { gear: 'Pre-BiS (Fury)', talents: 'Fury', rotation: 'Fury APL', settings: 'Pre-BiS - Fury' };
+const FURY_PARTS = {
+	gear: 'Pre-BiS (Fury)',
+	talents: 'Fury',
+	rotation: 'Fury APL',
+	character: 'Pre-BiS - Fury',
+	consumables: 'Pre-BiS - Fury',
+	buffs: 'Pre-BiS - Fury',
+};
 
 /** The name of a bundle with a missing part, whose row offers Fix. */
 export const BROKEN_BUNDLE = 'Orc Arms';
@@ -84,7 +92,14 @@ export const bundleListProps = (overrides: Partial<BulkBundleListProps> = {}): B
 			key: '1',
 			label: NAMED_BUNDLE,
 			checked: true,
-			parts: { gear: 'Pre-BiS (Arms)', talents: 'Arms', rotation: 'Arms APL', settings: 'Pre-BiS - Arms' },
+			parts: {
+				gear: 'Pre-BiS (Arms)',
+				talents: 'Arms',
+				rotation: 'Arms APL',
+				character: 'Pre-BiS - Arms',
+				consumables: i18n.t('bulk_tab.results.current_settings'),
+				buffs: i18n.t('bulk_tab.results.current_settings'),
+			},
 		},
 		{ key: '2', label: DUPLICATE_BUNDLE, checked: true, disabledReason: i18n.t('bulk_tab.builds.bundles.duplicate', { bundle: FURY_BUNDLE }) },
 		{
@@ -121,10 +136,22 @@ const PICKER_OPTIONS: Record<BulkBundleDialogViewProps['pickers'][number]['id'],
 		{ value: ref('Arms APL', true), label: 'Arms APL' },
 		{ value: ref('My Fury APL'), label: 'My Fury APL' },
 	],
-	settings: [
+	character: [
 		{ value: CURRENT, label: i18n.t('bulk_tab.results.current_settings') },
 		{ value: ref('Pre-BiS - Fury', true), label: 'Pre-BiS - Fury' },
 		{ value: ref('Pre-BiS - Arms', true), label: 'Pre-BiS - Arms' },
+	],
+	consumables: [
+		{ value: CURRENT, label: i18n.t('bulk_tab.results.current_settings') },
+		{ value: ref('Pre-BiS - Fury', true), label: 'Pre-BiS - Fury' },
+		{ value: ref('Pre-BiS - Arms', true), label: 'Pre-BiS - Arms' },
+		{ value: ref('Cheap farm'), label: 'Cheap farm' },
+	],
+	buffs: [
+		{ value: CURRENT, label: i18n.t('bulk_tab.results.current_settings') },
+		{ value: ref('Pre-BiS - Fury', true), label: 'Pre-BiS - Fury' },
+		{ value: ref('Pre-BiS - Arms', true), label: 'Pre-BiS - Arms' },
+		{ value: ref('Full raid'), label: 'Full raid' },
 	],
 };
 
@@ -174,13 +201,22 @@ export const bundleDialogProps = ({
 			};
 		}
 	}
+	const labelOf = (id: keyof typeof PICKER_OPTIONS) => {
+		const picker = pickers.find(item => item.id === id)!;
+		return picker.options.find(option => option.value === picker.value)?.label ?? picker.value.name;
+	};
 	return {
 		open: true,
 		onOpenChange: fn(),
 		title,
 		name: {
 			value: name,
-			placeholder: pickers.map(picker => picker.options.find(option => option.value === picker.value)?.label ?? picker.value.name).join(' · '),
+			placeholder: bundleLabel({
+				gear: labelOf('gearSet'),
+				talents: labelOf('talents'),
+				rotation: labelOf('rotation'),
+				...groupRecord(labelOf),
+			}),
 			taken,
 			onChange: fn(),
 		},
