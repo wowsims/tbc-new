@@ -3,6 +3,7 @@ import type { UIEnchant as Enchant, UIGem as Gem, UIItem as Item } from '@genera
 import i18n from '@i18n/config';
 import { SortDirection } from '@sim/constants/other';
 import { useSimHost } from '@sim/context/SimHostContext';
+import { useEncounterMobTypes } from '@sim/hooks/useEncounterStore';
 import { usePlayerStore } from '@sim/hooks/usePlayerStore';
 import { useSimStore } from '@sim/hooks/useSimStore';
 import { useStoreSubscribe } from '@sim/hooks/useStoreSubscribe';
@@ -157,6 +158,7 @@ export const ItemList = ({ tab, slot, itemSlots, equippedItem }: ItemListProps) 
 	const race = usePlayerStore('race');
 	const faction = player.getFaction();
 	const showEPValues = useUiStore('showEPValues');
+	const mobTypes = useEncounterMobTypes();
 
 	const isFavourited = useCallback((row: ItemDataFields<ItemListType>) => isItemFavourited(filters, label, row), [filters, label]);
 
@@ -190,7 +192,8 @@ export const ItemList = ({ tab, slot, itemSlots, equippedItem }: ItemListProps) 
 		// `filters` is named here even though the body never reads it: the player's filter methods
 		// reach `sim.getFilters()` internally, so a filter change has to rebuild this. Deleting it
 		// leaves correctness resting on `isFavourited` happening to close over `filters` too. `race`
-		// is named for the same reason: the faction filter follows it.
+		// is named for the same reason: the faction filter follows it. So is `mobTypes`, which `computeEP`
+		// reads off the encounter.
 		// oxlint-disable-next-line react-hooks/exhaustive-deps
 	}, [
 		itemData,
@@ -209,6 +212,7 @@ export const ItemList = ({ tab, slot, itemSlots, equippedItem }: ItemListProps) 
 		isFavourited,
 		filters,
 		race,
+		mobTypes,
 	]);
 
 	const showEPOptions = slotSortsByEP(slot);

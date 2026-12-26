@@ -140,9 +140,9 @@ export class WorkerPool {
 	private readonly runningRequests = new Map<string, SimWorker>();
 	private replacedLast = false;
 
-	constructor(numWorkers: number) {
+	constructor(numWorkers: number, onWorkerCrash: () => void = noop) {
 		this.concurrencyPool = new WorkerPoolManager<SimWorker>({
-			create: i => new SimWorker(i, worker => this.onLoadFailure(worker)),
+			create: i => new SimWorker(i, worker => this.onLoadFailure(worker), onWorkerCrash),
 			getWorkAmount: worker => worker.getSimTaskWorkAmount(),
 			enable: worker => worker.enable(),
 			disable: worker => worker.disable(),
@@ -508,6 +508,7 @@ class SimWorker {
 	constructor(
 		id: number,
 		private readonly onLoadFailure: (worker: SimWorker) => boolean,
+		private readonly onCrash: () => void,
 	) {
 		this.workerId = id;
 		this.simTasksRunning = {};
@@ -617,6 +618,7 @@ class SimWorker {
 		this.taskIdsToPromiseFuncs = {};
 		for (const id of Object.keys(this.simTasksRunning)) delete this.simTasksRunning[id];
 		this.terminateWorker();
+		this.onCrash();
 		this.log(`Restarted: ${reason}`);
 		if (!this.shouldDestroy) this.setupWorker();
 		for (const [id, [, reject]] of waiting) {

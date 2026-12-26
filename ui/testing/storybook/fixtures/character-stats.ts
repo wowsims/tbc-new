@@ -41,7 +41,7 @@ export const CRIT_CAP_INFO = MeleeCritCapInfo.create({
 	suppression: 4.8,
 	remainingHit: 1.2,
 	remainingExpertise: 2.5,
-	critCap: 61.1,
+	critCap: 77.1,
 	delta: -8.4,
 });
 

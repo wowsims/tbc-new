@@ -83,7 +83,8 @@ recomputation re-trigger itself — a self-sustaining loop that looks like a per
 Four kinds of read. Picking the wrong one is the most common defect in this codebase — see the last
 section of this file. In order of preference:
 
-**`usePlayerStore('gear')`** (`ui/sim/hooks/usePlayerStore.ts`) for one player field. It is typed on
+**`usePlayerStore('gear')`** (`ui/sim/hooks/usePlayerStore.ts`) for one player field, and `useSimStore`,
+`useUiStore` and `useEncounterStore` beside it for the other slices. `usePlayerStore` is typed on
 `keyof Omit<PlayerSlice, 'v'>`, deliberately **not** on `PlayerField`. `PlayerSlice` holds the real
 values as stable references, and `patchKeyed` replaces one only on a real change, so Zustand's own
 identity check is the entire subscription: no counter, no snapshot cache, no read callback.

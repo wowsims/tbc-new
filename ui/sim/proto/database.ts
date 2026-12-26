@@ -55,19 +55,20 @@ export class Database {
 		return Database.loadPromise;
 	}
 
-	private static async fetchMain(): Promise<UIDatabase> {
+	private static async fetchMain(cache: RequestCache): Promise<UIDatabase> {
 		if (READ_JSON) {
-			const resp = await fetch(dbUrlJson);
+			const resp = await fetch(dbUrlJson, { cache });
 			return UIDatabase.fromJson(await resp.json());
 		}
-		const buf = await fetch(dbUrlBin).then(r => r.arrayBuffer());
+		const buf = await fetch(dbUrlBin, { cache }).then(r => r.arrayBuffer());
 		return UIDatabase.fromBinary(new Uint8Array(buf));
 	}
 
-	private static async loadWithRetry(load: () => Promise<UIDatabase>, attempts = 3, backoffMs = 250): Promise<UIDatabase> {
+	// The browser's cache can hold an older build's file, which this page may not read, so a retry skips it.
+	private static async loadWithRetry(load: (cache: RequestCache) => Promise<UIDatabase>, attempts = 3, backoffMs = 250): Promise<UIDatabase> {
 		for (let attempt = 1; ; attempt++) {
 			try {
-				return await load();
+				return await load(attempt > 1 ? 'reload' : 'default');
 			} catch (error) {
 				if (attempt >= attempts) throw error;
 				console.warn(`Database load attempt ${attempt} failed, retrying:`, error);
@@ -83,13 +84,13 @@ export class Database {
 		return Database.instance;
 	}
 
-	static async getLeftovers(): Promise<UIDatabase> {
+	private static async fetchLeftovers(cache: RequestCache): Promise<UIDatabase> {
 		if (READ_JSON) {
-			return fetch(leftoversUrlJson)
+			return fetch(leftoversUrlJson, { cache })
 				.then(response => response.json())
 				.then(json => UIDatabase.fromJson(json));
 		} else {
-			return fetch(leftoversUrlBin)
+			return fetch(leftoversUrlBin, { cache })
 				.then(response => response.arrayBuffer())
 				.then(buffer => UIDatabase.fromBinary(new Uint8Array(buffer)));
 		}
@@ -104,7 +105,7 @@ export class Database {
 
 		const shouldLoadLeftovers = equipment.items.some(item => item.id != 0 && !db.items.has(item.id));
 		if (shouldLoadLeftovers) {
-			const leftoverDb = await Database.loadWithRetry(Database.getLeftovers);
+			const leftoverDb = await Database.loadWithRetry(Database.fetchLeftovers);
 			db.loadProto(leftoverDb);
 			db.loadedLeftovers = true;
 		}
@@ -387,13 +388,13 @@ export class Database {
 		return db.spellIcons[spellId];
 	}
 
-	// Dedupes concurrent lookups for the same id. A request that comes back without an icon is
-	// dropped from the cache so a transient failure isn't remembered as "this id has no icon".
+	// Dedupes concurrent lookups for the same id. A failed request answers no id and
+	// is dropped from the cache, so it isn't remembered as "this id has no icon".
 	private static sharedIconRequest(cacheKey: string, makeRequest: () => Promise<IconData>): Promise<IconData> {
 		let request = iconRequestCache.get(cacheKey);
 		if (!request) {
 			request = makeRequest().then(data => {
-				if (!data.icon) iconRequestCache.delete(cacheKey);
+				if (!data.id) iconRequestCache.delete(cacheKey);
 				return data;
 			});
 			iconRequestCache.set(cacheKey, request);
@@ -411,6 +412,8 @@ export class Database {
 		const url = `https://nether.wowhead.com/${WOWHEAD_DOMAIN}/tooltip/${tooltipPostfix}/${id}?lvl=${CHARACTER_LEVEL}&dataEnv=${WOWHEAD_EXPANSION_ENV}`;
 		try {
 			const response = await fetch(url);
+			// Wowhead has no such spell or item.
+			if (response.status === 404) return IconData.create({ id });
 			const json = await response.json();
 			let rank = 0;
 			if (tooltipPostfix === 'spell') {

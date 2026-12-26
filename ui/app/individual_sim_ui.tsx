@@ -51,7 +51,7 @@ import { WorkerProgressCallback } from '@sim/workers/worker_pool';
 import { toastManager } from '@ui-kit/Toast';
 import { createElement } from 'react';
 
-import { reportSimCrash } from './crash_report';
+import { noticeRepeatedCrashes, reportSimCrash } from './crash_report';
 import { CrashReportOpener } from './crash_report_opener';
 import { updateIndividualProtoVersion } from './proto_version';
 import { PRESET_FILTER_STORAGE_KEY } from './storage_keys';
@@ -117,6 +117,7 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 		this.simDisabled = this.disabled || launchStatus === LaunchStatus.GearPlanner;
 
 		this.sim.crashEmitter.on((error: SimError) => this.handleCrash(error));
+		this.sim.workerCrashEmitter.on(noticeRepeatedCrashes());
 
 		this.player = player;
 		this.individualConfig = this.applyDefaultConfigOptions(config);

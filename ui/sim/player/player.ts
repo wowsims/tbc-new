@@ -19,6 +19,7 @@ import {
 	IndividualBuffs,
 	ItemRandomSuffix,
 	ItemSlot,
+	type MobTypeStats,
 	Profession,
 	PseudoStat,
 	Race,
@@ -59,6 +60,7 @@ import { simpleSpecRotationFromJson, specTypeFunctions, withSpec } from '../prot
 import type { ClassOptions, ClassSpecs, SpecClasses, SpecOptions, SpecRotation, SpecTalents, SpecTypeFunctions } from '../proto/spec_types';
 import { Stats, UnitStat } from '../proto/stats';
 import { ADAMANTITE_SHARPENING_STONE_ID, emptyUnitReference, getTalentTreePoints, newUnitReference, raceToFaction } from '../proto/utils';
+import { encounterMobTypes } from '../raid/encounter';
 import { MAX_PARTY_SIZE, Party } from '../raid/party';
 import { Raid } from '../raid/raid';
 import { usableOnUseIds } from '../settings/consumables';
@@ -67,6 +69,7 @@ import { imbuesPerWeaponSet } from '../settings/imbue_migration';
 import { ItemSwapSettings } from '../settings/item_swap_settings';
 import { migrateConsumes, orderedExtraIds } from '../settings/migrate_consumes';
 import { shamanImbue } from '../settings/shaman_imbue';
+import { SLAYER_ENCHANT_STATS } from '../settings/slayer_enchants';
 import { Sim, type StatWeightsOptions } from '../sim';
 import { batch } from '../state/batch';
 import { deleteKeyed, patchKeyed, PLAYER_FIELDS, PlayerField, PlayerSlice, seedKeyed, zeroVersions } from '../state/sim_store';
@@ -910,6 +913,10 @@ export class Player<SpecType extends Spec> {
 		return this.slice().currentStats.meleeCritCap;
 	}
 
+	getOffHandMeleeCritCapInfo(): MeleeCritCapInfo | undefined {
+		return this.slice().currentStats.offHandMeleeCritCap;
+	}
+
 	// In-place rotation mutation with a single change event — the write path for
 	// the APL editor's per-field edits.
 	modifyAplRotation(modify: (rotation: APLRotation) => void) {
@@ -1196,7 +1203,17 @@ export class Player<SpecType extends Spec> {
 			ep = this.computeStatsEP(new Stats(enchant.stats));
 			this.enchantEPCache.set(enchant.effectId, ep);
 		}
-		return ep + enchant.weaponDamage * epPerWeaponDamage;
+		const slayer = SLAYER_ENCHANT_STATS.get(enchant.effectId);
+		return ep + enchant.weaponDamage * epPerWeaponDamage + (slayer ? this.computeVersusEP([slayer]) : 0);
+	}
+
+	// What the stats against the mob type of any target are worth, in full. With targets of several, the best one counts.
+	private computeVersusEP(mobTypeStats: Array<MobTypeStats>): number {
+		const mobTypes = mobTypeStats.length ? encounterMobTypes(this.sim.store.getState().encounter) : [];
+		const versusEPs = mobTypeStats
+			.filter(entry => entry.mobTypes.some(mobType => mobTypes.includes(mobType)))
+			.map(entry => this.computeStatsEP(Stats.fromMap(entry.stats)));
+		return versusEPs.length ? Math.max(...versusEPs) : 0;
 	}
 
 	// What a point of damage on each hit of the slot's weapon is worth. A little high for a hunter's scope, which Steady
@@ -1222,7 +1239,8 @@ export class Player<SpecType extends Spec> {
 	computeItemEP(item: Item, slot: ItemSlot): number {
 		if (item == null) return 0;
 
-		const cacheKey = `${item.id}-${JSON.stringify(this.getEpWeights())}`;
+		const versusEP = this.computeVersusEP(item.scalingOptions[0]?.mobTypeStats ?? []);
+		const cacheKey = `${item.id}-${versusEP}-${JSON.stringify(this.getEpWeights())}`;
 
 		const cached = this.itemEPCache[slot].get(cacheKey);
 		if (cached !== undefined) return cached;
@@ -1237,7 +1255,7 @@ export class Player<SpecType extends Spec> {
 			maxSuffixEP = (Math.max(...suffixEPs) * equippedItem.item.randPropPoints) / 10000;
 		}
 
-		let ep = itemStats.computeEP(this.getEpWeights()) + maxSuffixEP;
+		let ep = itemStats.computeEP(this.getEpWeights()) + maxSuffixEP + versusEP;
 
 		// unique items are slightly worse than non-unique because you can have only one.
 		if (item.unique) {

@@ -338,6 +338,14 @@
 			"message": "You can download our local sim to speed up your simulations significantly?",
 			"download_button": "Download"
 		},
+		"worker_crashes": {
+			"title": "The sim keeps crashing",
+			"message": "The sim engine crashed several times on this page. This may come from your computer, such as an unstable processor or too little memory. A lower number for \"{{option}}\" in the options may help."
+		},
+		"missing_page_file": {
+			"message": "A part of the sim failed to load. Reload the page to try again.",
+			"reload_button": "Reload"
+		},
 		"crash_modal": {
 			"title": "Extra Crash Information",
 			"header": "Please append the following complete link to the issue you just created. This will simplify debugging the issue."
@@ -3728,7 +3736,11 @@
 				"defense": "Defense",
 				"resistance": "Resistances"
 			},
-			"melee_crit_cap": "Melee Crit Cap",
+			"hands": {
+				"main": "MH",
+				"off": "OH"
+			},
+			"melee_crit_cap": "White hit crit cap",
 			"tooltip": {
 				"base": "Base:",
 				"gear": "Gear:",
@@ -3748,15 +3760,22 @@
 				"eWS": "eWS:"
 			},
 			"attack_table": {
-				"glancing": "Glancing:",
-				"suppression": "Suppression:",
-				"to_hit_cap": "To Hit Cap:",
-				"to_exp_cap": "To Exp Cap:",
-				"block": "Block:",
-				"spec_offsets": "Spec Offsets:",
-				"final_crit_cap": "Final Crit Cap:",
-				"can_raise_by": "Can Raise By:",
-				"heroic_strike_queued": "Assumes Heroic Strike queued: no dual-wield miss"
+				"description": "Crit above this cap does nothing for {{hand}} white hits. Abilities are not affected.",
+				"over_cap": "{{amount}} of your crit does nothing for {{hand}} white hits. Abilities are unaffected and still gain from your crit.",
+				"main_hand": "main hand",
+				"off_hand": "off hand",
+				"both_hands": "main and off hand",
+				"white_hits": "White hits",
+				"glancing": "Glancing",
+				"miss": "Miss",
+				"dodge_parry": "Dodge and parry",
+				"block": "Block",
+				"proc_crit": "Crit not on the sheet",
+				"suppression": "Suppression",
+				"cap": "Cap",
+				"your_crit": "Your crit",
+				"can_raise_by": "Hit and expertise raise this cap, by up to {{amount}}.",
+				"heroic_strike_queued": "Assumes Heroic Strike queued: no dual-wield miss."
 			},
 			"crit_cap": {
 				"exact": "Exact",

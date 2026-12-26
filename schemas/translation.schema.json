@@ -1211,6 +1211,32 @@
 					"additionalProperties": false,
 					"required": ["title", "message", "download_button"]
 				},
+				"worker_crashes": {
+					"type": "object",
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"message": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["title", "message"]
+				},
+				"missing_page_file": {
+					"type": "object",
+					"properties": {
+						"message": {
+							"type": "string"
+						},
+						"reload_button": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["message", "reload_button"]
+				},
 				"crash_modal": {
 					"type": "object",
 					"properties": {
@@ -1298,6 +1324,8 @@
 				"basic_bis_disclaimer",
 				"healing_sim_disclaimer",
 				"notice_native_download",
+				"worker_crashes",
+				"missing_page_file",
 				"crash_modal",
 				"unlaunched",
 				"notifications",
@@ -13277,6 +13305,19 @@
 							"additionalProperties": false,
 							"required": ["attributes", "physical", "spell", "defense", "resistance"]
 						},
+						"hands": {
+							"type": "object",
+							"properties": {
+								"main": {
+									"type": "string"
+								},
+								"off": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["main", "off"]
+						},
 						"melee_crit_cap": {
 							"type": "string"
 						},
@@ -13355,25 +13396,46 @@
 						"attack_table": {
 							"type": "object",
 							"properties": {
+								"description": {
+									"type": "string"
+								},
+								"over_cap": {
+									"type": "string"
+								},
+								"main_hand": {
+									"type": "string"
+								},
+								"off_hand": {
+									"type": "string"
+								},
+								"both_hands": {
+									"type": "string"
+								},
+								"white_hits": {
+									"type": "string"
+								},
 								"glancing": {
 									"type": "string"
 								},
-								"suppression": {
+								"miss": {
 									"type": "string"
 								},
-								"to_hit_cap": {
-									"type": "string"
-								},
-								"to_exp_cap": {
+								"dodge_parry": {
 									"type": "string"
 								},
 								"block": {
 									"type": "string"
 								},
-								"spec_offsets": {
+								"proc_crit": {
 									"type": "string"
 								},
-								"final_crit_cap": {
+								"suppression": {
+									"type": "string"
+								},
+								"cap": {
+									"type": "string"
+								},
+								"your_crit": {
 									"type": "string"
 								},
 								"can_raise_by": {
@@ -13385,13 +13447,20 @@
 							},
 							"additionalProperties": false,
 							"required": [
+								"description",
+								"over_cap",
+								"main_hand",
+								"off_hand",
+								"both_hands",
+								"white_hits",
 								"glancing",
-								"suppression",
-								"to_hit_cap",
-								"to_exp_cap",
+								"miss",
+								"dodge_parry",
 								"block",
-								"spec_offsets",
-								"final_crit_cap",
+								"proc_crit",
+								"suppression",
+								"cap",
+								"your_crit",
 								"can_raise_by",
 								"heroic_strike_queued"
 							]
@@ -13562,6 +13631,7 @@
 					"required": [
 						"title",
 						"groups",
+						"hands",
 						"melee_crit_cap",
 						"tooltip",
 						"attack_table",

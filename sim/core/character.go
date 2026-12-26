@@ -489,7 +489,10 @@ func (character *Character) FillPlayerStats(playerStats *proto.PlayerStats, debu
 	}
 	playerStats.MobTypeBonuses = character.mobTypeBonusesProto()
 	playerStats.VersusEffects = character.versusEffectsProto()
-	playerStats.MeleeCritCap = character.meleeCritCapProto(debuffs)
+	playerStats.MeleeCritCap = character.meleeCritCapProto(character.AutoAttacks.MHAuto(), debuffs)
+	if character.AutoAttacks.IsDualWielding {
+		playerStats.OffHandMeleeCritCap = character.meleeCritCapProto(character.AutoAttacks.OHAuto(), debuffs)
+	}
 
 	character.clearBuildPhaseAuras(CharacterBuildPhaseAll)
 	playerStats.Sets = character.GetActiveSetBonusNames()
