@@ -45,20 +45,22 @@ func TestMeleeCritCapOfTheP1Rogue(t *testing.T) {
 func TestMeleeCritCapOfEachHand(t *testing.T) {
 	const latros, slicer, shanker = 28189, 28295, 28312 // Latro's Shifting Sword, Gladiator's Slicer and Shanker
 	for _, tc := range []struct {
-		name    string
-		offHand int32
-		lowerBy float64
+		name     string
+		mainHand int32
+		offHand  int32
+		lowerBy  float64
 	}{
-		{"a sword in each hand", slicer, 0},
-		{"a dagger in the off hand", shanker, 1.25},
-		{"no off hand", 0, 0},
+		{"a sword in each hand", latros, slicer, 0},
+		{"a dagger in the off hand", latros, shanker, 1.25},
+		{"a dagger in the main hand", shanker, latros, -1.25},
+		{"no off hand", latros, 0, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
 			for slot := range items {
 				items[slot] = &proto.ItemSpec{}
 			}
-			items[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: latros}
+			items[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: tc.mainHand}
 			items[proto.ItemSlot_ItemSlotOffHand] = &proto.ItemSpec{Id: tc.offHand}
 			player := &proto.Player{Class: proto.Class_ClassRogue, Race: proto.Race_RaceHuman, Spec: DefaultOptions, TalentsString: DefaultTalents,
 				Equipment: &proto.EquipmentSpec{Items: items}, Rotation: &proto.APLRotation{}}

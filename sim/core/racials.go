@@ -386,7 +386,7 @@ func applyWeaponSpecialization(character *Character, label string, spellID int32
 	aura := character.RegisterAura(Aura{
 		Label:      label,
 		ActionID:   ActionID{SpellID: spellID},
-		BuildPhase: Ternary(mask.Matches(ProcMaskMeleeMH), CharacterBuildPhaseBase, CharacterBuildPhaseNone),
+		BuildPhase: Ternary(*mask != ProcMaskUnknown, CharacterBuildPhaseBase, CharacterBuildPhaseNone),
 		Duration:   NeverExpires,
 
 		OnReset: func(aura *Aura, sim *Simulation) {
