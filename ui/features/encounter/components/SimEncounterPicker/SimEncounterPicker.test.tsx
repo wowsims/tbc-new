@@ -1,6 +1,6 @@
 import { APLRotation } from '@generated/proto/apl';
-import { Encounter, HealingModel, Spec, Target } from '@generated/proto/common';
-import { SavedEncounter } from '@generated/proto/ui';
+import { Encounter, HealingModel, PresetEncounter, Spec, Target } from '@generated/proto/common';
+import { SavedEncounter, UIDatabase } from '@generated/proto/ui';
 import i18n from '@i18n/config';
 import { renderWithHost } from '@testing/react';
 import { chipNamed } from '@testing/saved_panel';
@@ -21,8 +21,13 @@ const STORAGE_KEY = 'sim-encounter-saved';
 const encounter = (duration: number, targets = 1) =>
 	Encounter.create({ duration, durationVariation: 5, targets: Array.from({ length: targets }, () => Target.create({ level: 73 })) });
 
+const BOSS = PresetEncounter.create({
+	path: 'Raid/Boss',
+	targets: [{ path: 'Raid/Boss', target: Target.create({ level: 73 }) }],
+});
+
 beforeAll(() => {
-	serveDatabase();
+	serveDatabase(UIDatabase.create({ encounters: [BOSS] }));
 	i18n.addResourceBundle('en', 'translation', english, true, true);
 });
 afterAll(() => {
@@ -117,5 +122,41 @@ describe('SimEncounterPicker', () => {
 
 		expect(sim.encounter.getDuration()).toBe(300);
 		expect(sim.raid.getPlayer(0)!.getHealingModel()).toEqual(before);
+	});
+
+	it('lists a database preset once the database has loaded, and loads its targets and healing model', async () => {
+		const config = {
+			autoRotation: () => APLRotation.create(),
+			epStats: [],
+			presets: {
+				epWeights: [],
+				encounters: [
+					{ name: 'Boss', presetPath: BOSS.path, encounter: Encounter.create({ duration: 493 }), healingModel: HealingModel.create({ hps: 828 }) },
+				],
+			},
+		};
+		const { sim, host } = await makeIndividualSim({ spec: Spec.SpecProtectionWarrior, config });
+		const { db } = sim;
+		let finishLoad = () => {};
+		vi.spyOn(sim, 'waitForInit').mockReturnValue(new Promise(resolve => (finishLoad = resolve)));
+		const loadedDb = vi.spyOn(sim, 'db', 'get').mockReturnValue(null as never);
+		renderWithHost(
+			<>
+				<SimEncounterPicker />
+				<SavedEncounterPanel />
+			</>,
+			{ ...host, getSavedEncounterStorageKey: () => STORAGE_KEY } as unknown as Record<string, unknown>,
+		);
+		expect(screen.queryByText('Boss')).toBeNull();
+
+		loadedDb.mockReturnValue(db);
+		await act(async () => finishLoad());
+		await pick('Boss');
+
+		expect(sim.encounter.getDuration()).toBe(493);
+		expect(sim.encounter.getTargets()).toHaveLength(1);
+		expect(sim.raid.getPlayer(0)!.getHealingModel().hps).toBe(828);
+		expect(trigger().textContent).toBe('Boss');
+		expect(chipNamed('Boss').hasAttribute('data-active')).toBe(true);
 	});
 });

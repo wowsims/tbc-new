@@ -19,8 +19,8 @@ export const isActiveEncounter = ({ encounter, healingModel }: SavedEncounter, l
 	isLoadedEncounter(encounter, live.encounter!) &&
 	(!live.healingModel || !healingModel || HealingModel.equals(healingModel, live.healingModel));
 
-export const encounterPresets = (presets: SpecPresets): Array<SavedDataPanelEntry<SavedEncounter>> =>
-	presetEncounters(presets.encounters).map(({ name, encounter, tooltip, healingModel }) => {
+export const encounterPresets = (presets: SpecPresets, host: IndividualSimHost<any>): Array<SavedDataPanelEntry<SavedEncounter>> =>
+	presetEncounters(presets.encounters, host.sim).map(({ name, encounter, tooltip, healingModel }) => {
 		const data = SavedEncounter.create({ encounter, healingModel });
 		return {
 			name,

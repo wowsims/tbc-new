@@ -1,10 +1,11 @@
+import { resolvePresetEncounter } from '@sim/presets/resolve_encounter';
 import type { PresetBuild } from '@sim/presets/types';
 import { Stats } from '@sim/proto/stats';
 import type { IndividualSimHost } from '@sim/sim_host';
 import { batch } from '@sim/state/batch';
 
 export const applyBuild = (
-	{ gear, itemSwap, rotation, rotationType, talents, epWeights, encounter, settings, reforgeSettings }: PresetBuild,
+	{ gear, itemSwap, rotation, rotationType, talents, epWeights, encounter: encounterPreset, settings, reforgeSettings }: PresetBuild,
 	simUI: IndividualSimHost<any>,
 ): void => {
 	batch(() => {
@@ -81,6 +82,7 @@ export const applyBuild = (
 			if (settings.buffs) simUI.player.setBuffs(settings.buffs);
 			if (settings.debuffs) simUI.sim.raid.setDebuffs(settings.debuffs);
 		}
+		const encounter = resolvePresetEncounter(encounterPreset, simUI.sim);
 		if (encounter) {
 			if (encounter.encounter) simUI.sim.encounter.fromProto(encounter.encounter);
 			if (encounter.healingModel) simUI.player.setHealingModel(encounter.healingModel);

@@ -12,6 +12,7 @@ import {
 	PartyBuffs,
 	Race,
 	RaidBuffs,
+	Target as TargetProto,
 	UnitReference,
 } from '@generated/proto/common';
 import { SavedRotation, SavedTalents } from '@generated/proto/ui';
@@ -73,6 +74,9 @@ export interface PresetItemSwap extends PresetBase {
 
 export interface PresetEncounter extends PresetBase {
 	encounter?: EncounterProto;
+	presetPath?: string;
+	// For a boss the sim has no preset of: what it changes on the first target of the one `presetPath` names.
+	editTarget?: (target: TargetProto) => void;
 	healingModel?: HealingModel;
 	tanks?: UnitReference[];
 	targetDummies?: number;

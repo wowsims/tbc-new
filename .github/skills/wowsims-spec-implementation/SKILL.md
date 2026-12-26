@@ -54,8 +54,9 @@ export const P1_BIS_FURY_PRESET = PresetUtils.makePresetGear('BIS', P1FuryGear, 
 
 - `apls/<name>.apl.json` holds an `APLRotation`. A rotation follows `wowsims-apl`.
 - `gear_sets/<name>.gear.json` holds an `EquipmentSpec`.
-- `builds/<name>.build.json` holds a whole setup a preset build loads (the tank encounters in
-  `ui/specs/warrior/protection/builds/`).
+- `builds/<name>.build.json` holds a whole setup a preset build loads (`ui/specs/hunter/dps/builds/`).
+- A preset for a boss the sim defines names it by `presetPath` and takes the target from the database (the tank
+  encounters in `ui/specs/tank_encounters.ts`).
 - The Go tests read the same files: `core.GetAplRotation("../../../ui/specs/warrior/dps/apls", "fury")` and
   `core.GetGearSet("../../../ui/specs/warrior/dps/gear_sets", "p1_fury")`, by name without the extension.
 

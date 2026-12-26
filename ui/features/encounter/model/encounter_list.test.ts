@@ -1,5 +1,6 @@
 import { Encounter, HealingModel, Target } from '@generated/proto/common';
 import { SavedEncounter } from '@generated/proto/ui';
+import type { Sim } from '@sim/sim';
 import { describe, expect, it, vi } from 'vitest';
 
 import { formatEncounterDuration, formatEncounterSummary, pickableEncounters } from './encounter_list';
@@ -19,7 +20,7 @@ describe('pickableEncounters', () => {
 			{ name: 'Council', data: SavedEncounter.create({ encounter: encounter(90) }) },
 		];
 
-		expect(pickableEncounters([], saved).map(entry => [entry.name, entry.healingModel])).toEqual([
+		expect(pickableEncounters([], saved, {} as Sim).map(entry => [entry.name, entry.healingModel])).toEqual([
 			['Healed', healingModel],
 			['Council', undefined],
 		]);

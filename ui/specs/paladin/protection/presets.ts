@@ -24,14 +24,17 @@ import { SavedTalents } from '@generated/proto/ui';
 import { Stats } from '@sim/proto/stats';
 import { defaultExposeWeaknessSettings } from '@sim/proto/utils';
 
+import {
+	ArchimondeEncounter,
+	GorefiendEncounter,
+	HydrossEncounter,
+	KarazhanEncounter,
+	MagtheridonEncounter,
+	MorogrimEncounter,
+	RaidTargetEncounter,
+	tankEncounterBuild,
+} from '../../tank_encounters';
 import DefaultApl from './apls/default.apl.json';
-import ArchimondeBuild from './builds/archimonde_encounter_only.build.json';
-import DefaultBuild from './builds/default_encounter_only.build.json';
-import GorefiendBuild from './builds/gorefiend_encounter_only.build.json';
-import HydrossBuild from './builds/hydross_encounter_only.build.json';
-import KarazhanBuild from './builds/karazhan_encounter_only.build.json';
-import MagtheridonBuild from './builds/magtheridon_encounter_only.build.json';
-import MorogrimBuild from './builds/morogrim_encounter_only.build.json';
 import P1_Gear from './gear_sets/p1.gear.json';
 import P2_Gear from './gear_sets/p2.gear.json';
 import P3_Gear from './gear_sets/p3.gear.json';
@@ -48,21 +51,13 @@ export const P3_GEAR_PRESET = PresetUtils.makePresetGear('P3', P3_Gear);
 export const P4_GEAR_PRESET = PresetUtils.makePresetGear('P4', P4_Gear);
 export const P5_GEAR_PRESET = PresetUtils.makePresetGear('P5', P5_Gear);
 
-export const DEFAULT_PRESET_BUILD = PresetUtils.makePresetBuildFromJSON('Default', Spec.SpecProtectionPaladin, DefaultBuild, { group: 'Encounters' });
-export const MAGTHERIDON_PRESET_BUILD = PresetUtils.makePresetBuildFromJSON('Magtheridon', Spec.SpecProtectionPaladin, MagtheridonBuild, {
-	group: 'Encounters',
-});
-export const KARAZHAN_PRESET_BUILD = PresetUtils.makePresetBuildFromJSON('Karazhan (Boss Average)', Spec.SpecProtectionPaladin, KarazhanBuild, {
-	group: 'Encounters',
-});
-export const MOROGRIM_PRESET_BUILD = PresetUtils.makePresetBuildFromJSON('Morogrim', Spec.SpecProtectionPaladin, MorogrimBuild, { group: 'Encounters' });
-export const HYDROSS_PRESET_BUILD = PresetUtils.makePresetBuildFromJSON('Hydross', Spec.SpecProtectionPaladin, HydrossBuild, { group: 'Encounters' });
-export const GOREFIEND_PRESET_BUILD = PresetUtils.makePresetBuildFromJSON('Teron Gorefiend', Spec.SpecProtectionPaladin, GorefiendBuild, {
-	group: 'Encounters',
-});
-export const ARCHIMONDE_PRESET_BUILD = PresetUtils.makePresetBuildFromJSON('Archimonde', Spec.SpecProtectionPaladin, ArchimondeBuild, {
-	group: 'Encounters',
-});
+export const DEFAULT_PRESET_BUILD = tankEncounterBuild(Spec.SpecProtectionPaladin, RaidTargetEncounter, { group: 'Encounters' });
+export const MAGTHERIDON_PRESET_BUILD = tankEncounterBuild(Spec.SpecProtectionPaladin, MagtheridonEncounter, { group: 'Encounters' });
+export const KARAZHAN_PRESET_BUILD = tankEncounterBuild(Spec.SpecProtectionPaladin, KarazhanEncounter, { group: 'Encounters' });
+export const MOROGRIM_PRESET_BUILD = tankEncounterBuild(Spec.SpecProtectionPaladin, MorogrimEncounter, { group: 'Encounters' });
+export const HYDROSS_PRESET_BUILD = tankEncounterBuild(Spec.SpecProtectionPaladin, HydrossEncounter, { group: 'Encounters' });
+export const GOREFIEND_PRESET_BUILD = tankEncounterBuild(Spec.SpecProtectionPaladin, GorefiendEncounter, { group: 'Encounters' });
+export const ARCHIMONDE_PRESET_BUILD = tankEncounterBuild(Spec.SpecProtectionPaladin, ArchimondeEncounter, { group: 'Encounters' });
 
 export const APL_PRESET = PresetUtils.makePresetAPLRotation('Default', DefaultApl);
 
