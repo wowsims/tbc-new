@@ -170,20 +170,21 @@ These are kept on purpose in the builders:
 
 The pickers read db.json. `consumeConfigs` (`ui/features/settings/components/ConsumesPicker/utils.ts`) puts each
 consumable into a picker by its type, and a potion into one picker for each of its `potion_classes`. The scrolls are one
-picker per `group_key`, the ranks of one stat. A sapper has a cooldown of its own and is an on/off row beside the explosive.
-Anything with no picker of its own is one too; where a section offers several, they come from the "Add a consumable" list. Both go into `extra_ids`.
+picker per `group_key`, the ranks of one stat. A sapper has a cooldown of its own and is an on/off row beside the
+explosive. Anything with no picker of its own is one too; where a section offers several, they come from the "Add a
+consumable" list. Both go into `extra_ids`.
 
 `ConsumesPicker` draws each picker as a row (`ui/features/settings/components/OptionRows/`):
 
 - **The order.** A list goes by the EP its options add at the player's weights (`orderedByEp` in
   `ui/sim/settings/consumables.ts`). A stone counts its enchant, and stats against a creature type count while the first
   target is of that type. What grants no stat goes by how much it restores: one that fills the power bar stands before
-  the stats and one that heals after them, or at the top for a tank. One that takes a stat the player weighs, as a Fel
-  Mana Potion does, follows those that take none. A rogue's poisons stand before the stones.
+  the stats and one that heals after them. A tank's healthstone stands first. One that takes a stat the player weighs,
+  as a Fel Mana Potion does, follows those that take none. A rogue's poisons stand before the stones.
 - **What an option gives.** `consumableStats` (`ui/features/settings/model/consumable_stats.ts`) names its stats, its
-  enchant's, what it restores and the stats it takes (`ui/sim/settings/consumable_restores.ts`), all from db.json. Damage, absorbs and poisons are not in
-  db.json, so those options show their name alone. A rune's health cost is not either, and a test holds the amount in
-  `ui/sim/settings/consumable_restores.ts` to the spell store.
+  enchant's, what it restores and the stats it takes (`ui/sim/settings/consumable_restores.ts`), all from db.json.
+  Damage, absorbs and poisons are not in db.json, so those options show their name alone. A rune's health cost is not
+  either, and a test holds the amount in `ui/sim/settings/consumable_restores.ts` to the spell store.
 - **What overwrites a scroll.** `OVERWRITING_BUFFS` in `ui/features/settings/model/consumables.ts` repeats the raid buffs of
   `StatBuffCategory` with their amounts, which `consumables.test.ts` compares with `sim/core/buffs.go`.
 

@@ -50,11 +50,12 @@ export const consumableRestores = ({ id, effectIds }: Consumable): Array<Restore
 	return restores;
 };
 
-/** How much health, and how much of any other resource, the consumable restores on average, 0 where it restores none. */
-export const restoredAmounts = (consumable: Consumable): { health: number; power: number } => {
+/** How much health, and how much of the power bars, the consumable restores on average. The mana counts where the player has any. */
+export const restoredAmounts = (consumable: Consumable, mana: boolean): { health: number; power: number } => {
 	const amounts = { health: 0, power: 0 };
 	for (const { resource, min, max, cost } of consumableRestores(consumable)) {
-		if (!cost) amounts[resource === ResourceType.ResourceTypeHealth ? 'health' : 'power'] += (min + max) / 2;
+		if (!cost && (mana || resource !== ResourceType.ResourceTypeMana))
+			amounts[resource === ResourceType.ResourceTypeHealth ? 'health' : 'power'] += (min + max) / 2;
 	}
 	return amounts;
 };

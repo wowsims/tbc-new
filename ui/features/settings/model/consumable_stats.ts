@@ -102,8 +102,8 @@ const CONSECRATED_SHARPENING_STONE = 23122;
 /**
  * What the consumable with this id gives, after its name: its stats and its weapon enchant's, then those it gives only
  * against some mob types, inactive unless the encounter's first target is of one, as the pickers rank them, then what it
- * restores, such as a healthstone's health, and the stats it takes, such as a Fel Mana Potion's. Undefined for an id that is no consumable or one that gives nothing the
- * database states, such as a poison's damage.
+ * restores, such as a healthstone's health, and the stats it takes, such as a Fel Mana Potion's. Undefined for an id
+ * that is no consumable or one that gives nothing the database states, such as a poison's damage.
  */
 export const consumableStats = (value: unknown, { mobType }: Pick<ConsumableOrder, 'mobType'>): Array<StatPart> | undefined => {
 	const consumable = typeof value === 'number' && value ? Database.getSync().getConsumable(value) : undefined;
