@@ -89,8 +89,8 @@ func (character *Character) GetPseudoStatsProto() []float64 {
 
 		// Base values are modified by Enemy attackTables, but we display for LVL 70 enemy as paperdoll default
 		proto.PseudoStat_PseudoStatDodgePercent:            (character.PseudoStats.BaseDodgeChance + character.GetDodgeFromRating() + character.GetDefenseReduction()) * 100,
-		proto.PseudoStat_PseudoStatParryPercent:            Ternary(character.PseudoStats.CanParry, (character.PseudoStats.BaseParryChance+character.GetParryFromRating()+character.GetDefenseReduction())*100, 0),
-		proto.PseudoStat_PseudoStatBlockPercent:            Ternary(character.PseudoStats.CanBlock, (character.PseudoStats.BaseBlockChance+character.GetBlockFromRating()+character.GetDefenseReduction())*100, 0),
+		proto.PseudoStat_PseudoStatParryPercent:            Ternary(character.PseudoStats.CanParry, (0.05+character.PseudoStats.BaseParryChance+character.GetParryFromRating()+character.GetDefenseReduction())*100, 0),
+		proto.PseudoStat_PseudoStatBlockPercent:            Ternary(character.PseudoStats.CanBlock, (0.05+character.PseudoStats.BaseBlockChance+character.GetBlockFromRating()+character.GetDefenseReduction())*100, 0),
 		proto.PseudoStat_PseudoStatBlockValueMultiplier:    character.PseudoStats.BlockValueMultiplier,
 		proto.PseudoStat_PseudoStatReducedCritTakenPercent: character.PseudoStats.ReducedCritTakenPercent * 100,
 
