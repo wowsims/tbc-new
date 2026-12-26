@@ -83,7 +83,7 @@ export const ChoiceRow = <T,>({ player, config, label, labelled = false, detail,
 						href: icons[index]?.href,
 					})),
 				]}
-				footer={note && <HelpText className="border-t border-border-muted px-2 py-1">{note}</HelpText>}
+				footer={note && <HelpText className="border-t border-border-muted px-2 py-1 text-sm text-muted">{note}</HelpText>}
 				onChange={next => pick(next === NONE ? config.zeroValue : offered[Number(next)].value)}
 			/>
 		</OptionSlot>
