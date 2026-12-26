@@ -115,6 +115,18 @@ describe('settings entries', () => {
 		expect([false, true].map(on => settingsContentKey(live(on)) === settingsContentKey(defaults))).toEqual([true, false]);
 	});
 
+	// What a build between the split and settings version 17 stored.
+	it("brings the consumables of an old entry of a group's list to today's fields", () => {
+		const host = hostWith({
+			character: { Old: { consumables: { swapMhImbueId: 34340 } } },
+			consumables: { Old: { consumables: { potId: 22832, explosiveId: 30217, scrollStr: true } } },
+		});
+		const consumablesOf = (group: SettingsGroup) => pickableBulkSettings(host, group).find(({ name }) => name === 'Old')?.settings.consumables;
+
+		expect(consumablesOf('character')).toEqual(ConsumesSpec.create({ swapMhImbueId: 28421 }));
+		expect(consumablesOf('consumables')).toEqual(ConsumesSpec.create({ resourcePotId: 22832, explosiveId: 23737, extraIds: [27503] }));
+	});
+
 	it('reads a saved entry as its panel reads it, an old Improved Seal of the Crusader bool included', () => {
 		const settings = pickableBulkSettings(hostWith({ buffs: { Healer: { debuffs: { improvedSealOfTheCrusader: true }, retiredField: 3 } } }), 'buffs');
 

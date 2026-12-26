@@ -63,6 +63,22 @@ describe('readSavedDataImport', () => {
 		expect(SavedSettings.toJson(plan.rows[0].data as SavedSettings)).toEqual({ consumables: { flaskId: 111, foodId: 222 } });
 	});
 
+	// An old entry states its age only by the version of its swap's bonus stats.
+	it("brings an old text's consumables to today's fields, and its stones to both weapon sets", async () => {
+		const old = {
+			enableItemSwap: true,
+			itemSwap: { prepullBonusStats: { apiVersion: 15 } },
+			consumables: { potId: 22838, mhImbueId: 29453, scrollAgi: true, superSapper: true },
+		};
+		const text = await encodeSavedData({ type: 'settings', spec: 'SpecHunter', entries: { Raid: old } });
+		const [character, consumables] = await Promise.all([read(text, 'character'), read(text, 'consumables')]);
+
+		expect((character.rows[0].data as SavedSettings).consumables).toEqual(ConsumesSpec.create({ swapMhImbueId: 23529 }));
+		expect((consumables.rows[0].data as SavedSettings).consumables).toEqual(
+			ConsumesSpec.create({ offensivePotId: 22838, mhImbueId: 23529, extraIds: [27498, 23827] }),
+		);
+	});
+
 	it('refuses a settings text in the gear panel', async () => {
 		expect(await refusal(await exportOf('settings'), 'gear')).toBe(
 			i18n.t('saved_data_transfer.refused.wrong_type', { found: typeName('settings'), wanted: typeName('gear') }),
