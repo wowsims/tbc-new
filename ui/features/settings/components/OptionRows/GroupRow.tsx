@@ -10,6 +10,7 @@ import type { Player } from '@sim/player/player';
 import { batch } from '@sim/state/batch';
 import { ChoiceField, type ChoiceOption, UnitIcon } from '@ui-kit/ChoiceField';
 import { HelpText } from '@ui-kit/FormControl';
+import { Icon } from '@ui-kit/Icon';
 import clsx from 'clsx';
 import type { ReactNode } from 'react';
 
@@ -75,8 +76,12 @@ const GroupField = ({ player, label, inputs, note }: GroupRowProps) => {
 				value,
 				label: entry(
 					added.map((talent, at) => (
-						<span key={at} className="flex min-w-0 items-start text-muted">
-							+{talent && <UnitIcon iconUrl={talent.iconUrl} />}
+						<span key={at} className="flex min-w-0 items-start gap-1 text-muted">
+							<span className="relative flex h-lh items-center">
+								<Icon name="plus" className="text-2xs" />
+								<span className="sr-only">+</span>
+							</span>
+							{talent && <UnitIcon iconUrl={talent.iconUrl} />}
 							<span className="whitespace-normal">{talent?.name}</span>
 						</span>
 					)),
