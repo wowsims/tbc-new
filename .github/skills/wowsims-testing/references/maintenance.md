@@ -16,7 +16,8 @@ Re-derive a claim before repeating it, the gates with the print commands in §Th
 
 | You changed…                                                                          | Update                                    |
 | ------------------------------------------------------------------------------------- | ----------------------------------------- |
-| a step in `run_tests.yml`, a make test target, `database_load.go` or a tag            | §The gates                                |
+| a step in `run_tests.yml`, a make test target, `database_load.go` or a tag            | §The gates, `tools/gates.sh`              |
+| a test that reads a file outside its own package or, in the UI, from disk             | the `case` in `tools/gates.sh`            |
 | `proto_test.go`, or the deploy workflow's proto version step                          | §TestProtoVersioning                      |
 | `test_suite.go`, `test_result_compare.go`, `test_generators.go` or `proto/test.proto` | §.results discipline                      |
 | a test that reads an ignored input                                                    | `references/stale-inputs.md`              |

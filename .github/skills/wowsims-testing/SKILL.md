@@ -14,7 +14,8 @@ for a reason you did not intend. Text here follows `wowsims-conventions`.
 | Path                                   | What it is                                                                               |
 | -------------------------------------- | ---------------------------------------------------------------------------------------- |
 | `.github/workflows/run_tests.yml`      | the CI gates: `build-ui` (skills check, format, lint, types, vitest, build), `test` (Go) |
-| `makefile`                             | `test`, `update-tests`, `spelldata-check`, `skills-check`                                |
+| `tools/gates.sh`                       | `make gates`: the gates before a commit, cut to what the branch changes                  |
+| `makefile`                             | `gates`, `test`, `update-tests`, `spelldata-check`, `skills-check`                       |
 | `sim/core/database_load.go`            | the `with_db` file: loads `db.bin` into the sim's item, enchant and consumable tables    |
 | `sim/core/test_suite.go`               | runs a class suite, compares it against `<Suite>.results`, writes `<Suite>.results.tmp`  |
 | `sim/core/test_result_compare.go`      | the CompareResults subtest: the run again in three parts, compared with the one run      |
@@ -34,8 +35,24 @@ for a reason you did not intend. Text here follows `wowsims-conventions`.
 ## The gates
 
 When the gates run and where their results go is `AGENTS.md` (Gates, Pull requests). Judging the diff before a commit
-is `wowsims-review`. Print the gates instead of quoting them from memory. The list after the print says what each Go
-step of CI catches.
+is `wowsims-review`.
+
+**`make gates` runs them before a commit** (`tools/gates.sh`), Go and UI. Run nothing beside it. It takes the gates one
+at a time, waits for the run of another checkout on the machine, and runs Go on four cores and vitest on two workers.
+
+- It runs what the branch changes against `origin/master`: the Go test packages that depend on a changed package or
+  read a changed file, the vitest files that import one, and nothing of a side the change cannot reach. A file its rules
+  do not place runs everything. So a new kind of input gets its line in the `case` of `tools/gates.sh`.
+- A pass is cached. `go test` reruns a package only when its code or a file it opened changed, and the UI gates run again
+  only when a file they read changed.
+- Without `FULL=1` the suites run with `-short`. Every row is still compared with `.results`. The rerun of each row as
+  three blocks covers the Average test and one Settings row in eleven (`comparesResults` in `sim/core/test_suite.go`).
+  CI reruns every row. After a change to a `Reset`, an `OnReset` or anything else that lives through an iteration, run
+  the class's suite once without `-short`.
+- `make gates FULL=1` runs every gate with no cut and no sample. CI alone checks the SIML extension
+  (`tools/vscode-apl`) and the tree-sitter grammar, and builds the site with its wasm.
+
+Print CI's steps instead of quoting them from memory. The list after the print says what each Go step of CI catches.
 
 ```
 grep -n 'name:\|run:\|shard:' .github/workflows/run_tests.yml
@@ -47,14 +64,18 @@ grep -n -A3 '^test:\|^update-tests' makefile
   builds without them.
 - **`go test --tags=with_db` over `./sim/...`**, `GOARCH=amd64`, in four shards: every class suite against its
   `.results`, the shared and core tests, and `TestProtoVersioning`.
+- **`go test ./tools/...`**, untagged, on one shard: the generators, the extraction tool, the spell store reader and the
+  tooltip parser. The tests that need an input git ignores skip there (`references/stale-inputs.md`). Run them locally.
+- **`go test --tags=with_db ./cmd/wowsimcli/...` and `go test ./sim/siml/...`**, on one shard: the SIML command line and
+  language server, and the SIML reader built without the name table.
+- **`simlnames -base HEAD^1`**, on one shard of a pull request: every name of the base branch's SIML name table still
+  means the same. A name that changes on purpose gets its line in `sim/siml/gen/repinned.txt`.
 - **`make skills-check`** in `build-ui`: every path, route and skill name the skills under `.github/skills/` mention,
   and every evidence and ruling id. The format gate on markdown is `wowsims-conventions` `## Before committing`.
 
-CI runs no test under `tools/`. Locally, also run `go vet -tags=with_db ./sim/... ./tools/...` and
-`go test ./tools/...`. Some of those tests read inputs git ignores (`references/stale-inputs.md`). When a change touches
-spell data, also run `make spelldata-check` (it needs `wowsims.db`). A generator change regenerates and diffs
-(`wowsims-db-pipeline`). To run one test, for a throwaway print or a single suite, add `-v`. In package-list mode
-`go test` drops a passing package's output:
+`make gates` adds `go vet` and, when a change touches spell data and `wowsims.db` is there, `make spelldata-check`. A
+generator change regenerates and diffs (`wowsims-db-pipeline`). To run one test, for a throwaway print or a single
+suite, add `-v`. In package-list mode `go test` drops a passing package's output:
 
 ```
 go test --tags=with_db ./sim/<class>/... -run <Test> -count=1 -v
@@ -95,7 +116,8 @@ in `AGENTS.md` (.results files).
 - **Never run `make update-tests`.** It deletes every `.results` before copying each `.results.tmp` over it. So a suite
   that did not run loses its file, and the next run fails every one of its tests as unexpected. Run the tests, `cmp`
   each `.results.tmp` against its `.results`, and copy only the ones that moved on purpose. Afterwards
-  `git status --porcelain -- '*.results'` is empty unless a number was meant to move.
+  `git status --porcelain -- '*.results'` is empty unless a number was meant to move. A `.results.tmp` is as old as its
+  suite's last run, and `make gates` runs only the suites a change reaches.
 - **One isolated cause per move**, found by reverting one change at a time. Runs that differ for a known reason are in
   `references/traps.md`.
 - **`.results` carry no OOM metric**: `TestDPS` records DPS, TPS, DTPS, HPS and TMI (`proto/test.proto`). Compare an OOM

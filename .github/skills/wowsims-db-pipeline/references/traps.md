@@ -38,8 +38,3 @@
 - **The class tables are checked against the database in part only.** `TestGeneratedRankTablesMatchTheDatabase` covers
   the families listed in `tools/database/spelldata_regen_test.go`, and skips without `wowsims.db`. A regeneration with
   an empty diff is the only check of every row.
-
-## The workflows
-
-- **`.github/workflows/update_items.yml` cannot run.** It calls `gen_db -gen=wowhead-items`, which `gen_db` refuses
-  (`Invalid gen value`), and `make items`, which the makefile lacks. Regenerate by hand, as "Regenerating" says.

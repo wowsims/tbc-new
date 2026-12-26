@@ -131,13 +131,13 @@ func TestTableKeepsItsEntries(t *testing.T) {
 }
 
 func TestGenerateIsDeterministic(t *testing.T) {
-	old, _, _ := committedTable(t)
+	old, _, first := committedTable(t)
+	second, err := Collect(root, old)
+	if err != nil {
+		t.Fatal(err)
+	}
 	var runs [][]byte
-	for range 2 {
-		c, err := Collect(root, old)
-		if err != nil {
-			t.Fatal(err)
-		}
+	for _, c := range []*Collection{first, second} {
 		// From an empty table every name is new, so the whole run is compared, not only what the table lacks.
 		names, _, err := Update(&siml.Names{}, c, nil)
 		if err != nil {

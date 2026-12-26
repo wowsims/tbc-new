@@ -14,9 +14,17 @@ copying a command out of here:
 `vite serve --host` and `vite.build-workers.mts` alongside it, and reloads the Go binary through
 `air`. Use it unless you need something the sections below describe.
 
+Most of its memory is the type checker, which shows its errors over the page. `TYPECHECK=0 npm start` starts none. Use it
+when several dev servers run at once. `make gates` finds the same errors.
+
+Each checkout that runs a dev server at the same time needs its own port for the Go host: `SIM_PORT=3334 npm start`. The
+default is 3333. A second host on a taken port cannot listen, and its page then sims on the first one's Go code with no
+error on the page (`ui/worker/local_worker.ts`).
+
 ## Two things a plain `vite` dev server cannot do
 
-**It cannot run sims.** The worker's backend fetch fails on localhost. Sims need the Go host.
+**It cannot run sims.** Under `vite serve` the page's worker sends every sim to a Go host at `http://localhost:3333`, or
+the port in `SIM_PORT`. Without one, sims fail.
 
 **It half-renders spec pages with ZERO console errors unless the worker bundles exist first.**
 `ui/sim/workers/worker_pool.ts` resolves the worker at `/tbc/sim_worker.js`, and the dev server has

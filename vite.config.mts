@@ -166,12 +166,14 @@ export default defineConfig(({ command, mode }) => {
 			serveExternalAssets(),
 			specPages(BASE_PATH),
 			simlPlugin(),
-			checker({
-				root: BASE_PATH,
-				typescript: { root: __dirname, tsconfigPath: 'tsconfig.json' },
-				// Type-checking during build is redundant: the makefile runs `tsc --noEmit` right before `vite build`.
-				enableBuild: false,
-			}),
+			// The checker holds more memory than the rest of the dev server; `TYPECHECK=0 npm start` leaves it out.
+			process.env.TYPECHECK !== '0' &&
+				checker({
+					root: BASE_PATH,
+					typescript: { root: __dirname, tsconfigPath: 'tsconfig.json' },
+					// Type-checking during build is redundant: the makefile runs `tsc --noEmit` right before `vite build`.
+					enableBuild: false,
+				}),
 		],
 		// The release this page is (tools/vite/build_info.mts), whose commit also keys the Drops cache.
 		define: {

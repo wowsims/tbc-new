@@ -47,18 +47,9 @@ adds a UI migration in `updateIndividualSimProtoVersion` (`ui/sim/state/serializ
 
 ## Gates
 
-Run the CI gate set (`.github/workflows/run_tests.yml`) locally before every commit, and state its results in the PR
-body. `wowsims-testing` `## The gates` says what each step catches.
-
-```
-npm ci
-make sim/core/proto/api.pb.go binary_dist/dist.go
-GOARCH=amd64 go test --tags=with_db ./sim/...
-make skills-check
-npm run test:locales && npm run fmt && npm run lint:js && npm run lint:css
-make ui/generated/proto/api.ts go-to-ts && npm run type-check && npm run test:unit
-make dist/tbc/.dirstamp
-```
+Run `npm ci` once in a checkout, then `make gates` before every commit, and state its results in the PR body. It runs
+what the branch's changes can break. `make gates FULL=1` runs every gate. `wowsims-testing` `## The gates` says what
+each one catches and what CI alone checks (`.github/workflows/run_tests.yml`).
 
 Read the summary line of each gate, not the exit code. A gate piped through `tail` or `grep` exits with the last
 command's status, so a red run looks green.
@@ -112,8 +103,7 @@ copy, and the lockfile records each skill's hash.
 
 - **Review and simplify when asked.** Once a PR is open, ask the user before running the review pass
   (`wowsims-review`) and the simplify pass. Fix their findings before the PR leaves draft.
-- **Gates before every commit.** The gate set above runs locally before every commit, and the PR body states its
-  results.
+- **Gates before every commit.** `make gates` runs locally before every commit, and the PR body states its results.
 - **One worktree, one draft PR.** A big change runs in its own worktree and branch. Open one draft PR at the first
   commit, and keep its body current as each slice lands.
 

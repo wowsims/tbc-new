@@ -156,12 +156,12 @@ func precisionWarriorRequest() *proto.RaidSimRequest {
 	}})
 	return &proto.RaidSimRequest{
 		Raid:      core.SinglePlayerRaidProto(player, core.FullPartyBuffs, core.FullRaidBuffs, core.FullDebuffs),
-		Encounter: &proto.Encounter{Duration: 180, DurationVariation: 5, Targets: []*proto.Target{StandardTarget}},
+		Encounter: &proto.Encounter{Duration: 30, DurationVariation: 5, Targets: []*proto.Target{StandardTarget}},
 		SimOptions: &proto.SimOptions{
 			Iterations: 100000,
 			RandomSeed: 101,
 			IsTest:     true,
-			Precision:  &proto.SimPrecision{TargetErrorPct: 0.5},
+			Precision:  &proto.SimPrecision{TargetErrorPct: 1.2},
 		},
 	}
 }
@@ -192,8 +192,8 @@ func TestPrecisionMatchesFixedAtSameCount(t *testing.T) {
 	request.SimOptions.DebugFirstIteration = true
 	got := core.RunRaidSimConcurrent(request)
 	checkStoppedEarly(t, got, request.SimOptions.Iterations)
-	if got.ErrorPct > 0.5 || got.IterationsDone < rounds.FloorIterations {
-		t.Fatalf("ErrorPct %v after %d iterations, want at most 0.5 after at least %d", got.ErrorPct, got.IterationsDone, rounds.FloorIterations)
+	if got.ErrorPct > 1.2 || got.IterationsDone < rounds.FloorIterations {
+		t.Fatalf("ErrorPct %v after %d iterations, want at most 1.2 after at least %d", got.ErrorPct, got.IterationsDone, rounds.FloorIterations)
 	}
 	if got.IterationsDone%rounds.BlockIterations != 0 {
 		t.Fatalf("IterationsDone %d is not a whole number of blocks", got.IterationsDone)
@@ -208,9 +208,9 @@ func TestPrecisionMatchesFixedAtSameCount(t *testing.T) {
 	}
 }
 
-// 0.5 stops at the floor; 0.2 stops past it, where the blocks finish out of order before their rounds are decided.
+// 1.2 stops at the floor; 0.5 stops past it, where the blocks finish out of order before their rounds are decided.
 func TestPrecisionReproducibleAcrossWorkers(t *testing.T) {
-	for _, target := range []float64{0.5, 0.2} {
+	for _, target := range []float64{1.2, 0.5} {
 		request := precisionWarriorRequest()
 		request.SimOptions.IsTest = false
 		request.SimOptions.Precision.TargetErrorPct = target
@@ -225,13 +225,13 @@ func TestPrecisionReproducibleAcrossWorkers(t *testing.T) {
 	}
 }
 
-// The Fury warrior's native run at a 0.2 % target, run once for every test that reads it.
+// The Fury warrior's native run at a 0.5 % target, run once for every test that reads it.
 var precisionNativeResult *proto.RaidSimResult
 
 func precisionNativeRun() *proto.RaidSimResult {
 	if precisionNativeResult == nil {
 		request := precisionWarriorRequest()
-		request.SimOptions.Precision.TargetErrorPct = 0.2
+		request.SimOptions.Precision.TargetErrorPct = 0.5
 		precisionNativeResult = core.RunRaidSimConcurrent(request)
 	}
 	return precisionNativeResult
@@ -289,7 +289,7 @@ func sortActions(result *proto.RaidSimResult) {
 
 func TestPrecisionOneWorkerEqualsThree(t *testing.T) {
 	request := precisionWarriorRequest()
-	request.SimOptions.Precision.TargetErrorPct = 0.2
+	request.SimOptions.Precision.TargetErrorPct = 0.5
 	one := core.RunRaidSim(googleProto.Clone(request).(*proto.RaidSimRequest))
 	three := googleProto.Clone(precisionNativeRun()).(*proto.RaidSimResult)
 	checkStoppedEarly(t, one, request.SimOptions.Iterations)
@@ -596,7 +596,7 @@ func (r *recordedPrecisionTarget) Decide(round int32, live []int32, blocks []rou
 // the browser sends and the state round-tripped as bytes, give the run's decision in every round.
 func TestRoundDecideReplaysTheNativeRun(t *testing.T) {
 	request := precisionWarriorRequest()
-	request.SimOptions.Precision.TargetErrorPct = 0.2
+	request.SimOptions.Precision.TargetErrorPct = 0.5
 	rule := &recordedPrecisionTarget{PrecisionTarget: rounds.NewPrecisionTarget(request.SimOptions.Precision, request.SimOptions.Iterations)}
 	err := core.RunLanes(core.RunLanesOptions[rounds.PrecisionTargetBlock]{
 		LaneCount:     1,
@@ -801,7 +801,7 @@ func TestPrecisionProgress(t *testing.T) {
 	warrior.SimOptions.Iterations = 1550
 	warrior.SimOptions.Precision.TargetErrorPct = 0.001
 	oneWorker := precisionWarriorRequest()
-	oneWorker.SimOptions.Precision.TargetErrorPct = 0.2
+	oneWorker.SimOptions.Precision.TargetErrorPct = 0.5
 	threeWorkers := googleProto.Clone(oneWorker).(*proto.RaidSimRequest)
 	for name, tc := range map[string]struct {
 		request    *proto.RaidSimRequest

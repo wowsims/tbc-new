@@ -9,6 +9,9 @@ node -e "console.log(require('./package.json').scripts)"
 
 ## Before you call a UI change done
 
+Run `make gates` from the repo root after `npm ci` and before every commit. It runs the ones below that the change can
+reach (`wowsims-testing` `## The gates`). On their own they are:
+
 ```
 npm run type-check     # node_modules/typescript/bin/tsc --noEmit — the whole repo, tools/ and .storybook/ included
 npm run lint:js        # npx oxlint --max-warnings 0 ./ui ./.storybook
@@ -53,8 +56,10 @@ point of the current tree, and `lint:js` is the only thing enforcing them anywhe
 
 - **`build-ui`**: `make skills-check`, `npm ci` and `test:locales`, then `fmt`, `lint:js`, `lint:css`, a
   `make ui/generated/proto/api.ts go-to-ts` generate step, `type-check`, `test:unit`,
+  the checks and tests of the SIML extension (`tools/vscode-apl`) and the tree-sitter grammar (`tools/tree-sitter-siml`),
   `storybook:build`, and finally `make dist/tbc/.dirstamp`.
-- **`test`**: four shards of `go test --tags=with_db ./sim/...` — the Go sim, not the UI.
+- **`test`**: four shards of `go test --tags=with_db ./sim/...`, and on the first one the tests of `tools/` and
+  `cmd/wowsimcli`: the Go code, not the UI.
 
 So every script in the list above runs in CI, cheapest first, which is why a formatting slip reports
 in about a minute instead of behind the wasm build. The generate step has to come before `type-check`
@@ -93,6 +98,12 @@ Read the current job list rather than trusting this section:
 ```
 RTK_DISABLED=1 /usr/bin/grep -n "name:\|run:" .github/workflows/run_tests.yml
 ```
+
+## The vitest workers
+
+The `vm` workers share one process. Each keeps the world of every file it ran until it reaches `vmMemoryLimit`, and
+Vitest then starts a new worker. `vitest.config.mts` sets the limit and the worker count: two workers locally, six in CI.
+`--maxWorkers` on the command line overrides the count.
 
 ## Warnings are invisible unless you ask for them
 

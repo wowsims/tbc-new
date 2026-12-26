@@ -16,7 +16,7 @@ UI_SRC := $(shell find ui -name '*.ts' -o -name '*.tsx' -o -name '*.css' -o -nam
 GIT_DIR := $(shell git rev-parse --git-dir 2>/dev/null)
 AUTO_GEN_FILES_TS := ui/sim/player/classes/capabilities_auto_gen.ts ui/sim/bulk/constants_auto_gen.ts ui/sim/wasm/bulk_sim/constants_auto_gen.ts ui/sim/wasm/rounds_constants_auto_gen.ts
 AUTO_GEN_FILES_TS += ui/sim/constants/mechanics_auto_gen.ts
-AUTO_GEN_FILES_TS_DEPS := sim/core/base_stats.go sim/core/bulk/candidates.go sim/core/bulk/ranking.go sim/core/rounds/rule.go tools/database/gen_character_constants_ts.go tools/database/gen_bulksim_constants.ts.go tools/database/gen_rounds_constants_ts.go sim/core/proto/api.pb.go
+AUTO_GEN_FILES_TS_DEPS := sim/core/base_stats.go sim/core/character_constants.go sim/core/bulk/candidates.go sim/core/bulk/ranking.go sim/core/rounds/rule.go tools/database/gen_character_constants_ts.go tools/database/gen_bulksim_constants.ts.go tools/database/gen_rounds_constants_ts.go sim/core/proto/api.pb.go
 AUTO_GEN_FILES_TS_DEPS += sim/core/constants.go sim/core/base_stats_auto_gen.go tools/database/gen_mechanics_constants_ts.go
 
 $(OUT_DIR)/.dirstamp: \
@@ -335,6 +335,11 @@ update-highs: node_modules
 test: $(OUT_DIR)/lib.wasm.gz binary_dist/dist.go
 	GOARCH=amd64 go test --tags=with_db ./sim/...
 
+# The gates to run before a commit, cut to what the branch changes against origin/master; FULL=1 cuts nothing.
+.PHONY: gates
+gates:
+	@bash tools/gates.sh
+
 .PHONY: update-tests
 update-tests:
 	find . -name "*.results" -type f -delete
@@ -372,12 +377,17 @@ else
 	npx http-server $(OUT_DIR)/..
 endif
 
+# GOGC makes the type checker vite starts, a Go program, collect sooner. A first check holds three times the memory of
+# one with a .tsbuildinfo, so a checkout without it makes one before. The heap cap halves what vite holds.
+# SIM_PORT is the port of the Go host the page sims on.
+SIM_PORT ?= 3333
 devmode: air devserver $(AUTO_GEN_FILES_TS)
 ifeq ($(WATCH), 1)
-	node vite.build-workers.mts & npx vite serve --host &
-	air -tmp_dir "/tmp" -build.include_ext "go,proto" -build.args_bin "--usefs=true --launch=false --wasm=false" -build.bin "./wowsimtbc$(BIN_EXT)" -build.cmd "make devserver" -build.exclude_dir "assets,dist,node_modules,ui,tools"
+	@[ "$(TYPECHECK)" = 0 ] || [ -f node_modules/.cache/tsconfig.tsbuildinfo ] || GOGC=25 node_modules/typescript/bin/tsc --noEmit --checkers 2 > /dev/null || true
+	node vite.build-workers.mts & GOGC=25 NODE_OPTIONS="--max-old-space-size=512 $(NODE_OPTIONS)" npx vite serve --host &
+	air -tmp_dir "/tmp" -build.include_ext "go,proto" -build.args_bin "--usefs=true --launch=false --wasm=false --host=localhost:$(SIM_PORT)" -build.bin "./wowsimtbc$(BIN_EXT)" -build.cmd "make devserver" -build.exclude_dir "assets,dist,node_modules,ui,tools"
 else
-	./wowsimtbc$(BIN_EXT) --usefs=true --launch=false --host=":3333"
+	./wowsimtbc$(BIN_EXT) --usefs=true --launch=false --host=":$(SIM_PORT)"
 endif
 
 # `--watch` goes only when WATCH is set: util.parseArgs rejects `--watch=false` on a boolean option.

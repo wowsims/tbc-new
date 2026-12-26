@@ -17,7 +17,7 @@ The generators need inputs git ignores:
 Some `tools/` tests read them:
 
 - The spell store tests in `tools/database` skip without `wowsims.db`, with a message naming `make db`.
-- `go test ./tools/tooltip/` fails without `assets/db_inputs/dbc/` ("Failed to initialize DBC").
+- The consumable tests in `tools/database` skip without `assets/db_inputs/dbc/`, with a message naming `gen_db`.
 
 The UI's generated files are in `.github/skills/wowsims-ui/references/verification.md`.
 

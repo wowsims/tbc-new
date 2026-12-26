@@ -20,7 +20,6 @@ Re-derive a claim before repeating it:
 - who embeds `db.bin`: `grep -rln 'tbc/assets/database"' --include=*.go .`, then `head -1` of each file for its
   `//go:build`
 - the write that skips: `grep -n -A12 'func (db \*WowDatabase) WriteBinaryAndJson' tools/database/database.go`
-- the dead workflow: `grep -n 'run:' .github/workflows/update_items.yml`
 
 | You changed…                                                            | Update                                                                |
 | ----------------------------------------------------------------------- | --------------------------------------------------------------------- |
@@ -33,7 +32,6 @@ Re-derive a claim before repeating it:
 | `generator-settings.json`, its PTR copy, or `db2tool`'s flags           | "Where things live", `references/traps.md`, `tools/db2tool/README.md` |
 | an item query's columns in `tables.go` or `gen_db/main.go`              | `references/traps.md` §The database                                   |
 | `WriteBinaryAndJson`, `assets/database/loader.go`                       | `references/traps.md` §The written files                              |
-| `update_items.yml`                                                      | `references/traps.md` §The workflows                                  |
 
 Then run the shared path check:
 

@@ -77,7 +77,11 @@ const buildWorkers = async () => {
 		await build({
 			...baseConfig,
 			configFile: false,
-			define: { 'import.meta.env.VITE_SIML_NAMES_VERSION': JSON.stringify(simlNamesVersion) },
+			define: {
+				'import.meta.env.VITE_SIML_NAMES_VERSION': JSON.stringify(simlNamesVersion),
+				// Where `npm start` runs the Go host the vite dev server's page sims on.
+				'import.meta.env.VITE_SIM_PORT': JSON.stringify(process.env.SIM_PORT || '3333'),
+			},
 			plugins: [
 				{
 					name: 'add-wasm-exec-file',

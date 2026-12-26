@@ -10,6 +10,8 @@
 		"allowJs": true,
 		"allowImportingTsExtensions": true,
 		"noEmit": true,
+		"incremental": true,
+		"tsBuildInfoFile": "node_modules/.cache/tsconfig.tsbuildinfo",
 		"resolveJsonModule": true,
 		"types": ["node", "gtag.js", "golang-wasm-exec", "vite/client"],
 		"esModuleInterop": true,

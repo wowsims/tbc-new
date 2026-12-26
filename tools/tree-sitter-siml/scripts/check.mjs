@@ -69,7 +69,7 @@ try {
 	failed = !run(grammar, 'test') || failed;
 
 	const queries = join(zed, 'languages', 'siml');
-	const sample = join(repository, 'ui', 'specs', 'hunter', 'dps', 'apls', 'default.apl.siml');
+	const sample = join(repository, 'ui', 'features', 'import-export', 'testdata', 'rotation.apl.siml');
 	for (const query of readdirSync(queries).filter(f => f.endsWith('.scm'))) {
 		const result = spawnSync(process.execPath, [cli, 'query', '--grammar-path', grammar, join(queries, query), sample], {
 			cwd: grammar,
@@ -144,10 +144,18 @@ try {
 	} else {
 		const rev = entry[2];
 		const git = (...args) => spawnSync('git', args, { cwd: repository, encoding: 'utf8' });
+		const from = [];
 		if (git('cat-file', '-e', `${rev}^{commit}`).status !== 0) {
-			git('fetch', '--quiet', '--no-tags', '--depth', '1', 'origin', rev);
+			// The grammar's repository is Forever's, which this one's origin is not. The commit goes into a repository of its
+			// own: a fetch with a depth makes the checkout shallow, and the build then dates no spec (tools/vite/build_info.mts).
+			const fetched = join(scratch, 'fetched');
+			git('init', '--quiet', fetched);
+			from.push('--git-dir', join(fetched, '.git'), '--work-tree', repository);
+			git(...from, 'remote', 'add', 'origin', entry[1]);
+			git(...from, 'fetch', '--quiet', '--no-tags', '--depth', '1', '--filter=blob:none', 'origin', rev);
+			git(...from, 'read-tree', rev);
 		}
-		const diff = git('diff', '--quiet', rev, '--', join('tools', 'tree-sitter-siml', 'src'));
+		const diff = git(...from, 'diff', '--quiet', rev, '--', join('tools', 'tree-sitter-siml', 'src'));
 		if (diff.status !== 0) {
 			console.error(
 				diff.status === 1
