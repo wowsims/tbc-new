@@ -4,6 +4,7 @@ import type { Consumable } from '@generated/proto/db';
 import { ResourceType, type SpellEffect } from '@generated/proto/spell';
 
 import { Database } from '../proto/database';
+import { Stats } from '../proto/stats';
 
 // The bars the sim keeps. A pet food states another.
 const BARS = [ResourceType.ResourceTypeHealth, ResourceType.ResourceTypeMana, ResourceType.ResourceTypeRage, ResourceType.ResourceTypeEnergy];
@@ -49,6 +50,25 @@ export const consumableRestores = ({ id, effectIds }: Consumable): Array<Restore
 	return restores;
 };
 
-/** The most the consumable restores of one resource on average, 0 for one that restores none. */
-export const restoredAmount = (consumable: Consumable): number =>
-	Math.max(0, ...consumableRestores(consumable).map(({ min, max, cost }) => (cost ? 0 : (min + max) / 2)));
+/** How much health, and how much of any other resource, the consumable restores on average, 0 where it restores none. */
+export const restoredAmounts = (consumable: Consumable): { health: number; power: number } => {
+	const amounts = { health: 0, power: 0 };
+	for (const { resource, min, max, cost } of consumableRestores(consumable)) {
+		if (!cost) amounts[resource === ResourceType.ResourceTypeHealth ? 'health' : 'power'] += (min + max) / 2;
+	}
+	return amounts;
+};
+
+/** The stats the consumable takes while its effect lasts, such as a Fel Mana Potion's spell damage, all below 0. */
+export const consumableStatCosts = ({ effectIds }: Consumable): Stats =>
+	effectIds.reduce(
+		(costs, id) =>
+			costs.add(
+				new Stats(
+					Database.getSync()
+						.getSpellEffect(id)
+						?.stats.map(value => Math.min(0, value)),
+				),
+			),
+		new Stats(),
+	);

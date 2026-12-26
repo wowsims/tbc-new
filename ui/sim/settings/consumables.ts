@@ -9,7 +9,7 @@ import type { StoreField } from '../hooks/useStoreField';
 import type { Player, SpecConfigData } from '../player/player';
 import type { Database } from '../proto/database';
 import { Stats } from '../proto/stats';
-import { restoredAmount } from './consumable_restores';
+import { consumableStatCosts, restoredAmounts } from './consumable_restores';
 
 export interface ConsumableOption {
 	value: number;
@@ -163,16 +163,18 @@ export function relevantConsumableOptions<SpecType extends Spec, Option extends 
 		.filter(option => !option.stats.some(stat => exclude.includes(stat)));
 }
 
-// What the pickers order consumables by: the EP weights, and the target's mob type, which decides the stats a consumable
-// grants only against some.
+// What the pickers order consumables by: the EP weights, the target's mob type, which decides the stats a consumable
+// grants only against some, and whether the player tanks, who wants health before anything else.
 export interface ConsumableOrder {
 	weights: Stats;
 	mobType: MobType | undefined;
+	tank: boolean;
 }
 
 export const consumableOrderOf = (player: Player<any>): ConsumableOrder => ({
 	weights: player.getEpWeights(),
 	mobType: player.sim.encounter.getTarget(0)?.mobType,
+	tank: player.getPlayerSpec().isTankSpec,
 });
 
 // The store fields consumableOrderOf reads.
@@ -189,20 +191,46 @@ const statsAgainst = ({ stats, temporaryEnchant, mobTypeStats }: Consumable, mob
 	return granted;
 };
 
-// The items by the EP their consumables' stats add at the order's weights, highest first. Those that grant no stat follow,
-// by how much they restore.
-export function orderedByEp<T>(items: ReadonlyArray<T>, consumableOf: (item: T) => Consumable, { weights, mobType }: ConsumableOrder): Array<T> {
+// What a list shows first. Health is of use to a tank alone, and what a potion of mana is worth beside a stat no weight says.
+enum Rank {
+	Rest,
+	Health,
+	Stats,
+	Power,
+	TankHealth,
+}
+
+const rankOf = (grants: boolean, { health, power }: ReturnType<typeof restoredAmounts>, tank: boolean): Rank => {
+	if (grants) return Rank.Stats;
+	if (health && tank) return Rank.TankHealth;
+	if (power) return Rank.Power;
+	return health ? Rank.Health : Rank.Rest;
+};
+
+// The items in the order of their rank. Those that grant a stat go by the EP their consumables' stats add at the order's
+// weights, highest first, and those that restore by how much, after which come those that take a stat the player weighs.
+export function orderedByEp<T>(items: ReadonlyArray<T>, consumableOf: (item: T) => Consumable, { weights, mobType, tank }: ConsumableOrder): Array<T> {
 	return items
 		.map(item => {
 			const consumable = consumableOf(item);
 			const stats = statsAgainst(consumable, mobType);
 			const grants = stats.asProtoArray().some(value => value > 0);
-			return { item, consumable, grants, ep: grants ? stats.computeEP(weights) : 0, restored: grants ? 0 : restoredAmount(consumable) };
+			const amounts = restoredAmounts(consumable);
+			const rank = rankOf(grants, amounts, tank);
+			return {
+				item,
+				consumable,
+				rank,
+				ep: grants ? stats.computeEP(weights) : 0,
+				costs: !grants && consumableStatCosts(consumable).computeEP(weights) < 0,
+				restored: grants ? 0 : rank === Rank.Power ? amounts.power : amounts.health,
+			};
 		})
 		.sort(
 			(a, b) =>
-				Number(b.grants) - Number(a.grants) ||
+				b.rank - a.rank ||
 				b.ep - a.ep ||
+				Number(a.costs) - Number(b.costs) ||
 				b.restored - a.restored ||
 				b.consumable.lvl - a.consumable.lvl ||
 				a.consumable.name.localeCompare(b.consumable.name, 'en'),

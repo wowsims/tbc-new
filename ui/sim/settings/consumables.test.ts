@@ -134,8 +134,8 @@ describe('orderedByEp', () => {
 	const ELIXIR_OF_MAJOR_AGILITY = 22831;
 	const ELIXIR_OF_MAJOR_STRENGTH = 22824;
 	const ELIXIR_OF_DEMONSLAYING = 9224;
-	const ordered = (ids: Array<number>, weights: Stats, mobType?: MobType) =>
-		orderedByEp(ids.map(shipped), consumable => consumable, { weights, mobType }).map(({ id }) => id);
+	const ordered = (ids: Array<number>, weights: Stats, mobType?: MobType, tank = false) =>
+		orderedByEp(ids.map(shipped), consumable => consumable, { weights, mobType, tank }).map(({ id }) => id);
 
 	it('orders by the EP the stats add, highest first', () => {
 		const ids = [ELIXIR_OF_MAJOR_AGILITY, ELIXIR_OF_MAJOR_STRENGTH];
@@ -150,16 +150,30 @@ describe('orderedByEp', () => {
 		expect(ordered(ids, weights, MobType.MobTypeUndead)).toEqual([ELIXIR_OF_MAJOR_STRENGTH, ELIXIR_OF_DEMONSLAYING]);
 	});
 
-	it('puts what only restores by the amount, after what grants a stat and before what does neither', () => {
+	it('puts what fills the power bar first, by the amount, and what does nothing the database states last', () => {
 		const [SUPER_MANA, COMBAT_MANA, SUPER_REJUVENATION] = [22832, 31840, 22850];
 		const [HASTE_POTION, FIRE_PROTECTION] = [22838, 22841];
 		expect(ordered([FIRE_PROTECTION, COMBAT_MANA, SUPER_REJUVENATION, SUPER_MANA, HASTE_POTION], new Stats())).toEqual([
-			HASTE_POTION,
 			SUPER_MANA,
 			SUPER_REJUVENATION,
 			COMBAT_MANA,
+			HASTE_POTION,
 			FIRE_PROTECTION,
 		]);
+	});
+
+	it('puts health last, and first for a tank', () => {
+		const [THISTLE_TEA, FLAME_CAP, HEALTHSTONE] = [7676, 22788, 22105];
+		const ids = [FLAME_CAP, HEALTHSTONE, THISTLE_TEA];
+		expect(ordered(ids, new Stats())).toEqual([THISTLE_TEA, FLAME_CAP, HEALTHSTONE]);
+		expect(ordered(ids, new Stats(), undefined, true)).toEqual([HEALTHSTONE, THISTLE_TEA, FLAME_CAP]);
+	});
+
+	it('puts a potion that takes a stat the player weighs after those that take none', () => {
+		const [FEL_MANA, SUPER_MANA, COMBAT_MANA] = [31677, 22832, 31840];
+		const ids = [COMBAT_MANA, FEL_MANA, SUPER_MANA];
+		expect(ordered(ids, new Stats().withStat(Stat.StatSpellDamage, 1))).toEqual([SUPER_MANA, COMBAT_MANA, FEL_MANA]);
+		expect(ordered(ids, new Stats().withStat(Stat.StatAgility, 1))).toEqual([FEL_MANA, SUPER_MANA, COMBAT_MANA]);
 	});
 
 	it("counts the stats of a stone's enchant", () => {

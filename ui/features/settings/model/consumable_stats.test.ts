@@ -29,6 +29,8 @@ describe('consumableStats', () => {
 		['equal spell damage and healing as one', 28103, '+24 Damage & Healing, +24 Spell Crit'],
 		['five equal attributes and resistances as one each', 33208, '+18 All Stats, +35 All Res'],
 		['its stats before what it restores', 13442, '+60 Strength, +45–75 Rage'],
+		['what it takes while it lasts, after what it restores', 31677, '+3200 Mana over 24 sec, -50 Healing Power, -25 Spell Damage'],
+		['equal attributes it takes as one', 31676, '+3200 Health over 24 sec, -15 All Stats'],
 	])('names %s', (_, id, expected) => {
 		expect(text(id)).toBe(expected);
 	});

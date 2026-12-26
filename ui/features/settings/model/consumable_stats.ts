@@ -4,7 +4,7 @@ import i18n from '@i18n/config';
 import { translatePseudoStat, translateStat } from '@i18n/localization';
 import { Database } from '@sim/proto/database';
 import { signedStatAmount } from '@sim/proto/stats';
-import { consumableRestores } from '@sim/settings/consumable_restores';
+import { consumableRestores, consumableStatCosts } from '@sim/settings/consumable_restores';
 import type { ConsumableOrder } from '@sim/settings/consumables';
 
 import { restoreText } from './consumable_restores';
@@ -102,7 +102,7 @@ const CONSECRATED_SHARPENING_STONE = 23122;
 /**
  * What the consumable with this id gives, after its name: its stats and its weapon enchant's, then those it gives only
  * against some mob types, inactive unless the encounter's first target is of one, as the pickers rank them, then what it
- * restores, such as a healthstone's health. Undefined for an id that is no consumable or one that gives nothing the
+ * restores, such as a healthstone's health, and the stats it takes, such as a Fel Mana Potion's. Undefined for an id that is no consumable or one that gives nothing the
  * database states, such as a poison's damage.
  */
 export const consumableStats = (value: unknown, { mobType }: Pick<ConsumableOrder, 'mobType'>): Array<StatPart> | undefined => {
@@ -119,6 +119,7 @@ export const consumableStats = (value: unknown, { mobType }: Pick<ConsumableOrde
 			),
 		),
 		...consumableRestores(consumable).map(restore => ({ text: restoreText(restore), active: true })),
+		...partsOf(byStat(consumableStatCosts(consumable).asProtoArray()), true),
 	];
 	return parts.length ? parts : undefined;
 };

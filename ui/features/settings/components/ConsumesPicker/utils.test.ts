@@ -426,12 +426,12 @@ describe('the consumables with a rule of their own', () => {
 		expect(offeredToggles(configs.explosiveExtras, player)).toEqual([10646, 23827]);
 	});
 
-	it('offers Nightmare Seed to tanks, and Flame Cap to everyone', async () => {
+	it('offers Nightmare Seed to tanks, whose healthstone comes first, and Flame Cap to everyone', async () => {
 		const NIGHTMARE_SEED = 22797;
 		const FLAME_CAP = 22788;
 		const stamina = { epStats: [Stat.StatStamina] };
 		for (const [spec, conjured] of [
-			[Spec.SpecProtectionWarrior, [NIGHTMARE_SEED, FLAME_CAP, 22105]],
+			[Spec.SpecProtectionWarrior, [22105, NIGHTMARE_SEED, FLAME_CAP]],
 			[Spec.SpecDpsWarrior, [FLAME_CAP, 22105]],
 		] as const) {
 			const { player, configs } = await setup(spec, stamina);

@@ -177,10 +177,11 @@ Anything with no picker of its own is one too; where a section offers several, t
 
 - **The order.** A list goes by the EP its options add at the player's weights (`orderedByEp` in
   `ui/sim/settings/consumables.ts`). A stone counts its enchant, and stats against a creature type count while the first
-  target is of that type. What grants no stat follows, by the
-  most it restores of one resource, then by level. A rogue's poisons stand before the stones.
+  target is of that type. What grants no stat goes by how much it restores: one that fills the power bar stands before
+  the stats and one that heals after them, or at the top for a tank. One that takes a stat the player weighs, as a Fel
+  Mana Potion does, follows those that take none. A rogue's poisons stand before the stones.
 - **What an option gives.** `consumableStats` (`ui/features/settings/model/consumable_stats.ts`) names its stats, its
-  enchant's and what it restores (`ui/sim/settings/consumable_restores.ts`), all from db.json. Damage, absorbs and poisons are not in
+  enchant's, what it restores and the stats it takes (`ui/sim/settings/consumable_restores.ts`), all from db.json. Damage, absorbs and poisons are not in
   db.json, so those options show their name alone. A rune's health cost is not either, and a test holds the amount in
   `ui/sim/settings/consumable_restores.ts` to the spell store.
 - **What overwrites a scroll.** `OVERWRITING_BUFFS` in `ui/features/settings/model/consumables.ts` repeats the raid buffs of
