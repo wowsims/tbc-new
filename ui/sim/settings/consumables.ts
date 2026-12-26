@@ -1,6 +1,6 @@
 // Which consumables the settings offer a player, from the fields db.json carries for each. `Player.getConsumes(true)`
 // sends the potions and conjured items this finds, so it sits below the view layer.
-import { ConsumableType, HandType, Profession, Spec, Stat, WeaponType } from '@generated/proto/common';
+import { Class, ConsumableType, HandType, Profession, Spec, Stat, WeaponType } from '@generated/proto/common';
 import type { Consumable } from '@generated/proto/db';
 import { ResourceType } from '@generated/proto/spell';
 import type { UIItem as Item } from '@generated/proto/ui';
@@ -38,6 +38,17 @@ export function consumableAllowed({ id, classAllowlist, raceAllowlist, requiredP
 	if (requiredProfession !== Profession.ProfessionUnknown && !player.hasProfession(requiredProfession)) return false;
 	return id !== NIGHTMARE_SEED || player.getPlayerSpec().isTankSpec;
 }
+
+/**
+ * Whether it fills a power bar the player has. All but a rogue and a warrior have mana, and the game files name the
+ * classes that can use one for rage or energy.
+ */
+export const fillsPowerBar = ({ effectIds }: Consumable, player: Player<any>, db: Database): boolean =>
+	effectIds.some(effectId => {
+		const restored = db.getSpellEffect(effectId)?.miscValue0;
+		if (restored?.oneofKind !== 'resourceType' || restored.resourceType === ResourceType.ResourceTypeHealth) return false;
+		return restored.resourceType !== ResourceType.ResourceTypeMana || ![Class.ClassRogue, Class.ClassWarrior].includes(player.getClass());
+	});
 
 const statsCache = new WeakMap<Consumable, Array<Stat>>();
 

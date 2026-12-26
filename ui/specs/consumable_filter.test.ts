@@ -109,6 +109,19 @@ it('lists the extra ids of every preset in the order the pickers keep', async ()
 	for (const [path, ids] of listed) expect(ids, path).toEqual(orderedExtraIds(ids!));
 });
 
+it('offers a rejuvenation potion as the resource pick to a class with mana alone', async () => {
+	const SUPER_REJUVENATION = 22850;
+	for (const [path, offers] of [
+		['./rogue/dps/spec.ts', false],
+		['./warrior/protection/spec.ts', false],
+		['./paladin/protection/spec.ts', true],
+	] as const) {
+		const { offered } = await setup(modules[path]);
+		expect(offered('resourcePotion').includes(SUPER_REJUVENATION), path).toBe(offers);
+		expect(offered('defensivePotion'), path).toContain(SUPER_REJUVENATION);
+	}
+});
+
 describe('the flask and elixir pickers', () => {
 	it('swap a flask for the elixirs and back, and leave the other alone when set to none', async () => {
 		const { player } = await setup(modules['./warrior/dps/spec.ts']);

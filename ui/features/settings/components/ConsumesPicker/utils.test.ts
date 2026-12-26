@@ -63,6 +63,8 @@ const CONSUMABLES = [
 			[PotionClass.PotionClassOffensive, PotionClass.PotionClassResource],
 		),
 		classAllowlist: [Class.ClassWarrior],
+		// The 45 to 75 rage of the shipped potion.
+		effectIds: [696085],
 	},
 	consumable(IRONSHIELD, ConsumableType.ConsumableTypePotion, [Stat.StatStrength], [PotionClass.PotionClassDefensive]),
 	consumable(FLASK_OF_RELENTLESS_ASSAULT, ConsumableType.ConsumableTypeFlask, [Stat.StatStrength]),

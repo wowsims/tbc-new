@@ -19,10 +19,11 @@ import {
 	scrollToggles,
 } from '@features/settings/model/consumables';
 import { ConsumableType, PotionClass, Profession, Spec } from '@generated/proto/common';
+import type { Consumable } from '@generated/proto/db';
 import i18n from '@i18n/config';
 import type { Player } from '@sim/player/player';
 import type { Database } from '@sim/proto/database';
-import { explosiveUsedBeside } from '@sim/settings/consumables';
+import { explosiveUsedBeside, fillsPowerBar } from '@sim/settings/consumables';
 
 export type ConsumeConfig = TypedIconEnumPickerConfig<Player<any>, number>;
 
@@ -56,12 +57,11 @@ export const consumeConfigs = (player: Player<any>, db: Database): ConsumeConfig
 	const byStats = databaseRelevance(db);
 	const byType = (type: ConsumableType, options: ConsumableInputOptions, relevant = byStats) =>
 		makeConsumableInput(consumableOptions(db, type), relevant, options);
+	// A rejuvenation potion heals too, which is all it does for a class without mana.
+	const inClass = (potionClass: PotionClass) => (potion: Consumable, player: Player<any>) =>
+		potion.potionClasses.includes(potionClass) && (potionClass !== PotionClass.PotionClassResource || fillsPowerBar(potion, player, db));
 	const potion = (potionClass: PotionClass, options: ConsumableInputOptions) =>
-		makeConsumableInput(
-			consumableOptions(db, ConsumableType.ConsumableTypePotion, ({ potionClasses }) => potionClasses.includes(potionClass)),
-			byStats,
-			options,
-		);
+		makeConsumableInput(consumableOptions(db, ConsumableType.ConsumableTypePotion, inClass(potionClass)), byStats, options);
 	const listed = (options: ReadonlyArray<ConsumableStatOption>, input: ConsumableInputOptions) =>
 		makeConsumableInput(options, optionRelevance(db, options, player), input);
 
