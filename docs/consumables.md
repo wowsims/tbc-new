@@ -182,7 +182,7 @@ Anything with no picker of its own is one too, and comes from the "Add a consuma
   enchant's and what it restores (`consumable_restores.ts`), all from db.json. Damage, absorbs, poisons and what a rune
   costs are not in db.json, so those options show their name alone.
 - **What overwrites a scroll.** `OVERWRITING_BUFFS` in `ui/features/settings/model/consumables.ts` repeats the raid buffs of
-  `StatBuffCategory` with their amounts. A buff added to that category in Go has to be added there.
+  `StatBuffCategory` with their amounts, which `consumables.test.ts` compares with `sim/core/buffs.go`.
 
 A picker offers a consumable when all of these hold:
 
@@ -210,7 +210,8 @@ by the spell that applies them. `migrateConsumes` (`ui/sim/settings/migrate_cons
 the consumes hold, because a saved set states no version, and both leave today's alone. The swap weapons' stones are the
 exception: before version 16 a stone counted for both weapon sets, so a player of such a version with an item swap gets
 the stones copied (`Player.updateProtoVersion`, and `MigrateConsumes` in Go). They run the same table,
-`migrate_consumes_cases.json`.
+`migrate_consumes_cases.json`. A saved settings entry runs through it in `savedSettingsCodec`
+(`ui/features/settings/model/saved_settings_codec.ts`).
 
 `Player.setConsumes` keeps `extra_ids` in one order (`orderedExtraIds`), so a pick turned off and on again, or an import
 that lists them in another, still matches a saved set or a preset, which are compared as they are.

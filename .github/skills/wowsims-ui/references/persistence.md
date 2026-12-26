@@ -136,7 +136,9 @@ so the bundles load converted in the same page load.
   any changes made in between.
 
 The step reads an old entry through `savedSettingsCodec`, as the lists and Builds do through `savedGroupCodec`. A change
-to how settings are stored needs its migration in that codec, or the split drops what the old form held.
+to how settings are stored needs its migration in that codec, or the split drops what the old form held. For an old
+entry's consumables the order counts: `migrate` gives the stones to both weapon sets by their old ids (version 16), then
+`fromJson` runs `migrateConsumes`, which brings every id to today's (version 17), and only then is the entry split.
 `live_saved_settings.test.ts` beside it loads the storage the live site wrote before the split.
 
 ## Moving saved entries between browsers
