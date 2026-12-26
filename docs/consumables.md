@@ -191,7 +191,9 @@ spec's own stats, whatever the filter shows (`usableOnUseIds`).
 Settings from before version 17 hold a flag for every scroll, sapper and herb, one `pot_id`, and stones, oils and bombs
 by the spell that applies them. `migrateConsumes` (`ui/sim/settings/migrate_consumes.ts`) carries them over, and
 `MigrateConsumes` (`sim/core/consumes_migration.go`) does the same for a file given to the command line. Both go by what
-the consumes hold, because a saved set states no version, and both leave today's alone. They run the same table,
+the consumes hold, because a saved set states no version, and both leave today's alone. The swap weapons' stones are the
+exception: before version 16 a stone counted for both weapon sets, so a player of such a version with an item swap gets
+the stones copied (`Player.updateProtoVersion`, and `MigrateConsumes` in Go). They run the same table,
 `migrate_consumes_cases.json`.
 
 ## The browser path

@@ -38,14 +38,23 @@ var (
 	droppedPotions = []int32{20002, 20004, 22826, 22836, 22871, 30793, 32840, 32844, 32845, 32846, 32847}
 )
 
-// Brings the consumes of a file saved before version 17 to today's fields, as migrateConsumes in
-// ui/sim/settings/migrate_consumes.ts does for the site. It goes by what the consumes hold. Today's come
-// back as they are, and older ones as a changed copy, since sims running side by side share the message.
-func MigrateConsumes(consumes *proto.ConsumesSpec) *proto.ConsumesSpec {
-	if !isOldConsumes(consumes) {
+// Before version 16 a hand's stone, oil or poison counted for the weapons of both item swap sets.
+const splitSwapImbuesVersion = 16
+
+// Brings a player's consumes from a file saved before version 17 to today's fields, as Player.updateProtoVersion
+// and migrateConsumes in ui/sim do for the site. Only the swap weapons' imbues go by the version, and a player
+// without one is new. The rest goes by what the consumes hold. Today's come back as they are, and older ones as
+// a changed copy, since sims running side by side share the message.
+func MigrateConsumes(player *proto.Player) *proto.ConsumesSpec {
+	consumes := player.GetConsumables()
+	copyImbues := consumes != nil && player.EnableItemSwap && player.ApiVersion > 0 && player.ApiVersion < splitSwapImbuesVersion
+	if !copyImbues && !isOldConsumes(consumes) {
 		return consumes
 	}
 	consumes = googleProto.CloneOf(consumes)
+	if copyImbues {
+		consumes.SwapMhImbueId, consumes.SwapOhImbueId = consumes.MhImbueId, consumes.OhImbueId
+	}
 	pick := func(on *bool, itemID int32) {
 		if *on && !slices.Contains(consumes.ExtraIds, itemID) {
 			consumes.ExtraIds = append(consumes.ExtraIds, itemID)

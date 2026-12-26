@@ -36,7 +36,9 @@ func AdjustCandidateImbues(player *proto.Player) {
 	if player.GetConsumables() == nil {
 		return
 	}
-	player.Consumables = core.MigrateConsumes(player.Consumables)
+	player.Consumables = core.MigrateConsumes(player)
+	// Migrated, so the sim does not copy the changed stones to the swap weapons.
+	player.ApiVersion = core.GetCurrentProtoVersion()
 	consumables := player.Consumables
 	if consumables.MhImbueId == 0 && consumables.OhImbueId == 0 {
 		return

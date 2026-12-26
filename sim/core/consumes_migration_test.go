@@ -18,6 +18,8 @@ func TestMigrateConsumes(t *testing.T) {
 	}
 	var cases []struct {
 		Name            string
+		ApiVersion      int32
+		EnableItemSwap  bool
 		Saved, Migrated json.RawMessage
 	}
 	if err := json.Unmarshal(raw, &cases); err != nil {
@@ -31,8 +33,10 @@ func TestMigrateConsumes(t *testing.T) {
 		if err := protojson.Unmarshal(tc.Migrated, want); err != nil {
 			t.Fatalf("%s: %v", tc.Name, err)
 		}
+		player := &proto.Player{ApiVersion: tc.ApiVersion, EnableItemSwap: tc.EnableItemSwap, Consumables: got}
 		for _, pass := range []string{"once", "twice"} {
-			got = MigrateConsumes(got)
+			got = MigrateConsumes(player)
+			player = &proto.Player{Consumables: got}
 			if !googleProto.Equal(got, want) {
 				t.Errorf("%s, migrated %s: got %v, want %v", tc.Name, pass, got, want)
 			}

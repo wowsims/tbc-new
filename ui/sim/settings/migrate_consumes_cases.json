@@ -82,6 +82,19 @@
 		"saved": { "mhImbueId": 25123, "ohImbueId": 28017, "swapMhImbueId": 28898, "explosiveId": 30526 },
 		"migrated": { "mhImbueId": 20748, "ohImbueId": 22522, "swapMhImbueId": 23123 }
 	},
+	{
+		"name": "the stones of version 15, which counted for the swap weapons too",
+		"apiVersion": 15,
+		"enableItemSwap": true,
+		"saved": { "mhImbueId": 29453, "ohImbueId": 34340 },
+		"migrated": { "mhImbueId": 23529, "ohImbueId": 28421, "swapMhImbueId": 23529, "swapOhImbueId": 28421 }
+	},
+	{
+		"name": "the stones of version 15 without a swap set",
+		"apiVersion": 15,
+		"saved": { "mhImbueId": 29453, "ohImbueId": 34340 },
+		"migrated": { "mhImbueId": 23529, "ohImbueId": 28421 }
+	},
 	{ "name": "a sleep potion, which is gone", "saved": { "potId": 22836 }, "migrated": {} },
 	{
 		"name": "today's consumes, which stay as they are",

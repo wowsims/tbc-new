@@ -138,7 +138,7 @@ func NewCharacter(party *Party, partyIndex int, player *proto.Player) Character 
 
 	character.Consumables = &proto.ConsumesSpec{}
 	if player.Consumables != nil {
-		character.Consumables = MigrateConsumes(player.Consumables)
+		character.Consumables = MigrateConsumes(player)
 	}
 
 	character.baseStats = BaseStats[BaseStatsKey{Race: character.Race, Class: character.Class}]

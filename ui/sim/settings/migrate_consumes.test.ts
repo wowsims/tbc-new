@@ -1,7 +1,9 @@
+import { Player as PlayerProto } from '@generated/proto/api';
 import { ConsumableType, ConsumesSpec, PotionClass } from '@generated/proto/common';
 import { loadRealDatabase } from '@testing/sim/real_database';
 import { describe, expect, it } from 'vitest';
 
+import { Player } from '../player/player';
 import { migrateConsumes } from './migrate_consumes';
 import cases from './migrate_consumes_cases.json';
 
@@ -16,10 +18,11 @@ const SAVED_POTIONS = [
 
 // sim/core/consumes_migration_test.go runs the same table.
 describe('migrateConsumes', () => {
-	it.each(cases)('migrates $name', ({ saved, migrated }) => {
-		const once = migrateConsumes(ConsumesSpec.fromJson(saved as any));
-		expect(once).toEqual(ConsumesSpec.fromJson(migrated as any));
-		expect(migrateConsumes(once)).toEqual(once);
+	it.each(cases)('migrates $name', ({ saved, migrated, apiVersion = 16, enableItemSwap = false }) => {
+		const player = PlayerProto.create({ apiVersion, enableItemSwap, consumables: ConsumesSpec.fromJson(saved as any) });
+		Player.updateProtoVersion(player);
+		expect(player.consumables).toEqual(ConsumesSpec.fromJson(migrated as any));
+		expect(migrateConsumes(player.consumables!)).toEqual(player.consumables);
 	});
 
 	// The migration tells an old id from one of today's by its value.
