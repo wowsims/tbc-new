@@ -5,7 +5,6 @@ import (
 	"time"
 
 	"github.com/wowsims/tbc/sim/core"
-	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/spelldata"
 )
 
@@ -30,10 +29,6 @@ func NewSpellDataExplosive(itemID int32) {
 	core.NewSpellDataConsumableEffect(itemID, func(agent core.Agent) {
 		character := agent.GetCharacter()
 		consumable := core.GetConsumableByID(itemID)
-		if required := consumable.RequiredProfession; required != proto.Profession_ProfessionUnknown && !character.HasProfession(required) {
-			return
-		}
-
 		itemEffect := consumable.OnUse()
 		row := spelldata.MustFind(itemEffect.BuffId)
 		damage, self := row.DamageEffect(), row.CasterDamageEffect()

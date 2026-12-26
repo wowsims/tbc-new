@@ -22,8 +22,7 @@ func applyConsumeEffects(agent Agent, partyBuffs *proto.PartyBuffs) {
 
 	character.applyTemporaryEnchants(partyBuffs)
 	for _, id := range character.SelectedConsumableIDs() {
-		races := GetConsumableByID(id).RaceAllowlist
-		if apply, ok := consumableEffect(id); ok && (len(races) == 0 || slices.Contains(races, character.Race)) {
+		if apply, ok := consumableEffect(id); ok && character.canUse(GetConsumableByID(id)) {
 			apply(agent)
 		}
 	}
@@ -35,6 +34,12 @@ func applyConsumeEffects(agent Agent, partyBuffs *proto.PartyBuffs) {
 	}
 
 	registerDrumsCD(agent, consumables)
+}
+
+// Whether the character has the race and the profession the consumable needs.
+func (character *Character) canUse(consumable Consumable) bool {
+	return (len(consumable.RaceAllowlist) == 0 || slices.Contains(consumable.RaceAllowlist, character.Race)) &&
+		(consumable.RequiredProfession == proto.Profession_ProfessionUnknown || character.HasProfession(consumable.RequiredProfession))
 }
 
 // The pet's food and scrolls, which its owner's consumes name.

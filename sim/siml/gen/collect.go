@@ -729,32 +729,47 @@ func (s *specBuild) gearBuilds(src *sources) []*build {
 	return builds
 }
 
+// What the consumables of one build have in common: which of its exclusive group each is, and the profession they need
+// beside Engineering.
+type consumablesOfABuild struct {
+	inGroup    int
+	profession proto.Profession
+}
+
 // The builds with the database's consumables, all of them as extra ids. Of an exclusive group a build applies only the
-// first, so each member of a group is in a build of its own. The last one has every consumable flag on and the last
-// drums.
+// first, so each member of a group is in a build of its own, and so are those of a further profession. The last one has
+// every consumable flag on and the last drums.
 func (s *specBuild) consumableBuilds(src *sources) []*build {
-	var specs []*proto.ConsumesSpec
-	inGroup := map[string]int{}
-	for _, cons := range src.consumables {
-		n := 0
-		if cons.GroupKey != "" {
-			n = inGroup[cons.GroupKey]
-			inGroup[cons.GroupKey]++
-		}
-		if n == len(specs) {
-			specs = append(specs, &proto.ConsumesSpec{})
-		}
-		specs[n].ExtraIds = append(specs[n].ExtraIds, cons.Id)
-	}
-	flags := &proto.ConsumesSpec{}
-	enableFlags(flags.ProtoReflect())
 	var builds []*build
-	for _, consumes := range append(specs, flags) {
+	add := func(consumes *proto.ConsumesSpec, profession proto.Profession) {
 		player := googleClone(s.source)
 		player.Consumables = consumes
 		player.Profession1 = proto.Profession_Engineering // Most explosives need it.
+		if profession != proto.Profession_ProfessionUnknown {
+			player.Profession2 = profession
+		}
 		builds = append(builds, &build{spec: s, player: player, source: fmt.Sprintf("consumables %d", len(builds))})
 	}
+	specs := map[consumablesOfABuild]*proto.ConsumesSpec{}
+	inGroup := map[string]int{}
+	for _, cons := range src.consumables {
+		var of consumablesOfABuild
+		if cons.GroupKey != "" {
+			of.inGroup = inGroup[cons.GroupKey]
+			inGroup[cons.GroupKey]++
+		}
+		if cons.RequiredProfession != proto.Profession_Engineering {
+			of.profession = cons.RequiredProfession
+		}
+		if specs[of] == nil {
+			specs[of] = &proto.ConsumesSpec{}
+			add(specs[of], of.profession)
+		}
+		specs[of].ExtraIds = append(specs[of].ExtraIds, cons.Id)
+	}
+	flags := &proto.ConsumesSpec{}
+	enableFlags(flags.ProtoReflect())
+	add(flags, proto.Profession_ProfessionUnknown)
 	return builds
 }
 

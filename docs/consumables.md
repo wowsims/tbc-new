@@ -86,8 +86,8 @@ names (`SelectedConsumableIDs`). There are two ways in:
 - `core.NewConsumableEffect(id, apply)` registers a hand-written effect.
 - `core.NewSpellDataConsumableEffect(id, apply)` registers one a builder made from the rows.
 
-A hand-written effect wins, whichever registers first. Two of the same kind for one id panic. An id db.json does not
-carry registers nothing.
+An effect applies only to a character of the race and profession the consumable needs (`canUse`). A hand-written effect
+wins, whichever registers first. Two of the same kind for one id panic. An id db.json does not carry registers nothing.
 
 `GenerateConsumableRegistrations` writes one file for each family into `sim/common/tbc`, and
 `common.RegisterAllEffects` runs them. A test package that uses a consumable calls it in its `init`.

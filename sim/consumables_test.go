@@ -14,6 +14,7 @@ import (
 
 const (
 	superManaPotion, superHealingPotion, hastePotion, felManaPotion int32 = 22832, 22829, 22838, 31677
+	madAlchemistsPotion, felBlossom                                 int32 = 34440, 22795
 	majorFireProtectionPotion                                       int32 = 22841
 	mightyRagePotion, thistleTea                                    int32 = 13442, 7676
 	masterHealthstone, demonicRune, nightmareSeed                   int32 = 22105, 12662, 22797
@@ -90,6 +91,20 @@ func TestPotionsShareTheirCooldown(t *testing.T) {
 	}
 }
 
+// Every consumable of a profession, and not the explosives alone, does nothing for a character without it.
+func TestConsumablesNeedTheirProfession(t *testing.T) {
+	for itemID, profession := range map[int32]proto.Profession{
+		madAlchemistsPotion: proto.Profession_Alchemy, felBlossom: proto.Profession_Herbalism, superSapper: proto.Profession_Engineering,
+	} {
+		for _, has := range []proto.Profession{profession, proto.Profession_Mining} {
+			_, mage := consumer(t, has, &proto.ConsumesSpec{ExtraIds: []int32{itemID}})
+			if got, want := mage.GetSpell(core.ActionID{ItemID: itemID}) != nil, has == profession; got != want {
+				t.Errorf("a mage with %v can use %d: %v, want %v", has, itemID, got, want)
+			}
+		}
+	}
+}
+
 // A mage has no bar for either, so nothing is registered that would fill one.
 func TestRageAndEnergyNeedTheirBar(t *testing.T) {
 	_, mage := consumer(t, proto.Profession_ProfessionUnknown, &proto.ConsumesSpec{OffensivePotId: mightyRagePotion, ConjuredId: thistleTea})
@@ -154,13 +169,9 @@ func TestConjuredItemsShareTheirCooldown(t *testing.T) {
 	}
 }
 
-// A sapper keeps the bomb back for a minute and itself for five, and hits every enemy and its user. Without
-// Engineering there is none.
+// A sapper keeps the bomb back for a minute and itself for five, and hits every enemy and its user.
 func TestExplosivesShareTheirCooldown(t *testing.T) {
 	consumes := &proto.ConsumesSpec{ExplosiveId: felIronBomb, ExtraIds: []int32{superSapper}}
-	if _, mage := consumer(t, proto.Profession_ProfessionUnknown, consumes); mage.GetSpell(core.ActionID{ItemID: superSapper}) != nil {
-		t.Error("a mage without Engineering has a sapper")
-	}
 	// Crystal Charge needs no profession.
 	sim, mage := consumer(t, proto.Profession_ProfessionUnknown, &proto.ConsumesSpec{ExplosiveId: crystalCharge})
 	use(t, sim, mage, crystalCharge)
