@@ -149,7 +149,7 @@ func init() {
 
 		// Enchant 3273 carries two effects that share nothing (EV-0048). The combat spell is a proc of the
 		// weapon that has the enchant: 2 procs per minute, no cooldown.
-		character.MakeProcTriggerAura(core.ProcTrigger{
+		melee := character.MakeProcTriggerAura(core.ProcTrigger{
 			Name:         "Enchant Weapon - Deathfrost (Melee)",
 			Callback:     core.CallbackOnSpellHitDealt,
 			ActionID:     core.ActionID{SpellID: 46579},
@@ -185,6 +185,7 @@ func init() {
 			Handler:        handler,
 		})
 
+		character.ItemSwap.RegisterEnchantProc(3273, melee)
 		character.ItemSwap.RegisterEnchantProc(3273, spell)
 	})
 

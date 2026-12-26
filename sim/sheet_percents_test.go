@@ -225,3 +225,127 @@ func TestSheetRatingsLeaveOutRacials(t *testing.T) {
 		}
 	}
 }
+
+// A scope and the other enchants registered by hand count while the weapon that carries them is worn, on the stats sheet,
+// at the start, after a swap, after swapping back and in the next iteration.
+func TestEnchantsFollowTheItemSwap(t *testing.T) {
+	const deathfrost, demonslaying, shieldSpike = 3273, 912, 2714
+	hunter := &proto.Player_Hunter{Hunter: &proto.Hunter{Options: &proto.Hunter_Options{ClassOptions: &proto.HunterOptions{}}}}
+	warrior := &proto.Player_DpsWarrior{DpsWarrior: &proto.DpsWarrior{Options: &proto.DpsWarrior_Options{ClassOptions: &proto.WarriorOptions{}}}}
+	bow := func(enchant int32) []*proto.ItemSpec {
+		return sheetHands(sheetSword, sheetSword, &proto.ItemSpec{Id: sheetBow, Enchant: enchant})
+	}
+	hands := func(mainHandEnchant, offHand, offHandEnchant int32) []*proto.ItemSpec {
+		items := sheetHands(sheetSword, offHand, nil)
+		items[proto.ItemSlot_ItemSlotMainHand].Enchant, items[proto.ItemSlot_ItemSlotOffHand].Enchant = mainHandEnchant, offHandEnchant
+		return items
+	}
+	ratingOver := func(ranged, melee proto.PseudoStat, rating float64) func(*core.Character) bool {
+		return func(character *core.Character) bool {
+			sheet := character.GetPseudoStatsProto()
+			return core.WithinToleranceFloat64(rating, sheet[ranged]-sheet[melee], 1e-9)
+		}
+	}
+	hit := ratingOver(proto.PseudoStat_PseudoStatRangedHitRating, proto.PseudoStat_PseudoStatMainHandHitRating, 30)
+	crit := ratingOver(proto.PseudoStat_PseudoStatRangedCritRating, proto.PseudoStat_PseudoStatMainHandCritRating, 28)
+	auras := func(labels ...string) func(*core.Character) bool {
+		return func(character *core.Character) bool {
+			active := 0
+			for _, label := range labels {
+				if character.GetAura(label).IsActive() {
+					active++
+				}
+			}
+			if active != 0 && active != len(labels) {
+				t.Errorf("%d of the auras %v are up", active, labels)
+			}
+			return active != 0
+		}
+	}
+
+	for _, enchant := range []struct {
+		name          string
+		player        *proto.Player
+		without, with []*proto.ItemSpec
+		counts        func(*core.Character) bool
+		onSheet       bool
+	}{
+		{"hit scope", &proto.Player{Class: proto.Class_ClassHunter, Race: proto.Race_RaceOrc, Spec: hunter}, bow(0), bow(hitScope), hit, true},
+		{"crit scope", &proto.Player{Class: proto.Class_ClassHunter, Race: proto.Race_RaceOrc, Spec: hunter}, bow(0), bow(critScope), crit, true},
+		{"Deathfrost", &proto.Player{Class: proto.Class_ClassWarrior, Race: proto.Race_RaceOrc, Spec: warrior}, hands(0, sheetSword, 0), hands(deathfrost, sheetSword, 0),
+			auras("Enchant Weapon - Deathfrost (Melee)", "Enchant Weapon - Deathfrost (Spell)"), false},
+		{"Demonslaying", &proto.Player{Class: proto.Class_ClassWarrior, Race: proto.Race_RaceOrc, Spec: warrior}, hands(0, sheetSword, 0), hands(0, sheetSword, demonslaying),
+			auras("Enchant Weapon - Demonslaying"), false},
+		{"Felsteel Shield Spike", &proto.Player{Class: proto.Class_ClassWarrior, Race: proto.Race_RaceOrc, Spec: warrior}, hands(0, sheetShield, 0), hands(0, sheetShield, shieldSpike),
+			auras("Felsteel Shield Spike"), false},
+	} {
+		for _, set := range []struct {
+			name              string
+			worn, swapped     []*proto.ItemSpec
+			atStart, afterOne bool
+		}{
+			{"in the main set only", enchant.with, enchant.without, true, false},
+			{"in the swap set only", enchant.without, enchant.with, false, true},
+			{"in both sets", enchant.with, enchant.with, true, true},
+		} {
+			t.Run(enchant.name+" "+set.name, func(t *testing.T) {
+				player := enchant.player
+				player.Equipment = &proto.EquipmentSpec{Items: set.worn}
+				player.EnableItemSwap, player.ItemSwap = true, &proto.ItemSwap{Items: set.swapped}
+				player.Rotation = &proto.APLRotation{Type: proto.APLRotation_TypeAPL}
+				raid := core.SinglePlayerRaidProto(player, nil, nil, nil)
+				encounter := &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.NewDefaultTarget()}}
+				sim := core.NewSim(&proto.RaidSimRequest{Raid: raid, Encounter: encounter, SimOptions: &proto.SimOptions{Iterations: 1}}, simsignals.CreateSignals())
+				sim.Reset()
+				character := sim.Raid.Parties[0].Players[0].GetCharacter()
+
+				check := func(step string, want bool) {
+					t.Helper()
+					if got := enchant.counts(character); got != want {
+						t.Errorf("%s: counts %v, want %v", step, got, want)
+					}
+					if enchant.onSheet {
+						checkSheetPercentsOfTheRangedAuto(t, step, character)
+					}
+				}
+				check("at the start", set.atStart)
+				character.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Swap1, false)
+				check("swapped", set.afterOne)
+				character.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Main, false)
+				check("swapped back", set.atStart)
+				character.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Swap1, false)
+				sim.Cleanup()
+				sim.Reset()
+				check("next iteration", set.atStart)
+
+				if enchant.onSheet {
+					// Gear states the scope's rating on the sheet's Gear line.
+					sheet := core.ComputeStats(&proto.ComputeStatsRequest{Raid: raid, Encounter: encounter}).RaidStats.Parties[0].Players[0]
+					for name, stage := range map[string]*proto.UnitStats{"gear": sheet.GearStats, "final": sheet.FinalStats} {
+						hitOver := stage.PseudoStats[proto.PseudoStat_PseudoStatRangedHitRating] - stage.PseudoStats[proto.PseudoStat_PseudoStatMainHandHitRating]
+						critOver := stage.PseudoStats[proto.PseudoStat_PseudoStatRangedCritRating] - stage.PseudoStats[proto.PseudoStat_PseudoStatMainHandCritRating]
+						if got := hitOver+critOver > 1; got != set.atStart {
+							t.Errorf("the %s stage counts the scope %v, want %v", name, got, set.atStart)
+						}
+					}
+				}
+			})
+		}
+	}
+}
+
+func checkSheetPercentsOfTheRangedAuto(t *testing.T, step string, character *core.Character) {
+	t.Helper()
+	sheet, auto := character.GetPseudoStatsProto(), character.AutoAttacks.RangedAuto()
+	for _, row := range []struct {
+		name        string
+		shown, roll float64
+	}{
+		{"hit", sheet[proto.PseudoStat_PseudoStatRangedHitPercent], character.GetStat(stats.PhysicalHitPercent) + character.GetStat(stats.RangedHitPercent) + auto.BonusHitPercent},
+		{"crit", sheet[proto.PseudoStat_PseudoStatRangedCritPercent], character.GetStat(stats.PhysicalCritPercent) + character.GetStat(stats.RangedCritPercent) + auto.BonusCritPercent},
+	} {
+		if !core.WithinToleranceFloat64(row.roll, row.shown, 1e-9) {
+			t.Errorf("%s: the sheet shows %v%% ranged %s, the auto rolls with %v%%", step, row.shown, row.name, row.roll)
+		}
+	}
+}
