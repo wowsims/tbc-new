@@ -51,6 +51,20 @@ describe('applySavedSettings', () => {
 		expect(swapWeaponIds(player)).toEqual([MACE, undefined]);
 		expect([player.getConsumes().mhImbueId, player.getConsumes().swapMhImbueId]).toEqual([ADAMANTITE_WEIGHTSTONE_ID, ADAMANTITE_WEIGHTSTONE_ID]);
 	});
+
+	it('writes nothing for an entry the player has loaded already, so the last result stays up to date', async () => {
+		const { sim, host } = await makeIndividualSim();
+		const entry = SavedSettings.create({
+			enableItemSwap: true,
+			itemSwap: swapSet({ mainHand: SWORD }),
+			consumables: ConsumesSpec.create({ flaskId: 22854 }),
+		});
+		applySavedSettings(host, entry);
+
+		const loaded = sim.store.getState();
+		applySavedSettings(host, entry);
+		expect(sim.store.getState()).toBe(loaded);
+	});
 });
 
 describe('saved settings professions', () => {
