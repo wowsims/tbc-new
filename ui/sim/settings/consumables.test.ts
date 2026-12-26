@@ -150,6 +150,18 @@ describe('orderedByEp', () => {
 		expect(ordered(ids, weights, MobType.MobTypeUndead)).toEqual([ELIXIR_OF_MAJOR_STRENGTH, ELIXIR_OF_DEMONSLAYING]);
 	});
 
+	it('puts what only restores by the amount, after what grants a stat and before what does neither', () => {
+		const [SUPER_MANA, COMBAT_MANA, SUPER_REJUVENATION] = [22832, 31840, 22850];
+		const [HASTE_POTION, FIRE_PROTECTION] = [22838, 22841];
+		expect(ordered([FIRE_PROTECTION, COMBAT_MANA, SUPER_REJUVENATION, SUPER_MANA, HASTE_POTION], new Stats())).toEqual([
+			HASTE_POTION,
+			SUPER_MANA,
+			SUPER_REJUVENATION,
+			COMBAT_MANA,
+			FIRE_PROTECTION,
+		]);
+	});
+
 	it("counts the stats of a stone's enchant", () => {
 		const [CONSECRATED, ADAMANTITE] = [23122, 23529];
 		expect(ordered([CONSECRATED, ADAMANTITE], new Stats().withStat(Stat.StatMeleeCritRating, 1))).toEqual([ADAMANTITE, CONSECRATED]);

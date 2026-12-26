@@ -1,0 +1,46 @@
+// What a consumable restores, from the spell effects db.json carries for it. The pickers order by it, so it sits below the
+// view layer.
+import type { Consumable } from '@generated/proto/db';
+import { ResourceType, type SpellEffect } from '@generated/proto/spell';
+
+import { Database } from '../proto/database';
+
+// The bars the sim keeps. A pet food states another.
+const BARS = [ResourceType.ResourceTypeHealth, ResourceType.ResourceTypeMana, ResourceType.ResourceTypeRage, ResourceType.ResourceTypeEnergy];
+
+// Thistle Tea's row states 100 energy, of which its tooltip takes 2 off for each level over 40, as the sim does
+// (sim/common/shared/consumable_potion.go).
+const THISTLE_TEA = 7676;
+const THISTLE_TEA_ENERGY = 40;
+
+/** A resource a consumable restores. */
+export interface Restore {
+	resource: ResourceType;
+	min: number;
+	max: number;
+	/** How long it restores for, 0 for one that restores at once. */
+	seconds: number;
+}
+
+const restoreOf = ({ miscValue0, minEffectSize, effectSpread, auraPeriodMs, durationMs }: SpellEffect): Restore | undefined => {
+	const resource = miscValue0.oneofKind === 'resourceType' ? miscValue0.resourceType : ResourceType.ResourceTypeNone;
+	if (!BARS.includes(resource)) return undefined;
+	const ticks = auraPeriodMs ? durationMs / auraPeriodMs : 1;
+	// The row holds rage in tenths, and its amount rolls from one above the base to the base and the spread.
+	const scale = resource === ResourceType.ResourceTypeRage ? ticks / 10 : ticks;
+	const amount = (roll: number) => Math.round((minEffectSize + roll) * scale);
+	return { resource, min: amount(Math.min(1, effectSpread)), max: amount(effectSpread), seconds: auraPeriodMs ? durationMs / 1000 : 0 };
+};
+
+/** What the consumable's on-use restores, such as a healthstone's health or a potion's mana. */
+export const consumableRestores = ({ id, effectIds }: Consumable): Array<Restore> => {
+	const restores = effectIds.flatMap(effectId => {
+		const effect = Database.getSync().getSpellEffect(effectId);
+		return (effect && restoreOf(effect)) ?? [];
+	});
+	if (id === THISTLE_TEA) return restores.map(restore => ({ ...restore, min: THISTLE_TEA_ENERGY, max: THISTLE_TEA_ENERGY }));
+	return restores;
+};
+
+/** The most the consumable restores of one resource on average, 0 for one that restores none. */
+export const restoredAmount = (consumable: Consumable): number => Math.max(0, ...consumableRestores(consumable).map(({ min, max }) => (min + max) / 2));

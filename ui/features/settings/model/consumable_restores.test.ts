@@ -1,10 +1,11 @@
 import i18n from '@i18n/config';
 import type { Database } from '@sim/proto/database';
+import { consumableRestores } from '@sim/settings/consumable_restores';
 import { loadRealDatabase } from '@testing/sim/real_database';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import english from '../../../../assets/locales/en/translation.json';
-import { consumableRestores, restoreText } from './consumable_restores';
+import { restoreText } from './consumable_restores';
 
 let db: Database;
 beforeAll(async () => {

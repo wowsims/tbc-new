@@ -4,9 +4,10 @@ import i18n from '@i18n/config';
 import { translatePseudoStat, translateStat } from '@i18n/localization';
 import { Database } from '@sim/proto/database';
 import { signedStatAmount } from '@sim/proto/stats';
+import { consumableRestores } from '@sim/settings/consumable_restores';
 import type { ConsumableOrder } from '@sim/settings/consumables';
 
-import { consumableRestores, restoreText } from './consumable_restores';
+import { restoreText } from './consumable_restores';
 
 interface StatAmount {
 	stat: Stat | undefined;

@@ -9,6 +9,7 @@ import type { StoreField } from '../hooks/useStoreField';
 import type { Player, SpecConfigData } from '../player/player';
 import type { Database } from '../proto/database';
 import { Stats } from '../proto/stats';
+import { restoredAmount } from './consumable_restores';
 
 export interface ConsumableOption {
 	value: number;
@@ -188,19 +189,21 @@ const statsAgainst = ({ stats, temporaryEnchant, mobTypeStats }: Consumable, mob
 	return granted;
 };
 
-// The items by the EP their consumables' stats add at the order's weights, highest first.
+// The items by the EP their consumables' stats add at the order's weights, highest first. Those that grant no stat follow,
+// by how much they restore.
 export function orderedByEp<T>(items: ReadonlyArray<T>, consumableOf: (item: T) => Consumable, { weights, mobType }: ConsumableOrder): Array<T> {
 	return items
 		.map(item => {
 			const consumable = consumableOf(item);
 			const stats = statsAgainst(consumable, mobType);
 			const grants = stats.asProtoArray().some(value => value > 0);
-			return { item, consumable, grants, ep: grants ? stats.computeEP(weights) : 0 };
+			return { item, consumable, grants, ep: grants ? stats.computeEP(weights) : 0, restored: grants ? 0 : restoredAmount(consumable) };
 		})
 		.sort(
 			(a, b) =>
 				Number(b.grants) - Number(a.grants) ||
 				b.ep - a.ep ||
+				b.restored - a.restored ||
 				b.consumable.lvl - a.consumable.lvl ||
 				a.consumable.name.localeCompare(b.consumable.name, 'en'),
 		)
