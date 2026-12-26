@@ -159,6 +159,10 @@ func TestHealingWaitsForMissingHealth(t *testing.T) {
 			t.Errorf("%v with %.0f health missing would be used on its own: %v, want %v", tc.consumes, tc.missing, got, tc.want)
 		}
 	}
+	_, mage := consumer(t, proto.Profession_ProfessionUnknown, &proto.ConsumesSpec{ResourcePotId: superRejuvenationPotion}, threshold)
+	if got := mage.GetInitialMajorCooldown(core.ActionID{ItemID: superRejuvenationPotion}).Type; got != core.CooldownTypeMana {
+		t.Errorf("a rejuvenation potion as the resource pick is a cooldown of type %v, want one for mana", got)
+	}
 }
 
 // What only absorbs or raises armor is used on its own by whom a target attacks. A cast by name works for anyone. A

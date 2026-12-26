@@ -34,7 +34,7 @@ const EXTRA_ORDER = [27498, 27503, 27499, 27501, 27500, 23827, 10646, 22710, 520
 
 /**
  * The extra ids in the one order the player keeps them in, so equal picks compare as equal. Of two ranks of one scroll the
- * sim applies the first, which is the higher.
+ * sim applies the first, which is the one with the higher id.
  */
 export const orderedExtraIds = (ids: ReadonlyArray<number>): Array<number> => {
 	const place = (id: number) => (EXTRA_ORDER.includes(id) ? EXTRA_ORDER.indexOf(id) : EXTRA_ORDER.length);

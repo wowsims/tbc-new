@@ -229,6 +229,9 @@ func RegisterOnUseConsumable(character *core.Character, consumable core.Consumab
 	// A rejuvenation potion goes by the mana, unless it is the defensive pick or there is no mana.
 	defensivePick := character.Consumables.DefensivePotId == consumable.Id && character.Consumables.ResourcePotId != consumable.Id
 	byHealth := slices.ContainsFunc(gains, heals) && (!slices.ContainsFunc(gains, restores) || defensivePick || !character.HasManaBar())
+	if slices.ContainsFunc(gains, heals) && !byHealth {
+		mcd.Type = core.CooldownTypeMana // Not held back until a tank's HP % for defensive cooldowns.
+	}
 	mcd.ShouldActivate = func(_ *core.Simulation, character *core.Character) bool {
 		switch {
 		case conjured && character.Consumables.ConjuredId != consumable.Id:
