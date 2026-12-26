@@ -15,6 +15,7 @@ import (
 const (
 	superManaPotion, superHealingPotion, hastePotion, felManaPotion int32 = 22832, 22829, 22838, 31677
 	majorFireProtectionPotion                                       int32 = 22841
+	mightyRagePotion, thistleTea                                    int32 = 13442, 7676
 	masterHealthstone, demonicRune, nightmareSeed                   int32 = 22105, 12662, 22797
 	felIronBomb, crystalCharge, superSapper                         int32 = 23736, 11566, 23827
 )
@@ -85,6 +86,16 @@ func TestPotionsShareTheirCooldown(t *testing.T) {
 	for _, itemID := range []int32{superManaPotion, hastePotion, superHealingPotion} {
 		if got := timeToReady(mage, sim, itemID); got != 2*time.Minute {
 			t.Errorf("%d is ready in %v, want 2m0s", itemID, got)
+		}
+	}
+}
+
+// A mage has no bar for either, so nothing is registered that would fill one.
+func TestRageAndEnergyNeedTheirBar(t *testing.T) {
+	_, mage := consumer(t, proto.Profession_ProfessionUnknown, &proto.ConsumesSpec{OffensivePotId: mightyRagePotion, ConjuredId: thistleTea})
+	for _, itemID := range []int32{mightyRagePotion, thistleTea} {
+		if mage.GetSpell(core.ActionID{ItemID: itemID}) != nil {
+			t.Errorf("a mage can use %d", itemID)
 		}
 	}
 }

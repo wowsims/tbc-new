@@ -2,6 +2,7 @@ package shared
 
 import (
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/wowsims/tbc/sim/core"
@@ -132,11 +133,15 @@ func gainedResource(e *spelldata.Effect) proto.ResourceType {
 }
 
 // Registers the spell of an on-use consumable and its major cooldown. What ConsumableUnsupported names of its row
-// is left to the caller.
+// is left to the caller. One that fills a rage or energy bar the character lacks registers nothing and returns nil:
+// no class without the bar can use it.
 func RegisterOnUseConsumable(character *core.Character, consumable core.Consumable) *core.Spell {
 	itemEffect := consumable.OnUse()
 	row := spelldata.MustFind(itemEffect.BuffId)
 	parts, _ := consumablePartsOf(row)
+	if !hasBarsFor(character, parts.gains) {
+		return nil
+	}
 	actionID := core.ActionID{ItemID: consumable.Id}
 	potion := consumable.Type == proto.ConsumableType_ConsumableTypePotion
 	conjured := consumable.Type == proto.ConsumableType_ConsumableTypeConjured
@@ -227,6 +232,18 @@ func RegisterOnUseConsumable(character *core.Character, consumable core.Consumab
 	}
 	character.AddMajorCooldown(mcd)
 	return spell
+}
+
+func hasBarsFor(character *core.Character, gains []*spelldata.Effect) bool {
+	return !slices.ContainsFunc(gains, func(e *spelldata.Effect) bool {
+		switch gainedResource(e) {
+		case proto.ResourceType_ResourceTypeRage:
+			return !character.HasRageBar()
+		case proto.ResourceType_ResourceTypeEnergy:
+			return !character.HasEnergyBar()
+		}
+		return false
+	})
 }
 
 func newConsumableShield(character *core.Character, consumable core.Consumable, row *spelldata.Spell, absorb *spelldata.Effect) func(sim *core.Simulation) {
