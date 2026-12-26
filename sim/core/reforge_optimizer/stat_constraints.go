@@ -70,25 +70,35 @@ func defenseFloorMargin(unitStat stats.UnitStat, op proto.BulkStatConstraintOp, 
 	return 0
 }
 
-// constrainedStatKeys returns the coefficient keys of the stats the request's stat constraints
-// name, or nil when there are none.
-func (o *reforgeOptimizer) constrainedStatKeys() []string {
-	var keys []string
+// constrainedStats returns the stats the request's stat constraints name, or nil when there are none.
+func (o *reforgeOptimizer) constrainedStats() []stats.UnitStat {
+	var constrained []stats.UnitStat
 	for _, constraint := range o.request.GetStatConstraints() {
 		if unitStat, ok := stats.BulkStatConstraintUnitStat(constraint); ok {
-			keys = append(keys, coeffKeyForUnitStat(unitStat))
+			constrained = append(constrained, unitStat)
 		}
 	}
-	return keys
+	return constrained
 }
 
-func gemMovesConstrainedStat(gem gemData, constrainedKeys []string) bool {
-	for _, key := range constrainedKeys {
-		if gem.capCoeffs[key] != 0 {
-			return true
-		}
+// statConstraintCoeff returns what a variable's stats move the number a constraint compares by
+// (stats.BulkStatConstraintValue). A racial's expertise is in the base alone, so the rating moves the
+// shown number one for one, and the gear's own multiplier scales the block value a variable adds.
+func (o *reforgeOptimizer) statConstraintCoeff(unitStat stats.UnitStat, coeffs map[string]float64) float64 {
+	coeff := coeffs[coeffKeyForUnitStat(unitStat)]
+	switch {
+	case unitStat.EqualsStat(stats.BlockValue):
+		coeff *= getUnitStat(o.capBaseStats, stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatBlockValueMultiplier))
+	case stats.IsSchoolDamage(unitStat):
+		coeff += coeffs[statCoeffKey(proto.Stat_StatSpellDamage)]
 	}
-	return false
+	return coeff
+}
+
+func (o *reforgeOptimizer) gemMovesConstrainedStat(gem gemData, constrained []stats.UnitStat) bool {
+	return slices.ContainsFunc(constrained, func(unitStat stats.UnitStat) bool {
+		return o.statConstraintCoeff(unitStat, gem.capCoeffs) != 0
+	})
 }
 
 func variablesCarryKey(variables *lpVariables, key string) bool {
@@ -105,7 +115,7 @@ func variablesCarryKey(variables *lpVariables, key string) bool {
 // have their own keys, apart from the cap rows keyed by the stat itself, so cap refinement on the
 // same stat adds its row as usual (pinning the stat and zeroing its value once a solution passes
 // the cap) rather than skipping it, and soft-cap refinement does not overwrite the constraint.
-// Every variable that carries the stat carries the same coefficient under this key.
+// Under this key a variable carries what it moves the number the constraint compares by.
 func statConstraintRowKey(statKey string) string {
 	return "StatConstraint_" + statKey
 }
@@ -124,9 +134,16 @@ func (o *reforgeOptimizer) statConstraintRows(variables *lpVariables) (map[strin
 		if !ok {
 			continue
 		}
-		key := coeffKeyForUnitStat(unitStat)
-		base := getUnitStat(o.capBaseStats, unitStat)
-		if !variablesCarryKey(variables, key) {
+		base := stats.BulkStatConstraintValue(unitStat, func(stat stats.UnitStat) float64 { return getUnitStat(o.capBaseStats, stat) })
+		moved := false
+		rowKey := statConstraintRowKey(coeffKeyForUnitStat(unitStat))
+		variables.each(func(_ string, coeffs map[string]float64) {
+			if coeff := o.statConstraintCoeff(unitStat, coeffs); coeff != 0 {
+				coeffs[rowKey] = coeff
+				moved = true
+			}
+		})
+		if !moved {
 			if !stats.BulkStatConstraintPasses(constraint.GetOp(), base, constraint.GetValue()) {
 				return nil, errStatConstraintsInfeasible
 			}
@@ -140,12 +157,6 @@ func (o *reforgeOptimizer) statConstraintRows(variables *lpVariables) (map[strin
 		if bound.hasMax {
 			bound.max -= margin
 		}
-		rowKey := statConstraintRowKey(key)
-		variables.each(func(_ string, coeffs map[string]float64) {
-			if coeff, ok := coeffs[key]; ok && coeff != 0 {
-				coeffs[rowKey] = coeff
-			}
-		})
 		rows[rowKey] = tightenConstraint(rows[rowKey], bound)
 	}
 	return rows, nil

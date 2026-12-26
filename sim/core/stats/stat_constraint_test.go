@@ -20,6 +20,11 @@ func TestBulkStatConstraintPasses(t *testing.T) {
 		{proto.BulkStatConstraintOp_BulkStatConstraintOpLessThanOrEqual, 176, false},
 		{proto.BulkStatConstraintOp_BulkStatConstraintOpLessThan, 174, true},
 		{proto.BulkStatConstraintOp_BulkStatConstraintOpLessThan, 175, false},
+		// Rounding leaves a value a hair off the one the sheet shows.
+		{proto.BulkStatConstraintOp_BulkStatConstraintOpGreaterThan, 175.0000000001, false},
+		{proto.BulkStatConstraintOp_BulkStatConstraintOpGreaterThanOrEqual, 174.9999999999, true},
+		{proto.BulkStatConstraintOp_BulkStatConstraintOpLessThanOrEqual, 175.0000000001, true},
+		{proto.BulkStatConstraintOp_BulkStatConstraintOpLessThan, 174.9999999999, false},
 		// The reserved value 2 (the removed = operator) and anything unknown pass nothing.
 		{proto.BulkStatConstraintOp(2), 175, false},
 	} {

@@ -55,6 +55,60 @@ func TestBulkStatConstraints(t *testing.T) {
 	}
 }
 
+// A constraint is judged on the number the stats sheet shows, on the final stats of real characters: expertise rating
+// without a weapon racial's points, and block value with its multiplier. The table is the one of
+// ui/sim/bulk/stat_constraints.test.ts for the rest.
+func TestStatConstraintsAreJudgedOnTheSheetsNumber(t *testing.T) {
+	sim.RegisterAll()
+	at := func(stat proto.Stat, op proto.BulkStatConstraintOp, value float64) []*proto.BulkStatConstraint {
+		return []*proto.BulkStatConstraint{{UnitStat: &proto.BulkStatConstraint_Stat{Stat: stat}, Op: op, Value: value}}
+	}
+	check := func(name string, stat proto.Stat, shown float64, finalStats *proto.UnitStats) {
+		t.Helper()
+		if shown <= 0 {
+			t.Fatalf("%s: the sheet shows %v; the case is unsuitable", name, shown)
+		}
+		if !bulkFinalStatsPassConstraints(at(stat, proto.BulkStatConstraintOp_BulkStatConstraintOpGreaterThan, shown-0.01), finalStats) ||
+			!bulkFinalStatsPassConstraints(at(stat, proto.BulkStatConstraintOp_BulkStatConstraintOpLessThan, shown+0.01), finalStats) {
+			t.Errorf("%s: the sheet shows %v, and a constraint sees another number", name, shown)
+		}
+	}
+	finalStatsOf := func(player *proto.Player) *proto.UnitStats {
+		t.Helper()
+		request := &proto.BulkSimRequest{BaseRequest: &proto.RaidSimRequest{Raid: core.SinglePlayerRaidProto(player, nil, nil, nil), Encounter: core.MakeSingleTargetEncounter(0)}}
+		finalStats, err := bulkSimCandidateFinalStats(request, BulkSimCandidate{Gear: player.Equipment})
+		if err != nil {
+			t.Fatal(err.Message)
+		}
+		return finalStats
+	}
+
+	rogue := &proto.Player_Rogue{Rogue: &proto.Rogue{Options: &proto.Rogue_Options{ClassOptions: &proto.RogueOptions{}}}}
+	for _, race := range []proto.Race{proto.Race_RaceHuman, proto.Race_RaceUndead} {
+		finalStats := finalStatsOf(&proto.Player{Class: proto.Class_ClassRogue, Race: race, Spec: rogue, Rotation: &proto.APLRotation{},
+			Equipment:  &proto.EquipmentSpec{Items: []*proto.ItemSpec{proto.ItemSlot_ItemSlotMainHand: {Id: 28295}}},
+			BonusStats: &proto.UnitStats{Stats: []float64{proto.Stat_StatExpertiseRating: 110}}})
+		check(race.String(), proto.Stat_StatExpertiseRating, 110, finalStats)
+		if !bulkFinalStatsPassConstraints(at(proto.Stat_StatExpertiseRating, proto.BulkStatConstraintOp_BulkStatConstraintOpLessThanOrEqual, 110), finalStats) {
+			t.Errorf("%s: the sheet shows 110, and a limit of at most 110 fails", race)
+		}
+	}
+
+	protection := &proto.Player_ProtectionWarrior{ProtectionWarrior: &proto.ProtectionWarrior{Options: &proto.ProtectionWarrior_Options{ClassOptions: &proto.WarriorOptions{}}}}
+	finalStats := finalStatsOf(&proto.Player{Class: proto.Class_ClassWarrior, Race: proto.Race_RaceTauren, Spec: protection, Rotation: &proto.APLRotation{},
+		TalentsString: "35000301302-03-0055511033001101501351", Equipment: core.GetGearSet("../../../ui/specs/warrior/protection/gear_sets", "p1_bis").GearSet})
+	multiplier := finalStats.PseudoStats[proto.PseudoStat_PseudoStatBlockValueMultiplier]
+	if multiplier <= 1 {
+		t.Fatalf("the warrior's block value multiplier is %v; the case is unsuitable", multiplier)
+	}
+	check("block value", proto.Stat_StatBlockValue, finalStats.Stats[proto.Stat_StatBlockValue]*multiplier, finalStats)
+
+	school := &proto.UnitStats{Stats: make([]float64, int(proto.Stat_StatPhysicalDamage)+1)}
+	school.Stats[proto.Stat_StatSpellDamage], school.Stats[proto.Stat_StatFireDamage] = 1000, 50
+	check("fire damage", proto.Stat_StatFireDamage, 1050, school)
+	check("spell damage", proto.Stat_StatSpellDamage, 1000, school)
+}
+
 // With no constraints the filter is a no-op that computes nothing, whatever the request looks like.
 func TestFilterBulkSimCandidatesByConstraintsNoConstraints(t *testing.T) {
 	candidates := []BulkSimCandidate{{Index: 0}, {Index: 1}}

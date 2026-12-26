@@ -224,6 +224,90 @@ func TestStatConstraintsOnEachHand(t *testing.T) {
 	}
 }
 
+// The model starts from the number the stats sheet shows and credits each variable what it moves that number by, so a
+// bound put exactly on the gear's own number holds without gems and one just past it does not. An expertise cap goes on
+// counting the racial, as the sim does.
+func TestStatConstraintsAreModelledOnTheSheetsNumber(t *testing.T) {
+	sim.RegisterAll()
+	const atLeast, atMost = proto.BulkStatConstraintOp_BulkStatConstraintOpGreaterThanOrEqual, proto.BulkStatConstraintOp_BulkStatConstraintOpLessThanOrEqual
+	for _, tc := range []struct {
+		fixture string
+		stat    proto.Stat
+		sheet   func(final *proto.UnitStats) float64
+	}{
+		{"tank-soft-caps.test.json", proto.Stat_StatExpertiseRating, func(final *proto.UnitStats) float64 {
+			return final.PseudoStats[proto.PseudoStat_PseudoStatMainHandExpertiseRating]
+		}},
+		{"tank-caps.test.json", proto.Stat_StatBlockValue, func(final *proto.UnitStats) float64 {
+			return final.Stats[proto.Stat_StatBlockValue] * final.PseudoStats[proto.PseudoStat_PseudoStatBlockValueMultiplier]
+		}},
+		{"gem-pool-wide.test.json", proto.Stat_StatShadowDamage, func(final *proto.UnitStats) float64 {
+			return final.Stats[proto.Stat_StatShadowDamage] + final.Stats[proto.Stat_StatSpellDamage]
+		}},
+	} {
+		t.Run(tc.stat.String(), func(t *testing.T) {
+			request := loadPreset(t, tc.fixture)
+			request.Debug = false
+			if tc.stat == proto.Stat_StatExpertiseRating {
+				request.Raid.Parties[0].Players[0].Race = proto.Race_RaceHuman // With the fixture's sword.
+			}
+			optimizer, err := newReforgeOptimizer(request, simsignals.CreateSignals())
+			if err != nil {
+				t.Fatalf("newReforgeOptimizer: %v", err)
+			}
+			unitStat := stats.UnitStatFromStat(stats.Stat(tc.stat))
+			base := tc.sheet(&proto.UnitStats{Stats: optimizer.baseStats.Stats.ToProtoArray(), PseudoStats: optimizer.baseStats.PseudoStats})
+			if raw := getUnitStat(optimizer.baseStats, unitStat); math.Abs(raw-base) < 1 {
+				t.Fatalf("the sheet shows %v and the stat is %v; the fixture is unsuitable", base, raw)
+			}
+
+			final := func(op proto.BulkStatConstraintOp, value float64) (float64, bool) {
+				request.StatConstraints = []*proto.BulkStatConstraint{statConstraint(tc.stat, op, value)}
+				result := Optimize(request)
+				if result.GetInfeasibleStatConstraints() {
+					return 0, false
+				}
+				if result.GetError() != nil {
+					t.Fatalf("Optimize failed: %s", result.GetError().GetMessage())
+				}
+				return tc.sheet(result.GetOptimizedPlayerStats().GetFinalStats()), true
+			}
+			if _, ok := final(atMost, base-1); ok {
+				t.Errorf("a limit under the %v the bare gear shows was met", base)
+			}
+			free, ok := final(atLeast, base)
+			if !ok {
+				t.Fatalf("the %v the bare gear shows is no longer reached", base)
+			}
+			// Halfway to what the free gems give: reachable from both sides.
+			if free > base+2 {
+				middle := math.Floor(base + (free-base)/2)
+				if got, ok := final(atMost, middle); !ok || got > middle+1e-6 {
+					t.Errorf("at most %v: the sheet shows %v (feasible %v)", middle, got, ok)
+				}
+			}
+			// One gem's worth more than the free gems give, where gems can give more.
+			if got, ok := final(atLeast, free+4); ok && got < free+4-1e-6 {
+				t.Errorf("at least %v: the sheet shows %v", free+4, got)
+			}
+		})
+	}
+
+	request := loadPreset(t, "tank-soft-caps.test.json")
+	request.Raid.Parties[0].Players[0].Race = proto.Race_RaceHuman
+	optimizer, err := newReforgeOptimizer(request, simsignals.CreateSignals())
+	if err != nil {
+		t.Fatalf("newReforgeOptimizer: %v", err)
+	}
+	expertise := stats.UnitStatFromStat(stats.ExpertiseRating)
+	caps := setUnitStat(core.NewUnitStats(), expertise, 200)
+	racial := getUnitStat(optimizer.baseStats, expertise) - optimizer.baseStats.PseudoStats[proto.PseudoStat_PseudoStatMainHandExpertiseRating]
+	gap := getUnitStat(computeStatCapsDelta(optimizer.capBaseStats, caps), expertise)
+	if want := 200 - getUnitStat(optimizer.baseStats, expertise); racial < 1 || math.Abs(gap-want) > 1e-9 {
+		t.Errorf("a cap of 200 leaves %v expertise rating to go, want %v with the racial's %v counted", gap, want, racial)
+	}
+}
+
 // Constraints on crit reduction, dodge, parry and block are met by choosing gems. They used to be judged
 // on the gem-stripped base alone, which made every raised threshold infeasible.
 func TestStatConstraintsOnTankStats(t *testing.T) {

@@ -290,13 +290,13 @@ func (o *reforgeOptimizer) buildGemOptions(preCapEPs core.UnitStats, reforgeCaps
 		var included []gemData
 		foundUncappedJCGem := false
 		foundUncappedNormalGem := false
-		constrainedKeys := o.constrainedStatKeys()
+		constrained := o.constrainedStats()
 		for _, candidate := range filtered {
 			cappedStatKeys := getCappedStatKeys(candidate.coeffs, reforgeCaps, softCaps)
 
 			// A gem that moves a stat constraint's stat stays even when a better-scoring gem exists:
 			// meeting the constraint may take exactly the gems the scores would prune.
-			if gemMovesConstrainedStat(candidate, constrainedKeys) ||
+			if o.gemMovesConstrainedStat(candidate, constrained) ||
 				((!candidate.isJC || !foundUncappedJCGem) && (len(cappedStatKeys) == 0 || !foundUncappedNormalGem)) {
 				included = append(included, candidate)
 			}

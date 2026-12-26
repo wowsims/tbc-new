@@ -27,7 +27,8 @@ func bulkFinalStatsPassConstraints(constraints []*proto.BulkStatConstraint, fina
 		if !ok {
 			continue
 		}
-		if !stats.BulkStatConstraintPasses(constraint.GetOp(), unitStat.ValueFromStatsProto(finalStats), constraint.GetValue()) {
+		shown := stats.BulkStatConstraintValue(unitStat, func(stat stats.UnitStat) float64 { return stat.ValueFromStatsProto(finalStats) })
+		if !stats.BulkStatConstraintPasses(constraint.GetOp(), shown, constraint.GetValue()) {
 			return false
 		}
 	}

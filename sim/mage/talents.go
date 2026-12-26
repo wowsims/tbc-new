@@ -222,11 +222,18 @@ func (mage *Mage) registerArcaneInstability() {
 		return
 	}
 
+	critPercent := spellData.ArcaneInstability.Effect(shared.A_MOD_SPELL_CRIT_CHANCE_SCHOOL, 126).ValueAt(mage.Talents.ArcaneInstability)
 	mage.AddStaticMod(core.SpellModConfig{
 		ClassMask:  MageSpellsAll,
-		FloatValue: spellData.ArcaneInstability.Effect(shared.A_MOD_SPELL_CRIT_CHANCE_SCHOOL, 126).ValueAt(mage.Talents.ArcaneInstability),
+		FloatValue: critPercent,
 		Kind:       core.SpellMod_BonusCrit_Percent,
 	})
+	// The sheet's share, which is up only while the stats are measured: the mod gives it to the spells.
+	mage.RegisterAura(core.Aura{
+		Label:      "Arcane Instability",
+		BuildPhase: core.CharacterBuildPhaseTalents,
+		Duration:   core.NeverExpires,
+	}).AttachStatBuff(stats.SpellCritPercent, critPercent)
 
 	mage.AddStaticMod(core.SpellModConfig{
 		ClassMask:  MageSpellsAll,
