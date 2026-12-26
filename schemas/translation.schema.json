@@ -1255,6 +1255,22 @@
 					"additionalProperties": false,
 					"required": ["title", "message", "download_button"]
 				},
+				"new_build": {
+					"type": "object",
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"message": {
+							"type": "string"
+						},
+						"reload_button": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["title", "message", "reload_button"]
+				},
 				"worker_crashes": {
 					"type": "object",
 					"properties": {
@@ -1269,17 +1285,7 @@
 					"required": ["title", "message"]
 				},
 				"missing_page_file": {
-					"type": "object",
-					"properties": {
-						"message": {
-							"type": "string"
-						},
-						"reload_button": {
-							"type": "string"
-						}
-					},
-					"additionalProperties": false,
-					"required": ["message", "reload_button"]
+					"type": "string"
 				},
 				"crash_modal": {
 					"type": "object",
@@ -1368,6 +1374,7 @@
 				"basic_bis_disclaimer",
 				"healing_sim_disclaimer",
 				"notice_native_download",
+				"new_build",
 				"worker_crashes",
 				"missing_page_file",
 				"crash_modal",

@@ -13,7 +13,10 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 
 import { loadPageFile } from './load_page_file';
+import { watchForNewBuild } from './new_build';
 import { SimApp } from './SimApp';
+
+watchForNewBuild();
 
 const modules = import.meta.glob<{ default: SpecDefinition<any> }>('../specs/*/*/spec.{ts,tsx}');
 

@@ -349,14 +349,16 @@
 			"message": "You can download our local sim to speed up your simulations significantly?",
 			"download_button": "Download"
 		},
+		"new_build": {
+			"title": "New version",
+			"message": "A new version of the sim is out. Reload the page to use it.",
+			"reload_button": "Reload"
+		},
 		"worker_crashes": {
 			"title": "The sim keeps crashing",
 			"message": "The sim engine crashed several times on this page. This may come from your computer, such as an unstable processor or too little memory. A lower number for \"{{option}}\" in the options may help."
 		},
-		"missing_page_file": {
-			"message": "A part of the sim failed to load. Reload the page to try again.",
-			"reload_button": "Reload"
-		},
+		"missing_page_file": "A part of the sim failed to load. Reload the page to try again.",
 		"crash_modal": {
 			"title": "Extra Crash Information",
 			"header": "Please append the following complete link to the issue you just created. This will simplify debugging the issue."

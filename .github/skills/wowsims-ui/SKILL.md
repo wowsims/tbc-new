@@ -104,6 +104,9 @@ arguing with one.
   engine. `tools/vite/build_info.mts` reads them from git at build time into `BUILD_INFO`
   (`ui/sim/constants/build_info.ts`). A shallow clone gives the commit and no per-spec dates. `BUILD_COMMIT` names
   another commit than the checkout's.
+- **A page left on an older build** (`ui/app/new_build.tsx`) compares its commit with the deployed one's, which the build
+  writes to `version.json` at the root of the site (`vite.config.mts`). A page that opens on an older build reloads once.
+  A page that is open when a newer one is deployed offers a reload. The dev server has neither.
 
 ## Power tools and the run features
 

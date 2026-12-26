@@ -144,6 +144,8 @@ export default defineConfig(({ command, mode }) => {
 		path.resolve(__dirname, 'tools/database/gen_mechanics_constants_ts.go'),
 	];
 
+	const buildInfo = readBuildInfo(__dirname);
+
 	return {
 		...baseConfig,
 		plugins: [
@@ -164,6 +166,14 @@ export default defineConfig(({ command, mode }) => {
 				},
 			]),
 			serveExternalAssets(),
+			// The commit of this build, which open pages compare with their own (ui/app/new_build.tsx).
+			{
+				name: 'build-version',
+				apply: 'build',
+				generateBundle() {
+					this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ commit: buildInfo.commit }) });
+				},
+			},
 			specPages(BASE_PATH),
 			simlPlugin(),
 			// The checker holds more memory than the rest of the dev server; `TYPECHECK=0 npm start` leaves it out.
@@ -177,7 +187,7 @@ export default defineConfig(({ command, mode }) => {
 		],
 		// The release this page is (tools/vite/build_info.mts), whose commit also keys the Drops cache.
 		define: {
-			'import.meta.env.VITE_BUILD_INFO': JSON.stringify(readBuildInfo(__dirname)),
+			'import.meta.env.VITE_BUILD_INFO': JSON.stringify(buildInfo),
 		},
 		oxc: {
 			jsx: {
