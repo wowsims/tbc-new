@@ -15,3 +15,7 @@ export const BLOCK_RATING_PER_BLOCK_PERCENT = 7.884615;
 
 export const MISS_DODGE_PARRY_BLOCK_CRIT_CHANCE_PER_DEFENSE = 0.04;
 export const RESILIENCE_RATING_PER_CRIT_REDUCTION_CHANCE = 39.4231;
+
+/** The percent of miss, dodge, parry, block and crit immunity that defense rating gives, rounded as the sim does (`GetDefenseReduction`). */
+export const defenseReduction = (defenseRating: number) =>
+	Math.floor(defenseRating / DEFENSE_RATING_PER_DEFENSE_LEVEL + 1e-4) * MISS_DODGE_PARRY_BLOCK_CRIT_CHANCE_PER_DEFENSE;

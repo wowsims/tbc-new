@@ -794,7 +794,7 @@ export class Player<SpecType extends Spec> {
 		const defense = currentStats.finalStats?.stats[Stat.StatDefenseRating] || 0;
 		const resilience = currentStats.finalStats?.stats[Stat.StatResilienceRating] || 0;
 
-		const defenseContribution = Math.floor(defense / Mechanics.DEFENSE_RATING_PER_DEFENSE_LEVEL) * Mechanics.MISS_DODGE_PARRY_BLOCK_CRIT_CHANCE_PER_DEFENSE;
+		const defenseContribution = Mechanics.defenseReduction(defense);
 		const resilienceContribution = resilience / Mechanics.RESILIENCE_RATING_PER_CRIT_REDUCTION_CHANCE;
 		// PseudoStatReducedCritTakenPercent includes all sources: defense, resilience, and talents.
 		const total = currentStats.finalStats?.pseudoStats[PseudoStat.PseudoStatReducedCritTakenPercent] || 0;
@@ -815,7 +815,7 @@ export class Player<SpecType extends Spec> {
 
 	getMissChanceInfo() {
 		const defense = this.slice().currentStats.finalStats?.stats[Stat.StatDefenseRating] || 0;
-		const defenseContribution = Math.floor(defense / Mechanics.DEFENSE_RATING_PER_DEFENSE_LEVEL) * Mechanics.MISS_DODGE_PARRY_BLOCK_CRIT_CHANCE_PER_DEFENSE;
+		const defenseContribution = Mechanics.defenseReduction(defense);
 		let debuffs = 0;
 		if (this.sim.raid.getDebuffs().scorpidSting) {
 			debuffs = 5;
