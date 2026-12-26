@@ -1070,10 +1070,13 @@ func checkStatWeightsThroughRoundDecide(t *testing.T, request *proto.StatWeights
 	return rule.calc
 }
 
+// It weighs an off hand's DPS, average hit and speed too, whose two rows are solved together.
 func furyStatWeightsRequest(iterations int32, target *proto.StatWeightsTarget) *proto.StatWeightsRequest {
 	fury := precisionWarriorRequest()
 	fury.Encounter.Duration, fury.Encounter.DurationVariation = 60, 0
-	return statWeightsRequestFor(fury, iterations, []proto.Stat{proto.Stat_StatStrength, proto.Stat_StatAgility, proto.Stat_StatMeleeHitRating, proto.Stat_StatMeleeCritRating}, target)
+	request := statWeightsRequestFor(fury, iterations, []proto.Stat{proto.Stat_StatStrength, proto.Stat_StatAgility, proto.Stat_StatMeleeHitRating, proto.Stat_StatMeleeCritRating}, target)
+	request.PseudoStatsToWeigh = []proto.PseudoStat{proto.PseudoStat_PseudoStatOffHandDps, proto.PseudoStat_PseudoStatOffHandAverageHit, proto.PseudoStat_PseudoStatOffHandWeaponSpeed}
+	return request
 }
 
 func TestStatWeightsThroughRoundDecideMatchNativeAtAFixedCount(t *testing.T) {

@@ -23,7 +23,8 @@ const simulatedStepText = (stat: UnitStat, result: StatWeightsResult | null): st
 	if (!result) return undefined;
 	const { below, above } = statSteps(stat, result);
 	if (above === 0) return undefined;
-	const sign = below !== 0 ? '±' : '+';
+	// A weapon speed row runs both sides at the same speed step, so the step shows with its own sign.
+	const sign = above < 0 ? '' : below !== 0 && below !== above ? '±' : '+';
 	const percent = !stat.isStat() && !isSchoolHitStat(stat) && PseudoStat[stat.getPseudoStat()].includes('Percent');
 	return `${sign}${formatToNumber(above)}${percent ? '%' : ''}`;
 };

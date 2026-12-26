@@ -5,7 +5,10 @@ import { describe, expect, it } from 'vitest';
 import { SIXTY_UPGRADES_EP_EXPORTER } from './sixty_upgrades_ep';
 
 const exportFor = (weights: Stats) =>
-	SIXTY_UPGRADES_EP_EXPORTER.getData({ player: { getEpWeights: () => weights, getPlayerSpec: () => ({ friendlyName: 'Arms' }) } } as any, {} as any);
+	SIXTY_UPGRADES_EP_EXPORTER.getData(
+		{ player: { getEpWeights: () => weights, getEquippedItem: () => null, getPlayerSpec: () => ({ friendlyName: 'Arms' }) } } as any,
+		{} as any,
+	);
 
 describe('SIXTY_UPGRADES_EP_EXPORTER', () => {
 	it('links to the TBC EP import', () => {

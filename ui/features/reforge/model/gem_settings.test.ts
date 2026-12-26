@@ -37,9 +37,9 @@ describe('gem optimizer settings', () => {
 		const proto = makeSettings().toProto();
 
 		expect(proto.statCaps?.stats).toHaveLength(42);
-		expect(proto.statCaps?.pseudoStats).toHaveLength(39);
+		expect(proto.statCaps?.pseudoStats).toHaveLength(45);
 		expect(proto.breakpointLimits?.stats).toHaveLength(42);
-		expect(proto.breakpointLimits?.pseudoStats).toHaveLength(39);
+		expect(proto.breakpointLimits?.pseudoStats).toHaveLength(45);
 	});
 
 	it('round-trips the gem knobs back out of a proto', () => {

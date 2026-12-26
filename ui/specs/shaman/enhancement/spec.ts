@@ -37,7 +37,14 @@ export default defineSpec<Spec.SpecEnhancementShaman>({
 		Stat.StatSpellHitRating,
 		Stat.StatSpellCritRating,
 	],
-	epPseudoStats: [PseudoStat.PseudoStatMainHandDps, PseudoStat.PseudoStatOffHandDps],
+	epPseudoStats: [
+		PseudoStat.PseudoStatMainHandDps,
+		PseudoStat.PseudoStatOffHandDps,
+		PseudoStat.PseudoStatMainHandAverageHit,
+		PseudoStat.PseudoStatOffHandAverageHit,
+		PseudoStat.PseudoStatMainHandWeaponSpeed,
+		PseudoStat.PseudoStatOffHandWeaponSpeed,
+	],
 	// Reference stat against which to calculate EP.
 	epReferenceStat: Stat.StatAttackPower,
 	consumableStats: [Stat.StatMana, Stat.StatMP5],

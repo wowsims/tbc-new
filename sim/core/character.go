@@ -167,6 +167,9 @@ func NewCharacter(party *Party, partyIndex int, player *proto.Player) Character 
 			character.PseudoStats.BonusMHDps += character.bonusMHDps
 			character.PseudoStats.BonusOHDps += character.bonusOHDps
 			character.PseudoStats.BonusRangedDps += character.bonusRangedDps
+			for _, hand := range weaponHands {
+				hand.changeSpeed(hand.weapon(&character), stats.PseudoStatValue(ps, proto.PseudoStat(hand.speed.PseudoStatIdx())))
+			}
 		}
 	}
 
@@ -566,6 +569,43 @@ func (character *Character) HasMetaGemEquipped(gemID int32) bool {
 		}
 	}
 	return false
+}
+
+// A weapon hand and the pseudo stats EP weighs its weapon by: DPS, average hit and speed. The ranged hand's speed
+// counts in attacks per second, the melee hands' in seconds.
+type weaponHand struct {
+	slot       proto.ItemSlot
+	weapon     func(*Character) *Item
+	dps        stats.UnitStat
+	averageHit stats.UnitStat
+	speed      stats.UnitStat
+	perAttack  bool
+}
+
+var weaponHands = []weaponHand{
+	{proto.ItemSlot_ItemSlotMainHand, (*Character).GetMHWeapon, stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatMainHandDps), stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatMainHandAverageHit), stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatMainHandWeaponSpeed), false},
+	{proto.ItemSlot_ItemSlotOffHand, (*Character).GetOHWeapon, stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatOffHandDps), stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatOffHandAverageHit), stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatOffHandWeaponSpeed), false},
+	{proto.ItemSlot_ItemSlotRanged, (*Character).GetRangedWeapon, stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatRangedDps), stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatRangedAverageHit), stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatRangedAttacksPerSecond), true},
+}
+
+// The hand's speed pseudo stat for a weapon of this speed, and the speed for a value of it.
+func (hand weaponHand) speedValue(speed float64) float64 {
+	if hand.perAttack {
+		return 1 / speed
+	}
+	return speed
+}
+
+// Changes the weapon's speed by the hand's speed pseudo stat at the same DPS, so each hit grows with the speed.
+func (hand weaponHand) changeSpeed(weapon *Item, bonus float64) {
+	if weapon == nil || bonus == 0 || weapon.SwingSpeed == 0 {
+		return
+	}
+	speed := hand.speedValue(hand.speedValue(weapon.SwingSpeed) + bonus)
+	scale := speed / weapon.SwingSpeed
+	weapon.SwingSpeed = speed
+	weapon.WeaponDamageMin *= scale
+	weapon.WeaponDamageMax *= scale
 }
 
 // Returns the MH weapon if one is equipped, and null otherwise.

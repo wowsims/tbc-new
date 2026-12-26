@@ -1,5 +1,6 @@
 import { PseudoStat, Stat } from '@generated/proto/common';
 import i18n from '@i18n/config';
+import { withAverageHitInDps } from '@sim/proto/equipped_item';
 import { UnitStat } from '@sim/proto/stats';
 
 import { IMPORT_EXPORT_ICONS } from '../icons';
@@ -65,7 +66,7 @@ export const SIXTY_UPGRADES_EP_EXPORTER: ExporterDefinition = {
 	allowDownload: true,
 	getData: host => {
 		const player = host.player;
-		const epValues = player.getEpWeights();
+		const epValues = withAverageHitInDps(player.getEpWeights(), slot => player.getEquippedItem(slot)?.item.weaponSpeed ?? 0);
 		const allUnitStats = UnitStat.getAll();
 
 		const namesToWeights: Record<string, number> = {};

@@ -11,9 +11,10 @@ import (
 const (
 	WeaponTestSwordID int32 = 990901 + iota
 	WeaponTestDaggerID
+	WeaponTestBowID
 )
 
-// A rogue that swings every weapon it holds and does nothing else. It and the test weapons register on first use, so
+// A rogue that swings every melee weapon it holds and does nothing else. It and the test weapons register on first use, so
 // only a test that asks for them has them.
 type weaponTester struct {
 	Character
@@ -38,6 +39,7 @@ func ensureWeaponTester() {
 				wt.EnableAutoAttacks(wt, AutoAttackOptions{
 					MainHand:       wt.WeaponFromMainHand(),
 					OffHand:        wt.WeaponFromOffHand(),
+					Ranged:         wt.WeaponFromRanged(),
 					AutoSwingMelee: true,
 				})
 				return wt
@@ -51,6 +53,7 @@ func ensureWeaponTester() {
 		addToDatabase(&proto.SimDatabase{Items: []*proto.SimItem{
 			{Id: WeaponTestSwordID, Name: "Test Sword", Type: proto.ItemType_ItemTypeWeapon, WeaponType: proto.WeaponType_WeaponTypeSword, HandType: proto.HandType_HandTypeOneHand, WeaponSpeed: 2.6, ScalingOptions: damage},
 			{Id: WeaponTestDaggerID, Name: "Test Dagger", Type: proto.ItemType_ItemTypeWeapon, WeaponType: proto.WeaponType_WeaponTypeDagger, HandType: proto.HandType_HandTypeOneHand, WeaponSpeed: 1.8, ScalingOptions: damage},
+			{Id: WeaponTestBowID, Name: "Test Bow", Type: proto.ItemType_ItemTypeRanged, RangedWeaponType: proto.RangedWeaponType_RangedWeaponTypeBow, WeaponSpeed: 3, ScalingOptions: damage},
 		}})
 	})
 }

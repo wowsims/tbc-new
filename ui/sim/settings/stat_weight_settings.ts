@@ -3,6 +3,7 @@ import { SavedStatWeightSettings } from '@generated/proto/ui';
 
 import { CURRENT_API_VERSION } from '../constants/other';
 import type { Player } from '../player/player';
+import { exclusionPseudoStat } from '../proto/equipped_item';
 import { UnitStat } from '../proto/stats';
 import type { Env } from '../state/env';
 import { patchKeyed, seedKeyed, SimStore, StatWeightsSlice } from '../state/sim_store';
@@ -112,7 +113,7 @@ export class StatWeightActionSettings {
 	 * @returns true if pseudostat should be excluded.
 	 */
 	isPseudoStatExcludedFromCalc(pseudoStat: PseudoStat): boolean {
-		return !!this.excludedPseudoStats.includes(pseudoStat);
+		return !!this.excludedPseudoStats.includes(exclusionPseudoStat(pseudoStat));
 	}
 
 	/**

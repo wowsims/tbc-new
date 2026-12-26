@@ -170,10 +170,13 @@ export const EpWeightsDialog = ({ open, onOpenChange, settings }: EpWeightsDialo
 			player.setEpWeights(
 				epWeightsWithoutExcluded(newWeights, player.getEpWeights(), {
 					excludedStats: settings.excludedStats.filter(stat => !referenceStats.includes(stat)),
-					excludedPseudoStats: settings.excludedPseudoStats,
+					excludedPseudoStats: [
+						...settings.excludedPseudoStats,
+						...epPseudoStats.filter(pseudoStat => settings.isPseudoStatExcludedFromCalc(pseudoStat)),
+					],
 				}),
 			),
-		[player, settings, referenceStats],
+		[player, settings, referenceStats, epPseudoStats],
 	);
 	// Copy and Update EP keep the saved EP of every stat the run did not weigh.
 	const applyResultWeights = useCallback(

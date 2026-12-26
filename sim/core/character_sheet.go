@@ -167,10 +167,18 @@ func (character *Character) GetPseudoStatsProto() []float64 {
 	if character.AutoAttacks.IsDualWielding {
 		offHand = character.sheetAttackStats(ProcMaskMeleeOHAuto)
 	}
+	var rangedAttacksPerSecond float64
+	if speed := character.AutoAttacks.Ranged().SwingSpeed; speed != 0 {
+		rangedAttacksPerSecond = 1 / speed
+	}
 	return []float64{
 		proto.PseudoStat_PseudoStatMainHandDps: character.AutoAttacks.MH().DPS(),
 		proto.PseudoStat_PseudoStatOffHandDps:  character.AutoAttacks.OH().DPS(),
 		proto.PseudoStat_PseudoStatRangedDps:   character.AutoAttacks.Ranged().DPS(),
+		// The speeds the hands swing at before haste. A druid form sets the main hand's in place of the weapon.
+		proto.PseudoStat_PseudoStatMainHandWeaponSpeed:    character.AutoAttacks.MH().SwingSpeed,
+		proto.PseudoStat_PseudoStatOffHandWeaponSpeed:     character.AutoAttacks.OH().SwingSpeed,
+		proto.PseudoStat_PseudoStatRangedAttacksPerSecond: rangedAttacksPerSecond,
 
 		// Base values are modified by Enemy attackTables, but we display for LVL 70 enemy as paperdoll default
 		proto.PseudoStat_PseudoStatDodgePercent:            (character.PseudoStats.BaseDodgeChance + character.GetDodgeFromRating() + character.GetDefenseReduction()) * 100,

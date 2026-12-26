@@ -247,3 +247,38 @@ func TestSheetHasNoMeleeCritCapWithoutMainHandAuto(t *testing.T) {
 		t.Errorf("melee crit cap %v, want none without a main-hand auto", info)
 	}
 }
+
+// The stat sweep reads each hand's speed off the sheet and drops the steps that take it below 0. A speed bonus moves the
+// hand's speed and keeps its DPS.
+func TestSheetShowsEachHandsWeaponSpeed(t *testing.T) {
+	bonus := []float64{proto.PseudoStat_PseudoStatMainHandWeaponSpeed: -0.5, proto.PseudoStat_PseudoStatOffHandWeaponSpeed: 0.2, proto.PseudoStat_PseudoStatRangedAttacksPerSecond: 0.1}
+	for _, hands := range []struct{ mainHand, offHand, ranged int32 }{
+		{WeaponTestSwordID, WeaponTestDaggerID, WeaponTestBowID},
+		{WeaponTestSwordID, 0, 0},
+	} {
+		sheetWith := func(pseudoStats []float64) []float64 {
+			raid := weaponTestRaid(proto.Race_RaceUndead, WeaponTestSlots(hands.mainHand, hands.offHand, hands.ranged), nil)
+			raid.Parties[0].Players[0].BonusStats = &proto.UnitStats{PseudoStats: pseudoStats}
+			sim := NewSim(&proto.RaidSimRequest{Raid: raid, Encounter: weaponTestEncounter(), SimOptions: &proto.SimOptions{RandomSeed: 1}}, simsignals.CreateSignals())
+			return sim.Raid.Parties[0].Players[0].GetCharacter().GetPseudoStatsProto()
+		}
+		plain, moved := sheetWith(nil), sheetWith(bonus)
+		for i, id := range []int32{hands.mainHand, hands.offHand, hands.ranged} {
+			hand := weaponHands[i]
+			var want, wantMoved float64
+			if id != 0 {
+				want = hand.speedValue(GetItemByID(id).SwingSpeed)
+				wantMoved = want + bonus[hand.speed.PseudoStatIdx()]
+			}
+			if got := plain[hand.speed.PseudoStatIdx()]; !WithinToleranceFloat64(want, got, 1e-9) {
+				t.Errorf("%+v: hand %d speed %v, want %v", hands, i, got, want)
+			}
+			if got := moved[hand.speed.PseudoStatIdx()]; !WithinToleranceFloat64(wantMoved, got, 1e-9) {
+				t.Errorf("%+v: hand %d speed with a bonus %v, want %v", hands, i, got, wantMoved)
+			}
+			if before, after := plain[hand.dps.PseudoStatIdx()], moved[hand.dps.PseudoStatIdx()]; !WithinToleranceFloat64(before, after, 1e-9) {
+				t.Errorf("%+v: a speed bonus moved hand %d's DPS from %v to %v", hands, i, before, after)
+			}
+		}
+	}
+}

@@ -35,7 +35,14 @@ export default defineSpec<Spec.SpecRogue>({
 		Stat.StatAttackPower,
 		Stat.StatPhysicalDamage,
 	],
-	epPseudoStats: [PseudoStat.PseudoStatMainHandDps, PseudoStat.PseudoStatOffHandDps],
+	epPseudoStats: [
+		PseudoStat.PseudoStatMainHandDps,
+		PseudoStat.PseudoStatOffHandDps,
+		PseudoStat.PseudoStatMainHandAverageHit,
+		PseudoStat.PseudoStatOffHandAverageHit,
+		PseudoStat.PseudoStatMainHandWeaponSpeed,
+		PseudoStat.PseudoStatOffHandWeaponSpeed,
+	],
 	// Reference stat against which to calculate EP.
 	epReferenceStat: Stat.StatAttackPower,
 	// Which stats to display in the Character Stats section, at the bottom of the left-hand sidebar.

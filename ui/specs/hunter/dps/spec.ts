@@ -36,7 +36,13 @@ export default defineSpec<Spec.SpecHunter>({
 		Stat.StatPhysicalDamage,
 	],
 	gemStats: [Stat.StatStamina, Stat.StatAgility],
-	epPseudoStats: [PseudoStat.PseudoStatRangedHitPercent, PseudoStat.PseudoStatRangedCritPercent, PseudoStat.PseudoStatRangedDps],
+	epPseudoStats: [
+		PseudoStat.PseudoStatRangedHitPercent,
+		PseudoStat.PseudoStatRangedCritPercent,
+		PseudoStat.PseudoStatRangedDps,
+		PseudoStat.PseudoStatRangedAverageHit,
+		PseudoStat.PseudoStatRangedAttacksPerSecond,
+	],
 	consumableStats: [Stat.StatStamina, Stat.StatHealth, Stat.StatMana],
 	// Reference stat against which to calculate EP.
 	epReferenceStat: Stat.StatAgility,

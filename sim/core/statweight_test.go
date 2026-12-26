@@ -108,6 +108,9 @@ func pairedStatWeightCalc(requests *proto.StatWeightRequestsData, base *proto.Ra
 		if statRuns.low != nil {
 			pairs.Low = pairStatWeightRun(baseline, statRuns.low)
 		}
+		if weaponHandOfSpeedRow(statRuns.statData) != nil {
+			pairs.High = pairStatWeightRun(rounds.MetricValuesOf(statRuns.low), statRuns.high)
+		}
 		calc.StatPairs = append(calc.StatPairs, pairs)
 	}
 	return calc
@@ -319,8 +322,8 @@ func TestStatWeightsWeighSchoolHitPerSpellHitRating(t *testing.T) {
 	}
 }
 
-// The rating points one unit of a weighed stat stands for, which a Target ± run's EP ± is judged per.
-func TestStatWeightRatingPerUnit(t *testing.T) {
+// The points in one unit of a weighed stat, which a Target ± run's EP ± is judged per.
+func TestStatWeightPointsPerUnit(t *testing.T) {
 	for _, c := range []struct {
 		stat stats.UnitStat
 		want float64
@@ -337,9 +340,11 @@ func TestStatWeightRatingPerUnit(t *testing.T) {
 		// Already per spell hit rating point.
 		{fireHitUnitStat, 1},
 		{stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatMainHandDps), 1},
+		{stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatOffHandWeaponSpeed), 200},
+		{stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatRangedAttacksPerSecond), 1000},
 	} {
-		if got := statWeightRatingPerUnit(c.stat); got != c.want {
-			t.Errorf("stat %d: %v rating per unit, want %v", c.stat, got, c.want)
+		if got := statWeightPointsPerUnit(c.stat); got != c.want {
+			t.Errorf("stat %d: %v points per unit, want %v", c.stat, got, c.want)
 		}
 	}
 }
@@ -875,5 +880,68 @@ func TestStatWeightsRefuseAStatRunLongerThanTheBaseline(t *testing.T) {
 
 	if result := computeStatWeights(calc); result.Error == nil {
 		t.Error("weights computed for stat runs longer than the baseline, want an error")
+	}
+}
+
+var (
+	rangedDpsUnitStat        = stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatRangedDps)
+	rangedAverageHitUnitStat = stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatRangedAverageHit)
+	rangedSpeedUnitStat      = stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatRangedAttacksPerSecond)
+)
+
+// The requests that weigh Agility and a bow of 30 DPS and speed 3.
+func bowStatWeightRequests(iterations int32) *proto.StatWeightRequestsData {
+	const bow = 900011
+	items := make([]*proto.ItemSpec, len(proto.ItemSlot_name))
+	for slot := range items {
+		items[slot] = &proto.ItemSpec{}
+	}
+	items[proto.ItemSlot_ItemSlotRanged].Id = bow
+	return buildStatWeightRequests(&proto.StatWeightsRequest{
+		Player: &proto.Player{
+			Equipment: &proto.EquipmentSpec{Items: items},
+			Database: &proto.SimDatabase{Items: []*proto.SimItem{{
+				Id: bow, Type: proto.ItemType_ItemTypeRanged, RangedWeaponType: proto.RangedWeaponType_RangedWeaponTypeBow, WeaponSpeed: 3,
+				ScalingOptions: map[int32]*proto.ScalingItemProperties{0: {WeaponDamageMin: 80, WeaponDamageMax: 100}},
+			}}},
+		},
+		Encounter:          &proto.Encounter{},
+		SimOptions:         &proto.SimOptions{Iterations: iterations, RandomSeed: 1},
+		StatsToWeigh:       []proto.Stat{proto.Stat_StatAgility},
+		PseudoStatsToWeigh: []proto.PseudoStat{proto.PseudoStat_PseudoStatRangedDps, proto.PseudoStat_PseudoStatRangedAverageHit, proto.PseudoStat_PseudoStatRangedAttacksPerSecond},
+		EpReferenceStat:    proto.Stat_StatAgility,
+		HpsReferenceStat:   proto.Stat_StatAgility.Enum(),
+	})
+}
+
+func TestStatWeightsSolveARangedWeaponsSpeedTerms(t *testing.T) {
+	const speed0, dps0 = 3.0, 30.0
+	const a, b, k = 2.0, 0.15, 90.0
+	requests := bowStatWeightRequests(10)
+
+	// The bow is worth a·DPS + b·DPS·S + k/S, and a point of Agility 1 DPS.
+	worth := func(request *proto.RaidSimRequest) *proto.RaidSimResult {
+		bonus := request.Raid.Parties[0].Players[0].BonusStats
+		speed := 1 / (1/speed0 + protoUnitStat(bonus, rangedSpeedUnitStat))
+		dps := dps0 + protoUnitStat(bonus, rangedDpsUnitStat)
+		return statWeightResult(syntheticBaselineDps + protoUnitStat(bonus, agilityUnitStat) + a*(dps-dps0) + b*(dps*speed-dps0*speed0) + k*(1/speed-1/speed0))
+	}
+	var runs []statWeightStatRuns
+	for _, request := range requests.StatSimRequests {
+		statRuns := statWeightStatRuns{statData: request.StatData, high: worth(request.RequestHigh)}
+		if request.RequestLow != nil {
+			statRuns.low = worth(request.RequestLow)
+		}
+		runs = append(runs, statRuns)
+	}
+	result := computeStatWeights(pairedStatWeightCalc(requests, statWeightResult(syntheticBaselineDps), runs))
+	for _, c := range []struct {
+		name string
+		stat stats.UnitStat
+		want float64
+	}{{"DPS", rangedDpsUnitStat, a}, {"average hit", rangedAverageHitUnitStat, b}, {"attacks per second", rangedSpeedUnitStat, k}} {
+		if got := protoUnitStat(result.Dps.EpValues, c.stat); math.Abs(got-c.want) > 1e-6 {
+			t.Errorf("ranged %s EP = %v, want %v", c.name, got, c.want)
+		}
 	}
 }

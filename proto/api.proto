@@ -961,7 +961,7 @@ message StatWeightsRequest {
 
 // The ± each targeted EP runs extra iterations to reach.
 message StatWeightsTarget {
-	double ep_ci = 1; // The 90% ± of each EP to reach; a percent pseudo stat's ± is per rating point. One of 0 or below, or not a number, ends the run with an error.
+	double ep_ci = 1; // The 90% ± of each EP to reach; a percent pseudo stat's ± is per rating point, a weapon speed's per 0.005 seconds or 0.001 attacks per second. One of 0 or below, or not a number, ends the run with an error.
 	int32 max_iteration_multiplier = 2; // Caps each run at this multiple of the count it starts with; 0 means no cap.
 	repeated StatWeightsTargetMetric metrics = 3; // The metrics whose EP ± the target applies to; empty means DPS only.
 }
@@ -976,6 +976,9 @@ message StatWeightsStatData {
 	int32 unit_stat = 1;
 	double mod_low = 2;
 	double mod_high = 3;
+	// A weapon speed row's weapon: its DPS and speed.
+	double weapon_dps = 4;
+	double weapon_speed = 5;
 }
 
 message StatWeightsStatRequestData {
@@ -1000,7 +1003,7 @@ message StatWeightsPairedSums {
 	double sum_sq = 3;
 }
 
-// One side of a stat, paired with the baseline.
+// One side of a stat, paired with the baseline. A weapon speed row's high side is paired with its low side.
 message StatWeightsSidePairs {
 	StatWeightsPairedSums dps = 1;
 	StatWeightsPairedSums hps = 2;

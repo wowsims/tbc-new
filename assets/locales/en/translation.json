@@ -237,6 +237,12 @@
 			"off_hand_expertise": "Off Hand Expertise",
 			"main_hand_expertise_rating": "Main Hand Expertise",
 			"off_hand_expertise_rating": "Off Hand Expertise",
+			"main_hand_average_hit": "Main Hand Average Hit",
+			"off_hand_average_hit": "Off Hand Average Hit",
+			"ranged_average_hit": "Ranged Average Hit",
+			"main_hand_weapon_speed": "Main Hand Weapon Speed",
+			"off_hand_weapon_speed": "Off Hand Weapon Speed",
+			"ranged_attacks_per_second": "Ranged Attacks per Second",
 			"healing_power": "Healing Power",
 			"spell_damage": "Spell Damage",
 			"arcane_damage": "Arcane Spell Damage",
@@ -3598,7 +3604,7 @@
 				},
 				"precision": {
 					"target": "Target ±",
-					"target_tooltip": "Keeps simulating each stat until the 90% ± of its EP is at most this value per point of the stat. A melee, ranged or spell hit or crit percent is held to it per rating point, so its row, shown per 1%, can stop at this value times the rating in 1%. School hit is weighed and shown per spell hit rating point.",
+					"target_tooltip": "Keeps simulating each stat until the 90% ± of its EP is at most this value per point of the stat. A melee, ranged or spell hit or crit percent is held to it per rating point, so its row, shown per 1%, can stop at this value times the rating in 1%. School hit is weighed and shown per spell hit rating point. Weapon speed stops at this value per 0.005 seconds, or per 0.001 attacks per second for a ranged weapon. A weapon DPS weighed beside its speed is held to it on the weapon you wear, so its row can show a wider ±.",
 					"iterations_tooltip": "The iterations each stat takes, half below and half above the baseline. A stat weighed above the baseline only takes half. Empty uses the sim's iteration count, shown in the field.",
 					"max_multiplier_tooltip": "The most iterations a stat may run, in thousands, both sides together. A stat run above the baseline only stops at half. Empty sets no cap."
 				},

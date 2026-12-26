@@ -4,11 +4,12 @@ import { describe, expect, it } from 'vitest';
 
 import { PAWN_EP_EXPORTER } from './pawn_ep';
 
-const exportFor = (weights: Stats) =>
+const exportFor = (weights: Stats, weaponSpeed?: number) =>
 	PAWN_EP_EXPORTER.getData(
 		{
 			player: {
 				getEpWeights: () => weights,
+				getEquippedItem: () => (weaponSpeed ? { item: { weaponSpeed } } : null),
 				getPlayerSpec: () => ({ friendlyName: 'Warlock' }),
 				getPlayerClass: () => ({ friendlyName: 'Warlock' }),
 			},
@@ -66,6 +67,13 @@ describe('PAWN_EP_EXPORTER', () => {
 		const tag = exportFor(new Stats().withPseudoStat(PseudoStat.PseudoStatMainHandDps, 3).withPseudoStat(PseudoStat.PseudoStatOffHandDps, 1.25));
 		expect(tag).toContain('MeleeDps=3.000');
 		expect(tag).toContain('OffHandDps=-1.750');
+	});
+
+	// Pawn weighs a weapon by its DPS alone, so a point of DPS carries what it adds to each hit of the worn weapon.
+	it('folds the average hit weight into the DPS weight at the speed of the worn weapon', () => {
+		const weights = new Stats().withPseudoStat(PseudoStat.PseudoStatRangedDps, 1).withPseudoStat(PseudoStat.PseudoStatRangedAverageHit, 0.5);
+		expect(exportFor(weights, 3)).toContain('RangedDps=2.500');
+		expect(exportFor(weights)).toContain('RangedDps=1.000');
 	});
 
 	it('leaves out stats Pawn has no key for, and Health and Mana, which Pawn drops on import', () => {

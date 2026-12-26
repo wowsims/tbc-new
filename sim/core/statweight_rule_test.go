@@ -99,6 +99,9 @@ func decideMadeUpRun(t *testing.T, rule *statWeightRule, run madeUpRun) decidedR
 				data := rule.precision.Stats[lane.stat]
 				mod := Ternary(lane.low, data.ModLow, data.ModHigh)
 				noiseLane := laneIndex
+				if lane.onLow { // The two sides of a speed row swing alike.
+					noiseLane--
+				}
 				if other, ok := run.sharesNoiseWith[unitStat]; ok {
 					noiseLane = rule.statLanes[slices.IndexFunc(rule.precision.Stats, func(data *proto.StatWeightsStatData) bool {
 						return data.UnitStat == int32(other)
@@ -238,6 +241,28 @@ func TestStatWeightRuleWaitsForTheReferenceStats(t *testing.T) {
 	}
 	if got := decided.statLeftIn(t, rule, strengthUnitStat); got <= reference {
 		t.Errorf("noisier strength left in round %d, want after the reference's %d", got, reference)
+	}
+}
+
+// A hand's speed EP comes out of its DPS row too, so the DPS row that is within the target first runs on with the speed
+// row, and the speed's ± is within the target when the two leave.
+func TestStatWeightRuleRunsAHandsDpsAndSpeedRowsTogether(t *testing.T) {
+	rule := madeUpStatWeightRule(bowStatWeightRequests(StatWeightTargetProbeIterations), madeUpTarget, math.MaxInt32)
+	decided := decideMadeUpRun(t, rule, madeUpRun{stats: map[stats.UnitStat]madeUpStat{
+		agilityUnitStat:     {dps: 1, dpsNoise: quiet},
+		rangedDpsUnitStat:   {dps: 3, dpsNoise: quiet},
+		rangedSpeedUnitStat: {dps: 90, dpsNoise: 10 * noisy},
+	}})
+	speed := decided.statLeftIn(t, rule, rangedSpeedUnitStat)
+	if speed <= madeUpFloorRound {
+		t.Fatalf("the noisy speed row left in round %d, want after the floor", speed)
+	}
+	if got := decided.statLeftIn(t, rule, rangedDpsUnitStat); got != speed {
+		t.Errorf("the DPS row left in round %d, want the speed row's %d", got, speed)
+	}
+	result := computeStatWeights(rule.calc())
+	if ci := shownEpCi(result, rangedSpeedUnitStat) / statWeightPointsPerUnit(rangedSpeedUnitStat); ci > madeUpTarget.EpCi {
+		t.Errorf("the speed shows ± %v per point, want at most %v", ci, madeUpTarget.EpCi)
 	}
 }
 

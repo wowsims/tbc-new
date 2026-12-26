@@ -158,6 +158,12 @@ export const pseudoStatI18nKeys: Record<PseudoStat, string> = {
 	[PseudoStat.PseudoStatOffHandExpertisePercent]: 'off_hand_expertise',
 	[PseudoStat.PseudoStatMainHandExpertiseRating]: 'main_hand_expertise_rating',
 	[PseudoStat.PseudoStatOffHandExpertiseRating]: 'off_hand_expertise_rating',
+	[PseudoStat.PseudoStatMainHandAverageHit]: 'main_hand_average_hit',
+	[PseudoStat.PseudoStatOffHandAverageHit]: 'off_hand_average_hit',
+	[PseudoStat.PseudoStatRangedAverageHit]: 'ranged_average_hit',
+	[PseudoStat.PseudoStatMainHandWeaponSpeed]: 'main_hand_weapon_speed',
+	[PseudoStat.PseudoStatOffHandWeaponSpeed]: 'off_hand_weapon_speed',
+	[PseudoStat.PseudoStatRangedAttacksPerSecond]: 'ranged_attacks_per_second',
 };
 
 export const spellSchoolI18nKeys: Record<SpellSchool, string> = {

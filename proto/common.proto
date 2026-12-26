@@ -322,6 +322,16 @@ enum PseudoStat {
 	PseudoStatOffHandExpertisePercent = 36;
 	PseudoStatMainHandExpertiseRating = 37;
 	PseudoStatOffHandExpertiseRating = 38;
+
+	// What EP weighs beside a hand's weapon DPS: its damage per hit (DPS times speed), and its speed, in seconds for
+	// a melee hand and in attacks per second for the ranged one. The sim never reads the average hit. A speed bonus
+	// changes the hand's weapon speed by that much at the same DPS. Only stat weights and the stat sweep set it.
+	PseudoStatMainHandAverageHit = 39;
+	PseudoStatOffHandAverageHit = 40;
+	PseudoStatRangedAverageHit = 41;
+	PseudoStatMainHandWeaponSpeed = 42;
+	PseudoStatOffHandWeaponSpeed = 43;
+	PseudoStatRangedAttacksPerSecond = 44;
 }
 
 message UnitStats {

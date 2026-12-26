@@ -317,7 +317,8 @@ export class UnitStat {
 			return Stat.StatSpellHasteRating;
 		} else if (pseudoStatName.includes('SpellHit')) {
 			return Stat.StatSpellHitRating;
-		} else if (pseudoStatName.includes('SchoolHit')) {
+		} else if (pseudoStatName.includes('SchoolHit') || pseudoStatName.endsWith('AverageHit')) {
+			// A hand's average hit is weapon damage, not a hit chance.
 			return null;
 		} else if (pseudoStatName.includes('SpellCrit')) {
 			return Stat.StatSpellCritRating;

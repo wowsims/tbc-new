@@ -3,6 +3,7 @@ import i18n from '@i18n/config';
 import type { DisplayMetrics } from '@sim/hooks/useDisplayMetrics';
 import { useStoreSubscribe } from '@sim/hooks/useStoreSubscribe';
 import type { Player } from '@sim/player/player';
+import { exclusionPseudoStat } from '@sim/proto/equipped_item';
 import { scaledEpValue, type Stats, type UnitStat } from '@sim/proto/stats';
 import type { StatWeightActionSettings } from '@sim/settings/stat_weight_settings';
 import { subscribeStatWeightsChange } from '@sim/state/subscriptions';
@@ -147,6 +148,8 @@ export const StatWeightRow = ({
 	showUpdateColumn = true,
 }: StatWeightRowProps) => {
 	const reference = isReferenceStat(stat);
+	// A row that shares another row's exclusion follows that row's toggle.
+	const followsAnother = !stat.isStat() && exclusionPseudoStat(stat.getPseudoStat()) !== stat.getPseudoStat();
 	const excluded = useStoreSubscribe(subscribeStatWeightsChange(settings), () => settings.isUnitStatExcludedFromCalc(stat)) && !reference;
 	const rowResult = excluded ? null : result;
 	const allMetrics: { statWeights: StatWeightValues | undefined; metric: keyof DisplayMetrics }[] = [
@@ -177,7 +180,7 @@ export const StatWeightRow = ({
 				includable
 					? {
 							value: !excluded,
-							disabled: reference,
+							disabled: reference || followsAnother,
 							onChange: included => settings.setStatExcluded(stat, !included),
 						}
 					: undefined

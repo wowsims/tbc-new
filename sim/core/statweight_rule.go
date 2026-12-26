@@ -37,18 +37,20 @@ type statWeightBlock struct {
 type statWeightLane struct {
 	stat   int  // Index into the rule's stats; the baseline's is -1.
 	low    bool // The run below the baseline.
+	onLow  bool // A weapon speed row's high side, paired with the lane before it, its low side.
 	pairs  statWeightPairs
 	deaths int32
 }
 
 // Lane 0 is the baseline, and each stat adds a lane below the baseline where it has one, then one above. Every lane
-// runs at least the floor. With a target, the reference stats of the targeted metrics leave
-// together once each of their EPs is within the target, and any other stat leaves once the reference stats have and
-// its own EP is within it. A stat whose weight is 0 in every targeted metric leaves without waiting, from the floor on,
-// as a stat whose runs repeat the baseline does at the floor. A stat never comes back, so the ± it leaves at is the ±
-// the result shows. A targeted metric whose reference stat's weight cannot be told from 0 leaves the target for good
-// (dropUnmeasurableMetrics), and the run decides by the metrics left. The baseline leaves with the last stat, and every
-// lane at the cap leaves. Without a target every lane runs the request's count.
+// runs at least the floor. With a target, the reference stats of the targeted metrics leave together once each of their
+// EPs is within the target, and any other stat leaves once the reference stats have and its own EP is within it. A
+// hand's weapon DPS and speed rows, solved together, leave together. A stat whose weight is 0 in every targeted metric
+// leaves without waiting, from the floor on, as a stat whose runs repeat the baseline does at the floor. A stat never
+// comes back, so the ± it leaves at is the ± the result shows. A targeted metric whose reference stat's weight cannot
+// be told from 0 leaves the target for good (dropUnmeasurableMetrics), and the run decides by the metrics left. The
+// baseline leaves with the last stat, and every lane at the cap leaves. Without a target every lane runs the request's
+// count.
 type statWeightRule struct {
 	precision       *proto.StatWeightsRule
 	target          *proto.StatWeightsTarget        // Nil runs every lane to maxIterations.
@@ -58,6 +60,7 @@ type statWeightRule struct {
 	maxIterations   int32                           // Per lane.
 	lanes           []statWeightLane
 	statLanes       [][]int32 // Each stat's lanes, ascending.
+	otherRow        []int     // By stat: a hand's weapon DPS and speed rows name each other, any other stat is -1.
 	isReference     []bool    // By stat: a reference stat of a targeted metric.
 	done            []bool    // By stat: its lanes have left.
 	refsDone        bool
@@ -90,8 +93,18 @@ func newStatWeightRule(roundRule *proto.RoundRule) *statWeightRule {
 			rule.lanes = append(rule.lanes, statWeightLane{stat: stat, low: true})
 		}
 		lanes = append(lanes, int32(len(rule.lanes)))
-		rule.lanes = append(rule.lanes, statWeightLane{stat: stat})
+		rule.lanes = append(rule.lanes, statWeightLane{stat: stat, onLow: weaponHandOfSpeedRow(data) != nil})
 		rule.statLanes = append(rule.statLanes, lanes)
+	}
+	rule.otherRow = make([]int, len(precision.Stats))
+	for stat := range rule.otherRow {
+		rule.otherRow[stat] = -1
+	}
+	for speed, data := range precision.Stats {
+		if hand := weaponHandOfSpeedRow(data); hand != nil {
+			dps := slices.IndexFunc(precision.Stats, func(row *proto.StatWeightsStatData) bool { return row.UnitStat == int32(hand.dps) })
+			rule.otherRow[speed], rule.otherRow[dps] = dps, speed
+		}
 	}
 	rule.setMetrics()
 	rule.done = make([]bool, len(rule.statLanes))
@@ -224,7 +237,9 @@ func (rule *statWeightRule) Decide(round int32, live []int32, blocks []statWeigh
 	}
 	for i, laneIndex := range live {
 		lane := &rule.lanes[laneIndex]
-		if laneIndex != 0 {
+		if lane.onLow {
+			lane.pairs.add(blocks[i-1].values, blocks[i].values)
+		} else if laneIndex != 0 {
 			lane.pairs.add(baseline.values, blocks[i].values)
 		}
 		if countDeaths {
@@ -266,7 +281,7 @@ func (rule *statWeightRule) Decide(round int32, live []int32, blocks []statWeigh
 			if isRef || rule.done[stat] {
 				continue
 			}
-			if rule.weighsNothing(weights, stat) || (rule.refsDone && rule.meetsTarget(weights, stat)) {
+			if rule.weighsNothing(weights, stat) || (rule.refsDone && rule.meetsTarget(weights, stat) && rule.otherRowMet(weights, stat)) {
 				leave = rule.finish(stat, leave)
 			}
 		}
@@ -320,6 +335,13 @@ func (rule *statWeightRule) meetsTarget(weights *StatWeightsResult, stat int) bo
 		}
 	}
 	return true
+}
+
+// Whether the row solved together with the stat's lets it leave. The ± of a hand's speed takes the DPS row's spread too,
+// so a speed row that ran on alone might never reach the target.
+func (rule *statWeightRule) otherRowMet(weights *StatWeightsResult, stat int) bool {
+	other := rule.otherRow[stat]
+	return other < 0 || rule.done[other] || rule.meetsTarget(weights, other)
 }
 
 // The 90 % ± of the stat's EP in one metric, per point.
@@ -385,9 +407,13 @@ func (rule *statWeightRule) perSide(weights *StatWeightsResult) []float64 {
 			continue
 		}
 		unitStat := rule.unitStat(stat)
+		samplesPerIteration := float64(len(lanes))
+		if rule.lanes[lanes[len(lanes)-1]].onLow {
+			samplesPerIteration = 1
+		}
 		for _, metric := range rule.metrics {
 			epStdev := statWeightEpStdev(weights, rule.precision.EpReferenceStat, rule.precision.HpsReferenceStat, metric, unitStat)
-			if need := math.Ceil(math.Pow(rounds.Z90*epStdev/rule.target.EpCi, 2) / float64(len(lanes))); need > perSide[stat] {
+			if need := math.Ceil(math.Pow(rounds.Z90*epStdev/rule.target.EpCi, 2) / samplesPerIteration); need > perSide[stat] {
 				perSide[stat] = need
 			}
 		}
@@ -399,6 +425,11 @@ func (rule *statWeightRule) perSide(weights *StatWeightsResult) []float64 {
 	for stat := range rule.statLanes {
 		if !rule.done[stat] && !rule.isReference[stat] && !rule.refsDone {
 			perSide[stat] = max(perSide[stat], refsNeed)
+		}
+	}
+	for stat, other := range rule.otherRow {
+		if other >= 0 && !rule.done[stat] && !rule.done[other] {
+			perSide[stat] = max(perSide[stat], perSide[other])
 		}
 	}
 	return perSide

@@ -28,6 +28,12 @@ describe('EP_UNIT_STATS', () => {
 			PseudoStat.PseudoStatSpellHitPercent,
 			PseudoStat.PseudoStatMeleeCritPercent,
 			PseudoStat.PseudoStatSpellCritPercent,
+			PseudoStat.PseudoStatMainHandAverageHit,
+			PseudoStat.PseudoStatOffHandAverageHit,
+			PseudoStat.PseudoStatRangedAverageHit,
+			PseudoStat.PseudoStatMainHandWeaponSpeed,
+			PseudoStat.PseudoStatOffHandWeaponSpeed,
+			PseudoStat.PseudoStatRangedAttacksPerSecond,
 		]);
 	});
 

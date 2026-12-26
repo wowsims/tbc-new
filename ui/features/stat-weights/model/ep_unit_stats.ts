@@ -21,6 +21,12 @@ const EP_PSEUDO_STATS = [
 	PseudoStat.PseudoStatSchoolHitPercentShadow,
 	PseudoStat.PseudoStatMeleeCritPercent,
 	PseudoStat.PseudoStatSpellCritPercent,
+	PseudoStat.PseudoStatMainHandAverageHit,
+	PseudoStat.PseudoStatOffHandAverageHit,
+	PseudoStat.PseudoStatRangedAverageHit,
+	PseudoStat.PseudoStatMainHandWeaponSpeed,
+	PseudoStat.PseudoStatOffHandWeaponSpeed,
+	PseudoStat.PseudoStatRangedAttacksPerSecond,
 ];
 
 export const EP_UNIT_STATS: UnitStat[] = UnitStat.getAll().filter(stat => {

@@ -136,6 +136,22 @@ off never rewrites what is saved.
 run, the history in `ui/sim/cache/stat_sweep_history.ts`). The backend runs one lane per step on the rounds engine
 (`StatSweepRule` in `proto/api.proto`, `sim/core/statsweep.go`).
 
+**A weapon's EP** counts three pseudo-stats per hand: DPS, average hit (DPS times speed) and speed
+(`getWeaponStatsBySlot` in `ui/sim/proto/equipped_item.ts`). Speed is in seconds for a melee hand and in attacks per
+second for the ranged hand.
+
+- A spec that lists all three of a hand in `epPseudoStats` gets them weighed. The average hit and speed rows follow the
+  DPS row's include toggle (`exclusionPseudoStat`). Casters, healers and the ferals list none. A druid form swings its
+  own weapon.
+- The presets give DPS alone. Average hit and speed read 0 there until a calculation writes them, so a weapon counts by
+  its DPS.
+- The speed row runs the weapon at the far end of its kind's speeds (`weaponSpeedRange` in `sim/core/statweight.go`) at
+  the same DPS, with bonus DPS below and above. `solveWeaponSpeedWeights` turns it and the DPS row into the three
+  weights.
+- The speed row's runs share few rolls with the baseline, so its ± narrows slowly. In Target ± mode the target applies
+  per 0.005 seconds or 0.001 attacks per second (`statWeightPointsPerUnit`). A hand's DPS and speed rows leave the run
+  together. The DPS row is judged at the weapon's own speed, so the solved DPS weight can show a wider ±.
+
 **The versus UI** shows stats and damage against creature types, which the sim reports per source:
 
 - the gear picker's chips (`ui/features/gear/components/VersusChips/`, state in `ui/features/gear/model/versus_state.ts`):

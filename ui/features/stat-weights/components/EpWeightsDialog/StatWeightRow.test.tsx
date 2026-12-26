@@ -89,6 +89,16 @@ describe('StatWeightRow', () => {
 		expect(epCell().textContent).toBe('0.79');
 	});
 
+	it('leaves a weapon speed row out with its weapon DPS row, and locks its toggle', () => {
+		const { container, settings } = setup(undefined, UnitStat.fromPseudoStat(PseudoStat.PseudoStatMainHandWeaponSpeed));
+		const toggle = container.querySelector('[data-testid="swcalc-include-toggle"] [data-testid="boolean-picker-input"]') as HTMLButtonElement;
+		expect(toggle.getAttribute('aria-checked')).toBe('true');
+		expect(toggle.hasAttribute('disabled') || toggle.hasAttribute('data-disabled')).toBe(true);
+
+		act(() => settings.setStatExcluded(UnitStat.fromPseudoStat(PseudoStat.PseudoStatMainHandDps), true));
+		expect(toggle.getAttribute('aria-checked')).toBe('false');
+	});
+
 	describe('with the locale loaded', () => {
 		beforeAll(() => {
 			i18n.addResourceBundle('en', 'translation', english, true, true);
@@ -121,6 +131,9 @@ describe('StatWeightRow', () => {
 			const onePercent = Mechanics.SPELL_HIT_RATING_PER_HIT_PERCENT;
 			expect(helpText(UnitStat.fromPseudoStat(PseudoStat.PseudoStatSchoolHitPercentFire), -10 / onePercent, 10 / onePercent)).toBe('Simulated step: ±10');
 			expect(helpText(UnitStat.fromPseudoStat(PseudoStat.PseudoStatMainHandDps), -5, 5)).toBe('Simulated step: ±5');
+			// Both sides of a weapon speed row run at the one speed.
+			expect(helpText(UnitStat.fromPseudoStat(PseudoStat.PseudoStatMainHandWeaponSpeed), -1.1, -1.1)).toBe('Simulated step: -1.1');
+			expect(helpText(UnitStat.fromPseudoStat(PseudoStat.PseudoStatMainHandWeaponSpeed), 0.8, 0.8)).toBe('Simulated step: +0.8');
 		});
 	});
 

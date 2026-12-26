@@ -12,8 +12,8 @@ const weights = Stats.fromMap(
 	{ [PseudoStat.PseudoStatMainHandDps]: 10, [PseudoStat.PseudoStatOffHandDps]: 4, [PseudoStat.PseudoStatRangedDps]: 3 },
 );
 
-const enchantEP = (enchant: Enchant, slot: ItemSlot, weaponSpeed: number) => {
-	const player = Object.assign(Object.create(Player.prototype), { enchantEPCache: new Map(), getEpWeights: () => weights }) as Player<any>;
+const enchantEP = (enchant: Enchant, slot: ItemSlot, weaponSpeed: number, epWeights = weights) => {
+	const player = Object.assign(Object.create(Player.prototype), { enchantEPCache: new Map(), getEpWeights: () => epWeights }) as Player<any>;
 	return player.computeEnchantEP(enchant, player.computeWeaponDamageEP(slot, weaponSpeed));
 };
 
@@ -26,6 +26,11 @@ describe('Player.computeEnchantEP', () => {
 		['ranged', ItemSlot.ItemSlotRanged, 3],
 	])('values flat weapon damage as the DPS it adds to the %s weapon at its speed', (_name, slot, weight) => {
 		expect(enchantEP(striking, slot, 2.5)).toBeCloseTo((5 / 2.5) * weight);
+	});
+
+	it('adds the damage of each hit at the hand average hit weight', () => {
+		const hitWeights = weights.withPseudoStat(PseudoStat.PseudoStatMainHandAverageHit, 3);
+		expect(enchantEP(striking, ItemSlot.ItemSlotMainHand, 2.5, hitWeights)).toBeCloseTo((5 / 2.5) * 10 + 5 * 3);
 	});
 
 	it('adds the weapon damage on top of the stats', () => {
