@@ -1,0 +1,61 @@
+@layer components {
+	.ui-switch {
+		--switch-width: --spacing(8);
+		--switch-height: --spacing(4);
+		/* The thumb sits this far inside the track on every side. */
+		--switch-inset: 2px;
+
+		@apply inline-flex w-fit interactive items-center gap-2 text-sm font-normal text-muted;
+
+		&[data-label-placement='start'] {
+			@apply flex-row-reverse;
+		}
+
+		&[data-size='xs'] {
+			--switch-width: --spacing(6);
+
+			@apply gap-1 text-ui;
+		}
+
+		&[data-size='md'] {
+			--switch-width: --spacing(10);
+			--switch-height: --spacing(6);
+
+			@apply text-base;
+		}
+
+		&:hover:not([data-disabled]) {
+			@apply text-white;
+		}
+
+		&[data-disabled] {
+			@apply pointer-events-none opacity-50;
+		}
+	}
+
+	.ui-switch-track {
+		@apply inline-flex h-(--switch-height) w-(--switch-width) shrink-0 items-center rounded-full border-0 bg-surface-border p-0 transition-colors;
+
+		&:focus-visible {
+			@apply focus-ring;
+		}
+
+		.ui-switch[data-tone='accent'] &[data-checked] {
+			@apply bg-primary;
+		}
+
+		.ui-switch[data-tone='neutral'] &[data-checked] {
+			@apply bg-secondary;
+		}
+	}
+
+	.ui-switch-thumb {
+		--switch-thumb: calc(var(--switch-height) - 2 * var(--switch-inset));
+
+		@apply ml-(--switch-inset) block size-(--switch-thumb) rounded-full bg-white transition-transform motion-reduce:transition-none;
+
+		&[data-checked] {
+			translate: calc(var(--switch-width) - var(--switch-height)) 0;
+		}
+	}
+}
