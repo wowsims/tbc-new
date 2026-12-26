@@ -31,7 +31,8 @@ const SECTION_FIELDS: ReadonlyArray<StoreField> = [...CONSUMABLE_PICKER_FIELDS, 
 type Row =
 	// `note` is a line under the open list. `scroll`: a raid buff can cover the slot.
 	| { kind: 'choice'; config: ConsumeConfig; label?: string; note?: string; scroll?: boolean }
-	// `listed`: offered from the section's add list while it is off, so the row shows only while it is on.
+	// `listed`: offered from the section's add list while it is off, so the row shows only while it is on. The only one a
+	// section offers is a plain on/off row.
 	| { kind: 'toggle'; config: ConsumeToggle; listed?: boolean }
 	| { kind: 'add-toggle'; toggles: ReadonlyArray<ConsumeToggle> };
 
@@ -93,6 +94,7 @@ const Section = ({ title, rows, hidden = false, after }: SectionProps) => {
 	useRedrawOn(SECTION_FIELDS);
 	// The encounter's target, which decides the stats a consumable gives only against some.
 	const where = useStoreSubscribe(useStoreField(CONSUMABLE_ORDER_FIELDS)!, () => consumableOrderOf(player));
+	const hasList = rows.filter(row => row.kind === 'toggle' && row.listed && offers(row, player)).length > 1;
 	const render = (row: Row, index: number) => {
 		switch (row.kind) {
 			case 'choice':
@@ -108,7 +110,7 @@ const Section = ({ title, rows, hidden = false, after }: SectionProps) => {
 					/>
 				);
 			case 'add-toggle':
-				return <AddToggleField key={index} player={player} toggles={row.toggles} />;
+				return hasList && <AddToggleField key={index} player={player} toggles={row.toggles} />;
 			case 'toggle':
 				return (
 					<ToggleRow
@@ -116,7 +118,7 @@ const Section = ({ title, rows, hidden = false, after }: SectionProps) => {
 						key={row.config.consumable.id}
 						player={player}
 						config={row.config}
-						hideWhenOff={row.listed}
+						hideWhenOff={row.listed && hasList}
 						detail={statDetail(row.config.consumable.id, where)}
 					/>
 				);
@@ -137,7 +139,7 @@ const Section = ({ title, rows, hidden = false, after }: SectionProps) => {
 
 const choice = (config: ConsumeConfig, label?: string, note?: string): Row => ({ kind: 'choice', config, label, note });
 const toggle = (config: ConsumeToggle): Row => ({ kind: 'toggle', config });
-// The rarely picked consumables: a row for each one that is on, and one list that adds the rest.
+// The rarely picked consumables: a row for each one that is on, and one list that adds the rest, where there are several.
 const listed = (toggles: ReadonlyArray<ConsumeToggle>): Array<Row> => [
 	...toggles.map((config): Row => ({ kind: 'toggle', config, listed: true })),
 	{ kind: 'add-toggle', toggles },

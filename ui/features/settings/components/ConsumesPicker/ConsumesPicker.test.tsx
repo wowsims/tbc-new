@@ -249,15 +249,26 @@ describe('the consumables with a rule of their own', () => {
 		expect(player.getConsumes().extraIds).toEqual([]);
 	});
 
-	it('adds a rarely picked consumable from one list, and shows a row for it while it is on', async () => {
-		const { player } = await renderPicker({}, { spec: Spec.SpecMage, stats: CASTER });
+	it('shows the only rarely picked consumable on offer as an on/off row', async () => {
+		const { player } = await renderPicker();
+		expect(screen.queryByRole('combobox', { name: 'Add a consumable' })).toBeNull();
+
+		await userEvent.click(toggleOf(BOGLING_ROOT)!);
+		expect(player.getConsumes().extraIds).toEqual([BOGLING_ROOT]);
+		await userEvent.click(toggleOf(BOGLING_ROOT)!);
+		expect(player.getConsumes().extraIds).toEqual([]);
+		expect(toggleOf(BOGLING_ROOT)!.getAttribute('aria-checked')).toBe('false');
+	});
+
+	it('adds one of several from a list, and shows a row for it while it is on', async () => {
+		const { player } = await renderPicker({}, { spec: Spec.SpecMage, stats: [...CASTER, Stat.StatAttackPower] });
 		act(() => player.setRace(Race.RaceBloodElf));
-		expect(toggleOf(BLOODTHISTLE)).toBeNull();
+		expect([toggleOf(BLOODTHISTLE), toggleOf(BOGLING_ROOT)]).toEqual([null, null]);
 
 		await pick('Add a consumable', BLOODTHISTLE);
 		expect(player.getConsumes().extraIds).toEqual([BLOODTHISTLE]);
 		expect(toggleOf(BLOODTHISTLE)!.getAttribute('aria-checked')).toBe('true');
-		expect(screen.queryByRole('combobox', { name: 'Add a consumable' })).toBeNull();
+		expect((await optionsOf('Add a consumable')).map(text => text.split('+')[0])).toEqual([`<${BOGLING_ROOT}>`]);
 
 		await userEvent.click(toggleOf(BLOODTHISTLE)!);
 		expect(toggleOf(BLOODTHISTLE)).toBeNull();
