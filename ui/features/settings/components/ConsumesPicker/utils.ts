@@ -15,6 +15,7 @@ import {
 	otherToggles,
 	overwrittenImbue,
 	petScrollToggles,
+	poisonsFirst,
 	roomForImbue,
 	sapperToggles,
 	scrollInputs,
@@ -25,6 +26,7 @@ import i18n from '@i18n/config';
 import type { Player } from '@sim/player/player';
 import type { Database } from '@sim/proto/database';
 import { explosiveUsedBeside, fillsPowerBar } from '@sim/settings/consumables';
+import type { ImbueField } from '@sim/settings/shaman_imbue';
 
 export type ConsumeConfig = TypedIconEnumPickerConfig<Player<any>, number>;
 
@@ -69,6 +71,9 @@ export const consumeConfigs = (player: Player<any>, db: Database): ConsumeConfig
 	const listed = (options: ReadonlyArray<ConsumableStatOption>, input: ConsumableInputOptions) =>
 		makeConsumableInput(options, optionRelevance(db, options, player), input);
 
+	const imbue = (field: ImbueField, input: Pick<ConsumableInputOptions, 'tooltip' | 'showWhen'>) =>
+		listed(imbueOptions(db, field), { ...input, consumesFieldName: field, overwritten: overwrittenImbue(field), rankOf: poisonsFirst });
+
 	// In the picker's order, which the Consumables card takes for its icons (`consumableOptions`).
 	return {
 		offensivePotion: potion(PotionClass.PotionClassOffensive, {
@@ -94,29 +99,21 @@ export const consumeConfigs = (player: Player<any>, db: Database): ConsumeConfig
 			{ consumesFieldName: 'explosiveId', tooltip: i18n.t('settings_tab.consumables.engineering.explosives') },
 		),
 		explosiveExtras: sapperToggles(db),
-		mhImbue: listed(imbueOptions(db, 'mhImbueId'), {
-			consumesFieldName: 'mhImbueId',
+		mhImbue: imbue('mhImbueId', {
 			tooltip: i18n.t('settings_tab.consumables.imbue.mhImbue'),
 			showWhen: p => offersMHImbue(p) && roomForImbue(p, 'mhImbueId'),
-			overwritten: overwrittenImbue('mhImbueId'),
 		}),
-		ohImbue: listed(imbueOptions(db, 'ohImbueId'), {
-			consumesFieldName: 'ohImbueId',
+		ohImbue: imbue('ohImbueId', {
 			tooltip: i18n.t('settings_tab.consumables.imbue.ohImbue'),
 			showWhen: p => roomForImbue(p, 'ohImbueId'),
-			overwritten: overwrittenImbue('ohImbueId'),
 		}),
-		swapMhImbue: listed(imbueOptions(db, 'swapMhImbueId'), {
-			consumesFieldName: 'swapMhImbueId',
+		swapMhImbue: imbue('swapMhImbueId', {
 			tooltip: i18n.t('settings_tab.consumables.imbue.swapMhImbue'),
 			showWhen: p => p.itemSwapSettings.getEnableItemSwap() && offersMHImbue(p) && roomForImbue(p, 'swapMhImbueId'),
-			overwritten: overwrittenImbue('swapMhImbueId'),
 		}),
-		swapOhImbue: listed(imbueOptions(db, 'swapOhImbueId'), {
-			consumesFieldName: 'swapOhImbueId',
+		swapOhImbue: imbue('swapOhImbueId', {
 			tooltip: i18n.t('settings_tab.consumables.imbue.swapOhImbue'),
 			showWhen: p => p.itemSwapSettings.getEnableItemSwap() && roomForImbue(p, 'swapOhImbueId'),
-			overwritten: overwrittenImbue('swapOhImbueId'),
 		}),
 		drums: makeConsumableInput(DRUMS_CONFIG, listedRelevance(DRUMS_CONFIG, player), {
 			consumesFieldName: 'drumsId',

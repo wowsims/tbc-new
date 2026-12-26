@@ -221,8 +221,8 @@ describe('consumeConfigs', () => {
 		};
 
 		expect(inHands(WeaponType.WeaponTypeSword, WeaponType.WeaponTypeMace)).toEqual([
-			[ADAMANTITE_SHARPENING_STONE_ID, ...POISONS, CONSECRATED_STONE],
-			[ADAMANTITE_WEIGHTSTONE_ID, ...POISONS, CONSECRATED_STONE],
+			[...POISONS, ADAMANTITE_SHARPENING_STONE_ID, CONSECRATED_STONE],
+			[...POISONS, ADAMANTITE_WEIGHTSTONE_ID, CONSECRATED_STONE],
 		]);
 		expect(inHands(undefined, WeaponType.WeaponTypeShield)).toEqual([[], []]);
 		expect(inHands(undefined, WeaponType.WeaponTypeOffHand)).toEqual([[], []]);

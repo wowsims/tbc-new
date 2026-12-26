@@ -143,6 +143,8 @@ export interface ConsumableInputOptions {
 	tooltip?: string;
 	showWhen?: (player: Player<any>) => boolean;
 	overwritten?: InputHelpers.TypedIconEnumPickerConfig<Player<any>, number>['overwritten'];
+	// Lists the options with the higher rank first, before the EP they add.
+	rankOf?: (consumable: Consumable) => number;
 }
 
 type PickedOption = Pick<ConsumableStatOption, 'value' | 'actionId' | 'showWhen' | 'consumable'>;
@@ -173,7 +175,7 @@ export const makeConsumableInput = (consumables: ReadonlyArray<PickedOption>, re
 function consumablePicker(
 	consumables: ReadonlyArray<PickedOption>,
 	relevant: Relevance,
-	{ tooltip, showWhen, overwritten }: Omit<ConsumableInputOptions, 'consumesFieldName'>,
+	{ tooltip, showWhen, overwritten, rankOf = () => 0 }: Omit<ConsumableInputOptions, 'consumesFieldName'>,
 	pickOf: (consumes: ConsumesSpec) => number,
 	withPick: (consumes: ConsumesSpec, newValue: number) => ConsumesSpec,
 ): InputHelpers.TypedIconEnumPickerConfig<Player<any>, number> {
@@ -193,7 +195,11 @@ function consumablePicker(
 		values: player => {
 			if (!byEp) return [none, ...values];
 			const order = consumableOrderOf(player);
-			return ordered([order.weights, order.mobType], () => [none, ...orderedByEp(values, ({ value }) => byId.get(value)!.consumable!, order)]);
+			const consumableOf = ({ value }: { value: number }) => byId.get(value)!.consumable!;
+			return ordered([order.weights, order.mobType], () => [
+				none,
+				...orderedByEp(values, consumableOf, order).sort((a, b) => rankOf(consumableOf(b)) - rankOf(consumableOf(a))),
+			]);
 		},
 		equals: (a, b) => a === b,
 		zeroValue: 0,
@@ -351,6 +357,9 @@ const WEAPONS: Record<ImbueField, WeaponOf> = { mhImbueId: mainHand, ohImbueId: 
 /** The stones, oils and poisons for one weapon, each offered while it fits the weapon. */
 export const imbueOptions = (db: Database, field: ImbueField): Array<ConsumableStatOption> =>
 	consumableOptions(db, ConsumableType.ConsumableTypeImbue, (imbue, player) => handTakesImbue(imbue, WEAPONS[field](player)));
+
+/** Puts a rogue's poisons, the imbues of one class alone, before the stones. */
+export const poisonsFirst = ({ classAllowlist }: Consumable): number => (classAllowlist.length ? 1 : 0);
 
 // Specs that doesn't use Windfury and should always show imbues.
 const specsWithoutWindfury = [Spec.SpecFeralBearDruid, Spec.SpecFeralCatDruid];
