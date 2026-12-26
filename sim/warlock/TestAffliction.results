@@ -69,14 +69,6 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestAffliction-AllItems-AegisofPreservation-19345"
- value: {
-  dps: 1853.14977
-  tps: 1088.40198
-  hps: 132.43151
- }
-}
-dps_results: {
  key: "TestAffliction-AllItems-AncientAqirArtifact-33830"
  value: {
   dps: 1853.14977
@@ -287,9 +279,9 @@ dps_results: {
 dps_results: {
  key: "TestAffliction-AllItems-BladeofWizardry-31336"
  value: {
-  dps: 1863.68646
-  tps: 1100.29385
-  hps: 132.48497
+  dps: 1917.20565
+  tps: 1133.08752
+  hps: 135.48871
  }
 }
 dps_results: {
@@ -303,9 +295,9 @@ dps_results: {
 dps_results: {
  key: "TestAffliction-AllItems-Blinkstrike-31332"
  value: {
-  dps: 1925.35232
-  tps: 1137.15282
-  hps: 135.57748
+  dps: 1763.09388
+  tps: 1035.47307
+  hps: 126.56996
  }
 }
 dps_results: {
@@ -314,14 +306,6 @@ dps_results: {
   dps: 1853.14977
   tps: 1088.40198
   hps: 132.43151
- }
-}
-dps_results: {
- key: "TestAffliction-AllItems-Bonereaver'sEdge-17076"
- value: {
-  dps: 1925.35232
-  tps: 1137.15282
-  hps: 135.57748
  }
 }
 dps_results: {
@@ -453,14 +437,6 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestAffliction-AllItems-Despair-28573"
- value: {
-  dps: 1925.35232
-  tps: 1137.15282
-  hps: 135.57748
- }
-}
-dps_results: {
  key: "TestAffliction-AllItems-DirebrewHops-281748"
  value: {
   dps: 1924.56391
@@ -482,14 +458,6 @@ dps_results: {
   dps: 1853.14977
   tps: 1088.40198
   hps: 132.43151
- }
-}
-dps_results: {
- key: "TestAffliction-AllItems-EarringofSoulfulMeditation-30665"
- value: {
-  dps: 1877.33176
-  tps: 1104.4353
-  hps: 133.98383
  }
 }
 dps_results: {
@@ -623,9 +591,9 @@ dps_results: {
 dps_results: {
  key: "TestAffliction-AllItems-FieryRetributer-19968"
  value: {
-  dps: 1925.35232
-  tps: 1137.15282
-  hps: 135.57748
+  dps: 1763.09388
+  tps: 1035.47307
+  hps: 126.56996
  }
 }
 dps_results: {
@@ -687,9 +655,9 @@ dps_results: {
 dps_results: {
  key: "TestAffliction-AllItems-FrostscytheofLordAhune-278953"
  value: {
-  dps: 1925.35232
-  tps: 1137.15282
-  hps: 135.57748
+  dps: 1953.17217
+  tps: 1152.85877
+  hps: 135.00397
  }
 }
 dps_results: {
@@ -717,22 +685,6 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestAffliction-AllItems-GreatswordofForlornVisions-28367"
- value: {
-  dps: 1925.35232
-  tps: 1137.15282
-  hps: 135.57748
- }
-}
-dps_results: {
- key: "TestAffliction-AllItems-Gri'lek'sCharmofValor-19952"
- value: {
-  dps: 1853.14977
-  tps: 1088.40198
-  hps: 132.43151
- }
-}
-dps_results: {
  key: "TestAffliction-AllItems-HandofJustice-11815"
  value: {
   dps: 1853.14977
@@ -749,22 +701,6 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestAffliction-AllItems-Hazza'rah'sCharmofHealing-19958"
- value: {
-  dps: 1853.14977
-  tps: 1088.40198
-  hps: 132.43151
- }
-}
-dps_results: {
- key: "TestAffliction-AllItems-Hazza'rah'sCharmofMagic-19959"
- value: {
-  dps: 1853.14977
-  tps: 1088.40198
-  hps: 132.43151
- }
-}
-dps_results: {
  key: "TestAffliction-AllItems-HeartoftheScale-13164"
  value: {
   dps: 1853.14977
@@ -775,9 +711,9 @@ dps_results: {
 dps_results: {
  key: "TestAffliction-AllItems-Heartrazor-29962"
  value: {
-  dps: 1925.35232
-  tps: 1137.15282
-  hps: 135.57748
+  dps: 1763.09388
+  tps: 1035.47307
+  hps: 126.56996
  }
 }
 dps_results: {
@@ -831,9 +767,9 @@ dps_results: {
 dps_results: {
  key: "TestAffliction-AllItems-InfinityBlade-30312"
  value: {
-  dps: 1925.35232
-  tps: 1137.15282
-  hps: 135.57748
+  dps: 1763.09388
+  tps: 1035.47307
+  hps: 126.56996
  }
 }
 dps_results: {
@@ -845,35 +781,11 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestAffliction-AllItems-KhoriumChampion-23541"
- value: {
-  dps: 1925.35232
-  tps: 1137.15282
-  hps: 135.57748
- }
-}
-dps_results: {
  key: "TestAffliction-AllItems-KissoftheSpider-22954"
  value: {
   dps: 1853.14977
   tps: 1088.40198
   hps: 132.43151
- }
-}
-dps_results: {
- key: "TestAffliction-AllItems-LionheartChampion-28429"
- value: {
-  dps: 1925.35232
-  tps: 1137.15282
-  hps: 135.57748
- }
-}
-dps_results: {
- key: "TestAffliction-AllItems-LionheartExecutioner-28430"
- value: {
-  dps: 1925.35232
-  tps: 1137.15282
-  hps: 135.57748
  }
 }
 dps_results: {
@@ -925,14 +837,6 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestAffliction-AllItems-MindQuickeningGem-19339"
- value: {
-  dps: 1853.14977
-  tps: 1088.40198
-  hps: 132.43151
- }
-}
-dps_results: {
  key: "TestAffliction-AllItems-Moroes'LuckyPocketWatch-28528"
  value: {
   dps: 1853.14977
@@ -942,14 +846,6 @@ dps_results: {
 }
 dps_results: {
  key: "TestAffliction-AllItems-NatPagle'sBrokenReel-19947"
- value: {
-  dps: 1853.14977
-  tps: 1088.40198
-  hps: 132.43151
- }
-}
-dps_results: {
- key: "TestAffliction-AllItems-NaturalAlignmentCrystal-19344"
  value: {
   dps: 1853.14977
   tps: 1088.40198
@@ -1079,9 +975,9 @@ dps_results: {
 dps_results: {
  key: "TestAffliction-AllItems-Revenger-28311"
  value: {
-  dps: 1925.35232
-  tps: 1137.15282
-  hps: 135.57748
+  dps: 1763.09388
+  tps: 1035.47307
+  hps: 126.56996
  }
 }
 dps_results: {
@@ -1122,14 +1018,6 @@ dps_results: {
   dps: 1878.5332
   tps: 1105.17389
   hps: 134.09092
- }
-}
-dps_results: {
- key: "TestAffliction-AllItems-ScrollsofBlindingLight-19343"
- value: {
-  dps: 1853.14977
-  tps: 1088.40198
-  hps: 132.43151
  }
 }
 dps_results: {
@@ -1231,9 +1119,9 @@ dps_results: {
 dps_results: {
  key: "TestAffliction-AllItems-StaffoftheQirajiProphets-21128"
  value: {
-  dps: 1925.35232
-  tps: 1137.15282
-  hps: 135.57748
+  dps: 1796.92216
+  tps: 1056.57749
+  hps: 125.38772
  }
 }
 dps_results: {
@@ -1327,9 +1215,9 @@ dps_results: {
 dps_results: {
  key: "TestAffliction-AllItems-TheNightBlade-31331"
  value: {
-  dps: 1925.35232
-  tps: 1137.15282
-  hps: 135.57748
+  dps: 1763.09388
+  tps: 1035.47307
+  hps: 126.56996
  }
 }
 dps_results: {
@@ -1349,19 +1237,11 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestAffliction-AllItems-TheTwinBladesofAzzinoth"
- value: {
-  dps: 1662.63891
-  tps: 974.84548
-  hps: 119.89929
- }
-}
-dps_results: {
  key: "TestAffliction-AllItems-Thunderfury,BlessedBladeoftheWindseeker-19019"
  value: {
-  dps: 1925.35232
-  tps: 1137.15282
-  hps: 135.57748
+  dps: 1763.09388
+  tps: 1035.47307
+  hps: 126.56996
  }
 }
 dps_results: {
@@ -1431,9 +1311,9 @@ dps_results: {
 dps_results: {
  key: "TestAffliction-AllItems-WarpSlicer-30311"
  value: {
-  dps: 1925.35232
-  tps: 1137.15282
-  hps: 135.57748
+  dps: 1763.09388
+  tps: 1035.47307
+  hps: 126.56996
  }
 }
 dps_results: {
@@ -1458,14 +1338,6 @@ dps_results: {
   dps: 1716.1488
   tps: 1006.82173
   hps: 124.13514
- }
-}
-dps_results: {
- key: "TestAffliction-AllItems-Wushoolay'sCharmofNature-19955"
- value: {
-  dps: 1853.14977
-  tps: 1088.40198
-  hps: 132.43151
  }
 }
 dps_results: {

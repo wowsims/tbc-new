@@ -69,14 +69,6 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestRetribution-AllItems-AegisofPreservation-19345"
- value: {
-  dps: 1861.16491
-  tps: 943.87897
-  dtps: 12.24934
- }
-}
-dps_results: {
  key: "TestRetribution-AllItems-AncientAqirArtifact-33830"
  value: {
   dps: 1861.16491
@@ -287,9 +279,9 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-AllItems-Bonereaver'sEdge-17076"
  value: {
-  dps: 1965.97147
-  tps: 995.66321
-  dtps: 12.28618
+  dps: 1723.66532
+  tps: 877.81467
+  dtps: 14.96881
  }
 }
 dps_results: {
@@ -488,17 +480,17 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-AllItems-Despair-28573"
  value: {
-  dps: 2001.62236
-  tps: 1013.13214
-  dtps: 12.28618
+  dps: 1939.5597
+  tps: 995.00776
+  dtps: 15.17875
  }
 }
 dps_results: {
  key: "TestRetribution-AllItems-Devastation-30316"
  value: {
-  dps: 2042.12995
-  tps: 1032.98086
-  dtps: 12.28618
+  dps: 2439.02467
+  tps: 1228.49083
+  dtps: 13.97542
  }
 }
 dps_results: {
@@ -522,14 +514,6 @@ dps_results: {
  value: {
   dps: 1863.57225
   tps: 945.05856
-  dtps: 12.24934
- }
-}
-dps_results: {
- key: "TestRetribution-AllItems-EarringofSoulfulMeditation-30665"
- value: {
-  dps: 1864.06791
-  tps: 945.30144
   dtps: 12.24934
  }
 }
@@ -784,9 +768,10 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-AllItems-GlaiveofthePit-28774"
  value: {
-  dps: 1957.54846
-  tps: 991.53593
-  dtps: 12.28618
+  dps: 1918.42883
+  tps: 977.43366
+  dtps: 13.6203
+  hps: 23.98585
  }
 }
 dps_results: {
@@ -816,9 +801,9 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-AllItems-GreatswordofForlornVisions-28367"
  value: {
-  dps: 1979.23562
-  tps: 1002.16264
-  dtps: 12.28618
+  dps: 1771.16486
+  tps: 901.02571
+  dtps: 15.46313
  }
 }
 dps_results: {
@@ -835,30 +820,6 @@ dps_results: {
   dps: 1934.52964
   tps: 979.99743
   dtps: 12.52776
- }
-}
-dps_results: {
- key: "TestRetribution-AllItems-Hazza'rah'sCharmofDestruction-19957"
- value: {
-  dps: 1861.16491
-  tps: 943.87897
-  dtps: 12.24934
- }
-}
-dps_results: {
- key: "TestRetribution-AllItems-Hazza'rah'sCharmofHealing-19958"
- value: {
-  dps: 1861.16491
-  tps: 943.87897
-  dtps: 12.24934
- }
-}
-dps_results: {
- key: "TestRetribution-AllItems-Hazza'rah'sCharmofMagic-19959"
- value: {
-  dps: 1861.16491
-  tps: 943.87897
-  dtps: 12.24934
  }
 }
 dps_results: {
@@ -952,9 +913,9 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-AllItems-KhoriumChampion-23541"
  value: {
-  dps: 1999.5236
-  tps: 1012.10375
-  dtps: 12.28618
+  dps: 1886.81343
+  tps: 958.35853
+  dtps: 13.29855
  }
 }
 dps_results: {
@@ -1072,8 +1033,8 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-AllItems-LionheartExecutioner-28430"
  value: {
-  dps: 2030.39185
-  tps: 1027.22919
+  dps: 1996.80056
+  tps: 1010.76946
   dtps: 12.28618
  }
 }
@@ -1134,14 +1095,6 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestRetribution-AllItems-MindQuickeningGem-19339"
- value: {
-  dps: 1861.16491
-  tps: 943.87897
-  dtps: 12.24934
- }
-}
-dps_results: {
  key: "TestRetribution-AllItems-Moroes'LuckyPocketWatch-28528"
  value: {
   dps: 1861.16491
@@ -1151,14 +1104,6 @@ dps_results: {
 }
 dps_results: {
  key: "TestRetribution-AllItems-NatPagle'sBrokenReel-19947"
- value: {
-  dps: 1861.16491
-  tps: 943.87897
-  dtps: 12.24934
- }
-}
-dps_results: {
- key: "TestRetribution-AllItems-NaturalAlignmentCrystal-19344"
  value: {
   dps: 1861.16491
   tps: 943.87897
@@ -1673,9 +1618,9 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-AllItems-WorldBreaker-30090"
  value: {
-  dps: 1999.5236
-  tps: 1012.10375
-  dtps: 12.28618
+  dps: 2005.77037
+  tps: 1015.44993
+  dtps: 13.24203
  }
 }
 dps_results: {
@@ -1692,14 +1637,6 @@ dps_results: {
   dps: 1749.06684
   tps: 889.49769
   dtps: 12.33008
- }
-}
-dps_results: {
- key: "TestRetribution-AllItems-Wushoolay'sCharmofNature-19955"
- value: {
-  dps: 1861.16491
-  tps: 943.87897
-  dtps: 12.24934
  }
 }
 dps_results: {

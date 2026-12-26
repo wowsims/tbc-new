@@ -265,8 +265,8 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-AllItems-BlackoutTruncheon-27901"
  value: {
-  dps: 1745.81132
-  tps: 900.76187
+  dps: 1637.35839
+  tps: 846.93418
  }
 }
 dps_results: {
@@ -412,8 +412,8 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-AllItems-Dragonmaw-28438"
  value: {
-  dps: 1745.81132
-  tps: 900.76187
+  dps: 1637.35839
+  tps: 846.93418
  }
 }
 dps_results: {
@@ -426,15 +426,15 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-AllItems-Dragonstrike-28439"
  value: {
-  dps: 1745.81132
-  tps: 900.76187
+  dps: 1637.35839
+  tps: 846.93418
  }
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-DrakefistHammer-28437"
  value: {
-  dps: 1745.81132
-  tps: 900.76187
+  dps: 1637.35839
+  tps: 846.93418
  }
 }
 dps_results: {
@@ -608,8 +608,8 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-AllItems-FrostscytheofLordAhune-278953"
  value: {
-  dps: 1745.81132
-  tps: 900.76187
+  dps: 1745.96622
+  tps: 900.13117
  }
 }
 dps_results: {
@@ -634,21 +634,7 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestShadowPriest-AllItems-Gri'lek'sCharmofValor-19952"
- value: {
-  dps: 1690.08787
-  tps: 872.86526
- }
-}
-dps_results: {
  key: "TestShadowPriest-AllItems-HandofJustice-11815"
- value: {
-  dps: 1690.08787
-  tps: 872.86526
- }
-}
-dps_results: {
- key: "TestShadowPriest-AllItems-Hazza'rah'sCharmofDestruction-19957"
  value: {
   dps: 1690.08787
   tps: 872.86526
@@ -662,13 +648,6 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestShadowPriest-AllItems-Hazza'rah'sCharmofMagic-19959"
- value: {
-  dps: 1690.08787
-  tps: 872.86526
- }
-}
-dps_results: {
  key: "TestShadowPriest-AllItems-HeartoftheScale-13164"
  value: {
   dps: 1690.08787
@@ -678,8 +657,8 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-AllItems-Heartrazor-29962"
  value: {
-  dps: 1745.81132
-  tps: 900.76187
+  dps: 1637.35839
+  tps: 846.93418
  }
 }
 dps_results: {
@@ -734,8 +713,8 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-AllItems-InfinityBlade-30312"
  value: {
-  dps: 1745.81132
-  tps: 900.76187
+  dps: 1637.35839
+  tps: 846.93418
  }
 }
 dps_results: {
@@ -788,13 +767,6 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestShadowPriest-AllItems-MindQuickeningGem-19339"
- value: {
-  dps: 1690.08787
-  tps: 872.86526
- }
-}
-dps_results: {
  key: "TestShadowPriest-AllItems-Moroes'LuckyPocketWatch-28528"
  value: {
   dps: 1690.08787
@@ -803,13 +775,6 @@ dps_results: {
 }
 dps_results: {
  key: "TestShadowPriest-AllItems-NatPagle'sBrokenReel-19947"
- value: {
-  dps: 1690.08787
-  tps: 872.86526
- }
-}
-dps_results: {
- key: "TestShadowPriest-AllItems-NaturalAlignmentCrystal-19344"
  value: {
   dps: 1690.08787
   tps: 872.86526
@@ -923,8 +888,8 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-AllItems-RodoftheSunKing-29996"
  value: {
-  dps: 1745.81132
-  tps: 900.76187
+  dps: 1637.35839
+  tps: 846.93418
  }
 }
 dps_results: {
@@ -953,13 +918,6 @@ dps_results: {
  value: {
   dps: 1706.17262
   tps: 880.85526
- }
-}
-dps_results: {
- key: "TestShadowPriest-AllItems-ScrollsofBlindingLight-19343"
- value: {
-  dps: 1690.08787
-  tps: 872.86526
  }
 }
 dps_results: {
@@ -1050,8 +1008,8 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-AllItems-StaffoftheQirajiProphets-21128"
  value: {
-  dps: 1745.81132
-  tps: 900.76187
+  dps: 1642.17745
+  tps: 849.08346
  }
 }
 dps_results: {
@@ -1078,8 +1036,8 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-AllItems-SyphonoftheNathrezim-32262"
  value: {
-  dps: 1745.81132
-  tps: 900.76187
+  dps: 1637.35839
+  tps: 846.93418
  }
 }
 dps_results: {
@@ -1127,8 +1085,8 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-AllItems-TheNightBlade-31331"
  value: {
-  dps: 1745.81132
-  tps: 900.76187
+  dps: 1637.35839
+  tps: 846.93418
  }
 }
 dps_results: {
@@ -1195,13 +1153,6 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestShadowPriest-AllItems-WorldBreaker-30090"
- value: {
-  dps: 1745.81132
-  tps: 900.76187
- }
-}
-dps_results: {
  key: "TestShadowPriest-AllItems-WrathofCenarius-21190"
  value: {
   dps: 1738.08784
@@ -1213,13 +1164,6 @@ dps_results: {
  value: {
   dps: 1618.72603
   tps: 837.66015
- }
-}
-dps_results: {
- key: "TestShadowPriest-AllItems-Wushoolay'sCharmofNature-19955"
- value: {
-  dps: 1690.08787
-  tps: 872.86526
  }
 }
 dps_results: {

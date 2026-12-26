@@ -163,7 +163,8 @@ when a charge goes. Reading the call order is not enough. Write a throwaway `_te
 Build the sim with the helpers in `sim/core/test_utils.go`. Log the value with `t.Logf`. Run it as §The gates shows.
 Delete the file before committing. Name the printed value in the claim ("`maxEnergy=110` at rank 2").
 
-- **An `AllItems` row equips its item** (`ItemsTestGenerator` in `sim/core/test_generators.go`). So a proc rate or a
+- **An `AllItems` row equips its item** (`ItemsTestGenerator` in `sim/core/test_generators.go`). A test weapon takes the
+  first hand it fits, and a two-hander empties the off hand (`equipTestItem`). So a proc rate or a
   weapon effect moves that row in every suite whose filter admits the item. A rate change comes with those `.results`.
 
 ## Keeping this skill true

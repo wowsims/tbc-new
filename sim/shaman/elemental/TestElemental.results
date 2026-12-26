@@ -67,13 +67,6 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestElemental-AllItems-AegisofPreservation-19345"
- value: {
-  dps: 1673.51859
-  tps: 960.74005
- }
-}
-dps_results: {
  key: "TestElemental-AllItems-AncientAqirArtifact-33830"
  value: {
   dps: 1673.51859
@@ -104,8 +97,8 @@ dps_results: {
 dps_results: {
  key: "TestElemental-AllItems-Annihilator-12798"
  value: {
-  dps: 1757.83951
-  tps: 1011.2588
+  dps: 1577.07648
+  tps: 909.36078
  }
 }
 dps_results: {
@@ -125,8 +118,8 @@ dps_results: {
 dps_results: {
  key: "TestElemental-AllItems-ArgentDefender-13243"
  value: {
-  dps: 1712.29674
-  tps: 984.43513
+  dps: 1720.85154
+  tps: 991.43925
  }
 }
 dps_results: {
@@ -265,8 +258,8 @@ dps_results: {
 dps_results: {
  key: "TestElemental-AllItems-BlackoutTruncheon-27901"
  value: {
-  dps: 1757.83951
-  tps: 1011.2588
+  dps: 1577.07648
+  tps: 909.36078
  }
 }
 dps_results: {
@@ -307,8 +300,8 @@ dps_results: {
 dps_results: {
  key: "TestElemental-AllItems-BulwarkofAzzinoth-32375"
  value: {
-  dps: 1712.29674
-  tps: 984.43513
+  dps: 1720.85154
+  tps: 991.43925
  }
 }
 dps_results: {
@@ -447,8 +440,8 @@ dps_results: {
 dps_results: {
  key: "TestElemental-AllItems-Devastation-30316"
  value: {
-  dps: 1757.83951
-  tps: 1011.2588
+  dps: 1539.46568
+  tps: 888.17483
  }
 }
 dps_results: {
@@ -468,8 +461,8 @@ dps_results: {
 dps_results: {
  key: "TestElemental-AllItems-Dragonmaw-28438"
  value: {
-  dps: 1757.83951
-  tps: 1011.2588
+  dps: 1577.07648
+  tps: 909.36078
  }
 }
 dps_results: {
@@ -482,22 +475,15 @@ dps_results: {
 dps_results: {
  key: "TestElemental-AllItems-Dragonstrike-28439"
  value: {
-  dps: 1757.83951
-  tps: 1011.2588
+  dps: 1577.07648
+  tps: 909.36078
  }
 }
 dps_results: {
  key: "TestElemental-AllItems-DrakefistHammer-28437"
  value: {
-  dps: 1757.83951
-  tps: 1011.2588
- }
-}
-dps_results: {
- key: "TestElemental-AllItems-EarringofSoulfulMeditation-30665"
- value: {
-  dps: 1690.72395
-  tps: 970.43359
+  dps: 1577.07648
+  tps: 909.36078
  }
 }
 dps_results: {
@@ -699,15 +685,15 @@ dps_results: {
 dps_results: {
  key: "TestElemental-AllItems-ForceReactiveDisk-18168"
  value: {
-  dps: 1712.29674
-  tps: 984.43513
+  dps: 1720.85154
+  tps: 991.43925
  }
 }
 dps_results: {
  key: "TestElemental-AllItems-FrostscytheofLordAhune-278953"
  value: {
-  dps: 1757.83951
-  tps: 1011.2588
+  dps: 1731.75988
+  tps: 998.27284
  }
 }
 dps_results: {
@@ -734,40 +720,12 @@ dps_results: {
 dps_results: {
  key: "TestElemental-AllItems-GrandMarshal'sAegis-18825"
  value: {
-  dps: 1712.29674
-  tps: 984.43513
- }
-}
-dps_results: {
- key: "TestElemental-AllItems-Gri'lek'sCharmofValor-19952"
- value: {
-  dps: 1673.51859
-  tps: 960.74005
+  dps: 1720.85154
+  tps: 991.43925
  }
 }
 dps_results: {
  key: "TestElemental-AllItems-HandofJustice-11815"
- value: {
-  dps: 1673.51859
-  tps: 960.74005
- }
-}
-dps_results: {
- key: "TestElemental-AllItems-Hazza'rah'sCharmofDestruction-19957"
- value: {
-  dps: 1673.51859
-  tps: 960.74005
- }
-}
-dps_results: {
- key: "TestElemental-AllItems-Hazza'rah'sCharmofHealing-19958"
- value: {
-  dps: 1673.51859
-  tps: 960.74005
- }
-}
-dps_results: {
- key: "TestElemental-AllItems-Hazza'rah'sCharmofMagic-19959"
  value: {
   dps: 1673.51859
   tps: 960.74005
@@ -783,8 +741,8 @@ dps_results: {
 dps_results: {
  key: "TestElemental-AllItems-Heartrazor-29962"
  value: {
-  dps: 1757.83951
-  tps: 1011.2588
+  dps: 1577.07648
+  tps: 909.36078
  }
 }
 dps_results: {
@@ -811,8 +769,8 @@ dps_results: {
 dps_results: {
  key: "TestElemental-AllItems-HighWarlord'sShieldWall-18826"
  value: {
-  dps: 1712.29674
-  tps: 984.43513
+  dps: 1720.85154
+  tps: 991.43925
  }
 }
 dps_results: {
@@ -839,8 +797,8 @@ dps_results: {
 dps_results: {
  key: "TestElemental-AllItems-InfinityBlade-30312"
  value: {
-  dps: 1757.83951
-  tps: 1011.2588
+  dps: 1577.07648
+  tps: 909.36078
  }
 }
 dps_results: {
@@ -890,13 +848,6 @@ dps_results: {
  value: {
   dps: 1705.46922
   tps: 979.56093
- }
-}
-dps_results: {
- key: "TestElemental-AllItems-MindQuickeningGem-19339"
- value: {
-  dps: 1673.51859
-  tps: 960.74005
  }
 }
 dps_results: {
@@ -1056,8 +1007,8 @@ dps_results: {
 dps_results: {
  key: "TestElemental-AllItems-RodoftheSunKing-29996"
  value: {
-  dps: 1757.83951
-  tps: 1011.2588
+  dps: 1577.07648
+  tps: 909.36078
  }
 }
 dps_results: {
@@ -1086,13 +1037,6 @@ dps_results: {
  value: {
   dps: 1692.28807
   tps: 971.31482
- }
-}
-dps_results: {
- key: "TestElemental-AllItems-ScrollsofBlindingLight-19343"
- value: {
-  dps: 1673.51859
-  tps: 960.74005
  }
 }
 dps_results: {
@@ -1147,8 +1091,8 @@ dps_results: {
 dps_results: {
  key: "TestElemental-AllItems-SkullflameShield-1168"
  value: {
-  dps: 1712.29674
-  tps: 984.43513
+  dps: 1720.85154
+  tps: 991.43925
  }
 }
 dps_results: {
@@ -1211,8 +1155,8 @@ dps_results: {
 dps_results: {
  key: "TestElemental-AllItems-StaffoftheQirajiProphets-21128"
  value: {
-  dps: 1757.83951
-  tps: 1011.2588
+  dps: 1589.35317
+  tps: 915.71037
  }
 }
 dps_results: {
@@ -1260,8 +1204,8 @@ dps_results: {
 dps_results: {
  key: "TestElemental-AllItems-SyphonoftheNathrezim-32262"
  value: {
-  dps: 1757.83951
-  tps: 1011.2588
+  dps: 1577.07648
+  tps: 909.36078
  }
 }
 dps_results: {
@@ -1295,15 +1239,15 @@ dps_results: {
 dps_results: {
  key: "TestElemental-AllItems-TheBladefist-29348"
  value: {
-  dps: 1545.92586
-  tps: 891.82176
+  dps: 1577.07648
+  tps: 909.36078
  }
 }
 dps_results: {
  key: "TestElemental-AllItems-TheDecapitator-28767"
  value: {
-  dps: 1757.83951
-  tps: 1011.2588
+  dps: 1580.65162
+  tps: 911.80524
  }
 }
 dps_results: {
@@ -1316,8 +1260,8 @@ dps_results: {
 dps_results: {
  key: "TestElemental-AllItems-TheNightBlade-31331"
  value: {
-  dps: 1757.83951
-  tps: 1011.2588
+  dps: 1577.07648
+  tps: 909.36078
  }
 }
 dps_results: {
@@ -1456,8 +1400,8 @@ dps_results: {
 dps_results: {
  key: "TestElemental-AllItems-WorldBreaker-30090"
  value: {
-  dps: 1757.83951
-  tps: 1011.2588
+  dps: 1539.46568
+  tps: 888.17483
  }
 }
 dps_results: {
@@ -1472,13 +1416,6 @@ dps_results: {
  value: {
   dps: 1603.33956
   tps: 922.71768
- }
-}
-dps_results: {
- key: "TestElemental-AllItems-Wushoolay'sCharmofNature-19955"
- value: {
-  dps: 1673.51859
-  tps: 960.74005
  }
 }
 dps_results: {

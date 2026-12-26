@@ -67,13 +67,6 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestEnhancement-AllItems-AegisofPreservation-19345"
- value: {
-  dps: 1853.34409
-  tps: 884.81586
- }
-}
-dps_results: {
  key: "TestEnhancement-AllItems-AncientAqirArtifact-33830"
  value: {
   dps: 1853.34409
@@ -104,8 +97,8 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-Annihilator-12798"
  value: {
-  dps: 1904.95706
-  tps: 910.75304
+  dps: 1648.51318
+  tps: 781.79635
  }
 }
 dps_results: {
@@ -258,8 +251,8 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-BlackoutTruncheon-27901"
  value: {
-  dps: 1904.95706
-  tps: 910.75304
+  dps: 1704.94849
+  tps: 811.72744
  }
 }
 dps_results: {
@@ -426,8 +419,8 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-Devastation-30316"
  value: {
-  dps: 1904.95706
-  tps: 910.75304
+  dps: 1835.95514
+  tps: 874.74299
  }
 }
 dps_results: {
@@ -447,29 +440,22 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-Dragonmaw-28438"
  value: {
-  dps: 1904.95706
-  tps: 910.75304
+  dps: 1879.65031
+  tps: 899.79947
  }
 }
 dps_results: {
  key: "TestEnhancement-AllItems-Dragonstrike-28439"
  value: {
-  dps: 1904.95706
-  tps: 910.75304
+  dps: 1913.72017
+  tps: 913.05891
  }
 }
 dps_results: {
  key: "TestEnhancement-AllItems-DrakefistHammer-28437"
  value: {
-  dps: 1904.95706
-  tps: 910.75304
- }
-}
-dps_results: {
- key: "TestEnhancement-AllItems-EarringofSoulfulMeditation-30665"
- value: {
-  dps: 1859.024
-  tps: 886.28221
+  dps: 1868.92039
+  tps: 890.58419
  }
 }
 dps_results: {
@@ -704,38 +690,10 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestEnhancement-AllItems-Gri'lek'sCharmofValor-19952"
- value: {
-  dps: 1853.34409
-  tps: 884.81586
- }
-}
-dps_results: {
  key: "TestEnhancement-AllItems-HandofJustice-11815"
  value: {
   dps: 1875.38055
   tps: 894.53175
- }
-}
-dps_results: {
- key: "TestEnhancement-AllItems-Hazza'rah'sCharmofDestruction-19957"
- value: {
-  dps: 1853.34409
-  tps: 884.81586
- }
-}
-dps_results: {
- key: "TestEnhancement-AllItems-Hazza'rah'sCharmofHealing-19958"
- value: {
-  dps: 1853.34409
-  tps: 884.81586
- }
-}
-dps_results: {
- key: "TestEnhancement-AllItems-Hazza'rah'sCharmofMagic-19959"
- value: {
-  dps: 1853.34409
-  tps: 884.81586
  }
 }
 dps_results: {
@@ -748,8 +706,8 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-Heartrazor-29962"
  value: {
-  dps: 1904.95706
-  tps: 910.75304
+  dps: 1810.78128
+  tps: 862.18611
  }
 }
 dps_results: {
@@ -804,8 +762,8 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-InfinityBlade-30312"
  value: {
-  dps: 1904.95706
-  tps: 910.75304
+  dps: 1973.2414
+  tps: 931.79992
  }
 }
 dps_results: {
@@ -855,13 +813,6 @@ dps_results: {
  value: {
   dps: 1860.10465
   tps: 882.02954
- }
-}
-dps_results: {
- key: "TestEnhancement-AllItems-MindQuickeningGem-19339"
- value: {
-  dps: 1853.34409
-  tps: 884.81586
  }
 }
 dps_results: {
@@ -1021,8 +972,8 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-RodoftheSunKing-29996"
  value: {
-  dps: 1904.95706
-  tps: 910.75304
+  dps: 1891.76241
+  tps: 903.70746
  }
 }
 dps_results: {
@@ -1051,13 +1002,6 @@ dps_results: {
  value: {
   dps: 1859.54035
   tps: 886.41552
- }
-}
-dps_results: {
- key: "TestEnhancement-AllItems-ScrollsofBlindingLight-19343"
- value: {
-  dps: 1853.34409
-  tps: 884.81586
  }
 }
 dps_results: {
@@ -1211,8 +1155,8 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-SyphonoftheNathrezim-32262"
  value: {
-  dps: 1904.95706
-  tps: 910.75304
+  dps: 1916.23745
+  tps: 922.71269
  }
 }
 dps_results: {
@@ -1253,8 +1197,8 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-TheDecapitator-28767"
  value: {
-  dps: 1904.95706
-  tps: 910.75304
+  dps: 1892.54969
+  tps: 904.67987
  }
 }
 dps_results: {
@@ -1274,8 +1218,8 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-TheNightBlade-31331"
  value: {
-  dps: 1904.95706
-  tps: 910.75304
+  dps: 1767.05413
+  tps: 839.11265
  }
 }
 dps_results: {
@@ -1414,8 +1358,8 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-WorldBreaker-30090"
  value: {
-  dps: 1904.95706
-  tps: 910.75304
+  dps: 1537.60761
+  tps: 724.98117
  }
 }
 dps_results: {
@@ -1430,13 +1374,6 @@ dps_results: {
  value: {
   dps: 1734.79201
   tps: 829.13239
- }
-}
-dps_results: {
- key: "TestEnhancement-AllItems-Wushoolay'sCharmofNature-19955"
- value: {
-  dps: 1853.34409
-  tps: 884.81586
  }
 }
 dps_results: {
