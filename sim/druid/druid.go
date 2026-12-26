@@ -86,6 +86,9 @@ type Druid struct {
 
 	form DruidForm
 
+	// The druid gives its party aura, and only its own Idol of the Raven Goddess can improve it.
+	ravenGoddessImproves bool
+
 	procNaturesGrace func(sim *core.Simulation) // Only with the talent.
 
 	IntensityEnrageRageBonus float64
@@ -167,10 +170,20 @@ func (druid *Druid) GetCharacter() *core.Character {
 
 func (druid *Druid) AddPartyBuffs(partyBuffs *proto.PartyBuffs) {
 	if druid.InForm(Cat|Bear) && druid.Talents.LeaderOfThePack {
-		partyBuffs.LeaderOfThePack = core.Ternary(druid.HasItemEquipped(32387, []proto.ItemSlot{proto.ItemSlot_ItemSlotRanged}), proto.TristateEffect_TristateEffectImproved, proto.TristateEffect_TristateEffectRegular)
+		partyBuffs.LeaderOfThePack = druid.PartyAura(partyBuffs.LeaderOfThePack)
 	} else if druid.InForm(Moonkin) && druid.Talents.MoonkinForm {
-		partyBuffs.MoonkinAura = core.Ternary(druid.HasItemEquipped(32387, []proto.ItemSlot{proto.ItemSlot_ItemSlotRanged}), proto.TristateEffect_TristateEffectImproved, proto.TristateEffect_TristateEffectRegular)
+		partyBuffs.MoonkinAura = druid.PartyAura(partyBuffs.MoonkinAura)
 	}
+}
+
+// The party aura the druid's form gives, next to the one the settings hold from another druid: the Idol of the Raven
+// Goddess improves it, whichever of the two wears it.
+func (druid *Druid) PartyAura(fromOthers proto.TristateEffect) proto.TristateEffect {
+	druid.ravenGoddessImproves = fromOthers != proto.TristateEffect_TristateEffectImproved
+	if !druid.ravenGoddessImproves || druid.wearsRavenGoddess() {
+		return proto.TristateEffect_TristateEffectImproved
+	}
+	return proto.TristateEffect_TristateEffectRegular
 }
 
 func (druid *Druid) RegisterSpell(formMask DruidForm, config core.SpellConfig) *DruidSpell {

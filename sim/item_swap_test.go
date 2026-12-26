@@ -107,6 +107,122 @@ func TestNextAttackWithoutOffHand(t *testing.T) {
 	}
 }
 
+// Two trinkets whose use is keyed by its own spell, not by the item: the use is castable only while the trinket is worn,
+// and its buff ends when it comes off.
+func TestTrinketUsesFollowTheItemSwap(t *testing.T) {
+	const dragonspine = 28830
+	trinket := func(id int32) []*proto.ItemSpec {
+		items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotTrinket1+1)
+		for slot := range items {
+			items[slot] = &proto.ItemSpec{}
+		}
+		items[proto.ItemSlot_ItemSlotTrinket1].Id = id
+		return items
+	}
+	for _, c := range []struct {
+		name  string
+		item  int32
+		spell core.ActionID
+		buff  core.ActionID
+	}{
+		{"Jom Gabbar", 23570, core.ActionID{SpellID: 29602}, core.ActionID{SpellID: 29602}},
+		{"Dawnstone Crab", 24125, core.ActionID{SpellID: 31039}, core.ActionID{SpellID: 31039}},
+	} {
+		for _, set := range []struct {
+			name              string
+			worn, swapped     int32
+			atStart, afterOne bool
+		}{
+			{"in the main set only", c.item, dragonspine, true, false},
+			{"in the swap set only", dragonspine, c.item, false, true},
+			{"in both sets", c.item, c.item, true, true},
+		} {
+			t.Run(c.name+" "+set.name, func(t *testing.T) {
+				sim := core.NewSim(&proto.RaidSimRequest{
+					Raid: core.SinglePlayerRaidProto(&proto.Player{
+						Class: proto.Class_ClassWarrior, Race: proto.Race_RaceOrc,
+						Spec:      &proto.Player_DpsWarrior{DpsWarrior: &proto.DpsWarrior{Options: &proto.DpsWarrior_Options{ClassOptions: &proto.WarriorOptions{}}}},
+						Equipment: &proto.EquipmentSpec{Items: trinket(set.worn)}, EnableItemSwap: true, ItemSwap: &proto.ItemSwap{Items: trinket(set.swapped)},
+						Rotation: &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
+					}, nil, nil, nil),
+					Encounter:  &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.NewDefaultTarget()}},
+					SimOptions: &proto.SimOptions{Iterations: 1},
+				}, simsignals.CreateSignals())
+				sim.Reset()
+				character := sim.Raid.Parties[0].Players[0].GetCharacter()
+				use, buff := character.GetSpell(c.spell), character.GetAuraByID(c.buff)
+
+				check := func(step string, want bool) {
+					t.Helper()
+					if got := use.CanCast(sim, character.CurrentTarget); got != want {
+						t.Errorf("%s: castable %v, want %v", step, got, want)
+					}
+				}
+				sim.PrePull()
+				check("at the start", set.atStart)
+				if set.atStart {
+					buff.Activate(sim)
+				}
+				// Only a swap before the pull changes a trinket.
+				sim.CurrentTime = -10 * time.Second
+				character.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Swap1, false)
+				if buff.IsActive() {
+					t.Error("the buff outlasts the swap")
+				}
+				sim.CurrentTime = 0
+				check("swapped, inside the 30 s an equipped use waits", false)
+				use.CD.Reset()
+				check("swapped, after them", set.afterOne)
+
+				sim.Cleanup()
+				sim.Reset()
+				check("next iteration", set.atStart)
+			})
+		}
+	}
+}
+
+// Jom Gabbar used before the pull and swapped off again: its buff stops stacking, and the fight runs on.
+func TestJomGabbarStopsStackingOnceSwappedOff(t *testing.T) {
+	const jomGabbar, dragonspine, use = 23570, 28830, 29602
+	trinket := func(id int32) []*proto.ItemSpec {
+		items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotTrinket1+1)
+		for slot := range items {
+			items[slot] = &proto.ItemSpec{}
+		}
+		items[proto.ItemSlot_ItemSlotTrinket1].Id = id
+		return items
+	}
+	at := func(doAt string, action *proto.APLAction) *proto.APLPrepullAction {
+		return &proto.APLPrepullAction{Action: action, DoAtValue: &proto.APLValue{Value: &proto.APLValue_Const{Const: &proto.APLValueConst{Val: doAt}}}}
+	}
+	result := core.RunRaidSim(&proto.RaidSimRequest{
+		Raid: core.SinglePlayerRaidProto(&proto.Player{
+			Class: proto.Class_ClassWarrior, Race: proto.Race_RaceOrc,
+			Spec:      &proto.Player_DpsWarrior{DpsWarrior: &proto.DpsWarrior{Options: &proto.DpsWarrior_Options{ClassOptions: &proto.WarriorOptions{}}}},
+			Equipment: &proto.EquipmentSpec{Items: trinket(jomGabbar)}, EnableItemSwap: true, ItemSwap: &proto.ItemSwap{Items: trinket(dragonspine)},
+			Rotation: &proto.APLRotation{Type: proto.APLRotation_TypeAPL, PrepullActions: []*proto.APLPrepullAction{
+				at("-8s", &proto.APLAction{Action: &proto.APLAction_CastSpell{CastSpell: &proto.APLActionCastSpell{SpellId: core.ActionID{SpellID: use}.ToProto()}}}),
+				at("-4s", &proto.APLAction{Action: &proto.APLAction_ItemSwap{ItemSwap: &proto.APLActionItemSwap{SwapSet: proto.APLActionItemSwap_Swap1}}}),
+			}},
+		}, nil, nil, nil),
+		Encounter:  &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.NewDefaultTarget()}},
+		SimOptions: &proto.SimOptions{Iterations: 2},
+	})
+	if result.Error != nil {
+		t.Fatal(result.Error.Message)
+	}
+	casts := int32(0)
+	for _, action := range result.RaidMetrics.Parties[0].Players[0].Actions {
+		if action.Id.GetSpellId() == use {
+			casts += action.Targets[0].Casts
+		}
+	}
+	if casts != 2 {
+		t.Errorf("Jom Gabbar was used %d times in 2 iterations, want once in each", casts)
+	}
+}
+
 // A weapon swap before the pull changes what the hands swing: a fight that starts in the swap set is one with those
 // weapons held from the start. A swap back leaves nothing of the swap set behind, and neither does the next iteration.
 func TestWeaponSwapBeforeThePull(t *testing.T) {
@@ -122,10 +238,8 @@ func TestWeaponSwapBeforeThePull(t *testing.T) {
 	twoDaggers := slotItems{mainHandSlot: {Id: dagger}, offHandSlot: {Id: dagger}}
 	shield := slotItems{mainHandSlot: {Id: dagger}, offHandSlot: {Id: skullflameShield}}
 
-	const swap = `{"action": {"itemSwap": {"swapSet": "Swap1"}}, "doAtValue": {"const": {"val": "-1s"}}}`
-	const swapToMainFirst = `{"action": {"itemSwap": {"swapSet": "Main"}}, "doAtValue": {"const": {"val": "-5s"}}}`
-	// The sim swaps back at the pull, unless the last action in the list swaps to the main set.
-	const swapsBack, stays = swap, swap + "," + swapToMainFirst
+	const stays = `{"action": {"itemSwap": {"swapSet": "Swap1"}}, "doAtValue": {"const": {"val": "-5s"}}}`
+	const swapsBack = stays + `,{"action": {"itemSwap": {"swapSet": "Main"}}, "doAtValue": {"const": {"val": "-1s"}}}`
 
 	type hand struct{ minDamage, speed float64 }
 	type swings struct {
@@ -144,9 +258,7 @@ func TestWeaponSwapBeforeThePull(t *testing.T) {
 			sim.Reset()
 			sim.PrePull()
 		}
-		for sim.CurrentTime < 0 {
-			sim.Step()
-		}
+		core.StepFor(t, sim, -sim.CurrentTime)
 		auto := &character.AutoAttacks
 		of := func(weapon *core.Weapon) hand { return hand{weapon.BaseDamageMin, weapon.SwingSpeed} }
 		return swings{

@@ -646,7 +646,7 @@ func TestStoneformIsNoDamageCooldown(t *testing.T) {
 func TestSwapSetEffects(t *testing.T) {
 	trinket, head, shoulder := proto.ItemSlot_ItemSlotTrinket1, proto.ItemSlot_ItemSlotHead, proto.ItemSlot_ItemSlotShoulder
 	const bow = 28772
-	dawnstoneCrab, jomGabbar := core.ActionID{SpellID: 31039, ItemID: 24125}, core.ActionID{SpellID: 29602}
+	dawnstoneCrab, jomGabbar := core.ActionID{SpellID: 31039}, core.ActionID{SpellID: 29602}
 	one := func(slot proto.ItemSlot, id int32) slotItems { return slotItems{slot: {Id: id}} }
 	isUp := func(label string) func(*core.Simulation, *core.Character) bool {
 		return func(_ *core.Simulation, character *core.Character) bool { return character.GetAura(label).IsActive() }

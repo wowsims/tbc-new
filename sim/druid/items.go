@@ -4,8 +4,15 @@ import (
 	"time"
 
 	"github.com/wowsims/tbc/sim/core"
+	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
 )
+
+const idolOfTheRavenGoddess = 32387
+
+func (druid *Druid) wearsRavenGoddess() bool {
+	return druid.HasItemEquipped(idolOfTheRavenGoddess, []proto.ItemSlot{proto.ItemSlot_ItemSlotRanged})
+}
 
 func init() {
 	// Idol of Brutality (23198): +50 flat to Maul, +10 flat to Swipe.
@@ -230,9 +237,29 @@ func init() {
 		druid.ItemSwap.RegisterProc(29390, aura)
 	})
 
-	// Idol of the Raven Goddess
-	core.NewItemEffect(32387, func(agent core.Agent) {
-		// Implemented naively in druid.go
+	// Idol of the Raven Goddess: Leader of the Pack gives 20 more critical strike rating, Moonkin Aura 20 more spell
+	// critical strike rating. AddPartyBuffs counts the idol worn at the start, for the whole party. This aura holds what
+	// a swap changes for the druid: the aura is permanent, so it follows the idol at once.
+	core.NewItemEffect(idolOfTheRavenGoddess, func(agent core.Agent) {
+		druid := agent.(DruidAgent).GetDruid()
+		if !druid.ravenGoddessImproves {
+			return
+		}
+		wornAtStart := druid.wearsRavenGoddess()
+		aura := druid.RegisterAura(core.Aura{
+			Label:    "Idol of the Raven Goddess Swap",
+			Duration: core.NeverExpires,
+		}).AttachStatBuff(
+			core.Ternary(druid.StartingForm.Matches(Moonkin), stats.SpellCritRating, stats.MeleeCritRating),
+			core.TernaryFloat64(wornAtStart, -20, 20),
+		)
+		druid.RegisterItemSwapCallback([]proto.ItemSlot{proto.ItemSlot_ItemSlotRanged}, func(sim *core.Simulation, _ proto.ItemSlot) {
+			if druid.wearsRavenGoddess() != wornAtStart {
+				aura.Activate(sim)
+			} else {
+				aura.Deactivate(sim)
+			}
+		})
 	})
 
 	// Wolfshead Helm (8345): When shapeshifting into Cat form the Druid gains 20 energy,

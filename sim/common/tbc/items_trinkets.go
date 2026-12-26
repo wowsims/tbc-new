@@ -19,7 +19,7 @@ func init() {
 	// Figurine - Dawnstone Crab
 	core.NewItemEffect(24125, func(agent core.Agent) {
 		character := agent.GetCharacter()
-		actionId := core.ActionID{SpellID: 31039, ItemID: 24125}
+		actionId := core.ActionID{SpellID: 31039}
 
 		aura := character.NewTemporaryStatsAura(
 			"Dawnstone Crab",
@@ -112,13 +112,14 @@ func init() {
 			stats.RangedAttackPower: 65,
 		}
 
+		var stacking *core.PendingAction
 		jomGabbarAura := character.GetOrRegisterAura(core.Aura{
 			Label:     "Jom Gabbar",
 			ActionID:  actionID,
 			Duration:  duration,
 			MaxStacks: 10,
 			OnGain: func(aura *core.Aura, sim *core.Simulation) {
-				core.StartPeriodicAction(sim, core.PeriodicActionOptions{
+				stacking = core.StartPeriodicAction(sim, core.PeriodicActionOptions{
 					Period:          time.Second * 2,
 					NumTicks:        10,
 					Priority:        core.ActionPriorityAuto,
@@ -127,6 +128,9 @@ func init() {
 						aura.AddStack(sim)
 					},
 				})
+			},
+			OnExpire: func(_ *core.Aura, sim *core.Simulation) {
+				stacking.Cancel(sim)
 			},
 			OnStacksChange: func(aura *core.Aura, sim *core.Simulation, oldStacks, newStacks int32) {
 				character.AddStatsDynamic(sim, bonusPerStack.Multiply(float64(newStacks-oldStacks)))
