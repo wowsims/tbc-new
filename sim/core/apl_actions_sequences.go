@@ -139,6 +139,8 @@ type APLActionStrictSequence struct {
 	// The queue action currently hooked to advance this sequence, and the callback it replaced.
 	hookedQueueAction *PendingAction
 	hookedOnAction    func(*Simulation)
+
+	gate APLValue // A Strict Multidot's conditions. The sequence ends when it is false as its next cast can go out.
 }
 
 func (rot *APLRotation) newActionStrictSequence(config *proto.APLActionStrictSequence) APLActionImpl {
@@ -235,6 +237,17 @@ func (action *APLActionStrictSequence) GetNextAction(sim *Simulation) *APLAction
 		if action.unit.pickingAtCastEnd && !nextAction.onlyCasts(sim) {
 			// A step that does anything but cast waits for the cast-end pass, once the hardcast has landed.
 			return nil
+		}
+		if action.curIdx > 0 && action.gate != nil {
+			// A queued cast fires without the gate read again, so a gated cast waits until it can go out.
+			cast := nextAction.impl.(*APLActionCastSpell)
+			if !cast.spell.CanCast(sim, cast.target.Get()) {
+				return nil
+			}
+			if !action.gate.GetBool(sim) {
+				action.relinquishControl()
+				return action.unit.Rotation.getNextAction(sim)
+			}
 		}
 		if action.unit.GCD.IsReady(sim) {
 			action.advanceSequence()

@@ -305,6 +305,7 @@ type APLActionStrictMultidot struct {
 	targets      []*Unit
 	actions      []*APLAction
 	readyActions []*APLAction
+	entry        *APLAction // The entry holding this action, whose condition the chain re-checks before each cast after the first.
 }
 
 func (rot *APLRotation) newActionStrictMultidot(config *proto.APLActionStrictMultidot) APLActionImpl {
@@ -414,10 +415,24 @@ func (action *APLActionStrictMultidot) IsReady(sim *Simulation) bool {
 
 	return len(action.readyActions) > 0
 }
+
+// The gate re-checks the entry's If and the If of every Group Reference above it, at any depth. The
+// Ifs of Sequence and Schedule wrappers only decide the start.
 func (action *APLActionStrictMultidot) Execute(sim *Simulation) {
+	groupConditions := action.unit.Rotation.groupConditions
+	var gate APLValue
+	if len(groupConditions) > 0 || action.entry.condition != nil {
+		vals := make([]APLValue, 0, len(groupConditions)+1)
+		vals = append(vals, groupConditions...)
+		if action.entry.condition != nil {
+			vals = append(vals, action.entry.condition)
+		}
+		gate = &APLValueAnd{vals: vals}
+	}
 	sequence := APLActionStrictSequence{
 		unit:       action.unit,
 		subactions: action.readyActions,
+		gate:       gate,
 	}
 	sequence.Execute(sim)
 }

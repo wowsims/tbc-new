@@ -161,8 +161,8 @@ const atPull = (doAt: APLValue | undefined) => {
 	return !value?.oneofKind || (value.oneofKind === 'const' && value.const.val.trim() === AT_PULL);
 };
 
-// A crossing converts the row, and each list keeps a field the other has no room for: a pre-pull action
-// runs without its condition, the priority list has no time. A row carrying either stays.
+// A crossing converts the row, and each list keeps a field that may not fit the other: a condition can hold values
+// the pre-pull list does not offer, the priority list has no time. A row carrying either stays.
 const losesData = (item: any, to: Slot) =>
 	to.family === PREPULL ? !!item?.action?.condition?.value?.oneofKind : to.family === PRIORITY && !atPull(item?.doAtValue);
 

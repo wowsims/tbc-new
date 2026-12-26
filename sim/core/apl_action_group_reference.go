@@ -13,7 +13,9 @@ type APLActionGroupReference struct {
 	groupName string
 	variables map[string]*proto.APLValue
 	group     *APLGroup
-	matched   bool
+	missing   []string   // The group's placeholders the variables lack.
+	filled    bool       // Whether fillPlaceholders has run.
+	entry     *APLAction // The entry holding this reference, whose condition a Strict Multidot chain in the group re-checks.
 }
 
 func (rot *APLRotation) newActionGroupReference(config *proto.APLActionGroupReference) APLActionImpl {
@@ -78,58 +80,16 @@ func (action *APLActionGroupReference) Finalize(rot *APLRotation) {
 		return
 	}
 
-	// Find the referenced group
-	for _, group := range rot.groups {
-		if (group.name == action.groupName) && ((group.referencedBy == nil) || (group.referencedBy == action)) {
-			action.group = group
-			group.referencedBy = action
-			break
-		}
-	}
-
 	if action.group == nil {
 		rot.ValidationMessage(proto.LogLevel_Error, "Group reference '%s' not found", action.groupName)
 		return
 	}
-
-	// Every action of the group, those inside its sequences included, whose conditions and values may hold
-	// placeholders.
-	var actions []*APLAction
-	for _, groupAction := range action.group.actions {
-		actions = append(actions, groupAction.GetAllActions()...)
+	action.fillPlaceholders(rot)
+	for _, name := range action.missing {
+		rot.ValidationMessage(proto.LogLevel_Error, "Group '%s' requires variable placeholder '%s' to be filled with a variable", action.groupName, name)
 	}
-
-	// Scan for VariablePlaceholder values in the group
-	placeholders := map[string]struct{}{}
-	for _, groupAction := range actions {
-		// Check condition for placeholders
-		if groupAction.condition != nil {
-			action.scanForPlaceholders(groupAction.condition, placeholders)
-		}
-		// Check action implementation for placeholders
-		action.scanActionForPlaceholders(groupAction.impl, placeholders)
-	}
-
-	// Check that all placeholders are set and provide detailed error messages
-	hasUnfilledPlaceholders := false
-	for name := range placeholders {
-		if _, ok := action.variables[name]; !ok {
-			rot.ValidationMessage(proto.LogLevel_Error, "Group '%s' requires variable placeholder '%s' to be filled with a variable", action.groupName, name)
-			hasUnfilledPlaceholders = true
-		}
-	}
-
-	// If there are unfilled placeholders, don't continue with finalization
-	if hasUnfilledPlaceholders {
+	if len(action.missing) > 0 {
 		return
-	}
-
-	// Replace placeholder values with provided variables
-	for _, groupAction := range actions {
-		groupAction.condition = action.replacePlaceholders(groupAction.condition, action.variables, rot)
-		groupAction.impl.ReplaceAPLValues(func(value APLValue) APLValue {
-			return action.replacePlaceholders(value, action.variables, rot)
-		})
 	}
 
 	// Add all provided variables to the group's variables map
@@ -147,6 +107,57 @@ func (action *APLActionGroupReference) Finalize(rot *APLRotation) {
 	// Finalize all actions in the group
 	for _, groupAction := range action.group.actions {
 		groupAction.Finalize(rot)
+	}
+}
+
+// Puts the reference's variables in the place of the group's placeholders, or notes the ones it lacks. The references
+// inside the group fill theirs first: a placeholder they pass on is this reference's to fill.
+func (action *APLActionGroupReference) fillPlaceholders(rot *APLRotation) {
+	if action.filled {
+		return
+	}
+	action.filled = true
+
+	// Every action of the group, those inside its sequences and groups included, whose conditions and values may hold
+	// placeholders.
+	var actions []*APLAction
+	for _, groupAction := range action.group.actions {
+		actions = append(actions, groupAction.GetAllActions()...)
+	}
+	for _, groupAction := range actions {
+		if inner, ok := groupAction.impl.(*APLActionGroupReference); ok && inner.group != nil {
+			inner.fillPlaceholders(rot)
+		}
+	}
+
+	// Scan for VariablePlaceholder values in the group
+	placeholders := map[string]struct{}{}
+	for _, groupAction := range actions {
+		// Check condition for placeholders
+		if groupAction.condition != nil {
+			action.scanForPlaceholders(groupAction.condition, placeholders)
+		}
+		// Check action implementation for placeholders
+		action.scanActionForPlaceholders(groupAction.impl, placeholders)
+	}
+
+	// Check that all placeholders are set
+	for name := range placeholders {
+		if _, ok := action.variables[name]; !ok {
+			action.missing = append(action.missing, name)
+		}
+	}
+
+	if len(action.missing) > 0 {
+		return
+	}
+
+	// Replace placeholder values with provided variables
+	for _, groupAction := range actions {
+		groupAction.condition = action.replacePlaceholders(groupAction.condition, action.variables, rot)
+		groupAction.impl.ReplaceAPLValues(func(value APLValue) APLValue {
+			return action.replacePlaceholders(value, action.variables, rot)
+		})
 	}
 }
 
@@ -173,13 +184,21 @@ func (action *APLActionGroupReference) Execute(sim *Simulation) {
 	if action.group == nil {
 		return
 	}
+	rot, condition := action.unit.Rotation, action.entry.condition
+	if condition != nil {
+		rot.groupConditions = append(rot.groupConditions, condition)
+	}
 
 	// Execute the first ready action in the group
 	for _, groupAction := range action.group.actions {
 		if groupAction.IsReady(sim) {
 			groupAction.Execute(sim)
-			return
+			break
 		}
+	}
+
+	if condition != nil {
+		rot.groupConditions = rot.groupConditions[:len(rot.groupConditions)-1]
 	}
 }
 

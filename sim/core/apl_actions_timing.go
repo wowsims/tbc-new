@@ -146,7 +146,13 @@ func (action *APLActionSchedule) Reset(*Simulation) {
 	action.nextTimingIdx = 0
 }
 func (action *APLActionSchedule) GetInnerActions() []*APLAction {
-	return []*APLAction{action.innerAction}
+	return action.innerAction.GetAllActions()
+}
+func (action *APLActionSchedule) Finalize(rot *APLRotation) {
+	action.innerAction.impl.Finalize(rot)
+}
+func (action *APLActionSchedule) PostFinalize(rot *APLRotation) {
+	action.innerAction.impl.PostFinalize(rot)
 }
 func (action *APLActionSchedule) IsReady(sim *Simulation) bool {
 	return action.nextTimingIdx < len(action.timings) &&

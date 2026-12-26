@@ -235,7 +235,7 @@ describe('AplList drag and drop', () => {
 		expect(notifications).toBe(1);
 	});
 
-	it('refuses a pre-pull drop for a row with a condition, which the sim would not read there', () => {
+	it('refuses a pre-pull drop for a row with a condition, whose values the pre-pull list may not offer', () => {
 		const conditional = row('a');
 		conditional.action!.condition = APLValue.create({ uuid: { value: 'c' }, value: { oneofKind: 'const', const: { val: '1' } } });
 		setup({ prepullActions: [prepull('p')], priorityList: [conditional] });

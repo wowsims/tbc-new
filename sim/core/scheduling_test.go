@@ -666,7 +666,7 @@ func TestStrictMultidotStepWaitsForTheCastEndPass(t *testing.T) {
 		nuke = char.RegisterSpell(instantConfig(910441, &[]time.Duration{}))
 	})
 	multidot := st.rot.newActionStrictMultidot(&proto.APLActionStrictMultidot{SpellId: dotCast.ActionID.ToProto(), MaxDots: 2})
-	st.start(multidot, st.castOf(nuke))
+	st.startEntries(newAPLActionEntry(nil, multidot), newAPLActionEntry(nil, st.castOf(nuke)))
 	st.runUntil(2*castEnd + time.Millisecond)
 
 	if !slices.Equal(dotAt, []time.Duration{castEnd, 2 * castEnd}) || !slices.Equal(dotTargets, []int32{0, 1}) {

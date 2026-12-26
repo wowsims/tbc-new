@@ -84,7 +84,7 @@ describe('ActionPicker', () => {
 		expect(document.body.textContent).toContain('rotation_tab.apl.actions.cat_optimal_rotation.label');
 	});
 
-	it('renders no condition in the pre-pull list, whose actions the sim runs without one', () => {
+	it('renders a condition picker in the pre-pull list', () => {
 		setup(APLAction.create({ action: { oneofKind: 'resetSequence', resetSequence: { sequenceName: 'seq' } } }));
 		render(
 			<AplProvider isPrepull>
@@ -93,7 +93,7 @@ describe('ActionPicker', () => {
 		);
 
 		expect(roots()).toHaveLength(1);
-		expect(document.querySelector('[data-testid="apl-action-condition"]')).toBeNull();
+		expect(document.querySelector('[data-testid="apl-action-condition"]')).not.toBeNull();
 	});
 
 	it('keeps a schedule’s own condition and renders none for the action it schedules', async () => {

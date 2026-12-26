@@ -324,6 +324,24 @@ func TestPrepullSwapStaysOnIntoTheFight(t *testing.T) {
 				{Action: withCondition(swapTo(proto.APLActionItemSwap_Swap1), always)},
 			}}},
 		}, true, true, 0, false},
+		// A prepull action under a condition that reads the fight cannot be told either.
+		{"conditional swap away that runs", &proto.APLRotation{
+			PrepullActions: []*proto.APLPrepullAction{{DoAtValue: constValue("-5s"), Action: withCondition(swapTo(proto.APLActionItemSwap_Swap1), not(isExecutePhase20))}},
+		}, false, true, 0, false},
+		{"conditional swap away that does not run", &proto.APLRotation{
+			PrepullActions: []*proto.APLPrepullAction{{DoAtValue: constValue("-5s"), Action: withCondition(swapTo(proto.APLActionItemSwap_Swap1), isExecutePhase20)}},
+		}, false, false, 0, false},
+		{"swap away, then a conditional swap back that does not run", &proto.APLRotation{
+			PrepullActions: []*proto.APLPrepullAction{swapAway, {DoAtValue: constValue("-1s"), Action: withCondition(swapTo(proto.APLActionItemSwap_Main), isExecutePhase20)}},
+		}, false, true, 0, false},
+		// A constant condition is read, and one on an action with no swap in it changes nothing.
+		{"swap away, then a swap back that is constant false", &proto.APLRotation{
+			PrepullActions: []*proto.APLPrepullAction{swapAway, {DoAtValue: constValue("-1s"), Action: withCondition(swapTo(proto.APLActionItemSwap_Main), not(always))}},
+			ValueVariables: []*proto.APLValueVariable{{Name: "always", Value: constValue("true")}},
+		}, true, true, 0, false},
+		{"swap away, then a conditional cast", &proto.APLRotation{
+			PrepullActions: []*proto.APLPrepullAction{swapAway, {DoAtValue: constValue("-2s"), Action: withCondition(castStoneform(), not(isExecutePhase20))}},
+		}, true, true, 0, false},
 		// A Sequence runs only its first step before the pull.
 		{"sequence of main then away", &proto.APLRotation{
 			PrepullActions: []*proto.APLPrepullAction{{DoAtValue: constValue("-5s"), Action: sequence(proto.APLActionItemSwap_Main, proto.APLActionItemSwap_Swap1)}},

@@ -100,9 +100,9 @@ preset names:
 - **A prepull item swap with no way back.** A prepull Item Swap away from the main set that no priority line swaps back
   keeps the swapped set on for the whole fight and logs "Nothing swaps back to the main set"
   (`warnOnPrepullSwapWithoutMain`). A prepull Strict Sequence, or one a group line hands control to, runs its Item
-  Swap steps at the pull, after every prepull row. It stays silent when it cannot tell: a group line of another
-  action, or with a condition that is not constant, ahead of the swap, or a Strict Sequence group line that holds a
-  spell (it also waits while the GCD is more than the queue window away).
+  Swap steps at the pull, after every prepull row. It stays silent when it cannot tell: a swap under a condition that
+  is not constant, a group line of another action, or with a condition that is not constant, ahead of the swap, or a
+  Strict Sequence group line that holds a spell (it also waits while the GCD is more than the queue window away).
 - **A removed execute band.** `Is Execute Phase` with the 25%, 45% or 90% band, or none, reads false with a warning
   (`newValueIsExecutePhase`). Its proto values are reserved.
 
@@ -163,6 +163,10 @@ Run the test as `wowsims-testing` says, then delete it.
 - **`Is Execute Phase` takes a target**, the current target when none is set, and knows 20% and 35% only. An enemy has
   no health bar, so `Current Health` on one warns and does not resolve. Fights are time-based
   (`wowsims-core-mechanics` §Targets).
+- **A Strict Multidot reads its condition again before each dot after the first**, with the conditions of the Group
+  References above it (`APLActionStrictMultidot.Execute`). When one is false, the chain ends.
+- **A prepull action runs only when its condition holds at its time** (`newAPLRotation`). A condition that is not constant
+  on a prepull Item Swap keeps the "Nothing swaps back" warning silent.
 - **Multidot and Strict Multidot count active targets**: a disabled or dead target is skipped, so `max_dots` dots the
   first targets still up (`sim/core/apl_actions_casting.go`).
 - **`Is Hit Capped` and `Is Expertise Capped` read one spell on the current target**: the spell table's miss above the
