@@ -192,11 +192,11 @@ func init() {
 	for _, scope := range []struct {
 		effectID int32
 		label    string
-		stat     stats.Stat
+		kind     core.SpellModType
 		percent  float64
 	}{
-		{2523, "Hit Rating Scope", stats.RangedHitPercent, 30.0 / core.PhysicalHitRatingPerHitPercent},
-		{2724, "Critical Strike Rating Scope", stats.RangedCritPercent, 28.0 / core.PhysicalCritRatingPerCritPercent},
+		{2523, "Hit Rating Scope", core.SpellMod_BonusHit_Percent, 30.0 / core.PhysicalHitRatingPerHitPercent},
+		{2724, "Critical Strike Rating Scope", core.SpellMod_BonusCrit_Percent, 28.0 / core.PhysicalCritRatingPerCritPercent},
 	} {
 		core.NewEnchantEffect(scope.effectID, func(agent core.Agent) {
 			character := agent.GetCharacter()
@@ -205,7 +205,12 @@ func init() {
 				Label:      scope.label,
 				Duration:   core.NeverExpires,
 				BuildPhase: core.Ternary(worn, core.CharacterBuildPhaseGear, core.CharacterBuildPhaseNone),
-			}).AttachStatBuff(scope.stat, scope.percent)
+			}).AttachSpellMod(core.SpellModConfig{
+				Kind:       scope.kind,
+				ProcMask:   core.ProcMaskRanged,
+				FloatValue: scope.percent,
+				FromRating: true,
+			})
 			if worn {
 				core.MakePermanent(aura)
 			}

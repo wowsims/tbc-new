@@ -32,16 +32,14 @@ func sheetCritCap(t *testing.T, request *proto.RaidSimRequest) *proto.MeleeCritC
 // The preset's talents with 3/3 Elemental Devastation.
 const elementalDevastationTalents = "00000000003-500502210501133531151-50005301"
 
-// The crit cap counts Elemental Devastation's 9% and Thundering Strikes' 5% as the spec's offset: both are
-// crit mods on the auto, which the sheet does not show. The client-side formula
-// ui/sim/player/melee_crit_cap.test.ts pins showed a cap of 57.82: it left Thundering Strikes out and did not
-// floor expertise to quarter percents, 2.5 rather than 2.52.
+// The crit cap counts Elemental Devastation's 9% as the spec's offset, since the sheet shows it only while the buff is
+// up. Thundering Strikes' 5% is in the sheet's crit.
 func TestMeleeCritCapOfTheP1EnhancementShaman(t *testing.T) {
 	core.CheckMeleeCritCap(t, sheetCritCap(t, critCapRequest(elementalDevastationTalents)), &proto.MeleeCritCapInfo{Glancing: 24, Suppression: 4.8,
-		RemainingHit: 9.995123225080128, RemainingExpertise: 4, SpecOffset: 14, CritCap: 52.80487677491986, Delta: -33.40067813976586})
+		RemainingHit: 9.995123225080128, RemainingExpertise: 4, SpecOffset: 9, CritCap: 57.80487677491986, Delta: -33.40067813976586})
 
-	if without := sheetCritCap(t, critCapRequest("03-500502210501133531151-50005301")); !core.WithinToleranceFloat64(5, without.SpecOffset, 1e-9) {
-		t.Errorf("without Elemental Devastation the spec offset is %v, want Thundering Strikes' 5", without.SpecOffset)
+	if without := sheetCritCap(t, critCapRequest("03-500502210501133531151-50005301")); without.SpecOffset != 0 {
+		t.Errorf("without Elemental Devastation the spec offset is %v, want none", without.SpecOffset)
 	}
 }
 

@@ -7,7 +7,6 @@ import (
 	"github.com/wowsims/tbc/sim/core/dbcenums"
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/spelldata"
-	"github.com/wowsims/tbc/sim/core/stats"
 )
 
 // A temporary enchant consumable. Core puts the enchant on each weapon the spec names it for and its masks
@@ -29,7 +28,12 @@ func parseEquipSpell(character *core.Character, aura *core.Aura, row *spelldata.
 		// The Sharpening Stone's crit rating is for melee attacks alone, and core's one crit rating reaches
 		// ranged attacks too, so its share is taken back off them.
 		if e := &row.Effects[i]; e.Aura == dbcenums.A_MOD_RATING && e.Misc&dbcenums.RATING_MOD_CRIT_MELEE != 0 && e.Misc&dbcenums.RATING_MOD_CRIT_RANGED == 0 {
-			aura.AttachStatBuff(stats.RangedCritPercent, -e.Average()/core.PhysicalCritRatingPerCritPercent)
+			aura.AttachSpellMod(core.SpellModConfig{
+				Kind:       core.SpellMod_BonusCrit_Percent,
+				ProcMask:   core.ProcMaskRanged,
+				FloatValue: -e.Average() / core.PhysicalCritRatingPerCritPercent,
+				FromRating: true,
+			})
 		}
 	}
 }

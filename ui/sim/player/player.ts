@@ -86,7 +86,7 @@ import { classTalentsConfig, normalizeTalentString, playerBrokenTalentNames, pla
 import { arrayEquals, omitDeep, stringComparator } from '../utils/collections';
 import { sum } from '../utils/math';
 import { WorkerProgressCallback } from '../workers/worker_pool';
-import { characterSheetDebuffStats, characterSheetExposeWeaknessAgility } from './debuff_stats';
+import { characterSheetDebuffStats, characterSheetExposeWeaknessAgility, sheetIsDualWielding } from './debuff_stats';
 import { PlayerClass } from './player_class';
 import { PlayerSpec } from './player_spec';
 import { PlayerSpecs } from './specs';
@@ -852,8 +852,13 @@ export class Player<SpecType extends Spec> {
 	// server's cumulative stat stages, so it is derived here and fed to computeStatAttribution.
 	getDebuffStats(): Stats {
 		const debuffs = this.sim.raid.getDebuffs();
-		const ownAgility = this.getCurrentStats().finalStats?.stats[Stat.StatAgility] ?? 0;
-		return characterSheetDebuffStats(debuffs, characterSheetExposeWeaknessAgility(debuffs, this.getClass(), this.getTalentsString(), ownAgility));
+		const { finalStats } = this.getCurrentStats();
+		const ownAgility = finalStats?.stats[Stat.StatAgility] ?? 0;
+		return characterSheetDebuffStats(
+			debuffs,
+			characterSheetExposeWeaknessAgility(debuffs, this.getClass(), this.getTalentsString(), ownAgility),
+			sheetIsDualWielding(finalStats),
+		);
 	}
 
 	getCritImmunityInfo() {

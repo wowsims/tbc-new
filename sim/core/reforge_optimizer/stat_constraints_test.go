@@ -160,6 +160,70 @@ func TestResolveStatDeltaTankStatsMatchSheet(t *testing.T) {
 	}
 }
 
+// Hit and crit rating move each hand's and the ranged percent as the sheet does, and an off-hand percent is a constraint
+// gems can meet. Without dual wielding the off hand's stay 0.
+func TestStatConstraintsOnEachHand(t *testing.T) {
+	sim.RegisterAll()
+	request := loadPreset(t, "gem-limits.test.json") // A dual-wielding rogue.
+	attackPercents := []proto.PseudoStat{
+		proto.PseudoStat_PseudoStatMeleeHitPercent, proto.PseudoStat_PseudoStatOffHandHitPercent, proto.PseudoStat_PseudoStatRangedHitPercent,
+		proto.PseudoStat_PseudoStatMeleeCritPercent, proto.PseudoStat_PseudoStatOffHandCritPercent, proto.PseudoStat_PseudoStatRangedCritPercent,
+	}
+	for _, tc := range []struct {
+		name         string
+		dualWielding bool
+	}{{"dual wielding", true}, {"one weapon", false}} {
+		preset := googleProto.Clone(request).(*proto.ReforgeOptimizeRequest)
+		if !tc.dualWielding {
+			preset.Raid.Parties[0].Players[0].Equipment.Items[proto.ItemSlot_ItemSlotOffHand] = &proto.ItemSpec{}
+		}
+		optimizer, err := newReforgeOptimizer(preset, simsignals.CreateSignals())
+		if err != nil {
+			t.Fatalf("newReforgeOptimizer: %v", err)
+		}
+		bonus := stats.Stats{stats.MeleeHitRating: 30, stats.MeleeCritRating: 40}
+		raid := googleProto.Clone(optimizer.baseRaidProto).(*proto.Raid)
+		raid.Parties[0].Players[0].BonusStats = &proto.UnitStats{Stats: bonus[:]}
+		result := computeReforgeStats(&proto.ComputeStatsRequest{Raid: raid})
+		if result.ErrorResult != "" {
+			t.Fatalf("ComputeStats: %s", result.ErrorResult)
+		}
+		withBonus := protoToCoreUnitStats(result.RaidStats.Parties[0].Players[0].FinalStats)
+		modelled := resolveStatDelta(optimizer.statDeps, optimizer.baseStats, rawUnitStatsFromStats(bonus))
+		for _, pseudoStat := range attackPercents {
+			unitStat := stats.UnitStatFromPseudoStat(pseudoStat)
+			sheetDelta := getUnitStat(withBonus, unitStat) - getUnitStat(optimizer.baseStats, unitStat)
+			offHand := pseudoStat == proto.PseudoStat_PseudoStatOffHandHitPercent || pseudoStat == proto.PseudoStat_PseudoStatOffHandCritPercent
+			if moves := !offHand || tc.dualWielding; (sheetDelta > 0) != moves {
+				t.Fatalf("%s: the ratings move the sheet's %s by %v", tc.name, pseudoStat, sheetDelta)
+			}
+			if got := getUnitStat(modelled, unitStat); math.Abs(got-sheetDelta) > 1e-9 {
+				t.Errorf("%s: the model credits %v %s, the sheet moves %v", tc.name, got, pseudoStat, sheetDelta)
+			}
+		}
+	}
+
+	// A constraint is judged with the raid's debuffs in, as the sheet shows the value.
+	const offHandCrit = proto.PseudoStat_PseudoStatOffHandCritPercent
+	sheetOffHandCrit := func(request *proto.ReforgeOptimizeRequest) (sheet, withoutDebuffs float64) {
+		result := Optimize(request)
+		if result.GetError() != nil {
+			t.Fatalf("Optimize failed: %s", result.GetError().GetMessage())
+		}
+		final := result.GetOptimizedPlayerStats().GetFinalStats()
+		return core.WithCharacterSheetDebuffs(final, request.Raid.Debuffs, request.Raid.Parties[0].Players[0]).PseudoStats[offHandCrit], final.PseudoStats[offHandCrit]
+	}
+	request.Raid.Debuffs = &proto.Debuffs{ImprovedSealOfTheCrusader: proto.TristateEffect_TristateEffectImproved}
+	free, withoutDebuffs := sheetOffHandCrit(request)
+	if math.Abs(free-withoutDebuffs-3) > 1e-9 {
+		t.Fatalf("Improved Seal of the Crusader gives %v%% off hand crit, want 3%%", free-withoutDebuffs)
+	}
+	request.StatConstraints = []*proto.BulkStatConstraint{pseudoStatConstraint(offHandCrit, proto.BulkStatConstraintOp_BulkStatConstraintOpGreaterThanOrEqual, free+0.3)}
+	if constrained, _ := sheetOffHandCrit(request); constrained < free+0.3 {
+		t.Errorf("the gems give %v%% off hand crit, want at least %v%%", constrained, free+0.3)
+	}
+}
+
 // Constraints on crit reduction, dodge, parry and block are met by choosing gems. They used to be judged
 // on the gem-stripped base alone, which made every raised threshold infeasible.
 func TestStatConstraintsOnTankStats(t *testing.T) {

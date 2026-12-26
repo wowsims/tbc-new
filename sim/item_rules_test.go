@@ -660,9 +660,8 @@ func TestSwapSetEffects(t *testing.T) {
 		_, base := newGearFight(class(), gear, gear)
 		return func(_ *core.Simulation, character *core.Character) bool { return value(character) > value(base)+1e-9 }
 	}
-	rangedStat := func(stat stats.Stat) func(*core.Character) float64 {
-		return func(character *core.Character) float64 { return character.GetStat(stat) }
-	}
+	shotHit := func(character *core.Character) float64 { return character.AutoAttacks.RangedAuto().BonusHitPercent }
+	shotCrit := func(character *core.Character) float64 { return character.AutoAttacks.RangedAuto().BonusCritPercent }
 	petCrit := func(character *core.Character) float64 { return character.Pets[0].GetStat(stats.PhysicalCritPercent) }
 
 	for _, tc := range []struct {
@@ -684,10 +683,10 @@ func TestSwapSetEffects(t *testing.T) {
 		{"Tome of Fiery Redemption in the swap set", paladinPlayer, one(trinket, 28830), one(trinket, 30447), false, isUp("Tome of Fiery Redemption")},
 		{"Beast-tamer's Shoulders worn", hunterPlayer, one(shoulder, 30892), one(shoulder, 29084), true, above(petCrit, one(shoulder, 29084), hunterPlayer)},
 		{"Beast-tamer's Shoulders in the swap set", hunterPlayer, one(shoulder, 29084), one(shoulder, 30892), false, above(petCrit, one(shoulder, 29084), hunterPlayer)},
-		{"hit scope worn", hunterPlayer, slotItems{rangedSlot: {Id: bow, Enchant: 2523}}, one(rangedSlot, bow), true, above(rangedStat(stats.RangedHitPercent), one(rangedSlot, bow), hunterPlayer)},
-		{"hit scope in the swap set", hunterPlayer, one(rangedSlot, bow), slotItems{rangedSlot: {Id: bow, Enchant: 2523}}, false, above(rangedStat(stats.RangedHitPercent), one(rangedSlot, bow), hunterPlayer)},
-		{"crit scope worn", hunterPlayer, slotItems{rangedSlot: {Id: bow, Enchant: 2724}}, one(rangedSlot, bow), true, above(rangedStat(stats.RangedCritPercent), one(rangedSlot, bow), hunterPlayer)},
-		{"crit scope in the swap set", hunterPlayer, one(rangedSlot, bow), slotItems{rangedSlot: {Id: bow, Enchant: 2724}}, false, above(rangedStat(stats.RangedCritPercent), one(rangedSlot, bow), hunterPlayer)},
+		{"hit scope worn", hunterPlayer, slotItems{rangedSlot: {Id: bow, Enchant: 2523}}, one(rangedSlot, bow), true, above(shotHit, one(rangedSlot, bow), hunterPlayer)},
+		{"hit scope in the swap set", hunterPlayer, one(rangedSlot, bow), slotItems{rangedSlot: {Id: bow, Enchant: 2523}}, false, above(shotHit, one(rangedSlot, bow), hunterPlayer)},
+		{"crit scope worn", hunterPlayer, slotItems{rangedSlot: {Id: bow, Enchant: 2724}}, one(rangedSlot, bow), true, above(shotCrit, one(rangedSlot, bow), hunterPlayer)},
+		{"crit scope in the swap set", hunterPlayer, one(rangedSlot, bow), slotItems{rangedSlot: {Id: bow, Enchant: 2724}}, false, above(shotCrit, one(rangedSlot, bow), hunterPlayer)},
 		{"run speed of a worn meta gem with a helm in the swap set", warriorPlayer, slotItems{head: {Id: 29021, Gems: []int32{25894}}}, one(head, 29021), true,
 			func(_ *core.Simulation, character *core.Character) bool {
 				return character.PseudoStats.MovementSpeedMultiplier > 1

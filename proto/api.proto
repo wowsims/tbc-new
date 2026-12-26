@@ -824,9 +824,9 @@ message MeleeCritCapInfo {
 	double remaining_hit = 3; // The miss left after hit, the dual-wield penalty included unless heroic_strike_queued.
 	double remaining_expertise = 4; // The dodge and parry left after expertise; parry only from the front.
 	double block = 5; // Only from the front.
-	double spec_offset = 6; // Crit a spec counts as taken that the sheet does not show.
+	double spec_offset = 6; // Crit from a spec's procs, counted as taken; the sheet shows it only while the proc is up.
 	double crit_cap = 7;
-	double delta = 8; // The sheet's melee crit, the same for both hands and the raid's debuffs included, less crit_cap.
+	double delta = 8; // The sheet's crit for the hand, the raid's debuffs included, less crit_cap.
 	bool heroic_strike_queued = 9; // A dual-wield warrior's cap assumes a queued Heroic Strike, which takes the dual-wield miss off.
 }
 message PlayerStats {

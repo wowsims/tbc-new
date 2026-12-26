@@ -69,6 +69,9 @@ type Character struct {
 	// The flat damage the weapon stones worn add to every weapon.
 	weaponStoneDamage float64
 
+	// The expertise points the Human and Orc weapon racials put in the ExpertiseRating stat, which no rating gives.
+	racialExpertiseRating float64
+
 	professions [2]proto.Profession
 
 	// Used for effects like "Increased Armor Value from Items"

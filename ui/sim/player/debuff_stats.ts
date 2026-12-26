@@ -1,4 +1,4 @@
-import { Class, Debuffs, PseudoStat, Stat, TristateEffect } from '@generated/proto/common';
+import { Class, Debuffs, PseudoStat, Stat, TristateEffect, type UnitStats } from '@generated/proto/common';
 import { HunterTalents } from '@generated/proto/hunter';
 
 import { Stats } from '../proto/stats';
@@ -26,24 +26,30 @@ const hunterTakesExposeWeakness = (talentsString: string): boolean => {
 	}
 };
 
+/** Whether the final stats are a dual wielder's, as core.SheetIsDualWielding in Go. */
+export const sheetIsDualWielding = (finalStats: UnitStats | undefined): boolean => !!finalStats?.pseudoStats[PseudoStat.PseudoStatOffHandDps];
+
 /**
  * What the stats panel adds to a character's final stats for the raid's debuffs. They lower the
  * target's defences rather than raising the character's stats, so final stats leave them out, but
  * the panel shows them as the character's own, and batch stat constraints are judged on the
  * panel's values. Expose Weakness is credited `exposeWeaknessAgility`, which is what
- * characterSheetExposeWeaknessAgility returns. Mirrored in Go by core.CharacterSheetDebuffStats
+ * characterSheetExposeWeaknessAgility returns. The off hand's percents are 0 without `dualWielding`,
+ * which sheetIsDualWielding reads. Mirrored in Go by core.CharacterSheetDebuffStats
  * (sim/core/character_sheet.go).
  */
-export const characterSheetDebuffStats = (debuffs: Debuffs, exposeWeaknessAgility = debuffs.exposeWeaknessHunterAgility): Stats => {
+export const characterSheetDebuffStats = (debuffs: Debuffs, exposeWeaknessAgility: number, dualWielding: boolean): Stats => {
 	let debuffStats = new Stats();
 
 	if (debuffs.faerieFire == TristateEffect.TristateEffectImproved) {
 		debuffStats = debuffStats.addPseudoStat(PseudoStat.PseudoStatMeleeHitPercent, 3);
+		if (dualWielding) debuffStats = debuffStats.addPseudoStat(PseudoStat.PseudoStatOffHandHitPercent, 3);
 		debuffStats = debuffStats.addPseudoStat(PseudoStat.PseudoStatRangedHitPercent, 3);
 	}
 
 	if (debuffs.improvedSealOfTheCrusader == TristateEffect.TristateEffectImproved) {
 		debuffStats = debuffStats.addPseudoStat(PseudoStat.PseudoStatMeleeCritPercent, 3);
+		if (dualWielding) debuffStats = debuffStats.addPseudoStat(PseudoStat.PseudoStatOffHandCritPercent, 3);
 		debuffStats = debuffStats.addPseudoStat(PseudoStat.PseudoStatRangedCritPercent, 3);
 		debuffStats = debuffStats.addPseudoStat(PseudoStat.PseudoStatSpellCritPercent, 3);
 	}

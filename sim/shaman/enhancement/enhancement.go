@@ -91,7 +91,7 @@ func (enh *EnhancementShaman) GetShaman() *shaman.Shaman {
 }
 
 // The melee crit cap counts Elemental Devastation's crit as taken. The buff is up for almost every
-// swing, and as a melee crit mod the sheet never shows it.
+// swing, and the sheet, worked out at rest, does not show it.
 func (enh *EnhancementShaman) ModifyMeleeCritCap(info *proto.MeleeCritCapInfo) {
 	info.SpecOffset += enh.ElementalDevastationCritPercent()
 }

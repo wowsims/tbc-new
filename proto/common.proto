@@ -307,6 +307,21 @@ enum PseudoStat {
 	PseudoStatRangedCritPercent = 25;
 
 	PseudoStatReducedCritTakenPercent = 26;
+
+	// Character sheet values per attack; the sim never reads them back. An expertise percent is what the hand's
+	// expertise takes off the target's dodge and parry each, the main hand's being PseudoStatExpertisePercent.
+	PseudoStatExpertisePercent = 27;
+	PseudoStatOffHandHitPercent = 28;
+	PseudoStatOffHandCritPercent = 29;
+	PseudoStatMainHandHitRating = 30;
+	PseudoStatMainHandCritRating = 31;
+	PseudoStatOffHandHitRating = 32;
+	PseudoStatOffHandCritRating = 33;
+	PseudoStatRangedHitRating = 34;
+	PseudoStatRangedCritRating = 35;
+	PseudoStatOffHandExpertisePercent = 36;
+	PseudoStatMainHandExpertiseRating = 37;
+	PseudoStatOffHandExpertiseRating = 38;
 }
 
 message UnitStats {

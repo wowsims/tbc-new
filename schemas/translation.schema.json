@@ -729,6 +729,39 @@
 						"ranged_haste": {
 							"type": "string"
 						},
+						"off_hand_hit": {
+							"type": "string"
+						},
+						"off_hand_crit": {
+							"type": "string"
+						},
+						"main_hand_hit_rating": {
+							"type": "string"
+						},
+						"main_hand_crit_rating": {
+							"type": "string"
+						},
+						"off_hand_hit_rating": {
+							"type": "string"
+						},
+						"off_hand_crit_rating": {
+							"type": "string"
+						},
+						"ranged_hit_rating": {
+							"type": "string"
+						},
+						"ranged_crit_rating": {
+							"type": "string"
+						},
+						"off_hand_expertise": {
+							"type": "string"
+						},
+						"main_hand_expertise_rating": {
+							"type": "string"
+						},
+						"off_hand_expertise_rating": {
+							"type": "string"
+						},
 						"healing_power": {
 							"type": "string"
 						},
@@ -864,6 +897,17 @@
 						"ranged_hit",
 						"ranged_crit",
 						"ranged_haste",
+						"off_hand_hit",
+						"off_hand_crit",
+						"main_hand_hit_rating",
+						"main_hand_crit_rating",
+						"off_hand_hit_rating",
+						"off_hand_crit_rating",
+						"ranged_hit_rating",
+						"ranged_crit_rating",
+						"off_hand_expertise",
+						"main_hand_expertise_rating",
+						"off_hand_expertise_rating",
 						"healing_power",
 						"spell_damage",
 						"arcane_damage",

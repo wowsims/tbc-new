@@ -1,14 +1,32 @@
 // The same table as sim/core/character_sheet_test.go: the TypeScript and Go copies of what the stats
 // panel adds for the raid's debuffs must agree.
-import { Class, Debuffs, PseudoStat, Stat, TristateEffect } from '@generated/proto/common';
+import { Class, Debuffs, PseudoStat, Stat, TristateEffect, UnitStats } from '@generated/proto/common';
 import { describe, expect, it } from 'vitest';
 
-import { characterSheetDebuffStats, characterSheetExposeWeaknessAgility } from './debuff_stats';
+import { Stats } from '../proto/stats';
+import { characterSheetDebuffStats, characterSheetExposeWeaknessAgility, sheetIsDualWielding } from './debuff_stats';
 
 type Expected = { stats?: Partial<Record<Stat, number>>; pseudoStats?: Partial<Record<PseudoStat, number>> };
 
 const cases: Array<[string, Partial<Debuffs>, Expected]> = [
 	['none', {}, {}],
+	[
+		'improved faerie fire while dual wielding',
+		{ faerieFire: TristateEffect.TristateEffectImproved },
+		{ pseudoStats: { [PseudoStat.PseudoStatMeleeHitPercent]: 3, [PseudoStat.PseudoStatOffHandHitPercent]: 3, [PseudoStat.PseudoStatRangedHitPercent]: 3 } },
+	],
+	[
+		'improved seal of the crusader while dual wielding',
+		{ improvedSealOfTheCrusader: TristateEffect.TristateEffectImproved },
+		{
+			pseudoStats: {
+				[PseudoStat.PseudoStatMeleeCritPercent]: 3,
+				[PseudoStat.PseudoStatOffHandCritPercent]: 3,
+				[PseudoStat.PseudoStatRangedCritPercent]: 3,
+				[PseudoStat.PseudoStatSpellCritPercent]: 3,
+			},
+		},
+	],
 	[
 		'improved faerie fire',
 		{ faerieFire: TristateEffect.TristateEffectImproved },
@@ -42,9 +60,9 @@ const cases: Array<[string, Partial<Debuffs>, Expected]> = [
 ];
 
 describe('characterSheetDebuffStats', () => {
-	it.each(cases)('%s', (_name, debuffs, expected) => {
+	it.each(cases)('%s', (name, debuffs, expected) => {
 		const debuffsProto = Debuffs.create(debuffs);
-		const result = characterSheetDebuffStats(debuffsProto, debuffsProto.exposeWeaknessHunterAgility).toProto();
+		const result = characterSheetDebuffStats(debuffsProto, debuffsProto.exposeWeaknessHunterAgility, name.endsWith('while dual wielding')).toProto();
 		result.stats.forEach((value, stat) => expect([Stat[stat], value]).toEqual([Stat[stat], expected.stats?.[stat as Stat] ?? 0]));
 		result.pseudoStats.forEach((value, pseudoStat) =>
 			expect([PseudoStat[pseudoStat], value]).toEqual([PseudoStat[pseudoStat], expected.pseudoStats?.[pseudoStat as PseudoStat] ?? 0]),
@@ -52,8 +70,15 @@ describe('characterSheetDebuffStats', () => {
 	});
 
 	it("credits the agility it is given for a hunter's own Expose Weakness", () => {
-		const result = characterSheetDebuffStats(Debuffs.create({ exposeWeaknessUptime: 1, exposeWeaknessHunterAgility: 800 }), 1000);
+		const result = characterSheetDebuffStats(Debuffs.create({ exposeWeaknessUptime: 1, exposeWeaknessHunterAgility: 800 }), 1000, false);
 		expect(result.getStat(Stat.StatAttackPower)).toBe(250);
+	});
+});
+
+describe('sheetIsDualWielding', () => {
+	it('reads the off hand weapon off the final stats, which an older sim sends without it', () => {
+		const armed = new Stats().withPseudoStat(PseudoStat.PseudoStatOffHandDps, 50);
+		expect([armed.toProto(), new Stats().toProto(), UnitStats.create(), undefined].map(sheetIsDualWielding)).toEqual([true, false, false, false]);
 	});
 });
 

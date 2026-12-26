@@ -3,7 +3,7 @@ import { Class, ConsumesSpec, Debuffs, EquipmentSpec, Stat, UnitStats } from '@g
 import { queue } from 'async';
 
 import { finalStatsPassConstraints } from '../../bulk/stat_constraints';
-import { characterSheetDebuffStats, characterSheetExposeWeaknessAgility } from '../../player/debuff_stats';
+import { characterSheetDebuffStats, characterSheetExposeWeaknessAgility, sheetIsDualWielding } from '../../player/debuff_stats';
 import { Database } from '../../proto/database';
 import { Stats } from '../../proto/stats';
 import { SimSignals } from '../../sim_signal_manager';
@@ -90,7 +90,9 @@ export const filterBulkSimCandidatesByConstraints = async (
 				basePlayer?.talentsString ?? '',
 				finalStats.stats[Stat.StatAgility] ?? 0,
 			);
-			const sheetStats = Stats.fromProto(finalStats).add(characterSheetDebuffStats(debuffs, exposeWeaknessAgility)).toProto();
+			const sheetStats = Stats.fromProto(finalStats)
+				.add(characterSheetDebuffStats(debuffs, exposeWeaknessAgility, sheetIsDualWielding(finalStats)))
+				.toProto();
 			passes[idx] = finalStatsPassConstraints(constraints, sheetStats);
 			completed++;
 			emitter.report(completed, 0);

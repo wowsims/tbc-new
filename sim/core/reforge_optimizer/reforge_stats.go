@@ -127,6 +127,11 @@ func resolveStatDelta(sdm *stats.StatDependencyManager, baseStats core.UnitStats
 	delta = setUnitStat(delta, stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatMeleeCritPercent), delta.Stats[stats.PhysicalCritPercent])
 	delta = setUnitStat(delta, stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatRangedCritPercent), delta.Stats[stats.PhysicalCritPercent]+delta.Stats[stats.RangedCritPercent])
 	delta = setUnitStat(delta, stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatSpellCritPercent), delta.Stats[stats.SpellCritPercent])
+	// The off hand's percents move with the physical percents, and stay 0 without dual wielding.
+	if core.SheetIsDualWielding(baseStats.PseudoStats) {
+		delta = setUnitStat(delta, stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatOffHandHitPercent), delta.Stats[stats.PhysicalHitPercent])
+		delta = setUnitStat(delta, stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatOffHandCritPercent), delta.Stats[stats.PhysicalCritPercent])
+	}
 
 	// Crit reduction, dodge, parry and block are not stat dependencies: the character sheet
 	// derives them from the ratings (Character.GetPseudoStatsProto), in percent. Defense adds to
@@ -178,7 +183,7 @@ func eachUnitStat(vec core.UnitStats, fn func(unitStat stats.UnitStat, value flo
 func childPseudoStats(parent stats.Stat) []proto.PseudoStat {
 	switch parent {
 	case stats.MeleeHitRating:
-		return []proto.PseudoStat{proto.PseudoStat_PseudoStatMeleeHitPercent, proto.PseudoStat_PseudoStatRangedHitPercent}
+		return []proto.PseudoStat{proto.PseudoStat_PseudoStatMeleeHitPercent, proto.PseudoStat_PseudoStatRangedHitPercent, proto.PseudoStat_PseudoStatOffHandHitPercent}
 	case stats.SpellHitRating:
 		return []proto.PseudoStat{
 			proto.PseudoStat_PseudoStatSpellHitPercent,
@@ -190,7 +195,7 @@ func childPseudoStats(parent stats.Stat) []proto.PseudoStat {
 			proto.PseudoStat_PseudoStatSchoolHitPercentShadow,
 		}
 	case stats.MeleeCritRating:
-		return []proto.PseudoStat{proto.PseudoStat_PseudoStatMeleeCritPercent, proto.PseudoStat_PseudoStatRangedCritPercent}
+		return []proto.PseudoStat{proto.PseudoStat_PseudoStatMeleeCritPercent, proto.PseudoStat_PseudoStatRangedCritPercent, proto.PseudoStat_PseudoStatOffHandCritPercent}
 	case stats.SpellCritRating:
 		return []proto.PseudoStat{proto.PseudoStat_PseudoStatSpellCritPercent}
 	case stats.MeleeHasteRating:
@@ -208,7 +213,7 @@ func ratingPerPseudoStatPercent(pseudoStat proto.PseudoStat, parent stats.Stat) 
 	switch pseudoStat {
 	case proto.PseudoStat_PseudoStatMeleeHitPercent:
 		return core.PhysicalHitRatingPerHitPercent
-	case proto.PseudoStat_PseudoStatRangedHitPercent:
+	case proto.PseudoStat_PseudoStatRangedHitPercent, proto.PseudoStat_PseudoStatOffHandHitPercent:
 		return core.PhysicalHitRatingPerHitPercent
 	case proto.PseudoStat_PseudoStatSpellHitPercent:
 		return core.SpellHitRatingPerHitPercent
@@ -216,7 +221,7 @@ func ratingPerPseudoStatPercent(pseudoStat proto.PseudoStat, parent stats.Stat) 
 		return core.SpellHitRatingPerHitPercent
 	case proto.PseudoStat_PseudoStatMeleeCritPercent:
 		return core.PhysicalCritRatingPerCritPercent
-	case proto.PseudoStat_PseudoStatRangedCritPercent:
+	case proto.PseudoStat_PseudoStatRangedCritPercent, proto.PseudoStat_PseudoStatOffHandCritPercent:
 		return core.PhysicalCritRatingPerCritPercent
 	case proto.PseudoStat_PseudoStatSpellCritPercent:
 		return core.SpellCritRatingPerCritPercent

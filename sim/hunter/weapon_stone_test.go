@@ -49,8 +49,8 @@ func stoneTestHunter(worn, swapped []*proto.ItemSpec, consumables *proto.Consume
 func TestWeaponStoneCrit(t *testing.T) {
 	crit := func(mainHand, offHand, mainHandStone, offHandStone int32) (melee, ranged float64) {
 		_, hunter := stoneTestHunter(weaponSlots(mainHand, offHand, 0), nil, &proto.ConsumesSpec{MhImbueId: mainHandStone, OhImbueId: offHandStone})
-		melee = hunter.GetStat(stats.PhysicalCritPercent)
-		return melee, melee + hunter.GetStat(stats.RangedCritPercent)
+		sheet := hunter.GetPseudoStatsProto()
+		return sheet[proto.PseudoStat_PseudoStatMeleeCritPercent], sheet[proto.PseudoStat_PseudoStatRangedCritPercent]
 	}
 
 	const stone = 14 / core.PhysicalCritRatingPerCritPercent

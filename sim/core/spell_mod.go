@@ -30,6 +30,9 @@ type SpellModConfig struct {
 	RemoveCustom      SpellModRemove
 	ResetCustom       SpellModOnReset
 	ShouldApplyToPets bool
+
+	// A hit or crit percent mod that is a rating's worth on the attacks it reaches.
+	FromRating bool
 }
 
 type SpellMod struct {
@@ -40,6 +43,7 @@ type SpellMod struct {
 	ProcMask       ProcMask
 	SpellFlag      SpellFlag
 	ResourceType   proto.ResourceType
+	FromRating     bool
 	floatValue     float64
 	intValue       int32
 	timeValue      time.Duration
@@ -102,6 +106,7 @@ func buildMod(unit *Unit, config SpellModConfig) *SpellMod {
 		ProcMask:     config.ProcMask,
 		SpellFlag:    config.SpellFlag,
 		ResourceType: config.ResourceType,
+		FromRating:   config.FromRating,
 		floatValue:   config.FloatValue,
 		intValue:     config.IntValue,
 		timeValue:    config.TimeValue,
@@ -111,6 +116,7 @@ func buildMod(unit *Unit, config SpellModConfig) *SpellMod {
 		IsActive:     false,
 		OnReset:      resetFn,
 	}
+	unit.spellMods = append(unit.spellMods, mod)
 
 	unit.OnSpellRegistered(func(spell *Spell) {
 		if shouldApply(spell, mod) {
@@ -200,6 +206,44 @@ func shouldApply(spell *Spell, mod *SpellMod) bool {
 	}
 
 	return true
+}
+
+// The sums of the active hit, crit and expertise mods that reach every attack with this proc mask: those naming
+// no ClassMask, school or spell flag, whose proc mask matches the attack's.
+// HitFromRating and CritFromRating are the part the mods converted from a rating give.
+type ScopedPercents struct {
+	Hit, Crit, HitFromRating, CritFromRating float64
+	ExpertiseRating                          float64
+}
+
+func (unit *Unit) ScopedPercents(probe ProcMask) ScopedPercents {
+	probeSpell := &Spell{Unit: unit, ProcMask: probe}
+	switch {
+	case probe.Matches(ProcMaskMelee):
+		probeSpell.DefenseType = DefenseTypeMelee
+	case probe.Matches(ProcMaskRanged):
+		probeSpell.DefenseType = DefenseTypeRanged
+	}
+	var scoped ScopedPercents
+	for _, mod := range unit.spellMods {
+		if !mod.IsActive || (mod.Kind != SpellMod_BonusHit_Percent && mod.Kind != SpellMod_BonusCrit_Percent && mod.Kind != SpellMod_BonusExpertise_Rating) ||
+			!shouldApply(probeSpell, mod) {
+			continue
+		}
+		if mod.Kind == SpellMod_BonusExpertise_Rating {
+			scoped.ExpertiseRating += mod.floatValue
+			continue
+		}
+		total, fromRating := &scoped.Crit, &scoped.CritFromRating
+		if mod.Kind == SpellMod_BonusHit_Percent {
+			total, fromRating = &scoped.Hit, &scoped.HitFromRating
+		}
+		*total += mod.floatValue
+		if mod.FromRating {
+			*fromRating += mod.floatValue
+		}
+	}
+	return scoped
 }
 
 func (mod *SpellMod) UpdateIntValue(value int32) {

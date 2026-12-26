@@ -423,25 +423,19 @@ func applyWeaponSpecialization(character *Character, label string, spellID int32
 	mask := Ternary(oneHand, character.GetDynamicProcMaskForTypesAndHand(false, weaponTypes...), character.GetDynamicProcMaskForTypes(weaponTypes...))
 	expertiseBonus := 5 * ExpertisePerQuarterPercentReduction
 
+	// It also reaches the hits that carry both hands' masks, such as Sweeping Strikes'. None of those rolls dodge or parry.
 	expSpellMod := character.AddDynamicMod(SpellModConfig{
-		Kind: SpellMod_Custom,
-		ApplyCustom: func(mod *SpellMod, spell *Spell) {
-			if spell.ProcMask.Matches(ProcMaskMeleeOH) && !spell.ProcMask.Matches(ProcMaskMeleeMH) {
-				spell.BonusExpertiseRating += mod.GetFloatValue()
-			}
-		},
-		RemoveCustom: func(mod *SpellMod, spell *Spell) {
-			if spell.ProcMask.Matches(ProcMaskMeleeOH) && !spell.ProcMask.Matches(ProcMaskMeleeMH) {
-				spell.BonusExpertiseRating -= mod.GetFloatValue()
-			}
-		},
+		Kind:       SpellMod_BonusExpertise_Rating,
+		ProcMask:   ProcMaskMeleeOH,
 		FloatValue: expertiseBonus,
 	})
 
 	expStatAura := character.RegisterAura(Aura{
 		Label:    fmt.Sprintf("ExpertiseStatAura (%s)", label),
 		Duration: NeverExpires,
-	}).AttachStatBuff(stats.ExpertiseRating, expertiseBonus)
+	}).AttachStatBuff(stats.ExpertiseRating, expertiseBonus).
+		ApplyOnGain(func(_ *Aura, _ *Simulation) { character.racialExpertiseRating += expertiseBonus }).
+		ApplyOnExpire(func(_ *Aura, _ *Simulation) { character.racialExpertiseRating -= expertiseBonus })
 
 	aura := character.RegisterAura(Aura{
 		Label:      label,
