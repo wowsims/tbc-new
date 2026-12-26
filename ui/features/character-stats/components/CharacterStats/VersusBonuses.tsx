@@ -14,8 +14,8 @@ import type { MobTypeBonusSource, PlayerStats, VersusEffect } from '@generated/p
 import type { MobType, Stat, Target } from '@generated/proto/common';
 import i18n from '@i18n/config';
 import { translateMobType, translateStat } from '@i18n/localization';
-import { useSim } from '@sim/context/SimHostContext';
 import { useActionId } from '@sim/hooks/useActionId';
+import { useEncounterStore } from '@sim/hooks/useEncounterStore';
 import { usePlayerStore } from '@sim/hooks/usePlayerStore';
 import { ActionId } from '@sim/proto/action_id';
 import { signedStatAmount } from '@sim/proto/stats';
@@ -27,7 +27,6 @@ import { PillButton } from '@ui-kit/Pill';
 import { Table, TableCell, TableHeaderCell, TableRow } from '@ui-kit/Table';
 import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
 import { useId, useState } from 'react';
-import { useStore } from 'zustand';
 
 export type VersusBonusSet = Partial<Pick<PlayerStats, 'mobTypeBonuses' | 'versusEffects'>>;
 
@@ -218,8 +217,7 @@ export const VersusBonusesView = (props: VersusBonusesViewProps) => {
 };
 
 export const VersusBonuses = () => {
-	const sim = useSim();
-	const targets = useStore(sim.store, state => state.encounter.targets);
+	const targets = useEncounterStore('targets');
 	const bonuses = usePlayerStore('currentStats');
 	const toggle = useToggleCondition();
 	if (!bonuses.mobTypeBonuses?.length && !bonuses.versusEffects?.length) return null;

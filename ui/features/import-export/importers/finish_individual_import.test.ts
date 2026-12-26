@@ -29,7 +29,6 @@ const fromProto = vi.fn();
 
 const player = {
 	getClass: () => Class.ClassWarrior,
-	getPlayerClass: () => ({ friendlyName: 'Warrior' }),
 	setRace: vi.fn(),
 	setGear: vi.fn(),
 	setTalentsString: vi.fn(),

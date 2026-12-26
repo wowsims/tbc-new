@@ -39,3 +39,46 @@ func TestMeleeCritCapOfTheP1Rogue(t *testing.T) {
 		})
 	}
 }
+
+// A Human's Sword Specialization is 5 expertise, 1.25% less dodge, on the hand with the sword. With a dagger in
+// the off hand that hand's cap is lower by as much. Without an off hand the sheet has no cap for it.
+func TestMeleeCritCapOfEachHand(t *testing.T) {
+	const latros, slicer, shanker = 28189, 28295, 28312 // Latro's Shifting Sword, Gladiator's Slicer and Shanker
+	for _, tc := range []struct {
+		name     string
+		mainHand int32
+		offHand  int32
+		lowerBy  float64
+	}{
+		{"a sword in each hand", latros, slicer, 0},
+		{"a dagger in the off hand", latros, shanker, 1.25},
+		{"a dagger in the main hand", shanker, latros, -1.25},
+		{"no off hand", latros, 0, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
+			for slot := range items {
+				items[slot] = &proto.ItemSpec{}
+			}
+			items[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: tc.mainHand}
+			items[proto.ItemSlot_ItemSlotOffHand] = &proto.ItemSpec{Id: tc.offHand}
+			player := &proto.Player{Class: proto.Class_ClassRogue, Race: proto.Race_RaceHuman, Spec: DefaultOptions, TalentsString: DefaultTalents,
+				Equipment: &proto.EquipmentSpec{Items: items}, Rotation: &proto.APLRotation{}}
+			encounter := &proto.Encounter{Targets: []*proto.Target{{Name: "target", Level: 73}}, Duration: 180}
+			sheet := core.ComputeStats(&proto.ComputeStatsRequest{Raid: core.SinglePlayerRaidProto(player, &proto.PartyBuffs{}, nil, nil), Encounter: encounter})
+			if sheet.ErrorResult != "" {
+				t.Fatal(sheet.ErrorResult)
+			}
+			mainHand, offHand := sheet.RaidStats.Parties[0].Players[0].MeleeCritCap, sheet.RaidStats.Parties[0].Players[0].OffHandMeleeCritCap
+			if tc.offHand == 0 {
+				if offHand != nil {
+					t.Fatalf("the off hand has the crit cap %v without a weapon in it", offHand)
+				}
+				return
+			}
+			want := &proto.MeleeCritCapInfo{Glancing: mainHand.Glancing, Suppression: mainHand.Suppression, RemainingHit: mainHand.RemainingHit,
+				RemainingExpertise: mainHand.RemainingExpertise + tc.lowerBy, CritCap: mainHand.CritCap - tc.lowerBy, Delta: mainHand.Delta + tc.lowerBy}
+			core.CheckMeleeCritCap(t, offHand, want)
+		})
+	}
+}

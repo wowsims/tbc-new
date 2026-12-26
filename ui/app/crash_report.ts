@@ -18,6 +18,24 @@ function hashCode(str: string): number {
 	return hash;
 }
 
+// The pool replaces a crashed worker, so the user need not hear of the first ones.
+const CRASHES_BEFORE_NOTICE = 3;
+
+/** A handler for the page's worker crashes. It tells the user once that they keep coming, and what may help. */
+export const noticeRepeatedCrashes = () => {
+	let crashes = 0;
+	return () => {
+		crashes++;
+		if (crashes !== CRASHES_BEFORE_NOTICE) return;
+		toastManager.add({
+			variant: 'warning',
+			title: i18n.t('sim.worker_crashes.title'),
+			autohide: false,
+			body: i18n.t('sim.worker_crashes.message', { option: i18n.t('info.options.use_multiple_cpu_cores.label') }),
+		});
+	};
+};
+
 export interface CrashReportContext {
 	crashReport: CrashReportOpener;
 	toLink: () => Promise<string>;

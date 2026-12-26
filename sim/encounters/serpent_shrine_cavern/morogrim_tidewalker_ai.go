@@ -103,7 +103,7 @@ func (ai *MorogrimAI) registerTidalWave(disableSlow bool) {
 	duration := time.Second * 15
 	if ai.MainTank != nil {
 		ai.TidalWaveAura = ai.MainTank.RegisterAura(core.Aura{
-			Label:    "Tidal Wave",
+			Label:    "Tidal Wave" + ai.BossUnit.Label,
 			ActionID: core.ActionID{SpellID: 37730},
 			Duration: duration,
 		})

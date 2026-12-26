@@ -85,8 +85,9 @@ export const buildSelectorTabs = ({ player, slot, gearData, equippedItem }: Sele
 			itemData: enchantsTabData(gearData, player.getEnchants(slot)),
 			computeEP: enchant => player.computeEnchantEP(enchant, epPerWeaponDamage),
 			equippedToItem: item => item?.enchant,
-			// A proc enchant has no stats, so its EP of 0 is not its worth. Nor is it for weapon damage with no weight to read it at.
-			epComparable: enchant => enchant.stats.some(value => value !== 0) || enchant.weaponDamage * epPerWeaponDamage > 0,
+			// A proc enchant has no stats, so its EP of 0 is not its worth. Nor is it for weapon damage with no weight to read it at,
+			// or for a slayer enchant against a target of another type.
+			epComparable: enchant => enchant.stats.some(value => value !== 0) || player.computeEnchantEP(enchant, epPerWeaponDamage) > 0,
 			onRemove: () => {
 				const current = gearData.getEquippedItem();
 				if (current) gearData.equipItem(current.withEnchant(null));

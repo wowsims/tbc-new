@@ -28,6 +28,11 @@ vi.mock('../../tracking/utils', () => ({ trackEvent }));
 class FakeSim {
 	readonly store = createSimStore();
 	wasm = Promise.resolve(true);
+	init = Promise.resolve();
+
+	waitForInit() {
+		return this.init;
+	}
 
 	isWasm() {
 		return this.wasm;
@@ -120,14 +125,20 @@ describe('SettingsDialog', () => {
 		await waitFor(() => expect(lastUsedRngSeedText()).toContain('1234'));
 	});
 
-	it('restores defaults, reports it and toasts', () => {
+	it('restores defaults once the sim has loaded, reports it and toasts', async () => {
 		toasts.length = 0;
 		trackEvent.mockClear();
-		const { applyDefaults } = mount(new FakeSim());
+		const sim = new FakeSim();
+		let finishLoading = () => {};
+		sim.init = new Promise(resolve => (finishLoading = resolve));
+		const { applyDefaults } = mount(sim);
+		const restore = screen.getByRole('button', { name: 'info.options.restore_defaults.button' });
 
-		act(() => {
-			fireEvent.click(screen.getByRole('button', { name: 'info.options.restore_defaults.button' }));
-		});
+		fireEvent.click(restore);
+		expect(applyDefaults).not.toHaveBeenCalled();
+
+		await act(async () => finishLoading());
+		fireEvent.click(restore);
 
 		expect(applyDefaults).toHaveBeenCalledTimes(1);
 		expect(trackEvent).toHaveBeenCalledWith({ action: 'settings', category: 'restore-defaults', label: 'restore' });

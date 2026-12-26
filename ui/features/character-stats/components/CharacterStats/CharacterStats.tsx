@@ -19,14 +19,7 @@ import { CritImmunityRow } from './CritImmunityRow';
 import { MissRow } from './MissRow';
 import { StatRow } from './StatRow';
 import { buildRows, defaultOpenStatGroups, type Row } from './utils/rows';
-import {
-	critImmunityCapDisplayString,
-	meleeCritCapDisplayString,
-	readRacialBonuses,
-	shouldShowCritImmunity,
-	shouldShowMeleeCritCap,
-	statDisplayString,
-} from './utils/stat_display';
+import { critImmunityCapDisplayString, readRacialBonuses, shouldShowCritImmunity, shouldShowMeleeCritCap, statDisplayString } from './utils/stat_display';
 import { VersusBonuses } from './VersusBonuses';
 
 // Every stat the sheet has a row for: buildRows drops the rest.
@@ -94,13 +87,13 @@ export const CharacterStats = ({ className }: CharacterStatsProps) => {
 			overwriteDisplayStats ? overwriteDisplayStats(player) : undefined,
 		);
 		const isTank = shouldShowCritImmunity(player);
-		const critCapInfo = shouldShowMeleeCritCap(player) ? player.getMeleeCritCapInfo() : undefined;
 		return {
 			pending: !currentStats.finalStats,
 			racial: readRacialBonuses(player),
 			attribution,
 			rangedWeapon: player.getEquippedItem(ItemSlot.ItemSlotRanged),
-			critCap: critCapInfo ? { info: critCapInfo, text: meleeCritCapDisplayString(critCapInfo.delta) } : null,
+			critCap: shouldShowMeleeCritCap(player) ? player.getMeleeCritCapInfo() : null,
+			offHandCritCap: shouldShowMeleeCritCap(player) ? player.getOffHandMeleeCritCapInfo() : undefined,
 			miss: isTank ? player.getMissChanceInfo() : null,
 			avoidance: isTank ? player.getAvoidanceInfo() : null,
 			critImmunity: isTank ? { info: player.getCritImmunityInfo(), text: critImmunityCapDisplayString(player) } : null,
@@ -108,7 +101,7 @@ export const CharacterStats = ({ className }: CharacterStatsProps) => {
 		// eslint-disable-next-line react-hooks/exhaustive-deps -- every store value below reaches the body through the player/sim facades rather than by name; they are the invalidation keys, and dropping one stales the snapshot.
 	}, [player, currentStats, bonusStats, gear, race, consumables, talentsString, debuffs, partyBuffs, modifyDisplayStats, overwriteDisplayStats]);
 
-	const { pending, racial, attribution, rangedWeapon, critCap, miss, avoidance, critImmunity } = snapshot;
+	const { pending, racial, attribution, rangedWeapon, critCap, offHandCritCap, miss, avoidance, critImmunity } = snapshot;
 	const show = (deltaStats: Stats, unitStat: UnitStat, includeBase?: boolean, includeGear?: boolean, includeConsumes?: boolean) =>
 		statDisplayString(player, racial, deltaStats, unitStat, includeBase, includeGear, includeConsumes);
 
@@ -148,7 +141,7 @@ export const CharacterStats = ({ className }: CharacterStatsProps) => {
 				return critImmunity && <CritImmunityRow key={row.id} info={critImmunity.info} text={critImmunity.text} pending={pending} />;
 			case 'melee-crit-cap':
 				// The crit cap arrives with the stats, so until then the row skeletons with the others.
-				return (critCap || pending) && <CritCapRow key={row.id} info={critCap?.info ?? NO_CRIT_CAP} text={critCap?.text ?? ''} pending={pending} />;
+				return (critCap || pending) && <CritCapRow key={row.id} info={critCap ?? NO_CRIT_CAP} offHandInfo={offHandCritCap} pending={pending} />;
 		}
 	};
 

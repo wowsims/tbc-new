@@ -175,7 +175,7 @@ func (war *Warrior) TryHSOrCleave(sim *core.Simulation, mhSwingSpell *core.Spell
 }
 
 // A dual-wield warrior's melee crit cap assumes Heroic Strike or Cleave is queued, as the TBC sheet always has:
-// the queue takes the dual-wield miss off the main-hand auto, so the cap counts the one-hand miss only.
+// the queue takes the dual-wield miss off both hands, so each hand's cap counts the one-hand miss only.
 func (war *Warrior) ModifyMeleeCritCap(info *proto.MeleeCritCapInfo) {
 	if war.AutoAttacks.IsDualWielding {
 		info.RemainingHit = max(info.RemainingHit-19, 0)

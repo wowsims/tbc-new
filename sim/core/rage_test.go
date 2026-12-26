@@ -27,14 +27,22 @@ const (
 	fakeOHSwingSpeed = 1.8
 )
 
+// What a test gives the fake warrior in ApplyTalents, nil for nothing.
+var fakeRageTalents func(character *Character)
+
 type FakeRageWarrior struct {
 	Character
 }
 
 func (fw *FakeRageWarrior) GetCharacter() *Character { return &fw.Character }
 
+func (fw *FakeRageWarrior) ApplyTalents() {
+	if fakeRageTalents != nil {
+		fakeRageTalents(&fw.Character)
+	}
+}
+
 func (fw *FakeRageWarrior) Initialize()                    {}
-func (fw *FakeRageWarrior) ApplyTalents()                  {}
 func (fw *FakeRageWarrior) Reset(_ *Simulation)            {}
 func (fw *FakeRageWarrior) OnGCDReady(_ *Simulation)       {}
 func (fw *FakeRageWarrior) OnEncounterStart(_ *Simulation) {}

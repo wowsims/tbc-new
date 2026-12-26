@@ -5,10 +5,11 @@ import i18n from '@i18n/config';
 import { CHARACTER_LEVEL } from '@sim/constants/mechanics';
 import { SimSettingCategories } from '@sim/constants/sim_settings';
 import { Database } from '@sim/proto/database';
-import { classNames } from '@sim/proto/names';
 import type { IndividualSimHost } from '@sim/sim_host';
 import { batch } from '@sim/state/batch';
 import { toastManager } from '@ui-kit/Toast';
+
+import { requireClass } from './require_class';
 
 // Only the class is required. Anything left out stays as it is in the sim.
 export interface IndividualImport {
@@ -28,9 +29,7 @@ export const finishIndividualImport = async (
 	host: IndividualSimHost<any>,
 	{ charClass, race, equipmentSpec, talentsStr = '', professions = [], rotation, level, missingEnchants = [], missingItems = [] }: IndividualImport,
 ): Promise<void> => {
-	if (charClass != host.player.getClass()) {
-		throw new Error(i18n.t('import.errors.wrong_class', { expected: host.player.getPlayerClass().friendlyName, found: classNames.get(charClass) }));
-	}
+	requireClass(host, charClass);
 
 	// The sim only models max level, so anything below it is missing gear it cannot show.
 	if (level !== undefined && level < CHARACTER_LEVEL) {

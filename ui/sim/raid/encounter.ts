@@ -40,6 +40,10 @@ const repairTargetInputs = (targets: Array<TargetProto>, db: Database | null) =>
 export const presetTargets = (preset: PresetEncounter): TargetProto[] =>
 	preset.targets.map(presetTarget => (presetTarget.target ? TargetProto.clone(presetTarget.target) : TargetProto.create()));
 
+/** Each mob type among the targets once, in enum order. */
+export const encounterMobTypes = ({ targets }: Pick<EncounterSlice, 'targets'>): Array<MobType> =>
+	[...new Set(targets.map(target => target.mobType))].filter(mobType => mobType !== MobType.MobTypeUnknown).sort((a, b) => a - b);
+
 // Manages all the settings for an Encounter. State lives in the Zustand
 // store's `encounter` slice.
 export class Encounter {

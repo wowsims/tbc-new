@@ -816,7 +816,7 @@ message UnitMetadata {
 message PetStats {
 	UnitMetadata metadata = 1;
 }
-// The most crit the main-hand auto attack can land against the current target with the raid's debuffs up, all
+// The most crit one hand's auto attack can land against the current target with the raid's debuffs up, all
 // in percent: what the white-hit table leaves after miss, dodge, parry, glancing and block.
 message MeleeCritCapInfo {
 	double glancing = 1;
@@ -826,7 +826,7 @@ message MeleeCritCapInfo {
 	double block = 5; // Only from the front.
 	double spec_offset = 6; // Crit a spec counts as taken that the sheet does not show.
 	double crit_cap = 7;
-	double delta = 8; // The sheet's melee crit, the raid's debuffs included, less crit_cap.
+	double delta = 8; // The sheet's melee crit, the same for both hands and the raid's debuffs included, less crit_cap.
 	bool heroic_strike_queued = 9; // A dual-wield warrior's cap assumes a queued Heroic Strike, which takes the dual-wield miss off.
 }
 message PlayerStats {
@@ -853,6 +853,8 @@ message PlayerStats {
 	repeated VersusEffect versus_effects = 16;
 
 	MeleeCritCapInfo melee_crit_cap = 14; // Unset before the attack tables exist and without a main-hand auto attack.
+	// The off hand's melee_crit_cap, unset without dual wielding.
+	MeleeCritCapInfo off_hand_melee_crit_cap = 19;
 }
 // What the player has against a target of one mob type alone.
 message MobTypeBonus {

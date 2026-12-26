@@ -136,7 +136,7 @@ func (ai *HydrossAI) registerMarks() {
 			FloatValue: 0,
 		})
 		return unit.GetOrRegisterAura(core.Aura{
-			Label:     label,
+			Label:     label + ai.BossUnit.Label,
 			ActionID:  core.ActionID{SpellID: spellID},
 			Duration:  time.Second * 30,
 			MaxStacks: int32(len(hydrossMarkDamageBonuses)),

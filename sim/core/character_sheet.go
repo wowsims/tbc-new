@@ -89,19 +89,19 @@ func (character *Character) sheetAttackTable() *AttackTable {
 	return character.AttackTables[character.CurrentTarget.UnitIndex]
 }
 
-// An agent that moves the melee crit cap the character sheet shows. Suppression and the cap are worked out
-// after the hook, the cap from the info fields, so a change to any of them reaches it.
+// An agent that moves the melee crit cap the character sheet shows, called once for each hand. Suppression and
+// the cap are worked out after the hook, the cap from the info fields, so a change to any of them reaches it.
 type MeleeCritCapModifier interface {
 	ModifyMeleeCritCap(info *proto.MeleeCritCapInfo)
 }
 
-// The melee crit cap of the main-hand auto against the current target, nil before the attack tables exist and
-// without a main-hand auto. The raid's debuffs are not up while the sheet is worked out, so the hit Improved
+// The melee crit cap of a hand's auto against the current target, nil before the attack tables exist and
+// without that auto. The raid's debuffs are not up while the sheet is worked out, so the hit Improved
 // Faerie Fire and the crit Improved Seal of the Crusader give in the fight are added here, as the sheet adds
 // them to the hit and crit it shows. The auto's own crit mods, such as Thundering Strikes, are not on the
 // sheet and count as the spec's offset.
-func (character *Character) meleeCritCapProto(debuffs *proto.Debuffs) *proto.MeleeCritCapInfo {
-	table, auto := character.sheetAttackTable(), character.AutoAttacks.MHAuto()
+func (character *Character) meleeCritCapProto(auto *Spell, debuffs *proto.Debuffs) *proto.MeleeCritCapInfo {
+	table := character.sheetAttackTable()
 	if table == nil || auto == nil {
 		return nil
 	}

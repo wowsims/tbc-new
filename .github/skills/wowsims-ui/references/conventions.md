@@ -142,6 +142,9 @@ whole change.
 - Popover `container` has no production caller; only `ui/ui-kit/Popover/Popover.test.tsx` passes it. It is the one
   settled exception to the rule that tests add no production code. Do not remove it as dead.
 
+- `Player.computeItemEP` and `computeEnchantEP` count the stats against a mob type while any target is of that type, and
+  read the slayer enchants' from `ui/sim/settings/slayer_enchants.ts`. An item's procs and damage factors carry no EP.
+
 ## Decisions already made — do not re-litigate without new evidence
 
 | Decision                                                     | Why                                                                                                                                                                                           |
