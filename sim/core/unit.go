@@ -951,7 +951,9 @@ func (unit *Unit) GetTotalBlockChanceAsDefender(atkTable *AttackTable) float64 {
 }
 
 func (unit *Unit) GetDefenseReduction() float64 {
-	return math.Floor(unit.stats[stats.DefenseRating]/DefenseRatingPerDefenseLevel) * MissDodgeParryBlockCritChancePerDefense / 100
+	// Only whole points of defense skill count. The rating per point is a rounded number, so the 52 points of 123 rating
+	// would lose one without the small amount on top.
+	return math.Floor(unit.stats[stats.DefenseRating]/DefenseRatingPerDefenseLevel+1e-4) * MissDodgeParryBlockCritChancePerDefense / 100
 }
 func (unit *Unit) GetResilienceReduction() float64 {
 	return unit.GetStat(stats.ResilienceRating) / ResilienceRatingPerCritReductionChance / 100
