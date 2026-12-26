@@ -52,9 +52,10 @@ on the parent tree first: it must leave `git status` clean. Text here follows `w
 `make db` runs the whole chain in this order:
 
 1. `go run ./tools/db2tool -s tools/database/generator-settings.json --output tools/database/wowsims.db`
-2. `go run tools/database/gen_db/*.go -outDir=./assets -gen=db`
-3. `go run ./tools/database/gen_spelldata -classFiles=false`, the store alone, last, because it roots at the items
-   `db.json` ships
+2. `go run ./tools/database/gen_spelldata -classFiles=false`, the store alone, because `gen_db` routes the consumables
+   through the store built into it
+3. `go run tools/database/gen_db/*.go -outDir=./assets -gen=db`
+4. the store again, because it roots at the items `db.json` ships
 
 `make ptrdb` is the same with the PTR settings. Neither writes the class tables. Run them yourself:
 

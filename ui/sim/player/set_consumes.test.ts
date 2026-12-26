@@ -10,7 +10,7 @@ import { Player } from './player';
 // A preset swap loads the gear first and the consumables after it, so a preset whose stones were picked
 // for other weapons stored a sharpening stone on a mace; the consumables picker hid it and then zeroed it.
 describe('Player.setConsumes', () => {
-	it('matches the stones to the weapons they go on', () => {
+	it('matches the stones to the weapons they go on, and keeps the extra ids in one order', () => {
 		const weapon = (weaponType: WeaponType) => new EquippedItem({ item: Item.create({ weaponType }) });
 		const gear = new Gear({
 			[ItemSlot.ItemSlotMainHand]: weapon(WeaponType.WeaponTypeSword),
@@ -37,6 +37,7 @@ describe('Player.setConsumes', () => {
 				ohImbueId: ADAMANTITE_SHARPENING_STONE_ID,
 				swapMhImbueId: ADAMANTITE_SHARPENING_STONE_ID,
 				swapOhImbueId: ADAMANTITE_SHARPENING_STONE_ID,
+				extraIds: [23827, 10309, 10310, 27498],
 			}),
 		);
 
@@ -46,5 +47,7 @@ describe('Player.setConsumes', () => {
 			ADAMANTITE_WEIGHTSTONE_ID,
 			0,
 		]);
+		// A hand-written import lists them in any order.
+		expect(storedConsumes.extraIds).toEqual([27498, 23827, 10310, 10309]);
 	});
 });

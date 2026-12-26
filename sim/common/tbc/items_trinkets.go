@@ -9,7 +9,7 @@ import (
 )
 
 func init() {
-	// The Alchemist's Stones raise what a potion gives (makePotionActivationSpellInternal in sim/core/consumes.go).
+	// The Alchemist's Stones raise what a potion gives (sim/common/shared/consumable_potion.go).
 	core.AddEffectsToTest = false
 	for _, itemID := range core.AlchStoneItemIDs {
 		core.NewItemEffect(itemID, func(_ core.Agent) {})

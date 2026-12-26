@@ -19,13 +19,22 @@ import { ConsumesPicker } from './ConsumesPicker';
 vi.mock('@sim/workers/worker_pool', async () => (await import('@testing/sim/worker_pool')).idleWorkerPool());
 
 const consumable = (id: number, type: ConsumableType, stat: Stat) =>
-	Consumable.create({ id, name: `Consumable ${id}`, type, stats: Object.assign(new Array<number>(42).fill(0), { [stat]: 35 }) });
+	Consumable.create({ id, name: `Consumable ${id}`, type, lvl: 60, stats: Object.assign(new Array<number>(42).fill(0), { [stat]: 35 }) });
 
 const FLASK = consumable(22854, ConsumableType.ConsumableTypeFlask, Stat.StatAttackPower);
 const BATTLE_ELIXIR = consumable(22831, ConsumableType.ConsumableTypeBattleElixir, Stat.StatAgility);
 const GUARDIAN_ELIXIR = consumable(9088, ConsumableType.ConsumableTypeGuardianElixir, Stat.StatArmor);
 
-beforeAll(() => serveDatabase(UIDatabase.create({ consumables: [FLASK, BATTLE_ELIXIR, GUARDIAN_ELIXIR] })));
+// What the picker reads of Adamantite Weightstone 28421.
+const WEIGHTSTONE = Consumable.create({
+	id: ADAMANTITE_WEIGHTSTONE_ID,
+	type: ConsumableType.ConsumableTypeImbue,
+	lvl: 60,
+	weaponSubclassMask: 9264,
+	temporaryEnchant: { weaponDamage: 12 },
+});
+
+beforeAll(() => serveDatabase(UIDatabase.create({ consumables: [FLASK, BATTLE_ELIXIR, GUARDIAN_ELIXIR, WEIGHTSTONE] })));
 
 const setup = async (consumes: Partial<ConsumesSpec>, spec = Spec.SpecDpsWarrior) => {
 	const config = {

@@ -248,7 +248,7 @@ describe.each(['warrior/dps', 'warrior/protection', 'paladin/holy'])('the guided
 
 		// happy-dom lays nothing out, and the tour passes over an element with an empty box.
 		vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(40, 40, 120, 30));
-		Element.prototype.scrollIntoView = vi.fn();
+		vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
 		vi.useFakeTimers();
 		const onEnd = vi.fn();
 		const seen: Array<string> = [];

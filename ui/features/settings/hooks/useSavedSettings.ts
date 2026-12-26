@@ -2,6 +2,7 @@ import { TristateEffect } from '@generated/proto/common';
 import { SavedSettings } from '@generated/proto/ui';
 import { useSimHost } from '@sim/context/SimHostContext';
 import { fromJsonLenient } from '@sim/proto/lenient_json';
+import { migrateConsumes } from '@sim/settings/migrate_consumes';
 import type { SavedDataCodec } from '@ui-kit/hooks/useSavedData';
 import { useSavedData } from '@ui-kit/hooks/useSavedData';
 
@@ -21,7 +22,12 @@ const migrateLegacyDebuffs = (json: any): any => {
 
 export const savedSettingsCodec: SavedDataCodec<SavedSettings> = {
 	toJson: settings => SavedSettings.toJson(settings),
-	fromJson: json => fromJsonLenient(SavedSettings, migrateLegacyDebuffs(json)),
+	fromJson: json => {
+		const settings = fromJsonLenient(SavedSettings, migrateLegacyDebuffs(json));
+		// An entry states no version, so its consumes are migrated by what they hold.
+		if (settings.consumables) settings.consumables = migrateConsumes(settings.consumables);
+		return settings;
+	},
 };
 
 export const useSavedSettings = () => useSavedData(useSimHost().getSavedSettingsStorageKey(), savedSettingsCodec);

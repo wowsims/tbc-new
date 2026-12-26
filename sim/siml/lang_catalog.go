@@ -135,8 +135,8 @@ func onUse(effects []*proto.ItemEffect) bool {
 	return slices.ContainsFunc(effects, func(e *proto.ItemEffect) bool { return e.GetOnUse() != nil })
 }
 
-// Whether a consumable is used from the rotation: TBC's database holds no on-use rows for consumables, so every type
-// but those the sim applies before the pull counts (potions, runes, healthstones, power cores, herbs).
+// Whether a consumable is used from the rotation: every type but those the sim applies before the pull counts (potions,
+// runes, healthstones, power cores, herbs, explosives).
 func consumableOnUse(typ proto.ConsumableType) bool {
 	switch typ {
 	case proto.ConsumableType_ConsumableTypeFlask, proto.ConsumableType_ConsumableTypeFood, proto.ConsumableType_ConsumableTypeScroll,

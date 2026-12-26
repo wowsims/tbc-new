@@ -117,7 +117,7 @@ describe('a sim link', () => {
 			    "sunderArmor": true,
 			  },
 			  "encounter": {
-			    "apiVersion": 16,
+			    "apiVersion": 17,
 			    "duration": 123,
 			    "targets": [
 			      {
@@ -198,7 +198,7 @@ describe('a sim link', () => {
 			    0,
 			  ],
 			  "epWeightsStats": {
-			    "apiVersion": 16,
+			    "apiVersion": 17,
 			    "pseudoStats": {
 			      "0": 2.8,
 			      "1": 1.5,
@@ -258,7 +258,7 @@ describe('a sim link', () => {
 			    "sunderArmor": true,
 			  },
 			  "encounter": {
-			    "apiVersion": 16,
+			    "apiVersion": 17,
 			    "duration": 123,
 			    "targets": [
 			      {
@@ -277,7 +277,7 @@ describe('a sim link', () => {
 			    0,
 			  ],
 			  "epWeightsStats": {
-			    "apiVersion": 16,
+			    "apiVersion": 17,
 			    "pseudoStats": {
 			      "0": 2.8,
 			      "1": 1.5,
@@ -470,6 +470,45 @@ describe('a JSON text', () => {
 		`);
 	});
 
+	// The live site's settings, version 15, name the consumes by fields that are gone.
+	it('from before version 17 keeps its consumables', async () => {
+		const text = `{
+			"apiVersion": 15,
+			"player": {
+				"apiVersion": 15,
+				"class": "ClassWarrior",
+				"dpsWarrior": {},
+				"consumables": {
+					"potId": 22838,
+					"flaskId": 22854,
+					"conjuredId": 22788,
+					"explosiveId": 30217,
+					"superSapper": true,
+					"goblinSapper": true,
+					"ohImbueId": 29453,
+					"scrollAgi": true,
+					"scrollStr": true
+				}
+			}
+		}`;
+		expect((await imported(JSON_IMPORTER, text)).player).toMatchInlineSnapshot(`
+			{
+			  "consumables": {
+			    "conjuredId": 22788,
+			    "explosiveId": 23737,
+			    "extraIds": [
+			      27498,
+			      27503,
+			      23827,
+			      10646,
+			    ],
+			    "flaskId": 22854,
+			    "offensivePotId": 22838,
+			  },
+			}
+		`);
+	});
+
 	it('from before drums moved to the party buffs keeps its drums', async () => {
 		const text = `{
 			"settings": {"iterations": 3000},
@@ -488,11 +527,11 @@ describe('a JSON text', () => {
 		expect(await imported(JSON_IMPORTER, text)).toMatchInlineSnapshot(`
 			{
 			  "encounter": {
-			    "apiVersion": 16,
+			    "apiVersion": 17,
 			    "duration": 123,
 			  },
 			  "epWeightsStats": {
-			    "apiVersion": 16,
+			    "apiVersion": 17,
 			    "pseudoStats": {
 			      "0": 2.8,
 			      "1": 1.5,

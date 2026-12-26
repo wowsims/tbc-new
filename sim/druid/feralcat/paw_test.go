@@ -12,7 +12,7 @@ import (
 // damage to every swing while its weapon is worn, an enchant for weapon damage adds nothing (EV-0044).
 func TestPawDamage(t *testing.T) {
 	const pillarOfFerocity, stormherald, dagger = 30883, 28442, 28768
-	const sharpeningStone, weightstone = 29453, 34340
+	const sharpeningStone, weightstone = 23529, 28421
 	const greaterImpact = 963
 
 	for _, tc := range []struct {

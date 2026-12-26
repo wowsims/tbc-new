@@ -144,12 +144,15 @@ export const actionIdSets: Record<
 				file(potions, () => 'potions'),
 				file(conjuredItems, () => 'conjured_items'),
 				[
-					{
-						value: ActionId.fromOtherId(OtherAction.OtherActionPotion),
-						submenu: ['placeholders'],
-						tooltip: i18n.t('rotation_tab.apl.helpers.placeholder_tooltip'),
-					},
-				],
+					OtherAction.OtherActionPotion,
+					OtherAction.OtherActionOffensivePotion,
+					OtherAction.OtherActionDefensivePotion,
+					OtherAction.OtherActionResourcePotion,
+				].map(otherId => ({
+					value: ActionId.fromOtherId(otherId),
+					submenu: ['placeholders'],
+					tooltip: i18n.t('rotation_tab.apl.helpers.placeholder_tooltip'),
+				})),
 			].flat();
 		},
 	},

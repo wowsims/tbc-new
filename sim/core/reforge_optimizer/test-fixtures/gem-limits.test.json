@@ -89,12 +89,12 @@
 							]
 						},
 						"consumables": {
-							"potId": 22838,
+							"offensivePotId": 22838,
 							"battleElixirId": 22831,
 							"guardianElixirId": 32062,
 							"foodId": 33872,
 							"conjuredId": 7676,
-							"ohImbueId": 27186,
+							"ohImbueId": 22054,
 							"potions": [13442, 22828, 22837, 22838],
 							"conjuredItems": [7676, 22105, 22788]
 						},

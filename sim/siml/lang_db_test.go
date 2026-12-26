@@ -190,7 +190,7 @@ func TestCompleteEntries(t *testing.T) {
 }
 
 func TestCompleteConsumables(t *testing.T) {
-	pots := complete(t, "siml 1\n\nconsumables:\n  pot |\n", setupPath)
+	pots := complete(t, "siml 1\n\nconsumables:\n  offensive_pot |\n", setupPath)
 	hasAll(t, "pot", pots, "haste_potion")
 	hasNone(t, "pot", pots, "warp_burger")
 	food := complete(t, "siml 1\n\nconsumables:\n  food |\n", setupPath)

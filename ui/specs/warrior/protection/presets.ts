@@ -1,4 +1,5 @@
 import * as PresetUtils from '@app/preset_utils';
+import * as Consumables from '@features/settings/model/consumables_auto_gen';
 import { ConsumesSpec, HealingModel, Profession, PseudoStat, Race, Spec, Stat } from '@generated/proto/common';
 import { SavedTalents } from '@generated/proto/ui';
 import { ProtectionWarrior_Options as ProtectionWarriorOptions, WarriorShout, WarriorStance } from '@generated/proto/warrior';
@@ -86,16 +87,13 @@ export const DefaultOptions = ProtectionWarriorOptions.create({
 
 export const DefaultConsumables = ConsumesSpec.create({
 	...WarriorPresets.DefaultConsumables,
-	conjuredId: 22105,
-	foodId: 27667,
+	conjuredId: Consumables.MasterHealthstone.id,
+	foodId: Consumables.SpicyCrawdad.id,
 	flaskId: undefined,
-	battleElixirId: 22831,
-	guardianElixirId: 9088,
-	potId: 22849,
-	nightmareSeed: true,
-	scrollStr: true,
-	scrollAgi: true,
-	scrollArm: true,
+	battleElixirId: Consumables.ElixirOfMajorAgility.id,
+	guardianElixirId: Consumables.GiftOfArthas.id,
+	defensivePotId: Consumables.IronshieldPotion.id,
+	extraIds: [Consumables.ScrollOfAgilityV.id, Consumables.ScrollOfStrengthV.id, Consumables.ScrollOfProtectionV.id],
 });
 
 export const OtherDefaults: Partial<SimUIOtherDefaults> = {

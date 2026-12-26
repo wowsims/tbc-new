@@ -30,7 +30,7 @@
     "wowsims-consumables-items": {
       "source": "./.github/skills",
       "sourceType": "local",
-      "computedHash": "cc5f49030562fe7b7e7ed8b9106f41c5191b12a19db2a468dcbecacbfdabdcb0"
+      "computedHash": "3bff40df45809d971782f73408b38642bdeca51ddb08260a2763a6e88d3945e5"
     },
     "wowsims-conventions": {
       "source": "./.github/skills",
@@ -45,7 +45,7 @@
     "wowsims-db-pipeline": {
       "source": "./.github/skills",
       "sourceType": "local",
-      "computedHash": "291e5dc116048c87905333f7bd6f76d29e8c6e40054d21d8ab3718e4e883c6dc"
+      "computedHash": "3915717e6f7edf942a719f1e8c3022de153131d17f464cdda10d980a061ff426"
     },
     "wowsims-dependencies": {
       "source": "./.github/skills",
@@ -60,7 +60,7 @@
     "wowsims-procs": {
       "source": "./.github/skills",
       "sourceType": "local",
-      "computedHash": "a08e3f66e8dd8942c1cb601c9b07281ed12e372f93ca957ef336154c815e2d7e"
+      "computedHash": "fd910317a00821f77adb1bdb301a1f44214d0ac5ebeb7a1eb430e4afcc596db4"
     },
     "wowsims-reforge-optimizer": {
       "source": "./.github/skills",
@@ -75,7 +75,7 @@
     "wowsims-siml": {
       "source": "./.github/skills",
       "sourceType": "local",
-      "computedHash": "3d46a526e06ed875bb13868c34c64e99537742baab977d03c2f2ae7b78707f10"
+      "computedHash": "c93c41a038c7f433ac5e7ad4a001c43e9d222555a9815880917bb728398de739"
     },
     "wowsims-spec-implementation": {
       "source": "./.github/skills",
@@ -85,7 +85,7 @@
     "wowsims-spell-store": {
       "source": "./.github/skills",
       "sourceType": "local",
-      "computedHash": "e646321a04e44bb416b44621a9153d6b8e1c5fccce118a4ba9beeb3864ca4c3f"
+      "computedHash": "5a6380f0c4fc6e5fbdd4ede08461b73c8df94a7d5d4063fcdb35790341d58c64"
     },
     "wowsims-spells": {
       "source": "./.github/skills",

@@ -97,8 +97,8 @@ export function getPlayerSpecFromPlayer<SpecType extends Spec>(player: Player): 
 	throw new Error('Unable to parse spec from player proto: ' + JSON.stringify(Player.toJson(player), null, 2));
 }
 
-export const ADAMANTITE_SHARPENING_STONE_ID = 29453;
-export const ADAMANTITE_WEIGHTSTONE_ID = 34340;
+export const ADAMANTITE_SHARPENING_STONE_ID = 23529;
+export const ADAMANTITE_WEIGHTSTONE_ID = 28421;
 
 // Returns the corrected imbue id for a slot given the equipped weapon's sharp/blunt eligibility.
 // Only rewrites the Adamantite sharpening/weightstone pair; all other imbue ids pass through unchanged.

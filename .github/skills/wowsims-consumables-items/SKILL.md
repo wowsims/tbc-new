@@ -12,34 +12,36 @@ outside a `with_db` build that is only what the request carries. Text here follo
 
 ## Where things live
 
-| Path                                                     | What it is                                                                                       |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `assets/database/db.json`, `assets/database/db.bin`      | one `proto.UIDatabase` written twice by `gen_db`                                                 |
-| `assets/database/leftover_db.json`, `leftover_db.bin`    | the items and enchants the filters leave out                                                     |
-| `assets/database/loader.go`                              | embeds the `.bin` files; only a `with_db` build loads them (`sim/core/database_load.go`)         |
-| `tools/database/gen_db/main.go`                          | `gen_db` and the order of its steps                                                              |
-| `tools/database/overrides.go`                            | item, enchant, gem and consumable overrides, allow and deny lists                                |
-| `tools/database/gen_effects.go`                          | the item and enchant effect generators and the missing-effects list                              |
-| `sim/core/item_effects.go`                               | `NewItemEffect`, `NewEnchantEffect` and their registries                                         |
-| `sim/core/item_sets.go`                                  | `NewItemSet`                                                                                     |
-| `sim/core/consumes.go`                                   | `applyConsumeEffects`: flasks, elixirs, food, scrolls, static imbues, potions, explosives, drums |
-| `sim/core/versus.go`, `sim/core/attack_table_helpers.go` | stats and damage against a creature type, `NewEnchantMobTypeStats`                               |
-| `sim/common/tbc/`                                        | TBC items, enchants, sets and meta gems; the generated `*_auto_gen.go` registrations             |
-| `sim/common/classic/`                                    | effects of pre-TBC items TBC players still use                                                   |
-| `sim/common/shared/shared_utils.go`                      | the proc and on-use builders the generated files call                                            |
-| `sim/<class>/items.go`, `sim/<class>/item_sets.go`       | effects only one class can use                                                                   |
-| `ui/features/settings/model/consumables.ts`              | the consumable and imbue pickers                                                                 |
-| `ui/sim/constants/missing_effects_auto_gen.ts`           | items and enchants no code registers an effect for                                               |
+| Path                                                     | What it is                                                                               |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `assets/database/db.json`, `assets/database/db.bin`      | one `proto.UIDatabase` written twice by `gen_db`                                         |
+| `assets/database/leftover_db.json`, `leftover_db.bin`    | the items and enchants the filters leave out                                             |
+| `assets/database/loader.go`                              | embeds the `.bin` files; only a `with_db` build loads them (`sim/core/database_load.go`) |
+| `tools/database/gen_db/main.go`                          | `gen_db` and the order of its steps                                                      |
+| `tools/database/overrides.go`                            | item, enchant, gem and consumable overrides, allow and deny lists                        |
+| `tools/database/gen_effects.go`                          | the item and enchant effect generators and the missing-effects list                      |
+| `sim/core/item_effects.go`                               | `NewItemEffect`, `NewEnchantEffect` and their registries                                 |
+| `sim/core/item_sets.go`                                  | `NewItemSet`                                                                             |
+| `sim/core/consumes.go`                                   | the consumable registry, `applyConsumeEffects`, the potion placeholders, drums           |
+| `sim/common/shared/consumable_*.go`                      | the builders the generated consumable registrations call                                 |
+| `sim/core/versus.go`, `sim/core/attack_table_helpers.go` | stats and damage against a creature type, `NewEnchantMobTypeStats`                       |
+| `sim/common/tbc/`                                        | TBC items, enchants, sets and meta gems; the generated `*_auto_gen.go` registrations     |
+| `sim/common/classic/`                                    | effects of pre-TBC items TBC players still use                                           |
+| `sim/common/shared/shared_utils.go`                      | the proc and on-use builders the generated files call                                    |
+| `sim/<class>/items.go`, `sim/<class>/item_sets.go`       | effects only one class can use                                                           |
+| `ui/sim/settings/consumables.ts`                         | which consumables a player can use, read from `db.json`                                  |
+| `ui/features/settings/model/consumables.ts`              | the consumable and imbue pickers                                                         |
+| `ui/sim/constants/missing_effects_auto_gen.ts`           | items and enchants no code registers an effect for                                       |
 
 ## The pipeline
 
 `gen_db -gen=db` (`make db`, `wowsims-db-pipeline`) reads the game files, applies the overrides and filters, writes the
-leftovers, then runs the effect generators: `GenerateItemEffects`, `GenerateEnchantEffects` and
-`GenerateMissingEffectsFile`. `db.json` and `db.bin` are written last, so a run that stops partway leaves the old
+leftovers, then runs the effect generators: `GenerateItemEffects`, `GenerateEnchantEffects`,
+`GenerateMissingEffectsFile` and `GenerateConsumableRegistrations`. `db.json` and `db.bin` are written last, so a run that stops partway leaves the old
 database beside new registrations.
 
 - **The generated registrations** are `sim/common/tbc/stat_bonus_procs_auto_gen.go` (procs),
-  `stat_bonus_cds_auto_gen.go` (on-use) and `enchants_auto_gen.go`. A commented-out block with a TODO is an effect the
+  `stat_bonus_cds_auto_gen.go` (on-use), `enchants_auto_gen.go` and the consumables' four files. A commented-out block with a TODO is an effect the
   generator could not build; a hand-written effect for that id takes its place and the next run drops the block.
 - **`common.RegisterAllEffects()`** registers the generated files. Every test binary that sims gear calls it in its
   `init()` (`sim/warrior/dps/dps_test.go`).
@@ -70,33 +72,40 @@ database beside new registrations.
 - **A slayer enchant is `core.NewEnchantMobTypeStats(effectID, source, stats, mobTypes...)`.** Minor Beastslayer 249,
   Lesser Beastslayer 853 and Lesser Elemental Slayer 854 add flat damage done as `PhysicalDamage` and `SpellDamage`
   against their type, per item carrying the enchant, and follow item swaps (`sim/common/tbc/enchants.go`).
-- **A stat bonus a consumable grants against a type is `character.AddMobTypeBonusStats(source, stats, mobType)`**,
-  registered after finalize: Elixir of Demonslaying, Consecrated Sharpening Stone and Blessed Wizard Oil
-  (`sim/core/consumes.go`). The source is the spell id the combat log and the stats sheet name.
+- **A stat bonus a consumable grants against a type is an aura the spell store's parser attaches**: Elixir of
+  Demonslaying, Blessed Wizard Oil and Scourgebane. The stats sheet names its spell. Consecrated Sharpening Stone attaches
+  its own (`aura.AttachMobTypeBonusStats`).
 - **A proc only a type can take checks the target.** Demonslaying's Smite Demon rolls off a hit on a Demon only, through
   `VersusTargets.Matches` in its `ExtraCondition`, and registers its spell with `RegisterVersusProc` (EV-0029).
 
 ## Consumables and imbues
 
-- **A consumable is a `ConsumesSpec` field** (`proto/common.proto`): flask, battle and guardian elixir, food, potion,
-  conjured, explosive, drums, scrolls, the two imbue ids, pet food and scrolls. Its stats come from `db.json`
-  (`core.GetConsumableByID(id).Stats`). A consumable whose effect is more than stats is a case in `applyConsumeEffects`
-  (Elixir of Demonslaying, Gift of Arthas).
-- **A static imbue is a case in `registerStaticImbue`** (`sim/core/consumes.go`): Mana Oil, Brilliant and Superior
-  Wizard Oil, Blessed Wizard Oil (60 spell damage against Undead), the Adamantite stones and Consecrated Sharpening
-  Stone (100 attack power against Undead). The picker is in `ui/features/settings/model/consumables.ts`, keyed by the
-  imbue's spell id.
+`docs/consumables.md` holds the whole path: what ships, how an effect is registered, what stacks, what the settings
+offer. The rules that bite:
+
+- **The game files decide what ships and what it does.** `gen_db` routes every consumable by the spell it casts and
+  writes its registration onto a builder in `sim/common/shared/consumable_*.go`. A consumable takes a hand-written effect
+  only where its rows leave something out (`sim/common/tbc/consumables.go`: Gift of Arthas, Flame Cap, Consecrated
+  Sharpening Stone).
+- **`ConsumesSpec` names items.** Flask, the two elixirs, food, three potion picks, conjured, explosive and the four
+  imbues each have a field, and scrolls, sappers and herbs share `extra_ids`. Drums are an enum, and a pet's food and
+  scrolls are fields of their own. The deprecated fields are read by `MigrateConsumes` alone.
+- **A new `ConsumableAllowList` id needs the spell store first**, since `gen_db` reads the store built into it. `make db`
+  runs store, `gen_db`, store.
+- **A test package that uses a consumable calls `common.RegisterAllEffects()`.** Without it the spec's ids do nothing and
+  no error says so.
 - **An Adamantite Sharpening Stone or Weightstone adds its 12 damage to every weapon**, main hand, off hand and ranged,
   and its 14 crit rating to melee only, whichever hand it is on. Each stone applies once per hand that carries it.
-  This is intended: never narrow a stone to the hand it is on. The
-  picker offers the sharpening stone for a sharp weapon and the weightstone for a blunt one, and the batch rewrites a
-  candidate's stone to its weapon's type (`adjustWeaponImbueID`, `sim/core/bulk/weapons.go`).
-- **A main-hand static imbue is not applied while Windfury Totem is in the party** (`applyConsumeEffects`). The UI's
+  This is intended: never narrow a stone to the hand it is on. The picker offers a stone for the weapons its mask names,
+  and the batch rewrites a candidate's stone to its weapon's type (`adjustWeaponImbueID`, `sim/core/bulk/weapons.go`), so
+  a request carries both.
+- **A main-hand stone or oil is not applied while Windfury Totem is in the party** (`applyTemporaryEnchants`). The UI's
   main-hand imbue picker reads the totem too.
-- **A class imbue is class code.** Rogue poisons read the imbue ids (`sim/rogue/poisons.go`). Shaman imbues are spec
-  options (`sim/shaman/weapon_imbues.go`).
-- **Explosives damage a boss and never stun it, and reset no swing timer** (EV-0009, `sim/core/consumes.go`). A swing
-  due inside a grenade's 1 s cast lands in the sim, where it is delayed or lost in game.
+- **A class imbue is class code.** Rogue poisons ship as imbues and are built in `sim/rogue/poisons.go`. Shaman imbues are
+  spec options (`sim/shaman/weapon_imbues.go`).
+- **Explosives damage a boss and never stun it, and reset no swing timer** (EV-0009,
+  `sim/common/shared/consumable_explosives.go`). They roll to hit. A swing due inside a grenade's 1 s cast lands in the
+  sim, where it is delayed or lost in game.
 
 ## The request database
 

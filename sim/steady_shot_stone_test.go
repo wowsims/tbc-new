@@ -12,7 +12,7 @@ import (
 // Steady Shot leaves out the main hand's stone also when a druid later in the party takes Windfury Totem away, so that
 // the stone counts after all.
 func TestSteadyShotIgnoresTheStoneUnderWindfury(t *testing.T) {
-	const mace, bow, weightstone, steadyShotID = 28657, 28772, 34340, 34120
+	const mace, bow, weightstone, steadyShotID = 28657, 28772, 28421, 34120
 	damage := func(stone int32) (steadyShot, autoShot float64) {
 		gear := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
 		for i := range gear {

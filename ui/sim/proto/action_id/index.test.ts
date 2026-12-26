@@ -20,6 +20,17 @@ describe('withoutRank', () => {
 	});
 });
 
+describe('the tag of a consumable', () => {
+	it.each([
+		['Adamantite Weightstone (Main Hand)', 28421, 1],
+		['Adamantite Weightstone (Off Hand)', 28421, 2],
+		['Demonic Rune (Self)', 12662, 1],
+		['Demonic Rune', 12662, 0],
+	])('reads %s', async (name, itemId, tag) => {
+		expect((await ActionId.fromItemId(itemId, tag).fill()).name).toBe(name);
+	});
+});
+
 describe('isAddAttack', () => {
 	it('is the melee attack of a spawned add only', () => {
 		expect(ActionId.fromOtherId(OtherAction.OtherActionAttack, 99998).isAddAttack).toBe(true);

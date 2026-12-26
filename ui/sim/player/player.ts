@@ -10,7 +10,6 @@ import {
 import { APLRotation, APLRotation_Type as APLRotationType, SimpleRotation } from '@generated/proto/apl';
 import {
 	Class,
-	ConsumableType,
 	ConsumesSpec,
 	Cooldowns,
 	Faction,
@@ -61,9 +60,10 @@ import { Stats, UnitStat } from '../proto/stats';
 import { ADAMANTITE_SHARPENING_STONE_ID, emptyUnitReference, getTalentTreePoints, newUnitReference, raceToFaction } from '../proto/utils';
 import { MAX_PARTY_SIZE, Party } from '../raid/party';
 import { Raid } from '../raid/raid';
-import { CONJURED_CONFIG, relevantConsumableOptions } from '../settings/conjured';
+import { usableOnUseIds } from '../settings/consumables';
 import { isEnchantRelevantFor } from '../settings/enchant_relevance';
 import { ItemSwapSettings } from '../settings/item_swap_settings';
+import { migrateConsumes, orderedExtraIds } from '../settings/migrate_consumes';
 import { shamanImbue } from '../settings/shaman_imbue';
 import { Sim, type StatWeightsOptions } from '../sim';
 import { batch } from '../state/batch';
@@ -725,16 +725,7 @@ export class Player<SpecType extends Spec> {
 
 	getConsumes(forSimming?: boolean): ConsumesSpec {
 		if (forSimming) {
-			const epStats = [...(this.specConfig.consumableStats ?? []), ...this.specConfig.epStats];
-			const dbPotions = this.sim.db.getConsumablesByTypeAndStats(ConsumableType.ConsumableTypePotion, epStats);
-			const dbConjured = relevantConsumableOptions(CONJURED_CONFIG, this.specConfig)
-				.filter(option => (option.showWhen ? option.showWhen(this) : true))
-				.map(option => option.value);
-			return ConsumesSpec.create({
-				...this.slice().consumables,
-				potions: dbPotions.map(p => p.id),
-				conjuredItems: dbConjured,
-			});
+			return ConsumesSpec.create({ ...this.slice().consumables, ...usableOnUseIds(this, this.sim.db) });
 		}
 		// Make a defensive copy
 		return ConsumesSpec.clone(this.slice().consumables);
@@ -760,7 +751,9 @@ export class Player<SpecType extends Spec> {
 
 	/** Matches each hand's imbue to the weapon already in that hand, so the gear and the swap gear go in before the consumes. */
 	setConsumes(newConsumes: ConsumesSpec) {
-		const adjustedConsumes = this.itemSwapSettings.getGear().adjustSwapImbues(this.getGear().adjustImbues(newConsumes));
+		const adjustedConsumes = this.itemSwapSettings
+			.getGear()
+			.adjustSwapImbues(this.getGear().adjustImbues({ ...newConsumes, extraIds: orderedExtraIds(newConsumes.extraIds) }));
 		if (ConsumesSpec.equals(this.slice().consumables, adjustedConsumes)) return;
 
 		// Make a defensive copy
@@ -1602,6 +1595,13 @@ export class Player<SpecType extends Spec> {
 						consumables.swapOhImbueId = consumables.ohImbueId;
 					}
 
+					return oldProto;
+				},
+			],
+			[
+				17,
+				(oldProto: PlayerProto) => {
+					if (oldProto.consumables) oldProto.consumables = migrateConsumes(oldProto.consumables);
 					return oldProto;
 				},
 			],

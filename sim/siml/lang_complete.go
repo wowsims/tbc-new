@@ -40,15 +40,24 @@ var topLines = [][3]string{ // label, insert, detail
 }
 
 // The item fields of ConsumesSpec, by proto name, and the consumable types each offers. A field not listed offers
-// every consumable. TBC's explosive and imbue fields hold the spell the sim casts, so they are plain numbers.
+// every consumable.
 var consumableTypes = map[string][]proto.ConsumableType{
-	"pot_id":             {proto.ConsumableType_ConsumableTypePotion},
+	"resource_pot_id":    {proto.ConsumableType_ConsumableTypePotion},
+	"defensive_pot_id":   {proto.ConsumableType_ConsumableTypePotion},
+	"offensive_pot_id":   {proto.ConsumableType_ConsumableTypePotion},
 	"potions":            {proto.ConsumableType_ConsumableTypePotion},
 	"flask_id":           {proto.ConsumableType_ConsumableTypeFlask},
 	"battle_elixir_id":   {proto.ConsumableType_ConsumableTypeBattleElixir},
 	"guardian_elixir_id": {proto.ConsumableType_ConsumableTypeGuardianElixir},
 	"food_id":            {proto.ConsumableType_ConsumableTypeFood},
 	"pet_food_id":        {proto.ConsumableType_ConsumableTypePetFood},
+	"conjured_id":        {proto.ConsumableType_ConsumableTypeConjured},
+	"conjured_items":     {proto.ConsumableType_ConsumableTypeConjured},
+	"explosive_id":       {proto.ConsumableType_ConsumableTypeExplosive},
+	"mhImbue_id":         {proto.ConsumableType_ConsumableTypeImbue},
+	"ohImbue_id":         {proto.ConsumableType_ConsumableTypeImbue},
+	"swap_mh_imbue_id":   {proto.ConsumableType_ConsumableTypeImbue},
+	"swap_oh_imbue_id":   {proto.ConsumableType_ConsumableTypeImbue},
 }
 
 // Completion opens again after an item that ends where the next part starts: `cast `, `aura(`, `target.`, `item.`.

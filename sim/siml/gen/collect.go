@@ -729,41 +729,47 @@ func (s *specBuild) gearBuilds(src *sources) []*build {
 	return builds
 }
 
-// A build for each consumable, in the ConsumesSpec field its type goes in, and one build with every consumable flag
-// on (scrolls, sappers, herbs) and the last drums.
-// TBC's consumables carry no class, race or profession allowlist.
+// What the consumables of one build have in common: which of its exclusive group each is, and the profession they need
+// beside Engineering.
+type consumablesOfABuild struct {
+	inGroup    int
+	profession proto.Profession
+}
+
+// The builds with the database's consumables, all of them as extra ids. Of an exclusive group a build applies only the
+// first, so each member of a group is in a build of its own, and so are those of a further profession. The last one has
+// every consumable flag on and the last drums.
 func (s *specBuild) consumableBuilds(src *sources) []*build {
 	var builds []*build
-	for _, cons := range src.consumables {
+	add := func(consumes *proto.ConsumesSpec, profession proto.Profession) {
 		player := googleClone(s.source)
-		c := &proto.ConsumesSpec{}
-		player.Consumables = c
-		switch cons.Type {
-		case proto.ConsumableType_ConsumableTypePotion:
-			c.PotId, c.Potions = cons.Id, []int32{cons.Id}
-		case proto.ConsumableType_ConsumableTypeFlask:
-			c.FlaskId = cons.Id
-		case proto.ConsumableType_ConsumableTypeBattleElixir:
-			c.BattleElixirId = cons.Id
-		case proto.ConsumableType_ConsumableTypeGuardianElixir:
-			c.GuardianElixirId = cons.Id
-		case proto.ConsumableType_ConsumableTypeFood:
-			c.FoodId = cons.Id
-		case proto.ConsumableType_ConsumableTypePetFood:
-			c.PetFoodId = cons.Id
-		case proto.ConsumableType_ConsumableTypeScroll, proto.ConsumableType_ConsumableTypeExplosive, proto.ConsumableType_ConsumableTypeImbue:
-			// The scrolls are flags, which the flags build turns on. TBC's explosive and imbue fields hold the
-			// spell the sim casts, not the item, so no consumable row sets them.
-			continue
-		default: // Runes, healthstones, power cores and herbs are conjured items.
-			c.ConjuredId, c.ConjuredItems = cons.Id, []int32{cons.Id}
+		player.Consumables = consumes
+		player.Profession1 = proto.Profession_Engineering // Most explosives need it.
+		if profession != proto.Profession_ProfessionUnknown {
+			player.Profession2 = profession
 		}
-		builds = append(builds, &build{spec: s, player: player, source: fmt.Sprintf("consumable %d (%s)", cons.Id, cons.Name)})
+		builds = append(builds, &build{spec: s, player: player, source: fmt.Sprintf("consumables %d", len(builds))})
 	}
-	player := googleClone(s.source)
-	player.Consumables = &proto.ConsumesSpec{}
-	enableFlags(player.Consumables.ProtoReflect())
-	builds = append(builds, &build{spec: s, player: player, source: "consumable flags"})
+	specs := map[consumablesOfABuild]*proto.ConsumesSpec{}
+	inGroup := map[string]int{}
+	for _, cons := range src.consumables {
+		var of consumablesOfABuild
+		if cons.GroupKey != "" {
+			of.inGroup = inGroup[cons.GroupKey]
+			inGroup[cons.GroupKey]++
+		}
+		if cons.RequiredProfession != proto.Profession_Engineering {
+			of.profession = cons.RequiredProfession
+		}
+		if specs[of] == nil {
+			specs[of] = &proto.ConsumesSpec{}
+			add(specs[of], of.profession)
+		}
+		specs[of].ExtraIds = append(specs[of].ExtraIds, cons.Id)
+	}
+	flags := &proto.ConsumesSpec{}
+	enableFlags(flags.ProtoReflect())
+	add(flags, proto.Profession_Leatherworking) // The drums need it.
 	return builds
 }
 

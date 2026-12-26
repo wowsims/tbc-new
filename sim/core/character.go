@@ -138,7 +138,7 @@ func NewCharacter(party *Party, partyIndex int, player *proto.Player) Character 
 
 	character.Consumables = &proto.ConsumesSpec{}
 	if player.Consumables != nil {
-		character.Consumables = player.Consumables
+		character.Consumables = MigrateConsumes(player)
 	}
 
 	character.baseStats = BaseStats[BaseStatsKey{Race: character.Race, Class: character.Class}]
@@ -733,9 +733,6 @@ func (character *Character) GetOffensiveTrinketCD() *Timer {
 }
 func (character *Character) GetConjuredCD() *Timer {
 	return character.GetOrInitSpellCategoryTimer(30)
-}
-func (character *Character) GetPotionCD() *Timer {
-	return character.GetOrInitSpellCategoryTimer(4)
 }
 
 func (character *Character) AddStatProcBuff(effectID int32, procAura *StatBuffAura, isEnchant bool, eligibleSlots []proto.ItemSlot) {
