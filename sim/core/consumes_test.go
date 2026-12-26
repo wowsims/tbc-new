@@ -31,7 +31,7 @@ func TestSelectedConsumableIDs(t *testing.T) {
 		extra1
 		extra2
 	)
-	got := selectedIDs(&proto.ConsumesSpec{
+	consumes := &proto.ConsumesSpec{
 		ResourcePotId:    resourcePot,
 		DefensivePotId:   defensivePot,
 		OffensivePotId:   offensivePot,
@@ -48,11 +48,15 @@ func TestSelectedConsumableIDs(t *testing.T) {
 		ConjuredId:       conjured,
 		ConjuredItems:    []int32{listedConjured, conjured},
 		ExtraIds:         []int32{extra1, extra2},
-	})
-	want := []int32{flask, battleElixir, guardianElixir, food, mhImbue, ohImbue, swapMhImbue, extra1, extra2,
+	}
+	others := []int32{food, mhImbue, ohImbue, swapMhImbue, extra1, extra2,
 		offensivePot, resourcePot, defensivePot, listedPot, conjured, listedConjured, explosive}
-	if !slices.Equal(got, want) {
-		t.Errorf("selected %v, want %v", got, want)
+	if got, want := selectedIDs(consumes), append([]int32{flask}, others...); !slices.Equal(got, want) {
+		t.Errorf("selected %v with a flask, want %v", got, want)
+	}
+	consumes.FlaskId = 0
+	if got, want := selectedIDs(consumes), append([]int32{battleElixir, guardianElixir}, others...); !slices.Equal(got, want) {
+		t.Errorf("selected %v without a flask, want %v", got, want)
 	}
 }
 

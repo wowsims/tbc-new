@@ -119,7 +119,7 @@ explosives and drums category 24.
 
 | Kind                                  | Rule                                                        | Where                                     |
 | ------------------------------------- | ----------------------------------------------------------- | ----------------------------------------- |
-| Flask, battle and guardian elixir     | a flask replaces both elixirs, one elixir of each kind      | the pickers; each has a field of its own  |
+| Flask, battle and guardian elixir     | a flask replaces both elixirs, one elixir of each kind      | `SelectedConsumableIDs`, and the pickers  |
 | Food                                  | one                                                         | a field of its own                        |
 | Ranks of one scroll                   | one                                                         | `group_key`, `scroll <aura>/<misc>`       |
 | Scroll and the raid buff of its stat  | the larger one: Agility, Strength, Intellect, Spirit, Armor | `StatBuffCategory` in `sim/core/buffs.go` |

@@ -139,14 +139,18 @@ func (character *Character) IsPickedPotion(itemID int32) bool {
 }
 
 // The character's own consumables the spec names, each once and of each exclusive group only the first, in
-// the order they apply.
+// the order they apply. A flask replaces both elixirs.
 func (character *Character) SelectedConsumableIDs() []int32 {
 	consumables := character.Consumables
 	if consumables == nil {
 		return nil
 	}
-	ids := []int32{consumables.FlaskId, consumables.BattleElixirId, consumables.GuardianElixirId, consumables.FoodId,
-		consumables.MhImbueId, consumables.OhImbueId, consumables.SwapMhImbueId, consumables.SwapOhImbueId}
+	ids := []int32{consumables.FlaskId}
+	if consumables.FlaskId == 0 {
+		ids = append(ids, consumables.BattleElixirId, consumables.GuardianElixirId)
+	}
+	ids = append(ids, consumables.FoodId,
+		consumables.MhImbueId, consumables.OhImbueId, consumables.SwapMhImbueId, consumables.SwapOhImbueId)
 	ids = append(ids, consumables.ExtraIds...)
 	potions := pickedPotions(consumables)
 	ids = append(ids, potions[:]...)
