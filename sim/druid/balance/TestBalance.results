@@ -426,8 +426,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-EarringofSoulfulMeditation-30665"
  value: {
-  dps: 1483.52901
-  tps: 999.29388
+  dps: 1436.70816
+  tps: 966.2329
  }
 }
 dps_results: {
@@ -692,8 +692,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-Gri'lek'sCharmofValor-19952"
  value: {
-  dps: 1423.84953
-  tps: 957.28584
+  dps: 1420.80465
+  tps: 955.15442
  }
 }
 dps_results: {
@@ -706,22 +706,22 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-Hazza'rah'sCharmofDestruction-19957"
  value: {
-  dps: 1425.82418
-  tps: 958.66809
+  dps: 1420.80465
+  tps: 955.15442
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-Hazza'rah'sCharmofHealing-19958"
  value: {
-  dps: 1425.51857
-  tps: 958.54667
+  dps: 1420.80465
+  tps: 955.15442
  }
 }
 dps_results: {
  key: "TestBalance-AllItems-Hazza'rah'sCharmofMagic-19959"
  value: {
-  dps: 1441.14936
-  tps: 969.39572
+  dps: 1420.80465
+  tps: 955.15442
  }
 }
 dps_results: {
@@ -937,8 +937,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-MindQuickeningGem-19339"
  value: {
-  dps: 1434.68773
-  tps: 964.97147
+  dps: 1420.80465
+  tps: 955.15442
  }
 }
 dps_results: {
@@ -965,8 +965,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-NaturalAlignmentCrystal-19344"
  value: {
-  dps: 1446.23554
-  tps: 972.95605
+  dps: 1420.80465
+  tps: 955.15442
  }
 }
 dps_results: {
@@ -1154,8 +1154,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-ScrollsofBlindingLight-19343"
  value: {
-  dps: 1434.68773
-  tps: 964.97147
+  dps: 1420.80465
+  tps: 955.15442
  }
 }
 dps_results: {

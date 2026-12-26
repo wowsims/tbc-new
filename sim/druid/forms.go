@@ -278,7 +278,7 @@ func (druid *Druid) RegisterBearFormAura() {
 			}
 
 			if !druid.Env.MeasuringStats {
-				druid.RemoveHealth(sim, druid.CurrentHealth()-healthFrac*druid.MaxHealth())
+				druid.SpendHealth(sim, druid.CurrentHealth()-healthFrac*druid.MaxHealth(), healthMetrics)
 				druid.AutoAttacks.SetMH(druid.WeaponFromMainHand())
 				druid.AutoAttacks.EnableAutoSwing(sim)
 				druid.UpdateManaRegenRates(sim)

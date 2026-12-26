@@ -110,14 +110,24 @@ func (hb *healthBar) GainHealth(sim *Simulation, amount float64, metrics *Resour
 	hb.currentHealth = newHealth
 }
 
+// Health lost to damage taken, booked under Damage Taken.
 func (hb *healthBar) RemoveHealth(sim *Simulation, amount float64) {
 	if amount < 0 {
 		panic("Trying to remove negative health!")
 	}
 
+	hb.SpendHealth(sim, amount, hb.DamageTakenHealthMetrics)
+}
+
+// Health a spell takes from its own caster, or a lower maximum takes, booked under the metrics given. It is
+// not damage taken.
+func (hb *healthBar) SpendHealth(sim *Simulation, amount float64, metrics *ResourceMetrics) {
+	if amount < 0 {
+		panic("Trying to spend negative health!")
+	}
+
 	oldHealth := hb.currentHealth
 	newHealth := max(oldHealth-amount, 0)
-	metrics := hb.DamageTakenHealthMetrics
 	metrics.AddEvent(-amount, newHealth-oldHealth)
 
 	if sim.Log != nil {
@@ -128,7 +138,7 @@ func (hb *healthBar) RemoveHealth(sim *Simulation, amount float64) {
 }
 
 // takeDamage removes the health a hit takes and counts the hit for TMI. Health lost any other way, such as a cost or
-// a lower maximum, goes straight to RemoveHealth.
+// a lower maximum, goes through SpendHealth.
 func (hb *healthBar) takeDamage(sim *Simulation, amount float64) {
 	// TMI calculations need timestamps and Max HP information for each damage taken event
 	if hb.unit.Metrics.isTanking {
@@ -149,7 +159,7 @@ func (hb *healthBar) UpdateMaxHealth(sim *Simulation, bonusHealth float64, metri
 	if bonusHealth >= 0 {
 		hb.GainHealth(sim, bonusHealth, metrics)
 	} else {
-		hb.RemoveHealth(sim, max(0, min(-bonusHealth, hb.currentHealth-1))) // Last Stand effects always leave the player with at least 1 HP when they expire
+		hb.SpendHealth(sim, max(0, min(-bonusHealth, hb.currentHealth-1)), metrics) // Last Stand effects always leave the player with at least 1 HP when they expire
 	}
 }
 

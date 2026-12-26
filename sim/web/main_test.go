@@ -6,6 +6,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -248,5 +249,15 @@ func TestUnpolledAsyncRunIsAborted(t *testing.T) {
 	returned(unparsedDone, 2*pollTimeout)
 	if progress, status := poll(&proto.AsyncAPIResult{ProgressId: unparsed.id}); status != http.StatusNoContent {
 		t.Errorf("the unparsed request's unread error answered %d with %v", status, progress)
+	}
+}
+
+// The page asks for the stats on every change, so a setup the sim cannot build crashes here first.
+func TestComputeStatsAnswersACrash(t *testing.T) {
+	player := &proto.Player{Class: proto.Class_ClassShaman, Spec: basicSpec, Equipment: &proto.EquipmentSpec{Items: []*proto.ItemSpec{{Id: 1204812727}}}}
+	result := &proto.ComputeStatsResult{}
+	request := &proto.ComputeStatsRequest{Raid: &proto.Raid{Parties: []*proto.Party{{Players: []*proto.Player{player}}}}, Encounter: &proto.Encounter{}}
+	if status := postProto(t, "/computeStats", request, result); status != http.StatusOK || !strings.HasPrefix(result.ErrorResult, "No item with id: 1204812727") {
+		t.Errorf("answered %d with %q", status, result.ErrorResult)
 	}
 }

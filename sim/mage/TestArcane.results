@@ -433,8 +433,8 @@ dps_results: {
 dps_results: {
  key: "TestArcane-AllItems-EarringofSoulfulMeditation-30665"
  value: {
-  dps: 1948.37685
-  tps: 966.45405
+  dps: 1910.09119
+  tps: 952.7555
  }
 }
 dps_results: {
@@ -643,8 +643,8 @@ dps_results: {
 dps_results: {
  key: "TestArcane-AllItems-Gri'lek'sCharmofValor-19952"
  value: {
-  dps: 1897.0214
-  tps: 946.30974
+  dps: 1892.10778
+  tps: 944.1201
  }
 }
 dps_results: {
@@ -657,15 +657,15 @@ dps_results: {
 dps_results: {
  key: "TestArcane-AllItems-Hazza'rah'sCharmofDestruction-19957"
  value: {
-  dps: 1901.1006
-  tps: 947.98874
+  dps: 1892.10778
+  tps: 944.1201
  }
 }
 dps_results: {
  key: "TestArcane-AllItems-Hazza'rah'sCharmofHealing-19958"
  value: {
-  dps: 1905.67932
-  tps: 950.9561
+  dps: 1892.10778
+  tps: 944.1201
  }
 }
 dps_results: {
@@ -832,8 +832,8 @@ dps_results: {
 dps_results: {
  key: "TestArcane-AllItems-NaturalAlignmentCrystal-19344"
  value: {
-  dps: 1914.56028
-  tps: 953.72847
+  dps: 1892.10778
+  tps: 944.1201
  }
 }
 dps_results: {
@@ -986,8 +986,8 @@ dps_results: {
 dps_results: {
  key: "TestArcane-AllItems-ScrollsofBlindingLight-19343"
  value: {
-  dps: 1910.59934
-  tps: 956.69684
+  dps: 1892.10778
+  tps: 944.1201
  }
 }
 dps_results: {
@@ -1274,8 +1274,8 @@ dps_results: {
 dps_results: {
  key: "TestArcane-AllItems-Wushoolay'sCharmofNature-19955"
  value: {
-  dps: 1905.67932
-  tps: 950.9561
+  dps: 1892.10778
+  tps: 944.1201
  }
 }
 dps_results: {

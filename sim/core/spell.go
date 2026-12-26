@@ -163,6 +163,7 @@ type Spell struct {
 	BonusExpertiseRating     float64
 	CastTimeMultiplier       float64
 	CdMultiplier             float64
+	cdFlatDeficit            time.Duration // How far the flat cooldown mods take the cooldown below 0, where CD.Duration stops.
 	DamageMultiplier         float64
 	DamageMultiplierAdditive float64
 	CritMultiplierPct        float64 // Multiplies the base crit multiplier, 1 = unmodified. Fed by SpellMod_CritMultiplier_Pct.

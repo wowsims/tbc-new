@@ -167,13 +167,14 @@ func TestValueMultipleCdUsagesSharedCooldown(t *testing.T) {
 	aligned := &APLValueMultipleCdUsages{targetSpell: target, offset: noOffset, alignCdEnd: true}
 	sim.Duration = 300 * time.Second
 
-	// It casts when a second use still gets its whole buff (130 s or more left) or the buff runs to the end.
+	// It casts when a second use still gets at least half its buff (more than 125 s left) or the buff runs to the end.
 	for _, tc := range []struct {
 		remaining time.Duration
 		aligned   bool
 	}{
 		{130 * time.Second, true},
-		{129 * time.Second, false},
+		{126 * time.Second, true},
+		{125 * time.Second, false},
 		{10 * time.Second, true},
 		{11 * time.Second, false},
 	} {

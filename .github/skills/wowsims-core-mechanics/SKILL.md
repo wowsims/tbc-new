@@ -141,7 +141,8 @@ entry measures them.
   unpaid (`ResetEnergyTick`).
 - **Aspect of the Viper restores a lump every 5 s from its application**, apart from the regen ticks
   (`sim/hunter/aspects.go`, EV-0031).
-- **Rage from damage taken converts at the attacker's level** (`rage.go`, EV-0006).
+- **Rage from damage taken converts at the attacker's level**, for hits and a unit's periodic ticks alike (`rage.go`,
+  EV-0006). In the logs the ticks of Toxic Spores and Conflagration give none. The sim has no rule for them.
 - **A unit is OOM from the first rotation pass that skips a spell it wants for its mana cost to the first pass that
   skips none** (`apl.go`). Only a pass the unit starts free to act counts, since a pass during the GCD or a cast sees
   the costs of few spells. A pet never goes OOM. A custom rotation that checks a cost itself calls `SkipForMana`.
@@ -189,8 +190,14 @@ entry measures them.
   apart from the combat rolls. `DisableRaidDebuffs` holds them off a target the AI takes away, since `Disable` leaves
   every permanent aura on.
 
+- **Each enemy opens at a random point of its swing timer** (`AutoAttacks.reset` in `attack.go`), so a pack does not hit
+  in volleys.
+
 ## Hooks, tags and auras
 
+- **An event walks a copy of its callback list** (`beginDispatch` in `aura.go`). It runs each aura that was active when
+  it fired at most once. An aura that drops during the event is skipped, and one gained during it first hears the next.
+- **An item effect or set piece the wearer's class cannot use does nothing** (`Item.UsableBy` in `database.go`).
 - **A hook is attached once, at registration.** Never attach one in a reset, which runs every iteration.
   `RegisterSpell` panics past 1000 spells, the sign of a per-iteration registration. It also panics on a
   `DamageMultiplier` or `ThreatMultiplier` other than 0 with `ProcMaskUnknown` (`spell.go`).

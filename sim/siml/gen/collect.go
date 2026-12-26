@@ -586,24 +586,11 @@ func unusable(db *proto.UIDatabase, specs []*specBuild) []string {
 	var lines []string
 	for _, id := range slices.Sorted(maps.Keys(names)) {
 		item := core.GetItemByID(id)
-		if !slices.ContainsFunc(specs, func(s *specBuild) bool { return wearable(item, s.info.Class) }) {
+		if !slices.ContainsFunc(specs, func(s *specBuild) bool { return item.UsableBy(s.info.Class) }) {
 			lines = append(lines, fmt.Sprintf("item %d (%s): no spec the sim builds can use it", id, names[id]))
 		}
 	}
 	return lines
-}
-
-// Whether a class can wear the item: its class allowlist, and for a relic, the class's relic type. A relic of another
-// class's type fails to build.
-func wearable(item *core.Item, class proto.Class) bool {
-	switch item.RangedWeaponType {
-	case proto.RangedWeaponType_RangedWeaponTypeIdol, proto.RangedWeaponType_RangedWeaponTypeLibram,
-		proto.RangedWeaponType_RangedWeaponTypeTotem, proto.RangedWeaponType_RangedWeaponTypeSigil:
-		if !slices.Contains(core.ClassRangedWeaponTypeCapabilities[class], item.RangedWeaponType) {
-			return false
-		}
-	}
-	return true // TBC's items carry no class allowlist.
 }
 
 // What the source builds draw on: the database's items, one per id and by id, the professions they need, the
@@ -662,7 +649,7 @@ func sourceBuilds(db *proto.UIDatabase, specs []*specBuild) []*build {
 // The item the spec's class can wear in some slot.
 func (s *specBuild) usable(id int32) (*core.Item, bool) {
 	item := core.GetItemByID(id)
-	return item, item != nil && wearable(item, s.info.Class) && len(core.EligibleSlotsForItem(item)) > 0
+	return item, item != nil && item.UsableBy(s.info.Class) && len(core.EligibleSlotsForItem(item)) > 0
 }
 
 // The source configuration with the items on, each in its first free slot, with the profession it needs, or nil when

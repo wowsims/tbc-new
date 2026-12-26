@@ -1028,8 +1028,8 @@ dps_results: {
 dps_results: {
  key: "TestRogue-AllItems-ScrollsofBlindingLight-19343"
  value: {
-  dps: 1854.8202
-  tps: 921.84564
+  dps: 1821.86982
+  tps: 905.4693
  }
 }
 dps_results: {

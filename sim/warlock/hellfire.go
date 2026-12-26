@@ -57,7 +57,7 @@ func (warlock *Warlock) registerHellfire() *core.Spell {
 				}
 
 				dot.Spell.DealBatchedPeriodicDamage(sim)
-				warlock.RemoveHealth(sim, burn)
+				warlock.SpendHealth(sim, burn, dot.Spell.HealthMetrics(&warlock.Unit))
 			},
 		},
 

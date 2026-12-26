@@ -177,13 +177,12 @@ func (env *Environment) finalize(raidProto *proto.Raid, _ *proto.Encounter, raid
 	if !skipRotation {
 		for partyIdx, party := range env.Raid.Parties {
 			partyProto := raidProto.Parties[partyIdx]
-			for playerIdx, player := range party.Players {
-				if playerIdx >= len(partyProto.Players) {
-					// This happens for target dummies.
+			for _, player := range party.Players {
+				if _, isTargetDummy := player.(*TargetDummy); isTargetDummy {
 					continue
 				}
-				playerProto := partyProto.Players[playerIdx]
 				char := player.GetCharacter()
+				playerProto := partyProto.Players[char.PartyIndex]
 
 				for _, rotationTransformation := range char.rotationTransformations {
 					rotationTransformation(raidProto, playerProto.Rotation)

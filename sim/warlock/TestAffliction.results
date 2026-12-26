@@ -487,9 +487,9 @@ dps_results: {
 dps_results: {
  key: "TestAffliction-AllItems-EarringofSoulfulMeditation-30665"
  value: {
-  dps: 1883.36717
-  tps: 1108.31601
-  hps: 134.72818
+  dps: 1877.33176
+  tps: 1104.4353
+  hps: 133.98383
  }
 }
 dps_results: {
@@ -727,9 +727,9 @@ dps_results: {
 dps_results: {
  key: "TestAffliction-AllItems-Gri'lek'sCharmofValor-19952"
  value: {
-  dps: 1858.42848
-  tps: 1091.66106
-  hps: 132.47611
+  dps: 1853.14977
+  tps: 1088.40198
+  hps: 132.43151
  }
 }
 dps_results: {
@@ -751,9 +751,9 @@ dps_results: {
 dps_results: {
  key: "TestAffliction-AllItems-Hazza'rah'sCharmofHealing-19958"
  value: {
-  dps: 1870.40978
-  tps: 1099.09407
-  hps: 134.22855
+  dps: 1853.14977
+  tps: 1088.40198
+  hps: 132.43151
  }
 }
 dps_results: {
@@ -927,9 +927,9 @@ dps_results: {
 dps_results: {
  key: "TestAffliction-AllItems-MindQuickeningGem-19339"
  value: {
-  dps: 1888.15554
-  tps: 1116.52576
-  hps: 132.79229
+  dps: 1853.14977
+  tps: 1088.40198
+  hps: 132.43151
  }
 }
 dps_results: {
@@ -951,9 +951,9 @@ dps_results: {
 dps_results: {
  key: "TestAffliction-AllItems-NaturalAlignmentCrystal-19344"
  value: {
-  dps: 1878.47938
-  tps: 1104.99885
-  hps: 135.48561
+  dps: 1853.14977
+  tps: 1088.40198
+  hps: 132.43151
  }
 }
 dps_results: {
@@ -1127,9 +1127,9 @@ dps_results: {
 dps_results: {
  key: "TestAffliction-AllItems-ScrollsofBlindingLight-19343"
  value: {
-  dps: 1888.15554
-  tps: 1116.52576
-  hps: 132.79229
+  dps: 1853.14977
+  tps: 1088.40198
+  hps: 132.43151
  }
 }
 dps_results: {
@@ -1463,9 +1463,9 @@ dps_results: {
 dps_results: {
  key: "TestAffliction-AllItems-Wushoolay'sCharmofNature-19955"
  value: {
-  dps: 1870.40978
-  tps: 1099.09407
-  hps: 134.22855
+  dps: 1853.14977
+  tps: 1088.40198
+  hps: 132.43151
  }
 }
 dps_results: {

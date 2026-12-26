@@ -298,13 +298,11 @@ func TestPrepullSwapStaysOnIntoTheFight(t *testing.T) {
 			},
 		}, true, true, 1, true},
 		// A group line of another kind of action may take the group's turn ahead of the swap, so the warning cannot
-		// tell whether the swap runs and does not warn. Here Change Target takes the turn and the swap never runs.
+		// tell whether the swap runs and does not warn. Here Stoneform takes the turn and the swap never runs.
 		{"group with another action ahead of a swap away", &proto.APLRotation{
-			PrepullActions: []*proto.APLPrepullAction{groupRef("-5s", "target then away")},
-			Groups: []*proto.APLGroup{{Name: "target then away", Actions: []*proto.APLListItem{
-				{Action: &proto.APLAction{Action: &proto.APLAction_ChangeTarget{ChangeTarget: &proto.APLActionChangeTarget{
-					NewTarget: &proto.UnitReference{Type: proto.UnitReference_Target, Index: 0},
-				}}}},
+			PrepullActions: []*proto.APLPrepullAction{groupRef("-5s", "cast then away")},
+			Groups: []*proto.APLGroup{{Name: "cast then away", Actions: []*proto.APLListItem{
+				{Action: castStoneform()},
 				{Action: swapTo(proto.APLActionItemSwap_Swap1)},
 			}}},
 		}, false, false, 0, false},

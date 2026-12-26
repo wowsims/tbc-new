@@ -44,6 +44,14 @@ type RageBarOptions struct {
 
 func (unit *Unit) EnableRageBar(options RageBarOptions) {
 	rageFromDamageTakenMetrics := unit.NewRageMetrics(ActionID{OtherID: proto.OtherAction_OtherActionDamageTaken})
+	// Hits and a unit's periodic ticks alike convert at the attacker's level (EV-0006).
+	rageFromDamageTaken := func(_ *Aura, sim *Simulation, spell *Spell, result *SpellResult) {
+		if unit.GetCurrentPowerBar() != RageBar {
+			return
+		}
+		generatedRage := result.Damage * 2.5 / rageConversion(spell.Unit.Level)
+		unit.AddRage(sim, generatedRage, rageFromDamageTakenMetrics)
+	}
 
 	unit.SetCurrentPowerBar(RageBar)
 	unit.RegisterAura(Aura{
@@ -100,14 +108,8 @@ func (unit *Unit) EnableRageBar(options RageBarOptions) {
 			}
 			unit.AddRage(sim, generatedRage, metrics)
 		},
-		OnSpellHitTaken: func(aura *Aura, sim *Simulation, spell *Spell, result *SpellResult) {
-			if unit.GetCurrentPowerBar() != RageBar {
-				return
-			}
-			// Rage from damage taken converts at the attacker's level (EV-0006).
-			generatedRage := result.Damage * 2.5 / rageConversion(spell.Unit.Level)
-			unit.AddRage(sim, generatedRage, rageFromDamageTakenMetrics)
-		},
+		OnSpellHitTaken:       rageFromDamageTaken,
+		OnPeriodicDamageTaken: rageFromDamageTaken,
 	})
 
 	// Not a real spell, just holds metrics from rage gain threat.

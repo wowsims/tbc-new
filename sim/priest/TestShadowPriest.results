@@ -636,8 +636,8 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-AllItems-Gri'lek'sCharmofValor-19952"
  value: {
-  dps: 1691.21585
-  tps: 873.4174
+  dps: 1690.08787
+  tps: 872.86526
  }
 }
 dps_results: {
@@ -650,8 +650,8 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-AllItems-Hazza'rah'sCharmofDestruction-19957"
  value: {
-  dps: 1691.5945
-  tps: 873.60275
+  dps: 1690.08787
+  tps: 872.86526
  }
 }
 dps_results: {
@@ -790,8 +790,8 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-AllItems-MindQuickeningGem-19339"
  value: {
-  dps: 1709.20468
-  tps: 883.10583
+  dps: 1690.08787
+  tps: 872.86526
  }
 }
 dps_results: {
@@ -811,8 +811,8 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-AllItems-NaturalAlignmentCrystal-19344"
  value: {
-  dps: 1714.11691
-  tps: 884.89675
+  dps: 1690.08787
+  tps: 872.86526
  }
 }
 dps_results: {
@@ -958,8 +958,8 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-AllItems-ScrollsofBlindingLight-19343"
  value: {
-  dps: 1709.20468
-  tps: 883.10583
+  dps: 1690.08787
+  tps: 872.86526
  }
 }
 dps_results: {
@@ -1218,8 +1218,8 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-AllItems-Wushoolay'sCharmofNature-19955"
  value: {
-  dps: 1696.98712
-  tps: 876.30265
+  dps: 1690.08787
+  tps: 872.86526
  }
 }
 dps_results: {

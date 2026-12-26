@@ -4,15 +4,18 @@ import (
 	"time"
 
 	"github.com/wowsims/tbc/sim/core"
-	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
 // Dungeon Set 3 - Tank
+// The pieces state no class allowlist, so other classes can wear them. The bonuses do not apply to them.
 var ItemSetBoldArmor = core.NewItemSet(core.ItemSet{
 	Name: "Bold Armor",
 	Bonuses: map[int32]core.ApplySetBonus{
 		2: func(agent core.Agent, setBonusAura *core.Aura) {
+			if _, ok := agent.(WarriorAgent); !ok {
+				return
+			}
 			setBonusAura.
 				AttachSpellMod(core.SpellModConfig{
 					ClassMask: SpellMaskShouts,
@@ -22,11 +25,11 @@ var ItemSetBoldArmor = core.NewItemSet(core.ItemSet{
 				ExposeToAPL(37512)
 		},
 		4: func(agent core.Agent, setBonusAura *core.Aura) {
-			if agent.GetCharacter().Class != proto.Class_ClassWarrior {
+			warriorAgent, ok := agent.(WarriorAgent)
+			if !ok {
 				return
 			}
-
-			warrior := agent.(WarriorAgent).GetWarrior()
+			warrior := warriorAgent.GetWarrior()
 
 			setBonusAura.
 				ApplyOnGain(func(aura *core.Aura, sim *core.Simulation) {

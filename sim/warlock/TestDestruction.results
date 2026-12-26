@@ -480,8 +480,8 @@ dps_results: {
 dps_results: {
  key: "TestDestruction-AllItems-EarringofSoulfulMeditation-30665"
  value: {
-  dps: 2069.05543
-  tps: 1351.94781
+  dps: 2059.24895
+  tps: 1345.74315
  }
 }
 dps_results: {
@@ -713,8 +713,8 @@ dps_results: {
 dps_results: {
  key: "TestDestruction-AllItems-Gri'lek'sCharmofValor-19952"
  value: {
-  dps: 2042.9447
-  tps: 1335.09681
+  dps: 2032.57913
+  tps: 1328.6944
   hps: 0.53523
  }
 }
@@ -737,9 +737,9 @@ dps_results: {
 dps_results: {
  key: "TestDestruction-AllItems-Hazza'rah'sCharmofHealing-19958"
  value: {
-  dps: 2043.30994
-  tps: 1335.62174
-  hps: 2.67616
+  dps: 2032.57913
+  tps: 1328.6944
+  hps: 0.53523
  }
 }
 dps_results: {
@@ -911,8 +911,9 @@ dps_results: {
 dps_results: {
  key: "TestDestruction-AllItems-MindQuickeningGem-19339"
  value: {
-  dps: 2101.07293
-  tps: 1371.30083
+  dps: 2032.57913
+  tps: 1328.6944
+  hps: 0.53523
  }
 }
 dps_results: {
@@ -934,8 +935,9 @@ dps_results: {
 dps_results: {
  key: "TestDestruction-AllItems-NaturalAlignmentCrystal-19344"
  value: {
-  dps: 2074.90036
-  tps: 1355.44778
+  dps: 2032.57913
+  tps: 1328.6944
+  hps: 0.53523
  }
 }
 dps_results: {
@@ -1107,8 +1109,9 @@ dps_results: {
 dps_results: {
  key: "TestDestruction-AllItems-ScrollsofBlindingLight-19343"
  value: {
-  dps: 2101.07293
-  tps: 1371.30083
+  dps: 2032.57913
+  tps: 1328.6944
+  hps: 0.53523
  }
 }
 dps_results: {
@@ -1432,9 +1435,9 @@ dps_results: {
 dps_results: {
  key: "TestDestruction-AllItems-Wushoolay'sCharmofNature-19955"
  value: {
-  dps: 2043.30994
-  tps: 1335.62174
-  hps: 2.67616
+  dps: 2032.57913
+  tps: 1328.6944
+  hps: 0.53523
  }
 }
 dps_results: {

@@ -158,7 +158,8 @@ Run the test as `wowsims-testing` says, then delete it.
   and the mana tick grid starts from there (`sim/core/mana.go`).
 - **`GCD Is Ready` is true from 400 ms before the GCD ends** (`APLValueGCDIsReady`), so a line gated on it fires on
   every look in that window.
-- **Change Target is ready once per instant** (`APLActionChangeTarget.IsReady`). Gate it on what the new target needs.
+- **Change Target is ready once per instant, and never for the unit already targeted** (`APLActionChangeTarget.IsReady`).
+  Inside a sequence such a step is ready and does nothing. Gate it on what the new target needs.
 - **`Is Execute Phase` takes a target**, the current target when none is set, and knows 20% and 35% only. An enemy has
   no health bar, so `Current Health` on one warns and does not resolve. Fights are time-based
   (`wowsims-core-mechanics` §Targets).

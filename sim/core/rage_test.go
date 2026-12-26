@@ -225,12 +225,17 @@ func TestRageFromDamageTakenUsesAttackerLevel(t *testing.T) {
 			attacker.Level = test.attackerLevel
 
 			result := &SpellResult{Target: &fw.Unit, Outcome: OutcomeHit, Damage: damage}
-			rageBefore := fw.CurrentRage()
-			fw.Unit.OnSpellHitTaken(sim, &Spell{Unit: attacker}, result)
-			gained := fw.CurrentRage() - rageBefore
+			for kind, take := range map[string]func(*Simulation, *Spell, *SpellResult){
+				"a hit":           fw.Unit.OnSpellHitTaken,
+				"a periodic tick": fw.Unit.OnPeriodicDamageTaken,
+			} {
+				rageBefore := fw.CurrentRage()
+				take(sim, &Spell{Unit: attacker}, result)
+				gained := fw.CurrentRage() - rageBefore
 
-			if !WithinToleranceFloat64(test.wantRage, gained, 0.001) {
-				t.Fatalf("Rage from %0.0f damage taken: Expected: %0.3f, Actual: %0.3f", damage, test.wantRage, gained)
+				if !WithinToleranceFloat64(test.wantRage, gained, 0.001) {
+					t.Errorf("Rage from %0.0f damage taken by %s: Expected: %0.3f, Actual: %0.3f", damage, kind, test.wantRage, gained)
+				}
 			}
 		})
 	}

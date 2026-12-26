@@ -528,8 +528,8 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-AllItems-EarringofSoulfulMeditation-30665"
  value: {
-  dps: 1865.25283
-  tps: 945.88205
+  dps: 1864.06791
+  tps: 945.30144
   dtps: 12.24934
  }
 }
@@ -848,9 +848,9 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-AllItems-Hazza'rah'sCharmofHealing-19958"
  value: {
-  dps: 1891.35279
-  tps: 959.23601
-  dtps: 13.0254
+  dps: 1861.16491
+  tps: 943.87897
+  dtps: 12.24934
  }
 }
 dps_results: {
@@ -1136,9 +1136,9 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-AllItems-MindQuickeningGem-19339"
  value: {
-  dps: 1867.53206
-  tps: 946.85671
-  dtps: 12.0629
+  dps: 1861.16491
+  tps: 943.87897
+  dtps: 12.24934
  }
 }
 dps_results: {
@@ -1160,8 +1160,8 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-AllItems-NaturalAlignmentCrystal-19344"
  value: {
-  dps: 1866.00181
-  tps: 946.24905
+  dps: 1861.16491
+  tps: 943.87897
   dtps: 12.24934
  }
 }
@@ -1697,9 +1697,9 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-AllItems-Wushoolay'sCharmofNature-19955"
  value: {
-  dps: 1891.35279
-  tps: 959.23601
-  dtps: 13.0254
+  dps: 1861.16491
+  tps: 943.87897
+  dtps: 12.24934
  }
 }
 dps_results: {

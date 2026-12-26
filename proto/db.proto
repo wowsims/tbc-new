@@ -52,6 +52,8 @@ message SimItem {
 
 	int32 limit_category = 16;
 	bool unique = 17;
+
+	repeated Class class_allowlist = 18; // Empty means every class may use the item.
 }
 
 message Consumable {

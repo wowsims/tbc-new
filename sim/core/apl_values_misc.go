@@ -7,6 +7,9 @@ import (
 	"github.com/wowsims/tbc/sim/core/proto"
 )
 
+// An empty base spell means none. With no base spell, aligning to the encounter end casts early only
+// when a later use still gets at least half its buff (remaining > CD + buff/2) or the buff runs to the
+// end. The cooldown is FullCooldown, which for a potion includes its shared potion cooldown.
 type APLValueMultipleCdUsages struct {
 	DefaultAPLValueImpl
 	unit *Unit
@@ -64,26 +67,28 @@ func (value *APLValueMultipleCdUsages) Type() proto.APLValueType {
 	return proto.APLValueType_ValueTypeBool
 }
 func (value *APLValueMultipleCdUsages) GetBool(sim *Simulation) bool {
+	baseSpell := value.baseSpell
+	hasBaseSpell := baseSpell != nil && baseSpell.RelatedSelfBuff != nil
+	if !hasBaseSpell && !value.alignCdEnd {
+		return true
+	}
+
 	totalTime := sim.Duration
 	remainingTime := sim.GetRemainingDuration()
-	castOffset := value.offset.GetDuration(sim)
 
 	targetSpell := value.targetSpell
 	targetSpellCD := targetSpell.FullCooldown()
 	targetSpellDuration := value.targetSpell.RelatedSelfBuff.Duration
-	targetSpellEffectiveTime := targetSpellCD + targetSpellDuration
-
-	maxUses := 1 + int(float64(totalTime)/float64(targetSpellCD))
 	canGetFullDurationAtEncounterEnd := remainingTime <= targetSpellDuration
-	canGetSecondUptimeWithinRemainingTime := remainingTime >= targetSpellEffectiveTime
 
-	baseSpell := value.baseSpell
-	if baseSpell == nil || baseSpell.RelatedSelfBuff == nil {
-		if value.alignCdEnd {
-			return canGetFullDurationAtEncounterEnd || canGetSecondUptimeWithinRemainingTime
-		}
-		return true
+	if !hasBaseSpell {
+		return canGetFullDurationAtEncounterEnd || remainingTime > targetSpellCD+targetSpellDuration/2
 	}
+
+	castOffset := value.offset.GetDuration(sim)
+	targetSpellEffectiveTime := targetSpellCD + targetSpellDuration
+	maxUses := 1 + int(float64(totalTime)/float64(targetSpellCD))
+	canGetSecondUptimeWithinRemainingTime := remainingTime >= targetSpellEffectiveTime
 
 	baseSpellAura := baseSpell.RelatedSelfBuff
 	baseSpellIsReady := baseSpell.CD.IsReady(sim)

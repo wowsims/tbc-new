@@ -202,8 +202,8 @@ var ItemSetGronnstalkersArmor = core.NewItemSet(core.ItemSet{
 	},
 })
 
-// The bows and the mail shoulders below can be equipped by other classes, whose agents are not
-// HunterAgents. Their hunter-specific effects simply do not apply to them.
+// The bows and the mail shoulders below, and the Cryptstalker and Beast Lord sets, state no class allowlist,
+// so other classes, whose agents are not HunterAgents, can wear them. Their hunter-specific effects do not apply to them.
 func hunterFromAgent(agent core.Agent) (*Hunter, bool) {
 	hunterAgent, ok := agent.(HunterAgent)
 	if !ok {

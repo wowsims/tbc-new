@@ -43,7 +43,7 @@ func (priest *Priest) registerShadowWordDeathSpell(rank shared.SpellData, cdTime
 			spell.DealDamage(sim, result)
 
 			// Set to always remove for purpose of sim
-			priest.RemoveHealth(sim, result.Damage)
+			priest.SpendHealth(sim, result.Damage, spell.HealthMetrics(&priest.Unit))
 		},
 	})
 }
