@@ -47,7 +47,7 @@ character_stats_results: {
   final_stats: 12.25
   final_stats: 16.64922
   final_stats: 39.86786
-  final_stats: 0
+  final_stats: 5
   final_stats: 0
   final_stats: 0
  }
@@ -64,13 +64,6 @@ dps_results: {
  value: {
   dps: 1677.7586
   tps: 964.53151
- }
-}
-dps_results: {
- key: "TestElemental-AllItems-AdamantiteScope-2722"
- value: {
-  dps: 1761.05988
-  tps: 967.46994
  }
 }
 dps_results: {
@@ -515,13 +508,6 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestElemental-AllItems-Enchant2HWeapon-GreaterImpact-963"
- value: {
-  dps: 1729.50817
-  tps: 949.6927
- }
-}
-dps_results: {
  key: "TestElemental-AllItems-EnchantBoots-Cat'sSwiftness-2939"
  value: {
   dps: 1761.05988
@@ -820,13 +806,6 @@ dps_results: {
  value: {
   dps: 1677.7586
   tps: 964.53151
- }
-}
-dps_results: {
- key: "TestElemental-AllItems-KhoriumScope-2723"
- value: {
-  dps: 1761.05988
-  tps: 967.46994
  }
 }
 dps_results: {
