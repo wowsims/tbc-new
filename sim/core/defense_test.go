@@ -26,3 +26,14 @@ func TestDefenseCountsWholePoints(t *testing.T) {
 		}
 	}
 }
+
+// A level 73 boss misses with 4.4%, and with 0.04% more for each point. 2654 boss swings on tanks of known gear in the logs
+// fit 0.0375% per point (95% range 0.02 to 0.055).
+func TestDefenseMakesEnemiesMiss(t *testing.T) {
+	tank := &Unit{}
+	table := &AttackTable{BaseMissChance: 0.044}
+	tank.stats[stats.DefenseRating] = 331 // 139 points, 489 defense skill
+	if got, want := tank.GetTotalChanceToBeMissedAsDefender(table), 0.044+139*0.0004; math.Abs(got-want) > 1e-9 {
+		t.Errorf("an enemy misses with a chance of %.4f, want %.4f", got, want)
+	}
+}
