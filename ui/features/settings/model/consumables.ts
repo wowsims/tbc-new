@@ -20,7 +20,6 @@ import {
 	ownConsumableStats,
 	relevantConsumableOptions,
 } from '@sim/settings/consumables';
-import { orderedExtraIds } from '@sim/settings/migrate_consumes';
 import { type ImbueField, shamanImbue } from '@sim/settings/shaman_imbue';
 import { memoLast } from '@sim/utils/misc';
 
@@ -214,7 +213,7 @@ const makeExtraToggle = (db: Database, consumable: Consumable, relevant: Relevan
 		setValue: (player, newValue) => {
 			const consumes = player.getConsumes();
 			const others = consumes.extraIds.filter(id => !(newValue ? replaces(id) : id === consumable.id));
-			player.setConsumes({ ...consumes, extraIds: newValue ? orderedExtraIds([...others, consumable.id]) : others });
+			player.setConsumes({ ...consumes, extraIds: newValue ? [...others, consumable.id] : others });
 		},
 	};
 };

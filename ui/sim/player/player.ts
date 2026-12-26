@@ -63,7 +63,7 @@ import { Raid } from '../raid/raid';
 import { usableOnUseIds } from '../settings/consumables';
 import { isEnchantRelevantFor } from '../settings/enchant_relevance';
 import { ItemSwapSettings } from '../settings/item_swap_settings';
-import { migrateConsumes } from '../settings/migrate_consumes';
+import { migrateConsumes, orderedExtraIds } from '../settings/migrate_consumes';
 import { shamanImbue } from '../settings/shaman_imbue';
 import { Sim, type StatWeightsOptions } from '../sim';
 import { batch } from '../state/batch';
@@ -751,7 +751,9 @@ export class Player<SpecType extends Spec> {
 
 	/** Matches each hand's imbue to the weapon already in that hand, so the gear and the swap gear go in before the consumes. */
 	setConsumes(newConsumes: ConsumesSpec) {
-		const adjustedConsumes = this.itemSwapSettings.getGear().adjustSwapImbues(this.getGear().adjustImbues(newConsumes));
+		const adjustedConsumes = this.itemSwapSettings
+			.getGear()
+			.adjustSwapImbues(this.getGear().adjustImbues({ ...newConsumes, extraIds: orderedExtraIds(newConsumes.extraIds) }));
 		if (ConsumesSpec.equals(this.slice().consumables, adjustedConsumes)) return;
 
 		// Make a defensive copy

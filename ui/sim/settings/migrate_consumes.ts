@@ -32,10 +32,13 @@ const DROPPED_POTIONS = [20002, 20004, 22826, 22836, 22871, 30793, 32840, 32844,
 // The scrolls, the sappers and the race's and profession's herbs in the order migrateConsumes and the presets list them.
 const EXTRA_ORDER = [27498, 27503, 27499, 27501, 27500, 23827, 10646, 22710, 5206];
 
-/** The extra ids in the one order they are kept in, whatever order they were picked in, so equal picks compare as equal. */
+/**
+ * The extra ids in the one order the player keeps them in, so equal picks compare as equal. Of two ranks of one scroll the
+ * sim applies the first, which is the higher.
+ */
 export const orderedExtraIds = (ids: ReadonlyArray<number>): Array<number> => {
 	const place = (id: number) => (EXTRA_ORDER.includes(id) ? EXTRA_ORDER.indexOf(id) : EXTRA_ORDER.length);
-	return [...ids].sort((a, b) => place(a) - place(b) || a - b);
+	return [...ids].sort((a, b) => place(a) - place(b) || b - a);
 };
 
 /**
