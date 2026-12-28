@@ -405,10 +405,6 @@ func (swap *ItemSwap) swapItem(sim *Simulation, slot proto.ItemSlot, isPrepull b
 
 	swap.unEquippedItems[slot] = oldItem
 
-	if isPrepull {
-		return
-	}
-
 	character := swap.character
 
 	switch slot {
@@ -431,7 +427,14 @@ func (swap *ItemSwap) swapItem(sim *Simulation, slot proto.ItemSlot, isPrepull b
 			weapon := character.WeaponFromOffHand()
 			character.AutoAttacks.SetOH(weapon)
 			character.AutoAttacks.IsDualWielding = weapon.SwingSpeed != 0
-			if !isReset {
+			if isPrepull {
+				// The pull starts the swings. An off hand weapon opens as one held from the start does.
+				if character.AutoAttacks.IsDualWielding {
+					character.AutoAttacks.resetOffHandSwing()
+				} else {
+					character.AutoAttacks.SetOffhandSwingAt(NeverExpires)
+				}
+			} else if !isReset {
 				character.AutoAttacks.EnableMeleeSwing(sim)
 			}
 			character.PseudoStats.CanBlock = character.OffHand().WeaponType == proto.WeaponType_WeaponTypeShield

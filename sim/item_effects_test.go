@@ -30,7 +30,9 @@ func newGearFight(player *proto.Player, gear, swap slotItems) (*core.Simulation,
 	}
 	player.Equipment = &proto.EquipmentSpec{Items: specs(gear)}
 	player.EnableItemSwap, player.ItemSwap = swap != nil, &proto.ItemSwap{Items: specs(swap)}
-	player.Rotation = &proto.APLRotation{Type: proto.APLRotation_TypeAPL}
+	if player.Rotation == nil {
+		player.Rotation = &proto.APLRotation{Type: proto.APLRotation_TypeAPL}
+	}
 
 	sim := core.NewSim(&proto.RaidSimRequest{
 		Raid:       core.SinglePlayerRaidProto(player, nil, nil, nil),
