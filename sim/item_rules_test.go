@@ -214,3 +214,22 @@ func TestLightbringerBattlegearHearsSealOfBlood(t *testing.T) {
 		t.Errorf("%d of 1,000 hits grant mana, want about 200", gains)
 	}
 }
+
+// Skycall Totem hears the overloads of Lightning Bolt too.
+func TestSkycallTotemHearsOverloads(t *testing.T) {
+	const skycallTotem, lightningBolt = 33506, 25449
+	sim, character := newGearFight(shamanPlayer(), slotItems{rangedSlot: {Id: skycallTotem}}, nil)
+	overload := spellWith(character, func(spell *core.Spell) bool {
+		return spell.ActionID.SpellID == lightningBolt && spell.Flags.Matches(core.SpellFlagProc)
+	})
+	if starts := buffStarts(sim, character, character.GetAura("Energized"), overload, landedHit); starts < 80 || starts > 230 {
+		t.Errorf("%d of 1,000 overloads start the buff, want about 150", starts)
+	}
+}
+
+func shamanPlayer() *proto.Player {
+	return &proto.Player{
+		Class: proto.Class_ClassShaman, Race: proto.Race_RaceTroll, TalentsString: "55003105100213351051--05105301005",
+		Spec: &proto.Player_ElementalShaman{ElementalShaman: &proto.ElementalShaman{Options: &proto.ElementalShaman_Options{ClassOptions: &proto.ShamanOptions{}}}},
+	}
+}

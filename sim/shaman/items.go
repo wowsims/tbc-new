@@ -29,12 +29,13 @@ func init() {
 
 		aura := character.NewTemporaryStatsAura("Energized", core.ActionID{SpellID: 43751}, stats.Stats{stats.SpellHasteRating: 100}, time.Second*10)
 		procAura := character.MakeProcTriggerAura(core.ProcTrigger{
-			Name:           "Skycall Totem",
-			ActionID:       core.ActionID{ItemID: 33506},
-			Callback:       core.CallbackOnSpellHitDealt,
-			Outcome:        core.OutcomeLanded,
-			ClassSpellMask: SpellMaskLightningBolt | SpellMaskLightningBoltOverload,
-			ProcChance:     0.15,
+			Name:             "Skycall Totem",
+			ActionID:         core.ActionID{ItemID: 33506},
+			Callback:         core.CallbackOnSpellHitDealt,
+			Outcome:          core.OutcomeLanded,
+			CanProcFromProcs: true, // 43750 carries the bit, so it hears overloads.
+			ClassSpellMask:   SpellMaskLightningBolt | SpellMaskLightningBoltOverload,
+			ProcChance:       0.15,
 			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 				aura.Activate(sim)
 			},
