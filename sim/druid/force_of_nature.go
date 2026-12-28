@@ -29,7 +29,7 @@ func (druid *Druid) registerForceOfNatureCD() {
 		ClassSpellMask: DruidSpellForceOfNature,
 		Flags:          core.SpellFlagAPL,
 		ManaCost: core.ManaCostOptions{
-			BaseCostPercent: 0.12,
+			BaseCostPercent: 12,
 		},
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
