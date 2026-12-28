@@ -608,8 +608,8 @@ dps_results: {
 dps_results: {
  key: "TestRogue-AllItems-Gladiator'sVestments"
  value: {
-  dps: 1719.77532
-  tps: 854.72834
+  dps: 1721.40401
+  tps: 855.53779
  }
 }
 dps_results: {
