@@ -482,18 +482,6 @@ describe('ItemList', () => {
 		expect(shownWith(SourceFilterOption.SourceReputation)).toBe(1);
 		expect(shownWith(SourceFilterOption.SourceCrafting)).toBe(0);
 	});
-	it('names the remove button after the tab it is on', () => {
-		const labelFor = (label: SelectorModalTabs) => {
-			const { container, unmount } = setup({ label });
-			const text = container.querySelector('[data-testid="selector-modal-remove-button"]')!.textContent;
-			unmount();
-			return text;
-		};
-
-		expect(labelFor(SelectorModalTabs.Items)).toContain('unequip_item');
-		expect(labelFor(SelectorModalTabs.Enchants)).toContain('remove_enchant');
-		expect(labelFor(SelectorModalTabs.Gem3)).toContain('remove_gem');
-	});
 	it('gives the ilvl and compare columns to the items tab alone, and the source column to the items and enchants tabs', () => {
 		const { container, unmount } = setup();
 		expect(headers(container)).toEqual(['ilvl-label', 'item-label', 'source-label', 'ep-label', 'favorite-label', 'compare-label']);

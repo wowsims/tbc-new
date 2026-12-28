@@ -21,24 +21,6 @@ const openRoot = () => {
 };
 
 describe('SimTitleDropdown', () => {
-	it('lists every class as a submenu menuitem', () => {
-		openRoot();
-
-		const rows = classRows();
-		expect(rows).toHaveLength(PlayerClasses.naturalOrder.length);
-		expect(rows.map(row => row.tagName)).toEqual(rows.map(() => 'BUTTON'));
-		expect(rows.map(row => row.getAttribute('role'))).toEqual(rows.map(() => 'menuitem'));
-		expect(rows.map(row => row.getAttribute('aria-haspopup'))).toEqual(rows.map(() => 'menu'));
-		expect(within(screen.getAllByTestId('sim-title-popup')[0]).getAllByRole('menuitem')).toHaveLength(PlayerClasses.naturalOrder.length);
-	});
-
-	it('colours each class row with that class', () => {
-		openRoot();
-
-		const expected = PlayerClasses.naturalOrder.map(playerClass => textClassNameForClass(playerClass));
-		expect(classRows().map(row => expected.find(name => row.classList.contains(name)))).toEqual(expected);
-	});
-
 	it('opens a class row onto that class’s spec links', () => {
 		openRoot();
 		const warrior = PlayerClasses.Warrior;

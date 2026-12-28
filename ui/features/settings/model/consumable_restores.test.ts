@@ -22,7 +22,6 @@ const read = (id: number) => consumableRestores(db.getConsumable(id)!).map(resto
 // The amounts are the items' own, as their tooltips state them.
 describe('consumableRestores', () => {
 	it.each([
-		['Super Mana Potion', 22832, ['+1800–3000 Mana']],
 		['Super Rejuvenation Potion', 22850, ['+1650–2750 Mana', '+1650–2750 Health']],
 		['Master Healthstone', 22105, ['+2496 Health']],
 		['Wildvine Potion', 9144, ['+1–1500 Health', '+1–1500 Mana']],

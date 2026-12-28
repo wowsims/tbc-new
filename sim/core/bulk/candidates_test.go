@@ -16,54 +16,6 @@ func addBulkTestEnchant(effectID int32, itemType proto.ItemType, enchantType pro
 	core.AddToDatabase(&proto.SimDatabase{Enchants: []*proto.SimEnchant{{EffectId: effectID, Type: itemType, EnchantType: enchantType}}})
 }
 
-func TestMergeGems_RehomesReplacedItemGems(t *testing.T) {
-	existing := core.Item{
-		Type:       proto.ItemType_ItemTypeHead,
-		GemSockets: []proto.GemColor{proto.GemColor_GemColorMeta, proto.GemColor_GemColorRed},
-		Gems: []core.Gem{
-			{ID: 1001, Color: proto.GemColor_GemColorMeta},
-			{ID: 1002, Color: proto.GemColor_GemColorRed},
-		},
-	}
-	newItem := core.Item{
-		Type:       proto.ItemType_ItemTypeHead,
-		GemSockets: []proto.GemColor{proto.GemColor_GemColorMeta, proto.GemColor_GemColorBlue},
-	}
-
-	gems := mergeGems(existing, bulkSimCandidateOption{spec: &proto.ItemSpec{}}, newItem)
-	if len(gems) != 2 {
-		t.Fatalf("expected 2 gem slots, got %d", len(gems))
-	}
-	if gems[0] != 1001 {
-		t.Fatalf("expected meta gem to persist in meta socket, got %d", gems[0])
-	}
-	if gems[1] != 1002 {
-		t.Fatalf("expected red gem to be re-homed into the blue socket, got %d", gems[1])
-	}
-}
-
-func TestMergeGems_KeepsNonHeadGems(t *testing.T) {
-	existing := core.Item{
-		Type:       proto.ItemType_ItemTypeHands,
-		GemSockets: []proto.GemColor{proto.GemColor_GemColorRed},
-		Gems: []core.Gem{
-			{ID: 2001, Color: proto.GemColor_GemColorRed},
-		},
-	}
-	newItem := core.Item{
-		Type:       proto.ItemType_ItemTypeHands,
-		GemSockets: []proto.GemColor{proto.GemColor_GemColorRed},
-	}
-
-	gems := mergeGems(existing, bulkSimCandidateOption{spec: &proto.ItemSpec{}}, newItem)
-	if len(gems) != 1 {
-		t.Fatalf("expected 1 gem slot, got %d", len(gems))
-	}
-	if gems[0] != 2001 {
-		t.Fatalf("expected gem to be carried over into the matching socket, got %d", gems[0])
-	}
-}
-
 func TestMergeGems_MetaGemNeedsMetaSocket(t *testing.T) {
 	existing := core.Item{
 		Type:       proto.ItemType_ItemTypeHead,

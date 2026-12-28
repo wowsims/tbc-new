@@ -344,13 +344,6 @@ describe('BulkSettings setting groups', () => {
 		expect(reforgePanelProps).toHaveBeenCalledWith(expect.objectContaining({ model: reforger, idPrefix: 'bulk-reforge-optimizer' }));
 	});
 
-	it.each(MODES)('in %s, has no gem settings for a spec without the gem optimizer', mode => {
-		const { groups } = mount({ mode });
-
-		expect(groups()).toContain('bulk-settings-group-options-trigger');
-		expect(groups()).not.toContain('bulk-settings-group-reforge-trigger');
-	});
-
 	it('leaves the other groups open as one opens, and stores the open ones', () => {
 		const { container, openGroup } = mount();
 

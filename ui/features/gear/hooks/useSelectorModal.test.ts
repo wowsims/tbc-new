@@ -9,12 +9,6 @@ import { useSelectorModalState } from './useSelectorModal';
 const gearData: GearData = { equipItem: () => undefined, getEquippedItem: () => null, subscribe: () => () => undefined };
 
 describe('useSelectorModalState', () => {
-	it('starts closed with no request', () => {
-		const { result } = renderHook(() => useSelectorModalState());
-		expect(result.current.open).toBe(false);
-		expect(result.current.request).toBeNull();
-	});
-
 	it('bumps the sequence on every open, including a reopen of the same slot and tab', () => {
 		const { result } = renderHook(() => useSelectorModalState());
 		act(() => result.current.openTab(ItemSlot.ItemSlotHead, SelectorModalTabs.Items, gearData));

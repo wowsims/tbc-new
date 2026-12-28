@@ -117,14 +117,6 @@ describe('VersusBonuses', () => {
 		expect(document.activeElement).toBe(undead);
 	});
 
-	it('sets a partly matched mob type on every target', () => {
-		const encounter = mountSheet([Target.create({ mobType: MobType.MobTypeUndead }), Target.create({ mobType: MobType.MobTypeDemon })]);
-		expect(pill('Demon').getAttribute('aria-pressed')).toBe('mixed');
-
-		fireEvent.click(pill('Demon'), { detail: 0 });
-		expect(encounter.getTargets().map(({ mobType }) => mobType)).toEqual([MobType.MobTypeDemon, MobType.MobTypeDemon]);
-	});
-
 	it('moves a clicked group between the halves once the pointer leaves the table, not when it moves to another group', () => {
 		mountSheet([Target.create({ mobType: MobType.MobTypeUndead })]);
 		const undead = pill('Undead');

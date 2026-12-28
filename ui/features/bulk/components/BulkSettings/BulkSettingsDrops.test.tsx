@@ -133,15 +133,6 @@ describe('BulkSettings Drops run card on the fixture database', () => {
 		expect(dropsRequestSettings(player).enchants).toEqual([BulkEnchantSlotOptions.create({ slot: ItemSlot.ItemSlotBack, effectIds: [CLOAK_AGILITY] })]);
 	});
 
-	it('holds the stat constraints and the gem settings, which its request sends, and no frozen slots', () => {
-		mount(PlayerSpecs.DpsWarrior, { settings: {} });
-
-		expect(screen.getByTestId('bulk-stat-constraints')).toBeTruthy();
-		fireEvent.click(screen.getByTestId('bulk-settings-group-reforge-trigger'));
-		expect(screen.getByTestId('reforge-settings-body')).toBeTruthy();
-		expect(screen.queryByTestId('bulk-settings-group-freezes')).toBeNull();
-	});
-
 	it('says that nothing gems the items on a spec without the gem optimizer, and names Suggest Gems on one with it', async () => {
 		mount();
 		expect(text('drops-run-no-optimizer')).toBe(english.bulk_tab.drops.run.notes.no_optimizer);

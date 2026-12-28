@@ -1,3 +1,0 @@
-file default.apl.json 6bc1eb69c74f3a5d
-preset Default 6bc1eb69c74f3a5d
-auto 6bc1eb69c74f3a5d

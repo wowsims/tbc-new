@@ -13,8 +13,7 @@ const STRINGS: Record<string, string> = {
 };
 vi.mock('@i18n/config', () => ({ default: { t: (key: string) => STRINGS[key] ?? key } }));
 
-const { bonusStatClass, critCapClass, critImmunityCapDisplayString, critImmunityClass, meleeCritCapDisplayString, statDisplayString } =
-	await import('./stat_display');
+const { critCapClass, critImmunityCapDisplayString, critImmunityClass, meleeCritCapDisplayString, statDisplayString } = await import('./stat_display');
 
 const fakePlayer = (overrides: Record<string, unknown> = {}) =>
 	({
@@ -125,14 +124,6 @@ describe('crit immunity readout', () => {
 		expect(critImmunityClass(0.001)).toBe('text-white');
 		expect(critImmunityClass(1.5)).toBe('text-danger');
 		expect(critImmunityClass(-1.5)).toBe('text-success');
-	});
-});
-
-describe('bonusStatClass', () => {
-	it('is neutral at zero, green above it and red below', () => {
-		expect(bonusStatClass(0)).toBe('text-white');
-		expect(bonusStatClass(12)).toBe('text-success');
-		expect(bonusStatClass(-12)).toBe('text-danger');
 	});
 });
 

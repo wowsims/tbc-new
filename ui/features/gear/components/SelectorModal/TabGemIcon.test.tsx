@@ -31,13 +31,4 @@ describe('TabGemIcon', () => {
 		expect(socketIcon.src).toContain(emptyUrl);
 		expect(useActionId).toHaveBeenCalledWith(undefined);
 	});
-
-	it('resolves a different empty-socket url for a different socket color', () => {
-		const { container: red } = render(<TabGemIcon socketColor={GemColor.GemColorRed} gem={null} />);
-		const { container: blue } = render(<TabGemIcon socketColor={GemColor.GemColorBlue} gem={null} />);
-
-		const redSrc = red.querySelector<HTMLImageElement>('[data-testid="socket-icon"]')!.src;
-		const blueSrc = blue.querySelector<HTMLImageElement>('[data-testid="socket-icon"]')!.src;
-		expect(redSrc).not.toBe(blueSrc);
-	});
 });

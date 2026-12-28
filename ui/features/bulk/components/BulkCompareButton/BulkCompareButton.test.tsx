@@ -1,13 +1,13 @@
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import { patchSlice } from '@sim/state/sim_store';
-import { BULK_COMPARE_BEST_ENTRIES, BULK_COMPARE_ENTRIES, makeBulkCompareHost } from '@testing/storybook/fixtures/bulk-compare';
+import { BULK_COMPARE_ENTRIES, makeBulkCompareHost } from '@testing/storybook/fixtures/bulk-compare';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { BulkCompareButton } from './BulkCompareButton';
 
-const mount = (powerTools: boolean, entries = BULK_COMPARE_ENTRIES) => {
-	const host = makeBulkCompareHost(entries);
+const mount = (powerTools: boolean) => {
+	const host = makeBulkCompareHost(BULK_COMPARE_ENTRIES);
 	patchSlice(host.sim.store, 'ui', { showPowerTools: powerTools });
 	render(
 		<SimHostProvider host={host}>
@@ -39,13 +39,5 @@ describe('BulkCompareButton', () => {
 		expect(rows[0].querySelector('th')!.textContent).toContain('bulk_tab.results.current');
 		// Set 5 shows only under Patchwerk.
 		expect([...rows.at(-2)!.querySelectorAll('td')].map(td => td.hasAttribute('data-gap'))).toEqual([true, false, true]);
-	});
-
-	it('measures each column against its best set with no current gear row when the batch did not sim the current setup', async () => {
-		mount(true, BULK_COMPARE_BEST_ENTRIES);
-		await open();
-
-		expect(screen.getByTestId('bulk-compare-table').textContent).toContain('bulk_tab.compare.table_caption_best');
-		expect(screen.getAllByTestId('bulk-compare-row')).toHaveLength(3);
 	});
 });

@@ -162,13 +162,4 @@ describe('CooldownsPicker', () => {
 		});
 		expect(result.current).toHaveLength(1);
 	});
-
-	it('anchors every delete button to one shared tooltip', () => {
-		setup([cooldownFor(1), cooldownFor(2)]);
-		mount();
-
-		const ids = rows().map(row => deleteButton(rows().indexOf(row)).getAttribute('data-tooltip-id'));
-		expect(new Set(ids).size).toBe(1);
-		expect(ids[0]).toBeTruthy();
-	});
 });

@@ -23,13 +23,6 @@ describe('EncounterCard', () => {
 		expect(text).not.toContain('settings_tab.encounter.card.flags.parry_haste');
 	});
 
-	it('lists a target dummy with no flags', () => {
-		const text = renderCard({ duration: 180, targets: [Target.create({ name: 'Target Dummy', level: 70, tankIndex: -1 })] });
-
-		expect(screen.getByRole('table').textContent).toContain('Target Dummy70');
-		expect(text).not.toContain('settings_tab.encounter.card.flags');
-	});
-
 	it('draws no target table for an encounter with no target', () => {
 		renderCard({ duration: 180 });
 

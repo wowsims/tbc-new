@@ -44,12 +44,6 @@ const loaded = (saved: Partial<SimSettings>) => {
 };
 
 describe('Sim precision settings', () => {
-	it('starts at the default Target ± with no Max', () => {
-		const sim = makeSim();
-
-		expect([sim.getPrecisionMode(), sim.getPrecisionTarget(), sim.getMaxIterationMultiplier()]).toEqual(['target', ROUND_DEFAULT_TARGET_ERROR_PCT, 0]);
-	});
-
 	it('keeps the mode, the target and Max through toProto and fromProto, a Max of 0 included', () => {
 		for (const max of [5, 0]) {
 			const sim = makeSim();

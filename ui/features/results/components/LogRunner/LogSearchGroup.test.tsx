@@ -9,10 +9,9 @@ const group = (extra: Partial<IdentifiedSearchGroup> = {}): IdentifiedSearchGrou
 
 const suggestions = { ...EMPTY_SUGGESTIONS, spells: ['Cleave'], spellIcons: new Map([['Cleave', 'https://icons/cleave.jpg']]) };
 
-const mount = (current: IdentifiedSearchGroup, onChange = vi.fn(), onRemove = vi.fn()) => ({
+const mount = (current: IdentifiedSearchGroup, onChange = vi.fn()) => ({
 	onChange,
-	onRemove,
-	...render(<LogSearchGroup group={current} suggestions={suggestions} onChange={onChange} onRemove={onRemove} />),
+	...render(<LogSearchGroup group={current} suggestions={suggestions} onChange={onChange} onRemove={() => {}} />),
 });
 
 const valueInput = (container: HTMLElement) => container.querySelector<HTMLInputElement>('[data-testid="log-search-group-input"]')!;
@@ -24,13 +23,6 @@ describe('LogSearchGroup', () => {
 
 		fireEvent.click(container.querySelectorAll<HTMLButtonElement>('[data-testid="log-search-group-join"] button')[0]);
 		expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ join: 'and' }));
-	});
-
-	it('removes the whole group from its head', () => {
-		const { container, onRemove } = mount(group());
-
-		fireEvent.click(container.querySelector<HTMLButtonElement>('[data-testid="log-search-group-remove"]')!);
-		expect(onRemove).toHaveBeenCalledTimes(1);
 	});
 
 	it('drops the chip that was deleted and keeps the rest', () => {

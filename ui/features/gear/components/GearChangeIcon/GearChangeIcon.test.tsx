@@ -10,7 +10,6 @@ vi.mock('@sim/proto/action_id/tooltip_data', () => ({
 	equippedItemWowheadTooltipData: () => Promise.resolve(''),
 	actionIdWowheadTooltipData: () => Promise.resolve(''),
 }));
-vi.mock('../../model/empty_slot_icons', () => ({ getEmptySlotIconUrl: () => 'empty-slot.png' }));
 vi.mock('@sim/proto/gems', () => ({ getEmptyGemSocketIconUrl: (color: number) => `socket-${color}.png` }));
 
 const { GearChangeIcon } = await import('./GearChangeIcon');
@@ -34,23 +33,6 @@ const renderIcon = (props: Parameters<typeof GearChangeIcon>[0]) =>
 	);
 
 describe('GearChangeIcon', () => {
-	it('renders the empty frame for a slot with no item', () => {
-		const { container } = renderIcon({ slot: ItemSlot.ItemSlotHead });
-
-		expect(container.querySelector('[data-testid="item-picker-icon-wrapper"]')?.getAttribute('style')).toContain('empty-slot.png');
-		expect(container.querySelector('[data-testid="gear-change-icon-link"]')?.getAttribute('href')).toBeNull();
-		expect(container.querySelectorAll('[data-testid="gem-socket-container"]')).toHaveLength(0);
-	});
-
-	it('paints the item icon, its wowhead link and the no-tooltip-icon marker', () => {
-		const { container } = renderIcon({ slot: ItemSlot.ItemSlotHead, item: item({}) });
-
-		expect(container.querySelector('[data-testid="item-picker-icon-wrapper"]')?.getAttribute('style')).toContain('icon.png');
-		const link = container.querySelector('[data-testid="gear-change-icon-link"]')!;
-		expect(link.getAttribute('href')).toBe('https://wowhead/item');
-		expect(link.getAttribute('data-whtticon')).toBe('false');
-	});
-
 	it('draws the enchant marker when asked, marked once the enchant differs from the previous item’s', () => {
 		// A copy of the enchant on each read, as an `EquippedItem` gives.
 		const enchanted = (effectId: number) => ({

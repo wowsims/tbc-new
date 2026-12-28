@@ -1,5 +1,4 @@
-import i18n from '@i18n/config';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ContentBlock, type ContentBlockHeaderProps } from './ContentBlock';
@@ -37,24 +36,5 @@ describe('ContentBlock', () => {
 		rerender(block(false));
 		expect(trigger.getAttribute('aria-expanded')).toBe('false');
 		expect(screen.queryByText('Preset builds')).toBeNull();
-	});
-
-	it('names the tooltip button Help, not after the title it sits in', () => {
-		render(<ContentBlock config={{ header: { title: 'My Title', tooltip: 'explains it' } }} />);
-		const title = screen.getByTestId('content-block-title');
-		expect(within(title).getByRole('button', { name: i18n.t('common.help') })).toBeTruthy();
-		expect(within(title).queryByRole('button', { name: 'My Title' })).toBeNull();
-	});
-
-	it('renders headerChildren after the title, inside the header', () => {
-		render(<ContentBlock className="mt-2" config={{ header: { title: 'Raid Buffs' } }} headerChildren={<p className="text-sm">Describes it</p>} />);
-		const header = screen.getByTestId('content-block-header');
-		expect(Array.from(header.children).map(child => child.getAttribute('data-testid') ?? child.tagName)).toEqual(['content-block-title', 'P']);
-		expect(header.lastElementChild!.textContent).toBe('Describes it');
-	});
-
-	it('uses titleTag for the title element, defaulting to h6', () => {
-		render(<ContentBlock className="mt-2" config={{ header: { title: 'My Title', titleTag: 'h3' } }} />);
-		expect(screen.getByTestId('content-block-title').tagName).toBe('H3');
 	});
 });

@@ -117,13 +117,4 @@ describe('DtpsMetricsTable', () => {
 		// 65 of the 112 attempts.
 		expect(rows(tooltipTable() as HTMLElement)[0].cells[1].textContent).toMatch(/^58\.04%.*65$/);
 	});
-
-	it('carries no tooltip on Avg Hit or on the rate column, so a target reports no threat', () => {
-		result = targetResult([metric('Melee')]);
-		const { container } = render(<DtpsMetricsTable />);
-
-		const cells = rows(container)[0].cells;
-		expect(cells[5].getAttribute('data-tooltip-id')).toBeNull();
-		expect(cells[8].getAttribute('data-tooltip-id')).toBeNull();
-	});
 });

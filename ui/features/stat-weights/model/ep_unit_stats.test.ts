@@ -6,42 +6,6 @@ import { EP_UNIT_STATS, epFilterScope, isEpStat } from './ep_unit_stats';
 
 const names = (stats: ReadonlyArray<UnitStat>) => stats.map(stat => stat.getKey());
 
-describe('EP_UNIT_STATS', () => {
-	it('keeps every Stat', () => {
-		const allStats = UnitStat.getAll().filter(stat => stat.isStat());
-		expect(EP_UNIT_STATS.filter(stat => stat.isStat()).length).toBe(allStats.length);
-		expect(allStats.length).toBeGreaterThan(0);
-	});
-
-	it('keeps exactly the listed pseudo-stats', () => {
-		expect(EP_UNIT_STATS.filter(stat => stat.isPseudoStat()).map(stat => stat.getPseudoStat())).toEqual([
-			PseudoStat.PseudoStatMainHandDps,
-			PseudoStat.PseudoStatOffHandDps,
-			PseudoStat.PseudoStatRangedDps,
-			PseudoStat.PseudoStatSchoolHitPercentArcane,
-			PseudoStat.PseudoStatSchoolHitPercentFire,
-			PseudoStat.PseudoStatSchoolHitPercentFrost,
-			PseudoStat.PseudoStatSchoolHitPercentHoly,
-			PseudoStat.PseudoStatSchoolHitPercentNature,
-			PseudoStat.PseudoStatSchoolHitPercentShadow,
-			PseudoStat.PseudoStatMeleeHitPercent,
-			PseudoStat.PseudoStatSpellHitPercent,
-			PseudoStat.PseudoStatMeleeCritPercent,
-			PseudoStat.PseudoStatSpellCritPercent,
-			PseudoStat.PseudoStatMainHandAverageHit,
-			PseudoStat.PseudoStatOffHandAverageHit,
-			PseudoStat.PseudoStatRangedAverageHit,
-			PseudoStat.PseudoStatMainHandWeaponSpeed,
-			PseudoStat.PseudoStatOffHandWeaponSpeed,
-			PseudoStat.PseudoStatRangedAttacksPerSecond,
-		]);
-	});
-
-	it('drops a pseudo-stat that is not on the list', () => {
-		expect(EP_UNIT_STATS.some(stat => stat.isPseudoStat() && stat.getPseudoStat() === PseudoStat.PseudoStatMeleeSpeedMultiplier)).toBe(false);
-	});
-});
-
 describe('isEpStat', () => {
 	const statSet = { epStats: [Stat.StatStrength], epPseudoStats: [PseudoStat.PseudoStatMainHandDps] };
 

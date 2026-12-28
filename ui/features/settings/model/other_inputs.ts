@@ -13,7 +13,7 @@ const HEALING_MODEL_FIELDS = ['healingModel', 'raid:tanks'] as const;
 
 // A top below its base means a fixed value, as the sim reads it, so a typed top between 0 and the base is lifted
 // to the base, and a base raised past the top lifts the top the same way (an equal top draws the same value every time). 0 stays, it is the way to say fixed.
-export const clampRangeMax = (max: number, base: number) => (max > 0 && max < base ? base : max);
+const clampRangeMax = (max: number, base: number) => (max > 0 && max < base ? base : max);
 
 export const InputDelay = {
 	positive: true,

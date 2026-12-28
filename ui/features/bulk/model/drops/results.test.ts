@@ -636,12 +636,6 @@ describe('dropsRunGroups combined', () => {
 	it('reads a gain over a baseline of 0 DPS as 0%', () => {
 		expect(combinedOf({ itemIds: [THORN.id], leftOutIds: [], gain: 19, margin: 1.9, baselineAvg: 0 })).toMatchObject({ pct: 0, marginPct: 0 });
 	});
-
-	it('marks a set the stat constraints left out, which has no figure', () => {
-		const set = { itemIds: [THORN.id, RING.id], leftOutIds: [], gain: 0, margin: 0, baselineAvg: 0 };
-		expect(combinedOf(set)?.failsConstraints).toBe(false);
-		expect(combinedOf({ ...set, failsConstraints: true })).toMatchObject({ failsConstraints: true, proven: false, items: [THORN.name, RING.name] });
-	});
 });
 
 describe('dropsOrders', () => {

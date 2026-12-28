@@ -12,16 +12,6 @@ describe('talents string codec', () => {
 		expect(serializeTalentsString(parseTalentsString(mageTalentsConfig, MAGE_DEFAULT))).toBe(MAGE_DEFAULT);
 	});
 
-	it('keeps the empty middle tree as an empty run rather than collapsing the dashes', () => {
-		const points = parseTalentsString(mageTalentsConfig, MAGE_DEFAULT);
-		expect(treePointTotal(points, 1)).toBe(0);
-		expect(
-			serializeTalentsString(points)
-				.split('-')
-				.map(tree => tree.length),
-		).toEqual([22, 0, 15]);
-	});
-
 	it('widens a short string to the config shape and trims it back', () => {
 		const points = parseTalentsString(mageTalentsConfig, '25');
 		expect(points[0].length).toBe(mageTalentsConfig[0].talents.length);

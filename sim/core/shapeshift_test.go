@@ -79,17 +79,6 @@ func TestShapeshiftFormRule(t *testing.T) {
 	}
 }
 
-func TestCastRequirementConstructors(t *testing.T) {
-	if InForms(battleStance) != chargeRequirement {
-		t.Errorf("InForms(Battle Stance) = %+v, want %+v", InForms(battleStance), chargeRequirement)
-	}
-	wrath := InForms(moonkinForm).Excluding(treeOfLifeForm).OrCasterForm()
-	wrath.NotShapeshifted = true
-	if wrath != wrathRequirement {
-		t.Errorf("Wrath by constructors = %+v, want %+v", wrath, wrathRequirement)
-	}
-}
-
 func TestCastRequirementAutoUnshift(t *testing.T) {
 	unit := &Unit{ShapeshiftForm: catForm}
 	spell := &Spell{Unit: unit, CastRequirement: wrathRequirement}

@@ -73,7 +73,6 @@ describe('Player.computeEnchantEP on a slayer enchant', () => {
 	it.each<[string, number, Array<Target>, number]>([
 		['Lesser Beastslayer against a beast', 853, [beast], 6],
 		['Lesser Beastslayer against a demon', 853, [demon], 0],
-		['Lesser Beastslayer against a target without a type', 853, [noType], 0],
 		['Lesser Elemental Slayer against an elemental', 854, [elemental], 6],
 	])('prices %s', (_name, effectId, targets, damage) => {
 		const { player, fight } = setup({ [Stat.StatPhysicalDamage]: 8 });

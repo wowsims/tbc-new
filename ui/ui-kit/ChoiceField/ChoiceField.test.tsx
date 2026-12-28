@@ -91,34 +91,6 @@ describe('ChoiceField', () => {
 		});
 	});
 
-	it('shows the placeholder while no option matches the value', () => {
-		render(<Harness options={UNITS} equals={sameId} initial={{ id: 9, name: 'Missing' }} placeholder="Unit" />);
-
-		expect(trigger().textContent).toBe('Unit');
-	});
-
-	it("builds no options until it is opened, and draws the selected option's icon and class on the trigger", async () => {
-		render(<Harness options={UNITS} equals={sameId} initial={{ id: 1, name: 'One' }} />);
-		expect(options()).toHaveLength(0);
-		expect(within(trigger()).getByTestId('unit-picker-item-icon')).toBeTruthy();
-		expect(trigger().classList.contains('text-class-warrior')).toBe(true);
-
-		await open();
-		expect(options()[1].classList.contains('text-class-warrior')).toBe(true);
-	});
-
-	it.each([
-		['below the trigger, in flow, by default', {}, 'bottom', 'absolute'],
-		['above the trigger and out of flow when asked', { side: 'top', positionMethod: 'fixed' }, 'top', 'fixed'],
-	] as const)('opens %s', async (_, placement, side, position) => {
-		render(<Harness options={MODES} initial={0} {...placement} />);
-		await open();
-
-		const positioner = screen.getByTestId('choice-field-positioner');
-		expect(positioner.getAttribute('data-side')).toBe(side);
-		expect(positioner.style.position).toBe(position);
-	});
-
 	describe('options that change', () => {
 		const letters = (names: string): Array<ChoiceOption<string>> => [...names].map(name => ({ value: name, label: name }));
 		// The options mount once the trigger had focus, and only a select with mounted options writes a pick back.

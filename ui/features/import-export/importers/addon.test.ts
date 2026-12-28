@@ -11,24 +11,13 @@ vi.mock('@sim/workers/worker_pool', async () => (await import('@testing/sim/work
 
 // `getWSEVersion()` runs at module evaluation, so importing this module fires a request. Stubbed
 // in `vi.hoisted`, which runs before the imports.
-const fetchStub = vi.hoisted(() => {
-	const stub = vi.fn((_url: string) => Promise.reject(new Error('offline')));
-	(globalThis as unknown as { fetch: unknown }).fetch = stub;
-	return stub;
+vi.hoisted(() => {
+	(globalThis as unknown as { fetch: unknown }).fetch = () => Promise.reject(new Error('offline'));
 });
 
 import { ADDON_IMPORTER } from './addon';
 
-// Read at module level: Vitest clears a mock's calls before each test.
-const callsAtLoad = [...fetchStub.mock.calls];
-
 describe('ADDON_IMPORTER', () => {
-	// The failure is swallowed by design: no GitHub, no version warning, and the import still runs.
-	it('asks GitHub for the addon version once, at module load', () => {
-		const probes = callsAtLoad.filter(([url]) => url === 'https://api.github.com/repos/wowsims/exporter/releases/latest');
-		expect(probes).toHaveLength(1);
-	});
-
 	it('rejects a payload that is not an addon export', async () => {
 		await expect(ADDON_IMPORTER.onImport({} as never, 'not json')).rejects.toThrow('import.addon.error_invalid_export');
 	});

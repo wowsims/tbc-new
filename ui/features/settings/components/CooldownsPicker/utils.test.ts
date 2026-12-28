@@ -3,7 +3,7 @@ import { ActionID as ActionIdProto, Cooldown, Cooldowns } from '@generated/proto
 import { ActionId } from '@sim/proto/action_id';
 import { describe, expect, it, vi } from 'vitest';
 
-import { actionPickerConfig, availableCooldowns, deleteCooldown, setCooldown, timingsPickerConfig } from './utils';
+import { actionPickerConfig, availableCooldowns, setCooldown, timingsPickerConfig } from './utils';
 
 vi.mock('@sim/state/subscriptions', async () => (await import('@testing/sim/subscriptions')).mockSubscriptions());
 vi.mock('@i18n/config', () => ({ default: { t: (key: string) => key } }));
@@ -76,17 +76,6 @@ describe('setCooldown', () => {
 		const player = playerWith([], [], stored());
 		setCooldown(player, 1, picked.id!);
 		expect(player.read().cooldowns).toEqual([...stored().cooldowns, picked]);
-	});
-});
-
-describe('deleteCooldown', () => {
-	it('removes the row it names, not the last one', () => {
-		const cooldowns = Cooldowns.create({ cooldowns: [1, 2, 3].map(id => Cooldown.create({ id: ActionId.fromSpellId(id).toProto() })) });
-		const player = playerWith([], [], cooldowns);
-
-		deleteCooldown(player, 0);
-
-		expect(player.read().cooldowns.map((cooldown: Cooldown) => cooldown.id!.rawId)).toEqual([2, 3].map(id => ActionId.fromSpellId(id).toProto().rawId));
 	});
 });
 

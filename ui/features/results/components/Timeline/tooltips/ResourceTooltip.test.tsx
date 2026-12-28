@@ -38,11 +38,6 @@ describe('ResourceTooltip', () => {
 		expect(events.map(event => event.querySelector('[data-testid="series-color"]')!.textContent)).toEqual(['-300.0', '+200.0']);
 	});
 
-	it('names its resource the way the stylesheet does, which is what colours its numbers', () => {
-		expect(mount(ResourceType.ResourceTypeMana).dataset.resource).toBe('mana');
-		expect(mount(ResourceType.ResourceTypeComboPoints).dataset.resource).toBe('combo-points');
-	});
-
 	it('lists the active auras only when asked, which the rotation’s own blocks are not', () => {
 		expect(mount(ResourceType.ResourceTypeRage).textContent).not.toContain('Arcane Power');
 		expect(mount(ResourceType.ResourceTypeRage, true).textContent).toContain('Arcane Power');

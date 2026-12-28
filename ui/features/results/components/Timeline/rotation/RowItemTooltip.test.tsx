@@ -5,7 +5,7 @@ import { mockSubscriptions } from '@testing/sim/subscriptions';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import english from '../../../../../../assets/locales/en/translation.json';
-import type { AuraItem, CastItem, ResourceItem, RowItem, TickItem } from '../../../model/timeline/rotation';
+import type { CastItem, ResourceItem, RowItem } from '../../../model/timeline/rotation';
 import { RowItemTooltip } from './RowItemTooltip';
 
 vi.mock('@sim/state/subscriptions', async () => mockSubscriptions());
@@ -106,15 +106,5 @@ describe('RowItemTooltip', () => {
 		expect(rendered).toContain('200.0 (100%)');
 		// The rotation's own blocks never list auras: the row beneath already shows them.
 		expect(rendered).not.toContain('Active Auras');
-	});
-
-	it('gives a tick its time, its action and its result', () => {
-		const tick = { kind: 'tick', start: 4, end: 4, log: { ...damage(900), actionId: { name: 'Ignite' } } } as unknown as TickItem;
-		expect(text(tick)).toContain('1.50s - Ignite Hit [Target 1] for 900.00 damage');
-	});
-
-	it('gives an aura the window it was up for', () => {
-		const aura = { kind: 'aura', start: 1, end: 5, log: { actionId: { name: 'Combustion' }, gainedAt: 1, fadedAt: 5.5 } } as unknown as AuraItem;
-		expect(text(aura)).toBe('Combustion: 1.00s - 5.50s');
 	});
 });

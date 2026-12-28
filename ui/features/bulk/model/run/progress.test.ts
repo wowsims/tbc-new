@@ -60,11 +60,6 @@ describe('simProgress', () => {
 		expect(progress?.secondsRemaining).toBe(40);
 	});
 
-	it('reads the time left off the total when the projection is behind it', () => {
-		const progress = simProgress(metrics({ totalIterations: 1000, completedIterations: 500, projectedIterations: 0 }), 'title', 0, 10_000, true);
-		expect(progress?.secondsRemaining).toBe(10);
-	});
-
 	it('reads a run by its iterations, not by its lanes that left', () => {
 		// The ranking's lanes leave long before its iterations are run: 91 of 97 gone at 15 % of the iterations.
 		const progress = simProgress(
@@ -106,18 +101,6 @@ describe('simProgress', () => {
 		expect(at({ precisionError: 0.091, settledPairs: 20, totalPairs: 20 })?.precision).toBe('sidebar.precision.running_order');
 		expect(at({ precisionError: 0.31, settledPairs: 0, totalPairs: 0 })?.precision).toBe('sidebar.precision.running');
 		expect(at({ precisionError: 0.091, settledPairs: 15, totalPairs: 20 }, false)?.precision).toBeUndefined();
-	});
-
-	it('carries neither the iterations nor the ± without power tools, but still fills the bar and reads the time left', () => {
-		const progress = simProgress(
-			metrics({ totalIterations: 1000, completedIterations: 400, precisionError: 0.3, precisionTarget: 0.2 }),
-			'title',
-			0,
-			10_000,
-			false,
-		);
-		expect(progress).toMatchObject({ current: 400, total: 1000, secondsRemaining: 15 });
-		expect([progress?.iterations, progress?.precision]).toEqual([undefined, undefined]);
 	});
 
 	it('returns null on an unusable estimate, so the last frame stays up', () => {

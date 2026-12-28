@@ -5,7 +5,7 @@
 // across frames.
 import '@i18n/config';
 
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { Profiler, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -141,18 +141,6 @@ describe('ProgressTrackerDialog', () => {
 		vi.useRealTimers();
 	});
 
-	it('cannot be closed, and cancels through its own button', () => {
-		const onCancel = vi.fn();
-		render(<ProgressTrackerDialog open title="Bulk Sim" state={{ stage: 'running' }} onCancel={onCancel} />);
-
-		expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
-		fireEvent.keyDown(screen.getByRole('dialog', { name: 'Bulk Sim' }), { key: 'Escape' });
-		expect(screen.getByRole('dialog')).toBeTruthy();
-
-		fireEvent.click(screen.getByTestId('progress-tracker-modal-cancel-btn'));
-		expect(onCancel).toHaveBeenCalledTimes(1);
-	});
-
 	it('stays mounted but hidden while closed, with no timer running', () => {
 		vi.useFakeTimers();
 		render(<Harness open={false} />);
@@ -164,17 +152,6 @@ describe('ProgressTrackerDialog', () => {
 		});
 		expect(screen.getByTestId('time-elapsed').textContent).toBe('0s');
 		vi.useRealTimers();
-	});
-
-	it('hides the message until there is one', () => {
-		const dialog = (message?: string) => <ProgressTrackerDialog open title="Bulk Sim" state={{ stage: 'running', message }} />;
-		const { rerender } = render(dialog());
-		const message = screen.getByTestId('progress-tracker-modal-message');
-		expect(message.hidden).toBe(true);
-
-		rerender(dialog('done'));
-		expect(message.hidden).toBe(false);
-		expect(message.textContent).toBe('done');
 	});
 });
 

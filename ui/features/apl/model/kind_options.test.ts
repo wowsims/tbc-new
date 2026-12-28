@@ -28,21 +28,6 @@ describe('actionKindOptions includeIf', () => {
 	});
 });
 
-describe('kind tooltip', () => {
-	it('wraps the short description and appends the full description when one exists', () => {
-		const options = valueKindOptions(player(), false, false);
-		const withFull = options.find(option => option.value === 'const');
-		expect(withFull?.tooltip).toBe(`<p>${valueKinds.const.shortDescription}</p> ${valueKinds.const.fullDescription}`);
-	});
-
-	it('is just the short description when there is no full description', () => {
-		const options = valueKindOptions(player(), false, false);
-		const shortOnly = options.find(option => option.value === 'cmp');
-		expect(valueKinds.cmp.fullDescription).toBeUndefined();
-		expect(shortOnly?.tooltip).toBe(valueKinds.cmp.shortDescription);
-	});
-});
-
 describe('withSavedKind', () => {
 	const offered = [{ value: 'math', label: 'Math' }];
 

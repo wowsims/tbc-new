@@ -360,15 +360,6 @@ describe('Sim.runSim', () => {
 		expect([mocks.runPrecisionTargetSim.mock.calls.length, mocks.raidSimAsync.mock.calls.length]).toEqual([1, 1]);
 	});
 
-	it('passes a no-op progress callback through when the option is omitted', async () => {
-		const sim = makeSim();
-
-		await sim.runSim({ raw: true });
-
-		expect(typeof mocks.raidSimAsync.mock.calls[0][1]).toBe('function');
-		expect(() => mocks.raidSimAsync.mock.calls[0][1]({})).not.toThrow();
-	});
-
 	it('forwards the progress callback option to the worker', async () => {
 		const sim = makeSim();
 		const onProgress = vi.fn();

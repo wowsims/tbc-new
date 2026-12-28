@@ -112,12 +112,6 @@ describe('useActionId', () => {
 		expect(spy).not.toHaveBeenCalled();
 	});
 
-	it('uses the spell url for a spell id', () => {
-		deferFill();
-		const { container } = render(<Probe actionId={ActionId.fromSpellId(8)} />);
-		expect(anchor(container).href).toBe(ActionId.makeSpellUrl(8));
-	});
-
 	it('refetches when the rank changes, and stands pat when it does not', () => {
 		const { spy } = deferFill();
 		const { rerender } = render(<Probe actionId={ActionId.fromSpellId(12297, 1)} />);

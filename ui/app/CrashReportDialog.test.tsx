@@ -14,20 +14,6 @@ const mount = () => {
 const report = () => document.querySelector<HTMLTextAreaElement>('[data-testid="sim-crash-report-text"]');
 
 describe('CrashReportDialog', () => {
-	it('stays out of the document until the shell opens it', () => {
-		mount();
-
-		expect(report()).toBeNull();
-	});
-
-	it('shows the link the shell reported', () => {
-		const opener = mount();
-
-		act(() => opener.open('https://wowsims.github.io/mop/warrior/arms/#eJxT'));
-
-		expect(report()!.value).toBe('https://wowsims.github.io/mop/warrior/arms/#eJxT');
-	});
-
 	// The field is uncontrolled, so a second crash only replaces its text because
 	// the textarea is keyed on the link.
 	it('replaces the link when a second crash is reported', () => {

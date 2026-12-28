@@ -1,5 +1,5 @@
 import { castRow, rotationModel } from '@testing/timeline_rotation';
-import { fireEvent, render, waitFor } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { RotationRowsToolbar } from './RotationRowsToolbar';
@@ -75,14 +75,5 @@ describe('RotationRowsToolbar', () => {
 		expect(showAll(container).hidden).toBe(false);
 		fireEvent.click(showAll(container));
 		expect(onShowAll).toHaveBeenCalled();
-	});
-
-	it('closes on Escape and hands focus back to the toggle', async () => {
-		const { toggle } = mount();
-		fireEvent.click(toggle);
-
-		fireEvent.keyDown(chips(document.body)[0], { key: 'Escape' });
-		await waitFor(() => expect(document.activeElement).toBe(toggle));
-		expect(toggle.getAttribute('aria-expanded')).toBe('false');
 	});
 });

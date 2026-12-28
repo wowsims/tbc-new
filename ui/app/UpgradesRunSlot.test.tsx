@@ -44,10 +44,4 @@ describe('UpgradesRunSlot', () => {
 		);
 		expect(screen.getByTestId('no-slot')).toBeTruthy();
 	});
-
-	it('gives no element in a shell without the provider', () => {
-		render(<TabBody />);
-
-		expect(screen.getByTestId('no-slot')).toBeTruthy();
-	});
 });

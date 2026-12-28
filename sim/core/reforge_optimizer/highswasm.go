@@ -198,11 +198,7 @@ func getHiGHSWasmRuntimeConcurrency() int {
 			return cap
 		}
 	}
-	return defaultHiGHSWasmRuntimeConcurrency(goruntime.NumCPU())
-}
-
-func defaultHiGHSWasmRuntimeConcurrency(numCPU int) int {
-	return max(1, numCPU)
+	return max(1, goruntime.NumCPU())
 }
 
 func acquireHiGHSWasmRuntime() (*highsWasmRuntime, error) {

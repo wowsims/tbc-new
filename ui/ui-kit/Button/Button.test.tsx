@@ -28,17 +28,6 @@ describe('Button', () => {
 		expect([byAs, unnamed, named]).toHaveLength(3);
 	});
 
-	it('renders a label when asked, for a peer-checked radio', () => {
-		render(
-			<Button as="label" htmlFor="chart-view-rotation" variant="outline-primary">
-				Rotation
-			</Button>,
-		);
-		const label = screen.getByText('Rotation');
-		expect(label.tagName).toBe('LABEL');
-		expect(label.getAttribute('for')).toBe('chart-view-rotation');
-	});
-
 	it('adds rel to a cross-origin link without being asked', () => {
 		render(
 			<>

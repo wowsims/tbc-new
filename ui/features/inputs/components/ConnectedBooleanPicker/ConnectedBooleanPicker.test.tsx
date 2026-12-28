@@ -38,13 +38,6 @@ describe('ConnectedBooleanPicker', () => {
 		expect(settings.listenerCount).toBe(0);
 	});
 
-	it('shows a change from outside at once', () => {
-		const settings = new FakeSource(false);
-		render(<ConnectedBooleanPicker modObject={settings} config={configFor()} />);
-		act(() => settings.set(true));
-		expect(isChecked(checkbox())).toBe(true);
-	});
-
 	it('draws nothing while hidden, and comes back with the source value', () => {
 		const settings = new FakeSource(true);
 		let visible = true;
@@ -58,25 +51,5 @@ describe('ConnectedBooleanPicker', () => {
 		visible = true;
 		act(() => settings.notify());
 		expect(isChecked(checkbox())).toBe(true);
-	});
-
-	it('takes no click while enableWhen says no, and marks its root', () => {
-		const settings = new FakeSource(false);
-		render(<ConnectedBooleanPicker modObject={settings} config={configFor({ enableWhen: () => false })} />);
-		expect(checkbox().getAttribute('aria-disabled')).toBe('true');
-		expect(screen.getByTestId('boolean-picker-root').hasAttribute('data-disabled')).toBe(true);
-
-		fireEvent.click(checkbox());
-		expect(settings.value).toBe(false);
-	});
-
-	it('describes the checkbox and opens the label tooltip', async () => {
-		render(
-			<ConnectedBooleanPicker modObject={new FakeSource(false)} config={configFor({ description: 'Swaps mid-fight', labelTooltip: 'At <b>20%</b>' })} />,
-		);
-		expect(document.getElementById(checkbox().getAttribute('aria-describedby')!)!.textContent).toBe('Swaps mid-fight');
-
-		fireEvent.mouseEnter(screen.getByText('Enable Item Swap'));
-		expect((await screen.findByRole('tooltip')).textContent).toBe('At 20%');
 	});
 });

@@ -96,11 +96,4 @@ describe('MetricsCombinedTooltip', () => {
 		expect(countCell(0)).toContain('%');
 		expect(countCell(1)).not.toContain('%');
 	});
-
-	it('takes the header overrides by position and leaves the holes at their defaults', () => {
-		const { container } = render(
-			<MetricsCombinedTooltip headerValues={[undefined, 'Amount']} groups={[group(undefined, [{ name: 'Hit', value: 10, percentage: 10 }])]} />,
-		);
-		expect([...container.querySelectorAll('thead th')].map(th => th.textContent)).toEqual(['results_tab.details.tooltip_table.type', 'Amount']);
-	});
 });

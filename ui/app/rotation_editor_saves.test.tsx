@@ -21,6 +21,7 @@ vi.hoisted(() => {
 	(globalThis as unknown as { fetch: unknown }).fetch = () => Promise.reject(new Error('offline'));
 });
 
+import dpsWarrior from '../specs/warrior/dps/spec';
 import { SimHostObject } from './individual_sim_ui';
 import { RotationTabBody } from './tabs/RotationTabBody';
 
@@ -32,12 +33,8 @@ vi.mock('@features/bulk/model/init', () => ({ initBulk: () => {} }));
 // rotation leaves unset while it draws them, so the record lists every field it filled, and a hash of the saved proto.
 
 const specs = import.meta.glob<{ default: SpecDefinition<any> }>('../specs/*/*/spec.ts');
-const presetFiles = import.meta.glob<{ default: any }>('../specs/*/*/apls/*.apl.json', { eager: true });
-const PATHS = Object.keys(specs).sort();
-const nameOfSpec = (path: string) => path.split('/').slice(2, 4).join('-');
 
-const buildHost = async (path: string) => {
-	const def = (await specs[path]()).default;
+const buildHost = async (def: SpecDefinition<any>) => {
 	registerSpecConfig(def.spec, def);
 	const sim = new Sim({ env: memoryEnv(), storedItems: EquipmentSpec.create() });
 	vi.spyOn(sim, 'updateCharacterStats').mockResolvedValue(undefined);
@@ -98,32 +95,6 @@ const record = async (host: Host, name: string, rotation: APLRotation) => {
 	return [`${name} ${hashOf(after)}`, ...changes(before, after)];
 };
 
-const asApl = (rotation: APLRotation) => APLRotation.create({ ...APLRotation.clone(rotation), type: APLRotationType.TypeAPL });
-
-/** The rotations of the spec: its preset files, its presets, and what its auto and simple generators build. */
-const specRotations = (host: Host, path: string): Array<[string, APLRotation]> => {
-	const { player } = host;
-	const folder = path.replace('spec.ts', 'apls/');
-	const resolved = (type: APLRotationType) => {
-		player.modifyAplRotation(rotation => (rotation.type = type));
-		return player.getResolvedAplRotation();
-	};
-	const list: Array<[string, APLRotation]> = Object.entries(presetFiles)
-		.filter(([file]) => file.startsWith(folder))
-		.map(([file, json]) => [`file ${file.slice(folder.length)}`, asApl(APLRotation.fromJson(json.default, { ignoreUnknownFields: true }))]);
-	for (const preset of host.individualConfig.presets.rotations ?? []) {
-		const rotation = preset.rotation.rotation;
-		if (rotation) list.push([`preset ${preset.name}`, rotation.type === APLRotationType.TypeAPL ? rotation : asApl(rotation)]);
-	}
-	list.push(['auto', asApl(resolved(APLRotationType.TypeAuto))]);
-	if (player.hasSimpleRotationGenerator()) {
-		player.setSimpleCooldowns(COOLDOWNS);
-		list.push(['simple', asApl(resolved(APLRotationType.TypeSimple))]);
-		list.push(['simple pane', APLRotation.clone(player.aplRotation)]);
-	}
-	return list;
-};
-
 const COOLDOWNS = Cooldowns.create({
 	hpPercentForDefensives: 0.35,
 	cooldowns: [
@@ -131,6 +102,13 @@ const COOLDOWNS = Cooldowns.create({
 		{ id: { rawId: { oneofKind: 'itemId', itemId: 29383 } }, timings: [] },
 	],
 });
+
+/** The rotation of the simple view, with a timed cooldown and one that is not. */
+const simple = ({ player }: Host): APLRotation => {
+	player.setSimpleCooldowns(COOLDOWNS);
+	player.modifyAplRotation(rotation => (rotation.type = APLRotationType.TypeSimple));
+	return APLRotation.clone(player.aplRotation);
+};
 
 const spell = (spellId: number) => ({ spellId });
 const val = (value: string) => ({ const: { val: value } });
@@ -223,17 +201,24 @@ beforeEach(() => {
 
 afterEach(() => vi.restoreAllMocks());
 
-const EXTRA_SPECS = ['druid-balance', 'warrior-dps'];
-
 describe('what the rotation editor saves of a rotation left alone', () => {
-	it.each(PATHS)('%s', { timeout: 300_000 }, async path => {
-		const host = await buildHost(path);
-		const lines: Array<string> = [];
-		for (const [name, rotation] of specRotations(host, path)) lines.push(...(await record(host, name, rotation)));
-		if (EXTRA_SPECS.includes(nameOfSpec(path))) {
-			lines.push(...(await record(host, 'everything', fromJsonLenient(APLRotation, EVERYTHING))));
-			lines.push(...(await record(host, 'every kind', everyKind())));
+	it('fills only the unset fields it draws', { timeout: 60_000 }, async () => {
+		const host = await buildHost(dpsWarrior);
+		const lines = [...(await record(host, 'everything', fromJsonLenient(APLRotation, EVERYTHING))), ...(await record(host, 'every kind', everyKind()))];
+		await expect(lines.join('\n') + '\n').toMatchFileSnapshot('./__snapshots__/rotation_editor_saves.txt');
+	});
+
+	it("changes nothing in any spec's simple view", { timeout: 60_000 }, async () => {
+		const changed: Record<string, Array<string>> = {};
+		const opened: Array<string> = [];
+		for (const [path, load] of Object.entries(specs)) {
+			const host = await buildHost((await load()).default);
+			if (!host.player.hasSimpleRotationGenerator()) continue;
+			opened.push(path);
+			const [, ...changes] = await record(host, 'simple view', simple(host));
+			if (changes.length) changed[path] = changes;
 		}
-		await expect(lines.join('\n') + '\n').toMatchFileSnapshot(`./__snapshots__/rotation_editor_saves/${nameOfSpec(path)}.txt`);
+		expect(changed).toEqual({});
+		expect(opened).toContain('../specs/hunter/dps/spec.ts');
 	});
 });

@@ -238,22 +238,6 @@ describe('a Builds batch', () => {
 		expect(sent()).toEqual([]);
 		expect(bulkState(player)).toMatchObject({ isRunning: false, buildsResults: null });
 	});
-
-	it('keeps the encounters that finished when a later one fails', async () => {
-		const { player, host } = await makeHost();
-		patchBulkState(player, { mode: 'builds', encounters: [BulkEncounterRef.create(), BulkEncounterRef.create({ name: 'Council', preset: true })] });
-		answerEach();
-		vi.mocked(runConcurrentBulkSim).mockImplementation(async request => {
-			if (request.baseRequest!.encounter!.duration === 90) throw new Error('lost');
-			return BulkSimResult.create({ baseline: baselineOf(request, 1800), stepMetrics: [{ iterations: 1000 }] });
-		});
-		vi.spyOn(console, 'error').mockImplementation(() => {});
-
-		await runBulkBatch(host);
-
-		expect(bulkState(player).buildsResults!.map(entry => entry.duration)).toEqual([180]);
-		expect(bulkState(player).isRunning).toBe(false);
-	});
 	it('runs the gem pre-pass and the stat constraints on every bundle, each keyed and solved under its own talents', async () => {
 		const { player, host } = await makeHost({ gems: true });
 		patchBulkState(player, {

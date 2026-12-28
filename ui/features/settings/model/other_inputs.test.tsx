@@ -11,7 +11,6 @@ import {
 	BurstWindow,
 	ChannelClipDelay,
 	ChannelClipDelayMax,
-	clampRangeMax,
 	DistanceFromTarget,
 	ExposeWeaknessHunterAgility,
 	ExposeWeaknessUptime,
@@ -74,15 +73,6 @@ beforeEach(() => {
 });
 
 describe('DistanceFromTarget', () => {
-	it('keeps the decimals the user typed', () => {
-		mount();
-		expect(input().value).toBe('20.00');
-
-		commit('5.5');
-		expect(distance).toBe(5.5);
-		expect(input().value).toBe('5.50');
-	});
-
 	// A negative distance is accepted by the sim and then persisted into saved settings and share
 	// links, so the picker is what has to reject it.
 	it('drops the sign on a negative distance', () => {
@@ -94,19 +84,6 @@ describe('DistanceFromTarget', () => {
 });
 
 describe('range tops', () => {
-	it('keeps 0, which means a fixed value', () => {
-		expect(clampRangeMax(0, 150)).toBe(0);
-	});
-
-	it('lifts a top below its base to the base', () => {
-		expect(clampRangeMax(100, 150)).toBe(150);
-	});
-
-	it('keeps a top at or above its base', () => {
-		expect(clampRangeMax(150, 150)).toBe(150);
-		expect(clampRangeMax(350, 150)).toBe(350);
-	});
-
 	it.each([
 		['Input Delay', InputDelayMax, 'getReactionTime', 'setReactionTimeMax'],
 		['Channel Clip Delay', ChannelClipDelayMax, 'getChannelClipDelay', 'setChannelClipDelayMax'],

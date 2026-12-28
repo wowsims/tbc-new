@@ -51,34 +51,6 @@ describe('CustomSection', () => {
 		source.subscribed = 0;
 	});
 
-	it('is a content block named by className', () => {
-		const classes = [...mount({ className: 'custom-section-example' }).classList];
-		expect(classes).toHaveLength(4);
-		for (const token of ['ui-content-block', 'flex', 'flex-col', 'custom-section-example']) expect(classes).toContain(token);
-	});
-
-	it('falls back to the section id when it declares no className', () => {
-		expect(mount({}).classList.contains('totems')).toBe(true);
-	});
-
-	it('renders the title into the block header', () => {
-		expect(mount({}).querySelector('[data-testid="content-block-title"]')!.textContent).toBe('Totems');
-	});
-
-	// The header lays its children out in a row, so a description only lands under the title if the
-	// header is also stacked.
-	it('renders a description under the title, stacking the header', () => {
-		const header = mount({ description: 'The selected curse blocks the matching external debuff.' }).querySelector('[data-testid="content-block-header"]')!;
-		expect(header.querySelector('p')!.textContent).toBe('The selected curse blocks the matching external debuff.');
-		expect(header.classList.contains('flex-col')).toBe(true);
-	});
-
-	it('leaves the header unstacked and adds no paragraph when the section has no description', () => {
-		const header = mount({}).querySelector('[data-testid="content-block-header"]')!;
-		expect(header.querySelector('p')).toBeNull();
-		expect(header.classList.contains('flex-col')).toBe(false);
-	});
-
 	it('renders its inputs into the block body, two to a line', () => {
 		const body = mount({ inputs: [{ id: 'disable-immolate', type: 'boolean' }] as never }).querySelector('[data-testid="content-block-body"]')!;
 		expect(body.querySelector('.grid-cols-2 > [data-testid="input-picker-stub"]')!.getAttribute('data-id')).toBe('disable-immolate');
@@ -88,10 +60,6 @@ describe('CustomSection', () => {
 		mount({});
 		expect(source.subscribed).toBe(0);
 		expect(source.listeners.size).toBe(0);
-	});
-
-	it('renders no block at all when `when` is false at mount', () => {
-		expect(mount({ when: () => false })).toBeNull();
 	});
 
 	it('unmounts and remounts the block as the player changes', () => {

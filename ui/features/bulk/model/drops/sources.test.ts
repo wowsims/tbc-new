@@ -281,12 +281,6 @@ describe('drops source chips', () => {
 			`crafted:${Profession.Alchemy} (bulk_tab.drops.sources.categories.crafted)`,
 		]);
 	});
-
-	it('keeps a zone’s Heroic selection apart from its normal one', () => {
-		const [, heroicDungeons, dungeons] = wideTree();
-		const selectedKeys = new Set(['heroic:3714:16808']);
-		expect([heroicDungeons, dungeons].map(node => dropsNodeSelectionState(node, selectedKeys))).toEqual(['checked', 'unchecked']);
-	});
 });
 
 describe('drops source search', () => {

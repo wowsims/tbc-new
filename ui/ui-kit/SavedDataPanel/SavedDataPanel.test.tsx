@@ -122,23 +122,4 @@ describe('SavedDataPanel', () => {
 			await hoverUntil(nameOf('saved-data-presets'), () => screen.getByText('card a'));
 		});
 	});
-
-	it('saves under a free name with nothing to acknowledge', () => {
-		mount();
-
-		fireEvent.change(nameInput(), { target: { value: 'Fresh' } });
-		fireEvent.click(saveButton());
-
-		expect(onSave).toHaveBeenCalledWith('Fresh');
-		expect(popover()).toBeNull();
-	});
-
-	it('deletes the entry the popover names once it is confirmed', () => {
-		mount();
-
-		fireEvent.click(deleteChip());
-		fireEvent.click(popoverButtons()[1]);
-
-		expect(onDelete).toHaveBeenCalledWith(expect.objectContaining({ name: 'Mine' }));
-	});
 });

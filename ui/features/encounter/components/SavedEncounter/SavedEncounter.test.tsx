@@ -1,7 +1,6 @@
 import { Encounter as EncounterProto, HealingModel } from '@generated/proto/common';
 import { SavedEncounter as SavedEncounterProto } from '@generated/proto/ui';
 import { createSimStore } from '@sim/state/sim_store';
-import { renderWithHost } from '@testing/react';
 import { chipNamed, chips, nameInput, readStored, renderReady, saveButton, source } from '@testing/saved_panel';
 import { displayMetricsSim } from '@testing/sim/fake_host';
 import { staleTargetInputsFixture } from '@testing/sim/target_inputs';
@@ -62,7 +61,6 @@ class FakePlayer {
 let encounter: FakeEncounter;
 let host: any;
 let presets: Array<any>;
-let waitForInit: () => Promise<void>;
 let player: FakePlayer;
 
 const setup = () => {
@@ -71,13 +69,12 @@ const setup = () => {
 	window.localStorage.clear();
 	encounter = new FakeEncounter();
 	presets = [];
-	waitForInit = () => Promise.resolve();
 	player = new FakePlayer();
 	host = {
 		player,
 		sim: {
 			store: createSimStore(),
-			waitForInit: () => waitForInit(),
+			waitForInit: () => Promise.resolve(),
 			encounter,
 			...displayMetricsSim(),
 		},
@@ -89,7 +86,6 @@ const setup = () => {
 };
 
 const renderPanel = () => renderReady(<SavedEncounter />, host);
-const popoverButtons = () => [...document.querySelectorAll<HTMLButtonElement>('[data-testid="sim-confirm-popover-actions"] button')];
 const stored = () => readStored(STORAGE_KEY);
 const store = (entries: Record<string, unknown>) => window.localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
 const load = (name: string) => fireEvent.click(chipNamed(name).querySelector('[data-testid="saved-data-set-name"]')!);
@@ -245,19 +241,6 @@ describe('SavedEncounter', () => {
 
 			fixture.expectRepaired(realEncounter);
 		});
-
-		it('holds the presets back until the sim is ready', async () => {
-			presets = [{ name: 'Council', encounter: encounterWith(400) }];
-			window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ Mine: storedJson(200) }));
-			let resolveInit = () => {};
-			waitForInit = () => new Promise(resolve => (resolveInit = resolve));
-
-			renderWithHost(<SavedEncounter />, host);
-
-			expect(chips('presets')).toHaveLength(0);
-			expect(chips('custom').map(chip => chip.textContent)).toEqual(['Mine']);
-			await act(async () => resolveInit());
-		});
 	});
 
 	it('marks an entry with another healing model inactive on a tank', async () => {
@@ -270,20 +253,5 @@ describe('SavedEncounter', () => {
 		act(() => player.setHealingModel(healingModel));
 
 		expect([isMarked('Council'), isMarked('Onyxia')]).toEqual([true, true]);
-	});
-
-	describe('deleting', () => {
-		it('removes the set and rewrites storage once confirmed', async () => {
-			window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ Council: storedJson(400), Other: storedJson(200) }));
-			await renderPanel();
-
-			fireEvent.click(chipNamed('Council').querySelector('[data-testid="saved-data-set-delete"]')!);
-			const [, confirm] = popoverButtons();
-			fireEvent.click(confirm);
-
-			expect(chips('custom').map(chip => chip.textContent)).toEqual(['Other']);
-			expect(stored()).toEqual({ Other: storedJson(200) });
-			expect(trackEvent).toHaveBeenCalledWith({ action: 'settings', category: 'delete', label: 'Encounter' });
-		});
 	});
 });

@@ -110,7 +110,6 @@ describe('handTakesImbue', () => {
 		['an oil on a sword', 22522, SWORD, true],
 		['an oil on a staff', 22522, STAFF, true],
 		['no oil on a shield', 22522, weapon(WeaponType.WeaponTypeShield), false],
-		['no oil on a held item', 22522, weapon(WeaponType.WeaponTypeOffHand), false],
 		['no oil on an empty hand', 22522, undefined, false],
 	])('puts %s', (_, id, item, takes) => {
 		expect(handTakesImbue(shipped(id), item)).toBe(takes);

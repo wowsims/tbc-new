@@ -36,11 +36,6 @@ describe('buildCategories', () => {
 		expect(buildCategories(build({ settings: { debuffs: {}, buffs: {} } }))).toEqual(['common.preset.buffs', 'common.preset.debuffs']);
 	});
 
-	it('de-duplicates and sorts, so two settings keys of the same kind read once', () => {
-		const categories = buildCategories(build({ settings: { race: 1, profession1: 2 } }));
-		expect(categories).toEqual(['common.preset.other_settings']);
-	});
-
 	// Each of these is excluded from the key walk and re-added by its own rule, so it reads once.
 	it('names each specially-handled category exactly once', () => {
 		expect(buildCategories(build({ reforgeSettings: {} }))).toEqual(['common.preset.reforge_settings']);

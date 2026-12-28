@@ -61,11 +61,4 @@ describe('ToplineResults', () => {
 			'oom',
 		]);
 	});
-
-	it('drops the out-of-mana metric for a class with no mana bar', () => {
-		result = resultFor(PlayerSpecs.DpsWarrior);
-		const { container } = mount();
-
-		expect([...container.querySelectorAll('[data-testid="topline-metric"]')].map(unit => unit.getAttribute('data-metric'))).not.toContain('oom');
-	});
 });

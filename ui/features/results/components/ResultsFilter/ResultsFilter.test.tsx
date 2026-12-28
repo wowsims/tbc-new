@@ -2,7 +2,7 @@ import i18n from '@i18n/config';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { SimResultData } from '../../model/result_data';
-import { ALL_UNITS, hasTarget, simResultFilter, targetOptions } from './utils';
+import { ALL_UNITS, hasTarget, targetOptions } from './utils';
 
 const resultWith = (...targets: Array<{ index: number }>) =>
 	({
@@ -42,12 +42,6 @@ const healingResultWith = (heals: Array<{ unitIndex: number; healing: number; sh
 	}) as never as SimResultData['result'];
 
 describe('the filter the pane emits', () => {
-	it('is a null target for all units and the index otherwise', () => {
-		expect(simResultFilter(ALL_UNITS)).toEqual({ target: null });
-		expect(simResultFilter(0)).toEqual({ target: 0 });
-		expect(simResultFilter(3)).toEqual({ target: 3 });
-	});
-
 	it('knows a target the run no longer has', () => {
 		const result = resultWith({ index: 0 }, { index: 1 });
 

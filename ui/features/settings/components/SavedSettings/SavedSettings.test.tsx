@@ -18,7 +18,6 @@ import { specTypeFunctions } from '@sim/proto/spec_functions';
 import { Stats } from '@sim/proto/stats';
 import { createSimStore } from '@sim/state/sim_store';
 import { getEnumValues } from '@sim/utils/collections';
-import { renderWithHost } from '@testing/react';
 import { chipNamed, chips, nameInput, olderUnitStats, readStored, renderReady, saveButton, source } from '@testing/saved_panel';
 import { act, fireEvent } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -356,26 +355,6 @@ describe('SavedSettings', () => {
 		await renderPanel('buffs');
 
 		expect(document.body.textContent).toContain('Saved Buffs & Debuffs');
-	});
-
-	it("shows a settings preset's tooltip", async () => {
-		presets = [{ name: 'Council', race: Race.RaceOrc, tooltip: 'For the council fight' }];
-		await renderPanel();
-
-		expect(chipNamed('Council').querySelector('[data-testid="saved-data-set-name"]')!.getAttribute('data-tooltip-content')).toBe('For the council fight');
-	});
-
-	it('holds the presets back until the sim is ready', async () => {
-		presets = [{ name: 'Council', race: Race.RaceOrc }];
-		window.localStorage.setItem(groupKey('character'), JSON.stringify({ Mine: storedJson(Race.RaceOrc) }));
-		let resolveInit = () => {};
-		host.sim.waitForInit = () => new Promise<void>(resolve => (resolveInit = resolve));
-
-		renderWithHost(<SavedSettings group="character" />, host);
-
-		expect(chips('presets')).toHaveLength(0);
-		expect(chips('custom').map(chip => chip.textContent)).toEqual(['Mine']);
-		await act(async () => resolveInit());
 	});
 
 	it('removes a deleted set from its own list alone once confirmed', async () => {

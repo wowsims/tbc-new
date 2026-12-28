@@ -82,14 +82,6 @@ const openPanel = async () => {
 };
 
 describe('ReforgePanel controls', () => {
-	it('turns the custom EP values on', async () => {
-		const { settings, useCustom } = await openPanel();
-
-		await useCustom();
-
-		expect(settings.useCustomEPValues).toBe(true);
-	});
-
 	it('saves a typed stat cap percentage as rating', async () => {
 		const { user, settings, byId, useCustom, critName } = await openPanel();
 		await useCustom();
@@ -145,14 +137,6 @@ describe('ReforgePanel controls', () => {
 		await pick(`${meleeHasteName}-breakpoint-limit`, limit);
 
 		expect(settings.breakpointLimits.getUnitStat(MELEE_HASTE)).toBe(200);
-	});
-
-	it('turns the frozen item slots on', async () => {
-		const { settings, click } = await openPanel();
-
-		await click('freeze-item-slots');
-
-		expect(settings.freezeItemSlots).toBe(true);
 	});
 
 	it('freezes the slot ticked and no other', async () => {

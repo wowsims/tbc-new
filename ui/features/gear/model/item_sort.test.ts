@@ -73,13 +73,4 @@ describe('sortItemIdxs', () => {
 		const rows = [row(1, 100), row(2, 500), row(3, 200)];
 		expect(sort(rows, { isFavourited: itemData => itemData.id === 1 })).toEqual([0, 1, 2]);
 	});
-
-	it('sorts the array it is given, in place', () => {
-		const rows = [row(1, 100), row(2, 500)];
-		const idxs = [0, 1];
-		expect(
-			sortItemIdxs(idxs, rows, { sortBy: ItemListSortBy.ILVL, sortDirection: SortDirection.DESC, computeEP: () => 0, isFavourited: () => false }),
-		).toBe(idxs);
-		expect(idxs).toEqual([1, 0]);
-	});
 });

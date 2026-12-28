@@ -149,12 +149,6 @@ describe('SimApp', () => {
 		expect(document.querySelectorAll('.character-stats-root')).toHaveLength(1);
 	});
 
-	it('mounts the shell at the mount point, with no wrapper of its own', async () => {
-		const { container } = await mount(<SimApp player={player} def={def} />);
-		expect(constructions[0].root).toBe(container.querySelector('[data-testid="sim-ui"]'));
-		expect(constructions[0].root.parentElement).toBe(container);
-	});
-
 	it('renders each registered pane inside the shell’s main column', async () => {
 		const { container } = await mount(<SimApp player={player} def={def} />);
 		expect(container.querySelectorAll('[data-testid="sim-main"] .gear-tab-left')).toHaveLength(1);

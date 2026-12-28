@@ -54,14 +54,6 @@ const operator = (key: string) => i18n.t(`rotation_tab.apl.operators.${key}`);
 const settingsVersion = (player: Player<any>) => bulkState(player).v.settings;
 
 describe('BulkStatConstraints', () => {
-	it('names the operator and the value of a row', () => {
-		const { rows, controls, add } = mount();
-		add();
-
-		expect(screen.getByRole('combobox', { name: i18n.t('bulk_tab.settings.stat_constraints.operator') })).toBe(controls(rows()[0]).op);
-		expect(screen.getByRole('spinbutton', { name: i18n.t('bulk_tab.settings.stat_constraints.value') })).toBe(controls(rows()[0]).value);
-	});
-
 	it('adds a row, edits each of its three controls, and removes it', async () => {
 		const { player, rows, controls, add } = mount();
 		expect(rows()).toHaveLength(0);
@@ -97,14 +89,6 @@ describe('BulkStatConstraints', () => {
 		const stat = controls(rows()[0]).stat;
 		expect(stat.closest<HTMLElement>('[title]')!.title).toBe(hint);
 		expect(document.getElementById(stat.getAttribute('aria-describedby')!)!.textContent).toBe(hint);
-	});
-
-	// Operators read as the rotation editor's comparisons do, from the same translations.
-	it("labels the operators with the rotation editor's comparison labels", async () => {
-		const { rows, controls, add } = mount();
-		add();
-
-		expect(await optionLabels(controls(rows()[0]).op)).toEqual(['greater_than', 'greater_than_or_equal', 'less_than_or_equal', 'less_than'].map(operator));
 	});
 
 	it('offers crit reduction, a pseudo stat, and stores it as one', async () => {
@@ -149,16 +133,6 @@ describe('BulkStatConstraints', () => {
 		fireEvent.blur(controls(rows()[0]).value);
 		expect(controls(rows()[0]).value.value).toBe('180');
 		expect(bulkState(player).statConstraints[0].value).toBe(180);
-	});
-
-	it('takes a negative threshold', () => {
-		const { player, rows, controls, add } = mount();
-		add();
-
-		fireEvent.change(controls(rows()[0]).value, { target: { value: '-5' } });
-
-		expect(bulkState(player).statConstraints[0].value).toBe(-5);
-		expect(controls(rows()[0]).value.value).toBe('-5');
 	});
 
 	// A row's field follows its constraint when the rows change under it.

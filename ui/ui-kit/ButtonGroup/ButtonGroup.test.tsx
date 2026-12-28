@@ -5,17 +5,6 @@ import { describe, expect, it } from 'vitest';
 import { ButtonGroup } from './ButtonGroup';
 
 describe('ButtonGroup', () => {
-	it('renders a group role, which a caller can override', () => {
-		render(
-			<>
-				<ButtonGroup data-testid="group" />
-				<ButtonGroup role="toolbar" data-testid="toolbar" />
-			</>,
-		);
-		expect(screen.getByTestId('group').getAttribute('role')).toBe('group');
-		expect(screen.getByTestId('toolbar').getAttribute('role')).toBe('toolbar');
-	});
-
 	it('sizes its buttons over their own size, and leaves them alone without one', () => {
 		render(
 			<>

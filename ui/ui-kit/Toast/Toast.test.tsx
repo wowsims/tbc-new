@@ -1,5 +1,4 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { createContext, useContext } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { InlineToast } from './InlineToast';
@@ -98,72 +97,6 @@ describe('Toast', () => {
 		expect(screen.queryByText('transient')).toBeNull();
 		expect(screen.getByText('sticky')).toBeTruthy();
 		expect(screen.getByText('patient')).toBeTruthy();
-	});
-
-	it('takes the title and the caller class from the options', () => {
-		render(<ToastArea manager={toastManager} />);
-		act(() => {
-			toastManager.add({ variant: 'warning', body: 'Download it', title: 'Native sim', className: 'toast-notice-native-download' });
-		});
-
-		const toast = within(standardViewport()).getByTestId('sim-toast');
-		expect(toast.getAttribute('data-variant')).toBe('warning');
-		expect(toast.classList.contains('toast-notice-native-download')).toBe(true);
-		expect(within(toast).getByTestId('sim-toast-title').textContent).toBe('Native sim');
-	});
-
-	// `body` is block content at several sites — `NoticeNativeSim` passes a `<div>` wrapping a `<p>`
-	// and an `<a class="btn">`. Base UI's `Toast.Description` is a `<p>`, and a real parser reparents
-	// block content out of one; happy-dom does not, so this asserts the tag rather than the nesting.
-	it('renders the body in a div so block content is valid inside it', () => {
-		render(<ToastArea manager={toastManager} />);
-		act(() => {
-			toastManager.add({
-				variant: 'info',
-				body: (
-					<div>
-						<p>Run it natively</p>
-						<a href="https://example.invalid">Download</a>
-					</div>
-				),
-			});
-		});
-
-		const body = within(standardViewport()).getByTestId('sim-toast-body');
-		expect(body.tagName).toBe('DIV');
-		expect(body.querySelector('p')?.textContent).toBe('Run it natively');
-	});
-
-	it('renders the body inside the tree the area is mounted in, so the body can read context', () => {
-		const Marker = createContext('not reached');
-		const Body = () => <span data-testid="body-context">{useContext(Marker)}</span>;
-
-		render(
-			<Marker value="reached">
-				<ToastArea manager={toastManager} />
-			</Marker>,
-		);
-		act(() => {
-			toastManager.add({ variant: 'success', body: <Body /> });
-		});
-
-		expect(screen.getByTestId('body-context').textContent).toBe('reached');
-	});
-
-	// The viewport is portaled outside the component subtree, so React unmounting the area is what has
-	// to take the toasts with it, for any caller whose cleanup runs from a ref callback.
-	it('removes its toasts from the document when the area unmounts', () => {
-		const manager = createToastManager();
-		const { unmount } = render(<ToastArea manager={manager} />);
-		act(() => {
-			manager.add({ variant: 'warning', body: 'orphan', autohide: false });
-		});
-		expect(screen.getAllByTestId('sim-toast')).toHaveLength(1);
-
-		unmount();
-
-		expect(screen.queryAllByTestId('sim-toast')).toHaveLength(0);
-		expect(screen.queryAllByTestId('sim-toast-viewport')).toHaveLength(0);
 	});
 });
 

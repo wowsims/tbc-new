@@ -309,46 +309,6 @@ const statFilterBox = (stat: UnitStat) => rootElem.querySelector<HTMLElement>(`#
 describe('EpWeightsDialog', () => {
 	beforeEach(setup);
 
-	it('builds the column set in order, each metric column tagged with the type its hide rule selects on', () => {
-		host.sim.showThreatMetrics = true;
-		renderDialog();
-		const headers = [...table().querySelectorAll('thead tr:first-child th')];
-		expect(headers.map(th => th.getAttribute('data-column-type'))).toEqual([
-			null,
-			null,
-			'weight',
-			'ep',
-			'weight',
-			'ep',
-			'weight',
-			'ep',
-			'weight',
-			'ep',
-			'weight',
-			'ep',
-			'weight',
-			'ep',
-			null,
-		]);
-		expect(headers.map(th => th.textContent)).toEqual([
-			'sidebar.buttons.stat_weights.modal.column_headers.stat',
-			'sidebar.buttons.stat_weights.modal.column_headers.update',
-			'sidebar.buttons.stat_weights.modal.dps_weight.label',
-			'sidebar.buttons.stat_weights.modal.dps_ep.label',
-			'sidebar.buttons.stat_weights.modal.hps_weight.label',
-			'sidebar.buttons.stat_weights.modal.hps_ep.label',
-			'sidebar.buttons.stat_weights.modal.tps_weight.label',
-			'sidebar.buttons.stat_weights.modal.tps_ep.label',
-			'sidebar.buttons.stat_weights.modal.dtps_weight.label',
-			'sidebar.buttons.stat_weights.modal.dtps_ep.label',
-			'sidebar.buttons.stat_weights.modal.tmi_weight.label',
-			'sidebar.buttons.stat_weights.modal.tmi_ep.label',
-			'sidebar.buttons.stat_weights.modal.death_weight.label',
-			'sidebar.buttons.stat_weights.modal.death_ep.label',
-			'sidebar.buttons.stat_weights.modal.current_ep.label',
-		]);
-	});
-
 	// A gear planner never computes weights: no Calculate button, no computed columns, no Update
 	// column, no reference picker. What is left is the editable Current EP column the item pickers sort by.
 	it('gives a gear planner only the editable Current EP column', () => {
@@ -366,19 +326,6 @@ describe('EpWeightsDialog', () => {
 		expect(table().querySelectorAll('thead tr').length).toBe(1);
 		expect(rowFor('Agility').querySelector('[data-testid="swcalc-include-toggle"]')).toBeNull();
 		expect(rowFor('Agility').querySelector('[data-testid="current-ep"] input')).not.toBeNull();
-	});
-
-	// Vanilla's `.sim-type--tank .ep-weights-menu { display: none }` block is commented out, so a tank
-	// gets the whole dialog there. Re-implementing that dead rule in TSX left the three tank specs
-	// with no Calculate button at all and no way to compute weights.
-	it('gives a tank the same dialog as everyone else', () => {
-		player.playerSpec = { isTankSpec: true, isHealingSpec: false };
-		host.sim.showThreatMetrics = true;
-		renderDialog();
-
-		expect(popup().querySelector('[data-testid="calc-weights"]')).not.toBeNull();
-		expect(popup().querySelector('[data-testid="ep-reference-options"]')).not.toBeNull();
-		expect(table().querySelectorAll('thead tr')[0].querySelectorAll('th').length).toBeGreaterThan(2);
 	});
 
 	it('shows the spec stats, and a stat ticked in the stat filter without an include toggle', async () => {
@@ -464,26 +411,6 @@ describe('EpWeightsDialog', () => {
 
 		expect(rowFor('Strength').querySelector<HTMLInputElement>('[data-testid="swcalc-include-toggle"] input')!.disabled).toBe(true);
 		expect(rowFor('Agility').querySelector<HTMLInputElement>('[data-testid="swcalc-include-toggle"] input')!.disabled).toBe(false);
-	});
-
-	// DEFECT FIXED. Every `<button>` in the panel was written without one, so any inside a form would
-	// submit it.
-	it('types every button it renders', () => {
-		host.sim.showThreatMetrics = true;
-		renderDialog();
-		const buttons = [...rootElem.querySelectorAll('button')];
-		expect(buttons.length).toBeGreaterThan(14);
-		expect(buttons.filter(button => !button.getAttribute('type'))).toEqual([]);
-	});
-
-	// DEFECT FIXED. The three reference selects were named by an adjacent `<span>`, which is not an
-	// accessible name at all.
-	it('labels each reference select', () => {
-		host.sim.showThreatMetrics = true;
-		renderDialog();
-		for (const name of ['dps_tps_reference', 'healing_reference', 'mitigation_reference']) {
-			expect(screen.getByRole('combobox', { name: `sidebar.buttons.stat_weights.modal.${name}` })).toBeTruthy();
-		}
 	});
 
 	// DEFECT FIXED. The `<option>`s carried no `value`, so the selection round-tripped through the

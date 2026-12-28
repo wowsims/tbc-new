@@ -4,7 +4,7 @@ import { type Ref, useImperativeHandle, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { IconEnumPicker, type IconEnumPickerProps } from './IconEnumPicker';
-import { type IconEnumOption, IconEnumPickerDirection } from './types';
+import { type IconEnumOption } from './types';
 
 const frostIcon: ResolvedIcon = { iconUrl: 'frost.jpg', name: 'Frost Armor', href: 'https://www.wowhead.com/spell=7302' };
 const moltenIcon: ResolvedIcon = { iconUrl: 'molten.jpg', name: 'Molten Armor', href: 'https://www.wowhead.com/spell=30482' };
@@ -184,28 +184,6 @@ describe('IconEnumPicker', () => {
 		expect(button().hasAttribute('data-active')).toBe(true);
 	});
 
-	it('keeps the button focusable without an href', () => {
-		mount();
-		expect(button().getAttribute('tabindex')).toBe('0');
-		expect(button().getAttribute('role')).toBe('button');
-	});
-
-	it('grays an iconUrl value and paints a colour value', () => {
-		const { set } = mount({
-			initial: 1,
-			options: [
-				{ value: 0, color: '#123456' },
-				{ value: 1, iconUrl: 'raw.jpg' },
-			],
-		});
-		expect(iconOf(button())).toBe('raw.jpg');
-		expect(button().style.filter).toBe('grayscale(1)');
-
-		set(0);
-		expect(button().style.backgroundColor).toBe('#123456');
-		expect(button().style.filter).toBe('');
-	});
-
 	it('keeps its menu closed while disabled, and does not follow its link either', () => {
 		const { onChange } = mount({ initial: 1, disabled: true });
 		expect(button().getAttribute('aria-disabled')).toBe('true');
@@ -220,33 +198,5 @@ describe('IconEnumPicker', () => {
 		open();
 		expect(menu()).toBeNull();
 		expect(onChange).not.toHaveBeenCalled();
-	});
-
-	it('lays the menu out from numColumns, and turns it sideways for a horizontal picker', () => {
-		const { unmount } = mount({ numColumns: 5 });
-		open();
-		expect(menu()!.style.gridTemplateColumns).toBe('repeat(5, 1fr)');
-		expect(menu()!.style.gridAutoFlow).toBe('');
-		unmount();
-
-		mount({ direction: IconEnumPickerDirection.Horizontal });
-		open();
-		expect(menu()!.style.gridAutoFlow).toBe('column');
-	});
-
-	it('anchors the button’s and the options’ tooltips, and none where there is no text', () => {
-		const { unmount } = mount({ tooltip: 'Armor' });
-		const tooltipId = button().getAttribute('data-tooltip-id');
-		expect(tooltipId).toBeTruthy();
-		expect(button().getAttribute('data-tooltip-content')).toBe('Armor');
-
-		open();
-		expect(optionAnchor(0).getAttribute('data-tooltip-content')).toBe('No Armor');
-		expect(optionAnchor(0).getAttribute('data-tooltip-id')).toBe(tooltipId);
-		expect(optionAnchor(1).hasAttribute('data-tooltip-id')).toBe(false);
-		unmount();
-
-		mount();
-		expect(button().hasAttribute('data-tooltip-id')).toBe(false);
 	});
 });

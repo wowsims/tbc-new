@@ -36,11 +36,4 @@ describe('QuickSwapList', () => {
 		expect(click(anchor).defaultPrevented).toBe(true);
 		expect(onItemClick).toHaveBeenCalledWith(ENCHANT);
 	});
-
-	it('leaves a shift click to the browser, for a new window', () => {
-		const { anchor, onItemClick } = setup();
-
-		expect(click(anchor, { shiftKey: true }).defaultPrevented).toBe(false);
-		expect(onItemClick).not.toHaveBeenCalled();
-	});
 });

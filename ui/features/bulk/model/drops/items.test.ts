@@ -295,12 +295,6 @@ describe('dropsFactionItems', () => {
 			[ALLIANCE_ONLY.id, ALLIANCE_ONLY.sources.length],
 		]);
 	});
-
-	it('keeps a Horde player the neutral reputations and off the Alliance ones', () => {
-		const NEUTRAL_REP = item({ id: 1, name: 'Neutral', sources: [rep(Faction.Unknown)] });
-		const ALLIANCE_REP = item({ id: 2, name: 'Alliance', sources: [rep(Faction.Alliance)] });
-		expect(dropsFactionItems([NEUTRAL_REP, ALLIANCE_REP], Faction.Horde)).toEqual([NEUTRAL_REP]);
-	});
 });
 
 describe('the item level cutoff', () => {

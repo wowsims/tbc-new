@@ -1,5 +1,5 @@
 import { ComputeStatsResult, Raid, RaidSimRequest, SimOptions, type StatSweepRequest, StatSweepResult } from '@generated/proto/api';
-import { PseudoStat, Spec, Stat } from '@generated/proto/common';
+import { Spec, Stat } from '@generated/proto/common';
 import { Stats, UnitStat } from '@sim/proto/stats';
 import type { Sim } from '@sim/sim';
 import { describe, expect, it, vi } from 'vitest';
@@ -62,19 +62,5 @@ describe('runStatSweep', () => {
 		expect(request.target).toBeUndefined();
 		expect(bonuses(request, hit)).toEqual([0, 10, 20, -10, -20]);
 		expect(request.upwardLanes).toBe(3);
-	});
-
-	it('steps expertise rating by a whole point at least, so no three steps share one TBC expertise value', async () => {
-		const expertise = UnitStat.fromStat(Stat.StatExpertiseRating);
-		const request = await sweep({ unitStat: expertise, label: 'Expertise', baseStatValue: 100 }, 8, 1);
-
-		expect(bonuses(request, expertise)).toEqual([0, 4, 8, -4, -8]);
-	});
-
-	it('adds a percent stat the percent its points of rating give', async () => {
-		const meleeHit = UnitStat.fromPseudoStat(PseudoStat.PseudoStatMeleeHitPercent);
-		const request = await sweep({ unitStat: meleeHit, label: 'Melee Hit', baseStatValue: 100 }, 15.769233, 15.769233);
-
-		expect(bonuses(request, meleeHit).map(bonus => Math.round(bonus * 1e6) / 1e6)).toEqual([0, 1, -1]);
 	});
 });

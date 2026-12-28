@@ -141,7 +141,8 @@ between the two combat logs.
   invariants, never counts or specific ids.
 - **A test has to be able to catch a bug.** No test pins what the compiler already checks, the standard library, or a
   one-line getter or wrapper. No test pins a constant or literal the code also holds, or the calls a mock received. No
-  two tests assert one behaviour. A slow integration test runs only the legs no cheaper test covers.
+  two tests assert one behaviour. A slow integration test runs only the legs no cheaper test covers. UI tests have their
+  form of it in `.github/skills/wowsims-ui/references/testing.md`.
 - **Pin the precondition on a row copy** (`withRows` for the spell store), never `t.Skip`. A needed amount that reads 0
   fails the test. Names and messages quote no game-file numbers. The exception is a test that needs an input git
   ignores, such as `tools/database/wowsims.db`: it skips with a message that names the command that makes the input.

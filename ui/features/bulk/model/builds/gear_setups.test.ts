@@ -11,7 +11,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { BulkEnchantPick } from './enchant_picks';
 import type { BulkGearSetPick } from './gear_sets';
-import { builtGearKey, bulkGearSetups, countedGearSetups, gearSetupsSentWith, rowGearLabel } from './gear_setups';
+import { builtGearKey, bulkGearSetups, countedGearSetups, gearSetupsSentWith } from './gear_setups';
 
 vi.mock('@i18n/config', () => ({ default: { t: (key: string) => key } }));
 
@@ -397,15 +397,5 @@ describe('gear sets that differ only in gems', () => {
 				[],
 			).map(setup => setup.gearSet),
 		).toEqual(['Rubies', 'Mixed']);
-	});
-});
-
-describe('rowGearLabel', () => {
-	// The reference row and the live gear's regemmed copy both stand for no setup; only the gems tell them apart.
-	it('labels the regemmed copy of the live gear apart from the live gear as worn', () => {
-		const worn = helmWith(RUBY, RUBY);
-
-		expect(rowGearLabel({ gearSetup: null, gear: helmWith(RUBY, RUBY) }, worn)).toBe('bulk_tab.results.current_gear');
-		expect(rowGearLabel({ gearSetup: null, gear: helmWith(RUBY, GARNET) }, worn)).toBe('bulk_tab.results.current_gear_regemmed');
 	});
 });

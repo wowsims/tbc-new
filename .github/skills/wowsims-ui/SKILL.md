@@ -169,6 +169,7 @@ second for the ranged hand.
 | moving a file, adding an import that lints, or deciding which directory something belongs in                 | `references/layers.md`          |
 | adding a settings field, wiring a picker, or chasing a component that renders stale data or re-renders twice | `references/state.md`           |
 | touching saved settings, the URL hash, autosave, or `IndividualSimSettings`                                  | `references/persistence.md`     |
+| writing, reviewing or removing a vitest test: where it goes, what it asserts, what gets no case              | `references/testing.md`         |
 | about to call a change done, or wondering what CI actually runs                                              | `references/verification.md`    |
 | running the sim in a browser, in a fresh worktree, or measuring a perf regression                            | `references/running-locally.md` |
 | adding a spec, formatting code, or about to re-litigate a decision that was already made                     | `references/conventions.md`     |

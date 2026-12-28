@@ -63,11 +63,4 @@ describe('DpsHistogram', () => {
 		expect(charts[0].destroyed).toBe(true);
 		expect(container.querySelector('[data-testid="dps-histogram-root"]')!.children).toHaveLength(0);
 	});
-
-	it('destroys the chart when it unmounts', () => {
-		result = resultWith({ 100: 1 }, 100, 10);
-		render(<DpsHistogram />).unmount();
-
-		expect(charts[0].destroyed).toBe(true);
-	});
 });

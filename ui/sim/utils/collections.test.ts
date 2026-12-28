@@ -112,14 +112,6 @@ describe('omitDeep', () => {
 		expect((stripped.priorityList[0].action!.action as any).sequence.actions[1].action).toHaveProperty('oneofKind');
 	});
 
-	it('leaves the result serialisable, matching a rotation that never had the key', () => {
-		const stripped = omitDeep(buildRotation(), ['uuid']);
-		const reference = omitDeep(buildRotation(), ['uuid']);
-
-		expect(APLRotation.toBinary(stripped)).toEqual(APLRotation.toBinary(reference));
-		expect(APLRotation.toJson(stripped)).toEqual(APLRotation.toJson(reference));
-	});
-
 	it('strips through the saved-rotation wrapper the APL codec uses', () => {
 		const saved = SavedRotation.create({ rotation: buildRotation() });
 

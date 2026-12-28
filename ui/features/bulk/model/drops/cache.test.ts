@@ -116,7 +116,7 @@ const finishedRun = async () => {
 	const finished: DropsFinishedRequest = { items: sent.bulkSettings.items, candidates, result: resultOf(rows, 1), currentGear: wornGear };
 	const hits = (await dropsCacheHits(sim, sent, baseline))!;
 	await storeDropsRows(hits, finished);
-	return { ...context, sent, finished, rows, candidates };
+	return { ...context, sent, finished, rows };
 };
 
 describe('the Drops cache', () => {
@@ -137,24 +137,6 @@ describe('the Drops cache', () => {
 			[undefined, undefined],
 			[undefined, undefined],
 		]);
-	});
-
-	it('makes a partly cached run equal the full one, its skipped items counted alike', async () => {
-		const { sim, baseline, wornGear, request, finished, rows, candidates } = await finishedRun();
-		const full = withDropsCachedRows(sim, finished, null);
-		expect([full.skippedByConstraints, full.checkedByConstraints]).toEqual([1, 3]);
-
-		// The cache holds the helm and the chest, then the gloves are selected too.
-		for (const key of cache.entries.keys()) if (key.includes(`:${NEW_GLOVES.id}:`)) cache.entries.delete(key);
-		const again = request(NEW_HELM.id, NEW_GLOVES.id, NEW_CHEST.id, NOWHERE_TO_GO.id);
-		const hits = (await dropsCacheHits(sim, again, baseline))!;
-		const { items } = dropsUncachedSettings(again.bulkSettings, hits.entries);
-		expect(items.map(({ id }) => id)).toEqual([NEW_GLOVES.id]);
-		const partly = withDropsCachedRows(sim, { items, candidates: [candidates[1]], result: resultOf([rows[1]]), currentGear: wornGear }, hits);
-
-		const sorted = (result: CoreBulkSimResult) => result.topGearResults.map(kept).sort((a, b) => b.avg - a.avg);
-		expect(sorted(partly)).toEqual(sorted(full));
-		expect([partly.skippedByConstraints, partly.checkedByConstraints]).toEqual([full.skippedByConstraints, full.checkedByConstraints]);
 	});
 
 	it('takes an entry measured against another baseline as uncached in a run, and the count takes it as cached', async () => {

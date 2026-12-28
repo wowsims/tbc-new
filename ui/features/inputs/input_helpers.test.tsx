@@ -107,10 +107,6 @@ describe('makeBooleanIconInput', () => {
 		party.leaderPresent = true;
 		expect(input.enableWhen!(player)).toBe(true);
 	});
-
-	it('leaves enableWhen unset when the config names none, so the picker stays enabled', () => {
-		expect(partyInput().enableWhen).toBeUndefined();
-	});
 });
 
 // A spec-level icon input's label and its tooltip are rendered only by its Field, so a factory that

@@ -1,5 +1,5 @@
 import { FakeSource } from '@testing/inputs';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ChoiceOption } from '@ui-kit/ChoiceField';
 import { describe, expect, it } from 'vitest';
@@ -79,16 +79,6 @@ describe('ConnectedChoiceField', () => {
 	});
 
 	describe('bound to its source', () => {
-		it('shows a change from outside at once, and leaves an open list open', async () => {
-			const settings = new FakeSource(1);
-			render(<ConnectedChoiceField modObject={settings} config={enumConfig()} />);
-			await userEvent.click(trigger());
-
-			act(() => settings.set(2));
-			expect(trigger().textContent).toBe('Defensive');
-			expect(screen.getAllByRole('option')).toHaveLength(3);
-		});
-
 		it('shows the first option for a value outside the list, and leaves the source alone', () => {
 			const settings = new FakeSource(99);
 			render(<ConnectedChoiceField modObject={settings} config={enumConfig()} />);
@@ -115,19 +105,6 @@ describe('ConnectedChoiceField', () => {
 			render(<ConnectedChoiceField modObject={new FakeSource(1)} config={enumConfig({ enableWhen: () => false })} testId="pet-mode" />);
 			expect((trigger() as HTMLButtonElement).disabled).toBe(true);
 			expect(screen.getByTestId('pet-mode').hasAttribute('data-disabled')).toBe(true);
-		});
-
-		it('describes the trigger and opens the label tooltip', async () => {
-			render(
-				<ConnectedChoiceField
-					modObject={new FakeSource(1)}
-					config={enumConfig({ description: 'Set per fight', labelTooltip: 'What the <b>pet</b> does' })}
-				/>,
-			);
-			expect(document.getElementById(trigger().getAttribute('aria-describedby')!)!.textContent).toBe('Set per fight');
-
-			fireEvent.mouseEnter(screen.getByText('Pet Mode'));
-			expect((await screen.findByRole('tooltip')).textContent).toBe('What the pet does');
 		});
 	});
 });

@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import english from '../../../../../assets/locales/en/translation.json';
 import { LogLine } from './LogLine';
 
-// The anchor's own behaviour is `ActionLink`'s test. Here it only has to be identifiable in the line.
+// The anchor only has to be identifiable in the line.
 vi.mock('./ActionLink', () => ({ ActionLink: ({ isAura }: { isAura?: boolean }) => <a data-testid="log-action" data-aura={String(!!isAura)} /> }));
 
 const player = { name: 'Warrior', ownerName: '', index: 0, isTarget: false, isPet: false } as Entity;

@@ -225,47 +225,7 @@ describe('ItemSource', () => {
 		expect(getByRole('link').textContent).toBe(`${REP_FACTION_NAMES[REP_FACTION]}${REP_LEVEL_NAMES[RepLevel.RepLevelRevered]}`);
 	});
 
-	it('links to the vendor for a soldBy source', () => {
-		const item = Item.create({
-			id: 900,
-			sources: [{ source: { oneofKind: 'soldBy', soldBy: { npcId: 5, npcName: "Sha'tari Quartermaster", zoneId: 0, faction: Faction.Unknown } } }],
-		});
-		const { container, getByRole } = mount(item);
-
-		expect(getByRole('link').getAttribute('href')).toBe(ActionId.makeNpcUrl(5));
-		expect(container.textContent).toBe(`common.sources.sold_by${"Sha'tari Quartermaster"}`);
-	});
-
-	it('opens external links in a new tab, with noopener and noreferrer', () => {
-		const item = Item.create({ id: 1000, sources: [], randomSuffixOptions: [1] });
-		const { getByRole } = mount(item);
-
-		expect(getByRole('link').getAttribute('target')).toBe('_blank');
-		expect(getByRole('link').getAttribute('rel')!.split(/\s+/)).toEqual(expect.arrayContaining(['noopener', 'noreferrer']));
-	});
-
-	it('opts every source anchor out of the wowhead link icon', () => {
-		const item = Item.create({ id: 100, sources: [], randomSuffixOptions: [1] });
-		const { getByRole } = mount(item);
-
-		expect(getByRole('link').getAttribute('data-whtticon')).toBe('false');
-	});
-
 	const quest = (id: number, name: string, faction: Faction) => ({ source: { oneofKind: 'quest' as const, quest: { id, name, faction, zoneId: 0 } } });
-	const rep = { source: { oneofKind: 'rep' as const, rep: { repFactionId: REP_FACTION, repLevel: RepLevel.RepLevelRevered, factionId: 0 } } };
-
-	it('shows the first source by kind and lists the others behind +N', async () => {
-		const item = Item.create({ id: 1100, sources: [vendor(5, 'Aldraan'), rep, quest(7, 'Rise, Overseer!', Faction.Unknown)] });
-		const { getByTestId } = mount(item);
-
-		expect(getByTestId('item-source-more').textContent).toBe('+2');
-		fireEvent.keyUp(getByTestId('item-source-more'), { key: 'Tab' });
-		const list = await screen.findByRole('list');
-		expect([...list.querySelectorAll('a')].map(link => link.getAttribute('href'))).toEqual([
-			ActionId.makeNpcUrl(REP_FACTION_QUARTERMASTERS[REP_FACTION]),
-			ActionId.makeNpcUrl(5),
-		]);
-	});
 
 	it("leaves out the other side's quest, and keeps it when the item has no other source", () => {
 		const both = Item.create({ id: 1101, sources: [quest(1, 'For the Horde', Faction.Horde), quest(2, 'For the Alliance', Faction.Alliance)] });

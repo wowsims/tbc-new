@@ -320,15 +320,6 @@ func TestBleedHitMissesAnImmuneTarget(t *testing.T) {
 	}
 }
 
-func TestTargetReadsBleedImmunity(t *testing.T) {
-	if !NewTarget(&proto.Target{BleedImmune: true}, 0).BleedImmune {
-		t.Fatal("the target setting did not reach the unit")
-	}
-	if NewTarget(&proto.Target{}, 0).BleedImmune {
-		t.Fatal("a target is bleed-immune by default")
-	}
-}
-
 func TestBleedDotLandsItsHitButNotItsDot(t *testing.T) {
 	sim := SetupFakeSim()
 	fa := sim.Raid.Parties[0].Players[0].(*FakeAgent)

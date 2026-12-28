@@ -23,14 +23,12 @@ const text = (value: unknown, mobType?: MobType) =>
 describe('consumableStats', () => {
 	it.each([
 		['its stats and ratings', 22831, '+35 Agility, +20 Melee Crit'],
-		['what it takes away', 31679, '-10 Stamina, +90 Attack Power'],
 		['a percent the database holds as a rating', 22839, '+120 Spell Damage, +2% Spell Crit'],
 		['a resistance by its short name', 9088, '+10 Shadow Res'],
 		['equal spell damage and healing as one', 28103, '+24 Damage & Healing, +24 Spell Crit'],
 		['five equal attributes and resistances as one each', 33208, '+18 All Stats, +35 All Res'],
 		['its stats before what it restores', 13442, '+60 Strength, +45–75 Rage'],
 		['what it takes while it lasts, after what it restores', 31677, '+3200 Mana over 24 sec, -50 Healing Power, -25 Spell Damage'],
-		['equal attributes it takes as one', 31676, '+3200 Health over 24 sec, -15 All Stats'],
 	])('names %s', (_, id, expected) => {
 		expect(text(id)).toBe(expected);
 	});

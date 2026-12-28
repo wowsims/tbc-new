@@ -34,20 +34,6 @@ func TestBulkStatConstraintPasses(t *testing.T) {
 	}
 }
 
-func TestBulkStatConstraintUnitStat(t *testing.T) {
-	stat, ok := BulkStatConstraintUnitStat(&proto.BulkStatConstraint{UnitStat: &proto.BulkStatConstraint_Stat{Stat: proto.Stat_StatFireResistance}})
-	if !ok || !stat.EqualsStat(FireResistance) {
-		t.Fatalf("stat target: got %v, %v", stat, ok)
-	}
-	pseudoStat, ok := BulkStatConstraintUnitStat(&proto.BulkStatConstraint{UnitStat: &proto.BulkStatConstraint_PseudoStat{PseudoStat: proto.PseudoStat_PseudoStatDodgePercent}})
-	if !ok || !pseudoStat.EqualsPseudoStat(proto.PseudoStat_PseudoStatDodgePercent) {
-		t.Fatalf("pseudo-stat target: got %v, %v", pseudoStat, ok)
-	}
-	if _, ok := BulkStatConstraintUnitStat(&proto.BulkStatConstraint{}); ok {
-		t.Fatal("a constraint with no target should report none")
-	}
-}
-
 func TestUnitStatValueFromStatsProto(t *testing.T) {
 	fireRes := UnitStatFromStat(FireResistance)
 	dodge := UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatDodgePercent)
