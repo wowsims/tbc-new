@@ -561,3 +561,21 @@ func TestTomeOfTheLightbringer(t *testing.T) {
 		t.Errorf("after 5 seconds %v block value stay", got)
 	}
 }
+
+// Each Libram of Fortitude raises the resilience after a judgement.
+func TestLibramsOfFortitude(t *testing.T) {
+	const sealOfRighteousness, judgement = 27155, 20271
+	for item, resilience := range map[int32]float64{33936: 26, 33937: 31, 33938: 34, 35039: 39} {
+		sim, character := newGearFight(paladinPlayer(), slotItems{rangedSlot: {Id: item}}, nil)
+		before := character.GetStat(stats.ResilienceRating)
+		for _, spellID := range []int32{sealOfRighteousness, judgement} {
+			if !character.GetSpell(core.ActionID{SpellID: spellID}).Cast(sim, character.CurrentTarget) {
+				t.Fatalf("spell %d is not cast", spellID)
+			}
+			passTime(sim, time.Second*2)
+		}
+		if got := character.GetStat(stats.ResilienceRating) - before; got != resilience {
+			t.Errorf("libram %d: a judgement gives %v resilience rating, want %v", item, got, resilience)
+		}
+	}
+}

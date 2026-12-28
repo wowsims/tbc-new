@@ -227,15 +227,15 @@ func init() {
 	})
 
 	LibramMap{
-		// Judgement grants resilience for 6s.
+		// Judgement grants resilience for 6s. It reports no cast itself, so the judgement it releases stands in.
 		// https://www.wowhead.com/tbc/item=33936/gladiators-libram-of-fortitude
-		{ItemID: 33936, AuraID: 43839, TriggerID: 43850, StatValue: 26, Label: "Gladiator's Libram of Fortitude", SpellMask: SpellMaskJudgement},
+		{ItemID: 33936, AuraID: 43839, TriggerID: 43850, StatValue: 26, Label: "Gladiator's Libram of Fortitude", SpellMask: SpellMaskAllJudgements},
 		// https://www.wowhead.com/tbc/item=33937/merciless-gladiators-libram-of-fortitude
-		{ItemID: 33937, AuraID: 43848, TriggerID: 43851, StatValue: 31, Label: "Merciless Gladiator's Libram of Fortitude", SpellMask: SpellMaskJudgement},
+		{ItemID: 33937, AuraID: 43848, TriggerID: 43851, StatValue: 31, Label: "Merciless Gladiator's Libram of Fortitude", SpellMask: SpellMaskAllJudgements},
 		// https://www.wowhead.com/tbc/item=33938/vengeful-gladiators-libram-of-fortitude
-		{ItemID: 33938, AuraID: 43849, TriggerID: 43852, StatValue: 34, Label: "Vengeful Gladiator's Libram of Fortitude", SpellMask: SpellMaskJudgement},
+		{ItemID: 33938, AuraID: 43849, TriggerID: 43852, StatValue: 34, Label: "Vengeful Gladiator's Libram of Fortitude", SpellMask: SpellMaskAllJudgements},
 		// https://www.wowhead.com/tbc/item=35039/brutal-gladiators-libram-of-fortitude
-		{ItemID: 35039, AuraID: 46089, TriggerID: 46091, StatValue: 39, Label: "Brutal Gladiator's Libram of Fortitude", SpellMask: SpellMaskJudgement},
+		{ItemID: 35039, AuraID: 46089, TriggerID: 46091, StatValue: 39, Label: "Brutal Gladiator's Libram of Fortitude", SpellMask: SpellMaskAllJudgements},
 
 		// Holy Shield grants resilience for 6s.
 		// https://www.wowhead.com/tbc/item=33948/gladiators-libram-of-vengeance
