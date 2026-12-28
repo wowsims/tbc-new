@@ -4,6 +4,7 @@ import { BULK_SIM_ITEM_SLOT_TO_ITEM_SLOT_PAIRS, BulkSimItemSlot } from '@sim/bul
 import type { Player } from '@sim/player/player';
 import type { EquippedItem } from '@sim/proto/equipped_item';
 import { bulkState, patchBulkState } from '@sim/settings/bulk_settings';
+import { arrayEquals } from '@sim/utils/collections';
 
 import { frozenItemSlot } from './picker_groups';
 
@@ -51,9 +52,7 @@ export const setBulkFrozenItem = (player: Player<any>, bulkSlot: BulkFrozenSlot,
 export const setBulkWeaponTypeFilter = (player: Player<any>, slot: BulkWeaponSlot, newFilter: WeaponType[], shouldEmit = true): boolean => {
 	const weaponTypeFilters = bulkState(player).weaponTypeFilters;
 	const currentFilter = weaponTypeFilters.get(slot)!;
-	const hasChanged = currentFilter.length !== newFilter.length || currentFilter.some((weaponType, idx) => weaponType !== newFilter[idx]);
-
-	if (!hasChanged) {
+	if (arrayEquals(currentFilter, newFilter)) {
 		return false;
 	}
 

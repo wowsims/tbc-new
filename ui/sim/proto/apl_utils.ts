@@ -1,4 +1,4 @@
-import { APLAction, APLPrepullAction, APLRotation, APLRotation_Type } from '@generated/proto/apl';
+import { APLAction, APLListItem, APLPrepullAction, APLRotation, APLRotation_Type, APLValueVariable } from '@generated/proto/apl';
 import { ActionID as ActionIdProto, Cooldowns, Spec } from '@generated/proto/common';
 
 import { Player } from '../player/player';
@@ -192,6 +192,25 @@ function rawIdKey(id: ActionIdProto | undefined): string | null {
 			return null;
 	}
 }
+
+// Sets each variable `values` names to that constant.
+export const withConstVariables = (variables: APLValueVariable[], values: Record<string, string>): APLValueVariable[] =>
+	variables.map(variable =>
+		variable.name in values ? APLValueVariable.fromJson({ name: variable.name, value: { const: { val: values[variable.name] } } }) : variable,
+	);
+
+// Shows or hides the first priority line that references the group.
+export const setGroupShown = (rotation: APLRotation, groupName: string, shown: boolean): void => {
+	const item = rotation.priorityList.find(
+		({ action }) => action?.action.oneofKind === 'groupReference' && action.action.groupReference.groupName === groupName,
+	);
+	if (item) item.hide = !shown;
+};
+
+export const withActionsFirst = (actions: APLAction[], rotation: APLRotation): APLListItem[] => [
+	...actions.map(action => APLListItem.create({ action })),
+	...rotation.priorityList,
+];
 
 export function standardCooldownDefaults(cooldowns: Cooldowns, prepotAt?: string, startAutocastCDsAt?: string): [Array<APLPrepullAction>, Array<APLAction>] {
 	return [[prepullPotionAction(prepotAt)], [autocastCooldownsAction(startAutocastCDsAt), simpleCooldownActions(cooldowns)].flat()];

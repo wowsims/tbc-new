@@ -10,6 +10,7 @@ import { useSyncExternalStore } from 'react';
 import { useResultFreshness } from '../../hooks/useResultFreshness';
 import type { ResultFreshness } from '../../model/result_freshness';
 import type { SimResultsManager } from '../../model/results_manager';
+import { resultMetricLabel } from '../../model/sim_results';
 import { finishedPrecisionLine } from '../../model/target_precision';
 import { type ResultMetric, toplineResultMetrics } from '../../model/topline_metrics';
 import { formatAverage, formatStdev } from '../ResultMetricList/utils';
@@ -42,7 +43,7 @@ export const SimResultReadoutView = ({ metric, freshness, precision, run }: SimR
 			<span className="flex min-w-0 flex-col tabular-nums" data-testid="sim-result-readout-run">
 				<span className="truncate">
 					{run.value === undefined ? '—' : run.value.toFixed(2)}
-					<span className="text-ui font-normal"> {i18n.t(`sidebar.results.metrics.${run.metric}.label`)}</span>
+					<span className="text-ui font-normal"> {resultMetricLabel(run.metric)}</span>
 				</span>
 				<span className="text-xs font-normal text-muted">
 					{run.fraction === undefined

@@ -1,7 +1,6 @@
 import * as OtherInputs from '@features/settings/model/other_inputs';
 import { APLRotation } from '@generated/proto/apl';
 import { ItemSlot, PseudoStat, Spec, Stat } from '@generated/proto/common';
-import { PlayerClasses } from '@sim/player/classes';
 import { Player } from '@sim/player/player';
 import { DEFAULT_CASTER_GEM_STATS, Stats, UnitStat } from '@sim/proto/stats';
 import { defineSpec } from '@sim/spec_config';
@@ -13,7 +12,6 @@ export default defineSpec<Spec.SpecWarlock>({
 	spec: Spec.SpecWarlock,
 
 	className: 'warlock-sim-ui',
-	cssScheme: PlayerClasses.getCssScheme(PlayerClasses.Warlock),
 	// List any known bugs / issues here and they'll be shown on the site.
 	knownIssues: [],
 
@@ -60,9 +58,7 @@ export default defineSpec<Spec.SpecWarlock>({
 
 		// Default EP weights for sorting gear in the gear picker.
 		epWeights: Presets.P1_AFFLI_DEMO_DESTRO_EP.epWeights,
-		statCaps: (() => {
-			return new Stats().withPseudoStat(PseudoStat.PseudoStatSpellHitPercent, 16);
-		})(),
+		statCaps: Stats.fromMap({}, { [PseudoStat.PseudoStatSpellHitPercent]: 16 }),
 
 		// Default consumes settings.
 		consumables: Presets.DefaultConsumables,

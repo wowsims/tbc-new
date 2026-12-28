@@ -11,6 +11,7 @@ import { cacheRelevantReforgeRequest } from '../state/reforge_request';
 import { omitDeep } from '../utils/collections';
 import { hashString } from '../utils/misc';
 import { deleteOldest } from './idb_lru';
+import { withDb } from './with_db';
 
 const DROPS_CACHE_DB_NAME = `${LOCAL_STORAGE_PREFIX}_drops-cache`;
 const DROPS_CACHE_DB_VERSION = 1;
@@ -91,21 +92,19 @@ const openDropsCacheDb = (): Promise<IDBPDatabase<DropsCacheDb>> =>
 export const readDropsCache = async (keys: readonly string[]): Promise<Map<string, DropsCacheEntry>> => {
 	const found = new Map<string, DropsCacheEntry>();
 	if (!keys.length) return found;
-	let db: IDBPDatabase<DropsCacheDb> | null = null;
 	try {
-		db = await openDropsCacheDb();
-		const tx = db.transaction(DROPS_CACHE_STORE, 'readwrite');
-		const records = await Promise.all(keys.map(key => tx.store.get(key)));
-		const now = Date.now();
-		await Promise.all([...keys.flatMap((key, i) => (records[i] ? [tx.store.put({ ...records[i], lastAccessedAt: now }, key)] : [])), tx.done]);
-		keys.forEach((key, i) => {
-			if (records[i]) found.set(key, records[i]);
+		await withDb(openDropsCacheDb, async db => {
+			const tx = db.transaction(DROPS_CACHE_STORE, 'readwrite');
+			const records = await Promise.all(keys.map(key => tx.store.get(key)));
+			const now = Date.now();
+			await Promise.all([...keys.flatMap((key, i) => (records[i] ? [tx.store.put({ ...records[i], lastAccessedAt: now }, key)] : [])), tx.done]);
+			keys.forEach((key, i) => {
+				if (records[i]) found.set(key, records[i]);
+			});
 		});
 	} catch (error) {
 		console.warn('[Drops Cache] Failed to read cached Drops results.', error);
 		found.clear();
-	} finally {
-		db?.close();
 	}
 	return found;
 };
@@ -121,16 +120,14 @@ const pruneDropsCache = async (db: IDBPDatabase<DropsCacheDb>, now: number) => {
 /** Stores each entry under its key. A failure stores nothing and is no error. */
 export const writeDropsCache = async (entries: ReadonlyArray<{ key: string; entry: DropsCacheEntry }>): Promise<void> => {
 	if (!entries.length) return;
-	let db: IDBPDatabase<DropsCacheDb> | null = null;
 	try {
-		db = await openDropsCacheDb();
-		const now = Date.now();
-		await pruneDropsCache(db, now);
-		const tx = db.transaction(DROPS_CACHE_STORE, 'readwrite');
-		await Promise.all([...entries.map(({ key, entry }) => tx.store.put({ ...entry, lastAccessedAt: now }, key)), tx.done]);
+		await withDb(openDropsCacheDb, async db => {
+			const now = Date.now();
+			await pruneDropsCache(db, now);
+			const tx = db.transaction(DROPS_CACHE_STORE, 'readwrite');
+			await Promise.all([...entries.map(({ key, entry }) => tx.store.put({ ...entry, lastAccessedAt: now }, key)), tx.done]);
+		});
 	} catch (error) {
 		console.warn('[Drops Cache] Failed to store Drops results.', error);
-	} finally {
-		db?.close();
 	}
 };

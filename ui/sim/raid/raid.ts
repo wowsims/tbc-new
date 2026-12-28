@@ -4,8 +4,9 @@ import { Class, Debuffs, RaidBuffs, UnitReference, UnitReference_Type as UnitTyp
 import { Player } from '../player/player';
 import { Sim } from '../sim';
 import { batch } from '../state/batch';
-import type { RaidSlice } from '../state/sim_store';
+import { patchSlice, type RaidSlice } from '../state/sim_store';
 import { shallowArrayEquals } from '../state/subscriptions';
+import { arrayEquals } from '../utils/collections';
 import { sum } from '../utils/math';
 import { MAX_PARTY_SIZE, Party } from './party';
 export const MAX_NUM_PARTIES = 5;
@@ -47,7 +48,7 @@ export class Raid {
 	}
 
 	private patchRaid(patch: Partial<RaidSlice>) {
-		this.sim.store.setState(s => ({ raid: { ...s.raid, ...patch } }));
+		patchSlice(this.sim.store, 'raid', patch);
 	}
 
 	size(): number {
@@ -130,7 +131,7 @@ export class Raid {
 
 	setTanks(newTanks: Array<UnitReference>) {
 		const tanks = this.raidState.tanks;
-		if (tanks.length == newTanks.length && tanks.every((tank, i) => UnitReference.equals(tank, newTanks[i]))) return;
+		if (arrayEquals(tanks, newTanks, (a, b) => UnitReference.equals(a, b))) return;
 
 		// Make a defensive copy
 		this.patchRaid({ tanks: newTanks.map(tank => UnitReference.clone(tank)) });

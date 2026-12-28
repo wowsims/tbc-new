@@ -86,8 +86,6 @@ export interface IndividualSimUIConfig<SpecType extends Spec> extends PlayerConf
 	requiredTalentRows?: number[];
 	// Additional css class to add to the root element.
 	className: string;
-	// Used to generate schemed components. E.g. 'shaman', 'druid', 'raid'
-	cssScheme: string;
 
 	knownIssues?: Array<ReactNode>;
 	warnings?: Array<(simUI: IndividualSimHost<SpecType>) => SimWarning>;

@@ -1,15 +1,13 @@
 import { EquippedItemIcon, GemSocket } from '@features/gear/components/ItemCell';
-import { useEquippedItemTooltip } from '@features/gear/hooks/useEquippedItemTooltip';
+import { useEquippedItemIcon } from '@features/gear/hooks/useEquippedItemIcon';
 import { useOpenSelectorModal } from '@features/gear/hooks/useSelectorModal';
 import { SelectorModalTabs } from '@features/gear/types';
 import type { ItemSlot } from '@generated/proto/common';
 import { translateSlotName } from '@i18n/localization';
 import { useSimHost } from '@sim/context/SimHostContext';
-import { useActionId } from '@sim/hooks/useActionId';
 import { usePlayerStore } from '@sim/hooks/usePlayerStore';
 import type { EquippedItem } from '@sim/proto/equipped_item';
 import type { TooltipAttributes } from '@sim/proto/tooltips';
-import { useMemo } from 'react';
 
 import { createItemSwapGearData } from '../../model/gear_data';
 
@@ -57,10 +55,7 @@ export const ItemSwapIcon = ({ slot }: ItemSwapIconProps) => {
 
 	const item = usePlayerStore('itemSwapGear').getEquippedItem(slot);
 
-	const actionId = useMemo(() => item?.asActionId(), [item]);
-	const { iconUrl, name, href } = useActionId(actionId);
-
-	const tooltip = useEquippedItemTooltip(item);
+	const { iconUrl, name, href, tooltip } = useEquippedItemIcon(item);
 
 	return (
 		<ItemSwapIconView

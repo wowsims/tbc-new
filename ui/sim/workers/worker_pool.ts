@@ -39,13 +39,14 @@ import {
 } from '@generated/proto/api';
 import { SimlParseRequest, SimlParseResult, SimlPrintRequest, SimlPrintResult } from '@generated/proto/ui';
 import i18n from '@i18n/config';
+import type { IMessageType } from '@protobuf-ts/runtime';
 import { AsyncSimRequest, SimRequest, WorkerReceiveMessage, WorkerSendMessage } from '@worker/types';
 
 import { REPO_NAME } from '../constants/other';
 import { isPrecisionRun, simMaxIterations } from '../settings/precision';
 import { SimSignals } from '../sim_signal_manager';
 import { isDevMode } from '../utils/env';
-import { noop } from '../utils/misc';
+import { noop, onceUnlessFailed } from '../utils/misc';
 import { WorkerPoolManager } from './concurrent_worker_pool';
 
 // What a whole request books on its worker for load balancing. A Target ± request carries no count, so it books its
@@ -61,38 +62,29 @@ const SIM_WASM_URL = `/${REPO_NAME}/lib.wasm.gz`;
 // and one compile instead of N of each. Decompression streams, so compilation overlaps the
 // download. The magic-byte sniff keeps this working behind servers that set
 // Content-Encoding for .gz files and hand the browser already-decompressed bytes.
-let sharedWasmModule: Promise<WebAssembly.Module> | undefined;
-const getSharedWasmModule = (): Promise<WebAssembly.Module> => {
-	sharedWasmModule ??= (async () => {
-		if (typeof DecompressionStream === 'undefined') {
-			throw new Error(i18n.t('sim.run_errors.browser_unsupported'));
-		}
-		const response = await fetch(SIM_WASM_URL);
-		if (!response.ok || !response.body) {
-			throw new Error(`Failed to fetch sim wasm module: HTTP ${response.status}`);
-		}
-		const [peekStream, bodyStream] = response.body.tee();
-		// Streams guarantee no minimum chunk size, so accumulate until the two magic bytes
-		// are available (or the stream ends) before classifying.
-		const reader = peekStream.getReader();
-		const peeked: number[] = [];
-		while (peeked.length < 2) {
-			const { value, done } = await reader.read();
-			if (done) break;
-			peeked.push(...value.slice(0, 2 - peeked.length));
-		}
-		reader.cancel().catch(() => {});
-		const isGzip = peeked[0] === 0x1f && peeked[1] === 0x8b;
-		const wasmStream = isGzip ? bodyStream.pipeThrough(new DecompressionStream('gzip')) : bodyStream;
-		return WebAssembly.compileStreaming(new Response(wasmStream, { headers: { 'Content-Type': 'application/wasm' } }));
-	})().catch(error => {
-		// Never memoize a failure: a transient fetch error must not brick every current and
-		// future worker for the page lifetime (cf. initHiGHS in ui/worker/sim_worker.ts).
-		sharedWasmModule = undefined;
-		throw error;
-	});
-	return sharedWasmModule;
-};
+const getSharedWasmModule = onceUnlessFailed(async (): Promise<WebAssembly.Module> => {
+	if (typeof DecompressionStream === 'undefined') {
+		throw new Error(i18n.t('sim.run_errors.browser_unsupported'));
+	}
+	const response = await fetch(SIM_WASM_URL);
+	if (!response.ok || !response.body) {
+		throw new Error(`Failed to fetch sim wasm module: HTTP ${response.status}`);
+	}
+	const [peekStream, bodyStream] = response.body.tee();
+	// Streams guarantee no minimum chunk size, so accumulate until the two magic bytes
+	// are available (or the stream ends) before classifying.
+	const reader = peekStream.getReader();
+	const peeked: number[] = [];
+	while (peeked.length < 2) {
+		const { value, done } = await reader.read();
+		if (done) break;
+		peeked.push(...value.slice(0, 2 - peeked.length));
+	}
+	reader.cancel().catch(() => {});
+	const isGzip = peeked[0] === 0x1f && peeked[1] === 0x8b;
+	const wasmStream = isGzip ? bodyStream.pipeThrough(new DecompressionStream('gzip')) : bodyStream;
+	return WebAssembly.compileStreaming(new Response(wasmStream, { headers: { 'Content-Type': 'application/wasm' } }));
+});
 export type WorkerProgressCallback = (progressMetrics: ProgressMetrics) => void;
 
 // The worker's sim runtime crashed or never loaded, so the request may run again on another one.
@@ -187,9 +179,18 @@ export class WorkerPool {
 		return await (SESSION_CALLS.has(requestName) ? run() : retryAfterCrash(requestName, run));
 	}
 
-	async computeStats(request: ComputeStatsRequest): Promise<ComputeStatsResult> {
-		const result = await this.makeApiCall(SimRequest.computeStats, ComputeStatsRequest.toBinary(request));
-		return ComputeStatsResult.fromBinary(result);
+	private async call<Req extends object, Res extends object>(
+		name: SimRequest,
+		requestType: IMessageType<Req>,
+		resultType: IMessageType<Res>,
+		request: Req,
+		workerIndex?: number,
+	): Promise<Res> {
+		return resultType.fromBinary(await this.makeApiCall(name, requestType.toBinary(request), workerIndex));
+	}
+
+	computeStats(request: ComputeStatsRequest): Promise<ComputeStatsResult> {
+		return this.call(SimRequest.computeStats, ComputeStatsRequest, ComputeStatsResult, request);
 	}
 
 	async reforgeOptimizeAsync(request: ReforgeOptimizeRequest, signals?: SimSignals): Promise<ReforgeOptimizeResult> {
@@ -239,26 +240,24 @@ export class WorkerPool {
 		return result.finalSweepResult!;
 	}
 
-	async statSweepRequests(request: StatSweepRequest): Promise<StatSweepRequestsData> {
-		return StatSweepRequestsData.fromBinary(await this.makeApiCall(SimRequest.statSweepRequests, StatSweepRequest.toBinary(request)));
+	statSweepRequests(request: StatSweepRequest): Promise<StatSweepRequestsData> {
+		return this.call(SimRequest.statSweepRequests, StatSweepRequest, StatSweepRequestsData, request);
 	}
 
-	async statWeightRequests(request: StatWeightsRequest): Promise<StatWeightRequestsData> {
-		const result = await this.makeApiCall(SimRequest.statWeightRequests, StatWeightsRequest.toBinary(request));
-		return StatWeightRequestsData.fromBinary(result);
+	statWeightRequests(request: StatWeightsRequest): Promise<StatWeightRequestsData> {
+		return this.call(SimRequest.statWeightRequests, StatWeightsRequest, StatWeightRequestsData, request);
 	}
 
-	async statWeightCompute(request: StatWeightsCalcRequest): Promise<StatWeightsResult> {
-		const result = await this.makeApiCall(SimRequest.statWeightCompute, StatWeightsCalcRequest.toBinary(request));
-		return StatWeightsResult.fromBinary(result);
+	statWeightCompute(request: StatWeightsCalcRequest): Promise<StatWeightsResult> {
+		return this.call(SimRequest.statWeightCompute, StatWeightsCalcRequest, StatWeightsResult, request);
 	}
 
-	async roundDecide(request: RoundDecideRequest, workerIndex?: number): Promise<RoundDecideResult> {
-		return RoundDecideResult.fromBinary(await this.makeApiCall(SimRequest.roundDecide, RoundDecideRequest.toBinary(request), workerIndex));
+	roundDecide(request: RoundDecideRequest, workerIndex?: number): Promise<RoundDecideResult> {
+		return this.call(SimRequest.roundDecide, RoundDecideRequest, RoundDecideResult, request, workerIndex);
 	}
 
-	async resolvePresims(request: RaidSimRequest, workerIndex?: number): Promise<PresimResolveResult> {
-		return PresimResolveResult.fromBinary(await this.makeApiCall(SimRequest.resolvePresims, RaidSimRequest.toBinary(request), workerIndex));
+	resolvePresims(request: RaidSimRequest, workerIndex?: number): Promise<PresimResolveResult> {
+		return this.call(SimRequest.resolvePresims, RaidSimRequest, PresimResolveResult, request, workerIndex);
 	}
 
 	/** Runs on the worker at workerIndex when given and the pool still has it, else on the least busy worker. */
@@ -301,25 +300,21 @@ export class WorkerPool {
 		return bulkSimResult;
 	}
 
-	async bulkCombinationCount(request: BulkCombinationCountRequest): Promise<BulkCombinationCountResult> {
-		const result = await this.makeApiCall(SimRequest.bulkCombinationCount, BulkCombinationCountRequest.toBinary(request));
-		return BulkCombinationCountResult.fromBinary(result);
+	bulkCombinationCount(request: BulkCombinationCountRequest): Promise<BulkCombinationCountResult> {
+		return this.call(SimRequest.bulkCombinationCount, BulkCombinationCountRequest, BulkCombinationCountResult, request);
 	}
 
-	async bulkCandidates(request: BulkCandidatesRequest): Promise<BulkCandidatesResult> {
-		const result = await this.makeApiCall(SimRequest.bulkCandidates, BulkCandidatesRequest.toBinary(request));
-		return BulkCandidatesResult.fromBinary(result);
+	bulkCandidates(request: BulkCandidatesRequest): Promise<BulkCandidatesResult> {
+		return this.call(SimRequest.bulkCandidates, BulkCandidatesRequest, BulkCandidatesResult, request);
 	}
 
 	/** A Batch session lives in the worker at workerIndex, and every call of the run goes to that worker. */
-	async bulkRankingOpen(request: BulkRankingOpenRequest, workerIndex: number): Promise<BulkRankingOpenResult> {
-		return BulkRankingOpenResult.fromBinary(await this.makeApiCall(SimRequest.bulkRankingOpen, BulkRankingOpenRequest.toBinary(request), workerIndex));
+	bulkRankingOpen(request: BulkRankingOpenRequest, workerIndex: number): Promise<BulkRankingOpenResult> {
+		return this.call(SimRequest.bulkRankingOpen, BulkRankingOpenRequest, BulkRankingOpenResult, request, workerIndex);
 	}
 
-	async bulkRankingDecide(request: BulkRankingDecideRequest, workerIndex: number): Promise<BulkRankingDecideResult> {
-		return BulkRankingDecideResult.fromBinary(
-			await this.makeApiCall(SimRequest.bulkRankingDecide, BulkRankingDecideRequest.toBinary(request), workerIndex),
-		);
+	bulkRankingDecide(request: BulkRankingDecideRequest, workerIndex: number): Promise<BulkRankingDecideResult> {
+		return this.call(SimRequest.bulkRankingDecide, BulkRankingDecideRequest, BulkRankingDecideResult, request, workerIndex);
 	}
 
 	async bulkRankingClose(request: BulkRankingCloseRequest, workerIndex: number): Promise<void> {
@@ -327,30 +322,30 @@ export class WorkerPool {
 	}
 
 	/** A combination session lives in the worker at workerIndex, and every call of the run goes to that worker. */
-	async raidSimResultCombinationOpen(request: RaidSimResultCombinationOpenRequest, workerIndex: number): Promise<RaidSimResultCombinationOpenResult> {
-		return RaidSimResultCombinationOpenResult.fromBinary(
-			await this.makeApiCall(SimRequest.raidSimResultCombinationOpen, RaidSimResultCombinationOpenRequest.toBinary(request), workerIndex),
+	raidSimResultCombinationOpen(request: RaidSimResultCombinationOpenRequest, workerIndex: number): Promise<RaidSimResultCombinationOpenResult> {
+		return this.call(
+			SimRequest.raidSimResultCombinationOpen,
+			RaidSimResultCombinationOpenRequest,
+			RaidSimResultCombinationOpenResult,
+			request,
+			workerIndex,
 		);
 	}
 
-	async raidSimResultCombinationAdd(request: RaidSimResultCombinationAddRequest, workerIndex: number): Promise<RaidSimResultCombinationAddResult> {
-		return RaidSimResultCombinationAddResult.fromBinary(
-			await this.makeApiCall(SimRequest.raidSimResultCombinationAdd, RaidSimResultCombinationAddRequest.toBinary(request), workerIndex),
-		);
+	raidSimResultCombinationAdd(request: RaidSimResultCombinationAddRequest, workerIndex: number): Promise<RaidSimResultCombinationAddResult> {
+		return this.call(SimRequest.raidSimResultCombinationAdd, RaidSimResultCombinationAddRequest, RaidSimResultCombinationAddResult, request, workerIndex);
 	}
 
-	async raidSimResultCombinationClose(request: RaidSimResultCombinationCloseRequest, workerIndex: number): Promise<RaidSimResult> {
-		return RaidSimResult.fromBinary(
-			await this.makeApiCall(SimRequest.raidSimResultCombinationClose, RaidSimResultCombinationCloseRequest.toBinary(request), workerIndex),
-		);
+	raidSimResultCombinationClose(request: RaidSimResultCombinationCloseRequest, workerIndex: number): Promise<RaidSimResult> {
+		return this.call(SimRequest.raidSimResultCombinationClose, RaidSimResultCombinationCloseRequest, RaidSimResult, request, workerIndex);
 	}
 
-	async simlParse(request: SimlParseRequest): Promise<SimlParseResult> {
-		return SimlParseResult.fromBinary(await this.makeApiCall(SimRequest.simlParse, SimlParseRequest.toBinary(request)));
+	simlParse(request: SimlParseRequest): Promise<SimlParseResult> {
+		return this.call(SimRequest.simlParse, SimlParseRequest, SimlParseResult, request);
 	}
 
-	async simlPrint(request: SimlPrintRequest): Promise<SimlPrintResult> {
-		return SimlPrintResult.fromBinary(await this.makeApiCall(SimRequest.simlPrint, SimlPrintRequest.toBinary(request)));
+	simlPrint(request: SimlPrintRequest): Promise<SimlPrintResult> {
+		return this.call(SimRequest.simlPrint, SimlPrintRequest, SimlPrintResult, request);
 	}
 
 	/**

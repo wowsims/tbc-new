@@ -4,7 +4,7 @@ import type { MetricSummary, StatSweepPoint, StatSweepRecord } from '@sim/cache/
 import { DEFENSE_RATING_PER_DEFENSE_LEVEL, EXPERTISE_PER_QUARTER_PERCENT_REDUCTION } from '@sim/constants/mechanics';
 import type { UnitStat } from '@sim/proto/stats';
 import type { StatSweepMetric } from '@sim/state/sim_store';
-import { distinct } from '@sim/utils/collections';
+import { distinct, pushTo } from '@sim/utils/collections';
 import { toCsv } from '@sim/utils/csv';
 import { timeRemainingAtRate } from '@sim/utils/math';
 
@@ -90,12 +90,7 @@ export interface SweepBatch<R> {
  */
 export function sweepBatches<R extends Pick<StatSweepRecord, 'id' | 'batchId'>>(runs: readonly R[]): SweepBatch<R>[] {
 	const batches = new Map<string, R[]>();
-	for (const run of runs) {
-		const id = run.batchId ?? run.id;
-		const batch = batches.get(id);
-		if (batch) batch.push(run);
-		else batches.set(id, [run]);
-	}
+	for (const run of runs) pushTo(batches, run.batchId ?? run.id, run);
 	return [...batches].map(([id, runs]) => ({ id, runs: runs.reverse() }));
 }
 

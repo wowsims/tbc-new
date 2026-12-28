@@ -6,7 +6,6 @@ import {
 	FeralCatDruid_Rotation as FeralCatDruidRotation,
 	FeralCatDruid_Rotation_FinishingMove as FinishingMove,
 } from '@generated/proto/druid';
-import { SavedTalents } from '@generated/proto/ui';
 import { Phase } from '@sim/constants/other';
 import { Stats } from '@sim/proto/stats';
 
@@ -30,19 +29,9 @@ import PreRaidGear from './gear_sets/pre_raid.gear.json';
 
 // Default talents. Uses the wowhead calculator format, make the talents on
 // https://wowhead.com/tbc/talent-calc and copy the numbers in the url.
-export const StandardTalents = {
-	name: 'Standard',
-	data: SavedTalents.create({
-		talentsString: '-503032132322105301251-05503301',
-	}),
-};
+export const StandardTalents = PresetUtils.makePresetTalents('Standard', '-503032132322105301251-05503301');
 
-export const MonocatTalents = {
-	name: 'Monocat',
-	data: SavedTalents.create({
-		talentsString: '-553002132322105301051-05503301',
-	}),
-};
+export const MonocatTalents = PresetUtils.makePresetTalents('Monocat', '-553002132322105301051-05503301');
 
 // Phase 1
 export const PRE_RAID_GEARSET = PresetUtils.makePresetGear('Pre-Raid', PreRaidGear, { phase: Phase.Phase1 });

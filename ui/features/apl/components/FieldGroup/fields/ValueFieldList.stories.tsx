@@ -1,13 +1,12 @@
 import { rotationSource } from '@features/apl/utils';
-import { APLRotation, APLValue } from '@generated/proto/apl';
+import { APLRotation, type APLValue } from '@generated/proto/apl';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { constant } from '@testing/apl/builders';
 import { makeAplStoryPlayer } from '@testing/storybook/fixtures/apl';
 import { expect, userEvent, within } from 'storybook/test';
 
 import { ValueFieldList } from './ValueFieldList';
-
-const constant = (uuid: string, val: string) => APLValue.create({ uuid: { value: uuid }, value: { oneofKind: 'const', const: { val } } });
 
 /** The operands of an `and`, held beside a story player whose rotation notifies on every write. */
 const operandsOf = (initial: Array<APLValue>) => {
@@ -29,7 +28,7 @@ const meta = {
 	title: 'Features/Apl/FieldGroup/Components/ValueFieldList',
 	component: ValueFieldList,
 	tags: ['autodocs'],
-	args: operandsOf([constant('a', '1'), constant('b', '10s')]),
+	args: operandsOf([constant('1', 'a'), constant('10s', 'b')]),
 	argTypes: { player: { control: false }, config: { control: false } },
 	decorators: [
 		(Story, { args }) => (
@@ -51,7 +50,7 @@ export const Empty: Story = { args: operandsOf([]) };
 
 /** The add button appends an empty operand. */
 export const AddOperand: Story = {
-	args: operandsOf([constant('a', '1')]),
+	args: operandsOf([constant('1', 'a')]),
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const before = canvas.getAllByTestId('apl-value-list-item').length;

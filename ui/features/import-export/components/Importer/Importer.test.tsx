@@ -1,5 +1,6 @@
 // What this pins is the shell's behaviour, which is everything the four importers share.
 import { renderWithHost } from '@testing/react';
+import { toasts } from '@testing/toasts';
 import { act, fireEvent, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,17 +13,7 @@ vi.mock('../../../../tracking/utils', () => ({ trackPageView }));
 
 // What matters here is only that a rejected import reports a toast, and with the message the
 // thrown error carried.
-const toasts = vi.hoisted(() => [] as Array<{ variant: string; body: unknown }>);
-vi.mock('@ui-kit/Toast', async importOriginal => ({
-	...(await importOriginal<typeof import('@ui-kit/Toast')>()),
-	toastManager: {
-		add: (options: { variant: string; body: unknown }) => {
-			toasts.push(options);
-			return '';
-		},
-		close: () => {},
-	},
-}));
+vi.mock('@ui-kit/Toast', async importOriginal => (await import('@testing/toasts')).mockToast(importOriginal));
 
 const HOST_PARTS = { rootElem: document.createElement('div') };
 const theHost = expect.objectContaining(HOST_PARTS);

@@ -7,6 +7,7 @@ import { TooltipAnchor } from '@ui-kit/TooltipAnchor';
 import { useId } from 'react';
 
 import { TooltipRow } from './TooltipRow';
+import { twoDecimalPercent } from './utils/stat_display';
 
 export type AvoidanceInfo = ReturnType<Player<any>['getAvoidanceInfo']>;
 
@@ -26,9 +27,9 @@ export interface AvoidanceRowProps {
 export const AvoidanceRow = ({ info, withHolyShield, hasParry, hasBlock, pending }: AvoidanceRowProps) => {
 	const id = useId();
 	const suffix = withHolyShield ? i18n.t('sidebar.character_stats.tank_caps.with_holy_shield') : '';
-	const blockString = `${info.block.toFixed(2)}%${suffix}`;
-	const totalString = `${info.total.toFixed(2)}%${suffix}`;
-	const shearString = `${info.shear.toFixed(2)}%${suffix}`;
+	const blockString = `${twoDecimalPercent(info.block)}${suffix}`;
+	const totalString = `${twoDecimalPercent(info.total)}${suffix}`;
+	const shearString = `${twoDecimalPercent(info.shear)}${suffix}`;
 
 	return (
 		<TableRow testId="character-stats-table-row" className="ui-character-stats-row">
@@ -47,9 +48,9 @@ export const AvoidanceRow = ({ info, withHolyShield, hasParry, hasBlock, pending
 							id={id}
 							content={
 								<>
-									<TooltipRow label={i18n.t('sidebar.character_stats.tank_caps.miss')} value={`${info.miss.toFixed(2)}%`} />
-									<TooltipRow label={i18n.t('sidebar.character_stats.tank_caps.dodge')} value={`${info.dodge.toFixed(2)}%`} />
-									{hasParry && <TooltipRow label={i18n.t('sidebar.character_stats.tank_caps.parry')} value={`${info.parry.toFixed(2)}%`} />}
+									<TooltipRow label={i18n.t('sidebar.character_stats.tank_caps.miss')} value={twoDecimalPercent(info.miss)} />
+									<TooltipRow label={i18n.t('sidebar.character_stats.tank_caps.dodge')} value={twoDecimalPercent(info.dodge)} />
+									{hasParry && <TooltipRow label={i18n.t('sidebar.character_stats.tank_caps.parry')} value={twoDecimalPercent(info.parry)} />}
 									{hasBlock && <TooltipRow label={i18n.t('sidebar.character_stats.tank_caps.block')} value={blockString} />}
 									<TooltipRow
 										className={info.total >= CRUSH_CAP ? 'text-success' : 'text-danger'}

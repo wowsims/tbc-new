@@ -1,23 +1,16 @@
 import { Target as TargetProto } from '@generated/proto/common';
 import type { Encounter } from '@sim/raid/encounter';
+import { source } from '@testing/sim/source';
 import { createEvent, fireEvent, render, screen } from '@testing-library/react';
 import { Tree } from '@ui-kit/Tree';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { TargetsPicker } from './TargetsPicker';
 
-const source = vi.hoisted(() => {
-	const listeners = new Set<() => void>();
-	return {
-		listeners,
-		subscribe: (onChange: () => void) => {
-			listeners.add(onChange);
-			return () => listeners.delete(onChange);
-		},
-		notify: () => Array.from(listeners).forEach(listener => listener()),
-	};
+vi.mock('@sim/state/subscriptions', async () => {
+	const { mockSubscriptions } = await import('@testing/sim/subscriptions');
+	return mockSubscriptions((await import('@testing/sim/source')).source.subscribe);
 });
-vi.mock('@sim/state/subscriptions', async () => (await import('@testing/sim/subscriptions')).mockSubscriptions(source.subscribe));
 vi.mock('@i18n/config', () => ({ default: { t: (key: string) => key } }));
 vi.mock('../../../../tracking/utils', () => ({ trackEvent: vi.fn() }));
 

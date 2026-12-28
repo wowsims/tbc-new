@@ -7,15 +7,15 @@ import { ValuePicker } from '@features/apl/components/ValuePicker';
 import { AplProvider, useApl } from '@features/apl/context/AplContext';
 import { copyAplClip } from '@features/apl/hooks/useAplClipboard';
 import { useAplInput } from '@features/apl/hooks/useAplInput';
+import { useRename } from '@features/apl/hooks/useRename';
 import { rowSource } from '@features/apl/model/row_source';
 import type { InputConfig } from '@features/inputs/input';
 import type { APLValue, APLValueVariable } from '@generated/proto/apl';
 import i18n from '@i18n/config';
 import type { Player } from '@sim/player/player';
-import { renameAPLReference } from '@sim/proto/apl_utils';
 import { Field } from '@ui-kit/Field';
 import { Tree } from '@ui-kit/Tree';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 
 export interface VariableItemProps {
 	id: string;
@@ -29,7 +29,6 @@ export interface VariableItemProps {
 export const VariableItem = ({ id, player, config, onCopy, onDelete }: VariableItemProps) => {
 	const { changeSource } = useApl();
 	const { value: variable, disabled, frameProps } = useAplInput(player, config);
-	const [renaming, setRenaming] = useState(false);
 
 	const latest = useRef(config);
 	latest.current = config;
@@ -53,12 +52,19 @@ export const VariableItem = ({ id, player, config, onCopy, onDelete }: VariableI
 		return { changeSource: () => source, value };
 	}, [player, changeSource, label, labelTooltip]);
 	const variableLabel = i18n.t('rotation_tab.apl.variables.name');
+	const renaming = useRename(player, {
+		type: 'variable',
+		item: variable,
+		list: player.aplRotation.valueVariables || [],
+		itemName: variableLabel,
+		inputLabel: i18n.t('rotation_tab.apl.variables.attributes.name'),
+	});
 
 	return (
 		<AplList.Item
 			id={id}
 			label={variableLabel}
-			title={<NameDisplay name={variable?.name || ''} onRename={() => setRenaming(true)} />}
+			title={<NameDisplay name={variable?.name || ''} onRename={renaming.rename} />}
 			aside={<AplValidations getValidations={subject => uuidValidations(subject, config.getValue(subject)?.value?.uuid?.value)} />}
 			actions={
 				<AplItemActions
@@ -76,22 +82,7 @@ export const VariableItem = ({ id, player, config, onCopy, onDelete }: VariableI
 					</AplProvider>
 				</Field>
 			</Tree.Item.Body>
-			<AplNameDialog
-				open={renaming}
-				title={i18n.t('rotation_tab.apl.nameModal.rename', { itemName: variableLabel })}
-				inputLabel={i18n.t('rotation_tab.apl.variables.attributes.name')}
-				confirmLabel={i18n.t('rotation_tab.apl.nameModal.renameConfirm')}
-				defaultValue={variable?.name}
-				existingNames={(player.aplRotation.valueVariables || []).filter(other => other !== variable).map(other => other.name)}
-				onSubmit={name =>
-					player.modifyAplRotation(rotation => {
-						if (!variable) return;
-						renameAPLReference(rotation, { type: 'variable', oldName: variable.name, newName: name });
-						variable.name = name;
-					})
-				}
-				onClose={() => setRenaming(false)}
-			/>
+			<AplNameDialog {...renaming.dialog} />
 		</AplList.Item>
 	);
 };

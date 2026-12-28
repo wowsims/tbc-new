@@ -1,9 +1,8 @@
-import { AplItemActions, AplList, AplRevealTarget, AplSectionTitle } from '@features/apl/components/AplList';
-import { AplListItem } from '@features/apl/components/AplListItem';
+import { AplActionRow } from '@features/apl/components/AplActionRow';
+import { AplItemActions, AplList, AplSectionTitle } from '@features/apl/components/AplList';
 import { AplListToolbar } from '@features/apl/components/AplListToolbar';
 import { AplNameDialog } from '@features/apl/components/AplNameDialog';
 import { AplPasteDialog } from '@features/apl/components/AplPasteDialog';
-import { ListItemHeader } from '@features/apl/components/ListItemHeader';
 import { uuidValidations } from '@features/apl/components/ListItemHeader/utils';
 import { copyAplClip, useAplPaste } from '@features/apl/hooks/useAplClipboard';
 import { useVariableExtraction } from '@features/apl/hooks/useVariableExtraction';
@@ -61,21 +60,17 @@ export const PriorityList = () => {
 							const config = rows.itemConfig(item, index);
 							const id = aplItemId(item, index);
 							return (
-								<AplList.Item
+								<AplActionRow
 									key={id}
 									id={id}
 									label={label}
 									muted={item.hide}
-									aside={
-										<ListItemHeader
-											player={player}
-											getItem={config.getValue}
-											getValidations={subject => [
-												...(subject.getCurrentStats().rotationStats?.priorityList[index]?.validations || []),
-												...uuidValidations(subject, config.getValue(subject)?.action?.condition?.uuid?.value),
-											]}
-										/>
-									}
+									player={player}
+									config={config}
+									getValidations={subject => [
+										...(subject.getCurrentStats().rotationStats?.priorityList[index]?.validations || []),
+										...uuidValidations(subject, config.getValue(subject)?.action?.condition?.uuid?.value),
+									]}
 									actions={
 										<AplItemActions
 											label={label}
@@ -85,13 +80,8 @@ export const PriorityList = () => {
 											canExtract={() => extraction.canExtract(index)}
 											onDelete={() => rows.remove(index)}
 										/>
-									}>
-									<Tree.Item.Body>
-										<AplRevealTarget getItem={() => config.getValue(player)}>
-											<AplListItem player={player} config={config} />
-										</AplRevealTarget>
-									</Tree.Item.Body>
-								</AplList.Item>
+									}
+								/>
 							);
 						})}
 					</AplList.Rows>

@@ -96,7 +96,7 @@ export const critImmunityCapDisplayString = (player: Player<any>): string => {
 	}
 
 	const prefix = critImmuneDelta > 0 ? i18n.t('sidebar.character_stats.crit_cap.under_by') : i18n.t('sidebar.character_stats.crit_cap.over_by');
-	return `${prefix} ${Math.abs(critImmuneDelta).toFixed(2)}%`;
+	return `${prefix} ${twoDecimalPercent(Math.abs(critImmuneDelta))}`;
 };
 
 export const bonusTone = (value: number): 'neutral' | 'positive' | 'negative' => (value === 0 ? 'neutral' : value > 0 ? 'positive' : 'negative');

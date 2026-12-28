@@ -1,12 +1,10 @@
 import { rotationSource } from '@features/apl/utils';
-import { APLAction, APLRotation, APLValue } from '@generated/proto/apl';
+import { type APLAction, APLRotation } from '@generated/proto/apl';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { waitFor } from '@testing/apl/builders';
 import { makeAplStoryPlayer } from '@testing/storybook/fixtures/apl';
 
 import { ActionFieldList } from './ActionFieldList';
-
-const wait = (val: string) =>
-	APLAction.create({ action: { oneofKind: 'wait', wait: { duration: APLValue.create({ value: { oneofKind: 'const', const: { val } } }) } } });
 
 /** A sequence's actions, held beside a story player whose rotation notifies on every write. */
 const actionsOf = (initial: Array<APLAction>) => {
@@ -28,7 +26,7 @@ const meta = {
 	title: 'Features/Apl/FieldGroup/Components/ActionFieldList',
 	component: ActionFieldList,
 	tags: ['autodocs'],
-	args: actionsOf([wait('1s'), wait('1.5s')]),
+	args: actionsOf([waitFor('1s'), waitFor('1.5s')]),
 	argTypes: { player: { control: false }, config: { control: false } },
 } satisfies Meta<typeof ActionFieldList>;
 

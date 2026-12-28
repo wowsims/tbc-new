@@ -2,6 +2,7 @@ import { ItemSlot, Race } from '@generated/proto/common';
 import { FactionFilter, IndividualSimSettings, SimSettings, UIItem as Item, UIItem_FactionRestriction } from '@generated/proto/ui';
 import { fromJsonStringLenient } from '@sim/proto/lenient_json';
 import { makeIndividualSim, serveDatabase } from '@testing/sim/individual_sim';
+import { itemFilterHarness } from '@testing/sim/item_filters';
 import { memoryEnv } from '@testing/sim/memory_env';
 import { loadSettings, STORAGE_KEY } from '@testing/sim/stat_filters';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -13,19 +14,18 @@ beforeAll(() => serveDatabase());
 const ALLIANCE = Item.create({ id: 1, factionRestriction: UIItem_FactionRestriction.ALLIANCE_ONLY });
 const HORDE = Item.create({ id: 2, factionRestriction: UIItem_FactionRestriction.HORDE_ONLY });
 const BOTH = Item.create({ id: 3 });
+const ITEMS = [ALLIANCE, HORDE, BOTH];
 
 type Built = Awaited<ReturnType<typeof makeIndividualSim>>;
 
-const listedBy = ({ player }: Built) => player.filterItemData([ALLIANCE, HORDE, BOTH], item => item, ItemSlot.ItemSlotTrinket1).map(item => item.id);
+const listedBy = ({ player }: Built) => player.filterItemData(ITEMS, item => item, ItemSlot.ItemSlotTrinket1).map(item => item.id);
 
 describe('Player.filterItemData faction filter', () => {
 	const setup = async () => {
-		const built = await makeIndividualSim();
-		const { sim, player } = built;
-		sim.applyDefaults(false, false);
+		const { sim, player, listed } = await itemFilterHarness(ITEMS);
 		player.setRace(Race.RaceOrc);
 		const pick = (factionFilter: FactionFilter) => sim.setFilters({ ...sim.getFilters(), factionFilter });
-		return { sim, player, listed: () => listedBy(built), pick };
+		return { sim, player, listed, pick };
 	};
 
 	it("keeps the race's faction by default and follows a race change", async () => {

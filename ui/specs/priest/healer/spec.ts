@@ -1,7 +1,6 @@
 import * as BuffDebuffInputs from '@features/settings/model/buffs_debuffs';
 import { APLRotation } from '@generated/proto/apl';
 import { Debuffs, PseudoStat, Spec, Stat } from '@generated/proto/common';
-import { PlayerClasses } from '@sim/player/classes';
 import { Player } from '@sim/player/player';
 import { DEFAULT_HEALER_GEM_STATS, UnitStat } from '@sim/proto/stats';
 import { defaultHealerIndividualBuffs, defaultHealerPartyBuffs, defaultHealerRaidBuffs } from '@sim/proto/utils';
@@ -17,7 +16,6 @@ export default defineSpec<Spec.SpecHealerPriest>({
 	enableHealing: false,
 
 	className: 'healer-priest-sim-ui',
-	cssScheme: PlayerClasses.getCssScheme(PlayerClasses.Priest),
 	// List any known bugs / issues here and they'll be shown on the site.
 	knownIssues: [],
 

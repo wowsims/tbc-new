@@ -6,7 +6,6 @@ import {
 	FeralBearDruid_Rotation as DruidRotation,
 	FeralBearDruid_Rotation_SwipeUsage as SwipeUsage,
 } from '@generated/proto/druid';
-import { SavedTalents } from '@generated/proto/ui';
 import { Phase } from '@sim/constants/other';
 import { Stats } from '@sim/proto/stats';
 import { OtherDefaults as SimUIOtherDefaults } from '@sim/spec_config';
@@ -90,20 +89,10 @@ export const P1_EP_PRESET = PresetUtils.makePresetEpWeights(
 );
 
 // Default talents — Standard feral bear TBC build.
-export const StandardTalents = {
-	name: 'Standard',
-	data: SavedTalents.create({
-		talentsString: '-503032132322105301251-05503301',
-	}),
-};
+export const StandardTalents = PresetUtils.makePresetTalents('Standard', '-503032132322105301251-05503301');
 
 // Alternative talents focused on Demoralizing Roar uptime.
-export const DemoRoarTalents = {
-	name: 'DemoRoar',
-	data: SavedTalents.create({
-		talentsString: '-553032132322105301051-05503001',
-	}),
-};
+export const DemoRoarTalents = PresetUtils.makePresetTalents('DemoRoar', '-553032132322105301051-05503001');
 
 export const DefaultOptions = DruidOptions.create({
 	startingRage: 0,

@@ -3,7 +3,6 @@ import { APLAction, APLListItem, APLRotation, APLRotation_Type as APLRotationTyp
 import { Cooldowns, Debuffs, Drums, IndividualBuffs, ItemSlot, PartyBuffs, PseudoStat, RaidBuffs, Spec, Stat, TristateEffect } from '@generated/proto/common';
 import { FeralCatDruid_Rotation as DruidRotation } from '@generated/proto/druid';
 import * as Mechanics from '@sim/constants/mechanics';
-import { PlayerClasses } from '@sim/player/classes';
 import { Player } from '@sim/player/player';
 import { Stats, UnitStat } from '@sim/proto/stats';
 import { defaultExposeWeaknessSettings, defaultRaidBuffMajorDamageCooldowns } from '@sim/proto/utils';
@@ -16,7 +15,6 @@ export default defineSpec<Spec.SpecFeralCatDruid>({
 	spec: Spec.SpecFeralCatDruid,
 
 	className: 'feral-druid-sim-ui',
-	cssScheme: PlayerClasses.getCssScheme(PlayerClasses.Druid),
 	// List any known bugs / issues here and they'll be shown on the site.
 	knownIssues: [],
 	warnings: [],
@@ -68,11 +66,10 @@ export default defineSpec<Spec.SpecFeralCatDruid>({
 		gear: Presets.P3_6P_GEARSET.gear,
 		// Default EP weights for sorting gear in the gear picker.
 		epWeights: Presets.P1_EP_PRESET.epWeights,
-		statCaps: (() => {
-			return new Stats()
-				.withPseudoStat(PseudoStat.PseudoStatMeleeHitPercent, 9)
-				.withStat(Stat.StatExpertiseRating, 6.5 * 4 * Mechanics.EXPERTISE_PER_QUARTER_PERCENT_REDUCTION);
-		})(),
+		statCaps: Stats.fromMap(
+			{ [Stat.StatExpertiseRating]: 6.5 * 4 * Mechanics.EXPERTISE_PER_QUARTER_PERCENT_REDUCTION },
+			{ [PseudoStat.PseudoStatMeleeHitPercent]: 9 },
+		),
 		other: Presets.OtherDefaults,
 		// Default consumes settings.
 		consumables: Presets.DefaultConsumables,

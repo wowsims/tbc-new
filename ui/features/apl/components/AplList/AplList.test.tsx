@@ -7,16 +7,17 @@ import { requestAplReveal } from '@features/apl/model/reveal';
 import { APLAction, APLGroup, APLListItem, APLPrepullAction, APLRotation, APLValue } from '@generated/proto/apl';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import type { AplEntryPath } from '@sim/proto/combat_log';
+import { constant } from '@testing/apl/builders';
 import { dragEvent, FakeIntersectionObserver, place } from '@testing/apl/dom';
 import { makePlayer } from '@testing/apl/player';
-import { source } from '@testing/apl/source';
+import { source } from '@testing/sim/source';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { toastManager } from '@ui-kit/Toast';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@sim/state/subscriptions', async () => {
 	const { mockSubscriptions } = await import('@testing/sim/subscriptions');
-	return mockSubscriptions((await import('@testing/apl/source')).source.subscribe);
+	return mockSubscriptions((await import('@testing/sim/source')).source.subscribe);
 });
 vi.mock('@i18n/config', () => ({ default: { t: (key: string) => key } }));
 vi.mock('@sim/proto/action_id', () => ({ ActionId: { replaceAllInString: async (str: string) => str } }));
@@ -268,10 +269,9 @@ describe('AplList drag and drop', () => {
 	});
 
 	it('drops a value into another row’s empty operand list', () => {
-		const constant = (uuid: string) => APLValue.create({ uuid: { value: uuid }, value: { oneofKind: 'const', const: { val: uuid } } });
 		const and = (uuid: string, vals: Array<APLValue>) => APLValue.create({ uuid: { value: uuid }, value: { oneofKind: 'and', and: { vals } } });
 		const withCondition = (condition: APLValue) => APLListItem.create({ action: { condition, action: reset('x').action } });
-		setup({ priorityList: [withCondition(and('first', [constant('v1')])), withCondition(and('second', []))] });
+		setup({ priorityList: [withCondition(and('first', [constant('v1', 'v1')])), withCondition(and('second', []))] });
 		mount();
 		const [, empty] = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="apl-value-list"]'));
 		const operand = document.querySelector<HTMLElement>('[data-testid="apl-value-list-item"]')!;

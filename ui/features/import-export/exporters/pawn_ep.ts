@@ -1,9 +1,8 @@
 import { PseudoStat, Stat } from '@generated/proto/common';
 import i18n from '@i18n/config';
-import { withAverageHitInDps } from '@sim/proto/equipped_item';
-import { UnitStat } from '@sim/proto/stats';
 
 import { IMPORT_EXPORT_ICONS } from '../icons';
+import { exportedEpWeights, namedEpWeights } from './named_ep_weights';
 import type { ExporterDefinition } from './types';
 
 // Pawn's scale keys. An empty name is a stat Pawn has no key for: Pawn reads armor only as Armor and drops Health and Mana
@@ -58,8 +57,6 @@ const PSEUDO_STAT_NAMES: Partial<Record<PseudoStat, string>> = {
 	[PseudoStat.PseudoStatRangedDps]: 'RangedDps',
 };
 
-const getName = (stat: UnitStat): string => (stat.isStat() ? STAT_NAMES[stat.getStat()] : (PSEUDO_STAT_NAMES[stat.getPseudoStat()] ?? ''));
-
 export const PAWN_EP_EXPORTER: ExporterDefinition = {
 	title: i18n.t('export.pawn_ep.title'),
 	icon: IMPORT_EXPORT_ICONS.pawn,
@@ -68,24 +65,13 @@ export const PAWN_EP_EXPORTER: ExporterDefinition = {
 	allowDownload: true,
 	getData: host => {
 		const player = host.player;
-		const epValues = withAverageHitInDps(player.getEpWeights(), slot => player.getEquippedItem(slot)?.item.weaponSpeed ?? 0);
-		const allUnitStats = UnitStat.getAll();
-
-		const namesToWeights: Record<string, number> = {};
-		allUnitStats.forEach(stat => {
-			const statName = getName(stat);
-			const weight = epValues.getUnitStat(stat);
-			if (weight == 0 || statName == '') {
-				return;
-			}
-			namesToWeights[statName] = weight;
-		});
+		const namesToWeights = namedEpWeights(player, STAT_NAMES, PSEUDO_STAT_NAMES);
 		// Pawn scores an item's "+X Attack Power" line as Ap alone, and that item grants as much ranged attack power, so the ranged weight goes into Ap as well as Rap.
 		if (namesToWeights.Rap) {
 			namesToWeights.Ap = (namesToWeights.Ap ?? 0) + namesToWeights.Rap;
 		}
 		// Pawn scores every melee weapon at MeleeDps and an off-hand weapon at OffHandDps on top, so OffHandDps holds what the off-hand weight differs by.
-		const offHandDps = epValues.getPseudoStat(PseudoStat.PseudoStatOffHandDps);
+		const offHandDps = exportedEpWeights(player).getPseudoStat(PseudoStat.PseudoStatOffHandDps);
 		if (offHandDps != 0) {
 			namesToWeights.OffHandDps = offHandDps - (namesToWeights.MeleeDps ?? 0);
 		}

@@ -2,7 +2,8 @@ import { APLAction, APLValue, APLValueCompare_ComparisonOperator as Op } from '@
 
 // No vitest import here: Storybook loads this module in the browser through the stories.
 
-export const constant = (val: string) => APLValue.create({ value: { oneofKind: 'const', const: { val } } });
+export const constant = (val: string, uuid?: string) =>
+	APLValue.create({ uuid: uuid ? { value: uuid } : undefined, value: { oneofKind: 'const', const: { val } } });
 
 export const after = (val: string) =>
 	APLValue.create({ value: { oneofKind: 'cmp', cmp: { op: Op.OpGt, lhs: { value: { oneofKind: 'currentTime', currentTime: {} } }, rhs: constant(val) } } });

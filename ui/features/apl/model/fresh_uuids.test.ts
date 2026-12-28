@@ -1,9 +1,8 @@
 import { APLListItem, APLValue } from '@generated/proto/apl';
+import { constant } from '@testing/apl/builders';
 import { describe, expect, it } from 'vitest';
 
 import { freshUuids } from './fresh_uuids';
-
-const constant = (val: string, uuid: string) => APLValue.create({ uuid: { value: uuid }, value: { oneofKind: 'const', const: { val } } });
 
 describe('freshUuids', () => {
 	it('gives every value in a copied row a new uuid, nested operands included, and keeps the content', () => {

@@ -6,7 +6,7 @@ import { useMemo } from 'react';
 
 import { useActionRows } from '../../hooks/useActionRows';
 import { indexMetricRows, type MetricRow } from '../../model/grouping';
-import type { SimResultData } from '../../model/result_data';
+import { shownPlayer, type SimResultData } from '../../model/result_data';
 import {
 	type AttackBreakdownOptions,
 	attackFormat,
@@ -34,10 +34,9 @@ const TOOLTIP = {
 };
 
 const dtpsGroups = (resultData: SimResultData): Array<Array<ActionMetrics>> => {
-	const players = resultData.result.getRaidIndexedPlayers(resultData.filter);
-	if (!players.length) return [];
+	const player = shownPlayer(resultData);
+	if (!player) return [];
 
-	const player = players[0];
 	const targetActions = resultData.result
 		.getTargets(resultData.filter)
 		.flatMap(target => target.getDamageActions().map(action => action.forTarget({ player: player.unitIndex })));
@@ -58,7 +57,7 @@ export const DtpsMetricsTable = () => {
 	const { resultData, rows } = useActionRows(dtpsGroups, shouldCollapse);
 	const metricsByRowId = useMemo(() => indexMetricRows(rows), [rows]);
 	const maxDamage = useMetricMax(rows, metric => metric.damage);
-	const damageTaken = resultData?.result.getRaidIndexedPlayers(resultData.filter)[0]?.totalDamageTaken;
+	const damageTaken = resultData ? shownPlayer(resultData)?.totalDamageTaken : undefined;
 
 	const columns = useMemo(
 		() =>
@@ -83,38 +82,14 @@ export const DtpsMetricsTable = () => {
 					zeroWhen: metric => metric.isPassiveAction,
 					meta: { headerTooltipId: TOOLTIP.avgCastHeader, headerTooltip: i18n.t('results_tab.details.tooltips.damage_avg_cast_tooltip') },
 				}),
-				attackMetricsColumns.withTicks({
-					id: 'hits',
-					header: i18n.t('results_tab.details.columns.hits'),
-					value: metric => metric.landedHits,
-					tick: metric => metric.landedTicks,
-					format: attackFormat.number,
-					meta: { tooltipId: TOOLTIP.hits },
+				attackMetricsColumns.hits({ tooltipId: TOOLTIP.hits }),
+				attackMetricsColumns.avgHit(),
+				attackMetricsColumns.missPercent({
+					tooltipId: TOOLTIP.missPercent,
+					headerTooltipId: TOOLTIP.missPercentHeader,
+					headerTooltip: i18n.t('results_tab.details.tooltips.hit_miss_percent_tooltip'),
 				}),
-				attackMetricsColumns.withTicks({
-					id: 'avg-hit',
-					header: i18n.t('results_tab.details.columns.avg_hit'),
-					value: metric => metric.avgHit,
-					tick: metric => metric.avgTick,
-					format: attackFormat.compact,
-				}),
-				helper.accessor(row => row.metric.totalMissesPercent, {
-					id: 'miss-percent',
-					header: i18n.t('results_tab.details.columns.miss_percent'),
-					meta: {
-						tooltipId: TOOLTIP.missPercent,
-						headerTooltipId: TOOLTIP.missPercentHeader,
-						headerTooltip: i18n.t('results_tab.details.tooltips.hit_miss_percent_tooltip'),
-					},
-					cell: info => attackFormat.percent(info.getValue()),
-				}),
-				attackMetricsColumns.withTicks({
-					id: 'crit-percent',
-					header: i18n.t('results_tab.details.columns.crit_percent'),
-					value: metric => metric.critPercent + metric.blockedCritPercent,
-					tick: metric => metric.critTickPercent,
-					format: attackFormat.percent,
-				}),
+				attackMetricsColumns.critPercent(),
 				attackMetricsColumns.rate({
 					id: 'dtps',
 					header: i18n.t('results_tab.details.columns.dtps'),

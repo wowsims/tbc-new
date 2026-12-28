@@ -19,7 +19,7 @@ const presetBuilds = (): Array<[string, string]> =>
 			readdirSync(path.join(SPECS_DIR, className), { recursive: true, encoding: 'utf-8' })
 				.filter(file => file.endsWith('presets.ts'))
 				.flatMap(file =>
-					[...readFileSync(path.join(SPECS_DIR, className, file), 'utf-8').matchAll(/talentsString: '([^']*)'/g)].map(
+					[...readFileSync(path.join(SPECS_DIR, className, file), 'utf-8').matchAll(/makePresetTalents\('[^']*', '([^']*)'\)/g)].map(
 						([, build]): [string, string] => [className, build],
 					),
 				),

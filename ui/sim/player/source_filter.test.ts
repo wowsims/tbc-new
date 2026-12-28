@@ -1,6 +1,6 @@
-import { ItemSlot } from '@generated/proto/common';
 import { type DatabaseFilters, DropSource, DungeonDifficulty, SourceFilterOption, UIItem as Item, UIItemSource } from '@generated/proto/ui';
-import { makeIndividualSim, serveDatabase } from '@testing/sim/individual_sim';
+import { serveDatabase } from '@testing/sim/individual_sim';
+import { itemFilterHarness } from '@testing/sim/item_filters';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@sim/workers/worker_pool', async () => (await import('@testing/sim/worker_pool')).idleWorkerPool());
@@ -24,10 +24,9 @@ describe('the World Drop toggle', () => {
 		Item.create({ id: 6, sources: [drop({ zoneId: KARAZHAN_ZONE_ID })] }),
 	];
 	const setup = async () => {
-		const { sim, player } = await makeIndividualSim();
-		sim.applyDefaults(false, false);
+		const { sim, listed } = await itemFilterHarness(items);
 		const set = (edit: Partial<DatabaseFilters>) => sim.setFilters({ ...sim.getFilters(), ...edit });
-		return { sim, set, listed: () => player.filterItemData(items, item => item, ItemSlot.ItemSlotTrinket1).map(item => item.id) };
+		return { sim, set, listed };
 	};
 
 	it('is on by default', async () => {

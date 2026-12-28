@@ -1,7 +1,6 @@
 import * as PresetUtils from '@app/preset_utils';
 import * as Consumables from '@features/settings/model/consumables_auto_gen';
 import { ConsumesSpec, Debuffs, Drums, IndividualBuffs, PartyBuffs, Profession, RaidBuffs, Stat, TristateEffect } from '@generated/proto/common';
-import { SavedTalents } from '@generated/proto/ui';
 import { Warlock_Options as WarlockOptions, WarlockOptions_Armor, WarlockOptions_CurseOptions, WarlockOptions_Summon } from '@generated/proto/warlock';
 import { Stats } from '@sim/proto/stats';
 import { defaultExposeWeaknessSettings, defaultImprovedShadowBoltSettings, defaultRaidBuffMajorDamageCooldowns } from '@sim/proto/utils';
@@ -68,40 +67,15 @@ export const DestroFireAPL = PresetUtils.makePresetAPLRotation('Destruction (Fir
 
 // Default talents. Uses the wowhead calculator format, make the talents on
 // https://wowhead.com/wotlk/talent-calc and copy the numbers in the url.
-export const TalentsAffliction = {
-	name: 'Affliction',
-	data: SavedTalents.create({
-		talentsString: '05022221112351055003--50500051220001',
-	}),
-};
+export const TalentsAffliction = PresetUtils.makePresetTalents('Affliction', '05022221112351055003--50500051220001');
 
-export const TalentsDemoRuin = {
-	name: 'Demo/Ruin',
-	data: SavedTalents.create({
-		talentsString: '01-205003213305010150134-50500251020001',
-	}),
-};
+export const TalentsDemoRuin = PresetUtils.makePresetTalents('Demo/Ruin', '01-205003213305010150134-50500251020001');
 
-export const TalentsDemoFelguard = {
-	name: 'Demonology Felguard',
-	data: SavedTalents.create({
-		talentsString: '01-2050030133250101501351-5050005112',
-	}),
-};
+export const TalentsDemoFelguard = PresetUtils.makePresetTalents('Demonology Felguard', '01-2050030133250101501351-5050005112');
 
-export const TalentsDestroNightfall = {
-	name: 'Destro/Nightfall',
-	data: SavedTalents.create({
-		talentsString: '150222201023--505020510200510531051',
-	}),
-};
+export const TalentsDestroNightfall = PresetUtils.makePresetTalents('Destro/Nightfall', '150222201023--505020510200510531051');
 
-export const TalentsDestruction = {
-	name: 'Destruction',
-	data: SavedTalents.create({
-		talentsString: '-20500301332101-50500051220051053105',
-	}),
-};
+export const TalentsDestruction = PresetUtils.makePresetTalents('Destruction', '-20500301332101-50500051220051053105');
 
 // Defaults
 export const DefaultOptions = WarlockOptions.create({

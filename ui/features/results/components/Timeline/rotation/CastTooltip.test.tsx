@@ -14,7 +14,7 @@ import { CastTooltip, type CastTooltipProps } from './CastTooltip';
 
 vi.mock('@sim/state/subscriptions', async () => {
 	const { mockSubscriptions } = await import('@testing/sim/subscriptions');
-	return mockSubscriptions((await import('@testing/apl/source')).source.subscribe);
+	return mockSubscriptions((await import('@testing/sim/source')).source.subscribe);
 });
 
 const rotation = APLRotation.create({

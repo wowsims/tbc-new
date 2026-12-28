@@ -3,10 +3,8 @@
  */
 export enum SimRequest {
 	computeStats = 'computeStats',
-	computeStatsJson = 'computeStatsJson',
 	reforgeOptimizeAsync = 'reforgeOptimizeAsync',
 	raidSim = 'raidSim',
-	raidSimJson = 'raidSimJson',
 	raidSimAsync = 'raidSimAsync',
 	bulkSimAsync = 'bulkSimAsync',
 	bulkCombinationCount = 'bulkCombinationCount',

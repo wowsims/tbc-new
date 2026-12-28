@@ -15,7 +15,6 @@ import {
 	TristateEffect,
 } from '@generated/proto/common';
 import { ElementalShaman_Options as ElementalShamanOptions } from '@generated/proto/shaman';
-import { SavedTalents } from '@generated/proto/ui';
 import { Stats } from '@sim/proto/stats';
 import { defaultRaidBuffMajorDamageCooldowns } from '@sim/proto/utils';
 import { Encounter } from '@sim/raid/encounter';
@@ -63,12 +62,7 @@ export const EP_PRESET_DEFAULT = PresetUtils.makePresetEpWeights(
 );
 
 // https://wowhead.com/tbc/talent-calc and copy the numbers in the url.
-export const StandardTalents = {
-	name: 'Default',
-	data: SavedTalents.create({
-		talentsString: '55003105100213351051--05105301005',
-	}),
-};
+export const StandardTalents = PresetUtils.makePresetTalents('Default', '55003105100213351051--05105301005');
 
 export const DefaultOptions = ElementalShamanOptions.create({
 	classOptions: {

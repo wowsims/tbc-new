@@ -1,37 +1,12 @@
 import { Class } from '@generated/proto/common';
 
-import type { WarlockSpecs } from '../../proto/spec_types';
-import { IconSize, PlayerClass } from '../player_class';
-import { PlayerSpec } from '../player_spec';
+import { definePlayerClass } from '../player_class';
 import { Warlock as WarlockSpec } from '../specs/warlock';
-import { getClassArmorTypes, getClassRaces, getClassRangedWeaponTypes, getClassWeaponTypes } from './capabilities';
 
-export class Warlock extends PlayerClass<Class.ClassWarlock> {
-	static classID = Class.ClassWarlock as Class.ClassWarlock;
-	static friendlyName = 'Warlock';
-	static hexColor = '#9482c9';
-	static specs: Record<string, PlayerSpec<WarlockSpecs>> = {
-		[Warlock.friendlyName]: WarlockSpec,
-	};
-	static races = getClassRaces(Warlock.classID);
-	static armorTypes = getClassArmorTypes(Warlock.classID);
-	static weaponTypes = getClassWeaponTypes(Warlock.classID);
-	static rangedWeaponTypes = getClassRangedWeaponTypes(Warlock.classID);
-
-	readonly classID = Warlock.classID;
-	readonly friendlyName = Warlock.name;
-	readonly hexColor = Warlock.hexColor;
-	readonly specs = Warlock.specs;
-	readonly races = Warlock.races;
-	readonly armorTypes = Warlock.armorTypes;
-	readonly weaponTypes = Warlock.weaponTypes;
-	readonly rangedWeaponTypes = Warlock.rangedWeaponTypes;
-
-	static getIcon = (size: IconSize): string => {
-		return `https://wow.zamimg.com/images/wow/icons/${size}/class_warlock.jpg`;
-	};
-
-	getIcon = (size: IconSize): string => {
-		return Warlock.getIcon(size);
-	};
-}
+export const Warlock = definePlayerClass<Class.ClassWarlock>({
+	classID: Class.ClassWarlock,
+	friendlyName: 'Warlock',
+	hexColor: '#9482c9',
+	icon: 'class_warlock',
+	specs: [WarlockSpec],
+});

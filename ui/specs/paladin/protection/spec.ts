@@ -1,9 +1,8 @@
 import * as OtherInputs from '@features/settings/model/other_inputs';
 import { StatCapType } from '@generated/proto/api';
-import { APLListItem, APLRotation, APLRotation_Type, APLValueVariable } from '@generated/proto/apl';
+import { APLRotation, APLRotation_Type } from '@generated/proto/apl';
 import { Cooldowns, PseudoStat, Spec, Stat } from '@generated/proto/common';
 import { PaladinAura, PaladinJudgement } from '@generated/proto/paladin';
-import { PlayerClasses } from '@sim/player/classes';
 import { Player } from '@sim/player/player';
 import * as AplUtils from '@sim/proto/apl_utils';
 import { SpecRotation } from '@sim/proto/spec_types';
@@ -71,7 +70,6 @@ export default defineSpec<Spec.SpecProtectionPaladin>({
 	enableHealing: true,
 
 	className: 'protection-paladin-sim-ui',
-	cssScheme: PlayerClasses.getCssScheme(PlayerClasses.Paladin),
 	// List any known bugs / issues here and they'll be shown on the site.
 	knownIssues: [],
 	consumableStats: [Stat.StatStamina, Stat.StatHealth, Stat.StatMana, Stat.StatMP5, Stat.StatSpellDamage, Stat.StatHolyDamage],
@@ -176,19 +174,7 @@ export default defineSpec<Spec.SpecProtectionPaladin>({
 	excludeBuffDebuffInputs: [],
 	// Inputs to include in the 'Other' section on the settings tab.
 	otherInputs: {
-		inputs: [
-			OtherInputs.TotemTwisting,
-			OtherInputs.InputDelay,
-			OtherInputs.TankAssignment,
-			OtherInputs.InspirationUptime,
-			OtherInputs.IncomingHps,
-			OtherInputs.HealingCadence,
-			OtherInputs.HealingCadenceVariation,
-			OtherInputs.AbsorbFrac,
-			OtherInputs.BurstWindow,
-			OtherInputs.HpPercentForDefensives,
-			OtherInputs.InFrontOfTarget,
-		],
+		inputs: [OtherInputs.TotemTwisting, OtherInputs.InputDelay, OtherInputs.TankAssignment, ...OtherInputs.TankHealingInputs, OtherInputs.InFrontOfTarget],
 	},
 
 	defaultBuild: Presets.MAGTHERIDON_PRESET_BUILD,
@@ -246,13 +232,13 @@ export default defineSpec<Spec.SpecProtectionPaladin>({
 
 		const judgementConfig = JUDGEMENT_CONFIG[maintainJudgement];
 
-		rotation.valueVariables = [
-			APLValueVariable.fromJson({ name: 'Prioritize Holy Shield', value: { const: { val: String(prioritizeHolyShield) } } }),
-			APLValueVariable.fromJson({ name: 'Use Exorcism', value: { const: { val: String(useExorcism) } } }),
-			APLValueVariable.fromJson({ name: "Use Avenger's Shield", value: { const: { val: String(useAvengersShield) } } }),
-			APLValueVariable.fromJson({ name: 'Use Hammer of Wrath', value: { const: { val: String(useHammerOfWrath) } } }),
-			APLValueVariable.fromJson({ name: 'Maintain Judgement', value: { const: { val: String(!!judgementConfig) } } }),
-		];
+		rotation.valueVariables = AplUtils.withConstVariables(rotation.valueVariables, {
+			'Prioritize Holy Shield': String(prioritizeHolyShield),
+			'Use Exorcism': String(useExorcism),
+			"Use Avenger's Shield": String(useAvengersShield),
+			'Use Hammer of Wrath': String(useHammerOfWrath),
+			'Maintain Judgement': String(!!judgementConfig),
+		});
 
 		// Avenger's Shield prepull is disabled in the default APL; flip it on
 		// when the user enabled precast, and slide the seal and Holy Shield
@@ -333,7 +319,7 @@ export default defineSpec<Spec.SpecProtectionPaladin>({
 		// Drop Consecration when disabled, and the prepull aura when the user
 		// picked None. (The maintenance actions stay in place for
 		// JudgementNone — their Const:false keeps them dormant.)
-		const priorityList = rotation.priorityList.filter((_, i) => {
+		rotation.priorityList = rotation.priorityList.filter((_, i) => {
 			if (i === PRIORITY_CONSECRATION_INDEX && consecrationRank === 0) return false;
 			return true;
 		});
@@ -344,14 +330,7 @@ export default defineSpec<Spec.SpecProtectionPaladin>({
 
 		return APLRotation.create({
 			prepullActions: prepullActions,
-			priorityList: [
-				...actions.map(action =>
-					APLListItem.create({
-						action: action,
-					}),
-				),
-				...priorityList,
-			],
+			priorityList: AplUtils.withActionsFirst(actions, rotation),
 			groups: rotation.groups,
 			valueVariables: rotation.valueVariables,
 		});

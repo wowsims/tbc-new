@@ -7,6 +7,7 @@ import { useApl } from '@features/apl/context/AplContext';
 import { useOwnListSortable } from '@features/apl/hooks/useOwnListSortable';
 import { useVariableExtraction } from '@features/apl/hooks/useVariableExtraction';
 import { freshUuids } from '@features/apl/model/fresh_uuids';
+import { newAplValue } from '@features/apl/model/values';
 import { type ListItemsConfig, useListItems } from '@features/inputs/hooks/useListItems';
 import type { InputConfig } from '@features/inputs/input';
 import { keyFor } from '@features/inputs/list_ids';
@@ -14,7 +15,6 @@ import { APLValue } from '@generated/proto/apl';
 import i18n from '@i18n/config';
 import { translateItemLabel } from '@i18n/localization';
 import type { Player } from '@sim/player/player';
-import { randomUUID } from '@sim/utils/misc';
 import { Tree } from '@ui-kit/Tree';
 import clsx from 'clsx';
 
@@ -23,7 +23,7 @@ export interface ValueFieldListProps {
 	config: InputConfig<Player<any>, Array<APLValue | undefined>> & { id: string };
 }
 
-const newValue = () => APLValue.create({ uuid: { value: randomUUID() } });
+const newValue = () => newAplValue();
 
 /**
  * The operand list of `and`, `or`, `min` and `max`.

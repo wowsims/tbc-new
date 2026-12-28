@@ -1,5 +1,5 @@
 /**
- * One listener set behind every `subscribe*` export, for the APL component tests.
+ * One listener set behind every `subscribe*` export, for component tests.
  *
  * `vi.hoisted` cannot reach an import, so a test reaches this module twice: statically, to notify,
  * and inside the `vi.mock` factory, which the hoisting runs before the imports. Both resolve the

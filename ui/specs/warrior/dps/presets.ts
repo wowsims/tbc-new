@@ -16,7 +16,6 @@ import {
 	Stat,
 	TristateEffect,
 } from '@generated/proto/common';
-import { SavedTalents } from '@generated/proto/ui';
 import {
 	DpsWarrior_Options as WarriorOptions,
 	DpsWarrior_Rotation,
@@ -209,29 +208,11 @@ export const P3_ARMS_EP_PRESET = PresetUtils.makePresetEpWeights(
 
 // Default talents. Uses the wowhead calculator format, make the talents on
 // https://wowhead.com/tbc/talent-calc and copy the numbers in the url.
-export const FuryTalents = {
-	name: 'Fury',
-	data: SavedTalents.create({
-		talentsString: '3400502130201-05050005505012050115',
-	}),
-	...FURY_PRESET_OPTIONS,
-};
+export const FuryTalents = { ...PresetUtils.makePresetTalents('Fury', '3400502130201-05050005505012050115'), ...FURY_PRESET_OPTIONS };
 
-export const ArmsTalents = {
-	name: 'Arms',
-	data: SavedTalents.create({
-		talentsString: '32005011352010500221-0550000500521203',
-	}),
-	...ARMS_PRESET_OPTIONS,
-};
+export const ArmsTalents = { ...PresetUtils.makePresetTalents('Arms', '32005011352010500221-0550000500521203'), ...ARMS_PRESET_OPTIONS };
 
-export const ArmsKebabTalents = {
-	name: 'Arms - Kebab',
-	data: SavedTalents.create({
-		talentsString: '34005021302010510321-0550000520501203',
-	}),
-	...FURY_PRESET_OPTIONS,
-};
+export const ArmsKebabTalents = { ...PresetUtils.makePresetTalents('Arms - Kebab', '34005021302010510321-0550000520501203'), ...FURY_PRESET_OPTIONS };
 
 export const DefaultOptions = WarriorOptions.create({
 	classOptions: {

@@ -24,7 +24,7 @@ import { matchTimestampPrefix } from '@sim/proto/combat_log';
 import { resourceNames } from '@sim/proto/names';
 import { UnitStat } from '@sim/proto/stats';
 import { resourceTextClass } from '@ui-kit/utils/colors';
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactElement } from 'react';
 import { Trans } from 'react-i18next';
 
 import { DamageResult } from '../DamageResult';
@@ -117,6 +117,21 @@ const DamageLine = ({ log }: { log: DamageLog }) => {
 	);
 };
 
+interface ActionSentence {
+	i18nKey: string;
+	values?: Record<string, unknown>;
+	components?: Record<string, ReactElement>;
+	isAura?: boolean;
+}
+
+/** The log's source, then a sentence whose `<action>` is a link to the log's action. */
+const actionSentence = (log: CombatLog, { i18nKey, values, components, isAura }: ActionSentence) => (
+	<>
+		<SourcePrefix log={log} />{' '}
+		<Trans i18n={i18n} i18nKey={i18nKey} values={values} components={{ action: <ActionLink actionId={log.actionId!} isAura={isAura} />, ...components }} />
+	</>
+);
+
 const RESOURCE_LINE_KEYS = {
 	healthLost: 'results_tab.details.logs.lines.health_lost',
 	healthRecovered: 'results_tab.details.logs.lines.health_recovered',
@@ -137,17 +152,11 @@ const ResourceLine = ({ log }: { log: ResourceLog }) => {
 	const resourceName = resourceNames.get(log.resourceType)!;
 	const resourceClass = resourceTextClass(log.resourceType);
 
-	return (
-		<>
-			<SourcePrefix log={log} />{' '}
-			<Trans
-				i18n={i18n}
-				i18nKey={key}
-				values={{ amount: signedDiff.toFixed(1), resource: resourceName, before: log.valueBefore.toFixed(1), after: log.valueAfter.toFixed(1) }}
-				components={{ amount: <strong className={resourceClass} />, action: <ActionLink actionId={log.actionId!} /> }}
-			/>
-		</>
-	);
+	return actionSentence(log, {
+		i18nKey: key,
+		values: { amount: signedDiff.toFixed(1), resource: resourceName, before: log.valueBefore.toFixed(1), after: log.valueAfter.toFixed(1) },
+		components: { amount: <strong className={resourceClass} /> },
+	});
 };
 
 const AURA_LINE_KEYS = {
@@ -168,48 +177,16 @@ const AuraLine = ({ log }: { log: AuraLog }) => (
 	</>
 );
 
-const AuraStacksLine = ({ log }: { log: AuraStacksLog }) => (
-	<>
-		<SourcePrefix log={log} />{' '}
-		<Trans
-			i18n={i18n}
-			i18nKey="results_tab.details.logs.lines.aura_stacks"
-			values={{ from: log.oldStacks, to: log.newStacks }}
-			components={{ action: <ActionLink actionId={log.actionId!} isAura /> }}
-		/>
-	</>
-);
+const AuraStacksLine = ({ log }: { log: AuraStacksLog }) =>
+	actionSentence(log, { i18nKey: 'results_tab.details.logs.lines.aura_stacks', values: { from: log.oldStacks, to: log.newStacks }, isAura: true });
 
-const MajorCooldownLine = ({ log }: { log: MajorCooldownLog }) => (
-	<>
-		<SourcePrefix log={log} />{' '}
-		<Trans i18n={i18n} i18nKey="results_tab.details.logs.lines.major_cooldown" components={{ action: <ActionLink actionId={log.actionId!} /> }} />
-	</>
-);
+const MajorCooldownLine = ({ log }: { log: MajorCooldownLog }) => actionSentence(log, { i18nKey: 'results_tab.details.logs.lines.major_cooldown' });
 
-const CastBeganLine = ({ log }: { log: CastBeganLog }) => (
-	<>
-		<SourcePrefix log={log} />{' '}
-		<Trans
-			i18n={i18n}
-			i18nKey="results_tab.details.logs.lines.cast_began"
-			values={{ castTime: log.castTime.toFixed(2), cost: log.manaCost.toFixed(1) }}
-			components={{ action: <ActionLink actionId={log.actionId!} /> }}
-		/>
-	</>
-);
+const CastBeganLine = ({ log }: { log: CastBeganLog }) =>
+	actionSentence(log, { i18nKey: 'results_tab.details.logs.lines.cast_began', values: { castTime: log.castTime.toFixed(2), cost: log.manaCost.toFixed(1) } });
 
-const CastCancelledLine = ({ log }: { log: CastCancelledLog }) => (
-	<>
-		<SourcePrefix log={log} />{' '}
-		<Trans
-			i18n={i18n}
-			i18nKey="results_tab.details.logs.lines.cast_cancelled"
-			values={{ time: log.cancelTime.toFixed(2) }}
-			components={{ action: <ActionLink actionId={log.actionId!} /> }}
-		/>
-	</>
-);
+const CastCancelledLine = ({ log }: { log: CastCancelledLog }) =>
+	actionSentence(log, { i18nKey: 'results_tab.details.logs.lines.cast_cancelled', values: { time: log.cancelTime.toFixed(2) } });
 
 const CastCompletedLine = ({ log }: { log: CastCompletedLog }) => (
 	<>
@@ -217,65 +194,26 @@ const CastCompletedLine = ({ log }: { log: CastCompletedLog }) => (
 	</>
 );
 
-const AutoDelayLine = ({ log }: { log: AutoDelayLog }) => (
-	<>
-		<SourcePrefix log={log} />{' '}
-		<Trans
-			i18n={i18n}
-			i18nKey="results_tab.details.logs.lines.auto_delay"
-			values={{ delay: log.delayText, readyAt: log.readyAtLogText }}
-			components={{ action: <ActionLink actionId={log.actionId!} /> }}
-		/>
-	</>
-);
+const AutoDelayLine = ({ log }: { log: AutoDelayLog }) =>
+	actionSentence(log, { i18nKey: 'results_tab.details.logs.lines.auto_delay', values: { delay: log.delayText, readyAt: log.readyAtLogText } });
 
-const SpellQueuedLine = ({ log }: { log: SpellQueuedLog }) => (
-	<>
-		<SourcePrefix log={log} />{' '}
-		<Trans
-			i18n={i18n}
-			i18nKey="results_tab.details.logs.lines.spell_queued"
-			values={{ fireAt: log.fireAtText }}
-			components={{ action: <ActionLink actionId={log.actionId!} /> }}
-		/>
-	</>
-);
+const SpellQueuedLine = ({ log }: { log: SpellQueuedLog }) =>
+	actionSentence(log, { i18nKey: 'results_tab.details.logs.lines.spell_queued', values: { fireAt: log.fireAtText } });
 
-const CastFailedLine = ({ log }: { log: CastFailedLog }) => (
-	<>
-		<SourcePrefix log={log} />{' '}
-		<Trans
-			i18n={i18n}
-			i18nKey="results_tab.details.logs.lines.cast_failed"
-			values={{ reason: log.reason }}
-			components={{ action: <ActionLink actionId={log.actionId!} /> }}
-		/>
-	</>
-);
+const CastFailedLine = ({ log }: { log: CastFailedLog }) =>
+	actionSentence(log, { i18nKey: 'results_tab.details.logs.lines.cast_failed', values: { reason: log.reason } });
 
-const CastPushbackLine = ({ log }: { log: CastPushbackLog }) => (
-	<>
-		<SourcePrefix log={log} />{' '}
-		<Trans
-			i18n={i18n}
-			i18nKey={log.isChanneling ? 'results_tab.details.logs.lines.pushback_channeling' : 'results_tab.details.logs.lines.pushback_casting'}
-			values={{ pushback: log.pushbackText }}
-			components={{ action: <ActionLink actionId={log.actionId!} /> }}
-		/>
-	</>
-);
+const CastPushbackLine = ({ log }: { log: CastPushbackLog }) =>
+	actionSentence(log, {
+		i18nKey: log.isChanneling ? 'results_tab.details.logs.lines.pushback_channeling' : 'results_tab.details.logs.lines.pushback_casting',
+		values: { pushback: log.pushbackText },
+	});
 
-const StatChangeLine = ({ log }: { log: StatChangeLog }) => (
-	<>
-		<SourcePrefix log={log} />{' '}
-		<Trans
-			i18n={i18n}
-			i18nKey={log.isGain ? 'results_tab.details.logs.lines.stats_gained' : 'results_tab.details.logs.lines.stats_lost'}
-			values={{ stats: withStatsAsShown(log.stats) }}
-			components={{ action: <ActionLink actionId={log.actionId!} /> }}
-		/>
-	</>
-);
+const StatChangeLine = ({ log }: { log: StatChangeLog }) =>
+	actionSentence(log, {
+		i18nKey: log.isGain ? 'results_tab.details.logs.lines.stats_gained' : 'results_tab.details.logs.lines.stats_lost',
+		values: { stats: withStatsAsShown(log.stats) },
+	});
 
 const ResourceGroupLine = ({ log }: { log: ResourceGroupLog }) => (
 	<>

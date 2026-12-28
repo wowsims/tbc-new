@@ -1,4 +1,5 @@
 import { APLAction, APLGroup, APLListItem, APLPrepullAction, APLRotation, APLValue } from '@generated/proto/apl';
+import { constant } from '@testing/apl/builders';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -28,7 +29,6 @@ const group = (name: string, actions: Array<APLListItem>) => build(APLGroup.crea
 const condition = (value: APLValue) => build(APLAction.create(), { condition: value });
 const names = (list: Array<{ action?: APLAction }>) => list.map(item => (item.action?.action as any).resetSequence.sequenceName);
 
-const constant = (val: string, uuid: string) => APLValue.create({ uuid: { value: uuid }, value: { oneofKind: 'const', const: { val } } });
 const valsOf = (value: APLValue) => (value.value as any).and.vals as Array<APLValue>;
 const and = (uuid: string, vals: Array<APLValue>) => {
 	const value = APLValue.create({ uuid: { value: uuid }, value: { oneofKind: 'and', and: { vals: [] } } });

@@ -1,6 +1,7 @@
 import type { CombatLog, DamageEffect, LogKind, Outcome, ParsedKind } from '@sim/proto/combat_log/types';
 import { formattedTimestamp } from '@sim/proto/combat_log/types';
 import { spellSchoolNames } from '@sim/proto/names';
+import { pushTo } from '@sim/utils/collections';
 
 import type { ClauseField, SearchGroup } from './query';
 
@@ -171,15 +172,6 @@ function unionSorted(a: SortedInts, b: SortedInts): Array<number> {
 	return out;
 }
 
-function push<K>(map: Map<K, Array<number>>, key: K, i: number) {
-	let arr = map.get(key);
-	if (!arr) {
-		arr = [];
-		map.set(key, arr);
-	}
-	arr.push(i);
-}
-
 function toInt32Map<K>(map: Map<K, Array<number>>): Map<K, Int32Array> {
 	const out = new Map<K, Int32Array>();
 	for (const [key, values] of map) out.set(key, Int32Array.from(values));
@@ -308,35 +300,35 @@ export class LogIndex {
 
 		for (let i = 0; i < this.logs.length; i++) {
 			const log = this.logs[i];
-			push(kind, log.kind, i);
+			pushTo(kind, log.kind, i);
 
 			if (log.kind === 'damage') {
-				if (log.effect) push(effect, log.effect, i);
-				push(outcome, log.outcome, i);
+				if (log.effect) pushTo(effect, log.effect, i);
+				pushTo(outcome, log.outcome, i);
 			}
 
 			if (log.spellSchool != null) {
 				const name = spellSchoolNames.get(log.spellSchool);
 				if (name) {
-					push(school, name.toLowerCase(), i);
+					pushTo(school, name.toLowerCase(), i);
 					this.suggestionSchools.add(name);
 				}
 			}
 
 			if (log.actionId?.name) {
-				push(spell, log.actionId.name.toLowerCase(), i);
+				pushTo(spell, log.actionId.name.toLowerCase(), i);
 				this.suggestionSpells.add(log.actionId.name);
 				if (log.actionId.iconUrl) this.spellIcons.set(log.actionId.name, log.actionId.iconUrl);
 			}
 
 			if (log.source) {
-				push(sourceName, log.source.name.toLowerCase(), i);
-				if (log.source.isTarget) push(sourceNumber, log.source.index + 1, i);
+				pushTo(sourceName, log.source.name.toLowerCase(), i);
+				if (log.source.isTarget) pushTo(sourceNumber, log.source.index + 1, i);
 				this.suggestionUnits.add(log.source.name);
 			}
 			if (log.target) {
-				push(targetName, log.target.name.toLowerCase(), i);
-				if (log.target.isTarget) push(targetNumber, log.target.index + 1, i);
+				pushTo(targetName, log.target.name.toLowerCase(), i);
+				if (log.target.isTarget) pushTo(targetNumber, log.target.index + 1, i);
 				this.suggestionUnits.add(log.target.name);
 			}
 		}

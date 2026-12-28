@@ -2,7 +2,6 @@ import * as OtherInputs from '@features/settings/model/other_inputs';
 import { APLRotation } from '@generated/proto/apl';
 import { Debuffs, IndividualBuffs, ItemSlot, PartyBuffs, PseudoStat, RaidBuffs, Spec, Stat, TristateEffect } from '@generated/proto/common';
 import * as Mechanics from '@sim/constants/mechanics';
-import { PlayerClasses } from '@sim/player/classes';
 import { Player } from '@sim/player/player';
 import { Stats, UnitStat } from '@sim/proto/stats';
 import { defineSpec } from '@sim/spec_config';
@@ -16,7 +15,6 @@ export default defineSpec<Spec.SpecProtectionWarrior>({
 	enableHealing: true,
 
 	className: 'protection-warrior-sim-ui',
-	cssScheme: PlayerClasses.getCssScheme(PlayerClasses.Warrior),
 	// List any known bugs / issues here and they'll be shown on the site.
 	knownIssues: [],
 
@@ -80,13 +78,10 @@ export default defineSpec<Spec.SpecProtectionWarrior>({
 		gear: Presets.P3_PRESET.gear,
 		// Default EP weights for sorting gear in the gear picker.
 		epWeights: Presets.P1_EP_PRESET.epWeights,
-		statCaps: (() => {
-			const hitCap = new Stats().withPseudoStat(PseudoStat.PseudoStatMeleeHitPercent, 9);
-			const expCap = new Stats().withStat(Stat.StatExpertiseRating, 6.5 * 4 * Mechanics.EXPERTISE_PER_QUARTER_PERCENT_REDUCTION);
-			const critImmunityCap = new Stats().withPseudoStat(PseudoStat.PseudoStatReducedCritTakenPercent, 5.6);
-
-			return hitCap.add(expCap).add(critImmunityCap);
-		})(),
+		statCaps: Stats.fromMap(
+			{ [Stat.StatExpertiseRating]: 6.5 * 4 * Mechanics.EXPERTISE_PER_QUARTER_PERCENT_REDUCTION },
+			{ [PseudoStat.PseudoStatMeleeHitPercent]: 9, [PseudoStat.PseudoStatReducedCritTakenPercent]: 5.6 },
+		),
 		other: Presets.OtherDefaults,
 		// Default consumes settings.
 		consumables: Presets.DefaultConsumables,
@@ -138,13 +133,7 @@ export default defineSpec<Spec.SpecProtectionWarrior>({
 			WarriorInputs.QueueDelay(),
 			OtherInputs.InputDelay,
 			OtherInputs.TankAssignment,
-			OtherInputs.InspirationUptime,
-			OtherInputs.IncomingHps,
-			OtherInputs.HealingCadence,
-			OtherInputs.HealingCadenceVariation,
-			OtherInputs.AbsorbFrac,
-			OtherInputs.BurstWindow,
-			OtherInputs.HpPercentForDefensives,
+			...OtherInputs.TankHealingInputs,
 			OtherInputs.InFrontOfTarget,
 		],
 	},

@@ -111,9 +111,13 @@ export function autoSwingTypeFieldConfig(field: string): Descriptor<'autoSwingTy
 	return { type: 'autoSwingType', field };
 }
 
-export function statTypeFieldConfig(field: string): Descriptor<'statType'> {
+function statTypeFieldConfig(field: string): Descriptor<'statType'> {
 	return { type: 'statType', field };
 }
+
+/** What a kind with three stat types starts with, none picked, and the fields that pick them. */
+export const NO_STAT_TYPES = { statType1: -1, statType2: -1, statType3: -1 };
+export const STAT_TYPE_FIELDS = [statTypeFieldConfig('statType1'), statTypeFieldConfig('statType2'), statTypeFieldConfig('statType3')];
 
 export function itemSwapSetFieldConfig(field: string): Descriptor<'itemSwapSet'> {
 	return { type: 'itemSwapSet', field };

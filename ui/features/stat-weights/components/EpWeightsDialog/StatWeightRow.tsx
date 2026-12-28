@@ -14,6 +14,7 @@ import { NumberField } from '@ui-kit/TextField';
 import { TooltipButton } from '@ui-kit/TooltipButton';
 import clsx from 'clsx';
 
+import { EP_METRICS } from '../../model/ep_math';
 import { statSampleCount } from '../../model/stat_samples';
 import { StatWeightCells } from './StatWeightCells';
 import { statHelpLines } from './utils';
@@ -152,17 +153,12 @@ export const StatWeightRow = ({
 	const followsAnother = !stat.isStat() && exclusionPseudoStat(stat.getPseudoStat()) !== stat.getPseudoStat();
 	const excluded = useStoreSubscribe(subscribeStatWeightsChange(settings), () => settings.isUnitStatExcludedFromCalc(stat)) && !reference;
 	const rowResult = excluded ? null : result;
-	const allMetrics: { statWeights: StatWeightValues | undefined; metric: keyof DisplayMetrics }[] = [
-		{ statWeights: rowResult?.dps, metric: 'damage' },
-		{ statWeights: rowResult?.hps, metric: 'healing' },
-		{ statWeights: rowResult?.tps, metric: 'threat' },
-		{ statWeights: rowResult?.dtps, metric: 'threat' },
-		{ statWeights: rowResult?.tmi, metric: 'threat' },
-		{ statWeights: rowResult?.pDeath, metric: 'threat' },
-	];
-	const metrics = allMetrics
-		.map(({ statWeights, metric }, ratioIndex) => ({ statWeights, metric, ratioIndex, epRatio: epRatios[ratioIndex] }))
-		.filter(entry => displayMetrics[entry.metric]);
+	const metrics = EP_METRICS.map(({ field, metric }, ratioIndex) => ({
+		statWeights: rowResult?.[field],
+		metric,
+		ratioIndex,
+		epRatio: epRatios[ratioIndex],
+	})).filter(entry => displayMetrics[entry.metric]);
 	const currentEp = epWeights.getUnitStat(stat);
 
 	return (

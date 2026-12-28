@@ -1,5 +1,6 @@
 import { formatAverage, formatStdev } from '@features/results/components/ResultMetricList/utils';
 import { AXIS_GRID_COLOR, cssVarColor } from '@features/results/components/Timeline/chart/colors';
+import { resultMetricLabel } from '@features/results/model/sim_results';
 import type { ResultMetric } from '@features/results/model/topline_metrics';
 import i18n from '@i18n/config';
 import type { StatSweepPoint } from '@sim/cache/stat_sweep_history';
@@ -57,8 +58,6 @@ const LEGEND_LINE_WIDTH = 3;
 const Y_GRACE = '5%';
 
 const t = (key: string, options: Record<string, unknown> = {}) => i18n.t(`sidebar.buttons.stat_sweep.${key}`, options);
-
-const metricLabel = (metric: StatSweepMetric) => i18n.t(`sidebar.results.metrics.${metric}.label`);
 
 const seriesColor = (slot: number) => cssVarColor(`--color-chart-series-${slot + 1}`);
 
@@ -246,7 +245,7 @@ function options(series: ReadonlyArray<StatSweepSeries>, metric: StatSweepMetric
 				type: 'linear',
 				beginAtZero: false,
 				grace: Y_GRACE,
-				title: { display: true, text: metricLabel(metric), color: cssVarColor('--color-foreground') },
+				title: { display: true, text: resultMetricLabel(metric), color: cssVarColor('--color-foreground') },
 				grid: { color: AXIS_GRID_COLOR },
 			},
 		},
@@ -256,9 +255,9 @@ function options(series: ReadonlyArray<StatSweepSeries>, metric: StatSweepMetric
 export const StatSweepChart = ({ series, metric, metrics, onMetricChange, showSpread, onShowSpreadChange }: StatSweepChartProps) => {
 	const data = useMemo(() => ({ datasets: datasets(series, metric, showSpread) }) satisfies ChartData<'line', SweepDatum[]>, [series, metric, showSpread]);
 	const chartOptions = useMemo(() => options(series, metric), [series, metric]);
-	const metricOptions = useMemo(() => metrics.map(value => ({ value, label: metricLabel(value) })), [metrics]);
+	const metricOptions = useMemo(() => metrics.map(value => ({ value, label: resultMetricLabel(value) })), [metrics]);
 	const hasPoints = series.some(run => run.points.length);
-	const label = metricLabel(metric);
+	const label = resultMetricLabel(metric);
 
 	// The empty text sits in the chart's box, so the first point does not resize the dialog.
 	return (

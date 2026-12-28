@@ -1,4 +1,4 @@
-import { useInput } from '@features/inputs/hooks/useInput';
+import { useConnectedField } from '@features/inputs/hooks/useConnectedField';
 import type { InputConfig } from '@features/inputs/input';
 import i18n from '@i18n/config';
 import { usePlayer } from '@sim/context/SimHostContext';
@@ -53,7 +53,7 @@ const INITIAL_TREE_IDX = 1;
 export const TalentsPicker = <TalentsProto,>({ config }: TalentsPickerProps<TalentsProto>) => {
 	const player = usePlayer();
 	const fallbackId = useId();
-	const { value, setValue, hidden, disabled } = useInput(player, config);
+	const { value, setValue, hidden, disabled, frameProps } = useConnectedField(player, config);
 
 	const treesRef = useRef<HTMLDivElement>(null);
 	useWowheadTooltipRefresh(value, treesRef);
@@ -82,12 +82,9 @@ export const TalentsPicker = <TalentsProto,>({ config }: TalentsPickerProps<Tale
 
 	return (
 		<Field
-			id={config.id ?? fallbackId}
-			label={config.label}
-			labelTooltip={config.labelTooltip}
-			description={config.description}
-			layout={config.layout}
-			className={['col-span-full flex w-fit flex-row gap-section max-fhd:flex-col max-xl:m-auto max-md:w-full', config.extraClassNames]}
+			{...frameProps}
+			id={frameProps.id ?? fallbackId}
+			className={['col-span-full flex w-fit flex-row gap-section max-fhd:flex-col max-xl:m-auto max-md:w-full', frameProps.className]}
 			disabled={disabled}>
 			<div className="flex flex-col max-lg:w-full">
 				<TalentsHeaderView pointsRemaining={MAX_POINTS_PLAYER - totalPointsSpent(points)} getTalentsString={() => player.getTalentsString()} />

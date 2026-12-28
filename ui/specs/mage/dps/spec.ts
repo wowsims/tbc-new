@@ -1,7 +1,6 @@
 import * as OtherInputs from '@features/settings/model/other_inputs';
-import { APLListItem, APLRotation, APLRotation_Type, APLValueVariable } from '@generated/proto/apl';
+import { APLRotation, APLRotation_Type } from '@generated/proto/apl';
 import { Cooldowns, ItemSlot, PseudoStat, Spec, Stat } from '@generated/proto/common';
-import { PlayerClasses } from '@sim/player/classes';
 import { Player } from '@sim/player/player';
 import * as AplUtils from '@sim/proto/apl_utils';
 import { SpecRotation } from '@sim/proto/spec_types';
@@ -17,7 +16,6 @@ export default defineSpec<Spec.SpecMage>({
 
 	requiredTalentRows: [],
 	className: 'mage-sim-ui',
-	cssScheme: PlayerClasses.getCssScheme(PlayerClasses.Mage),
 	// List any known bugs / issues here and they'll be shown on the site.
 	knownIssues: [],
 
@@ -88,9 +86,7 @@ export default defineSpec<Spec.SpecMage>({
 		gear: Presets.P3_BIS_ARCANE_STAFF.gear,
 		// Default EP weights for sorting gear in the gear picker.
 		epWeights: Presets.P3_EP_PRESET.epWeights,
-		statCaps: (() => {
-			return new Stats().withPseudoStat(PseudoStat.PseudoStatSchoolHitPercentArcane, 16);
-		})(),
+		statCaps: Stats.fromMap({}, { [PseudoStat.PseudoStatSchoolHitPercentArcane]: 16 }),
 		// Default consumes settings.
 		consumables: DefaultConsumables,
 		// Default talents.
@@ -148,38 +144,18 @@ export default defineSpec<Spec.SpecMage>({
 
 		const { conserveStart = 20, conserveEnd = 30, delayMajorCDs = 10 } = simple;
 
-		const conserveStartString = APLValueVariable.fromJson({
-			name: 'Conserve Start',
-			value: { const: { val: String(conserveStart) + '%' } },
+		rotation.valueVariables = AplUtils.withConstVariables(rotation.valueVariables, {
+			'Conserve Start': `${conserveStart}%`,
+			'Conserve End': `${conserveEnd}%`,
+			'Delay Major CDs': `${delayMajorCDs}s`,
 		});
-
-		const conserveEndString = APLValueVariable.fromJson({
-			name: 'Conserve End',
-			value: { const: { val: String(conserveEnd) + '%' } },
-		});
-
-		const delayMajorCDsString = APLValueVariable.fromJson({
-			name: 'Delay Major CDs',
-			value: { const: { val: String(delayMajorCDs) + 's' } },
-		});
-
-		rotation.valueVariables[0] = conserveStartString;
-		rotation.valueVariables[1] = conserveEndString;
-		rotation.valueVariables[2] = delayMajorCDsString;
 
 		// The user's timings replace the preset's own logic for those spells (e.g. Icy Veins lust/drums alignment).
 		AplUtils.hideScheduledCooldownCasts(rotation, cooldowns);
 
 		return APLRotation.create({
 			prepullActions: rotation.prepullActions,
-			priorityList: [
-				...actions.map(action =>
-					APLListItem.create({
-						action: action,
-					}),
-				),
-				...rotation.priorityList,
-			],
+			priorityList: AplUtils.withActionsFirst(actions, rotation),
 			groups: rotation.groups,
 			valueVariables: rotation.valueVariables,
 		});

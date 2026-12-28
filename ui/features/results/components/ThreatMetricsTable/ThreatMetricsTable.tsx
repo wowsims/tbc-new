@@ -1,13 +1,23 @@
 import i18n from '@i18n/config';
 import type { ActionMetrics } from '@sim/proto/sim_result';
+import { percentOf } from '@sim/utils/math';
 import { Tooltip } from '@ui-kit/Tooltip';
 import { useMemo } from 'react';
 
 import { useActionRows } from '../../hooks/useActionRows';
 import { indexMetricRows } from '../../model/grouping';
 import { groupActionsWithPets } from '../../model/pet_groups';
-import type { SimResultData } from '../../model/result_data';
-import { amountHeader, attackFormat, attackMetricsColumns, castsTooltip, hitsTooltip, missTooltip, useMetricMax } from '../AttackMetricsColumns';
+import { shownPlayer, type SimResultData } from '../../model/result_data';
+import {
+	amountHeader,
+	attackFormat,
+	attackMetricsColumns,
+	breakdownGroup,
+	castsTooltip,
+	hitsTooltip,
+	missTooltip,
+	useMetricMax,
+} from '../AttackMetricsColumns';
 import { MetricsCombinedTooltip } from '../MetricsCombinedTooltip';
 import { createMetricsColumnHelper, metricForAnchor, MetricsTable, MetricTooltip } from '../MetricsTable';
 
@@ -22,10 +32,10 @@ const TOOLTIP = {
 };
 
 const threatGroups = (resultData: SimResultData): Array<Array<ActionMetrics>> => {
-	const players = resultData.result.getRaidIndexedPlayers(resultData.filter);
-	if (!players.length) return [];
+	const player = shownPlayer(resultData);
+	if (!player) return [];
 
-	return groupActionsWithPets(players[0], unit => unit.getThreatActions().map(action => action.forTarget(resultData.filter)));
+	return groupActionsWithPets(player, unit => unit.getThreatActions().map(action => action.forTarget(resultData.filter)));
 };
 
 /**
@@ -66,32 +76,14 @@ export const ThreatMetricsTable = () => {
 						headerTooltip: i18n.t('results_tab.details.tooltips.damage_avg_cast_tooltip'),
 					},
 				}),
-				attackMetricsColumns.withTicks({
-					id: 'hits',
-					header: i18n.t('results_tab.details.columns.hits'),
-					value: metric => metric.landedHits,
-					tick: metric => metric.landedTicks,
-					format: attackFormat.number,
-					meta: { tooltipId: TOOLTIP.hits },
-				}),
+				attackMetricsColumns.hits({ tooltipId: TOOLTIP.hits }),
 				helper.accessor(row => row.metric.avgHitThreat, {
 					id: 'avg-hit',
 					header: i18n.t('results_tab.details.columns.avg_hit'),
 					cell: info => attackFormat.compact(info.getValue()),
 				}),
-				attackMetricsColumns.withTicks({
-					id: 'crit-percent',
-					header: i18n.t('results_tab.details.columns.crit_percent'),
-					value: metric => metric.critPercent + metric.blockedCritPercent,
-					tick: metric => metric.critTickPercent,
-					format: attackFormat.percent,
-				}),
-				helper.accessor(row => row.metric.totalMissesPercent, {
-					id: 'miss-percent',
-					header: i18n.t('results_tab.details.columns.miss_percent'),
-					meta: { tooltipId: TOOLTIP.missPercent },
-					cell: info => attackFormat.percent(info.getValue()),
-				}),
+				attackMetricsColumns.critPercent(),
+				attackMetricsColumns.missPercent({ tooltipId: TOOLTIP.missPercent }),
 				helper.accessor(row => row.metric.threatThroughput, {
 					id: 'tpet',
 					header: i18n.t('results_tab.details.columns.tpet'),
@@ -126,22 +118,18 @@ export const ThreatMetricsTable = () => {
 						<MetricsCombinedTooltip
 							headerValues={amountHeader()}
 							groups={[
-								{
-									spellSchool: metric.spellSchool,
-									totalPercentage: 100,
-									data: [
-										{
-											name: i18n.t('results_tab.details.tooltip_table.per_cast'),
-											value: metric.avgCastThreat,
-											percentage: (metric.avgCastThreat / peak) * 100,
-										},
-										{
-											name: i18n.t('results_tab.details.tooltip_table.per_hit'),
-											value: metric.avgHitThreat,
-											percentage: (metric.avgHitThreat / peak) * 100,
-										},
-									],
-								},
+								breakdownGroup(metric, [
+									{
+										name: i18n.t('results_tab.details.tooltip_table.per_cast'),
+										value: metric.avgCastThreat,
+										percentage: percentOf(metric.avgCastThreat, peak),
+									},
+									{
+										name: i18n.t('results_tab.details.tooltip_table.per_hit'),
+										value: metric.avgHitThreat,
+										percentage: percentOf(metric.avgHitThreat, peak),
+									},
+								]),
 							]}
 						/>
 					);

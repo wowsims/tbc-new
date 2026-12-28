@@ -12,6 +12,7 @@ import { NOTICE_COLOR } from '@ui-kit/Notice';
 import { useEffect, useMemo, useState } from 'react';
 
 import { useHeldSimResult } from '../../hooks/useHeldSimResult';
+import { shownPlayer } from '../../model/result_data';
 import { buildRotationModel } from '../../model/timeline/rotation';
 import { chartSpec } from './chart/build';
 import { TimelineChart } from './chart/TimelineChart';
@@ -34,7 +35,7 @@ export const Timeline = ({ active }: TimelineProps) => {
 	const [showVersus, setShowVersus] = useState(true);
 
 	// A cleared result still emits, with an empty raid.
-	const player = useMemo(() => (shown ? (shown.result.getRaidIndexedPlayers(shown.filter)[0] ?? null) : null), [shown]);
+	const player = useMemo(() => (shown ? (shownPlayer(shown) ?? null) : null), [shown]);
 	const duration = shown ? shown.result.result.firstIterationDuration || 1 : 1;
 
 	const simPlayer = usePlayer();

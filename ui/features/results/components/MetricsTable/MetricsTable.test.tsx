@@ -43,6 +43,10 @@ const buildRows = (): Array<MetricRow<Metric>> => [
 	{ metric: metric('Alpha', 10) },
 ];
 
+const tableOf = (rows = buildRows(), hasResult = true) => (
+	<MetricsTable rootTestId="test-metrics-root" columns={columns} rows={rows} sortColumnId="value" hasResult={hasResult} />
+);
+
 const table = (container: HTMLElement) => ({
 	headers: [...container.querySelectorAll('thead th')] as Array<HTMLElement>,
 	rows: [...container.querySelectorAll('tbody tr')] as Array<HTMLTableRowElement>,
@@ -61,12 +65,10 @@ const clickRow = (row: HTMLTableRowElement) => fireEvent.click(row.cells[1].quer
 
 describe('MetricsTable', () => {
 	it('unmounts the root only once a result has produced no rows', () => {
-		const { container, rerender } = render(
-			<MetricsTable rootTestId="test-metrics-root" columns={columns} rows={[]} sortColumnId="value" hasResult={false} />,
-		);
+		const { container, rerender } = render(tableOf([], false));
 		expect(container.querySelector('[data-testid="test-metrics-root"]')).toBeTruthy();
 
-		rerender(<MetricsTable rootTestId="test-metrics-root" columns={columns} rows={[]} sortColumnId="value" hasResult={true} />);
+		rerender(tableOf([]));
 		expect(container.querySelector('[data-testid="test-metrics-root"]')).toBeNull();
 	});
 
@@ -81,16 +83,12 @@ describe('MetricsTable', () => {
 	});
 
 	it('opens sorted descending on the configured column', () => {
-		const { container } = render(
-			<MetricsTable rootTestId="test-metrics-root" columns={columns} rows={buildRows()} sortColumnId="value" hasResult={true} />,
-		);
+		const { container } = render(tableOf());
 		expect(column(container, 1, parents)).toEqual(['70', '30', '10']);
 	});
 
 	it('sorts ascending on a first click, descending on a second, and never clears on a third', () => {
-		const { container } = render(
-			<MetricsTable rootTestId="test-metrics-root" columns={columns} rows={buildRows()} sortColumnId="value" hasResult={true} />,
-		);
+		const { container } = render(tableOf());
 		const value = sortButton(table(container).headers[1]);
 
 		fireEvent.click(value);
@@ -102,9 +100,7 @@ describe('MetricsTable', () => {
 	});
 
 	it('sorts the Name column by the metric name, not by the rendered cell', () => {
-		const { container } = render(
-			<MetricsTable rootTestId="test-metrics-root" columns={columns} rows={buildRows()} sortColumnId="value" hasResult={true} />,
-		);
+		const { container } = render(tableOf());
 
 		fireEvent.click(sortButton(table(container).headers[0]));
 		expect(column(container, 0, parents)).toEqual(['Alpha', 'Beta', 'Charlie']);
@@ -116,9 +112,7 @@ describe('MetricsTable', () => {
 	});
 
 	it('replaces the sort on a shift-click rather than adding a second column', () => {
-		const { container } = render(
-			<MetricsTable rootTestId="test-metrics-root" columns={columns} rows={buildRows()} sortColumnId="value" hasResult={true} />,
-		);
+		const { container } = render(tableOf());
 
 		fireEvent.click(sortButton(table(container).headers[0]));
 		expect(column(container, 0, parents)).toEqual(['Alpha', 'Beta', 'Charlie']);
@@ -129,9 +123,7 @@ describe('MetricsTable', () => {
 	});
 
 	it('keeps child rows with their parent and re-sorts them by the same column', () => {
-		const { container } = render(
-			<MetricsTable rootTestId="test-metrics-root" columns={columns} rows={buildRows()} sortColumnId="value" hasResult={true} />,
-		);
+		const { container } = render(tableOf());
 
 		expect(
 			table(container).rows.map(row => [row.cells[0].getAttribute('data-text'), row.hasAttribute('data-expanded'), row.hasAttribute('data-child')]),
@@ -148,9 +140,7 @@ describe('MetricsTable', () => {
 	});
 
 	it('starts every parent expanded and unmounts its children when it is collapsed', () => {
-		const { container } = render(
-			<MetricsTable rootTestId="test-metrics-root" columns={columns} rows={buildRows()} sortColumnId="value" hasResult={true} />,
-		);
+		const { container } = render(tableOf());
 		const parent = table(container).rows[0];
 		expect(parent.hasAttribute('data-expanded')).toBe(true);
 		expect(table(container).rows.filter(row => row.hasAttribute('data-child'))).toHaveLength(2);
@@ -166,22 +156,20 @@ describe('MetricsTable', () => {
 
 	it('keeps its state across a re-render with the same rows and resets expansion when they change', async () => {
 		const rows = buildRows();
-		const { container, rerender } = render(
-			<MetricsTable rootTestId="test-metrics-root" columns={columns} rows={rows} sortColumnId="value" hasResult={true} />,
-		);
+		const { container, rerender } = render(tableOf(rows));
 
 		fireEvent.click(sortButton(table(container).headers[1]));
 		clickRow(table(container).rows[2]);
 		expect(column(container, 1, parents)).toEqual(['10', '30', '70']);
 		expect(table(container).rows.filter(row => row.hasAttribute('data-child'))).toHaveLength(0);
 
-		rerender(<MetricsTable rootTestId="test-metrics-root" columns={columns} rows={rows} sortColumnId="value" hasResult={true} />);
+		rerender(tableOf(rows));
 		expect(column(container, 1, parents)).toEqual(['10', '30', '70']);
 		expect(table(container).rows.filter(row => row.hasAttribute('data-child'))).toHaveLength(0);
 
 		// A new result is a new array, and every parent comes back open.
 		// `autoResetExpanded` runs in a microtask after the row model rebuilds, hence the flush.
-		rerender(<MetricsTable rootTestId="test-metrics-root" columns={columns} rows={buildRows()} sortColumnId="value" hasResult={true} />);
+		rerender(tableOf());
 		await act(async () => {});
 		expect(table(container).rows.filter(row => row.hasAttribute('data-child'))).toHaveLength(2);
 	});

@@ -5,7 +5,7 @@ import { orderedResourceTypes } from '@sim/proto/utils';
 import { useMemo } from 'react';
 
 import { useSimResult } from '../../hooks/useSimResult';
-import { createMetricsColumnHelper, MetricsActionCell } from '../MetricsTable';
+import { createMetricsColumnHelper, nameColumn } from '../MetricsTable';
 import { ResourceMetricsSection } from './ResourceMetricsSection';
 
 const helper = createMetricsColumnHelper<ResourceMetrics>();
@@ -16,19 +16,7 @@ export const ResourceMetricsTable = () => {
 	const columns = useMemo(
 		() =>
 			helper.columns([
-				helper.accessor(row => row.metric.name, {
-					id: 'name',
-					header: i18n.t('results_tab.details.columns.name'),
-					cell: info => (
-						<MetricsActionCell
-							name={info.row.original.metric.name}
-							actionId={info.row.original.metric.actionId}
-							expandable={info.row.getCanExpand()}
-							expanded={info.row.getIsExpanded()}
-							onToggle={info.row.getToggleExpandedHandler()}
-						/>
-					),
-				}),
+				nameColumn<ResourceMetrics>(),
 				helper.accessor(row => row.metric.events, {
 					id: 'events',
 					header: i18n.t('results_tab.details.columns.events'),

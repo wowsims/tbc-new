@@ -307,17 +307,11 @@ export const TotemTwisting = {
 	},
 };
 
+/** A tank's healing model, and the health it uses defensives at. */
+export const TankHealingInputs = [InspirationUptime, IncomingHps, HealingCadence, HealingCadenceVariation, AbsorbFrac, BurstWindow, HpPercentForDefensives];
+
 /** The inputs that say what the fight does to a tank, which show with the encounter. */
-const ENCOUNTER_INPUTS: ReadonlySet<unknown> = new Set([
-	TankAssignment,
-	InspirationUptime,
-	IncomingHps,
-	HealingCadence,
-	HealingCadenceVariation,
-	AbsorbFrac,
-	BurstWindow,
-	HpPercentForDefensives,
-]);
+const ENCOUNTER_INPUTS: ReadonlySet<unknown> = new Set([TankAssignment, ...TankHealingInputs]);
 
 type Input = InputConfig<Player<any>>;
 

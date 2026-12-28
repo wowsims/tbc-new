@@ -1,11 +1,9 @@
 import type { ItemSlot } from '@generated/proto/common';
 import { translateSlotName } from '@i18n/localization';
-import { useActionId } from '@sim/hooks/useActionId';
 import type { EquippedItem } from '@sim/proto/equipped_item';
 import { GameIcon } from '@ui-kit/GameIcon';
-import { useMemo } from 'react';
 
-import { useEquippedItemTooltip } from '../../hooks/useEquippedItemTooltip';
+import { useEquippedItemIcon } from '../../hooks/useEquippedItemIcon';
 import { getEmptySlotIconUrl } from '../../model/empty_slot_icons';
 
 export interface SlotRailIconProps {
@@ -17,10 +15,7 @@ export interface SlotRailIconProps {
 }
 
 export const SlotRailIcon = ({ slot, item, active, tooltipId, onOpen }: SlotRailIconProps) => {
-	const actionId = useMemo(() => item?.asActionId(), [item]);
-	const { iconUrl, href } = useActionId(actionId);
-
-	const tooltip = useEquippedItemTooltip(item);
+	const { iconUrl, href, tooltip } = useEquippedItemIcon(item);
 
 	return (
 		<div className="ui-slot-rail-icon-wrapper" data-testid="item-picker-icon-wrapper" data-active={active ? '' : undefined} data-slot={slot}>

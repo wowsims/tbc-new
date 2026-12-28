@@ -3,14 +3,23 @@ import { useSim } from '@sim/context/SimHostContext';
 import { useDisplayMetrics } from '@sim/hooks/useDisplayMetrics';
 import { ActionMetrics } from '@sim/proto/sim_result';
 import { formatToNumber } from '@sim/utils/format';
-import { percentOf } from '@sim/utils/math';
 import { Tooltip } from '@ui-kit/Tooltip';
 import { useMemo } from 'react';
 
 import { useActionRows } from '../../hooks/useActionRows';
 import { filterMetricRows, indexMetricRows } from '../../model/grouping';
-import type { SimResultData } from '../../model/result_data';
-import { amountHeader, attackFormat, attackMetricsColumns, customMetricsGroups, threatTooltip, useMetricMax } from '../AttackMetricsColumns';
+import { shownPlayer, type SimResultData } from '../../model/result_data';
+import {
+	amountHeader,
+	attackEntry,
+	attackFormat,
+	attackMetricsColumns,
+	attackShares,
+	breakdownGroup,
+	customMetricsGroups,
+	threatTooltip,
+	useMetricMax,
+} from '../AttackMetricsColumns';
 import { MetricsCombinedTooltip, type MetricsCombinedTooltipGroup } from '../MetricsCombinedTooltip';
 import { createMetricsColumnHelper, metricForAnchor, MetricsTable, MetricTooltip } from '../MetricsTable';
 
@@ -28,7 +37,7 @@ const TOOLTIP = {
 };
 
 const healingGroups = (resultData: SimResultData): Array<Array<ActionMetrics>> => {
-	const player = resultData.result.getRaidIndexedPlayers(resultData.filter)[0];
+	const player = shownPlayer(resultData);
 	if (!player) return [];
 	// Only a healer's targets include the units it heals. Anyone else heals itself, whichever enemy is picked.
 	const filter = player.spec?.isHealingSpec ? resultData.filter : undefined;
@@ -42,50 +51,34 @@ const healingGroups = (resultData: SimResultData): Array<Array<ActionMetrics>> =
 
 const healingGroup = (metric: ActionMetrics): MetricsCombinedTooltipGroup => {
 	const done = metric.healingDone;
-	return {
-		spellSchool: metric.spellSchool,
-		totalPercentage: 100,
-		data: [
-			{ name: i18n.t('results_tab.details.attack_types.hit'), ...done.heal },
-			{ name: i18n.t('results_tab.details.attack_types.critical_hit'), ...done.critHeal },
-			{ name: i18n.t('results_tab.details.attack_types.tick'), ...done.tick },
-			{ name: i18n.t('results_tab.details.attack_types.critical_tick'), ...done.critTick },
-			{ name: i18n.t('results_tab.details.attack_types.shield'), ...done.shield },
-		],
-	};
+	return breakdownGroup(metric, [
+		attackEntry('hit', done.heal),
+		attackEntry('critical_hit', done.critHeal),
+		attackEntry('tick', done.tick),
+		attackEntry('critical_tick', done.critTick),
+		attackEntry('shield', done.shield),
+	]);
 };
 
-const healingHitGroups = (metric: ActionMetrics): Array<MetricsCombinedTooltipGroup> => [
-	{
-		spellSchool: metric.spellSchool,
-		totalPercentage: 100,
-		name: i18n.t('results_tab.details.columns.hits'),
-		data: [
-			{ name: i18n.t('results_tab.details.attack_types.hit'), value: metric.hits, percentage: percentOf(metric.hits, metric.landedHits) },
-			{ name: i18n.t('results_tab.details.attack_types.critical_hit'), value: metric.crits, percentage: percentOf(metric.crits, metric.landedHits) },
-			{ name: i18n.t('results_tab.details.attack_types.glancing_blow'), value: metric.glances, percentage: percentOf(metric.glances, metric.landedHits) },
-			{ name: i18n.t('results_tab.details.attack_types.blocked_hit'), value: metric.blocks, percentage: percentOf(metric.blocks, metric.landedHits) },
-			{
-				name: i18n.t('results_tab.details.attack_types.blocked_critical_hit'),
-				value: metric.blockedCrits,
-				percentage: percentOf(metric.blockedCrits, metric.landedHits),
-			},
-		],
-	},
-	{
-		spellSchool: metric.spellSchool,
-		totalPercentage: 100,
-		name: i18n.t('results_tab.details.tooltip_table.ticks'),
-		data: [
-			{ name: i18n.t('results_tab.details.attack_types.tick'), value: metric.ticks, percentage: percentOf(metric.ticks, metric.landedTicks) },
-			{
-				name: i18n.t('results_tab.details.attack_types.critical_tick'),
-				value: metric.critTicks,
-				percentage: percentOf(metric.critTicks, metric.landedTicks),
-			},
-		],
-	},
-];
+const healingHitGroups = (metric: ActionMetrics): Array<MetricsCombinedTooltipGroup> => {
+	const ofHits = attackShares(metric.landedHits);
+	const ofTicks = attackShares(metric.landedTicks);
+
+	return [
+		breakdownGroup(
+			metric,
+			[
+				ofHits('hit', metric.hits),
+				ofHits('critical_hit', metric.crits),
+				ofHits('glancing_blow', metric.glances),
+				ofHits('blocked_hit', metric.blocks),
+				ofHits('blocked_critical_hit', metric.blockedCrits),
+			],
+			i18n.t('results_tab.details.columns.hits'),
+		),
+		breakdownGroup(metric, [ofTicks('tick', metric.ticks), ofTicks('critical_tick', metric.critTicks)], i18n.t('results_tab.details.tooltip_table.ticks')),
+	];
+};
 
 const isThreatOnly = (metric: ActionMetrics) => metric.hitAttempts == 0 && metric.hps == 0;
 

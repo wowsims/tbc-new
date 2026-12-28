@@ -1,6 +1,6 @@
 import { LogLevel } from '@generated/proto/common';
 import { SimHostProvider } from '@sim/context/SimHostContext';
-import { source } from '@testing/apl/source';
+import { source } from '@testing/sim/source';
 import { act, fireEvent, render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -9,7 +9,7 @@ import { uuidValidations } from './utils';
 
 vi.mock('@sim/state/subscriptions', async () => {
 	const { mockSubscriptions } = await import('@testing/sim/subscriptions');
-	return mockSubscriptions((await import('@testing/apl/source')).source.subscribe);
+	return mockSubscriptions((await import('@testing/sim/source')).source.subscribe);
 });
 vi.mock('@i18n/config', () => ({ default: { t: (key: string) => key } }));
 vi.mock('@sim/proto/action_id', () => ({ ActionId: { replaceAllInString: vi.fn(async (str: string) => str) } }));

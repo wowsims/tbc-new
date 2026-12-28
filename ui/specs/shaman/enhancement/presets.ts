@@ -15,7 +15,6 @@ import {
 	TristateEffect,
 } from '@generated/proto/common';
 import { EnhancementShaman_Options as EnhancementShamanOptions, ShamanImbue, ShamanSyncType } from '@generated/proto/shaman';
-import { SavedTalents } from '@generated/proto/ui';
 import { Stats } from '@sim/proto/stats';
 import { defaultExposeWeaknessSettings, defaultRaidBuffMajorDamageCooldowns } from '@sim/proto/utils';
 
@@ -101,26 +100,11 @@ export const P3_EP_PRESET = PresetUtils.makePresetEpWeights(
 
 // Default talents. Uses the wowhead calculator format, make the talents on
 // https://wowhead.com/tbc/talent-calc and copy the numbers in the url.
-export const SubRestoIWT = {
-	name: 'Sub-Restoration IWT',
-	data: SavedTalents.create({
-		talentsString: '03-500502210501133531151-50005301',
-	}),
-};
+export const SubRestoIWT = PresetUtils.makePresetTalents('Sub-Restoration IWT', '03-500502210501133531151-50005301');
 
-export const SubRestoILS = {
-	name: 'Sub-Restoration ILS',
-	data: SavedTalents.create({
-		talentsString: '03-500503210500133531151-50005301',
-	}),
-};
+export const SubRestoILS = PresetUtils.makePresetTalents('Sub-Restoration ILS', '03-500503210500133531151-50005301');
 
-export const SubEle = {
-	name: 'Sub-Elemental',
-	data: SavedTalents.create({
-		talentsString: '250031501-500503210500133531151',
-	}),
-};
+export const SubEle = PresetUtils.makePresetTalents('Sub-Elemental', '250031501-500503210500133531151');
 
 export const DefaultIndividualBuffs = IndividualBuffs.create({
 	blessingOfKings: true,

@@ -1,6 +1,6 @@
 import { ResourceType } from '@generated/proto/spell';
 
-import { bucket, getEnumValues, stringComparator } from '../../utils/collections';
+import { bucket, getEnumValues, pushTo, stringComparator } from '../../utils/collections';
 import { sum } from '../../utils/math';
 import type { ActionId } from '../action_id';
 import { computeActionIdAsString } from './parse';
@@ -230,13 +230,7 @@ export function buildAuraUptimes(logs: Array<CombatLog>, entity: Entity, encount
 
 	const pushOpen = (entry: UnmatchedGained) => {
 		const index = openEntries.push(entry) - 1;
-		const key = keyFor(entry.gained.actionId!);
-		const indices = openByKey.get(key);
-		if (indices) {
-			indices.push(index);
-		} else {
-			openByKey.set(key, [index]);
-		}
+		pushTo(openByKey, keyFor(entry.gained.actionId!), index);
 	};
 	const findOpen = (actionId: ActionId): { indices: Array<number>; pos: number } | null => {
 		const indices = openByKey.get(keyFor(actionId));

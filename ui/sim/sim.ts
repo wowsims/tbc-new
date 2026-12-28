@@ -167,6 +167,8 @@ export type StatWeightsOptions = {
 	hpsReferenceStat?: Stat; // The stat HPS EP divides by; unset means the EP reference stat.
 };
 
+const isEnchanter = (player: PlayerProto): boolean => [player.profession1, player.profession2].includes(Profession.Enchanting);
+
 // Core Sim module which deals only with api types, no UI-related stuff.
 // The backend cannot tell an inactive meta gem from an active one, so an unmet
 // meta requirement would still grant its stats. Mirrors ui/core/sim.ts.
@@ -359,10 +361,8 @@ export class Sim {
 				let gear = this.db.lookupEquipmentSpec(player.equipment);
 				let gearChanged = false;
 
-				const isEnchanter = [player.profession1, player.profession2].includes(Profession.Enchanting);
-
 				// Remove ring enchants if not an enchanter.
-				if (!isEnchanter) {
+				if (!isEnchanter(player)) {
 					gear = gear.withoutEnchanting();
 					gearChanged = true;
 				}
@@ -452,7 +452,7 @@ export class Sim {
 			const player = request.raid!.parties[0].players[0];
 
 			if (options.gear) {
-				const gear = Sim.prepareGear(options.gear, [player.profession1, player.profession2].includes(Profession.Enchanting));
+				const gear = Sim.prepareGear(options.gear, isEnchanter(player));
 				addGearToDatabase(player, gear, this.db);
 				player.equipment = gearAsBackendSpec(gear);
 				if (player.consumables) player.consumables = gear.adjustImbues(player.consumables);
@@ -484,9 +484,9 @@ export class Sim {
 	}
 
 	// Normalizes gear for a sim/bulk/reforge request
-	private static prepareGear(gear: Gear, isEnchanter: boolean): Gear {
+	private static prepareGear(gear: Gear, enchanter: boolean): Gear {
 		// Remove ring enchants if not an enchanter.
-		if (!isEnchanter) {
+		if (!enchanter) {
 			gear = gear.withoutEnchanting();
 		}
 		return gear;
@@ -548,8 +548,8 @@ export class Sim {
 			player.bonusStats = UnitStats.clone(overrides.build.bonusStats);
 			player.cooldowns = Cooldowns.create({ hpPercentForDefensives: overrides.build.hpPercentForDefensives });
 		}
-		const isEnchanter = [player.profession1, player.profession2].includes(Profession.Enchanting);
-		const prepareGear = (gear: Gear) => Sim.prepareGear(gear, isEnchanter);
+		const enchanter = isEnchanter(player);
+		const prepareGear = (gear: Gear) => Sim.prepareGear(gear, enchanter);
 
 		const baselineGear = prepareGear(overrides.baselineGear ?? this.raid.getActivePlayers()[0].getGear());
 		const bulkReforgeRequest = reforgeConfig ? this.makeBulkSimReforgeRequest(reforgeConfig) : undefined;
@@ -884,8 +884,7 @@ export class Sim {
 	private makeBulkBaseRequest(bulkSettings: BulkSettings, gear = this.raid.getActivePlayers()[0].getGear()): RaidSimRequest {
 		const baseRequest = this.makeRaidSimRequest({ precision: true }, false);
 		const player = baseRequest.raid!.parties[0].players[0];
-		const isEnchanter = [player.profession1, player.profession2].includes(Profession.Enchanting);
-		const baselineGear = Sim.prepareGear(gear, isEnchanter);
+		const baselineGear = Sim.prepareGear(gear, isEnchanter(player));
 		const bulkGearDatabase = makeBulkItemDatabaseFromSpecs(this.db, baselineGear, bulkSettings);
 		player.database = player.database ? Database.mergeSimDatabases(player.database, bulkGearDatabase) : bulkGearDatabase;
 		player.equipment = baselineGear.asSpec();
@@ -1022,7 +1021,7 @@ export class Sim {
 			const gemOptions = getReforgeGemOptions(this.db);
 			const raid = this.getModifiedRaidProto();
 			const player = raid.parties[0].players[0];
-			const gear = Sim.prepareGear(config.gear, [player.profession1, player.profession2].includes(Profession.Enchanting));
+			const gear = Sim.prepareGear(config.gear, isEnchanter(player));
 			addGearToDatabase(player, gear, this.db);
 			this.augmentDatabaseForReforge(player.database!, gemOptions);
 			player.equipment = gear.asSpec();

@@ -1,7 +1,6 @@
 import * as PresetUtils from '@app/preset_utils';
 import * as Consumables from '@features/settings/model/consumables_auto_gen';
 import { ConsumesSpec, HealingModel, Profession, PseudoStat, Race, Spec, Stat } from '@generated/proto/common';
-import { SavedTalents } from '@generated/proto/ui';
 import { ProtectionWarrior_Options as ProtectionWarriorOptions, WarriorShout, WarriorStance } from '@generated/proto/warrior';
 import { Stats } from '@sim/proto/stats';
 import { OtherDefaults as SimUIOtherDefaults } from '@sim/spec_config';
@@ -70,12 +69,7 @@ export const P1_EP_PRESET = PresetUtils.makePresetEpWeights(
 
 // Default talents. Uses the wowhead calculator format, make the talents on
 // https://wowhead.com/tbc/talent-calc and copy the numbers in the url.
-export const DefaultTalents = {
-	name: 'Default',
-	data: SavedTalents.create({
-		talentsString: '35000301302-03-0055511033001101501351',
-	}),
-};
+export const DefaultTalents = PresetUtils.makePresetTalents('Default', '35000301302-03-0055511033001101501351');
 
 export const DefaultOptions = ProtectionWarriorOptions.create({
 	classOptions: {

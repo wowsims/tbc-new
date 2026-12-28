@@ -1,16 +1,16 @@
-import { APLAction, APLValue } from '@generated/proto/apl';
-import { randomUUID } from '@sim/utils/misc';
+import { APLAction, type APLValue } from '@generated/proto/apl';
 
 import type { APLActionKind } from './action_kinds';
 import type { APLValueKind, ValidAPLValueKind } from './value_kinds';
+import { newAplValue } from './values';
 
 /**
  * What happens to the value the user already built when they pick a different kind for it.
  */
 
 const wrapValue = <K extends ValidAPLValueKind>(kind: K, impl: unknown): APLValue => {
-	if (!kind) return APLValue.create({ uuid: { value: randomUUID() } });
-	return APLValue.create({ value: { oneofKind: kind, [kind]: impl } as APLValue['value'], uuid: { value: randomUUID() } });
+	if (!kind) return newAplValue();
+	return newAplValue({ oneofKind: kind, [kind]: impl } as APLValue['value']);
 };
 
 const implOf = (source: APLValue | undefined, kind: APLValueKind): unknown => (kind && source ? (source.value as Record<string, unknown>)[kind] : undefined);

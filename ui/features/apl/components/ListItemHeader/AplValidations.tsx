@@ -6,6 +6,7 @@ import { useStoreSubscribe } from '@sim/hooks/useStoreSubscribe';
 import type { Player } from '@sim/player/player';
 import { ActionId } from '@sim/proto/action_id';
 import { subscribePlayerField } from '@sim/state/subscriptions';
+import { pushTo } from '@sim/utils/collections';
 import { NoticeIcon, type NoticeLevel } from '@ui-kit/Notice';
 import { Fragment, useEffect, useRef, useState } from 'react';
 
@@ -39,9 +40,7 @@ const groupByLevel = (validations: ReadonlyArray<APLValidation>) => {
 	let maxLogLevel = LogLevel.Undefined;
 	for (const entry of validations) {
 		maxLogLevel = Math.max(entry.logLevel, maxLogLevel);
-		const messages = grouped.get(entry.logLevel);
-		if (messages) messages.push(entry.validation);
-		else grouped.set(entry.logLevel, [entry.validation]);
+		pushTo(grouped, entry.logLevel, entry.validation);
 	}
 	return { maxLogLevel, groups: Array.from(grouped, ([logLevel, messages]) => ({ header: HEADER.get(logLevel), messages })) };
 };

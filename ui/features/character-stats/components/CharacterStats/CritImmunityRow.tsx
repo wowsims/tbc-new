@@ -7,7 +7,7 @@ import { TooltipAnchor } from '@ui-kit/TooltipAnchor';
 import { useId } from 'react';
 
 import { TooltipRow } from './TooltipRow';
-import { critImmunityClass } from './utils/stat_display';
+import { critImmunityClass, twoDecimalPercent } from './utils/stat_display';
 
 export type CritImmunityInfo = ReturnType<Player<any>['getCritImmunityInfo']>;
 
@@ -31,12 +31,12 @@ export const CritImmunityRow = ({ info, text, pending }: { info: CritImmunityInf
 							id={id}
 							content={
 								<>
-									<TooltipRow label={i18n.t('sidebar.character_stats.tank_caps.defense')} value={`${info.defense.toFixed(2)}%`} />
-									<TooltipRow label={i18n.t('sidebar.character_stats.tank_caps.resilience')} value={`${info.resilience.toFixed(2)}%`} />
+									<TooltipRow label={i18n.t('sidebar.character_stats.tank_caps.defense')} value={twoDecimalPercent(info.defense)} />
+									<TooltipRow label={i18n.t('sidebar.character_stats.tank_caps.resilience')} value={twoDecimalPercent(info.resilience)} />
 									{info.talents > 0 && (
-										<TooltipRow label={i18n.t('sidebar.character_stats.tooltip.talents')} value={`${info.talents.toFixed(2)}%`} />
+										<TooltipRow label={i18n.t('sidebar.character_stats.tooltip.talents')} value={twoDecimalPercent(info.talents)} />
 									)}
-									<TooltipRow label={i18n.t('sidebar.character_stats.tooltip.total')} value={`${info.total.toFixed(2)}%`} />
+									<TooltipRow label={i18n.t('sidebar.character_stats.tooltip.total')} value={twoDecimalPercent(info.total)} />
 								</>
 							}
 						/>

@@ -20,7 +20,6 @@ import {
 	ProtectionPaladin_Options as ProtectionPaladinOptions,
 	ProtectionPaladin_Rotation as ProtectionPaladinRotation,
 } from '@generated/proto/paladin';
-import { SavedTalents } from '@generated/proto/ui';
 import { Stats } from '@sim/proto/stats';
 import { defaultExposeWeaknessSettings } from '@sim/proto/utils';
 
@@ -106,12 +105,7 @@ export const P4_EP_PRESET = PresetUtils.makePresetEpWeights(
 // Default talents. Uses the wowhead calculator format, make the talents on
 // https://wowhead.com/tbc/talent-calc and copy the numbers in the url.
 
-export const DefaultTalents = {
-	name: 'Default',
-	data: SavedTalents.create({
-		talentsString: '-0530513050000142521051-052050003003',
-	}),
-};
+export const DefaultTalents = PresetUtils.makePresetTalents('Default', '-0530513050000142521051-052050003003');
 
 export const DefaultOptions = ProtectionPaladinOptions.create({
 	classOptions: {},

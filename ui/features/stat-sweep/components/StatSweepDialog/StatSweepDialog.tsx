@@ -1,4 +1,5 @@
 import { PrecisionOptions } from '@features/components/PrecisionOptions';
+import { resultMetricLabel } from '@features/results/model/sim_results';
 import { runningPrecisionLine } from '@features/results/model/target_precision';
 import { EP_UNIT_STATS, isEpStat } from '@features/stat-weights/model/ep_unit_stats';
 import i18n from '@i18n/config';
@@ -44,7 +45,7 @@ const trackerProgress = (progress: StatSweepProgress, metric: StatSweepMetric, s
 		title: t('progress', { stat: statLabel, current: running + 1, total: statCount }),
 		current: completed * scale,
 		total: statCount * scale,
-		readout: runningPrecisionLine(progress, i18n.t(`sidebar.results.metrics.${metric}.label`)),
+		readout: runningPrecisionLine(progress, resultMetricLabel(metric)),
 	};
 };
 
@@ -140,7 +141,7 @@ const StatSweepBody = ({ settings, ref, onRunStateChange }: StatSweepBodyProps) 
 	}));
 
 	const onExportCsv = sweep.series.some(run => run.points.length) ? () => downloadString(statSweepCsv(sweep.series), CSV_FILE_NAME, 'text/csv') : undefined;
-	const metricLabel = i18n.t(`sidebar.results.metrics.${metric}.label`);
+	const metricLabel = resultMetricLabel(metric);
 	const precisionText = (key: string) => t(`precision.${key}`, { metric: metricLabel });
 
 	return (

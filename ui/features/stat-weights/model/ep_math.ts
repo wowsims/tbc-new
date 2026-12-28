@@ -12,6 +12,16 @@ export type EpRefStats = {
 	tank: Stat | undefined;
 };
 
+/** The metrics stat weights measure, in `epRatios` order. */
+export const EP_METRICS = [
+	{ field: 'dps', metric: 'damage', label: 'dps', refStat: 'dps' },
+	{ field: 'hps', metric: 'healing', label: 'hps', refStat: 'heal' },
+	{ field: 'tps', metric: 'threat', label: 'tps', refStat: 'dps' },
+	{ field: 'dtps', metric: 'threat', label: 'dtps', refStat: 'tank' },
+	{ field: 'tmi', metric: 'threat', label: 'tmi', refStat: 'tank' },
+	{ field: 'pDeath', metric: 'threat', label: 'death', refStat: 'tank' },
+] as const;
+
 export type ExcludedStats = {
 	excludedStats: Stat[];
 	excludedPseudoStats: PseudoStat[];
@@ -68,9 +78,7 @@ export const emptyStatWeightsResult = (): StatWeightsResult =>
 	});
 
 const combineScaled = (results: StatWeightsResult, epRatios: number[], select: (values: StatWeightValues) => UnitStats | undefined): Stats =>
-	[results.dps!, results.hps!, results.tps!, results.dtps!, results.tmi!, results.pDeath!]
-		.map((values, index) => Stats.fromProto(select(values)).scale(epRatios[index]))
-		.reduce((total, scaled) => total.add(scaled));
+	EP_METRICS.map(({ field }, index) => Stats.fromProto(select(results[field]!)).scale(epRatios[index])).reduce((total, scaled) => total.add(scaled));
 
 export const combineScaledEpValues = (results: StatWeightsResult, epRatios: number[]): Stats => combineScaled(results, epRatios, values => values.epValues);
 

@@ -14,7 +14,6 @@ import {
 	TristateEffect,
 } from '@generated/proto/common';
 import { DpsPriest_Options as Options } from '@generated/proto/priest';
-import { SavedTalents } from '@generated/proto/ui';
 import { Stats } from '@sim/proto/stats';
 import { defaultImprovedShadowBoltSettings, defaultRaidBuffMajorDamageCooldowns } from '@sim/proto/utils';
 
@@ -75,12 +74,7 @@ export const P3_EP_PRESET = PresetUtils.makePresetEpWeights(
 
 // Default talents. Uses the wowhead calculator format, make the talents on
 // https://www.wowhead.com/tbc/talent-calc/priest and copy the numbers in the url.
-export const StandardTalents = {
-	name: 'Shadow',
-	data: SavedTalents.create({
-		talentsString: '500230013--503250510240103051451',
-	}),
-};
+export const StandardTalents = PresetUtils.makePresetTalents('Shadow', '500230013--503250510240103051451');
 
 export const DefaultOptions = Options.create({
 	classOptions: {

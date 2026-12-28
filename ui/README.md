@@ -34,7 +34,7 @@ ui/
                      stat-filters, stat-sweep, stat-weights, talents. alias @features
   features/components/   components several features share and none owns
   features/hooks/    React hooks several features share and none owns (useSavedPanel,
-                     useActivateTab), one per file, beside the capability folders
+                     useReadyPresets, useActivateTab), one per file, beside the capability folders
   app/               shells + chrome that compose features, and the only place allowed to
                      import react-dom/client (spec_entry.tsx). SimApp/SimShell/SimTabs,
                      tabs/ (a React <X>TabBody per tab), header/, SettingsDialog/,
@@ -50,7 +50,7 @@ ui/
                      /tbc/<class>/<spec>/ by tools/vite/spec_pages.mts, which writes
                      each spec's title, description and URL into its head
   styles/            main.css (the stylesheet body), style.css (the site's entry: main.css plus the
-                     @source not lines that keep stories and tests out of production), theme/ (tokens + the 17 spec themes, split by
+                     @source not lines that keep stories and tests out of production), theme/ (tokens + the 18 spec themes, split by
                      type: colors.css, spacing.css, breakpoints.css, typography.css, effects.css,
                      z-index.css, vars.css, specs.css, imported via index.css),
                      base.css (element defaults), vendor.css (third-party-only selectors) — see
@@ -197,7 +197,7 @@ import { defineSpec } from '@sim/spec_config';
 
 export default defineSpec<Spec.SpecDpsWarrior>({
     spec: Spec.SpecDpsWarrior,          // identity
-    className, cssScheme, epStats, displayStats, …,  // everything IndividualSimUIConfig declares
+    className, epStats, displayStats, …,  // everything IndividualSimUIConfig declares
     defaults: { … },
     presets: { … },
     reforge: { getEPDefaults, updateSoftCaps },      // optional — wires ReforgeOptimizer
@@ -248,7 +248,7 @@ The `getEPDefaults` / `updateSoftCaps` callbacks receive `(…, player, ctx)` wh
 `ui/index_template.html`. It derives the module key from `location.pathname`
 (`/tbc/<class>/<spec>/` → `../specs/<class>/<spec>/spec`), loads it from a lazy
 `import.meta.glob('../specs/*/*/spec.{ts,tsx}')` — `.tsx` only for a spec module that carries real
-JSX, which today is **none of TBC's 17**. (Of the two pre-port `.tsx` spec files, mage/dps's carried
+JSX, which today is **none of TBC's 18**. (Of the two pre-port `.tsx` spec files, mage/dps's carried
 no JSX at all and warlock/dps's only JSX was `appendChild(<p>)` / `(<></>) as HTMLElement`
 tsx-vanilla DOM construction that the React port replaced outright; neither file survives.)
 Default every spec to `.ts` — so each spec ships its own chunk and only the
@@ -269,25 +269,25 @@ last statements, exactly where a subclass constructor body used to run. `derived
 `apply` once there (before defaults load, mirroring the old constructor timing) and then again
 whenever `subscribe`'s source fires — including when the defaults land.
 
-All 17 specs are converted: there is no `sim.ts`, no per-spec `index.ts` and no
+All 18 specs are converted: there is no `sim.ts`, no per-spec `index.ts` and no
 `SimHostObject` subclass anywhere. Adding a spec is:
 
 1. `ui/specs/<class>/<spec>/spec.ts` (or `.tsx`) default-exporting `defineSpec({...})`, plus its
    `presets.ts` / `inputs.ts`.
-2. An entry in `ui/sim/player/specs/index.ts`, i.e. a `PlayerSpec` class (in
-   `ui/sim/player/specs/<class>.ts`) with a `launch: { phase, status }` field — this is the
+2. An entry in `ui/sim/player/specs/index.ts`: a `definePlayerSpec({...})` (in
+   `ui/sim/player/specs/<class>.ts`) with its launch `status` — this is the
    single source of truth for launch status, read by the sim dropdown and the landing page
    (`ui/app/landing/` renders the landing page's sim links from `PlayerSpecs`, no hand-written
    list; a class card's badge is the roll-up of its specs', in `landing_classes.ts`).
 3. A theme block in `ui/styles/theme/specs.css`. TBC's pre-port per-spec `_sim.scss` sets a
    `--theme-color` shared per class but its own background image per spec (`dps-warrior` and
-   `protection-warrior` use different files) — 17 blocks, not one reused per class. This is the
+   `protection-warrior` use different files) — 18 blocks, not one reused per class. This is the
    same split the source port uses: `--theme-color`/`--theme-color-foreground` in selector lists
    grouped by class, then one `--theme-background-image` rule per spec. A new spec needs both.
 
 The page itself is not one of the steps: there is no per-spec `index.html`, in the source tree or
 anywhere else. `ui/index_template.html` is the _one_ spec page, and `tools/vite/spec_pages.mts`
-(the `spec-pages` vite plugin) puts it at all 17 URLs — `configureServer` answers
+(the `spec-pages` vite plugin) puts it at all 18 URLs — `configureServer` answers
 `/tbc/<class>/<spec>/` and `.../index.html` with it through `transformIndexHtml` in dev, and a
 `post` `generateBundle` takes the page vite already processed, drops its own output path from the
 bundle, and re-emits it as `<class>/<spec>/index.html` for every spec. Both halves discover the
@@ -295,12 +295,12 @@ spec list from `ui/specs/*/*/spec.ts(x)` (`discoverSpecPages`) — the same glob
 before the makefile stopped generating pages — and `spec_entry.ts`'s `import.meta.glob` then picks
 the spec module up from the URL. A new spec's page therefore appears with no build-config edit.
 
-Copying one page 17× is only sound because the page is constant: `ui/index_template.html` carries
+Copying one page 18× is only sound because the page is constant: `ui/index_template.html` carries
 no `@@CLASS@@`/`@@SPEC@@` placeholders and every asset reference is root-absolute
 (`/styles/style.css`, `/app/spec_entry.tsx`, `/i18n/localization.ts`), so vite rewrites them all to
 `/tbc/...` and nothing in the built page depends on where it is served from. It is also the reason
-the 17 pages share one entry chunk (`bundle/spec_entry-<hash>.entry.js`, from the `spec_entry` key
-in `rollupOptions.input`) instead of the 17 near-identical ones the old per-page inputs produced.
+the 18 pages share one entry chunk (`bundle/spec_entry-<hash>.entry.js`, from the `spec_entry` key
+in `rollupOptions.input`) instead of the 18 near-identical ones the old per-page inputs produced.
 `ui/i18n/localization.ts`'s `extractClassAndSpecFromDataAttributes`
 derives class/spec from `location.pathname` the same way `specModuleKey` does above, falling back
 to `data-class`/`data-spec` attributes only if present. It is the spec page's path only: the landing

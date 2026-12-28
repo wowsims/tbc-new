@@ -1,5 +1,6 @@
 import { useApl } from '@features/apl/context/AplContext';
-import { type InputState, useInput } from '@features/inputs/hooks/useInput';
+import { useConnectedField } from '@features/inputs/hooks/useConnectedField';
+import type { InputState } from '@features/inputs/hooks/useInput';
 import type { InputConfig } from '@features/inputs/input';
 import type { Player } from '@sim/player/player';
 import type { FieldFrameProps } from '@ui-kit/Field';
@@ -11,7 +12,7 @@ export interface AplInput<T> extends InputState<T> {
 }
 
 /**
- * `useInput` for a picker inside the APL tree, filling in the two things no such picker is given:
+ * `useConnectedField` for a picker inside the APL tree, filling in the two things no such picker is given:
  *
  * - **the rotation as the change source**, or inside a list row that row's `rowSource`. Without it
  *   `useStoreSubscribe` never re-reads and the picker freezes at its first render.
@@ -21,13 +22,6 @@ export const useAplInput = <T>(player: Player<any>, config: InputConfig<Player<a
 	const generatedId = useId();
 	const { changeSource } = useApl();
 	const id = config.id || generatedId;
-	const frameProps = {
-		id,
-		label: config.label,
-		labelTooltip: config.labelTooltip,
-		description: config.description,
-		layout: config.layout,
-		className: config.extraClassNames,
-	};
-	return { ...useInput(player, { ...config, storeSubscribe: changeSource, id }), frameProps };
+	const { frameProps, ...state } = useConnectedField(player, { ...config, storeSubscribe: changeSource, id });
+	return { ...state, frameProps: { ...frameProps, id } };
 };

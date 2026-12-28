@@ -1,6 +1,6 @@
+import { resultMetricLabel } from '@features/results/model/sim_results';
 import type { PrecisionMetric } from '@generated/proto/api';
 import { BulkRankingMetrics } from '@generated/proto/ui';
-import i18n from '@i18n/config';
 import type { Player } from '@sim/player/player';
 import { bulkState, patchBulkState, storeBulkRankingMetrics } from '@sim/settings/bulk_settings';
 import { metricKeyOf, PRECISION_METRICS } from '@sim/settings/display_metrics';
@@ -56,4 +56,4 @@ export const setRankingMetric = (player: Player<any>, mode: BulkMode, metric: Pr
 	storeBulkRankingMetrics(player, BulkRankingMetrics.create({ gear: gearMetric, builds: buildsMetric }));
 };
 
-export const metricLabel = (metric: PrecisionMetric): string => i18n.t(`sidebar.results.metrics.${metricKeyOf(metric)}.label`);
+export const metricLabel = (metric: PrecisionMetric): string => resultMetricLabel(metricKeyOf(metric));

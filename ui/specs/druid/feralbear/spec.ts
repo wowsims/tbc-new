@@ -3,7 +3,6 @@ import { APLAction, APLListItem, APLRotation, APLRotation_Type as APLRotationTyp
 import { Cooldowns, Debuffs, Drums, IndividualBuffs, ItemSlot, PartyBuffs, PseudoStat, RaidBuffs, Spec, Stat, TristateEffect } from '@generated/proto/common';
 import { FeralBearDruid_Rotation as DruidRotation } from '@generated/proto/druid';
 import * as Mechanics from '@sim/constants/mechanics';
-import { PlayerClasses } from '@sim/player/classes';
 import { Player } from '@sim/player/player';
 import { Stats, UnitStat } from '@sim/proto/stats';
 import { defaultExposeWeaknessSettings } from '@sim/proto/utils';
@@ -17,7 +16,6 @@ export default defineSpec<Spec.SpecFeralBearDruid>({
 	enableHealing: true,
 
 	className: 'feral-bear-druid-sim-ui',
-	cssScheme: PlayerClasses.getCssScheme(PlayerClasses.Druid),
 	// List any known bugs / issues here and they'll be shown on the site.
 	knownIssues: [],
 	warnings: [],
@@ -75,12 +73,10 @@ export default defineSpec<Spec.SpecFeralBearDruid>({
 	defaults: {
 		gear: Presets.P3_PRESET.gear,
 		epWeights: Presets.P1_EP_PRESET.epWeights,
-		statCaps: (() => {
-			const hitCap = new Stats().withPseudoStat(PseudoStat.PseudoStatMeleeHitPercent, 9);
-			const expCap = new Stats().withStat(Stat.StatExpertiseRating, 6.5 * 4 * Mechanics.EXPERTISE_PER_QUARTER_PERCENT_REDUCTION);
-			const critImmunityCap = new Stats().withPseudoStat(PseudoStat.PseudoStatReducedCritTakenPercent, 5.6);
-			return hitCap.add(expCap).add(critImmunityCap);
-		})(),
+		statCaps: Stats.fromMap(
+			{ [Stat.StatExpertiseRating]: 6.5 * 4 * Mechanics.EXPERTISE_PER_QUARTER_PERCENT_REDUCTION },
+			{ [PseudoStat.PseudoStatMeleeHitPercent]: 9, [PseudoStat.PseudoStatReducedCritTakenPercent]: 5.6 },
+		),
 		other: Presets.OtherDefaults,
 		consumables: Presets.DefaultConsumables,
 		rotationType: APLRotationType.TypeAPL,
@@ -140,13 +136,7 @@ export default defineSpec<Spec.SpecFeralBearDruid>({
 			FeralBearInputs.StartingRage,
 			OtherInputs.InputDelay,
 			OtherInputs.TankAssignment,
-			OtherInputs.InspirationUptime,
-			OtherInputs.IncomingHps,
-			OtherInputs.HealingCadence,
-			OtherInputs.HealingCadenceVariation,
-			OtherInputs.AbsorbFrac,
-			OtherInputs.BurstWindow,
-			OtherInputs.HpPercentForDefensives,
+			...OtherInputs.TankHealingInputs,
 			OtherInputs.InFrontOfTarget,
 		],
 	},

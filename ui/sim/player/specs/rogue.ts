@@ -1,47 +1,15 @@
 import { Class, Spec } from '@generated/proto/common';
 
-import { getSpecSitePath, LaunchStatus, Phase } from '../../constants/other';
-import { IconSize } from '../player_class';
-import { PlayerSpec, SimStatus } from '../player_spec';
+import { getSpecSitePath, LaunchStatus } from '../../constants/other';
+import { definePlayerSpec } from '../player_spec';
 
-export class Rogue extends PlayerSpec<Spec.SpecRogue> {
-	static specIndex = 0;
-	static specID = Spec.SpecRogue as Spec.SpecRogue;
-	static classID = Class.ClassRogue as Class.ClassRogue;
-	static friendlyName = 'Rogue';
-	static simLink = getSpecSitePath('rogue', 'dps');
-
-	static isTankSpec = false;
-	static isHealingSpec = false;
-	static isRangedDpsSpec = false;
-	static isMeleeDpsSpec = true;
-	static canDualWield = true;
-
-	static launch: SimStatus = {
-		phase: Phase.Phase3,
-		status: LaunchStatus.Alpha,
-	};
-
-	readonly specIndex = Rogue.specIndex;
-	readonly specID = Rogue.specID;
-	readonly classID = Rogue.classID;
-	readonly friendlyName = Rogue.friendlyName;
-	readonly simLink = Rogue.simLink;
-
-	readonly isTankSpec = Rogue.isTankSpec;
-	readonly isHealingSpec = Rogue.isHealingSpec;
-	readonly isRangedDpsSpec = Rogue.isRangedDpsSpec;
-	readonly isMeleeDpsSpec = Rogue.isMeleeDpsSpec;
-
-	readonly canDualWield = Rogue.canDualWield;
-
-	readonly launch = Rogue.launch;
-
-	static getIcon = (size: IconSize): string => {
-		return `https://wow.zamimg.com/images/wow/icons/${size}/class_rogue.jpg`;
-	};
-
-	getIcon = (size: IconSize): string => {
-		return Rogue.getIcon(size);
-	};
-}
+export const Rogue = definePlayerSpec<Spec.SpecRogue>({
+	specIndex: 0,
+	specID: Spec.SpecRogue,
+	classID: Class.ClassRogue,
+	friendlyName: 'Rogue',
+	simLink: getSpecSitePath('rogue', 'dps'),
+	status: LaunchStatus.Alpha,
+	icon: 'class_rogue',
+	isMeleeDpsSpec: true,
+});

@@ -1,9 +1,8 @@
 import { PseudoStat, Stat } from '@generated/proto/common';
 import i18n from '@i18n/config';
-import { withAverageHitInDps } from '@sim/proto/equipped_item';
-import { UnitStat } from '@sim/proto/stats';
 
 import { IMPORT_EXPORT_ICONS } from '../icons';
+import { namedEpWeights } from './named_ep_weights';
 import type { ExporterDefinition } from './types';
 
 const STAT_NAMES: Record<Stat, string> = {
@@ -56,8 +55,6 @@ const PSEUDO_STAT_NAMES: Partial<Record<PseudoStat, string>> = {
 	[PseudoStat.PseudoStatRangedDps]: 'rangedDps',
 };
 
-const getName = (stat: UnitStat): string => (stat.isStat() ? STAT_NAMES[stat.getStat()] : (PSEUDO_STAT_NAMES[stat.getPseudoStat()] ?? ''));
-
 export const SIXTY_UPGRADES_EP_EXPORTER: ExporterDefinition = {
 	title: i18n.t('export.sixty_upgrades_ep.title'),
 	icon: IMPORT_EXPORT_ICONS.sixtyUpgrades,
@@ -66,23 +63,7 @@ export const SIXTY_UPGRADES_EP_EXPORTER: ExporterDefinition = {
 	allowDownload: true,
 	getData: host => {
 		const player = host.player;
-		const epValues = withAverageHitInDps(player.getEpWeights(), slot => player.getEquippedItem(slot)?.item.weaponSpeed ?? 0);
-		const allUnitStats = UnitStat.getAll();
-
-		const namesToWeights: Record<string, number> = {};
-		allUnitStats.forEach(stat => {
-			const statName = getName(stat);
-			const weight = epValues.getUnitStat(stat);
-			if (weight == 0 || statName == '') {
-				return;
-			}
-
-			if (namesToWeights[statName]) {
-				namesToWeights[statName] += weight;
-			} else {
-				namesToWeights[statName] = weight;
-			}
-		});
+		const namesToWeights = namedEpWeights(player, STAT_NAMES, PSEUDO_STAT_NAMES);
 
 		return (
 			`https://sixtyupgrades.com/tbc/ep/import?name=${encodeURIComponent(`${player.getPlayerSpec().friendlyName} WoWSims Weights`)}` +

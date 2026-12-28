@@ -2,6 +2,7 @@
 // The rendering half is components/SimResultsPanel/SimResultSummary.tsx.
 import type { Raid as RaidProto } from '@generated/proto/api';
 import type { Encounter as EncounterProto } from '@generated/proto/common';
+import i18n from '@i18n/config';
 import type { SimResult } from '@sim/proto/sim_result';
 
 export type RunSettings = {
@@ -26,6 +27,8 @@ export interface ResultMetrics {
 	tto: string;
 	oom: string;
 }
+
+export const resultMetricLabel = (metric: keyof ResultMetrics): string => i18n.t(`sidebar.results.metrics.${metric}.label`);
 
 export interface ResultMetricCategories {
 	damage: string;

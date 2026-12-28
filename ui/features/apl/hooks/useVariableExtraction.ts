@@ -1,7 +1,7 @@
+import { newAplValue } from '@features/apl/model/values';
 import { APLValue, APLValueVariable } from '@generated/proto/apl';
 import i18n from '@i18n/config';
 import type { Player } from '@sim/player/player';
-import { randomUUID } from '@sim/utils/misc';
 import { useRef, useState } from 'react';
 
 export interface VariableExtraction {
@@ -58,10 +58,7 @@ export const useVariableExtraction = (
 				if (!value) return;
 				if (!player.aplRotation.valueVariables) player.aplRotation.valueVariables = [];
 				player.aplRotation.valueVariables.push(APLValueVariable.create({ name, value: APLValue.clone(value) }));
-				accessors.current.setValue(
-					index,
-					APLValue.create({ value: { oneofKind: 'variableRef', variableRef: { name } }, uuid: { value: randomUUID() } }),
-				);
+				accessors.current.setValue(index, newAplValue({ oneofKind: 'variableRef', variableRef: { name } }));
 				player.touchRotation();
 			},
 			onClose: () => setIndex(null),

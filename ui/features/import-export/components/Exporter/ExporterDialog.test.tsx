@@ -2,17 +2,7 @@ import i18n from '@i18n/config';
 import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-const toasts = vi.hoisted(() => [] as Array<{ variant: string; body: unknown }>);
-vi.mock('@ui-kit/Toast', async importOriginal => ({
-	...(await importOriginal<typeof import('@ui-kit/Toast')>()),
-	toastManager: {
-		add: (options: { variant: string; body: unknown }) => {
-			toasts.push(options);
-			return '';
-		},
-		close: () => {},
-	},
-}));
+vi.mock('@ui-kit/Toast', async importOriginal => (await import('@testing/toasts')).mockToast(importOriginal));
 
 // The exporters reach the addon importer, which asks GitHub for its version when its module loads.
 // Answered offline here, in `vi.hoisted` so it runs before the imports, no request is left open
@@ -22,6 +12,7 @@ vi.hoisted(() => {
 });
 
 import { renderWithHost } from '@testing/react';
+import { toasts } from '@testing/toasts';
 
 import { EXPORT_CATEGORY_OPTIONS } from '../../exporters';
 import { JSON_EXPORTER } from '../../exporters/json';

@@ -4,12 +4,10 @@ import { useMemo } from 'react';
 
 import { useShowApmBreakdown } from '../../context/ShowApmBreakdownContext';
 import { useActionRows } from '../../hooks/useActionRows';
-import type { SimResultData } from '../../model/result_data';
-import { createMetricsColumnHelper, MetricsActionCell, MetricsTable } from '../MetricsTable';
+import { shownPlayer, type SimResultData } from '../../model/result_data';
+import { createMetricsColumnHelper, MetricsTable, nameColumn } from '../MetricsTable';
 
 const helper = createMetricsColumnHelper<ActionMetrics>();
-
-const playerOf = (resultData: SimResultData): UnitMetrics | undefined => resultData.result.getRaidIndexedPlayers(resultData.filter)[0];
 
 const castsOf = (unit: UnitMetrics, resultData: SimResultData) =>
 	unit.actions.map(action => action.forTarget(resultData.filter)).filter(action => action.casts != 0);
@@ -19,18 +17,18 @@ const ALL_CASTS = {
 	count: (metric: ActionMetrics) => metric.casts,
 	perMinute: (metric: ActionMetrics) => metric.castsPerMinute,
 	player: (resultData: SimResultData): Array<Array<ActionMetrics>> => {
-		const player = playerOf(resultData);
+		const player = shownPlayer(resultData);
 		return player ? ActionMetrics.groupById(castsOf(player, resultData)) : [];
 	},
 	pets: (resultData: SimResultData): Array<Array<ActionMetrics>> =>
-		(playerOf(resultData)?.pets ?? []).map(pet => castsOf(pet, resultData)).filter(group => group.length),
+		(shownPlayer(resultData)?.pets ?? []).map(pet => castsOf(pet, resultData)).filter(group => group.length),
 };
 
 const APM_BREAKDOWN: typeof ALL_CASTS = {
 	count: metric => metric.manualCasts,
 	perMinute: metric => metric.manualCastsPerMinute,
 	player: resultData => {
-		const player = playerOf(resultData);
+		const player = shownPlayer(resultData);
 		return player ? ActionMetrics.groupById(player.apmActions(resultData.filter)) : [];
 	},
 	// APM counts only the player's presses, so the breakdown has no pet table.
@@ -45,19 +43,7 @@ export const CastMetricsTable = () => {
 	const columns = useMemo(
 		() =>
 			helper.columns([
-				helper.accessor(row => row.metric.name, {
-					id: 'name',
-					header: i18n.t('results_tab.details.columns.name'),
-					cell: info => (
-						<MetricsActionCell
-							name={info.row.original.metric.name}
-							actionId={info.row.original.metric.actionId}
-							expandable={info.row.getCanExpand()}
-							expanded={info.row.getIsExpanded()}
-							onToggle={info.row.getToggleExpandedHandler()}
-						/>
-					),
-				}),
+				nameColumn<ActionMetrics>(),
 				helper.accessor(row => mode.count(row.metric), {
 					id: 'casts',
 					header: i18n.t('results_tab.details.columns.casts'),

@@ -3,16 +3,16 @@ import { ResourceMetrics } from '@sim/proto/sim_result';
 import { useMemo } from 'react';
 
 import { buildMetricRows, type MetricGrouping, type MetricRow } from '../../model/grouping';
-import type { SimResultData } from '../../model/result_data';
+import { shownPlayer, type SimResultData } from '../../model/result_data';
 import { type MetricsColumnDef, MetricsTable } from '../MetricsTable';
 
 const NO_ROWS: Array<MetricRow<ResourceMetrics>> = [];
 
 const resourceGroups = (resultData: SimResultData, resourceType: ResourceType): Array<Array<ResourceMetrics>> => {
-	const players = resultData.result.getRaidIndexedPlayers(resultData.filter);
-	if (!players.length) return [];
+	const player = shownPlayer(resultData);
+	if (!player) return [];
 
-	return ResourceMetrics.groupById(players[0].getResourceMetrics(resourceType));
+	return ResourceMetrics.groupById(player.getResourceMetrics(resourceType));
 };
 
 const grouping: MetricGrouping<ResourceMetrics> = {

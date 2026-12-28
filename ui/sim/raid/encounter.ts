@@ -17,7 +17,8 @@ import type { Database } from '../proto/database';
 import { Stats } from '../proto/stats';
 import { Sim } from '../sim';
 import { batch } from '../state/batch';
-import { EncounterSlice, SimStore } from '../state/sim_store';
+import { EncounterSlice, patchSlice, SimStore } from '../state/sim_store';
+import { arrayEquals } from '../utils/collections';
 
 // A boss's target inputs are read by position, so one saved when its preset had other inputs (one added, dropped or
 // moved since) would read the wrong ones. When the primary target's input labels do not match its preset's, this gives
@@ -26,8 +27,7 @@ const presetTargetInputs = (target: TargetProto | undefined, db: Database | null
 	if (!target || !db) return null;
 	const preset = db.getAllPresetTargets().find(entry => target.id === entry.target?.id);
 	const presetInputs = preset?.target?.targetInputs || [];
-	const current = target.targetInputs;
-	if (current.length === presetInputs.length && current.every((input, index) => input.label === presetInputs[index].label)) return null;
+	if (arrayEquals(target.targetInputs, presetInputs, (a, b) => a.label === b.label)) return null;
 	return presetInputs.map(input => TargetInput.clone(input));
 };
 
@@ -65,7 +65,7 @@ export class Encounter {
 	}
 
 	private set(patch: Partial<EncounterSlice>) {
-		this.store.setState(s => ({ encounter: { ...s.encounter, ...patch } }));
+		patchSlice(this.store, 'encounter', patch);
 	}
 
 	// Read-only access. The returned protos are live objects — do NOT mutate

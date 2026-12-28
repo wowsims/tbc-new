@@ -9,6 +9,7 @@ import clsx, { ClassValue } from 'clsx';
 import { useLayoutEffect, useState } from 'react';
 
 import { formatDurationSeconds, formatToNumber } from '../../../../sim/utils/format';
+import { resultMetricLabel } from '../../model/sim_results';
 import { hasKnownTotal, runningReadout } from '../../model/target_precision';
 import type { ResultsPanelStore } from './results_panel_store';
 
@@ -45,7 +46,7 @@ const ProgressMetric = ({ metric, value, compact }: ProgressMetricProps) => (
 		<span data-testid="topline-result-avg" className={compact ? 'text-base' : 'text-2xl leading-none'}>
 			{value === undefined ? '—' : value.toFixed(2)}
 		</span>
-		<span className="text-ui font-normal"> {i18n.t(`sidebar.results.metrics.${metric}.label`)}</span>
+		<span className="text-ui font-normal"> {resultMetricLabel(metric)}</span>
 	</div>
 );
 

@@ -1,6 +1,7 @@
 import { Tabs } from '@base-ui/react/tabs';
 import i18n from '@i18n/config';
 import type { Phase } from '@sim/constants/other';
+import { pushTo } from '@sim/utils/collections';
 import { ContentBlock } from '@ui-kit/ContentBlock';
 import { TabNav } from '@ui-kit/TabNav';
 import { useMemo } from 'react';
@@ -25,8 +26,7 @@ const rowsOf = (items: ReadonlyArray<PresetGroupItem>, phase: Phase, groupNames:
 	for (const item of items) {
 		if (item.phase !== undefined && item.phase !== phase) continue;
 		const group = item.group || UNGROUPED;
-		if (!byGroup.has(group)) byGroup.set(group, []);
-		byGroup.get(group)!.push(item);
+		pushTo(byGroup, group, item);
 	}
 
 	// Ungrouped first (e.g. "Pre-Raid"), then the named groups in the order they were declared.

@@ -1,8 +1,7 @@
 import * as other_inputs from '@features/settings/model/other_inputs';
 import { StatCapType } from '@generated/proto/api';
-import { APLListItem, APLRotation, APLRotation_Type, APLValueVariable } from '@generated/proto/apl';
+import { APLRotation, APLRotation_Type } from '@generated/proto/apl';
 import { Cooldowns, HandType, ItemSlot, PseudoStat, Spec, Stat } from '@generated/proto/common';
-import { PlayerClasses } from '@sim/player/classes';
 import { Player } from '@sim/player/player';
 import * as AplUtils from '@sim/proto/apl_utils';
 import { SpecRotation } from '@sim/proto/spec_types';
@@ -16,7 +15,6 @@ export default defineSpec<Spec.SpecHunter>({
 	spec: Spec.SpecHunter,
 
 	className: 'hunter-sim-ui',
-	cssScheme: PlayerClasses.getCssScheme(PlayerClasses.Hunter),
 	// List any known bugs / issues here and they'll be shown on the site.
 	knownIssues: [],
 	warnings: [],
@@ -216,10 +214,7 @@ export default defineSpec<Spec.SpecHunter>({
 		const gear = player.getGear();
 		const mainHandType = gear.getEquippedItem(ItemSlot.ItemSlotMainHand)?.item.handType;
 		if (mainHandType !== HandType.HandTypeTwoHand) {
-			rotation.valueVariables[2] = APLValueVariable.fromJson({
-				name: 'Melee weave',
-				value: { const: { val: 'false' } },
-			});
+			rotation.valueVariables = AplUtils.withConstVariables(rotation.valueVariables, { 'Melee weave': 'false' });
 		}
 		return rotation;
 	},
@@ -237,56 +232,18 @@ export default defineSpec<Spec.SpecHunter>({
 			timeToWeave = 400,
 		} = simple;
 
-		const viperStartManaPercentValue = APLValueVariable.fromJson({
-			name: 'Viper start',
-			value: { const: { val: `${viperStartManaPercent * 100}%` } },
+		rotation.valueVariables = AplUtils.withConstVariables(rotation.valueVariables, {
+			'Viper start': `${viperStartManaPercent * 100}%`,
+			'Viper stop': `${viperStopManaPercent * 100}%`,
+			'Melee weave': String(meleeWeave),
+			'Time to weave': `${timeToWeave}ms`,
+			'Use Multi-Shot': String(useMulti),
+			'Use Arcane Shot': String(useArcane),
 		});
-
-		const viperStopManaPercentValue = APLValueVariable.fromJson({
-			name: 'Viper stop',
-			value: { const: { val: `${viperStopManaPercent * 100}%` } },
-		});
-
-		const meleeWeaveValue = APLValueVariable.fromJson({
-			name: 'Melee weave',
-			value: { const: { val: String(meleeWeave) } },
-		});
-
-		const useMultiValue = APLValueVariable.fromJson({
-			name: 'Use Multi-Shot',
-			value: { const: { val: String(useMulti) } },
-		});
-
-		const useArcaneValue = APLValueVariable.fromJson({
-			name: 'Use Arcane Shot',
-			value: { const: { val: String(useArcane) } },
-		});
-
-		const timeToWeaveValue = APLValueVariable.fromJson({
-			name: 'Time to weave',
-			value: { const: { val: `${timeToWeave}ms` } },
-		});
-
-		const overrides: Record<string, APLValueVariable> = {
-			'Viper start': viperStartManaPercentValue,
-			'Viper stop': viperStopManaPercentValue,
-			'Melee weave': meleeWeaveValue,
-			'Time to weave': timeToWeaveValue,
-			'Use Multi-Shot': useMultiValue,
-			'Use Arcane Shot': useArcaneValue,
-		};
-		rotation.valueVariables = rotation.valueVariables.map(v => overrides[v.name] ?? v);
 
 		return APLRotation.create({
 			prepullActions: rotation.prepullActions,
-			priorityList: [
-				...actions.map(action =>
-					APLListItem.create({
-						action: action,
-					}),
-				),
-				...rotation.priorityList,
-			],
+			priorityList: AplUtils.withActionsFirst(actions, rotation),
 			groups: rotation.groups,
 			valueVariables: rotation.valueVariables,
 		});

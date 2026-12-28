@@ -55,7 +55,6 @@ const sim = () =>
 
 const mount = (results: SimResultsManager) =>
 	renderWithHost(<SimResultSummary results={results} />, {
-		config: { cssScheme: 'test' },
 		sim: { store, getShowDamageMetrics: () => true, getShowThreatMetrics: () => true, getShowHealingMetrics: () => true },
 	});
 

@@ -4,6 +4,7 @@ import { ResourceType } from '@generated/proto/spell';
 import { ActionId } from '@sim/proto/action_id';
 import type { AuraUptimeLog, CastLog } from '@sim/proto/combat_log';
 import type { UnitMetrics } from '@sim/proto/sim_result';
+import { pushTo, stringComparator } from '@sim/utils/collections';
 
 import { actionCategory } from './categories';
 import type { SectionId } from './types';
@@ -58,27 +59,9 @@ export function resourceBucketKey(resourceType: ResourceType): string {
 	return `resource:${resourceType}`;
 }
 
-function compareNames(a: string, b: string): number {
-	if (a < b) {
-		return -1;
-	} else if (b < a) {
-		return 1;
-	} else {
-		return 0;
-	}
-}
-
 function groupBy<T>(values: ReadonlyArray<T>, key: (value: T) => string): Array<Array<T>> {
 	const groups = new Map<string, Array<T>>();
-	for (const value of values) {
-		const groupKey = key(value);
-		const group = groups.get(groupKey);
-		if (group) {
-			group.push(value);
-		} else {
-			groups.set(groupKey, [value]);
-		}
-	}
+	for (const value of values) pushTo(groups, key(value), value);
 	return [...groups.values()];
 }
 
@@ -90,7 +73,7 @@ export function groupedAurasByAbility(auraUptimeLogs: ReadonlyArray<AuraUptimeLo
 		if (!byKey.has(shownByKey) || !logs) return;
 		aurasByAbility.splice(aurasByAbility.indexOf(logs), 1);
 	});
-	aurasByAbility.sort((a, b) => compareNames(a[0].actionId!.name, b[0].actionId!.name));
+	aurasByAbility.sort((a, b) => stringComparator(a[0].actionId!.name, b[0].actionId!.name));
 	return aurasByAbility;
 }
 
@@ -111,7 +94,7 @@ export function sortedCastsByAbility(unit: UnitMetrics): Array<Array<CastLog>> {
 		} else if (a[0].actionId!.anyId() == b[0].actionId!.anyId()) {
 			return a[0].actionId!.tag - b[0].actionId!.tag;
 		} else {
-			return compareNames(a[0].actionId!.name, b[0].actionId!.name);
+			return stringComparator(a[0].actionId!.name, b[0].actionId!.name);
 		}
 	});
 

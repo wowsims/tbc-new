@@ -7,6 +7,7 @@ import { BulkSelection, IndividualSimSettings, SimlDiagnostic, SimlParseResult }
 import { SimSettingCategories } from '@sim/constants/sim_settings';
 import { PlayerSpecs } from '@sim/player/specs';
 import { fakeHost } from '@testing/sim/fake_host';
+import { toasts } from '@testing/toasts';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SIML_IMPORTER, SIML_ROTATION_IMPORTER } from './siml';
@@ -25,17 +26,7 @@ vi.mock('@features/bulk/model/selection', () => ({ applyBulkSelection }));
 // The key, and what it is filled with, so a test can tell which message was given and about what.
 vi.mock('@i18n/config', () => ({ default: { t: (key: string, values?: object) => (values ? `${key} ${JSON.stringify(values)}` : key) } }));
 
-const toasts = vi.hoisted(() => [] as Array<{ variant: string; body: unknown }>);
-vi.mock('@ui-kit/Toast', async importOriginal => ({
-	...(await importOriginal<typeof import('@ui-kit/Toast')>()),
-	toastManager: {
-		add: (options: { variant: string; body: unknown }) => {
-			toasts.push(options);
-			return '';
-		},
-		close: () => {},
-	},
-}));
+vi.mock('@ui-kit/Toast', async importOriginal => (await import('@testing/toasts')).mockToast(importOriginal));
 
 const fromProto = vi.fn<(settings: IndividualSimSettings, categories: Array<SimSettingCategories>) => void>();
 // A page with nothing of its own, so what the importer loads is what the text holds.

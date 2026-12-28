@@ -39,7 +39,7 @@ export interface SimHost {
 	// The simulation controls (Simulate, iterations, stat weight calculation, the rotation, results and bulk tabs) are
 	// hidden. True for `disabled` sims and always for gear planners, dev mode included. Stat weights can still be edited.
 	readonly simDisabled: boolean;
-	readonly config: { className: string; cssScheme: string };
+	readonly config: { className: string };
 	readonly resultsViewer: ResultsPanelHandle;
 	readonly sidebar: SidebarRegistry;
 	runIndividualSim(onProgress: WorkerProgressCallback, options?: RunSimOptions): Promise<SimResult | ErrorOutcome | undefined>;

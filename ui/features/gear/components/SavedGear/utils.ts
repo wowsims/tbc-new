@@ -1,4 +1,4 @@
-import type { SpecPresets } from '@features/hooks/useSavedPanel';
+import { presetEntry, type SpecPresets } from '@features/hooks/useSavedPanel';
 import { EquipmentSpec, UnitStats } from '@generated/proto/common';
 import { SavedGearSet } from '@generated/proto/ui';
 import type { Player } from '@sim/player/player';
@@ -15,15 +15,7 @@ export const serializeGearSet = (data: SavedGearSet): string => JSON.stringify(S
 export const gearSetPresets = (presets: SpecPresets, { player, sim }: IndividualSimHost<any>): Array<SavedDataPanelEntry<SavedGearSet>> =>
 	presets.gear.map(presetGear => {
 		const data = SavedGearSet.create({ gear: sim.db.lookupEquipmentSpec(presetGear.gear).asSpec(), bonusStatsStats: new Stats().toProto() });
-		return {
-			name: presetGear.name,
-			data,
-			json: serializeGearSet(data),
-			tooltip: presetGear.tooltip,
-			isPreset: true,
-			disabled: !!presetGear.enableWhen && !presetGear.enableWhen(player),
-			afterLoad: () => presetGear.onLoad?.(player),
-		};
+		return presetEntry(presetGear, data, serializeGearSet, player);
 	});
 
 export const loadGearSet = ({ data }: SavedDataPanelEntry<SavedGearSet>, { player, sim }: IndividualSimHost<any>) =>

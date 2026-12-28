@@ -1,7 +1,8 @@
 import { APLRotation, APLValue } from '@generated/proto/apl';
 import { SimHostProvider } from '@sim/context/SimHostContext';
+import { constant } from '@testing/apl/builders';
 import { makePlayer } from '@testing/apl/player';
-import { source } from '@testing/apl/source';
+import { source } from '@testing/sim/source';
 import { act, fireEvent, render } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,11 +10,9 @@ import { ValueFieldList } from './ValueFieldList';
 
 vi.mock('@sim/state/subscriptions', async () => {
 	const { mockSubscriptions } = await import('@testing/sim/subscriptions');
-	return mockSubscriptions((await import('@testing/apl/source')).source.subscribe);
+	return mockSubscriptions((await import('@testing/sim/source')).source.subscribe);
 });
 vi.mock('@i18n/config', () => ({ default: { t: (key: string) => key } }));
-
-const constant = (uuid: string, val: string) => APLValue.create({ uuid: { value: uuid }, value: { oneofKind: 'const', const: { val } } });
 
 let values: Array<APLValue | undefined>;
 let player: ReturnType<typeof makePlayer>;
@@ -61,7 +60,7 @@ beforeEach(() => {
 
 describe('ValueFieldList', () => {
 	it('copies a row to a clone beside it, with a uuid of its own', () => {
-		mount([constant('a', '1'), constant('b', '2')]);
+		mount([constant('1', 'a'), constant('2', 'b')]);
 
 		clickItemAction(0, 'apl-value-list-copy');
 
@@ -85,7 +84,7 @@ describe('ValueFieldList', () => {
 	});
 
 	it('stores a hole left in the list as an empty value with a uuid', () => {
-		mount([constant('a', '1'), undefined]);
+		mount([constant('1', 'a'), undefined]);
 
 		clickItemAction(0, 'apl-value-list-delete');
 
@@ -98,7 +97,7 @@ describe('ValueFieldList', () => {
 		['offers to extract a value that has a kind', 0, true],
 		['withholds the extract entry from an empty value', 1, false],
 	])('%s', (_case, index, offered) => {
-		mount([constant('a', '1'), APLValue.create({ uuid: { value: 'b' } })]);
+		mount([constant('1', 'a'), APLValue.create({ uuid: { value: 'b' } })]);
 
 		expect(openMenu(index).querySelector('[data-testid="apl-value-list-extract"]') !== null).toBe(offered);
 	});

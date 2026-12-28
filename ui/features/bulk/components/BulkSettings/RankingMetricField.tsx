@@ -1,3 +1,4 @@
+import { resultMetricLabel } from '@features/results/model/sim_results';
 import i18n from '@i18n/config';
 import type { StatSweepMetric } from '@sim/state/sim_store';
 import { Field } from '@ui-kit/Field';
@@ -17,7 +18,7 @@ export const RankingMetricField = ({ options, value, disabled, onChange }: Ranki
 		<ToggleGroup<StatSweepMetric>
 			size="sm"
 			aria-label={t('label')}
-			options={options.map(metric => ({ value: metric, label: i18n.t(`sidebar.results.metrics.${metric}.label`) }))}
+			options={options.map(metric => ({ value: metric, label: resultMetricLabel(metric) }))}
 			value={value}
 			onChange={onChange}
 			disabled={disabled}

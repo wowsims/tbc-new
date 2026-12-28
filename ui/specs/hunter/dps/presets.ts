@@ -22,7 +22,6 @@ import {
 	HunterOptions_PetType as PetType,
 	HunterOptions_QuiverBonus,
 } from '@generated/proto/hunter';
-import { SavedTalents } from '@generated/proto/ui';
 import { Phase } from '@sim/constants/other';
 import { Stats } from '@sim/proto/stats';
 import { defaultExposeWeaknessSettings, defaultRaidBuffMajorDamageCooldowns } from '@sim/proto/utils';
@@ -195,18 +194,8 @@ export const P1_SV_EP_PRESET = PresetUtils.makePresetEpWeights(
 // Default talents. Uses the wowhead calculator format, make the talents on
 // https://wowhead.com/wotlk/talent-calc and copy the numbers in the url.
 
-export const BMTalents = {
-	name: 'BM',
-	data: SavedTalents.create({
-		talentsString: '522002005150122431051-0505201205',
-	}),
-};
-export const SVTalents = {
-	name: 'SV',
-	data: SavedTalents.create({
-		talentsString: '502-0550201205-333200022003223005103',
-	}),
-};
+export const BMTalents = PresetUtils.makePresetTalents('BM', '522002005150122431051-0505201205');
+export const SVTalents = PresetUtils.makePresetTalents('SV', '502-0550201205-333200022003223005103');
 
 export const DefaultOptions = HunterOptions.create({
 	classOptions: {

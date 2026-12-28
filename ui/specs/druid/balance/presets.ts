@@ -15,7 +15,6 @@ import {
 	UnitReference,
 } from '@generated/proto/common';
 import { BalanceDruid_Options as BalanceDruidOptions } from '@generated/proto/druid';
-import { SavedTalents } from '@generated/proto/ui';
 import { Stats } from '@sim/proto/stats';
 import { defaultRaidBuffMajorDamageCooldowns } from '@sim/proto/utils';
 
@@ -133,12 +132,7 @@ export const Phase4EPWeights = PresetUtils.makePresetEpWeights(
 export const DefaultEPWeights = PresetUtils.makePresetEpWeights('Default (P2)', Phase2EPWeights.epWeights);
 // Default talents. Uses the wowhead calculator format, make the talents on
 // https://wowhead.com/tbc/talent-calc and copy the numbers in the url.
-export const StandardTalents = {
-	name: 'Standard',
-	data: SavedTalents.create({
-		talentsString: '510022312503135231351--520033',
-	}),
-};
+export const StandardTalents = PresetUtils.makePresetTalents('Standard', '510022312503135231351--520033');
 
 export const DefaultOptions = BalanceDruidOptions.create({
 	classOptions: {

@@ -104,6 +104,14 @@ export interface ActionIdOption {
 
 const listScopeOf = (spell: SpellStats): LIST_SCOPE | undefined => (spell.data.prepullOnly ? 'prepull' : spell.data.encounterOnly ? 'priority' : undefined);
 
+/** The spells `keep` passes, the lower ranks of each filed under its highest. With `uniqueIds` a spell id is listed once. */
+const spellOptions = (metadata: UnitMetadata, keep: (data: SpellStats['data']) => boolean, uniqueIds = false): Array<ActionIdOption> => {
+	const kept = metadata.getSpells().filter(spell => keep(spell.data));
+	// filter duplicate dot entries from RelatedDotSpell
+	const spells = uniqueIds ? kept.filter((spell, index) => kept.findIndex(other => other.id.anyId() === spell.id.anyId()) === index) : kept;
+	return spells.map(spell => ({ value: spell.id, submenu: createSpellSubmenu(spell.id, spells) }));
+};
+
 export const actionIdSets: Record<
 	ACTION_ID_SET,
 	{
@@ -135,15 +143,7 @@ export const actionIdSets: Record<
 	// Used for non categorized lists
 	spells: {
 		defaultLabel: i18n.t('rotation_tab.apl.helpers.action_id_sets.spells'),
-		getActionIDs: async metadata => {
-			const spells = metadata.getSpells().filter(spell => spell.data.isCastable);
-			return spells.map(actionId => {
-				return {
-					value: actionId.id,
-					submenu: createSpellSubmenu(actionId.id, spells, []),
-				};
-			});
-		},
+		getActionIDs: async metadata => spellOptions(metadata, data => data.isCastable),
 	},
 	castable_spells: {
 		defaultLabel: i18n.t('rotation_tab.apl.helpers.action_id_sets.castable_spells'),
@@ -171,149 +171,46 @@ export const actionIdSets: Record<
 	},
 	non_instant_spells: {
 		defaultLabel: i18n.t('rotation_tab.apl.helpers.action_id_sets.non_instant_spells'),
-		getActionIDs: async metadata => {
-			const spells = metadata.getSpells().filter(spell => spell.data.isCastable && spell.data.hasCastTime);
-			return spells.map(actionId => {
-				return {
-					value: actionId.id,
-					submenu: createSpellSubmenu(actionId.id, spells),
-				};
-			});
-		},
+		getActionIDs: async metadata => spellOptions(metadata, data => data.isCastable && data.hasCastTime),
 	},
 	friendly_spells: {
 		defaultLabel: i18n.t('rotation_tab.apl.helpers.action_id_sets.friendly_spells'),
-		getActionIDs: async metadata => {
-			const spells = metadata.getSpells().filter(spell => spell.data.isCastable && spell.data.isFriendly);
-			return spells.map(actionId => {
-				return {
-					value: actionId.id,
-					submenu: createSpellSubmenu(actionId.id, spells),
-				};
-			});
-		},
+		getActionIDs: async metadata => spellOptions(metadata, data => data.isCastable && data.isFriendly),
 	},
 	channel_spells: {
 		defaultLabel: i18n.t('rotation_tab.apl.helpers.action_id_sets.channel_spells'),
-		getActionIDs: async metadata => {
-			const spells = metadata.getSpells().filter(spell => spell.data.isCastable && spell.data.isChanneled);
-			return spells.map(actionId => {
-				return {
-					value: actionId.id,
-					submenu: createSpellSubmenu(actionId.id, spells),
-				};
-			});
-		},
+		getActionIDs: async metadata => spellOptions(metadata, data => data.isCastable && data.isChanneled),
 	},
 	potions: {
 		defaultLabel: i18n.t('rotation_tab.apl.submenus.potions'),
-		getActionIDs: async metadata => {
-			const spells = metadata.getSpells().filter(spell => spell.data.isPotion);
-			return spells.map(actionId => {
-				return {
-					value: actionId.id,
-					submenu: createSpellSubmenu(actionId.id, spells),
-				};
-			});
-		},
+		getActionIDs: async metadata => spellOptions(metadata, data => data.isPotion),
 	},
 	conjured_items: {
 		defaultLabel: i18n.t('rotation_tab.apl.submenus.conjured_items'),
-		getActionIDs: async metadata => {
-			const spells = metadata.getSpells().filter(spell => spell.data.isConjured);
-			return spells.map(actionId => {
-				return {
-					value: actionId.id,
-					submenu: createSpellSubmenu(actionId.id, spells),
-				};
-			});
-		},
+		getActionIDs: async metadata => spellOptions(metadata, data => data.isConjured),
 	},
 	dot_spells: {
 		defaultLabel: i18n.t('rotation_tab.apl.helpers.action_id_sets.dot_spells'),
-		getActionIDs: async metadata => {
-			const spells = metadata
-				.getSpells()
-				.filter(spell => spell.data.hasDot)
-				// filter duplicate dot entries from RelatedDotSpell
-				.filter((value, index, self) => self.findIndex(v => v.id.anyId() === value.id.anyId()) === index);
-
-			return spells.map(actionId => {
-				return {
-					value: actionId.id,
-					submenu: createSpellSubmenu(actionId.id, spells),
-				};
-			});
-		},
+		getActionIDs: async metadata => spellOptions(metadata, data => data.hasDot, true),
 	},
 	castable_dot_spells: {
 		defaultLabel: i18n.t('rotation_tab.apl.helpers.action_id_sets.castable_dot_spells'),
-		getActionIDs: async metadata => {
-			const spells = metadata.getSpells().filter(spell => spell.data.isCastable && spell.data.hasDot);
-			return spells.map(actionId => {
-				return {
-					value: actionId.id,
-					submenu: createSpellSubmenu(actionId.id, spells),
-				};
-			});
-		},
+		getActionIDs: async metadata => spellOptions(metadata, data => data.isCastable && data.hasDot),
 	},
 	expected_dot_spells: {
 		defaultLabel: i18n.t('rotation_tab.apl.helpers.action_id_sets.expected_dot_spells'),
-		getActionIDs: async metadata => {
-			const spells = metadata
-				.getSpells()
-				.filter(spell => spell.data.hasExpectedTick)
-				// filter duplicate dot entries from RelatedDotSpell
-				.filter((value, index, self) => self.findIndex(v => v.id.anyId() === value.id.anyId()) === index);
-
-			return spells.map(actionId => {
-				return {
-					value: actionId.id,
-					submenu: createSpellSubmenu(actionId.id, spells),
-				};
-			});
-		},
+		getActionIDs: async metadata => spellOptions(metadata, data => data.hasExpectedTick, true),
 	},
 	expected_damage_spells: {
 		defaultLabel: i18n.t('rotation_tab.apl.helpers.action_id_sets.expected_damage_spells'),
-		getActionIDs: async metadata => {
-			const spells = metadata
-				.getSpells()
-				.filter(spell => spell.data.isCastable && (spell.data.hasExpectedTick || spell.data.hasExpectedInitial))
-				// filter duplicate dot entries from RelatedDotSpell
-				.filter((value, index, self) => self.findIndex(v => v.id.anyId() === value.id.anyId()) === index);
-
-			return spells.map(actionId => {
-				return {
-					value: actionId.id,
-					submenu: createSpellSubmenu(actionId.id, spells),
-				};
-			});
-		},
+		getActionIDs: async metadata => spellOptions(metadata, data => data.isCastable && (data.hasExpectedTick || data.hasExpectedInitial), true),
 	},
 	shield_spells: {
 		defaultLabel: i18n.t('rotation_tab.apl.helpers.action_id_sets.shield_spells'),
-		getActionIDs: async metadata => {
-			const spells = metadata.getSpells().filter(spell => spell.data.hasShield);
-			return spells.map(actionId => {
-				return {
-					value: actionId.id,
-					submenu: createSpellSubmenu(actionId.id, spells),
-				};
-			});
-		},
+		getActionIDs: async metadata => spellOptions(metadata, data => data.hasShield),
 	},
 	spells_with_travelTime: {
 		defaultLabel: i18n.t('rotation_tab.apl.helpers.action_id_sets.spells_with_travelTime'),
-		getActionIDs: async metadata => {
-			const spells = metadata.getSpells().filter(spell => spell.data.hasMissileSpeed);
-			return spells.map(actionId => {
-				return {
-					value: actionId.id,
-					submenu: createSpellSubmenu(actionId.id, spells),
-				};
-			});
-		},
+		getActionIDs: async metadata => spellOptions(metadata, data => data.hasMissileSpeed),
 	},
 };

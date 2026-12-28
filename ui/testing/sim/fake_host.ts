@@ -21,7 +21,7 @@ export const fakeHost = (parts: FakeHostParts = {}): IndividualSimHost<any> =>
 		sim: {},
 		disabled: false,
 		simDisabled: false,
-		config: { className: '', cssScheme: '' },
+		config: { className: '' },
 		individualConfig: {},
 		...parts,
 	}) as unknown as IndividualSimHost<any>;

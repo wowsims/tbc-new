@@ -1,10 +1,10 @@
+import { newAplValue } from '@features/apl/model/values';
 import { rotationSource } from '@features/apl/utils';
 import { ConnectedChoiceField } from '@features/inputs/components/ConnectedChoiceField';
 import type { InputConfig } from '@features/inputs/input';
 import i18n from '@i18n/config';
 import { useStoreSubscribe } from '@sim/hooks/useStoreSubscribe';
 import type { Player } from '@sim/player/player';
-import { randomUUID } from '@sim/utils/misc';
 import { Field } from '@ui-kit/Field';
 import { useId, useMemo } from 'react';
 
@@ -40,7 +40,7 @@ export const GroupVariableRow = ({ player, config, name }: GroupVariableRowProps
 		setValue: (subject: Player<any>, newValue: string) => {
 			const entry = config.getValue(subject);
 			if (!entry || !newValue) return;
-			entry.value = { uuid: { value: randomUUID() }, value: { oneofKind: 'variableRef', variableRef: { name: newValue } } };
+			entry.value = newAplValue({ oneofKind: 'variableRef', variableRef: { name: newValue } });
 			subject.touchRotation();
 		},
 	};

@@ -44,7 +44,7 @@ import {
 
 import * as Mechanics from '../constants/mechanics';
 import { CURRENT_API_VERSION } from '../constants/other';
-import { SimSettingCategories } from '../constants/sim_settings';
+import { coversCategory, SimSettingCategories } from '../constants/sim_settings';
 import type { PresetEpWeights } from '../presets/types';
 import { ActionId } from '../proto/action_id';
 import { Database } from '../proto/database';
@@ -190,15 +190,15 @@ export class UnitMetadata {
 			this.name = metadata.name;
 			anyUpdates = true;
 		}
-		if (newSpells.length != this.spells.length || newSpells.some((newSpell, i) => !newSpell.id.equals(this.spells[i].id))) {
+		if (!arrayEquals(newSpells, this.spells, (a, b) => a.id.equals(b.id))) {
 			this.spells = newSpells;
 			anyUpdates = true;
 		}
-		if (newAuras.length != this.auras.length || newAuras.some((newAura, i) => !newAura.id.equals(this.auras[i].id))) {
+		if (!arrayEquals(newAuras, this.auras, (a, b) => a.id.equals(b.id))) {
 			this.auras = newAuras;
 			anyUpdates = true;
 		}
-		if (newIcdAuras.length != this.icdAuras.length || newIcdAuras.some((newAura, i) => !newAura.id.equals(this.icdAuras[i].id))) {
+		if (!arrayEquals(newIcdAuras, this.icdAuras, (a, b) => a.id.equals(b.id))) {
 			this.icdAuras = newIcdAuras;
 			anyUpdates = true;
 		}
@@ -1439,7 +1439,7 @@ export class Player<SpecType extends Spec> {
 	}
 
 	toProto(forExport?: boolean, forSimming?: boolean, exportCategories?: Array<SimSettingCategories>): PlayerProto {
-		const exportCategory = (cat: SimSettingCategories) => !exportCategories || exportCategories.length == 0 || exportCategories.includes(cat);
+		const exportCategory = (cat: SimSettingCategories) => coversCategory(exportCategories, cat);
 
 		const gear = this.getGear();
 		const aplRotation = forSimming ? this.getResolvedAplRotation(forSimming) : omitDeep(this.aplRotation_, ['uuid']);
@@ -1503,7 +1503,7 @@ export class Player<SpecType extends Spec> {
 		// Fix potential out-of-date protos before importing
 		batch(() => {
 			Player.updateProtoVersion(proto);
-			const loadCategory = (cat: SimSettingCategories) => !includeCategories || includeCategories.length == 0 || includeCategories.includes(cat);
+			const loadCategory = (cat: SimSettingCategories) => coversCategory(includeCategories, cat);
 			if (loadCategory(SimSettingCategories.Gear)) {
 				this.setGear(proto.equipment ? this.sim.db.lookupEquipmentSpec(proto.equipment) : new Gear({}));
 				this.itemSwapSettings.setItemSwapSettings(

@@ -1,9 +1,8 @@
 import * as OtherInputs from '@features/settings/model/other_inputs';
-import { APLListItem, APLRotation, APLRotation_Type, APLValueVariable } from '@generated/proto/apl';
+import { APLRotation, APLRotation_Type } from '@generated/proto/apl';
 import { Cooldowns, PseudoStat, Spec, Stat } from '@generated/proto/common';
 import { PaladinAura } from '@generated/proto/paladin';
 import * as Mechanics from '@sim/constants/mechanics';
-import { PlayerClasses } from '@sim/player/classes';
 import { Player } from '@sim/player/player';
 import * as AplUtils from '@sim/proto/apl_utils';
 import { SpecRotation } from '@sim/proto/spec_types';
@@ -44,7 +43,6 @@ export default defineSpec<Spec.SpecRetributionPaladin>({
 	spec: Spec.SpecRetributionPaladin,
 
 	className: 'retribution-paladin-sim-ui',
-	cssScheme: PlayerClasses.getCssScheme(PlayerClasses.Paladin),
 	// List any known bugs / issues here and they'll be shown on the site.
 	knownIssues: [],
 	consumableStats: [Stat.StatMana, Stat.StatMP5],
@@ -99,12 +97,10 @@ export default defineSpec<Spec.SpecRetributionPaladin>({
 		gear: Presets.P3_GEAR_PRESET.gear,
 		// Default EP weights for sorting gear in the gear picker.
 		epWeights: Presets.P3_EP_PRESET.epWeights,
-		statCaps: (() => {
-			const hitCap = new Stats().withPseudoStat(PseudoStat.PseudoStatMeleeHitPercent, 9);
-			const expCap = new Stats().withStat(Stat.StatExpertiseRating, 6.5 * 4 * Mechanics.EXPERTISE_PER_QUARTER_PERCENT_REDUCTION);
-
-			return hitCap.add(expCap);
-		})(),
+		statCaps: Stats.fromMap(
+			{ [Stat.StatExpertiseRating]: 6.5 * 4 * Mechanics.EXPERTISE_PER_QUARTER_PERCENT_REDUCTION },
+			{ [PseudoStat.PseudoStatMeleeHitPercent]: 9 },
+		),
 		// Default consumes settings.
 		consumables: Presets.DefaultConsumables,
 		// Default talents.
@@ -158,32 +154,13 @@ export default defineSpec<Spec.SpecRetributionPaladin>({
 		// talent (e.g. dropped the point after selecting), fall back to None.
 		const aura = rawAura === PaladinAura.SanctityAura && !player.getTalents().sanctityAura ? PaladinAura.AuraNone : rawAura;
 
-		const useExorcismBool = APLValueVariable.fromJson({
-			name: 'Use Exorcism',
-			value: { const: { val: String(useExorcism) } },
+		rotation.valueVariables = AplUtils.withConstVariables(rotation.valueVariables, {
+			'Use Exorcism': String(useExorcism),
+			// Gates the Consecrate action inside the ExoOrConsec group. The rank of the cast itself is swapped below.
+			'Use Consecrate': String(consecrationRank !== 0),
+			'Delay Major CDs': `${delayMajorCDs}s`,
+			'Prepull Seal Of the Crusader': String(prepullSotC),
 		});
-
-		// "Use Consecrate" gates the Consecrate action inside the ExoOrConsec
-		// group. The rank of the Consecrate cast itself is swapped below.
-		const useConsecrateBool = APLValueVariable.fromJson({
-			name: 'Use Consecrate',
-			value: { const: { val: String(consecrationRank !== 0) } },
-		});
-
-		const delayMajorCDsString = APLValueVariable.fromJson({
-			name: 'Delay Major CDs',
-			value: { const: { val: String(delayMajorCDs) + 's' } },
-		});
-
-		const prepullSotCBool = APLValueVariable.fromJson({
-			name: 'Prepull Seal Of the Crusader',
-			value: { const: { val: String(prepullSotC) } },
-		});
-
-		rotation.valueVariables[2] = useExorcismBool;
-		rotation.valueVariables[3] = useConsecrateBool;
-		rotation.valueVariables[4] = delayMajorCDsString;
-		rotation.valueVariables[5] = prepullSotCBool;
 
 		// Consecration rank swap inside the ExoOrConsec group. When the user
 		// picked "Do not use" (rank 0), the Use Consecrate variable above is
@@ -211,14 +188,7 @@ export default defineSpec<Spec.SpecRetributionPaladin>({
 
 		return APLRotation.create({
 			prepullActions: prepullActions,
-			priorityList: [
-				...actions.map(action =>
-					APLListItem.create({
-						action: action,
-					}),
-				),
-				...rotation.priorityList,
-			],
+			priorityList: AplUtils.withActionsFirst(actions, rotation),
 			groups: rotation.groups,
 			valueVariables: rotation.valueVariables,
 		});

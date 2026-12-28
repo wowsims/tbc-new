@@ -11,7 +11,7 @@ import { Icon } from '@ui-kit/Icon';
 import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
 import { useId, useMemo } from 'react';
 
-import { useEquippedItemTooltip } from '../../hooks/useEquippedItemTooltip';
+import { useEquippedItemIcon } from '../../hooks/useEquippedItemIcon';
 import { getEmptySlotIconUrl } from '../../model/empty_slot_icons';
 import { enchantActionId } from '../../model/item_data';
 import { enchantChanged as hasEnchantChanged, type GearChangeSocket, gearChangeSockets } from './utils';
@@ -117,9 +117,7 @@ export interface GearChangeIconProps {
 }
 
 export const GearChangeIcon = ({ slot, item, previousItem, showEnchant = false }: GearChangeIconProps) => {
-	const actionId = useMemo(() => item?.asActionId(), [item]);
-	const { iconUrl, href } = useActionId(actionId);
-	const tooltip = useEquippedItemTooltip(item);
+	const { iconUrl, href, tooltip } = useEquippedItemIcon(item);
 
 	const itemEnchant = showEnchant ? (item?.enchant ?? undefined) : undefined;
 	const enchantActionIdOf = useMemo(() => (showEnchant && item?.enchant ? enchantActionId(item.enchant) : undefined), [showEnchant, item]);

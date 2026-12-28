@@ -10,6 +10,10 @@ export enum SimSettingCategories {
 	Batch, // The batch tab's selection, which only a JSON or SIML file carries
 }
 
+/** Whether an import or export limited to `categories` takes in `category`. No list, or an empty one, takes in every category. */
+export const coversCategory = (categories: SimSettingCategories[] | undefined, category: SimSettingCategories): boolean =>
+	!categories || categories.length == 0 || categories.includes(category);
+
 export const SIM_CATEGORY_KEYS: Map<SimSettingCategories, string> = (() => {
 	const map = new Map();
 	// Use single-letter abbreviations since these will be included in sim links.

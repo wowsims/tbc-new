@@ -3,6 +3,7 @@ import { supportedLanguages } from '@i18n/locale_service';
 import { createSimStore } from '@sim/state/sim_store';
 import { renderWithHost } from '@testing/react';
 import { memoryEnv } from '@testing/sim/memory_env';
+import { toasts } from '@testing/toasts';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -11,17 +12,7 @@ import { SettingsDialog, SettingsDialogView, type SettingsDialogViewProps } from
 
 vi.mock('@i18n/config', () => ({ default: { t: (key: string) => key } }));
 
-const toasts = vi.hoisted(() => [] as Array<{ variant: string; body: unknown }>);
-vi.mock('@ui-kit/Toast', async importOriginal => ({
-	...(await importOriginal<typeof import('@ui-kit/Toast')>()),
-	toastManager: {
-		add: (options: { variant: string; body: unknown }) => {
-			toasts.push(options);
-			return '';
-		},
-		close: () => {},
-	},
-}));
+vi.mock('@ui-kit/Toast', async importOriginal => (await import('@testing/toasts')).mockToast(importOriginal));
 const trackEvent = vi.hoisted(() => vi.fn());
 vi.mock('../../tracking/utils', () => ({ trackEvent }));
 

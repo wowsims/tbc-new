@@ -1,11 +1,11 @@
 import { placeholderNames } from '@features/apl/model/placeholders';
+import { newAplValue } from '@features/apl/model/values';
 import { rotationSource } from '@features/apl/utils';
 import { type ListItemsConfig, useListItems } from '@features/inputs/hooks/useListItems';
 import type { InputConfig } from '@features/inputs/input';
 import i18n from '@i18n/config';
 import { translateItemLabel } from '@i18n/localization';
 import type { Player } from '@sim/player/player';
-import { randomUUID } from '@sim/utils/misc';
 import { Field } from '@ui-kit/Field';
 import { Tree } from '@ui-kit/Tree';
 import { useCallback, useRef } from 'react';
@@ -22,7 +22,7 @@ export interface GroupVariablesFieldProps {
 
 const newVariable = (name: string) => ({
 	name,
-	value: { uuid: { value: randomUUID() }, value: { oneofKind: 'variableRef', variableRef: { name: '' } } },
+	value: newAplValue({ oneofKind: 'variableRef', variableRef: { name: '' } }),
 });
 
 /** One array for every guarded read, so two of them are the same snapshot and re-render nothing. */

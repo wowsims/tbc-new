@@ -17,7 +17,6 @@ import {
 	TristateEffect,
 } from '@generated/proto/common';
 import { PaladinAura, RetributionPaladin_Options as RetributionPaladinOptions, RetributionPaladin_Rotation as PaladinRotation } from '@generated/proto/paladin';
-import { SavedTalents } from '@generated/proto/ui';
 import { Phase } from '@sim/constants/other';
 import { Stats } from '@sim/proto/stats';
 import { defaultExposeWeaknessSettings } from '@sim/proto/utils';
@@ -106,26 +105,11 @@ export const P3_EP_PRESET = PresetUtils.makePresetEpWeights(
 	),
 );
 
-export const DefaultTalents = {
-	name: 'Default',
-	data: SavedTalents.create({
-		talentsString: '5-053201-0523005120033125331051',
-	}),
-};
+export const DefaultTalents = PresetUtils.makePresetTalents('Default', '5-053201-0523005120033125331051');
 
-export const NoKingsTalents = {
-	name: 'No Kings',
-	data: SavedTalents.create({
-		talentsString: '5-0532-0523005130033125331051',
-	}),
-};
+export const NoKingsTalents = PresetUtils.makePresetTalents('No Kings', '5-0532-0523005130033125331051');
 
-export const ImpMightTalents = {
-	name: 'Imp Might',
-	data: SavedTalents.create({
-		talentsString: '5-053201-5023005120033125331051',
-	}),
-};
+export const ImpMightTalents = PresetUtils.makePresetTalents('Imp Might', '5-053201-5023005120033125331051');
 
 export const DefaultOptions = RetributionPaladinOptions.create({
 	classOptions: {},

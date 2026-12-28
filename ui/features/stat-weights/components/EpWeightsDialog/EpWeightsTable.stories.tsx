@@ -1,4 +1,4 @@
-import type { StatWeightsResult, StatWeightValues } from '@generated/proto/api';
+import type { StatWeightsResult } from '@generated/proto/api';
 import i18n from '@i18n/config';
 import type { DisplayMetrics } from '@sim/hooks/useDisplayMetrics';
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -7,6 +7,7 @@ import { makeEpColumns, makeStatWeightsResult, STAT_WEIGHT_STATS } from '@testin
 import { Tooltip } from '@ui-kit/Tooltip';
 import { expect, fn, within } from 'storybook/test';
 
+import { EP_METRICS } from '../../model/ep_math';
 import { EpWeightsTableView } from './EpWeightsTable';
 import { StatWeightRowView } from './StatWeightRow';
 import { StatsType } from './types';
@@ -17,19 +18,10 @@ const EP_RATIOS = [1, 0, 0, 0, 0, 0];
 const DAMAGE: DisplayMetrics = { damage: true, healing: false, threat: false };
 const ALL: DisplayMetrics = { damage: true, healing: true, threat: true };
 
-const metricsOf = (result: StatWeightsResult | null, displayMetrics: DisplayMetrics) => {
-	const all: Array<[StatWeightValues | undefined, keyof DisplayMetrics]> = [
-		[result?.dps, 'damage'],
-		[result?.hps, 'healing'],
-		[result?.tps, 'threat'],
-		[result?.dtps, 'threat'],
-		[result?.tmi, 'threat'],
-		[result?.pDeath, 'threat'],
-	];
-	return all
-		.map(([statWeights, metric], ratioIndex) => ({ statWeights, metric, ratioIndex, epRatio: EP_RATIOS[ratioIndex] }))
-		.filter(entry => displayMetrics[entry.metric]);
-};
+const metricsOf = (result: StatWeightsResult | null, displayMetrics: DisplayMetrics) =>
+	EP_METRICS.map(({ field, metric }, ratioIndex) => ({ statWeights: result?.[field], metric, ratioIndex, epRatio: EP_RATIOS[ratioIndex] })).filter(
+		entry => displayMetrics[entry.metric],
+	);
 
 const rows = (result: StatWeightsResult | null, displayMetrics: DisplayMetrics, showThreatMetrics: boolean, showUpdateColumn = true) =>
 	STAT_WEIGHT_STATS.map((stat, index) => (

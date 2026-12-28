@@ -63,7 +63,7 @@ font-size from 14px to 16px). All breakpoints are px, so they never depend on th
 
 **Spec themes are CSS variables, not per-spec CSS.** `ui/styles/theme/specs.css`'s `.sim-ui` block
 declares `--color-primary`/`--color-primary-foreground` from `--theme-color`/`--theme-color-foreground`, and
-17 per-spec blocks (e.g. `.dps-warrior-sim-ui { --theme-color: var(--color-class-warrior); … }` and
+18 per-spec blocks (e.g. `.dps-warrior-sim-ui { --theme-color: var(--color-class-warrior); … }` and
 `.protection-warrior-sim-ui { --theme-color: var(--color-class-warrior); … }`, each with its own
 background-image variable — TBC's pre-port `_sim.scss` gives every spec its own background even
 where two specs of a class share `--theme-color`) set those variables. A component never needs a

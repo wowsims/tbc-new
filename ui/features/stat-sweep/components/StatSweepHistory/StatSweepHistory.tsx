@@ -1,3 +1,4 @@
+import { resultMetricLabel } from '@features/results/model/sim_results';
 import i18n from '@i18n/config';
 import type { StatSweepMetric } from '@sim/state/sim_store';
 import { Button } from '@ui-kit/Button';
@@ -53,7 +54,7 @@ const RunDetails = ({ createdAt, metric, dateFormat }: Pick<StatSweepHistoryEntr
 		{dateFormat.format(createdAt)}
 		{metric !== 'dps' && (
 			<Pill size="xs" tone="primary" title={t('history.metric')} testId="stat-sweep-history-metric">
-				{i18n.t(`sidebar.results.metrics.${metric}.label`)}
+				{resultMetricLabel(metric)}
 			</Pill>
 		)}
 	</span>

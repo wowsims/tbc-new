@@ -1,5 +1,6 @@
 import { Class, PseudoStat, Stat } from '@generated/proto/common';
 import { UnitStat } from '@sim/proto/stats';
+import { pushTo } from '@sim/utils/collections';
 
 /** In the character stats panel, `primary` (health and mana) shows without a header and the rest are collapsible. */
 export type StatGroupKey = 'primary' | 'attributes' | 'physical' | 'spell' | 'defense' | 'resistance';
@@ -143,7 +144,7 @@ export const ratingsByPercentKey = (universe: ReadonlyArray<UnitStat>): Map<stri
 	const ratings = new Map<string, UnitStat[]>();
 	for (const stat of universe.filter(stat => stat.isStat())) {
 		const percent = percentByName.get(shortNameOf(stat));
-		if (percent) ratings.set(percent.getKey(), [...(ratings.get(percent.getKey()) ?? []), stat]);
+		if (percent) pushTo(ratings, percent.getKey(), stat);
 	}
 	return ratings;
 };

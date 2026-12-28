@@ -5,10 +5,8 @@ import { SimRequest, type WorkerReceiveMessage, type WorkerSendMessage } from '.
 // The wasm exports sim_worker.ts hands to its WorkerInterface, which the Go runtime defines as globals.
 const WASM_EXPORTS = [
 	'computeStats',
-	'computeStatsJson',
 	'reforgeOptimizeAsync',
 	'raidSim',
-	'raidSimJson',
 	'raidSimAsync',
 	'bulkCombinationCount',
 	'bulkCandidates',

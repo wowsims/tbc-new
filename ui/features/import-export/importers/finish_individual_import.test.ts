@@ -3,6 +3,7 @@ import { APLRotation, APLRotation_Type } from '@generated/proto/apl';
 import { Class, EquipmentSpec, Profession, Race } from '@generated/proto/common';
 import { SimSettingCategories } from '@sim/constants/sim_settings';
 import { fakeHost } from '@testing/sim/fake_host';
+import { toasts } from '@testing/toasts';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { finishIndividualImport } from './finish_individual_import';
@@ -13,17 +14,7 @@ vi.mock('@sim/proto/database', () => ({ Database: { loadLeftoversIfNecessary: lo
 // The real one gates store notifications. Here it only has to run the body.
 vi.mock('@sim/state/batch', () => ({ batch: (body: () => void) => body() }));
 
-const toasts = vi.hoisted(() => [] as Array<{ variant: string; body: unknown }>);
-vi.mock('@ui-kit/Toast', async importOriginal => ({
-	...(await importOriginal<typeof import('@ui-kit/Toast')>()),
-	toastManager: {
-		add: (options: { variant: string; body: unknown }) => {
-			toasts.push(options);
-			return '';
-		},
-		close: () => {},
-	},
-}));
+vi.mock('@ui-kit/Toast', async importOriginal => (await import('@testing/toasts')).mockToast(importOriginal));
 
 const fromProto = vi.fn();
 
