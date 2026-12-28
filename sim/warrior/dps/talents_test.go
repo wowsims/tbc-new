@@ -8,11 +8,16 @@ import (
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/simsignals"
+	"github.com/wowsims/tbc/sim/warrior"
 	googleProto "google.golang.org/protobuf/proto"
 )
 
 // A warrior at the start of a long fight, who only swings, with a weapon in hand and another in the swap set.
 func newTalentsFight(talents string, weapon, swapWeapon int32) (*core.Simulation, *DpsWarrior) {
+	return newTalentsFightOn(1, talents, weapon, swapWeapon)
+}
+
+func newTalentsFightOn(targets int, talents string, weapon, swapWeapon int32) (*core.Simulation, *DpsWarrior) {
 	mainHand := func(id int32) []*proto.ItemSpec {
 		items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
 		for i := range items {
@@ -21,6 +26,10 @@ func newTalentsFight(talents string, weapon, swapWeapon int32) (*core.Simulation
 		items[proto.ItemSlot_ItemSlotMainHand].Id = id
 		return items
 	}
+	encounterTargets := make([]*proto.Target, targets)
+	for i := range encounterTargets {
+		encounterTargets[i] = core.NewDefaultTarget()
+	}
 	sim := core.NewSim(&proto.RaidSimRequest{
 		Raid: core.SinglePlayerRaidProto(&proto.Player{
 			Class: proto.Class_ClassWarrior, Race: proto.Race_RaceOrc, Spec: DefaultOptions, TalentsString: talents,
@@ -28,7 +37,7 @@ func newTalentsFight(talents string, weapon, swapWeapon int32) (*core.Simulation
 			EnableItemSwap: true, ItemSwap: &proto.ItemSwap{Items: mainHand(swapWeapon)},
 			Rotation: &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
 		}, nil, nil, nil),
-		Encounter:  &proto.Encounter{Duration: 3600, Targets: []*proto.Target{core.NewDefaultTarget()}},
+		Encounter:  &proto.Encounter{Duration: 3600, Targets: encounterTargets},
 		SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 101},
 	}, simsignals.CreateSignals())
 	sim.Reset()
@@ -158,6 +167,71 @@ func TestChargeRage(t *testing.T) {
 		}
 		if !core.WithinToleranceFloat64(tc.want, gain, 1e-6) {
 			t.Errorf("talents %q, %d pieces of Bold Armor: Charge gives %.1f rage, want %.1f", tc.talents, len(tc.gear), gain, tc.want)
+		}
+	}
+}
+
+// Overpower's window opens when the current target dodges, and lasts until another one does. It does not move to a new target.
+func TestOverpowerTarget(t *testing.T) {
+	sim, war := newTalentsFightOn(2, "", 28438, 28438)
+	war.Stance = warrior.BattleStance
+	overpower := war.GetSpell(core.ActionID{SpellID: 11585})
+	targets := sim.Encounter.ActiveTargetUnits
+	dodge := func(target *core.Unit) {
+		war.OnSpellHitDealt(sim, war.AutoAttacks.MHAuto(), &core.SpellResult{Target: target, Outcome: core.OutcomeDodge})
+	}
+	check := func(when string, first, second, aura bool) {
+		war.AddRage(sim, 100, war.RageRefundMetrics)
+		if got := [3]bool{overpower.CanCast(sim, targets[0]), overpower.CanCast(sim, targets[1]), war.HasActiveAura("Overpower Aura")}; got != [3]bool{first, second, aura} {
+			t.Errorf("%s: castable on target 1, on target 2, aura up: %v, want %v", when, got, [3]bool{first, second, aura})
+		}
+	}
+	dodge(targets[1])
+	check("target 2 dodged", false, false, false)
+	dodge(targets[0])
+	check("target 1 dodged", true, false, true)
+	war.CurrentTarget = targets[1]
+	if overpower.CanCast(sim, war.CurrentTarget) {
+		t.Error("castable on target 2 after a change of target")
+	}
+	war.CurrentTarget = targets[0]
+	dodge(targets[1])
+	check("target 2 dodged after target 1", false, false, false)
+}
+
+// The stances each ability works in, and Overpower's window after a dodge.
+func TestAbilityConditions(t *testing.T) {
+	const talents = "-0000000000001" // Sweeping Strikes
+	sim, war := newTalentsFightOn(2, talents, 28438, 28438)
+	target := sim.Encounter.ActiveTargetUnits[0]
+	castable := func(mask int64) bool {
+		for _, spell := range war.Spellbook {
+			if spell.Matches(mask) {
+				war.AddRage(sim, 100, war.RageRefundMetrics)
+				return spell.CanCast(sim, target)
+			}
+		}
+		t.Fatalf("no spell with mask %d", mask)
+		return false
+	}
+	battle, defensive, berserker := warrior.BattleStance, warrior.DefensiveStance, warrior.BerserkerStance
+	for _, tc := range []struct {
+		name    string
+		mask    int64
+		dodged  bool
+		stances warrior.Stance
+	}{
+		{"Overpower without a dodge", warrior.SpellMaskOverpower, false, 0},
+		{"Overpower after a dodge", warrior.SpellMaskOverpower, true, battle},
+	} {
+		if tc.dodged {
+			war.OnSpellHitDealt(sim, war.AutoAttacks.MHAuto(), &core.SpellResult{Target: target, Outcome: core.OutcomeDodge})
+		}
+		for _, stance := range []warrior.Stance{battle, defensive, berserker} {
+			war.Stance = stance
+			if got, want := castable(tc.mask), tc.stances&stance != 0; got != want {
+				t.Errorf("%s in stance %d: castable %t, want %t", tc.name, stance, got, want)
+			}
 		}
 	}
 }
