@@ -300,7 +300,6 @@ const (
 	RogueSpellDeadlyPoison
 
 	RogueSpellLast
-	RogueSpellsAll    = RogueSpellLast<<1 - 1
 	RogueSpellActives = RogueSpellGhostlyStrike<<1 - 1
 
 	RogueSpellPoisons        = RogueSpellWoundPoison | RogueSpellDeadlyPoison | RogueSpellInstantPoison

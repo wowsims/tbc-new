@@ -55,7 +55,7 @@ func (rogue *Rogue) registerOpportunity() {
 
 	rogue.AddStaticMod(core.SpellModConfig{
 		Kind:       core.SpellMod_DamageDone_Flat,
-		ClassMask:  RogueSpellBackstab | RogueSpellMutilate | RogueSpellAmbush,
+		ClassMask:  RogueSpellBackstab | RogueSpellMutilateHit | RogueSpellAmbush | RogueSpellGarrote,
 		FloatValue: spellData.Opportunity.Effect(shared.A_ADD_PCT_MODIFIER, shared.SPELLMOD_DAMAGE).FractionAt(rogue.Talents.Opportunity),
 	})
 }
@@ -227,7 +227,7 @@ func (rogue *Rogue) registerDirtyDeeds() {
 		Duration: core.NeverExpires,
 	}).AttachSpellMod(core.SpellModConfig{
 		Kind:       core.SpellMod_DamageDone_Flat,
-		ClassMask:  RogueSpellsAll,
+		ClassMask:  RogueSpellActives,
 		FloatValue: 0.1 * float64(rogue.Talents.DirtyDeeds),
 	})
 
@@ -385,10 +385,17 @@ func (rogue *Rogue) registerSinisterCalling() {
 	}
 
 	rogue.MultiplyStat(stats.Agility, spellData.SinisterCalling.Effect(shared.A_MOD_TOTAL_STAT_PERCENTAGE, 1).MultiplierAt(rogue.Talents.SinisterCalling))
+	// Adds to the share of weapon damage: 5 points make Backstab's 150% 155% and Hemorrhage's 110% 115%.
+	bonus := spellData.SinisterCalling.Effect(shared.A_ADD_FLAT_MODIFIER, shared.SPELLMOD_EFFECT2).FractionAt(rogue.Talents.SinisterCalling)
 	rogue.AddStaticMod(core.SpellModConfig{
-		Kind:       core.SpellMod_DamageDone_Flat,
-		ClassMask:  RogueSpellHemorrhage | RogueSpellBackstab,
-		FloatValue: spellData.SinisterCalling.Effect(shared.A_ADD_FLAT_MODIFIER, shared.SPELLMOD_EFFECT2).FractionAt(rogue.Talents.SinisterCalling),
+		Kind:       core.SpellMod_DamageDone_Pct,
+		ClassMask:  RogueSpellBackstab,
+		FloatValue: bonus / 1.5,
+	})
+	rogue.AddStaticMod(core.SpellModConfig{
+		Kind:       core.SpellMod_DamageDone_Pct,
+		ClassMask:  RogueSpellHemorrhage,
+		FloatValue: bonus / 1.1,
 	})
 }
 

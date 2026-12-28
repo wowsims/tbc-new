@@ -137,7 +137,7 @@ func (rogue *Rogue) registerVilePoisons() {
 
 	rogue.AddStaticMod(core.SpellModConfig{
 		Kind:       core.SpellMod_DamageDone_Flat,
-		ClassMask:  RogueSpellPoisons,
+		ClassMask:  RogueSpellPoisons | RogueSpellEnvenom,
 		FloatValue: spellData.VilePoisons.Effect(shared.A_ADD_PCT_MODIFIER, shared.SPELLMOD_DAMAGE).FractionAt(rogue.Talents.VilePoisons),
 	})
 }
@@ -236,7 +236,7 @@ func (rogue *Rogue) registerFindWeakness() {
 		ActionID: core.ActionID{SpellID: 31242},
 	}).AttachSpellMod(core.SpellModConfig{
 		Kind:       core.SpellMod_DamageDone_Flat,
-		ClassMask:  RogueSpellsAll,
+		ClassMask:  RogueSpellActives,
 		FloatValue: 0.02 * float64(rogue.Talents.FindWeakness),
 	})
 

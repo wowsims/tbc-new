@@ -2,6 +2,7 @@ package rogue
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -14,6 +15,10 @@ import (
 
 // A rogue at the start of a long fight, who only swings, with the given items.
 func newTalentsFight(talents string, gear map[proto.ItemSlot]int32, swap map[proto.ItemSlot]int32) (*core.Simulation, *Rogue) {
+	return newPoisonFight(nil, talents, gear, swap)
+}
+
+func newPoisonFight(poisons *proto.ConsumesSpec, talents string, gear map[proto.ItemSlot]int32, swap map[proto.ItemSlot]int32) (*core.Simulation, *Rogue) {
 	items := func(ids map[proto.ItemSlot]int32) []*proto.ItemSpec {
 		specs := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
 		for i := range specs {
@@ -25,6 +30,7 @@ func newTalentsFight(talents string, gear map[proto.ItemSlot]int32, swap map[pro
 		Raid: core.SinglePlayerRaidProto(&proto.Player{
 			Class: proto.Class_ClassRogue, Race: proto.Race_RaceHuman, Spec: DefaultOptions, TalentsString: talents,
 			Equipment:      &proto.EquipmentSpec{Items: items(gear)},
+			Consumables:    poisons,
 			EnableItemSwap: swap != nil, ItemSwap: &proto.ItemSwap{Items: items(swap)},
 			Rotation: &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
 		}, nil, nil, nil),
@@ -208,5 +214,68 @@ func TestSealFateHearsGhostlyStrike(t *testing.T) {
 	}
 	if got := rogue.ComboPoints(); got != 2 {
 		t.Errorf("a critical Ghostly Strike gives %d combo points, want 2", got)
+	}
+}
+
+// The abilities each damage talent raises, from its spell mask in the game files. Backstab's 150% of weapon damage multiplies with them.
+func TestDamageTalents(t *testing.T) {
+	const dagger, instantPoison, deadlyPoison = 28768, 26891, 27186
+	multipliers := func(vilePoisons, findWeakness, opportunity, dirtyDeeds int) map[string]float64 {
+		sim, rogue := newPoisonFight(&proto.ConsumesSpec{MhImbueId: instantPoison, OhImbueId: deadlyPoison},
+			fmt.Sprintf("000000000%d000000000%d1--0%d00000000000%d", vilePoisons, findWeakness, opportunity, dirtyDeeds),
+			map[proto.ItemSlot]int32{proto.ItemSlot_ItemSlotMainHand: dagger, proto.ItemSlot_ItemSlotOffHand: dagger}, nil)
+		for _, label := range []string{"Find Weakness", "Dirty Deeds"} {
+			if aura := rogue.GetAura(label); aura != nil {
+				aura.Activate(sim)
+			}
+		}
+		result := map[string]float64{}
+		for name, spell := range map[string]*core.Spell{
+			"Ambush": rogue.Ambush, "Backstab": rogue.Backstab, "Garrote": rogue.Garrote, "Mutilate's main hand": rogue.MutilateMH, "Mutilate's off hand": rogue.MutilateOH,
+			"Sinister Strike": rogue.SinisterStrike, "Envenom": rogue.Envenom, "Eviscerate": rogue.Eviscerate, "Rupture": rogue.Rupture,
+			"Instant Poison": rogue.InstantPoison, "Deadly Poison": rogue.DeadlyPoison,
+		} {
+			result[name] = spell.DamageMultiplier * spell.DamageMultiplierAdditive
+		}
+		return result
+	}
+	without := multipliers(0, 0, 0, 0)
+	const behind, abilities, poisons = "Ambush, Backstab, Garrote, Mutilate's main hand, Mutilate's off hand", ", Sinister Strike, Envenom, Eviscerate, Rupture", "Instant Poison, Deadly Poison"
+	for _, tc := range []struct {
+		talent string
+		with   map[string]float64
+		raised string
+		bonus  float64
+	}{
+		{"Opportunity", multipliers(0, 0, 5, 0), behind, 1.2},
+		{"Vile Poisons", multipliers(5, 0, 0, 0), poisons + ", Envenom", 1.2},
+		{"Find Weakness", multipliers(0, 5, 0, 0), behind + abilities, 1.1},
+		{"Dirty Deeds", multipliers(0, 0, 0, 2), behind + abilities, 1.2},
+	} {
+		for name := range without {
+			want := 1.0
+			if slices.Contains(strings.Split(tc.raised, ", "), name) {
+				want = tc.bonus
+			}
+			if got := tc.with[name] / without[name]; !core.WithinToleranceFloat64(want, got, 1e-9) {
+				t.Errorf("%s multiplies %s by %.3f, want %.3f", tc.talent, name, got, want)
+			}
+		}
+	}
+}
+
+// Sinister Calling adds its percentage to the share of weapon damage Backstab and Hemorrhage do.
+func TestSinisterCallingWeaponDamage(t *testing.T) {
+	for rank := range 6 {
+		_, rogue := newTalentsFight(fmt.Sprintf("--00000000000000100000%d", rank), nil, nil)
+		bonus := 0.01 * float64(rank)
+		for name, tc := range map[string]struct {
+			spell *core.Spell
+			want  float64
+		}{"Backstab": {rogue.Backstab, 1.5 + bonus}, "Hemorrhage": {rogue.Hemorrhage, 1.1 + bonus}} {
+			if got := tc.spell.DamageMultiplier * tc.spell.DamageMultiplierAdditive; !core.WithinToleranceFloat64(tc.want, got, 1e-9) {
+				t.Errorf("rank %d: %s does %.3f of the weapon damage, want %.3f", rank, name, got, tc.want)
+			}
+		}
 	}
 }
