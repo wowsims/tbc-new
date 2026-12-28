@@ -239,21 +239,26 @@ func TestAbilityConditions(t *testing.T) {
 	}
 }
 
-// Sweeping Strikes needs a second target: Whirlwind on a lone one gives no extra hit and uses no charge.
-func TestSweepingStrikesNeedsSecondTarget(t *testing.T) {
-	for _, targets := range []int{1, 2} {
-		sim, war := newTalentsFightOn(targets, "-0000000000001", 28429, 28429)
+// Sweeping Strikes gives Whirlwind an extra hit on a second target, not on a lone one. Thunder Clap is no melee attack: it gets none.
+func TestSweepingStrikesExtraHit(t *testing.T) {
+	whirlwind, thunderClap := core.ActionID{SpellID: 1680, Tag: 1}, core.ActionID{SpellID: 25264}
+	for _, tc := range []struct {
+		ability core.ActionID
+		targets int
+		want    bool
+	}{{whirlwind, 1, false}, {whirlwind, 2, true}, {thunderClap, 2, false}} {
+		sim, war := newTalentsFightOn(tc.targets, "-0000000000001", 28429, 28429)
 		war.SweepingStrikesAura.Activate(sim)
 		war.SweepingStrikesAura.SetStacks(sim, 10)
-		whirlwind := war.GetSpell(core.ActionID{SpellID: 1680, Tag: 1})
+		ability := war.GetSpell(tc.ability)
 		for range 20 {
-			whirlwind.SkipCastAndApplyEffects(sim, sim.Encounter.ActiveTargetUnits[0])
+			ability.SkipCastAndApplyEffects(sim, sim.Encounter.ActiveTargetUnits[0])
 		}
-		if hits := war.SweepingStrikesNormalizedAttack.SpellMetrics; (hits[0].Hits+hits[len(hits)-1].Hits > 0) != (targets > 1) {
-			t.Errorf("%d targets: %d extra hits", targets, hits[0].Hits)
+		if hits := war.SweepingStrikesNormalizedAttack.SpellMetrics; (hits[0].Hits+hits[len(hits)-1].Hits > 0) != tc.want {
+			t.Errorf("%s, %d targets: %d extra hits", tc.ability, tc.targets, hits[0].Hits)
 		}
-		if used := war.SweepingStrikesAura.GetStacks() < 10; used != (targets > 1) {
-			t.Errorf("%d targets: %d of 10 charges are left", targets, war.SweepingStrikesAura.GetStacks())
+		if used := war.SweepingStrikesAura.GetStacks() < 10; used != tc.want {
+			t.Errorf("%s, %d targets: %d of 10 charges are left", tc.ability, tc.targets, war.SweepingStrikesAura.GetStacks())
 		}
 	}
 }
