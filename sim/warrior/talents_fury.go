@@ -239,7 +239,7 @@ func (war *Warrior) registerSweepingStrikes() {
 			},
 		},
 		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return war.StanceMatches(BattleStance|BerserkerStance) || sim.ActiveTargetCount() > 1
+			return war.StanceMatches(BattleStance | BerserkerStance)
 		},
 
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {

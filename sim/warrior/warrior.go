@@ -249,7 +249,7 @@ func NewWarrior(character *core.Character, options *proto.WarriorOptions, talent
 }
 
 func (warrior *Warrior) CastNormalizedSweepingStrikesAttack(results core.SpellResultSlice, sim *core.Simulation) {
-	if warrior.SweepingStrikesAura != nil && warrior.SweepingStrikesAura.IsActive() {
+	if warrior.SweepingStrikesAura != nil && warrior.SweepingStrikesAura.IsActive() && warrior.Env.ActiveTargetCount() > 1 {
 		for _, result := range results {
 			if result.Landed() {
 				warrior.SweepingStrikesNormalizedAttack.Cast(sim, warrior.Env.NextActiveTargetUnit(result.Target))

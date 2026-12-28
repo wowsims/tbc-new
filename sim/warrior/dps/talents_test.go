@@ -223,6 +223,7 @@ func TestAbilityConditions(t *testing.T) {
 	}{
 		{"Hamstring", warrior.SpellMaskHamstring, false, battle | berserker},
 		{"Thunder Clap", warrior.SpellMaskThunderClap, false, battle | defensive},
+		{"Sweeping Strikes", warrior.SpellMaskSweepingStrikes, false, battle | berserker},
 		{"Overpower without a dodge", warrior.SpellMaskOverpower, false, 0},
 		{"Overpower after a dodge", warrior.SpellMaskOverpower, true, battle},
 	} {
@@ -234,6 +235,25 @@ func TestAbilityConditions(t *testing.T) {
 			if got, want := castable(tc.mask), tc.stances&stance != 0; got != want {
 				t.Errorf("%s in stance %d: castable %t, want %t", tc.name, stance, got, want)
 			}
+		}
+	}
+}
+
+// Sweeping Strikes needs a second target: Whirlwind on a lone one gives no extra hit and uses no charge.
+func TestSweepingStrikesNeedsSecondTarget(t *testing.T) {
+	for _, targets := range []int{1, 2} {
+		sim, war := newTalentsFightOn(targets, "-0000000000001", 28429, 28429)
+		war.SweepingStrikesAura.Activate(sim)
+		war.SweepingStrikesAura.SetStacks(sim, 10)
+		whirlwind := war.GetSpell(core.ActionID{SpellID: 1680, Tag: 1})
+		for range 20 {
+			whirlwind.SkipCastAndApplyEffects(sim, sim.Encounter.ActiveTargetUnits[0])
+		}
+		if hits := war.SweepingStrikesNormalizedAttack.SpellMetrics; (hits[0].Hits+hits[len(hits)-1].Hits > 0) != (targets > 1) {
+			t.Errorf("%d targets: %d extra hits", targets, hits[0].Hits)
+		}
+		if used := war.SweepingStrikesAura.GetStacks() < 10; used != (targets > 1) {
+			t.Errorf("%d targets: %d of 10 charges are left", targets, war.SweepingStrikesAura.GetStacks())
 		}
 	}
 }
