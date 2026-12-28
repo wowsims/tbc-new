@@ -448,3 +448,22 @@ func TestShadowstepDamage(t *testing.T) {
 		rogue.ShadowstepAura.Deactivate(sim)
 	}
 }
+
+// Unused, Premeditation takes back only the points it added.
+func TestPremeditationTakesBackWhatItAdded(t *testing.T) {
+	for points := range int32(6) {
+		sim, rogue := newTalentsFight("--0000000000000000001", nil, nil)
+		rogue.StealthAura.Activate(sim)
+		rogue.AddComboPoints(sim, points, rogue.Backstab.ComboPointMetrics())
+		rogue.Premeditation.Cast(sim, sim.Encounter.ActiveTargetUnits[0])
+		if got, want := rogue.ComboPoints(), min(points+2, 5); got != want {
+			t.Fatalf("%d combo points after Premeditation at %d, want %d", got, points, want)
+		}
+		for end := sim.CurrentTime + 11*time.Second; sim.CurrentTime < end; {
+			sim.Step()
+		}
+		if got := rogue.ComboPoints(); got != points {
+			t.Errorf("%d combo points 11 seconds after Premeditation at %d, want %d", got, points, points)
+		}
+	}
+}

@@ -317,6 +317,7 @@ func (rogue *Rogue) registerPremeditation() {
 
 	comboMetrics := rogue.NewComboPointMetrics(core.ActionID{SpellID: 14183})
 	shouldTimeout := false
+	var added int32
 
 	premedAura := rogue.RegisterAura(core.Aura{
 		Label:    "Premed Timeout Aura",
@@ -337,9 +338,9 @@ func (rogue *Rogue) registerPremeditation() {
 			}
 		},
 		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
-			// Remove 2 points because the rogue neither used them nor added to them
+			// Remove the points it added, 1 of a rogue who had 4, because the rogue neither used them nor added to them
 			if shouldTimeout {
-				rogue.AddComboPoints(sim, -2, comboMetrics)
+				rogue.AddComboPoints(sim, -added, comboMetrics)
 				shouldTimeout = false
 			}
 		},
@@ -366,7 +367,9 @@ func (rogue *Rogue) registerPremeditation() {
 		},
 
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
+			before := rogue.ComboPoints()
 			rogue.AddComboPoints(sim, 2, comboMetrics)
+			added = rogue.ComboPoints() - before
 			premedAura.Activate(sim)
 		},
 	})
