@@ -63,7 +63,7 @@ func (warlock *Warlock) registerUnstableAffliction() {
 				result.Damage /= dot.TickPeriod().Seconds()
 				return result
 			} else {
-				result := spell.CalcPeriodicDamage(sim, target, uaTick.Tick*float64(uaTick.NumberOfTicks), spell.OutcomeExpectedMagicHit)
+				result := spell.CalcPeriodicDamage(sim, target, uaTick.Tick, spell.OutcomeExpectedMagicHit)
 				result.Damage /= dot.CalcTickPeriod().Round(time.Millisecond).Seconds()
 				return result
 			}

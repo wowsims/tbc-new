@@ -80,3 +80,26 @@ func TestDrainLifeDealsMisses(t *testing.T) {
 		t.Errorf("%d of %d misses dealt", missed, misses)
 	}
 }
+
+// A dot on the target and the same dot cast again now deal the same tick, but for the chance to miss.
+func TestExpectedDotTickMatchesTheSnapshot(t *testing.T) {
+	// Siphon Life and Unstable Affliction are the 14th and 21st Affliction talents.
+	sim, warlock := newTestWarlock("000000000000010000001", proto.WarlockOptions_NoSummon)
+	target := warlock.CurrentTarget
+	for name, spell := range map[string]*core.Spell{
+		"Corruption":          warlock.Corruption,
+		"Siphon Life":         warlock.SiphonLife,
+		"Immolate":            warlock.Immolate.RelatedDotSpell,
+		"Unstable Affliction": warlock.UnstableAffliction,
+		"Curse of Agony":      warlock.CurseOfAgony,
+		"Curse of Doom":       warlock.CurseOfDoom,
+	} {
+		spell.Flags |= core.SpellFlagIgnoreResists // Both sides roll their own partial resist.
+		spell.Dot(target).Apply(sim)
+		snapshot := spell.ExpectedTickDamageFromCurrentSnapshot(sim, target)
+		hitChance := 1 - spell.SpellChanceToMiss(warlock.AttackTables[target.UnitIndex])
+		if got, want := spell.ExpectedTickDamage(sim, target), snapshot*hitChance; !core.WithinToleranceFloat64(want, got, 0.001) {
+			t.Errorf("%s: a new cast expects %0.2f, want %0.2f, the snapshot at %0.0f%% to hit", name, got, want, hitChance*100)
+		}
+	}
+}
