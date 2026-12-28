@@ -31,6 +31,7 @@ func (mage *Mage) registerFireBlastSpell() {
 
 		DamageMultiplier: 1,
 		BonusCoefficient: fireBlastRank.Direct.BonusCoefficient(),
+		ThreatMultiplier: 1,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := fireBlastRank.Direct.Damage(sim)

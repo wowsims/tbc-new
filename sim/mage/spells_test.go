@@ -70,3 +70,12 @@ func TestIcyVeinsCost(t *testing.T) {
 		t.Errorf("Icy Veins cost %0.1f mana, want %0.1f", got, want)
 	}
 }
+
+func TestFireBlastMakesThreat(t *testing.T) {
+	sim, mage := newTestMage("")
+	result := mage.FireBlast.CalcDamage(sim, mage.CurrentTarget, 100, mage.FireBlast.OutcomeAlwaysHit)
+	mage.FireBlast.DealDamage(sim, result)
+	if threat := mage.FireBlast.SpellMetrics[mage.CurrentTarget.UnitIndex].TotalThreat; threat != result.Damage || threat == 0 {
+		t.Errorf("Fire Blast made %v threat for %v damage", threat, result.Damage)
+	}
+}
