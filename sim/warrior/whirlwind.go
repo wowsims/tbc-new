@@ -15,7 +15,7 @@ func (war *Warrior) registerWhirlwind() {
 		DefenseType:    core.DefenseTypeMelee,
 		ProcMask:       core.ProcMaskMeleeOHSpecial,
 		ClassSpellMask: SpellMaskWhirlwindOh,
-		Flags:          core.SpellFlagMeleeMetrics | core.SpellFlagPassiveSpell | core.SpellFlagNoOnCastComplete,
+		Flags:          core.SpellFlagMeleeMetrics | core.SpellFlagPassiveSpell | core.SpellFlagNoOnCastComplete | core.SpellFlagProc, // 44949 lacks Not a Proc.
 
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1.25,

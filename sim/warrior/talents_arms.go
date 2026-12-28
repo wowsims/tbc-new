@@ -427,11 +427,7 @@ func (war *Warrior) registerSwordSpecialization() {
 		TriggerImmediately: true,
 		Outcome:            core.OutcomeLanded,
 		Callback:           core.CallbackOnSpellHitDealt,
-		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			// OH WW hits can't proc this
-			if spell.Matches(SpellMaskWhirlwindOh) {
-				return
-			}
+		Handler: func(sim *core.Simulation, _ *core.Spell, result *core.SpellResult) {
 			war.AutoAttacks.MaybeReplaceMHSwing(sim, swordSpecializationSpell).Cast(sim, result.Target)
 		},
 	})
