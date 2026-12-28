@@ -1421,12 +1421,12 @@ func AmplifyMagicAura(char *Character, improved bool) *Aura {
 
 		OnGain: func(aura *Aura, sim *Simulation) {
 			aura.Unit.PseudoStats.BonusHealingTaken += baseMod * 2
-			aura.Unit.PseudoStats.BonusPhysicalDamageTaken += baseMod
+			aura.Unit.PseudoStats.BonusSpellDamageTaken += baseMod
 		},
 
 		OnExpire: func(aura *Aura, sim *Simulation) {
 			aura.Unit.PseudoStats.BonusHealingTaken -= baseMod * 2
-			aura.Unit.PseudoStats.BonusPhysicalDamageTaken -= baseMod
+			aura.Unit.PseudoStats.BonusSpellDamageTaken -= baseMod
 		},
 	})
 }
