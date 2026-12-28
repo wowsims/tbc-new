@@ -237,10 +237,10 @@ func (shaman *Shaman) applyShamanisticRage() {
 		MetricsActionID:    actionId,
 		Duration:           time.Second * 15,
 		Callback:           core.CallbackOnSpellHitDealt,
-		ProcMask:           core.ProcMaskMeleeWhiteHit,
+		ProcMask:           core.ProcMaskMelee,
 		Outcome:            core.OutcomeLanded,
 		RequireDamageDealt: true,
-		DPM:                shaman.NewLegacyPPMManager(15.0, core.ProcMaskMeleeWhiteHit),
+		DPM:                shaman.NewLegacyPPMManager(15.0, core.ProcMaskMelee),
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			shaman.AddMana(sim, 0.3*shaman.GetAttackPowerValue(spell, result.Target), srManaMetric)
 		},
