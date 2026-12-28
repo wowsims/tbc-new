@@ -211,15 +211,20 @@ func (druid *Druid) applyNaturesGrace() {
 		TimeValue: time.Millisecond * -500,
 	})
 
+	druid.procNaturesGrace = func(sim *core.Simulation) {
+		lastProcAt = sim.CurrentTime
+		aura.Activate(sim)
+	}
+
+	// Wrath's crits give it in wrath.go, as the missile launches.
 	druid.MakeProcTriggerAura(core.ProcTrigger{
 		Name:               "Nature's Grace Trigger",
 		Callback:           core.CallbackOnSpellHitDealt,
-		ClassSpellMask:     DruidSpellWrath | DruidSpellStarfire | DruidSpellMoonfire,
+		ClassSpellMask:     DruidSpellStarfire | DruidSpellMoonfire,
 		Outcome:            core.OutcomeCrit,
 		TriggerImmediately: true,
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			lastProcAt = sim.CurrentTime
-			aura.Activate(sim)
+			druid.procNaturesGrace(sim)
 		},
 	})
 }
