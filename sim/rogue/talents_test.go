@@ -467,3 +467,16 @@ func TestPremeditationTakesBackWhatItAdded(t *testing.T) {
 		}
 	}
 }
+
+// Four pieces of Slayer's Armor raise the two hits of Mutilate by 6%.
+func TestSlayersArmorMutilate(t *testing.T) {
+	gear := map[proto.ItemSlot]int32{
+		proto.ItemSlot_ItemSlotHands: 31026, proto.ItemSlot_ItemSlotHead: 31027, proto.ItemSlot_ItemSlotChest: 31028, proto.ItemSlot_ItemSlotLegs: 31029,
+	}
+	_, rogue := newTalentsFight("000000000000000000001", gear, nil)
+	for name, spell := range map[string]*core.Spell{"main hand": rogue.MutilateMH, "off hand": rogue.MutilateOH, "Sinister Strike": rogue.SinisterStrike} {
+		if got := spell.DamageMultiplier * spell.DamageMultiplierAdditive; !core.WithinToleranceFloat64(1.06, got, 1e-9) {
+			t.Errorf("%s: does %.3f times its damage, want 1.06", name, got)
+		}
+	}
+}

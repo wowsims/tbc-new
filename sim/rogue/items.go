@@ -133,7 +133,7 @@ var Tier6 = core.NewItemSet(core.ItemSet{
 		4: func(agent core.Agent, setBonusAura *core.Aura) {
 			setBonusAura.AttachSpellMod(core.SpellModConfig{
 				Kind:       core.SpellMod_DamageDone_Flat,
-				ClassMask:  RogueSpellBackstab | RogueSpellSinisterStrike | RogueSpellMutilate | RogueSpellHemorrhage,
+				ClassMask:  RogueSpellBackstab | RogueSpellSinisterStrike | RogueSpellMutilateHit | RogueSpellHemorrhage,
 				FloatValue: 0.06,
 			})
 		},
