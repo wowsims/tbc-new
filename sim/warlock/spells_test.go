@@ -197,3 +197,23 @@ func TestDotThreat(t *testing.T) {
 		}
 	}
 }
+
+// Improved Drain Soul (18213, 18372) lowers the threat of Affliction spells.
+func TestImprovedDrainSoulThreat(t *testing.T) {
+	// Improved Drain Soul is the 4th Affliction talent, Siphon Life the 14th, Unstable Affliction the 21st.
+	_, warlock := newTestWarlock("000200000000010000001", proto.WarlockOptions_NoSummon)
+	for name, tc := range map[string]struct {
+		spell *core.Spell
+		want  float64
+	}{
+		"Corruption":          {warlock.Corruption, 0.9},
+		"Curse of Agony":      {warlock.CurseOfAgony, 0.9},
+		"Siphon Life":         {warlock.SiphonLife, 0.9},
+		"Unstable Affliction": {warlock.UnstableAffliction, 0.9},
+		"Immolate":            {warlock.Immolate, 1},
+	} {
+		if got := tc.spell.ThreatMultiplier; !core.WithinToleranceFloat64(tc.want, got, 0.0001) {
+			t.Errorf("%s makes %v threat per damage, want %v", name, got, tc.want)
+		}
+	}
+}

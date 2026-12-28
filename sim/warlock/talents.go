@@ -12,6 +12,7 @@ import (
 func (warlock *Warlock) applyAfflictionTalents() {
 	warlock.applySuppression()
 	warlock.applyImprovedCorruption()
+	warlock.applyImprovedDrainSoul()
 	warlock.registerAmplifyCurse()
 	warlock.applyImprovedCurseOfAgony()
 	warlock.applyNightfall()
@@ -93,6 +94,20 @@ func (warlock *Warlock) applyImprovedCorruption() {
 		Kind:      core.SpellMod_CastTime_Flat,
 		TimeValue: time.Millisecond * (-400 * time.Duration(warlock.Talents.ImprovedCorruption)),
 		ClassMask: WarlockSpellCorruption,
+	})
+}
+
+// The mana for a target that dies under Drain Soul is not modelled.
+func (warlock *Warlock) applyImprovedDrainSoul() {
+	if warlock.Talents.ImprovedDrainSoul == 0 {
+		return
+	}
+
+	warlock.AddStaticMod(core.SpellModConfig{
+		Kind:       core.SpellMod_ThreatMultiplier_Pct,
+		FloatValue: spellData.ImprovedDrainSoul.Effect(shared.A_ADD_PCT_MODIFIER, shared.SPELLMOD_THREAT).FractionAt(warlock.Talents.ImprovedDrainSoul),
+		ClassMask: WarlockAfflictionSpells | WarlockSpellSiphonLife | WarlockSpellUnstableAffliction |
+			WarlockSpellSeedOfCorruptionExplosion,
 	})
 }
 
