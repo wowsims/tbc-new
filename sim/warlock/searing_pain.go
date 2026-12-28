@@ -9,7 +9,7 @@ var searingPainCoeff = searingPainRank.Direct.BonusCoefficient()
 
 func (warlock *Warlock) registerSearingPain() {
 
-	warlock.Shadowburn = warlock.RegisterSpell(core.SpellConfig{
+	warlock.SearingPain = warlock.RegisterSpell(core.SpellConfig{
 		ActionID:       core.ActionID{SpellID: searingPainRank.SpellID},
 		SpellSchool:    searingPainRank.SpellSchool,
 		ProcMask:       core.ProcMaskSpellDamage,

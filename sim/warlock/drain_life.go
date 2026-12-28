@@ -59,8 +59,8 @@ func (warlock *Warlock) registerDrainLife() {
 			result := spell.CalcOutcome(sim, target, spell.OutcomeMagicHitNoHitCounter)
 			if result.Landed() {
 				spell.Dot(target).Apply(sim)
-				spell.DealOutcome(sim, result)
 			}
+			spell.DealOutcome(sim, result)
 		},
 	})
 }

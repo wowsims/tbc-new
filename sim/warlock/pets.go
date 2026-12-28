@@ -233,23 +233,25 @@ func (warlock *Warlock) registerFelguard() *WarlockPet {
 func (warlock *Warlock) registerFelguardWithName(name string, enabledOnStart bool, isGuardian bool) *WarlockPet {
 	pet := warlock.RegisterPet(proto.WarlockOptions_Felguard, 173, 232, name, enabledOnStart, isGuardian)
 	pet.registerCleaveSpell()
-	dfDep := pet.NewDynamicMultiplyStat(stats.AttackPower, 1.5)
+	dfDep := pet.NewDynamicMultiplyStat(stats.AttackPower, 1)
 
 	dfAura := pet.GetOrRegisterAura(core.Aura{
 		Label:     "Demonic Frenzy",
 		ActionID:  core.ActionID{SpellID: 32850},
-		MaxStacks: 5,
+		Duration:  time.Second * 10,
+		MaxStacks: 10,
 		OnStacksChange: func(aura *core.Aura, sim *core.Simulation, oldStacks, newStacks int32) {
-			aura.AttachStatDependency(dfDep)
+			pet.UpdateDynamicStatDep(sim, dfDep, 1+0.05*float64(newStacks))
 		},
-	})
+	}).AttachStatDependency(dfDep)
 	pet.MakeProcTriggerAura(core.ProcTrigger{
-		Name:     "Demonic Frenzy",
+		Name:     "Demonic Frenzy Trigger",
 		ActionID: core.ActionID{SpellID: 32850},
 		ProcMask: core.ProcMaskMeleeMHAuto | core.ProcMaskMeleeMHSpecial,
 		Outcome:  core.OutcomeLanded,
 		Callback: core.CallbackOnSpellHitDealt,
 		Handler: func(sim *core.Simulation, spell *core.Spell, _ *core.SpellResult) {
+			dfAura.Activate(sim)
 			dfAura.AddStack(sim)
 		},
 	})

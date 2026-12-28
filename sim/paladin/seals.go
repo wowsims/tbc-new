@@ -182,7 +182,7 @@ func (paladin *Paladin) applySeal(newSeal *core.Aura, sealSpell *core.Spell, jud
 	// Twisting only occurs when current seal is Command or Righteousness
 	if paladin.CurrentSeal.IsActive() {
 		if paladin.CurrentSeal.Tag == TwistTag {
-			paladin.PreviousSealSpell = sealSpell
+			paladin.PreviousSealSpell = paladin.CurrentSealSpell
 			paladin.PreviousSeal = paladin.CurrentSeal
 			paladin.PreviousJudgement = paladin.CurrentJudgement
 			pendingAction := core.NewDelayedAction(core.DelayedActionOptions{
@@ -853,6 +853,7 @@ func (paladin *Paladin) registerSealOfVengeance() {
 				dot.SetStacks(sim, 1)
 				dot.TakeSnapshot(sim)
 			}
+			spell.DealOutcome(sim, hitResult)
 		},
 	})
 	// 20 PPM measured from TBC Anniversary logs (2026-09): 63 paladins, 6.3k landed swings with the seal up,
@@ -865,7 +866,7 @@ func (paladin *Paladin) registerSealOfVengeance() {
 		Callback:        core.CallbackOnSpellHitDealt,
 		ProcMask:        core.ProcMaskMeleeWhiteHit,
 		Outcome:         core.OutcomeLanded,
-		DPM:             paladin.NewStaticLegacyPPMManager(20, core.ProcMaskMeleeWhiteHit),
+		DPM:             paladin.NewLegacyPPMManager(20, core.ProcMaskMeleeWhiteHit),
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			dot := holyVengeanceDot.Dot(result.Target)
 			if dot.IsActive() && dot.GetStacks() == 5 {

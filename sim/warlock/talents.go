@@ -185,7 +185,7 @@ func (warlock *Warlock) applyNightfall() {
 }
 
 func (warlock *Warlock) applyEmpoweredCorruption() {
-	if warlock.Talents.ImprovedCorruption == 0 {
+	if warlock.Talents.EmpoweredCorruption == 0 {
 		return
 	}
 

@@ -16,8 +16,7 @@ func (druid *Druid) registerSwipeBearSpell() {
 		Flags:          core.SpellFlagMeleeMetrics | core.SpellFlagAPL,
 
 		RageCost: core.RageCostOptions{
-			Cost:   swipeRank.Cost,
-			Refund: 0.8,
+			Cost: swipeRank.Cost,
 		},
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
