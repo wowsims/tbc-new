@@ -9,14 +9,22 @@ import (
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
-// A Sharpening Stone's 14 crit rating is for melee attacks alone. A Weightstone's counts for ranged attacks too.
+// A Sharpening Stone's 14 crit rating is for melee attacks alone. A Weightstone's counts for ranged attacks too. A hand
+// without a weapon takes no stone.
 func TestWeaponStoneCrit(t *testing.T) {
 	const sharpeningStone, weightstone = 29453, 34340
-	crit := func(mainHandStone, offHandStone int32) (melee, ranged float64) {
+	const slicer, cleaver = 28295, 28308
+	crit := func(mainHand, offHand, mainHandStone, offHandStone int32) (melee, ranged float64) {
+		gear := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
+		for i := range gear {
+			gear[i] = &proto.ItemSpec{}
+		}
+		gear[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: mainHand}
+		gear[proto.ItemSlot_ItemSlotOffHand] = &proto.ItemSpec{Id: offHand}
 		sim := core.NewSim(&proto.RaidSimRequest{
 			Raid: core.SinglePlayerRaidProto(&proto.Player{
 				Class: proto.Class_ClassHunter, Race: proto.Race_RaceOrc, Spec: DefaultOptions,
-				Equipment:   &proto.EquipmentSpec{},
+				Equipment:   &proto.EquipmentSpec{Items: gear},
 				Consumables: &proto.ConsumesSpec{MhImbueId: mainHandStone, OhImbueId: offHandStone},
 				Rotation:    &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
 			}, nil, nil, nil),
@@ -29,19 +37,22 @@ func TestWeaponStoneCrit(t *testing.T) {
 		return melee, melee + hunter.GetStat(stats.RangedCritPercent)
 	}
 
-	bareMelee, bareRanged := crit(0, 0)
 	const stone = 14 / core.PhysicalCritRatingPerCritPercent
 	for _, tc := range []struct {
 		name                        string
+		mainHand, offHand           int32
 		mainHandStone, offHandStone int32
 		wantMelee, wantRanged       float64
 	}{
-		{"Sharpening Stone", sharpeningStone, 0, stone, 0},
-		{"Weightstone", weightstone, 0, stone, stone},
-		{"two Weightstones", weightstone, weightstone, 2 * stone, 2 * stone},
-		{"one of each", sharpeningStone, weightstone, 2 * stone, stone},
+		{"Sharpening Stone", slicer, cleaver, sharpeningStone, 0, stone, 0},
+		{"Weightstone", slicer, cleaver, weightstone, 0, stone, stone},
+		{"two Weightstones", slicer, cleaver, weightstone, weightstone, 2 * stone, 2 * stone},
+		{"one of each", slicer, cleaver, sharpeningStone, weightstone, 2 * stone, stone},
+		{"no off hand weapon", slicer, 0, weightstone, weightstone, stone, stone},
+		{"no weapons", 0, 0, weightstone, weightstone, 0, 0},
 	} {
-		melee, ranged := crit(tc.mainHandStone, tc.offHandStone)
+		bareMelee, bareRanged := crit(tc.mainHand, tc.offHand, 0, 0)
+		melee, ranged := crit(tc.mainHand, tc.offHand, tc.mainHandStone, tc.offHandStone)
 		if melee, ranged := melee-bareMelee, ranged-bareRanged; !core.WithinToleranceFloat64(tc.wantMelee, melee, 1e-9) || !core.WithinToleranceFloat64(tc.wantRanged, ranged, 1e-9) {
 			t.Errorf("%s: %v%% melee crit and %v%% ranged crit, want %v%% and %v%%", tc.name, melee, ranged, tc.wantMelee, tc.wantRanged)
 		}

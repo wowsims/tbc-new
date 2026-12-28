@@ -9,12 +9,13 @@ import (
 
 // A scope or a weapon stone raises Auto Shot and leaves Steady Shot alone, also when an item swap builds the bow anew.
 func TestSteadyShotIgnoresScopesAndStones(t *testing.T) {
-	const bow = 28772
+	const axe, bow = 28308, 28772
 	damage := func(scope, stone int32, itemSwap bool) (steadyShot, autoShot float64) {
 		gear := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
 		for i := range gear {
 			gear[i] = &proto.ItemSpec{}
 		}
+		gear[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: axe}
 		gear[proto.ItemSlot_ItemSlotRanged] = &proto.ItemSpec{Id: bow, Enchant: scope}
 		result := core.RunRaidSim(&proto.RaidSimRequest{
 			Raid: core.SinglePlayerRaidProto(&proto.Player{

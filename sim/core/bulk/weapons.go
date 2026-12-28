@@ -32,7 +32,8 @@ func isBluntWeaponType(wt proto.WeaponType) bool {
 
 // adjustWeaponImbueID rewrites the Adamantite sharpening/weightstone pair to match the equipped
 // weapon type; all other imbue ids pass through unchanged. Returns 0 when neither stone family is
-// valid for the weapon (no weapon, or a shield / offhand-only item).
+// valid for the weapon (no weapon, or a shield / offhand-only item). The page keeps the stone there,
+// for the next weapon, and the sim gives it to no such hand.
 func adjustWeaponImbueID(imbueID int32, weapon *proto.ItemSpec) int32 {
 	if imbueID != adamantiteSharpeningStoneID && imbueID != adamantiteWeightstoneID {
 		return imbueID

@@ -64,9 +64,11 @@ func (druid *Druid) GetBearWeapon() core.Weapon {
 
 func (druid *Druid) pawWeapon(swingSpeed float64) core.Weapon {
 	stoneDamage := 0.0
-	switch druid.Consumables.MhImbueId {
-	case 29453, 34340: // Adamantite Sharpening Stone / Adamantite Weightstone
-		stoneDamage = 12 // On every swing, in both forms (EV-0044).
+	if druid.HasMHWeapon() {
+		switch druid.Consumables.MhImbueId {
+		case 29453, 34340: // Adamantite Sharpening Stone / Adamantite Weightstone
+			stoneDamage = 12 // On every swing, in both forms (EV-0044).
+		}
 	}
 	return core.Weapon{
 		BaseDamageMin:        pawDPS*(1-pawSpread)*swingSpeed + stoneDamage,
