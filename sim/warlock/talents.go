@@ -106,8 +106,7 @@ func (warlock *Warlock) applyImprovedDrainSoul() {
 	warlock.AddStaticMod(core.SpellModConfig{
 		Kind:       core.SpellMod_ThreatMultiplier_Pct,
 		FloatValue: spellData.ImprovedDrainSoul.Effect(shared.A_ADD_PCT_MODIFIER, shared.SPELLMOD_THREAT).FractionAt(warlock.Talents.ImprovedDrainSoul),
-		ClassMask: WarlockAfflictionSpells | WarlockSpellSiphonLife | WarlockSpellUnstableAffliction |
-			WarlockSpellSeedOfCorruptionExplosion,
+		ClassMask:  WarlockAfflictionSpells,
 	})
 }
 

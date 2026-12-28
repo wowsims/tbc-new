@@ -271,8 +271,8 @@ const (
 		WarlockSpellIncinerate | WarlockSpellSearingPain | WarlockSpellConflagrate
 
 	WarlockAfflictionSpells = WarlockSpellCorruption | WarlockSpellCurseOfAgony | WarlockSpellCurseOfDoom | WarlockSpellCurseOfRecklessness | WarlockSpellCurseOfElements |
-		WarlockSpellDrainLife |
-		WarlockSpellSeedOfCorruption | WarlockSpellDeathCoil
+		WarlockSpellDrainLife | WarlockSpellSiphonLife | WarlockSpellUnstableAffliction |
+		WarlockSpellSeedOfCorruption | WarlockSpellSeedOfCorruptionExplosion | WarlockSpellDeathCoil
 
 	WarlockDemonologySpells = WarlockAllSummons
 

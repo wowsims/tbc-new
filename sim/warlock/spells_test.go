@@ -324,3 +324,21 @@ func TestEmberstormLeavesShadowburn(t *testing.T) {
 		t.Errorf("Emberstorm changes Shadowburn's damage from %v to %v", without, with)
 	}
 }
+
+// Suppression (18174 to 18178) gives 2% hit per point to every Affliction spell.
+func TestSuppressionHit(t *testing.T) {
+	// Suppression is the 1st Affliction talent, Siphon Life the 14th, Unstable Affliction the 21st.
+	_, without := newTestWarlock("000000000000010000001", proto.WarlockOptions_NoSummon)
+	_, with := newTestWarlock("500000000000010000001", proto.WarlockOptions_NoSummon)
+	for spellID, want := range map[core.ActionID]float64{
+		{SpellID: corruptionRank.SpellID}:   10,
+		{SpellID: siphonLifeRank.SpellID}:   10,
+		{SpellID: uaRank.SpellID}:           10,
+		{SpellID: seedRank.SpellID, Tag: 2}: 10, // The explosion.
+		{SpellID: immolateRank.SpellID}:     0,
+	} {
+		if got := with.GetSpell(spellID).BonusHitPercent - without.GetSpell(spellID).BonusHitPercent; got != want {
+			t.Errorf("%s gains %v%% hit from 5 points, want %v%%", spellID, got, want)
+		}
+	}
+}
