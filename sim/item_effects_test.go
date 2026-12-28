@@ -1,0 +1,81 @@
+//go:build with_db
+
+package sim
+
+import (
+	"testing"
+	"time"
+
+	"github.com/wowsims/tbc/sim/core"
+	"github.com/wowsims/tbc/sim/core/proto"
+	"github.com/wowsims/tbc/sim/core/simsignals"
+)
+
+type slotItems map[proto.ItemSlot]*proto.ItemSpec
+
+const mainHandSlot, offHandSlot, rangedSlot = proto.ItemSlot_ItemSlotMainHand, proto.ItemSlot_ItemSlotOffHand, proto.ItemSlot_ItemSlotRanged
+
+// A fight at its start, with the given items worn and the others in the swap set.
+func newGearFight(player *proto.Player, gear, swap slotItems) (*core.Simulation, *core.Character) {
+	specs := func(items slotItems) []*proto.ItemSpec {
+		specs := make([]*proto.ItemSpec, rangedSlot+1)
+		for i := range specs {
+			specs[i] = &proto.ItemSpec{}
+			if item := items[proto.ItemSlot(i)]; item != nil {
+				specs[i] = item
+			}
+		}
+		return specs
+	}
+	player.Equipment = &proto.EquipmentSpec{Items: specs(gear)}
+	player.EnableItemSwap, player.ItemSwap = swap != nil, &proto.ItemSwap{Items: specs(swap)}
+	player.Rotation = &proto.APLRotation{Type: proto.APLRotation_TypeAPL}
+
+	sim := core.NewSim(&proto.RaidSimRequest{
+		Raid:       core.SinglePlayerRaidProto(player, nil, nil, nil),
+		Encounter:  &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.NewDefaultTarget()}},
+		SimOptions: &proto.SimOptions{Iterations: 1},
+	}, simsignals.CreateSignals())
+	sim.Reset()
+	sim.PrePull()
+	sim.Step()
+	return sim, sim.Raid.Parties[0].Players[0].GetCharacter()
+}
+
+func warriorPlayer() *proto.Player {
+	return &proto.Player{
+		Class: proto.Class_ClassWarrior, Race: proto.Race_RaceOrc,
+		Spec: &proto.Player_DpsWarrior{DpsWarrior: &proto.DpsWarrior{Options: &proto.DpsWarrior_Options{ClassOptions: &proto.WarriorOptions{}}}},
+	}
+}
+
+// Commendation of Kael'thas raises dodge when a melee hit leaves its wearer below 35% health. Hits before that one do
+// not start its cooldown.
+func TestCommendationOfKaelthas(t *testing.T) {
+	sim, character := newGearFight(warriorPlayer(), slotItems{proto.ItemSlot_ItemSlotTrinket1: {Id: 34473}}, nil)
+	buff := character.GetAura("Evasive Maneuvers")
+	swing := sim.Encounter.ActiveTargetUnits[0].AutoAttacks.MHAuto()
+
+	hitTo := func(healthPercent float64) {
+		damage := character.CurrentHealth() - healthPercent*character.MaxHealth()
+		character.OnSpellHitTaken(sim, swing, &core.SpellResult{Target: &character.Unit, Outcome: core.OutcomeHit, Damage: damage})
+	}
+	for _, step := range []struct {
+		healthPercent float64
+		want          bool
+	}{{0.9, false}, {0.4, false}, {0.3, true}} {
+		hitTo(step.healthPercent)
+		if buff.IsActive() != step.want {
+			t.Errorf("after a hit to %v%% health the buff is active: %v, want %v", step.healthPercent*100, buff.IsActive(), step.want)
+		}
+	}
+	buff.Deactivate(sim)
+	sim.CurrentTime += time.Second * 29
+	if hitTo(0.2); buff.IsActive() {
+		t.Error("the buff procs again within 30 seconds")
+	}
+	sim.CurrentTime += time.Second
+	if hitTo(0.1); !buff.IsActive() {
+		t.Error("the buff does not proc again after 30 seconds")
+	}
+}
