@@ -425,8 +425,13 @@ func (priest *Priest) applyMisery() {
 		Outcome:        core.OutcomeLanded,
 		Callback:       core.CallbackOnSpellHitDealt,
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+			// This runs a batch window after the hit, when the Dot may be gone, as after an interrupted Mind Flay.
+			dot := spell.Dot(result.Target)
+			if !dot.IsActive() {
+				return
+			}
 			aura := miseryAuras.Get(result.Target)
-			dotDuration := spell.Dot(result.Target).RemainingDuration(sim)
+			dotDuration := dot.RemainingDuration(sim)
 			currentRemaining := aura.RemainingDuration(sim)
 
 			if dotDuration > currentRemaining {
@@ -499,7 +504,7 @@ func (priest *Priest) applyVampiricEmbrace() {
 
 	veDebuffAuras := priest.NewEnemyAuraArray(func(target *core.Unit) *core.Aura {
 		aura := target.RegisterAura(core.Aura{
-			Label:    "Vampiric Embrace",
+			Label:    "Vampiric Embrace - " + priest.Label,
 			ActionID: core.ActionID{SpellID: 15286},
 			Duration: time.Second * 60,
 		})
@@ -508,6 +513,9 @@ func (priest *Priest) applyVampiricEmbrace() {
 			Callback:           core.CallbackOnSpellHitTaken | core.CallbackOnPeriodicDamageTaken,
 			ClassSpellMask:     PriestShadowSpells,
 			RequireDamageDealt: true,
+			ExtraCondition: func(_ *core.Simulation, spell *core.Spell, _ *core.SpellResult) bool {
+				return spell.Unit == &priest.Unit
+			},
 			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 				// TODO: Scale the heal by the priest's healing-taken modifiers, as the game does (EV-0012).
 				priest.GainHealth(sim, result.Damage*healPct, healthMetrics)

@@ -218,7 +218,7 @@ func init() {
 		warlock := agent.(WarlockAgent).GetWarlock()
 		duration := time.Second * 30
 
-		petAuras := make([]*core.StatBuffAura, len(warlock.Env.Raid.AllUnits)+1)
+		petAuras := make([]*core.StatBuffAura, len(warlock.Env.AllUnits))
 		for _, pet := range warlock.Pets {
 			petAuras[pet.UnitIndex] = pet.NewTemporaryStatsAura(
 				"Blessing of The Black Book",

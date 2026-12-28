@@ -86,7 +86,7 @@ func applyRaceEffects(agent Agent) {
 				},
 				CD: Cooldown{
 					Timer:    character.NewTimer(),
-					Duration: time.Second * 15,
+					Duration: time.Minute * 3,
 				},
 			},
 
@@ -107,6 +107,10 @@ func applyRaceEffects(agent Agent) {
 			},
 
 			ApplyEffects: func(sim *Simulation, target *Unit, spell *Spell) {
+				// Aimed at an enemy, a heal goes to its caster.
+				if character.IsOpponent(target) {
+					target = &character.Unit
+				}
 				spell.Hot(target).Activate(sim)
 			},
 		})

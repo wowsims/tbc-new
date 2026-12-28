@@ -665,7 +665,7 @@ func (hunter *Hunter) registerReadiness() {
 			return !hunter.RapidFire.IsReady(sim) ||
 				!hunter.MultiShot.IsReady(sim) ||
 				!hunter.ArcaneShot.IsReady(sim) ||
-				!hunter.KillCommand.IsReady(sim) ||
+				(hunter.KillCommand != nil && !hunter.KillCommand.IsReady(sim)) || // Needs a pet.
 				!hunter.RaptorStrike.IsReady(sim)
 		},
 
@@ -673,7 +673,9 @@ func (hunter *Hunter) registerReadiness() {
 			hunter.RapidFire.CD.Reset()
 			hunter.MultiShot.CD.Reset()
 			hunter.ArcaneShot.CD.Reset()
-			hunter.KillCommand.CD.Reset()
+			if hunter.KillCommand != nil {
+				hunter.KillCommand.CD.Reset()
+			}
 			hunter.RaptorStrike.CD.Reset()
 		},
 	})

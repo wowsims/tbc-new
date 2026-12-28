@@ -242,7 +242,7 @@ func init() {
 	// Beast-tamer's Shoulders
 	core.NewItemEffect(30892, func(agent core.Agent) {
 		hunter, ok := hunterFromAgent(agent)
-		if !ok {
+		if !ok || hunter.Pet == nil {
 			return
 		}
 

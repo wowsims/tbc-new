@@ -37,6 +37,7 @@ func (shaman *Shaman) applyNaturesSwiftness() {
 	nsAura := shaman.RegisterAura(core.Aura{
 		ActionID: core.ActionID{SpellID: 16188},
 		Label:    "Nature's Swiftness",
+		Duration: core.NeverExpires,
 		OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
 			if !spell.Matches(SpellMaskChainLightning | SpellMaskLightningBolt) {
 				return

@@ -53,7 +53,7 @@ func (mage *Mage) registerCombustionSpell() {
 				return
 			}
 
-			if spell.SameAction(mage.Ignite.ActionID) {
+			if mage.Ignite != nil && spell.SameAction(mage.Ignite.ActionID) {
 				return
 			}
 

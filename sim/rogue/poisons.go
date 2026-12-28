@@ -116,7 +116,7 @@ func (rogue *Rogue) registerWoundPoisonSpell() {
 	}
 
 	rogue.WoundPoisonDebuffAuras = rogue.NewEnemyAuraArray(func(target *core.Unit) *core.Aura {
-		return target.RegisterAura(woundPoisonDebuffAura)
+		return target.GetOrRegisterAura(woundPoisonDebuffAura)
 	})
 
 	wpBaseDamage := 65.0
