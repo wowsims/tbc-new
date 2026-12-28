@@ -15,8 +15,7 @@ var PVPSet = core.NewItemSet(core.ItemSet{
 			agent.GetCharacter().AddStat(stats.ResilienceRating, 35)
 		},
 		4: func(agent core.Agent, setBonusAura *core.Aura) {
-			rogue := agent.(RogueAgent).GetRogue()
-			rogue.HasPvpEnergy = true
+			// Increases your maximum Energy by 10. Implemented in rogue.go.
 		},
 	},
 })

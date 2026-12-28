@@ -29,7 +29,7 @@ character_stats_results: {
   final_stats: 0
   final_stats: 0
   final_stats: 0
-  final_stats: 56.76924
+  final_stats: 643.38469
   final_stats: 0
   final_stats: 0
   final_stats: 4711
@@ -57,13 +57,6 @@ dps_results: {
  value: {
   dps: 1765.43736
   tps: 877.42237
- }
-}
-dps_results: {
- key: "TestRogue-AllItems-AdamantiteScope-2722"
- value: {
-  dps: 1817.01001
-  tps: 903.05398
  }
 }
 dps_results: {
@@ -466,13 +459,6 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestRogue-AllItems-Enchant2HWeapon-GreaterImpact-963"
- value: {
-  dps: 1755.41419
-  tps: 872.44085
- }
-}
-dps_results: {
  key: "TestRogue-AllItems-EnchantBoots-Boar'sSpeed-2940"
  value: {
   dps: 1811.89212
@@ -622,8 +608,8 @@ dps_results: {
 dps_results: {
  key: "TestRogue-AllItems-Gladiator'sVestments"
  value: {
-  dps: 1719.77532
-  tps: 854.72834
+  dps: 1721.40401
+  tps: 855.53779
  }
 }
 dps_results: {
@@ -757,13 +743,6 @@ dps_results: {
  value: {
   dps: 1792.82848
   tps: 891.03576
- }
-}
-dps_results: {
- key: "TestRogue-AllItems-KhoriumScope-2723"
- value: {
-  dps: 1817.01001
-  tps: 903.05398
  }
 }
 dps_results: {

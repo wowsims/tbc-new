@@ -205,11 +205,10 @@ func (war *Warrior) registerImprovedSunderArmor() {
 		return
 	}
 
-	// Retained rage when swapping stances implemented in stances.go
 	war.AddStaticMod(core.SpellModConfig{
 		ClassMask: SpellMaskSunderArmor | SpellMaskDevastate,
 		Kind:      core.SpellMod_PowerCost_Flat,
-		IntValue:  -war.Talents.TacticalMastery,
+		IntValue:  -war.Talents.ImprovedSunderArmor,
 	})
 }
 

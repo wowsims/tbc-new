@@ -124,6 +124,8 @@ func (rogue *Rogue) registerGhostlyStrike() {
 			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialHitAndCrit)
 			if result.Landed() {
 				rogue.AddComboPoints(sim, 1, pointMetric)
+			} else {
+				spell.IssueRefund(sim)
 			}
 		},
 	})
@@ -149,7 +151,7 @@ func (rogue *Rogue) registerElusiveness() {
 	rogue.AddStaticMod(core.SpellModConfig{
 		Kind:      core.SpellMod_Cooldown_Flat,
 		ClassMask: RogueSpellVanish,
-		TimeValue: time.Second * 45 * time.Duration(rogue.Talents.Elusiveness),
+		TimeValue: -time.Second * 45 * time.Duration(rogue.Talents.Elusiveness),
 	})
 }
 
@@ -279,6 +281,8 @@ func (rogue *Rogue) registerHemorrhage() {
 			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialHitAndCrit)
 			if result.Landed() {
 				rogue.AddComboPoints(sim, 1, pointMetric)
+			} else {
+				spell.IssueRefund(sim)
 			}
 		},
 	})

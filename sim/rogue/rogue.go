@@ -81,7 +81,6 @@ type Rogue struct {
 	ruthlessnessChance       float64
 	relentlessStrikesMetrics *core.ResourceMetrics
 
-	HasPvpEnergy              bool
 	DeathmantleBonus          float64
 	SliceAndDiceBonusDuration time.Duration
 
@@ -186,7 +185,8 @@ func NewRogue(character *core.Character, options *proto.Player, talents string) 
 	if rogue.Talents.Vigor {
 		maxEnergy += 10
 	}
-	if rogue.HasPvpEnergy {
+	// A set in the swap set alone does not count here, as item swaps are set up later.
+	if rogue.CouldHaveSetBonus(PVPSet, 4) {
 		maxEnergy += 10
 	}
 
@@ -207,7 +207,7 @@ func NewRogue(character *core.Character, options *proto.Player, talents string) 
 	rogue.AddStatDependency(stats.Strength, stats.AttackPower, 1)
 	rogue.AddStatDependency(stats.Agility, stats.AttackPower, 1)
 	rogue.AddStatDependency(stats.Agility, stats.PhysicalCritPercent, core.CritPerAgiMaxLevel[character.Class])
-	rogue.AddStatDependency(stats.Agility, stats.DodgeRating, 1/20*core.DodgeRatingPerDodgePercent)
+	rogue.AddStatDependency(stats.Agility, stats.DodgeRating, 1.0/20*core.DodgeRatingPerDodgePercent)
 
 	return rogue
 }

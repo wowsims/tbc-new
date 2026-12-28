@@ -1,0 +1,89 @@
+package dps
+
+import (
+	"fmt"
+	"testing"
+	"time"
+
+	"github.com/wowsims/tbc/sim/core"
+	"github.com/wowsims/tbc/sim/core/proto"
+	"github.com/wowsims/tbc/sim/core/simsignals"
+)
+
+// A warrior at the start of a long fight, who only swings, with a weapon in hand and another in the swap set.
+func newTalentsFight(talents string, weapon, swapWeapon int32) (*core.Simulation, *DpsWarrior) {
+	mainHand := func(id int32) []*proto.ItemSpec {
+		items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
+		for i := range items {
+			items[i] = &proto.ItemSpec{}
+		}
+		items[proto.ItemSlot_ItemSlotMainHand].Id = id
+		return items
+	}
+	sim := core.NewSim(&proto.RaidSimRequest{
+		Raid: core.SinglePlayerRaidProto(&proto.Player{
+			Class: proto.Class_ClassWarrior, Race: proto.Race_RaceOrc, Spec: DefaultOptions, TalentsString: talents,
+			Equipment:      &proto.EquipmentSpec{Items: mainHand(weapon)},
+			EnableItemSwap: true, ItemSwap: &proto.ItemSwap{Items: mainHand(swapWeapon)},
+			Rotation: &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
+		}, nil, nil, nil),
+		Encounter:  &proto.Encounter{Duration: 3600, Targets: []*proto.Target{core.NewDefaultTarget()}},
+		SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 101},
+	}, simsignals.CreateSignals())
+	sim.Reset()
+	sim.PrePull()
+	sim.Step()
+	return sim, sim.Raid.Parties[0].Players[0].(*DpsWarrior)
+}
+
+// Improved Mortal Strike takes 0.2 seconds a rank off the cooldown.
+func TestImprovedMortalStrikeCooldown(t *testing.T) {
+	for rank := range 6 {
+		_, warrior := newTalentsFight(fmt.Sprintf("000000000000000000010%d", rank), 28438, 28749)
+		if got, want := warrior.MortalStrike.CD.Duration, 6*time.Second-time.Duration(rank)*200*time.Millisecond; got != want {
+			t.Errorf("rank %d: Mortal Strike has a cooldown of %s, want %s", rank, got, want)
+		}
+	}
+}
+
+// Mace and Sword Specialization follow the weapon in hand through a swap.
+func TestWeaponSpecializationsAfterSwap(t *testing.T) {
+	const mace, sword = 28438, 28749
+	sim, warrior := newTalentsFight("000000000000055", mace, sword)
+	target := sim.Encounter.ActiveTargetUnits[0]
+	maceProc := warrior.GetSpell(core.ActionID{SpellID: 5530})
+	extraSwing := warrior.GetSpell(warrior.AutoAttacks.MHConfig().ActionID.WithTag(12281))
+
+	for _, tc := range []struct {
+		set    proto.APLActionItemSwap_SwapSet
+		weapon string
+		isMace bool
+	}{
+		{proto.APLActionItemSwap_Main, "mace", true},
+		{proto.APLActionItemSwap_Swap1, "sword", false},
+		{proto.APLActionItemSwap_Main, "mace again", true},
+	} {
+		warrior.ItemSwap.SwapItems(sim, tc.set, false)
+		maceBefore, swordBefore := maceProc.SpellMetrics[target.UnitIndex].Casts, extraSwing.SpellMetrics[target.UnitIndex].Casts
+		for end := sim.CurrentTime + 15*time.Minute; sim.CurrentTime < end; {
+			sim.Step()
+		}
+		maceProcs, swordProcs := maceProc.SpellMetrics[target.UnitIndex].Casts-maceBefore, extraSwing.SpellMetrics[target.UnitIndex].Casts-swordBefore
+		if (maceProcs > 0) != tc.isMace || (swordProcs > 0) == tc.isMace {
+			t.Errorf("%s: %d Mace Specialization procs and %d extra swings", tc.weapon, maceProcs, swordProcs)
+		}
+	}
+}
+
+// Unbridled Wrath keeps its procs a minute through a swap to a slower weapon.
+func TestUnbridledWrathAfterSwap(t *testing.T) {
+	const dragonmaw, stormherald = 28438, 28442
+	sim, warrior := newTalentsFight("-0005", dragonmaw, stormherald)
+	for _, set := range []proto.APLActionItemSwap_SwapSet{proto.APLActionItemSwap_Main, proto.APLActionItemSwap_Swap1, proto.APLActionItemSwap_Main} {
+		warrior.ItemSwap.SwapItems(sim, set, false)
+		speed := warrior.AutoAttacks.MH().SwingSpeed
+		if got, want := warrior.GetAura("Unbridled Wrath").Dpm.Chance(core.ProcMaskMeleeMHAuto, sim), 15*speed/60; !core.WithinToleranceFloat64(want, got, 1e-9) {
+			t.Errorf("%s, a swing every %.1f s: %.1f%% chance, want %.1f%%", set, speed, got*100, want*100)
+		}
+	}
+}

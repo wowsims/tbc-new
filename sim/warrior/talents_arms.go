@@ -398,7 +398,7 @@ func (war *Warrior) registerMaceSpecialization() {
 	})
 
 	war.RegisterItemSwapCallback(core.AllMeleeWeaponSlots(), func(sim *core.Simulation, slot proto.ItemSlot) {
-		dpm = newMaceSpecializationDPM()
+		*dpm = *newMaceSpecializationDPM()
 	})
 }
 
@@ -444,7 +444,7 @@ func (war *Warrior) registerSwordSpecialization() {
 	})
 
 	war.RegisterItemSwapCallback(core.AllMeleeWeaponSlots(), func(sim *core.Simulation, slot proto.ItemSlot) {
-		dpm = newSwordSpecializationDPM()
+		*dpm = *newSwordSpecializationDPM()
 	})
 }
 
@@ -569,7 +569,7 @@ func (war *Warrior) registerImprovedMortalStrike() {
 	war.AddStaticMod(core.SpellModConfig{
 		ClassMask: SpellMaskMortalStrike,
 		Kind:      core.SpellMod_Cooldown_Flat,
-		TimeValue: -time.Second * time.Duration(0.2*float64(war.Talents.ImprovedMortalStrike)),
+		TimeValue: -time.Millisecond * 200 * time.Duration(war.Talents.ImprovedMortalStrike),
 	})
 
 	war.AddStaticMod(core.SpellModConfig{

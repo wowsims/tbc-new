@@ -1,0 +1,147 @@
+package rogue
+
+import (
+	"fmt"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/wowsims/tbc/sim/core"
+	"github.com/wowsims/tbc/sim/core/proto"
+	"github.com/wowsims/tbc/sim/core/simsignals"
+	"github.com/wowsims/tbc/sim/core/stats"
+)
+
+// A rogue at the start of a long fight, who only swings, with the given items.
+func newTalentsFight(talents string, gear map[proto.ItemSlot]int32, swap map[proto.ItemSlot]int32) (*core.Simulation, *Rogue) {
+	items := func(ids map[proto.ItemSlot]int32) []*proto.ItemSpec {
+		specs := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
+		for i := range specs {
+			specs[i] = &proto.ItemSpec{Id: ids[proto.ItemSlot(i)]}
+		}
+		return specs
+	}
+	sim := core.NewSim(&proto.RaidSimRequest{
+		Raid: core.SinglePlayerRaidProto(&proto.Player{
+			Class: proto.Class_ClassRogue, Race: proto.Race_RaceHuman, Spec: DefaultOptions, TalentsString: talents,
+			Equipment:      &proto.EquipmentSpec{Items: items(gear)},
+			EnableItemSwap: swap != nil, ItemSwap: &proto.ItemSwap{Items: items(swap)},
+			Rotation: &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
+		}, nil, nil, nil),
+		Encounter:  &proto.Encounter{Duration: 3600, Targets: []*proto.Target{core.NewDefaultTarget()}},
+		SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 101},
+	}, simsignals.CreateSignals())
+	sim.Reset()
+	sim.PrePull()
+	sim.Step()
+	return sim, sim.Raid.Parties[0].Players[0].(*Rogue)
+}
+
+// Elusiveness takes 45 seconds a rank off Vanish.
+func TestElusivenessShortensVanish(t *testing.T) {
+	for rank, want := range []time.Duration{300 * time.Second, 255 * time.Second, 210 * time.Second} {
+		_, rogue := newTalentsFight(fmt.Sprintf("--000000000%d", rank), nil, nil)
+		if got := rogue.Vanish.CD.Duration; got != want {
+			t.Errorf("rank %d: Vanish has a cooldown of %s, want %s", rank, got, want)
+		}
+	}
+}
+
+// A rogue dodges 1% more for every 20 agility.
+func TestAgilityGivesDodge(t *testing.T) {
+	sim, rogue := newTalentsFight("", nil, nil)
+	before := rogue.GetStat(stats.DodgeRating)
+	rogue.AddStatsDynamic(sim, stats.Stats{stats.Agility: 100})
+	if got := (rogue.GetStat(stats.DodgeRating) - before) / core.DodgeRatingPerDodgePercent; !core.WithinToleranceFloat64(5, got, 1e-9) {
+		t.Errorf("100 agility give %.2f%% dodge, want 5%%", got)
+	}
+}
+
+// Every builder gives 80% of its energy back when the target avoids it.
+func TestAvoidedBuilderRefundsEnergy(t *testing.T) {
+	const dagger = 28768
+	sim, rogue := newTalentsFight(strings.Repeat("0", 20)+"1--000000100000001",
+		map[proto.ItemSlot]int32{proto.ItemSlot_ItemSlotMainHand: dagger, proto.ItemSlot_ItemSlotOffHand: dagger}, nil)
+	target := sim.Encounter.ActiveTargetUnits[0]
+
+	for name, builder := range map[string]*core.Spell{
+		"Ambush": rogue.Ambush, "Backstab": rogue.Backstab, "Garrote": rogue.Garrote, "Ghostly Strike": rogue.GhostlyStrike,
+		"Hemorrhage": rogue.Hemorrhage, "Mutilate": rogue.Mutilate, "Shiv": rogue.Shiv, "Sinister Strike": rogue.SinisterStrike,
+	} {
+		metrics, cost := &builder.SpellMetrics[target.UnitIndex], builder.Cost.GetCurrentCost()
+		avoided := func() int32 { return metrics.Misses + metrics.Dodges + metrics.Parries }
+		for range 500 {
+			rogue.GCD.Reset()
+			if builder.CD.Timer != nil {
+				builder.CD.Reset()
+			}
+			rogue.StealthAura.Activate(sim)
+			rogue.AddEnergy(sim, rogue.MaximumEnergy(), rogue.EnergyRefundMetrics)
+
+			avoidedBefore, want := avoided(), rogue.MaximumEnergy()-cost
+			if !builder.Cast(sim, target) {
+				t.Fatalf("%s: the cast failed", name)
+			}
+			if avoided() > avoidedBefore {
+				want += 0.8 * cost
+			}
+			if got := rogue.CurrentEnergy(); !core.WithinToleranceFloat64(want, got, 1e-9) {
+				t.Errorf("%s, avoided %t: %.1f energy left, want %.1f", name, avoided() > avoidedBefore, got, want)
+				break
+			}
+		}
+		if avoided() == 0 {
+			t.Errorf("%s: the target avoided none", name)
+		}
+	}
+}
+
+// Four pieces of Gladiator's Vestments give 10 more energy, three do not.
+func TestGladiatorsVestmentsEnergy(t *testing.T) {
+	gear := map[proto.ItemSlot]int32{
+		proto.ItemSlot_ItemSlotHead: 25830, proto.ItemSlot_ItemSlotChest: 25831, proto.ItemSlot_ItemSlotShoulder: 25832,
+	}
+	if _, rogue := newTalentsFight("", gear, nil); rogue.MaximumEnergy() != 100 {
+		t.Errorf("three pieces: %.0f energy, want 100", rogue.MaximumEnergy())
+	}
+	gear[proto.ItemSlot_ItemSlotLegs] = 25833
+	if _, rogue := newTalentsFight("", gear, nil); rogue.MaximumEnergy() != 110 {
+		t.Errorf("four pieces: %.0f energy, want 110", rogue.MaximumEnergy())
+	}
+}
+
+// The weapon specializations follow the weapon in hand through a swap.
+func TestWeaponSpecializationsAfterSwap(t *testing.T) {
+	const mace, sword = 28438, 28749
+	hands := func(id int32) map[proto.ItemSlot]int32 {
+		return map[proto.ItemSlot]int32{proto.ItemSlot_ItemSlotMainHand: id, proto.ItemSlot_ItemSlotOffHand: id}
+	}
+	sim, rogue := newTalentsFight("-000000000000505", hands(sword), hands(mace))
+	target := sim.Encounter.ActiveTargetUnits[0]
+	extraSwing := rogue.GetSpell(rogue.AutoAttacks.MHConfig().ActionID.WithTag(12281))
+
+	for _, tc := range []struct {
+		set           proto.APLActionItemSwap_SwapSet
+		weapon        string
+		swordProcs    bool
+		maceCritBonus float64
+	}{
+		{proto.APLActionItemSwap_Main, "swords", true, 1},
+		{proto.APLActionItemSwap_Swap1, "maces", false, 1.05},
+		{proto.APLActionItemSwap_Main, "swords again", true, 1},
+	} {
+		rogue.ItemSwap.SwapItems(sim, tc.set, false)
+		before := extraSwing.SpellMetrics[target.UnitIndex].Casts
+		for end := sim.CurrentTime + 15*time.Minute; sim.CurrentTime < end; {
+			sim.Step()
+		}
+		if procs := extraSwing.SpellMetrics[target.UnitIndex].Casts - before; (procs > 0) != tc.swordProcs {
+			t.Errorf("%s: %d extra swings", tc.weapon, procs)
+		}
+		for hand, swing := range map[string]*core.Spell{"main hand": rogue.AutoAttacks.MHAuto(), "off hand": rogue.AutoAttacks.OHAuto()} {
+			if !core.WithinToleranceFloat64(tc.maceCritBonus, swing.CritMultiplierPct, 1e-9) {
+				t.Errorf("%s: the %s crits for %.3f times the damage, want %.3f", tc.weapon, hand, swing.CritMultiplierPct, tc.maceCritBonus)
+			}
+		}
+	}
+}
