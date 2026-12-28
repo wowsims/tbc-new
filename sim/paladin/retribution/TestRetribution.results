@@ -504,8 +504,8 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-AllItems-DoomplateBattlegear"
  value: {
-  dps: 1630.91236
-  tps: 826.36433
+  dps: 1630.20204
+  tps: 826.01627
   dtps: 10.0718
  }
 }
@@ -1593,8 +1593,8 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-AllItems-WastewalkerArmor"
  value: {
-  dps: 1609.55557
-  tps: 815.8995
+  dps: 1609.09496
+  tps: 815.67381
   dtps: 10.0718
  }
 }

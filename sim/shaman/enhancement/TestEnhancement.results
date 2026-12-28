@@ -1358,8 +1358,8 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-WastewalkerArmor"
  value: {
-  dps: 1761.81766
-  tps: 1121.98058
+  dps: 1757.11226
+  tps: 1118.72406
  }
 }
 dps_results: {

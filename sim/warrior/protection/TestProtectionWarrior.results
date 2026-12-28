@@ -551,9 +551,9 @@ dps_results: {
 dps_results: {
  key: "TestProtectionWarrior-AllItems-DoomplateBattlegear"
  value: {
-  dps: 834.7077
-  tps: 1514.81091
-  dtps: 1616.67715
+  dps: 830.28931
+  tps: 1508.24779
+  dtps: 1617.93276
  }
 }
 dps_results: {
@@ -1656,9 +1656,9 @@ dps_results: {
 dps_results: {
  key: "TestProtectionWarrior-AllItems-WastewalkerArmor"
  value: {
-  dps: 822.56675
-  tps: 1493.90949
-  dtps: 1737.04374
+  dps: 815.94002
+  tps: 1483.52319
+  dtps: 1738.24966
  }
 }
 dps_results: {
