@@ -123,26 +123,47 @@ func TestIgniteAfterEveryFireSpell(t *testing.T) {
 	}
 }
 
-// Clearcasting (12536) pays for the mage's next damage spell, and a hit of any of them can bring it.
+// Clearcasting (12536) pays for the mage's next damage spell and for nothing else. A hit of any damage spell can bring it.
 func TestClearcastingCoversEveryDamageSpell(t *testing.T) {
-	// Arcane Concentration is the 6th Arcane talent, Blast Wave the 15th Fire talent.
-	sim, mage := newTestMage(talent(6, "5") + "-" + talent(15, "1"))
-	for name, spellID := range map[string]int32{
-		"Fireball": fireballRank.SpellID, "Blast Wave": blastWaveRank.SpellID, "Frost Nova": frostNovaRank.SpellID, "Cone of Cold": coneOfColdRank.SpellID,
-	} {
-		spell := mage.GetSpell(core.ActionID{SpellID: spellID})
+	// Arcane Concentration is the 6th Arcane talent. Pyroblast, Blast Wave and Dragon's Breath are the 8th, 15th and 22nd Fire talents,
+	// Icy Veins the 9th Frost talent.
+	sim, mage := newTestMage(talent(6, "5") + "-0000000100000010000001-" + talent(9, "1"))
+	paid := 0
+	for _, spell := range mage.Spellbook {
+		if !spell.ProcMask.Matches(core.ProcMaskSpellDamage) || spell.Matches(MageSpellArcaneMissilesCast) {
+			continue
+		}
+		mage.ClearCasting.Deactivate(sim)
 		sim.CurrentTime += time.Second // The proc's cooldown.
 		for range 1000 {
 			mage.OnSpellHitDealt(sim, spell, &core.SpellResult{Target: mage.CurrentTarget, Outcome: core.OutcomeHit, Damage: 1})
 		}
 		if !mage.ClearCasting.IsActive() {
-			t.Errorf("1000 hits of %s gave no Clearcasting", name)
-			mage.ClearCasting.Activate(sim)
+			t.Errorf("1000 hits of %s gave no Clearcasting", spell.ActionID)
 		}
+	}
+	for _, spell := range mage.Spellbook {
+		if spell.Cost == nil || spell.Matches(MageSpellArcaneMissilesCast) {
+			continue
+		}
+		mage.ClearCasting.Activate(sim)
 		sim.CurrentTime += time.Second // A cast at the time of the proc does not use it up.
-		if mage.OnCastComplete(sim, spell); mage.ClearCasting.IsActive() {
-			t.Errorf("%s does not use up Clearcasting", name)
-			mage.ClearCasting.Deactivate(sim)
+		free := spell.Cost.GetCurrentCost() == 0
+		mage.OnCastComplete(sim, spell)
+		used := !mage.ClearCasting.IsActive()
+		if want := spell.ProcMask.Matches(core.ProcMaskSpellDamage); free != want || used != want {
+			t.Errorf("%s: free %v and uses Clearcasting up %v, want both %v", spell.ActionID, free, used, want)
+		} else if want {
+			paid++
+		}
+	}
+	if paid == 0 {
+		t.Error("no damage spell has a cost")
+	}
+	mage.ClearCasting.Deactivate(sim)
+	for _, spell := range mage.Spellbook {
+		if spell.Cost != nil && !core.WithinToleranceFloat64(float64(spell.Cost.BaseCost), spell.Cost.GetCurrentCost(), 0.001) {
+			t.Errorf("%s costs %v after Clearcasting, want %v", spell.ActionID, spell.Cost.GetCurrentCost(), spell.Cost.BaseCost)
 		}
 	}
 }
