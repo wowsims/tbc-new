@@ -53,7 +53,8 @@ func (mage *Mage) registerCombustionSpell() {
 				return
 			}
 
-			if mage.Ignite != nil && spell.SameAction(mage.Ignite.ActionID) {
+			// 11129 lacks Can Proc From Procs, so it hears neither Ignite nor an item's Fire proc.
+			if spell.Flags.Matches(core.SpellFlagProc) {
 				return
 			}
 
