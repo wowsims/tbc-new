@@ -110,7 +110,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-AbacusofViolentOdds-28288"
  value: {
   dps: 1035.69065
-  tps: 1879.86407
+  tps: 1823.65574
   dtps: 1155.81722
   hps: 109.44731
  }
@@ -119,7 +119,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-AdamantineFigurine-27891"
  value: {
   dps: 1026.41301
-  tps: 1862.38885
+  tps: 1806.71125
   dtps: 1116.23118
   hps: 110.37399
  }
@@ -128,7 +128,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-AegisofPreservation-19345"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -137,7 +137,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-AncientAqirArtifact-33830"
  value: {
   dps: 1028.96558
-  tps: 1868.92284
+  tps: 1813.0474
   dtps: 1138.68466
   hps: 109.96892
  }
@@ -146,7 +146,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-AncientCrystalTalisman-25620"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -155,7 +155,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-AncientDraeneiArcaneRelic-31615"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.33345
   hps: 109.32115
  }
@@ -164,7 +164,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-AncientDraeneiWarTalisman-31617"
  value: {
   dps: 1030.24722
-  tps: 1872.42622
+  tps: 1816.44744
   dtps: 1151.41151
   hps: 109.32115
  }
@@ -173,7 +173,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Arcanist'sStone-28223"
  value: {
   dps: 1027.2183
-  tps: 1867.04763
+  tps: 1811.22697
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -182,7 +182,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-ArcanoweaveVestments"
  value: {
   dps: 966.98011
-  tps: 1780.36224
+  tps: 1727.12081
   dtps: 1479.45216
   hps: 107.20274
  }
@@ -191,7 +191,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-ArgussianCompass-27770"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 112.36604
  }
@@ -200,7 +200,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-AshtongueTalismanofEquilibrium-32486"
  value: {
   dps: 1058.9182
-  tps: 1914.71019
+  tps: 1857.45573
   dtps: 1151.03232
   hps: 109.98743
  }
@@ -209,7 +209,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-BadgeofTenacity-32658"
  value: {
   dps: 1035.10341
-  tps: 1874.9011
+  tps: 1818.8569
   dtps: 1043.85036
   hps: 110.27627
  }
@@ -218,7 +218,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-BadgeoftheSwarmguard-21670"
  value: {
   dps: 1041.87479
-  tps: 1890.78578
+  tps: 1834.25144
   dtps: 1151.97776
   hps: 109.75094
  }
@@ -227,7 +227,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-BandoftheEternalChampion-29301"
  value: {
   dps: 1043.20646
-  tps: 1888.29523
+  tps: 1831.83703
   dtps: 1172.4058
   hps: 116.64011
  }
@@ -236,7 +236,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-BandoftheEternalDefender-29297"
  value: {
   dps: 1023.52568
-  tps: 1858.7574
+  tps: 1803.18472
   dtps: 1189.51953
   hps: 115.44215
  }
@@ -245,7 +245,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-BandoftheEternalRestorer-29309"
  value: {
   dps: 1022.51541
-  tps: 1856.21762
+  tps: 1800.71682
   dtps: 1218.81098
   hps: 113.97033
  }
@@ -254,7 +254,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-BandoftheEternalSage-29305"
  value: {
   dps: 1022.51541
-  tps: 1856.29227
+  tps: 1800.79147
   dtps: 1219.09993
   hps: 113.97033
  }
@@ -263,7 +263,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-BangleofEndlessBlessings-28370"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -272,7 +272,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-BattlecastGarb"
  value: {
   dps: 950.49381
-  tps: 1753.15583
+  tps: 1700.73302
   dtps: 1519.68733
   hps: 107.71553
  }
@@ -281,7 +281,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Battlemaster'sAlacrity-35327"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -290,7 +290,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Battlemaster'sAudacity-34049"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -299,7 +299,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Battlemaster'sCruelty-34163"
  value: {
   dps: 1031.22869
-  tps: 1874.58919
+  tps: 1818.54989
   dtps: 1151.38942
   hps: 111.24631
  }
@@ -308,7 +308,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Battlemaster'sDepravity-34162"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.33345
   hps: 109.32115
  }
@@ -317,7 +317,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Battlemaster'sDetermination-33832"
  value: {
   dps: 1044.14261
-  tps: 1892.90114
+  tps: 1836.30251
   dtps: 1151.03232
   hps: 110.60694
  }
@@ -326,7 +326,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Battlemaster'sPerseverance-34050"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -335,7 +335,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Berserker'sCall-33831"
  value: {
   dps: 1064.29805
-  tps: 1923.59662
+  tps: 1866.0744
   dtps: 1154.48777
   hps: 109.54714
  }
@@ -344,7 +344,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Biznicks247x128Accurascope-2523"
  value: {
   dps: 1026.08568
-  tps: 1865.50904
+  tps: 1809.73466
   dtps: 1151.04449
   hps: 113.32842
  }
@@ -353,7 +353,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-BlackenedNaaruSliver-34427"
  value: {
   dps: 1057.21362
-  tps: 1919.47333
+  tps: 1862.07519
   dtps: 1154.9529
   hps: 109.62219
  }
@@ -362,7 +362,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Bladefist'sBreadth-28041"
  value: {
   dps: 1037.82091
-  tps: 1885.30721
+  tps: 1828.94119
   dtps: 1151.39934
   hps: 109.76405
  }
@@ -371,7 +371,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-BlazefuryMedallion-17111"
  value: {
   dps: 1018.55475
-  tps: 1850.83188
+  tps: 1795.49672
   dtps: 1161.4544
   hps: 112.9495
  }
@@ -380,7 +380,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-BloodlustBrooch-29383"
  value: {
   dps: 1056.67521
-  tps: 1912.2522
+  tps: 1855.07137
   dtps: 1151.97776
   hps: 109.53459
  }
@@ -389,7 +389,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-BraidedEterniumChain-24114"
  value: {
   dps: 1017.59441
-  tps: 1850.98293
+  tps: 1795.63859
   dtps: 1184.85841
   hps: 110.38778
  }
@@ -398,7 +398,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-BroochoftheImmortalKing-32534"
  value: {
   dps: 1022.8216
-  tps: 1857.01704
+  tps: 1801.49965
   dtps: 1125.13897
   hps: 110.01522
  }
@@ -407,7 +407,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-ChainoftheTwilightOwl-24121"
  value: {
   dps: 1010.48358
-  tps: 1839.67842
+  tps: 1784.6724
   dtps: 1169.58708
   hps: 111.78847
  }
@@ -416,7 +416,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-CharmofAlacrity-25787"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -425,7 +425,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-CircletofArcaneMight-24123"
  value: {
   dps: 973.73829
-  tps: 1786.83792
+  tps: 1733.41252
   dtps: 1302.35704
   hps: 110.77345
  }
@@ -434,7 +434,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-CommendationofKael'thas-34473"
  value: {
   dps: 1017.9818
-  tps: 1849.59481
+  tps: 1794.2989
   dtps: 1121.90191
   hps: 113.40113
  }
@@ -443,7 +443,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Coren'sLuckyCoin-281743"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -452,7 +452,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-CoreofAr'kelos-29776"
  value: {
   dps: 1049.02823
-  tps: 1899.97552
+  tps: 1843.16427
   dtps: 1151.98992
   hps: 109.52229
  }
@@ -461,7 +461,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-CoronetofVerdantFlame-24122"
  value: {
   dps: 973.73829
-  tps: 1786.91935
+  tps: 1733.49395
   dtps: 1302.35704
   hps: 110.534
  }
@@ -470,7 +470,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-CrystalforgedTrinket-32654"
  value: {
   dps: 1042.55367
-  tps: 1888.84566
+  tps: 1832.36802
   dtps: 1147.7135
   hps: 109.76085
  }
@@ -479,7 +479,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Dabiri'sEnigma-30300"
  value: {
   dps: 1022.11724
-  tps: 1855.6184
+  tps: 1800.14314
   dtps: 1123.89199
   hps: 109.73237
  }
@@ -488,7 +488,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-DarkIronSmokingPipe-281735"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -497,7 +497,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-DarkmoonCard:Crusade-31856"
  value: {
   dps: 1050.47094
-  tps: 1902.23895
+  tps: 1845.35935
   dtps: 1151.03232
   hps: 109.98506
  }
@@ -506,7 +506,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-DarkmoonCard:Vengeance-31858"
  value: {
   dps: 1030.35225
-  tps: 1872.93555
+  tps: 1816.9353
   dtps: 1150.51531
   hps: 112.86271
  }
@@ -515,7 +515,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-DarkmoonCard:Wrath-31857"
  value: {
   dps: 1035.35097
-  tps: 1880.98645
+  tps: 1824.75257
   dtps: 1151.23995
   hps: 110.84124
  }
@@ -524,7 +524,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-DirebrewHops-281748"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -533,7 +533,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-DraconicInfusedEmblem-22268"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -542,7 +542,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Dragonmaw-28438"
  value: {
   dps: 1026.08568
-  tps: 1865.50904
+  tps: 1809.73466
   dtps: 1151.04449
   hps: 114.06675
  }
@@ -551,7 +551,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-DragonspineTrophy-28830"
  value: {
   dps: 1052.87427
-  tps: 1908.69616
+  tps: 1851.62408
   dtps: 1167.27303
   hps: 109.96673
  }
@@ -560,7 +560,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Dragonstrike-28439"
  value: {
   dps: 1026.08568
-  tps: 1865.50904
+  tps: 1809.73466
   dtps: 1151.04449
   hps: 114.90353
  }
@@ -569,7 +569,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-DrakefistHammer-28437"
  value: {
   dps: 1026.08568
-  tps: 1865.50904
+  tps: 1809.73466
   dtps: 1151.04449
   hps: 113.32842
  }
@@ -578,7 +578,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-EarringofSoulfulMeditation-30665"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -587,7 +587,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Earthstrike-21180"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -596,7 +596,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-EmblemofPerseverance-25996"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 111.82582
  }
@@ -605,7 +605,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-EmptyMugofDirebrew-281739"
  value: {
   dps: 1066.79943
-  tps: 1927.23797
+  tps: 1869.60626
   dtps: 1154.48777
   hps: 109.55015
  }
@@ -614,7 +614,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-EnchantBoots-Cat'sSwiftness-2939"
  value: {
   dps: 1029.86105
-  tps: 1871.86111
+  tps: 1815.89809
   dtps: 1135.20574
   hps: 112.81404
  }
@@ -623,7 +623,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-EnchantCloak-Subtlety-2621"
  value: {
   dps: 1028.80263
-  tps: 1832.64621
+  tps: 1777.85684
   dtps: 1171.90163
   hps: 113.17231
  }
@@ -632,7 +632,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-EnchantWeapon-Crusader-1900"
  value: {
   dps: 1023.3408
-  tps: 1863.00021
+  tps: 1807.29031
   dtps: 1213.69355
   hps: 109.84045
  }
@@ -641,7 +641,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-EnchantWeapon-Deathfrost-3273"
  value: {
   dps: 1022.58517
-  tps: 1859.82443
+  tps: 1804.20984
   dtps: 1163.16032
   hps: 109.62274
  }
@@ -650,7 +650,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-EnchantWeapon-Executioner-3225"
  value: {
   dps: 1032.89926
-  tps: 1878.61446
+  tps: 1822.43488
   dtps: 1212.17737
   hps: 109.4056
  }
@@ -659,7 +659,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-EnchantWeapon-Mongoose-2673"
  value: {
   dps: 1026.98501
-  tps: 1864.91108
+  tps: 1809.15853
   dtps: 1123.91772
   hps: 111.84008
  }
@@ -668,7 +668,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-EssenceoftheMartyr-29376"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -677,7 +677,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-EverbloomIdol-29390"
  value: {
   dps: 1004.506
-  tps: 1832.60218
+  tps: 1777.81831
   dtps: 1151.04449
   hps: 113.32842
  }
@@ -686,7 +686,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-EyeofMagtheridon-28789"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -695,7 +695,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-EyeofMoam-21473"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -704,7 +704,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-EyeoftheDead-23047"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -713,7 +713,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-EyeoftheNight-24116"
  value: {
   dps: 1008.87767
-  tps: 1837.0267
+  tps: 1782.10079
   dtps: 1185.5883
   hps: 111.196
  }
@@ -722,7 +722,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-FelSkin"
  value: {
   dps: 1003.63573
-  tps: 1800.84227
+  tps: 1747.00232
   dtps: 1554.597
   hps: 98.57211
  }
@@ -731,7 +731,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-FelsteelShieldSpike-2714"
  value: {
   dps: 1013.75028
-  tps: 1849.3491
+  tps: 1794.05013
   dtps: 1215.15228
   hps: 109.15874
  }
@@ -740,7 +740,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Figurine-CrimsonSerpent-35700"
  value: {
   dps: 1026.08568
-  tps: 1865.45246
+  tps: 1809.67808
   dtps: 1151.04449
   hps: 113.67297
  }
@@ -749,7 +749,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Figurine-DawnstoneCrab-24125"
  value: {
   dps: 1023.28043
-  tps: 1857.92044
+  tps: 1802.37589
   dtps: 1123.01851
   hps: 109.29806
  }
@@ -758,7 +758,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Figurine-EmpyreanTortoise-35693"
  value: {
   dps: 1021.36795
-  tps: 1854.42853
+  tps: 1798.98688
   dtps: 1118.27897
   hps: 109.60994
  }
@@ -767,7 +767,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Figurine-LivingRubySerpent-24126"
  value: {
   dps: 1026.95824
-  tps: 1866.61154
+  tps: 1810.80282
   dtps: 1151.04449
   hps: 112.07137
  }
@@ -776,7 +776,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Figurine-NightseyePanther-24128"
  value: {
   dps: 1042.76525
-  tps: 1890.7946
+  tps: 1834.25953
   dtps: 1149.43352
   hps: 110.19794
  }
@@ -785,7 +785,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Figurine-ShadowsongPanther-35702"
  value: {
   dps: 1054.36844
-  tps: 1908.26517
+  tps: 1851.20417
   dtps: 1149.439
   hps: 109.99846
  }
@@ -794,7 +794,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-FigurineoftheColossus-27529"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -803,7 +803,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-FrostscytheofLordAhune-278953"
  value: {
   dps: 1026.08568
-  tps: 1865.36838
+  tps: 1809.594
   dtps: 1151.33345
   hps: 116.92164
  }
@@ -812,7 +812,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Gladiator'sRefuge"
  value: {
   dps: 882.46023
-  tps: 1618.64867
+  tps: 1570.17968
   dtps: 1662.71965
   hps: 106.03994
  }
@@ -821,7 +821,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Gladiator'sSanctuary"
  value: {
   dps: 1041.2192
-  tps: 1855.72832
+  tps: 1800.2098
   dtps: 1304.0717
   hps: 119.27864
  }
@@ -830,7 +830,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Gladiator'sWildhide"
  value: {
   dps: 882.95054
-  tps: 1619.44223
+  tps: 1570.95117
   dtps: 1662.89315
   hps: 105.37994
  }
@@ -839,7 +839,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-GlowingCrystalInsignia-25619"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -848,7 +848,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-GlyphofDeflection-23040"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -857,7 +857,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-GnomereganAuto-Blocker600-29387"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -866,7 +866,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Gri'lek'sCharmofValor-19952"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -875,7 +875,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-HandofJustice-11815"
  value: {
   dps: 1043.57099
-  tps: 1893.11495
+  tps: 1836.50849
   dtps: 1149.18798
   hps: 109.04237
  }
@@ -884,7 +884,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Hazza'rah'sCharmofDestruction-19957"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -893,7 +893,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Hazza'rah'sCharmofHealing-19958"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -902,7 +902,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Hazza'rah'sCharmofMagic-19959"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -911,7 +911,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-HeartoftheScale-13164"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -920,7 +920,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Heartrazor-29962"
  value: {
   dps: 1026.92482
-  tps: 1864.03165
+  tps: 1808.30448
   dtps: 1118.16108
   hps: 116.70089
  }
@@ -929,7 +929,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-HeavenlyInspiration-30293"
  value: {
   dps: 1026.95824
-  tps: 1866.57607
+  tps: 1810.76735
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -938,7 +938,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-HexShrunkenHead-33829"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -947,7 +947,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-HibernationCrystal-20636"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -956,7 +956,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-HourglassoftheUnraveller-28034"
  value: {
   dps: 1039.0454
-  tps: 1886.51709
+  tps: 1830.11684
   dtps: 1151.41151
   hps: 109.97757
  }
@@ -965,7 +965,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-IconofUnyieldingCourage-28121"
  value: {
   dps: 1039.15702
-  tps: 1887.03314
+  tps: 1830.61152
   dtps: 1151.98992
   hps: 109.51358
  }
@@ -974,7 +974,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-IconoftheSilverCrescent-29370"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -983,7 +983,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-IdolofFeralShadows-28372"
  value: {
   dps: 1004.506
-  tps: 1832.60218
+  tps: 1777.81831
   dtps: 1151.04449
   hps: 113.32842
  }
@@ -992,7 +992,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-IdolofTerror-33509"
  value: {
   dps: 1015.91771
-  tps: 1845.35312
+  tps: 1790.19707
   dtps: 1048.57987
   hps: 114.09772
  }
@@ -1001,7 +1001,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-IdolofUrsoc-27744"
  value: {
   dps: 1024.92902
-  tps: 1848.17371
+  tps: 1792.92113
   dtps: 1151.04449
   hps: 113.32842
  }
@@ -1010,7 +1010,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-IdoloftheAvenger-31025"
  value: {
   dps: 1004.506
-  tps: 1832.60218
+  tps: 1777.81831
   dtps: 1151.04449
   hps: 113.32842
  }
@@ -1019,7 +1019,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-IdoloftheBeast-25667"
  value: {
   dps: 1004.506
-  tps: 1832.60218
+  tps: 1777.81831
   dtps: 1151.04449
   hps: 113.32842
  }
@@ -1028,7 +1028,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-IdoloftheMoon-23197"
  value: {
   dps: 1004.506
-  tps: 1832.60218
+  tps: 1777.81831
   dtps: 1151.04449
   hps: 113.32842
  }
@@ -1037,7 +1037,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-IdoloftheRavenGoddess-32387"
  value: {
   dps: 1004.506
-  tps: 1832.60218
+  tps: 1777.81831
   dtps: 1151.04449
   hps: 113.32842
  }
@@ -1046,7 +1046,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-IdoloftheWhiteStag-32257"
  value: {
   dps: 1024.51666
-  tps: 1862.39087
+  tps: 1806.71052
   dtps: 1151.03232
   hps: 113.79406
  }
@@ -1055,7 +1055,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-IdoloftheWild-28064"
  value: {
   dps: 1014.2329
-  tps: 1851.94898
+  tps: 1796.58276
   dtps: 1151.04449
   hps: 113.32842
  }
@@ -1064,7 +1064,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-ImbuedNetherweave"
  value: {
   dps: 944.19684
-  tps: 1740.12301
+  tps: 1688.07849
   dtps: 1699.91766
   hps: 101.14271
  }
@@ -1073,7 +1073,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-InfinityBlade-30312"
  value: {
   dps: 1045.66695
-  tps: 1897.25977
+  tps: 1840.53436
   dtps: 1151.39934
   hps: 116.47538
  }
@@ -1082,7 +1082,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-IvoryIdoloftheMoongoddess-27518"
  value: {
   dps: 1004.506
-  tps: 1832.60218
+  tps: 1777.81831
   dtps: 1151.04449
   hps: 113.32842
  }
@@ -1091,7 +1091,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-JomGabbar-23570"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1100,7 +1100,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-KissoftheSpider-22954"
  value: {
   dps: 1042.25673
-  tps: 1890.15934
+  tps: 1833.64685
   dtps: 1150.41087
   hps: 110.16396
  }
@@ -1109,7 +1109,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-LivingRootoftheWildheart-30664"
  value: {
   dps: 1031.5655
-  tps: 1873.64721
+  tps: 1817.62608
   dtps: 1115.76229
   hps: 108.49876
  }
@@ -1118,7 +1118,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Loatheb'sReflection-23042"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1150.79551
   hps: 109.32115
  }
@@ -1127,7 +1127,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-MadnessoftheBetrayer-32505"
  value: {
   dps: 1051.77501
-  tps: 1904.9691
+  tps: 1848.0073
   dtps: 1151.03232
   hps: 109.98812
  }
@@ -1136,7 +1136,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-MalorneHarness"
  value: {
   dps: 985.49757
-  tps: 1767.5346
+  tps: 1714.69302
   dtps: 1244.05163
   hps: 102.59844
  }
@@ -1145,7 +1145,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-MalorneRegalia"
  value: {
   dps: 879.85161
-  tps: 1617.17489
+  tps: 1568.75027
   dtps: 1848.20318
   hps: 94.50838
  }
@@ -1154,7 +1154,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Mana-EtchedRegalia"
  value: {
   dps: 880.2801
-  tps: 1615.10483
+  tps: 1566.74795
   dtps: 2161.23387
   hps: 94.7337
  }
@@ -1163,7 +1163,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-MarkoftheChampion-23206"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1172,7 +1172,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-MarkoftheChampion-23207"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1181,7 +1181,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-MasqueradeGown-28578"
  value: {
   dps: 999.09767
-  tps: 1825.83463
+  tps: 1771.23929
   dtps: 1312.20877
   hps: 107.35135
  }
@@ -1190,7 +1190,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-MementoofTyrande-32496"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1199,7 +1199,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-MindQuickeningGem-19339"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1208,7 +1208,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-MoongladeRaiment"
  value: {
   dps: 937.3201
-  tps: 1695.76611
+  tps: 1644.98229
   dtps: 1799.36056
   hps: 95.58151
  }
@@ -1217,7 +1217,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Moroes'LuckyPocketWatch-28528"
  value: {
   dps: 1024.28559
-  tps: 1856.7242
+  tps: 1801.21718
   dtps: 1062.82144
   hps: 108.38847
  }
@@ -1226,7 +1226,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-NatPagle'sBrokenReel-19947"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1235,7 +1235,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-NaturalAlignmentCrystal-19344"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1244,7 +1244,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-NetherweaveVestments"
  value: {
   dps: 896.21996
-  tps: 1643.01417
+  tps: 1593.8749
   dtps: 2119.57799
   hps: 94.89088
  }
@@ -1253,7 +1253,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-NordrassilHarness"
  value: {
   dps: 1003.95418
-  tps: 1786.74089
+  tps: 1733.27027
   dtps: 1239.55232
   hps: 105.99152
  }
@@ -1262,7 +1262,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-NordrassilRegalia"
  value: {
   dps: 880.8692
-  tps: 1615.98075
+  tps: 1567.59057
   dtps: 1803.48746
   hps: 95.67943
  }
@@ -1271,7 +1271,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Oathbound'sDragonhideBattlegear"
  value: {
   dps: 938.22891
-  tps: 1694.5698
+  tps: 1643.85171
   dtps: 1676.04857
   hps: 100.33448
  }
@@ -1280,7 +1280,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Oathbound'sKodohideBattlegear"
  value: {
   dps: 881.5456
-  tps: 1617.27081
+  tps: 1568.84649
   dtps: 1910.78675
   hps: 95.6122
  }
@@ -1289,7 +1289,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Oathbound'sWyrmhideBattlegear"
  value: {
   dps: 880.13767
-  tps: 1616.00928
+  tps: 1567.62341
   dtps: 1910.78401
   hps: 94.67449
  }
@@ -1298,7 +1298,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-OgreMauler'sBadge-25628"
  value: {
   dps: 1037.08213
-  tps: 1881.7998
+  tps: 1825.53525
   dtps: 1151.03232
   hps: 109.54557
  }
@@ -1307,7 +1307,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Oshu'gunRelic-25634"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1316,7 +1316,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-PendantofFrozenFlame-24092"
  value: {
   dps: 1008.39362
-  tps: 1836.24996
+  tps: 1781.34722
   dtps: 1180.9662
   hps: 116.04471
  }
@@ -1325,7 +1325,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-PendantofShadow'sEnd-24097"
  value: {
   dps: 1008.39362
-  tps: 1836.24996
+  tps: 1781.34722
   dtps: 1184.95398
   hps: 112.71156
  }
@@ -1334,7 +1334,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-PendantofThawing-24093"
  value: {
   dps: 1008.39362
-  tps: 1836.24996
+  tps: 1781.34722
   dtps: 1184.95398
   hps: 112.71156
  }
@@ -1343,7 +1343,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-PendantofWithering-24095"
  value: {
   dps: 1008.39362
-  tps: 1836.24996
+  tps: 1781.34722
   dtps: 1184.95398
   hps: 112.71156
  }
@@ -1352,7 +1352,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-PendantoftheNullRune-24098"
  value: {
   dps: 1008.39362
-  tps: 1836.24996
+  tps: 1781.34722
   dtps: 1184.95398
   hps: 112.71156
  }
@@ -1361,7 +1361,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-PendantoftheVioletEye-28727"
  value: {
   dps: 1026.95824
-  tps: 1866.58273
+  tps: 1810.77401
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1370,7 +1370,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-PrimalIntent"
  value: {
   dps: 1038.06238
-  tps: 1874.17776
+  tps: 1818.13309
   dtps: 1243.54775
   hps: 107.07474
  }
@@ -1379,7 +1379,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-PrimalMooncloth"
  value: {
   dps: 964.92145
-  tps: 1775.13047
+  tps: 1722.03264
   dtps: 1584.51012
   hps: 96.42184
  }
@@ -1388,7 +1388,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Prismcharm-15867"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1397,7 +1397,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-PrismofInnerCalm-30621"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1406,7 +1406,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Quagmirran'sEye-27683"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1415,7 +1415,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-RaggedJohn'sNeverendingCup-15873"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1424,7 +1424,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-RegalProtectorate-28042"
  value: {
   dps: 1023.66317
-  tps: 1859.11226
+  tps: 1803.53163
   dtps: 1125.22237
   hps: 108.86375
  }
@@ -1433,7 +1433,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-RobeoftheElderScribes-28602"
  value: {
   dps: 999.09767
-  tps: 1825.72909
+  tps: 1771.13376
   dtps: 1312.49772
   hps: 106.78335
  }
@@ -1442,7 +1442,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-RodoftheSunKing-29996"
  value: {
   dps: 1037.3662
-  tps: 1881.91445
+  tps: 1825.64622
   dtps: 1151.03232
   hps: 113.33628
  }
@@ -1451,7 +1451,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-RuneofForce-25994"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 111.82582
  }
@@ -1460,7 +1460,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-ScarabofDisplacement-30629"
  value: {
   dps: 1017.61713
-  tps: 1845.45283
+  tps: 1790.28352
   dtps: 1110.93215
   hps: 109.12303
  }
@@ -1469,7 +1469,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-ScaraboftheInfiniteCycle-28190"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1478,7 +1478,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-ScrollsofBlindingLight-19343"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1487,7 +1487,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Scryer'sBloodgem-29132"
  value: {
   dps: 1027.28533
-  tps: 1867.14984
+  tps: 1811.32611
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1496,7 +1496,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-SextantofUnstableCurrents-30626"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.33345
   hps: 109.32115
  }
@@ -1505,7 +1505,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Shadow'sEmbrace"
  value: {
   dps: 954.68553
-  tps: 1759.32412
+  tps: 1706.7102
   dtps: 1621.21266
   hps: 102.79126
  }
@@ -1514,7 +1514,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-ShadowmoonInsignia-32501"
  value: {
   dps: 1024.8004
-  tps: 1858.75933
+  tps: 1803.18993
   dtps: 1076.47752
   hps: 111.37927
  }
@@ -1523,7 +1523,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-ShardofContempt-34472"
  value: {
   dps: 1110.77051
-  tps: 2009.94962
+  tps: 1949.84513
   dtps: 1133.51954
   hps: 111.01998
  }
@@ -1532,7 +1532,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Shiffar'sNexus-Horn-28418"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.33345
   hps: 109.32115
  }
@@ -1541,7 +1541,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-ShiftingNaaruSliver-34429"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1550,7 +1550,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Slayer'sCrest-23041"
  value: {
   dps: 1054.03404
-  tps: 1907.57363
+  tps: 1850.53364
   dtps: 1151.98992
   hps: 109.53133
  }
@@ -1559,7 +1559,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-SoulclothEmbrace"
  value: {
   dps: 957.67416
-  tps: 1729.77239
+  tps: 1678.04464
   dtps: 1639.25028
   hps: 103.64514
  }
@@ -1568,7 +1568,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-SpellstrikeInfusion"
  value: {
   dps: 953.67644
-  tps: 1758.1979
+  tps: 1705.62539
   dtps: 1520.73123
   hps: 102.89776
  }
@@ -1577,7 +1577,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-SpyglassoftheHiddenFleet-30620"
  value: {
   dps: 1029.32834
-  tps: 1871.8287
+  tps: 1815.86535
   dtps: 1151.03483
   hps: 127.32986
  }
@@ -1586,7 +1586,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-StabilitzedEterniumScope-2724"
  value: {
   dps: 1026.08568
-  tps: 1865.50904
+  tps: 1809.73466
   dtps: 1151.04449
   hps: 113.32842
  }
@@ -1595,7 +1595,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-StaffofNaturalFury-31334"
  value: {
   dps: 1181.90784
-  tps: 2098.7382
+  tps: 2035.92829
   dtps: 1104.60012
   hps: 115.74726
  }
@@ -1604,7 +1604,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-StaffoftheQirajiProphets-21128"
  value: {
   dps: 1026.08568
-  tps: 1865.43022
+  tps: 1809.65584
   dtps: 1150.84243
   hps: 115.10042
  }
@@ -1613,7 +1613,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Starkiller'sBauble-30340"
  value: {
   dps: 1027.2183
-  tps: 1867.04763
+  tps: 1811.22697
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1622,7 +1622,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-StarofSha'naar-25995"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 111.82582
  }
@@ -1631,7 +1631,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-SteelyNaaruSliver-34428"
  value: {
   dps: 1105.77026
-  tps: 2005.06546
+  tps: 1945.11195
   dtps: 1130.13723
   hps: 111.17052
  }
@@ -1640,7 +1640,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-StrengthoftheClefthoof"
  value: {
   dps: 943.9496
-  tps: 1741.29631
+  tps: 1689.22814
   dtps: 1391.86241
   hps: 102.245
  }
@@ -1649,7 +1649,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-SwiftWindfireDiamond"
  value: {
   dps: 1018.17344
-  tps: 1854.44099
+  tps: 1798.995
   dtps: 1171.81629
   hps: 113.85247
  }
@@ -1658,7 +1658,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-SyphonoftheNathrezim-32262"
  value: {
   dps: 1036.58353
-  tps: 1881.23288
+  tps: 1824.98538
   dtps: 1151.03232
   hps: 113.56169
  }
@@ -1667,7 +1667,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-TalismanofAscendance-22678"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1676,7 +1676,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-TalismanofEphemeralPower-18820"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1685,7 +1685,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-TerokkarTabletofPrecision-25937"
  value: {
   dps: 1032.69515
-  tps: 1875.61181
+  tps: 1819.53357
   dtps: 1151.03232
   hps: 109.76147
  }
@@ -1694,7 +1694,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-TerokkarTabletofVim-25936"
  value: {
   dps: 1027.16468
-  tps: 1866.96586
+  tps: 1811.14766
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1703,7 +1703,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-TheBladefist-29348"
  value: {
   dps: 832.14524
-  tps: 1574.14151
+  tps: 1527.12044
   dtps: 1237.86219
   hps: 104.2815
  }
@@ -1712,7 +1712,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-TheLightningCapacitor-28785"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1721,7 +1721,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-TheLionHornofStormwind-14557"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1150.9801
   hps: 109.32115
  }
@@ -1730,7 +1730,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-TheNightBlade-31331"
  value: {
   dps: 1026.08568
-  tps: 1865.50904
+  tps: 1809.73466
   dtps: 1151.04449
   hps: 113.32842
  }
@@ -1739,7 +1739,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-TheRestrainedEssenceofSapphiron-23046"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1748,7 +1748,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-TheSkullofGul'dan-32483"
  value: {
   dps: 1027.2183
-  tps: 1867.04763
+  tps: 1811.22697
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1757,7 +1757,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-ThickDraenicArmor"
  value: {
   dps: 983.93387
-  tps: 1771.08803
+  tps: 1718.14133
   dtps: 1617.28645
   hps: 102.57516
  }
@@ -1766,7 +1766,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-ThunderheartHarness"
  value: {
   dps: 1084.35659
-  tps: 1973.31946
+  tps: 1914.24927
   dtps: 1069.22995
   hps: 111.27794
  }
@@ -1775,7 +1775,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-ThunderheartRegalia"
  value: {
   dps: 846.66453
-  tps: 1568.83416
+  tps: 1521.83745
   dtps: 1947.64215
   hps: 87.04679
  }
@@ -1784,7 +1784,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Timbal'sFocusingCrystal-34470"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1793,7 +1793,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-TomeofDiabolicRemedy-33828"
  value: {
   dps: 1026.95824
-  tps: 1866.52037
+  tps: 1810.71166
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1802,7 +1802,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-TsunamiTalisman-30627"
  value: {
   dps: 1042.88398
-  tps: 1892.33146
+  tps: 1835.75758
   dtps: 1151.37725
   hps: 110.42838
  }
@@ -1811,7 +1811,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-UnitingCharm-25633"
  value: {
   dps: 1037.08213
-  tps: 1881.7998
+  tps: 1825.53525
   dtps: 1151.03232
   hps: 109.54557
  }
@@ -1820,7 +1820,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-VengeanceoftheIllidari-28040"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.33345
   hps: 109.32115
  }
@@ -1829,7 +1829,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Warp-ScarabBrooch-27828"
  value: {
   dps: 1026.95824
-  tps: 1866.55371
+  tps: 1810.74499
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1838,7 +1838,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-WastewalkerArmor"
  value: {
   dps: 959.779
-  tps: 1730.41226
+  tps: 1678.63241
   dtps: 1691.90338
   hps: 101.30912
  }
@@ -1847,7 +1847,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-WhitemendWisdom"
  value: {
   dps: 953.00582
-  tps: 1756.9939
+  tps: 1704.45218
   dtps: 1520.46613
   hps: 103.56199
  }
@@ -1856,7 +1856,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-WindhawkArmor"
  value: {
   dps: 972.73002
-  tps: 1785.19042
+  tps: 1731.79611
   dtps: 1370.20781
   hps: 102.57462
  }
@@ -1865,7 +1865,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-WolfsheadHelm-8345"
  value: {
   dps: 977.23772
-  tps: 1789.74381
+  tps: 1736.23653
   dtps: 1303.77398
   hps: 108.51209
  }
@@ -1874,7 +1874,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-WorldBreaker-30090"
  value: {
   dps: 1050.30046
-  tps: 1901.71213
+  tps: 1844.84818
   dtps: 1151.03232
   hps: 118.09875
  }
@@ -1883,7 +1883,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-WrathofCenarius-21190"
  value: {
   dps: 1022.30887
-  tps: 1854.81213
+  tps: 1799.35725
   dtps: 1214.77976
   hps: 111.36173
  }
@@ -1892,7 +1892,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-WrathofSpellfire"
  value: {
   dps: 962.56381
-  tps: 1737.99325
+  tps: 1686.02055
   dtps: 1590.7781
   hps: 99.26268
  }
@@ -1901,7 +1901,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Wushoolay'sCharmofNature-19955"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1910,7 +1910,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-Xi'ri'sGift-29179"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.33345
   hps: 109.32115
  }
@@ -1919,7 +1919,7 @@ dps_results: {
  key: "TestFeralBear-AllItems-ZandalarianHeroBadge-19948"
  value: {
   dps: 1026.95824
-  tps: 1866.65106
+  tps: 1810.84234
   dtps: 1151.04449
   hps: 109.32115
  }
@@ -1928,7 +1928,7 @@ dps_results: {
  key: "TestFeralBear-Average-Default"
  value: {
   dps: 1027.71791
-  tps: 1863.96692
+  tps: 1808.23255
   dtps: 1122.26598
   hps: 112.82496
  }
@@ -1937,7 +1937,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p1-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2202.67948
-  tps: 4193.50833
+  tps: 4080.68202
   dtps: 20580.01208
   hps: 135.54718
  }
@@ -1946,7 +1946,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p1-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1202.79163
-  tps: 2166.11185
+  tps: 2101.35088
   dtps: 1076.38152
   hps: 119.37863
  }
@@ -1955,7 +1955,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p1-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1232.89366
-  tps: 2242.43885
+  tps: 2175.47517
   dtps: 1092.37311
   hps: 146.19316
  }
@@ -1964,7 +1964,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p1-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 622.32951
-  tps: 1496.19159
+  tps: 1457.77278
   dtps: 41622.17289
   hps: 82.08729
  }
@@ -1973,7 +1973,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p1-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 503.79261
-  tps: 1091.15973
+  tps: 1058.57079
   dtps: 2079.63172
   hps: 71.26108
  }
@@ -1982,7 +1982,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p1-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 477.46526
-  tps: 1056.7173
+  tps: 1025.21277
   dtps: 2082.79095
   hps: 97.66164
  }
@@ -1991,7 +1991,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p1-DemoRoar-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2198.08125
-  tps: 4184.80974
+  tps: 4072.20368
   dtps: 20580.01208
   hps: 13.88889
  }
@@ -2000,7 +2000,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p1-DemoRoar-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1201.58309
-  tps: 2162.36688
+  tps: 2097.71759
   dtps: 1076.38152
   hps: 13.17759
  }
@@ -2009,7 +2009,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p1-DemoRoar-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1228.81027
-  tps: 2229.93653
+  tps: 2163.33696
   dtps: 1092.37311
   hps: 39.53278
  }
@@ -2018,7 +2018,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p1-DemoRoar-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 621.91747
-  tps: 1489.33536
+  tps: 1450.95737
   dtps: 40532.45468
   hps: 13.88889
  }
@@ -2027,7 +2027,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p1-DemoRoar-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 504.80338
-  tps: 1090.93757
+  tps: 1058.34752
   dtps: 2021.30764
   hps: 13.41829
  }
@@ -2036,7 +2036,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p1-DemoRoar-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 477.18877
-  tps: 1053.26078
+  tps: 1021.83483
   dtps: 2027.40201
   hps: 40.25487
  }
@@ -2045,7 +2045,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_balanced-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2332.5305
-  tps: 4411.87781
+  tps: 4292.63846
   dtps: 17249.23284
   hps: 134.25156
  }
@@ -2054,7 +2054,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_balanced-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1348.98044
-  tps: 2381.84356
+  tps: 2310.59459
   dtps: 874.80362
   hps: 122.48409
  }
@@ -2063,7 +2063,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_balanced-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1402.78341
-  tps: 2494.3236
+  tps: 2419.78334
   dtps: 858.72804
   hps: 152.08906
  }
@@ -2072,7 +2072,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_balanced-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 721.60217
-  tps: 1663.8568
+  tps: 1620.77968
   dtps: 37638.03415
   hps: 82.63591
  }
@@ -2081,7 +2081,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_balanced-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 569.00845
-  tps: 1180.83016
+  tps: 1145.54497
   dtps: 1847.64427
   hps: 73.91309
  }
@@ -2090,7 +2090,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_balanced-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 533.84606
-  tps: 1133.74816
+  tps: 1099.92069
   dtps: 1900.4331
   hps: 99.63421
  }
@@ -2099,7 +2099,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_balanced-DemoRoar-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2340.40172
-  tps: 4424.7847
+  tps: 4305.1677
   dtps: 17249.23284
   hps: 13.88889
  }
@@ -2108,7 +2108,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_balanced-DemoRoar-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1354.44013
-  tps: 2391.26301
+  tps: 2319.72964
   dtps: 877.1237
   hps: 13.25564
  }
@@ -2117,7 +2117,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_balanced-DemoRoar-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1391.33764
-  tps: 2474.08285
+  tps: 2400.13679
   dtps: 866.01485
   hps: 39.76691
  }
@@ -2126,7 +2126,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_balanced-DemoRoar-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 717.7764
-  tps: 1650.42474
+  tps: 1607.57667
   dtps: 36620.38025
   hps: 13.88889
  }
@@ -2135,7 +2135,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_balanced-DemoRoar-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 568.42051
-  tps: 1177.10665
+  tps: 1141.92389
   dtps: 1795.63386
   hps: 13.13795
  }
@@ -2144,7 +2144,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_balanced-DemoRoar-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 536.58818
-  tps: 1133.81575
+  tps: 1099.96198
   dtps: 1848.79701
   hps: 39.41385
  }
@@ -2153,7 +2153,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_hydross_frost-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2026.44766
-  tps: 3739.08143
+  tps: 3636.59937
   dtps: 43556.71397
   hps: 106.42502
  }
@@ -2162,7 +2162,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_hydross_frost-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1047.1353
-  tps: 1900.79571
+  tps: 1843.91812
   dtps: 2168.67693
   hps: 92.68597
  }
@@ -2171,7 +2171,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_hydross_frost-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1095.45493
-  tps: 2009.46298
+  tps: 1949.40471
   dtps: 2305.92419
   hps: 121.47192
  }
@@ -2180,7 +2180,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_hydross_frost-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 506.41749
-  tps: 1218.98135
+  tps: 1186.71017
   dtps: 84997.89809
   hps: 58.40564
  }
@@ -2189,7 +2189,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_hydross_frost-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 421.67876
-  tps: 954.43309
+  tps: 925.87803
   dtps: 4253.75668
   hps: 51.55607
  }
@@ -2198,7 +2198,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_hydross_frost-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 404.5392
-  tps: 941.17087
+  tps: 913.05698
   dtps: 4258.7762
   hps: 78.8694
  }
@@ -2207,7 +2207,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_hydross_frost-DemoRoar-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2028.11662
-  tps: 3739.05292
+  tps: 3636.5184
   dtps: 43556.71397
   hps: 13.88889
  }
@@ -2216,7 +2216,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_hydross_frost-DemoRoar-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1047.34873
-  tps: 1899.97228
+  tps: 1843.11667
   dtps: 2168.67693
   hps: 13.64166
  }
@@ -2225,7 +2225,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_hydross_frost-DemoRoar-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1086.0908
-  tps: 1992.61346
+  tps: 1933.04563
   dtps: 2305.92419
   hps: 40.92497
  }
@@ -2234,7 +2234,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_hydross_frost-DemoRoar-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 505.87413
-  tps: 1211.20837
+  tps: 1178.97885
   dtps: 82809.31914
   hps: 13.88889
  }
@@ -2243,7 +2243,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_hydross_frost-DemoRoar-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 420.7316
-  tps: 952.71786
+  tps: 924.20565
   dtps: 4135.00786
   hps: 13.73611
  }
@@ -2252,7 +2252,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_hydross_frost-DemoRoar-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 403.0422
-  tps: 936.15518
+  tps: 908.16531
   dtps: 4147.51155
   hps: 41.20833
  }
@@ -2261,7 +2261,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_hydross_nature-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2026.63144
-  tps: 3720.08231
+  tps: 3617.63251
   dtps: 47850.04165
   hps: 116.84971
  }
@@ -2270,7 +2270,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_hydross_nature-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1019.98596
-  tps: 1860.39834
+  tps: 1804.71871
   dtps: 2349.60787
   hps: 102.41651
  }
@@ -2279,7 +2279,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_hydross_nature-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1063.33084
-  tps: 1963.63689
+  tps: 1904.94009
   dtps: 2476.07191
   hps: 131.34972
  }
@@ -2288,7 +2288,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_hydross_nature-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 493.18756
-  tps: 1186.53914
+  tps: 1154.89331
   dtps: 90546.61277
   hps: 65.12451
  }
@@ -2297,7 +2297,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_hydross_nature-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 412.63729
-  tps: 942.47105
+  tps: 914.26434
   dtps: 4494.77175
   hps: 57.12462
  }
@@ -2306,7 +2306,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_hydross_nature-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 396.42967
-  tps: 931.19304
+  tps: 903.36444
   dtps: 4549.48701
   hps: 84.44453
  }
@@ -2315,7 +2315,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_hydross_nature-DemoRoar-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2027.8711
-  tps: 3719.3853
+  tps: 3616.90937
   dtps: 47850.04165
   hps: 13.88889
  }
@@ -2324,7 +2324,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_hydross_nature-DemoRoar-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1016.09288
-  tps: 1852.0577
+  tps: 1796.62476
   dtps: 2349.60787
   hps: 13.46543
  }
@@ -2333,7 +2333,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_hydross_nature-DemoRoar-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1054.5686
-  tps: 1946.84557
+  tps: 1888.63636
   dtps: 2476.07191
   hps: 40.3963
  }
@@ -2342,7 +2342,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_hydross_nature-DemoRoar-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 493.15491
-  tps: 1180.58253
+  tps: 1148.9446
   dtps: 88214.22423
   hps: 13.88889
  }
@@ -2351,7 +2351,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_hydross_nature-DemoRoar-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 412.36769
-  tps: 942.01681
+  tps: 913.81562
   dtps: 4369.39448
   hps: 13.79167
  }
@@ -2360,7 +2360,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_hydross_nature-DemoRoar-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 395.92855
-  tps: 929.2393
+  tps: 901.44443
   dtps: 4431.15482
   hps: 41.375
  }
@@ -2369,7 +2369,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_offensive-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2425.63893
-  tps: 4544.71667
+  tps: 4421.33935
   dtps: 21924.09126
   hps: 133.41551
  }
@@ -2378,7 +2378,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_offensive-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1413.5084
-  tps: 2498.32414
+  tps: 2423.56361
   dtps: 1144.66656
   hps: 119.13459
  }
@@ -2387,7 +2387,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_offensive-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1482.28158
-  tps: 2637.44497
+  tps: 2558.58684
   dtps: 1142.52816
   hps: 148.92711
  }
@@ -2396,7 +2396,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_offensive-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 753.7166
-  tps: 1709.88282
+  tps: 1665.32865
   dtps: 46141.67074
   hps: 82.87202
  }
@@ -2405,7 +2405,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_offensive-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 597.81931
-  tps: 1238.26179
+  tps: 1201.24136
   dtps: 2267.88035
   hps: 73.80117
  }
@@ -2414,7 +2414,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_offensive-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 576.52068
-  tps: 1219.03494
+  tps: 1182.63443
   dtps: 2304.28369
   hps: 99.29052
  }
@@ -2423,7 +2423,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_offensive-DemoRoar-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2423.26916
-  tps: 4542.98987
+  tps: 4419.66622
   dtps: 21924.09126
   hps: 13.88889
  }
@@ -2432,7 +2432,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_offensive-DemoRoar-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1405.53867
-  tps: 2480.75897
+  tps: 2406.52713
   dtps: 1144.66656
   hps: 13.18213
  }
@@ -2441,7 +2441,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_offensive-DemoRoar-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1479.32456
-  tps: 2628.62819
+  tps: 2550.03034
   dtps: 1142.52816
   hps: 39.5464
  }
@@ -2450,7 +2450,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_offensive-DemoRoar-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 756.83775
-  tps: 1708.87901
+  tps: 1664.17195
   dtps: 44899.20453
   hps: 13.88889
  }
@@ -2459,7 +2459,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_offensive-DemoRoar-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 598.69947
-  tps: 1237.93794
+  tps: 1200.91869
   dtps: 2204.45892
   hps: 13.29912
  }
@@ -2468,7 +2468,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_offensive-DemoRoar-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 578.5853
-  tps: 1220.67306
+  tps: 1184.20004
   dtps: 2243.49857
   hps: 39.89737
  }
@@ -2477,7 +2477,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_survival-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2185.83022
-  tps: 4110.97462
+  tps: 3998.91778
   dtps: 16169.446
   hps: 145.43324
  }
@@ -2486,7 +2486,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_survival-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1225.47582
-  tps: 2176.80025
+  tps: 2111.66917
   dtps: 851.38405
   hps: 126.11819
  }
@@ -2495,7 +2495,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_survival-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1262.82745
-  tps: 2263.5531
+  tps: 2195.90326
   dtps: 873.85993
   hps: 152.32782
  }
@@ -2504,7 +2504,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_survival-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 634.08152
-  tps: 1471.14322
+  tps: 1432.35128
   dtps: 34132.58149
   hps: 89.0756
  }
@@ -2513,7 +2513,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_survival-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 511.36962
-  tps: 1086.4759
+  tps: 1053.98373
   dtps: 1688.29658
   hps: 77.02591
  }
@@ -2522,7 +2522,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_survival-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 483.72081
-  tps: 1052.64735
+  tps: 1021.22068
   dtps: 1698.81969
   hps: 104.04386
  }
@@ -2531,7 +2531,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_survival-DemoRoar-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2181.06231
-  tps: 4101.34586
+  tps: 3989.54481
   dtps: 16169.446
   hps: 13.88889
  }
@@ -2540,7 +2540,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_survival-DemoRoar-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1228.53826
-  tps: 2183.31861
+  tps: 2117.99134
   dtps: 848.77681
   hps: 12.98604
  }
@@ -2549,7 +2549,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_survival-DemoRoar-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1264.12321
-  tps: 2267.9625
+  tps: 2200.16836
   dtps: 877.73636
   hps: 38.95811
  }
@@ -2558,7 +2558,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_survival-DemoRoar-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 633.47284
-  tps: 1462.71033
+  tps: 1423.99246
   dtps: 33235.87422
   hps: 13.88889
  }
@@ -2567,7 +2567,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_survival-DemoRoar-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 512.10887
-  tps: 1086.57097
+  tps: 1054.06779
   dtps: 1639.97636
   hps: 13.11025
  }
@@ -2576,7 +2576,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_survival-DemoRoar-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 487.29528
-  tps: 1055.63531
+  tps: 1024.09612
   dtps: 1650.5902
   hps: 39.33074
  }
@@ -2585,7 +2585,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_warden-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2364.71735
-  tps: 4366.36592
+  tps: 4248.23722
   dtps: 22535.09833
   hps: 119.74829
  }
@@ -2594,7 +2594,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_warden-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1356.22974
-  tps: 2355.12702
+  tps: 2284.67064
   dtps: 1180.84268
   hps: 108.75972
  }
@@ -2603,7 +2603,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_warden-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1414.06959
-  tps: 2471.07953
+  tps: 2397.2214
   dtps: 1174.89023
   hps: 137.69903
  }
@@ -2612,7 +2612,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_warden-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 723.35572
-  tps: 1627.8482
+  tps: 1585.7123
   dtps: 47602.93423
   hps: 72.65167
  }
@@ -2621,7 +2621,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_warden-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 577.25085
-  tps: 1175.76924
+  tps: 1140.63292
   dtps: 2345.11427
   hps: 64.92739
  }
@@ -2630,7 +2630,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_warden-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 555.12016
-  tps: 1153.70621
+  tps: 1119.27149
   dtps: 2384.30099
   hps: 91.23596
  }
@@ -2639,7 +2639,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_warden-DemoRoar-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2364.81215
-  tps: 4365.46539
+  tps: 4247.38597
   dtps: 22535.09833
   hps: 13.88889
  }
@@ -2648,7 +2648,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_warden-DemoRoar-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1351.51665
-  tps: 2348.06316
+  tps: 2277.81881
   dtps: 1180.84268
   hps: 13.0342
  }
@@ -2657,7 +2657,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_warden-DemoRoar-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1396.56001
-  tps: 2437.10255
+  tps: 2364.25686
   dtps: 1174.89023
   hps: 39.10261
  }
@@ -2666,7 +2666,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_warden-DemoRoar-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 721.34227
-  tps: 1618.16374
+  tps: 1576.15212
   dtps: 46336.93494
   hps: 13.88889
  }
@@ -2675,7 +2675,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_warden-DemoRoar-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 577.07503
-  tps: 1174.5135
+  tps: 1139.40716
   dtps: 2279.63449
   hps: 13.48771
  }
@@ -2684,7 +2684,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p2_warden-DemoRoar-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 552.88235
-  tps: 1145.22406
+  tps: 1111.02032
   dtps: 2321.72005
   hps: 40.46313
  }
@@ -2693,7 +2693,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p3-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2305.01371
-  tps: 4411.7502
+  tps: 4291.54773
   dtps: 11851.66364
   hps: 150.48618
  }
@@ -2702,7 +2702,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p3-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1328.7632
-  tps: 2412.9358
+  tps: 2340.72723
   dtps: 613.16515
   hps: 132.82499
  }
@@ -2711,7 +2711,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p3-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1369.79545
-  tps: 2512.93407
+  tps: 2437.80121
   dtps: 609.72454
   hps: 157.73862
  }
@@ -2720,7 +2720,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p3-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 696.25704
-  tps: 1625.21195
+  tps: 1582.44471
   dtps: 28153.34479
   hps: 94.21567
  }
@@ -2729,7 +2729,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p3-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 547.82142
-  tps: 1163.29025
+  tps: 1128.51013
   dtps: 1408.26526
   hps: 82.19156
  }
@@ -2738,7 +2738,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p3-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 514.85645
-  tps: 1128.23397
+  tps: 1094.54967
   dtps: 1446.06911
   hps: 109.2336
  }
@@ -2747,7 +2747,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p3-DemoRoar-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2296.63481
-  tps: 4394.43928
+  tps: 4274.80034
   dtps: 11851.66364
   hps: 13.88889
  }
@@ -2756,7 +2756,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p3-DemoRoar-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1323.33669
-  tps: 2397.16868
+  tps: 2325.4341
   dtps: 602.11292
   hps: 12.87046
  }
@@ -2765,7 +2765,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p3-DemoRoar-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1353.08505
-  tps: 2467.8207
+  tps: 2394.03509
   dtps: 593.90404
   hps: 36.55029
  }
@@ -2774,7 +2774,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p3-DemoRoar-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 697.09534
-  tps: 1618.04734
+  tps: 1575.29341
   dtps: 27413.53514
   hps: 13.88889
  }
@@ -2783,7 +2783,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p3-DemoRoar-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 544.93362
-  tps: 1153.86426
+  tps: 1119.3587
   dtps: 1371.41393
   hps: 12.61976
  }
@@ -2792,7 +2792,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p3-DemoRoar-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 512.74737
-  tps: 1115.19786
+  tps: 1081.88401
   dtps: 1412.11643
   hps: 37.85929
  }
@@ -2801,7 +2801,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p4-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2366.59062
-  tps: 4521.07001
+  tps: 4397.79812
   dtps: 13601.28142
   hps: 151.24451
  }
@@ -2810,7 +2810,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p4-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1373.35434
-  tps: 2497.11911
+  tps: 2422.38337
   dtps: 696.64271
   hps: 133.37414
  }
@@ -2819,7 +2819,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p4-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1422.86899
-  tps: 2610.88944
+  tps: 2532.81566
   dtps: 710.56919
   hps: 158.50903
  }
@@ -2828,7 +2828,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p4-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 719.51484
-  tps: 1667.41951
+  tps: 1623.50555
   dtps: 31341.05883
   hps: 95.96004
  }
@@ -2837,7 +2837,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p4-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 564.80814
-  tps: 1201.74056
+  tps: 1165.80731
   dtps: 1572.91579
   hps: 84.77713
  }
@@ -2846,7 +2846,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p4-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 529.93215
-  tps: 1160.52046
+  tps: 1125.86645
   dtps: 1654.2675
   hps: 111.35318
  }
@@ -2855,7 +2855,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p4-DemoRoar-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2363.41731
-  tps: 4510.30878
+  tps: 4387.44333
   dtps: 13601.28142
   hps: 13.88889
  }
@@ -2864,7 +2864,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p4-DemoRoar-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1372.80988
-  tps: 2492.29849
+  tps: 2417.70788
   dtps: 696.64271
   hps: 13.17231
  }
@@ -2873,7 +2873,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p4-DemoRoar-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1413.31558
-  tps: 2580.64247
+  tps: 2503.47406
   dtps: 710.56919
   hps: 36.03891
  }
@@ -2882,7 +2882,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p4-DemoRoar-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 718.65083
-  tps: 1660.50118
+  tps: 1616.65917
   dtps: 30512.35193
   hps: 13.88889
  }
@@ -2891,7 +2891,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p4-DemoRoar-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 564.27505
-  tps: 1202.86447
+  tps: 1166.8892
   dtps: 1528.43996
   hps: 12.71636
  }
@@ -2900,7 +2900,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p4-DemoRoar-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 531.09978
-  tps: 1161.13739
+  tps: 1126.44053
   dtps: 1608.62656
   hps: 38.14909
  }
@@ -2909,7 +2909,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p5-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2283.80186
-  tps: 4402.84008
+  tps: 4283.31174
   dtps: 13251.75881
   hps: 186.24996
  }
@@ -2918,7 +2918,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p5-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1331.4819
-  tps: 2430.61153
+  tps: 2357.87809
   dtps: 687.64576
   hps: 163.48387
  }
@@ -2927,7 +2927,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p5-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1393.01207
-  tps: 2561.18391
+  tps: 2484.61144
   dtps: 702.99095
   hps: 188.33111
  }
@@ -2936,7 +2936,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p5-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 699.41711
-  tps: 1653.35489
+  tps: 1610.24304
   dtps: 30090.42173
   hps: 125.72369
  }
@@ -2945,7 +2945,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p5-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 556.08281
-  tps: 1193.72597
+  tps: 1158.04181
   dtps: 1493.78035
   hps: 108.81169
  }
@@ -2954,7 +2954,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p5-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 532.66079
-  tps: 1172.56636
+  tps: 1137.56519
   dtps: 1531.06838
   hps: 135.04134
  }
@@ -2963,7 +2963,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p5-DemoRoar-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2277.48298
-  tps: 4389.45319
+  tps: 4270.3364
   dtps: 13251.75881
   hps: 13.88889
  }
@@ -2972,7 +2972,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p5-DemoRoar-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1337.64757
-  tps: 2445.9077
+  tps: 2372.71445
   dtps: 694.94206
   hps: 12.80312
  }
@@ -2981,7 +2981,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p5-DemoRoar-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1401.42455
-  tps: 2573.85801
+  tps: 2496.89876
   dtps: 698.69408
   hps: 36.03311
  }
@@ -2990,7 +2990,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p5-DemoRoar-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 697.49696
-  tps: 1642.38802
+  tps: 1599.37467
   dtps: 29294.41717
   hps: 13.88889
  }
@@ -2999,7 +2999,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p5-DemoRoar-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 554.6965
-  tps: 1191.17386
+  tps: 1155.55912
   dtps: 1451.57423
   hps: 12.79561
  }
@@ -3008,7 +3008,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-p5-DemoRoar-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 529.85768
-  tps: 1165.05957
+  tps: 1130.25938
   dtps: 1481.45245
   hps: 38.38682
  }
@@ -3017,7 +3017,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-preraid-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2126.50231
-  tps: 4030.5842
+  tps: 3920.80368
   dtps: 27538.30778
   hps: 133.58791
  }
@@ -3026,7 +3026,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-preraid-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1147.9602
-  tps: 2097.30639
+  tps: 2034.55538
   dtps: 1426.66232
   hps: 118.09775
  }
@@ -3035,7 +3035,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-preraid-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1195.86375
-  tps: 2208.3996
+  tps: 2142.39916
   dtps: 1508.25121
   hps: 148.7135
  }
@@ -3044,7 +3044,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-preraid-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 579.94944
-  tps: 1393.63259
+  tps: 1356.86522
   dtps: 55559.9786
   hps: 81.25676
  }
@@ -3053,7 +3053,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-preraid-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 465.03121
-  tps: 1044.68031
+  tps: 1013.4253
   dtps: 2797.68888
   hps: 69.07747
  }
@@ -3062,7 +3062,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-preraid-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 441.40089
-  tps: 1022.45574
+  tps: 991.91088
   dtps: 2793.05632
   hps: 94.19907
  }
@@ -3071,7 +3071,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-preraid-DemoRoar-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2127.80154
-  tps: 4029.90805
+  tps: 3920.03909
   dtps: 27538.30778
   hps: 13.88889
  }
@@ -3080,7 +3080,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-preraid-DemoRoar-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1150.7585
-  tps: 2103.24741
+  tps: 2040.31596
   dtps: 1426.66232
   hps: 13.57883
  }
@@ -3089,7 +3089,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-preraid-DemoRoar-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1196.91368
-  tps: 2208.5072
+  tps: 2142.48765
   dtps: 1508.25121
   hps: 40.7365
  }
@@ -3098,7 +3098,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-preraid-DemoRoar-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 580.53541
-  tps: 1387.0199
+  tps: 1350.21747
   dtps: 54062.36684
   hps: 13.88889
  }
@@ -3107,7 +3107,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-preraid-DemoRoar-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 464.07832
-  tps: 1041.18659
+  tps: 1010.02845
   dtps: 2719.31626
   hps: 13.42645
  }
@@ -3116,7 +3116,7 @@ dps_results: {
  key: "TestFeralBear-Settings-NightElf-preraid-DemoRoar-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 440.1096
-  tps: 1015.51234
+  tps: 985.15014
   dtps: 2719.10207
   hps: 40.27934
  }
@@ -3125,7 +3125,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p1-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2209.35544
-  tps: 4198.69565
+  tps: 4085.58731
   dtps: 21359.27262
   hps: 141.23177
  }
@@ -3134,7 +3134,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p1-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1204.73679
-  tps: 2173.68711
+  tps: 2108.69492
   dtps: 1111.91772
   hps: 122.228
  }
@@ -3143,7 +3143,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p1-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1233.11781
-  tps: 2250.36267
+  tps: 2183.15577
   dtps: 1173.54918
   hps: 149.29831
  }
@@ -3152,7 +3152,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p1-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 622.63286
-  tps: 1493.60692
+  tps: 1455.17812
   dtps: 42747.62711
   hps: 85.27062
  }
@@ -3161,7 +3161,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p1-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 503.9925
-  tps: 1093.04584
+  tps: 1060.39765
   dtps: 2152.2734
   hps: 73.97064
  }
@@ -3170,7 +3170,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p1-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 475.57484
-  tps: 1053.33397
+  tps: 1021.92626
   dtps: 2160.11426
   hps: 99.05766
  }
@@ -3179,7 +3179,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p1-DemoRoar-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2207.64048
-  tps: 4197.43935
+  tps: 4084.33097
   dtps: 21359.27262
   hps: 13.88889
  }
@@ -3188,7 +3188,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p1-DemoRoar-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1202.39818
-  tps: 2167.61278
+  tps: 2102.80358
   dtps: 1111.91772
   hps: 13.21157
  }
@@ -3197,7 +3197,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p1-DemoRoar-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1231.69048
-  tps: 2239.96793
+  tps: 2173.06234
   dtps: 1173.54918
   hps: 39.6347
  }
@@ -3206,7 +3206,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p1-DemoRoar-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 622.52462
-  tps: 1487.51744
+  tps: 1449.11474
   dtps: 41628.00819
   hps: 13.88889
  }
@@ -3215,7 +3215,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p1-DemoRoar-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 505.14605
-  tps: 1094.61701
+  tps: 1061.91403
   dtps: 2091.83283
   hps: 13.30726
  }
@@ -3224,7 +3224,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p1-DemoRoar-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 477.97346
-  tps: 1055.58756
+  tps: 1024.08843
   dtps: 2102.42099
   hps: 39.92177
  }
@@ -3233,7 +3233,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_balanced-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2341.35983
-  tps: 4422.17342
+  tps: 4302.52456
   dtps: 17955.66829
   hps: 140.59636
  }
@@ -3242,7 +3242,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_balanced-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1351.13767
-  tps: 2394.09658
+  tps: 2322.47462
   dtps: 936.80279
   hps: 127.53732
  }
@@ -3251,7 +3251,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_balanced-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1409.50157
-  tps: 2512.70514
+  tps: 2437.60764
   dtps: 950.60817
   hps: 158.61126
  }
@@ -3260,7 +3260,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_balanced-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 721.93716
-  tps: 1661.09477
+  tps: 1618.0088
   dtps: 38753.06063
   hps: 86.0489
  }
@@ -3269,7 +3269,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_balanced-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 572.79226
-  tps: 1189.843
+  tps: 1154.28196
   dtps: 1911.40571
   hps: 76.68944
  }
@@ -3278,7 +3278,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_balanced-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 540.51998
-  tps: 1149.20962
+  tps: 1114.91423
   dtps: 1932.8054
   hps: 103.1819
  }
@@ -3287,7 +3287,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_balanced-DemoRoar-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2348.01394
-  tps: 4433.1151
+  tps: 4313.13909
   dtps: 17955.66829
   hps: 13.88889
  }
@@ -3296,7 +3296,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_balanced-DemoRoar-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1348.23418
-  tps: 2385.0212
+  tps: 2313.67129
   dtps: 936.71003
   hps: 13.34142
  }
@@ -3305,7 +3305,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_balanced-DemoRoar-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1395.78495
-  tps: 2482.58044
+  tps: 2408.37861
   dtps: 942.12144
   hps: 40.02425
  }
@@ -3314,7 +3314,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_balanced-DemoRoar-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 720.12185
-  tps: 1651.53383
+  tps: 1608.5813
   dtps: 37704.537
   hps: 13.88889
  }
@@ -3323,7 +3323,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_balanced-DemoRoar-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 572.07406
-  tps: 1185.63583
+  tps: 1150.1937
   dtps: 1856.76335
   hps: 13.24372
  }
@@ -3332,7 +3332,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_balanced-DemoRoar-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 545.1904
-  tps: 1153.50431
+  tps: 1119.05539
   dtps: 1888.87783
   hps: 39.73116
  }
@@ -3341,7 +3341,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_hydross_frost-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2006.96288
-  tps: 3694.33681
+  tps: 3592.93099
   dtps: 45097.46073
   hps: 108.18874
  }
@@ -3350,7 +3350,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_hydross_frost-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1042.1876
-  tps: 1889.91283
+  tps: 1833.35488
   dtps: 2246.15937
   hps: 96.49584
  }
@@ -3359,7 +3359,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_hydross_frost-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1081.90912
-  tps: 1983.63882
+  tps: 1924.34568
   dtps: 2389.78507
   hps: 123.99688
  }
@@ -3368,7 +3368,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_hydross_frost-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 507.34092
-  tps: 1218.0889
+  tps: 1185.78606
   dtps: 86716.08205
   hps: 60.47548
  }
@@ -3377,7 +3377,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_hydross_frost-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 422.64286
-  tps: 956.53758
+  tps: 927.91791
   dtps: 4313.95417
   hps: 53.31956
  }
@@ -3386,7 +3386,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_hydross_frost-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 405.37124
-  tps: 942.45564
+  tps: 914.29995
   dtps: 4348.3316
   hps: 80.39248
  }
@@ -3395,7 +3395,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_hydross_frost-DemoRoar-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2010.94632
-  tps: 3698.59042
+  tps: 3597.03067
   dtps: 45097.46073
   hps: 13.88889
  }
@@ -3404,7 +3404,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_hydross_frost-DemoRoar-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1036.49373
-  tps: 1879.17093
+  tps: 1822.93159
   dtps: 2246.15937
   hps: 13.60881
  }
@@ -3413,7 +3413,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_hydross_frost-DemoRoar-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1071.79958
-  tps: 1964.41113
+  tps: 1905.68119
   dtps: 2389.78507
   hps: 40.82643
  }
@@ -3422,7 +3422,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_hydross_frost-DemoRoar-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 506.98654
-  tps: 1210.45887
+  tps: 1178.1892
   dtps: 84482.28491
   hps: 13.88889
  }
@@ -3431,7 +3431,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_hydross_frost-DemoRoar-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 422.93322
-  tps: 956.71518
+  tps: 928.08181
   dtps: 4193.43558
   hps: 13.79167
  }
@@ -3440,7 +3440,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_hydross_frost-DemoRoar-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 403.8681
-  tps: 937.42784
+  tps: 909.39652
   dtps: 4234.34665
   hps: 41.375
  }
@@ -3449,7 +3449,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_hydross_nature-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2009.33692
-  tps: 3682.12717
+  tps: 3580.63198
   dtps: 49229.77935
   hps: 119.75008
  }
@@ -3458,7 +3458,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_hydross_nature-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1017.24444
-  tps: 1857.57449
+  tps: 1801.97099
   dtps: 2431.7783
   hps: 104.97822
  }
@@ -3467,7 +3467,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_hydross_nature-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1054.96792
-  tps: 1945.70801
+  tps: 1887.54418
   dtps: 2489.03012
   hps: 136.09503
  }
@@ -3476,7 +3476,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_hydross_nature-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 494.26893
-  tps: 1186.5638
+  tps: 1154.87542
   dtps: 92481.63435
   hps: 67.5903
  }
@@ -3485,7 +3485,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_hydross_nature-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 413.61073
-  tps: 943.80737
+  tps: 915.55876
   dtps: 4584.98126
   hps: 59.02851
  }
@@ -3494,7 +3494,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_hydross_nature-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 396.48158
-  tps: 931.13942
+  tps: 903.30931
   dtps: 4660.20539
   hps: 85.50174
  }
@@ -3503,7 +3503,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_hydross_nature-DemoRoar-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2012.81321
-  tps: 3685.65111
+  tps: 3584.02024
   dtps: 49229.77935
   hps: 13.88889
  }
@@ -3512,7 +3512,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_hydross_nature-DemoRoar-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1010.52711
-  tps: 1842.97109
+  tps: 1787.80306
   dtps: 2431.7783
   hps: 13.46669
  }
@@ -3521,7 +3521,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_hydross_nature-DemoRoar-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1047.32521
-  tps: 1931.09902
+  tps: 1873.35646
   dtps: 2489.03012
   hps: 40.40006
  }
@@ -3530,7 +3530,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_hydross_nature-DemoRoar-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 494.23783
-  tps: 1180.60914
+  tps: 1148.9286
   dtps: 90100.11262
   hps: 13.88889
  }
@@ -3539,7 +3539,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_hydross_nature-DemoRoar-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 413.34048
-  tps: 943.35386
+  tps: 915.11075
   dtps: 4457.00012
   hps: 13.79167
  }
@@ -3548,7 +3548,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_hydross_nature-DemoRoar-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 395.97877
-  tps: 929.18325
+  tps: 901.38694
   dtps: 4538.60008
   hps: 41.375
  }
@@ -3557,7 +3557,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_offensive-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2436.24647
-  tps: 4556.0704
+  tps: 4432.21485
   dtps: 22696.48949
   hps: 139.04264
  }
@@ -3566,7 +3566,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_offensive-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1413.60225
-  tps: 2498.9351
+  tps: 2424.15367
   dtps: 1192.29571
   hps: 124.4636
  }
@@ -3575,7 +3575,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_offensive-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1484.99218
-  tps: 2645.92443
+  tps: 2566.81249
   dtps: 1187.95224
   hps: 154.59683
  }
@@ -3584,7 +3584,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_offensive-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 754.43933
-  tps: 1707.6851
+  tps: 1663.1093
   dtps: 47351.16833
   hps: 86.60293
  }
@@ -3593,7 +3593,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_offensive-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 599.28511
-  tps: 1241.8874
+  tps: 1204.75471
   dtps: 2345.41515
   hps: 76.83155
  }
@@ -3602,7 +3602,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_offensive-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 573.5908
-  tps: 1214.5324
+  tps: 1178.26115
   dtps: 2356.78144
   hps: 102.2289
  }
@@ -3611,7 +3611,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_offensive-DemoRoar-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2435.0587
-  tps: 4556.38143
+  tps: 4432.51349
   dtps: 22696.48949
   hps: 13.88889
  }
@@ -3620,7 +3620,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_offensive-DemoRoar-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1406.62188
-  tps: 2486.27552
+  tps: 2411.8701
   dtps: 1192.29571
   hps: 13.25979
  }
@@ -3629,7 +3629,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_offensive-DemoRoar-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1473.38194
-  tps: 2624.56936
+  tps: 2546.08874
   dtps: 1187.95224
   hps: 39.77936
  }
@@ -3638,7 +3638,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_offensive-DemoRoar-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 757.43323
-  tps: 1706.43334
+  tps: 1661.70792
   dtps: 46075.88818
   hps: 13.88889
  }
@@ -3647,7 +3647,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_offensive-DemoRoar-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 600.24698
-  tps: 1241.35449
+  tps: 1204.22969
   dtps: 2279.9858
   hps: 13.29981
  }
@@ -3656,7 +3656,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_offensive-DemoRoar-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 581.67672
-  tps: 1225.38131
+  tps: 1188.76093
   dtps: 2295.17117
   hps: 39.89944
  }
@@ -3665,7 +3665,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_survival-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2175.51408
-  tps: 4084.14485
+  tps: 3972.77976
   dtps: 16770.83864
   hps: 151.82487
  }
@@ -3674,7 +3674,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_survival-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1206.13295
-  tps: 2151.03524
+  tps: 2086.66876
   dtps: 885.66031
   hps: 131.34446
  }
@@ -3683,7 +3683,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_survival-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1235.26341
-  tps: 2221.6423
+  tps: 2155.24115
   dtps: 903.87906
   hps: 157.57169
  }
@@ -3692,7 +3692,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_survival-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 633.94958
-  tps: 1467.1888
+  tps: 1428.41138
   dtps: 35069.6741
   hps: 92.69438
  }
@@ -3701,7 +3701,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_survival-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 511.42935
-  tps: 1087.10761
+  tps: 1054.59159
   dtps: 1729.799
   hps: 80.72675
  }
@@ -3710,7 +3710,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_survival-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 484.12811
-  tps: 1052.88311
+  tps: 1021.44234
   dtps: 1724.16965
   hps: 106.33292
  }
@@ -3719,7 +3719,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_survival-DemoRoar-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2171.73893
-  tps: 4075.06409
+  tps: 3963.96769
   dtps: 16770.83864
   hps: 13.88889
  }
@@ -3728,7 +3728,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_survival-DemoRoar-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1215.77989
-  tps: 2161.71926
+  tps: 2097.03432
   dtps: 873.6247
   hps: 12.62464
  }
@@ -3737,7 +3737,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_survival-DemoRoar-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1252.85383
-  tps: 2246.21686
+  tps: 2179.06836
   dtps: 891.10632
   hps: 37.87391
  }
@@ -3746,7 +3746,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_survival-DemoRoar-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 633.21956
-  tps: 1458.56815
+  tps: 1419.87044
   dtps: 34148.21893
   hps: 13.88889
  }
@@ -3755,7 +3755,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_survival-DemoRoar-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 510.92629
-  tps: 1085.4528
+  tps: 1052.97903
   dtps: 1680.43411
   hps: 12.76507
  }
@@ -3764,7 +3764,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_survival-DemoRoar-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 486.97171
-  tps: 1053.29318
+  tps: 1021.81759
   dtps: 1678.02738
   hps: 38.29522
  }
@@ -3773,7 +3773,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_warden-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2377.25315
-  tps: 4382.1318
+  tps: 4263.43748
   dtps: 23348.34223
   hps: 125.36151
  }
@@ -3782,7 +3782,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_warden-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1360.65084
-  tps: 2364.12249
+  tps: 2293.39715
   dtps: 1227.08849
   hps: 114.56486
  }
@@ -3791,7 +3791,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_warden-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1410.53269
-  tps: 2468.27421
+  tps: 2394.49968
   dtps: 1229.64823
   hps: 142.06924
  }
@@ -3800,7 +3800,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_warden-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 723.52425
-  tps: 1625.36314
+  tps: 1583.2293
   dtps: 48858.37573
   hps: 75.86689
  }
@@ -3809,7 +3809,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_warden-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 576.61288
-  tps: 1174.53292
+  tps: 1139.42957
   dtps: 2423.89055
   hps: 68.06015
  }
@@ -3818,7 +3818,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_warden-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 554.5021
-  tps: 1152.01442
+  tps: 1117.62749
   dtps: 2436.41965
   hps: 94.1858
  }
@@ -3827,7 +3827,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_warden-DemoRoar-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2376.66498
-  tps: 4379.72048
+  tps: 4261.10802
   dtps: 23348.34223
   hps: 13.88889
  }
@@ -3836,7 +3836,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_warden-DemoRoar-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1357.63077
-  tps: 2356.65187
+  tps: 2286.14826
   dtps: 1227.08849
   hps: 13.09871
  }
@@ -3845,7 +3845,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_warden-DemoRoar-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1392.30568
-  tps: 2430.89819
+  tps: 2358.23543
   dtps: 1229.64823
   hps: 39.29612
  }
@@ -3854,7 +3854,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_warden-DemoRoar-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 721.58067
-  tps: 1615.8877
+  tps: 1573.87603
   dtps: 47558.026
   hps: 13.88889
  }
@@ -3863,7 +3863,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_warden-DemoRoar-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 575.88242
-  tps: 1173.59449
+  tps: 1138.51219
   dtps: 2356.40582
   hps: 13.48809
  }
@@ -3872,7 +3872,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p2_warden-DemoRoar-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 552.52752
-  tps: 1144.1542
+  tps: 1109.97951
   dtps: 2373.10887
   hps: 40.46427
  }
@@ -3881,7 +3881,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p3-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2282.65162
-  tps: 4356.72863
+  tps: 4238.01691
   dtps: 12608.95514
   hps: 157.63921
  }
@@ -3890,7 +3890,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p3-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1319.60768
-  tps: 2400.71275
+  tps: 2328.86386
   dtps: 650.78015
   hps: 139.23047
  }
@@ -3899,7 +3899,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p3-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1353.7341
-  tps: 2487.52209
+  tps: 2413.14431
   dtps: 635.68927
   hps: 165.28383
  }
@@ -3908,7 +3908,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p3-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 697.08314
-  tps: 1623.90739
+  tps: 1581.10416
   dtps: 29104.8232
   hps: 98.44901
  }
@@ -3917,7 +3917,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p3-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 548.23501
-  tps: 1167.37596
+  tps: 1132.46879
   dtps: 1449.43017
   hps: 86.81852
  }
@@ -3926,7 +3926,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p3-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 517.24998
-  tps: 1129.47282
+  tps: 1095.7486
   dtps: 1487.65173
   hps: 113.71427
  }
@@ -3935,7 +3935,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p3-DemoRoar-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2281.95898
-  tps: 4354.52826
+  tps: 4235.86002
   dtps: 12608.95514
   hps: 13.88889
  }
@@ -3944,7 +3944,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p3-DemoRoar-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1319.36147
-  tps: 2398.51459
+  tps: 2326.73193
   dtps: 652.30795
   hps: 12.71102
  }
@@ -3953,7 +3953,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p3-DemoRoar-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1365.29681
-  tps: 2496.39167
+  tps: 2421.74533
   dtps: 657.84139
   hps: 36.12069
  }
@@ -3962,7 +3962,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p3-DemoRoar-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 697.41288
-  tps: 1616.10409
+  tps: 1573.33757
   dtps: 28339.71173
   hps: 13.88889
  }
@@ -3971,7 +3971,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p3-DemoRoar-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 545.29122
-  tps: 1160.19593
+  tps: 1125.49616
   dtps: 1408.59197
   hps: 12.73542
  }
@@ -3980,7 +3980,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p3-DemoRoar-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 514.56475
-  tps: 1123.40408
+  tps: 1089.83945
   dtps: 1446.86101
   hps: 38.20627
  }
@@ -3989,7 +3989,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p4-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2366.1919
-  tps: 4508.82235
+  tps: 4385.73333
   dtps: 14347.00126
   hps: 157.66322
  }
@@ -3998,7 +3998,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p4-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1354.7951
-  tps: 2466.31881
+  tps: 2392.50282
   dtps: 730.85844
   hps: 139.60185
  }
@@ -4007,7 +4007,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p4-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1406.02587
-  tps: 2585.29466
+  tps: 2507.98539
   dtps: 738.43083
   hps: 167.74887
  }
@@ -4016,7 +4016,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p4-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 720.4345
-  tps: 1666.16278
+  tps: 1622.20721
   dtps: 32341.66548
   hps: 99.92374
  }
@@ -4025,7 +4025,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p4-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 563.6522
-  tps: 1196.88976
+  tps: 1161.0996
   dtps: 1598.96994
   hps: 87.47426
  }
@@ -4034,7 +4034,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p4-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 528.94276
-  tps: 1154.5621
+  tps: 1120.08531
   dtps: 1674.75628
   hps: 116.221
  }
@@ -4043,7 +4043,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p4-DemoRoar-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2358.97382
-  tps: 4493.97538
+  tps: 4371.36383
   dtps: 14347.00126
   hps: 13.88889
  }
@@ -4052,7 +4052,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p4-DemoRoar-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1357.86808
-  tps: 2472.1428
+  tps: 2398.14988
   dtps: 730.85844
   hps: 12.99131
  }
@@ -4061,7 +4061,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p4-DemoRoar-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1382.31019
-  tps: 2532.55312
+  tps: 2456.82073
   dtps: 738.43083
   hps: 36.57217
  }
@@ -4070,7 +4070,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p4-DemoRoar-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 719.24735
-  tps: 1658.44672
+  tps: 1614.58294
   dtps: 31485.7978
   hps: 13.88889
  }
@@ -4079,7 +4079,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p4-DemoRoar-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 564.81133
-  tps: 1200.74554
+  tps: 1164.83101
   dtps: 1554.02207
   hps: 12.7422
  }
@@ -4088,7 +4088,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p4-DemoRoar-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 531.31143
-  tps: 1154.21228
+  tps: 1119.72282
   dtps: 1629.2206
   hps: 38.2266
  }
@@ -4097,7 +4097,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p5-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2270.04335
-  tps: 4373.17083
+  tps: 4254.31917
   dtps: 14046.73288
   hps: 195.86199
  }
@@ -4106,7 +4106,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p5-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1329.8145
-  tps: 2433.73077
+  tps: 2360.89942
   dtps: 737.32051
   hps: 171.4385
  }
@@ -4115,7 +4115,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p5-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1396.41525
-  tps: 2571.50907
+  tps: 2494.621
   dtps: 728.05138
   hps: 199.15021
  }
@@ -4124,7 +4124,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p5-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 700.59649
-  tps: 1652.47897
+  tps: 1609.30987
   dtps: 31019.17559
   hps: 130.38945
  }
@@ -4133,7 +4133,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p5-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 554.83871
-  tps: 1193.30416
+  tps: 1157.63057
   dtps: 1512.63739
   hps: 112.72589
  }
@@ -4142,7 +4142,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p5-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 532.64081
-  tps: 1174.01214
+  tps: 1138.9662
   dtps: 1549.84648
   hps: 136.72774
  }
@@ -4151,7 +4151,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p5-DemoRoar-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2263.94387
-  tps: 4355.94817
+  tps: 4237.56028
   dtps: 14046.73288
   hps: 13.88889
  }
@@ -4160,7 +4160,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p5-DemoRoar-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1321.26212
-  tps: 2420.65038
+  tps: 2348.2094
   dtps: 738.37232
   hps: 12.98291
  }
@@ -4169,7 +4169,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p5-DemoRoar-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1386.5768
-  tps: 2548.98446
+  tps: 2472.76499
   dtps: 736.01111
   hps: 36.82186
  }
@@ -4178,7 +4178,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p5-DemoRoar-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 698.86391
-  tps: 1641.54908
+  tps: 1598.46901
   dtps: 30198.36045
   hps: 13.88889
  }
@@ -4187,7 +4187,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p5-DemoRoar-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 552.12398
-  tps: 1183.68765
+  tps: 1148.29428
   dtps: 1475.43755
   hps: 12.82589
  }
@@ -4196,7 +4196,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-p5-DemoRoar-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 530.12615
-  tps: 1162.62519
+  tps: 1127.89686
   dtps: 1516.71968
   hps: 38.47768
  }
@@ -4205,7 +4205,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-preraid-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2119.13086
-  tps: 4004.17139
+  tps: 3895.00814
   dtps: 28511.06376
   hps: 138.94991
  }
@@ -4214,7 +4214,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-preraid-DefaultTalents-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1146.36859
-  tps: 2098.05315
+  tps: 2035.2772
   dtps: 1460.05504
   hps: 120.823
  }
@@ -4223,7 +4223,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-preraid-DefaultTalents-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1196.56
-  tps: 2211.39075
+  tps: 2145.29503
   dtps: 1536.82621
   hps: 151.692
  }
@@ -4232,7 +4232,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-preraid-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 579.87432
-  tps: 1389.6965
+  tps: 1352.93473
   dtps: 56816.89371
   hps: 84.25058
  }
@@ -4241,7 +4241,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-preraid-DefaultTalents-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 464.27339
-  tps: 1045.25416
+  tps: 1013.9776
   dtps: 2876.06069
   hps: 71.47784
  }
@@ -4250,7 +4250,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-preraid-DefaultTalents-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 439.47105
-  tps: 1020.65483
+  tps: 990.15665
   dtps: 2852.77894
   hps: 96.26401
  }
@@ -4259,7 +4259,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-preraid-DemoRoar-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 2118.87814
-  tps: 4003.1803
+  tps: 3893.96317
   dtps: 28511.06376
   hps: 13.88889
  }
@@ -4268,7 +4268,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-preraid-DemoRoar-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 1144.03033
-  tps: 2091.39119
+  tps: 2028.81196
   dtps: 1460.05504
   hps: 13.41034
  }
@@ -4277,7 +4277,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-preraid-DemoRoar-Standard-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 1190.72622
-  tps: 2200.22926
+  tps: 2134.45736
   dtps: 1536.82621
   hps: 40.23101
  }
@@ -4286,7 +4286,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-preraid-DemoRoar-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
   dps: 580.71894
-  tps: 1383.42691
+  tps: 1346.61974
   dtps: 55286.13418
   hps: 13.88889
  }
@@ -4295,7 +4295,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-preraid-DemoRoar-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
   dps: 463.71453
-  tps: 1042.33258
+  tps: 1011.13616
   dtps: 2795.70767
   hps: 13.4454
  }
@@ -4304,7 +4304,7 @@ dps_results: {
  key: "TestFeralBear-Settings-Tauren-preraid-DemoRoar-Standard-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
   dps: 437.99285
-  tps: 1011.66039
+  tps: 981.40724
   dtps: 2777.93842
   hps: 40.33619
  }
@@ -4313,7 +4313,7 @@ dps_results: {
  key: "TestFeralBear-SwitchInFrontOfTarget-Default"
  value: {
   dps: 1202.79163
-  tps: 2166.11185
+  tps: 2101.35088
   dtps: 1076.38152
   hps: 119.37863
  }
