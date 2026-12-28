@@ -81,7 +81,7 @@ func (shaman *Shaman) newWindfuryImbueSpell(isMH bool) *core.Spell {
 		DefenseType:    core.DefenseTypeMelee, // Windfury Attack (25504)
 		ProcMask:       procMask,
 		ClassSpellMask: SpellMaskWindfuryWeapon,
-		Flags:          core.SpellFlagMeleeMetrics | core.SpellFlagPassiveSpell,
+		Flags:          core.SpellFlagMeleeMetrics | core.SpellFlagPassiveSpell | core.SpellFlagProc, // 25504 and 33750 lack Not a Proc.
 
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,

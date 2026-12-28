@@ -20,6 +20,7 @@ func (war *Warrior) registerOverpower() {
 
 	war.MakeProcTriggerAura(core.ProcTrigger{
 		Name:               "Overpower - Trigger",
+		CanProcFromProcs:   true, // As before: no log shows whether a dodged off-hand Whirlwind opens Overpower.
 		TriggerImmediately: true,
 		Outcome:            core.OutcomeDodge,
 		Callback:           core.CallbackOnSpellHitDealt,

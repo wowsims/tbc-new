@@ -303,10 +303,6 @@ func (war *Warrior) registerFlurry() {
 		Outcome:            core.OutcomeLanded,
 
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			if spell.Matches(SpellMaskWhirlwindOh) {
-				return
-			}
-
 			if result.Outcome.Matches(core.OutcomeCrit) {
 				flurryAura.Activate(sim)
 				flurryAura.SetStacks(sim, 3)

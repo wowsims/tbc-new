@@ -27,7 +27,7 @@ func (warlock *Warlock) registerSeed() {
 		ActionID:       actionID.WithTag(2), // actually 27285
 		SpellSchool:    core.SpellSchoolShadow,
 		ProcMask:       core.ProcMaskSpellDamage,
-		Flags:          core.SpellFlagPassiveSpell | core.SpellFlagIgnoreAttackerModifiers,
+		Flags:          core.SpellFlagPassiveSpell | core.SpellFlagIgnoreAttackerModifiers | core.SpellFlagProc, // 27285 lacks Not a Proc.
 		ClassSpellMask: WarlockSpellSeedOfCorruptionExplosion,
 
 		DamageMultiplier: 1,
