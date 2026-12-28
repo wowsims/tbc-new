@@ -129,6 +129,10 @@ var SealOfCommandRanks = sealRankMap{
 	sealOf(spellData.SealOfCommand, spellData.JudgementOfCommand, 6, proc{spellID: 20424, value: 0.70, coeff: 0.29}),
 }
 
+// Landed swings in logs with Seal of Wisdom proc 38% of the time with a 1.6 sec weapon and 44% with one of 1.8 sec. The
+// game files name neither the rate nor a cooldown, and let melee abilities roll it too.
+const sealOfLightAndWisdomPPM = 15.0
+
 func (paladin *Paladin) registerSeals() {
 	SealOfRighteousnessRanks.RegisterAll(paladin.registerSealOfRighteousness)
 	SealOfLightRanks.RegisterAll(paladin.registerSealOfLight)
@@ -398,7 +402,7 @@ func (paladin *Paladin) registerSealOfLight(seal seal) {
 		Duration:        time.Second * 30,
 		Outcome:         core.OutcomeLanded,
 		Callback:        core.CallbackOnSpellHitDealt,
-		ProcMask:        core.ProcMaskMeleeWhiteHit,
+		DPM:             paladin.NewLegacyPPMManager(sealOfLightAndWisdomPPM, core.ProcMaskMelee),
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			procSpell.Cast(sim, result.Target)
 		},
@@ -475,7 +479,7 @@ func (paladin *Paladin) registerSealOfWisdom(seal seal) {
 		Duration:        time.Second * 30,
 		Outcome:         core.OutcomeLanded,
 		Callback:        core.CallbackOnSpellHitDealt,
-		ProcMask:        core.ProcMaskMeleeWhiteHit,
+		DPM:             paladin.NewLegacyPPMManager(sealOfLightAndWisdomPPM, core.ProcMaskMelee),
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			procSpell.Cast(sim, result.Target)
 		},
