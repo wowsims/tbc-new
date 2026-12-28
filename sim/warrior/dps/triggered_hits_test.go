@@ -77,3 +77,19 @@ func TestDodgedWhirlwindOffHandHitOpensOverpower(t *testing.T) {
 		t.Error("a dodged off-hand hit of Whirlwind did not open Overpower")
 	}
 }
+
+// The off-hand strike's crit starts Flurry, and its hits spend none of the charges.
+func TestWhirlwindOffHandHitStartsFlurry(t *testing.T) {
+	sim := core.NewSim(whirlwindRequest(), simsignals.CreateSignals())
+	sim.Reset()
+	warrior := sim.Raid.Parties[0].Players[0].(*DpsWarrior)
+	offHand := warrior.GetSpell(core.ActionID{SpellID: 1680, Tag: 2})
+	flurry := warrior.GetAura("Flurry")
+
+	for _, outcome := range []core.HitOutcome{core.OutcomeCrit, core.OutcomeHit} {
+		warrior.OnSpellHitDealt(sim, offHand, &core.SpellResult{Target: sim.GetTargetUnitByIndex(0), Outcome: outcome})
+		if stacks := flurry.GetStacks(); stacks != 3 {
+			t.Errorf("Flurry has %d charges after an off-hand %s of Whirlwind, want 3", stacks, outcome)
+		}
+	}
+}
