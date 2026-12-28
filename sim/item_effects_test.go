@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/simsignals"
@@ -131,6 +132,23 @@ func TestProcFollowsSwappedWeapons(t *testing.T) {
 				character.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Main, false)
 				check("after the swap back", wornFirst)
 			})
+		}
+	}
+}
+
+// A ranged proc that cannot crit never crits.
+func TestRangedNoCritOutcome(t *testing.T) {
+	sim, character := newGearFight(&proto.Player{
+		Class: proto.Class_ClassHunter, Race: proto.Race_RaceOrc,
+		Spec: &proto.Player_Hunter{Hunter: &proto.Hunter{Options: &proto.Hunter_Options{ClassOptions: &proto.HunterOptions{}}}},
+	}, slotItems{rangedSlot: {Id: 28772}}, nil)
+	shot := character.AutoAttacks.RangedAuto()
+	shot.BonusCritPercent, shot.BonusHitPercent = 100, 100
+
+	outcome := shared.GetOutcome(shot, shared.OutcomeRangedNoCrit)
+	for range 100 {
+		if result := shot.CalcOutcome(sim, character.CurrentTarget, outcome); !result.Outcome.Matches(core.OutcomeHit) {
+			t.Fatalf("the shot's outcome is %s, want a hit", result.Outcome)
 		}
 	}
 }
