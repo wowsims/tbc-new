@@ -67,13 +67,6 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestEnhancement-AllItems-AdamantiteScope-2722"
- value: {
-  dps: 1913.05957
-  tps: 1214.97886
- }
-}
-dps_results: {
  key: "TestEnhancement-AllItems-AegisofPreservation-19345"
  value: {
   dps: 1861.09133
@@ -487,13 +480,6 @@ dps_results: {
  }
 }
 dps_results: {
- key: "TestEnhancement-AllItems-Enchant2HWeapon-GreaterImpact-963"
- value: {
-  dps: 1920.96684
-  tps: 1220.51395
- }
-}
-dps_results: {
  key: "TestEnhancement-AllItems-EnchantBoots-Boar'sSpeed-2940"
  value: {
   dps: 1913.05957
@@ -785,13 +771,6 @@ dps_results: {
  value: {
   dps: 1893.67776
   tps: 1201.13276
- }
-}
-dps_results: {
- key: "TestEnhancement-AllItems-KhoriumScope-2723"
- value: {
-  dps: 1913.05957
-  tps: 1214.97886
  }
 }
 dps_results: {
