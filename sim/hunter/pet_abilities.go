@@ -48,7 +48,7 @@ func (hp *HunterPet) registerKillCommandSpell() {
 		SpellSchool:    core.SpellSchoolPhysical,
 		DefenseType:    core.DefenseTypeMelee,
 		ProcMask:       core.ProcMaskEmpty,
-		Flags:          core.SpellFlagAPL,
+		Flags:          core.SpellFlagAPL | core.SpellFlagProc, // 34027 lacks Not a Proc.
 		ClassSpellMask: HunterSpellKillCommandPet,
 		MaxRange:       core.MaxMeleeRange,
 
