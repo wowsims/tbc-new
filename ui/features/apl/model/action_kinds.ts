@@ -131,7 +131,7 @@ export const actionKinds: { [f in NonNullable<APLActionKind>]: ActionKindModel<A
 		label: i18n.t('rotation_tab.apl.actions.multi_shield.label'),
 		submenu: ['casting'],
 		shortDescription: i18n.t('rotation_tab.apl.actions.multi_shield.tooltip'),
-		includeIf: inCombatFor(player => player.getSpec().isHealingSpec),
+		includeIf: inCombatFor(player => player.getPlayerSpec().isHealingSpec),
 		newValue: () => APLActionMultishield.create({ maxShields: 3, maxOverlap: { value: constantOf('0ms') } }),
 		fields: [
 			actionIdFieldConfig('spellId', 'shield_spells', ''),

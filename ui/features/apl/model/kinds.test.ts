@@ -39,6 +39,7 @@ const players = (getEnumValues(Spec) as Array<Spec>)
 			({
 				...makePlayer(APLRotation.create()),
 				getSpec: () => spec,
+				getPlayerSpec: () => PlayerSpecs.fromProto(spec),
 				getClass: () => PlayerSpecs.fromProto(spec).classID,
 				getRaid: () => ({ size: () => 2 }),
 			}) as unknown as Player<any>,
