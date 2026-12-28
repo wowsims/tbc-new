@@ -671,8 +671,8 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-HandofJustice-11815"
  value: {
-  dps: 1862.46833
-  tps: 1182.63337
+  dps: 1865.68911
+  tps: 1181.31647
  }
 }
 dps_results: {

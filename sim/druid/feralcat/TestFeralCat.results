@@ -865,10 +865,10 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-AllItems-HandofJustice-11815"
  value: {
-  dps: 2395.18658
-  tps: 1220.36315
+  dps: 2410.72254
+  tps: 1228.33952
   dtps: 9.67974
-  hps: 69.31369
+  hps: 69.44373
  }
 }
 dps_results: {
