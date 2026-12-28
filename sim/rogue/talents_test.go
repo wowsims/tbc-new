@@ -432,3 +432,19 @@ func TestBladeFlurryIgnoresProcs(t *testing.T) {
 		}
 	}
 }
+
+// Shadowstep raises the damage of the next ability by 20%, but not that of Shiv.
+func TestShadowstepDamage(t *testing.T) {
+	sim, rogue := newTalentsFight("--0000000000000000000001", nil, nil)
+	for name, tc := range map[string]struct {
+		spell *core.Spell
+		want  float64
+	}{"Sinister Strike": {rogue.SinisterStrike, 1.2}, "Garrote": {rogue.Garrote, 1.2}, "Shiv": {rogue.Shiv, 1}} {
+		before := tc.spell.DamageMultiplierAdditive
+		rogue.ShadowstepAura.Activate(sim)
+		if got := tc.spell.DamageMultiplierAdditive / before; !core.WithinToleranceFloat64(tc.want, got, 1e-9) {
+			t.Errorf("Shadowstep multiplies the damage of %s by %.2f, want %.2f", name, got, tc.want)
+		}
+		rogue.ShadowstepAura.Deactivate(sim)
+	}
+}
