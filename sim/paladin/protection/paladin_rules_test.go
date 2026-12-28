@@ -82,3 +82,11 @@ func TestOneHandedWeaponSpecializationNeedsAOneHandedWeapon(t *testing.T) {
 		t.Errorf("one-handed weapon again: damage x%v, want x1.05", got)
 	}
 }
+
+// Logs list 708 mana, 24% of base mana, and the paladin's mana drops by as much.
+func TestRighteousFuryCost(t *testing.T) {
+	_, prot := newProtection("", nil)
+	if got := prot.GetSpell(core.ActionID{SpellID: 25780}).Cost.GetCurrentCost(); got != 708 {
+		t.Errorf("Righteous Fury costs %v mana, want 708", got)
+	}
+}
