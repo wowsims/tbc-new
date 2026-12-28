@@ -174,3 +174,14 @@ func TestWhiteSwingsRefreshTheOwnJudgement(t *testing.T) {
 		}
 	}
 }
+
+// Being hit by somebody else does not refresh a judgement.
+func TestOthersDoNotRefreshJudgementOfJustice(t *testing.T) {
+	sim, ret := newRetribution("")
+	judgement := judge(sim, ret, judgementOfJustice)
+	judgement.UpdateExpires(sim.CurrentTime + time.Second)
+	ret.CurrentTarget.OnSpellHitTaken(sim, &core.Spell{ProcMask: core.ProcMaskMeleeMHAuto}, &core.SpellResult{Target: ret.CurrentTarget, Outcome: core.OutcomeHit, Damage: 1})
+	if judgement.RemainingDuration(sim) == judgement.Duration {
+		t.Error("a white hit of somebody else refreshed the judgement")
+	}
+}

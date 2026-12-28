@@ -523,11 +523,6 @@ func (paladin *Paladin) registerSealOfJustice(seal seal) {
 			ActionID: core.ActionID{SpellID: seal.judge.spellID},
 			Tag:      JudgementAuraTag,
 			Duration: time.Second * 20,
-			OnSpellHitTaken: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				if spell.ProcMask.Matches(core.ProcMaskMeleeWhiteHit) {
-					aura.Refresh(sim)
-				}
-			},
 		})
 	}
 
