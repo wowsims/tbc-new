@@ -27,6 +27,10 @@ func init() {
 			ClassSpellsOnly: true,
 			ICD:             time.Second * 35,
 			Callback:        core.CallbackOnCastComplete,
+			// 32837 hears spells, not melee and ranged abilities.
+			ExtraCondition: func(_ *core.Simulation, spell *core.Spell, _ *core.SpellResult) bool {
+				return spell.DefenseType != core.DefenseTypeMelee && spell.DefenseType != core.DefenseTypeRanged
+			},
 			Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
 				procAura.Activate(sim)
 			},

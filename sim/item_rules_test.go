@@ -233,3 +233,29 @@ func shamanPlayer() *proto.Player {
 		Spec: &proto.Player_ElementalShaman{ElementalShaman: &proto.ElementalShaman{Options: &proto.ElementalShaman_Options{ClassOptions: &proto.ShamanOptions{}}}},
 	}
 }
+
+// Mystical Skyfire Diamond procs from spells, not from Stormstrike.
+func TestMysticalSkyfireDiamondHearsSpells(t *testing.T) {
+	const helm, mystical, stormstrike, lightningBolt = 29021, 25893, 17364, 25449
+	player := shamanPlayer()
+	player.TalentsString = "03-500502210501133531151-50005301"
+	player.Spec = &proto.Player_EnhancementShaman{EnhancementShaman: &proto.EnhancementShaman{Options: &proto.EnhancementShaman_Options{ClassOptions: &proto.ShamanOptions{}}}}
+	sim, character := newGearFight(player, slotItems{proto.ItemSlot_ItemSlotHead: {Id: helm, Gems: []int32{mystical}}, mainHandSlot: {Id: dragonmaw}}, nil)
+	character.AutoAttacks.CancelAutoSwing(sim)
+	focus := character.GetAuraByID(core.ActionID{SpellID: 18803})
+	for spellID, wantsProcs := range map[int32]bool{stormstrike: false, lightningBolt: true} {
+		procs := 0
+		for range 300 {
+			focus.Deactivate(sim)
+			resetProcCooldowns(character)
+			character.OnCastComplete(sim, character.GetSpell(core.ActionID{SpellID: spellID}))
+			passTime(sim, core.SpellBatchWindow+time.Millisecond)
+			if focus.IsActive() {
+				procs++
+			}
+		}
+		if (procs > 0) != wantsProcs {
+			t.Errorf("%d procs on 300 casts of spell %d", procs, spellID)
+		}
+	}
+}
