@@ -425,8 +425,13 @@ func (priest *Priest) applyMisery() {
 		Outcome:        core.OutcomeLanded,
 		Callback:       core.CallbackOnSpellHitDealt,
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+			// This runs a batch window after the hit, when the Dot may be gone, as after an interrupted Mind Flay.
+			dot := spell.Dot(result.Target)
+			if !dot.IsActive() {
+				return
+			}
 			aura := miseryAuras.Get(result.Target)
-			dotDuration := spell.Dot(result.Target).RemainingDuration(sim)
+			dotDuration := dot.RemainingDuration(sim)
 			currentRemaining := aura.RemainingDuration(sim)
 
 			if dotDuration > currentRemaining {
