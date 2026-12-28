@@ -3,6 +3,7 @@
 package sim
 
 import (
+	"math"
 	"testing"
 	"time"
 
@@ -70,5 +71,71 @@ func TestAldorRegaliaShortensCooldowns(t *testing.T) {
 	}
 	if got := with.GetSpell(id).CastTime(); got != 0 {
 		t.Errorf("the cast time is %s, want none", got)
+	}
+}
+
+// Runs the fight on without the player's own swings.
+func passTime(sim *core.Simulation, duration time.Duration) {
+	for end := sim.CurrentTime + duration; sim.CurrentTime < end; {
+		if sim.Step() {
+			return
+		}
+	}
+}
+
+func spellWith(character *core.Character, matches func(*core.Spell) bool) *core.Spell {
+	for _, spell := range character.Spellbook {
+		if matches(spell) {
+			return spell
+		}
+	}
+	return nil
+}
+
+func resetProcCooldowns(character *core.Character) {
+	for _, aura := range character.GetAuras() {
+		if aura.Icd != nil {
+			aura.Icd.Reset()
+		}
+	}
+}
+
+// How many of 1,000 hits of a spell start the buff, each with no proc on cooldown.
+func buffStarts(sim *core.Simulation, character *core.Character, buff *core.Aura, spell *core.Spell, result core.SpellResult) int {
+	character.AutoAttacks.CancelAutoSwing(sim)
+	starts := 0
+	for range 1000 {
+		buff.Deactivate(sim)
+		resetProcCooldowns(character)
+		hit := result
+		hit.Target = character.CurrentTarget
+		character.OnSpellHitDealt(sim, spell, &hit)
+		passTime(sim, core.SpellBatchWindow+time.Millisecond)
+		if buff.IsActive() {
+			starts++
+		}
+	}
+	return starts
+}
+
+var landedHit, missedHit = core.SpellResult{Outcome: core.OutcomeHit, Damage: 100}, core.SpellResult{Outcome: core.OutcomeMiss}
+
+// Syphon of the Nathrezim leeches from landed swings alone, and the leech makes threat.
+func TestSyphonOfTheNathrezim(t *testing.T) {
+	const syphonOfTheNathrezim, leech = 32262, 40293
+	sim, character := newGearFight(warriorPlayer(), slotItems{mainHandSlot: {Id: syphonOfTheNathrezim}}, nil)
+	character.AutoAttacks.CancelAutoSwing(sim)
+	character.GetAura("Siphon Essence").Activate(sim)
+	metrics := &character.GetSpell(core.ActionID{SpellID: leech}).SpellMetrics[character.CurrentTarget.UnitIndex]
+	for outcome, want := range map[core.HitOutcome]int32{core.OutcomeMiss: 0, core.OutcomeDodge: 0, core.OutcomeHit: 1} {
+		before := metrics.Casts
+		character.OnSpellHitDealt(sim, character.AutoAttacks.MHAuto(), &core.SpellResult{Target: character.CurrentTarget, Outcome: outcome})
+		passTime(sim, core.SpellBatchWindow+time.Millisecond)
+		if got := metrics.Casts - before; got != want {
+			t.Errorf("a swing with the outcome %s leeches %d times, want %d", outcome, got, want)
+		}
+	}
+	if want := metrics.TotalDamage * character.PseudoStats.ThreatMultiplier; want == 0 || math.Abs(metrics.TotalThreat-want) > 0.01 {
+		t.Errorf("%.1f threat for %.1f damage", metrics.TotalThreat, metrics.TotalDamage)
 	}
 }
