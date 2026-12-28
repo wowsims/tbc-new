@@ -358,3 +358,11 @@ func TestSeedOfCorruptionCountsEverySchool(t *testing.T) {
 		t.Error("a Fire tick for 10000 does not set the seed off")
 	}
 }
+
+// Hellfire's hits on enemies (27214) gain 14.3% of spell damage. The 9.5% of the channel's row (27213) is for the warlock's own burn.
+func TestHellfireCoefficient(t *testing.T) {
+	_, warlock := newTestWarlock("", proto.WarlockOptions_NoSummon)
+	if got := warlock.Hellfire.AOEDot().BonusCoefficient; !core.WithinToleranceFloat64(0.143, got, 0.0001) {
+		t.Errorf("a tick of Hellfire gains %v of spell damage, want 0.143", got)
+	}
+}

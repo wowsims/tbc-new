@@ -7,7 +7,9 @@ import (
 
 var hellfireRank = spellData.Hellfire.BySpellID(27213)
 var hellfireTick = hellfireRank.Periodic.(shared.SpellDataPeriodic)
-var hellFireCoeff = hellfireTick.Coef
+
+// The channel's own coefficient (27213) is for the burn on the warlock. The enemies take Hellfire Effect.
+var hellFireCoeff = spellData.HellfireEffect.BySpellID(27214).Direct.BonusCoefficient()
 
 func (warlock *Warlock) registerHellfire() *core.Spell {
 	hellfireActionID := core.ActionID{SpellID: hellfireRank.SpellID}
