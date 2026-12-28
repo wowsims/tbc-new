@@ -170,3 +170,21 @@ func TestIdolOfTheMoonSwap(t *testing.T) {
 		t.Error("the idol still gives its bonus after it was swapped out")
 	}
 }
+
+// Warp Slicer and Devastation give the same buff, so one can be worn with the other in the swap set.
+func TestWarpSlicerWithDevastation(t *testing.T) {
+	const warpSlicer, devastation = 30311, 30316
+	for _, tc := range []struct{ worn, swapped int32 }{{warpSlicer, devastation}, {devastation, warpSlicer}} {
+		sim, character := newGearFight(warriorPlayer(), slotItems{mainHandSlot: {Id: tc.worn}}, slotItems{mainHandSlot: {Id: tc.swapped}})
+		buff := character.GetAura("Speed Infusion")
+		buff.Deactivate(sim)
+		haste, movement := character.TotalMeleeHasteMultiplier(), character.GetMovementSpeed()
+		buff.Activate(sim)
+		if got := character.TotalMeleeHasteMultiplier() / haste; !core.WithinToleranceFloat64(1.2, got, 1e-9) {
+			t.Errorf("%d worn: %v times the attack speed, want 1.2", tc.worn, got)
+		}
+		if got := character.GetMovementSpeed() / movement; !core.WithinToleranceFloat64(1.5, got, 1e-9) {
+			t.Errorf("%d worn: %v times the movement speed, want 1.5", tc.worn, got)
+		}
+	}
+}
