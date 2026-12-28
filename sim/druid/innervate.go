@@ -28,6 +28,9 @@ func (druid *Druid) registerInnervateCD() {
 	innervateSpell = druid.RegisterSpell(Humanoid|Moonkin|Tree, core.SpellConfig{
 		ActionID:    actionID,
 		DefenseType: core.DefenseTypeMagic,
+		ManaCost: core.ManaCostOptions{
+			BaseCostPercent: 4,
+		},
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
 				GCD: core.GCDDefault,

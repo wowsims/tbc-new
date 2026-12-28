@@ -28,6 +28,9 @@ func (druid *Druid) registerBarkskin() {
 		DefenseType: core.DefenseTypeMagic,
 		Flags:       core.SpellFlagAPL,
 
+		ManaCost: core.ManaCostOptions{
+			BaseCostPercent: 12,
+		},
 		Cast: core.CastConfig{
 			CD: core.Cooldown{
 				Timer:    druid.NewTimer(),

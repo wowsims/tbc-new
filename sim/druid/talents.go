@@ -334,7 +334,7 @@ func (druid *Druid) applyNaturalShapeshifter() {
 	}
 
 	druid.AddStaticMod(core.SpellModConfig{
-		ClassMask:  DruidSpellCatForm | DruidSpellBearForm,
+		ClassMask:  DruidSpellCatForm | DruidSpellBearForm | DruidSpellMoonkinForm,
 		Kind:       core.SpellMod_PowerCost_Pct_Add,
 		FloatValue: -0.1 * float64(druid.Talents.NaturalShapeshifter),
 	})
