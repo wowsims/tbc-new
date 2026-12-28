@@ -312,3 +312,15 @@ func TestSeedOfCorruptionThreshold(t *testing.T) {
 		t.Errorf("a tick for %0.0f does not count", tick)
 	}
 }
+
+// Emberstorm's row (17954) names the Fire spells. Shadowburn deals Shadow damage and is not one of them.
+func TestEmberstormLeavesShadowburn(t *testing.T) {
+	// Shadowburn is the 8th Destruction talent, Emberstorm the 16th.
+	additive := func(talents string) float64 {
+		_, warlock := newTestWarlock(talents, proto.WarlockOptions_NoSummon)
+		return warlock.Shadowburn.DamageMultiplierAdditive
+	}
+	if with, without := additive("--0000000100000005"), additive("--00000001"); with != without {
+		t.Errorf("Emberstorm changes Shadowburn's damage from %v to %v", without, with)
+	}
+}
