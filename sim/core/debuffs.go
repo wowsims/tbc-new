@@ -530,7 +530,8 @@ func ImprovedShadowBoltAura(target *Unit, uptime float64, points int32) *Aura {
 
 	if uptime == 0 {
 		config.OnSpellHitTaken = func(aura *Aura, sim *Simulation, spell *Spell, result *SpellResult) {
-			if !spell.SpellSchool.Matches(SpellSchoolShadow) || !result.Landed() || result.Damage == 0 || !spell.ProcMask.Matches(ProcMaskSpellDamage) {
+			// 17800 lacks Can Proc From Procs.
+			if !spell.SpellSchool.Matches(SpellSchoolShadow) || !result.Landed() || result.Damage == 0 || !spell.ProcMask.Matches(ProcMaskSpellDamage) || spell.Flags.Matches(SpellFlagProc) {
 				return
 			}
 			aura.RemoveStack(sim)

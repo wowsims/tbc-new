@@ -68,3 +68,25 @@ func TestSeedOfCorruptionExplosionIsAProc(t *testing.T) {
 		}
 	}
 }
+
+// Improved Shadow Bolt's debuff (17800) lacks Can Proc From Procs: a Shadow Bolt uses up a charge, Seed of Corruption's explosion does not.
+func TestSeedOfCorruptionExplosionKeepsImprovedShadowBolt(t *testing.T) {
+	// Improved Shadow Bolt is the 1st Destruction talent.
+	sim, warlock := newTestWarlock("--5", proto.WarlockOptions_NoSummon)
+	target, debuff := warlock.CurrentTarget, warlock.ImpShadowboltAura
+	debuff.Activate(sim)
+	debuff.SetStacks(sim, 4)
+	for _, tc := range []struct {
+		name  string
+		spell *core.Spell
+		want  int32
+	}{
+		{"Seed of Corruption's explosion", warlock.GetSpell(core.ActionID{SpellID: 27243, Tag: 2}), 4},
+		{"Shadow Bolt", warlock.GetSpell(core.ActionID{SpellID: 27209}), 3},
+	} {
+		target.OnSpellHitTaken(sim, tc.spell, &core.SpellResult{Target: target, Outcome: core.OutcomeHit, Damage: 1000})
+		if stacks := debuff.GetStacks(); stacks != tc.want {
+			t.Errorf("%d charges after %s, want %d", stacks, tc.name, tc.want)
+		}
+	}
+}
