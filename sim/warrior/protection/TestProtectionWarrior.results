@@ -1728,9 +1728,9 @@ dps_results: {
 dps_results: {
  key: "TestProtectionWarrior-Settings-Human-p1_bis-Protection-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2632.00826
-  tps: 2613.4986
-  dtps: 35826.42475
+  dps: 2494.08875
+  tps: 2390.24296
+  dtps: 35652.45436
  }
 }
 dps_results: {
@@ -1752,9 +1752,9 @@ dps_results: {
 dps_results: {
  key: "TestProtectionWarrior-Settings-Human-p1_bis-Protection-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 739.40522
-  tps: 958.23834
-  dtps: 60603.48008
+  dps: 742.39262
+  tps: 958.6812
+  dtps: 61657.9055
  }
 }
 dps_results: {
@@ -1776,9 +1776,9 @@ dps_results: {
 dps_results: {
  key: "TestProtectionWarrior-Settings-Human-preraid-Protection-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2474.59702
-  tps: 2478.66272
-  dtps: 35608.08082
+  dps: 2330.82912
+  tps: 2251.76351
+  dtps: 35451.8184
  }
 }
 dps_results: {
@@ -1800,9 +1800,9 @@ dps_results: {
 dps_results: {
  key: "TestProtectionWarrior-Settings-Human-preraid-Protection-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 685.42382
-  tps: 906.57262
-  dtps: 61182.5417
+  dps: 681.03621
+  tps: 897.26326
+  dtps: 62262.60861
  }
 }
 dps_results: {
@@ -1824,9 +1824,9 @@ dps_results: {
 dps_results: {
  key: "TestProtectionWarrior-Settings-Orc-p1_bis-Protection-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2602.31394
-  tps: 2585.33523
-  dtps: 35949.53039
+  dps: 2470.43418
+  tps: 2368.90544
+  dtps: 35764.79922
  }
 }
 dps_results: {
@@ -1848,9 +1848,9 @@ dps_results: {
 dps_results: {
  key: "TestProtectionWarrior-Settings-Orc-p1_bis-Protection-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 730.59968
-  tps: 948.64059
-  dtps: 60718.40317
+  dps: 730.76147
+  tps: 944.07491
+  dtps: 61844.75099
  }
 }
 dps_results: {
@@ -1872,9 +1872,9 @@ dps_results: {
 dps_results: {
  key: "TestProtectionWarrior-Settings-Orc-preraid-Protection-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2441.6433
-  tps: 2444.85767
-  dtps: 35622.17612
+  dps: 2293.0898
+  tps: 2216.57763
+  dtps: 35514.95043
  }
 }
 dps_results: {
@@ -1896,9 +1896,9 @@ dps_results: {
 dps_results: {
  key: "TestProtectionWarrior-Settings-Orc-preraid-Protection-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 677.25684
-  tps: 896.15636
-  dtps: 61278.00501
+  dps: 672.20864
+  tps: 885.86089
+  dtps: 62391.41698
  }
 }
 dps_results: {
