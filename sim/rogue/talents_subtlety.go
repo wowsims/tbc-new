@@ -149,7 +149,7 @@ func (rogue *Rogue) registerElusiveness() {
 	rogue.AddStaticMod(core.SpellModConfig{
 		Kind:      core.SpellMod_Cooldown_Flat,
 		ClassMask: RogueSpellVanish,
-		TimeValue: time.Second * 45 * time.Duration(rogue.Talents.Elusiveness),
+		TimeValue: -time.Second * 45 * time.Duration(rogue.Talents.Elusiveness),
 	})
 }
 

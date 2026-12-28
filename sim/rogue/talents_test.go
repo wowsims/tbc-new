@@ -1,6 +1,7 @@
 package rogue
 
 import (
+	"fmt"
 	"testing"
 	"time"
 
@@ -32,6 +33,16 @@ func newTalentsFight(talents string, gear map[proto.ItemSlot]int32, swap map[pro
 	sim.PrePull()
 	sim.Step()
 	return sim, sim.Raid.Parties[0].Players[0].(*Rogue)
+}
+
+// Elusiveness takes 45 seconds a rank off Vanish.
+func TestElusivenessShortensVanish(t *testing.T) {
+	for rank, want := range []time.Duration{300 * time.Second, 255 * time.Second, 210 * time.Second} {
+		_, rogue := newTalentsFight(fmt.Sprintf("--000000000%d", rank), nil, nil)
+		if got := rogue.Vanish.CD.Duration; got != want {
+			t.Errorf("rank %d: Vanish has a cooldown of %s, want %s", rank, got, want)
+		}
+	}
 }
 
 // The weapon specializations follow the weapon in hand through a swap.
