@@ -54,7 +54,7 @@ var ItemSetWastewalkerArmor = core.NewItemSet(core.ItemSet{
 			// Increases your hit rating by 35.
 			setBonusAura.
 				AttachStatBuff(stats.MeleeHitRating, 35).
-				ExposeToAPL(37610)
+				ExposeToAPL(37608)
 		},
 		4: func(agent core.Agent, setBonusAura *core.Aura) {
 			// Your attacks have a chance to grant you 160 attack power for 15 sec.
@@ -76,7 +76,7 @@ var ItemSetWastewalkerArmor = core.NewItemSet(core.ItemSet{
 						aura.Activate(sim)
 					},
 				}).
-				ExposeToAPL(37611)
+				ExposeToAPL(37618)
 		},
 	},
 })
