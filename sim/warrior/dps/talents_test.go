@@ -221,6 +221,7 @@ func TestAbilityConditions(t *testing.T) {
 		dodged  bool
 		stances warrior.Stance
 	}{
+		{"Hamstring", warrior.SpellMaskHamstring, false, battle | berserker},
 		{"Thunder Clap", warrior.SpellMaskThunderClap, false, battle | defensive},
 		{"Overpower without a dodge", warrior.SpellMaskOverpower, false, 0},
 		{"Overpower after a dodge", warrior.SpellMaskOverpower, true, battle},
