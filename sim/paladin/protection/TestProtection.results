@@ -384,7 +384,7 @@ dps_results: {
  key: "TestProtection-AllItems-BurningRage"
  value: {
   dps: 914.23679
-  tps: 1612.44136
+  tps: 1612.44689
   dtps: 1557.34012
  }
 }
@@ -529,7 +529,7 @@ dps_results: {
  key: "TestProtection-AllItems-DoomplateBattlegear"
  value: {
   dps: 894.27498
-  tps: 1572.54435
+  tps: 1572.60487
   dtps: 1725.60234
  }
 }
@@ -1707,7 +1707,7 @@ dps_results: {
  key: "TestProtection-AllItems-WastewalkerArmor"
  value: {
   dps: 890.06108
-  tps: 1573.56359
+  tps: 1573.6303
   dtps: 1726.18036
  }
 }
@@ -1803,7 +1803,7 @@ dps_results: {
  key: "TestProtection-Settings-BloodElf-p2-Protection-default-NoBuffs-5.0yards-LongMultiTarget"
  value: {
   dps: 783.22764
-  tps: 2254.02471
+  tps: 2285.11322
   dtps: 45154.46578
  }
 }
@@ -1811,7 +1811,7 @@ dps_results: {
  key: "TestProtection-Settings-BloodElf-p2-Protection-default-NoBuffs-5.0yards-LongSingleTarget"
  value: {
   dps: 419.75395
-  tps: 879.85576
+  tps: 881.3827
   dtps: 2199.31859
  }
 }
@@ -1819,7 +1819,7 @@ dps_results: {
  key: "TestProtection-Settings-BloodElf-p2-Protection-default-NoBuffs-5.0yards-ShortSingleTarget"
  value: {
   dps: 456.55483
-  tps: 949.3969
+  tps: 953.9852
   dtps: 2285.74908
  }
 }
@@ -1851,7 +1851,7 @@ dps_results: {
  key: "TestProtection-Settings-Human-p2-Protection-default-NoBuffs-5.0yards-LongMultiTarget"
  value: {
   dps: 789.13789
-  tps: 2263.67635
+  tps: 2294.00213
   dtps: 45285.44715
  }
 }
@@ -1859,7 +1859,7 @@ dps_results: {
  key: "TestProtection-Settings-Human-p2-Protection-default-NoBuffs-5.0yards-LongSingleTarget"
  value: {
   dps: 422.27715
-  tps: 883.67323
+  tps: 885.15949
   dtps: 2206.10463
  }
 }
@@ -1867,7 +1867,7 @@ dps_results: {
  key: "TestProtection-Settings-Human-p2-Protection-default-NoBuffs-5.0yards-ShortSingleTarget"
  value: {
   dps: 459.63797
-  tps: 954.38402
+  tps: 958.85017
   dtps: 2286.1046
  }
 }
