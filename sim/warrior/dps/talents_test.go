@@ -386,3 +386,41 @@ func TestImprovedBerserkerRage(t *testing.T) {
 		}
 	}
 }
+
+// Deep Wounds does 20% a rank of the average weapon damage in 4 ticks. A crit restarts it and what was left is lost. Damage bonuses
+// count twice, a weapon specialization once.
+func TestDeepWounds(t *testing.T) {
+	const twoHandedSword = 28429
+	for _, tc := range []struct {
+		name    string
+		talents string
+		buff    string
+		want    float64
+	}{
+		{"rank 1", "000000001", "", 0.2},
+		{"rank 3", "000000003", "", 0.6},
+		{"rank 3, Two-Handed Weapon Specialization", "0000000035", "", 0.6 * 1.05},
+		{"rank 3, Death Wish", "0000000030001", "Death Wish", 0.6 * 1.2 * 1.2},
+		{"rank 3, Enrage", "000000003-00000000005", "Enrage", 0.6 * 1.25 * 1.25},
+	} {
+		sim, war := newTalentsFight(tc.talents, twoHandedSword, twoHandedSword)
+		target := sim.Encounter.ActiveTargetUnits[0]
+		if tc.buff != "" {
+			war.GetAura(tc.buff).Activate(sim)
+		}
+		dot := war.DeepWounds.Dot(target)
+		war.DeepWounds.Cast(sim, target)
+		if ticks := dot.RemainingTicks(); ticks != 4 || dot.Duration != 12*time.Second {
+			t.Errorf("%s: %d ticks in %s, want 4 in 12s", tc.name, ticks, dot.Duration)
+		}
+		average := war.AutoAttacks.MH().CalculateAverageWeaponDamage(war.DeepWounds.MeleeAttackPower(target))
+		damage := dot.SnapshotBaseDamage * dot.SnapshotAttackerMultiplier * 4
+		if got := damage / average; !core.WithinToleranceFloat64(tc.want, got, 1e-9) {
+			t.Errorf("%s: %.3f of the average weapon damage, want %.3f", tc.name, got, tc.want)
+		}
+		tick := dot.SnapshotBaseDamage
+		if war.DeepWounds.Cast(sim, target); dot.SnapshotBaseDamage != tick || dot.RemainingTicks() != 4 {
+			t.Errorf("%s: a second crit makes %d ticks of %.1f, want 4 of %.1f", tc.name, dot.RemainingTicks(), dot.SnapshotBaseDamage, tick)
+		}
+	}
+}

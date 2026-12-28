@@ -113,11 +113,9 @@ func (war *Warrior) registerEnrage() {
 		ActionID:  core.ActionID{SpellID: 13048},
 		Duration:  time.Second * 12,
 		MaxStacks: 12,
-	}).AttachSpellMod(core.SpellModConfig{
-		School:     core.SpellSchoolPhysical,
-		Kind:       core.SpellMod_DamageDone_Pct,
-		FloatValue: 0.05 * float64(war.Talents.Enrage),
-	}).AttachProcTrigger(core.ProcTrigger{
+	}).AttachMultiplicativePseudoStatBuff(
+		&war.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexPhysical], 1+0.05*float64(war.Talents.Enrage),
+	).AttachProcTrigger(core.ProcTrigger{
 		Name:               "Enrage - Spend",
 		Callback:           core.CallbackOnSpellHitDealt,
 		TriggerImmediately: true,
