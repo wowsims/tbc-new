@@ -2523,12 +2523,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		32368, // Tome of the Lightbringer
-		[
-			"Your Judgement ability also increases your shield block value by 186 for 5s.", // 41042 - https://www.wowhead.com/tbc/spell=41042
-		]
-	],
-	[
 		32471, // Shard of Azzinoth
 		[
 			"Calls forth an Ember of Azzinoth to protect you in battle for a short period of time.", // 40393 - https://www.wowhead.com/tbc/spell=40393

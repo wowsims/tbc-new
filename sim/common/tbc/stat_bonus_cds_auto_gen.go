@@ -176,7 +176,6 @@ func RegisterAllOnUseCds() {
 		TrinketLimitsDuration: true,
 	})
 	shared.NewSimpleStatActive(23046)  // The Restrained Essence of Sapphiron - https://www.wowhead.com/tbc/spell=28779
-	shared.NewSimpleStatActive(23047)  // Eye of the Dead - https://www.wowhead.com/tbc/spell=28780
 	shared.NewSimpleStatActive(25619)  // Glowing Crystal Insignia - https://www.wowhead.com/tbc/spell=32355
 	shared.NewSimpleStatActive(25620)  // Ancient Crystal Talisman - https://www.wowhead.com/tbc/spell=32355
 	shared.NewSimpleStatActive(25634)  // Oshu'gun Relic - https://www.wowhead.com/tbc/spell=32367
