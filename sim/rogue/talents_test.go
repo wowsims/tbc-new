@@ -322,3 +322,44 @@ func TestMutilateOnPoisonedTarget(t *testing.T) {
 		t.Errorf("Mutilate's off hand does %.3f times the damage to a poisoned target, want 1.5", got)
 	}
 }
+
+// Cold Blood makes the next ability its spell mask names crit, both hits of Mutilate, and stays up for the others.
+func TestColdBlood(t *testing.T) {
+	const dagger = 28768
+	sim, rogue := newTalentsFight("000000000000100000001--000000100000001",
+		map[proto.ItemSlot]int32{proto.ItemSlot_ItemSlotMainHand: dagger, proto.ItemSlot_ItemSlotOffHand: dagger}, nil)
+	target := sim.Encounter.ActiveTargetUnits[0]
+	coldBlood := rogue.GetAura("Cold Blood")
+
+	for name, tc := range map[string]struct {
+		cast *core.Spell
+		hits []*core.Spell
+	}{
+		"Mutilate":        {rogue.Mutilate, []*core.Spell{rogue.MutilateMH, rogue.MutilateOH}},
+		"Sinister Strike": {rogue.SinisterStrike, []*core.Spell{rogue.SinisterStrike}},
+		"Hemorrhage":      {rogue.Hemorrhage, []*core.Spell{rogue.Hemorrhage}},
+		"Garrote":         {rogue.Garrote, nil},
+		"Rupture":         {rogue.Rupture, nil},
+		"Expose Armor":    {rogue.ExposeArmor, nil},
+	} {
+		landed := func() (total int32) {
+			m := tc.cast.SpellMetrics[target.UnitIndex]
+			return m.Casts - m.Misses - m.Dodges - m.Parries
+		}
+		for range 50 {
+			rogue.AddComboPoints(sim, 5, rogue.Backstab.ComboPointMetrics())
+			coldBlood.Activate(sim)
+			before := landed()
+			tc.cast.SkipCastAndApplyEffects(sim, target)
+			if landed() > before && coldBlood.IsActive() != (tc.hits == nil) {
+				t.Errorf("%s: Cold Blood is up %t after the hit", name, coldBlood.IsActive())
+				break
+			}
+		}
+		for _, hit := range tc.hits {
+			if m := hit.SpellMetrics[target.UnitIndex]; m.Crits < 9*m.Hits || m.Crits == 0 { // The boss takes 4.8% off the crit chance.
+				t.Errorf("%s with Cold Blood: %d normal hits and %d crits of %s", name, m.Hits, m.Crits, hit.ActionID)
+			}
+		}
+	}
+}

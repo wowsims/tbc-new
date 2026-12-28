@@ -304,6 +304,7 @@ const (
 
 	RogueSpellPoisons        = RogueSpellWoundPoison | RogueSpellDeadlyPoison | RogueSpellInstantPoison
 	RogueSpellLethality      = RogueSpellSinisterStrike | RogueSpellGouge | RogueSpellBackstab | RogueSpellGhostlyStrike | RogueSpellMutilateHit | RogueSpellShiv | RogueSpellHemorrhage
+	RogueSpellColdBlooded    = RogueSpellSinisterStrike | RogueSpellBackstab | RogueSpellAmbush | RogueSpellEviscerate | RogueSpellHemorrhage | RogueSpellGhostlyStrike | RogueSpellShiv | RogueSpellMutilateHit | RogueSpellEnvenom
 	RogueSpellDirectFinisher = RogueSpellEnvenom | RogueSpellEviscerate
 	RogueSpellFinisher       = RogueSpellDirectFinisher | RogueSpellSliceAndDice | RogueSpellRupture | RogueSpellExposeArmor
 )
