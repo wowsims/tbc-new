@@ -760,3 +760,18 @@ func TestSharedBuffKeepsEachCooldown(t *testing.T) {
 		}
 	}
 }
+
+// A landed Sunder Armor deals no damage and still rolls the equip procs a white hit rolls.
+func TestSunderArmorRollsEquipProcs(t *testing.T) {
+	const dragonspineTrophy, sunderArmor = 28830, 25225
+	sim, character := newGearFight(warriorPlayer(), slotItems{
+		proto.ItemSlot_ItemSlotTrinket1: {Id: dragonspineTrophy}, mainHandSlot: {Id: dragonmaw},
+	}, nil)
+	haste, sunder := character.GetAura("Dragonspine Trophy Proc"), character.GetSpell(core.ActionID{SpellID: sunderArmor})
+	if starts := buffStarts(sim, character, haste, sunder, core.SpellResult{Outcome: core.OutcomeHit}); starts < 10 || starts > 100 {
+		t.Errorf("%d of 1,000 landed Sunder Armors start the haste, want about 45", starts)
+	}
+	if starts := buffStarts(sim, character, haste, sunder, missedHit); starts > 0 {
+		t.Errorf("%d of 1,000 missed Sunder Armors start the haste", starts)
+	}
+}
