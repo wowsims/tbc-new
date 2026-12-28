@@ -165,3 +165,17 @@ func TestAmplifyCurseIsOffTheGlobalCooldown(t *testing.T) {
 		t.Error("Curse of Agony cannot follow Amplify Curse at once")
 	}
 }
+
+// Shadow Trance (17941) starts with Nightfall's proc, not with the fight, and lasts 10 sec.
+func TestShadowTranceDuration(t *testing.T) {
+	// Nightfall is the 11th Affliction talent.
+	sim, warlock := newTestWarlock("00000000002", proto.WarlockOptions_NoSummon)
+	trance := warlock.NightfallProcAura
+	if trance.IsActive() {
+		t.Error("Shadow Trance is up before a proc")
+	}
+	trance.Activate(sim)
+	if got, want := trance.RemainingDuration(sim), 10*time.Second; got != want {
+		t.Errorf("Shadow Trance lasts %s, want %s", got, want)
+	}
+}

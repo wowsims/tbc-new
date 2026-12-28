@@ -166,6 +166,7 @@ func (warlock *Warlock) applyNightfall() {
 	warlock.NightfallProcAura = warlock.MakeProcTriggerAura(core.ProcTrigger{
 		Name:            "Shadow Trance",
 		MetricsActionID: core.ActionID{SpellID: 17941},
+		Duration:        time.Second * 10,
 		ClassSpellMask:  WarlockSpellShadowBolt,
 		Callback:        core.CallbackOnCastComplete,
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
