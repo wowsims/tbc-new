@@ -273,3 +273,35 @@ func TestRomulosPoisonCanCrit(t *testing.T) {
 		t.Error("no crit at 100% crit chance")
 	}
 }
+
+// The Lightning Capacitor's bolts make threat, and Prism of Inner Calm takes 150 off for a melee crit.
+func TestTrinketThreat(t *testing.T) {
+	const lightningCapacitor, lightningBolt, prismOfInnerCalm, threatReduction = 28785, 37661, 30621, 38329
+	trinket := proto.ItemSlot_ItemSlotTrinket1
+
+	sim, character := newGearFight(warriorPlayer(), slotItems{trinket: {Id: lightningCapacitor}}, nil)
+	bolt := character.GetSpell(core.ActionID{SpellID: lightningBolt})
+	for range 20 {
+		bolt.ApplyEffects(sim, character.CurrentTarget, bolt)
+	}
+	passTime(sim, time.Second*5)
+	metrics := bolt.SpellMetrics[character.CurrentTarget.UnitIndex]
+	if want := metrics.TotalDamage * character.PseudoStats.ThreatMultiplier; want == 0 || math.Abs(metrics.TotalThreat-want) > 0.01 {
+		t.Errorf("The Lightning Capacitor: %.0f threat for %.0f damage", metrics.TotalThreat, metrics.TotalDamage)
+	}
+
+	sim, character = newGearFight(warriorPlayer(), slotItems{trinket: {Id: prismOfInnerCalm}, mainHandSlot: {Id: dragonmaw}}, nil)
+	character.AutoAttacks.CancelAutoSwing(sim)
+	for _, outcome := range []core.HitOutcome{core.OutcomeCrit, core.OutcomeHit} {
+		character.OnSpellHitDealt(sim, character.AutoAttacks.MHAuto(), &core.SpellResult{Target: character.CurrentTarget, Outcome: outcome, Damage: 100})
+	}
+	passTime(sim, core.SpellBatchWindow*2)
+	reduction := character.GetSpell(core.ActionID{SpellID: threatReduction})
+	if reduction == nil {
+		t.Fatal("Prism of Inner Calm: no spell takes threat off")
+	}
+	got, want := reduction.SpellMetrics[character.CurrentTarget.UnitIndex].TotalThreat, -150*character.PseudoStats.ThreatMultiplier
+	if math.Abs(got-want) > 0.01 {
+		t.Errorf("Prism of Inner Calm: a melee crit and a hit change the threat by %.1f, want %.1f", got, want)
+	}
+}

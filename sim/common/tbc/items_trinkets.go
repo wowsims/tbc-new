@@ -281,6 +281,7 @@ func init() {
 			MissileSpeed: 20,
 
 			DamageMultiplier: 1,
+			ThreatMultiplier: 1,
 
 			ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 				spell.WaitTravelTime(sim, func(s *core.Simulation) {
@@ -422,6 +423,18 @@ func init() {
 
 		// Two Equip auras, both able to proc from procs: 38326 takes melee and ranged crits off by 150
 		// (38329) and 38327 takes spell crits off by 1000 (38328).
+		threatReduction := func(spellID int32, threat float64) *core.Spell {
+			return character.RegisterSpell(core.SpellConfig{
+				ActionID:        core.ActionID{SpellID: spellID},
+				ProcMask:        core.ProcMaskEmpty,
+				Flags:           core.SpellFlagNoOnCastComplete | core.SpellFlagPassiveSpell | core.SpellFlagNoOnDamageDealt,
+				FlatThreatBonus: -threat,
+				ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+					spell.CalcAndDealOutcome(sim, target, spell.OutcomeAlwaysHit)
+				},
+			})
+		}
+		attackCrit, spellCrit := threatReduction(38329, 150), threatReduction(38328, 1000)
 		procAura := character.MakeProcTriggerAura(core.ProcTrigger{
 			Name:               "Prism of Inner Calm",
 			ActionID:           core.ActionID{ItemID: 30621},
@@ -430,13 +443,11 @@ func init() {
 			RequireDamageDealt: true,
 			CanProcFromProcs:   true,
 			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				threatReduction := 150.0
 				if spell.ProcMask.Matches(core.ProcMaskSpellDamage | core.ProcMaskSpellDamageProc) {
-					threatReduction = 1000
+					spellCrit.Cast(sim, result.Target)
+				} else {
+					attackCrit.Cast(sim, result.Target)
 				}
-				spell.FlatThreatBonus -= threatReduction
-				result.Threat = spell.ThreatFromDamage(sim, result.Outcome, result.Damage, spell.Unit.AttackTables[result.Target.UnitIndex])
-				spell.FlatThreatBonus += threatReduction
 			},
 		})
 
