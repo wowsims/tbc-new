@@ -124,6 +124,8 @@ func (rogue *Rogue) registerGhostlyStrike() {
 			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialHitAndCrit)
 			if result.Landed() {
 				rogue.AddComboPoints(sim, 1, pointMetric)
+			} else {
+				spell.IssueRefund(sim)
 			}
 		},
 	})
@@ -279,6 +281,8 @@ func (rogue *Rogue) registerHemorrhage() {
 			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialHitAndCrit)
 			if result.Landed() {
 				rogue.AddComboPoints(sim, 1, pointMetric)
+			} else {
+				spell.IssueRefund(sim)
 			}
 		},
 	})

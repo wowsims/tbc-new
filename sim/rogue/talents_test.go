@@ -2,6 +2,7 @@ package rogue
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -53,6 +54,45 @@ func TestAgilityGivesDodge(t *testing.T) {
 	rogue.AddStatsDynamic(sim, stats.Stats{stats.Agility: 100})
 	if got := (rogue.GetStat(stats.DodgeRating) - before) / core.DodgeRatingPerDodgePercent; !core.WithinToleranceFloat64(5, got, 1e-9) {
 		t.Errorf("100 agility give %.2f%% dodge, want 5%%", got)
+	}
+}
+
+// A builder gives 80% of its energy back when the target avoids it.
+func TestAvoidedBuilderRefundsEnergy(t *testing.T) {
+	const dagger = 28768
+	sim, rogue := newTalentsFight(strings.Repeat("0", 20)+"1--000000100000001",
+		map[proto.ItemSlot]int32{proto.ItemSlot_ItemSlotMainHand: dagger, proto.ItemSlot_ItemSlotOffHand: dagger}, nil)
+	target := sim.Encounter.ActiveTargetUnits[0]
+
+	for name, builder := range map[string]*core.Spell{
+		"Backstab": rogue.Backstab, "Garrote": rogue.Garrote, "Ghostly Strike": rogue.GhostlyStrike,
+		"Hemorrhage": rogue.Hemorrhage, "Mutilate": rogue.Mutilate, "Sinister Strike": rogue.SinisterStrike,
+	} {
+		metrics, cost := &builder.SpellMetrics[target.UnitIndex], builder.Cost.GetCurrentCost()
+		avoided := func() int32 { return metrics.Misses + metrics.Dodges + metrics.Parries }
+		for range 500 {
+			rogue.GCD.Reset()
+			if builder.CD.Timer != nil {
+				builder.CD.Reset()
+			}
+			rogue.StealthAura.Activate(sim)
+			rogue.AddEnergy(sim, rogue.MaximumEnergy(), rogue.EnergyRefundMetrics)
+
+			avoidedBefore, want := avoided(), rogue.MaximumEnergy()-cost
+			if !builder.Cast(sim, target) {
+				t.Fatalf("%s: the cast failed", name)
+			}
+			if avoided() > avoidedBefore {
+				want += 0.8 * cost
+			}
+			if got := rogue.CurrentEnergy(); !core.WithinToleranceFloat64(want, got, 1e-9) {
+				t.Errorf("%s, avoided %t: %.1f energy left, want %.1f", name, avoided() > avoidedBefore, got, want)
+				break
+			}
+		}
+		if avoided() == 0 {
+			t.Errorf("%s: the target avoided none", name)
+		}
 	}
 }
 
