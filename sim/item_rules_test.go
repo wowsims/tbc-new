@@ -798,3 +798,14 @@ func TestBlackoutTruncheonRate(t *testing.T) {
 		t.Errorf("%d of 1,000 off hand hits start the haste", starts)
 	}
 }
+
+// Enchant Chest - Exceptional Mana gives 150 mana.
+func TestExceptionalMana(t *testing.T) {
+	const robe, exceptionalMana = 29077, 2660
+	chest := proto.ItemSlot_ItemSlotChest
+	_, without := newGearFight(magePlayer(), slotItems{chest: {Id: robe}}, nil)
+	_, with := newGearFight(magePlayer(), slotItems{chest: {Id: robe, Enchant: exceptionalMana}}, nil)
+	if got := with.MaxMana() - without.MaxMana(); math.Abs(got-150) > 0.01 {
+		t.Errorf("the enchant gives %v mana, want 150", got)
+	}
+}

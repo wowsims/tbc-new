@@ -166,6 +166,8 @@ func processEnchantmentEffects(
 					outStats[proto.Stat_StatFrostResistance] += float64(points)
 					outStats[proto.Stat_StatNatureResistance] += float64(points)
 					outStats[proto.Stat_StatShadowResistance] += float64(points)
+				} else if spellEffect.EffectAura == A_MOD_INCREASE_ENERGY && spellEffect.EffectMiscValues[0] == POWER_TYPE_MANA {
+					outStats[proto.Stat_StatMana] += float64(points)
 				} else {
 					stat := ConvertEffectAuraToStatIndex(spellEffect.EffectAura, spellEffect.EffectMiscValues[0])
 					if stat >= 0 || stat == -2 {
