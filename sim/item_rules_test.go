@@ -342,3 +342,21 @@ func TestFlatDamageBonusesAreNotScaled(t *testing.T) {
 		}
 	}
 }
+
+// A meta gem's plain stats count once.
+func TestMetaGemStatsCountOnce(t *testing.T) {
+	const helm, bracing, brutal = 29021, 25897, 25899
+	wearing := func(gem int32) *core.Character {
+		_, character := newGearFight(warriorPlayer(), slotItems{proto.ItemSlot_ItemSlotHead: {Id: helm, Gems: []int32{gem}}}, nil)
+		return character
+	}
+	without := wearing(0)
+	for gem, bonus := range map[int32]stats.Stats{bracing: {stats.HealingPower: 26, stats.SpellDamage: 9}, brutal: {stats.PhysicalDamage: 3}} {
+		with := wearing(gem)
+		for stat, want := range bonus {
+			if got := with.GetStat(stats.Stat(stat)) - without.GetStat(stats.Stat(stat)); want != 0 && got != want {
+				t.Errorf("gem %d adds %v %s, want %v", gem, got, stats.Stat(stat).StatName(), want)
+			}
+		}
+	}
+}
