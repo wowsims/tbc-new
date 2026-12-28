@@ -131,7 +131,7 @@ func TestClearcastingCoversEveryDamageSpell(t *testing.T) {
 	paid := 0
 	for _, spell := range mage.Spellbook {
 		if !spell.ProcMask.Matches(core.ProcMaskSpellDamage) || spell.Matches(MageSpellArcaneMissilesCast) {
-			continue
+			continue // The missiles hit, not the channel.
 		}
 		mage.ClearCasting.Deactivate(sim)
 		sim.CurrentTime += time.Second // The proc's cooldown.
@@ -143,7 +143,7 @@ func TestClearcastingCoversEveryDamageSpell(t *testing.T) {
 		}
 	}
 	for _, spell := range mage.Spellbook {
-		if spell.Cost == nil || spell.Matches(MageSpellArcaneMissilesCast) {
+		if spell.Cost == nil {
 			continue
 		}
 		mage.ClearCasting.Activate(sim)

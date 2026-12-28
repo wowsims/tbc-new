@@ -123,8 +123,9 @@ func (mage *Mage) registerArcaneConcentration() {
 	var proccedSpell *core.Spell
 
 	// The row (12536) takes 1000% off the cost of the damage spells it names, so they are free whatever raises the cost.
+	paidFor := MageSpellsAllDamaging | MageSpellArcaneMissilesCast
 	costMod := mage.AddDynamicMod(core.SpellModConfig{
-		ClassMask:  MageSpellsAllDamaging,
+		ClassMask:  paidFor,
 		FloatValue: -10,
 		Kind:       core.SpellMod_PowerCost_Pct_Add,
 	})
@@ -142,7 +143,7 @@ func (mage *Mage) registerArcaneConcentration() {
 			costMod.Deactivate()
 		},
 		OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
-			if spell.ClassSpellMask&MageSpellsAllDamaging == 0 {
+			if !spell.Matches(paidFor) {
 				return
 			}
 
