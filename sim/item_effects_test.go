@@ -79,3 +79,58 @@ func TestCommendationOfKaelthas(t *testing.T) {
 		t.Error("the buff does not proc again after 30 seconds")
 	}
 }
+
+// A proc bound to certain weapons rolls on the hits of the hands that hold them after a swap, and on no others.
+func TestProcFollowsSwappedWeapons(t *testing.T) {
+	const slicer, handOfJustice, warglaiveMH, warglaiveOH, blinkstrike = 28295, 11815, 32837, 32838, 31332
+	item := func(id int32) *proto.ItemSpec { return &proto.ItemSpec{Id: id} }
+
+	for _, tc := range []struct {
+		name, aura       string
+		trinket          int32
+		mainHand         int32
+		offHand          int32
+		procsMH, procsOH bool
+	}{
+		{"Hand of Justice", "Hand Of Justice", handOfJustice, slicer, slicer, true, true},
+		{"Twin Blades of Azzinoth", "The Twin Blades of Azzinoth 2P", 0, warglaiveMH, warglaiveOH, true, true},
+		{"Blinkstrike in the main hand", "Blinkstrike", 0, blinkstrike, dragonmaw, true, false},
+		{"Blinkstrike in the off hand", "Blinkstrike", 0, dragonmaw, blinkstrike, false, true},
+	} {
+		weapons := slotItems{mainHandSlot: item(tc.mainHand), offHandSlot: item(tc.offHand)}
+		maces := slotItems{mainHandSlot: item(dragonmaw), offHandSlot: item(dragonmaw)}
+		for _, wornFirst := range []bool{false, true} {
+			name := tc.name + ", swapped in"
+			gear, swap := maces, weapons
+			if wornFirst {
+				name = tc.name + ", swapped out"
+				gear, swap = weapons, maces
+			}
+			t.Run(name, func(t *testing.T) {
+				worn := slotItems{mainHandSlot: gear[mainHandSlot], offHandSlot: gear[offHandSlot]}
+				if tc.trinket != 0 {
+					worn[proto.ItemSlot_ItemSlotTrinket1] = item(tc.trinket)
+				}
+				sim, character := newGearFight(warriorPlayer(), worn, swap)
+				aura := character.GetAura(tc.aura)
+
+				check := func(when string, held bool) {
+					t.Helper()
+					if !held && tc.trinket != 0 {
+						return // The trinket stays on, and whether its proc needs a sword is open.
+					}
+					for hand, want := range map[core.ProcMask]bool{core.ProcMaskMeleeMHAuto: tc.procsMH, core.ProcMaskMeleeOHAuto: tc.procsOH} {
+						if got := aura.IsActive() && aura.Dpm.Chance(hand, sim) > 0; got != (want && held) {
+							t.Errorf("%s: a hit with proc mask %d can proc: %v, want %v", when, hand, got, want && held)
+						}
+					}
+				}
+				check("before the swap", wornFirst)
+				character.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Swap1, false)
+				check("after the swap", !wornFirst)
+				character.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Main, false)
+				check("after the swap back", wornFirst)
+			})
+		}
+	}
+}

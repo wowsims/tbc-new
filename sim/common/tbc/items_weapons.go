@@ -215,19 +215,10 @@ func init() {
 		character := agent.GetCharacter()
 		var blinkStrikeSpell *core.Spell
 
-		extraAttackDPM := func() *core.DynamicProcManager {
-			return character.NewStaticLegacyPPMManager(
-				1,
-				*character.GetDynamicProcMaskForWeaponEffect(31332),
-			)
-		}
-
-		dpm := extraAttackDPM()
-
 		procTrigger := character.MakeProcTriggerAura(core.ProcTrigger{
 			Name:               "Blinkstrike",
 			IsWeaponProc:       true,
-			DPM:                dpm,
+			DPM:                character.NewDynamicLegacyProcForWeapon(31332, 1, 0),
 			TriggerImmediately: true,
 			Outcome:            core.OutcomeLanded,
 			Callback:           core.CallbackOnSpellHitDealt,
@@ -241,10 +232,6 @@ func init() {
 			config.ActionID = config.ActionID.WithTag(31332)
 			config.Flags |= core.SpellFlagPassiveSpell
 			blinkStrikeSpell = character.GetOrRegisterSpell(config)
-		})
-
-		character.RegisterItemSwapCallback(core.AllMeleeWeaponSlots(), func(sim *core.Simulation, slot proto.ItemSlot) {
-			dpm = extraAttackDPM()
 		})
 
 		character.ItemSwap.RegisterProc(31332, procTrigger)
@@ -286,7 +273,8 @@ func init() {
 
 	// Warglaives of Azzinoth
 	core.NewItemSet(core.ItemSet{
-		Name: "The Twin Blades of Azzinoth",
+		Name:  "The Twin Blades of Azzinoth",
+		Slots: core.AllMeleeWeaponSlots(),
 		Bonuses: map[int32]core.ApplySetBonus{
 			2: func(agent core.Agent, setBonusAura *core.Aura) {
 				character := agent.GetCharacter()
@@ -341,7 +329,7 @@ func init() {
 					ExposeToAPL(41434)
 
 				character.RegisterItemSwapCallback(core.AllMeleeWeaponSlots(), func(sim *core.Simulation, slot proto.ItemSlot) {
-					dpm = hasteDPM()
+					*dpm = *hasteDPM()
 				})
 			},
 		},
