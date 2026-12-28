@@ -33,6 +33,7 @@ func (warlock *Warlock) registerSiphonLifeSpell() {
 			},
 		},
 		DamageMultiplier: 1,
+		ThreatMultiplier: 1,
 		BonusCoefficient: siphonLifeCoeff,
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			result := spell.CalcOutcome(sim, target, spell.OutcomeMagicHit)

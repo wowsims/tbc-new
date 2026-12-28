@@ -179,3 +179,21 @@ func TestShadowTranceDuration(t *testing.T) {
 		t.Errorf("Shadow Trance lasts %s, want %s", got, want)
 	}
 }
+
+// Every tick makes threat for its damage. Destructive Reach's 10% (17918) covers Immolate's ticks as well.
+func TestDotThreat(t *testing.T) {
+	// Siphon Life is the 14th Affliction talent, Destructive Reach the 10th Destruction talent.
+	_, warlock := newTestWarlock("00000000000001--0000000002", proto.WarlockOptions_NoSummon)
+	for name, tc := range map[string]struct {
+		spell *core.Spell
+		want  float64
+	}{
+		"Corruption":  {warlock.Corruption, 1},
+		"Siphon Life": {warlock.SiphonLife, 1},
+		"Immolate":    {warlock.Immolate.RelatedDotSpell, 0.9},
+	} {
+		if got := tc.spell.ThreatMultiplier; !core.WithinToleranceFloat64(tc.want, got, 0.0001) {
+			t.Errorf("%s makes %v threat per damage, want %v", name, got, tc.want)
+		}
+	}
+}

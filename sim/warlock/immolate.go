@@ -58,6 +58,7 @@ func (warlock *Warlock) registerImmolate() {
 		Flags:          core.SpellFlagPassiveSpell | core.SpellFlagTenthResistanceTicks,
 
 		DamageMultiplier: 1,
+		ThreatMultiplier: 1,
 
 		Dot: core.DotConfig{
 			Aura: core.Aura{
