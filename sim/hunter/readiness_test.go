@@ -2,6 +2,7 @@ package hunter
 
 import (
 	"testing"
+	"time"
 
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
@@ -63,5 +64,29 @@ func TestReadinessResetsAimedShot(t *testing.T) {
 	hunter.Readiness.Cast(sim, hunter.CurrentTarget)
 	if !hunter.AimedShot.IsReady(sim) {
 		t.Error("Readiness left Aimed Shot on cooldown")
+	}
+}
+
+// Multi-Shot hits three targets at most.
+func TestMultiShotTargets(t *testing.T) {
+	for targets, want := range map[int]int{1: 1, 2: 2, 3: 3, 6: 3} {
+		sim, hunter := newReadinessFight("", targets)
+		sim.PrePull()
+		sim.Step()
+		for range 50 {
+			hunter.MultiShot.SkipCastAndApplyEffects(sim, hunter.CurrentTarget)
+			for i, end := 0, sim.CurrentTime+100*time.Millisecond; i < 1000 && sim.CurrentTime < end; i++ {
+				sim.Step()
+			}
+		}
+		got := 0
+		for _, metrics := range hunter.MultiShot.SpellMetrics {
+			if metrics.Hits+metrics.Crits > 0 {
+				got++
+			}
+		}
+		if got != want {
+			t.Errorf("%d targets: Multi-Shot hits %d, want %d", targets, got, want)
+		}
 	}
 }

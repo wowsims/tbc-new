@@ -41,7 +41,7 @@ func (hunter *Hunter) registerMultiShotSpell() {
 				hunter.talonOfAlarBonus() +
 				multiShotRank.Direct.Damage(sim)
 
-			spell.CalcAoeDamage(sim, baseDamage, spell.OutcomeRangedHitAndCrit)
+			spell.CalcCleaveDamage(sim, target, 3, baseDamage, spell.OutcomeRangedHitAndCrit)
 
 			spell.WaitTravelTime(sim, func(sim *core.Simulation) {
 				spell.DealBatchedAoeDamage(sim)
