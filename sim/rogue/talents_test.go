@@ -363,3 +363,18 @@ func TestColdBlood(t *testing.T) {
 		}
 	}
 }
+
+// Like Backstab, Mutilate needs the rogue behind the target.
+func TestMutilateFromBehind(t *testing.T) {
+	const dagger = 28768
+	sim, rogue := newTalentsFight("000000000000000000001",
+		map[proto.ItemSlot]int32{proto.ItemSlot_ItemSlotMainHand: dagger, proto.ItemSlot_ItemSlotOffHand: dagger}, nil)
+	for _, inFront := range []bool{false, true} {
+		rogue.PseudoStats.InFrontOfTarget = inFront
+		for _, spell := range []*core.Spell{rogue.Mutilate, rogue.Backstab} {
+			if got := spell.CanCast(sim, sim.Encounter.ActiveTargetUnits[0]); got == inFront {
+				t.Errorf("%s, in front of the target %t: castable %t", spell.ActionID, inFront, got)
+			}
+		}
+	}
+}
