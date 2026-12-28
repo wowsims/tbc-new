@@ -40,3 +40,14 @@ func TestEmpoweredCorruptionWithoutImprovedCorruption(t *testing.T) {
 		}
 	}
 }
+
+func TestSearingPainAndShadowburnFields(t *testing.T) {
+	// Shadowburn is the 8th Destruction talent.
+	_, warlock := newTestWarlock("--00000001", proto.WarlockOptions_NoSummon)
+	if warlock.SearingPain == nil || warlock.SearingPain.SpellID != searingPainRank.SpellID {
+		t.Errorf("SearingPain holds %v", warlock.SearingPain)
+	}
+	if warlock.Shadowburn == nil || warlock.Shadowburn.SpellID != shadowBurnRank.SpellID {
+		t.Errorf("Shadowburn holds %v", warlock.Shadowburn)
+	}
+}
