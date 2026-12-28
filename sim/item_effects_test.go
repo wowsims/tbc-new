@@ -188,3 +188,56 @@ func TestWarpSlicerWithDevastation(t *testing.T) {
 		}
 	}
 }
+
+// Only hits of the enchanted weapon roll the melee half of Deathfrost. With that weapon swapped out both halves stop.
+func TestDeathfrostFollowsItsWeapon(t *testing.T) {
+	const deathfrost = 3273
+	plain, enchanted := &proto.ItemSpec{Id: dragonmaw}, &proto.ItemSpec{Id: dragonmaw, Enchant: deathfrost}
+	for _, tc := range []struct {
+		name              string
+		gear              slotItems
+		mainHand, offHand bool
+	}{
+		{"main hand", slotItems{mainHandSlot: enchanted, offHandSlot: plain}, true, false},
+		{"off hand", slotItems{mainHandSlot: plain, offHandSlot: enchanted}, false, true},
+		{"both hands", slotItems{mainHandSlot: enchanted, offHandSlot: enchanted}, true, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, hand := range []string{"main hand", "off hand"} {
+				sim, character := newGearFight(warriorPlayer(), tc.gear, slotItems{mainHandSlot: plain, offHandSlot: plain})
+				character.AutoAttacks.CancelAutoSwing(sim)
+				swing, want := character.AutoAttacks.MHAuto(), tc.mainHand
+				if hand == "off hand" {
+					swing, want = character.AutoAttacks.OHAuto(), tc.offHand
+				}
+				proc := character.GetSpell(core.ActionID{SpellID: 46579})
+				target := character.CurrentTarget
+				procs := func() int32 {
+					before := proc.SpellMetrics[target.UnitIndex].Casts
+					for range 50 {
+						swing.Cast(sim, target)
+					}
+					for end := sim.CurrentTime + time.Second; sim.CurrentTime < end; {
+						sim.Step()
+					}
+					return proc.SpellMetrics[target.UnitIndex].Casts - before
+				}
+
+				if got := procs(); (got == 1) != want || got > 1 {
+					t.Errorf("50 hits of the %s: %d procs, want one %v", hand, got, want)
+				}
+				for sim.CurrentTime < 30*time.Second {
+					sim.Step()
+				}
+				character.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Swap1, false)
+				character.AutoAttacks.CancelAutoSwing(sim)
+				if got := procs(); got != 0 {
+					t.Errorf("50 hits of the %s after the swap: %d procs", hand, got)
+				}
+				if character.GetAura("Enchant Weapon - Deathfrost (Spell)").IsActive() {
+					t.Error("spells still roll after the swap")
+				}
+			}
+		})
+	}
+}

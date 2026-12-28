@@ -157,6 +157,10 @@ func init() {
 		// recovery; the combat half has none in the DBC, so the two halves share one here rather than
 		// doubling the rate the old single trigger had.
 		//
+		// A combat spell is a proc of the weapon that has the enchant, so only hits of that hand roll the melee
+		// half. No log confirms this yet: in TBC Anniversary nobody can have the enchant before Sunwell
+		// (14 January 2027).
+		//
 		// The roll and the lockout are taken in ExtraCondition, which runs synchronously in the
 		// callback. The handler runs a batch window later, and hits landing on the same timestamp
 		// (both hands, extra attacks, multiple targets) would all pass a lockout consumed there.
@@ -164,7 +168,7 @@ func init() {
 			Timer:    character.NewTimer(),
 			Duration: time.Second * 25,
 		}
-		meleeDPM := character.NewFixedProcChanceManager(0.5, core.ProcMaskMelee)
+		meleeDPM := character.NewDynamicLegacyProcForEnchant(3273, 0, 0.5)
 		handler := func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			debuffArray.Get(result.Target).Activate(sim)
 			dfSpell.Cast(sim, result.Target)
@@ -186,7 +190,7 @@ func init() {
 			Handler: handler,
 		})
 
-		character.MakeProcTriggerAura(core.ProcTrigger{
+		spellAura := character.MakeProcTriggerAura(core.ProcTrigger{
 			Name:     "Enchant Weapon - Deathfrost (Spell)",
 			Callback: core.CallbackOnSpellHitDealt | core.CallbackOnPeriodicDamageDealt,
 			ActionID: core.ActionID{SpellID: 46662},
@@ -201,6 +205,7 @@ func init() {
 			},
 			Handler: handler,
 		})
+		character.ItemSwap.RegisterEnchantProc(3273, spellAura)
 	})
 
 	// Scopes
