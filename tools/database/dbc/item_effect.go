@@ -416,6 +416,18 @@ func (w *chainWalker) findTriggerOf(spellIDToMatch int, spellID int) *SpellEffec
 	return nil
 }
 
+// The chance on hit effects of an item that MergeItemEffectsForAllStates drops: the game files state no
+// rate for them, and MapItemIdToPPM names none.
+func ChanceOnHitEffectsWithoutRate(itemID int32) []*proto.ItemEffect {
+	var effects []*proto.ItemEffect
+	for _, e := range dbcInstance.ItemEffectsByParentID[int(itemID)] {
+		if e.TriggerType == ITEM_SPELLTRIGGER_CHANCE_ON_HIT && getPPMForItemID(itemID) == 0 && e.CoolDownMSec <= 0 {
+			effects = append(effects, &proto.ItemEffect{BuffId: int32(e.SpellID)})
+		}
+	}
+	return effects
+}
+
 // Parses a UIItem and loops through Scaling Options for that item.
 func MergeItemEffectsForAllStates(parsed *proto.UIItem) []*proto.ItemEffect {
 	var effects []*proto.ItemEffect

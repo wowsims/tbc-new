@@ -54,6 +54,16 @@ var IgnoreSpellEffectBySpellEffectType = map[dbc.SpellEffectType][]int{
 var IgnoreMissingEffectBySpellID = map[int]string{
 	16372: "Seal of Ascension - no tooltip and no mechanic",
 	43873: "Headless Horseman Laugh - holiday flavour aura",
+
+	// Weapon procs that only stun, silence or confuse, which bosses are immune to.
+	56:    "Hammer of the Titans - stun",
+	17308: "Hurd Smasher - stun",
+	18278: "Silent Fang - silence",
+	21152: "Earthshaker - knockdown",
+	23454: "The Unstoppable Force - stun",
+	26108: "Dark Edge of Insanity - confusion",
+	28414: "Corrupted Ashbringer - no tooltip",
+	34510: "Deep Thunder, Stormherald - stun",
 }
 
 var OtherItemIdsToFetch = []string{}

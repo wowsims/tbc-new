@@ -380,6 +380,11 @@ func GenerateItemEffects(instance *dbc.DBC, db *WowDatabase, itemSources map[int
 				ParseTooltipForMissingEffect(parsed, itemEffect, instance, groupMapProc, "Procs")
 			}
 		}
+
+		// The page lists these as missing, so that a weapon proc without a rate is not dropped in silence.
+		for _, itemEffect := range dbc.ChanceOnHitEffectsWithoutRate(parsed.Id) {
+			ParseTooltipForMissingEffect(parsed, itemEffect, instance, groupMapProc, "Procs")
+		}
 	}
 
 	// Sorting done in GenerateEffectsFile

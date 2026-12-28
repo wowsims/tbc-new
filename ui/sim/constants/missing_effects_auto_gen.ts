@@ -4,9 +4,33 @@
 
 export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
+		1263, // Brain Hacker
+		[
+			"Wounds the target for 300 damage and lowers Intellect of target by 25 for 30s.", // 17148 - https://www.wowhead.com/tbc/spell=17148
+		]
+	],
+	[
+		1728, // Teebu's Blazing Longsword
+		[
+			"Blasts a target for 150 Fire damage.", // 18086 - https://www.wowhead.com/tbc/spell=18086
+		]
+	],
+	[
+		2243, // Hand of Edward the Odd
+		[
+			"Increases Spell Haste Rating by 320.", // 18803 - https://www.wowhead.com/tbc/spell=18803
+		]
+	],
+	[
 		3475, // Cloak of Flames
 		[
 			"Deals 5 Fire damage to anyone who strikes you with a melee attack.", // 21142 - https://www.wowhead.com/tbc/spell=21142
+		]
+	],
+	[
+		6622, // Sword of Zeal
+		[
+			"A burst of energy fills the caster, increasing his damage by 10 and armor by 150 for 15s.", // 8191 - https://www.wowhead.com/tbc/spell=8191
 		]
 	],
 	[
@@ -28,15 +52,45 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
+		11684, // Ironfoe
+		[
+			"Grants 2 extra attacks on your next swing.", // 15494 - https://www.wowhead.com/tbc/spell=15494
+		]
+	],
+	[
 		11810, // Force of Will
 		[
 			"When struck in combat has a 1% chance of reducing all melee damage taken by 25 for 10 sec.", // 15595 - https://www.wowhead.com/tbc/spell=15595
 		]
 	],
 	[
+		12582, // Keris of Zul'Serak
+		[
+			"Inflicts numbing pain that deals 10 Nature damage every 2 sec and increases time between target's attacks by 10% for 10s.", // 16528 - https://www.wowhead.com/tbc/spell=16528
+		]
+	],
+	[
+		12583, // Blackhand Doomsaw
+		[
+			"Wounds the target for 540 damage.", // 16549 - https://www.wowhead.com/tbc/spell=16549
+		]
+	],
+	[
 		12588, // Bonespike Shoulder
 		[
 			"Deals 90 damage when you are the victim of a critical melee strike.", // 16550 - https://www.wowhead.com/tbc/spell=16550
+		]
+	],
+	[
+		12590, // Felstriker
+		[
+			"All attacks are guaranteed to land and will be critical strikes for the next 3s.", // 16551 - https://www.wowhead.com/tbc/spell=16551
+		]
+	],
+	[
+		12592, // Blackblade of Shahram
+		[
+			"Summons the infernal spirit of Shahram.", // 16602 - https://www.wowhead.com/tbc/spell=16602
 		]
 	],
 	[
@@ -58,15 +112,81 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
+		12790, // Arcanite Champion
+		[
+			"Heal self for 450 and increases Strength by 120 for 30s.", // 16916 - https://www.wowhead.com/tbc/spell=16916
+		]
+	],
+	[
+		12794, // Masterwork Stormhammer
+		[
+			"Blasts up to 3 targets for 145 Nature damage.", // 16921 - https://www.wowhead.com/tbc/spell=16921
+		]
+	],
+	[
+		12795, // Blood Talon
+		[
+			"Wounds the target causing them to bleed for 100 damage over 30s.", // 13318 - https://www.wowhead.com/tbc/spell=13318
+		]
+	],
+	[
+		12797, // Frostguard
+		[
+			"Target's movement slowed by 30% and increasing the time between attacks by 25% for 5s.", // 16927 - https://www.wowhead.com/tbc/spell=16927
+		]
+	],
+	[
+		12802, // Darkspear
+		[
+			"Party members have a chance to increase their critical strike rating by 56. Lasts for 20s.", // 16939 - https://www.wowhead.com/tbc/spell=16939
+		]
+	],
+	[
+		12969, // Seeping Willow
+		[
+			"Lowers all stats by 20 and deals 20 Nature damage every 3.0 sec to all enemies within an 8 yard radius of the caster for 30s.", // 17196 - https://www.wowhead.com/tbc/spell=17196
+		]
+	],
+	[
+		13053, // Doombringer
+		[
+			"Sends a shadowy bolt at the enemy causing 275 Shadow damage.", // 18211 - https://www.wowhead.com/tbc/spell=18211
+		]
+	],
+	[
+		13060, // The Needler
+		[
+			"Wounds the target for 75 damage.", // 16405 - https://www.wowhead.com/tbc/spell=16405
+		]
+	],
+	[
 		13143, // Mark of the Dragon Lord
 		[
 			"A protective mana shield surrounds the caster absorbing 500 damage. While the shield holds, increases mana regeneration by 22 every 5.0 sec for 30min.", // 17252 - https://www.wowhead.com/tbc/spell=17252
 		]
 	],
 	[
+		13148, // Chillpike
+		[
+			"Blasts a target for 250 Frost damage.", // 19260 - https://www.wowhead.com/tbc/spell=19260
+		]
+	],
+	[
 		13171, // Smokey's Lighter
 		[
 			"Deals 125 Fire damage to all targets in a cone in front of the caster.", // 17283 - https://www.wowhead.com/tbc/spell=17283
+		]
+	],
+	[
+		13183, // Venomspitter
+		[
+			"Poisons target for 7 Nature damage every 2.0 sec for 30s.", // 18203 - https://www.wowhead.com/tbc/spell=18203
+		]
+	],
+	[
+		13204, // Bashguuder
+		[
+			"Punctures target's armor lowering it by 200. Can be applied up to 3 times.", // 17315 - https://www.wowhead.com/tbc/spell=17315
 		]
 	],
 	[
@@ -88,6 +208,36 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
+		13218, // Fang of the Crystal Spider
+		[
+			"Slows target enemy's casting speed and increases the time between melee and ranged attacks by 10% for 10s.", // 17331 - https://www.wowhead.com/tbc/spell=17331
+		]
+	],
+	[
+		13246, // Argent Avenger
+		[
+			"Increases attack power against Undead by 200 for 10s.", // 17352 - https://www.wowhead.com/tbc/spell=17352
+		]
+	],
+	[
+		13262, // Ashbringer
+		[
+			"Blasts a target for 700 Fire damage.", // 18112 - https://www.wowhead.com/tbc/spell=18112
+		]
+	],
+	[
+		13348, // Demonshear
+		[
+			"Sends a shadowy bolt at the enemy causing 150 Shadow damage and dealing 40 damage every 2.0 sec for 6s.", // 17483 - https://www.wowhead.com/tbc/spell=17483
+		]
+	],
+	[
+		13361, // Skullforge Reaver
+		[
+			"Drains target for 2 Shadow damage every 1.0 sec and transfers it to the caster. Lasts for 30s.", // 17484 - https://www.wowhead.com/tbc/spell=17484
+		]
+	],
+	[
 		13375, // Crest of Retribution
 		[
 			"Deals 35 damage every time you block.", // 17496 - https://www.wowhead.com/tbc/spell=17496
@@ -97,6 +247,18 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		13387, // Foresight Girdle
 		[
 			"Restores 5 health per 5 sec.", // 21596 - https://www.wowhead.com/tbc/spell=21596
+		]
+	],
+	[
+		13393, // Malown's Slam
+		[
+			"Knocks target silly for 2s and increases Strength by 50 for 30s.", // 17500 - https://www.wowhead.com/tbc/spell=17500
+		]
+	],
+	[
+		13401, // The Cruel Hand of Timmy
+		[
+			"Lowers all attributes of target by 15 for 1min.", // 17505 - https://www.wowhead.com/tbc/spell=17505
 		]
 	],
 	[
@@ -118,6 +280,24 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
+		13983, // Gravestone War Axe
+		[
+			"Diseases target enemy for 55 Nature damage every 3.0 sec for 15s.", // 18289 - https://www.wowhead.com/tbc/spell=18289
+		]
+	],
+	[
+		13984, // Darrowspike
+		[
+			"Blasts a target for 90 Frost damage.", // 18276 - https://www.wowhead.com/tbc/spell=18276
+		]
+	],
+	[
+		14024, // Frightalon
+		[
+			"Lowers all attributes of target by 10 for 1min.", // 19755 - https://www.wowhead.com/tbc/spell=19755
+		]
+	],
+	[
 		14152, // Robe of the Archmage
 		[
 			"Restores 625 mana.", // 18385 - https://www.wowhead.com/tbc/spell=18385
@@ -136,9 +316,33 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
+		14487, // Bonechill Hammer
+		[
+			"Blasts a target for 90 Frost damage.", // 18276 - https://www.wowhead.com/tbc/spell=18276
+		]
+	],
+	[
+		14541, // Barovian Family Sword
+		[
+			"Deals 30 Shadow damage every 3.0 sec for 15s.", // 18652 - https://www.wowhead.com/tbc/spell=18652
+		]
+	],
+	[
+		14555, // Alcor's Sunrazor
+		[
+			"Blasts a target for 105 Fire damage.", // 18833 - https://www.wowhead.com/tbc/spell=18833
+		]
+	],
+	[
 		15138, // Onyxia Scale Cloak
 		[
 			"Protects the wearer from being fully engulfed by Shadow Flame.", // 22683 - https://www.wowhead.com/tbc/spell=22683
+		]
+	],
+	[
+		15418, // Shimmering Platinum Warhammer
+		[
+			"Blasts a target for 250 Nature damage.", // 19874 - https://www.wowhead.com/tbc/spell=19874
 		]
 	],
 	[
@@ -151,6 +355,18 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		15783, // Beasthunter Dagger
 		[
 			"Increases attack power by 33 when fighting Beasts.", // 19380 - https://www.wowhead.com/tbc/spell=19380
+		]
+	],
+	[
+		15814, // Hameya's Slayer
+		[
+			"Wounds the target causing them to bleed for 80 damage over 30s.", // 16406 - https://www.wowhead.com/tbc/spell=16406
+		]
+	],
+	[
+		15853, // Windreaper
+		[
+			"Inflicts Nature damage every 2.0 sec for 20s.", // 20586 - https://www.wowhead.com/tbc/spell=20586
 		]
 	],
 	[
@@ -286,9 +502,39 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
+		17002, // Ichor Spitter
+		[
+			"Poisons target for 8 Nature damage every 2.0 sec for 20s.", // 17511 - https://www.wowhead.com/tbc/spell=17511
+		]
+	],
+	[
 		17066, // Drillborer Disk
 		[
 			"When struck in combat inflicts 3 Arcane damage to the attacker.", // 15438 - https://www.wowhead.com/tbc/spell=15438
+		]
+	],
+	[
+		17068, // Deathbringer
+		[
+			"Sends a shadowy bolt at the enemy causing 140 Shadow damage.", // 18138 - https://www.wowhead.com/tbc/spell=18138
+		]
+	],
+	[
+		17071, // Gutgore Ripper
+		[
+			"Sends a shadowy bolt at the enemy causing 75 Shadow damage and lowering all stats by 25 for 30s.", // 21151 - https://www.wowhead.com/tbc/spell=21151
+		]
+	],
+	[
+		17074, // Shadowstrike
+		[
+			"Steals 180 life from target enemy.", // 21170 - https://www.wowhead.com/tbc/spell=21170
+		]
+	],
+	[
+		17075, // Vis'kag the Bloodletter
+		[
+			"Delivers a fatal wound for 240 damage.", // 21140 - https://www.wowhead.com/tbc/spell=21140
 		]
 	],
 	[
@@ -304,9 +550,28 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
+		17112, // Empyrean Demolisher
+		[
+			"Increases your haste rating by 212 for 10s.", // 21165 - https://www.wowhead.com/tbc/spell=21165
+		]
+	],
+	[
 		17182, // Sulfuras, Hand of Ragnaros
 		[
 			"Deals 5 Fire damage to anyone who strikes you with a melee attack.", // 21142 - https://www.wowhead.com/tbc/spell=21142
+			"Hurls a fiery ball that causes 333 Fire damage and an additional 75 damage over 10s.", // 21162 - https://www.wowhead.com/tbc/spell=21162
+		]
+	],
+	[
+		17193, // Sulfuron Hammer
+		[
+			"Hurls a fiery ball that causes 101 Fire damage and an additional 16 damage over 8s.", // 21159 - https://www.wowhead.com/tbc/spell=21159
+		]
+	],
+	[
+		17223, // Thunderstrike
+		[
+			"Blasts up to 3 targets for 250 Nature damage. Each target after the first takes less damage.", // 21179 - https://www.wowhead.com/tbc/spell=21179
 		]
 	],
 	[
@@ -424,6 +689,18 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
+		18202, // Eskhandar's Left Claw
+		[
+			"Slows enemy's movement by 60% and causes them to bleed for 150 damage over 30s.", // 22639 - https://www.wowhead.com/tbc/spell=22639
+		]
+	],
+	[
+		18203, // Eskhandar's Right Claw
+		[
+			"Increases your haste rating by 300 for 5s.", // 22640 - https://www.wowhead.com/tbc/spell=22640
+		]
+	],
+	[
 		18345, // Murmuring Ring
 		[
 			"Reduces the duration of any Silence or Interrupt effects used against the wearer by 10%. This effect does not stack with other similar effects.", // 42184 - https://www.wowhead.com/tbc/spell=42184
@@ -433,6 +710,12 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		18346, // Threadbare Trousers
 		[
 			"Increases damage done to Undead by magical spells and effects by up to 35.", // 22849 - https://www.wowhead.com/tbc/spell=22849
+		]
+	],
+	[
+		18348, // Quel'Serrar
+		[
+			"When active, grants the wielder 20 defense rating and 300 armor for 10s.", // 22850 - https://www.wowhead.com/tbc/spell=22850
 		]
 	],
 	[
@@ -508,6 +791,42 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
+		18816, // Perdition's Blade
+		[
+			"Blasts a target for 56 Fire damage.", // 23267 - https://www.wowhead.com/tbc/spell=23267
+		]
+	],
+	[
+		19099, // Glacial Blade
+		[
+			"Blasts a target for 45 Frost damage.", // 18398 - https://www.wowhead.com/tbc/spell=18398
+		]
+	],
+	[
+		19100, // Electrified Dagger
+		[
+			"Blasts a target for 45 Nature damage.", // 23592 - https://www.wowhead.com/tbc/spell=23592
+		]
+	],
+	[
+		19166, // Black Amnesty
+		[
+			"Reduce your threat to the current target making them less likely to attack you.", // 23604 - https://www.wowhead.com/tbc/spell=23604
+		]
+	],
+	[
+		19169, // Nightfall
+		[
+			"Spell damage taken by target increased by 15% for 5s. Chance to fail for targets above level 60.", // 23605 - https://www.wowhead.com/tbc/spell=23605
+		]
+	],
+	[
+		19170, // Ebon Hand
+		[
+			"Sends a shadowy bolt at the enemy causing 275 Shadow damage.", // 18211 - https://www.wowhead.com/tbc/spell=18211
+		]
+	],
+	[
 		19287, // Darkmoon Card: Heroism
 		[
 			"Sometimes heals bearer of 180 damage when damaging an enemy in melee.", // 23682 - https://www.wowhead.com/tbc/spell=23682
@@ -532,6 +851,18 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
+		19324, // The Lobotomizer
+		[
+			"Wounds the target for 300 damage and lowers Intellect of target by 25 for 30s.", // 24388 - https://www.wowhead.com/tbc/spell=24388
+		]
+	],
+	[
+		19334, // The Untamed Blade
+		[
+			"Increases Strength by 300 for 8s.", // 23719 - https://www.wowhead.com/tbc/spell=23719
+		]
+	],
+	[
 		19336, // Arcane Infused Gem
 		[
 			"Infuses you with Arcane energy, causing your next Arcane Shot fired within 10s to detonate at the target. The Arcane Detonation will deal 15215 damage to enemies near the target.", // 23721 - https://www.wowhead.com/tbc/spell=23721
@@ -553,6 +884,12 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		19342, // Venomous Totem
 		[
 			"Increases the damage dealt by Instant Poison by 65 and the periodic damage dealt by Deadly Poison by 22 for 20s.", // 23726 - https://www.wowhead.com/tbc/spell=23726
+		]
+	],
+	[
+		19353, // Drake Talon Cleaver
+		[
+			"Delivers a fatal wound for 240 damage.", // 21140 - https://www.wowhead.com/tbc/spell=21140
 		]
 	],
 	[
@@ -610,9 +947,39 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
+		19852, // Ancient Hakkari Manslayer
+		[
+			"Steals 54 life from target enemy.", // 24585 - https://www.wowhead.com/tbc/spell=24585
+		]
+	],
+	[
 		19874, // Halberd of Smiting
 		[
 			"Chance to decapitate the target on a melee swing, causing 676 damage.", // 24241 - https://www.wowhead.com/tbc/spell=24241
+		]
+	],
+	[
+		19901, // Zulian Slicer
+		[
+			"Slices the enemy for 15096 Nature damage.", // 24251 - https://www.wowhead.com/tbc/spell=24251
+		]
+	],
+	[
+		19908, // Sceptre of Smiting
+		[
+			"Blasts the enemy with poison for 15093 Nature damage.", // 24254 - https://www.wowhead.com/tbc/spell=24254
+		]
+	],
+	[
+		19910, // Arlokk's Grasp
+		[
+			"Sends a shadowy bolt at the enemy causing 85 Shadow damage.", // 18205 - https://www.wowhead.com/tbc/spell=18205
+		]
+	],
+	[
+		19918, // Jeklik's Crusher
+		[
+			"Wounds the target for 220 damage.", // 24257 - https://www.wowhead.com/tbc/spell=24257
 		]
 	],
 	[
@@ -784,6 +1151,12 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
+		20578, // Emerald Dragonfang
+		[
+			"Blasts the enemy with acid for 105 Nature damage.", // 24993 - https://www.wowhead.com/tbc/spell=24993
+		]
+	],
+	[
 		20579, // Green Dragonskin Cloak
 		[
 			"Restores 4 health per 5 sec.", // 21595 - https://www.wowhead.com/tbc/spell=21595
@@ -826,6 +1199,12 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
+		21679, // Kalimdor's Revenge
+		[
+			"Instantly lightning shocks the target for 277 Nature damage.", // 26415 - https://www.wowhead.com/tbc/spell=26415
+		]
+	],
+	[
 		21685, // Petrified Scarab
 		[
 			"Increases your spell resistances by 100 for 1min. Every time a hostile spell lands on you, this bonus is reduced by 10 resistance.", // 26463 - https://www.wowhead.com/tbc/spell=26463
@@ -841,6 +1220,12 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		21780, // Blood Crown
 		[
 			"Heals for 18 damage when you get a critical hit.", // 26606 - https://www.wowhead.com/tbc/spell=26606
+		]
+	],
+	[
+		21856, // Neretzek, The Blood Drinker
+		[
+			"Steals 163 life from target enemy.", // 26693 - https://www.wowhead.com/tbc/spell=26693
 		]
 	],
 	[
@@ -955,6 +1340,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		22691, // Corrupted Ashbringer
 		[
 			"Inflicts the will of the Ashbringer upon the wielder.", // 28282 - https://www.wowhead.com/tbc/spell=28282
+			"Steals 215 life from target enemy.", // 29155 - https://www.wowhead.com/tbc/spell=29155
 		]
 	],
 	[
@@ -1159,6 +1545,12 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		23533, // Steelgrip Gauntlets
 		[
 			"Disarm duration reduced by 50%.", // 43588 - https://www.wowhead.com/tbc/spell=43588
+		]
+	],
+	[
+		23541, // Khorium Champion
+		[
+			"Heal self for 450 and increases Strength by 120 for 30s.", // 16916 - https://www.wowhead.com/tbc/spell=16916
 		]
 	],
 	[
@@ -1482,6 +1874,12 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
+		28311, // Revenger
+		[
+			"Steals 125 life from target enemy.", // 34107 - https://www.wowhead.com/tbc/spell=34107
+		]
+	],
+	[
 		28355, // Gladiator's Idol of Tenacity
 		[
 			"Increases the final healing value of your Lifebloom by 87.", // 42367 - https://www.wowhead.com/tbc/spell=42367
@@ -1497,6 +1895,12 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		28357, // Gladiator's Totem of the Third Wind
 		[
 			"Causes your Lesser Healing Wave to increase the target's Resilience rating by 26 for 6s.", // 34132 - https://www.wowhead.com/tbc/spell=34132
+		]
+	],
+	[
+		28367, // Greatsword of Forlorn Visions
+		[
+			"Protects the bearer against physical attacks, increasing Armor by +2750 for 10s.", // 34199 - https://www.wowhead.com/tbc/spell=34199
 		]
 	],
 	[
@@ -1674,6 +2078,12 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
+		29182, // Riftmaker
+		[
+			"Encloses enemy in a temporal rift, increasing the time between their attacks by 10% for 10s.", // 35353 - https://www.wowhead.com/tbc/spell=35353
+		]
+	],
+	[
 		29347, // Talisman of the Breaker
 		[
 			"Reduces the duration of any Silence or Interrupt effects used against the wearer by 20%. This effect does not stack with other similar effects.", // 35126 - https://www.wowhead.com/tbc/spell=35126
@@ -1767,6 +2177,13 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		30318, // Netherstrand Longbow
 		[
 			"Increases your ranged weapon critical strike damage bonus by 50%.", // 36413 - https://www.wowhead.com/tbc/spell=36413
+			"Increases Physical damage taken by the target by 5%. Can be applied up to 5 times. Lasts 30s.", // 36482 - https://www.wowhead.com/tbc/spell=36482
+		]
+	],
+	[
+		30418, // Darkspear (Purple Glow)
+		[
+			"Party members have a chance to increase their critical strike rating by 56. Lasts for 20s.", // 16939 - https://www.wowhead.com/tbc/spell=16939
 		]
 	],
 	[
@@ -1815,6 +2232,24 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		31031, // Stormfury Totem
 		[
 			"Reduces the mana cost of Stormstrike by 22.", // 37762 - https://www.wowhead.com/tbc/spell=37762
+		]
+	],
+	[
+		31193, // Blade of Unquenched Thirst
+		[
+			"Steals 54 life from target enemy.", // 24585 - https://www.wowhead.com/tbc/spell=24585
+		]
+	],
+	[
+		31318, // Singing Crystal Axe
+		[
+			"Increases your haste rating by 400 for 10s.", // 38282 - https://www.wowhead.com/tbc/spell=38282
+		]
+	],
+	[
+		31322, // The Hammer of Destiny
+		[
+			"Restores 230 mana.", // 38284 - https://www.wowhead.com/tbc/spell=38284
 		]
 	],
 	[
@@ -2091,6 +2526,12 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		32368, // Tome of the Lightbringer
 		[
 			"Your Judgement ability also increases your shield block value by 186 for 5s.", // 41042 - https://www.wowhead.com/tbc/spell=41042
+		]
+	],
+	[
+		32471, // Shard of Azzinoth
+		[
+			"Calls forth an Ember of Azzinoth to protect you in battle for a short period of time.", // 40393 - https://www.wowhead.com/tbc/spell=40393
 		]
 	],
 	[
