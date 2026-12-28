@@ -7,6 +7,7 @@ import (
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/simsignals"
+	"github.com/wowsims/tbc/sim/warrior"
 )
 
 // A warrior who tanks the target at the start of a fight, in the phase 1 gear.
@@ -71,6 +72,34 @@ func TestRevengeWindow(t *testing.T) {
 		}
 		if avoided() == 0 {
 			t.Errorf("%s: no dodge, parry or block", tc.name)
+		}
+	}
+}
+
+// Focused Rage names the offensive abilities. Shield Block, Sweeping Strikes and Death Wish keep their cost.
+func TestFocusedRageCosts(t *testing.T) {
+	cost := func(talents string, mask int64) float64 {
+		_, war := newTankFight(talents)
+		for _, spell := range war.Spellbook {
+			if spell.Matches(mask) && spell.Cost != nil {
+				return spell.Cost.GetCurrentCost()
+			}
+		}
+		t.Fatalf("no spell with mask %d", mask)
+		return 0
+	}
+	const without, with = "0000000000001-0000000000001", "0000000000001-0000000000001-00000000000000000003"
+	for name, tc := range map[string]struct {
+		mask int64
+		cuts float64
+	}{
+		"Revenge":          {warrior.SpellMaskRevenge, 3},
+		"Shield Block":     {warrior.SpellMaskShieldBlock, 0},
+		"Sweeping Strikes": {warrior.SpellMaskSweepingStrikes, 0},
+		"Death Wish":       {warrior.SpellMaskDeathWish, 0},
+	} {
+		if got := cost(without, tc.mask) - cost(with, tc.mask); got != tc.cuts {
+			t.Errorf("Focused Rage takes %.0f rage off %s, want %.0f", got, name, tc.cuts)
 		}
 	}
 }
