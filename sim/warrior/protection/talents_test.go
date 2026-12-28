@@ -42,3 +42,35 @@ func TestImprovedSunderArmorCost(t *testing.T) {
 		}
 	}
 }
+
+// Revenge follows a dodge, parry or block of the warrior, not of the target.
+func TestRevengeWindow(t *testing.T) {
+	sim, warrior := newTankFight(DefaultProtectionTalents)
+	boss := sim.Encounter.ActiveTargetUnits[0]
+	window := warrior.GetAura("Revenge")
+
+	for _, tc := range []struct {
+		name  string
+		swing *core.Spell
+		on    *core.Unit
+		opens bool
+	}{
+		{"the boss's swing", boss.AutoAttacks.MHAuto(), &warrior.Unit, true},
+		{"the warrior's swing", warrior.AutoAttacks.MHAuto(), boss, false},
+	} {
+		metrics := &tc.swing.SpellMetrics[tc.on.UnitIndex]
+		avoided := func() int32 { return metrics.Dodges + metrics.Parries + metrics.Blocks + metrics.BlockedCrits }
+		for range 200 {
+			window.Deactivate(sim)
+			before := avoided()
+			tc.swing.Cast(sim, tc.on)
+			if got, want := window.IsActive(), tc.opens && avoided() > before; got != want {
+				t.Errorf("%s, avoided %t: the window is open %t, want %t", tc.name, avoided() > before, got, want)
+				break
+			}
+		}
+		if avoided() == 0 {
+			t.Errorf("%s: no dodge, parry or block", tc.name)
+		}
+	}
+}
