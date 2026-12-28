@@ -398,3 +398,37 @@ func TestShadowstepThreat(t *testing.T) {
 		t.Errorf("Shadowstep multiplies threat by %.3f, want 0.5", got)
 	}
 }
+
+// Blade Flurry (13877) lacks Can Proc From Procs: it copies a white hit, not the hit of a proc.
+func TestBladeFlurryIgnoresProcs(t *testing.T) {
+	sim := core.NewSim(&proto.RaidSimRequest{
+		Raid: core.SinglePlayerRaidProto(&proto.Player{
+			Class: proto.Class_ClassRogue, Race: proto.Race_RaceHuman, Spec: DefaultOptions, TalentsString: "-00000000000001",
+			Equipment: &proto.EquipmentSpec{}, Rotation: &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
+		}, nil, nil, nil),
+		Encounter:  &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.NewDefaultTarget(), core.NewDefaultTarget()}},
+		SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 101},
+	}, simsignals.CreateSignals())
+	sim.Reset()
+	rogue := sim.Raid.Parties[0].Players[0].(*Rogue)
+	targets := sim.Encounter.ActiveTargetUnits
+	rogue.BladeFlurryAura.Activate(sim)
+	copies := &rogue.GetSpell(core.ActionID{SpellID: 22482}).SpellMetrics[targets[1].UnitIndex].Hits
+
+	swing := rogue.AutoAttacks.MHAuto()
+	for _, tc := range []struct {
+		name  string
+		flags core.SpellFlag
+		want  int32
+	}{
+		{"a white hit", core.SpellFlagNone, 1},
+		{"the hit of a proc", core.SpellFlagProc, 0},
+	} {
+		before := *copies
+		swing.Flags |= tc.flags
+		rogue.OnSpellHitDealt(sim, swing, &core.SpellResult{Target: targets[0], Outcome: core.OutcomeHit, Damage: 100})
+		if got := *copies - before; got != tc.want {
+			t.Errorf("%s: %d copies, want %d", tc.name, got, tc.want)
+		}
+	}
+}

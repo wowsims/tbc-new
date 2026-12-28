@@ -199,7 +199,8 @@ func (rogue *Rogue) registerBladeFlurry() {
 				return
 			}
 
-			if result.Damage == 0 || !spell.ProcMask.Matches(core.ProcMaskMelee) {
+			// 13877 lacks Can Proc From Procs.
+			if result.Damage == 0 || !spell.ProcMask.Matches(core.ProcMaskMelee) || spell.Flags.Matches(core.SpellFlagProc) {
 				return
 			}
 
