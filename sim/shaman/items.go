@@ -13,7 +13,7 @@ func init() {
 		character := agent.GetCharacter()
 
 		aura := core.MakePermanent(character.RegisterAura(core.Aura{
-			Label: "Increased Lightning Damage",
+			Label: "Communal Totem of Lightning",
 		}).AttachSpellMod(core.SpellModConfig{
 			Kind:       core.SpellMod_BaseDamage_Flat,
 			FloatValue: 10.0,
@@ -73,7 +73,7 @@ func init() {
 		character := agent.GetCharacter()
 
 		aura := core.MakePermanent(character.RegisterAura(core.Aura{
-			Label: "Increased Lightning Damage",
+			Label: "Totem of Ancestral Guidance",
 		}).AttachSpellMod(core.SpellModConfig{
 			Kind:       core.SpellMod_BaseDamage_Flat,
 			FloatValue: 85.0,
@@ -88,7 +88,7 @@ func init() {
 		character := agent.GetCharacter()
 
 		aura := core.MakePermanent(character.RegisterAura(core.Aura{
-			Label: "Increased Shock Damage",
+			Label: "Totem of Impact (A)",
 		}).AttachSpellMod(core.SpellModConfig{
 			Kind:       core.SpellMod_BaseDamage_Flat,
 			FloatValue: 46.0,
@@ -103,7 +103,7 @@ func init() {
 		character := agent.GetCharacter()
 
 		aura := core.MakePermanent(character.RegisterAura(core.Aura{
-			Label: "Increased Shock Damage",
+			Label: "Totem of Impact (H)",
 		}).AttachSpellMod(core.SpellModConfig{
 			Kind:       core.SpellMod_BaseDamage_Flat,
 			FloatValue: 46.0,
@@ -148,7 +148,7 @@ func init() {
 		character := agent.GetCharacter()
 
 		aura := core.MakePermanent(character.RegisterAura(core.Aura{
-			Label: "Increased Lightning Damage",
+			Label: "Totem of the Storm",
 		}).AttachSpellMod(core.SpellModConfig{
 			Kind:       core.SpellMod_BaseDamage_Flat,
 			FloatValue: 33.0,
@@ -163,7 +163,7 @@ func init() {
 		character := agent.GetCharacter()
 
 		aura := core.MakePermanent(character.RegisterAura(core.Aura{
-			Label: "Increased Lightning Damage",
+			Label: "Totem of the Void",
 		}).AttachSpellMod(core.SpellModConfig{
 			Kind:       core.SpellMod_BaseDamage_Flat,
 			FloatValue: 55.0,
