@@ -279,3 +279,36 @@ func TestShadowfuryHitsEveryEnemy(t *testing.T) {
 		}
 	}
 }
+
+// Seed of Corruption (27243) goes off after 1044 damage, whatever the warlock's spell damage.
+func TestSeedOfCorruptionThreshold(t *testing.T) {
+	sim, warlock := newTestWarlock("", proto.WarlockOptions_NoSummon)
+	target := warlock.CurrentTarget
+	seed := warlock.GetSpell(core.ActionID{SpellID: seedRank.SpellID})
+	const threshold = 1044
+	if warlock.GetStat(stats.SpellDamage) == 0 {
+		t.Fatal("the warlock has no spell damage")
+	}
+	hit := func(damage float64) {
+		target.OnSpellHitTaken(sim, warlock.CurseOfDoom, &core.SpellResult{Target: target, Outcome: core.OutcomeHit, Damage: damage})
+	}
+	seed.Dot(target).Apply(sim)
+	if hit(threshold - 1); !seed.Dot(target).IsActive() {
+		t.Error("the seed goes off below its threshold")
+	}
+	if hit(1); seed.Dot(target).IsActive() {
+		t.Errorf("the seed stays after %d damage", threshold)
+	}
+
+	// A tick of the seed itself counts once.
+	seed.Dot(target).Apply(sim)
+	before := seed.SpellMetrics[target.UnitIndex].TotalDamage
+	seed.Dot(target).TickOnce(sim)
+	tick := seed.SpellMetrics[target.UnitIndex].TotalDamage - before
+	if hit(threshold - tick - 1); !seed.Dot(target).IsActive() {
+		t.Errorf("a tick for %0.0f counts more than once", tick)
+	}
+	if hit(1); seed.Dot(target).IsActive() {
+		t.Errorf("a tick for %0.0f does not count", tick)
+	}
+}
