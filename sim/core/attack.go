@@ -626,9 +626,7 @@ func (aa *AutoAttacks) reset(_ *Simulation) {
 		aa.mh.naturalReadyAt = 0
 
 		if aa.IsDualWielding {
-			aa.oh.updateSwingDuration(aa.oh.unit.TotalMeleeHasteMultiplier())
-			aa.oh.previousSwing = -aa.OffhandSwingSpeed()
-			aa.oh.swingAt = DurationFromSeconds(aa.oh.SwingSpeed / 2)
+			aa.resetOffHandSwing()
 		}
 
 	}
@@ -642,6 +640,13 @@ func (aa *AutoAttacks) reset(_ *Simulation) {
 		aa.ranged.swingAt = 0
 		aa.ranged.naturalReadyAt = 0
 	}
+}
+
+// The off hand opens half its weapon speed into the fight, a full swing after its last one.
+func (aa *AutoAttacks) resetOffHandSwing() {
+	aa.oh.updateSwingDuration(aa.oh.unit.TotalMeleeHasteMultiplier())
+	aa.oh.previousSwing = -aa.OffhandSwingSpeed()
+	aa.oh.swingAt = DurationFromSeconds(aa.oh.SwingSpeed / 2)
 }
 
 func (aa *AutoAttacks) startPull(sim *Simulation) {

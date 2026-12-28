@@ -49,6 +49,9 @@ func (priest *Priest) registerVampiricTouchSpell(rank shared.SpellData) {
 						Callback:           core.CallbackOnSpellHitTaken | core.CallbackOnPeriodicDamageTaken,
 						ClassSpellMask:     PriestShadowSpells,
 						RequireDamageDealt: true,
+						ExtraCondition: func(_ *core.Simulation, spell *core.Spell, _ *core.SpellResult) bool {
+							return spell.Unit == &priest.Unit
+						},
 						Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 							priest.AddMana(sim, result.Damage*0.05, manaMetrics)
 						},

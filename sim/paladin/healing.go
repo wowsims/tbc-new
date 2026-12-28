@@ -116,6 +116,8 @@ func (paladin *Paladin) registerLayOnHands(rankConfig shared.SpellData) {
 	}
 
 	manaMetrics := paladin.NewManaMetrics(core.ActionID{SpellID: spellID})
+	// The mana restored counts for the unit that gets it.
+	restoreMetrics := map[*core.Unit]*core.ResourceMetrics{&paladin.Unit: manaMetrics}
 
 	paladin.RegisterSpell(core.SpellConfig{
 		ActionID:       core.ActionID{SpellID: spellID},
@@ -144,7 +146,10 @@ func (paladin *Paladin) registerLayOnHands(rankConfig shared.SpellData) {
 
 			// Restore mana and health to the target
 			if target.HasManaBar() {
-				target.AddMana(sim, manaRestore, manaMetrics)
+				if restoreMetrics[target] == nil {
+					restoreMetrics[target] = target.NewManaMetrics(core.ActionID{SpellID: spellID})
+				}
+				target.AddMana(sim, manaRestore, restoreMetrics[target])
 			}
 			spell.CalcAndDealHealing(sim, target, spell.Unit.MaxHealth(), spell.OutcomeHealingCrit)
 		},

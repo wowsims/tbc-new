@@ -110,6 +110,21 @@ func TestGladiatorsVestmentsEnergy(t *testing.T) {
 	}
 }
 
+// Five pieces of Nightslayer Armor give 10 more energy, four do not.
+func TestNightslayerArmorEnergy(t *testing.T) {
+	gear := map[proto.ItemSlot]int32{
+		proto.ItemSlot_ItemSlotChest: 16820, proto.ItemSlot_ItemSlotHead: 16821,
+		proto.ItemSlot_ItemSlotLegs: 16822, proto.ItemSlot_ItemSlotShoulder: 16823,
+	}
+	if _, rogue := newTalentsFight("", gear, nil); rogue.MaximumEnergy() != 100 {
+		t.Errorf("four pieces: %.0f energy, want 100", rogue.MaximumEnergy())
+	}
+	gear[proto.ItemSlot_ItemSlotFeet] = 16824
+	if _, rogue := newTalentsFight("", gear, nil); rogue.MaximumEnergy() != 110 {
+		t.Errorf("five pieces: %.0f energy, want 110", rogue.MaximumEnergy())
+	}
+}
+
 // The weapon specializations follow the weapon in hand through a swap.
 func TestWeaponSpecializationsAfterSwap(t *testing.T) {
 	const mace, sword = 28438, 28749
@@ -142,6 +157,41 @@ func TestWeaponSpecializationsAfterSwap(t *testing.T) {
 			if !core.WithinToleranceFloat64(tc.maceCritBonus, swing.CritMultiplierPct, 1e-9) {
 				t.Errorf("%s: the %s crits for %.3f times the damage, want %.3f", tc.weapon, hand, swing.CritMultiplierPct, tc.maceCritBonus)
 			}
+		}
+	}
+}
+
+// The two combo points of Premeditation are lost after 10 seconds, unless the rogue uses them or adds to them.
+func TestPremeditationPointsAreLostWhenUnused(t *testing.T) {
+	const sinisterStrike, ghostlyStrike, exposeArmor = 26862, 14278, 26866
+	for _, tc := range []struct {
+		name  string
+		casts []int32
+		want  int32
+	}{
+		{"unused", nil, 0},
+		{"used for Expose Armor", []int32{exposeArmor}, 0},
+		{"added to with Sinister Strike", []int32{sinisterStrike}, 3},
+		{"added to with Ghostly Strike", []int32{ghostlyStrike}, 3},
+	} {
+		sim, rogue := newTalentsFight("--0000001000000000001", nil, nil)
+		target := sim.Encounter.ActiveTargetUnits[0]
+		rogue.StealthAura.Activate(sim)
+		rogue.Premeditation.Cast(sim, target)
+		if rogue.ComboPoints() != 2 {
+			t.Fatalf("Premeditation gives %d combo points, want 2", rogue.ComboPoints())
+		}
+		for _, id := range tc.casts {
+			spell := rogue.GetSpell(core.ActionID{SpellID: id})
+			for points := rogue.ComboPoints(); rogue.ComboPoints() == points; {
+				spell.SkipCastAndApplyEffects(sim, target)
+			}
+		}
+		for end := sim.CurrentTime + 11*time.Second; sim.CurrentTime < end; {
+			sim.Step()
+		}
+		if got := rogue.ComboPoints(); got != tc.want {
+			t.Errorf("%s: %d combo points after 11 seconds, want %d", tc.name, got, tc.want)
 		}
 	}
 }

@@ -134,6 +134,11 @@ func init() {
 			Name:   itemName,
 			PPM:    2,
 			Aura: func(character *core.Character) *core.Aura {
+				// Both weapons give the same buff. With the other one worn or in the swap set it is already there.
+				if aura := character.GetAura("Speed Infusion"); aura != nil {
+					return aura
+				}
+
 				aura := character.RegisterAura(core.Aura{
 					Label:    "Speed Infusion",
 					ActionID: core.ActionID{SpellID: 36479},

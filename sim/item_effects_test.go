@@ -30,7 +30,9 @@ func newGearFight(player *proto.Player, gear, swap slotItems) (*core.Simulation,
 	}
 	player.Equipment = &proto.EquipmentSpec{Items: specs(gear)}
 	player.EnableItemSwap, player.ItemSwap = swap != nil, &proto.ItemSwap{Items: specs(swap)}
-	player.Rotation = &proto.APLRotation{Type: proto.APLRotation_TypeAPL}
+	if player.Rotation == nil {
+		player.Rotation = &proto.APLRotation{Type: proto.APLRotation_TypeAPL}
+	}
 
 	sim := core.NewSim(&proto.RaidSimRequest{
 		Raid:       core.SinglePlayerRaidProto(player, nil, nil, nil),
@@ -168,5 +170,76 @@ func TestIdolOfTheMoonSwap(t *testing.T) {
 	character.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Swap1, false)
 	if aura.IsActive() {
 		t.Error("the idol still gives its bonus after it was swapped out")
+	}
+}
+
+// Warp Slicer and Devastation give the same buff, so one can be worn with the other in the swap set.
+func TestWarpSlicerWithDevastation(t *testing.T) {
+	const warpSlicer, devastation = 30311, 30316
+	for _, tc := range []struct{ worn, swapped int32 }{{warpSlicer, devastation}, {devastation, warpSlicer}} {
+		sim, character := newGearFight(warriorPlayer(), slotItems{mainHandSlot: {Id: tc.worn}}, slotItems{mainHandSlot: {Id: tc.swapped}})
+		buff := character.GetAura("Speed Infusion")
+		buff.Deactivate(sim)
+		haste, movement := character.TotalMeleeHasteMultiplier(), character.GetMovementSpeed()
+		buff.Activate(sim)
+		if got := character.TotalMeleeHasteMultiplier() / haste; !core.WithinToleranceFloat64(1.2, got, 1e-9) {
+			t.Errorf("%d worn: %v times the attack speed, want 1.2", tc.worn, got)
+		}
+		if got := character.GetMovementSpeed() / movement; !core.WithinToleranceFloat64(1.5, got, 1e-9) {
+			t.Errorf("%d worn: %v times the movement speed, want 1.5", tc.worn, got)
+		}
+	}
+}
+
+// Only hits of the enchanted weapon roll the melee half of Deathfrost. With that weapon swapped out both halves stop.
+func TestDeathfrostFollowsItsWeapon(t *testing.T) {
+	const deathfrost = 3273
+	plain, enchanted := &proto.ItemSpec{Id: dragonmaw}, &proto.ItemSpec{Id: dragonmaw, Enchant: deathfrost}
+	for _, tc := range []struct {
+		name              string
+		gear              slotItems
+		mainHand, offHand bool
+	}{
+		{"main hand", slotItems{mainHandSlot: enchanted, offHandSlot: plain}, true, false},
+		{"off hand", slotItems{mainHandSlot: plain, offHandSlot: enchanted}, false, true},
+		{"both hands", slotItems{mainHandSlot: enchanted, offHandSlot: enchanted}, true, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, hand := range []string{"main hand", "off hand"} {
+				sim, character := newGearFight(warriorPlayer(), tc.gear, slotItems{mainHandSlot: plain, offHandSlot: plain})
+				character.AutoAttacks.CancelAutoSwing(sim)
+				swing, want := character.AutoAttacks.MHAuto(), tc.mainHand
+				if hand == "off hand" {
+					swing, want = character.AutoAttacks.OHAuto(), tc.offHand
+				}
+				proc := character.GetSpell(core.ActionID{SpellID: 46579})
+				target := character.CurrentTarget
+				procs := func() int32 {
+					before := proc.SpellMetrics[target.UnitIndex].Casts
+					for range 50 {
+						swing.Cast(sim, target)
+					}
+					for end := sim.CurrentTime + time.Second; sim.CurrentTime < end; {
+						sim.Step()
+					}
+					return proc.SpellMetrics[target.UnitIndex].Casts - before
+				}
+
+				if got := procs(); (got == 1) != want || got > 1 {
+					t.Errorf("50 hits of the %s: %d procs, want one %v", hand, got, want)
+				}
+				for sim.CurrentTime < 30*time.Second {
+					sim.Step()
+				}
+				character.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Swap1, false)
+				character.AutoAttacks.CancelAutoSwing(sim)
+				if got := procs(); got != 0 {
+					t.Errorf("50 hits of the %s after the swap: %d procs", hand, got)
+				}
+				if character.GetAura("Enchant Weapon - Deathfrost (Spell)").IsActive() {
+					t.Error("spells still roll after the swap")
+				}
+			}
+		})
 	}
 }

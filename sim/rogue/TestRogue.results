@@ -489,8 +489,8 @@ dps_results: {
 dps_results: {
  key: "TestRogue-AllItems-EnchantWeapon-Deathfrost-3273"
  value: {
-  dps: 1754.56143
-  tps: 872.01703
+  dps: 1754.18406
+  tps: 871.82948
  }
 }
 dps_results: {
@@ -841,6 +841,13 @@ dps_results: {
  value: {
   dps: 1398.02394
   tps: 694.8179
+ }
+}
+dps_results: {
+ key: "TestRogue-AllItems-NightslayerArmor"
+ value: {
+  dps: 1411.77477
+  tps: 701.65206
  }
 }
 dps_results: {

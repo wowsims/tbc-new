@@ -2,6 +2,7 @@ package core
 
 import (
 	"testing"
+	"time"
 
 	"github.com/wowsims/tbc/sim/core/proto"
 )
@@ -14,7 +15,10 @@ func TestGiftOfTheNaaruAimedAtAnEnemyHealsTheCaster(t *testing.T) {
 	draenei := sim.Raid.Parties[0].Players[0].GetCharacter()
 
 	gift := draenei.GetSpell(ActionID{SpellID: 28880})
-	gift.ApplyEffects(sim, draenei.CurrentTarget, gift)
+	gift.Cast(sim, draenei.CurrentTarget)
+	for sim.CurrentTime < 2*time.Second {
+		sim.Step()
+	}
 	if !gift.Hot(&draenei.Unit).IsActive() {
 		t.Fatal("Gift of the Naaru is not on its caster")
 	}

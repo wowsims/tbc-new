@@ -17,7 +17,7 @@ func (rogue *Rogue) registerExposeArmorSpell() {
 		SpellSchool:    exposeArmorRank.SpellSchool,
 		DefenseType:    exposeArmorRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,
-		Flags:          core.SpellFlagMeleeMetrics | core.SpellFlagAPL,
+		Flags:          core.SpellFlagMeleeMetrics | SpellFlagFinisher | core.SpellFlagAPL,
 		MetricSplits:   6,
 		ClassSpellMask: RogueSpellExposeArmor,
 

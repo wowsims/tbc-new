@@ -5,6 +5,7 @@ package sim
 import (
 	"math"
 	"testing"
+	"time"
 
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
@@ -100,6 +101,78 @@ func TestNextAttackWithoutOffHand(t *testing.T) {
 			for !sim.Step() {
 				if next := auto.NextAttackAt(); next != auto.MainhandSwingAt() {
 					t.Fatalf("at %s the next attack is at %s, want the main hand's at %s", sim.CurrentTime, next, auto.MainhandSwingAt())
+				}
+			}
+		})
+	}
+}
+
+// A weapon swap before the pull changes what the hands swing: a fight that starts in the swap set is one with those
+// weapons held from the start. A swap back leaves nothing of the swap set behind, and neither does the next iteration.
+func TestWeaponSwapBeforeThePull(t *testing.T) {
+	const dagger, crossbow, bow = 28768, 28397, 30906
+	hunter := func() *proto.Player {
+		return &proto.Player{
+			Class: proto.Class_ClassHunter, Race: proto.Race_RaceOrc,
+			Spec: &proto.Player_Hunter{Hunter: &proto.Hunter{Options: &proto.Hunter_Options{ClassOptions: &proto.HunterOptions{}}}},
+		}
+	}
+	twoHander := slotItems{mainHandSlot: {Id: bladeOfMisfortune}}
+	twoMaces := slotItems{mainHandSlot: {Id: dragonmaw}, offHandSlot: {Id: dragonmaw}}
+	twoDaggers := slotItems{mainHandSlot: {Id: dagger}, offHandSlot: {Id: dagger}}
+	shield := slotItems{mainHandSlot: {Id: dagger}, offHandSlot: {Id: skullflameShield}}
+
+	const swap = `{"action": {"itemSwap": {"swapSet": "Swap1"}}, "doAtValue": {"const": {"val": "-1s"}}}`
+	const swapToMainFirst = `{"action": {"itemSwap": {"swapSet": "Main"}}, "doAtValue": {"const": {"val": "-5s"}}}`
+	// The sim swaps back at the pull, unless the last action in the list swaps to the main set.
+	const swapsBack, stays = swap, swap + "," + swapToMainFirst
+
+	type hand struct{ minDamage, speed float64 }
+	type swings struct {
+		mainHand, offHand, ranged hand
+		dualWielding, canBlock    bool
+		offHandAt                 time.Duration
+	}
+	// What the player swings at the pull of the given iteration.
+	atThePull := func(player *proto.Player, gear, swap slotItems, prepull string, iteration int) swings {
+		player.Rotation = core.APLRotationFromJsonString(`{"type": "TypeAPL", "prepullActions": [` + prepull + `]}`)
+		sim, character := newGearFight(player, gear, swap)
+		for range iteration - 1 {
+			for !sim.Step() {
+			}
+			sim.Cleanup()
+			sim.Reset()
+			sim.PrePull()
+		}
+		for sim.CurrentTime < 0 {
+			sim.Step()
+		}
+		auto := &character.AutoAttacks
+		of := func(weapon *core.Weapon) hand { return hand{weapon.BaseDamageMin, weapon.SwingSpeed} }
+		return swings{
+			of(auto.MH()), of(auto.OH()), of(auto.Ranged()), auto.IsDualWielding, character.PseudoStats.CanBlock,
+			auto.OffhandSwingAt().Truncate(50 * time.Millisecond), // The pull adds a few random milliseconds.
+		}
+	}
+
+	for _, tc := range []struct {
+		name       string
+		player     func() *proto.Player
+		gear, swap slotItems
+	}{
+		{"two-hander to two maces", warriorPlayer, twoHander, twoMaces},
+		{"two maces to two-hander", warriorPlayer, twoMaces, twoHander},
+		{"two maces to two daggers", warriorPlayer, twoMaces, twoDaggers},
+		{"two maces to shield", warriorPlayer, twoMaces, shield},
+		{"crossbow to bow", hunter, slotItems{rangedSlot: {Id: crossbow}}, slotItems{rangedSlot: {Id: bow}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, iteration := range []int{1, 2} {
+				if got, want := atThePull(tc.player(), tc.gear, tc.swap, stays, iteration), atThePull(tc.player(), tc.swap, nil, "", 1); got != want {
+					t.Errorf("iteration %d, in the swap set: %+v, want %+v", iteration, got, want)
+				}
+				if got, want := atThePull(tc.player(), tc.gear, tc.swap, swapsBack, iteration), atThePull(tc.player(), tc.gear, nil, "", 1); got != want {
+					t.Errorf("iteration %d, swapped back: %+v, want %+v", iteration, got, want)
 				}
 			}
 		})

@@ -189,6 +189,9 @@ func NewRogue(character *core.Character, options *proto.Player, talents string) 
 	if rogue.CouldHaveSetBonus(PVPSet, 4) {
 		maxEnergy += 10
 	}
+	if rogue.CouldHaveSetBonus(NightslayerArmor, 5) {
+		maxEnergy += 10
+	}
 
 	rogue.EnableEnergyBar(core.EnergyBarOptions{
 		MaxComboPoints: 5,

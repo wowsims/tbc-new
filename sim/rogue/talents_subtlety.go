@@ -331,12 +331,13 @@ func (rogue *Rogue) registerPremeditation() {
 			}
 		},
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			if spell.Flags.Matches(SpellFlagFinisher) && result.Landed() {
+			// "You must add to or use those combo points" (14183), so a builder keeps them too.
+			if (spell.Flags.Matches(SpellFlagFinisher|SpellFlagBuilder) || spell.Matches(RogueSpellGhostlyStrike)) && result.Landed() {
 				shouldTimeout = false
 			}
 		},
 		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
-			// Remove 2 points because no finisher was casted
+			// Remove 2 points because the rogue neither used them nor added to them
 			if shouldTimeout {
 				rogue.AddComboPoints(sim, -2, comboMetrics)
 				shouldTimeout = false
