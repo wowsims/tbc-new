@@ -124,7 +124,7 @@ func (warlock *Warlock) registerAmplifyCurse() {
 		Flags:    core.SpellFlagAPL,
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
-				GCD: time.Second,
+				NonEmpty: true,
 			},
 			CD: core.Cooldown{
 				Timer:    warlock.NewTimer(),

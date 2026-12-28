@@ -153,3 +153,15 @@ func TestSiphonLifeNeedsItsTalentAndMana(t *testing.T) {
 		t.Errorf("Siphon Life cost %v mana, want %v", got, want)
 	}
 }
+
+// Amplify Curse (18288) has no global cooldown, so the curse can follow at once.
+func TestAmplifyCurseIsOffTheGlobalCooldown(t *testing.T) {
+	// Amplify Curse is the 9th Affliction talent.
+	sim, warlock := newTestWarlock("000000001", proto.WarlockOptions_NoSummon)
+	if !warlock.AmplifyCurse.Cast(sim, warlock.CurrentTarget) {
+		t.Fatal("Amplify Curse was not cast")
+	}
+	if !warlock.CurseOfAgony.CanCast(sim, warlock.CurrentTarget) {
+		t.Error("Curse of Agony cannot follow Amplify Curse at once")
+	}
+}
