@@ -2,6 +2,7 @@ package priest
 
 import (
 	"testing"
+	"time"
 
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
@@ -37,5 +38,25 @@ func TestShadowformMultipliesDarkness(t *testing.T) {
 	priest.GetAura("Shadowform").Activate(sim)
 	if got := multiplier() / before; !core.WithinToleranceFloat64(1.15, got, 0.0001) {
 		t.Errorf("Shadowform multiplies Mind Blast's damage by %0.4f, want 1.15", got)
+	}
+}
+
+// Devouring Plague (25467) ticks 8 times in its 24 sec, the first time after 3 sec.
+func TestDevouringPlagueTicks(t *testing.T) {
+	sim, priest := newTestPriest(proto.Race_RaceUndead)
+	plague := priest.GetSpell(core.ActionID{SpellID: 25467})
+	dot := plague.Dot(priest.CurrentTarget)
+	ticks := func() int32 { return plague.SpellMetrics[priest.CurrentTarget.UnitIndex].Ticks }
+	for !dot.IsActive() { // The cast can miss.
+		plague.SkipCastAndApplyEffects(sim, priest.CurrentTarget)
+	}
+	if got := ticks(); got != 0 {
+		t.Errorf("%d ticks at the cast, want none", got)
+	}
+	for sim.CurrentTime < 25*time.Second {
+		sim.Step()
+	}
+	if got := ticks(); got != 8 {
+		t.Errorf("%d ticks, want 8", got)
 	}
 }
