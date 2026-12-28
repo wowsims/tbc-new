@@ -1463,8 +1463,8 @@ dps_results: {
 dps_results: {
  key: "TestElemental-Average-Default"
  value: {
-  dps: 1765.98674
-  tps: 975.82884
+  dps: 1766.02093
+  tps: 975.8461
  }
 }
 dps_results: {
