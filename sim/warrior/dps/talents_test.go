@@ -74,3 +74,16 @@ func TestWeaponSpecializationsAfterSwap(t *testing.T) {
 		}
 	}
 }
+
+// Unbridled Wrath keeps its procs a minute through a swap to a slower weapon.
+func TestUnbridledWrathAfterSwap(t *testing.T) {
+	const dragonmaw, stormherald = 28438, 28442
+	sim, warrior := newTalentsFight("-0005", dragonmaw, stormherald)
+	for _, set := range []proto.APLActionItemSwap_SwapSet{proto.APLActionItemSwap_Main, proto.APLActionItemSwap_Swap1, proto.APLActionItemSwap_Main} {
+		warrior.ItemSwap.SwapItems(sim, set, false)
+		speed := warrior.AutoAttacks.MH().SwingSpeed
+		if got, want := warrior.GetAura("Unbridled Wrath").Dpm.Chance(core.ProcMaskMeleeMHAuto, sim), 15*speed/60; !core.WithinToleranceFloat64(want, got, 1e-9) {
+			t.Errorf("%s, a swing every %.1f s: %.1f%% chance, want %.1f%%", set, speed, got*100, want*100)
+		}
+	}
+}
