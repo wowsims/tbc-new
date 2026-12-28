@@ -446,3 +446,43 @@ func TestExplosives(t *testing.T) {
 	}
 	engineer(&proto.ConsumesSpec{ExplosiveId: flameTurret})
 }
+
+// Gift of Arthas answers melee hits, each with the same chance, and no spells. Bulwark of Azzinoth hears no spells either.
+func TestHitTakenProcsHearMeleeHits(t *testing.T) {
+	const giftOfArthas, bulwarkOfAzzinoth, lightningBolt = 9088, 32375, 25449
+	player := shamanPlayer()
+	player.Consumables = &proto.ConsumesSpec{GuardianElixirId: giftOfArthas}
+	sim, character := newGearFight(player, slotItems{offHandSlot: {Id: bulwarkOfAzzinoth}}, nil)
+	swing := sim.Encounter.ActiveTargetUnits[0].AutoAttacks.MHAuto()
+	take := func(spell *core.Spell, outcome core.HitOutcome) {
+		character.OnSpellHitTaken(sim, spell, &core.SpellResult{Target: &character.Unit, Outcome: outcome, Damage: 1})
+		passTime(sim, core.SpellBatchWindow+time.Millisecond)
+	}
+
+	disease := character.GetSpell(core.ActionID{SpellID: 11374})
+	casts := func() (casts int32) {
+		for i := range disease.SpellMetrics {
+			casts += disease.SpellMetrics[i].Casts
+		}
+		return casts
+	}
+	for range 1000 {
+		take(swing, core.OutcomeHit)
+	}
+	if got := casts(); got < 200 || got > 400 {
+		t.Errorf("Gift of Arthas: %d casts on 1,000 swings, want about 300", got)
+	}
+
+	armor, procs, before := character.GetAura("Unbreakable"), 0, casts()
+	for range 1000 {
+		armor.Deactivate(sim)
+		resetProcCooldowns(character)
+		take(character.GetSpell(core.ActionID{SpellID: lightningBolt}), core.OutcomeHit)
+		if armor.IsActive() {
+			procs++
+		}
+	}
+	if got := casts() - before; got > 0 || procs > 0 {
+		t.Errorf("1,000 spell hits: %d casts of Gift of Arthas and %d procs of Bulwark of Azzinoth, want none", got, procs)
+	}
+}

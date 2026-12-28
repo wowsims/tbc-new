@@ -74,7 +74,7 @@ func applyConsumeEffects(agent Agent, partyBuffs *proto.PartyBuffs) {
 
 			character.MakeProcTriggerAura(ProcTrigger{
 				Name:       "Gift of Arthas - Trigger",
-				ICD:        time.Second * 3,
+				ProcMask:   ProcMaskMelee,
 				ProcChance: 0.3,
 				Outcome:    OutcomeLanded,
 				Callback:   CallbackOnSpellHitTaken,

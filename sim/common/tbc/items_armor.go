@@ -22,7 +22,7 @@ func init() {
 		procAura := character.MakeProcTriggerAura(core.ProcTrigger{
 			Name:               "Illidan Tank Shield",
 			ActionID:           core.ActionID{ItemID: 32375},
-			ProcMask:           core.ProcMaskDirect,
+			ProcMask:           core.ProcMaskMeleeOrRanged,
 			ProcChance:         0.02,
 			ICD:                time.Minute * 1,
 			RequireDamageDealt: true,
