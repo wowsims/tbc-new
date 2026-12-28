@@ -466,7 +466,9 @@ func (paladin *Paladin) applyPrecision() {
 
 // Toughness - Increases your armor value from items by 2/4/6/8/10%
 func (paladin *Paladin) applyToughness() {
-	paladin.MultiplyStat(stats.Armor, spellData.Toughness.MultiplierAt(paladin.Talents.Toughness))
+	bonus := spellData.Toughness.MultiplierAt(paladin.Talents.Toughness)
+	paladin.ApplyEquipScaling(stats.Armor, bonus)
+	paladin.ApplyEquipScaling(stats.BonusArmor, bonus)
 }
 
 // Improved Righteous Fury - While Righteous Fury is active, all damage taken is reduced by 2/4/6%

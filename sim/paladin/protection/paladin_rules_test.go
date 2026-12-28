@@ -6,6 +6,7 @@ import (
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/simsignals"
+	"github.com/wowsims/tbc/sim/core/stats"
 )
 
 const stormherald, blinkstrike = 28442, 31332
@@ -80,6 +81,23 @@ func TestOneHandedWeaponSpecializationNeedsAOneHandedWeapon(t *testing.T) {
 	prot.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Main, false)
 	if got := damage(); !core.WithinToleranceFloat64(1.05, got, 1e-9) {
 		t.Errorf("one-handed weapon again: damage x%v, want x1.05", got)
+	}
+}
+
+// Toughness raises the armor of items, not the armor from agility.
+func TestToughnessRaisesItemArmor(t *testing.T) {
+	const toughness, chest = "-00005", 30123 // Crystalforge Chestguard
+	armor := func(talents string, items map[proto.ItemSlot]int32) float64 {
+		_, prot := newProtection(talents, items)
+		return prot.GetStat(stats.Armor)
+	}
+	worn := map[proto.ItemSlot]int32{proto.ItemSlot_ItemSlotChest: chest}
+	bare := armor("", nil)
+	if got := armor(toughness, nil); got != bare {
+		t.Errorf("%v armor without items, want %v", got, bare)
+	}
+	if got, want := armor(toughness, worn)-armor("", worn), 0.1*(armor("", worn)-bare); !core.WithinToleranceFloat64(want, got, 0.01) {
+		t.Errorf("%v more armor with the chest, want %v", got, want)
 	}
 }
 
