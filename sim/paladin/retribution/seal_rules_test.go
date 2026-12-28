@@ -6,23 +6,52 @@ import (
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/simsignals"
+	"github.com/wowsims/tbc/sim/core/stats"
 )
 
 func newRetribution(talents string) (*core.Simulation, *RetributionPaladin) {
+	sim, paladins := newRetributions(talents, 1, nil)
+	return sim, paladins[0]
+}
+
+func newRetributions(talents string, count int, debuffs *proto.Debuffs) (*core.Simulation, []*RetributionPaladin) {
 	suite := retributionSuite()
-	sim := core.NewSim(&proto.RaidSimRequest{
-		Raid: core.SinglePlayerRaidProto(core.WithSpec(&proto.Player{
+	party := &proto.Party{}
+	for range count {
+		party.Players = append(party.Players, core.WithSpec(&proto.Player{
 			Class:         suite.Class,
 			Race:          suite.Race,
 			TalentsString: talents,
 			Equipment:     suite.GearSet.GearSet,
 			Rotation:      &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
-		}, suite.SpecOptions.SpecOptions), nil, nil, nil),
+		}, suite.SpecOptions.SpecOptions))
+	}
+	sim := core.NewSim(&proto.RaidSimRequest{
+		Raid:       &proto.Raid{Parties: []*proto.Party{party}, Debuffs: debuffs},
 		Encounter:  &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.NewDefaultTarget()}},
 		SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 101},
 	}, simsignals.CreateSignals())
 	sim.Reset()
-	return sim, sim.Raid.Parties[0].Players[0].(*RetributionPaladin)
+
+	paladins := make([]*RetributionPaladin, count)
+	for i := range paladins {
+		paladins[i] = sim.Raid.Parties[0].Players[i].(*RetributionPaladin)
+	}
+	return sim, paladins
+}
+
+var judgements = map[int32]string{
+	judgementOfTheCrusader: "Improved Seal of the Crusader (Self)",
+	judgementOfLight:       "Judgement of Light",
+	judgementOfWisdom:      "Judgement of Wisdom",
+	judgementOfJustice:     "Judgement of Justice",
+}
+
+const judgementOfTheCrusader, judgementOfLight, judgementOfWisdom, judgementOfJustice = 27159, 27162, 27164, 31896
+
+func judge(sim *core.Simulation, ret *RetributionPaladin, judgementID int32) *core.Aura {
+	ret.GetSpell(core.ActionID{SpellID: judgementID}).Cast(sim, ret.CurrentTarget)
+	return ret.CurrentTarget.GetAura(judgements[judgementID])
 }
 
 // Seal of Light and Seal of Wisdom proc 15 times per minute: 1263 procs of 3019 landed swings in logs with weapons of
@@ -52,5 +81,73 @@ func TestSealOfLightAndWisdomProcPerMinute(t *testing.T) {
 		if want := 15 * ret.AutoAttacks.MH().SwingSpeed / 60; !core.WithinToleranceFloat64(want, got, 0.03) {
 			t.Errorf("%s: %v procs per swing, want %v", name, got, want)
 		}
+	}
+}
+
+// Only one judgement per paladin can be active at any one time, say the seals.
+func TestOneJudgementPerPaladin(t *testing.T) {
+	for first := range judgements {
+		for second := range judgements {
+			sim, ret := newRetribution("")
+			old := judge(sim, ret, first)
+			current := judge(sim, ret, second)
+			if !current.IsActive() || old.IsActive() != (first == second) {
+				t.Errorf("%s, then %s: up are %v and %v", judgements[first], judgements[second], old.IsActive(), current.IsActive())
+			}
+		}
+	}
+}
+
+func TestJudgementsOfOthersStay(t *testing.T) {
+	for name, raid := range map[string]struct {
+		debuffs *proto.Debuffs
+		own     int32
+	}{
+		"Judgement of Light":                       {&proto.Debuffs{JudgementOfLight: true}, judgementOfLight},
+		"Judgement of Wisdom":                      {&proto.Debuffs{JudgementOfWisdom: true}, judgementOfWisdom},
+		"Improved Seal of the Crusader (External)": {&proto.Debuffs{ImprovedSealOfTheCrusader: proto.TristateEffect_TristateEffectImproved}, judgementOfTheCrusader},
+	} {
+		sim, paladins := newRetributions("", 1, raid.debuffs)
+		judge(sim, paladins[0], raid.own)
+		judge(sim, paladins[0], judgementOfJustice)
+		if !paladins[0].CurrentTarget.GetAura(name).IsActive() {
+			t.Errorf("the raid's %s ended with the paladin's own", name)
+		}
+	}
+
+	// The second paladin takes the debuff over, so it does not end with the first one's next judgement.
+	sim, paladins := newRetributions("", 2, nil)
+	judge(sim, paladins[0], judgementOfWisdom)
+	wisdom := judge(sim, paladins[1], judgementOfWisdom)
+	judge(sim, paladins[0], judgementOfLight)
+	if !wisdom.IsActive() {
+		t.Error("the second paladin's Judgement of Wisdom ended with the first one's judgement")
+	}
+}
+
+// The stronger Judgement of the Crusader counts alone, and the raid's takes over again as the paladin's own one ends.
+func TestRaidJudgementOfTheCrusaderTakesOverAgain(t *testing.T) {
+	const improved = "--0003"
+	sim, paladins := newRetributions(improved, 1, &proto.Debuffs{ImprovedSealOfTheCrusader: proto.TristateEffect_TristateEffectImproved})
+	ret := paladins[0]
+	check := func(when string, holyDamage float64) {
+		t.Helper()
+		target := &ret.CurrentTarget.PseudoStats
+		if got := target.SchoolBonusSpellDamage[stats.SchoolIndexHoly]; !core.WithinToleranceFloat64(holyDamage, got, 0.001) {
+			t.Errorf("%s: %v more Holy damage taken, want %v", when, got, holyDamage)
+		}
+		if got := target.BaseReducedCritTakenPercent; !core.WithinToleranceFloat64(-3, got, 0.001) {
+			t.Errorf("%s: crit taken reduced by %v%%, want -3%%", when, got)
+		}
+	}
+	for range 2 {
+		check("the raid's alone", 219)
+		judge(sim, ret, judgementOfTheCrusader)
+		check("with the paladin's own", 219*1.15) // Two pieces of Justicar Battlegear.
+		judge(sim, ret, judgementOfWisdom)
+		check("after the paladin's own", 219)
+		judge(sim, ret, judgementOfTheCrusader)
+		sim.Cleanup()
+		sim.Reset()
 	}
 }

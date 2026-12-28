@@ -134,6 +134,7 @@ var SealOfCommandRanks = sealRankMap{
 const sealOfLightAndWisdomPPM = 15.0
 
 func (paladin *Paladin) registerSeals() {
+	paladin.lastJudgements = make(core.AuraArray, len(paladin.Env.AllUnits))
 	SealOfRighteousnessRanks.RegisterAll(paladin.registerSealOfRighteousness)
 	SealOfLightRanks.RegisterAll(paladin.registerSealOfLight)
 	SealOfWisdomRanks.RegisterAll(paladin.registerSealOfWisdom)
@@ -378,7 +379,7 @@ func (paladin *Paladin) registerSealOfLight(seal seal) {
 		ThreatMultiplier: 1,
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			spell.CalcAndDealOutcome(sim, target, spell.OutcomeAlwaysHit)
-			judgementOfLightAuras.Get(target).Activate(sim)
+			paladin.applyJudgement(sim, target, judgementOfLightAuras.Get(target))
 		},
 	})
 
@@ -454,7 +455,7 @@ func (paladin *Paladin) registerSealOfWisdom(seal seal) {
 		ThreatMultiplier: 1,
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			spell.CalcAndDealOutcome(sim, target, spell.OutcomeAlwaysHit)
-			judgementOfWisdomAuras.Get(target).Activate(sim)
+			paladin.applyJudgement(sim, target, judgementOfWisdomAuras.Get(target))
 		},
 	})
 	sealManaMetrics := paladin.Unit.NewManaMetrics(core.ActionID{SpellID: seal.proc.spellID})
@@ -544,7 +545,7 @@ func (paladin *Paladin) registerSealOfJustice(seal seal) {
 		ThreatMultiplier: 1,
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			spell.CalcAndDealOutcome(sim, target, spell.OutcomeAlwaysHit)
-			judgementOfJusticeAuras.Get(target).Activate(sim)
+			paladin.applyJudgement(sim, target, judgementOfJusticeAuras.Get(target))
 		},
 	})
 	procSpell := paladin.RegisterSpell(core.SpellConfig{
@@ -627,7 +628,7 @@ func (paladin *Paladin) registerSealOfTheCrusader(seal seal) {
 		ThreatMultiplier: 1,
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			spell.CalcAndDealOutcome(sim, target, spell.OutcomeAlwaysHit)
-			judgementOfTheCrusaderAuras.Get(target).Activate(sim)
+			paladin.applyJudgement(sim, target, judgementOfTheCrusaderAuras.Get(target))
 		},
 	})
 
