@@ -570,7 +570,8 @@ func JudgementOfLightAura(target *Unit) *Aura {
 		Duration: time.Second * 20,
 		OnSpellHitTaken: func(aura *Aura, sim *Simulation, spell *Spell, result *SpellResult) {
 
-			if !spell.ProcMask.Matches(ProcMaskMelee) || !result.Landed() {
+			// 27162 lacks Can Proc From Procs.
+			if !spell.ProcMask.Matches(ProcMaskMelee) || !result.Landed() || spell.Flags.Matches(SpellFlagProc) {
 				return
 			}
 
