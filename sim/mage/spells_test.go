@@ -94,11 +94,31 @@ func TestImprovedFrostNova(t *testing.T) {
 	}
 }
 
-// Frost Nova (27088) gains 4.3% of spell damage, rank by rank its own share.
+// Frost Nova (27088) gains 4.3% of spell damage.
 func TestFrostNovaCoefficient(t *testing.T) {
 	_, mage := newTestMage("")
 	frostNova := mage.GetSpell(core.ActionID{SpellID: frostNovaRank.SpellID})
 	if got, want := frostNova.BonusCoefficient, frostNovaRank.Direct.BonusCoefficient(); got != want || got > 0.05 {
 		t.Errorf("Frost Nova's coefficient is %v, want %v", got, want)
+	}
+}
+
+// Every Fire spell of the mage ignites with a crit, and none without one.
+func TestIgniteAfterEveryFireSpell(t *testing.T) {
+	// Pyroblast, Blast Wave, Dragon's Breath and Ignite are the 8th, 15th, 22nd and 3rd Fire talents.
+	sim, mage := newTestMage("-" + "0010000100000010000001")
+	for name, spellID := range map[string]int32{
+		"Fireball": fireballRank.SpellID, "Fire Blast": fireBlastRank.SpellID, "Flamestrike": 27086, "Scorch": scorchRank.SpellID,
+		"Pyroblast": pyroblastRank.SpellID, "Blast Wave": blastWaveRank.SpellID, "Dragon's Breath": dragonsBreathRank.SpellID,
+	} {
+		spell := mage.GetSpell(core.ActionID{SpellID: spellID})
+		ignite := mage.Ignite.Dot(mage.CurrentTarget)
+		for outcome, want := range map[core.HitOutcome]bool{core.OutcomeHit: false, core.OutcomeCrit: true} {
+			mage.OnSpellHitDealt(sim, spell, &core.SpellResult{Target: mage.CurrentTarget, Outcome: outcome, Damage: 1000})
+			if got := ignite.IsActive(); got != want {
+				t.Errorf("%s with outcome %v: Ignite active %v, want %v", name, outcome, got, want)
+			}
+			ignite.Deactivate(sim)
+		}
 	}
 }

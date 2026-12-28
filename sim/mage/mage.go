@@ -198,5 +198,6 @@ const (
 	MageSpellInstantCast = MageSpellArcaneMissilesCast | MageSpellArcaneMissilesTick | MageSpellFireBlast | MageSpellArcaneExplosion | MageSpellPyroblastDot |
 		MageSpellCombustion | MageSpellConeOfCold | MageSpellDragonsBreath | MageSpellIceLance | MageSpellManaGems | MageSpellPresenceOfMind
 	MageSpellExtraResult = MageSpellArcaneMissilesTick | MageSpellBlizzard
-	FireSpellIgnitable   = MageSpellFireball | MageSpellScorch | MageSpellPyroblast
+	FireSpellIgnitable   = MageSpellFireball | MageSpellFireBlast | MageSpellFlamestrike | MageSpellScorch | MageSpellPyroblast |
+		MageSpellBlastWave | MageSpellDragonsBreath
 )
