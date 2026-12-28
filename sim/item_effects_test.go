@@ -152,3 +152,21 @@ func TestRangedNoCritOutcome(t *testing.T) {
 		}
 	}
 }
+
+// The Moonfire bonus of the Idol of the Moon comes and goes with the idol.
+func TestIdolOfTheMoonSwap(t *testing.T) {
+	const idolOfTheMoon, idolOfTheAvenger = 23197, 31025
+	sim, character := newGearFight(&proto.Player{
+		Class: proto.Class_ClassDruid, Race: proto.Race_RaceTauren,
+		Spec: &proto.Player_BalanceDruid{BalanceDruid: &proto.BalanceDruid{Options: &proto.BalanceDruid_Options{ClassOptions: &proto.DruidOptions{}}}},
+	}, slotItems{rangedSlot: {Id: idolOfTheMoon}}, slotItems{rangedSlot: {Id: idolOfTheAvenger}})
+	aura := character.GetAura("Improved Moonfire")
+
+	if !aura.IsActive() {
+		t.Error("the worn idol gives no bonus")
+	}
+	character.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Swap1, false)
+	if aura.IsActive() {
+		t.Error("the idol still gives its bonus after it was swapped out")
+	}
+}
