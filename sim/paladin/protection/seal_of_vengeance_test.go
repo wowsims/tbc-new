@@ -88,3 +88,42 @@ func TestHolyVengeanceDealsLandedApplications(t *testing.T) {
 		t.Errorf("%d of %d landed applications dealt", landed, hits)
 	}
 }
+
+// 20 procs a minute with the weapon in hand, also after a swap to a slower one.
+func TestSealOfVengeanceProcRateFollowsTheWeapon(t *testing.T) {
+	const stormherald = 28442 // 3.8 speed
+
+	gear := core.GetGearSet("../../../ui/specs/paladin/protection/gear_sets", "p2").GearSet
+	swap := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
+	for i := range swap {
+		swap[i] = &proto.ItemSpec{}
+	}
+	swap[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: stormherald}
+	sim := core.NewSim(&proto.RaidSimRequest{
+		Raid: core.SinglePlayerRaidProto(&proto.Player{
+			Class: proto.Class_ClassPaladin, Race: proto.Race_RaceBloodElf, Spec: DefaultOptions,
+			TalentsString: DefaultProtectionTalents, Equipment: gear,
+			EnableItemSwap: true, ItemSwap: &proto.ItemSwap{Items: swap},
+			Rotation: &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
+		}, nil, nil, nil),
+		Encounter:  &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.NewDefaultTarget()}},
+		SimOptions: &proto.SimOptions{Iterations: 1},
+	}, simsignals.CreateSignals())
+	sim.Reset()
+
+	paladin := sim.Raid.Parties[0].Players[0].GetCharacter()
+	seal := paladin.GetAura("Seal of Vengeance" + paladin.Label)
+	check := func(when string) {
+		t.Helper()
+		speed := paladin.AutoAttacks.MH().SwingSpeed
+		if got, want := seal.Dpm.Chance(core.ProcMaskMeleeMHAuto, sim), 20*speed/60; !core.WithinToleranceFloat64(want, got, 0.0001) {
+			t.Errorf("%s: %0.3f chance at %0.1f speed, want %0.3f", when, got, speed, want)
+		}
+	}
+	check("first weapon")
+	paladin.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Swap1, false)
+	if speed := paladin.AutoAttacks.MH().SwingSpeed; speed != 3.8 {
+		t.Fatalf("swings every %0.1f s after the swap, want 3.8", speed)
+	}
+	check("swapped")
+}
