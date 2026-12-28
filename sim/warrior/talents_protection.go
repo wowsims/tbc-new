@@ -123,7 +123,10 @@ func (war *Warrior) registerToughness() {
 		return
 	}
 
-	war.MultiplyStat(stats.Armor, spellData.Toughness.MultiplierAt(war.Talents.Toughness))
+	// "Increases your armor value from items": the armor of agility and of buffs stays out, as with the druid's Thick Hide.
+	multiplier := spellData.Toughness.MultiplierAt(war.Talents.Toughness)
+	war.ApplyEquipScaling(stats.Armor, multiplier)
+	war.ApplyEquipScaling(stats.BonusArmor, multiplier)
 }
 
 func (war *Warrior) registerLastStand() {

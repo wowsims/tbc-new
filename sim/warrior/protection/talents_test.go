@@ -117,3 +117,23 @@ func TestImprovedDemoralizingShout(t *testing.T) {
 		}
 	}
 }
+
+// Toughness raises the armor of items, not the armor agility gives.
+func TestToughness(t *testing.T) {
+	armor := func(talents string) (atStart, of100Agility float64) {
+		sim, war := newTankFight(talents)
+		atStart = war.GetStat(stats.Armor)
+		war.AddStatsDynamic(sim, stats.Stats{stats.Agility: 100})
+		return atStart, war.GetStat(stats.Armor) - atStart
+	}
+	without, _ := armor("")
+	with, ofAgility := armor("--00005")
+	_, war := newTankFight("")
+	items := war.EquipStats()
+	if got, want := with-without, 0.1*(items[stats.Armor]+items[stats.BonusArmor]); !core.WithinToleranceFloat64(want, got, 1e-6) {
+		t.Errorf("Toughness adds %.1f armor, want %.1f", got, want)
+	}
+	if !core.WithinToleranceFloat64(200, ofAgility, 1e-6) {
+		t.Errorf("100 agility give %.1f armor with Toughness, want 200", ofAgility)
+	}
+}
