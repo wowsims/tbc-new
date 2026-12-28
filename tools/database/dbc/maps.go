@@ -419,6 +419,7 @@ var MapItemIdToPPM = map[int32]float64{
 	// 19019: 6,    // Thunderfury
 	21670: 10, // Badge of the Swarmguard
 	// 22559: 1,    // Mongoose
+	27901: 1,    // Blackout Truncheon. Logs of one rogue: 101 procs on about 4,130 main hand hits, 0.98 PPM
 	28579: 1,    // Romulo's Poison Vial
 	28429: 1,    // Lionheart Champion
 	28430: 1,    // Lionheart Executioner

@@ -785,3 +785,16 @@ func TestBandOfTheEternalChampionRate(t *testing.T) {
 		t.Errorf("%d of 1,000 swings start the buff, want about 45", starts)
 	}
 }
+
+// Blackout Truncheon's haste procs once a minute from the hits of its hand.
+func TestBlackoutTruncheonRate(t *testing.T) {
+	const blackoutTruncheon = 27901
+	sim, character := newGearFight(warriorPlayer(), slotItems{mainHandSlot: {Id: blackoutTruncheon}, offHandSlot: {Id: dragonmaw}}, nil)
+	haste := character.GetAura("Blackout Truncheon Proc")
+	if starts := buffStarts(sim, character, haste, character.AutoAttacks.MHAuto(), landedHit); starts == 0 || starts > 70 {
+		t.Errorf("%d of 1,000 main hand hits start the haste, want about 25", starts)
+	}
+	if starts := buffStarts(sim, character, haste, character.AutoAttacks.OHAuto(), landedHit); starts > 0 {
+		t.Errorf("%d of 1,000 off hand hits start the haste", starts)
+	}
+}

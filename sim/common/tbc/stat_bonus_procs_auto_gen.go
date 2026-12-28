@@ -6738,6 +6738,18 @@ func RegisterAllProcs() {
 		{ItemID: 27683, ItemName: "Quagmirran's Eye"},
 	})
 
+	// Increases your haste rating by 132 for 10s.
+	// https://www.wowhead.com/tbc/spell=33489
+	shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
+		Callback:           core.CallbackOnSpellHitDealt,
+		ProcMask:           core.ProcMaskUnknown,
+		Outcome:            core.OutcomeLanded,
+		RequireDamageDealt: false,
+		IsWeaponProc:       true,
+	}, []shared.ItemVariant{
+		{ItemID: 27901, ItemName: "Blackout Truncheon"},
+	})
+
 	// Chance on critical hit to increase your attack power by 300 for 10 secs.
 	// https://www.wowhead.com/tbc/spell=33649
 	shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
