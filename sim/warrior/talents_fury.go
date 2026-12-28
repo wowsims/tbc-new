@@ -119,10 +119,14 @@ func (war *Warrior) registerEnrage() {
 		FloatValue: 0.05 * float64(war.Talents.Enrage),
 	}).AttachProcTrigger(core.ProcTrigger{
 		Name:               "Enrage - Spend",
+		Callback:           core.CallbackOnSpellHitDealt,
 		TriggerImmediately: true,
 		ProcMask:           core.ProcMaskMelee,
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			war.EnrageAura.RemoveStack(sim)
+			// One charge a target hit or missed. The copied hit of Sweeping Strikes (12723) uses none, its weapon strike (26654) does.
+			if !spell.Matches(SpellMaskSweepingStrikesHit) {
+				war.EnrageAura.RemoveStack(sim)
+			}
 		},
 	})
 

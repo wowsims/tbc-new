@@ -257,3 +257,50 @@ func TestSweepingStrikesNeedsSecondTarget(t *testing.T) {
 		}
 	}
 }
+
+// Every melee attack uses one of Enrage's 12 charges a target, a missed or dodged one too, but not the copied hit of Sweeping Strikes.
+// A crit taken gives them back.
+func TestEnrageCharges(t *testing.T) {
+	sim, war := newTalentsFight("-0000000000501", 28438, 28438)
+	target := sim.Encounter.ActiveTargetUnits[0]
+	swing := war.AutoAttacks.MHAuto()
+	crit := func() {
+		war.OnSpellHitTaken(sim, target.AutoAttacks.MHAuto(), &core.SpellResult{Target: &war.Unit, Outcome: core.OutcomeCrit, Damage: 1})
+		for end := sim.CurrentTime + 100*time.Millisecond; sim.CurrentTime < end; {
+			sim.Step()
+		}
+	}
+	crit()
+	if stacks := war.EnrageAura.GetStacks(); stacks != 12 {
+		t.Fatalf("Enrage has %d charges after a crit, want 12", stacks)
+	}
+	for i, outcome := range []core.HitOutcome{core.OutcomeHit, core.OutcomeMiss, core.OutcomeDodge, core.OutcomeCrit} {
+		war.OnSpellHitDealt(sim, swing, &core.SpellResult{Target: target, Outcome: outcome})
+		if stacks, want := war.EnrageAura.GetStacks(), int32(11-i); stacks != want {
+			t.Errorf("Enrage has %d charges after attack %d, want %d", stacks, i+1, want)
+		}
+	}
+	strike, copied := war.SweepingStrikesNormalizedAttack, war.GetSpell(war.SweepingStrikesNormalizedAttack.ActionID.WithTag(0))
+	for _, tc := range []struct {
+		name  string
+		spell *core.Spell
+		hits  int
+		want  int32
+	}{
+		{"a Cleave on two targets", war.GetSpell(core.ActionID{SpellID: 25231}), 2, 6},
+		{"a copied hit of Sweeping Strikes", copied, 1, 6},
+		{"a weapon strike of Sweeping Strikes", strike, 1, 5},
+		{"the off hand of Whirlwind", war.GetSpell(core.ActionID{SpellID: 1680, Tag: 2}), 1, 5},
+	} {
+		for range tc.hits {
+			war.OnSpellHitDealt(sim, tc.spell, &core.SpellResult{Target: target, Outcome: core.OutcomeHit})
+		}
+		if stacks := war.EnrageAura.GetStacks(); stacks != tc.want {
+			t.Errorf("Enrage has %d charges after %s, want %d", stacks, tc.name, tc.want)
+		}
+	}
+	crit()
+	if stacks := war.EnrageAura.GetStacks(); stacks != 12 {
+		t.Errorf("Enrage has %d charges after another crit, want 12", stacks)
+	}
+}
