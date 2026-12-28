@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { getTalentPoints, getTalentTreePoints } from './utils';
+import { ADAMANTITE_SHARPENING_STONE_ID, ADAMANTITE_WEIGHTSTONE_ID, adjustWeaponImbueId, getTalentPoints, getTalentTreePoints } from './utils';
 
 // TBC talent strings are one dash-separated run of per-row digits per tree, so the number a caller
 // wants is the per-tree total. MoP's factory returns the digits themselves; swapping the two
@@ -22,5 +22,13 @@ describe('getTalentTreePoints', () => {
 
 	it('totals every tree for getTalentPoints', () => {
 		expect(getTalentPoints('2500052300030150330125--053500031003001')).toBe(61);
+	});
+});
+
+describe('adjustWeaponImbueId', () => {
+	it('swaps the Adamantite stones to fit the weapon, and keeps the pick for the next weapon while none fits', () => {
+		expect(adjustWeaponImbueId(ADAMANTITE_WEIGHTSTONE_ID, true, false)).toBe(ADAMANTITE_SHARPENING_STONE_ID);
+		expect(adjustWeaponImbueId(ADAMANTITE_SHARPENING_STONE_ID, false, true)).toBe(ADAMANTITE_WEIGHTSTONE_ID);
+		expect(adjustWeaponImbueId(ADAMANTITE_SHARPENING_STONE_ID, false, false)).toBe(ADAMANTITE_SHARPENING_STONE_ID);
 	});
 });

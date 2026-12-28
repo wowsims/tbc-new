@@ -1,4 +1,4 @@
-import { Class, ConsumesSpec, Drums, ItemSlot, Profession, Race, Spec, Stat, TristateEffect } from '@generated/proto/common';
+import { Class, ConsumesSpec, Drums, Profession, Race, Spec, Stat, TristateEffect } from '@generated/proto/common';
 import { Consumable } from '@generated/proto/db';
 import i18n from '@i18n/config';
 import { Player } from '@sim/player/player';
@@ -238,12 +238,12 @@ const enhancementOptions = (player: Player<any>) =>
 
 export const offersMHImbue = (player: Player<any>) =>
 	!enhancementOptions(player)?.classOptions?.imbueMh &&
+	player.getGear().hasMHWeapon() &&
 	(specsWithoutWindfury.includes(player.getSpec()) ||
 		!player.getParty() ||
 		player.getParty()!.getBuffs().windfuryTotem == TristateEffect.TristateEffectMissing);
 
-export const offersOHImbue = (player: Player<any>) =>
-	!enhancementOptions(player)?.imbueOh && player.getGear().getEquippedItem(ItemSlot.ItemSlotOffHand)?.item.weaponSpeed !== undefined;
+export const offersOHImbue = (player: Player<any>) => !enhancementOptions(player)?.imbueOh && player.getGear().hasOHWeapon();
 
 export const makeMHImbueInput = makeConsumeInputFactory({ consumesFieldName: 'mhImbueId', showWhen: offersMHImbue });
 export const makeOHImbueInput = makeConsumeInputFactory({ consumesFieldName: 'ohImbueId', showWhen: offersOHImbue });

@@ -4,11 +4,12 @@ import { describe, expect, it } from 'vitest';
 import { ADAMANTITE_SHARPENING_STONE_ID, ADAMANTITE_WEIGHTSTONE_ID } from '../proto/utils';
 import { Player } from './player';
 
-const offset = (mhImbueId: number, ohImbueId: number, windfuryTotem = TristateEffect.TristateEffectMissing) =>
+const offset = (mhImbueId: number, ohImbueId: number, windfuryTotem = TristateEffect.TristateEffectMissing, offHandWeapon = true) =>
 	Player.prototype.getRangedImbueStatOffsets
 		.call({
 			slice: () => ({ consumables: ConsumesSpec.create({ mhImbueId, ohImbueId }) }),
 			getParty: () => ({ getBuffs: () => ({ windfuryTotem }) }),
+			getGear: () => ({ hasMHWeapon: () => true, hasOHWeapon: () => offHandWeapon }),
 		} as unknown as Player<any>)
 		.getStat(Stat.StatMeleeCritRating);
 
@@ -22,5 +23,9 @@ describe('getRangedImbueStatOffsets', () => {
 
 	it('leaves out the main hand under Windfury Totem, which replaces its stone', () => {
 		expect(offset(ADAMANTITE_SHARPENING_STONE_ID, 0, TristateEffect.TristateEffectRegular)).toBe(0);
+	});
+
+	it('leaves out a stone kept for a hand without a weapon', () => {
+		expect(offset(0, ADAMANTITE_SHARPENING_STONE_ID, TristateEffect.TristateEffectMissing, false)).toBe(0);
 	});
 });

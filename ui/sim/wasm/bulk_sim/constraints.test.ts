@@ -13,15 +13,16 @@ import {
 import { Class, ConsumesSpec, Debuffs, EquipmentSpec, ItemSlot, ItemSpec, PseudoStat, Stat, TristateEffect, UnitStats } from '@generated/proto/common';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ADAMANTITE_SHARPENING_STONE_ID, adjustWeaponImbueId } from '../../proto/utils';
+import { ADAMANTITE_SHARPENING_STONE_ID, ADAMANTITE_WEIGHTSTONE_ID, adjustWeaponImbueId } from '../../proto/utils';
 import type { SimSignals } from '../../sim_signal_manager';
 import type { WorkerPool } from '../../workers/worker_pool';
 import { filterBulkSimCandidatesByConstraints } from './constraints';
 
-// Weapon types without an item database: an off-hand item id of SWORD is a sharp weapon, anything
-// else (a shield) takes no stone. The imbue rule itself is the real one. Likewise a head gem of
-// UNMET_META stands for a meta gem whose requirement the gear misses.
+// Weapon types without an item database: an off-hand item id of SWORD is a sharp weapon, one of MACE a
+// blunt one. The imbue rule itself is the real one. Likewise a head gem of UNMET_META stands for a meta
+// gem whose requirement the gear misses.
 const SWORD = 100;
+const MACE = 200;
 const UNMET_META = 300;
 vi.mock('../../proto/database', () => ({
 	Database: {
@@ -29,7 +30,8 @@ vi.mock('../../proto/database', () => ({
 			lookupEquipmentSpec: (gear: EquipmentSpec) => ({
 				hasInactiveMetaGem: () => gear.items[ItemSlot.ItemSlotHead]?.gems.includes(UNMET_META) ?? false,
 				adjustImbues: (consumes: ConsumesSpec) => {
-					const ohImbueId = adjustWeaponImbueId(consumes.ohImbueId, gear.items[ItemSlot.ItemSlotOffHand]?.id === SWORD, false);
+					const offHand = gear.items[ItemSlot.ItemSlotOffHand]?.id;
+					const ohImbueId = adjustWeaponImbueId(consumes.ohImbueId, offHand === SWORD, offHand === MACE);
 					return ohImbueId === consumes.ohImbueId ? consumes : ConsumesSpec.clone({ ...consumes, ohImbueId });
 				},
 			}),
@@ -119,12 +121,10 @@ describe('filterBulkSimCandidatesByConstraints', () => {
 		expect(vi.mocked(workerPool.computeStats).mock.calls[0][0].skipRotation).toBe(true);
 	});
 
-	// Each candidate's weapon stone is derived from the base character's, not from the candidate
-	// checked before it: a stone dropped for a shield must come back for the next dual-wield set.
-	it("adjusts each candidate's weapon stone from the base character's", async () => {
+	it("fits the weapon stone to each candidate's weapon", async () => {
 		const offHands: number[] = [];
 		const pool = {
-			getNumWorkers: () => 1, // One at a time, so the shield candidate is checked first.
+			getNumWorkers: () => 1, // One at a time, so the candidates are checked in order.
 			computeStats: vi.fn(async (request: ComputeStatsRequest) => {
 				offHands.push(request.raid!.parties[0].players[0].consumables!.ohImbueId);
 				return ComputeStatsResult.create({ raidStats: { parties: [{ players: [{ finalStats: finalStats() }] }] } });
@@ -146,7 +146,7 @@ describe('filterBulkSimCandidatesByConstraints', () => {
 				bulkSettings: { statConstraints: [BulkStatConstraint.create({ unitStat: { oneofKind: 'stat', stat: Stat.StatAttackPower }, value: 0 })] },
 			}),
 			[
-				{ index: 0, gear: gearWithOffHand(200) },
+				{ index: 0, gear: gearWithOffHand(MACE) },
 				{ index: 1, gear: gearWithOffHand(SWORD) },
 			],
 			pool,
@@ -154,7 +154,7 @@ describe('filterBulkSimCandidatesByConstraints', () => {
 			signals,
 		);
 
-		expect(offHands).toEqual([0, ADAMANTITE_SHARPENING_STONE_ID]);
+		expect(offHands).toEqual([ADAMANTITE_WEIGHTSTONE_ID, ADAMANTITE_SHARPENING_STONE_ID]);
 	});
 
 	// Constraints see the stats the panel shows once the gear is equipped, which leave out a meta gem

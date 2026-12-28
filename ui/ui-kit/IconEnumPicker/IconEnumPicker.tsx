@@ -48,8 +48,9 @@ export const IconEnumPicker = <ModObject, T>({ modObject, config }: IconEnumPick
 			const restored = storedValue.current;
 			storedValue.current = undefined;
 			if (config.equals(value, config.zeroValue)) {
-				current = restored;
-				setValue(current);
+				setValue(restored);
+				// The source may store another value for it, such as the weapon stone that fits.
+				current = config.getValue(modObject);
 			}
 		}
 

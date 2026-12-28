@@ -33,10 +33,7 @@ const makeComputeStatsRequestForCandidate = (
 	const player = scratch.raid!.parties[0].players[0];
 	const gear = Database.getSync().lookupEquipmentSpec(candidate.gear);
 	player.equipment = bulkSimCandidateEquipment(candidate.gear, gear);
-	// Keep weapon stone imbues in sync with this candidate's weapon types, as the sims do. Adjusted
-	// from the base character's: the rule drops a stone for a hand without a sharp or blunt weapon
-	// and has nothing to restore it from, so adjusting the previous candidate's would carry a
-	// dropped stone over to every candidate after it.
+	// Keep weapon stone imbues in sync with this candidate's weapon types, as the sims do.
 	if (baseConsumables) {
 		player.consumables = gear.adjustImbues(baseConsumables);
 	}

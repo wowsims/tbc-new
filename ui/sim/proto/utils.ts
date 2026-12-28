@@ -99,11 +99,13 @@ export const ADAMANTITE_WEIGHTSTONE_ID = 34340;
 
 // Returns the corrected imbue id for a slot given the equipped weapon's sharp/blunt eligibility.
 // Only rewrites the Adamantite sharpening/weightstone pair; all other imbue ids pass through unchanged.
+// Without a sharp or blunt weapon, such as behind a shield, the stone stays picked for the next weapon. The sim gives it
+// to no hand without a weapon.
 export function adjustWeaponImbueId(imbueId: number, hasSharp: boolean, hasBlunt: boolean): number {
 	if (imbueId !== ADAMANTITE_SHARPENING_STONE_ID && imbueId !== ADAMANTITE_WEIGHTSTONE_ID) return imbueId;
 	if (hasSharp) return ADAMANTITE_SHARPENING_STONE_ID;
 	if (hasBlunt) return ADAMANTITE_WEIGHTSTONE_ID;
-	return 0;
+	return imbueId;
 }
 
 export function newUnitReference(raidIndex: number): UnitReference {
