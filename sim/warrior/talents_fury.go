@@ -293,6 +293,11 @@ func (war *Warrior) registerFlurry() {
 		MaxStacks: 3,
 	}).AttachMultiplyMeleeSpeed(1 + 0.05*float64(war.Talents.Flurry))
 
+	var lastCleave time.Duration
+	war.RegisterResetEffect(func(_ *core.Simulation) {
+		lastCleave = -core.NeverExpires
+	})
+
 	war.MakeProcTriggerAura(core.ProcTrigger{
 		Name:               "Flurry - Trigger",
 		ActionID:           core.ActionID{SpellID: 12974},
@@ -300,16 +305,22 @@ func (war *Warrior) registerFlurry() {
 		CanProcFromProcs:   true, // 12319, 12971-12974 carry the bit.
 		TriggerImmediately: true,
 		Callback:           core.CallbackOnSpellHitDealt,
-		Outcome:            core.OutcomeLanded,
 
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+			// White swings and Heroic Strike use a charge whatever their outcome, Cleave one per cast.
+			usesCharge := spell.ProcMask.Matches(core.ProcMaskMeleeWhiteHit)
+			if spell.Matches(SpellMaskCleave) {
+				usesCharge = lastCleave != sim.CurrentTime
+				lastCleave = sim.CurrentTime
+			}
+
 			if result.Outcome.Matches(core.OutcomeCrit) {
 				flurryAura.Activate(sim)
 				flurryAura.SetStacks(sim, 3)
 				return
 			}
 
-			if flurryAura.IsActive() && spell.ProcMask.Matches(core.ProcMaskMeleeWhiteHit) {
+			if flurryAura.IsActive() && usesCharge {
 				flurryAura.RemoveStack(sim)
 			}
 		},

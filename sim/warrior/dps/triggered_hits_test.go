@@ -2,6 +2,7 @@ package dps
 
 import (
 	"testing"
+	"time"
 
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
@@ -90,6 +91,38 @@ func TestWhirlwindOffHandHitStartsFlurry(t *testing.T) {
 		warrior.OnSpellHitDealt(sim, offHand, &core.SpellResult{Target: sim.GetTargetUnitByIndex(0), Outcome: outcome})
 		if stacks := flurry.GetStacks(); stacks != 3 {
 			t.Errorf("Flurry has %d charges after an off-hand %s of Whirlwind, want 3", stacks, outcome)
+		}
+	}
+}
+
+// A white swing and Heroic Strike use a charge of Flurry whether they land or not, Cleave one per cast. Other abilities use none.
+func TestFlurryCharges(t *testing.T) {
+	sim, warrior := newTalentsFight("-0000000000000005", 28438, 28438)
+	target := sim.Encounter.ActiveTargetUnits[0]
+	flurry := warrior.GetAura("Flurry")
+
+	for _, tc := range []struct {
+		name     string
+		spell    *core.Spell
+		outcomes []core.HitOutcome
+		want     int32
+	}{
+		{"a white hit", warrior.AutoAttacks.MHAuto(), []core.HitOutcome{core.OutcomeHit}, 2},
+		{"a missed swing", warrior.AutoAttacks.MHAuto(), []core.HitOutcome{core.OutcomeMiss}, 2},
+		{"a dodged swing", warrior.AutoAttacks.MHAuto(), []core.HitOutcome{core.OutcomeDodge}, 2},
+		{"a parried Heroic Strike", warrior.GetSpell(core.ActionID{SpellID: 29707}), []core.HitOutcome{core.OutcomeParry}, 2},
+		{"a Cleave on two targets", warrior.GetSpell(core.ActionID{SpellID: 25231}), []core.HitOutcome{core.OutcomeHit, core.OutcomeHit}, 2},
+		{"a Cleave that crits first", warrior.GetSpell(core.ActionID{SpellID: 25231}), []core.HitOutcome{core.OutcomeCrit, core.OutcomeHit}, 3},
+		{"a missed Hamstring", warrior.GetSpell(core.ActionID{SpellID: 25212}), []core.HitOutcome{core.OutcomeMiss}, 3},
+	} {
+		sim.CurrentTime += time.Second
+		flurry.Activate(sim)
+		flurry.SetStacks(sim, 3)
+		for _, outcome := range tc.outcomes {
+			warrior.OnSpellHitDealt(sim, tc.spell, &core.SpellResult{Target: target, Outcome: outcome})
+		}
+		if stacks := flurry.GetStacks(); stacks != tc.want {
+			t.Errorf("Flurry has %d of 3 charges after %s, want %d", stacks, tc.name, tc.want)
 		}
 	}
 }
