@@ -439,9 +439,9 @@ dps_results: {
 dps_results: {
  key: "TestProtectionWarrior-AllItems-CommendationofKael'thas-34473"
  value: {
-  dps: 746.84702
-  tps: 1381.67598
-  dtps: 1308.82624
+  dps: 743.78235
+  tps: 1373.33318
+  dtps: 1239.5171
  }
 }
 dps_results: {

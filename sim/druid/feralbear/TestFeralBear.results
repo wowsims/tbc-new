@@ -433,9 +433,9 @@ dps_results: {
 dps_results: {
  key: "TestFeralBear-AllItems-CommendationofKael'thas-34473"
  value: {
-  dps: 396.06339
-  tps: 611.70341
-  dtps: 1087.45059
+  dps: 395.11672
+  tps: 609.99297
+  dtps: 1047.12772
   hps: 74.76213
  }
 }
