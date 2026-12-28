@@ -60,3 +60,23 @@ func TestBaneShortensSoulFireOnce(t *testing.T) {
 		t.Errorf("Soul Fire casts for %s with 5/5 Bane, want %s", got, want)
 	}
 }
+
+func TestDrainLifeDealsMisses(t *testing.T) {
+	sim, warlock := newTestWarlock("", proto.WarlockOptions_NoSummon)
+	target := warlock.CurrentTarget
+	missed := int32(0)
+	listener := warlock.Corruption.Dot(target)
+	listener.OnSpellHitTaken = func(_ *core.Aura, _ *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+		if spell == warlock.DrainLife && !result.Landed() {
+			missed++
+		}
+	}
+	listener.Apply(sim)
+
+	for range 100 {
+		warlock.DrainLife.SkipCastAndApplyEffects(sim, target)
+	}
+	if misses := warlock.DrainLife.SpellMetrics[target.UnitIndex].Misses; misses == 0 || missed != misses {
+		t.Errorf("%d of %d misses dealt", missed, misses)
+	}
+}
