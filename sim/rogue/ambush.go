@@ -21,7 +21,7 @@ func (rogue *Rogue) registerAmbushSpell() {
 
 		EnergyCost: core.EnergyCostOptions{
 			Cost:   ambushRank.Cost,
-			Refund: 0,
+			Refund: 0.8,
 		},
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{

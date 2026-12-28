@@ -24,7 +24,8 @@ func (rogue *Rogue) registerShivSpell() {
 		ClassSpellMask: RogueSpellShiv,
 
 		EnergyCost: core.EnergyCostOptions{
-			Cost: shivRank.Cost,
+			Cost:   shivRank.Cost,
+			Refund: 0.8,
 		},
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
@@ -55,6 +56,8 @@ func (rogue *Rogue) registerShivSpell() {
 				case woundImbueID:
 					rogue.ShivWoundPoison.Cast(sim, target)
 				}
+			} else {
+				spell.IssueRefund(sim)
 			}
 		},
 	})

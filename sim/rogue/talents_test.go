@@ -57,7 +57,7 @@ func TestAgilityGivesDodge(t *testing.T) {
 	}
 }
 
-// A builder gives 80% of its energy back when the target avoids it.
+// Every builder gives 80% of its energy back when the target avoids it.
 func TestAvoidedBuilderRefundsEnergy(t *testing.T) {
 	const dagger = 28768
 	sim, rogue := newTalentsFight(strings.Repeat("0", 20)+"1--000000100000001",
@@ -65,8 +65,8 @@ func TestAvoidedBuilderRefundsEnergy(t *testing.T) {
 	target := sim.Encounter.ActiveTargetUnits[0]
 
 	for name, builder := range map[string]*core.Spell{
-		"Backstab": rogue.Backstab, "Garrote": rogue.Garrote, "Ghostly Strike": rogue.GhostlyStrike,
-		"Hemorrhage": rogue.Hemorrhage, "Mutilate": rogue.Mutilate, "Sinister Strike": rogue.SinisterStrike,
+		"Ambush": rogue.Ambush, "Backstab": rogue.Backstab, "Garrote": rogue.Garrote, "Ghostly Strike": rogue.GhostlyStrike,
+		"Hemorrhage": rogue.Hemorrhage, "Mutilate": rogue.Mutilate, "Shiv": rogue.Shiv, "Sinister Strike": rogue.SinisterStrike,
 	} {
 		metrics, cost := &builder.SpellMetrics[target.UnitIndex], builder.Cost.GetCurrentCost()
 		avoided := func() int32 { return metrics.Misses + metrics.Dodges + metrics.Parries }
