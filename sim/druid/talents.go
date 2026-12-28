@@ -214,7 +214,7 @@ func (druid *Druid) applyNaturesGrace() {
 	druid.MakeProcTriggerAura(core.ProcTrigger{
 		Name:               "Nature's Grace Trigger",
 		Callback:           core.CallbackOnSpellHitDealt,
-		ClassSpellMask:     DruidSpellWrath | DruidSpellStarfire,
+		ClassSpellMask:     DruidSpellWrath | DruidSpellStarfire | DruidSpellMoonfire,
 		Outcome:            core.OutcomeCrit,
 		TriggerImmediately: true,
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
