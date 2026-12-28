@@ -156,3 +156,26 @@ func TestDamageTakenByStance(t *testing.T) {
 		}
 	}
 }
+
+// Improved Defensive Stance takes 6% off the damage of spells in Defensive Stance alone.
+func TestImprovedDefensiveStance(t *testing.T) {
+	sim, war := newTankFight("--000000000000000003")
+	for _, tc := range []struct {
+		stance *core.Spell
+		want   float64
+	}{
+		{war.DefensiveStance, 0.94},
+		{war.BattleStance, 1},
+		{war.DefensiveStance, 0.94},
+	} {
+		tc.stance.RelatedSelfBuff.Activate(sim)
+		for school := stats.SchoolIndexArcane; school <= stats.SchoolIndexShadow; school++ {
+			if got := war.PseudoStats.SchoolDamageTakenMultiplier[school]; !core.WithinToleranceFloat64(tc.want, got, 1e-9) {
+				t.Errorf("%s: takes %.3f times the damage of school %d, want %.3f", tc.stance.RelatedSelfBuff.Label, got, school, tc.want)
+			}
+		}
+		if got := war.PseudoStats.SchoolDamageTakenMultiplier[stats.SchoolIndexPhysical]; got != 1 {
+			t.Errorf("%s: takes %.3f times physical damage, want 1", tc.stance.RelatedSelfBuff.Label, got)
+		}
+	}
+}
