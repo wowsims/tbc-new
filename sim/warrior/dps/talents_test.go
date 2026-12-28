@@ -87,3 +87,27 @@ func TestUnbridledWrathAfterSwap(t *testing.T) {
 		}
 	}
 }
+
+// Two-Handed Weapon Specialization raises all physical damage done with a two-hander in hand, white hits and bleeds too.
+func TestTwoHandedWeaponSpecialization(t *testing.T) {
+	const sword, twoHandedSword = 28749, 28429
+	sim, warrior := newTalentsFight("00000000350000000001", twoHandedSword, sword)
+	spells := map[string]*core.Spell{
+		"white hit": warrior.AutoAttacks.MHAuto(), "Mortal Strike": warrior.MortalStrike, "Rend": warrior.Rend,
+		"Deep Wounds": warrior.DeepWounds, "Whirlwind": warrior.GetSpell(core.ActionID{SpellID: 1680, Tag: 1}),
+	}
+	for _, tc := range []struct {
+		set  proto.APLActionItemSwap_SwapSet
+		want float64
+	}{
+		{proto.APLActionItemSwap_Main, 1.05},
+		{proto.APLActionItemSwap_Swap1, 1},
+	} {
+		warrior.ItemSwap.SwapItems(sim, tc.set, false)
+		for name, spell := range spells {
+			if got := spell.DamageMultiplier * spell.DamageMultiplierAdditive; !core.WithinToleranceFloat64(tc.want, got, 1e-9) {
+				t.Errorf("%s: %s does %.3f times its damage, want %.3f", tc.set, name, got, tc.want)
+			}
+		}
+	}
+}

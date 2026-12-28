@@ -215,7 +215,6 @@ func (war *Warrior) registerTwoHandedWeaponSpecialization() {
 	}
 
 	weaponMod := war.AddDynamicMod(core.SpellModConfig{
-		ClassMask:  SpellMaskDirectDamageSpells,
 		School:     core.SpellSchoolPhysical,
 		Kind:       core.SpellMod_DamageDone_Pct,
 		FloatValue: spellData.TwoHandedWeaponSpecialization.Effect(shared.A_MOD_DAMAGE_PERCENT_DONE, 1).FractionAt(war.Talents.TwoHandedWeaponSpecialization),
