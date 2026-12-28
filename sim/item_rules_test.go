@@ -579,3 +579,32 @@ func TestLibramsOfFortitude(t *testing.T) {
 		}
 	}
 }
+
+// Ardent Defender goes by the health at the hit: after a heal above 35% the next hit is a full one. It comes before the block.
+func TestArdentDefenderAfterAHeal(t *testing.T) {
+	const blockValue = 100
+	player := paladinPlayer()
+	player.TalentsString = "-0530513050000142521551-05"
+	sim, character := newGearFight(player, nil, nil)
+	swing := sim.Encounter.ActiveTargetUnits[0].AutoAttacks.MHAuto()
+	hit := func(healthPercent, blocked float64) float64 {
+		character.RemoveHealth(sim, character.CurrentHealth()-healthPercent*character.MaxHealth())
+		return swing.CalcDamage(sim, &character.Unit, 1000, func(_ *core.Simulation, result *core.SpellResult, _ *core.AttackTable) {
+			result.Outcome = core.OutcomeBlock
+			result.Damage -= blocked
+		}).Damage
+	}
+	full, low, lowBlocked := hit(0.9, 0), hit(0.3, 0), hit(0.3, blockValue)
+	character.OnSpellHitTaken(sim, swing, &core.SpellResult{Target: &character.Unit, Outcome: core.OutcomeHit, Damage: 1})
+	passTime(sim, core.SpellBatchWindow+time.Millisecond)
+	if math.Abs(low-full*0.7) > 1e-6 {
+		t.Errorf("a hit of %.1f deals %.1f at 30%% health, want %.1f", full, low, full*0.7)
+	}
+	if want := full*0.7 - blockValue; math.Abs(lowBlocked-want) > 1e-6 {
+		t.Errorf("blocked for %d it deals %.1f, want %.1f", blockValue, lowBlocked, want)
+	}
+	character.GainHealth(sim, character.MaxHealth(), character.NewHealthMetrics(core.ActionID{SpellID: 1}))
+	if healed := hit(0.9, 0); math.Abs(healed-full) > 1e-6 {
+		t.Errorf("a hit after a heal deals %.1f, want %.1f", healed, full)
+	}
+}
