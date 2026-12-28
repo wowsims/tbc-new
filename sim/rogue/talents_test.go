@@ -110,6 +110,21 @@ func TestGladiatorsVestmentsEnergy(t *testing.T) {
 	}
 }
 
+// Five pieces of Nightslayer Armor give 10 more energy, four do not.
+func TestNightslayerArmorEnergy(t *testing.T) {
+	gear := map[proto.ItemSlot]int32{
+		proto.ItemSlot_ItemSlotChest: 16820, proto.ItemSlot_ItemSlotHead: 16821,
+		proto.ItemSlot_ItemSlotLegs: 16822, proto.ItemSlot_ItemSlotShoulder: 16823,
+	}
+	if _, rogue := newTalentsFight("", gear, nil); rogue.MaximumEnergy() != 100 {
+		t.Errorf("four pieces: %.0f energy, want 100", rogue.MaximumEnergy())
+	}
+	gear[proto.ItemSlot_ItemSlotFeet] = 16824
+	if _, rogue := newTalentsFight("", gear, nil); rogue.MaximumEnergy() != 110 {
+		t.Errorf("five pieces: %.0f energy, want 110", rogue.MaximumEnergy())
+	}
+}
+
 // The weapon specializations follow the weapon in hand through a swap.
 func TestWeaponSpecializationsAfterSwap(t *testing.T) {
 	const mace, sword = 28438, 28749

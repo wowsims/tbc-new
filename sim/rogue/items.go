@@ -20,6 +20,17 @@ var PVPSet = core.NewItemSet(core.ItemSet{
 	},
 })
 
+var NightslayerArmor = core.NewItemSet(core.ItemSet{
+	Name: "Nightslayer Armor",
+	ID:   204,
+	Bonuses: map[int32]core.ApplySetBonus{
+		// 3 pieces (30 seconds off Vanish) and 8 pieces (a heal on Vanish) are not implemented.
+		5: func(agent core.Agent, setBonusAura *core.Aura) {
+			// Increases your maximum Energy by 10. Implemented in rogue.go.
+		},
+	},
+})
+
 var Dungeon3 = core.NewItemSet(core.ItemSet{
 	Name: "Assassination Armor",
 	ID:   620,
