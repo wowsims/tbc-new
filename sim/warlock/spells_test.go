@@ -2,6 +2,7 @@ package warlock
 
 import (
 	"testing"
+	"time"
 
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
@@ -49,5 +50,13 @@ func TestSearingPainAndShadowburnFields(t *testing.T) {
 	}
 	if warlock.Shadowburn == nil || warlock.Shadowburn.SpellID != shadowBurnRank.SpellID {
 		t.Errorf("Shadowburn holds %v", warlock.Shadowburn)
+	}
+}
+
+func TestBaneShortensSoulFireOnce(t *testing.T) {
+	// Bane is the 3rd Destruction talent.
+	_, warlock := newTestWarlock("--005", proto.WarlockOptions_NoSummon)
+	if got, want := warlock.Soulfire.DefaultCast.CastTime, 4*time.Second; got != want {
+		t.Errorf("Soul Fire casts for %s with 5/5 Bane, want %s", got, want)
 	}
 }

@@ -1,8 +1,6 @@
 package warlock
 
 import (
-	"time"
-
 	"github.com/wowsims/tbc/sim/core"
 )
 
@@ -23,7 +21,7 @@ func (warlock *Warlock) registerSoulfire() {
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
 				GCD:      soulfireRank.GCD,
-				CastTime: soulfireRank.CastTime - time.Duration(400*warlock.Talents.Bane),
+				CastTime: soulfireRank.CastTime,
 			},
 			CD: core.Cooldown{
 				Timer:    warlock.NewTimer(),
