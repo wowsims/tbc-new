@@ -8,6 +8,7 @@ import (
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/simsignals"
+	"github.com/wowsims/tbc/sim/core/stats"
 )
 
 // A rogue at the start of a long fight, who only swings, with the given items.
@@ -42,6 +43,16 @@ func TestElusivenessShortensVanish(t *testing.T) {
 		if got := rogue.Vanish.CD.Duration; got != want {
 			t.Errorf("rank %d: Vanish has a cooldown of %s, want %s", rank, got, want)
 		}
+	}
+}
+
+// A rogue dodges 1% more for every 20 agility.
+func TestAgilityGivesDodge(t *testing.T) {
+	sim, rogue := newTalentsFight("", nil, nil)
+	before := rogue.GetStat(stats.DodgeRating)
+	rogue.AddStatsDynamic(sim, stats.Stats{stats.Agility: 100})
+	if got := (rogue.GetStat(stats.DodgeRating) - before) / core.DodgeRatingPerDodgePercent; !core.WithinToleranceFloat64(5, got, 1e-9) {
+		t.Errorf("100 agility give %.2f%% dodge, want 5%%", got)
 	}
 }
 
