@@ -41,6 +41,10 @@ func (war *Warrior) registerThunderClap() {
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1.75,
 
+		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
+			return war.StanceMatches(BattleStance | DefensiveStance)
+		},
+
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			results := spell.CalcCleaveDamage(sim, target, 4, thunderClapBaseDamage, spell.OutcomeMagicHitAndCrit)
 			war.CastNormalizedSweepingStrikesAttack(results, sim)
