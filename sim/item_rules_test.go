@@ -360,3 +360,24 @@ func TestMetaGemStatsCountOnce(t *testing.T) {
 		}
 	}
 }
+
+func hunterPlayer() *proto.Player {
+	return &proto.Player{
+		Class: proto.Class_ClassHunter, Race: proto.Race_RaceOrc,
+		Spec: &proto.Player_Hunter{Hunter: &proto.Hunter{Options: &proto.Hunter_Options{ClassOptions: &proto.HunterOptions{PetType: proto.HunterOptions_Ravager, PetUptime: 1}}}},
+	}
+}
+
+// Mongoose speeds melee swings alone.
+func TestMongooseLeavesRangedSwings(t *testing.T) {
+	const mongoose, bow = 2673, 28504
+	sim, character := newGearFight(hunterPlayer(), slotItems{mainHandSlot: {Id: dragonmaw, Enchant: mongoose}, rangedSlot: {Id: bow}}, nil)
+	melee, ranged := character.TotalMeleeHasteMultiplier(), character.TotalRangedHasteMultiplier()
+	character.GetAura("Lightning Speed (MH)").Activate(sim)
+	if got := character.TotalRangedHasteMultiplier() / ranged; got != 1 {
+		t.Errorf("shots are %v times as fast, want 1", got)
+	}
+	if got := character.TotalMeleeHasteMultiplier() / melee; math.Abs(got-1.02) > 1e-9 {
+		t.Errorf("swings are %v times as fast, want 1.02", got)
+	}
+}
