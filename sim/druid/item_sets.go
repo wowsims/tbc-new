@@ -181,9 +181,9 @@ var ItemSetNordrassilRegalia = core.NewItemSet(core.ItemSet{
 			}
 
 			t5DotBonusDummyAuras := druid.NewEnemyAuraArray(func(target *core.Unit) *core.Aura {
-				return target.GetOrRegisterAura(core.Aura{
+				return target.RegisterAura(core.Aura{
 					ActionID: core.ActionID{SpellID: 37327},
-					Label:    "Item - Druid T5 Balance 2P Bonus",
+					Label:    "Item - Druid T5 Balance 4P Bonus - " + druid.Label,
 					Duration: core.NeverExpires,
 					OnGain: func(aura *core.Aura, sim *core.Simulation) {
 						druid.AttackTables[aura.Unit.UnitIndex].DamageDoneByCasterMultiplier = bonusStarfireDmgT5
