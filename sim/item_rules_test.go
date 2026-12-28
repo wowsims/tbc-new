@@ -182,3 +182,35 @@ func TestDruidItemProcsNeedALandedHit(t *testing.T) {
 		}
 	}
 }
+
+func paladinPlayer() *proto.Player {
+	return &proto.Player{
+		Class: proto.Class_ClassPaladin, Race: proto.Race_RaceBloodElf, TalentsString: "-0530513050000142521051-052050003003",
+		Spec: &proto.Player_ProtectionPaladin{ProtectionPaladin: &proto.ProtectionPaladin{Options: &proto.ProtectionPaladin_Options{ClassOptions: &proto.PaladinOptions{}}}},
+	}
+}
+
+// Seal of Blood's hits, which are procs, grant the mana of two pieces of Lightbringer Battlegear.
+func TestLightbringerBattlegearHearsSealOfBlood(t *testing.T) {
+	const sealOfBlood = 31893
+	player := paladinPlayer()
+	player.Spec = &proto.Player_RetributionPaladin{RetributionPaladin: &proto.RetributionPaladin{Options: &proto.RetributionPaladin_Options{ClassOptions: &proto.PaladinOptions{}}}}
+	sim, character := newGearFight(player, slotItems{
+		proto.ItemSlot_ItemSlotHead: {Id: 30989}, proto.ItemSlot_ItemSlotChest: {Id: 30990}, mainHandSlot: {Id: dragonmaw},
+	}, nil)
+	character.AutoAttacks.CancelAutoSwing(sim)
+	character.SpendMana(sim, character.CurrentMana(), character.NewManaMetrics(core.ActionID{SpellID: 1}))
+	gains := 0
+	for range 1000 {
+		before := character.CurrentMana()
+		character.OnSpellHitDealt(sim, character.GetSpell(core.ActionID{SpellID: sealOfBlood}), &core.SpellResult{Target: character.CurrentTarget, Outcome: core.OutcomeHit, Damage: 100})
+		passTime(sim, core.SpellBatchWindow+time.Millisecond)
+		if character.CurrentMana() > before {
+			gains++
+		}
+		character.SpendMana(sim, character.CurrentMana(), character.NewManaMetrics(core.ActionID{SpellID: 1}))
+	}
+	if gains < 120 || gains > 280 {
+		t.Errorf("%d of 1,000 hits grant mana, want about 200", gains)
+	}
+}
