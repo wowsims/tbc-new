@@ -381,3 +381,21 @@ func TestMongooseLeavesRangedSwings(t *testing.T) {
 		t.Errorf("swings are %v times as fast, want 1.02", got)
 	}
 }
+
+// Eye of the Dead's bonus ends after five spells.
+func TestEyeOfTheDeadLastsFiveSpells(t *testing.T) {
+	const eyeOfTheDead, arcaneBlast = 23047, 30451
+	sim, character := newGearFight(magePlayer(), slotItems{proto.ItemSlot_ItemSlotTrinket1: {Id: eyeOfTheDead}}, nil)
+	before := character.GetStat(stats.SpellDamage)
+	character.GetSpell(core.ActionID{ItemID: eyeOfTheDead}).Cast(sim, character.CurrentTarget)
+	for spells := 1; spells <= 5; spells++ {
+		if got := character.GetStat(stats.SpellDamage) - before; got != 150 {
+			t.Errorf("spell %d starts with %v bonus spell damage, want 150", spells, got)
+		}
+		character.OnSpellHitDealt(sim, character.GetSpell(core.ActionID{SpellID: arcaneBlast}), &core.SpellResult{Target: character.CurrentTarget, Outcome: core.OutcomeHit, Damage: 100})
+		passTime(sim, time.Second)
+	}
+	if got := character.GetStat(stats.SpellDamage) - before; got != 0 {
+		t.Errorf("%v bonus spell damage stay after five spells", got)
+	}
+}

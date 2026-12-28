@@ -63,6 +63,42 @@ func init() {
 	shared.NewSimpleStatActive(35700) // Figurine - Crimson Serpent - https://www.wowhead.com/tbc/spell=46783
 	shared.NewSimpleStatActive(35702) // Figurine - Shadowsong Panther - https://www.wowhead.com/tbc/spell=46784
 
+	// Eye of the Dead
+	// Use: Increases healing done by the next 5 spells by up to 450 and damage done by up to 150 for 30 sec. (2 Min Cooldown)
+	core.NewItemEffect(23047, func(agent core.Agent) {
+		character := agent.GetCharacter()
+
+		aura := core.RegisterTemporaryStatsOnUseCD(
+			character,
+			"The Eye of the Dead",
+			stats.Stats{stats.HealingPower: 450, stats.SpellDamage: 150},
+			time.Second*30,
+			core.SpellConfig{
+				ActionID: core.ActionID{ItemID: 23047},
+				Cast: core.CastConfig{
+					CD: core.Cooldown{
+						Timer:    character.NewTimer(),
+						Duration: time.Minute * 2,
+					},
+				},
+			},
+		)
+		aura.MaxStacks = 5
+		aura.ApplyOnGain(func(aura *core.Aura, sim *core.Simulation) {
+			aura.SetStacks(sim, aura.MaxStacks)
+		}).AttachProcTrigger(core.ProcTrigger{
+			Name:             "The Eye of the Dead - Spend",
+			CanProcFromProcs: true, // 28780 carries the bit.
+			ProcMask:         core.ProcMaskSpellDamage | core.ProcMaskSpellHealing,
+			ICD:              time.Millisecond * 750,
+			Callback: core.CallbackOnSpellHitDealt | core.CallbackOnPeriodicDamageDealt |
+				core.CallbackOnHealDealt | core.CallbackOnPeriodicHealDealt,
+			Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
+				aura.RemoveStack(sim)
+			},
+		})
+	})
+
 	// Jom Gabbar
 	// Use: Increases attack power by 65 and an additional 65 every 2 sec. Lasts 20 sec. (2 Min Cooldown)
 	core.NewItemEffect(23570, func(agent core.Agent) {
