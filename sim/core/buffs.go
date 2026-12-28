@@ -1437,8 +1437,8 @@ func DampenMagicAura(char *Character, improved bool) *Aura {
 		baseMod *= 1.50
 	}
 	return char.GetOrRegisterAura(Aura{
-		Label:    "Amplify Magic",
-		ActionID: ActionID{SpellID: 33946},
+		Label:    "Dampen Magic",
+		ActionID: ActionID{SpellID: 33944},
 		Duration: time.Minute * 10,
 
 		OnGain: func(aura *Aura, sim *Simulation) {

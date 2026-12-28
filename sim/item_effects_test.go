@@ -1,0 +1,172 @@
+//go:build with_db
+
+package sim
+
+import (
+	"testing"
+	"time"
+
+	"github.com/wowsims/tbc/sim/common/shared"
+	"github.com/wowsims/tbc/sim/core"
+	"github.com/wowsims/tbc/sim/core/proto"
+	"github.com/wowsims/tbc/sim/core/simsignals"
+)
+
+type slotItems map[proto.ItemSlot]*proto.ItemSpec
+
+const mainHandSlot, offHandSlot, rangedSlot = proto.ItemSlot_ItemSlotMainHand, proto.ItemSlot_ItemSlotOffHand, proto.ItemSlot_ItemSlotRanged
+
+// A fight at its start, with the given items worn and the others in the swap set.
+func newGearFight(player *proto.Player, gear, swap slotItems) (*core.Simulation, *core.Character) {
+	specs := func(items slotItems) []*proto.ItemSpec {
+		specs := make([]*proto.ItemSpec, rangedSlot+1)
+		for i := range specs {
+			specs[i] = &proto.ItemSpec{}
+			if item := items[proto.ItemSlot(i)]; item != nil {
+				specs[i] = item
+			}
+		}
+		return specs
+	}
+	player.Equipment = &proto.EquipmentSpec{Items: specs(gear)}
+	player.EnableItemSwap, player.ItemSwap = swap != nil, &proto.ItemSwap{Items: specs(swap)}
+	player.Rotation = &proto.APLRotation{Type: proto.APLRotation_TypeAPL}
+
+	sim := core.NewSim(&proto.RaidSimRequest{
+		Raid:       core.SinglePlayerRaidProto(player, nil, nil, nil),
+		Encounter:  &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.NewDefaultTarget()}},
+		SimOptions: &proto.SimOptions{Iterations: 1},
+	}, simsignals.CreateSignals())
+	sim.Reset()
+	sim.PrePull()
+	sim.Step()
+	return sim, sim.Raid.Parties[0].Players[0].GetCharacter()
+}
+
+func warriorPlayer() *proto.Player {
+	return &proto.Player{
+		Class: proto.Class_ClassWarrior, Race: proto.Race_RaceOrc,
+		Spec: &proto.Player_DpsWarrior{DpsWarrior: &proto.DpsWarrior{Options: &proto.DpsWarrior_Options{ClassOptions: &proto.WarriorOptions{}}}},
+	}
+}
+
+// Commendation of Kael'thas raises dodge when a melee hit leaves its wearer below 35% health. Hits before that one do
+// not start its cooldown.
+func TestCommendationOfKaelthas(t *testing.T) {
+	sim, character := newGearFight(warriorPlayer(), slotItems{proto.ItemSlot_ItemSlotTrinket1: {Id: 34473}}, nil)
+	buff := character.GetAura("Evasive Maneuvers")
+	swing := sim.Encounter.ActiveTargetUnits[0].AutoAttacks.MHAuto()
+
+	hitTo := func(healthPercent float64) {
+		damage := character.CurrentHealth() - healthPercent*character.MaxHealth()
+		character.OnSpellHitTaken(sim, swing, &core.SpellResult{Target: &character.Unit, Outcome: core.OutcomeHit, Damage: damage})
+	}
+	for _, step := range []struct {
+		healthPercent float64
+		want          bool
+	}{{0.9, false}, {0.4, false}, {0.3, true}} {
+		hitTo(step.healthPercent)
+		if buff.IsActive() != step.want {
+			t.Errorf("after a hit to %v%% health the buff is active: %v, want %v", step.healthPercent*100, buff.IsActive(), step.want)
+		}
+	}
+	buff.Deactivate(sim)
+	sim.CurrentTime += time.Second * 29
+	if hitTo(0.2); buff.IsActive() {
+		t.Error("the buff procs again within 30 seconds")
+	}
+	sim.CurrentTime += time.Second
+	if hitTo(0.1); !buff.IsActive() {
+		t.Error("the buff does not proc again after 30 seconds")
+	}
+}
+
+// A proc bound to certain weapons rolls on the hits of the hands that hold them after a swap, and on no others.
+func TestProcFollowsSwappedWeapons(t *testing.T) {
+	const slicer, handOfJustice, warglaiveMH, warglaiveOH, blinkstrike = 28295, 11815, 32837, 32838, 31332
+	item := func(id int32) *proto.ItemSpec { return &proto.ItemSpec{Id: id} }
+
+	for _, tc := range []struct {
+		name, aura       string
+		trinket          int32
+		mainHand         int32
+		offHand          int32
+		procsMH, procsOH bool
+	}{
+		{"Hand of Justice", "Hand Of Justice", handOfJustice, slicer, slicer, true, true},
+		{"Twin Blades of Azzinoth", "The Twin Blades of Azzinoth 2P", 0, warglaiveMH, warglaiveOH, true, true},
+		{"Blinkstrike in the main hand", "Blinkstrike", 0, blinkstrike, dragonmaw, true, false},
+		{"Blinkstrike in the off hand", "Blinkstrike", 0, dragonmaw, blinkstrike, false, true},
+	} {
+		weapons := slotItems{mainHandSlot: item(tc.mainHand), offHandSlot: item(tc.offHand)}
+		maces := slotItems{mainHandSlot: item(dragonmaw), offHandSlot: item(dragonmaw)}
+		for _, wornFirst := range []bool{false, true} {
+			name := tc.name + ", swapped in"
+			gear, swap := maces, weapons
+			if wornFirst {
+				name = tc.name + ", swapped out"
+				gear, swap = weapons, maces
+			}
+			t.Run(name, func(t *testing.T) {
+				worn := slotItems{mainHandSlot: gear[mainHandSlot], offHandSlot: gear[offHandSlot]}
+				if tc.trinket != 0 {
+					worn[proto.ItemSlot_ItemSlotTrinket1] = item(tc.trinket)
+				}
+				sim, character := newGearFight(warriorPlayer(), worn, swap)
+				aura := character.GetAura(tc.aura)
+
+				check := func(when string, held bool) {
+					t.Helper()
+					if !held && tc.trinket != 0 {
+						return // The trinket stays on, and whether its proc needs a sword is open.
+					}
+					for hand, want := range map[core.ProcMask]bool{core.ProcMaskMeleeMHAuto: tc.procsMH, core.ProcMaskMeleeOHAuto: tc.procsOH} {
+						if got := aura.IsActive() && aura.Dpm.Chance(hand, sim) > 0; got != (want && held) {
+							t.Errorf("%s: a hit with proc mask %d can proc: %v, want %v", when, hand, got, want && held)
+						}
+					}
+				}
+				check("before the swap", wornFirst)
+				character.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Swap1, false)
+				check("after the swap", !wornFirst)
+				character.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Main, false)
+				check("after the swap back", wornFirst)
+			})
+		}
+	}
+}
+
+// A ranged proc that cannot crit never crits.
+func TestRangedNoCritOutcome(t *testing.T) {
+	sim, character := newGearFight(&proto.Player{
+		Class: proto.Class_ClassHunter, Race: proto.Race_RaceOrc,
+		Spec: &proto.Player_Hunter{Hunter: &proto.Hunter{Options: &proto.Hunter_Options{ClassOptions: &proto.HunterOptions{}}}},
+	}, slotItems{rangedSlot: {Id: 28772}}, nil)
+	shot := character.AutoAttacks.RangedAuto()
+	shot.BonusCritPercent, shot.BonusHitPercent = 100, 100
+
+	outcome := shared.GetOutcome(shot, shared.OutcomeRangedNoCrit)
+	for range 100 {
+		if result := shot.CalcOutcome(sim, character.CurrentTarget, outcome); !result.Outcome.Matches(core.OutcomeHit) {
+			t.Fatalf("the shot's outcome is %s, want a hit", result.Outcome)
+		}
+	}
+}
+
+// The Moonfire bonus of the Idol of the Moon comes and goes with the idol.
+func TestIdolOfTheMoonSwap(t *testing.T) {
+	const idolOfTheMoon, idolOfTheAvenger = 23197, 31025
+	sim, character := newGearFight(&proto.Player{
+		Class: proto.Class_ClassDruid, Race: proto.Race_RaceTauren,
+		Spec: &proto.Player_BalanceDruid{BalanceDruid: &proto.BalanceDruid{Options: &proto.BalanceDruid_Options{ClassOptions: &proto.DruidOptions{}}}},
+	}, slotItems{rangedSlot: {Id: idolOfTheMoon}}, slotItems{rangedSlot: {Id: idolOfTheAvenger}})
+	aura := character.GetAura("Improved Moonfire")
+
+	if !aura.IsActive() {
+		t.Error("the worn idol gives no bonus")
+	}
+	character.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Swap1, false)
+	if aura.IsActive() {
+		t.Error("the idol still gives its bonus after it was swapped out")
+	}
+}

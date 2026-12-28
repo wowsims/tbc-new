@@ -585,7 +585,7 @@ func init() {
 		)
 
 		procAura := character.MakeProcTriggerAura(core.ProcTrigger{
-			Name:               "Evasive Maneuvers",
+			Name:               "Evasive Maneuvers Trigger",
 			ActionID:           core.ActionID{ItemID: 34473},
 			ProcMask:           core.ProcMaskMelee,
 			ICD:                time.Second * 30,
@@ -593,10 +593,11 @@ func init() {
 			TriggerImmediately: true,
 			Outcome:            core.OutcomeLanded,
 			Callback:           core.CallbackOnSpellHitTaken,
-			Handler: func(sim *core.Simulation, _ *core.Spell, result *core.SpellResult) {
-				if character.CurrentHealthPercent() < 0.35 {
-					aura.Activate(sim)
-				}
+			ExtraCondition: func(_ *core.Simulation, _ *core.Spell, _ *core.SpellResult) bool {
+				return character.CurrentHealthPercent() < 0.35
+			},
+			Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
+				aura.Activate(sim)
 			},
 		})
 

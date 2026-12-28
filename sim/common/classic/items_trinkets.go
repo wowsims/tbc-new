@@ -42,7 +42,7 @@ func init() {
 		})
 
 		character.RegisterItemSwapCallback(core.AllMeleeWeaponSlots(), func(sim *core.Simulation, slot proto.ItemSlot) {
-			dpm = extraAttackDPM()
+			*dpm = *extraAttackDPM()
 		})
 
 		character.ItemSwap.RegisterProc(11815, procTrigger)

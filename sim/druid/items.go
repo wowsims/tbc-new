@@ -73,7 +73,7 @@ func init() {
 			FloatValue: 33.0,
 		}))
 
-		character.ItemSwap.RegisterProc(32330, aura)
+		character.ItemSwap.RegisterProc(23197, aura)
 	})
 
 	// Ivory Idol of the Moongoddess
