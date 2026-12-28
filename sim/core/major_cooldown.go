@@ -433,7 +433,7 @@ func RegisterTemporaryStatsOnUseCD(character *Character, auraLabel string, tempS
 	aura := character.NewTemporaryStatsAura(auraLabel, config.ActionID, tempStats, duration)
 	cdType := aura.InferCDType()
 	if config.Cast.CD.Duration > 0 {
-		aura.Icd = &config.Cast.CD
+		aura.Aura.Icd = &config.Cast.CD
 	}
 
 	config.Flags |= SpellFlagNoOnCastComplete

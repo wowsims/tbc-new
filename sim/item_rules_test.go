@@ -726,3 +726,37 @@ func TestLibramOfZealSwappedInUnderTheSeal(t *testing.T) {
 		t.Error("a new cast of the seal does not start the bonus")
 	}
 }
+
+// Dragonmaw and Dragonstrike give one buff, which renews and does not stack.
+func TestSameBuffFromTwoWeapons(t *testing.T) {
+	const dragonstrike = 28439
+	sim, character := newGearFight(warriorPlayer(), slotItems{mainHandSlot: {Id: dragonmaw}, offHandSlot: {Id: dragonstrike}}, nil)
+	character.AutoAttacks.CancelAutoSwing(sim)
+	before := character.GetStat(stats.MeleeHasteRating)
+	for _, swing := range []*core.Spell{character.AutoAttacks.MHAuto(), character.AutoAttacks.OHAuto()} {
+		for range 1000 {
+			character.OnSpellHitDealt(sim, swing, &core.SpellResult{Target: character.CurrentTarget, Outcome: core.OutcomeHit, Damage: 1})
+		}
+	}
+	passTime(sim, core.SpellBatchWindow+time.Millisecond)
+	if got := character.GetStat(stats.MeleeHasteRating) - before; got != 212 {
+		t.Errorf("both weapons proc and give %v haste rating, want 212", got)
+	}
+}
+
+// Quagmirran's Eye and Scarab of the Infinite Cycle share a buff, and each keeps its own cooldown.
+func TestSharedBuffKeepsEachCooldown(t *testing.T) {
+	const quagmirransEye, scarabOfTheInfiniteCycle = 27683, 28190
+	_, character := newGearFight(magePlayer(), slotItems{
+		proto.ItemSlot_ItemSlotTrinket1: {Id: quagmirransEye}, proto.ItemSlot_ItemSlotTrinket2: {Id: scarabOfTheInfiniteCycle},
+	}, nil)
+	buffs := character.ItemProcBuffs
+	if len(buffs) != 2 || buffs[0].Aura != buffs[1].Aura {
+		t.Fatalf("%d proc buffs, want two of one aura", len(buffs))
+	}
+	for i, item := range []string{"Quagmirran's Eye", "Scarab of the Infinite Cycle"} {
+		if buffs[i].Icd != character.GetAura(item).Icd {
+			t.Errorf("%s: its buff has the cooldown of another item", item)
+		}
+	}
+}

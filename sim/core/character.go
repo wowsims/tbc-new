@@ -732,6 +732,9 @@ func (character *Character) GetPotionCD() *Timer {
 func (character *Character) AddStatProcBuff(effectID int32, procAura *StatBuffAura, isEnchant bool, eligibleSlots []proto.ItemSlot) {
 	hasEquippedCheck := Ternary(isEnchant, character.Equipment.containsEnchantInSlots, character.Equipment.containsItemInSlots)
 
+	if procAura.Icd == nil {
+		procAura.Icd = procAura.Aura.Icd
+	}
 	procAura.IsSwapped = !hasEquippedCheck(effectID, eligibleSlots)
 	character.ItemProcBuffs = append(character.ItemProcBuffs, procAura)
 
