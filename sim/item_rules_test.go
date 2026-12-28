@@ -9,6 +9,7 @@ import (
 
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
+	"github.com/wowsims/tbc/sim/core/simsignals"
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
@@ -606,5 +607,22 @@ func TestArdentDefenderAfterAHeal(t *testing.T) {
 	character.GainHealth(sim, character.MaxHealth(), character.NewHealthMetrics(core.ActionID{SpellID: 1}))
 	if healed := hit(0.9, 0); math.Abs(healed-full) > 1e-6 {
 		t.Errorf("a hit after a heal deals %.1f, want %.1f", healed, full)
+	}
+}
+
+// Concentration Aura ignores 35% of the pushbacks, 50% with the talent.
+func TestConcentrationAura(t *testing.T) {
+	for improved, want := range map[proto.TristateEffect]float64{proto.TristateEffect_TristateEffectRegular: 0.65, proto.TristateEffect_TristateEffectImproved: 0.5} {
+		player := magePlayer()
+		player.Equipment = &proto.EquipmentSpec{}
+		sim := core.NewSim(&proto.RaidSimRequest{
+			Raid:       core.SinglePlayerRaidProto(player, &proto.PartyBuffs{ConcentrationAura: improved}, nil, nil),
+			Encounter:  &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.NewDefaultTarget()}},
+			SimOptions: &proto.SimOptions{Iterations: 1},
+		}, simsignals.CreateSignals())
+		sim.Reset()
+		if got := sim.Raid.Parties[0].Players[0].GetCharacter().PseudoStats.PushbackChance; math.Abs(got-want) > 1e-9 {
+			t.Errorf("%s: the chance of a pushback is %.2f, want %.2f", improved, got, want)
+		}
 	}
 }

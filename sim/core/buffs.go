@@ -900,7 +900,7 @@ func RetributionAuraBuff(char *Character, isPlayer bool, impRetributionAuraRank 
 func ConcentrationAura(char *Character, isPlayer bool, impConcentrationAuraRank int32) *Aura {
 	actionID := ActionID{SpellID: 19746}.WithTag(TernaryInt32(isPlayer, 0, -1))
 
-	pushbackReduction := -0.3
+	pushbackReduction := -0.35
 	if impConcentrationAuraRank > 0 {
 		pushbackReduction -= 0.05 * float64(impConcentrationAuraRank)
 	}
