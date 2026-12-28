@@ -8,6 +8,7 @@ import (
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/simsignals"
+	googleProto "google.golang.org/protobuf/proto"
 )
 
 // A warrior at the start of a long fight, who only swings, with a weapon in hand and another in the swap set.
@@ -108,6 +109,55 @@ func TestTwoHandedWeaponSpecialization(t *testing.T) {
 			if got := spell.DamageMultiplier * spell.DamageMultiplierAdditive; !core.WithinToleranceFloat64(tc.want, got, 1e-9) {
 				t.Errorf("%s: %s does %.3f times its damage, want %.3f", tc.set, name, got, tc.want)
 			}
+		}
+	}
+}
+
+// Improved Charge adds 3 rage a rank to the 15 of Charge, four pieces of Bold Armor add 5, in every iteration.
+func TestChargeRage(t *testing.T) {
+	const charge = 11578
+	boldArmor := map[proto.ItemSlot]int32{
+		proto.ItemSlot_ItemSlotHead: 28350, proto.ItemSlot_ItemSlotShoulder: 27803, proto.ItemSlot_ItemSlotChest: 28205, proto.ItemSlot_ItemSlotHands: 27475,
+	}
+	options := googleProto.Clone(DefaultOptions.DpsWarrior).(*proto.DpsWarrior)
+	options.Options.ClassOptions.DefaultStance = proto.WarriorStance_WarriorStanceBattle
+
+	for _, tc := range []struct {
+		talents string
+		gear    map[proto.ItemSlot]int32
+		want    float64
+	}{
+		{"", nil, 15},
+		{"0001", nil, 18},
+		{"0002", nil, 21},
+		{"0002", boldArmor, 26},
+	} {
+		items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
+		for slot := range items {
+			items[slot] = &proto.ItemSpec{Id: tc.gear[proto.ItemSlot(slot)]}
+		}
+		result := core.RunRaidSim(&proto.RaidSimRequest{
+			Raid: core.SinglePlayerRaidProto(&proto.Player{
+				Class: proto.Class_ClassWarrior, Race: proto.Race_RaceOrc, Spec: &proto.Player_DpsWarrior{DpsWarrior: options}, TalentsString: tc.talents,
+				Equipment: &proto.EquipmentSpec{Items: items}, DistanceFromTarget: 20,
+				Rotation: core.APLRotationFromJsonString(`{"type": "TypeAPL", "prepullActions": [
+					{"action": {"castSpell": {"spellId": {"spellId": 11578}}}, "doAtValue": {"const": {"val": "-1s"}}}
+				]}`),
+			}, nil, nil, nil),
+			Encounter:  &proto.Encounter{Duration: 10, Targets: []*proto.Target{core.NewDefaultTarget()}},
+			SimOptions: &proto.SimOptions{Iterations: 3, RandomSeed: 101},
+		})
+		if result.Error != nil {
+			t.Fatal(result.Error.Message)
+		}
+		gain := 0.0
+		for _, resource := range result.RaidMetrics.Parties[0].Players[0].Resources {
+			if resource.Id.GetSpellId() == charge {
+				gain += resource.Gain / 3
+			}
+		}
+		if !core.WithinToleranceFloat64(tc.want, gain, 1e-6) {
+			t.Errorf("talents %q, %d pieces of Bold Armor: Charge gives %.1f rage, want %.1f", tc.talents, len(tc.gear), gain, tc.want)
 		}
 	}
 }

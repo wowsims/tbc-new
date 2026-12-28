@@ -91,7 +91,7 @@ func (war *Warrior) registerImprovedCharge() {
 		return
 	}
 
-	war.ChargeRageGain += 3.0 + float64(war.Talents.ImprovedCharge)
+	war.ChargeRageGain += spellData.ImprovedCharge.ValueAt(war.Talents.ImprovedCharge) / 10 // The game files count tenths of a rage.
 }
 
 func (war *Warrior) registerImprovedThunderClap() {

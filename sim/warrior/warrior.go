@@ -181,7 +181,6 @@ func (warrior *Warrior) Reset(_ *core.Simulation) {
 	warrior.curQueueAura = nil
 	warrior.curQueuedAutoSpell = nil
 
-	warrior.ChargeRageGain = 15
 	warrior.BerserkerRageRageGain = 0
 
 	switch warrior.DefaultStance {
