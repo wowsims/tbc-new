@@ -140,10 +140,12 @@ func (paladin *Paladin) registerLayOnHands(rankConfig shared.SpellData) {
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			// Drain all of the caster's mana
-			spell.Unit.AddMana(sim, -spell.Unit.CurrentMana(), manaMetrics)
+			spell.Unit.SpendMana(sim, spell.Unit.CurrentMana(), manaMetrics)
 
 			// Restore mana and health to the target
-			target.AddMana(sim, manaRestore, manaMetrics)
+			if target.HasManaBar() {
+				target.AddMana(sim, manaRestore, manaMetrics)
+			}
 			spell.CalcAndDealHealing(sim, target, spell.Unit.MaxHealth(), spell.OutcomeHealingCrit)
 		},
 	})
