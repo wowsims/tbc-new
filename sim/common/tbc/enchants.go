@@ -210,15 +210,29 @@ func init() {
 	})
 
 	// Scopes
-	core.NewEnchantEffect(2523, func(agent core.Agent) {
-		character := agent.GetCharacter()
-		character.AddStat(stats.RangedHitPercent, 30.0/core.PhysicalHitRatingPerHitPercent)
-	})
-
-	core.NewEnchantEffect(2724, func(agent core.Agent) {
-		character := agent.GetCharacter()
-		character.AddStat(stats.RangedCritPercent, 28.0/core.PhysicalCritRatingPerCritPercent)
-	})
+	for _, scope := range []struct {
+		effectID int32
+		label    string
+		stat     stats.Stat
+		percent  float64
+	}{
+		{2523, "Hit Rating Scope", stats.RangedHitPercent, 30.0 / core.PhysicalHitRatingPerHitPercent},
+		{2724, "Critical Strike Rating Scope", stats.RangedCritPercent, 28.0 / core.PhysicalCritRatingPerCritPercent},
+	} {
+		core.NewEnchantEffect(scope.effectID, func(agent core.Agent) {
+			character := agent.GetCharacter()
+			worn := character.Ranged().Enchant.EffectID == scope.effectID
+			aura := character.RegisterAura(core.Aura{
+				Label:      scope.label,
+				Duration:   core.NeverExpires,
+				BuildPhase: core.Ternary(worn, core.CharacterBuildPhaseGear, core.CharacterBuildPhaseNone),
+			}).AttachStatBuff(scope.stat, scope.percent)
+			if worn {
+				core.MakePermanent(aura)
+			}
+			character.ItemSwap.RegisterEnchantProc(scope.effectID, aura)
+		})
+	}
 
 	movementSpeedEnchants := []int32{
 		2939, // Enchant Boots - Cat's Swiftness

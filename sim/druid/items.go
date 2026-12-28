@@ -219,7 +219,7 @@ func init() {
 	// when shapeshifting into Bear form the Druid gains 5 rage.
 	core.NewItemEffect(8345, func(agent core.Agent) {
 		druid := agent.(DruidAgent).GetDruid()
-		core.MakePermanent(druid.RegisterAura(core.Aura{
+		aura := core.MakePermanent(druid.RegisterAura(core.Aura{
 			Label:    "Wolfshead Helm",
 			ActionID: core.ActionID{SpellID: 17768},
 			OnGain: func(_ *core.Aura, _ *core.Simulation) {
@@ -231,6 +231,7 @@ func init() {
 				druid.WolfsheadRageBonus -= 5
 			},
 		}))
+		druid.ItemSwap.RegisterProc(8345, aura)
 	})
 
 	// Idol of Ursoc (27744): Increases the damage dealt by Lacerate by 8 per tick per stack.

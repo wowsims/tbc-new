@@ -44,7 +44,10 @@ func init() {
 			ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
 				aura.Activate(sim)
 			},
+
+			RelatedSelfBuff: aura.Aura,
 		})
+		character.ItemSwap.RegisterActiveSpell(24125, spell)
 
 		character.AddMajorCooldown(core.MajorCooldown{
 			Spell:    spell,
@@ -148,6 +151,7 @@ func init() {
 				jomGabbarAura.Activate(sim)
 			},
 		})
+		character.ItemSwap.RegisterActiveSpell(23570, spell)
 
 		character.AddMajorCooldown(core.MajorCooldown{
 			Spell: spell,
@@ -751,7 +755,6 @@ func init() {
 
 		eligibleSlots := character.ItemSwap.EligibleSlotsForItem(28727)
 		character.AddStatProcBuff(35095, stackingAura, false, eligibleSlots)
-		character.ItemSwap.RegisterProc(28727, procAura)
 	})
 
 	// Shifting Naaru Sliver

@@ -176,7 +176,10 @@ func (swap *ItemSwap) registerProcInternal(config ItemSwapProcConfig) {
 		isItemSlotMatch := false
 
 		if isItemProc {
-			isItemSlotMatch = character.HasItemEquipped(config.ItemID, config.Slots)
+			isItemSlotMatch = character.HasItemEquipped(config.ItemID, config.Slots) ||
+				slices.ContainsFunc(config.Slots, func(slot proto.ItemSlot) bool {
+					return character.Equipment.containsGemInSlot(config.ItemID, slot)
+				})
 		} else if isEnchantEffectProc {
 			isItemSlotMatch = character.hasEnchantEquipped(config.EnchantId, config.Slots)
 		}
@@ -204,17 +207,30 @@ func (swap *ItemSwap) RegisterWeaponEnchantBuff(buffAura *Aura, enchantID int32)
 
 // Helper for handling Item On Use effects to set a 30s cd on the related spell.
 func (swap *ItemSwap) RegisterActive(itemID int32) {
+	swap.registerActive(itemID, func() *Spell { return swap.character.GetSpell(ActionID{ItemID: itemID}) })
+}
+
+// RegisterActiveSpell is RegisterActive for a use whose ActionID is its own spell, not the item.
+func (swap *ItemSwap) RegisterActiveSpell(itemID int32, spell *Spell) {
+	swap.registerActive(itemID, func() *Spell { return spell })
+}
+
+func (swap *ItemSwap) registerActive(itemID int32, use func() *Spell) {
 	slots := swap.EligibleSlotsForItem(itemID)
-	itemActionID := ActionID{ItemID: itemID}
 	character := swap.character
 
 	character.RegisterItemSwapCallback(slots, func(sim *Simulation, _ proto.ItemSlot) {
-		spell := character.GetSpell(itemActionID)
+		spell := use()
 		if spell == nil {
 			return
 		}
 
+		// The spell's ActionID is the item. An aura keyed by its own spell misses that lookup, so the
+		// spell's related self buff stands in.
 		aura := character.GetAuraByID(spell.ActionID)
+		if aura == nil {
+			aura = spell.RelatedSelfBuff
+		}
 		if aura.IsActive() {
 			aura.Deactivate(sim)
 		}

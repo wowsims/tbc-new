@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/wowsims/tbc/sim/core"
+	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
@@ -82,16 +83,25 @@ func init() {
 					return
 				}
 
-				spell.RelatedSelfBuff.ApplyOnGain(func(_ *core.Aura, sim *core.Simulation) {
+				// On each cast: one that renews the seal counts for a libram swapped in since the last.
+				applyEffects := spell.ApplyEffects
+				spell.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+					applyEffects(sim, target, spell)
 					if paladin.Ranged().ID == config.ItemID {
 						aura.Activate(sim)
 					}
-				}).ApplyOnExpire(func(_ *core.Aura, sim *core.Simulation) {
+				}
+				spell.RelatedSelfBuff.ApplyOnExpire(func(_ *core.Aura, sim *core.Simulation) {
 					aura.Deactivate(sim)
 				})
 			})
 
-			paladin.ItemSwap.RegisterProc(config.ItemID, aura)
+			// Only the seal starts it, so a swap to the libram must not.
+			paladin.RegisterItemSwapCallback([]proto.ItemSlot{proto.ItemSlot_ItemSlotRanged}, func(sim *core.Simulation, _ proto.ItemSlot) {
+				if paladin.Ranged().ID != config.ItemID {
+					aura.Deactivate(sim)
+				}
+			})
 		})
 	})
 

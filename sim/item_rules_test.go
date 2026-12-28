@@ -643,3 +643,86 @@ func TestStoneformIsNoDamageCooldown(t *testing.T) {
 		t.Errorf("%d casts of Stoneform at full health", casts)
 	}
 }
+
+// Effects of items in the swap set are off, and what only a use or a seal starts is off with the item worn, too.
+func TestSwapSetEffects(t *testing.T) {
+	trinket, head, shoulder := proto.ItemSlot_ItemSlotTrinket1, proto.ItemSlot_ItemSlotHead, proto.ItemSlot_ItemSlotShoulder
+	const bow = 28772
+	dawnstoneCrab, jomGabbar := core.ActionID{SpellID: 31039, ItemID: 24125}, core.ActionID{SpellID: 29602}
+	one := func(slot proto.ItemSlot, id int32) slotItems { return slotItems{slot: {Id: id}} }
+	isUp := func(label string) func(*core.Simulation, *core.Character) bool {
+		return func(_ *core.Simulation, character *core.Character) bool { return character.GetAura(label).IsActive() }
+	}
+	canUse := func(id core.ActionID) func(*core.Simulation, *core.Character) bool {
+		return func(sim *core.Simulation, character *core.Character) bool {
+			return character.GetSpell(id).CanCast(sim, character.CurrentTarget)
+		}
+	}
+	above := func(value func(*core.Character) float64, gear slotItems, class func() *proto.Player) func(*core.Simulation, *core.Character) bool {
+		_, base := newGearFight(class(), gear, gear)
+		return func(_ *core.Simulation, character *core.Character) bool { return value(character) > value(base)+1e-9 }
+	}
+	rangedStat := func(stat stats.Stat) func(*core.Character) float64 {
+		return func(character *core.Character) float64 { return character.GetStat(stat) }
+	}
+	petCrit := func(character *core.Character) float64 { return character.Pets[0].GetStat(stats.PhysicalCritPercent) }
+
+	for _, tc := range []struct {
+		name       string
+		class      func() *proto.Player
+		gear, swap slotItems
+		want       bool
+		got        func(*core.Simulation, *core.Character) bool
+	}{
+		{"Libram of Zeal worn, no seal", paladinPlayer, one(rangedSlot, 27983), one(rangedSlot, 33503), false, isUp("Libram of Zeal")},
+		{"Pendant of the Violet Eye worn, not used", magePlayer, one(trinket, 28727), one(trinket, 29370), false, isUp("Enlightenment Trigger")},
+		{"Dawnstone Crab worn", warriorPlayer, one(trinket, 24125), one(trinket, 28830), true, canUse(dawnstoneCrab)},
+		{"Dawnstone Crab in the swap set", warriorPlayer, one(trinket, 28830), one(trinket, 24125), false, canUse(dawnstoneCrab)},
+		{"Jom Gabbar worn", warriorPlayer, one(trinket, 23570), one(trinket, 28830), true, canUse(jomGabbar)},
+		{"Jom Gabbar in the swap set", warriorPlayer, one(trinket, 28830), one(trinket, 23570), false, canUse(jomGabbar)},
+		{"Wolfshead Helm worn", catPlayer, one(head, 8345), one(head, 29098), true, isUp("Wolfshead Helm")},
+		{"Wolfshead Helm in the swap set", catPlayer, one(head, 29098), one(head, 8345), false, isUp("Wolfshead Helm")},
+		{"Tome of Fiery Redemption worn", paladinPlayer, one(trinket, 30447), one(trinket, 28830), true, isUp("Tome of Fiery Redemption")},
+		{"Tome of Fiery Redemption in the swap set", paladinPlayer, one(trinket, 28830), one(trinket, 30447), false, isUp("Tome of Fiery Redemption")},
+		{"Beast-tamer's Shoulders worn", hunterPlayer, one(shoulder, 30892), one(shoulder, 29084), true, above(petCrit, one(shoulder, 29084), hunterPlayer)},
+		{"Beast-tamer's Shoulders in the swap set", hunterPlayer, one(shoulder, 29084), one(shoulder, 30892), false, above(petCrit, one(shoulder, 29084), hunterPlayer)},
+		{"hit scope worn", hunterPlayer, slotItems{rangedSlot: {Id: bow, Enchant: 2523}}, one(rangedSlot, bow), true, above(rangedStat(stats.RangedHitPercent), one(rangedSlot, bow), hunterPlayer)},
+		{"hit scope in the swap set", hunterPlayer, one(rangedSlot, bow), slotItems{rangedSlot: {Id: bow, Enchant: 2523}}, false, above(rangedStat(stats.RangedHitPercent), one(rangedSlot, bow), hunterPlayer)},
+		{"crit scope worn", hunterPlayer, slotItems{rangedSlot: {Id: bow, Enchant: 2724}}, one(rangedSlot, bow), true, above(rangedStat(stats.RangedCritPercent), one(rangedSlot, bow), hunterPlayer)},
+		{"crit scope in the swap set", hunterPlayer, one(rangedSlot, bow), slotItems{rangedSlot: {Id: bow, Enchant: 2724}}, false, above(rangedStat(stats.RangedCritPercent), one(rangedSlot, bow), hunterPlayer)},
+		{"run speed of a worn meta gem with a helm in the swap set", warriorPlayer, slotItems{head: {Id: 29021, Gems: []int32{25894}}}, one(head, 29021), true,
+			func(_ *core.Simulation, character *core.Character) bool {
+				return character.PseudoStats.MovementSpeedMultiplier > 1
+			}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			sim, character := newGearFight(tc.class(), tc.gear, tc.swap)
+			if got := tc.got(sim, character); got != tc.want {
+				t.Errorf("the effect is there: %v, want %v", got, tc.want)
+			}
+		})
+	}
+
+}
+
+// Libram of Zeal, swapped in while Seal of the Crusader is up, counts from the next cast of the seal.
+func TestLibramOfZealSwappedInUnderTheSeal(t *testing.T) {
+	const libramOfZeal, otherLibram, sealOfTheCrusader = 27983, 33503, 27158
+	sim, character := newGearFight(paladinPlayer(), slotItems{rangedSlot: {Id: otherLibram}}, slotItems{rangedSlot: {Id: libramOfZeal}})
+	bonus := character.GetAura("Libram of Zeal")
+	castSeal := func() {
+		if !character.GetSpell(core.ActionID{SpellID: sealOfTheCrusader}).Cast(sim, character.CurrentTarget) {
+			t.Fatal("the seal is not cast")
+		}
+		passTime(sim, time.Second*2)
+	}
+	castSeal()
+	character.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Swap1, false)
+	passTime(sim, time.Second*2)
+	if bonus.IsActive() {
+		t.Error("the swap alone starts the bonus")
+	}
+	if castSeal(); !bonus.IsActive() {
+		t.Error("a new cast of the seal does not start the bonus")
+	}
+}

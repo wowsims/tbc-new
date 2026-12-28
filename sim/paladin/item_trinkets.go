@@ -43,7 +43,7 @@ func init() {
 			stats.Stats{stats.SpellDamage: 290},
 			time.Second*15)
 
-		paladin.MakeProcTriggerAura(core.ProcTrigger{
+		aura := paladin.MakeProcTriggerAura(core.ProcTrigger{
 			Name:             "Tome of Fiery Redemption",
 			CanProcFromProcs: true, // 37197 carries the bit.
 			MetricsActionID:  core.ActionID{SpellID: 37197},
@@ -62,5 +62,7 @@ func init() {
 				procAura.Activate(sim)
 			},
 		})
+
+		paladin.ItemSwap.RegisterProc(30447, aura)
 	})
 }
