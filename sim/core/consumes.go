@@ -450,7 +450,8 @@ func makeConjuredActivationSpell(conjuredId int32, character *Character) MajorCo
 }
 
 func makeConjuredActivationSpellInternal(conjured Consumable, character *Character) MajorCooldown {
-	cooldownDuration := TernaryDuration(conjured.CooldownDuration > 0, conjured.CooldownDuration, time.Minute*2)
+	categoryCooldownDuration := TernaryDuration(conjured.CategoryCooldownDuration > 0, conjured.CategoryCooldownDuration, time.Minute*2)
+	cooldownDuration := TernaryDuration(conjured.CooldownDuration > 0, conjured.CooldownDuration, categoryCooldownDuration)
 
 	conjuredCast := CastConfig{
 		CD: Cooldown{
@@ -459,7 +460,7 @@ func makeConjuredActivationSpellInternal(conjured Consumable, character *Charact
 		},
 		SharedCD: Cooldown{
 			Timer:    character.GetOrInitSpellCategoryTimer(conjured.CategoryId),
-			Duration: time.Minute * 2,
+			Duration: categoryCooldownDuration,
 		},
 	}
 
