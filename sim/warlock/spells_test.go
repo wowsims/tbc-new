@@ -1,0 +1,42 @@
+package warlock
+
+import (
+	"testing"
+
+	"github.com/wowsims/tbc/sim/core"
+	"github.com/wowsims/tbc/sim/core/proto"
+	"github.com/wowsims/tbc/sim/core/simsignals"
+)
+
+func newTestWarlock(talents string, summon proto.WarlockOptions_Summon) (*core.Simulation, *Warlock) {
+	sim := core.NewSim(&proto.RaidSimRequest{
+		Raid: core.SinglePlayerRaidProto(&proto.Player{
+			Class:         proto.Class_ClassWarlock,
+			Race:          proto.Race_RaceOrc,
+			TalentsString: talents,
+			Equipment:     core.GetGearSet("../../ui/specs/warlock/dps/gear_sets", "preraid").GearSet,
+			Spec: &proto.Player_Warlock{Warlock: &proto.Warlock{
+				Options: &proto.Warlock_Options{ClassOptions: &proto.WarlockOptions{Summon: summon}},
+			}},
+			Rotation: &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
+		}, nil, nil, nil),
+		Encounter:  &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.NewDefaultTarget()}},
+		SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 101},
+	}, simsignals.CreateSignals())
+	sim.Reset()
+	return sim, sim.Raid.Parties[0].Players[0].(*Warlock)
+}
+
+func TestEmpoweredCorruptionWithoutImprovedCorruption(t *testing.T) {
+	coefficient := func(talents string) float64 {
+		_, warlock := newTestWarlock(talents, proto.WarlockOptions_NoSummon)
+		return warlock.Corruption.Dot(warlock.CurrentTarget).BonusCoefficient
+	}
+	// Empowered Corruption is the 12th Affliction talent. Its 12/24/36% are over all six ticks.
+	base := coefficient("")
+	for points, want := range map[string]float64{"1": 0.02, "2": 0.04, "3": 0.06} {
+		if got := coefficient("00000000000"+points) - base; !core.WithinToleranceFloat64(want, got, 0.0001) {
+			t.Errorf("%s points: tick coefficient +%0.4f, want +%0.2f", points, got, want)
+		}
+	}
+}
