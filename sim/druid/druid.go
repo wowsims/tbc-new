@@ -31,6 +31,7 @@ type Druid struct {
 	IdolLacerateBonus      float64 // Idol of Ursoc (27744): +8 per tick per stack
 	IdolMaulBonus          float64 // Idol of Brutality (23198): +50 flat to Maul
 	IdolSwipeBonus         float64 // Idol of Brutality (23198): +10 flat to Swipe
+	IdolWrathBonus         float64 // Idol of the Avenger (31025): +25 flat to Wrath
 
 	WolfsheadEnergyBonus float64 // Wolfshead Helm (8345): +20 energy on shift into Cat Form
 	WolfsheadRageBonus   float64 // Wolfshead Helm (8345): +5 rage on shift into Bear Form

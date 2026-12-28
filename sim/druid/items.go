@@ -120,16 +120,18 @@ func init() {
 	// Idol of the Avenger
 	core.NewItemEffect(31025, func(agent core.Agent) {
 		// Increases the damage dealt by Wrath by 25.
-		character := agent.GetCharacter()
-		aura := core.MakePermanent(character.RegisterAura(core.Aura{
+		druid := agent.(DruidAgent).GetDruid()
+		aura := core.MakePermanent(druid.RegisterAura(core.Aura{
 			Label: "Increased Wrath Damage",
-		}).AttachSpellMod(core.SpellModConfig{
-			ClassMask:  DruidSpellWrath,
-			Kind:       core.SpellMod_BaseDamage_Flat,
-			FloatValue: 25.0,
+			OnGain: func(_ *core.Aura, _ *core.Simulation) {
+				druid.IdolWrathBonus += 25
+			},
+			OnExpire: func(_ *core.Aura, _ *core.Simulation) {
+				druid.IdolWrathBonus -= 25
+			},
 		}))
 
-		character.ItemSwap.RegisterProc(31025, aura)
+		druid.ItemSwap.RegisterProc(31025, aura)
 	})
 
 	// Staff of Natural Fury

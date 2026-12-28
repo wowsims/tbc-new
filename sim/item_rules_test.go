@@ -9,6 +9,7 @@ import (
 
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
+	"github.com/wowsims/tbc/sim/core/stats"
 )
 
 // A conjured item shares its category's cooldown, and has it as its own where it states none.
@@ -303,5 +304,41 @@ func TestTrinketThreat(t *testing.T) {
 	got, want := reduction.SpellMetrics[character.CurrentTarget.UnitIndex].TotalThreat, -150*character.PseudoStats.ThreatMultiplier
 	if math.Abs(got-want) > 0.01 {
 		t.Errorf("Prism of Inner Calm: a melee crit and a hit change the threat by %.1f, want %.1f", got, want)
+	}
+}
+
+// The flat bonuses of Justicar Armor (15 on Holy Shield) and Idol of the Avenger (25 on Wrath) reach the damage whole.
+func TestFlatDamageBonusesAreNotScaled(t *testing.T) {
+	const holyShield, wrath, idolOfTheAvenger = 27179, 26985, 31025
+	armor := slotItems{
+		proto.ItemSlot_ItemSlotHead: {Id: 29068}, proto.ItemSlot_ItemSlotShoulder: {Id: 29070},
+		proto.ItemSlot_ItemSlotChest: {Id: 29066}, proto.ItemSlot_ItemSlotHands: {Id: 29067},
+	}
+	for _, tc := range []struct {
+		name  string
+		class func() *proto.Player
+		gear  slotItems
+		spell core.ActionID
+		bonus float64
+	}{
+		{"Justicar Armor", paladinPlayer, armor, core.ActionID{SpellID: holyShield, Tag: 2}, 15},
+		{"Idol of the Avenger", balancePlayer, slotItems{rangedSlot: {Id: idolOfTheAvenger}}, core.ActionID{SpellID: wrath}, 25},
+	} {
+		// The mean damage without crits, misses, resists and multipliers.
+		mean := func(gear slotItems) float64 {
+			sim, character := newGearFight(tc.class(), gear, nil)
+			spell := character.GetSpell(tc.spell)
+			spell.Flags |= core.SpellFlagIgnoreModifiers | core.SpellFlagIgnoreResists
+			spell.BonusHitPercent, spell.BonusCritPercent, spell.BonusSpellDamage = 100, -100, -character.GetStat(stats.SpellDamage)
+			for range 1000 {
+				spell.ApplyEffects(sim, character.CurrentTarget, spell)
+				passTime(sim, time.Millisecond*50)
+			}
+			metrics := spell.SpellMetrics[character.CurrentTarget.UnitIndex]
+			return metrics.TotalDamage / float64(metrics.Hits)
+		}
+		if got := mean(tc.gear) - mean(nil); math.Abs(got-tc.bonus) > 4 {
+			t.Errorf("%s adds %.1f damage, want %v", tc.name, got, tc.bonus)
+		}
 	}
 }
