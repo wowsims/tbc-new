@@ -20,6 +20,7 @@ type Paladin struct {
 	PreviousSeal      *core.Aura
 	PreviousJudgement *core.Spell
 	PreviousSealSpell *core.Spell
+	JudgedSealSpell   *core.Spell
 	CurrentSeal       *core.Aura
 	CurrentJudgement  *core.Spell
 	CurrentSealSpell  *core.Spell

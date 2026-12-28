@@ -716,11 +716,8 @@ func (paladin *Paladin) applySanctifiedJudgement() {
 		ProcChance:         procChance,
 		TriggerImmediately: true,
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			if paladin.PreviousSeal.IsActive() {
-				paladin.AddMana(sim, paladin.PreviousSealSpell.CurCast.Cost*.8, sancJudgementManaMetric)
-			} else {
-				paladin.AddMana(sim, paladin.CurrentSealSpell.CurCast.Cost*.8, sancJudgementManaMetric)
-			}
+			// A damaging judgement lands a batch window after the Judgement, when another seal can be up.
+			paladin.AddMana(sim, paladin.JudgedSealSpell.CurCast.Cost*.8, sancJudgementManaMetric)
 		},
 	})
 }

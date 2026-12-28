@@ -182,7 +182,7 @@ func (paladin *Paladin) applySeal(newSeal *core.Aura, sealSpell *core.Spell, jud
 	// Twisting only occurs when current seal is Command or Righteousness
 	if paladin.CurrentSeal.IsActive() {
 		if paladin.CurrentSeal.Tag == TwistTag {
-			paladin.PreviousSealSpell = sealSpell
+			paladin.PreviousSealSpell = paladin.CurrentSealSpell
 			paladin.PreviousSeal = paladin.CurrentSeal
 			paladin.PreviousJudgement = paladin.CurrentJudgement
 			pendingAction := core.NewDelayedAction(core.DelayedActionOptions{

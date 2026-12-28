@@ -47,9 +47,11 @@ func (paladin *Paladin) registerJudgement() {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			// The oldest seal is consumed, if active. This only matters for if the paladin judges during a twist.
 			if paladin.PreviousSeal.IsActive() {
+				paladin.JudgedSealSpell = paladin.PreviousSealSpell
 				paladin.PreviousJudgement.Cast(sim, target)
 				paladin.PreviousSeal.Deactivate(sim)
 			} else {
+				paladin.JudgedSealSpell = paladin.CurrentSealSpell
 				paladin.CurrentJudgement.Cast(sim, target)
 				paladin.CurrentSeal.Deactivate(sim)
 			}
