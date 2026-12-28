@@ -96,6 +96,20 @@ func TestAvoidedBuilderRefundsEnergy(t *testing.T) {
 	}
 }
 
+// Four pieces of Gladiator's Vestments give 10 more energy, three do not.
+func TestGladiatorsVestmentsEnergy(t *testing.T) {
+	gear := map[proto.ItemSlot]int32{
+		proto.ItemSlot_ItemSlotHead: 25830, proto.ItemSlot_ItemSlotChest: 25831, proto.ItemSlot_ItemSlotShoulder: 25832,
+	}
+	if _, rogue := newTalentsFight("", gear, nil); rogue.MaximumEnergy() != 100 {
+		t.Errorf("three pieces: %.0f energy, want 100", rogue.MaximumEnergy())
+	}
+	gear[proto.ItemSlot_ItemSlotLegs] = 25833
+	if _, rogue := newTalentsFight("", gear, nil); rogue.MaximumEnergy() != 110 {
+		t.Errorf("four pieces: %.0f energy, want 110", rogue.MaximumEnergy())
+	}
+}
+
 // The weapon specializations follow the weapon in hand through a swap.
 func TestWeaponSpecializationsAfterSwap(t *testing.T) {
 	const mace, sword = 28438, 28749
