@@ -1,0 +1,41 @@
+package mage
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/wowsims/tbc/sim/core"
+	"github.com/wowsims/tbc/sim/core/proto"
+	"github.com/wowsims/tbc/sim/core/simsignals"
+)
+
+func newTestMage(talents string) (*core.Simulation, *Mage) {
+	sim := core.NewSim(&proto.RaidSimRequest{
+		Raid: core.SinglePlayerRaidProto(&proto.Player{
+			Class: proto.Class_ClassMage, Race: proto.Race_RaceTroll,
+			Spec:          &proto.Player_Mage{Mage: &proto.Mage{Options: &proto.Mage_Options{ClassOptions: &proto.MageOptions{}}}},
+			TalentsString: talents,
+			Equipment:     &proto.EquipmentSpec{},
+			Rotation:      &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
+		}, nil, nil, nil),
+		Encounter:  &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.NewDefaultTarget()}},
+		SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 101},
+	}, simsignals.CreateSignals())
+	sim.Reset()
+	return sim, sim.Raid.Parties[0].Players[0].(MageAgent).GetMage()
+}
+
+// The place of a talent in its tree, counted from 1.
+func talent(place int, points string) string { return strings.Repeat("0", place-1) + points }
+
+func TestIcyVeinsCost(t *testing.T) {
+	sim, mage := newTestMage("--" + talent(9, "1"))
+	before := mage.CurrentMana()
+	if !mage.IcyVeins.Cast(sim, mage.CurrentTarget) {
+		t.Fatal("Icy Veins was not cast")
+	}
+	// The row's cost is 3% of base mana.
+	if got, want := before-mage.CurrentMana(), mage.BaseMana*0.03; !core.WithinToleranceFloat64(want, got, 1) {
+		t.Errorf("Icy Veins cost %0.1f mana, want %0.1f", got, want)
+	}
+}
