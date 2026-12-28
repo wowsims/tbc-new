@@ -47,3 +47,28 @@ func warlockPlayer() *proto.Player {
 		Spec: &proto.Player_Warlock{Warlock: &proto.Warlock{Options: &proto.Warlock_Options{ClassOptions: &proto.WarlockOptions{Summon: proto.WarlockOptions_Imp}}}},
 	}
 }
+
+func magePlayer() *proto.Player {
+	return &proto.Player{
+		Class: proto.Class_ClassMage, Race: proto.Race_RaceTroll, TalentsString: "2500052300030150330125--053500031003001",
+		Spec: &proto.Player_Mage{Mage: &proto.Mage{Options: &proto.Mage_Options{ClassOptions: &proto.MageOptions{}}}},
+	}
+}
+
+// Four pieces of Aldor Regalia take 24 s off Presence of Mind's cooldown, and nothing off its cast time.
+func TestAldorRegaliaShortensCooldowns(t *testing.T) {
+	const presenceOfMind = 12043
+	pieces := slotItems{
+		proto.ItemSlot_ItemSlotHead: {Id: 29076}, proto.ItemSlot_ItemSlotShoulder: {Id: 29079},
+		proto.ItemSlot_ItemSlotChest: {Id: 29077}, proto.ItemSlot_ItemSlotLegs: {Id: 29078},
+	}
+	_, without := newGearFight(magePlayer(), nil, nil)
+	_, with := newGearFight(magePlayer(), pieces, nil)
+	id := core.ActionID{SpellID: presenceOfMind}
+	if got := without.GetSpell(id).CD.Duration - with.GetSpell(id).CD.Duration; got != time.Second*24 {
+		t.Errorf("the set shortens the cooldown by %s, want 24s", got)
+	}
+	if got := with.GetSpell(id).CastTime(); got != 0 {
+		t.Errorf("the cast time is %s, want none", got)
+	}
+}
