@@ -256,3 +256,40 @@ func TestDeathfrostFollowsItsWeapon(t *testing.T) {
 		})
 	}
 }
+
+// Four pieces of Wastewalker Armor or Doomplate Battlegear proc from melee hits that land, and from nothing else.
+func TestHeroicResolutionProcs(t *testing.T) {
+	const thunderClap = 25264
+	for name, pieces := range map[string][4]int32{
+		"Wastewalker Armor":    {28224, 27797, 28264, 27837},
+		"Doomplate Battlegear": {28225, 27771, 28403, 27870},
+	} {
+		sim, character := newGearFight(warriorPlayer(), slotItems{
+			proto.ItemSlot_ItemSlotHead: {Id: pieces[0]}, proto.ItemSlot_ItemSlotShoulder: {Id: pieces[1]},
+			proto.ItemSlot_ItemSlotChest: {Id: pieces[2]}, proto.ItemSlot_ItemSlotLegs: {Id: pieces[3]}, mainHandSlot: {Id: dragonmaw},
+		}, nil)
+		character.AutoAttacks.CancelAutoSwing(sim) // Only the hits below may proc.
+		buff := character.GetAura("Heroic Resolution")
+		for _, tc := range []struct {
+			hit     string
+			spell   *core.Spell
+			outcome core.HitOutcome
+			want    bool
+		}{
+			{"swing that misses", character.AutoAttacks.MHAuto(), core.OutcomeMiss, false},
+			{"Thunder Clap", character.GetSpell(core.ActionID{SpellID: thunderClap}), core.OutcomeHit, false},
+			{"swing that hits", character.AutoAttacks.MHAuto(), core.OutcomeHit, true},
+		} {
+			buff.Deactivate(sim)
+			for range 1000 {
+				character.OnSpellHitDealt(sim, tc.spell, &core.SpellResult{Target: character.CurrentTarget, Outcome: tc.outcome, Damage: 100})
+			}
+			for end := sim.CurrentTime + time.Second; sim.CurrentTime < end; {
+				sim.Step()
+			}
+			if buff.IsActive() != tc.want {
+				t.Errorf("%s: after a thousand of a %s the buff is active: %v, want %v", name, tc.hit, buff.IsActive(), tc.want)
+			}
+		}
+	}
+}
