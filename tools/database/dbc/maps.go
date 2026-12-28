@@ -428,7 +428,8 @@ var MapItemIdToPPM = map[int32]float64{
 	28573: 0.5,  // Despair
 	28774: 1.33, // Glaive of the Pit
 	28830: 1,    // Dragonspine Trophy 20s ICD
-	// 29301: 1, // Band of the Eternal Champion 60s ICD
+	// Band of the Eternal Champion 60s ICD. Logs: 3.2% a hit at 2.2 s weapon speed, 4.9% at 3.0 s, 0.95 PPM in all.
+	29301: 1,
 	29348: 1,   // The Bladefist
 	29693: 0.5, // Khorium Champion
 	29962: 1,   // Heartrazor

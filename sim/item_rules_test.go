@@ -775,3 +775,13 @@ func TestSunderArmorRollsEquipProcs(t *testing.T) {
 		t.Errorf("%d of 1,000 missed Sunder Armors start the haste", starts)
 	}
 }
+
+// Band of the Eternal Champion procs once a minute: 5% of the hits of a 3 s weapon, not each first one after its cooldown.
+func TestBandOfTheEternalChampionRate(t *testing.T) {
+	const bandOfTheEternalChampion = 29301
+	sim, character := newGearFight(warriorPlayer(), slotItems{proto.ItemSlot_ItemSlotFinger1: {Id: bandOfTheEternalChampion}, mainHandSlot: {Id: dragonmaw}}, nil)
+	buff := character.GetAura("Band of the Eternal Champion Proc")
+	if starts := buffStarts(sim, character, buff, character.AutoAttacks.MHAuto(), landedHit); starts < 10 || starts > 100 {
+		t.Errorf("%d of 1,000 swings start the buff, want about 45", starts)
+	}
+}
