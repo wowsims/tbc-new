@@ -2,6 +2,7 @@ package retribution
 
 import (
 	"testing"
+	"time"
 
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
@@ -149,5 +150,27 @@ func TestRaidJudgementOfTheCrusaderTakesOverAgain(t *testing.T) {
 		judge(sim, ret, judgementOfTheCrusader)
 		sim.Cleanup()
 		sim.Reset()
+	}
+}
+
+// The paladin's own white swings that land refresh the judgement: 2416 of 2592 in logs, and none of 695 avoided ones.
+func TestWhiteSwingsRefreshTheOwnJudgement(t *testing.T) {
+	for judgementID, name := range judgements {
+		sim, paladins := newRetributions("", 2, nil)
+		judgement := judge(sim, paladins[0], judgementID)
+		swing := func(ret *RetributionPaladin, outcome core.HitOutcome) bool {
+			judgement.UpdateExpires(sim.CurrentTime + time.Second)
+			ret.OnSpellHitDealt(sim, ret.AutoAttacks.MHAuto(), &core.SpellResult{Target: ret.CurrentTarget, Outcome: outcome, Damage: 1})
+			return judgement.RemainingDuration(sim) == judgement.Duration
+		}
+		if !swing(paladins[0], core.OutcomeHit) {
+			t.Errorf("%s: the paladin's white hit did not refresh it", name)
+		}
+		if swing(paladins[0], core.OutcomeMiss) {
+			t.Errorf("%s: a miss refreshed it", name)
+		}
+		if swing(paladins[1], core.OutcomeHit) {
+			t.Errorf("%s: another paladin's white hit refreshed it", name)
+		}
 	}
 }

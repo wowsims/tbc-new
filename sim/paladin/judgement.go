@@ -86,3 +86,19 @@ func (paladin *Paladin) applyJudgement(sim *core.Simulation, target *core.Unit, 
 
 	aura.Activate(sim)
 }
+
+// The paladin's own white swings that land refresh the judgement this paladin has on the target.
+func (paladin *Paladin) registerJudgementRefresh() {
+	paladin.MakeProcTriggerAura(core.ProcTrigger{
+		Name:               "Judgement Refresh" + paladin.Label,
+		Callback:           core.CallbackOnSpellHitDealt,
+		ProcMask:           core.ProcMaskMeleeWhiteHit,
+		Outcome:            core.OutcomeLanded,
+		TriggerImmediately: true,
+		Handler: func(sim *core.Simulation, _ *core.Spell, result *core.SpellResult) {
+			if aura := paladin.lastJudgements.Get(result.Target); aura.IsActive() {
+				aura.Refresh(sim)
+			}
+		},
+	})
+}

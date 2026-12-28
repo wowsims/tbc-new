@@ -78,6 +78,7 @@ func (paladin *Paladin) registerSpells() {
 
 	// Seals
 	paladin.registerSeals()
+	paladin.registerJudgementRefresh()
 
 	// Auras
 	paladin.registerAuras()
