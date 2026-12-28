@@ -351,3 +351,33 @@ func TestInterceptCost(t *testing.T) {
 		}
 	}
 }
+
+// Improved Berserker Rage gives 5 rage a rank with Berserker Rage, in every iteration.
+func TestImprovedBerserkerRage(t *testing.T) {
+	const berserkerRage = 18499
+	for rank := range 3 {
+		result := core.RunRaidSim(&proto.RaidSimRequest{
+			Raid: core.SinglePlayerRaidProto(&proto.Player{
+				Class: proto.Class_ClassWarrior, Race: proto.Race_RaceOrc, Spec: DefaultOptions, TalentsString: fmt.Sprintf("-00000000000000%d", rank),
+				Equipment: &proto.EquipmentSpec{},
+				Rotation: core.APLRotationFromJsonString(`{"type": "TypeAPL", "priorityList": [
+					{"action": {"castSpell": {"spellId": {"spellId": 18499}}}}
+				]}`),
+			}, nil, nil, nil),
+			Encounter:  &proto.Encounter{Duration: 10, Targets: []*proto.Target{core.NewDefaultTarget()}},
+			SimOptions: &proto.SimOptions{Iterations: 3, RandomSeed: 101},
+		})
+		if result.Error != nil {
+			t.Fatal(result.Error.Message)
+		}
+		gain := 0.0
+		for _, resource := range result.RaidMetrics.Parties[0].Players[0].Resources {
+			if resource.Id.GetSpellId() == berserkerRage {
+				gain += resource.Gain / 3
+			}
+		}
+		if want := 5 * float64(rank); !core.WithinToleranceFloat64(want, gain, 1e-6) {
+			t.Errorf("rank %d: Berserker Rage gives %.1f rage, want %.1f", rank, gain, want)
+		}
+	}
+}
