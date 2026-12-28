@@ -35,6 +35,7 @@ func init() {
 		}).AttachProcTrigger(core.ProcTrigger{
 			ClassSpellMask: DruidSpellMangle,
 			Callback:       core.CallbackOnSpellHitDealt,
+			Outcome:        core.OutcomeLanded,
 			ProcChance:     0.85,
 			ICD:            time.Second * 10,
 			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
@@ -54,6 +55,7 @@ func init() {
 		}).AttachProcTrigger(core.ProcTrigger{
 			ClassSpellMask: DruidSpellMangle,
 			Callback:       core.CallbackOnSpellHitDealt,
+			Outcome:        core.OutcomeLanded,
 			ProcChance:     1.0,
 			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 				procAura.Activate(sim)
@@ -258,6 +260,7 @@ func init() {
 		}).AttachProcTrigger(core.ProcTrigger{
 			ClassSpellMask: DruidSpellMangle | DruidSpellStarfire,
 			Callback:       core.CallbackOnSpellHitDealt,
+			Outcome:        core.OutcomeLanded,
 			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 				if spell.Matches(DruidSpellMangle) && sim.Proc(0.4, "Ashtongue Talisman of Equilibrium (Mangle)") {
 					ashtongueAuraMangle.Activate(sim)

@@ -139,3 +139,46 @@ func TestSyphonOfTheNathrezim(t *testing.T) {
 		t.Errorf("%.1f threat for %.1f damage", metrics.TotalThreat, metrics.TotalDamage)
 	}
 }
+
+func catPlayer() *proto.Player {
+	return &proto.Player{
+		Class: proto.Class_ClassDruid, Race: proto.Race_RaceNightElf, TalentsString: "-503032132322105301251-05503301",
+		Spec: &proto.Player_FeralCatDruid{FeralCatDruid: &proto.FeralCatDruid{Options: &proto.FeralCatDruid_Options{}}},
+	}
+}
+
+func balancePlayer() *proto.Player {
+	return &proto.Player{
+		Class: proto.Class_ClassDruid, Race: proto.Race_RaceNightElf, TalentsString: "510022312503135231351--520033",
+		Spec: &proto.Player_BalanceDruid{BalanceDruid: &proto.BalanceDruid{Options: &proto.BalanceDruid_Options{ClassOptions: &proto.DruidOptions{}}}},
+	}
+}
+
+// Mangle and Starfire start these items' buffs when they land, not when they miss.
+func TestDruidItemProcsNeedALandedHit(t *testing.T) {
+	const mangle, starfire = 33983, 26986
+	const idolOfTerror, idolOfTheWhiteStag, ashtongueTalisman = 33509, 32257, 32486
+	for _, tc := range []struct {
+		player    *proto.Player
+		slot      proto.ItemSlot
+		itemID    int32
+		buff      string
+		spellID   int32
+		minStarts int // Of 1,000 landed hits.
+	}{
+		{catPlayer(), rangedSlot, idolOfTerror, "Idol of Terror Proc", mangle, 750},
+		{catPlayer(), rangedSlot, idolOfTheWhiteStag, "Idol of the White Stag Proc", mangle, 1000},
+		{catPlayer(), proto.ItemSlot_ItemSlotTrinket1, ashtongueTalisman, "Ashtongue Talisman of Equilibrium (Mangle)", mangle, 300},
+		{balancePlayer(), proto.ItemSlot_ItemSlotTrinket1, ashtongueTalisman, "Ashtongue Talisman of Equilibrium (Starfire)", starfire, 150},
+	} {
+		sim, character := newGearFight(tc.player, slotItems{tc.slot: {Id: tc.itemID}}, nil)
+		buff := character.GetAura(tc.buff)
+		spell := spellWith(character, func(spell *core.Spell) bool { return spell.ActionID.SpellID == tc.spellID })
+		if starts := buffStarts(sim, character, buff, spell, landedHit); starts < tc.minStarts {
+			t.Errorf("%s: %d of 1,000 landed hits start it, want at least %d", tc.buff, starts, tc.minStarts)
+		}
+		if starts := buffStarts(sim, character, buff, spell, missedHit); starts > 0 {
+			t.Errorf("%s: %d of 1,000 missed hits start it", tc.buff, starts)
+		}
+	}
+}
