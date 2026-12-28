@@ -67,7 +67,12 @@ func (priest *Priest) registerVampiricTouchSpell(rank shared.SpellData) {
 				dot.Snapshot(target, tick.Tick)
 			},
 			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
+				result := dot.CalcSnapshotDamage(sim, target, dot.OutcomeTick)
+				// The aura fades before its last tick lands, too late for its trigger. In logs that tick gives mana too.
+				if !dot.IsActive() {
+					priest.AddMana(sim, result.Damage*0.05, manaMetrics)
+				}
+				dot.Spell.DealPeriodicDamage(sim, result)
 			},
 		},
 
