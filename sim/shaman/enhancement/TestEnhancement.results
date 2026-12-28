@@ -314,8 +314,8 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-CircletofArcaneMight-24123"
  value: {
-  dps: 1803.77394
-  tps: 1140.33306
+  dps: 1803.57174
+  tps: 1140.1796
  }
 }
 dps_results: {
@@ -818,15 +818,15 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-MasqueradeGown-28578"
  value: {
-  dps: 1823.59674
-  tps: 1153.52748
+  dps: 1823.56149
+  tps: 1153.50935
  }
 }
 dps_results: {
  key: "TestEnhancement-AllItems-MementoofTyrande-32496"
  value: {
-  dps: 1865.06743
-  tps: 1177.35724
+  dps: 1864.32901
+  tps: 1176.7635
  }
 }
 dps_results: {
@@ -965,8 +965,8 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-Quagmirran'sEye-27683"
  value: {
-  dps: 1862.95004
-  tps: 1178.4477
+  dps: 1866.02018
+  tps: 1180.74855
  }
 }
 dps_results: {
@@ -986,8 +986,8 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-RobeoftheElderScribes-28602"
  value: {
-  dps: 1825.76203
-  tps: 1156.15396
+  dps: 1825.539
+  tps: 1156.03737
  }
 }
 dps_results: {
@@ -1386,8 +1386,8 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-WrathofCenarius-21190"
  value: {
-  dps: 1852.90577
-  tps: 1176.32243
+  dps: 1852.44029
+  tps: 1176.08798
  }
 }
 dps_results: {
