@@ -626,3 +626,20 @@ func TestConcentrationAura(t *testing.T) {
 		}
 	}
 }
+
+// Stoneform raises armor alone, so a dwarf at full health spends no global cooldown on it.
+func TestStoneformIsNoDamageCooldown(t *testing.T) {
+	player := warriorPlayer()
+	player.Race = proto.Race_RaceDwarf
+	player.Rotation = core.APLRotationFromJsonString(`{"type":"TypeAPL","priorityList":[{"action":{"autocastOtherCooldowns":{}}}]}`)
+	sim, character := newGearFight(player, slotItems{mainHandSlot: {Id: dragonmaw}}, nil)
+	for !sim.Step() {
+	}
+	casts := int32(0)
+	for _, metrics := range character.GetSpell(core.ActionID{SpellID: 20594}).SpellMetrics {
+		casts += metrics.Casts
+	}
+	if casts > 0 {
+		t.Errorf("%d casts of Stoneform at full health", casts)
+	}
+}
