@@ -120,7 +120,7 @@ func (druid *Druid) applyDreamstate() {
 		return
 	}
 
-	mp5Bonus := []float64{0, 0.04, 0.07, 0.1}[druid.Talents.LunarGuidance]
+	mp5Bonus := []float64{0, 0.04, 0.07, 0.1}[druid.Talents.Dreamstate]
 	druid.AddStatDependency(stats.Intellect, stats.MP5, mp5Bonus)
 }
 
