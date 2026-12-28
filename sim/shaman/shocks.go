@@ -72,7 +72,7 @@ func (shaman *Shaman) registerFlameShockSpell(shockTimer *core.Timer) {
 		SpellSchool:      flameShockRank.SpellSchool,
 		DefenseType:      flameShockRank.DefenseType,
 		ProcMask:         core.ProcMaskSpellDamage,
-		Flags:            config.Flags & ^core.SpellFlagAPL | core.SpellFlagPassiveSpell | core.SpellFlagTenthResistanceTicks,
+		Flags:            config.Flags & ^core.SpellFlagAPL | core.SpellFlagNoOnCastComplete | core.SpellFlagPassiveSpell | core.SpellFlagTenthResistanceTicks,
 		ClassSpellMask:   SpellMaskFlameShockDot,
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
