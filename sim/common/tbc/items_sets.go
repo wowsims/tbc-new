@@ -331,7 +331,7 @@ var ItemSetWhitemendWisdom = core.NewItemSet(core.ItemSet{
 
 // Tailoring - Shadow's Embrace
 var ItemSetShadowsEmbrace = core.NewItemSet(core.ItemSet{
-	ID:   618,
+	ID:   553,
 	Name: "Shadow's Embrace",
 	Bonuses: map[int32]core.ApplySetBonus{
 		3: func(agent core.Agent, setBonusAura *core.Aura) {
