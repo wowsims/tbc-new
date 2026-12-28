@@ -595,6 +595,7 @@ func registerExplosivesCD(agent Agent, consumes *proto.ConsumesSpec, sharedTimer
 			filler = character.newFelIronBombSpell(sharedTimer)
 		case 30526:
 			// Summon Gnomish Turret? Just treat it like a DoT? TBD
+			return
 		}
 
 		character.AddMajorCooldown(MajorCooldown{
@@ -609,7 +610,13 @@ func registerExplosivesCD(agent Agent, consumes *proto.ConsumesSpec, sharedTimer
 // stun them, and no explosive resets the swing timer (EV-0009).
 // TODO: A melee swing due inside a grenade's 1 s cast is delayed or lost in game; here it lands (EV-0009).
 func (character *Character) newBasicExplosiveSpellConfig(sharedTimer *Timer, actionID ActionID, school SpellSchool, minDamage float64, maxDamage float64, speed float64, castTime time.Duration, cooldown Cooldown) SpellConfig {
-	dealSelfDamage := actionID.SameAction(SuperSapperActionID) || actionID.SameAction(GoblinSapperActionID)
+	// A sapper deals its user less than it deals the enemies.
+	var minSelfDamage, maxSelfDamage float64
+	if actionID.SameAction(SuperSapperActionID) {
+		minSelfDamage, maxSelfDamage = 675, 1125
+	} else if actionID.SameAction(GoblinSapperActionID) {
+		minSelfDamage, maxSelfDamage = 375, 625
+	}
 
 	return SpellConfig{
 		ActionID:     actionID,
@@ -646,8 +653,8 @@ func (character *Character) newBasicExplosiveSpellConfig(sharedTimer *Timer, act
 				spell.DealBatchedAoeDamage(sim)
 			}
 
-			if dealSelfDamage {
-				baseDamage := sim.Roll(minDamage, maxDamage)
+			if maxSelfDamage > 0 {
+				baseDamage := sim.Roll(minSelfDamage, maxSelfDamage)
 				spell.CalcAndDealDamage(sim, &character.Unit, baseDamage, spell.OutcomeMagicHitAndCrit)
 			}
 		},
@@ -660,13 +667,13 @@ func (character *Character) newGoblinSapperSpell(sharedTimer *Timer) *Spell {
 	return character.GetOrRegisterSpell(character.newBasicExplosiveSpellConfig(sharedTimer, GoblinSapperActionID, SpellSchoolFire, 450, 750, 0, 0, Cooldown{Timer: character.NewTimer(), Duration: time.Minute * 5}))
 }
 func (character *Character) newAdamantiteGrenadeSpell(sharedTimer *Timer) *Spell {
-	return character.GetOrRegisterSpell(character.newBasicExplosiveSpellConfig(sharedTimer, AdamantiteGrenadeActionID, SpellSchoolFire, 450, 750, 14, time.Second, Cooldown{}))
+	return character.GetOrRegisterSpell(character.newBasicExplosiveSpellConfig(sharedTimer, AdamantiteGrenadeActionID, SpellSchoolFire, 450, 750, 25, time.Second, Cooldown{}))
 }
 func (character *Character) newFelIronBombSpell(sharedTimer *Timer) *Spell {
 	return character.GetOrRegisterSpell(character.newBasicExplosiveSpellConfig(sharedTimer, FelIronBombActionID, SpellSchoolFire, 330, 770, 14, time.Second, Cooldown{}))
 }
 func (character *Character) newCrystalChargeSpell(sharedTimer *Timer) *Spell {
-	return character.GetOrRegisterSpell(character.newBasicExplosiveSpellConfig(sharedTimer, CrystalChargeActionID, SpellSchoolFire, 383, 517, 0, 0, Cooldown{}))
+	return character.GetOrRegisterSpell(character.newBasicExplosiveSpellConfig(sharedTimer, CrystalChargeActionID, SpellSchoolFire, 383, 517, 14, 0, Cooldown{}))
 }
 func (character *Character) newEzThroDynamiteTwoSpell(sharedTimer *Timer) *Spell {
 	return character.GetOrRegisterSpell(character.newBasicExplosiveSpellConfig(sharedTimer, EzThroDynamiteTwoActionID, SpellSchoolFire, 213, 287, 14, time.Second, Cooldown{}))

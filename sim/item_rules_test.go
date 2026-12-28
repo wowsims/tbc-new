@@ -399,3 +399,50 @@ func TestEyeOfTheDeadLastsFiveSpells(t *testing.T) {
 		t.Errorf("%v bonus spell damage stay after five spells", got)
 	}
 }
+
+// What an engineer's explosives do: a sapper deals its user less than the enemies, bombs fly at the game's speed, and the
+// turret, which the sim does not have, does no harm.
+func TestExplosives(t *testing.T) {
+	const adamantiteGrenade, crystalCharge, flameTurret = 30217, 15239, 30526
+	engineer := func(consumes *proto.ConsumesSpec) (*core.Simulation, *core.Character) {
+		player := warriorPlayer()
+		player.Profession1, player.Consumables = proto.Profession_Engineering, consumes
+		return newGearFight(player, nil, nil)
+	}
+
+	for _, tc := range []struct {
+		id       core.ActionID
+		consumes *proto.ConsumesSpec
+		min, max float64
+	}{
+		{core.SuperSapperActionID, &proto.ConsumesSpec{SuperSapper: true}, 675, 1125},
+		{core.GoblinSapperActionID, &proto.ConsumesSpec{GoblinSapper: true}, 375, 625},
+	} {
+		sim, character := engineer(tc.consumes)
+		sapper := character.GetSpell(tc.id)
+		sapper.BonusCritPercent = -100
+		total, metrics := 0.0, &sapper.SpellMetrics[character.UnitIndex]
+		for range 200 {
+			before := metrics.TotalDamage
+			sapper.ApplyEffects(sim, character.CurrentTarget, sapper)
+			damage := metrics.TotalDamage - before
+			if total += damage; damage > tc.max {
+				t.Fatalf("%s deals %.0f to its user, want %v to %v", tc.id, damage, tc.min, tc.max)
+			}
+		}
+		if mean := total / 200; mean < tc.min || mean > tc.max {
+			t.Errorf("%s deals %.0f to its user on average, want %v to %v", tc.id, mean, tc.min, tc.max)
+		}
+	}
+
+	for explosive, bomb := range map[int32]struct {
+		id    core.ActionID
+		speed float64
+	}{adamantiteGrenade: {core.AdamantiteGrenadeActionID, 25}, crystalCharge: {core.CrystalChargeActionID, 14}} {
+		_, character := engineer(&proto.ConsumesSpec{ExplosiveId: explosive})
+		if got := character.GetSpell(bomb.id).MissileSpeed; got != bomb.speed {
+			t.Errorf("%s flies at %v yards a second, want %v", bomb.id, got, bomb.speed)
+		}
+	}
+	engineer(&proto.ConsumesSpec{ExplosiveId: flameTurret})
+}
