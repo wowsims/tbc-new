@@ -251,7 +251,7 @@ const (
 		WarlockSpellDrainLife | WarlockSpellCurseOfAgony
 
 	WarlockFireDamage = WarlockSpellConflagrate | WarlockSpellImmolate | WarlockSpellIncinerate | WarlockSpellSoulFire |
-		WarlockSpellSearingPain | WarlockSpellImmolateDot | WarlockSpellShadowBurn
+		WarlockSpellSearingPain | WarlockSpellImmolateDot | WarlockSpellShadowBurn | WarlockSpellHellfire
 
 	WarlockDoT = WarlockSpellCorruption | WarlockSpellUnstableAffliction |
 		WarlockSpellDrainLife | WarlockSpellCurseOfAgony | WarlockSpellImmolateDot

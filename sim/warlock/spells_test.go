@@ -11,6 +11,10 @@ import (
 )
 
 func newTestWarlock(talents string, summon proto.WarlockOptions_Summon) (*core.Simulation, *Warlock) {
+	return newTestWarlockAgainst(talents, summon, core.NewDefaultTarget())
+}
+
+func newTestWarlockAgainst(talents string, summon proto.WarlockOptions_Summon, targets ...*proto.Target) (*core.Simulation, *Warlock) {
 	sim := core.NewSim(&proto.RaidSimRequest{
 		Raid: core.SinglePlayerRaidProto(&proto.Player{
 			Class:         proto.Class_ClassWarlock,
@@ -22,7 +26,7 @@ func newTestWarlock(talents string, summon proto.WarlockOptions_Summon) (*core.S
 			}},
 			Rotation: &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
 		}, nil, nil, nil),
-		Encounter:  &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.NewDefaultTarget()}},
+		Encounter:  &proto.Encounter{Duration: 60, Targets: targets},
 		SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 101},
 	}, simsignals.CreateSignals())
 	sim.Reset()
@@ -214,6 +218,64 @@ func TestImprovedDrainSoulThreat(t *testing.T) {
 	} {
 		if got := tc.spell.ThreatMultiplier; !core.WithinToleranceFloat64(tc.want, got, 0.0001) {
 			t.Errorf("%s makes %v threat per damage, want %v", name, got, tc.want)
+		}
+	}
+}
+
+func TestCurseOfDoomCostsMana(t *testing.T) {
+	sim, warlock := newTestWarlock("", proto.WarlockOptions_NoSummon)
+	before := warlock.CurrentMana()
+	if !warlock.CurseOfDoom.Cast(sim, warlock.CurrentTarget) {
+		t.Fatal("Curse of Doom was not cast")
+	}
+	if got, want := before-warlock.CurrentMana(), float64(doomRank.Cost); got != want {
+		t.Errorf("Curse of Doom cost %v mana, want %v", got, want)
+	}
+}
+
+func TestConflagrateCooldown(t *testing.T) {
+	// Conflagrate is the 18th Destruction talent.
+	sim, warlock := newTestWarlock("--000000000000000001", proto.WarlockOptions_NoSummon)
+	warlock.Immolate.RelatedDotSpell.Dot(warlock.CurrentTarget).Apply(sim)
+	if !warlock.Conflagrate.Cast(sim, warlock.CurrentTarget) {
+		t.Fatal("Conflagrate was not cast")
+	}
+	if got := warlock.Conflagrate.CD.TimeToReady(sim); got != conflagrateRank.Cooldown {
+		t.Errorf("Conflagrate is ready in %s, want %s", got, conflagrateRank.Cooldown)
+	}
+}
+
+// Soul Link (19028) lasts as long as the demon is active, so it needs one.
+func TestSoulLinkNeedsADemon(t *testing.T) {
+	// Soul Link is the 19th Demonology talent.
+	for summon, want := range map[proto.WarlockOptions_Summon]float64{proto.WarlockOptions_NoSummon: 1, proto.WarlockOptions_Imp: 1.05} {
+		if _, warlock := newTestWarlock("-0000000000000000001", summon); warlock.PseudoStats.DamageDealtMultiplier != want {
+			t.Errorf("damage multiplier %v with %s, want %v", warlock.PseudoStats.DamageDealtMultiplier, summon, want)
+		}
+	}
+}
+
+func TestEmberstormRaisesHellfire(t *testing.T) {
+	// Emberstorm is the 16th Destruction talent.
+	additive := func(talents string) float64 {
+		_, warlock := newTestWarlock(talents, proto.WarlockOptions_NoSummon)
+		return warlock.Hellfire.DamageMultiplierAdditive
+	}
+	if got := additive("--0000000000000005") - additive(""); !core.WithinToleranceFloat64(0.1, got, 0.0001) {
+		t.Errorf("Emberstorm raises Hellfire's damage by %v, want 0.1", got)
+	}
+}
+
+func TestShadowfuryHitsEveryEnemy(t *testing.T) {
+	// Shadowfury is the 21st Destruction talent.
+	sim, warlock := newTestWarlockAgainst("--000000000000000000001", proto.WarlockOptions_NoSummon,
+		core.NewDefaultTarget(), core.NewDefaultTarget(), core.NewDefaultTarget())
+	for range 20 { // A cast can miss a target.
+		warlock.Shadowfury.SkipCastAndApplyEffects(sim, warlock.CurrentTarget)
+	}
+	for _, target := range sim.Encounter.ActiveTargetUnits {
+		if warlock.Shadowfury.SpellMetrics[target.UnitIndex].TotalDamage == 0 {
+			t.Errorf("20 casts of Shadowfury dealt no damage to %s", target.Label)
 		}
 	}
 }

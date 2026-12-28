@@ -26,6 +26,7 @@ func (warlock *Warlock) registerConflagrate() {
 				GCD: conflagrateRank.GCD,
 			},
 			CD: core.Cooldown{
+				Timer:    warlock.NewTimer(),
 				Duration: conflagrateRank.Cooldown,
 			},
 		},

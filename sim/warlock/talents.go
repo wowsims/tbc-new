@@ -461,7 +461,8 @@ func (warlock *Warlock) applyMasterDemonologist() {
 }
 
 func (warlock *Warlock) applySoulLink() {
-	if !warlock.Talents.SoulLink {
+	// It ends with the demon.
+	if !warlock.Talents.SoulLink || warlock.ActivePet == nil {
 		return
 	}
 
