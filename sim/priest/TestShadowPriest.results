@@ -1561,43 +1561,43 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-p3-Shadow-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2062.51749
-  tps: 1403.57932
+  dps: 2055.82155
+  tps: 1402.42127
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-p3-Shadow-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2062.51749
-  tps: 1057.39285
+  dps: 2055.82155
+  tps: 1054.17143
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-p3-Shadow-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2368.6882
-  tps: 1187.1545
+  dps: 2348.22316
+  tps: 1176.37288
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-p3-Shadow-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1094.34559
-  tps: 1052.21753
+  dps: 1081.40263
+  tps: 1042.00689
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-p3-Shadow-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1094.34559
-  tps: 809.60488
+  dps: 1081.40263
+  tps: 800.07699
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-p3-Shadow-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1268.00774
-  tps: 931.7212
+  dps: 1261.3099
+  tps: 926.64451
  }
 }
 dps_results: {
@@ -1645,43 +1645,43 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-pre_raid-Shadow-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1766.78133
-  tps: 1389.37499
+  dps: 1758.80561
+  tps: 1387.70099
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-pre_raid-Shadow-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1766.78133
-  tps: 912.30758
+  dps: 1758.80561
+  tps: 908.4509
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-pre_raid-Shadow-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2037.15022
-  tps: 1022.98076
+  dps: 2028.07671
+  tps: 1018.75967
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-pre_raid-Shadow-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 607.63332
-  tps: 686.72468
+  dps: 608.96014
+  tps: 693.21093
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-pre_raid-Shadow-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 607.63332
-  tps: 451.70667
+  dps: 608.96014
+  tps: 452.79885
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Undead-pre_raid-Shadow-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1083.50438
-  tps: 798.83081
+  dps: 1075.81317
+  tps: 793.32373
  }
 }
 dps_results: {
