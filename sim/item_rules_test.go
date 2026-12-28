@@ -543,3 +543,21 @@ func TestWarriorTankSets(t *testing.T) {
 		t.Error("a fully blocked hit leaves the block value of Destroyer Armor up")
 	}
 }
+
+// A judgement raises the block value by 186 for 5 seconds with Tome of the Lightbringer.
+func TestTomeOfTheLightbringer(t *testing.T) {
+	const tomeOfTheLightbringer, judgementOfRighteousness = 32368, 27157
+	sim, character := newGearFight(paladinPlayer(), slotItems{rangedSlot: {Id: tomeOfTheLightbringer}, offHandSlot: {Id: skullflameShield}}, nil)
+	before := character.GetStat(stats.BlockValue)
+	judgement := character.GetSpell(core.ActionID{SpellID: judgementOfRighteousness})
+	judgement.BonusHitPercent = -100 // A resisted one counts.
+	judgement.Cast(sim, character.CurrentTarget)
+	passTime(sim, time.Second)
+	if got := character.GetStat(stats.BlockValue) - before; got != 186 {
+		t.Errorf("a judgement raises the block value by %v, want 186", got)
+	}
+	passTime(sim, time.Second*5)
+	if got := character.GetStat(stats.BlockValue) - before; got != 0 {
+		t.Errorf("after 5 seconds %v block value stay", got)
+	}
+}
