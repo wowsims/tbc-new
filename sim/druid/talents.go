@@ -522,7 +522,8 @@ func (druid *Druid) applyImprovedLeaderOfThePack() {
 		return
 	}
 
-	// Improved LotP: crits heal the druid for 4% max health, 6s ICD.
+	// Improved LotP: crits heal the druid for 2/4% max health, 6s ICD.
+	healthShare := 0.02 * float64(druid.Talents.ImprovedLeaderOfThePack)
 	healingSpell := druid.RegisterSpell(Cat|Bear, core.SpellConfig{
 		ActionID:         core.ActionID{SpellID: 34299},
 		SpellSchool:      core.SpellSchoolPhysical,
@@ -532,7 +533,7 @@ func (druid *Druid) applyImprovedLeaderOfThePack() {
 		ThreatMultiplier: 0,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			spell.CalcAndDealHealing(sim, target, 0.04*spell.Unit.MaxHealth(), spell.OutcomeHealing)
+			spell.CalcAndDealHealing(sim, target, healthShare*spell.Unit.MaxHealth(), spell.OutcomeHealing)
 		},
 	})
 
@@ -588,9 +589,5 @@ func (druid *Druid) applyNaturalPerfection() {
 	}
 
 	// Increases spell critical strike chance by 1/2/3% per rank.
-	druid.AddStaticMod(core.SpellModConfig{
-		ClassMask:  DruidSpellsAll,
-		Kind:       core.SpellMod_BonusCrit_Percent,
-		FloatValue: float64(druid.Talents.NaturalPerfection),
-	})
+	druid.AddStat(stats.SpellCritPercent, float64(druid.Talents.NaturalPerfection))
 }
