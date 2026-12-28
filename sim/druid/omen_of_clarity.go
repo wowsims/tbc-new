@@ -55,6 +55,7 @@ func (druid *Druid) applyOmenOfClarity() {
 		ActionID: core.ActionID{SpellID: 16864},
 		Callback: core.CallbackOnSpellHitDealt,
 		ProcMask: core.ProcMaskMelee,
+		Outcome:  core.OutcomeLanded,
 		ICD:      time.Second * 10,
 		ExtraCondition: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) bool {
 			// Yellow specials use the equipped weapon swing speed.

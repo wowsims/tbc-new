@@ -24,6 +24,25 @@ func newCat(talents string) (*core.Simulation, *FeralDruid) {
 	return sim, sim.Raid.Parties[0].Players[0].(*FeralDruid)
 }
 
+// Omen of Clarity rolls on hits that land: none of 2981 avoided ones in logs gave it.
+func TestOmenOfClarityNeedsAHit(t *testing.T) {
+	sim, cat := newCat("--00000001")
+	for _, tc := range []struct {
+		outcome core.HitOutcome
+		want    bool
+	}{{core.OutcomeMiss, false}, {core.OutcomeDodge, false}, {core.OutcomeHit, true}} {
+		for range 1000 {
+			cat.OnSpellHitDealt(sim, cat.AutoAttacks.MHAuto(), &core.SpellResult{Target: cat.CurrentTarget, Outcome: tc.outcome, Damage: 1})
+		}
+		for end := sim.CurrentTime + core.SpellBatchWindow; sim.CurrentTime <= end; {
+			sim.Step()
+		}
+		if got := cat.ClearcastingAura.IsActive(); got != tc.want {
+			t.Errorf("Clearcasting %v after 1000 white swings with outcome %v, want %v", got, tc.outcome, tc.want)
+		}
+	}
+}
+
 // The base damage of rank 7 (27008) is 24 plus 47 per combo point on each of 6 ticks.
 func TestRipBaseDamagePerComboPoint(t *testing.T) {
 	for i, want := range []float64{426, 708, 990, 1272, 1554} {
