@@ -3,6 +3,7 @@ package mage
 import (
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
@@ -27,6 +28,36 @@ func newTestMage(talents string) (*core.Simulation, *Mage) {
 
 // The place of a talent in its tree, counted from 1.
 func talent(place int, points string) string { return strings.Repeat("0", place-1) + points }
+
+// Arcane Concentration (12577) procs at most once a second.
+func TestArcaneConcentrationCooldown(t *testing.T) {
+	sim, mage := newTestMage(talent(6, "5"))
+	hit := func() {
+		mage.OnSpellHitDealt(sim, mage.FireBlast, &core.SpellResult{Target: mage.CurrentTarget, Outcome: core.OutcomeHit, Damage: 1})
+	}
+	for range 1000 {
+		if hit(); mage.ClearCasting.IsActive() {
+			break
+		}
+	}
+	if !mage.ClearCasting.IsActive() {
+		t.Fatal("1000 hits gave no Clearcasting")
+	}
+	mage.ClearCasting.Deactivate(sim)
+	for range 1000 {
+		hit()
+	}
+	if mage.ClearCasting.IsActive() {
+		t.Error("Clearcasting comes again within the same second")
+	}
+	sim.CurrentTime += time.Second
+	for range 1000 {
+		hit()
+	}
+	if !mage.ClearCasting.IsActive() {
+		t.Error("Clearcasting does not come again after a second")
+	}
+}
 
 func TestIcyVeinsCost(t *testing.T) {
 	sim, mage := newTestMage("--" + talent(9, "1"))

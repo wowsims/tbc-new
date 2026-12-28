@@ -152,9 +152,11 @@ func (mage *Mage) registerArcaneConcentration() {
 		},
 	})
 
+	icd := core.Cooldown{Timer: mage.NewTimer(), Duration: time.Second}
 	mage.RegisterAura(core.Aura{
 		Label:    "Arcane Concentration",
 		Duration: core.NeverExpires,
+		Icd:      &icd,
 		OnReset: func(aura *core.Aura, sim *core.Simulation) {
 			aura.Activate(sim)
 		},
@@ -163,12 +165,13 @@ func (mage *Mage) registerArcaneConcentration() {
 				return
 			}
 
-			if !result.Landed() {
+			if !result.Landed() || !icd.IsReady(sim) {
 				return
 			}
 
 			procChance := spellData.ArcaneConcentration.ProcChanceAt(mage.Talents.ArcaneConcentration)
 			if sim.Proc(procChance, "Arcane Concentration") {
+				icd.Use(sim)
 				proccedAt = sim.CurrentTime
 				proccedSpell = spell
 				mage.ClearCasting.Activate(sim)
