@@ -46,3 +46,12 @@ func TestOverloadLeavesElementalMastery(t *testing.T) {
 		t.Error("Lightning Bolt did not use up Elemental Mastery")
 	}
 }
+
+func TestLightningBoltCastTimePerRank(t *testing.T) {
+	_, shaman := newElemental("")
+	for spellID, want := range map[int32]float64{403: 1.5, 529: 2, 548: 2.5, 25449: 2.5} {
+		if got := shaman.GetSpell(core.ActionID{SpellID: spellID}).DefaultCast.CastTime.Seconds(); got != want {
+			t.Errorf("%d: %v sec cast, want %v", spellID, got, want)
+		}
+	}
+}

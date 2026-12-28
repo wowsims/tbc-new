@@ -1,8 +1,6 @@
 package shaman
 
 import (
-	"time"
-
 	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
 )
@@ -24,7 +22,7 @@ func (shaman *Shaman) newLightningBoltSpellConfig(config shared.SpellData, isEle
 		IsElementalOverload: isElementalOverload,
 		BaseFlatCost:        config.Cost,
 		BonusCoefficient:    config.Direct.BonusCoefficient(),
-		BaseCastTime:        time.Millisecond * 2500,
+		BaseCastTime:        config.CastTime,
 	}
 	spellConfig := shaman.newElectricSpellConfig(shamConfig)
 
