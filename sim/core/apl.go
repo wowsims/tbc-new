@@ -155,6 +155,22 @@ func (rot *APLRotation) doAndRecordWarnings(warningsList *[]*proto.APLValidation
 	rot.parsingPrepull = false
 }
 
+// Runs fn on every prepull action, group action and priority list line, in that order, each with its warnings
+// recorded on its own row.
+func (rot *APLRotation) forEachEntry(fn func(action *APLAction)) {
+	for i, action := range rot.prepullActions {
+		rot.doAndRecordWarnings(&rot.prepullValidations[rot.prepullIdxMap[i]], true, func() { fn(action) })
+	}
+	for groupIdx, group := range rot.groups {
+		for i, action := range group.actions {
+			rot.doAndRecordWarnings(&rot.groupListValidations[groupIdx][rot.groupListIdxMap[groupIdx][i]], false, func() { fn(action) })
+		}
+	}
+	for i, action := range rot.priorityList {
+		rot.doAndRecordWarnings(&rot.priorityListValidations[rot.priorityListIdxMap[i]], false, func() { fn(action) })
+	}
+}
+
 func (unit *Unit) newCustomRotation() *APLRotation {
 	return unit.newAPLRotation(&proto.APLRotation{
 		Type: proto.APLRotation_TypeAPL,
@@ -333,26 +349,7 @@ func (unit *Unit) newAPLRotation(config *proto.APLRotation) *APLRotation {
 		}
 	}
 
-	// Finalize
-	for i, action := range rotation.prepullActions {
-		rotation.doAndRecordWarnings(&rotation.prepullValidations[rotation.prepullIdxMap[i]], true, func() {
-			action.Finalize(rotation)
-		})
-	}
-
-	for groupIdx, group := range rotation.groups {
-		for actionIdx, action := range group.actions {
-			rotation.doAndRecordWarnings(&rotation.groupListValidations[groupIdx][rotation.groupListIdxMap[groupIdx][actionIdx]], false, func() {
-				action.Finalize(rotation)
-			})
-		}
-	}
-
-	for i, action := range rotation.priorityList {
-		rotation.doAndRecordWarnings(&rotation.priorityListValidations[rotation.priorityListIdxMap[i]], false, func() {
-			action.Finalize(rotation)
-		})
-	}
+	rotation.forEachEntry(func(action *APLAction) { action.Finalize(rotation) })
 
 	// Finalize orphaned values from compile-time constant folding.
 	for _, value := range rotation.orphanedValues {
@@ -389,27 +386,7 @@ func (rot *APLRotation) prepullStats() []*proto.APLActionStats {
 
 func (rot *APLRotation) getStats() *proto.APLStats {
 	// Perform one final round of validation after post-finalize effects.
-	for i, action := range rot.prepullActions {
-		rot.doAndRecordWarnings(&rot.prepullValidations[rot.prepullIdxMap[i]], true, func() {
-			rot.postFinalize(action)
-		})
-	}
-
-	// Parse groups
-	for groupIdx, group := range rot.groups {
-		// Parse actions in the group
-		for actionIdx, action := range group.actions {
-			rot.doAndRecordWarnings(&rot.groupListValidations[groupIdx][rot.groupListIdxMap[groupIdx][actionIdx]], false, func() {
-				rot.postFinalize(action)
-			})
-		}
-	}
-
-	for i, action := range rot.priorityList {
-		rot.doAndRecordWarnings(&rot.priorityListValidations[rot.priorityListIdxMap[i]], false, func() {
-			rot.postFinalize(action)
-		})
-	}
+	rot.forEachEntry(rot.postFinalize)
 
 	uuidValidationsArr := make([]*proto.UUIDValidations, len(rot.uuidValidations))
 	i := 0
@@ -435,26 +412,17 @@ func (rot *APLRotation) getStats() *proto.APLStats {
 	}
 }
 
-func getAllActionsSafe(action *APLAction) []*APLAction {
-	// Check if action is nil before calling GetAllActions
-	if action == nil {
-		return []*APLAction{}
-	}
-	return action.GetAllActions()
-}
-
 func (rot *APLRotation) allAPLActions() []*APLAction {
 	if rot == nil || rot.priorityList == nil {
 		return []*APLAction{}
 	}
 
-	actions := Flatten(MapSlice(rot.priorityList, getAllActionsSafe))
+	actions := allActionsOf(rot.priorityList)
 
 	//Grab rot.groups actions as well
 	if rot.groups != nil {
 		for _, group := range rot.groups {
-			groupActions := Flatten(MapSlice(group.actions, getAllActionsSafe))
-			actions = append(actions, groupActions...)
+			actions = append(actions, allActionsOf(group.actions)...)
 		}
 	}
 
@@ -553,7 +521,7 @@ func (rot *APLRotation) warnOnPrepullSwapWithoutMain() {
 // The Item Swaps an action holds, itself or inside it.
 func itemSwapsIn(action *APLAction) []*APLActionItemSwap {
 	var swaps []*APLActionItemSwap
-	for _, inner := range getAllActionsSafe(action) {
+	for _, inner := range action.GetAllActions() {
 		if swap, ok := inner.impl.(*APLActionItemSwap); ok {
 			swaps = append(swaps, swap)
 		}
@@ -693,7 +661,7 @@ func (rot *APLRotation) hasMove() bool {
 
 // Returns all action objects from the prepull as an unstructured list. Used for easily finding specific actions.
 func (rot *APLRotation) allPrepullActions() []*APLAction {
-	return Flatten(MapSlice(rot.prepullActions, func(action *APLAction) []*APLAction { return action.GetAllActions() }))
+	return allActionsOf(rot.prepullActions)
 }
 
 func (rot *APLRotation) reset(sim *Simulation) {

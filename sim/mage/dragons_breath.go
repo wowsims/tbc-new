@@ -1,6 +1,7 @@
 package mage
 
 import (
+	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
 )
 
@@ -39,9 +40,6 @@ func (mage *Mage) registerDragonsBreathSpell() {
 		BonusCoefficient: dragonsBreathRank.Direct.BonusCoefficient(),
 		ThreatMultiplier: 1,
 
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			baseDamage := dragonsBreathRank.Direct.Damage(sim)
-			spell.CalcAndDealAoeDamage(sim, baseDamage, spell.OutcomeMagicHitAndCrit)
-		},
+		ApplyEffects: shared.DealAreaDamage(dragonsBreathRank.Direct),
 	})
 }

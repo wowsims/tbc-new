@@ -5,13 +5,6 @@ import (
 	"github.com/wowsims/tbc/sim/core"
 )
 
-func (paladin *Paladin) getAvengersShieldTimer() *core.Timer {
-	if paladin.avengersShieldTimer == nil {
-		paladin.avengersShieldTimer = paladin.NewTimer()
-	}
-	return paladin.avengersShieldTimer
-}
-
 var AvengersShieldRankMap = spellData.AvengersShield
 
 // Avenger's Shield (Talent)
@@ -44,13 +37,10 @@ func (paladin *Paladin) registerAvengersShield(rankConfig shared.SpellData) {
 				CastTime: rankConfig.CastTime,
 			},
 			CD: core.Cooldown{
-				Timer:    paladin.getAvengersShieldTimer(),
+				Timer:    paladin.GetOrInitTimer(&paladin.avengersShieldTimer),
 				Duration: rankConfig.Cooldown,
 			},
-			ModifyCast: func(sim *core.Simulation, spell *core.Spell, cast *core.Cast) {
-				castTime := paladin.ApplyCastSpeedForSpell(cast.CastTime, spell)
-				paladin.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime+castTime)
-			},
+			ModifyCast: paladin.stopMeleeForCast,
 		},
 
 		BonusCoefficient: rankConfig.Direct.BonusCoefficient(),

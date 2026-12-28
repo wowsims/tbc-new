@@ -211,10 +211,7 @@ func (ai *MorogrimAI) registerThrash() {
 	})
 
 	procTrigger.ApplyOnInit(func(aura *core.Aura, sim *core.Simulation) {
-		config := *ai.Target.AutoAttacks.MHConfig()
-		config.ActionID = config.ActionID.WithTag(morogrimTidewalkerID + 18943)
-		config.Flags |= core.SpellFlagPassiveSpell
-		thrashSpell = ai.Target.GetOrRegisterSpell(config)
+		thrashSpell = ai.Target.RegisterExtraSwing(morogrimTidewalkerID + 18943)
 	})
 }
 

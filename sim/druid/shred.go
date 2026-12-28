@@ -41,9 +41,7 @@ func (druid *Druid) registerShredSpell() {
 			// bonuses are historically expressed post-multiplier, so scale up and back
 			// down around them to keep the result identical.
 			baseDamage := (shredRank.Direct.Damage(sim)*2.25+druid.IdolShredBonus+druid.ShredFlatBonus)/2.25 + spell.Unit.MHWeaponDamage(sim, spell.MeleeAttackPower(target))
-			if druid.MangleAuras != nil && druid.MangleAuras.Get(target).IsActive() {
-				baseDamage *= 1.3
-			}
+			baseDamage *= druid.mangleMultiplier(target)
 
 			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
 
@@ -56,9 +54,7 @@ func (druid *Druid) registerShredSpell() {
 
 		ExpectedInitialDamage: func(sim *core.Simulation, target *core.Unit, spell *core.Spell, _ bool) *core.SpellResult {
 			baseDamage := (shared.SpellDataMin(shredRank.Direct)*2.25+druid.IdolShredBonus+druid.ShredFlatBonus)/2.25 + spell.Unit.AutoAttacks.MH().CalculateAverageWeaponDamage(spell.MeleeAttackPower(target))
-			if druid.MangleAuras != nil && druid.MangleAuras.Get(target).IsActive() {
-				baseDamage *= 1.3
-			}
+			baseDamage *= druid.mangleMultiplier(target)
 			return spell.CalcDamage(sim, target, baseDamage, spell.OutcomeExpectedMeleeWeaponSpecialHitAndCrit)
 		},
 	})

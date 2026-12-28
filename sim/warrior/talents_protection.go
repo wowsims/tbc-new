@@ -163,9 +163,7 @@ func (war *Warrior) registerLastStand() {
 			},
 		},
 
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			aura.Activate(sim)
-		},
+		ApplyEffects: aura.ActivateOnCast,
 
 		RelatedSelfBuff: aura,
 	})
@@ -261,9 +259,7 @@ func (war *Warrior) registerConcussionBlow() {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			result := spell.CalcAndDealOutcome(sim, target, spell.OutcomeMeleeSpecialHit)
 
-			if !result.Landed() {
-				spell.IssueRefund(sim)
-			}
+			spell.RefundOnMiss(sim, result)
 		},
 	})
 }
@@ -299,17 +295,7 @@ func (war *Warrior) registerOneHandedWeaponSpecialization() {
 		return false
 	}
 
-	if hasOneHandEquipped() {
-		weaponMod.Activate()
-	}
-
-	war.RegisterItemSwapCallback(core.AllMeleeWeaponSlots(), func(sim *core.Simulation, slot proto.ItemSlot) {
-		if hasOneHandEquipped() {
-			weaponMod.Activate()
-		} else {
-			weaponMod.Deactivate()
-		}
-	})
+	war.ActivateModsWhile(core.AllMeleeWeaponSlots(), hasOneHandEquipped, weaponMod)
 }
 
 func (war *Warrior) registerImprovedDefensiveStance() {
@@ -373,9 +359,7 @@ func (war *Warrior) registerShieldSlam() {
 			baseDamage := shieldSlamRank.Direct.Damage(sim) + war.BlockDamageReduction()
 			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialHitAndCrit)
 
-			if !result.Landed() {
-				spell.IssueRefund(sim)
-			}
+			spell.RefundOnMiss(sim, result)
 		},
 	})
 }

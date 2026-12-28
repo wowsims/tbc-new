@@ -177,14 +177,14 @@ func (druid *Druid) RegisterCatFormAura() {
 	druid.CatFormAura.NewPassiveMovementSpeedEffect(0.25)
 }
 
-func (druid *Druid) registerCatFormSpell() {
-	druid.CatForm = druid.RegisterSpell(Any, core.SpellConfig{
-		SpellID:        768,
-		ClassSpellMask: DruidSpellCatForm,
+func (druid *Druid) registerFormSpell(spellID int32, classSpellMask int64, baseCostPercent float64, shift core.ApplySpellResults) *DruidSpell {
+	return druid.RegisterSpell(Any, core.SpellConfig{
+		SpellID:        spellID,
+		ClassSpellMask: classSpellMask,
 		Flags:          core.SpellFlagNoOnCastComplete | core.SpellFlagAPL,
 
 		ManaCost: core.ManaCostOptions{
-			BaseCostPercent: 35,
+			BaseCostPercent: baseCostPercent,
 		},
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
@@ -193,12 +193,16 @@ func (druid *Druid) registerCatFormSpell() {
 			IgnoreHaste: true,
 		},
 
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
-			if druid.CatFormAura.IsActive() {
-				druid.CatFormAura.Deactivate(sim)
-			}
-			druid.CatFormAura.Activate(sim)
-		},
+		ApplyEffects: shift,
+	})
+}
+
+func (druid *Druid) registerCatFormSpell() {
+	druid.CatForm = druid.registerFormSpell(768, DruidSpellCatForm, 35, func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
+		if druid.CatFormAura.IsActive() {
+			druid.CatFormAura.Deactivate(sim)
+		}
+		druid.CatFormAura.Activate(sim)
 	})
 }
 
@@ -291,41 +295,25 @@ func (druid *Druid) registerBearFormSpell() {
 	actionID := core.ActionID{SpellID: 9634} // Dire Bear Form
 	rageMetrics := druid.NewRageMetrics(actionID)
 
-	druid.BearForm = druid.RegisterSpell(Any, core.SpellConfig{
-		ActionID:       actionID,
-		ClassSpellMask: DruidSpellBearForm,
-		Flags:          core.SpellFlagNoOnCastComplete | core.SpellFlagAPL,
-
-		ManaCost: core.ManaCostOptions{
-			BaseCostPercent: 35,
-		},
-		Cast: core.CastConfig{
-			DefaultCast: core.Cast{
-				GCD: core.GCDDefault,
-			},
-			IgnoreHaste: true,
-		},
-
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
-			// Shifting before the pull keeps the configured starting rage: the
-			// rage wipe and the on-shift gains only model an in-combat shift.
-			if sim.CurrentTime > 0 {
-				if cur := druid.CurrentRage(); cur > 0 {
-					// Resets rage to 0 when entering bear form
-					druid.SpendRage(sim, cur, rageMetrics)
-				}
-				// Wolfshead Helm: +5 rage on shift into Bear.
-				rageGain := druid.WolfsheadRageBonus
-				// Furor: 20% chance per rank (rank 5 = 100%) to gain 10 rage on shift.
-				if druid.FurorProcChance == 1 || (druid.FurorProcChance > 0 && sim.RandomFloat("Furor") < druid.FurorProcChance) {
-					rageGain += 10.0
-				}
-				if rageGain > 0 {
-					druid.AddRage(sim, rageGain, rageMetrics)
-				}
+	druid.BearForm = druid.registerFormSpell(actionID.SpellID, DruidSpellBearForm, 35, func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
+		// Shifting before the pull keeps the configured starting rage: the
+		// rage wipe and the on-shift gains only model an in-combat shift.
+		if sim.CurrentTime > 0 {
+			if cur := druid.CurrentRage(); cur > 0 {
+				// Resets rage to 0 when entering bear form
+				druid.SpendRage(sim, cur, rageMetrics)
 			}
-			druid.BearFormAura.Activate(sim)
-		},
+			// Wolfshead Helm: +5 rage on shift into Bear.
+			rageGain := druid.WolfsheadRageBonus
+			// Furor: 20% chance per rank (rank 5 = 100%) to gain 10 rage on shift.
+			if druid.FurorProcChance == 1 || (druid.FurorProcChance > 0 && sim.RandomFloat("Furor") < druid.FurorProcChance) {
+				rageGain += 10.0
+			}
+			if rageGain > 0 {
+				druid.AddRage(sim, rageGain, rageMetrics)
+			}
+		}
+		druid.BearFormAura.Activate(sim)
 	})
 }
 
@@ -385,23 +373,7 @@ func (druid *Druid) RegisterMoonkinFormSpell() {
 		return
 	}
 
-	druid.MoonkinForm = druid.RegisterSpell(Any, core.SpellConfig{
-		SpellID:        24858,
-		ClassSpellMask: DruidSpellMoonkinForm,
-		Flags:          core.SpellFlagNoOnCastComplete | core.SpellFlagAPL,
-
-		ManaCost: core.ManaCostOptions{
-			BaseCostPercent: 22,
-		},
-		Cast: core.CastConfig{
-			DefaultCast: core.Cast{
-				GCD: core.GCDDefault,
-			},
-			IgnoreHaste: true,
-		},
-
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
-			druid.MoonkinFormAura.Activate(sim)
-		},
+	druid.MoonkinForm = druid.registerFormSpell(24858, DruidSpellMoonkinForm, 22, func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
+		druid.MoonkinFormAura.Activate(sim)
 	})
 }

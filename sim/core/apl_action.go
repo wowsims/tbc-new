@@ -107,6 +107,11 @@ func (action *APLAction) GetAllActions() []*APLAction {
 	return actions
 }
 
+// The actions and all inner ones, in list order.
+func allActionsOf(actions []*APLAction) []*APLAction {
+	return Flatten(MapSlice(actions, (*APLAction).GetAllActions))
+}
+
 // Returns all APLValues used by this action and all of its inner Actions.
 func (action *APLAction) GetAllAPLValues() []APLValue {
 	var values []APLValue

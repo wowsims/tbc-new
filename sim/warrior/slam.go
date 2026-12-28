@@ -44,9 +44,7 @@ func (war *Warrior) registerSlam() {
 			baseDamage := slamBaseDamage + spell.Unit.MHWeaponDamage(sim, spell.MeleeAttackPower(target))
 			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
 
-			if !result.Landed() {
-				spell.IssueRefund(sim)
-			}
+			spell.RefundOnMiss(sim, result)
 		},
 	})
 }

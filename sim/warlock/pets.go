@@ -3,6 +3,7 @@ package warlock
 import (
 	"time"
 
+	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
@@ -105,7 +106,6 @@ func (warlock *Warlock) makePet(
 	baseStats stats.Stats,
 	aaOptions *core.AutoAttackOptions,
 	statInheritance core.PetStatInheritance,
-	isGuardian bool,
 ) *WarlockPet {
 	pet := &WarlockPet{
 		Pet: core.NewPet(core.PetConfig{
@@ -114,7 +114,6 @@ func (warlock *Warlock) makePet(
 			BaseStats:       baseStats,
 			StatInheritance: statInheritance,
 			EnabledOnStart:  enabledOnStart,
-			IsGuardian:      isGuardian,
 		}),
 	}
 
@@ -173,65 +172,35 @@ func (warlock *Warlock) registerPets() {
 }
 
 func (warlock *Warlock) registerImp() *WarlockPet {
-	name := proto.WarlockOptions_Summon_name[int32(proto.WarlockOptions_Imp)]
-	enabledOnStart := proto.WarlockOptions_Imp == warlock.Options.Summon
-	return warlock.registerImpWithName(name, enabledOnStart, false)
-}
-
-func (warlock *Warlock) registerImpWithName(name string, enabledOnStart bool, isGuardian bool) *WarlockPet {
-	pet := warlock.RegisterPet(proto.WarlockOptions_Imp, 0, 0, name, enabledOnStart, isGuardian)
+	pet := warlock.registerPet(proto.WarlockOptions_Imp, 0, 0)
 	pet.registerFireboltSpell()
 	pet.MinMana = 145
 	return pet
 }
 
 func (warlock *Warlock) registerFelHunter() *WarlockPet {
-	name := proto.WarlockOptions_Summon_name[int32(proto.WarlockOptions_Felhunter)]
-	enabledOnStart := proto.WarlockOptions_Felhunter == warlock.Options.Summon
-	return warlock.registerFelHunterWithName(name, enabledOnStart, false)
-}
-
-func (warlock *Warlock) registerFelHunterWithName(name string, enabledOnStart bool, isGuardian bool) *WarlockPet {
-	pet := warlock.RegisterPet(proto.WarlockOptions_Felhunter, 2, 3.5, name, enabledOnStart, isGuardian)
+	pet := warlock.registerPet(proto.WarlockOptions_Felhunter, 2, 3.5)
 	//add felhunter ability
 	pet.MinMana = 130
 	return pet
 }
 
 func (warlock *Warlock) registerVoidWalker() *WarlockPet {
-	name := proto.WarlockOptions_Summon_name[int32(proto.WarlockOptions_Voidwalker)]
-	enabledOnStart := proto.WarlockOptions_Voidwalker == warlock.Options.Summon
-	return warlock.registerVoidWalkerWithName(name, enabledOnStart, false)
-}
-
-func (warlock *Warlock) registerVoidWalkerWithName(name string, enabledOnStart bool, isGuardian bool) *WarlockPet {
-	pet := warlock.RegisterPet(proto.WarlockOptions_Voidwalker, 2, 3.5, name, enabledOnStart, isGuardian)
+	pet := warlock.registerPet(proto.WarlockOptions_Voidwalker, 2, 3.5)
 	pet.registerTormentSpell()
 	pet.MinMana = 120
 	return pet
 }
 
 func (warlock *Warlock) registerSuccubus() *WarlockPet {
-	name := proto.WarlockOptions_Summon_name[int32(proto.WarlockOptions_Succubus)]
-	enabledOnStart := proto.WarlockOptions_Succubus == warlock.Options.Summon
-	return warlock.registerSuccubusWithName(name, enabledOnStart, false)
-}
-
-func (warlock *Warlock) registerSuccubusWithName(name string, enabledOnStart bool, isGuardian bool) *WarlockPet {
-	pet := warlock.RegisterPet(proto.WarlockOptions_Succubus, 173, 216, name, enabledOnStart, isGuardian)
+	pet := warlock.registerPet(proto.WarlockOptions_Succubus, 173, 216)
 	pet.registerLashOfPainSpell()
 	pet.MinMana = 190
 	return pet
 }
 
 func (warlock *Warlock) registerFelguard() *WarlockPet {
-	name := proto.WarlockOptions_Summon_name[int32(proto.WarlockOptions_Felguard)]
-	enabledOnStart := proto.WarlockOptions_Felguard == warlock.Options.Summon
-	return warlock.registerFelguardWithName(name, enabledOnStart, false)
-}
-
-func (warlock *Warlock) registerFelguardWithName(name string, enabledOnStart bool, isGuardian bool) *WarlockPet {
-	pet := warlock.RegisterPet(proto.WarlockOptions_Felguard, 173, 232, name, enabledOnStart, isGuardian)
+	pet := warlock.registerPet(proto.WarlockOptions_Felguard, 173, 232)
 	pet.registerCleaveSpell()
 	dfDep := pet.NewDynamicMultiplyStat(stats.AttackPower, 1)
 
@@ -259,27 +228,18 @@ func (warlock *Warlock) registerFelguardWithName(name string, enabledOnStart boo
 	return pet
 }
 
-func (warlock *Warlock) RegisterPet(
-	t proto.WarlockOptions_Summon,
-	min float64,
-	max float64,
-	name string,
-	enabledOnStart bool,
-	isGuardian bool,
-) *WarlockPet {
-	baseStats, ok := petBaseStats[t]
+func (warlock *Warlock) registerPet(summon proto.WarlockOptions_Summon, minDamage float64, maxDamage float64) *WarlockPet {
+	baseStats, ok := petBaseStats[summon]
 	if !ok {
 		panic("Undefined base stats for pet")
 	}
 
 	var attackOptions *core.AutoAttackOptions = nil
-	if t > 1 {
-		attackOptions = AutoAttackConfig(min, max)
+	if summon > proto.WarlockOptions_Imp {
+		attackOptions = AutoAttackConfig(minDamage, maxDamage)
 	}
 
-	inheritance := warlock.SimplePetStatInheritanceWithScale()
-
-	return warlock.makePet(name, enabledOnStart, *baseStats, attackOptions, inheritance, isGuardian)
+	return warlock.makePet(summon.String(), summon == warlock.Options.Summon, *baseStats, attackOptions, warlock.SimplePetStatInheritanceWithScale())
 }
 
 func (pet *WarlockPet) GetPet() *core.Pet {
@@ -339,13 +299,7 @@ func (pet *WarlockPet) registerFireboltSpell() {
 		ThreatMultiplier: 1,
 		BonusCoefficient: 0.571,
 
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			dmgRoll := pet.CalcAndRollDamageRange(sim, 112, 127)
-			result := spell.CalcDamage(sim, target, dmgRoll, spell.OutcomeMagicHitAndCrit)
-			spell.WaitTravelTime(sim, func(sim *core.Simulation) {
-				spell.DealDamage(sim, result)
-			})
-		},
+		ApplyEffects: shared.DealDamageAfterTravel(shared.SpellDataRange{Min: 112, Max: 127}),
 	}))
 }
 
@@ -376,10 +330,7 @@ func (pet *WarlockPet) registerLashOfPainSpell() {
 		ThreatMultiplier: 1,
 		BonusCoefficient: 0.429,
 
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			result := spell.CalcDamage(sim, target, 123, spell.OutcomeMagicHitAndCrit)
-			spell.DealDamage(sim, result)
-		},
+		ApplyEffects: shared.DealDamage(shared.SpellDataFlat{Value: 123}),
 	}))
 
 }
@@ -405,11 +356,8 @@ func (pet *WarlockPet) registerTormentSpell() {
 				Duration: time.Second * 5,
 			},
 		},
-		DefenseType: core.DefenseTypeMagic,
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			result := spell.CalcDamage(sim, target, 1000, spell.OutcomeMagicHitAndCrit)
-			spell.DealDamage(sim, result)
-		},
+		DefenseType:  core.DefenseTypeMagic,
+		ApplyEffects: shared.DealDamage(shared.SpellDataFlat{Value: 1000}),
 	}))
 }
 
@@ -439,8 +387,7 @@ func (pet *WarlockPet) registerCleaveSpell() {
 		},
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			dmgRoll := pet.CalcAndRollDamageRange(sim, 270, 320) + 78
-			result := spell.CalcDamage(sim, target, dmgRoll, spell.OutcomeMeleeSpecialHitAndCrit)
-			spell.DealDamage(sim, result)
+			spell.CalcAndDealDamage(sim, target, dmgRoll, spell.OutcomeMeleeSpecialHitAndCrit)
 		},
 	}))
 }

@@ -1,6 +1,7 @@
 package mage
 
 import (
+	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
 )
 
@@ -34,9 +35,6 @@ func (mage *Mage) registerFrostNovaSpell() {
 		BonusCoefficient: frostNovaRank.Direct.BonusCoefficient(),
 		ThreatMultiplier: 1,
 
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			baseDamage := frostNovaRank.Direct.Damage(sim)
-			spell.CalcAndDealAoeDamage(sim, baseDamage, spell.OutcomeMagicHitAndCrit)
-		},
+		ApplyEffects: shared.DealAreaDamage(frostNovaRank.Direct),
 	})
 }

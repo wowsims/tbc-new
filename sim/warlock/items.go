@@ -88,16 +88,13 @@ var ItemSetVoidheartRaiment = core.NewItemSet(core.ItemSet{
 				},
 			})
 		},
-		4: func(agent core.Agent, setBonusAura *core.Aura) {
-			// Increases the duration of your Corruption and Immolate abilities by 3 sec.
-			// Improved Corruption and Immolate - 37380
-
-			setBonusAura.AttachSpellMod(core.SpellModConfig{
-				Kind:      core.SpellMod_DotNumberOfTicks_Flat,
-				IntValue:  1,
-				ClassMask: WarlockSpellCorruption | WarlockSpellImmolateDot,
-			}).ExposeToAPL(37380)
-		},
+		// Increases the duration of your Corruption and Immolate abilities by 3 sec.
+		// Improved Corruption and Immolate - 37380
+		4: core.SpellModSetBonus(37380, core.SpellModConfig{
+			Kind:      core.SpellMod_DotNumberOfTicks_Flat,
+			IntValue:  1,
+			ClassMask: WarlockSpellCorruption | WarlockSpellImmolateDot,
+		}),
 	},
 })
 
@@ -208,16 +205,24 @@ var ItemSetMaleficRaiment = core.NewItemSet(core.ItemSet{
 				},
 			})
 		},
-		4: func(agent core.Agent, setBonusAura *core.Aura) {
-			// Increases damage done by shadowbolt and incinerate by 6%.
-			setBonusAura.AttachSpellMod(core.SpellModConfig{
-				Kind:       core.SpellMod_DamageDone_Flat,
-				FloatValue: 0.06,
-				ClassMask:  WarlockSpellShadowBolt | WarlockSpellIncinerate,
-			}).ExposeToAPL(38393)
-		},
+		// Increases damage done by shadowbolt and incinerate by 6%.
+		4: core.SpellModSetBonus(38393, core.SpellModConfig{
+			Kind:       core.SpellMod_DamageDone_Flat,
+			FloatValue: 0.06,
+			ClassMask:  WarlockSpellShadowBolt | WarlockSpellIncinerate,
+		}),
 	},
 })
+
+func allResistances(value float64) stats.Stats {
+	return stats.Stats{
+		stats.ArcaneResistance: value,
+		stats.FireResistance:   value,
+		stats.FrostResistance:  value,
+		stats.NatureResistance: value,
+		stats.ShadowResistance: value,
+	}
+}
 
 func init() {
 
@@ -267,9 +272,7 @@ func init() {
 				return warlock.ActivePet != nil
 			},
 
-			ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-				aura.Activate(sim)
-			},
+			ApplyEffects: aura.ActivateOnCast,
 		})
 
 		warlock.AddMajorCooldown(core.MajorCooldown{
@@ -283,15 +286,8 @@ func init() {
 	})
 
 	// Void Star Talisman
-	core.NewItemEffect(30449, func(agent core.Agent) {
-		warlock := agent.(WarlockAgent).GetWarlock()
-		resistanceStats := stats.Stats{
-			stats.ArcaneResistance: 130.0,
-			stats.FireResistance:   130.0,
-			stats.FrostResistance:  130.0,
-			stats.NatureResistance: 130.0,
-			stats.ShadowResistance: 130.0,
-		}
+	core.NewWornItemAura(30449, "Void Star Talisman", func(agent core.Agent, aura *core.Aura) {
+		resistanceStats := allResistances(130)
 
 		applyPetStats := func(sim *core.Simulation, stats stats.Stats) {
 			for _, pet := range agent.(WarlockAgent).GetWarlock().Pets {
@@ -299,17 +295,11 @@ func init() {
 			}
 		}
 
-		aura := core.MakePermanent(warlock.RegisterAura(core.Aura{
-			Label: "Void Star Talisman",
-			OnGain: func(aura *core.Aura, sim *core.Simulation) {
-				applyPetStats(sim, resistanceStats)
-			},
-			OnExpire: func(aura *core.Aura, sim *core.Simulation) {
-				applyPetStats(sim, resistanceStats.Invert())
-			},
-		}))
-
-		warlock.ItemSwap.RegisterProc(30449, aura)
+		aura.ApplyOnGain(func(_ *core.Aura, sim *core.Simulation) {
+			applyPetStats(sim, resistanceStats)
+		}).ApplyOnExpire(func(_ *core.Aura, sim *core.Simulation) {
+			applyPetStats(sim, resistanceStats.Invert())
+		})
 	})
 
 	// Ashtongue Talisman of Shadows
@@ -321,9 +311,7 @@ func init() {
 			ClassSpellMask: WarlockSpellCorruption,
 			Callback:       core.CallbackOnPeriodicDamageDealt,
 			ProcChance:     0.20,
-			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				ashtongueAura.Activate(sim)
-			},
+			Handler:        core.ActivateAura(ashtongueAura.Aura),
 		})
 
 		warlock.ItemSwap.RegisterProc(32493, procAura)

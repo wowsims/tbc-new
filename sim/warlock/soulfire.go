@@ -1,6 +1,7 @@
 package warlock
 
 import (
+	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
 )
 
@@ -34,13 +35,7 @@ func (warlock *Warlock) registerSoulfire() {
 		ThreatMultiplier: 1,
 		BonusCoefficient: soulfireCoeff,
 
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			dmgRoll := soulfireRank.Direct.Damage(sim)
-			result := spell.CalcDamage(sim, target, dmgRoll, spell.OutcomeMagicHitAndCrit)
-			spell.WaitTravelTime(sim, func(sim *core.Simulation) {
-				spell.DealDamage(sim, result)
-			})
-		},
+		ApplyEffects: shared.DealDamageAfterTravel(soulfireRank.Direct),
 	})
 
 }

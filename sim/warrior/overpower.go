@@ -64,7 +64,7 @@ func (war *Warrior) registerOverpower() {
 		DamageMultiplier: 1,
 		ThreatMultiplier: 0.75,
 
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
+		ExtraCastCondition: func(_ *core.Simulation, target *core.Unit) bool {
 			return aura.IsActive() && target == dodged && war.StanceMatches(BattleStance)
 		},
 
@@ -73,9 +73,7 @@ func (war *Warrior) registerOverpower() {
 			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
 			aura.Deactivate(sim)
 
-			if !result.Landed() {
-				spell.IssueRefund(sim)
-			}
+			spell.RefundOnMiss(sim, result)
 		},
 	})
 }

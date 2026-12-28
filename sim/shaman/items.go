@@ -7,21 +7,20 @@ import (
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
+// A totem that adds to the damage of Lightning Bolt and Chain Lightning.
+func newLightningTotem(itemID int32, label string, damage float64) {
+	core.NewWornItemAura(itemID, label, func(_ core.Agent, aura *core.Aura) {
+		aura.AttachSpellMod(core.SpellModConfig{
+			Kind:       core.SpellMod_BaseDamage_Flat,
+			FloatValue: damage,
+			ClassMask:  SpellMaskLightningBolt | SpellMaskChainLightning | SpellMaskOverload,
+		})
+	})
+}
+
 func init() {
 	// Communal Totem of Lightning
-	core.NewItemEffect(186071, func(agent core.Agent) {
-		character := agent.GetCharacter()
-
-		aura := core.MakePermanent(character.RegisterAura(core.Aura{
-			Label: "Communal Totem of Lightning",
-		}).AttachSpellMod(core.SpellModConfig{
-			Kind:       core.SpellMod_BaseDamage_Flat,
-			FloatValue: 10.0,
-			ClassMask:  SpellMaskLightningBolt | SpellMaskChainLightning | SpellMaskOverload,
-		}))
-
-		character.ItemSwap.RegisterProc(186071, aura)
-	})
+	newLightningTotem(186071, "Communal Totem of Lightning", 10)
 
 	// Skycall Totem
 	core.NewItemEffect(33506, func(agent core.Agent) {
@@ -36,14 +35,10 @@ func init() {
 			CanProcFromProcs: true, // 43750 carries the bit, so it hears overloads.
 			ClassSpellMask:   SpellMaskLightningBolt | SpellMaskLightningBoltOverload,
 			ProcChance:       0.15,
-			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				aura.Activate(sim)
-			},
+			Handler:          core.ActivateAura(aura.Aura),
 		})
 
-		eligibleSlots := character.ItemSwap.EligibleSlotsForItem(33506)
-		character.AddStatProcBuff(33506, aura, false, eligibleSlots)
-		character.ItemSwap.RegisterProc(33506, procAura)
+		character.AddItemStatProc(33506, aura, procAura)
 	})
 
 	// Stonebreaker's Totem
@@ -59,74 +54,40 @@ func init() {
 			ClassSpellMask: SpellMaskFlameShockDirect | SpellMaskEarthShock | SpellMaskFrostShock,
 			ProcChance:     0.5,
 			ICD:            time.Second * 10,
-			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				aura.Activate(sim)
-			},
+			Handler:        core.ActivateAura(aura.Aura),
 		})
 
-		eligibleSlots := character.ItemSwap.EligibleSlotsForItem(33507)
-		character.AddStatProcBuff(33507, aura, false, eligibleSlots)
-		character.ItemSwap.RegisterProc(33507, procAura)
+		character.AddItemStatProc(33507, aura, procAura)
 	})
 
 	// Totem of Ancestral Guidance
-	core.NewItemEffect(32330, func(agent core.Agent) {
-		character := agent.GetCharacter()
-
-		aura := core.MakePermanent(character.RegisterAura(core.Aura{
-			Label: "Totem of Ancestral Guidance",
-		}).AttachSpellMod(core.SpellModConfig{
-			Kind:       core.SpellMod_BaseDamage_Flat,
-			FloatValue: 85.0,
-			ClassMask:  SpellMaskLightningBolt | SpellMaskChainLightning | SpellMaskOverload,
-		}))
-
-		character.ItemSwap.RegisterProc(32330, aura)
-	})
+	newLightningTotem(32330, "Totem of Ancestral Guidance", 85)
 
 	// Totem of Impact (A)
-	core.NewItemEffect(27984, func(agent core.Agent) {
-		character := agent.GetCharacter()
-
-		aura := core.MakePermanent(character.RegisterAura(core.Aura{
-			Label: "Totem of Impact (A)",
-		}).AttachSpellMod(core.SpellModConfig{
+	core.NewWornItemAura(27984, "Totem of Impact (A)", func(_ core.Agent, aura *core.Aura) {
+		aura.AttachSpellMod(core.SpellModConfig{
 			Kind:       core.SpellMod_BaseDamage_Flat,
 			FloatValue: 46.0,
 			ClassMask:  SpellMaskShock,
-		}))
-
-		character.ItemSwap.RegisterProc(27984, aura)
+		})
 	})
 
 	// Totem of Impact (H)
-	core.NewItemEffect(27947, func(agent core.Agent) {
-		character := agent.GetCharacter()
-
-		aura := core.MakePermanent(character.RegisterAura(core.Aura{
-			Label: "Totem of Impact (H)",
-		}).AttachSpellMod(core.SpellModConfig{
+	core.NewWornItemAura(27947, "Totem of Impact (H)", func(_ core.Agent, aura *core.Aura) {
+		aura.AttachSpellMod(core.SpellModConfig{
 			Kind:       core.SpellMod_BaseDamage_Flat,
 			FloatValue: 46.0,
 			ClassMask:  SpellMaskShock,
-		}))
-
-		character.ItemSwap.RegisterProc(27947, aura)
+		})
 	})
 
 	// Totem of Lightning
-	core.NewItemEffect(28066, func(agent core.Agent) {
-		character := agent.GetCharacter()
-
-		aura := core.MakePermanent(character.RegisterAura(core.Aura{
-			Label: "Reduced Lightning Cost",
-		}).AttachSpellMod(core.SpellModConfig{
+	core.NewWornItemAura(28066, "Reduced Lightning Cost", func(_ core.Agent, aura *core.Aura) {
+		aura.AttachSpellMod(core.SpellModConfig{
 			Kind:      core.SpellMod_PowerCost_Flat,
 			IntValue:  -15,
 			ClassMask: SpellMaskLightningBolt,
-		}))
-
-		character.ItemSwap.RegisterProc(28066, aura)
+		})
 	})
 
 	// Totem of Rage
@@ -145,50 +106,13 @@ func init() {
 	// })
 
 	// Totem of the Storm
-	core.NewItemEffect(23199, func(agent core.Agent) {
-		character := agent.GetCharacter()
-
-		aura := core.MakePermanent(character.RegisterAura(core.Aura{
-			Label: "Totem of the Storm",
-		}).AttachSpellMod(core.SpellModConfig{
-			Kind:       core.SpellMod_BaseDamage_Flat,
-			FloatValue: 33.0,
-			ClassMask:  SpellMaskLightningBolt | SpellMaskChainLightning | SpellMaskOverload,
-		}))
-
-		character.ItemSwap.RegisterProc(23199, aura)
-	})
+	newLightningTotem(23199, "Totem of the Storm", 33)
 
 	// Totem of the Void
-	core.NewItemEffect(28248, func(agent core.Agent) {
-		character := agent.GetCharacter()
+	newLightningTotem(28248, "Totem of the Void", 55)
 
-		aura := core.MakePermanent(character.RegisterAura(core.Aura{
-			Label: "Totem of the Void",
-		}).AttachSpellMod(core.SpellModConfig{
-			Kind:       core.SpellMod_BaseDamage_Flat,
-			FloatValue: 55.0,
-			ClassMask:  SpellMaskLightningBolt | SpellMaskChainLightning | SpellMaskOverload,
-		}))
-
-		character.ItemSwap.RegisterProc(28248, aura)
-	})
-
-	core.NewItemEffect(27815, func(agent core.Agent) {
-		shaman := agent.(ShamanAgent).GetShaman()
-
-		bonusAP := 80.0
-		aura := core.MakePermanent(shaman.RegisterAura(core.Aura{
-			Label: "Increased Windfury Weapon AP Bonus",
-			OnGain: func(aura *core.Aura, sim *core.Simulation) {
-				shaman.WindfuryAPBonus += bonusAP
-			},
-			OnExpire: func(aura *core.Aura, sim *core.Simulation) {
-				shaman.WindfuryAPBonus -= bonusAP
-			},
-		}))
-
-		shaman.ItemSwap.RegisterProc(27815, aura)
+	core.NewWornItemAura(27815, "Increased Windfury Weapon AP Bonus", func(agent core.Agent, aura *core.Aura) {
+		aura.AttachAdditivePseudoStatBuff(&agent.(ShamanAgent).GetShaman().WindfuryAPBonus, 80)
 	})
 
 	// Ashtongue Talisman of Vision

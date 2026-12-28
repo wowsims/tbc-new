@@ -37,9 +37,13 @@ A value or action reaches the rotation and the kind picker in five places, all i
 2. A case in `newAPLValueWithContext` (`apl_value.go`) or `newAPLActionImpl` (`apl_action.go`). A class-only one goes in
    the class's `NewAPLValue` or `NewAPLAction`, which runs before core's switch.
 3. The constructor in the topic file. It resolves ids through `rot.GetAPLSpell` or `rot.GetAPLAura`, which warn on a
-   miss, and returns nil when they find nothing. A value embeds `DefaultAPLValueImpl` and implements the getter for its
-   `Type()`. The other getters panic. Core's switch sets `Uuid` by reflection. A class `NewAPLValue` returns before it,
-   so a class value passes `config.Uuid` along itself (`sim/shaman/apl_values.go`).
+   miss, and returns nil when they find nothing. A value's struct starts with its type marker (`APLBoolValue`,
+   `APLIntValue`, `APLFloatValue`, `APLDurationValue`), which gives it `Type()`. After the marker, embed
+   `DefaultAPLValueImpl`. A value in `sim/core` that reads one spell, aura, dot or sequence embeds `spellValue`,
+   `auraValue`, `dotValue` or `sequenceValue` in its place. Never embed both, since each base already holds
+   `DefaultAPLValueImpl`. The value implements the getter for its `Type()`. The other getters panic. Core's switch sets
+   `Uuid`. A class `NewAPLValue` returns before it, so a class value passes `config.Uuid` along itself
+   (`sim/shaman/apl_values.go`).
 4. The entry in `valueKinds` or `actionKinds`: label, submenu, `includeIf` (prepull, spec) and fields. The mapped type
    fails `npm run type-check` without one. Only boolean, number and string fields put their label in the row
    (`INLINE_KINDS` in `ui/features/apl/components/FieldGroup/utils.ts`). A labelled enum or picker stacks its label

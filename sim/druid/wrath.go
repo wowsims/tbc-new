@@ -41,9 +41,7 @@ func (druid *Druid) registerWrathSpell() {
 				druid.procNaturesGrace(sim)
 			}
 
-			spell.WaitTravelTime(sim, func(sim *core.Simulation) {
-				spell.DealDamage(sim, result)
-			})
+			spell.DealDamageAfterTravel(sim, result)
 		},
 	})
 }

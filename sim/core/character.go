@@ -616,6 +616,15 @@ func (character *Character) GetMHWeapon() *Item {
 	}
 	return weapon
 }
+
+// The hand type of the main hand: two-handed, or one-handed for anything else.
+func (character *Character) GetMainHandType() proto.HandType {
+	if mh := character.GetMHWeapon(); mh != nil && mh.HandType == proto.HandType_HandTypeTwoHand {
+		return proto.HandType_HandTypeTwoHand
+	}
+	return proto.HandType_HandTypeOneHand
+}
+
 func (character *Character) HasMHWeapon() bool {
 	return character.GetMHWeapon() != nil
 }
@@ -809,6 +818,12 @@ func (character *Character) AddStatProcBuff(effectID int32, procAura *StatBuffAu
 	character.RegisterItemSwapCallback(eligibleSlots, func(sim *Simulation, slot proto.ItemSlot) {
 		procAura.IsSwapped = !hasEquippedCheck(effectID, eligibleSlots)
 	})
+}
+
+// Registers an item's stat proc: the buff for the APL's proc lists, the trigger to follow the item through swaps.
+func (character *Character) AddItemStatProc(itemID int32, buff *StatBuffAura, trigger *Aura) {
+	character.AddStatProcBuff(itemID, buff, false, character.ItemSwap.EligibleSlotsForItem(itemID))
+	character.ItemSwap.RegisterProc(itemID, trigger)
 }
 
 func (character *Character) GetMatchingItemProcAuras(statTypesToMatch []stats.Stat, minIcd time.Duration) []*StatBuffAura {

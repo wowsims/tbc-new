@@ -1,6 +1,7 @@
 package mage
 
 import (
+	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
 )
 
@@ -33,9 +34,6 @@ func (mage *Mage) registerFireBlastSpell() {
 		BonusCoefficient: fireBlastRank.Direct.BonusCoefficient(),
 		ThreatMultiplier: 1,
 
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			baseDamage := fireBlastRank.Direct.Damage(sim)
-			spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
-		},
+		ApplyEffects: shared.DealDamage(fireBlastRank.Direct),
 	})
 }

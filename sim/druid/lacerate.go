@@ -50,16 +50,12 @@ func (druid *Druid) registerLacerateSpell() {
 				perStack := tickDamageBase + druid.IdolLacerateBonus + druid.LacerateTickBonus + 0.01*dot.Spell.MeleeAttackPower(target)
 				dot.SnapshotPhysical(target, perStack*float64(dot.Aura.GetStacks()))
 			},
-			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
-			},
+			OnTick: core.DealSnapshotTick,
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := tickDamageBase + druid.IdolLacerateBonus + druid.LacerateTickBonus + 0.01*spell.MeleeAttackPower(target)
-			if druid.MangleAuras != nil && druid.MangleAuras.Get(target).IsActive() {
-				baseDamage *= 1.3
-			}
+			baseDamage *= druid.mangleMultiplier(target)
 			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
 
 			if result.Landed() {

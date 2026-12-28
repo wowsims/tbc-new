@@ -42,25 +42,7 @@ func (mage *Mage) registerArcanePowerSpell() {
 		},
 	})
 
-	arcanePowerSpell := mage.RegisterSpell(core.SpellConfig{
-		SpellID:        12042,
-		DefenseType:    core.DefenseTypeMagic,
-		Flags:          core.SpellFlagNoOnCastComplete,
-		ClassSpellMask: MageSpellArcanePower,
-		Cast: core.CastConfig{
-			DefaultCast: core.Cast{
-				NonEmpty: true,
-			},
-			CD: core.Cooldown{
-				Timer:    mage.NewTimer(),
-				Duration: time.Second * 180,
-			},
-		},
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
-			mage.ArcanePowerAura.Activate(sim)
-		},
-		RelatedSelfBuff: mage.ArcanePowerAura,
-	})
+	arcanePowerSpell := mage.registerSelfBuffCooldown(mage.ArcanePowerAura, MageSpellArcanePower, core.SpellFlagNone, 0)
 
 	mage.AddMajorCooldown(core.MajorCooldown{
 		Spell: arcanePowerSpell,

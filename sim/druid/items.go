@@ -16,20 +16,10 @@ func (druid *Druid) wearsRavenGoddess() bool {
 
 func init() {
 	// Idol of Brutality (23198): +50 flat to Maul, +10 flat to Swipe.
-	core.NewItemEffect(23198, func(agent core.Agent) {
+	core.NewWornItemAura(23198, "Idol of Brutality", func(agent core.Agent, aura *core.Aura) {
 		druid := agent.(DruidAgent).GetDruid()
-		aura := core.MakePermanent(druid.RegisterAura(core.Aura{
-			Label: "Idol of Brutality",
-			OnGain: func(_ *core.Aura, _ *core.Simulation) {
-				druid.IdolMaulBonus += 50
-				druid.IdolSwipeBonus += 10
-			},
-			OnExpire: func(_ *core.Aura, _ *core.Simulation) {
-				druid.IdolMaulBonus -= 50
-				druid.IdolSwipeBonus -= 10
-			},
-		}))
-		druid.ItemSwap.RegisterProc(23198, aura)
+		aura.AttachAdditivePseudoStatBuff(&druid.IdolMaulBonus, 50).
+			AttachAdditivePseudoStatBuff(&druid.IdolSwipeBonus, 10)
 	})
 
 	// Idol of Terror (33509): Mangle has 85% chance to grant 65 agility for 10 sec (10s ICD).
@@ -45,9 +35,7 @@ func init() {
 			Outcome:        core.OutcomeLanded,
 			ProcChance:     0.85,
 			ICD:            time.Second * 10,
-			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				procAura.Activate(sim)
-			},
+			Handler:        core.ActivateAura(procAura.Aura),
 		}))
 		druid.ItemSwap.RegisterProc(33509, aura)
 	})
@@ -64,9 +52,7 @@ func init() {
 			Callback:       core.CallbackOnSpellHitDealt,
 			Outcome:        core.OutcomeLanded,
 			ProcChance:     1.0,
-			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				procAura.Activate(sim)
-			},
+			Handler:        core.ActivateAura(procAura.Aura),
 		}))
 		druid.ItemSwap.RegisterProc(32257, aura)
 	})
@@ -97,26 +83,19 @@ func init() {
 			ClassSpellMask: DruidSpellMoonfireInitial,
 			Outcome:        core.OutcomeLanded,
 			ProcChance:     0.5,
-			Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
-				procAura.Activate(sim)
-			},
+			Handler:        core.ActivateAura(procAura.Aura),
 		})
 
 		druid.ItemSwap.RegisterProc(33510, aura)
 	})
 
 	// Ivory Idol of the Moongoddess
-	core.NewItemEffect(27518, func(agent core.Agent) {
-		character := agent.GetCharacter()
-		aura := core.MakePermanent(character.RegisterAura(core.Aura{
-			Label: "Increased Starfire Damage",
-		}).AttachSpellMod(core.SpellModConfig{
+	core.NewWornItemAura(27518, "Increased Starfire Damage", func(_ core.Agent, aura *core.Aura) {
+		aura.AttachSpellMod(core.SpellModConfig{
 			ClassMask:  DruidSpellStarfire,
 			Kind:       core.SpellMod_BaseDamage_Flat,
 			FloatValue: 55.0,
-		}))
-
-		character.ItemSwap.RegisterProc(27518, aura)
+		})
 	})
 
 	// Living Root of the Wildheart
@@ -145,96 +124,44 @@ func init() {
 	})
 
 	// Idol of the Avenger
-	core.NewItemEffect(31025, func(agent core.Agent) {
+	core.NewWornItemAura(31025, "Increased Wrath Damage", func(agent core.Agent, aura *core.Aura) {
 		// Increases the damage dealt by Wrath by 25.
-		druid := agent.(DruidAgent).GetDruid()
-		aura := core.MakePermanent(druid.RegisterAura(core.Aura{
-			Label: "Increased Wrath Damage",
-			OnGain: func(_ *core.Aura, _ *core.Simulation) {
-				druid.IdolWrathBonus += 25
-			},
-			OnExpire: func(_ *core.Aura, _ *core.Simulation) {
-				druid.IdolWrathBonus -= 25
-			},
-		}))
-
-		druid.ItemSwap.RegisterProc(31025, aura)
+		aura.AttachAdditivePseudoStatBuff(&agent.(DruidAgent).GetDruid().IdolWrathBonus, 25)
 	})
 
 	// Staff of Natural Fury
-	core.NewItemEffect(31334, func(agent core.Agent) {
+	core.NewWornItemAura(31334, "Staff of Natural Fury", func(_ core.Agent, aura *core.Aura) {
 		// Reduces the base Mana cost of your shapeshifting spells by 200.
-		character := agent.GetCharacter()
-		aura := core.MakePermanent(character.RegisterAura(core.Aura{
-			Label: "Staff of Natural Fury",
-		}).AttachSpellMod(core.SpellModConfig{
+		aura.AttachSpellMod(core.SpellModConfig{
 			ClassMask: DruidSpellCatForm | DruidSpellBearForm,
 			Kind:      core.SpellMod_PowerCost_Flat,
 			IntValue:  -200,
-		}))
-		character.ItemSwap.RegisterProc(31334, aura)
+		})
 	})
 
 	// Idol of the Beast (25667): Increases the damage dealt by Ferocious Bite by 14 per combo point.
-	core.NewItemEffect(25667, func(agent core.Agent) {
+	core.NewWornItemAura(25667, "Idol of the Beast", func(agent core.Agent, aura *core.Aura) {
 		druid := agent.(DruidAgent).GetDruid()
-		aura := core.MakePermanent(druid.RegisterAura(core.Aura{
-			Label: "Idol of the Beast",
-			OnGain: func(_ *core.Aura, _ *core.Simulation) {
-				druid.IdolFerociousBiteBonus += 14
-			},
-			OnExpire: func(_ *core.Aura, _ *core.Simulation) {
-				druid.IdolFerociousBiteBonus -= 14
-			},
-		}))
-		druid.ItemSwap.RegisterProc(25667, aura)
+		aura.AttachAdditivePseudoStatBuff(&druid.IdolFerociousBiteBonus, 14)
 	})
 
 	// Idol of the Wild (28064): Increases the damage dealt by Mangle by 24 (Cat) or 52 (Bear).
-	core.NewItemEffect(28064, func(agent core.Agent) {
+	core.NewWornItemAura(28064, "Idol of the Wild", func(agent core.Agent, aura *core.Aura) {
 		druid := agent.(DruidAgent).GetDruid()
-		aura := core.MakePermanent(druid.RegisterAura(core.Aura{
-			Label: "Idol of the Wild",
-			OnGain: func(_ *core.Aura, _ *core.Simulation) {
-				druid.IdolMangleCatBonus += 24
-				druid.IdolMangleBearBonus += 52
-			},
-			OnExpire: func(_ *core.Aura, _ *core.Simulation) {
-				druid.IdolMangleCatBonus -= 24
-				druid.IdolMangleBearBonus -= 52
-			},
-		}))
-		druid.ItemSwap.RegisterProc(28064, aura)
+		aura.AttachAdditivePseudoStatBuff(&druid.IdolMangleCatBonus, 24).
+			AttachAdditivePseudoStatBuff(&druid.IdolMangleBearBonus, 52)
 	})
 
 	// Idol of Feral Shadows (28372): Increases the damage dealt by Rip by 7 per combo point per tick.
-	core.NewItemEffect(28372, func(agent core.Agent) {
+	core.NewWornItemAura(28372, "Idol of Feral Shadows", func(agent core.Agent, aura *core.Aura) {
 		druid := agent.(DruidAgent).GetDruid()
-		aura := core.MakePermanent(druid.RegisterAura(core.Aura{
-			Label: "Idol of Feral Shadows",
-			OnGain: func(_ *core.Aura, _ *core.Simulation) {
-				druid.IdolRipBonus += 7
-			},
-			OnExpire: func(_ *core.Aura, _ *core.Simulation) {
-				druid.IdolRipBonus -= 7
-			},
-		}))
-		druid.ItemSwap.RegisterProc(28372, aura)
+		aura.AttachAdditivePseudoStatBuff(&druid.IdolRipBonus, 7)
 	})
 
 	// Everbloom Idol (29390): Increases the damage dealt by Shred by 88.
-	core.NewItemEffect(29390, func(agent core.Agent) {
+	core.NewWornItemAura(29390, "Everbloom Idol", func(agent core.Agent, aura *core.Aura) {
 		druid := agent.(DruidAgent).GetDruid()
-		aura := core.MakePermanent(druid.RegisterAura(core.Aura{
-			Label: "Everbloom Idol",
-			OnGain: func(_ *core.Aura, _ *core.Simulation) {
-				druid.IdolShredBonus += 88
-			},
-			OnExpire: func(_ *core.Aura, _ *core.Simulation) {
-				druid.IdolShredBonus -= 88
-			},
-		}))
-		druid.ItemSwap.RegisterProc(29390, aura)
+		aura.AttachAdditivePseudoStatBuff(&druid.IdolShredBonus, 88)
 	})
 
 	// Idol of the Raven Goddess: Leader of the Pack gives 20 more critical strike rating, Moonkin Aura 20 more spell
@@ -269,31 +196,15 @@ func init() {
 		aura := core.MakePermanent(druid.RegisterAura(core.Aura{
 			Label:    "Wolfshead Helm",
 			ActionID: core.ActionID{SpellID: 17768},
-			OnGain: func(_ *core.Aura, _ *core.Simulation) {
-				druid.WolfsheadEnergyBonus += 20
-				druid.WolfsheadRageBonus += 5
-			},
-			OnExpire: func(_ *core.Aura, _ *core.Simulation) {
-				druid.WolfsheadEnergyBonus -= 20
-				druid.WolfsheadRageBonus -= 5
-			},
-		}))
+		}).AttachAdditivePseudoStatBuff(&druid.WolfsheadEnergyBonus, 20).
+			AttachAdditivePseudoStatBuff(&druid.WolfsheadRageBonus, 5))
 		druid.ItemSwap.RegisterProc(8345, aura)
 	})
 
 	// Idol of Ursoc (27744): Increases the damage dealt by Lacerate by 8 per tick per stack.
-	core.NewItemEffect(27744, func(agent core.Agent) {
+	core.NewWornItemAura(27744, "Idol of Ursoc", func(agent core.Agent, aura *core.Aura) {
 		druid := agent.(DruidAgent).GetDruid()
-		aura := core.MakePermanent(druid.RegisterAura(core.Aura{
-			Label: "Idol of Ursoc",
-			OnGain: func(_ *core.Aura, _ *core.Simulation) {
-				druid.IdolLacerateBonus += 8
-			},
-			OnExpire: func(_ *core.Aura, _ *core.Simulation) {
-				druid.IdolLacerateBonus -= 8
-			},
-		}))
-		druid.ItemSwap.RegisterProc(27744, aura)
+		aura.AttachAdditivePseudoStatBuff(&druid.IdolLacerateBonus, 8)
 	})
 
 	// Ashtongue Talisman of Equilibrium

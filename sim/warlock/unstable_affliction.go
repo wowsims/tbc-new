@@ -1,8 +1,6 @@
 package warlock
 
 import (
-	"time"
-
 	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
 )
@@ -38,35 +36,12 @@ func (warlock *Warlock) registerUnstableAffliction() {
 		},
 		BonusCoefficient: uaCoeff,
 
-		Dot: core.DotConfig{
-			Aura: core.Aura{
-				Label:    "Unstable Affliction",
-				Tag:      "Affliction",
-				ActionID: core.ActionID{SpellID: 30108},
-			},
-			NumberOfTicks:    uaTick.NumberOfTicks,
-			TickLength:       uaTick.TickLength,
-			BonusCoefficient: uaCoeff,
+		Dot: uaTick.DotConfig(core.Aura{
+			Label:    "Unstable Affliction",
+			Tag:      "Affliction",
+			ActionID: core.ActionID{SpellID: 30108},
+		}),
 
-			OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.Snapshot(target, uaTick.Tick)
-			},
-			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
-			},
-		},
-
-		ExpectedTickDamage: func(sim *core.Simulation, target *core.Unit, spell *core.Spell, useSnapshot bool) *core.SpellResult {
-			dot := spell.Dot(target)
-			if useSnapshot {
-				result := dot.CalcSnapshotDamage(sim, target, dot.OutcomeTick)
-				result.Damage /= dot.TickPeriod().Seconds()
-				return result
-			} else {
-				result := spell.CalcPeriodicDamage(sim, target, uaTick.Tick, spell.OutcomeExpectedMagicHit)
-				result.Damage /= dot.CalcTickPeriod().Round(time.Millisecond).Seconds()
-				return result
-			}
-		},
+		ExpectedTickDamage: expectedTickPerSecond(uaTick),
 	})
 }

@@ -45,7 +45,7 @@ func (rot *APLRotation) newActionSequence(config *proto.APLActionSequence) APLAc
 	}
 }
 func (action *APLActionSequence) GetInnerActions() []*APLAction {
-	return Flatten(MapSlice(action.subactions, func(action *APLAction) []*APLAction { return action.GetAllActions() }))
+	return allActionsOf(action.subactions)
 }
 func (action *APLActionSequence) Finalize(rot *APLRotation) {
 	for _, subaction := range action.subactions {
@@ -107,6 +107,16 @@ func (action *APLActionSequence) String() string {
 	return "Sequence(" + strings.Join(MapSlice(action.subactions, func(subaction *APLAction) string { return fmt.Sprintf("(%s)", subaction) }), "+") + ")"
 }
 
+// The first sequence of the rotation with the name, nil for none.
+func (rot *APLRotation) findSequence(name string) *APLActionSequence {
+	for _, action := range rot.allAPLActions() {
+		if sequence, ok := action.impl.(*APLActionSequence); ok && sequence.name == name {
+			return sequence
+		}
+	}
+	return nil
+}
+
 type APLActionResetSequence struct {
 	defaultAPLActionImpl
 	name     string
@@ -123,13 +133,10 @@ func (rot *APLRotation) newActionResetSequence(config *proto.APLActionResetSeque
 	}
 }
 func (action *APLActionResetSequence) Finalize(rot *APLRotation) {
-	for _, otherAction := range rot.allAPLActions() {
-		if sequence, ok := otherAction.impl.(*APLActionSequence); ok && sequence.name == action.name {
-			action.sequence = sequence
-			return
-		}
+	action.sequence = rot.findSequence(action.name)
+	if action.sequence == nil {
+		rot.ValidationMessage(proto.LogLevel_Warning, "No sequence with name: '%s'", action.name)
 	}
-	rot.ValidationMessage(proto.LogLevel_Warning, "No sequence with name: '%s'", action.name)
 }
 func (action *APLActionResetSequence) IsReady(sim *Simulation) bool {
 	return action.sequence != nil && action.sequence.curIdx != 0
@@ -170,7 +177,7 @@ func (rot *APLRotation) newActionStrictSequence(config *proto.APLActionStrictSeq
 	}
 }
 func (action *APLActionStrictSequence) GetInnerActions() []*APLAction {
-	return Flatten(MapSlice(action.subactions, func(action *APLAction) []*APLAction { return action.GetAllActions() }))
+	return allActionsOf(action.subactions)
 }
 func (action *APLActionStrictSequence) Finalize(rot *APLRotation) {
 	for _, subaction := range action.subactions {

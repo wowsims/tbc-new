@@ -2,9 +2,9 @@ package siml
 
 import (
 	"fmt"
+	"maps"
 	"math"
 	"slices"
-	"sort"
 	"strconv"
 	"strings"
 
@@ -388,12 +388,7 @@ func (ix *schemaIndex) unitReference(word string) *proto.UnitReference {
 }
 
 func (ix *schemaIndex) unitWordList() []string {
-	words := make([]string, 0, len(ix.unitWords))
-	for w := range ix.unitWords {
-		words = append(words, w)
-	}
-	sort.Strings(words)
-	return words
+	return slices.Sorted(maps.Keys(ix.unitWords))
 }
 
 // Whether name is a reserved word, which the name table never holds (SPEC.md §4 note 6).

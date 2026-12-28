@@ -9,6 +9,13 @@ import (
 
 type ApplySetBonus func(agent Agent, setBonusAura *Aura)
 
+// The set bonus that is one spell mod, shown in the APL as the spell.
+func SpellModSetBonus(spellID int32, config SpellModConfig) ApplySetBonus {
+	return func(_ Agent, setBonusAura *Aura) {
+		setBonusAura.AttachSpellMod(config).ExposeToAPL(spellID)
+	}
+}
+
 type ItemSet struct {
 	ID              int32
 	Name            string
@@ -257,19 +264,7 @@ func (setBonusTracker *Aura) ExposeToAPL(spellID int32) *Aura {
 
 // Adds a Spellmod to PVP GLoves
 func (character *Character) RegisterPvPGloveMod(itemIDs []int32, config SpellModConfig) {
-	spellMod := character.AddDynamicMod(config)
-
-	checkGloves := func() {
-		if slices.Contains(itemIDs, character.Hands().ID) {
-			spellMod.Activate()
-		} else {
-			spellMod.Deactivate()
-		}
-	}
-
-	checkGloves()
-
-	character.RegisterItemSwapCallback([]proto.ItemSlot{proto.ItemSlot_ItemSlotHands}, func(_ *Simulation, _ proto.ItemSlot) {
-		checkGloves()
-	})
+	character.ActivateModsWhile([]proto.ItemSlot{proto.ItemSlot_ItemSlotHands}, func() bool {
+		return slices.Contains(itemIDs, character.Hands().ID)
+	}, character.AddDynamicMod(config))
 }

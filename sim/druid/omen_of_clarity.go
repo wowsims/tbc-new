@@ -39,11 +39,7 @@ func (druid *Druid) applyOmenOfClarity() {
 		ActionID: core.ActionID{SpellID: 16870},
 		Duration: time.Second * 15,
 
-		OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
-			if spell.Matches(clearcastingSpells) {
-				aura.Deactivate(sim)
-			}
-		},
+		OnCastComplete: core.ConsumedByCast(clearcastingSpells),
 	}).AttachSpellMod(core.SpellModConfig{
 		Kind:       core.SpellMod_PowerCost_Pct_Add,
 		ClassMask:  clearcastingSpells,
@@ -68,9 +64,7 @@ func (druid *Druid) applyOmenOfClarity() {
 			}
 			return sim.RandomFloat("Omen of Clarity") < procChance
 		},
-		Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
-			druid.ClearcastingAura.Activate(sim)
-		},
+		Handler: core.ActivateAura(druid.ClearcastingAura),
 	})
 
 	// Re-compute the special proc chance whenever the equipped weapon changes.

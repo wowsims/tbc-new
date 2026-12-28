@@ -75,8 +75,9 @@ purpose, each with its reason at the code:
   rows also flag Pounce, Ravage, Shiv, Cheap Shot and Sap, which would lose dodge, parry and block. `NoActiveDefense()`
   still reads the bit (EV-0018). Core's flag is set by hand (Ambush, Overpower).
 
-`rowFlags` does set the binary flag (EV-0015), the Suppress Caster and Target Procs flags and the channel pushback
-flag (EV-0002). Every bleed tick ignores armor (EV-0019), so it sets no armor flag on periodic physical damage.
+`rowFlags` does set the binary flag (EV-0015), the Suppress Caster and Target Procs flags, the cooldown that starts
+when the buff ends (`CooldownOnEvent`) and the channel pushback flag (EV-0002). Every bleed tick ignores armor (EV-0019),
+so it sets no armor flag on periodic physical damage.
 
 ## The spelldata tool
 

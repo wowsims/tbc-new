@@ -37,9 +37,7 @@ func (hunter *Hunter) registerSerpentStingSpell() {
 				baseDmg := dot.Spell.RangedAttackPower(target)*0.02 + serpentStingTick.Damage(sim)
 				dot.Snapshot(target, baseDmg)
 			},
-			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
-			},
+			OnTick: core.DealSnapshotTick,
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {

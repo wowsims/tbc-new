@@ -58,9 +58,7 @@ func init() {
 					(!spell.Matches(SpellMaskAllSeals) || spell.Flags.Matches(core.SpellFlagAPL))
 			},
 
-			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				procAura.Activate(sim)
-			},
+			Handler: core.ActivateAura(procAura.Aura),
 		})
 
 		paladin.ItemSwap.RegisterProc(30447, aura)

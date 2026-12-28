@@ -252,6 +252,14 @@ func (spell *Spell) CastForRotation(sim *Simulation, target *Unit) bool {
 	return spell.castForRotation(sim, target)
 }
 
+// Aimed at an enemy, as a Cast Spell with no target is, a heal goes to its caster.
+func (spell *Spell) rotationTarget(target *Unit) *Unit {
+	if target != nil && spell.ProcMask.Matches(ProcMaskSpellHealing) && spell.Flags.Matches(SpellFlagHelpful) && spell.Unit.IsOpponent(target) {
+		return spell.Unit
+	}
+	return target
+}
+
 // A cast by the rotation or a major cooldown. A press that starts counts one ManualCast on its target. A cast that
 // calls Cast directly (a proc, a swing, a spell another spell casts) counts none.
 func (spell *Spell) castForRotation(sim *Simulation, target *Unit) bool {
@@ -259,6 +267,7 @@ func (spell *Spell) castForRotation(sim *Simulation, target *Unit) bool {
 	if target == nil {
 		target = unit.CurrentTarget
 	}
+	target = spell.rotationTarget(target)
 	unit.rotationCast = spell
 	cast := spell.Cast(sim, target)
 	unit.rotationCast = nil

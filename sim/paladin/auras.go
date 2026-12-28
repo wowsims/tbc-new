@@ -30,9 +30,7 @@ func (paladin *Paladin) registerAuraSpell(aura *core.Aura, classSpellMask int64)
 			},
 		},
 
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			aura.Activate(sim)
-		},
+		ApplyEffects: aura.ActivateOnCast,
 	})
 }
 

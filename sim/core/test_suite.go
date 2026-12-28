@@ -198,6 +198,13 @@ type TestGenerator interface {
 	GetTest(testIdx int) (string, *proto.ComputeStatsRequest, *proto.StatWeightsRequest, *proto.RaidSimRequest)
 }
 
+func checkResult(t *testing.T, name string, expected, actual float64) {
+	t.Helper()
+	if !WithinToleranceFloat64(expected, actual, tolerance) {
+		t.Errorf("%s expected %0.03f but was %0.03f!.", name, expected, actual)
+	}
+}
+
 func RunTestSuite(t *testing.T, suiteName string, generators []TestGenerator) {
 	testSuite := NewIndividualTestSuite(suiteName)
 	var currentTestName string
@@ -271,31 +278,16 @@ func RunTestSuite(t *testing.T, suiteName string, generators []TestGenerator) {
 					if actualDpsResult, ok := testSuite.testResults.DpsResults[fullTestName]; ok {
 						if expectedDpsResult, ok := expectedResults.DpsResults[fullTestName]; ok {
 							// Check whichever of DPS/HPS is larger first, so we get better test diff printouts.
-							if actualDpsResult.Dps < actualDpsResult.Hps {
-								if actualDpsResult.Hps < expectedDpsResult.Hps-tolerance || actualDpsResult.Hps > expectedDpsResult.Hps+tolerance {
-									t.Logf("HPS expected %0.03f but was %0.03f!.", expectedDpsResult.Hps, actualDpsResult.Hps)
-									t.Fail()
-								}
+							healsMore := actualDpsResult.Dps < actualDpsResult.Hps
+							if healsMore {
+								checkResult(t, "HPS", expectedDpsResult.Hps, actualDpsResult.Hps)
 							}
-							if actualDpsResult.Dps < expectedDpsResult.Dps-tolerance || actualDpsResult.Dps > expectedDpsResult.Dps+tolerance {
-								t.Logf("DPS expected %0.03f but was %0.03f!.", expectedDpsResult.Dps, actualDpsResult.Dps)
-								t.Fail()
+							checkResult(t, "DPS", expectedDpsResult.Dps, actualDpsResult.Dps)
+							if !healsMore {
+								checkResult(t, "HPS", expectedDpsResult.Hps, actualDpsResult.Hps)
 							}
-							if actualDpsResult.Dps >= actualDpsResult.Hps {
-								if actualDpsResult.Hps < expectedDpsResult.Hps-tolerance || actualDpsResult.Hps > expectedDpsResult.Hps+tolerance {
-									t.Logf("HPS expected %0.03f but was %0.03f!.", expectedDpsResult.Hps, actualDpsResult.Hps)
-									t.Fail()
-								}
-							}
-
-							if actualDpsResult.Tps < expectedDpsResult.Tps-tolerance || actualDpsResult.Tps > expectedDpsResult.Tps+tolerance {
-								t.Logf("TPS expected %0.03f but was %0.03f!.", expectedDpsResult.Tps, actualDpsResult.Tps)
-								t.Fail()
-							}
-							if actualDpsResult.Dtps < expectedDpsResult.Dtps-tolerance || actualDpsResult.Dtps > expectedDpsResult.Dtps+tolerance {
-								t.Logf("DTPS expected %0.03f but was %0.03f!.", expectedDpsResult.Dtps, actualDpsResult.Dtps)
-								t.Fail()
-							}
+							checkResult(t, "TPS", expectedDpsResult.Tps, actualDpsResult.Tps)
+							checkResult(t, "DTPS", expectedDpsResult.Dtps, actualDpsResult.Dtps)
 						} else {
 							t.Logf("Unexpected test %s with %0.03f DPS!", fullTestName, actualDpsResult.Dps)
 							t.Fail()
@@ -336,7 +328,7 @@ func RunTestSuite(t *testing.T, suiteName string, generators []TestGenerator) {
 					if actualCastsResult, ok := testSuite.testResults.CastsResults[fullTestName]; ok {
 						if expectedCastsResult, ok := expectedResults.CastsResults[fullTestName]; ok {
 							for action, casts := range actualCastsResult.Casts {
-								if casts < expectedCastsResult.Casts[action]-tolerance || casts > expectedCastsResult.Casts[action]+tolerance {
+								if !WithinToleranceFloat64(expectedCastsResult.Casts[action], casts, tolerance) {
 									t.Logf("Expected %0.03f casts of %s but was %0.03f!.", expectedCastsResult.Casts[action], action, casts)
 									t.Fail()
 								}

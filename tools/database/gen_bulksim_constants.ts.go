@@ -1,12 +1,8 @@
 package database
 
 import (
-	"bytes"
-	"fmt"
 	"maps"
-	"os"
 	"slices"
-	"text/template"
 
 	"github.com/wowsims/tbc/sim/core/bulk"
 	"github.com/wowsims/tbc/sim/core/proto"
@@ -86,26 +82,12 @@ type tsBulkTuningConstants struct {
 
 // Writes the ranking's constants the browser reads.
 func GenerateBulkSimTuningConstantsTSFile() error {
-	tpl, err := template.New("bulkTuningConstantsTS").Parse(bulkTuningConstantsTSTemplate)
-	if err != nil {
-		return fmt.Errorf("failed to parse bulk tuning constants TS template: %w", err)
-	}
-
-	var buf bytes.Buffer
-	if err := tpl.Execute(&buf, tsBulkTuningConstants{
+	return writeTemplateFile("ui/sim/wasm/bulk_sim/constants_auto_gen.ts", "bulkTuningConstantsTS", bulkTuningConstantsTSTemplate, tsBulkTuningConstants{
 		DefaultTopResults:     bulk.BulkSimDefaultTopResults,
 		MinCompareIterations:  bulk.BulkRankingMinCompareIterations,
 		ResultFloorIterations: bulk.BulkRankingResultFloorIterations,
 		TopResultIterations:   bulk.BulkRankingTopResultIterations,
-	}); err != nil {
-		return fmt.Errorf("failed to execute bulk tuning constants TS template: %w", err)
-	}
-
-	if err := os.WriteFile("ui/sim/wasm/bulk_sim/constants_auto_gen.ts", buf.Bytes(), 0644); err != nil {
-		return fmt.Errorf("failed to write generated bulk tuning constants TS file: %w", err)
-	}
-
-	return nil
+	})
 }
 
 func GenerateBulkSimConstantsTSFile() error {
@@ -154,24 +136,10 @@ func GenerateBulkSimConstantsTSFile() error {
 		})
 	}
 
-	tpl, err := template.New("bulkConstantsTS").Parse(bulkConstantsTSTemplate)
-	if err != nil {
-		return fmt.Errorf("failed to parse bulk constants TS template: %w", err)
-	}
-
-	var buf bytes.Buffer
-	if err := tpl.Execute(&buf, tsBulkConstants{
+	return writeTemplateFile(bulkSimConstantsTSOutputPath, "bulkConstantsTS", bulkConstantsTSTemplate, tsBulkConstants{
 		BulkSlotNames:            bulkSlotNames,
 		ItemSlotToBulkSlot:       itemSlotToBulkSlot,
 		BulkSlotToSingleItemSlot: bulkSlotToSingleItemSlot,
 		BulkSlotToItemSlotPairs:  bulkSlotToItemSlotPairs,
-	}); err != nil {
-		return fmt.Errorf("failed to execute bulk constants TS template: %w", err)
-	}
-
-	if err := os.WriteFile(bulkSimConstantsTSOutputPath, buf.Bytes(), 0644); err != nil {
-		return fmt.Errorf("failed to write generated bulk constants TS file: %w", err)
-	}
-
-	return nil
+	})
 }

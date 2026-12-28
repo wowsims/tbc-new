@@ -231,7 +231,7 @@ func (rogue *Rogue) registerDirtyDeeds() {
 		FloatValue: 0.1 * float64(rogue.Talents.DirtyDeeds),
 	})
 
-	// The threshold is the target's health, so the bonus follows the target of each rogue spell.
+	// The threshold is the target's health, so the bonus follows the target of each ability it raises.
 	core.MakePermanent(rogue.RegisterAura(core.Aura{
 		Label: "Dirty Deeds Trigger",
 		OnApplyEffects: func(_ *core.Aura, sim *core.Simulation, target *core.Unit, spell *core.Spell) {
@@ -456,8 +456,8 @@ func (rogue *Rogue) registerShadowstep() {
 		EnergyCost: core.EnergyCostOptions{
 			Cost: 10,
 		},
+		// TODO: Teleport?
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			// TODO: Teleport?
 			spell.RelatedSelfBuff.Activate(sim)
 			threatAura.Activate(sim)
 		},

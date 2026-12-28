@@ -101,6 +101,16 @@ func skipped(reason string) *attachment {
 // cannot take, or skipped with the reason, which sends the effect to Skipped and to the report.
 type row func(p *parser, e *Effect, v float64) *attachment
 
+// A row that puts the effect's amount as one mod on the spells it names.
+func modRow(attach func(*parser, string, core.SpellModConfig, float64) *attachment, kind string, mod core.SpellModType) row {
+	return func(p *parser, e *Effect, v float64) *attachment { return attach(p, kind, p.modConfig(e, mod), v) }
+}
+
+// A row that adds the effect's amount to one stat.
+func statRow(stat stats.Stat) row {
+	return func(p *parser, _ *Effect, v float64) *attachment { return p.statBuff(stat, v) }
+}
+
 // The auras the parser knows, keyed the way the game files store them. A_ADD_FLAT_MODIFIER and
 // A_ADD_PCT_MODIFIER name a spell property in their misc value and read the two tables below it.
 // A percentage crit chance is the same percentage points the flat one adds, so it reads the flat row
@@ -194,9 +204,7 @@ var auraTable = map[dbcenums.EffectAuraType]row{
 			core.MultiplierFromPercent(v))
 	},
 
-	dbcenums.A_MOD_ATTACK_POWER: func(p *parser, e *Effect, v float64) *attachment {
-		return p.statBuff(stats.AttackPower, v)
-	},
+	dbcenums.A_MOD_ATTACK_POWER: statRow(stats.AttackPower),
 
 	// A stat against the creature types the misc value masks.
 	dbcenums.A_MOD_MELEE_ATTACK_POWER_VERSUS:  mobTypeStatRow,
@@ -204,9 +212,7 @@ var auraTable = map[dbcenums.EffectAuraType]row{
 	dbcenums.A_MOD_FLAT_SPELL_DAMAGE_VERSUS:   mobTypeStatRow,
 	dbcenums.A_MOD_DAMAGE_DONE_CREATURE:       mobTypeStatRow,
 
-	dbcenums.A_MOD_RANGED_ATTACK_POWER: func(p *parser, e *Effect, v float64) *attachment {
-		return p.statBuff(stats.RangedAttackPower, v)
-	},
+	dbcenums.A_MOD_RANGED_ATTACK_POWER: statRow(stats.RangedAttackPower),
 
 	// Ranged attack power for whoever shoots the unit, which the sim keeps on the unit shot.
 	dbcenums.A_RANGED_ATTACK_POWER_ATTACKER_BONUS: func(p *parser, e *Effect, v float64) *attachment {
@@ -250,9 +256,7 @@ var auraTable = map[dbcenums.EffectAuraType]row{
 		}
 		return p.statBuff(stats.PhysicalCritPercent, v)
 	},
-	dbcenums.A_MOD_SPELL_CRIT_CHANCE: func(p *parser, e *Effect, v float64) *attachment {
-		return p.statBuff(stats.SpellCritPercent, v)
-	},
+	dbcenums.A_MOD_SPELL_CRIT_CHANCE: statRow(stats.SpellCritPercent),
 	dbcenums.A_MOD_CRIT_PCT: func(p *parser, e *Effect, v float64) *attachment {
 		if reason := p.weaponSkip(e); reason != "" {
 			return skipped(reason)
@@ -276,9 +280,7 @@ var auraTable = map[dbcenums.EffectAuraType]row{
 
 	// Healing. 135 is the flat bonus to healing done, 136 the multiplier on it, and 118 the
 	// multiplier on healing taken. 115 is the flat bonus to healing taken.
-	dbcenums.A_MOD_HEALING_DONE: func(p *parser, e *Effect, v float64) *attachment {
-		return p.statBuff(stats.HealingPower, v)
-	},
+	dbcenums.A_MOD_HEALING_DONE: statRow(stats.HealingPower),
 	dbcenums.A_MOD_HEALING_DONE_PERCENT: func(p *parser, e *Effect, v float64) *attachment {
 		return p.pseudoMultiplier("healing-dealt", "HealingDealtMultiplier",
 			[]*float64{&p.unit.PseudoStats.HealingDealtMultiplier}, core.MultiplierFromPercent(v))
@@ -420,9 +422,7 @@ var auraTable = map[dbcenums.EffectAuraType]row{
 
 	// Avoidance, in percentage points. TBC keeps dodge and parry as ratings, so a percent is the rating
 	// that buys it.
-	dbcenums.A_MOD_BLOCK_PERCENT: func(p *parser, e *Effect, v float64) *attachment {
-		return p.statBuff(stats.BlockPercent, v)
-	},
+	dbcenums.A_MOD_BLOCK_PERCENT: statRow(stats.BlockPercent),
 	dbcenums.A_MOD_DODGE_PERCENT: func(p *parser, e *Effect, v float64) *attachment {
 		return p.statBuff(stats.DodgeRating, v*core.DodgeRatingPerDodgePercent)
 	},
@@ -480,27 +480,15 @@ var flatModTable = map[dbcenums.SpellModOp]row{
 		cfg.RemoveCustom = func(mod *core.SpellMod, spell *core.Spell) { addFlatCost(spell, -mod.GetIntValue()) }
 		return p.modInt("SpellMod_PowerCost_Flat", cfg, v)
 	},
-	dbcenums.SPELLMOD_CASTING_TIME: func(p *parser, e *Effect, v float64) *attachment {
-		return p.modTime("SpellMod_CastTime_Flat", p.modConfig(e, core.SpellMod_CastTime_Flat), v)
-	},
-	dbcenums.SPELLMOD_COOLDOWN: func(p *parser, e *Effect, v float64) *attachment {
-		return p.modTime("SpellMod_Cooldown_Flat", p.modConfig(e, core.SpellMod_Cooldown_Flat), v)
-	},
-	dbcenums.SPELLMOD_GLOBAL_COOLDOWN: func(p *parser, e *Effect, v float64) *attachment {
-		return p.modTime("SpellMod_GlobalCooldown_Flat", p.modConfig(e, core.SpellMod_GlobalCooldown_Flat), v)
-	},
-	dbcenums.SPELLMOD_ACTIVATION_TIME: func(p *parser, e *Effect, v float64) *attachment {
-		return p.modTime("SpellMod_DotTickLength_Flat", p.modConfig(e, core.SpellMod_DotTickLength_Flat), v)
-	},
-	dbcenums.SPELLMOD_CRITICAL_CHANCE: func(p *parser, e *Effect, v float64) *attachment {
-		return p.modFloat("SpellMod_BonusCrit_Percent", p.modConfig(e, core.SpellMod_BonusCrit_Percent), v)
-	},
-	dbcenums.SPELLMOD_RESIST_MISS_CHANCE: func(p *parser, e *Effect, v float64) *attachment {
-		return p.modFloat("SpellMod_BonusHit_Percent", p.modConfig(e, core.SpellMod_BonusHit_Percent), v)
-	},
-	dbcenums.SPELLMOD_EFFECT1: flatEffectAmount,
-	dbcenums.SPELLMOD_EFFECT2: flatEffectAmount,
-	dbcenums.SPELLMOD_EFFECT3: flatEffectAmount,
+	dbcenums.SPELLMOD_CASTING_TIME:       modRow((*parser).modTime, "SpellMod_CastTime_Flat", core.SpellMod_CastTime_Flat),
+	dbcenums.SPELLMOD_COOLDOWN:           modRow((*parser).modTime, "SpellMod_Cooldown_Flat", core.SpellMod_Cooldown_Flat),
+	dbcenums.SPELLMOD_GLOBAL_COOLDOWN:    modRow((*parser).modTime, "SpellMod_GlobalCooldown_Flat", core.SpellMod_GlobalCooldown_Flat),
+	dbcenums.SPELLMOD_ACTIVATION_TIME:    modRow((*parser).modTime, "SpellMod_DotTickLength_Flat", core.SpellMod_DotTickLength_Flat),
+	dbcenums.SPELLMOD_CRITICAL_CHANCE:    modRow((*parser).modFloat, "SpellMod_BonusCrit_Percent", core.SpellMod_BonusCrit_Percent),
+	dbcenums.SPELLMOD_RESIST_MISS_CHANCE: modRow((*parser).modFloat, "SpellMod_BonusHit_Percent", core.SpellMod_BonusHit_Percent),
+	dbcenums.SPELLMOD_EFFECT1:            flatEffectAmount,
+	dbcenums.SPELLMOD_EFFECT2:            flatEffectAmount,
+	dbcenums.SPELLMOD_EFFECT3:            flatEffectAmount,
 }
 
 // A_ADD_PCT_MODIFIER: a percentage the game files state as an integer, handed over as a fraction. Two such
@@ -514,38 +502,21 @@ var flatModTable = map[dbcenums.SpellModOp]row{
 // SPELLMOD_GLOBAL_COOLDOWN, SPELLMOD_RANGE and SPELLMOD_NOT_LOSE_CASTING_TIME have no row here, nor
 // SPELLMOD_DURATION, SPELLMOD_CHARGES, SPELLMOD_RANGE and SPELLMOD_CHANCE_OF_SUCCESS in the flat table.
 var pctModTable = map[dbcenums.SpellModOp]row{
-	dbcenums.SPELLMOD_ALL_EFFECTS: pctDamageDone,
-	dbcenums.SPELLMOD_DOT: func(p *parser, e *Effect, v float64) *attachment {
-		return p.modFloat("SpellMod_DotDamageDone_Pct", p.modConfig(e, core.SpellMod_DotDamageDone_Pct), v)
-	},
-	dbcenums.SPELLMOD_COST: func(p *parser, e *Effect, v float64) *attachment {
-		return p.modFloat("SpellMod_PowerCost_Pct", p.modConfig(e, core.SpellMod_PowerCost_Pct), v)
-	},
-	dbcenums.SPELLMOD_CASTING_TIME: func(p *parser, e *Effect, v float64) *attachment {
-		return p.modFloat("SpellMod_CastTime_Pct", p.modConfig(e, core.SpellMod_CastTime_Pct), v)
-	},
+	// Raises every hit the spell deals, direct and periodic, which the sim sums into spell.DamageMultiplierAdditive.
+	dbcenums.SPELLMOD_ALL_EFFECTS:  modRow((*parser).modFloat, "SpellMod_DamageDone_Flat", core.SpellMod_DamageDone_Flat),
+	dbcenums.SPELLMOD_DOT:          modRow((*parser).modFloat, "SpellMod_DotDamageDone_Pct", core.SpellMod_DotDamageDone_Pct),
+	dbcenums.SPELLMOD_COST:         modRow((*parser).modFloat, "SpellMod_PowerCost_Pct", core.SpellMod_PowerCost_Pct),
+	dbcenums.SPELLMOD_CASTING_TIME: modRow((*parser).modFloat, "SpellMod_CastTime_Pct", core.SpellMod_CastTime_Pct),
 	dbcenums.SPELLMOD_COOLDOWN: func(p *parser, e *Effect, v float64) *attachment {
 		// The field is the multiplier itself, not a bonus on top of one.
 		return p.modMultiplier("SpellMod_Cooldown_Multiplier", p.modConfig(e, core.SpellMod_Cooldown_Multiplier), 1+v)
 	},
-	dbcenums.SPELLMOD_CRIT_DAMAGE_BONUS: func(p *parser, e *Effect, v float64) *attachment {
-		return p.modFloat("SpellMod_CritMultiplier_Flat", p.modConfig(e, core.SpellMod_CritMultiplier_Flat), v)
-	},
-	dbcenums.SPELLMOD_THREAT: func(p *parser, e *Effect, v float64) *attachment {
-		return p.modFloat("SpellMod_ThreatMultiplier_Pct", p.modConfig(e, core.SpellMod_ThreatMultiplier_Pct), v)
-	},
-	dbcenums.SPELLMOD_DURATION: func(p *parser, e *Effect, v float64) *attachment {
-		return p.modFloat("SpellMod_DotBaseDuration_Pct", p.modConfig(e, core.SpellMod_DotBaseDuration_Pct), v)
-	},
-	dbcenums.SPELLMOD_EFFECT1: pctEffectAmount,
-	dbcenums.SPELLMOD_EFFECT2: pctEffectAmount,
-	dbcenums.SPELLMOD_EFFECT3: pctEffectAmount,
-}
-
-// SPELLMOD_ALL_EFFECTS raises every hit the spell deals, direct and periodic, which the sim sums into
-// spell.DamageMultiplierAdditive.
-func pctDamageDone(p *parser, e *Effect, v float64) *attachment {
-	return p.modFloat("SpellMod_DamageDone_Flat", p.modConfig(e, core.SpellMod_DamageDone_Flat), v)
+	dbcenums.SPELLMOD_CRIT_DAMAGE_BONUS: modRow((*parser).modFloat, "SpellMod_CritMultiplier_Flat", core.SpellMod_CritMultiplier_Flat),
+	dbcenums.SPELLMOD_THREAT:            modRow((*parser).modFloat, "SpellMod_ThreatMultiplier_Pct", core.SpellMod_ThreatMultiplier_Pct),
+	dbcenums.SPELLMOD_DURATION:          modRow((*parser).modFloat, "SpellMod_DotBaseDuration_Pct", core.SpellMod_DotBaseDuration_Pct),
+	dbcenums.SPELLMOD_EFFECT1:           pctEffectAmount,
+	dbcenums.SPELLMOD_EFFECT2:           pctEffectAmount,
+	dbcenums.SPELLMOD_EFFECT3:           pctEffectAmount,
 }
 
 // SPELLMOD_EFFECT1/2/3 name one effect of the target spell, and which effect carries the damage is a
@@ -749,9 +720,7 @@ func attackSpeedRow(p *parser, _ *Effect, v float64) *attachment {
 
 // Flat health. The bear forms state it on A_MOD_MAX_HEALTH; Last Stand states a percentage on
 // A_MOD_INCREASE_HEALTH, which the warrior reads by hand rather than parsing.
-func flatHealthRow(p *parser, _ *Effect, v float64) *attachment {
-	return p.statBuff(stats.Health, v)
-}
+var flatHealthRow = statRow(stats.Health)
 
 // The stat each stat-share aura adds to, a share of the stat its misc value names.
 var statShareTargets = map[dbcenums.EffectAuraType]stats.Stat{

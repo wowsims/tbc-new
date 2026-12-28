@@ -8,13 +8,6 @@ import (
 
 var ExorcismRankMap = spellData.Exorcism
 
-func (paladin *Paladin) getExorcismTimer() *core.Timer {
-	if paladin.exorcismTimer == nil {
-		paladin.exorcismTimer = paladin.NewTimer()
-	}
-	return paladin.exorcismTimer
-}
-
 // Exorcism
 // https://www.wowhead.com/tbc/spell=10314
 //
@@ -46,7 +39,7 @@ func (paladin *Paladin) registerExorcism(rankConfig shared.SpellData) {
 				GCD: rankConfig.GCD,
 			},
 			CD: core.Cooldown{
-				Timer:    paladin.getExorcismTimer(),
+				Timer:    paladin.GetOrInitTimer(&paladin.exorcismTimer),
 				Duration: rankConfig.Cooldown,
 			},
 		},

@@ -1,6 +1,9 @@
 package warlock
 
 import (
+	"time"
+
+	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
@@ -88,13 +91,6 @@ func RegisterWarlock() {
 		proto.Spec_SpecWarlock,
 		func(character *core.Character, options *proto.Player, raid *proto.Raid) core.Agent {
 			return NewWarlock(character, options, options.GetWarlock().Options.ClassOptions, raid)
-		},
-		func(player *proto.Player, spec any) {
-			playerSpec, ok := spec.(*proto.Player_Warlock)
-			if !ok {
-				panic("Invalid spec value for Warlock!")
-			}
-			player.Spec = playerSpec
 		},
 	)
 }
@@ -194,6 +190,33 @@ func (warlock *Warlock) DeactivateOtherCurses(sim *core.Simulation, newCurse *co
 	}
 
 	warlock.currentActiveCurse = newCurse
+}
+
+// The cast of a curse: where it lands it ends the warlock's other curse and puts itself up, before its outcome is dealt.
+func (warlock *Warlock) castCurse(onLand core.ApplySpellResults) core.ApplySpellResults {
+	return func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+		result := spell.CalcOutcome(sim, target, spell.OutcomeMagicHit)
+		if result.Landed() {
+			warlock.DeactivateOtherCurses(sim, spell, target)
+			onLand(sim, target, spell)
+		}
+		spell.DealOutcome(sim, result)
+	}
+}
+
+// What the dot is expected to deal per second, from one tick.
+func expectedTickPerSecond(tick shared.SpellDataPeriodic) core.ExpectedDamageCalculator {
+	return func(sim *core.Simulation, target *core.Unit, spell *core.Spell, useSnapshot bool) *core.SpellResult {
+		dot := spell.Dot(target)
+		if useSnapshot {
+			result := dot.CalcSnapshotDamage(sim, target, dot.OutcomeTick)
+			result.Damage /= dot.TickPeriod().Seconds()
+			return result
+		}
+		result := spell.CalcPeriodicDamage(sim, target, tick.Tick, spell.OutcomeExpectedMagicHit)
+		result.Damage /= dot.CalcTickPeriod().Round(time.Millisecond).Seconds()
+		return result
+	}
 }
 
 // Agent is a generic way to access underlying warlock on any of the agents.

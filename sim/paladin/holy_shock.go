@@ -5,13 +5,6 @@ import (
 	"github.com/wowsims/tbc/sim/core"
 )
 
-func (paladin *Paladin) getHolyShockTimer() *core.Timer {
-	if paladin.holyShockTimer == nil {
-		paladin.holyShockTimer = paladin.NewTimer()
-	}
-	return paladin.holyShockTimer
-}
-
 var HolyShockRankMap = spellData.HolyShock
 
 // Holy Shock
@@ -51,7 +44,7 @@ func (paladin *Paladin) registerHolyShock(rankConfig shared.SpellData) {
 				GCD: rankConfig.GCD,
 			},
 			CD: core.Cooldown{
-				Timer:    paladin.getHolyShockTimer(),
+				Timer:    paladin.GetOrInitTimer(&paladin.holyShockTimer),
 				Duration: rankConfig.Cooldown,
 			},
 		},

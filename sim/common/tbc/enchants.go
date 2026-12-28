@@ -44,20 +44,13 @@ func init() {
 		createMongooseAuras := func(tag int32) *core.StatBuffAura {
 			labelSuffix := core.Ternary(tag == 1, " (MH)", " (OH)")
 			slot := core.Ternary(tag == 1, proto.ItemSlot_ItemSlotMainHand, proto.ItemSlot_ItemSlotOffHand)
-			aura := character.NewTemporaryStatsAuraWrapped(
+			aura := character.NewTemporaryStatsAura(
 				"Lightning Speed"+labelSuffix,
 				core.ActionID{SpellID: 28093}.WithTag(tag),
 				stats.Stats{stats.Agility: 120},
 				duration,
-				func(aura *core.Aura) {
-					aura.ApplyOnGain(func(aura *core.Aura, sim *core.Simulation) {
-						character.MultiplyMeleeSpeed(sim, 1.02)
-					})
-					aura.ApplyOnExpire(func(aura *core.Aura, sim *core.Simulation) {
-						character.MultiplyMeleeSpeed(sim, 1/1.02)
-					})
-				},
 			)
+			aura.AttachMultiplyMeleeSpeed(1.02)
 			character.AddStatProcBuff(2673, aura, true, []proto.ItemSlot{slot})
 			character.ItemSwap.RegisterWeaponEnchantBuff(aura.Aura, 2673)
 			return aura
@@ -103,9 +96,7 @@ func init() {
 			IsWeaponProc: true,
 			DPM:          character.NewDynamicLegacyProcForEnchant(3225, 1.0, 0),
 			Outcome:      core.OutcomeLanded,
-			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				aura.Activate(sim)
-			},
+			Handler:      core.ActivateAura(aura.Aura),
 		})
 	})
 
@@ -259,9 +250,7 @@ func init() {
 			ThreatMultiplier: 1,
 			VersusProc:       character.RegisterVersusProc(actionID, demons),
 
-			ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-				spell.CalcAndDealDamage(sim, target, sim.Roll(75, 125), spell.OutcomeMagicHitAndCrit)
-			},
+			ApplyEffects: shared.DealRoll(75, 125, shared.OutcomeSpellCanCrit),
 		})
 
 		aura := character.MakeProcTriggerAura(core.ProcTrigger{
@@ -276,9 +265,7 @@ func init() {
 			ExtraCondition: func(_ *core.Simulation, _ *core.Spell, result *core.SpellResult) bool {
 				return demons.Matches(result.Target)
 			},
-			Handler: func(sim *core.Simulation, _ *core.Spell, result *core.SpellResult) {
-				smiteDemon.Cast(sim, result.Target)
-			},
+			Handler: core.CastAtTarget(smiteDemon),
 		})
 		character.ItemSwap.RegisterEnchantProc(912, aura)
 	})

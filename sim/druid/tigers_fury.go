@@ -43,8 +43,6 @@ func (druid *Druid) registerTigersFurySpell() {
 			},
 		},
 
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
-			druid.TigersFuryAura.Activate(sim)
-		},
+		ApplyEffects: druid.TigersFuryAura.ActivateOnCast,
 	})
 }

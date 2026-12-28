@@ -8,6 +8,14 @@ import (
 	"github.com/wowsims/tbc/sim/core/proto"
 )
 
+// Puts an empty DBC in place of the loaded one for the test.
+func withEmptyDBC(t *testing.T) {
+	t.Helper()
+	previous := dbcInstance
+	dbcInstance = NewDBC()
+	t.Cleanup(func() { dbcInstance = previous })
+}
+
 func TestItemMobTypesReadEveryEffectAndItsTriggerChain(t *testing.T) {
 	const (
 		undeadMask = 1 << 5
@@ -18,9 +26,7 @@ func TestItemMobTypesReadEveryEffectAndItsTriggerChain(t *testing.T) {
 		taggedItem, stunItem, plainItem                             = 9100001, 9100002, 9100003
 	)
 
-	previous := dbcInstance
-	dbcInstance = NewDBC()
-	t.Cleanup(func() { dbcInstance = previous })
+	withEmptyDBC(t)
 
 	dbcInstance.Spells = map[int]Spell{
 		equipSpell:     {},
@@ -68,9 +74,7 @@ func TestItemEffectStatsCollectEveryFriendlyStatTheEffectsReach(t *testing.T) {
 		itemID                                                                             = 9100001
 	)
 
-	previous := dbcInstance
-	dbcInstance = NewDBC()
-	t.Cleanup(func() { dbcInstance = previous })
+	withEmptyDBC(t)
 
 	aura := func(aura EffectAuraType, misc int, value int, target int) SpellEffect {
 		return SpellEffect{EffectType: E_APPLY_AURA, EffectAura: aura, EffectMiscValues: []int{misc, 0}, EffectBasePoints: value, ImplicitTargets: []int{target, 0}}

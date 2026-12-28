@@ -11,6 +11,7 @@ import (
 // when a later use still gets at least half its buff (remaining > CD + buff/2) or the buff runs to the
 // end. The cooldown is FullCooldown, which for a potion includes its shared potion cooldown.
 type APLValueMultipleCdUsages struct {
+	APLBoolValue
 	DefaultAPLValueImpl
 	unit *Unit
 
@@ -50,10 +51,7 @@ func (rot *APLRotation) newValueMultipleCdUsages(config *proto.APLValueMultipleC
 		return nil
 	}
 
-	offset := rot.coerceTo(rot.newAPLValue(config.Offset), proto.APLValueType_ValueTypeDuration)
-	if offset == nil {
-		offset = rot.newValueConst(&proto.APLValueConst{Val: "0ms"}, &proto.UUID{Value: ""})
-	}
+	offset := rot.newDurationOrZero(config.Offset)
 
 	return &APLValueMultipleCdUsages{
 		unit:        rot.unit,
@@ -62,9 +60,6 @@ func (rot *APLRotation) newValueMultipleCdUsages(config *proto.APLValueMultipleC
 		offset:      offset,
 		alignCdEnd:  config.AlignCdEnd,
 	}
-}
-func (value *APLValueMultipleCdUsages) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeBool
 }
 func (value *APLValueMultipleCdUsages) GetBool(sim *Simulation) bool {
 	baseSpell := value.baseSpell

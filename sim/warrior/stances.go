@@ -24,6 +24,11 @@ func (warrior *Warrior) StanceMatches(other Stance) bool {
 	return (warrior.Stance & other) != 0
 }
 
+// The ExtraCastCondition of a spell that needs only one of the stances.
+func (warrior *Warrior) inStance(stances Stance) core.CanCastCondition {
+	return func(_ *core.Simulation, _ *core.Unit) bool { return warrior.StanceMatches(stances) }
+}
+
 func (warrior *Warrior) makeStanceSpell(stance Stance, mask int64, defenseType core.DefenseType, aura *core.Aura, stanceCD *core.Timer) *core.Spell {
 	maxRetainedRage := 10.0 + spellData.TacticalMastery.Effect(shared.A_DUMMY, 0).ValueAt(warrior.Talents.TacticalMastery)
 	actionID := aura.ActionID
@@ -51,10 +56,7 @@ func (warrior *Warrior) makeStanceSpell(stance Stance, mask int64, defenseType c
 			if warrior.WarriorInputs.StanceSnapshot {
 				// Delayed, so same-GCD casts are affected by the current aura.
 				// Alternatively, those casts could just (artificially) happen before the stance change.
-				pa := sim.GetConsumedPendingActionFromPool()
-				pa.NextActionAt = sim.CurrentTime + 10*time.Millisecond
-				pa.OnAction = aura.Activate
-				sim.AddPendingAction(pa)
+				sim.RunAt(sim.CurrentTime+10*time.Millisecond, core.ActionPriorityGCD, aura.Activate)
 			} else {
 				aura.Activate(sim)
 			}
@@ -70,60 +72,37 @@ func (warrior *Warrior) makeStanceSpell(stance Stance, mask int64, defenseType c
 	})
 }
 
-func (warrior *Warrior) registerBattleStanceAura() *core.Aura {
-	actionID := core.ActionID{SpellID: 2457}
-
+// The aura of a stance, up from the start for the stance the options choose.
+func (warrior *Warrior) registerStanceAura(label string, spellID int32, stance proto.WarriorStance) *core.Aura {
 	aura := warrior.RegisterAura(core.Aura{
-		Label:      "Battle Stance",
-		ActionID:   actionID,
+		Label:      label,
+		ActionID:   core.ActionID{SpellID: spellID},
 		Duration:   core.NeverExpires,
-		BuildPhase: core.Ternary(warrior.DefaultStance == proto.WarriorStance_WarriorStanceBattle, core.CharacterBuildPhaseBuffs, core.CharacterBuildPhaseNone),
-	}).AttachMultiplicativePseudoStatBuff(&warrior.PseudoStats.ThreatMultiplier, 0.8)
-
+		BuildPhase: core.Ternary(warrior.DefaultStance == stance, core.CharacterBuildPhaseBuffs, core.CharacterBuildPhaseNone),
+	})
 	aura.NewExclusiveEffect(stanceEffectCategory, true, core.ExclusiveEffect{})
-
 	return aura
+}
+
+func (warrior *Warrior) registerBattleStanceAura() *core.Aura {
+	return warrior.registerStanceAura("Battle Stance", 2457, proto.WarriorStance_WarriorStanceBattle).
+		AttachMultiplicativePseudoStatBuff(&warrior.PseudoStats.ThreatMultiplier, 0.8)
 }
 
 func (warrior *Warrior) registerDefensiveStanceAura() *core.Aura {
-	actionID := core.ActionID{SpellID: 71}
-
-	aura := warrior.RegisterAura(core.Aura{
-		Label:      "Defensive Stance",
-		ActionID:   actionID,
-		Duration:   core.NeverExpires,
-		BuildPhase: core.Ternary(warrior.DefaultStance == proto.WarriorStance_WarriorStanceDefensive, core.CharacterBuildPhaseBuffs, core.CharacterBuildPhaseNone),
-	}).AttachMultiplicativePseudoStatBuff(
-		&warrior.PseudoStats.ThreatMultiplier, 1.3,
-	).AttachMultiplicativePseudoStatBuff(
-		&warrior.PseudoStats.DamageTakenMultiplier, 0.9,
-	).AttachMultiplicativePseudoStatBuff(
-		&warrior.PseudoStats.DamageDealtMultiplier, 0.9,
-	)
-
-	aura.NewExclusiveEffect(stanceEffectCategory, true, core.ExclusiveEffect{})
-
-	return aura
+	return warrior.registerStanceAura("Defensive Stance", 71, proto.WarriorStance_WarriorStanceDefensive).
+		AttachMultiplicativePseudoStatBuff(&warrior.PseudoStats.ThreatMultiplier, 1.3).
+		AttachMultiplicativePseudoStatBuff(&warrior.PseudoStats.DamageTakenMultiplier, 0.9).
+		AttachMultiplicativePseudoStatBuff(&warrior.PseudoStats.DamageDealtMultiplier, 0.9)
 }
 
 func (warrior *Warrior) registerBerserkerStanceAura() *core.Aura {
-	actionId := core.ActionID{SpellID: 2458}
 	threatMultiplier := 0.8 + spellData.ImprovedBerserkerStance.Effect(shared.A_ADD_FLAT_MODIFIER, shared.SPELLMOD_EFFECT3).FractionAt(warrior.Talents.ImprovedBerserkerStance)
 
-	aura := warrior.RegisterAura(core.Aura{
-		Label:      "Berserker Stance",
-		ActionID:   actionId,
-		Duration:   core.NeverExpires,
-		BuildPhase: core.Ternary(warrior.DefaultStance == proto.WarriorStance_WarriorStanceBerserker, core.CharacterBuildPhaseBuffs, core.CharacterBuildPhaseNone),
-	}).AttachMultiplicativePseudoStatBuff(
-		&warrior.PseudoStats.ThreatMultiplier, threatMultiplier,
-	).AttachMultiplicativePseudoStatBuff(
-		&warrior.PseudoStats.DamageTakenMultiplier, 1.1,
-	).AttachStatBuff(stats.PhysicalCritPercent, 3)
-
-	aura.NewExclusiveEffect(stanceEffectCategory, true, core.ExclusiveEffect{})
-
-	return aura
+	return warrior.registerStanceAura("Berserker Stance", 2458, proto.WarriorStance_WarriorStanceBerserker).
+		AttachMultiplicativePseudoStatBuff(&warrior.PseudoStats.ThreatMultiplier, threatMultiplier).
+		AttachMultiplicativePseudoStatBuff(&warrior.PseudoStats.DamageTakenMultiplier, 1.1).
+		AttachStatBuff(stats.PhysicalCritPercent, 3)
 }
 
 func (warrior *Warrior) registerStances() {

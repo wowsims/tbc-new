@@ -723,29 +723,11 @@ func removeBonusHitPercent(mod *SpellMod, spell *Spell) {
 }
 
 func applyDotNumberOfTicks(mod *SpellMod, spell *Spell) {
-	if spell.dots != nil {
-		for _, dot := range spell.dots {
-			if dot != nil {
-				dot.BaseTickCount += mod.intValue
-			}
-		}
-	}
-	if spell.aoeDot != nil {
-		spell.aoeDot.BaseTickCount += mod.intValue
-	}
+	spell.eachDot(func(dot *Dot) { dot.BaseTickCount += mod.intValue })
 }
 
 func removeDotNumberOfTicks(mod *SpellMod, spell *Spell) {
-	if spell.dots != nil {
-		for _, dot := range spell.dots {
-			if dot != nil {
-				dot.BaseTickCount -= mod.intValue
-			}
-		}
-	}
-	if spell.aoeDot != nil {
-		spell.aoeDot.BaseTickCount -= mod.intValue
-	}
+	spell.eachDot(func(dot *Dot) { dot.BaseTickCount -= mod.intValue })
 }
 
 func applyGlobalCooldownFlat(mod *SpellMod, spell *Spell) {
@@ -757,29 +739,11 @@ func removeGlobalCooldownFlat(mod *SpellMod, spell *Spell) {
 }
 
 func applyDotTickLengthFlat(mod *SpellMod, spell *Spell) {
-	if spell.dots != nil {
-		for _, dot := range spell.dots {
-			if dot != nil {
-				dot.BaseTickLength += mod.timeValue
-			}
-		}
-	}
-	if spell.aoeDot != nil {
-		spell.aoeDot.BaseTickLength += mod.timeValue
-	}
+	spell.eachDot(func(dot *Dot) { dot.BaseTickLength += mod.timeValue })
 }
 
 func removeDotTickLengthFlat(mod *SpellMod, spell *Spell) {
-	if spell.dots != nil {
-		for _, dot := range spell.dots {
-			if dot != nil {
-				dot.BaseTickLength -= mod.timeValue
-			}
-		}
-	}
-	if spell.aoeDot != nil {
-		spell.aoeDot.BaseTickLength -= mod.timeValue
-	}
+	spell.eachDot(func(dot *Dot) { dot.BaseTickLength -= mod.timeValue })
 }
 
 func applyBonusCoefficientFlat(mod *SpellMod, spell *Spell) {
@@ -887,85 +851,27 @@ func removeModChargesFlat(mod *SpellMod, spell *Spell) {
 }
 
 func applyDotDamageDonePercent(mod *SpellMod, spell *Spell) {
-	if spell.dots != nil {
-		for _, dot := range spell.dots {
-			if dot != nil {
-				dot.PeriodicDamageMultiplier *= (1 + mod.floatValue)
-			}
-		}
-	}
-	if spell.aoeDot != nil {
-		spell.aoeDot.PeriodicDamageMultiplier *= (1 + mod.floatValue)
-	}
+	spell.eachDot(func(dot *Dot) { dot.PeriodicDamageMultiplier *= (1 + mod.floatValue) })
 }
 
 func removeDotDamageDonePercent(mod *SpellMod, spell *Spell) {
-	if spell.dots != nil {
-		for _, dot := range spell.dots {
-			if dot != nil {
-				dot.PeriodicDamageMultiplier /= (1 + mod.floatValue)
-			}
-		}
-	}
-	if spell.aoeDot != nil {
-		spell.aoeDot.PeriodicDamageMultiplier /= (1 + mod.floatValue)
-	}
+	spell.eachDot(func(dot *Dot) { dot.PeriodicDamageMultiplier /= (1 + mod.floatValue) })
 }
 
 func applyDotBaseDurationMultiplier(mod *SpellMod, spell *Spell) {
-	if spell.dots != nil {
-		for _, dot := range spell.dots {
-			if dot != nil {
-				dot.BaseDurationMultiplier *= (1 + mod.floatValue)
-			}
-		}
-	}
-
-	if spell.aoeDot != nil {
-		spell.aoeDot.BaseDurationMultiplier *= (1 + mod.floatValue)
-	}
+	spell.eachDot(func(dot *Dot) { dot.BaseDurationMultiplier *= (1 + mod.floatValue) })
 }
 
 func removeDotBaseDurationMultiplier(mod *SpellMod, spell *Spell) {
-	if spell.dots != nil {
-		for _, dot := range spell.dots {
-			if dot != nil {
-				dot.BaseDurationMultiplier /= (1 + mod.floatValue)
-			}
-		}
-	}
-
-	if spell.aoeDot != nil {
-		spell.aoeDot.BaseDurationMultiplier /= (1 + mod.floatValue)
-	}
+	spell.eachDot(func(dot *Dot) { dot.BaseDurationMultiplier /= (1 + mod.floatValue) })
 }
 
 func applyDotBonusCoefficientFlat(mod *SpellMod, spell *Spell) {
-	if spell.dots != nil {
-		for _, dot := range spell.dots {
-			if dot != nil {
-				dot.BonusCoefficient += mod.floatValue
-			}
-		}
-	}
-
-	if spell.aoeDot != nil {
-		spell.aoeDot.BonusCoefficient += mod.floatValue
-	}
+	spell.eachDot(func(dot *Dot) { dot.BonusCoefficient += mod.floatValue })
 }
 
 func removeDotBonusCoefficientFlat(mod *SpellMod, spell *Spell) {
-	if spell.dots != nil {
-		for _, dot := range spell.dots {
-			if dot != nil {
-				dot.BonusCoefficient -= mod.floatValue
-			}
-		}
-	}
-
-	if spell.aoeDot != nil {
-		spell.aoeDot.BonusCoefficient -= mod.floatValue
-	}
+	spell.eachDot(func(dot *Dot) { dot.BonusCoefficient -= mod.floatValue })
 }
 
 func applyThreatMultiplierPercent(mod *SpellMod, spell *Spell) {

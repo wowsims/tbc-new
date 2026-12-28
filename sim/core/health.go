@@ -173,54 +173,24 @@ func (character *Character) trackChanceOfDeath(healingModel *proto.HealingModel)
 		}
 	}
 
-	character.RegisterAura(Aura{
-		Label:    ChanceOfDeathAuraLabel,
-		Duration: NeverExpires,
-		OnReset: func(aura *Aura, sim *Simulation) {
-			aura.Activate(sim)
-		},
+	MakePermanent(character.RegisterAura(Aura{
+		Label: ChanceOfDeathAuraLabel,
 		OnSpellHitTaken: func(aura *Aura, sim *Simulation, spell *Spell, result *SpellResult) {
 			if result.Damage > 0 {
 				aura.Unit.takeDamage(sim, result.Damage)
 				if aura.Unit.Rotation != nil {
 					aura.Unit.ReactToEvent(sim, false, true)
 				}
-
-				if (aura.Unit.CurrentHealth() <= 0) && !aura.Unit.Metrics.Died {
-					// Queue a pending action to let shield effects give health
-					pa := sim.GetConsumedPendingActionFromPool()
-					pa.NextActionAt = sim.CurrentTime
-
-					pa.OnAction = func(sim *Simulation) {
-						if (aura.Unit.CurrentHealth() <= 0) && !aura.Unit.Metrics.Died {
-							character.Died(sim)
-						}
-					}
-
-					sim.AddPendingAction(pa)
-				}
+				character.dieIfOutOfHealth(sim)
 			}
 		},
 		OnPeriodicDamageTaken: func(aura *Aura, sim *Simulation, spell *Spell, result *SpellResult) {
 			if result.Damage > 0 {
 				aura.Unit.takeDamage(sim, result.Damage)
-
-				if (aura.Unit.CurrentHealth() <= 0) && !aura.Unit.Metrics.Died {
-					// Queue a pending action to let shield effects give health
-					pa := sim.GetConsumedPendingActionFromPool()
-					pa.NextActionAt = sim.CurrentTime
-
-					pa.OnAction = func(sim *Simulation) {
-						if (aura.Unit.CurrentHealth() <= 0) && !aura.Unit.Metrics.Died {
-							character.Died(sim)
-						}
-					}
-
-					sim.AddPendingAction(pa)
-				}
+				character.dieIfOutOfHealth(sim)
 			}
 		},
-	})
+	}))
 
 	if !character.Unit.Metrics.isTanking {
 		return
@@ -235,6 +205,18 @@ func (character *Character) trackChanceOfDeath(healingModel *proto.HealingModel)
 	if healingModel.Hps != 0 || healingModel.Presimmed {
 		character.applyHealingModel(healingModel)
 	}
+}
+
+// Kills the character at no health once the current event is over, so a shield effect can give health back first.
+func (character *Character) dieIfOutOfHealth(sim *Simulation) {
+	if character.CurrentHealth() > 0 || character.Metrics.Died {
+		return
+	}
+	sim.RunAt(sim.CurrentTime, ActionPriorityGCD, func(sim *Simulation) {
+		if character.CurrentHealth() <= 0 && !character.Metrics.Died {
+			character.Died(sim)
+		}
+	})
 }
 
 func (character *Character) Died(sim *Simulation) {

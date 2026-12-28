@@ -1,6 +1,7 @@
 package database
 
 import (
+	"database/sql"
 	"fmt"
 	"log"
 	"regexp"
@@ -343,24 +344,17 @@ func readZoneData(db *WowDatabase, dbHelper *DBHelper) {
 
 // Every AreaTable id in the game files, with its name.
 func LoadZones(dbHelper *DBHelper) (map[int32]string, error) {
-	const query = `SELECT ID, AreaName_lang FROM AreaTable`
-
-	rows, err := dbHelper.db.Query(query)
-	if err != nil {
-		return nil, fmt.Errorf("querying drop sources: %w", err)
-	}
-	defer rows.Close()
-
-	var zoneId int32
-	var zoneName string
 	namesByZone := make(map[int32]string)
-	for rows.Next() {
-		e := rows.Scan(&zoneId, &zoneName)
-		if e != nil {
-			return nil, e
+	if err := eachRow(dbHelper.db, `SELECT ID, AreaName_lang FROM AreaTable`, func(rows *sql.Rows) error {
+		var zoneId int32
+		var zoneName string
+		if err := rows.Scan(&zoneId, &zoneName); err != nil {
+			return err
 		}
-
 		namesByZone[zoneId] = zoneName
+		return nil
+	}); err != nil {
+		return nil, fmt.Errorf("reading the zone names: %w", err)
 	}
 
 	return namesByZone, nil

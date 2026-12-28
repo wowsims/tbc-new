@@ -843,29 +843,23 @@ func ThunderClapAura(target *Unit, points int32) *Aura {
 }
 
 func AtkSpeedReductionEffect(aura *Aura, speedMultiplier float64) *ExclusiveEffect {
-	return aura.NewExclusiveEffect("AtkSpdReduction", false, ExclusiveEffect{
-		Priority: speedMultiplier,
-		OnGain: func(ee *ExclusiveEffect, sim *Simulation) {
-			ee.Aura.Unit.MultiplyAttackSpeed(sim, 1/speedMultiplier)
-		},
-		OnExpire: func(ee *ExclusiveEffect, sim *Simulation) {
-			ee.Aura.Unit.MultiplyAttackSpeed(sim, speedMultiplier)
-		},
+	return slowEffect(aura, "AtkSpdReduction", speedMultiplier, (*Unit).MultiplyAttackSpeed)
+}
+
+// The aura's slow in the category, where only the strongest applies.
+func slowEffect(aura *Aura, category string, multiplier float64, apply func(*Unit, *Simulation, float64)) *ExclusiveEffect {
+	return aura.NewExclusiveEffect(category, false, ExclusiveEffect{
+		Priority: multiplier,
+		OnGain:   func(ee *ExclusiveEffect, sim *Simulation) { apply(ee.Aura.Unit, sim, 1/multiplier) },
+		OnExpire: func(ee *ExclusiveEffect, sim *Simulation) { apply(ee.Aura.Unit, sim, multiplier) },
 	})
 }
 
 // Slows casts and ranged attacks.
 func CastSpeedReductionEffect(aura *Aura, speedMultiplier float64) *ExclusiveEffect {
-	return aura.NewExclusiveEffect("CastSpdReduction", false, ExclusiveEffect{
-		Priority: speedMultiplier,
-		OnGain: func(ee *ExclusiveEffect, sim *Simulation) {
-			ee.Aura.Unit.MultiplyCastSpeed(sim, 1/speedMultiplier)
-			ee.Aura.Unit.MultiplyRangedSpeed(sim, 1/speedMultiplier)
-		},
-		OnExpire: func(ee *ExclusiveEffect, sim *Simulation) {
-			ee.Aura.Unit.MultiplyCastSpeed(sim, speedMultiplier)
-			ee.Aura.Unit.MultiplyRangedSpeed(sim, speedMultiplier)
-		},
+	return slowEffect(aura, "CastSpdReduction", speedMultiplier, func(unit *Unit, sim *Simulation, factor float64) {
+		unit.MultiplyCastSpeed(sim, factor)
+		unit.MultiplyRangedSpeed(sim, factor)
 	})
 }
 

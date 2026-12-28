@@ -43,13 +43,9 @@ func (war *Warrior) registerRecklessness() {
 			},
 		},
 
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return war.StanceMatches(BerserkerStance)
-		},
+		ExtraCastCondition: war.inStance(BerserkerStance),
 
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			aura.Activate(sim)
-		},
+		ApplyEffects: aura.ActivateOnCast,
 
 		RelatedSelfBuff: aura,
 	})

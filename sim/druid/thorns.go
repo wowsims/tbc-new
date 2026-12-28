@@ -34,9 +34,7 @@ func (druid *Druid) registerThornsSpell() {
 			},
 		},
 
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
-			thornsAura.Activate(sim)
-		},
+		ApplyEffects: thornsAura.ActivateOnCast,
 
 		RelatedSelfBuff: thornsAura,
 	})

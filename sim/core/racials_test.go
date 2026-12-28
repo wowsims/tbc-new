@@ -15,7 +15,7 @@ func TestGiftOfTheNaaruAimedAtAnEnemyHealsTheCaster(t *testing.T) {
 	draenei := sim.Raid.Parties[0].Players[0].GetCharacter()
 
 	gift := draenei.GetSpell(ActionID{SpellID: 28880})
-	gift.Cast(sim, draenei.CurrentTarget)
+	gift.CastForRotation(sim, draenei.CurrentTarget)
 	StepFor(t, sim, 2*time.Second-sim.CurrentTime)
 	if !gift.Hot(&draenei.Unit).IsActive() {
 		t.Fatal("Gift of the Naaru is not on its caster")

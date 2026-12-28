@@ -118,9 +118,8 @@ type Shaman struct {
 	FireNovaTotemPA    *core.PendingAction
 	SearingReplaced    bool // Used for cancelling searing dot if the totem is replaced during prepull
 
-	EarthTotemAura *core.Aura
-	WaterTotemAura *core.Aura
-	AirTotemAura   *core.Aura
+	// The buff of the totem dropped last in each slot. The fire totems end in cancelFireTotems.
+	totemAuras [4]*core.Aura
 
 	// Active while the pieces of the set are worn.
 	Tidefury2P *core.Aura
@@ -140,6 +139,10 @@ type ShamanAgent interface {
 
 func (shaman *Shaman) GetCharacter() *core.Character {
 	return &shaman.Character
+}
+
+func (shaman *Shaman) GetShaman() *Shaman {
+	return shaman
 }
 
 func (shaman *Shaman) AddRaidBuffs(raidBuffs *proto.RaidBuffs) {

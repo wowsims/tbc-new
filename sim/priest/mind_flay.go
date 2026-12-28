@@ -2,6 +2,7 @@ package priest
 
 import (
 	"fmt"
+
 	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
 )
@@ -10,6 +11,10 @@ var MindFlayRankMap = spellData.MindFlay
 
 func (priest *Priest) registerMindFlaySpell(rank shared.SpellData) {
 	tick := rank.Periodic.(shared.SpellDataPeriodic)
+
+	dot := tick.DotConfig(core.Aura{Label: fmt.Sprintf("MindFlay-%d", rank.Rank)})
+	dot.AffectedByCastSpeed = true
+	dot.HasteReducesDuration = true
 
 	priest.RegisterSpell(core.SpellConfig{
 		SpellID:        rank.SpellID,
@@ -35,23 +40,7 @@ func (priest *Priest) registerMindFlaySpell(rank shared.SpellData) {
 		DamageMultiplierAdditive: 1,
 		ThreatMultiplier:         1,
 
-		Dot: core.DotConfig{
-			Aura: core.Aura{
-				Label: fmt.Sprintf("MindFlay-%d", rank.Rank),
-			},
-			NumberOfTicks:        tick.NumberOfTicks,
-			TickLength:           tick.TickLength,
-			AffectedByCastSpeed:  true,
-			HasteReducesDuration: true,
-			BonusCoefficient:     tick.Coef,
-
-			OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.Snapshot(target, tick.Tick)
-			},
-			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
-			},
-		},
+		Dot: dot,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			result := spell.CalcAndDealOutcome(sim, target, spell.OutcomeMagicHitNoHitCounter)
@@ -60,12 +49,6 @@ func (priest *Priest) registerMindFlaySpell(rank shared.SpellData) {
 			}
 		},
 
-		ExpectedTickDamage: func(sim *core.Simulation, target *core.Unit, spell *core.Spell, useSnapshot bool) *core.SpellResult {
-			if useSnapshot {
-				dot := spell.Dot(target)
-				return dot.CalcSnapshotDamage(sim, target, spell.OutcomeExpectedMagicHit)
-			}
-			return spell.CalcPeriodicDamage(sim, target, tick.Tick, spell.OutcomeExpectedMagicHit)
-		},
+		ExpectedTickDamage: expectedTick(tick),
 	})
 }

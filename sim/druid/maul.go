@@ -38,9 +38,7 @@ func (druid *Druid) registerMaulSpell() {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := maulRank.Direct.Damage(sim) + druid.IdolMaulBonus + spell.Unit.MHWeaponDamage(sim, spell.MeleeAttackPower(target))
 			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
-			if !result.Landed() {
-				spell.IssueRefund(sim)
-			}
+			spell.RefundOnMiss(sim, result)
 			if druid.maulQueueAura != nil {
 				druid.maulQueueAura.Deactivate(sim)
 			}
@@ -107,12 +105,9 @@ func (druid *Druid) makeMaulQueueSpellAndAura(maulSpell *DruidSpell) *DruidSpell
 			if druid.maulRealismICD.IsReady(sim) {
 				isMaulQueued = true
 				druid.maulRealismICD.Use(sim)
-				sim.AddPendingAction(&core.PendingAction{
-					NextActionAt: sim.CurrentTime + druid.maulRealismICD.Duration,
-					OnAction: func(sim *core.Simulation) {
-						druid.maulQueueAura.Activate(sim)
-						isMaulQueued = false
-					},
+				sim.RunAt(sim.CurrentTime+druid.maulRealismICD.Duration, core.ActionPriorityGCD, func(sim *core.Simulation) {
+					druid.maulQueueAura.Activate(sim)
+					isMaulQueued = false
 				})
 			}
 		},

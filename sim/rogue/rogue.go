@@ -3,6 +3,7 @@ package rogue
 import (
 	"time"
 
+	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
@@ -115,6 +116,43 @@ func (rogue *Rogue) ApplyFinisher(sim *core.Simulation, spell *core.Spell) {
 	// Ruthlessness
 	if rogue.Talents.Ruthlessness > 0 && sim.Proc(rogue.ruthlessnessChance, "Ruthlessness") {
 		rogue.AddComboPoints(sim, 1, rogue.ruthlessnessMetrics)
+	}
+}
+
+// What every finisher's cast has: it needs a combo point, and its metrics are split by the points it uses.
+func (rogue *Rogue) finisher(config *core.SpellConfig) {
+	config.ExtraCastCondition = func(_ *core.Simulation, _ *core.Unit) bool {
+		return rogue.ComboPoints() > 0
+	}
+	config.MetricSplits = 6
+	config.Cast.ModifyCast = func(_ *core.Simulation, spell *core.Spell, _ *core.Cast) {
+		spell.SetMetricsSplit(rogue.ComboPoints())
+	}
+}
+
+// The cost of a finisher that can miss: Quick Recovery refunds a share of it then.
+func (rogue *Rogue) finisherCost(cost int32) core.EnergyCostOptions {
+	return core.EnergyCostOptions{
+		Cost:          cost,
+		Refund:        spellData.QuickRecovery.Effect(shared.A_DUMMY, 0).FractionAt(rogue.Talents.QuickRecovery),
+		RefundMetrics: rogue.EnergyRefundMetrics,
+	}
+}
+
+// The strike of Ambush, Backstab and Sinister Strike: main-hand weapon damage and a flat bonus, for a combo point.
+func (rogue *Rogue) weaponStrike(flatDamage float64) core.ApplySpellResults {
+	return func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+		rogue.BreakStealth(sim)
+		baseDamage := flatDamage +
+			spell.Unit.MHNormalizedWeaponDamage(sim, spell.MeleeAttackPower(target))
+
+		result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
+
+		if result.Landed() {
+			rogue.AddComboPoints(sim, 1, spell.ComboPointMetrics())
+		} else {
+			spell.IssueRefund(sim)
+		}
 	}
 }
 
@@ -237,13 +275,6 @@ func RegisterRogue() {
 		proto.Spec_SpecRogue,
 		func(character *core.Character, options *proto.Player, _ *proto.Raid) core.Agent {
 			return NewRogue(character, options, options.TalentsString)
-		},
-		func(player *proto.Player, spec any) {
-			playerSpec, ok := spec.(*proto.Player_Rogue)
-			if !ok {
-				panic("Invalid spec value for Combat Rogue!")
-			}
-			player.Spec = playerSpec
 		},
 	)
 }

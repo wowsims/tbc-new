@@ -776,56 +776,13 @@ func GetItemByID(id int32) *Item {
 }
 
 func ItemTypeToSlot(it proto.ItemType) proto.ItemSlot {
-	switch it {
-	case proto.ItemType_ItemTypeHead:
-		return proto.ItemSlot_ItemSlotHead
-	case proto.ItemType_ItemTypeNeck:
-		return proto.ItemSlot_ItemSlotNeck
-	case proto.ItemType_ItemTypeShoulder:
-		return proto.ItemSlot_ItemSlotShoulder
-	case proto.ItemType_ItemTypeBack:
-		return proto.ItemSlot_ItemSlotBack
-	case proto.ItemType_ItemTypeChest:
-		return proto.ItemSlot_ItemSlotChest
-	case proto.ItemType_ItemTypeWrist:
-		return proto.ItemSlot_ItemSlotWrist
-	case proto.ItemType_ItemTypeHands:
-		return proto.ItemSlot_ItemSlotHands
-	case proto.ItemType_ItemTypeWaist:
-		return proto.ItemSlot_ItemSlotWaist
-	case proto.ItemType_ItemTypeLegs:
-		return proto.ItemSlot_ItemSlotLegs
-	case proto.ItemType_ItemTypeFeet:
-		return proto.ItemSlot_ItemSlotFeet
-	case proto.ItemType_ItemTypeFinger:
-		return proto.ItemSlot_ItemSlotFinger1
-	case proto.ItemType_ItemTypeTrinket:
-		return proto.ItemSlot_ItemSlotTrinket1
-	case proto.ItemType_ItemTypeWeapon:
-		return proto.ItemSlot_ItemSlotMainHand
-	case proto.ItemType_ItemTypeRanged:
-		return proto.ItemSlot_ItemSlotRanged
+	if slots := itemfit.TypeSlots[it]; len(slots) > 0 {
+		return slots[0]
 	}
-
+	if it == proto.ItemType_ItemTypeWeapon {
+		return proto.ItemSlot_ItemSlotMainHand
+	}
 	return 255
-}
-
-// See getEligibleItemSlots in proto_utils/utils.ts.
-var ItemTypeToSlotsMap = map[proto.ItemType][]proto.ItemSlot{
-	proto.ItemType_ItemTypeHead:     {proto.ItemSlot_ItemSlotHead},
-	proto.ItemType_ItemTypeNeck:     {proto.ItemSlot_ItemSlotNeck},
-	proto.ItemType_ItemTypeShoulder: {proto.ItemSlot_ItemSlotShoulder},
-	proto.ItemType_ItemTypeBack:     {proto.ItemSlot_ItemSlotBack},
-	proto.ItemType_ItemTypeChest:    {proto.ItemSlot_ItemSlotChest},
-	proto.ItemType_ItemTypeWrist:    {proto.ItemSlot_ItemSlotWrist},
-	proto.ItemType_ItemTypeHands:    {proto.ItemSlot_ItemSlotHands},
-	proto.ItemType_ItemTypeWaist:    {proto.ItemSlot_ItemSlotWaist},
-	proto.ItemType_ItemTypeLegs:     {proto.ItemSlot_ItemSlotLegs},
-	proto.ItemType_ItemTypeFeet:     {proto.ItemSlot_ItemSlotFeet},
-	proto.ItemType_ItemTypeFinger:   {proto.ItemSlot_ItemSlotFinger1, proto.ItemSlot_ItemSlotFinger2},
-	proto.ItemType_ItemTypeTrinket:  {proto.ItemSlot_ItemSlotTrinket1, proto.ItemSlot_ItemSlotTrinket2},
-	proto.ItemType_ItemTypeRanged:   {proto.ItemSlot_ItemSlotRanged},
-	// ItemType_ItemTypeWeapon is excluded intentionally - the slot cannot be decided based on type alone for weapons.
 }
 
 // EligibleSlotsForItem returns the item slots an item can occupy.
@@ -833,22 +790,7 @@ func EligibleSlotsForItem(item *Item) []proto.ItemSlot {
 	if item == nil {
 		return nil
 	}
-	if slots, ok := ItemTypeToSlotsMap[item.Type]; ok {
-		return slots
-	}
-
-	if item.Type == proto.ItemType_ItemTypeWeapon {
-		switch item.HandType {
-		case proto.HandType_HandTypeTwoHand, proto.HandType_HandTypeMainHand:
-			return []proto.ItemSlot{proto.ItemSlot_ItemSlotMainHand}
-		case proto.HandType_HandTypeOffHand:
-			return []proto.ItemSlot{proto.ItemSlot_ItemSlotOffHand}
-		case proto.HandType_HandTypeOneHand:
-			return []proto.ItemSlot{proto.ItemSlot_ItemSlotMainHand, proto.ItemSlot_ItemSlotOffHand}
-		}
-	}
-
-	return nil
+	return itemfit.ItemSlots(item.fit())
 }
 
 // GemEligibleForSocket reports whether a gem may be placed in a socket of the given color

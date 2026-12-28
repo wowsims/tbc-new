@@ -375,7 +375,7 @@ func GetTestBuildFromJSON(class proto.Class, dir string, file string, itemFilter
 		},
 		SpecOptions: SpecOptionsCombo{
 			Label:       file,
-			SpecOptions: getPlayerSpecOptions(simSettings.Player),
+			SpecOptions: simSettings.Player.Spec,
 		},
 		Talents: simSettings.Player.TalentsString,
 		Rotation: RotationCombo{
@@ -430,65 +430,6 @@ func GetTestBuildFromJSON(class proto.Class, dir string, file string, itemFilter
 	}
 
 	return config
-}
-
-func getPlayerSpecOptions(player *proto.Player) any {
-	if playerSpec, ok := player.Spec.(*proto.Player_BalanceDruid); ok {
-		return playerSpec
-	}
-	if playerSpec, ok := player.Spec.(*proto.Player_FeralCatDruid); ok {
-		return playerSpec
-	}
-	if playerSpec, ok := player.Spec.(*proto.Player_FeralBearDruid); ok {
-		return playerSpec
-	}
-	if playerSpec, ok := player.Spec.(*proto.Player_RestorationDruid); ok {
-		return playerSpec
-	}
-	if playerSpec, ok := player.Spec.(*proto.Player_Hunter); ok {
-		return playerSpec
-	}
-	if playerSpec, ok := player.Spec.(*proto.Player_Mage); ok {
-		return playerSpec
-	}
-	if playerSpec, ok := player.Spec.(*proto.Player_HolyPaladin); ok {
-		return playerSpec
-	}
-	if playerSpec, ok := player.Spec.(*proto.Player_ProtectionPaladin); ok {
-		return playerSpec
-	}
-	if playerSpec, ok := player.Spec.(*proto.Player_RetributionPaladin); ok {
-		return playerSpec
-	}
-	if playerSpec, ok := player.Spec.(*proto.Player_DpsPriest); ok {
-		return playerSpec
-	}
-	if playerSpec, ok := player.Spec.(*proto.Player_HealerPriest); ok {
-		return playerSpec
-	}
-	if playerSpec, ok := player.Spec.(*proto.Player_Rogue); ok {
-		return playerSpec
-	}
-	if playerSpec, ok := player.Spec.(*proto.Player_ElementalShaman); ok {
-		return playerSpec
-	}
-	if playerSpec, ok := player.Spec.(*proto.Player_EnhancementShaman); ok {
-		return playerSpec
-	}
-	if playerSpec, ok := player.Spec.(*proto.Player_RestorationShaman); ok {
-		return playerSpec
-	}
-	if playerSpec, ok := player.Spec.(*proto.Player_Warlock); ok {
-		return playerSpec
-	}
-	if playerSpec, ok := player.Spec.(*proto.Player_DpsWarrior); ok {
-		return playerSpec
-	}
-	if playerSpec, ok := player.Spec.(*proto.Player_ProtectionWarrior); ok {
-		return playerSpec
-	}
-
-	panic("Unsupported spec provided to getPlayerSpecOptions. Please add a case for the spec.")
 }
 
 // CheckMeleeCritCap fails the test for each field of the sheet's melee crit cap that is not want's.

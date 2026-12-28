@@ -84,9 +84,7 @@ func (shaman *Shaman) newStormstrikeSpellConfig(spellID int32, ssDebuffAuras *co
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			shaman.StormstrikeCastResult = spell.CalcAndDealOutcome(sim, target, spell.OutcomeMeleeSpecialHitNoHitCounter)
 			if shaman.StormstrikeCastResult.Landed() {
-				ssDebuffAura := ssDebuffAuras.Get(target)
-				ssDebuffAura.Activate(sim)
-				ssDebuffAura.SetStacks(sim, 2)
+				ssDebuffAuras.Get(target).ActivateAtMaxStacks(sim)
 
 				if shaman.HasMHWeapon() {
 					mhHit.Cast(sim, target)

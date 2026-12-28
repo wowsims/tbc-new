@@ -1,7 +1,6 @@
 package rogue
 
 import (
-	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
 )
 
@@ -12,31 +11,20 @@ func (rogue *Rogue) registerExposeArmorSpell() {
 		return core.ExposeArmorAura(target, rogue.ComboPoints, rogue.Talents.ImprovedExposeArmor)
 	})
 
-	rogue.ExposeArmor = rogue.RegisterSpell(core.SpellConfig{
+	config := core.SpellConfig{
 		SpellID:        exposeArmorRank.SpellID,
 		SpellSchool:    exposeArmorRank.SpellSchool,
 		DefenseType:    exposeArmorRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,
 		Flags:          core.SpellFlagMeleeMetrics | SpellFlagFinisher | core.SpellFlagAPL,
-		MetricSplits:   6,
 		ClassSpellMask: RogueSpellExposeArmor,
 
-		EnergyCost: core.EnergyCostOptions{
-			Cost:          exposeArmorRank.Cost,
-			Refund:        spellData.QuickRecovery.Effect(shared.A_DUMMY, 0).FractionAt(rogue.Talents.QuickRecovery),
-			RefundMetrics: rogue.EnergyRefundMetrics,
-		},
+		EnergyCost: rogue.finisherCost(exposeArmorRank.Cost),
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
 				GCD: exposeArmorRank.GCD,
 			},
 			IgnoreHaste: true,
-			ModifyCast: func(sim *core.Simulation, spell *core.Spell, cast *core.Cast) {
-				spell.SetMetricsSplit(rogue.ComboPoints())
-			},
-		},
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return rogue.ComboPoints() > 0
 		},
 
 		ThreatMultiplier: 1,
@@ -56,7 +44,9 @@ func (rogue *Rogue) registerExposeArmorSpell() {
 		},
 
 		RelatedAuraArrays: rogue.ExposeArmorAuras.ToMap(),
-	})
+	}
+	rogue.finisher(&config)
+	rogue.ExposeArmor = rogue.RegisterSpell(config)
 }
 
 func (rogue *Rogue) GetExposeArmorValue() float64 {

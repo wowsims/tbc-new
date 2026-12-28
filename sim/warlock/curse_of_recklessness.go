@@ -29,15 +29,9 @@ func (warlock *Warlock) registerCurseOfRecklessness() {
 
 		ThreatMultiplier: 1,
 
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			result := spell.CalcOutcome(sim, target, spell.OutcomeMagicHit)
-			if result.Landed() {
-				warlock.DeactivateOtherCurses(sim, spell, target)
-				warlock.CurseOfRecklessnessAuras.Get(target).Activate(sim)
-			}
-
-			spell.DealOutcome(sim, result)
-		},
+		ApplyEffects: warlock.castCurse(func(sim *core.Simulation, target *core.Unit, _ *core.Spell) {
+			warlock.CurseOfRecklessnessAuras.Get(target).Activate(sim)
+		}),
 
 		RelatedAuraArrays: warlock.CurseOfRecklessnessAuras.ToMap(),
 	})

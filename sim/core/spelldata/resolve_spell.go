@@ -312,6 +312,9 @@ func rowFlags(s *Spell) core.SpellFlag {
 	if s.ChannelPushedBack() {
 		flags |= core.SpellFlagChannelPushback
 	}
+	if s.CooldownOnEvent() {
+		flags |= core.SpellFlagCooldownOnEvent
+	}
 	if s.actsItself() {
 		// A spell that needs a shield rolls no weapon procs, though it lacks the attribute: Shield Slam
 		// (EV-0004).

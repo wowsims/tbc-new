@@ -5,13 +5,6 @@ import (
 	"github.com/wowsims/tbc/sim/core"
 )
 
-func (paladin *Paladin) getConsecrationTimer() *core.Timer {
-	if paladin.consecrationTimer == nil {
-		paladin.consecrationTimer = paladin.NewTimer()
-	}
-	return paladin.consecrationTimer
-}
-
 var ConsecrationRankMap = spellData.Consecration
 
 // Consecration
@@ -48,7 +41,7 @@ func (paladin *Paladin) registerConsecration(rankConfig shared.SpellData) {
 				GCD: rankConfig.GCD,
 			},
 			CD: core.Cooldown{
-				Timer:    paladin.getConsecrationTimer(),
+				Timer:    paladin.GetOrInitTimer(&paladin.consecrationTimer),
 				Duration: rankConfig.Cooldown,
 			},
 		},

@@ -3,6 +3,7 @@ package mage
 import (
 	"time"
 
+	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/stats"
 )
@@ -123,12 +124,6 @@ func (we *WaterElemental) registerWaterboltSpell() {
 		ThreatMultiplier: 1,
 		BonusCoefficient: waterboltCoefficient,
 
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			baseDamage := we.CalcAndRollDamageRange(sim, 256, 328)
-			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
-			spell.WaitTravelTime(sim, func(sim *core.Simulation) {
-				spell.DealDamage(sim, result)
-			})
-		},
+		ApplyEffects: shared.DealDamageAfterTravel(shared.SpellDataRange{Min: 256, Max: 328}),
 	})
 }

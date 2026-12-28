@@ -20,7 +20,7 @@ Each line is a trap of `sim/core` that a spell's row cannot warn about, under th
 - **A spec's own metric row goes through `spell.RecordCustomMetric(target, key, value)`**, and a shield records
   through `spell.RecordShielding` (`sim/core/spell.go`).
 - **`Target.Disable(sim, true)` and `Pet.Disable` expire only the active auras with a duration.** A `NeverExpires`
-  aura never joins `activeAuras` (`sim/core/aura.go`), so a permanent aura on a target or pet survives the disable. A
+  aura never joins `auraListExpiring` (`sim/core/aura.go`), so a permanent aura on a target or pet survives the disable. A
   target AI takes the raid's debuffs off with `DisableRaidDebuffs`.
 
 ## Protos

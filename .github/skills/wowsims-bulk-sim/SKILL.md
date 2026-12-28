@@ -236,7 +236,7 @@ The ranking, the three modes, the enchant presets, Top results and Compare encou
     - Clear request.ReforgeRequest.
 - Dedup for sim input must exclude baseline-equivalent gear and duplicate optimized gear.
 - Keep full optimized candidate outputs for cache writing so every input key can be persisted.
-- Spec lookup goes through core.PlayerProtoToSpecSafe; eligible-slot logic through core.EligibleSlotsForItem / core.ItemTypeToSlotsMap (single source, shared with item swap); entry-point validation via newGeneratorFromRequest.
+- Spec lookup goes through core.PlayerProtoToSpecSafe; eligible-slot logic through core.EligibleSlotsForItem (single source, shared with item swap); entry-point validation via newGeneratorFromRequest.
 
 ## Stat Constraints
 

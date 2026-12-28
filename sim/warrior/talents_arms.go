@@ -184,9 +184,7 @@ func (war *Warrior) registerDeepWounds() {
 				dot.SnapshotPhysical(target, baseDamage/float64(dot.HastedTickCount())*0.2*float64(war.Talents.DeepWounds))
 			},
 
-			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
-			},
+			OnTick: core.DealSnapshotTick,
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
@@ -205,9 +203,7 @@ func (war *Warrior) registerDeepWounds() {
 		ExtraCondition: func(sim *core.Simulation, spell *core.Spell, _ *core.SpellResult) bool {
 			return spell.SpellSchool.Matches(core.SpellSchoolPhysical)
 		},
-		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			war.DeepWounds.Cast(sim, result.Target)
-		},
+		Handler: core.CastAtTarget(war.DeepWounds),
 	})
 
 }
@@ -223,17 +219,9 @@ func (war *Warrior) registerTwoHandedWeaponSpecialization() {
 		FloatValue: spellData.TwoHandedWeaponSpecialization.Effect(shared.A_MOD_DAMAGE_PERCENT_DONE, 1).FractionAt(war.Talents.TwoHandedWeaponSpecialization),
 	})
 
-	if war.GetMainHandType() == proto.HandType_HandTypeTwoHand {
-		weaponMod.Activate()
-	}
-
-	war.RegisterItemSwapCallback(core.AllMeleeWeaponSlots(), func(sim *core.Simulation, slot proto.ItemSlot) {
-		if war.GetMainHandType() == proto.HandType_HandTypeTwoHand {
-			weaponMod.Activate()
-		} else {
-			weaponMod.Deactivate()
-		}
-	})
+	war.ActivateModsWhile(core.AllMeleeWeaponSlots(), func() bool {
+		return war.GetMainHandType() == proto.HandType_HandTypeTwoHand
+	}, weaponMod)
 }
 
 func (war *Warrior) registerImpale() {
@@ -283,29 +271,8 @@ func (war *Warrior) registerPoleaxeSpecialization() {
 		FloatValue: -critPercent,
 	})
 
-	handleEquippedWeapons := func() {
-		if isPolearmOrAxe(war.MainHand()) {
-			mhCritMod.Activate()
-			mainhandWWOhCritMod.Activate()
-		} else {
-			mhCritMod.Deactivate()
-			mainhandWWOhCritMod.Deactivate()
-		}
-
-		if isPolearmOrAxe(war.OffHand()) {
-			ohCritMod.Activate()
-			offhandWWOhCritMod.Activate()
-		} else {
-			ohCritMod.Deactivate()
-			offhandWWOhCritMod.Deactivate()
-		}
-	}
-
-	handleEquippedWeapons()
-
-	war.RegisterItemSwapCallback(core.AllMeleeWeaponSlots(), func(sim *core.Simulation, slot proto.ItemSlot) {
-		handleEquippedWeapons()
-	})
+	war.ActivateModsWhile(core.AllMeleeWeaponSlots(), func() bool { return isPolearmOrAxe(war.MainHand()) }, mhCritMod, mainhandWWOhCritMod)
+	war.ActivateModsWhile(core.AllMeleeWeaponSlots(), func() bool { return isPolearmOrAxe(war.OffHand()) }, ohCritMod, offhandWWOhCritMod)
 }
 
 func (war *Warrior) registerDeathWish() {
@@ -394,9 +361,7 @@ func (war *Warrior) registerMaceSpecialization() {
 		TriggerImmediately: true,
 		Outcome:            core.OutcomeLanded,
 		Callback:           core.CallbackOnSpellHitDealt,
-		Handler: func(sim *core.Simulation, _ *core.Spell, result *core.SpellResult) {
-			spell.Cast(sim, result.Target)
-		},
+		Handler:            core.CastAtTarget(spell),
 	})
 
 	war.RegisterItemSwapCallback(core.AllMeleeWeaponSlots(), func(sim *core.Simulation, slot proto.ItemSlot) {
@@ -435,10 +400,7 @@ func (war *Warrior) registerSwordSpecialization() {
 	})
 
 	procTrigger.ApplyOnInit(func(aura *core.Aura, sim *core.Simulation) {
-		config := *war.AutoAttacks.MHConfig()
-		config.ActionID = config.ActionID.WithTag(12281)
-		config.Flags |= core.SpellFlagPassiveSpell
-		swordSpecializationSpell = war.GetOrRegisterSpell(config)
+		swordSpecializationSpell = war.RegisterExtraSwing(12281)
 	})
 
 	war.RegisterItemSwapCallback(core.AllMeleeWeaponSlots(), func(sim *core.Simulation, slot proto.ItemSlot) {
@@ -552,9 +514,7 @@ func (war *Warrior) registerMortalStrike() {
 			baseDamage := mortalStrikeBaseDamage + spell.Unit.MHNormalizedWeaponDamage(sim, spell.MeleeAttackPower(target))
 			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
 
-			if !result.Landed() {
-				spell.IssueRefund(sim)
-			}
+			spell.RefundOnMiss(sim, result)
 		},
 	})
 }

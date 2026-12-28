@@ -841,8 +841,8 @@ func (t *spellTables) referencedIDs(id int32) []int32 {
 	return refs
 }
 
-func eachRow(db *sql.DB, query string, scan func(*sql.Rows) error) error {
-	rows, err := db.Query(query)
+func eachRow(db *sql.DB, query string, scan func(*sql.Rows) error, args ...any) error {
+	rows, err := db.Query(query, args...)
 	if err != nil {
 		return fmt.Errorf("%s: %w", query, err)
 	}

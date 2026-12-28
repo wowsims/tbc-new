@@ -63,6 +63,7 @@ const (
 	ATTR_HIDDEN                             uint32 = 0x80
 	ATTR_REQ_STEALTH                        uint32 = 0x20000
 	ATTR_CANCEL_AUTO_ATTACK                 uint32 = 0x100000
+	ATTR_COOLDOWN_ON_EVENT                  uint32 = 0x2000000
 	ATTR_NOT_IN_COMBAT                      uint32 = 0x10000000
 	ATTR_NO_CANCEL                          uint32 = 0x80000000
 	ATTR_EX_1_NO_STEALTH_BREAK              uint32 = 0x20

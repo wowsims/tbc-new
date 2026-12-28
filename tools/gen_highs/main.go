@@ -19,11 +19,15 @@ import (
 	"encoding/json"
 	"fmt"
 	"go/format"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
+
+	"github.com/wowsims/tbc/tools/modroot"
 )
 
 const (
@@ -41,7 +45,7 @@ func main() {
 }
 
 func run() error {
-	repoRoot, err := findRepoRoot()
+	repoRoot, err := modroot.Find()
 	if err != nil {
 		return err
 	}
@@ -80,25 +84,6 @@ func run() error {
 	fmt.Printf("gen_highs: synced highs %s (%d imports, %d exports, %d bytes of wasm)\n",
 		version, len(names.Imports), len(names.Exports), len(wasmSource))
 	return nil
-}
-
-// findRepoRoot walks up from the working directory looking for go.mod, so the tool works from
-// anywhere (`go run ./tools/gen_highs` runs in the caller's directory).
-func findRepoRoot() (string, error) {
-	dir, err := os.Getwd()
-	if err != nil {
-		return "", err
-	}
-	for {
-		if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
-			return dir, nil
-		}
-		parent := filepath.Dir(dir)
-		if parent == dir {
-			return "", fmt.Errorf("could not find go.mod above the working directory")
-		}
-		dir = parent
-	}
 }
 
 func readNpmVersion(path string) (string, error) {
@@ -543,7 +528,7 @@ func renderNamesFile(names *highsNames) ([]byte, error) {
 	out.WriteString("// HighsWASMExports maps each emscripten export symbol to the minified name highs.wasm\n")
 	out.WriteString("// exports it under.\n")
 	out.WriteString("var HighsWASMExports = map[string]string{\n")
-	for _, symbol := range sortedKeys(names.Exports) {
+	for _, symbol := range slices.Sorted(maps.Keys(names.Exports)) {
 		fmt.Fprintf(&out, "\t%q: %q,\n", symbol, names.Exports[symbol])
 	}
 	out.WriteString("}\n")
@@ -564,13 +549,4 @@ func renderValueTypes(valueTypes []byte) string {
 		rendered = append(rendered, fmt.Sprintf("0x%02x", valueType))
 	}
 	return "[]byte{" + strings.Join(rendered, ", ") + "}"
-}
-
-func sortedKeys(values map[string]string) []string {
-	keys := make([]string, 0, len(values))
-	for key := range values {
-		keys = append(keys, key)
-	}
-	sort.Strings(keys)
-	return keys
 }

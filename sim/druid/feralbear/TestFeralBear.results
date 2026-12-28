@@ -505,10 +505,10 @@ dps_results: {
 dps_results: {
  key: "TestFeralBear-AllItems-DarkmoonCard:Vengeance-31858"
  value: {
-  dps: 1009.74618
-  tps: 1774.69405
-  dtps: 1085.24535
-  hps: 110.22768
+  dps: 1012.88846
+  tps: 1782.72421
+  dtps: 1078.54494
+  hps: 110.53439
  }
 }
 dps_results: {

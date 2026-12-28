@@ -24,6 +24,12 @@ func ComputeStats(csr *proto.ComputeStatsRequest) *proto.ComputeStatsResult {
 	}
 }
 
+// The character stats, with a panic as the result's error.
+func ComputeStatsRecovered(request *proto.ComputeStatsRequest) (result *proto.ComputeStatsResult) {
+	defer RecoverUnlessTest(false, func(err *proto.ErrorOutcome) { result = &proto.ComputeStatsResult{ErrorResult: err.Message} })
+	return ComputeStats(request)
+}
+
 // ComputeStatDependencies builds a character from the request and returns its finalized
 // StatDependencyManager. Lightweight compared to ComputeStats — builds the character and
 // resolves all stat dependencies but does not run the simulation.
@@ -65,7 +71,7 @@ func StatWeights(request *proto.StatWeightsRequest) *proto.StatWeightsResult {
 }
 
 // Runs run on its own goroutine with requestId's signals, or sends unregistered's message where the id does not register.
-func runWithRequestId(requestId string, progress chan *proto.ProgressMetrics, unregistered func(*proto.ErrorOutcome) *proto.ProgressMetrics, run func(simsignals.Signals)) {
+func RunWithRequestId(requestId string, progress chan *proto.ProgressMetrics, unregistered func(*proto.ErrorOutcome) *proto.ProgressMetrics, run func(simsignals.Signals)) {
 	signals, err := simsignals.RegisterWithId(requestId)
 	if err != nil {
 		progress <- unregistered(&proto.ErrorOutcome{Message: "Couldn't register for signal API: " + err.Error()})
@@ -77,8 +83,13 @@ func runWithRequestId(requestId string, progress chan *proto.ProgressMetrics, un
 	}()
 }
 
+// Aborts the run registered under the request's id, and answers whether there was one.
+func Abort(request *proto.AbortRequest) *proto.AbortResponse {
+	return &proto.AbortResponse{RequestId: request.RequestId, WasTriggered: simsignals.AbortById(request.RequestId)}
+}
+
 func StatWeightsAsync(request *proto.StatWeightsRequest, progress chan *proto.ProgressMetrics, requestId string) {
-	runWithRequestId(requestId, progress, func(err *proto.ErrorOutcome) *proto.ProgressMetrics {
+	RunWithRequestId(requestId, progress, func(err *proto.ErrorOutcome) *proto.ProgressMetrics {
 		return &proto.ProgressMetrics{FinalWeightResult: &proto.StatWeightsResult{Error: err}}
 	}, func(signals simsignals.Signals) {
 		// A panic outside every sim's recover, in the setup or in the rule's decision, ends the run with its error.
@@ -100,7 +111,7 @@ func StatWeightCompute(request *proto.StatWeightsCalcRequest) *proto.StatWeights
 }
 
 func StatSweepAsync(request *proto.StatSweepRequest, progress chan *proto.ProgressMetrics, requestId string) {
-	runWithRequestId(requestId, progress, func(err *proto.ErrorOutcome) *proto.ProgressMetrics {
+	RunWithRequestId(requestId, progress, func(err *proto.ErrorOutcome) *proto.ProgressMetrics {
 		return &proto.ProgressMetrics{FinalSweepResult: &proto.StatSweepResult{Error: err}}
 	}, func(signals simsignals.Signals) {
 		// A panic outside every sim's recover, in the setup or in the rule's decision, ends the run with its error.
@@ -133,7 +144,7 @@ func raidSimUnregistered(err *proto.ErrorOutcome) *proto.ProgressMetrics {
 }
 
 func RunRaidSimAsync(request *proto.RaidSimRequest, progress chan *proto.ProgressMetrics, requestId string) {
-	runWithRequestId(requestId, progress, raidSimUnregistered, func(signals simsignals.Signals) {
+	RunWithRequestId(requestId, progress, raidSimUnregistered, func(signals simsignals.Signals) {
 		RunSim(request, progress, signals)
 	})
 }
@@ -145,7 +156,7 @@ func RunRaidSimConcurrent(request *proto.RaidSimRequest) *proto.RaidSimResult {
 
 // The sim on SimWorkers goroutines, one in wasm.
 func RunRaidSimConcurrentAsync(request *proto.RaidSimRequest, progress chan *proto.ProgressMetrics, requestId string) {
-	runWithRequestId(requestId, progress, raidSimUnregistered, func(signals simsignals.Signals) {
+	RunWithRequestId(requestId, progress, raidSimUnregistered, func(signals simsignals.Signals) {
 		dispatchSim(request, progress, signals, SimWorkers(request.SimOptions))
 	})
 }

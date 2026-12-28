@@ -100,6 +100,7 @@ in `sim/core/flags.go` says what core does with it.
 | `SpellFlagProc`                                                | Not a game files attribute: an aura or item cast the spell and it lacks Not a Proc, so only a listener that can proc from procs hears its hits (`wowsims-procs`).                      |
 | `SpellFlagNoOnCastComplete`                                    | Turns off both `OnCastComplete` and `OnApplyEffects` for the spell, so no cast trigger can hear it. Hit callbacks still fire.                                                          |
 | `SpellFlagNoDamageVersus`                                      | The caster's damage against a creature type (Beast Slaying) adds nothing to the spell. Set on no TBC spell yet.                                                                        |
+| `SpellFlagCooldownOnEvent`                                     | Cooldown On Event: the cooldown starts when the spell's `RelatedSelfBuff` ends, and the spell cannot be cast before (Cold Blood, Presence of Mind, Stealth).                           |
 
 A physical periodic tick ignores armor whatever its flags (EV-0019, `sim/core/spell_resistances.go`). The bleed flags
 decide immunity, not armor.

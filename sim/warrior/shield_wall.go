@@ -40,9 +40,7 @@ func (war *Warrior) registerShieldWall() {
 			return war.StanceMatches(DefensiveStance) && war.PseudoStats.CanBlock
 		},
 
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			aura.Activate(sim)
-		},
+		ApplyEffects:    aura.ActivateOnCast,
 		RelatedSelfBuff: aura,
 	})
 

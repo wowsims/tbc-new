@@ -34,11 +34,7 @@ func (warlock *Warlock) registerIncinerate() {
 			if warlock.Immolate.Dot(target).IsActive() {
 				baseDamage += sim.Roll(111, 128)
 			}
-			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
-
-			spell.WaitTravelTime(sim, func(sim *core.Simulation) {
-				spell.DealDamage(sim, result)
-			})
+			spell.DealDamageAfterTravel(sim, spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit))
 		},
 	})
 }

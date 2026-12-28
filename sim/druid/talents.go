@@ -551,9 +551,7 @@ func (druid *Druid) applyImprovedLeaderOfThePack() {
 		ExtraCondition: func(_ *core.Simulation, _ *core.Spell, _ *core.SpellResult) bool {
 			return druid.InForm(Cat | Bear)
 		},
-		Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
-			healingSpell.Cast(sim, &druid.Unit)
-		},
+		Handler: core.CastOnSelf(healingSpell.Spell),
 	})
 }
 

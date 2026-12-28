@@ -504,9 +504,9 @@ dps_results: {
 dps_results: {
  key: "TestProtection-AllItems-DarkmoonCard:Vengeance-31858"
  value: {
-  dps: 877.99731
-  tps: 1579.49488
-  dtps: 1249.87742
+  dps: 879.0785
+  tps: 1581.5522
+  dtps: 1250.10807
  }
 }
 dps_results: {

@@ -55,9 +55,7 @@ func init() {
 			ProcChance: 0.03,
 			Outcome:    core.OutcomeLanded,
 			Callback:   core.CallbackOnSpellHitTaken,
-			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				drainLifeSpell.Cast(sim, spell.Unit)
-			},
+			Handler:    core.CastAtAttacker(drainLifeSpell),
 		})
 
 		flameStrikeTriggerAura := character.MakeProcTriggerAura(core.ProcTrigger{
@@ -66,9 +64,7 @@ func init() {
 			ProcChance: 0.01,
 			Outcome:    core.OutcomeLanded,
 			Callback:   core.CallbackOnSpellHitTaken,
-			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				flamestrikeSpell.Cast(sim, result.Target)
-			},
+			Handler:    core.CastAtTarget(flamestrikeSpell),
 		})
 
 		character.ItemSwap.RegisterProc(1168, drainLifeTriggerAura)
@@ -102,9 +98,7 @@ func init() {
 			ICD:      time.Second,
 			Outcome:  core.OutcomeBlock,
 			Callback: core.CallbackOnSpellHitTaken,
-			Handler: func(sim *core.Simulation, _ *core.Spell, result *core.SpellResult) {
-				spell.Cast(sim, result.Target)
-			},
+			Handler:  core.CastAtTarget(spell),
 		})
 
 		character.ItemSwap.RegisterProc(18168, aura)

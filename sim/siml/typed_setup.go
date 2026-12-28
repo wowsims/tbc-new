@@ -210,11 +210,7 @@ func typeSpec(t *typer, tree *syntaxTree, kind Kind) *SpecInfo {
 		}
 		info, ok := t.ix.specs[s.spec.text]
 		if !ok {
-			var names []string
-			for name := range t.ix.specs {
-				names = append(names, name)
-			}
-			t.report("unknown-spec", "no spec is named "+s.spec.text+didYouMean(s.spec.text, names), s.spec.span)
+			t.report("unknown-spec", "no spec is named "+s.spec.text+didYouMean(s.spec.text, slices.Collect(maps.Keys(t.ix.specs))), s.spec.span)
 			return nil
 		}
 		return &info

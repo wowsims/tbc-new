@@ -160,13 +160,9 @@ func (mage *Mage) registerArcaneConcentration() {
 	})
 
 	icd := core.Cooldown{Timer: mage.NewTimer(), Duration: time.Second}
-	mage.RegisterAura(core.Aura{
-		Label:    "Arcane Concentration",
-		Duration: core.NeverExpires,
-		Icd:      &icd,
-		OnReset: func(aura *core.Aura, sim *core.Simulation) {
-			aura.Activate(sim)
-		},
+	core.MakePermanent(mage.RegisterAura(core.Aura{
+		Label: "Arcane Concentration",
+		Icd:   &icd,
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			// In logs the start of an Arcane Missiles channel rolls, and its missiles do not.
 			if spell.ClassSpellMask&MageSpellsAllDamaging == 0 {
@@ -185,7 +181,7 @@ func (mage *Mage) registerArcaneConcentration() {
 				mage.ClearCasting.Activate(sim)
 			}
 		},
-	})
+	}))
 }
 
 func (mage *Mage) registerArcaneImpact() {

@@ -54,9 +54,6 @@ func init() {
 			owner.EnableAutoAttacks(owner, core.AutoAttackOptions{MainHand: plainWeapon, AutoSwingMelee: true})
 			return owner
 		},
-		func(player *proto.Player, spec any) {
-			player.Spec = spec.(*proto.Player_Hunter)
-		},
 	)
 }
 

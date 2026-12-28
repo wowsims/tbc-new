@@ -1,6 +1,7 @@
 package warlock
 
 import (
+	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
 )
 
@@ -35,8 +36,6 @@ func (warlock *Warlock) registerShadowfury() {
 		ThreatMultiplier: 1,
 		BonusCoefficient: shadowFuryCoeff,
 
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			spell.CalcAndDealAoeDamage(sim, shadowFuryRank.Direct.Damage(sim), spell.OutcomeMagicHitAndCrit)
-		},
+		ApplyEffects: shared.DealAreaDamage(shadowFuryRank.Direct),
 	})
 }

@@ -79,42 +79,21 @@ func (rogue *Rogue) registerPrecision() {
 	rogue.AddStat(stats.PhysicalHitPercent, float64(rogue.Talents.Precision))
 }
 
+// A specialization's bonus on the hits of each hand that holds a weapon of the type.
+func (rogue *Rogue) registerWeaponTypeMods(weaponType proto.WeaponType, kind core.SpellModType, value float64) {
+	mhMod := rogue.AddDynamicMod(core.SpellModConfig{Kind: kind, ProcMask: core.ProcMaskMeleeMH, FloatValue: value})
+	ohMod := rogue.AddDynamicMod(core.SpellModConfig{Kind: kind, ProcMask: core.ProcMaskMeleeOH, FloatValue: value})
+
+	rogue.ActivateModsWhile(core.AllMeleeWeaponSlots(), func() bool { return rogue.MainHand().WeaponType == weaponType }, mhMod)
+	rogue.ActivateModsWhile(core.AllMeleeWeaponSlots(), func() bool { return rogue.OffHand().WeaponType == weaponType }, ohMod)
+}
+
 func (rogue *Rogue) registerDaggerSpecialization() {
 	if rogue.Talents.DaggerSpecialization == 0 {
 		return
 	}
 
-	mhMod := rogue.AddDynamicMod(core.SpellModConfig{
-		Kind:       core.SpellMod_BonusCrit_Percent,
-		ProcMask:   core.ProcMaskMeleeMH,
-		FloatValue: spellData.DaggerSpecialization.ValueAt(rogue.Talents.DaggerSpecialization),
-	})
-	ohMod := rogue.AddDynamicMod(core.SpellModConfig{
-		Kind:       core.SpellMod_BonusCrit_Percent,
-		ProcMask:   core.ProcMaskMeleeOH,
-		FloatValue: spellData.DaggerSpecialization.ValueAt(rogue.Talents.DaggerSpecialization),
-	})
-
-	if rogue.HasDagger(true) {
-		mhMod.Activate()
-	}
-	if rogue.HasDagger(false) {
-		ohMod.Activate()
-	}
-
-	rogue.RegisterItemSwapCallback(core.AllMeleeWeaponSlots(), func(sim *core.Simulation, slot proto.ItemSlot) {
-		if rogue.HasDagger(true) {
-			mhMod.Activate()
-		} else {
-			mhMod.Deactivate()
-		}
-
-		if rogue.HasDagger(false) {
-			ohMod.Activate()
-		} else {
-			ohMod.Deactivate()
-		}
-	})
+	rogue.registerWeaponTypeMods(proto.WeaponType_WeaponTypeDagger, core.SpellMod_BonusCrit_Percent, spellData.DaggerSpecialization.ValueAt(rogue.Talents.DaggerSpecialization))
 }
 
 func (rogue *Rogue) registerDualWieldSpecialization() {
@@ -134,39 +113,7 @@ func (rogue *Rogue) registerMaceSpecialization() {
 		return
 	}
 
-	critDamage := spellData.MaceSpecialization.Effect(shared.A_MOD_CRIT_DAMAGE_BONUS, 1).FractionAt(rogue.Talents.MaceSpecialization)
-
-	mhMod := rogue.AddDynamicMod(core.SpellModConfig{
-		Kind:       core.SpellMod_CritMultiplier_Pct,
-		ProcMask:   core.ProcMaskMeleeMH,
-		FloatValue: critDamage,
-	})
-	ohMod := rogue.AddDynamicMod(core.SpellModConfig{
-		Kind:       core.SpellMod_CritMultiplier_Pct,
-		ProcMask:   core.ProcMaskMeleeOH,
-		FloatValue: critDamage,
-	})
-
-	if rogue.GetMHWeapon() != nil && rogue.GetMHWeapon().WeaponType == proto.WeaponType_WeaponTypeMace {
-		mhMod.Activate()
-	}
-	if rogue.GetOHWeapon() != nil && rogue.GetOHWeapon().WeaponType == proto.WeaponType_WeaponTypeMace {
-		ohMod.Activate()
-	}
-
-	rogue.RegisterItemSwapCallback(core.AllMeleeWeaponSlots(), func(sim *core.Simulation, slot proto.ItemSlot) {
-		if rogue.GetMHWeapon() != nil && rogue.GetMHWeapon().WeaponType == proto.WeaponType_WeaponTypeMace {
-			mhMod.Activate()
-		} else {
-			mhMod.Deactivate()
-		}
-
-		if rogue.GetOHWeapon() != nil && rogue.GetOHWeapon().WeaponType == proto.WeaponType_WeaponTypeMace {
-			ohMod.Activate()
-		} else {
-			ohMod.Deactivate()
-		}
-	})
+	rogue.registerWeaponTypeMods(proto.WeaponType_WeaponTypeMace, core.SpellMod_CritMultiplier_Pct, spellData.MaceSpecialization.Effect(shared.A_MOD_CRIT_DAMAGE_BONUS, 1).FractionAt(rogue.Talents.MaceSpecialization))
 }
 
 func (rogue *Rogue) registerBladeFlurry() {
@@ -228,9 +175,7 @@ func (rogue *Rogue) registerBladeFlurry() {
 			Cost: 25,
 		},
 
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			rogue.BladeFlurryAura.Activate(sim)
-		},
+		ApplyEffects: rogue.BladeFlurryAura.ActivateOnCast,
 	})
 
 	rogue.AddMajorCooldown(core.MajorCooldown{
@@ -263,10 +208,7 @@ func (rogue *Rogue) registerSwordSpecialization() {
 	})
 
 	procTrigger.ApplyOnInit(func(aura *core.Aura, sim *core.Simulation) {
-		config := *rogue.AutoAttacks.MHConfig()
-		config.ActionID = config.ActionID.WithTag(12281)
-		config.Flags |= core.SpellFlagPassiveSpell
-		swordSpecializationSpell = rogue.GetOrRegisterSpell(config)
+		swordSpecializationSpell = rogue.RegisterExtraSwing(12281)
 	})
 
 	rogue.RegisterItemSwapCallback(core.AllMeleeWeaponSlots(), func(sim *core.Simulation, slot proto.ItemSlot) {
@@ -279,37 +221,7 @@ func (rogue *Rogue) registerFistWeaponSpecialization() {
 		return
 	}
 
-	mhMod := rogue.AddDynamicMod(core.SpellModConfig{
-		Kind:       core.SpellMod_BonusCrit_Percent,
-		ProcMask:   core.ProcMaskMeleeMH,
-		FloatValue: spellData.FistWeaponSpecialization.ValueAt(rogue.Talents.FistWeaponSpecialization),
-	})
-	ohMod := rogue.AddDynamicMod(core.SpellModConfig{
-		Kind:       core.SpellMod_BonusCrit_Percent,
-		ProcMask:   core.ProcMaskMeleeOH,
-		FloatValue: spellData.FistWeaponSpecialization.ValueAt(rogue.Talents.FistWeaponSpecialization),
-	})
-
-	if rogue.GetMHWeapon() != nil && rogue.GetMHWeapon().WeaponType == proto.WeaponType_WeaponTypeFist {
-		mhMod.Activate()
-	}
-	if rogue.GetOHWeapon() != nil && rogue.GetOHWeapon().WeaponType == proto.WeaponType_WeaponTypeFist {
-		ohMod.Activate()
-	}
-
-	rogue.RegisterItemSwapCallback(core.AllMeleeWeaponSlots(), func(sim *core.Simulation, slot proto.ItemSlot) {
-		if rogue.GetMHWeapon() != nil && rogue.GetMHWeapon().WeaponType == proto.WeaponType_WeaponTypeFist {
-			mhMod.Activate()
-		} else {
-			mhMod.Deactivate()
-		}
-
-		if rogue.GetOHWeapon() != nil && rogue.GetOHWeapon().WeaponType == proto.WeaponType_WeaponTypeFist {
-			ohMod.Activate()
-		} else {
-			ohMod.Deactivate()
-		}
-	})
+	rogue.registerWeaponTypeMods(proto.WeaponType_WeaponTypeFist, core.SpellMod_BonusCrit_Percent, spellData.FistWeaponSpecialization.ValueAt(rogue.Talents.FistWeaponSpecialization))
 }
 
 func (rogue *Rogue) registerWeaponExpertise() {
@@ -375,9 +287,7 @@ func (rogue *Rogue) registerAdrenalineRush() {
 			},
 		},
 
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			rogue.AdrenalineRushAura.Activate(sim)
-		},
+		ApplyEffects: rogue.AdrenalineRushAura.ActivateOnCast,
 	})
 
 	rogue.AddMajorCooldown(core.MajorCooldown{

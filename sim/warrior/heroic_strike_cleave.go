@@ -41,9 +41,7 @@ func (war *Warrior) registerHeroicStrike() {
 			war.consumeQueue(sim)
 			spell.DealDamage(sim, result)
 
-			if !result.Landed() {
-				spell.IssueRefund(sim)
-			}
+			spell.RefundOnMiss(sim, result)
 		},
 	})
 	war.makeQueueSpellsAndAura(spell)
@@ -146,12 +144,9 @@ func (war *Warrior) makeQueueSpellsAndAura(srcSpell *core.Spell) *core.Spell {
 			if war.queuedRealismICD.IsReady(sim) {
 				isQueueQueued = true
 				war.queuedRealismICD.Use(sim)
-				sim.AddPendingAction(&core.PendingAction{
-					NextActionAt: sim.CurrentTime + war.queuedRealismICD.Duration,
-					OnAction: func(sim *core.Simulation) {
-						queueAura.Activate(sim)
-						isQueueQueued = false
-					},
+				sim.RunAt(sim.CurrentTime+war.queuedRealismICD.Duration, core.ActionPriorityGCD, func(sim *core.Simulation) {
+					queueAura.Activate(sim)
+					isQueueQueued = false
 				})
 			}
 		},

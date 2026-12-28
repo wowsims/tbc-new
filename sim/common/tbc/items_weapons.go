@@ -54,10 +54,7 @@ func init() {
 				},
 			)
 
-			return func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				arpAura.Activate(sim)
-				arpAura.AddStack(sim)
-			}
+			return core.ActivateAndStack(arpAura.Aura)
 		},
 	})
 
@@ -121,10 +118,7 @@ func init() {
 					},
 				})
 
-			return func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				aura.Activate(sim)
-				aura.AddStack(sim)
-			}
+			return core.ActivateAndStack(aura)
 		},
 	})
 
@@ -233,10 +227,7 @@ func init() {
 		})
 
 		procTrigger.ApplyOnInit(func(aura *core.Aura, sim *core.Simulation) {
-			config := *character.AutoAttacks.MHConfig()
-			config.ActionID = config.ActionID.WithTag(31332)
-			config.Flags |= core.SpellFlagPassiveSpell
-			blinkStrikeSpell = character.GetOrRegisterSpell(config)
+			blinkStrikeSpell = character.RegisterExtraSwing(31332)
 		})
 
 		character.ItemSwap.RegisterProc(31332, procTrigger)
@@ -271,9 +262,7 @@ func init() {
 				ProcMask:        core.ProcMaskMelee,
 				Outcome:         core.OutcomeLanded,
 				Callback:        core.CallbackOnSpellHitDealt,
-				Handler: func(sim *core.Simulation, _ *core.Spell, result *core.SpellResult) {
-					spell.Cast(sim, result.Target)
-				},
+				Handler:         core.CastAtTarget(spell),
 			})
 		},
 	})
@@ -408,9 +397,7 @@ func init() {
 						ICD:      time.Second * 45,
 						Outcome:  core.OutcomeLanded,
 						Callback: core.CallbackOnSpellHitDealt,
-						Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-							aura.Activate(sim)
-						},
+						Handler:  core.ActivateAura(aura.Aura),
 					}).
 					// Demon Slaying 200, the set bonus's spell, states the attack power against Demons.
 					AttachMobTypeBonusStats(core.ActionID{SpellID: 41433}, stats.Stats{

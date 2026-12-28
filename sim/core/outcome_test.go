@@ -233,7 +233,7 @@ func TestCriticalHeal(t *testing.T) {
 	sim := SetupFakeSim()
 	healer := sim.Raid.Parties[0].Players[0].GetCharacter()
 	heal := healer.RegisterSpell(SpellConfig{
-		ActionID:         ActionID{SpellID: 1},
+		SpellID:          1,
 		SpellSchool:      SpellSchoolHoly,
 		DefenseType:      DefenseTypeMagic,
 		ProcMask:         ProcMaskSpellHealing,

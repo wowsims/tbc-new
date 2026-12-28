@@ -1,11 +1,6 @@
 package database
 
 import (
-	"bytes"
-	"fmt"
-	"os"
-	"text/template"
-
 	"github.com/wowsims/tbc/sim/core"
 )
 
@@ -39,19 +34,5 @@ var mechanicsConstants = []struct {
 }
 
 func GenerateMechanicsConstantsTSFile() error {
-	tpl, err := template.New("mechanicsConstantsTS").Parse(mechanicsConstantsTSTemplate)
-	if err != nil {
-		return fmt.Errorf("failed to parse mechanics constants TS template: %w", err)
-	}
-
-	var buf bytes.Buffer
-	if err := tpl.Execute(&buf, mechanicsConstants); err != nil {
-		return fmt.Errorf("failed to execute mechanics constants TS template: %w", err)
-	}
-
-	if err := os.WriteFile(mechanicsConstantsTSOutputPath, buf.Bytes(), 0644); err != nil {
-		return fmt.Errorf("failed to write generated mechanics constants TS file: %w", err)
-	}
-
-	return nil
+	return writeTemplateFile(mechanicsConstantsTSOutputPath, "mechanicsConstantsTS", mechanicsConstantsTSTemplate, mechanicsConstants)
 }

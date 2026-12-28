@@ -15,12 +15,12 @@
     "wowsims-apl": {
       "source": "./.github/skills",
       "sourceType": "local",
-      "computedHash": "a3bcb37573e9e401f39a0388038f61bc2eed81e2daaa84b6fbdbfb0fa1a608e2"
+      "computedHash": "5c34c8186c4759a94d2ff1ab311e37e588e981fda86d88358eb69d530f1d627f"
     },
     "wowsims-bulk-sim": {
       "source": "./.github/skills",
       "sourceType": "local",
-      "computedHash": "bb0b11804cb7a9c8c6680c41a7136a8c368aa1174b85f0f48f9329c221fd3725"
+      "computedHash": "87ade253e5d71b854cbb38d79c2e4c2fcdf566d18e590d27513dcc434068543e"
     },
     "wowsims-comments": {
       "source": "./.github/skills",
@@ -40,7 +40,7 @@
     "wowsims-core-mechanics": {
       "source": "./.github/skills",
       "sourceType": "local",
-      "computedHash": "9b4fec27e5894e065dcb2896b933d801f5d87859dca5f97c4ae21bbbeec93974"
+      "computedHash": "3fbcec55eb8cec9c753227274080623d09ddc9c851e74c95468cb70c9f1e1d07"
     },
     "wowsims-db-pipeline": {
       "source": "./.github/skills",
@@ -85,12 +85,12 @@
     "wowsims-spell-store": {
       "source": "./.github/skills",
       "sourceType": "local",
-      "computedHash": "5a6380f0c4fc6e5fbdd4ede08461b73c8df94a7d5d4063fcdb35790341d58c64"
+      "computedHash": "412cabc2d0c829a0b332b330c01eedb49c198333781189a7a6fdb3691876c03c"
     },
     "wowsims-spells": {
       "source": "./.github/skills",
       "sourceType": "local",
-      "computedHash": "1fe4e92cb48ba2dfa58a0a89b5cfbf80b716af4454a6cbe71fa1fa97724b5a7c"
+      "computedHash": "de577f9e213eebe72ff519d56984df6afa9c0eb23e5fb332bf5b9615aa4ac8c3"
     },
     "wowsims-testing": {
       "source": "./.github/skills",

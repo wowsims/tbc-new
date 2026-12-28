@@ -7,6 +7,7 @@ import (
 )
 
 type APLValueSelectedPotion struct {
+	APLBoolValue
 	DefaultAPLValueImpl
 	character *Character
 	potionId  int32
@@ -26,9 +27,6 @@ func (rot *APLRotation) newValueSelectedPotion(config *proto.APLValueSelectedPot
 		slot:      config.Slot,
 	}
 }
-func (value *APLValueSelectedPotion) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeBool
-}
 func (value *APLValueSelectedPotion) GetBool(sim *Simulation) bool {
 	if picked, isSlot := placeholderPotionID(value.character.Consumables, value.slot); isSlot {
 		return picked == value.potionId
@@ -40,6 +38,7 @@ func (value *APLValueSelectedPotion) String() string {
 }
 
 type APLValueSelectedConjured struct {
+	APLBoolValue
 	DefaultAPLValueImpl
 	character  *Character
 	conjuredId int32
@@ -56,9 +55,6 @@ func (rot *APLRotation) newValueSelectedConjured(config *proto.APLValueSelectedC
 		character:  character,
 		conjuredId: config.ConjuredId.GetItemId(),
 	}
-}
-func (value *APLValueSelectedConjured) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeBool
 }
 func (value *APLValueSelectedConjured) GetBool(sim *Simulation) bool {
 	return value.character.Consumables.ConjuredId == value.conjuredId

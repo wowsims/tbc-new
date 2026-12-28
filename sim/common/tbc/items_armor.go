@@ -19,40 +19,25 @@ func init() {
 			time.Second*10,
 		)
 
-		procAura := character.MakeProcTriggerAura(core.ProcTrigger{
-			Name:               "Illidan Tank Shield",
-			ActionID:           core.ActionID{ItemID: 32375},
+		registerItemProc(character, 32375, "Illidan Tank Shield", core.ProcTrigger{
 			ProcMask:           core.ProcMaskMeleeOrRanged,
 			ProcChance:         0.02,
 			ICD:                time.Minute * 1,
 			RequireDamageDealt: true,
 			Outcome:            core.OutcomeLanded,
 			Callback:           core.CallbackOnSpellHitTaken,
-			Handler: func(sim *core.Simulation, _ *core.Spell, result *core.SpellResult) {
-				aura.Activate(sim)
-			},
+			Handler:            core.ActivateAura(aura.Aura),
 		})
-
-		character.ItemSwap.RegisterProc(32375, procAura)
 	})
 
 	// Eye of the Night
-	core.NewItemEffect(24116, func(agent core.Agent) {
-		character := agent.GetCharacter()
-		core.MakePermanent(core.EyeOfTheNightAura(character))
-	})
+	core.NewItemEffect(24116, permanentAura(core.EyeOfTheNightAura))
 
 	// Chain of the Twilight Owl
-	core.NewItemEffect(24121, func(agent core.Agent) {
-		character := agent.GetCharacter()
-		core.MakePermanent(core.ChainOfTheTwilightOwlAura(character))
-	})
+	core.NewItemEffect(24121, permanentAura(core.ChainOfTheTwilightOwlAura))
 
 	// Braided Eternium Chain
-	core.NewItemEffect(24114, func(agent core.Agent) {
-		character := agent.GetCharacter()
-		core.MakePermanent(core.BraidedEterniumChainAura(character))
-	})
+	core.NewItemEffect(24114, permanentAura(core.BraidedEterniumChainAura))
 
 	// Pendants of [School] — on-use absorb shields. Each rolls a random absorb
 	// amount (900..2700) of the given school, lasts 5 minutes, and has a 1 hour

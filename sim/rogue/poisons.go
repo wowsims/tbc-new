@@ -8,9 +8,9 @@ import (
 )
 
 func (rogue *Rogue) applyPoisons() {
-	rogue.applyDeadlyPoison()
-	rogue.applyWoundPoison()
-	rogue.applyInstantPoison()
+	rogue.applyPoison("Deadly Poison", core.DeadlyPoisonEnchantID, 0.3, rogue.DeadlyPoison)
+	rogue.applyPoison("Wound Poison", core.WoundPoisonEnchantID, 0.3, rogue.WoundPoison)
+	rogue.applyPoison("Instant Poison", core.InstantPoisonEnchantID, 0.2, rogue.InstantPoison)
 }
 
 func (rogue *Rogue) registerDeadlyPoisonSpell() {
@@ -42,28 +42,10 @@ func (rogue *Rogue) registerDeadlyPoisonSpell() {
 				dot.Snapshot(target, 45.0*float64(dot.GetStacks()))
 			},
 
-			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
-			},
+			OnTick: core.DealSnapshotTick,
 		},
 
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			result := spell.CalcAndDealOutcome(sim, target, spell.OutcomeMagicHit)
-			if !result.Landed() {
-				return
-			}
-
-			dot := spell.Dot(target)
-			if dot.IsActive() {
-				dot.Refresh(sim)
-				dot.AddStack(sim)
-				dot.TakeSnapshot(sim)
-			} else {
-				dot.Apply(sim)
-				dot.SetStacks(sim, 1)
-				dot.TakeSnapshot(sim)
-			}
-		},
+		ApplyEffects: rogue.applyDeadlyPoisonStack,
 	})
 
 	rogue.ShivDeadlyPoison = rogue.RegisterSpell(core.SpellConfig{
@@ -78,24 +60,26 @@ func (rogue *Rogue) registerDeadlyPoisonSpell() {
 		DamageMultiplierAdditive: 1,
 		ThreatMultiplier:         1,
 
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			result := spell.CalcAndDealOutcome(sim, target, spell.OutcomeMagicHit)
-			if !result.Landed() {
-				return
-			}
-
-			dot := rogue.DeadlyPoison.Dot(target)
-			if dot.IsActive() {
-				dot.Refresh(sim)
-				dot.AddStack(sim)
-				dot.TakeSnapshot(sim)
-			} else {
-				dot.Apply(sim)
-				dot.SetStacks(sim, 1)
-				dot.TakeSnapshot(sim)
-			}
-		},
+		ApplyEffects: rogue.applyDeadlyPoisonStack,
 	})
+}
+
+// A hit of Deadly Poison or of Shiv's: one more stack of the Deadly Poison dot, or the first.
+func (rogue *Rogue) applyDeadlyPoisonStack(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+	result := spell.CalcAndDealOutcome(sim, target, spell.OutcomeMagicHit)
+	if !result.Landed() {
+		return
+	}
+
+	dot := rogue.DeadlyPoison.Dot(target)
+	if dot.IsActive() {
+		dot.Refresh(sim)
+		dot.AddStack(sim)
+	} else {
+		dot.Apply(sim)
+		dot.SetStacks(sim, 1)
+	}
+	dot.TakeSnapshot(sim)
 }
 
 func (rogue *Rogue) registerWoundPoisonSpell() {
@@ -183,65 +167,21 @@ func (rogue *Rogue) carriesPoison(enchantID int32) bool {
 	return false
 }
 
-func (rogue *Rogue) applyDeadlyPoison() {
-	if !rogue.carriesPoison(core.DeadlyPoisonEnchantID) {
+// The weapon proc that casts the poison, on the hand that carries it.
+func (rogue *Rogue) applyPoison(name string, enchantID int32, baseChance float64, poison *core.Spell) {
+	if !rogue.carriesPoison(enchantID) {
 		return
 	}
-	pph := 0.3 + spellData.ImprovedPoisons.FractionAt(rogue.Talents.ImprovedPoisons)
+	pph := baseChance + spellData.ImprovedPoisons.FractionAt(rogue.Talents.ImprovedPoisons)
 
 	rogue.MakeProcTriggerAura(core.ProcTrigger{
-		Name:               "Deadly Poison",
+		Name:               name,
 		Outcome:            core.OutcomeLanded,
 		Callback:           core.CallbackOnSpellHitDealt,
 		TriggerImmediately: true,
 		ProcMask:           core.ProcMaskMelee,
 		IsWeaponProc:       true,
-		DPM:                rogue.NewDynamicLegacyProcForTempEnchant(core.DeadlyPoisonEnchantID, 0, func(core.ProcMask) float64 { return pph }),
-
-		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			rogue.DeadlyPoison.Cast(sim, result.Target)
-		},
-	})
-}
-
-func (rogue *Rogue) applyWoundPoison() {
-	if !rogue.carriesPoison(core.WoundPoisonEnchantID) {
-		return
-	}
-	pph := 0.3 + spellData.ImprovedPoisons.FractionAt(rogue.Talents.ImprovedPoisons)
-
-	rogue.MakeProcTriggerAura(core.ProcTrigger{
-		Name:               "Wound Poison",
-		Outcome:            core.OutcomeLanded,
-		Callback:           core.CallbackOnSpellHitDealt,
-		TriggerImmediately: true,
-		ProcMask:           core.ProcMaskMelee,
-		IsWeaponProc:       true,
-		DPM:                rogue.NewDynamicLegacyProcForTempEnchant(core.WoundPoisonEnchantID, 0, func(core.ProcMask) float64 { return pph }),
-
-		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			rogue.WoundPoison.Cast(sim, result.Target)
-		},
-	})
-}
-
-func (rogue *Rogue) applyInstantPoison() {
-	if !rogue.carriesPoison(core.InstantPoisonEnchantID) {
-		return
-	}
-	pph := 0.2 + spellData.ImprovedPoisons.FractionAt(rogue.Talents.ImprovedPoisons)
-
-	rogue.MakeProcTriggerAura(core.ProcTrigger{
-		Name:               "Instant Poison",
-		Outcome:            core.OutcomeLanded,
-		Callback:           core.CallbackOnSpellHitDealt,
-		TriggerImmediately: true,
-		ProcMask:           core.ProcMaskMelee,
-		IsWeaponProc:       true,
-		DPM:                rogue.NewDynamicLegacyProcForTempEnchant(core.InstantPoisonEnchantID, 0, func(core.ProcMask) float64 { return pph }),
-
-		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			rogue.InstantPoison.Cast(sim, result.Target)
-		},
+		DPM:                rogue.NewDynamicLegacyProcForTempEnchant(enchantID, 0, func(core.ProcMask) float64 { return pph }),
+		Handler:            core.CastAtTarget(poison),
 	})
 }

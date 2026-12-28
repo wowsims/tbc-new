@@ -122,13 +122,27 @@ func (character *Character) RegisterItemSwapCallback(slots []proto.ItemSlot, cal
 		return
 	}
 
-	if (character.Env != nil) && character.Env.IsFinalized() {
-		panic("Tried to add a new item swap callback for slots in a finalized environment!")
-	}
+	character.refuseOnceFinalized("Tried to add a new item swap callback for slots in a finalized environment!")
 
 	for _, slot := range slots {
 		character.ItemSwap.onItemSwapCallbacks[slot] = append(character.ItemSwap.onItemSwapCallbacks[slot], callback)
 	}
+}
+
+// Keeps the mods on while the gear in the slots meets the condition, which is read now and after each swap of them.
+func (character *Character) ActivateModsWhile(slots []proto.ItemSlot, condition func() bool, mods ...*SpellMod) {
+	update := func() {
+		for _, mod := range mods {
+			if condition() {
+				mod.Activate()
+			} else {
+				mod.Deactivate()
+			}
+		}
+	}
+
+	update()
+	character.RegisterItemSwapCallback(slots, func(_ *Simulation, _ proto.ItemSlot) { update() })
 }
 
 // Helper for handling Item Effects that use the itemID to toggle the aura on and off

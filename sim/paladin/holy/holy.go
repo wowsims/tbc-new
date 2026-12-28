@@ -13,13 +13,6 @@ func RegisterHolyPaladin() {
 		func(character *core.Character, options *proto.Player, _ *proto.Raid) core.Agent {
 			return NewHolyPaladin(character, options)
 		},
-		func(player *proto.Player, spec any) {
-			playerSpec, ok := spec.(*proto.Player_HolyPaladin)
-			if !ok {
-				panic("Invalid spec value for Holy Paladin!")
-			}
-			player.Spec = playerSpec
-		},
 	)
 }
 
@@ -35,20 +28,4 @@ func NewHolyPaladin(character *core.Character, options *proto.Player) *HolyPalad
 
 type HolyPaladin struct {
 	*paladin.Paladin
-}
-
-func (holy *HolyPaladin) GetPaladin() *paladin.Paladin {
-	return holy.Paladin
-}
-
-func (holy *HolyPaladin) ApplyTalents() {
-	holy.Paladin.ApplyTalents()
-}
-
-func (holy *HolyPaladin) Initialize() {
-	holy.Paladin.Initialize()
-}
-
-func (holy *HolyPaladin) Reset(sim *core.Simulation) {
-	holy.Paladin.Reset(sim)
 }

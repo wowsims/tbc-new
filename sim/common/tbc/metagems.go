@@ -31,9 +31,7 @@ func init() {
 			ExtraCondition: func(_ *core.Simulation, spell *core.Spell, _ *core.SpellResult) bool {
 				return spell.DefenseType != core.DefenseTypeMelee && spell.DefenseType != core.DefenseTypeRanged
 			},
-			Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
-				procAura.Activate(sim)
-			},
+			Handler: core.ActivateAura(procAura.Aura),
 		})
 	})
 
@@ -96,9 +94,7 @@ func init() {
 			ICD:      time.Second * 40,
 			Outcome:  core.OutcomeLanded,
 			Callback: core.CallbackOnSpellHitDealt,
-			Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
-				procAura.Activate(sim)
-			},
+			Handler:  core.ActivateAura(procAura.Aura),
 		})
 
 	})

@@ -12,37 +12,35 @@ import (
 //							Dungeon
 ///////////////////////////////////////////////////////////////////////////
 
+// Your attacks have a chance to grant you 160 attack power for 15 sec.
+func heroicResolution(spellID int32, name string, chance float64, procMask core.ProcMask) core.ApplySetBonus {
+	return func(agent core.Agent, setBonusAura *core.Aura) {
+		aura := agent.GetCharacter().NewTemporaryStatsAura(
+			"Heroic Resolution",
+			core.ActionID{SpellID: 37612},
+			stats.Stats{stats.AttackPower: 160, stats.RangedAttackPower: 160},
+			time.Second*15,
+		)
+
+		setBonusAura.
+			AttachProcTrigger(core.ProcTrigger{
+				Name:       name,
+				ProcChance: chance,
+				ProcMask:   procMask,
+				Outcome:    core.OutcomeLanded,
+				Callback:   core.CallbackOnSpellHitDealt,
+				Handler:    core.ActivateAura(aura.Aura),
+			}).
+			ExposeToAPL(spellID)
+	}
+}
+
 // Dungeon Set 3 - DPS - Plate
 var ItemSetDoomplateBattlegear = core.NewItemSet(core.ItemSet{
 	Name: "Doomplate Battlegear",
 	Bonuses: map[int32]core.ApplySetBonus{
-		2: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.
-				AttachStatBuff(stats.MeleeHitRating, 35).
-				ExposeToAPL(37610)
-		},
-		4: func(agent core.Agent, setBonusAura *core.Aura) {
-			// Your attacks have a chance to grant you 160 attack power for 15 sec.
-			aura := agent.GetCharacter().NewTemporaryStatsAura(
-				"Heroic Resolution",
-				core.ActionID{SpellID: 37612},
-				stats.Stats{stats.AttackPower: 160, stats.RangedAttackPower: 160},
-				time.Second*15,
-			)
-
-			setBonusAura.
-				AttachProcTrigger(core.ProcTrigger{
-					Name:       "Doomplate Battlegear - 4PC",
-					ProcChance: 0.02,
-					ProcMask:   core.ProcMaskMelee,
-					Outcome:    core.OutcomeLanded,
-					Callback:   core.CallbackOnSpellHitDealt,
-					Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-						aura.Activate(sim)
-					},
-				}).
-				ExposeToAPL(37611)
-		},
+		2: exposedStatBonus(37610, stats.Stats{stats.MeleeHitRating: 35}),
+		4: heroicResolution(37611, "Doomplate Battlegear - 4PC", 0.02, core.ProcMaskMelee),
 	},
 })
 
@@ -50,34 +48,9 @@ var ItemSetDoomplateBattlegear = core.NewItemSet(core.ItemSet{
 var ItemSetWastewalkerArmor = core.NewItemSet(core.ItemSet{
 	Name: "Wastewalker Armor",
 	Bonuses: map[int32]core.ApplySetBonus{
-		2: func(agent core.Agent, setBonusAura *core.Aura) {
-			// Increases your hit rating by 35.
-			setBonusAura.
-				AttachStatBuff(stats.MeleeHitRating, 35).
-				ExposeToAPL(37608)
-		},
-		4: func(agent core.Agent, setBonusAura *core.Aura) {
-			// Your attacks have a chance to grant you 160 attack power for 15 sec.
-			aura := agent.GetCharacter().NewTemporaryStatsAura(
-				"Heroic Resolution",
-				core.ActionID{SpellID: 37612},
-				stats.Stats{stats.AttackPower: 160, stats.RangedAttackPower: 160},
-				time.Second*15,
-			)
-
-			setBonusAura.
-				AttachProcTrigger(core.ProcTrigger{
-					Name:       "Wastewalker Armor - 4PC",
-					ProcChance: 0.02,
-					ProcMask:   core.ProcMaskMelee,
-					Outcome:    core.OutcomeLanded,
-					Callback:   core.CallbackOnSpellHitDealt,
-					Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-						aura.Activate(sim)
-					},
-				}).
-				ExposeToAPL(37618)
-		},
+		// Increases your hit rating by 35.
+		2: exposedStatBonus(37608, stats.Stats{stats.MeleeHitRating: 35}),
+		4: heroicResolution(37618, "Wastewalker Armor - 4PC", 0.02, core.ProcMaskMelee),
 	},
 })
 
@@ -86,35 +59,9 @@ var ItemSetDesolationBattlegear = core.NewItemSet(core.ItemSet{
 	ID:   660,
 	Name: "Desolation Battlegear",
 	Bonuses: map[int32]core.ApplySetBonus{
-		2: func(agent core.Agent, setBonusAura *core.Aura) {
-			// Increases your hit rating by 35.
-			setBonusAura.
-				AttachStatBuff(stats.MeleeHitRating, 35).
-				ExposeToAPL(37609)
-		},
-		4: func(agent core.Agent, setBonusAura *core.Aura) {
-			// Your attacks have a chance to grant you 160 attack power for 15 sec.
-			// The game files state 1%, half the chance of the Plate and Leather sets.
-			aura := agent.GetCharacter().NewTemporaryStatsAura(
-				"Heroic Resolution",
-				core.ActionID{SpellID: 37612},
-				stats.Stats{stats.AttackPower: 160, stats.RangedAttackPower: 160},
-				time.Second*15,
-			)
-
-			setBonusAura.
-				AttachProcTrigger(core.ProcTrigger{
-					Name:       "Desolation Battlegear - 4PC",
-					ProcChance: 0.01,
-					ProcMask:   core.ProcMaskMeleeOrRanged,
-					Outcome:    core.OutcomeLanded,
-					Callback:   core.CallbackOnSpellHitDealt,
-					Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-						aura.Activate(sim)
-					},
-				}).
-				ExposeToAPL(37617)
-		},
+		2: exposedStatBonus(37609, stats.Stats{stats.MeleeHitRating: 35}),
+		// The game files state 1%, half the chance of the Plate and Leather sets.
+		4: heroicResolution(37617, "Desolation Battlegear - 4PC", 0.01, core.ProcMaskMeleeOrRanged),
 	},
 })
 
@@ -123,11 +70,9 @@ var ItemSetManaEtchedRegalia = core.NewItemSet(core.ItemSet{
 	ID:   658,
 	Name: "Mana-Etched Regalia",
 	Bonuses: map[int32]core.ApplySetBonus{
-		2: func(agent core.Agent, setBonusAura *core.Aura) {
-			// Increases your spell hit rating by 35
-			// Spell Hit Rating - 37607
-			setBonusAura.AttachStatBuff(stats.SpellHitRating, 35)
-		},
+		// Increases your spell hit rating by 35
+		// Spell Hit Rating - 37607
+		2: statBonus(stats.Stats{stats.SpellHitRating: 35}),
 		4: func(agent core.Agent, setBonusAura *core.Aura) {
 			// Your harmful spells have a chance to grant you up to 110 spell damage and healing for 15 sec
 			// Spell Power Bonus - 37619
@@ -140,9 +85,7 @@ var ItemSetManaEtchedRegalia = core.NewItemSet(core.ItemSet{
 				ProcChance: 0.02,
 				ProcMask:   core.ProcMaskSpellDamage,
 				Callback:   core.CallbackOnSpellHitDealt,
-				Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-					bonusPower.Activate(sim)
-				},
+				Handler:    core.ActivateAura(bonusPower.Aura),
 			})
 		},
 	},
@@ -157,11 +100,7 @@ var ItemSetBurningRage = core.NewItemSet(core.ItemSet{
 	Name:               "Burning Rage",
 	RequiredProfession: proto.Profession_Blacksmithing,
 	Bonuses: map[int32]core.ApplySetBonus{
-		2: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.
-				AttachStatBuff(stats.MeleeHitRating, 20).
-				ExposeToAPL(41678)
-		},
+		2: exposedStatBonus(41678, stats.Stats{stats.MeleeHitRating: 20}),
 	},
 })
 
@@ -171,11 +110,7 @@ var ItemSetKhoriumWard = core.NewItemSet(core.ItemSet{
 	Name:               "Khorium Ward",
 	RequiredProfession: proto.Profession_Blacksmithing,
 	Bonuses: map[int32]core.ApplySetBonus{
-		3: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.
-				AttachStatsBuff(stats.Stats{stats.HealingPower: 55, stats.SpellDamage: 19}).
-				ExposeToAPL(41783)
-		},
+		3: exposedStatBonus(41783, stats.Stats{stats.HealingPower: 55, stats.SpellDamage: 19}),
 	},
 })
 
@@ -188,11 +123,7 @@ var ItemSetNetherstrikeArmor = core.NewItemSet(core.ItemSet{
 	ID:   617,
 	Name: "Netherstrike Armor",
 	Bonuses: map[int32]core.ApplySetBonus{
-		3: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.
-				AttachStatsBuff(stats.Stats{stats.SpellDamage: 23, stats.HealingPower: 23}).
-				ExposeToAPL(41828)
-		},
+		3: exposedStatBonus(41828, stats.Stats{stats.SpellDamage: 23, stats.HealingPower: 23}),
 	},
 })
 
@@ -200,11 +131,7 @@ var ItemSetNetherscaleArmor = core.NewItemSet(core.ItemSet{
 	ID:   616,
 	Name: "Netherscale Armor",
 	Bonuses: map[int32]core.ApplySetBonus{
-		3: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.
-				AttachStatBuff(stats.MeleeHitRating, 20).
-				ExposeToAPL(39982)
-		},
+		3: exposedStatBonus(39982, stats.Stats{stats.MeleeHitRating: 20}),
 	},
 })
 
@@ -213,11 +140,7 @@ var ItemSetWindhawkArmor = core.NewItemSet(core.ItemSet{
 	ID:   618,
 	Name: "Windhawk Armor",
 	Bonuses: map[int32]core.ApplySetBonus{
-		3: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.
-				AttachStatBuff(stats.MP5, 8).
-				ExposeToAPL(41591)
-		},
+		3: exposedStatBonus(41591, stats.Stats{stats.MP5: 8}),
 	},
 })
 
@@ -226,11 +149,7 @@ var ItemSetPrimalIntent = core.NewItemSet(core.ItemSet{
 	ID:   619,
 	Name: "Primal Intent",
 	Bonuses: map[int32]core.ApplySetBonus{
-		3: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.
-				AttachStatBuff(stats.AttackPower, 40).
-				ExposeToAPL(41832)
-		},
+		3: exposedStatBonus(41832, stats.Stats{stats.AttackPower: 40}),
 	},
 })
 
@@ -238,16 +157,8 @@ var ItemSetFelscaleArmor = core.NewItemSet(core.ItemSet{
 	ID:   611,
 	Name: "Felscale Armor",
 	Bonuses: map[int32]core.ApplySetBonus{
-		2: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.
-				AttachStatBuff(stats.MeleeCritRating, 15).
-				ExposeToAPL(41748)
-		},
-		4: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.
-				AttachStatBuff(stats.Stamina, 20).
-				ExposeToAPL(41747)
-		},
+		2: exposedStatBonus(41748, stats.Stats{stats.MeleeCritRating: 15}),
+		4: exposedStatBonus(41747, stats.Stats{stats.Stamina: 20}),
 	},
 })
 
@@ -255,16 +166,8 @@ var ItemSetThickDraenicArmor = core.NewItemSet(core.ItemSet{
 	ID:   613,
 	Name: "Thick Draenic Armor",
 	Bonuses: map[int32]core.ApplySetBonus{
-		2: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.
-				AttachStatBuff(stats.MeleeHitRating, 15).
-				ExposeToAPL(41878)
-		},
-		4: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.
-				AttachStatBuff(stats.MeleeCritRating, 15).
-				ExposeToAPL(41877)
-		},
+		2: exposedStatBonus(41878, stats.Stats{stats.MeleeHitRating: 15}),
+		4: exposedStatBonus(41877, stats.Stats{stats.MeleeCritRating: 15}),
 	},
 })
 
@@ -274,11 +177,7 @@ var ItemSetFelSkin = core.NewItemSet(core.ItemSet{
 	Name:               "Fel Skin",
 	RequiredProfession: proto.Profession_Leatherworking,
 	Bonuses: map[int32]core.ApplySetBonus{
-		3: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.
-				AttachStatBuff(stats.DodgeRating, 20).
-				ExposeToAPL(41746)
-		},
+		3: exposedStatBonus(41746, stats.Stats{stats.DodgeRating: 20}),
 	},
 })
 
@@ -288,11 +187,7 @@ var ItemSetStrengthOfTheClefthoof = core.NewItemSet(core.ItemSet{
 	Name:               "Strength of the Clefthoof",
 	RequiredProfession: proto.Profession_Leatherworking,
 	Bonuses: map[int32]core.ApplySetBonus{
-		3: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.
-				AttachStatBuff(stats.Strength, 20).
-				ExposeToAPL(41846)
-		},
+		3: exposedStatBonus(41846, stats.Stats{stats.Strength: 20}),
 	},
 })
 
@@ -333,9 +228,7 @@ var ItemSetSpellstrikeInfusion = core.NewItemSet(core.ItemSet{
 				CanProcFromProcs: true, // 32106 carries the bit.
 				Callback:         core.CallbackOnSpellHitDealt,
 				ClassSpellsOnly:  true,
-				Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-					bonusPower.Activate(sim)
-				},
+				Handler:          core.ActivateAura(bonusPower.Aura),
 			})
 		},
 	},
@@ -387,10 +280,7 @@ var ItemSetSoulclothEmbrace = core.NewItemSet(core.ItemSet{
 	ID:   557,
 	Name: "Soulcloth Embrace",
 	Bonuses: map[int32]core.ApplySetBonus{
-		3: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.
-				AttachStatBuff(stats.SpellHitRating, 16)
-		},
+		3: statBonus(stats.Stats{stats.SpellHitRating: 16}),
 	},
 })
 
@@ -421,10 +311,7 @@ var ItemSetImbuedNetherweave = core.NewItemSet(core.ItemSet{
 	ID:   556,
 	Name: "Imbued Netherweave",
 	Bonuses: map[int32]core.ApplySetBonus{
-		3: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.
-				AttachStatBuff(stats.SpellCritRating, 28)
-		},
+		3: statBonus(stats.Stats{stats.SpellCritRating: 28}),
 	},
 })
 
@@ -433,14 +320,8 @@ var ItemSetNetherweaveVestments = core.NewItemSet(core.ItemSet{
 	ID:   555,
 	Name: "Netherweave Vestments",
 	Bonuses: map[int32]core.ApplySetBonus{
-		2: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.
-				AttachStatsBuff(stats.Stats{stats.SpellDamage: 23, stats.HealingPower: 23})
-		},
-		4: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.
-				AttachStatBuff(stats.SpellCritRating, 14)
-		},
+		2: statBonus(stats.Stats{stats.SpellDamage: 23, stats.HealingPower: 23}),
+		4: statBonus(stats.Stats{stats.SpellCritRating: 14}),
 	},
 })
 
@@ -449,10 +330,7 @@ var ItemSetArcanoweaveVestments = core.NewItemSet(core.ItemSet{
 	ID:   558,
 	Name: "Arcanoweave Vestments",
 	Bonuses: map[int32]core.ApplySetBonus{
-		3: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.
-				AttachStatBuff(stats.SpellHitRating, 16)
-		},
+		3: statBonus(stats.Stats{stats.SpellHitRating: 16}),
 	},
 })
 

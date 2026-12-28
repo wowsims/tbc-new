@@ -210,11 +210,32 @@ func (action *APLActionChannelSpell) String() string {
 	return fmt.Sprintf("Channel Spell(%s, interruptIf=%s)", action.spell.ActionID, action.interruptIf)
 }
 
-type APLActionMultidot struct {
+// An action that keeps one spell's effect up on several targets.
+type overlapAction struct {
 	defaultAPLActionImpl
 	spell      *Spell
-	maxDots    int32
 	maxOverlap APLValue
+}
+
+func (action *overlapAction) GetAPLValues() []APLValue {
+	return []APLValue{action.maxOverlap}
+}
+func (action *overlapAction) ReplaceAPLValues(replace func(APLValue) APLValue) {
+	action.maxOverlap = replace(action.maxOverlap)
+}
+
+// The number of targets the field asks for, or those there are, with a warning, when that is fewer.
+func (rot *APLRotation) capTargets(field string, wanted int32, targets int32) int32 {
+	if targets >= wanted {
+		return wanted
+	}
+	rot.ValidationMessage(proto.LogLevel_Warning, "Encounter only has %d targets. Using that for %s instead of %d", targets, field, wanted)
+	return targets
+}
+
+type APLActionMultidot struct {
+	overlapAction
+	maxDots int32
 
 	nextTarget *Unit
 }
@@ -227,32 +248,17 @@ func (rot *APLRotation) newActionMultidot(config *proto.APLActionMultidot) APLAc
 		return nil
 	}
 
-	maxOverlap := rot.coerceTo(rot.newAPLValue(config.MaxOverlap), proto.APLValueType_ValueTypeDuration)
-	if maxOverlap == nil {
-		maxOverlap = rot.newValueConst(&proto.APLValueConst{Val: "0ms"}, &proto.UUID{Value: ""})
-	}
+	maxOverlap := rot.newDurationOrZero(config.MaxOverlap)
 
-	maxDots := config.MaxDots
 	maxTargets := unit.Env.TotalTargetCount()
 	if spell.Flags.Matches(SpellFlagHelpful) {
 		maxTargets = int32(len(unit.Env.Raid.AllPlayerUnits))
 	}
-	if maxTargets < maxDots {
-		rot.ValidationMessage(proto.LogLevel_Warning, "Encounter only has %d targets. Using that for Max Dots instead of %d", maxTargets, maxDots)
-		maxDots = maxTargets
-	}
 
 	return &APLActionMultidot{
-		spell:      spell,
-		maxDots:    maxDots,
-		maxOverlap: maxOverlap,
+		spell: spell, maxOverlap: maxOverlap,
+		maxDots: rot.capTargets("Max Dots", config.MaxDots, maxTargets),
 	}
-}
-func (action *APLActionMultidot) GetAPLValues() []APLValue {
-	return []APLValue{action.maxOverlap}
-}
-func (action *APLActionMultidot) ReplaceAPLValues(replace func(APLValue) APLValue) {
-	action.maxOverlap = replace(action.maxOverlap)
 }
 func (action *APLActionMultidot) Reset(*Simulation) {
 	action.nextTarget = nil
@@ -295,11 +301,9 @@ func (action *APLActionMultidot) String() string {
 }
 
 type APLActionStrictMultidot struct {
-	defaultAPLActionImpl
-	unit       *Unit
-	spell      *Spell
-	maxDots    int32
-	maxOverlap APLValue
+	overlapAction
+	unit    *Unit
+	maxDots int32
 
 	isHeal       bool
 	targets      []*Unit
@@ -316,13 +320,9 @@ func (rot *APLRotation) newActionStrictMultidot(config *proto.APLActionStrictMul
 		return nil
 	}
 
-	maxOverlap := rot.coerceTo(rot.newAPLValue(config.MaxOverlap), proto.APLValueType_ValueTypeDuration)
-	if maxOverlap == nil {
-		maxOverlap = rot.newValueConst(&proto.APLValueConst{Val: "0ms"}, &proto.UUID{Value: ""})
-	}
+	maxOverlap := rot.newDurationOrZero(config.MaxOverlap)
 
 	isHeal := spell.Flags.Matches(SpellFlagHelpful)
-	maxDots := config.MaxDots
 	numTargets := int32(0)
 	var targets = []*Unit{}
 	if isHeal {
@@ -332,55 +332,33 @@ func (rot *APLRotation) newActionStrictMultidot(config *proto.APLActionStrictMul
 		numTargets = unit.Env.TotalTargetCount()
 		targets = unit.Env.Encounter.AllTargetUnits
 	}
-	if numTargets < maxDots {
-		rot.ValidationMessage(proto.LogLevel_Warning, "Encounter only has %d targets. Using that for Max Dots instead of %d", numTargets, maxDots)
-		maxDots = numTargets
-	}
+	maxDots := rot.capTargets("Max Dots", config.MaxDots, numTargets)
 
+	targetType := Ternary(isHeal, proto.UnitReference_Player, proto.UnitReference_Target)
 	// Each step names its spell, as a Strict Sequence's cast steps do, so that the sequence holds it for the
 	// cast-end pass.
 	actions := []*APLAction{}
 	for i := int32(0); i < numTargets; i++ {
-		if isHeal {
-			actions = append(actions, &APLAction{
-				impl: rot.newActionCastSpell(&proto.APLActionCastSpell{
-					SpellId: config.SpellId,
-					Target: &proto.UnitReference{
-						Type:  proto.UnitReference_Player,
-						Index: targets[i].Index,
-					},
-				}),
-				spell: spell,
-			})
-		} else {
-			actions = append(actions, &APLAction{
-				impl: rot.newActionCastSpell(&proto.APLActionCastSpell{
-					SpellId: config.SpellId,
-					Target: &proto.UnitReference{
-						Type:  proto.UnitReference_Target,
-						Index: targets[i].Index,
-					},
-				}),
-				spell: spell,
-			})
-		}
+		actions = append(actions, &APLAction{
+			impl: rot.newActionCastSpell(&proto.APLActionCastSpell{
+				SpellId: config.SpellId,
+				Target: &proto.UnitReference{
+					Type:  targetType,
+					Index: targets[i].Index,
+				},
+			}),
+			spell: spell,
+		})
 	}
 
 	return &APLActionStrictMultidot{
-		unit:       rot.unit,
-		spell:      spell,
-		isHeal:     isHeal,
-		maxDots:    maxDots,
-		maxOverlap: maxOverlap,
-		actions:    actions,
-		targets:    targets,
+		spell: spell, maxOverlap: maxOverlap,
+		unit:    rot.unit,
+		isHeal:  isHeal,
+		maxDots: maxDots,
+		actions: actions,
+		targets: targets,
 	}
-}
-func (action *APLActionStrictMultidot) GetAPLValues() []APLValue {
-	return []APLValue{action.maxOverlap}
-}
-func (action *APLActionStrictMultidot) ReplaceAPLValues(replace func(APLValue) APLValue) {
-	action.maxOverlap = replace(action.maxOverlap)
 }
 func (action *APLActionStrictMultidot) Reset(*Simulation) {
 	action.readyActions = []*APLAction{}
@@ -441,45 +419,24 @@ func (action *APLActionStrictMultidot) String() string {
 }
 
 type APLActionMultishield struct {
-	defaultAPLActionImpl
-	spell      *Spell
+	overlapAction
 	maxShields int32
-	maxOverlap APLValue
 
 	nextTarget *Unit
 }
 
 func (rot *APLRotation) newActionMultishield(config *proto.APLActionMultishield) APLActionImpl {
-	unit := rot.unit
-
 	spell := rot.GetAPLMultishieldSpell(config.SpellId)
 	if spell == nil {
 		return nil
 	}
 
-	maxOverlap := rot.coerceTo(rot.newAPLValue(config.MaxOverlap), proto.APLValueType_ValueTypeDuration)
-	if maxOverlap == nil {
-		maxOverlap = rot.newValueConst(&proto.APLValueConst{Val: "0ms"}, &proto.UUID{Value: ""})
-	}
-
-	maxShields := config.MaxShields
-	numTargets := int32(len(unit.Env.Raid.AllPlayerUnits))
-	if numTargets < maxShields {
-		rot.ValidationMessage(proto.LogLevel_Warning, "Encounter only has %d targets. Using that for Max Shields instead of %d", numTargets, maxShields)
-		maxShields = numTargets
-	}
+	maxOverlap := rot.newDurationOrZero(config.MaxOverlap)
 
 	return &APLActionMultishield{
-		spell:      spell,
-		maxShields: maxShields,
-		maxOverlap: maxOverlap,
+		spell: spell, maxOverlap: maxOverlap,
+		maxShields: rot.capTargets("Max Shields", config.MaxShields, int32(len(rot.unit.Env.Raid.AllPlayerUnits))),
 	}
-}
-func (action *APLActionMultishield) GetAPLValues() []APLValue {
-	return []APLValue{action.maxOverlap}
-}
-func (action *APLActionMultishield) ReplaceAPLValues(replace func(APLValue) APLValue) {
-	action.maxOverlap = replace(action.maxOverlap)
 }
 func (action *APLActionMultishield) Reset(*Simulation) {
 	action.nextTarget = nil
@@ -517,7 +474,7 @@ type APLActionCastAllStatBuffCooldowns struct {
 func (rot *APLRotation) newActionCastAllStatBuffCooldowns(config *proto.APLActionCastAllStatBuffCooldowns) APLActionImpl {
 	unit := rot.unit
 	actionImpl := &APLActionCastAllStatBuffCooldowns{
-		character:        unit.Env.Raid.GetPlayerFromUnit(unit).GetCharacter(),
+		character:        rot.character(),
 		statTypesToMatch: stats.IntTupleToStatsList(config.StatType1, config.StatType2, config.StatType3),
 	}
 
@@ -601,9 +558,8 @@ type APLActionAutocastOtherCooldowns struct {
 }
 
 func (rot *APLRotation) newActionAutocastOtherCooldowns(config *proto.APLActionAutocastOtherCooldowns) APLActionImpl {
-	unit := rot.unit
 	return &APLActionAutocastOtherCooldowns{
-		character: unit.Env.Raid.GetPlayerFromUnit(unit).GetCharacter(),
+		character: rot.character(),
 	}
 }
 func (action *APLActionAutocastOtherCooldowns) Reset(*Simulation) {

@@ -39,9 +39,7 @@ func (druid *Druid) registerInnervateCD() {
 			// If target already has another innervate, don't cast.
 			return !innervateTarget.HasActiveAuraWithTag(core.InnervateAuraTag)
 		},
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
-			innervateAura.Activate(sim)
-		},
+		ApplyEffects: innervateAura.ActivateOnCast,
 	})
 
 	druid.AddMajorCooldown(core.MajorCooldown{

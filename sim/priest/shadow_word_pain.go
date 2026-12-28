@@ -36,37 +36,12 @@ func (priest *Priest) registerShadowWordPainSpell(rank shared.SpellData) {
 		DamageMultiplierAdditive: 1,
 		ThreatMultiplier:         1,
 
-		Dot: core.DotConfig{
-			Aura: core.Aura{
-				Label: fmt.Sprintf("ShadowWordPain-%d", rank.Rank),
-			},
-			NumberOfTicks:       tick.NumberOfTicks,
-			TickLength:          tick.TickLength,
-			AffectedByCastSpeed: false, // DoT ticks not haste-affected in TBC
-			BonusCoefficient:    tick.Coef,
-
-			OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.Snapshot(target, tick.Tick)
-			},
-			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
-			},
-		},
+		Dot: tick.DotConfig(core.Aura{Label: fmt.Sprintf("ShadowWordPain-%d", rank.Rank)}),
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			result := spell.CalcOutcome(sim, target, spell.OutcomeMagicHitNoHitCounter)
-			if result.Landed() {
-				spell.Dot(target).Apply(sim)
-			}
-			spell.DealOutcome(sim, result)
+			spell.CalcAndApplyDot(sim, target, spell.OutcomeMagicHitNoHitCounter)
 		},
 
-		ExpectedTickDamage: func(sim *core.Simulation, target *core.Unit, spell *core.Spell, useSnapshot bool) *core.SpellResult {
-			if useSnapshot {
-				dot := spell.Dot(target)
-				return dot.CalcSnapshotDamage(sim, target, spell.OutcomeExpectedMagicHit)
-			}
-			return spell.CalcPeriodicDamage(sim, target, tick.Tick, spell.OutcomeExpectedMagicHit)
-		},
+		ExpectedTickDamage: expectedTick(tick),
 	})
 }

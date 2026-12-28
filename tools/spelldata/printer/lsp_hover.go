@@ -17,6 +17,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/wowsims/tbc/sim/siml/lsp/jsonrpc"
+	"github.com/wowsims/tbc/tools/modroot"
 )
 
 // Each pattern captures the id in group 1.
@@ -385,7 +386,7 @@ type cachedFile struct {
 }
 
 func newWorkspace() *workspace {
-	root, _ := moduleRoot()
+	root, _ := modroot.Find()
 	return &workspace{buffers: map[string]string{}, folders: map[string]map[string]cachedFile{}, root: root}
 }
 

@@ -1,6 +1,7 @@
 package warlock
 
 import (
+	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
 )
 
@@ -30,9 +31,6 @@ func (warlock *Warlock) registerSearingPain() {
 		ThreatMultiplier: 2,
 		BonusCoefficient: searingPainCoeff,
 
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			dmgRoll := searingPainRank.Direct.Damage(sim)
-			spell.CalcAndDealDamage(sim, target, dmgRoll, spell.OutcomeMagicHitAndCrit)
-		},
+		ApplyEffects: shared.DealDamage(searingPainRank.Direct),
 	})
 }

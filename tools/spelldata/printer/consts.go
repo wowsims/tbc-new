@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+
+	"github.com/wowsims/tbc/tools/modroot"
 )
 
 // Where the constants a class file passes to an accessor or an option are declared.
@@ -51,7 +53,7 @@ func (c checkedImports) Import(path string) (*types.Package, error) {
 }
 
 func scanConstants() {
-	root, err := moduleRoot()
+	root, err := modroot.Find()
 	if err != nil {
 		return
 	}

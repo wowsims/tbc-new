@@ -42,18 +42,10 @@ func (rot *APLRotation) newActionGroupReference(config *proto.APLActionGroupRefe
 }
 
 func (action *APLActionGroupReference) GetInnerActions() []*APLAction {
-	if action.group == nil || len(action.group.actions) == 0 {
+	if action.group == nil {
 		return nil
 	}
-
-	var actions []*APLAction
-	for _, groupAction := range action.group.actions {
-		if groupAction == nil {
-			continue
-		}
-		actions = append(actions, groupAction.GetAllActions()...)
-	}
-	return actions
+	return allActionsOf(action.group.actions)
 }
 
 func (action *APLActionGroupReference) GetAPLValues() []APLValue {
@@ -120,10 +112,7 @@ func (action *APLActionGroupReference) fillPlaceholders(rot *APLRotation) {
 
 	// Every action of the group, those inside its sequences and groups included, whose conditions and values may hold
 	// placeholders.
-	var actions []*APLAction
-	for _, groupAction := range action.group.actions {
-		actions = append(actions, groupAction.GetAllActions()...)
-	}
+	actions := allActionsOf(action.group.actions)
 	for _, groupAction := range actions {
 		if inner, ok := groupAction.impl.(*APLActionGroupReference); ok && inner.group != nil {
 			inner.fillPlaceholders(rot)
@@ -345,6 +334,7 @@ func (action *APLActionGroupReference) replacePlaceholders(value APLValue, varia
 }
 
 type APLValueActionGroupUsed struct {
+	APLBoolValue
 	DefaultAPLValueImpl
 	name   string
 	isUsed bool
@@ -357,9 +347,6 @@ func (rot *APLRotation) newValueActionGroupUsed(config *proto.APLValueActionGrou
 		name:   config.Name,
 		isUsed: isUsed,
 	}
-}
-func (value *APLValueActionGroupUsed) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeBool
 }
 func (value *APLValueActionGroupUsed) GetBool(sim *Simulation) bool {
 	return value.isUsed

@@ -1,8 +1,6 @@
 package warlock
 
 import (
-	"time"
-
 	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
 )
@@ -18,6 +16,15 @@ func (warlock *Warlock) registerSiphonLifeSpell() {
 
 	actionID := core.ActionID{SpellID: siphonLifeRank.SpellID}
 	heal := warlock.RegisterLeechHeal(core.SpellConfig{ActionID: actionID, SpellSchool: core.SpellSchoolShadow})
+
+	dot := siphonLifeTick.DotConfig(core.Aura{
+		Label: "SiphonLife",
+		Tag:   "Affliction",
+	})
+	dot.OnTick = func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
+		result := dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
+		heal(sim, result.Damage*warlock.PseudoStats.SelfHealingMultiplier)
+	}
 
 	warlock.SiphonLife = warlock.RegisterSpell(core.SpellConfig{
 		ActionID:       actionID,
@@ -36,43 +43,11 @@ func (warlock *Warlock) registerSiphonLifeSpell() {
 		ThreatMultiplier: 1,
 		BonusCoefficient: siphonLifeCoeff,
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			result := spell.CalcOutcome(sim, target, spell.OutcomeMagicHit)
-
-			if result.Landed() {
-				spell.Dot(target).Apply(sim)
-			}
-			spell.DealOutcome(sim, result)
+			spell.CalcAndApplyDot(sim, target, spell.OutcomeMagicHit)
 		},
 
-		Dot: core.DotConfig{
-			Aura: core.Aura{
-				Label: "SiphonLife",
-				Tag:   "Affliction",
-			},
-			NumberOfTicks:    siphonLifeTick.NumberOfTicks,
-			TickLength:       siphonLifeTick.TickLength,
-			BonusCoefficient: siphonLifeCoeff,
+		Dot: dot,
 
-			OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.Snapshot(target, siphonLifeTick.Tick)
-			},
-			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				result := dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
-				heal(sim, result.Damage*warlock.PseudoStats.SelfHealingMultiplier)
-			},
-		},
-
-		ExpectedTickDamage: func(sim *core.Simulation, target *core.Unit, spell *core.Spell, useSnapshot bool) *core.SpellResult {
-			dot := spell.Dot(target)
-			if useSnapshot {
-				result := dot.CalcSnapshotDamage(sim, target, dot.OutcomeTick)
-				result.Damage /= dot.TickPeriod().Seconds()
-				return result
-			} else {
-				result := spell.CalcPeriodicDamage(sim, target, siphonLifeTick.Tick, spell.OutcomeExpectedMagicHit)
-				result.Damage /= dot.CalcTickPeriod().Round(time.Millisecond).Seconds()
-				return result
-			}
-		},
+		ExpectedTickDamage: expectedTickPerSecond(siphonLifeTick),
 	})
 }

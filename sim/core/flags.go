@@ -214,6 +214,7 @@ const (
 	SpellFlagChannelPushback                                // Damage taken while channeling cuts the channel short (EV-0002): SpellInterrupts.ChannelInterruptFlags 0x4000, set by hand on TBC's channels.
 	SpellFlagHitCountsAsDamage                              // Not a DBC attribute. A landed hit of this spell reaches listeners that require damage dealt, though it deals none: Execute's cast attack, which rolls the equip procs as its damage does (EV-0036), and a Sunder Armor cast on its own.
 	SpellFlagTenthResistanceTicks                           // Its ticks roll their partial resist at a tenth of the target's resistance, the level part whole (EV-0041).
+	SpellFlagCooldownOnEvent                                // Cooldown On Event (Attributes[0] 0x2000000): its cooldowns start when its RelatedSelfBuff ends, and it cannot be cast before. Set by hand on TBC's spells.
 
 	// Used to let agents categorize their spells.
 	SpellFlagAgentReserved1

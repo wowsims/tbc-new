@@ -16,6 +16,11 @@ func (s *Spell) IsPassive() bool {
 	return s.HasAttr(dbcenums.ATTR_INDEX_BASE, dbcenums.ATTR_PASSIVE)
 }
 
+// Whether the spell's cooldown starts when its aura ends instead of at the cast.
+func (s *Spell) CooldownOnEvent() bool {
+	return s.HasAttr(dbcenums.ATTR_INDEX_BASE, dbcenums.ATTR_COOLDOWN_ON_EVENT)
+}
+
 func (s *Spell) NotShapeshifted() bool {
 	return s.HasAttr(dbcenums.ATTR_INDEX_BASE, dbcenums.ATTR_NOT_SHAPESHIFTED)
 }

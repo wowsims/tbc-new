@@ -42,30 +42,31 @@ func (priest *Priest) AddPartyBuffs(_ *proto.PartyBuffs) {
 }
 
 func (priest *Priest) Initialize() {
-	mindblastCDTimer := priest.NewTimer()
-	shadowWordDeathCDTimer := priest.NewTimer()
-
-	MindBlastRankMap.RegisterAll(func(rank shared.SpellData) {
-		priest.registerMindBlastSpell(rank, mindblastCDTimer)
-	})
+	priest.registerRanksOnOneCooldown(MindBlastRankMap, priest.registerMindBlastSpell)
 	ShadowWordPainRankMap.RegisterAll(priest.registerShadowWordPainSpell)
-	ShadowWordDeathRankMap.RegisterAll(func(rank shared.SpellData) {
-		priest.registerShadowWordDeathSpell(rank, shadowWordDeathCDTimer)
-	})
+	priest.registerRanksOnOneCooldown(ShadowWordDeathRankMap, priest.registerShadowWordDeathSpell)
 	SmiteRankMap.RegisterAll(priest.registerSmiteSpell)
 	priest.registerShadowfiendSpell()
 
 	if priest.Race == proto.Race_RaceNightElf {
-		starshardsCDTimer := priest.NewTimer()
-		StarshardsRankMap.RegisterAll(func(rank shared.SpellData) {
-			priest.registerStarshardsSpell(rank, starshardsCDTimer)
-		})
+		priest.registerRanksOnOneCooldown(StarshardsRankMap, priest.registerStarshardsSpell)
 	}
 	if priest.Race == proto.Race_RaceUndead {
-		devouringPlagueCDTimer := priest.NewTimer()
-		DevouringPlagueRankMap.RegisterAll(func(rank shared.SpellData) {
-			priest.registerDevouringPlagueSpell(rank, devouringPlagueCDTimer)
-		})
+		priest.registerRanksOnOneCooldown(DevouringPlagueRankMap, priest.registerDevouringPlagueSpell)
+	}
+}
+
+func (priest *Priest) registerRanksOnOneCooldown(ranks shared.SpellDataTable, register func(rank shared.SpellData, cdTimer *core.Timer)) {
+	cdTimer := priest.NewTimer()
+	ranks.RegisterAll(func(rank shared.SpellData) { register(rank, cdTimer) })
+}
+
+func expectedTick(tick shared.SpellDataPeriodic) core.ExpectedDamageCalculator {
+	return func(sim *core.Simulation, target *core.Unit, spell *core.Spell, useSnapshot bool) *core.SpellResult {
+		if useSnapshot {
+			return spell.Dot(target).CalcSnapshotDamage(sim, target, spell.OutcomeExpectedMagicHit)
+		}
+		return spell.CalcPeriodicDamage(sim, target, tick.Tick, spell.OutcomeExpectedMagicHit)
 	}
 }
 
@@ -157,13 +158,6 @@ func RegisterPriest() {
 		proto.Spec_SpecDpsPriest,
 		func(character *core.Character, options *proto.Player, _ *proto.Raid) core.Agent {
 			return NewPriest(character, options)
-		},
-		func(player *proto.Player, spec any) {
-			playerSpec, ok := spec.(*proto.Player_DpsPriest)
-			if !ok {
-				panic("Invalid spec value for Priest!")
-			}
-			player.Spec = playerSpec
 		},
 	)
 }

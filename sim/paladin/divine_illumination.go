@@ -36,9 +36,7 @@ func (paladin *Paladin) registerDivineIllumination() {
 			},
 		},
 
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			spell.RelatedSelfBuff.Activate(sim)
-		},
+		ApplyEffects: divineIlluminationAura.ActivateOnCast,
 
 		RelatedSelfBuff: divineIlluminationAura,
 	})

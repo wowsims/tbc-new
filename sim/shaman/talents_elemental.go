@@ -87,9 +87,7 @@ func (shaman *Shaman) applyElementalDevastation() {
 		Callback:         core.CallbackOnSpellHitDealt,
 		ProcMask:         core.ProcMaskSpellDamage,
 		Outcome:          core.OutcomeCrit,
-		Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
-			critBuffAura.Activate(sim)
-		},
+		Handler:          core.ActivateAura(critBuffAura),
 	})
 
 }
@@ -108,13 +106,11 @@ func (shaman *Shaman) applyElementalFocus() {
 
 	canConsumeSpells := SpellMaskLightningBolt | SpellMaskChainLightning | (SpellMaskShock & ^SpellMaskFlameShockDot)
 
-	maxStacks := int32(2)
-
 	clearcastingAura := shaman.RegisterAura(core.Aura{
 		Label:     "Clearcasting",
 		ActionID:  core.ActionID{SpellID: 16246},
 		Duration:  time.Second * 15,
-		MaxStacks: maxStacks,
+		MaxStacks: 2,
 		OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
 			if !spell.Matches(canConsumeSpells) {
 				return
@@ -143,8 +139,7 @@ func (shaman *Shaman) applyElementalFocus() {
 			}
 			triggeringSpell = spell
 			triggerTime = sim.CurrentTime
-			clearcastingAura.Activate(sim)
-			clearcastingAura.SetStacks(sim, maxStacks)
+			clearcastingAura.ActivateAtMaxStacks(sim)
 		},
 	})
 }
@@ -166,22 +161,12 @@ func (shaman *Shaman) applyElementalMastery() {
 		return
 	}
 
-	var emSpell *core.Spell
 	emAura := shaman.RegisterAura(core.Aura{
 		ActionID: core.ActionID{SpellID: 16166},
 		Label:    "Elemental Mastery",
 		Duration: core.NeverExpires,
-		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
-			// 16166 has Cooldown On Event: its cooldown starts when the aura ends.
-			emSpell.CD.Use(sim)
-		},
-		OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
-			// 16166 lacks Can Proc From Procs: an overload does not use it up.
-			if !spell.Matches((SpellMaskFire | SpellMaskFrost | SpellMaskNature) &^ SpellMaskOverload) {
-				return
-			}
-			aura.Deactivate(sim)
-		},
+		// 16166 lacks Can Proc From Procs: an overload does not use it up.
+		OnCastComplete: core.ConsumedByCast((SpellMaskFire | SpellMaskFrost | SpellMaskNature) &^ SpellMaskOverload),
 	}).AttachSpellMod(core.SpellModConfig{
 		Kind:       core.SpellMod_BonusCrit_Percent,
 		FloatValue: 100,
@@ -192,23 +177,19 @@ func (shaman *Shaman) applyElementalMastery() {
 		ClassMask:  SpellMaskFire | SpellMaskFrost | SpellMaskNature,
 	})
 
-	emSpell = shaman.RegisterSpell(core.SpellConfig{
+	emSpell := shaman.RegisterSpell(core.SpellConfig{
 		SpellID:     16166,
 		SpellSchool: core.SpellSchoolNature,
 		DefenseType: core.DefenseTypeMagic,
-		Flags:       core.SpellFlagAPL | core.SpellFlagNoOnCastComplete | SpellFlagInstant,
+		Flags:       core.SpellFlagAPL | core.SpellFlagNoOnCastComplete | core.SpellFlagCooldownOnEvent | SpellFlagInstant,
 		Cast: core.CastConfig{
 			CD: core.Cooldown{
 				Timer:    shaman.NewTimer(),
 				Duration: time.Second * 180,
 			},
 		},
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return !emAura.IsActive()
-		},
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			emAura.Activate(sim)
-		},
+		ApplyEffects:    emAura.ActivateOnCast,
+		RelatedSelfBuff: emAura,
 	})
 
 	shaman.AddMajorCooldown(core.MajorCooldown{

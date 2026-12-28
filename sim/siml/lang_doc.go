@@ -1,6 +1,7 @@
 package siml
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -173,25 +174,16 @@ func (t *Names) Registered(class proto.Class, spec string, ns Namespace) []Named
 	}
 	var out []NamedEntry
 	own := t.Classes[class][ns]
-	for _, name := range sortedKeys(own) {
+	for _, name := range slices.Sorted(maps.Keys(own)) {
 		if registered(own[name]) {
 			out = append(out, NamedEntry{Name: name, Entry: own[name]})
 		}
 	}
 	shared := t.Shared[ns]
-	for _, name := range sortedKeys(shared) {
+	for _, name := range slices.Sorted(maps.Keys(shared)) {
 		if _, hidden := own[name]; !hidden && registered(shared[name]) {
 			out = append(out, NamedEntry{Name: name, Entry: shared[name], Shared: true})
 		}
 	}
 	return out
-}
-
-func sortedKeys[V any](m map[string]V) []string {
-	keys := make([]string, 0, len(m))
-	for k := range m {
-		keys = append(keys, k)
-	}
-	slices.Sort(keys)
-	return keys
 }

@@ -56,9 +56,7 @@ func (druid *Druid) registerRipSpell() {
 				dot.SnapshotPhysical(target, tickDamage)
 				druid.UpdateBleedPower(druid.Rip, sim, target, true, true)
 			},
-			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
-			},
+			OnTick: core.DealSnapshotTick,
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {

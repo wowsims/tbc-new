@@ -137,8 +137,7 @@ func (war *Warrior) registerEnrage() {
 		Outcome:  core.OutcomeCrit | core.OutcomeSuppressedCrit,
 		Callback: core.CallbackOnSpellHitTaken,
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			war.EnrageAura.Activate(sim)
-			war.EnrageAura.SetStacks(sim, 12)
+			war.EnrageAura.ActivateAtMaxStacks(sim)
 		},
 	})
 }
@@ -246,8 +245,7 @@ func (war *Warrior) registerSweepingStrikes() {
 		},
 
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			spell.RelatedSelfBuff.Activate(sim)
-			war.SweepingStrikesAura.SetStacks(sim, 10)
+			war.SweepingStrikesAura.ActivateAtMaxStacks(sim)
 		},
 
 		RelatedSelfBuff: war.SweepingStrikesAura,
@@ -318,8 +316,7 @@ func (war *Warrior) registerFlurry() {
 			}
 
 			if result.Outcome.Matches(core.OutcomeCrit) {
-				flurryAura.Activate(sim)
-				flurryAura.SetStacks(sim, 3)
+				flurryAura.ActivateAtMaxStacks(sim)
 				return
 			}
 
@@ -376,9 +373,7 @@ func (war *Warrior) registerBloodthirst() {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := spell.MeleeAttackPower(target) * 0.45
 			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialHitAndCrit)
-			if !result.Landed() {
-				spell.IssueRefund(sim)
-			}
+			spell.RefundOnMiss(sim, result)
 		},
 	})
 }

@@ -5,6 +5,7 @@ import (
 )
 
 type APLValueUnitIsMoving struct {
+	APLBoolValue
 	DefaultAPLValueImpl
 	unit UnitReference
 }
@@ -18,9 +19,6 @@ func (rot *APLRotation) newValueUnitIsMoving(config *proto.APLValueUnitIsMoving,
 		unit: unit,
 	}
 }
-func (value *APLValueUnitIsMoving) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeBool
-}
 func (value *APLValueUnitIsMoving) GetBool(sim *Simulation) bool {
 	return value.unit.Get().Moving
 }
@@ -29,6 +27,7 @@ func (value *APLValueUnitIsMoving) String() string {
 }
 
 type APLValueUnitDistance struct {
+	APLFloatValue
 	DefaultAPLValueImpl
 	unit *Unit
 }
@@ -38,9 +37,6 @@ func (rot *APLRotation) newValueUnitDistance(_ *proto.APLValueUnitDistance, _ *p
 		unit: rot.unit,
 	}
 }
-func (value *APLValueUnitDistance) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeFloat
-}
 func (value *APLValueUnitDistance) GetFloat(sim *Simulation) float64 {
 	return value.unit.DistanceFromTarget
 }
@@ -49,6 +45,7 @@ func (value *APLValueUnitDistance) String() string {
 }
 
 type APLValueUnitMovementSpeed struct {
+	APLFloatValue
 	DefaultAPLValueImpl
 	unit UnitReference
 }
@@ -61,9 +58,6 @@ func (rot *APLRotation) newValueUnitMovementSpeed(config *proto.APLValueUnitMove
 	return &APLValueUnitMovementSpeed{
 		unit: unit,
 	}
-}
-func (value *APLValueUnitMovementSpeed) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeFloat
 }
 func (value *APLValueUnitMovementSpeed) GetFloat(sim *Simulation) float64 {
 	return value.unit.Get().GetMovementSpeed()

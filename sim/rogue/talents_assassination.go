@@ -92,9 +92,7 @@ func (rogue *Rogue) registerRemorselessAttacks() {
 		Name:               "Remorseless Attacks - Trigger",
 		Callback:           core.CallbackOnKill,
 		TriggerImmediately: true,
-		Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
-			buff.Activate(sim)
-		},
+		Handler:            core.ActivateAura(buff),
 	})
 }
 
@@ -185,10 +183,6 @@ func (rogue *Rogue) registerColdBlood() {
 		ActionID: core.ActionID{SpellID: 14177},
 		Duration: core.NeverExpires,
 
-		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
-			// 14177 has Cooldown On Event: its cooldown starts when the aura ends.
-			rogue.ColdBlood.CD.Use(sim)
-		},
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			// Both hits of Mutilate take it. The off hand hits first here, so the main hand uses it up.
 			if spell.Matches(RogueSpellColdBlooded) && spell != rogue.MutilateOH {
@@ -203,6 +197,7 @@ func (rogue *Rogue) registerColdBlood() {
 
 	rogue.ColdBlood = rogue.GetOrRegisterSpell(core.SpellConfig{
 		SpellID: 14177,
+		Flags:   core.SpellFlagCooldownOnEvent,
 
 		Cast: core.CastConfig{
 			CD: core.Cooldown{
@@ -212,12 +207,8 @@ func (rogue *Rogue) registerColdBlood() {
 			IgnoreHaste: true,
 		},
 
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return !cbAura.IsActive()
-		},
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			cbAura.Activate(sim)
-		},
+		ApplyEffects:    cbAura.ActivateOnCast,
+		RelatedSelfBuff: cbAura,
 	})
 
 	rogue.AddMajorCooldown(core.MajorCooldown{
@@ -281,9 +272,7 @@ func (rogue *Rogue) registerFindWeakness() {
 		Callback:       core.CallbackOnSpellHitDealt,
 		Outcome:        core.OutcomeLanded,
 		ClassSpellMask: RogueSpellFinisher,
-		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			fwAura.Activate(sim)
-		},
+		Handler:        core.ActivateAura(fwAura),
 	})
 
 	rogue.MakeProcTriggerAura(core.ProcTrigger{
@@ -292,9 +281,7 @@ func (rogue *Rogue) registerFindWeakness() {
 		ProcChance:     1,
 		Callback:       core.CallbackOnCastComplete,
 		ClassSpellMask: RogueSpellSliceAndDice,
-		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			fwAura.Activate(sim)
-		},
+		Handler:        core.ActivateAura(fwAura),
 	})
 }
 

@@ -130,9 +130,7 @@ var Tier5 = core.NewItemSet(core.ItemSet{
 				Outcome:          core.OutcomeLanded,
 				Callback:         core.CallbackOnSpellHitDealt,
 				DPM:              rogue.NewLegacyPPMManager(0.5, core.ProcMaskMelee),
-				Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-					mod.Activate(sim)
-				},
+				Handler:          core.ActivateAura(mod),
 			})
 		},
 	},
@@ -182,9 +180,7 @@ func init() {
 			Outcome:            core.OutcomeLanded,
 			Callback:           core.CallbackOnSpellHitDealt,
 			ProcChance:         0.25,
-			Handler: func(sim *core.Simulation, _ *core.Spell, result *core.SpellResult) {
-				aura.Activate(sim)
-			},
+			Handler:            core.ActivateAura(aura.Aura),
 		})
 
 		character.ItemSwap.RegisterProc(30450, procAura)

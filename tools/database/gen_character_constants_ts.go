@@ -1,12 +1,8 @@
 package database
 
 import (
-	"bytes"
-	"fmt"
 	"maps"
-	"os"
 	"slices"
-	"text/template"
 
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
@@ -140,22 +136,8 @@ func GenerateCharacterConstantsTSFile() error {
 
 	specNames := enabledSpecNames(specCanDualWield)
 
-	tpl, err := template.New("characterConstantsTS").Parse(characterConstantsTSTemplate)
-	if err != nil {
-		return fmt.Errorf("failed to parse character constants TS template: %w", err)
-	}
-
-	var buf bytes.Buffer
-	if err := tpl.Execute(&buf, tsCharacterConstants{
+	return writeTemplateFile("ui/sim/player/classes/capabilities_auto_gen.ts", "characterConstantsTS", characterConstantsTSTemplate, tsCharacterConstants{
 		ClassCapabilities: classCapabilities,
 		SpecCanDualWield:  specNames,
-	}); err != nil {
-		return fmt.Errorf("failed to execute character constants TS template: %w", err)
-	}
-
-	if err := os.WriteFile("ui/sim/player/classes/capabilities_auto_gen.ts", buf.Bytes(), 0644); err != nil {
-		return fmt.Errorf("failed to write generated capabilities TS file: %w", err)
-	}
-
-	return nil
+	})
 }

@@ -39,29 +39,12 @@ type StatConfig struct {
 	IsMultiplicative bool
 }
 
-func makeMultiplierBuff(aura *Aura, stat stats.Stat, value float64) {
-	dep := aura.Unit.NewDynamicMultiplyStat(stat, value)
-	aura.ApplyOnGain(func(aura *Aura, sim *Simulation) {
-		aura.Unit.EnableBuildPhaseStatDep(sim, dep)
-	}).ApplyOnExpire(func(aura *Aura, sim *Simulation) {
-		aura.Unit.DisableBuildPhaseStatDep(sim, dep)
-	})
-}
-
-func makeFlatStatBuff(aura *Aura, stat stats.Stat, value float64) {
-	aura.ApplyOnGain(func(aura *Aura, sim *Simulation) {
-		aura.Unit.AddStatDynamic(sim, stat, value)
-	}).ApplyOnExpire(func(aura *Aura, sim *Simulation) {
-		aura.Unit.AddStatDynamic(sim, stat, -value)
-	})
-}
-
 func registerStatEffect(aura *Aura, config []StatConfig) {
 	for _, statConfig := range config {
 		if statConfig.IsMultiplicative {
-			makeMultiplierBuff(aura, statConfig.Stat, statConfig.Amount)
+			aura.AttachStatDependency(aura.Unit.NewDynamicMultiplyStat(statConfig.Stat, statConfig.Amount))
 		} else {
-			makeFlatStatBuff(aura, statConfig.Stat, statConfig.Amount)
+			aura.AttachStatBuff(statConfig.Stat, statConfig.Amount)
 		}
 	}
 }
@@ -79,7 +62,8 @@ func makeExclusiveMultiplierBuff(aura *Aura, stat stats.Stat, value float64, exc
 	})
 }
 
-func makeExclusiveFlatStatBuff(aura *Aura, stat stats.Stat, value float64, exclusiveCategory string) {
+// The aura adds the stat, and among the active auras of the category only the highest value counts.
+func MakeExclusiveFlatStatBuff(aura *Aura, stat stats.Stat, value float64, exclusiveCategory string) {
 	aura.NewExclusiveEffect(exclusiveCategory+stat.StatName()+"Add", false, ExclusiveEffect{
 		Priority: value,
 		OnGain: func(ee *ExclusiveEffect, sim *Simulation) {
@@ -96,7 +80,7 @@ func registerExlusiveEffects(aura *Aura, config []StatConfig, exclusiveCategory 
 		if statConfig.IsMultiplicative {
 			makeExclusiveMultiplierBuff(aura, statConfig.Stat, statConfig.Amount, exclusiveCategory)
 		} else {
-			makeExclusiveFlatStatBuff(aura, statConfig.Stat, statConfig.Amount, exclusiveCategory)
+			MakeExclusiveFlatStatBuff(aura, statConfig.Stat, statConfig.Amount, exclusiveCategory)
 		}
 	}
 }
@@ -445,7 +429,7 @@ func DivineSpiritAura(char *Character, improved bool) *Aura {
 	// The Spirit is exclusive with other flat Spirit buffs (Scroll of Spirit), so
 	// only the strongest source applies. The Imp. DS conversion is DS-only and stays
 	// tied to the aura itself.
-	makeExclusiveFlatStatBuff(aura, stats.Spirit, 50, StatBuffCategory)
+	MakeExclusiveFlatStatBuff(aura, stats.Spirit, 50, StatBuffCategory)
 	return aura
 }
 
@@ -474,11 +458,11 @@ func GiftOfTheWildAura(char *Character, improved bool) *Aura {
 	// dedicated resistance buffs (Shadow Protection, Frost/Nature Resistance
 	// Aura/Totem). Only the highest value applies per school.
 	resistMod := math.Floor(25 * mod)
-	makeExclusiveFlatStatBuff(aura, stats.ArcaneResistance, resistMod, ResistanceCategoryArcane)
-	makeExclusiveFlatStatBuff(aura, stats.FireResistance, resistMod, ResistanceCategoryFire)
-	makeExclusiveFlatStatBuff(aura, stats.FrostResistance, resistMod, ResistanceCategoryFrost)
-	makeExclusiveFlatStatBuff(aura, stats.NatureResistance, resistMod, ResistanceCategoryNature)
-	makeExclusiveFlatStatBuff(aura, stats.ShadowResistance, resistMod, ResistanceCategoryShadow)
+	MakeExclusiveFlatStatBuff(aura, stats.ArcaneResistance, resistMod, ResistanceCategoryArcane)
+	MakeExclusiveFlatStatBuff(aura, stats.FireResistance, resistMod, ResistanceCategoryFire)
+	MakeExclusiveFlatStatBuff(aura, stats.FrostResistance, resistMod, ResistanceCategoryFrost)
+	MakeExclusiveFlatStatBuff(aura, stats.NatureResistance, resistMod, ResistanceCategoryNature)
+	MakeExclusiveFlatStatBuff(aura, stats.ShadowResistance, resistMod, ResistanceCategoryShadow)
 	return aura
 }
 
@@ -681,9 +665,7 @@ func ApplyFixedShoutAura(char *Character, aura *Aura, category string) {
 		}
 
 		playerAura.ApplyOnGain(func(_ *Aura, _ *Simulation) {
-			pa := sim.GetConsumedPendingActionFromPool()
-			pa.NextActionAt = playerAura.ExpiresAt() + char.ReactionTime
-			pa.OnAction = func(sim *Simulation) {
+			sim.RunAt(playerAura.ExpiresAt()+char.ReactionTime, ActionPriorityGCD, func(sim *Simulation) {
 				aura.Activate(sim)
 
 				StartPeriodicAction(sim, PeriodicActionOptions{
@@ -693,8 +675,7 @@ func ApplyFixedShoutAura(char *Character, aura *Aura, category string) {
 						aura.Activate(sim)
 					},
 				})
-			}
-			sim.AddPendingAction(pa)
+			})
 		})
 	})
 
@@ -1561,9 +1542,7 @@ func BlessingOfSanctuaryAura(char *Character) *Aura {
 		Duration: time.Minute * 10,
 		Outcome:  OutcomeBlock,
 		Callback: CallbackOnSpellHitTaken,
-		Handler: func(sim *Simulation, spell *Spell, result *SpellResult) {
-			procSpell.Cast(sim, spell.Unit)
-		},
+		Handler:  CastAtAttacker(procSpell),
 	}).AttachAdditivePseudoStatBuff(&char.PseudoStats.BonusPhysicalDamageTaken, -80).
 		AttachAdditivePseudoStatBuff(&char.PseudoStats.BonusSpellDamageTaken, -80)
 }

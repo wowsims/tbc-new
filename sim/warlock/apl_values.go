@@ -20,6 +20,7 @@ func (warlock *Warlock) NewAPLValue(rot *core.APLRotation, config *proto.APLValu
 }
 
 type APLValueWarlockAssignedCurseIsActive struct {
+	core.APLBoolValue
 	core.DefaultAPLValueImpl
 	warlock *Warlock
 	target  core.UnitReference
@@ -39,10 +40,6 @@ func (warlock *Warlock) newValueWarlockAssignedCurseIsActive(rot *core.APLRotati
 	}
 }
 
-func (x *APLValueWarlockAssignedCurseIsActive) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeBool
-}
-
 func (x *APLValueWarlockAssignedCurseIsActive) GetBool(sim *core.Simulation) bool {
 	target := x.target.Get()
 	aura := target.GetAuraByID(x.spell.ActionID.WithTag(1))
@@ -58,6 +55,7 @@ func (x *APLValueWarlockAssignedCurseIsActive) String() string {
 }
 
 type APLValueWarlockIsAssignedCurse struct {
+	core.APLBoolValue
 	core.DefaultAPLValueImpl
 	warlock         *Warlock
 	isAssignedCurse bool
@@ -74,10 +72,6 @@ func (warlock *Warlock) newValueWarlockIsAssignedCurse(_ *core.APLRotation, conf
 		warlock:         warlock,
 		isAssignedCurse: isAssignedCurse,
 	}
-}
-
-func (x *APLValueWarlockIsAssignedCurse) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeBool
 }
 
 func (x *APLValueWarlockIsAssignedCurse) GetBool(sim *core.Simulation) bool {

@@ -44,10 +44,7 @@ func (shaman *Shaman) registerEarthShockSpell(shockTimer *core.Timer) {
 	config := shaman.newShockSpellConfig(earthShockRank, core.SpellSchoolNature, shockTimer)
 	config.ClassSpellMask = SpellMaskEarthShock
 	config.Flags |= core.SpellFlagBinary
-	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		baseDamage := earthShockRank.Direct.Damage(sim)
-		spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
-	}
+	config.ApplyEffects = shared.DealDamage(earthShockRank.Direct)
 
 	shaman.EarthShock = shaman.RegisterSpell(config)
 }
@@ -77,20 +74,7 @@ func (shaman *Shaman) registerFlameShockSpell(shockTimer *core.Timer) {
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
 
-		Dot: core.DotConfig{
-			Aura: core.Aura{
-				Label: "Flame Shock",
-			},
-			NumberOfTicks:    tick.NumberOfTicks,
-			TickLength:       tick.TickLength,
-			BonusCoefficient: tick.Coef,
-			OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.Snapshot(target, tick.Tick)
-			},
-			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
-			},
-		},
+		Dot: tick.DotConfig(core.Aura{Label: "Flame Shock"}),
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			spell.Dot(target).Apply(sim)
 		},
@@ -114,10 +98,7 @@ func (shaman *Shaman) registerFrostShockSpell(shockTimer *core.Timer) {
 	config.ClassSpellMask = SpellMaskFrostShock
 	config.Flags |= core.SpellFlagBinary
 	config.ThreatMultiplier *= 2
-	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		baseDamage := frostShockRank.Direct.Damage(sim)
-		spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
-	}
+	config.ApplyEffects = shared.DealDamage(frostShockRank.Direct)
 
 	shaman.FrostShock = shaman.RegisterSpell(config)
 }

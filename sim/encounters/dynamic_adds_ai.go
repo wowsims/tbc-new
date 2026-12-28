@@ -209,13 +209,7 @@ func (ai *DynamicAddsAI) Reset(sim *core.Simulation) {
 
 	if ai.spawnDelay > 0 {
 		ai.lifeStartAt = ai.spawnDelay
-		pa := sim.GetConsumedPendingActionFromPool()
-		pa.NextActionAt = ai.spawnDelay
-		pa.Priority = core.ActionPriorityDOT
-		pa.OnAction = func(sim *core.Simulation) {
-			ai.spawnAdds(sim)
-		}
-		sim.AddPendingAction(pa)
+		sim.RunAt(ai.spawnDelay, core.ActionPriorityDOT, ai.spawnAdds)
 	} else {
 		ai.spawnAdds(sim)
 	}
@@ -233,13 +227,7 @@ func (ai *DynamicAddsAI) spawnAdds(sim *core.Simulation) {
 	}
 
 	ai.lifeStartAt = sim.CurrentTime
-	pa := sim.GetConsumedPendingActionFromPool()
-	pa.NextActionAt = ai.lifeStartAt + ai.addLifetime
-	pa.Priority = core.ActionPriorityDOT
-	pa.OnAction = func(sim *core.Simulation) {
-		ai.despawnAdds(sim)
-	}
-	sim.AddPendingAction(pa)
+	sim.RunAt(ai.lifeStartAt+ai.addLifetime, core.ActionPriorityDOT, ai.despawnAdds)
 }
 
 func (ai *DynamicAddsAI) despawnAdds(sim *core.Simulation) {
@@ -256,13 +244,7 @@ func (ai *DynamicAddsAI) despawnAdds(sim *core.Simulation) {
 	// Only schedule next spawn if there is a respawn time
 	if ai.respawnTime > 0 {
 		ai.lifeStartAt = sim.CurrentTime + ai.respawnTime
-		pa := sim.GetConsumedPendingActionFromPool()
-		pa.NextActionAt = ai.lifeStartAt
-		pa.Priority = core.ActionPriorityDOT
-		pa.OnAction = func(sim *core.Simulation) {
-			ai.spawnAdds(sim)
-		}
-		sim.AddPendingAction(pa)
+		sim.RunAt(ai.lifeStartAt, core.ActionPriorityDOT, ai.spawnAdds)
 	} else {
 		ai.spawnAdds(sim)
 	}

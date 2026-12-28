@@ -9,6 +9,11 @@ import (
 type OnSnapshot func(sim *Simulation, target *Unit, dot *Dot)
 type OnTick func(sim *Simulation, target *Unit, dot *Dot)
 
+// The OnTick of a dot that deals what it snapshotted, with the ticks' own outcome.
+func DealSnapshotTick(sim *Simulation, target *Unit, dot *Dot) {
+	dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
+}
+
 type DotConfig struct {
 	// Optional, will default to the corresponding spell.
 	Spell *Spell
@@ -437,6 +442,18 @@ type DotArray []*Dot
 
 func (dots DotArray) Get(target *Unit) *Dot {
 	return dots[target.UnitIndex]
+}
+
+// Calls do for each target's dot in unit order, then for the area's.
+func (spell *Spell) eachDot(do func(dot *Dot)) {
+	for _, dot := range spell.dots {
+		if dot != nil {
+			do(dot)
+		}
+	}
+	if spell.aoeDot != nil {
+		do(spell.aoeDot)
+	}
 }
 
 func (spell *Spell) createDots(config DotConfig, isHot bool) {

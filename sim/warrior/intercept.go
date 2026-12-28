@@ -1,8 +1,6 @@
 package warrior
 
 import (
-	"time"
-
 	"github.com/wowsims/tbc/sim/core"
 )
 
@@ -15,23 +13,8 @@ func (war *Warrior) registerIntercept() {
 	var spell *core.Spell
 	var interceptTarget *core.Unit
 
-	aura := war.RegisterAura(core.Aura{
-		Label:    "Intercept",
-		ActionID: actionID,
-		Duration: 15 * time.Second,
-		OnGain: func(aura *core.Aura, sim *core.Simulation) {
-			war.MultiplyMovementSpeed(sim, 3.0)
-		},
-		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
-			war.MultiplyMovementSpeed(sim, 1.0/3.0)
-			spell.CalcAndDealDamage(sim, interceptTarget, 105, spell.OutcomeAlwaysHit)
-		},
-	})
-
-	war.RegisterMovementCallback(func(sim *core.Simulation, position float64, kind core.MovementUpdateType) {
-		if kind == core.MovementEnd && aura.IsActive() {
-			aura.Deactivate(sim)
-		}
+	aura := war.registerRushAura("Intercept", actionID).ApplyOnExpire(func(_ *core.Aura, sim *core.Simulation) {
+		spell.CalcAndDealDamage(sim, interceptTarget, 105, spell.OutcomeAlwaysHit)
 	})
 
 	spell = war.RegisterSpell(core.SpellConfig{
@@ -53,9 +36,7 @@ func (war *Warrior) registerIntercept() {
 			IgnoreHaste: true,
 		},
 
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return war.StanceMatches(BerserkerStance)
-		},
+		ExtraCastCondition: war.inStance(BerserkerStance),
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			interceptTarget = target

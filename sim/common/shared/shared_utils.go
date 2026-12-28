@@ -133,16 +133,12 @@ func NewProcStatBonusEffectWithDamageProc(config ProcStatBonusEffect, damage Dam
 			DamageMultiplierAdditive: 1,
 			ThreatMultiplier:         1,
 			BonusCoefficient:         damage.BonusCoefficient,
-			ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-				spell.CalcAndDealDamage(sim, target, sim.Roll(damage.MinDmg, damage.MaxDmg), GetOutcome(spell, damageOutcome(defenseType, damage.CannotCrit, damage.Outcome)))
-			},
+			ApplyEffects:             DealRoll(damage.MinDmg, damage.MaxDmg, damageOutcome(defenseType, damage.CannotCrit, damage.Outcome)),
 		})
 
 		return ExtraSpellInfo{
-			Spell: procSpell,
-			Trigger: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				procSpell.Cast(sim, result.Target)
-			},
+			Spell:   procSpell,
+			Trigger: core.CastAtTarget(procSpell),
 		}
 	})
 }
@@ -153,7 +149,7 @@ func factory_StatBonusEffect(config ProcStatBonusEffect, extraSpell func(agent c
 		return
 	}
 
-	source := config.effectSource()
+	source := newEffectSource(config.ItemID, config.EnchantID)
 
 	// Soft fail to allow for overrides for bad effects
 	if source.isAlreadyImplemented() {
@@ -729,28 +725,23 @@ func GetOutcome(spell *core.Spell, outcome OutcomeType) core.OutcomeApplier {
 	}
 }
 
+// The effects of a cast that deals one roll from min to max to its target.
+func DealRoll(min, max float64, outcome OutcomeType) core.ApplySpellResults {
+	return func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+		spell.CalcAndDealDamage(sim, target, sim.Roll(min, max), GetOutcome(spell, outcome))
+	}
+}
+
 func NewProcDamageEffect(config ProcDamageEffect) {
-	isEnchant := config.EnchantID != 0
+	source := newEffectSource(config.ItemID, config.EnchantID)
 
-	var effectFn func(id int32, effect core.ApplyEffect)
-	var effectID int32
-	var triggerActionID core.ActionID
-
-	if isEnchant {
-		effectID = config.EnchantID
-		effectFn = core.NewEnchantEffect
+	triggerActionID := source.actionID()
+	if source.isEnchant {
 		triggerActionID = core.ActionID{SpellID: config.SpellID}
-	} else {
-		effectID = config.ItemID
-		effectFn = core.NewItemEffect
-		triggerActionID = core.ActionID{ItemID: config.ItemID}
 	}
 
-	effectFn(effectID, func(agent core.Agent) {
+	source.registerEffect(func(agent core.Agent) {
 		character := agent.GetCharacter()
-
-		minDmg := config.MinDmg
-		maxDmg := config.MaxDmg
 
 		defenseType := damageDefenseType(config.DefenseType, config.School, config.IsMelee)
 
@@ -779,9 +770,7 @@ func NewProcDamageEffect(config ProcDamageEffect) {
 			ThreatMultiplier: 1,
 			BonusCoefficient: config.BonusCoefficient,
 
-			ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-				spell.CalcAndDealDamage(sim, target, sim.Roll(minDmg, maxDmg), GetOutcome(spell, damageOutcome(defenseType, config.CannotCrit, config.Outcome)))
-			},
+			ApplyEffects: DealRoll(config.MinDmg, config.MaxDmg, damageOutcome(defenseType, config.CannotCrit, config.Outcome)),
 		})
 
 		triggerConfig.TriggerImmediately = true
@@ -819,11 +808,7 @@ func NewProcDamageEffect(config ProcDamageEffect) {
 		}
 		triggerAura := character.MakeProcTriggerAura(triggerConfig)
 
-		if isEnchant {
-			character.ItemSwap.RegisterEnchantProc(effectID, triggerAura)
-		} else {
-			character.ItemSwap.RegisterProc(effectID, triggerAura)
-		}
+		source.registerProc(character, triggerAura, source.eligibleSlots(character))
 	})
 }
 
@@ -853,12 +838,12 @@ type effectSource struct {
 	isEnchant bool
 }
 
-func (config ProcStatBonusEffect) effectSource() effectSource {
-	if config.EnchantID != 0 {
-		return effectSource{id: config.EnchantID, isEnchant: true}
+func newEffectSource(itemID, enchantID int32) effectSource {
+	if enchantID != 0 {
+		return effectSource{id: enchantID, isEnchant: true}
 	}
 
-	return effectSource{id: config.ItemID}
+	return effectSource{id: itemID}
 }
 
 func (s effectSource) registerEffect(apply core.ApplyEffect) {

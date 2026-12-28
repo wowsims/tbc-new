@@ -29,15 +29,9 @@ func (warlock *Warlock) registerCurseOfElements() {
 
 		ThreatMultiplier: 1,
 
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			result := spell.CalcOutcome(sim, target, spell.OutcomeMagicHit)
-			if result.Landed() {
-				warlock.DeactivateOtherCurses(sim, spell, target)
-				warlock.CurseOfElementsAuras.Get(target).Activate(sim)
-			}
-
-			spell.DealOutcome(sim, result)
-		},
+		ApplyEffects: warlock.castCurse(func(sim *core.Simulation, target *core.Unit, _ *core.Spell) {
+			warlock.CurseOfElementsAuras.Get(target).Activate(sim)
+		}),
 
 		RelatedAuraArrays: warlock.CurseOfElementsAuras.ToMap(),
 	})

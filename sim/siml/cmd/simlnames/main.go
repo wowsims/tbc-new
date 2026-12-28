@@ -19,6 +19,7 @@ import (
 
 	"github.com/wowsims/tbc/sim/siml"
 	"github.com/wowsims/tbc/sim/siml/gen"
+	"github.com/wowsims/tbc/tools/modroot"
 )
 
 var (
@@ -37,7 +38,7 @@ func main() {
 }
 
 func run() error {
-	root, err := repositoryRoot()
+	root, err := modroot.Find()
 	if err != nil {
 		return err
 	}
@@ -153,22 +154,4 @@ func checkBase(root, rev string) error {
 	return fmt.Errorf("%d names of %s at %s mean something else now. A name keeps its meaning: take %s's entries back, "+
 		"or, to give a name another meaning on purpose, run simlnames -w -repin <name>, which adds its line to %s",
 		len(changed), gen.TablePath, rev, rev, gen.RecordPath)
-}
-
-// The directory that holds go.mod, from the working directory up.
-func repositoryRoot() (string, error) {
-	dir, err := os.Getwd()
-	if err != nil {
-		return "", err
-	}
-	for {
-		if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
-			return dir, nil
-		}
-		parent := filepath.Dir(dir)
-		if parent == dir {
-			return "", errors.New("no go.mod above the working directory")
-		}
-		dir = parent
-	}
 }

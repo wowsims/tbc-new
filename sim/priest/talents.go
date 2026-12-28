@@ -49,9 +49,7 @@ func (priest *Priest) applyPowerInfusion() {
 				NonEmpty: true,
 			},
 		},
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, _ *core.Spell) {
-			piAura.Activate(sim)
-		},
+		ApplyEffects: piAura.ActivateOnCast,
 	})
 
 	priest.AddMajorCooldown(core.MajorCooldown{
@@ -138,43 +136,24 @@ func (priest *Priest) applySurgeOfLight() {
 		return
 	}
 
-	// Dynamic mods activated by the aura
-	castTimeMod := priest.AddDynamicMod(core.SpellModConfig{
-		Kind:       core.SpellMod_CastTime_Pct,
-		FloatValue: -1.0, // -100% = instant cast
-		ClassMask:  PriestSpellSmite,
-	})
-	manaCostMod := priest.AddDynamicMod(core.SpellModConfig{
-		Kind:       core.SpellMod_PowerCost_Pct_Add,
-		FloatValue: -1.0, // -100% = free
-		ClassMask:  PriestSpellSmite,
-	})
-	critMod := priest.AddDynamicMod(core.SpellModConfig{
-		Kind:       core.SpellMod_BonusCrit_Percent,
-		FloatValue: -100.0, // unable to crit
-		ClassMask:  PriestSpellSmite,
-	})
-
 	solAura := priest.RegisterAura(core.Aura{
 		Label:    "Surge of Light",
 		ActionID: core.ActionID{SpellID: 33151},
 		Duration: 10 * time.Second,
-		OnGain: func(aura *core.Aura, sim *core.Simulation) {
-			castTimeMod.Activate()
-			manaCostMod.Activate()
-			critMod.Activate()
-		},
-		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
-			castTimeMod.Deactivate()
-			manaCostMod.Deactivate()
-			critMod.Deactivate()
-		},
 		// Consumed on next Smite cast
-		OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
-			if spell.Matches(PriestSpellSmite) {
-				aura.Deactivate(sim)
-			}
-		},
+		OnCastComplete: core.ConsumedByCast(PriestSpellSmite),
+	}).AttachSpellMod(core.SpellModConfig{
+		Kind:       core.SpellMod_CastTime_Pct,
+		FloatValue: -1.0, // -100% = instant cast
+		ClassMask:  PriestSpellSmite,
+	}).AttachSpellMod(core.SpellModConfig{
+		Kind:       core.SpellMod_PowerCost_Pct_Add,
+		FloatValue: -1.0, // -100% = free
+		ClassMask:  PriestSpellSmite,
+	}).AttachSpellMod(core.SpellModConfig{
+		Kind:       core.SpellMod_BonusCrit_Percent,
+		FloatValue: -100.0, // unable to crit
+		ClassMask:  PriestSpellSmite,
 	})
 
 	// 25% proc chance at rank 1, 50% at rank 2
@@ -186,9 +165,7 @@ func (priest *Priest) applySurgeOfLight() {
 		Outcome:         core.OutcomeCrit,
 		ProcChance:      procChance,
 		Callback:        core.CallbackOnSpellHitDealt,
-		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			solAura.Activate(sim)
-		},
+		Handler:         core.ActivateAura(solAura),
 	})
 }
 
@@ -243,38 +220,27 @@ func (priest *Priest) applyInnerFocus() {
 		return
 	}
 
-	critMod := priest.AddDynamicMod(core.SpellModConfig{
-		Kind:       core.SpellMod_BonusCrit_Percent,
-		FloatValue: 25.0,
-		ClassMask:  PriestSpellsAll,
-	})
-
-	var innerFocusSpell *core.Spell
 	priest.InnerFocusAura = priest.RegisterAura(core.Aura{
 		Label:    "Inner Focus",
 		ActionID: core.ActionID{SpellID: 14751},
 		Duration: time.Hour,
 		OnGain: func(aura *core.Aura, sim *core.Simulation) {
 			aura.Unit.PseudoStats.SpellCostPercentModifier -= 100
-			critMod.Activate()
 		},
 		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
 			aura.Unit.PseudoStats.SpellCostPercentModifier += 100
-			critMod.Deactivate()
-			innerFocusSpell.CD.Use(sim)
 		},
-		OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
-			if !spell.Matches(PriestSpellsAll) {
-				return
-			}
-			aura.Deactivate(sim)
-		},
+		OnCastComplete: core.ConsumedByCast(PriestSpellsAll),
+	}).AttachSpellMod(core.SpellModConfig{
+		Kind:       core.SpellMod_BonusCrit_Percent,
+		FloatValue: 25.0,
+		ClassMask:  PriestSpellsAll,
 	})
 
-	innerFocusSpell = priest.RegisterSpell(core.SpellConfig{
+	innerFocusSpell := priest.RegisterSpell(core.SpellConfig{
 		SpellID:        14751,
 		DefenseType:    core.DefenseTypeMagic,
-		Flags:          core.SpellFlagNoOnCastComplete | core.SpellFlagAPL,
+		Flags:          core.SpellFlagNoOnCastComplete | core.SpellFlagAPL | core.SpellFlagCooldownOnEvent,
 		ClassSpellMask: PriestSpellFlagNone,
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
@@ -285,12 +251,7 @@ func (priest *Priest) applyInnerFocus() {
 				Duration: time.Second * 180,
 			},
 		},
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return !priest.InnerFocusAura.IsActive()
-		},
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
-			priest.InnerFocusAura.Activate(sim)
-		},
+		ApplyEffects:    priest.InnerFocusAura.ActivateOnCast,
 		RelatedSelfBuff: priest.InnerFocusAura,
 	})
 
@@ -337,9 +298,7 @@ func (priest *Priest) applySpiritTap() {
 		Callback:           core.CallbackOnKill,
 		ProcChance:         float64(spellData.SpiritTap.ByRank(priest.Talents.SpiritTap).ProcChance) / 100,
 		TriggerImmediately: true,
-		Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
-			buff.Activate(sim)
-		},
+		Handler:            core.ActivateAura(buff),
 	})
 }
 
@@ -519,9 +478,7 @@ func (priest *Priest) applyShadowform() {
 				GCD: core.GCDDefault,
 			},
 		},
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
-			shadowformAura.Activate(sim)
-		},
+		ApplyEffects: shadowformAura.ActivateOnCast,
 	})
 }
 

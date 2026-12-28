@@ -1,6 +1,7 @@
 package mage
 
 import (
+	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
 )
 
@@ -39,10 +40,6 @@ func (mage *Mage) registerBlastWaveSpell() {
 			},
 		},
 
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			baseDamage := blastWaveRank.Direct.Damage(sim)
-			spell.CalcAndDealAoeDamage(sim, baseDamage, spell.OutcomeMagicHitAndCrit)
-			//The above returns a result slice if you want to implement the daze on the targets hit
-		},
+		ApplyEffects: shared.DealAreaDamage(blastWaveRank.Direct),
 	})
 }

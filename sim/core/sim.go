@@ -655,31 +655,23 @@ func (sim *Simulation) PrePull() {
 		sim.CurrentTime = sim.prepullActions[0].DoAt
 
 		for i, ppa := range sim.prepullActions {
-			sim.AddPendingAction(&PendingAction{
-				NextActionAt: ppa.DoAt,
-				Priority:     ActionPriorityPrePull + ActionPriority(len(sim.prepullActions)-i),
-				OnAction:     ppa.Action,
-			})
+			sim.RunAt(ppa.DoAt, ActionPriorityPrePull+ActionPriority(len(sim.prepullActions)-i), ppa.Action)
 		}
 	}
 
-	sim.AddPendingAction(&PendingAction{
-		NextActionAt: 0,
-		Priority:     ActionPriorityPrePull + ActionPriority(len(sim.prepullActions)+1),
-		OnAction: func(sim *Simulation) {
-			for _, unit := range sim.Environment.AllUnits {
-				if unit.enabled {
-					unit.onEncounterStart(sim)
-				}
+	sim.RunAt(0, ActionPriorityPrePull+ActionPriority(len(sim.prepullActions)+1), func(sim *Simulation) {
+		for _, unit := range sim.Environment.AllUnits {
+			if unit.enabled {
+				unit.onEncounterStart(sim)
 			}
+		}
 
-			for _, unit := range sim.Environment.AllUnits {
-				if unit.enabled {
-					unit.startPull(sim)
-				}
+		for _, unit := range sim.Environment.AllUnits {
+			if unit.enabled {
+				unit.startPull(sim)
 			}
-			sim.Encounter.moveRaidOffDisabledTargets(sim)
-		},
+		}
+		sim.Encounter.moveRaidOffDisabledTargets(sim)
 	})
 }
 
@@ -849,6 +841,15 @@ func (sim *Simulation) GetConsumedPendingActionFromPool() *PendingAction {
 	pa.CleanUp = nil
 	pa.cancelled = false
 	return pa
+}
+
+// Runs the action once at the time given. An action that has to be cancelled or moved later takes NewDelayedAction.
+func (sim *Simulation) RunAt(at time.Duration, priority ActionPriority, action func(*Simulation)) {
+	pa := sim.GetConsumedPendingActionFromPool()
+	pa.NextActionAt = at
+	pa.Priority = priority
+	pa.OnAction = action
+	sim.AddPendingAction(pa)
 }
 
 func (sim *Simulation) GetRemainingDuration() time.Duration {

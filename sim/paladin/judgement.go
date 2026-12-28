@@ -57,14 +57,9 @@ func (paladin *Paladin) registerJudgement() {
 				paladin.CurrentSeal.Deactivate(sim)
 			}
 
-			pa := sim.GetConsumedPendingActionFromPool()
-			pa.NextActionAt = sim.CurrentTime + spell.TimeToReady(sim) + core.SpellBatchWindow
-
-			pa.OnAction = func(sim *core.Simulation) {
+			sim.RunAt(sim.CurrentTime+spell.TimeToReady(sim)+core.SpellBatchWindow, core.ActionPriorityGCD, func(sim *core.Simulation) {
 				paladin.ReactToEvent(sim, false, false)
-			}
-
-			sim.AddPendingAction(pa)
+			})
 		},
 	})
 }

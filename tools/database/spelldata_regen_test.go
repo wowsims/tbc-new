@@ -80,18 +80,22 @@ type comparison struct {
 
 func (c comparison) ok() bool { return c.Generated == c.Derived }
 
-func TestGeneratedRankTablesMatchTheDatabase(t *testing.T) {
+func openTestDB(t *testing.T) *DBHelper {
+	t.Helper()
 	DatabasePath = "wowsims.db"
 	if _, err := os.Stat(DatabasePath); err != nil {
 		t.Skipf("no client database at %s - run `make db` from a local WoW install to enable this gate", DatabasePath)
 	}
-
 	helper, err := NewDBHelper()
 	if err != nil {
 		t.Fatalf("opening %s: %v", DatabasePath, err)
 	}
-	defer helper.Close()
-	db := helper.db
+	t.Cleanup(func() { helper.Close() })
+	return helper
+}
+
+func TestGeneratedRankTablesMatchTheDatabase(t *testing.T) {
+	db := openTestDB(t).db
 
 	var all []comparison
 	for _, fam := range rankFamilies {

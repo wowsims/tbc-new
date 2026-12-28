@@ -49,6 +49,9 @@ func LoadRows[T any](db *sql.DB, query string, scanFunc func(*sql.Rows) (T, erro
 		}
 		results = append(results, item)
 	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("rows error: %w", err)
+	}
 	return results, nil
 }
 

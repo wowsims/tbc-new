@@ -373,3 +373,9 @@ func GetCurrentProtoVersion() int32 {
 	optionValue := googleproto.GetExtension(options, proto.E_CurrentVersionNumber)
 	return optionValue.(int32)
 }
+
+// An empty message of the generated type M.
+func NewMessage[M googleproto.Message]() M {
+	var m M
+	return m.ProtoReflect().Type().New().Interface().(M)
+}

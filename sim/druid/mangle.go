@@ -15,6 +15,14 @@ func (druid *Druid) registerMangleAuras() {
 	druid.MangleAuras = druid.NewEnemyAuraArray(core.MangleAura)
 }
 
+// Mangle raises the damage of Shred and of the hits of Rake and Lacerate by 30%.
+func (druid *Druid) mangleMultiplier(target *core.Unit) float64 {
+	if druid.MangleAuras != nil && druid.MangleAuras.Get(target).IsActive() {
+		return 1.3
+	}
+	return 1
+}
+
 func (druid *Druid) registerMangleCatSpell() {
 	if !druid.Talents.Mangle {
 		return

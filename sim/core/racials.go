@@ -28,7 +28,7 @@ func applyRaceEffects(agent Agent) {
 		})
 
 		character.RegisterSpell(SpellConfig{
-			ActionID:    ActionID{SpellID: 28734},
+			SpellID:     28734,
 			SpellSchool: SpellSchoolArcane,
 			DefenseType: DefenseTypeMagic,
 			ProcMask:    ProcMaskEmpty,
@@ -195,14 +195,8 @@ func applyRaceEffects(agent Agent) {
 
 		actionID := ActionID{SpellID: 20594}
 
-		stoneFormAura := character.NewTemporaryStatsAuraWrapped("Stoneform", actionID, stats.Stats{}, time.Second*8, func(aura *Aura) {
-			aura.ApplyOnGain(func(aura *Aura, sim *Simulation) {
-				character.PseudoStats.ArmorMultiplier *= 1.1
-			})
-			aura.ApplyOnExpire(func(aura *Aura, sim *Simulation) {
-				character.PseudoStats.ArmorMultiplier /= 1.1
-			})
-		})
+		stoneFormAura := character.NewTemporaryStatsAura("Stoneform", actionID, stats.Stats{}, time.Second*8)
+		stoneFormAura.AttachMultiplicativePseudoStatBuff(&character.PseudoStats.ArmorMultiplier, 1.1)
 
 		spell := character.RegisterSpell(SpellConfig{
 			ActionID: actionID,
@@ -216,10 +210,7 @@ func applyRaceEffects(agent Agent) {
 					Duration: time.Minute * 3,
 				},
 			},
-			ApplyEffects: func(sim *Simulation, _ *Unit, _ *Spell) {
-				stoneFormAura.Activate(sim)
-			},
-
+			ApplyEffects:    stoneFormAura.ActivateOnCast,
 			RelatedSelfBuff: stoneFormAura.Aura,
 		})
 
@@ -394,9 +385,7 @@ func applyRaceEffects(agent Agent) {
 			berserkingSpellConfig := baseSpellConfig
 			berserkingSpellConfig.ActionID.Tag = tag
 			berserkingSpellConfig.RelatedSelfBuff = berserkingAura
-			berserkingSpellConfig.ApplyEffects = func(sim *Simulation, _ *Unit, _ *Spell) {
-				berserkingAura.Activate(sim)
-			}
+			berserkingSpellConfig.ApplyEffects = berserkingAura.ActivateOnCast
 			berserkingSpell := character.RegisterSpell(berserkingSpellConfig)
 
 			character.AddMajorCooldown(MajorCooldown{

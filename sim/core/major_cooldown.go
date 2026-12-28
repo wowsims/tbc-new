@@ -414,9 +414,7 @@ func RegisterTemporaryStatsOnUseCD(character *Character, auraLabel string, tempS
 	}
 
 	config.Flags |= SpellFlagNoOnCastComplete
-	config.ApplyEffects = func(sim *Simulation, _ *Unit, _ *Spell) {
-		aura.Activate(sim)
-	}
+	config.ApplyEffects = aura.ActivateOnCast
 
 	spell := character.RegisterSpell(config)
 	spell.RelatedSelfBuff = aura.Aura

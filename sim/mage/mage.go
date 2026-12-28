@@ -58,13 +58,6 @@ func RegisterMage() {
 		func(character *core.Character, options *proto.Player, _ *proto.Raid) core.Agent {
 			return NewMage(character, options)
 		},
-		func(player *proto.Player, spec any) {
-			playerSpec, ok := spec.(*proto.Player_Mage)
-			if !ok {
-				panic("Invalid spec value for Survival Hunter!")
-			}
-			player.Spec = playerSpec
-		},
 	)
 }
 
@@ -117,6 +110,28 @@ func (mage *Mage) registerSpells() {
 	mage.registerIcyVeinsSpell()
 	mage.registerColdSnapSpell()
 	mage.registerSummonWaterElementalSpell()
+}
+
+// Arcane Power, Presence of Mind and Icy Veins: a buff for the mage off the global cooldown, every 3 minutes.
+func (mage *Mage) registerSelfBuffCooldown(buff *core.Aura, classSpellMask int64, flags core.SpellFlag, baseManaPercent float64) *core.Spell {
+	return mage.RegisterSpell(core.SpellConfig{
+		ActionID:       buff.ActionID,
+		DefenseType:    core.DefenseTypeMagic,
+		Flags:          core.SpellFlagNoOnCastComplete | flags,
+		ClassSpellMask: classSpellMask,
+		ManaCost:       core.ManaCostOptions{BaseCostPercent: baseManaPercent},
+		Cast: core.CastConfig{
+			DefaultCast: core.Cast{
+				NonEmpty: true,
+			},
+			CD: core.Cooldown{
+				Timer:    mage.NewTimer(),
+				Duration: time.Second * 180,
+			},
+		},
+		ApplyEffects:    buff.ActivateOnCast,
+		RelatedSelfBuff: buff,
+	})
 }
 
 func (mage *Mage) Reset(sim *core.Simulation) {

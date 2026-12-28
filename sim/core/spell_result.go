@@ -626,10 +626,26 @@ func (spell *Spell) DealPeriodicDamage(sim *Simulation, result *SpellResult) {
 	spell.dealDamageInternal(sim, true, result)
 }
 
+// Deals the result once the spell's travel time has passed.
+func (spell *Spell) DealDamageAfterTravel(sim *Simulation, result *SpellResult) {
+	spell.WaitTravelTime(sim, func(sim *Simulation) {
+		spell.DealDamage(sim, result)
+	})
+}
+
 func (spell *Spell) CalcAndDealDamage(sim *Simulation, target *Unit, baseDamage float64, outcomeApplier OutcomeApplier) *SpellResult {
 	result := spell.CalcDamage(sim, target, baseDamage, outcomeApplier)
 	spell.DealDamage(sim, result)
 	return result
+}
+
+// Rolls a dot's application and puts the dot on the target where it lands, before the outcome is dealt.
+func (spell *Spell) CalcAndApplyDot(sim *Simulation, target *Unit, outcomeApplier OutcomeApplier) {
+	result := spell.CalcOutcome(sim, target, outcomeApplier)
+	if result.Landed() {
+		spell.Dot(target).Apply(sim)
+	}
+	spell.DealOutcome(sim, result)
 }
 
 type BaseDamageCalculator func(*Simulation, *Spell) float64
@@ -919,21 +935,16 @@ func (spell *Spell) WaitTravelTime(sim *Simulation, callback func(*Simulation)) 
 
 // RegisterTravelTimeCallback is used when there is a need for custom timing on NextActionAt otherwise use WaitTravelTime
 func (spell *Spell) RegisterTravelTimeCallback(sim *Simulation, travelTime time.Duration, callback func(*Simulation)) {
-	pa := sim.GetConsumedPendingActionFromPool()
-	pa.NextActionAt = sim.CurrentTime + travelTime
-
 	if spell.Unit.SpellsInFlight == nil {
 		spell.Unit.SpellsInFlight = make(map[*Spell]int32)
 	}
 
 	spell.Unit.SpellsInFlight[spell] += 1
 
-	pa.OnAction = func(sim *Simulation) {
+	sim.RunAt(sim.CurrentTime+travelTime, ActionPriorityGCD, func(sim *Simulation) {
 		spell.Unit.SpellsInFlight[spell] -= 1
 		callback(sim)
-	}
-
-	sim.AddPendingAction(pa)
+	})
 }
 
 // Returns the combined attacker modifiers.

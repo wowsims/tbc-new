@@ -2,7 +2,6 @@ package database
 
 import (
 	"maps"
-	"os"
 	"slices"
 	"testing"
 
@@ -89,16 +88,7 @@ func TestAddTierTokenDrops(t *testing.T) {
 
 // Skips when tools/database/wowsims.db is absent.
 func TestTierTokensBuyEveryTierPiece(t *testing.T) {
-	DatabasePath = "wowsims.db"
-	if _, err := os.Stat(DatabasePath); err != nil {
-		t.Skipf("no game files database at %s", DatabasePath)
-	}
-	helper, err := NewDBHelper()
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer helper.Close()
-	tokenPieces, err := LoadTierTokenPieces(helper)
+	tokenPieces, err := LoadTierTokenPieces(openTestDB(t))
 	if err != nil {
 		t.Fatal(err)
 	}

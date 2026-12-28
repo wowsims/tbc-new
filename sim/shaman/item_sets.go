@@ -55,14 +55,8 @@ var ItemSetCycloneRegalia = core.NewItemSet(core.ItemSet{
 				Label:    "Energized (Cyclone Regalia)",
 				ActionID: core.ActionID{SpellID: 37214},
 				Duration: time.Second * 15,
-				OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
-					// Has the Only Proc From Class Abilities flag
-					if spell.ClassSpellMask == 0 {
-						return
-					}
-
-					aura.Deactivate(sim)
-				},
+				// Has the Only Proc From Class Abilities flag
+				OnCastComplete: core.ConsumedByCast(-1),
 			}).AttachSpellMod(core.SpellModConfig{
 				Kind:     core.SpellMod_PowerCost_Flat,
 				IntValue: -270,
@@ -75,9 +69,7 @@ var ItemSetCycloneRegalia = core.NewItemSet(core.ItemSet{
 				Outcome:    core.OutcomeCrit,
 				ProcMask:   core.ProcMaskSpellDamage,
 				ProcChance: 0.11,
-				Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-					aura.Activate(sim)
-				},
+				Handler:    core.ActivateAura(aura),
 			})
 		},
 	},
@@ -157,14 +149,12 @@ var ItemSetSkyshatterRegalia = core.NewItemSet(core.ItemSet{
 				},
 			}))
 		},
-		4: func(agent core.Agent, setBonusAura *core.Aura) {
-			// Increases the damage dealt by your Lightning Bolt ability by 5%.
-			setBonusAura.AttachSpellMod(core.SpellModConfig{
-				Kind:       core.SpellMod_DamageDone_Flat,
-				FloatValue: 0.05,
-				ClassMask:  SpellMaskLightningBolt | SpellMaskLightningBoltOverload,
-			}).ExposeToAPL(38436)
-		},
+		// Increases the damage dealt by your Lightning Bolt ability by 5%.
+		4: core.SpellModSetBonus(38436, core.SpellModConfig{
+			Kind:       core.SpellMod_DamageDone_Flat,
+			FloatValue: 0.05,
+			ClassMask:  SpellMaskLightningBolt | SpellMaskLightningBoltOverload,
+		}),
 	},
 })
 
@@ -181,14 +171,12 @@ var ItemSetCycloneHarness = core.NewItemSet(core.ItemSet{
 			// Implemented in totems.go
 			agent.(ShamanAgent).GetShaman().T4Enh2P = setBonusAura
 		},
-		4: func(agent core.Agent, setBonusAura *core.Aura) {
-			// Your Stormstrike ability does an additional 30 damage per weapon.
-			setBonusAura.AttachSpellMod(core.SpellModConfig{
-				Kind:       core.SpellMod_BaseDamage_Flat,
-				FloatValue: 30.0,
-				ClassMask:  SpellMaskStormstrikeDamage,
-			}).ExposeToAPL(37224)
-		},
+		// Your Stormstrike ability does an additional 30 damage per weapon.
+		4: core.SpellModSetBonus(37224, core.SpellModConfig{
+			Kind:       core.SpellMod_BaseDamage_Flat,
+			FloatValue: 30.0,
+			ClassMask:  SpellMaskStormstrikeDamage,
+		}),
 	},
 })
 
@@ -212,14 +200,12 @@ var ItemSetSkyshatterHarness = core.NewItemSet(core.ItemSet{
 	ID:   682,
 	Name: "Skyshatter Harness",
 	Bonuses: map[int32]core.ApplySetBonus{
-		2: func(agent core.Agent, setBonusAura *core.Aura) {
-			// Your Earth Shock, Flame Shock, and Frost Shock abilities cost 10% less mana.
-			setBonusAura.AttachSpellMod(core.SpellModConfig{
-				Kind:       core.SpellMod_PowerCost_Pct_Add,
-				FloatValue: -0.1,
-				ClassMask:  SpellMaskShock,
-			}).ExposeToAPL(38429)
-		},
+		// Your Earth Shock, Flame Shock, and Frost Shock abilities cost 10% less mana.
+		2: core.SpellModSetBonus(38429, core.SpellModConfig{
+			Kind:       core.SpellMod_PowerCost_Pct_Add,
+			FloatValue: -0.1,
+			ClassMask:  SpellMaskShock,
+		}),
 		4: func(agent core.Agent, setBonusAura *core.Aura) {
 			// Whenever you use Stormstrike, you gain 70 attack power for 12 sec.
 			character := agent.GetCharacter()
@@ -229,9 +215,7 @@ var ItemSetSkyshatterHarness = core.NewItemSet(core.ItemSet{
 				Name:           "Skyshatter Harness 4pc",
 				Callback:       core.CallbackOnCastComplete,
 				ClassSpellMask: SpellMaskStormstrikeCast,
-				Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-					bonusPower.Activate(sim)
-				},
+				Handler:        core.ActivateAura(bonusPower.Aura),
 			})
 		},
 	},

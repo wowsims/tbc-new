@@ -168,6 +168,10 @@ func (druid *Druid) GetCharacter() *core.Character {
 	return &druid.Character
 }
 
+func (druid *Druid) GetDruid() *Druid {
+	return druid
+}
+
 func (druid *Druid) AddPartyBuffs(partyBuffs *proto.PartyBuffs) {
 	if druid.InForm(Cat|Bear) && druid.Talents.LeaderOfThePack {
 		partyBuffs.LeaderOfThePack = druid.PartyAura(partyBuffs.LeaderOfThePack)

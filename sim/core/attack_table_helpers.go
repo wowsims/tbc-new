@@ -137,19 +137,11 @@ func (unit *Unit) AddArmorIgnoreFactor(delta float64) {
 // Returns parent aura for chaining
 func (parentAura *Aura) AttachMobTypeBonusStats(source ActionID, bonus stats.Stats, mobTypes ...proto.MobType) *Aura {
 	parentAura.RegisterVersusStats(source, bonus, mobTypes)
-	parentAura.ApplyOnGain(func(aura *Aura, _ *Simulation) {
-		aura.Unit.AddMobTypeBonusStats(source, bonus, mobTypes...)
+	return parentAura.attachChange(func(unit *Unit) {
+		unit.AddMobTypeBonusStats(source, bonus, mobTypes...)
+	}, func(unit *Unit) {
+		unit.AddMobTypeBonusStats(source, bonus.Invert(), mobTypes...)
 	})
-
-	parentAura.ApplyOnExpire(func(aura *Aura, _ *Simulation) {
-		aura.Unit.AddMobTypeBonusStats(source, bonus.Invert(), mobTypes...)
-	})
-
-	if parentAura.IsActive() {
-		parentAura.Unit.AddMobTypeBonusStats(source, bonus, mobTypes...)
-	}
-
-	return parentAura
 }
 
 // A bonus taken back off can leave a rounding error, which counts as none.

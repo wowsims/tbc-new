@@ -15,13 +15,6 @@ func RegisterFeralCatDruid() {
 		func(character *core.Character, options *proto.Player, _ *proto.Raid) core.Agent {
 			return NewFeralCatDruid(character, options)
 		},
-		func(player *proto.Player, spec any) {
-			playerSpec, ok := spec.(*proto.Player_FeralCatDruid)
-			if !ok {
-				panic("Invalid spec value for Feral Druid!")
-			}
-			player.Spec = playerSpec
-		},
 	)
 }
 
@@ -63,10 +56,6 @@ type FeralDruid struct {
 	waitingForTick bool
 }
 
-func (cat *FeralDruid) GetDruid() *druid.Druid {
-	return cat.Druid
-}
-
 func (cat *FeralDruid) AddRaidBuffs(raidBuffs *proto.RaidBuffs) {
 }
 
@@ -88,10 +77,6 @@ func (cat *FeralDruid) AddPartyBuffs(partyBuffs *proto.PartyBuffs) {
 func (cat *FeralDruid) Initialize() {
 	cat.Druid.Initialize()
 	cat.RegisterFeralCatSpells()
-}
-
-func (cat *FeralDruid) ApplyTalents() {
-	cat.Druid.ApplyTalents()
 }
 
 // DrumsOfBattleActionID is the player's own Drums of Battle consumable. The
@@ -141,15 +126,11 @@ func (cat *FeralDruid) scheduleFixedMCD(sim *core.Simulation, mcd *core.MajorCoo
 		return
 	}
 
-	pa := sim.GetConsumedPendingActionFromPool()
-	pa.NextActionAt = fireAt
-	pa.OnAction = func(sim *core.Simulation) {
+	sim.RunAt(fireAt, core.ActionPriorityGCD, func(sim *core.Simulation) {
 		if mcd.IsReady(sim) {
 			mcd.TryActivate(sim, &cat.Character)
 		}
-	}
-
-	sim.AddPendingAction(pa)
+	})
 }
 
 // scheduleRecurringMCD fires the given MCD at fireAt, then re-arms itself so it

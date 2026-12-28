@@ -118,24 +118,16 @@ func (warlock *Warlock) registerAmplifyCurse() {
 	actionID := core.ActionID{SpellID: 18288}
 
 	warlock.AmplifyCurseAura = warlock.GetOrRegisterAura(core.Aura{
-		Label:    "Amplify Curse",
-		Tag:      "Affliction",
-		ActionID: actionID,
-		Duration: time.Second * 30,
-		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
-			// 18288 has Cooldown On Event: its cooldown starts when the aura ends.
-			warlock.AmplifyCurse.CD.Use(sim)
-		},
-		OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
-			if spell.Matches(WarlockSpellCurseOfAgony | WarlockSpellCurseOfDoom) {
-				warlock.AmplifyCurseAura.Deactivate(sim)
-			}
-		},
+		Label:          "Amplify Curse",
+		Tag:            "Affliction",
+		ActionID:       actionID,
+		Duration:       time.Second * 30,
+		OnCastComplete: core.ConsumedByCast(WarlockSpellCurseOfAgony | WarlockSpellCurseOfDoom),
 	})
 
 	warlock.AmplifyCurse = warlock.RegisterSpell(core.SpellConfig{
 		ActionID: actionID,
-		Flags:    core.SpellFlagAPL,
+		Flags:    core.SpellFlagAPL | core.SpellFlagCooldownOnEvent,
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
 				NonEmpty: true,
@@ -145,12 +137,8 @@ func (warlock *Warlock) registerAmplifyCurse() {
 				Duration: time.Minute * 3,
 			},
 		},
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return !warlock.AmplifyCurseAura.IsActive()
-		},
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
-			warlock.AmplifyCurseAura.Activate(sim)
-		},
+		ApplyEffects:    warlock.AmplifyCurseAura.ActivateOnCast,
+		RelatedSelfBuff: warlock.AmplifyCurseAura,
 	})
 
 	warlock.AddMajorCooldown(core.MajorCooldown{
@@ -200,9 +188,7 @@ func (warlock *Warlock) applyNightfall() {
 		ClassSpellMask: WarlockSpellCorruption | WarlockSpellDrainLife,
 		ProcChance:     spellData.Nightfall.ProcChanceAt(warlock.Talents.Nightfall),
 		Callback:       core.CallbackOnPeriodicDamageDealt,
-		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			warlock.NightfallProcAura.Activate(sim)
-		},
+		Handler:        core.ActivateAura(warlock.NightfallProcAura),
 	})
 }
 
@@ -229,9 +215,7 @@ func (warlock *Warlock) applyShadowEmbrace() {
 		Callback:       core.CallbackOnSpellHitDealt,
 		Outcome:        core.OutcomeLanded,
 		ClassSpellMask: WarlockShadowEmbraceSpells,
-		Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
-			warlock.ShadowEmbraceAura.Activate(sim)
-		},
+		Handler:        core.ActivateAura(warlock.ShadowEmbraceAura),
 	})
 
 }
@@ -391,70 +375,35 @@ func (warlock *Warlock) applyMasterDemonologist() {
 		return
 	}
 	points := float64(warlock.Talents.MasterDemonologist)
+	newAura := func(spellIDBefore int32, bonus stats.Stats) {
+		warlock.MasterDemonologistAura = warlock.NewTemporaryStatsAura("Master Demonologist",
+			core.ActionID{SpellID: spellIDBefore + warlock.Talents.MasterDemonologist}, bonus, core.NeverExpires).Aura
+	}
 
 	switch warlock.Options.Summon {
 
 	case proto.WarlockOptions_Imp:
-		warlock.MasterDemonologistAura = warlock.NewTemporaryStatsAura("Master Demonologist", core.ActionID{SpellID: (23825 + int32(points))}, stats.Stats{}, core.NeverExpires).Aura
+		newAura(23825, stats.Stats{})
 		warlock.MasterDemonologistAura.AttachMultiplicativePseudoStatBuff(&warlock.PseudoStats.ThreatMultiplier, 1.0-0.04*points)
-		for _, pet := range warlock.Pets {
-			if pet == &warlock.Imp.Pet {
-				pet.PseudoStats.ThreatMultiplier *= 1.0 - 0.04*points
-			}
-		}
+		warlock.Imp.PseudoStats.ThreatMultiplier *= 1.0 - 0.04*points
 	case proto.WarlockOptions_Succubus:
-		warlock.MasterDemonologistAura = warlock.NewTemporaryStatsAura("Master Demonologist", core.ActionID{SpellID: (23832 + int32(points))}, stats.Stats{}, core.NeverExpires).Aura
+		newAura(23832, stats.Stats{})
 		warlock.MasterDemonologistAura.AttachMultiplicativePseudoStatBuff(&warlock.PseudoStats.DamageDealtMultiplier, 1.0+0.02*points)
-		for _, pet := range warlock.Pets {
-			if pet == &warlock.Succubus.Pet {
-				pet.PseudoStats.DamageDealtMultiplier *= 1.0 + 0.02*points
-			}
-		}
+		warlock.Succubus.PseudoStats.DamageDealtMultiplier *= 1.0 + 0.02*points
 	case proto.WarlockOptions_Felguard:
 		resistsBonus := 0.10 * points * 70
-		warlock.MasterDemonologistAura = warlock.NewTemporaryStatsAura("Master Demonologist", core.ActionID{SpellID: (35701 + int32(points))}, stats.Stats{
-			stats.ArcaneResistance: resistsBonus,
-			stats.FireResistance:   resistsBonus,
-			stats.FrostResistance:  resistsBonus,
-			stats.NatureResistance: resistsBonus,
-			stats.ShadowResistance: resistsBonus,
-		}, core.NeverExpires).Aura
+		newAura(35701, allResistances(resistsBonus))
 		warlock.MasterDemonologistAura.AttachMultiplicativePseudoStatBuff(&warlock.PseudoStats.DamageDealtMultiplier, 1.0+0.01*points)
-
-		for _, pet := range warlock.Pets {
-			if pet == &warlock.Felguard.Pet {
-				pet.PseudoStats.DamageDealtMultiplier *= 1.0 + 0.01*points
-			}
-		}
+		warlock.Felguard.PseudoStats.DamageDealtMultiplier *= 1.0 + 0.01*points
 	case proto.WarlockOptions_Voidwalker:
-		warlock.MasterDemonologistAura = warlock.NewTemporaryStatsAura("Master Demonologist", core.ActionID{SpellID: (23840 + int32(points))}, stats.Stats{}, core.NeverExpires).Aura
+		newAura(23840, stats.Stats{})
 		warlock.MasterDemonologistAura.AttachMultiplicativePseudoStatBuff(&warlock.PseudoStats.SchoolDamageTakenMultiplier[stats.SchoolIndexPhysical], 1.0-0.02*points)
-		for _, pet := range warlock.Pets {
-			if pet == &warlock.Voidwalker.Pet {
-				pet.PseudoStats.SchoolDamageTakenMultiplier[stats.SchoolIndexPhysical] *= 1.0 - 0.02*points
-			}
-		}
+		warlock.Voidwalker.PseudoStats.SchoolDamageTakenMultiplier[stats.SchoolIndexPhysical] *= 1.0 - 0.02*points
 	case proto.WarlockOptions_Felhunter:
 		resistsBonus := 0.20 * points * 70
-		warlock.MasterDemonologistAura = warlock.NewTemporaryStatsAura("Master Demonologist", core.ActionID{SpellID: (23836 + int32(points))}, stats.Stats{}, core.NeverExpires).Aura
-		warlock.MasterDemonologistAura.AttachStatsBuff(stats.Stats{
-			stats.ArcaneResistance: resistsBonus,
-			stats.FireResistance:   resistsBonus,
-			stats.FrostResistance:  resistsBonus,
-			stats.NatureResistance: resistsBonus,
-			stats.ShadowResistance: resistsBonus,
-		})
-		for _, pet := range warlock.Pets {
-			if pet == &warlock.Felhunter.Pet {
-				pet.NewTemporaryStatsAura("Master Demonologist", core.ActionID{SpellID: (23836 + int32(points))}, stats.Stats{
-					stats.ArcaneResistance: resistsBonus,
-					stats.FireResistance:   resistsBonus,
-					stats.FrostResistance:  resistsBonus,
-					stats.NatureResistance: resistsBonus,
-					stats.ShadowResistance: resistsBonus,
-				}, core.NeverExpires)
-			}
-		}
+		newAura(23836, stats.Stats{})
+		warlock.MasterDemonologistAura.AttachStatsBuff(allResistances(resistsBonus))
+		warlock.Felhunter.NewTemporaryStatsAura("Master Demonologist", core.ActionID{SpellID: (23836 + int32(points))}, allResistances(resistsBonus), core.NeverExpires)
 	}
 
 }

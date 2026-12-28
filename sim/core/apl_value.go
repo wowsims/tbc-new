@@ -1,7 +1,6 @@
 package core
 
 import (
-	"reflect"
 	"time"
 
 	"github.com/wowsims/tbc/sim/core/proto"
@@ -27,12 +26,16 @@ type APLValue interface {
 
 	// Pretty-print string for debugging.
 	String() string
+
+	setUuid(*proto.UUID) // From DefaultAPLValueImpl, which every value embeds.
 }
 
 // Provides empty implementations for the GetX() value interface functions.
 type DefaultAPLValueImpl struct {
 	Uuid *proto.UUID
 }
+
+func (impl *DefaultAPLValueImpl) setUuid(uuid *proto.UUID) { impl.Uuid = uuid }
 
 func (impl DefaultAPLValueImpl) GetInnerValues() []APLValue { return nil }
 func (impl DefaultAPLValueImpl) Finalize(*APLRotation)      {}
@@ -52,6 +55,19 @@ func (impl DefaultAPLValueImpl) GetDuration(sim *Simulation) time.Duration {
 func (impl DefaultAPLValueImpl) GetString(sim *Simulation) string {
 	panic("Unimplemented GetString")
 }
+
+// Each gives the value that embeds it its Type. It comes first in the struct, as an empty last field adds padding.
+type (
+	APLBoolValue     struct{}
+	APLIntValue      struct{}
+	APLFloatValue    struct{}
+	APLDurationValue struct{}
+)
+
+func (APLBoolValue) Type() proto.APLValueType     { return proto.APLValueType_ValueTypeBool }
+func (APLIntValue) Type() proto.APLValueType      { return proto.APLValueType_ValueTypeInt }
+func (APLFloatValue) Type() proto.APLValueType    { return proto.APLValueType_ValueTypeFloat }
+func (APLDurationValue) Type() proto.APLValueType { return proto.APLValueType_ValueTypeDuration }
 
 func (rot *APLRotation) newAPLValue(config *proto.APLValue) APLValue {
 	return rot.newAPLValueWithContext(config, nil)
@@ -335,10 +351,7 @@ func (rot *APLRotation) newAPLValueWithContext(config *proto.APLValue, groupVari
 	}
 
 	if value != nil {
-		// The APLValue type doesn't embed APLValueDefaultImpl,
-		// but all of the concrete subtypes do (e.g. APLValueConst)
-		// Using reflection, we can set the field on the concrete type without casting.
-		reflect.ValueOf(value).Elem().FieldByName("Uuid").Set(reflect.ValueOf(config.Uuid))
+		value.setUuid(config.Uuid)
 	}
 
 	return value

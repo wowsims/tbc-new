@@ -127,9 +127,7 @@ var ItemSetBeastLordArmor = core.NewItemSet(core.ItemSet{
 				Callback:       core.CallbackOnCastComplete,
 				ClassSpellMask: HunterSpellKillCommand,
 
-				Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-					exploitedWeakness.Activate(sim)
-				},
+				Handler: core.ActivateAura(exploitedWeakness),
 			}).ExposeToAPL(37483)
 		},
 	},
@@ -141,13 +139,11 @@ var ItemSetDemonStalkerArmor = core.NewItemSet(core.ItemSet{
 	Bonuses: map[int32]core.ApplySetBonus{
 		2: func(agent core.Agent, setBonusAura *core.Aura) {
 		},
-		4: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.AttachSpellMod(core.SpellModConfig{
-				Kind:       core.SpellMod_PowerCost_Pct_Add,
-				ClassMask:  HunterSpellMultiShot,
-				FloatValue: -0.1,
-			}).ExposeToAPL(37485)
-		},
+		4: core.SpellModSetBonus(37485, core.SpellModConfig{
+			Kind:       core.SpellMod_PowerCost_Pct_Add,
+			ClassMask:  HunterSpellMultiShot,
+			FloatValue: -0.1,
+		}),
 	},
 })
 
@@ -174,13 +170,11 @@ var ItemSetRiftStalkerArmor = core.NewItemSet(core.ItemSet{
 				},
 			}).ExposeToAPL(37381)
 		},
-		4: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.AttachSpellMod(core.SpellModConfig{
-				Kind:       core.SpellMod_BonusCrit_Percent,
-				ClassMask:  HunterSpellSteadyShot,
-				FloatValue: 5,
-			}).ExposeToAPL(37505)
-		},
+		4: core.SpellModSetBonus(37505, core.SpellModConfig{
+			Kind:       core.SpellMod_BonusCrit_Percent,
+			ClassMask:  HunterSpellSteadyShot,
+			FloatValue: 5,
+		}),
 	},
 })
 
@@ -192,13 +186,11 @@ var ItemSetGronnstalkersArmor = core.NewItemSet(core.ItemSet{
 			hunter := agent.(HunterAgent).GetHunter()
 			hunter.GronnStalker2PcAura = setBonusAura.ExposeToAPL(38390)
 		},
-		4: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.AttachSpellMod(core.SpellModConfig{
-				Kind:       core.SpellMod_DamageDone_Flat,
-				ClassMask:  HunterSpellSteadyShot,
-				FloatValue: 0.1,
-			}).ExposeToAPL(38392)
-		},
+		4: core.SpellModSetBonus(38392, core.SpellModConfig{
+			Kind:       core.SpellMod_DamageDone_Flat,
+			ClassMask:  HunterSpellSteadyShot,
+			FloatValue: 0.1,
+		}),
 	},
 })
 
@@ -320,7 +312,6 @@ func init() {
 	const AshtongueTalismanOfSwiftnessItemID = 32487
 	core.NewItemEffect(AshtongueTalismanOfSwiftnessItemID, func(agent core.Agent) {
 		hunter := agent.(HunterAgent).GetHunter()
-		eligibleSlots := hunter.ItemSwap.EligibleSlotsForItem(AshtongueTalismanOfSwiftnessItemID)
 
 		statsAura := hunter.NewTemporaryStatsAura(
 			"Deadly Aim",
@@ -340,13 +331,10 @@ func init() {
 			Outcome:         core.OutcomeLanded,
 			ProcChance:      0.15,
 
-			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				statsAura.Activate(sim)
-			},
+			Handler: core.ActivateAura(statsAura.Aura),
 		})
 
-		hunter.AddStatProcBuff(AshtongueTalismanOfSwiftnessItemID, statsAura, false, eligibleSlots)
-		hunter.ItemSwap.RegisterProcWithSlots(AshtongueTalismanOfSwiftnessItemID, procAura, eligibleSlots)
+		hunter.AddItemStatProc(AshtongueTalismanOfSwiftnessItemID, statsAura, procAura)
 	})
 
 	// Talon of Al'ar
@@ -367,9 +355,7 @@ func init() {
 			ClassSpellMask:  HunterSpellArcaneShot,
 			Outcome:         core.OutcomeLanded,
 
-			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				hunter.TalonOfAlarAura.Activate(sim)
-			},
+			Handler: core.ActivateAura(hunter.TalonOfAlarAura),
 		})
 
 		hunter.ItemSwap.RegisterProc(TalonOfAlarItemID, procAura)

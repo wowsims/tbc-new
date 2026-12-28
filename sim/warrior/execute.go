@@ -65,9 +65,7 @@ func (war *Warrior) registerExecute() {
 			baseDamage := 925 + 21*extraRage
 			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialHitAndCrit)
 
-			if !result.Landed() {
-				spell.IssueRefund(sim)
-			}
+			spell.RefundOnMiss(sim, result)
 		},
 	})
 

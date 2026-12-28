@@ -3,6 +3,7 @@ package shaman
 import (
 	"time"
 
+	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/stats"
 )
@@ -82,8 +83,7 @@ func (shaman *Shaman) registerWaterShieldSpell() {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			shaman.LightningShieldAura.Deactivate(sim)
 			shaman.WaterShieldAura.Deactivate(sim) // A renewed shield asks for the set again.
-			shaman.WaterShieldAura.Activate(sim)
-			shaman.WaterShieldAura.SetStacks(sim, 3)
+			shaman.WaterShieldAura.ActivateAtMaxStacks(sim)
 		},
 		RelatedSelfBuff: shaman.WaterShieldAura,
 	})
@@ -105,10 +105,7 @@ func (shaman *Shaman) registerLightningShieldSpell() {
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
 		BonusCoefficient: lightningShieldRank.Direct.BonusCoefficient(),
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			baseDamage := lightningShieldRank.Direct.Damage(sim)
-			spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
-		},
+		ApplyEffects:     shared.DealDamage(lightningShieldRank.Direct),
 	})
 
 	shaman.LightningShieldAura = shaman.RegisterAura(core.Aura{
@@ -142,8 +139,7 @@ func (shaman *Shaman) registerLightningShieldSpell() {
 		},
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			shaman.WaterShieldAura.Deactivate(sim)
-			shaman.LightningShieldAura.Activate(sim)
-			shaman.LightningShieldAura.SetStacks(sim, 3)
+			shaman.LightningShieldAura.ActivateAtMaxStacks(sim)
 		},
 		RelatedSelfBuff: shaman.LightningShieldAura,
 	})

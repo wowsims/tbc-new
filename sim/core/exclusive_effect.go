@@ -244,13 +244,7 @@ func (categories ExclusiveCategoryArray) Get(target *Unit) *ExclusiveCategory {
 }
 
 func (caster *Unit) NewEnemyExclusiveCategoryArray(makeExclusiveCategory func(*Unit) *ExclusiveCategory) ExclusiveCategoryArray {
-	categories := make([]*ExclusiveCategory, len(caster.Env.AllUnits))
-	for _, target := range caster.Env.AllUnits {
-		if target.Type == EnemyUnit {
-			categories[target.UnitIndex] = makeExclusiveCategory(target)
-		}
-	}
-	return categories
+	return newUnitArray(caster, true, makeExclusiveCategory)
 }
 func (caster *Unit) GetEnemyExclusiveCategories(category string) ExclusiveCategoryArray {
 	return caster.NewEnemyExclusiveCategoryArray(func(target *Unit) *ExclusiveCategory {

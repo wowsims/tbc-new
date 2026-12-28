@@ -1,12 +1,15 @@
 package database
 
 import (
+	"bytes"
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"os"
 	"slices"
 	"strconv"
 	"strings"
+	"text/template"
 
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/tools/database/dbc"
@@ -249,4 +252,20 @@ func GetEffectStatString(itemEffect *proto.ItemEffect) string {
 	slices.Sort(statsString)
 
 	return strings.Join(statsString, " / ")
+}
+
+// Writes the template, filled with data, to the file at path.
+func writeTemplateFile(path, name, text string, data any) error {
+	tpl, err := template.New(name).Parse(text)
+	if err != nil {
+		return fmt.Errorf("parsing the template of %s: %w", path, err)
+	}
+	var buf bytes.Buffer
+	if err := tpl.Execute(&buf, data); err != nil {
+		return fmt.Errorf("executing the template of %s: %w", path, err)
+	}
+	if err := os.WriteFile(path, buf.Bytes(), 0644); err != nil {
+		return fmt.Errorf("writing %s: %w", path, err)
+	}
+	return nil
 }

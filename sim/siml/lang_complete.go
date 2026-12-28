@@ -296,12 +296,7 @@ func (b *completer) line(column0 bool) {
 
 // The action kinds in APLAction's declaration order.
 func (ix *schemaIndex) actionKindList() []*aplKind {
-	out := make([]*aplKind, 0, len(ix.actionKinds))
-	for _, k := range ix.actionKinds {
-		out = append(out, k)
-	}
-	slices.SortFunc(out, func(a, b *aplKind) int { return a.field.Index() - b.field.Index() })
-	return out
+	return slices.SortedFunc(maps.Values(ix.actionKinds), func(a, b *aplKind) int { return a.field.Index() - b.field.Index() })
 }
 
 func (b *completer) steps(when bool) {
@@ -784,7 +779,7 @@ func (b *completer) enchants(slot, itemName, before string) {
 	if itemName != "" {
 		item, found = b.catalogItem(itemName)
 	}
-	for _, name := range sortedKeys(b.d.names.Enchants) {
+	for _, name := range slices.Sorted(maps.Keys(b.d.names.Enchants)) {
 		entry := b.d.names.Enchants[name]
 		if v == nil || !slices.Contains(entry.Slots, proto.ItemSlot(v.Number)) {
 			continue

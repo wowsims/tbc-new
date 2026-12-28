@@ -73,6 +73,11 @@ func (rot *APLRotation) GetTargetUnit(ref *proto.UnitReference) UnitReference {
 	return rot.getUnit(ref, &proto.UnitReference{Type: proto.UnitReference_CurrentTarget})
 }
 
+// The character whose rotation it is. It panics for a unit that is no player or pet.
+func (rot *APLRotation) character() *Character {
+	return rot.unit.Env.Raid.GetPlayerFromUnit(rot.unit).GetCharacter()
+}
+
 type AuraReference struct {
 	fixedAura *Aura
 
@@ -191,8 +196,7 @@ func (rot *APLRotation) GetAPLICDAura(sourceUnit UnitReference, auraId *proto.Ac
 }
 
 func (rot *APLRotation) GetAPLItemProcAuras(statTypesToMatch []stats.Stat, minIcd time.Duration, warnIfNoneFound bool, uuid *proto.UUID) []*StatBuffAura {
-	unit := rot.unit
-	character := unit.Env.Raid.GetPlayerFromUnit(unit).GetCharacter()
+	character := rot.character()
 	matchingAuras := character.GetMatchingItemProcAuras(statTypesToMatch, minIcd)
 
 	if (len(matchingAuras) == 0) && warnIfNoneFound {

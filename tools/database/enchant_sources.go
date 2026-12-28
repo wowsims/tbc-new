@@ -1,6 +1,7 @@
 package database
 
 import (
+	"database/sql"
 	"fmt"
 	"slices"
 
@@ -89,21 +90,19 @@ func atlasLootSourcesBeside(existing, atlasLoot []*proto.UIItemSource) []*proto.
 
 // The item level of every item an enchant spell is on.
 func LoadEnchantItemLevels(dbHelper *DBHelper) (map[int32]int32, error) {
-	rows, err := dbHelper.db.Query(`
+	levels := map[int32]int32{}
+	if err := eachRow(dbHelper.db, `
 		SELECT DISTINCT isp.ID, isp.ItemLevel FROM ItemSparse isp
 			JOIN ItemEffect ie ON ie.ParentItemID = isp.ID
-			JOIN SpellEffect se ON se.SpellID = ie.SpellID AND se.Effect = 53`)
-	if err != nil {
-		return nil, fmt.Errorf("querying enchant item levels: %w", err)
-	}
-	defer rows.Close()
-	levels := map[int32]int32{}
-	for rows.Next() {
+			JOIN SpellEffect se ON se.SpellID = ie.SpellID AND se.Effect = 53`, func(rows *sql.Rows) error {
 		var id, level int32
 		if err := rows.Scan(&id, &level); err != nil {
-			return nil, fmt.Errorf("scanning enchant item levels: %w", err)
+			return err
 		}
 		levels[id] = level
+		return nil
+	}); err != nil {
+		return nil, fmt.Errorf("reading enchant item levels: %w", err)
 	}
-	return levels, rows.Err()
+	return levels, nil
 }

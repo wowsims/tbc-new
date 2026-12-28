@@ -9,6 +9,12 @@ import (
 func (hunter *Hunter) registerRapidFireCD() {
 	actionID := core.ActionID{SpellID: 3045}
 
+	aura := hunter.RegisterAura(core.Aura{
+		Label:    "Rapid Fire",
+		ActionID: actionID,
+		Duration: time.Second * 15,
+	}).AttachMultiplyRangedHaste(1.4)
+
 	hunter.RapidFire = hunter.RegisterSpell(core.SpellConfig{
 		ActionID:       actionID,
 		SpellSchool:    core.SpellSchoolArcane,
@@ -32,15 +38,8 @@ func (hunter *Hunter) registerRapidFireCD() {
 			return hunter.GCD.IsReady(sim) && !hunter.RapidFire.RelatedSelfBuff.IsActive()
 		},
 
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			spell.RelatedSelfBuff.Activate(sim)
-		},
-
-		RelatedSelfBuff: hunter.RegisterAura(core.Aura{
-			Label:    "Rapid Fire",
-			ActionID: actionID,
-			Duration: time.Second * 15,
-		}).AttachMultiplyRangedHaste(1.4),
+		ApplyEffects:    aura.ActivateOnCast,
+		RelatedSelfBuff: aura,
 	})
 
 	hunter.AddMajorCooldown(core.MajorCooldown{

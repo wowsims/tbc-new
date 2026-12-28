@@ -19,6 +19,7 @@ import (
 
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/spelldata"
+	"github.com/wowsims/tbc/tools/modroot"
 )
 
 // What -expr answers: a row, an effect of it, or a value read off one.
@@ -839,7 +840,7 @@ func methodDoc(owner, method string) string {
 }
 
 func scanMethodDocs() {
-	root, err := moduleRoot()
+	root, err := modroot.Find()
 	if err != nil {
 		return
 	}

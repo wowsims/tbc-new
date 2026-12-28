@@ -34,6 +34,27 @@ type OnTargetDeath func(aura *Aura, sim *Simulation, target *Unit)
 
 const Inactive = -1
 
+// The lists a unit keeps of its active auras: those that can expire, then one per callback.
+type auraList uint8
+
+const (
+	auraListExpiring auraList = iota
+	auraListApplyEffects
+	auraListCastComplete
+	auraListSpellHitDealt
+	auraListSpellHitTaken
+	auraListPeriodicDamageDealt
+	auraListPeriodicDamageTaken
+	auraListHealDealt
+	auraListHealTaken
+	auraListPeriodicHealDealt
+	auraListPeriodicHealTaken
+	auraListEncounterStart
+	auraListTargetDies
+	auraListKill
+	numAuraLists
+)
+
 // Aura lifecycle:
 //
 // myAura := unit.RegisterAura(myAuraConfig)
@@ -68,21 +89,8 @@ type Aura struct {
 	// The unit this aura is attached to.
 	Unit *Unit
 
-	active                     bool
-	activeIndex                int32 // Position of this aura's index in the activeAuras array.
-	onApplyEffectsIndex        int32 // Position of this aura's index in the onApplyEffectsAuras array.
-	onCastCompleteIndex        int32 // Position of this aura's index in the onCastCompleteAuras array.
-	onSpellHitDealtIndex       int32 // Position of this aura's index in the onSpellHitAuras array.
-	onSpellHitTakenIndex       int32 // Position of this aura's index in the onSpellHitAuras array.
-	onPeriodicDamageDealtIndex int32 // Position of this aura's index in the onPeriodicDamageAuras array.
-	onPeriodicDamageTakenIndex int32 // Position of this aura's index in the onPeriodicDamageAuras array.
-	onHealDealtIndex           int32 // Position of this aura's index in the onHealAuras array.
-	onHealTakenIndex           int32 // Position of this aura's index in the onHealAuras array.
-	onPeriodicHealDealtIndex   int32 // Position of this aura's index in the onPeriodicHealAuras array.
-	onPeriodicHealTakenIndex   int32 // Position of this aura's index in the onPeriodicHealAuras array.
-	onEncounterStartIndex      int32 // Position of this aura's index in the onEncounterStartAuras array.
-	onTargetDiesIndex          int32 // Position of this aura's index in the onTargetDiesAuras array.
-	onKillIndex                int32 // Position of this aura's index in the onKillAuras array.
+	active    bool
+	listIndex [numAuraLists]int32 // The aura's position in each of the unit's lists, Inactive where it is not on it.
 
 	// The number of stacks, or charges, of this aura. If this aura doesn't care
 	// about charges, is just 0.
@@ -281,42 +289,31 @@ func (aura *Aura) ExpiresAt() time.Duration {
 	return aura.expires
 }
 
+// Both handlers in turn, or the added one alone where there is none yet.
+func chainHandlers(current, added func(*Aura, *Simulation)) func(*Aura, *Simulation) {
+	if current == nil {
+		return added
+	}
+	return func(aura *Aura, sim *Simulation) {
+		current(aura, sim)
+		added(aura, sim)
+	}
+}
+
 // Adds a handler to be called OnInit, in addition to any current handlers.
 // We then return the Aura for chaining
 func (aura *Aura) ApplyOnInit(newOnInit OnInit) *Aura {
-	if aura == nil {
-		return nil
+	if aura != nil {
+		aura.OnInit = chainHandlers(aura.OnInit, newOnInit)
 	}
-
-	oldOnInit := aura.OnInit
-	if oldOnInit == nil {
-		aura.OnInit = newOnInit
-	} else {
-		aura.OnInit = func(aura *Aura, sim *Simulation) {
-			oldOnInit(aura, sim)
-			newOnInit(aura, sim)
-		}
-	}
-
 	return aura
 }
 
 // Adds a handler to be called OnGain, in addition to any current handlers.
 func (aura *Aura) ApplyOnGain(newOnGain OnGain) *Aura {
-	if aura == nil {
-		return nil
+	if aura != nil {
+		aura.OnGain = chainHandlers(aura.OnGain, newOnGain)
 	}
-
-	oldOnGain := aura.OnGain
-	if oldOnGain == nil {
-		aura.OnGain = newOnGain
-	} else {
-		aura.OnGain = func(aura *Aura, sim *Simulation) {
-			oldOnGain(aura, sim)
-			newOnGain(aura, sim)
-		}
-	}
-
 	return aura
 }
 
@@ -340,39 +337,17 @@ func (aura *Aura) AttachDependentAura(sibling *Aura) *Aura {
 
 // Adds a handler to be called OnExpire, in addition to any current handlers.
 func (aura *Aura) ApplyOnExpire(newOnExpire OnExpire) *Aura {
-	if aura == nil {
-		return nil
+	if aura != nil {
+		aura.OnExpire = chainHandlers(aura.OnExpire, newOnExpire)
 	}
-
-	oldOnExpire := aura.OnExpire
-	if oldOnExpire == nil {
-		aura.OnExpire = newOnExpire
-	} else {
-		aura.OnExpire = func(aura *Aura, sim *Simulation) {
-			oldOnExpire(aura, sim)
-			newOnExpire(aura, sim)
-		}
-	}
-
 	return aura
 }
 
 // Adds a handler to be called OnReset, in addition to any current handlers.
 func (aura *Aura) ApplyOnReset(newOnReset OnReset) *Aura {
-	if aura == nil {
-		return nil
+	if aura != nil {
+		aura.OnReset = chainHandlers(aura.OnReset, newOnReset)
 	}
-
-	oldOnReset := aura.OnReset
-	if oldOnReset == nil {
-		aura.OnReset = newOnReset
-	} else {
-		aura.OnReset = func(aura *Aura, sim *Simulation) {
-			oldOnReset(aura, sim)
-			newOnReset(aura, sim)
-		}
-	}
-
 	return aura
 }
 
@@ -397,18 +372,8 @@ func (aura *Aura) ApplyOnStacksChange(newOnStacksChange OnStacksChange) *Aura {
 }
 
 func (aura *Aura) ApplyOnEncounterStart(newOnEncounterStart OnEncounterStart) *Aura {
-	if aura == nil {
-		return nil
-	}
-
-	oldOnEncounterStart := aura.OnEncounterStart
-	if oldOnEncounterStart == nil {
-		aura.OnEncounterStart = newOnEncounterStart
-	} else {
-		aura.OnEncounterStart = func(aura *Aura, sim *Simulation) {
-			oldOnEncounterStart(aura, sim)
-			newOnEncounterStart(aura, sim)
-		}
+	if aura != nil {
+		aura.OnEncounterStart = chainHandlers(aura.OnEncounterStart, newOnEncounterStart)
 	}
 	return aura
 }
@@ -432,26 +397,11 @@ type auraTracker struct {
 
 	aurasByTag map[string][]*Aura
 
-	// IDs of Auras that may expire and are currently active, in no particular order.
-	activeAuras []*Aura
+	// The active auras on each list, in no particular order.
+	activeLists [numAuraLists][]*Aura
 
 	// caches the minimum expires time of all active auras; might be stale (too low) after Deactivate().
 	minExpires time.Duration
-
-	// Auras that have a non-nil XXX function set and are currently active.
-	onApplyEffectsAuras        []*Aura
-	onCastCompleteAuras        []*Aura
-	onSpellHitDealtAuras       []*Aura
-	onSpellHitTakenAuras       []*Aura
-	onPeriodicDamageDealtAuras []*Aura
-	onPeriodicDamageTakenAuras []*Aura
-	onHealDealtAuras           []*Aura
-	onHealTakenAuras           []*Aura
-	onPeriodicHealDealtAuras   []*Aura
-	onPeriodicHealTakenAuras   []*Aura
-	onEncounterStartAuras      []*Aura
-	onTargetDiesAuras          []*Aura
-	onKillAuras                []*Aura
 
 	dispatchBuffers [][]*Aura // One copy of a callback list per event being handled, nested events included.
 	dispatchDepth   int
@@ -502,9 +452,7 @@ func (at *auraTracker) HasActiveAura(label string) bool {
 }
 
 func (at *auraTracker) registerAura(unit *Unit, aura Aura) *Aura {
-	if unit.Env != nil && unit.Env.IsFinalized() {
-		panic("Tried to add new aura in a finalized environment!")
-	}
+	unit.refuseOnceFinalized("Tried to add new aura in a finalized environment!")
 	if unit == nil {
 		panic("Aura unit is required!")
 	}
@@ -526,20 +474,9 @@ func (at *auraTracker) registerAura(unit *Unit, aura Aura) *Aura {
 		newAura.Source = unit.currentSource()
 	}
 	newAura.metrics.ID = aura.ActionID
-	newAura.activeIndex = Inactive
-	newAura.onApplyEffectsIndex = Inactive
-	newAura.onCastCompleteIndex = Inactive
-	newAura.onSpellHitDealtIndex = Inactive
-	newAura.onSpellHitTakenIndex = Inactive
-	newAura.onPeriodicDamageDealtIndex = Inactive
-	newAura.onPeriodicDamageTakenIndex = Inactive
-	newAura.onHealDealtIndex = Inactive
-	newAura.onHealTakenIndex = Inactive
-	newAura.onPeriodicHealDealtIndex = Inactive
-	newAura.onPeriodicHealTakenIndex = Inactive
-	newAura.onEncounterStartIndex = Inactive
-	newAura.onTargetDiesIndex = Inactive
-	newAura.onKillIndex = Inactive
+	for list := range newAura.listIndex {
+		newAura.listIndex[list] = Inactive
+	}
 
 	at.auras = append(at.auras, newAura)
 	if newAura.Tag != "" {
@@ -623,20 +560,9 @@ func (at *auraTracker) RegisterResetEffect(resetEffect ResetEffect) {
 }
 
 func (at *auraTracker) reset(sim *Simulation) {
-	at.activeAuras = at.activeAuras[:0]
-	at.onApplyEffectsAuras = at.onApplyEffectsAuras[:0]
-	at.onCastCompleteAuras = at.onCastCompleteAuras[:0]
-	at.onSpellHitDealtAuras = at.onSpellHitDealtAuras[:0]
-	at.onSpellHitTakenAuras = at.onSpellHitTakenAuras[:0]
-	at.onPeriodicDamageDealtAuras = at.onPeriodicDamageDealtAuras[:0]
-	at.onPeriodicDamageTakenAuras = at.onPeriodicDamageTakenAuras[:0]
-	at.onHealDealtAuras = at.onHealDealtAuras[:0]
-	at.onHealTakenAuras = at.onHealTakenAuras[:0]
-	at.onPeriodicHealDealtAuras = at.onPeriodicHealDealtAuras[:0]
-	at.onPeriodicHealTakenAuras = at.onPeriodicHealTakenAuras[:0]
-	at.onEncounterStartAuras = at.onEncounterStartAuras[:0]
-	at.onTargetDiesAuras = at.onTargetDiesAuras[:0]
-	at.onKillAuras = at.onKillAuras[:0]
+	for list := range at.activeLists {
+		at.activeLists[list] = at.activeLists[list][:0]
+	}
 
 	for _, resetEffect := range at.resetEffects {
 		resetEffect(sim)
@@ -660,10 +586,10 @@ func (at *auraTracker) tryAdvance(sim *Simulation) time.Duration {
 func (at *auraTracker) advance(sim *Simulation) time.Duration {
 restart:
 	at.minExpires = NeverExpires
-	for _, aura := range at.activeAuras {
+	for _, aura := range at.activeLists[auraListExpiring] {
 		if aura.expires <= sim.CurrentTime {
 			aura.Deactivate(sim)
-			goto restart // activeAuras have changed
+			goto restart // the list has changed
 		}
 		at.minExpires = min(at.minExpires, aura.expires)
 	}
@@ -672,7 +598,7 @@ restart:
 
 func (at *auraTracker) expireAll(sim *Simulation) {
 restart:
-	for _, aura := range at.activeAuras {
+	for _, aura := range at.activeLists[auraListExpiring] {
 		aura.Deactivate(sim)
 		goto restart
 	}
@@ -738,73 +664,59 @@ func (aura *Aura) Activate(sim *Simulation) {
 	aura.Refresh(sim)
 
 	if aura.Duration != NeverExpires {
-		aura.activeIndex = int32(len(aura.Unit.activeAuras))
-		aura.Unit.activeAuras = append(aura.Unit.activeAuras, aura)
+		aura.joinList(auraListExpiring)
 	}
 
 	if aura.OnApplyEffects != nil {
-		aura.onApplyEffectsIndex = int32(len(aura.Unit.onApplyEffectsAuras))
-		aura.Unit.onApplyEffectsAuras = append(aura.Unit.onApplyEffectsAuras, aura)
+		aura.joinList(auraListApplyEffects)
 	}
 
 	if aura.OnCastComplete != nil {
-		aura.onCastCompleteIndex = int32(len(aura.Unit.onCastCompleteAuras))
-		aura.Unit.onCastCompleteAuras = append(aura.Unit.onCastCompleteAuras, aura)
+		aura.joinList(auraListCastComplete)
 	}
 
 	if aura.OnSpellHitDealt != nil {
-		aura.onSpellHitDealtIndex = int32(len(aura.Unit.onSpellHitDealtAuras))
-		aura.Unit.onSpellHitDealtAuras = append(aura.Unit.onSpellHitDealtAuras, aura)
+		aura.joinList(auraListSpellHitDealt)
 	}
 
 	if aura.OnSpellHitTaken != nil {
-		aura.onSpellHitTakenIndex = int32(len(aura.Unit.onSpellHitTakenAuras))
-		aura.Unit.onSpellHitTakenAuras = append(aura.Unit.onSpellHitTakenAuras, aura)
+		aura.joinList(auraListSpellHitTaken)
 	}
 
 	if aura.OnPeriodicDamageDealt != nil {
-		aura.onPeriodicDamageDealtIndex = int32(len(aura.Unit.onPeriodicDamageDealtAuras))
-		aura.Unit.onPeriodicDamageDealtAuras = append(aura.Unit.onPeriodicDamageDealtAuras, aura)
+		aura.joinList(auraListPeriodicDamageDealt)
 	}
 
 	if aura.OnPeriodicDamageTaken != nil {
-		aura.onPeriodicDamageTakenIndex = int32(len(aura.Unit.onPeriodicDamageTakenAuras))
-		aura.Unit.onPeriodicDamageTakenAuras = append(aura.Unit.onPeriodicDamageTakenAuras, aura)
+		aura.joinList(auraListPeriodicDamageTaken)
 	}
 
 	if aura.OnHealDealt != nil {
-		aura.onHealDealtIndex = int32(len(aura.Unit.onHealDealtAuras))
-		aura.Unit.onHealDealtAuras = append(aura.Unit.onHealDealtAuras, aura)
+		aura.joinList(auraListHealDealt)
 	}
 
 	if aura.OnHealTaken != nil {
-		aura.onHealTakenIndex = int32(len(aura.Unit.onHealTakenAuras))
-		aura.Unit.onHealTakenAuras = append(aura.Unit.onHealTakenAuras, aura)
+		aura.joinList(auraListHealTaken)
 	}
 
 	if aura.OnPeriodicHealDealt != nil {
-		aura.onPeriodicHealDealtIndex = int32(len(aura.Unit.onPeriodicHealDealtAuras))
-		aura.Unit.onPeriodicHealDealtAuras = append(aura.Unit.onPeriodicHealDealtAuras, aura)
+		aura.joinList(auraListPeriodicHealDealt)
 	}
 
 	if aura.OnPeriodicHealTaken != nil {
-		aura.onPeriodicHealTakenIndex = int32(len(aura.Unit.onPeriodicHealTakenAuras))
-		aura.Unit.onPeriodicHealTakenAuras = append(aura.Unit.onPeriodicHealTakenAuras, aura)
+		aura.joinList(auraListPeriodicHealTaken)
 	}
 
 	if aura.OnEncounterStart != nil {
-		aura.onEncounterStartIndex = int32(len(aura.Unit.onEncounterStartAuras))
-		aura.Unit.onEncounterStartAuras = append(aura.Unit.onEncounterStartAuras, aura)
+		aura.joinList(auraListEncounterStart)
 	}
 
 	if aura.OnTargetDies != nil {
-		aura.onTargetDiesIndex = int32(len(aura.Unit.onTargetDiesAuras))
-		aura.Unit.onTargetDiesAuras = append(aura.Unit.onTargetDiesAuras, aura)
+		aura.joinList(auraListTargetDies)
 	}
 
 	if aura.OnKill != nil {
-		aura.onKillIndex = int32(len(aura.Unit.onKillAuras))
-		aura.Unit.onKillAuras = append(aura.Unit.onKillAuras, aura)
+		aura.joinList(auraListKill)
 	}
 
 	if sim.Log != nil && !aura.ActionID.IsEmptyAction() {
@@ -841,131 +753,7 @@ func (aura *Aura) Deactivate(sim *Simulation) {
 
 	aura.expires = 0
 	aura.fadeTime = sim.CurrentTime
-	if aura.activeIndex != Inactive {
-		removeActiveIndex := aura.activeIndex
-		aura.Unit.activeAuras = removeBySwappingToBack(aura.Unit.activeAuras, removeActiveIndex)
-		if removeActiveIndex < int32(len(aura.Unit.activeAuras)) {
-			aura.Unit.activeAuras[removeActiveIndex].activeIndex = removeActiveIndex
-		}
-		aura.activeIndex = Inactive
-	}
-
-	if aura.onApplyEffectsIndex != Inactive {
-		removeOnApplyEffectsIndex := aura.onApplyEffectsIndex
-		aura.Unit.onApplyEffectsAuras = removeBySwappingToBack(aura.Unit.onApplyEffectsAuras, removeOnApplyEffectsIndex)
-		if removeOnApplyEffectsIndex < int32(len(aura.Unit.onApplyEffectsAuras)) {
-			aura.Unit.onApplyEffectsAuras[removeOnApplyEffectsIndex].onApplyEffectsIndex = removeOnApplyEffectsIndex
-		}
-		aura.onApplyEffectsIndex = Inactive
-	}
-
-	if aura.onCastCompleteIndex != Inactive {
-		removeOnCastCompleteIndex := aura.onCastCompleteIndex
-		aura.Unit.onCastCompleteAuras = removeBySwappingToBack(aura.Unit.onCastCompleteAuras, removeOnCastCompleteIndex)
-		if removeOnCastCompleteIndex < int32(len(aura.Unit.onCastCompleteAuras)) {
-			aura.Unit.onCastCompleteAuras[removeOnCastCompleteIndex].onCastCompleteIndex = removeOnCastCompleteIndex
-		}
-		aura.onCastCompleteIndex = Inactive
-	}
-
-	if aura.onSpellHitDealtIndex != Inactive {
-		removeOnSpellHitDealtIndex := aura.onSpellHitDealtIndex
-		aura.Unit.onSpellHitDealtAuras = removeBySwappingToBack(aura.Unit.onSpellHitDealtAuras, removeOnSpellHitDealtIndex)
-		if removeOnSpellHitDealtIndex < int32(len(aura.Unit.onSpellHitDealtAuras)) {
-			aura.Unit.onSpellHitDealtAuras[removeOnSpellHitDealtIndex].onSpellHitDealtIndex = removeOnSpellHitDealtIndex
-		}
-		aura.onSpellHitDealtIndex = Inactive
-	}
-
-	if aura.onSpellHitTakenIndex != Inactive {
-		removeOnSpellHitTakenIndex := aura.onSpellHitTakenIndex
-		aura.Unit.onSpellHitTakenAuras = removeBySwappingToBack(aura.Unit.onSpellHitTakenAuras, removeOnSpellHitTakenIndex)
-		if removeOnSpellHitTakenIndex < int32(len(aura.Unit.onSpellHitTakenAuras)) {
-			aura.Unit.onSpellHitTakenAuras[removeOnSpellHitTakenIndex].onSpellHitTakenIndex = removeOnSpellHitTakenIndex
-		}
-		aura.onSpellHitTakenIndex = Inactive
-	}
-
-	if aura.onPeriodicDamageDealtIndex != Inactive {
-		removeOnPeriodicDamageDealt := aura.onPeriodicDamageDealtIndex
-		aura.Unit.onPeriodicDamageDealtAuras = removeBySwappingToBack(aura.Unit.onPeriodicDamageDealtAuras, removeOnPeriodicDamageDealt)
-		if removeOnPeriodicDamageDealt < int32(len(aura.Unit.onPeriodicDamageDealtAuras)) {
-			aura.Unit.onPeriodicDamageDealtAuras[removeOnPeriodicDamageDealt].onPeriodicDamageDealtIndex = removeOnPeriodicDamageDealt
-		}
-		aura.onPeriodicDamageDealtIndex = Inactive
-	}
-
-	if aura.onPeriodicDamageTakenIndex != Inactive {
-		removeOnPeriodicDamageTaken := aura.onPeriodicDamageTakenIndex
-		aura.Unit.onPeriodicDamageTakenAuras = removeBySwappingToBack(aura.Unit.onPeriodicDamageTakenAuras, removeOnPeriodicDamageTaken)
-		if removeOnPeriodicDamageTaken < int32(len(aura.Unit.onPeriodicDamageTakenAuras)) {
-			aura.Unit.onPeriodicDamageTakenAuras[removeOnPeriodicDamageTaken].onPeriodicDamageTakenIndex = removeOnPeriodicDamageTaken
-		}
-		aura.onPeriodicDamageTakenIndex = Inactive
-	}
-
-	if aura.onHealDealtIndex != Inactive {
-		removeOnHealDealtIndex := aura.onHealDealtIndex
-		aura.Unit.onHealDealtAuras = removeBySwappingToBack(aura.Unit.onHealDealtAuras, removeOnHealDealtIndex)
-		if removeOnHealDealtIndex < int32(len(aura.Unit.onHealDealtAuras)) {
-			aura.Unit.onHealDealtAuras[removeOnHealDealtIndex].onHealDealtIndex = removeOnHealDealtIndex
-		}
-		aura.onHealDealtIndex = Inactive
-	}
-
-	if aura.onHealTakenIndex != Inactive {
-		removeOnHealTakenIndex := aura.onHealTakenIndex
-		aura.Unit.onHealTakenAuras = removeBySwappingToBack(aura.Unit.onHealTakenAuras, removeOnHealTakenIndex)
-		if removeOnHealTakenIndex < int32(len(aura.Unit.onHealTakenAuras)) {
-			aura.Unit.onHealTakenAuras[removeOnHealTakenIndex].onHealTakenIndex = removeOnHealTakenIndex
-		}
-		aura.onHealTakenIndex = Inactive
-	}
-
-	if aura.onPeriodicHealDealtIndex != Inactive {
-		removeOnPeriodicHealDealt := aura.onPeriodicHealDealtIndex
-		aura.Unit.onPeriodicHealDealtAuras = removeBySwappingToBack(aura.Unit.onPeriodicHealDealtAuras, removeOnPeriodicHealDealt)
-		if removeOnPeriodicHealDealt < int32(len(aura.Unit.onPeriodicHealDealtAuras)) {
-			aura.Unit.onPeriodicHealDealtAuras[removeOnPeriodicHealDealt].onPeriodicHealDealtIndex = removeOnPeriodicHealDealt
-		}
-		aura.onPeriodicHealDealtIndex = Inactive
-	}
-
-	if aura.onPeriodicHealTakenIndex != Inactive {
-		removeOnPeriodicHealTaken := aura.onPeriodicHealTakenIndex
-		aura.Unit.onPeriodicHealTakenAuras = removeBySwappingToBack(aura.Unit.onPeriodicHealTakenAuras, removeOnPeriodicHealTaken)
-		if removeOnPeriodicHealTaken < int32(len(aura.Unit.onPeriodicHealTakenAuras)) {
-			aura.Unit.onPeriodicHealTakenAuras[removeOnPeriodicHealTaken].onPeriodicHealTakenIndex = removeOnPeriodicHealTaken
-		}
-		aura.onPeriodicHealTakenIndex = Inactive
-	}
-
-	if aura.onEncounterStartIndex != Inactive {
-		removeOnEncounterStart := aura.onEncounterStartIndex
-		aura.Unit.onEncounterStartAuras = removeBySwappingToBack(aura.Unit.onEncounterStartAuras, removeOnEncounterStart)
-		if removeOnEncounterStart < int32(len(aura.Unit.onEncounterStartAuras)) {
-			aura.Unit.onEncounterStartAuras[removeOnEncounterStart].onEncounterStartIndex = removeOnEncounterStart
-		}
-		aura.onEncounterStartIndex = Inactive
-	}
-
-	if aura.onTargetDiesIndex != Inactive {
-		removeOnTargetDiesIndex := aura.onTargetDiesIndex
-		aura.Unit.onTargetDiesAuras = removeBySwappingToBack(aura.Unit.onTargetDiesAuras, removeOnTargetDiesIndex)
-		if removeOnTargetDiesIndex < int32(len(aura.Unit.onTargetDiesAuras)) {
-			aura.Unit.onTargetDiesAuras[removeOnTargetDiesIndex].onTargetDiesIndex = removeOnTargetDiesIndex
-		}
-		aura.onTargetDiesIndex = Inactive
-	}
-
-	if aura.onKillIndex != Inactive {
-		removeOnKillIndex := aura.onKillIndex
-		aura.Unit.onKillAuras = removeBySwappingToBack(aura.Unit.onKillAuras, removeOnKillIndex)
-		if removeOnKillIndex < int32(len(aura.Unit.onKillAuras)) {
-			aura.Unit.onKillAuras[removeOnKillIndex].onKillIndex = removeOnKillIndex
-		}
-		aura.onKillIndex = Inactive
-	}
+	aura.leaveLists()
 
 	// don't invoke possible callbacks until the internal state is consistent
 	if aura.stacks != 0 {
@@ -979,6 +767,27 @@ func (aura *Aura) Deactivate(sim *Simulation) {
 
 	if aura.OnExpire != nil {
 		aura.OnExpire(aura, sim)
+	}
+}
+
+func (aura *Aura) joinList(list auraList) {
+	members := &aura.Unit.activeLists[list]
+	aura.listIndex[list] = int32(len(*members))
+	*members = append(*members, aura)
+}
+
+func (aura *Aura) leaveLists() {
+	for list := range numAuraLists {
+		index := aura.listIndex[list]
+		if index == Inactive {
+			continue
+		}
+		members := removeBySwappingToBack(aura.Unit.activeLists[list], index)
+		aura.Unit.activeLists[list] = members
+		if index < int32(len(members)) {
+			members[index].listIndex[list] = index
+		}
+		aura.listIndex[list] = Inactive
 	}
 }
 
@@ -1008,7 +817,7 @@ func (at *auraTracker) endDispatch() {
 
 // Invokes the OnApplyEffects event for all tracked Auras.
 func (at *auraTracker) OnApplyEffects(sim *Simulation, target *Unit, spell *Spell) {
-	for _, aura := range at.beginDispatch(at.onApplyEffectsAuras) {
+	for _, aura := range at.beginDispatch(at.activeLists[auraListApplyEffects]) {
 		if !aura.active {
 			continue
 		}
@@ -1019,7 +828,7 @@ func (at *auraTracker) OnApplyEffects(sim *Simulation, target *Unit, spell *Spel
 
 // Invokes the OnCastComplete event for all tracked Auras.
 func (at *auraTracker) OnCastComplete(sim *Simulation, spell *Spell) {
-	for _, aura := range at.beginDispatch(at.onCastCompleteAuras) {
+	for _, aura := range at.beginDispatch(at.activeLists[auraListCastComplete]) {
 		if !aura.active {
 			continue
 		}
@@ -1030,7 +839,7 @@ func (at *auraTracker) OnCastComplete(sim *Simulation, spell *Spell) {
 
 // Invokes the OnSpellHit event for all tracked Auras.
 func (at *auraTracker) OnSpellHitDealt(sim *Simulation, spell *Spell, result *SpellResult) {
-	for _, aura := range at.beginDispatch(at.onSpellHitDealtAuras) {
+	for _, aura := range at.beginDispatch(at.activeLists[auraListSpellHitDealt]) {
 		// this check is to handle a case where auras are deactivated during iteration.
 		if !aura.active {
 			continue
@@ -1040,7 +849,7 @@ func (at *auraTracker) OnSpellHitDealt(sim *Simulation, spell *Spell, result *Sp
 	at.endDispatch()
 }
 func (at *auraTracker) OnSpellHitTaken(sim *Simulation, spell *Spell, result *SpellResult) {
-	for _, aura := range at.beginDispatch(at.onSpellHitTakenAuras) {
+	for _, aura := range at.beginDispatch(at.activeLists[auraListSpellHitTaken]) {
 		// this check is to handle a case where auras are deactivated during iteration.
 		if !aura.active {
 			continue
@@ -1055,7 +864,7 @@ func (at *auraTracker) OnSpellHitTaken(sim *Simulation, spell *Spell, result *Sp
 //	As a debuff when target is being hit by dot.
 //	As a buff when caster's dots are ticking.
 func (at *auraTracker) OnPeriodicDamageDealt(sim *Simulation, spell *Spell, result *SpellResult) {
-	for _, aura := range at.beginDispatch(at.onPeriodicDamageDealtAuras) {
+	for _, aura := range at.beginDispatch(at.activeLists[auraListPeriodicDamageDealt]) {
 		if !aura.active {
 			continue
 		}
@@ -1064,7 +873,7 @@ func (at *auraTracker) OnPeriodicDamageDealt(sim *Simulation, spell *Spell, resu
 	at.endDispatch()
 }
 func (at *auraTracker) OnPeriodicDamageTaken(sim *Simulation, spell *Spell, result *SpellResult) {
-	for _, aura := range at.beginDispatch(at.onPeriodicDamageTakenAuras) {
+	for _, aura := range at.beginDispatch(at.activeLists[auraListPeriodicDamageTaken]) {
 		if !aura.active {
 			continue
 		}
@@ -1075,7 +884,7 @@ func (at *auraTracker) OnPeriodicDamageTaken(sim *Simulation, spell *Spell, resu
 
 // Invokes the OnHeal event for all tracked Auras.
 func (at *auraTracker) OnHealDealt(sim *Simulation, spell *Spell, result *SpellResult) {
-	for _, aura := range at.beginDispatch(at.onHealDealtAuras) {
+	for _, aura := range at.beginDispatch(at.activeLists[auraListHealDealt]) {
 		// this check is to handle a case where auras are deactivated during iteration.
 		if !aura.active {
 			continue
@@ -1085,7 +894,7 @@ func (at *auraTracker) OnHealDealt(sim *Simulation, spell *Spell, result *SpellR
 	at.endDispatch()
 }
 func (at *auraTracker) OnHealTaken(sim *Simulation, spell *Spell, result *SpellResult) {
-	for _, aura := range at.beginDispatch(at.onHealTakenAuras) {
+	for _, aura := range at.beginDispatch(at.activeLists[auraListHealTaken]) {
 		// this check is to handle a case where auras are deactivated during iteration.
 		if !aura.active {
 			continue
@@ -1100,7 +909,7 @@ func (at *auraTracker) OnHealTaken(sim *Simulation, spell *Spell, result *SpellR
 //	As a debuff when target is being hit by dot.
 //	As a buff when caster's dots are ticking.
 func (at *auraTracker) OnPeriodicHealDealt(sim *Simulation, spell *Spell, result *SpellResult) {
-	for _, aura := range at.beginDispatch(at.onPeriodicHealDealtAuras) {
+	for _, aura := range at.beginDispatch(at.activeLists[auraListPeriodicHealDealt]) {
 		if !aura.active {
 			continue
 		}
@@ -1109,7 +918,7 @@ func (at *auraTracker) OnPeriodicHealDealt(sim *Simulation, spell *Spell, result
 	at.endDispatch()
 }
 func (at *auraTracker) OnPeriodicHealTaken(sim *Simulation, spell *Spell, result *SpellResult) {
-	for _, aura := range at.beginDispatch(at.onPeriodicHealTakenAuras) {
+	for _, aura := range at.beginDispatch(at.activeLists[auraListPeriodicHealTaken]) {
 		if !aura.active {
 			continue
 		}
@@ -1119,7 +928,7 @@ func (at *auraTracker) OnPeriodicHealTaken(sim *Simulation, spell *Spell, result
 }
 
 func (at *auraTracker) OnEncounterStart(sim *Simulation) {
-	for _, aura := range at.beginDispatch(at.onEncounterStartAuras) {
+	for _, aura := range at.beginDispatch(at.activeLists[auraListEncounterStart]) {
 		if !aura.active {
 			continue
 		}
@@ -1129,7 +938,7 @@ func (at *auraTracker) OnEncounterStart(sim *Simulation) {
 }
 
 func (at *auraTracker) OnTargetDies(sim *Simulation, target *Unit) {
-	for _, aura := range at.beginDispatch(at.onTargetDiesAuras) {
+	for _, aura := range at.beginDispatch(at.activeLists[auraListTargetDies]) {
 		if !aura.active {
 			continue
 		}
@@ -1139,7 +948,7 @@ func (at *auraTracker) OnTargetDies(sim *Simulation, target *Unit) {
 }
 
 func (at *auraTracker) OnKill(sim *Simulation, target *Unit) {
-	for _, aura := range at.beginDispatch(at.onKillAuras) {
+	for _, aura := range at.beginDispatch(at.activeLists[auraListKill]) {
 		if !aura.active {
 			continue
 		}
@@ -1228,23 +1037,11 @@ func (auras AuraArray) ApplyOnExpire(onExpire OnExpire) {
 }
 
 func (caster *Unit) NewAllyAuraArray(makeAura func(*Unit) *Aura) AuraArray {
-	auras := make([]*Aura, len(caster.Env.AllUnits))
-	for _, target := range caster.Env.AllUnits {
-		if target.Type != EnemyUnit {
-			auras[target.UnitIndex] = makeAura(target)
-		}
-	}
-	return auras
+	return newUnitArray(caster, false, makeAura)
 }
 
 func (caster *Unit) NewEnemyAuraArray(makeAura func(*Unit) *Aura) AuraArray {
-	auras := make([]*Aura, len(caster.Env.AllUnits))
-	for _, target := range caster.Env.AllUnits {
-		if target.Type == EnemyUnit {
-			auras[target.UnitIndex] = makeAura(target)
-		}
-	}
-	return auras
+	return newUnitArray(caster, true, makeAura)
 }
 
 type LabeledAuraArrays map[string]AuraArray

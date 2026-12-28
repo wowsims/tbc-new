@@ -380,6 +380,10 @@ func (unit *Unit) RegisterSpell(config SpellConfig) *Spell {
 		spell.ApplyEffects = func(*Simulation, *Unit, *Spell) {}
 	}
 
+	if spell.Flags.Matches(SpellFlagCooldownOnEvent) && spell.CD.Timer != nil {
+		spell.startCooldownsWhenBuffEnds()
+	}
+
 	// Apply range constraints if requested. This is done after generating the castFn
 	// for performance reasons, so that auto-attacks can be managed separately during
 	// movement actions rather than constantly polling range checks.
@@ -583,16 +587,11 @@ func (spell *Spell) SetMetricsSplit(splitIdx int32) {
 	spell.ActionID.Tag = splitIdx
 
 	// Also set the tag on any dots to have them line up in the timeline
-	if spell.dots != nil {
-		for _, dot := range spell.dots {
-			if dot != nil && dot.ActionID.SameActionIgnoreTag(spell.ActionID) {
-				dot.ActionID.Tag = splitIdx
-			}
+	spell.eachDot(func(dot *Dot) {
+		if dot.ActionID.SameActionIgnoreTag(spell.ActionID) {
+			dot.ActionID.Tag = splitIdx
 		}
-	}
-	if spell.aoeDot != nil && spell.aoeDot.ActionID.SameActionIgnoreTag(spell.ActionID) {
-		spell.aoeDot.ActionID.Tag = splitIdx
-	}
+	})
 }
 
 func (spell *Spell) GetMetricSplitCount() int {
@@ -798,43 +797,33 @@ func (spell *Spell) meetsCost(sim *Simulation, logCastFailure bool) bool {
 	return false
 }
 
+// Returns false, logging the reason where asked to.
+func (spell *Spell) refuseCast(sim *Simulation, logFailure bool, reason string) bool {
+	return logFailure && spell.castFailureHelper(sim, reason)
+}
+
 // Returns whether the spell being cast can be completed, its cost aside: the unit and target may no longer
 // qualify by the end of the cast.
 func (spell *Spell) CanCompleteCast(sim *Simulation, target *Unit, logCastFailure bool) bool {
 	if !spell.Unit.IsEnabled() {
-		if logCastFailure {
-			return spell.castFailureHelper(sim, "unit is disabled")
-		}
-		return false
+		return spell.refuseCast(sim, logCastFailure, "unit is disabled")
 	}
 
 	if spell.Unit.PseudoStats.Incapacitated && !spell.Flags.Matches(SpellFlagCastWhileIncapacitated) {
-		if logCastFailure {
-			return spell.castFailureHelper(sim, "unit is incapacitated")
-		}
-		return false
+		return spell.refuseCast(sim, logCastFailure, "unit is incapacitated")
 	}
 
 	if target == nil {
-		if logCastFailure {
-			return spell.castFailureHelper(sim, "target is not set")
-		}
-		return false
+		return spell.refuseCast(sim, logCastFailure, "target is not set")
 	}
 
 	if !target.IsEnabled() {
-		if logCastFailure {
-			return spell.castFailureHelper(sim, "target is disabled")
-		}
-		return false
+		return spell.refuseCast(sim, logCastFailure, "target is disabled")
 	}
 
 	if spell.hasCastRequirement {
 		if reason, _ := spell.castRequirementFailure(); reason != "" {
-			if logCastFailure {
-				return spell.castFailureHelper(sim, reason)
-			}
-			return false
+			return spell.refuseCast(sim, logCastFailure, reason)
 		}
 	}
 
@@ -842,10 +831,7 @@ func (spell *Spell) CanCompleteCast(sim *Simulation, target *Unit, logCastFailur
 		//if sim.Log != nil {
 		//	sim.Log("Cant cast because of extra condition")
 		//}
-		if logCastFailure {
-			return spell.castFailureHelper(sim, "extra spell condition")
-		}
-		return false
+		return spell.refuseCast(sim, logCastFailure, "extra spell condition")
 	}
 
 	return true
@@ -857,10 +843,6 @@ func (spell *Spell) Cast(sim *Simulation, target *Unit) bool {
 	}
 	if target == nil {
 		target = spell.Unit.CurrentTarget
-	}
-	// Aimed at an enemy, as a rotation's Cast Spell is unless told otherwise, a heal goes to its caster.
-	if target != nil && spell.ProcMask.Matches(ProcMaskSpellHealing) && spell.Flags.Matches(SpellFlagHelpful) && spell.Unit.IsOpponent(target) {
-		target = spell.Unit
 	}
 	return spell.castFn(sim, target)
 }
@@ -1037,6 +1019,13 @@ func (sc *SpellCost) GetCurrentCost() float64 {
 
 func (spell *Spell) IssueRefund(sim *Simulation) {
 	spell.Cost.IssueRefund(sim, spell)
+}
+
+// Returns the refunded share of the cost where the hit did not land.
+func (spell *Spell) RefundOnMiss(sim *Simulation, result *SpellResult) {
+	if !result.Landed() {
+		spell.IssueRefund(sim)
+	}
 }
 
 func (spell *Spell) ConsumeCharge(sim *Simulation) {

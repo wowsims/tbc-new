@@ -44,9 +44,6 @@ func ensureWeaponTester() {
 				})
 				return wt
 			},
-			func(player *proto.Player, spec any) {
-				player.Spec = spec.(*proto.Player_Rogue)
-			},
 		)
 
 		damage := map[int32]*proto.ScalingItemProperties{0: {WeaponDamageMin: 50, WeaponDamageMax: 90}}

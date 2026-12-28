@@ -34,18 +34,6 @@ func (rogue *Rogue) registerSinisterStrikeSpell() {
 
 		BonusCoefficient: sinisterStrikeRank.Direct.BonusCoefficient(),
 
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			rogue.BreakStealth(sim)
-			baseDamage := baseDamage +
-				spell.Unit.MHNormalizedWeaponDamage(sim, spell.MeleeAttackPower(target))
-
-			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
-
-			if result.Landed() {
-				rogue.AddComboPoints(sim, 1, spell.ComboPointMetrics())
-			} else {
-				spell.IssueRefund(sim)
-			}
-		},
+		ApplyEffects: rogue.weaponStrike(baseDamage),
 	})
 }

@@ -8,27 +8,18 @@ import (
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
-func (mage *Mage) registerArmorSpells() {
-
-	mageArmorEffectCategory := "MageArmors"
-
-	moltenArmorActionId := core.ActionID{SpellID: 30482}
-	moltenArmor := mage.RegisterAura(core.Aura{
-		Label:    "Molten Armor",
-		ActionID: moltenArmorActionId,
-		Duration: time.Minute * 30,
-	}).AttachStatBuff(stats.SpellCritPercent, 3)
-
-	moltenArmor.NewExclusiveEffect(mageArmorEffectCategory, true, core.ExclusiveEffect{})
+// The cast of an armor, which ends the one that is up.
+func (mage *Mage) registerArmorSpell(armor *core.Aura, school core.SpellSchool, classSpellMask int64, manaCost int32) {
+	armor.NewExclusiveEffect("MageArmors", true, core.ExclusiveEffect{})
 
 	mage.RegisterSpell(core.SpellConfig{
-		ActionID:       moltenArmorActionId,
-		SpellSchool:    core.SpellSchoolFire,
+		ActionID:       armor.ActionID,
+		SpellSchool:    school,
 		DefenseType:    core.DefenseTypeMagic,
 		Flags:          core.SpellFlagAPL | core.SpellFlagHelpful,
-		ClassSpellMask: MageSpellMoltenArmor,
+		ClassSpellMask: classSpellMask,
 		ManaCost: core.ManaCostOptions{
-			FlatCost: 630,
+			FlatCost: manaCost,
 		},
 
 		Cast: core.CastConfig{
@@ -36,18 +27,25 @@ func (mage *Mage) registerArmorSpells() {
 				GCD: core.GCDDefault,
 			},
 		},
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return !moltenArmor.IsActive()
+		ExtraCastCondition: func(_ *core.Simulation, _ *core.Unit) bool {
+			return !armor.IsActive()
 		},
 
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
-			moltenArmor.Activate(sim)
-		},
+		ApplyEffects: armor.ActivateOnCast,
 	})
+}
 
-	mageArmorActionId := core.ActionID{SpellID: 27125}
+func (mage *Mage) registerArmorSpells() {
+	moltenArmor := mage.RegisterAura(core.Aura{
+		Label:    "Molten Armor",
+		ActionID: core.ActionID{SpellID: 30482},
+		Duration: time.Minute * 30,
+	}).AttachStatBuff(stats.SpellCritPercent, 3)
+
+	mage.registerArmorSpell(moltenArmor, core.SpellSchoolFire, MageSpellMoltenArmor, 630)
+
 	mageArmor := mage.RegisterAura(core.Aura{
-		ActionID: mageArmorActionId,
+		ActionID: core.ActionID{SpellID: 27125},
 		Label:    "Mage Armor",
 		Duration: time.Minute * 30,
 		OnGain: func(aura *core.Aura, sim *core.Simulation) {
@@ -60,65 +58,16 @@ func (mage *Mage) registerArmorSpells() {
 		},
 	})
 
-	mageArmor.NewExclusiveEffect(mageArmorEffectCategory, true, core.ExclusiveEffect{})
-
-	mage.RegisterSpell(core.SpellConfig{
-		ActionID:       mageArmorActionId,
-		SpellSchool:    core.SpellSchoolArcane,
-		DefenseType:    core.DefenseTypeMagic,
-		Flags:          core.SpellFlagAPL | core.SpellFlagHelpful,
-		ClassSpellMask: MageSpellMageArmor,
-		ManaCost: core.ManaCostOptions{
-			FlatCost: 575,
-		},
-
-		Cast: core.CastConfig{
-			DefaultCast: core.Cast{
-				GCD: core.GCDDefault,
-			},
-		},
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return !mageArmor.IsActive()
-		},
-
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
-			mageArmor.Activate(sim)
-		},
-	})
+	mage.registerArmorSpell(mageArmor, core.SpellSchoolArcane, MageSpellMageArmor, 575)
 
 	//Frost armor/IceArmor gives no benefit to dps, merely armor and slow on hit
-	iceArmorActionId := core.ActionID{SpellID: 27124}
 	iceArmor := mage.RegisterAura(core.Aura{
-		ActionID: iceArmorActionId,
+		ActionID: core.ActionID{SpellID: 27124},
 		Label:    "Frost Armor",
 		Duration: time.Minute * 30,
 	})
 
-	iceArmor.NewExclusiveEffect(mageArmorEffectCategory, true, core.ExclusiveEffect{})
-
-	mage.RegisterSpell(core.SpellConfig{
-		ActionID:       iceArmorActionId,
-		SpellSchool:    core.SpellSchoolFrost,
-		DefenseType:    core.DefenseTypeMagic,
-		Flags:          core.SpellFlagAPL | core.SpellFlagHelpful,
-		ClassSpellMask: MageSpellFrostArmor,
-		ManaCost: core.ManaCostOptions{
-			FlatCost: 630,
-		},
-
-		Cast: core.CastConfig{
-			DefaultCast: core.Cast{
-				GCD: core.GCDDefault,
-			},
-		},
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return !iceArmor.IsActive()
-		},
-
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
-			iceArmor.Activate(sim)
-		},
-	})
+	mage.registerArmorSpell(iceArmor, core.SpellSchoolFrost, MageSpellFrostArmor, 630)
 
 	if mage.Options.DefaultMageArmor != proto.MageArmor_MageArmorNone {
 		var defaultArmor *core.Aura

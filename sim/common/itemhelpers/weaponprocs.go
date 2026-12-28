@@ -125,9 +125,7 @@ func CreateWeaponProcSpell(config WeaponProcSpell) {
 			}
 			procSpell.Flags |= core.SpellFlagNoOnCastComplete | core.SpellFlagPassiveSpell | core.SpellFlagProc
 
-			return func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				procSpell.Cast(sim, result.Target)
-			}
+			return core.CastAtTarget(procSpell)
 		},
 	})
 }
@@ -144,28 +142,18 @@ type WeaponProcAura struct {
 
 // Registers a "Chance on hit" weapon proc that activates a custom aura on the wearer.
 func CreateWeaponProcAura(config WeaponProcAura) {
-	core.NewItemEffect(config.ItemID, func(agent core.Agent) {
-		AddWeaponProcAura(agent.GetCharacter(), config)
-	})
-}
-
-// Adds a "Chance on hit" weapon proc for a custom aura to an existing item effect.
-func AddWeaponProcAura(character *core.Character, config WeaponProcAura) {
-	procAura := config.Aura(character)
-
-	aura := character.MakeProcTriggerAura(core.ProcTrigger{
-		Name:         config.Name + " Proc",
-		Callback:     core.CallbackOnSpellHitDealt,
-		Outcome:      core.OutcomeLanded,
-		DPM:          character.NewDynamicLegacyProcForWeapon(config.ItemID, config.PPM, 0),
-		IsWeaponProc: true,
-		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			procAura.Activate(sim)
-			if procAura.MaxStacks > 0 {
-				procAura.SetStacks(sim, procAura.MaxStacks)
+	CreateWeaponProcTrigger(WeaponProcTrigger{
+		ItemID: config.ItemID,
+		Name:   config.Name,
+		PPM:    config.PPM,
+		Handler: func(character *core.Character) core.ProcHandler {
+			procAura := config.Aura(character)
+			if procAura.MaxStacks == 0 {
+				return core.ActivateAura(procAura)
+			}
+			return func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
+				procAura.ActivateAtMaxStacks(sim)
 			}
 		},
 	})
-
-	character.ItemSwap.RegisterProc(config.ItemID, aura)
 }

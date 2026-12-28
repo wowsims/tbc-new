@@ -88,9 +88,7 @@ func (hunter *Hunter) registerImprovedAspectOfTheHawk() {
 			Outcome:         core.OutcomeLanded,
 			ProcChance:      0.1,
 
-			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				quickShots.Activate(sim)
-			},
+			Handler: core.ActivateAura(quickShots),
 		})
 	})
 }
@@ -171,9 +169,7 @@ func (hunter *Hunter) registerFrenzy() {
 		Outcome:          core.OutcomeCrit,
 		ProcChance:       spellData.Frenzy.FractionAt(hunter.Talents.Frenzy),
 
-		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			frenzy.Activate(sim)
-		},
+		Handler: core.ActivateAura(frenzy),
 	})
 }
 
@@ -223,9 +219,7 @@ func (hunter *Hunter) registerBestialWrath() {
 			return hunter.GCD.IsReady(sim)
 		},
 
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
-			hunter.Pet.BestialWrathAura.Activate(sim)
-		},
+		ApplyEffects: hunter.Pet.BestialWrathAura.ActivateOnCast,
 	})
 
 	hunter.AddMajorCooldown(core.MajorCooldown{
@@ -355,9 +349,7 @@ func (hunter *Hunter) registerAimedShot() {
 
 			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeRangedHitAndCrit)
 
-			spell.WaitTravelTime(sim, func(sim *core.Simulation) {
-				spell.DealDamage(sim, result)
-			})
+			spell.DealDamageAfterTravel(sim, result)
 		},
 	})
 }
@@ -403,9 +395,7 @@ func (hunter *Hunter) registerRapidKilling() {
 		Name:               "Rapid Killing - Trigger",
 		Callback:           core.CallbackOnKill,
 		TriggerImmediately: true,
-		Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
-			buff.Activate(sim)
-		},
+		Handler:            core.ActivateAura(buff),
 	})
 }
 
@@ -675,9 +665,7 @@ func (hunter *Hunter) registerMasterTactician() {
 		Outcome:    core.OutcomeLanded,
 		ProcChance: 0.06,
 
-		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			statBuff.Activate(sim)
-		},
+		Handler: core.ActivateAura(statBuff.Aura),
 	})
 }
 

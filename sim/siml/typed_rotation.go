@@ -160,10 +160,7 @@ func rawRow(s *rowStmt) *rawNode {
 // A priority or group row.
 func (t *typer) listItem(s *rowStmt) *proto.APLListItem {
 	if r := rawRow(s); r != nil {
-		if m := t.raw(listItemMessage, r); m != nil {
-			return m.Interface().(*proto.APLListItem)
-		}
-		return nil
+		return rawAs[*proto.APLListItem](t, listItemMessage, r)
 	}
 	// A time outside prepull: is unexpected-time, and is not read.
 	pop := t.in("action")
@@ -236,10 +233,7 @@ func ownCondition(s *rowStmt, joined *proto.APLValue) *proto.APLValue {
 // A prepull row.
 func (t *typer) prepullAction(s *rowStmt) *proto.APLPrepullAction {
 	if r := rawRow(s); r != nil {
-		if m := t.raw(prepullMessage, r); m != nil {
-			return m.Interface().(*proto.APLPrepullAction)
-		}
-		return nil
+		return rawAs[*proto.APLPrepullAction](t, prepullMessage, r)
 	}
 	pop := t.in("action")
 	action := t.action(s.action)

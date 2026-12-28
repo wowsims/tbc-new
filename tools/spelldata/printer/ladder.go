@@ -10,6 +10,7 @@ import (
 	"sync"
 
 	"github.com/wowsims/tbc/sim/core/spelldata"
+	"github.com/wowsims/tbc/tools/modroot"
 )
 
 // Where a spell id sits in a class file's ladders: the package, the field name the generator gave the
@@ -72,7 +73,7 @@ func ladderFamilies() map[string]*ladderFamily {
 // shared.SpellDataTable rather than store ladders, so today this finds none, and -family and the
 // `spellData.<Family>` chains answer no family until a class file is written on the store.
 func scanLadders() {
-	root, err := moduleRoot()
+	root, err := modroot.Find()
 	if err != nil {
 		return
 	}

@@ -22,6 +22,24 @@ func Optimize(request *proto.ReforgeOptimizeRequest) *proto.ReforgeOptimizeResul
 	return OptimizeAsync(request, simsignals.CreateSignals())
 }
 
+// Optimizes on its own goroutine under requestId and sends the result as the run's final progress. A panic ends the run
+// with its error.
+func OptimizeWithProgress(request *proto.ReforgeOptimizeRequest, progress chan *proto.ProgressMetrics, requestId string) {
+	core.RunWithRequestId(requestId, progress, func(err *proto.ErrorOutcome) *proto.ProgressMetrics {
+		return &proto.ProgressMetrics{FinalReforgeResult: &proto.ReforgeOptimizeResult{Error: err}}
+	}, func(signals simsignals.Signals) {
+		result := func() (result *proto.ReforgeOptimizeResult) {
+			// Unrecovered, a panic here ends the server or the whole wasm instance, not just this run.
+			defer core.RecoverUnlessTest(false, func(err *proto.ErrorOutcome) {
+				log.Printf("[ERROR] Reforge optimization panicked: %s", err.Message)
+				result = &proto.ReforgeOptimizeResult{Error: err}
+			})
+			return OptimizeAsync(request, signals)
+		}()
+		progress <- &proto.ProgressMetrics{FinalReforgeResult: result}
+	})
+}
+
 func OptimizeAsync(request *proto.ReforgeOptimizeRequest, signals simsignals.Signals) *proto.ReforgeOptimizeResult {
 	requestID := reforgeOptimizeRequestID.Add(1)
 	startedAt := time.Now()

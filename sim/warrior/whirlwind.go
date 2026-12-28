@@ -54,9 +54,7 @@ func (war *Warrior) registerWhirlwind() {
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1.25,
 
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return war.StanceMatches(BerserkerStance)
-		},
+		ExtraCastCondition: war.inStance(BerserkerStance),
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := war.MHNormalizedWeaponDamage(sim, spell.MeleeAttackPower(target))

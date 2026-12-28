@@ -140,6 +140,10 @@ func (warrior *Warrior) GetCharacter() *core.Character {
 	return &warrior.Character
 }
 
+func (warrior *Warrior) GetWarrior() *Warrior {
+	return warrior
+}
+
 func (warrior *Warrior) AddRaidBuffs(raidBuffs *proto.RaidBuffs) {
 }
 
@@ -193,28 +197,24 @@ func (warrior *Warrior) Reset(_ *core.Simulation) {
 
 func (warrior *Warrior) OnEncounterStart(sim *core.Simulation) {}
 
-func (war *Warrior) GetMainHandType() proto.HandType {
-	mh := war.GetMHWeapon()
-
-	if mh != nil && (mh.HandType == proto.HandType_HandTypeTwoHand) {
-		return proto.HandType_HandTypeTwoHand
-	}
-
-	return proto.HandType_HandTypeOneHand
-}
-
-func NewWarrior(character *core.Character, options *proto.WarriorOptions, talents string, inputs WarriorInputs) *Warrior {
+func NewWarrior(character *core.Character, options *proto.WarriorOptions, talents string) *Warrior {
 	warrior := &Warrior{
-		Character:     *character,
-		Talents:       &proto.WarriorTalents{},
-		WarriorInputs: inputs,
+		Character:             *character,
+		Talents:               &proto.WarriorTalents{},
+		DefaultShout:          options.DefaultShout,
+		DefaultStance:         options.DefaultStance,
+		StartingRage:          options.StartingRage,
+		QueueDelay:            options.QueueDelay,
+		StanceSnapshot:        options.StanceSnapshot,
+		HasBsSolarianSapphire: options.HasBsSolarianSapphire,
+		HasBsT2:               options.HasBsT2,
 	}
 	core.FillTalentsProto(warrior.Talents.ProtoReflect(), talents, TalentTreeSizes)
 
 	warrior.EnableRageBar(core.RageBarOptions{
 		MaxRage:            100,
 		BaseRageMultiplier: 1,
-		StartingRage:       inputs.StartingRage,
+		StartingRage:       options.StartingRage,
 	})
 
 	warrior.EnableAutoAttacks(warrior, core.AutoAttackOptions{

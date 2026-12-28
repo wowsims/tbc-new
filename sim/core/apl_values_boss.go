@@ -8,8 +8,8 @@ import (
 )
 
 type APLValueBossSpellIsCasting struct {
-	DefaultAPLValueImpl
-	spell *Spell
+	APLBoolValue
+	spellValue
 }
 
 func (rot *APLRotation) newValueBossSpellIsCasting(config *proto.APLValueBossSpellIsCasting, _ *proto.UUID) APLValue {
@@ -17,24 +17,16 @@ func (rot *APLRotation) newValueBossSpellIsCasting(config *proto.APLValueBossSpe
 	if spell == nil {
 		return nil
 	}
-	return &APLValueBossSpellIsCasting{
-		spell: spell,
-	}
-}
-func (value *APLValueBossSpellIsCasting) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeBool
+	return &APLValueBossSpellIsCasting{spell: spell, label: "Boss is Casting"}
 }
 func (value *APLValueBossSpellIsCasting) GetBool(sim *Simulation) bool {
 	hc := &value.spell.Unit.Hardcast
 	return hc.ActionID.SameAction(value.spell.ActionID) && hc.timeLeft(sim.CurrentTime) > 0
 }
-func (value *APLValueBossSpellIsCasting) String() string {
-	return fmt.Sprintf("Boss is Casting(%s)", value.spell.ActionID)
-}
 
 type APLValueBossSpellTimeToReady struct {
-	DefaultAPLValueImpl
-	spell *Spell
+	APLDurationValue
+	spellValue
 }
 
 func (rot *APLRotation) newValueBossSpellTimeToReady(config *proto.APLValueBossSpellTimeToReady, _ *proto.UUID) APLValue {
@@ -42,21 +34,14 @@ func (rot *APLRotation) newValueBossSpellTimeToReady(config *proto.APLValueBossS
 	if spell == nil {
 		return nil
 	}
-	return &APLValueBossSpellTimeToReady{
-		spell: spell,
-	}
-}
-func (value *APLValueBossSpellTimeToReady) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeDuration
+	return &APLValueBossSpellTimeToReady{spell: spell, label: "Boss Spell Time to Ready"}
 }
 func (value *APLValueBossSpellTimeToReady) GetDuration(sim *Simulation) time.Duration {
 	return value.spell.TimeToReady(sim)
 }
-func (value *APLValueBossSpellTimeToReady) String() string {
-	return fmt.Sprintf("Boss Spell Time to Ready(%s)", value.spell.ActionID)
-}
 
 type APLValueBossCurrentTarget struct {
+	APLBoolValue
 	DefaultAPLValueImpl
 	player *Unit
 	target UnitReference
@@ -72,9 +57,6 @@ func (rot *APLRotation) newValueBossCurrentTarget(config *proto.APLValueBossCurr
 		target: unit,
 	}
 }
-func (value *APLValueBossCurrentTarget) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeBool
-}
 func (value *APLValueBossCurrentTarget) GetBool(sim *Simulation) bool {
 	return value.target.Get().CurrentTarget == value.player
 }
@@ -83,6 +65,7 @@ func (value *APLValueBossCurrentTarget) String() string {
 }
 
 type APLValueTargetIsMobType struct {
+	APLBoolValue
 	DefaultAPLValueImpl
 	target  UnitReference
 	mobType proto.MobType
@@ -98,9 +81,6 @@ func (rot *APLRotation) newValueTargetIsMobType(config *proto.APLValueTargetIsMo
 		mobType: config.MobType,
 	}
 }
-func (value *APLValueTargetIsMobType) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeBool
-}
 func (value *APLValueTargetIsMobType) GetBool(sim *Simulation) bool {
 	return value.target.Get().MobType == value.mobType
 }
@@ -109,6 +89,7 @@ func (value *APLValueTargetIsMobType) String() string {
 }
 
 type APLValueTargetIsBleedImmune struct {
+	APLBoolValue
 	DefaultAPLValueImpl
 	target UnitReference
 }
@@ -119,9 +100,6 @@ func (rot *APLRotation) newValueTargetIsBleedImmune(config *proto.APLValueTarget
 		return nil
 	}
 	return &APLValueTargetIsBleedImmune{target: target}
-}
-func (value *APLValueTargetIsBleedImmune) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeBool
 }
 func (value *APLValueTargetIsBleedImmune) GetBool(_ *Simulation) bool {
 	return value.target.Get().BleedImmune

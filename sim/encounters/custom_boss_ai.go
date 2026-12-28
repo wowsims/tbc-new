@@ -233,10 +233,7 @@ func (ai *DefaultTankAI) registerThrash() {
 	})
 
 	procTrigger.ApplyOnInit(func(aura *core.Aura, sim *core.Simulation) {
-		config := *ai.BossUnit.AutoAttacks.MHConfig()
-		config.ActionID = config.ActionID.WithTag(bossTankID + 1)
-		config.Flags |= core.SpellFlagPassiveSpell
-		thrashSpell = ai.BossUnit.GetOrRegisterSpell(config)
+		thrashSpell = ai.BossUnit.RegisterExtraSwing(bossTankID + 1)
 	})
 }
 
