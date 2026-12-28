@@ -7,7 +7,6 @@ import (
 
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
-	"github.com/wowsims/tbc/sim/core/simsignals"
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
@@ -29,12 +28,7 @@ func versusCleaveSim(mobTypes []proto.MobType, humanoidAttackPower float64) (*co
 		Spec:          DefaultOptions,
 		Rotation:      &proto.APLRotation{},
 	}
-	sim := core.NewSim(&proto.RaidSimRequest{
-		Raid:       core.SinglePlayerRaidProto(player, &proto.PartyBuffs{}, &proto.RaidBuffs{}, &proto.Debuffs{}),
-		Encounter:  encounter,
-		SimOptions: &proto.SimOptions{RandomSeed: 1},
-	}, simsignals.CreateSignals())
-	sim.Reset()
+	sim := core.NewTestSim(core.SinglePlayerRaidProto(player, &proto.PartyBuffs{}, &proto.RaidBuffs{}, &proto.Debuffs{}), encounter)
 	war := sim.Raid.Parties[0].Players[0].(*DpsWarrior)
 	war.AutoAttacks.CancelAutoSwing(sim)
 	war.AddMobTypeBonusStats(core.ActionID{ItemID: 1}, stats.Stats{stats.AttackPower: humanoidAttackPower}, proto.MobType_MobTypeHumanoid)
@@ -95,10 +89,7 @@ func TestCleavesTakeEachTargetsOwnVersusAttackPower(t *testing.T) {
 // each mark's share against both mob types under the item, and the attack table against an Undead
 // target holds their sum.
 func TestMarkOfTheChampionIsAVersusSourceFromItsData(t *testing.T) {
-	items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotTrinket2+1)
-	for i := range items {
-		items[i] = &proto.ItemSpec{}
-	}
+	items := core.EmptyItemSpecs()
 	items[proto.ItemSlot_ItemSlotTrinket1] = &proto.ItemSpec{Id: 23206}
 	items[proto.ItemSlot_ItemSlotTrinket2] = &proto.ItemSpec{Id: 23207}
 	player := &proto.Player{Name: "Champion", Race: proto.Race_RaceHuman, Class: proto.Class_ClassWarrior,
@@ -135,8 +126,7 @@ func TestMarkOfTheChampionIsAVersusSourceFromItsData(t *testing.T) {
 		{proto.MobType_MobTypeUndead, want},
 		{proto.MobType_MobTypeHumanoid, stats.Stats{}},
 	} {
-		sim := core.NewSim(&proto.RaidSimRequest{Raid: raid, Encounter: encounter(c.mobType), SimOptions: &proto.SimOptions{RandomSeed: 1}}, simsignals.CreateSignals())
-		sim.Reset()
+		sim := core.NewTestSim(raid, encounter(c.mobType))
 		character := sim.Raid.Parties[0].Players[0].GetCharacter()
 		if got := character.AttackTables[character.CurrentTarget.UnitIndex].VersusStats; got != c.want {
 			t.Errorf("against a %v target the attack table holds %v, want %v", c.mobType, got, c.want)
@@ -157,12 +147,7 @@ func versusEnchantPlayer(enchant int32) *proto.Player {
 func versusEnchantSim(enchant int32, mobType proto.MobType) (*core.Simulation, *DpsWarrior) {
 	target := core.FreshDefaultTargetConfig()
 	target.MobType = mobType
-	sim := core.NewSim(&proto.RaidSimRequest{
-		Raid:       core.SinglePlayerRaidProto(versusEnchantPlayer(enchant), &proto.PartyBuffs{}, &proto.RaidBuffs{}, &proto.Debuffs{}),
-		Encounter:  &proto.Encounter{Duration: 180, Targets: []*proto.Target{target}},
-		SimOptions: &proto.SimOptions{RandomSeed: 1},
-	}, simsignals.CreateSignals())
-	sim.Reset()
+	sim := core.NewTestSim(core.SinglePlayerRaidProto(versusEnchantPlayer(enchant), &proto.PartyBuffs{}, &proto.RaidBuffs{}, &proto.Debuffs{}), &proto.Encounter{Duration: 180, Targets: []*proto.Target{target}})
 	return sim, sim.Raid.Parties[0].Players[0].(*DpsWarrior)
 }
 

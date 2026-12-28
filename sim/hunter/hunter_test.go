@@ -5,6 +5,7 @@ import (
 	_ "github.com/wowsims/tbc/sim/common" // imported to get item effects included.
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
+	"github.com/wowsims/tbc/sim/core/simsignals"
 
 	"testing"
 )
@@ -75,6 +76,24 @@ func TestHunter(t *testing.T) {
 			},
 		},
 	}))
+}
+
+// A sim, not yet reset, of an orc hunter with no rotation against one target, with an item swap set if there is one.
+// change edits the player first.
+func newHunterSim(worn, swapped []*proto.ItemSpec, change func(*proto.Player)) (*core.Simulation, *Hunter) {
+	player := &proto.Player{
+		Class: proto.Class_ClassHunter, Race: proto.Race_RaceOrc, Spec: DefaultOptions,
+		Equipment:      &proto.EquipmentSpec{Items: worn},
+		EnableItemSwap: swapped != nil, ItemSwap: &proto.ItemSwap{Items: swapped},
+		Rotation: &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
+	}
+	change(player)
+	sim := core.NewSim(&proto.RaidSimRequest{
+		Raid:       core.SinglePlayerRaidProto(player, nil, nil, nil),
+		Encounter:  &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.NewDefaultTarget()}},
+		SimOptions: &proto.SimOptions{Iterations: 1},
+	}, simsignals.CreateSignals())
+	return sim, sim.Raid.Parties[0].Players[0].(*Hunter)
 }
 
 var DefaultOptions = &proto.Player_Hunter{

@@ -118,10 +118,7 @@ func TestAnnihilatorLowersTargetArmor(t *testing.T) {
 
 // The gear is bare so nothing else changes either side's armor.
 func annihilatorTestGear() *proto.EquipmentSpec {
-	items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
-	for i := range items {
-		items[i] = &proto.ItemSpec{}
-	}
+	items := core.EmptyItemSpecs()
 	items[proto.ItemSlot_ItemSlotFinger1] = &proto.ItemSpec{Id: annihilatorTestRing}
 	items[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: 12798}
 	return &proto.EquipmentSpec{Items: items}

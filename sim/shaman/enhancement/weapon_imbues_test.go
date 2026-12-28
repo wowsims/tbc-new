@@ -29,10 +29,7 @@ func newImbuedShaman(worn, swapped imbues, consumables *proto.ConsumesSpec, part
 
 func newShamanWithSwapSet(swapSet weapons, worn, swapped imbues, consumables *proto.ConsumesSpec, partyBuffs *proto.PartyBuffs) (*core.Simulation, *EnhancementShaman) {
 	hands := func(set weapons) []*proto.ItemSpec {
-		items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
-		for i := range items {
-			items[i] = &proto.ItemSpec{}
-		}
+		items := core.EmptyItemSpecs()
 		items[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: set.mainHand}
 		items[proto.ItemSlot_ItemSlotOffHand] = &proto.ItemSpec{Id: set.offHand}
 		return items

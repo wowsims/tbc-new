@@ -11,6 +11,7 @@ import (
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/simsignals"
 	"github.com/wowsims/tbc/sim/core/stats"
+	"github.com/wowsims/tbc/sim/paladin"
 )
 
 // A conjured item waits for its category's cooldown, and for its own where that is longer.
@@ -278,9 +279,10 @@ func TestRomulosPoisonCanCrit(t *testing.T) {
 	}
 }
 
-// The Lightning Capacitor's bolts make threat, and Prism of Inner Calm takes 150 off for a melee crit.
+// The Lightning Capacitor's bolts make threat, and Prism of Inner Calm takes 150 off for a melee crit and
+// 1,000 for a spell crit.
 func TestTrinketThreat(t *testing.T) {
-	const lightningCapacitor, lightningBolt, prismOfInnerCalm, threatReduction = 28785, 37661, 30621, 38329
+	const lightningCapacitor, lightningBolt, prismOfInnerCalm = 28785, 37661, 30621
 	trinket := proto.ItemSlot_ItemSlotTrinket1
 
 	sim, character := newGearFight(warriorPlayer(), slotItems{trinket: {Id: lightningCapacitor}}, nil)
@@ -294,19 +296,28 @@ func TestTrinketThreat(t *testing.T) {
 		t.Errorf("The Lightning Capacitor: %.0f threat for %.0f damage", metrics.TotalThreat, metrics.TotalDamage)
 	}
 
-	sim, character = newGearFight(warriorPlayer(), slotItems{trinket: {Id: prismOfInnerCalm}, mainHandSlot: {Id: dragonmaw}}, nil)
+	sim, character = newGearFight(paladinPlayer(), slotItems{trinket: {Id: prismOfInnerCalm}, mainHandSlot: {Id: dragonmaw}}, nil)
 	character.AutoAttacks.CancelAutoSwing(sim)
-	for _, outcome := range []core.HitOutcome{core.OutcomeCrit, core.OutcomeHit} {
-		character.OnSpellHitDealt(sim, character.AutoAttacks.MHAuto(), &core.SpellResult{Target: character.CurrentTarget, Outcome: outcome, Damage: 100})
-	}
-	passTime(sim, core.SpellBatchWindow*2)
-	reduction := character.GetSpell(core.ActionID{SpellID: threatReduction})
-	if reduction == nil {
-		t.Fatal("Prism of Inner Calm: no spell takes threat off")
-	}
-	got, want := reduction.SpellMetrics[character.CurrentTarget.UnitIndex].TotalThreat, -150*character.PseudoStats.ThreatMultiplier
-	if math.Abs(got-want) > 0.01 {
-		t.Errorf("Prism of Inner Calm: a melee crit and a hit change the threat by %.1f, want %.1f", got, want)
+	for _, crit := range []struct {
+		spell           *core.Spell
+		threatReduction int32
+		threat          float64
+	}{
+		{character.AutoAttacks.MHAuto(), 38329, 150},
+		{spellWith(character, func(spell *core.Spell) bool { return spell.Matches(paladin.SpellMaskExorcism) }), 38328, 1000},
+	} {
+		for _, outcome := range []core.HitOutcome{core.OutcomeCrit, core.OutcomeHit} {
+			character.OnSpellHitDealt(sim, crit.spell, &core.SpellResult{Target: character.CurrentTarget, Outcome: outcome, Damage: 100})
+		}
+		passTime(sim, core.SpellBatchWindow*2)
+		reduction := character.GetSpell(core.ActionID{SpellID: crit.threatReduction})
+		if reduction == nil {
+			t.Fatalf("Prism of Inner Calm: no spell %d takes threat off", crit.threatReduction)
+		}
+		got, want := reduction.SpellMetrics[character.CurrentTarget.UnitIndex].TotalThreat, -crit.threat*character.PseudoStats.ThreatMultiplier
+		if math.Abs(got-want) > 0.01 {
+			t.Errorf("Prism of Inner Calm: a crit and a hit of %v change the threat by %.1f, want %.1f", crit.spell.ActionID, got, want)
+		}
 	}
 }
 

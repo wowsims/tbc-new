@@ -47,29 +47,21 @@ func TestOnUseBuffDropsWhenItsItemIsSwappedOff(t *testing.T) {
 	})
 
 	withMainHand := func(id int32) []*proto.ItemSpec {
-		items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotMainHand+1)
-		for i := range items {
-			items[i] = &proto.ItemSpec{}
-		}
+		items := EmptyItemSpecs()
 		items[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: id}
 		return items
 	}
-	sim := NewSim(&proto.RaidSimRequest{
-		Raid: SinglePlayerRaidProto(&proto.Player{
-			Name:           "Swap Tester",
-			Class:          proto.Class_ClassWarrior,
-			Race:           proto.Race_RaceHuman,
-			Buffs:          &proto.IndividualBuffs{},
-			Spec:           &proto.Player_DpsWarrior{},
-			Equipment:      &proto.EquipmentSpec{Items: withMainHand(onUseMaceID)},
-			EnableItemSwap: true,
-			ItemSwap:       &proto.ItemSwap{Items: withMainHand(plainMaceID)},
-			Rotation:       &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
-		}, &proto.PartyBuffs{}, nil, nil),
-		Encounter:  &proto.Encounter{Targets: []*proto.Target{{Name: "target", Level: 73}}, Duration: 180},
-		SimOptions: &proto.SimOptions{RandomSeed: 1},
-	}, simsignals.CreateSignals())
-	sim.Reset()
+	sim := NewTestSim(SinglePlayerRaidProto(&proto.Player{
+		Name:           "Swap Tester",
+		Class:          proto.Class_ClassWarrior,
+		Race:           proto.Race_RaceHuman,
+		Buffs:          &proto.IndividualBuffs{},
+		Spec:           &proto.Player_DpsWarrior{},
+		Equipment:      &proto.EquipmentSpec{Items: withMainHand(onUseMaceID)},
+		EnableItemSwap: true,
+		ItemSwap:       &proto.ItemSwap{Items: withMainHand(plainMaceID)},
+		Rotation:       &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
+	}, &proto.PartyBuffs{}, nil, nil), &proto.Encounter{Targets: []*proto.Target{{Name: "target", Level: 73}}, Duration: 180})
 	character := sim.Raid.Parties[0].Players[0].GetCharacter()
 
 	use := character.GetSpell(ActionID{ItemID: onUseMaceID})

@@ -5,7 +5,6 @@ import (
 
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
-	"github.com/wowsims/tbc/sim/core/simsignals"
 )
 
 // An Orc Enhancement shaman in the P1 preset with the given talents, dual wielding behind a level 73 target.
@@ -14,9 +13,8 @@ func critCapRequest(talents string) *proto.RaidSimRequest {
 		Spec:      &proto.Player_EnhancementShaman{EnhancementShaman: &proto.EnhancementShaman{Options: &proto.EnhancementShaman_Options{ClassOptions: &proto.ShamanOptions{}}}},
 		Equipment: core.GetGearSet("../../../ui/specs/shaman/enhancement/gear_sets", "p1").GearSet, Rotation: &proto.APLRotation{}}
 	return &proto.RaidSimRequest{
-		Raid:       core.SinglePlayerRaidProto(player, &proto.PartyBuffs{}, nil, nil),
-		Encounter:  &proto.Encounter{Targets: []*proto.Target{{Name: "target", Level: 73}}, Duration: 180},
-		SimOptions: &proto.SimOptions{RandomSeed: 1},
+		Raid:      core.SinglePlayerRaidProto(player, &proto.PartyBuffs{}, nil, nil),
+		Encounter: &proto.Encounter{Targets: []*proto.Target{{Name: "target", Level: 73}}, Duration: 180},
 	}
 }
 
@@ -49,8 +47,7 @@ func TestMeleeCritCapDeltaIsTheCritTheAutoRollsWithElementalDevastation(t *testi
 	request := critCapRequest(elementalDevastationTalents)
 	info := sheetCritCap(t, request)
 
-	sim := core.NewSim(request, simsignals.CreateSignals())
-	sim.Reset()
+	sim := core.NewTestSim(request.Raid, request.Encounter)
 	enh := sim.Raid.Parties[0].Players[0].(*EnhancementShaman)
 	devastation := enh.GetAuraByID(core.ActionID{SpellID: 29178})
 	if devastation == nil {

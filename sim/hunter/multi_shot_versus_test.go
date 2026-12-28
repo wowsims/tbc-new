@@ -7,7 +7,6 @@ import (
 
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
-	"github.com/wowsims/tbc/sim/core/simsignals"
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
@@ -34,12 +33,7 @@ func TestMultiShotTakesEachTargetsOwnVersusRangedAttackPower(t *testing.T) {
 			}}},
 			Rotation: &proto.APLRotation{},
 		}
-		sim := core.NewSim(&proto.RaidSimRequest{
-			Raid:       core.SinglePlayerRaidProto(player, &proto.PartyBuffs{}, &proto.RaidBuffs{}, &proto.Debuffs{}),
-			Encounter:  encounter,
-			SimOptions: &proto.SimOptions{RandomSeed: 1},
-		}, simsignals.CreateSignals())
-		sim.Reset()
+		sim := core.NewTestSim(core.SinglePlayerRaidProto(player, &proto.PartyBuffs{}, &proto.RaidBuffs{}, &proto.Debuffs{}), encounter)
 		hunter := sim.Raid.Parties[0].Players[0].(*Hunter)
 		hunter.AutoAttacks.CancelAutoSwing(sim)
 		hunter.AddMobTypeBonusStats(core.ActionID{ItemID: 1}, stats.Stats{stats.RangedAttackPower: humanoidRangedAttackPower}, humanoid)
@@ -51,11 +45,7 @@ func TestMultiShotTakesEachTargetsOwnVersusRangedAttackPower(t *testing.T) {
 		for range 50 {
 			spell.SkipCastAndApplyEffects(sim, sim.Encounter.ActiveTargetUnits[0])
 			// The shots land after their travel time.
-			landed := sim.CurrentTime + 3*time.Second
-			sim.AddPendingAction(&core.PendingAction{NextActionAt: landed, OnAction: func(*core.Simulation) {}})
-			for sim.CurrentTime < landed {
-				sim.Step()
-			}
+			core.StepFor(t, sim, 3*time.Second)
 		}
 		var dealt []float64
 		for _, target := range sim.Encounter.ActiveTargetUnits {

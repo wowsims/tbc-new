@@ -3,6 +3,7 @@ package priest
 import (
 	"math"
 	"testing"
+	"time"
 
 	"github.com/wowsims/tbc/sim/common"
 	"github.com/wowsims/tbc/sim/core"
@@ -147,15 +148,10 @@ func TestVampiricEmbraceHealsTheWholeParty(t *testing.T) {
 			Spec:      &proto.Player_DpsPriest{DpsPriest: &proto.DpsPriest{Options: &proto.DpsPriest_Options{ClassOptions: &proto.PriestOptions{}}}},
 			Equipment: &proto.EquipmentSpec{}, TalentsString: talents, Rotation: &proto.APLRotation{}}
 	}
-	sim := core.NewSim(&proto.RaidSimRequest{
-		Raid: &proto.Raid{Parties: []*proto.Party{{
-			Players: []*proto.Player{player("Priest", defaultTalents), player("Member", ""), player("Enfeebled", "")},
-			Buffs:   &proto.PartyBuffs{},
-		}}, Buffs: &proto.RaidBuffs{}, Debuffs: &proto.Debuffs{}},
-		Encounter:  core.MakeSingleTargetEncounter(0),
-		SimOptions: &proto.SimOptions{RandomSeed: 1},
-	}, simsignals.CreateSignals())
-	sim.Reset()
+	sim := core.NewTestSim(&proto.Raid{Parties: []*proto.Party{{
+		Players: []*proto.Player{player("Priest", defaultTalents), player("Member", ""), player("Enfeebled", "")},
+		Buffs:   &proto.PartyBuffs{},
+	}}, Buffs: &proto.RaidBuffs{}, Debuffs: &proto.Debuffs{}}, core.MakeSingleTargetEncounter(0))
 	party := sim.Raid.Parties[0]
 	priest := party.Players[0].(PriestAgent).GetPriest()
 	member, enfeebled := &party.Players[1].GetCharacter().Unit, &party.Players[2].GetCharacter().Unit
@@ -183,8 +179,7 @@ func TestVampiricEmbraceHealsTheWholeParty(t *testing.T) {
 		mindBlast.SkipCastAndApplyEffects(sim, target)
 	}
 	// The heal follows each hit by the spell batch window.
-	for end := sim.CurrentTime + 1e9; sim.CurrentTime < end && !sim.Step(); {
-	}
+	core.StepFor(t, sim, time.Second)
 
 	damage := mindBlast.SpellMetrics[target.UnitIndex].TotalDamage
 	if damage <= 0 {

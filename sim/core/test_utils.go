@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/wowsims/tbc/sim/core/proto"
+	"github.com/wowsims/tbc/sim/core/simsignals"
 	"github.com/wowsims/tbc/sim/core/stats"
 	"github.com/wowsims/tbc/sim/siml"
 	"google.golang.org/protobuf/encoding/protojson"
@@ -210,6 +211,46 @@ func MakeSingleTargetEncounter(variation float64) *proto.Encounter {
 			NewDefaultTarget(),
 		},
 	}
+}
+
+// A reset sim of the raid against the encounter, on seed 1.
+func NewTestSim(raid *proto.Raid, encounter *proto.Encounter) *Simulation {
+	sim := NewSim(&proto.RaidSimRequest{
+		Raid:       raid,
+		Encounter:  encounter,
+		SimOptions: &proto.SimOptions{RandomSeed: 1},
+	}, simsignals.CreateSignals())
+	sim.Reset()
+	return sim
+}
+
+// Steps the sim to the time and returns false if the encounter ends first. It queues a wake of its own there, since
+// nothing else may keep the clock moving.
+func StepTo(sim *Simulation, at time.Duration) bool {
+	sim.AddPendingAction(NewDelayedAction(DelayedActionOptions{DoAt: at, OnAction: func(*Simulation) {}}))
+	for sim.CurrentTime < at {
+		if sim.Step() {
+			return false
+		}
+	}
+	return true
+}
+
+// Steps the sim on by d, and fails the test if the encounter ends first.
+func StepFor(t testing.TB, sim *Simulation, d time.Duration) {
+	t.Helper()
+	if !StepTo(sim, sim.CurrentTime+d) {
+		t.Fatalf("the encounter ended within %s", d)
+	}
+}
+
+// One empty item spec per slot, for a test to fill in.
+func EmptyItemSpecs() []*proto.ItemSpec {
+	items := make([]*proto.ItemSpec, NumItemSlots)
+	for slot := range items {
+		items[slot] = &proto.ItemSpec{}
+	}
+	return items
 }
 
 func RaidSimTest(label string, t *testing.T, rsr *proto.RaidSimRequest, expectedDps float64) {
@@ -457,25 +498,5 @@ func CheckMeleeCritCap(t *testing.T, got, want *proto.MeleeCritCapInfo) {
 	}
 	if got.HeroicStrikeQueued != want.HeroicStrikeQueued {
 		t.Errorf("heroic strike queued %v, want %v", got.HeroicStrikeQueued, want.HeroicStrikeQueued)
-	}
-}
-
-// Steps the sim to the time and returns false if the encounter ends first. It queues a wake of its own there, since
-// nothing else may keep the clock moving.
-func StepTo(sim *Simulation, at time.Duration) bool {
-	sim.AddPendingAction(NewDelayedAction(DelayedActionOptions{DoAt: at, OnAction: func(*Simulation) {}}))
-	for sim.CurrentTime < at {
-		if sim.Step() {
-			return false
-		}
-	}
-	return true
-}
-
-// Steps the sim on by d, and fails the test if the encounter ends first.
-func StepFor(t testing.TB, sim *Simulation, d time.Duration) {
-	t.Helper()
-	if !StepTo(sim, sim.CurrentTime+d) {
-		t.Fatalf("the encounter ended within %s", d)
 	}
 }

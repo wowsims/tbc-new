@@ -11,6 +11,7 @@ Re-derive a claim before repeating it:
 - resists: `grep -n -A16 'func (unit \*Unit) resistCoeff' sim/core/spell_resistances.go`
 - the cast order: `grep -n 'applyEffects\|OnCastComplete\|OnApplyEffects' sim/core/cast.go sim/core/spell.go`, then
   `grep -n SpellBatchWindow sim/core/aura_helpers.go sim/core/constants.go`
+- the refunds: `grep -n 'IssueRefund\|RefundOnMiss' sim/core/*.go`
 - pushback: `grep -n -A10 'func (hc \*Hardcast) pushback' sim/core/cast.go`, `grep -n 'Pushback' sim/core/character.go`
 - regen: `grep -n 'manaTickDuration =\|FiveSecondRuleRefreshTime' sim/core/mana.go`,
   `grep -n 'EnergyTickDuration:\|EnergyPerTick:' sim/core/energy.go`
@@ -26,7 +27,7 @@ Re-derive a claim before repeating it:
 | ------------------------------------------------------------------- | --------------------------------------------------------- |
 | `NewAttackTable`, an outcome function, a hit, crit or resist chance | "The combat model"                                        |
 | the order in `cast.go` or `applyEffects`, the proc deferral         | "Cast order", `wowsims-procs`                             |
-| `IssueRefund`, a cost type, `CastRequirement`                       | "What a cast uses"                                        |
+| `IssueRefund`, `RefundOnMiss`, a cost type, `CastRequirement`       | "What a cast uses"                                        |
 | pushback in `cast.go`, `character.go` or `dot.go`                   | "Pushback"                                                |
 | `mana.go`, `energy.go`, `rage.go`, Aspect of the Viper, OOM         | "Regen and OOM"                                           |
 | flat damage taken, armor, the area cap, a versus helper             | "Damage", `references/rulings.md`                         |

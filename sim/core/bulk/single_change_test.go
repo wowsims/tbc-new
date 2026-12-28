@@ -365,10 +365,7 @@ func TestSingleChangeRingPoolNeedsEnchanting(t *testing.T) {
 func TestSingleChangeEntryPointsAgree(t *testing.T) {
 	registerBulkEnchantFixtures()
 	registerSingleChangeFixtures()
-	items := make([]*proto.ItemSpec, core.NumItemSlots)
-	for slot := range items {
-		items[slot] = &proto.ItemSpec{}
-	}
+	items := core.EmptyItemSpecs()
 	items[proto.ItemSlot_ItemSlotBack] = &proto.ItemSpec{Id: scCloakWorn}
 	items[proto.ItemSlot_ItemSlotFinger1] = &proto.ItemSpec{Id: scRingWornA}
 	items[proto.ItemSlot_ItemSlotFinger2] = &proto.ItemSpec{Id: scRingWornB}

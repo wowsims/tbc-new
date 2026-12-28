@@ -14,10 +14,7 @@ import (
 func TestSteadyShotIgnoresTheStoneUnderWindfury(t *testing.T) {
 	const mace, bow, weightstone, steadyShotID = 28657, 28772, 28421, 34120
 	damage := func(stone int32) (steadyShot, autoShot float64) {
-		gear := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
-		for i := range gear {
-			gear[i] = &proto.ItemSpec{}
-		}
+		gear := core.EmptyItemSpecs()
 		gear[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: mace}
 		gear[proto.ItemSlot_ItemSlotRanged] = &proto.ItemSpec{Id: bow}
 		result := core.RunRaidSim(&proto.RaidSimRequest{

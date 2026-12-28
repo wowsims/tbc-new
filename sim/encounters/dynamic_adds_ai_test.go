@@ -219,10 +219,7 @@ func TestDynamicAddsRaidDebuffsJitterApartFromCombatRolls(t *testing.T) {
 		})
 		return newWarriorSimWithGear(raidCurseAndSunder, encounter, gear)
 	}
-	items := make([]*proto.ItemSpec, 17)
-	for i := range items {
-		items[i] = &proto.ItemSpec{}
-	}
+	items := core.EmptyItemSpecs()
 	items[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: 28773}
 	coeLandings := func(sim *core.Simulation) []time.Duration {
 		coe, _, _ := raidDebuffFlips(t, sim, 1, 0)

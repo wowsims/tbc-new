@@ -11,7 +11,6 @@ import (
 	"github.com/wowsims/tbc/sim/common"
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
-	"github.com/wowsims/tbc/sim/core/simsignals"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )
 
@@ -59,24 +58,19 @@ type appliedConsumables struct {
 func applyConsumables(t *testing.T, consumables *proto.ConsumesSpec) appliedConsumables {
 	t.Helper()
 	gear := core.GetGearSet("../../ui/specs/warrior/dps/gear_sets", "p1_fury").GearSet
-	sim := core.NewSim(&proto.RaidSimRequest{
-		SimOptions: &proto.SimOptions{RandomSeed: 1},
-		Raid: &proto.Raid{Parties: []*proto.Party{{
-			Players: []*proto.Player{{
-				Name: "Requester", Class: proto.Class_ClassWarrior, Race: proto.Race_RaceOrc,
-				Spec: &proto.Player_DpsWarrior{DpsWarrior: &proto.DpsWarrior{Options: &proto.DpsWarrior_Options{
-					ClassOptions: &proto.WarriorOptions{}}}},
-				Equipment:   gear,
-				Consumables: consumables,
-				Profession1: proto.Profession_Engineering,
-				Buffs:       &proto.IndividualBuffs{},
-				Rotation:    &proto.APLRotation{},
-			}},
-			Buffs: &proto.PartyBuffs{},
-		}}},
-		Encounter: &proto.Encounter{Targets: []*proto.Target{core.NewDefaultTarget()}, Duration: 180},
-	}, simsignals.CreateSignals())
-	sim.Reset()
+	sim := core.NewTestSim(&proto.Raid{Parties: []*proto.Party{{
+		Players: []*proto.Player{{
+			Name: "Requester", Class: proto.Class_ClassWarrior, Race: proto.Race_RaceOrc,
+			Spec: &proto.Player_DpsWarrior{DpsWarrior: &proto.DpsWarrior{Options: &proto.DpsWarrior_Options{
+				ClassOptions: &proto.WarriorOptions{}}}},
+			Equipment:   gear,
+			Consumables: consumables,
+			Profession1: proto.Profession_Engineering,
+			Buffs:       &proto.IndividualBuffs{},
+			Rotation:    &proto.APLRotation{},
+		}},
+		Buffs: &proto.PartyBuffs{},
+	}}}, &proto.Encounter{Targets: []*proto.Target{core.NewDefaultTarget()}, Duration: 180})
 
 	character := sim.Raid.Parties[0].Players[0].GetCharacter()
 	applied := appliedConsumables{

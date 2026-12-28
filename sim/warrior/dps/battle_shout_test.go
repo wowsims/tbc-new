@@ -28,10 +28,7 @@ func battleShoutRequest(worn *proto.ItemSpec, swap *proto.ItemSpec) *proto.RaidS
 		]}`),
 	}
 	if swap != nil {
-		items := make([]*proto.ItemSpec, len(gear.Items))
-		for i := range items {
-			items[i] = &proto.ItemSpec{}
-		}
+		items := core.EmptyItemSpecs()
 		items[proto.ItemSlot_ItemSlotTrinket1] = swap
 		player.EnableItemSwap = true
 		player.ItemSwap = &proto.ItemSwap{Items: items}

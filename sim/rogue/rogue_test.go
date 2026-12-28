@@ -8,7 +8,6 @@ import (
 	_ "github.com/wowsims/tbc/sim/common" // imported to get item effects included.
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
-	"github.com/wowsims/tbc/sim/core/simsignals"
 )
 
 func init() {
@@ -72,19 +71,14 @@ var DefaultConsumables = &proto.ConsumesSpec{
 // Dirty Deeds follows the target of each rogue spell: it counts once a spell is cast at a target below 35% health.
 func TestDirtyDeedsFollowsTheStrikesTarget(t *testing.T) {
 	encounter := core.MakeSingleTargetEncounter(0)
-	sim := core.NewSim(&proto.RaidSimRequest{
-		Raid: core.SinglePlayerRaidProto(&proto.Player{
-			Name:          "Rogue",
-			Race:          proto.Race_RaceHuman,
-			Class:         proto.Class_ClassRogue,
-			Equipment:     &proto.EquipmentSpec{},
-			TalentsString: "--0000000000000" + "2",
-			Spec:          DefaultOptions,
-		}, &proto.PartyBuffs{}, &proto.RaidBuffs{}, &proto.Debuffs{}),
-		Encounter:  encounter,
-		SimOptions: &proto.SimOptions{RandomSeed: 1},
-	}, simsignals.CreateSignals())
-	sim.Reset()
+	sim := core.NewTestSim(core.SinglePlayerRaidProto(&proto.Player{
+		Name:          "Rogue",
+		Race:          proto.Race_RaceHuman,
+		Class:         proto.Class_ClassRogue,
+		Equipment:     &proto.EquipmentSpec{},
+		TalentsString: "--0000000000000" + "2",
+		Spec:          DefaultOptions,
+	}, &proto.PartyBuffs{}, &proto.RaidBuffs{}, &proto.Debuffs{}), encounter)
 	rogue := sim.Raid.Parties[0].Players[0].(RogueAgent).GetRogue()
 	if rogue.Talents.DirtyDeeds != 2 {
 		t.Fatalf("the talent string gives Dirty Deeds %d, want 2", rogue.Talents.DirtyDeeds)
@@ -112,13 +106,8 @@ func TestDirtyDeedsFollowsTheStrikesTarget(t *testing.T) {
 func TestRemorselessAttacksComesWithACreditedKill(t *testing.T) {
 	encounter := core.MakeSingleTargetEncounter(0)
 	encounter.Targets = append(encounter.Targets, core.NewDefaultTarget())
-	sim := core.NewSim(&proto.RaidSimRequest{
-		Raid: core.SinglePlayerRaidProto(&proto.Player{Name: "Rogue", Race: proto.Race_RaceHuman, Class: proto.Class_ClassRogue,
-			Equipment: &proto.EquipmentSpec{}, TalentsString: "02", Spec: DefaultOptions}, &proto.PartyBuffs{}, &proto.RaidBuffs{}, &proto.Debuffs{}),
-		Encounter:  encounter,
-		SimOptions: &proto.SimOptions{RandomSeed: 1},
-	}, simsignals.CreateSignals())
-	sim.Reset()
+	sim := core.NewTestSim(core.SinglePlayerRaidProto(&proto.Player{Name: "Rogue", Race: proto.Race_RaceHuman, Class: proto.Class_ClassRogue,
+		Equipment: &proto.EquipmentSpec{}, TalentsString: "02", Spec: DefaultOptions}, &proto.PartyBuffs{}, &proto.RaidBuffs{}, &proto.Debuffs{}), encounter)
 	rogue := sim.Raid.Parties[0].Players[0].(RogueAgent).GetRogue()
 	if rogue.Talents.RemorselessAttacks != 2 {
 		t.Fatalf("the talent string gives Remorseless Attacks %d, want 2", rogue.Talents.RemorselessAttacks)

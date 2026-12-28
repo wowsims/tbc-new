@@ -400,10 +400,7 @@ func TestIndividualSimRequestWithoutPlayer(t *testing.T) {
 
 func TestSettingsRequestSimsAsTheSiteDoes(t *testing.T) {
 	ring := func() *proto.EquipmentSpec {
-		items := make([]*proto.ItemSpec, 17)
-		for i := range items {
-			items[i] = &proto.ItemSpec{}
-		}
+		items := core.EmptyItemSpecs()
 		items[proto.ItemSlot_ItemSlotFinger1] = &proto.ItemSpec{Id: 1, Enchant: 2}
 		items[proto.ItemSlot_ItemSlotHead] = &proto.ItemSpec{Id: 3, Enchant: 4}
 		return &proto.EquipmentSpec{Items: items}

@@ -18,10 +18,7 @@ const (
 func poisonTestDamage(t *testing.T, swapped bool, talents string, consumables *proto.ConsumesSpec, partyBuffs *proto.PartyBuffs, rotation string) map[int32]float64 {
 	t.Helper()
 	const slicer = 28295
-	items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
-	for i := range items {
-		items[i] = &proto.ItemSpec{}
-	}
+	items := core.EmptyItemSpecs()
 	items[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: slicer}
 	items[proto.ItemSlot_ItemSlotOffHand] = &proto.ItemSpec{Id: slicer}
 

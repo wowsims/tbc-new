@@ -6,7 +6,6 @@ import (
 
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
-	"github.com/wowsims/tbc/sim/core/simsignals"
 )
 
 // Every ranged weapon an item swap puts on shoots with the ammo's 43 damage per second, but for Thori'dal, which needs none.
@@ -21,10 +20,7 @@ func TestAmmoWithAnItemSwap(t *testing.T) {
 	thoridal := bow{id: ThoridalTheStarsFuryItemID, min: 356, max: 524, speed: 2.7, noAmmo: true}
 
 	equip := func(ranged bow) []*proto.ItemSpec {
-		items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
-		for i := range items {
-			items[i] = &proto.ItemSpec{}
-		}
+		items := core.EmptyItemSpecs()
 		items[proto.ItemSlot_ItemSlotRanged] = &proto.ItemSpec{Id: ranged.id}
 		return items
 	}
@@ -38,17 +34,7 @@ func TestAmmoWithAnItemSwap(t *testing.T) {
 		{"from Thori'dal", thoridal, sunfuryBow},
 	} {
 		for _, prepull := range []bool{false, true} {
-			sim := core.NewSim(&proto.RaidSimRequest{
-				Raid: core.SinglePlayerRaidProto(&proto.Player{
-					Class: proto.Class_ClassHunter, Race: proto.Race_RaceOrc, Spec: DefaultOptions,
-					Equipment:      &proto.EquipmentSpec{Items: equip(tc.worn)},
-					EnableItemSwap: true, ItemSwap: &proto.ItemSwap{Items: equip(tc.swapped)},
-					Rotation: &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
-				}, nil, nil, nil),
-				Encounter:  &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.NewDefaultTarget()}},
-				SimOptions: &proto.SimOptions{Iterations: 1},
-			}, simsignals.CreateSignals())
-			hunter := sim.Raid.Parties[0].Players[0].(*Hunter)
+			sim, hunter := newHunterSim(equip(tc.worn), equip(tc.swapped), func(*proto.Player) {})
 			check := func(when string, want bow) {
 				t.Helper()
 				ammo := core.TernaryFloat64(want.noAmmo, 0, 43*want.speed)

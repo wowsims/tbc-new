@@ -12,13 +12,13 @@ Re-derive a claim before repeating it:
 - the item ICD: `sed -n '/^func procIcdMs/,/^}/p' tools/database/dbc/item_effect.go`
 - the next-cast guards: `grep -n 'TimeActive\|lastProcAt' sim/druid/talents.go`
 
-| You changed…                                                | Update                        |
-| ----------------------------------------------------------- | ----------------------------- |
-| a `ProcTrigger` field or `AttachProcTriggerCallback`        | "Building a trigger", "Traps" |
-| `MakeProcTriggerAura`, `GetOrRegisterAura`                  | "Traps"                       |
-| `DynamicProcManager` or its constructors                    | "Chance"                      |
-| a suppress-proc flag, `SpellFlagProc` or `CanProcFromProcs` | "What a trigger hears"        |
-| the item proc builders or how `gen_db` writes a proc        | "Item and enchant procs"      |
-| a ruling's code or its measured number                      | `references/rulings.md`       |
+| You changed…                                                             | Update                        |
+| ------------------------------------------------------------------------ | ----------------------------- |
+| a `ProcTrigger` field, `AttachProcTriggerCallback` or a one-line handler | "Building a trigger", "Traps" |
+| `MakeProcTriggerAura`, `GetOrRegisterAura`                               | "Traps"                       |
+| `DynamicProcManager` or its constructors                                 | "Chance"                      |
+| a suppress-proc flag, `SpellFlagProc` or `CanProcFromProcs`              | "What a trigger hears"        |
+| the item proc builders or how `gen_db` writes a proc                     | "Item and enchant procs"      |
+| a ruling's code or its measured number                                   | `references/rulings.md`       |
 
 Then run `sh .github/skills/check_paths.sh .github/skills/wowsims-procs`.

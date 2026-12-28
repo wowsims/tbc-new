@@ -37,10 +37,7 @@ func addVersusTestMaces() {
 }
 
 func versusTestMainHand(id int32) []*proto.ItemSpec {
-	items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotMainHand+1)
-	for i := range items {
-		items[i] = &proto.ItemSpec{}
-	}
+	items := EmptyItemSpecs()
 	items[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: id}
 	return items
 }
@@ -107,8 +104,7 @@ func TestSheetListsBonusesAgainstEveryMobType(t *testing.T) {
 			t.Errorf("the sheet credits %v against %v, want %v alone", bonus.Sources, bonus.MobType, w.source)
 		}
 
-		sim := NewSim(&proto.RaidSimRequest{SimOptions: &proto.SimOptions{RandomSeed: 1}, Raid: raid, Encounter: versusTestEncounter(bonus.MobType)}, simsignals.CreateSignals())
-		sim.Reset()
+		sim := NewTestSim(raid, versusTestEncounter(bonus.MobType))
 		character := sim.Raid.Parties[0].Players[0].GetCharacter()
 		table := character.AttackTables[character.CurrentTarget.UnitIndex]
 		if table.VersusStats != w.stats || table.DamageDealtMultiplier != w.mult || table.CritMultiplier != w.mult {
@@ -119,9 +115,7 @@ func TestSheetListsBonusesAgainstEveryMobType(t *testing.T) {
 
 // A swap takes the stats against a mob type off with the item, and a swap back puts them on again.
 func TestItemSwapTradesTheItemsVersusStats(t *testing.T) {
-	sim := NewSim(&proto.RaidSimRequest{SimOptions: &proto.SimOptions{RandomSeed: 1}, Raid: versusTestRaid(),
-		Encounter: versusTestEncounter(proto.MobType_MobTypeUndead)}, simsignals.CreateSignals())
-	sim.Reset()
+	sim := NewTestSim(versusTestRaid(), versusTestEncounter(proto.MobType_MobTypeUndead))
 	character := sim.Raid.Parties[0].Players[0].GetCharacter()
 	table := character.AttackTables[character.CurrentTarget.UnitIndex]
 

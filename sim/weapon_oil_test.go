@@ -36,11 +36,7 @@ func TestWeaponOils(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			spellDamage := func(consumables *proto.ConsumesSpec) (gear, consumes, undead float64) {
-				items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
-				swap := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
-				for i := range items {
-					items[i], swap[i] = &proto.ItemSpec{}, &proto.ItemSpec{}
-				}
+				items, swap := core.EmptyItemSpecs(), core.EmptyItemSpecs()
 				items[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: tc.mainHand}
 				items[proto.ItemSlot_ItemSlotOffHand] = &proto.ItemSpec{Id: tc.offHand}
 				swap[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: staff}

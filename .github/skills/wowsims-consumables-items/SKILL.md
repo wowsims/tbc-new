@@ -56,6 +56,11 @@ database beside new registrations.
   `sim/common/classic/`, gear only one class can use in `sim/<class>/items.go` or `item_sets.go`. A class test binary
   registers only its own package, so a shared item left in a class folder never reaches the other classes.
 - **A set is one `core.NewItemSet`** with every bonus it has, in the folder its pieces' classes decide.
+- **An effect in `sim/common/tbc/` takes a registration in `item_procs.go` where one fits**: `registerItemProc` for a
+  proc, `registerSurvivalOnUse` for a survival use, `permanentAura` for an aura that is always up, `statBonus` and
+  `exposedStatBonus` for a set bonus that raises stats.
+- **Every package has these in core**: `core.NewWornItemAura` for an item whose effect is one aura,
+  `character.AddItemStatProc` for an item's stat proc, `core.SpellModSetBonus` for a set bonus that is one spell mod.
 - **An enchant on a weapon follows the hand it is on.** A proc reads its hand through
   `NewDynamicLegacyProcForEnchant` and registers with `character.ItemSwap.RegisterEnchantProc`
   (`wowsims-procs`). Mongoose builds one aura per hand.

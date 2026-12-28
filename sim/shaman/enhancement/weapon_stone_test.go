@@ -27,10 +27,7 @@ func TestShamanImbueReplacesStone(t *testing.T) {
 		{"imbues and stones on both", windfury, flametongue, weightstone, weightstone, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			gear := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
-			for i := range gear {
-				gear[i] = &proto.ItemSpec{}
-			}
+			gear := core.EmptyItemSpecs()
 			gear[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: dragonmaw}
 			gear[proto.ItemSlot_ItemSlotOffHand] = &proto.ItemSpec{Id: dragonmaw}
 

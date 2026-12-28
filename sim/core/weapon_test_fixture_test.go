@@ -56,10 +56,7 @@ func ensureWeaponTester() {
 }
 
 func WeaponTestSlots(mainHand, offHand, ranged int32) []*proto.ItemSpec {
-	items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
-	for i := range items {
-		items[i] = &proto.ItemSpec{}
-	}
+	items := EmptyItemSpecs()
 	items[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: mainHand}
 	items[proto.ItemSlot_ItemSlotOffHand] = &proto.ItemSpec{Id: offHand}
 	items[proto.ItemSlot_ItemSlotRanged] = &proto.ItemSpec{Id: ranged}
@@ -94,11 +91,7 @@ func weaponTestRaid(race proto.Race, equipped, swapped []*proto.ItemSpec) *proto
 // Runs the sim's events up to the given time.
 func stepSwingSim(t *testing.T, sim *Simulation, until time.Duration) {
 	t.Helper()
-	sim.AddPendingAction(NewDelayedAction(DelayedActionOptions{DoAt: until, OnAction: func(*Simulation) {}}))
-	for steps := 0; sim.CurrentTime < until; steps++ {
-		if steps > 10000 {
-			t.Fatalf("the sim did not reach %v", until)
-		}
-		sim.Step()
+	if !StepTo(sim, until) {
+		t.Fatalf("the sim did not reach %v", until)
 	}
 }

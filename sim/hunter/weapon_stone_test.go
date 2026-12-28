@@ -7,7 +7,6 @@ import (
 
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
-	"github.com/wowsims/tbc/sim/core/simsignals"
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
@@ -17,10 +16,7 @@ const (
 )
 
 func weaponSlots(mainHand, offHand, ranged int32) []*proto.ItemSpec {
-	items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
-	for i := range items {
-		items[i] = &proto.ItemSpec{}
-	}
+	items := core.EmptyItemSpecs()
 	items[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: mainHand}
 	items[proto.ItemSlot_ItemSlotOffHand] = &proto.ItemSpec{Id: offHand}
 	items[proto.ItemSlot_ItemSlotRanged] = &proto.ItemSpec{Id: ranged}
@@ -29,19 +25,9 @@ func weaponSlots(mainHand, offHand, ranged int32) []*proto.ItemSpec {
 
 // A hunter at the start of an iteration, with an item swap set if there is one.
 func stoneTestHunter(worn, swapped []*proto.ItemSpec, consumables *proto.ConsumesSpec) (*core.Simulation, *Hunter) {
-	sim := core.NewSim(&proto.RaidSimRequest{
-		Raid: core.SinglePlayerRaidProto(&proto.Player{
-			Class: proto.Class_ClassHunter, Race: proto.Race_RaceOrc, Spec: DefaultOptions,
-			Equipment:      &proto.EquipmentSpec{Items: worn},
-			EnableItemSwap: swapped != nil, ItemSwap: &proto.ItemSwap{Items: swapped},
-			Consumables: consumables,
-			Rotation:    &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
-		}, nil, nil, nil),
-		Encounter:  &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.NewDefaultTarget()}},
-		SimOptions: &proto.SimOptions{Iterations: 1},
-	}, simsignals.CreateSignals())
+	sim, hunter := newHunterSim(worn, swapped, func(player *proto.Player) { player.Consumables = consumables })
 	sim.Reset()
-	return sim, sim.Raid.Parties[0].Players[0].(*Hunter)
+	return sim, hunter
 }
 
 // A Sharpening Stone's 14 crit rating is for melee attacks alone. A Weightstone's counts for ranged attacks too. Neither

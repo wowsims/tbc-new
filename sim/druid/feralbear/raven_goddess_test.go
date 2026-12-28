@@ -13,10 +13,7 @@ import (
 func TestRavenGoddessFollowsTheItemSwap(t *testing.T) {
 	const ravenGoddess, ursoc = 32387, 27744
 	idol := func(id int32) []*proto.ItemSpec {
-		items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
-		for slot := range items {
-			items[slot] = &proto.ItemSpec{}
-		}
+		items := core.EmptyItemSpecs()
 		items[proto.ItemSlot_ItemSlotRanged].Id = id
 		return items
 	}

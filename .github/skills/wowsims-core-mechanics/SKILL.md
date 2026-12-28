@@ -103,14 +103,17 @@ entry measures them.
   `SpellBatchWindow` (10 ms) later (`aura_helpers.go`), after `OnCastComplete`. A stepped test needs `sim.Step()` to
   see it fire.
 - **Same-time, same-priority pending actions run in queue order** (`AddPendingAction` in `sim.go`).
+- **`sim.RunAt(at, priority, action)` runs an action once at a later time.** If the action has to be cancelled or moved,
+  use `core.NewDelayedAction`.
 - **`CallbackOnCastComplete` carries no result**, so a trigger's `ExtraCondition` gets a nil result, and its `Outcome`
   and `RequireDamageDealt` are never read on it (`aura_helpers.go`). Prove an order at runtime: `wowsims-testing`.
 
 ## What a cast uses
 
 - **Core takes the cost at the cast, and a refund is the spell's own call.** `spell.IssueRefund(sim)` gives back the
-  cost's refund share. A mana cost refunds nothing (`ManaCost.IssueRefund` in `mana.go`). An avoided Sinister Strike
-  gets 80% of its energy back and an avoided finisher nothing (EV-0028).
+  cost's refund share, and `spell.RefundOnMiss(sim, result)` does so where the hit did not land. A mana cost refunds
+  nothing (`ManaCost.IssueRefund` in `mana.go`). An avoided Sinister Strike gets 80% of its energy back and an avoided
+  finisher nothing (EV-0028).
 - **Combo points are not part of the cost.** A finisher spends them through `SpendComboPoints` (`energy.go`), apart
   from its energy.
 - **A spell's own charges (`MaxCharges`) are used by `ConsumeCharge`** and refuse the cast at zero.

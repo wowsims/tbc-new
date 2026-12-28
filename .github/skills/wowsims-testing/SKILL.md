@@ -20,7 +20,7 @@ for a reason you did not intend. Text here follows `wowsims-conventions`.
 | `sim/core/test_suite.go`               | runs a class suite, compares it against `<Suite>.results`, writes `<Suite>.results.tmp`  |
 | `sim/core/test_result_compare.go`      | the CompareResults subtest: the run again in three parts, compared with the one run      |
 | `sim/core/test_generators.go`          | the suite's test matrix: settings combinations, `AllItems`, stat weights, casts          |
-| `sim/core/test_utils.go`               | the helpers a throwaway test builds on (`RaidSimTest`, `GetTestBuildFromJSON`)           |
+| `sim/core/test_utils.go`               | the builders tests share (`NewTestSim`, `StepFor`, `GetTestBuildFromJSON`)               |
 | `sim/core/proto_test.go`               | `TestProtoVersioning`: the proto version against breaking changes                        |
 | `sim/core/spelldata/spelldata_test.go` | `withRows`: a test's own copy of the spell store rows                                    |
 
@@ -133,8 +133,14 @@ between the two combat logs.
 
 ## What a test asserts
 
-- **Tests add no production code**: the rule is in `AGENTS.md`, and `wowsims-review` step 2 checks for it. The `sim/`
-  code has no settled exception. The UI's is in `wowsims-ui` (Popover `container`).
+- **Tests add no production code**: the rule is in `AGENTS.md`, and `wowsims-review` step 2 checks for it. The
+  UI's settled exception is in `wowsims-ui` (Popover `container`).
+- **Builders that the tests of several packages share live in `sim/core/test_utils.go`.** They are the exception to the
+  rule above. A helper that one package needs stays in that package's `_test.go`.
+    - `NewTestSim` gives a reset sim on seed 1.
+    - `StepFor` steps it on by a duration and fails the test if the encounter ends first.
+    - `StepTo` steps it to a time. If it returns false, the encounter ended first, so fail the test.
+    - `EmptyItemSpecs` gives gear for a test to fill in.
 - **Logic, not data.** Outside `sim/<class>/` a test asserts what an effect does (what it modifies, when it fires, what
   it uses, how it scales). So a game build that changes an amount leaves it green. Expected values come from the game
   files data the production path reads, not from a literal. A test over the real tables checks only data-independent
@@ -156,6 +162,10 @@ between the two combat logs.
     - The stats sheet's per-source shares are tested in `sim/core/character_sheet_test.go`. The combat log tag's form
       is tested in `sim/core/attack_table_helpers_test.go`.
     - UI component tests are `wowsims-ui`.
+- **A test that steps the sim to a time calls `core.StepTo`.** No mana or energy tick keeps the clock moving. With an
+  empty rotation the queue can be dry, and then `sim.Step()` returns finished without advancing. A
+  `for sim.CurrentTime < end` loop then spins forever or stops far past `end`. `core.StepTo` queues a no-op wake at `end`
+  and stops there.
 
 ## Proving a claim at runtime
 

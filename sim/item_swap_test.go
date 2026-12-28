@@ -17,10 +17,7 @@ const dragonmaw, bladeOfMisfortune, skullflameShield = 28438, 31134, 1168
 // A fight at its start, with Dragonmaws in both hands and the given weapons in the swap set.
 func newSwapFight(player *proto.Player, mainHand, offHand int32) (*core.Simulation, *core.Character) {
 	hands := func(mainHand, offHand int32) []*proto.ItemSpec {
-		items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
-		for i := range items {
-			items[i] = &proto.ItemSpec{}
-		}
+		items := core.EmptyItemSpecs()
 		items[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: mainHand}
 		items[proto.ItemSlot_ItemSlotOffHand] = &proto.ItemSpec{Id: offHand}
 		return items
@@ -112,10 +109,7 @@ func TestNextAttackWithoutOffHand(t *testing.T) {
 func TestTrinketUsesFollowTheItemSwap(t *testing.T) {
 	const dragonspine = 28830
 	trinket := func(id int32) []*proto.ItemSpec {
-		items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotTrinket1+1)
-		for slot := range items {
-			items[slot] = &proto.ItemSpec{}
-		}
+		items := core.EmptyItemSpecs()
 		items[proto.ItemSlot_ItemSlotTrinket1].Id = id
 		return items
 	}
@@ -186,10 +180,7 @@ func TestTrinketUsesFollowTheItemSwap(t *testing.T) {
 func TestJomGabbarStopsStackingOnceSwappedOff(t *testing.T) {
 	const jomGabbar, dragonspine, use = 23570, 28830, 29602
 	trinket := func(id int32) []*proto.ItemSpec {
-		items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotTrinket1+1)
-		for slot := range items {
-			items[slot] = &proto.ItemSpec{}
-		}
+		items := core.EmptyItemSpecs()
 		items[proto.ItemSlot_ItemSlotTrinket1].Id = id
 		return items
 	}

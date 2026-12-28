@@ -17,20 +17,21 @@ any TBC class. Build from the class table.
 
 ## Where things live
 
-| Path                                       | What it is                                                                            |
-| ------------------------------------------ | ------------------------------------------------------------------------------------- |
-| `sim/core/spell.go`                        | `SpellConfig`, `RegisterSpell`, `ApplyEffects`                                        |
-| `sim/core/cast.go`                         | `CastConfig`, `Cast`, the GCD and its floor                                           |
-| `sim/core/aura.go`                         | `Aura`, `RegisterAura`, `GetOrRegisterAura`, the aura callbacks                       |
-| `sim/core/aura_helpers.go`                 | stat auras, `AttachSpellMod`, `AttachStatsBuff`, `AttachProcTrigger`, `MakePermanent` |
-| `sim/core/dot.go`                          | `DotConfig`, `Dot.Apply`, the tick period                                             |
-| `sim/core/spell_result.go`                 | `Dot.Snapshot`, `SnapshotPhysical`, `CalcAndDealPeriodicSnapshotDamage`               |
-| `sim/core/spell_mod.go`                    | `SpellModConfig` and the `SpellMod_*` kinds                                           |
-| `sim/core/exclusive_effect.go`             | exclusive effect categories and their priority                                        |
-| `sim/core/buffs.go`, `sim/core/debuffs.go` | the raid buffs and debuffs the request names, and the constructors a class copy calls |
-| `sim/core/shapeshift.go`                   | `CastRequirement`, which core checks on every cast that sets it                       |
-| `sim/paladin/spell_masks.go`               | a class's `ClassSpellMask` bits; other classes keep theirs beside the class type      |
-| `ui/sim/talents/trees/`                    | the talent trees, which give a talent's points                                        |
+| Path                                       | What it is                                                                             |
+| ------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `sim/core/spell.go`                        | `SpellConfig`, `RegisterSpell`, `ApplyEffects`                                         |
+| `sim/core/cast.go`                         | `CastConfig`, `Cast`, the GCD and its floor                                            |
+| `sim/core/aura.go`                         | `Aura`, `RegisterAura`, `GetOrRegisterAura`, the aura callbacks                        |
+| `sim/core/aura_helpers.go`                 | stat auras, `AttachSpellMod`, `AttachStatsBuff`, `AttachProcTrigger`, `MakePermanent`  |
+| `sim/core/dot.go`                          | `DotConfig`, `Dot.Apply`, the tick period                                              |
+| `sim/core/spell_result.go`                 | `Dot.Snapshot`, `SnapshotPhysical`, `CalcAndDealPeriodicSnapshotDamage`                |
+| `sim/common/shared/spell_data_casts.go`    | casts built from a rank: a magic hit (`DealDamage`, its missile and area forms), a dot |
+| `sim/core/spell_mod.go`                    | `SpellModConfig` and the `SpellMod_*` kinds                                            |
+| `sim/core/exclusive_effect.go`             | exclusive effect categories and their priority                                         |
+| `sim/core/buffs.go`, `sim/core/debuffs.go` | the raid buffs and debuffs the request names, and the constructors a class copy calls  |
+| `sim/core/shapeshift.go`                   | `CastRequirement`, which core checks on every cast that sets it                        |
+| `sim/paladin/spell_masks.go`               | a class's `ClassSpellMask` bits; other classes keep theirs beside the class type       |
+| `ui/sim/talents/trees/`                    | the talent trees, which give a talent's points                                         |
 
 ## An ability
 
@@ -48,6 +49,9 @@ examples.
 - **A spell is named by its `ClassSpellMask`**, the sim's own bits. Talents, set bonuses and procs pick spells by that
   mask (`SpellModConfig.ClassMask`, `ProcTrigger.ClassSpellMask`), so a new spell a talent modifies needs its bit.
 - **A hand-built physical special states its `DefenseType`** from the rank. The hit table reads it.
+- **A cast that only activates its buff takes `aura.ActivateOnCast` as its `ApplyEffects`.** One that only rolls and
+  puts up its dot calls `spell.CalcAndApplyDot(sim, target, outcome)`. A magic hit that deals one roll of the rank takes
+  `shared.DealDamage(rank.Direct)`, `shared.DealDamageAfterTravel` for a missile or `shared.DealAreaDamage`.
 - **The flags the game files state are set by hand** (`wowsims-spells` "Spell flags"): a bleed, No Active Defense,
   channel pushback, binary, suppressed procs.
 
@@ -55,7 +59,8 @@ examples.
 
 - **A dot takes its tick and schedule from the table**: `NumberOfTicks` and `TickLength` from the rank's
   `SpellDataPeriodic`, the tick through `dot.Snapshot(target, tick)` (or `SnapshotPhysical`) in `OnSnapshot`, then
-  `dot.CalcAndDealPeriodicSnapshotDamage` in `OnTick`.
+  `core.DealSnapshotTick` as the `OnTick`. `rank.Periodic.DotConfig(aura)` sets all four for a dot without a rule of its
+  own.
 - **A dot keeps the spell power and multipliers of its application** (EV-0020). `Dot.Apply` snapshots once, and every
   tick deals that amount until the dot is applied again. A buff gained mid-dot changes no tick.
 - **A tick never crits, misses or fully resists** (EV-0017), and a physical tick ignores armor (EV-0019). A tick rolls
@@ -68,6 +73,7 @@ examples.
   class copy and the raid input share one aura and one exclusive category. Never write a second aura for the same
   debuff.
 - **A permanent aura is `core.MakePermanent(aura)`**, which sets `NeverExpires` and activates it on reset.
+- **A buff that the next cast uses up takes `core.ConsumedByCast(mask)` as its `OnCastComplete`.**
 
 ## A talent's effect
 

@@ -57,10 +57,7 @@ func TestClassRestrictedItemsCarryTheirAllowlist(t *testing.T) {
 
 // The player in a sim, wearing one item.
 func wearing(player *proto.Player, slot proto.ItemSlot, itemID int32) *core.Character {
-	items := make([]*proto.ItemSpec, slot+1)
-	for i := range items {
-		items[i] = &proto.ItemSpec{}
-	}
+	items := core.EmptyItemSpecs()
 	items[slot] = &proto.ItemSpec{Id: itemID}
 	player.Name = "Tester"
 	player.Race = proto.Race_RaceHuman

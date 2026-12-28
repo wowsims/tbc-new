@@ -19,10 +19,7 @@ const (
 )
 
 func sheetHands(mainHand, offHand int32, ranged *proto.ItemSpec) []*proto.ItemSpec {
-	items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
-	for i := range items {
-		items[i] = &proto.ItemSpec{}
-	}
+	items := core.EmptyItemSpecs()
 	items[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: mainHand}
 	items[proto.ItemSlot_ItemSlotOffHand] = &proto.ItemSpec{Id: offHand}
 	if ranged != nil {

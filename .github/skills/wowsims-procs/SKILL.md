@@ -15,12 +15,13 @@ follows are in `references/rulings.md`. Text here follows `wowsims-conventions`.
 
 | Path                                          | What it is                                                                                   |
 | --------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `sim/core/aura_helpers.go`                    | `ProcTrigger`, `AttachProcTriggerCallback`, `MakeProcTriggerAura`, `AttachProcTrigger`       |
+| `sim/core/aura_helpers.go`                    | `ProcTrigger`, `MakeProcTriggerAura`, `AttachProcTrigger`, the one-line handlers             |
 | `sim/core/procs.go`                           | `DynamicProcManager` and its constructors: procs per minute or a fixed chance per weapon     |
 | `sim/core/flags.go`                           | the `ProcMask` bits, the outcomes, the suppress-proc `SpellFlag`s                            |
 | `sim/core/buffs.go`                           | Windfury Totem's trigger                                                                     |
 | `sim/common/shared/shared_utils.go`           | `NewProcStatBonusEffect`, `NewProcDamageEffect` and the other item and enchant proc builders |
 | `sim/common/itemhelpers/weaponprocs.go`       | chance-on-hit weapon builders                                                                |
+| `sim/common/tbc/item_procs.go`                | `registerItemProc`, for a hand-written item proc                                             |
 | `sim/common/tbc/stat_bonus_procs_auto_gen.go` | the generated item procs, one builder call per proc spell                                    |
 | `tools/database/dbc/item_effect.go`           | how `gen_db` reads an item proc's ICD (`procIcdMs`)                                          |
 
@@ -29,6 +30,9 @@ follows are in `references/rulings.md`. Text here follows `wowsims-conventions`.
 - **Register it one of two ways.** `unit.MakeProcTriggerAura(trigger)` gives it an aura of its own.
   `aura.AttachProcTrigger(trigger)` hears hits only while that aura is up (a set bonus, a talent's buff).
   `MakeDependentProcTriggerAura` is for a trigger on another unit than its parent aura.
+- **A one-line handler is a core function**: `core.ActivateAura(aura)`, `ActivateAndStack(aura)`, `CastAtTarget(spell)`,
+  `CastOnSelf(spell)` or `CastAtAttacker(spell)`. It binds its argument when the trigger is built, so register the spell
+  or aura first. If a field is set later, keep a closure.
 - **`Callback` names what it hears**: `CallbackOnSpellHitDealt`, `OnPeriodicDamageDealt`, `OnCastComplete`,
   `OnApplyEffects`, `OnHealDealt`, `OnSpellHitTaken` and the rest. Bits can be or-ed.
 - **`ProcMask` names which hits**: white swings per hand, specials, ranged, spell damage, healing.
@@ -126,6 +130,8 @@ follows are in `references/rulings.md`. Text here follows `wowsims-conventions`.
   `ProcEffect` in `proto/spell.proto`), and a builder call in `sim/common/tbc/stat_bonus_procs_auto_gen.go` registers it
   through `shared.NewProcStatBonusEffectWithVariants`. A commented-out block there is a proc the generator could not
   build. Which items take a hand-written effect is `wowsims-consumables-items`.
+- **`registerItemProc` registers the listener of a hand-written item proc in `sim/common/tbc/`.** It sets the listener's
+  name and the item's action, and keeps the proc live while the item is worn. Two listeners on one item need a name each.
 - **A hand-written proc keeps its rate in its code** with the reason on the line, or the `EV-` id when measured.
 - **An enchant proc on a weapon** uses `NewDynamicLegacyProcForEnchant(effectID, ppm, chance)`, which follows the
   enchant across hands and item swaps, and registers its aura with `character.ItemSwap.RegisterEnchantProc`.

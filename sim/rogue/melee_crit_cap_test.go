@@ -56,10 +56,7 @@ func TestMeleeCritCapOfEachHand(t *testing.T) {
 		{"no off hand", latros, 0, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
-			for slot := range items {
-				items[slot] = &proto.ItemSpec{}
-			}
+			items := core.EmptyItemSpecs()
 			items[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: tc.mainHand}
 			items[proto.ItemSlot_ItemSlotOffHand] = &proto.ItemSpec{Id: tc.offHand}
 			player := &proto.Player{Class: proto.Class_ClassRogue, Race: proto.Race_RaceHuman, Spec: DefaultOptions, TalentsString: DefaultTalents,

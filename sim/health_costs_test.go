@@ -7,7 +7,6 @@ import (
 
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
-	"github.com/wowsims/tbc/sim/core/simsignals"
 )
 
 // A spell's health cost is booked under the spell and not as damage taken.
@@ -28,12 +27,7 @@ func TestHealthCostsAreBookedUnderTheirSpell(t *testing.T) {
 			tc.player.Race = proto.Race_RaceHuman
 			tc.player.Equipment = &proto.EquipmentSpec{}
 			tc.player.Rotation = &proto.APLRotation{Type: proto.APLRotation_TypeAPL}
-			sim := core.NewSim(&proto.RaidSimRequest{
-				SimOptions: &proto.SimOptions{RandomSeed: 1},
-				Raid:       &proto.Raid{Parties: []*proto.Party{{Players: []*proto.Player{tc.player}, Buffs: &proto.PartyBuffs{}}}},
-				Encounter:  STEncounter,
-			}, simsignals.CreateSignals())
-			sim.Reset()
+			sim := core.NewTestSim(&proto.Raid{Parties: []*proto.Party{{Players: []*proto.Player{tc.player}, Buffs: &proto.PartyBuffs{}}}}, STEncounter)
 			character := sim.Raid.Parties[0].Players[0].GetCharacter()
 			spell := character.GetSpell(core.ActionID{SpellID: tc.spellID})
 			if spell == nil {

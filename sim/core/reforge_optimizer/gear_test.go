@@ -62,10 +62,7 @@ func TestMinimizeRegemsKeepsLargerSocketBonus(t *testing.T) {
 	const smooth, bold = int32(24048), int32(24027) // Yellow (no Red match), Red (Red match)
 
 	mkSpec := func(wristGem int32, handsGems []int32) *proto.EquipmentSpec {
-		items := make([]*proto.ItemSpec, core.NumItemSlots)
-		for i := range items {
-			items[i] = &proto.ItemSpec{}
-		}
+		items := core.EmptyItemSpecs()
 		items[wristSlot] = &proto.ItemSpec{Id: 28174, Gems: []int32{wristGem}}
 		items[handsSlot] = &proto.ItemSpec{Id: 32278, Gems: handsGems}
 		return &proto.EquipmentSpec{Items: items}
@@ -98,10 +95,7 @@ func TestMinimizeRegemsKeepsDifferentStatSocketBonus(t *testing.T) {
 	const smooth, bold = int32(24048), int32(24027) // Yellow (no Red match), Red (Red match)
 
 	mkSpec := func(backGem, legsGem int32) *proto.EquipmentSpec {
-		items := make([]*proto.ItemSpec, core.NumItemSlots)
-		for i := range items {
-			items[i] = &proto.ItemSpec{}
-		}
+		items := core.EmptyItemSpecs()
 		items[backSlot] = &proto.ItemSpec{Id: 24259, Gems: []int32{backGem}}
 		items[legsSlot] = &proto.ItemSpec{Id: 30121, Gems: []int32{legsGem}}
 		return &proto.EquipmentSpec{Items: items}
@@ -124,10 +118,7 @@ func TestMinimizeRegemsKeepsDifferentStatSocketBonus(t *testing.T) {
 // The wrists (28174, one Red socket) and hands (32278, two Red sockets) worn by the reorder tests
 // below. Every gem those tests use is Red, so both socket bonuses are earned in any order.
 func wristAndHandsSpec(wristGem int32, handsGem0 int32, handsGem1 int32) *proto.EquipmentSpec {
-	items := make([]*proto.ItemSpec, core.NumItemSlots)
-	for i := range items {
-		items[i] = &proto.ItemSpec{}
-	}
+	items := core.EmptyItemSpecs()
 	items[proto.ItemSlot_ItemSlotWrist] = &proto.ItemSpec{Id: 28174, Gems: []int32{wristGem}}
 	items[proto.ItemSlot_ItemSlotHands] = &proto.ItemSpec{Id: 32278, Gems: []int32{handsGem0, handsGem1}}
 	return &proto.EquipmentSpec{Items: items}
@@ -182,10 +173,7 @@ func TestMinimizeRegemsIgnoresSocketBonusWithoutMetaGem(t *testing.T) {
 	const smooth, bold, delicate = int32(24048), int32(24027), int32(24028) // Yellow, Red, Red
 
 	mkSpec := func(headGem, chestGem int32) *proto.EquipmentSpec {
-		items := make([]*proto.ItemSpec, core.NumItemSlots)
-		for i := range items {
-			items[i] = &proto.ItemSpec{}
-		}
+		items := core.EmptyItemSpecs()
 		items[proto.ItemSlot_ItemSlotHead] = &proto.ItemSpec{Id: 28180, Gems: []int32{headGem, 0}}
 		items[proto.ItemSlot_ItemSlotChest] = &proto.ItemSpec{Id: 29038, Gems: []int32{chestGem, delicate, smooth}}
 		return &proto.EquipmentSpec{Items: items}
@@ -214,10 +202,7 @@ func TestMinimizeRegemsRepeatsUntilNothingMoves(t *testing.T) {
 	const solid, runed, glowing = int32(32200), int32(32196), int32(32215)
 
 	mkSpec := func(shoulderGem, handsGem, waistGem int32) *proto.EquipmentSpec {
-		items := make([]*proto.ItemSpec, core.NumItemSlots)
-		for i := range items {
-			items[i] = &proto.ItemSpec{}
-		}
+		items := core.EmptyItemSpecs()
 		items[proto.ItemSlot_ItemSlotShoulder] = &proto.ItemSpec{Id: 30998, Gems: []int32{solid, shoulderGem}}
 		items[proto.ItemSlot_ItemSlotHands] = &proto.ItemSpec{Id: 30985, Gems: []int32{handsGem}}
 		items[proto.ItemSlot_ItemSlotWaist] = &proto.ItemSpec{Id: 34488, Gems: []int32{waistGem}}

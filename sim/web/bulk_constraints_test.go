@@ -409,10 +409,7 @@ func TestBulkSimReforgeOptimizerStatConstraintSource(t *testing.T) {
 func TestBulkSimReforgeOptimizerFitsTheWeaponStone(t *testing.T) {
 	const dagger, fistWeapon, sharpeningStone, weightstone = 28572, 27846, 23529, 28421
 	gear := func(mainHand int32) *proto.EquipmentSpec {
-		items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
-		for i := range items {
-			items[i] = &proto.ItemSpec{}
-		}
+		items := core.EmptyItemSpecs()
 		items[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: mainHand}
 		return &proto.EquipmentSpec{Items: items}
 	}

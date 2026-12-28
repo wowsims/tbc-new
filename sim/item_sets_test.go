@@ -9,7 +9,6 @@ import (
 
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
-	"github.com/wowsims/tbc/sim/core/simsignals"
 )
 
 // A player of each class.
@@ -43,12 +42,7 @@ func fightWith(player *proto.Player, worn, swapped map[proto.ItemSlot]int32) (*c
 	if len(swapped) > 0 {
 		player.EnableItemSwap, player.ItemSwap = true, &proto.ItemSwap{Items: items(swapped)}
 	}
-	sim := core.NewSim(&proto.RaidSimRequest{
-		SimOptions: &proto.SimOptions{RandomSeed: 1},
-		Raid:       core.SinglePlayerRaidProto(player, nil, nil, nil),
-		Encounter:  STEncounter,
-	}, simsignals.CreateSignals())
-	sim.Reset()
+	sim := core.NewTestSim(core.SinglePlayerRaidProto(player, nil, nil, nil), STEncounter)
 	return sim, sim.Raid.Parties[0].Players[0].GetCharacter()
 }
 

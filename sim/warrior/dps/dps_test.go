@@ -79,6 +79,25 @@ func dpsWarriorSuite() core.CharacterSuiteConfig {
 	}
 }
 
+// Runs an orc Arms warrior in the P1 gear with no raid buffs. change edits the player first and sets the rotation.
+func runArms(t *testing.T, encounter *proto.Encounter, iterations int32, change func(*proto.Player)) *proto.RaidSimResult {
+	t.Helper()
+	player := &proto.Player{
+		Class: proto.Class_ClassWarrior, Race: proto.Race_RaceOrc, TalentsString: DefaultArmsTalents, Spec: DefaultOptions,
+		Equipment: core.GetGearSet("../../../ui/specs/warrior/dps/gear_sets", "p1_arms").GearSet,
+	}
+	change(player)
+	result := core.RunRaidSim(&proto.RaidSimRequest{
+		Raid:       core.SinglePlayerRaidProto(player, nil, nil, nil),
+		Encounter:  encounter,
+		SimOptions: &proto.SimOptions{Iterations: iterations, RandomSeed: 101, IsTest: true},
+	})
+	if result.Error != nil {
+		t.Fatalf("the sim failed: %s", result.Error.Message)
+	}
+	return result
+}
+
 var DefaultOptions = &proto.Player_DpsWarrior{
 	DpsWarrior: &proto.DpsWarrior{
 		Options: &proto.DpsWarrior_Options{

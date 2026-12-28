@@ -27,10 +27,7 @@ func TestItemEffectAppliesOnlyToAllowedClasses(t *testing.T) {
 	}
 
 	trinkets := func(first, second int32) []*proto.ItemSpec {
-		items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotTrinket2+1)
-		for i := range items {
-			items[i] = &proto.ItemSpec{}
-		}
+		items := EmptyItemSpecs()
 		items[proto.ItemSlot_ItemSlotTrinket1] = &proto.ItemSpec{Id: first}
 		items[proto.ItemSlot_ItemSlotTrinket2] = &proto.ItemSpec{Id: second}
 		return items

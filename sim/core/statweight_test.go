@@ -892,10 +892,7 @@ var (
 // The requests that weigh Agility and a bow of 30 DPS and speed 3.
 func bowStatWeightRequests(iterations int32) *proto.StatWeightRequestsData {
 	const bow = 900011
-	items := make([]*proto.ItemSpec, len(proto.ItemSlot_name))
-	for slot := range items {
-		items[slot] = &proto.ItemSpec{}
-	}
+	items := EmptyItemSpecs()
 	items[proto.ItemSlot_ItemSlotRanged].Id = bow
 	return buildStatWeightRequests(&proto.StatWeightsRequest{
 		Player: &proto.Player{

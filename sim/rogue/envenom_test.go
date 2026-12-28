@@ -12,10 +12,7 @@ import (
 func TestMutilateAndEnvenomByPoison(t *testing.T) {
 	const dagger, mutilate, envenom = 28768, 34413, 32645
 	windfury := &proto.PartyBuffs{WindfuryTotem: proto.TristateEffect_TristateEffectRegular}
-	gear := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
-	for i := range gear {
-		gear[i] = &proto.ItemSpec{}
-	}
+	gear := core.EmptyItemSpecs()
 	gear[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: dagger}
 	gear[proto.ItemSlot_ItemSlotOffHand] = &proto.ItemSpec{Id: dagger}
 

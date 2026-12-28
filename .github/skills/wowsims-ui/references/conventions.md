@@ -79,11 +79,12 @@ Adding one is three edits and no page:
    `.tsx` spec files, mage/dps's carried no JSX whatsoever and warlock/dps's only JSX was
    tsx-vanilla DOM construction, which the React port replaced outright; neither file survives.
    Promote to `.tsx` only if a spec genuinely renders a React element.
-2. A `PlayerSpec` class in `ui/sim/player/specs/<class>.ts` with its `launch: { phase, status }`,
-   exported through `ui/sim/player/specs/index.ts`. That field is the single source of truth for
-   launch status: `ui/app/header/SimTitleDropdown/` reads it on a spec page, and the landing page
-   (`ui/app/landing/`, entered from `ui/app/landing_entry.tsx`) builds its class menu and its per-spec
-   status badges from `PlayerSpecs` via `ui/app/landing/landing_classes.ts`, not a hand-written list.
+2. A `definePlayerSpec({...})` in `ui/sim/player/specs/<class>.ts` with its launch `status`,
+   exported through `ui/sim/player/specs/index.ts` and listed in the `specs` of its class's
+   `definePlayerClass({...})` (`ui/sim/player/classes/<class>.ts`). That `status` is the single source
+   of truth for launch status: `ui/app/header/SimTitleDropdown/` reads it on a spec page, and the landing
+   page (`ui/app/landing/`, entered from `ui/app/landing_entry.tsx`) builds its class menu and its
+   per-spec status badges from `PlayerSpecs` via `ui/app/landing/landing_classes.ts`, not a hand-written list.
 3. A theme block in `ui/styles/theme/specs.css`. TBC's pre-port `_sim.scss` per spec sets both a
    `--theme-color` (shared per class, e.g. every warrior spec references `$warrior`) and its own
    background image (`dps-warrior` and `protection-warrior` use two different files) — one block per spec,

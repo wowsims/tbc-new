@@ -33,11 +33,7 @@ func TestPawDamage(t *testing.T) {
 		{"two-handed mace with Greater Impact and a Weightstone", stormherald, greaterImpact, weightstone, 0, 12, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			gear := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
-			swap := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
-			for i := range gear {
-				gear[i], swap[i] = &proto.ItemSpec{}, &proto.ItemSpec{}
-			}
+			gear, swap := core.EmptyItemSpecs(), core.EmptyItemSpecs()
 			gear[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: tc.weapon, Enchant: tc.enchant}
 			swap[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: stormherald, Enchant: tc.enchant}
 

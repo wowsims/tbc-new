@@ -6,7 +6,6 @@ import (
 
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
-	"github.com/wowsims/tbc/sim/core/simsignals"
 )
 
 // Rapid Killing comes with a death that is the hunter's kill and adds 20% to the next Arcane Shot, Aimed Shot or
@@ -14,13 +13,8 @@ import (
 func TestRapidKillingComesWithACreditedKill(t *testing.T) {
 	encounter := core.MakeSingleTargetEncounter(0)
 	encounter.Targets = append(encounter.Targets, core.NewDefaultTarget())
-	sim := core.NewSim(&proto.RaidSimRequest{
-		Raid: core.SinglePlayerRaidProto(&proto.Player{Class: proto.Class_ClassHunter, Race: proto.Race_RaceOrc, Spec: DefaultOptions,
-			Equipment: &proto.EquipmentSpec{}, TalentsString: "-0000000" + "2"}, &proto.PartyBuffs{}, &proto.RaidBuffs{}, &proto.Debuffs{}),
-		Encounter:  encounter,
-		SimOptions: &proto.SimOptions{RandomSeed: 1},
-	}, simsignals.CreateSignals())
-	sim.Reset()
+	sim := core.NewTestSim(core.SinglePlayerRaidProto(&proto.Player{Class: proto.Class_ClassHunter, Race: proto.Race_RaceOrc, Spec: DefaultOptions,
+		Equipment: &proto.EquipmentSpec{}, TalentsString: "-0000000" + "2"}, &proto.PartyBuffs{}, &proto.RaidBuffs{}, &proto.Debuffs{}), encounter)
 	hunter := sim.Raid.Parties[0].Players[0].(HunterAgent).GetHunter()
 	if hunter.Talents.RapidKilling != 2 {
 		t.Fatalf("the talent string gives Rapid Killing %d, want 2", hunter.Talents.RapidKilling)
@@ -66,15 +60,10 @@ func TestRapidKillingComesWithTheHuntersOwnKill(t *testing.T) {
 	}
 	encounter := core.MakeSingleTargetEncounter(0)
 	encounter.Targets = append(encounter.Targets, core.NewDefaultTarget())
-	sim := core.NewSim(&proto.RaidSimRequest{
-		Raid: &proto.Raid{Parties: []*proto.Party{{
-			Players: []*proto.Player{hunterProto("First"), hunterProto("Second")},
-			Buffs:   &proto.PartyBuffs{},
-		}}, Buffs: &proto.RaidBuffs{}, Debuffs: &proto.Debuffs{}},
-		Encounter:  encounter,
-		SimOptions: &proto.SimOptions{RandomSeed: 1},
-	}, simsignals.CreateSignals())
-	sim.Reset()
+	sim := core.NewTestSim(&proto.Raid{Parties: []*proto.Party{{
+		Players: []*proto.Player{hunterProto("First"), hunterProto("Second")},
+		Buffs:   &proto.PartyBuffs{},
+	}}, Buffs: &proto.RaidBuffs{}, Debuffs: &proto.Debuffs{}}, encounter)
 	var hunters []*Hunter
 	var buffs []*core.Aura
 	for _, agent := range sim.Raid.Parties[0].Players {

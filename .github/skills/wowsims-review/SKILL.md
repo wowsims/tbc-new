@@ -34,7 +34,8 @@ every export, prop or parameter it adds. Read the PR body and the commit message
 
 - **Production code that only a test uses** (the rule is in `AGENTS.md`). For each new export, prop, parameter,
   branch or `index.ts` re-export, find a caller outside tests. If there is none, change the test instead (a fixture
-  in `ui/testing/` or the test file, a stub at the module boundary).
+  in `ui/testing/` or the test file, a stub at the module boundary). A builder in `sim/core/test_utils.go` that the
+  tests of several packages share is a settled exception (`wowsims-testing` §What a test asserts).
 - **A comment that claims what the code no longer does.** Check each comment that names a read, a row, a file or a
   dependency against the code after the diff. A comment the change made untrue is a finding.
 - **Orphans the change made.** A function with no caller, a mask naming a spell nothing registers or an empty

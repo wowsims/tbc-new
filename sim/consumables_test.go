@@ -10,7 +10,6 @@ import (
 	"github.com/wowsims/tbc/assets/database"
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
-	"github.com/wowsims/tbc/sim/core/simsignals"
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
@@ -28,10 +27,7 @@ const (
 func consumer(t *testing.T, profession proto.Profession, consumes *proto.ConsumesSpec, changes ...func(*proto.RaidSimRequest)) (*core.Simulation, *core.Character) {
 	t.Helper()
 	RegisterAll()
-	items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
-	for i := range items {
-		items[i] = &proto.ItemSpec{}
-	}
+	items := core.EmptyItemSpecs()
 	request := &proto.RaidSimRequest{
 		Raid: core.SinglePlayerRaidProto(&proto.Player{
 			Class: proto.Class_ClassMage, Race: proto.Race_RaceTroll, Profession1: profession,
@@ -39,14 +35,12 @@ func consumer(t *testing.T, profession proto.Profession, consumes *proto.Consume
 			Spec:     &proto.Player_Mage{Mage: &proto.Mage{Options: &proto.Mage_Options{ClassOptions: &proto.MageOptions{}}}},
 			Rotation: &proto.APLRotation{},
 		}, nil, nil, nil),
-		Encounter:  &proto.Encounter{Duration: 600, Targets: []*proto.Target{core.NewDefaultTarget(), core.NewDefaultTarget(), core.NewDefaultTarget()}},
-		SimOptions: &proto.SimOptions{RandomSeed: 1},
+		Encounter: &proto.Encounter{Duration: 600, Targets: []*proto.Target{core.NewDefaultTarget(), core.NewDefaultTarget(), core.NewDefaultTarget()}},
 	}
 	for _, change := range changes {
 		change(request)
 	}
-	sim := core.NewSim(request, simsignals.CreateSignals())
-	sim.Reset()
+	sim := core.NewTestSim(request.Raid, request.Encounter)
 	return sim, sim.Raid.Parties[0].Players[0].GetCharacter()
 }
 
@@ -286,10 +280,7 @@ func TestExplosivesShareTheirCooldown(t *testing.T) {
 func TestSheetNamesConsumablesAgainstAMobType(t *testing.T) {
 	const demonslaying, blessedWizardOil, dagger = 9224, 23123, 28768
 	RegisterAll()
-	items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
-	for i := range items {
-		items[i] = &proto.ItemSpec{}
-	}
+	items := core.EmptyItemSpecs()
 	items[proto.ItemSlot_ItemSlotMainHand].Id = dagger
 	result := core.ComputeStats(&proto.ComputeStatsRequest{
 		Raid: core.SinglePlayerRaidProto(&proto.Player{
@@ -486,10 +477,7 @@ func TestWizardOilRaisesHealing(t *testing.T) {
 	const superiorWizardOil, dagger = 22522, 28768
 	RegisterAll()
 	consumesStats := func(consumes *proto.ConsumesSpec) stats.Stats {
-		items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
-		for i := range items {
-			items[i] = &proto.ItemSpec{}
-		}
+		items := core.EmptyItemSpecs()
 		items[proto.ItemSlot_ItemSlotMainHand].Id = dagger
 		result := core.ComputeStats(&proto.ComputeStatsRequest{
 			Raid: core.SinglePlayerRaidProto(&proto.Player{

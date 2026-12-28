@@ -1213,10 +1213,7 @@ func TestBulkEnchantCountMatchesCandidates(t *testing.T) {
 
 func bulkRingRuleCandidates(t *testing.T, profession proto.Profession) *proto.BulkCandidatesResult {
 	t.Helper()
-	items := make([]*proto.ItemSpec, core.NumItemSlots)
-	for slot := range items {
-		items[slot] = &proto.ItemSpec{}
-	}
+	items := core.EmptyItemSpecs()
 	items[proto.ItemSlot_ItemSlotBack] = &proto.ItemSpec{Id: bulkEnchantCloakID}
 	items[proto.ItemSlot_ItemSlotFinger1] = &proto.ItemSpec{Id: bulkEnchantRingRID, Enchant: bulkEnchantRingKept}
 	request := &proto.BulkCandidatesRequest{
