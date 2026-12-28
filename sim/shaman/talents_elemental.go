@@ -160,10 +160,15 @@ func (shaman *Shaman) applyElementalMastery() {
 		return
 	}
 
+	var emSpell *core.Spell
 	emAura := shaman.RegisterAura(core.Aura{
 		ActionID: core.ActionID{SpellID: 16166},
 		Label:    "Elemental Mastery",
 		Duration: core.NeverExpires,
+		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
+			// 16166 has Cooldown On Event: its cooldown starts when the aura ends.
+			emSpell.CD.Use(sim)
+		},
 		OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
 			if !spell.Matches(SpellMaskFire | SpellMaskFrost | SpellMaskNature) {
 				return
@@ -180,7 +185,7 @@ func (shaman *Shaman) applyElementalMastery() {
 		ClassMask:  SpellMaskFire | SpellMaskFrost | SpellMaskNature,
 	})
 
-	spell := shaman.RegisterSpell(core.SpellConfig{
+	emSpell = shaman.RegisterSpell(core.SpellConfig{
 		ActionID:    core.ActionID{SpellID: 16166},
 		SpellSchool: core.SpellSchoolNature,
 		DefenseType: core.DefenseTypeMagic,
@@ -191,13 +196,16 @@ func (shaman *Shaman) applyElementalMastery() {
 				Duration: time.Second * 180,
 			},
 		},
+		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
+			return !emAura.IsActive()
+		},
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			emAura.Activate(sim)
 		},
 	})
 
 	shaman.AddMajorCooldown(core.MajorCooldown{
-		Spell: spell,
+		Spell: emSpell,
 		Type:  core.CooldownTypeDPS,
 	})
 }

@@ -195,3 +195,18 @@ func TestPremeditationPointsAreLostWhenUnused(t *testing.T) {
 		}
 	}
 }
+
+// Seal Fate adds a combo point to a crit of every ability that adds one, Ghostly Strike too.
+func TestSealFateHearsGhostlyStrike(t *testing.T) {
+	const ghostlyStrike = 14278
+	sim, rogue := newTalentsFight(strings.Repeat("0", 15)+"5--0000001", nil, nil)
+	target := sim.Encounter.ActiveTargetUnits[0]
+	rogue.AddStatsDynamic(sim, stats.Stats{stats.PhysicalHitPercent: 100, stats.PhysicalCritPercent: 200, stats.ExpertiseRating: 5000})
+	rogue.GetSpell(core.ActionID{SpellID: ghostlyStrike}).SkipCastAndApplyEffects(sim, target)
+	for end := sim.CurrentTime + time.Second; sim.CurrentTime < end; {
+		sim.Step()
+	}
+	if got := rogue.ComboPoints(); got != 2 {
+		t.Errorf("a critical Ghostly Strike gives %d combo points, want 2", got)
+	}
+}

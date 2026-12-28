@@ -404,15 +404,16 @@ func (mage *Mage) registerMasterOfElements() {
 	manaMetrics := mage.NewManaMetrics(core.ActionID{SpellID: 29076})
 
 	mage.MakeProcTriggerAura(core.ProcTrigger{
-		Name:           "Master of Elements",
-		Duration:       core.NeverExpires,
-		ClassSpellMask: MageSpellFire | MageSpellFrost,
-		Outcome:        core.OutcomeCrit,
+		Name:     "Master of Elements",
+		Callback: core.CallbackOnSpellHitDealt,
+		ProcMask: core.ProcMaskSpellDamage,
+		Outcome:  core.OutcomeCrit,
+		ICD:      time.Millisecond * 9, // One refund for a cast that crits several targets.
+		ExtraCondition: func(_ *core.Simulation, spell *core.Spell, _ *core.SpellResult) bool {
+			return spell.SpellSchool.Matches(core.SpellSchoolFire|core.SpellSchoolFrost) && spell.Cost != nil
+		},
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			if spell.CurCast.Cost == 0 {
-				return
-			}
-			mage.AddMana(sim, spell.DefaultCast.Cost*refundCoeff, manaMetrics)
+			mage.AddMana(sim, float64(spell.Cost.BaseCost)*refundCoeff, manaMetrics)
 		},
 	})
 }

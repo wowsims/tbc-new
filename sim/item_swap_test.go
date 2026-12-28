@@ -178,3 +178,37 @@ func TestWeaponSwapBeforeThePull(t *testing.T) {
 		})
 	}
 }
+
+// Run speed from two sources counts once, and stays as long as one of them is worn.
+func TestRunSpeedAfterSwap(t *testing.T) {
+	const catsSwiftness, boarsSpeed, swiftSkyfireDiamond = 2939, 2940, 25894
+	const boots, helm = 28545, 28963 // Any boots, and a helm with a meta socket.
+	boot := func(enchant int32) *proto.ItemSpec { return &proto.ItemSpec{Id: boots, Enchant: enchant} }
+	const feet, head = proto.ItemSlot_ItemSlotFeet, proto.ItemSlot_ItemSlotHead
+	meta := &proto.ItemSpec{Id: helm, Gems: []int32{swiftSkyfireDiamond}}
+
+	for _, tc := range []struct {
+		name            string
+		gear, swap      slotItems
+		worn, swappedIn float64
+	}{
+		{"Cat's Swiftness, then Boar's Speed", slotItems{feet: boot(catsSwiftness)}, slotItems{feet: boot(boarsSpeed)}, 1.08, 1.08},
+		{"Boar's Speed, then Cat's Swiftness", slotItems{feet: boot(boarsSpeed)}, slotItems{feet: boot(catsSwiftness)}, 1.08, 1.08},
+		{"Boar's Speed, then no enchant", slotItems{feet: boot(boarsSpeed)}, slotItems{feet: boot(0)}, 1.08, 1},
+		{"a meta gem and Boar's Speed, then the gem alone", slotItems{head: meta, feet: boot(boarsSpeed)}, slotItems{feet: boot(0)}, 1.08, 1.08},
+	} {
+		sim, character := newGearFight(warriorPlayer(), tc.gear, tc.swap)
+		sim.CurrentTime = -10 * time.Second // Armor only swaps before the pull.
+		check := func(when string, want float64) {
+			t.Helper()
+			if got := character.PseudoStats.MovementSpeedMultiplier; !core.WithinToleranceFloat64(want, got, 1e-9) {
+				t.Errorf("%s: %v times the run speed %s, want %v", tc.name, got, when, want)
+			}
+		}
+		check("at the start", tc.worn)
+		character.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Swap1, false)
+		check("after the swap", tc.swappedIn)
+		character.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Main, false)
+		check("after the swap back", tc.worn)
+	}
+}

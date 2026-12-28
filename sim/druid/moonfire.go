@@ -20,7 +20,7 @@ func (druid *Druid) registerMoonfireDoTSpell() {
 		DefenseType:    moonfireRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,
 		ClassSpellMask: DruidSpellMoonfireDoT,
-		Flags:          core.SpellFlagPassiveSpell | core.SpellFlagTenthResistanceTicks,
+		Flags:          core.SpellFlagNoOnCastComplete | core.SpellFlagPassiveSpell | core.SpellFlagTenthResistanceTicks,
 
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
@@ -43,10 +43,7 @@ func (druid *Druid) registerMoonfireDoTSpell() {
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			result := spell.CalcOutcome(sim, target, spell.OutcomeAlwaysHitNoHitCounter)
-
 			spell.Dot(target).Apply(sim)
-			spell.DealOutcome(sim, result)
 		},
 	})
 }

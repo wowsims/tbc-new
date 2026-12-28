@@ -166,10 +166,11 @@ func (hunter *Hunter) registerFrenzy() {
 	}).AttachMultiplyMeleeSpeed(1.3)
 
 	hunter.Pet.MakeProcTriggerAura(core.ProcTrigger{
-		Name:       "Frenzy",
-		Callback:   core.CallbackOnSpellHitDealt,
-		Outcome:    core.OutcomeCrit,
-		ProcChance: spellData.Frenzy.FractionAt(hunter.Talents.Frenzy),
+		Name:             "Frenzy",
+		CanProcFromProcs: true, // 20784 carries the bit: Kill Command crits count.
+		Callback:         core.CallbackOnSpellHitDealt,
+		Outcome:          core.OutcomeCrit,
+		ProcChance:       spellData.Frenzy.FractionAt(hunter.Talents.Frenzy),
 
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			frenzy.Activate(sim)

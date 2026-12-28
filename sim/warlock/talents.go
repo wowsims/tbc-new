@@ -108,6 +108,10 @@ func (warlock *Warlock) registerAmplifyCurse() {
 		Tag:      "Affliction",
 		ActionID: actionID,
 		Duration: time.Second * 30,
+		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
+			// 18288 has Cooldown On Event: its cooldown starts when the aura ends.
+			warlock.AmplifyCurse.CD.Use(sim)
+		},
 		OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
 			if spell.Matches(WarlockSpellCurseOfAgony | WarlockSpellCurseOfDoom) {
 				warlock.AmplifyCurseAura.Deactivate(sim)
@@ -126,6 +130,9 @@ func (warlock *Warlock) registerAmplifyCurse() {
 				Timer:    warlock.NewTimer(),
 				Duration: time.Minute * 3,
 			},
+		},
+		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
+			return !warlock.AmplifyCurseAura.IsActive()
 		},
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
 			warlock.AmplifyCurseAura.Activate(sim)

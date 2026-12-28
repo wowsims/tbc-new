@@ -11,7 +11,7 @@ import (
 
 func (rogue *Rogue) registerCombatTalents() {
 	// Tier 1
-	rogue.registerImprovedGouge()
+	// Improved Gouge NYI
 	rogue.registerImprovedSinisterStrike()
 	rogue.registerLightningReflexes()
 
@@ -49,18 +49,6 @@ func (rogue *Rogue) registerCombatTalents() {
 
 	// Tier 9
 	rogue.registerSurpriseAttacks()
-}
-
-func (rogue *Rogue) registerImprovedGouge() {
-	if rogue.Talents.ImprovedGouge == 0 {
-		return
-	}
-
-	rogue.AddStaticMod(core.SpellModConfig{
-		Kind:      core.SpellMod_Cooldown_Flat,
-		ClassMask: RogueSpellGouge,
-		TimeValue: time.Millisecond * 500 * time.Duration(rogue.Talents.ImprovedGouge),
-	})
 }
 
 func (rogue *Rogue) registerImprovedSinisterStrike() {

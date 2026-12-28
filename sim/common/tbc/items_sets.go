@@ -34,6 +34,8 @@ var ItemSetDoomplateBattlegear = core.NewItemSet(core.ItemSet{
 				AttachProcTrigger(core.ProcTrigger{
 					Name:       "Doomplate Battlegear - 4PC",
 					ProcChance: 0.02,
+					ProcMask:   core.ProcMaskMelee,
+					Outcome:    core.OutcomeLanded,
 					Callback:   core.CallbackOnSpellHitDealt,
 					Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 						aura.Activate(sim)
@@ -67,6 +69,8 @@ var ItemSetWastewalkerArmor = core.NewItemSet(core.ItemSet{
 				AttachProcTrigger(core.ProcTrigger{
 					Name:       "Wastewalker Armor - 4PC",
 					ProcChance: 0.02,
+					ProcMask:   core.ProcMaskMelee,
+					Outcome:    core.OutcomeLanded,
 					Callback:   core.CallbackOnSpellHitDealt,
 					Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 						aura.Activate(sim)

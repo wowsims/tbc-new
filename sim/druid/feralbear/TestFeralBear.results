@@ -1837,8 +1837,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralBear-AllItems-WastewalkerArmor"
  value: {
-  dps: 360.27287
-  tps: 546.99813
+  dps: 358.74282
+  tps: 544.7107
   dtps: 1587.42729
   hps: 64.379
  }

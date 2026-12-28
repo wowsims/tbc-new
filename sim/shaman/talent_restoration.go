@@ -66,6 +66,9 @@ func (shaman *Shaman) applyNaturesSwiftness() {
 				Duration: time.Second * 180,
 			},
 		},
+		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
+			return !nsAura.IsActive()
+		},
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			nsAura.Activate(sim)
 		},

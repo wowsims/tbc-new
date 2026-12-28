@@ -91,7 +91,7 @@ func (rogue *Rogue) registerGhostlyStrike() {
 		ClassSpellMask: RogueSpellGhostlyStrike,
 		SpellSchool:    core.SpellSchoolPhysical,
 		DefenseType:    core.DefenseTypeMelee,
-		Flags:          core.SpellFlagAPL | core.SpellFlagMeleeMetrics,
+		Flags:          core.SpellFlagAPL | core.SpellFlagMeleeMetrics | SpellFlagBuilder,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,
 		MaxRange:       core.MaxMeleeRange,
 
@@ -332,7 +332,7 @@ func (rogue *Rogue) registerPremeditation() {
 		},
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			// "You must add to or use those combo points" (14183), so a builder keeps them too.
-			if (spell.Flags.Matches(SpellFlagFinisher|SpellFlagBuilder) || spell.Matches(RogueSpellGhostlyStrike)) && result.Landed() {
+			if spell.Flags.Matches(SpellFlagFinisher|SpellFlagBuilder) && result.Landed() {
 				shouldTimeout = false
 			}
 		},

@@ -285,6 +285,9 @@ func (priest *Priest) applyInnerFocus() {
 				Duration: time.Second * 180,
 			},
 		},
+		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
+			return !priest.InnerFocusAura.IsActive()
+		},
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
 			priest.InnerFocusAura.Activate(sim)
 		},

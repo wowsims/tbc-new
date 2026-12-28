@@ -1439,8 +1439,8 @@ dps_results: {
 dps_results: {
  key: "TestDpsWarrior-AllItems-WastewalkerArmor"
  value: {
-  dps: 1792.83213
-  tps: 951.35803
+  dps: 1789.24042
+  tps: 950.06567
   dtps: 6.37902
  }
 }

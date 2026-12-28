@@ -1,6 +1,7 @@
 package tbc
 
 import (
+	"fmt"
 	"time"
 
 	"github.com/wowsims/tbc/sim/common/shared"
@@ -227,7 +228,8 @@ func init() {
 	for _, enchantID := range movementSpeedEnchants {
 		core.NewEnchantEffect(enchantID, func(agent core.Agent) {
 			character := agent.GetCharacter()
-			aura := character.NewPassiveMovementSpeedAura("Minor Run Speed", core.ActionID{SpellID: 13889}, 0.08)
+			// One aura each: under one label, the enchant swapped out would end the speed of the one swapped in.
+			aura := character.NewPassiveMovementSpeedAura(fmt.Sprintf("Minor Run Speed (%d)", enchantID), core.ActionID{SpellID: 13889}, 0.08)
 
 			character.ItemSwap.RegisterEnchantProc(enchantID, aura)
 		})
