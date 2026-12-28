@@ -98,3 +98,22 @@ func TestSuppressedCritIsNotActualCrit(t *testing.T) {
 		t.Fatal("suppressed crit was not treated as landed")
 	}
 }
+
+func TestCriticalHeal(t *testing.T) {
+	sim := SetupFakeSim()
+	healer := sim.Raid.Parties[0].Players[0].GetCharacter()
+	heal := healer.RegisterSpell(SpellConfig{
+		ActionID:         ActionID{SpellID: 1},
+		SpellSchool:      SpellSchoolHoly,
+		DefenseType:      DefenseTypeMagic,
+		ProcMask:         ProcMaskSpellHealing,
+		BonusCritPercent: 100,
+		DamageMultiplier: 1,
+		ThreatMultiplier: 1,
+	})
+
+	result := heal.CalcHealing(sim, &healer.Unit, 1000, heal.OutcomeHealingCrit)
+	if !result.DidCrit() || math.Abs(result.Damage-1500) > 1e-9 {
+		t.Fatalf("a heal of 1000 with 100%% crit healed %v, crit %v; want a crit for 1500", result.Damage, result.DidCrit())
+	}
+}
