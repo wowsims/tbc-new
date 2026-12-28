@@ -557,8 +557,9 @@ func (druid *Druid) applyFeralInstincts() {
 		return
 	}
 
-	// Increases threat caused in Dire Bear Form by 5/10/15% per rank.
-	druid.BearFormAura.AttachMultiplicativePseudoStatBuff(&druid.PseudoStats.ThreatMultiplier, spellData.FeralInstinct.Effect(shared.A_ADD_FLAT_MODIFIER, shared.SPELLMOD_ALL_EFFECTS).MultiplierAt(druid.Talents.FeralInstinct))
+	// Adds 5/10/15 to the 30% more threat of the form's passive (21178), so 45% with all three points.
+	bonus := spellData.FeralInstinct.Effect(shared.A_ADD_FLAT_MODIFIER, shared.SPELLMOD_ALL_EFFECTS).FractionAt(druid.Talents.FeralInstinct)
+	druid.BearFormAura.AttachMultiplicativePseudoStatBuff(&druid.PseudoStats.ThreatMultiplier, (bearFormThreatMultiplier+bonus)/bearFormThreatMultiplier)
 }
 
 func (druid *Druid) applySubtlety() {

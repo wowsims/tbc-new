@@ -23,6 +23,9 @@ const AnimalSpiritRegenSuppression = 0.911337
 // and UI stats display.
 const BaseBearArmorMulti = 5.0
 
+// Feral Instinct adds to it.
+const bearFormThreatMultiplier = 1.3
+
 func (form DruidForm) Matches(other DruidForm) bool {
 	return (form & other) != 0
 }
@@ -237,7 +240,7 @@ func (druid *Druid) RegisterBearFormAura() {
 			druid.form = Bear
 			druid.SetCurrentPowerBar(core.RageBar)
 
-			druid.PseudoStats.ThreatMultiplier *= 1.3
+			druid.PseudoStats.ThreatMultiplier *= bearFormThreatMultiplier
 			druid.PseudoStats.SpiritRegenMultiplier *= AnimalSpiritRegenSuppression
 
 			druid.AddStatsDynamic(sim, statBonus)
@@ -263,7 +266,7 @@ func (druid *Druid) RegisterBearFormAura() {
 		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
 			druid.form = Humanoid
 
-			druid.PseudoStats.ThreatMultiplier /= 1.3
+			druid.PseudoStats.ThreatMultiplier /= bearFormThreatMultiplier
 			druid.PseudoStats.SpiritRegenMultiplier /= AnimalSpiritRegenSuppression
 
 			druid.AddStatsDynamic(sim, statBonus.Invert())
