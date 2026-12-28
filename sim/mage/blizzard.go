@@ -23,6 +23,7 @@ func (mage *Mage) registerBlizzardSpell() {
 		SpellSchool:    core.SpellSchoolFrost,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellDamage,
+		Flags:          core.SpellFlagProc, // 42198 lacks Not a Proc.
 		ClassSpellMask: MageSpellBlizzard,
 
 		DamageMultiplier: 1,
