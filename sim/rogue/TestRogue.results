@@ -844,6 +844,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestRogue-AllItems-NightslayerArmor"
+ value: {
+  dps: 1411.77477
+  tps: 701.65206
+ }
+}
+dps_results: {
  key: "TestRogue-AllItems-OgreMauler'sBadge-25628"
  value: {
   dps: 1795.78252
