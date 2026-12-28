@@ -190,7 +190,7 @@ func TestDemoralizingShoutTalentsSurviveDedup(t *testing.T) {
 	if configAura != warriorAura {
 		t.Fatalf("expected both Demoralizing Shout registrations to share one aura")
 	}
-	expectedPrio := 300.0 * (1 + 0.1*5)
+	expectedPrio := 300.0 * (1 + 0.08*5)
 	if prio := configAura.ExclusiveEffects[0].Priority; prio != expectedPrio {
 		t.Fatalf("expected Demoralizing Shout priority %f, got %f", expectedPrio, prio)
 	}

@@ -7,6 +7,7 @@ import (
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/simsignals"
+	"github.com/wowsims/tbc/sim/core/stats"
 	"github.com/wowsims/tbc/sim/warrior"
 )
 
@@ -100,6 +101,19 @@ func TestFocusedRageCosts(t *testing.T) {
 	} {
 		if got := cost(without, tc.mask) - cost(with, tc.mask); got != tc.cuts {
 			t.Errorf("Focused Rage takes %.0f rage off %s, want %.0f", got, name, tc.cuts)
+		}
+	}
+}
+
+// Improved Demoralizing Shout adds 8% a rank to the 300 attack power Demoralizing Shout takes.
+func TestImprovedDemoralizingShout(t *testing.T) {
+	for rank, want := range []float64{300, 324, 348, 372, 396, 420} {
+		sim, war := newTankFight(fmt.Sprintf("-00%d", rank))
+		boss := sim.Encounter.ActiveTargetUnits[0]
+		before := boss.GetStat(stats.AttackPower)
+		war.DemoralizingShoutAuras.Get(boss).Activate(sim)
+		if got := before - boss.GetStat(stats.AttackPower); !core.WithinToleranceFloat64(want, got, 1e-9) {
+			t.Errorf("rank %d: the boss loses %.0f attack power, want %.0f", rank, got, want)
 		}
 	}
 }
