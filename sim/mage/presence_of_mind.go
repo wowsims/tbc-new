@@ -54,6 +54,9 @@ func (mage *Mage) registerPresenceOfMindSpell() {
 				Duration: time.Second * 180,
 			},
 		},
+		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
+			return !mage.PresenceOfMindAura.IsActive()
+		},
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
 			mage.PresenceOfMindAura.Activate(sim)
 		},

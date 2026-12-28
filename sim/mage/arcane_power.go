@@ -23,7 +23,6 @@ func (mage *Mage) registerArcanePowerSpell() {
 		Kind:       core.SpellMod_DamageDone_Flat,
 	})
 
-	var arcanePowerSpell *core.Spell
 	mage.ArcanePowerAura = mage.RegisterAura(core.Aura{
 		Label:    "Arcane Power",
 		ActionID: core.ActionID{SpellID: 12042},
@@ -39,11 +38,10 @@ func (mage *Mage) registerArcanePowerSpell() {
 		OnExpire: func(_ *core.ExclusiveEffect, sim *core.Simulation) {
 			arcanePowerCostMod.Deactivate()
 			arcanePowerDmgMod.Deactivate()
-			arcanePowerSpell.CD.Use(sim)
 		},
 	})
 
-	arcanePowerSpell = mage.RegisterSpell(core.SpellConfig{
+	arcanePowerSpell := mage.RegisterSpell(core.SpellConfig{
 		ActionID:       core.ActionID{SpellID: 12042},
 		DefenseType:    core.DefenseTypeMagic,
 		Flags:          core.SpellFlagNoOnCastComplete,

@@ -152,6 +152,10 @@ func (rogue *Rogue) registerColdBlood() {
 		ActionID: core.ActionID{SpellID: 14177},
 		Duration: core.NeverExpires,
 
+		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
+			// 14177 has Cooldown On Event: its cooldown starts when the aura ends.
+			rogue.ColdBlood.CD.Use(sim)
+		},
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			if spell.Matches(RogueSpellActives) {
 				aura.Deactivate(sim)
@@ -174,6 +178,9 @@ func (rogue *Rogue) registerColdBlood() {
 			IgnoreHaste: true,
 		},
 
+		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
+			return !cbAura.IsActive()
+		},
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			cbAura.Activate(sim)
 		},
