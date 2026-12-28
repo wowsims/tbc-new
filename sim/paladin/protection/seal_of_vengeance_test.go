@@ -49,3 +49,42 @@ func TestHolyVengeanceTickScalesWithStacks(t *testing.T) {
 		}
 	}
 }
+
+// An application that lands is dealt like one that misses, so auras hear it and the log shows it.
+func TestHolyVengeanceDealsLandedApplications(t *testing.T) {
+	sim := core.NewSim(&proto.RaidSimRequest{
+		Raid: core.SinglePlayerRaidProto(
+			&proto.Player{
+				Class:         proto.Class_ClassPaladin,
+				Race:          proto.Race_RaceBloodElf,
+				TalentsString: DefaultProtectionTalents,
+				Equipment:     core.GetGearSet("../../../ui/specs/paladin/protection/gear_sets", "p2").GearSet,
+				Spec:          DefaultOptions,
+			},
+			nil, nil, nil,
+		),
+		Encounter: &proto.Encounter{
+			Duration: 180,
+			Targets:  []*proto.Target{core.NewDefaultTarget()},
+		},
+		SimOptions: &proto.SimOptions{RandomSeed: 100},
+	}, simsignals.CreateSignals())
+	sim.Reset()
+
+	target := sim.GetTargetUnitByIndex(0)
+	spell := sim.Raid.Parties[0].Players[0].GetCharacter().GetSpell(core.ActionID{SpellID: 31803})
+	dot := spell.Dot(target)
+	landed := int32(0)
+	dot.OnSpellHitTaken = func(_ *core.Aura, _ *core.Simulation, dealt *core.Spell, result *core.SpellResult) {
+		if dealt == spell && result.Landed() {
+			landed++
+		}
+	}
+
+	for range 10 {
+		spell.SkipCastAndApplyEffects(sim, target)
+	}
+	if hits := spell.SpellMetrics[target.UnitIndex].Hits; hits == 0 || landed != hits {
+		t.Errorf("%d of %d landed applications dealt", landed, hits)
+	}
+}

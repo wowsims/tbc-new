@@ -853,6 +853,7 @@ func (paladin *Paladin) registerSealOfVengeance() {
 				dot.SetStacks(sim, 1)
 				dot.TakeSnapshot(sim)
 			}
+			spell.DealOutcome(sim, hitResult)
 		},
 	})
 	// 20 PPM measured from TBC Anniversary logs (2026-09): 63 paladins, 6.3k landed swings with the seal up,
