@@ -489,8 +489,8 @@ dps_results: {
 dps_results: {
  key: "TestRogue-AllItems-EnchantWeapon-Deathfrost-3273"
  value: {
-  dps: 1754.56143
-  tps: 872.01703
+  dps: 1754.18406
+  tps: 871.82948
  }
 }
 dps_results: {
