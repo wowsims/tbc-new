@@ -170,7 +170,8 @@ func (shaman *Shaman) applyElementalMastery() {
 			emSpell.CD.Use(sim)
 		},
 		OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
-			if !spell.Matches(SpellMaskFire | SpellMaskFrost | SpellMaskNature) {
+			// 16166 lacks Can Proc From Procs: an overload does not use it up.
+			if !spell.Matches((SpellMaskFire | SpellMaskFrost | SpellMaskNature) &^ SpellMaskOverload) {
 				return
 			}
 			aura.Deactivate(sim)

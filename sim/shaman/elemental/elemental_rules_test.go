@@ -30,3 +30,19 @@ func TestTotemOfWrathCost(t *testing.T) {
 		t.Errorf("Totem of Wrath costs %v mana, want 147", got)
 	}
 }
+
+// 16166 lacks Can Proc From Procs: the overload of a bolt in flight leaves Elemental Mastery for the next cast.
+func TestOverloadLeavesElementalMastery(t *testing.T) {
+	const lightningBolt = 25449
+	sim, shaman := newElemental("00000000000000001")
+	mastery := shaman.GetAura("Elemental Mastery")
+	mastery.Activate(sim)
+	shaman.OnCastComplete(sim, shaman.LightningBoltOverloads[12])
+	if !mastery.IsActive() {
+		t.Error("the overload used up Elemental Mastery")
+	}
+	shaman.OnCastComplete(sim, shaman.GetSpell(core.ActionID{SpellID: lightningBolt}))
+	if mastery.IsActive() {
+		t.Error("Lightning Bolt did not use up Elemental Mastery")
+	}
+}
