@@ -86,7 +86,7 @@ func applyRaceEffects(agent Agent) {
 				},
 				CD: Cooldown{
 					Timer:    character.NewTimer(),
-					Duration: time.Second * 15,
+					Duration: time.Minute * 3,
 				},
 			},
 
