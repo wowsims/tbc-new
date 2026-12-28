@@ -7,6 +7,7 @@ import (
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/simsignals"
+	"github.com/wowsims/tbc/sim/core/stats"
 )
 
 func newTestWarlock(talents string, summon proto.WarlockOptions_Summon) (*core.Simulation, *Warlock) {
@@ -101,5 +102,39 @@ func TestExpectedDotTickMatchesTheSnapshot(t *testing.T) {
 		if got, want := spell.ExpectedTickDamage(sim, target), snapshot*hitChance; !core.WithinToleranceFloat64(want, got, 0.001) {
 			t.Errorf("%s: a new cast expects %0.2f, want %0.2f, the snapshot at %0.0f%% to hit", name, got, want, hitChance*100)
 		}
+	}
+}
+
+// Every hit of the Felguard gives 5% attack power for 10 sec, up to 10 times.
+func TestDemonicFrenzyStacks(t *testing.T) {
+	// Summon Felguard is the 22nd Demonology talent.
+	sim, warlock := newTestWarlock("-0000000000000000000001", proto.WarlockOptions_Felguard)
+	pet := warlock.Felguard
+	frenzy := pet.GetAura("Demonic Frenzy")
+	stepTo := func(end time.Duration) {
+		for sim.CurrentTime < end {
+			sim.Step()
+		}
+	}
+
+	sim.PrePull()
+	stepTo(0)
+	base := pet.GetStat(stats.AttackPower)
+	for sim.CurrentTime < 40*time.Second && frenzy.GetStacks() < 3 {
+		sim.Step()
+	}
+	if got, want := pet.GetStat(stats.AttackPower), base*1.15; frenzy.GetStacks() != 3 || !core.WithinToleranceFloat64(want, got, 1) {
+		t.Fatalf("%d stacks and %0.0f attack power, want 3 and %0.0f", frenzy.GetStacks(), got, want)
+	}
+	stepTo(40 * time.Second)
+	if got, want := pet.GetStat(stats.AttackPower), base*1.5; frenzy.GetStacks() != 10 || !core.WithinToleranceFloat64(want, got, 1) {
+		t.Errorf("%d stacks and %0.0f attack power after 40 sec, want 10 and %0.0f", frenzy.GetStacks(), got, want)
+	}
+
+	pet.AutoAttacks.CancelAutoSwing(sim)
+	pet.AutoCastAbilities = nil
+	stepTo(sim.CurrentTime + 11*time.Second)
+	if got := pet.GetStat(stats.AttackPower); frenzy.IsActive() || got != base {
+		t.Errorf("active %v with %0.0f attack power 11 sec after the last hit, want %0.0f", frenzy.IsActive(), got, base)
 	}
 }
