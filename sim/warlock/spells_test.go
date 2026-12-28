@@ -342,3 +342,19 @@ func TestSuppressionHit(t *testing.T) {
 		}
 	}
 }
+
+// The seed counts the damage its target takes, of any school and from anyone.
+func TestSeedOfCorruptionCountsEverySchool(t *testing.T) {
+	sim, warlock := newTestWarlock("", proto.WarlockOptions_NoSummon)
+	target := warlock.CurrentTarget
+	dot := warlock.GetSpell(core.ActionID{SpellID: seedRank.SpellID}).Dot(target)
+	result := &core.SpellResult{Target: target, Outcome: core.OutcomeHit, Damage: 10000}
+	dot.Apply(sim)
+	if target.OnSpellHitTaken(sim, warlock.Immolate, result); dot.IsActive() {
+		t.Error("a Fire hit for 10000 does not set the seed off")
+	}
+	dot.Apply(sim)
+	if target.OnPeriodicDamageTaken(sim, warlock.Immolate.RelatedDotSpell, result); dot.IsActive() {
+		t.Error("a Fire tick for 10000 does not set the seed off")
+	}
+}

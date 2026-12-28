@@ -87,16 +87,13 @@ func (warlock *Warlock) registerSeed() {
 			Aura: core.Aura{
 				Label: "Seed",
 				OnSpellHitTaken: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-					if !result.Landed() || !spell.SpellSchool.Matches(core.SpellSchoolShadow) {
+					if !result.Landed() {
 						return
 					}
 
 					trySeedPop(sim, result.Target, result.Damage)
 				},
 				OnPeriodicDamageTaken: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-					if !spell.SpellSchool.Matches(core.SpellSchoolShadow) {
-						return
-					}
 					trySeedPop(sim, result.Target, result.Damage)
 				},
 				OnGain: func(aura *core.Aura, sim *core.Simulation) {
