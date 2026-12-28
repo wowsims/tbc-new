@@ -466,7 +466,7 @@ dps_results: {
   dps: 918.59597
   tps: 1595.73102
   dtps: 1477.30583
-  hps: 1.45622
+  hps: 1.38688
  }
 }
 dps_results: {
@@ -1476,7 +1476,7 @@ dps_results: {
   dps: 872.45284
   tps: 1566.71754
   dtps: 1218.57191
-  hps: 15.16667
+  hps: 14.44444
  }
 }
 dps_results: {
