@@ -98,7 +98,7 @@ func init() {
 		character.MakeProcTriggerAura(core.ProcTrigger{
 			Name:         "Enchant Weapon - Executioner",
 			Callback:     core.CallbackOnSpellHitDealt,
-			ActionID:     core.ActionID{SpellID: 28093},
+			ActionID:     core.ActionID{SpellID: 42976},
 			IsWeaponProc: true,
 			DPM:          character.NewDynamicLegacyProcForEnchant(3225, 1.0, 0),
 			Outcome:      core.OutcomeLanded,
