@@ -145,3 +145,38 @@ func TestWeaponSpecializationsAfterSwap(t *testing.T) {
 		}
 	}
 }
+
+// The two combo points of Premeditation are lost after 10 seconds, unless the rogue uses them or adds to them.
+func TestPremeditationPointsAreLostWhenUnused(t *testing.T) {
+	const sinisterStrike, ghostlyStrike, exposeArmor = 26862, 14278, 26866
+	for _, tc := range []struct {
+		name  string
+		casts []int32
+		want  int32
+	}{
+		{"unused", nil, 0},
+		{"used for Expose Armor", []int32{exposeArmor}, 0},
+		{"added to with Sinister Strike", []int32{sinisterStrike}, 3},
+		{"added to with Ghostly Strike", []int32{ghostlyStrike}, 3},
+	} {
+		sim, rogue := newTalentsFight("--0000001000000000001", nil, nil)
+		target := sim.Encounter.ActiveTargetUnits[0]
+		rogue.StealthAura.Activate(sim)
+		rogue.Premeditation.Cast(sim, target)
+		if rogue.ComboPoints() != 2 {
+			t.Fatalf("Premeditation gives %d combo points, want 2", rogue.ComboPoints())
+		}
+		for _, id := range tc.casts {
+			spell := rogue.GetSpell(core.ActionID{SpellID: id})
+			for points := rogue.ComboPoints(); rogue.ComboPoints() == points; {
+				spell.SkipCastAndApplyEffects(sim, target)
+			}
+		}
+		for end := sim.CurrentTime + 11*time.Second; sim.CurrentTime < end; {
+			sim.Step()
+		}
+		if got := rogue.ComboPoints(); got != tc.want {
+			t.Errorf("%s: %d combo points after 11 seconds, want %d", tc.name, got, tc.want)
+		}
+	}
+}
