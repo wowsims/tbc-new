@@ -304,3 +304,50 @@ func TestEnrageCharges(t *testing.T) {
 		t.Errorf("Enrage has %d charges after another crit, want 12", stacks)
 	}
 }
+
+// The shipped rotations reach a target 25 yards away with any rage at the start, by Intercept if it can be paid and on foot if not.
+func TestRotationsReachTheTarget(t *testing.T) {
+	arms, fury := dpsWarriorSuite(), dpsWarriorSuite()
+	arms.Talents, arms.Rotation = DefaultArmsTalents, core.GetAplRotation("../../../ui/specs/warrior/dps/apls", "arms")
+	for _, config := range []core.CharacterSuiteConfig{arms, fury} {
+		for _, startingRage := range []float64{0, 5, 10, 50} {
+			options := googleProto.Clone(DefaultOptions.DpsWarrior).(*proto.DpsWarrior)
+			options.Options.ClassOptions.StartingRage = startingRage
+			result := core.RunRaidSim(&proto.RaidSimRequest{
+				Raid: core.SinglePlayerRaidProto(&proto.Player{
+					Class: proto.Class_ClassWarrior, Race: proto.Race_RaceOrc, Spec: &proto.Player_DpsWarrior{DpsWarrior: options}, TalentsString: config.Talents,
+					Equipment: config.GearSet.GearSet, Rotation: config.Rotation.Rotation, DistanceFromTarget: 25,
+				}, nil, nil, nil),
+				Encounter:  &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.NewDefaultTarget()}},
+				SimOptions: &proto.SimOptions{Iterations: 10, RandomSeed: 101},
+			})
+			if result.Error != nil {
+				t.Fatal(result.Error.Message)
+			}
+			intercepts := int32(0)
+			for _, action := range result.RaidMetrics.Parties[0].Players[0].Actions {
+				if action.Id.GetSpellId() == 25275 {
+					intercepts += action.Targets[0].Casts
+				}
+			}
+			if dps := result.RaidMetrics.Dps.Avg; dps < 200 || (intercepts > 0) != (startingRage >= 10) {
+				t.Errorf("%s from %.0f rage: %.0f DPS, %d Intercepts", config.Rotation.Label, startingRage, dps, intercepts)
+			}
+		}
+	}
+}
+
+// Intercept costs 10 rage.
+func TestInterceptCost(t *testing.T) {
+	sim, war := newTalentsFight("", 28438, 28438)
+	target := sim.Encounter.ActiveTargetUnits[0]
+	intercept := war.GetSpell(core.ActionID{SpellID: 25275})
+	war.DistanceFromTarget = 20
+	war.SpendRage(sim, war.CurrentRage(), war.RageRefundMetrics)
+	for _, rage := range []float64{9, 1} {
+		war.AddRage(sim, rage, war.RageRefundMetrics)
+		if got, want := intercept.CanCast(sim, target), war.CurrentRage() >= 10; got != want {
+			t.Errorf("%.0f rage: castable %t, want %t", war.CurrentRage(), got, want)
+		}
+	}
+}
