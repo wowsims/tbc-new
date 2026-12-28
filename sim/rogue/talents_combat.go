@@ -123,7 +123,7 @@ func (rogue *Rogue) registerDualWieldSpecialization() {
 	}
 
 	rogue.AddStaticMod(core.SpellModConfig{
-		Kind:       core.SpellMod_DamageDone_Flat,
+		Kind:       core.SpellMod_DamageDone_Pct,
 		ProcMask:   core.ProcMaskMeleeOH,
 		FloatValue: spellData.DualWieldSpecialization.FractionAt(rogue.Talents.DualWieldSpecialization),
 	})

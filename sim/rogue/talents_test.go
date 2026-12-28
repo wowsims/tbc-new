@@ -279,3 +279,46 @@ func TestSinisterCallingWeaponDamage(t *testing.T) {
 		}
 	}
 }
+
+// Dual Wield Specialization raises the damage of the off-hand weapon, so it multiplies with the talents that raise an ability.
+func TestDualWieldSpecialization(t *testing.T) {
+	const dagger = 28768
+	_, rogue := newTalentsFight("000000000000000000001-000000000005000000000001-05",
+		map[proto.ItemSlot]int32{proto.ItemSlot_ItemSlotMainHand: dagger, proto.ItemSlot_ItemSlotOffHand: dagger}, nil)
+	for name, tc := range map[string]struct {
+		spell *core.Spell
+		want  float64
+	}{
+		"a white off-hand hit":              {rogue.AutoAttacks.OHAuto(), 1.5},
+		"Shiv, Surprise Attacks":            {rogue.Shiv, 1.5 * 1.1},
+		"Mutilate's off hand, Opportunity":  {rogue.MutilateOH, 1.5 * 1.2},
+		"Mutilate's main hand, Opportunity": {rogue.MutilateMH, 1.2},
+	} {
+		if got := tc.spell.DamageMultiplier * tc.spell.DamageMultiplierAdditive; !core.WithinToleranceFloat64(tc.want, got, 1e-9) {
+			t.Errorf("%s: does %.3f times its damage, want %.3f", name, got, tc.want)
+		}
+	}
+}
+
+// Mutilate does 50% more damage to a poisoned target, on top of the talents. This held before the talent multiplied, and guards that it still does.
+func TestMutilateOnPoisonedTarget(t *testing.T) {
+	const dagger, deadlyPoison = 28768, 27186
+	sim, rogue := newPoisonFight(&proto.ConsumesSpec{OhImbueId: deadlyPoison}, "000000000000000000001-000000000005",
+		map[proto.ItemSlot]int32{proto.ItemSlot_ItemSlotMainHand: dagger, proto.ItemSlot_ItemSlotOffHand: dagger}, nil)
+	target := sim.Encounter.ActiveTargetUnits[0]
+	poison := rogue.DeadlyPoison.Dot(target)
+	damage := func(poisoned bool) float64 {
+		metrics := &rogue.MutilateOH.SpellMetrics[target.UnitIndex]
+		before := metrics.TotalDamage
+		for range 10000 {
+			if poison.Deactivate(sim); poisoned {
+				poison.Apply(sim)
+			}
+			rogue.MutilateOH.SkipCastAndApplyEffects(sim, target)
+		}
+		return metrics.TotalDamage - before
+	}
+	if got := damage(true) / damage(false); !core.WithinToleranceFloat64(1.5, got, 0.03) {
+		t.Errorf("Mutilate's off hand does %.3f times the damage to a poisoned target, want 1.5", got)
+	}
+}

@@ -351,7 +351,7 @@ func (rogue *Rogue) newMutilateHitSpell(isMH bool) *core.Spell {
 
 			oldMultiplier := spell.DamageMultiplier
 			if (rogue.DeadlyPoison != nil && rogue.DeadlyPoison.Dot(target).IsActive()) || rogue.WoundPoisonDebuffAuras.Get(target).IsActive() {
-				spell.DamageMultiplier += 0.5
+				spell.DamageMultiplier *= 1.5
 			}
 
 			spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialBlockAndCrit)
