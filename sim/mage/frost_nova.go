@@ -8,8 +8,6 @@ var frostNovaRank = spellData.FrostNova.BySpellID(27088)
 
 func (mage *Mage) registerFrostNovaSpell() {
 
-	frostNovaCoefficient := 0.18799999356 // Per https://wago.tools/db2/SpellEffect?build=2.5.5.65295&filter%5BSpellID%5D=exact%253A122 Field "EffetBonusCoefficient"
-
 	mage.RegisterSpell(core.SpellConfig{
 		ActionID:       core.ActionID{SpellID: frostNovaRank.SpellID},
 		SpellSchool:    frostNovaRank.SpellSchool,
@@ -33,7 +31,7 @@ func (mage *Mage) registerFrostNovaSpell() {
 		},
 
 		DamageMultiplier: 1,
-		BonusCoefficient: frostNovaCoefficient,
+		BonusCoefficient: frostNovaRank.Direct.BonusCoefficient(),
 		ThreatMultiplier: 1,
 
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {

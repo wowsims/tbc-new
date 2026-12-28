@@ -79,3 +79,26 @@ func TestFireBlastMakesThreat(t *testing.T) {
 		t.Errorf("Fire Blast made %v threat for %v damage", threat, result.Damage)
 	}
 }
+
+// Improved Frost Nova (11165, 12475) shortens the cooldown, 2 sec per point.
+func TestImprovedFrostNova(t *testing.T) {
+	_, plain := newTestMage("")
+	_, talented := newTestMage("--" + talent(6, "2"))
+	frostNova := core.ActionID{SpellID: frostNovaRank.SpellID}
+	before, after := plain.GetSpell(frostNova), talented.GetSpell(frostNova)
+	if got := before.CD.Duration - after.CD.Duration; got != 4*time.Second {
+		t.Errorf("the cooldown is %s shorter, want 4s", got)
+	}
+	if after.DefaultCast.CastTime != before.DefaultCast.CastTime {
+		t.Errorf("the cast time changed from %s to %s", before.DefaultCast.CastTime, after.DefaultCast.CastTime)
+	}
+}
+
+// Frost Nova (27088) gains 4.3% of spell damage, rank by rank its own share.
+func TestFrostNovaCoefficient(t *testing.T) {
+	_, mage := newTestMage("")
+	frostNova := mage.GetSpell(core.ActionID{SpellID: frostNovaRank.SpellID})
+	if got, want := frostNova.BonusCoefficient, frostNovaRank.Direct.BonusCoefficient(); got != want || got > 0.05 {
+		t.Errorf("Frost Nova's coefficient is %v, want %v", got, want)
+	}
+}

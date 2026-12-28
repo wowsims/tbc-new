@@ -561,7 +561,7 @@ func (mage *Mage) registerImprovedFrostNova() {
 	mage.AddStaticMod(core.SpellModConfig{
 		ClassMask: MageSpellFrostNova,
 		TimeValue: time.Second * time.Duration(-2*mage.Talents.ImprovedFrostNova),
-		Kind:      core.SpellMod_CastTime_Flat,
+		Kind:      core.SpellMod_Cooldown_Flat,
 	})
 }
 
