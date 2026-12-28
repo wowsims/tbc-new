@@ -83,22 +83,42 @@ func TestCommendationOfKaelthas(t *testing.T) {
 	}
 }
 
+// Hand of Justice gives extra attacks with any melee weapon in either hand.
+func TestHandOfJusticeWithoutSword(t *testing.T) {
+	const handOfJustice = 11815
+	sim, character := newGearFight(warriorPlayer(), slotItems{
+		proto.ItemSlot_ItemSlotTrinket1: {Id: handOfJustice}, mainHandSlot: {Id: dragonmaw}, offHandSlot: {Id: dragonmaw},
+	}, nil)
+	mainHand, offHand := character.AutoAttacks.MHAuto(), character.AutoAttacks.OHAuto()
+	extraAttacks := 0
+	character.GetSpell(mainHand.ActionID.WithTag(handOfJustice)).ApplyEffects = func(*core.Simulation, *core.Unit, *core.Spell) { extraAttacks++ }
+
+	for hand, swing := range map[string]*core.Spell{"main": mainHand, "off": offHand} {
+		extraAttacks = 0
+		for range 2000 {
+			sim.CurrentTime += time.Second * 3
+			character.OnSpellHitDealt(sim, swing, &core.SpellResult{Target: character.CurrentTarget, Outcome: core.OutcomeHit, Damage: 1})
+		}
+		if extraAttacks == 0 {
+			t.Errorf("no extra attack on 2000 hits of a mace in the %s hand", hand)
+		}
+	}
+}
+
 // A proc bound to certain weapons rolls on the hits of the hands that hold them after a swap, and on no others.
 func TestProcFollowsSwappedWeapons(t *testing.T) {
-	const slicer, handOfJustice, warglaiveMH, warglaiveOH, blinkstrike = 28295, 11815, 32837, 32838, 31332
+	const warglaiveMH, warglaiveOH, blinkstrike = 32837, 32838, 31332
 	item := func(id int32) *proto.ItemSpec { return &proto.ItemSpec{Id: id} }
 
 	for _, tc := range []struct {
 		name, aura       string
-		trinket          int32
 		mainHand         int32
 		offHand          int32
 		procsMH, procsOH bool
 	}{
-		{"Hand of Justice", "Hand Of Justice", handOfJustice, slicer, slicer, true, true},
-		{"Twin Blades of Azzinoth", "The Twin Blades of Azzinoth 2P", 0, warglaiveMH, warglaiveOH, true, true},
-		{"Blinkstrike in the main hand", "Blinkstrike", 0, blinkstrike, dragonmaw, true, false},
-		{"Blinkstrike in the off hand", "Blinkstrike", 0, dragonmaw, blinkstrike, false, true},
+		{"Twin Blades of Azzinoth", "The Twin Blades of Azzinoth 2P", warglaiveMH, warglaiveOH, true, true},
+		{"Blinkstrike in the main hand", "Blinkstrike", blinkstrike, dragonmaw, true, false},
+		{"Blinkstrike in the off hand", "Blinkstrike", dragonmaw, blinkstrike, false, true},
 	} {
 		weapons := slotItems{mainHandSlot: item(tc.mainHand), offHandSlot: item(tc.offHand)}
 		maces := slotItems{mainHandSlot: item(dragonmaw), offHandSlot: item(dragonmaw)}
@@ -110,18 +130,11 @@ func TestProcFollowsSwappedWeapons(t *testing.T) {
 				gear, swap = weapons, maces
 			}
 			t.Run(name, func(t *testing.T) {
-				worn := slotItems{mainHandSlot: gear[mainHandSlot], offHandSlot: gear[offHandSlot]}
-				if tc.trinket != 0 {
-					worn[proto.ItemSlot_ItemSlotTrinket1] = item(tc.trinket)
-				}
-				sim, character := newGearFight(warriorPlayer(), worn, swap)
+				sim, character := newGearFight(warriorPlayer(), gear, swap)
 				aura := character.GetAura(tc.aura)
 
 				check := func(when string, held bool) {
 					t.Helper()
-					if !held && tc.trinket != 0 {
-						return // The trinket stays on, and whether its proc needs a sword is open.
-					}
 					for hand, want := range map[core.ProcMask]bool{core.ProcMaskMeleeMHAuto: tc.procsMH, core.ProcMaskMeleeOHAuto: tc.procsOH} {
 						if got := aura.IsActive() && aura.Dpm.Chance(hand, sim) > 0; got != (want && held) {
 							t.Errorf("%s: a hit with proc mask %d can proc: %v, want %v", when, hand, got, want && held)

@@ -4,7 +4,6 @@ import (
 	"time"
 
 	"github.com/wowsims/tbc/sim/core"
-	"github.com/wowsims/tbc/sim/core/proto"
 )
 
 func init() {
@@ -13,18 +12,12 @@ func init() {
 		character := agent.GetCharacter()
 		var handOfJusticeSpell *core.Spell
 
-		extraAttackDPM := func() *core.DynamicProcManager {
-			return character.NewFixedProcChanceManager(
-				0.013333,
-				character.GetProcMaskForTypes(proto.WeaponType_WeaponTypeSword),
-			)
-		}
-
-		dpm := extraAttackDPM()
-
+		// Every melee hit that is not a proc itself rolls, whatever the weapon: 331 procs on 29,621 hits without a sword in
+		// TBC Anniversary logs.
 		procTrigger := character.MakeProcTriggerAura(core.ProcTrigger{
 			Name:               "Hand Of Justice",
-			DPM:                dpm,
+			ProcMask:           core.ProcMaskMelee,
+			ProcChance:         0.013333,
 			ICD:                time.Second * 2,
 			TriggerImmediately: true,
 			Outcome:            core.OutcomeLanded,
@@ -39,10 +32,6 @@ func init() {
 			config.ActionID = config.ActionID.WithTag(11815)
 			config.Flags |= core.SpellFlagPassiveSpell
 			handOfJusticeSpell = character.GetOrRegisterSpell(config)
-		})
-
-		character.RegisterItemSwapCallback(core.AllMeleeWeaponSlots(), func(sim *core.Simulation, slot proto.ItemSlot) {
-			*dpm = *extraAttackDPM()
 		})
 
 		character.ItemSwap.RegisterProc(11815, procTrigger)

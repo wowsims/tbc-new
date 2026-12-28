@@ -874,9 +874,9 @@ dps_results: {
 dps_results: {
  key: "TestFeralBear-AllItems-HandofJustice-11815"
  value: {
-  dps: 397.87109
-  tps: 614.45992
-  dtps: 1087.45059
+  dps: 403.06716
+  tps: 622.38341
+  dtps: 1088.09523
   hps: 71.22702
  }
 }

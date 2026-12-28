@@ -735,8 +735,8 @@ dps_results: {
 dps_results: {
  key: "TestDpsWarrior-AllItems-HandofJustice-11815"
  value: {
-  dps: 2025.44764
-  tps: 1071.4315
+  dps: 2053.42886
+  tps: 1085.66677
   dtps: 6.42146
  }
 }
