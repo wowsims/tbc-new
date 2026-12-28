@@ -246,8 +246,27 @@ func init() {
 			return
 		}
 
-		hunter.Pet.PseudoStats.DamageDealtMultiplier *= 1.03
-		hunter.Pet.AddStat(stats.PhysicalCritPercent, 3)
+		slots := []proto.ItemSlot{proto.ItemSlot_ItemSlotShoulder}
+
+		// 3% damage (27205) and 2% crit (27042) for the pet, which resets after its hunter.
+		aura := hunter.Pet.RegisterAura(core.Aura{
+			Label:    "Beast-tamer's Shoulders",
+			Duration: core.NeverExpires,
+			OnReset: func(aura *core.Aura, sim *core.Simulation) {
+				if hunter.HasItemEquipped(30892, slots) {
+					aura.Activate(sim)
+				}
+			},
+		}).AttachMultiplicativePseudoStatBuff(
+			&hunter.Pet.PseudoStats.DamageDealtMultiplier, 1.03,
+		).AttachStatBuff(stats.PhysicalCritPercent, 2)
+		hunter.RegisterItemSwapCallback(slots, func(sim *core.Simulation, _ proto.ItemSlot) {
+			if !hunter.HasItemEquipped(30892, slots) {
+				aura.Deactivate(sim)
+			} else if hunter.Pet.IsEnabled() && !aura.IsActive() {
+				aura.Activate(sim)
+			}
+		})
 	})
 
 	// Black Bow of the Betrayer

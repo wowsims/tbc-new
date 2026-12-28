@@ -37,8 +37,8 @@ func TestBeastTamersShoulders(t *testing.T) {
 	petCrit := func(shoulders int32) float64 {
 		return newHunter(proto.HunterOptions_Ravager, shoulders).Pet.GetStat(stats.PhysicalCritPercent)
 	}
-	if got := petCrit(beastTamersShoulders) - petCrit(0); !core.WithinToleranceFloat64(3, got, 1e-6) {
-		t.Errorf("the pet gains %v%% crit, want 3%%", got)
+	if got := petCrit(beastTamersShoulders) - petCrit(0); !core.WithinToleranceFloat64(2, got, 1e-6) {
+		t.Errorf("the pet gains %v%% crit, want 2%%", got)
 	}
 	if newHunter(proto.HunterOptions_PetNone, beastTamersShoulders).Pet != nil {
 		t.Error("a hunter without a pet has one")
