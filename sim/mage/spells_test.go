@@ -122,3 +122,27 @@ func TestIgniteAfterEveryFireSpell(t *testing.T) {
 		}
 	}
 }
+
+// Clearcasting (12536) pays for the mage's next damage spell, and a hit of any of them can bring it.
+func TestClearcastingCoversEveryDamageSpell(t *testing.T) {
+	// Arcane Concentration is the 6th Arcane talent, Blast Wave the 15th Fire talent.
+	sim, mage := newTestMage(talent(6, "5") + "-" + talent(15, "1"))
+	for name, spellID := range map[string]int32{
+		"Fireball": fireballRank.SpellID, "Blast Wave": blastWaveRank.SpellID, "Frost Nova": frostNovaRank.SpellID, "Cone of Cold": coneOfColdRank.SpellID,
+	} {
+		spell := mage.GetSpell(core.ActionID{SpellID: spellID})
+		sim.CurrentTime += time.Second // The proc's cooldown.
+		for range 1000 {
+			mage.OnSpellHitDealt(sim, spell, &core.SpellResult{Target: mage.CurrentTarget, Outcome: core.OutcomeHit, Damage: 1})
+		}
+		if !mage.ClearCasting.IsActive() {
+			t.Errorf("1000 hits of %s gave no Clearcasting", name)
+			mage.ClearCasting.Activate(sim)
+		}
+		sim.CurrentTime += time.Second // A cast at the time of the proc does not use it up.
+		if mage.OnCastComplete(sim, spell); mage.ClearCasting.IsActive() {
+			t.Errorf("%s does not use up Clearcasting", name)
+			mage.ClearCasting.Deactivate(sim)
+		}
+	}
+}
