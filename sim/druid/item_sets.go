@@ -194,10 +194,12 @@ var ItemSetNordrassilRegalia = core.NewItemSet(core.ItemSet{
 				})
 			})
 
+			var dotSpells []*core.Spell
 			druid.OnSpellRegistered(func(spell *core.Spell) {
 				if !spell.Matches(DruidSpellInsectSwarm | DruidSpellMoonfire) {
 					return
 				}
+				dotSpells = append(dotSpells, spell)
 
 				for _, target := range druid.Env.Encounter.AllTargetUnits {
 					dot := spell.Dot(target)
@@ -210,6 +212,11 @@ var ItemSetNordrassilRegalia = core.NewItemSet(core.ItemSet{
 							t5DotBonusDummyAuras.Get(aura.Unit).Activate(sim)
 						}
 					}).ApplyOnExpire(func(aura *core.Aura, sim *core.Simulation) {
+						for _, dotSpell := range dotSpells {
+							if dotSpell.Dot(aura.Unit).IsActive() {
+								return
+							}
+						}
 						t5DotBonusDummyAuras.Get(aura.Unit).Deactivate(sim)
 					})
 				}

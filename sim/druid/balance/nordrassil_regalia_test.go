@@ -21,7 +21,7 @@ func TestTwoDruidsWithNordrassilRegalia(t *testing.T) {
 		regalia[slot] = &proto.ItemSpec{Id: id}
 	}
 	player := func() *proto.Player {
-		player := moonkin("")
+		player := moonkin("00000001") // With Insect Swarm.
 		player.Equipment = &proto.EquipmentSpec{Items: regalia}
 		return player
 	}
@@ -59,4 +59,14 @@ func TestTwoDruidsWithNordrassilRegalia(t *testing.T) {
 	check("both Moonfires", 1.1, 1.1)
 	dot(1).Deactivate(sim)
 	check("the first druid's Moonfire", 1.1, 1)
+
+	swarm := sim.Raid.Parties[0].Players[0].(*BalanceDruid).InsectSwarm.Dot(dot(0).Unit)
+	swarm.Apply(sim)
+	dot(0).Deactivate(sim)
+	check("the first druid's Insect Swarm after their Moonfire", 1.1, 1)
+	dot(0).Apply(sim)
+	swarm.Deactivate(sim)
+	check("the first druid's Moonfire after their Insect Swarm", 1.1, 1)
+	dot(0).Deactivate(sim)
+	check("neither", 1, 1)
 }
