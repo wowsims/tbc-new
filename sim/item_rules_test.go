@@ -486,3 +486,60 @@ func TestHitTakenProcsHearMeleeHits(t *testing.T) {
 		t.Errorf("1,000 spell hits: %d casts of Gift of Arthas and %d procs of Bulwark of Azzinoth, want none", got, procs)
 	}
 }
+
+func protWarriorPlayer() *proto.Player {
+	return &proto.Player{
+		Class: proto.Class_ClassWarrior, Race: proto.Race_RaceOrc, TalentsString: "35000301302-03-0055511033001101501351",
+		Spec: &proto.Player_ProtectionWarrior{ProtectionWarrior: &proto.ProtectionWarrior{Options: &proto.ProtectionWarrior_Options{ClassOptions: &proto.WarriorOptions{}}}},
+	}
+}
+
+// Warbringer Armor: a parry in four gives the absorb, and Revenge's bonus lasts 15 seconds, for one other ability.
+// Destroyer Armor: the block value goes with the next hit, also with one it blocks in full.
+func TestWarriorTankSets(t *testing.T) {
+	head, shoulder, chest, hands, legs := proto.ItemSlot_ItemSlotHead, proto.ItemSlot_ItemSlotShoulder, proto.ItemSlot_ItemSlotChest, proto.ItemSlot_ItemSlotHands, proto.ItemSlot_ItemSlotLegs
+	const revenge, shieldSlam = 30357, 30356
+	sim, character := newGearFight(protWarriorPlayer(), slotItems{
+		head: {Id: 29011}, chest: {Id: 29012}, legs: {Id: 29015}, shoulder: {Id: 29016}, hands: {Id: 29017}, mainHandSlot: {Id: dragonmaw},
+	}, nil)
+	character.AutoAttacks.CancelAutoSwing(sim)
+	swing := sim.Encounter.ActiveTargetUnits[0].AutoAttacks.MHAuto()
+	absorb, absorbs := character.GetAura("Blade Turning"+character.Label), 0
+	for range 1000 {
+		absorb.Deactivate(sim)
+		character.OnSpellHitTaken(sim, swing, &core.SpellResult{Target: &character.Unit, Outcome: core.OutcomeParry})
+		if absorb.IsActive() {
+			absorbs++
+		}
+	}
+	if absorbs < 150 || absorbs > 350 {
+		t.Errorf("%d of 1,000 parries give the absorb, want about 250", absorbs)
+	}
+
+	ability := character.GetSpell(core.ActionID{SpellID: revenge})
+	noBonus := ability.DamageMultiplierAdditive
+	bonusAfter := func(spellID int32) float64 {
+		character.OnSpellHitDealt(sim, character.GetSpell(core.ActionID{SpellID: spellID}), &core.SpellResult{Target: character.CurrentTarget, Outcome: core.OutcomeHit, Damage: 100})
+		return ability.DamageMultiplierAdditive - noBonus
+	}
+	for _, step := range []struct {
+		name    string
+		spellID int32
+		want    float64
+	}{{"Revenge", revenge, 0.1}, {"a second Revenge", revenge, 0.1}, {"another ability", shieldSlam, 0}, {"Revenge again", revenge, 0.1}} {
+		if got := bonusAfter(step.spellID); math.Abs(got-step.want) > 1e-9 {
+			t.Errorf("the bonus after %s is %.2f, want %.2f", step.name, got, step.want)
+		}
+	}
+	if passTime(sim, time.Second*16); math.Abs(ability.DamageMultiplierAdditive-noBonus) > 1e-9 {
+		t.Error("the bonus is still up 16 seconds after Revenge")
+	}
+
+	sim, character = newGearFight(protWarriorPlayer(), slotItems{head: {Id: 30115}, chest: {Id: 30113}, mainHandSlot: {Id: dragonmaw}}, nil)
+	block := character.GetAura("Reinforced Shield")
+	block.Activate(sim)
+	character.OnSpellHitTaken(sim, sim.Encounter.ActiveTargetUnits[0].AutoAttacks.MHAuto(), &core.SpellResult{Target: &character.Unit, Outcome: core.OutcomeBlock})
+	if block.IsActive() {
+		t.Error("a fully blocked hit leaves the block value of Destroyer Armor up")
+	}
+}
