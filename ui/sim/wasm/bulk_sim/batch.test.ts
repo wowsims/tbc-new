@@ -1,19 +1,18 @@
-// The candidate batch reuses one sim request across candidates. Each candidate's weapon stones must
-// be adjusted from the base character's, not from the candidate simmed before it: the rule drops a
-// stone for a hand without a sharp or blunt weapon and has nothing to restore it from.
+// The candidate batch reuses one sim request across candidates.
 import { BulkSimRequest, Player, Raid, RaidSimRequest, RaidSimResult, SimOptions } from '@generated/proto/api';
 import { ConsumesSpec, EquipmentSpec, ItemSlot, ItemSpec } from '@generated/proto/common';
 import { describe, expect, it, vi } from 'vitest';
 
-import { ADAMANTITE_SHARPENING_STONE_ID, adjustWeaponImbueId } from '../../proto/utils';
+import { ADAMANTITE_SHARPENING_STONE_ID, ADAMANTITE_WEIGHTSTONE_ID, adjustWeaponImbueId } from '../../proto/utils';
 import type { SimSignals } from '../../sim_signal_manager';
 import type { WorkerPool } from '../../workers/worker_pool';
 import { runBulkSimCandidateBatchOnWorkers } from './batch';
 
-// Weapon types without an item database: an off-hand item id of SWORD is a sharp weapon, anything
-// else (a shield) takes no stone. The imbue rule itself is the real one. Likewise a head gem of
-// UNMET_META stands for a meta gem whose requirement the gear misses.
+// Weapon types without an item database: an off-hand item id of SWORD is a sharp weapon, one of MACE a
+// blunt one. The imbue rule itself is the real one. Likewise a head gem of UNMET_META stands for a meta
+// gem whose requirement the gear misses.
 const SWORD = 100;
+const MACE = 200;
 const UNMET_META = 300;
 vi.mock('../../proto/database', () => ({
 	Database: {
@@ -21,7 +20,8 @@ vi.mock('../../proto/database', () => ({
 			lookupEquipmentSpec: (gear: EquipmentSpec) => ({
 				hasInactiveMetaGem: () => gear.items[ItemSlot.ItemSlotHead]?.gems.includes(UNMET_META) ?? false,
 				adjustImbues: (consumes: ConsumesSpec) => {
-					const ohImbueId = adjustWeaponImbueId(consumes.ohImbueId, gear.items[ItemSlot.ItemSlotOffHand]?.id === SWORD, false);
+					const offHand = gear.items[ItemSlot.ItemSlotOffHand]?.id;
+					const ohImbueId = adjustWeaponImbueId(consumes.ohImbueId, offHand === SWORD, offHand === MACE);
 					return ohImbueId === consumes.ohImbueId ? consumes : ConsumesSpec.clone({ ...consumes, ohImbueId });
 				},
 			}),
@@ -38,10 +38,10 @@ const gearWithOffHand = (id: number) => {
 };
 
 describe('runBulkSimCandidateBatchOnWorkers', () => {
-	it("adjusts each candidate's weapon stone from the base character's", async () => {
+	it("fits the weapon stone to each candidate's weapon", async () => {
 		const offHands: number[] = [];
 		const workerPool = {
-			getNumWorkers: () => 1, // One at a time, so the shield candidate is simmed first.
+			getNumWorkers: () => 1, // One at a time, so the candidates are simmed in order.
 			raidSimAsync: vi.fn(async (request: RaidSimRequest) => {
 				offHands.push(request.raid!.parties[0].players[0].consumables!.ohImbueId);
 				return RaidSimResult.create();
@@ -58,7 +58,7 @@ describe('runBulkSimCandidateBatchOnWorkers', () => {
 				}),
 			}),
 			[
-				{ index: 0, gear: gearWithOffHand(200) },
+				{ index: 0, gear: gearWithOffHand(MACE) },
 				{ index: 1, gear: gearWithOffHand(SWORD) },
 			],
 			10,
@@ -67,7 +67,7 @@ describe('runBulkSimCandidateBatchOnWorkers', () => {
 			{ completedSimsBase: 0, completedIterationsBase: 0, emitter: { report: vi.fn() } },
 		);
 
-		expect(offHands).toEqual([0, ADAMANTITE_SHARPENING_STONE_ID]);
+		expect(offHands).toEqual([ADAMANTITE_WEIGHTSTONE_ID, ADAMANTITE_SHARPENING_STONE_ID]);
 	});
 
 	// The gem pass may regem a candidate after a meta flag was set on it, so the flag is decided from

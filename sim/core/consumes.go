@@ -92,11 +92,11 @@ func applyConsumeEffects(agent Agent, partyBuffs *proto.PartyBuffs) {
 		character.AddStats(food.Stats)
 	}
 
-	// Static Imbues
-	if consumables.MhImbueId != 0 && partyBuffs.WindfuryTotem == proto.TristateEffect_TristateEffectMissing {
+	// Static Imbues, which need a weapon in the hand
+	if consumables.MhImbueId != 0 && character.HasMHWeapon() && partyBuffs.WindfuryTotem == proto.TristateEffect_TristateEffectMissing {
 		registerStaticImbue(agent, consumables.MhImbueId)
 	}
-	if consumables.OhImbueId != 0 {
+	if consumables.OhImbueId != 0 && character.HasOHWeapon() {
 		registerStaticImbue(agent, consumables.OhImbueId)
 	}
 

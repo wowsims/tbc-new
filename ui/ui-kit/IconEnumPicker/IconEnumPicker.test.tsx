@@ -287,6 +287,31 @@ describe('IconEnumPicker', () => {
 		expect(options.armor).toBe(2);
 	});
 
+	it('keeps the value the source makes of the one it gets back', () => {
+		const options = new Options();
+		options.armor = 2;
+		mount(
+			options,
+			configFor({
+				showWhen: (obj: Options) => obj.visible,
+				values: [
+					{ value: 0 },
+					{ actionId: frostId, value: 1, showWhen: (obj: Options) => !obj.engineer },
+					{ actionId: moltenId, value: 2, showWhen: (obj: Options) => obj.engineer },
+				],
+				// A weapon stone turns into the one that fits, as Player.setConsumes does it.
+				setValue: (obj, next) => obj.set(next === 2 && !obj.engineer ? 1 : next),
+			}),
+		);
+
+		act(() => options.setVisible(false));
+		act(() => {
+			options.engineer = false;
+			options.setVisible(true);
+		});
+		expect(options.armor).toBe(1);
+	});
+
 	it('lets a value set while the picker was hidden beat the one put aside', () => {
 		const options = new Options();
 		options.armor = 2;

@@ -21,6 +21,7 @@ func TestPawDamage(t *testing.T) {
 		stoneDamage            float64
 	}{
 		{"no weapon", 0, 0, 0, 0},
+		{"Weightstone without a weapon", 0, 0, weightstone, 0},
 		{"feral staff", pillarOfFerocity, 0, 0, 0},
 		{"feral staff with a Weightstone", pillarOfFerocity, 0, weightstone, 12},
 		{"two-handed mace", stormherald, 0, 0, 0},
