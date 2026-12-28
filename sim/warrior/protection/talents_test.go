@@ -137,3 +137,22 @@ func TestToughness(t *testing.T) {
 		t.Errorf("100 agility give %.1f armor with Toughness, want 200", ofAgility)
 	}
 }
+
+// The warrior takes 10% less damage in Defensive Stance, 10% more in Berserker Stance.
+func TestDamageTakenByStance(t *testing.T) {
+	sim, war := newTankFight("")
+	for _, tc := range []struct {
+		stance *core.Spell
+		want   float64
+	}{
+		{war.DefensiveStance, 0.9},
+		{war.BattleStance, 1},
+		{war.BerserkerStance, 1.1},
+		{war.DefensiveStance, 0.9},
+	} {
+		tc.stance.RelatedSelfBuff.Activate(sim)
+		if got := war.PseudoStats.DamageTakenMultiplier; !core.WithinToleranceFloat64(tc.want, got, 1e-9) {
+			t.Errorf("%s: takes %.3f times the damage, want %.3f", tc.stance.RelatedSelfBuff.Label, got, tc.want)
+		}
+	}
+}
