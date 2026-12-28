@@ -738,6 +738,10 @@ func (spell *Spell) Cast(sim *Simulation, target *Unit) bool {
 	if target == nil {
 		target = spell.Unit.CurrentTarget
 	}
+	// Aimed at an enemy, as a rotation's Cast Spell is unless told otherwise, a heal goes to its caster.
+	if target != nil && spell.ProcMask.Matches(ProcMaskSpellHealing) && spell.Flags.Matches(SpellFlagHelpful) && spell.Unit.IsOpponent(target) {
+		target = spell.Unit
+	}
 	return spell.castFn(sim, target)
 }
 
