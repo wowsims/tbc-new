@@ -1,6 +1,7 @@
 package tbc
 
 import (
+	"fmt"
 	"time"
 
 	"github.com/wowsims/tbc/sim/core"
@@ -118,7 +119,7 @@ func init() {
 	for _, itemID := range movementSpeedMetas {
 		core.NewItemEffect(itemID, func(agent core.Agent) {
 			character := agent.GetCharacter()
-			aura := character.NewPassiveMovementSpeedAura("Minor Run Speed", core.ActionID{SpellID: 23990}, 0.08)
+			aura := character.NewPassiveMovementSpeedAura(fmt.Sprintf("Minor Run Speed (%d)", itemID), core.ActionID{SpellID: 23990}, 0.08)
 
 			eligibleSlots := character.ItemSwap.EligibleSlotsForGem(itemID)
 			character.ItemSwap.RegisterProcWithSlots(itemID, aura, eligibleSlots)
