@@ -138,3 +138,18 @@ func TestDemonicFrenzyStacks(t *testing.T) {
 		t.Errorf("active %v with %0.0f attack power 11 sec after the last hit, want %0.0f", frenzy.IsActive(), got, base)
 	}
 }
+
+// Siphon Life is the 14th Affliction talent.
+func TestSiphonLifeNeedsItsTalentAndMana(t *testing.T) {
+	if _, warlock := newTestWarlock("", proto.WarlockOptions_NoSummon); warlock.SiphonLife != nil {
+		t.Error("a warlock without the talent has Siphon Life")
+	}
+	sim, warlock := newTestWarlock("00000000000001", proto.WarlockOptions_NoSummon)
+	before := warlock.CurrentMana()
+	if !warlock.SiphonLife.Cast(sim, warlock.CurrentTarget) {
+		t.Fatal("Siphon Life was not cast")
+	}
+	if got, want := before-warlock.CurrentMana(), float64(siphonLifeRank.Cost); got != want {
+		t.Errorf("Siphon Life cost %v mana, want %v", got, want)
+	}
+}
