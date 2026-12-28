@@ -368,7 +368,7 @@ func (druid *Druid) RegisterMoonkinFormAura() {
 		Outcome:            core.OutcomeLanded,
 		Callback:           core.CallbackOnSpellHitDealt,
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			druid.AddMana(sim, float64(stats.AttackPower)*0.3, manaMetrics)
+			druid.AddMana(sim, druid.GetStat(stats.AttackPower)*0.3, manaMetrics)
 		},
 	})
 }
