@@ -222,6 +222,7 @@ func (shaman *Shaman) applyElementalPrecision() {
 
 	shaman.AddStaticMod(core.SpellModConfig{
 		Kind:       core.SpellMod_ThreatMultiplier_Pct,
+		School:     core.SpellSchoolElemental,
 		FloatValue: [4]float64{0, -0.04, -0.07, -0.1}[shaman.Talents.ElementalPrecision],
 	})
 }
