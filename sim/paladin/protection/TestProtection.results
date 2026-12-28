@@ -144,8 +144,8 @@ dps_results: {
  key: "TestProtection-AllItems-ArgussianCompass-27770"
  value: {
   dps: 872.45284
-  tps: 1566.68751
-  dtps: 1215.96524
+  tps: 1566.68846
+  dtps: 1215.98413
  }
 }
 dps_results: {
@@ -736,17 +736,17 @@ dps_results: {
 dps_results: {
  key: "TestProtection-AllItems-Figurine-DawnstoneCrab-24125"
  value: {
-  dps: 863.91587
-  tps: 1548.04669
-  dtps: 1141.45714
+  dps: 863.00161
+  tps: 1546.4351
+  dtps: 1134.03583
  }
 }
 dps_results: {
  key: "TestProtection-AllItems-Figurine-EmpyreanTortoise-35693"
  value: {
-  dps: 862.07225
-  tps: 1544.38183
-  dtps: 1125.88507
+  dps: 861.23623
+  tps: 1542.69153
+  dtps: 1119.98227
  }
 }
 dps_results: {
@@ -779,7 +779,7 @@ dps_results: {
   dps: 872.45284
   tps: 1566.71754
   dtps: 1218.57191
-  hps: 4.36667
+  hps: 4.4
  }
 }
 dps_results: {
