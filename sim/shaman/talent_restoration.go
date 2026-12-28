@@ -34,10 +34,15 @@ func (shaman *Shaman) applyNaturesSwiftness() {
 	if !shaman.Talents.NaturesSwiftness {
 		return
 	}
+	var nsSpell *core.Spell
 	nsAura := shaman.RegisterAura(core.Aura{
 		ActionID: core.ActionID{SpellID: 16188},
 		Label:    "Nature's Swiftness",
 		Duration: core.NeverExpires,
+		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
+			// 16188 has Cooldown On Event: its cooldown starts when the aura ends.
+			nsSpell.CD.Use(sim)
+		},
 		OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
 			if !spell.Matches(SpellMaskChainLightning | SpellMaskLightningBolt) {
 				return
@@ -50,7 +55,7 @@ func (shaman *Shaman) applyNaturesSwiftness() {
 		ClassMask:  SpellMaskChainLightning | SpellMaskLightningBolt,
 	})
 
-	shaman.RegisterSpell(core.SpellConfig{
+	nsSpell = shaman.RegisterSpell(core.SpellConfig{
 		ActionID:    core.ActionID{SpellID: 16188},
 		SpellSchool: core.SpellSchoolPhysical,
 		DefenseType: core.DefenseTypeMagic,
