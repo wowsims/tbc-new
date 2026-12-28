@@ -419,6 +419,10 @@ func (rogue *Rogue) registerShadowstep() {
 		Kind:       core.SpellMod_DamageDone_Flat,
 		ClassMask:  RogueSpellActives,
 		FloatValue: 0.2,
+	}).AttachSpellMod(core.SpellModConfig{
+		Kind:       core.SpellMod_ThreatMultiplier_Pct,
+		ClassMask:  RogueSpellActives,
+		FloatValue: -0.5, // 44373
 	})
 
 	rogue.Shadowstep = rogue.RegisterSpell(core.SpellConfig{

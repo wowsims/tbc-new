@@ -378,3 +378,23 @@ func TestMutilateFromBehind(t *testing.T) {
 		}
 	}
 }
+
+// Shadowstep halves the threat of the next ability.
+func TestShadowstepThreat(t *testing.T) {
+	sim, rogue := newTalentsFight("--0000000000000000000001", nil, nil)
+	target := sim.Encounter.ActiveTargetUnits[0]
+	metrics := &rogue.SinisterStrike.SpellMetrics[target.UnitIndex]
+	threatPerDamage := func(shadowstep bool) float64 {
+		damage, threat := metrics.TotalDamage, metrics.TotalThreat
+		for range 50 {
+			if shadowstep {
+				rogue.ShadowstepAura.Activate(sim)
+			}
+			rogue.SinisterStrike.SkipCastAndApplyEffects(sim, target)
+		}
+		return (metrics.TotalThreat - threat) / (metrics.TotalDamage - damage)
+	}
+	if got := threatPerDamage(true) / threatPerDamage(false); !core.WithinToleranceFloat64(0.5, got, 1e-9) {
+		t.Errorf("Shadowstep multiplies threat by %.3f, want 0.5", got)
+	}
+}
