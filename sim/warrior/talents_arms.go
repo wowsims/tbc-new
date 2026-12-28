@@ -398,7 +398,7 @@ func (war *Warrior) registerMaceSpecialization() {
 	})
 
 	war.RegisterItemSwapCallback(core.AllMeleeWeaponSlots(), func(sim *core.Simulation, slot proto.ItemSlot) {
-		dpm = newMaceSpecializationDPM()
+		*dpm = *newMaceSpecializationDPM()
 	})
 }
 
@@ -444,7 +444,7 @@ func (war *Warrior) registerSwordSpecialization() {
 	})
 
 	war.RegisterItemSwapCallback(core.AllMeleeWeaponSlots(), func(sim *core.Simulation, slot proto.ItemSlot) {
-		dpm = newSwordSpecializationDPM()
+		*dpm = *newSwordSpecializationDPM()
 	})
 }
 

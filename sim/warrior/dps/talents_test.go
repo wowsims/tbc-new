@@ -45,3 +45,32 @@ func TestImprovedMortalStrikeCooldown(t *testing.T) {
 		}
 	}
 }
+
+// Mace and Sword Specialization follow the weapon in hand through a swap.
+func TestWeaponSpecializationsAfterSwap(t *testing.T) {
+	const mace, sword = 28438, 28749
+	sim, warrior := newTalentsFight("000000000000055", mace, sword)
+	target := sim.Encounter.ActiveTargetUnits[0]
+	maceProc := warrior.GetSpell(core.ActionID{SpellID: 5530})
+	extraSwing := warrior.GetSpell(warrior.AutoAttacks.MHConfig().ActionID.WithTag(12281))
+
+	for _, tc := range []struct {
+		set    proto.APLActionItemSwap_SwapSet
+		weapon string
+		isMace bool
+	}{
+		{proto.APLActionItemSwap_Main, "mace", true},
+		{proto.APLActionItemSwap_Swap1, "sword", false},
+		{proto.APLActionItemSwap_Main, "mace again", true},
+	} {
+		warrior.ItemSwap.SwapItems(sim, tc.set, false)
+		maceBefore, swordBefore := maceProc.SpellMetrics[target.UnitIndex].Casts, extraSwing.SpellMetrics[target.UnitIndex].Casts
+		for end := sim.CurrentTime + 15*time.Minute; sim.CurrentTime < end; {
+			sim.Step()
+		}
+		maceProcs, swordProcs := maceProc.SpellMetrics[target.UnitIndex].Casts-maceBefore, extraSwing.SpellMetrics[target.UnitIndex].Casts-swordBefore
+		if (maceProcs > 0) != tc.isMace || (swordProcs > 0) == tc.isMace {
+			t.Errorf("%s: %d Mace Specialization procs and %d extra swings", tc.weapon, maceProcs, swordProcs)
+		}
+	}
+}

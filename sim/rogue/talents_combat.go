@@ -281,7 +281,7 @@ func (rogue *Rogue) registerSwordSpecialization() {
 	})
 
 	rogue.RegisterItemSwapCallback(core.AllMeleeWeaponSlots(), func(sim *core.Simulation, slot proto.ItemSlot) {
-		procTrigger.Dpm = swordSpecDPM()
+		*procTrigger.Dpm = *swordSpecDPM()
 	})
 }
 
