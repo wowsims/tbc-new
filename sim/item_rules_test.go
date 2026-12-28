@@ -259,3 +259,17 @@ func TestMysticalSkyfireDiamondHearsSpells(t *testing.T) {
 		}
 	}
 }
+
+// Romulo's Poison can crit.
+func TestRomulosPoisonCanCrit(t *testing.T) {
+	const romulosPoisonVial, romulosPoison = 28579, 34587
+	sim, character := newGearFight(warriorPlayer(), slotItems{proto.ItemSlot_ItemSlotTrinket1: {Id: romulosPoisonVial}, mainHandSlot: {Id: dragonmaw}}, nil)
+	poison := character.GetSpell(core.ActionID{SpellID: romulosPoison})
+	poison.BonusCritPercent = 100
+	for range 20 {
+		poison.ApplyEffects(sim, character.CurrentTarget, poison)
+	}
+	if poison.SpellMetrics[character.CurrentTarget.UnitIndex].Crits == 0 {
+		t.Error("no crit at 100% crit chance")
+	}
+}
