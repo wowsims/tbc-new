@@ -9,6 +9,7 @@ import (
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
+	"github.com/wowsims/tbc/sim/druid"
 	"github.com/wowsims/tbc/sim/shaman"
 )
 
@@ -163,4 +164,28 @@ func loadOnClasses(set slotItems, players ...*proto.Player) {
 		newGearFight(player, set, nil)
 		newGearFight(player, nil, set)
 	}
+}
+
+// Bonuses of druid sets count while the set is worn, not while it is in the swap set.
+func TestDruidSetsInTheSwapSet(t *testing.T) {
+	malorne, nordrassil := setPieces(29098, 29100, 29096, 29097, 0), setPieces(30228, 30230, 30222, 30223, 0)
+	player := catPlayer()
+	player.TalentsString = "" // Without the talents that raise strength.
+	for form, bonus := range map[string]float64{"Cat Form": 30, "Bear Form": 0} {
+		checkSwappedSet(t, "Malorne Harness in "+form, player, malorne, bonus, func(sim *core.Simulation, character *core.Character) float64 {
+			character.GetAura(form).Activate(sim)
+			set := character.GetAura("Malorne Harness 4P")
+			if !set.IsActive() {
+				return 0
+			}
+			strength := character.GetStat(stats.Strength)
+			set.Deactivate(sim)
+			gain := strength - character.GetStat(stats.Strength)
+			set.Activate(sim)
+			return gain
+		})
+	}
+	checkSwappedSet(t, "Nordrassil Harness", catPlayer(), nordrassil, 75, func(_ *core.Simulation, character *core.Character) float64 {
+		return character.Env.Raid.Parties[0].Players[0].(druid.DruidAgent).GetDruid().ShredFlatBonus
+	})
 }
