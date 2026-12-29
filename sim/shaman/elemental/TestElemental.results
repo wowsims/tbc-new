@@ -438,6 +438,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestElemental-AllItems-DesolationBattlegear"
+ value: {
+  dps: 1297.18968
+  tps: 750.50177
+ }
+}
+dps_results: {
  key: "TestElemental-AllItems-Devastation-30316"
  value: {
   dps: 1757.84323
@@ -1276,6 +1283,13 @@ dps_results: {
  value: {
   dps: 1545.824
   tps: 891.69879
+ }
+}
+dps_results: {
+ key: "TestElemental-AllItems-TheDecapitator-28767"
+ value: {
+  dps: 1757.84323
+  tps: 1011.26109
  }
 }
 dps_results: {

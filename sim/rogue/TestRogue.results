@@ -963,6 +963,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestRogue-AllItems-Revenger-28311"
+ value: {
+  dps: 1817.23439
+  tps: 903.16549
+ }
+}
+dps_results: {
  key: "TestRogue-AllItems-RobeoftheElderScribes-28602"
  value: {
   dps: 1727.92401

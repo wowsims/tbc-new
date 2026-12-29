@@ -1052,6 +1052,15 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestFeralBear-AllItems-IdoloftheUnseenMoon-33510"
+ value: {
+  dps: 1007.65586
+  tps: 1780.23894
+  dtps: 1148.52236
+  hps: 112.38905
+ }
+}
+dps_results: {
  key: "TestFeralBear-AllItems-IdoloftheWhiteStag-32257"
  value: {
   dps: 1025.19537
