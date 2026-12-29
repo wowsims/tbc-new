@@ -12,6 +12,9 @@ var overpowerBaseDamage, _ = overpowerRank.Direct.Range()
 func (war *Warrior) registerOverpower() {
 	actionID := core.ActionID{SpellID: overpowerRank.SpellID}
 
+	// Overpower needs combo points on its target in the game files: they lie on the last target that dodged. The aura shows them
+	// only on the current target, as rotations change stance for it.
+	var dodged *core.Unit
 	aura := war.RegisterAura(core.Aura{
 		ActionID: actionID,
 		Label:    "Overpower Aura",
@@ -25,7 +28,12 @@ func (war *Warrior) registerOverpower() {
 		Outcome:            core.OutcomeDodge,
 		Callback:           core.CallbackOnSpellHitDealt,
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			aura.Activate(sim)
+			dodged = result.Target
+			if dodged == war.CurrentTarget {
+				aura.Activate(sim)
+			} else {
+				aura.Deactivate(sim)
+			}
 		},
 	})
 
@@ -57,7 +65,7 @@ func (war *Warrior) registerOverpower() {
 		ThreatMultiplier: 0.75,
 
 		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return war.StanceMatches(BattleStance)
+			return aura.IsActive() && target == dodged && war.StanceMatches(BattleStance)
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {

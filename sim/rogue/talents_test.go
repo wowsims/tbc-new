@@ -2,6 +2,7 @@ package rogue
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -14,6 +15,10 @@ import (
 
 // A rogue at the start of a long fight, who only swings, with the given items.
 func newTalentsFight(talents string, gear map[proto.ItemSlot]int32, swap map[proto.ItemSlot]int32) (*core.Simulation, *Rogue) {
+	return newPoisonFight(nil, talents, gear, swap)
+}
+
+func newPoisonFight(poisons *proto.ConsumesSpec, talents string, gear map[proto.ItemSlot]int32, swap map[proto.ItemSlot]int32) (*core.Simulation, *Rogue) {
 	items := func(ids map[proto.ItemSlot]int32) []*proto.ItemSpec {
 		specs := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
 		for i := range specs {
@@ -25,6 +30,7 @@ func newTalentsFight(talents string, gear map[proto.ItemSlot]int32, swap map[pro
 		Raid: core.SinglePlayerRaidProto(&proto.Player{
 			Class: proto.Class_ClassRogue, Race: proto.Race_RaceHuman, Spec: DefaultOptions, TalentsString: talents,
 			Equipment:      &proto.EquipmentSpec{Items: items(gear)},
+			Consumables:    poisons,
 			EnableItemSwap: swap != nil, ItemSwap: &proto.ItemSwap{Items: items(swap)},
 			Rotation: &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
 		}, nil, nil, nil),
@@ -208,5 +214,269 @@ func TestSealFateHearsGhostlyStrike(t *testing.T) {
 	}
 	if got := rogue.ComboPoints(); got != 2 {
 		t.Errorf("a critical Ghostly Strike gives %d combo points, want 2", got)
+	}
+}
+
+// The abilities each damage talent raises, from its spell mask in the game files. Backstab's 150% of weapon damage multiplies with them.
+func TestDamageTalents(t *testing.T) {
+	const dagger, instantPoison, deadlyPoison = 28768, 26891, 27186
+	multipliers := func(vilePoisons, findWeakness, opportunity, dirtyDeeds int) map[string]float64 {
+		sim, rogue := newPoisonFight(&proto.ConsumesSpec{MhImbueId: instantPoison, OhImbueId: deadlyPoison},
+			fmt.Sprintf("000000000%d000000000%d1--0%d00000000000%d", vilePoisons, findWeakness, opportunity, dirtyDeeds),
+			map[proto.ItemSlot]int32{proto.ItemSlot_ItemSlotMainHand: dagger, proto.ItemSlot_ItemSlotOffHand: dagger}, nil)
+		for _, label := range []string{"Find Weakness", "Dirty Deeds"} {
+			if aura := rogue.GetAura(label); aura != nil {
+				aura.Activate(sim)
+			}
+		}
+		result := map[string]float64{}
+		for name, spell := range map[string]*core.Spell{
+			"Ambush": rogue.Ambush, "Backstab": rogue.Backstab, "Garrote": rogue.Garrote, "Mutilate's main hand": rogue.MutilateMH, "Mutilate's off hand": rogue.MutilateOH,
+			"Sinister Strike": rogue.SinisterStrike, "Envenom": rogue.Envenom, "Eviscerate": rogue.Eviscerate, "Rupture": rogue.Rupture,
+			"Instant Poison": rogue.InstantPoison, "Deadly Poison": rogue.DeadlyPoison,
+		} {
+			result[name] = spell.DamageMultiplier * spell.DamageMultiplierAdditive
+		}
+		return result
+	}
+	without := multipliers(0, 0, 0, 0)
+	const behind, abilities, poisons = "Ambush, Backstab, Garrote, Mutilate's main hand, Mutilate's off hand", ", Sinister Strike, Envenom, Eviscerate, Rupture", "Instant Poison, Deadly Poison"
+	for _, tc := range []struct {
+		talent string
+		with   map[string]float64
+		raised string
+		bonus  float64
+	}{
+		{"Opportunity", multipliers(0, 0, 5, 0), behind, 1.2},
+		{"Vile Poisons", multipliers(5, 0, 0, 0), poisons + ", Envenom", 1.2},
+		{"Find Weakness", multipliers(0, 5, 0, 0), behind + abilities, 1.1},
+		{"Dirty Deeds", multipliers(0, 0, 0, 2), behind + abilities, 1.2},
+	} {
+		for name := range without {
+			want := 1.0
+			if slices.Contains(strings.Split(tc.raised, ", "), name) {
+				want = tc.bonus
+			}
+			if got := tc.with[name] / without[name]; !core.WithinToleranceFloat64(want, got, 1e-9) {
+				t.Errorf("%s multiplies %s by %.3f, want %.3f", tc.talent, name, got, want)
+			}
+		}
+	}
+}
+
+// Sinister Calling adds its percentage to the share of weapon damage Backstab and Hemorrhage do.
+func TestSinisterCallingWeaponDamage(t *testing.T) {
+	for rank := range 6 {
+		_, rogue := newTalentsFight(fmt.Sprintf("--00000000000000100000%d", rank), nil, nil)
+		bonus := 0.01 * float64(rank)
+		for name, tc := range map[string]struct {
+			spell *core.Spell
+			want  float64
+		}{"Backstab": {rogue.Backstab, 1.5 + bonus}, "Hemorrhage": {rogue.Hemorrhage, 1.1 + bonus}} {
+			if got := tc.spell.DamageMultiplier * tc.spell.DamageMultiplierAdditive; !core.WithinToleranceFloat64(tc.want, got, 1e-9) {
+				t.Errorf("rank %d: %s does %.3f of the weapon damage, want %.3f", rank, name, got, tc.want)
+			}
+		}
+	}
+}
+
+// Dual Wield Specialization raises the damage of the off-hand weapon, so it multiplies with the talents that raise an ability.
+func TestDualWieldSpecialization(t *testing.T) {
+	const dagger = 28768
+	_, rogue := newTalentsFight("000000000000000000001-000000000005000000000001-05",
+		map[proto.ItemSlot]int32{proto.ItemSlot_ItemSlotMainHand: dagger, proto.ItemSlot_ItemSlotOffHand: dagger}, nil)
+	for name, tc := range map[string]struct {
+		spell *core.Spell
+		want  float64
+	}{
+		"a white off-hand hit":              {rogue.AutoAttacks.OHAuto(), 1.5},
+		"Shiv, Surprise Attacks":            {rogue.Shiv, 1.5 * 1.1},
+		"Mutilate's off hand, Opportunity":  {rogue.MutilateOH, 1.5 * 1.2},
+		"Mutilate's main hand, Opportunity": {rogue.MutilateMH, 1.2},
+	} {
+		if got := tc.spell.DamageMultiplier * tc.spell.DamageMultiplierAdditive; !core.WithinToleranceFloat64(tc.want, got, 1e-9) {
+			t.Errorf("%s: does %.3f times its damage, want %.3f", name, got, tc.want)
+		}
+	}
+}
+
+// Mutilate does 50% more damage to a poisoned target, on top of the talents. This held before the talent multiplied, and guards that it still does.
+func TestMutilateOnPoisonedTarget(t *testing.T) {
+	const dagger, deadlyPoison = 28768, 27186
+	sim, rogue := newPoisonFight(&proto.ConsumesSpec{OhImbueId: deadlyPoison}, "000000000000000000001-000000000005",
+		map[proto.ItemSlot]int32{proto.ItemSlot_ItemSlotMainHand: dagger, proto.ItemSlot_ItemSlotOffHand: dagger}, nil)
+	target := sim.Encounter.ActiveTargetUnits[0]
+	poison := rogue.DeadlyPoison.Dot(target)
+	damage := func(poisoned bool) float64 {
+		metrics := &rogue.MutilateOH.SpellMetrics[target.UnitIndex]
+		before := metrics.TotalDamage
+		for range 10000 {
+			if poison.Deactivate(sim); poisoned {
+				poison.Apply(sim)
+			}
+			rogue.MutilateOH.SkipCastAndApplyEffects(sim, target)
+		}
+		return metrics.TotalDamage - before
+	}
+	if got := damage(true) / damage(false); !core.WithinToleranceFloat64(1.5, got, 0.03) {
+		t.Errorf("Mutilate's off hand does %.3f times the damage to a poisoned target, want 1.5", got)
+	}
+}
+
+// Cold Blood makes the next ability its spell mask names crit, both hits of Mutilate, and stays up for the others.
+func TestColdBlood(t *testing.T) {
+	const dagger = 28768
+	sim, rogue := newTalentsFight("000000000000100000001--000000100000001",
+		map[proto.ItemSlot]int32{proto.ItemSlot_ItemSlotMainHand: dagger, proto.ItemSlot_ItemSlotOffHand: dagger}, nil)
+	target := sim.Encounter.ActiveTargetUnits[0]
+	coldBlood := rogue.GetAura("Cold Blood")
+
+	for name, tc := range map[string]struct {
+		cast *core.Spell
+		hits []*core.Spell
+	}{
+		"Mutilate":        {rogue.Mutilate, []*core.Spell{rogue.MutilateMH, rogue.MutilateOH}},
+		"Sinister Strike": {rogue.SinisterStrike, []*core.Spell{rogue.SinisterStrike}},
+		"Hemorrhage":      {rogue.Hemorrhage, []*core.Spell{rogue.Hemorrhage}},
+		"Garrote":         {rogue.Garrote, nil},
+		"Rupture":         {rogue.Rupture, nil},
+		"Expose Armor":    {rogue.ExposeArmor, nil},
+	} {
+		landed := func() (total int32) {
+			m := tc.cast.SpellMetrics[target.UnitIndex]
+			return m.Casts - m.Misses - m.Dodges - m.Parries
+		}
+		for range 50 {
+			rogue.AddComboPoints(sim, 5, rogue.Backstab.ComboPointMetrics())
+			coldBlood.Activate(sim)
+			before := landed()
+			tc.cast.SkipCastAndApplyEffects(sim, target)
+			if landed() > before && coldBlood.IsActive() != (tc.hits == nil) {
+				t.Errorf("%s: Cold Blood is up %t after the hit", name, coldBlood.IsActive())
+				break
+			}
+		}
+		for _, hit := range tc.hits {
+			if m := hit.SpellMetrics[target.UnitIndex]; m.Crits < 9*m.Hits || m.Crits == 0 { // The boss takes 4.8% off the crit chance.
+				t.Errorf("%s with Cold Blood: %d normal hits and %d crits of %s", name, m.Hits, m.Crits, hit.ActionID)
+			}
+		}
+	}
+}
+
+// Like Backstab, Mutilate needs the rogue behind the target.
+func TestMutilateFromBehind(t *testing.T) {
+	const dagger = 28768
+	sim, rogue := newTalentsFight("000000000000000000001",
+		map[proto.ItemSlot]int32{proto.ItemSlot_ItemSlotMainHand: dagger, proto.ItemSlot_ItemSlotOffHand: dagger}, nil)
+	for _, inFront := range []bool{false, true} {
+		rogue.PseudoStats.InFrontOfTarget = inFront
+		for _, spell := range []*core.Spell{rogue.Mutilate, rogue.Backstab} {
+			if got := spell.CanCast(sim, sim.Encounter.ActiveTargetUnits[0]); got == inFront {
+				t.Errorf("%s, in front of the target %t: castable %t", spell.ActionID, inFront, got)
+			}
+		}
+	}
+}
+
+// Shadowstep halves the threat of the next ability.
+func TestShadowstepThreat(t *testing.T) {
+	sim, rogue := newTalentsFight("--0000000000000000000001", nil, nil)
+	target := sim.Encounter.ActiveTargetUnits[0]
+	metrics := &rogue.SinisterStrike.SpellMetrics[target.UnitIndex]
+	threatPerDamage := func(shadowstep bool) float64 {
+		damage, threat := metrics.TotalDamage, metrics.TotalThreat
+		for range 50 {
+			if shadowstep {
+				rogue.ShadowstepAura.Activate(sim)
+			}
+			rogue.SinisterStrike.SkipCastAndApplyEffects(sim, target)
+		}
+		return (metrics.TotalThreat - threat) / (metrics.TotalDamage - damage)
+	}
+	if got := threatPerDamage(true) / threatPerDamage(false); !core.WithinToleranceFloat64(0.5, got, 1e-9) {
+		t.Errorf("Shadowstep multiplies threat by %.3f, want 0.5", got)
+	}
+}
+
+// Blade Flurry (13877) lacks Can Proc From Procs: it copies a white hit, not the hit of a proc.
+func TestBladeFlurryIgnoresProcs(t *testing.T) {
+	sim := core.NewSim(&proto.RaidSimRequest{
+		Raid: core.SinglePlayerRaidProto(&proto.Player{
+			Class: proto.Class_ClassRogue, Race: proto.Race_RaceHuman, Spec: DefaultOptions, TalentsString: "-00000000000001",
+			Equipment: &proto.EquipmentSpec{}, Rotation: &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
+		}, nil, nil, nil),
+		Encounter:  &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.NewDefaultTarget(), core.NewDefaultTarget()}},
+		SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 101},
+	}, simsignals.CreateSignals())
+	sim.Reset()
+	rogue := sim.Raid.Parties[0].Players[0].(*Rogue)
+	targets := sim.Encounter.ActiveTargetUnits
+	rogue.BladeFlurryAura.Activate(sim)
+	copies := &rogue.GetSpell(core.ActionID{SpellID: 22482}).SpellMetrics[targets[1].UnitIndex].Hits
+
+	swing := rogue.AutoAttacks.MHAuto()
+	for _, tc := range []struct {
+		name  string
+		flags core.SpellFlag
+		want  int32
+	}{
+		{"a white hit", core.SpellFlagNone, 1},
+		{"the hit of a proc", core.SpellFlagProc, 0},
+	} {
+		before := *copies
+		swing.Flags |= tc.flags
+		rogue.OnSpellHitDealt(sim, swing, &core.SpellResult{Target: targets[0], Outcome: core.OutcomeHit, Damage: 100})
+		if got := *copies - before; got != tc.want {
+			t.Errorf("%s: %d copies, want %d", tc.name, got, tc.want)
+		}
+	}
+}
+
+// Shadowstep raises the damage of the next ability by 20%, but not that of Shiv.
+func TestShadowstepDamage(t *testing.T) {
+	sim, rogue := newTalentsFight("--0000000000000000000001", nil, nil)
+	for name, tc := range map[string]struct {
+		spell *core.Spell
+		want  float64
+	}{"Sinister Strike": {rogue.SinisterStrike, 1.2}, "Garrote": {rogue.Garrote, 1.2}, "Shiv": {rogue.Shiv, 1}} {
+		before := tc.spell.DamageMultiplierAdditive
+		rogue.ShadowstepAura.Activate(sim)
+		if got := tc.spell.DamageMultiplierAdditive / before; !core.WithinToleranceFloat64(tc.want, got, 1e-9) {
+			t.Errorf("Shadowstep multiplies the damage of %s by %.2f, want %.2f", name, got, tc.want)
+		}
+		rogue.ShadowstepAura.Deactivate(sim)
+	}
+}
+
+// Unused, Premeditation takes back only the points it added.
+func TestPremeditationTakesBackWhatItAdded(t *testing.T) {
+	for points := range int32(6) {
+		sim, rogue := newTalentsFight("--0000000000000000001", nil, nil)
+		rogue.StealthAura.Activate(sim)
+		rogue.AddComboPoints(sim, points, rogue.Backstab.ComboPointMetrics())
+		rogue.Premeditation.Cast(sim, sim.Encounter.ActiveTargetUnits[0])
+		if got, want := rogue.ComboPoints(), min(points+2, 5); got != want {
+			t.Fatalf("%d combo points after Premeditation at %d, want %d", got, points, want)
+		}
+		for end := sim.CurrentTime + 11*time.Second; sim.CurrentTime < end; {
+			sim.Step()
+		}
+		if got := rogue.ComboPoints(); got != points {
+			t.Errorf("%d combo points 11 seconds after Premeditation at %d, want %d", got, points, points)
+		}
+	}
+}
+
+// Four pieces of Slayer's Armor raise the two hits of Mutilate by 6%.
+func TestSlayersArmorMutilate(t *testing.T) {
+	gear := map[proto.ItemSlot]int32{
+		proto.ItemSlot_ItemSlotHands: 31026, proto.ItemSlot_ItemSlotHead: 31027, proto.ItemSlot_ItemSlotChest: 31028, proto.ItemSlot_ItemSlotLegs: 31029,
+	}
+	_, rogue := newTalentsFight("000000000000000000001", gear, nil)
+	for name, spell := range map[string]*core.Spell{"main hand": rogue.MutilateMH, "off hand": rogue.MutilateOH, "Sinister Strike": rogue.SinisterStrike} {
+		if got := spell.DamageMultiplier * spell.DamageMultiplierAdditive; !core.WithinToleranceFloat64(1.06, got, 1e-9) {
+			t.Errorf("%s: does %.3f times its damage, want 1.06", name, got)
+		}
 	}
 }

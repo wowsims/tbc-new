@@ -181,9 +181,6 @@ func (warrior *Warrior) Reset(_ *core.Simulation) {
 	warrior.curQueueAura = nil
 	warrior.curQueuedAutoSpell = nil
 
-	warrior.ChargeRageGain = 15
-	warrior.BerserkerRageRageGain = 0
-
 	switch warrior.DefaultStance {
 	case proto.WarriorStance_WarriorStanceBattle:
 		warrior.Stance = BattleStance
@@ -250,7 +247,7 @@ func NewWarrior(character *core.Character, options *proto.WarriorOptions, talent
 }
 
 func (warrior *Warrior) CastNormalizedSweepingStrikesAttack(results core.SpellResultSlice, sim *core.Simulation) {
-	if warrior.SweepingStrikesAura != nil && warrior.SweepingStrikesAura.IsActive() {
+	if warrior.SweepingStrikesAura != nil && warrior.SweepingStrikesAura.IsActive() && warrior.Env.ActiveTargetCount() > 1 {
 		for _, result := range results {
 			if result.Landed() {
 				warrior.SweepingStrikesNormalizedAttack.Cast(sim, warrior.Env.NextActiveTargetUnit(result.Target))

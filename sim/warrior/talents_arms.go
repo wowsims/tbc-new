@@ -91,7 +91,7 @@ func (war *Warrior) registerImprovedCharge() {
 		return
 	}
 
-	war.ChargeRageGain += 3.0 + float64(war.Talents.ImprovedCharge)
+	war.ChargeRageGain += spellData.ImprovedCharge.ValueAt(war.Talents.ImprovedCharge) / 10 // The game files count tenths of a rage.
 }
 
 func (war *Warrior) registerImprovedThunderClap() {
@@ -173,11 +173,14 @@ func (war *Warrior) registerDeepWounds() {
 			Aura: core.Aura{
 				Label: "DeepWounds",
 			},
-			NumberOfTicks: 6,
+			NumberOfTicks: 4,
 			TickLength:    time.Second * 3,
 
 			OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				baseDamage := war.AutoAttacks.MH().CalculateAverageWeaponDamage(dot.Spell.MeleeAttackPower(target))
+				// The average weapon damage already holds the warrior's damage bonuses, and the bleed takes them again.
+				// The weapon specializations count once.
+				baseDamage := war.AutoAttacks.MH().CalculateAverageWeaponDamage(dot.Spell.MeleeAttackPower(target)) *
+					war.PseudoStats.DamageDealtMultiplier * war.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexPhysical]
 				dot.SnapshotPhysical(target, baseDamage/float64(dot.HastedTickCount())*0.2*float64(war.Talents.DeepWounds))
 			},
 
@@ -215,7 +218,6 @@ func (war *Warrior) registerTwoHandedWeaponSpecialization() {
 	}
 
 	weaponMod := war.AddDynamicMod(core.SpellModConfig{
-		ClassMask:  SpellMaskDirectDamageSpells,
 		School:     core.SpellSchoolPhysical,
 		Kind:       core.SpellMod_DamageDone_Pct,
 		FloatValue: spellData.TwoHandedWeaponSpecialization.Effect(shared.A_MOD_DAMAGE_PERCENT_DONE, 1).FractionAt(war.Talents.TwoHandedWeaponSpecialization),

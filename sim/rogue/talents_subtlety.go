@@ -55,7 +55,7 @@ func (rogue *Rogue) registerOpportunity() {
 
 	rogue.AddStaticMod(core.SpellModConfig{
 		Kind:       core.SpellMod_DamageDone_Flat,
-		ClassMask:  RogueSpellBackstab | RogueSpellMutilate | RogueSpellAmbush,
+		ClassMask:  RogueSpellBackstab | RogueSpellMutilateHit | RogueSpellAmbush | RogueSpellGarrote,
 		FloatValue: spellData.Opportunity.Effect(shared.A_ADD_PCT_MODIFIER, shared.SPELLMOD_DAMAGE).FractionAt(rogue.Talents.Opportunity),
 	})
 }
@@ -227,7 +227,7 @@ func (rogue *Rogue) registerDirtyDeeds() {
 		Duration: core.NeverExpires,
 	}).AttachSpellMod(core.SpellModConfig{
 		Kind:       core.SpellMod_DamageDone_Flat,
-		ClassMask:  RogueSpellsAll,
+		ClassMask:  RogueSpellActives,
 		FloatValue: 0.1 * float64(rogue.Talents.DirtyDeeds),
 	})
 
@@ -317,6 +317,7 @@ func (rogue *Rogue) registerPremeditation() {
 
 	comboMetrics := rogue.NewComboPointMetrics(core.ActionID{SpellID: 14183})
 	shouldTimeout := false
+	var added int32
 
 	premedAura := rogue.RegisterAura(core.Aura{
 		Label:    "Premed Timeout Aura",
@@ -337,9 +338,9 @@ func (rogue *Rogue) registerPremeditation() {
 			}
 		},
 		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
-			// Remove 2 points because the rogue neither used them nor added to them
+			// Remove the points it added, 1 of a rogue who had 4, because the rogue neither used them nor added to them
 			if shouldTimeout {
-				rogue.AddComboPoints(sim, -2, comboMetrics)
+				rogue.AddComboPoints(sim, -added, comboMetrics)
 				shouldTimeout = false
 			}
 		},
@@ -366,7 +367,9 @@ func (rogue *Rogue) registerPremeditation() {
 		},
 
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
+			before := rogue.ComboPoints()
 			rogue.AddComboPoints(sim, 2, comboMetrics)
+			added = rogue.ComboPoints() - before
 			premedAura.Activate(sim)
 		},
 	})
@@ -385,10 +388,17 @@ func (rogue *Rogue) registerSinisterCalling() {
 	}
 
 	rogue.MultiplyStat(stats.Agility, spellData.SinisterCalling.Effect(shared.A_MOD_TOTAL_STAT_PERCENTAGE, 1).MultiplierAt(rogue.Talents.SinisterCalling))
+	// Adds to the share of weapon damage: 5 points make Backstab's 150% 155% and Hemorrhage's 110% 115%.
+	bonus := spellData.SinisterCalling.Effect(shared.A_ADD_FLAT_MODIFIER, shared.SPELLMOD_EFFECT2).FractionAt(rogue.Talents.SinisterCalling)
 	rogue.AddStaticMod(core.SpellModConfig{
-		Kind:       core.SpellMod_DamageDone_Flat,
-		ClassMask:  RogueSpellHemorrhage | RogueSpellBackstab,
-		FloatValue: spellData.SinisterCalling.Effect(shared.A_ADD_FLAT_MODIFIER, shared.SPELLMOD_EFFECT2).FractionAt(rogue.Talents.SinisterCalling),
+		Kind:       core.SpellMod_DamageDone_Pct,
+		ClassMask:  RogueSpellBackstab,
+		FloatValue: bonus / 1.5,
+	})
+	rogue.AddStaticMod(core.SpellModConfig{
+		Kind:       core.SpellMod_DamageDone_Pct,
+		ClassMask:  RogueSpellHemorrhage,
+		FloatValue: bonus / 1.1,
 	})
 }
 
@@ -410,8 +420,12 @@ func (rogue *Rogue) registerShadowstep() {
 		},
 	}).AttachSpellMod(core.SpellModConfig{
 		Kind:       core.SpellMod_DamageDone_Flat,
-		ClassMask:  RogueSpellActives,
+		ClassMask:  RogueSpellActives &^ RogueSpellShiv, // The spell mask of 36563 lacks Shiv.
 		FloatValue: 0.2,
+	}).AttachSpellMod(core.SpellModConfig{
+		Kind:       core.SpellMod_ThreatMultiplier_Pct,
+		ClassMask:  RogueSpellActives,
+		FloatValue: -0.5, // 44373
 	})
 
 	rogue.Shadowstep = rogue.RegisterSpell(core.SpellConfig{

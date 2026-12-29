@@ -32,8 +32,8 @@ func (rogue *Rogue) registerBackstabSpell() {
 			return !rogue.PseudoStats.InFrontOfTarget && rogue.HasDagger(core.MainHand)
 		},
 
-		DamageMultiplierAdditive: weaponDamage,
-		DamageMultiplier:         1,
+		DamageMultiplier:         weaponDamage,
+		DamageMultiplierAdditive: 1,
 		ThreatMultiplier:         1,
 
 		BonusCoefficient: backstabRank.Direct.BonusCoefficient(),

@@ -1712,9 +1712,9 @@ dps_results: {
 dps_results: {
  key: "TestHunter-Settings-NightElf-2h_6p-DefaultTalents-Default-Turret-FullBuffs-7.0yards-LongMultiTarget"
  value: {
-  dps: 5884.83654
-  tps: 4131.55217
-  dtps: 9.107
+  dps: 3621.94665
+  tps: 2361.5364
+  dtps: 9.03542
  }
 }
 dps_results: {
@@ -1736,8 +1736,8 @@ dps_results: {
 dps_results: {
  key: "TestHunter-Settings-NightElf-2h_6p-DefaultTalents-Default-Turret-NoBuffs-7.0yards-LongMultiTarget"
  value: {
-  dps: 1249.64863
-  tps: 1198.34012
+  dps: 866.57083
+  tps: 815.98606
  }
 }
 dps_results: {
@@ -1757,9 +1757,9 @@ dps_results: {
 dps_results: {
  key: "TestHunter-Settings-NightElf-2h_6p-DefaultTalents-Default-weave-FullBuffs-7.0yards-LongMultiTarget"
  value: {
-  dps: 6363.94437
-  tps: 4588.36202
-  dtps: 9.25103
+  dps: 4061.97684
+  tps: 2791.62461
+  dtps: 9.3072
  }
 }
 dps_results: {
@@ -1781,8 +1781,8 @@ dps_results: {
 dps_results: {
  key: "TestHunter-Settings-NightElf-2h_6p-DefaultTalents-Default-weave-NoBuffs-7.0yards-LongMultiTarget"
  value: {
-  dps: 1295.40858
-  tps: 1253.14688
+  dps: 971.74008
+  tps: 935.50484
  }
 }
 dps_results: {
@@ -1802,9 +1802,9 @@ dps_results: {
 dps_results: {
  key: "TestHunter-Settings-NightElf-2h_6p-SV-Default-Turret-FullBuffs-7.0yards-LongMultiTarget"
  value: {
-  dps: 5953.59914
-  tps: 4589.65
-  dtps: 8.95546
+  dps: 3227.75249
+  tps: 2477.29294
+  dtps: 8.95597
  }
 }
 dps_results: {
@@ -1826,8 +1826,8 @@ dps_results: {
 dps_results: {
  key: "TestHunter-Settings-NightElf-2h_6p-SV-Default-Turret-NoBuffs-7.0yards-LongMultiTarget"
  value: {
-  dps: 1334.14509
-  tps: 1444.76386
+  dps: 802.15679
+  tps: 867.43441
  }
 }
 dps_results: {
@@ -1847,9 +1847,9 @@ dps_results: {
 dps_results: {
  key: "TestHunter-Settings-NightElf-2h_6p-SV-Default-weave-FullBuffs-7.0yards-LongMultiTarget"
  value: {
-  dps: 6519.30801
-  tps: 5077.91967
-  dtps: 9.00513
+  dps: 3785.03749
+  tps: 2954.16846
+  dtps: 9.24398
  }
 }
 dps_results: {
@@ -1871,8 +1871,8 @@ dps_results: {
 dps_results: {
  key: "TestHunter-Settings-NightElf-2h_6p-SV-Default-weave-NoBuffs-7.0yards-LongMultiTarget"
  value: {
-  dps: 1378.67097
-  tps: 1488.07704
+  dps: 924.65331
+  tps: 991.77716
  }
 }
 dps_results: {
@@ -1892,9 +1892,9 @@ dps_results: {
 dps_results: {
  key: "TestHunter-Settings-Orc-2h_6p-DefaultTalents-Default-Turret-FullBuffs-7.0yards-LongMultiTarget"
  value: {
-  dps: 5957.93708
-  tps: 4148.97512
-  dtps: 9.107
+  dps: 3689.10069
+  tps: 2372.46299
+  dtps: 9.01596
  }
 }
 dps_results: {
@@ -1916,8 +1916,8 @@ dps_results: {
 dps_results: {
  key: "TestHunter-Settings-Orc-2h_6p-DefaultTalents-Default-Turret-NoBuffs-7.0yards-LongMultiTarget"
  value: {
-  dps: 1264.64055
-  tps: 1199.83921
+  dps: 887.1194
+  tps: 819.62436
  }
 }
 dps_results: {
@@ -1937,9 +1937,9 @@ dps_results: {
 dps_results: {
  key: "TestHunter-Settings-Orc-2h_6p-DefaultTalents-Default-weave-FullBuffs-7.0yards-LongMultiTarget"
  value: {
-  dps: 6440.20812
-  tps: 4606.67669
-  dtps: 9.25103
+  dps: 4128.46846
+  tps: 2803.40968
+  dtps: 9.3072
  }
 }
 dps_results: {
@@ -1961,8 +1961,8 @@ dps_results: {
 dps_results: {
  key: "TestHunter-Settings-Orc-2h_6p-DefaultTalents-Default-weave-NoBuffs-7.0yards-LongMultiTarget"
  value: {
-  dps: 1316.64308
-  tps: 1260.53525
+  dps: 994.70251
+  tps: 945.92392
  }
 }
 dps_results: {
@@ -1982,9 +1982,9 @@ dps_results: {
 dps_results: {
  key: "TestHunter-Settings-Orc-2h_6p-SV-Default-Turret-FullBuffs-7.0yards-LongMultiTarget"
  value: {
-  dps: 5994.74584
-  tps: 4601.05977
-  dtps: 8.95546
+  dps: 3264.60545
+  tps: 2486.5662
+  dtps: 8.95597
  }
 }
 dps_results: {
@@ -2006,8 +2006,8 @@ dps_results: {
 dps_results: {
  key: "TestHunter-Settings-Orc-2h_6p-SV-Default-Turret-NoBuffs-7.0yards-LongMultiTarget"
  value: {
-  dps: 1339.85396
-  tps: 1437.85552
+  dps: 807.65535
+  tps: 863.61908
  }
 }
 dps_results: {
@@ -2027,9 +2027,9 @@ dps_results: {
 dps_results: {
  key: "TestHunter-Settings-Orc-2h_6p-SV-Default-weave-FullBuffs-7.0yards-LongMultiTarget"
  value: {
-  dps: 6560.30956
-  tps: 5083.8487
-  dtps: 9.00401
+  dps: 3824.92423
+  tps: 2963.624
+  dtps: 9.24398
  }
 }
 dps_results: {
@@ -2051,8 +2051,8 @@ dps_results: {
 dps_results: {
  key: "TestHunter-Settings-Orc-2h_6p-SV-Default-weave-NoBuffs-7.0yards-LongMultiTarget"
  value: {
-  dps: 1395.76296
-  tps: 1496.94635
+  dps: 932.72192
+  tps: 993.1225
  }
 }
 dps_results: {

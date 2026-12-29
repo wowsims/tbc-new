@@ -137,7 +137,7 @@ func (rogue *Rogue) registerVilePoisons() {
 
 	rogue.AddStaticMod(core.SpellModConfig{
 		Kind:       core.SpellMod_DamageDone_Flat,
-		ClassMask:  RogueSpellPoisons,
+		ClassMask:  RogueSpellPoisons | RogueSpellEnvenom,
 		FloatValue: spellData.VilePoisons.Effect(shared.A_ADD_PCT_MODIFIER, shared.SPELLMOD_DAMAGE).FractionAt(rogue.Talents.VilePoisons),
 	})
 }
@@ -157,13 +157,14 @@ func (rogue *Rogue) registerColdBlood() {
 			rogue.ColdBlood.CD.Use(sim)
 		},
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			if spell.Matches(RogueSpellActives) {
+			// Both hits of Mutilate take it. The off hand hits first here, so the main hand uses it up.
+			if spell.Matches(RogueSpellColdBlooded) && spell != rogue.MutilateOH {
 				aura.Deactivate(sim)
 			}
 		},
 	}).AttachSpellMod(core.SpellModConfig{
 		Kind:       core.SpellMod_BonusCrit_Percent,
-		ClassMask:  RogueSpellActives,
+		ClassMask:  RogueSpellColdBlooded,
 		FloatValue: 100.0,
 	})
 
@@ -236,7 +237,7 @@ func (rogue *Rogue) registerFindWeakness() {
 		ActionID: core.ActionID{SpellID: 31242},
 	}).AttachSpellMod(core.SpellModConfig{
 		Kind:       core.SpellMod_DamageDone_Flat,
-		ClassMask:  RogueSpellsAll,
+		ClassMask:  RogueSpellActives,
 		FloatValue: 0.02 * float64(rogue.Talents.FindWeakness),
 	})
 
@@ -295,10 +296,7 @@ func (rogue *Rogue) registerMutilate() {
 			IgnoreHaste: true,
 		},
 		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			if rogue.HasDagger(core.MainHand) && rogue.HasDagger(core.OffHand) {
-				return true
-			}
-			return false
+			return !rogue.PseudoStats.InFrontOfTarget && rogue.HasDagger(core.MainHand) && rogue.HasDagger(core.OffHand)
 		},
 
 		ThreatMultiplier: 1,
@@ -351,7 +349,7 @@ func (rogue *Rogue) newMutilateHitSpell(isMH bool) *core.Spell {
 
 			oldMultiplier := spell.DamageMultiplier
 			if (rogue.DeadlyPoison != nil && rogue.DeadlyPoison.Dot(target).IsActive()) || rogue.WoundPoisonDebuffAuras.Get(target).IsActive() {
-				spell.DamageMultiplier += 0.5
+				spell.DamageMultiplier *= 1.5
 			}
 
 			spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialBlockAndCrit)

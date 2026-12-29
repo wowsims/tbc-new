@@ -8,10 +8,16 @@ import (
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/simsignals"
+	"github.com/wowsims/tbc/sim/warrior"
+	googleProto "google.golang.org/protobuf/proto"
 )
 
 // A warrior at the start of a long fight, who only swings, with a weapon in hand and another in the swap set.
 func newTalentsFight(talents string, weapon, swapWeapon int32) (*core.Simulation, *DpsWarrior) {
+	return newTalentsFightOn(1, talents, weapon, swapWeapon)
+}
+
+func newTalentsFightOn(targets int, talents string, weapon, swapWeapon int32) (*core.Simulation, *DpsWarrior) {
 	mainHand := func(id int32) []*proto.ItemSpec {
 		items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
 		for i := range items {
@@ -20,6 +26,10 @@ func newTalentsFight(talents string, weapon, swapWeapon int32) (*core.Simulation
 		items[proto.ItemSlot_ItemSlotMainHand].Id = id
 		return items
 	}
+	encounterTargets := make([]*proto.Target, targets)
+	for i := range encounterTargets {
+		encounterTargets[i] = core.NewDefaultTarget()
+	}
 	sim := core.NewSim(&proto.RaidSimRequest{
 		Raid: core.SinglePlayerRaidProto(&proto.Player{
 			Class: proto.Class_ClassWarrior, Race: proto.Race_RaceOrc, Spec: DefaultOptions, TalentsString: talents,
@@ -27,7 +37,7 @@ func newTalentsFight(talents string, weapon, swapWeapon int32) (*core.Simulation
 			EnableItemSwap: true, ItemSwap: &proto.ItemSwap{Items: mainHand(swapWeapon)},
 			Rotation: &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
 		}, nil, nil, nil),
-		Encounter:  &proto.Encounter{Duration: 3600, Targets: []*proto.Target{core.NewDefaultTarget()}},
+		Encounter:  &proto.Encounter{Duration: 3600, Targets: encounterTargets},
 		SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 101},
 	}, simsignals.CreateSignals())
 	sim.Reset()
@@ -84,6 +94,333 @@ func TestUnbridledWrathAfterSwap(t *testing.T) {
 		speed := warrior.AutoAttacks.MH().SwingSpeed
 		if got, want := warrior.GetAura("Unbridled Wrath").Dpm.Chance(core.ProcMaskMeleeMHAuto, sim), 15*speed/60; !core.WithinToleranceFloat64(want, got, 1e-9) {
 			t.Errorf("%s, a swing every %.1f s: %.1f%% chance, want %.1f%%", set, speed, got*100, want*100)
+		}
+	}
+}
+
+// Two-Handed Weapon Specialization raises all physical damage done with a two-hander in hand, white hits and bleeds too.
+func TestTwoHandedWeaponSpecialization(t *testing.T) {
+	const sword, twoHandedSword = 28749, 28429
+	sim, warrior := newTalentsFight("00000000350000000001", twoHandedSword, sword)
+	spells := map[string]*core.Spell{
+		"white hit": warrior.AutoAttacks.MHAuto(), "Mortal Strike": warrior.MortalStrike, "Rend": warrior.Rend,
+		"Deep Wounds": warrior.DeepWounds, "Whirlwind": warrior.GetSpell(core.ActionID{SpellID: 1680, Tag: 1}),
+	}
+	for _, tc := range []struct {
+		set  proto.APLActionItemSwap_SwapSet
+		want float64
+	}{
+		{proto.APLActionItemSwap_Main, 1.05},
+		{proto.APLActionItemSwap_Swap1, 1},
+	} {
+		warrior.ItemSwap.SwapItems(sim, tc.set, false)
+		for name, spell := range spells {
+			if got := spell.DamageMultiplier * spell.DamageMultiplierAdditive; !core.WithinToleranceFloat64(tc.want, got, 1e-9) {
+				t.Errorf("%s: %s does %.3f times its damage, want %.3f", tc.set, name, got, tc.want)
+			}
+		}
+	}
+}
+
+// Improved Charge adds 3 rage a rank to the 15 of Charge, four pieces of Bold Armor add 5, in every iteration.
+func TestChargeRage(t *testing.T) {
+	const charge = 11578
+	boldArmor := map[proto.ItemSlot]int32{
+		proto.ItemSlot_ItemSlotHead: 28350, proto.ItemSlot_ItemSlotShoulder: 27803, proto.ItemSlot_ItemSlotChest: 28205, proto.ItemSlot_ItemSlotHands: 27475,
+	}
+	options := googleProto.Clone(DefaultOptions.DpsWarrior).(*proto.DpsWarrior)
+	options.Options.ClassOptions.DefaultStance = proto.WarriorStance_WarriorStanceBattle
+
+	for _, tc := range []struct {
+		talents string
+		gear    map[proto.ItemSlot]int32
+		want    float64
+	}{
+		{"", nil, 15},
+		{"0001", nil, 18},
+		{"0002", nil, 21},
+		{"0002", boldArmor, 26},
+	} {
+		items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
+		for slot := range items {
+			items[slot] = &proto.ItemSpec{Id: tc.gear[proto.ItemSlot(slot)]}
+		}
+		result := core.RunRaidSim(&proto.RaidSimRequest{
+			Raid: core.SinglePlayerRaidProto(&proto.Player{
+				Class: proto.Class_ClassWarrior, Race: proto.Race_RaceOrc, Spec: &proto.Player_DpsWarrior{DpsWarrior: options}, TalentsString: tc.talents,
+				Equipment: &proto.EquipmentSpec{Items: items}, DistanceFromTarget: 20,
+				Rotation: core.APLRotationFromJsonString(`{"type": "TypeAPL", "prepullActions": [
+					{"action": {"castSpell": {"spellId": {"spellId": 11578}}}, "doAtValue": {"const": {"val": "-1s"}}}
+				]}`),
+			}, nil, nil, nil),
+			Encounter:  &proto.Encounter{Duration: 10, Targets: []*proto.Target{core.NewDefaultTarget()}},
+			SimOptions: &proto.SimOptions{Iterations: 3, RandomSeed: 101},
+		})
+		if result.Error != nil {
+			t.Fatal(result.Error.Message)
+		}
+		gain := 0.0
+		for _, resource := range result.RaidMetrics.Parties[0].Players[0].Resources {
+			if resource.Id.GetSpellId() == charge {
+				gain += resource.Gain / 3
+			}
+		}
+		if !core.WithinToleranceFloat64(tc.want, gain, 1e-6) {
+			t.Errorf("talents %q, %d pieces of Bold Armor: Charge gives %.1f rage, want %.1f", tc.talents, len(tc.gear), gain, tc.want)
+		}
+	}
+}
+
+// Overpower's window opens when the current target dodges, and lasts until another one does. It does not move to a new target.
+func TestOverpowerTarget(t *testing.T) {
+	sim, war := newTalentsFightOn(2, "", 28438, 28438)
+	war.Stance = warrior.BattleStance
+	overpower := war.GetSpell(core.ActionID{SpellID: 11585})
+	targets := sim.Encounter.ActiveTargetUnits
+	dodge := func(target *core.Unit) {
+		war.OnSpellHitDealt(sim, war.AutoAttacks.MHAuto(), &core.SpellResult{Target: target, Outcome: core.OutcomeDodge})
+	}
+	check := func(when string, first, second, aura bool) {
+		war.AddRage(sim, 100, war.RageRefundMetrics)
+		if got := [3]bool{overpower.CanCast(sim, targets[0]), overpower.CanCast(sim, targets[1]), war.HasActiveAura("Overpower Aura")}; got != [3]bool{first, second, aura} {
+			t.Errorf("%s: castable on target 1, on target 2, aura up: %v, want %v", when, got, [3]bool{first, second, aura})
+		}
+	}
+	dodge(targets[1])
+	check("target 2 dodged", false, false, false)
+	dodge(targets[0])
+	check("target 1 dodged", true, false, true)
+	war.CurrentTarget = targets[1]
+	if overpower.CanCast(sim, war.CurrentTarget) {
+		t.Error("castable on target 2 after a change of target")
+	}
+	war.CurrentTarget = targets[0]
+	dodge(targets[1])
+	check("target 2 dodged after target 1", false, false, false)
+}
+
+// The stances each ability works in, and Overpower's window after a dodge.
+func TestAbilityConditions(t *testing.T) {
+	const talents = "-0000000000001" // Sweeping Strikes
+	sim, war := newTalentsFightOn(2, talents, 28438, 28438)
+	target := sim.Encounter.ActiveTargetUnits[0]
+	castable := func(mask int64) bool {
+		for _, spell := range war.Spellbook {
+			if spell.Matches(mask) {
+				war.AddRage(sim, 100, war.RageRefundMetrics)
+				return spell.CanCast(sim, target)
+			}
+		}
+		t.Fatalf("no spell with mask %d", mask)
+		return false
+	}
+	battle, defensive, berserker := warrior.BattleStance, warrior.DefensiveStance, warrior.BerserkerStance
+	for _, tc := range []struct {
+		name    string
+		mask    int64
+		dodged  bool
+		stances warrior.Stance
+	}{
+		{"Hamstring", warrior.SpellMaskHamstring, false, battle | berserker},
+		{"Thunder Clap", warrior.SpellMaskThunderClap, false, battle | defensive},
+		{"Sweeping Strikes", warrior.SpellMaskSweepingStrikes, false, battle | berserker},
+		{"Overpower without a dodge", warrior.SpellMaskOverpower, false, 0},
+		{"Overpower after a dodge", warrior.SpellMaskOverpower, true, battle},
+	} {
+		if tc.dodged {
+			war.OnSpellHitDealt(sim, war.AutoAttacks.MHAuto(), &core.SpellResult{Target: target, Outcome: core.OutcomeDodge})
+		}
+		for _, stance := range []warrior.Stance{battle, defensive, berserker} {
+			war.Stance = stance
+			if got, want := castable(tc.mask), tc.stances&stance != 0; got != want {
+				t.Errorf("%s in stance %d: castable %t, want %t", tc.name, stance, got, want)
+			}
+		}
+	}
+}
+
+// Sweeping Strikes gives Whirlwind an extra hit on a second target, not on a lone one. Thunder Clap is no melee attack: it gets none.
+func TestSweepingStrikesExtraHit(t *testing.T) {
+	whirlwind, thunderClap := core.ActionID{SpellID: 1680, Tag: 1}, core.ActionID{SpellID: 25264}
+	for _, tc := range []struct {
+		ability core.ActionID
+		targets int
+		want    bool
+	}{{whirlwind, 1, false}, {whirlwind, 2, true}, {thunderClap, 2, false}} {
+		sim, war := newTalentsFightOn(tc.targets, "-0000000000001", 28429, 28429)
+		war.SweepingStrikesAura.Activate(sim)
+		war.SweepingStrikesAura.SetStacks(sim, 10)
+		ability := war.GetSpell(tc.ability)
+		for range 20 {
+			ability.SkipCastAndApplyEffects(sim, sim.Encounter.ActiveTargetUnits[0])
+		}
+		if hits := war.SweepingStrikesNormalizedAttack.SpellMetrics; (hits[0].Hits+hits[len(hits)-1].Hits > 0) != tc.want {
+			t.Errorf("%s, %d targets: %d extra hits", tc.ability, tc.targets, hits[0].Hits)
+		}
+		if used := war.SweepingStrikesAura.GetStacks() < 10; used != tc.want {
+			t.Errorf("%s, %d targets: %d of 10 charges are left", tc.ability, tc.targets, war.SweepingStrikesAura.GetStacks())
+		}
+	}
+}
+
+// Every melee attack uses one of Enrage's 12 charges a target, a missed or dodged one too, but not the copied hit of Sweeping Strikes.
+// A crit taken gives them back.
+func TestEnrageCharges(t *testing.T) {
+	sim, war := newTalentsFight("-0000000000501", 28438, 28438)
+	target := sim.Encounter.ActiveTargetUnits[0]
+	swing := war.AutoAttacks.MHAuto()
+	crit := func() {
+		war.OnSpellHitTaken(sim, target.AutoAttacks.MHAuto(), &core.SpellResult{Target: &war.Unit, Outcome: core.OutcomeCrit, Damage: 1})
+		for end := sim.CurrentTime + 100*time.Millisecond; sim.CurrentTime < end; {
+			sim.Step()
+		}
+	}
+	crit()
+	if stacks := war.EnrageAura.GetStacks(); stacks != 12 {
+		t.Fatalf("Enrage has %d charges after a crit, want 12", stacks)
+	}
+	for i, outcome := range []core.HitOutcome{core.OutcomeHit, core.OutcomeMiss, core.OutcomeDodge, core.OutcomeCrit} {
+		war.OnSpellHitDealt(sim, swing, &core.SpellResult{Target: target, Outcome: outcome})
+		if stacks, want := war.EnrageAura.GetStacks(), int32(11-i); stacks != want {
+			t.Errorf("Enrage has %d charges after attack %d, want %d", stacks, i+1, want)
+		}
+	}
+	strike, copied := war.SweepingStrikesNormalizedAttack, war.GetSpell(war.SweepingStrikesNormalizedAttack.ActionID.WithTag(0))
+	for _, tc := range []struct {
+		name  string
+		spell *core.Spell
+		hits  int
+		want  int32
+	}{
+		{"a Cleave on two targets", war.GetSpell(core.ActionID{SpellID: 25231}), 2, 6},
+		{"a copied hit of Sweeping Strikes", copied, 1, 6},
+		{"a weapon strike of Sweeping Strikes", strike, 1, 5},
+		{"the off hand of Whirlwind", war.GetSpell(core.ActionID{SpellID: 1680, Tag: 2}), 1, 5},
+	} {
+		for range tc.hits {
+			war.OnSpellHitDealt(sim, tc.spell, &core.SpellResult{Target: target, Outcome: core.OutcomeHit})
+		}
+		if stacks := war.EnrageAura.GetStacks(); stacks != tc.want {
+			t.Errorf("Enrage has %d charges after %s, want %d", stacks, tc.name, tc.want)
+		}
+	}
+	crit()
+	if stacks := war.EnrageAura.GetStacks(); stacks != 12 {
+		t.Errorf("Enrage has %d charges after another crit, want 12", stacks)
+	}
+}
+
+// The shipped rotations reach a target 25 yards away with any rage at the start, by Intercept if it can be paid and on foot if not.
+func TestRotationsReachTheTarget(t *testing.T) {
+	arms, fury := dpsWarriorSuite(), dpsWarriorSuite()
+	arms.Talents, arms.Rotation = DefaultArmsTalents, core.GetAplRotation("../../../ui/specs/warrior/dps/apls", "arms")
+	for _, config := range []core.CharacterSuiteConfig{arms, fury} {
+		for _, startingRage := range []float64{0, 5, 10, 50} {
+			options := googleProto.Clone(DefaultOptions.DpsWarrior).(*proto.DpsWarrior)
+			options.Options.ClassOptions.StartingRage = startingRage
+			result := core.RunRaidSim(&proto.RaidSimRequest{
+				Raid: core.SinglePlayerRaidProto(&proto.Player{
+					Class: proto.Class_ClassWarrior, Race: proto.Race_RaceOrc, Spec: &proto.Player_DpsWarrior{DpsWarrior: options}, TalentsString: config.Talents,
+					Equipment: config.GearSet.GearSet, Rotation: config.Rotation.Rotation, DistanceFromTarget: 25,
+				}, nil, nil, nil),
+				Encounter:  &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.NewDefaultTarget()}},
+				SimOptions: &proto.SimOptions{Iterations: 10, RandomSeed: 101},
+			})
+			if result.Error != nil {
+				t.Fatal(result.Error.Message)
+			}
+			intercepts := int32(0)
+			for _, action := range result.RaidMetrics.Parties[0].Players[0].Actions {
+				if action.Id.GetSpellId() == 25275 {
+					intercepts += action.Targets[0].Casts
+				}
+			}
+			if dps := result.RaidMetrics.Dps.Avg; dps < 200 || (intercepts > 0) != (startingRage >= 10) {
+				t.Errorf("%s from %.0f rage: %.0f DPS, %d Intercepts", config.Rotation.Label, startingRage, dps, intercepts)
+			}
+		}
+	}
+}
+
+// Intercept costs 10 rage.
+func TestInterceptCost(t *testing.T) {
+	sim, war := newTalentsFight("", 28438, 28438)
+	target := sim.Encounter.ActiveTargetUnits[0]
+	intercept := war.GetSpell(core.ActionID{SpellID: 25275})
+	war.DistanceFromTarget = 20
+	war.SpendRage(sim, war.CurrentRage(), war.RageRefundMetrics)
+	for _, rage := range []float64{9, 1} {
+		war.AddRage(sim, rage, war.RageRefundMetrics)
+		if got, want := intercept.CanCast(sim, target), war.CurrentRage() >= 10; got != want {
+			t.Errorf("%.0f rage: castable %t, want %t", war.CurrentRage(), got, want)
+		}
+	}
+}
+
+// Improved Berserker Rage gives 5 rage a rank with Berserker Rage, in every iteration.
+func TestImprovedBerserkerRage(t *testing.T) {
+	const berserkerRage = 18499
+	for rank := range 3 {
+		result := core.RunRaidSim(&proto.RaidSimRequest{
+			Raid: core.SinglePlayerRaidProto(&proto.Player{
+				Class: proto.Class_ClassWarrior, Race: proto.Race_RaceOrc, Spec: DefaultOptions, TalentsString: fmt.Sprintf("-00000000000000%d", rank),
+				Equipment: &proto.EquipmentSpec{},
+				Rotation: core.APLRotationFromJsonString(`{"type": "TypeAPL", "priorityList": [
+					{"action": {"castSpell": {"spellId": {"spellId": 18499}}}}
+				]}`),
+			}, nil, nil, nil),
+			Encounter:  &proto.Encounter{Duration: 10, Targets: []*proto.Target{core.NewDefaultTarget()}},
+			SimOptions: &proto.SimOptions{Iterations: 3, RandomSeed: 101},
+		})
+		if result.Error != nil {
+			t.Fatal(result.Error.Message)
+		}
+		gain := 0.0
+		for _, resource := range result.RaidMetrics.Parties[0].Players[0].Resources {
+			if resource.Id.GetSpellId() == berserkerRage {
+				gain += resource.Gain / 3
+			}
+		}
+		if want := 5 * float64(rank); !core.WithinToleranceFloat64(want, gain, 1e-6) {
+			t.Errorf("rank %d: Berserker Rage gives %.1f rage, want %.1f", rank, gain, want)
+		}
+	}
+}
+
+// Deep Wounds does 20% a rank of the average weapon damage in 4 ticks. A crit restarts it and what was left is lost. Damage bonuses
+// count twice, a weapon specialization once.
+func TestDeepWounds(t *testing.T) {
+	const twoHandedSword = 28429
+	for _, tc := range []struct {
+		name    string
+		talents string
+		buff    string
+		want    float64
+	}{
+		{"rank 1", "000000001", "", 0.2},
+		{"rank 3", "000000003", "", 0.6},
+		{"rank 3, Two-Handed Weapon Specialization", "0000000035", "", 0.6 * 1.05},
+		{"rank 3, Death Wish", "0000000030001", "Death Wish", 0.6 * 1.2 * 1.2},
+		{"rank 3, Enrage", "000000003-00000000005", "Enrage", 0.6 * 1.25 * 1.25},
+	} {
+		sim, war := newTalentsFight(tc.talents, twoHandedSword, twoHandedSword)
+		target := sim.Encounter.ActiveTargetUnits[0]
+		if tc.buff != "" {
+			war.GetAura(tc.buff).Activate(sim)
+		}
+		dot := war.DeepWounds.Dot(target)
+		war.DeepWounds.Cast(sim, target)
+		if ticks := dot.RemainingTicks(); ticks != 4 || dot.Duration != 12*time.Second {
+			t.Errorf("%s: %d ticks in %s, want 4 in 12s", tc.name, ticks, dot.Duration)
+		}
+		average := war.AutoAttacks.MH().CalculateAverageWeaponDamage(war.DeepWounds.MeleeAttackPower(target))
+		damage := dot.SnapshotBaseDamage * dot.SnapshotAttackerMultiplier * 4
+		if got := damage / average; !core.WithinToleranceFloat64(tc.want, got, 1e-9) {
+			t.Errorf("%s: %.3f of the average weapon damage, want %.3f", tc.name, got, tc.want)
+		}
+		tick := dot.SnapshotBaseDamage
+		if war.DeepWounds.Cast(sim, target); dot.SnapshotBaseDamage != tick || dot.RemainingTicks() != 4 {
+			t.Errorf("%s: a second crit makes %d ticks of %.1f, want 4 of %.1f", tc.name, dot.RemainingTicks(), dot.SnapshotBaseDamage, tick)
 		}
 	}
 }

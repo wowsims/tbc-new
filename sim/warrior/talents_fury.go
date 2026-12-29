@@ -113,16 +113,18 @@ func (war *Warrior) registerEnrage() {
 		ActionID:  core.ActionID{SpellID: 13048},
 		Duration:  time.Second * 12,
 		MaxStacks: 12,
-	}).AttachSpellMod(core.SpellModConfig{
-		School:     core.SpellSchoolPhysical,
-		Kind:       core.SpellMod_DamageDone_Pct,
-		FloatValue: 0.05 * float64(war.Talents.Enrage),
-	}).AttachProcTrigger(core.ProcTrigger{
+	}).AttachMultiplicativePseudoStatBuff(
+		&war.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexPhysical], 1+0.05*float64(war.Talents.Enrage),
+	).AttachProcTrigger(core.ProcTrigger{
 		Name:               "Enrage - Spend",
+		Callback:           core.CallbackOnSpellHitDealt,
 		TriggerImmediately: true,
 		ProcMask:           core.ProcMaskMelee,
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			war.EnrageAura.RemoveStack(sim)
+			// One charge a target hit or missed. The copied hit of Sweeping Strikes (12723) uses none, its weapon strike (26654) does.
+			if !spell.Matches(SpellMaskSweepingStrikesHit) {
+				war.EnrageAura.RemoveStack(sim)
+			}
 		},
 	})
 
@@ -239,7 +241,7 @@ func (war *Warrior) registerSweepingStrikes() {
 			},
 		},
 		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return war.StanceMatches(BattleStance|BerserkerStance) || sim.ActiveTargetCount() > 1
+			return war.StanceMatches(BattleStance | BerserkerStance)
 		},
 
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
@@ -293,6 +295,11 @@ func (war *Warrior) registerFlurry() {
 		MaxStacks: 3,
 	}).AttachMultiplyMeleeSpeed(1 + 0.05*float64(war.Talents.Flurry))
 
+	var lastCleave time.Duration
+	war.RegisterResetEffect(func(_ *core.Simulation) {
+		lastCleave = -core.NeverExpires
+	})
+
 	war.MakeProcTriggerAura(core.ProcTrigger{
 		Name:               "Flurry - Trigger",
 		ActionID:           core.ActionID{SpellID: 12974},
@@ -300,16 +307,22 @@ func (war *Warrior) registerFlurry() {
 		CanProcFromProcs:   true, // 12319, 12971-12974 carry the bit.
 		TriggerImmediately: true,
 		Callback:           core.CallbackOnSpellHitDealt,
-		Outcome:            core.OutcomeLanded,
 
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+			// White swings and Heroic Strike use a charge whatever their outcome, Cleave one per cast.
+			usesCharge := spell.ProcMask.Matches(core.ProcMaskMeleeWhiteHit)
+			if spell.Matches(SpellMaskCleave) {
+				usesCharge = lastCleave != sim.CurrentTime
+				lastCleave = sim.CurrentTime
+			}
+
 			if result.Outcome.Matches(core.OutcomeCrit) {
 				flurryAura.Activate(sim)
 				flurryAura.SetStacks(sim, 3)
 				return
 			}
 
-			if flurryAura.IsActive() && spell.ProcMask.Matches(core.ProcMaskMeleeWhiteHit) {
+			if flurryAura.IsActive() && usesCharge {
 				flurryAura.RemoveStack(sim)
 			}
 		},

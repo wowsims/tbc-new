@@ -320,6 +320,10 @@ func (hunter *Hunter) registerImprovedArcaneShot() {
 var aimedShotRank = spellData.AimedShot.BySpellID(27065)
 
 func (hunter *Hunter) registerAimedShot() {
+	if !hunter.Talents.AimedShot {
+		return
+	}
+
 	hunter.AimedShot = hunter.RegisterRangedSpell(core.SpellConfig{
 		ActionID:       core.ActionID{SpellID: aimedShotRank.SpellID},
 		SpellSchool:    aimedShotRank.SpellSchool,
@@ -666,6 +670,7 @@ func (hunter *Hunter) registerReadiness() {
 			return !hunter.RapidFire.IsReady(sim) ||
 				!hunter.MultiShot.IsReady(sim) ||
 				!hunter.ArcaneShot.IsReady(sim) ||
+				(hunter.AimedShot != nil && !hunter.AimedShot.IsReady(sim)) || // Needs its talent.
 				(hunter.KillCommand != nil && !hunter.KillCommand.IsReady(sim)) || // Needs a pet.
 				!hunter.RaptorStrike.IsReady(sim)
 		},
@@ -674,6 +679,9 @@ func (hunter *Hunter) registerReadiness() {
 			hunter.RapidFire.CD.Reset()
 			hunter.MultiShot.CD.Reset()
 			hunter.ArcaneShot.CD.Reset()
+			if hunter.AimedShot != nil {
+				hunter.AimedShot.CD.Reset()
+			}
 			if hunter.KillCommand != nil {
 				hunter.KillCommand.CD.Reset()
 			}

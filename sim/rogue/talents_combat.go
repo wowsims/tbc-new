@@ -123,7 +123,7 @@ func (rogue *Rogue) registerDualWieldSpecialization() {
 	}
 
 	rogue.AddStaticMod(core.SpellModConfig{
-		Kind:       core.SpellMod_DamageDone_Flat,
+		Kind:       core.SpellMod_DamageDone_Pct,
 		ProcMask:   core.ProcMaskMeleeOH,
 		FloatValue: spellData.DualWieldSpecialization.FractionAt(rogue.Talents.DualWieldSpecialization),
 	})
@@ -199,7 +199,8 @@ func (rogue *Rogue) registerBladeFlurry() {
 				return
 			}
 
-			if result.Damage == 0 || !spell.ProcMask.Matches(core.ProcMaskMelee) {
+			// 13877 lacks Can Proc From Procs.
+			if result.Damage == 0 || !spell.ProcMask.Matches(core.ProcMaskMelee) || spell.Flags.Matches(core.SpellFlagProc) {
 				return
 			}
 

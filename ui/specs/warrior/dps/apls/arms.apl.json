@@ -37,7 +37,7 @@
 	{"hide":true,"action":{"condition":{"const":{"val":"false"}},"castSpell":{"spellId":{"spellId":871}}}}
 	],
 	"groups": [
-	{"name":"Pre-pull: Move","actions":[{"action":{"condition":{"auraIsActive":{"auraId":{"spellId":2457}}},"castSpell":{"spellId":{"spellId":11578,"rank":3}}}},{"action":{"condition":{"auraIsActive":{"auraId":{"spellId":2458}}},"castSpell":{"spellId":{"spellId":25275,"rank":5}}}}]},
+	{"name":"Pre-pull: Move","actions":[{"action":{"condition":{"auraIsActive":{"auraId":{"spellId":2457}}},"castSpell":{"spellId":{"spellId":11578,"rank":3}}}},{"action":{"condition":{"auraIsActive":{"auraId":{"spellId":2458}}},"castSpell":{"spellId":{"spellId":25275,"rank":5}}}},{"action":{"condition":{"cmp":{"op":"OpGt","lhs":{"unitDistance":{}},"rhs":{"const":{"val":"5"}}}},"move":{"rangeFromTarget":{"const":{"val":"5"}}}}}]},
 	{"name":"Recklessness ON/OFF","actions":[{"action":{}}]},
 	{"name":"Bloodlust + Drums","actions":[{"action":{"castSpell":{"spellId":{"spellId":2825,"tag":-1}}}},{"action":{"castSpell":{"spellId":{"spellId":35476}}}},{"action":{"castSpell":{"spellId":{"spellId":35476,"tag":-1}}}}]},
 	{"name":"Engineering","actions":[{"action":{"castSpell":{"spellId":{"itemId":23827}}}},{"action":{"castSpell":{"spellId":{"itemId":10646}}}},{"action":{"castSpell":{"spellId":{"itemId":23737}}}},{"action":{"castSpell":{"spellId":{"itemId":23736}}}},{"action":{"castSpell":{"spellId":{"itemId":11566}}}},{"action":{"castSpell":{"spellId":{"itemId":18588}}}}]},

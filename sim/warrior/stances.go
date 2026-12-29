@@ -115,6 +115,8 @@ func (warrior *Warrior) registerBerserkerStanceAura() *core.Aura {
 		BuildPhase: core.Ternary(warrior.DefaultStance == proto.WarriorStance_WarriorStanceBerserker, core.CharacterBuildPhaseBuffs, core.CharacterBuildPhaseNone),
 	}).AttachMultiplicativePseudoStatBuff(
 		&warrior.PseudoStats.ThreatMultiplier, threatMultiplier,
+	).AttachMultiplicativePseudoStatBuff(
+		&warrior.PseudoStats.DamageTakenMultiplier, 1.1,
 	).AttachStatBuff(stats.PhysicalCritPercent, 3)
 
 	aura.NewExclusiveEffect(stanceEffectCategory, true, core.ExclusiveEffect{})

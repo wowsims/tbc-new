@@ -123,7 +123,10 @@ func (war *Warrior) registerToughness() {
 		return
 	}
 
-	war.MultiplyStat(stats.Armor, spellData.Toughness.MultiplierAt(war.Talents.Toughness))
+	// "Increases your armor value from items": the armor of agility and of buffs stays out, as with the druid's Thick Hide.
+	multiplier := spellData.Toughness.MultiplierAt(war.Talents.Toughness)
+	war.ApplyEquipScaling(stats.Armor, multiplier)
+	war.ApplyEquipScaling(stats.BonusArmor, multiplier)
 }
 
 func (war *Warrior) registerLastStand() {
@@ -310,27 +313,19 @@ func (war *Warrior) registerOneHandedWeaponSpecialization() {
 }
 
 func (war *Warrior) registerImprovedDefensiveStance() {
-	impDefStanceMultiplier := spellData.ImprovedDefensiveStance.MultiplierAt(war.Talents.ImprovedDefensiveStance)
+	if war.Talents.ImprovedDefensiveStance == 0 {
+		return
+	}
 
-	war.AddStaticMod(core.SpellModConfig{
-		ClassMask: SpellMaskDefensiveStance,
-		Kind:      core.SpellMod_Custom,
-		ApplyCustom: func(mod *core.SpellMod, spell *core.Spell) {
-			war.PseudoStats.SchoolDamageTakenMultiplier[stats.SchoolIndexArcane] *= impDefStanceMultiplier
-			war.PseudoStats.SchoolDamageTakenMultiplier[stats.SchoolIndexFire] *= impDefStanceMultiplier
-			war.PseudoStats.SchoolDamageTakenMultiplier[stats.SchoolIndexFrost] *= impDefStanceMultiplier
-			war.PseudoStats.SchoolDamageTakenMultiplier[stats.SchoolIndexHoly] *= impDefStanceMultiplier
-			war.PseudoStats.SchoolDamageTakenMultiplier[stats.SchoolIndexNature] *= impDefStanceMultiplier
-			war.PseudoStats.SchoolDamageTakenMultiplier[stats.SchoolIndexShadow] *= impDefStanceMultiplier
-		},
-		RemoveCustom: func(mod *core.SpellMod, spell *core.Spell) {
-			war.PseudoStats.SchoolDamageTakenMultiplier[stats.SchoolIndexArcane] /= impDefStanceMultiplier
-			war.PseudoStats.SchoolDamageTakenMultiplier[stats.SchoolIndexFire] /= impDefStanceMultiplier
-			war.PseudoStats.SchoolDamageTakenMultiplier[stats.SchoolIndexFrost] /= impDefStanceMultiplier
-			war.PseudoStats.SchoolDamageTakenMultiplier[stats.SchoolIndexHoly] /= impDefStanceMultiplier
-			war.PseudoStats.SchoolDamageTakenMultiplier[stats.SchoolIndexNature] /= impDefStanceMultiplier
-			war.PseudoStats.SchoolDamageTakenMultiplier[stats.SchoolIndexShadow] /= impDefStanceMultiplier
-		},
+	war.OnSpellRegistered(func(spell *core.Spell) {
+		if !spell.Matches(SpellMaskDefensiveStance) {
+			return
+		}
+
+		for school := stats.SchoolIndexArcane; school <= stats.SchoolIndexShadow; school++ {
+			spell.RelatedSelfBuff.AttachMultiplicativePseudoStatBuff(
+				&war.PseudoStats.SchoolDamageTakenMultiplier[school], spellData.ImprovedDefensiveStance.MultiplierAt(war.Talents.ImprovedDefensiveStance))
+		}
 	})
 }
 
@@ -391,7 +386,7 @@ func (war *Warrior) registerFocusedRage() {
 	}
 
 	war.AddStaticMod(core.SpellModConfig{
-		ClassMask: WarriorSpellsAll ^ (SpellMaskRampage | SpellMaskDeathWish | SpellMaskBattleShout | SpellMaskCommandingShout),
+		ClassMask: WarriorSpellsAll ^ (SpellMaskRampage | SpellMaskDeathWish | SpellMaskBattleShout | SpellMaskCommandingShout | SpellMaskShieldBlock | SpellMaskSweepingStrikes),
 		Kind:      core.SpellMod_PowerCost_Flat,
 		IntValue:  -war.Talents.FocusedRage,
 	})
