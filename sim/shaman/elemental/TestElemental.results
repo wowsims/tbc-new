@@ -1126,8 +1126,8 @@ dps_results: {
 dps_results: {
  key: "TestElemental-AllItems-SkycallTotem-33506"
  value: {
-  dps: 1743.97044
-  tps: 957.14682
+  dps: 1746.9943
+  tps: 959.21294
  }
 }
 dps_results: {

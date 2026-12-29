@@ -982,8 +982,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-AllItems-IdolofTerror-33509"
  value: {
-  dps: 2373.04258
-  tps: 1209.4246
+  dps: 2369.04023
+  tps: 1207.39432
   dtps: 9.67974
   hps: 69.70382
  }
@@ -1036,8 +1036,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-AllItems-IdoloftheWhiteStag-32257"
  value: {
-  dps: 2371.41345
-  tps: 1208.58564
+  dps: 2371.24022
+  tps: 1208.49954
   dtps: 9.67974
   hps: 69.31369
  }

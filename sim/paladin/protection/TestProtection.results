@@ -1074,7 +1074,7 @@ dps_results: {
  key: "TestProtection-AllItems-LightbringerBattlegear"
  value: {
   dps: 1036.75232
-  tps: 1739.13345
+  tps: 1739.48133
   dtps: 1846.55681
  }
 }

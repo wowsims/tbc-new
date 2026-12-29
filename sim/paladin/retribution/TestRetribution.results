@@ -1001,7 +1001,7 @@ dps_results: {
  key: "TestRetribution-AllItems-LightbringerBattlegear"
  value: {
   dps: 1920.73565
-  tps: 972.71139
+  tps: 974.22707
   dtps: 11.44331
  }
 }

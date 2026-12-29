@@ -199,10 +199,10 @@ dps_results: {
 dps_results: {
  key: "TestFeralBear-AllItems-AshtongueTalismanofEquilibrium-32486"
  value: {
-  dps: 1056.21509
-  tps: 1850.08939
+  dps: 1050.31639
+  tps: 1842.54162
   dtps: 1149.2112
-  hps: 109.94838
+  hps: 109.94687
  }
 }
 dps_results: {
@@ -991,10 +991,10 @@ dps_results: {
 dps_results: {
  key: "TestFeralBear-AllItems-IdolofTerror-33509"
  value: {
-  dps: 1011.98443
-  tps: 1785.84168
-  dtps: 1052.25085
-  hps: 114.29258
+  dps: 1007.69077
+  tps: 1778.08336
+  dtps: 1069.59732
+  hps: 114.10315
  }
 }
 dps_results: {
@@ -1045,8 +1045,8 @@ dps_results: {
 dps_results: {
  key: "TestFeralBear-AllItems-IdoloftheWhiteStag-32257"
  value: {
-  dps: 1023.51979
-  tps: 1802.26531
+  dps: 1023.36322
+  tps: 1802.01381
   dtps: 1150.48014
   hps: 113.08
  }
