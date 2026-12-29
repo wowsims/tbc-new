@@ -8,7 +8,6 @@ import (
 )
 
 func (rogue *Rogue) registerEnvenom() {
-	baseDamage := 180.0 + rogue.DeathmantleBonus
 	apScalingPerComboPoint := 0.03
 
 	rogue.Envenom = rogue.RegisterSpell(core.SpellConfig{
@@ -49,7 +48,7 @@ func (rogue *Rogue) registerEnvenom() {
 			dp := rogue.DeadlyPoison.Dot(target)
 			consumed := min(dp.GetStacks(), comboPoints)
 
-			baseDamage := baseDamage*float64(consumed) +
+			baseDamage := (180.0+rogue.DeathmantleBonus)*float64(consumed) +
 				apScalingPerComboPoint*float64(consumed)*spell.MeleeAttackPower(target)
 
 			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialHitAndCrit)

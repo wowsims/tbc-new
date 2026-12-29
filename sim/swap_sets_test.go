@@ -10,6 +10,7 @@ import (
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
 	"github.com/wowsims/tbc/sim/druid"
+	"github.com/wowsims/tbc/sim/rogue"
 	"github.com/wowsims/tbc/sim/shaman"
 )
 
@@ -187,5 +188,30 @@ func TestDruidSetsInTheSwapSet(t *testing.T) {
 	}
 	checkSwappedSet(t, "Nordrassil Harness", catPlayer(), nordrassil, 75, func(_ *core.Simulation, character *core.Character) float64 {
 		return character.Env.Raid.Parties[0].Players[0].(druid.DruidAgent).GetDruid().ShredFlatBonus
+	})
+}
+
+func roguePlayer() *proto.Player {
+	return &proto.Player{
+		Class: proto.Class_ClassRogue, Race: proto.Race_RaceBloodElf, TalentsString: "00532012502-023305200005015002321151",
+		Spec: &proto.Player_Rogue{Rogue: &proto.Rogue{Options: &proto.Rogue_Options{ClassOptions: &proto.RogueOptions{}}}},
+	}
+}
+
+// Bonuses of rogue sets count while the set is worn, not while it is in the swap set.
+func TestRogueSetsInTheSwapSet(t *testing.T) {
+	checkSwappedSet(t, "Gladiator's Vestments", roguePlayer(), setPieces(25830, 25832, 0, 0, 0), 35, func(sim *core.Simulation, character *core.Character) float64 {
+		bonus := character.GetAura("Gladiator's Vestments 2P")
+		if !bonus.IsActive() {
+			return 0
+		}
+		resilience := character.GetStat(stats.ResilienceRating)
+		bonus.Deactivate(sim)
+		gain := resilience - character.GetStat(stats.ResilienceRating)
+		bonus.Activate(sim)
+		return gain
+	})
+	checkSwappedSet(t, "Deathmantle", roguePlayer(), setPieces(30146, 30149, 0, 0, 0), 40, func(_ *core.Simulation, character *core.Character) float64 {
+		return character.Env.Raid.Parties[0].Players[0].(rogue.RogueAgent).GetRogue().DeathmantleBonus
 	})
 }

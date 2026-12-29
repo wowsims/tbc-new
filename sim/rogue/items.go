@@ -12,7 +12,7 @@ var PVPSet = core.NewItemSet(core.ItemSet{
 	ID:   577,
 	Bonuses: map[int32]core.ApplySetBonus{
 		2: func(agent core.Agent, setBonusAura *core.Aura) {
-			agent.GetCharacter().AddStat(stats.ResilienceRating, 35)
+			setBonusAura.AttachStatBuff(stats.ResilienceRating, 35)
 		},
 		4: func(agent core.Agent, setBonusAura *core.Aura) {
 			// Increases your maximum Energy by 10. Implemented in rogue.go.
@@ -85,7 +85,12 @@ var Tier5 = core.NewItemSet(core.ItemSet{
 	Name: "Deathmantle",
 	Bonuses: map[int32]core.ApplySetBonus{
 		2: func(agent core.Agent, setBonusAura *core.Aura) {
-			agent.(RogueAgent).GetRogue().DeathmantleBonus = 40
+			rogue := agent.(RogueAgent).GetRogue()
+			setBonusAura.ApplyOnGain(func(_ *core.Aura, _ *core.Simulation) {
+				rogue.DeathmantleBonus += 40
+			}).ApplyOnExpire(func(_ *core.Aura, _ *core.Simulation) {
+				rogue.DeathmantleBonus -= 40
+			})
 		},
 		4: func(agent core.Agent, setBonusAura *core.Aura) {
 			rogue := agent.(RogueAgent).GetRogue()
