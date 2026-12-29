@@ -19,34 +19,87 @@ func applyRaceEffects(agent Agent) {
 		character.stats[stats.NatureResistance] += 5
 		character.stats[stats.ShadowResistance] += 5
 
+		// The sim does not know which enemies have mana, so Mana Tap works on every target.
+		manaTapAura := character.RegisterAura(Aura{
+			Label:     "Mana Tap",
+			ActionID:  ActionID{SpellID: 28734},
+			Duration:  time.Minute * 10,
+			MaxStacks: 3,
+		})
+
+		character.RegisterSpell(SpellConfig{
+			ActionID:    ActionID{SpellID: 28734},
+			SpellSchool: SpellSchoolArcane,
+			DefenseType: DefenseTypeMagic,
+			ProcMask:    ProcMaskEmpty,
+			Flags:       SpellFlagAPL | SpellFlagBinary,
+
+			MaxRange: 30,
+
+			Cast: CastConfig{
+				DefaultCast: Cast{
+					GCD: GCDDefault,
+				},
+				IgnoreHaste: true, // In logs Bloodlust shortens Arcane Torrent's global cooldown but not this one.
+				CD: Cooldown{
+					Timer:    character.NewTimer(),
+					Duration: time.Second * 30,
+				},
+			},
+
+			ApplyEffects: func(sim *Simulation, target *Unit, spell *Spell) {
+				result := spell.CalcAndDealOutcome(sim, target, spell.OutcomeMagicHit)
+				if result.Landed() {
+					manaTapAura.Activate(sim)
+					manaTapAura.AddStack(sim)
+				}
+			},
+
+			RelatedSelfBuff: manaTapAura,
+		})
+
 		var actionID ActionID
+		var gainPerCharge float64
 
 		var resourceMetrics *ResourceMetrics = nil
 		if resourceMetrics == nil {
 			if character.HasEnergyBar() {
 				actionID = ActionID{SpellID: 25046}
 				resourceMetrics = character.NewEnergyMetrics(actionID)
+				gainPerCharge = 10
 			} else if character.HasManaBar() {
 				actionID = ActionID{SpellID: 28730}
 				resourceMetrics = character.NewManaMetrics(actionID)
+				gainPerCharge = 10 + 2.16*CharacterLevel
 			}
+		}
+
+		// Every charge of Mana Tap gives its mana or energy, without one Arcane Torrent gives nothing.
+		gain := func() float64 {
+			return gainPerCharge * float64(manaTapAura.GetStacks())
 		}
 
 		spell := character.RegisterSpell(SpellConfig{
 			ActionID: actionID,
-			Flags:    SpellFlagNoOnCastComplete,
 			Cast: CastConfig{
+				DefaultCast: Cast{
+					GCD: GCDDefault,
+				},
 				CD: Cooldown{
 					Timer:    character.NewTimer(),
 					Duration: time.Minute * 2,
 				},
 			},
 			ApplyEffects: func(sim *Simulation, _ *Unit, spell *Spell) {
-				if spell.Unit.HasEnergyBar() {
-					spell.Unit.AddEnergy(sim, 10, resourceMetrics)
-				} else if spell.Unit.HasManaBar() {
-					spell.Unit.AddMana(sim, 10, resourceMetrics)
+				if !manaTapAura.IsActive() {
+					return
 				}
+				if spell.Unit.HasEnergyBar() {
+					spell.Unit.AddEnergy(sim, gain(), resourceMetrics)
+				} else if spell.Unit.HasManaBar() {
+					spell.Unit.AddMana(sim, gain(), resourceMetrics)
+				}
+				manaTapAura.Deactivate(sim)
 			},
 		})
 
@@ -55,10 +108,13 @@ func applyRaceEffects(agent Agent) {
 			Type:     CooldownTypeDPS,
 			Priority: CooldownPriorityLow,
 			ShouldActivate: func(sim *Simulation, character *Character) bool {
-				if spell.Unit.HasEnergyBar() {
-					return character.CurrentEnergy() <= character.maxEnergy-10
+				if !manaTapAura.IsActive() {
+					return false
 				}
-				return true
+				if spell.Unit.HasEnergyBar() {
+					return character.CurrentEnergy() <= character.maxEnergy-gain()
+				}
+				return character.CurrentMana() <= character.MaxMana()-gain()
 			},
 		})
 	case proto.Race_RaceDraenei:

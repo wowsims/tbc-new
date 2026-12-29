@@ -27,6 +27,12 @@ func (rogue *Rogue) registerStealthAura() {
 				rogue.MasterOfSubtletyAura.Activate(sim)
 			}
 		},
+		OnCastComplete: func(_ *core.Aura, sim *core.Simulation, spell *core.Spell) {
+			// Mana Tap and Arcane Torrent, which core registers.
+			if spell.SpellID == 28734 || spell.SpellID == 25046 {
+				rogue.BreakStealth(sim)
+			}
+		},
 		// Stealth breaks on damage taken (if not absorbed)
 		// This may be desirable later, but not applicable currently
 	})
