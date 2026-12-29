@@ -480,3 +480,47 @@ func TestSlayersArmorMutilate(t *testing.T) {
 		}
 	}
 }
+
+// A Blood Elf rogue gets 10 energy for each charge of Mana Tap, and both racials end Stealth.
+func TestBloodElfRogueRacials(t *testing.T) {
+	sim := core.NewSim(&proto.RaidSimRequest{
+		Raid: core.SinglePlayerRaidProto(&proto.Player{
+			Class: proto.Class_ClassRogue, Race: proto.Race_RaceBloodElf, Spec: DefaultOptions,
+			Equipment: &proto.EquipmentSpec{}, Rotation: &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
+		}, nil, nil, nil),
+		Encounter:  &proto.Encounter{Duration: 3600, Targets: []*proto.Target{core.NewDefaultTarget()}},
+		SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 101},
+	}, simsignals.CreateSignals())
+	sim.Reset()
+	sim.PrePull()
+	sim.Step()
+	rogue := sim.Raid.Parties[0].Players[0].(*Rogue)
+
+	cast := func(spellID int32) {
+		spell := rogue.GetSpell(core.ActionID{SpellID: spellID})
+		if spell == nil {
+			t.Fatalf("a Blood Elf rogue has no spell %d", spellID)
+		}
+		rogue.GCD.Reset()
+		spell.CD.Reset()
+		rogue.StealthAura.Activate(sim)
+		spell.Cast(sim, rogue.CurrentTarget)
+		if rogue.IsStealthed() {
+			t.Errorf("spell %d keeps Stealth", spellID)
+		}
+	}
+
+	rogue.SpendEnergy(sim, rogue.CurrentEnergy(), rogue.EnergyRefundMetrics)
+	cast(25046)
+	if got := rogue.CurrentEnergy(); got != 0 {
+		t.Errorf("Arcane Torrent gives %.0f energy without a charge, want 0", got)
+	}
+	manaTapAura := rogue.GetSpell(core.ActionID{SpellID: 28734}).RelatedSelfBuff
+	for manaTapAura.GetStacks() < 3 {
+		cast(28734)
+	}
+	cast(25046)
+	if got := rogue.CurrentEnergy(); got != 30 {
+		t.Errorf("Arcane Torrent gives %.0f energy with three charges, want 30", got)
+	}
+}
