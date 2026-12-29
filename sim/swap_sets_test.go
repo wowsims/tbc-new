@@ -10,6 +10,7 @@ import (
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
 	"github.com/wowsims/tbc/sim/druid"
+	"github.com/wowsims/tbc/sim/paladin"
 	"github.com/wowsims/tbc/sim/rogue"
 	"github.com/wowsims/tbc/sim/shaman"
 )
@@ -214,4 +215,31 @@ func TestRogueSetsInTheSwapSet(t *testing.T) {
 	checkSwappedSet(t, "Deathmantle", roguePlayer(), setPieces(30146, 30149, 0, 0, 0), 40, func(_ *core.Simulation, character *core.Character) float64 {
 		return character.Env.Raid.Parties[0].Players[0].(rogue.RogueAgent).GetRogue().DeathmantleBonus
 	})
+}
+
+// What an aura changes. start starts it and returns it.
+func gainOf(start func(*core.Simulation, *core.Character) *core.Aura, value func(*core.Character) float64) func(*core.Simulation, *core.Character) float64 {
+	return func(sim *core.Simulation, character *core.Character) float64 {
+		before := value(character)
+		aura := start(sim, character)
+		gain := value(character) - before
+		aura.Deactivate(sim)
+		return gain
+	}
+}
+
+// Judgement of the Crusader takes the bonus of the set and the libram worn as it is cast.
+func TestJudgementOfTheCrusaderTakesWornBonuses(t *testing.T) {
+	const libramOfZeal = 27949
+	player := paladinPlayer()
+	player.Spec = &proto.Player_RetributionPaladin{RetributionPaladin: &proto.RetributionPaladin{Options: &proto.RetributionPaladin_Options{ClassOptions: &proto.PaladinOptions{}}}}
+	judgement := gainOf(func(sim *core.Simulation, character *core.Character) *core.Aura {
+		spell := spellWith(character, func(spell *core.Spell) bool { return spell.Matches(paladin.SpellMaskJudgementOfTheCrusader) })
+		spell.ApplyEffects(sim, character.CurrentTarget, spell)
+		return character.CurrentTarget.GetAura("Improved Seal of the Crusader (Self)")
+	}, func(character *core.Character) float64 {
+		return character.CurrentTarget.PseudoStats.SchoolBonusSpellDamage[stats.SchoolIndexHoly]
+	})
+	checkSwappedSet(t, "Justicar Battlegear", player, setPieces(29073, 29075, 0, 0, 0), 219*0.15, judgement)
+	checkSwappedSet(t, "Libram of Zeal", player, slotItems{rangedSlot: {Id: libramOfZeal}}, 47, judgement)
 }

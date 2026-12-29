@@ -15,6 +15,7 @@ var ItemSetJusticarBattlegear = core.NewItemSet(core.ItemSet{
 	Name: "Justicar Battlegear",
 	Bonuses: map[int32]core.ApplySetBonus{
 		2: func(agent core.Agent, setBonusAura *core.Aura) {
+			agent.(PaladinAgent).GetPaladin().T4Ret2P = setBonusAura
 			setBonusAura.ExposeToAPL(37186)
 		},
 		4: func(agent core.Agent, setBonusAura *core.Aura) {
