@@ -121,6 +121,13 @@ type Shaman struct {
 	EarthTotemAura *core.Aura
 	WaterTotemAura *core.Aura
 	AirTotemAura   *core.Aura
+
+	// Active while the pieces of the set are worn.
+	Tidefury2P *core.Aura
+	Tidefury4P *core.Aura
+	T4Ele2P    *core.Aura
+	T4Enh2P    *core.Aura
+	T5Enh4P    *core.Aura
 }
 
 // Implemented by each Shaman spec.

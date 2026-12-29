@@ -118,16 +118,21 @@ func (shaman *Shaman) applyFlurry() {
 		Duration: 500 * time.Millisecond,
 	}
 
-	attackSpeed := 1.05 +
-		0.05*float64(shaman.Talents.Flurry) +
-		core.TernaryFloat64(shaman.CouldHaveSetBonus(ItemSetCataclysmHarness, 4), 0.05, 0)
+	attackSpeed := 1.0
 
 	flurryAura := shaman.RegisterAura(core.Aura{
 		ActionID:  core.ActionID{SpellID: 16284},
 		Label:     "Flurry",
 		Duration:  time.Second * 15,
 		MaxStacks: 3,
-	}).AttachMultiplyMeleeSpeed(attackSpeed)
+		OnGain: func(_ *core.Aura, sim *core.Simulation) {
+			attackSpeed = 1.05 + 0.05*float64(shaman.Talents.Flurry) + core.TernaryFloat64(shaman.T5Enh4P.IsActive(), 0.05, 0)
+			shaman.MultiplyMeleeSpeed(sim, attackSpeed)
+		},
+		OnExpire: func(_ *core.Aura, sim *core.Simulation) {
+			shaman.MultiplyMeleeSpeed(sim, 1/attackSpeed)
+		},
+	})
 
 	shaman.MakeProcTriggerAura(core.ProcTrigger{
 		Name:             "Flurry Trigger",

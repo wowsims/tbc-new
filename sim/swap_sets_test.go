@@ -1,0 +1,166 @@
+//go:build with_db
+
+package sim
+
+import (
+	"testing"
+	"time"
+
+	"github.com/wowsims/tbc/sim/core"
+	"github.com/wowsims/tbc/sim/core/proto"
+	"github.com/wowsims/tbc/sim/core/stats"
+	"github.com/wowsims/tbc/sim/shaman"
+)
+
+// The head, shoulder, chest, hands and leg pieces of a set, those with id 0 left out.
+func setPieces(head, shoulder, chest, hands, legs int32) slotItems {
+	pieces := slotItems{}
+	for slot, id := range map[proto.ItemSlot]int32{
+		proto.ItemSlot_ItemSlotHead: head, proto.ItemSlot_ItemSlotShoulder: shoulder, proto.ItemSlot_ItemSlotChest: chest,
+		proto.ItemSlot_ItemSlotHands: hands, proto.ItemSlot_ItemSlotLegs: legs,
+	} {
+		if id != 0 {
+			pieces[slot] = &proto.ItemSpec{Id: id}
+		}
+	}
+	return pieces
+}
+
+// Measures a value with a set in the swap set: before the swap, after it, and after the swap back. The set's bonus must be
+// there after the swap alone. Armor swaps before the pull only.
+func checkSwappedSet(t *testing.T, name string, player *proto.Player, set slotItems, bonus float64, measure func(*core.Simulation, *core.Character) float64) {
+	t.Helper()
+	sim, character := newGearFightOn(player, slotItems{mainHandSlot: {Id: dragonmaw}}, set, core.NewDefaultTarget(), core.NewDefaultTarget())
+	character.AutoAttacks.CancelAutoSwing(sim)
+	before := measure(sim, character)
+	swapBeforePull(sim, character, proto.APLActionItemSwap_Swap1)
+	swapped := measure(sim, character)
+	swapBeforePull(sim, character, proto.APLActionItemSwap_Main)
+	after := measure(sim, character)
+	if !core.WithinToleranceFloat64(bonus, swapped-before, 0.01) || !core.WithinToleranceFloat64(before, after, 0.01) {
+		t.Errorf("%s: %.3f before the swap, %.3f with the set, %.3f after the swap back; the set gives %.3f", name, before, swapped, after, bonus)
+	}
+}
+
+func swapBeforePull(sim *core.Simulation, character *core.Character, set proto.APLActionItemSwap_SwapSet) {
+	now := sim.CurrentTime
+	sim.CurrentTime = -time.Second
+	character.ItemSwap.SwapItems(sim, set, false)
+	sim.CurrentTime = now
+}
+
+// Bonuses of shaman sets that other spells ask for count while the set is worn, not while it is in the swap set.
+func TestShamanSetsInTheSwapSet(t *testing.T) {
+	enhancement := func() *proto.Player {
+		player := shamanPlayer()
+		player.TalentsString = "03-500502210501133531151-50005301"
+		player.Spec = &proto.Player_EnhancementShaman{EnhancementShaman: &proto.EnhancementShaman{Options: &proto.EnhancementShaman_Options{ClassOptions: &proto.ShamanOptions{}}}}
+		return player
+	}
+	// The set's own stats are in the character's, so a totem's part is what changes as it drops.
+	totem := func(spellID int32, label string, stat stats.Stat) func(*core.Simulation, *core.Character) float64 {
+		return func(sim *core.Simulation, character *core.Character) float64 {
+			before := character.GetStat(stat)
+			spell := character.GetSpell(core.ActionID{SpellID: spellID})
+			spell.ApplyEffects(sim, character.CurrentTarget, spell)
+			gain := character.GetStat(stat) - before
+			character.GetAura(label).Deactivate(sim)
+			return gain
+		}
+	}
+	checkSwappedSet(t, "Cyclone Regalia", shamanPlayer(), setPieces(29035, 29037, 0, 0, 0), 20, totem(3738, "Wrath Of Air Totem (Self)", stats.SpellDamage))
+	player := enhancement()
+	player.TalentsString = "" // Without the talents that raise strength and the totem.
+	checkSwappedSet(t, "Cyclone Harness", player, setPieces(29040, 29043, 0, 0, 0), 12, totem(25528, "Strength Of Earth Totem (Self)", stats.Strength))
+
+	checkSwappedSet(t, "Cataclysm Harness", enhancement(), setPieces(30190, 30194, 30185, 30189, 0), 0.05, func(sim *core.Simulation, character *core.Character) float64 {
+		flurry := character.GetAura("Flurry")
+		flurry.Deactivate(sim)
+		speed := character.PseudoStats.MeleeSpeedMultiplier
+		flurry.Activate(sim)
+		factor := character.PseudoStats.MeleeSpeedMultiplier / speed
+		flurry.Deactivate(sim)
+		return factor
+	})
+
+	checkSwappedSet(t, "Tidefury Raiment, 4 pieces", shamanPlayer(), setPieces(28349, 27802, 28231, 27510, 0), 1, func(sim *core.Simulation, character *core.Character) float64 {
+		character.SpendMana(sim, character.CurrentMana(), character.NewManaMetrics(core.ActionID{SpellID: 1}))
+		shield := character.GetAuraByID(core.ActionID{SpellID: 33736})
+		resetProcCooldowns(character)
+		shield.Activate(sim)
+		shield.SetStacks(sim, 3)
+		mana := character.CurrentMana()
+		proc := spellWith(character, func(spell *core.Spell) bool { return spell.ClassSpellMask == shaman.SpellMaskShieldSelfProc })
+		character.OnSpellHitTaken(sim, proc, &core.SpellResult{Target: &character.Unit, Outcome: core.OutcomeHit})
+		passTime(sim, core.SpellBatchWindow+time.Millisecond)
+		gain := character.CurrentMana() - mana
+		shield.Deactivate(sim)
+		return core.TernaryFloat64(gain > 204+50, 1, 0) // 204 mana without the set, 56 more with it.
+	})
+	player = shamanPlayer()
+	player.TalentsString = ""
+	checkSwappedSet(t, "Tidefury Raiment, 2 pieces", player, setPieces(28349, 27802, 0, 0, 0), 0.13, func(sim *core.Simulation, character *core.Character) float64 {
+		chainLightning := character.GetSpell(core.ActionID{SpellID: 25442})
+		chainLightning.BonusHitPercent, chainLightning.BonusCritPercent = 100, -100
+		first, second := &chainLightning.SpellMetrics[character.CurrentTarget.UnitIndex], &chainLightning.SpellMetrics[character.CurrentTarget.UnitIndex+1]
+		firstBefore, secondBefore := first.TotalDamage, second.TotalDamage
+		for range 20000 {
+			chainLightning.ApplyEffects(sim, character.CurrentTarget, chainLightning)
+		}
+		return (second.TotalDamage - secondBefore) / (first.TotalDamage - firstBefore)
+	})
+	checkSwappedSet(t, "Skyshatter Regalia", shamanPlayer(), setPieces(31014, 31023, 0, 0, 0), 1, func(sim *core.Simulation, character *core.Character) float64 {
+		expirations := &character.Env.Raid.Parties[0].Players[0].(shaman.ShamanAgent).GetShaman().TotemExpirations
+		for i := range expirations {
+			expirations[i] = core.NeverExpires
+		}
+		passTime(sim, time.Second*4)
+		return core.TernaryFloat64(character.GetAura("Totemic Mastery").IsActive(), 1, 0)
+	})
+}
+
+// The value of a totem's buff is that of the set worn before the shaman drops one, so that the rotation can tell it is
+// stronger than the raid's. A swap under a totem does not reach into the next iteration.
+func TestTotemValueBeforeTheFirstTotem(t *testing.T) {
+	for _, tc := range []struct {
+		pieces slotItems
+		label  string
+		bonus  float64
+	}{
+		{setPieces(29040, 29043, 0, 0, 0), "Strength Of Earth Totem (Self)", 12},
+		{setPieces(29035, 29037, 0, 0, 0), "Wrath Of Air Totem (Self)", 20},
+	} {
+		player := shamanPlayer()
+		player.TalentsString = ""
+		checkSwappedSet(t, tc.label, player, tc.pieces, tc.bonus, func(_ *core.Simulation, character *core.Character) float64 {
+			value := character.GetAura(tc.label).ExclusiveEffects[0].Priority
+			if value == 0 {
+				t.Errorf("%s has no value", tc.label)
+			}
+			return value
+		})
+
+		sim, character := newGearFight(player, nil, tc.pieces)
+		value := func() float64 { return character.GetAura(tc.label).ExclusiveEffects[0].Priority }
+		before := value()
+		swapBeforePull(sim, character, proto.APLActionItemSwap_Swap1)
+		character.GetAura(tc.label).Activate(sim)
+		sim.Cleanup()
+		sim.Reset()
+		if next := value(); next != before {
+			t.Errorf("%s: %.0f in the next iteration, want %.0f", tc.label, next, before)
+		}
+	}
+}
+
+// Tidefury Raiment has no class restriction, so the other classes that wear mail load it too, worn or in the swap set.
+func TestTidefuryRaimentOnOtherClasses(t *testing.T) {
+	loadOnClasses(setPieces(28349, 27802, 28231, 27510, 27909), hunterPlayer(), paladinPlayer(), warriorPlayer())
+}
+
+func loadOnClasses(set slotItems, players ...*proto.Player) {
+	for _, player := range players {
+		newGearFight(player, set, nil)
+		newGearFight(player, nil, set)
+	}
+}

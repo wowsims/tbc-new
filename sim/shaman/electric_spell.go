@@ -19,7 +19,6 @@ type ShamSpellConfig struct {
 	BaseCastTime        time.Duration
 	IsElementalOverload bool
 	BonusCoefficient    float64
-	BounceReduction     float64
 	SpellSchool         core.SpellSchool
 	Overloads           map[int32][]*core.Spell
 	ClassSpellMask      int64
