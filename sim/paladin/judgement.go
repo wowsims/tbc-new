@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/wowsims/tbc/sim/core"
+	"github.com/wowsims/tbc/sim/core/proto"
 )
 
 // Judgement
@@ -64,6 +65,40 @@ func (paladin *Paladin) registerJudgement() {
 			}
 
 			sim.AddPendingAction(pa)
+		},
+	})
+}
+
+// Puts up a judgement debuff. Only one per paladin is active on a target at a time, so the one this paladin last put
+// there goes first. One from the raid settings stays.
+func (paladin *Paladin) applyJudgement(sim *core.Simulation, target *core.Unit, aura *core.Aura) {
+	if last := paladin.lastJudgements.Get(target); last != nil && last != aura && last.Duration != core.NeverExpires {
+		last.Deactivate(sim)
+	}
+
+	// Paladins share the debuff of a judgement, so it now belongs to this one.
+	for _, agent := range paladin.Env.Raid.GetPlayersOfClass(proto.Class_ClassPaladin) {
+		if other := agent.(PaladinAgent).GetPaladin(); other.lastJudgements.Get(target) == aura {
+			other.lastJudgements[target.UnitIndex] = nil
+		}
+	}
+	paladin.lastJudgements[target.UnitIndex] = aura
+
+	aura.Activate(sim)
+}
+
+// The paladin's own white swings that land refresh the judgement this paladin has on the target.
+func (paladin *Paladin) registerJudgementRefresh() {
+	paladin.MakeProcTriggerAura(core.ProcTrigger{
+		Name:               "Judgement Refresh" + paladin.Label,
+		Callback:           core.CallbackOnSpellHitDealt,
+		ProcMask:           core.ProcMaskMeleeWhiteHit,
+		Outcome:            core.OutcomeLanded,
+		TriggerImmediately: true,
+		Handler: func(sim *core.Simulation, _ *core.Spell, result *core.SpellResult) {
+			if aura := paladin.lastJudgements.Get(result.Target); aura.IsActive() {
+				aura.Refresh(sim)
+			}
 		},
 	})
 }

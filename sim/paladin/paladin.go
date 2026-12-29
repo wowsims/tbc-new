@@ -35,6 +35,7 @@ type Paladin struct {
 	avengersShieldTimer *core.Timer
 
 	JudgementAuras []core.AuraArray
+	lastJudgements core.AuraArray // The judgement debuff this paladin has on each target.
 
 	T6_4pcAura *core.Aura
 }
@@ -77,6 +78,7 @@ func (paladin *Paladin) registerSpells() {
 
 	// Seals
 	paladin.registerSeals()
+	paladin.registerJudgementRefresh()
 
 	// Auras
 	paladin.registerAuras()
@@ -91,6 +93,7 @@ func (paladin *Paladin) registerSpells() {
 func (paladin *Paladin) Reset(sim *core.Simulation) {
 	paladin.CurrentSeal = nil
 	paladin.PreviousSeal = nil
+	clear(paladin.lastJudgements)
 }
 
 func (paladin *Paladin) OnEncounterStart(sim *core.Simulation) {

@@ -36,6 +36,11 @@ func (druid *Druid) registerWrathSpell() {
 			baseDamage := wrathRank.Direct.Damage(sim)
 			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
 
+			// In logs a crit gives Nature's Grace as the missile launches, not as it lands.
+			if druid.procNaturesGrace != nil && result.DidCrit() {
+				druid.procNaturesGrace(sim)
+			}
+
 			spell.WaitTravelTime(sim, func(sim *core.Simulation) {
 				spell.DealDamage(sim, result)
 			})

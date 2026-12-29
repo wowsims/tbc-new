@@ -270,7 +270,12 @@ func (shaman *Shaman) applySpiritWeapons() {
 	if !shaman.Talents.SpiritWeapons {
 		return
 	}
-	//TODO ? Threat related talent
+	// 36591 lowers the threat of physical damage by 30%.
+	shaman.AddStaticMod(core.SpellModConfig{
+		Kind:       core.SpellMod_ThreatMultiplier_Pct,
+		School:     core.SpellSchoolPhysical,
+		FloatValue: -0.3,
+	})
 }
 
 func (shaman *Shaman) applyStormstrike() {

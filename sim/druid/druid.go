@@ -85,6 +85,8 @@ type Druid struct {
 
 	form DruidForm
 
+	procNaturesGrace func(sim *core.Simulation) // Only with the talent.
+
 	IntensityEnrageRageBonus float64
 
 	// Furor: chance to gain energy/rage when shifting into Cat/Bear Form.
@@ -126,6 +128,7 @@ const (
 	DruidSpellTigersFury
 	DruidSpellCatForm
 	DruidSpellBearForm
+	DruidSpellMoonkinForm
 
 	DruidSpellHealingTouch
 	DruidSpellRegrowth

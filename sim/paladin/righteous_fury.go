@@ -37,6 +37,9 @@ func (paladin *Paladin) registerRighteousFury() {
 		Flags:          core.SpellFlagAPL | core.SpellFlagHelpful,
 		ClassSpellMask: SpellMaskRighteousFury,
 
+		ManaCost: core.ManaCostOptions{
+			BaseCostPercent: 24,
+		},
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
 				GCD: core.GCDDefault,

@@ -501,7 +501,7 @@ func ImprovedSealOfTheCrusaderAura(target *Unit, casterIndex, points int32, flat
 		Duration: time.Second * 20,
 	})
 
-	aura.NewExclusiveEffect("Improved Seal of the Crusader", true, ExclusiveEffect{
+	aura.NewExclusiveEffect("Improved Seal of the Crusader", false, ExclusiveEffect{
 		Priority: holySpellDamageBonus + float64(casterIndex),
 		OnGain: func(ee *ExclusiveEffect, sim *Simulation) {
 			target.AddReducedCritTakenPercent(float64(-1 * points))

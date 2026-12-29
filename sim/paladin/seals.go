@@ -129,7 +129,12 @@ var SealOfCommandRanks = sealRankMap{
 	sealOf(spellData.SealOfCommand, spellData.JudgementOfCommand, 6, proc{spellID: 20424, value: 0.70, coeff: 0.29}),
 }
 
+// Landed swings in logs with Seal of Wisdom proc 38% of the time with a 1.6 sec weapon and 44% with one of 1.8 sec. The
+// game files name neither the rate nor a cooldown, and let melee abilities roll it too.
+const sealOfLightAndWisdomPPM = 15.0
+
 func (paladin *Paladin) registerSeals() {
+	paladin.lastJudgements = make(core.AuraArray, len(paladin.Env.AllUnits))
 	SealOfRighteousnessRanks.RegisterAll(paladin.registerSealOfRighteousness)
 	SealOfLightRanks.RegisterAll(paladin.registerSealOfLight)
 	SealOfWisdomRanks.RegisterAll(paladin.registerSealOfWisdom)
@@ -374,7 +379,7 @@ func (paladin *Paladin) registerSealOfLight(seal seal) {
 		ThreatMultiplier: 1,
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			spell.CalcAndDealOutcome(sim, target, spell.OutcomeAlwaysHit)
-			judgementOfLightAuras.Get(target).Activate(sim)
+			paladin.applyJudgement(sim, target, judgementOfLightAuras.Get(target))
 		},
 	})
 
@@ -398,7 +403,7 @@ func (paladin *Paladin) registerSealOfLight(seal seal) {
 		Duration:        time.Second * 30,
 		Outcome:         core.OutcomeLanded,
 		Callback:        core.CallbackOnSpellHitDealt,
-		ProcMask:        core.ProcMaskMeleeWhiteHit,
+		DPM:             paladin.NewLegacyPPMManager(sealOfLightAndWisdomPPM, core.ProcMaskMelee),
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			procSpell.Cast(sim, result.Target)
 		},
@@ -450,7 +455,7 @@ func (paladin *Paladin) registerSealOfWisdom(seal seal) {
 		ThreatMultiplier: 1,
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			spell.CalcAndDealOutcome(sim, target, spell.OutcomeAlwaysHit)
-			judgementOfWisdomAuras.Get(target).Activate(sim)
+			paladin.applyJudgement(sim, target, judgementOfWisdomAuras.Get(target))
 		},
 	})
 	sealManaMetrics := paladin.Unit.NewManaMetrics(core.ActionID{SpellID: seal.proc.spellID})
@@ -475,7 +480,7 @@ func (paladin *Paladin) registerSealOfWisdom(seal seal) {
 		Duration:        time.Second * 30,
 		Outcome:         core.OutcomeLanded,
 		Callback:        core.CallbackOnSpellHitDealt,
-		ProcMask:        core.ProcMaskMeleeWhiteHit,
+		DPM:             paladin.NewLegacyPPMManager(sealOfLightAndWisdomPPM, core.ProcMaskMelee),
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			procSpell.Cast(sim, result.Target)
 		},
@@ -518,11 +523,6 @@ func (paladin *Paladin) registerSealOfJustice(seal seal) {
 			ActionID: core.ActionID{SpellID: seal.judge.spellID},
 			Tag:      JudgementAuraTag,
 			Duration: time.Second * 20,
-			OnSpellHitTaken: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				if spell.ProcMask.Matches(core.ProcMaskMeleeWhiteHit) {
-					aura.Refresh(sim)
-				}
-			},
 		})
 	}
 
@@ -540,7 +540,7 @@ func (paladin *Paladin) registerSealOfJustice(seal seal) {
 		ThreatMultiplier: 1,
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			spell.CalcAndDealOutcome(sim, target, spell.OutcomeAlwaysHit)
-			judgementOfJusticeAuras.Get(target).Activate(sim)
+			paladin.applyJudgement(sim, target, judgementOfJusticeAuras.Get(target))
 		},
 	})
 	procSpell := paladin.RegisterSpell(core.SpellConfig{
@@ -623,7 +623,7 @@ func (paladin *Paladin) registerSealOfTheCrusader(seal seal) {
 		ThreatMultiplier: 1,
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			spell.CalcAndDealOutcome(sim, target, spell.OutcomeAlwaysHit)
-			judgementOfTheCrusaderAuras.Get(target).Activate(sim)
+			paladin.applyJudgement(sim, target, judgementOfTheCrusaderAuras.Get(target))
 		},
 	})
 

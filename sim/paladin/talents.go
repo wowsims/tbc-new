@@ -466,7 +466,9 @@ func (paladin *Paladin) applyPrecision() {
 
 // Toughness - Increases your armor value from items by 2/4/6/8/10%
 func (paladin *Paladin) applyToughness() {
-	paladin.MultiplyStat(stats.Armor, spellData.Toughness.MultiplierAt(paladin.Talents.Toughness))
+	bonus := spellData.Toughness.MultiplierAt(paladin.Talents.Toughness)
+	paladin.ApplyEquipScaling(stats.Armor, bonus)
+	paladin.ApplyEquipScaling(stats.BonusArmor, bonus)
 }
 
 // Improved Righteous Fury - While Righteous Fury is active, all damage taken is reduced by 2/4/6%
@@ -557,9 +559,30 @@ func (paladin *Paladin) applySacredDuty() {
 
 // One-Handed Weapon Specialization - Increases all damage you deal when a one-handed melee weapon is equipped by 1/2/3/4/5%
 func (paladin *Paladin) applyOneHandedWeaponSpecialization() {
-	paladin.AddStaticMod(core.SpellModConfig{
-		Kind:       core.SpellMod_DamageDone_Pct,
-		FloatValue: spellData.OneHandedWeaponSpecialization.FractionAt(paladin.Talents.OneHandedWeaponSpecialization),
+	hasOneHandEquipped := func() bool {
+		mh := paladin.GetMHWeapon()
+		return mh != nil && mh.HandType != proto.HandType_HandTypeTwoHand
+	}
+
+	aura := paladin.RegisterAura(core.Aura{
+		Label:    "One-Handed Weapon Specialization",
+		Duration: core.NeverExpires,
+		OnReset: func(aura *core.Aura, sim *core.Simulation) {
+			if hasOneHandEquipped() {
+				aura.Activate(sim)
+			}
+		},
+	}).AttachMultiplicativePseudoStatBuff(
+		&paladin.PseudoStats.DamageDealtMultiplier,
+		spellData.OneHandedWeaponSpecialization.MultiplierAt(paladin.Talents.OneHandedWeaponSpecialization),
+	)
+
+	paladin.RegisterItemSwapCallback(core.AllMeleeWeaponSlots(), func(sim *core.Simulation, _ proto.ItemSlot) {
+		if hasOneHandEquipped() {
+			aura.Activate(sim)
+		} else {
+			aura.Deactivate(sim)
+		}
 	})
 }
 
@@ -734,6 +757,7 @@ func (paladin *Paladin) applyDivinePurposeTalent() {
 }
 
 // Fanaticism - Increases the critical strike chance of all Judgements capable of a critical hit by 3/6/9/12/15% and reduces threat caused by all actions by 6/12/18/24/30%
+// except when under the effects of Righteous Fury
 func (paladin *Paladin) applyFanaticism() {
 	critChance := spellData.Fanaticism.Effect(shared.A_ADD_FLAT_MODIFIER, shared.SPELLMOD_CRITICAL_CHANCE).ValueAt(paladin.Talents.Fanaticism)
 	threatReduc := -.06 * float64(paladin.Talents.Fanaticism)
@@ -744,9 +768,22 @@ func (paladin *Paladin) applyFanaticism() {
 		ClassMask:  SpellMaskAllJudgements,
 	})
 
-	paladin.AddStaticMod(core.SpellModConfig{
+	threatMod := paladin.AddDynamicMod(core.SpellModConfig{
 		Kind:       core.SpellMod_ThreatMultiplier_Pct,
 		FloatValue: threatReduc,
 		ProcMask:   core.ProcMaskDirect,
+	})
+	threatMod.Activate()
+
+	paladin.OnSpellRegistered(func(spell *core.Spell) {
+		if !spell.Matches(SpellMaskRighteousFury) {
+			return
+		}
+
+		spell.RelatedSelfBuff.ApplyOnGain(func(_ *core.Aura, _ *core.Simulation) {
+			threatMod.Deactivate()
+		}).ApplyOnExpire(func(_ *core.Aura, _ *core.Simulation) {
+			threatMod.Activate()
+		})
 	})
 }

@@ -170,7 +170,8 @@ func (shaman *Shaman) applyElementalMastery() {
 			emSpell.CD.Use(sim)
 		},
 		OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
-			if !spell.Matches(SpellMaskFire | SpellMaskFrost | SpellMaskNature) {
+			// 16166 lacks Can Proc From Procs: an overload does not use it up.
+			if !spell.Matches((SpellMaskFire | SpellMaskFrost | SpellMaskNature) &^ SpellMaskOverload) {
 				return
 			}
 			aura.Deactivate(sim)
@@ -221,6 +222,7 @@ func (shaman *Shaman) applyElementalPrecision() {
 
 	shaman.AddStaticMod(core.SpellModConfig{
 		Kind:       core.SpellMod_ThreatMultiplier_Pct,
+		School:     core.SpellSchoolElemental,
 		FloatValue: [4]float64{0, -0.04, -0.07, -0.1}[shaman.Talents.ElementalPrecision],
 	})
 }
@@ -267,7 +269,8 @@ func (shaman *Shaman) applyTotemOfWrath() {
 	}
 	duration := time.Second * 120
 	value := 3.0
-	config := shaman.newTotemSpellConfig(int32(shaman.GetInitialStat(stats.Mana)*0.05), totemOfWrathRank.SpellID, SpellMaskBasicTotem, totemOfWrathRank.GCD)
+	config := shaman.newTotemSpellConfig(0, totemOfWrathRank.SpellID, SpellMaskBasicTotem, totemOfWrathRank.GCD)
+	config.ManaCost = core.ManaCostOptions{BaseCostPercent: 5}
 	buffAura := shaman.RegisterAura(core.Aura{
 		Label:      "Totem Of Wrath (Self)",
 		ActionID:   config.ActionID,

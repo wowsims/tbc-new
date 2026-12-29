@@ -211,15 +211,20 @@ func (druid *Druid) applyNaturesGrace() {
 		TimeValue: time.Millisecond * -500,
 	})
 
+	druid.procNaturesGrace = func(sim *core.Simulation) {
+		lastProcAt = sim.CurrentTime
+		aura.Activate(sim)
+	}
+
+	// Wrath's crits give it in wrath.go, as the missile launches.
 	druid.MakeProcTriggerAura(core.ProcTrigger{
 		Name:               "Nature's Grace Trigger",
 		Callback:           core.CallbackOnSpellHitDealt,
-		ClassSpellMask:     DruidSpellWrath | DruidSpellStarfire,
+		ClassSpellMask:     DruidSpellStarfire | DruidSpellMoonfire,
 		Outcome:            core.OutcomeCrit,
 		TriggerImmediately: true,
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			lastProcAt = sim.CurrentTime
-			aura.Activate(sim)
+			druid.procNaturesGrace(sim)
 		},
 	})
 }
@@ -334,7 +339,7 @@ func (druid *Druid) applyNaturalShapeshifter() {
 	}
 
 	druid.AddStaticMod(core.SpellModConfig{
-		ClassMask:  DruidSpellCatForm | DruidSpellBearForm,
+		ClassMask:  DruidSpellCatForm | DruidSpellBearForm | DruidSpellMoonkinForm,
 		Kind:       core.SpellMod_PowerCost_Pct_Add,
 		FloatValue: -0.1 * float64(druid.Talents.NaturalShapeshifter),
 	})
@@ -522,7 +527,8 @@ func (druid *Druid) applyImprovedLeaderOfThePack() {
 		return
 	}
 
-	// Improved LotP: crits heal the druid for 4% max health, 6s ICD.
+	// Improved LotP: crits heal the druid for 2/4% max health, 6s ICD.
+	healthShare := 0.02 * float64(druid.Talents.ImprovedLeaderOfThePack)
 	healingSpell := druid.RegisterSpell(Cat|Bear, core.SpellConfig{
 		ActionID:         core.ActionID{SpellID: 34299},
 		SpellSchool:      core.SpellSchoolPhysical,
@@ -532,7 +538,7 @@ func (druid *Druid) applyImprovedLeaderOfThePack() {
 		ThreatMultiplier: 0,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			spell.CalcAndDealHealing(sim, target, 0.04*spell.Unit.MaxHealth(), spell.OutcomeHealing)
+			spell.CalcAndDealHealing(sim, target, healthShare*spell.Unit.MaxHealth(), spell.OutcomeHealing)
 		},
 	})
 
@@ -556,8 +562,9 @@ func (druid *Druid) applyFeralInstincts() {
 		return
 	}
 
-	// Increases threat caused in Dire Bear Form by 5/10/15% per rank.
-	druid.BearFormAura.AttachMultiplicativePseudoStatBuff(&druid.PseudoStats.ThreatMultiplier, spellData.FeralInstinct.Effect(shared.A_ADD_FLAT_MODIFIER, shared.SPELLMOD_ALL_EFFECTS).MultiplierAt(druid.Talents.FeralInstinct))
+	// Adds 5/10/15 to the 30% more threat of the form's passive (21178), so 45% with all three points.
+	bonus := spellData.FeralInstinct.Effect(shared.A_ADD_FLAT_MODIFIER, shared.SPELLMOD_ALL_EFFECTS).FractionAt(druid.Talents.FeralInstinct)
+	druid.BearFormAura.AttachMultiplicativePseudoStatBuff(&druid.PseudoStats.ThreatMultiplier, (bearFormThreatMultiplier+bonus)/bearFormThreatMultiplier)
 }
 
 func (druid *Druid) applySubtlety() {
@@ -588,9 +595,5 @@ func (druid *Druid) applyNaturalPerfection() {
 	}
 
 	// Increases spell critical strike chance by 1/2/3% per rank.
-	druid.AddStaticMod(core.SpellModConfig{
-		ClassMask:  DruidSpellsAll,
-		Kind:       core.SpellMod_BonusCrit_Percent,
-		FloatValue: float64(druid.Talents.NaturalPerfection),
-	})
+	druid.AddStat(stats.SpellCritPercent, float64(druid.Talents.NaturalPerfection))
 }

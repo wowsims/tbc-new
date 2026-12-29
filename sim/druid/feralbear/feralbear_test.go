@@ -41,12 +41,7 @@ func TestFeralBear(t *testing.T) {
 
 			SpecOptions: core.SpecOptionsCombo{Label: "Standard", SpecOptions: DefaultSpecOptions},
 
-			Rotation: core.RotationCombo{
-				Label: "Default",
-				Rotation: &proto.APLRotation{
-					Type: proto.APLRotation_TypeSimple,
-				},
-			},
+			Rotation: core.GetAplRotation("../../../ui/specs/druid/feralbear/apls", "default"),
 
 			Consumables: DefaultConsumables,
 
@@ -99,9 +94,7 @@ func BenchmarkSimulate(b *testing.B) {
 				Equipment:     core.GetGearSet("../../../ui/specs/druid/feralbear/gear_sets", "p1").GearSet,
 				Consumables:   DefaultConsumables,
 				Spec:          DefaultSpecOptions,
-				Rotation: &proto.APLRotation{
-					Type: proto.APLRotation_TypeSimple,
-				},
+				Rotation:      core.GetAplRotation("../../../ui/specs/druid/feralbear/apls", "default").Rotation,
 			},
 			nil, nil, nil,
 		),
