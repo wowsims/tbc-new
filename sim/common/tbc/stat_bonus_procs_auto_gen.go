@@ -6569,21 +6569,6 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Your Moonfire ability has a chance to grant up to 140 spell damage and healing for 10s.
-	// https://www.wowhead.com/tbc/spell=43740
-	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
-	//	Callback:           core.CallbackEmpty,
-	//	ProcMask:           core.ProcMaskUnknown,
-	//	Outcome:            core.OutcomeEmpty,
-	//	RequireDamageDealt: false
-	// }, []shared.ItemVariant{
-	//	{ItemID: 33510, ItemName: "Idol of the Unseen Moon"},
-	// })
-
-	// TODO: Manual implementation required
-	//       This can be ignored if the effect has already been implemented.
-	//       With next db run the item will be removed if implemented.
-	//
 	// Causes your Maim ability to interrupt spellcasting and prevent any spell in that school from being cast
 	// for 3s.
 	// https://www.wowhead.com/tbc/spell=44835

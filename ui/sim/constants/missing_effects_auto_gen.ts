@@ -2607,12 +2607,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		33510, // Idol of the Unseen Moon
-		[
-			"Your Moonfire ability has a chance to grant up to 140 spell damage and healing for 10s.", // 43740 - https://www.wowhead.com/tbc/spell=43740
-		]
-	],
-	[
 		33671, // Vengeful Gladiator's Dragonhide Gloves
 		[
 			"Causes your Maim ability to interrupt spellcasting and prevent any spell in that school from being cast for 3s.", // 44835 - https://www.wowhead.com/tbc/spell=44835

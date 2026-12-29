@@ -60,3 +60,38 @@ func TestDesolationBattlegear(t *testing.T) {
 		}
 	}
 }
+
+// Every second landed Moonfire starts the buff of Idol of the Unseen Moon. Its ticks and other spells do not.
+func TestIdolOfTheUnseenMoon(t *testing.T) {
+	const idolOfTheUnseenMoon, lunarGrace, moonfire, wrath = 33510, 43740, 26988, 26985
+	newFight := func() (*core.Simulation, *core.Character, *core.Aura) {
+		sim, character := newGearFight(balancePlayer(), slotItems{rangedSlot: {Id: idolOfTheUnseenMoon}}, nil)
+		return sim, character, character.GetAuraByID(core.ActionID{SpellID: lunarGrace})
+	}
+	sim, character, buff := newFight()
+	for _, stat := range []stats.Stat{stats.SpellDamage, stats.HealingPower} {
+		if got := gains(sim, character, buff, stat); math.Abs(got-140) > 0.1 {
+			t.Errorf("the buff gives %.0f %s, want 140", got, stat.StatName())
+		}
+	}
+	impact := character.GetSpell(core.ActionID{SpellID: moonfire})
+	if starts := buffStarts(sim, character, buff, impact, landedHit); starts < 400 || starts > 600 {
+		t.Errorf("%d of 1,000 landed Moonfires start the buff, want about 500", starts)
+	}
+	if starts := buffStarts(sim, character, buff, impact, missedHit); starts > 0 {
+		t.Errorf("%d resisted Moonfires start the buff", starts)
+	}
+
+	sim, character, buff = newFight()
+	if starts := buffStarts(sim, character, buff, character.GetSpell(core.ActionID{SpellID: wrath}), landedHit); starts > 0 {
+		t.Errorf("%d Wraths start the buff", starts)
+	}
+	dot := character.GetSpell(core.ActionID{SpellID: moonfire}).RelatedDotSpell
+	for range 100 {
+		character.OnPeriodicDamageDealt(sim, dot, &core.SpellResult{Target: character.CurrentTarget, Outcome: core.OutcomeHit, Damage: 100})
+		passTime(sim, core.SpellBatchWindow+time.Millisecond)
+	}
+	if buff.IsActive() {
+		t.Error("a tick of Moonfire starts the buff")
+	}
+}
