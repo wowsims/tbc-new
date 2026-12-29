@@ -1007,8 +1007,8 @@ dps_results: {
 dps_results: {
  key: "TestArcane-AllItems-ShiftingNaaruSliver-34429"
  value: {
-  dps: 1935.59384
-  tps: 966.96398
+  dps: 1935.42857
+  tps: 968.55335
  }
 }
 dps_results: {

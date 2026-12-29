@@ -1175,8 +1175,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-ShiftingNaaruSliver-34429"
  value: {
-  dps: 1454.12881
-  tps: 978.65217
+  dps: 1459.8488
+  tps: 982.65616
  }
 }
 dps_results: {
@@ -1645,15 +1645,15 @@ dps_results: {
 dps_results: {
  key: "TestBalance-Settings-NightElf-p5-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3714.63504
-  tps: 2830.23816
+  dps: 3720.1664
+  tps: 2835.54899
  }
 }
 dps_results: {
  key: "TestBalance-Settings-NightElf-p5-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2216.6378
-  tps: 1513.11398
+  dps: 2222.51849
+  tps: 1517.24074
  }
 }
 dps_results: {
@@ -1666,15 +1666,15 @@ dps_results: {
 dps_results: {
  key: "TestBalance-Settings-NightElf-p5-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1141.12604
-  tps: 1095.80125
+  dps: 1142.63608
+  tps: 1097.38462
  }
 }
 dps_results: {
  key: "TestBalance-Settings-NightElf-p5-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 778.40634
-  tps: 733.08155
+  dps: 779.70561
+  tps: 734.34414
  }
 }
 dps_results: {
@@ -1855,15 +1855,15 @@ dps_results: {
 dps_results: {
  key: "TestBalance-Settings-Tauren-p5-Standard-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 3679.68685
-  tps: 2803.33811
+  dps: 3676.93351
+  tps: 2802.43855
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p5-Standard-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2180.48582
-  tps: 1487.61628
+  dps: 2181.19026
+  tps: 1488.11967
  }
 }
 dps_results: {
@@ -1876,15 +1876,15 @@ dps_results: {
 dps_results: {
  key: "TestBalance-Settings-Tauren-p5-Standard-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1138.98649
-  tps: 1093.48168
+  dps: 1142.34772
+  tps: 1096.87957
  }
 }
 dps_results: {
  key: "TestBalance-Settings-Tauren-p5-Standard-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 770.17393
-  tps: 724.59579
+  dps: 773.91234
+  tps: 728.3342
  }
 }
 dps_results: {

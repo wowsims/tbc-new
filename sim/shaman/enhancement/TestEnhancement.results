@@ -1077,8 +1077,8 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-ShiftingNaaruSliver-34429"
  value: {
-  dps: 1913.99421
-  tps: 893.52134
+  dps: 1913.19862
+  tps: 893.63461
  }
 }
 dps_results: {

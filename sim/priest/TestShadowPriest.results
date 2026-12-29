@@ -986,8 +986,8 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-AllItems-ShiftingNaaruSliver-34429"
  value: {
-  dps: 1762.40099
-  tps: 910.21941
+  dps: 1761.20721
+  tps: 909.45666
  }
 }
 dps_results: {

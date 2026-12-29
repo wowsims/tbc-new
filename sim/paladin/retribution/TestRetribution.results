@@ -1360,8 +1360,8 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-AllItems-ShiftingNaaruSliver-34429"
  value: {
-  dps: 1802.13898
-  tps: 910.73874
+  dps: 1802.82944
+  tps: 911.07707
   dtps: 9.92181
  }
 }
