@@ -424,3 +424,29 @@ func TestDeepWounds(t *testing.T) {
 		}
 	}
 }
+
+// Retaliation's hit (20240) is a special attack: it uses no charge of Flurry and no Unbridled Wrath gives rage for it. Its crit
+// starts Flurry.
+func TestRetaliationHitIsNoSwing(t *testing.T) {
+	const talents = "-0005000000000005" // Unbridled Wrath, Flurry
+	sim, war := newTalentsFight(talents, 28438, 28438)
+	target := sim.Encounter.ActiveTargetUnits[0]
+	flurry, hit := war.GetAura("Flurry"), war.GetSpell(core.ActionID{SpellID: 20240})
+	war.AutoAttacks.CancelAutoSwing(sim)
+	rage := war.CurrentRage()
+	for _, outcome := range []core.HitOutcome{core.OutcomeCrit, core.OutcomeHit} {
+		war.OnSpellHitDealt(sim, hit, &core.SpellResult{Target: target, Outcome: outcome, Damage: 1000})
+		if got := flurry.GetStacks(); got != 3 {
+			t.Errorf("%d charges of Flurry after outcome %v, want 3", got, outcome)
+		}
+	}
+	for range 100 {
+		war.OnSpellHitDealt(sim, hit, &core.SpellResult{Target: target, Outcome: core.OutcomeHit, Damage: 1000})
+	}
+	for end := sim.CurrentTime + 2*core.SpellBatchWindow; sim.CurrentTime < end; { // The rage comes a batch window later.
+		sim.Step()
+	}
+	if got := war.CurrentRage(); got != rage {
+		t.Errorf("the hits gave %v rage, want none", got-rage)
+	}
+}
