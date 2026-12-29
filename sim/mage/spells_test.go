@@ -168,3 +168,22 @@ func TestClearcastingCoversEveryDamageSpell(t *testing.T) {
 		}
 	}
 }
+
+// Arcane Power (12042) raises the cost of the damage spells its row names by 30%, and no other cost.
+func TestArcanePowerCost(t *testing.T) {
+	// Arcane Power is the 20th Arcane talent, Icy Veins the 9th Frost talent.
+	sim, mage := newTestMage(talent(20, "1") + "--" + talent(9, "1"))
+	mage.ArcanePowerAura.Activate(sim)
+	for _, spell := range mage.Spellbook {
+		if spell.Cost == nil {
+			continue
+		}
+		want := float64(spell.Cost.BaseCost)
+		if spell.ProcMask.Matches(core.ProcMaskSpellDamage) {
+			want *= 1.3
+		}
+		if got := spell.Cost.GetCurrentCost(); !core.WithinToleranceFloat64(want, got, 0.001) {
+			t.Errorf("%s costs %v under Arcane Power, want %v", spell.ActionID, got, want)
+		}
+	}
+}
