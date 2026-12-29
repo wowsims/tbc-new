@@ -293,3 +293,32 @@ func TestRogueMaximumEnergyInTheSwapSet(t *testing.T) {
 		t.Errorf("%.0f energy after the swap back, want %.0f", energy, full-10)
 	}
 }
+
+// Four pieces of Cryptstalker Armor give the hunter and the pet 50 attack power while they are worn.
+func TestCryptstalkerArmorSwap(t *testing.T) {
+	set := setPieces(22438, 22439, 22436, 22441, 0)
+	player := hunterPlayer()
+	buffs := func(_ *core.Simulation, character *core.Character) float64 {
+		count := 0.0
+		for _, unit := range []*core.Unit{&character.Unit, &character.Pets[0].Unit} {
+			count += core.TernaryFloat64(unit.GetAura("Stalker's Ally").IsActive(), 1, 0)
+		}
+		return count
+	}
+	checkSwappedSet(t, "Cryptstalker Armor", player, set, 2, buffs)
+
+	sim, character := newGearFight(player, set, setPieces(29081, 29084, 29082, 29085, 0))
+	attackPower := character.GetStat(stats.AttackPower)
+	if worn := buffs(sim, character); worn != 2 {
+		t.Errorf("the worn set has %.0f of its 2 buffs up", worn)
+	}
+	character.GetAura("Stalker's Ally").Deactivate(sim)
+	if gain := attackPower - character.GetStat(stats.AttackPower); gain < 50 {
+		t.Errorf("the worn set gives %.0f attack power, want 50", gain)
+	}
+	character.GetAura("Stalker's Ally").Activate(sim)
+	swapBeforePull(sim, character, proto.APLActionItemSwap_Swap1)
+	if left := buffs(sim, character); left != 0 {
+		t.Errorf("%.0f buffs stay after the set is swapped off", left)
+	}
+}

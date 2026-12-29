@@ -49,11 +49,20 @@ var ItemSetCryptstalkerArmor = core.NewItemSet(core.ItemSet{
 				apBuff,
 			)
 
-			if setBonusAura.BuildPhase == core.CharacterBuildPhaseGear {
-				core.MakePermanent(ownerAura)
-				core.MakePermanent(petAura)
-			} else {
-				setBonusAura.AttachDependentAura(ownerAura).AttachDependentAura(petAura)
+			// Both reset after the set's aura, so that one cannot start them.
+			for _, aura := range []*core.Aura{ownerAura, petAura} {
+				aura.ApplyOnReset(func(aura *core.Aura, sim *core.Simulation) {
+					if setBonusAura.IsActive() {
+						aura.Activate(sim)
+					}
+				})
+				hunter.RegisterItemSwapCallback(core.DefaultItemSetSlots(), func(sim *core.Simulation, _ proto.ItemSlot) {
+					if !setBonusAura.IsActive() {
+						aura.Deactivate(sim)
+					} else if aura.Unit.IsEnabled() && !aura.IsActive() {
+						aura.Activate(sim)
+					}
+				})
 			}
 
 			setBonusAura.ExposeToAPL(28756)
