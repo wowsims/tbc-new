@@ -130,16 +130,17 @@ func TestClearcastingCoversEveryDamageSpell(t *testing.T) {
 	sim, mage := newTestMage(talent(6, "5") + "-0000000100000010000001-" + talent(9, "1"))
 	paid := 0
 	for _, spell := range mage.Spellbook {
-		if !spell.ProcMask.Matches(core.ProcMaskSpellDamage) || spell.Matches(MageSpellArcaneMissilesCast) {
-			continue // The missiles hit, not the channel.
+		if !spell.ProcMask.Matches(core.ProcMaskSpellDamage) {
+			continue
 		}
 		mage.ClearCasting.Deactivate(sim)
 		sim.CurrentTime += time.Second // The proc's cooldown.
 		for range 1000 {
 			mage.OnSpellHitDealt(sim, spell, &core.SpellResult{Target: mage.CurrentTarget, Outcome: core.OutcomeHit, Damage: 1})
 		}
-		if !mage.ClearCasting.IsActive() {
-			t.Errorf("1000 hits of %s gave no Clearcasting", spell.ActionID)
+		// The start of Arcane Missiles rolls for the whole channel.
+		if got, want := mage.ClearCasting.IsActive(), !spell.Matches(MageSpellArcaneMissilesTick); got != want {
+			t.Errorf("1000 hits of %s gave Clearcasting: %v, want %v", spell.ActionID, got, want)
 		}
 	}
 	for _, spell := range mage.Spellbook {
@@ -164,6 +165,25 @@ func TestClearcastingCoversEveryDamageSpell(t *testing.T) {
 	for _, spell := range mage.Spellbook {
 		if spell.Cost != nil && !core.WithinToleranceFloat64(float64(spell.Cost.BaseCost), spell.Cost.GetCurrentCost(), 0.001) {
 			t.Errorf("%s costs %v after Clearcasting, want %v", spell.ActionID, spell.Cost.GetCurrentCost(), spell.Cost.BaseCost)
+		}
+	}
+}
+
+// Arcane Power (12042) raises the cost of the damage spells its row names by 30%, and no other cost.
+func TestArcanePowerCost(t *testing.T) {
+	// Arcane Power is the 20th Arcane talent, Icy Veins the 9th Frost talent.
+	sim, mage := newTestMage(talent(20, "1") + "--" + talent(9, "1"))
+	mage.ArcanePowerAura.Activate(sim)
+	for _, spell := range mage.Spellbook {
+		if spell.Cost == nil {
+			continue
+		}
+		want := float64(spell.Cost.BaseCost)
+		if spell.ProcMask.Matches(core.ProcMaskSpellDamage) {
+			want *= 1.3
+		}
+		if got := spell.Cost.GetCurrentCost(); !core.WithinToleranceFloat64(want, got, 0.001) {
+			t.Errorf("%s costs %v under Arcane Power, want %v", spell.ActionID, got, want)
 		}
 	}
 }

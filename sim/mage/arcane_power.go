@@ -11,8 +11,9 @@ func (mage *Mage) registerArcanePowerSpell() {
 		return
 	}
 
+	// The row names the same spells for the cost as Clearcasting's.
 	arcanePowerCostMod := mage.AddDynamicMod(core.SpellModConfig{
-		ClassMask:  MageSpellsAll,
+		ClassMask:  MageSpellsAllDamaging,
 		FloatValue: .3,
 		Kind:       core.SpellMod_PowerCost_Pct_Add,
 	})

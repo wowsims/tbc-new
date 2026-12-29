@@ -14,7 +14,7 @@ func (war *Warrior) registerRetaliation() {
 		ActionID:       core.ActionID{SpellID: 20240},
 		SpellSchool:    core.SpellSchoolPhysical,
 		DefenseType:    core.DefenseTypeMelee,
-		ProcMask:       core.ProcMaskMeleeMH,
+		ProcMask:       core.ProcMaskMeleeMHSpecial,
 		Flags:          core.SpellFlagMeleeMetrics,
 
 		DamageMultiplier: 1,

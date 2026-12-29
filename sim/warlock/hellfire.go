@@ -45,17 +45,19 @@ func (warlock *Warlock) registerHellfire() *core.Spell {
 			BonusCoefficient:     hellFireCoeff,
 
 			OnTick: func(sim *core.Simulation, _ *core.Unit, dot *core.Dot) {
-				// Rolled once: the warlock burns exactly what it deals.
 				tickDamage := hellfireTick.Damage(sim)
 
-				resultSlice := dot.Spell.CalcPeriodicAoeDamage(sim, tickDamage, dot.Spell.OutcomeTickMagicHitNoHitCounter)
-				if resultSlice[0].Damage > warlock.CurrentHealth() {
+				// In logs the burn gains the channel's share of spell damage and never crits.
+				burn := tickDamage + hellfireTick.Coef*warlock.GetSpellDamageValue(dot.Spell, nil)
+				burn *= dot.Spell.AttackerDamageMultiplier(warlock.AttackTables[warlock.UnitIndex], true)
+
+				dot.Spell.CalcPeriodicAoeDamage(sim, tickDamage, dot.Spell.OutcomeTickMagicHitNoHitCounter)
+				if burn > warlock.CurrentHealth() {
 					dot.Deactivate(sim)
 				}
 
 				dot.Spell.DealBatchedPeriodicDamage(sim)
-				warlock.RemoveHealth(sim, tickDamage)
-
+				warlock.RemoveHealth(sim, burn)
 			},
 		},
 

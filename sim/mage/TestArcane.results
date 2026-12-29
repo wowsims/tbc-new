@@ -1288,22 +1288,22 @@ dps_results: {
 dps_results: {
  key: "TestArcane-Settings-Orc-p1Arcane-Arcane-arcane-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 819.49336
-  tps: 1178.24598
+  dps: 819.21419
+  tps: 1179.44132
  }
 }
 dps_results: {
  key: "TestArcane-Settings-Orc-p1Arcane-Arcane-arcane-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 819.49336
-  tps: 544.86874
+  dps: 819.21419
+  tps: 545.54703
  }
 }
 dps_results: {
  key: "TestArcane-Settings-Orc-p1Arcane-Arcane-arcane-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1300.79629
-  tps: 832.30254
+  dps: 1302.2719
+  tps: 833.48011
  }
 }
 dps_results: {
@@ -1330,22 +1330,22 @@ dps_results: {
 dps_results: {
  key: "TestArcane-Settings-Troll-p1Arcane-Arcane-arcane-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 816.72874
-  tps: 1176.07753
+  dps: 816.22173
+  tps: 1175.34891
  }
 }
 dps_results: {
  key: "TestArcane-Settings-Troll-p1Arcane-Arcane-arcane-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 816.72874
-  tps: 542.73705
+  dps: 816.22173
+  tps: 542.44401
  }
 }
 dps_results: {
  key: "TestArcane-Settings-Troll-p1Arcane-Arcane-arcane-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1284.89642
-  tps: 815.4176
+  dps: 1294.22298
+  tps: 820.25897
  }
 }
 dps_results: {

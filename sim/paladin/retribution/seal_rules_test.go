@@ -185,3 +185,19 @@ func TestOthersDoNotRefreshJudgementOfJustice(t *testing.T) {
 		t.Error("a white hit of somebody else refreshed the judgement")
 	}
 }
+
+// Seal of the Crusader speeds up attacks by 40% and lowers each swing so that the damage per second stays the same, its attack
+// power left out.
+func TestSealOfTheCrusaderSwing(t *testing.T) {
+	sim, ret := newRetribution("")
+	swing := ret.AutoAttacks.MHAuto()
+	multiplier := func() float64 {
+		return swing.AttackerDamageMultiplier(ret.AttackTables[ret.CurrentTarget.UnitIndex], false)
+	}
+	damage, haste := multiplier(), ret.TotalMeleeHasteMultiplier()
+	ret.GetSpell(core.ActionID{SpellID: 27158}).RelatedSelfBuff.Activate(sim)
+	perSwing, swings := multiplier()/damage, ret.TotalMeleeHasteMultiplier()/haste
+	if !core.WithinToleranceFloat64(1/1.4, perSwing, 0.001) || !core.WithinToleranceFloat64(1, perSwing*swings, 0.001) {
+		t.Errorf("a swing deals %0.3f of its damage and comes %0.3f times as often, want 0.714 and 1.4", perSwing, swings)
+	}
+}

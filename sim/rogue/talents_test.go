@@ -388,7 +388,7 @@ func TestShadowstepThreat(t *testing.T) {
 		damage, threat := metrics.TotalDamage, metrics.TotalThreat
 		for range 50 {
 			if shadowstep {
-				rogue.ShadowstepAura.Activate(sim)
+				rogue.Shadowstep.SkipCastAndApplyEffects(sim, target)
 			}
 			rogue.SinisterStrike.SkipCastAndApplyEffects(sim, target)
 		}
@@ -522,5 +522,23 @@ func TestBloodElfRogueRacials(t *testing.T) {
 	cast(25046)
 	if got := rogue.CurrentEnergy(); got != 30 {
 		t.Errorf("Arcane Torrent gives %.0f energy with three charges, want 30", got)
+	}
+}
+
+// Shiv is in the spell mask of Shadowstep's threat buff (44373) and not in that of the damage buff (36563), so it uses up the
+// threat buff alone. Expose Armor is in neither.
+func TestShadowstepUsedUp(t *testing.T) {
+	sim, rogue := newTalentsFight("--0000000000000000000001", nil, nil)
+	target := sim.Encounter.ActiveTargetUnits[0]
+	threat := rogue.GetAura("Shadowstep - Threat")
+	for name, tc := range map[string]struct {
+		spell          *core.Spell
+		damage, threat bool
+	}{"Sinister Strike": {rogue.SinisterStrike, false, false}, "Shiv": {rogue.Shiv, true, false}, "Expose Armor": {rogue.ExposeArmor, true, true}} {
+		rogue.Shadowstep.SkipCastAndApplyEffects(sim, target)
+		rogue.OnSpellHitDealt(sim, tc.spell, &core.SpellResult{Target: target, Outcome: core.OutcomeHit, Damage: 100})
+		if rogue.ShadowstepAura.IsActive() != tc.damage || threat.IsActive() != tc.threat {
+			t.Errorf("after %s: damage buff %v and threat buff %v, want %v and %v", name, rogue.ShadowstepAura.IsActive(), threat.IsActive(), tc.damage, tc.threat)
+		}
 	}
 }

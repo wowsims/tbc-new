@@ -366,3 +366,20 @@ func TestHellfireCoefficient(t *testing.T) {
 		t.Errorf("a tick of Hellfire gains %v of spell damage, want 0.143", got)
 	}
 }
+
+// Hellfire burns the warlock (27213) for its own 9.5% of spell damage, raised by Emberstorm as the damage to enemies is.
+func TestHellfireBurn(t *testing.T) {
+	// Emberstorm is the 16th Destruction talent.
+	for talents, multiplier := range map[string]float64{"": 1, "--0000000000000005": 1.1} {
+		sim, warlock := newTestWarlock(talents, proto.WarlockOptions_NoSummon)
+		dot := warlock.Hellfire.AOEDot()
+		dot.Apply(sim)
+		before := warlock.CurrentHealth()
+		dot.TickOnce(sim)
+		spellPower := warlock.GetStat(stats.SpellDamage) + warlock.GetStat(stats.FireDamage)
+		// The row rolls 307 to 308.
+		if got, want := before-warlock.CurrentHealth(), (307.5+0.095*spellPower)*multiplier; !core.WithinToleranceFloat64(want, got, 0.6) {
+			t.Errorf("talents %q: a tick burns the warlock for %0.1f, want %0.1f", talents, got, want)
+		}
+	}
+}
