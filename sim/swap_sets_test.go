@@ -243,3 +243,27 @@ func TestJudgementOfTheCrusaderTakesWornBonuses(t *testing.T) {
 	checkSwappedSet(t, "Justicar Battlegear", player, setPieces(29073, 29075, 0, 0, 0), 219*0.15, judgement)
 	checkSwappedSet(t, "Libram of Zeal", player, slotItems{rangedSlot: {Id: libramOfZeal}}, 47, judgement)
 }
+
+// Two pieces of Onslaught Armor add 170 health to Commanding Shout while they are worn, before the pull and in the fight.
+func TestOnslaughtArmorInTheSwapSet(t *testing.T) {
+	player := protWarriorPlayer()
+	player.TalentsString = ""
+	shout := func(sim *core.Simulation, character *core.Character) *core.Aura {
+		spell := character.GetSpell(core.ActionID{SpellID: 469})
+		spell.ApplyEffects(sim, &character.Unit, spell)
+		return character.GetAuraByID(core.ActionID{SpellID: 469, Tag: 1})
+	}
+	health := func(character *core.Character) float64 { return character.GetStat(stats.Health) }
+	set := setPieces(30974, 30980, 0, 0, 0)
+	checkSwappedSet(t, "Onslaught Armor", player, set, 170, gainOf(shout, health))
+
+	// A shout renewed in the set takes its bonus too.
+	sim, character := newGearFight(player, nil, set)
+	aura := shout(sim, character)
+	swapBeforePull(sim, character, proto.APLActionItemSwap_Swap1)
+	before := health(character)
+	shout(sim, character)
+	if gain := health(character) - before; !aura.IsActive() || gain != 170 {
+		t.Errorf("renewing the shout in the set adds %.0f health, want 170", gain)
+	}
+}

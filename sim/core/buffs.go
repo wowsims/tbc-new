@@ -222,7 +222,7 @@ func applyBuffEffects(agent Agent, raidBuffs *proto.RaidBuffs, partyBuffs *proto
 			false,
 			boomingVoicePoints,
 			GetTristateValueFloat(partyBuffs.CommandingShout, 1.0, 1.25),
-			false,
+			nil,
 		)
 
 		ApplyFixedShoutAura(char, aura, CommandingShoutCategory)
@@ -718,20 +718,15 @@ func BloodPactAura(char *Character, improved bool) *Aura {
 
 var CommandingShoutCategory = "CommandingShout"
 
-func GetCommandingShoutValue(boomingVoicePoints int32, commandingPresenceMultiplier float64, hasT6Tank2P bool, isPrepull bool) float64 {
+func GetCommandingShoutValue(boomingVoicePoints int32, commandingPresenceMultiplier float64, hasT6Tank2P bool) float64 {
 	baseHpBuff := 1080.0
-	if isPrepull {
-		if hasT6Tank2P {
-			baseHpBuff += 170
-		}
+	if hasT6Tank2P {
+		baseHpBuff += 170
 	}
 	return math.Floor(baseHpBuff * commandingPresenceMultiplier)
 }
 
-func CommandingShoutAura(char *Character, isPlayer bool, boomingVoicePoints int32, commandingPresenceMultiplier float64, hasT6Tank2P bool) *Aura {
-	prepullHpBuff := GetCommandingShoutValue(boomingVoicePoints, commandingPresenceMultiplier, hasT6Tank2P, true)
-	hpBuff := GetCommandingShoutValue(boomingVoicePoints, commandingPresenceMultiplier, hasT6Tank2P, false)
-
+func CommandingShoutAura(char *Character, isPlayer bool, boomingVoicePoints int32, commandingPresenceMultiplier float64, t6Tank2P *Aura) *Aura {
 	var ee *ExclusiveEffect
 	aura := char.GetOrRegisterAura(Aura{
 		Label:      fmt.Sprintf("Commanding Shout (%s)", Ternary(isPlayer, "Player", "External")),
@@ -740,7 +735,7 @@ func CommandingShoutAura(char *Character, isPlayer bool, boomingVoicePoints int3
 		Duration:   time.Duration(float64(time.Minute*2) * (1 + 0.1*float64(boomingVoicePoints))),
 		BuildPhase: CharacterBuildPhaseBuffs,
 		OnGain: func(aura *Aura, sim *Simulation) {
-			ee.SetPriority(sim, TernaryFloat64(sim.CurrentTime > 0, hpBuff, prepullHpBuff))
+			ee.SetPriority(sim, GetCommandingShoutValue(boomingVoicePoints, commandingPresenceMultiplier, t6Tank2P.IsActive()))
 		},
 	})
 
