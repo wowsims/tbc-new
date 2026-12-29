@@ -183,30 +183,6 @@ func (character *Character) hasActiveSetBonus(setName string, count int32) bool 
 	return character.getActiveSetBonuses().ContainsBonus(setName, count)
 }
 
-func (character *Character) hasUnequippedSetBonus(setName string, count int32) bool {
-	return character.getUnequippedSetBonuses().ContainsBonus(setName, count)
-}
-
-func (character *Character) CouldHaveSetBonus(set *ItemSet, numItems int32) bool {
-	if character.Env != nil && character.Env.IsFinalized() {
-		panic("CouldHaveSetBonus is very slow and should never be called after finalization. Try caching the value during construction instead!")
-	}
-
-	if _, ok := set.Bonuses[numItems]; !ok {
-		panic(fmt.Sprintf("Item set %s does not have a bonus with %d pieces.", set.Name, numItems))
-	}
-
-	if character.hasActiveSetBonus(set.Name, numItems) {
-		return true
-	}
-
-	if character.ItemSwap.IsEnabled() {
-		return character.hasUnequippedSetBonus(set.Name, numItems)
-	}
-
-	return false
-}
-
 // Apply effects from item set bonuses.
 func (character *Character) applyItemSetBonusEffects(agent Agent) {
 	activeSetBonuses := character.getActiveSetBonuses()
