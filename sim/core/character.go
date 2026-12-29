@@ -187,6 +187,7 @@ func NewCharacter(party *Party, partyIndex int, player *proto.Player) Character 
 type EquipScalingManager struct {
 	itemStatMultipliers map[stats.Stat]float64
 	cachedEquipStats    stats.Stats
+	cachedEnchantStats  stats.Stats // The part of cachedEquipStats that no multiplier scales.
 	equipStatsApplied   bool
 	equipCacheValid     bool
 }
@@ -195,13 +196,27 @@ func (character *Character) NewEquipScalingManager() *EquipScalingManager {
 	return &EquipScalingManager{
 		itemStatMultipliers: make(map[stats.Stat]float64),
 		cachedEquipStats:    character.Equipment.Stats(character.Spec).Add(character.bonusStats),
+		cachedEnchantStats:  character.Equipment.enchantStats(),
 		equipCacheValid:     true,
 	}
 }
 
+// Adds what a swap changes, once the new items are worn.
 func (character *Character) AddDynamicEquipStats(sim *Simulation, equipStats stats.Stats) {
-	character.AddStatsDynamic(sim, equipStats.ApplyMultipliers(character.itemStatMultipliers))
+	enchantStats := character.Equipment.enchantStats()
+	character.AddStatsDynamic(sim, character.scaleItemStats(equipStats, enchantStats.Subtract(character.cachedEnchantStats)))
+	character.cachedEnchantStats = enchantStats
 	character.equipCacheValid = false
+}
+
+// Multiplies the stats of the items, not those of their enchants. This differs from Forever on purpose: its rows of the
+// forms and of Toughness also raise bonus armor (aura 466), and its logs show enchant armor multiplied. No row in TBC has
+// that aura, only the one for base armor (142), and its logs show enchant armor once.
+func (manager *EquipScalingManager) scaleItemStats(equipStats, enchantStats stats.Stats) stats.Stats {
+	for stat, multiplier := range manager.itemStatMultipliers {
+		equipStats[stat] = (equipStats[stat]-enchantStats[stat])*multiplier + enchantStats[stat]
+	}
+	return equipStats
 }
 
 func (character *Character) applyEquipScalingInternal(stat stats.Stat, multiplier float64) float64 {
@@ -215,7 +230,7 @@ func (character *Character) applyEquipScalingInternal(stat stats.Stat, multiplie
 	newMultiplier := oldMultiplier * multiplier
 	character.itemStatMultipliers[stat] = newMultiplier
 
-	return character.cachedEquipStats[stat] * (newMultiplier - oldMultiplier)
+	return (character.cachedEquipStats[stat] - character.cachedEnchantStats[stat]) * (newMultiplier - oldMultiplier)
 }
 
 func (character *Character) ApplyEquipScaling(stat stats.Stat, multiplier float64) {
@@ -253,7 +268,7 @@ func (character *Character) updateCachedEquipStats() {
 
 func (character *Character) EquipStats() stats.Stats {
 	character.updateCachedEquipStats()
-	return character.cachedEquipStats.ApplyMultipliers(character.itemStatMultipliers)
+	return character.scaleItemStats(character.cachedEquipStats, character.cachedEnchantStats)
 }
 
 func (character *Character) applyEquipment() {

@@ -465,6 +465,9 @@ func (swap *ItemSwap) reset(sim *Simulation) {
 	}
 
 	swap.SwapItems(sim, proto.APLActionItemSwap_Main, true)
+	// The armor can go back here while the main set is already the active one, which adds no stats.
+	swap.character.cachedEnchantStats = swap.character.Equipment.enchantStats()
+	swap.character.equipCacheValid = false
 
 	swap.unEquippedItems = swap.swapEquip
 
