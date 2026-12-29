@@ -1687,13 +1687,11 @@ func registerInnervateCD(char *Character, numInnervates int32) {
 	}
 
 	innervateThreshold := 0.0
-	expectedManaPerInnervate := 0.0
 	var innervateAura *Aura
 
 	char.Env.RegisterPostFinalizeEffect(func() {
 		innervateThreshold = InnervateManaThreshold(char)
-		expectedManaPerInnervate = char.SpiritManaRegenPerSecond() * 5 * 20
-		innervateAura = InnervateAura(char, expectedManaPerInnervate, -1)
+		innervateAura = InnervateAura(char, -1)
 	})
 
 	registerExternalConsecutiveCDApproximation(
@@ -1725,7 +1723,9 @@ func registerInnervateCD(char *Character, numInnervates int32) {
 		numInnervates)
 }
 
-func InnervateAura(character *Character, expectedBonusManaReduction float64, actionTag int32) *Aura {
+const innervateSpiritRegenMultiplier = 5.0
+
+func InnervateAura(character *Character, actionTag int32) *Aura {
 	actionID := ActionID{SpellID: 29166, Tag: actionTag}
 	manaMetrics := character.NewManaMetrics(actionID)
 	return character.GetOrRegisterAura(Aura{
@@ -1735,21 +1735,14 @@ func InnervateAura(character *Character, expectedBonusManaReduction float64, act
 		Duration: InnervateDuration,
 		OnGain: func(aura *Aura, sim *Simulation) {
 			character.PseudoStats.ForceFullSpiritRegen = true
-			character.PseudoStats.SpiritRegenMultiplier *= 5.0
+			character.PseudoStats.SpiritRegenMultiplier *= innervateSpiritRegenMultiplier
+			character.innervateManaMetrics = manaMetrics
 			character.UpdateManaRegenRates()
-
-			expectedBonusManaPerTick := expectedBonusManaReduction / 10
-			StartPeriodicAction(sim, PeriodicActionOptions{
-				Period:   InnervateDuration / 10,
-				NumTicks: 10,
-				OnAction: func(sim *Simulation) {
-					manaMetrics.AddEvent(expectedBonusManaPerTick, expectedBonusManaPerTick)
-				},
-			})
 		},
 		OnExpire: func(aura *Aura, sim *Simulation) {
 			character.PseudoStats.ForceFullSpiritRegen = false
-			character.PseudoStats.SpiritRegenMultiplier /= 5.0
+			character.PseudoStats.SpiritRegenMultiplier /= innervateSpiritRegenMultiplier
+			character.innervateManaMetrics = nil
 			character.UpdateManaRegenRates()
 		},
 	})

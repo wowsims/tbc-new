@@ -21,6 +21,7 @@ type manaBar struct {
 
 	manaCastingMetrics    *ResourceMetrics
 	manaNotCastingMetrics *ResourceMetrics
+	innervateManaMetrics  *ResourceMetrics // While Innervate is up.
 	JowManaMetrics        *ResourceMetrics
 	VtManaMetrics         *ResourceMetrics
 	JowiseManaMetrics     *ResourceMetrics
@@ -135,6 +136,10 @@ func (mb *manaBar) doneIteration(sim *Simulation) {
 		if resourceMetrics.ActionID.SameActionIgnoreTag(ActionID{OtherID: proto.OtherAction_OtherActionManaRegen}) {
 			continue
 		}
+		if resourceMetrics.ActionID.SameActionIgnoreTag(ActionID{SpellID: 29166}) {
+			// Innervate raises the regeneration, which makes no threat.
+			continue
+		}
 		if resourceMetrics.ActionID.SameActionIgnoreTag(ActionID{SpellID: 34917}) {
 			// Vampiric Touch mana threat goes to the priest, so it's handled in the priest code.
 			continue
@@ -201,13 +206,32 @@ func (unit *Unit) MultiplyManaRegenSpeed(sim *Simulation, multiplier float64) {
 
 // Applies 1 'tick' of mana regen, which worth 2s of regeneration based on mp5/int/spirit/etc.
 func (unit *Unit) ManaTick(sim *Simulation) {
-	if sim.CurrentTime < unit.PseudoStats.FiveSecondRuleRefreshTime {
-		regen := unit.manaTickWhileCasting
-		unit.AddMana(sim, max(0, regen), unit.manaCastingMetrics)
-	} else {
-		regen := unit.manaTickWhileNotCasting
-		unit.AddMana(sim, max(0, regen), unit.manaNotCastingMetrics)
+	casting := sim.CurrentTime < unit.PseudoStats.FiveSecondRuleRefreshTime
+	regen, metrics := unit.manaTickWhileNotCasting, unit.manaNotCastingMetrics
+	if casting {
+		regen, metrics = unit.manaTickWhileCasting, unit.manaCastingMetrics
 	}
+
+	if unit.innervateManaMetrics != nil {
+		own := unit.manaTickWithoutInnervate(casting)
+		unit.AddMana(sim, max(0, own), metrics)
+		unit.AddMana(sim, max(0, regen-own), unit.innervateManaMetrics)
+		return
+	}
+	unit.AddMana(sim, max(0, regen), metrics)
+}
+
+func (unit *Unit) manaTickWithoutInnervate(casting bool) float64 {
+	multiplier := unit.PseudoStats.SpiritRegenMultiplier
+	unit.PseudoStats.SpiritRegenMultiplier /= innervateSpiritRegenMultiplier
+	unit.PseudoStats.ForceFullSpiritRegen = false
+	regen := unit.ManaRegenPerSecondWhileNotCasting()
+	if casting {
+		regen = unit.ManaRegenPerSecondWhileCasting()
+	}
+	unit.PseudoStats.SpiritRegenMultiplier = multiplier
+	unit.PseudoStats.ForceFullSpiritRegen = true
+	return regen * 2
 }
 
 // Returns the amount of time this Unit would need to wait in order to reach
