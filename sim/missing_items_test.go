@@ -95,3 +95,32 @@ func TestIdolOfTheUnseenMoon(t *testing.T) {
 		t.Error("a tick of Moonfire starts the buff")
 	}
 }
+
+// Khorium Champion gives strength and heals its wearer, 0.6 times a minute.
+func TestKhoriumChampion(t *testing.T) {
+	const khoriumChampion, strengthOfTheChampion = 23541, 16916
+	gear := slotItems{mainHandSlot: {Id: khoriumChampion}}
+	if starts := buffStartsOf5000(warriorPlayer(), gear, strengthOfTheChampion, mainHandSwing, landedHit); starts < 105 || starts > 225 {
+		t.Errorf("%d of 5,000 hits start the buff, want about 165", starts)
+	}
+	sim, character := newGearFight(warriorPlayer(), gear, nil)
+	buff := character.GetAuraByID(core.ActionID{SpellID: strengthOfTheChampion})
+	if got := gains(sim, character, buff, stats.Strength); math.Abs(got-120) > 0.1 {
+		t.Errorf("the buff gives %.0f strength, want 120", got)
+	}
+	character.AutoAttacks.CancelAutoSwing(sim)
+	character.RemoveHealth(sim, character.CurrentHealth()-1)
+	hit := landedHit
+	hit.Target = character.CurrentTarget
+	for range 1000 {
+		character.OnSpellHitDealt(sim, character.AutoAttacks.MHAuto(), &hit)
+		passTime(sim, core.SpellBatchWindow+time.Millisecond)
+		if healed := character.CurrentHealth() - 1; healed > 0 {
+			if healed < 270 || healed > 450 {
+				t.Errorf("a proc heals %.0f, want 270 to 450", healed)
+			}
+			return
+		}
+	}
+	t.Error("no proc heals")
+}

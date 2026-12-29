@@ -3929,21 +3929,6 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Heal self for 450 and increases Strength by 120 for 30s.
-	// https://www.wowhead.com/tbc/spell=16916
-	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
-	//	Callback:           core.CallbackEmpty,
-	//	ProcMask:           core.ProcMaskUnknown,
-	//	Outcome:            core.OutcomeEmpty,
-	//	RequireDamageDealt: false
-	// }, []shared.ItemVariant{
-	//	{ItemID: 23541, ItemName: "Khorium Champion"},
-	// })
-
-	// TODO: Manual implementation required
-	//       This can be ignored if the effect has already been implemented.
-	//       With next db run the item will be removed if implemented.
-	//
 	// Absorbs 900 damage. Lasts 20s.
 	// https://www.wowhead.com/tbc/spell=29506
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{

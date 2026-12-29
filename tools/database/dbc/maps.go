@@ -431,18 +431,17 @@ var MapItemIdToPPM = map[int32]float64{
 	28830: 1,    // Dragonspine Trophy 20s ICD
 	// Band of the Eternal Champion 60s ICD. Logs: 3.2% a hit at 2.2 s weapon speed, 4.9% at 3.0 s, 0.95 PPM in all.
 	29301: 1,
-	29348: 1,   // The Bladefist
-	29693: 0.5, // Khorium Champion
-	29962: 1,   // Heartrazor
-	29996: 1,   // Rod of the sun king
-	30090: 1,   // World Breaker
-	30311: 2,   // Warp Slicer
-	30316: 2,   // Devastation
-	31323: 1,   // Don Santos' Famous Hunting Rifle
-	31331: 2,   // The Night blade
-	31859: 1,   // Darkmoon Card: Madness
-	32262: 1,   // Syphon of the Nathrezim
-	32505: 1,   // Madness of the Betrayer
+	29348: 1, // The Bladefist
+	29962: 1, // Heartrazor
+	29996: 1, // Rod of the sun king
+	30090: 1, // World Breaker
+	30311: 2, // Warp Slicer
+	30316: 2, // Devastation
+	31323: 1, // Don Santos' Famous Hunting Rifle
+	31331: 2, // The Night blade
+	31859: 1, // Darkmoon Card: Madness
+	32262: 1, // Syphon of the Nathrezim
+	32505: 1, // Madness of the Betrayer
 }
 
 // Items whose proc rate is nowhere in the spell data - ProcChance is 0, or the >100 sentinel that

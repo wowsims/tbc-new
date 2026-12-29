@@ -278,6 +278,25 @@ func init() {
 		},
 	})
 
+	// Khorium Champion
+	// Logs of one paladin: 90 procs on 2,724 hits, 0.6 PPM.
+	itemhelpers.CreateWeaponProcTrigger(itemhelpers.WeaponProcTrigger{
+		ItemID: 23541,
+		Name:   "Khorium Champion",
+		PPM:    0.6,
+		Handler: func(character *core.Character) core.ProcHandler {
+			actionID := core.ActionID{SpellID: 16916}
+			healthMetrics := character.NewHealthMetrics(actionID)
+			aura := character.NewTemporaryStatsAura("Strength of the Champion", actionID, stats.Stats{stats.Strength: 120}, time.Second*30)
+			character.AddStatProcBuff(23541, aura, false, core.AllMeleeWeaponSlots())
+
+			return func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
+				aura.Activate(sim)
+				character.GainHealth(sim, sim.Roll(270, 450), healthMetrics)
+			}
+		},
+	})
+
 	// Warglaives of Azzinoth
 	core.NewItemSet(core.ItemSet{
 		Name:  "The Twin Blades of Azzinoth",

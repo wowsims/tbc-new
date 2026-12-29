@@ -1548,12 +1548,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		23541, // Khorium Champion
-		[
-			"Heal self for 450 and increases Strength by 120 for 30s.", // 16916 - https://www.wowhead.com/tbc/spell=16916
-		]
-	],
-	[
 		23558, // The Burrower's Shell
 		[
 			"Absorbs 900 damage. Lasts 20s.", // 29506 - https://www.wowhead.com/tbc/spell=29506
