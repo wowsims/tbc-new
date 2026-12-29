@@ -44,7 +44,10 @@ func init() {
 			ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
 				aura.Activate(sim)
 			},
+
+			RelatedSelfBuff: aura.Aura,
 		})
+		character.ItemSwap.RegisterActiveSpell(24125, spell)
 
 		character.AddMajorCooldown(core.MajorCooldown{
 			Spell:    spell,
@@ -62,6 +65,42 @@ func init() {
 	shared.NewSimpleStatActive(24128) // Figurine - Nightseye Panther - https://www.wowhead.com/tbc/spell=31047
 	shared.NewSimpleStatActive(35700) // Figurine - Crimson Serpent - https://www.wowhead.com/tbc/spell=46783
 	shared.NewSimpleStatActive(35702) // Figurine - Shadowsong Panther - https://www.wowhead.com/tbc/spell=46784
+
+	// Eye of the Dead
+	// Use: Increases healing done by the next 5 spells by up to 450 and damage done by up to 150 for 30 sec. (2 Min Cooldown)
+	core.NewItemEffect(23047, func(agent core.Agent) {
+		character := agent.GetCharacter()
+
+		aura := core.RegisterTemporaryStatsOnUseCD(
+			character,
+			"The Eye of the Dead",
+			stats.Stats{stats.HealingPower: 450, stats.SpellDamage: 150},
+			time.Second*30,
+			core.SpellConfig{
+				ActionID: core.ActionID{ItemID: 23047},
+				Cast: core.CastConfig{
+					CD: core.Cooldown{
+						Timer:    character.NewTimer(),
+						Duration: time.Minute * 2,
+					},
+				},
+			},
+		)
+		aura.MaxStacks = 5
+		aura.ApplyOnGain(func(aura *core.Aura, sim *core.Simulation) {
+			aura.SetStacks(sim, aura.MaxStacks)
+		}).AttachProcTrigger(core.ProcTrigger{
+			Name:             "The Eye of the Dead - Spend",
+			CanProcFromProcs: true, // 28780 carries the bit.
+			ProcMask:         core.ProcMaskSpellDamage | core.ProcMaskSpellHealing,
+			ICD:              time.Millisecond * 750,
+			Callback: core.CallbackOnSpellHitDealt | core.CallbackOnPeriodicDamageDealt |
+				core.CallbackOnHealDealt | core.CallbackOnPeriodicHealDealt,
+			Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
+				aura.RemoveStack(sim)
+			},
+		})
+	})
 
 	// Jom Gabbar
 	// Use: Increases attack power by 65 and an additional 65 every 2 sec. Lasts 20 sec. (2 Min Cooldown)
@@ -112,6 +151,7 @@ func init() {
 				jomGabbarAura.Activate(sim)
 			},
 		})
+		character.ItemSwap.RegisterActiveSpell(23570, spell)
 
 		character.AddMajorCooldown(core.MajorCooldown{
 			Spell: spell,
@@ -249,7 +289,7 @@ func init() {
 
 			ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 				baseDamage := sim.Roll(222, 332)
-				spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMagicHit)
+				spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit) // Logs: 45 crits in 1,071 hits.
 			},
 		})
 
@@ -281,6 +321,7 @@ func init() {
 			MissileSpeed: 20,
 
 			DamageMultiplier: 1,
+			ThreatMultiplier: 1,
 
 			ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 				spell.WaitTravelTime(sim, func(s *core.Simulation) {
@@ -422,6 +463,18 @@ func init() {
 
 		// Two Equip auras, both able to proc from procs: 38326 takes melee and ranged crits off by 150
 		// (38329) and 38327 takes spell crits off by 1000 (38328).
+		threatReduction := func(spellID int32, threat float64) *core.Spell {
+			return character.RegisterSpell(core.SpellConfig{
+				ActionID:        core.ActionID{SpellID: spellID},
+				ProcMask:        core.ProcMaskEmpty,
+				Flags:           core.SpellFlagNoOnCastComplete | core.SpellFlagPassiveSpell | core.SpellFlagNoOnDamageDealt,
+				FlatThreatBonus: -threat,
+				ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+					spell.CalcAndDealOutcome(sim, target, spell.OutcomeAlwaysHit)
+				},
+			})
+		}
+		attackCrit, spellCrit := threatReduction(38329, 150), threatReduction(38328, 1000)
 		procAura := character.MakeProcTriggerAura(core.ProcTrigger{
 			Name:               "Prism of Inner Calm",
 			ActionID:           core.ActionID{ItemID: 30621},
@@ -430,13 +483,11 @@ func init() {
 			RequireDamageDealt: true,
 			CanProcFromProcs:   true,
 			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				threatReduction := 150.0
 				if spell.ProcMask.Matches(core.ProcMaskSpellDamage | core.ProcMaskSpellDamageProc) {
-					threatReduction = 1000
+					spellCrit.Cast(sim, result.Target)
+				} else {
+					attackCrit.Cast(sim, result.Target)
 				}
-				spell.FlatThreatBonus -= threatReduction
-				result.Threat = spell.ThreatFromDamage(sim, result.Outcome, result.Damage, spell.Unit.AttackTables[result.Target.UnitIndex])
-				spell.FlatThreatBonus += threatReduction
 			},
 		})
 
@@ -704,7 +755,6 @@ func init() {
 
 		eligibleSlots := character.ItemSwap.EligibleSlotsForItem(28727)
 		character.AddStatProcBuff(35095, stackingAura, false, eligibleSlots)
-		character.ItemSwap.RegisterProc(28727, procAura)
 	})
 
 	// Shifting Naaru Sliver
@@ -722,7 +772,7 @@ func init() {
 			Cast: core.CastConfig{
 				CD: core.Cooldown{
 					Timer:    character.NewTimer(),
-					Duration: time.Minute * 2,
+					Duration: time.Second * 90,
 				},
 				SharedCD: core.Cooldown{
 					Timer:    character.GetOffensiveTrinketCD(),

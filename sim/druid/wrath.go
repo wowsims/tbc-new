@@ -33,7 +33,7 @@ func (druid *Druid) registerWrathSpell() {
 		MaxRange:         wrathRank.MaxRange,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			baseDamage := wrathRank.Direct.Damage(sim)
+			baseDamage := wrathRank.Direct.Damage(sim) + druid.IdolWrathBonus
 			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
 
 			// In logs a crit gives Nature's Grace as the missile launches, not as it lands.

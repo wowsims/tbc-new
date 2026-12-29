@@ -32,8 +32,13 @@ func DefaultItemSetSlots() []proto.ItemSlot {
 		proto.ItemSlot_ItemSlotHead,
 		proto.ItemSlot_ItemSlotShoulder,
 		proto.ItemSlot_ItemSlotChest,
+		proto.ItemSlot_ItemSlotWrist,
 		proto.ItemSlot_ItemSlotHands,
+		proto.ItemSlot_ItemSlotWaist,
 		proto.ItemSlot_ItemSlotLegs,
+		proto.ItemSlot_ItemSlotFeet,
+		proto.ItemSlot_ItemSlotFinger1,
+		proto.ItemSlot_ItemSlotFinger2,
 	}
 }
 

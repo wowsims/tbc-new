@@ -313,6 +313,9 @@ type StatBuffAura struct {
 
 	// Whether the aura is currently swapped (in another item set) out or not.
 	IsSwapped bool
+
+	// The cooldown of the item that gives the buff, over the Aura's: two items can share one Aura.
+	Icd *Cooldown
 }
 
 func (aura *StatBuffAura) BuffsMatchingStat(statTypesToMatch []stats.Stat) bool {

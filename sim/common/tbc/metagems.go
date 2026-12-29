@@ -27,6 +27,10 @@ func init() {
 			ClassSpellsOnly: true,
 			ICD:             time.Second * 35,
 			Callback:        core.CallbackOnCastComplete,
+			// 32837 hears spells, not melee and ranged abilities.
+			ExtraCondition: func(_ *core.Simulation, spell *core.Spell, _ *core.SpellResult) bool {
+				return spell.DefenseType != core.DefenseTypeMelee && spell.DefenseType != core.DefenseTypeRanged
+			},
 			Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
 				procAura.Activate(sim)
 			},
@@ -42,13 +46,9 @@ func init() {
 	// core.NewItemEffect(25896, func(agent core.Agent) {})
 
 	// Bracing Earthstorm Diamond
-	// +26 Healing +9 Spell Damage and 2% Reduced Threat
+	// +26 Healing +9 Spell Damage (the gem's own stats) and 2% Reduced Threat
 	core.NewItemEffect(25897, func(agent core.Agent) {
 		character := agent.GetCharacter()
-		character.AddStats(stats.Stats{
-			stats.HealingPower: 26,
-			stats.SpellDamage:  9,
-		})
 		character.PseudoStats.ThreatMultiplier *= 0.98
 	})
 
@@ -57,11 +57,8 @@ func init() {
 	// core.NewItemEffect(25898, func(agent core.Agent) {})
 
 	// Brutal Earthstorm Diamond
-	// +3 Melee Damage & Chance to Stun Target
-	core.NewItemEffect(25899, func(agent core.Agent) {
-		character := agent.GetCharacter()
-		character.AddStat(stats.PhysicalDamage, 3)
-	})
+	// +3 Melee Damage (the gem's own stat) & Chance to Stun Target
+	core.NewItemEffect(25899, func(_ core.Agent) {})
 
 	// Insightful Earthstorm Diamond
 	// +12 Intellect & Chance to restore mana on spellcast

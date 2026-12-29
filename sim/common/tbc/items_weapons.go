@@ -255,6 +255,7 @@ func init() {
 				Flags:       core.SpellFlagPassiveSpell | core.SpellFlagProc, // 40293 lacks Not a Proc.
 
 				DamageMultiplier: 1,
+				ThreatMultiplier: 1,
 
 				ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 					spell.CalcAndDealDamage(sim, target, 20, spell.OutcomeAlwaysHit)
@@ -268,6 +269,7 @@ func init() {
 				MetricsActionID: core.ActionID{SpellID: 40293},
 				Duration:        time.Second * 6,
 				ProcMask:        core.ProcMaskMelee,
+				Outcome:         core.OutcomeLanded,
 				Callback:        core.CallbackOnSpellHitDealt,
 				Handler: func(sim *core.Simulation, _ *core.Spell, result *core.SpellResult) {
 					spell.Cast(sim, result.Target)

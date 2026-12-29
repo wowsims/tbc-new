@@ -223,9 +223,13 @@ func applyRaceEffects(agent Agent) {
 			RelatedSelfBuff: stoneFormAura.Aura,
 		})
 
+		// It raises armor alone and costs a global cooldown.
 		character.AddMajorCooldown(MajorCooldown{
 			Spell: spell,
-			Type:  CooldownTypeDPS,
+			Type:  CooldownTypeSurvival,
+			ShouldActivate: func(_ *Simulation, character *Character) bool {
+				return character.CurrentHealthPercent() < 0.4
+			},
 		})
 	case proto.Race_RaceGnome:
 		character.stats[stats.ArcaneResistance] += 10

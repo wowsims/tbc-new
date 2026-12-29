@@ -87,10 +87,11 @@ var ItemSetLightbringerBattlegear = core.NewItemSet(core.ItemSet{
 			manaMetrics := paladin.NewManaMetrics(core.ActionID{SpellID: 38428})
 
 			setBonusAura.AttachProcTrigger(core.ProcTrigger{
-				Name:       "Mana Regen Proc",
-				Callback:   core.CallbackOnSpellHitDealt,
-				ProcMask:   core.ProcMaskMelee,
-				ProcChance: 0.20,
+				Name:             "Mana Regen Proc",
+				Callback:         core.CallbackOnSpellHitDealt,
+				ProcMask:         core.ProcMaskMelee,
+				CanProcFromProcs: true, // 38427 carries the bit, so it hears Seal of Blood's hits.
+				ProcChance:       0.20,
 
 				Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 					paladin.AddMana(sim, 50, manaMetrics)
@@ -124,7 +125,7 @@ var ItemSetJusticarArmor = core.NewItemSet(core.ItemSet{
 		4: func(agent core.Agent, setBonusAura *core.Aura) {
 			setBonusAura.AttachSpellMod(core.SpellModConfig{
 				Kind:       core.SpellMod_BaseDamage_Flat,
-				FloatValue: 15,
+				FloatValue: 15 / HolyShieldRankMap.HighestRank().Direct.BonusCoefficient(), // A flat 15 (37185), which the spell's coefficient must not cut.
 				ClassMask:  SpellMaskHolyShieldProc,
 			}).ExposeToAPL(37185)
 		},

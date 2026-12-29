@@ -247,7 +247,7 @@ func init() {
 			Cast: core.CastConfig{
 				CD: core.Cooldown{
 					Timer:    warlock.NewTimer(),
-					Duration: time.Minute * 3,
+					Duration: time.Minute * 5,
 				},
 				SharedCD: core.Cooldown{
 					Timer:    warlock.GetOffensiveTrinketCD(),

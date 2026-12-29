@@ -205,7 +205,7 @@ const (
 	SpellFlagSwapped                                        // Indicates that this spell is not useable because it is from a currently swapped item
 	SpellFlagCastWhileIncapacitated                         // Allows the cast while the unit is incapacitated, e.g. Berserker Rage breaking a Fear.
 	SpellFlagChannelPushback                                // Damage taken while channeling cuts the channel short (EV-0002): SpellInterrupts.ChannelInterruptFlags 0x4000, set by hand on TBC's channels.
-	SpellFlagHitCountsAsDamage                              // Not a DBC attribute. A landed hit of this spell reaches listeners that require damage dealt, though it deals none: Execute's cast attack, which rolls the equip procs as its damage does (EV-0036).
+	SpellFlagHitCountsAsDamage                              // Not a DBC attribute. A landed hit of this spell reaches listeners that require damage dealt, though it deals none: Execute's cast attack, which rolls the equip procs as its damage does (EV-0036), and a Sunder Armor cast on its own.
 	SpellFlagTenthResistanceTicks                           // Its ticks roll their partial resist at a tenth of the target's resistance, the level part whole (EV-0041).
 
 	// Used to let agents categorize their spells.

@@ -419,6 +419,7 @@ var MapItemIdToPPM = map[int32]float64{
 	// 19019: 6,    // Thunderfury
 	21670: 10, // Badge of the Swarmguard
 	// 22559: 1,    // Mongoose
+	27901: 1,    // Blackout Truncheon. Logs of one rogue: 101 procs on about 4,130 main hand hits, 0.98 PPM
 	28579: 1,    // Romulo's Poison Vial
 	28429: 1,    // Lionheart Champion
 	28430: 1,    // Lionheart Executioner
@@ -428,7 +429,8 @@ var MapItemIdToPPM = map[int32]float64{
 	28573: 0.5,  // Despair
 	28774: 1.33, // Glaive of the Pit
 	28830: 1,    // Dragonspine Trophy 20s ICD
-	// 29301: 1, // Band of the Eternal Champion 60s ICD
+	// Band of the Eternal Champion 60s ICD. Logs: 3.2% a hit at 2.2 s weapon speed, 4.9% at 3.0 s, 0.95 PPM in all.
+	29301: 1,
 	29348: 1,   // The Bladefist
 	29693: 0.5, // Khorium Champion
 	29962: 1,   // Heartrazor

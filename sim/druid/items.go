@@ -35,6 +35,7 @@ func init() {
 		}).AttachProcTrigger(core.ProcTrigger{
 			ClassSpellMask: DruidSpellMangle,
 			Callback:       core.CallbackOnSpellHitDealt,
+			Outcome:        core.OutcomeLanded,
 			ProcChance:     0.85,
 			ICD:            time.Second * 10,
 			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
@@ -54,6 +55,7 @@ func init() {
 		}).AttachProcTrigger(core.ProcTrigger{
 			ClassSpellMask: DruidSpellMangle,
 			Callback:       core.CallbackOnSpellHitDealt,
+			Outcome:        core.OutcomeLanded,
 			ProcChance:     1.0,
 			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 				procAura.Activate(sim)
@@ -118,16 +120,18 @@ func init() {
 	// Idol of the Avenger
 	core.NewItemEffect(31025, func(agent core.Agent) {
 		// Increases the damage dealt by Wrath by 25.
-		character := agent.GetCharacter()
-		aura := core.MakePermanent(character.RegisterAura(core.Aura{
+		druid := agent.(DruidAgent).GetDruid()
+		aura := core.MakePermanent(druid.RegisterAura(core.Aura{
 			Label: "Increased Wrath Damage",
-		}).AttachSpellMod(core.SpellModConfig{
-			ClassMask:  DruidSpellWrath,
-			Kind:       core.SpellMod_BaseDamage_Flat,
-			FloatValue: 25.0,
+			OnGain: func(_ *core.Aura, _ *core.Simulation) {
+				druid.IdolWrathBonus += 25
+			},
+			OnExpire: func(_ *core.Aura, _ *core.Simulation) {
+				druid.IdolWrathBonus -= 25
+			},
 		}))
 
-		character.ItemSwap.RegisterProc(31025, aura)
+		druid.ItemSwap.RegisterProc(31025, aura)
 	})
 
 	// Staff of Natural Fury
@@ -215,7 +219,7 @@ func init() {
 	// when shapeshifting into Bear form the Druid gains 5 rage.
 	core.NewItemEffect(8345, func(agent core.Agent) {
 		druid := agent.(DruidAgent).GetDruid()
-		core.MakePermanent(druid.RegisterAura(core.Aura{
+		aura := core.MakePermanent(druid.RegisterAura(core.Aura{
 			Label:    "Wolfshead Helm",
 			ActionID: core.ActionID{SpellID: 17768},
 			OnGain: func(_ *core.Aura, _ *core.Simulation) {
@@ -227,6 +231,7 @@ func init() {
 				druid.WolfsheadRageBonus -= 5
 			},
 		}))
+		druid.ItemSwap.RegisterProc(8345, aura)
 	})
 
 	// Idol of Ursoc (27744): Increases the damage dealt by Lacerate by 8 per tick per stack.
@@ -258,6 +263,7 @@ func init() {
 		}).AttachProcTrigger(core.ProcTrigger{
 			ClassSpellMask: DruidSpellMangle | DruidSpellStarfire,
 			Callback:       core.CallbackOnSpellHitDealt,
+			Outcome:        core.OutcomeLanded,
 			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 				if spell.Matches(DruidSpellMangle) && sim.Proc(0.4, "Ashtongue Talisman of Equilibrium (Mangle)") {
 					ashtongueAuraMangle.Activate(sim)

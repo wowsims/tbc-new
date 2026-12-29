@@ -90,7 +90,9 @@ func init() {
 			ThreatMultiplier: 1,
 
 			ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-				spell.CalcAndDealAoeDamage(sim, 25, spell.OutcomeMagicHitAndCrit)
+				spell.CalcAndDealAoeDamageWithVariance(sim, spell.OutcomeMagicHitAndCrit, func(sim *core.Simulation, _ *core.Spell) float64 {
+					return sim.Roll(25, 35)
+				})
 			},
 		})
 

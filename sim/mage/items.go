@@ -13,15 +13,15 @@ var ItemSetAldorRegalia = core.NewItemSet(core.ItemSet{
 	Bonuses: map[int32]core.ApplySetBonus{
 		4: func(_ core.Agent, setBonusAura *core.Aura) {
 			setBonusAura.AttachSpellMod(core.SpellModConfig{
-				Kind:      core.SpellMod_CastTime_Flat,
+				Kind:      core.SpellMod_Cooldown_Flat,
 				TimeValue: time.Second * -24,
 				ClassMask: MageSpellPresenceOfMind,
 			}).AttachSpellMod(core.SpellModConfig{
-				Kind:      core.SpellMod_CastTime_Flat,
+				Kind:      core.SpellMod_Cooldown_Flat,
 				TimeValue: time.Second * -4,
 				ClassMask: MageSpellBlastWave,
 			}).AttachSpellMod(core.SpellModConfig{
-				Kind:      core.SpellMod_CastTime_Flat,
+				Kind:      core.SpellMod_Cooldown_Flat,
 				TimeValue: time.Second * -40,
 				ClassMask: MageSpellIceBlock,
 			})

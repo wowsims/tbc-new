@@ -54,7 +54,7 @@ func (war *Warrior) registerSunderArmor() {
 
 	war.RegisterSpell(getSunderArmorConfig(core.SpellConfig{
 		ActionID: actionId,
-		Flags:    core.SpellFlagMeleeMetrics | core.SpellFlagAPL,
+		Flags:    core.SpellFlagMeleeMetrics | core.SpellFlagAPL | core.SpellFlagHitCountsAsDamage, // In logs it rolls equip procs as a white hit does: 50 procs on 1,203, 43 expected.
 
 		RageCost: core.RageCostOptions{
 			Cost:   sunderArmorRank.Cost,

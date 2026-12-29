@@ -900,7 +900,7 @@ func RetributionAuraBuff(char *Character, isPlayer bool, impRetributionAuraRank 
 func ConcentrationAura(char *Character, isPlayer bool, impConcentrationAuraRank int32) *Aura {
 	actionID := ActionID{SpellID: 19746}.WithTag(TernaryInt32(isPlayer, 0, -1))
 
-	pushbackReduction := -0.3
+	pushbackReduction := -0.35
 	if impConcentrationAuraRank > 0 {
 		pushbackReduction -= 0.05 * float64(impConcentrationAuraRank)
 	}
@@ -1993,50 +1993,6 @@ func BloodlustAura(character *Character, actionTag int32) *Aura {
 	})
 	multiplyCastSpeedEffect(aura, 1.3)
 	return aura
-}
-
-var PainSuppressionAuraTag = "PainSuppression"
-
-const PainSuppressionDuration = time.Second * 8
-const PainSuppressionCD = time.Minute * 3
-
-func registerPainSuppressionCD(char *Character, numPainSuppressions int32) {
-	if numPainSuppressions == 0 {
-		return
-	}
-
-	psAura := PainSuppressionAura(char, -1)
-
-	registerExternalConsecutiveCDApproximation(
-		char,
-		externalConsecutiveCDApproximation{
-			ActionID:         ActionID{SpellID: 33206, Tag: -1},
-			AuraTag:          PainSuppressionAuraTag,
-			CooldownPriority: CooldownPriorityDefault,
-			RelatedSelfBuff:  psAura,
-			AuraDuration:     PainSuppressionDuration,
-			AuraCD:           PainSuppressionCD,
-			Type:             CooldownTypeSurvival,
-
-			ShouldActivate: func(sim *Simulation, character *Character) bool {
-				return true
-			},
-			AddAura: func(sim *Simulation, character *Character) {
-				psAura.Activate(sim)
-			},
-		},
-		numPainSuppressions)
-}
-
-func PainSuppressionAura(character *Character, actionTag int32) *Aura {
-	actionID := ActionID{SpellID: 33206, Tag: actionTag}
-
-	return character.GetOrRegisterAura(Aura{
-		Label:    "PainSuppression-" + actionID.String(),
-		Tag:      PainSuppressionAuraTag,
-		ActionID: actionID,
-		Duration: PainSuppressionDuration,
-	}).AttachMultiplicativePseudoStatBuff(&character.PseudoStats.DamageTakenMultiplier, 0.6)
 }
 
 var ManaTideTotemActionID = ActionID{SpellID: 16190}

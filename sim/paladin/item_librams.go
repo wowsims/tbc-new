@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/wowsims/tbc/sim/core"
+	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
@@ -82,16 +83,25 @@ func init() {
 					return
 				}
 
-				spell.RelatedSelfBuff.ApplyOnGain(func(_ *core.Aura, sim *core.Simulation) {
+				// On each cast: one that renews the seal counts for a libram swapped in since the last.
+				applyEffects := spell.ApplyEffects
+				spell.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+					applyEffects(sim, target, spell)
 					if paladin.Ranged().ID == config.ItemID {
 						aura.Activate(sim)
 					}
-				}).ApplyOnExpire(func(_ *core.Aura, sim *core.Simulation) {
+				}
+				spell.RelatedSelfBuff.ApplyOnExpire(func(_ *core.Aura, sim *core.Simulation) {
 					aura.Deactivate(sim)
 				})
 			})
 
-			paladin.ItemSwap.RegisterProc(config.ItemID, aura)
+			// Only the seal starts it, so a swap to the libram must not.
+			paladin.RegisterItemSwapCallback([]proto.ItemSlot{proto.ItemSlot_ItemSlotRanged}, func(sim *core.Simulation, _ proto.ItemSlot) {
+				if paladin.Ranged().ID != config.ItemID {
+					aura.Deactivate(sim)
+				}
+			})
 		})
 	})
 
@@ -227,15 +237,15 @@ func init() {
 	})
 
 	LibramMap{
-		// Judgement grants resilience for 6s.
+		// Judgement grants resilience for 6s. It reports no cast itself, so the judgement it releases stands in.
 		// https://www.wowhead.com/tbc/item=33936/gladiators-libram-of-fortitude
-		{ItemID: 33936, AuraID: 43839, TriggerID: 43850, StatValue: 26, Label: "Gladiator's Libram of Fortitude", SpellMask: SpellMaskJudgement},
+		{ItemID: 33936, AuraID: 43839, TriggerID: 43850, StatValue: 26, Label: "Gladiator's Libram of Fortitude", SpellMask: SpellMaskAllJudgements},
 		// https://www.wowhead.com/tbc/item=33937/merciless-gladiators-libram-of-fortitude
-		{ItemID: 33937, AuraID: 43848, TriggerID: 43851, StatValue: 31, Label: "Merciless Gladiator's Libram of Fortitude", SpellMask: SpellMaskJudgement},
+		{ItemID: 33937, AuraID: 43848, TriggerID: 43851, StatValue: 31, Label: "Merciless Gladiator's Libram of Fortitude", SpellMask: SpellMaskAllJudgements},
 		// https://www.wowhead.com/tbc/item=33938/vengeful-gladiators-libram-of-fortitude
-		{ItemID: 33938, AuraID: 43849, TriggerID: 43852, StatValue: 34, Label: "Vengeful Gladiator's Libram of Fortitude", SpellMask: SpellMaskJudgement},
+		{ItemID: 33938, AuraID: 43849, TriggerID: 43852, StatValue: 34, Label: "Vengeful Gladiator's Libram of Fortitude", SpellMask: SpellMaskAllJudgements},
 		// https://www.wowhead.com/tbc/item=35039/brutal-gladiators-libram-of-fortitude
-		{ItemID: 35039, AuraID: 46089, TriggerID: 46091, StatValue: 39, Label: "Brutal Gladiator's Libram of Fortitude", SpellMask: SpellMaskJudgement},
+		{ItemID: 35039, AuraID: 46089, TriggerID: 46091, StatValue: 39, Label: "Brutal Gladiator's Libram of Fortitude", SpellMask: SpellMaskAllJudgements},
 
 		// Holy Shield grants resilience for 6s.
 		// https://www.wowhead.com/tbc/item=33948/gladiators-libram-of-vengeance

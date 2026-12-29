@@ -123,6 +123,7 @@ var ItemSetWarbringerArmor = core.NewItemSet(core.ItemSet{
 					TriggerImmediately: true,
 					Callback:           core.CallbackOnSpellHitTaken,
 					Outcome:            core.OutcomeParry,
+					ProcChance:         0.25,
 					Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 						shield.Activate(sim)
 					},
@@ -132,7 +133,11 @@ var ItemSetWarbringerArmor = core.NewItemSet(core.ItemSet{
 		4: func(agent core.Agent, setBonusAura *core.Aura) {
 			warrior := agent.(WarriorAgent).GetWarrior()
 
-			revengeMod := warrior.AddDynamicMod(core.SpellModConfig{
+			revengeAura := warrior.RegisterAura(core.Aura{
+				Label:    "Warbringer Armor - Revenge",
+				ActionID: core.ActionID{SpellID: 37517},
+				Duration: time.Second * 15,
+			}).AttachSpellMod(core.SpellModConfig{
 				ClassMask:  SpellMaskDirectDamageSpells,
 				Kind:       core.SpellMod_DamageDone_Flat,
 				FloatValue: 0.1,
@@ -146,18 +151,14 @@ var ItemSetWarbringerArmor = core.NewItemSet(core.ItemSet{
 					Callback:           core.CallbackOnSpellHitDealt,
 					Outcome:            core.OutcomeLanded,
 					Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-						if spell.Matches(SpellMaskRevenge) && !revengeMod.IsActive {
-							revengeMod.Activate()
+						if spell.Matches(SpellMaskRevenge) {
+							revengeAura.Activate(sim)
 						} else {
-							revengeMod.Deactivate()
+							revengeAura.Deactivate(sim)
 						}
 					},
 				}).
-				ExposeToAPL(38407)
-
-			warrior.RegisterResetEffect(func(sim *core.Simulation) {
-				revengeMod.Deactivate()
-			})
+				ExposeToAPL(37516)
 		},
 	},
 })
@@ -234,7 +235,7 @@ var ItemSetDestroyerArmor = core.NewItemSet(core.ItemSet{
 					Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 						if spell.Matches(SpellMaskShieldBlock) {
 							aura.Activate(sim)
-						} else if result != nil && result.Target == &warrior.Unit && result.Damage > 0 {
+						} else if result != nil && spell.ProcMask.Matches(core.ProcMaskMelee) && result.Landed() {
 							aura.Deactivate(sim)
 						}
 					},

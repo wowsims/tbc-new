@@ -503,8 +503,8 @@ dps_results: {
 dps_results: {
  key: "TestAffliction-AllItems-EyeoftheDead-23047"
  value: {
-  dps: 1922.78856
-  tps: 1132.11307
+  dps: 1888.85247
+  tps: 1110.70214
  }
 }
 dps_results: {
@@ -903,7 +903,7 @@ dps_results: {
  key: "TestAffliction-AllItems-PrismofInnerCalm-30621"
  value: {
   dps: 1856.19053
-  tps: 1090.99095
+  tps: 1012.10095
  }
 }
 dps_results: {
@@ -1007,8 +1007,8 @@ dps_results: {
 dps_results: {
  key: "TestAffliction-AllItems-ShiftingNaaruSliver-34429"
  value: {
-  dps: 1936.22093
-  tps: 1143.19058
+  dps: 1936.17983
+  tps: 1142.6872
  }
 }
 dps_results: {
@@ -1121,7 +1121,7 @@ dps_results: {
  key: "TestAffliction-AllItems-TheLightningCapacitor-28785"
  value: {
   dps: 1895.87738
-  tps: 1099.76329
+  tps: 1119.07448
  }
 }
 dps_results: {

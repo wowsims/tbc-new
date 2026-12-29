@@ -215,6 +215,7 @@ func factory_StatBonusEffect(config ProcStatBonusEffect, extraSpell func(agent c
 			// would hide the generated ones from those APLs.
 			if proc.IcdMs != 0 {
 				procAura.Icd = triggerAura.Icd
+				procAura.Aura.Icd = triggerAura.Icd
 			}
 
 			source.registerProc(character, triggerAura, eligibleSlots)
@@ -291,7 +292,14 @@ func buildProcAura(character *core.Character, config ProcStatBonusEffect, effect
 		}), nil
 	}
 
-	return character.NewTemporaryStatsAura(label, action, stats.FromProtoMap(effect.GetScalingOptions()[int32(0)].GetStats()), duration), nil
+	bonus := stats.FromProtoMap(effect.GetScalingOptions()[int32(0)].GetStats())
+
+	// Two items can give the same buff (Dragonmaw and Dragonstrike), and it does not stack with itself.
+	if aura := character.GetAuraByID(action); aura != nil {
+		return &core.StatBuffAura{Aura: aura, BuffedStatTypes: bonus.GetBuffedStatTypes()}, nil
+	}
+
+	return character.NewTemporaryStatsAura(label, action, bonus, duration), nil
 }
 
 func procDPM(character *core.Character, config ProcStatBonusEffect, source effectSource, proc *proto.ProcEffect) *core.DynamicProcManager {
