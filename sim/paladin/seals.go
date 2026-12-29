@@ -635,8 +635,8 @@ func (paladin *Paladin) registerSealOfTheCrusader(seal seal) {
 		AttachMultiplyMeleeSpeed(1.4).
 		AttachSpellMod(core.SpellModConfig{
 			ProcMask:   core.ProcMaskMeleeMHAuto,
-			Kind:       core.SpellMod_DamageDone_Flat,
-			FloatValue: -0.4,
+			Kind:       core.SpellMod_DamageDone_Pct,
+			FloatValue: 1/1.4 - 1, // The text only says less damage. Two samples of logs give 0.71 and 0.76 of a normal swing, +- 0.02 each.
 		}).
 		AttachStatBuff(stats.AttackPower, seal.proc.value)
 
