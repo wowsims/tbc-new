@@ -1868,12 +1868,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		28311, // Revenger
-		[
-			"Steals 125 life from target enemy.", // 34107 - https://www.wowhead.com/tbc/spell=34107
-		]
-	],
-	[
 		28355, // Gladiator's Idol of Tenacity
 		[
 			"Increases the final healing value of your Lifebloom by 87.", // 42367 - https://www.wowhead.com/tbc/spell=42367
@@ -1991,12 +1985,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		28767, // The Decapitator
 		[
 			"Hurls your axe in an attempt to decapitate your target causing 567 damage.", // 37208 - https://www.wowhead.com/tbc/spell=37208
-		]
-	],
-	[
-		28774, // Glaive of the Pit
-		[
-			"Steals 315 life from target enemy.", // 34696 - https://www.wowhead.com/tbc/spell=34696
 		]
 	],
 	[

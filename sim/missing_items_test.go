@@ -124,3 +124,48 @@ func TestKhoriumChampion(t *testing.T) {
 	}
 	t.Error("no proc heals")
 }
+
+// Revenger and Glaive of the Pit steal life from the target. The leech can be resisted, never crits and makes threat.
+func TestDrainLifeWeapons(t *testing.T) {
+	for _, tc := range []struct {
+		itemID, spellID    int32
+		minProcs, maxProcs int32 // Of 5,000 hits.
+		minDmg, maxDmg     float64
+		coefficient        float64
+	}{
+		{28311, 34107, 70, 185, 105, 125, 1},
+		{28774, 34696, 310, 515, 285, 315, 0},
+	} {
+		sim, character := newGearFight(warriorPlayer(), slotItems{mainHandSlot: {Id: tc.itemID}}, nil)
+		character.AutoAttacks.CancelAutoSwing(sim)
+		character.RemoveHealth(sim, character.CurrentHealth()-1)
+		leech := character.GetSpell(core.ActionID{SpellID: tc.spellID})
+		leech.BonusCritPercent = 100
+		if leech.BonusCoefficient != tc.coefficient {
+			t.Errorf("spell %d has the coefficient %.1f, want %.1f", tc.spellID, leech.BonusCoefficient, tc.coefficient)
+		}
+		metrics := &leech.SpellMetrics[character.CurrentTarget.UnitIndex]
+		hit := landedHit
+		hit.Target = character.CurrentTarget
+		for range 5000 {
+			before, damage := character.CurrentHealth(), metrics.TotalDamage
+			character.OnSpellHitDealt(sim, character.AutoAttacks.MHAuto(), &hit)
+			if healed, dealt := character.CurrentHealth()-before, metrics.TotalDamage-damage; math.Abs(healed-dealt) > 0.01 {
+				t.Fatalf("spell %d heals %.1f for %.1f damage", tc.spellID, healed, dealt)
+			}
+			character.RemoveHealth(sim, character.CurrentHealth()-1)
+		}
+		if metrics.Casts < tc.minProcs || metrics.Casts > tc.maxProcs {
+			t.Errorf("spell %d: %d procs on 5,000 hits, want %d to %d", tc.spellID, metrics.Casts, tc.minProcs, tc.maxProcs)
+		}
+		if metrics.Misses == 0 || metrics.Crits > 0 {
+			t.Errorf("spell %d: %d resists and %d critical hits", tc.spellID, metrics.Misses, metrics.Crits)
+		}
+		if average := metrics.TotalDamage / float64(metrics.Casts-metrics.Misses); average < tc.minDmg*0.85 || average > tc.maxDmg*1.05 {
+			t.Errorf("spell %d deals %.0f on average", tc.spellID, average)
+		}
+		if metrics.TotalThreat <= 0 {
+			t.Errorf("spell %d makes no threat", tc.spellID)
+		}
+	}
+}

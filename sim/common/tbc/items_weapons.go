@@ -297,6 +297,41 @@ func init() {
 		},
 	})
 
+	// Leeches can be resisted and never crit: none of these two weapons' 79 in the logs did, nor of 232 Death Coils, a
+	// leech too. The coefficients are those of the game files.
+	newDrainLifeWeaponEffect := func(itemID int32, itemName string, ppm float64, spellID int32, minDmg float64, maxDmg float64, coefficient float64) {
+		itemhelpers.CreateWeaponProcSpell(itemhelpers.WeaponProcSpell{
+			ItemID: itemID,
+			Name:   itemName,
+			PPM:    ppm,
+			Spell: func(character *core.Character) *core.Spell {
+				actionID := core.ActionID{SpellID: spellID}
+				healthMetrics := character.NewHealthMetrics(actionID)
+
+				return character.GetOrRegisterSpell(core.SpellConfig{
+					ActionID:    actionID,
+					SpellSchool: core.SpellSchoolShadow,
+					DefenseType: core.DefenseTypeMagic,
+					ProcMask:    core.ProcMaskEmpty,
+
+					DamageMultiplier: 1,
+					ThreatMultiplier: 1,
+					BonusCoefficient: coefficient,
+
+					ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+						result := spell.CalcAndDealDamage(sim, target, sim.Roll(minDmg, maxDmg), spell.OutcomeMagicHit)
+						character.GainHealth(sim, result.Damage, healthMetrics)
+					},
+				})
+			},
+		})
+	}
+
+	// Logs of one warrior: 63 procs on about 2,670 hits of its hand, 0.94 PPM.
+	newDrainLifeWeaponEffect(28311, "Revenger", 1, 34107, 105, 125, 1)
+	// Logs of one paladin: 28 procs on 309 hits against bosses, 1.47 PPM, and about 1.2 PPM over all of its hits.
+	newDrainLifeWeaponEffect(28774, "Glaive of the Pit", 1.33, 34696, 285, 315, 0)
+
 	// Warglaives of Azzinoth
 	core.NewItemSet(core.ItemSet{
 		Name:  "The Twin Blades of Azzinoth",
