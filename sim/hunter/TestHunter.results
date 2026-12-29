@@ -167,8 +167,8 @@ dps_results: {
 dps_results: {
  key: "TestHunter-AllItems-BandoftheEternalChampion-29301"
  value: {
-  dps: 3476.20356
-  tps: 1727.09634
+  dps: 3475.72632
+  tps: 1726.95331
   dtps: 8.0473
  }
 }

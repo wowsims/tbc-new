@@ -175,9 +175,9 @@ dps_results: {
 dps_results: {
  key: "TestProtectionWarrior-AllItems-BandoftheEternalChampion-29301"
  value: {
-  dps: 798.94216
-  tps: 1470.9449
-  dtps: 1311.41056
+  dps: 797.51564
+  tps: 1468.90072
+  dtps: 1311.34374
  }
 }
 dps_results: {

@@ -151,8 +151,8 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-AllItems-BandoftheEternalChampion-29301"
  value: {
-  dps: 1887.87252
-  tps: 953.18768
+  dps: 1887.6791
+  tps: 953.0929
   dtps: 7.77813
  }
 }

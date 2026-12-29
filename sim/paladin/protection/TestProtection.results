@@ -167,8 +167,8 @@ dps_results: {
 dps_results: {
  key: "TestProtection-AllItems-BandoftheEternalChampion-29301"
  value: {
-  dps: 931.94514
-  tps: 1671.53811
+  dps: 930.78593
+  tps: 1670.3789
   dtps: 1258.10453
  }
 }

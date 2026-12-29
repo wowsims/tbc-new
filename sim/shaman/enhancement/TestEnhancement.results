@@ -153,8 +153,8 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-BandoftheEternalChampion-29301"
  value: {
-  dps: 1901.82021
-  tps: 910.28115
+  dps: 1900.84463
+  tps: 909.83634
  }
 }
 dps_results: {

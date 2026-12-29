@@ -146,8 +146,8 @@ dps_results: {
 dps_results: {
  key: "TestRogue-AllItems-BandoftheEternalChampion-29301"
  value: {
-  dps: 1844.02052
-  tps: 916.4782
+  dps: 1844.96322
+  tps: 916.94672
  }
 }
 dps_results: {
