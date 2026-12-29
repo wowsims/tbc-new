@@ -100,6 +100,16 @@ func TestShamanSetsInTheSwapSet(t *testing.T) {
 		shield.Deactivate(sim)
 		return core.TernaryFloat64(gain > 204+50, 1, 0) // 204 mana without the set, 56 more with it.
 	})
+	checkSwappedSet(t, "Tidefury Raiment, 4 pieces, mana per 5 seconds", shamanPlayer(), setPieces(28349, 27802, 28231, 27510, 0), 3, func(sim *core.Simulation, character *core.Character) float64 {
+		shield := character.GetAuraByID(core.ActionID{SpellID: 33736})
+		waterShield := character.GetSpell(core.ActionID{SpellID: 33736})
+		waterShield.ApplyEffects(sim, &character.Unit, waterShield) // Renews the one from before the swap.
+		with := character.GetStat(stats.MP5)
+		shield.Deactivate(sim)
+		gain := with - character.GetStat(stats.MP5)
+		waterShield.ApplyEffects(sim, &character.Unit, waterShield)
+		return gain
+	})
 	player = shamanPlayer()
 	player.TalentsString = ""
 	checkSwappedSet(t, "Tidefury Raiment, 2 pieces", player, setPieces(28349, 27802, 0, 0, 0), 0.13, func(sim *core.Simulation, character *core.Character) float64 {

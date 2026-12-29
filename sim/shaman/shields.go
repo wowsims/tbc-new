@@ -41,6 +41,12 @@ func (shaman *Shaman) registerWaterShieldSpell() {
 	actionID := core.ActionID{SpellID: waterShieldRank.SpellID}
 	waterShieldManaMetrics := shaman.NewManaMetrics(actionID)
 
+	// Tidefury Raiment, 4 pieces (37209): Water Shield grants 3 more mana per 5 sec.
+	tidefuryMP5Aura := shaman.RegisterAura(core.Aura{
+		Label:    "Improved Water Shield",
+		Duration: core.NeverExpires,
+	}).AttachStatBuff(stats.MP5, 3)
+
 	shaman.WaterShieldAura = shaman.RegisterAura(core.Aura{
 		Label:     "Water Shield",
 		ActionID:  actionID,
@@ -55,7 +61,13 @@ func (shaman *Shaman) registerWaterShieldSpell() {
 			shaman.WaterShieldAura.RemoveStack(sim)
 			shaman.AddMana(sim, waterShieldRank.Direct.Damage(sim)+core.TernaryFloat64(shaman.Tidefury4P.IsActive(), 56, 0), waterShieldManaMetrics)
 		},
-	}).AttachStatBuff(stats.MP5, mp5)
+	}).AttachStatBuff(stats.MP5, mp5).ApplyOnGain(func(_ *core.Aura, sim *core.Simulation) {
+		if shaman.Tidefury4P.IsActive() {
+			tidefuryMP5Aura.Activate(sim)
+		}
+	}).ApplyOnExpire(func(_ *core.Aura, sim *core.Simulation) {
+		tidefuryMP5Aura.Deactivate(sim)
+	})
 
 	shaman.RegisterSpell(core.SpellConfig{
 		ActionID:    actionID,
@@ -69,6 +81,7 @@ func (shaman *Shaman) registerWaterShieldSpell() {
 		},
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			shaman.LightningShieldAura.Deactivate(sim)
+			shaman.WaterShieldAura.Deactivate(sim) // A renewed shield asks for the set again.
 			shaman.WaterShieldAura.Activate(sim)
 			shaman.WaterShieldAura.SetStacks(sim, 3)
 		},
