@@ -277,6 +277,14 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestDpsWarrior-AllItems-BlackoutTruncheon-27901"
+ value: {
+  dps: 2056.99343
+  tps: 1085.75114
+  dtps: 5.1816
+ }
+}
+dps_results: {
  key: "TestDpsWarrior-AllItems-Bladefist'sBreadth-28041"
  value: {
   dps: 2014.42332

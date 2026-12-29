@@ -285,6 +285,14 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestProtection-AllItems-BlackoutTruncheon-27901"
+ value: {
+  dps: 917.49043
+  tps: 1653.46536
+  dtps: 1234.21191
+ }
+}
+dps_results: {
  key: "TestProtection-AllItems-Bladefist'sBreadth-28041"
  value: {
   dps: 882.98051

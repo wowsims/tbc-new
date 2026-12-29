@@ -359,6 +359,15 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestFeralCat-AllItems-BlackoutTruncheon-27901"
+ value: {
+  dps: 2440.0688
+  tps: 1242.70579
+  dtps: 7.334
+  hps: 69.31369
+ }
+}
+dps_results: {
  key: "TestFeralCat-AllItems-Bladefist'sBreadth-28041"
  value: {
   dps: 2419.88997

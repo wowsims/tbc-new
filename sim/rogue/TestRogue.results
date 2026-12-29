@@ -249,6 +249,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestRogue-AllItems-BlackoutTruncheon-27901"
+ value: {
+  dps: 1817.23439
+  tps: 903.16549
+ }
+}
+dps_results: {
  key: "TestRogue-AllItems-Bladefist'sBreadth-28041"
  value: {
   dps: 1791.07232

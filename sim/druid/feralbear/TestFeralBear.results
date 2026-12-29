@@ -359,6 +359,15 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestFeralBear-AllItems-BlackoutTruncheon-27901"
+ value: {
+  dps: 1029.77096
+  tps: 1812.94717
+  dtps: 1148.52236
+  hps: 112.38905
+ }
+}
+dps_results: {
  key: "TestFeralBear-AllItems-Bladefist'sBreadth-28041"
  value: {
   dps: 1047.07295

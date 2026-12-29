@@ -263,6 +263,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestShadowPriest-AllItems-BlackoutTruncheon-27901"
+ value: {
+  dps: 1745.81132
+  tps: 900.69225
+ }
+}
+dps_results: {
  key: "TestShadowPriest-AllItems-Bladefist'sBreadth-28041"
  value: {
   dps: 1690.08787
