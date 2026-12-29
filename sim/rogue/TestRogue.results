@@ -931,7 +931,7 @@ dps_results: {
  key: "TestRogue-AllItems-PrismofInnerCalm-30621"
  value: {
   dps: 1765.32481
-  tps: 877.36643
+  tps: 823.02777
  }
 }
 dps_results: {
@@ -972,8 +972,8 @@ dps_results: {
 dps_results: {
  key: "TestRogue-AllItems-Romulo'sPoisonVial-28579"
  value: {
-  dps: 1783.74283
-  tps: 886.52019
+  dps: 1785.29704
+  tps: 887.29263
  }
 }
 dps_results: {

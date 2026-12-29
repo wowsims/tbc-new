@@ -559,8 +559,8 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-EyeoftheDead-23047"
  value: {
-  dps: 1890.02093
-  tps: 892.47886
+  dps: 1886.65159
+  tps: 890.59517
  }
 }
 dps_results: {
@@ -959,7 +959,7 @@ dps_results: {
  key: "TestEnhancement-AllItems-PrismofInnerCalm-30621"
  value: {
   dps: 1855.07791
-  tps: 887.09191
+  tps: 808.5558
  }
 }
 dps_results: {
@@ -1000,8 +1000,8 @@ dps_results: {
 dps_results: {
  key: "TestEnhancement-AllItems-Romulo'sPoisonVial-28579"
  value: {
-  dps: 1887.57908
-  tps: 905.37312
+  dps: 1889.89186
+  tps: 907.30442
  }
 }
 dps_results: {
@@ -1226,7 +1226,7 @@ dps_results: {
  key: "TestEnhancement-AllItems-TheLightningCapacitor-28785"
  value: {
   dps: 1855.27494
-  tps: 883.94549
+  tps: 887.31032
  }
 }
 dps_results: {

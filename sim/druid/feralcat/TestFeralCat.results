@@ -1388,7 +1388,7 @@ dps_results: {
  key: "TestFeralCat-AllItems-PrismofInnerCalm-30621"
  value: {
   dps: 2393.16033
-  tps: 1219.39109
+  tps: 1159.99959
   dtps: 9.67974
   hps: 69.31369
  }
@@ -1441,9 +1441,9 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-AllItems-Romulo'sPoisonVial-28579"
  value: {
-  dps: 2400.30822
-  tps: 1222.94359
-  dtps: 9.74324
+  dps: 2400.64457
+  tps: 1223.11076
+  dtps: 9.44713
   hps: 69.31369
  }
 }

@@ -263,8 +263,8 @@ dps_results: {
 dps_results: {
  key: "TestHunter-AllItems-Beast-tamer'sShoulders-30892"
  value: {
-  dps: 3455.50851
-  tps: 1680.41155
+  dps: 3442.59784
+  tps: 1676.45594
   dtps: 10.53006
  }
 }
@@ -631,9 +631,9 @@ dps_results: {
 dps_results: {
  key: "TestHunter-AllItems-EnchantWeapon-Mongoose-2673"
  value: {
-  dps: 3465.22261
-  tps: 1729.63684
-  dtps: 10.59571
+  dps: 3460.53643
+  tps: 1725.91095
+  dtps: 10.65704
  }
 }
 dps_results: {
@@ -1216,7 +1216,7 @@ dps_results: {
  key: "TestHunter-AllItems-PrismofInnerCalm-30621"
  value: {
   dps: 3341.43221
-  tps: 1639.57985
+  tps: 1579.58402
   dtps: 11.13548
  }
 }
@@ -1263,9 +1263,9 @@ dps_results: {
 dps_results: {
  key: "TestHunter-AllItems-Romulo'sPoisonVial-28579"
  value: {
-  dps: 3360.50326
-  tps: 1652.85765
-  dtps: 10.78861
+  dps: 3360.96259
+  tps: 1653.87075
+  dtps: 11.02972
  }
 }
 dps_results: {

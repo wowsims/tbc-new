@@ -1224,7 +1224,7 @@ dps_results: {
  key: "TestProtectionWarrior-AllItems-PrismofInnerCalm-30621"
  value: {
   dps: 756.19304
-  tps: 1399.6951
+  tps: 1342.2572
   dtps: 1323.54888
  }
 }
@@ -1271,8 +1271,8 @@ dps_results: {
 dps_results: {
  key: "TestProtectionWarrior-AllItems-Romulo'sPoisonVial-28579"
  value: {
-  dps: 783.13707
-  tps: 1446.41128
+  dps: 783.81291
+  tps: 1447.44188
   dtps: 1316.16115
  }
 }

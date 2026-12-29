@@ -632,8 +632,8 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-AllItems-EyeoftheDead-23047"
  value: {
-  dps: 1804.6782
-  tps: 911.91389
+  dps: 1805.08004
+  tps: 912.11079
   dtps: 9.96808
  }
 }
@@ -1233,7 +1233,7 @@ dps_results: {
  key: "TestRetribution-AllItems-PrismofInnerCalm-30621"
  value: {
   dps: 1794.24291
-  tps: 906.8006
+  tps: 856.63393
   dtps: 9.96808
  }
 }
@@ -1272,9 +1272,9 @@ dps_results: {
 dps_results: {
  key: "TestRetribution-AllItems-Romulo'sPoisonVial-28579"
  value: {
-  dps: 1803.28809
-  tps: 911.10654
-  dtps: 9.82642
+  dps: 1804.65654
+  tps: 911.68813
+  dtps: 9.65327
  }
 }
 dps_results: {

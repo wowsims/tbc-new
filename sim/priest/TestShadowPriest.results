@@ -503,8 +503,8 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-AllItems-EyeoftheDead-23047"
  value: {
-  dps: 1744.25385
-  tps: 900.03598
+  dps: 1717.27747
+  tps: 886.36231
  }
 }
 dps_results: {
@@ -875,7 +875,7 @@ dps_results: {
  key: "TestShadowPriest-AllItems-PrismofInnerCalm-30621"
  value: {
   dps: 1690.08787
-  tps: 872.78785
+  tps: 827.05452
  }
 }
 dps_results: {
@@ -1093,7 +1093,7 @@ dps_results: {
  key: "TestShadowPriest-AllItems-TheLightningCapacitor-28785"
  value: {
   dps: 1706.99865
-  tps: 873.16811
+  tps: 883.8077
  }
 }
 dps_results: {

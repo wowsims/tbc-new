@@ -680,8 +680,8 @@ dps_results: {
 dps_results: {
  key: "TestProtection-AllItems-EyeoftheDead-23047"
  value: {
-  dps: 903.18051
-  tps: 1625.8299
+  dps: 885.23311
+  tps: 1591.36739
   dtps: 1227.25481
  }
 }
@@ -953,8 +953,8 @@ dps_results: {
 dps_results: {
  key: "TestProtection-AllItems-JusticarArmor"
  value: {
-  dps: 907.18119
-  tps: 1635.33861
+  dps: 910.78094
+  tps: 1644.57199
   dtps: 1300.55087
  }
 }
@@ -1298,7 +1298,7 @@ dps_results: {
  key: "TestProtection-AllItems-PrismofInnerCalm-30621"
  value: {
   dps: 872.45284
-  tps: 1566.82193
+  tps: 1527.64138
   dtps: 1227.25481
  }
 }
@@ -1345,8 +1345,8 @@ dps_results: {
 dps_results: {
  key: "TestProtection-AllItems-Romulo'sPoisonVial-28579"
  value: {
-  dps: 893.66933
-  tps: 1596.41468
+  dps: 893.49039
+  tps: 1595.51074
   dtps: 1244.19616
  }
 }
@@ -1571,7 +1571,7 @@ dps_results: {
  key: "TestProtection-AllItems-TheLightningCapacitor-28785"
  value: {
   dps: 877.39689
-  tps: 1569.13726
+  tps: 1572.80308
   dtps: 1227.25481
  }
 }

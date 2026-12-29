@@ -531,8 +531,8 @@ dps_results: {
 dps_results: {
  key: "TestBalance-AllItems-EyeoftheDead-23047"
  value: {
-  dps: 1465.44292
-  tps: 986.32565
+  dps: 1438.82325
+  tps: 967.69189
  }
 }
 dps_results: {
@@ -1064,7 +1064,7 @@ dps_results: {
  key: "TestBalance-AllItems-PrismofInnerCalm-30621"
  value: {
   dps: 1408.99135
-  tps: 946.86845
+  tps: 858.59067
  }
 }
 dps_results: {
@@ -1303,7 +1303,7 @@ dps_results: {
  key: "TestBalance-AllItems-TheLightningCapacitor-28785"
  value: {
   dps: 1435.6159
-  tps: 944.34216
+  tps: 965.59813
  }
 }
 dps_results: {
