@@ -130,16 +130,17 @@ func TestClearcastingCoversEveryDamageSpell(t *testing.T) {
 	sim, mage := newTestMage(talent(6, "5") + "-0000000100000010000001-" + talent(9, "1"))
 	paid := 0
 	for _, spell := range mage.Spellbook {
-		if !spell.ProcMask.Matches(core.ProcMaskSpellDamage) || spell.Matches(MageSpellArcaneMissilesCast) {
-			continue // The missiles hit, not the channel.
+		if !spell.ProcMask.Matches(core.ProcMaskSpellDamage) {
+			continue
 		}
 		mage.ClearCasting.Deactivate(sim)
 		sim.CurrentTime += time.Second // The proc's cooldown.
 		for range 1000 {
 			mage.OnSpellHitDealt(sim, spell, &core.SpellResult{Target: mage.CurrentTarget, Outcome: core.OutcomeHit, Damage: 1})
 		}
-		if !mage.ClearCasting.IsActive() {
-			t.Errorf("1000 hits of %s gave no Clearcasting", spell.ActionID)
+		// The start of Arcane Missiles rolls for the whole channel.
+		if got, want := mage.ClearCasting.IsActive(), !spell.Matches(MageSpellArcaneMissilesTick); got != want {
+			t.Errorf("1000 hits of %s gave Clearcasting: %v, want %v", spell.ActionID, got, want)
 		}
 	}
 	for _, spell := range mage.Spellbook {
