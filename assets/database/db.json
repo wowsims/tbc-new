@@ -11569,6 +11569,7 @@
 {"id":28594,"name":"Winter's Chill","icon":"spell_frost_chillingblast","rank":4},
 {"id":28595,"name":"Winter's Chill","icon":"spell_frost_chillingblast","rank":5},
 {"id":28730,"name":"Arcane Torrent","icon":"spell_shadow_teleport","hasBuff":true},
+{"id":28734,"name":"Mana Tap","icon":"spell_arcane_manatap","hasBuff":true},
 {"id":28878,"name":"Inspiring Presence","icon":"inv_staff_23","hasBuff":true},
 {"id":28880,"name":"Gift of the Naaru","icon":"spell_holy_holyprotection","hasBuff":true},
 {"id":28996,"name":"Elemental Warding","icon":"spell_nature_spiritarmor","rank":1},
