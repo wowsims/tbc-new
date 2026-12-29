@@ -787,10 +787,8 @@ func (paladin *Paladin) registerSealOfVengeance() {
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
 		BonusCoefficient: 0.429,
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return target.GetActiveAuraWithTag(holyVengeanceTag) != nil
-		},
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			// Without Holy Vengeance on the target it still lands, for its spell power share alone.
 			damage := 120 * float64(target.GetActiveAuraWithTag(holyVengeanceTag).GetStacks())
 			result := spell.CalcDamage(sim, target, damage, spell.OutcomeMagicHitAndCrit)
 			action := core.NewDelayedAction(core.DelayedActionOptions{
