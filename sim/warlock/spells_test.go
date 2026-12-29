@@ -11,6 +11,10 @@ import (
 )
 
 func newTestWarlock(talents string, summon proto.WarlockOptions_Summon) (*core.Simulation, *Warlock) {
+	return newTestWarlockAgainst(talents, summon, core.NewDefaultTarget())
+}
+
+func newTestWarlockAgainst(talents string, summon proto.WarlockOptions_Summon, targets ...*proto.Target) (*core.Simulation, *Warlock) {
 	sim := core.NewSim(&proto.RaidSimRequest{
 		Raid: core.SinglePlayerRaidProto(&proto.Player{
 			Class:         proto.Class_ClassWarlock,
@@ -22,7 +26,7 @@ func newTestWarlock(talents string, summon proto.WarlockOptions_Summon) (*core.S
 			}},
 			Rotation: &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
 		}, nil, nil, nil),
-		Encounter:  &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.NewDefaultTarget()}},
+		Encounter:  &proto.Encounter{Duration: 60, Targets: targets},
 		SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 101},
 	}, simsignals.CreateSignals())
 	sim.Reset()
@@ -136,5 +140,229 @@ func TestDemonicFrenzyStacks(t *testing.T) {
 	stepTo(sim.CurrentTime + 11*time.Second)
 	if got := pet.GetStat(stats.AttackPower); frenzy.IsActive() || got != base {
 		t.Errorf("active %v with %0.0f attack power 11 sec after the last hit, want %0.0f", frenzy.IsActive(), got, base)
+	}
+}
+
+// Siphon Life is the 14th Affliction talent.
+func TestSiphonLifeNeedsItsTalentAndMana(t *testing.T) {
+	if _, warlock := newTestWarlock("", proto.WarlockOptions_NoSummon); warlock.SiphonLife != nil {
+		t.Error("a warlock without the talent has Siphon Life")
+	}
+	sim, warlock := newTestWarlock("00000000000001", proto.WarlockOptions_NoSummon)
+	before := warlock.CurrentMana()
+	if !warlock.SiphonLife.Cast(sim, warlock.CurrentTarget) {
+		t.Fatal("Siphon Life was not cast")
+	}
+	if got, want := before-warlock.CurrentMana(), float64(siphonLifeRank.Cost); got != want {
+		t.Errorf("Siphon Life cost %v mana, want %v", got, want)
+	}
+}
+
+// Amplify Curse (18288) has no global cooldown, so the curse can follow at once.
+func TestAmplifyCurseIsOffTheGlobalCooldown(t *testing.T) {
+	// Amplify Curse is the 9th Affliction talent.
+	sim, warlock := newTestWarlock("000000001", proto.WarlockOptions_NoSummon)
+	if !warlock.AmplifyCurse.Cast(sim, warlock.CurrentTarget) {
+		t.Fatal("Amplify Curse was not cast")
+	}
+	if !warlock.CurseOfAgony.CanCast(sim, warlock.CurrentTarget) {
+		t.Error("Curse of Agony cannot follow Amplify Curse at once")
+	}
+}
+
+// Shadow Trance (17941) starts with Nightfall's proc, not with the fight, and lasts 10 sec.
+func TestShadowTranceDuration(t *testing.T) {
+	// Nightfall is the 11th Affliction talent.
+	sim, warlock := newTestWarlock("00000000002", proto.WarlockOptions_NoSummon)
+	trance := warlock.NightfallProcAura
+	if trance.IsActive() {
+		t.Error("Shadow Trance is up before a proc")
+	}
+	trance.Activate(sim)
+	if got, want := trance.RemainingDuration(sim), 10*time.Second; got != want {
+		t.Errorf("Shadow Trance lasts %s, want %s", got, want)
+	}
+}
+
+// Every tick makes threat for its damage. Destructive Reach's 10% (17918) covers Immolate's ticks as well.
+func TestDotThreat(t *testing.T) {
+	// Siphon Life is the 14th Affliction talent, Destructive Reach the 10th Destruction talent.
+	_, warlock := newTestWarlock("00000000000001--0000000002", proto.WarlockOptions_NoSummon)
+	for name, tc := range map[string]struct {
+		spell *core.Spell
+		want  float64
+	}{
+		"Corruption":  {warlock.Corruption, 1},
+		"Siphon Life": {warlock.SiphonLife, 1},
+		"Immolate":    {warlock.Immolate.RelatedDotSpell, 0.9},
+	} {
+		if got := tc.spell.ThreatMultiplier; !core.WithinToleranceFloat64(tc.want, got, 0.0001) {
+			t.Errorf("%s makes %v threat per damage, want %v", name, got, tc.want)
+		}
+	}
+}
+
+// Improved Drain Soul (18213, 18372) lowers the threat of Affliction spells.
+func TestImprovedDrainSoulThreat(t *testing.T) {
+	// Improved Drain Soul is the 4th Affliction talent, Siphon Life the 14th, Unstable Affliction the 21st.
+	_, warlock := newTestWarlock("000200000000010000001", proto.WarlockOptions_NoSummon)
+	for name, tc := range map[string]struct {
+		spell *core.Spell
+		want  float64
+	}{
+		"Corruption":          {warlock.Corruption, 0.9},
+		"Curse of Agony":      {warlock.CurseOfAgony, 0.9},
+		"Siphon Life":         {warlock.SiphonLife, 0.9},
+		"Unstable Affliction": {warlock.UnstableAffliction, 0.9},
+		"Immolate":            {warlock.Immolate, 1},
+	} {
+		if got := tc.spell.ThreatMultiplier; !core.WithinToleranceFloat64(tc.want, got, 0.0001) {
+			t.Errorf("%s makes %v threat per damage, want %v", name, got, tc.want)
+		}
+	}
+}
+
+func TestCurseOfDoomCostsMana(t *testing.T) {
+	sim, warlock := newTestWarlock("", proto.WarlockOptions_NoSummon)
+	before := warlock.CurrentMana()
+	if !warlock.CurseOfDoom.Cast(sim, warlock.CurrentTarget) {
+		t.Fatal("Curse of Doom was not cast")
+	}
+	if got, want := before-warlock.CurrentMana(), float64(doomRank.Cost); got != want {
+		t.Errorf("Curse of Doom cost %v mana, want %v", got, want)
+	}
+}
+
+func TestConflagrateCooldown(t *testing.T) {
+	// Conflagrate is the 18th Destruction talent.
+	sim, warlock := newTestWarlock("--000000000000000001", proto.WarlockOptions_NoSummon)
+	warlock.Immolate.RelatedDotSpell.Dot(warlock.CurrentTarget).Apply(sim)
+	if !warlock.Conflagrate.Cast(sim, warlock.CurrentTarget) {
+		t.Fatal("Conflagrate was not cast")
+	}
+	if got := warlock.Conflagrate.CD.TimeToReady(sim); got != conflagrateRank.Cooldown {
+		t.Errorf("Conflagrate is ready in %s, want %s", got, conflagrateRank.Cooldown)
+	}
+}
+
+// Soul Link (19028) lasts as long as the demon is active, so it needs one.
+func TestSoulLinkNeedsADemon(t *testing.T) {
+	// Soul Link is the 19th Demonology talent.
+	for summon, want := range map[proto.WarlockOptions_Summon]float64{proto.WarlockOptions_NoSummon: 1, proto.WarlockOptions_Imp: 1.05} {
+		if _, warlock := newTestWarlock("-0000000000000000001", summon); warlock.PseudoStats.DamageDealtMultiplier != want {
+			t.Errorf("damage multiplier %v with %s, want %v", warlock.PseudoStats.DamageDealtMultiplier, summon, want)
+		}
+	}
+}
+
+func TestEmberstormRaisesHellfire(t *testing.T) {
+	// Emberstorm is the 16th Destruction talent.
+	additive := func(talents string) float64 {
+		_, warlock := newTestWarlock(talents, proto.WarlockOptions_NoSummon)
+		return warlock.Hellfire.DamageMultiplierAdditive
+	}
+	if got := additive("--0000000000000005") - additive(""); !core.WithinToleranceFloat64(0.1, got, 0.0001) {
+		t.Errorf("Emberstorm raises Hellfire's damage by %v, want 0.1", got)
+	}
+}
+
+func TestShadowfuryHitsEveryEnemy(t *testing.T) {
+	// Shadowfury is the 21st Destruction talent.
+	sim, warlock := newTestWarlockAgainst("--000000000000000000001", proto.WarlockOptions_NoSummon,
+		core.NewDefaultTarget(), core.NewDefaultTarget(), core.NewDefaultTarget())
+	for range 20 { // A cast can miss a target.
+		warlock.Shadowfury.SkipCastAndApplyEffects(sim, warlock.CurrentTarget)
+	}
+	for _, target := range sim.Encounter.ActiveTargetUnits {
+		if warlock.Shadowfury.SpellMetrics[target.UnitIndex].TotalDamage == 0 {
+			t.Errorf("20 casts of Shadowfury dealt no damage to %s", target.Label)
+		}
+	}
+}
+
+// Seed of Corruption (27243) goes off after 1044 damage, whatever the warlock's spell damage.
+func TestSeedOfCorruptionThreshold(t *testing.T) {
+	sim, warlock := newTestWarlock("", proto.WarlockOptions_NoSummon)
+	target := warlock.CurrentTarget
+	seed := warlock.GetSpell(core.ActionID{SpellID: seedRank.SpellID})
+	const threshold = 1044
+	if warlock.GetStat(stats.SpellDamage) == 0 {
+		t.Fatal("the warlock has no spell damage")
+	}
+	hit := func(damage float64) {
+		target.OnSpellHitTaken(sim, warlock.CurseOfDoom, &core.SpellResult{Target: target, Outcome: core.OutcomeHit, Damage: damage})
+	}
+	seed.Dot(target).Apply(sim)
+	if hit(threshold - 1); !seed.Dot(target).IsActive() {
+		t.Error("the seed goes off below its threshold")
+	}
+	if hit(1); seed.Dot(target).IsActive() {
+		t.Errorf("the seed stays after %d damage", threshold)
+	}
+
+	// A tick of the seed itself counts once.
+	seed.Dot(target).Apply(sim)
+	before := seed.SpellMetrics[target.UnitIndex].TotalDamage
+	seed.Dot(target).TickOnce(sim)
+	tick := seed.SpellMetrics[target.UnitIndex].TotalDamage - before
+	if hit(threshold - tick - 1); !seed.Dot(target).IsActive() {
+		t.Errorf("a tick for %0.0f counts more than once", tick)
+	}
+	if hit(1); seed.Dot(target).IsActive() {
+		t.Errorf("a tick for %0.0f does not count", tick)
+	}
+}
+
+// Emberstorm's row (17954) names the Fire spells. Shadowburn deals Shadow damage and is not one of them.
+func TestEmberstormLeavesShadowburn(t *testing.T) {
+	// Shadowburn is the 8th Destruction talent, Emberstorm the 16th.
+	additive := func(talents string) float64 {
+		_, warlock := newTestWarlock(talents, proto.WarlockOptions_NoSummon)
+		return warlock.Shadowburn.DamageMultiplierAdditive
+	}
+	if with, without := additive("--0000000100000005"), additive("--00000001"); with != without {
+		t.Errorf("Emberstorm changes Shadowburn's damage from %v to %v", without, with)
+	}
+}
+
+// Suppression (18174 to 18178) gives 2% hit per point to every Affliction spell.
+func TestSuppressionHit(t *testing.T) {
+	// Suppression is the 1st Affliction talent, Siphon Life the 14th, Unstable Affliction the 21st.
+	_, without := newTestWarlock("000000000000010000001", proto.WarlockOptions_NoSummon)
+	_, with := newTestWarlock("500000000000010000001", proto.WarlockOptions_NoSummon)
+	for spellID, want := range map[core.ActionID]float64{
+		{SpellID: corruptionRank.SpellID}:   10,
+		{SpellID: siphonLifeRank.SpellID}:   10,
+		{SpellID: uaRank.SpellID}:           10,
+		{SpellID: seedRank.SpellID, Tag: 2}: 10, // The explosion.
+		{SpellID: immolateRank.SpellID}:     0,
+	} {
+		if got := with.GetSpell(spellID).BonusHitPercent - without.GetSpell(spellID).BonusHitPercent; got != want {
+			t.Errorf("%s gains %v%% hit from 5 points, want %v%%", spellID, got, want)
+		}
+	}
+}
+
+// The seed counts the damage its target takes, of any school and from anyone.
+func TestSeedOfCorruptionCountsEverySchool(t *testing.T) {
+	sim, warlock := newTestWarlock("", proto.WarlockOptions_NoSummon)
+	target := warlock.CurrentTarget
+	dot := warlock.GetSpell(core.ActionID{SpellID: seedRank.SpellID}).Dot(target)
+	result := &core.SpellResult{Target: target, Outcome: core.OutcomeHit, Damage: 10000}
+	dot.Apply(sim)
+	if target.OnSpellHitTaken(sim, warlock.Immolate, result); dot.IsActive() {
+		t.Error("a Fire hit for 10000 does not set the seed off")
+	}
+	dot.Apply(sim)
+	if target.OnPeriodicDamageTaken(sim, warlock.Immolate.RelatedDotSpell, result); dot.IsActive() {
+		t.Error("a Fire tick for 10000 does not set the seed off")
+	}
+}
+
+// Hellfire's hits on enemies (27214) gain 14.3% of spell damage. The 9.5% of the channel's row (27213) is for the warlock's own burn.
+func TestHellfireCoefficient(t *testing.T) {
+	_, warlock := newTestWarlock("", proto.WarlockOptions_NoSummon)
+	if got := warlock.Hellfire.AOEDot().BonusCoefficient; !core.WithinToleranceFloat64(0.143, got, 0.0001) {
+		t.Errorf("a tick of Hellfire gains %v of spell damage, want 0.143", got)
 	}
 }

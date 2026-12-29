@@ -24,6 +24,7 @@ func (warlock *Warlock) registerCurseOfDoom() {
 		Flags:          core.SpellFlagAPL,
 		ClassSpellMask: WarlockSpellCurseOfDoom,
 
+		ManaCost: core.ManaCostOptions{FlatCost: doomRank.Cost},
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
 				GCD: doomRank.GCD,

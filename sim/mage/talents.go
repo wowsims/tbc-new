@@ -122,20 +122,28 @@ func (mage *Mage) registerArcaneConcentration() {
 	var proccedAt time.Duration
 	var proccedSpell *core.Spell
 
+	// The row (12536) takes 1000% off the cost of the damage spells it names, so they are free whatever raises the cost.
+	paidFor := MageSpellsAllDamaging | MageSpellArcaneMissilesCast
+	costMod := mage.AddDynamicMod(core.SpellModConfig{
+		ClassMask:  paidFor,
+		FloatValue: -10,
+		Kind:       core.SpellMod_PowerCost_Pct_Add,
+	})
+
 	mage.ClearCasting = mage.RegisterAura(core.Aura{
 		Label:    "Clearcasting",
 		ActionID: core.ActionID{SpellID: 12536},
 		Duration: time.Second * 15,
 		OnGain: func(aura *core.Aura, sim *core.Simulation) {
 			mage.AddStatDynamic(sim, stats.SpellCritRating, bonusCrit)
-			aura.Unit.PseudoStats.SpellCostPercentModifier -= 100
+			costMod.Activate()
 		},
 		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
 			mage.AddStatDynamic(sim, stats.SpellCritRating, -bonusCrit)
-			aura.Unit.PseudoStats.SpellCostPercentModifier += 100
+			costMod.Deactivate()
 		},
 		OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
-			if spell.ClassSpellMask&MageSpellsAllDamaging == 0 {
+			if !spell.Matches(paidFor) {
 				return
 			}
 
@@ -152,9 +160,11 @@ func (mage *Mage) registerArcaneConcentration() {
 		},
 	})
 
+	icd := core.Cooldown{Timer: mage.NewTimer(), Duration: time.Second}
 	mage.RegisterAura(core.Aura{
 		Label:    "Arcane Concentration",
 		Duration: core.NeverExpires,
+		Icd:      &icd,
 		OnReset: func(aura *core.Aura, sim *core.Simulation) {
 			aura.Activate(sim)
 		},
@@ -163,12 +173,13 @@ func (mage *Mage) registerArcaneConcentration() {
 				return
 			}
 
-			if !result.Landed() {
+			if !result.Landed() || !icd.IsReady(sim) {
 				return
 			}
 
 			procChance := spellData.ArcaneConcentration.ProcChanceAt(mage.Talents.ArcaneConcentration)
 			if sim.Proc(procChance, "Arcane Concentration") {
+				icd.Use(sim)
 				proccedAt = sim.CurrentTime
 				proccedSpell = spell
 				mage.ClearCasting.Activate(sim)
@@ -558,7 +569,7 @@ func (mage *Mage) registerImprovedFrostNova() {
 	mage.AddStaticMod(core.SpellModConfig{
 		ClassMask: MageSpellFrostNova,
 		TimeValue: time.Second * time.Duration(-2*mage.Talents.ImprovedFrostNova),
-		Kind:      core.SpellMod_CastTime_Flat,
+		Kind:      core.SpellMod_Cooldown_Flat,
 	})
 }
 

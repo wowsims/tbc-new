@@ -251,7 +251,7 @@ const (
 		WarlockSpellDrainLife | WarlockSpellCurseOfAgony
 
 	WarlockFireDamage = WarlockSpellConflagrate | WarlockSpellImmolate | WarlockSpellIncinerate | WarlockSpellSoulFire |
-		WarlockSpellSearingPain | WarlockSpellImmolateDot | WarlockSpellShadowBurn
+		WarlockSpellSearingPain | WarlockSpellImmolateDot | WarlockSpellHellfire
 
 	WarlockDoT = WarlockSpellCorruption | WarlockSpellUnstableAffliction |
 		WarlockSpellDrainLife | WarlockSpellCurseOfAgony | WarlockSpellImmolateDot
@@ -271,8 +271,8 @@ const (
 		WarlockSpellIncinerate | WarlockSpellSearingPain | WarlockSpellConflagrate
 
 	WarlockAfflictionSpells = WarlockSpellCorruption | WarlockSpellCurseOfAgony | WarlockSpellCurseOfDoom | WarlockSpellCurseOfRecklessness | WarlockSpellCurseOfElements |
-		WarlockSpellDrainLife |
-		WarlockSpellSeedOfCorruption | WarlockSpellDeathCoil
+		WarlockSpellDrainLife | WarlockSpellSiphonLife | WarlockSpellUnstableAffliction |
+		WarlockSpellSeedOfCorruption | WarlockSpellSeedOfCorruptionExplosion | WarlockSpellDeathCoil
 
 	WarlockDemonologySpells = WarlockAllSummons
 

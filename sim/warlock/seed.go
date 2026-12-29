@@ -3,14 +3,12 @@ package warlock
 import (
 	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
-	"github.com/wowsims/tbc/sim/core/stats"
 )
 
 var seedRank = spellData.SeedOfCorruption.BySpellID(27243)
 var seedTick = seedRank.Periodic.(shared.SpellDataPeriodic)
 var seedTickCoeff = seedTick.Coef
 var seedPopCoeff = 0.214
-var seedExplosionCoeff = 0.143
 var seedTriggerBaseDamage = seedTick.Tick * float64(seedTick.NumberOfTicks)
 
 func (warlock *Warlock) registerSeed() {
@@ -75,8 +73,8 @@ func (warlock *Warlock) registerSeed() {
 
 	trySeedPop := func(sim *core.Simulation, target *core.Unit, dmg float64) {
 		seedPropertyTracker[target.UnitIndex].damageTaken += dmg
-		seedThreshold := seedTriggerBaseDamage + (warlock.GetStat(stats.SpellDamage) + warlock.GetStat(stats.ShadowDamage)*seedExplosionCoeff)
-		if seedPropertyTracker[target.UnitIndex].damageTaken >= seedThreshold {
+		// In logs the seed goes off at 1044 damage. Its row has a coefficient for the threshold as well, which the game does not use.
+		if seedPropertyTracker[target.UnitIndex].damageTaken >= seedTriggerBaseDamage {
 			spell.Dot(target).Deactivate(sim)
 			seedExplosion.Cast(sim, target)
 		}
@@ -89,16 +87,13 @@ func (warlock *Warlock) registerSeed() {
 			Aura: core.Aura{
 				Label: "Seed",
 				OnSpellHitTaken: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-					if !result.Landed() || !spell.SpellSchool.Matches(core.SpellSchoolShadow) {
+					if !result.Landed() {
 						return
 					}
 
 					trySeedPop(sim, result.Target, result.Damage)
 				},
 				OnPeriodicDamageTaken: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-					if !spell.SpellSchool.Matches(core.SpellSchoolShadow) {
-						return
-					}
 					trySeedPop(sim, result.Target, result.Damage)
 				},
 				OnGain: func(aura *core.Aura, sim *core.Simulation) {
@@ -117,8 +112,8 @@ func (warlock *Warlock) registerSeed() {
 				dot.Snapshot(target, seedTick.Tick)
 			},
 			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				result := dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
-				trySeedPop(sim, target, result.Damage)
+				// OnPeriodicDamageTaken above counts the tick.
+				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
 			},
 		},
 

@@ -469,11 +469,9 @@ func (priest *Priest) applyShadowform() {
 				aura.Deactivate(sim)
 			}
 		},
-	}).AttachSpellMod(core.SpellModConfig{
-		Kind:       core.SpellMod_DamageDone_Flat,
-		FloatValue: 0.15,
-		ClassMask:  PriestShadowSpells,
 	}).AttachMultiplicativePseudoStatBuff(
+		&priest.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexShadow], 1.15,
+	).AttachMultiplicativePseudoStatBuff(
 		&priest.PseudoStats.SchoolDamageTakenMultiplier[stats.SchoolIndexPhysical], 0.85,
 	)
 

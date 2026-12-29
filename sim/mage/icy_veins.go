@@ -22,6 +22,9 @@ func (mage *Mage) registerIcyVeinsSpell() {
 		DefenseType:    core.DefenseTypeMagic,
 		Flags:          core.SpellFlagNoOnCastComplete,
 		ClassSpellMask: MageSpellIcyVeins,
+		ManaCost: core.ManaCostOptions{
+			BaseCostPercent: 3,
+		},
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
 				NonEmpty: true,

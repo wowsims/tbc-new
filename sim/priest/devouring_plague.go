@@ -77,7 +77,6 @@ func (priest *Priest) registerDevouringPlagueSpell(rank shared.SpellData, cdTime
 			result := spell.CalcOutcome(sim, target, spell.OutcomeMagicHit)
 			if result.Landed() {
 				spell.Dot(target).Apply(sim)
-				spell.Dot(target).TickOnce(sim)
 			}
 			spell.DealOutcome(sim, result)
 		},

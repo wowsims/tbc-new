@@ -190,13 +190,15 @@ const (
 	MageSpellLast
 	MageSpellsAll  = MageSpellLast<<1 - 1
 	MageSpellFrost = MageSpellFrostbolt | MageSpellBlizzard | MageSpellFrostNova | MageSpellConeOfCold | MageSpellIceLance
-	MageSpellFire  = MageSpellDragonsBreath | MageSpellFireball | MageSpellCombustion |
+	MageSpellFire  = MageSpellBlastWave | MageSpellDragonsBreath | MageSpellFireball | MageSpellCombustion |
 		MageSpellFireBlast | MageSpellFlamestrike | MageSpellIgnite | MageSpellPyroblast | MageSpellScorch
 	MageSpellsAllDamaging = MageSpellArcaneBlast | MageSpellArcaneExplosion | MageSpellArcaneMissilesTick | MageSpellBlizzard |
 		MageSpellDragonsBreath | MageSpellFireBlast | MageSpellFireball | MageSpellFlamestrike | MageSpellFrostbolt |
-		MageSpellIceLance | MageSpellPyroblast | MageSpellPyroblastDot | MageSpellScorch
+		MageSpellIceLance | MageSpellPyroblast | MageSpellPyroblastDot | MageSpellScorch |
+		MageSpellBlastWave | MageSpellConeOfCold | MageSpellFrostNova
 	MageSpellInstantCast = MageSpellArcaneMissilesCast | MageSpellArcaneMissilesTick | MageSpellFireBlast | MageSpellArcaneExplosion | MageSpellPyroblastDot |
 		MageSpellCombustion | MageSpellConeOfCold | MageSpellDragonsBreath | MageSpellIceLance | MageSpellManaGems | MageSpellPresenceOfMind
 	MageSpellExtraResult = MageSpellArcaneMissilesTick | MageSpellBlizzard
-	FireSpellIgnitable   = MageSpellFireball | MageSpellScorch | MageSpellPyroblast
+	FireSpellIgnitable   = MageSpellFireball | MageSpellFireBlast | MageSpellFlamestrike | MageSpellScorch | MageSpellPyroblast |
+		MageSpellBlastWave | MageSpellDragonsBreath
 )

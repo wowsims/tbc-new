@@ -36,11 +36,7 @@ func (warlock *Warlock) registerShadowfury() {
 		BonusCoefficient: shadowFuryCoeff,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			dmgRoll := shadowFuryRank.Direct.Damage(sim)
-			result := spell.CalcDamage(sim, target, dmgRoll, spell.OutcomeMagicHitAndCrit)
-			spell.WaitTravelTime(sim, func(sim *core.Simulation) {
-				spell.DealDamage(sim, result)
-			})
+			spell.CalcAndDealAoeDamage(sim, shadowFuryRank.Direct.Damage(sim), spell.OutcomeMagicHitAndCrit)
 		},
 	})
 }

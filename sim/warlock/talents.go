@@ -12,6 +12,7 @@ import (
 func (warlock *Warlock) applyAfflictionTalents() {
 	warlock.applySuppression()
 	warlock.applyImprovedCorruption()
+	warlock.applyImprovedDrainSoul()
 	warlock.registerAmplifyCurse()
 	warlock.applyImprovedCurseOfAgony()
 	warlock.applyNightfall()
@@ -96,6 +97,19 @@ func (warlock *Warlock) applyImprovedCorruption() {
 	})
 }
 
+// The mana for a target that dies under Drain Soul is not modelled.
+func (warlock *Warlock) applyImprovedDrainSoul() {
+	if warlock.Talents.ImprovedDrainSoul == 0 {
+		return
+	}
+
+	warlock.AddStaticMod(core.SpellModConfig{
+		Kind:       core.SpellMod_ThreatMultiplier_Pct,
+		FloatValue: spellData.ImprovedDrainSoul.Effect(shared.A_ADD_PCT_MODIFIER, shared.SPELLMOD_THREAT).FractionAt(warlock.Talents.ImprovedDrainSoul),
+		ClassMask:  WarlockAfflictionSpells,
+	})
+}
+
 func (warlock *Warlock) registerAmplifyCurse() {
 	if !warlock.Talents.AmplifyCurse {
 		return
@@ -124,7 +138,7 @@ func (warlock *Warlock) registerAmplifyCurse() {
 		Flags:    core.SpellFlagAPL,
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
-				GCD: time.Second,
+				NonEmpty: true,
 			},
 			CD: core.Cooldown{
 				Timer:    warlock.NewTimer(),
@@ -166,6 +180,7 @@ func (warlock *Warlock) applyNightfall() {
 	warlock.NightfallProcAura = warlock.MakeProcTriggerAura(core.ProcTrigger{
 		Name:            "Shadow Trance",
 		MetricsActionID: core.ActionID{SpellID: 17941},
+		Duration:        time.Second * 10,
 		ClassSpellMask:  WarlockSpellShadowBolt,
 		Callback:        core.CallbackOnCastComplete,
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
@@ -445,7 +460,8 @@ func (warlock *Warlock) applyMasterDemonologist() {
 }
 
 func (warlock *Warlock) applySoulLink() {
-	if !warlock.Talents.SoulLink {
+	// It ends with the demon.
+	if !warlock.Talents.SoulLink || warlock.ActivePet == nil {
 		return
 	}
 
@@ -605,7 +621,7 @@ func (warlock *Warlock) applyDestructiveReach() {
 	warlock.AddStaticMod(core.SpellModConfig{
 		Kind:       core.SpellMod_ThreatMultiplier_Pct,
 		FloatValue: -0.05 * float64(warlock.Talents.DestructiveReach),
-		ClassMask:  WarlockDestructionSpells,
+		ClassMask:  WarlockDestructionSpells | WarlockSpellImmolateDot,
 	})
 
 }

@@ -12,9 +12,11 @@ var siphonLifeTick = siphonLifeRank.Periodic.(shared.SpellDataPeriodic)
 var siphonLifeCoeff = siphonLifeTick.Coef
 
 func (warlock *Warlock) registerSiphonLifeSpell() {
-	actionID := core.ActionID{SpellID: siphonLifeRank.SpellID}
-	baseCost := float64(siphonLifeRank.Cost)
+	if !warlock.Talents.SiphonLife {
+		return
+	}
 
+	actionID := core.ActionID{SpellID: siphonLifeRank.SpellID}
 	healthMetrics := warlock.NewHealthMetrics(actionID)
 
 	warlock.SiphonLife = warlock.RegisterSpell(core.SpellConfig{
@@ -24,14 +26,14 @@ func (warlock *Warlock) registerSiphonLifeSpell() {
 		ClassSpellMask: WarlockSpellSiphonLife,
 		ProcMask:       core.ProcMaskSpellDamage,
 		Flags:          core.SpellFlagAPL,
-		BaseCost:       baseCost,
+		ManaCost:       core.ManaCostOptions{FlatCost: siphonLifeRank.Cost},
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
-				Cost: baseCost,
-				GCD:  siphonLifeRank.GCD,
+				GCD: siphonLifeRank.GCD,
 			},
 		},
 		DamageMultiplier: 1,
+		ThreatMultiplier: 1,
 		BonusCoefficient: siphonLifeCoeff,
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			result := spell.CalcOutcome(sim, target, spell.OutcomeMagicHit)

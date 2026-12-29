@@ -24,6 +24,7 @@ func (warlock *Warlock) registerCorruption() *core.Spell {
 		ClassSpellMask: WarlockSpellCorruption,
 
 		DamageMultiplier: 1,
+		ThreatMultiplier: 1,
 		ManaCost:         core.ManaCostOptions{FlatCost: corruptionRank.Cost},
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{

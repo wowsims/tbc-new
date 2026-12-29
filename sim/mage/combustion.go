@@ -35,6 +35,8 @@ func (mage *Mage) registerCombustionSpell() {
 		OnGain: func(aura *core.Aura, sim *core.Simulation) {
 			numCrits = 0
 			critMod.Activate()
+			// 11129 casts 28682, the crit bonus, at once, so the first stack is there before any hit.
+			aura.SetStacks(sim, 1)
 		},
 
 		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
@@ -49,7 +51,8 @@ func (mage *Mage) registerCombustionSpell() {
 		},
 
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			if !spell.SpellSchool.Matches(core.SpellSchoolFire) {
+			// The row names the mage's own Fire spells, so a bomb or a sapper charge does not count.
+			if !spell.Matches(FireSpellIgnitable) {
 				return
 			}
 
