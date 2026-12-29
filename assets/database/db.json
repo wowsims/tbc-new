@@ -12482,6 +12482,7 @@
 {"id":43338,"name":"Shamanistic Focus","icon":"spell_nature_elementalabsorption"},
 {"id":43339,"name":"Focused","icon":"spell_nature_elementalabsorption","hasBuff":true},
 {"id":43846,"name":"Hammer of Righteous Might","icon":"trade_blacksmithing"},
+{"id":44373,"name":"Shadowstep","icon":"ability_rogue_shadowstep"},
 {"id":44414,"name":"Pursuit of Justice","icon":"spell_holy_persuitofjustice","rank":3},
 {"id":44949,"name":"Whirlwind","icon":"ability_whirlwind"},
 {"id":45234,"name":"Focused Will","icon":"spell_arcane_focusedpower","rank":1},
