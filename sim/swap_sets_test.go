@@ -322,3 +322,15 @@ func TestCryptstalkerArmorSwap(t *testing.T) {
 		t.Errorf("%.0f buffs stay after the set is swapped off", left)
 	}
 }
+
+// Beast Lord Armor, Bold Armor and all of Cryptstalker Armor but its ring have no class restriction either.
+func TestDungeonSetsOnOtherClasses(t *testing.T) {
+	loadOnClasses(setPieces(28275, 27801, 28228, 27474, 27874), shamanPlayer(), paladinPlayer(), warriorPlayer())
+	loadOnClasses(setPieces(28350, 27803, 28205, 27475, 27977), paladinPlayer())
+
+	cryptstalker := setPieces(22438, 22439, 22436, 22441, 22437)
+	cryptstalker[proto.ItemSlot_ItemSlotFeet] = &proto.ItemSpec{Id: 22440}
+	cryptstalker[proto.ItemSlot_ItemSlotWaist] = &proto.ItemSpec{Id: 22442}
+	cryptstalker[proto.ItemSlot_ItemSlotWrist] = &proto.ItemSpec{Id: 22443}
+	loadOnClasses(cryptstalker, shamanPlayer(), paladinPlayer(), warriorPlayer())
+}
