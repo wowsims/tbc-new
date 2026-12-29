@@ -341,6 +341,10 @@ func (druid *Druid) RegisterMoonkinFormAura() {
 		return
 	}
 
+	statBonus := stats.Stats{
+		stats.AttackPower: 1.5 * float64(core.CharacterLevel),
+	}
+
 	druid.MoonkinFormAura = druid.RegisterAura(core.Aura{
 		Label:      "Moonkin Form",
 		ActionID:   core.ActionID{SpellID: 24858},
@@ -351,6 +355,7 @@ func (druid *Druid) RegisterMoonkinFormAura() {
 				druid.ClearForm(sim)
 			}
 
+			druid.AddStatsDynamic(sim, statBonus)
 			druid.ApplyDynamicEquipScaling(sim, stats.Armor, MoonkinArmorMulti)
 			druid.ApplyDynamicEquipScaling(sim, stats.BonusArmor, MoonkinArmorMulti)
 
@@ -358,6 +363,7 @@ func (druid *Druid) RegisterMoonkinFormAura() {
 			druid.SetCurrentPowerBar(core.ManaBar)
 		},
 		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
+			druid.AddStatsDynamic(sim, statBonus.Invert())
 			druid.RemoveDynamicEquipScaling(sim, stats.Armor, MoonkinArmorMulti)
 			druid.RemoveDynamicEquipScaling(sim, stats.BonusArmor, MoonkinArmorMulti)
 			druid.form = Humanoid
