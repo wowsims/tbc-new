@@ -1225,169 +1225,169 @@ dps_results: {
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-p3-Shadow-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2025.63068
-  tps: 1386.16596
+  dps: 2034.38261
+  tps: 1394.51715
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-p3-Shadow-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2025.63068
-  tps: 1039.04013
+  dps: 2034.38261
+  tps: 1043.78161
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-p3-Shadow-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2251.23233
-  tps: 1130.07704
+  dps: 2255.04127
+  tps: 1127.93892
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-p3-Shadow-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1120.47093
-  tps: 1073.40814
+  dps: 1111.35481
+  tps: 1065.12423
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-p3-Shadow-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1120.47093
-  tps: 828.8492
+  dps: 1111.35481
+  tps: 822.11524
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-p3-Shadow-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1183.88766
-  tps: 866.22619
+  dps: 1197.75005
+  tps: 872.74281
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-p3-Shadow-test-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2020.94674
-  tps: 1343.76678
+  dps: 2023.93376
+  tps: 1335.22946
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-p3-Shadow-test-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 2020.94674
-  tps: 1030.52157
+  dps: 2023.93376
+  tps: 1031.35499
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-p3-Shadow-test-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 2218.23227
-  tps: 1093.53831
+  dps: 2255.14932
+  tps: 1110.53784
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-p3-Shadow-test-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 900.28567
-  tps: 745.24652
+  dps: 899.7386
+  tps: 744.19702
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-p3-Shadow-test-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 900.28567
-  tps: 658.99653
+  dps: 899.7386
+  tps: 658.52257
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-p3-Shadow-test-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1192.41615
-  tps: 868.28555
+  dps: 1197.61323
+  tps: 871.88981
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-pre_raid-Shadow-default-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1730.96593
-  tps: 1341.30564
+  dps: 1731.09206
+  tps: 1344.70226
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-pre_raid-Shadow-default-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1730.96593
-  tps: 892.66951
+  dps: 1731.09206
+  tps: 893.46908
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-pre_raid-Shadow-default-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1922.88526
-  tps: 959.65509
+  dps: 1936.64273
+  tps: 965.69919
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-pre_raid-Shadow-default-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 627.24947
-  tps: 705.44617
+  dps: 632.84173
+  tps: 706.78775
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-pre_raid-Shadow-default-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 627.24947
-  tps: 466.21588
+  dps: 632.84173
+  tps: 470.26743
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-pre_raid-Shadow-default-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1007.04682
-  tps: 737.54285
+  dps: 1016.33564
+  tps: 742.48882
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-pre_raid-Shadow-test-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 1711.05255
-  tps: 1212.12133
+  dps: 1715.92591
+  tps: 1231.66837
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-pre_raid-Shadow-test-FullBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 1711.05255
-  tps: 876.51837
+  dps: 1715.92591
+  tps: 879.86716
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-pre_raid-Shadow-test-FullBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1921.78499
-  tps: 957.14426
+  dps: 1926.67105
+  tps: 961.43237
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-pre_raid-Shadow-test-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 511.44242
-  tps: 474.54178
+  dps: 494.07111
+  tps: 480.54058
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-pre_raid-Shadow-test-NoBuffs-0.0yards-LongSingleTarget"
  value: {
-  dps: 511.44242
-  tps: 374.22336
+  dps: 494.07111
+  tps: 361.96001
  }
 }
 dps_results: {
  key: "TestShadowPriest-Settings-Dwarf-pre_raid-Shadow-test-NoBuffs-0.0yards-ShortSingleTarget"
  value: {
-  dps: 1000.14441
-  tps: 730.04568
+  dps: 1010.35031
+  tps: 739.06072
  }
 }
 dps_results: {
