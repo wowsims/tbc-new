@@ -4722,21 +4722,6 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Protects the bearer against physical attacks, increasing Armor by +2750 for 10s.
-	// https://www.wowhead.com/tbc/spell=34199
-	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
-	//	Callback:           core.CallbackEmpty,
-	//	ProcMask:           core.ProcMaskUnknown,
-	//	Outcome:            core.OutcomeEmpty,
-	//	RequireDamageDealt: false
-	// }, []shared.ItemVariant{
-	//	{ItemID: 28367, ItemName: "Greatsword of Forlorn Visions"},
-	// })
-
-	// TODO: Manual implementation required
-	//       This can be ignored if the effect has already been implemented.
-	//       With next db run the item will be removed if implemented.
-	//
 	// Your spell casts have a chance to allow 15% of your mana regeneration to continue while casting for 15s.
 	// https://www.wowhead.com/tbc/spell=38346
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
@@ -7919,6 +7904,18 @@ func RegisterAllProcs() {
 		ClassSpellsOnly:    true,
 	}, []shared.ItemVariant{
 		{ItemID: 28190, ItemName: "Scarab of the Infinite Cycle"},
+	})
+
+	// Protects the bearer against physical attacks, increasing Armor by +2750 for 10s.
+	// https://www.wowhead.com/tbc/spell=34199
+	shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
+		Callback:           core.CallbackOnSpellHitDealt,
+		ProcMask:           core.ProcMaskUnknown,
+		Outcome:            core.OutcomeLanded,
+		RequireDamageDealt: false,
+		IsWeaponProc:       true,
+	}, []shared.ItemVariant{
+		{ItemID: 28367, ItemName: "Greatsword of Forlorn Visions"},
 	})
 
 	// Chance on spell critical hit to increase your spell damage and healing by 225 for 10 secs.

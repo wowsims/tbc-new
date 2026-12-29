@@ -421,6 +421,7 @@ var MapItemIdToPPM = map[int32]float64{
 	// 22559: 1,    // Mongoose
 	27901: 1,    // Blackout Truncheon. Logs of one rogue: 101 procs on about 4,130 main hand hits, 0.98 PPM
 	28579: 1,    // Romulo's Poison Vial
+	28367: 1,    // Greatsword of Forlorn Visions. Logs of a warrior and a paladin: 40 procs on 566 hits on bosses, 1.2 PPM
 	28429: 1,    // Lionheart Champion
 	28430: 1,    // Lionheart Executioner
 	28437: 1,    // Drakefist Hammer

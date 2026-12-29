@@ -169,3 +169,17 @@ func TestDrainLifeWeapons(t *testing.T) {
 		}
 	}
 }
+
+// Greatsword of Forlorn Visions gives 2,750 armor, once a minute.
+func TestGreatswordOfForlornVisions(t *testing.T) {
+	const greatswordOfForlornVisions, armorBuff = 28367, 34199
+	gear := slotItems{mainHandSlot: {Id: greatswordOfForlornVisions}}
+	sim, character := newGearFight(warriorPlayer(), gear, nil)
+	buff := character.GetAuraByID(core.ActionID{SpellID: armorBuff})
+	if got := gains(sim, character, buff, stats.Armor); math.Abs(got-2750) > 0.1 {
+		t.Errorf("the buff gives %.0f armor, want 2,750", got)
+	}
+	if starts := buffStartsOf5000(warriorPlayer(), gear, armorBuff, mainHandSwing, landedHit); starts < 215 || starts > 370 {
+		t.Errorf("%d of 5,000 hits start the buff, want about 290", starts)
+	}
+}

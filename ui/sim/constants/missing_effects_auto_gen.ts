@@ -1886,12 +1886,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		28367, // Greatsword of Forlorn Visions
-		[
-			"Protects the bearer against physical attacks, increasing Armor by +2750 for 10s.", // 34199 - https://www.wowhead.com/tbc/spell=34199
-		]
-	],
-	[
 		28370, // Bangle of Endless Blessings
 		[
 			"Your spell casts have a chance to allow 15% of your mana regeneration to continue while casting for 15s.", // 38346 - https://www.wowhead.com/tbc/spell=38346
