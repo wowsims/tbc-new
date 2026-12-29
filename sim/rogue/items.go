@@ -15,10 +15,24 @@ var PVPSet = core.NewItemSet(core.ItemSet{
 			setBonusAura.AttachStatBuff(stats.ResilienceRating, 35)
 		},
 		4: func(agent core.Agent, setBonusAura *core.Aura) {
-			// Increases your maximum Energy by 10. Implemented in rogue.go.
+			// Increases your maximum Energy by 10.
+			attachMaximumEnergy(agent, setBonusAura, 10)
 		},
 	},
 })
+
+func attachMaximumEnergy(agent core.Agent, setBonusAura *core.Aura, bonus float64) {
+	rogue := agent.(RogueAgent).GetRogue()
+	metrics := rogue.NewEnergyMetrics(core.ActionID{SpellID: 21975})
+	setBonusAura.ApplyOnGain(func(_ *core.Aura, sim *core.Simulation) {
+		rogue.SetMaximumEnergy(sim, rogue.MaximumEnergy()+bonus, metrics)
+	}).ApplyOnExpire(func(_ *core.Aura, sim *core.Simulation) {
+		if sim.CurrentTime >= sim.Duration {
+			sim = nil // The end of the fight takes no energy.
+		}
+		rogue.SetMaximumEnergy(sim, rogue.MaximumEnergy()-bonus, metrics)
+	})
+}
 
 var NightslayerArmor = core.NewItemSet(core.ItemSet{
 	Name: "Nightslayer Armor",
@@ -26,7 +40,8 @@ var NightslayerArmor = core.NewItemSet(core.ItemSet{
 	Bonuses: map[int32]core.ApplySetBonus{
 		// 3 pieces (30 seconds off Vanish) and 8 pieces (a heal on Vanish) are not implemented.
 		5: func(agent core.Agent, setBonusAura *core.Aura) {
-			// Increases your maximum Energy by 10. Implemented in rogue.go.
+			// Increases your maximum Energy by 10.
+			attachMaximumEnergy(agent, setBonusAura, 10)
 		},
 	},
 })

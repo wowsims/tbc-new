@@ -267,3 +267,29 @@ func TestOnslaughtArmorInTheSwapSet(t *testing.T) {
 		t.Errorf("renewing the shout in the set adds %.0f health, want 170", gain)
 	}
 }
+
+// Four pieces of Gladiator's Vestments and five of Nightslayer Armor hold 10 more energy while they are worn. The swap grants
+// none, and the swap back takes what is above the maximum.
+func TestRogueMaximumEnergyInTheSwapSet(t *testing.T) {
+	gladiators, nightslayer := setPieces(25830, 25832, 25831, 25834, 0), setPieces(16821, 16823, 16820, 16826, 16822)
+	for name, set := range map[string]slotItems{"Gladiator's Vestments": gladiators, "Nightslayer Armor": nightslayer} {
+		checkSwappedSet(t, name, roguePlayer(), set, 10, func(_ *core.Simulation, character *core.Character) float64 {
+			return character.MaximumEnergy()
+		})
+		_, worn := newGearFight(roguePlayer(), set, nil)
+		if energy := worn.CurrentEnergy(); energy != worn.MaximumEnergy() || energy < 110 {
+			t.Errorf("%s: the fight starts with %.0f of %.0f energy", name, energy, worn.MaximumEnergy())
+		}
+	}
+	sim, character := newGearFight(roguePlayer(), nil, gladiators)
+	swapBeforePull(sim, character, proto.APLActionItemSwap_Swap1)
+	full := character.MaximumEnergy()
+	if energy := character.CurrentEnergy(); energy > full-10 {
+		t.Errorf("the swap grants energy: %.0f of %.0f", energy, full)
+	}
+	character.AddEnergy(sim, 50, character.EnergyRefundMetrics)
+	swapBeforePull(sim, character, proto.APLActionItemSwap_Main)
+	if energy := character.CurrentEnergy(); energy != full-10 {
+		t.Errorf("%.0f energy after the swap back, want %.0f", energy, full-10)
+	}
+}
