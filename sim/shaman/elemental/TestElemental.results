@@ -1330,8 +1330,8 @@ dps_results: {
 dps_results: {
  key: "TestElemental-AllItems-TidefuryRaiment"
  value: {
-  dps: 1430.33186
-  tps: 826.93395
+  dps: 1430.70986
+  tps: 827.28701
  }
 }
 dps_results: {
