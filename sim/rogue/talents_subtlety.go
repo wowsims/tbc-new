@@ -409,23 +409,30 @@ func (rogue *Rogue) registerShadowstep() {
 
 	actionID := core.ActionID{SpellID: 36554}
 
-	rogue.ShadowstepAura = rogue.RegisterAura(core.Aura{
-		Label:    "Shadowstep",
-		ActionID: actionID,
-		Duration: time.Second * 10,
-		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			if spell.ClassSpellMask&RogueSpellActives != 0 {
-				aura.Deactivate(sim)
-			}
-		},
-	}).AttachSpellMod(core.SpellModConfig{
+	// Two buffs, each used up by the abilities in its own spell mask. Neither names Expose Armor, and that of the damage buff
+	// (36563) lacks Shiv: in logs it stays up for its full 10 sec through hits of Shiv.
+	threatMask := RogueSpellActives &^ RogueSpellExposeArmor
+	registerBuff := func(label string, actionID core.ActionID, mod core.SpellModConfig) *core.Aura {
+		return rogue.RegisterAura(core.Aura{
+			Label:    label,
+			ActionID: actionID,
+			Duration: time.Second * 10,
+			OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+				if spell.Matches(mod.ClassMask) {
+					aura.Deactivate(sim)
+				}
+			},
+		}).AttachSpellMod(mod)
+	}
+	rogue.ShadowstepAura = registerBuff("Shadowstep", actionID, core.SpellModConfig{
 		Kind:       core.SpellMod_DamageDone_Flat,
-		ClassMask:  RogueSpellActives &^ RogueSpellShiv, // The spell mask of 36563 lacks Shiv.
+		ClassMask:  threatMask &^ RogueSpellShiv,
 		FloatValue: 0.2,
-	}).AttachSpellMod(core.SpellModConfig{
+	})
+	threatAura := registerBuff("Shadowstep - Threat", core.ActionID{SpellID: 44373}, core.SpellModConfig{
 		Kind:       core.SpellMod_ThreatMultiplier_Pct,
-		ClassMask:  RogueSpellActives,
-		FloatValue: -0.5, // 44373
+		ClassMask:  threatMask,
+		FloatValue: -0.5,
 	})
 
 	rogue.Shadowstep = rogue.RegisterSpell(core.SpellConfig{
@@ -446,6 +453,7 @@ func (rogue *Rogue) registerShadowstep() {
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
 			// TODO: Teleport?
 			spell.RelatedSelfBuff.Activate(sim)
+			threatAura.Activate(sim)
 		},
 		RelatedSelfBuff: rogue.ShadowstepAura,
 	})
