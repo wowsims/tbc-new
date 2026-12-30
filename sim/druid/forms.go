@@ -23,6 +23,9 @@ const AnimalSpiritRegenSuppression = 0.911337
 // and UI stats display.
 const BaseBearArmorMulti = 5.0
 
+// 400% more armor from items (24905), the same effect as Dire Bear Form's.
+const MoonkinArmorMulti = 5.0
+
 // Feral Instinct adds to it.
 const bearFormThreatMultiplier = 1.3
 
@@ -338,6 +341,10 @@ func (druid *Druid) RegisterMoonkinFormAura() {
 		return
 	}
 
+	statBonus := stats.Stats{
+		stats.AttackPower: 1.5 * float64(core.CharacterLevel),
+	}
+
 	druid.MoonkinFormAura = druid.RegisterAura(core.Aura{
 		Label:      "Moonkin Form",
 		ActionID:   core.ActionID{SpellID: 24858},
@@ -348,13 +355,17 @@ func (druid *Druid) RegisterMoonkinFormAura() {
 				druid.ClearForm(sim)
 			}
 
-			druid.ApplyDynamicEquipScaling(sim, stats.Armor, 4)
+			druid.AddStatsDynamic(sim, statBonus)
+			druid.ApplyDynamicEquipScaling(sim, stats.Armor, MoonkinArmorMulti)
+			druid.ApplyDynamicEquipScaling(sim, stats.BonusArmor, MoonkinArmorMulti)
 
 			druid.form = Moonkin
 			druid.SetCurrentPowerBar(core.ManaBar)
 		},
 		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
-			druid.RemoveDynamicEquipScaling(sim, stats.Armor, 4)
+			druid.AddStatsDynamic(sim, statBonus.Invert())
+			druid.RemoveDynamicEquipScaling(sim, stats.Armor, MoonkinArmorMulti)
+			druid.RemoveDynamicEquipScaling(sim, stats.BonusArmor, MoonkinArmorMulti)
 			druid.form = Humanoid
 		},
 	})

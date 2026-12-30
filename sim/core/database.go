@@ -598,6 +598,14 @@ func (equipment *Equipment) Stats(spec proto.Spec) stats.Stats {
 	return equipStats
 }
 
+func (equipment *Equipment) enchantStats() stats.Stats {
+	enchantStats := stats.Stats{}
+	for _, item := range equipment {
+		enchantStats = enchantStats.Add(item.Enchant.Stats)
+	}
+	return enchantStats
+}
+
 // Returns the base stats on the equipment. That is all stats without Gems / Enchants
 func ItemEquipmentBaseStats(item Item) stats.Stats {
 	equipStats := stats.Stats{}

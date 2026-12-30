@@ -18,12 +18,7 @@ func (druid *Druid) registerInnervateCD() {
 
 	innervateCD := core.InnervateCD
 
-	amount := 0.05
-	if innervateTarget == &druid.Unit {
-		amount = 0.2 + float64(druid.Talents.Dreamstate)*0.15
-	}
-
-	var innervateAura = core.InnervateAura(innervateTargetChar, amount, actionID.Tag)
+	var innervateAura = core.InnervateAura(innervateTargetChar, actionID.Tag)
 
 	innervateSpell = druid.RegisterSpell(Humanoid|Moonkin|Tree, core.SpellConfig{
 		ActionID:    actionID,

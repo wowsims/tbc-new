@@ -127,3 +127,48 @@ func TestSealOfVengeanceProcRateFollowsTheWeapon(t *testing.T) {
 	}
 	check("swapped")
 }
+
+// Judgement releases Seal of Vengeance on a target without Holy Vengeance too: it deals its spell power share, and each
+// stack adds the same on top. In one logged fight a paladin's judgements are worth 100, 229, 489 and 748, in other fights
+// also 359 and 618: 129.6 for each stack.
+func TestJudgementOfVengeanceWithoutStacks(t *testing.T) {
+	enemy := core.NewDefaultTarget()
+	enemy.Level = core.CharacterLevel // No partial resists.
+	damage := func(stacks int32) float64 {
+		sim := core.NewSim(&proto.RaidSimRequest{
+			Raid: core.SinglePlayerRaidProto(&proto.Player{
+				Class: proto.Class_ClassPaladin, Race: proto.Race_RaceBloodElf, Spec: DefaultOptions,
+				Equipment: core.GetGearSet("../../../ui/specs/paladin/protection/gear_sets", "p2").GearSet,
+				Rotation:  &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
+			}, nil, nil, nil),
+			Encounter:  &proto.Encounter{Duration: 60, Targets: []*proto.Target{enemy}},
+			SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 101},
+		}, simsignals.CreateSignals())
+		sim.Reset()
+
+		paladin := sim.Raid.Parties[0].Players[0].GetCharacter()
+		paladin.AutoAttacks.CancelAutoSwing(sim)
+		target := paladin.CurrentTarget
+		if stacks > 0 {
+			dot := paladin.GetSpell(core.ActionID{SpellID: 31803}).Dot(target)
+			dot.Apply(sim)
+			dot.SetStacks(sim, stacks)
+		}
+		judgementOfVengeance := paladin.GetSpell(core.ActionID{SpellID: 31804})
+		judgementOfVengeance.BonusHitPercent, judgementOfVengeance.BonusCritPercent = 100, -100
+		paladin.GetSpell(core.ActionID{SpellID: 31801}).Cast(sim, target)
+		paladin.GetSpell(core.ActionID{SpellID: 20271}).Cast(sim, target)
+		for sim.CurrentTime <= core.SpellBatchWindow {
+			sim.Step()
+		}
+		return judgementOfVengeance.SpellMetrics[target.UnitIndex].TotalDamage
+	}
+
+	none, one, five := damage(0), damage(1), damage(5)
+	if none <= 0 {
+		t.Fatalf("%.1f damage without stacks, want the spell power share", none)
+	}
+	if want := none + 5*(one-none); !core.WithinToleranceFloat64(want, five, 0.01) {
+		t.Errorf("%.1f damage without stacks, %.1f with one, %.1f with five, want %.1f", none, one, five, want)
+	}
+}
