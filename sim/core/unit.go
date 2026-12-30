@@ -118,6 +118,9 @@ type Unit struct {
 
 	PseudoStats stats.PseudoStats
 
+	// The base spell crit of the class, the whole crit chance of OutcomeBaseSpellCrit.
+	baseSpellCritPercent float64
+
 	currentPowerBar PowerBarType
 	healthBar
 	manaBar
