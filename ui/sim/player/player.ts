@@ -65,6 +65,7 @@ import { Raid } from '../raid/raid';
 import { usableOnUseIds } from '../settings/consumables';
 import { isEnchantRelevantFor } from '../settings/enchant_relevance';
 import { imbuesPerWeaponSet } from '../settings/imbue_migration';
+import { armorAsItemArmor, itemArmorFactor } from '../settings/item_armor';
 import { ItemSwapSettings } from '../settings/item_swap_settings';
 import { migrateConsumes, orderedExtraIds } from '../settings/migrate_consumes';
 import { SLAYER_ENCHANT_STATS } from '../settings/slayer_enchants';
@@ -1033,8 +1034,9 @@ export class Player<SpecType extends Spec> {
 		const newTalentsString = normalizeTalentString(talentsString, classTalentsConfig[this.playerSpec.classID]);
 		if (newTalentsString == this.getTalentsString()) return;
 
-		// Invalidate the parsed-talents cache before the emit fires.
+		// Invalidate the parsed-talents cache before the emit fires, and the enchants' EP, which reads talents.
 		this.talents = null;
+		this.enchantEPCache = new Map();
 		this.patch('talentsString', newTalentsString);
 	}
 
@@ -1213,7 +1215,7 @@ export class Player<SpecType extends Spec> {
 	computeEnchantEP(enchant: Enchant, epPerWeaponDamage = 0): number {
 		let ep = this.enchantEPCache.get(enchant.effectId);
 		if (ep === undefined) {
-			ep = this.computeStatsEP(new Stats(enchant.stats));
+			ep = this.computeStatsEP(armorAsItemArmor(new Stats(enchant.stats), itemArmorFactor(this)));
 			this.enchantEPCache.set(enchant.effectId, ep);
 		}
 		const slayer = SLAYER_ENCHANT_STATS.get(enchant.effectId);

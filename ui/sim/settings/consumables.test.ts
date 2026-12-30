@@ -156,7 +156,7 @@ describe('orderedByEp', () => {
 	const ELIXIR_OF_MAJOR_STRENGTH = 22824;
 	const ELIXIR_OF_DEMONSLAYING = 9224;
 	const ordered = (ids: Array<number>, weights: Stats, { mobType, tank = false, mana = true }: { mobType?: MobType; tank?: boolean; mana?: boolean } = {}) =>
-		orderedByEp(ids.map(shipped), consumable => consumable, { weights, mobType, tank, mana }).map(({ id }) => id);
+		orderedByEp(ids.map(shipped), consumable => consumable, { weights, armorFactor: 1, mobType, tank, mana }).map(({ id }) => id);
 
 	it('orders by the EP the stats add, highest first', () => {
 		const ids = [ELIXIR_OF_MAJOR_AGILITY, ELIXIR_OF_MAJOR_STRENGTH];

@@ -196,7 +196,7 @@ function consumablePicker(
 			if (!byEp) return [none, ...values];
 			const order = consumableOrderOf(player);
 			const consumableOf = ({ value }: { value: number }) => byId.get(value)!.consumable!;
-			return ordered([order.weights, order.mobType], () => [
+			return ordered([order.weights, order.armorFactor, order.mobType], () => [
 				none,
 				...orderedByEp(values, consumableOf, order).sort((a, b) => rankOf(consumableOf(b)) - rankOf(consumableOf(a))),
 			]);

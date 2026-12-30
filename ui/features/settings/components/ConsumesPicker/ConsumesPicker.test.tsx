@@ -44,6 +44,7 @@ const FLASK_OF_RELENTLESS_ASSAULT = 22854;
 const ELIXIR_OF_MAJOR_AGILITY = 22831;
 const ELIXIR_OF_MAJOR_STRENGTH = 22824;
 const ELIXIR_OF_MAJOR_DEFENSE = 22834;
+const ELIXIR_OF_IRONSKIN = 32068;
 const SCROLL_OF_INTELLECT = 27499;
 const SCROLL_OF_SPIRIT = 27501;
 const SCROLL_OF_AGILITY = 27498;
@@ -166,6 +167,22 @@ describe('ConsumesPicker', () => {
 
 		act(() => player.setEpWeights(new Stats().withStat(Stat.StatStrength, 1).withStat(Stat.StatAgility, 2)));
 		expect(await at(ELIXIR_OF_MAJOR_AGILITY)).toBeLessThan(await at(ELIXIR_OF_MAJOR_STRENGTH));
+	});
+
+	it("moves a bear's armor elixirs in the open list when Thick Hide changes what item armor counts", async () => {
+		const { player } = await renderPicker({}, { spec: Spec.SpecFeralBearDruid, stats: [Stat.StatArmor, Stat.StatResilienceRating] });
+		act(() => player.setEpWeights(new Stats().withStat(Stat.StatArmor, 1).withStat(Stat.StatResilienceRating, 3.5)));
+		await userEvent.click(field('Guardian Elixir'));
+		const order = () =>
+			screen
+				.getAllByRole('option')
+				.map(option => Number(/^<(\d+)>/.exec(option.textContent!)?.[1]))
+				.filter(id => id === ELIXIR_OF_MAJOR_DEFENSE || id === ELIXIR_OF_IRONSKIN);
+		// 550 armor, which counts as 110 of the items' in Dire Bear Form and as 100 with Thick Hide, and 30 resilience.
+		expect(order()).toEqual([ELIXIR_OF_MAJOR_DEFENSE, ELIXIR_OF_IRONSKIN]);
+
+		await act(async () => player.setTalentsString('-503032132322105301251-05503301'));
+		expect(order()).toEqual([ELIXIR_OF_IRONSKIN, ELIXIR_OF_MAJOR_DEFENSE]);
 	});
 
 	it('keeps the picked elixirs when a stat filter hides them and the flasks, marked as kept', async () => {

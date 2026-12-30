@@ -1,4 +1,4 @@
-import { ItemSlot, MobType, Stat, Target } from '@generated/proto/common';
+import { ItemSlot, MobType, Spec, Stat, Target } from '@generated/proto/common';
 import { UIEnchant as Enchant, UIItem as Item } from '@generated/proto/ui';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -22,6 +22,7 @@ const setup = (weights: Partial<Record<Stat, number>>) => {
 		itemEPCache: Array.from({ length: ItemSlot.ItemSlotRanged + 1 }, () => new Map<string, number>()),
 		enchantEPCache: new Map(),
 		getEpWeights: () => Stats.fromMap(weights),
+		getSpec: () => Spec.SpecHunter,
 	}) as Player<any>;
 	return { player, fight: (...targets: Array<Target>) => patchSlice(store, 'encounter', { targets }) };
 };

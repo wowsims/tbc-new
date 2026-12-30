@@ -1,4 +1,4 @@
-import { ItemSlot, PseudoStat, Stat } from '@generated/proto/common';
+import { ItemSlot, PseudoStat, Spec, Stat } from '@generated/proto/common';
 import { UIEnchant as Enchant } from '@generated/proto/ui';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -13,7 +13,11 @@ const weights = Stats.fromMap(
 );
 
 const enchantEP = (enchant: Enchant, slot: ItemSlot, weaponSpeed: number, epWeights = weights) => {
-	const player = Object.assign(Object.create(Player.prototype), { enchantEPCache: new Map(), getEpWeights: () => epWeights }) as Player<any>;
+	const player = Object.assign(Object.create(Player.prototype), {
+		enchantEPCache: new Map(),
+		getEpWeights: () => epWeights,
+		getSpec: () => Spec.SpecHunter,
+	}) as Player<any>;
 	return player.computeEnchantEP(enchant, player.computeWeaponDamageEP(slot, weaponSpeed));
 };
 
