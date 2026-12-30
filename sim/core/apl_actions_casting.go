@@ -2,6 +2,7 @@ package core
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
@@ -364,6 +365,9 @@ func (action *APLActionStrictMultidot) Reset(*Simulation) {
 	action.readyActions = []*APLAction{}
 }
 func (action *APLActionStrictMultidot) IsReady(sim *Simulation) bool {
+	if action.spell.failsOnTheMove() {
+		return false // The sequence it starts would not be ready either.
+	}
 	maxOverlap := action.maxOverlap.GetDuration(sim)
 	action.readyActions = []*APLAction{}
 
@@ -523,6 +527,15 @@ func (action *APLActionCastAllStatBuffCooldowns) IsReady(sim *Simulation) bool {
 	})
 
 	return Ternary(action.character.Rotation.inSequence, len(action.readySubactions) == len(allEquippedSubactions), len(action.readySubactions) > 0)
+}
+
+// When all the ready buffs can be cast.
+func (action *APLActionCastAllStatBuffCooldowns) readyAt() time.Duration {
+	readyAt := time.Duration(0)
+	for _, buff := range action.readySubactions {
+		readyAt = max(readyAt, buff.spell.timersReadyAt())
+	}
+	return readyAt
 }
 func (action *APLActionCastAllStatBuffCooldowns) Execute(sim *Simulation) {
 	actionSetToUse := action.readySubactions

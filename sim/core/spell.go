@@ -740,7 +740,7 @@ func (spell *Spell) CanCast(sim *Simulation, target *Unit) bool {
 	}
 
 	// While moving only instant casts are possible
-	if spell.Flags&SpellFlagCanCastWhileMoving == 0 && spell.DefaultCast.CastTime > 0 && spell.Unit.Moving {
+	if spell.stoppedByMoving() {
 		//if sim.Log != nil {
 		//	sim.Log("Cant cast because moving")
 		//}
@@ -777,6 +777,17 @@ func (spell *Spell) CanCast(sim *Simulation, target *Unit) bool {
 	return spell.meetsCost(sim, false)
 }
 
+// Whether the unit moves and the spell's cast time does not allow it.
+func (spell *Spell) stoppedByMoving() bool {
+	return spell.Flags&SpellFlagCanCastWhileMoving == 0 && spell.DefaultCast.CastTime > 0 && spell.Unit.Moving
+}
+
+// Whether a cast queued now fails for the unit's movement. TBC only: CanQueue lets a spell with a cast time through on
+// the move, and one an aura makes instant, such as Presence of Mind, goes off.
+func (spell *Spell) failsOnTheMove() bool {
+	return spell.stoppedByMoving() && spell.CastTime() > 0
+}
+
 // The cost check runs after the other checks of its caller. A mana cost failure on a spell castable now
 // marks the rotation pass as waiting on mana. A mana cost failure during the GCD, a cast or the spell's cooldown, of
 // an off-GCD spell or inside the spell queue window, does not; nor does one of a spell with a cast time while the
@@ -788,7 +799,7 @@ func (spell *Spell) meetsCost(sim *Simulation, logCastFailure bool) bool {
 	unit := spell.Unit
 	if _, ok := spell.Cost.ResourceCostImpl.(*ManaCost); ok &&
 		unit.GCD.IsReady(sim) && unit.Hardcast.Expires <= sim.CurrentTime && spell.IsReady(sim) &&
-		!(spell.Flags&SpellFlagCanCastWhileMoving == 0 && spell.DefaultCast.CastTime > 0 && unit.Moving) {
+		!spell.stoppedByMoving() {
 		unit.costBlocked = true
 	}
 	if logCastFailure {

@@ -162,6 +162,13 @@ Run the test as `wowsims-testing` says, then delete it.
 - **A Strict Sequence starts only with the GCD within 400 ms and its first step ready**
   (`APLActionStrictSequence.IsReady`), then holds the rotation until its cast goes or its queued cast fires. It waits
   for a spell the pick queued after a hardcast from its own line or a line above it (`belowQueuedPick`).
+- **A Strict Sequence step that casts nothing itself, such as a walk, goes at once, even while the GCD runs**
+  (`APLActionStrictSequence.GetNextAction`). A group step runs one action, the first that is ready. With a spell on the
+  GCD above a spell off it, the group runs the second while the GCD runs, and the sequence goes on without the first.
+  A step with a cast time is not ready while the unit moves, unless an aura makes the cast instant (`stepReady`), so
+  after a walk that outlasts the GCD the sequence ends there. Nor is a Strict Multidot of such a spell.
+- **A major cooldown inside a Schedule, a Sequence or a group goes at a cast end as one on its own line does**
+  (`canBeMajorCooldown`, `isMajorCooldown` in `sim/core/apl.go`).
 - **A channel's `until` clip is held when the next action would start the same channel again**, unless the channel line
   says `recast` (`shouldInterruptChannel`, `firstActionRecasts`). The guard reads the rotation with the channel ended
   and its aura down (`withChannelEnded`), and it walks into group references and a sequence's current step.

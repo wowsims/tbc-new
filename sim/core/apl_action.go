@@ -2,6 +2,7 @@ package core
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/wowsims/tbc/sim/core/proto"
 )
@@ -28,6 +29,39 @@ func (action *APLAction) Finalize(rot *APLRotation) {
 
 func (action *APLAction) IsReady(sim *Simulation) bool {
 	return (action.condition == nil || action.condition.GetBool(sim)) && action.impl.IsReady(sim)
+}
+
+// The action that runs when this one does: a Schedule's inner action, a group's first ready one, a Sequence's
+// step, or this one itself.
+func (action *APLAction) resolve(sim *Simulation) *APLAction {
+	switch impl := action.impl.(type) {
+	case *APLActionSchedule:
+		return impl.innerAction.resolve(sim)
+	case *APLActionSequence:
+		if impl.curIdx < len(impl.subactions) {
+			return impl.subactions[impl.curIdx].resolve(sim)
+		}
+	case *APLActionGroupReference:
+		if impl.group == nil {
+			return action
+		}
+		for _, groupAction := range impl.group.actions {
+			if groupAction.IsReady(sim) {
+				return groupAction.resolve(sim)
+			}
+		}
+	}
+	return action
+}
+
+// Whether the action's casts are ready but go in the cast-end pass, once the running hardcast has landed.
+func (action *APLAction) waitsForCastEnd(sim *Simulation) bool {
+	waits := func(spell *Spell) bool { return spell.IsReady(sim) && spell.waitsForCastEnd(sim) }
+	if buffs, ok := action.impl.(*APLActionCastAllStatBuffCooldowns); ok {
+		equipped := buffs.getEquippedSubActions()
+		return len(equipped) > 0 && !slices.ContainsFunc(equipped, func(buff *APLActionCastSpell) bool { return !waits(buff.spell) })
+	}
+	return action.spell != nil && waits(action.spell)
 }
 
 // Whether a queued spell holds back the action's cast, which is then not ready whatever its condition says.

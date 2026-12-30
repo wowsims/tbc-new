@@ -312,7 +312,7 @@ dps_results: {
  key: "TestProtection-AllItems-Blinkstrike-31332"
  value: {
   dps: 902.50653
-  tps: 1575.37139
+  tps: 1575.36368
   dtps: 1203.21331
  }
 }
@@ -577,7 +577,7 @@ dps_results: {
  key: "TestProtection-AllItems-DrakefistHammer-28437"
  value: {
   dps: 906.71407
-  tps: 1580.00581
+  tps: 1579.99893
   dtps: 1217.26288
  }
 }
@@ -1581,7 +1581,7 @@ dps_results: {
  key: "TestProtection-AllItems-TheDecapitator-28767"
  value: {
   dps: 908.12783
-  tps: 1575.92294
+  tps: 1575.91523
   dtps: 1219.24715
  }
 }
@@ -1780,9 +1780,9 @@ dps_results: {
 dps_results: {
  key: "TestProtection-Average-Default"
  value: {
-  dps: 915.191
-  tps: 1648.36582
-  dtps: 1204.50078
+  dps: 915.19092
+  tps: 1648.36569
+  dtps: 1204.5016
  }
 }
 dps_results: {
