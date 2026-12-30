@@ -2,13 +2,12 @@ import type { SidebarRegistry } from '@app/sidebar_registry';
 import type { ReforgeOptimizerModel, ReforgeOptimizerOptions } from '@features/reforge/model/reforge_optimizer';
 import type { ResultChannel } from '@features/results/model/result_channel';
 import type { ResultsPanelHandle } from '@features/results/model/results_panel_handle';
-import type { ErrorOutcome, RaidSimRequest, RaidSimResult } from '@generated/proto/api';
+import type { ErrorOutcome } from '@generated/proto/api';
 import type { Spec } from '@generated/proto/common';
 import type { IndividualSimSettings } from '@generated/proto/ui';
 
 import type { SimSettingCategories } from './constants/sim_settings';
 import type { Player } from './player/player';
-import type { Gear } from './proto/gear';
 import type { SimResult } from './proto/sim_result';
 import type { RunSimOptions, Sim } from './sim';
 import type { IndividualSimUIConfig } from './spec_config';
@@ -43,7 +42,6 @@ export interface SimHost {
 	readonly resultsViewer: ResultsPanelHandle;
 	readonly sidebar: SidebarRegistry;
 	runIndividualSim(onProgress: WorkerProgressCallback, options?: RunSimOptions): Promise<SimResult | ErrorOutcome | undefined>;
-	runGearSim(gear: Gear, onProgress: WorkerProgressCallback, options?: RunSimOptions): Promise<[RaidSimRequest, RaidSimResult] | ErrorOutcome | undefined>;
 	runSingleIteration(options?: RunSimOptions): Promise<SimResult | ErrorOutcome | undefined>;
 	handleCrash(error: any): Promise<void>;
 }

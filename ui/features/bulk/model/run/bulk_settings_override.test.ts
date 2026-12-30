@@ -201,6 +201,14 @@ describe('Sim.runBulkSim overrides', () => {
 		expect(await sentSpec(mageEntry)).toEqual(live);
 	});
 
+	it('keep the live race for an entry that holds a number that is no race here', async () => {
+		const { sim } = await makeHost();
+
+		const base = await sentBase(sim, { settings: SavedSettings.create({ race: 77 as Race }) });
+
+		expect(RaidSimRequest.fromJson(base).raid!.parties[0].players[0].race).toBe(Race.RaceHuman);
+	});
+
 	it('keep the live profession slots for an entry with the same professions', async () => {
 		const { sim, player } = await makeHost();
 		player.setProfession1(Profession.ProfessionUnknown);

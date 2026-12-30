@@ -62,18 +62,17 @@ describe('a page that sims', () => {
 });
 
 describe('the runs', () => {
-	it('runs the individual sim at the precision setting, and a single iteration and a gear run at a fixed count', async () => {
+	it('runs the individual sim at the precision setting, and a single iteration at a fixed count', async () => {
 		const runSim = vi.fn((_options: object) => Promise.resolve(ErrorOutcome.create({ type: ErrorOutcomeType.ErrorOutcomeError })));
 		const host = Object.assign(Object.create(SimHostObject.prototype), {
-			sim: { runs: { start: (_kind: unknown, run: () => unknown) => run() }, runSim, signalManager: { abortType: () => Promise.resolve() } },
+			sim: { runs: { start: (_kind: unknown, run: () => unknown) => run() }, runSim },
 			resultsPanel: { setPending: () => {}, hideAll: () => {} },
 		}) as SimHostObject<any>;
 
 		await host.runIndividualSim(() => {});
 		await host.runSingleIteration();
-		await host.runGearSim({} as never, () => {});
 
-		expect(runSim.mock.calls.map(([options]) => (options as { precision?: boolean }).precision)).toEqual([true, undefined, undefined]);
+		expect(runSim.mock.calls.map(([options]) => (options as { precision?: boolean }).precision)).toEqual([true, undefined]);
 	});
 
 	it.each([

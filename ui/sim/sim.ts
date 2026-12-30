@@ -50,6 +50,7 @@ import {
 	PartyBuffs,
 	Profession,
 	PseudoStat,
+	Race,
 	RaidBuffs,
 	RangedWeaponType,
 	Stat,
@@ -147,16 +148,12 @@ interface SimProps {
 }
 
 export type RunSimOptions = {
-	silent?: boolean; // If true, don't emit the simResultEmitter event.
 	debug?: boolean;
 	singleIteration?: boolean; // If true, only run a single iteration (for testing purposes).
 	iterations?: number;
 	precision?: boolean; // In Target ± mode, runs until the setting's ± is reached, in place of singleIteration or iterations.
 	targetErrorPct?: number; // Runs until this ± in percent is reached, whatever the precision mode and the setting's ±.
-	// Replaces the request player's equipment. Its items are added to the player's database.
-	gear?: Gear;
 	onProgress?: WorkerProgressCallback;
-	raw?: boolean;
 };
 
 export type StatWeightsOptions = {
@@ -439,9 +436,7 @@ export class Sim {
 		return this.workerPool.raidSimAsync(request, onProgress, signals);
 	}
 
-	runSim(options: RunSimOptions & { raw: true }): Promise<[RaidSimRequest, RaidSimResult] | ErrorOutcome>;
-	runSim(options?: RunSimOptions & { raw?: false }): Promise<SimResult | ErrorOutcome>;
-	async runSim(options: RunSimOptions = {}): Promise<SimResult | ErrorOutcome | [RaidSimRequest, RaidSimResult]> {
+	async runSim(options: RunSimOptions = {}): Promise<SimResult | ErrorOutcome> {
 		this.requireRunnableSetup();
 
 		const signals = this.signalManager.registerRunning(RequestTypes.IndividualSim);
@@ -449,15 +444,6 @@ export class Sim {
 			await this.waitForInit();
 
 			const request = this.makeRaidSimRequest(options);
-			const player = request.raid!.parties[0].players[0];
-
-			if (options.gear) {
-				const gear = Sim.prepareGear(options.gear, isEnchanter(player));
-				addGearToDatabase(player, gear, this.db);
-				player.equipment = gearAsBackendSpec(gear);
-				if (player.consumables) player.consumables = gear.adjustImbues(player.consumables);
-			}
-
 			const onProgress = options.onProgress ?? noop;
 			const result = await this.dispatchSim(request, onProgress, signals);
 
@@ -466,12 +452,8 @@ export class Sim {
 				throw new SimError(result.error.message);
 			}
 
-			if (options.raw) return [request, result];
-
 			const simResult = await SimResult.makeNew(request, result);
-			if (!options.silent) {
-				this.simResultEmitter.emit(simResult);
-			}
+			this.simResultEmitter.emit(simResult);
 			return simResult;
 		} catch (error) {
 			if (error instanceof SimError) throw error;
@@ -483,7 +465,7 @@ export class Sim {
 		}
 	}
 
-	// Normalizes gear for a sim/bulk/reforge request
+	// Normalizes gear for a bulk or gem request
 	private static prepareGear(gear: Gear, enchanter: boolean): Gear {
 		// Remove ring enchants if not an enchanter.
 		if (!enchanter) {
@@ -852,7 +834,7 @@ export class Sim {
 		raid.debuffs = Debuffs.clone(settings.debuffs ?? Debuffs.create());
 		party.buffs = PartyBuffs.clone(settings.partyBuffs ?? PartyBuffs.create());
 		player.buffs = IndividualBuffs.clone(settings.playerBuffs ?? IndividualBuffs.create());
-		player.race = settings.race;
+		if (settings.race in Race) player.race = settings.race;
 		[player.profession1, player.profession2] = professionSlots(settings.professions, [player.profession1, player.profession2]);
 		player.shattFaction = settings.shattFaction;
 		// The potions and conjured items a sim may pick from follow the class and spec alone, so they stay as sent. The swap

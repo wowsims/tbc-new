@@ -103,6 +103,8 @@ export class Encounter {
 			return;
 		}
 		const clone = TargetProto.clone(targets[index]);
+		// A saved target can hold fewer stats than there are, and a write past its end leaves a hole no JSON can hold.
+		clone.stats = new Stats(clone.stats).asProtoArray();
 		modify(clone);
 		targets[index] = clone;
 		this.set({ targets });

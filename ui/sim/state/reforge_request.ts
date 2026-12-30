@@ -11,6 +11,7 @@ import {
 	ItemSwap,
 	PartyBuffs,
 	Profession,
+	Race,
 	RaidBuffs,
 	ShattrathFaction,
 	UnitStats,
@@ -80,7 +81,7 @@ function cacheRelevantBuildPlayerProto(player: Player<any>, { talentsString, bon
 	if (settings) {
 		playerProto.buffs = IndividualBuffs.clone(settings.playerBuffs ?? IndividualBuffs.create());
 		playerProto.consumables = ConsumesSpec.clone(settings.consumables ?? ConsumesSpec.create());
-		playerProto.race = settings.race;
+		if (settings.race in Race) playerProto.race = settings.race;
 		[playerProto.profession1, playerProto.profession2] = professionSlots(settings.professions, [playerProto.profession1, playerProto.profession2]);
 		playerProto.enableItemSwap = settings.enableItemSwap;
 		playerProto.itemSwap = ItemSwap.clone(settings.itemSwap ?? ItemSwap.create());

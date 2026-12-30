@@ -165,6 +165,15 @@ describe('getReforgeConfigHash for a Batch Builds request', () => {
 		expect(await hashOf(sim, player, build)).toBe(await hashOf(sim, player));
 	});
 
+	it('keys a build whose settings hold a number that is no race here by the live race, which its request sends', async () => {
+		const { sim, player } = await makePlayer();
+		const settings = SavedSettings.create({ ...liveSettings(sim, player), race: 77 as Race });
+
+		expect(await hashOf(sim, player, { talentsString: player.getTalentsString(), bonusStats: player.getBonusStats().toProto(), settings })).toBe(
+			await hashOf(sim, player),
+		);
+	});
+
 	it('keys a build by its own talents, bonus stats and settings', async () => {
 		const { sim, player } = await makePlayer();
 		const build = { talentsString: player.getTalentsString(), bonusStats: player.getBonusStats().toProto(), settings: liveSettings(sim, player) };

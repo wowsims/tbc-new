@@ -703,7 +703,8 @@ export class Player<SpecType extends Spec> {
 		return this.slice().race;
 	}
 	setRace(newRace: Race) {
-		if (newRace != this.getRace()) {
+		// A save or link can hold a number that is no race here, which has no name to show.
+		if (newRace in Race && newRace != this.getRace()) {
 			this.patch('race', newRace);
 		}
 	}

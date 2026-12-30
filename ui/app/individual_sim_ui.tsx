@@ -21,13 +21,11 @@ import i18n from '@i18n/config';
 import { LaunchStatus } from '@sim/constants/other';
 import { SimSettingCategories } from '@sim/constants/sim_settings';
 import { Player } from '@sim/player/player';
-import { Gear } from '@sim/proto/gear';
 import { SimResult } from '@sim/proto/sim_result';
 import { StatSweepSettings } from '@sim/settings/stat_sweep_settings';
 import { StatWeightActionSettings } from '@sim/settings/stat_weight_settings';
 import { RunSimOptions, Sim, SimError } from '@sim/sim';
 import type { IndividualSimHost, SimWarning } from '@sim/sim_host';
-import { RequestTypes } from '@sim/sim_signal_manager';
 import type { SpecDefinition } from '@sim/spec_config';
 import { IndividualSimUIConfig, itemSwapEnabledSpecs } from '@sim/spec_config';
 import { LinkImportPrompt } from '@sim/state/link_import_prompt';
@@ -221,7 +219,7 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 	async runIndividualSim(onProgress: WorkerProgressCallback, options: RunSimOptions = {}) {
 		this.resultsViewer.setPending();
 		try {
-			const result = await this.sim.runs.start(SimRunKind.IndividualSim, () => this.sim.runSim({ ...options, precision: true, onProgress, raw: false }));
+			const result = await this.sim.runs.start(SimRunKind.IndividualSim, () => this.sim.runSim({ ...options, precision: true, onProgress }));
 			this.notifyIfCancelled(result);
 			return result;
 		} catch (e) {
@@ -230,21 +228,10 @@ export class SimHostObject<SpecType extends Spec> implements IndividualSimHost<S
 		}
 	}
 
-	async runGearSim(gear: Gear, onProgress: WorkerProgressCallback, options: RunSimOptions = {}) {
-		try {
-			await this.sim.signalManager.abortType(RequestTypes.IndividualSim);
-			return this.sim.runSim({ ...options, gear, onProgress, raw: true });
-		} catch (e) {
-			this.handleCrash(e);
-		}
-	}
-
 	async runSingleIteration(options: RunSimOptions = {}) {
 		this.resultsViewer.setPending();
 		try {
-			const result = await this.sim.runs.start(SimRunKind.IndividualSim, () =>
-				this.sim.runSim({ debug: true, singleIteration: true, ...options, raw: false }),
-			);
+			const result = await this.sim.runs.start(SimRunKind.IndividualSim, () => this.sim.runSim({ debug: true, singleIteration: true, ...options }));
 			this.notifyIfCancelled(result);
 			return result;
 		} catch (e) {

@@ -19,6 +19,7 @@ import { IndividualSimSettings } from '@generated/proto/ui';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Gear } from './proto/gear';
+import { SimResult } from './proto/sim_result';
 import { type ReforgeOptimizeConfig, Sim, SimError } from './sim';
 import type { SimSignals } from './sim_signal_manager';
 import type { Env } from './state/env';
@@ -219,6 +220,8 @@ describe('Sim.waitForInit', () => {
 
 describe('Sim.runSim', () => {
 	beforeEach(() => {
+		// `makeRequest` gives no encounter and the results no metrics, which `makeNew` reads.
+		vi.spyOn(SimResult, 'makeNew').mockResolvedValue({} as SimResult);
 		mocks.raidSimAsync.mockReset().mockResolvedValue(RaidSimResult.create());
 		mocks.runFixedSim.mockReset().mockResolvedValue(RaidSimResult.create());
 		mocks.runPrecisionTargetSim.mockReset().mockResolvedValue(RaidSimResult.create());
@@ -228,7 +231,7 @@ describe('Sim.runSim', () => {
 		const sim = makeSim();
 		vi.spyOn(sim.raid, 'isEmpty').mockReturnValue(true);
 
-		await expect(sim.runSim({ raw: true })).rejects.toThrow('sim.run_errors.raid_empty');
+		await expect(sim.runSim()).rejects.toThrow('sim.run_errors.raid_empty');
 		expect(runningSignals(sim).size).toBe(0);
 		expect(mocks.raidSimAsync).not.toHaveBeenCalled();
 	});
@@ -237,58 +240,18 @@ describe('Sim.runSim', () => {
 		const sim = makeSim();
 		vi.spyOn(sim.encounter, 'getTargets').mockReturnValue([]);
 
-		await expect(sim.runSim({ raw: true })).rejects.toThrow('sim.run_errors.no_targets');
+		await expect(sim.runSim()).rejects.toThrow('sim.run_errors.no_targets');
 	});
 
-	it('substitutes the gear option onto the player, stripping ring enchants for a non-enchanter', async () => {
+	it('sends out the result it returns', async () => {
 		const sim = makeSim();
-		const gear = makeGear('gear');
-
-		await sim.runSim({ gear, raw: true });
-
-		expect(gear.withoutEnchanting).toHaveBeenCalled();
-		const [request] = mocks.raidSimAsync.mock.calls[0];
-		const player = request.raid.parties[0].players[0];
-		expect(player.database).toEqual({ label: 'gear-stripped' });
-		expect(player.equipment).toEqual({ label: 'gear-stripped' });
-	});
-
-	it('keeps the ring enchants when the player is an enchanter', async () => {
-		const sim = makeSim({ profession: Profession.Enchanting });
-		const gear = makeGear('gear');
-
-		await sim.runSim({ gear, raw: true });
-
-		expect(gear.withoutEnchanting).not.toHaveBeenCalled();
-		const [request] = mocks.raidSimAsync.mock.calls[0];
-		expect(request.raid.parties[0].players[0].database).toEqual({ label: 'gear' });
-	});
-
-	it('leaves the player untouched when no gear option is given', async () => {
-		const sim = makeSim();
-
-		await sim.runSim({ raw: true });
-
-		const [request] = mocks.raidSimAsync.mock.calls[0];
-		const player = request.raid.parties[0].players[0];
-		expect(player.database).toBeUndefined();
-		expect(player.equipment).toBeUndefined();
-	});
-
-	it('returns the raw request/result pair without building or emitting a SimResult', async () => {
-		const sim = makeSim();
-		const result = RaidSimResult.create();
-		mocks.raidSimAsync.mockResolvedValue(result);
+		const result = {} as SimResult;
+		vi.mocked(SimResult.makeNew).mockResolvedValue(result);
 		const emitted = vi.fn();
 		sim.simResultEmitter.on(emitted);
 
-		const returned = await sim.runSim({ raw: true });
-
-		expect(Array.isArray(returned)).toBe(true);
-		const [request, raw] = returned as [RaidSimRequest, RaidSimResult];
-		expect(request).toBe(mocks.raidSimAsync.mock.calls[0][0]);
-		expect(raw).toBe(result);
-		expect(emitted).not.toHaveBeenCalled();
+		expect(await sim.runSim()).toBe(result);
+		expect(emitted.mock.calls).toEqual([[result]]);
 	});
 
 	it('returns an aborted outcome instead of throwing, and unregisters its signals', async () => {
@@ -327,7 +290,7 @@ describe('Sim.runSim', () => {
 			mocks.raidSimAsync.mockClear();
 			const sim = makeSim({ iterations, concurrent: true });
 
-			await sim.runSim({ raw: true });
+			await sim.runSim();
 
 			expect(mocks.raidSimAsync).toHaveBeenCalledTimes(1);
 		}
@@ -337,7 +300,7 @@ describe('Sim.runSim', () => {
 	it('runs a count past one block in blocks across workers when wasm concurrency is available', async () => {
 		const sim = makeSim({ iterations: 101, concurrent: true });
 
-		await sim.runSim({ raw: true });
+		await sim.runSim();
 
 		expect(mocks.runFixedSim).toHaveBeenCalledTimes(1);
 		expect(mocks.raidSimAsync).not.toHaveBeenCalled();
@@ -351,12 +314,12 @@ describe('Sim.runSim', () => {
 		};
 		const concurrent = makeSim({ concurrent: true });
 		vi.spyOn(concurrent, 'makeRaidSimRequest').mockImplementation(precise);
-		await concurrent.runSim({ precision: true, raw: true });
+		await concurrent.runSim({ precision: true });
 		expect([mocks.runPrecisionTargetSim.mock.calls.length, mocks.raidSimAsync.mock.calls.length]).toEqual([1, 0]);
 
 		const single = makeSim();
 		vi.spyOn(single, 'makeRaidSimRequest').mockImplementation(precise);
-		await single.runSim({ precision: true, raw: true });
+		await single.runSim({ precision: true });
 		expect([mocks.runPrecisionTargetSim.mock.calls.length, mocks.raidSimAsync.mock.calls.length]).toEqual([1, 1]);
 	});
 
@@ -364,7 +327,7 @@ describe('Sim.runSim', () => {
 		const sim = makeSim();
 		const onProgress = vi.fn();
 
-		await sim.runSim({ onProgress, raw: true });
+		await sim.runSim({ onProgress });
 
 		expect(mocks.raidSimAsync.mock.calls[0][1]).toBe(onProgress);
 	});
@@ -401,12 +364,6 @@ describe("a request for other gear keeps the player's own items", () => {
 		);
 		return sim;
 	};
-
-	it('in a sim run', async () => {
-		mocks.raidSimAsync.mockReset().mockResolvedValue(RaidSimResult.create());
-		await makeGearSim().runSim({ gear: otherGear(), raw: true });
-		expectOwnItems(mocks.raidSimAsync.mock.calls[0][0].raid).toEqual([FOOD]);
-	});
 
 	it('in a gem solve', async () => {
 		mocks.reforgeOptimizeAsync.mockReset().mockResolvedValue({});

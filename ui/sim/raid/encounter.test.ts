@@ -1,4 +1,4 @@
-import { Encounter as EncounterProto, InputType, PresetEncounter, PresetTarget, Target as TargetProto, TargetInput } from '@generated/proto/common';
+import { Encounter as EncounterProto, InputType, PresetEncounter, PresetTarget, Stat, Target as TargetProto, TargetInput } from '@generated/proto/common';
 import { staleTargetInputsFixture } from '@testing/sim/target_inputs';
 import { describe, expect, it } from 'vitest';
 
@@ -68,6 +68,16 @@ describe('Encounter', () => {
 
 		expect(dbTarget.level).toBe(93);
 		expect(dbTarget.targetInputs[0].numberValue).toBe(3);
+	});
+
+	it('modifyTarget leaves no hole in the stats of a target saved with none', () => {
+		const encounter = makeEncounter();
+		encounter.setTargets([TargetProto.create()]);
+
+		encounter.modifyTarget(0, target => (target.stats[Stat.StatArmor] = 7685));
+
+		expect(encounter.toProto().targets[0].stats[Stat.StatArmor]).toBe(7685);
+		expect(() => EncounterProto.toJson(encounter.toProto())).not.toThrow();
 	});
 
 	// A boss saved when its preset had other inputs gets the preset's on every load, which all go through fromProto.
