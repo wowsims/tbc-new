@@ -606,6 +606,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestArcane-AllItems-GreatswordofForlornVisions-28367"
+ value: {
+  dps: 1972.42777
+  tps: 998.01536
+ }
+}
+dps_results: {
  key: "TestArcane-AllItems-Gri'lek'sCharmofValor-19952"
  value: {
   dps: 1899.72758
@@ -708,6 +715,13 @@ dps_results: {
  value: {
   dps: 1894.00189
   tps: 944.98384
+ }
+}
+dps_results: {
+ key: "TestArcane-AllItems-KhoriumChampion-23541"
+ value: {
+  dps: 1972.42777
+  tps: 998.01536
  }
 }
 dps_results: {
@@ -911,6 +925,13 @@ dps_results: {
  value: {
   dps: 1894.00189
   tps: 944.98384
+ }
+}
+dps_results: {
+ key: "TestArcane-AllItems-Revenger-28311"
+ value: {
+  dps: 1972.42777
+  tps: 998.01536
  }
 }
 dps_results: {

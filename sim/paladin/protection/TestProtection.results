@@ -526,6 +526,14 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestProtection-AllItems-DesolationBattlegear"
+ value: {
+  dps: 888.18923
+  tps: 1569.49932
+  dtps: 1875.8555
+ }
+}
+dps_results: {
  key: "TestProtection-AllItems-DirebrewHops-281748"
  value: {
   dps: 902.09938
@@ -1335,6 +1343,14 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestProtection-AllItems-Revenger-28311"
+ value: {
+  dps: 917.49043
+  tps: 1653.46536
+  dtps: 1234.21191
+ }
+}
+dps_results: {
  key: "TestProtection-AllItems-RobeoftheElderScribes-28602"
  value: {
   dps: 917.22278
@@ -1572,6 +1588,14 @@ dps_results: {
  value: {
   dps: 889.24956
   tps: 1599.72373
+  dtps: 1234.21191
+ }
+}
+dps_results: {
+ key: "TestProtection-AllItems-TheDecapitator-28767"
+ value: {
+  dps: 917.49043
+  tps: 1653.46536
   dtps: 1234.21191
  }
 }

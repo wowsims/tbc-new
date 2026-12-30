@@ -81,6 +81,43 @@ var ItemSetWastewalkerArmor = core.NewItemSet(core.ItemSet{
 	},
 })
 
+// Dungeon Set 3 - DPS - Mail
+var ItemSetDesolationBattlegear = core.NewItemSet(core.ItemSet{
+	ID:   660,
+	Name: "Desolation Battlegear",
+	Bonuses: map[int32]core.ApplySetBonus{
+		2: func(agent core.Agent, setBonusAura *core.Aura) {
+			// Increases your hit rating by 35.
+			setBonusAura.
+				AttachStatBuff(stats.MeleeHitRating, 35).
+				ExposeToAPL(37609)
+		},
+		4: func(agent core.Agent, setBonusAura *core.Aura) {
+			// Your attacks have a chance to grant you 160 attack power for 15 sec.
+			// The game files state 1%, half the chance of the Plate and Leather sets.
+			aura := agent.GetCharacter().NewTemporaryStatsAura(
+				"Heroic Resolution",
+				core.ActionID{SpellID: 37612},
+				stats.Stats{stats.AttackPower: 160, stats.RangedAttackPower: 160},
+				time.Second*15,
+			)
+
+			setBonusAura.
+				AttachProcTrigger(core.ProcTrigger{
+					Name:       "Desolation Battlegear - 4PC",
+					ProcChance: 0.01,
+					ProcMask:   core.ProcMaskMeleeOrRanged,
+					Outcome:    core.OutcomeLanded,
+					Callback:   core.CallbackOnSpellHitDealt,
+					Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+						aura.Activate(sim)
+					},
+				}).
+				ExposeToAPL(37617)
+		},
+	},
+})
+
 // Dungeon Set 3 - Cloth
 var ItemSetManaEtchedRegalia = core.NewItemSet(core.ItemSet{
 	ID:   658,

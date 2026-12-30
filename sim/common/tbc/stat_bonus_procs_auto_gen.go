@@ -3929,21 +3929,6 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Heal self for 450 and increases Strength by 120 for 30s.
-	// https://www.wowhead.com/tbc/spell=16916
-	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
-	//	Callback:           core.CallbackEmpty,
-	//	ProcMask:           core.ProcMaskUnknown,
-	//	Outcome:            core.OutcomeEmpty,
-	//	RequireDamageDealt: false
-	// }, []shared.ItemVariant{
-	//	{ItemID: 23541, ItemName: "Khorium Champion"},
-	// })
-
-	// TODO: Manual implementation required
-	//       This can be ignored if the effect has already been implemented.
-	//       With next db run the item will be removed if implemented.
-	//
 	// Absorbs 900 damage. Lasts 20s.
 	// https://www.wowhead.com/tbc/spell=29506
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
@@ -4692,21 +4677,6 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Steals 125 life from target enemy.
-	// https://www.wowhead.com/tbc/spell=34107
-	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
-	//	Callback:           core.CallbackEmpty,
-	//	ProcMask:           core.ProcMaskUnknown,
-	//	Outcome:            core.OutcomeEmpty,
-	//	RequireDamageDealt: false
-	// }, []shared.ItemVariant{
-	//	{ItemID: 28311, ItemName: "Revenger"},
-	// })
-
-	// TODO: Manual implementation required
-	//       This can be ignored if the effect has already been implemented.
-	//       With next db run the item will be removed if implemented.
-	//
 	// Increases the final healing value of your Lifebloom by 87.
 	// https://www.wowhead.com/tbc/spell=42367
 	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
@@ -4746,21 +4716,6 @@ func RegisterAllProcs() {
 	//	RequireDamageDealt: false
 	// }, []shared.ItemVariant{
 	//	{ItemID: 28357, ItemName: "Gladiator's Totem of the Third Wind"},
-	// })
-
-	// TODO: Manual implementation required
-	//       This can be ignored if the effect has already been implemented.
-	//       With next db run the item will be removed if implemented.
-	//
-	// Protects the bearer against physical attacks, increasing Armor by +2750 for 10s.
-	// https://www.wowhead.com/tbc/spell=34199
-	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
-	//	Callback:           core.CallbackEmpty,
-	//	ProcMask:           core.ProcMaskUnknown,
-	//	Outcome:            core.OutcomeEmpty,
-	//	RequireDamageDealt: false
-	// }, []shared.ItemVariant{
-	//	{ItemID: 28367, ItemName: "Greatsword of Forlorn Visions"},
 	// })
 
 	// TODO: Manual implementation required
@@ -5019,36 +4974,6 @@ func RegisterAllProcs() {
 	//	RequireDamageDealt: false
 	// }, []shared.ItemVariant{
 	//	{ItemID: 28719, ItemName: "Grand Marshal's Wyrmhide Gloves"},
-	// })
-
-	// TODO: Manual implementation required
-	//       This can be ignored if the effect has already been implemented.
-	//       With next db run the item will be removed if implemented.
-	//
-	// Hurls your axe in an attempt to decapitate your target causing 567 damage.
-	// https://www.wowhead.com/tbc/spell=37208
-	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
-	//	Callback:           core.CallbackEmpty,
-	//	ProcMask:           core.ProcMaskUnknown,
-	//	Outcome:            core.OutcomeEmpty,
-	//	RequireDamageDealt: false
-	// }, []shared.ItemVariant{
-	//	{ItemID: 28767, ItemName: "The Decapitator"},
-	// })
-
-	// TODO: Manual implementation required
-	//       This can be ignored if the effect has already been implemented.
-	//       With next db run the item will be removed if implemented.
-	//
-	// Steals 315 life from target enemy.
-	// https://www.wowhead.com/tbc/spell=34696
-	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
-	//	Callback:           core.CallbackEmpty,
-	//	ProcMask:           core.ProcMaskUnknown,
-	//	Outcome:            core.OutcomeEmpty,
-	//	RequireDamageDealt: false
-	// }, []shared.ItemVariant{
-	//	{ItemID: 28774, ItemName: "Glaive of the Pit"},
 	// })
 
 	// TODO: Manual implementation required
@@ -6569,21 +6494,6 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Your Moonfire ability has a chance to grant up to 140 spell damage and healing for 10s.
-	// https://www.wowhead.com/tbc/spell=43740
-	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
-	//	Callback:           core.CallbackEmpty,
-	//	ProcMask:           core.ProcMaskUnknown,
-	//	Outcome:            core.OutcomeEmpty,
-	//	RequireDamageDealt: false
-	// }, []shared.ItemVariant{
-	//	{ItemID: 33510, ItemName: "Idol of the Unseen Moon"},
-	// })
-
-	// TODO: Manual implementation required
-	//       This can be ignored if the effect has already been implemented.
-	//       With next db run the item will be removed if implemented.
-	//
 	// Causes your Maim ability to interrupt spellcasting and prevent any spell in that school from being cast
 	// for 3s.
 	// https://www.wowhead.com/tbc/spell=44835
@@ -7979,6 +7889,18 @@ func RegisterAllProcs() {
 		ClassSpellsOnly:    true,
 	}, []shared.ItemVariant{
 		{ItemID: 28190, ItemName: "Scarab of the Infinite Cycle"},
+	})
+
+	// Protects the bearer against physical attacks, increasing Armor by +2750 for 10s.
+	// https://www.wowhead.com/tbc/spell=34199
+	shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
+		Callback:           core.CallbackOnSpellHitDealt,
+		ProcMask:           core.ProcMaskUnknown,
+		Outcome:            core.OutcomeLanded,
+		RequireDamageDealt: false,
+		IsWeaponProc:       true,
+	}, []shared.ItemVariant{
+		{ItemID: 28367, ItemName: "Greatsword of Forlorn Visions"},
 	})
 
 	// Chance on spell critical hit to increase your spell damage and healing by 225 for 10 secs.

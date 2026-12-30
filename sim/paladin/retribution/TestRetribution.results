@@ -478,6 +478,14 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestRetribution-AllItems-DesolationBattlegear"
+ value: {
+  dps: 1601.07269
+  tps: 812.79384
+  dtps: 7.62307
+ }
+}
+dps_results: {
  key: "TestRetribution-AllItems-Despair-28573"
  value: {
   dps: 1939.62792
@@ -742,6 +750,14 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestRetribution-AllItems-GlaiveofthePit-28774"
+ value: {
+  dps: 1897.00589
+  tps: 957.65676
+  dtps: 7.739
+ }
+}
+dps_results: {
  key: "TestRetribution-AllItems-GlowingCrystalInsignia-25619"
  value: {
   dps: 1801.11233
@@ -763,6 +779,14 @@ dps_results: {
   dps: 1794.24291
   tps: 906.69244
   dtps: 7.57265
+ }
+}
+dps_results: {
+ key: "TestRetribution-AllItems-GreatswordofForlornVisions-28367"
+ value: {
+  dps: 1917.97863
+  tps: 967.9334
+  dtps: 7.739
  }
 }
 dps_results: {
@@ -891,6 +915,14 @@ dps_results: {
   dps: 1700.48863
   tps: 861.56875
   dtps: 7.62307
+ }
+}
+dps_results: {
+ key: "TestRetribution-AllItems-KhoriumChampion-23541"
+ value: {
+  dps: 1937.5983
+  tps: 977.54704
+  dtps: 7.739
  }
 }
 dps_results: {

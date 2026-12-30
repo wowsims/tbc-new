@@ -501,6 +501,14 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestHunter-AllItems-DesolationBattlegear"
+ value: {
+  dps: 3015.59496
+  tps: 1439.24864
+  dtps: 8.00821
+ }
+}
+dps_results: {
  key: "TestHunter-AllItems-Despair-28573"
  value: {
   dps: 3412.69518
@@ -789,6 +797,14 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestHunter-AllItems-GlaiveofthePit-28774"
+ value: {
+  dps: 3407.01685
+  tps: 1680.83709
+  dtps: 8.20321
+ }
+}
+dps_results: {
  key: "TestHunter-AllItems-GlowingCrystalInsignia-25619"
  value: {
   dps: 3341.43221
@@ -818,6 +834,14 @@ dps_results: {
   dps: 3376.86724
   tps: 1663.94045
   dtps: 8.00049
+ }
+}
+dps_results: {
+ key: "TestHunter-AllItems-GreatswordofForlornVisions-28367"
+ value: {
+  dps: 3409.85602
+  tps: 1682.8245
+  dtps: 8.20321
  }
 }
 dps_results: {
@@ -962,6 +986,14 @@ dps_results: {
   dps: 3380.37315
   tps: 1663.27839
   dtps: 8.43916
+ }
+}
+dps_results: {
+ key: "TestHunter-AllItems-KhoriumChampion-23541"
+ value: {
+  dps: 3413.57102
+  tps: 1684.81261
+  dtps: 8.17047
  }
 }
 dps_results: {
@@ -1245,6 +1277,14 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestHunter-AllItems-Revenger-28311"
+ value: {
+  dps: 3405.51836
+  tps: 1681.42492
+  dtps: 8.20321
+ }
+}
+dps_results: {
  key: "TestHunter-AllItems-RiftStalkerArmor"
  value: {
   dps: 3201.5819
@@ -1499,6 +1539,14 @@ dps_results: {
   dps: 3154.32405
   tps: 1522.22045
   dtps: 8.31393
+ }
+}
+dps_results: {
+ key: "TestHunter-AllItems-TheDecapitator-28767"
+ value: {
+  dps: 3426.28245
+  tps: 1692.86974
+  dtps: 8.01777
  }
 }
 dps_results: {

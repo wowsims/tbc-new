@@ -144,6 +144,7 @@ func NewCharacter(party *Party, partyIndex int, player *proto.Player) Character 
 
 	character.baseStats = BaseStats[BaseStatsKey{Race: character.Race, Class: character.Class}]
 
+	character.baseSpellCritPercent = character.baseStats[stats.SpellCritPercent]
 	character.AddStats(character.baseStats)
 	character.addUniversalStatDependencies()
 

@@ -278,6 +278,102 @@ func init() {
 		},
 	})
 
+	// Khorium Champion
+	// Logs of one paladin: 90 procs on 2,724 hits, 0.6 PPM.
+	itemhelpers.CreateWeaponProcTrigger(itemhelpers.WeaponProcTrigger{
+		ItemID: 23541,
+		Name:   "Khorium Champion",
+		PPM:    0.6,
+		Handler: func(character *core.Character) core.ProcHandler {
+			actionID := core.ActionID{SpellID: 16916}
+			healthMetrics := character.NewHealthMetrics(actionID)
+			aura := character.NewTemporaryStatsAura("Strength of the Champion", actionID, stats.Stats{stats.Strength: 120}, time.Second*30)
+			character.AddStatProcBuff(23541, aura, false, core.AllMeleeWeaponSlots())
+
+			return func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
+				aura.Activate(sim)
+				character.GainHealth(sim, sim.Roll(270, 450), healthMetrics)
+			}
+		},
+	})
+
+	// Leeches can be resisted and never crit: none of these two weapons' 79 in the logs did, nor of 232 Death Coils, a
+	// leech too. The coefficients are those of the game files.
+	newDrainLifeWeaponEffect := func(itemID int32, itemName string, ppm float64, spellID int32, minDmg float64, maxDmg float64, coefficient float64) {
+		itemhelpers.CreateWeaponProcSpell(itemhelpers.WeaponProcSpell{
+			ItemID: itemID,
+			Name:   itemName,
+			PPM:    ppm,
+			Spell: func(character *core.Character) *core.Spell {
+				actionID := core.ActionID{SpellID: spellID}
+				healthMetrics := character.NewHealthMetrics(actionID)
+
+				return character.GetOrRegisterSpell(core.SpellConfig{
+					ActionID:    actionID,
+					SpellSchool: core.SpellSchoolShadow,
+					DefenseType: core.DefenseTypeMagic,
+					ProcMask:    core.ProcMaskEmpty,
+
+					DamageMultiplier: 1,
+					ThreatMultiplier: 1,
+					BonusCoefficient: coefficient,
+
+					ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+						result := spell.CalcAndDealDamage(sim, target, sim.Roll(minDmg, maxDmg), spell.OutcomeMagicHit)
+						character.GainHealth(sim, result.Damage, healthMetrics)
+					},
+				})
+			},
+		})
+	}
+
+	// Logs of one warrior: 63 procs on about 2,670 hits of its hand, 0.94 PPM.
+	newDrainLifeWeaponEffect(28311, "Revenger", 1, 34107, 105, 125, 1)
+	// Logs of one paladin: 28 procs on 309 hits against bosses, 1.47 PPM, and about 1.2 PPM over all of its hits.
+	newDrainLifeWeaponEffect(28774, "Glaive of the Pit", 1.33, 34696, 285, 315, 0)
+
+	// The Decapitator
+	// Its spell has no defense type. In a log it ignores armor: 495 damage from a warrior in Defensive Stance, unmitigated,
+	// while the boss took 28% off the next Heroic Strike. It has no global cooldown.
+	core.NewItemEffect(28767, func(agent core.Agent) {
+		character := agent.GetCharacter()
+
+		spell := character.RegisterSpell(core.SpellConfig{
+			ActionID:     core.ActionID{ItemID: 28767},
+			SpellSchool:  core.SpellSchoolPhysical,
+			ProcMask:     core.ProcMaskEmpty,
+			Flags:        core.SpellFlagNoOnCastComplete | core.SpellFlagIgnoreResists,
+			MaxRange:     40,
+			MissileSpeed: 20,
+
+			Cast: core.CastConfig{
+				CD: core.Cooldown{
+					Timer:    character.NewTimer(),
+					Duration: time.Minute * 3,
+				},
+				SharedCD: core.Cooldown{
+					Timer:    character.GetOffensiveTrinketCD(),
+					Duration: time.Second * 10,
+				},
+			},
+
+			DamageMultiplier: 1,
+			ThreatMultiplier: 1,
+
+			ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+				result := spell.CalcDamage(sim, target, sim.Roll(513, 567), spell.OutcomeBaseSpellCrit)
+				spell.WaitTravelTime(sim, func(sim *core.Simulation) {
+					spell.DealDamage(sim, result)
+				})
+			},
+		})
+
+		character.AddMajorCooldown(core.MajorCooldown{
+			Spell: spell,
+			Type:  core.CooldownTypeDPS,
+		})
+	})
+
 	// Warglaives of Azzinoth
 	core.NewItemSet(core.ItemSet{
 		Name:  "The Twin Blades of Azzinoth",

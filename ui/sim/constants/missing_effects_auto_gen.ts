@@ -1548,12 +1548,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		23541, // Khorium Champion
-		[
-			"Heal self for 450 and increases Strength by 120 for 30s.", // 16916 - https://www.wowhead.com/tbc/spell=16916
-		]
-	],
-	[
 		23558, // The Burrower's Shell
 		[
 			"Absorbs 900 damage. Lasts 20s.", // 29506 - https://www.wowhead.com/tbc/spell=29506
@@ -1874,12 +1868,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		28311, // Revenger
-		[
-			"Steals 125 life from target enemy.", // 34107 - https://www.wowhead.com/tbc/spell=34107
-		]
-	],
-	[
 		28355, // Gladiator's Idol of Tenacity
 		[
 			"Increases the final healing value of your Lifebloom by 87.", // 42367 - https://www.wowhead.com/tbc/spell=42367
@@ -1895,12 +1883,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		28357, // Gladiator's Totem of the Third Wind
 		[
 			"Causes your Lesser Healing Wave to increase the target's Resilience rating by 26 for 6s.", // 34132 - https://www.wowhead.com/tbc/spell=34132
-		]
-	],
-	[
-		28367, // Greatsword of Forlorn Visions
-		[
-			"Protects the bearer against physical attacks, increasing Armor by +2750 for 10s.", // 34199 - https://www.wowhead.com/tbc/spell=34199
 		]
 	],
 	[
@@ -1991,18 +1973,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		28719, // Grand Marshal's Wyrmhide Gloves
 		[
 			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
-		]
-	],
-	[
-		28767, // The Decapitator
-		[
-			"Hurls your axe in an attempt to decapitate your target causing 567 damage.", // 37208 - https://www.wowhead.com/tbc/spell=37208
-		]
-	],
-	[
-		28774, // Glaive of the Pit
-		[
-			"Steals 315 life from target enemy.", // 34696 - https://www.wowhead.com/tbc/spell=34696
 		]
 	],
 	[
@@ -2604,12 +2574,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		33508, // Idol of Budding Life
 		[
 			"Reduces the mana cost of Rejuvenation by 36.", // 43736 - https://www.wowhead.com/tbc/spell=43736
-		]
-	],
-	[
-		33510, // Idol of the Unseen Moon
-		[
-			"Your Moonfire ability has a chance to grant up to 140 spell damage and healing for 10s.", // 43740 - https://www.wowhead.com/tbc/spell=43740
 		]
 	],
 	[

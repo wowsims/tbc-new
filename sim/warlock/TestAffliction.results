@@ -606,6 +606,13 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestAffliction-AllItems-GreatswordofForlornVisions-28367"
+ value: {
+  dps: 1929.67001
+  tps: 1139.52481
+ }
+}
+dps_results: {
  key: "TestAffliction-AllItems-Gri'lek'sCharmofValor-19952"
  value: {
   dps: 1861.46924
@@ -708,6 +715,13 @@ dps_results: {
  value: {
   dps: 1856.19053
   tps: 1090.99095
+ }
+}
+dps_results: {
+ key: "TestAffliction-AllItems-KhoriumChampion-23541"
+ value: {
+  dps: 1929.67001
+  tps: 1139.52481
  }
 }
 dps_results: {
@@ -918,6 +932,13 @@ dps_results: {
  value: {
   dps: 1856.19053
   tps: 1090.99095
+ }
+}
+dps_results: {
+ key: "TestAffliction-AllItems-Revenger-28311"
+ value: {
+  dps: 1929.67001
+  tps: 1139.52481
  }
 }
 dps_results: {

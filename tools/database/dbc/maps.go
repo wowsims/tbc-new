@@ -421,6 +421,7 @@ var MapItemIdToPPM = map[int32]float64{
 	// 22559: 1,    // Mongoose
 	27901: 1,    // Blackout Truncheon. Logs of one rogue: 101 procs on about 4,130 main hand hits, 0.98 PPM
 	28579: 1,    // Romulo's Poison Vial
+	28367: 1,    // Greatsword of Forlorn Visions. Logs of a warrior and a paladin: 40 procs on 566 hits on bosses, 1.2 PPM
 	28429: 1,    // Lionheart Champion
 	28430: 1,    // Lionheart Executioner
 	28437: 1,    // Drakefist Hammer
@@ -431,18 +432,17 @@ var MapItemIdToPPM = map[int32]float64{
 	28830: 1,    // Dragonspine Trophy 20s ICD
 	// Band of the Eternal Champion 60s ICD. Logs: 3.2% a hit at 2.2 s weapon speed, 4.9% at 3.0 s, 0.95 PPM in all.
 	29301: 1,
-	29348: 1,   // The Bladefist
-	29693: 0.5, // Khorium Champion
-	29962: 1,   // Heartrazor
-	29996: 1,   // Rod of the sun king
-	30090: 1,   // World Breaker
-	30311: 2,   // Warp Slicer
-	30316: 2,   // Devastation
-	31323: 1,   // Don Santos' Famous Hunting Rifle
-	31331: 2,   // The Night blade
-	31859: 1,   // Darkmoon Card: Madness
-	32262: 1,   // Syphon of the Nathrezim
-	32505: 1,   // Madness of the Betrayer
+	29348: 1, // The Bladefist
+	29962: 1, // Heartrazor
+	29996: 1, // Rod of the sun king
+	30090: 1, // World Breaker
+	30311: 2, // Warp Slicer
+	30316: 2, // Devastation
+	31323: 1, // Don Santos' Famous Hunting Rifle
+	31331: 2, // The Night blade
+	31859: 1, // Darkmoon Card: Madness
+	32262: 1, // Syphon of the Nathrezim
+	32505: 1, // Madness of the Betrayer
 }
 
 // Items whose proc rate is nowhere in the spell data - ProcChance is 0, or the >100 sentinel that

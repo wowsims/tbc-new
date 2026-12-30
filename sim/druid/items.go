@@ -78,6 +78,26 @@ func init() {
 		character.ItemSwap.RegisterProc(23197, aura)
 	})
 
+	// Idol of the Unseen Moon: Moonfire has a 50% chance to grant 140 spell damage and healing for 10 sec.
+	// Logs of three druids: 353 procs on 684 landed Moonfires, none on 15 resisted or immune.
+	core.NewItemEffect(33510, func(agent core.Agent) {
+		druid := agent.(DruidAgent).GetDruid()
+		procAura := druid.NewTemporaryStatsAura("Lunar Grace", core.ActionID{SpellID: 43740}, stats.Stats{stats.SpellDamage: 140, stats.HealingPower: 140}, time.Second*10)
+
+		aura := druid.MakeProcTriggerAura(core.ProcTrigger{
+			Name:           "Idol of the Unseen Moon",
+			Callback:       core.CallbackOnSpellHitDealt,
+			ClassSpellMask: DruidSpellMoonfireInitial,
+			Outcome:        core.OutcomeLanded,
+			ProcChance:     0.5,
+			Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
+				procAura.Activate(sim)
+			},
+		})
+
+		druid.ItemSwap.RegisterProc(33510, aura)
+	})
+
 	// Ivory Idol of the Moongoddess
 	core.NewItemEffect(27518, func(agent core.Agent) {
 		character := agent.GetCharacter()

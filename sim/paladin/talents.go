@@ -437,7 +437,7 @@ func (paladin *Paladin) applyArdentDefender() {
 	})
 
 	// The health at the hit decides, not the health after the last one: a heal in between ends the reduction.
-	// It comes before the block. In logs a hit blocked for 694 takes 1,501 at 7% health: 1,514 that way, 1,722 after it.
+	// It comes before the block. In a log a hit blocked for 694 takes 1,501 at 16% health: 1,514 that way, 1,722 after it.
 	damageTaken := func(_ *core.Simulation, _ *core.Spell, _ *core.AttackTable) float64 {
 		return core.TernaryFloat64(paladin.CurrentHealthPercent() < 0.35, damageReduction, 1)
 	}

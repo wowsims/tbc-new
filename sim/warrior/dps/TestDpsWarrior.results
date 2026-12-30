@@ -733,6 +733,14 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestDpsWarrior-AllItems-GreatswordofForlornVisions-28367"
+ value: {
+  dps: 2056.99343
+  tps: 1085.75114
+  dtps: 5.1816
+ }
+}
+dps_results: {
  key: "TestDpsWarrior-AllItems-Gri'lek'sCharmofValor-19952"
  value: {
   dps: 1977.30376
@@ -841,6 +849,14 @@ dps_results: {
  value: {
   dps: 1977.30376
   tps: 1044.54902
+  dtps: 5.1816
+ }
+}
+dps_results: {
+ key: "TestDpsWarrior-AllItems-KhoriumChampion-23541"
+ value: {
+  dps: 2056.99343
+  tps: 1085.75114
   dtps: 5.1816
  }
 }
@@ -1081,6 +1097,14 @@ dps_results: {
  value: {
   dps: 1977.30376
   tps: 1044.54902
+  dtps: 5.1816
+ }
+}
+dps_results: {
+ key: "TestDpsWarrior-AllItems-Revenger-28311"
+ value: {
+  dps: 2056.99343
+  tps: 1085.75114
   dtps: 5.1816
  }
 }
@@ -1329,6 +1353,14 @@ dps_results: {
  value: {
   dps: 1954.13617
   tps: 1032.17486
+  dtps: 5.1816
+ }
+}
+dps_results: {
+ key: "TestDpsWarrior-AllItems-TheDecapitator-28767"
+ value: {
+  dps: 2056.99343
+  tps: 1085.75114
   dtps: 5.1816
  }
 }

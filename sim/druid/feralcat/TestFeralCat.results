@@ -1043,6 +1043,15 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestFeralCat-AllItems-IdoloftheUnseenMoon-33510"
+ value: {
+  dps: 2368.06869
+  tps: 1206.92174
+  dtps: 7.334
+  hps: 69.31369
+ }
+}
+dps_results: {
  key: "TestFeralCat-AllItems-IdoloftheWhiteStag-32257"
  value: {
   dps: 2371.24022
