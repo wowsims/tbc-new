@@ -201,6 +201,7 @@ const (
 	SpellFlagPassiveSpell                                   // Indicates this spell is applied/cast as a result of another spell
 	SpellFlagSuppressWeaponProcs                            // Weapon procs, and auras marked "aura is weapon proc", ignore this spell's hits. Set from the Suppress Weapon Procs attribute (Attributes[4] 0x800000: Seal of Blood, Righteousness and Martyr damage plus a few CC spells), and on Shield Slam and Shield Bash, which lack the bit but roll no weapon procs (EV-0004).
 	SpellFlagProc                                           // Not a DBC attribute. The spell is cast by an aura or item effect and lacks Not a Proc (Attributes[3] 0x200), so aura procs only hear its hits when they can proc from procs. Weapon procs do not care.
+	SpellFlagTicksAreProcs                                  // The spell's ticks are hits of a triggered spell without Not a Proc, as Magma Totem's pulses are (EV-0048): a listener that cannot proc from procs hears the cast but not the ticks.
 	SpellFlagSupressDoTApply                                // If present this spell will not apply dots (Used for DTR dot supression)
 	SpellFlagSwapped                                        // Indicates that this spell is not useable because it is from a currently swapped item
 	SpellFlagCastWhileIncapacitated                         // Allows the cast while the unit is incapacitated, e.g. Berserker Rage breaking a Fear.

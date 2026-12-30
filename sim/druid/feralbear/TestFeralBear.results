@@ -649,10 +649,10 @@ dps_results: {
 dps_results: {
  key: "TestFeralBear-AllItems-EnchantWeapon-Deathfrost-3273"
  value: {
-  dps: 1026.95167
-  tps: 1811.75115
-  dtps: 1170.0861
-  hps: 110.04913
+  dps: 1036.59724
+  tps: 1826.85933
+  dtps: 1209.1879
+  hps: 109.63983
  }
 }
 dps_results: {

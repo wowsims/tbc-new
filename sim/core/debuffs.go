@@ -312,17 +312,7 @@ func SlowAura(target *Unit) *Aura {
 
 func castSlowReductionAura(target *Unit, label string, spellID int32, multiplier float64, duration time.Duration) *Aura {
 	aura := target.GetOrRegisterAura(Aura{Label: label, ActionID: ActionID{SpellID: spellID}, Duration: duration})
-	aura.NewExclusiveEffect("CastSpdReduction", false, ExclusiveEffect{
-		Priority: multiplier,
-		OnGain: func(ee *ExclusiveEffect, sim *Simulation) {
-			ee.Aura.Unit.MultiplyCastSpeed(sim, 1/multiplier)
-			ee.Aura.Unit.MultiplyRangedSpeed(sim, 1/multiplier)
-		},
-		OnExpire: func(ee *ExclusiveEffect, sim *Simulation) {
-			ee.Aura.Unit.MultiplyCastSpeed(sim, multiplier)
-			ee.Aura.Unit.MultiplyRangedSpeed(sim, multiplier)
-		},
-	})
+	CastSpeedReductionEffect(aura, multiplier)
 	return aura
 }
 
@@ -838,6 +828,21 @@ func AtkSpeedReductionEffect(aura *Aura, speedMultiplier float64) *ExclusiveEffe
 		},
 		OnExpire: func(ee *ExclusiveEffect, sim *Simulation) {
 			ee.Aura.Unit.MultiplyAttackSpeed(sim, speedMultiplier)
+		},
+	})
+}
+
+// Slows casts and ranged attacks.
+func CastSpeedReductionEffect(aura *Aura, speedMultiplier float64) *ExclusiveEffect {
+	return aura.NewExclusiveEffect("CastSpdReduction", false, ExclusiveEffect{
+		Priority: speedMultiplier,
+		OnGain: func(ee *ExclusiveEffect, sim *Simulation) {
+			ee.Aura.Unit.MultiplyCastSpeed(sim, 1/speedMultiplier)
+			ee.Aura.Unit.MultiplyRangedSpeed(sim, 1/speedMultiplier)
+		},
+		OnExpire: func(ee *ExclusiveEffect, sim *Simulation) {
+			ee.Aura.Unit.MultiplyCastSpeed(sim, speedMultiplier)
+			ee.Aura.Unit.MultiplyRangedSpeed(sim, speedMultiplier)
 		},
 	})
 }

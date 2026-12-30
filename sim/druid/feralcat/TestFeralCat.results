@@ -649,9 +649,9 @@ dps_results: {
 dps_results: {
  key: "TestFeralCat-AllItems-EnchantWeapon-Deathfrost-3273"
  value: {
-  dps: 2409.59823
-  tps: 1227.56716
-  dtps: 7.42551
+  dps: 2419.86307
+  tps: 1232.67933
+  dtps: 7.16115
   hps: 69.0536
  }
 }

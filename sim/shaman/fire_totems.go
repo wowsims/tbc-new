@@ -17,7 +17,7 @@ func (shaman *Shaman) registerSearingTotemSpell() {
 		SpellSchool:    core.SpellSchoolFire,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskEmpty,
-		Flags:          core.SpellFlagAPL | SpellFlagShamanSpell | SpellFlagInstant,
+		Flags:          core.SpellFlagAPL | core.SpellFlagTicksAreProcs | SpellFlagShamanSpell | SpellFlagInstant,
 		ClassSpellMask: SpellMaskSearingTotem,
 		MissileSpeed:   19,
 		ManaCost: core.ManaCostOptions{
@@ -81,7 +81,7 @@ func (shaman *Shaman) registerMagmaTotemSpell() {
 		SpellSchool:    core.SpellSchoolFire,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskEmpty,
-		Flags:          core.SpellFlagAPL | SpellFlagShamanSpell | SpellFlagInstant,
+		Flags:          core.SpellFlagAPL | core.SpellFlagTicksAreProcs | SpellFlagShamanSpell | SpellFlagInstant,
 		ClassSpellMask: SpellMaskMagmaTotem,
 		ManaCost: core.ManaCostOptions{
 			FlatCost: 800,

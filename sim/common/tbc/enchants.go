@@ -111,30 +111,20 @@ func init() {
 
 	// Deathfrost
 	// EffectID: 3273, Proc SpellID: 46579, Damage SpellID: 46579, Debuff SpellID: 46629
-	// Proc Chance: 50%, ICD: 25s
 	// Permanently enchant a weapon so your damaging spells and melee weapon hits occasionally inflict an additional 150 Frost damage
 	// and reduce the target's melee, ranged, and casting speed by 15% for 8 sec.  Requires a level 60 or higher item.
 	core.NewEnchantEffect(3273, func(agent core.Agent) {
 		character := agent.GetCharacter()
-		duration := time.Second * 8
-		effect := 0.85
-
 		debuffArray := character.NewEnemyAuraArray(func(target *core.Unit) *core.Aura {
-			return target.GetOrRegisterAura(core.Aura{
+			aura := target.GetOrRegisterAura(core.Aura{
 				Label:    "Deathfrost",
-				Duration: duration,
+				Duration: time.Second * 8,
 				ActionID: core.ActionID{SpellID: 46629},
-				OnGain: func(aura *core.Aura, sim *core.Simulation) {
-					aura.Unit.MultiplyAttackSpeed(sim, effect)
-					aura.Unit.MultiplyRangedSpeed(sim, effect)
-					aura.Unit.MultiplyCastSpeed(sim, effect)
-				},
-				OnExpire: func(aura *core.Aura, sim *core.Simulation) {
-					aura.Unit.MultiplyAttackSpeed(sim, 1/effect)
-					aura.Unit.MultiplyRangedSpeed(sim, 1/effect)
-					aura.Unit.MultiplyCastSpeed(sim, 1/effect)
-				},
 			})
+			// Adds nothing to Thunder Clap (EV-0048).
+			core.AtkSpeedReductionEffect(aura, 1.15)
+			core.CastSpeedReductionEffect(aura, 1.15)
+			return aura
 		})
 
 		dfSpell := character.RegisterSpell(core.SpellConfig{
@@ -152,61 +142,50 @@ func init() {
 			},
 		})
 
-		// Enchant 3273 carries two effects: a combat spell (Effect 1) that rolls on melee hits, and an
-		// Equip aura 46662 (Effect 3) that rolls on spell damage, direct and periodic (ProcTypeMask
-		// 2424832), without Can Proc From Procs. Both cast 46579. The 25 s lockout is 46662's proc
-		// recovery; the combat half has none in the DBC, so the two halves share one here rather than
-		// doubling the rate the old single trigger had.
-		//
-		// A combat spell is a proc of the weapon that has the enchant, so only hits of that hand roll the melee
-		// half. No log confirms this yet: in TBC Anniversary nobody can have the enchant before Sunwell
-		// (14 January 2027).
-		//
-		// The roll and the lockout are taken in ExtraCondition, which runs synchronously in the
-		// callback. The handler runs a batch window later, and hits landing on the same timestamp
-		// (both hands, extra attacks, multiple targets) would all pass a lockout consumed there.
-		lockout := core.Cooldown{
-			Timer:    character.NewTimer(),
-			Duration: time.Second * 25,
-		}
-		meleeDPM := character.NewDynamicLegacyProcForEnchant(3273, 0, 0.5)
-		handler := func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+		handler := func(sim *core.Simulation, _ *core.Spell, result *core.SpellResult) {
 			debuffArray.Get(result.Target).Activate(sim)
 			dfSpell.Cast(sim, result.Target)
 		}
 
+		// Enchant 3273 carries two effects that share nothing (EV-0048). The combat spell is a proc of the
+		// weapon that has the enchant: 2 procs per minute, no cooldown.
 		character.MakeProcTriggerAura(core.ProcTrigger{
 			Name:         "Enchant Weapon - Deathfrost (Melee)",
 			Callback:     core.CallbackOnSpellHitDealt,
 			ActionID:     core.ActionID{SpellID: 46579},
 			IsWeaponProc: true,
 			Outcome:      core.OutcomeLanded,
-			ExtraCondition: func(sim *core.Simulation, spell *core.Spell, _ *core.SpellResult) bool {
-				if !lockout.IsReady(sim) || !meleeDPM.Proc(sim, spell.ProcMask, "Deathfrost (Melee)") {
-					return false
-				}
-				lockout.Use(sim)
-				return true
-			},
-			Handler: handler,
+			DPM:          character.NewDynamicLegacyProcForEnchant(3273, 2, 0),
+			Handler:      handler,
 		})
 
-		spellAura := character.MakeProcTriggerAura(core.ProcTrigger{
-			Name:     "Enchant Weapon - Deathfrost (Spell)",
-			Callback: core.CallbackOnSpellHitDealt | core.CallbackOnPeriodicDamageDealt,
-			ActionID: core.ActionID{SpellID: 46662},
-			ProcMask: core.ProcMaskSpellDamage,
-			Outcome:  core.OutcomeLanded,
-			ExtraCondition: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) bool {
-				if !lockout.IsReady(sim) || !sim.Proc(0.5, "Deathfrost (Spell)") {
-					return false
-				}
-				lockout.Use(sim)
-				return true
-			},
-			Handler: handler,
+		// The Equip aura 46662 rolls 50% on spell hits and on the ticks of every dot, a bleed's too, once
+		// every 25 s. A resisted tick rolls nothing.
+		cooldown := core.Cooldown{Timer: character.NewTimer(), Duration: time.Second * 25}
+		roll := func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) bool {
+			if !cooldown.IsReady(sim) || !sim.Proc(0.5, "Deathfrost (Spell)") {
+				return false
+			}
+			cooldown.Use(sim)
+			return true
+		}
+		spell := character.MakeProcTriggerAura(core.ProcTrigger{
+			Name:           "Enchant Weapon - Deathfrost (Spell)",
+			Callback:       core.CallbackOnSpellHitDealt,
+			ActionID:       core.ActionID{SpellID: 46662},
+			ProcMask:       core.ProcMaskSpellDamage,
+			Outcome:        core.OutcomeLanded,
+			ExtraCondition: roll,
+			Handler:        handler,
+		}).AttachProcTrigger(core.ProcTrigger{
+			Name:           "Enchant Weapon - Deathfrost (Tick)",
+			Callback:       core.CallbackOnPeriodicDamageDealt,
+			Outcome:        core.OutcomeLanded,
+			ExtraCondition: roll,
+			Handler:        handler,
 		})
-		character.ItemSwap.RegisterEnchantProc(3273, spellAura)
+
+		character.ItemSwap.RegisterEnchantProc(3273, spell)
 	})
 
 	// Scopes

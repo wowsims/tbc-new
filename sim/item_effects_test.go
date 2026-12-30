@@ -3,6 +3,7 @@
 package sim
 
 import (
+	"math"
 	"testing"
 	"time"
 
@@ -208,9 +209,10 @@ func TestWarpSlicerWithDevastation(t *testing.T) {
 	}
 }
 
-// Only hits of the enchanted weapon roll the melee half of Deathfrost. With that weapon swapped out both halves stop.
+// Hits of the enchanted weapon roll the melee half of Deathfrost at 2 procs per minute with no cooldown (EV-0048).
+// With that weapon swapped out both halves stop.
 func TestDeathfrostFollowsItsWeapon(t *testing.T) {
-	const deathfrost = 3273
+	const deathfrost, hits = 3273, 40000
 	plain, enchanted := &proto.ItemSpec{Id: dragonmaw}, &proto.ItemSpec{Id: dragonmaw, Enchant: deathfrost}
 	for _, tc := range []struct {
 		name              string
@@ -222,42 +224,162 @@ func TestDeathfrostFollowsItsWeapon(t *testing.T) {
 		{"both hands", slotItems{mainHandSlot: enchanted, offHandSlot: enchanted}, true, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			for _, hand := range []string{"main hand", "off hand"} {
-				sim, character := newGearFight(warriorPlayer(), tc.gear, slotItems{mainHandSlot: plain, offHandSlot: plain})
-				character.AutoAttacks.CancelAutoSwing(sim)
-				swing, want := character.AutoAttacks.MHAuto(), tc.mainHand
-				if hand == "off hand" {
-					swing, want = character.AutoAttacks.OHAuto(), tc.offHand
-				}
-				proc := character.GetSpell(core.ActionID{SpellID: 46579})
-				target := character.CurrentTarget
-				procs := func() int32 {
-					before := proc.SpellMetrics[target.UnitIndex].Casts
-					for range 50 {
-						swing.Cast(sim, target)
+			sim, character := newGearFight(warriorPlayer(), tc.gear, slotItems{mainHandSlot: plain, offHandSlot: plain})
+			character.AutoAttacks.CancelAutoSwing(sim) // Only the hits below may proc.
+			want := 2 * character.AutoAttacks.MH().SwingSpeed / 60 * hits
+			check := func(when, hand string, swing *core.Spell, procs bool) {
+				got := float64(deathfrostProcs(sim, character, func() {
+					for range hits {
+						character.OnSpellHitDealt(sim, swing, &core.SpellResult{Target: character.CurrentTarget, Outcome: core.OutcomeHit, Damage: 100})
 					}
-					for end := sim.CurrentTime + time.Second; sim.CurrentTime < end; {
-						sim.Step()
-					}
-					return proc.SpellMetrics[target.UnitIndex].Casts - before
-				}
-
-				if got := procs(); (got == 1) != want || got > 1 {
-					t.Errorf("50 hits of the %s: %d procs, want one %v", hand, got, want)
-				}
-				for sim.CurrentTime < 30*time.Second {
-					sim.Step()
-				}
-				character.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Swap1, false)
-				character.AutoAttacks.CancelAutoSwing(sim)
-				if got := procs(); got != 0 {
-					t.Errorf("50 hits of the %s after the swap: %d procs", hand, got)
-				}
-				if character.GetAura("Enchant Weapon - Deathfrost (Spell)").IsActive() {
-					t.Error("spells still roll after the swap")
+				}))
+				if want := core.Ternary(procs, want, 0); math.Abs(got-want) > 5*math.Sqrt(want) {
+					t.Errorf("%s: %d hits of the %s: %v procs, want about %v", when, hits, hand, got, want)
 				}
 			}
+			check("worn", "main hand", character.AutoAttacks.MHAuto(), tc.mainHand)
+			check("worn", "off hand", character.AutoAttacks.OHAuto(), tc.offHand)
+
+			character.ItemSwap.SwapItems(sim, proto.APLActionItemSwap_Swap1, false)
+			character.AutoAttacks.CancelAutoSwing(sim)
+			check("swapped out", "main hand", character.AutoAttacks.MHAuto(), false)
+			check("swapped out", "off hand", character.AutoAttacks.OHAuto(), false)
+			if character.GetAura("Enchant Weapon - Deathfrost (Spell)").IsActive() {
+				t.Error("spells still roll after the swap")
+			}
 		})
+	}
+}
+
+// The other half of Deathfrost hears spell hits and every damage tick, one laid by a proc too, and procs once in 25 s.
+// A proc of the weapon does not start that cooldown (EV-0048).
+func TestDeathfrostOnSpells(t *testing.T) {
+	const deathfrost, thunderClap = 3273, 25264
+	sim, character := newGearFight(warriorPlayer(), slotItems{mainHandSlot: {Id: dragonmaw, Enchant: deathfrost}}, nil)
+	character.AutoAttacks.CancelAutoSwing(sim) // Only the hits below may proc.
+	result := &core.SpellResult{Target: character.CurrentTarget, Outcome: core.OutcomeHit, Damage: 100}
+	hit := func(spell *core.Spell) func() { return func() { character.OnSpellHitDealt(sim, spell, result) } }
+	tick := func(spell *core.Spell) func() { return func() { character.OnPeriodicDamageDealt(sim, spell, result) } }
+	magic := &core.Spell{ProcMask: core.ProcMaskSpellDamage}
+	bleedOfAProc := &core.Spell{Flags: core.SpellFlagProc} // Deep Wounds
+	magicProc := &core.Spell{ProcMask: core.ProcMaskSpellDamage, Flags: core.SpellFlagProc}
+
+	for _, tc := range []struct {
+		name string
+		roll func()
+		wait time.Duration
+		want int32
+	}{
+		{"resisted ticks", func() {
+			character.OnPeriodicDamageDealt(sim, magic, &core.SpellResult{Target: result.Target, Outcome: core.OutcomeMiss})
+		}, 0, 0},
+		{"spell hits", hit(magic), 0, 1},
+		{"ticks 20 s later", tick(bleedOfAProc), 20 * time.Second, 0},
+		{"ticks 26 s later", tick(bleedOfAProc), 6 * time.Second, 1},
+		{"hits of a proc", hit(magicProc), 26 * time.Second, 0},
+		{"Thunder Clap", hit(character.GetSpell(core.ActionID{SpellID: thunderClap})), 0, 0},
+	} {
+		stepFor(sim, tc.wait)
+		if got := deathfrostProcs(sim, character, func() {
+			for range 100 {
+				tc.roll()
+			}
+		}); got != tc.want {
+			t.Errorf("100 %s: %d procs, want %d", tc.name, got, tc.want)
+		}
+	}
+	if got := deathfrostProcs(sim, character, func() {
+		for range 1000 {
+			hit(character.AutoAttacks.MHAuto())()
+		}
+	}); got < 2 {
+		t.Fatalf("1000 weapon hits: %d procs", got)
+	}
+	if got := deathfrostProcs(sim, character, func() {
+		for range 100 {
+			hit(magic)()
+		}
+	}); got != 1 {
+		t.Errorf("100 spell hits right after a weapon proc: %d procs, want 1", got)
+	}
+}
+
+// Once ready, a spell hit procs Deathfrost half the time (EV-0048).
+func TestDeathfrostSpellChance(t *testing.T) {
+	const deathfrost, fights = 3273, 200
+	procs := int32(0)
+	for range fights {
+		sim, character := newGearFight(warriorPlayer(), slotItems{mainHandSlot: {Id: dragonmaw, Enchant: deathfrost}}, nil)
+		character.AutoAttacks.CancelAutoSwing(sim) // Only the hit below may proc.
+		procs += deathfrostProcs(sim, character, func() {
+			character.OnSpellHitDealt(sim, &core.Spell{ProcMask: core.ProcMaskSpellDamage}, &core.SpellResult{Target: character.CurrentTarget, Outcome: core.OutcomeHit})
+		})
+	}
+	if procs < 65 || procs > 135 {
+		t.Errorf("one spell hit in each of %d fights: %d procs, want about half", fights, procs)
+	}
+}
+
+// The hits of a shaman's fire totems do not proc Deathfrost (EV-0048).
+func TestDeathfrostIgnoresFireTotems(t *testing.T) {
+	const deathfrost, searingTotem, magmaTotem = 3273, 25530, 25550
+	for _, spellID := range []int32{searingTotem, magmaTotem} {
+		for range 3 {
+			sim, character := newGearFight(&proto.Player{
+				Class: proto.Class_ClassShaman, Race: proto.Race_RaceOrc,
+				Spec: &proto.Player_EnhancementShaman{EnhancementShaman: &proto.EnhancementShaman{Options: &proto.EnhancementShaman_Options{ClassOptions: &proto.ShamanOptions{}}}},
+			}, slotItems{mainHandSlot: {Id: dragonmaw, Enchant: deathfrost}}, nil)
+			character.AutoAttacks.CancelAutoSwing(sim) // Only the totem may hit.
+			totem := character.GetSpell(core.ActionID{SpellID: spellID})
+			procs := deathfrostProcs(sim, character, func() {
+				totem.Cast(sim, character.CurrentTarget)
+				stepFor(sim, 20*time.Second)
+			})
+			if damage := totem.SpellMetrics[character.CurrentTarget.UnitIndex].TotalDamage; procs != 0 || damage == 0 {
+				t.Errorf("totem %d: %d procs and %.0f damage, want no proc and some damage", spellID, procs, damage)
+			}
+		}
+	}
+}
+
+// Deathfrost slows its target's swings by 15% and adds nothing to Thunder Clap's 10% (EV-0048).
+func TestDeathfrostSlow(t *testing.T) {
+	const deathfrost = 3273
+	sim, character := newGearFight(warriorPlayer(), slotItems{mainHandSlot: {Id: dragonmaw, Enchant: deathfrost}}, nil)
+	character.AutoAttacks.CancelAutoSwing(sim) // Only the auras below slow the target.
+	target := character.CurrentTarget
+	base, cast, shot := target.PseudoStats.AttackSpeedMultiplier, target.PseudoStats.CastSpeedMultiplier, target.PseudoStats.RangedSpeedMultiplier
+	slow, thunderClap := target.GetAura("Deathfrost"), target.GetAura("ThunderClap-0")
+	check := func(when string, attack, casts float64) {
+		if got := base / target.PseudoStats.AttackSpeedMultiplier; !core.WithinToleranceFloat64(attack, got, 1e-9) {
+			t.Errorf("%s: swings take %v times as long, want %v", when, got, attack)
+		}
+		if got := cast / target.PseudoStats.CastSpeedMultiplier; !core.WithinToleranceFloat64(casts, got, 1e-9) {
+			t.Errorf("%s: casts take %v times as long, want %v", when, got, casts)
+		}
+		if got := shot / target.PseudoStats.RangedSpeedMultiplier; !core.WithinToleranceFloat64(casts, got, 1e-9) {
+			t.Errorf("%s: shots take %v times as long, want %v", when, got, casts)
+		}
+	}
+	thunderClap.Activate(sim)
+	check("Thunder Clap", 1.1, 1)
+	slow.Activate(sim)
+	check("with Deathfrost", 1.15, 1.15)
+	slow.Deactivate(sim)
+	check("Deathfrost gone", 1.1, 1)
+}
+
+func deathfrostProcs(sim *core.Simulation, character *core.Character, roll func()) int32 {
+	metrics := &character.GetSpell(core.ActionID{SpellID: 46579}).SpellMetrics[character.CurrentTarget.UnitIndex]
+	before := metrics.Casts
+	roll()
+	stepFor(sim, time.Second/2)
+	return metrics.Casts - before
+}
+
+func stepFor(sim *core.Simulation, d time.Duration) {
+	for end := sim.CurrentTime + d; sim.CurrentTime < end; {
+		sim.Step()
 	}
 }
 

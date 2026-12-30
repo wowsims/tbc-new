@@ -49,3 +49,29 @@ func TestProcTriggerEligibility(t *testing.T) {
 		}
 	}
 }
+
+// A dot's tick is no cast, so it reaches a listener that cannot proc from procs, a proc's dot included. A tick that is a
+// proc's hit does not, but the cast of its spell does (EV-0048).
+func TestProcTriggerHearsAProcsTicksButNotItsHits(t *testing.T) {
+	proc, totem := &Spell{Flags: SpellFlagProc}, &Spell{Flags: SpellFlagTicksAreProcs}
+	for _, tc := range []struct {
+		name             string
+		spell            *Spell
+		canProcFromProcs bool
+		tick             bool
+		want             bool
+	}{
+		{"a proc's hit", proc, false, false, false},
+		{"a proc's dot's tick", proc, false, true, true},
+		{"a proc's hit, can proc from procs", proc, true, false, true},
+		{"a proc's dot's tick, can proc from procs", proc, true, true, true},
+		{"a totem's cast", totem, false, false, true},
+		{"a totem's pulse", totem, false, true, false},
+		{"a totem's pulse, can proc from procs", totem, true, true, true},
+	} {
+		config := ProcTrigger{CanProcFromProcs: tc.canProcFromProcs}
+		if got := config.matchesSpell(tc.spell, tc.tick); got != tc.want {
+			t.Errorf("%s: matchesSpell = %v, want %v", tc.name, got, tc.want)
+		}
+	}
+}
