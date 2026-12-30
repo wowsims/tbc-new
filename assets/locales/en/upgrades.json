@@ -1,0 +1,168 @@
+{
+	"tab_title": "Upgrades",
+	"tab_badge": "New",
+	"load_failed": "The Upgrades tab could not load. Reload the page to try again.",
+	"upgrades_tab": {
+		"subtabs": {
+			"all_slots": "Upgrades"
+		},
+		"run": "Simulate",
+		"settings_title": "Run settings",
+		"settings": {
+			"phase_label": "Phase",
+			"sources_title": "Sources",
+			"sources_button": "Select item sources",
+			"sources_summary": "{{n}} of {{m}} sources excluded",
+			"sources_summary_none": "All {{m}} sources included",
+			"sources_section_raids": "Raids and dungeons",
+			"sources_section_other": "Other sources",
+			"sets_title": "Sim sets",
+			"gear_set_in_pool": "{{n}}/{{m}} in pool",
+			"sets_other_phases": "Other phases ({{n}})"
+		},
+		"sources": {
+			"badge": "Badge vendor",
+			"crafted": "Crafted",
+			"rep": "Reputation",
+			"pvp": "PvP vendor",
+			"world": "World drop",
+			"heroic": "Heroic dungeon",
+			"unknown": "Source not recorded"
+		},
+		"source_detail": {
+			"arena": "Arena"
+		},
+		"iterations_label": "Iterations",
+		"eligible_count": "{{count}} eligible items",
+		"status": {
+			"idle": "Ranks upgrades against your current gear and settings on this page.",
+			"error": "Ranking failed.",
+			"done": "Your current gear: {{dps}} DPS.",
+			"stale": "These results were simmed with different settings.",
+			"stale_hint": "Run again to rank with the current settings.",
+			"stopped": "Cancelled before any row finished. Your current gear: {{dps}} DPS.",
+			"done_took": "Your current gear: {{dps}} DPS. Took {{seconds}}s.",
+			"running": "Rows landed so far: {{count}}.",
+			"stopped_partial": "Cancelled: the rows below come from the sims that finished. Your current gear: {{dps}} DPS.",
+			"stopping": "Cancelling the ranking."
+		},
+		"view": {
+			"title": "View options",
+			"set_potential": "Set potential",
+			"set_potential_tooltip": "When on, a set piece's DPS gain includes the gain of equipping the other set pieces its set bonus needs, if that adds to the total.",
+			"only_bis": "BiS only",
+			"only_bis_tooltip": "Show only best-in-slot gear for {{phase}}.",
+			"mark_label": "About {{option}}",
+			"tap_hint": "Tap a question mark on this tab to see more detail.",
+			"bis_phase_notice": "BiS list and default sets are from {{tagsPhase}}: wowsims has no {{rankedPhase}} set for this spec.",
+			"filter_by_source": "Filter by source",
+			"sources_summary_none": "Showing all sources",
+			"sources_summary": "{{n}} of {{m}} sources hidden",
+			"sources_show_all": "Show all",
+			"sources_hide_all": "Hide all"
+		},
+		"export": {
+			"title": "JSON export",
+			"caveat": "JSON export of prioritized list (same order as the table)",
+			"count": "{{count}} items",
+			"copy": "Copy JSON",
+			"flavor_toggle": "Use tier token ids (for a loot-priority tool, e.g. ThatsMyBis)",
+			"flavor_tokens": "Exporting the token ID for tier pieces — the item that actually drops.",
+			"flavor_gear": "Exporting the gear item ID for every row."
+		},
+		"set_bonus": {
+			"hover_hint": "set detail",
+			"not_counted": "set detail",
+			"popover_item_stats": "Item stats",
+			"popover_item_stats_with_bonus": "Item stats + {{set}} {{threshold}}pc",
+			"popover_item_stats_with_broken": "Item stats − {{set}} {{threshold}}pc",
+			"popover_item_stats_add_broken": "{{label}} − {{set}} {{threshold}}pc",
+			"popover_breaks": "Breaks {{set}} {{threshold}}pc",
+			"popover_breaks_several": "Breaks {{broken}}",
+			"popover_couldnt_measure": "couldn't measure",
+			"popover_bonus": "{{set}} {{threshold}}pc ({{have}}/{{threshold}})",
+			"popover_set_potential": "Set potential",
+			"popover_set_potential_outcomes": "Separate outcomes with this item, not added",
+			"popover_not_counted_off": "Not counted (Set potential is off)",
+			"popover_not_counted_no_gain": "Not counted (no gain over the item alone)",
+			"popover_not_counted": "Not counted",
+			"popover_reachable": "{{set}} {{threshold}}pc with {{pieces}}",
+			"popover_reachable_bonus": "{{set}} {{threshold}}pc",
+			"popover_reachable_breaks": "{{set}} {{threshold}}pc with {{pieces}}, breaks {{broken}}",
+			"popover_screened": "{{set}} set bonuses (screened out)",
+			"popover_screened_unmeasured": "not measured",
+			"popover_screened_no_effect": "no effect in the sim",
+			"popover_screened_loss": "a loss with its pieces",
+			"popover_too_small": "too small to measure",
+			"popover_outcome": "With {{pieces}} ({{threshold}}pc)",
+			"popover_outcome_breaks": "With {{pieces}} ({{threshold}}pc, breaks {{broken}})",
+			"popover_increment": "{{pieces}} ({{threshold}}pc)",
+			"popover_increment_breaks": "{{pieces}} ({{threshold}}pc, breaks {{broken}})",
+			"popover_item_alone": "{{name}} alone",
+			"popover_item_alone_breaks": "{{name}} alone (breaks {{broken}})",
+			"popover_dps_more": "{{dps}} DPS more",
+			"popover_dps_less": "{{dps}} DPS less",
+			"popover_figure_marker": "this row's figure",
+			"popover_total": "Total"
+		},
+		"prune": {
+			"only_bis": "Sim only selected set items"
+		},
+		"progress": {
+			"starting": "Starting…",
+			"reading_gear": "Reading your gear…",
+			"composing": "Preparing your character…",
+			"building_pool": "Building the candidate pool…",
+			"ranking": "Ranking results…"
+		},
+		"run_progress": {
+			"title": "Ranking upgrades",
+			"phase_candidates": "Simming candidates",
+			"phase_set_bonuses": "Measuring set bonuses",
+			"phase_replication": "Re-simming the top rows",
+			"time_left": "{{time}} left (estimated)"
+		},
+		"results": {
+			"rank": "Rank",
+			"item": "Item",
+			"slot": "Slot",
+			"delta_dps": "DPS",
+			"delta_dps_value": "{{delta}}",
+			"source": "Source",
+			"favorite": "Favorite",
+			"batch": "Batch sim",
+			"owned": "Owned",
+			"not_upgrade": "Not an upgrade",
+			"item_level": "ILvl {{ilvl}}",
+			"bis_badge": "BiS",
+			"empty_no_ranking": "No ranking yet",
+			"empty_no_ranking_body": "Click Simulate to start.",
+			"rows_pending": "Rows appear here as their sims finish.",
+			"empty_no_upgrades": "No items to show",
+			"empty_no_upgrades_body": "Try widening your filters.",
+			"empty_no_phase_list": "No candidate list for Phase {{phase}}",
+			"empty_no_phase_list_body": "The tab has no candidate list for Phase {{phase}}, so nothing was compared. Pick Phase 2 or later and simulate again.",
+			"set_bonus_popover_title": "Set-bonus breakdown",
+			"empty_no_source_row": "No rows from the shown sources.",
+			"below_cutoff_group_singular": "1 more item",
+			"below_cutoff_group_count": "{{amount}} more items",
+			"below_cutoff_group_title_singular": "1 item that gains less than {{abs}} DPS",
+			"below_cutoff_group_title_count": "{{amount}} items that gain less than {{abs}} DPS",
+			"show_all_rows": "Show all {{amount}}",
+			"show_fewer_rows": "Show fewer",
+			"removes_worn": "removes worn {{name}} ({{slot}})",
+			"sort_ascending": "sorted ascending",
+			"sort_descending": "sorted descending"
+		},
+		"toggles": {
+			"favorite_add": "Add to favorites",
+			"favorite_remove": "Remove from favorites",
+			"batch_add": "Add to Batch Sim",
+			"batch_remove": "Remove from Batch Sim"
+		},
+		"assumptions": {
+			"notes_title": "Items left out and other notes ({{count}})",
+			"note_in_slot": "{{field}} ({{slot}})"
+		}
+	}
+}

@@ -1,0 +1,629 @@
+{
+	"type": "object",
+	"properties": {
+		"tab_title": {
+			"type": "string"
+		},
+		"tab_badge": {
+			"type": "string"
+		},
+		"load_failed": {
+			"type": "string"
+		},
+		"upgrades_tab": {
+			"type": "object",
+			"properties": {
+				"subtabs": {
+					"type": "object",
+					"properties": {
+						"all_slots": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["all_slots"]
+				},
+				"run": {
+					"type": "string"
+				},
+				"settings_title": {
+					"type": "string"
+				},
+				"settings": {
+					"type": "object",
+					"properties": {
+						"phase_label": {
+							"type": "string"
+						},
+						"sources_title": {
+							"type": "string"
+						},
+						"sources_button": {
+							"type": "string"
+						},
+						"sources_summary": {
+							"type": "string"
+						},
+						"sources_summary_none": {
+							"type": "string"
+						},
+						"sources_section_raids": {
+							"type": "string"
+						},
+						"sources_section_other": {
+							"type": "string"
+						},
+						"sets_title": {
+							"type": "string"
+						},
+						"gear_set_in_pool": {
+							"type": "string"
+						},
+						"sets_other_phases": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": [
+						"phase_label",
+						"sources_title",
+						"sources_button",
+						"sources_summary",
+						"sources_summary_none",
+						"sources_section_raids",
+						"sources_section_other",
+						"sets_title",
+						"gear_set_in_pool",
+						"sets_other_phases"
+					]
+				},
+				"sources": {
+					"type": "object",
+					"properties": {
+						"badge": {
+							"type": "string"
+						},
+						"crafted": {
+							"type": "string"
+						},
+						"rep": {
+							"type": "string"
+						},
+						"pvp": {
+							"type": "string"
+						},
+						"world": {
+							"type": "string"
+						},
+						"heroic": {
+							"type": "string"
+						},
+						"unknown": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["badge", "crafted", "rep", "pvp", "world", "heroic", "unknown"]
+				},
+				"source_detail": {
+					"type": "object",
+					"properties": {
+						"arena": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["arena"]
+				},
+				"iterations_label": {
+					"type": "string"
+				},
+				"eligible_count": {
+					"type": "string"
+				},
+				"status": {
+					"type": "object",
+					"properties": {
+						"idle": {
+							"type": "string"
+						},
+						"error": {
+							"type": "string"
+						},
+						"done": {
+							"type": "string"
+						},
+						"stale": {
+							"type": "string"
+						},
+						"stale_hint": {
+							"type": "string"
+						},
+						"stopped": {
+							"type": "string"
+						},
+						"done_took": {
+							"type": "string"
+						},
+						"running": {
+							"type": "string"
+						},
+						"stopped_partial": {
+							"type": "string"
+						},
+						"stopping": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["idle", "error", "done", "stale", "stale_hint", "stopped", "done_took", "running", "stopped_partial", "stopping"]
+				},
+				"view": {
+					"type": "object",
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"set_potential": {
+							"type": "string"
+						},
+						"set_potential_tooltip": {
+							"type": "string"
+						},
+						"only_bis": {
+							"type": "string"
+						},
+						"only_bis_tooltip": {
+							"type": "string"
+						},
+						"mark_label": {
+							"type": "string"
+						},
+						"tap_hint": {
+							"type": "string"
+						},
+						"bis_phase_notice": {
+							"type": "string"
+						},
+						"filter_by_source": {
+							"type": "string"
+						},
+						"sources_summary_none": {
+							"type": "string"
+						},
+						"sources_summary": {
+							"type": "string"
+						},
+						"sources_show_all": {
+							"type": "string"
+						},
+						"sources_hide_all": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": [
+						"title",
+						"set_potential",
+						"set_potential_tooltip",
+						"only_bis",
+						"only_bis_tooltip",
+						"mark_label",
+						"tap_hint",
+						"bis_phase_notice",
+						"filter_by_source",
+						"sources_summary_none",
+						"sources_summary",
+						"sources_show_all",
+						"sources_hide_all"
+					]
+				},
+				"export": {
+					"type": "object",
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"caveat": {
+							"type": "string"
+						},
+						"count": {
+							"type": "string"
+						},
+						"copy": {
+							"type": "string"
+						},
+						"flavor_toggle": {
+							"type": "string"
+						},
+						"flavor_tokens": {
+							"type": "string"
+						},
+						"flavor_gear": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["title", "caveat", "count", "copy", "flavor_toggle", "flavor_tokens", "flavor_gear"]
+				},
+				"set_bonus": {
+					"type": "object",
+					"properties": {
+						"hover_hint": {
+							"type": "string"
+						},
+						"not_counted": {
+							"type": "string"
+						},
+						"popover_item_stats": {
+							"type": "string"
+						},
+						"popover_item_stats_with_bonus": {
+							"type": "string"
+						},
+						"popover_item_stats_with_broken": {
+							"type": "string"
+						},
+						"popover_item_stats_add_broken": {
+							"type": "string"
+						},
+						"popover_breaks": {
+							"type": "string"
+						},
+						"popover_breaks_several": {
+							"type": "string"
+						},
+						"popover_couldnt_measure": {
+							"type": "string"
+						},
+						"popover_bonus": {
+							"type": "string"
+						},
+						"popover_set_potential": {
+							"type": "string"
+						},
+						"popover_set_potential_outcomes": {
+							"type": "string"
+						},
+						"popover_not_counted_off": {
+							"type": "string"
+						},
+						"popover_not_counted_no_gain": {
+							"type": "string"
+						},
+						"popover_not_counted": {
+							"type": "string"
+						},
+						"popover_reachable": {
+							"type": "string"
+						},
+						"popover_reachable_bonus": {
+							"type": "string"
+						},
+						"popover_reachable_breaks": {
+							"type": "string"
+						},
+						"popover_screened": {
+							"type": "string"
+						},
+						"popover_screened_unmeasured": {
+							"type": "string"
+						},
+						"popover_screened_no_effect": {
+							"type": "string"
+						},
+						"popover_screened_loss": {
+							"type": "string"
+						},
+						"popover_outcome": {
+							"type": "string"
+						},
+						"popover_outcome_breaks": {
+							"type": "string"
+						},
+						"popover_increment": {
+							"type": "string"
+						},
+						"popover_increment_breaks": {
+							"type": "string"
+						},
+						"popover_item_alone": {
+							"type": "string"
+						},
+						"popover_item_alone_breaks": {
+							"type": "string"
+						},
+						"popover_dps_more": {
+							"type": "string"
+						},
+						"popover_dps_less": {
+							"type": "string"
+						},
+						"popover_figure_marker": {
+							"type": "string"
+						},
+						"popover_total": {
+							"type": "string"
+						},
+						"popover_too_small": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": [
+						"hover_hint",
+						"not_counted",
+						"popover_item_stats",
+						"popover_item_stats_with_bonus",
+						"popover_item_stats_with_broken",
+						"popover_item_stats_add_broken",
+						"popover_breaks",
+						"popover_breaks_several",
+						"popover_couldnt_measure",
+						"popover_bonus",
+						"popover_set_potential",
+						"popover_set_potential_outcomes",
+						"popover_not_counted_off",
+						"popover_not_counted_no_gain",
+						"popover_not_counted",
+						"popover_reachable",
+						"popover_reachable_bonus",
+						"popover_reachable_breaks",
+						"popover_screened",
+						"popover_screened_unmeasured",
+						"popover_screened_no_effect",
+						"popover_screened_loss",
+						"popover_outcome",
+						"popover_outcome_breaks",
+						"popover_increment",
+						"popover_increment_breaks",
+						"popover_item_alone",
+						"popover_item_alone_breaks",
+						"popover_dps_more",
+						"popover_dps_less",
+						"popover_figure_marker",
+						"popover_total",
+						"popover_too_small"
+					]
+				},
+				"prune": {
+					"type": "object",
+					"properties": {
+						"only_bis": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["only_bis"]
+				},
+				"progress": {
+					"type": "object",
+					"properties": {
+						"starting": {
+							"type": "string"
+						},
+						"reading_gear": {
+							"type": "string"
+						},
+						"composing": {
+							"type": "string"
+						},
+						"building_pool": {
+							"type": "string"
+						},
+						"ranking": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["starting", "reading_gear", "composing", "building_pool", "ranking"]
+				},
+				"run_progress": {
+					"type": "object",
+					"properties": {
+						"title": {
+							"type": "string"
+						},
+						"phase_candidates": {
+							"type": "string"
+						},
+						"phase_set_bonuses": {
+							"type": "string"
+						},
+						"phase_replication": {
+							"type": "string"
+						},
+						"time_left": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["title", "phase_candidates", "phase_set_bonuses", "phase_replication", "time_left"]
+				},
+				"results": {
+					"type": "object",
+					"properties": {
+						"rank": {
+							"type": "string"
+						},
+						"item": {
+							"type": "string"
+						},
+						"slot": {
+							"type": "string"
+						},
+						"delta_dps": {
+							"type": "string"
+						},
+						"delta_dps_value": {
+							"type": "string"
+						},
+						"source": {
+							"type": "string"
+						},
+						"favorite": {
+							"type": "string"
+						},
+						"batch": {
+							"type": "string"
+						},
+						"owned": {
+							"type": "string"
+						},
+						"not_upgrade": {
+							"type": "string"
+						},
+						"item_level": {
+							"type": "string"
+						},
+						"bis_badge": {
+							"type": "string"
+						},
+						"empty_no_ranking": {
+							"type": "string"
+						},
+						"empty_no_ranking_body": {
+							"type": "string"
+						},
+						"rows_pending": {
+							"type": "string"
+						},
+						"empty_no_upgrades": {
+							"type": "string"
+						},
+						"empty_no_upgrades_body": {
+							"type": "string"
+						},
+						"empty_no_phase_list": {
+							"type": "string"
+						},
+						"empty_no_phase_list_body": {
+							"type": "string"
+						},
+						"set_bonus_popover_title": {
+							"type": "string"
+						},
+						"empty_no_source_row": {
+							"type": "string"
+						},
+						"below_cutoff_group_singular": {
+							"type": "string"
+						},
+						"below_cutoff_group_count": {
+							"type": "string"
+						},
+						"below_cutoff_group_title_singular": {
+							"type": "string"
+						},
+						"below_cutoff_group_title_count": {
+							"type": "string"
+						},
+						"show_all_rows": {
+							"type": "string"
+						},
+						"show_fewer_rows": {
+							"type": "string"
+						},
+						"removes_worn": {
+							"type": "string"
+						},
+						"sort_ascending": {
+							"type": "string"
+						},
+						"sort_descending": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": [
+						"rank",
+						"item",
+						"slot",
+						"delta_dps",
+						"delta_dps_value",
+						"source",
+						"favorite",
+						"batch",
+						"owned",
+						"not_upgrade",
+						"item_level",
+						"bis_badge",
+						"empty_no_ranking",
+						"empty_no_ranking_body",
+						"rows_pending",
+						"empty_no_upgrades",
+						"empty_no_upgrades_body",
+						"empty_no_phase_list",
+						"empty_no_phase_list_body",
+						"set_bonus_popover_title",
+						"empty_no_source_row",
+						"below_cutoff_group_singular",
+						"below_cutoff_group_count",
+						"below_cutoff_group_title_singular",
+						"below_cutoff_group_title_count",
+						"show_all_rows",
+						"show_fewer_rows",
+						"removes_worn",
+						"sort_ascending",
+						"sort_descending"
+					]
+				},
+				"toggles": {
+					"type": "object",
+					"properties": {
+						"favorite_add": {
+							"type": "string"
+						},
+						"favorite_remove": {
+							"type": "string"
+						},
+						"batch_add": {
+							"type": "string"
+						},
+						"batch_remove": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["favorite_add", "favorite_remove", "batch_add", "batch_remove"]
+				},
+				"assumptions": {
+					"type": "object",
+					"properties": {
+						"notes_title": {
+							"type": "string"
+						},
+						"note_in_slot": {
+							"type": "string"
+						}
+					},
+					"additionalProperties": false,
+					"required": ["notes_title", "note_in_slot"]
+				}
+			},
+			"additionalProperties": false,
+			"required": [
+				"subtabs",
+				"run",
+				"settings_title",
+				"settings",
+				"sources",
+				"source_detail",
+				"iterations_label",
+				"eligible_count",
+				"status",
+				"view",
+				"export",
+				"set_bonus",
+				"prune",
+				"progress",
+				"run_progress",
+				"results",
+				"toggles",
+				"assumptions"
+			]
+		}
+	},
+	"additionalProperties": false,
+	"required": ["tab_title", "tab_badge", "load_failed", "upgrades_tab"]
+}
