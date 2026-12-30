@@ -1,4 +1,4 @@
-import { ConsumesSpec, ItemSlot, Profession } from '@generated/proto/common';
+import { ConsumesSpec, ItemSlot, Profession, ShattrathFaction } from '@generated/proto/common';
 import { Mage } from '@generated/proto/mage';
 import { SavedSettings } from '@generated/proto/ui';
 import { DpsWarrior_Options } from '@generated/proto/warrior';
@@ -80,6 +80,18 @@ describe('saved settings professions', () => {
 		applySavedSettings(host, SavedSettings.create({ professions: [Profession.Tailoring] }));
 		expect(slots()).toEqual([Profession.Tailoring, Profession.ProfessionUnknown]);
 	});
+});
+
+it('a saved character keeps its Shattrath faction, and one saved without it is Aldor', async () => {
+	const { player, host } = await makeIndividualSim();
+	player.setShattFaction(ShattrathFaction.ShattrathFactionScryer);
+	const stored = fromJsonLenient(SavedSettings, SavedSettings.toJson(readSavedSettings(host)));
+
+	applySavedSettings(host, SavedSettings.create());
+	expect(player.getShattFaction()).toBe(ShattrathFaction.ShattrathFactionAldor);
+
+	applySavedSettings(host, stored);
+	expect(player.getShattFaction()).toBe(ShattrathFaction.ShattrathFactionScryer);
 });
 
 describe('saved settings spec options', () => {

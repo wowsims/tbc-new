@@ -106,6 +106,7 @@ export interface PlayerSlice {
 	race: number;
 	profession1: number;
 	profession2: number;
+	shattFaction: number;
 	buffs: IndividualBuffs;
 	consumables: ConsumesSpec;
 	bonusStats: Stats;
@@ -141,6 +142,7 @@ export const PLAYER_FIELDS = [
 	'race',
 	'profession1',
 	'profession2',
+	'shattFaction',
 	'buffs',
 	'consumables',
 	'bonusStats',

@@ -507,6 +507,7 @@ message SavedSettings {
 	ConsumesSpec consumables = 4;
 	Race race = 5;
 	repeated Profession professions = 9;
+	ShattrathFaction shatt_faction = 37;
 	bool enable_item_swap = 18;
 	ItemSwap item_swap = 17;
 

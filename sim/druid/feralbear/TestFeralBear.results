@@ -1484,6 +1484,33 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestFeralBear-AllItems-ShatteredSunPendantofAcumen-34678"
+ value: {
+  dps: 992.29367
+  tps: 1755.69366
+  dtps: 1107.0111
+  hps: 109.52669
+ }
+}
+dps_results: {
+ key: "TestFeralBear-AllItems-ShatteredSunPendantofMight-34679"
+ value: {
+  dps: 1016.337
+  tps: 1791.20077
+  dtps: 1075.63473
+  hps: 110.23756
+ }
+}
+dps_results: {
+ key: "TestFeralBear-AllItems-ShatteredSunPendantofResolve-34680"
+ value: {
+  dps: 1012.70964
+  tps: 1785.44642
+  dtps: 1084.69825
+  hps: 114.99153
+ }
+}
+dps_results: {
  key: "TestFeralBear-AllItems-Shiffar'sNexus-Horn-28418"
  value: {
   dps: 1006.55753

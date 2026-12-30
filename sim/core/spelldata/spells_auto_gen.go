@@ -36671,6 +36671,22 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 864516, SpellID: 45426, Type: dbcenums.E_SUMMON, BaseLevel: 70, PvpMult: 1, RadiusMax: 1, Misc: 25305, Misc2: 64, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{47, 0}},
 		}},
+	{ID: 45428, Name: "Arcane Strike", School: 64, SpellLevel: 70, BaseLevel: 70, MaxLevel: 70, MaxRange: 100, DefenseType: 2,
+		Effects: []Effect{
+			{ID: 864518, SpellID: 45428, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 332, DieSides: 35, BaseLevel: 70, MaxLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		}},
+	{ID: 45429, Name: "Arcane Bolt", School: 64, SpellLevel: 70, BaseLevel: 70, MaxLevel: 70, MaxRange: 100, DefenseType: 1,
+		Effects: []Effect{
+			{ID: 864519, SpellID: 45429, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 332, DieSides: 35, BaseLevel: 70, MaxLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{6, 0}},
+		}},
+	{ID: 45431, Name: "Arcane Insight", School: 64, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 10000, MaxRange: 40, DefenseType: 1, DispelType: 1, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864521, SpellID: 45431, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 99, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 8388608, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 45432, Name: "Light's Ward", School: 2, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 10000, MaxRange: 40, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 864624, SpellID: 45432, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RATING, BasePoints: 99, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 4, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 45438, Name: "Ice Block", School: 16, Attr: [17]uint32{0: 0x50000, 1: 0x8000, 2: 0x200000}, SpellLevel: 30, BaseLevel: 30, DurationMs: 10000, CategoryCooldownMs: 300000, GCDMs: 1500, Category: 37, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, Mechanic: 29, PreventionType: 1, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 3, Mask: [4]uint32{1: 129}}, RefIDs: []int32{41425}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 864626, SpellID: 45438, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, BasePoints: -1, DieSides: 1, BaseLevel: 30, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -36681,6 +36697,16 @@ var generatedSpells = []Spell{
 	{ID: 45471, Name: "Defiance Expertise Passive (DND)", School: 1, Attr: [17]uint32{0: 0x1c0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, ProcChance: 101, ClassFlags: core.ClassFlags{Family: 4, Mask: [4]uint32{1: 4096}}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
 			{ID: 864830, SpellID: 45471, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_EXPERTISE, BasePoints: -1, DieSides: 1, BaseLevel: 70, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 45479, Name: "Light's Wrath", School: 2, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 10000, MaxRange: 40, ProcChance: 101, ProcChanceSource: ProcChanceAlways, ProcHint: core.ProcHintHeals,
+		Effects: []Effect{
+			{ID: 865006, SpellID: 45479, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_HEALING_DONE, BasePoints: 119, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865007, SpellID: 45479, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_DAMAGE_DONE, BasePoints: 119, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 45480, Name: "Light's Strength", School: 2, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: 10000, MaxRange: 40, ProcChance: 101, ProcChanceSource: ProcChanceAlways,
+		Effects: []Effect{
+			{ID: 865008, SpellID: 45480, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_ATTACK_POWER, BasePoints: 199, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+			{ID: 865009, SpellID: 45480, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_RANGED_ATTACK_POWER, BasePoints: 199, DieSides: 1, BaseLevel: 70, PvpMult: 1, Misc: 126, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
 	{ID: 45481, Name: "Sunwell Exalted Caster Neck", School: 8, Attr: [17]uint32{0: 0x40040, 3: 0x4000000, 4: 0x80000}, SpellLevel: 1, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, PreventionType: 1, ProcChance: 15, ProcFlags: [2]uint32{0: 0x254000}, ICDMs: 45000,
 		Effects: []Effect{
@@ -37747,6 +37773,10 @@ var generatedSpells = []Spell{
 		}},
 }
 
-var generatedHandTriggers = map[int32][]int32{}
+var generatedHandTriggers = map[int32][]int32{
+	45481: {45479, 45429}, // Shattered Sun Pendant of Acumen's dummy aura casts it for the Aldor; Shattered Sun Pendant of Acumen's dummy aura casts it for the Scryers
+	45482: {45480, 45428}, // Shattered Sun Pendant of Might's dummy aura casts it for the Aldor; Shattered Sun Pendant of Might's dummy aura casts it for the Scryers
+	45483: {45432, 45431}, // Shattered Sun Pendant of Resolve's dummy aura casts it for the Aldor; Shattered Sun Pendant of Resolve's dummy aura casts it for the Scryers
+}
 
 func init() { install(generatedSpells, generatedHandTriggers) }

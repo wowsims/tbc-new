@@ -8,23 +8,24 @@ import { FieldGrid } from '@ui-kit/FieldGrid';
 import { type ReactNode, useMemo } from 'react';
 
 import { IconInputRows } from '../OptionRows/IconInputRows';
-import { professionInput, raceInput } from './utils';
+import { professionInput, raceInput, shattFactionInput } from './utils';
 
 export interface PlayerSettingsViewProps {
 	/** The spec's own icon inputs, such as a quiver or a stance, as rows. */
 	iconInputs?: ReactNode;
 	race: ReactNode;
+	shattFaction: ReactNode;
 	inputs: ReadonlyArray<ReactNode>;
 	professions: ReadonlyArray<ReactNode>;
 }
 
-// The race and the professions share a line, as many as fit.
-export const PlayerSettingsView = ({ iconInputs, race, inputs, professions }: PlayerSettingsViewProps) => (
+// The race beside the Shattrath faction, and the two professions under them.
+export const PlayerSettingsView = ({ iconInputs, race, shattFaction, inputs, professions }: PlayerSettingsViewProps) => (
 	<>
 		{iconInputs}
-		{/* On a phone the page takes the grid's height before its width fits two columns, and keeps room for three rows. */}
-		<FieldGrid className="max-lg:grid-cols-2">
+		<FieldGrid columns={2}>
 			{race}
+			{shattFaction}
 			{professions}
 		</FieldGrid>
 		{inputs}
@@ -40,11 +41,13 @@ export const PlayerSettings = ({ iconInputs, inputs }: PlayerSettingsProps) => {
 	const player = usePlayer() as Player<any>;
 	const race = useMemo(() => raceInput(player), [player]);
 	const professions = useMemo(() => [professionInput(1), professionInput(2)] as const, []);
+	const shattFaction = useMemo(() => shattFactionInput(), []);
 
 	return (
 		<PlayerSettingsView
 			iconInputs={iconInputs.length > 0 && <IconInputRows player={player} inputs={iconInputs} />}
 			race={<ConnectedChoiceField modObject={player} config={race} />}
+			shattFaction={<ConnectedChoiceField modObject={player} config={shattFaction} />}
 			inputs={inputs.map(config => (
 				<ConnectedInput key={config.id} config={config} />
 			))}

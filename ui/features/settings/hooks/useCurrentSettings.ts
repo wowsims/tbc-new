@@ -24,6 +24,7 @@ export const useCurrentSettings = () => {
 			subscribePlayerField(host.player, 'race'),
 			subscribePlayerField(host.player, 'profession1'),
 			subscribePlayerField(host.player, 'profession2'),
+			subscribePlayerField(host.player, 'shattFaction'),
 			subscribePlayerField(host.player, 'itemSwap'),
 			subscribePlayerField(host.player, 'reactionTime'),
 			subscribePlayerField(host.player, 'reactionTimeMax'),

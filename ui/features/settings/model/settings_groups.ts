@@ -19,6 +19,7 @@ export const groupRecord = <T>(value: (group: SettingsGroup) => T): Record<Setti
 const FIELD_GROUPS: Record<Exclude<keyof SavedSettings, 'healingModel'>, SettingsGroup> = {
 	race: 'character',
 	professions: 'character',
+	shattFaction: 'character',
 	spec: 'character',
 	enableItemSwap: 'character',
 	itemSwap: 'character',

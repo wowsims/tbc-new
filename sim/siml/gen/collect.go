@@ -716,6 +716,14 @@ func (s *specBuild) gearBuilds(src *sources) []*build {
 	for _, it := range src.items {
 		if core.HasItemEffect(it.Id) {
 			add(s.withGear(src, fmt.Sprintf("item %d (%s)", it.Id, it.Name), it.Id))
+			if it.Type == proto.ItemType_ItemTypeNeck {
+				// A Shattered Sun Pendant casts another spell for the Scryers.
+				b := s.withGear(src, fmt.Sprintf("item %d (%s), Scryers", it.Id, it.Name), it.Id)
+				if b != nil {
+					b.player.ShattFaction = proto.ShattrathFaction_ShattrathFactionScryer
+				}
+				add(b)
+			}
 		}
 	}
 	for _, id := range slices.Sorted(maps.Keys(src.sets)) {

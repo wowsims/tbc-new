@@ -18,6 +18,11 @@ const PROFESSIONS = [
 	{ name: 'Engineering', value: 4 },
 ];
 
+const FACTIONS = [
+	{ name: 'The Aldor', value: 0 },
+	{ name: 'The Scryers', value: 1 },
+];
+
 const QUIVER = storyIcon('inv_misc_quiver_08', 'Quiver of the Night Watch', 'item', 18714);
 
 // A spec's quiver, as the slot the live tab draws for an icon input with several choices.
@@ -49,13 +54,20 @@ const meta = {
 	args: {
 		iconInputs: <StoryQuiver />,
 		race: <StoryEnum id="story-race" label="Race" values={RACES} />,
+		shattFaction: <StoryEnum id="story-shatt-faction" label="Exalted With" values={FACTIONS} />,
 		inputs: [<StoryBoolean key="start" id="story-start-in-combat" label="Start in combat" layout="inline" />],
 		professions: [
 			<StoryEnum key="p1" id="story-profession-1" label="Profession 1" values={PROFESSIONS} initial={2} />,
 			<StoryEnum key="p2" id="story-profession-2" label="Profession 2" values={PROFESSIONS} initial={4} />,
 		],
 	},
-	argTypes: { iconInputs: { control: false }, race: { control: false }, inputs: { control: false }, professions: { control: false } },
+	argTypes: {
+		iconInputs: { control: false },
+		race: { control: false },
+		shattFaction: { control: false },
+		inputs: { control: false },
+		professions: { control: false },
+	},
 } satisfies Meta<typeof PlayerSettingsView>;
 
 export default meta;

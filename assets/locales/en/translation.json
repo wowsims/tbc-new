@@ -1129,7 +1129,13 @@
 			"title": "Player",
 			"race": "Race",
 			"profession_1": "Profession 1",
-			"profession_2": "Profession 2"
+			"profession_2": "Profession 2",
+			"shatt_faction": {
+				"label": "Exalted With",
+				"tooltip": "The Shattrath faction you are exalted with. It decides what a Shattered Sun Pendant does.",
+				"aldor": "The Aldor",
+				"scryers": "The Scryers"
+			}
 		},
 		"tank": {
 			"title": "Tank"

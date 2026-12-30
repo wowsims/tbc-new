@@ -1,4 +1,15 @@
-import { ConsumesSpec, Debuffs, HealingModel, IndividualBuffs, ItemSwap, PartyBuffs, Profession, Race, RaidBuffs } from '@generated/proto/common';
+import {
+	ConsumesSpec,
+	Debuffs,
+	HealingModel,
+	IndividualBuffs,
+	ItemSwap,
+	PartyBuffs,
+	Profession,
+	Race,
+	RaidBuffs,
+	ShattrathFaction,
+} from '@generated/proto/common';
 import { Hunter } from '@generated/proto/hunter';
 import { SavedSettings } from '@generated/proto/ui';
 import { DpsWarrior_Options } from '@generated/proto/warrior';
@@ -12,6 +23,7 @@ import { groupOf, groupRecord, mergeSettings, presetsOfGroup, savedGroupStorageK
 const WHOLE = SavedSettings.create({
 	race: Race.RaceOrc,
 	professions: [Profession.Engineering],
+	shattFaction: ShattrathFaction.ShattrathFactionScryer,
 	enableItemSwap: true,
 	itemSwap: ItemSwap.create(),
 	reactionTimeMs: 150,

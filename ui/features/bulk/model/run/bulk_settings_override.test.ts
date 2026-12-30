@@ -18,6 +18,7 @@ import {
 	Profession,
 	Race,
 	RaidBuffs,
+	ShattrathFaction,
 	Spec,
 	Stat,
 	Target,
@@ -131,6 +132,7 @@ const ENTRY = SavedSettings.create({
 	consumables: ConsumesSpec.create({ flaskId: 22854, swapMhImbueId: ADAMANTITE_SHARPENING_STONE_ID }),
 	race: Race.RaceOrc,
 	professions: [Profession.Enchanting, Profession.Engineering],
+	shattFaction: ShattrathFaction.ShattrathFactionScryer,
 	enableItemSwap: true,
 	itemSwap: ItemSwap.create({
 		items: makeEquipmentSpec({ [ItemSlot.ItemSlotHead]: { id: SWAP_HELM.id }, [ItemSlot.ItemSlotMainHand]: { id: SWAP_MACE.id } }).items,

@@ -74,6 +74,8 @@ type Character struct {
 
 	professions [2]proto.Profession
 
+	ShattFaction proto.ShattrathFaction // Exalted with the Aldor or the Scryers.
+
 	// Used for effects like "Increased Armor Value from Items"
 	*EquipScalingManager
 
@@ -128,6 +130,7 @@ func NewCharacter(party *Party, partyIndex int, player *proto.Player) Character 
 			player.Profession1,
 			player.Profession2,
 		},
+		ShattFaction: player.ShattFaction,
 
 		Party:      party,
 		PartyIndex: partyIndex,

@@ -2,7 +2,19 @@
 // component so the domain layer (sim.ts, bulk sim, reforge cache) does not
 // depend on the view layer.
 import { BulkStatConstraint, Player as PlayerProtoMessageType, ReforgeOptimizeMode, ReforgeOptimizeRequest } from '@generated/proto/api';
-import { ConsumesSpec, Debuffs, GemColor, IndividualBuffs, ItemQuality, ItemSwap, PartyBuffs, Profession, RaidBuffs, UnitStats } from '@generated/proto/common';
+import {
+	ConsumesSpec,
+	Debuffs,
+	GemColor,
+	IndividualBuffs,
+	ItemQuality,
+	ItemSwap,
+	PartyBuffs,
+	Profession,
+	RaidBuffs,
+	ShattrathFaction,
+	UnitStats,
+} from '@generated/proto/common';
 import { SavedSettings, UIGem as Gem } from '@generated/proto/ui';
 
 import { ReforgeGearCache } from '../cache/reforge_cache';
@@ -32,6 +44,7 @@ function cacheRelevantPlayerProto(player: Player<any>): PlayerProtoMessageType {
 	playerProto.channelClipDelayMaxMs = 0;
 	playerProto.inFrontOfTarget = false;
 	playerProto.distanceFromTarget = 0;
+	playerProto.shattFaction = ShattrathFaction.ShattrathFactionAldor;
 	playerProto.healingModel = undefined;
 	return playerProto;
 }

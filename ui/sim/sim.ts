@@ -854,6 +854,7 @@ export class Sim {
 		player.buffs = IndividualBuffs.clone(settings.playerBuffs ?? IndividualBuffs.create());
 		player.race = settings.race;
 		[player.profession1, player.profession2] = professionSlots(settings.professions, [player.profession1, player.profession2]);
+		player.shattFaction = settings.shattFaction;
 		// The potions and conjured items a sim may pick from follow the class and spec alone, so they stay as sent. The swap
 		// stones are matched to the entry's swap weapons, those of the hands by the sim to each candidate's.
 		player.consumables = ConsumesSpec.create({

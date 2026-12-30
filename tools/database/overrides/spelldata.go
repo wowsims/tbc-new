@@ -23,7 +23,14 @@ type HandTrigger struct {
 }
 
 // The trigger edges the generator adds by hand to the store.
-var HandTriggers = []HandTrigger{}
+var HandTriggers = []HandTrigger{
+	{45481, 45479, "Shattered Sun Pendant of Acumen's dummy aura casts it for the Aldor", "34678's tooltip"},
+	{45481, 45429, "Shattered Sun Pendant of Acumen's dummy aura casts it for the Scryers", "34678's tooltip"},
+	{45482, 45480, "Shattered Sun Pendant of Might's dummy aura casts it for the Aldor", "34679's tooltip"},
+	{45482, 45428, "Shattered Sun Pendant of Might's dummy aura casts it for the Scryers", "34679's tooltip"},
+	{45483, 45432, "Shattered Sun Pendant of Resolve's dummy aura casts it for the Aldor", "34680's tooltip"},
+	{45483, 45431, "Shattered Sun Pendant of Resolve's dummy aura casts it for the Scryers", "34680's tooltip"},
+}
 
 // A proc whose ProcChance column reads as no roll, 100 or 101, with no tooltip wording of a rate, that
 // rolls a chance on each eligible hit in game. The generator stores it as owing a procs-per-minute

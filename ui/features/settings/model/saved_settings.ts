@@ -19,6 +19,7 @@ export const readSavedSettings = (host: IndividualSimHost<any>): SavedSettings =
 		consumables: host.player.getConsumes(),
 		race: host.player.getRace(),
 		professions: host.player.getProfessions(),
+		shattFaction: host.player.getShattFaction(),
 		enableItemSwap: host.player.itemSwapSettings.getEnableItemSwap(),
 		itemSwap: host.player.itemSwapSettings.toProto(),
 		reactionTimeMs: host.player.getReactionTime(),
@@ -46,6 +47,7 @@ export const applySavedSettings = (host: IndividualSimHost<any>, saved: SavedSet
 		host.player.setConsumes(settings.consumables);
 		host.player.setRace(settings.race);
 		host.player.setProfessions(settings.professions);
+		host.player.setShattFaction(settings.shattFaction);
 		host.player.setReactionTime(settings.reactionTimeMs);
 		host.player.setReactionTimeMax(settings.reactionTimeMaxMs);
 		host.player.setChannelClipDelay(settings.channelClipDelayMs);

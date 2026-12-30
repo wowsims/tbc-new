@@ -23,6 +23,7 @@ import {
 	Profession,
 	PseudoStat,
 	Race,
+	ShattrathFaction,
 	Spec,
 	Stat,
 	Target,
@@ -380,6 +381,7 @@ export class Player<SpecType extends Spec> {
 			race: this.playerClass.races[0],
 			profession1: 0,
 			profession2: 0,
+			shattFaction: ShattrathFaction.ShattrathFactionAldor,
 			buffs: IndividualBuffs.create(),
 			consumables: ConsumesSpec.create(),
 			bonusStats: new Stats(),
@@ -720,6 +722,14 @@ export class Player<SpecType extends Spec> {
 	setProfession2(newProfession: Profession) {
 		if (newProfession != this.getProfession2()) {
 			this.patch('profession2', newProfession);
+		}
+	}
+	getShattFaction(): ShattrathFaction {
+		return this.slice().shattFaction;
+	}
+	setShattFaction(newFaction: ShattrathFaction) {
+		if (newFaction != this.getShattFaction()) {
+			this.patch('shattFaction', newFaction);
 		}
 	}
 	getProfessions(): Array<Profession> {
@@ -1481,6 +1491,7 @@ export class Player<SpecType extends Spec> {
 				race: this.getRace(),
 				profession1: this.getProfession1(),
 				profession2: this.getProfession2(),
+				shattFaction: this.getShattFaction(),
 				reactionTimeMs: this.getReactionTime(),
 				reactionTimeMaxMs: this.getReactionTimeMax(),
 				channelClipDelayMs: this.getChannelClipDelay(),
@@ -1535,6 +1546,7 @@ export class Player<SpecType extends Spec> {
 				this.setRace(proto.race);
 				this.setProfession1(proto.profession1);
 				this.setProfession2(proto.profession2);
+				this.setShattFaction(proto.shattFaction);
 				this.setReactionTime(proto.reactionTimeMs);
 				this.setReactionTimeMax(proto.reactionTimeMaxMs);
 				this.setChannelClipDelay(proto.channelClipDelayMs);
@@ -1561,6 +1573,7 @@ export class Player<SpecType extends Spec> {
 			this.setReactionTime(150);
 			this.setReactionTimeMax(350);
 			this.setInFrontOfTarget(this.playerSpec.isTankSpec);
+			this.setShattFaction(ShattrathFaction.ShattrathFactionAldor);
 			this.setHealingModel(
 				HealingModel.create({
 					burstWindow: this.playerSpec.isTankSpec ? 6 : 0,

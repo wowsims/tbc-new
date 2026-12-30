@@ -9,8 +9,9 @@ The store holds every spell row the sim can reach, each field the game files' co
 the accessors convert on the way out. It is generated from TBC Anniversary's game files and is a port of WoWSims
 Forever's store. The rule this skill exists for: TBC's class code does not read the store. A class reads its own
 ladders in `sim/<class>/spell_data_auto_gen.go` (`wowsims-spells`). The store backs the `tools/spelldata` reader and
-its editor hover, the spell names SIML gives the sim's spells, and `gen_db`'s versus aura table. No class, item or
-core code imports it, so a store regeneration moves no `.results`. Text here follows `wowsims-conventions`.
+its editor hover, the spell names SIML gives the sim's spells, and `gen_db`'s versus aura table. The consumables
+(`sim/common/shared/consumable_*.go`) and the Shattered Sun Pendants (`sim/common/tbc/items_sun_pendants.go`) are built
+from it, so a store regeneration can move their `.results`. Text here follows `wowsims-conventions`.
 
 ## Where things live
 
@@ -63,9 +64,9 @@ ladder := spelldata.Ranked(172, 6222)     // a ladder: Rank(n), Highest(), ByID(
 ## What the resolvers fill
 
 `SpellConfig`, `AuraConfig`, `DotConfig`, `ProcTrigger`, `ParseEffects` and `ParseStatic` are Forever's, cut to what
-TBC's core can do. No TBC class or item registers a spell through them. `tools/spelldata -config` and the package's
-tests run them. `docs/spell_store.md` §What the resolvers and the parser leave out lists the cuts. Two fills are off on
-purpose, each with its reason at the code:
+TBC's core can do. No TBC class registers a spell through them. The consumables and the Shattered Sun Pendants do.
+`tools/spelldata -config` and the package's tests run them. `docs/spell_store.md` §What the resolvers and the parser
+leave out lists the cuts. Two fills are off on purpose, each with its reason at the code:
 
 - **No `CastRequirement` from the row.** `SpellConfig` leaves `s.CastRequirement()` off until a class writes
   `Unit.ShapeshiftForm` and registers the caster auras the row names. Until then a spell with a form or aura would
@@ -112,7 +113,8 @@ go test ./tools/database/ -run TestSpellStoreRegeneratesFromItsInputs -count=1
 - **`TestSpellStoreRegeneratesFromItsInputs` renders the store from `spell_store_inputs.json` alone**, so it runs with
   no database.
 - **A spell the sim registers by hand that nothing reaches is not in the store.** Add it to `ExtraSpells`, or add the
-  edge to `HandTriggers`, with a reason. Both start empty. `RatesOwed` lists the procs whose column reads as no roll but
+  edge to `HandTriggers`, with a reason. `HandTriggers` holds the faction spells that the Shattered Sun Pendants' dummy
+  auras cast. `RatesOwed` lists the procs whose column reads as no roll but
   that roll a chance on each hit in TBC's logs (EV-0021). The generator stores them as owing a procs-per-minute rate.
 
 ## Traps

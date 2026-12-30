@@ -30,6 +30,7 @@ const settingsPresets = (presets: ReturnType<typeof presetsOfGroup>, host: Indiv
 				settings.playerOptions?.profession1 && settings.playerOptions?.profession2
 					? [settings.playerOptions.profession1, settings.playerOptions.profession2]
 					: undefined,
+			shattFaction: settings.playerOptions?.shattFaction,
 			distanceFromTarget: settings.playerOptions?.distanceFromTarget,
 			reactionTimeMs: settings.playerOptions?.reactionTimeMs,
 			reactionTimeMaxMs: settings.playerOptions?.reactionTimeMaxMs,

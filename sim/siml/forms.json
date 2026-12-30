@@ -66,6 +66,7 @@
 						"race",
 						"profession1",
 						"profession2",
+						"shatt_faction",
 						"reaction_time_ms",
 						"reaction_time_max_ms",
 						"channel_clip_delay_ms",

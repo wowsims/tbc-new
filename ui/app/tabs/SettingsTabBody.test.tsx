@@ -4,7 +4,7 @@ import * as OtherInputs from '@features/settings/model/other_inputs';
 import type { RenderableStatOptions } from '@features/settings/model/stat_options';
 import { withSelection } from '@features/stat-filters/model/stat_filters';
 import { APLRotation } from '@generated/proto/apl';
-import { ConsumableType, ConsumesSpec, PartyBuffs, Profession, RaidBuffs, Spec, Stat, TristateEffect } from '@generated/proto/common';
+import { ConsumableType, ConsumesSpec, PartyBuffs, Profession, RaidBuffs, ShattrathFaction, Spec, Stat, TristateEffect } from '@generated/proto/common';
 import { Consumable } from '@generated/proto/db';
 import { OnUseEffect } from '@generated/proto/spell';
 import { UIDatabase } from '@generated/proto/ui';
@@ -16,6 +16,7 @@ import { renderWithHost } from '@testing/react';
 import { chipNamed, nameInput, saveButton } from '@testing/saved_panel';
 import { makeIndividualSim, serveDatabase } from '@testing/sim/individual_sim';
 import { act, fireEvent, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { StickyHeaderContext } from '@ui-kit/hooks/useStickyToolbar';
 import type { ReactNode } from 'react';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -127,7 +128,7 @@ const setup = async (
 		getSavedEncounterStorageKey: () => `${prefix}-encounters`,
 	});
 	await act(async () => {});
-	return { sim, player };
+	return { sim, player, host };
 };
 
 const card = (name: string) => screen.getByRole('tab', { name: new RegExp(`^${name}`) });
@@ -299,6 +300,25 @@ describe('SettingsTabBody tank inputs', () => {
 		act(() => sim.setShowThreatMetrics(true));
 
 		expect(rowsOf('tank-settings', TANK_INPUTS)).toEqual([OtherInputs.TankAssignment.label]);
+	});
+});
+
+describe('SettingsTabBody Shattrath faction', () => {
+	const faction = () => screen.getByRole('combobox', { name: 'Exalted With' });
+
+	it('is always asked for, and travels with the settings', async () => {
+		const { player, host } = await setup();
+		expect(faction().textContent).toBe('The Aldor');
+		const withAldor = host.toProto();
+		await userEvent.click(faction());
+		await userEvent.click(screen.getByRole('option', { name: 'The Scryers' }));
+		expect(player.getShattFaction()).toBe(ShattrathFaction.ShattrathFactionScryer);
+
+		const withScryers = host.toProto();
+		await act(async () => host.fromProto(withAldor));
+		expect(faction().textContent).toBe('The Aldor');
+		await act(async () => host.fromProto(withScryers));
+		expect(faction().textContent).toBe('The Scryers');
 	});
 });
 

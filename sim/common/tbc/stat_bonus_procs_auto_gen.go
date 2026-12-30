@@ -6496,54 +6496,6 @@ func RegisterAllProcs() {
 	//       This can be ignored if the effect has already been implemented.
 	//       With next db run the item will be removed if implemented.
 	//
-	// Your spells have a chance to call on the power of the Arcane if you're exalted with the Scryers, or the
-	// Light if you're exalted with the Aldor.
-	// https://www.wowhead.com/tbc/spell=45481
-	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
-	//	Callback:           core.CallbackEmpty,
-	//	ProcMask:           core.ProcMaskUnknown,
-	//	Outcome:            core.OutcomeEmpty,
-	//	RequireDamageDealt: false
-	// }, []shared.ItemVariant{
-	//	{ItemID: 34678, ItemName: "Shattered Sun Pendant of Acumen"},
-	// })
-
-	// TODO: Manual implementation required
-	//       This can be ignored if the effect has already been implemented.
-	//       With next db run the item will be removed if implemented.
-	//
-	// Your melee and ranged attacks have a chance to call on the power of the Arcane if you're exalted with
-	// the Scryers, or the Light if you're exalted with the Aldor.
-	// https://www.wowhead.com/tbc/spell=45482
-	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
-	//	Callback:           core.CallbackEmpty,
-	//	ProcMask:           core.ProcMaskUnknown,
-	//	Outcome:            core.OutcomeEmpty,
-	//	RequireDamageDealt: false
-	// }, []shared.ItemVariant{
-	//	{ItemID: 34679, ItemName: "Shattered Sun Pendant of Might"},
-	// })
-
-	// TODO: Manual implementation required
-	//       This can be ignored if the effect has already been implemented.
-	//       With next db run the item will be removed if implemented.
-	//
-	// Your melee and ranged attacks have a chance to call on the power of the Arcane if you're exalted with
-	// the Scryers, or the Light if you're exalted with the Aldor.
-	// https://www.wowhead.com/tbc/spell=45483
-	// shared.NewProcStatBonusEffectWithVariants(shared.ProcStatBonusEffect{
-	//	Callback:           core.CallbackEmpty,
-	//	ProcMask:           core.ProcMaskUnknown,
-	//	Outcome:            core.OutcomeEmpty,
-	//	RequireDamageDealt: false
-	// }, []shared.ItemVariant{
-	//	{ItemID: 34680, ItemName: "Shattered Sun Pendant of Resolve"},
-	// })
-
-	// TODO: Manual implementation required
-	//       This can be ignored if the effect has already been implemented.
-	//       With next db run the item will be removed if implemented.
-	//
 	// Causes your Maim ability to interrupt spellcasting and prevent any spell in that school from being cast
 	// for 3s.
 	// https://www.wowhead.com/tbc/spell=44835

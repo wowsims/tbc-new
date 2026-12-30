@@ -75,6 +75,7 @@ export function isBuildActive(
 	const hasRace = settings?.race ? simUI.player.getRace() === settings.race : true;
 	const hasProfession1 = settings?.playerOptions?.profession1 === undefined || simUI.player.getProfession1() === settings.playerOptions.profession1;
 	const hasProfession2 = settings?.playerOptions?.profession2 === undefined || simUI.player.getProfession2() === settings.playerOptions.profession2;
+	const hasShattFaction = settings?.playerOptions?.shattFaction === undefined || simUI.player.getShattFaction() === settings.playerOptions.shattFaction;
 	const hasDistanceFromTarget =
 		settings?.playerOptions?.distanceFromTarget === undefined || simUI.player.getDistanceFromTarget() === settings.playerOptions.distanceFromTarget;
 	// As applyBuild does: settings with a swap set decide whether item swap is on, else the build's own set turns it on.
@@ -110,6 +111,7 @@ export function isBuildActive(
 		hasRace &&
 		hasProfession1 &&
 		hasProfession2 &&
+		hasShattFaction &&
 		hasDistanceFromTarget &&
 		hasEnableItemSwap &&
 		hasItemSwap &&

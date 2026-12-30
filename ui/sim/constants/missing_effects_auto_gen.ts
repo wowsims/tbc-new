@@ -2578,24 +2578,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		34678, // Shattered Sun Pendant of Acumen
-		[
-			"Your spells have a chance to call on the power of the Arcane if you're exalted with the Scryers, or the Light if you're exalted with the Aldor.", // 45481 - https://www.wowhead.com/tbc/spell=45481
-		]
-	],
-	[
-		34679, // Shattered Sun Pendant of Might
-		[
-			"Your melee and ranged attacks have a chance to call on the power of the Arcane if you're exalted with the Scryers, or the Light if you're exalted with the Aldor.", // 45482 - https://www.wowhead.com/tbc/spell=45482
-		]
-	],
-	[
-		34680, // Shattered Sun Pendant of Resolve
-		[
-			"Your melee and ranged attacks have a chance to call on the power of the Arcane if you're exalted with the Scryers, or the Light if you're exalted with the Aldor.", // 45483 - https://www.wowhead.com/tbc/spell=45483
-		]
-	],
-	[
 		34998, // Brutal Gladiator's Dragonhide Gloves
 		[
 			"Causes your Maim ability to interrupt spellcasting and prevent any spell in that school from being cast for 3s.", // 44835 - https://www.wowhead.com/tbc/spell=44835

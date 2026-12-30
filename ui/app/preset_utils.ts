@@ -265,6 +265,10 @@ const makePresetSettingsHelper = (name: string, spec: Spec, simSettings: Individ
 			settings.playerOptions.profession2 = simSettings.player.profession2;
 		}
 
+		if (simSettings.player.shattFaction) {
+			settings.playerOptions.shattFaction = simSettings.player.shattFaction;
+		}
+
 		if (simSettings.player.itemSwap) {
 			settings.playerOptions.itemSwap = simSettings.player.itemSwap;
 		}

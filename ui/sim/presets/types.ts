@@ -94,6 +94,7 @@ type PresetPlayerOptions = Partial<
 		| 'distanceFromTarget'
 		| 'profession1'
 		| 'profession2'
+		| 'shattFaction'
 		| 'enableItemSwap'
 		| 'itemSwap'
 	>

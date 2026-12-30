@@ -18,6 +18,7 @@ const defaultPlayerSlice = (): PlayerSlice => ({
 	name: '',
 	race: 0,
 	profession1: 0,
+	shattFaction: 0,
 	profession2: 0,
 	buffs: IndividualBuffs.create(),
 	consumables: ConsumesSpec.create(),

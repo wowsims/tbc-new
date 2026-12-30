@@ -75,6 +75,7 @@ message Player {
 	string talents_string = 39;
 	Profession profession1 = 41;
 	Profession profession2 = 42;
+	ShattrathFaction shatt_faction = 61;
 	Cooldowns cooldowns = 43;
 
 	APLRotation rotation = 44;

@@ -4028,10 +4028,29 @@
 						},
 						"profession_2": {
 							"type": "string"
+						},
+						"shatt_faction": {
+							"type": "object",
+							"properties": {
+								"label": {
+									"type": "string"
+								},
+								"tooltip": {
+									"type": "string"
+								},
+								"aldor": {
+									"type": "string"
+								},
+								"scryers": {
+									"type": "string"
+								}
+							},
+							"additionalProperties": false,
+							"required": ["label", "tooltip", "aldor", "scryers"]
 						}
 					},
 					"additionalProperties": false,
-					"required": ["title", "race", "profession_1", "profession_2"]
+					"required": ["title", "race", "profession_1", "profession_2", "shatt_faction"]
 				},
 				"tank": {
 					"type": "object",

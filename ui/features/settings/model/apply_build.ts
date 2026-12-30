@@ -55,6 +55,7 @@ export const applyBuild = (
 			if (settings.consumables) simUI.player.setConsumes(settings.consumables);
 			if (settings.playerOptions?.profession1) simUI.player.setProfession1(settings.playerOptions.profession1);
 			if (settings.playerOptions?.profession2) simUI.player.setProfession2(settings.playerOptions.profession2);
+			if (settings.playerOptions?.shattFaction !== undefined) simUI.player.setShattFaction(settings.playerOptions.shattFaction);
 			if (typeof settings.playerOptions?.distanceFromTarget === 'number') simUI.player.setDistanceFromTarget(settings.playerOptions.distanceFromTarget);
 			// Reachable only when the preset states a timing: `makePresetSettingsHelper` omits these
 			// two rather than copying a parsed 0, which a JSON that never mentioned them also yields.

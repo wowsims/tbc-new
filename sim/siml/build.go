@@ -60,6 +60,9 @@ func LoadBuild(s, b *proto.IndividualSimSettings) {
 	if bp.Profession2 != proto.Profession_ProfessionUnknown {
 		p.Profession2 = bp.Profession2
 	}
+	if bp.ShattFaction != proto.ShattrathFaction_ShattrathFactionAldor {
+		p.ShattFaction = bp.ShattFaction
+	}
 	// A build that states its reaction or clip delay states its top with it, so a fixed one over a ranged default stays
 	// fixed.
 	if bp.ReactionTimeMs != 0 {

@@ -1043,6 +1043,30 @@ dps_results: {
  }
 }
 dps_results: {
+ key: "TestDestruction-AllItems-ShatteredSunPendantofAcumen-34678"
+ value: {
+  dps: 2128.58287
+  tps: 1389.29607
+  hps: 2.62257
+ }
+}
+dps_results: {
+ key: "TestDestruction-AllItems-ShatteredSunPendantofMight-34679"
+ value: {
+  dps: 2042.62144
+  tps: 1335.42901
+  hps: 3.22415
+ }
+}
+dps_results: {
+ key: "TestDestruction-AllItems-ShatteredSunPendantofResolve-34680"
+ value: {
+  dps: 2042.62144
+  tps: 1335.42901
+  hps: 3.22415
+ }
+}
+dps_results: {
  key: "TestDestruction-AllItems-Shiffar'sNexus-Horn-28418"
  value: {
   dps: 2094.79128
