@@ -185,13 +185,6 @@ func NewRogue(character *core.Character, options *proto.Player, talents string) 
 	if rogue.Talents.Vigor {
 		maxEnergy += 10
 	}
-	// A set in the swap set alone does not count here, as item swaps are set up later.
-	if rogue.CouldHaveSetBonus(PVPSet, 4) {
-		maxEnergy += 10
-	}
-	if rogue.CouldHaveSetBonus(NightslayerArmor, 5) {
-		maxEnergy += 10
-	}
 
 	rogue.EnableEnergyBar(core.EnergyBarOptions{
 		MaxComboPoints: 5,

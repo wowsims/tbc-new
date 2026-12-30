@@ -69,6 +69,16 @@ func (eb *energyBar) MaximumEnergy() float64 {
 	return eb.maxEnergy
 }
 
+// Sets the most energy the bar holds. A raised maximum grants no energy. Energy above a lowered one is
+// lost and counted against the metrics. Without a Simulation there is no energy to lose.
+func (eb *energyBar) SetMaximumEnergy(sim *Simulation, maxEnergy float64, metrics *ResourceMetrics) {
+	eb.maxEnergy = maxEnergy
+
+	if sim != nil && eb.currentEnergy > maxEnergy {
+		eb.SpendEnergy(sim, eb.currentEnergy-maxEnergy, metrics)
+	}
+}
+
 func (eb *energyBar) NextEnergyTickAt() time.Duration {
 	return eb.nextEnergyTick
 }

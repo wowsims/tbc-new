@@ -14,6 +14,9 @@ var ItemSetCryptstalkerArmor = core.NewItemSet(core.ItemSet{
 	Bonuses: map[int32]core.ApplySetBonus{
 		// (2) Set: Increases the duration of your Rapid Fire by 4 secs.
 		2: func(agent core.Agent, setBonusAura *core.Aura) {
+			if _, ok := hunterFromAgent(agent); !ok {
+				return
+			}
 			setBonusAura.AttachSpellMod(core.SpellModConfig{
 				Kind:      core.SpellMod_BuffDuration_Flat,
 				ClassMask: HunterSpellRapidFire,
@@ -22,8 +25,8 @@ var ItemSetCryptstalkerArmor = core.NewItemSet(core.ItemSet{
 		},
 		// (4) Set: While your pet is active, increases Attack Power by 50 for both you and your pet.
 		4: func(agent core.Agent, setBonusAura *core.Aura) {
-			hunter := agent.(HunterAgent).GetHunter()
-			if hunter.Pet == nil {
+			hunter, ok := hunterFromAgent(agent)
+			if !ok || hunter.Pet == nil {
 				return
 			}
 
@@ -49,18 +52,30 @@ var ItemSetCryptstalkerArmor = core.NewItemSet(core.ItemSet{
 				apBuff,
 			)
 
-			if setBonusAura.BuildPhase == core.CharacterBuildPhaseGear {
-				core.MakePermanent(ownerAura)
-				core.MakePermanent(petAura)
-			} else {
-				setBonusAura.AttachDependentAura(ownerAura).AttachDependentAura(petAura)
+			// Both reset after the set's aura, so that one cannot start them.
+			for _, aura := range []*core.Aura{ownerAura, petAura} {
+				aura.ApplyOnReset(func(aura *core.Aura, sim *core.Simulation) {
+					if setBonusAura.IsActive() {
+						aura.Activate(sim)
+					}
+				})
+				hunter.RegisterItemSwapCallback(core.DefaultItemSetSlots(), func(sim *core.Simulation, _ proto.ItemSlot) {
+					if !setBonusAura.IsActive() {
+						aura.Deactivate(sim)
+					} else if aura.Unit.IsEnabled() && !aura.IsActive() {
+						aura.Activate(sim)
+					}
+				})
 			}
 
 			setBonusAura.ExposeToAPL(28756)
 		},
 		// (6) Set: Your ranged critical hits cause an Adrenaline Rush, granting you 50 mana.
 		6: func(agent core.Agent, setBonusAura *core.Aura) {
-			hunter := agent.(HunterAgent).GetHunter()
+			hunter, ok := hunterFromAgent(agent)
+			if !ok {
+				return
+			}
 			manaMetrics := hunter.NewManaMetrics(core.ActionID{SpellID: 28753})
 
 			setBonusAura.AttachProcTrigger(core.ProcTrigger{
@@ -77,6 +92,9 @@ var ItemSetCryptstalkerArmor = core.NewItemSet(core.ItemSet{
 		},
 		// (8) Set: Reduces the mana cost of your Multi-Shot and Aimed Shot by 20.
 		8: func(agent core.Agent, setBonusAura *core.Aura) {
+			if _, ok := hunterFromAgent(agent); !ok {
+				return
+			}
 			setBonusAura.AttachSpellMod(core.SpellModConfig{
 				Kind:      core.SpellMod_PowerCost_Flat,
 				ClassMask: HunterSpellMultiShot | HunterSpellAimedShot,
@@ -93,7 +111,10 @@ var ItemSetBeastLordArmor = core.NewItemSet(core.ItemSet{
 		2: func(agent core.Agent, setBonusAura *core.Aura) {
 		},
 		4: func(agent core.Agent, setBonusAura *core.Aura) {
-			hunter := agent.(HunterAgent).GetHunter()
+			hunter, ok := hunterFromAgent(agent)
+			if !ok {
+				return
+			}
 
 			exploitedWeakness := hunter.RegisterAura(core.Aura{
 				Label:    "Exploited Weakness",

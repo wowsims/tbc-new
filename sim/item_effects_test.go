@@ -18,6 +18,10 @@ const mainHandSlot, offHandSlot, rangedSlot = proto.ItemSlot_ItemSlotMainHand, p
 
 // A fight at its start, with the given items worn and the others in the swap set.
 func newGearFight(player *proto.Player, gear, swap slotItems) (*core.Simulation, *core.Character) {
+	return newGearFightOn(player, gear, swap, core.NewDefaultTarget())
+}
+
+func newGearFightOn(player *proto.Player, gear, swap slotItems, targets ...*proto.Target) (*core.Simulation, *core.Character) {
 	specs := func(items slotItems) []*proto.ItemSpec {
 		specs := make([]*proto.ItemSpec, rangedSlot+1)
 		for i := range specs {
@@ -36,7 +40,7 @@ func newGearFight(player *proto.Player, gear, swap slotItems) (*core.Simulation,
 
 	sim := core.NewSim(&proto.RaidSimRequest{
 		Raid:       core.SinglePlayerRaidProto(player, nil, nil, nil),
-		Encounter:  &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.NewDefaultTarget()}},
+		Encounter:  &proto.Encounter{Duration: 60, Targets: targets},
 		SimOptions: &proto.SimOptions{Iterations: 1},
 	}, simsignals.CreateSignals())
 	sim.Reset()

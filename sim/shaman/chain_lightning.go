@@ -31,7 +31,6 @@ func (shaman *Shaman) newChainLightningSpell(config shared.SpellData, isElementa
 		BonusCoefficient:    config.Direct.BonusCoefficient(),
 		SpellSchool:         core.SpellSchoolNature,
 		Overloads:           shaman.ChainLightningOverloads,
-		BounceReduction:     0.7 + core.TernaryFloat64(shaman.CouldHaveSetBonus(ItemSetTidefuryRaiment, 2), 0.13, 0),
 		ClassSpellMask:      core.TernaryInt64(isElementalOverload, SpellMaskChainLightningOverload, SpellMaskChainLightning),
 		BaseCastTime:        time.Second * 2,
 	}
@@ -47,6 +46,7 @@ func (shaman *Shaman) newChainLightningSpell(config shared.SpellData, isElementa
 
 	spellConfig.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 		curTarget := target
+		bounceReduction := 0.7 + core.TernaryFloat64(shaman.Tidefury2P.IsActive(), 0.13, 0)
 
 		// Damage calculation and DealDamage are in separate loops so that e.g. a spell power proc
 		// can't proc on the first target and apply to the second
@@ -57,7 +57,7 @@ func (shaman *Shaman) newChainLightningSpell(config shared.SpellData, isElementa
 			results[hitIndex] = spell.CalcDamage(sim, curTarget, baseDamage, spell.OutcomeMagicHitAndCrit)
 
 			curTarget = sim.Environment.NextActiveTargetUnit(curTarget)
-			spell.DamageMultiplier *= shamConfig.BounceReduction
+			spell.DamageMultiplier *= bounceReduction
 		}
 
 		for hitIndex := range numHits {
@@ -65,7 +65,7 @@ func (shaman *Shaman) newChainLightningSpell(config shared.SpellData, isElementa
 				shamConfig.Overloads[config.Rank][hitIndex].Cast(sim, results[hitIndex].Target)
 			}
 			spell.DealDamage(sim, results[hitIndex])
-			spell.DamageMultiplier /= shamConfig.BounceReduction
+			spell.DamageMultiplier /= bounceReduction
 		}
 	}
 

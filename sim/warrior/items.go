@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/wowsims/tbc/sim/core"
+	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
@@ -21,6 +22,10 @@ var ItemSetBoldArmor = core.NewItemSet(core.ItemSet{
 				ExposeToAPL(37512)
 		},
 		4: func(agent core.Agent, setBonusAura *core.Aura) {
+			if agent.GetCharacter().Class != proto.Class_ClassWarrior {
+				return
+			}
+
 			warrior := agent.(WarriorAgent).GetWarrior()
 
 			setBonusAura.

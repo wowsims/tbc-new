@@ -9,7 +9,6 @@ var eviscerateRank = spellData.Eviscerate.BySpellID(26865)
 
 func (rogue *Rogue) registerEviscerate() {
 	flatDamage, flatDamageMax := eviscerateRank.Direct.Range()
-	comboDamageBonus := 185.0 + rogue.DeathmantleBonus
 	damageVariance := flatDamageMax - flatDamage
 
 	rogue.Eviscerate = rogue.RegisterSpell(core.SpellConfig{
@@ -49,7 +48,7 @@ func (rogue *Rogue) registerEviscerate() {
 			rogue.BreakStealth(sim)
 
 			comboPoints := float64(rogue.ComboPoints())
-			flatBaseDamage := flatDamage + comboDamageBonus*float64(comboPoints)
+			flatBaseDamage := flatDamage + (185.0+rogue.DeathmantleBonus)*comboPoints
 
 			baseDamage := sim.Roll(flatBaseDamage, flatBaseDamage+damageVariance) + 0.03*float64(comboPoints)*spell.MeleeAttackPower(target)
 

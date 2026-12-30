@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/wowsims/tbc/sim/core"
+	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
@@ -19,10 +20,20 @@ var ItemSetTidefuryRaiment = core.NewItemSet(core.ItemSet{
 		2: func(agent core.Agent, setBonusAura *core.Aura) {
 			// Your Chain Lightning Spell now only loses 17% of its damage per jump.
 			// Implemented in chain_lightning.go
+			if agent.GetCharacter().Class != proto.Class_ClassShaman {
+				return
+			}
+
+			agent.(ShamanAgent).GetShaman().Tidefury2P = setBonusAura
 		},
 		4: func(agent core.Agent, setBonusAura *core.Aura) {
 			// Your Water Shield ability grants an additional 56 mana each time it triggers and an additional 3 mana per 5 sec.
 			// Implemented in shields.go
+			if agent.GetCharacter().Class != proto.Class_ClassShaman {
+				return
+			}
+
+			agent.(ShamanAgent).GetShaman().Tidefury4P = setBonusAura
 		},
 	},
 })
@@ -34,6 +45,7 @@ var ItemSetCycloneRegalia = core.NewItemSet(core.ItemSet{
 		2: func(agent core.Agent, setBonusAura *core.Aura) {
 			// Your Wrath of Air Totem ability grants an additional 20 spell damage.
 			// Implemented in totems.go
+			agent.(ShamanAgent).GetShaman().T4Ele2P = setBonusAura
 		},
 		4: func(agent core.Agent, setBonusAura *core.Aura) {
 			// Your offensive spell critical strikes have a chance to reduce the base mana cost of your next spell by 270.
@@ -126,7 +138,7 @@ var ItemSetSkyshatterRegalia = core.NewItemSet(core.ItemSet{
 						Period:          time.Second * 3,
 						TickImmediately: true,
 						OnAction: func(sim *core.Simulation) {
-							if slices.Min(shaman.TotemExpirations[:]) < sim.CurrentTime {
+							if !setBonusAura.IsActive() || slices.Min(shaman.TotemExpirations[:]) < sim.CurrentTime {
 								aura.Deactivate(sim)
 							} else if !aura.IsActive() {
 								aura.Activate(sim)
@@ -167,6 +179,7 @@ var ItemSetCycloneHarness = core.NewItemSet(core.ItemSet{
 		2: func(agent core.Agent, setBonusAura *core.Aura) {
 			// Your Strength of Earth Totem ability grants an additional 12 strength.
 			// Implemented in totems.go
+			agent.(ShamanAgent).GetShaman().T4Enh2P = setBonusAura
 		},
 		4: func(agent core.Agent, setBonusAura *core.Aura) {
 			// Your Stormstrike ability does an additional 30 damage per weapon.
@@ -190,6 +203,7 @@ var ItemSetCataclysmHarness = core.NewItemSet(core.ItemSet{
 		4: func(agent core.Agent, setBonusAura *core.Aura) {
 			// You gain 5% additional haste from your Flurry ability.
 			// Implemented in talents_enhancement.go
+			agent.(ShamanAgent).GetShaman().T5Enh4P = setBonusAura
 		},
 	},
 })

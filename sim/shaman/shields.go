@@ -36,11 +36,7 @@ func (shaman *Shaman) startShieldProcPeriodicAction(sim *core.Simulation) {
 }
 
 func (shaman *Shaman) registerWaterShieldSpell() {
-	bonusManaReturned := 0.0
 	mp5 := 50.0
-	if shaman.CouldHaveSetBonus(ItemSetTidefuryRaiment, 4) {
-		bonusManaReturned = 56
-	}
 
 	actionID := core.ActionID{SpellID: waterShieldRank.SpellID}
 	waterShieldManaMetrics := shaman.NewManaMetrics(actionID)
@@ -57,7 +53,7 @@ func (shaman *Shaman) registerWaterShieldSpell() {
 		ClassSpellMask: SpellMaskShieldSelfProc,
 		Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
 			shaman.WaterShieldAura.RemoveStack(sim)
-			shaman.AddMana(sim, waterShieldRank.Direct.Damage(sim)+bonusManaReturned, waterShieldManaMetrics)
+			shaman.AddMana(sim, waterShieldRank.Direct.Damage(sim)+core.TernaryFloat64(shaman.Tidefury4P.IsActive(), 56, 0), waterShieldManaMetrics)
 		},
 	}).AttachStatBuff(stats.MP5, mp5)
 

@@ -104,12 +104,28 @@ var ItemSetMalorneHarness = core.NewItemSet(core.ItemSet{
 		// Increases your armor by 1400 in Bear Form and Dire Bear Form.
 		4: func(agent core.Agent, setBonusAura *core.Aura) {
 			druid := agent.(DruidAgent).GetDruid()
-			if druid.CatFormAura != nil {
-				druid.CatFormAura.AttachStatsBuff(stats.Stats{stats.Strength: 30})
+			attachInForm := func(form *core.Aura, bonus stats.Stats) {
+				if form == nil {
+					return
+				}
+
+				buff := druid.RegisterAura(core.Aura{
+					Label:    "Malorne Harness - " + form.Label,
+					Duration: core.NeverExpires,
+				}).AttachStatsBuff(bonus)
+
+				update := func(_ *core.Aura, sim *core.Simulation) {
+					if setBonusAura.IsActive() && form.IsActive() {
+						buff.Activate(sim)
+					} else {
+						buff.Deactivate(sim)
+					}
+				}
+				form.ApplyOnGain(update).ApplyOnExpire(update)
+				setBonusAura.ApplyOnGain(update).ApplyOnExpire(update)
 			}
-			if druid.BearFormAura != nil {
-				druid.BearFormAura.AttachStatsBuff(stats.Stats{stats.Armor: 1400})
-			}
+			attachInForm(druid.CatFormAura, stats.Stats{stats.Strength: 30})
+			attachInForm(druid.BearFormAura, stats.Stats{stats.Armor: 1400})
 		},
 	},
 })
@@ -154,8 +170,13 @@ var ItemSetNordrassilHarness = core.NewItemSet(core.ItemSet{
 		// ability does an additional 15 per application.
 		4: func(agent core.Agent, setBonusAura *core.Aura) {
 			druid := agent.(DruidAgent).GetDruid()
-			druid.ShredFlatBonus += 75
-			druid.LacerateTickBonus += 3
+			setBonusAura.ApplyOnGain(func(_ *core.Aura, _ *core.Simulation) {
+				druid.ShredFlatBonus += 75
+				druid.LacerateTickBonus += 3
+			}).ApplyOnExpire(func(_ *core.Aura, _ *core.Simulation) {
+				druid.ShredFlatBonus -= 75
+				druid.LacerateTickBonus -= 3
+			})
 		},
 	},
 })

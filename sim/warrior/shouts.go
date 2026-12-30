@@ -110,18 +110,21 @@ func (warrior *Warrior) registerShouts() {
 		},
 	})
 
-	hasT6Tank2P := warrior.CouldHaveSetBonus(ItemSetOnslaughtArmor, 2)
 	commandingShoutAuras := warrior.NewAllyAuraArray(func(unit *core.Unit) *core.Aura {
 		aura := core.CommandingShoutAura(
 			warrior.GetCharacter(),
 			warrior.DefaultShout != proto.WarriorShout_WarriorShoutNone,
 			warrior.Talents.BoomingVoice,
 			commandingPresenceMultiplier,
-			hasT6Tank2P,
+			warrior.T6Tank2P,
 		)
 		aura.BuildPhase = core.Ternary(warrior.DefaultShout == proto.WarriorShout_WarriorShoutCommanding, core.CharacterBuildPhaseBuffs, core.CharacterBuildPhaseNone)
 		return aura
 	})
+
+	commandingShoutValue := func() float64 {
+		return core.GetCommandingShoutValue(warrior.Talents.BoomingVoice, commandingPresenceMultiplier, warrior.T6Tank2P.IsActive())
+	}
 
 	warrior.CommandingShout = warrior.MakeShoutSpellHelper(ShoutHelperConfig{
 		ActionID:    core.ActionID{SpellID: commandingShoutRank.SpellID},
@@ -130,8 +133,16 @@ func (warrior *Warrior) registerShouts() {
 		ThreatBonus: 68,
 		ExtraCastCondition: func(sim *core.Simulation, _ *core.Unit) bool {
 			aura := commandingShoutAuras.Get(&warrior.Unit)
-			return !aura.IsActive() || aura.ExclusiveEffects[0].Priority <= core.GetCommandingShoutValue(warrior.Talents.BoomingVoice, commandingPresenceMultiplier, hasT6Tank2P, sim.CurrentTime < 0)
+			return !aura.IsActive() || aura.ExclusiveEffects[0].Priority <= commandingShoutValue()
 		},
 		AllyAuras: commandingShoutAuras,
+		AfterActivate: func(sim *core.Simulation) {
+			aura := commandingShoutAuras.Get(&warrior.Unit)
+			effect := aura.ExclusiveEffects[0]
+			// Renewing the shout does not start its aura again.
+			if value := commandingShoutValue(); aura.IsActive() && effect.Priority < value {
+				effect.SetPriority(sim, value)
+			}
+		},
 	})
 }

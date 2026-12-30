@@ -598,16 +598,19 @@ func (paladin *Paladin) registerSealOfJustice(seal seal) {
 // Unleashing this Seal's energy will judge an enemy for 20 sec, increasing
 // Holy damage taken from all sources.
 func (paladin *Paladin) registerSealOfTheCrusader(seal seal) {
-	percentBonus := core.Ternary(paladin.CouldHaveSetBonus(ItemSetJusticarBattlegear, 2), 1.15, 1.0)
-	flatBonus := 0.0
-	if paladin.Ranged().ID == 23203 { //https://www.wowhead.com/tbc/item=23203/libram-of-fervor
-		flatBonus += 33.0
-	} else if paladin.Ranged().ID == 27949 || paladin.Ranged().ID == 27983 { //https://www.wowhead.com/tbc/item=27949/libram-of-zeal
-		flatBonus += 47.0
+	const casterIndex = 1
+	damageBonus := func() float64 {
+		flatBonus := 0.0
+		if paladin.Ranged().ID == 23203 { //https://www.wowhead.com/tbc/item=23203/libram-of-fervor
+			flatBonus += 33.0
+		} else if paladin.Ranged().ID == 27949 || paladin.Ranged().ID == 27983 { //https://www.wowhead.com/tbc/item=27949/libram-of-zeal
+			flatBonus += 47.0
+		}
+		return core.JudgementOfTheCrusaderBonus(flatBonus, core.Ternary(paladin.T4Ret2P.IsActive(), 1.15, 1.0))
 	}
 
 	judgementOfTheCrusaderAuras := paladin.NewEnemyAuraArray(func(target *core.Unit) *core.Aura {
-		return core.ImprovedSealOfTheCrusaderAura(target, 1, paladin.Talents.ImprovedSealOfTheCrusader, flatBonus, percentBonus)
+		return core.ImprovedSealOfTheCrusaderAura(target, casterIndex, paladin.Talents.ImprovedSealOfTheCrusader, damageBonus())
 	})
 
 	paladin.JudgementAuras = append(paladin.JudgementAuras, judgementOfTheCrusaderAuras)
@@ -623,7 +626,12 @@ func (paladin *Paladin) registerSealOfTheCrusader(seal seal) {
 		ThreatMultiplier: 1,
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			spell.CalcAndDealOutcome(sim, target, spell.OutcomeAlwaysHit)
-			paladin.applyJudgement(sim, target, judgementOfTheCrusaderAuras.Get(target))
+			aura := judgementOfTheCrusaderAuras.Get(target)
+			// The set and the libram worn at the judgement decide. Two paladins share the aura.
+			if priority := damageBonus() + casterIndex; aura.ExclusiveEffects[0].Priority != priority {
+				aura.ExclusiveEffects[0].SetPriority(sim, priority)
+			}
+			paladin.applyJudgement(sim, target, aura)
 		},
 	})
 

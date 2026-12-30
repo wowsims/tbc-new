@@ -37,6 +37,7 @@ type Paladin struct {
 	JudgementAuras []core.AuraArray
 	lastJudgements core.AuraArray // The judgement debuff this paladin has on each target.
 
+	T4Ret2P    *core.Aura
 	T6_4pcAura *core.Aura
 }
 
