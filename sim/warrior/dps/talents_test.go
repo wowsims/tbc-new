@@ -310,6 +310,41 @@ func TestEnrageCharges(t *testing.T) {
 	}
 }
 
+// A crit taken from an attack, a shot or a spell starts Enrage. A proc's crit and a hit do not (EV-0049).
+func TestEnrageTriggers(t *testing.T) {
+	sim, war := newTalentsFight("-0000000000501", 28438, 28438)
+	target := sim.Encounter.ActiveTargetUnits[0]
+	for _, tc := range []struct {
+		name    string
+		spell   *core.Spell
+		outcome core.HitOutcome
+		want    bool
+	}{
+		{"swing that crits", target.AutoAttacks.MHAuto(), core.OutcomeCrit, true},
+		{"shot that crits", &core.Spell{Unit: target, ProcMask: core.ProcMaskRangedSpecial}, core.OutcomeCrit, true},
+		{"spell that crits", &core.Spell{Unit: target, ProcMask: core.ProcMaskSpellDamage}, core.OutcomeCrit, true},
+		{"spell that hits", &core.Spell{Unit: target, ProcMask: core.ProcMaskSpellDamage}, core.OutcomeHit, false},
+		{"proc that crits", &core.Spell{Unit: target, ProcMask: core.ProcMaskSpellDamage, Flags: core.SpellFlagProc}, core.OutcomeCrit, false},
+	} {
+		war.EnrageAura.Deactivate(sim)
+		war.OnSpellHitTaken(sim, tc.spell, &core.SpellResult{Target: &war.Unit, Outcome: tc.outcome, Damage: 1})
+		for end := sim.CurrentTime + 100*time.Millisecond; sim.CurrentTime < end; {
+			sim.Step()
+		}
+		if war.EnrageAura.IsActive() != tc.want {
+			t.Errorf("Enrage is active after a %s: %v, want %v", tc.name, war.EnrageAura.IsActive(), tc.want)
+		}
+	}
+	war.EnrageAura.Deactivate(sim)
+	war.OnPeriodicDamageTaken(sim, &core.Spell{Unit: target, ProcMask: core.ProcMaskSpellDamage}, &core.SpellResult{Target: &war.Unit, Outcome: core.OutcomeCrit, Damage: 1})
+	for end := sim.CurrentTime + 100*time.Millisecond; sim.CurrentTime < end; {
+		sim.Step()
+	}
+	if war.EnrageAura.IsActive() {
+		t.Error("Enrage is active after a tick that crits")
+	}
+}
+
 // The shipped rotations reach a target 25 yards away with any rage at the start, by Intercept if it can be paid and on foot if not.
 func TestRotationsReachTheTarget(t *testing.T) {
 	arms, fury := dpsWarriorSuite(), dpsWarriorSuite()
