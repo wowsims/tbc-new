@@ -25,7 +25,7 @@ func (warrior *Warrior) MakeShoutSpellHelper(config ShoutHelperConfig) *core.Spe
 		ActionID:       config.ActionID,
 		ClassSpellMask: config.SpellMask,
 		SpellSchool:    core.SpellSchoolPhysical,
-		Flags:          core.SpellFlagAPL | core.SpellFlagHelpful,
+		Flags:          core.SpellFlagAPL | core.SpellFlagHelpful | core.SpellFlagNoOnDamageDealt,
 		ProcMask:       core.ProcMaskEmpty,
 
 		RageCost: core.RageCostOptions{
@@ -47,6 +47,7 @@ func (warrior *Warrior) MakeShoutSpellHelper(config ShoutHelperConfig) *core.Spe
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			// Assuming full party, thus multiplying by 5
 			spell.FlatThreatBonus = core.TernaryFloat64(sim.CurrentTime > 0, config.ThreatBonus*5/float64(sim.Environment.ActiveTargetCount()), 0)
+			// Only for the threat, which Forever's shouts lack. As a hit it would set off the target's damage shields, hence the flag.
 			spell.CalcAndDealOutcome(sim, target, spell.OutcomeAlwaysHit)
 			config.AllyAuras.ActivateAllPlayers(sim)
 			if config.AfterActivate != nil {

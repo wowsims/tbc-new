@@ -111,3 +111,35 @@ func TestOwnShoutKeepsStrongerExternalShout(t *testing.T) {
 		t.Errorf("the external shout is worth %0.0f attack power after the warrior's own, want 470", got)
 	}
 }
+
+// A shout is no attack, so the Thorns of the teammate it is aimed at strikes back at nobody. Its threat stays.
+func TestShoutsDrawNoThorns(t *testing.T) {
+	request := battleShoutRequest(&proto.ItemSpec{}, nil)
+	teammate := googleProto.Clone(request.Raid.Parties[0].Players[0]).(*proto.Player)
+	request.Raid.Parties[0].Players = []*proto.Player{request.Raid.Parties[0].Players[0], teammate}
+	request.Raid.Buffs = &proto.RaidBuffs{Thorns: proto.TristateEffect_TristateEffectRegular}
+
+	sim := core.NewSim(request, simsignals.CreateSignals())
+	sim.Reset()
+	party := sim.Raid.Parties[0].Players
+	warrior, mate := party[0].(*DpsWarrior), party[1].GetCharacter()
+	if !mate.HasActiveAura("Thorns") {
+		t.Fatal("the teammate's Thorns is not up")
+	}
+	strikeBack := mate.GetSpell(core.ActionID{SpellID: 26992})
+	if strikeBack == nil {
+		t.Fatal("the teammate's Thorns registered no spell to strike back with")
+	}
+
+	sim.CurrentTime = 1
+	for _, shout := range []*core.Spell{warrior.BattleShout, warrior.CommandingShout} {
+		shout.SkipCastAndApplyEffects(sim, &mate.Unit)
+		core.StepFor(t, sim, 2*core.SpellBatchWindow)
+		if strikes := strikeBack.SpellMetrics[warrior.UnitIndex].Casts; strikes != 0 {
+			t.Errorf("%s: the teammate's Thorns struck the shouting warrior %d times, want 0", shout.ActionID, strikes)
+		}
+		if threat := shout.SpellMetrics[mate.UnitIndex].TotalThreat; threat <= 0 {
+			t.Errorf("%s gives %0.1f threat, want some", shout.ActionID, threat)
+		}
+	}
+}
