@@ -183,3 +183,64 @@ func TestGreatswordOfForlornVisions(t *testing.T) {
 		t.Errorf("%d of 5,000 hits start the buff, want about 290", starts)
 	}
 }
+
+// The Decapitator deals 513 to 567 damage through armor, never misses, does not crit for a warrior, and holds back trinkets
+// for 10 seconds.
+func TestTheDecapitator(t *testing.T) {
+	const theDecapitator, bloodlustBrooch = 28767, 29383
+	sim, character := newGearFight(warriorPlayer(), slotItems{mainHandSlot: {Id: theDecapitator}, proto.ItemSlot_ItemSlotTrinket1: {Id: bloodlustBrooch}}, nil)
+	character.AutoAttacks.CancelAutoSwing(sim)
+	use := character.GetSpell(core.ActionID{ItemID: theDecapitator})
+	metrics := &use.SpellMetrics[character.CurrentTarget.UnitIndex]
+	gcd := character.GCD.ReadyAt()
+	if !use.Cast(sim, character.CurrentTarget) {
+		t.Fatal("it cannot be used")
+	}
+	if character.GCD.ReadyAt() != gcd {
+		t.Error("it uses the global cooldown")
+	}
+	if got := use.CD.TimeToReady(sim); got != time.Minute*3 {
+		t.Errorf("its cooldown is %s, want 3m", got)
+	}
+	if got := character.GetSpell(core.ActionID{ItemID: bloodlustBrooch}).SharedCD.TimeToReady(sim); got != time.Second*10 {
+		t.Errorf("a trinket waits %s, want 10s", got)
+	}
+	for range 499 {
+		use.ApplyEffects(sim, character.CurrentTarget, use)
+	}
+	passTime(sim, time.Second*2)
+	if metrics.Hits != 500 || metrics.Crits > 0 || metrics.Misses > 0 {
+		t.Errorf("%d hits, %d critical hits and %d misses in 500 throws", metrics.Hits, metrics.Crits, metrics.Misses)
+	}
+	if average := metrics.TotalDamage / 500; average < 535 || average > 545 {
+		t.Errorf("it deals %.0f on average, want 540", average)
+	}
+}
+
+// The Decapitator crits for 200% at the base spell crit of the paladin class, whatever the crit of its wearer.
+func TestTheDecapitatorCritsAtTheClassBase(t *testing.T) {
+	const theDecapitator, throws = 28767, 20000
+	base := core.ExtraClassBaseStats[proto.Class_ClassPaladin][stats.SpellCritPercent]
+	for _, extra := range []stats.Stats{{}, {stats.Intellect: 2000, stats.SpellCritPercent: 40, stats.PhysicalCritPercent: 40}} {
+		sim, paladin := newGearFight(paladinPlayer(), slotItems{mainHandSlot: {Id: theDecapitator}}, nil)
+		paladin.AutoAttacks.CancelAutoSwing(sim)
+		paladin.AddStatsDynamic(sim, extra)
+		use := paladin.GetSpell(core.ActionID{ItemID: theDecapitator})
+		for range throws {
+			use.ApplyEffects(sim, paladin.CurrentTarget, use)
+		}
+		passTime(sim, time.Second*2)
+
+		metrics := use.SpellMetrics[paladin.CurrentTarget.UnitIndex]
+		if metrics.Hits+metrics.Crits != throws {
+			t.Errorf("%d of %d throws land", metrics.Hits+metrics.Crits, throws)
+		}
+		if rate := 100 * float64(metrics.Crits) / throws; math.Abs(rate-base) > 0.5 {
+			t.Errorf("%.2f%% of the throws crit with %.0f more intellect, want %.2f%%", rate, extra[stats.Intellect], base)
+		}
+		hit := (metrics.TotalDamage - metrics.TotalCritDamage) / float64(metrics.Hits)
+		if size := metrics.TotalCritDamage / float64(metrics.Crits) / hit; math.Abs(size-2) > 0.05 {
+			t.Errorf("a crit deals %.2f times a hit, want 2", size)
+		}
+	}
+}

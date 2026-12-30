@@ -1976,12 +1976,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		28767, // The Decapitator
-		[
-			"Hurls your axe in an attempt to decapitate your target causing 567 damage.", // 37208 - https://www.wowhead.com/tbc/spell=37208
-		]
-	],
-	[
 		28811, // High Warlord's Dragonhide Gloves
 		[
 			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
