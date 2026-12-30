@@ -69,18 +69,24 @@ type ProcTrigger struct {
 // matched. Weapon procs (Player::CastItemCombatSpell) skip only spells with Suppress Weapon Procs.
 // Aura procs (Aura::IsProcTriggeredOnEvent) skip triggered spells that lack Not a Proc, unless the
 // listener carries Can Proc From Procs. Auto attacks, extra attacks included, carry neither flag and
-// so are always eligible.
-func (config *ProcTrigger) canProcFrom(spell *Spell) bool {
+// so are always eligible. A dot's damage tick is no cast, so it reaches a listener that cannot proc from
+// procs even when a proc laid the dot, as Deep Wounds is. SpellFlagTicksAreProcs is the exception (EV-0048).
+func (config *ProcTrigger) canProcFrom(spell *Spell, tick bool) bool {
 	if config.IsWeaponProc {
 		return !spell.Flags.Matches(SpellFlagSuppressWeaponProcs)
 	}
-	return config.CanProcFromProcs || !spell.Flags.Matches(SpellFlagProc)
+	proc := SpellFlagProc
+	if tick {
+		proc = SpellFlagTicksAreProcs
+	}
+	return config.CanProcFromProcs || !spell.Flags.Matches(proc)
 }
 
 // The spell-side checks every callback path applies, in one place so the paths cannot drift:
-// eligibility, the flag filters, the class spell filters and the hit-kind mask.
-func (config *ProcTrigger) matchesSpell(spell *Spell) bool {
-	if !config.canProcFrom(spell) {
+// eligibility, the flag filters, the class spell filters and the hit-kind mask. tick is whether the
+// event is a damage tick dealt.
+func (config *ProcTrigger) matchesSpell(spell *Spell, tick bool) bool {
+	if !config.canProcFrom(spell, tick) {
 		return false
 	}
 	if config.SpellFlags != SpellFlagNone && !spell.Flags.Matches(config.SpellFlags) {
@@ -172,8 +178,8 @@ func (procAura *Aura) AttachProcTriggerCallback(unit *Unit, config ProcTrigger) 
 		sim.AddPendingAction(&dp.pa)
 	}
 
-	callback := func(aura *Aura, sim *Simulation, spell *Spell, result *SpellResult) {
-		if !config.matchesSpell(spell) {
+	hear := func(sim *Simulation, spell *Spell, result *SpellResult, tick bool) {
+		if !config.matchesSpell(spell, tick) {
 			return
 		}
 		if config.Outcome != OutcomeEmpty {
@@ -212,6 +218,10 @@ func (procAura *Aura) AttachProcTriggerCallback(unit *Unit, config ProcTrigger) 
 		config.ProcChance = 1
 	}
 
+	callback := func(_ *Aura, sim *Simulation, spell *Spell, result *SpellResult) {
+		hear(sim, spell, result, false)
+	}
+
 	if config.Callback.Matches(CallbackOnSpellHitDealt) {
 		procAura.OnSpellHitDealt = callback
 	}
@@ -219,7 +229,10 @@ func (procAura *Aura) AttachProcTriggerCallback(unit *Unit, config ProcTrigger) 
 		procAura.OnSpellHitTaken = callback
 	}
 	if config.Callback.Matches(CallbackOnPeriodicDamageDealt) {
-		procAura.OnPeriodicDamageDealt = callback
+		// Only the damage ticks the caster deals are measured as reaching every listener (EV-0048).
+		procAura.OnPeriodicDamageDealt = func(_ *Aura, sim *Simulation, spell *Spell, result *SpellResult) {
+			hear(sim, spell, result, true)
+		}
 	}
 	if config.Callback.Matches(CallbackOnHealDealt) {
 		procAura.OnHealDealt = callback
@@ -229,7 +242,7 @@ func (procAura *Aura) AttachProcTriggerCallback(unit *Unit, config ProcTrigger) 
 	}
 	if config.Callback.Matches(CallbackOnCastComplete) {
 		procAura.OnCastComplete = func(aura *Aura, sim *Simulation, spell *Spell) {
-			if !config.matchesSpell(spell) {
+			if !config.matchesSpell(spell, false) {
 				return
 			}
 			if icd.Duration != 0 && !icd.IsReady(sim) {
@@ -251,7 +264,7 @@ func (procAura *Aura) AttachProcTriggerCallback(unit *Unit, config ProcTrigger) 
 	}
 	if config.Callback.Matches(CallbackOnApplyEffects) {
 		procAura.OnApplyEffects = func(aura *Aura, sim *Simulation, target *Unit, spell *Spell) {
-			if !config.matchesSpell(spell) {
+			if !config.matchesSpell(spell, false) {
 				return
 			}
 			if icd.Duration != 0 && !icd.IsReady(sim) {

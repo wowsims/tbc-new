@@ -575,8 +575,8 @@ dps_results: {
 dps_results: {
  key: "TestDpsWarrior-AllItems-EnchantWeapon-Deathfrost-3273"
  value: {
-  dps: 2021.39026
-  tps: 1066.77801
+  dps: 2038.12083
+  tps: 1075.02713
   dtps: 5.1816
  }
 }

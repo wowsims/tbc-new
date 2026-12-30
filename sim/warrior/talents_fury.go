@@ -130,9 +130,10 @@ func (war *Warrior) registerEnrage() {
 
 	war.EnrageAura.NewExclusiveEffect("Enrage", true, core.ExclusiveEffect{Priority: 5 * float64(war.Talents.Enrage)})
 
+	// Any crit taken from an attack, a shot or a spell, but not from a proc (EV-0049).
 	war.MakeProcTriggerAura(core.ProcTrigger{
 		Name:     "Enrage - Trigger",
-		ProcMask: core.ProcMaskMelee,
+		ProcMask: core.ProcMaskMeleeOrRanged | core.ProcMaskSpellDamage,
 		Outcome:  core.OutcomeCrit | core.OutcomeSuppressedCrit,
 		Callback: core.CallbackOnSpellHitTaken,
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
