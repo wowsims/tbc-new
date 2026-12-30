@@ -1,6 +1,7 @@
 import { usePlayer } from '@sim/context/SimHostContext';
 import { useUiStore } from '@sim/hooks/useUiStore';
 import type { BulkMode, StatSweepMetric } from '@sim/state/sim_store';
+import { useMemo } from 'react';
 
 import { BULK_MODE_FIELDS } from '../model/mode';
 import { offeredRankingMetrics, shownRankingMetric } from '../model/run/metric';
@@ -14,6 +15,9 @@ export const useRankingMetric = (): { runMode: BulkMode; offered: StatSweepMetri
 	const healing = useUiStore('showHealingMetrics');
 	const threat = useUiStore('showThreatMetrics');
 	const stored = useBulkState(slice => slice[BULK_MODE_FIELDS[runMode].metric]);
-	const offered = offeredRankingMetrics({ healing, threat, healingSpec: spec.isHealingSpec, tankSpec: spec.isTankSpec });
+	const offered = useMemo(
+		() => offeredRankingMetrics({ healing, threat, healingSpec: spec.isHealingSpec, tankSpec: spec.isTankSpec }),
+		[healing, threat, spec],
+	);
 	return { runMode, offered, shown: shownRankingMetric(stored, offered) };
 };

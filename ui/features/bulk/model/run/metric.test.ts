@@ -1,7 +1,7 @@
 import { PrecisionMetric } from '@generated/proto/api';
 import { describe, expect, it } from 'vitest';
 
-import { offeredRankingMetrics, shownRankingMetric } from './metric';
+import { offeredRankingMetrics, otherMetricsOf, shownRankingMetric } from './metric';
 
 const NONE = { healing: false, threat: false, healingSpec: false, tankSpec: false };
 
@@ -17,6 +17,15 @@ describe('offeredRankingMetrics', () => {
 		['no threat metrics shown on a tank', { ...NONE, tankSpec: true }, ['dps']],
 	])('offers its metrics with %s', (_case, flags, offered) => {
 		expect(offeredRankingMetrics(flags)).toEqual(offered);
+	});
+});
+
+describe('otherMetricsOf', () => {
+	it('lists the offered metrics but the ranked one, and DPS only while damage metrics show', () => {
+		const { PrecisionMetricDps: DPS, PrecisionMetricTps: TPS, PrecisionMetricDtps: DTPS } = PrecisionMetric;
+		expect(otherMetricsOf(DPS, ['dps', 'tps', 'dtps'], true)).toEqual([TPS, DTPS]);
+		expect(otherMetricsOf(TPS, ['dps', 'tps', 'dtps'], true)).toEqual([DPS, DTPS]);
+		expect(otherMetricsOf(TPS, ['dps', 'tps', 'dtps'], false)).toEqual([DTPS]);
 	});
 });
 

@@ -680,6 +680,7 @@ message BulkDropsSettings {
 	bool combined_gain = 7;
 	double target = 8; // The Target ± in percent; 0 or below loads as the default.
 	PrecisionMetric metric = 9;
+	bool hide_downgrades = 10; // The Items view leaves out the clear downgrades.
 }
 
 // The Drops selection a JSON or SIML export carries.

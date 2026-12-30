@@ -33,9 +33,16 @@ const (
 )
 
 type rankingLane struct {
-	blocks [][]float64 // Per-iteration values of the ranked metric by block, kept while the lane runs or is shown.
-	sums   rounds.Sums // Over every value, in iteration order.
+	blocks [][]float64     // Per-iteration values of the ranked metric by block, kept while the lane runs or is shown.
+	sums   rounds.Sums     // Over every value, in iteration order.
+	others *[5]otherMetric // By rounds.MetricIndex, the ranked metric's empty. Kept as long as blocks.
 	state  rankingLaneState
+}
+
+// A metric the run does not rank on, which only the result reads. Its values are summed as they come and never kept.
+type otherMetric struct {
+	sums       rounds.Sums
+	toBaseline rounds.Sums // The differences to the baseline's values of the same iterations.
 }
 
 // Batch's rule. Lane 0 is the baseline and lanes 1..C the candidates, all at the same seeds, and each round folds one
@@ -52,7 +59,7 @@ type bulkRanking struct {
 	candidateCount                 int32
 	topResults                     int
 	toBaseline                     bool                  // BulkSimRequest.rank_to_baseline, which newRequestRanking sets (decideToBaseline). Needs topResults at the candidate count, as bulkSimTopResults gives it, so round one shows every candidate.
-	metric                         proto.PrecisionMetric // BulkSimRequest.ranking_metric, which newRequestRanking sets. Extract reads it, and lowerFirst gives its order.
+	metric                         proto.PrecisionMetric // BulkSimRequest.ranking_metric, which newRequestRanking sets. Decide ranks on it, and lowerFirst gives its order.
 	threshold                      float64               // h(C), in paired standard errors.
 	maxIterations                  int32                 // Per lane.
 	finish                         rankingFinish
@@ -155,13 +162,12 @@ func bulkRankingCeiling(candidateCount int64, topResults int, iterations int64) 
 	return max(least, rounds.CeilDiv(candidateCount*BulkRankingMinCompareIterations, iterations))
 }
 
-// The ranked metric's per-iteration values: the raid's DPS, or the first player's HPS, TPS, DTPS or TMI. The request's
-// Target ± applies to them whatever metric its precision names.
-func (ranking *bulkRanking) Extract(_ int32, result *proto.RaidSimResult) []float64 {
-	if index := rounds.MetricIndex(ranking.metric); index > 0 {
-		return rounds.MetricValuesOf(result)[index]
-	}
-	return result.RaidMetrics.Dps.AllValues
+// Every metric's per-iteration values: the raid's DPS and the first player's HPS, TPS, DTPS and TMI. The request's
+// Target ± applies to the ranked one's whatever metric its precision names.
+func (ranking *bulkRanking) Extract(_ int32, result *proto.RaidSimResult) rounds.MetricValues {
+	values := rounds.MetricValuesOf(result)
+	values[0] = result.RaidMetrics.Dps.AllValues
+	return values
 }
 
 // DTPS and TMI rank the lowest mean first, every other metric the highest.
@@ -177,9 +183,10 @@ func (ranking *bulkRanking) lead(d rounds.Sums) float64 {
 	return d.Mean()
 }
 
-func (ranking *bulkRanking) Decide(_ int32, live []int32, blocks [][]float64) rounds.Decision {
+func (ranking *bulkRanking) Decide(_ int32, live []int32, blocks []rounds.MetricValues) rounds.Decision {
 	for i, lane := range live {
-		ranking.fold(lane, blocks[i])
+		ranking.fold(lane, blocks[i][rounds.MetricIndex(ranking.metric)])
+		ranking.foldOthers(lane, blocks[i], blocks[0]) // The baseline runs until the run ends, so it is live[0].
 	}
 	ranking.iterations = ranking.lanes[0].sums.N
 	n := ranking.iterations
@@ -321,10 +328,27 @@ func (ranking *bulkRanking) fold(lane int32, values []float64) {
 	ranking.peakStoredValues = max(ranking.peakStoredValues, ranking.storedValues)
 }
 
+func (ranking *bulkRanking) foldOthers(lane int32, values, baseline rounds.MetricValues) {
+	l := &ranking.lanes[lane]
+	if l.others == nil {
+		l.others = &[5]otherMetric{}
+	}
+	for index := range values {
+		if index == rounds.MetricIndex(ranking.metric) {
+			continue
+		}
+		other := &l.others[index]
+		for _, value := range values[index] {
+			other.sums.Add(value)
+		}
+		other.toBaseline.AddDifferences(values[index], baseline[index])
+	}
+}
+
 func (ranking *bulkRanking) drop(lane int32) {
 	l := &ranking.lanes[lane]
 	ranking.storedValues -= int64(l.sums.N)
-	l.blocks = nil
+	l.blocks, l.others = nil, nil
 	l.state = rankingLaneDropped
 }
 

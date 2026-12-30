@@ -2,6 +2,7 @@ import { saveEnchantPreset, setEnchantPresetChecked } from '@features/enchant-pr
 import { savedGroupStorageKey } from '@features/settings/model/settings_groups';
 import {
 	BulkEnchantSlotOptions,
+	BulkMetricResult,
 	BulkRankingStep,
 	BulkSettings,
 	BulkSimRequest,
@@ -1378,13 +1379,22 @@ describe('a Drops batch with the cache on', () => {
 		vi.unstubAllEnvs();
 	});
 
-	const measured = (gear: Gear, gain: number, tieGroup: number) => ({
+	const OTHER_METRICS = [
+		BulkMetricResult.create({
+			metric: PrecisionMetric.PrecisionMetricTps,
+			distribution: { avg: 2100, stdev: 8, aggregatorData: { n: 300, sumSq: 16 } },
+			pairedErrorToBaseline: 2,
+			pairedDiffToBaseline: 90,
+		}),
+	];
+	const measured = (gear: Gear, gain: number, tieGroup: number, otherMetrics: BulkMetricResult[] = []) => ({
 		...pairedRow(gear, gain),
 		dpsMetrics: { ...metrics(1000 + gain, 4), aggregatorData: { n: 300, sumSq: 9 } } as CoreResult['referenceDpsMetrics'],
 		tieGroup,
+		otherMetrics,
 	});
 	const ROWS = new Map([
-		[102, measured(CHEST_GEAR, 48, 1)],
+		[102, measured(CHEST_GEAR, 48, 1, OTHER_METRICS)],
 		[103, measured(RING_GEAR, -11, 2)],
 	]);
 	/** Each candidate's row, by the item it holds. An id in `none` made no candidate the sim gave a row for. */
@@ -1418,6 +1428,7 @@ describe('a Drops batch with the cache on', () => {
 			pairedDiffToBaseline: 48,
 			dpsMetrics: { avg: 1048, stdev: 4, aggregatorData: { n: 300, sumSq: 9 } },
 		});
+		expect(chest.otherMetrics).toEqual(OTHER_METRICS);
 		expect(chest.tieGroup).toBeUndefined();
 		expect(rowOf(host, RING_GEAR)!.tieGroup).toBe(2);
 	});

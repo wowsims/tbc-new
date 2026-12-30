@@ -1,6 +1,7 @@
 package bulk
 
 import (
+	"encoding/binary"
 	"fmt"
 	"math"
 	"math/rand/v2"
@@ -8,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/wowsims/tbc/sim/core/proto"
+	"github.com/wowsims/tbc/sim/core/rounds"
 	googleProto "google.golang.org/protobuf/proto"
 )
 
@@ -33,6 +35,21 @@ func sessionTestValues() rankingValues {
 			return shared[j] + own[lane][j] + 0.4*float64(lane%7)*float64(lane%3)
 		})
 	}
+}
+
+// metricBlock as the page sends it.
+func sessionBlock(ranked proto.PrecisionMetric, lane int32, values []float64) *proto.BulkRankingBlock {
+	block := &proto.BulkRankingBlock{Lane: lane}
+	for index, metric := range metricBlock(ranked, values) {
+		if index == rounds.MetricIndex(ranked) {
+			block.Values = metric
+			continue
+		}
+		for _, value := range metric {
+			block.OtherValues = binary.LittleEndian.AppendUint64(block.OtherValues, math.Float64bits(value))
+		}
+	}
+	return block
 }
 
 // A message through its wire form, as it crosses to the worker and back.
@@ -68,7 +85,7 @@ func runSession(t *testing.T, id string, request *proto.BulkSimRequest, values r
 	for round := int32(0); ; round++ {
 		decide := &proto.BulkRankingDecideRequest{Session: id, Round: round}
 		for _, lane := range live {
-			decide.Blocks = append(decide.Blocks, &proto.BulkRankingBlock{Lane: lane, Values: values(lane, round)})
+			decide.Blocks = append(decide.Blocks, sessionBlock(request.RankingMetric, lane, values(lane, round)))
 		}
 		result := overTheWire(t, BulkRankingDecide(overTheWire(t, decide)))
 		if result.Error != nil {
@@ -109,13 +126,14 @@ func sessionTestRequest() *proto.BulkSimRequest {
 // The session fed over the wire round by round decides as the rule held in memory, round for round, at the same ±, and
 // returns the same result, with a count and with a Target ±.
 func TestBulkRankingSessionMatchesTheRuleInMemory(t *testing.T) {
-	for _, target := range []float64{0, 0.2} {
+	for metric, target := range map[proto.PrecisionMetric]float64{proto.PrecisionMetric_PrecisionMetricDps: 0, proto.PrecisionMetric_PrecisionMetricTps: 0.2} {
 		request := sessionTestRequest()
+		request.RankingMetric = metric
 		if target > 0 {
 			request.BaseRequest.SimOptions.Precision = &proto.SimPrecision{TargetErrorPct: target}
 		}
 		values := sessionTestValues()
-		ranking := newBulkRanking(20, 3, request.BaseRequest.SimOptions)
+		ranking := newRequestRanking(request, 20, 3)
 		decidedRounds := runRanking(t, ranking, values)
 		want := bulkRankingResult(ranking, GetBulkSimBaselineGear(request), bulkSimCandidates(request), 101, 4)
 		if ranking.thresholdDrops == 0 || ranking.tieDrops == 0 || ranking.narrowSnapshot.iterations == 0 || !ranking.narrowDone {
@@ -206,7 +224,7 @@ func TestBulkRankingSessionEndsTheRunOnARoundItCannotDecide(t *testing.T) {
 	blocks := func(round int32, lanes ...int32) []*proto.BulkRankingBlock {
 		var out []*proto.BulkRankingBlock
 		for _, lane := range lanes {
-			out = append(out, &proto.BulkRankingBlock{Lane: lane, Values: values(lane, round)})
+			out = append(out, sessionBlock(request.RankingMetric, lane, values(lane, round)))
 		}
 		return out
 	}
@@ -223,6 +241,16 @@ func TestBulkRankingSessionEndsTheRunOnARoundItCannotDecide(t *testing.T) {
 		},
 		"lane missing": func(id string) *proto.BulkRankingDecideRequest {
 			return &proto.BulkRankingDecideRequest{Session: id, Blocks: blocks(0, every[:20]...)}
+		},
+		"value missing": func(id string) *proto.BulkRankingDecideRequest {
+			decide := &proto.BulkRankingDecideRequest{Session: id, Blocks: blocks(0, every...)}
+			decide.Blocks[3].Values = decide.Blocks[3].Values[1:]
+			return decide
+		},
+		"other metric's value missing": func(id string) *proto.BulkRankingDecideRequest {
+			decide := &proto.BulkRankingDecideRequest{Session: id, Blocks: blocks(0, every...)}
+			decide.Blocks[3].OtherValues = decide.Blocks[3].OtherValues[8:]
+			return decide
 		},
 		"block's error": func(id string) *proto.BulkRankingDecideRequest {
 			decide := &proto.BulkRankingDecideRequest{Session: id, Blocks: blocks(0, every...)}

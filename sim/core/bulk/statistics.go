@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/wowsims/tbc/sim/core/proto"
+	"github.com/wowsims/tbc/sim/core/rounds"
 )
 
 // The factor by which two candidates' marginal half-widths added together overstate the standard error of their
@@ -38,4 +39,26 @@ func bulkSimDistributionMetrics(lane *rankingLane, seed int64) *proto.Distributi
 	metrics.Stdev = sums.Stdev()
 	metrics.AggregatorData = &proto.AggregatorData{N: sums.N, SumSq: sums.SumSq}
 	return metrics
+}
+
+// A row's metrics besides the ranked one, in PrecisionMetric order.
+func (ranking *bulkRanking) otherMetricResults(lane int32) []*proto.BulkMetricResult {
+	var results []*proto.BulkMetricResult
+	for metric := proto.PrecisionMetric_PrecisionMetricDps; metric <= proto.PrecisionMetric_PrecisionMetricTmi; metric++ {
+		if metric == ranking.metric {
+			continue
+		}
+		other := ranking.lanes[lane].others[rounds.MetricIndex(metric)]
+		results = append(results, &proto.BulkMetricResult{
+			Metric: metric,
+			Distribution: &proto.DistributionMetrics{
+				Avg:            other.sums.Mean(),
+				Stdev:          other.sums.Stdev(),
+				AggregatorData: &proto.AggregatorData{N: other.sums.N, SumSq: other.sums.SumSq},
+			},
+			PairedErrorToBaseline: pairedError(other.toBaseline),
+			PairedDiffToBaseline:  other.toBaseline.Mean(),
+		})
+	}
+	return results
 }

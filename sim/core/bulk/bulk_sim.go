@@ -265,7 +265,7 @@ func runBulkRanking(request *proto.BulkSimRequest, candidates []BulkSimCandidate
 			TotalPairs:          ranking.totalPairs,
 		}
 	}
-	err := core.RunLanes(core.RunLanesOptions[[]float64]{
+	err := core.RunLanes(core.RunLanesOptions[rounds.MetricValues]{
 		LaneCount:     int32(len(candidates) + 1),
 		LaneRequest:   laneRequest,
 		MaxIterations: ranking.maxIterations,
@@ -310,14 +310,19 @@ func (ranking *bulkRanking) result(baselineGear *proto.EquipmentSpec, candidates
 }
 
 // The baseline and the shown rows in rank order, each row's ranked metric from its values, its paired error to the
-// baseline over the iterations both ran, and each row's tie group (BulkGearResult.tie_group). The step metrics hold the
-// narrow step, when candidates outside the shown rows ran, and the sort step, when the shown rows ran alone, with the
-// Target ± the rows met and the widest ± among them and the baseline, and the baseline alone with rank_to_baseline.
-// Their durations are the caller's.
+// baseline over the iterations both ran, its other metrics, and each row's tie group (BulkGearResult.tie_group). The
+// step metrics hold the narrow step, when candidates outside the shown rows ran, and the sort step, when the shown rows
+// ran alone, with the Target ± the rows met and the widest ± among them and the baseline, and the baseline alone with
+// rank_to_baseline. Their durations are the caller's.
 func bulkRankingResult(ranking *bulkRanking, baselineGear *proto.EquipmentSpec, candidates []BulkSimCandidate, seed int64, workers int) *proto.BulkSimResult {
 	result := &proto.BulkSimResult{
-		Baseline: &proto.BulkGearResult{CandidateIndex: -1, Gear: baselineGear, DpsMetrics: bulkSimDistributionMetrics(&ranking.lanes[0], seed)},
-		Timings:  &proto.BulkSimTimings{},
+		Baseline: &proto.BulkGearResult{
+			CandidateIndex: -1,
+			Gear:           baselineGear,
+			DpsMetrics:     bulkSimDistributionMetrics(&ranking.lanes[0], seed),
+			OtherMetrics:   ranking.otherMetricResults(0),
+		},
+		Timings: &proto.BulkSimTimings{},
 	}
 	rows := ranking.results()
 	leader, tieGroup := int32(0), int32(0)
@@ -334,6 +339,7 @@ func bulkRankingResult(ranking *bulkRanking, baselineGear *proto.EquipmentSpec, 
 			PairedErrorToBaseline: pairedError(toBaseline),
 			PairedDiffToBaseline:  toBaseline.Mean(),
 			TieGroup:              tieGroup,
+			OtherMetrics:          ranking.otherMetricResults(lane),
 		}
 		result.TopResults = append(result.TopResults, row)
 	}

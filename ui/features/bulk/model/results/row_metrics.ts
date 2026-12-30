@@ -61,3 +61,33 @@ export const bulkRowMetrics = (
 	const paired = hasPairedDiffToBaseline(row) || simsAsBaseline(row, baseline);
 	return { ...(paired ? { avg: baseline.dpsMetrics.avg + diff, plusMinus: pairedMargin95(row) } : own), diff, significance };
 };
+
+const rowInMetric = ({ gear, otherMetrics }: TopGearResult, metric: PrecisionMetric): TopGearResult | null => {
+	const other = otherMetrics?.find(result => result.metric === metric);
+	if (!other?.distribution) return null;
+	const { distribution, pairedErrorToBaseline, pairedDiffToBaseline } = other;
+	return { gear, dpsMetrics: distribution, pairedErrorToBaseline, pairedDiffToBaseline };
+};
+
+export interface BulkOtherRowMetrics extends BulkRowMetrics {
+	metric: PrecisionMetric;
+	/** The baseline's value in the metric. */
+	baselineAvg: number;
+}
+
+/**
+ * `bulkRowMetrics` in each of `metrics`, none of them the ranked one. It leaves out a metric the row or the baseline does
+ * not hold, and one the baseline reads 0 in, such as the DTPS of a tank nothing hits.
+ */
+export const otherRowMetrics = (
+	row: TopGearResult,
+	{ originalGearResults, iterations }: { originalGearResults: TopGearResult; iterations: number },
+	metrics: readonly PrecisionMetric[],
+	options: { drops?: boolean } = {},
+): BulkOtherRowMetrics[] =>
+	metrics.flatMap(metric => {
+		const own = rowInMetric(row, metric);
+		const baseline = rowInMetric(originalGearResults, metric);
+		if (!own || !baseline?.dpsMetrics.avg) return [];
+		return [{ metric, baselineAvg: baseline.dpsMetrics.avg, ...bulkRowMetrics(own, { originalGearResults: baseline, iterations }, options) }];
+	});

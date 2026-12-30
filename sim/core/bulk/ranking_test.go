@@ -7,8 +7,10 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/rounds"
+	googleProto "google.golang.org/protobuf/proto"
 )
 
 // One lane's block of BulkRankingBlockIterations values at round `round`.
@@ -24,8 +26,30 @@ type decidedRound struct {
 	totalPairs   int32
 }
 
-// Runs the rule over the values round by round until it ends, as the ledger would, and returns every round.
+// What metricBlock multiplies each metric's values by, in rounds.MetricIndex order. Powers of 2, so a sum of the products
+// is the exact multiple of the values' sum.
+var metricScales = [5]float64{1, 2, 4, 8, 16}
+
+// A block with `values` in the ranked metric and their multiple by metricScales in every other.
+func metricBlock(ranked proto.PrecisionMetric, values []float64) rounds.MetricValues {
+	var block rounds.MetricValues
+	for index, scale := range metricScales {
+		block[index] = values
+		if index != rounds.MetricIndex(ranked) {
+			block[index] = core.MapSlice(values, func(value float64) float64 { return scale * value })
+		}
+	}
+	return block
+}
+
+// Runs the rule over the ranked metric's values, with the others' as metricBlock gives them, and returns every round.
 func runRanking(t *testing.T, ranking *bulkRanking, values rankingValues) []decidedRound {
+	t.Helper()
+	return runRankingBlocks(t, ranking, func(lane, round int32) rounds.MetricValues { return metricBlock(ranking.metric, values(lane, round)) })
+}
+
+// Runs the rule round by round until it ends, as the ledger would, and returns every round.
+func runRankingBlocks(t *testing.T, ranking *bulkRanking, values func(lane, round int32) rounds.MetricValues) []decidedRound {
 	t.Helper()
 	live := make([]int32, ranking.candidateCount+1)
 	for i := range live {
@@ -36,7 +60,7 @@ func runRanking(t *testing.T, ranking *bulkRanking, values rankingValues) []deci
 		if round > ranking.maxIterations/BulkRankingBlockIterations {
 			t.Fatalf("the ranking ran past its cap of %d iterations", ranking.maxIterations)
 		}
-		blocks := make([][]float64, len(live))
+		blocks := make([]rounds.MetricValues, len(live))
 		for i, lane := range live {
 			blocks[i] = values(lane, round)
 		}
@@ -914,15 +938,52 @@ func TestBulkRankingReadsTheRankedMetric(t *testing.T) {
 		proto.PrecisionMetric_PrecisionMetricTmi:  30,
 	} {
 		ranking := newRequestRanking(metricRankingRequest(metric, false), 3, 3)
-		if got, want := ranking.Extract(1, laneResult(1, 0)), steady(0, offset); !slices.Equal(got, want) {
+		if got, want := ranking.Extract(1, laneResult(1, 0))[rounds.MetricIndex(metric)], steady(0, offset); !slices.Equal(got, want) {
 			t.Errorf("%v: read %v, want %v", metric, got[:2], want[:2])
 		}
 	}
 
 	ranking := newRequestRanking(metricRankingRequest(proto.PrecisionMetric_PrecisionMetricTps, false), 3, 3)
-	runRanking(t, ranking, func(lane, round int32) []float64 { return ranking.Extract(lane, laneResult(lane, round)) })
+	runRankingBlocks(t, ranking, func(lane, round int32) rounds.MetricValues { return ranking.Extract(lane, laneResult(lane, round)) })
 	if got, want := ranking.results(), []int32{1, 3, 2}; !slices.Equal(got, want) {
 		t.Errorf("rows %v, want %v, the highest threat first", got, want)
+	}
+}
+
+// Every row and the baseline carry the four metrics the run does not rank on, each with its own mean, spread, paired
+// difference and paired error over the row's iterations, whichever metric ranks. The values are metricBlock's multiples of
+// the ranked ones, so each number is the same multiple of the row's own.
+func TestBulkRankingResultCarriesTheOtherMetrics(t *testing.T) {
+	for _, toBaseline := range []bool{false, true} {
+		for metric := proto.PrecisionMetric_PrecisionMetricDps; metric <= proto.PrecisionMetric_PrecisionMetricTmi; metric++ {
+			request := sessionTestRequest()
+			request.RankingMetric, request.RankToBaseline = metric, toBaseline
+			candidates := bulkSimCandidates(request)
+			ranking := newRequestRanking(request, len(candidates), bulkSimTopResults(request, len(candidates)))
+			runRanking(t, ranking, sessionTestValues())
+			result := bulkRankingResult(ranking, GetBulkSimBaselineGear(request), candidates, 101, 4)
+			for i, row := range append([]*proto.BulkGearResult{result.Baseline}, result.TopResults...) {
+				if len(row.OtherMetrics) != 4 {
+					t.Fatalf("%v, row %d: %d other metrics, want 4", metric, i, len(row.OtherMetrics))
+				}
+				for _, other := range row.OtherMetrics {
+					scale := metricScales[rounds.MetricIndex(other.Metric)]
+					want := &proto.BulkMetricResult{
+						Metric: other.Metric,
+						Distribution: &proto.DistributionMetrics{
+							Avg:            scale * row.DpsMetrics.Avg,
+							Stdev:          scale * row.DpsMetrics.Stdev,
+							AggregatorData: &proto.AggregatorData{N: row.DpsMetrics.AggregatorData.N, SumSq: scale * scale * row.DpsMetrics.AggregatorData.SumSq},
+						},
+						PairedErrorToBaseline: scale * row.PairedErrorToBaseline,
+						PairedDiffToBaseline:  scale * row.PairedDiffToBaseline,
+					}
+					if other.Metric == metric || !googleProto.Equal(other, want) {
+						t.Errorf("ranked on %v, row %d: %v, want %v", metric, i, other, want)
+					}
+				}
+			}
+		}
 	}
 }
 

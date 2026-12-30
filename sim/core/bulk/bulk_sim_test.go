@@ -188,6 +188,46 @@ func TestBulkSimRanksByTheRequestsMetric(t *testing.T) {
 	}
 }
 
+// A run gives each metric it does not rank on as a run ranked on it gives it: the baseline's in full, and the paired
+// difference and error of every row that ran the same iterations in both.
+func TestBulkSimGivesTheOtherMetricsAsARunRankedOnThem(t *testing.T) {
+	run := func(metric proto.PrecisionMetric) *proto.BulkSimResult {
+		request := bulkSimWeaponRequest(6, 10, 0)
+		request.RankToBaseline, request.RankingMetric = true, metric
+		result := runBulkRanking(request, bulkRankingCandidates(request), 6, 2, nil, simsignals.CreateSignals())
+		if result.Error != nil {
+			t.Fatalf("%v: %v", metric, result.Error)
+		}
+		return result
+	}
+	dps, tps := proto.PrecisionMetric_PrecisionMetricDps, proto.PrecisionMetric_PrecisionMetricTps
+	results := map[proto.PrecisionMetric]*proto.BulkSimResult{dps: run(dps), tps: run(tps)}
+	for ranked, other := range map[proto.PrecisionMetric]proto.PrecisionMetric{dps: tps, tps: dps} {
+		otherOf := func(row *proto.BulkGearResult) *proto.BulkMetricResult {
+			return row.OtherMetrics[slices.IndexFunc(row.OtherMetrics, func(result *proto.BulkMetricResult) bool { return result.Metric == other })]
+		}
+		got, want := otherOf(results[ranked].Baseline).Distribution, results[other].Baseline.DpsMetrics
+		if got.Avg <= 0 || got.Avg != want.Avg || got.Stdev != want.Stdev || !googleProto.Equal(got.AggregatorData, want.AggregatorData) {
+			t.Errorf("ranked on %v, the baseline's %v is %v, want %v", ranked, other, got, want)
+		}
+		compared := 0
+		for _, row := range results[ranked].TopResults {
+			i := slices.IndexFunc(results[other].TopResults, func(result *proto.BulkGearResult) bool { return result.CandidateIndex == row.CandidateIndex })
+			got, want := otherOf(row), results[other].TopResults[i]
+			if got.Distribution.AggregatorData.N != want.DpsMetrics.AggregatorData.N {
+				continue
+			}
+			compared++
+			if got.Distribution.Avg != want.DpsMetrics.Avg || got.PairedDiffToBaseline != want.PairedDiffToBaseline || got.PairedErrorToBaseline != want.PairedErrorToBaseline {
+				t.Errorf("ranked on %v, candidate %d's %v is %v, want %v", ranked, row.CandidateIndex, other, got, want)
+			}
+		}
+		if compared == 0 {
+			t.Errorf("no row ran the same iterations under %v and %v, so the rows prove nothing", ranked, other)
+		}
+	}
+}
+
 // Progress names the narrow step until only shown rows run, then the sort step, counts lanes that left among every lane,
 // never reads more iterations than its total, and its fraction never falls.
 func TestBulkSimRankingReportsItsStepsInOrder(t *testing.T) {
@@ -288,7 +328,7 @@ func TestBulkSimRankingProgressEndsOnTheKeptIterations(t *testing.T) {
 	baselineGear := GetBulkSimBaselineGear(request)
 	ranking := newBulkRanking(int32(len(candidates)), 3, request.BaseRequest.SimOptions)
 	var reports []rounds.Progress
-	failed := core.RunLanes(core.RunLanesOptions[[]float64]{
+	failed := core.RunLanes(core.RunLanesOptions[rounds.MetricValues]{
 		MaxIterations: ranking.maxIterations,
 		Workers:       8,
 		Rule:          ranking,

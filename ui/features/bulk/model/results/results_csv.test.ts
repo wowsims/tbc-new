@@ -1,4 +1,4 @@
-import { PrecisionMetric } from '@generated/proto/api';
+import { BulkMetricResult, PrecisionMetric } from '@generated/proto/api';
 import { APLRotation } from '@generated/proto/apl';
 import { ItemSlot } from '@generated/proto/common';
 import { SavedSettings } from '@generated/proto/ui';
@@ -88,6 +88,32 @@ describe('bulkResultsCsv', () => {
 				'slots.main_hand,slots.main_hand wowhead,slots.main_hand item id,slots.main_hand enchant id,slots.main_hand gem ids',
 			].join(','),
 		);
+	});
+
+	it('gives each other metric four columns behind the ranked one’s, empty on a row that does not hold it', () => {
+		const tps = (avg: number, pairedDiffToBaseline = 0, pairedErrorToBaseline = 0) => [
+			BulkMetricResult.create({
+				metric: PrecisionMetric.PrecisionMetricTps,
+				distribution: { avg, stdev: 0 },
+				pairedDiffToBaseline,
+				pairedErrorToBaseline,
+			}),
+		];
+		const shown = entry('', true, 1100);
+		const [[upgrade], [base]] = shown.results.chains;
+		base.otherMetrics = tps(2000);
+		upgrade.otherMetrics = tps(2100, 100, 1);
+		shown.results.chains.push([result(gear(null, null), 900)]);
+
+		const [head, ...rows] = lines(bulkResultsCsv([shown], { otherMetrics: [PrecisionMetric.PrecisionMetricTps] })).map(line => line.split(','));
+
+		const from = head.indexOf('tps');
+		expect(head.slice(from - 1, from + 5)).toEqual(['diff_pct', 'tps', 'tps_margin_95', 'tps_diff', 'tps_diff_pct', 'talents']);
+		expect(rows.map(row => row.slice(from, from + 4))).toEqual([
+			['2100', '0', '100', '5'],
+			['2000', '0', '0', '0'],
+			['', '', '', ''],
+		]);
 	});
 
 	it('names the value columns after the metric the results ranked on', () => {

@@ -1389,6 +1389,7 @@
 			"current_gear": "Current gear",
 			"current_gear_regemmed": "Current gear, regemmed",
 			"margin_of_error": "95% confidence interval of the mean {{metric}}. Rankings closer than this can change between runs.",
+			"other_margin_of_error": "95% confidence interval of the mean {{metric}}. The run stops on the metric it ranks by, so this one can be wider.",
 			"tied_group": "Statistically tied — the order within this group can change between runs",
 			"skipped_by_constraints": "{{skipped}} of {{total}} gear sets skipped for failing a stat constraint.",
 			"skipped_bundles_by_constraints": "{{skipped}} of {{total}} gear setups skipped for failing a stat constraint, summed over the bundles.",
@@ -1553,6 +1554,8 @@
 					"gain": "Gain",
 					"slot": "Slot"
 				},
+				"hide_downgrades": "Hide downgrades ({{count}})",
+				"hide_downgrades_tooltip": "Hides the items that are clearly worse than your gear in the metric the run ranked by and clearly better in none of the other metrics shown.",
 				"slot_upgrades_one": "{{count}} upgrade",
 				"slot_upgrades_other": "{{count}} upgrades",
 				"run_again": "Run again",

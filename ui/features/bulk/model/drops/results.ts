@@ -11,7 +11,7 @@ import { pushTo } from '@sim/utils/collections';
 import { sum } from '@sim/utils/math';
 
 import { formatBulkItemName } from '../results/format';
-import { baselineGap, byGain, gainPct, metricLead } from '../results/row_metrics';
+import { baselineGap, byGain, gainPct, metricLead, otherRowMetrics } from '../results/row_metrics';
 import { buildTieChains, isTiedWithBaseline, rowConf95, rowsTied } from '../results/tie_chains';
 import { dropsFactionItems, dropsItemKey, wornItemKeys } from './items';
 import { dropsLevelItemById } from './settings';
@@ -421,6 +421,29 @@ export const dropsOrderedGroups = <T extends DropsSourceGroup>(
 	}
 };
 
+// One card's items, or every item with no source.
+const itemsUnder = ({ items, cards }: DropsRun, source: string | null): readonly DropsResultItem[] =>
+	source === null ? items : (cards.find(card => card.key === source)?.items ?? []);
+
+/**
+ * The items under `source` that are clear downgrades: the row the Items view lists is a proven loss in the run's metric and
+ * a proven gain in none of `otherMetrics`, the ones listed under it. So a tank keeps an item that costs damage dealt and
+ * saves damage taken.
+ */
+export const dropsDowngrades = (
+	results: BulkResults,
+	run: DropsRun,
+	source: string | null,
+	otherMetrics: readonly PrecisionMetric[],
+): ReadonlySet<DropsResultItem> => {
+	const { originalGearResults: current, iterations } = results;
+	const gainsElsewhere = (row: BulkRankedResult) =>
+		otherRowMetrics(row, results, otherMetrics, { drops: true }).some(
+			({ metric, diff, significance }) => significance.isDiff && metricLead(diff, metric) > 0,
+		);
+	return new Set(itemsUnder(run, source).filter(({ best, gain }) => gain < 0 && !isTiedWithBaseline(best, current, iterations) && !gainsElsewhere(best)));
+};
+
 export interface DropsSlotRows {
 	slot: BulkSimItemSlot;
 	/** The items with a proven upgrade among the section's rows, counted once however many slots they upgrade. */
@@ -433,17 +456,19 @@ export interface DropsSlotRows {
  * The Items view. By gain it is one ranking: the current gear's row and each item's proven upgrade rows, or its best row
  * when it has none, largest gain first. By slot it is those rows but the current gear's, one section per slot group the
  * new item sits in, in equipment order, as the items dialog groups them. A dual wielder's hands are one group, beside
- * an Off Hand group where the off hand splits. When `source` is given, the rows hold one card's items only.
+ * an Off Hand group where the off hand splits. When `source` is given, the rows hold one card's items only. `hidden` items
+ * are left out.
  */
 export type DropsItemsView = { bySlot: false; chains: BulkRankedResult[][] } | { bySlot: true; sections: DropsSlotRows[] };
 
 export const dropsItemsView = (
 	results: BulkResults,
-	{ items, cards, rowDetails, metric }: DropsRun,
-	{ source, bySlot, hands }: { source: string | null; bySlot: boolean; hands: BulkHands },
+	run: DropsRun,
+	{ source, bySlot, hands, hidden }: { source: string | null; bySlot: boolean; hands: BulkHands; hidden?: ReadonlySet<DropsResultItem> },
 ): DropsItemsView => {
+	const { items, rowDetails, metric } = run;
 	const { originalGearResults: current, iterations } = results;
-	const shown = source === null ? items : (cards.find(card => card.key === source)?.items ?? []);
+	const shown = itemsUnder(run, source).filter(entry => !hidden?.has(entry));
 	const kept = new Set([current, ...shown.flatMap(entry => (entry.upgrade ? entry.upgradeRows : [entry.best]))]);
 	const rows = byGain(
 		results.chains.flat().filter(row => kept.has(row)),

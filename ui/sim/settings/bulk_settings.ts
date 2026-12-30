@@ -61,6 +61,7 @@ const initialBulkSlice = (): BulkSlice => ({
 	dropsView: 'sources',
 	dropsOrder: 'recommended',
 	dropsItemOrder: 'slot',
+	dropsHideDowngrades: false,
 	dropsFilters: null,
 	dropsCombinedGain: false,
 	dropsTarget: ROUND_DEFAULT_TARGET_ERROR_PCT,
@@ -216,7 +217,16 @@ export const storeBulkMode = (player: Player<any>, mode: BulkMode) => writeStore
 
 export type BulkDropsStored = Pick<
 	BulkSlice,
-	'dropsSources' | 'dropsExcluded' | 'dropsView' | 'dropsOrder' | 'dropsItemOrder' | 'dropsFilters' | 'dropsCombinedGain' | 'dropsTarget' | 'dropsMetric'
+	| 'dropsSources'
+	| 'dropsExcluded'
+	| 'dropsView'
+	| 'dropsOrder'
+	| 'dropsItemOrder'
+	| 'dropsHideDowngrades'
+	| 'dropsFilters'
+	| 'dropsCombinedGain'
+	| 'dropsTarget'
+	| 'dropsMetric'
 >;
 
 // Null when nothing is stored and when the blob does not parse. An empty or unknown view or order and a target of 0 or
@@ -224,7 +234,7 @@ export type BulkDropsStored = Pick<
 export const loadStoredBulkDropsSettings = (player: Player<any>): Partial<BulkDropsStored> | null => {
 	const stored = loadStoredProto(player, BULK_DROPS_STORAGE_KEY, BulkDropsSettings, true);
 	if (stored == null) return null;
-	const { sources, excluded, view, order, itemOrder, filters, combinedGain, target, metric } = stored;
+	const { sources, excluded, view, order, itemOrder, hideDowngrades, filters, combinedGain, target, metric } = stored;
 	const dropsView = BULK_DROPS_VIEWS.find(choice => choice === view);
 	const dropsOrder = BULK_DROPS_ORDERS.find(choice => choice === order);
 	const dropsItemOrder = BULK_DROPS_ITEM_ORDERS.find(choice => choice === itemOrder);
@@ -234,6 +244,7 @@ export const loadStoredBulkDropsSettings = (player: Player<any>): Partial<BulkDr
 		...(dropsView ? { dropsView } : {}),
 		...(dropsOrder ? { dropsOrder } : {}),
 		...(dropsItemOrder ? { dropsItemOrder } : {}),
+		dropsHideDowngrades: hideDowngrades,
 		dropsFilters: filters ?? null,
 		dropsCombinedGain: combinedGain,
 		...(target > 0 ? { dropsTarget: target } : {}),
@@ -252,6 +263,7 @@ export const storeBulkDropsSettings = (player: Player<any>, slice: BulkDropsStor
 			view: slice.dropsView,
 			order: slice.dropsOrder,
 			itemOrder: slice.dropsItemOrder,
+			hideDowngrades: slice.dropsHideDowngrades,
 			filters: slice.dropsFilters ?? undefined,
 			combinedGain: slice.dropsCombinedGain,
 			// 0 loads as the default, so a target left at the default follows a change to it.

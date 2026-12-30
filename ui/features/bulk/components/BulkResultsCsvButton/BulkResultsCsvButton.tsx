@@ -7,6 +7,7 @@ import { downloadString } from '@ui-kit/utils/dom';
 import { trackEvent } from '../../../../tracking/utils';
 import { useBulkMode } from '../../hooks/useBulkMode';
 import { useBulkResults } from '../../hooks/useBulkResults';
+import { useOtherMetrics } from '../../hooks/useOtherMetrics';
 import { BULK_RESULTS_CSV_FILE_NAME, bulkResultsCsv, bulkResultsCsvFileName } from '../../model/results/results_csv';
 
 export interface BulkResultsCsvButtonViewProps {
@@ -40,12 +41,13 @@ export const BulkResultsCsvButtonView = ({ onExport }: BulkResultsCsvButtonViewP
 export const BulkResultsCsvButton = () => {
 	const results = useBulkResults();
 	const { drops, runMode } = useBulkMode();
+	const otherMetrics = useOtherMetrics(results?.[0]?.results.metric);
 	if (!results) return null;
 	return (
 		<BulkResultsCsvButtonView
 			onExport={fileName => {
 				trackEvent({ action: 'click', category: 'bulk_results', label: 'csv_export', additionalData: { mode: runMode } });
-				downloadString(bulkResultsCsv(results, { drops }), bulkResultsCsvFileName(fileName), 'text/csv');
+				downloadString(bulkResultsCsv(results, { drops, otherMetrics }), bulkResultsCsvFileName(fileName), 'text/csv');
 			}}
 		/>
 	);

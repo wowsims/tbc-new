@@ -1,5 +1,5 @@
 import { applySavedSettings } from '@features/settings/model/saved_settings';
-import { DistributionMetrics, PrecisionMetric } from '@generated/proto/api';
+import { BulkMetricResult, DistributionMetrics, PrecisionMetric } from '@generated/proto/api';
 import { APLRotation, APLRotation_Type as APLRotationType } from '@generated/proto/apl';
 import { GemColor, ItemSlot, ItemType, Race, Stat } from '@generated/proto/common';
 import { SavedSettings, UIEnchant, UIGem, UIItem } from '@generated/proto/ui';
@@ -121,6 +121,13 @@ const row = (gear: Gear, overrides: Partial<BulkRankedResult> = {}): BulkRankedR
 });
 
 describe('rankEncounterResults', () => {
+	it('gives the current gear’s row the reference request’s other metrics', () => {
+		const finished = referenceRequest(CURRENT_TALENT_SETUP, 1000, [[set2, 1100]]);
+		finished.result.referenceOtherMetrics = [BulkMetricResult.create({ metric: PrecisionMetric.PrecisionMetricTps })];
+
+		expect(rankEncounterResults([finished], current, ALL, DPS).originalGearResults.otherMetrics).toEqual(finished.result.referenceOtherMetrics);
+	});
+
 	it('ranks a lone reference request with the current gear spliced in at its reference DPS, paired errors kept', () => {
 		const { chains, originalGearResults, referenceIsCurrent, currentGear } = rankEncounterResults(
 			[

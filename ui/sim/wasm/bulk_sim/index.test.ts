@@ -81,6 +81,12 @@ const bulkRequest = (candidates: number, seed = SEED) =>
 // The first player's metric `k` reads `k` · 100,000 above the raid's DPS, so each metric's values are its own.
 const playerValuesOf = (raidValues: number[], k: number) => ({ allValues: raidValues.map(value => value + k * 100_000) });
 
+// The metrics in PrecisionMetric order: the raid's DPS, then the first player's others.
+const metricsOf = (lane: number, round: number) => {
+	const raid = valuesOf(lane, round, 100);
+	return [raid, ...[2, 3, 4, 5].map(k => playerValuesOf(raid, k).allValues)];
+};
+
 // A block's values name its lane and round.
 const blockResult = (request: RaidSimRequest) => {
 	const iterations = request.simOptions!.iterations;
@@ -194,7 +200,7 @@ describe('runConcurrentBulkSim', () => {
 		]);
 		for (const { request } of decideCalls) {
 			for (const block of request.blocks) {
-				expect(block).toEqual({ lane: block.lane, values: valuesOf(block.lane, request.round, 100) });
+				expect(block).toEqual({ lane: block.lane, values: valuesOf(block.lane, request.round, 100), otherValues: expect.any(Uint8Array) });
 			}
 		}
 
@@ -352,19 +358,20 @@ describe('runConcurrentBulkSim', () => {
 
 	// As Extract in sim/core/bulk/ranking.go: the raid's DPS for DPS, else the first player's metric.
 	it.each([
-		[PrecisionMetric.PrecisionMetricDps, 0],
-		[PrecisionMetric.PrecisionMetricHps, 2],
-		[PrecisionMetric.PrecisionMetricTps, 3],
-		[PrecisionMetric.PrecisionMetricDtps, 4],
-		[PrecisionMetric.PrecisionMetricTmi, 5],
-	])('sends the session the values of the metric the request ranks on (%i)', async (rankingMetric, k) => {
+		PrecisionMetric.PrecisionMetricDps,
+		PrecisionMetric.PrecisionMetricHps,
+		PrecisionMetric.PrecisionMetricTps,
+		PrecisionMetric.PrecisionMetricDtps,
+		PrecisionMetric.PrecisionMetricTmi,
+	])('sends the session the values of the metric the request ranks on (%i), and the others’ behind each other in metric order', async rankingMetric => {
 		const { workerPool, decideCalls } = makePool(2, threeRounds);
 		await runConcurrentBulkSim({ ...bulkRequest(3), rankingMetric }, workerPool, () => {}, newSignals());
 
 		const [{ request }] = decideCalls;
 		for (const block of request.blocks) {
-			const raid = valuesOf(block.lane, request.round, 100);
-			expect(block.values).toEqual(k ? playerValuesOf(raid, k).allValues : raid);
+			const metrics = metricsOf(block.lane, request.round);
+			expect(block.values).toEqual(metrics[rankingMetric]);
+			expect([...new Float64Array(block.otherValues.buffer)]).toEqual(metrics.filter((_, metric) => metric !== rankingMetric).flat());
 		}
 	});
 

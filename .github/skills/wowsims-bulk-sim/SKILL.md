@@ -16,7 +16,7 @@ argument-hint: 'Describe the TBC Bulk Sim candidate flow, ranking behavior, cach
 
 ## Architecture
 
-- Shared messages: `proto/api.proto` (BulkSimRequest, BulkSimResult, BulkGearResult, BulkRankingStepMetrics, ReforgeOptimizeRequest; the session's BulkRankingOpenRequest, BulkRankingDecideRequest, BulkRankingBlock, BulkRankingCloseRequest). BulkRankingStep sends Reforge, then Constraints, then Narrow, then Sort, then Complete; Error ends a failed run. TBC's numbering differs from Forever's (Narrow is 9, Constraints 8, 3 to 5 reserved), so never copy Forever's field numbers.
+- Shared messages: `proto/api.proto` (BulkSimRequest, BulkSimResult, BulkGearResult, BulkMetricResult, BulkRankingStepMetrics, ReforgeOptimizeRequest; the session's BulkRankingOpenRequest, BulkRankingDecideRequest, BulkRankingBlock, BulkRankingCloseRequest). BulkRankingStep sends Reforge, then Constraints, then Narrow, then Sort, then Complete; Error ends a failed run. TBC's numbering differs from Forever's (Narrow is 9, Constraints 8, 3 to 5 reserved), so never copy Forever's field numbers.
 - Candidate generator, in `sim/core/bulk`: `generator.go` (the combination table), `weapons.go`, `slots.go`, `enchants.go` (the enchant variants), `single_change.go` (Drops' sets), `item_keys.go` and `item_rules.go` (dedupe and equip rules), `candidates.go` (the entry points).
 - Core runner: `sim/core/bulk/bulk_sim.go` (runBulkSim: the constraint check, then runBulkRanking on core.RunLanes; a lane's request; the result); the rule: `sim/core/bulk/ranking.go` (its BulkRanking* constants); the session a wasm worker holds: `sim/core/bulk/ranking_session.go`; a row's metrics from its values: `sim/core/bulk/statistics.go`; progress and the estimate: progress.go, estimate.go.
 - Local/server optimizer pre-pass wrapper: `sim/web/bulk.go`; endpoint wiring: `sim/web/main.go`.
@@ -123,7 +123,7 @@ The ranking, the three modes, the enchant presets, Top results and Compare encou
   Honor gear is one source whatever its season, and level 60 PvP gear has no key. A vendor VENDOR_BY_NPC does not list has no key, so its items are not listed for it. The sources come from
   the database (`wowsims-db-pipeline` §Item sources), never from the UI.
 - One blob holds the Drops settings per spec, a BulkDropsSettings under `bulk-drops.v1`: the sources, the excluded item
-  ids, the view and orders, the dialog's filters, Combined gain, the target and the metric.
+  ids, the view and orders, Hide downgrades, the dialog's filters, Combined gain, the target and the metric.
 - **The cache** keeps one entry per item, so a rerun sims only what no earlier run under the same request simmed. The key
   (dropsCacheKey) is the request on the worn gear, its ids, database, APL uuids and items cleared, with the API version
   and the build's commit, then the item and suffix. An entry also names the baseline its rows were measured against
@@ -134,6 +134,9 @@ The ranking, the three modes, the enchant presets, Top results and Compare encou
   two means, since each row ends at its own count and a cached row pairs with another run's baseline. A percent is of the
   baseline's value (gainPct), in the rows, the cards, the summary, the CSV and Compare alike. An upgrade is a gain the
   paired test tells apart from the baseline.
+- **Hide downgrades** (off until set) leaves an item out of the Items view when its listed row is a proven loss in the
+  run's metric and a proven gain in none of the other metrics shown (dropsDowngrades). So a tank keeps an item that costs
+  DPS and lowers DTPS. An item within its error and the baseline's row stay, and the CSV holds every row.
 - **Combined gain** (opt-in) sends one more request after the run: each source card's upgrades worn together, best first,
   leaving out what a slot, a Unique-Equipped item or a limit category conflicts with. The pre-pass gems each set anew.
   A set the stat constraints drop shows no figure.
@@ -219,8 +222,10 @@ The ranking, the three modes, the enchant presets, Top results and Compare encou
 - Sort step: the shown rows and the baseline run on together until every adjacent pair is settled (past BulkRankingSettleZ paired standard errors, or measured to the tie margin) and each meets the request's precision rule (its Target ±, or at least its fixed count), or the cap (BulkRankingMaxIterations, 40,000, lowered with many rows to stay within BulkRankingMaxValues). A fixed count is therefore a minimum per row. validateBulkSimFinish refuses a target of 0 or below, NaN, or neither a precision nor a count, natively before candidate generation and in the browser before the gem pre-pass.
 - rank_to_baseline (Drops and its Combined gain; decideToBaseline) ranks every candidate against the baseline alone: no narrow step, and from BulkRankingResultFloorIterations a candidate leaves once its pair with the baseline is settled. Each row ends at its own count, and the baseline runs on until none is live and it meets the request's finish. Its estimate is estimateRankToBaselineIterations on both sides.
 - ranking_metric picks what a lane keeps: the raid's DPS, or the first player's HPS, TPS, DTPS or TMI. DTPS and TMI rank the lowest mean first (lowerFirst; metricLead in the UI).
+- The other four metrics never decide anything. Each lane folds them as they come (foldOthers): one sum of the values and one of the differences to the baseline's block of the same round. Their values are not kept, so the caps count the ranked metric alone. Every row and the baseline carry them as other_metrics, at the ± the row's iterations give.
 - Shipped per top result: paired_error_to_baseline (0 where the pair has no spread), paired_diff_to_baseline (the mean per-iteration difference over those iterations) and tie_group, counted from 1: a row joins the current group while its paired difference to the group's first row is not past BulkRankingSettleZ (pastSettleZ). The values stay in Go; a row's metrics are built from them.
 - FE display: buildTieChains (`ui/features/bulk/model/results/tie_chains.ts`) boxes rows by tie group, each against the box's first row (unpaired zTest fallback for rows without one); each row shows a ±95% CI (stDevToConf95, the unpaired per-row error, a different quantity from the grouping test). The results UI reads each row's own aggregatorData.n.
+- A Combinations or Drops row lists the metrics the run did not rank on under its value (BulkOtherMetrics): those Rank by offers, DPS only while the damage metrics are shown (otherMetricsOf). otherRowMetrics reads each through bulkRowMetrics with the metric's own paired difference and error. A metric the baseline reads 0 in has no line, and Builds rows list none (useOtherMetrics). The CSV has four columns per listed metric.
 - rounds.Z95 (`sim/core/rounds/rule.go`) is the single significance threshold. The tie boxes' paired test reads the generated ROUND_Z95 (`ui/sim/wasm/rounds_constants_auto_gen.ts`); zTest and stDevToConf95 in `ui/sim/utils/math.ts` use their own Z_95, which must stay equal to it.
 - The estimate (estimateBulkSimIterations in estimate.go) gates Simulate, is the progress bar's first total and the iteration-limit warning's count. Progress shows iterations and the ± (ProgressMetrics.precision_error, settled_pairs/total_pairs) instead of gear-set counts.
 
@@ -264,7 +269,7 @@ The ranking, the three modes, the enchant presets, Top results and Compare encou
 - WASM optimizer path is frontend-orchestrated with per-gear optimizer calls.
 - Cache entries store optimized output gear; cache key is input-identity hash (sync, from utils hashString).
 - Incremental cache writes are batched (setGearMany); the final write only covers keys not already written incrementally.
-- The ranking runs on runLanes: one raidSimAsync per block of a lane, and per round one bulkRankingDecide to the session on worker 0 (bulkRankingOpen first, bulkRankingClose in a finally). Each lane's request is built per block by laneRequestOf, its weapon stones adjusted from the base character's, never from another lane's.
+- The ranking runs on runLanes: one raidSimAsync per block of a lane, and per round one bulkRankingDecide to the session on worker 0 (bulkRankingOpen first, bulkRankingClose in a finally). A block carries the ranked metric as doubles and the other four as one `bytes` field of little-endian doubles, which the page encodes faster. Each lane's request is built per block by laneRequestOf, its weapon stones adjusted from the base character's, never from another lane's.
 - Results tab: changed items render the shared gear-change icon (gem markers + Wowhead cover link) instead of a border; a slot-change renders the item plainly. Rows in the baseline's gear are dropped (rowsBesideBaseline): by item identity without the gem optimizer, by full gear with it, since the equipped items with better gems are a real row. Starting a new run returns to the Setup tab.
 
 ## Candidate Counting and Filtering

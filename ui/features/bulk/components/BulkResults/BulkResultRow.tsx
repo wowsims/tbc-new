@@ -13,16 +13,18 @@ import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
 import clsx from 'clsx';
 import { type ReactNode, useId } from 'react';
 
+import { useOtherMetrics } from '../../hooks/useOtherMetrics';
 import { rowGearLabel } from '../../model/builds/gear_setups';
 import { rotationLabel } from '../../model/builds/rotations';
 import { settingsLabel } from '../../model/builds/settings_entries';
 import { talentsLabel } from '../../model/builds/talents';
 import { changedEnchantLabels } from '../../model/results/compare';
 import { bulkResultKey, equipAndAnnounce } from '../../model/results/results';
-import { bulkRowMetrics, lowerIsBetter } from '../../model/results/row_metrics';
+import { bulkRowMetrics, lowerIsBetter, otherRowMetrics } from '../../model/results/row_metrics';
 import { metricLabel } from '../../model/run/metric';
 import { BulkDpsCell } from '../BulkDpsCell';
 import { BulkEnchantsDiffer } from '../BulkEnchantsDiffer';
+import { BulkOtherMetrics } from '../BulkOtherMetrics';
 import { BulkSetupLabel, type BulkSetupLabels, BulkSetupLines, bulkSetupText } from '../BulkSetupLabel';
 import { BulkTalentsGrid, bulkTalentsText } from '../BulkTalentsGrid';
 import { BulkResultSlots } from './BulkResultSlots';
@@ -42,6 +44,8 @@ export interface BulkResultRowViewProps {
 	isReference?: boolean;
 	delta: DeltaText;
 	significance: string;
+	/** The metrics the run did not rank on, under the value. */
+	otherMetrics?: ReactNode;
 	/** The row's gear setup as its pill label, "Current gear" on a Builds batch's current gear row, or none in Gear mode. */
 	gearSetup?: string | null;
 	/** The gems do not meet the requirements of the gear's meta gem, which then gives nothing. */
@@ -78,6 +82,7 @@ export const BulkResultRowView = ({
 	isReference = false,
 	delta,
 	significance,
+	otherMetrics,
 	gearSetup = null,
 	metaInactive = false,
 	enchants = NO_ENCHANTS,
@@ -101,7 +106,7 @@ export const BulkResultRowView = ({
 			data-testid="bulk-sim-result-root">
 			{/* Wide enough for "9,999.99 DPS(±1)" and its pill on one line each, so every row's gear starts at the same x. */}
 			<div className="w-52 shrink-0" data-testid="results-sim">
-				{showDamage && (
+				{showDamage ? (
 					<BulkDpsCell
 						testId="results-sim-dps"
 						label={isBase ? baseLabel : undefined}
@@ -110,7 +115,10 @@ export const BulkResultRowView = ({
 						plusMinus={plusMinus}
 						diff={isBase || isReference ? null : { ...delta, significance }}
 					/>
+				) : (
+					isBase && <span className="text-sm">{baseLabel}</span>
 				)}
+				{otherMetrics}
 			</div>
 			<div className="flex min-w-0 flex-1 flex-wrap gap-1 max-md:order-last max-md:basis-full" data-testid="bulk-gear-combo">
 				{(gearSetup !== null || talents || rotation || settings || bundle || metaInactive) && (
@@ -223,6 +231,7 @@ export const BulkResultRow = ({ result, results, onActivateTab }: BulkResultRowP
 	const host = useSimHost();
 	const { damage: showDamage } = useDisplayMetrics(host.sim);
 	const { originalGearResults: baseResult, currentGear, metric } = results;
+	const otherMetrics = useOtherMetrics(metric);
 
 	const { avg, plusMinus, diff, significance } = bulkRowMetrics(result, results);
 	const isReference = bulkResultKey(result) === bulkResultKey(baseResult);
@@ -245,6 +254,7 @@ export const BulkResultRow = ({ result, results, onActivateTab }: BulkResultRowP
 			isReference={isReference}
 			delta={delta}
 			significance={formatSignificance(significance)}
+			otherMetrics={<BulkOtherMetrics metrics={otherRowMetrics(result, results, otherMetrics)} isBase={isBaseResult} />}
 			gearSetup={builds ? rowGearLabel(result, currentGear) : null}
 			metaInactive={result.gear.hasInactiveMetaGem()}
 			enchants={changedEnchantLabels(result)}

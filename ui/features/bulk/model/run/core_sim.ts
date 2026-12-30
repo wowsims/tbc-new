@@ -1,4 +1,4 @@
-import { BulkRankingStep, BulkSettings, DistributionMetrics, ProgressMetrics } from '@generated/proto/api';
+import { type BulkMetricResult, BulkRankingStep, BulkSettings, DistributionMetrics, ProgressMetrics } from '@generated/proto/api';
 import i18n from '@i18n/config';
 import { BulkSimReforgeCacheProgress } from '@sim/bulk/reforge_cache';
 import { BulkSimOverrides, TopGearResult } from '@sim/bulk/types';
@@ -24,6 +24,8 @@ export interface CoreBulkSimContext {
 export interface CoreBulkSimResult {
 	/** Empty for a Builds request that kept no candidate, whose `baseline` is null. */
 	referenceDpsMetrics: DistributionMetrics;
+	/** The baseline's metrics but the ranked one. */
+	referenceOtherMetrics?: BulkMetricResult[];
 	/**
 	 * The gear the baseline ran in and the candidate it is, -1 for the sent baseline. A Builds request takes it from its
 	 * candidates, and it is null when the gem pre-pass and the stat constraints kept none, so nothing ran.
@@ -131,6 +133,7 @@ export async function runCoreBulkSim(
 			pairedErrorToBaseline: topResult.pairedErrorToBaseline,
 			pairedDiffToBaseline: topResult.pairedDiffToBaseline,
 			tieGroup: topResult.tieGroup,
+			otherMetrics: topResult.otherMetrics,
 		}));
 
 	context.debugOptimisationRound('core bulk sim complete', {
@@ -146,6 +149,7 @@ export async function runCoreBulkSim(
 
 	return {
 		referenceDpsMetrics: result.baseline?.dpsMetrics ?? DistributionMetrics.create(),
+		referenceOtherMetrics: result.baseline?.otherMetrics,
 		baseline: ranked
 			? {
 					candidateIndex: result.baseline!.candidateIndex,

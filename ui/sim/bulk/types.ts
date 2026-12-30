@@ -1,4 +1,4 @@
-import { DistributionMetrics, type PrecisionMetric } from '@generated/proto/api';
+import type { BulkMetricResult, DistributionMetrics, PrecisionMetric } from '@generated/proto/api';
 import type { APLRotation } from '@generated/proto/apl';
 import type { Encounter, HealingModel, UnitStats } from '@generated/proto/common';
 import type { SavedSettings } from '@generated/proto/ui';
@@ -25,6 +25,8 @@ export interface TopGearResult {
 	/** The mean paired difference to the baseline in the ranked metric over the iterations `pairedErrorToBaseline` pairs. */
 	pairedDiffToBaseline?: number;
 	tieGroup?: number;
+	/** Every metric but the ranked one, at the ± the row's iterations give it. */
+	otherMetrics?: BulkMetricResult[];
 }
 
 export interface BulkTalentSetup {

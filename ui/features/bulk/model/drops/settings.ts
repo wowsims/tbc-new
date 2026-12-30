@@ -44,6 +44,8 @@ export const setDropsOrder = (player: Player<any>, order: BulkDropsOrder) => pat
 
 export const setDropsItemOrder = (player: Player<any>, order: BulkDropsItemOrder) => patchDropsSettings(player, { dropsItemOrder: order });
 
+export const setDropsHideDowngrades = (player: Player<any>, on: boolean) => patchDropsSettings(player, { dropsHideDowngrades: on });
+
 // No bump: the setting adds a request after the run and leaves the candidate count alone.
 export const setDropsCombinedGain = (player: Player<any>, on: boolean) => patchDropsSettings(player, { dropsCombinedGain: on });
 

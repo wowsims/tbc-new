@@ -4,7 +4,7 @@ import type { DropsSourceCardViewProps } from '@features/bulk/components/DropsSo
 import { dropsItemKey, type DropsItemList, dropsItemList, dropsUsableItems } from '@features/bulk/model/drops/items';
 import { dropsItemSourceKeys, type DropsNames, type DropsQuickPick, type DropsSourceNode, dropsSourceTree } from '@features/bulk/model/drops/sources';
 import { rankEncounterResults } from '@features/bulk/model/results/results';
-import { DistributionMetrics, PrecisionMetric } from '@generated/proto/api';
+import { BulkMetricResult, DistributionMetrics, PrecisionMetric } from '@generated/proto/api';
 import {
 	ArmorType,
 	Class,
@@ -227,6 +227,10 @@ export const DROPS_CURRENT_DPS = 750;
 export const DROPS_ITERATIONS = 10_000;
 
 export const dropsMetrics = (avg: number, n = DROPS_ITERATIONS, stdev = 100) => DistributionMetrics.create({ avg, stdev, aggregatorData: { n, sumSq: 0 } });
+
+/** A metric the run did not rank on, `diff` from the baseline at a paired error of `error`. */
+export const dropsOtherMetric = (metric: PrecisionMetric, avg: number, diff = 0, error = 0, n = DROPS_ITERATIONS) =>
+	BulkMetricResult.create({ metric, distribution: dropsMetrics(avg, n), pairedDiffToBaseline: diff, pairedErrorToBaseline: error });
 
 /** `base` with each slot of `changes` holding its item, or emptied by null. */
 export const wearingFrom =

@@ -139,6 +139,7 @@ describe('Drops storage', () => {
 			dropsView: 'items',
 			dropsOrder: 'zone',
 			dropsItemOrder: 'slot',
+			dropsHideDowngrades: true,
 			dropsFilters: DatabaseFilters.create({ armorTypes: [ArmorType.ArmorTypePlate], minIlvl: 110, oneHandedWeapons: true }),
 			dropsCombinedGain: true,
 			dropsTarget: 0.25,
@@ -161,7 +162,14 @@ describe('Drops storage', () => {
 
 	it('leaves out an empty or unknown view or order and a target of 0 or below, and loads unset filters as unset', () => {
 		const player = playerOn();
-		const kept = { dropsSources: [], dropsExcluded: [], dropsFilters: null, dropsCombinedGain: false, dropsMetric: PrecisionMetric.PrecisionMetricDps };
+		const kept = {
+			dropsSources: [],
+			dropsExcluded: [],
+			dropsHideDowngrades: false,
+			dropsFilters: null,
+			dropsCombinedGain: false,
+			dropsMetric: PrecisionMetric.PrecisionMetricDps,
+		};
 		setRaw(player, 'bulk-drops.v1', '{}');
 		expect(loadStoredBulkDropsSettings(player)).toEqual(kept);
 
@@ -179,6 +187,7 @@ describe('Drops storage', () => {
 			dropsView: 'sources',
 			dropsOrder: 'recommended',
 			dropsItemOrder: 'gain',
+			dropsHideDowngrades: false,
 			dropsFilters: DatabaseFilters.create(),
 			dropsCombinedGain: false,
 			dropsTarget: 0.5,

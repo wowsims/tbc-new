@@ -1,4 +1,4 @@
-import { PrecisionMetric } from '@generated/proto/api';
+import { type BulkMetricResult, PrecisionMetric } from '@generated/proto/api';
 import { Faction, HandType, ItemRandomSuffix, ItemSlot, ItemSpec, ItemType, WeaponType } from '@generated/proto/common';
 import { DungeonDifficulty, UIEnchant, type UIItem, UIItem_FactionRestriction, UIItemSource } from '@generated/proto/ui';
 import type { BulkDropsCombined, BulkRankedResult, BulkResults, TopGearResult } from '@sim/bulk/types';
@@ -15,6 +15,7 @@ import {
 	dropsDbFixture,
 	dropsMetrics,
 	dropsNamesFixture,
+	dropsOtherMetric,
 	dropSource,
 	FREYWINN,
 	IRON_HAND,
@@ -30,7 +31,7 @@ import { describe, expect, it } from 'vitest';
 import { rankEncounterResults } from '../results/results';
 import { bulkRowMetrics } from '../results/row_metrics';
 import { wornItemKeys } from './items';
-import { dropsItemsView, dropsNewItem, dropsOrderedGroups, dropsOrders, dropsRunGroups, type DropsSourceGroup, dropsStale } from './results';
+import { dropsDowngrades, dropsItemsView, dropsNewItem, dropsOrderedGroups, dropsOrders, dropsRunGroups, type DropsSourceGroup, dropsStale } from './results';
 import { dropsSourceLabel } from './sources';
 
 const WARP_SPLINTER_KEY = `drop:${BOTANICA}:${WARP_SPLINTER}`;
@@ -363,6 +364,33 @@ describe('dropsRunGroups cards', () => {
 	});
 });
 
+describe('dropsDowngrades', () => {
+	const { PrecisionMetricTps: TPS, PrecisionMetricDtps: DTPS } = PrecisionMetric;
+	const other = (metric: PrecisionMetric, diff: number, error = 1) => dropsOtherMetric(metric, 1000 + diff, diff, error);
+	// The two-hander is a proven DPS loss, with the threat and damage taken `others` give it.
+	const lossWith = (...others: BulkMetricResult[]) => {
+		const results = rank([paired(TWO_HANDER_GEAR, 740, { otherMetrics: others })]);
+		results.originalGearResults.otherMetrics = [other(TPS, 0, 0), other(DTPS, 0, 0)];
+		return results;
+	};
+	const idsOf = (results: BulkResults, source: string | null = null, otherMetrics = [TPS, DTPS]) =>
+		[...dropsDowngrades(results, runOf(results), source, otherMetrics)].map(({ itemId }) => itemId);
+
+	it('holds the items that prove a loss, and leaves out an upgrade and an item within its error', () => {
+		// The chest ties with the current gear.
+		expect(idsOf(RESULTS)).toEqual([TWO_HANDER.id]);
+		expect(idsOf(RESULTS, WARP_SPLINTER_KEY)).toEqual([]);
+	});
+
+	it('leaves out a loss that proves a gain in another listed metric, a fall for DTPS', () => {
+		expect(idsOf(lossWith(other(TPS, -20), other(DTPS, 15)))).toEqual([TWO_HANDER.id]);
+		expect(idsOf(lossWith(other(TPS, -20), other(DTPS, -15)))).toEqual([]);
+		// Within its error it proves nothing, and a metric that is not listed does not count.
+		expect(idsOf(lossWith(other(TPS, -20), other(DTPS, -1)))).toEqual([TWO_HANDER.id]);
+		expect(idsOf(lossWith(other(TPS, -20), other(DTPS, -15)), null, [TPS])).toEqual([TWO_HANDER.id]);
+	});
+});
+
 describe('dropsItemsView', () => {
 	it('lists every proven upgrade row of an item, the best row of one with none, and the current gear at its rank', () => {
 		const chains = itemChains(RESULTS);
@@ -408,6 +436,21 @@ describe('dropsItemsView', () => {
 				{ slot: BulkSimItemSlot.ItemSlotFinger, upgrades: 1, avgs: [[767.5], [762.1]] },
 				{ slot: BulkSimItemSlot.ItemSlotHandWeapon, upgrades: 1, avgs: [[765], [740]] },
 			]);
+		});
+
+		it('gives a hidden item no row, and a slot group left with none no section', () => {
+			const view = dropsItemsView(RESULTS, RUN, {
+				source: null,
+				bySlot: true,
+				hands: DUAL,
+				hidden: new Set(RUN.items.filter(({ itemId }) => itemId === TWO_HANDER.id || itemId === CHEST.id)),
+			});
+			const all = shape(sectionsOf(RESULTS));
+			expect(view.bySlot && shape(view.sections)).toEqual(
+				all
+					.filter(({ slot }) => slot !== BulkSimItemSlot.ItemSlotChest)
+					.map(section => (section.slot === BulkSimItemSlot.ItemSlotHandWeapon ? { ...section, avgs: [[765]] } : section)),
+			);
 		});
 
 		it('puts the hands apart for a class that does not dual wield', () => {

@@ -25,7 +25,6 @@ import { SimSignals } from '../../sim_signal_manager';
 import { isDevMode } from '../../utils/env';
 import { noop } from '../../utils/misc';
 import { generateRequestId, WorkerPool, WorkerProgressCallback } from '../../workers/worker_pool';
-import { metricField } from '../precision_target_sim';
 import { abortedOutcome, decisionOf, messageOf, runLanes, sendErrorResult } from '../round_runner';
 import { bulkSimCandidateEquipment } from './candidate_equipment';
 import { ConcurrentBulkSimCandidate, filterBulkSimCandidatesByConstraints } from './constraints';
@@ -110,12 +109,13 @@ const withBaselineGear = (base: RaidSimRequest, gear: EquipmentSpec): RaidSimReq
 	return { ...base, raid: { ...raid, parties: [{ ...party, players: [{ ...player, equipment: gear }, ...players] }, ...parties] } };
 };
 
-// What the ranking reads of a block, by iteration: the raid's DPS, or the first player's metric the request ranks on, as
-// Extract in sim/core/bulk/ranking.go reads them.
-const rankingBlockOf = (metric: PrecisionMetric, lane: number, result: RaidSimResult): BulkRankingBlock => {
-	const field = metricField(metric);
-	const read = field === 'dps' ? result.raidMetrics?.dps : result.raidMetrics?.parties[0]?.players[0]?.[field];
-	return BulkRankingBlock.create({ lane, values: read?.allValues ?? [] });
+// What the ranking reads of a block, by iteration: the raid's DPS and the first player's other metrics, as Extract in
+// sim/core/bulk/ranking.go reads them, in PrecisionMetric order.
+const rankingBlockOf = (ranked: PrecisionMetric, lane: number, result: RaidSimResult): BulkRankingBlock => {
+	const player = result.raidMetrics?.parties[0]?.players[0];
+	const metrics = [result.raidMetrics?.dps, player?.hps, player?.threat, player?.dtps, player?.tmi].map(metric => metric?.allValues ?? []);
+	const others = Float64Array.from(metrics.filter((_, metric) => metric !== ranked).flat());
+	return BulkRankingBlock.create({ lane, values: metrics[ranked], otherValues: new Uint8Array(others.buffer) });
 };
 
 /**

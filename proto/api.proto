@@ -1220,6 +1220,16 @@ message BulkGearResult {
 	// Counted from 1 in rank order. A row whose order against the first row of the group above is not clear, at
 	// BulkRankingSettleZ paired standard errors, takes that group's number and shows as tied with that row.
 	int32 tie_group = 8;
+	// Every metric but the ranked one, each at the ± the row's iterations give it: the run ranks and stops on the ranked one
+	// alone.
+	repeated BulkMetricResult other_metrics = 9;
+}
+
+message BulkMetricResult {
+	PrecisionMetric metric = 1; // DPS is the raid's, the others the first player's, as in BulkSimRequest.ranking_metric.
+	DistributionMetrics distribution = 2; // The mean, stdev and aggregator data alone.
+	double paired_error_to_baseline = 3; // As BulkGearResult.paired_error_to_baseline, in this metric.
+	double paired_diff_to_baseline = 4; // As BulkGearResult.paired_diff_to_baseline, in this metric.
 }
 
 message BulkRankingStepMetrics {
@@ -1288,6 +1298,9 @@ message BulkRankingBlock {
 	int32 lane = 1;
 	repeated double values = 2; // The raid's DPS by iteration.
 	ErrorOutcome error = 3;
+	// The other metrics by iteration, one metric after another in PrecisionMetric order, as little-endian doubles. Bytes,
+	// since the page packs four metrics so in less time than one as a repeated double.
+	bytes other_values = 4;
 }
 message BulkRankingDecideRequest {
 	string session = 1;

@@ -37,6 +37,13 @@ export const shownRankingMetric = (stored: PrecisionMetric, offered: readonly St
 	return offered.includes(key) ? key : 'dps';
 };
 
+/** The offered metrics but the one the run ranked on. DPS is one only while the damage metrics are shown. */
+export const otherMetricsOf = (ranked: PrecisionMetric, offered: readonly StatSweepMetric[], damage: boolean): PrecisionMetric[] =>
+	offered
+		.filter(metric => metric !== 'dps' || damage)
+		.map(metric => PRECISION_METRICS[metric])
+		.filter(metric => metric !== ranked);
+
 /** The metric a run in `mode` ranks on now. A stored metric that is not offered ranks as DPS and stays stored. */
 export const rankingMetricOf = ({ sim, player }: IndividualSimHost<any>, mode: BulkMode): PrecisionMetric => {
 	const spec = player.getPlayerSpec();

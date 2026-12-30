@@ -8,6 +8,7 @@ import { usePlayerStore } from '@sim/hooks/usePlayerStore';
 import { PRECISION_METRICS } from '@sim/settings/display_metrics';
 import { BULK_DROPS_ITEM_ORDERS, type BulkDropsItemOrder, type BulkDropsOrder, type BulkDropsView } from '@sim/state/sim_store';
 import { formatDeltaText, formatSignificance } from '@sim/utils/format';
+import { BooleanPicker } from '@ui-kit/BooleanPicker';
 import { Box } from '@ui-kit/Box';
 import { Button } from '@ui-kit/Button';
 import { Chip } from '@ui-kit/Chip';
@@ -24,13 +25,15 @@ import { useBulkMode } from '../../hooks/useBulkMode';
 import { useBulkResults } from '../../hooks/useBulkResults';
 import { useBulkState } from '../../hooks/useBulkState';
 import { useCanRunDrops } from '../../hooks/useCanRunDrops';
+import { useOtherMetrics } from '../../hooks/useOtherMetrics';
 import { useRankingMetric } from '../../hooks/useRankingMetric';
-import { dropsItemsView, dropsOrderedGroups, dropsOrders, dropsRunGroups, type DropsStale, dropsStale } from '../../model/drops/results';
-import { setDropsItemOrder, setDropsOrder, setDropsView } from '../../model/drops/settings';
+import { dropsDowngrades, dropsItemsView, dropsOrderedGroups, dropsOrders, dropsRunGroups, type DropsStale, dropsStale } from '../../model/drops/results';
+import { setDropsHideDowngrades, setDropsItemOrder, setDropsOrder, setDropsView } from '../../model/drops/settings';
 import { equipAndToast } from '../../model/results/results';
-import { bulkRowMetrics, lowerIsBetter } from '../../model/results/row_metrics';
+import { bulkRowMetrics, lowerIsBetter, otherRowMetrics } from '../../model/results/row_metrics';
 import { metricLabel } from '../../model/run/metric';
 import { runBulkBatch } from '../../model/run/run';
+import { BulkOtherMetrics } from '../BulkOtherMetrics';
 import { BulkRankingList } from '../BulkRankingList';
 import { BulkResultRowView } from '../BulkResults/BulkResultRow';
 import { BulkResultSlots } from '../BulkResults/BulkResultSlots';
@@ -40,7 +43,7 @@ import { DropsSlotSection } from '../DropsSlotSection';
 import { DropsSourceCardView } from '../DropsSourceCard';
 import { DropsSummaryView } from '../DropsSummary';
 
-const t = (key: string, options: { name?: string; from?: number; to?: number; skipped?: number; total?: number } = {}) =>
+const t = (key: string, options: { name?: string; from?: number; to?: number; count?: number; skipped?: number; total?: number } = {}) =>
 	i18n.t(`bulk_tab.drops.results.${key}`, options);
 
 export interface DropsResultsViewProps {
@@ -61,6 +64,10 @@ export interface DropsResultsViewProps {
 	/** The Items view's order. */
 	itemOrder: BulkDropsItemOrder;
 	onItemOrderChange: (order: BulkDropsItemOrder) => void;
+	hideDowngrades: boolean;
+	onHideDowngradesChange: (hide: boolean) => void;
+	/** How many items the Hide downgrades box hides, or would. */
+	downgrades: number;
 	/** The source the Items view is narrowed to. Null shows every item. */
 	filter: { label: string; onClear: () => void } | null;
 	cards: ReactNode;
@@ -82,6 +89,9 @@ export const DropsResultsView = ({
 	onOrderChange,
 	itemOrder,
 	onItemOrderChange,
+	hideDowngrades,
+	onHideDowngradesChange,
+	downgrades,
 	filter,
 	cards,
 	items,
@@ -138,16 +148,27 @@ export const DropsResultsView = ({
 				/>
 			)}
 			{view === 'items' && (
-				<ChoiceField
-					id="drops-item-order"
-					label={t('order_label')}
-					layout="inline"
-					size="sm"
-					testId="drops-item-order"
-					options={BULK_DROPS_ITEM_ORDERS.map(value => ({ value, label: t(`item_order.${value}`) }))}
-					value={itemOrder}
-					onChange={onItemOrderChange}
-				/>
+				<>
+					<ChoiceField
+						id="drops-item-order"
+						label={t('order_label')}
+						layout="inline"
+						size="sm"
+						testId="drops-item-order"
+						options={BULK_DROPS_ITEM_ORDERS.map(value => ({ value, label: t(`item_order.${value}`) }))}
+						value={itemOrder}
+						onChange={onItemOrderChange}
+					/>
+					<BooleanPicker
+						id="drops-hide-downgrades"
+						label={t('hide_downgrades', { count: downgrades })}
+						labelTooltip={t('hide_downgrades_tooltip')}
+						layout="inline"
+						size="xs"
+						value={hideDowngrades}
+						onChange={onHideDowngradesChange}
+					/>
+				</>
 			)}
 			{view === 'items' && filter && (
 				<Chip
@@ -169,7 +190,8 @@ export const DropsResultsView = ({
 	</div>
 );
 
-const trackResults = (label: 'view' | 'order' | 'item_order', value: string) => trackEvent({ action: 'click', category: 'drops_results', label, value });
+const trackResults = (label: 'view' | 'order' | 'item_order' | 'hide_downgrades', value: string) =>
+	trackEvent({ action: 'click', category: 'drops_results', label, value });
 
 // The rerun is the run button's own start, under its gate: off until the equip's recount is in, and off outside Drops.
 const DropsRerunButton = ({ from, onRun }: { from: 'after_equip' | 'outdated'; onRun: () => void }) => {
@@ -230,6 +252,7 @@ const DropsResultsPane = ({ results, runSources, runFaction, combined }: DropsRe
 	const view = useBulkState(slice => slice.dropsView);
 	const storedOrder = useBulkState(slice => slice.dropsOrder);
 	const itemOrder = useBulkState(slice => slice.dropsItemOrder);
+	const hideDowngrades = useBulkState(slice => slice.dropsHideDowngrades);
 	const [source, setSource] = useState<string | null>(null);
 	// A new run's results open unfiltered.
 	const [shownResults, setShownResults] = useState(results);
@@ -264,7 +287,12 @@ const DropsResultsPane = ({ results, runSources, runFaction, combined }: DropsRe
 		[db, results, runSources, runFaction, runMetric, combined],
 	);
 	const hands = useMemo(() => getBulkPlayerHands(player), [player]);
-	const items = useMemo(() => dropsItemsView(results, run, { source, bySlot: itemOrder === 'slot', hands }), [results, run, source, itemOrder, hands]);
+	const otherMetrics = useOtherMetrics(runMetric);
+	const downgrades = useMemo(() => dropsDowngrades(results, run, source, otherMetrics), [results, run, source, otherMetrics]);
+	const items = useMemo(
+		() => dropsItemsView(results, run, { source, bySlot: itemOrder === 'slot', hands, hidden: hideDowngrades ? downgrades : undefined }),
+		[results, run, source, itemOrder, hands, hideDowngrades, downgrades],
+	);
 	// A stored Combined gain order reads as Recommended on a run with none, and stays stored.
 	const order = dropsOrders(combined !== null).includes(storedOrder) ? storedOrder : 'recommended';
 	const cards = useMemo(() => dropsOrderedGroups(run.cards, order, iterations, combined, runMetric), [run, order, iterations, combined, runMetric]);
@@ -314,6 +342,9 @@ const DropsResultsPane = ({ results, runSources, runFaction, combined }: DropsRe
 				metaInactive={row.gear.hasInactiveMetaGem()}
 				delta={formatDeltaText(currentAvg, currentAvg + diff, 2, lowerIsBetter(runMetric), stale !== null || !significance.isDiff, true)}
 				significance={isCurrent ? '' : formatSignificance(significance)}
+				otherMetrics={
+					<BulkOtherMetrics metrics={otherRowMetrics(row, results, otherMetrics, { drops: true })} isBase={isCurrent} noColor={stale !== null} />
+				}
 				equipped={!isCurrent && row.gear.equals(gear)}
 				onEquip={() => equip(row)}>
 				{/* A candidate against the baseline it was simmed against, and the baseline against the gear worn at the run. */}
@@ -383,6 +414,12 @@ const DropsResultsPane = ({ results, runSources, runFaction, combined }: DropsRe
 				trackResults('item_order', next);
 				setDropsItemOrder(player, next);
 			}}
+			hideDowngrades={hideDowngrades}
+			onHideDowngradesChange={next => {
+				trackResults('hide_downgrades', String(next));
+				setDropsHideDowngrades(player, next);
+			}}
+			downgrades={downgrades.size}
 			filter={filterCard ? { label: filterCard.text, onClear: () => setSource(null) } : null}
 			// The rank follows the Recommended order alone.
 			cards={cards.map((card, index) => (

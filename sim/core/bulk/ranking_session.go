@@ -1,13 +1,16 @@
 package bulk
 
 import (
+	"encoding/binary"
 	"fmt"
+	"math"
 	"slices"
 	"sync"
 	"time"
 
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
+	"github.com/wowsims/tbc/sim/core/rounds"
 )
 
 // A ranking the browser schedules, held in the one wasm worker every round's values go to. It decides each round as
@@ -83,6 +86,24 @@ func BulkRankingClose(request *proto.BulkRankingCloseRequest) {
 	closeBulkRankingSession(request.GetSession())
 }
 
+// A block's values as Extract gives them natively, from the ranked metric's and the others' behind it.
+func (ranking *bulkRanking) blockMetricValues(block *proto.BulkRankingBlock) rounds.MetricValues {
+	var values rounds.MetricValues
+	others := block.OtherValues
+	for index := range values {
+		if index == rounds.MetricIndex(ranking.metric) {
+			values[index] = block.Values
+			continue
+		}
+		values[index] = make([]float64, BulkRankingBlockIterations)
+		for i := range values[index] {
+			values[index][i] = math.Float64frombits(binary.LittleEndian.Uint64(others))
+			others = others[8:]
+		}
+	}
+	return values
+}
+
 // Decides the session's next round, block `round` of every live lane in lane order. A round the session cannot decide,
 // or a block's error, ends the run: the session is closed and the result says why. The round that ends the ranking
 // carries the result and closes the session.
@@ -114,20 +135,25 @@ func BulkRankingDecide(request *proto.BulkRankingDecideRequest) (result *proto.B
 		}
 	}
 	blockLanes := make([]int32, len(request.Blocks))
-	values := make([][]float64, len(request.Blocks))
 	for i, block := range request.Blocks {
 		if block.Error != nil && slices.Contains(live, block.Lane) {
 			return fail(block.Error)
 		}
-		blockLanes[i], values[i] = block.Lane, block.Values
+		blockLanes[i] = block.Lane
 	}
 	if !slices.Equal(blockLanes, live) {
 		return fail(bulkRankingError("Round %d holds blocks of lanes %v, where lanes %v are live.", request.Round, blockLanes, live))
 	}
-	for i, blockValues := range values {
-		if len(blockValues) != BulkRankingBlockIterations {
-			return fail(bulkRankingError("Round %d's block of lane %d holds %d values, where a block holds %d.", request.Round, live[i], len(blockValues), BulkRankingBlockIterations))
+	values := make([]rounds.MetricValues, len(request.Blocks))
+	for i, block := range request.Blocks {
+		if len(block.Values) != BulkRankingBlockIterations {
+			return fail(bulkRankingError("Round %d's block of lane %d holds %d values, where a block holds %d.", request.Round, live[i], len(block.Values), BulkRankingBlockIterations))
 		}
+		if want := 8 * BulkRankingBlockIterations * (len(values[i]) - 1); len(block.OtherValues) != want {
+			return fail(bulkRankingError("Round %d's block of lane %d holds %d bytes of other metrics, where a block holds %d.", request.Round, live[i], len(block.OtherValues), want))
+		}
+		values[i] = ranking.blockMetricValues(block)
+		block.OtherValues = nil // Round 0 holds a block of every candidate, so the bytes go as they are decoded.
 	}
 
 	decision := ranking.Decide(request.Round, live, values)

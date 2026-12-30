@@ -1,10 +1,11 @@
-import { DistributionMetrics } from '@generated/proto/api';
+import { DistributionMetrics, PrecisionMetric } from '@generated/proto/api';
 import type { TopGearResult } from '@sim/bulk/types';
 import { Gear } from '@sim/proto/gear';
 import { ROUND_Z95 } from '@sim/wasm/rounds_constants_auto_gen';
+import { dropsOtherMetric as other } from '@testing/storybook/fixtures/bulk-drops';
 import { describe, expect, it } from 'vitest';
 
-import { baselineGap, bulkRowMetrics, gainPct } from './row_metrics';
+import { baselineGap, bulkRowMetrics, gainPct, otherRowMetrics } from './row_metrics';
 
 const DROPS_CURRENT_DPS = 750;
 const DROPS_ITERATIONS = 10_000;
@@ -69,6 +70,29 @@ describe('bulkRowMetrics', () => {
 		expect(bulkRowMetrics(row, RESULTS, { drops: true }).significance).toEqual({ z: 4, isDiff: true });
 		const unpaired = bulkRowMetrics({ gear: GEAR, dpsMetrics: dropsMetrics(752) }, RESULTS).significance;
 		expect([unpaired.isDiff, unpaired.z]).toEqual([false, expect.closeTo(Math.SQRT2, 3)]);
+	});
+});
+
+describe('otherRowMetrics', () => {
+	const { PrecisionMetricTps: TPS, PrecisionMetricDtps: DTPS, PrecisionMetricTmi: TMI } = PrecisionMetric;
+	const baseline = { ...BASELINE, otherMetrics: [other(TPS, 1000), other(DTPS, 400), other(TMI, 0)] };
+	const results = { ...RESULTS, originalGearResults: baseline };
+
+	it('reads each metric by its own paired difference and error, against the baseline’s value in it', () => {
+		// The row ends at another count than the baseline, so its own averages are off by more than its paired differences.
+		const row = paired(760, { otherMetrics: [other(TPS, 1030, 5, 1, 2_000), other(DTPS, 390, 3, 2, 2_000)] });
+
+		expect(otherRowMetrics(row, results, [TPS, DTPS], { drops: true })).toEqual([
+			{ metric: TPS, baselineAvg: 1000, avg: 1005, plusMinus: ROUND_Z95, diff: 5, significance: { z: 5, isDiff: true } },
+			{ metric: DTPS, baselineAvg: 400, avg: 403, plusMinus: ROUND_Z95 * 2, diff: 3, significance: { z: 1.5, isDiff: false } },
+		]);
+	});
+
+	it('leaves out a metric the row does not hold and one the baseline reads 0 in', () => {
+		const row = paired(760, { otherMetrics: [other(DTPS, 390, -10, 1), other(TMI, 0)] });
+
+		expect(otherRowMetrics(row, results, [TPS, DTPS, TMI]).map(({ metric }) => metric)).toEqual([DTPS]);
+		expect(otherRowMetrics(paired(760), results, [TPS, DTPS, TMI])).toEqual([]);
 	});
 });
 

@@ -2,6 +2,7 @@ import { PrecisionMetric } from '@generated/proto/api';
 import type { BulkEncounterResults, BulkRankedResult, TopGearResult } from '@sim/bulk/types';
 import { SimHostProvider } from '@sim/context/SimHostContext';
 import type { Player } from '@sim/player/player';
+import { PlayerSpecs } from '@sim/player/specs';
 import { patchBulkState, seedBulkSettings } from '@sim/settings/bulk_settings';
 import { createSimStore, patchSlice } from '@sim/state/sim_store';
 import { CURRENT_ROTATION_SETUP, CURRENT_TALENT_SETUP } from '@testing/storybook/fixtures/bulk-compare';
@@ -81,7 +82,11 @@ describe('BulkTabBody', () => {
 
 	const mount = (entries: BulkEncounterResults[] | null) => {
 		const store = createSimStore();
-		const player = { sim: { store, isNative: false }, storeKey: STORE_KEY } as unknown as Player<any>;
+		const player = {
+			sim: { store, isNative: false },
+			storeKey: STORE_KEY,
+			getPlayerSpec: () => PlayerSpecs.DpsWarrior,
+		} as unknown as Player<any>;
 		seedBulkSettings(player);
 		patchBulkState(player, { mode: 'gear', gearResults: entries });
 		const host = { player, sim: player.sim } as never;

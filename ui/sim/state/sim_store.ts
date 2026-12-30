@@ -283,6 +283,8 @@ export interface BulkSlice {
 	dropsView: BulkDropsView;
 	dropsOrder: BulkDropsOrder;
 	dropsItemOrder: BulkDropsItemOrder;
+	// Whether the Items view leaves out the clear downgrades.
+	dropsHideDowngrades: boolean;
 	// What the Drops items dialog shows, never what runs. Null until set, which reads as the class's defaults.
 	dropsFilters: DatabaseFilters | null;
 	// Whether a Drops run sims each source card's upgrades together once the single items are done.

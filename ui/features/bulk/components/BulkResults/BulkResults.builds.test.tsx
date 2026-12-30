@@ -1,6 +1,6 @@
 // The Results pane over a real Sim and Player, with the real rows, for one finished Builds encounter. No i18n mock: with
 // no locale loaded every string is its key.
-import { DistributionMetrics, PrecisionMetric } from '@generated/proto/api';
+import { BulkMetricResult, DistributionMetrics, PrecisionMetric } from '@generated/proto/api';
 import { APLRotation, APLRotation_Type as APLRotationType } from '@generated/proto/apl';
 import { HandType, ItemSlot, ItemType, Race, Stat, WeaponType } from '@generated/proto/common';
 import { SavedSettings, UIEnchant, UIItem } from '@generated/proto/ui';
@@ -106,6 +106,20 @@ const CURRENT_PILLS = [
 	['bulk-result-rotation', 'bulk_tab.results.rotationbulk_tab.results.current_rotation'],
 	['bulk-result-settings', 'bulk_tab.results.settingsbulk_tab.results.current_settings'],
 ];
+
+it('lists a Combinations row’s other metrics, and none in Builds', async () => {
+	const shown = entry(CURRENT_SETTINGS_SETUP);
+	for (const row of shown.results.chains.flat())
+		row.otherMetrics = [BulkMetricResult.create({ metric: PrecisionMetric.PrecisionMetricTps, distribution: { avg: 2000, stdev: 10 } })];
+	const { sim, player } = await mount(shown);
+	act(() => patchSlice(sim.store, 'ui', { showThreatMetrics: true, showPowerTools: true }));
+	expect(screen.getAllByTestId('bulk-other-metrics')).toHaveLength(rows().length);
+
+	act(() => patchBulkState(player, { mode: 'builds', buildsResults: [shown] }));
+
+	expect(rows().length).toBeGreaterThan(0);
+	expect(screen.queryByTestId('bulk-other-metrics')).toBeNull();
+});
 
 describe('BulkResults in Builds', () => {
 	it('names each row’s gear setup pill by its gear set, the current gear set’s and the reference row’s reading "Current gear"', async () => {

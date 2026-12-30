@@ -1,5 +1,4 @@
-import type { BulkSettings } from '@generated/proto/api';
-import { DistributionMetrics } from '@generated/proto/api';
+import { BulkMetricResult, type BulkSettings, DistributionMetrics } from '@generated/proto/api';
 import { EquipmentSpec, ItemSpec } from '@generated/proto/common';
 import type { TopGearResult } from '@sim/bulk/types';
 import { dropsBaselineKey, type DropsCacheEntry, dropsCacheOn, type DropsCacheRow, readDropsCache, writeDropsCache } from '@sim/cache/drops_cache';
@@ -75,6 +74,7 @@ const storedRow = (row: TopGearResult, baseline: EquipmentSpec, iterations: numb
 	sumSq: row.dpsMetrics.aggregatorData?.sumSq ?? 0,
 	pairedErrorToBaseline: row.pairedErrorToBaseline,
 	pairedDiffToBaseline: row.pairedDiffToBaseline,
+	otherMetrics: (row.otherMetrics ?? []).map(result => BulkMetricResult.toJson(result)),
 });
 
 // No tie group: it groups the row with rows of the run that stored it.
@@ -89,6 +89,7 @@ const cachedRow = (sim: Sim, baseline: EquipmentSpec, row: DropsCacheRow): TopGe
 		dpsMetrics: DistributionMetrics.create({ avg: row.avg, stdev: row.stdev, aggregatorData: { n: row.n, sumSq: row.sumSq } }),
 		pairedErrorToBaseline: row.pairedErrorToBaseline,
 		pairedDiffToBaseline: row.pairedDiffToBaseline,
+		otherMetrics: row.otherMetrics.map(result => BulkMetricResult.fromJson(result)),
 	};
 };
 

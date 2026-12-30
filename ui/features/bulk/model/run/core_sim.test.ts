@@ -1,4 +1,4 @@
-import { BulkRankingStep, BulkSettings, ProgressMetrics } from '@generated/proto/api';
+import { BulkMetricResult, BulkRankingStep, BulkSettings, PrecisionMetric, ProgressMetrics } from '@generated/proto/api';
 import { Encounter, ItemSpec } from '@generated/proto/common';
 import i18n from '@i18n/config';
 import { describe, expect, it, vi } from 'vitest';
@@ -27,24 +27,27 @@ describe('runCoreBulkSim', () => {
 		expect(runBulkSim.mock.calls[0].slice(5)).toEqual([signal, { encounter }]);
 	});
 
-	it("keeps each top result's paired error and difference to the baseline and its tie group", async () => {
+	it("keeps each top result's paired error and difference to the baseline, its tie group and its other metrics, and the baseline's", async () => {
 		const gear = {};
+		const tps = (avg: number) => [BulkMetricResult.create({ metric: PrecisionMetric.PrecisionMetricTps, distribution: { avg } })];
 		const runBulkSim = vi.fn(async (..._args: unknown[]) => ({
 			...RESULT,
+			baseline: { ...RESULT.baseline, otherMetrics: tps(2000) },
 			topResults: [
-				{ gear, dpsMetrics: { avg: 1010, stdev: 1 }, pairedErrorToBaseline: 2, pairedDiffToBaseline: 10, tieGroup: 1 },
+				{ gear, dpsMetrics: { avg: 1010, stdev: 1 }, pairedErrorToBaseline: 2, pairedDiffToBaseline: 10, tieGroup: 1, otherMetrics: tps(2010) },
 				{ gear, dpsMetrics: { avg: 1005, stdev: 1 }, pairedErrorToBaseline: 2, pairedDiffToBaseline: 5, tieGroup: 1 },
 				{ gear, dpsMetrics: { avg: 1000, stdev: 1 }, pairedErrorToBaseline: 3, pairedDiffToBaseline: 0.5, tieGroup: 2 },
 			],
 		}));
 
-		const { topGearResults } = await runCoreBulkSim(context(runBulkSim), [], new AbortController().signal);
+		const { topGearResults, referenceOtherMetrics } = await runCoreBulkSim(context(runBulkSim), [], new AbortController().signal);
 
 		expect(topGearResults.map(row => [row.pairedErrorToBaseline, row.pairedDiffToBaseline, row.tieGroup])).toEqual([
 			[2, 10, 1],
 			[2, 5, 1],
 			[3, 0.5, 2],
 		]);
+		expect([topGearResults[0].otherMetrics, referenceOtherMetrics]).toEqual([tps(2010), tps(2000)]);
 	});
 });
 
