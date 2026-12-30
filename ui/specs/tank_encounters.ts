@@ -1,5 +1,16 @@
 import { makePresetBuildFromJSON, type PresetBuild, type PresetBuildOptions, type PresetEncounter } from '@app/preset_utils';
-import { Encounter, HealingModel, MobType, type Spec, Stat, type Target, type TargetInput, UnitReference, UnitReference_Type } from '@generated/proto/common';
+import {
+	Class,
+	Encounter,
+	HealingModel,
+	MobType,
+	type Spec,
+	Stat,
+	type Target,
+	type TargetInput,
+	UnitReference,
+	UnitReference_Type,
+} from '@generated/proto/common';
 import { ENCOUNTER_DEFAULTS } from '@sim/constants/encounter';
 
 // The encounters every tank spec offers: the length of the fight and the healing on the tank. The boss is the sim's own
@@ -68,6 +79,7 @@ export const GorefiendEncounter = tankEncounter(
 	{ hps: 4168, cadenceSeconds: 0.27, cadenceVariation: 0.76, absorbFrac: 0.01, inspirationUptime: 0.16 },
 	target => {
 		target.mobType = MobType.MobTypeUndead;
+		target.unitClass = Class.ClassPaladin; // Has mana (EV-0047).
 		target.stats[Stat.StatArmor] = 6193;
 		target.stats[Stat.StatHealth] = 5007750;
 		target.minBaseDamage = 19688;

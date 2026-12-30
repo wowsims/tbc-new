@@ -1,7 +1,9 @@
 import { isBuildActive } from '@app/preset_build_state';
 import { applyBuild } from '@features/settings/model/apply_build';
 import { applyIndividualDefaults } from '@features/settings/model/apply_defaults';
-import { MobType, Spec, Stat } from '@generated/proto/common';
+import { Class, Encounter, MobType, Spec, Stat } from '@generated/proto/common';
+import { CREATURE_ARMOR_BY_CLASS } from '@sim/constants/creature_armor';
+import { CURRENT_API_VERSION } from '@sim/constants/other';
 import type { PresetBuild } from '@sim/presets/types';
 import { StatSweepSettings } from '@sim/settings/stat_sweep_settings';
 import { StatWeightActionSettings } from '@sim/settings/stat_weight_settings';
@@ -77,6 +79,30 @@ describe.each(TANKS)('the encounter builds of the $name', ({ spec, config }) => 
 	});
 });
 
+it("keeps a raid boss's armor when its own class is picked again, and gives Archimonde mana alone", async () => {
+	const { sim } = await makeIndividualSim({ spec: Spec.SpecProtectionWarrior, config: warrior });
+	const armorOf = (path: string) => sim.db.getPresetEncounter(path)!.targets[0].target!.stats[Stat.StatArmor];
+	const paladins = sim.db.getAllPresetTargets().filter(({ target }) => target!.unitClass === Class.ClassPaladin);
+
+	expect(paladins.map(({ path }) => path)).toEqual(['Battle for Mount Hyjal/Archimonde 25']);
+	expect(armorOf('Battle for Mount Hyjal/Archimonde 25')).toBe(CREATURE_ARMOR_BY_CLASS[Class.ClassPaladin]![73]);
+	expect(armorOf('Default/Raid Target')).toBe(CREATURE_ARMOR_BY_CLASS[Class.ClassWarrior]![73]);
+});
+
+// The target editor stores a picked Warrior as no class.
+it('gives an Archimonde saved before targets had a class his own, and leaves one saved without a class since alone', async () => {
+	const { sim } = await makeIndividualSim({ spec: Spec.SpecProtectionWarrior, config: warrior });
+	const preset = sim.db.getPresetEncounter('Battle for Mount Hyjal/Archimonde 25')!;
+	const load = (apiVersion: number) =>
+		sim.encounter.fromProto(Encounter.create({ targets: [{ ...preset.targets[0].target!, unitClass: Class.ClassUnknown }], apiVersion }));
+
+	load(15);
+	expect(sim.encounter.matchesPreset(preset)).toBe(true);
+
+	load(CURRENT_API_VERSION);
+	expect(sim.encounter.primaryTarget.unitClass).toBe(Class.ClassUnknown);
+});
+
 // The sim has neither boss: each edits a copy of its custom boss.
 it('edits the custom boss for Karazhan and Teron Gorefiend, and leaves the database its own', async () => {
 	const { sim, host } = await makeIndividualSim({ spec: Spec.SpecProtectionWarrior, config: warrior });
@@ -97,7 +123,7 @@ it('edits the custom boss for Karazhan and Teron Gorefiend, and leaves the datab
 	expect(input('Magic Spell School')?.enumValue).toBe(1);
 
 	const gorefiend = load('Teron Gorefiend');
-	expect(gorefiend.mobType).toBe(MobType.MobTypeUndead);
+	expect([gorefiend.mobType, gorefiend.unitClass]).toEqual([MobType.MobTypeUndead, Class.ClassPaladin]);
 	expect([gorefiend.minBaseDamage, gorefiend.stats[Stat.StatArmor], gorefiend.stats[Stat.StatHealth]]).toEqual([19688, 6193, 5007750]);
 	expect(input('Has Magic spell')?.boolValue).toBe(false);
 

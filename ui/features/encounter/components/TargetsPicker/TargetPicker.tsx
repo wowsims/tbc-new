@@ -26,10 +26,11 @@ import {
 	statConfig,
 	tankIndexConfig,
 	type TargetFieldContext,
+	unitClassConfig,
 } from './utils/configs';
 
 export interface TargetPickerViewProps {
-	/** Who the target is: NPC preset, AI, mob type, level and tank. */
+	/** Who the target is: NPC preset, AI, mob type, level, class and tank. */
 	identity: ReactNode;
 	/** The target's own input fields, under the identity fields. */
 	inputs?: ReactNode;
@@ -96,6 +97,7 @@ export const TargetPicker = ({ encounter, targetIndex }: TargetPickerProps) => {
 	const npc = useMemo(() => npcConfig(context), [context]);
 	const ai = useMemo(() => aiConfig(context), [context]);
 	const level = useMemo(() => levelConfig(context), [context]);
+	const unitClass = useMemo(() => unitClassConfig(context), [context]);
 	const mobType = useMemo(() => mobTypeConfig(context), [context]);
 	const tankIndex = useMemo(() => tankIndexConfig(context), [context]);
 	const defenses = useMemo(
@@ -118,6 +120,7 @@ export const TargetPicker = ({ encounter, targetIndex }: TargetPickerProps) => {
 					<ConnectedChoiceField modObject={null} config={ai} />
 					<ConnectedChoiceField modObject={null} config={mobType} />
 					<ConnectedChoiceField modObject={null} config={level} />
+					<ConnectedChoiceField modObject={null} config={unitClass} />
 					{showThreatMetrics && <ConnectedChoiceField modObject={null} config={tankIndex} />}
 				</>
 			}

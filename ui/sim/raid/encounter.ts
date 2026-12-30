@@ -1,4 +1,5 @@
 import {
+	Class,
 	Encounter as EncounterProto,
 	MobType,
 	PresetEncounter,
@@ -19,6 +20,8 @@ import { Sim } from '../sim';
 import { batch } from '../state/batch';
 import { EncounterSlice, patchSlice, SimStore } from '../state/sim_store';
 import { arrayEquals } from '../utils/collections';
+
+const ARCHIMONDE_ID = 17968;
 
 // A boss's target inputs are read by position, so one saved when its preset had other inputs (one added, dropped or
 // moved since) would read the wrong ones. When the primary target's input labels do not match its preset's, this gives
@@ -250,6 +253,14 @@ export class Encounter {
 	static updateProtoVersion(proto: EncounterProto) {
 		if (!(proto.apiVersion < CURRENT_API_VERSION)) {
 			return;
+		}
+
+		// Targets had no class before version 16. Archimonde alone has mana among the database's bosses, and without his
+		// class he matches no preset and Mana Tap cannot be cast on him.
+		if (proto.apiVersion < 16) {
+			for (const target of proto.targets) {
+				if (target.id === ARCHIMONDE_ID && !target.unitClass) target.unitClass = Class.ClassPaladin;
+			}
 		}
 	}
 }

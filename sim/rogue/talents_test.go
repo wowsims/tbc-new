@@ -475,12 +475,14 @@ func TestSlayersArmorMutilate(t *testing.T) {
 
 // A Blood Elf rogue gets 10 energy for each charge of Mana Tap, and both racials end Stealth.
 func TestBloodElfRogueRacials(t *testing.T) {
+	target := core.NewDefaultTarget()
+	target.UnitClass = proto.Class_ClassPaladin
 	sim := core.NewSim(&proto.RaidSimRequest{
 		Raid: core.SinglePlayerRaidProto(&proto.Player{
 			Class: proto.Class_ClassRogue, Race: proto.Race_RaceBloodElf, Spec: DefaultOptions,
 			Equipment: &proto.EquipmentSpec{}, Rotation: &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
 		}, nil, nil, nil),
-		Encounter:  &proto.Encounter{Duration: 3600, Targets: []*proto.Target{core.NewDefaultTarget()}},
+		Encounter:  &proto.Encounter{Duration: 3600, Targets: []*proto.Target{target}},
 		SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 101},
 	}, simsignals.CreateSignals())
 	sim.Reset()
@@ -496,7 +498,9 @@ func TestBloodElfRogueRacials(t *testing.T) {
 		rogue.GCD.Reset()
 		spell.CD.Reset()
 		rogue.StealthAura.Activate(sim)
-		spell.Cast(sim, rogue.CurrentTarget)
+		if !spell.Cast(sim, rogue.CurrentTarget) {
+			t.Fatalf("spell %d cannot be cast", spellID)
+		}
 		if rogue.IsStealthed() {
 			t.Errorf("spell %d keeps Stealth", spellID)
 		}

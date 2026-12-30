@@ -155,16 +155,17 @@ func NewTarget(options *proto.Target, targetIndex int32) *Target {
 	}
 
 	target := &Target{
-		Type:        EnemyUnit,
-		Index:       targetIndex,
-		Label:       "Target " + strconv.Itoa(int(targetIndex)+1),
-		Level:       options.Level,
-		MobType:     options.MobType,
-		BleedImmune: options.BleedImmune,
-		auraTracker: newAuraTracker(),
-		stats:       unitStats,
-		PseudoStats: stats.NewPseudoStats(),
-		Metrics:     NewUnitMetrics(),
+		Type:         EnemyUnit,
+		Index:        targetIndex,
+		Label:        "Target " + strconv.Itoa(int(targetIndex)+1),
+		Level:        options.Level,
+		MobType:      options.MobType,
+		BleedImmune:  options.BleedImmune,
+		CreatureMana: options.UnitClass == proto.Class_ClassPaladin,
+		auraTracker:  newAuraTracker(),
+		stats:        unitStats,
+		PseudoStats:  stats.NewPseudoStats(),
+		Metrics:      NewUnitMetrics(),
 
 		StatDependencyManager: stats.NewStatDependencyManager(),
 		ReactionTime:          BossGCD,

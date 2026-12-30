@@ -1,16 +1,19 @@
 import type { BooleanPickerConfig } from '@features/inputs/components/ConnectedBooleanPicker';
 import type { ChoiceFieldConfig } from '@features/inputs/components/ConnectedChoiceField';
 import type { NumberFieldConfig } from '@features/inputs/components/ConnectedTextField';
-import { InputType, MobType, SpellSchool, Stat, Target as TargetProto, TargetInput } from '@generated/proto/common';
+import { Class, InputType, MobType, SpellSchool, Stat, Target as TargetProto, TargetInput } from '@generated/proto/common';
 import i18n from '@i18n/config';
+import { getClassI18nKey } from '@i18n/entity_mapping';
 import {
 	tankIndexOptions,
+	translateClass,
 	translateMobType,
 	translateSpellSchool,
 	translateStat,
 	translateTargetInputLabel,
 	translateTargetInputTooltip,
 } from '@i18n/localization';
+import { CREATURE_ARMOR_BY_CLASS } from '@sim/constants/creature_armor';
 import type { Encounter } from '@sim/raid/encounter';
 import { subscribeEncounterField } from '@sim/state/subscriptions';
 import { distinct } from '@sim/utils/collections';
@@ -139,8 +142,36 @@ export const levelConfig = ({ encounter, targetIndex, getTarget }: TargetFieldCo
 		trackEvent({ action: 'settings', category: 'targets', label: 'level', value: newValue });
 		encounter.modifyTarget(targetIndex, target => {
 			target.level = newValue;
+			setCreatureArmor(target);
 		});
 	},
+});
+
+const unitClassOf = (target: TargetProto) => (CREATURE_ARMOR_BY_CLASS[target.unitClass] ? target.unitClass : Class.ClassWarrior);
+
+/** The armor a creature of the target's level and class has. */
+const setCreatureArmor = (target: TargetProto) => {
+	const armor = CREATURE_ARMOR_BY_CLASS[unitClassOf(target)]?.[target.level];
+	if (armor !== undefined) target.stats[Stat.StatArmor] = armor;
+};
+
+const unitClassValues = Object.keys(CREATURE_ARMOR_BY_CLASS).map(key => {
+	const value = Number(key) as Class;
+	return { name: translateClass(getClassI18nKey(value)), value };
+});
+
+export const unitClassConfig = (context: TargetFieldContext): ChoiceFieldConfig<null> => ({
+	...targetField(context, {
+		name: 'unit-class',
+		key: 'unit_class',
+		get: unitClassOf,
+		set: (target, value: number) => {
+			// A warrior stays unset, so a preset target still reads as that preset.
+			target.unitClass = value === Class.ClassWarrior ? Class.ClassUnknown : value;
+			setCreatureArmor(target);
+		},
+	}),
+	values: unitClassValues,
 });
 
 export const mobTypeConfig = (context: TargetFieldContext): ChoiceFieldConfig<null> => ({

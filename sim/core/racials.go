@@ -19,7 +19,6 @@ func applyRaceEffects(agent Agent) {
 		character.stats[stats.NatureResistance] += 5
 		character.stats[stats.ShadowResistance] += 5
 
-		// The sim does not know which enemies have mana, so Mana Tap works on every target.
 		manaTapAura := character.RegisterAura(Aura{
 			Label:     "Mana Tap",
 			ActionID:  ActionID{SpellID: 28734},
@@ -45,6 +44,10 @@ func applyRaceEffects(agent Agent) {
 					Timer:    character.NewTimer(),
 					Duration: time.Second * 30,
 				},
+			},
+
+			ExtraCastCondition: func(_ *Simulation, target *Unit) bool {
+				return target.CreatureMana
 			},
 
 			ApplyEffects: func(sim *Simulation, target *Unit, spell *Spell) {

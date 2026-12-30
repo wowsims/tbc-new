@@ -55,8 +55,9 @@ type Unit struct {
 
 	Level int32 // Level of Unit, e.g. Bosses are 83.
 
-	MobType     proto.MobType
-	BleedImmune bool // A bleed misses this unit (SpellFlagBleed), and no bleed Dot lands (SpellFlagBleed, SpellFlagBleedDot).
+	MobType      proto.MobType
+	BleedImmune  bool // A bleed misses this unit (SpellFlagBleed), and no bleed Dot lands (SpellFlagBleed, SpellFlagBleedDot).
+	CreatureMana bool // An enemy with mana to drain, a Paladin-class creature. Its pool never runs dry.
 
 	// Amount of time it takes for the human agent to react to in-game events.
 	// Used by certain APL values and actions.

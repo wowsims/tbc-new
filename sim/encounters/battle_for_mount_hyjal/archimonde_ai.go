@@ -34,6 +34,7 @@ func createArchimondePreset(raidPrefix string, raidSize int32, bossHealth float6
 			Name:      bossName,
 			Level:     73,
 			MobType:   proto.MobType_MobTypeDemon,
+			UnitClass: proto.Class_ClassPaladin, // Has mana (EV-0047).
 			TankIndex: 0,
 
 			Stats: stats.Stats{

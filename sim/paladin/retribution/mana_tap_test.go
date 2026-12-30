@@ -11,14 +11,17 @@ import (
 
 var arcaneTorrentID = core.ActionID{SpellID: 28730}
 
-// A Blood Elf without a rotation, at half mana. The function casts Mana Tap until so many charges landed.
+// A Blood Elf without a rotation, at half mana, against a target with mana. The function casts Mana Tap until so many
+// charges landed.
 func newManaTapFight(t *testing.T) (*core.Simulation, *core.Character, func(charges int)) {
+	target := core.NewDefaultTarget()
+	target.UnitClass = proto.Class_ClassPaladin
 	sim := core.NewSim(&proto.RaidSimRequest{
 		Raid: core.SinglePlayerRaidProto(&proto.Player{
 			Class: proto.Class_ClassPaladin, Race: proto.Race_RaceBloodElf, Spec: retributionSuite().SpecOptions.SpecOptions.(*proto.Player_RetributionPaladin),
 			Equipment: &proto.EquipmentSpec{}, Rotation: &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
 		}, nil, nil, nil),
-		Encounter:  &proto.Encounter{Duration: 3600, Targets: []*proto.Target{core.NewDefaultTarget()}},
+		Encounter:  &proto.Encounter{Duration: 3600, Targets: []*proto.Target{target}},
 		SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 101},
 	}, simsignals.CreateSignals())
 	sim.Reset()
@@ -39,7 +42,9 @@ func newManaTapFight(t *testing.T) (*core.Simulation, *core.Character, func(char
 			paladin.GCD.Reset()
 			manaTap.CD.Reset()
 			misses := metrics.Misses
-			manaTap.Cast(sim, paladin.CurrentTarget)
+			if !manaTap.Cast(sim, paladin.CurrentTarget) {
+				t.Fatal("Mana Tap cannot be cast")
+			}
 			if metrics.Misses > misses && manaTap.RelatedSelfBuff.GetStacks() != before {
 				t.Fatal("a resisted Mana Tap gives a charge")
 			}
@@ -63,6 +68,23 @@ func TestArcaneTorrentGivesManaPerManaTap(t *testing.T) {
 		if got := paladin.CurrentMana() - before; !core.WithinToleranceFloat64(want, got, 1e-6) {
 			t.Errorf("%d taps give %.1f mana, want %.1f", taps, got, want)
 		}
+	}
+}
+
+func TestManaTapNeedsATargetWithMana(t *testing.T) {
+	sim, paladin, _ := newManaTapFight(t)
+	manaTap := paladin.GetSpell(core.ActionID{SpellID: 28734})
+
+	paladin.CurrentTarget.CreatureMana = false
+	if manaTap.CanCast(sim, paladin.CurrentTarget) || manaTap.Cast(sim, paladin.CurrentTarget) {
+		t.Error("cast on a target without mana")
+	}
+	if !manaTap.CD.IsReady(sim) || !paladin.GCD.IsReady(sim) {
+		t.Error("a Mana Tap that cannot be cast starts a cooldown")
+	}
+	paladin.CurrentTarget.CreatureMana = true
+	if !manaTap.Cast(sim, paladin.CurrentTarget) {
+		t.Error("not cast on a target with mana")
 	}
 }
 

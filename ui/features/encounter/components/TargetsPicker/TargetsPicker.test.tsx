@@ -1,4 +1,5 @@
-import { InputType, PresetTarget, Target as TargetProto, TargetInput } from '@generated/proto/common';
+import { Class, InputType, PresetTarget, Stat, Target as TargetProto, TargetInput } from '@generated/proto/common';
+import { CREATURE_ARMOR_BY_CLASS } from '@sim/constants/creature_armor';
 import type { Encounter } from '@sim/raid/encounter';
 import { source } from '@testing/sim/source';
 import { act, createEvent, fireEvent, render, screen, within } from '@testing-library/react';
@@ -14,6 +15,7 @@ vi.mock('@sim/state/subscriptions', async () => {
 vi.mock('@i18n/config', () => ({ default: { t: (key: string) => key } }));
 vi.mock('@i18n/localization', () => ({
 	tankIndexOptions: () => [{ name: 'common.none', value: -1 }],
+	translateClass: (value: string) => `class-${value}`,
 	translateItemLabel: (label: string) => label,
 	translateMobType: (value: number) => `mob-${value}`,
 	translateSpellSchool: (value: number) => `school-${value}`,
@@ -187,6 +189,45 @@ describe('TargetsPicker', () => {
 		await userEvent.click(screen.getByRole('option', { name: '72' }));
 
 		expect(encounter.targets.map(target => target.level)).toEqual([73, 72]);
+	});
+
+	it("sets the armor to a creature's of the new level, and the armor field shows it", async () => {
+		const target = TargetProto.create({ level: 73 });
+		target.stats[Stat.StatArmor] = 1234;
+		const encounter = new FakeEncounter([target]);
+		mount(encounter);
+
+		await userEvent.click(document.querySelector<HTMLElement>('#target-0-picker-level')!);
+		await userEvent.click(screen.getByRole('option', { name: '70' }));
+
+		const armor = CREATURE_ARMOR_BY_CLASS[Class.ClassWarrior]![70];
+		expect(armor).toBeGreaterThan(0);
+		expect(encounter.targets[0].stats[Stat.StatArmor]).toBe(armor);
+		expect(document.querySelector<HTMLInputElement>(`#target-0-picker-stats-${Stat.StatArmor}`)!.value).toBe(String(armor));
+	});
+
+	it("sets the class and the armor to a creature's of that class at the target's level, and leaves a warrior unset", async () => {
+		const encounter = new FakeEncounter([TargetProto.create({ level: 73 })]);
+		mount(encounter);
+		const classField = () => document.querySelector<HTMLElement>('#target-0-picker-unit-class')!;
+		expect(classField().textContent).toBe('class-warrior');
+		const paladin = CREATURE_ARMOR_BY_CLASS[Class.ClassPaladin]![73]!;
+		const warrior = CREATURE_ARMOR_BY_CLASS[Class.ClassWarrior]![73]!;
+		expect(paladin).toBeLessThan(warrior);
+
+		await userEvent.click(classField());
+		await userEvent.click(screen.getByRole('option', { name: 'class-paladin' }));
+		expect(encounter.targets[0].unitClass).toBe(Class.ClassPaladin);
+		expect(encounter.targets[0].stats[Stat.StatArmor]).toBe(paladin);
+
+		await userEvent.click(document.querySelector<HTMLElement>('#target-0-picker-level')!);
+		await userEvent.click(screen.getByRole('option', { name: '70' }));
+		expect(encounter.targets[0].stats[Stat.StatArmor]).toBe(CREATURE_ARMOR_BY_CLASS[Class.ClassPaladin]![70]);
+
+		await userEvent.click(classField());
+		await userEvent.click(screen.getByRole('option', { name: 'class-warrior' }));
+		expect(encounter.targets[0].unitClass).toBe(Class.ClassUnknown);
+		expect(encounter.targets[0].stats[Stat.StatArmor]).toBe(CREATURE_ARMOR_BY_CLASS[Class.ClassWarrior]![70]);
 	});
 
 	it('disables the dual-wield miss penalty until dual wield is on', () => {

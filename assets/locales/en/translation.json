@@ -1065,6 +1065,10 @@
 				"label": "Mob Type",
 				"tooltip": "The creature type. For example Gruul is a Giant."
 			},
+			"unit_class": {
+				"label": "Class",
+				"tooltip": "The creature's class. A Paladin has mana and less armor than a Warrior. Choosing one sets the armor for the level."
+			},
 			"tanked_by": {
 				"label": "Tanked By",
 				"tooltip": "Determines which player in the raid this enemy will attack. If no player is assigned to the specified tank slot, this enemy will not attack."
