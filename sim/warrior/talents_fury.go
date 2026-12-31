@@ -215,7 +215,8 @@ func (war *Warrior) registerSweepingStrikes() {
 			}
 
 			nextTarget := war.Env.NextActiveTargetUnit(result.Target)
-			if spell.Matches(SpellMaskExecute) && result.Target.IsExecutePhase20() {
+			// The second target's health decides which hit an Execute brings (EV-0052).
+			if spell.Matches(SpellMaskExecute) && !nextTarget.IsExecutePhase20() {
 				war.SweepingStrikesNormalizedAttack.Cast(sim, nextTarget)
 			} else {
 				copyDamage = result.Damage / result.ArmorAndResistanceMultiplier

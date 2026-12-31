@@ -177,8 +177,9 @@ entry measures them.
 
 - **Fights are time-based.** A fight lasts its rolled duration, and no damage moves a target's health.
 - **Execute phases are 35% and 20% only, per target** (`target_health.go`). Each target reaches them at the encounter's
-  `execute_proportion_35` and `execute_proportion_20` of the fight. An execute check reads the hit's target, never the
-  encounter's first target. The 25%, 45% and 90% phases are gone, their proto fields reserved.
+  `execute_proportion_35` and `execute_proportion_20` of the fight. An execute check reads the hit's target, or the
+  target an extra hit lands on (EV-0052), never the encounter's first target. The 25%, 45% and 90% phases are gone,
+  their proto fields reserved.
 - **A death runs in one order** (`Target.Die`, `target_death.go`). The kill goes to the killing blow: the raid unit,
   of any role, whose hit or tick last dealt damage to the target, if that landed within `killingBlowWindow` (3 s)
   before the death. A pet's kill is its owner's, and with no recent damage the kill is no one's. No roll is drawn.

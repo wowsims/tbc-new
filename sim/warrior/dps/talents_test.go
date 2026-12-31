@@ -292,6 +292,37 @@ func TestSweepingStrikesCopyDamage(t *testing.T) {
 	}
 }
 
+// The second target's health decides which hit of Sweeping Strikes an Execute brings: above 20% the weapon strike, at or below it the copy (EV-0052).
+// Every target reaches 20% at one time, so both cases read a copy of the first target from before it.
+func TestSweepingStrikesOnExecuteFollowsTheSecondTargetsHealth(t *testing.T) {
+	for _, tc := range []struct {
+		name            string
+		inExecute       bool
+		strikes, copies int32
+	}{{"above 20%", false, 1, 0}, {"at 20%", true, 0, 1}} {
+		sim, war := newTalentsFightOn(2, "-0000000000001", 28429, 28429)
+		first, second := *sim.Encounter.ActiveTargetUnits[0], sim.Encounter.ActiveTargetUnits[1]
+		if tc.inExecute {
+			core.StepFor(t, sim, time.Duration((1-sim.Encounter.ExecuteProportion_20)*float64(sim.Duration))-sim.CurrentTime)
+		}
+		if first.IsExecutePhase20() || second.IsExecutePhase20() != tc.inExecute {
+			t.Fatalf("%s: the first target is at or below 20%%: %v, the second: %v", tc.name, first.IsExecutePhase20(), second.IsExecutePhase20())
+		}
+		strike, copied := war.SweepingStrikesNormalizedAttack, war.GetSpell(war.SweepingStrikesNormalizedAttack.ActionID.WithTag(0))
+		strikes, copies := strike.SpellMetrics[second.UnitIndex].Casts, copied.SpellMetrics[second.UnitIndex].Casts
+		war.SweepingStrikesAura.Activate(sim)
+		war.SweepingStrikesAura.SetStacks(sim, 10)
+		war.OnSpellHitDealt(sim, war.GetSpell(core.ActionID{SpellID: 25236}), &core.SpellResult{
+			Target: &first, Outcome: core.OutcomeHit, Damage: 100, PostOutcomeDamage: 100, ArmorAndResistanceMultiplier: 1,
+		})
+		strikes, copies = strike.SpellMetrics[second.UnitIndex].Casts-strikes, copied.SpellMetrics[second.UnitIndex].Casts-copies
+		if strikes != tc.strikes || copies != tc.copies || war.SweepingStrikesAura.GetStacks() != 9 {
+			t.Errorf("%s: an Execute brings %d strikes and %d copies and leaves %d charges, want %d, %d and 9",
+				tc.name, strikes, copies, war.SweepingStrikesAura.GetStacks(), tc.strikes, tc.copies)
+		}
+	}
+}
+
 // Every melee attack uses one of Enrage's 12 charges a target, a missed or dodged one too, but not the copied hit of Sweeping Strikes.
 // A crit taken gives them back.
 func TestEnrageCharges(t *testing.T) {
