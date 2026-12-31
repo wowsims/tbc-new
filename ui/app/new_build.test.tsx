@@ -44,7 +44,7 @@ beforeEach(() => {
 	vi.useFakeTimers();
 	vi.stubEnv('DEV', false);
 	vi.stubGlobal('fetch', fetchVersion);
-	vi.stubGlobal('location', { href: OPENED_AT, reload });
+	vi.stubGlobal('location', { href: OPENED_AT, pathname: new URL(OPENED_AT).pathname, reload });
 	vi.spyOn(history, 'replaceState').mockImplementation(replaceState);
 	tracked(window);
 	tracked(document);
@@ -66,12 +66,12 @@ afterEach(() => {
 });
 
 describe('watchForNewBuild', () => {
-	it('reloads a page that opens on an older build at the URL it opened at, once per build', async () => {
+	it('reloads a page that opens on an older build at the URL it opened at, once per build and page', async () => {
 		live = NEWER;
 		watchForNewBuild();
 		await settle();
 
-		expect(fetchVersion).toHaveBeenCalledWith('/tbc/version.json', { cache: 'no-store' });
+		expect(fetchVersion).toHaveBeenCalledWith(expect.stringMatching(/^\/tbc\/version\.json\?\d+$/), { cache: 'no-store' });
 		expect(replaceState).toHaveBeenCalledWith(history.state, '', OPENED_AT);
 		expect(reload).toHaveBeenCalledTimes(1);
 
@@ -79,6 +79,12 @@ describe('watchForNewBuild', () => {
 		watchForNewBuild();
 		await settle();
 		expect(reload).toHaveBeenCalledTimes(1);
+
+		// Back to another page of the tab, which the browser kept from the old build too.
+		location.pathname = '/tbc/mage/';
+		watchForNewBuild();
+		await settle();
+		expect(reload).toHaveBeenCalledTimes(2);
 	});
 
 	it.each(['click', 'keydown', 'input'])('offers the reload when a late answer finds the page in use by a %s', async type => {
@@ -145,6 +151,17 @@ describe('watchForNewBuild', () => {
 		window.dispatchEvent(new Event('vite:preloadError'));
 		await settle();
 		expect(toasts).toHaveLength(1);
+	});
+
+	it('asks under a new address each time, as Chromium answers a restored page from its cache', async () => {
+		watchForNewBuild();
+		await settle();
+		await vi.advanceTimersByTimeAsync(TEN_MINUTES);
+		await settle();
+
+		const asked = (fetchVersion.mock.calls as unknown as Array<[string]>).map(([url]) => url);
+		expect(asked).toHaveLength(2);
+		expect(new Set(asked).size).toBe(2);
 	});
 
 	it('leaves the dev server and a build that names no commit alone', async () => {

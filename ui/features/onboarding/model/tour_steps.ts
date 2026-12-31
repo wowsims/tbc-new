@@ -49,9 +49,11 @@ export type TourOutcome = 'done' | 'skipped';
 export const readTourOutcome = (storage: Env['storage'], key: string): TourOutcome | null => {
 	try {
 		const value = storage.getItem(key);
-		return value === 'done' || value === 'skipped' ? value : null;
+		if (value === 'done' || value === 'skipped') return value;
+		// Storage that keeps nothing, blocked or full, counts the tour as seen, so it does not open on every page.
+		storage.setItem(key, 'unseen');
+		return storage.getItem(key) === null ? 'skipped' : null;
 	} catch {
-		// Storage blocked: count the tour as seen, so it does not open on every page.
 		return 'skipped';
 	}
 };

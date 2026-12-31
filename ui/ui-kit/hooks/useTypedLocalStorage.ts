@@ -9,7 +9,8 @@ export type LocalStorageParser<T> = (value: unknown) => T | undefined;
 const raw = new Map<string, string | null>();
 const listeners = new Map<string, Set<() => void>>();
 
-const readKey = (key: string): string | null => {
+/** The stored string, or null where the browser blocks storage. */
+export const readKey = (key: string): string | null => {
 	try {
 		return window.localStorage.getItem(key);
 	} catch {

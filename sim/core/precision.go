@@ -20,7 +20,7 @@ func ValidateSimPrecision(precision *proto.SimPrecision) *proto.ErrorOutcome {
 
 func validateTarget(target float64, run, field string) *proto.ErrorOutcome {
 	if !(target > 0) {
-		return &proto.ErrorOutcome{Message: fmt.Sprintf("A Target ± %s needs a %s above 0, not %v.", run, field, target)}
+		return &proto.ErrorOutcome{Message: fmt.Sprintf(UserError+"A Target ± %s needs a %s above 0, not %v.", run, field, target)}
 	}
 	return nil
 }

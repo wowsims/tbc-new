@@ -15,7 +15,7 @@ import (
 )
 
 // The error of a run whose count or cap is 0 or below.
-const noIterations = "Iterations can't be 0 or negative!"
+const noIterations = UserError + "Iterations can't be 0 or negative!"
 
 type RunLanesOptions[B any] struct {
 	LaneCount       int32
@@ -205,7 +205,7 @@ func RoundDecide(request *proto.RoundDecideRequest) (result *proto.RoundDecideRe
 		return roundDecideError("A round decision needs exactly one rule: single sim, stat weights or stat sweep.")
 	}
 	if rule.MaxIterations <= 0 {
-		return roundDecideError(noIterations)
+		return roundDecideError("Round %d's rule has no iterations.", request.Round)
 	}
 	if decided := request.GetState().GetRounds(); request.Round != decided {
 		return roundDecideError("Round %d is out of order: %d rounds are decided.", request.Round, decided)

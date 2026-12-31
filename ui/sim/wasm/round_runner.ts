@@ -229,7 +229,7 @@ const abortBlock = (block: RunningBlock) => block.signals.abort.trigger().catch(
 export const runLanes = async <B>(run: RunLanesOptions<B>, workerPool: WorkerPool, signals: SimSignals): Promise<ErrorOutcome | undefined> => {
 	const { laneCount, maxIterations, blockIterations = ROUND_BLOCK_ITERATIONS } = run;
 	if (laneCount <= 0) return errorOutcome('A run needs at least one lane.');
-	if (maxIterations <= 0) return errorOutcome("Iterations can't be 0 or negative!");
+	if (maxIterations <= 0) return errorOutcome("[USER_ERROR] Iterations can't be 0 or negative!");
 	const firstLane = run.laneRequest(0);
 	const seed = firstLane.simOptions!.randomSeed || BigInt(Date.now());
 	const runId = firstLane.requestId || generateRequestId(SimRequest.raidSimAsync);

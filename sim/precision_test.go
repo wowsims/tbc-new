@@ -364,7 +364,7 @@ func TestRunsThatStayOneSim(t *testing.T) {
 		for entry, run := range map[string]func(*proto.RaidSimRequest) *proto.RaidSimResult{"RunRaidSim": core.RunRaidSim, "RunRaidSimConcurrent": core.RunRaidSimConcurrent} {
 			result := run(fixedAt(precisionWarriorRequest(), iterations))
 			if iterations <= 0 {
-				if result.Error.GetMessage() != "Iterations can't be 0 or negative!" {
+				if result.Error.GetMessage() != core.UserError+"Iterations can't be 0 or negative!" {
 					t.Errorf("%s at %d iterations: error %v, want the error for no iterations", entry, iterations, result.Error)
 				}
 			} else if result.Error != nil || result.IterationsDone != iterations {

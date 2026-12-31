@@ -9,16 +9,22 @@ export const supportedLanguages: Record<string, string> = {
 };
 
 export const getLang = (): string => {
-	const storedLang = localStorage.getItem(STORAGE_KEY);
-	if (storedLang && storedLang in supportedLanguages) {
-		return storedLang;
+	let storedLang: string | null = null;
+	try {
+		storedLang = localStorage.getItem(STORAGE_KEY);
+	} catch {
+		// A browser can block storage.
 	}
-	return setLang('en');
+	return storedLang && storedLang in supportedLanguages ? storedLang : 'en';
 };
 
 export const setLang = (lang: string): string => {
 	if (lang in supportedLanguages) {
-		localStorage.setItem(STORAGE_KEY, lang);
+		try {
+			localStorage.setItem(STORAGE_KEY, lang);
+		} catch {
+			// The choice is then lost on the next load.
+		}
 		document.documentElement.lang = lang;
 		if (window.i18next) {
 			window.i18next.changeLanguage(lang);

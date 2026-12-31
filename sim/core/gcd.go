@@ -89,7 +89,7 @@ func (unit *Unit) pickAtCastEnd(sim *Simulation) {
 				break
 			}
 			if i > 1000 {
-				panic(fmt.Sprintf("[USER_ERROR] Infinite loop detected, current action:\n%s", action))
+				panic(fmt.Sprintf(UserError+"Infinite loop detected, current action:\n%s", action))
 			}
 			action.Execute(sim)
 		}

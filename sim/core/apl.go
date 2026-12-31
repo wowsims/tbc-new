@@ -747,7 +747,7 @@ func (apl *APLRotation) DoNextAction(sim *Simulation) {
 	}
 	for nextAction := apl.firstAction(sim); ; i, nextAction = i+1, apl.getNextAction(sim) {
 		if i > 1000 {
-			panic(fmt.Sprintf("[USER_ERROR] Infinite loop detected, current action:\n%s", nextAction))
+			panic(fmt.Sprintf(UserError+"Infinite loop detected, current action:\n%s", nextAction))
 		}
 
 		// The spell queued after the hardcast that just ended goes off first in this pass, a major cooldown

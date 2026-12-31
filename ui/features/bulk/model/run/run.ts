@@ -12,7 +12,7 @@ import { dedupeGearSets } from '@sim/bulk/utils';
 import type { Player } from '@sim/player/player';
 import { Gear } from '@sim/proto/gear';
 import { bulkState, patchBulkState } from '@sim/settings/bulk_settings';
-import type { ReforgeOptimizeConfig } from '@sim/sim';
+import { type ReforgeOptimizeConfig, withoutUserErrorMark } from '@sim/sim';
 import type { IndividualSimHost } from '@sim/sim_host';
 import { RequestTypes } from '@sim/sim_signal_manager';
 import type { BulkSlice } from '@sim/state/sim_store';
@@ -783,7 +783,7 @@ export const runBulkBatch = async (host: IndividualSimHost<any>) => {
 		if (!run.isCancelling && errorMessage) {
 			toastManager.add({
 				variant: 'error',
-				body: errorMessage,
+				body: withoutUserErrorMark(errorMessage),
 			});
 		}
 	} finally {

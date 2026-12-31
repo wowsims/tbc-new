@@ -64,9 +64,9 @@ const bulkSimProgressCounts = (completed: number, total: number, projected: numb
 const validateBulkSimFinish = (simOptions: SimOptions): string => {
 	if (isPrecisionRun(simOptions)) {
 		const target = simOptions.precision!.targetErrorPct;
-		return target > 0 ? '' : `[Bulk sim] A Target ± run needs a SimPrecision.target_error_pct above 0, not ${target}.`;
+		return target > 0 ? '' : `[USER_ERROR] A Target ± run needs a SimPrecision.target_error_pct above 0, not ${target}.`;
 	}
-	if (simOptions.iterations <= 0) return '[Bulk sim] A run needs a SimOptions.precision or SimOptions.iterations above 0.';
+	if (simOptions.iterations <= 0) return '[USER_ERROR] [Bulk sim] A run needs a SimOptions.precision or SimOptions.iterations above 0.';
 	return '';
 };
 

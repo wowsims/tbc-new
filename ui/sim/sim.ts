@@ -1506,6 +1506,9 @@ export class Sim {
 	}
 }
 
+/** An error's message for the user, without the mark that keeps it out of the crash report. */
+export const withoutUserErrorMark = (message: string): string => message.replace('[USER_ERROR] ', '');
+
 export class SimError extends Error {
 	readonly errorStr: string;
 

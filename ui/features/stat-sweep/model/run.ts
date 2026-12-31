@@ -5,7 +5,7 @@ import { saveRun, type StatSweepRecord } from '@sim/cache/stat_sweep_history';
 import { Stats, type UnitStat } from '@sim/proto/stats';
 import { PRECISION_METRICS } from '@sim/settings/display_metrics';
 import type { PrecisionSettings } from '@sim/settings/precision';
-import { type Sim, SimError } from '@sim/sim';
+import { type Sim, SimError, withoutUserErrorMark } from '@sim/sim';
 import { SimRunKind, type StatSweepMetric } from '@sim/state/sim_store';
 import { randomUUID } from '@sim/utils/misc';
 import { generateRequestId } from '@sim/workers/worker_pool';
@@ -188,7 +188,7 @@ export function runStatSweep({ sim, specId }: StatSweepDeps, args: StatSweepArgs
 		} catch (error: any) {
 			console.error(error);
 			failure = String(error?.message ?? error);
-			toastManager.add({ variant: 'error', body: error?.message || 'Something went wrong running the stat sweep.' });
+			toastManager.add({ variant: 'error', body: withoutUserErrorMark(error?.message ?? '') || 'Something went wrong running the stat sweep.' });
 		}
 		trackSimOutcome('stat_sweep', failure !== undefined ? 'error' : cancelled ? 'cancel' : 'complete', runStartedAt, failure);
 		if (stoppedElsewhere) toastManager.add({ variant: 'info', body: i18n.t('sidebar.buttons.stat_sweep.stopped') });

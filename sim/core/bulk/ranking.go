@@ -101,12 +101,12 @@ type rankingFinish struct {
 func validateBulkSimFinish(options *proto.SimOptions) string {
 	if core.IsPrecisionRun(options) {
 		if err := core.ValidateSimPrecision(options.Precision); err != nil {
-			return "[Bulk sim] " + err.Message
+			return err.Message
 		}
 		return ""
 	}
 	if options.GetIterations() <= 0 {
-		return "[Bulk sim] A run needs a SimOptions.precision or SimOptions.iterations above 0."
+		return core.UserError + "[Bulk sim] A run needs a SimOptions.precision or SimOptions.iterations above 0."
 	}
 	return ""
 }
