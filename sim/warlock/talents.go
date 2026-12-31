@@ -428,27 +428,19 @@ func (warlock *Warlock) applyDemonicKnowledge() {
 		return
 	}
 
+	coeff := spellData.DemonicKnowledge.FractionAt(warlock.Talents.DemonicKnowledge)
+	var bonus float64
 	warlock.DemonicKnowledgeAura = warlock.RegisterAura(core.Aura{
 		Label:    "Demonic Knowledge",
 		Duration: core.NeverExpires,
+		OnGain: func(_ *core.Aura, sim *core.Simulation) {
+			bonus = coeff * (warlock.ActivePet.GetStat(stats.Stamina) + warlock.ActivePet.GetStat(stats.Intellect))
+			warlock.AddStatDynamic(sim, stats.SpellDamage, bonus)
+		},
+		OnExpire: func(_ *core.Aura, sim *core.Simulation) {
+			warlock.AddStatDynamic(sim, stats.SpellDamage, -bonus)
+		},
 	})
-}
-
-func (warlock *Warlock) updateDemonicKnowledge(sim *core.Simulation) {
-	if warlock.DemonicKnowledgeBonus != 0 {
-		warlock.AddStatDynamic(sim, stats.SpellDamage, -warlock.DemonicKnowledgeBonus)
-	}
-
-	if warlock.ActivePet == nil {
-		warlock.DemonicKnowledgeBonus = 0
-		return
-	}
-
-	coeff := spellData.DemonicKnowledge.FractionAt(warlock.Talents.DemonicKnowledge)
-	bonus := coeff * (warlock.ActivePet.GetStat(stats.Stamina) + warlock.ActivePet.GetStat(stats.Intellect))
-
-	warlock.DemonicKnowledgeBonus = bonus
-	warlock.AddStatDynamic(sim, stats.SpellDamage, bonus)
 }
 
 func (warlock *Warlock) applyDemonicTactics() {

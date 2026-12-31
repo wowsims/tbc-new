@@ -128,7 +128,6 @@ func (warlock *Warlock) makePet(
 		pet.OnPetEnable = func(sim *core.Simulation) {
 			if warlock.Talents.DemonicKnowledge > 0 {
 				warlock.DemonicKnowledgeAura.Activate(sim)
-				warlock.updateDemonicKnowledge(sim)
 			}
 			if warlock.Talents.MasterDemonologist > 0 {
 				if warlock.MasterDemonologistAura.IsActive() {
@@ -139,7 +138,6 @@ func (warlock *Warlock) makePet(
 		}
 		pet.OnPetDisable = func(sim *core.Simulation) {
 			if warlock.Talents.DemonicKnowledge > 0 {
-				warlock.updateDemonicKnowledge(sim)
 				warlock.DemonicKnowledgeAura.Deactivate(sim)
 			}
 		}

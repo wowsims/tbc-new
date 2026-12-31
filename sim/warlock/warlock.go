@@ -66,9 +66,6 @@ type Warlock struct {
 
 	serviceTimer *core.Timer
 
-	DemonicKnowledgeDep   *stats.StatDependency
-	DemonicKnowledgeBonus float64
-
 	currentActiveCurse *core.Spell
 
 	SeedOfCorruptionBonusDamage float64
